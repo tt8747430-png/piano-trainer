@@ -683,7 +683,7 @@
   },
   {
     "id": "legato",
-    "group": "technique",
+    "group": "common",
     "text": "legato",
     "code": "legato",
     "name": {
@@ -697,7 +697,7 @@
   },
   {
     "id": "simile",
-    "group": "technique",
+    "group": "common",
     "text": "simile",
     "code": "simile",
     "name": {
@@ -711,7 +711,7 @@
   },
   {
     "id": "md",
-    "group": "technique",
+    "group": "keyboard",
     "text": "m.d.",
     "code": "md",
     "name": {
@@ -725,7 +725,7 @@
   },
   {
     "id": "ms",
-    "group": "technique",
+    "group": "keyboard",
     "text": "m.s.",
     "code": "ms",
     "name": {
@@ -739,7 +739,7 @@
   },
   {
     "id": "lv",
-    "group": "technique",
+    "group": "common",
     "text": "l.v.",
     "code": "lv",
     "name": {
@@ -752,78 +752,8 @@
     }
   },
   {
-    "id": "una-corda",
-    "group": "technique",
-    "text": "una corda",
-    "code": "unacorda",
-    "name": {
-      "en": "Una corda",
-      "ru": "Una corda"
-    },
-    "meaning": {
-      "en": "Use the soft pedal",
-      "ru": "Левая педаль"
-    }
-  },
-  {
-    "id": "tre-corde",
-    "group": "technique",
-    "text": "tre corde",
-    "code": "trecorde",
-    "name": {
-      "en": "Tre corde",
-      "ru": "Tre corde"
-    },
-    "meaning": {
-      "en": "Release the soft pedal",
-      "ru": "Снять левую педаль"
-    }
-  },
-  {
-    "id": "sost-ped",
-    "group": "technique",
-    "text": "Sost. Ped.",
-    "code": "sostped",
-    "name": {
-      "en": "Sostenuto pedal",
-      "ru": "Средняя педаль"
-    },
-    "meaning": {
-      "en": "Hold the notes down with the middle pedal",
-      "ru": "Держать звуки средней педалью"
-    }
-  },
-  {
-    "id": "ord",
-    "group": "technique",
-    "text": "ord.",
-    "code": "ord",
-    "name": {
-      "en": "Ordinario",
-      "ru": "Ordinario"
-    },
-    "meaning": {
-      "en": "Play normally again",
-      "ru": "Играть обычно"
-    }
-  },
-  {
-    "id": "loco",
-    "group": "technique",
-    "text": "loco",
-    "code": "loco",
-    "name": {
-      "en": "Loco",
-      "ru": "Loco"
-    },
-    "meaning": {
-      "en": "Play at the written pitch again",
-      "ru": "Снова на написанной высоте"
-    }
-  },
-  {
     "id": "lh",
-    "group": "technique",
+    "group": "keyboard",
     "text": "l.h.",
     "code": "lh",
     "name": {
@@ -837,7 +767,7 @@
   },
   {
     "id": "rh",
-    "group": "technique",
+    "group": "keyboard",
     "text": "r.h.",
     "code": "rh",
     "name": {
@@ -850,8 +780,64 @@
     }
   },
   {
+    "id": "una-corda",
+    "group": "keyboard",
+    "text": "una corda",
+    "code": "unacorda",
+    "name": {
+      "en": "Una corda",
+      "ru": "Una corda"
+    },
+    "meaning": {
+      "en": "Use the soft pedal",
+      "ru": "Левая педаль"
+    }
+  },
+  {
+    "id": "ord",
+    "group": "common",
+    "text": "ord.",
+    "code": "ord",
+    "name": {
+      "en": "Ordinario",
+      "ru": "Ordinario"
+    },
+    "meaning": {
+      "en": "Play normally again",
+      "ru": "Играть обычно"
+    }
+  },
+  {
+    "id": "loco",
+    "group": "common",
+    "text": "loco",
+    "code": "loco",
+    "name": {
+      "en": "Loco",
+      "ru": "Loco"
+    },
+    "meaning": {
+      "en": "Play at the written pitch again",
+      "ru": "Снова на написанной высоте"
+    }
+  },
+  {
+    "id": "tre-corde",
+    "group": "keyboard",
+    "text": "tre corde",
+    "code": "trecorde",
+    "name": {
+      "en": "Tre corde",
+      "ru": "Tre corde"
+    },
+    "meaning": {
+      "en": "Release the soft pedal",
+      "ru": "Снять левую педаль"
+    }
+  },
+  {
     "id": "con-ped",
-    "group": "technique",
+    "group": "keyboard",
     "text": "con ped.",
     "code": "conped",
     "name": {
@@ -865,7 +851,7 @@
   },
   {
     "id": "senza-ped",
-    "group": "technique",
+    "group": "keyboard",
     "text": "senza ped.",
     "code": "senzaped",
     "name": {
@@ -878,8 +864,22 @@
     }
   },
   {
+    "id": "sopra",
+    "group": "keyboard",
+    "text": "sopra",
+    "code": "sopra",
+    "name": {
+      "en": "Sopra",
+      "ru": "Sopra"
+    },
+    "meaning": {
+      "en": "This hand passes above the other",
+      "ru": "Эта рука над другой"
+    }
+  },
+  {
     "id": "secco",
-    "group": "technique",
+    "group": "common",
     "text": "secco",
     "code": "secco",
     "name": {
@@ -889,6 +889,286 @@
     "meaning": {
       "en": "Dry, short and without pedal",
       "ru": "Сухо, коротко, без педали"
+    }
+  },
+  {
+    "id": "sotto",
+    "group": "keyboard",
+    "text": "sotto",
+    "code": "sotto",
+    "name": {
+      "en": "Sotto",
+      "ru": "Sotto"
+    },
+    "meaning": {
+      "en": "This hand passes below the other",
+      "ru": "Эта рука под другой"
+    }
+  },
+  {
+    "id": "sost-ped",
+    "group": "keyboard",
+    "text": "Sost. Ped.",
+    "code": "sostped",
+    "name": {
+      "en": "Sostenuto pedal",
+      "ru": "Средняя педаль"
+    },
+    "meaning": {
+      "en": "Hold the notes down with the middle pedal",
+      "ru": "Держать звуки средней педалью"
+    }
+  },
+  {
+    "id": "non-legato",
+    "group": "common",
+    "text": "non legato",
+    "code": "nonlegato",
+    "name": {
+      "en": "Non legato",
+      "ru": "Non legato"
+    },
+    "meaning": {
+      "en": "Each note slightly separated",
+      "ru": "Не связывая звуки"
+    }
+  },
+  {
+    "id": "marcato-word",
+    "group": "common",
+    "text": "marcato",
+    "code": "marcatoword",
+    "name": {
+      "en": "Marcato",
+      "ru": "Marcato"
+    },
+    "meaning": {
+      "en": "Every note stressed",
+      "ru": "Подчёркивая каждый звук"
+    }
+  },
+  {
+    "id": "sotto-voce",
+    "group": "common",
+    "text": "sotto voce",
+    "code": "sottovoce",
+    "name": {
+      "en": "Sotto voce",
+      "ru": "Sotto voce"
+    },
+    "meaning": {
+      "en": "In an undertone",
+      "ru": "Вполголоса"
+    }
+  },
+  {
+    "id": "mezza-voce",
+    "group": "common",
+    "text": "mezza voce",
+    "code": "mezzavoce",
+    "name": {
+      "en": "Mezza voce",
+      "ru": "Mezza voce"
+    },
+    "meaning": {
+      "en": "With half the voice",
+      "ru": "В половину голоса"
+    }
+  },
+  {
+    "id": "tutti",
+    "group": "choral",
+    "text": "tutti",
+    "code": "tutti",
+    "name": {
+      "en": "Tutti",
+      "ru": "Tutti"
+    },
+    "meaning": {
+      "en": "Everyone sings or plays",
+      "ru": "Все вместе"
+    }
+  },
+  {
+    "id": "solo",
+    "group": "choral",
+    "text": "solo",
+    "code": "solo",
+    "name": {
+      "en": "Solo",
+      "ru": "Solo"
+    },
+    "meaning": {
+      "en": "One singer or player alone",
+      "ru": "Один исполнитель"
+    }
+  },
+  {
+    "id": "unis",
+    "group": "choral",
+    "text": "unis.",
+    "code": "unis",
+    "name": {
+      "en": "Unisono",
+      "ru": "Unisono"
+    },
+    "meaning": {
+      "en": "The whole part on one note",
+      "ru": "Вся партия в унисон"
+    }
+  },
+  {
+    "id": "div",
+    "group": "choral",
+    "text": "div.",
+    "code": "div",
+    "name": {
+      "en": "Divisi",
+      "ru": "Divisi"
+    },
+    "meaning": {
+      "en": "The part divides",
+      "ru": "Партия делится"
+    }
+  },
+  {
+    "id": "a-cappella",
+    "group": "choral",
+    "text": "a cappella",
+    "code": "acappella",
+    "name": {
+      "en": "A cappella",
+      "ru": "A cappella"
+    },
+    "meaning": {
+      "en": "Without accompaniment",
+      "ru": "Без сопровождения"
+    }
+  },
+  {
+    "id": "bocca-chiusa",
+    "group": "choral",
+    "text": "con bocca chiusa",
+    "code": "boccachiusa",
+    "name": {
+      "en": "Bocca chiusa",
+      "ru": "Bocca chiusa"
+    },
+    "meaning": {
+      "en": "Hum with the mouth closed",
+      "ru": "Петь с закрытым ртом"
+    }
+  },
+  {
+    "id": "bocca-aperta",
+    "group": "choral",
+    "text": "bocca aperta",
+    "code": "boccaaperta",
+    "name": {
+      "en": "Bocca aperta",
+      "ru": "Bocca aperta"
+    },
+    "meaning": {
+      "en": "Sing with the mouth open again",
+      "ru": "Снова петь с открытым ртом"
+    }
+  },
+  {
+    "id": "arco",
+    "group": "strings",
+    "text": "arco",
+    "code": "arco",
+    "name": {
+      "en": "Arco",
+      "ru": "Arco"
+    },
+    "meaning": {
+      "en": "With the bow",
+      "ru": "Смычком"
+    }
+  },
+  {
+    "id": "pizz",
+    "group": "strings",
+    "text": "pizz.",
+    "code": "pizz",
+    "name": {
+      "en": "Pizzicato",
+      "ru": "Pizzicato"
+    },
+    "meaning": {
+      "en": "Pluck the strings",
+      "ru": "Щипком"
+    }
+  },
+  {
+    "id": "col-legno",
+    "group": "strings",
+    "text": "col legno",
+    "code": "collegno",
+    "name": {
+      "en": "Col legno",
+      "ru": "Col legno"
+    },
+    "meaning": {
+      "en": "With the wood of the bow",
+      "ru": "Древком смычка"
+    }
+  },
+  {
+    "id": "sul-tasto",
+    "group": "strings",
+    "text": "sul tasto",
+    "code": "sultasto",
+    "name": {
+      "en": "Sul tasto",
+      "ru": "Sul tasto"
+    },
+    "meaning": {
+      "en": "Bow over the fingerboard",
+      "ru": "У грифа"
+    }
+  },
+  {
+    "id": "sul-ponticello",
+    "group": "strings",
+    "text": "sul pont.",
+    "code": "sulponticello",
+    "name": {
+      "en": "Sul ponticello",
+      "ru": "Sul ponticello"
+    },
+    "meaning": {
+      "en": "Bow near the bridge",
+      "ru": "У подставки"
+    }
+  },
+  {
+    "id": "con-sord",
+    "group": "strings",
+    "text": "con sord.",
+    "code": "consord",
+    "name": {
+      "en": "Con sordino",
+      "ru": "Con sordino"
+    },
+    "meaning": {
+      "en": "With the mute",
+      "ru": "С сурдиной"
+    }
+  },
+  {
+    "id": "senza-sord",
+    "group": "strings",
+    "text": "senza sord.",
+    "code": "senzasord",
+    "name": {
+      "en": "Senza sordino",
+      "ru": "Senza sordino"
+    },
+    "meaning": {
+      "en": "Without the mute",
+      "ru": "Без сурдины"
     }
   },
   {

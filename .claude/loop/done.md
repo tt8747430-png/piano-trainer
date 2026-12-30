@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [palette-dorico] The palette beside Dorico's, panel by panel: a table of what each of its panels holds, what ours has, and what is missing; build what is missing (31 Dec)
 - [x] [asks-c8] One split button look in the palette: the dotted key like the grace note's, choices drawn as notes (28 Dec 15:30)
 - [x] [asks-c18] A section's name can be left out: "No name" first, Part in the list with its tick (18 Dec 00:13)
 - [x] [asks-b36] The resize edge's hint stands beside the pointer, never off the window or over the player's buttons (28 Dec 16:03)
@@ -1731,3 +1732,6 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - 2026-12-30: Band styles read through and tested with short chords: the bass now starts every new chord on its root. Drums and long bars were right. Nothing listened to or tried in the browser: nothing on the screen changes.
 - [x] [asks-a25] Course covers keep their notes after Focus (28 Dec 13:49)
 - [x] [asks-b13] Properties at 1280 px: three rows of values in view, also with a second panel open (28 Dec 14:49; one job with asks-c4)
+
+- [x] [asks-b61] The right rail shows whole places; the last palette tile and the status line are not cut (30 Dec 00:16) → done 2026-12-31: twelve places at 904 px; lower windows scroll with a fade.
+- [x] [asks-c21] Palette rows without blank white cells; names on where signs look alike (26 Dec 11:47) → done 2026-12-31. Names stay a choice (Dorico shows its barlines without names too); each key names itself on hover.

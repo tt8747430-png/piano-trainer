@@ -3,7 +3,6 @@ import { MusicSign } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { takesMark, useEditorState, useScoreEditorContext } from '@/features/edit-score'
 import {
-  EXPRESSION_GROUP_IDS,
   expressionsIn,
   isUprightExpression,
   expressionGlyph,
@@ -15,10 +14,6 @@ import {
 import { useLocale } from '@piano/ui/lib'
 import { SMUFL, type SmuflName } from '@piano/ui/smufl'
 import { CommandKeys, KeyGrid, KeyGroup, PaletteKey, TermKey } from './palette-keys'
-
-const TEXT_GROUPS = EXPRESSION_GROUP_IDS.filter(
-  (group) => group !== 'tempo' && group !== 'function' && group !== 'conductor',
-)
 
 const isSmuflName = (name: string): name is SmuflName => Object.hasOwn(SMUFL, name)
 
@@ -102,9 +97,7 @@ export function TextKeys() {
       </KeyGrid>
       <PaletteAt columns="words">
         <KeyGrid label={t('palette.groups.words')}>
-          {TEXT_GROUPS.map((group) => (
-            <ExpressionKeys key={group} expressions={expressionsIn(group)} />
-          ))}
+          <ExpressionKeys expressions={expressionsIn('character')} />
         </KeyGrid>
       </PaletteAt>
     </>

@@ -243,7 +243,10 @@ export type BracketLine = (typeof BRACKET_LINES)[number]
 export const EXPRESSION_GROUP_IDS = [
   'character',
   'tempo',
-  'technique',
+  'keyboard',
+  'common',
+  'choral',
+  'strings',
   'conductor',
   'function',
 ] as const

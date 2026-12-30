@@ -15,6 +15,7 @@ import {
 } from '@/features/edit-score'
 import {
   COMBINED,
+  expressionsIn,
   FORCES,
   FORTE_SIDE,
   LEVELS,
@@ -62,6 +63,7 @@ import {
   type Remembered,
 } from './palette-keys'
 import { PaletteAt } from './PaletteAt'
+import { ExpressionKeys } from './TextKeys'
 import { VelocityField } from './VelocityField'
 
 export function MarkKey({ face, remembered = true }: Remembered & { face: MarkFace }) {
@@ -107,29 +109,53 @@ export function HoldKeys() {
 }
 
 export function TechniqueKeys() {
+  const { t } = useTranslation('editor')
   return (
-    <KeyGrid>
-      <CommandKey command="score/pedal" />
-      <MarkKeys faces={PEDAL_MARKS} />
-      <MergePedalsKey />
-      <SplitPedalsKey />
-      <MarkKeys faces={BOWING_MARKS} />
-    </KeyGrid>
+    <>
+      <KeyGroup fold="techniques/pedals" title={t('palette.groups.pedals')}>
+        <CommandKey command="score/pedal" />
+        <MarkKeys faces={PEDAL_MARKS} />
+        <MergePedalsKey />
+        <SplitPedalsKey />
+      </KeyGroup>
+      <KeyGroup fold="techniques/keyboard" title={t('palette.groups.keyboard')}>
+        <ExpressionKeys expressions={expressionsIn('keyboard')} />
+      </KeyGroup>
+      <KeyGroup fold="techniques/common" title={t('palette.groups.common')}>
+        <ExpressionKeys expressions={expressionsIn('common')} />
+      </KeyGroup>
+      <KeyGroup fold="techniques/choral" title={t('palette.groups.choral')}>
+        <ExpressionKeys expressions={expressionsIn('choral')} />
+      </KeyGroup>
+      <KeyGroup fold="techniques/strings" title={t('palette.groups.strings')}>
+        <MarkKeys faces={BOWING_MARKS} />
+        <ExpressionKeys expressions={expressionsIn('strings')} />
+      </KeyGroup>
+    </>
   )
 }
 
 export function OrnamentKeys() {
+  const { t } = useTranslation('editor')
   return (
-    <KeyGrid>
-      <CommandKey command="score/trill" />
-      <MarkKeys faces={TREMOLO_MARKS} />
-      <MarkKeys faces={ARPEGGIO_MARKS} />
-      <CommandKey command="score/line-gliss" />
-      <MarkKeys faces={TURN_MARKS} />
-      <CommandKey command="score/line-trill-line" />
-      <MarkKeys faces={JAZZ_ARTICULATIONS} />
-      <MarkKeys faces={TWO_NOTE_TREMOLOS} />
-    </KeyGrid>
+    <>
+      <KeyGroup fold="ornaments/classical" title={t('palette.groups.classicalOrnaments')}>
+        <CommandKey command="score/trill" />
+        <CommandKey command="score/line-trill-line" />
+        <MarkKeys faces={TURN_MARKS} />
+      </KeyGroup>
+      <KeyGroup fold="ornaments/tremolos" title={t('palette.groups.tremolos')}>
+        <MarkKeys faces={TREMOLO_MARKS} />
+        <MarkKeys faces={TWO_NOTE_TREMOLOS} />
+      </KeyGroup>
+      <KeyGroup fold="ornaments/arpeggios" title={t('palette.groups.arpeggios')}>
+        <MarkKeys faces={ARPEGGIO_MARKS} />
+        <CommandKey command="score/line-gliss" />
+      </KeyGroup>
+      <KeyGroup fold="ornaments/jazz" title={t('palette.groups.jazz')}>
+        <MarkKeys faces={JAZZ_ARTICULATIONS} />
+      </KeyGroup>
+    </>
   )
 }
 
