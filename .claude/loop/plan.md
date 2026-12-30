@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Named palettes by Night, Articulations in Russian, the publish form in an own song
-- Reached: Component pages closed
-- Checklist: See named palettes by Night, publish form
-- Steps: Look at named palettes by Night (0%); Look at Articulations in Russian (0%); Open the publish form in an own song (0%); Fix what looks or works wrong (0%); Check and close the item (0%)
+- Item: Rows that add something (New player, New version, New layout) look alike everywhere
+- Reached: Sideways phone closed; add rows begin
+- Checklist: Make every New row alike
+- Steps: Find every row that adds something (0%); Give them one look in the kit (0%); See them on phone and laptop (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
