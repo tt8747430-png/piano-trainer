@@ -86,10 +86,7 @@ export function SongChordList({ look, chords, sounding, onChord }: SongChordList
               ) : (
                 <KeyDiagram keys={each.keys} marks="filled" />
               )}
-              <span
-                aria-hidden
-                className={cn('font-sans leading-tight', styles.name, now && 'font-semibold')}
-              >
+              <span aria-hidden className={cn('font-sans leading-tight font-medium', styles.name)}>
                 <ChordSymbol symbol={each.symbol} />
               </span>
             </button>

@@ -77,7 +77,7 @@ function ExampleBlock({ node, updateAttributes, selected, editor, getPos }: Reac
         if (!selected && pos !== undefined) editor.commands.setNodeSelection(pos)
       }}
       className={cn(
-        "relative my-3 flex cursor-pointer flex-col gap-3 outline-none before:absolute before:inset-y-0 before:-left-4 before:w-1 before:rounded-full before:transition-colors before:duration-quick before:ease-out before:content-['']",
+        "relative flex cursor-pointer flex-col gap-3 outline-none before:absolute before:inset-y-0 before:-left-4 before:w-1 before:rounded-full before:transition-colors before:duration-quick before:ease-out before:content-['']",
         selected ? 'before:bg-primary' : 'hover:before:bg-border',
       )}
     >

@@ -90,6 +90,7 @@ const courseLessonRoute = createRoute({
 const courseEditRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/courses/$courseId/edit',
+  staticData: { pending: 'lesson-editor' },
   notFoundComponent: notFoundIn('learn'),
   beforeLoad: ({ params, context }) => {
     if (context.courses.missing(params.courseId)) throw notFound()
@@ -99,6 +100,7 @@ const courseEditRoute = createRoute({
 const lessonEditRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/lessons/$lessonId/edit',
+  staticData: { pending: 'lesson-editor' },
   notFoundComponent: notFoundIn('learn'),
   ...lessonSearch,
   beforeLoad: async ({ params, context }) => {
@@ -111,6 +113,7 @@ const lessonEditRoute = createRoute({
 const courseLessonEditRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/courses/$courseId/$lessonId/edit',
+  staticData: { pending: 'lesson-editor' },
   notFoundComponent: notFoundIn('learn'),
   beforeLoad: async ({ params, context }) => {
     await ensureContent(context.content, 'lesson', `${params.courseId}/${params.lessonId}`)

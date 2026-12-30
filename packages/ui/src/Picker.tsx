@@ -193,7 +193,7 @@ function Shell({
         'relative inline-flex min-w-0 max-w-full items-center gap-2 whitespace-nowrap transition-colors duration-quick hover:duration-0 ease-out select-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
         TRIGGER[look],
         look === 'quiet' && place === 'row' && '-my-1.5',
-        look === 'bare' && inBar(place) && 'h-10 pointer-coarse:h-11',
+        look === 'bare' && inBar(place) && 'h-10 text-sm pointer-coarse:h-11',
         className,
       )}
     >

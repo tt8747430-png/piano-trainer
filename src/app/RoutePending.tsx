@@ -24,6 +24,7 @@ export type PendingShape =
   | 'tempo'
   | 'text'
   | 'lesson'
+  | 'lesson-editor'
   | 'score'
   | 'player'
   | 'chart'
@@ -36,7 +37,13 @@ export type PendingShape =
 
 const OPENING_PAGES: readonly string[] = ['/', '/songs', '/practice', '/profile', '/search']
 
-const TITLED_ON_THE_PAGE: readonly PendingShape[] = ['song', 'course', 'level', 'lesson']
+const TITLED_ON_THE_PAGE: readonly PendingShape[] = [
+  'song',
+  'course',
+  'level',
+  'lesson',
+  'lesson-editor',
+]
 
 const CHIPS = ['w-14', 'w-26', 'w-23', 'w-26', 'w-23', 'w-22'] as const
 
@@ -97,6 +104,8 @@ export function RoutePending() {
         <div role="status" aria-label={t('loading')}>
           {shape === 'text' || shape === 'lesson' ? (
             <TextShape column={shape === 'lesson'} />
+          ) : shape === 'lesson-editor' ? (
+            <LessonEditorShape />
           ) : shape === 'song' ? (
             <SongShape />
           ) : shape === 'tempo' ? (
@@ -125,6 +134,21 @@ function TextShape({ column = false }: { column?: boolean }) {
       ))}
       <Skeleton shape="card" className="mt-2 h-40 w-full" />
     </div>
+  )
+}
+
+function LessonEditorShape() {
+  return (
+    <>
+      <div className="-mx-gutter -mt-4 mb-2 line-b px-[calc(var(--gutter)-0.75rem)] pb-2 max-lg:hidden">
+        <div className="flex h-11 items-center gap-8 px-3">
+          <Skeleton className="h-4 w-12" />
+          <Skeleton className="h-4 w-12" />
+        </div>
+        <Skeleton shape="control" className="h-12 w-full rounded-card" />
+      </div>
+      <TextShape column />
+    </>
   )
 }
 

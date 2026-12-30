@@ -109,8 +109,8 @@ function AnswerStrip({
               <span
                 aria-hidden
                 className={cn(
-                  'h-5 text-xs leading-5 tabular-nums',
-                  chosen ? 'font-semibold' : 'text-muted-foreground',
+                  'h-5 text-xs leading-5 font-medium tabular-nums',
+                  chosen ? 'text-foreground' : 'text-muted-foreground',
                 )}
               >
                 {chosen || index % BAR === 0 ? index + 1 : ''}
