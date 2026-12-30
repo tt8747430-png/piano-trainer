@@ -108,6 +108,17 @@ export function createSupabasePublicLibrary(
     if (!user) throw statusError('Not signed in', 401)
     return user.id
   }
+  const ownSourceOf = async (client: PianoClient, row: EntryRow) => {
+    const { data: signed } = await client.auth.getSession()
+    if (signed.session?.user.id !== row.author_id) return undefined
+    const { data, error, status } = await client
+      .from('public_items')
+      .select('source_id')
+      .eq('id', row.id)
+      .maybeSingle()
+    if (error) throw serverError(error, status)
+    return data?.source_id
+  }
   const around = async (client: PianoClient, rows: readonly EntryRow[]): Promise<Around> => {
     if (rows.length === 0) return { authors: new Map(), ratings: new Map() }
     const [authors, ratings] = await Promise.all([
@@ -199,7 +210,12 @@ export function createSupabasePublicLibrary(
           client,
           known.authors.get(data.author_id)?.avatar ?? null,
         )
-        return { entry: { ...entry, authorAvatar: avatar }, body: data.body }
+        const ownSource = await ownSourceOf(client, data)
+        return {
+          entry: { ...entry, authorAvatar: avatar },
+          body: data.body,
+          ...(ownSource ? { ownSource } : {}),
+        }
       }),
     publish: ({ kind, sourceId, title, authorName, meta, body, version }) =>
       ask(async (client) => {

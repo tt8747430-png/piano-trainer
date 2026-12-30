@@ -27,7 +27,12 @@ type Reading =
   | { readonly kind: 'reading' }
   | { readonly kind: 'gone' }
   | { readonly kind: 'failed'; readonly reason: NetFailure }
-  | { readonly kind: 'song'; readonly entry: PublicEntry; readonly song: SharedSong }
+  | {
+      readonly kind: 'song'
+      readonly entry: PublicEntry
+      readonly song: SharedSong
+      readonly ownSource: string | undefined
+    }
   | { readonly kind: 'pattern'; readonly entry: PublicEntry; readonly pattern: SharedPattern }
 
 function useItem(itemId: string) {
@@ -53,7 +58,11 @@ function useItem(itemId: string) {
         )
       }
       const song = readSharedSong(found.body)
-      setReading(song ? { kind: 'song', entry: found.entry, song } : { kind: 'gone' })
+      setReading(
+        song
+          ? { kind: 'song', entry: found.entry, song, ownSource: found.ownSource }
+          : { kind: 'gone' },
+      )
     })
     return () => {
       current = false
@@ -135,7 +144,10 @@ export function PublicSongPage() {
   const author = useAuthorName(
     reading.kind === 'song' || reading.kind === 'pattern' ? reading.entry : { authorName: '' },
   )
-  const copied = useSyncExternalStore(songs.subscribe, () => songs.making?.copiedFrom(itemId))
+  const ownSource = reading.kind === 'song' ? reading.ownSource : undefined
+  const kept = useSyncExternalStore(songs.subscribe, () =>
+    ownSource && songs.item(ownSource) ? ownSource : songs.making?.copiedFrom(itemId),
+  )
   const editable = useEditablePatterns()
   const keptPattern =
     reading.kind === 'pattern'
@@ -144,13 +156,13 @@ export function PublicSongPage() {
         )?.id
       : undefined
   const add = () => {
-    if (reading.kind === 'song' && !copied)
+    if (reading.kind === 'song' && !kept)
       songs.making?.add(reading.song, { author, publicId: itemId })
     else if (reading.kind === 'pattern' && !keptPattern && !making?.create(reading.pattern)) return
     if (account) void library.save(itemId)
   }
   const open = () => {
-    if (copied) void navigate({ to: '/songs/$pieceId', params: { pieceId: copied } })
+    if (kept) void navigate({ to: '/songs/$pieceId', params: { pieceId: kept } })
     else if (keptPattern)
       void navigate({
         to: '/practice/accompaniment/patterns/$patternId',
@@ -181,7 +193,7 @@ export function PublicSongPage() {
       </div>
     )
   const { entry } = reading
-  const owned = reading.kind === 'song' ? copied : keptPattern
+  const owned = reading.kind === 'song' ? kept : keptPattern
   const keyFacts =
     reading.kind === 'song'
       ? [

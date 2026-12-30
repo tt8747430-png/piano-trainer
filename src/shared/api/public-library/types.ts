@@ -73,6 +73,12 @@ export interface Published {
   readonly version: string
 }
 
+export interface PublicItem {
+  readonly entry: PublicEntry
+  readonly body: unknown
+  readonly ownSource?: string
+}
+
 export type ReportReason = 'not-theirs' | 'offensive' | 'spam' | 'broken'
 
 export interface PublicLibrary {
@@ -82,7 +88,7 @@ export interface PublicLibrary {
     query: string
     tag?: string
   }): Promise<NetResult<readonly PublicEntry[]>>
-  item(id: string): Promise<NetResult<{ entry: PublicEntry; body: unknown } | null>>
+  item(id: string): Promise<NetResult<PublicItem | null>>
   publish(publication: Publication): Promise<NetResult<Published>>
   unpublish(sourceId: string): Promise<NetResult<void>>
   mine(): Promise<NetResult<readonly Published[]>>
