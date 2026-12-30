@@ -2,9 +2,9 @@ import { Link } from '@tanstack/react-router'
 import { Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
-import { Button, Group, Row, StatusMessage } from '@piano/ui'
+import { Group, Row } from '@piano/ui'
 import { PlaylistCover, usePlaylistName, type ShelvedPlaylist } from '@/entities/library'
-import { useHoldsLine, type PlaylistHolds } from '@/widgets/collection'
+import { NothingFound, useHoldsLine, type PlaylistHolds } from '@/widgets/collection'
 import type { SongsHome } from '../model/explore-view'
 import type { LibraryPage } from '../model/use-library-page'
 import { LibraryBrowse } from './LibraryBrowse'
@@ -35,22 +35,18 @@ export function SongsFound({
   query: string
   onClear: () => void
 }) {
-  const { t } = useTranslation(['songs', 'common'])
+  const { t } = useTranslation('songs')
   const show = useSetSearch<SongsHome>()
   const { playlists } = page.view
   const songs = page.view.groups.some((group) => group.entries.length > 0)
   return (
     <div className="flex flex-col gap-6">
       {!songs && playlists.length === 0 ? (
-        <StatusMessage
-          kind="no-match"
+        <NothingFound
           title={t('found.none', { query })}
           description={t('found.noneLine')}
-          action={
-            <Button tone="outline" onClick={onClear} size="large">
-              {t('common:clearSearch')}
-            </Button>
-          }
+          query={query}
+          onClear={onClear}
         />
       ) : null}
       {songs ? (

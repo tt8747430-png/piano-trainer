@@ -19,6 +19,7 @@ import {
   saveNewVoicing,
   useVoicingWords,
 } from '@/features/manage-voicings'
+import { NothingFound } from '@/widgets/collection'
 import { useLongPress, useSetSearch } from '@/shared/lib'
 import {
   askName,
@@ -278,15 +279,11 @@ export function VoicingsPage() {
             }
           />
         ) : shown.length === 0 ? (
-          <StatusMessage
-            kind="no-match"
+          <NothingFound
             title={t('voicings.noMatch', { query: view.q.trim() })}
             description={t('voicings.noMatchLine')}
-            action={
-              <Button tone="outline" onClick={() => setView({ q: '', tag: ALL })} size="large">
-                {t('common:clearSearch')}
-              </Button>
-            }
+            query={view.q}
+            onClear={() => setView({ q: '', tag: ALL })}
           />
         ) : (
           <div className="flex flex-col gap-6">

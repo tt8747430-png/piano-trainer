@@ -1,11 +1,9 @@
 {
-  "title": "Search everything",
   "placeholder": "Songs, chords, scales, lessons…",
   "none": "No results for “{{query}}”",
   "noneHint": "Check the spelling, or try a song’s title, a chord like Cmaj7 or a scale like D minor.",
   "archived": "Archived",
   "suggested": "Suggestions",
-  "everywhere": "Search everywhere",
   "groups": {
     "practice": "Practice",
     "songs": "Songs",

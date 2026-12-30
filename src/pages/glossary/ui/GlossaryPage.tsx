@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { documentOf } from '@/entities/document'
 import { cn, LAPTOP, unbroken, useLocale, useMediaQuery } from '@piano/ui/lib'
 import { useReadingSection, useSetSearch, type QueryView } from '@/shared/lib'
-import { Button, PAINT, ScreenHeader, SearchBox, StatusMessage, type Paint } from '@piano/ui'
+import { NothingFound } from '@/widgets/collection'
+import { PAINT, ScreenHeader, SearchBox, type Paint } from '@piano/ui'
 import { glossaryLetters } from '../model/glossary'
 
 const LETTER_PAINTS = [
@@ -85,14 +86,10 @@ export function GlossaryPage() {
       />
       {laptop ? null : search}
       {letters.length === 0 ? (
-        <StatusMessage
-          kind="no-match"
+        <NothingFound
           title={t('glossary.none', { query: query.trim() })}
-          action={
-            <Button tone="outline" onClick={() => show({ q: '' })} size="large">
-              {t('common:clearSearch')}
-            </Button>
-          }
+          query={query}
+          onClear={() => show({ q: '' })}
         />
       ) : (
         <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 lg:grid-cols-[minmax(0,1fr)_3rem]">

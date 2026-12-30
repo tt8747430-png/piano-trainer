@@ -28,6 +28,7 @@ const REASONS: Readonly<Record<string, string>> = {
   NewInLibrary: 'an ActionMenu with the library’s own New',
   PublishRow: 'a Row with the publishing state of a draft',
   PhoneSearchButton: 'a Button that opens the search',
+  NothingFound: 'StatusMessage with the way on to the search',
 }
 
 const FILES: Readonly<Record<string, string>> = import.meta.glob(

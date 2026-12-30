@@ -159,6 +159,7 @@
     "close": "Close the notice"
   },
   "clearSearch": "Clear search",
+  "searchEverything": "Search everything",
   "password": {
     "show": "Show password",
     "hide": "Hide password"

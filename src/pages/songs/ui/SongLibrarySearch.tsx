@@ -49,12 +49,12 @@ export function SongLibrarySearch({
   )
 }
 
-export function SearchEverywhere({ query }: { query: string }) {
-  const { t } = useTranslation('search')
+export function SearchEverything({ query }: { query: string }) {
+  const { t } = useTranslation('common')
   const palette = useSearchPalette()
   return (
     <Button tone="outline" className="self-start" onClick={() => palette.open(query)} icon={Search}>
-      {t('everywhere')}
+      {t('searchEverything')}
     </Button>
   )
 }

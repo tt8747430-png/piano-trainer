@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Heart, Music } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { NothingFound } from '@/widgets/collection'
 import { StatusMessage, Button } from '@piano/ui'
 import type { SongsFilter } from '../model/songs-filter'
 import type { AddTo, LibraryPage } from '../model/use-library-page'
@@ -17,33 +18,19 @@ export function SongLibraryEmpty({
   onClear: () => void
 }) {
   const { t } = useTranslation('songs')
-  const { t: common } = useTranslation('common')
-  if (page.view.filtering && filter.key !== 'any')
+  if (page.view.filtering) {
+    const filtered = filter.key !== 'any'
+    const query = filter.q.trim()
     return (
-      <StatusMessage
-        kind="no-match"
-        title={filter.q.trim() ? t('emptyQuery', { query: filter.q.trim() }) : t('filter.empty')}
-        description={t('filter.emptyLine')}
-        action={
-          <Button tone="outline" onClick={onClear} size="large">
-            {common('library.clearFilters')}
-          </Button>
-        }
+      <NothingFound
+        title={query ? t('emptyQuery', { query }) : t('filter.empty')}
+        description={t(filtered ? 'filter.emptyLine' : 'emptyQueryLine')}
+        query={query}
+        filtered={filtered}
+        onClear={onClear}
       />
     )
-  if (page.view.filtering)
-    return (
-      <StatusMessage
-        kind="no-match"
-        title={t('emptyQuery', { query: filter.q.trim() })}
-        description={t('emptyQueryLine')}
-        action={
-          <Button tone="outline" onClick={onClear} size="large">
-            {common('clearSearch')}
-          </Button>
-        }
-      />
-    )
+  }
   if (place !== 'home')
     return (
       <StatusMessage

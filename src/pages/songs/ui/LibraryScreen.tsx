@@ -23,7 +23,7 @@ import { LibraryBrowse } from './LibraryBrowse'
 import { LibraryDialogs } from './LibraryDialogs'
 import { SongLibraryEmpty } from './SongLibraryEmpty'
 import { LibraryHeader } from './LibraryHeader'
-import { SearchEverywhere, SongLibrarySearch } from './SongLibrarySearch'
+import { SearchEverything, SongLibrarySearch } from './SongLibrarySearch'
 import { LibrarySelect } from './LibrarySelect'
 import { SongLibraryTable } from './SongLibraryTable'
 import { NewActions } from './NewActions'
@@ -108,8 +108,8 @@ export function LibraryScreen({
       label={playlist ? t('playlist.search') : undefined}
     />
   ) : null
-  const everywhere =
-    searches && filter.q.trim() !== '' ? <SearchEverywhere query={filter.q} /> : null
+  const everything =
+    searches && !empty && filter.q.trim() !== '' ? <SearchEverything query={filter.q} /> : null
   const count = empty ? null : (
     <div className="flex flex-wrap items-center justify-between gap-x-3">
       <span className="text-sm font-semibold text-muted-foreground tabular-nums">
@@ -148,12 +148,12 @@ export function LibraryScreen({
         </div>
       ) : null}
       {laptop ? (
-        everywhere
+        everything
       ) : (
         <>
           <div className="-mt-2 flex flex-col gap-3">
             {search}
-            {everywhere}
+            {everything}
           </div>
           {count}
         </>

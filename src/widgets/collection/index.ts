@@ -12,6 +12,7 @@ export { SongCredit, SongTable } from './ui/SongTable'
 export { SortableRows } from './ui/SortableRows'
 
 export { PracticeLibrary } from './ui/PracticeLibrary'
+export { NothingFound } from './ui/NothingFound'
 export { NewInLibrary } from './ui/NewInLibrary'
 export { useArrangeMode } from './model/use-arrange-mode'
 export type { LearnEdit } from './model/learn-view'

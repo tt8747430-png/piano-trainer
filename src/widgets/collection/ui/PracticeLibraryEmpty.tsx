@@ -1,4 +1,4 @@
-import { Heart, History, Inbox, ListFilter } from 'lucide-react'
+import { Heart, History, Inbox } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
@@ -12,6 +12,7 @@ import {
   type PracticeLibraryView,
   type LibraryKind,
 } from '@/features/manage-items'
+import { NothingFound } from './NothingFound'
 
 export function PracticeLibraryEmpty({
   kind,
@@ -31,23 +32,14 @@ export function PracticeLibraryEmpty({
   if (filtering) {
     const searched = view.q.trim()
     return (
-      <StatusMessage
-        kind="no-match"
-        icon={searched ? undefined : ListFilter}
+      <NothingFound
         title={
           searched
             ? t(`library.kinds.${kind}.noMatch`, { query: searched })
             : t('library.noneFiltered')
         }
-        action={
-          <Button
-            size="large"
-            tone="outline"
-            onClick={() => set({ q: '', ...LIBRARY_FILTERS_OFF })}
-          >
-            {searched ? t('common:clearSearch') : t('common:library.clearFilters')}
-          </Button>
-        }
+        query={searched}
+        onClear={() => set({ q: '', ...LIBRARY_FILTERS_OFF })}
       />
     )
   }

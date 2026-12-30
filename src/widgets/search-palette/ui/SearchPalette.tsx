@@ -49,7 +49,7 @@ const result = (entry: IndexEntry, archived: string) => ({
 })
 
 export function SearchPalette({ initial, onClose }: { initial: string; onClose: () => void }) {
-  const { t } = useTranslation(['search', 'learn', 'practice', 'songs'])
+  const { t } = useTranslation(['search', 'common', 'learn', 'practice', 'songs'])
   const locale = useLocale()
   const router = useRouter()
   const { views } = router.options.context
@@ -129,7 +129,7 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
     <SearchWindow
       open
       onOpenChange={(open) => (open ? undefined : onClose())}
-      title={t('title')}
+      title={t('common:searchEverything')}
       placeholder={t('placeholder')}
       start={initial}
       groups={groups}
