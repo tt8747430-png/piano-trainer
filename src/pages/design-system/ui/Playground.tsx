@@ -148,7 +148,7 @@ export function Playground({
           <div
             ref={stage}
             data-stage=""
-            className="max-h-[60dvh] overflow-auto bg-background first:rounded-t-card"
+            className="max-h-[60dvh] scroll-fade-end overflow-auto bg-background first:rounded-t-card"
           >
             <div
               data-wide={wide ? '' : undefined}
