@@ -39,6 +39,7 @@ export function LearnPage() {
         <Group level="section" title={t('glossary.group')}>
           <Row
             as="link"
+            size="place"
             title={t('glossary.title')}
             detail={t('glossary.detail')}
             icon={PAGE_TILES.glossary.icon}
