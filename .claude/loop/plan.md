@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Questions before a loss alike: every window that asks first, its words and its buttons, and which could be an Undo instead
-- Reached: Empty pages closed; the list of questions begins
-- Checklist: Make all questions alike
-- Steps: List every window that asks first (0%); Fix the ones that differ (0%); Look at them (0%); Check, commit and close (0%)
+- Item: Settings rows and forms alike: a save at once or a Done, the words On and Off, notes under rows, and units
+- Reached: Questions closed; the list of settings rows begins
+- Checklist: Make all settings rows alike
+- Steps: List every settings row and its words (0%); Fix the ones that differ (0%); Look at them (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
