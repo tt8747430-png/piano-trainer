@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Settings rows and forms alike: a save at once or a Done, the words On and Off, notes under rows, and units
-- Reached: Questions closed; the list of settings rows begins
-- Checklist: Make all settings rows alike
-- Steps: List every settings row and its words (0%); Fix the ones that differ (0%); Look at them (0%); Check, commit and close (0%)
+- Item: Explanations: every text behind an info button and under a row, in both languages, clear to a learner
+- Reached: Settings rows closed; reading the explanations
+- Checklist: Make every explanation clear
+- Steps: Read every explanation in both languages (0%); Rewrite the unclear ones (0%); Look at them (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
