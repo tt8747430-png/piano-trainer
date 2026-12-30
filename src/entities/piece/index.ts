@@ -49,6 +49,7 @@ export {
   pieceFit,
   sectionCount,
 } from './model/chart'
+export { openingOf } from './model/opening-of'
 export { musicOf, pieceInVersion, readMusic, sameMusic, type PieceMusic } from './model/music'
 export { versionChanges } from './model/version-changes'
 export { keepCatalogVersionsOnMusic } from './model/catalog-versions'

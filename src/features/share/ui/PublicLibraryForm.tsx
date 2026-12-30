@@ -22,6 +22,7 @@ import {
   Row,
   say,
   Sheet,
+  Badge,
   Checkbox,
   Button,
   Field,
@@ -36,9 +37,13 @@ import {
   type PublishFace,
   type usePublish,
 } from '../model/use-publish'
+import { PublicEntryRow } from './PublicEntryRow'
 import { PublishSaid } from './PublishSaid'
 
-export interface PublishPreview extends Pick<PublicEntry, 'kind' | 'title' | 'meta'> {
+export interface PublishPreview extends Pick<
+  PublicEntry,
+  'kind' | 'title' | 'meta' | 'opening' | 'openingHand'
+> {
   readonly id: string
   readonly mark?: ReactNode
   readonly line?: string
@@ -169,7 +174,19 @@ function PublishForm({
   const [rights, setRights] = useState(false)
   const song = item.kind === 'song'
   const found = findability(face, item.kind)
-  const length = descriptionOf(face.description).length
+  const description = descriptionOf(face.description)
+  const { length } = description
+  const composer = face.composer.trim()
+  const shown: PublicEntry = {
+    ...item,
+    title: face.title.trim() || item.title,
+    authorName: publishing.authorName,
+    authorAvatar: publishing.authorPicture,
+    saves: publishing.saves,
+    publishedAt: '',
+    rating: null,
+    meta: { ...item.meta, ...(song ? { composer, type: face.type } : {}) },
+  }
   const set = (next: Partial<PublishFace>) => setFace((was) => ({ ...was, ...next }))
   const addTag = (text: string) => {
     const each = tagOf(text)
@@ -326,27 +343,21 @@ function PublishForm({
   const preview = (
     <div className="flex flex-col gap-4">
       <Group title={t('public.preview')}>
-        <div className="flex items-center gap-4 p-3">
-          {item.mark ?? <ItemPicture picture={pictureOf(item)} size="card" />}
-          <span className="flex min-w-0 flex-col gap-0.5">
-            <span className="font-semibold text-balance break-words">
-              {face.title.trim() || item.title}
-            </span>
-            <span className="text-sm text-muted-foreground">
-              {[face.composer.trim(), publishing.authorName].filter(Boolean).join(' · ')}
-            </span>
-            {descriptionOf(face.description) ? (
-              <span className="line-clamp-2 text-sm text-muted-foreground">
-                {descriptionOf(face.description)}
+        <PublicEntryRow entry={shown} />
+        {description || face.tags.length > 0 ? (
+          <div className="flex flex-col gap-2 px-(--line-inset) py-3">
+            {description ? (
+              <p className="line-clamp-2 text-sm text-muted-foreground">{description}</p>
+            ) : null}
+            {face.tags.length > 0 ? (
+              <span className="flex flex-wrap gap-1">
+                {face.tags.map((each) => (
+                  <Badge key={each}>{each}</Badge>
+                ))}
               </span>
             ) : null}
-            <span className="text-sm font-semibold">
-              {[song ? t(`public.types.${face.type}`) : '', ...face.tags]
-                .filter(Boolean)
-                .join(' · ')}
-            </span>
-          </span>
-        </div>
+          </div>
+        ) : null}
       </Group>
       <Checkbox
         className="px-1"

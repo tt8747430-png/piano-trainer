@@ -122,6 +122,7 @@ export function Library() {
     busy: false,
     signedIn: true,
     authorName: t('words.sharer'),
+    authorPicture: null,
     publicId: null,
     face: {
       title: t('words.song'),
@@ -212,7 +213,13 @@ export function Library() {
       <Specimen name="PublicLibraryForm">
         <Show wide>
           <PublicLibraryForm
-            item={{ id: 'example', kind: 'song', title: t('words.song'), meta: {} }}
+            item={{
+              id: 'example',
+              kind: 'song',
+              title: t('words.song'),
+              meta: { key: 'Am', meter: '3/8' },
+              openingHand: 'E5/1:6 D#5/1:6 E5/1:6 B4/1:6 D5/1:6 C5/1:6 | A4/1:3 r/2:3',
+            }}
             publishing={publishing}
           />
         </Show>

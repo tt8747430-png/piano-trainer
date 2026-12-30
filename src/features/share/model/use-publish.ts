@@ -63,7 +63,7 @@ interface Shown {
   readonly saves: number
 }
 
-export interface PublishItem {
+export interface PublishItem extends Pick<PublicEntry, 'opening' | 'openingHand'> {
   readonly kind: PublicKind
   readonly sourceId: string
   readonly title: string
@@ -143,6 +143,9 @@ export function usePublish(item: PublishItem | null, onPublished: () => void) {
     t('explore.learner'),
   )
 
+  const authorPicture =
+    profile.kind === 'ready' && profile.profile?.public ? profile.profile.avatar : null
+
   const face: PublishFace = {
     title: shown?.face.title ?? item?.title ?? '',
     composer: shown?.face.composer ?? item?.composer ?? '',
@@ -205,6 +208,7 @@ export function usePublish(item: PublishItem | null, onPublished: () => void) {
     busy,
     signedIn: account !== null,
     authorName,
+    authorPicture,
     publicId,
     face,
     saves: shown?.saves ?? 0,

@@ -23,3 +23,5 @@ export {
 } from './model/online-sheet'
 export { ShareChordSheet } from './ui/ShareChordSheet'
 export { PublicCover } from './ui/PublicCover'
+export { PublicEntryRow } from './ui/PublicEntryRow'
+export { useAuthorName } from './model/use-author-name'

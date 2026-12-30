@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { PublicEntry } from '@/shared/api/public-library'
 import { Avatar, Badge, Group, Skeleton } from '@piano/ui'
 import { LAPTOP, useMediaQuery, unbroken } from '@piano/ui/lib'
-import { useAuthorName } from '@/widgets/collection'
+import { useAuthorName } from '@/features/share'
 import { SongPreview } from '@/widgets/score-view'
 
 export function Byline({ entry }: { entry: PublicEntry }) {

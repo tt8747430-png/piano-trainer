@@ -6,9 +6,8 @@ import type { PublicEntry } from '@/shared/api/public-library'
 import { titled } from '@/shared/lib'
 import { useKeyName, unbroken } from '@piano/ui/lib'
 import { parseKey } from '@piano/music'
-import { Avatar, Badge, Button, Row } from '@piano/ui'
-import { useAuthorName } from '../model/use-author-name'
-import { PublicCover } from '@/features/share'
+import { Avatar, Badge, Button } from '@piano/ui'
+import { PublicCover, PublicEntryRow, useAuthorName } from '@/features/share'
 import { ReportDialog } from './ReportDialog'
 
 const TYPE_TONE = { original: 'sky', arrangement: 'violet' } as const
@@ -23,17 +22,6 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
   const key = entry.meta.key ? parseKey(entry.meta.key) : null
   const [reporting, setReporting] = useState(false)
   const type = entry.meta.type === 'other' ? undefined : entry.meta.type
-  const what = [
-    entry.meta.composer,
-    type ? t(`public.types.${type}`) : key ? keyName(key) : undefined,
-  ]
-    .filter(Boolean)
-    .join(' · ')
-  const saves = (
-    <Badge icon={Bookmark} label={t('explore.saves', { count: entry.saves })}>
-      {entry.saves}
-    </Badge>
-  )
   const more = (
     <>
       <Button
@@ -81,7 +69,9 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
           <span className="line-clamp-2 min-w-0 leading-snug wrap-break-word">{author}</span>
         </span>
         <span role="cell" className="flex items-center gap-1.5 text-sm text-muted-foreground">
-          {saves}
+          <Badge icon={Bookmark} label={t('explore.saves', { count: entry.saves })}>
+            {entry.saves}
+          </Badge>
         </span>
         <span role="cell" className="relative flex justify-end">
           {more}
@@ -90,35 +80,17 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
     )
   return (
     <li className="min-w-0">
-      <Row
-        as="link"
-        size="place"
-        opens={false}
-        title={entry.title}
-        detail={what || undefined}
-        lead={<PublicCover entry={entry} size="card" />}
+      <PublicEntryRow
+        entry={entry}
         controls={more}
-        render={
+        link={
           <Link
             to="/songs/public/$itemId"
             params={{ itemId: entry.id }}
             state={titled(entry.title)}
           />
         }
-      >
-        <span className="mt-1 flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground narrow-phone:flex-wrap large-text:flex-wrap">
-          <Avatar name={entry.authorName || null} picture={entry.authorAvatar} size="small" />
-          <span className="min-w-0 truncate narrow-phone:flex-1 narrow-phone:whitespace-normal large-text:flex-1 large-text:whitespace-normal">
-            {author}
-          </span>
-          <span aria-hidden className="narrow-phone:hidden large-text:hidden">
-            ·
-          </span>
-          <span className="contents narrow-phone:block narrow-phone:basis-full large-text:block large-text:basis-full">
-            {saves}
-          </span>
-        </span>
-      </Row>
+      />
     </li>
   )
 }
