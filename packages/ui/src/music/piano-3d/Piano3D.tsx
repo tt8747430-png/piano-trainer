@@ -161,7 +161,7 @@ export function Piano3D({
   return (
     <div
       ref={box}
-      className="relative overflow-hidden bg-key-bed select-none"
+      className="relative overflow-hidden bg-ink select-none"
       style={{
         height: `calc(min(${wanted}, ${needed}px) + var(--keys-under, 0px))`,
       }}
