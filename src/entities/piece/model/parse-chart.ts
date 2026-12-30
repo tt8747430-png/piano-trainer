@@ -152,7 +152,14 @@ function withWords(bar: ChartBar, words: readonly string[], fail: Fail): ChartBa
   }
 }
 
+let lastRead: { readonly piece: ChartPiece; readonly chart: Chart } | null = null
+
 export function parseChart(piece: ChartPiece): Chart {
+  if (lastRead?.piece !== piece) lastRead = { piece, chart: readChart(piece) }
+  return lastRead.chart
+}
+
+function readChart(piece: ChartPiece): Chart {
   const failAt =
     (position: ContentPosition): Fail =>
     (problem) => {

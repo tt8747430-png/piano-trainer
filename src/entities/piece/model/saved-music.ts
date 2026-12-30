@@ -3,8 +3,8 @@ import { savedPlayback } from './playback-options'
 import { savedTextStyles } from '@piano/music/notation'
 import { defaultPattern, isPatternId } from '@/entities/pattern/@x/piece'
 import { isCount, isRecord } from '@/shared/lib'
-import { CLEFS, isMeter, isTempoUnit, TICKS_PER_BEAT, voiceNumbered, type Tick } from '@piano/music'
-import { barTicksOf, chartOf, stavesOf } from './chart'
+import { CLEFS, isMeter, isTempoUnit, TICKS_PER_BEAT, voiceNumbered } from '@piano/music'
+import { barTicksIn, chartOf, stavesOf } from './chart'
 import { ContentError } from './content-error'
 import { NO_CHORD } from './bar-tokens'
 import { isGrouping } from './change-marks'
@@ -89,29 +89,27 @@ function savedHands(saved: unknown): Hands | undefined {
   return hands.rh === undefined && hands.lh === undefined ? undefined : hands
 }
 
-const chartTicks = (piece: ChartPiece): Tick =>
-  barTicksOf(piece).reduce((sum, ticks) => sum + ticks, 0)
-
-function singsLyrics(piece: ChartPiece): boolean {
+function readOrNull<Read>(read: () => Read): Read | null {
   try {
-    stavesOf(piece)
-    chartOf(piece)
-    return true
+    return read()
   } catch (error) {
-    if (error instanceof ContentError) return false
+    if (error instanceof ContentError) return null
     throw error
   }
 }
 
-function singsOssia(piece: ChartPiece): boolean {
-  try {
-    chartOf(piece)
-    return true
-  } catch (error) {
-    if (error instanceof ContentError) return false
-    throw error
-  }
-}
+const staysInside = (piece: ChartPiece): boolean | null =>
+  readOrNull(() => {
+    const ends = stavesOf(piece).flatMap(({ notes }) =>
+      notes.map((n) => n.startTick + n.durationTicks),
+    )
+    const length = barTicksIn(chartOf(piece)).reduce((sum, ticks) => sum + ticks, 0)
+    return ends.every((end) => end <= length)
+  })
+
+const singsLyrics = (piece: ChartPiece): boolean => staysInside(piece) !== null
+
+const singsOssia = (piece: ChartPiece): boolean => readOrNull(() => chartOf(piece)) !== null
 
 export const optional = <K extends string, V>(
   key: K,
@@ -171,28 +169,22 @@ export function flowOfSaved(saved: unknown): PieceMusic | null {
   const ossiaSpans = savedHandSpans(saved.ossiaSpans)
   if (ossiaSpans && piece.ossia && singsOssia({ ...piece, ossiaSpans }))
     piece = { ...piece, ossiaSpans }
-  if (!singsLyrics(piece) && piece.staves)
+  let inside = staysInside(piece)
+  if (inside === null && piece.staves) {
     piece = { ...piece, staves: piece.staves.map(({ spans: _dropped, ...staff }) => staff) }
-  try {
-    const ends = stavesOf(piece).flatMap(({ notes }) =>
-      notes.map((n) => n.startTick + n.durationTicks),
-    )
-    const fits = Math.max(0, ...ends) <= chartTicks(piece)
-    if (!fits) return null
-    const verses = Array.isArray(lyrics) && lyrics.every(isText) ? lyrics : undefined
-    const sung = verses && singsLyrics({ ...piece, lyrics: verses }) ? { lyrics: verses } : {}
-    const lines = savedWords(saved.words).filter((line) =>
-      singsLyrics({ ...piece, ...sung, words: [line] }),
-    )
-    const worded = lines.length > 0 ? { words: lines } : {}
-    const named = isText(saved.title) ? songTitle(saved.title) : null
-    return {
-      ...(named === null ? {} : { title: named }),
-      ...musicOf({ ...piece, ...sung, ...worded }),
-    }
-  } catch (error) {
-    if (error instanceof ContentError) return null
-    throw error
+    inside = staysInside(piece)
+  }
+  if (!inside) return null
+  const verses = Array.isArray(lyrics) && lyrics.every(isText) ? lyrics : undefined
+  const sung = verses && singsLyrics({ ...piece, lyrics: verses }) ? { lyrics: verses } : {}
+  const wordLines = savedWords(saved.words).filter((line) =>
+    singsLyrics({ ...piece, ...sung, words: [line] }),
+  )
+  const worded = wordLines.length > 0 ? { words: wordLines } : {}
+  const named = isText(saved.title) ? songTitle(saved.title) : null
+  return {
+    ...(named === null ? {} : { title: named }),
+    ...musicOf({ ...piece, ...sung, ...worded }),
   }
 }
 

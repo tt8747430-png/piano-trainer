@@ -7,7 +7,22 @@ import {
   type SpelledNote,
 } from '@piano/music'
 
-export function readPitch(pitch: string): { midi: Midi; spelled: SpelledNote } | null {
+interface Pitch {
+  readonly midi: Midi
+  readonly spelled: SpelledNote
+}
+
+const known = new Map<string, Pitch>()
+
+export function readPitch(text: string): Pitch | null {
+  const before = known.get(text)
+  if (before) return before
+  const pitch = pitchOf(text)
+  if (pitch) known.set(text, pitch)
+  return pitch
+}
+
+function pitchOf(pitch: string): Pitch | null {
   const written = /^(.+?)(\d)$/.exec(pitch)
   const spelled = written?.[1] ? parseNoteName(written[1]) : null
   if (!written || !spelled) return null

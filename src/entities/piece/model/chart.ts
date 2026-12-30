@@ -111,10 +111,12 @@ export const chordsOf = (chart: Chart): ChartChord[] =>
     section.systems.flatMap((system) => system.flatMap((bar) => bar.chords)),
   )
 
-export const barTicksOf = (piece: ChartPiece): Tick[] =>
-  parseChart(piece).sections.flatMap((section) =>
+export const barTicksIn = (chart: Chart): Tick[] =>
+  chart.sections.flatMap((section) =>
     section.systems.flatMap((system) => system.map((bar) => beatsToTicks(bar.beats))),
   )
+
+export const barTicksOf = (piece: ChartPiece): Tick[] => barTicksIn(parseChart(piece))
 
 export const hasChartPlan = (piece: Piece): boolean =>
   !isDegreePiece(piece) &&
