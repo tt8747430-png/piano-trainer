@@ -205,7 +205,11 @@ function CommentLayer() {
       onOpenChange={(next) => (next ? undefined : shut())}
       title={title}
       phone="page"
-      submit={{ label: t('comments.save'), onSubmit: save, disabled: typed === '' }}
+      submit={{
+        label: t('comments.save'),
+        onSubmit: save,
+        reason: typed === '' ? t('reason.emptyComment') : undefined,
+      }}
     >
       <Field
         label={t('comments.text')}

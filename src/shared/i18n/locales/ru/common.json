@@ -146,6 +146,10 @@
   "hidePanel": "Скрыть",
   "showPanel": "Показать: {{panel}}",
   "hideNamed": "Скрыть: {{panel}}",
+  "notYet": {
+    "name": "Сначала введите название.",
+    "change": "Пока ничего не изменено."
+  },
   "done": "Готово",
   "notifications": "Уведомления",
   "notice": {

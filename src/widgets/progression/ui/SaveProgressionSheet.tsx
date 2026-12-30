@@ -26,7 +26,7 @@ export function SaveProgressionSheet({
   editing?: string
   onKept: (id: string, key: KeyParam) => void
 }) {
-  const { t } = useTranslation('practice')
+  const { t } = useTranslation(['practice', 'common'])
   const locale = useLocale()
   const progressions = useProgressionsRepository()
   const [name, setName] = useState(start.name)
@@ -60,7 +60,7 @@ export function SaveProgressionSheet({
       submit={{
         label: t(editing ? 'progressions.personal.save' : 'progressions.personal.create'),
         onSubmit: keep,
-        disabled: name.trim() === '',
+        reason: name.trim() === '' ? t('common:notYet.name') : undefined,
       }}
     >
       <Field

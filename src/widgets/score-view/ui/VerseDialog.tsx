@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { caretLine, verseText, useEditorState, useScoreEditorContext } from '@/features/edit-score'
 
 export function VerseDialog({ verse, onClose }: { verse: number; onClose: () => void }) {
-  const { t } = useTranslation('editor')
+  const { t } = useTranslation(['editor', 'common'])
   const { actions } = useScoreEditorContext()
   const written = useEditorState((state) =>
     verseText(state.draft, verse, caretLine(state.draft, state.layer, state.voice)),
@@ -19,7 +19,7 @@ export function VerseDialog({ verse, onClose }: { verse: number; onClose: () => 
       title={t('lyrics.wholeVerse', { n: verse + 1 })}
       submit={{
         label: t('lyrics.save'),
-        disabled: text.trim() === written,
+        reason: text.trim() === written ? t('common:notYet.change') : undefined,
         onSubmit: () => {
           actions.dispatch({ type: 'verseText', verse, text })
           onClose()

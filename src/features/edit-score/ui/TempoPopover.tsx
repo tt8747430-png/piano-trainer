@@ -47,7 +47,7 @@ function Printed({ tempo: { mark, unit, upTo, look } }: { tempo: SongTempo }) {
 }
 
 export function TempoPopover({ trigger }: { trigger: ReactElement }) {
-  const { t } = useTranslation('editor')
+  const { t } = useTranslation(['editor', 'common'])
   const { actions } = useScoreEditorContext()
   const meter = useEditorState((state) => state.draft.meter)
   const unit = useEditorState((state) => state.draft.tempoUnit ?? beatUnit(state.draft.meter))
@@ -79,7 +79,7 @@ export function TempoPopover({ trigger }: { trigger: ReactElement }) {
       onOpenChange={() => setStaged(null)}
       apply={{
         label: t('tempo.save'),
-        disabled: sameTempo(tempo, written),
+        reason: sameTempo(tempo, written) ? t('common:notYet.change') : undefined,
         onApply: () =>
           actions.dispatch({
             type: 'tempo',
@@ -125,7 +125,7 @@ export function TempoChangePopover({
   opens?: 'press' | 'double-press'
   at?: Tick | undefined
 }) {
-  const { t } = useTranslation('editor')
+  const { t } = useTranslation(['editor', 'common'])
   const { actions } = useScoreEditorContext()
   const unit = useEditorState((state) => tempoHere(state, at).unit)
   const here = useEditorState((state) => tempoHere(state, at).mark)
@@ -149,7 +149,7 @@ export function TempoChangePopover({
       onOpenChange={change}
       apply={{
         label: t('tempo.save'),
-        disabled: mark === marked,
+        reason: mark === marked ? t('common:notYet.change') : undefined,
         onApply: () => actions.dispatch({ type: 'tempoChange', tempo: mark, keepsWords: true, at }),
       }}
     >

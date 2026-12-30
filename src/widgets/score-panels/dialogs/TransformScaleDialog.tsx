@@ -65,7 +65,7 @@ export function TransformScaleDialog({ onClose }: { onClose: () => void }) {
       title={t('transformScale.title')}
       submit={{
         label: t('transformScale.apply'),
-        disabled: same,
+        reason: same ? t('reason.twoScales') : undefined,
         onSubmit: () => {
           actions.dispatch({ type: 'transformScale', from, to })
           onClose()

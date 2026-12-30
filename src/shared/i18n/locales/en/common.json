@@ -138,6 +138,10 @@
   "hidePanel": "Hide",
   "showPanel": "Show {{panel}}",
   "hideNamed": "Hide {{panel}}",
+  "notYet": {
+    "name": "Enter a name first.",
+    "change": "Nothing has changed yet."
+  },
   "done": "Done",
   "picker": {
     "selectAll": "Select all",

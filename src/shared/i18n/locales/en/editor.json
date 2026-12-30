@@ -188,6 +188,8 @@
   },
   "reason": {
     "twoValues": "Choose two different note values.",
+    "twoScales": "Choose two different scales.",
+    "emptyComment": "Write the comment first.",
     "tapFirst": "Tap the beat at least twice first.",
     "onStaff": "Select a note on a staff.",
     "chooseNote": "Select one or more notes first.",

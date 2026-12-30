@@ -94,7 +94,7 @@ export function NewLearnItemSheet({
       submit={{
         label: kind === 'lesson' ? t('personal.createLesson') : t('personal.createCourse'),
         onSubmit: create,
-        disabled: name.trim() === '',
+        reason: name.trim() === '' ? t('common:notYet.name') : undefined,
         error: failed ? t('common:item.nameFailed', { max: ITEM_NAME_MAX }) : null,
       }}
     >

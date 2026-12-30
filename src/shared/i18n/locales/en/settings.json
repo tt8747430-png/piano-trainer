@@ -256,6 +256,7 @@
     "placeholder": "What were you doing, and what happened?",
     "footnote": "Say which screen you were on. Reports are anonymous and read by the Piano Trainer team.",
     "offline": "You’re offline. Sending needs a connection.",
+    "empty": "Describe the problem first.",
     "send": "Send report",
     "failed": "The report wasn’t sent. Try again.",
     "sent": "Report sent. Thank you."

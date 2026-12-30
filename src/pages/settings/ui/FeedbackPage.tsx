@@ -39,7 +39,13 @@ export function FeedbackPage() {
           note={online ? t('report.footnote') : t('report.offline')}
           onChange={setText}
         />
-        <Button type="submit" disabled={!online || sending || text.trim() === ''} size="large">
+        <Button
+          type="submit"
+          disabled={!online}
+          waiting={sending}
+          reason={online && text.trim() === '' ? t('report.empty') : undefined}
+          size="large"
+        >
           {t('report.send')}
         </Button>
       </form>

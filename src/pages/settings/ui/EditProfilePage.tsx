@@ -62,7 +62,7 @@ const useHandle = createVisitState<string>()
 const useBio = createVisitState<string>()
 
 function ProfileForm({ profile }: { profile: LearnerProfile }) {
-  const { t } = useTranslation('account')
+  const { t } = useTranslation(['account', 'common'])
   const online = useOnline()
   const { save, port } = useLearnerProfile()
   const { account, auth } = useAccount()
@@ -75,6 +75,7 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
   const check = useHandleCheck(handle, profile.handle, port.handleAvailable)
   const changed =
     name.trim() !== profile.name || bio.trim() !== profile.bio || handle !== (profile.handle ?? '')
+  const unchanged = online && !changed
   const ready =
     changed &&
     online &&
@@ -97,7 +98,14 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
     <SettingsScreen
       title={t('editProfile.title')}
       actions={
-        <Button tone="outline" type="submit" form={FORM} disabled={!ready} waiting={saving}>
+        <Button
+          tone="outline"
+          type="submit"
+          form={FORM}
+          disabled={!ready && !unchanged}
+          waiting={saving}
+          reason={unchanged ? t('common:notYet.change') : undefined}
+        >
           {t('editProfile.save')}
         </Button>
       }

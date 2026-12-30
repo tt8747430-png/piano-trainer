@@ -45,7 +45,7 @@ export function NewCourseSheet({
       submit={{
         label: t('learn:edit.course.create'),
         onSubmit: () => void make(),
-        disabled: name.trim() === '',
+        reason: name.trim() === '' ? t('common:notYet.name') : undefined,
         busy: creating,
         error: failed ? t('learn:edit.course.createFailed') : null,
       }}

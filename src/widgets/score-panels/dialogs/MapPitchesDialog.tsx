@@ -18,7 +18,7 @@ const changes = ({ from, to }: PitchMap) =>
   from.letter !== to.letter || from.accidental !== to.accidental
 
 export function MapPitchesDialog({ onClose }: { onClose: () => void }) {
-  const { t } = useTranslation('editor')
+  const { t } = useTranslation(['editor', 'common'])
   const spell = useNoteSpelling()
   const { actions } = useScoreEditorContext()
   const chosen = useEditorState((state) => spellNotes(state)[0]?.spelled ?? null)
@@ -37,7 +37,7 @@ export function MapPitchesDialog({ onClose }: { onClose: () => void }) {
       title={t('mapPitches.title')}
       submit={{
         label: t('mapPitches.apply'),
-        disabled: !maps.some(changes),
+        reason: maps.some(changes) ? undefined : t('common:notYet.change'),
         onSubmit: () => {
           actions.dispatch({ type: 'mapPitches', maps: maps.filter(changes) })
           onClose()

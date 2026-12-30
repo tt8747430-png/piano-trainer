@@ -38,7 +38,7 @@ export function NewSongSheet({
   playlist: CollectionId | null
   collection?: string | undefined
 }) {
-  const { t } = useTranslation('songs')
+  const { t } = useTranslation(['songs', 'common'])
   const keyName = useKeyName()
   const songs = useSongsRepository()
   const library = useLibraryStoreApi()
@@ -93,7 +93,7 @@ export function NewSongSheet({
       size="large"
       submit={{
         label: t(making ? 'making.making' : 'making.create'),
-        disabled: !named,
+        reason: named ? undefined : t('common:notYet.name'),
         busy: making,
         error: failed ? t('making.failed') : null,
         onSubmit: () => {
