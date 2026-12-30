@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Look at the editor's windows and the lower parts of lessons, light and dark (source 5, what the second round left out)
-- Reached: The tablet committed
-- Checklist: Look at editor windows and lessons
-- Steps: Take the editor windows (0%); Take the lessons to their end (0%); Fix what is wrong (0%); Commit and close (0%)
+- Item: Look at the tuner while it hears a note, and at offline and failed states on the phone and the laptop (source 5)
+- Reached: Editor windows and lessons committed
+- Checklist: Look at the tuner and offline states
+- Steps: Take the tuner hearing notes (0%); Take offline and failed states (0%); Fix what is wrong (0%); Commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
