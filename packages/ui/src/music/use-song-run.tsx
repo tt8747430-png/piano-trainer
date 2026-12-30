@@ -62,6 +62,7 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
     {
       figure: rhythm.offsetMs === null ? '—' : signedMs(rhythm.offsetMs),
       ...(rhythm.offsetMs === null ? {} : { unit: t('rhythm.ms') }),
+      sub: t(`${r}.outOfTime`, { count: rhythm.notes - rhythm.hit - rhythm.missed }),
       label: t(`${r}.onAverage`),
     },
   ]
@@ -92,7 +93,7 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
         : []
     const signs = [
       ['clean', 'clean'],
-      ['slip', run.rhythm ? 'missed' : 'slip'],
+      ['slip', run.rhythm ? 'missedOrOut' : 'slip'],
       ['pause', 'pause'],
       ['unplayed', 'unplayed'],
     ] as const

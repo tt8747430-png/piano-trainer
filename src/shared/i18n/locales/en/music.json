@@ -404,6 +404,8 @@
     "newBestAt": "New personal best · Attempt {{attempt}}",
     "allPractice": "All practice in Profile",
     "missed": "Missed",
+    "outOfTime": "Early or late: {{count}}",
+    "missedOrOut": "Missed, early or late",
     "onAverage": "On average",
     "extra": "Extra: {{count}}",
     "percent": "{{percent}}%",
