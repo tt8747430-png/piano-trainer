@@ -110,6 +110,7 @@ function SignOut() {
   return (
     <Group>
       <Row
+        tone="link"
         setting="account.signOut"
         title={t('accountPage.signOut')}
         onClick={() => void askToSignOut()}

@@ -70,6 +70,7 @@ export function CueFields({ player }: { player: Player }) {
       <SectionRows>
         {others.map(({ from, name }) => (
           <Row
+            tone="link"
             key={from}
             title={t('layout.cues.add', { name })}
             disabled={!rests}

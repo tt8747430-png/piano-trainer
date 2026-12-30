@@ -171,6 +171,7 @@ export function TagsEditor({
           {created && !tags.includes(created) && !offered.includes(created) ? (
             <li>
               <Row
+                tone="link"
                 icon={Plus}
                 title={t('piece:details.createTag', { tag: created })}
                 onClick={() => add(created)}

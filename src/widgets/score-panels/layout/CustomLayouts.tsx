@@ -29,11 +29,17 @@ export function NewLayoutRows() {
   return (
     <Group label={t('layout.layouts.label')}>
       <Row
+        tone="link"
         icon={Plus}
         title={t('layout.custom.add')}
         onClick={() => add({ name: t('layout.custom.new') })}
       />
-      <Row icon={GraduationCap} title={t('layout.studentCopy')} onClick={addStudentCopy} />
+      <Row
+        tone="link"
+        icon={GraduationCap}
+        title={t('layout.studentCopy')}
+        onClick={addStudentCopy}
+      />
     </Group>
   )
 }

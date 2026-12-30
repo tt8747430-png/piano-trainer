@@ -400,6 +400,7 @@ export function PlayersPanel() {
         <Group title={t('instruments.groupNames.choir')}>
           {merges ? (
             <Row
+              tone="link"
               title={t('choirStaves.close')}
               detail={t('choirStaves.closeDetail')}
               onClick={() => actions.dispatch({ type: 'closeScore' })}
@@ -407,6 +408,7 @@ export function PlayersPanel() {
           ) : null}
           {opens ? (
             <Row
+              tone="link"
               title={t('choirStaves.open')}
               detail={t('choirStaves.openDetail')}
               onClick={() => actions.dispatch({ type: 'openScore' })}
@@ -414,6 +416,7 @@ export function PlayersPanel() {
           ) : null}
           {reduces ? (
             <Row
+              tone="link"
               title={t('choirStaves.reduce')}
               detail={t('choirStaves.reduceDetail')}
               onClick={() => actions.dispatch({ type: 'reduceToPiano' })}

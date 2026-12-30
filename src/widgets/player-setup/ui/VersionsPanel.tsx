@@ -144,8 +144,8 @@ export function VersionsPanel({
         className="mt-2"
         footnote={rows.length === 1 && !rows[0]?.edited ? t('versions.about') : undefined}
       >
-        <Row icon={Plus} title={t('versions.new')} onClick={onNew} />
-        <Row icon={FileUp} title={t('versions.importFile')} onClick={onImport} />
+        <Row tone="link" icon={Plus} title={t('versions.new')} onClick={onNew} />
+        <Row tone="link" icon={FileUp} title={t('versions.importFile')} onClick={onImport} />
       </Group>
       {marking && changed.length > 0 ? (
         <Group className="mt-4">

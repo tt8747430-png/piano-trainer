@@ -174,7 +174,7 @@ function RowBody({
     <div
       className={cn(
         'flex min-w-0 flex-1 items-stretch gap-1',
-        grouped ? BRACKETED : alone ? 'ps-3' : 'ps-1',
+        grouped ? BRACKETED : alone ? 'ps-(--line-inset)' : 'ps-1',
       )}
     >
       {children}
@@ -309,11 +309,7 @@ export function StaffList({
           })}
           {onNew ? (
             <li>
-              <Row
-                lead={<Plus aria-hidden className="size-4" />}
-                title={t('instruments.new')}
-                onClick={onNew}
-              />
+              <Row tone="link" icon={Plus} title={t('instruments.new')} onClick={onNew} />
             </li>
           ) : null}
         </Group>

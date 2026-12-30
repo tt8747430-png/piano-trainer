@@ -222,6 +222,7 @@ function NotesOffRow({ onRun }: { onRun: () => void }) {
   const mac = useShortcutsPlatform()
   return (
     <Row
+      tone="link"
       title={t('playerBar.notesOff')}
       keys={phone ? undefined : keysSaid(comboKeys(ALL_NOTES_OFF_KEYS, mac), mac)}
       onClick={onRun}

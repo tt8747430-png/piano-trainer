@@ -129,7 +129,13 @@ export function RowFace({
       ) : numeral !== undefined && paint ? (
         <IconTile numeral={numeral} paint={paint} size={place || head ? 'row' : 'small'} />
       ) : Icon ? (
-        <Icon aria-hidden className="size-6 shrink-0 large-text:hidden" />
+        <Icon
+          aria-hidden
+          className={cn(
+            'shrink-0 large-text:hidden',
+            tone === 'link' ? 'size-5 text-link' : 'size-6',
+          )}
+        />
       ) : null}
       <span
         className={cn(

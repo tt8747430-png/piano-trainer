@@ -164,7 +164,8 @@ export function AudioRecordings({
         ))}
         <Row
           title={t(reading ? 'audio.recordings.reading' : 'audio.recordings.add')}
-          lead={<Plus aria-hidden className="size-5" />}
+          tone="link"
+          icon={Plus}
           opens={false}
           disabled={reading}
           onClick={picker.open}
