@@ -185,7 +185,7 @@
     "chordCount_other": "{{count}} аккорда",
     "nextChord": "Следующий аккорд",
     "ready": "Приготовьтесь",
-    "next": "Дальше",
+    "when": "На следующую сильную долю",
     "any": "Любой аккорд",
     "inKey": "Тональность: {{key, midSentence}}",
     "notAgain": "Только не {{numeral}}",

@@ -17,13 +17,11 @@ export function JamCard({
   setup,
   prompt,
   last,
-  first,
   beat,
 }: {
   setup: JamSetup
   prompt: JamChord | null
   last: JamBar | null
-  first: boolean
   beat: number
 }) {
   const { t } = useTranslation('player')
@@ -34,10 +32,10 @@ export function JamCard({
     <section
       aria-label={t('jam.nextChord')}
       aria-live="polite"
-      className="flex h-58 large-text:h-auto large-text:min-h-58 flex-col items-center justify-center gap-2 card px-4 py-6 text-center landscape-phone:h-30 low-phone:h-28 landscape-phone:gap-0 low-phone:gap-0.5 landscape-phone:py-0.5 low-phone:py-1 lg:h-75 short-window:h-44 short-window:gap-1 short-window:py-3"
+      className="flex h-58 large-text:h-auto large-text:min-h-58 flex-col items-center justify-center gap-2 card px-4 py-6 text-center landscape-phone:h-30 low-phone:h-26 landscape-phone:gap-0 landscape-phone:py-0.5 lg:h-75 short-window:h-44 short-window:gap-1 short-window:py-3"
     >
       <span className="text-sm font-semibold text-muted-foreground">
-        {first ? t('jam.ready') : t('jam.next')}
+        {ready ? t('jam.ready') : t('jam.when')}
       </span>
       {ready ? (
         <>

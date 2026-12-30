@@ -173,7 +173,7 @@
     "chordCount_other": "{{count}} chords",
     "nextChord": "The next chord",
     "ready": "Get ready",
-    "next": "Next",
+    "when": "On beat 1 of the next bar",
     "any": "Any chord",
     "inKey": "In {{key}}",
     "notAgain": "Not {{numeral}} again",

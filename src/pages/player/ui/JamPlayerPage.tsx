@@ -113,7 +113,6 @@ export function JamPlayerPage() {
             setup={setup}
             prompt={jam.prompts[chord] ?? null}
             last={jam.bars.at(-1) ?? null}
-            first={chord === 0}
             beat={playing ? jam.place.beat : 0}
           />
           <JamTiles bars={trail} />
