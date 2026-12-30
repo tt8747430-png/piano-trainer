@@ -75,6 +75,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
   const editorKeys = useEditorKeys()
   const views = useCommandView()
   const editor = useEditorState((state) => (open ? state : null))
+  const withoutKeys = byTouch ? { className: '[&_[data-slot=dropdown-menu-shortcut]]:hidden' } : {}
   const recording = takes.stage !== 'idle'
   const anchor = {
     getBoundingClientRect: () => DOMRect.fromRect({ x: at.x, y: at.y, width: 0, height: 0 }),
@@ -117,7 +118,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
     pointer.current = event.pointerType
     held.current = false
     if (event.pointerType !== 'touch' || !event.isPrimary) return
-    if (!(event.target instanceof Element)) return
+    if (!(event.target instanceof Element) || !event.currentTarget.contains(event.target)) return
     touched.current = { target: event.target, point: { x: event.clientX, y: event.clientY } }
     press.onPointerDown(event)
   }
@@ -216,7 +217,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
   const sub = (label: Parameters<typeof sayText>[1], key: string, rows: ReactNode) => (
     <DropdownMenuSub key={key}>
       <DropdownMenuSubTrigger>{sayText(t, label)}</DropdownMenuSubTrigger>
-      <DropdownMenuSubContent>{rows}</DropdownMenuSubContent>
+      <DropdownMenuSubContent {...withoutKeys}>{rows}</DropdownMenuSubContent>
     </DropdownMenuSub>
   )
   const groups = (state: EditorState) =>
@@ -251,7 +252,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
           sideOffset={2}
           collisionAvoidance={{ side: 'flip', align: 'shift', fallbackAxisSide: 'none' }}
           aria-label={t('scoreMenu.label')}
-          {...(byTouch ? { className: '[&_[data-slot=dropdown-menu-shortcut]]:hidden' } : {})}
+          {...withoutKeys}
         >
           {editor === null
             ? null
