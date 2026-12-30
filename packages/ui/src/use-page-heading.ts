@@ -17,6 +17,6 @@ export function usePageHeading<Heading extends HTMLElement>(title: string) {
       if (focused === null || focused === document.body) ref.current?.focus({ preventScroll: true })
     })
     return () => cancelAnimationFrame(frame)
-  }, [embedded])
+  }, [title, embedded])
   return { ref, tabIndex: -1 } as const
 }

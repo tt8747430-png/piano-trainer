@@ -3,18 +3,18 @@ import type { NetResult } from '@/shared/api/network'
 import { authProblem, type AuthProblem } from '@/shared/lib/account'
 
 export function useAuthSubmit<T>({
-  check,
+  check = () => true,
   send,
   done,
 }: {
-  check: () => boolean
+  check?: () => boolean
   send: () => Promise<NetResult<T>>
   done: (value: T) => void
 }) {
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<AuthProblem | null>(null)
-  const submit = async (event: FormEvent) => {
-    event.preventDefault()
+  const submit = async (event?: FormEvent) => {
+    event?.preventDefault()
     if (busy) return
     setProblem(null)
     if (!check()) return

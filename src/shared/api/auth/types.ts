@@ -20,6 +20,7 @@ interface SignUp {
 export interface AuthGateway {
   current(): Promise<Account | null>
   signUp(input: SignUp): Promise<NetResult<{ account: Account; confirm: boolean }>>
+  resendConfirmation(email: string): Promise<NetResult<void>>
   signIn(email: string, password: string): Promise<NetResult<Account>>
   signInWith(provider: OAuthProvider): Promise<NetResult<void>>
   completeRedirect(code: string): Promise<NetResult<Account>>

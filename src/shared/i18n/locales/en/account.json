@@ -274,7 +274,6 @@
     "haveAccount": "Already have an account?",
     "signIn": "Sign in",
     "agreement": "By creating an account, you agree to the <terms>Terms of service</terms> and the <privacy>Privacy policy</privacy>.",
-    "checkTitle": "Check your email",
     "check": "We sent a link to {{email}}. Open it on this device to finish creating your account."
   },
   "forgot": {
@@ -283,6 +282,12 @@
     "submit": "Send link",
     "sent": "If {{email}} has an account, a link to choose a new password is on its way.",
     "back": "Back to sign in"
+  },
+  "letter": {
+    "title": "Check your email",
+    "again": "Send again",
+    "sentAgain": "Sent again",
+    "otherAddress": "Use another address"
   },
   "newPassword": {
     "title": "New password",

@@ -1,12 +1,13 @@
 import { useUp } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useOnline } from '@/shared/lib'
 import { isEmail, isLongEnough, useAccount } from '@/shared/lib/account'
 import { Field, Button } from '@piano/ui'
 import { useAuthSubmit } from '../model/use-auth-submit'
 import { ACCOUNT_LINK, AccountScreen, OfflineLine, ProblemLine } from './AccountScreen'
+import { LetterSent } from './LetterSent'
 import { SocialButtons } from './SocialButtons'
 
 const LEGAL_LINK =
@@ -14,7 +15,6 @@ const LEGAL_LINK =
 
 export function SignUpPage() {
   const { t } = useTranslation('account')
-  const accountCheckId = useId()
   const { auth } = useAccount()
   const online = useOnline()
   const back = useUp()
@@ -23,6 +23,7 @@ export function SignUpPage() {
   const [password, setPassword] = useState('')
   const [checked, setChecked] = useState(false)
   const [confirming, setConfirming] = useState<string | null>(null)
+  const [correcting, setCorrecting] = useState(false)
   const { busy, problem, setProblem, submit } = useAuthSubmit({
     check: () => {
       setChecked(true)
@@ -33,13 +34,15 @@ export function SignUpPage() {
   })
   if (confirming !== null)
     return (
-      <AccountScreen title={t('signUp.title')}>
-        <section className="flex flex-col gap-2 card p-5" aria-labelledby={accountCheckId}>
-          <h2 id={accountCheckId} className="section-title">
-            {t('signUp.checkTitle')}
-          </h2>
-          <p>{t('signUp.check', { email: confirming })}</p>
-        </section>
+      <AccountScreen title={t('letter.title')}>
+        <LetterSent
+          words={t('signUp.check', { email: confirming })}
+          send={() => auth.resendConfirmation(confirming)}
+          onOtherAddress={() => {
+            setCorrecting(true)
+            setConfirming(null)
+          }}
+        />
       </AccountScreen>
     )
   return (
@@ -57,6 +60,7 @@ export function SignUpPage() {
         <Field
           label={t('email')}
           type="email"
+          autoFocus={correcting}
           value={email}
           onChange={setEmail}
           error={checked && !isEmail(email) ? t('invalid.email') : undefined}

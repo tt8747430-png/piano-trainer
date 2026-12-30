@@ -7,6 +7,7 @@ import { isEmail, useAccount } from '@/shared/lib/account'
 import { Field, Button } from '@piano/ui'
 import { useAuthSubmit } from '../model/use-auth-submit'
 import { ACCOUNT_LINK, AccountScreen, OfflineLine, ProblemLine } from './AccountScreen'
+import { LetterSent, SendAgain } from './LetterSent'
 import { SocialButtons } from './SocialButtons'
 
 export function SignInPage() {
@@ -17,6 +18,7 @@ export function SignInPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [checked, setChecked] = useState(false)
+  const [confirming, setConfirming] = useState<string | null>(null)
   const { busy, problem, setProblem, submit } = useAuthSubmit({
     check: () => {
       setChecked(true)
@@ -25,6 +27,16 @@ export function SignInPage() {
     send: () => auth.signIn(email.trim(), password),
     done: back,
   })
+  if (confirming !== null)
+    return (
+      <AccountScreen title={t('letter.title')}>
+        <LetterSent
+          words={t('signUp.check', { email: confirming })}
+          send={() => auth.resendConfirmation(confirming)}
+          onOtherAddress={() => setConfirming(null)}
+        />
+      </AccountScreen>
+    )
   return (
     <AccountScreen title={t('signIn.title')} lead={t('why')}>
       <OfflineLine online={online} />
@@ -50,6 +62,16 @@ export function SignInPage() {
           {t('signIn.forgot')}
         </Link>
         <ProblemLine problem={problem} />
+        {problem === 'unconfirmed' ? (
+          <SendAgain
+            tone="outline"
+            send={() => auth.resendConfirmation(email.trim())}
+            onSent={() => {
+              setProblem(null)
+              setConfirming(email.trim())
+            }}
+          />
+        ) : null}
         <Button type="submit" disabled={!online} waiting={busy} size="large">
           {t('signIn.submit')}
         </Button>

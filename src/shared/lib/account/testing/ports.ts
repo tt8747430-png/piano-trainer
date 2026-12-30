@@ -8,6 +8,7 @@ const unreachable = () => Promise.resolve({ ok: false, reason: 'offline' } as co
 export const signedOut: AuthGateway = {
   current: () => Promise.resolve(null),
   signUp: unreachable,
+  resendConfirmation: unreachable,
   signIn: unreachable,
   signInWith: unreachable,
   completeRedirect: unreachable,

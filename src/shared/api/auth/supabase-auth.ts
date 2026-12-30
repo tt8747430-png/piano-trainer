@@ -59,6 +59,16 @@ export function createSupabaseAuth(
         if (!user) throw new Error('The server made no account')
         return { account: accountOf(user), confirm: session === null }
       }),
+    resendConfirmation: (email) =>
+      ask(async (client) => {
+        answer(
+          await client.auth.resend({
+            type: 'signup',
+            email,
+            options: { emailRedirectTo: callback },
+          }),
+        )
+      }),
     signIn: (email, password) =>
       ask(async (client) =>
         accountOf(answer(await client.auth.signInWithPassword({ email, password })).user),
