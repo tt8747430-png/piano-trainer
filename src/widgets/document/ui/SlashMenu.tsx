@@ -120,7 +120,10 @@ export function SlashMenu({
               type="button"
               role="option"
               aria-selected={at === chosen}
-              className={cn(MENU_ROW, at === chosen && 'bg-muted')}
+              className={cn(MENU_ROW, 'reacts-not', at === chosen && 'bg-muted')}
+              onMouseMove={() => {
+                if (at !== chosen) setActive({ query, at })
+              }}
               onMouseDown={keepFocus}
               onClick={action.onSelect}
             >

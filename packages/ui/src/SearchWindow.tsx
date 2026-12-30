@@ -240,7 +240,7 @@ function SearchContent({
                       value={item}
                       disabled={Boolean(item.reason)}
                       onClick={() => onChoose(item)}
-                      className="group/found flex min-h-14 cursor-pointer items-center gap-3 rounded-control px-3 py-2 reacts data-disabled:cursor-default lg:min-h-11 lg:py-1"
+                      className="group/found flex min-h-14 cursor-pointer items-center gap-3 rounded-control px-3 py-2 reacts-surface not-data-disabled:data-highlighted:reacts-hover not-data-disabled:active:reacts-press data-disabled:cursor-default lg:min-h-11 lg:py-1"
                     >
                       <Found item={item} />
                     </Autocomplete.Item>
