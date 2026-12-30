@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Your own chords in the Jam, and the progression runs, played with a pretend keyboard
-- Reached: Follow the chords closed; next own chords
-- Checklist: Play the other chord runs
-- Steps: Play a Jam with own chords (0%); Play a progression, walking and chromatic run (0%); Fix what looks or works wrong (0%); Check, commit and close (0%)
+- Item: Rhythm and Wait in a chord run, played to the results with a pretend keyboard
+- Reached: Names and lit chord done; next Wait and Rhythm to the end
+- Checklist: Finish a chord run for real
+- Steps: Play a run in Wait to its results (0%); Play a run in Rhythm to its results (0%); Fix what looks or works wrong (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
