@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Faint text and icons on the app's own screens
-- Reached: The component pages are measured; the app screens next
-- Checklist: Find faint text on the app screens
-- Steps: Measure every app screen by day and night (0%); Sort real faults from decoration (0%); Fix what is too faint (0%); Check and close the item (0%)
+- Item: Menus and sheets by keyboard alone
+- Reached: Faint text on the app screens is closed; trying menus by keyboard next
+- Checklist: Try every menu by keyboard alone
+- Steps: Open and close each one by keyboard (0%); Sort real faults from my script (0%); Fix what loses the focus (0%); Check and close the item (0%)
 
 ## The owner's asks, verbatim (open)
 
