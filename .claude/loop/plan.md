@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: The design site and its components on a phone and a tablet
-- Reached: Sizes in between closed; component pages begin
-- Checklist: See every component on small screens
-- Steps: Shoot every component page on the phone (0%); Look at the general components (0%); Look at the music components (0%); Fix what shows (0%); Check and close the item (0%)
+- Item: The faults noted and left: small phone keys, notes below the bass staff, a clipped ellipsis
+- Reached: Component pages closed; looking for the three faults
+- Checklist: Fix the faults noted and left
+- Steps: Find each fault in the code (0%); Show both hands keys on a small phone (0%); Show a low bass note where it is written (0%); Keep a cut line whole to its last dot (0%); Check and close the item (0%)
 
 ## The owner's asks, verbatim (open)
 
