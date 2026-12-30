@@ -70,6 +70,11 @@ describe('where the keys of a question stand', () => {
       [43, 47, 50],
     ],
     [
+      'the place nearest middle C, when they were written in two',
+      [written('D4 E4 F4', 'treble'), written('B4 D5 F5', 'treble'), asks('D')],
+      [62],
+    ],
+    [
       'the first note, when no row holds them all',
       [written('D3/2. B2/4'), asks('D', 'F')],
       [50, 53],
