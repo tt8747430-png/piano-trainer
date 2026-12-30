@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Flows not yet walked: editing and saving a lesson and a course, renaming a version on the phone, a new group from the share window, Select in recordings and the archive
-- Reached: Unseen states closed; walking the flows not yet walked
-- Checklist: Walk the flows not yet walked
-- Steps: Edit and save a lesson and a course (0%); Walk versions, groups and Select (0%); Fix what is wrong (0%); Check, commit and close (0%)
+- Item: Faults noted earlier and left: a clef dropped mid-bar, the editor search finding letters inside a word, a built-in pattern's edit address
+- Reached: Flows walked; checking where a dropped clef lands
+- Checklist: Fix the faults noted and left
+- Steps: Check where a dropped clef lands (0%); Match whole words in the editor search (0%); Open a built-in pattern edit address well (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
