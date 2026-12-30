@@ -65,8 +65,6 @@ function pageOf(layout: LayoutFormat | undefined, kind: LayoutKind) {
   }
 }
 
-const SOFTWARE = 'Piano Trainer'
-
 const PROGRAMS: Readonly<Partial<Record<PlayerInstrument['instrument'], number>>> = {
   piano: 1,
   organ: 20,
@@ -176,7 +174,6 @@ export function musicXmlOf(
       .filter((heading) => heading.text !== '' && heading.measure >= 0),
     systemStarts,
     appData: writeSongFileData(songFileData(draft)),
-    software: SOFTWARE,
     page: pageOf(format, layout.kind),
   })
 }

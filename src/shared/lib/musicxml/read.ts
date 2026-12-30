@@ -55,7 +55,9 @@ import {
   type Meter,
   type Midi,
   type NoteLyrics,
+  type BeamMark,
   type NoteMarks,
+  type StemSide,
   type TupletRatio,
   type OctaveLine,
   type BracketLine,
@@ -111,6 +113,7 @@ import {
 } from '@piano/music/notation'
 import { harmonyLook, readHarmony } from './harmony'
 import {
+  SOFTWARE,
   APP_FIELD,
   ARTICULATION_OF,
   CAESURA_OF,
@@ -653,11 +656,15 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   const leave = (kind: LeftOut, count = 1) => {
     leftOut[kind] = (leftOut[kind] ?? 0) + count
   }
+  const ours = textAt(root, 'identification', 'encoding', 'software') === SOFTWARE
   const defaults = childOf(root, 'defaults')
   const atConcert = defaults !== undefined && childOf(defaults, 'concert-score') !== undefined
   const rawParts = partsOf(root)
   if (rawParts.length === 0 || rawParts.every((part) => part.measures.length === 0))
     throw new NotAScoreError('No measures')
+  const beamed = rawParts.some((part) =>
+    part.measures.some((measure) => childrenOf(measure, 'note').some((n) => childOf(n, 'beam'))),
+  )
 
   const firstTime = rawParts
     .flatMap((part) => part.measures)
@@ -1146,6 +1153,8 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
                 : start + Math.round(at + read.ticks)
             if (!read.chord) at += read.ticks
             const marks: Building['marks'] = { ...read.marks }
+            if (beamed && !read.chord && read.beam) marks.beam = read.beam
+            if (ours && !read.chord && read.stem) marks.stem = read.stem
             const grace = graces.get(voice)
             if (grace && !read.chord) {
               marks.grace = grace.map((each) => each.note)
@@ -1760,6 +1769,8 @@ type NoteRead =
       tieStop: boolean
       leftOut: number
       wavy: { readonly starts: boolean; readonly stops: boolean }
+      beam?: BeamMark
+      stem?: StemSide
       slurs: SlurFlag[]
     }
 
@@ -1796,6 +1807,16 @@ function ratioOf(note: XmlElement, meter: Meter): TupletRatio | undefined {
 const MICROTONE_OF_SMUFL: ReadonlyMap<string, Microtone> = new Map(
   MICROTONES.map((kind) => [MICROTONE_SMUFL[kind], kind]),
 )
+
+const FLAGGED: ReadonlySet<string> = new Set(['eighth', '16th', '32nd', '64th', '128th', '256th'])
+
+function beamMarkOf(note: XmlElement): BeamMark | undefined {
+  if (!FLAGGED.has(textAt(note, 'type') ?? '')) return undefined
+  const first = childrenOf(note, 'beam').find((beam) => (beam.attrs.number ?? '1') === '1')
+  const place = first && textOf(first).trim()
+  if (place === 'begin') return 'start'
+  return place === 'continue' || place === 'end' ? 'join' : 'break'
+}
 
 function readNote(
   note: XmlElement,
@@ -1855,6 +1876,8 @@ function readNote(
   if (textAt(note, 'notehead') === 'none') marks.noHead = true
   if (/^natural-(sharp|flat)$/.test(textAt(note, 'accidental') ?? '')) marks.natural = true
   if (head && !marks.slash) marks.head = head
+  const stem = textAt(note, 'stem')
+  const beam = beamMarkOf(note)
   const fan = childrenOf(note, 'beam').find((beam) => beam.attrs.fan)?.attrs.fan
   if (fan === 'accel' || fan === 'rit') marks.feather = fan
   if (childOf(note, 'type')?.attrs.size === 'cue') marks.cue = true
@@ -2047,6 +2070,8 @@ function readNote(
     tieStop,
     leftOut,
     wavy,
+    ...(beam ? { beam } : {}),
+    ...(stem === 'up' || stem === 'down' ? { stem } : {}),
     slurs,
   }
 }

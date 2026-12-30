@@ -25,6 +25,11 @@ it.each([
   ['a text for the whole system', 'C5/2[txt:abc,systext] D5/2'],
   ['an editorial dynamic', 'C5/2[dyned,p] D5/2'],
   ['a tremolo of five strokes between two notes', 'C5/2[ftrem5] D5/2'],
+  ['a beam that starts anew', 'C5/.5 D5/.5[beamstart] E5/.5 F5/.5 G5/2'],
+  ['a note without its beam', 'C5/.5 D5/.5[nobeam] E5/.5 F5/.5 G5/2'],
+  ['a beam over the middle of the bar', 'C5/1 D5/.5 E5/.5 F5/.5[beam] G5/.5 A5/1'],
+  ['the bar’s usual beams', 'C5/.5 D5/.5 E5/.5 F5/.5 G5/.25 A5/.25 G5/.5 F5/1'],
+  ['a turned stem', 'C5/1[stem^] D5/1 E5/2'],
   ['a slash on the beat', 'C5/1[slash] D5/1 E5/2'],
 ])('carries %s through MusicXML', (_, notes) => {
   expect(readBack(xmlOf(notes))).toBe(notes)
@@ -37,4 +42,16 @@ it('writes a trill line as a trill and its wavy line', () => {
       .match(/<trill-mark|<wavy-line[^>]*type="\w+"/g)
       ?.map((each) => each.replace(/ .*type/, ' type')),
   ).toEqual(['<trill-mark', '<wavy-line type="start"', '<wavy-line type="stop"'])
+})
+
+it('beams by the beat when the file does so throughout', () => {
+  const byBeat = 'C5/.5 D5/.5 E5/.5[beamstart] F5/.5 G5/.5 A5/.5 G5/.5[beamstart] F5/.5'
+  const { draft } = draftOfScore(readMusicXml(xmlOf(byBeat)))
+  expect(draft.notation.beams).toBe('beat')
+  expect(writeDraft(draft).staves?.[0]?.notes).not.toContain('beamstart')
+})
+
+it('leaves the stems of another app’s file to the rules', () => {
+  const other = xmlOf('C5/1[stem^] D5/1 E5/2').replace('Piano Trainer', 'Another app')
+  expect(readBack(other)).toBe('C5/1 D5/1 E5/2')
 })

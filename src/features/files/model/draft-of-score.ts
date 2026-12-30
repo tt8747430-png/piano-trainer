@@ -43,6 +43,7 @@ import {
 } from '@piano/music'
 import { isSingleStaff, singleStaff, staffPlace } from '@piano/music/notation'
 import { readSongFileData } from './app-data'
+import { keepNeededBeams } from './imported-beams'
 
 export const LEFT_KINDS = [...LEFT_OUT, 'voices', 'clefs', 'lyrics', 'staves', 'tempo'] as const
 export type LeftKind = (typeof LEFT_KINDS)[number]
@@ -456,5 +457,5 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
     pedal: score.pedal.filter(({ tick }) => tick <= end),
     ...(players.length > 0 ? { players } : {}),
   }
-  return { draft: choirSplit(draft), leftOut }
+  return { draft: choirSplit(keepNeededBeams(draft)), leftOut }
 }

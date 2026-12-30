@@ -86,6 +86,7 @@ import {
 } from '@piano/music/notation'
 import { harmonyXml, NO_CHORD_XML } from './harmony'
 import {
+  SOFTWARE,
   APP_FIELD,
   ARTICULATION_XML,
   CAESURA_XML,
@@ -143,7 +144,6 @@ export interface MusicXmlOptions {
   readonly style?: NotationStyle
   readonly styles?: StyleLayers
   readonly appData?: string
-  readonly software?: string
   readonly parts?: readonly MusicXmlPart[]
   readonly groups?: readonly MusicXmlGroup[]
   readonly page?: {
@@ -411,7 +411,7 @@ export function scoreToMusicXml(written: Score, options: MusicXmlOptions = {}): 
     tag(
       'encoding',
       {},
-      options.software ? text('software', options.software) : '',
+      text('software', SOFTWARE),
       tag('supports', { element: 'accidental', type: 'yes' }),
       tag('supports', { element: 'beam', type: 'yes' }),
       stemsSet(score) ? '' : tag('supports', { element: 'stem', type: 'no' }),

@@ -9,6 +9,8 @@ import {
   type Ornament,
 } from '@piano/music'
 
+export const SOFTWARE = 'Piano Trainer'
+
 export const APP_FIELD = 'piano-trainer'
 
 export const TENTHS_PER_HALF_SPACE = 5
