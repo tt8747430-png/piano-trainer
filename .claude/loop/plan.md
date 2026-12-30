@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Recordings on the phone: adding one, its sync window, renaming, a real recording strip
-- Reached: phone by Night closed; next: recordings on the phone
-- Checklist: Look at recordings on the phone
-- Steps: Add, sync and rename a recording on the phone (0%); Fix what looks or works wrong (0%); Check and close the item (0%)
+- Item: Hand-written insets and labels beside the kit's rows, across the app
+- Reached: recordings on the phone closed; next: other hand-made rows like the mixer's
+- Checklist: Bring hand-made settings rows into the kit
+- Steps: Find settings built by hand beside kit rows (0%); Replace them with the kit's parts (0%); Check and close the item (0%)
 
 ## The owner's asks, verbatim (open)
 
