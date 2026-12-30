@@ -3,11 +3,13 @@ import { Music2, Spline, Type } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   barBeatOf,
+  chosenRange,
   chosenTick,
   spellNotesAcross,
   useEditorState,
   useLayerName,
   useMarkName,
+  useRangePlace,
   useStaffHeads,
   useValueWord,
   VALUE_GLYPHS,
@@ -56,6 +58,9 @@ export function SelectionCard() {
       : names
   const tick = mark?.tick ?? first?.startTick ?? chosenTick(state)
   const layer = mark?.layer ?? state.layer
+  const range = mark ? null : chosenRange(state)
+  const rangePlace = useRangePlace()
+  const place = range ? rangePlace(range) : t('printed.placeAt', { ...barBeatOf(draft, tick) })
   return (
     <div
       data-slot="selection-card"
@@ -73,7 +78,7 @@ export function SelectionCard() {
           {!mark && value ? `, ${valueWord(value)}` : null}
         </span>
         <span className="line-clamp-2 text-sm leading-tight text-balance text-muted-foreground tabular-nums">
-          {layerName(layer)} · {t('printed.placeAt', { ...barBeatOf(draft, tick) })}
+          {layerName(layer)} · {place}
         </span>
       </span>
     </div>

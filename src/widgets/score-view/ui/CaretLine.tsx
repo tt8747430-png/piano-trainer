@@ -6,6 +6,9 @@ import {
   verseCount,
   useLayerName,
   caretSaid,
+  chosenRange,
+  selectedStaves,
+  useRangePlace,
   useEditorState,
   useScoreEditorContext,
   useStaffHeads,
@@ -13,26 +16,32 @@ import {
 import { useValueWord } from '@/features/edit-score'
 
 export function CaretLine({ shown = false }: { shown?: boolean }) {
-  const { t } = useTranslation('editor')
+  const { t } = useTranslation(['editor', 'music'])
   const { view } = useScoreEditorContext()
-  const draft = useEditorState((state) => state.draft)
-  const caret = useEditorState((state) => state.caret)
-  const layer = useEditorState((state) => state.layer)
-  const chordNote = useEditorState((state) => state.chordNote)
-  const mode = useEditorState((state) => state.mode)
-  const insert = useEditorState((state) => state.insert)
-  const scope = useEditorState((state) => state.insertScope)
-  const adding = useEditorState((state) => state.addOnDrag)
-  const locked = useEditorState((state) => state.caretLocked)
-  const both = useEditorState((state) => state.bothStaves)
-  const grace = useEditorState((state) => state.grace)
-  const voice = useEditorState((state) => state.voice)
-  const waiting = useEditorState((state) => state.waiting)
+  const state = useEditorState((now) => now)
+  const {
+    draft,
+    caret,
+    layer,
+    chordNote,
+    mode,
+    insert,
+    insertScope: scope,
+    addOnDrag: adding,
+    caretLocked: locked,
+    bothStaves: both,
+    grace,
+    voice,
+    waiting,
+  } = state
+  const range = chosenRange(state)
+  const rangePlace = useRangePlace()
   const nameOf = usePitchName()
   const said = caretSaid({ draft, caret, layer, chordNote, mode, grace, nameOf })
   const valueWord = useValueWord()
   const layerName = useLayerName(useStaffHeads())
   const where = (() => {
+    if (range) return `${rangePlace(range)} · ${t('music:noteRoll.notes', { count: range.count })}`
     if (said.kind === 'end') return t('caret.end')
     if (said.kind === 'noChord') return t('caret.noChord', { bar: said.bar, beat: said.beat })
     const { bar, beat, what } = said
@@ -50,9 +59,11 @@ export function CaretLine({ shown = false }: { shown?: boolean }) {
         ? `${t('lyrics.label')} · ${t('lyrics.verse', { n: Math.min(field.verse, verseCount(draft, caretLine(draft, layer, voice))) + 1 })}`
         : field?.kind === 'fingering'
           ? `${t('fingering')} · ${layerName(layer)}`
-          : voice > 1 && layer !== 'chords'
-            ? `${layerName(layer)} · ${t('voice.numbered', { n: voice })}`
-            : layerName(layer)
+          : range
+            ? selectedStaves(draft, layer, state.selection).map(layerName).join(', ')
+            : voice > 1 && layer !== 'chords'
+              ? `${layerName(layer)} · ${t('voice.numbered', { n: voice })}`
+              : layerName(layer)
   const page = useCaretPage()
   const located =
     page === null ? where : `${t('caret.page', { n: page.page, of: page.pages })} · ${where}`

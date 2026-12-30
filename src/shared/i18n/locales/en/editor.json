@@ -977,6 +977,8 @@
   },
   "caret": {
     "page": "Page {{n}} of {{of}}",
+    "beats": "Bar {{bar}}, beats {{from}}–{{to}}",
+    "across": "Bar {{bar}}, beat {{beat}} – bar {{toBar}}, beat {{toBeat}}",
     "at": "Bar {{bar}}, beat {{beat}} · {{what}}",
     "notes": "Bar {{bar}}, beat {{beat}} · {{what}} {{value}}",
     "held": "Bar {{bar}}, beat {{beat}} · {{what}} held",

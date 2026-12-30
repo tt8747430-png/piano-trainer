@@ -1,5 +1,6 @@
 import { barNumber } from './bar-marks'
 import { draftPickup } from './bars'
+import { spellNotesAcross } from './chosen'
 import { notesAt, notesOf } from './notes'
 import { valueOf } from './values'
 import { type EditMode, type EditorState } from './state'
@@ -77,6 +78,26 @@ export function barBeatOf(draft: EditorState['draft'], tick: Tick): Place {
   return {
     bar: barNumber(draft, index),
     beat: beatOf(tick - from),
+  }
+}
+
+export interface ChosenRange {
+  readonly from: Place
+  readonly to: Place
+  readonly count: number
+}
+
+export function chosenRange(state: EditorState): ChosenRange | null {
+  if (!state.selection) return null
+  const notes = spellNotesAcross(state)
+  const ticks = notes.map((note) => note.startTick)
+  const first = Math.min(...ticks)
+  const last = Math.max(...ticks)
+  if (notes.length === 0 || first === last) return null
+  return {
+    from: barBeatOf(state.draft, first),
+    to: barBeatOf(state.draft, last),
+    count: notes.length,
   }
 }
 

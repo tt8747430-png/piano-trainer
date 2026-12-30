@@ -196,6 +196,7 @@ export {
 } from './model/command-shortcuts'
 export { useEditorKeys } from './model/use-editor-keys'
 export { useValueWord } from './model/use-value-word'
+export { useRangePlace } from './model/use-range-place'
 export { VALUE_GLYPHS, VALUE_WORDS } from './model/value-words'
 export {
   useEditorState,
@@ -214,7 +215,7 @@ export {
   type WrittenBars,
 } from './model/editor-takes'
 export { usePalettePanel } from './model/use-palette-panel'
-export { printedBarStart, caretSaid, barBeatOf } from './model/caret-said'
+export { printedBarStart, caretSaid, barBeatOf, chosenRange } from './model/caret-said'
 export { layerInSight, rowsInSight, EVERY_STAFF } from './model/rows-in-sight'
 export { clockTime } from './model/clock-time'
 export { useLayerName, useSheetLayerName, LayerNames } from './model/use-layer-name'

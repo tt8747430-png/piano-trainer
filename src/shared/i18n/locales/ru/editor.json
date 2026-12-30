@@ -985,6 +985,8 @@
   },
   "caret": {
     "page": "Страница {{n}} из {{of}}",
+    "beats": "Такт {{bar}}, доли {{from}}–{{to}}",
+    "across": "Такт {{bar}}, доля {{beat}} — такт {{toBar}}, доля {{toBeat}}",
     "at": "Такт {{bar}}, доля {{beat}} · {{what}}",
     "notes": "Такт {{bar}}, доля {{beat}} · {{what}} {{value}}",
     "held": "Такт {{bar}}, доля {{beat}} · {{what}} звучит",

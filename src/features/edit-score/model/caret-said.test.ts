@@ -2,7 +2,8 @@ import { expect, it } from 'vitest'
 import type { Draft } from '@/entities/piece'
 import { barTicks, C_MAJOR, midi, note, noteSpeller, pitchNamer } from '@piano/music'
 import { barNumber } from './bar-marks'
-import { barBeatOf, caretSaid, printedBarStart } from './caret-said'
+import { barBeatOf, caretSaid, chosenRange, printedBarStart } from './caret-said'
+import { initialEditor } from './state'
 
 const BAR = barTicks('3/4')
 const QUARTER = BAR / 3
@@ -49,4 +50,26 @@ it('names the note at the caret as the learner chose to name notes', () => {
     caretSaid({ draft, caret: 0, layer: 'rh', nameOf: name })
   expect(said(pitchNamer(0, noteSpeller('syllables', syllables)))).toMatchObject({ what: 'Фа♯4' })
   expect(said(pitchNamer(-1, noteSpeller('letters', syllables)))).toMatchObject({ what: 'F♯3' })
+})
+
+it.each([
+  [
+    'several beats of one bar',
+    1,
+    2,
+    { from: { bar: 1, beat: '1' }, to: { bar: 1, beat: '2' }, count: 2 },
+  ],
+  ['several bars', 1, 4, { from: { bar: 1, beat: '1' }, to: { bar: 2, beat: '1' }, count: 4 }],
+  ['one note', 1, 1, null],
+])('says from where to where %s are selected', (_, first, last, range) => {
+  const rh = [0, 1, 2, 3, 4].map((n) => ({
+    midi: midi(60 + n),
+    spelled: note('C', 0),
+    startTick: n * QUARTER,
+    durationTicks: QUARTER,
+  }))
+  const at = (n: number) => ({ from: n * QUARTER, to: (n + 1) * QUARTER })
+  const state = initialEditor({ ...PICKUP, hands: { rh, lh: [] } })
+  const selection = { anchor: at(first), head: at(last) }
+  expect(chosenRange({ ...state, layer: 'rh', caret: last * QUARTER, selection })).toEqual(range)
 })
