@@ -18,6 +18,7 @@ import { Group, ScreenHeader, Button } from '@piano/ui'
 import { useToday } from '@/widgets/practice-days'
 import { PractiseMistakes, RunAnswers, useRoundFigures } from '@/widgets/player'
 import { replayHref } from '../model/replay'
+import { useRunTitle } from '../model/run-title'
 import { useHistoryDay } from '../model/runs'
 
 const JAM_KEY = 'play:jam:'
@@ -83,6 +84,7 @@ export function RunPage() {
 
 function PlayedResult({ run }: { run: PlayedRun }) {
   const songRun = useSongRun()
+  const titleOf = useRunTitle()
   const navigate = useNavigate()
   const record = useProgress(selectTrainerRecord(run.key))
   const later = useProgress(
@@ -93,7 +95,7 @@ function PlayedResult({ run }: { run: PlayedRun }) {
   return (
     <RunSummary
       {...songRun({
-        run,
+        run: { ...run, title: titleOf(run) },
         jam: run.key.startsWith(JAM_KEY),
         best: record ? record.best : null,
         attempt: Math.max(1, (record?.runs ?? 1) - later),

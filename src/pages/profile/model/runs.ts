@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { dateOfDay, localDay, type PracticeRun } from '@/entities/progress'
 import { useRunName } from '@/features/trainer'
 import { clockSaid, sentenceStart, weekdaySaid } from '@/shared/lib'
+import { useRunTitle } from './run-title'
 
 export interface RunLine {
   readonly id: string
@@ -17,6 +18,7 @@ export function useRunLines(
   const { t } = useTranslation(['account', 'music'])
   const locale = useLocale()
   const runName = useRunName()
+  const titleOf = useRunTitle()
   return (runs) =>
     runs.flatMap((run) => {
       const clock = clockSaid(run.at, locale)
@@ -28,7 +30,7 @@ export function useRunLines(
         return [
           {
             id: run.id,
-            name: run.title,
+            name: titleOf(run),
             detail: `${time} · ${t('music:bpm', { tempo: run.tempo })}`,
             accuracy,
           },

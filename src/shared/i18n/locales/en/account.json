@@ -172,7 +172,7 @@
       "days_other": "{{count}}-day streak",
       "longest": "Longest streak",
       "month": "Days this month",
-      "rests": "Rest days",
+      "rests": "Rest days left",
       "restsOf": "{{count}} of {{max}}",
       "restsInfo": "Every 7 days in a row earns a rest day, up to 2. A missed day uses one, and the streak holds.",
       "calendar": "Days practised"
