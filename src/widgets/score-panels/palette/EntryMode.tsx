@@ -22,7 +22,6 @@ function ModeKey({ command, word, icon }: { command: CommandId; word: string; ic
     <Button
       tone="ghost"
       icon={icon}
-      label={label}
       title={tip}
       pressed={state.checked === true}
       disabled={!state.enabled}
