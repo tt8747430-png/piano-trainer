@@ -28,8 +28,8 @@ import { ToolbarItem } from './primitives/toolbar'
 export type ButtonIcon = LucideIcon | ReactElement
 
 type Named =
-  | { children: ReactNode; label?: string; icon?: ButtonIcon }
-  | { children?: undefined; label: string; icon: ButtonIcon }
+  | { children: ReactNode; label?: string; icon?: ButtonIcon; roomFor?: readonly string[] }
+  | { children?: undefined; label: string; icon: ButtonIcon; roomFor?: undefined }
 
 interface Look {
   tone?: ButtonTone
@@ -80,14 +80,21 @@ function lookOf(
   } as const
 }
 
-type LookProps = Look & { children?: ReactNode; label?: string; icon?: ButtonIcon }
+type LookProps = Look & {
+  children?: ReactNode
+  label?: string
+  icon?: ButtonIcon
+  roomFor?: readonly string[] | undefined
+}
 
 function Contents({
   icon: Icon,
   children,
   place,
   main,
+  roomFor,
 }: {
+  roomFor: readonly string[] | undefined
   icon: ButtonIcon | undefined
   children: ReactNode
   place: ButtonPlace
@@ -95,6 +102,14 @@ function Contents({
 }) {
   const drawn = isValidElement(Icon)
   const bar = inPageToolbar(place)
+  const line = cn(
+    'max-w-full',
+    bar &&
+      (place === 'header'
+        ? 'truncate'
+        : 'line-clamp-2 shrink-0 leading-tight text-balance whitespace-normal'),
+  )
+  const folds = place === 'header' && !main && Icon && '@max-4xl/head:sr-only'
   return (
     <>
       {drawn ? (
@@ -111,18 +126,29 @@ function Contents({
       ) : Icon ? (
         <Icon aria-hidden className={filled(Icon)} />
       ) : null}
-      {bar && children !== undefined ? (
+      {roomFor ? (
         <span
           className={cn(
-            'max-w-full',
-            place === 'header'
-              ? 'truncate'
-              : 'line-clamp-2 shrink-0 leading-tight text-balance whitespace-normal',
-            place === 'header' && !main && Icon && '@max-4xl/head:sr-only',
+            'grid max-w-full min-w-0 items-center',
+            bar && place !== 'header' ? 'justify-items-center' : 'justify-items-start',
+            folds,
           )}
         >
-          {children}
+          <span className={cn('col-start-1 row-start-1', line)}>{children}</span>
+          {[...new Set(roomFor)].map((words) => (
+            <span
+              key={words}
+              aria-hidden
+              data-words={words}
+              className={cn(
+                'invisible col-start-1 row-start-1 after:content-[attr(data-words)]',
+                line,
+              )}
+            />
+          ))}
         </span>
+      ) : bar && children !== undefined ? (
+        <span className={cn(line, folds)}>{children}</span>
       ) : (
         children
       )}
@@ -134,6 +160,7 @@ function PressFace({
   children,
   label,
   icon,
+  roomFor,
   tone,
   size,
   wide,
@@ -156,7 +183,7 @@ function PressFace({
   })
   const why = reason && children === undefined && label ? [label, reason].join(': ') : reason
   const contents = (
-    <Contents icon={icon} place={place} main={look.main}>
+    <Contents icon={icon} place={place} main={look.main} roomFor={roomFor}>
       {children}
     </Contents>
   )
@@ -199,6 +226,7 @@ function LinkFace({
   children,
   label,
   icon,
+  roomFor,
   tone,
   size,
   wide,
@@ -222,7 +250,7 @@ function LinkFace({
         'aria-label': label,
         title: title ?? look.tip,
         children: (
-          <Contents icon={icon} place={place} main={look.main}>
+          <Contents icon={icon} place={place} main={look.main} roomFor={roomFor}>
             {children}
           </Contents>
         ),

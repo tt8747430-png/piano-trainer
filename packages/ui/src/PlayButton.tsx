@@ -91,7 +91,8 @@ export function PlayButton({
     )
   }
   const name = children ?? label
-  const said = playing ? t(resumes ? 'pause' : 'stop') : name
+  const halt = t(resumes ? 'pause' : 'stop')
+  const said = playing ? halt : name
   const words = children !== undefined || inPageToolbar(place)
   const yellow = words || size === 'large' || inPlayerBar(place)
   const look = {
@@ -99,7 +100,7 @@ export function PlayButton({
     size,
     tone: yellow ? ('yellow' as const) : ('quiet-yellow' as const),
     icon: playing ? (resumes ? Pause : Square) : icon,
-    ...(words ? { children: said } : { label: said }),
+    ...(words ? { children: said, ...(render ? {} : { roomFor: [name, halt] }) } : { label: said }),
   }
   if (render) return <Button {...look} render={render} className={className} />
   if (!menu) return <Button {...look} {...off} onClick={onPlay} className={className} />

@@ -119,6 +119,7 @@ function LessonBar({
             label={`${t('sectionOf', { at: at + 1, of })}. ${sectionName(lesson, at, locale)}`}
             icon={<>{`${at + 1}/${of}`}</>}
             aria-haspopup="dialog"
+            roomFor={lesson.sections.map((_, s) => sectionName(lesson, s, locale))}
           >
             {sectionName(lesson, at, locale)}
           </Button>
