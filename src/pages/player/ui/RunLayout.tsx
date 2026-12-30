@@ -4,7 +4,7 @@ import { SlidersHorizontal } from 'lucide-react'
 import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MicrophoneRow, MidiSettings, Piano } from '@/features/playback'
-import { cn, LAPTOP, LOW_PHONE, useMediaQuery, WIDE } from '@piano/ui/lib'
+import { cn, LAPTOP, LANDSCAPE_PHONE, useMediaQuery, WIDE } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import { opensOnPickup, type Midi } from '@piano/music'
@@ -59,9 +59,9 @@ export function RunLayout({
 }) {
   const { t } = useTranslation(['player', 'music', 'common'])
   const laptop = useMediaQuery(LAPTOP)
-  const { range, keysPx, tapPadPx } = useRunKeys()
+  const { range, heightPx } = useRunKeys()
   const wide = useMediaQuery(WIDE)
-  const low = useMediaQuery(LOW_PHONE)
+  const onSide = useMediaQuery(LANDSCAPE_PHONE)
   const { practice } = player
   const playing = practice.state.playing
   const asked = useLocation({ select: (location) => location.state.starts === true })
@@ -167,16 +167,16 @@ export function RunLayout({
             <div className="min-w-0 flex-1 large-text:basis-auto">
               <ModePrompt feedback={player.feedback} className="justify-start" />
             </div>
-          ) : rhythm && low ? (
+          ) : rhythm && onSide ? (
             <RhythmMeter
               run={practice.rhythm}
-              className="min-w-0 flex-1 low-phone:justify-start low-phone:[&>svg]:w-20"
+              className="min-w-0 flex-1 landscape-phone:justify-start landscape-phone:[&>svg]:w-20"
             />
           ) : null
         }
         next={next}
       >
-        {rhythm && !low ? <RhythmMeter run={practice.rhythm} /> : null}
+        {rhythm && !onSide ? <RhythmMeter run={practice.rhythm} /> : null}
       </RunStatus>
       {music ? (
         <div className="mx-auto -mb-(--foot-pad) min-h-0 w-full max-w-[73.5625rem] flex-1 [--float-room:0px]">
@@ -190,7 +190,7 @@ export function RunLayout({
       {rhythm ? (
         <ScreenFooter bleed className="lg:line-t">
           <TapPad
-            height={tapPadPx}
+            height={heightPx}
             verdict={practice.rhythm?.last?.verdict ?? null}
             keysHint={laptop}
             onTap={(pageTime) => (playing ? practice.tap(pageTime, null) : practice.play())}
@@ -205,7 +205,7 @@ export function RunLayout({
           typing="keys"
           wrong={player.wrong}
           range={range}
-          height={keysPx}
+          height={heightPx}
           className="lg:line-t"
         />
       )}

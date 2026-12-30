@@ -32,7 +32,7 @@ export function JamPlayerPage() {
   const close = useUp()
   const keyName = useKeyName()
   const laptop = useMediaQuery(LAPTOP)
-  const { range, keysPx } = useRunKeys()
+  const { range, heightPx } = useRunKeys()
   const wide = useMediaQuery(WIDE)
   const location = useLocation()
   const store = useProgressStoreApi()
@@ -125,7 +125,7 @@ export function JamPlayerPage() {
         keys={[...held]}
         marks={marks}
         range={range}
-        height={keysPx}
+        height={heightPx}
         onKeyPress={(key) => jam.press(key, null)}
         typing="keys"
         className="lg:line-t"
