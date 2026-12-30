@@ -249,20 +249,20 @@ export function ChordDialog({
               ))}
             </ul>
           </Group>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button
               tone="destructive"
               label={t('chordPlayer.chord.remove')}
               icon={Trash2}
               onClick={onRemove}
             />
-            <Button tone="quiet" icon={Copy} className="min-w-0 flex-auto" onClick={onDuplicate}>
-              <span className="truncate">{t('chordPlayer.chord.duplicate')}</span>
+            <Button tone="quiet" icon={Copy} className="flex-auto" onClick={onDuplicate}>
+              {t('chordPlayer.chord.duplicate')}
             </Button>
             <PlayButton
               playing={false}
               onPlay={onPlayFrom}
-              className="h-auto min-h-11 min-w-0 flex-auto px-3 whitespace-normal"
+              className="h-auto min-h-11 min-w-0 flex-1 basis-32 px-3 whitespace-normal"
             >
               {t('chordPlayer.chord.playFrom')}
             </PlayButton>
