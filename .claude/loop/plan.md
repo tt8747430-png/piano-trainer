@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Practice past midnight and across time zones, a full storage, reduced motion: never tried
-- Reached: Number and slider rows closed, nothing to fix; days and storage begin
-- Checklist: Test midnight, travel and full storage
-- Steps: Practise past midnight and across time zones (0%); Fill the storage and keep working (0%); Switch on reduced motion (0%); Fix what breaks, with a test each (0%); Check, commit and close (0%)
+- Item: Keyboard only, forced colours and autofill: never tried
+- Reached: Midnight, storage and motion closed; keyboard begins
+- Checklist: Try keyboard, forced colours, autofill
+- Steps: Reach everything by keyboard alone (0%); Look at every state in forced colours (0%); Fill the sign-in and name fields by autofill (0%); Fix what breaks, with a test each (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
