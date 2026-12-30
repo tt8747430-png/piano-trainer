@@ -142,7 +142,7 @@ function EditorScreen({
   return (
     <>
       <CanvasZoomHost value={laptop ? setZoom : null}>
-        <div className={cn(SCORE_SCREEN, SCORE_FOOT)}>
+        <div inert={editor.takes.open} className={cn(SCORE_SCREEN, SCORE_FOOT)}>
           <div {...AREA_HOOK.on('bar')} className="z-dock">
             {bar ?? (
               <EditorPlayerBar

@@ -1,14 +1,20 @@
 import { createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router'
 import { expect, it, vi } from 'vitest'
-import { page } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { readDraft } from '@/entities/piece'
 import { createTakesStore, takeId, TakesStoreProvider, type Take } from '@/entities/take'
-import { createEditorStore, ScoreEditorContext, stillEditor } from '@/features/edit-score'
+import {
+  createEditorStore,
+  type EditorTakes,
+  ScoreEditorContext,
+  stillEditor,
+} from '@/features/edit-score'
 import { createWebAudioOutput } from '@/shared/api/audio'
 import { createWebArranger } from '@/shared/api/midi'
 import { allLocalesReady } from '@/shared/i18n'
 import { ServicesProvider } from '@/shared/lib/services'
+import { ShortcutsProvider } from '@piano/ui/lib'
 import '@/styles/index.css'
 import { TakesPage } from './TakesPage'
 
@@ -28,7 +34,7 @@ const TAKE: Take = {
   bars: [0],
 }
 
-it('shows what can be done with the chosen recordings', async () => {
+const shown = async (acts: Partial<EditorTakes>) => {
   const store = createEditorStore(
     readDraft({
       key: 'C',
@@ -41,7 +47,6 @@ it('shows what can be done with the chosen recordings', async () => {
     () => undefined,
   )
   const still = stillEditor(store)
-  const download = vi.fn()
   const takes = createTakesStore()
   takes.setState({ takes: [TAKE] })
   const root = createRootRoute({
@@ -50,16 +55,34 @@ it('shows what can be done with the chosen recordings', async () => {
         services={{ audio: createWebAudioOutput(), midi: null, arranger: createWebArranger() }}
       >
         <TakesStoreProvider store={takes}>
-          <ScoreEditorContext value={{ ...still, takes: { ...still.takes, open: true, download } }}>
-            <TakesPage />
+          <ScoreEditorContext value={{ ...still, takes: { ...still.takes, open: true, ...acts } }}>
+            <ShortcutsProvider mac>
+              <TakesPage />
+            </ShortcutsProvider>
           </ScoreEditorContext>
         </TakesStoreProvider>
       </ServicesProvider>
     ),
   })
   await render(<RouterProvider router={createRouter({ routeTree: root })} />)
+}
+
+it('shows what can be done with the chosen recordings', async () => {
+  const download = vi.fn()
+  await shown({ download })
   await page.getByRole('button', { name: 'Select' }).click()
   await page.getByRole('checkbox').click()
   await page.getByRole('button', { name: 'Download', exact: true }).click()
   expect(download).toHaveBeenCalledWith(TAKE)
+})
+
+it('ends selecting on the first Escape and leaves on the next', async () => {
+  const leave = vi.fn()
+  await shown({ leave })
+  await page.getByRole('button', { name: 'Select' }).click()
+  await userEvent.keyboard('{Escape}')
+  await expect.element(page.getByRole('button', { name: 'Select' })).toBeVisible()
+  expect(leave).not.toHaveBeenCalled()
+  await userEvent.keyboard('{Escape}')
+  expect(leave).toHaveBeenCalledOnce()
 })

@@ -1,17 +1,26 @@
 import { Download, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { selectRoomLeft, selectTake, selectTakesOf, useTakes, type TakeId } from '@/entities/take'
 import { flipped } from '@/shared/lib'
-import { useMediaQuery, LAPTOP } from '@piano/ui/lib'
-import { sayUndo, ScreenHeader, Toolbar, PageToolbarHost, Button } from '@piano/ui'
+import { elementIn, useMediaQuery, useShortcuts, LAPTOP } from '@piano/ui/lib'
+import {
+  sayUndo,
+  ScreenHeader,
+  Toolbar,
+  PageToolbarHost,
+  Button,
+  useFocusKept,
+  useSelectMode,
+} from '@piano/ui'
 import { useScoreEditorContext, TAKES_PAGE } from '@/features/edit-score'
 import { TakeList } from './TakeList'
 import { RecordReview } from './RecordReview'
 
 export function TakesPage() {
   const { t } = useTranslation('editor')
+  const { t: common } = useTranslation('common')
   const { takes } = useScoreEditorContext()
   const { page } = takes
   const room = useTakes(selectRoomLeft)
@@ -48,13 +57,21 @@ export function TakesPage() {
           ? t('recorder.selected', { count: chosen.length })
           : t('recorder.selectTitle')
         : t('recorder.title')
-  if (!takes.open) return null
   const close = () => {
     setPicked(null)
     takes.leave()
   }
+  const region = useRef<HTMLDivElement>(null)
+  useFocusKept(takes.open, () => elementIn(region.current, 'h1', HTMLElement))
+  const back = writing && !laptop ? () => takes.show(TAKES_PAGE) : close
+  useSelectMode(takes.open && selecting, () => setPicked(null))
+  useShortcuts(title, [{ label: common('back'), combo: { key: 'Escape' }, run: back }], {
+    enabled: takes.open && !selecting,
+  })
+  if (!takes.open) return null
   return (
     <div
+      ref={region}
       role="region"
       aria-label={title}
       data-sidebar="focus"
@@ -64,7 +81,7 @@ export function TakesPage() {
         <div className="flex flex-col gap-2 px-gutter-safe pt-safe pb-foot-6 landscape-phone:pr-page-toolbar lg:gap-6 lg:pt-1.5">
           <ScreenHeader
             title={title}
-            back={{ onClick: writing && !laptop ? () => takes.show(TAKES_PAGE) : close }}
+            back={{ onClick: back }}
             tools={
               (!writing || laptop) && list.length > 0 ? (
                 <Button tone="outline" onClick={() => setPicked(selecting ? null : new Set())}>
