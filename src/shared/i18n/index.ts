@@ -63,6 +63,9 @@ void i18n
 
 i18n.services.formatter?.add('midSentence', midSentence)
 i18n.services.formatter?.add('lowercase', (value: string, lng) => value.toLocaleLowerCase(lng))
+i18n.services.formatter?.add('decimalComma', (value: string | number) =>
+  String(value).replace('.', ','),
+)
 
 const loading = new Map<string, Promise<void>>()
 
