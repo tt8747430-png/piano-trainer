@@ -114,8 +114,8 @@ function foundForm(score: ReadScore): Form {
     const kind = sectionKindNamed(words, SONG_SECTION_KINDS)
     if (kind) return { kind }
     if (starts.length === 1) return { kind: 'verse' }
-    const label =
-      words !== '' && words.length <= LABEL_MAX ? words : String.fromCharCode(65 + letter)
+    if (words === '') return { kind: 'part', unnamed: true }
+    const label = words.length <= LABEL_MAX ? words : String.fromCharCode(65 + letter)
     letter += 1
     return { kind: 'part', label }
   })

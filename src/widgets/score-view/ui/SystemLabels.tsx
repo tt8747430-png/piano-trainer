@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next'
 import type { PointerEvent } from 'react'
 import { beatUnit, tempoRange, unitNote } from '@piano/music'
 import type { TimedMusic } from '@piano/music/notation'
+import { cn } from '@piano/ui/lib'
+import { useEditorState } from '@/features/edit-score'
 import { LabelRow, type PrintLabel, type ScoreLayout } from '@piano/ui/score'
 import type { SheetGestures } from '../model/sheet-gestures'
 import type { SystemBars } from '../model/system-music'
@@ -35,6 +37,11 @@ export function SystemLabels({
   size: number
 }) {
   const { t } = useTranslation(['editor', 'music'])
+  const unnamed = useEditorState((state) =>
+    state.draft.sections
+      .flatMap(({ mark }, at) => (mark.unnamed && !mark.detail ? [at] : []))
+      .join(),
+  ).split(',')
   const reach = { '--reach': `${useTouchTarget()}px` }
   const bars = system.bars.map((placed) => placed.index)
   const barX = (bar: number) => layout.measures[bars.indexOf(bar)]?.x ?? 0
@@ -65,7 +72,11 @@ export function SystemLabels({
                     },
                   }
                 : {})}
-              className={PART}
+              className={cn(
+                PART,
+                unnamed.includes(String(part.section)) &&
+                  'font-normal text-muted-foreground opacity-60',
+              )}
               style={reach}
             >
               {content}

@@ -12,6 +12,7 @@ export function useSectionHeading(): (section: SectionMark) => string {
   const locale = useLocale()
   return useCallback(
     (section) => {
+      if (section.unnamed) return section.detail ? localText(section.detail, locale) : ''
       const base =
         section.kind === 'verse' && section.n !== undefined
           ? t('section.verseNumbered', { n: section.n })

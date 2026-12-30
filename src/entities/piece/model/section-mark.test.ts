@@ -30,6 +30,7 @@ describe('a section mark', () => {
     ['{verse n=2}', { kind: 'verse', n: 2 }],
     ['{chorus last}', { kind: 'chorus', last: true }],
     ['{part label=A}', { kind: 'part', label: 'A' }],
+    ['{verse unnamed}', { kind: 'verse', unnamed: true }],
     ['{part label="B side"}', { kind: 'part', label: 'B side' }],
     ['{verse pattern=r1}', { kind: 'verse', pattern: 'r1' }],
     [

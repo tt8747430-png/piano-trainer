@@ -67,7 +67,7 @@ function voicedOf(saved: unknown): Record<HandId, number[]> | null {
 
 function headingOf(saved: unknown): SectionMark | null {
   if (!isRecord(saved) || !isSectionKind(saved.kind)) return null
-  const { kind, n, label, last, detail } = saved
+  const { kind, n, label, last, unnamed, detail } = saved
   const en = isRecord(detail) ? detail.en : undefined
   const ru = isRecord(detail) ? detail.ru : undefined
   return {
@@ -75,6 +75,7 @@ function headingOf(saved: unknown): SectionMark | null {
     ...(isCount(n) ? { n } : {}),
     ...(typeof label === 'string' && label !== '' ? { label } : {}),
     ...(last === true ? { last } : {}),
+    ...(unnamed === true ? { unnamed } : {}),
     ...(typeof en === 'string' && typeof ru === 'string' ? { detail: { en, ru } } : {}),
   }
 }

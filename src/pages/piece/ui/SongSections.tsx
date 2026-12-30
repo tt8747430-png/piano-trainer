@@ -24,18 +24,17 @@ export function SongSections({
     <Group level="section" list title={t('learnSong.sections')}>
       {headings.map((heading, section) => {
         const each = sections[section]
-        const said = each
-          ? [
-              ...(each.rounds > 1 ? [t('learnSection.rounds', { n: each.rounds })] : []),
-              barsText(each.bars, pickup, marks),
-            ].join(' · ')
-          : null
+        const bars = each ? barsText(each.bars, pickup, marks) : ''
+        const said = [
+          ...(each && each.rounds > 1 ? [t('learnSection.rounds', { n: each.rounds })] : []),
+          ...(bars && heading ? [bars] : []),
+        ].join(' · ')
         return (
           <li key={section}>
             <Row
               as="link"
-              title={heading}
-              value={said ?? undefined}
+              title={heading || bars}
+              value={said || undefined}
               render={<SectionLink piece={piece} section={section} />}
             />
           </li>

@@ -18,6 +18,7 @@ export interface SectionMark {
   readonly n?: number
   readonly label?: string
   readonly last?: true
+  readonly unnamed?: true
   readonly detail?: LocalText
   readonly pattern?: PatternId
   readonly variation?: Variation
@@ -109,6 +110,7 @@ export function readSectionMark(token: string): SectionMark | null {
   for (const [name, value] of fields) {
     if (name === kind) continue
     if (name === 'last' && value === null) mark.last = true
+    else if (name === 'unnamed' && value === null) mark.unnamed = true
     else if (name === 'n' && value !== null && COUNT.test(value)) mark.n = Number(value)
     else if (name === 'label' && value) mark.label = value
     else if (name === 'pattern' && value) mark.pattern = value
@@ -147,6 +149,7 @@ export function sectionToken(mark: SectionMark): string {
     mark.kind,
     ...(mark.n === undefined ? [] : [`n=${mark.n}`]),
     ...(mark.last ? ['last'] : []),
+    ...(mark.unnamed ? ['unnamed'] : []),
     ...(mark.label === undefined ? [] : [`label=${valueText(mark.label)}`]),
     ...(mark.pattern === undefined ? [] : [`pattern=${valueText(mark.pattern)}`]),
     ...(mark.detail === undefined

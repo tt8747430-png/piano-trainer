@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { pageRoom, PANORAMA_STAFF_SPACE, PRINT_SCALE, useElementSize } from '@piano/ui/lib'
 import { useSameWhileEqual } from '@piano/ui'
 import { PHONE_PAGE_INSET, PHONE_PAGE_MOST, ScorePaper, ScoreText } from '@piano/ui/music'
@@ -90,7 +91,8 @@ export function ScoreSheet({
   const labels = useStaffLabels(drawn, printed)
   const systemNames = useSystemNames(labels, draft.layouts.score?.staffNames)
   const layerName = useLayerName(draft.staves)
-  const headings = useHeadings(draft)
+  const { t } = useTranslation('editor')
+  const headings = useHeadings(draft, t('section.kind'))
   const gap = staffGapOf(draft.layouts.score, chordSymbols)
   const paper = deskWidth - PHONE_PAGE_INSET
   const fitted = reflowed

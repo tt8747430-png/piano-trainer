@@ -1,6 +1,6 @@
 import { Link, useParams } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { useRepertoire, type Piece } from '@/entities/piece'
+import { useBarRangeText, useRepertoire, type Piece } from '@/entities/piece'
 import { PieceInversions } from '@/features/preferences'
 import { loopParam } from '@/features/playback'
 import { OPEN_PLAINLY } from '@/shared/lib'
@@ -14,9 +14,11 @@ import { SectionLessonGroups } from './SectionLessonGroups'
 function SectionView({ piece, section }: { piece: Piece; section: number }) {
   const { t } = useTranslation('piece')
   const { performance, headings, sections } = useSongLessons(piece)
+  const barsText = useBarRangeText()
   const lessons = sections[section]
   if (!lessons) return null
-  const heading = headings[section] ?? ''
+  const pickup = opensOnPickup(performance.bars, performance.meter)
+  const heading = headings[section] || barsText(lessons.bars, pickup, performance.bars)
   return (
     <div className="flex flex-col gap-2 pb-4 lg:gap-4">
       <ScreenHeader
@@ -25,10 +27,7 @@ function SectionView({ piece, section }: { piece: Piece; section: number }) {
         back
       />
       <div className="page-column flex flex-col gap-4 lg:mx-0 lg:max-w-none lg:gap-6">
-        <SectionCard
-          lessons={lessons}
-          pickup={opensOnPickup(performance.bars, performance.meter)}
-        />
+        <SectionCard lessons={lessons} pickup={pickup} />
         <SectionLessonGroups piece={piece} performance={performance} lessons={lessons} />
       </div>
       <Toolbar at="page" label={t('practise')}>

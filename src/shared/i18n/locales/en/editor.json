@@ -1452,6 +1452,7 @@
     "newSection": "New section"
   },
   "section": {
+    "unnamed": "No name",
     "kind": "Section",
     "words": "Words",
     "join": "Merge with previous section"

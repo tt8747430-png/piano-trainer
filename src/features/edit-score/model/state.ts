@@ -474,7 +474,7 @@ export type EditorAction =
       readonly bar: number
       readonly to?: number
     }
-  | { readonly type: 'sectionKind'; readonly section: number; readonly kind: SectionKind }
+  | { readonly type: 'sectionKind'; readonly section: number; readonly kind: SectionKind | null }
   | { readonly type: 'sectionWords'; readonly section: number; readonly words: string }
   | { readonly type: 'joinSection'; readonly section: number }
   | {

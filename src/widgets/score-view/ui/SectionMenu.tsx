@@ -17,25 +17,28 @@ export function SectionMenu({
   const { t } = useTranslation(['editor', 'piece'])
   const locale = useLocale()
   const { actions, view } = useScoreEditorContext()
-  const kind = useEditorState((state) => state.draft.sections[section]?.mark.kind)
+  const mark = useEditorState((state) => state.draft.sections[section]?.mark)
   const start = useEditorState(
     (state) => barsOf(state.draft).find((bar) => bar.section === section)?.start ?? 0,
   )
   const layer = useEditorState((state) => (state.layer === 'chords' ? 'rh' : state.layer))
-  if (!kind) return trigger
+  if (!mark) return trigger
+  const kind = mark.unnamed ? null : mark.kind
+  const kinds = new Set([...SONG_SECTION_KINDS, 'part' as const, ...(kind ? [kind] : [])])
   return (
     <ActionMenu
       label={t('editor:section.kind')}
       button={trigger}
       opensOnRelease
       actions={[
-        ...SONG_SECTION_KINDS.map((each) => ({
-          key: each,
-          label: sectionKindName(each, locale),
+        ...[null, ...kinds].map((each) => ({
+          key: each ?? 'unnamed',
+          label: each === null ? t('editor:section.unnamed') : sectionKindName(each, locale),
           heading: t('editor:section.kind'),
-          chosen: each === kind,
+          chosen: each === kind && !(each === null && mark.detail),
           onSelect: () => {
-            if (each !== kind) actions.dispatch({ type: 'sectionKind', section, kind: each })
+            if (each !== kind || (each === null && mark.detail))
+              actions.dispatch({ type: 'sectionKind', section, kind: each })
           },
         })),
         {

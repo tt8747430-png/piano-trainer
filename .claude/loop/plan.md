@@ -326,7 +326,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [asks-b3] Report, Move, Share and Published versions compared field by field (28 Dec 14:49)
 - [ ] [asks-b54] Accompaniment: two labels in a row; the design site's switches far from their labels (30 Dec 00:16)
 - [ ] [asks-b58] The lesson editor's grey tools say why; the unpinned ribbon looked at (30 Dec 00:16)
-- [ ] [asks-c18] A section's name can be left out: "No name" first, Part in the list with its tick (18 Dec 00:13)
 - [ ] [asks-c8] One split button look in the palette: the dotted key like the grace note's, choices drawn as notes (28 Dec 15:30)
 - [ ] [asks-c21] Palette rows without blank white cells; names on where signs look alike (26 Dec 11:47)
 - [ ] [asks-c24] Layout and Audio fold the same way as every group (27 Dec 20:09, 29 Dec 23:28)

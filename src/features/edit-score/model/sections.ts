@@ -9,6 +9,7 @@ const sameMark = (a: SectionMark, b: SectionMark): boolean =>
   a.n === b.n &&
   a.label === b.label &&
   a.last === b.last &&
+  a.unnamed === b.unnamed &&
   a.detail?.en === b.detail?.en &&
   a.detail?.ru === b.detail?.ru &&
   a.pattern === b.pattern
@@ -66,14 +67,19 @@ const withoutVerse = (draft: Draft, index: number, mark: SectionMark | undefined
 const withVerse = (draft: Draft, index: number, mark: SectionMark): Draft =>
   mark.kind === 'verse' && mark.n !== undefined ? countVerses(draft, index + 1, mark.n, 1) : draft
 
-export function setSectionKind(draft: Draft, index: number, kind: SectionKind): Draft {
+export function setSectionKind(draft: Draft, index: number, kind: SectionKind | null): Draft {
   const section = draft.sections[index]
   if (!section) return draft
   const others = draft.sections.filter((other) => other !== section)
-  const mark: SectionMark = {
-    ...named(kind, draft.sections.slice(0, index), others),
-    ...keptOf(section.mark),
-  }
+  const { detail, ...kept } = keptOf(section.mark)
+  const mark: SectionMark =
+    kind === null
+      ? { kind: section.mark.kind, unnamed: true, ...kept }
+      : {
+          ...named(kind, draft.sections.slice(0, index), others),
+          ...kept,
+          ...(detail === undefined ? {} : { detail }),
+        }
   if (sameMark(mark, section.mark)) return draft
   const renamed: Draft = {
     ...draft,
@@ -101,10 +107,14 @@ export function newSection(draft: Draft, index: number): Draft {
   if (!slot || slot.newSection) return draft
   const containing = slots.slice(0, index).filter((other) => other.newSection).length - 1
   const was = draft.sections[containing]?.mark ?? { kind: 'verse' }
-  const mark: SectionMark = {
-    ...named(was.kind, draft.sections.slice(0, containing + 1), draft.sections),
-    ...keptOf(was),
-  }
+  const { detail, ...kept } = keptOf(was)
+  const mark: SectionMark = was.unnamed
+    ? { kind: was.kind, unnamed: true, ...kept }
+    : {
+        ...named(was.kind, draft.sections.slice(0, containing + 1), draft.sections),
+        ...kept,
+        ...(detail === undefined ? {} : { detail }),
+      }
   const split = withSlots(
     draft,
     slots.map((other, i) =>
