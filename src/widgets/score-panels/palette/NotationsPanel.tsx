@@ -142,7 +142,7 @@ export function NotationsPanel({
           className="relative flex min-h-0 w-(--panel-notations) shrink-0 flex-col bg-card line-s"
         >
           <header className="flex h-14 shrink-0 items-center gap-1 ps-4 pe-2 line-b">
-            <h2 className="part-title min-w-0 flex-1 truncate">{title}</h2>
+            <h2 className="part-title line-clamp-2 min-w-0 flex-1 leading-tight">{title}</h2>
             <NamesKey />
             <Button
               tone="ghost"
