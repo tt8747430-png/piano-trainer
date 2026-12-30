@@ -154,11 +154,8 @@ function Shell({
         className={cn('min-w-0 -mb-[0.2em] truncate pb-[0.2em] text-start', VALUE[look])}
       >
         {value}
-        {longest !== undefined && look !== 'title' && !sheet ? (
-          <span
-            data-slot="picker-room"
-            className={cn('block h-0 truncate pe-4 text-base', look === 'quiet' && 'pe-6')}
-          >
+        {longest !== undefined && (look === 'field' || look === 'bare') && !sheet ? (
+          <span data-slot="picker-room" className="block h-0 truncate pe-4 text-base">
             {longest}
           </span>
         ) : null}

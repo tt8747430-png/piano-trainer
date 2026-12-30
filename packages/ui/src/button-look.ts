@@ -38,7 +38,7 @@ const RESTING: Record<ButtonPlace, ButtonTone> = {
   row: 'ghost',
   tile: 'ghost',
   header: 'outline',
-  ribbon: 'ghost',
+  tools: 'ghost',
   foot: 'ghost',
   side: 'ghost',
   'score-bar': 'ghost',
@@ -152,11 +152,12 @@ export function buttonShape({
   switch (place) {
     case 'header':
       return words ? "px-4 [&_svg:not([class*='size-'])]:size-5" : ''
-    case 'ribbon':
+    case 'tools':
       return cn(
         "font-medium [&_svg:not([class*='size-'])]:size-4.5",
-        COARSE_REACH,
-        words ? 'h-10 gap-1.5 px-2.5 text-sm' : 'size-10',
+        words
+          ? 'h-10 gap-1.5 px-2.5 text-sm pointer-coarse:h-11'
+          : 'size-10 pointer-coarse:size-11',
       )
     case 'foot':
       return main

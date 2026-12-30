@@ -21,6 +21,7 @@ import { elementsIn } from './lib/elements'
 import { Button } from './Button'
 import { RailTools, type RailSearch } from './RailTools'
 import { ActionMenu } from './ActionMenu'
+import { RAIL_PLACE } from './place-look'
 import { TabPanel } from './TabPanel'
 import { useFloatingPanel } from './use-floating-panel'
 import { useFocusKept } from './use-focus-kept'
@@ -87,7 +88,7 @@ export function Rail<Value extends string>({
       >
         <Tabs.List
           aria-label={label}
-          className="flex min-h-0 flex-1 flex-col overflow-y-auto py-2 scrollbar-none"
+          className="scroll-fade-end flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto py-1.5 scrollbar-none"
         >
           {places.map((place) => (
             <Tabs.Tab
@@ -95,11 +96,9 @@ export function Rail<Value extends string>({
               value={place.value}
               title={place.tip}
               onClick={() => onValue(place.value === value ? null : place.value)}
-              className="group/place flex min-h-16 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 text-xs/[1.2] font-medium text-foreground focus-visible:-outline-offset-3 data-active:text-chosen-foreground"
+              className={RAIL_PLACE}
             >
-              <span className="grid h-8 w-14 place-items-center rounded-control reacts-surface group-hover/place:reacts-hover group-active/place:reacts-press group-data-active/place:chosen-look">
-                <place.icon aria-hidden className="size-5.5" />
-              </span>
+              <place.icon aria-hidden className="size-6" />
               {place.label}
             </Tabs.Tab>
           ))}
@@ -231,7 +230,7 @@ export function RailPanel({
         {win ? <PanelPlaceMenu places={PANEL_MODES} value={win.mode} onPlace={win.onMode} /> : null}
         <Button tone="ghost" icon={X} label={t('hidePanel')} onClick={() => rail?.fold(true)} />
       </header>
-      <div className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-6">
+      <div className="scroll-fade-end relative min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-6">
         <div className={side || floats ? STACKED : IN_COLUMNS}>
           <Ground is="panel">{children}</Ground>
         </div>

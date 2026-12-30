@@ -679,6 +679,32 @@
         center / 1rem calc(100% - 2px) no-repeat scroll;
   }
 }
+@utility fills-last-row {
+  overflow: clip;
+  overflow-clip-margin: content-box;
+  & > :last-child {
+    position: relative;
+  }
+  & > :last-child::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(100% + 2px);
+    width: 100vw;
+    background: var(--card);
+    pointer-events: none;
+  }
+}
+@utility scroll-fade-end {
+  @supports (animation-timeline: scroll()) {
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to bottom, transparent, black) 0 100% / 100% var(--fade-end) no-repeat no-clip;
+    animation: fade-end-out linear both;
+    animation-timeline: scroll(self block);
+    animation-range: calc(100% - 3rem) 100%;
+  }
+}
 @utility scroll-edges-inverse {
   --ground: var(--inverse);
   --edges-shade: color-mix(in oklab, var(--inverse-foreground) 35%, transparent);

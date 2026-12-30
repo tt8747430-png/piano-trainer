@@ -31,7 +31,7 @@ export function PropertiesPanel({ acts }: { acts?: ReactNode }) {
   )
   return (
     <div className="@container">
-      <header className="sticky top-0 z-raised flex flex-wrap items-center gap-2 bg-(--ground,var(--background)) pt-2 pb-3">
+      <header className="sticky top-0 z-raised flex flex-wrap items-center gap-2 @3xl:flex-nowrap bg-(--ground,var(--background)) pt-2 pb-3">
         {chosen ? (
           <SelectionCard />
         ) : (
@@ -41,11 +41,11 @@ export function PropertiesPanel({ acts }: { acts?: ReactNode }) {
         )}
         {acts ? <span className="flex shrink-0 @3xl:order-last">{acts}</span> : null}
         {chosen && searchable ? (
-          <div className="flex basis-full flex-wrap items-center gap-2 @3xl:basis-auto">
-            <div className="grow basis-52">
+          <div className="flex min-w-0 basis-full flex-wrap items-center gap-2 @3xl:basis-auto @3xl:flex-nowrap">
+            <div className="grow basis-40">
               <SearchBox value={query} onChange={setQuery} label={t('properties.search')} />
             </div>
-            <div className="basis-full @xl:basis-auto">
+            <div className="basis-full @md:basis-auto">
               <Choice
                 label={t('properties.show')}
                 value={activeOnly ? 'active' : 'all'}

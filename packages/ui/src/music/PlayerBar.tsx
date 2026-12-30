@@ -45,7 +45,7 @@ function PhoneBar({ label, onLeave, children }: BarProps) {
       aria-label={label}
       className="relative z-bar -mt-[env(safe-area-inset-top)] shrink-0 bg-inverse px-2 pt-[env(safe-area-inset-top)] text-inverse-foreground small-phone:px-0"
     >
-      <div className="flex h-16 items-center justify-between gap-1 min-[27.5rem]:justify-start min-[27.5rem]:gap-6 small-phone:gap-0">
+      <div className="flex h-16 items-center justify-between gap-1 min-[27.5rem]:justify-start min-[27.5rem]:gap-6 small-phone:gap-0.5">
         <Button {...wayBack} />
         {children}
       </div>

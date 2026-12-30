@@ -3,6 +3,7 @@ import { RadioGroup } from '@base-ui/react/radio-group'
 import { Toggle } from '@base-ui/react/toggle'
 import { Check } from 'lucide-react'
 import { use, useId, type ReactNode } from 'react'
+import { ButtonPlaceContext, type ButtonPlace } from './button-place'
 import { cn } from './lib/cn'
 import { WHY_OFF_HOOK } from './lib/dom-hooks'
 import { optionName, type Option, type OptionValue } from './option'
@@ -75,6 +76,9 @@ const GROUP: Record<ChoiceLook, string> = {
   swatches: 'flex flex-wrap gap-2',
   rows: 'flex flex-col',
 }
+
+const IN_BAR: ReadonlySet<ButtonPlace> = new Set(['tools', 'player-laptop'])
+const SEGMENTS_IN_BAR = '*:min-h-8 pointer-coarse:*:min-h-9'
 
 const FOUR_OR_TWO =
   'grid-cols-[repeat(auto-fit,minmax(max(25%-2px,min(50%-2px,(42rem-100%)*999)),1fr))]'
@@ -276,20 +280,22 @@ const ROWS_ON: Record<RowSurface, string> = {
   band: 'gap-0.5 *:rounded-control *:ps-3 *:pe-2',
 }
 
-function useChoiceSurface(): { surface: RowSurface; out: boolean } {
+function useChoiceSurface() {
   const surface = useRowSurface()
   const popped = use(GroundContext) === 'popover' && surface === 'page'
-  return { surface: popped ? 'band' : surface, out: popped }
+  const inBar = IN_BAR.has(use(ButtonPlaceContext))
+  return { surface: popped ? ('band' as const) : surface, out: popped, inBar }
 }
 
 function groupClass<V extends OptionValue>(
   props: ChoiceProps<V>,
-  { surface, out }: ReturnType<typeof useChoiceSurface>,
+  { surface, out, inBar }: ReturnType<typeof useChoiceSurface>,
 ): string {
   const look = lookOf(props)
   return cn(
     GROUP[look],
     look === 'segments' && segmentedGrid(props.options),
+    look === 'segments' && inBar && SEGMENTS_IN_BAR,
     props.columns !== undefined && COLUMNS[props.columns],
     look === 'rows' && ROWS_ON[surface],
     look === 'rows' && out && '-mx-3',

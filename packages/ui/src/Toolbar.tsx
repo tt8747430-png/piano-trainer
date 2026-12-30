@@ -18,14 +18,17 @@ interface OnPage {
 }
 
 export function Toolbar(props: { label: string } & (InPlace | OnPage)) {
+  const around = use(ButtonPlaceContext)
   if (props.at) return <PageToolbar {...props} />
   const { at: _at, label, className, ...root } = props
   return (
-    <ToolbarRoot
-      {...root}
-      aria-label={label}
-      className={cn('flex', root.vertical ? 'flex-col' : 'items-center', className)}
-    />
+    <ButtonPlaceContext value={around === 'page' && !root.vertical ? 'tools' : around}>
+      <ToolbarRoot
+        {...root}
+        aria-label={label}
+        className={cn('flex', root.vertical ? 'flex-col' : 'items-center', className)}
+      />
+    </ButtonPlaceContext>
   )
 }
 

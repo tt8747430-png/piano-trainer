@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: the owner's list of 2026-12-30: popover, stepper, group, sheet, ribbon, bar colours, rail, palette, Properties
-- Reached: Ribbon done with a real pin; next measure every component for consistency, then rail, palette and Properties
+- Reached: Rails share one look and long lists fade; next the status bar, Properties head, phone player bar
 - Checklist: Rework the parts you marked
-- Steps: Look at your screenshots, find each fault (100%); Fix chord text that leaves its box (100%); Fix popovers, stepper and chosen colours (100%); Rework Group and its rows (100%); Make the sheet resizable, stop its jump (100%); Rework the ribbon, pinned and unpinned (100%); Rework the rail, palette and Properties (0%); Check every other component for the same (0%)
+- Steps: Look at your screenshots, find each fault (100%); Fix chord text that leaves its box (100%); Fix popovers, stepper and chosen colours (100%); Rework Group and its rows (100%); Make the sheet resizable, stop its jump (100%); Rework the ribbon, pinned and unpinned (100%); Rework the rail, palette and Properties (60%); Check every other component for the same (35%)
 
 ## The owner's asks, verbatim (open)
 

@@ -1,6 +1,6 @@
 import { GroupsHeaded } from '@piano/ui/music'
 import { Tabs } from '@base-ui/react/tabs'
-import { Keyboard, Palette, PanelRightClose } from 'lucide-react'
+import { Keyboard, PanelRightClose, X } from 'lucide-react'
 import {
   type SheetField,
   useScoreEditorContext,
@@ -13,13 +13,14 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectPaletteCategory, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setPaletteCategory } from '@/features/preferences'
-import { cn, COARSE_REACH } from '@piano/ui/lib'
+import { cn } from '@piano/ui/lib'
 import {
   Button,
   TabPanel,
   ToolsPaused,
   Toolbar,
   PanelEdge,
+  RAIL_PLACE,
   HiddenPanel,
   usePanelHidden,
 } from '@piano/ui'
@@ -68,7 +69,7 @@ function NotationFieldKey({ popover }: { popover: (typeof POPOVERS)[number] }) {
         aria-disabled={why === undefined ? undefined : true}
         onClick={why === undefined ? () => run('pointer') : undefined}
         className={cn(
-          ZONE_KEY,
+          RAIL_PLACE,
           'aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40',
         )}
       >
@@ -79,9 +80,7 @@ function NotationFieldKey({ popover }: { popover: (typeof POPOVERS)[number] }) {
         ) : (
           <CategorySign category={popover.field} className={ZONE_FACE} />
         )}
-        <span aria-hidden className={ZONE_NAME}>
-          {t(`palette.short.${field === 'dynamic' ? 'dynamics' : field}`)}
-        </span>
+        <span aria-hidden>{t(`palette.short.${field === 'dynamic' ? 'dynamics' : field}`)}</span>
         <span className="sr-only">{name}</span>
         {why ? <span className="sr-only">{why}</span> : null}
       </button>
@@ -89,12 +88,10 @@ function NotationFieldKey({ popover }: { popover: (typeof POPOVERS)[number] }) {
   )
 }
 
-const ZONE_KEY =
-  'relative flex h-15 w-full shrink-0 cursor-pointer flex-col items-center justify-center gap-1 leading-none whitespace-nowrap text-foreground select-none reacts focus-visible:-outline-offset-3'
-
 const ZONE_FACE =
   'grid h-7 w-full grid-rows-[--spacing(7)] place-items-center leading-none *:data-[slot=smufl-glyph]:size-11'
-const ZONE_NAME = 'font-sans text-xs/[1.2] font-medium'
+const NEW_GROUP =
+  'mt-3 before:absolute before:inset-x-2 before:-top-1.75 before:h-px before:bg-border'
 
 const STARTS_GROUP: readonly PaletteCategory[] = ['dynamics', 'repeats', 'techniques', 'comments']
 
@@ -143,15 +140,19 @@ export function NotationsPanel({
           value={category}
           className="relative flex min-h-0 w-(--panel-notations) shrink-0 flex-col bg-card line-s"
         >
-          <header className="flex h-16 shrink-0 items-center gap-2 ps-4 pe-2 line-b">
-            <h2 className="min-w-0 flex-1 truncate font-sans text-sm font-semibold text-foreground">
-              {title}
-            </h2>
+          <header className="flex h-14 shrink-0 items-center gap-1 ps-4 pe-2 line-b">
+            <h2 className="part-title min-w-0 flex-1 truncate">{title}</h2>
             <NamesKey />
+            <Button
+              tone="ghost"
+              icon={X}
+              label={t('common:hidePanel')}
+              onClick={() => onOpen(false)}
+            />
           </header>
           <fieldset
             disabled={takes.stage !== 'idle'}
-            className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 pt-3 pb-6"
+            className="scroll-fade-end flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 pt-3 pb-6"
           >
             <GroupsHeaded value={HeadedPickerGroup}>
               <CategoryColumns category={category}>
@@ -177,41 +178,14 @@ export function NotationsPanel({
           {edge}
         </TabPanel>
       ) : null}
-      <div className="relative flex min-h-0 w-rail shrink-0 flex-col line-s">
+      <div className="relative flex min-h-0 w-rail shrink-0 flex-col bg-card line-s">
         {open ? null : edge}
-        <div
-          role="group"
-          aria-label={t('palette.panelsOrPopovers')}
-          className="grid h-11 shrink-0 grid-cols-2 line-b"
-        >
-          {(
-            [
-              { on: !popovers, label: t('palette.panels'), Icon: Palette },
-              { on: popovers, label: t('palette.popovers'), Icon: Keyboard },
-            ] as const
-          ).map(({ on, label, Icon }) => (
-            <button
-              key={label}
-              type="button"
-              aria-pressed={on}
-              aria-label={label}
-              title={label}
-              onClick={() => setPopovers(Icon === Keyboard)}
-              className={cn(
-                COARSE_REACH,
-                'relative grid cursor-pointer place-items-center text-muted-foreground reacts hover:text-foreground focus-visible:-outline-offset-3 aria-pressed:chosen-look',
-              )}
-            >
-              <Icon aria-hidden className="size-5" />
-            </button>
-          ))}
-        </div>
         <fieldset disabled={takes.stage !== 'idle'} className="contents">
           {popovers ? (
             <Toolbar
               vertical
               label={t('palette.popovers')}
-              className="min-h-0 flex-1 overflow-y-auto scrollbar-none"
+              className="scroll-fade-end flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto py-1.5 scrollbar-none"
             >
               {POPOVERS.map((popover) => (
                 <NotationFieldKey key={popover.field} popover={popover} />
@@ -221,14 +195,12 @@ export function NotationsPanel({
                   type="button"
                   title={t('barline.rehearsalMark')}
                   onClick={() => actions.dispatch({ type: 'barMarks', choice: 'rehearsalMark' })}
-                  className={ZONE_KEY}
+                  className={RAIL_PLACE}
                 >
                   <span aria-hidden className={cn(SIGN_FACE.sans, ZONE_FACE)}>
                     A
                   </span>
-                  <span aria-hidden className={ZONE_NAME}>
-                    {t('palette.short.rehearsal')}
-                  </span>
+                  <span aria-hidden>{t('palette.short.rehearsal')}</span>
                   <span className="sr-only">{t('barline.rehearsalMark')}</span>
                 </button>
               </ToolbarItem>
@@ -236,7 +208,7 @@ export function NotationsPanel({
           ) : (
             <Tabs.List
               aria-label={t('palette.notationsToolbox')}
-              className="min-h-0 flex-1 overflow-y-auto scrollbar-none"
+              className="scroll-fade-end flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto py-1.5 scrollbar-none"
             >
               {NOTATION_CATEGORIES.map((each) => {
                 const name = t(`palette.category.${each}`)
@@ -251,16 +223,10 @@ export function NotationsPanel({
                       setPaletteCategory(settings, each)
                       onOpen(true)
                     }}
-                    className={cn(
-                      ZONE_KEY,
-                      STARTS_GROUP.includes(each) && 'line-t',
-                      'aria-selected:chosen-look',
-                    )}
+                    className={cn(RAIL_PLACE, STARTS_GROUP.includes(each) && NEW_GROUP)}
                   >
                     <CategorySign category={each} className={ZONE_FACE} />
-                    <span aria-hidden className={ZONE_NAME}>
-                      {t(`palette.short.${each}`)}
-                    </span>
+                    <span aria-hidden>{t(`palette.short.${each}`)}</span>
                     <span className="sr-only">{name}</span>
                   </Tabs.Tab>
                 )
@@ -268,7 +234,14 @@ export function NotationsPanel({
             </Tabs.List>
           )}
         </fieldset>
-        <div className="flex shrink-0 justify-center py-1 line-t">
+        <div className="flex shrink-0 flex-col items-center gap-0.5 py-1 line-t">
+          <Button
+            tone="ghost"
+            icon={Keyboard}
+            label={t('palette.popovers')}
+            pressed={popovers}
+            onClick={() => setPopovers(!popovers)}
+          />
           <Button
             ref={hider}
             tone="ghost"

@@ -57,10 +57,13 @@ export function SelectionCard() {
   const tick = mark?.tick ?? first?.startTick ?? chosenTick(state)
   const layer = mark?.layer ?? state.layer
   return (
-    <div data-slot="selection-card" className="flex min-w-0 flex-1 basis-40 items-center gap-3">
+    <div
+      data-slot="selection-card"
+      className="flex min-w-0 flex-1 basis-40 @3xl:basis-64 items-center gap-3"
+    >
       <span
         aria-hidden
-        className="grid size-11 shrink-0 place-items-center rounded-control bg-primary text-2xl leading-none text-primary-foreground"
+        className="grid size-10 shrink-0 place-items-center rounded-control bg-primary text-2xl leading-none text-primary-foreground"
       >
         {mark ? <MarkSign kind={mark.kind} /> : value ? VALUE_GLYPHS[value.value] : <Music2 />}
       </span>

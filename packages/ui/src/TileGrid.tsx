@@ -13,7 +13,10 @@ export function TileGrid({
       role={label === undefined ? undefined : 'group'}
       aria-label={label}
       {...props}
-      className={cn('grid gap-0.5 rounded-control bg-muted p-1 empty:hidden', className)}
+      className={cn(
+        'fills-last-row grid gap-0.5 rounded-control bg-muted p-1 empty:hidden',
+        className,
+      )}
     >
       <ButtonPlaceContext value="tile">{children}</ButtonPlaceContext>
     </div>

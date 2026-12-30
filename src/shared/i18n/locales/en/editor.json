@@ -111,9 +111,7 @@
   "palette": {
     "notationsToolbox": "Notations toolbox",
     "notesPanel": "Notes panel",
-    "panels": "Panels",
     "popovers": "Popovers",
-    "panelsOrPopovers": "Panels or popovers",
     "octaveLines": "Octave lines",
     "open": "Open the palette",
     "close": "Close the palette",

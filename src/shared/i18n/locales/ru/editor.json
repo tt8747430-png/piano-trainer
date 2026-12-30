@@ -111,9 +111,7 @@
   "palette": {
     "notationsToolbox": "Панель обозначений",
     "notesPanel": "Панель нот",
-    "panels": "Панели",
     "popovers": "Всплывающие поля",
-    "panelsOrPopovers": "Панели или всплывающие поля",
     "octaveLines": "Октавные линии",
     "open": "Открыть панель",
     "close": "Свернуть панель",

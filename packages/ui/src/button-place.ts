@@ -5,7 +5,7 @@ export type ButtonPlace =
   | 'row'
   | 'tile'
   | 'header'
-  | 'ribbon'
+  | 'tools'
   | 'foot'
   | 'side'
   | 'score-bar'

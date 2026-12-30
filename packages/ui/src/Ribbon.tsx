@@ -13,7 +13,6 @@ import {
 import { useTranslation } from 'react-i18next'
 import { ActionMenu, type MenuAction } from './ActionMenu'
 import { Button } from './Button'
-import { ButtonPlaceContext } from './button-place'
 import { cn } from './lib/cn'
 import { useElementSize } from './lib/use-element-size'
 import { PanelMemoryContext } from './panel-memory'
@@ -112,21 +111,19 @@ function RibbonTools({ label, groups: given }: { label: string; groups: readonly
       ref={row}
       className="scroll-edges-x overflow-x-auto overscroll-x-contain rounded-control scrollbar-none"
     >
-      <ButtonPlaceContext value="ribbon">
-        <Toolbar label={label} onMouseDown={keepFocus} className="h-12 w-max gap-1">
-          {groups.map((group, at) => (
-            <div
-              key={group.label}
-              role="group"
-              aria-label={group.label}
-              className="flex items-center gap-0.5"
-            >
-              {at > 0 ? <ToolSeparator /> : null}
-              <GroupTools group={group} folded={folded.has(group.label)} />
-            </div>
-          ))}
-        </Toolbar>
-      </ButtonPlaceContext>
+      <Toolbar label={label} onMouseDown={keepFocus} className="h-12 w-max gap-1">
+        {groups.map((group, at) => (
+          <div
+            key={group.label}
+            role="group"
+            aria-label={group.label}
+            className="flex items-center gap-0.5"
+          >
+            {at > 0 ? <ToolSeparator /> : null}
+            <GroupTools group={group} folded={folded.has(group.label)} />
+          </div>
+        ))}
+      </Toolbar>
     </div>
   )
 }
