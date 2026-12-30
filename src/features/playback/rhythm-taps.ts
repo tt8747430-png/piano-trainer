@@ -47,6 +47,9 @@ export function rhythmOnsets(
   )
 }
 
+export const tapsCountFrom = (cues: readonly Cue[], start: number): number =>
+  start + Math.min(...cues.map((cue) => cue.at)) - TAP_REACH
+
 export function rhythmSoFar(
   onsets: readonly RhythmOnset[],
   taps: readonly number[],

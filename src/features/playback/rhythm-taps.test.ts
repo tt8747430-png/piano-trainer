@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { PerformanceNote } from '@piano/music/arrangement'
 import { tappedLine } from '@/shared/lib/exercise/testing'
-import { rhythmMarks, rhythmOnsets, rhythmOver, rhythmSoFar } from './rhythm-taps'
+import { rhythmMarks, rhythmOnsets, rhythmOver, rhythmSoFar, tapsCountFrom } from './rhythm-taps'
 
 const SONG = tappedLine('C5@0 C3@0/lh D5@1 D3@2/lh')
 const CUES = [
@@ -39,6 +39,14 @@ describe('rhythm taps: the onsets judged', () => {
       ['0:72', 'early'],
       ['10080:74', 'missed'],
     ])
+  })
+})
+
+describe('rhythm taps: the count-in', () => {
+  it('leaves out taps along with the count-in, and keeps an early first note', () => {
+    const from = tapsCountFrom(CUES, 10)
+    const heard = [9, 9.5, 10, 10.5, 10.8].filter((tap) => tap >= from)
+    expect(heard).toEqual([10.8])
   })
 })
 

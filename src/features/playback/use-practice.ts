@@ -52,6 +52,7 @@ import {
   rhythmOnsets,
   rhythmOver,
   rhythmSoFar,
+  tapsCountFrom,
   type RhythmOnset,
   type RhythmRun,
 } from './rhythm-taps'
@@ -267,6 +268,7 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
 
   const onsets = useRef<RhythmOnset[]>([])
   const taps = useRef<number[]>([])
+  const countsFrom = useRef(-Infinity)
   const [rhythmRun, setRhythmRun] = useState<RhythmRun | null>(null)
   const heardNow = useCallback(() => audio.audioTimeAt(globalThis.performance.now()), [audio])
   const judgeSoFar = useEffectEvent(() => {
@@ -275,6 +277,7 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
   const scheduled = useEffectEvent((pass: Pass) => {
     if (!rhythm) return
     const practised = tappedBy(state)
+    if (onsets.current.length === 0) countsFrom.current = tapsCountFrom(pass.cues, pass.start)
     onsets.current.push(...rhythmOnsets(state.performance, practised, pass.cues, pass.start))
   })
   const ended = useEffectEvent(() => {
@@ -491,7 +494,9 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
     (pageTime: number, device: string | null) => {
       if (!tapping.current) return
       const heardAt = audio.audioTimeAt(pageTime)
-      taps.current.push(device === null ? heardAt : lessLatency(heardAt, device, latency.current))
+      const at = device === null ? heardAt : lessLatency(heardAt, device, latency.current)
+      if (at < countsFrom.current) return
+      taps.current.push(at)
       setRhythmRun(rhythmSoFar(onsets.current, taps.current, heardNow()))
     },
     [audio, heardNow],
