@@ -53,3 +53,23 @@ it.each(['field', 'bare'] as const)(
     expect(button?.offsetHeight).toBeGreaterThan(44)
   },
 )
+
+it.runIf(popover)('never makes a panel wider for an option that is not chosen', async () => {
+  const screen = await render(
+    <div className="flex w-75">
+      <section>
+        <Picker
+          look="field"
+          label="Keys"
+          value="one"
+          options={[
+            { value: 'one', label: 'One key' },
+            { value: 'up', label: 'Around the circle of fifths, a fifth higher each time' },
+          ]}
+          onChange={() => undefined}
+        />
+      </section>
+    </div>,
+  )
+  expect(elementIn(screen.container, 'section', HTMLElement)?.offsetWidth).toBeLessThanOrEqual(300)
+})

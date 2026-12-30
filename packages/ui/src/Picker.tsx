@@ -172,7 +172,10 @@ function Shell({
         {longest !== undefined && look !== 'title' && !sheet ? (
           <span
             data-slot="picker-room"
-            className={cn('block h-0 truncate pe-4 text-base', look === 'quiet' && 'pe-6')}
+            className={cn(
+              'block h-0 overflow-hidden pe-4 text-base whitespace-normal',
+              look === 'quiet' && 'pe-6',
+            )}
           >
             {longest}
           </span>
