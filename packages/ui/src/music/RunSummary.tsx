@@ -97,7 +97,7 @@ interface LegendEntry {
 
 function Legend({ entries }: { entries: readonly LegendEntry[] }) {
   return (
-    <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm leading-natural text-muted-foreground">
+    <p className="-mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm lg:-mt-4 leading-natural text-muted-foreground">
       {entries.map(({ mark, word }) => (
         <span key={word}>
           <b className="font-semibold" style={{ color: VERDICT_INK[mark] }}>
