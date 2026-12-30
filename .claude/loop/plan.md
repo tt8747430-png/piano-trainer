@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: The pages of what one made (voicing, progression, pattern, lesson) at the largest text on the phone
-- Reached: The New windows closed; the pages of ones own material begin
-- Checklist: Own material at the largest text
-- Steps: Look at the voicing and the progression (0%); Look at the pattern and the lesson (0%); Fix what breaks (0%); Check, commit and close (0%)
+- Item: Changing and deleting ones own material by touch: rename, duplicate, move, delete and Undo
+- Reached: Own material at the largest text closed; renaming begins
+- Checklist: Change and delete own material
+- Steps: Rename and duplicate a voicing and a pattern (0%); Delete and take it back (0%); Fix what gets in the way (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
