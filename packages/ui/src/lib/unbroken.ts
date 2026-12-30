@@ -7,6 +7,7 @@ const SHORT_WORD =
 const ABBREVIATION = /(?<=(?<!\p{L})[а-яё]\.) (?=[а-яё]\.)/giu
 const TIME =
   /(?<=\d) (?=(?:(?:second|minute|hour|day|week|month|year)s?|секунд[аыу]?|минут[аыу]?|час(?:а|ов)?|день|дня|дней|недел[юиья]|месяц(?:а|ев)?|года?|лет)(?!\p{L}))/giu
+const COUNT_RU = /(?<=(?<![\p{L}\p{N}])\d+) (?=[а-яё]{3})/gu
 const NOTE_ROW = /(?<=(?<!\p{L})[A-H][♯♭]?) (?=[A-H][♯♭]?(?!\p{L}))/gu
 const KEY_NAME_EN = /(?<=(?<!\p{L})[A-G](?:[♯♭]|-(?:sharp|flat))?) (?=(?:major|minor)(?!\p{L}))/gu
 const KEY_NAME_RU =
@@ -26,6 +27,7 @@ export const unbroken = (text: string): string =>
   shortWordsJoined(detailJoined(text))
     .replace(/ (?=[–—] )/g, '\u00a0')
     .replace(TIME, '\u00a0')
+    .replace(COUNT_RU, '\u00a0')
     .replace(NOTE_ROW, '\u00a0')
     .replace(KEY_NAME_EN, '\u00a0')
     .replace(KEY_NAME_RU, '\u00a0')

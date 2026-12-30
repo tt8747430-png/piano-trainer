@@ -28,6 +28,6 @@ it('keeps short words and figures with the word after them in its name, detail a
   await render(<Row as="static" title="Клавиатура и стан" detail="Урок в 2 частях" value="Op. 9" />)
   const said = (slot: string) => document.querySelector(`[data-slot="${slot}"]`)?.textContent
   expect(said('row-title')).toBe('Клавиатура и\u00a0стан')
-  expect(said('row-detail')).toBe('Урок в\u00a02 частях')
+  expect(said('row-detail')).toBe('Урок в\u00a02\u00a0частях')
   expect(said('row-value')).toBe('Op.\u00a09')
 })

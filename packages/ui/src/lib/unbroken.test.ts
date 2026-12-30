@@ -52,6 +52,13 @@ describe('text kept from breaking badly', () => {
     expect(unbroken('Sonata 14 in C')).toBe('Sonata 14 in C')
   })
 
+  it('keeps a Russian count with its word inside a sentence', () => {
+    expect(unbroken('До ступени «Серебро» ещё 5 тональностей')).toBe(
+      'До\u00a0ступени «Серебро» ещё 5\u00a0тональностей',
+    )
+    expect(unbroken('Соната 14 до минор')).toBe('Соната 14 до\u00a0минор')
+  })
+
   it('keeps a number with its unit of time', () => {
     expect(unbroken('Урок · Изменено 4 дня назад')).toBe('Урок\u00a0· Изменено 4\u00a0дня назад')
     expect(unbroken('Edited 12 hours ago')).toBe('Edited 12\u00a0hours ago')
