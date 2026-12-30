@@ -8,6 +8,7 @@ import { useDayName } from '../model/format'
 import { useMilestones } from '../model/use-milestones'
 import { MilestoneRow } from './AchievementsPreview'
 import { MilestoneMark } from './marks'
+import { WayToEarn } from './WayToEarn'
 
 interface PersonalRecord {
   readonly label: string
@@ -111,9 +112,9 @@ export function AchievementPage() {
               : t('profile.achievements.notEarned')}
           </p>
         </section>
-        <Group level="section" title={t('profile.achievements.how')}>
-          <p className="p-4 text-pretty">{t(`profile.achievements.ways.${achievementId}`)}</p>
-        </Group>
+        <WayToEarn of={achievementId} earned={day !== null}>
+          {t(`profile.achievements.ways.${achievementId}`)}
+        </WayToEarn>
       </div>
     </div>
   )

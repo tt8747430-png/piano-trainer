@@ -4,11 +4,12 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { badgesOf, TIERS, useProgress, type BadgeId } from '@/entities/progress'
 import { useProfileFigures } from '@/features/progress'
-import { cn } from '@piano/ui/lib'
+import { cn, unbroken } from '@piano/ui/lib'
 import { useDayName } from '../model/format'
 import { useBadgeStanding } from '../model/use-badge-standing'
 import { BadgeRow } from './BadgesPreview'
 import { BadgeMark } from './marks'
+import { WayToEarn } from './WayToEarn'
 
 export function BadgesPage() {
   const { t } = useTranslation('account')
@@ -54,9 +55,9 @@ export function BadgePage() {
               : `${t('profile.badges.notStarted')} · ${standing(badge)}`}
           </p>
         </section>
-        <Group level="section" title={t('profile.badges.how')}>
-          <p className="p-4 text-pretty">{t(`profile.badges.ways.${id}`)}</p>
-        </Group>
+        <WayToEarn of={id} earned={badge.earned === TIERS.length}>
+          {t(`profile.badges.ways.${id}`)}
+        </WayToEarn>
         <Group
           list
           level="section"
@@ -86,13 +87,13 @@ export function BadgePage() {
                 </span>
                 <span
                   className={cn(
-                    'shrink-0 text-right text-sm font-semibold tabular-nums',
+                    'max-w-30 shrink-0 text-right text-sm font-semibold text-balance tabular-nums sm:max-w-none',
                     i < badge.earned ? 'text-tint-green-text' : 'text-muted-foreground',
                   )}
                 >
                   {i < badge.earned
                     ? reached
-                      ? t('profile.badges.reached', { date: dayName(reached) })
+                      ? t('profile.badges.reached', { date: unbroken(dayName(reached)) })
                       : t(`profile.badges.tiers.${tier}`)
                     : isNext
                       ? t('profile.badges.toGo', { count: goal - badge.have })

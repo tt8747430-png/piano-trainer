@@ -46,7 +46,6 @@
       "seeAll": "See all",
       "notStarted": "Not started",
       "tierOf": "Tier {{tier}} of 4",
-      "how": "How to earn it",
       "tiersTitle": "Tiers",
       "reached": "Reached {{date}}",
       "toGo_one": "{{count}} to go",
@@ -130,7 +129,7 @@
       "minutes": "{{m}} min",
       "kept": "Stored on this device. Sign in to keep it on every device.",
       "keptEverywhere": "Stored on this device, and kept on every device you sign in on.",
-      "gone": "This run is no longer kept.",
+      "gone": "This run is no longer in your history",
       "answers": {
         "title": "Answers",
         "right": "Correct",

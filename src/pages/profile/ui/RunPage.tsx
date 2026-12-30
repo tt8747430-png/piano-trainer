@@ -14,7 +14,7 @@ import {
 import { askMistakes, mistakesOf, runPlaceOf, useRunName } from '@/features/trainer'
 import { clockSaid } from '@/shared/lib'
 import { useLocale } from '@piano/ui/lib'
-import { Group, ScreenHeader, Button } from '@piano/ui'
+import { ScreenHeader, Button, StatusMessage } from '@piano/ui'
 import { useToday } from '@/widgets/practice-days'
 import { PractiseMistakes, RunAnswers, useRoundFigures } from '@/widgets/player'
 import { replayHref } from '../model/replay'
@@ -122,13 +122,15 @@ function QuizResult({
     return (
       <div className="flex flex-col gap-6">
         <ScreenHeader column="at-every-size" title={t('profile.history.title')} back />
-        <div className="page-column">
-          <Group>
-            <p className="px-4 py-3 text-pretty text-muted-foreground">
-              {t('profile.history.gone')}
-            </p>
-          </Group>
-        </div>
+        <StatusMessage
+          kind="missing"
+          title={t('profile.history.gone')}
+          action={
+            <Button tone="outline" render={<Link to="/profile/history" />} size="large">
+              {t('profile.history.title')}
+            </Button>
+          }
+        />
       </div>
     )
   return (
