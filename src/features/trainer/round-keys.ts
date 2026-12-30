@@ -14,6 +14,7 @@ import {
 } from '@piano/music'
 import { chordSounds, intervalSounds, walkSounds, type NoteSound } from '@/shared/lib/schedule'
 import type { Asks } from './draw'
+import { placedTriad } from './numeral-triad'
 import type { CadenceVoicing } from './ladders/cadences'
 import type { Question } from './round-machine'
 
@@ -29,7 +30,10 @@ function placed(question: Question): readonly PlacedTone[] {
     case 'chord-card':
       return placeChord(question.tones, { inversion: question.inversion ?? 0, bothHands: false }).rh
     case 'build-scale':
+    case 'name-scale':
       return placeScale(question.root, question.kind)
+    case 'chord-role':
+      return placedTriad(question.numeral, question.key)
     case 'key-degrees':
       return placeScale(question.key.tonic, keyScale(question.key)).slice(0, -1)
     default:
@@ -78,7 +82,11 @@ export function spelledTargets(question: Question): { midi: Midi; note: SpelledN
 }
 
 const faceIn = (question: Question, { role }: PlacedTone['tone']) =>
-  question.mode === 'build-scale' || question.mode === 'key-degrees' ? scaleFace(role) : role
+  question.mode === 'build-scale' ||
+  question.mode === 'name-scale' ||
+  question.mode === 'key-degrees'
+    ? scaleFace(role)
+    : role
 
 export const playedMarks = (question: Question): Map<Midi, KeyMark> =>
   new Map(targetKeys(question).map((key) => [key, { tone: 'played' }]))
@@ -94,6 +102,7 @@ export function answerMarks(question: Question): Map<Midi, KeyMark> {
       [question.high, { tone: 'scale', note: question.highNote }],
     ])
   }
+  if (question.mode === 'name-progression') return new Map()
   const keys = placed(question)
   if (keys.length === 0) return playedMarks(question)
   return new Map(

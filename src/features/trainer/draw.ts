@@ -15,7 +15,6 @@ import {
   PITCH_CLASSES,
   pitchClass,
   pitchClassOf,
-  placeChord,
   placeScale,
   qualityRootSpelling,
   sameKey,
@@ -40,6 +39,7 @@ import type { StaffId } from '@piano/music/notation'
 import type { IntervalWay } from '@/shared/lib/schedule'
 import { cadenceIn, cadencePlays, voiceCadence, type Cadence } from './ladders/cadences'
 import { EAR_SCALES } from './ladders/ear'
+import { placedTriad } from './numeral-triad'
 import type { ChordQuestion, IntervalQuestion, Question } from './round-machine'
 import type { CardSide, Drill } from './trainer-view'
 
@@ -96,17 +96,8 @@ export type Asks =
       readonly show?: 'name' | 'staff'
     }
 
-function numeralKeys(text: string, key: Key): Midi[] {
-  const [read] = parseNumerals(text) ?? []
-  if (!read) throw new RangeError(`${text} is not a numeral`)
-  const chord = numeralChord(read, key, 'triads')
-  const placed = placeChord(spellChord(chord.root, chord.quality), {
-    inversion: 0,
-    bothHands: false,
-  }).rh
-  const shift = pitchClassOf(chord.root) < pitchClassOf(key.tonic) ? 12 : 0
-  return placed.map((tone) => midi(tone.midi - 12 + shift))
-}
+const numeralKeys = (numeral: string, key: Key): Midi[] =>
+  placedTriad(numeral, key).map((tone) => tone.midi)
 
 const DRAWS = 8
 const OPTIONS = 4

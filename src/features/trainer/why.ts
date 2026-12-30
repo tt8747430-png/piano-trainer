@@ -3,16 +3,12 @@ import {
   keyParam,
   keySignature,
   LETTERS,
-  numeralChord,
-  parseNumerals,
   printedChord,
   printedNote,
   scaleIntervals,
   signatureNotes,
-  spellChord,
   spellScale,
   writtenOctave,
-  type Key,
   type Midi,
   type NoteSpeller,
   type SpelledNote,
@@ -20,6 +16,7 @@ import {
 } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import { cadenceNumerals } from './ladders/cadences'
+import { numeralTriad } from './numeral-triad'
 import type { Question } from './round-machine'
 
 type WhyKey =
@@ -117,13 +114,6 @@ function notePlace(key: Midi, spelled: SpelledNote, clef: StaffId): string {
   return past % 2 === 0
     ? `${below ? 'ledgerBelow' : 'ledgerAbove'}:${past / 2}`
     : `${below ? 'byLedgerBelow' : 'byLedgerAbove'}:${(past - 1) / 2}`
-}
-
-function numeralTriad(numeral: string, key: Key) {
-  const [read] = parseNumerals(numeral) ?? []
-  if (!read) throw new RangeError(`${numeral} is not a numeral`)
-  const chord = numeralChord(read, key, 'triads')
-  return { chord, notes: spellChord(chord.root, chord.quality) }
 }
 
 export function whyAnswer(

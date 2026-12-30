@@ -128,7 +128,8 @@ function DrawnKeys({ answer }: { answer: AnsweredQuestion }) {
   const target = targetKeys(question)
   const pressed = Array.isArray(given) ? given : null
   const checked = pressed ? answerKeys(question, pressed) : null
-  if (!checked && target.length === 0) return null
+  const marks = checked ? checked.marks : answerMarks(question)
+  if (!checked && marks.size === 0) return null
   const shown = [...target, ...(pressed ?? [])]
   return (
     <div className="-mx-gutter overflow-hidden sm:mx-0 sm:rounded-card">
@@ -136,7 +137,7 @@ function DrawnKeys({ answer }: { answer: AnsweredQuestion }) {
         range={keyboardRange(shown, DRAWN_LEAST)}
         keys={shown}
         height={DRAWN_KEYS_PX}
-        marks={checked ? checked.marks : answerMarks(question)}
+        marks={marks}
         wrong={checked?.wrong}
         namesKeys={!choosesKeys(question)}
         sounding={NO_SOUND}

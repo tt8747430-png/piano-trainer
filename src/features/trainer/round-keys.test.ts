@@ -1,8 +1,8 @@
 import type { KeyMark } from '@piano/ui/music'
 import { expect, it } from 'vitest'
 import { midi, note, pitchClassOf, type Midi } from '@piano/music'
-import { buildScale, keyDegrees } from './draw'
-import { answerKeys, answerMarks } from './round-keys'
+import { buildScale, chordRole, keyDegrees, nameProgression, nameScale } from './draw'
+import { answerKeys, answerMarks, targetKeys } from './round-keys'
 import type { Question } from './round-machine'
 
 const G_MAJOR: Question = {
@@ -70,7 +70,20 @@ it('paints a scale as tonic and scale notes, never as the tones of a chord', () 
     new Set([...marks.values()].map((mark) => mark.tone))
   const both = new Set(['tonic', 'scale'])
   expect(tones(answerMarks(scale))).toEqual(both)
+  expect(tones(answerMarks(nameScale(note('G'), 'major', true, ['major'])))).toEqual(both)
   expect(tones(answerKeys(scale, [midi(62), midi(63)]).marks)).toEqual(both)
   expect(tones(answerMarks(degrees))).toEqual(both)
   expect(tones(answerKeys(degrees, [midi(67), midi(69)]).marks)).toEqual(both)
+})
+
+it('names the tones of the chord that was heard, and lights no chord of a progression at rest', () => {
+  const key = { tonic: note('F'), minor: false }
+  const role = chordRole(key, 'IV', ['I', 'IV', 'V'])
+  expect([...answerMarks(role).values()].map((mark) => [mark.tone, mark.note])).toEqual([
+    ['root', note('B', -1)],
+    ['3rd', note('D')],
+    ['5th', note('F')],
+  ])
+  expect([...answerMarks(role).keys()]).toEqual(targetKeys(role))
+  expect(answerMarks(nameProgression(key, 'I IV V I', ['I IV V I'])).size).toBe(0)
 })
