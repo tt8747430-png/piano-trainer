@@ -289,7 +289,7 @@
       "count": "{{count}} of {{total}}",
       "range": "Your taps ranged from {{low}} to {{high}} ms",
       "wide": "Your taps were far apart, so this delay is only close. Try again somewhere quieter, or with wired headphones.",
-      "retry": "Try again",
+      "retry": "Retry",
       "save": "Save",
       "saved": "Keyboard delay saved",
       "detail": "If you play in time but are marked late, measure it here."

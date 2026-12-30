@@ -115,7 +115,7 @@ function AccountCardFace({
           size={plain ? 'medium' : 'large'}
           className="large-text:hidden"
         />
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="flex min-w-0 flex-1 flex-col">
           {guest || identity ? (
             <span
               className={cn(

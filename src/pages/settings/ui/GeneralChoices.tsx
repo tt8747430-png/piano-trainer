@@ -12,8 +12,9 @@ const SCREEN = {
 } as const
 
 const CARD = {
-  system: 'bg-(--p-ink-0)',
-  light: 'bg-(--p-ink-0)',
+  system:
+    'bg-linear-135 from-(--p-ink-0) from-50% to-(--p-ink-800) to-50% ring-1 ring-inset ring-(--p-ink-300)',
+  light: 'bg-(--p-ink-0) ring-1 ring-inset ring-(--p-ink-300)',
   dark: 'bg-(--p-ink-800)',
 } as const
 
@@ -57,9 +58,7 @@ export function AppearanceChoice({
             )}
           >
             <span className="w-1/2 rounded-full bg-(--p-ink-300) mx-2.5 mt-3 h-2" />
-            <span
-              className={cn('flex-1 opacity-90 mx-2.5 mt-2 rounded-control', CARD[option.value])}
-            />
+            <span className={cn('flex-1 mx-2.5 mt-2 rounded-control', CARD[option.value])} />
             <span className="rounded-full bg-(--p-blue-500) mx-2.5 mt-2 mb-2.5 h-3.5" />
           </span>
           <span className="text-pretty large-text:text-[4vw]">{option.label}</span>

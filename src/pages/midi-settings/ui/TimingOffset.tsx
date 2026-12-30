@@ -110,7 +110,11 @@ export function TimingOffset() {
             {t('midiSettings.timing.wide')}
           </p>
         ) : null}
-        <Button tone="quiet" className="self-center" onClick={calibrating.retry}>
+        <Button
+          tone="quiet"
+          className={cn('self-center', taps === 0 && result === null && 'invisible')}
+          onClick={calibrating.retry}
+        >
           {t('midiSettings.timing.retry')}
         </Button>
       </Dialog>
