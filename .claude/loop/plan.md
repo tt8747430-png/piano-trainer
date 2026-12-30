@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: An exercise played in rhythm mode on a sideways phone, never seen past its Setup sheet
-- Reached: Cue list committed; next the exercise run sideways
-- Checklist: See an exercise run on a sideways phone
-- Steps: Start the run past its Setup sheet (0%); Play it in rhythm, wait and follow (0%); Fix what looks or works wrong (0%); Check, commit and close (0%)
+- Item: Markers of an audio recording, dragged on the phone, and the live tempo graph
+- Reached: Sideways runs committed; next markers on the phone
+- Checklist: Try recording markers on the phone
+- Steps: Open a recording with markers (0%); Drag a marker and see the tempo graph (0%); Fix what looks or works wrong (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
