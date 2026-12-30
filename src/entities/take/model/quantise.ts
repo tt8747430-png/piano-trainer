@@ -115,6 +115,24 @@ function chordOnsets(played: readonly Played[]): ReadonlyMap<Played, number> {
   )
 }
 
+function placesOf(times: readonly Tick[], step: number, apart: boolean): ReadonlyMap<Tick, Tick> {
+  const sorted = [...new Set(times)].toSorted((a, b) => a - b)
+  const places = sorted.map((time) => Math.round(time / step + HALFWAY_NOISE) * step)
+  if (apart) {
+    for (let i = 1; i < sorted.length; i++) {
+      const [first = 0, second = 0] = sorted.slice(i - 1, i + 1)
+      const place = places[i] ?? 0
+      if (places[i - 1] !== place || second - first < step / 2) continue
+      const back = place >= step && (places[i - 2] ?? -Infinity) < place - step
+      const on = (places[i + 1] ?? Infinity) > place + step
+      if (back && (!on || first - (place - step) <= place + step - second)) {
+        places[i - 1] = place - step
+      } else if (on) places[i] = place + step
+    }
+  }
+  return new Map(sorted.map((time, i) => [time, places[i] ?? 0]))
+}
+
 export function quantise(
   take: Take,
   grid: Duration,
@@ -131,7 +149,9 @@ export function quantise(
   const { leading, before } = graces ? gracesOf(struck, take.tempo, step) : NO_GRACES
   const played = struck.filter((note) => !leading.has(note))
   const struckAt = chordOnsets(played)
-  const onsetOf = (note: Played) => snap(struckAt.get(note) ?? note.at)
+  const timeOf = (note: Played) => ticksAt(struckAt.get(note) ?? note.at, take.tempo)
+  const places = placesOf(played.map(timeOf), step, !everyNote)
+  const onsetOf = (note: Played) => places.get(timeOf(note)) ?? 0
   const onsets = [...new Set(played.map(onsetOf))].sort((a, b) => a - b)
   const strikes = new Map<Midi, Strike[]>()
   for (const note of played) {

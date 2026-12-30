@@ -8,7 +8,12 @@ const DIVISION = 480
 const MS_PER_TICK = 60_000 / TEMPO / DIVISION
 const ms = (beats: number) => Math.round(beats * DIVISION) * MS_PER_TICK
 const SIXTEENTH = { value: 16, dots: 0 } as const
-const PLAIN = { fillGaps: false, graces: false, staccato: false, tenuto: false } as const
+const PLAIN = {
+  fillGaps: false,
+  graces: false,
+  staccato: false,
+  tenuto: false,
+} as const
 
 const take = (
   notes: readonly (readonly [key: number, at: number, held: number])[],
@@ -44,6 +49,34 @@ describe('the lengths of played notes', () => {
     expect(written(take(starts.map((at, i) => [36 + (i % 40), at, 0.375])))).toEqual(
       starts.map((at, i) => [36 + (i % 40), at, 0.5]),
     )
+  })
+})
+
+describe('notes played one after another', () => {
+  const starts = (played: Take) =>
+    quantise(played, SIXTEENTH, PLAIN).map(({ startTick }) => startTick / TICKS_PER_BEAT)
+
+  it.each([
+    ['the first goes back where the next place is taken', [0.9, 1.1, 1.32], [0.75, 1, 1.25]],
+    [
+      'the second goes on where the place before is taken',
+      [0.74, 0.9, 1.1, 1.6],
+      [0.75, 1, 1.25, 1.5],
+    ],
+    ['both stay where no place is free', [0.74, 0.9, 1.1, 1.3], [0.75, 1, 1, 1.25]],
+  ])('never fall on one place: %s', (_, at, places) => {
+    expect(starts(take(at.map((start, i) => [60 + i, start, 0.15])))).toEqual(places)
+  })
+
+  it('keep a key struck twice as two notes', () => {
+    expect(
+      starts(
+        take([
+          [60, 0.9, 0.15],
+          [60, 1.1, 0.15],
+        ]),
+      ),
+    ).toHaveLength(2)
   })
 })
 

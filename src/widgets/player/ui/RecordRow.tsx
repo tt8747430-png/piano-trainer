@@ -5,7 +5,7 @@ import {
   useSettingsStoreApi,
 } from '@/entities/settings'
 import { setRecorderCountIn } from '@/features/edit-score'
-import { Picker, Row } from '@piano/ui'
+import { Picker, Row, useRowSurface } from '@piano/ui'
 import { cn, comboKeys, useShortcutsPlatform } from '@piano/ui/lib'
 import { History } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -20,6 +20,7 @@ export interface PlayerBarRecord {
 export function RecordRow({ record }: { record: PlayerBarRecord }) {
   const { t } = useTranslation(['player', 'common'])
   const mac = useShortcutsPlatform()
+  const phone = useRowSurface() === 'card'
   const settings = useSettingsStoreApi()
   const { countIn } = useSettings(selectRecorder)
   return (
@@ -57,7 +58,7 @@ export function RecordRow({ record }: { record: PlayerBarRecord }) {
         icon={History}
         title={t('playerBar.recall')}
         disabled={record.on}
-        keys={comboKeys(RECALL_COMBO, mac).join(mac ? '' : ' ')}
+        keys={phone ? undefined : comboKeys(RECALL_COMBO, mac).join(mac ? '' : ' ')}
         onClick={record.onRecall}
       />
     </>
