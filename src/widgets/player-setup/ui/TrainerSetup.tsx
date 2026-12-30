@@ -146,7 +146,7 @@ export function TrainerSetup({
             control={
               <Picker
                 label={t('quiz:level')}
-                look="bare"
+                look="quiet"
                 className="min-w-0 max-w-full sm:max-w-96"
                 value={level}
                 options={levels}
@@ -275,7 +275,7 @@ export function TrainerSetup({
                 control={
                   <Picker
                     label={t(`quiz:choice.${end}`)}
-                    look="bare"
+                    look="quiet"
                     value={view[end] ?? whiteKeyText(NOTE_RANGE[end])}
                     groups={WHITE_KEYS.map(({ octave, keys }) => ({
                       label: String(octave),
@@ -332,7 +332,7 @@ export function TrainerSetup({
           control={
             <Picker
               label={t('quiz:timing.limit')}
-              look="bare"
+              look="quiet"
               value={view.limit ?? 0}
               options={[
                 { value: 0, label: t('quiz:timing.off') },

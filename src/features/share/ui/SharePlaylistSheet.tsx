@@ -115,7 +115,7 @@ export function SharePlaylistSheet({
                 {choice ? (
                   <Picker<'view' | 'edit'>
                     label={t('groups.access')}
-                    look="bare"
+                    look="quiet"
                     value={choice}
                     onChange={(next) => setChanged((was) => ({ ...was, [group.id]: next }))}
                     options={[

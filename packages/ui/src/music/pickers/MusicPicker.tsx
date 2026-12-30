@@ -16,7 +16,7 @@ import { TimeTiles } from './TimeTiles'
 import { NONE_BARRED, sameTime, useTimeName, type WrittenTime } from './time-value'
 
 interface OwnButton {
-  readonly look?: 'field' | 'bare' | 'title'
+  readonly look?: 'field' | 'bare' | 'quiet' | 'title'
   readonly className?: string
   readonly trigger?: never
 }

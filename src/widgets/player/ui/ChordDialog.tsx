@@ -156,15 +156,13 @@ export function ChordDialog({
                       picks="note"
                       naming="chord"
                       label={t('chordPlayer.chord.root')}
-                      look="bare"
-                      className="min-w-18"
+                      look="quiet"
                       value={chord.root}
                       onChange={(root) => take({ root, quality: chord.quality })}
                     />
                     <Picker
                       label={t('chordPlayer.chord.quality')}
-                      look="bare"
-                      className="min-w-30"
+                      look="quiet"
                       value={qualitySuffix(chord.quality)}
                       options={kinds.map((quality) => ({
                         value: qualitySuffix(quality),
@@ -191,8 +189,7 @@ export function ChordDialog({
                 control={
                   <Picker
                     label={t('chordPlayer.chord.bass')}
-                    look="bare"
-                    className="min-w-34"
+                    look="quiet"
                     value={bassRole}
                     options={BASS_ROLES.flatMap((role) => {
                       const tone = tones.find((each) => each.role === role)

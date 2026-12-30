@@ -255,7 +255,7 @@ export function TransposeRows({ transpose }: { transpose: PlayerBarTranspose }) 
           onCircle ? (
             <MusicPicker
               picks="key"
-              look="bare"
+              look="quiet"
               oneMode
               label={t('playerBar.key')}
               value={landing}
