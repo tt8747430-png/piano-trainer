@@ -8,7 +8,12 @@ import { afterEach, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { blankLesson } from '@/entities/lesson'
+import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
+import { createWebAudioOutput } from '@/shared/api/audio'
+import { createWebArranger } from '@/shared/api/midi'
+import { pretendKeyboard } from '@/shared/api/midi/testing/port'
 import { allLocalesReady } from '@/shared/i18n'
+import { ServicesProvider } from '@/shared/lib/services'
 import { PageToolbarHost } from '@piano/ui'
 import '@/styles/index.css'
 import { LessonView } from './LessonView'
@@ -49,7 +54,19 @@ it('keeps a focused link clear of the lesson’s bar', async () => {
     routeTree: createRootRoute({ component: Reading }),
     history: createMemoryHistory({ initialEntries: ['/'] }),
   })
-  await render(<RouterProvider router={router} />)
+  await render(
+    <ServicesProvider
+      services={{
+        audio: createWebAudioOutput(),
+        midi: pretendKeyboard().port,
+        arranger: createWebArranger(),
+      }}
+    >
+      <SettingsStoreProvider store={createSettingsStore()}>
+        <RouterProvider router={router} />
+      </SettingsStoreProvider>
+    </ServicesProvider>,
+  )
   const bar = page.getByRole('toolbar')
   await expect.element(bar).toBeVisible()
   await userEvent.tab()
