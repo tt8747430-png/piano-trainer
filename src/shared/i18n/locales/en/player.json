@@ -447,7 +447,7 @@
       "sensitivity": "Sensitivity",
       "smooth": "Smooth",
       "follow": "Follow",
-      "tappingCount": "Tap one bar to count in, then every beat",
+      "tappingCount": "First one bar to count in, then every beat",
       "graph": "Recorded tempo, bars {{first}} to {{last}}, written {{tempo}}",
       "title": "Live tempo",
       "play": "Play live tempo",
@@ -455,12 +455,12 @@
       "stop": "Stop",
       "clear": "Clear",
       "tap": "Tap the beat",
-      "tapping": "Tap Space on each beat",
+      "tapping": "On every beat of the music",
       "kept_one": "Live tempo kept · bar {{count}}",
       "kept_other": "Live tempo kept · bars 1–{{count}}",
       "tooFew": "Tap at least two beats",
       "cleared": "Live tempo cleared",
-      "info": "Tap Space along with the music, and it plays back at the tempo you tapped."
+      "info": "Tap the beat, here or with Space, and the music plays back at the tempo you tapped."
     },
     "sound": "Acoustics",
     "more": "Pan and voices: {{part}}",

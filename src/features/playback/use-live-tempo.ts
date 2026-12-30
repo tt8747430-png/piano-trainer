@@ -113,7 +113,6 @@ export function useLiveTempo(
     tapping.current = startTapping(pointSeconds)
     setRecording(true)
     void audio.unlock()
-    say(t(options.countIn ? 'audio.live.tappingCount' : 'audio.live.tapping'))
   }
 
   useShortcuts(

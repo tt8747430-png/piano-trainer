@@ -33,6 +33,7 @@ import { cn, formatPercent, useLocale } from '@piano/ui/lib'
 import { KeyboardCards } from './KeyboardCards'
 import { LiveTempoGraph } from './LiveTempoGraph'
 import { isStaffId, type StaffId } from '@piano/music/notation'
+import { TapButton } from './TapButton'
 import { PartTest } from './PartControls'
 
 function MuteToggle({
@@ -208,6 +209,16 @@ export function SoundSettings({
               </Button>
             ) : null}
           </div>
+          {live.recording ? (
+            <TapButton onTap={live.tap} className="h-28 w-full">
+              <span className="flex flex-col items-center gap-1">
+                <span className="text-lg">{t('audio.live.tap')}</span>
+                <span className="text-sm font-normal text-balance whitespace-normal text-muted-foreground">
+                  {t(live.options.countIn ? 'audio.live.tappingCount' : 'audio.live.tapping')}
+                </span>
+              </span>
+            </TapButton>
+          ) : null}
           {live.kept ? (
             <Group>
               <Row

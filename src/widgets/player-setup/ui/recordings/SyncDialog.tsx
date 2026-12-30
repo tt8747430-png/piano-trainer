@@ -6,6 +6,7 @@ import type { Recording, SyncPoint } from '@/shared/lib/schedule'
 import { PlayButton, Dialog, Button } from '@piano/ui'
 import { barToTap, tapped, type SyncTaps } from '../../model/sync-taps'
 import { useSyncPlayback } from './use-sync-playback'
+import { TapButton } from '../TapButton'
 import { Waveform } from './Waveform'
 
 const isUnsynced = ({ sync }: Recording): boolean =>
@@ -45,7 +46,6 @@ export function SyncDialog({
       ? undefined
       : t('audio.recordings.waits.play')
   const tap = () => {
-    if (tapWaits) return
     const at = playback.now()
     setPicked(barToTap(taps, at))
     setTaps(tapped(taps, at, bars.length))
@@ -100,22 +100,9 @@ export function SyncDialog({
           onPlay={playing ? playback.pause : play}
           size="large"
         />
-        <Button
-          tone="quiet"
-          reason={tapWaits}
-          size="large"
-          className="min-w-0 flex-1 touch-manipulation tabular-nums"
-          onPointerDown={(event) => {
-            if (event.button === 0) tap()
-          }}
-          onKeyDown={(event) => {
-            if (event.repeat || (event.key !== ' ' && event.key !== 'Enter')) return
-            event.preventDefault()
-            tap()
-          }}
-        >
+        <TapButton onTap={tap} reason={tapWaits} className="flex-1">
           {t('audio.recordings.tap', { bar: barName(Math.min(next, bars.length)) })}
-        </Button>
+        </TapButton>
         <span className="w-12 text-end text-sm text-muted-foreground tabular-nums">
           {clockTime(time * 1000)}
         </span>
