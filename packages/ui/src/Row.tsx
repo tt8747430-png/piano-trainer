@@ -287,8 +287,9 @@ function useRoom(size: RowSize, controls: boolean) {
     room: cn(
       'flex w-full min-w-0 items-center text-start text-foreground no-underline large-text:gap-y-0 large-text:has-[>[data-slot=row-value]]:flex-wrap',
       ROOM[compact ? 'compact' : size],
-      !controls && surface !== 'columns' && CHEVRON_LAST[compact ? 'compact' : size],
-      surface === 'columns' && 'lg:px-0 lg:has-data-[slot=row-detail]:items-start',
+      !controls && CHEVRON_LAST[compact ? 'compact' : size],
+      surface === 'columns' &&
+        'lg:px-0 lg:has-[>[data-slot=chevron]:last-child]:pe-0 lg:has-data-[slot=row-detail]:items-start',
       surface === 'page' && 'rounded-card',
       surface === 'band' && 'rounded-control',
     ),
