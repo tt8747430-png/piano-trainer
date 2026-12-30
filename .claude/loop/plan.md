@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Bar edits (join, split, delete, insert, paste, song key) keep every note, clef, slur and mark
-- Reached: Dropped signs, waiting keys and beam clicks fixed and committed
-- Checklist: Check that bar edits lose nothing
-- Steps: Read what each bar edit drops (0%); Fix losses with a failing test (0%); Look at it in the editor (0%); Check, commit and close (0%)
+- Item: Copied and moved notes keep their slurs, lines and pedal in every kind of paste
+- Reached: Bar edits committed
+- Checklist: Check that pasted notes lose nothing
+- Steps: Read what each paste drops (0%); Fix losses with a failing test (0%); Look at it in the editor (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
