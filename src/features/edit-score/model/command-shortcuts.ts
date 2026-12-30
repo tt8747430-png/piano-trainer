@@ -101,6 +101,3 @@ export function boundShortcuts(
     ...(i > 0 ? { hidden: true } : {}),
   }))
 }
-
-export const commandKeysSaid = (id: CommandId, keys: EditorKeys): string =>
-  commandCaps(id, keys).join(keys.mac ? '' : '+')

@@ -166,7 +166,7 @@ export {
   type KeyCombo,
   type PageAct,
 } from './model/commands'
-export { combosOf, commandAt, commandCaps } from './model/command-keys'
+export { combosOf, commandAt } from './model/command-keys'
 
 export { fieldClosedBy, type FieldKind } from './model/fields'
 export { markOn } from './model/mark-on'
@@ -187,14 +187,8 @@ export {
   type ExampleSearch,
 } from './model/edit-search'
 export { arrangeDraft } from './model/arrange-draft'
-export {
-  helpShortcuts,
-  commandKeysSaid,
-  boundShortcuts,
-  commandLabel,
-  sayText,
-} from './model/command-shortcuts'
-export { useEditorKeys } from './model/use-editor-keys'
+export { helpShortcuts, boundShortcuts, commandLabel, sayText } from './model/command-shortcuts'
+export { useCommandCaps, useEditorKeys } from './model/use-editor-keys'
 export { useValueWord } from './model/use-value-word'
 export { useRangePlace } from './model/use-range-place'
 export { VALUE_GLYPHS, VALUE_WORDS } from './model/value-words'

@@ -1,6 +1,6 @@
 import { createContext, use } from 'react'
 import { useTranslation } from 'react-i18next'
-import { commandCaps, type CommandId, useEditorKeys } from '@/features/edit-score'
+import { type CommandId, useCommandCaps } from '@/features/edit-score'
 
 export type FreeColumns = 3 | 4 | 'words'
 type WrittenLook = 'name' | 'reason' | 'named-tile'
@@ -25,8 +25,8 @@ export const usePalettePlace = (): PalettePlace => use(PalettePlaceContext)
 
 export function useKeyTip(label: string, command?: CommandId): string {
   const { t } = useTranslation('common')
-  const keys = useEditorKeys()
-  const caps = command ? commandCaps(command, keys) : []
+  const capsOf = useCommandCaps()
+  const caps = command ? capsOf(command) : []
   return caps.length > 0 ? t('keyTip', { label, keys: caps.join(' ') }) : label
 }
 

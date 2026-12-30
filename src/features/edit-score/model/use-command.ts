@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
-import { commandCaps } from './command-keys'
 import {
   commandOf,
   commandState,
@@ -12,7 +11,7 @@ import {
 import { type EditorState } from './state'
 import { commandDescription, commandLabel, sayText } from './command-shortcuts'
 import { useEditorState, useScoreEditorContext } from './editor-context'
-import { useEditorKeys } from './use-editor-keys'
+import { useCommandCaps } from './use-editor-keys'
 
 export interface CommandView {
   readonly label: string
@@ -34,11 +33,11 @@ function usePageState(): PageState {
 function useViewOf(): (id: CommandId, state: CommandState) => CommandView {
   const { t } = useTranslation(['editor', 'music'])
   const { actions } = useScoreEditorContext()
-  const keys = useEditorKeys()
+  const capsOf = useCommandCaps()
   return (id, state) => ({
     label: commandLabel(t, commandOf(id)),
     description: commandDescription(t, commandOf(id)),
-    caps: commandCaps(id, keys),
+    caps: capsOf(id),
     state,
     reason: state.reason === undefined ? undefined : sayText(t, state.reason),
     run: (via) => {

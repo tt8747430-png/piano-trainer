@@ -30,7 +30,15 @@ import { printedBars, useLiveTempo, useScoreTracks, voicesByStaff } from '@/feat
 import { setScoreView } from '@/features/preferences'
 import { useSectionKeys, useEditorStaves, PlayersPanel, LayoutPanel } from '@/widgets/score-panels'
 import { NotationPanel } from './NotationPanel'
-import { elementIn, LAPTOP, SLOT_HOOK, useMediaQuery, useShortcuts } from '@piano/ui/lib'
+import {
+  elementIn,
+  LAPTOP,
+  keysSaid,
+  SLOT_HOOK,
+  useMediaQuery,
+  useShortcuts,
+  useShortcutsPlatform,
+} from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
 import {
   SoundSettings,
@@ -42,10 +50,9 @@ import {
 } from '@/widgets/player-setup'
 import {
   type CommandId,
-  commandKeysSaid,
   useCommandLabel,
   useCommandSearch,
-  useEditorKeys,
+  useCommandCaps,
   useEditorState,
   useMovementKey,
   useScoreEditorContext,
@@ -113,13 +120,14 @@ export function EditorRail({
     },
   ])
   const labelOf = useCommandLabel()
-  const editorKeys = useEditorKeys()
+  const capsOf = useCommandCaps()
+  const mac = useShortcutsPlatform()
   const commandsNow = useCommandSearch()
   const edits: SearchedItem[] = RAIL_EDITS.map(({ command, icon }) => ({
     id: command,
     label: labelOf(command),
     icon,
-    keys: commandKeysSaid(command, editorKeys),
+    keys: keysSaid(capsOf(command), mac),
     run: () => {
       actions.run(command, 'pointer')
     },

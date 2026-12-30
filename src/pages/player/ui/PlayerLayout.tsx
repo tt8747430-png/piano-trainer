@@ -43,7 +43,7 @@ import { ScoreViewSettings } from '@/widgets/player-setup'
 import type { SheetViewChoice, SongHistory } from '@/widgets/score-view'
 import { beatIsDotted, opensOnPickup, printedBarNumber } from '@piano/music'
 import { Rail, RailPanel, ViewIcon } from '@piano/ui'
-import { cn, LAPTOP, useMediaQuery, useShortcuts } from '@piano/ui/lib'
+import { cn, LAPTOP, useCapWords, useMediaQuery, useShortcuts } from '@piano/ui/lib'
 import { CountInBeat, RunSummary, useSongRun } from '@piano/ui/music'
 import type { PlayerPanel } from '../model/player-search'
 import type { PrintedSong } from '../model/printed-song'
@@ -151,8 +151,15 @@ export function PlayerLayout({
     onLoop: player.toggleLoop,
     keys: { start: PLAYER_KEYS.start, play: PLAYER_KEYS.play, loop: PLAYER_KEYS.loop },
   }
+  const word = useCapWords()
   const found = [
-    { id: 'play', label: t('shortcuts.playStop'), icon: Play, keys: 'Space', run: togglePlay },
+    {
+      id: 'play',
+      label: t('shortcuts.playStop'),
+      icon: Play,
+      keys: word('Space'),
+      run: togglePlay,
+    },
     { id: 'loop', label: t('shortcuts.loop'), icon: Repeat, keys: 'R', run: player.toggleLoop },
     {
       id: 'transpose',

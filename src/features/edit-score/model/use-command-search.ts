@@ -1,11 +1,11 @@
 import type { SearchedItem } from '@piano/ui'
+import { keysSaid, useShortcutsPlatform } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
-import { commandKeysSaid, sayText } from './command-shortcuts'
+import { sayText } from './command-shortcuts'
 import { COMMAND_LIST, type CommandId, type EditorText } from './commands'
 import { useScoreEditorContext } from './editor-context'
 import { CHOSEN_MENU, type MenuEntry } from './score-menu'
 import { useCommandView } from './use-command'
-import { useEditorKeys } from './use-editor-keys'
 
 const groupsIn = (entries: readonly MenuEntry[], sub?: EditorText): [CommandId, EditorText][] =>
   entries.flatMap((entry) => {
@@ -24,11 +24,11 @@ export function useCommandSearch(): () => readonly SearchedItem[] {
   const { t } = useTranslation(['editor', 'music'])
   const { store } = useScoreEditorContext()
   const viewOf = useCommandView()
-  const keys = useEditorKeys()
+  const mac = useShortcutsPlatform()
   return () => {
     const editor = store.getState()
     const found = COMMAND_LIST.flatMap(({ id }) => {
-      const { label, description, state, reason, run } = viewOf(id, editor)
+      const { label, description, caps, state, reason, run } = viewOf(id, editor)
       if (!state.shown || (!state.enabled && reason === undefined)) return []
       const group = groupOf(id)
       return {
@@ -36,7 +36,7 @@ export function useCommandSearch(): () => readonly SearchedItem[] {
         label,
         detail: group && sayText(t, group),
         alsoCalled: description,
-        keys: commandKeysSaid(id, keys),
+        keys: keysSaid(caps, mac),
         ...(state.enabled ? {} : { reason }),
         run: () => run('pointer'),
       }
