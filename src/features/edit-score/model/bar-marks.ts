@@ -109,22 +109,32 @@ export function numberBar(draft: Draft, index: number, number: number): Draft {
     : withBar(plain, index, (bar) => withMark(bar, 'numberFrom', wanted))
 }
 
-const toggled = <K extends keyof BarMarks>(bar: DraftBar, key: K, value: BarMarks[K]) =>
-  withMark(bar, key, bar[key] === value ? undefined : value)
+const switched = <K extends keyof BarMarks>(
+  bar: DraftBar,
+  key: K,
+  value: BarMarks[K],
+  turnsOn = bar[key] !== value,
+) => withMark(bar, key, turnsOn ? value : undefined)
 
-export function markBars(draft: Draft, { from, to }: BarRange, choice: BarMarkChoice): Draft {
+export function markBars(
+  draft: Draft,
+  { from, to }: BarRange,
+  choice: BarMarkChoice,
+  turnsOn?: boolean,
+): Draft {
   if (choice === 'barRepeat1' || choice === 'barRepeat2' || choice === 'barRepeat4')
     return barRepeat(
       draft,
       { from, to },
       choice === 'barRepeat1' ? 1 : choice === 'barRepeat2' ? 2 : 4,
+      turnsOn,
     )
   if (choice === 'multiRest') return multiRest(draft, { from, to })
   const barline = BARLINE_OF[choice]
   const ending = ENDING_OF[choice]
   if (choice === 'movement') return editMovements(draft, { kind: 'split', bar: from })
   if (choice === 'frameBreak') {
-    const marked = withBar(draft, from, (bar) => toggled(bar, choice, true))
+    const marked = withBar(draft, from, (bar) => switched(bar, choice, true, turnsOn))
     return marked.sections === draft.sections || !barMarkOn(marked, from, 'frameBreak')
       ? marked
       : withSystemBreak(marked, from)
@@ -144,14 +154,17 @@ export function markBars(draft: Draft, { from, to }: BarRange, choice: BarMarkCh
       const times = bar.barline === 'repeat' ? (bar.times ?? 2) + 1 : 3
       return withMark({ ...bar, barline: 'repeat' }, 'times', times > 9 ? undefined : times)
     })
-  if (isOne(AT_START, choice)) return withBar(draft, from, (bar) => toggled(bar, choice, true))
-  if (isOne(AT_END, choice)) return withBar(draft, to, (bar) => toggled(bar, choice, true))
-  if (isOne<Jump>(JUMPS, choice)) return withBar(draft, to, (bar) => toggled(bar, 'jump', choice))
-  if (barline) return withBar(draft, to, (bar) => toggled(bar, 'barline', barline))
+  if (isOne(AT_START, choice))
+    return withBar(draft, from, (bar) => switched(bar, choice, true, turnsOn))
+  if (isOne(AT_END, choice))
+    return withBar(draft, to, (bar) => switched(bar, choice, true, turnsOn))
+  if (isOne<Jump>(JUMPS, choice))
+    return withBar(draft, to, (bar) => switched(bar, 'jump', choice, turnsOn))
+  if (barline) return withBar(draft, to, (bar) => switched(bar, 'barline', barline, turnsOn))
   let marked = draft
   for (let index = from; index <= to; index += 1)
     marked = withBar(marked, index, (bar) =>
-      choice === 'plain' ? withoutBarMarks(bar) : toggled(bar, 'ending', ending),
+      choice === 'plain' ? withoutBarMarks(bar) : switched(bar, 'ending', ending, turnsOn),
     )
   return marked
 }
@@ -221,9 +234,15 @@ function copiedBar(draft: Draft, from: number, to: number): Draft {
   return withBar(copied, to, (bar) => ({ ...bar, chords: source.bar.chords }))
 }
 
-function barRepeat(draft: Draft, { from, to }: BarRange, length: BarRepeat): Draft {
+function barRepeat(
+  draft: Draft,
+  { from, to }: BarRange,
+  length: BarRepeat,
+  turnsOn?: boolean,
+): Draft {
   const bars = barsOf(draft)
   if (bars[from]?.bar.barRepeat === length) {
+    if (turnsOn) return draft
     let plain = draft
     for (let index = from; index <= to; index += 1)
       plain = withBar(plain, index, (bar) => withMark(bar, 'barRepeat', undefined))

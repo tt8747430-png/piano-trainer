@@ -18,7 +18,7 @@ import {
   type DynamicQualifier,
   type TypedDynamicLine,
 } from '@piano/music'
-import { useMarkDispatch } from '../model/use-mark-dispatch'
+import { added, useMarkDispatch } from '../model/use-mark-dispatch'
 import { useFieldText } from '../model/use-field-text'
 import { useWriteOnLeave } from '../model/use-write-on-leave'
 import { SheetField } from './SheetField'
@@ -155,7 +155,7 @@ export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {
   const writeLine = (line: TypedDynamicLine) => {
     const chosen = store.getState().selection !== null
     const spanned = chosen ? lineEnds(store.getState()) : null
-    if (chosen) dispatch({ type: 'line', line: LINE_OF[line.hairpin] })
+    if (chosen) dispatch(added({ type: 'line', line: LINE_OF[line.hairpin] }))
     const layer = store.getState().layer
     if (spanned && layer !== 'chords') dispatch({ type: 'place', tick: spanned.first, layer })
     else {
@@ -165,7 +165,7 @@ export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {
     if (line.from && !hasDynamic(store.getState(), line.from))
       dispatch({ type: 'mark', mark: { kind: 'dynamic', dynamic: line.from } })
     if (!chosen && hairpinAt(store.getState()) !== HAIRPIN_AT[line.hairpin])
-      dispatch({ type: 'line', line: LINE_OF[line.hairpin] })
+      dispatch(added({ type: 'line', line: LINE_OF[line.hairpin] }))
     const ends = spanned ?? lineEnds(store.getState())
     const state = store.getState()
     if (!line.to || !ends || ends.last === ends.first || state.layer === 'chords') return

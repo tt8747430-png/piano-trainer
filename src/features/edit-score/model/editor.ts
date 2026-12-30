@@ -1513,11 +1513,11 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       if (layer === 'chords') return state
       const { growing } = state
       if (growing && growing.layer === layer && growing.line === action.line)
-        return { ...state, growing: null, struck: null }
+        return action.turnsOn ? state : { ...state, growing: null, struck: null }
       const from = GROWING_LINES.includes(action.line) ? growFrom(state) : null
       if (from !== null)
         return { ...state, growing: { layer, from, line: action.line }, struck: null }
-      return commit(state, lineOver(draft, layer, lineSpan(state), action.line), {
+      return commit(state, lineOver(draft, layer, lineSpan(state), action.line, action.turnsOn), {
         struck: null,
         selection: state.selection,
       })
@@ -1664,7 +1664,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'copyTo':
       return copiedTo(state, action.tick, action.layer)
     case 'barMarks':
-      return commit(state, markBars(draft, chosenBars(state), action.choice))
+      return commit(state, markBars(draft, chosenBars(state), action.choice, action.turnsOn))
     case 'clef':
       return commit(
         state,

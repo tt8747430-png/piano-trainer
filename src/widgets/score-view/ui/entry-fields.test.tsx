@@ -137,15 +137,22 @@ it('keeps the word before a relative tempo', async () => {
 it.each([
   ['tempo', 'più lento'],
   ['ornaments', 'trill'],
+  ['ornaments', 'trillline'],
   ['techniques', 'tempo1'],
+  ['techniques', 'pedal'],
+  ['bars', '||'],
+  ['repeats', '1'],
+  ['repeats', 'segno'],
+  ['repeats', 'dc'],
 ] as const)('keeps what is typed again in the %s field: %s', async (kind, text) => {
   const { store, input } = await opened({ kind })
+  const before = store.getState().draft
   const type = async () => {
     await userEvent.fill(input, text)
     await userEvent.keyboard('{Enter}')
-    return store.getState().draft.hands.rh[0]?.marks
+    return store.getState().draft
   }
   const once = await type()
-  expect(once).toBeDefined()
+  expect(once).not.toEqual(before)
   expect(await type()).toEqual(once)
 })

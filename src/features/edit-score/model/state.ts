@@ -395,7 +395,7 @@ export type EditorAction =
       readonly to: Tick
       readonly joins?: boolean
     }
-  | { readonly type: 'line'; readonly line: Line }
+  | { readonly type: 'line'; readonly line: Line; readonly turnsOn?: boolean }
   | { readonly type: 'syllable'; readonly verse: number; readonly text: string }
   | { readonly type: 'verseText'; readonly verse: number; readonly text: string }
   | { readonly type: 'tie' }
@@ -464,7 +464,7 @@ export type EditorAction =
     }
   | { readonly type: 'barCount'; readonly count: number }
   | { readonly type: 'clip'; readonly edit: ClipEdit }
-  | { readonly type: 'barMarks'; readonly choice: BarMarkChoice }
+  | { readonly type: 'barMarks'; readonly choice: BarMarkChoice; readonly turnsOn?: boolean }
   | { readonly type: 'barsBy'; readonly count: number }
   | {
       readonly type: 'clef'

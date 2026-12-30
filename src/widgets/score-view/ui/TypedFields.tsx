@@ -51,7 +51,7 @@ import {
   typedTechnique,
   typedTuplet,
 } from '../model/typed-text'
-import { useMarkDispatch } from '../model/use-mark-dispatch'
+import { added, useMarkDispatch } from '../model/use-mark-dispatch'
 
 interface Typed {
   readonly kind:
@@ -268,7 +268,7 @@ export function BarsField({ anchor }: { anchor: HTMLElement | null }) {
   const write = (text: string) => {
     const action = typedBars(text)
     if (!action) return false
-    actions.dispatch(action)
+    actions.dispatch(added(action))
     return true
   }
   return <TypedField anchor={anchor} kind="bars" shown="" write={write} />
@@ -296,7 +296,7 @@ export function ClefField({ anchor }: { anchor: HTMLElement | null }) {
     const octave = typedOctaveLine(text)
     if (octave) {
       if (staff === null) return false
-      actions.dispatch({ type: 'line', line: octave })
+      actions.dispatch(added({ type: 'line', line: octave }))
       return true
     }
     const clef = typedClef(text)
@@ -319,7 +319,7 @@ export function RepeatsField({ anchor }: { anchor: HTMLElement | null }) {
   const write = (text: string) => {
     const choice = typedRepeat(text)
     if (!choice) return false
-    actions.dispatch({ type: 'barMarks', choice })
+    actions.dispatch(added({ type: 'barMarks', choice }))
     return true
   }
   return <TypedField anchor={anchor} kind="repeats" shown="" write={write} />

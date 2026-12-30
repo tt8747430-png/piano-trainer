@@ -234,7 +234,7 @@ export function markNotes(
   if (inSpan.length === 0) return markRest(draft, layer, span, mark, turnsOn, voice) ?? draft
   if (mark.kind === 'pedal')
     return mark.level === undefined
-      ? pedalOn(draft, inSpan, span, mark.pedal)
+      ? pedalOn(draft, inSpan, span, mark.pedal, turnsOn)
       : pedalLevelOn(draft, inSpan, span, mark.level)
   const on = turnsOn ?? !targets.every((n) => hasMark(n.marks, start))
   return withNotes(
@@ -362,7 +362,13 @@ export function hasPedalLevel(
   )
 }
 
-function pedalOn(draft: Draft, inSpan: readonly DraftNote[], span: Where, pedal: Pedal): Draft {
+function pedalOn(
+  draft: Draft,
+  inSpan: readonly DraftNote[],
+  span: Where,
+  pedal: Pedal,
+  turnsOn?: boolean,
+): Draft {
   const first = Math.min(...inSpan.map((n) => n.startTick))
   const spans = typeof span !== 'number' && 'from' in span
   const placed: PedalEvent[] = [{ tick: first, kind: pedal }]
@@ -373,6 +379,7 @@ function pedalOn(draft: Draft, inSpan: readonly DraftNote[], span: Where, pedal:
   const there = placed.every((event) =>
     draft.pedal.some(({ tick, kind }) => tick === event.tick && kind === event.kind),
   )
+  if (turnsOn === there) return draft
   const ticks = new Set(placed.map(({ tick }) => tick))
   const kept = draft.pedal.filter(({ tick }) => !ticks.has(tick))
   return { ...draft, pedal: pedalLine(there ? kept : [...kept, ...placed]) }
