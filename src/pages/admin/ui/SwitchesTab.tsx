@@ -58,7 +58,7 @@ function SwitchesSkeleton() {
 }
 
 export function SwitchesTab() {
-  const { t } = useTranslation('admin')
+  const { t } = useTranslation(['admin', 'common'])
   const admin = useAdmin()
   const load = useCallback(async () => {
     const [switches, groups] = await Promise.all([admin.switches(), admin.groups()])
@@ -145,7 +145,7 @@ export function SwitchesTab() {
         submit={{
           label: t('switches.create'),
           onSubmit: create,
-          disabled: (naming ?? '').trim() === '',
+          reason: (naming ?? '').trim() === '' ? t('common:notYet.name') : undefined,
         }}
       >
         <Field

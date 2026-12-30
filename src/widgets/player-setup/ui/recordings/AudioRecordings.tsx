@@ -36,8 +36,14 @@ function RenameDialog({
   onSave: (name: string) => void
   onClose: () => void
 }) {
-  const { t } = useTranslation('player')
+  const { t } = useTranslation(['player', 'common'])
   const [typed, setTyped] = useState(name)
+  const missing =
+    typed.trim() === ''
+      ? t('common:notYet.name')
+      : typed === name
+        ? t('common:notYet.change')
+        : undefined
   return (
     <Dialog
       open
@@ -47,6 +53,7 @@ function RenameDialog({
       title={t('audio.recordings.rename')}
       submit={{
         label: t('audio.recordings.save'),
+        reason: missing,
         onSubmit: () => {
           onSave(typed)
           onClose()

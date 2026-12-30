@@ -41,6 +41,7 @@ export function TimingOffset() {
   const device = calibrating.device ?? current
   const offset = latency[current]
   const title = t('midiSettings.timing.label')
+  const asked = taps === 0 ? t('midiSettings.timing.start') : t('midiSettings.timing.keep')
   const save = () => {
     if (!result) return
     setLatency(store, device, result.offset)
@@ -66,7 +67,7 @@ export function TimingOffset() {
         title={title}
         submit={{
           label: t('midiSettings.timing.save'),
-          disabled: result === null,
+          reason: result ? undefined : asked,
           onSubmit: save,
         }}
       >
@@ -95,9 +96,7 @@ export function TimingOffset() {
                   />
                 ))}
               </span>
-              <span className="text-lg font-semibold text-balance">
-                {taps === 0 ? t('midiSettings.timing.start') : t('midiSettings.timing.keep')}
-              </span>
+              <span className="text-lg font-semibold text-balance">{asked}</span>
               <span className="text-sm text-muted-foreground tabular-nums">
                 {t('midiSettings.timing.count', { count: taps, total: CALIBRATION_TAPS })}
               </span>

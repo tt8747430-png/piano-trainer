@@ -20,11 +20,11 @@ export function CreditsForm() {
 }
 
 function CreditsLayer() {
-  const { t } = useTranslation('editor')
+  const { t } = useTranslation(['editor', 'common'])
   const { actions, meta, view } = useScoreEditorContext()
   const header = useEditorState((state) => state.draft.header)
   const shown = useSaidHeader(header)
-  const [typed, setTyped] = useState<Typed>(() => ({
+  const [written] = useState<Typed>(() => ({
     title: meta.title,
     subtitle: shown?.subtitle ?? '',
     lyricist: shown?.lyricist ?? '',
@@ -34,6 +34,8 @@ function CreditsLayer() {
     copyright: shown?.copyright ?? '',
     endText: header?.endText ?? '',
   }))
+  const [typed, setTyped] = useState(written)
+  const unchanged = JSON.stringify(typed) === JSON.stringify(written)
   const shut = () => view.setCredits(null)
   const leave = () => {
     const from = view.credits
@@ -73,7 +75,11 @@ function CreditsLayer() {
       title={t('credits.title')}
       size="medium"
       phone="page"
-      submit={{ label: t('credits.save'), onSubmit: save }}
+      submit={{
+        label: t('credits.save'),
+        reason: unchanged ? t('common:notYet.change') : undefined,
+        onSubmit: save,
+      }}
     >
       {field('title')}
       {field('subtitle')}

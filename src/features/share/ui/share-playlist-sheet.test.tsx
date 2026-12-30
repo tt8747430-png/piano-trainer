@@ -19,7 +19,7 @@ const CLASS = {
 }
 const PLAYLIST = { playlistKey: 'songs', name: 'Songs', picture: 'piano', paint: 'sky', songs: [] }
 
-it('leaves by Cancel, which keeps nothing, or by Save, which shares', async () => {
+it('leaves by Cancel, which keeps nothing, or by Save, which waits for a change and shares', async () => {
   await allLocalesReady()
   const share = vi.fn(() => Promise.resolve({ ok: true, value: undefined } as const))
   await render(
@@ -35,9 +35,13 @@ it('leaves by Cancel, which keeps nothing, or by Save, which shares', async () =
       </NoGroups>
     </SignedIn>,
   )
-  await page.getByRole('checkbox', { name: 'Piano class' }).click()
+  const save = page.getByRole('button', { name: 'Save' })
+  const group = page.getByRole('checkbox', { name: 'Piano class' })
+  await expect.element(group).toBeVisible()
+  await expect.element(save).toHaveAttribute('aria-disabled', 'true')
+  await group.click()
   await expect.element(page.getByRole('button', { name: 'Cancel' })).toBeVisible()
   expect(page.getByRole('button', { name: 'Done' }).elements()).toHaveLength(0)
-  await page.getByRole('button', { name: 'Save' }).click()
+  await save.click()
   await expect.poll(() => share.mock.calls.length).toBe(1)
 })

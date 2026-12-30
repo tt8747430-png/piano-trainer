@@ -18,7 +18,7 @@ export function SharePlaylistSheet({
   onOpenChange: (open: boolean) => void
   playlist: PlaylistShare
 }) {
-  const { t } = useTranslation('songs')
+  const { t } = useTranslation(['songs', 'common'])
   const port = useGroups()
   const { data } = useGroupsData()
   const [changed, setChanged] = useState<Choice>({})
@@ -39,18 +39,18 @@ export function SharePlaylistSheet({
       : {}
   const chosen = (id: string) => (id in changed ? changed[id] : (shared[id] ?? null))
   const offered = data.kind === 'ready' && data.groups.length > 0
+  const changes = Object.entries(changed).filter(
+    ([groupId, choice]) => choice !== (shared[groupId] ?? null),
+  )
   const save = async () => {
     setBusy(true)
-    const writes = Object.entries(changed).flatMap(([groupId, choice]) =>
-      choice === (shared[groupId] ?? null)
-        ? []
-        : [
-            choice
-              ? port.share(groupId, playlist, choice === 'edit')
-              : port.unshare(groupId, playlist.playlistKey),
-          ],
+    const results = await Promise.all(
+      changes.map(([groupId, choice]) =>
+        choice
+          ? port.share(groupId, playlist, choice === 'edit')
+          : port.unshare(groupId, playlist.playlistKey),
+      ),
     )
-    const results = await Promise.all(writes)
     setBusy(false)
     const failed = results.find((result) => !result.ok)
     if (failed && !failed.ok)
@@ -66,7 +66,12 @@ export function SharePlaylistSheet({
       dismiss={offered ? 'cancel' : 'done'}
       footer={
         offered ? (
-          <Button wide waiting={busy} onClick={() => void save()}>
+          <Button
+            wide
+            waiting={busy}
+            reason={changes.length === 0 ? t('common:notYet.change') : undefined}
+            onClick={() => void save()}
+          >
             {t('groups.save')}
           </Button>
         ) : null
