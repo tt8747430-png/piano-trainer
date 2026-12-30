@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Typed lines, pedals and bar signs stay when typed again
-- Reached: Closed; Dorico read against the editor next
-- Checklist: Keep every sign typed twice
-- Steps: Try each typed field twice (100%); Add instead of removing (0%); Check and close the item (100%)
+- Item: Typed dynamics against Dorico
+- Reached: The other typed fields are closed; dynamics next
+- Checklist: Match Dorico in typed dynamics
+- Steps: Try Dorico codes in the dynamics field (0%); Add what is missing (0%); Check and close the item (0%)
 
 ## The owner's asks, verbatim (open)
 

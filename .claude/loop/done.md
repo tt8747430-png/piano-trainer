@@ -1548,3 +1548,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - 2026-12-30 · Two gaps noted: a tempo word, ornament, hold or technique typed on a note that has it stays (it was removed); Search finds the Metronome for volume, subdivision, speed trainer and silent bars in both languages.
 - 2026-12-30 · Faint text and menus on the phone: 37 screens (3,260 texts) and 63 opened menus and sheets at 390 px, by night and by day: nothing new, nothing changed.
 - 2026-12-30 · Typed barlines, repeats, endings, jumps, trill lines, pedals and hairpins stay when typed again (twelve of them removed themselves); palette keys still switch off.
+- 2026-12-30 · Dorico's typed entries: about 40 more codes and names read in the typed fields, 3,5 adds a triad, a pick-up may be half a beat (it was shown rounded to a whole one); Single barline no longer wipes the bar's segno, ending, jump and rehearsal mark. Left: an equation of equal notes, a saved format matter.
