@@ -17,7 +17,7 @@ export function ControlRow({
     >
       <label
         htmlFor={id}
-        className="w-30 shrink-0 font-mono text-sm wrap-anywhere text-muted-foreground not-in-data-whole:me-auto max-sm:in-data-whole:w-auto sm:w-32"
+        className="w-30 shrink-0 font-mono text-sm wrap-anywhere text-muted-foreground max-sm:not-in-data-whole:me-auto max-sm:in-data-whole:w-auto sm:w-32"
       >
         {label}
       </label>

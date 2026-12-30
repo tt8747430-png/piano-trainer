@@ -481,24 +481,27 @@
     border-start-end-radius: var(--radius-card);
   }
   :where(
-    & > :not(body > *):nth-last-child(1 of :not([hidden])),
-    & > li:nth-last-child(1 of :not([hidden])) > *
+    & > :not(body > *):nth-last-child(1 of :not([hidden], input)),
+    & > li:nth-last-child(1 of :not([hidden], input)) > *
   ) {
     border-end-start-radius: var(--radius-card);
     border-end-end-radius: var(--radius-card);
   }
 }
 @utility rows-line {
-  :where(& > :not(body > *, [hidden]):not(:nth-last-child(1 of :not([hidden])))) {
+  --chosen-over-line: 0 -1px 0 0 var(--color-chosen);
+  :where(& > :not(body > *, [hidden], input):not(:nth-last-child(1 of :not([hidden], input)))) {
     position: relative;
   }
-  :where(& > :not(body > *, [hidden]):not(:nth-last-child(1 of :not([hidden]))))::after {
+  :where(
+    & > :not(body > *, [hidden], input):not(:nth-last-child(1 of :not([hidden], input)))
+  )::after {
     content: '';
     position: absolute;
     inset-inline: var(--line-inset, 0px);
     bottom: 0;
     height: 1px;
-    background: var(--color-border);
+    background: var(--row-line, var(--color-border));
     pointer-events: none;
     @variant forced-colors {
       background: CanvasText;
@@ -574,6 +577,9 @@
 }
 @utility chosen-row {
   @apply bg-chosen text-chosen-foreground;
+  --row-line: transparent;
+  position: relative;
+  box-shadow: var(--chosen-over-line, none);
   & .text-muted-foreground {
     color: var(--color-chosen-foreground);
   }

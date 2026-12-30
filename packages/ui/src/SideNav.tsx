@@ -30,7 +30,7 @@ export function SideNav<Id extends string>({
     nav.current?.querySelector('[aria-current=page]')?.scrollIntoView({ block: 'nearest' })
   }, [current, embedded])
   return (
-    <nav ref={nav} aria-label={label} className="flex flex-col px-1 py-4">
+    <nav ref={nav} aria-label={label} className="flex flex-col gap-1 px-1 py-4">
       {parts.map((part) => {
         const holdsCurrent = part.items.some((item) => item.id === current)
         const links = part.items.map((item) => (
@@ -75,7 +75,7 @@ function FoldingPart({
     if (holdsCurrent) setOpen(true)
   }
   return (
-    <Collapsible.Root open={open} onOpenChange={setOpen} className="data-open:pb-3">
+    <Collapsible.Root open={open} onOpenChange={setOpen} className="data-open:pb-4">
       <h2>
         <Collapsible.Trigger className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-control px-3 text-start text-sm font-semibold reacts focus-visible:-outline-offset-3 lg:min-h-10">
           <span className="min-w-0 flex-1">{title}</span>
@@ -85,7 +85,9 @@ function FoldingPart({
           <Chevron opens="down" />
         </Collapsible.Trigger>
       </h2>
-      <Collapsible.Panel keepMounted>{children}</Collapsible.Panel>
+      <Collapsible.Panel keepMounted className="flex flex-col gap-1 pt-1">
+        {children}
+      </Collapsible.Panel>
     </Collapsible.Root>
   )
 }
