@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Icons and pictures too faint on their ground
-- Reached: The night pages are closed; measuring icons and pictures next
-- Checklist: Find icons too faint to see
-- Steps: Measure every icon and picture (0%); Sort real faults from decoration (0%); Fix what is too faint (0%); Check and close the item (0%)
+- Item: Faint text and icons on the app's own screens
+- Reached: The component pages are measured; the app screens next
+- Checklist: Find faint text on the app screens
+- Steps: Measure every app screen by day and night (0%); Sort real faults from decoration (0%); Fix what is too faint (0%); Check and close the item (0%)
 
 ## The owner's asks, verbatim (open)
 
