@@ -26,9 +26,9 @@ export function TapPad({
     <button
       type="button"
       data-slot="tap-pad"
-      style={{ height }}
+      style={{ height: `calc(${height}px + var(--keys-under, 0px))` }}
       className={cn(
-        'flex w-full touch-manipulation flex-col items-center justify-center gap-1 transition-colors duration-quick ease-out select-none',
+        'flex w-full touch-manipulation flex-col pb-(--keys-under,0px) items-center justify-center gap-1 transition-colors duration-quick ease-out select-none',
         verdict ? TINT[verdict] : 'bg-muted',
       )}
       onPointerDown={(event) => {

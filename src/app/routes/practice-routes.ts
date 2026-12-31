@@ -201,7 +201,6 @@ const chordPlayerRoute = createRoute({
   staticData: {
     pending: 'chart',
     remembered: ['sheet', 'panel', 'keys', 'show'],
-    edgeToEdge: true,
   },
   component: lazyRouteComponent(chordPlayerScreens, 'ChordPlayerPage'),
 })

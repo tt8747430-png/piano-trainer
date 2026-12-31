@@ -107,7 +107,7 @@ export function FlatKeys({
       ref={scroller}
       data-slot="keys-scroller"
       data-scroll-restoration-id={place}
-      className="@container flex overflow-x-auto overscroll-x-contain scrollbar-none focus-visible:-outline-offset-3"
+      className="@container flex bg-key-bed pb-(--keys-under,0px) overflow-x-auto overscroll-x-contain scrollbar-none focus-visible:-outline-offset-3"
     >
       <div
         role="group"

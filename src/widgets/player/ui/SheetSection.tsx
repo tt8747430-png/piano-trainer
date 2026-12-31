@@ -115,7 +115,7 @@ export const SheetSection = memo(function SheetSection({
             <ActionMenu
               label={t('chordPlayer.section')}
               button={
-                <Button tone="quiet" size="compact" className="min-w-0 flex-auto justify-between">
+                <Button tone="outline" size="compact" className="min-w-0 flex-auto justify-between">
                   <PickedValue value={name} />
                 </Button>
               }
@@ -147,7 +147,7 @@ export const SheetSection = memo(function SheetSection({
           <ActionMenu
             label={t('chordPlayer.repeat')}
             button={
-              <Button tone="quiet" size="compact" className="tabular-nums">
+              <Button tone="outline" size="compact" className="tabular-nums">
                 <PickedValue
                   label={t('chordPlayer.repeat')}
                   value={t('chordPlayer.times', { count: section.repeats })}
@@ -166,7 +166,7 @@ export const SheetSection = memo(function SheetSection({
             <ActionMenu
               label={t('chordPlayer.variationOf')}
               button={
-                <Button tone="quiet" size="compact" className="tabular-nums">
+                <Button tone="outline" size="compact" className="tabular-nums">
                   <PickedValue value={t('chordPlayer.variationN', { n: section.variation })} />
                 </Button>
               }

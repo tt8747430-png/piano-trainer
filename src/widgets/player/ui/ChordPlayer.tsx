@@ -248,7 +248,12 @@ export function ChordPlayer({
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div
+      className={cn(
+        'flex min-h-0 flex-1 flex-col',
+        keysShown && '-mb-[env(safe-area-inset-bottom)] keys-foot',
+      )}
+    >
       {menu.picker}
       <ChordPlayerBar
         hand={hand}
