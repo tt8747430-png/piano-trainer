@@ -139,6 +139,7 @@ export function condensedMusic(
       staves,
       bars,
       ...(music.spans ? { spans: music.spans.map(placed) } : {}),
+      ...(music.suspensionsHeld ? { suspensionsHeld: music.suspensionsHeld.map(placed) } : {}),
       ...(music.rests ? { rests: music.rests.map(placed) } : {}),
     },
     groups: used,

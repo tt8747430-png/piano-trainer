@@ -80,6 +80,7 @@ import {
 import { condensedMusic } from './condense'
 import { cuedMusic, cueLabels } from './cues'
 import { dividedStaves, switchedMusic } from './instrument-changes'
+import { suspensionsOf } from './suspensions'
 import { separateVoices, type BarChord, type BarNote, type VoiceChords } from './voices'
 import { musicMoved } from './music-moved'
 
@@ -712,6 +713,19 @@ function scoreSpans(
   }
 }
 
+function scoreSuspensions(
+  music: TimedMusic,
+  written: readonly StaffId[],
+): Pick<Score, 'suspensions'> {
+  const suspensions = [...(music.suspensionsHeld ?? []), ...suspensionsOf(music)].flatMap(
+    ({ hand, staff: place, ...own }) => {
+      const staff = staffOf({ hand, ...(place === undefined ? {} : { staff: place }) })
+      return written.includes(staff) ? [{ ...own, staff }] : []
+    },
+  )
+  return suspensions.length > 0 ? { suspensions } : {}
+}
+
 function restsOfOthers(voices: ScoreVoice[], shown: NotationLayout['voiceRests']): ScoreVoice[] {
   if (shown !== 'hidden') return voices
   const [first, ...others] = voices
@@ -744,6 +758,7 @@ function voicesShown(music: TimedMusic, voices: NotationLayout['voices']): Timed
     notes: music.notes.filter(shown),
     ...(music.rests ? { rests: music.rests.filter(shown) } : {}),
     ...(music.spans ? { spans: music.spans.filter(shown) } : {}),
+    ...(music.suspensionsHeld ? { suspensionsHeld: music.suspensionsHeld.filter(shown) } : {}),
   }
 }
 
@@ -927,6 +942,7 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
       : {}),
     measures: drawnAs(measures, layout.multiRests === true),
     ...scoreSpans({ ...music, notes, ossia }, written),
+    ...scoreSuspensions(music, written),
     ...(pickup ? { pickup: true } : {}),
     ...(condensed.size > 0 ? { condensed: Object.fromEntries(condensed) } : {}),
     ...(layout.answersHidden ? { answersHidden: true } : {}),

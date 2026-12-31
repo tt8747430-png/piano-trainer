@@ -59,6 +59,7 @@ import { drawUprightLines } from './svg-upright'
 import { squareHeadBrackets, strokeSlurs } from './svg-editorial'
 import { restyleLines, shiftLines } from './svg-lines'
 import { fitHyphens } from './svg-hyphens'
+import { drawSuspensions } from './svg-suspensions'
 import { turnBeamlets } from './svg-beamlets'
 import { drawStresses } from './svg-stresses'
 import { giveMarkLooks } from './svg-mark-looks'
@@ -259,6 +260,7 @@ function finishMusic(
   placeBarMarks(element, score.measures)
   alignChordSymbols(element, style?.chordAlign)
   dropHairpinStubs(element)
+  drawSuspensions(element)
   alignDynamicsLines(element)
   drawPedalMarks(element, style?.pedalLook)
   drawFingerings(element)

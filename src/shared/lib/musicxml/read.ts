@@ -56,6 +56,7 @@ import {
   type Expression,
   type Finger,
   TICKS_PER_BEAT,
+  figuresResolving,
   beatMarks,
   type GraceNote,
   type Jump,
@@ -169,7 +170,7 @@ import {
   textOf,
   type XmlElement,
 } from './xml'
-import { readFiguredBass } from './figured-bass'
+import { joinSuspensions, readFiguredBass, type FigureRow, type FiguresRead } from './figured-bass'
 import { barCounts, numberedBar } from './bar-numbers'
 import { withoutStylePlaces } from './style-places'
 
@@ -635,6 +636,7 @@ interface Pending {
   readonly tick: Tick
   readonly marks: NoteMarks
   voice: string | undefined
+  readonly resolvesAfter?: number
 }
 
 interface LineSpan {
@@ -794,6 +796,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   const named: NamedPart[] = []
   const notes: Building[] = []
   const pending: Pending[] = []
+  const figuresOn = new Map<number, (FiguresRead & { readonly voice: string })[]>()
   const wedges: ReadSpan[] = []
   const restSlurs: PlacedSlurs[] = []
   const graceSlurs: PlacedSlurs[] = []
@@ -946,7 +949,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
       let at = 0
       const bar = barAt(index)
       awaiting.length = 0
-      let figures: { after: number; figures: string | null }[] = []
+      let figures: { after: number; rows: readonly FigureRow[] }[] = []
       let figured = 0
       const starting = playedBy(doubling?.playing[index] ?? 0)
       for (const written of measure.children) {
@@ -1078,7 +1081,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             break
           }
           case 'figured-bass':
-            figures.push({ after: figured, figures: readFiguredBass(child) })
+            figures.push({ after: figured, rows: readFiguredBass(child) })
             figured += exact(numberAt(child, 'duration') ?? 0, divisions.value)
             break
           case 'direction': {
@@ -1228,14 +1231,11 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               joins && numberAt(child, 'staff') === undefined ? joins.staff : staffOf(read.staff)
             const voice =
               joins && textAt(child, 'voice') === undefined ? joins.voice : `${staff}:${read.voice}`
-            for (const { after, figures: written } of figures)
-              if (written !== null)
-                pending.push({
-                  staff,
-                  tick: start + Math.round(at + after),
-                  marks: { figures: written },
-                  voice,
-                })
+            for (const { after, rows } of figures) {
+              const run = figuresOn.get(staff) ?? []
+              run.push({ at: start + Math.round(at + after), rows, voice })
+              figuresOn.set(staff, run)
+            }
             figures = []
             figured = 0
             for (const entry of awaiting.filter((each) => each.staff === staff)) {
@@ -1424,6 +1424,21 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     silences,
   )
   const resting: ReadRest[] = [...restsRead, ...unseenRests]
+  for (const [staff, run] of figuresOn) {
+    const inOrder = run.toSorted((a, b) => a.at - b.at)
+    joinSuspensions(inOrder).forEach((read, index) => {
+      const from = inOrder[index]
+      if (!read || !from) return
+      const { figures, resolvesAfter } = read
+      pending.push({
+        staff,
+        tick: from.at,
+        marks: { figures },
+        voice: from.voice,
+        ...(resolvesAfter === undefined ? {} : { resolvesAfter }),
+      })
+    })
+  }
   const homeless = applyDirections(joined, pending, resting, (tick) => {
     const bar = starts.findLastIndex((start) => start <= tick)
     return (starts[bar] ?? 0) + (lengths[bar] ?? 0)
@@ -2663,7 +2678,12 @@ function applyDirections(
   let homeless = 0
   const byStaff = new Map<number, Building[]>()
   for (const n of notes) byStaff.set(n.staff, [...(byStaff.get(n.staff) ?? []), n])
-  for (const { staff, tick, marks, voice } of pending) {
+  for (const { staff, tick, marks, voice, resolvesAfter } of pending) {
+    const { figures } = marks
+    const marksOver = (lasts: Tick): NoteMarks =>
+      figures === undefined || resolvesAfter === undefined
+        ? marks
+        : { ...marks, figures: figuresResolving(figures, resolvesAfter, lasts) }
     const onStaff = byStaff.get(staff) ?? []
     const struck = onStaff.some(
       (n) => n.startTick === tick && (voice === undefined || n.voice === voice),
@@ -2678,7 +2698,11 @@ function applyDirections(
         )
     if (resting) {
       const hidden = [...new Set([...(resting.marks.hidden ?? []), ...(marks.hidden ?? [])])]
-      Object.assign(resting.marks, marks, hidden.length > 0 ? { hidden } : {})
+      Object.assign(
+        resting.marks,
+        marksOver(resting.durationTicks),
+        hidden.length > 0 ? { hidden } : {},
+      )
       continue
     }
     const sounding =
@@ -2695,7 +2719,7 @@ function applyDirections(
         voice: holding.voice,
         startTick: tick,
         durationTicks: until - tick,
-        marks: { ...marks },
+        marks: { ...marksOver(until - tick) },
       })
       continue
     }
@@ -2712,7 +2736,7 @@ function applyDirections(
         const offset = { ...n.marks.offset, ...marks.offset }
         Object.assign(
           n.marks,
-          marks,
+          marksOver(n.durationTicks),
           hidden.length > 0 ? { hidden } : {},
           Object.keys(offset).length > 0 ? { offset } : {},
         )

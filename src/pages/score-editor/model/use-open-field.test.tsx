@@ -74,3 +74,15 @@ it.each<readonly [SheetField['kind'], boolean]>([
   })
   expect(store.getState().selection !== null).toBe(kept)
 })
+
+it('opens the figures at the first chosen note, to resolve on the last', async () => {
+  const store = written()
+  store.dispatch({ type: 'place', tick: 0, layer: 'rh' })
+  store.dispatch({ type: 'place', tick: 4 * TICKS_PER_BEAT, layer: 'rh', extend: true })
+  const { result, act } = await renderHook(() => useOpenField(store, createSettingsStore()))
+  await act(() => {
+    result.current.openField({ kind: 'figures' })
+  })
+  expect(result.current.field).toEqual({ kind: 'figures', until: 4 * TICKS_PER_BEAT })
+  expect(store.getState()).toMatchObject({ caret: 0, selection: null })
+})

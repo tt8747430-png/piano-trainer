@@ -673,10 +673,14 @@ export {
 } from './typed-dynamics'
 export {
   bassFiguresText,
+  figuresResolving,
   parseBassFigures,
   printedFigures,
+  resolutionAfter,
   type BassFigure,
   type FigureSign,
+  type PlainFigure,
+  type PrintedFigure,
 } from './figured-bass'
 export { harmonyIn } from './harmony-window'
 export { keyShown } from './key-shown'

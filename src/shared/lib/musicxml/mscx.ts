@@ -12,6 +12,8 @@ import {
   figuredBassRun,
   readFiguredBass,
   readFiguredBassMscx,
+  isWritten,
+  type FigureRow,
 } from './figured-bass'
 import {
   APP_FIELD,
@@ -799,6 +801,7 @@ function partXml(part: XmlElement, staves: readonly XmlElement[], id: string): s
 
   const ottavas = staves.map((staff) => ottavasOf(staff, momentOf))
   const holds = new Map<number, Hold[]>()
+  const figuresBefore = new Map<number, readonly FigureRow[]>()
   const lineEnds = new Map<number, string>()
   const thickLines = { count: 0 }
   const slurNumbers = new Map<string, number>()
@@ -905,6 +908,7 @@ function partXml(part: XmlElement, staves: readonly XmlElement[], id: string): s
           ottavas: ottavas[staffIndex] ?? [],
           momentOf,
           holds,
+          figuresBefore,
           lineEnds,
           thickLines,
           slurNumberOf,
@@ -1145,6 +1149,7 @@ function voiceEvents(
     readonly ottavas: readonly OctaveShift[]
     readonly momentOf: MomentOf
     readonly holds: Map<number, Hold[]>
+    readonly figuresBefore: Map<number, readonly FigureRow[]>
     readonly lineEnds: Map<number, string>
     readonly thickLines: { count: number }
     readonly slurNumberOf: (from: string, to: string) => number
@@ -1159,6 +1164,7 @@ function voiceEvents(
     ottavas,
     momentOf,
     holds,
+    figuresBefore,
     lineEnds,
     thickLines,
     slurNumberOf,
@@ -1198,7 +1204,7 @@ function voiceEvents(
     { actual: number; normal: number; base: string | undefined; baseDots: number } | undefined
   let fermata: string | undefined
   const marks: string[] = []
-  const figured: { at: Frac; figures: string }[] = []
+  const figured: { at: Frac; rows: readonly FigureRow[] }[] = []
   const placeMarks = () => {
     if (marks.length === 0) return
     events.push({ at, xml: marks.join(''), length: ZERO })
@@ -1453,8 +1459,9 @@ function voiceEvents(
         break
       }
       case 'FiguredBass': {
-        const figures = readFiguredBassMscx(element)
-        if (figures) figured.push({ at, figures })
+        const rows = readFiguredBassMscx(element, figuresBefore.get(number) ?? [])
+        figuresBefore.set(number, rows)
+        figured.push({ at, rows })
         break
       }
       case 'Chord':
@@ -1709,7 +1716,7 @@ function voiceEvents(
     const under = figured
       .filter((each) => !less(each.at, event.at) && less(each.at, add(event.at, event.length)))
       .toSorted((a, b) => (less(a.at, b.at) ? -1 : 1))
-      .map((each) => ({ after: divisionsOf(sub(each.at, event.at)), figures: each.figures }))
+      .map((each) => ({ after: divisionsOf(sub(each.at, event.at)), rows: each.rows }))
     return under.length > 0
       ? { ...event, xml: figuredBassRun(under, divisionsOf(event.length)) + event.xml }
       : event
@@ -2151,7 +2158,7 @@ function readPart(
     const pending = new Map<number, string[]>()
 
     const pendingGraces = new Map<string, MscxEvent['graces']>()
-    let figures: { after: Frac; lasts: Frac | undefined; written: string | null }[] = []
+    let figures: { after: Frac; lasts: Frac | undefined; rows: readonly FigureRow[] }[] = []
     let figured = ZERO
     const length = (duration: number) => frac(duration, divisions * 4)
     for (const element of measure.children) {
@@ -2388,7 +2395,7 @@ function readPart(
         case 'figured-bass': {
           const lasts = numberAt(element, 'duration')
           const run = lasts === undefined ? undefined : length(lasts)
-          figures.push({ after: figured, lasts: run, written: readFiguredBass(element) })
+          figures.push({ after: figured, lasts: run, rows: readFiguredBass(element) })
           if (run) figured = add(figured, run)
           break
         }
@@ -2426,13 +2433,13 @@ function readPart(
           const key = `${staff}:${voice}`
           const duration = length(numberAt(element, 'duration') ?? 0)
           if (!childOf(element, 'grace')) {
-            for (const { after, lasts, written } of figures)
-              if (written)
+            for (const { after, lasts, rows } of figures)
+              if (rows.some(isWritten))
                 bar.later.push({
                   staff,
                   voice: voiceName,
                   at: add(at, after),
-                  xml: figuredBassMscx(written, fracText(lasts ?? duration)),
+                  xml: figuredBassMscx(rows, fracText(lasts ?? duration)),
                 })
             figures = []
             figured = ZERO

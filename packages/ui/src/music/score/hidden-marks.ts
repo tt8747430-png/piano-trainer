@@ -1,3 +1,4 @@
+import { voiceOf } from '@piano/music'
 import {
   barMarkId,
   eventId,
@@ -5,6 +6,7 @@ import {
   layerNumber,
   markId,
   markIdsAt,
+  resolutionId,
   verseId,
   type NotesEvent,
   type Score,
@@ -74,6 +76,13 @@ export function unprintedIds(score: Score, answersHidden: boolean): Unprinted {
       ? markIdsAt(span.staff, span.from, span.kind, span.to)
       : [],
   )
+  const opens = score.measures[0]?.startTick ?? 0
+  const resolving = (score.suspensions ?? []).flatMap(
+    ({ staff, from, to, voice, hidden, answer }) =>
+      hidden || (answering && answer)
+        ? [resolutionId({ staff, from, to, voice: voiceOf({ voice }) }, from < opens)]
+        : [],
+  )
   const chords = answering
     ? score.measures.flatMap((measure) =>
         measure.chords.flatMap((chord) => (chord.look === 'answer' ? [harmId(chord.tick)] : [])),
@@ -85,7 +94,7 @@ export function unprintedIds(score: Score, answersHidden: boolean): Unprinted {
     ),
   )
   return {
-    ids: [...found.flatMap((each) => each.ids), ...spanned, ...chords, ...tempos],
+    ids: [...found.flatMap((each) => each.ids), ...spanned, ...resolving, ...chords, ...tempos],
     events: found.flatMap((each) => each.events),
   }
 }

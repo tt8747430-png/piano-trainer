@@ -205,6 +205,7 @@ function switchOne(
       ...clefs,
       notes: music.notes.map(moved),
       ...(music.spans ? { spans: music.spans.map(moved) } : {}),
+      ...(music.suspensionsHeld ? { suspensionsHeld: music.suspensionsHeld.map(moved) } : {}),
       ...(music.rests ? { rests: music.rests.map(moved) } : {}),
     },
     absorbed: [...into.keys()],

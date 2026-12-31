@@ -33,7 +33,7 @@ export function OpenField({ anchor }: { anchor: HTMLElement | null }) {
     case 'text':
       return <Field anchor={anchor} />
     case 'figures':
-      return <FiguresField anchor={anchor} />
+      return <FiguresField anchor={anchor} until={field.until} />
     case 'dynamic':
       return <DynamicField anchor={anchor} />
     case 'tempo':

@@ -48,3 +48,16 @@ test.each([
 ])('Properties can say what is written at the rest of %s', (rh, said) => {
   expect(restWords(atRest(rh).getState())).toEqual(said)
 })
+
+it('a suspension goes to the last chosen note, and moves and leaves as one mark', () => {
+  const store = atRest('C5/1 D5/1 E5/2 | C5/4')
+  const written = () => writeDraft(store.getState().draft).hands?.rh
+  store.dispatch({ type: 'place', tick: 0, layer: 'rh' })
+  store.dispatch({ type: 'figures', text: '4-3', until: 2 * TICKS_PER_BEAT })
+  expect(written()).toBe('C5/1[fb:4-3%20r%3D2] D5/1 E5/2 | C5/4')
+  store.dispatch({ type: 'chooseMark', mark: { kind: 'figures', tick: 0, layer: 'rh' } })
+  store.dispatch({ type: 'moveMark', from: 0, to: TICKS_PER_BEAT })
+  expect(written()).toBe('C5/1 D5/1[fb:4-3%20r%3D2] E5/2 | C5/4')
+  store.dispatch({ type: 'delete' })
+  expect(written()).toBe('C5/1 D5/1 E5/2 | C5/4')
+})

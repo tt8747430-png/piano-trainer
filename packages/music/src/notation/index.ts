@@ -33,6 +33,8 @@ export {
   type NoteValue,
   type Score,
   type ScoreSpan,
+  type PlacedSuspension,
+  type ScoreSuspension,
   type NotationLayout,
   type StaffBracket,
   type ScoreEvent,
@@ -70,6 +72,9 @@ export {
   layerNumber,
   markId,
   markIdsAt,
+  RESOLUTION,
+  resolutionId,
+  suspendedRow,
   markOfId,
   noteId,
   pedalId,
@@ -178,6 +183,7 @@ export {
   type MoveTarget,
 } from './moves'
 export { musicMoved } from './music-moved'
+export { figureRowsAt, inRows, suspensionsOf } from './suspensions'
 export { spellRests, splitAtBeats, voiceGrid } from './rhythm'
 export { SYNCOPATIONS, type Syncopations } from './types'
 export {

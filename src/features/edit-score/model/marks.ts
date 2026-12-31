@@ -28,7 +28,9 @@ import {
   TICKS_PER_BEAT,
   FERMATAS,
   voiceField,
+  figuresResolving,
   type TextRun,
+  voiceOf,
 } from '@piano/music'
 import {
   DEFAULT_TEXT,
@@ -735,10 +737,19 @@ export const setFigures = (
   span: Where,
   text: string,
   voice: NoteVoice,
+  until?: Tick,
 ) =>
-  wordsOnFirst(draft, layer, span, voice, () => ({
-    figures: text.trim() === '' ? undefined : text.trim(),
-  }))
+  wordsOnFirst(draft, layer, span, voice, (_now, tick) => {
+    const typed = text.trim()
+    if (typed === '') return { figures: undefined }
+    const lasts =
+      notesOf(draft, layer).find((n) => n.startTick === tick && voiceOf(n) === voice)
+        ?.durationTicks ?? 0
+    return {
+      figures:
+        until !== undefined && until > tick ? figuresResolving(typed, until - tick, lasts) : typed,
+    }
+  })
 
 export const toggleNumeral = (draft: Draft, layer: NoteLayer, span: Where, voice: NoteVoice) =>
   wordsOnFirst(draft, layer, span, voice, (now, tick) => {

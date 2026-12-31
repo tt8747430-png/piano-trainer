@@ -1,9 +1,11 @@
+import type { Tick } from '@piano/music'
+
 export type SheetField =
   | { readonly kind: 'chord' }
   | { readonly kind: 'lyrics'; readonly verse: number }
   | { readonly kind: 'fingering' }
   | { readonly kind: 'text' }
-  | { readonly kind: 'figures' }
+  | { readonly kind: 'figures'; readonly until?: Tick }
   | { readonly kind: 'dynamic' }
   | { readonly kind: 'tempo' }
   | { readonly kind: 'key' }

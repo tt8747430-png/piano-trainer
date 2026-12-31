@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Draft } from '@/entities/piece'
+import { readDraft, type Draft } from '@/entities/piece'
 import { barTicks, C_MAJOR, midi, timeSignature, type Meter } from '@piano/music'
 import { notate, scoreToMei } from '@piano/music/notation'
 import { systemMusic, systemsOf, oneSystem, timeBeforeSystem } from './system-music'
@@ -174,5 +174,31 @@ describe('slurs, hairpins and note lines over a system break', () => {
   it.each(['<slur', '<hairpin', '<gliss'])('are drawn on both systems: %s', (sign) => {
     const drawn = systemsOf(draft).map((system) => scoreToMei(notate(systemMusic(draft, system))))
     expect(drawn.map((mei) => mei.split(sign).length - 1)).toEqual([1, 1])
+  })
+})
+
+describe('a suspension that resolves on the next line', () => {
+  const draft = readDraft({
+    key: 'C',
+    meter: '4/4',
+    tempo: 80,
+    pattern: 'r1',
+    lines: ['{verse} C', '{verse} C'],
+    staves: [{ notes: 'C3/4[fb:4-3%20r%3D6] | D3/2 D3/2' }],
+    leadSheet: true,
+  })
+
+  it('leaves its figure on the first line and its resolution at its beat on the second', () => {
+    const figures = systemsOf(draft).map((system) =>
+      [
+        ...scoreToMei(notate(systemMusic(draft, system))).matchAll(
+          /<harm xml:id="([^"]+)"[^>]*(?:startid|tstamp)="([^"]+)"[^>]*><fb><f[^>]*>(.)/g,
+        ),
+      ].map(([, id, at, figure]) => ({ id, at, figure })),
+    )
+    expect(figures).toEqual([
+      [{ id: 'k-staff0-0-1-figures', at: '#n-staff0-0-1-0', figure: '4' }],
+      [{ id: 'k-staff0--40320-1-figures', at: '3', figure: '3' }],
+    ])
   })
 })

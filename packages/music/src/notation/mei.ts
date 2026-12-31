@@ -6,6 +6,7 @@ import {
   isBaroque,
   baroqueOrnament,
   printedFigures,
+  type PrintedFigure,
   endingLabel,
   endingToken,
   sameEnding,
@@ -115,6 +116,7 @@ import {
   type StyleLayers,
   type TextLook,
 } from './text-styles'
+import { figureRowsAt, inRows } from './suspensions'
 import { runningHeads, type PageHeads } from './running-heads'
 import {
   barMarkId,
@@ -127,6 +129,9 @@ import {
   layerNumber,
   liftBeamId,
   markId,
+  RESOLUTION,
+  resolutionId,
+  suspendedRow,
   noteId,
   pedalId,
   pedalMarkOf,
@@ -1020,6 +1025,7 @@ class Writer {
       const over = ossia.get(staff)
       return over ? `<ossia>${over}${written}</ossia>` : written
     })
+    if (!sign) controls.push(...this.resolutions(measure))
     this.carryTies()
     if (index + Math.max(resting, 1) >= this.barsEnd) this.tiesToNextLine(measure, controls)
     const top = this.number(this.staves[0] ?? 'treble')
@@ -1711,6 +1717,62 @@ class Writer {
       )
   }
 
+  private figures(own: string, ref: string, rows: readonly string[]): string {
+    const staff = this.staves.includes('bass') ? this.number('bass') : this.staves.length
+    return `<harm ${own} staff="${staff}" ${ref} place="below"><fb>${rows
+      .map((figure) => `<f>${escapeXml(figure)}</f>`)
+      .join('')}</fb></harm>`
+  }
+
+  private rowsAt(tick: Tick, printed: readonly PrintedFigure[]): readonly number[] {
+    const drawn = (this.score.suspensions ?? []).filter(({ staff }) => this.staves.includes(staff))
+    return figureRowsAt(drawn, tick, printed.length)
+  }
+
+  private suspended(
+    own: string,
+    ref: string,
+    printed: readonly PrintedFigure[],
+    tick: Tick,
+  ): string {
+    const rows = this.rowsAt(tick, printed)
+    const held = printed.flatMap(({ resolution }, at) =>
+      resolution === undefined ? [] : [suspendedRow(rows[at] ?? at)],
+    )
+    return this.figures(
+      `${own}${typed(...held)}`,
+      ref,
+      inRows(
+        printed.map(({ figure }) => figure),
+        rows,
+        '',
+      ),
+    )
+  }
+
+  private resolutions(measure: Measure): string[] {
+    const { startTick, ticks } = measure
+    const opens = this.score.measures[0]?.startTick ?? 0
+    return (this.score.suspensions ?? [])
+      .filter(
+        ({ staff, to }) => this.staves.includes(staff) && to >= startTick && to < startTick + ticks,
+      )
+      .map(({ staff, voice, from, to, figures, offset }) => {
+        const { x, y } = offsetOfPart(offset, 'figures')
+        const printed = printedFigures(figures)
+        const id = resolutionId({ staff, from, to, voice: voiceOf({ voice }) }, from < opens)
+        return this.figures(
+          `xml:id="${id}" type="${RESOLUTION}"${y ? ` vo="${y}"` : ''}${x ? ` ho="${x}"` : ''}`,
+          `tstamp="${this.stamp(to)}"`,
+          inRows(
+            printed.map(({ resolution = '' }) => resolution),
+            this.rowsAt(from, printed),
+            '',
+          ),
+        )
+      })
+  }
+
   private beatWords(marks: NoteMarks, tick: Tick, ref: string, layer: Layer, controls: string[]) {
     const { staff } = layer
     const n = this.number(staff)
@@ -1732,13 +1794,7 @@ class Writer {
         `<harm ${own('nashville')} staff="${n}" ${ref} place="below">${escapeXml(marks.nashville)}</harm>`,
       )
     if (marks.figures)
-      controls.push(
-        `<harm ${own('figures')} staff="${this.staves.includes('bass') ? this.number('bass') : this.staves.length}" ${ref} place="below"><fb>${printedFigures(
-          marks.figures,
-        )
-          .map((figure) => `<f>${escapeXml(figure)}</f>`)
-          .join('')}</fb></harm>`,
-      )
+      controls.push(this.suspended(own('figures'), ref, printedFigures(marks.figures), tick))
     if (marks.text) {
       const styled = styledStaffText(
         { text: marks.text, textStyle: marks.textStyle, textRuns: marks.textRuns },

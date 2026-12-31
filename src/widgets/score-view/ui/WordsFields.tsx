@@ -9,7 +9,7 @@ import {
   useEditorState,
   useScoreEditorContext,
 } from '@/features/edit-score'
-import { parseBassFigures, readTypedDynamics, type TextRun } from '@piano/music'
+import { parseBassFigures, readTypedDynamics, type TextRun, type Tick } from '@piano/music'
 import {
   flagsOfLetters,
   runsAfterTyping,
@@ -124,7 +124,13 @@ export function Field({ anchor }: { anchor: HTMLElement | null }) {
   )
 }
 
-export function FiguresField({ anchor }: { anchor: HTMLElement | null }) {
+export function FiguresField({
+  anchor,
+  until,
+}: {
+  anchor: HTMLElement | null
+  until: Tick | undefined
+}) {
   const { t } = useTranslation('editor')
   const markDispatch = useMarkDispatch()
   const shown = useEditorState((state) => marksForField(state, 'words')?.figures ?? '')
@@ -132,7 +138,8 @@ export function FiguresField({ anchor }: { anchor: HTMLElement | null }) {
   const { text, setText, wrong, markWrong } = useFieldText(shown, at)
   const known = text.trim() === shown || !text.trim() || parseBassFigures(text) !== null
   const close = useWritingClose(at, () => {
-    if (known && text.trim() !== shown) markDispatch({ type: 'figures', text })
+    if (known && text.trim() !== shown)
+      markDispatch({ type: 'figures', text, ...(until === undefined ? {} : { until }) })
   })
   return (
     <SheetField
@@ -142,7 +149,7 @@ export function FiguresField({ anchor }: { anchor: HTMLElement | null }) {
       text={text}
       onText={setText}
       at={at}
-      maxLength={20}
+      maxLength={40}
       hint={t('typedHint.figures')}
       error={wrong ? t('typed.notKnown') : undefined}
       onGo={() => (known ? close() : markWrong())}

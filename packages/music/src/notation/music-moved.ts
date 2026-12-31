@@ -1,4 +1,4 @@
-import type { PartOffsets, PedalEvent, PlacedSpan, Tick } from '@piano/music'
+import type { PartOffsets, PartPlace, PedalEvent, Tick } from '@piano/music'
 import { pedalMarkOf } from './ids'
 import { noteRef, pedalRef, type Moves } from './moves'
 import type { TimedMusic, TimedNote } from './types'
@@ -20,7 +20,9 @@ function noteMoved(note: TimedNote, moves: Moves, from: Tick): TimedNote {
   return { ...note, marks: { ...note.marks, ...(offset ? { offset } : {}) } }
 }
 
-function spanMoved(span: PlacedSpan, moves: Moves, from: Tick): PlacedSpan {
+function spanMoved<
+  Placed extends PartPlace & { readonly from: Tick; readonly offset?: PartOffsets },
+>(span: Placed, moves: Moves, from: Tick): Placed {
   const local = moves[noteRef(layerOf(span), span.from + from)]
   if (!local) return span
   const offset = movedParts(span.offset, local)
@@ -42,6 +44,9 @@ export function musicMoved(
     ...music,
     notes: music.notes.map((note) => noteMoved(note, moves, from)),
     ...(music.spans ? { spans: music.spans.map((span) => spanMoved(span, moves, from)) } : {}),
+    ...(music.suspensionsHeld
+      ? { suspensionsHeld: music.suspensionsHeld.map((each) => spanMoved(each, moves, from)) }
+      : {}),
     ...(music.pedal ? { pedal: music.pedal.map((event) => pedalMoved(event, moves, from)) } : {}),
   }
 }

@@ -10,6 +10,7 @@ import {
   verseText,
 } from '@/features/edit-score'
 import { allLocalesReady } from '@/shared/i18n'
+import { TICKS_PER_BEAT } from '@piano/music'
 import { elementIn } from '@piano/ui/lib'
 import '@/styles/index.css'
 import { FieldDocked } from './field-docked'
@@ -198,6 +199,19 @@ it('says that a dynamic it can’t read is not known, and keeps what was typed',
   await userEvent.keyboard('{Enter}')
   await expect.element(input).toHaveAttribute('aria-invalid', 'true')
   await expect.element(input).toHaveValue('xyz')
+})
+
+it('resolves a suspension on the last of the notes the field was opened on, and shows it back', async () => {
+  const { store, input } = await opened({ kind: 'figures', until: 3 * TICKS_PER_BEAT })
+  await userEvent.fill(input, '6, 4->3')
+  await userEvent.keyboard('{Enter}')
+  expect(store.getState().draft.hands.rh.map((n) => n.marks?.figures)).toEqual([
+    '6, 4->3 r=3',
+    undefined,
+    undefined,
+    undefined,
+  ])
+  await expect.element(input).toHaveValue('6, 4->3 r=3')
 })
 
 it('says that figures it can’t read are not known', async () => {

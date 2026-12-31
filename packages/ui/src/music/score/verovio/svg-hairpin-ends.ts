@@ -7,7 +7,7 @@ const pointsAcross = (hairpin: Element): readonly number[] =>
     numbers(line.getAttribute('points')).filter((_, at) => at % 2 === 0),
   )
 
-const firstEvent = (system: Element): number =>
+export const firstEvent = (system: Element): number =>
   Math.min(
     ...[...system.querySelectorAll('g.notehead use, g.rest use, g.mRest use')].flatMap((use) =>
       numbers(use.getAttribute('transform')).slice(0, 1),

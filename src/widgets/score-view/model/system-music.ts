@@ -21,7 +21,7 @@ import {
   startsRun,
   meterChangeAt,
 } from '@/entities/piece'
-import { draftPickup } from '@/features/edit-score'
+import { draftPickup, notesOf } from '@/features/edit-score'
 import {
   acrossOneSystem,
   barLabels,
@@ -61,12 +61,14 @@ import {
   staffOf,
   staffPlace,
   sungLines,
+  suspensionsOf,
   breakSystems,
   type StaffId,
   type BarsPerSystem,
   type SystemRoom,
   type TimedMusic,
   type TimedNote,
+  type PlacedSuspension,
 } from '@piano/music/notation'
 
 export interface SystemBars {
@@ -202,6 +204,25 @@ function sounding(
     }))
 }
 
+function heldSuspensions(
+  draft: Draft,
+  layers: readonly NoteLayer[],
+  from: Tick,
+  to: Tick,
+): PlacedSuspension[] {
+  const ended = layers.flatMap((layer) =>
+    notesOf(draft, layer)
+      .filter((n) => n.marks?.figures && n.startTick + n.durationTicks <= from)
+      .map((n) => ({ ...n, ...playedBy(layer) })),
+  )
+  const rests = draft.rests
+    .filter((rest) => layers.includes(rest.layer) && rest.marks.figures && rest.startTick < from)
+    .map((rest) => placedRest(rest))
+  return suspensionsOf({ notes: ended, rests })
+    .filter((each) => each.to >= from && each.to < to)
+    .map((each) => ({ ...each, from: each.from - from, to: each.to - from }))
+}
+
 const sungNote = (staff: StaffId, { lyrics, startTick }: DraftNote, from: Tick) => ({
   staff,
   ...(lyrics ? { lyrics } : {}),
@@ -291,6 +312,12 @@ export function systemMusic(
       )
       .map((span) => placedSpan(span, from))
   const spans = systemSpans(false)
+  const suspensionsHeld = heldSuspensions(
+    draft,
+    [...draft.staves.map((_, place) => singleStaff(place)), ...(piano ? HAND_IDS : [])],
+    from,
+    to,
+  )
   const sung = lyrics
     ? sungLines([
         ...draft.staves.flatMap(({ notes }, place) =>
@@ -388,6 +415,7 @@ export function systemMusic(
       ...(spans.length > 0 ? { spans } : {}),
       ...(ossiaSpans.length > 0 ? { ossiaSpans } : {}),
       ...(rests.length > 0 ? { rests } : {}),
+      ...(suspensionsHeld.length > 0 ? { suspensionsHeld } : {}),
       chords,
       ...(draft.staves.length > 0
         ? {

@@ -246,7 +246,7 @@ export type EditorAction =
     }
   | { readonly type: 'tempoFlag'; readonly flag: TempoFlag }
   | { readonly type: 'text'; readonly text: string; readonly runs?: readonly TextRun[] | null }
-  | { readonly type: 'figures'; readonly text: string }
+  | { readonly type: 'figures'; readonly text: string; readonly until?: Tick }
   | { readonly type: 'mode'; readonly mode: Exclude<EditMode, 'replace'> }
   | { readonly type: 'insert' }
   | { readonly type: 'insertScope'; readonly scope?: InsertScope }

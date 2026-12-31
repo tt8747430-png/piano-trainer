@@ -2,7 +2,9 @@ import { movedByHand } from './svg-dynamics-line'
 import { numbers } from './svg-glyphs'
 import { lettersIn } from './svg-letters'
 
-function lineEdges(system: Element): { readonly start: number; readonly end: number } | null {
+export function lineEdges(
+  system: Element,
+): { readonly start: number; readonly end: number } | null {
   const xs = [...system.querySelectorAll('g.measure > g.staff > path')].flatMap((line) =>
     numbers(line.getAttribute('d')).filter((_, at) => at % 2 === 0),
   )

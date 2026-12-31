@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import {
   caretLine,
+  chosenNotes,
   fieldClosedBy,
   sungFrom,
   type EditorStore,
@@ -11,7 +12,7 @@ import type { Tick } from '@piano/music'
 import type { SettingsStore } from '@/entities/settings'
 import { setPracticeToggle, setScoreView } from '@/features/preferences'
 
-const FROM_NOTE_TO_NOTE: ReadonlySet<SheetField['kind']> = new Set(['fingering', 'figures', 'text'])
+const FROM_NOTE_TO_NOTE: ReadonlySet<SheetField['kind']> = new Set(['fingering', 'text'])
 
 function show(settings: SettingsStore, kind: SheetField['kind']) {
   if (kind === 'chord') setScoreView(settings, { chordSymbols: true })
@@ -41,6 +42,15 @@ export function useOpenField(store: EditorStore, settings: SettingsStore) {
       } else if (next.kind === 'lyrics') {
         const sung = sungFrom(draft, caret, caretLine(draft, layer, voice)) ?? caret
         if (sung !== caret || selection) store.dispatch({ type: 'place', tick: sung, layer })
+      } else if (selection && next.kind === 'figures') {
+        const ticks = chosenNotes(state).map((n) => n.startTick)
+        const [first, last] = [Math.min(...ticks), Math.max(...ticks)]
+        if (first < last) {
+          store.dispatch({ type: 'place', tick: first, layer })
+          setField({ kind: 'figures', until: last })
+          return
+        }
+        store.dispatch({ type: 'deselect' })
       } else if (selection && FROM_NOTE_TO_NOTE.has(next.kind)) store.dispatch({ type: 'deselect' })
       setField(next)
     },

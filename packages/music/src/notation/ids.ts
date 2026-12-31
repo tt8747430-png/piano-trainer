@@ -1,4 +1,4 @@
-import { NOTE_VOICES, SIDE_PEDALS, type SidePedal } from '@piano/music'
+import { NOTE_VOICES, SIDE_PEDALS, type NoteVoice, type SidePedal } from '@piano/music'
 import { isStaffId, type ScoreVoice, type StaffId } from './types'
 
 export const layerNumber = (voice: ScoreVoice, index: number): number => voice.voice ?? index + 1
@@ -23,6 +23,24 @@ export const markOfId = (
   return isStaffId(staff) && kind !== undefined ? { staff, tick: Number(tick), kind } : null
 }
 export const spanKindId = (kind: string, to: number): string => `${kind}_${to}`
+
+export const suspendedRow = (row: number): string => `suspended-${row}`
+export const RESOLUTION = 'resolution'
+export const resolutionId = (
+  {
+    staff,
+    from,
+    to,
+    voice,
+  }: {
+    readonly staff: StaffId
+    readonly from: number
+    readonly to: number
+    readonly voice: NoteVoice
+  },
+  alone: boolean,
+): string => markId(staff, from, voice, alone ? 'figures' : spanKindId('figures', to))
+
 export const markIdsAt = (staff: StaffId, tick: number, kind: string, to?: number): string[] =>
   NOTE_VOICES.map((layer) =>
     markId(staff, tick, layer, to === undefined ? kind : spanKindId(kind, to)),

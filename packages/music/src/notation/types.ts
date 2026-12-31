@@ -23,6 +23,8 @@ import type {
   TimeSignature,
   TempoUnit,
   OtherVoice,
+  PartOffsets,
+  PartPlace,
   PlacedRest,
   PlacedSpan,
   Span,
@@ -58,6 +60,18 @@ export interface TimedNote {
   readonly courtesy?: Courtesy
 }
 
+interface Suspension {
+  readonly voice?: OtherVoice
+  readonly from: Tick
+  readonly to: Tick
+  readonly figures: string
+  readonly offset?: PartOffsets
+  readonly hidden?: true
+  readonly answer?: true
+}
+
+export type PlacedSuspension = Suspension & PartPlace
+
 export interface TimedMusic {
   readonly key: Key
   readonly meter: Meter
@@ -86,6 +100,7 @@ export interface TimedMusic {
   readonly spans?: readonly PlacedSpan[]
   readonly ossiaSpans?: readonly PlacedSpan[]
   readonly rests?: readonly PlacedRest[]
+  readonly suspensionsHeld?: readonly PlacedSuspension[]
   readonly chords: readonly {
     readonly startTick: Tick
     readonly symbol: string
@@ -259,6 +274,8 @@ export type Condensed = readonly (readonly SingleStaff[])[]
 
 export type ScoreSpan = Span & { readonly staff: StaffId; readonly pitch?: Midi }
 
+export type ScoreSuspension = Suspension & { readonly staff: StaffId }
+
 export interface Cue {
   readonly staff: SingleStaff
   readonly from: SingleStaff
@@ -334,6 +351,7 @@ export interface Score {
   readonly brackets?: readonly StaffBracket[]
   readonly spans?: readonly ScoreSpan[]
   readonly ossiaSpans?: readonly ScoreSpan[]
+  readonly suspensions?: readonly ScoreSuspension[]
   readonly answersHidden?: true
   readonly sungLines?: StaffSungLines
 }
