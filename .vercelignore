@@ -6,6 +6,7 @@
 /scripts/*
 !/scripts/content.mjs
 !/scripts/content/
+!/scripts/kit-options.ts
 /supabase
 /components.json
 /eslint.config.js
