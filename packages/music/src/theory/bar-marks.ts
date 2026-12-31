@@ -59,6 +59,7 @@ export interface BarMarks {
   readonly numberFrom?: number
   readonly barRepeat?: BarRepeat
   readonly multiRest?: number
+  readonly counted?: 'first' | 'next'
   readonly barFermata?: true
 }
 
@@ -73,6 +74,14 @@ export function rehearsalLetters(bars: readonly BarMarks[]): ReadonlyMap<number,
     if (bar.rehearsalMark) letters.set(index, rehearsalLetter(letters.size))
   })
   return letters
+}
+
+export function passageNumbers(bars: readonly BarMarks[]): ReadonlyMap<number, number> {
+  const numbers = new Map<number, number>()
+  bars.forEach(({ counted }, index) => {
+    if (counted) numbers.set(index, counted === 'first' ? 1 : (numbers.get(index - 1) ?? 0) + 1)
+  })
+  return numbers
 }
 
 export const BAR_REPEATS = [1, 2, 4] as const
@@ -105,6 +114,7 @@ const MARK_KEYS = [
   'numberFrom',
   'barRepeat',
   'multiRest',
+  'counted',
   'barFermata',
 ] as const satisfies readonly (keyof BarMarks)[]
 

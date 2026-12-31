@@ -40,7 +40,13 @@ export const BARLINE_CHOICES = [
 export const ENDING_CHOICES = ['ending1', 'ending2', 'ending3', 'ending4'] as const
 export const JUMP_CHOICES = [...JUMPS, 'toCoda'] as const
 export const JUMP_PLACE_CHOICES = ['segno', 'coda', 'fine'] as const
-export const REPEAT_BAR_CHOICES = ['barRepeat1', 'barRepeat2', 'barRepeat4', 'multiRest'] as const
+export const REPEAT_BAR_CHOICES = [
+  'barRepeat1',
+  'barRepeat2',
+  'barRepeat4',
+  'multiRest',
+  'counted',
+] as const
 export type BarMarkChoice =
   | (
       | typeof BARLINE_CHOICES
@@ -140,6 +146,7 @@ export function markBars(
       turnsOn,
     )
   if (choice === 'multiRest') return multiRest(draft, { from, to })
+  if (choice === 'counted') return countedBars(draft, { from, to }, turnsOn)
   const barline = BARLINE_OF[choice]
   const ending = ENDING_OF[choice]
   if (choice === 'movement') return editMovements(draft, { kind: 'split', bar: from })
@@ -266,6 +273,16 @@ function barRepeat(
     repeated = withBar(repeated, index, (bar) => withMark(bar, 'barRepeat', length))
   }
   return repeated
+}
+
+function countedBars(draft: Draft, { from, to }: BarRange, turnsOn?: boolean): Draft {
+  const on = turnsOn ?? !barMarkOn(draft, from, 'counted')
+  let counted = draft
+  for (let index = from; index <= to; index += 1)
+    counted = withBar(counted, index, (bar) =>
+      withMark(bar, 'counted', on ? (index === from ? 'first' : 'next') : undefined),
+    )
+  return counted
 }
 
 const restCount = (count: number) => (count > 1 ? count : undefined)

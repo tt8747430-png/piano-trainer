@@ -70,6 +70,7 @@ export function writeBar(bar: ChartBar, meter: Meter): string {
     ...(bar.coda ? ['Coda'] : []),
     ...(bar.repeatStart ? ['|:'] : []),
     ...(bar.barRepeat ? ['%'.repeat(bar.barRepeat)] : []),
+    ...(bar.counted ? [bar.counted === 'first' ? 'Count1' : 'Count'] : []),
     ...(bar.multiRest ? [`Rest${bar.multiRest}`] : []),
     ...(bar.ending ? [`[${endingToken(bar)}`] : []),
     chords,

@@ -1,7 +1,7 @@
 import { drawStemlets, featherBeams, liftBeams, liftTies } from './svg-beams'
 import { markPitchClasses, nameHeads } from './svg-note-names'
 import { writtenNotes } from './written-notes'
-import { frameBarNumbers, liftBarNumbers } from './svg-bar-numbers'
+import { frameBarNumbers, liftBarNumbers, placePassageNumbers } from './svg-bar-numbers'
 import { alignPedalMarks } from './svg-pedal-line'
 import { alignChordSymbols } from './svg-chord-align'
 import { alignDynamicsLines } from './svg-dynamics-line'
@@ -242,6 +242,7 @@ function finishMusic(
   featherBeams(element)
   liftBeams(element)
   liftTies(element)
+  placePassageNumbers(element)
   placeBarMarks(element, score.measures)
   alignChordSymbols(element, style?.chordAlign)
   dropHairpinStubs(element)

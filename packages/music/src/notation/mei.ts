@@ -48,6 +48,7 @@ import {
   printedParts,
   lookedSymbol,
   rehearsalLetters,
+  passageNumbers,
   type Notehead,
   type QuarterTone,
   type Microtone,
@@ -788,6 +789,7 @@ class Writer {
   private readonly tieStarts = new Map<string, number>()
   private ossiaOnly = false
   private readonly rehearsals: ReadonlyMap<number, string>
+  private readonly passages: ReadonlyMap<number, number>
   private index = 0
   private stamp: (tick: number) => number = () => 1
   private ossiaWriter: Writer | null = null
@@ -811,6 +813,7 @@ class Writer {
     this.staves = staves
     this.options = options
     this.rehearsals = rehearsalLetters(score.measures)
+    this.passages = passageNumbers(score.measures)
     const layers = options.styles ?? []
     this.looks = {
       tempo: paragraphLook('paragraph.tempo', layers),
@@ -962,6 +965,11 @@ class Writer {
     if (measure.coda)
       controls.push(
         `<dir xml:id="${barMarkId(index, 'coda')}" staff="${top}" tstamp="1" place="above">𝄌</dir>`,
+      )
+    const passage = this.passages.get(index)
+    if (passage !== undefined)
+      controls.push(
+        `<dir xml:id="${barMarkId(index, 'counted')}" staff="${top}" tstamp="${(1 + end) / 2}" place="above"><rend halign="center" fontsize="small">${passage}</rend></dir>`,
       )
     const ending = (kind: BarMarkKind, text: string) =>
       `<dir xml:id="${barMarkId(index, kind)}" staff="${top}" tstamp="${end - 0.01}" place="above"><rend halign="right" fontstyle="italic">${text}</rend></dir>`

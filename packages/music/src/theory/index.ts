@@ -518,6 +518,7 @@ export {
 export {
   BAR_REPEATS,
   rehearsalLetters,
+  passageNumbers,
   barMarksOf,
   endingLabel,
   endingList,

@@ -52,6 +52,8 @@ export const START_TOKENS: Readonly<Record<string, BarMarks>> = {
   Coda: { coda: true },
   [FRAME_BREAK_TOKEN]: { frameBreak: true },
   Uncounted: { uncounted: true },
+  Count1: { counted: 'first' },
+  Count: { counted: 'next' },
   '%': { barRepeat: 1 },
   '%%': { barRepeat: 2 },
   '%%%%': { barRepeat: 4 },

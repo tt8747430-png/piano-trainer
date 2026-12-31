@@ -14,6 +14,7 @@ import {
   meterSymbol,
   parseChordSymbol,
   rehearsalLetters,
+  passageNumbers,
   tempoMark,
   tempoOfMark,
   beatUnit,
@@ -94,6 +95,7 @@ import {
   APP_FIELD,
   ARTICULATION_XML,
   CURVED_ARPEGGIO,
+  COUNTED_BAR,
   WEIGHTED_LINES,
   CAESURA_XML,
   BREATH_XML,
@@ -625,6 +627,7 @@ class PartWriter {
   private sung: string | undefined
   private readonly divisions: number
   private readonly rehearsals: ReadonlyMap<number, string>
+  private readonly passages: ReadonlyMap<number, number>
   private readonly times: readonly TimeSignature[]
   private readonly hiddenTimes: readonly boolean[]
 
@@ -642,6 +645,7 @@ class PartWriter {
     this.options = options
     this.divisions = ticksOf({ value: 4, dots: 0 }, score.meter)
     this.rehearsals = rehearsalLetters(score.measures)
+    this.passages = passageNumbers(score.measures)
     this.times = writtenTimes(score.measures)
     this.hiddenTimes = timeHiddenFrom(score)
     this.edges = spanEdges(score, part.staves)
@@ -921,6 +925,9 @@ class PartWriter {
     if (heading) out.push(direction('above', text('rehearsal', heading.text)))
     const letter = this.rehearsals.get(index)
     if (letter) out.push(direction('above', tag('rehearsal', { enclosure: 'square' }, letter)))
+    const passage = this.passages.get(index)
+    if (passage !== undefined)
+      out.push(direction('above', text('other-direction', `${COUNTED_BAR}${passage}`)))
     if (measure.tempo !== undefined)
       out.push(
         this.tempo(measure.tempo, {

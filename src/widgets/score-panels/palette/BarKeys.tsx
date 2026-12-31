@@ -251,7 +251,24 @@ function BarNumberKey() {
 function RepeatBarSign({ choice }: { choice: BarMarkChoice }) {
   return (
     <svg aria-hidden viewBox="0 0 24 24" fill="currentColor" className="size-6">
-      {choice === 'multiRest' ? (
+      {choice === 'counted' ? (
+        <>
+          <rect x="3" y="13" width="1.5" height="8" />
+          <rect x="11.25" y="13" width="1.5" height="8" />
+          <rect x="19.5" y="13" width="1.5" height="8" />
+          {[1, 2].map((number) => (
+            <text
+              key={number}
+              x={number * 8}
+              y="10.5"
+              textAnchor="middle"
+              className="font-score text-[9px]"
+            >
+              {number}
+            </text>
+          ))}
+        </>
+      ) : choice === 'multiRest' ? (
         <>
           <rect x="5" y="10.5" width="14" height="4" />
           <rect x="4" y="7.5" width="1.5" height="10" />

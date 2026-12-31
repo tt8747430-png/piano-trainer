@@ -121,6 +121,7 @@ import {
   APP_FIELD,
   ARTICULATION_OF,
   CURVED_ARPEGGIO,
+  COUNTED_BAR,
   WEIGHTED_LINES,
   CAESURA_OF,
   BREATH_OF,
@@ -1759,6 +1760,10 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
             })
           break
         }
+        case 'other-direction':
+          if (textOf(child).startsWith(COUNTED_BAR))
+            read.bar({ counted: textOf(child) === `${COUNTED_BAR}1` ? 'first' : 'next' })
+          break
         case 'rehearsal':
           read.rehearsal(textOf(child))
           break

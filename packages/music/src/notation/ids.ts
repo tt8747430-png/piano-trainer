@@ -36,6 +36,7 @@ export const BAR_MARK_KINDS = [
   'ending',
   'barRepeat',
   'multiRest',
+  'counted',
   'tempo',
 ] as const
 export type BarMarkKind = (typeof BAR_MARK_KINDS)[number]

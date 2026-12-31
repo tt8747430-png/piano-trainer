@@ -45,6 +45,7 @@ const startsAnew = (measure: Measure, before: Measure) =>
   measure.heading !== undefined ||
   measure.barRepeat !== undefined ||
   measure.multiRest !== undefined ||
+  measure.counted !== undefined ||
   !inOneKey(measure.key, before.key) ||
   JSON.stringify(measure.clefs) !== JSON.stringify(before.clefs) ||
   JSON.stringify(measure.transpositions) !== JSON.stringify(before.transpositions) ||

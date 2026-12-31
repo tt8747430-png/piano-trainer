@@ -401,7 +401,8 @@
     "heavyDouble": "Thick double barline",
     "tick": "Tick barline",
     "short": "Short barline",
-    "invisible": "Invisible barline"
+    "invisible": "Invisible barline",
+    "counted": "Number these bars 1, 2, 3…"
   },
   "jumpMeaning": {
     "toCoda": "Jump to the coda",
@@ -552,7 +553,12 @@
       "add": "Cue {{name}}",
       "remove": "Remove the cue: {{name}}, {{bars}}",
       "sounds": "Another voice in small notes where this part rests. Now chosen: {{bars}}, where it plays.",
-      "none": "A cue needs another player with one staff."
+      "none": "A cue needs another player with one staff.",
+      "suggested": "Suggested cues",
+      "wait": "Rest of at least (s)",
+      "fromRehearsal": "Count from the last rehearsal mark",
+      "after": "After {{seconds}} s of rest",
+      "noneSuggested": "No other entry needs a cue after a rest this long."
     },
     "condensingGroups": "Condensing groups",
     "noCondensingGroups": "No players to condense: a choir’s Soprano and Alto, or Tenor and Bass, are condensed in pairs.",
@@ -1817,7 +1823,8 @@
       "ending": "Ending",
       "barRepeat": "Bar repeat",
       "multiRest": "Multi-bar rest",
-      "tempo": "Tempo change"
+      "tempo": "Tempo change",
+      "counted": "Number in a passage"
     },
     "placeAt": "Bar {{bar}}, beat {{beat}}",
     "markAt": "{{mark}}, bar {{bar}}",
