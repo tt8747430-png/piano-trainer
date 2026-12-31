@@ -154,7 +154,7 @@ export function VersionsPanel({
         </RadioGroup>
         {reach ? (
           <p className="flex gap-2 px-3 text-sm text-pretty text-muted-foreground">
-            <Hand aria-hidden className="mt-0.5 size-4 shrink-0" />
+            <Hand aria-hidden className="mt-1 size-4 shrink-0" />
             {reach.count === 0
               ? t('versions.reachAll')
               : t('versions.reach', { count: reach.count, bar: reach.bar })}
