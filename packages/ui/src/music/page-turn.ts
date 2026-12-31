@@ -20,28 +20,14 @@ const LARGEST = 0.6
 const SMALLEST = 0.35
 export const STRIP_PAD = 8
 
-export type StripPlace = 'foot' | 'head'
-
-interface NextLineStrip {
-  readonly at: StripPlace
-  readonly scale: number
-}
-
 interface Ahead {
   readonly by: number
-  readonly strip: NextLineStrip | null
+  readonly scale: number | null
 }
 
-function stripBeside(here: Span, tall: number, view: Span): NextLineStrip | null {
-  const rooms = [
-    { at: 'foot', room: view.bottom - here.bottom },
-    { at: 'head', room: here.top - view.top },
-  ] as const
-  for (const { at, room } of rooms) {
-    const scale = Math.min(LARGEST, (room - 2 * STRIP_PAD) / tall)
-    if (scale >= SMALLEST) return { at, scale }
-  }
-  return null
+function scaleUnder(here: Span, tall: number, view: Span): number | null {
+  const scale = Math.min(LARGEST, (view.bottom - here.bottom - 2 * STRIP_PAD) / tall)
+  return scale >= SMALLEST ? scale : null
 }
 
 export function aheadOf({
@@ -55,16 +41,16 @@ export function aheadOf({
   readonly view: Span
   readonly room: { readonly up: number; readonly down: number }
 }): Ahead {
-  if (inSight(next, view) || !mostlyInSight(here, view)) return { by: 0, strip: null }
+  if (inSight(next, view) || !mostlyInSight(here, view)) return { by: 0, scale: null }
   const moved = (line: Span, by: number): Span => ({ top: line.top - by, bottom: line.bottom - by })
   const toTop = (line: Span) =>
     Math.max(-room.up, Math.min(room.down, line.top - view.top - TURN_ROOM))
   const both = toTop(next.top < here.top ? next : here)
   if (inSight(moved(here, both), view) && inSight(moved(next, both), view))
-    return { by: both, strip: null }
+    return { by: both, scale: null }
   const alone = toTop(here)
   const by = Math.abs(alone) > HAIR && inSight(moved(here, alone), view) ? alone : 0
-  return { by, strip: stripBeside(moved(here, by), next.bottom - next.top, view) }
+  return { by, scale: scaleUnder(moved(here, by), next.bottom - next.top, view) }
 }
 
 export interface PageTurner {

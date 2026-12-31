@@ -1,15 +1,7 @@
 import { SLOT_HOOK } from '../lib/dom-hooks'
 import { REDUCED_MOTION } from '../lib/use-media-query'
-import {
-  aheadOf,
-  STRIP_PAD,
-  TURN_ROOM,
-  type PageFollowing,
-  type PageTurner,
-  type StripPlace,
-} from './page-turn'
+import { aheadOf, STRIP_PAD, TURN_ROOM, type PageFollowing, type PageTurner } from './page-turn'
 
-const ENTERS_FROM: Readonly<Record<StripPlace, string>> = { foot: '0 100%', head: '0 -100%' }
 const SCROLL_MS = 450
 const KEPT_UNTIL = 1 / 3
 const NO_ROOM = { up: 0, down: 0 }
@@ -101,7 +93,7 @@ export function createPageTurner(
     return { top: box.top, bottom: box.bottom - under, left: box.left, right: box.right }
   }
   const roomToMove = () => {
-    if (follow !== 'turn') return NO_ROOM
+    if (follow === 'still') return NO_ROOM
     if (move) return { up: Infinity, down: Infinity }
     return {
       up: view.scrollTop,
@@ -109,7 +101,7 @@ export function createPageTurner(
     }
   }
 
-  const show = (next: HTMLElement, at: StripPlace, scale: number) => {
+  const show = (next: HTMLElement, scale: number) => {
     const box = seen()
     const line = next.getBoundingClientRect()
     const page = next.closest(SLOT_HOOK.is('sheet-page'))?.getBoundingClientRect() ?? box
@@ -120,7 +112,6 @@ export function createPageTurner(
       width: `${Math.min(page.right, box.right) - left}px`,
       height: `${box.bottom - box.top}px`,
     })
-    strip.dataset['at'] = at
     const drawn = drawnSpan(next)
     strip.style.height = `${(drawn.bottom - drawn.top) * scale + 2 * STRIP_PAD}px`
     const picture = pictureOf(next)
@@ -135,7 +126,7 @@ export function createPageTurner(
     })
     stage.replaceChildren(picture)
     layer.hidden = false
-    strip.animate([{ translate: ENTERS_FROM[at] }, { translate: '0 0' }], timing(strip))
+    strip.animate([{ translate: '0 100%' }, { translate: '0 0' }], timing(strip))
   }
 
   const prepare = (line: HTMLElement, next: HTMLElement) => {
@@ -144,17 +135,16 @@ export function createPageTurner(
     if (!nextLine) return
     const look = () => {
       if (!line.isConnected || !next.isConnected) return
-      const { by, strip: beside } = aheadOf({
+      const { by, scale } = aheadOf({
         here: drawnSpan(line),
         next: drawnSpan(next),
         view: seen(),
         room: roomToMove(),
       })
       if (by !== 0) glide(line, by)
-      if (!beside) return
-      const { at, scale } = beside
-      if (by === 0) show(next, at, scale)
-      else timer = window.setTimeout(() => next.isConnected && show(next, at, scale), SCROLL_MS)
+      if (scale === null) return
+      if (by === 0) show(next, scale)
+      else timer = window.setTimeout(() => next.isConnected && show(next, scale), SCROLL_MS)
     }
     const wait = movedAt + SCROLL_MS - performance.now()
     if (wait > 0) timer = window.setTimeout(look, wait)

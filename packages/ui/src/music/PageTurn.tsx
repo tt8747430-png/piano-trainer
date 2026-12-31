@@ -53,7 +53,7 @@ export function PageTurn({
       >
         <div
           ref={strip}
-          className="absolute inset-x-0 overflow-clip bg-card text-foreground data-[at=foot]:bottom-0 data-[at=foot]:line-t data-[at=head]:top-0 data-[at=head]:line-b"
+          className="absolute inset-x-0 overflow-clip bg-card text-foreground bottom-0 line-t"
         >
           <div ref={stage} />
           <span className="absolute top-2 right-3 rounded-control bg-muted px-2 py-1 text-sm font-medium text-foreground">
