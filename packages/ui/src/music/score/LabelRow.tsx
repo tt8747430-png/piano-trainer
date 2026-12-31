@@ -116,7 +116,7 @@ const DIGIT_EMS = 0.55
 const FRAMED_EMS = 1.4
 
 const CapoSymbol = ({ symbol, look }: { symbol: string; look?: ChordLook | undefined }) => (
-  <i data-slot="capo-chord">
+  <i data-slot="capo-chord" className="[font-synthesis-style:none]">
     <RowSymbol symbol={symbol} look={look} />
   </i>
 )
