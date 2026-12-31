@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react'
-import { ownChoice, useStaffNames } from '@/entities/piece'
+import { ownChoice, useStaffNames, type LayoutRef } from '@/entities/piece'
 import { selectScoreView, useSettings } from '@/entities/settings'
 import type { BarRange } from '@/features/playback'
 import type { PracticePlayer } from '@/widgets/player'
@@ -45,7 +45,7 @@ export function PlayerScore({
   player: PracticePlayer
   recording: boolean
   marked: MarkedScore
-  after: ((view: SheetViewChoice) => ReactNode) | undefined
+  after: ((view: SheetViewChoice, layout: LayoutRef) => ReactNode) | undefined
 }) {
   const { practice } = player
   const { playing, beatGroup } = practice.state
@@ -81,7 +81,7 @@ export function PlayerScore({
     <ScoreLayouts
       layouts={score?.layouts}
       format={score?.format}
-      sheet={(format, laidOut) => (
+      sheet={(format, laidOut, layout) => (
         <ScoreLayoutShown layout={format} notation={score?.notation} styles={score?.styles}>
           <PlayableScore
             view={view}
@@ -103,7 +103,7 @@ export function PlayerScore({
               shown: annotating,
               recording,
             }}
-            after={after?.(view)}
+            after={after?.(view, layout)}
             loop={player.loop}
             washed={washed}
             weak={playing ? undefined : weak}

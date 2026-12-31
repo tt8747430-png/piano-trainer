@@ -337,11 +337,12 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
         }
         after={
           several
-            ? (view) => (
+            ? (view, layout) => (
                 <OtherMovements
                   piece={several}
                   choiceOf={inThisKey}
                   view={view}
+                  layout={layout}
                   onOpen={movements.open}
                 />
               )

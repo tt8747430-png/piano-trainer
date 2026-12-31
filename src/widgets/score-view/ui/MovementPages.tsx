@@ -11,12 +11,12 @@ import { useLaidOut } from './use-laid-out'
 
 export function MovementPages({
   movement: { piece, performance },
-  layout = 'score',
+  layout,
   credits,
   ...pages
 }: {
   movement: PlayedMovement
-  layout?: LayoutRef
+  layout: LayoutRef
   credits?: SheetHeader | undefined
 } & Pick<
   EngravedPagesProps,

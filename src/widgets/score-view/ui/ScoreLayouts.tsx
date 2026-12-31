@@ -28,7 +28,11 @@ export interface SheetLayouts {
   readonly galley?: ReactNode
 }
 
-type Sheet = (format: LayoutFormat | undefined, laidOut: NotationLayout) => ReactNode
+type Sheet = (
+  format: LayoutFormat | undefined,
+  laidOut: NotationLayout,
+  layout: LayoutRef,
+) => ReactNode
 
 function Beside({
   layouts,
@@ -64,7 +68,7 @@ function Beside({
           />
         </ButtonPlaceContext>
       </header>
-      <div className="relative min-h-0 flex-1">{sheet(laid.format, laid.laidOut)}</div>
+      <div className="relative min-h-0 flex-1">{sheet(laid.format, laid.laidOut, beside)}</div>
     </section>
   )
 }
@@ -81,7 +85,7 @@ export function ScoreLayouts({
   format: LayoutFormat | undefined
   sheet: Sheet
 }) {
-  return layouts ? <Laid layouts={layouts} sheet={sheet} /> : sheet(format, WHOLE)
+  return layouts ? <Laid layouts={layouts} sheet={sheet} /> : sheet(format, WHOLE, 'score')
 }
 
 function Laid({ layouts, sheet }: { layouts: SheetLayouts; sheet: Sheet }) {
@@ -91,7 +95,7 @@ function Laid({ layouts, sheet }: { layouts: SheetLayouts; sheet: Sheet }) {
   const { width } = useElementSize(room)
   const main = useLaidOut(layouts.music, layouts.main)
   const { beside, music, voices } = layouts
-  const mainSheet = layouts.galley ?? sheet(main.format, main.laidOut)
+  const mainSheet = layouts.galley ?? sheet(main.format, main.laidOut, layouts.main)
   const choosing =
     (playersOf(music).length > 1 && !onSide) ||
     openTabs(layouts.tabs?.saved ?? [], viewRefs(music, voices), layouts.main).length > 1

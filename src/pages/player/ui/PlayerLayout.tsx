@@ -48,6 +48,7 @@ import { Rail, RailPanel, ViewIcon } from '@piano/ui'
 import { cn, LAPTOP, useCapWords, useMediaQuery, useShortcuts } from '@piano/ui/lib'
 import { CountInBeat, RunSummary, useSongRun } from '@piano/ui/music'
 import type { PlayerPanel } from '../model/player-search'
+import type { LayoutRef } from '@/entities/piece'
 import type { PrintedSong } from '../model/printed-song'
 import { usePaceChoices } from '../model/use-pace-choices'
 import { usePlayedRun } from '../model/use-played-run'
@@ -103,7 +104,7 @@ export function PlayerLayout({
   }
   marked: MarkedScore
   annotating: ReactNode
-  after: ((view: SheetViewChoice) => ReactNode) | undefined
+  after: ((view: SheetViewChoice, layout: LayoutRef) => ReactNode) | undefined
   bestBefore: number | null
   onClose: () => void
 }) {

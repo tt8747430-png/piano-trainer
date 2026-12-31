@@ -11,6 +11,7 @@ import {
   type ChartPiece,
   type FlowCast,
   type FlowId,
+  type LayoutRef,
   type PracticeChoice,
 } from '@/entities/piece'
 import { MovementPages, type SheetViewChoice } from '@/widgets/score-view'
@@ -24,30 +25,34 @@ function PagesOf({
   choiceOf,
   name,
   view,
+  layout,
 }: {
   piece: ChartPiece
   id: FlowId
   choiceOf: ChoiceOf
   name: string
   view: SheetViewChoice
+  layout: LayoutRef
 }) {
   const patterns = usePatternsRepository()
   const movement = useMemo(() => {
     const focused = focusPiece(piece, id)
     return { piece: focused, performance: arrangePiece(focused, choiceOf(focused), patterns) }
   }, [piece, id, choiceOf, patterns])
-  return <MovementPages movement={movement} title={name} view={view} />
+  return <MovementPages movement={movement} title={name} view={view} layout={layout} />
 }
 
 export function OtherMovements({
   piece,
   choiceOf,
   view,
+  layout,
   onOpen,
 }: {
   piece: ChartPiece
   choiceOf: ChoiceOf
   view: SheetViewChoice
+  layout: LayoutRef
   onOpen: (id: FlowId) => void
 }) {
   const { t } = useTranslation('player')
@@ -65,7 +70,14 @@ export function OtherMovements({
   )
   const pages = ({ id }: FlowCast) =>
     view.layout === 'page' ? (
-      <PagesOf piece={piece} id={id} choiceOf={choiceOf} name={nameOf(id)} view={view} />
+      <PagesOf
+        piece={piece}
+        id={id}
+        choiceOf={choiceOf}
+        name={nameOf(id)}
+        view={view}
+        layout={layout}
+      />
     ) : null
   return (
     <div className="flex flex-col items-center gap-8">
