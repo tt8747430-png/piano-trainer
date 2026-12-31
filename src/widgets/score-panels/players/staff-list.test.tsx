@@ -8,14 +8,13 @@ import { StaffList, type StaffRow } from './StaffList'
 
 await allLocalesReady()
 
-const NAMES = ['Voice', 'Violin', 'Cello'] as const
+const NAMES = ['Voice', 'Violin', 'Cello', 'Piano'] as const
 
-function row(name: string, movable = true): StaffRow {
+function row(name: string): StaffRow {
   return {
     key: name.toLowerCase(),
     name,
     glyph: 'staff',
-    movable,
     solo: false,
     shown: true,
     onSolo: () => {},
@@ -26,7 +25,7 @@ function row(name: string, movable = true): StaffRow {
 
 function Staves({ saved }: { saved: string[][] }) {
   const [order, setOrder] = useState<readonly string[]>(NAMES)
-  const rows = [...order.map((name) => row(name)), row('Piano', false)]
+  const rows = order.map((name) => row(name))
   return (
     <StaffList
       label="Instruments"
@@ -74,14 +73,8 @@ afterEach(async () => {
 })
 
 describe('StaffList', () => {
-  it('shows no handle where only one staff could move', async () => {
-    render(
-      <StaffList
-        label="Instruments"
-        rows={[row('Voice'), row('Piano', false)]}
-        onMove={() => {}}
-      />,
-    )
+  it('shows no handle beside a lone staff', async () => {
+    render(<StaffList label="Instruments" rows={[row('Voice')]} onMove={() => {}} />)
     await expect.element(page.getByText('Voice', { exact: true })).toBeVisible()
     expect(page.getByRole('button', { name: /^Move/ }).query()).toBeNull()
   })
@@ -101,8 +94,8 @@ describe('StaffList', () => {
     await press('[Space]')
 
     await expect.poll(shownOrder).toEqual(['Violin', 'Cello', 'Voice', 'Piano'])
-    expect(saved).toEqual([['violin', 'cello', 'voice']])
-    await expect.poll(announced).toBe('Voice put down at place 3 of 3.')
+    expect(saved).toEqual([['violin', 'cello', 'voice', 'piano']])
+    await expect.poll(announced).toBe('Voice put down at place 3 of 4.')
   })
 
   it('shows the new order when a row takes the key of its new place', async () => {
@@ -113,7 +106,7 @@ describe('StaffList', () => {
     await press('[Space]')
     await press('[ArrowDown]')
     await press('[Space]')
-    await expect.poll(shownOrder).toEqual(['Violin', 'Voice', 'Cello'])
+    await expect.poll(shownOrder).toEqual(['Violin', 'Voice', 'Cello', 'Piano'])
   })
 
   it('leaves the order when the drag is cancelled with Escape', async () => {
@@ -125,7 +118,7 @@ describe('StaffList', () => {
 
     await press('[Space]')
     await press('[ArrowDown]')
-    await expect.poll(announced).toBe('Voice is at place 2 of 3.')
+    await expect.poll(announced).toBe('Voice is at place 2 of 4.')
     await press('[Escape]')
 
     await expect.poll(announced).toBe('Voice put back.')
@@ -146,7 +139,7 @@ describe('StaffList', () => {
     await press('[ArrowDown]')
     await press('[Enter]')
 
-    await expect.poll(announced).toBe('Voice: теперь на\u00a0месте 2 из\u00a03.')
-    expect(saved).toEqual([['violin', 'voice', 'cello']])
+    await expect.poll(announced).toBe('Voice: теперь на\u00a0месте 2 из\u00a04.')
+    expect(saved).toEqual([['violin', 'voice', 'cello', 'piano']])
   })
 })

@@ -1,16 +1,18 @@
-import { singleStaff } from '@piano/music/notation'
-import { type Layer, type NoteLayer } from '@/entities/piece'
+import { isSingleStaff, stavesInOrder } from '@piano/music/notation'
+import { staffLayer, type Layer, type NoteLayer } from '@/entities/piece'
 
-interface Rows {
+export interface Rows {
   readonly staves: readonly unknown[]
   readonly leadSheet: boolean
+  readonly pianoAt?: number | undefined
 }
 
 export function shownRows(draft: Rows): Layer[] {
   return [
     'chords',
-    ...draft.staves.map((_, place) => singleStaff(place)),
-    ...(draft.leadSheet ? [] : (['rh', 'lh'] as const)),
+    ...stavesInOrder(draft.staves.length, draft.pianoAt)
+      .filter((staff) => isSingleStaff(staff) || !draft.leadSheet)
+      .map(staffLayer),
   ]
 }
 

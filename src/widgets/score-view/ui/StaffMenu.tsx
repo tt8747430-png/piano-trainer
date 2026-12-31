@@ -28,8 +28,9 @@ export function StaffMenu({
   const heads = useStaffHeads()
   const layerName = useLayerName(heads)
   const leadSheet = useEditorState((state) => state.draft.leadSheet)
+  const pianoAt = useEditorState((state) => state.draft.pianoAt) ?? heads.length
   const inSight = rowsInSight(
-    { staves: heads, leadSheet },
+    { staves: heads, leadSheet, pianoAt },
     { chordSymbols: false, hidden: EVERY_STAFF },
   )
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null)
@@ -46,7 +47,13 @@ export function StaffMenu({
             key: 'add',
             label: t('printed.addStaffOver'),
             icon: ArrowUpToLine,
-            onSelect: () => dispatch({ type: 'addStaff', place: heads.length }),
+            onSelect: () => dispatch({ type: 'addStaff', place: pianoAt }),
+          },
+          {
+            key: 'under',
+            label: t('printed.addStaffUnder'),
+            icon: ArrowDownToLine,
+            onSelect: () => dispatch({ type: 'addStaff', place: pianoAt, belowPiano: true }),
           },
           {
             key: 'hide',
@@ -59,6 +66,7 @@ export function StaffMenu({
       />
     )
   const place = staffPlace(staves)
+  const side = place >= pianoAt ? { belowPiano: true as const } : {}
   return (
     <>
       <ActionMenu
@@ -76,13 +84,13 @@ export function StaffMenu({
             key: 'over',
             label: t('printed.addStaffOver'),
             icon: ArrowUpToLine,
-            onSelect: () => dispatch({ type: 'addStaff', place }),
+            onSelect: () => dispatch({ type: 'addStaff', place, ...side }),
           },
           {
             key: 'under',
             label: t('printed.addStaffUnder'),
             icon: ArrowDownToLine,
-            onSelect: () => dispatch({ type: 'addStaff', place: place + 1 }),
+            onSelect: () => dispatch({ type: 'addStaff', place: place + 1, ...side }),
           },
           ...(leadSheet
             ? [

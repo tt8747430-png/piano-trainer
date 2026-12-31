@@ -1,4 +1,4 @@
-import { shownRows } from './rows'
+import { shownRows, type Rows } from './rows'
 import { layerStaff, type Layer, type NoteLayer } from '@/entities/piece'
 import type { StaffId } from '@piano/music/notation'
 
@@ -9,10 +9,7 @@ interface Shown {
 
 export const EVERY_STAFF: readonly StaffId[] = []
 
-export function rowsInSight(
-  draft: { readonly staves: readonly unknown[]; readonly leadSheet: boolean },
-  view: Shown,
-): Layer[] {
+export function rowsInSight(draft: Rows, view: Shown): Layer[] {
   const rows = shownRows(draft)
   const staves = rows.filter((row): row is NoteLayer => row !== 'chords')
   const kept = staves.filter((row) => !view.hidden.includes(layerStaff(row)))

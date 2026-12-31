@@ -60,11 +60,13 @@ export function voicesByStaff(
 export function useScoreTracks({
   staves,
   piano,
+  pianoAt = staves.length,
   recording,
   notes,
 }: {
   staves: readonly { readonly name?: StaffName; readonly clef: Clef }[]
   piano: boolean
+  pianoAt?: number | undefined
   recording: boolean
   notes: readonly PlayedNote[]
 }): readonly ScoreTrack[] {
@@ -74,15 +76,16 @@ export function useScoreTracks({
   const clefs = useSameWhileEqual(staves.map(({ clef }) => clef))
   const voices = useMemo(() => voicesByStaff(notes), [notes])
   const heard = useMemo(() => pianoStavesHeard(notes, piano), [notes, piano])
-  return useMemo(
-    () => [
-      ...clefs.map((clef, place) => ({
-        id: singleStaff(place),
-        label: title(names[place], place),
-        clef,
-        drawn: true,
-        ...withVoices(voices, singleStaff(place)),
-      })),
+  return useMemo(() => {
+    const single = clefs.map((clef, place) => ({
+      id: singleStaff(place),
+      label: title(names[place], place),
+      clef,
+      drawn: true,
+      ...withVoices(voices, singleStaff(place)),
+    }))
+    return [
+      ...single.slice(0, pianoAt),
       ...PIANO_STAVES.filter(({ id }) => heard.includes(id)).map(({ id, name }) => ({
         id,
         label: t(`music:view.${name}`),
@@ -90,10 +93,10 @@ export function useScoreTracks({
         drawn: piano,
         ...withVoices(voices, id),
       })),
+      ...single.slice(pianoAt),
       ...(recording
         ? [{ id: 'recording' as const, label: t('player:sound.recording'), drawn: false }]
         : []),
-    ],
-    [clefs, names, title, t, piano, recording, voices, heard],
-  )
+    ]
+  }, [clefs, names, title, t, piano, pianoAt, recording, voices, heard])
 }

@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: area 4: score editor walk, rest of the phone
-- Reached: phone: Players, Layout, Versions, Export pages and Share link checked in Russian dark; next their row menus, rest of Layout, Proofreading
+- Item: [main-piano-last]
+- Reached: first full pass of the eight areas reported to the owner; now reading players.ts and notate.ts for [main-piano-last]
 - Checklist: Recover, space, polish the whole app
-- Steps: Recover every forgotten ask (100%); Fix the spacing everywhere (100%); Make components consistent (90%); Check interactions and motion (85%); Reduce and correct the colours (95%); Settle type, hierarchy and words (95%); Critique and audit again (92%); Show the results, then loop on (50%)
+- Steps: Recover every forgotten ask (100%); Fix the spacing everywhere (100%); Make components consistent (90%); Check interactions and motion (85%); Reduce and correct the colours (95%); Settle type, hierarchy and words (95%); Critique and audit again (92%); Show the results, then loop on (73%)
 
 ## The owner's asks, verbatim (open)
 
@@ -322,6 +322,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [x] [crit-F4] P2: speaker icon means both Playback options and Audio in the Player
 - [x] [crit-F8] P2: right answer key is blue, not green with a tick
 - [ ] [crit2-3] Owner's yes: lesson 1 (published) teaches the keys with a staff only; a keyboard picture belongs beside it.
+- [ ] [owner-q-words] Owner's yes: correct the word «буква» in the published Russian lessons.
+- [ ] [owner-q-copy] Owner's answer: should "Add songs" be able to copy a song into a playlist instead of moving it?
+- [ ] [owner-q-melody] Owner's answer: in tune-only songs, should "Original" start with the learner playing the melody?
 - [ ] [crit-F9] P2: lesson 1 shows a staff before it is taught (published text: owner's yes needed)
 - [ ] [covers-ready] P2: draw the built-in songs' and courses' covers when the app is built and ship them as pictures, so a
   first visit on a slow phone does not wait for the whole engraver (22 s at 1.6 Mbit, 3.5 s at 10 Mbit; measured

@@ -317,7 +317,6 @@ export function PlayersPanel() {
       detail: detailOf(player, name),
       ...(inGroup ? { group: inGroup.id } : {}),
       glyph: glyphOf(player),
-      movable: playerStaves(player).every(isSingleStaff),
       solo: !playingAll && isSolo(staves, own, tracks),
       shown: own.every((id) => trackOf(staves, id).show),
       onSolo: () => setStaves(withSolo(staves, own, tracks)),
@@ -350,9 +349,7 @@ export function PlayersPanel() {
     ],
   }))
   const reorder = (order: readonly string[]) => {
-    const places = staffOrderFor(draft, order)
-    if (places.length !== draft.staves.length || places.every((at, i) => at === i)) return
-    actions.dispatch({ type: 'orderStaves', order: places })
+    actions.dispatch({ type: 'orderStaves', order: staffOrderFor(draft, order) })
   }
   const offeredOf = (instruments: readonly ScoreInstrument[]) =>
     instruments.flatMap((instrument) => {

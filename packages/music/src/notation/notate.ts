@@ -60,7 +60,7 @@ import type {
 import {
   clefOf,
   isSingleStaff,
-  PIANO_STAVES,
+  stavesInOrder,
   singleStaff,
   staffPlace,
   WHOLE_SCORE,
@@ -724,11 +724,10 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
   const notes = writtenNotes(music, shiftAt)
   const ossia = writtenNotes({ ...music, notes: music.ossia ?? [] }, shiftAt)
   const shown = layout.staves
-  const written: readonly StaffId[] = [
-    ...single.map((_, place) => singleStaff(place)),
-    ...(music.piano === false ? [] : PIANO_STAVES),
-  ].filter(
-    (id) => !(isSingleStaff(id) && absorbed.has(id)) && (shown === undefined || shown.includes(id)),
+  const written: readonly StaffId[] = stavesInOrder(single.length, music.pianoAt).filter(
+    (id) =>
+      (isSingleStaff(id) ? !absorbed.has(id) : music.piano !== false) &&
+      (shown === undefined || shown.includes(id)),
   )
   const echoed = new Set(
     music.notes.flatMap((n) =>

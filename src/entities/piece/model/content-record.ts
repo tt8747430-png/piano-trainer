@@ -36,6 +36,7 @@ export function originalWith(piece: ChartPiece, music: PieceMusic): ChartPiece {
     lines: _lines,
     staves: _staves,
     leadSheet: _leadSheet,
+    pianoAt: _pianoAt,
     hands: _hands,
     ossia: _ossia,
     lyrics: _lyrics,

@@ -369,6 +369,7 @@ export function systemMusic(
           }
         : {}),
       ...(piano ? {} : { piano: false }),
+      ...(draft.pianoAt === undefined ? {} : { pianoAt: draft.pianoAt }),
       ...systemPedal(draft, from, to),
       ...(from > 0 ? { continued: true } : {}),
     },

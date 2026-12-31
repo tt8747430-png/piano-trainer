@@ -59,3 +59,32 @@ it('keeps two pianos, each with its own name and two staves, through a MusicXML 
     'Piano 2',
   ])
 })
+
+it('keeps the players below the piano through a MusicXML file', () => {
+  const quartet: PieceMusic = {
+    ...twoPianos,
+    pianoAt: 1,
+    players: [],
+    staves: [
+      { name: 'Flute', notes: 'E5/4' },
+      { name: 'Violin', notes: 'G4/4' },
+      { name: 'Cello', clef: 'bass', notes: 'C3/4' },
+    ],
+  }
+  const file = musicXmlOf(quartet, {
+    title: 'Quartet',
+    headings: [],
+    staffNames: ['Flute', 'Violin', 'Cello'],
+    piano: 'Piano',
+    words,
+  })
+  const { music } = readSong(songOfMusicXml(file, 'quartet.musicxml')).song
+  expect(music.pianoAt).toBe(1)
+  expect(playersOf(music).flatMap(playerStaves)).toEqual([
+    'staff0',
+    'treble',
+    'bass',
+    'staff1',
+    'staff2',
+  ])
+})

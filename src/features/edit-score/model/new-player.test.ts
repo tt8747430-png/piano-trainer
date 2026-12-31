@@ -46,12 +46,12 @@ describe('New player', () => {
     ])
   })
 
-  it('adds a second piano on two staves above the first', () => {
+  it('adds a second piano on two staves below the first', () => {
     const editor = pianoSong()
     add(editor, 'piano')
     expect(cast(editor.getState().draft)).toEqual([
-      ['Piano 1', ['staff0', 'staff1']],
-      ['Piano 2', ['treble', 'bass']],
+      ['Piano 1', ['treble', 'bass']],
+      ['Piano 2', ['staff0', 'staff1']],
     ])
     expect(editor.getState().draft.staves.map((staff) => staff.clef)).toEqual(['treble', 'bass'])
   })
@@ -67,6 +67,6 @@ describe('New player', () => {
     const editor = pianoSong()
     editor.dispatch({ type: 'renamePlayer', id: 'piano', name: 'Secondo' })
     add(editor, 'piano')
-    expect(cast(editor.getState().draft).map(([name]) => name)).toEqual(['Piano', 'Secondo'])
+    expect(cast(editor.getState().draft).map(([name]) => name)).toEqual(['Secondo', 'Piano'])
   })
 })

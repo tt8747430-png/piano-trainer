@@ -89,6 +89,7 @@ export interface TimedMusic {
   readonly pedal?: readonly PedalEvent[]
   readonly staves?: readonly { readonly clef: Clef; readonly transposition?: number }[]
   readonly piano?: boolean
+  readonly pianoAt?: number
   readonly continued?: boolean
 }
 
@@ -156,6 +157,12 @@ export const PIANO_STAVES = ['treble', 'bass'] as const
 type PianoStaff = (typeof PIANO_STAVES)[number]
 export type StaffId = SingleStaff | PianoStaff
 export const singleStaff = (place: number): SingleStaff => `staff${place}`
+export const stavesInOrder = (count: number, pianoAt: number = count): StaffId[] =>
+  Array.from({ length: count }, (_, place): StaffId => singleStaff(place)).toSpliced(
+    Math.min(pianoAt, count),
+    0,
+    ...PIANO_STAVES,
+  )
 export const isSingleStaff = (staff: string): staff is SingleStaff => /^staff\d+$/.test(staff)
 export const staffPlace = (staff: SingleStaff): number => Number(staff.slice('staff'.length))
 export const crossedStaff = (staff: StaffId, cross: Crossing): StaffId =>

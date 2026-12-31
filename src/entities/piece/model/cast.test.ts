@@ -81,7 +81,12 @@ describe('the cast as Dorico Setup edits it', () => {
 
   it('orders the staves by the players dragged into a new order', () => {
     expect(staffOrderFor(choir, ['staff2', 'staff3', 'staff0', 'staff1', 'piano'])).toEqual([
-      2, 3, 0, 1,
+      'staff2',
+      'staff3',
+      'staff0',
+      'staff1',
+      'treble',
+      'bass',
     ])
   })
 })

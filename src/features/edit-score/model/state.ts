@@ -68,7 +68,7 @@ import type { Line } from './lines'
 import type { MarkChoice, TextFlag } from './marks'
 import type { MarkEnd, MarkRef, MoveScope } from './mark-edits'
 import type { TransposeApplies } from './settings'
-import type { CharacterFlag, TupletCount, TextStyles } from '@piano/music/notation'
+import type { CharacterFlag, StaffId, TupletCount, TextStyles } from '@piano/music/notation'
 import type { ChosenValue, Dots } from './values'
 import type { TimeChoice } from './meters'
 import type { TempoFlag } from './bar-changes'
@@ -275,6 +275,7 @@ export type EditorAction =
       readonly clef?: Clef
       readonly lower?: Clef
       readonly transposition?: number
+      readonly belowPiano?: true
     }
   | { readonly type: 'removeStaff'; readonly place: number; readonly count?: number }
   | { readonly type: 'renameStaff'; readonly place: number; readonly name: string }
@@ -286,7 +287,7 @@ export type EditorAction =
   | { readonly type: 'divisi'; readonly parts: number }
   | { readonly type: 'movement'; readonly edit: MovementEdit }
   | { readonly type: 'unison' }
-  | { readonly type: 'orderStaves'; readonly order: readonly number[] }
+  | { readonly type: 'orderStaves'; readonly order: readonly StaffId[] }
   | {
       readonly type: 'staffInstrument'
       readonly place: number

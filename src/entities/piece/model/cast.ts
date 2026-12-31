@@ -1,4 +1,4 @@
-import { isSingleStaff, singleStaff, staffPlace } from '@piano/music/notation'
+import { isSingleStaff, staffPlace, type StaffId } from '@piano/music/notation'
 import { castStaves, groupsOf, playersOf, type Cast } from './players'
 import {
   playerStaves,
@@ -190,12 +190,13 @@ export function joinedPlayer(music: Cast, id: PlayerId): CastEdit {
   }
 }
 
-export function staffOrderFor(music: Cast, order: readonly PlayerId[]): number[] {
+export function staffOrderFor(music: Cast, order: readonly PlayerId[]): StaffId[] {
   const players = playersOf(music)
   const all = castStaves(music)
   const byId = new Map(players.map((player) => [player.id, player]))
   return order.flatMap((id) => {
     const player = byId.get(id)
-    return player ? placesOf(player).filter((place) => all.includes(singleStaff(place))) : []
+    const own = player ? playerStaves(player) : []
+    return all.filter((staff) => own.includes(staff))
   })
 }

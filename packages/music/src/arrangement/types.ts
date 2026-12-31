@@ -208,6 +208,7 @@ export interface Performance {
   readonly tempoTo?: number
   readonly totalTicks: Tick
   readonly staves?: readonly { readonly clef: Clef; readonly transposition?: number }[]
+  readonly pianoAt?: number
   readonly bars: readonly PerformanceBar[]
   readonly chords: readonly PerformedChord[]
   readonly notes: readonly PerformanceNote[]

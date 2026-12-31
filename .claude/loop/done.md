@@ -9,6 +9,10 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [main-piano-last] P2: a new piano always goes above the first and becomes Piano 1, and the main piano cannot be dragged,
+  because its two hands are stored apart from the other staves. A new player should go last, as in Dorico.
+  Design: a saved `pianoAt` (how many staves stand above the main piano, absent = all), read by `castStaves` and `notate.ts`,
+  shifted by add, remove and reorder, written and read by the files, in the database's piece schema; figures print under it.
 - [x] [second-player] P1: New player twice for one instrument makes one player with two staves (four for Organ); a second Piano can't be
   added at all, so no duet or two-piano score. Each New player is its own player, two of a kind are numbered as in Dorico
 - [x] [flaky-continue-step] P2: `continue-step.test.ts` fails when it shares a worker with a file that already read the content

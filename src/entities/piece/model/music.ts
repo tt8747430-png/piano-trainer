@@ -28,6 +28,7 @@ export interface PieceMusic extends Pick<
   | 'lines'
   | 'staves'
   | 'leadSheet'
+  | 'pianoAt'
   | 'hands'
   | 'ossia'
   | 'handSpans'
@@ -67,6 +68,7 @@ export function musicOf(piece: ChartPiece): PieceMusic {
     lines: piece.lines,
     ...staves,
     ...(piece.leadSheet && staves.staves ? { leadSheet: true } : {}),
+    ...(piece.pianoAt === undefined ? {} : { pianoAt: piece.pianoAt }),
     ...(piece.hands === undefined ? {} : { hands: piece.hands }),
     ...(piece.ossia === undefined ? {} : { ossia: piece.ossia }),
     ...(piece.handSpans ? { handSpans: piece.handSpans } : {}),
@@ -105,6 +107,7 @@ export const withMusic = (piece: ChartPiece, { title, ...music }: PieceMusic): C
       grouping: music.grouping,
       staves: music.staves,
       leadSheet: music.leadSheet,
+      pianoAt: music.pianoAt,
       hands: music.hands,
       ossia: music.ossia,
       handSpans: music.handSpans,
@@ -166,6 +169,7 @@ export const sameMusic = (a: PieceMusic, b: PieceMusic): boolean =>
     return other !== undefined && sameStaff(staff, other)
   }) &&
   (a.leadSheet ?? false) === (b.leadSheet ?? false) &&
+  a.pianoAt === b.pianoAt &&
   a.hands?.rh === b.hands?.rh &&
   a.hands?.lh === b.hands?.lh &&
   a.ossia?.rh === b.ossia?.rh &&

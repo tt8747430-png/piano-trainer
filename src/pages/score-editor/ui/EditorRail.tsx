@@ -264,6 +264,7 @@ export function EditorAudio() {
   const tracks = useScoreTracks({
     staves: draft.staves,
     piano: !draft.leadSheet,
+    pianoAt: draft.pianoAt,
     recording: false,
     notes: performance.notes,
   })

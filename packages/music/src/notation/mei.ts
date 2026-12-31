@@ -211,7 +211,6 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
   const staves = (options.staves ?? score.staves).filter((staff) => score.staves.includes(staff))
   const number = (staff: StaffId) => staves.indexOf(staff) + 1
   const piano: readonly StaffId[] = staves.filter((staff) => !isSingleStaff(staff))
-  const single = staves.filter(isSingleStaff)
   const from = options.bars?.from ?? 0
   const to = options.bars?.to ?? score.measures.length
   const first = score.measures[from]
@@ -238,10 +237,21 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
       lowShape(lower)
     )
   }
-  const singleDefs = single.flatMap((staff, i) => {
-    const above = single[i - 1]
+  const pianoXml =
+    piano.length > 1
+      ? `<staffGrp symbol="brace" bar.thru="true">${
+          labels.piano === undefined ? '' : label(labels.piano)
+        }${piano.map((staff) => staffDef(staff)).join('')}</staffGrp>`
+      : piano.map((staff) => staffDef(staff)).join('')
+  const singleNextTo = (staff: StaffId, by: -1 | 1) => {
+    const next = staves[staves.indexOf(staff) + by]
+    return next !== undefined && isSingleStaff(next) ? next : undefined
+  }
+  const defs = staves.flatMap((staff): { staff: StaffId; xml: string }[] => {
+    if (!isSingleStaff(staff)) return staff === piano[0] ? [{ staff, xml: pianoXml }] : []
+    const above = singleNextTo(staff, -1)
     if (above !== undefined && pairs(above, staff)) return []
-    const below = single[i + 1]
+    const below = singleNextTo(staff, 1)
     if (!pairs(staff, below) || below === undefined) return [{ staff, xml: staffDef(staff) }]
     const name = labels[staff]
     return [
@@ -252,13 +262,15 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
     ]
   })
   for (const { staves: grouped, barlinesJoined } of score.brackets ?? []) {
-    const at = singleDefs.findIndex(({ staff }) => grouped.includes(staff))
-    const inside = singleDefs.filter(({ staff }) => grouped.includes(staff))
-    const run = singleDefs.slice(at, at + inside.length)
+    const inGroup = ({ staff }: { readonly staff: StaffId }) =>
+      isSingleStaff(staff) && grouped.includes(staff)
+    const at = defs.findIndex(inGroup)
+    const inside = defs.filter(inGroup)
+    const run = defs.slice(at, at + inside.length)
     const [top] = run
     if (top === undefined || run.length < 2 || run.some((def) => !inside.includes(def))) continue
     const xml = run.map((def) => def.xml).join('')
-    singleDefs.splice(at, run.length, {
+    defs.splice(at, run.length, {
       staff: top.staff,
       xml: `<staffGrp symbol="bracket"${barlinesJoined ? ' bar.thru="true"' : ''}>${xml}</staffGrp>`,
     })
@@ -268,15 +280,7 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
   const continues = ahead !== undefined && time !== null && sameTime(ahead, time)
   const scoreDef = `<scoreDef${score.optimize ? ' optimize="true"' : ''} ${meterAttrs(time, score)}${continues || timeHiddenFrom(score)[from] === true ? ' meter.visible="false"' : ''} key.sig="${keySig(
     keySignature(first?.key ?? score.key),
-  )}">${runningHeads(options.heads, options.styles ?? [])}<staffGrp>${singleDefs.map(({ xml }) => xml).join('')}${
-    piano.length > 1
-      ? `<staffGrp symbol="brace" bar.thru="true">${
-          labels.piano === undefined ? '' : label(labels.piano)
-        }${piano.map((staff) => staffDef(staff)).join('')}</staffGrp>`
-      : piano.length > 0
-        ? piano.map((staff) => staffDef(staff)).join('')
-        : ''
-  }</staffGrp></scoreDef>`
+  )}">${runningHeads(options.heads, options.styles ?? [])}<staffGrp>${defs.map(({ xml }) => xml).join('')}</staffGrp></scoreDef>`
 
   const writer = new Writer(score, staves, options)
   const hiddenAt = timeHiddenFrom(score)
@@ -1557,7 +1561,7 @@ class Writer {
       )
     if (marks.figures)
       controls.push(
-        `<harm ${own('figures')} staff="${this.staves.length}" ${ref} place="below"><fb>${printedFigures(
+        `<harm ${own('figures')} staff="${this.staves.includes('bass') ? this.number('bass') : this.staves.length}" ${ref} place="below"><fb>${printedFigures(
           marks.figures,
         )
           .map((figure) => `<f>${escapeXml(figure)}</f>`)

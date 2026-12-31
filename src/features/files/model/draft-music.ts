@@ -99,5 +99,6 @@ export function draftMusic(draft: Draft, headings: readonly string[] = []): Time
           ),
         }
       : {}),
+    ...(draft.pianoAt === undefined ? {} : { pianoAt: draft.pianoAt }),
   }
 }

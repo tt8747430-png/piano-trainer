@@ -80,10 +80,11 @@ export function flowMusicOf(music: FlowMusic): FlowMusic {
 }
 
 export function songMusicOf(music: SongMusic): SongMusic {
-  const { title, leadSheet, lyricsOn, players, groups, layouts, styles, playback } = music
+  const { title, leadSheet, pianoAt, lyricsOn, players, groups, layouts, styles, playback } = music
   return {
     ...(title === undefined ? {} : { title }),
     ...(leadSheet ? { leadSheet } : {}),
+    ...(pianoAt === undefined ? {} : { pianoAt }),
     ...(lyricsOn === undefined ? {} : { lyricsOn }),
     ...(players ? { players } : {}),
     ...(groups ? { groups } : {}),

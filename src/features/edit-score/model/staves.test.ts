@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readDraft, writeDraft, type Draft } from '@/entities/piece'
+import { playersOf, playerStaves, readDraft, writeDraft, type Draft } from '@/entities/piece'
 import { addStaff, orderStaves, removeStaff } from './staves'
 
 const draft: Draft = {
@@ -24,8 +24,8 @@ describe('what stands on a staff goes where its staff goes', () => {
     ['a staff removed above', removeStaff(draft, 0), 'staff0'],
     ['a staff removed below', removeStaff(draft, 2), 'staff1'],
     ['a staff added above', addStaff(draft, 0), 'staff2'],
-    ['the staves reordered', orderStaves(draft, [2, 1, 0]), 'staff1'],
-    ['the staves turned round', orderStaves(draft, [1, 2, 0]), 'staff0'],
+    ['the staves reordered', orderStaves(draft, ['staff2', 'staff1', 'staff0']), 'staff1'],
+    ['the staves turned round', orderStaves(draft, ['staff1', 'staff2', 'staff0']), 'staff0'],
   ])('%s', (_what, next, staff) => {
     expect(slurred(next)).toEqual([staff])
     expect(small(next)).toEqual([staff])
@@ -56,6 +56,40 @@ const shownNames = (next: Draft) => next.staves.map(({ name }) => name)
 it('a staff with no name keeps the one it showed when another takes its place', () => {
   const melody = { en: 'Melody', ru: 'Мелодия' }
   const second = { en: 'Staff 2', ru: 'Нотный стан 2' }
-  expect(shownNames(orderStaves(draft, [1, 0, 2])).slice(0, 2)).toEqual([second, melody])
+  expect(shownNames(orderStaves(draft, ['staff1', 'staff0', 'staff2'])).slice(0, 2)).toEqual([
+    second,
+    melody,
+  ])
   expect(shownNames(addStaff(draft, 0, { name: 'Flute' })).slice(0, 2)).toEqual(['Flute', melody])
+})
+
+describe('the piano among the staves', () => {
+  const song: Draft = { ...draft, leadSheet: false }
+  const order = (next: Draft) => playersOf(readDraft(writeDraft(next))).flatMap(playerStaves)
+
+  it.each<[string, Draft, readonly string[]]>([
+    ['is last in an older song', song, ['staff0', 'staff1', 'staff2', 'treble', 'bass']],
+    [
+      'moves up',
+      orderStaves(song, ['staff0', 'treble', 'bass', 'staff1', 'staff2']),
+      ['staff0', 'treble', 'bass', 'staff1', 'staff2'],
+    ],
+    [
+      'stays above a staff added below it',
+      addStaff(song, 3, { belowPiano: true }),
+      ['staff0', 'staff1', 'staff2', 'treble', 'bass', 'staff3'],
+    ],
+    [
+      'stays below a staff added above it',
+      addStaff(song, 3),
+      ['staff0', 'staff1', 'staff2', 'staff3', 'treble', 'bass'],
+    ],
+    [
+      'moves up when a staff above it goes',
+      removeStaff(orderStaves(song, ['staff0', 'treble', 'bass', 'staff1', 'staff2']), 0),
+      ['treble', 'bass', 'staff0', 'staff1'],
+    ],
+  ])('%s', (_what, next, staves) => {
+    expect(order(next)).toEqual(staves)
+  })
 })

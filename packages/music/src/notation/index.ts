@@ -21,6 +21,7 @@ export {
   isStaffId,
   type VoiceStems,
   PIANO_STAVES,
+  stavesInOrder,
   singleStaff,
   staffPlace,
   type DividedStaff,

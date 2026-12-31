@@ -25,6 +25,7 @@ const BAR = '|'
 const SONG_FIELDS = [
   'title',
   'leadSheet',
+  'pianoAt',
   'lyricsOn',
   'players',
   'groups',

@@ -26,6 +26,7 @@ export interface NewInstrument {
   readonly clef?: Clef
   readonly lower?: Clef
   readonly transposition?: number
+  readonly belowPiano?: boolean
 }
 
 const withPlayers = (draft: Draft): Draft => ({ ...draft, players: playersOf(draft) })
@@ -44,6 +45,7 @@ function stavesAdded(draft: Draft, place: number, added: NewInstrument) {
   const own = {
     ...(added.name === undefined ? {} : { name: added.name }),
     ...(added.transposition ? { transposition: added.transposition } : {}),
+    ...(added.belowPiano ? { belowPiano: true } : {}),
   }
   const upper = addStaff(withPlayers(draft), place, {
     ...own,
@@ -100,8 +102,10 @@ export function addInstrument(draft: Draft, id: PlayerId, added: NewInstrument):
   if (!player || player.instruments.length >= INSTRUMENTS_MAX) return draft
   if (draft.staves.length + size > STAVES_MOST) return draft
   const after = lastPlace(player)
-  const place = after === undefined ? draft.staves.length : after + 1
-  const { next, instrument } = stavesAdded(draft, place, added)
+  const { pianoAt = draft.staves.length } = draft
+  const place = after === undefined ? pianoAt : after + 1
+  const belowPiano = after !== undefined && after >= pianoAt
+  const { next, instrument } = stavesAdded(draft, place, { ...added, belowPiano })
   return changedPlayer(next, id, (each) => ({
     ...each,
     instruments: [...each.instruments, instrument],
@@ -221,6 +225,7 @@ export function divide(
       name: `${have.length + n + 2}.`,
       ...(home?.clef ? { clef: home.clef } : {}),
       ...(home?.transposition ? { transposition: home.transposition } : {}),
+      belowPiano: draft.pianoAt !== undefined && staffPlace(staff) >= draft.pianoAt,
     })
     added.push(singleStaff(place))
   }

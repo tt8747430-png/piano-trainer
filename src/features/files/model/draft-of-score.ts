@@ -348,6 +348,8 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
   const single = score.parts
     .flatMap((part) => (part === pianoPart ? more : part.staves))
     .filter((staff) => ossiaStaves.every(([, ossia]) => ossia !== staff))
+  const pianoIndex = pianoPart ? score.parts.indexOf(pianoPart) : score.parts.length
+  const pianoAt = single.filter((staff) => (score.staves[staff]?.part ?? -1) <= pianoIndex).length
   const end = score.bars.reduce((sum, bar) => sum + bar.ticks, 0)
 
   const sung = new Map<number, number>()
@@ -492,6 +494,7 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
     pattern,
     sections,
     staves,
+    ...(pianoAt < single.length ? { pianoAt } : {}),
     leadSheet:
       staves.length > 0 &&
       (!pianoPart || pianoPart.staves.every((staff) => score.staves[staff]?.hidden)),

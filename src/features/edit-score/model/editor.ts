@@ -48,6 +48,7 @@ import {
   moveOf,
   noteRef,
   REST,
+  isSingleStaff,
   singleStaff,
   spellRests,
   staffPlace,
@@ -1224,7 +1225,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       const kept =
         layer === 'chords' || isHandLayer(layer)
           ? layer
-          : singleStaff(action.order.indexOf(staffPlace(layer)))
+          : singleStaff(action.order.filter(isSingleStaff).indexOf(layer))
       return commit(state, next, { layer: kept, selection: null, chordNote: null, struck: null })
     }
     case 'staffInstrument':

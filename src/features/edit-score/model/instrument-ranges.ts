@@ -59,13 +59,23 @@ export function instrumentCount(draft: Draft, instrument: ScoreInstrument): Inst
     return { count, fewer, more: { type: 'addStaff', place: staves.length } }
   const order = INSTRUMENT_IDS.indexOf(instrument)
   const lower = kinds.findIndex((kind) => kind !== 'staff' && INSTRUMENT_IDS.indexOf(kind) > order)
-  const place = last >= 0 ? last + 1 : lower >= 0 ? lower : staves.length
+  const pianoAt = leadSheet ? staves.length : (draft.pianoAt ?? staves.length)
+  const place =
+    instrument === 'piano'
+      ? Math.max(last + 1, pianoAt)
+      : last >= 0
+        ? last + 1
+        : lower >= 0
+          ? lower
+          : pianoAt
+  const belowPiano = instrument === 'piano' || last >= pianoAt || lower >= pianoAt
   return {
     count,
     fewer,
     more: {
       type: 'addStaff',
       place,
+      ...(belowPiano ? { belowPiano } : {}),
       name: instrumentInfo(instrument).name,
       clef: instrumentInfo(instrument).clef,
       ...(lowerClef === undefined ? {} : { lower: lowerClef }),

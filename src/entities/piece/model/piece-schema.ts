@@ -51,6 +51,7 @@ export interface CollectionSong extends ChartPiece {
 
 const SONG_MUSIC_FIELDS = [
   'leadSheet',
+  'pianoAt',
   'lyricsOn',
   'players',
   'groups',
@@ -211,6 +212,7 @@ function pieceSchemas(published: boolean) {
       ),
     ),
     leadSheet: v.optional(v.boolean()),
+    pianoAt: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0))),
     hands: v.optional(hands),
     ossia: v.optional(hands),
     handSpans,

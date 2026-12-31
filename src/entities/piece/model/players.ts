@@ -4,6 +4,7 @@ import {
   isSingleStaff,
   isStaffId,
   PIANO_STAVES,
+  stavesInOrder,
   singleStaff,
   staffPlace,
   type SingleStaff,
@@ -116,6 +117,7 @@ const staffPlayerId = (place: number): PlayerId => `staff${place}`
 export interface Cast {
   readonly staves?: readonly Pick<PieceStaff, 'name'>[]
   readonly leadSheet?: boolean
+  readonly pianoAt?: number
   readonly players?: readonly Player[]
   readonly groups?: readonly PlayerGroup[]
 }
@@ -165,8 +167,8 @@ function derivedPlayers(cast: Cast, free: readonly StaffId[]): Player[] {
 }
 
 export function castStaves(cast: Cast): readonly StaffId[] {
-  const single = (cast.staves ?? []).map((_, place) => singleStaff(place))
-  return hasPiano(cast) ? [...single, ...PIANO_STAVES] : single
+  const all = stavesInOrder(cast.staves?.length ?? 0, cast.pianoAt)
+  return hasPiano(cast) ? all : all.filter(isSingleStaff)
 }
 
 function keptDivisi(

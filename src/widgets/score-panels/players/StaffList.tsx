@@ -29,7 +29,6 @@ export interface StaffRow {
   readonly detail?: string | undefined
   readonly group?: string | undefined
   readonly glyph: StaffGlyph
-  readonly movable: boolean
   readonly solo: boolean
   readonly shown: boolean
   readonly onSolo: () => void
@@ -244,11 +243,9 @@ export function StaffList({
 }) {
   const { t } = useTranslation('editor')
   const [renaming, setRenaming] = useState<string | null>(null)
-  const movable = rows.filter((row) => row.movable)
-  const fixed = rows.filter((row) => !row.movable)
-  const alone = movable.length < 2
+  const alone = rows.length < 2
   const sortable = useSortableList({
-    ids: movable.map((row) => row.key),
+    ids: rows.map((row) => row.key),
     onDrop: (next) => {
       onMove(next)
       return false
@@ -285,24 +282,6 @@ export function StaffList({
                 <SortableRow row={row} alone={alone}>
                   {card(row)}
                 </SortableRow>
-              </Fragment>
-            )
-          })}
-          {fixed.map((row, at) => {
-            const before = at === 0 ? byKey.get(sortable.items.at(-1) ?? '') : fixed[at - 1]
-            const head =
-              row.group !== undefined && before?.group !== row.group
-                ? groups.find((group) => group.key === row.group)
-                : undefined
-            return (
-              <Fragment key={row.key}>
-                {head ? <GroupHead group={head} /> : null}
-                <li className={ROW}>
-                  <RowBody grouped={row.group !== undefined} alone={alone}>
-                    {alone ? null : <span aria-hidden className="w-6 shrink-0" />}
-                    {card(row)}
-                  </RowBody>
-                </li>
               </Fragment>
             )
           })}

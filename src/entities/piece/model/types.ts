@@ -197,6 +197,7 @@ export interface ChartPiece extends PieceCommon {
   readonly lines: readonly string[]
   readonly staves?: readonly PieceStaff[]
   readonly leadSheet?: boolean
+  readonly pianoAt?: number
   readonly hands?: Hands
   readonly ossia?: Hands
   readonly handSpans?: HandSpans

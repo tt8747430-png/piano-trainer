@@ -116,6 +116,7 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
       name: chart?.staves?.[place]?.name,
     })),
     piano,
+    pianoAt: performance.pianoAt,
     recording: played !== undefined,
     notes: performance.notes,
   })

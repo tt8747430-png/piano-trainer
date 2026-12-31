@@ -183,6 +183,7 @@ export interface Draft {
   readonly sections: readonly DraftSection[]
   readonly staves: readonly DraftStaff[]
   readonly leadSheet: boolean
+  readonly pianoAt?: number
   readonly lyricsOn: LyricsStaff
   readonly hands: Readonly<Record<HandId, readonly DraftNote[]>>
   readonly ossia?: Readonly<Partial<Record<HandId, readonly DraftNote[]>>>
@@ -312,6 +313,7 @@ export function readDraft(music: PieceMusic): Draft {
       notes: [...(staves[place]?.notes ?? [])],
     })),
     leadSheet: music.leadSheet === true && (music.staves?.length ?? 0) > 0,
+    ...(music.pianoAt === undefined ? {} : { pianoAt: music.pianoAt }),
     lyricsOn: lyricsStaff(music),
     hands: { rh: inOrder(hands.rh), lh: inOrder(hands.lh) },
     ...(ossia.rh.length > 0 || ossia.lh.length > 0
@@ -474,6 +476,9 @@ export function writeDraft(draft: Draft): PieceMusic {
     ),
     ...(staves.length > 0 ? { staves } : {}),
     ...(draft.leadSheet && staves.length > 0 ? { leadSheet: true } : {}),
+    ...(draft.pianoAt !== undefined && draft.pianoAt < staves.length
+      ? { pianoAt: draft.pianoAt }
+      : {}),
     ...(lyrics.length > 0 ? { lyrics } : {}),
     ...(lyrics.length > 0 && draft.lyricsOn !== defaultLyricsStaff({ staves })
       ? { lyricsOn: draft.lyricsOn }

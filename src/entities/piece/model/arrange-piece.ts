@@ -94,7 +94,12 @@ export function arrangePiece(
   })
   const playback = isDegreePiece(piece) ? undefined : piece.playback
   const sounding = isDegreePiece(piece) ? performance : withStaffSounds(performance, piece)
-  const heard = playback ? { ...sounding, playback } : sounding
+  const pianoAt = isDegreePiece(piece) ? undefined : piece.pianoAt
+  const heard = {
+    ...sounding,
+    ...(playback ? { playback } : {}),
+    ...(pianoAt === undefined ? {} : { pianoAt }),
+  }
   return choice.clef && isSingleStaff(piece) ? withClef(heard, 0, choice.clef) : heard
 }
 

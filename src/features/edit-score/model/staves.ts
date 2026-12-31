@@ -11,7 +11,7 @@ import {
   type DraftStaff,
 } from '@/entities/piece'
 import type { Clef } from '@piano/music'
-import { isSingleStaff, singleStaff, staffPlace } from '@piano/music/notation'
+import { isSingleStaff, singleStaff, staffPlace, type StaffId } from '@piano/music/notation'
 import { verseCount } from './lyrics'
 
 function withStaff(draft: Draft, place: number, change: (staff: DraftStaff) => DraftStaff): Draft {
@@ -26,6 +26,10 @@ function namedAsShown(draft: Draft, place: number): DraftStaff[] {
   return staff ? [{ ...staff, name: staff.name ?? unnamedStaff(place) }] : []
 }
 
+function withPianoAt({ pianoAt: _was, ...draft }: Draft, pianoAt: number | undefined): Draft {
+  return pianoAt === undefined || pianoAt >= draft.staves.length ? draft : { ...draft, pianoAt }
+}
+
 export function addStaff(
   draft: Draft,
   place: number,
@@ -33,6 +37,7 @@ export function addStaff(
     readonly name?: StaffName
     readonly clef?: Clef
     readonly transposition?: number
+    readonly belowPiano?: boolean
   } = {},
 ): Draft {
   const at = Math.max(0, Math.min(place, draft.staves.length))
@@ -42,8 +47,9 @@ export function addStaff(
     ...(instrument.transposition ? { transposition: instrument.transposition } : {}),
     notes: [],
   }
-  const { lyricsOn } = draft
-  return {
+  const { lyricsOn, pianoAt = draft.staves.length } = draft
+  const above = at < pianoAt || (at === pianoAt && !instrument.belowPiano)
+  const next: Draft = {
     ...restaffed(draft, (each) => (each >= at ? each + 1 : each)),
     staves:
       at === 0
@@ -56,13 +62,14 @@ export function addStaff(
           ? lyricsOn + 1
           : lyricsOn,
   }
+  return withPianoAt(next, above ? pianoAt + 1 : pianoAt)
 }
 
 export function removeStaff(draft: Draft, place: number): Draft {
   if (!draft.staves[place] || (draft.leadSheet && draft.staves.length === 1)) return draft
   const staves = draft.staves.filter((_, i) => i !== place)
-  const { lyricsOn } = draft
-  return {
+  const { lyricsOn, pianoAt } = draft
+  const next: Draft = {
     ...restaffed(draft, (each) => (each === place ? null : each > place ? each - 1 : each)),
     staves,
     lyricsOn:
@@ -72,6 +79,7 @@ export function removeStaff(draft: Draft, place: number): Draft {
           ? lyricsOn - 1
           : lyricsOn,
   }
+  return withPianoAt(next, pianoAt !== undefined && place < pianoAt ? pianoAt - 1 : pianoAt)
 }
 
 function renameStaff(draft: Draft, place: number, text: string): Draft {
@@ -86,15 +94,18 @@ function renameStaff(draft: Draft, place: number, text: string): Draft {
 export const setStaffClef = (draft: Draft, place: number, clef: Clef): Draft =>
   withStaff(draft, place, (staff) => (staff.clef === clef ? staff : { ...staff, clef }))
 
-export function orderStaves(draft: Draft, order: readonly number[]): Draft {
+export function orderStaves(draft: Draft, staves: readonly StaffId[]): Draft {
+  const order = staves.filter(isSingleStaff).map(staffPlace)
   const count = draft.staves.length
+  const piano = staves.indexOf('treble')
+  const moved = piano < 0 ? draft : withPianoAt(draft, piano)
   const each = new Set(order)
   if (order.length !== count || each.size !== count || order.some((at) => !draft.staves[at]))
     return draft
-  if (order.every((at, i) => at === i)) return draft
+  if (order.every((at, i) => at === i)) return moved.pianoAt === draft.pianoAt ? draft : moved
   const { lyricsOn } = draft
   return {
-    ...restaffed(draft, (each) => order.indexOf(each)),
+    ...restaffed(moved, (each) => order.indexOf(each)),
     staves: order.flatMap((at) => namedAsShown(draft, at)),
     lyricsOn: typeof lyricsOn === 'number' ? order.indexOf(lyricsOn) : lyricsOn,
   }

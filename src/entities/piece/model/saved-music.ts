@@ -120,9 +120,13 @@ export const optional = <K extends string, V>(
   return field
 }
 
+const isPianoAt = (saved: unknown, staves: number): saved is number =>
+  typeof saved === 'number' && Number.isInteger(saved) && saved >= 0 && saved < staves
+
 export function flowOfSaved(saved: unknown): PieceMusic | null {
   if (!isRecord(saved)) return null
-  const { key, meter, tempo, pattern, lines, staves, leadSheet, hands, lyrics, lyricsOn } = saved
+  const { key, meter, tempo, pattern, lines, staves, leadSheet, pianoAt, hands, lyrics, lyricsOn } =
+    saved
   if (!isKeyText(key) || !isMeter(meter) || !isTempo(tempo) || !isPatternId(pattern)) return null
   if (!isLines(lines)) return null
   const single = staves === undefined ? [] : Array.isArray(staves) ? staves.map(staffOf) : [null]
@@ -151,6 +155,7 @@ export function flowOfSaved(saved: unknown): PieceMusic | null {
     lines,
     ...(single.length > 0 ? { staves: single } : {}),
     ...(single.length > 0 && leadSheet === true ? { leadSheet } : {}),
+    ...(isPianoAt(pianoAt, single.length) ? { pianoAt } : {}),
     ...(written ? { hands: written } : {}),
     ...(isLyricsStaff(lyricsOn, single.length) ? { lyricsOn } : {}),
     ...optional('pedal', savedPedal(saved.pedal)),
@@ -222,6 +227,7 @@ const BLANK_LINES = [`${sectionToken({ kind: 'verse' })} ${NO_CHORD}`]
 const NOTES_FIELDS = [
   'staves',
   'leadSheet',
+  'pianoAt',
   'hands',
   'ossia',
   'handSpans',
