@@ -134,8 +134,8 @@ export function ProgressionScreen({
   return (
     <div className="flex flex-col gap-4">
       <ScreenHeader
-        title={t('progressions.title')}
-        titleStyle="on-page-phone"
+        title={title}
+        titleStyle="on-page"
         back
         tools={tools}
         settings={
@@ -180,9 +180,9 @@ export function ProgressionScreen({
           <div className="flex min-w-0 flex-col gap-4 lg:gap-6">
             <div className="flex flex-col gap-3">
               <div className="flex flex-col gap-1">
-                <h2 {...SLOT_HOOK.on('printed-title')} className="subject-title">
+                <p {...SLOT_HOOK.on('printed-title')} aria-hidden className="subject-title">
                   {unbroken(title)}
-                </h2>
+                </p>
                 {about ? (
                   <p className="text-sm/tight text-pretty text-muted-foreground">
                     {unbroken(about)}

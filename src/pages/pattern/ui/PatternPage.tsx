@@ -153,8 +153,8 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
   return (
     <div className="flex flex-col gap-4">
       <ScreenHeader
-        title={t('patterns.title')}
-        titleStyle="on-page-phone"
+        title={name}
+        titleStyle="on-page"
         back
         settings={
           <>
@@ -175,9 +175,9 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
       <div className="flex flex-col gap-4 lg:mx-auto lg:mt-2 lg:w-full lg:max-w-220 lg:gap-6">
         <div className="flex min-w-0 flex-col gap-4 lg:gap-6">
           <div className="flex flex-col gap-1">
-            <h2 {...SLOT_HOOK.on('printed-title')} className="subject-title">
+            <p {...SLOT_HOOK.on('printed-title')} aria-hidden className="subject-title">
               {unbroken(name)}
-            </h2>
+            </p>
             <p className="text-sm/tight text-muted-foreground">
               {editable ? t('patterns.personal') : partName(partOfShelf(pattern.group))}
             </p>

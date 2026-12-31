@@ -119,8 +119,8 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
   return (
     <div className="flex flex-col gap-4">
       <ScreenHeader
-        title={t('practice:exercisePage.title')}
-        titleStyle="on-page-phone"
+        title={name}
+        titleStyle="on-page"
         back
         settings={
           <>
@@ -137,9 +137,9 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
       <div className="mx-auto flex w-full flex-col gap-4 lg:max-w-220 lg:gap-6 lg:pt-3">
         <div className="flex flex-col gap-4 lg:gap-6">
           <div className="flex flex-col gap-1">
-            <h2 {...SLOT_HOOK.on('printed-title')} className="subject-title">
+            <p {...SLOT_HOOK.on('printed-title')} aria-hidden className="subject-title">
               {unbroken(name)}
-            </h2>
+            </p>
             {source ? (
               <p className="text-sm/tight text-muted-foreground">{unbroken(source)}</p>
             ) : null}
