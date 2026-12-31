@@ -26,7 +26,8 @@ function KeySection({ title, children }: { title: string; children: ReactNode })
 
 const SIGN_GRIDS = {
   accidentals: 'grid-cols-3 auto-rows-[--spacing(11)]',
-  lengths: 'grid-cols-4 auto-rows-[--spacing(12)] [&_[data-slot=note-value]]:text-2xl',
+  lengths:
+    'grid-cols-4 auto-rows-[--spacing(12)] [&_[data-slot=note-value]]:text-[length:--spacing(6)]',
 } as const
 
 function SignGrid({ of, children }: { of: keyof typeof SIGN_GRIDS; children: ReactNode }) {

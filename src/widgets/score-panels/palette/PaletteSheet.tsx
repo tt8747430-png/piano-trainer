@@ -188,7 +188,7 @@ function NoteInputRow({
   if (wraps)
     return (
       <div className="shrink-0 py-2">
-        <TileGrid className="grid-cols-6 [&_[data-slot=note-value]]:text-2xl">
+        <TileGrid className="grid-cols-6 [&_[data-slot=note-value]]:text-[length:--spacing(6)]">
           <NoteInputKeys wraps />
           {recents}
           <NamesKey />

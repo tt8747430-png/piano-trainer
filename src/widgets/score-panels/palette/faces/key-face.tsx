@@ -13,7 +13,7 @@ export interface KeyFace {
 
 export const SERIF_SIGN = 'font-score text-lg font-bold leading-none'
 export const PRINTED_SIGN = `${SERIF_SIGN} italic`
-export const NOTE_GLYPH = 'translate-y-[0.2em] font-sans text-3xl leading-none'
+export const NOTE_GLYPH = 'translate-y-[0.2em] font-sans text-[length:--spacing(7.5)] leading-none'
 
 export const ACCIDENTAL_EM = 34
 

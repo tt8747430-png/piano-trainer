@@ -89,7 +89,7 @@ export function KeyGrid({
       label={label}
       {...SLOT_HOOK.on('key-grid')}
       className={cn(
-        '[&_[data-slot=note-value]]:text-2xl',
+        '[&_[data-slot=note-value]]:text-[length:--spacing(6)]',
         !names && free !== 'words' && '[&>[data-span=wide]]:col-span-2',
         names
           ? 'grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))]'
@@ -138,8 +138,8 @@ function useWritten() {
 }
 
 const SIZES = {
-  bar: 'text-2xl font-normal leading-none',
-  tile: "h-12 px-1 text-2xl font-normal leading-none landscape-phone:h-11 [&_svg:not([class*='size-'])]:size-5",
+  bar: 'text-[length:--spacing(6)] font-normal leading-none',
+  tile: "h-12 px-1 text-[length:--spacing(6)] font-normal leading-none landscape-phone:h-11 [&_svg:not([class*='size-'])]:size-5",
 } as const
 
 const NAME =

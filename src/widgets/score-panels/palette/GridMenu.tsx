@@ -43,7 +43,10 @@ export function GridMenu({ className }: { className?: string | undefined }) {
         >
           {bar ? (
             <>
-              <span aria-hidden className="font-sans text-2xl leading-none font-normal">
+              <span
+                aria-hidden
+                className="font-sans text-[length:--spacing(6)] leading-none font-normal"
+              >
                 {VALUE_GLYPHS[valueOf(grid)]}
               </span>
               <span className="sr-only">{said}</span>
