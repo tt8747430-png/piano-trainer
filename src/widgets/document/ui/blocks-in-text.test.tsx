@@ -166,3 +166,19 @@ it('keeps a chosen block when something is typed, and writes it below', async ()
     { kind: 'text', text: { en: 'Now you' } },
   ])
 })
+
+it('asks for single notes in an order, and shows the answer beside the question', async () => {
+  const changed = vi.fn<(lesson: Lesson) => void>()
+  await render(<LessonTextEditor initial={LESSON} locale="en" onChange={changed} />)
+  await page.getByRole('textbox', { name: 'Question' }).click()
+  await expect.element(page.getByText('Right answer: C')).toBeVisible()
+  await page.getByRole('button', { name: 'Settings and style' }).click()
+  const settings = page.getByRole('dialog', { name: 'Question' })
+  await settings.getByRole('radio', { name: 'Notes' }).click()
+  await settings.getByRole('textbox', { name: 'Answer' }).fill('D F')
+  await settings.getByRole('radio', { name: 'Low to high' }).click()
+  expect(changed.mock.lastCall?.[0].sections[0]?.blocks[1]).toMatchObject({
+    answer: { notes: ['D', 'F'], rising: true },
+  })
+  await expect.element(page.getByText('Right answer: D F')).toBeVisible()
+})

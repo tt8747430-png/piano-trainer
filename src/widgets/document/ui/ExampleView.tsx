@@ -8,6 +8,7 @@ import { useFixedT } from '@/shared/i18n'
 import { cn, type LocalText } from '@piano/ui/lib'
 import { Button, KeysIcon, Chevron } from '@piano/ui'
 import { Textarea } from '@piano/ui/primitives/textarea'
+import { answerText } from '../model/answer-kind'
 import { blockReads } from '../model/block-examples'
 import { carriedBlockOf, carriedStyleOf, inStyle } from '../model/carried'
 import { linkTile } from '../model/link-tile'
@@ -92,13 +93,18 @@ function ExampleBlock({ node, updateAttributes, selected, editor, getPos }: Reac
                 className="h-auto min-h-11 rounded-none border-transparent bg-transparent focus:border-transparent focus:inset-ring-0 hover:border-transparent px-0 text-lg font-semibold shadow-none md:text-lg dark:bg-transparent"
                 onChange={(ask) => change({ ...block, ask })}
               />
-              <span
-                aria-hidden
-                className="inline-flex h-10 w-fit items-center gap-2 rounded-control border border-border px-4 text-sm font-medium"
-              >
-                <KeysIcon className="size-4" />
-                {words('question.answer')}
-              </span>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                <span
+                  aria-hidden
+                  className="inline-flex h-10 w-fit items-center gap-2 rounded-control border border-border px-4 font-medium"
+                >
+                  <KeysIcon className="size-4" />
+                  {words('question.answer')}
+                </span>
+                <span className="text-muted-foreground">
+                  {t('edit.example.answerIs', { answer: answerText(block.answer) })}
+                </span>
+              </div>
             </div>
           ) : (
             <div className="card px-2">

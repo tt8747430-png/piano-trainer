@@ -13,6 +13,7 @@ import { useQualityName, useScaleKindName } from '@/shared/i18n'
 import type { LocalText } from '@piano/ui/lib'
 import { C_MAJOR, CHORD_QUALITIES, INTERVAL_GROUPS, SCALE_KINDS } from '@piano/music'
 import { Button, Choice, Group, Picker, Row, Stepper, Field } from '@piano/ui'
+import { answerAs, answerInOrder, answerKind, answerOrder } from '../model/answer-kind'
 import { blockExampleProblem, blockExamples, withBlockExample } from '../model/block-examples'
 import { canBeHeard } from '../model/listen-sounds'
 import { withTableSize, TABLE_COLUMNS, TABLE_ROWS, tableColumns } from '../model/table-size'
@@ -262,11 +263,61 @@ function KindFields({
       return <ImageFields block={block} onChange={onChange} />
     case 'table':
       return <TableSize block={block} onChange={onChange} />
+    case 'question':
+      return <AnswerOrderField block={block} onChange={onChange} />
     case 'variants':
       return <VersionsFields block={block} onChange={onChange} />
     default:
       return null
   }
+}
+
+function AnswerKindField({
+  block,
+  onChange,
+}: {
+  block: Extract<LessonBlock, { kind: 'question' }>
+  onChange: (block: LessonBlock) => void
+}) {
+  const { t } = useTranslation('learn')
+  return (
+    <Choice
+      label={t('edit.example.answerKind')}
+      value={answerKind(block.answer)}
+      options={[
+        { value: 'chord' as const, label: t('edit.example.answerChord') },
+        { value: 'notes' as const, label: t('edit.example.notes') },
+      ]}
+      onChange={(kind) => onChange({ ...block, answer: answerAs(block.answer, kind) })}
+    />
+  )
+}
+
+function AnswerOrderField({
+  block,
+  onChange,
+}: {
+  block: Extract<LessonBlock, { kind: 'question' }>
+  onChange: (block: LessonBlock) => void
+}) {
+  const { t } = useTranslation('learn')
+  const { answer } = block
+  if ('chord' in answer) return null
+  return (
+    <Field label={t('edit.example.answerOrder')}>
+      <Choice
+        look="chips"
+        label={t('edit.example.answerOrder')}
+        value={answerOrder(answer)}
+        options={[
+          { value: 'any' as const, label: t('edit.example.orderAny') },
+          { value: 'rising' as const, label: t('edit.example.orderRising') },
+          { value: 'falling' as const, label: t('edit.example.orderFalling') },
+        ]}
+        onChange={(order) => onChange({ ...block, answer: answerInOrder(answer.notes, order) })}
+      />
+    </Field>
+  )
 }
 
 function ImageFields({
@@ -351,8 +402,14 @@ export function BlockFields({
 }) {
   return (
     <>
+      {block.kind === 'question' ? <AnswerKindField block={block} onChange={onChange} /> : null}
       {blockExamples(block).map((example) => (
-        <ExampleLine key={example.key} block={block} example={example} onChange={onChange} />
+        <ExampleLine
+          key={`${example.kind} ${example.key}`}
+          block={block}
+          example={example}
+          onChange={onChange}
+        />
       ))}
       <KindFields block={block} onChange={onChange} />
       {canBeHeard(block) ? <ListenField block={block} onChange={onChange} /> : null}
