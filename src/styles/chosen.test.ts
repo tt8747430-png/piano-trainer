@@ -14,11 +14,13 @@ const OWN_LOOK =
   /(?<!not-)(?:data-checked|data-chosen|data-active|data-selected|aria-pressed|aria-selected|aria-checked|aria-\[current=\w+\]|chosen)(?:\/\w+)?:(?:bg|ring|border|shadow)-[^\s'"`]+/g
 
 const KEPT = {
-  'rings a colour or a small picture, whose own fill has to stay as it is': {
-    '/packages/ui/src/Choice.tsx': 'data-checked:ring-2 data-checked:ring-chosen-edge',
-    '/src/pages/settings/ui/GeneralChoices.tsx':
-      'data-checked/screen:ring-2 data-checked/screen:ring-chosen-edge',
-  },
+  'rings a colour or a small picture, whose own fill has to stay as it is, or lets its whole row carry the look':
+    {
+      '/packages/ui/src/Choice.tsx':
+        'data-checked:ring-2 data-checked:ring-chosen-edge data-checked:bg-transparent',
+      '/src/pages/settings/ui/GeneralChoices.tsx':
+        'data-checked/screen:ring-2 data-checked/screen:ring-chosen-edge',
+    },
   'is playing, not chosen': {
     '/src/features/playback/ui/WrittenMusic.tsx': 'aria-pressed:bg-play',
   },
