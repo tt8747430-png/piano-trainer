@@ -140,7 +140,7 @@ export function GlossaryPage() {
                           </span>
                         ) : null}
                       </dt>
-                      <dd className="col-span-full row-start-2 max-w-[60ch] sm:col-span-1 sm:col-start-2 sm:row-start-1 text-lg text-pretty wrap-break-word large-text:hyphens-long-words">
+                      <dd className="col-span-full row-start-2 max-w-reading sm:col-span-1 sm:col-start-2 sm:row-start-1 text-lg text-pretty wrap-break-word large-text:hyphens-long-words">
                         {unbroken(term.meaning)}
                       </dd>
                       {term.sign ? (

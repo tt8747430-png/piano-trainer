@@ -9,7 +9,7 @@ import { RichText, LessonSections } from '@/widgets/document'
 function Said({ text }: { text: LocalText | undefined }) {
   const locale = useLocale()
   const said = text ? localText(text, locale) : ''
-  return said ? <p className="max-w-[65ch] text-lg/reading text-pretty">{said}</p> : null
+  return said ? <p className="max-w-reading text-lg/reading text-pretty">{said}</p> : null
 }
 
 function Body({ compiled }: { compiled: Compiled }) {

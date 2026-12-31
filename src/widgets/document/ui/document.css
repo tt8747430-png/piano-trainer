@@ -8,7 +8,7 @@
   outline: none;
 }
 .lesson-doc > :is(p, ul, ol, div[data-note]:not(:has(> p[data-note-rule])), aside) {
-  max-width: 65ch;
+  max-width: var(--container-reading);
 }
 .lesson-doc p[data-lesson-title] {
   @apply subject-title;

@@ -160,7 +160,7 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
       return <h3 className="part-title mt-2">{unbroken(localText(block.text, locale))}</h3>
     case 'bullets':
       return (
-        <ul className="flex max-w-[65ch] list-disc flex-col gap-2 ps-6 text-pretty marker:text-muted-foreground in-data-block-style:marker:text-current/70">
+        <ul className="flex max-w-reading list-disc flex-col gap-2 ps-6 text-pretty marker:text-muted-foreground in-data-block-style:marker:text-current/70">
           {block.bullets.map((bullet) => (
             <li key={bullet.en}>
               <LessonText text={bullet} />
@@ -176,7 +176,7 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
           {block.steps.map((step) => (
             <li
               key={step.en}
-              className="grid max-w-[65ch] grid-cols-[1.75rem_minmax(0,1fr)] text-pretty [counter-increment:step] before:pe-2 before:text-right before:text-muted-foreground in-data-block-style:before:text-current/70 before:tabular-nums before:content-[counter(step)'.']"
+              className="grid max-w-reading grid-cols-[1.75rem_minmax(0,1fr)] text-pretty [counter-increment:step] before:pe-2 before:text-right before:text-muted-foreground in-data-block-style:before:text-current/70 before:tabular-nums before:content-[counter(step)'.']"
             >
               <span>
                 <LessonText text={step} />
@@ -196,7 +196,7 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
           </p>
         </div>
       ) : (
-        <aside className="flex max-w-[65ch] flex-col gap-1 self-start rounded-control bg-muted px-4 py-3">
+        <aside className="flex max-w-reading flex-col gap-1 self-start rounded-control bg-muted px-4 py-3">
           <span className="text-xs font-semibold text-muted-foreground ">{t('example.note')}</span>
           <span className="text-base">
             <LessonText text={block.text} />

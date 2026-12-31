@@ -188,7 +188,7 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
               tempo={sample.tempo}
               sounding={sounding}
             />
-            <p className="mx-1 max-w-[65ch] text-sm text-pretty text-muted-foreground">
+            <p className="mx-1 max-w-reading text-sm text-pretty text-muted-foreground">
               {unbroken(localText(pattern.idea, locale))}
             </p>
           </section>

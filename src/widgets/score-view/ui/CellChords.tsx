@@ -32,8 +32,7 @@ export function CellChords({
     <span
       data-chords=""
       className={cn(
-        'flex min-w-0 flex-wrap items-baseline gap-x-1',
-        symbols.length > 1 ? 'leading-tight' : 'leading-tight',
+        'flex min-w-0 flex-wrap items-baseline gap-x-1 leading-tight',
         FACE[face],
         className,
       )}

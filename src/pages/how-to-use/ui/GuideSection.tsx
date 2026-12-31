@@ -21,7 +21,7 @@ export function GuideSection({
       fold={{ open, toggle: onToggle }}
     >
       {(section.steps ?? []).map((step, i) => (
-        <p key={i} className="max-w-[65ch] text-base text-pretty">
+        <p key={i} className="max-w-reading text-base text-pretty">
           {unbroken(localText(step, locale))}
         </p>
       ))}

@@ -161,7 +161,7 @@ export function Group({
       <span className="text-base font-normal text-muted-foreground">{count}</span>
     )
   const foot = footnote ? (
-    <p data-slot="group-foot" className="text-sm text-muted-foreground">
+    <p data-slot="group-foot" className="max-w-reading text-sm text-pretty text-muted-foreground">
       {footnote}
     </p>
   ) : null

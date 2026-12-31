@@ -20,7 +20,7 @@ export function CourseAbout({
         {unbroken(title)}
       </p>
       {summary ? (
-        <p className="max-w-[65ch] text-base text-pretty text-muted-foreground">
+        <p className="max-w-reading text-base text-pretty text-muted-foreground">
           {unbroken(summary)}
         </p>
       ) : null}

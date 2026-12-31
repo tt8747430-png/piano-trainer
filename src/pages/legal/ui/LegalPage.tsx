@@ -50,7 +50,7 @@ function LegalPage({ page }: { page: 'privacy' | 'terms' }) {
               className="flex scroll-mt-4 flex-col gap-2 lg:mb-6 lg:break-inside-avoid"
             >
               <h2 className="section-title">{heading}</h2>
-              <p className="max-w-[65ch] text-pretty leading-reading">{text}</p>
+              <p className="max-w-reading text-pretty leading-reading">{text}</p>
             </section>
           ))}
         </div>

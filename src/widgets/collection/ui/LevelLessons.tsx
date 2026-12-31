@@ -201,7 +201,7 @@ export function LevelLessons({ journey }: { journey: Journey }) {
           <p {...SLOT_HOOK.on('printed-title')} aria-hidden className="subject-title">
             {unbroken(localText(journey.title, locale))}
           </p>
-          <p className="max-w-[65ch] text-base text-pretty text-muted-foreground">
+          <p className="max-w-reading text-base text-pretty text-muted-foreground">
             {unbroken(localText(journey.goal, locale))}
           </p>
         </>
