@@ -91,7 +91,7 @@ export async function launch({ args = [] } = {}) {
 }
 
 export function settingsVersion() {
-  const store = readFileSync(`${TRAINER}src/entities/settings/model/store.ts`, 'utf8')
+  const store = readFileSync(`${TRAINER}src/entities/settings/model/saved-as.ts`, 'utf8')
   const version = Number(/SETTINGS_VERSION = (\d+)/.exec(store)?.[1])
   if (!Number.isInteger(version))
     throw new Error('SETTINGS_VERSION not found in the settings store')

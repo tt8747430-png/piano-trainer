@@ -1,4 +1,4 @@
-(at = 'top', opened = false) => {
+;(at = 'top', opened = false) => {
   const found = []
   const styles = new Map()
   const rects = new Map()
@@ -14,7 +14,11 @@
   }
   const floats = (el) => {
     const cs = styleOf(el)
-    return cs.position === 'fixed' || cs.position === 'sticky' || (cs.position === 'absolute' && Number(cs.zIndex) >= 10)
+    return (
+      cs.position === 'fixed' ||
+      cs.position === 'sticky' ||
+      (cs.position === 'absolute' && Number(cs.zIndex) >= 10)
+    )
   }
   const layered = (el) => {
     for (let e = el; e && e !== document.body; e = e.parentElement) if (floats(e)) return e
@@ -49,21 +53,39 @@
     return cs.visibility !== 'hidden' && cs.display !== 'none' && Number(cs.opacity) > 0.05
   }
   const hidden = (el) => el.closest('[aria-hidden="true"], [inert], .sr-only')
-  const isKey = (el) => el.hasAttribute('data-midi') || /^[A-G]( sharp| flat)?\s?-?\d$|^Bar \d+|^Такт \d+/.test(el.getAttribute('aria-label') ?? '')
+  const isKey = (el) =>
+    el.hasAttribute('data-midi') ||
+    /^[A-G]( sharp| flat)?\s?-?\d$|^Bar \d+|^Такт \d+/.test(el.getAttribute('aria-label') ?? '')
   const stretched = (el) => {
-    if (el.textContent?.trim() || styleOf(el).position !== 'absolute' || !el.parentElement) return false
+    if (el.textContent?.trim() || styleOf(el).position !== 'absolute' || !el.parentElement)
+      return false
     const r = rectOf(el)
     const p = rectOf(el.parentElement)
-    return Math.abs(r.left - p.left) < 1 && Math.abs(r.top - p.top) < 1 && Math.abs(r.right - p.right) < 1 && Math.abs(r.bottom - p.bottom) < 1
+    return (
+      Math.abs(r.left - p.left) < 1 &&
+      Math.abs(r.top - p.top) < 1 &&
+      Math.abs(r.right - p.right) < 1 &&
+      Math.abs(r.bottom - p.bottom) < 1
+    )
   }
-  const inScore = (el) => el.closest('[data-slot="score"], [data-slot="sheet-line"] [data-slot$="-target"]:not([data-slot="chord-target"])') !== null
+  const inScore = (el) =>
+    el.closest(
+      '[data-slot="score"], [data-slot="sheet-line"] [data-slot$="-target"]:not([data-slot="chord-target"])',
+    ) !== null
   const all = [...document.querySelectorAll('body *')]
   const texts = all.filter(
-    (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && visible(el) && !hidden(el),
+    (el) =>
+      [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) &&
+      visible(el) &&
+      !hidden(el),
   )
   for (const el of texts) {
     const cs = styleOf(el)
-    if (el.scrollWidth > el.clientWidth + 1 && cs.textOverflow !== 'ellipsis' && cs.overflowX !== 'visible')
+    if (
+      el.scrollWidth > el.clientWidth + 1 &&
+      cs.textOverflow !== 'ellipsis' &&
+      cs.overflowX !== 'visible'
+    )
       found.push(`CUT ${name(el)}: ${el.scrollWidth - el.clientWidth}px of text hidden`)
   }
   const leaves = [
@@ -90,7 +112,13 @@
         const x = left + ((right - left) * i) / 8
         const y = top + ((bottom - top) * j) / 8
         const inside = (shape) =>
-          [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]].every(([dx, dy]) => filledAt(shape, x + dx, y + dy))
+          [
+            [0, 0],
+            [1.5, 0],
+            [-1.5, 0],
+            [0, 1.5],
+            [0, -1.5],
+          ].every(([dx, dy]) => filledAt(shape, x + dx, y + dy))
         if (inside(a) && inside(b)) return false
       }
     return true
@@ -107,7 +135,8 @@
       const x = (Math.max(ra.left, rb.left) + Math.min(ra.right, rb.right)) / 2
       const y = (Math.max(ra.top, rb.top) + Math.min(ra.bottom, rb.bottom)) / 2
       const top = document.elementFromPoint(x, y)
-      if (!top || !(a.contains(top) || b.contains(top) || top.contains(a) || top.contains(b))) continue
+      if (!top || !(a.contains(top) || b.contains(top) || top.contains(a) || top.contains(b)))
+        continue
       if (shapes(a, b)) continue
       found.push(`OVERLAP ${name(a)} × ${name(b)} at ${Math.round(x)},${Math.round(y)}`)
     }
@@ -117,15 +146,23 @@
     const base = el.closest('[data-shot-base]')
     if (!base) return true
     const r = rectOf(base)
-    return base.getAttribute('data-shot-base') !== `${Math.round(r.width)}x${Math.round(r.height)}x${base.getElementsByTagName('*').length}`
+    return (
+      base.getAttribute('data-shot-base') !==
+      `${Math.round(r.width)}x${Math.round(r.height)}x${base.getElementsByTagName('*').length}`
+    )
   }
   const askedFor = (el) => el.closest(OPENED) || el.querySelector(OPENED) || (opened && grew(el))
-  const layers = all.filter((el) => floats(el) && !askedFor(el) && !el.closest('[aria-live]') && visible(el) && !hidden(el))
+  const layers = all.filter(
+    (el) => floats(el) && !askedFor(el) && !el.closest('[aria-live]') && visible(el) && !hidden(el),
+  )
   for (const layer of layers) {
     const r = rectOf(layer)
     if (r.width >= innerWidth - 2 && r.height >= innerHeight - 2) continue
     const low = r.top > innerHeight / 2
-    const stacked = layers.some((other) => other !== layer && !layer.contains(other) && Math.abs(rectOf(other).bottom - r.top) < 4)
+    const stacked = layers.some(
+      (other) =>
+        other !== layer && !layer.contains(other) && Math.abs(rectOf(other).bottom - r.top) < 4,
+    )
     const edged = r.top < 16 || r.bottom > innerHeight * 0.75 || stacked
     if (edged && at !== 'only' && ((low && at !== 'end') || (!low && at !== 'top'))) continue
     for (const el of texts) {
@@ -136,16 +173,62 @@
       if (top && layer.contains(top)) found.push(`COVERED ${name(el)} under ${name(layer)}`)
     }
   }
-  const dialog = document.querySelector('[role="dialog"]:not([data-slot="popover-content"]):not([aria-modal="false"]), [role="alertdialog"]')
-  const beside = dialog?.closest('[data-swipe-axis="x"]') ?? dialog?.querySelector('[data-swipe-axis="x"]')
+  const dialog = document.querySelector(
+    '[role="dialog"]:not([data-slot="popover-content"]):not([aria-modal="false"]), [role="alertdialog"]',
+  )
+  const beside =
+    dialog?.closest('[data-swipe-axis="x"]') ?? dialog?.querySelector('[data-swipe-axis="x"]')
   if (dialog && visible(dialog) && !beside) {
     for (const y of [2, innerHeight * 0.25, innerHeight * 0.5]) {
       const top = document.elementFromPoint(innerWidth / 2, y)
-      if (top && !dialog.contains(top) && !top.contains(dialog) && !top.closest('[data-backdrop], [data-slot$="overlay"], [class*="backdrop"], [class*="overlay"]')) {
+      if (
+        top &&
+        !dialog.contains(top) &&
+        !top.contains(dialog) &&
+        !top.closest(
+          '[data-backdrop], [data-slot$="overlay"], [class*="backdrop"], [class*="overlay"]',
+        )
+      ) {
         const cs = getComputedStyle(top)
-        if (!/blur/.test(cs.backdropFilter ?? '') && !top.closest('header')) found.push(`UNCOVERED page at y=${Math.round(y)} beside an open dialog: ${name(top)}`)
+        if (!/blur/.test(cs.backdropFilter ?? '') && !top.closest('header'))
+          found.push(`UNCOVERED page at y=${Math.round(y)} beside an open dialog: ${name(top)}`)
       }
     }
+  }
+  // Two controls that react to the pointer never stand edge to edge, unless they are joined on purpose: then the corners where they meet are square.
+  const PRESSED =
+    'button, a[href], [role="button"], [role="option"], [role="menuitem"], [role="tab"]'
+  const squareAt = (el, corners) =>
+    corners.every((corner) => parseFloat(styleOf(el)[`border${corner}Radius`]) === 0)
+  for (const el of document.querySelectorAll(PRESSED)) {
+    const next = el.nextElementSibling
+    if (
+      !next?.matches(PRESSED) ||
+      !visible(el) ||
+      !visible(next) ||
+      hidden(el) ||
+      inScore(el) ||
+      isKey(el)
+    )
+      continue
+    const a = rectOf(el)
+    const b = rectOf(next)
+    const row = Math.abs(a.top - b.top) < 4
+    const gap = row ? b.left - a.right : b.top - a.bottom
+    if (gap < -1 || gap > 3.5) continue
+    const [ours, theirs] = row
+      ? [
+          ['TopRight', 'BottomRight'],
+          ['TopLeft', 'BottomLeft'],
+        ]
+      : [
+          ['BottomLeft', 'BottomRight'],
+          ['TopLeft', 'TopRight'],
+        ]
+    if (squareAt(el, ours) && squareAt(next, theirs)) continue
+    found.push(
+      `TOUCHING ${name(el)} and ${name(next)}: ${Math.round(gap * 10) / 10}px apart, 4 is the least`,
+    )
   }
   const reach = (el) => {
     const r = rectOf(el)
@@ -164,10 +247,13 @@
     return { width: right - left, height: bottom - top }
   }
   if (matchMedia('(pointer: coarse)').matches)
-    for (const el of document.querySelectorAll('button, a[href], [role="button"], [role="tab"], [role="radio"]')) {
+    for (const el of document.querySelectorAll(
+      'button, a[href], [role="button"], [role="tab"], [role="radio"]',
+    )) {
       if (!visible(el) || hidden(el) || isKey(el) || inScore(el)) continue
       const r = reach(el)
-      if (r.width < 44 || r.height < 44) found.push(`SMALL ${name(el)}: ${Math.round(r.width)}×${Math.round(r.height)}`)
+      if (r.width < 44 || r.height < 44)
+        found.push(`SMALL ${name(el)}: ${Math.round(r.width)}×${Math.round(r.height)}`)
     }
   return [...new Set(found)]
 }

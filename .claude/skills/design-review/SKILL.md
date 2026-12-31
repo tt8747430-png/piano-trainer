@@ -17,19 +17,19 @@ In a loop, follow the `work-loop` skill: a report is one line and the next item 
 
 ## Which reference for which job
 
-| Job | Read |
-| --- | --- |
-| Every screen, every publish | the screen check below |
-| Draw and measure edges, gaps, cards, targets, a page-to-page flow | [edge-lines](references/edge-lines.md) |
-| A screen that looks generic, cluttered or unreadable | [seven-questions](references/seven-questions.md) |
-| Why a gap, card or order is wrong, with its source | [laws](references/laws.md) (read once a session) |
-| Which principle a finding breaks; ordering, icons, words | [ux-principles](references/ux-principles.md) |
-| "Review", "audit", "QA pass", "looks off" | [interface-review](references/interface-review.md) |
-| Parts that do not match, drifted kit copies, hardcoded values | [consistency](references/consistency.md) |
-| Off-grid spacing, "weird paddings" | [spacing-audit](references/spacing-audit.md) |
-| Before saying a screen is done; shooting the size matrix | [testing](references/testing.md) |
-| The words on the screen | `ux-writing` |
-| Designing or redrawing the screen itself | `canvas-design` |
+| Job                                                               | Read                                               |
+| ----------------------------------------------------------------- | -------------------------------------------------- |
+| Every screen, every publish                                       | the screen check below                             |
+| Draw and measure edges, gaps, cards, targets, a page-to-page flow | [edge-lines](references/edge-lines.md)             |
+| A screen that looks generic, cluttered or unreadable              | [seven-questions](references/seven-questions.md)   |
+| Why a gap, card or order is wrong, with its source                | [laws](references/laws.md) (read once a session)   |
+| Which principle a finding breaks; ordering, icons, words          | [ux-principles](references/ux-principles.md)       |
+| "Review", "audit", "QA pass", "looks off"                         | [interface-review](references/interface-review.md) |
+| Parts that do not match, drifted kit copies, hardcoded values     | [consistency](references/consistency.md)           |
+| Off-grid spacing, "weird paddings"                                | [spacing-audit](references/spacing-audit.md)       |
+| Before saying a screen is done; shooting the size matrix          | [testing](references/testing.md)                   |
+| The words on the screen                                           | `ux-writing`                                       |
+| Designing or redrawing the screen itself                          | `canvas-design`                                    |
 
 Generic craft is not repeated here: `impeccable` (critique, audit), `no-ai-design-slop`,
 `make-interfaces-feel-better`, `ui-ux-pro-max`, `break-ui` (worst-case data), `modern-web-guidance` (HTML/CSS
@@ -39,16 +39,16 @@ fixes), `apple-design` and `mobile-native` (platform behaviour), `improve-animat
 
 Shoot at the real device sizes below, never an invented size. The names are `scripts/browser.mjs`'s `SIZES`:
 
-| Alias | Size | Device |
-| --- | --- | --- |
-| `phone` | 402×874 | iPhone 17 Pro, the installed app |
-| `phone-small` | 393×852 | iPhone, installed |
-| `phone-safari` | 393×695 | iPhone in Safari, bars showing |
-| `phone-side` | 852×393 | iPhone on its side |
-| `ipad` | 744×1133 | iPad mini |
-| `tablet` | 1024×768 | tablet on its side |
-| `mac` | 1710×904 | MacBook Air in Safari |
-| `mac-app` | 1710×984 | MacBook Air, installed |
+| Alias          | Size     | Device                           |
+| -------------- | -------- | -------------------------------- |
+| `phone`        | 402×874  | iPhone 17 Pro, the installed app |
+| `phone-small`  | 393×852  | iPhone, installed                |
+| `phone-safari` | 393×695  | iPhone in Safari, bars showing   |
+| `phone-side`   | 852×393  | iPhone on its side               |
+| `ipad`         | 744×1133 | iPad mini                        |
+| `tablet`       | 1024×768 | tablet on its side               |
+| `mac`          | 1710×904 | MacBook Air in Safari            |
+| `mac-app`      | 1710×984 | MacBook Air, installed           |
 
 Groups for `SIZES=`: `phones`, `tablets`, `laptops`, `quick` (`phone` + `mac`). Device frames:
 `piano-data/design/devices/`.
@@ -57,13 +57,13 @@ Groups for `SIZES=`: `phones`, `tablets`, `laptops`, `quick` (`phone` + `mac`). 
 
 In `scripts/`, run from the piano-trainer root (Playwright from `NODE_PATH`, else the repo's `@playwright/test`):
 
-| Script | Does |
-| --- | --- |
-| `lines.mjs` | draws edges, gaps, cards and insets on a board or app screen and prints PROBLEM/NOTE; `flow` compares sibling pages ([edge-lines](references/edge-lines.md)) |
-| `shots.mjs` | shoots app routes across sizes, themes and languages, with tap/hover/type steps; prints CUT, OVERLAP, COVERED, UNCOVERED, SMALL and focus rings cut by a clip (no arguments prints usage) |
-| `settle.mjs` | waits for load, fonts, images, busy states and a still layout; clears onboarding layers |
-| `browser.mjs` | the device sizes, launch, the learner's seeded context |
-| `inspect.js`, `ring-cut.js` | the in-page checks `shots.mjs` runs |
+| Script                      | Does                                                                                                                                                                                                |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lines.mjs`                 | draws edges, gaps, cards and insets on a board or app screen and prints PROBLEM/NOTE; `flow` compares sibling pages ([edge-lines](references/edge-lines.md))                                        |
+| `shots.mjs`                 | shoots app routes across sizes, themes and languages, with tap/hover/type steps; prints CUT, OVERLAP, COVERED, UNCOVERED, SMALL, TOUCHING and focus rings cut by a clip (no arguments prints usage) |
+| `settle.mjs`                | waits for load, fonts, images, busy states and a still layout; clears onboarding layers                                                                                                             |
+| `browser.mjs`               | the device sizes, launch, the learner's seeded context                                                                                                                                              |
+| `inspect.js`, `ring-cut.js` | the in-page checks `shots.mjs` runs                                                                                                                                                                 |
 
 Canvas checks live beside the canvas in `piano-data/design/canvas/checks/` (`run.mjs`, `layout_check.js`,
 `review_measure.js`, `spacing_measure.js`, `system_measure.js`, `layers.mjs`, `regress.py`; see its README), and
