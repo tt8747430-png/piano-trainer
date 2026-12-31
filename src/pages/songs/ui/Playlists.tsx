@@ -10,7 +10,7 @@ import {
   type ShelvedPlaylist,
 } from '@/entities/library'
 import { SharedPlaylistCover, useGroupsData } from '@/features/share'
-import { cn, useSortableItem } from '@piano/ui/lib'
+import { useSortableItem } from '@piano/ui/lib'
 import { useHoldsLine, type PlaylistHolds } from '@/widgets/collection'
 import type { LibraryPage } from '../model/use-library-page'
 
@@ -41,7 +41,8 @@ function OrderedPlaylist(own: OwnPlaylist) {
     <li
       ref={setNodeRef}
       style={style}
-      className={cn('relative min-w-0 bg-card', isDragging && 'z-raised')}
+      data-dragging={isDragging ? '' : undefined}
+      className="relative min-w-0 bg-card data-dragging:z-raised data-dragging:layer"
     >
       <Row
         as="static"
@@ -144,7 +145,7 @@ export function Playlists({
     </>
   )
   return look === 'grid' ? (
-    <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3 *:grid *:min-h-21 *:grid-cols-1 *:card">
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3 *:grid *:min-h-21 *:grid-cols-1 *:not-data-dragging:card">
       {places}
     </ul>
   ) : (
