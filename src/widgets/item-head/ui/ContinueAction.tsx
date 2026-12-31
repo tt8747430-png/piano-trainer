@@ -6,7 +6,7 @@ import { selectLearned, useProgress } from '@/entities/progress'
 import { StepLink } from '@/entities/step'
 import { localText } from '@/shared/i18n'
 import { cn, useLocale, unbroken } from '@piano/ui/lib'
-import { ProgressBar } from '@piano/ui'
+import { Button, ProgressBar } from '@piano/ui'
 import { useStepTitle } from '@/entities/course'
 import { useContinueStep, continueVerb, reviewStep, trackProgress } from '@/features/progress'
 
@@ -36,6 +36,12 @@ export function ContinueAction() {
       className="flex-none"
     />
   )
+  const button = {
+    tone: 'primary',
+    size: 'large',
+    render: <span aria-hidden />,
+    className: 'group-hover:reacts-hover',
+  } as const
   const face = (
     <>
       <span className="flex min-w-0 flex-1 flex-col gap-1 lg:flex-initial">
@@ -58,20 +64,11 @@ export function ContinueAction() {
         {bar}
       </span>
       {firstVisit ? (
-        <span
-          aria-hidden
-          className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-control bg-primary lip-primary px-4 pressable text-base font-semibold text-primary-foreground reacts group-hover:reacts-hover"
-        >
-          <Icon className={cn('size-5.5', !read && 'fill-current')} />
+        <Button {...button} icon={Icon}>
           {t('startTrack')}
-        </span>
+        </Button>
       ) : (
-        <span
-          aria-hidden
-          className="grid size-14 shrink-0 place-items-center rounded-control bg-primary lip-primary pressable text-primary-foreground reacts group-hover:reacts-hover"
-        >
-          <Icon className={cn('size-5.5', !read && 'fill-current')} />
-        </span>
+        <Button {...button} icon={Icon} label={t(verb)} />
       )}
     </>
   )
