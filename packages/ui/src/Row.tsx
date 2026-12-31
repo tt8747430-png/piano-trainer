@@ -65,7 +65,7 @@ function RowNote({ id, children }: { id?: string; children: string }) {
       {' '}
       <span
         id={id}
-        className="block text-sm text-pretty wrap-break-word whitespace-normal text-muted-foreground"
+        className="block max-w-reading text-sm text-pretty wrap-break-word whitespace-normal text-muted-foreground"
       >
         {children}
       </span>
@@ -101,9 +101,8 @@ export function RowFace({
       data-slot="row-title"
       className={cn(
         signed ? 'block' : 'line-clamp-2 narrow-phone:line-clamp-4',
-        'text-pretty wrap-break-word hyphens-long-words',
+        'leading-tight text-pretty wrap-break-word hyphens-long-words',
         head ? 'text-xl' : compact ? 'text-sm' : 'text-base',
-        place ? 'leading-tight' : 'leading-tight',
         detail || place || head ? 'font-semibold' : 'font-normal',
         tone === 'link' && 'text-link',
       )}
@@ -165,7 +164,7 @@ export function RowFace({
             <span
               data-slot="row-detail"
               className={cn(
-                'text-sm text-pretty wrap-break-word hyphens-longest-words text-muted-foreground large-text:line-clamp-6',
+                'max-w-reading text-sm text-pretty wrap-break-word hyphens-longest-words text-muted-foreground large-text:line-clamp-6',
                 place ? 'mt-1 line-clamp-5' : 'line-clamp-2 narrow-phone:line-clamp-4',
               )}
             >
@@ -648,6 +647,7 @@ function SwitchRow(props: RowSwitchProps & { room: string }) {
       className={cn(
         room,
         'relative isolate justify-between large-text:flex-wrap large-text:gap-y-1',
+        !off && 'reacts',
       )}
     >
       {lead}

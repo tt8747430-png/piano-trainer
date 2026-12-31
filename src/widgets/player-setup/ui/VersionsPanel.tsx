@@ -98,12 +98,16 @@ export function VersionsPanel({
               <div
                 key={row.id}
                 className={cn(
-                  'flex items-center first:rounded-t-card last:rounded-b-card',
+                  'flex items-center reacts-with-main first:rounded-t-card last:rounded-b-card',
                   on && 'chosen-row',
                   place > 0 && 'line-t',
                 )}
               >
-                <Radio.Root value={row.id} className={cn(rowLook, 'min-w-0 flex-1 pe-0')}>
+                <Radio.Root
+                  data-slot="row-main"
+                  value={row.id}
+                  className={cn(rowLook, 'min-w-0 flex-1 pe-0')}
+                >
                   <Slot>{on ? <Check className="size-4" /> : null}</Slot>
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate">{row.name}</span>

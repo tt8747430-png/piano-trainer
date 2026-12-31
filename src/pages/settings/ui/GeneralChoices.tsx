@@ -39,14 +39,14 @@ export function AppearanceChoice({
         const option = options.find((each) => each.value === next)
         if (option && option.value !== value) onChange(option.value)
       }}
-      className="grid grid-cols-3 gap-3 lg:gap-4"
+      className="-m-1 grid grid-cols-3 gap-1 lg:gap-2"
     >
       {options.map((option) => (
         <Radio.Root
           key={option.value}
           value={option.value}
           aria-label={option.label}
-          className="group/screen flex min-w-0 cursor-default flex-col items-center gap-2 text-center font-semibold select-none text-sm"
+          className="group/screen flex min-w-0 cursor-pointer reacts flex-col items-center gap-2 rounded-window p-1 text-center font-semibold select-none text-sm"
         >
           <span
             aria-hidden
