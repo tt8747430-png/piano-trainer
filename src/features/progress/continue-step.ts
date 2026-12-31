@@ -128,28 +128,3 @@ export function continueVerb(next: ContinueStep, learned: Learned): 'startTrack'
     'course' in next ? courseStepIds(next.course) : journeySteps(next.journey).map(stepIdOf)
   return next.begun || steps.some((id) => isLearned(learned, id)) ? 'continue' : 'startTrack'
 }
-
-export type ContinuePlace =
-  { readonly words: 'lessonOf' | 'songOf'; readonly n: number; readonly count: number } | Progress
-
-export function continuePlace(next: ContinueStep, learned: Learned): ContinuePlace {
-  const { step } = next
-  if (step.kind === 'lesson' || step.kind === 'course-lesson') {
-    const lessonIds =
-      'course' in next
-        ? next.course.lessons.map((lesson) => lesson.id)
-        : journeySteps(next.journey).flatMap((each) =>
-            each.kind === 'lesson' ? [each.lessonId] : [],
-          )
-    return {
-      words: 'lessonOf',
-      n: lessonIds.indexOf(step.lessonId) + 1,
-      count: lessonIds.length,
-    }
-  }
-  if (step.kind === 'piece' && 'course' in next) {
-    const { songs } = next.course
-    return { words: 'songOf', n: songs.indexOf(step.pieceId) + 1, count: songs.length }
-  }
-  return trackProgress(next, learned)
-}

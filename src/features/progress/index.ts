@@ -18,7 +18,6 @@ export { ResetStepsRow } from './ui/ResetStepsRow'
 export { useRecordFirst } from './use-record-first'
 export { useAnswerRecord } from './use-answer-record'
 export {
-  continuePlace,
   isBegun,
   useContinueStep,
   continueVerb,

@@ -11,8 +11,6 @@
     "review": "Review: {{title}}"
   },
   "progress": "{{learned}} of {{total}} learned",
-  "lessonOf": "Lesson {{n}} of {{count}}",
-  "songOf": "Song {{n}} of {{count}}",
   "continueProgress": "Progress",
   "lessonNumber": "Lesson {{n}}",
   "after": "After {{lessons, list(style: narrow)}}",

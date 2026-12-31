@@ -13,8 +13,6 @@
   "progress": "Изучено {{learned}} из {{total}}",
   "after": "После {{lessons, list(style: narrow)}}",
   "readSaid": "{{what}}, прочитано {{percent}} %",
-  "lessonOf": "Урок {{n}} из {{count}}",
-  "songOf": "Песня {{n}} из {{count}}",
   "continueProgress": "Прогресс",
   "lessonNumber": "Урок {{n}}",
   "learnedSaid": "{{what}}, изучено",

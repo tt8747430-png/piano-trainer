@@ -1,12 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { allJourneys } from '@/entities/lesson'
-import {
-  continuePlace,
-  continueStep,
-  continueVerb,
-  openJourneyStep,
-  trackProgress,
-} from './continue-step'
+import { continueStep, continueVerb, openJourneyStep, trackProgress } from './continue-step'
 
 vi.mock('virtual:content-snapshot', async () => {
   const { default: fixture } = await import('@/shared/api/content/testing/snapshot')
@@ -90,7 +84,6 @@ describe('the step Learn continues with', () => {
     const learned = { 'course:how-to-practise/daily-plan': '2026-12-01T10:00:00Z' }
     const next = continueStep(learned, {})
     expect(next).toMatchObject({ id: 'piece:house' })
-    expect(next && continuePlace(next, learned)).toEqual({ words: 'songOf', n: 1, count: 1 })
     expect(next && trackProgress(next, learned)).toEqual({ done: 0, total: 1 })
     expect(next && continueVerb(next, learned)).toBe('continue')
   })

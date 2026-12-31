@@ -19,7 +19,7 @@ import { paletteGroups } from '../model/palette-groups'
 import { exploreLink, targetLink } from '../model/target-link'
 import { useIndex, useIndexNames } from '../model/use-index'
 import { useStepTitle } from '@/entities/course'
-import { continuePlace, continueVerb, useContinueStep } from '@/features/progress'
+import { continueVerb, useContinueStep } from '@/features/progress'
 import { PieceCover, PlaylistCover } from '@/entities/library'
 
 const SUGGESTED_PAGES = ['chords', 'metronome'] as const
@@ -84,18 +84,16 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
         : next.step.kind === 'piece'
           ? piece && targetLink({ opens: 'piece', entry: piece, archived: false }).link
           : stepLink(next.step)
-      const place = next && continuePlace(next, learned)
       const goOn =
-        next && link && place
+        next && link
           ? [
               {
                 id: 'continue',
                 label: stepTitle(next.step).primary,
-                detail: `${t(`learn:${continueVerb(next, learned)}`)} · ${
-                  'n' in place
-                    ? t(`learn:${place.words}`, { n: place.n, count: place.count })
-                    : localText(('course' in next ? next.course : next.journey).title, locale)
-                }`,
+                detail: `${t(`learn:${continueVerb(next, learned)}`)} · ${localText(
+                  ('course' in next ? next.course : next.journey).title,
+                  locale,
+                )}`,
                 run: go(link),
                 picture:
                   next.step.kind === 'piece' && piece ? (

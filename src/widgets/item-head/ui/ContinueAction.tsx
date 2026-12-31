@@ -8,13 +8,7 @@ import { localText } from '@/shared/i18n'
 import { cn, useLocale, unbroken } from '@piano/ui/lib'
 import { ProgressBar } from '@piano/ui'
 import { useStepTitle } from '@/entities/course'
-import {
-  continuePlace,
-  useContinueStep,
-  continueVerb,
-  reviewStep,
-  trackProgress,
-} from '@/features/progress'
+import { useContinueStep, continueVerb, reviewStep, trackProgress } from '@/features/progress'
 
 export function ContinueAction() {
   const { t } = useTranslation('learn')
@@ -30,14 +24,10 @@ export function ContinueAction() {
   const Icon = read ? Book : Play
   const title = stepTitle(step).primary
   const track = 'course' in next ? next.course : next.journey
-  const place = continuePlace(next, learned)
   const progress = trackProgress(next, learned)
   const firstVisit = Object.keys(learned).length === 0 && !next.begun
   const verb = open ? continueVerb(open, learned) : 'reviewTrack'
-  const count =
-    'n' in place
-      ? t(place.words, { n: place.n, count: place.count })
-      : t('progress', { learned: place.done, total: place.total })
+  const count = t('progress', { learned: progress.done, total: progress.total })
   const bar = (
     <ProgressBar
       done={progress.done}
