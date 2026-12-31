@@ -23,6 +23,8 @@ import {
   type NoteVoice,
   TEMPO_LOOKS,
   type TempoLook,
+  NOTE_SPACINGS,
+  SYSTEM_ROOMS,
 } from '@piano/music'
 import {
   ACCIDENTAL_RULES,
@@ -149,7 +151,18 @@ export const STAFF_MM: Range = { min: 5, max: 9, step: 0.1, standard: 7 }
 export const MARGIN_CM: Range = { min: 0, max: 5, step: 0.1, standard: 1.5 }
 export const STAFF_SPACE: Range = { min: 2, max: 16, step: 0.5, standard: 6 }
 export const SYSTEM_SPACE: Range = { min: 2, max: 16, step: 0.5, standard: 10 }
-export const NOTE_SPACING: Range = { min: 0, max: 100, step: 5, standard: 50 }
+export const NOTE_SPACING: Range = {
+  min: NOTE_SPACINGS.from,
+  max: NOTE_SPACINGS.to,
+  step: 5,
+  standard: 50,
+}
+export const SYSTEM_ROOM: Range = {
+  min: SYSTEM_ROOMS.from,
+  max: SYSTEM_ROOMS.to,
+  step: 0.5,
+  standard: 0,
+}
 
 export const PITCHES = ['concert', 'written'] as const
 
@@ -690,14 +703,6 @@ const chordsBetween = (layout: LayoutFormat | undefined, chordsShown: boolean): 
 
 export const staffGapOf = (layout: LayoutFormat | undefined, chordsShown: boolean): number =>
   fullLayout(layout).staffSpace + (chordsBetween(layout, chordsShown) ? CHORDS_BETWEEN_ROOM : 0)
-
-const FULL_SPREAD = 0.5
-
-export const noteSpreadAt = (layout: LayoutFormat | undefined): ((bar: number) => number) => {
-  const { noteSpacing } = fullLayout(layout)
-  const { min, max } = NOTE_SPACING
-  return () => FULL_SPREAD + (noteSpacing - min) / (max - min)
-}
 
 const within = (range: { readonly min: number; readonly max: number }) =>
   v.pipe(v.number(), v.minValue(range.min), v.maxValue(range.max))

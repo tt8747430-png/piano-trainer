@@ -4,6 +4,8 @@ import {
   sameEnding,
   withEndingMarks,
   BAR_NUMBERS,
+  SYSTEM_ROOMS,
+  type NoteSpacing,
   JUMPS,
   numberFromPickup,
   type BarMarks,
@@ -113,6 +115,15 @@ export function numberBar(draft: Draft, index: number, number: number): Draft {
   return wanted === barNumber(plain, index)
     ? plain
     : withBar(plain, index, (bar) => withMark(bar, 'numberFrom', wanted))
+}
+
+export const spaceNotes = (draft: Draft, index: number, spacing: NoteSpacing | undefined): Draft =>
+  withBar(draft, index, (bar) => withMark(bar, 'noteSpacing', spacing))
+
+export function moveSystem(draft: Draft, index: number, room: number): Draft {
+  const wanted = Math.max(SYSTEM_ROOMS.from, Math.min(SYSTEM_ROOMS.to, room))
+  if (wanted === (barsOf(draft)[index]?.bar.systemRoom ?? 0)) return draft
+  return withBar(draft, index, (bar) => withMark(bar, 'systemRoom', wanted || undefined))
 }
 
 export const rehearsalAt = (draft: Draft, index: number): RehearsalMark | undefined =>

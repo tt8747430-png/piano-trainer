@@ -31,7 +31,8 @@ import type { usePianoLetters } from './use-piano-letters'
 const fieldOf = (kind: FieldKind): SheetField => (kind === 'lyrics' ? { kind, verse: 0 } : { kind })
 
 const MODAL_OPEN = `${SLOT_HOOK.is('dialog-content')}, ${SLOT_HOOK.is('alert-dialog-content')}`
-const OWN_ARROWS = '[role="radiogroup"], [role="slider"], [data-slot="keys-scroller"]'
+const OWN_ARROWS =
+  '[role="radiogroup"], [role="slider"], input[type="range"], [data-slot="keys-scroller"]'
 const ARROWS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'])
 const STOPS_A_TAKE = new Set([' ', 'Escape'])
 const PRESSES = new Set([' ', 'Enter'])
@@ -142,6 +143,8 @@ export function useEditorCommands(
       case 'barsPicture':
         exportBars()
         return true
+      case 'stepSystem':
+        return edit({ type: 'stepSystem', starts: pageStarts.current(), by: does.by })
       case 'lockSystems':
         return edit({ type: 'lockSystems', starts: pageStarts.current() }, 'score/lock-systems')
       case 'hand':

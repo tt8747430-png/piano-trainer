@@ -6,6 +6,7 @@ export type PhoneSheetView = (typeof PHONE_SHEET_VIEWS)[number]
 
 export type SheetLayout = PhoneSheetView | 'lines'
 
+const STAFF_HEIGHT = 40
 const MM_PER_INCH = 25.4
 export const PX_PER_MM = 96 / MM_PER_INCH
 
@@ -25,7 +26,8 @@ export const pageRoom = ({ width, height, margins }: PageFormat) => ({
   height: height - margins.top - margins.bottom,
 })
 
-export const PRINT_SCALE = 26.5 / 40
+const PRINT_STAFF_MM = 7
+export const PRINT_SCALE = (PRINT_STAFF_MM * PX_PER_MM) / STAFF_HEIGHT
 
 export const PAGE_STRETCH = 66
 

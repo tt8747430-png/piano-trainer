@@ -1,4 +1,6 @@
-const FIELDS = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])'
+const PRESSED_INPUTS = ['range', 'checkbox', 'radio'].map((type) => `input[type="${type}"]`)
+
+const FIELDS = `input:not(${PRESSED_INPUTS.join(', ')}), textarea, select, [contenteditable]:not([contenteditable="false"])`
 
 const POP_UPS = ['dialog', 'alertdialog', 'menu', 'listbox'].map((role) => `[role="${role}"]`)
 
@@ -6,6 +8,7 @@ const CONTROLS = [
   'a[href]',
   'button',
   'summary',
+  ...PRESSED_INPUTS,
   ...[
     'button',
     'switch',

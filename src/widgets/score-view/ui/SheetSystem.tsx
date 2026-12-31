@@ -31,7 +31,7 @@ export const SheetSystem = memo(function SheetLine({
   fill: number | undefined
   stretchLastPast: number
   gap: number
-  spread: number
+  spread: number | undefined
 }) {
   const sheet = usePlayedSheet()
   const { performance, loop, washed, weak, systemNames } = sheet

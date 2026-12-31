@@ -1,6 +1,8 @@
 import { wordsOfToken, wordsToken } from './section-mark'
 import {
   BAR_NUMBERS,
+  NOTE_SPACINGS,
+  SYSTEM_ROOMS,
   endingOfNumbers,
   endingToken,
   MULTI_REST,
@@ -80,6 +82,21 @@ function numberFrom(token: string): BarMarks | undefined {
   return number >= BAR_NUMBERS.from && number <= BAR_NUMBERS.to ? { numberFrom: number } : undefined
 }
 
+function noteSpacing(token: string): BarMarks | undefined {
+  const [found, written] = /^Sp(\d+)?$/.exec(token) ?? []
+  if (found === undefined) return undefined
+  if (written === undefined) return { noteSpacing: 'layout' }
+  const spacing = Number(written)
+  return spacing <= NOTE_SPACINGS.to ? { noteSpacing: spacing } : undefined
+}
+
+function systemRoom(token: string): BarMarks | undefined {
+  const room = Number(/^Sys([+-]\d+(?:\.5)?)$/.exec(token)?.[1])
+  return room !== 0 && room >= SYSTEM_ROOMS.from && room <= SYSTEM_ROOMS.to
+    ? { systemRoom: room }
+    : undefined
+}
+
 function multiRest(token: string): BarMarks | undefined {
   const count = Number(/^Rest(\d+)$/.exec(token)?.[1])
   return count >= MULTI_REST.from && count <= MULTI_REST.to ? { multiRest: count } : undefined
@@ -104,6 +121,8 @@ export const startMarkOfToken = (token: string): BarMarks | undefined =>
   endingOfToken(token) ??
   multiRest(token) ??
   numberFrom(token) ??
+  noteSpacing(token) ??
+  systemRoom(token) ??
   rehearsalOfToken(token)
 
 export const barMarkOfToken = (token: string): BarMarks | undefined =>

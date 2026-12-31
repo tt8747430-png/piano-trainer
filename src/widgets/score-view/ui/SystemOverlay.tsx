@@ -29,6 +29,7 @@ import { NoteDrag } from './NoteDrag'
 import { PrintedSigns } from './PrintedSigns'
 import { Rests } from './Rests'
 import { StaffGaps } from './StaffGaps'
+import { SystemGrip } from './SystemGrip'
 import { StaffNames } from './StaffNames'
 import { StemTips } from './StemTips'
 import { Syllables } from './Syllables'
@@ -45,6 +46,7 @@ export function SystemOverlay({
   room,
   labelSize,
   gap,
+  onPages,
 }: {
   layout: ScoreLayout
   music: TimedMusic
@@ -55,6 +57,7 @@ export function SystemOverlay({
   room: number
   labelSize: number
   gap: number
+  onPages: boolean
 }) {
   const gestures = useSheetGestures()
   const comments = use(SheetCommentsShown)
@@ -135,6 +138,14 @@ export function SystemOverlay({
         chosen={caret !== null}
         onLineEnd={gestures.onLineEnd}
       />
+      {onPages ? (
+        <SystemGrip
+          layout={layout}
+          system={system}
+          chosen={caret !== null}
+          onSystemMove={gestures.onSystemMove}
+        />
+      ) : null}
       <StaffGaps layout={layout} gap={gap} onSpace={gestures.onSpace} />
       <PrintedSigns
         layout={layout}

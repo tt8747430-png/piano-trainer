@@ -12,9 +12,10 @@ import {
   STAFF_SPACE,
   SYSTEM_SPACE,
 } from '@/entities/piece'
-import { useCommand, type CommandId } from '@/features/edit-score'
 import { BARS_PER_SYSTEM, type BarsPerSystem, type StaffId } from '@piano/music/notation'
-import { Button, Choice, Group, NumberInput, Picker, Slider, Row } from '@piano/ui'
+import { Choice, Group, NumberInput, Picker, Slider, Row } from '@piano/ui'
+import { LineButton } from './LineButton'
+import { MovedSystems, SpacingChanges } from './SpacingByBar'
 import { useLayoutEdit, useRounded } from './layout-edit'
 import { LayoutChoices, LayoutMeasures, LayoutSection } from './LayoutSection'
 import { PageTemplateFields } from './PageTemplateFields'
@@ -119,7 +120,7 @@ function EachStaff({ measure }: { measure: keyof typeof BY_STAFF }) {
 
 export function StavesSection() {
   const { t } = useTranslation('editor')
-  const { layout, players, change } = useLayoutEdit()
+  const { ref, layout, players, change } = useLayoutEdit()
   const rounded = useRounded()
   return (
     <LayoutSection id="staves" value={t('layout.mm', { value: rounded(layout.staffSize) })}>
@@ -133,6 +134,7 @@ export function StavesSection() {
           onCommit={(value) => change({ [measure]: value })}
         />
       ))}
+      {ref === 'score' ? <MovedSystems /> : null}
       <LayoutChoices of={['systemDividers']} />
       {players.length > 0 ? (
         <>
@@ -168,20 +170,6 @@ const PER_SYSTEM: readonly BarsPerSystem[] = [
 
 const NEAR_THE_END = 10
 
-function LineButton({ command }: { command: CommandId }) {
-  const { label, state, reason, run } = useCommand(command)
-  return (
-    <Button
-      tone="quiet"
-      className="flex-1"
-      reason={state.enabled ? undefined : reason}
-      onClick={() => run('pointer')}
-    >
-      {label}
-    </Button>
-  )
-}
-
 export function BarsSection() {
   const { t } = useTranslation('editor')
   const { ref, layout, change } = useLayoutEdit()
@@ -199,6 +187,7 @@ export function BarsSection() {
         said={(value) => end(value) ?? rounded(value)}
         onCommit={(noteSpacing) => change({ noteSpacing })}
       />
+      {ref === 'score' ? <SpacingChanges /> : null}
       <LayoutMeasures of={['durationSpacing']} />
       <LayoutChoices of={['lastSystem']} />
       <Picker

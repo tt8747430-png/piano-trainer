@@ -41,6 +41,6 @@ it('takes the widest verse, not the sum of them', () => {
 it('gives the notes more or less room where the spacing asks for it', () => {
   const eighths = notate(bar([...SHORT, ...SHORT].map(() => [])))
   const [plain = 0] = measureWidths(eighths)
-  expect(measureWidths(eighths, 1, true, {}, () => 1.5)[0]).toBe(plain * 1.5)
-  expect(measureWidths(eighths, 1, true, {}, () => 0.5)[0]).toBeLessThan(plain)
+  expect(measureWidths(eighths, 1, true, {}, [1.5])[0]).toBe(plain * 1.5)
+  expect(measureWidths(eighths, 1, true, {}, [0.5])[0]).toBeLessThan(plain)
 })

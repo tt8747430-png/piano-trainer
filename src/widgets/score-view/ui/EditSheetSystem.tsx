@@ -87,7 +87,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
   draw: 'near' | 'now'
   scale: number
   gap: number
-  spread: number
+  spread: number | undefined
   stretchLastPast: number
   chordRow: boolean
   chordSymbols: boolean
@@ -190,6 +190,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
               room={row}
               labelSize={labelSize}
               gap={gap}
+              onPages={view === 'page'}
             />
           </NotesFirst>
         )}

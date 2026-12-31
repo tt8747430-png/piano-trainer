@@ -110,6 +110,7 @@ export type PageAct =
   | { readonly type: 'alignDynamics' }
   | { readonly type: 'lasso' }
   | { readonly type: 'lockSystems' }
+  | { readonly type: 'stepSystem'; readonly by: 1 | -1 }
   | { readonly type: 'barsPicture' }
   | { readonly type: 'hand' }
   | { readonly type: 'zoomIn' }
@@ -1062,6 +1063,8 @@ export const COMMAND_LIST = [
   edit('score/one-system', 'bars.oneSystem', { type: 'bars', edit: 'oneSystem' }),
   edit('score/frame-break', 'barline.frameBreak', { type: 'barMarks', choice: 'frameBreak' }),
   page('score/lock-systems', 'bars.lockSystems', { type: 'lockSystems' }),
+  page('score/system-up', 'bars.systemUp', { type: 'stepSystem', by: -1 }),
+  page('score/system-down', 'bars.systemDown', { type: 'stepSystem', by: 1 }),
   page('score/bars-picture', 'bars.picture', { type: 'barsPicture' }),
   edit(
     'score/reset-systems',

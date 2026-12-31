@@ -71,6 +71,7 @@ import type {
   Key,
   Letter,
   Midi,
+  NoteSpacing,
   SpelledNote,
   TempoUnit,
   Tick,
@@ -470,6 +471,18 @@ export type EditorAction =
   | { readonly type: 'removeTime' }
   | { readonly type: 'barLength'; readonly units: number }
   | { readonly type: 'barNumber'; readonly number: number }
+  | {
+      readonly type: 'noteSpacing'
+      readonly bar: number
+      readonly spacing: NoteSpacing | undefined
+    }
+  | {
+      readonly type: 'moveSystem'
+      readonly bar: number
+      readonly room: number
+      readonly joins?: boolean
+    }
+  | { readonly type: 'stepSystem'; readonly starts: readonly number[]; readonly by: 1 | -1 }
   | { readonly type: 'rehearsalMark'; readonly mark: RehearsalMark }
   | { readonly type: 'rhythmSlash' }
   | { readonly type: 'textBox' }

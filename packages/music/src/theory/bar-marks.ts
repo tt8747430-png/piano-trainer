@@ -82,6 +82,8 @@ export interface RehearsalMark {
   readonly from?: number
 }
 
+export type NoteSpacing = number | 'layout'
+
 export interface BarMarks {
   readonly meterChange?: MeterChange
   readonly keyChange?: Key
@@ -103,6 +105,8 @@ export interface BarMarks {
   readonly frameBreak?: true
   readonly uncounted?: true
   readonly numberFrom?: number
+  readonly noteSpacing?: NoteSpacing
+  readonly systemRoom?: number
   readonly barRepeat?: BarRepeat
   readonly multiRest?: number
   readonly counted?: 'first' | 'next'
@@ -197,6 +201,8 @@ export type BarRepeat = (typeof BAR_REPEATS)[number]
 
 export const MULTI_REST = { from: 2, to: 99 } as const
 export const BAR_NUMBERS = { from: 1, to: 999 } as const
+export const NOTE_SPACINGS = { from: 0, to: 100 } as const
+export const SYSTEM_ROOMS = { from: -8, to: 24 } as const
 
 const CHANGE_KEYS = [
   'meterChange',
@@ -222,6 +228,8 @@ const MARK_KEYS = [
   'frameBreak',
   'uncounted',
   'numberFrom',
+  'noteSpacing',
+  'systemRoom',
   'barRepeat',
   'multiRest',
   'counted',

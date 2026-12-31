@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useRef } from 'react'
 import {
   fullLayout,
   pageFormat,
-  noteSpreadAt,
   staffGapOf,
   staffScale,
   stretchLastPast,
@@ -11,7 +10,7 @@ import {
   type SheetHeader,
 } from '@/entities/piece'
 import type { Performance } from '@piano/music/arrangement'
-import { systemLead, measureWidths, type NotationLayout } from '@piano/music/notation'
+import { systemLead, measureWidths, noteSpreads, type NotationLayout } from '@piano/music/notation'
 import { ScoreView } from '@piano/ui/music'
 import { labelRow, labelScale, scoreHeight } from '@piano/ui/score'
 import { scoreSystems } from '../model/score-systems'
@@ -67,17 +66,17 @@ export function PrintedScore({
   const line = pageRoom(page).width
   const scale = PRINT_SCALE * staffScale(format)
   const gap = staffGapOf(format, chordSymbols)
-  const { barsPerSystem: perSystem } = fullLayout(format)
-  const spreadAt = useMemo(() => noteSpreadAt(format), [format])
+  const { barsPerSystem: perSystem, noteSpacing } = fullLayout(format)
+  const spreads = useMemo(() => noteSpreads(score.measures, noteSpacing), [score, noteSpacing])
   const row = labelRow(chordSymbols && performance.chords.length > 0, scale, true)
   const systems = useMemo(() => {
-    const widths = measureWidths(score, scale, chordSymbols, labels, spreadAt)
+    const widths = measureWidths(score, scale, chordSymbols, labels, spreads)
     return scoreSystems(score, performance, {
       room: line / scale - systemLead(score),
       widths,
       perSystem,
     })
-  }, [score, performance, line, scale, chordSymbols, labels, perSystem, spreadAt])
+  }, [score, performance, line, scale, chordSymbols, labels, perSystem, spreads])
   const engraved = useRef(new Set<number>())
   const told = useRef(false)
   const onEngraved = useCallback(
@@ -118,7 +117,7 @@ export function PrintedScore({
               score={each.score}
               scale={scale}
               gap={gap}
-              spread={spreadAt(each.first)}
+              spread={spreads[each.first]}
               fingers={view.fingers === true}
               names={view.names === true}
               staves={staves}

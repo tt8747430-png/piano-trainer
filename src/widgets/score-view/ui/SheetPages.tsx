@@ -4,7 +4,7 @@ import { useCallback, useState, type ComponentProps, type ReactNode } from 'reac
 import { fullLayout, pageFormat, type LayoutFormat, type SheetHeader } from '@/entities/piece'
 import { DrawnHeight, SPACE_PX, useScoreLook } from '@piano/ui/score'
 import { useFramesInHand } from '@/features/edit-score'
-import { dealPages } from '../model/deal-pages'
+import { dealPages, systemRoom } from '../model/deal-pages'
 import { systemGap } from '../model/system-gap'
 
 type OnDesk = Omit<
@@ -83,9 +83,11 @@ export function SheetPages<System extends { readonly score: Score }>({
         <div className="flex flex-col" style={{ gap }}>
           {titled ? head : null}
           {system ? (
-            <DrawnSystem at={keyOf(system)} onDrawn={onDrawn}>
-              {drawSystem(system)}
-            </DrawnSystem>
+            <div style={{ marginTop: systemRoom(system.score, { gap, space: scale * SPACE_PX }) }}>
+              <DrawnSystem at={keyOf(system)} onDrawn={onDrawn}>
+                {drawSystem(system)}
+              </DrawnSystem>
+            </div>
           ) : null}
           {end === undefined ? null : <ScoreText look="closing" text={end} />}
         </div>

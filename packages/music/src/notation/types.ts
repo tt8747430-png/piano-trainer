@@ -296,6 +296,7 @@ export interface NotationLayout {
   readonly staves?: readonly StaffId[]
   readonly pitch?: 'concert' | 'written'
   readonly multiRests?: boolean
+  readonly evenlySpaced?: true
   readonly chords?: boolean
   readonly answersHidden?: true
   readonly condensed?: Condensed

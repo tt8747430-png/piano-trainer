@@ -8,7 +8,9 @@ import { alignChordSymbols } from './svg-chord-align'
 import { alignDynamicsLines } from './svg-dynamics-line'
 import { dropHairpinStubs } from './svg-hairpin-ends'
 import { nameSystemsByInstrument } from './svg-labels'
-import type { Midi, NoteSpeller, TimeSignature } from '@piano/music'
+import { PX_PER_MM } from '../../../lib/sheet-views'
+import { SPACE_PX } from '../size'
+import { NOTE_SPACINGS, type Midi, type NoteSpeller, type TimeSignature } from '@piano/music'
 import {
   pageTextOf,
   scoreToMei,
@@ -36,9 +38,23 @@ import {
   type FrameText,
   type PageHeads,
   type PageTemplate,
+  measureWidths,
+  systemLead,
+  noteSpread,
+  noteSpreads,
 } from '@piano/music/notation'
 import type { ScoreLayout } from '../layout'
-import { balancedStarts, setStarts, justifiable, pageFills } from './balance'
+import {
+  balancedStarts,
+  drawnSystems,
+  drawnWidths,
+  firstBarOver,
+  justifiable,
+  MOVED_BY,
+  pageFills,
+  setStarts,
+  systemMoves,
+} from './balance'
 import { drawFrames } from './svg-frames'
 import { joinPages, roomBelow } from './join-pages'
 import { engrave } from './engine'
@@ -310,6 +326,7 @@ function finishPage(element: SVGSVGElement, score: Score, options: PageDrawing, 
     for (const number of element.querySelectorAll('g.mNum')) number.remove()
   liftBarNumbers(element, page.barNumberFrame)
   frameBarNumbers(element, page.barNumberFrame)
+  moveSystems(element, score, page)
 }
 
 function pageElement(svg: string, document: Document): SVGSVGElement {
@@ -323,35 +340,62 @@ function pageElement(svg: string, document: Document): SVGSVGElement {
 const PER_MM = 100
 const lineWidth = ({ width, margins }: PageSetup) => (width - margins.left - margins.right) * PER_MM
 
+function respacedWidths(score: Score, { page, staves, chordSymbols, labels }: PageDrawing) {
+  const spacing = page.noteSpacing * NOTE_SPACINGS.to
+  const changes = score.measures.some((measure) => measure.noteSpacing !== undefined)
+  if (!changes && noteSpread(spacing) === 1) return undefined
+  const scale = ((page.staffMm / 4) * PX_PER_MM) / SPACE_PX
+  const widths = measureWidths(
+    { ...score, staves },
+    scale,
+    chordSymbols,
+    labels,
+    noteSpreads(score.measures, spacing),
+  )
+  return {
+    widths: widths.map((width, bar) => ({ bar, width })),
+    room:
+      ((page.width - page.margins.left - page.margins.right) * PX_PER_MM) / scale -
+      systemLead(score),
+  }
+}
+
 async function engraveBalanced(score: Score, options: PageDrawing, run: Run): Promise<string[]> {
   const mei = pageMei(score, options, run)
   const { page } = options
-  const natural = await engrave(mei, { scale: 1, page, natural: true })
   const { from, to } = run.bars
   const breaks = options.systemBreaks.filter((at) => at > from && at < to)
-  const starts =
-    breaks.length > 0 || page.barsPerSystem !== 'fit'
-      ? setStarts(
-          natural,
-          breaks,
-          { room: lineWidth(page), perSystem: page.barsPerSystem },
-          {
-            pickup: from === 0 && score.pickup === true,
-            last: to === score.measures.length,
-          },
-        )
+  const edges = {
+    pickup: from === 0 && score.pickup === true,
+    last: to === score.measures.length,
+  }
+  const respaced = respacedWidths(score, options)
+  const natural = respaced ? [] : await engrave(mei, { scale: 1, page, natural: true })
+  const perSystem = page.barsPerSystem
+  const starts = respaced
+    ? setStarts(respaced.widths, breaks, { room: respaced.room, perSystem }, edges)
+    : breaks.length > 0 || perSystem !== 'fit'
+      ? setStarts(drawnWidths(natural), breaks, { room: lineWidth(page), perSystem }, edges)
       : balancedStarts(natural, lineWidth(page))
+  const moved = (svg: string) =>
+    drawnSystems([svg]).some(({ bars }) => score.measures[bars[0] ?? 0]?.systemRoom !== undefined)
   return starts
-    ? engraveFilled(pageMei(score, options, run, starts), { scale: 1, page, lines: true })
-    : engraveFilled(mei, { scale: 1, page })
+    ? engraveFilled(pageMei(score, options, run, starts), { scale: 1, page, lines: true }, moved)
+    : engraveFilled(mei, { scale: 1, page }, moved)
 }
 
-async function engraveFilled(mei: string, options: EngraveOptions): Promise<string[]> {
+async function engraveFilled(
+  mei: string,
+  options: EngraveOptions,
+  moved: (svg: string) => boolean,
+): Promise<string[]> {
   const pages = await engrave(mei, options)
   const { page } = options
   if (!page) return pages
-  const fills = pageFills(pages, (page.height - page.margins.top - page.margins.bottom) * PER_MM)
-  const spread = fills.map((fill, at) => at < pages.length - 1 && justifiable(fill))
+  const fills = pageFills(pages, musicHeight(page))
+  const spread = fills.map(
+    (fill, at) => at < pages.length - 1 && justifiable(fill) && !moved(pages[at] ?? ''),
+  )
   if (!spread.includes(true)) return pages
   const tall = await engrave(mei, { ...options, tall: true })
   return tall.length === pages.length
@@ -408,7 +452,7 @@ async function openingBelow(
   above: string,
 ): Promise<Opening | undefined> {
   const { page } = options
-  const height = (page.height - page.margins.top - page.margins.bottom) * PER_MM
+  const height = musicHeight(page)
   const room = roomBelow(above, height, MOVEMENT_GAP * PER_MM)
   if (room.free < OPENING_LEAST * PER_MM) return undefined
   const short = { ...page, height: room.free / PER_MM + page.margins.top + page.margins.bottom }
@@ -421,6 +465,37 @@ async function openingBelow(
   if (first === undefined || (pageFills([first], room.free)[0] ?? 0) > 1) return undefined
   const next = second === undefined ? undefined : firstBar(second)
   return { page: first, offset: room.used, to: next ?? to }
+}
+
+const musicHeight = ({ height, margins }: PageSetup) =>
+  (height - margins.top - margins.bottom) * PER_MM
+const staffSpace = ({ staffMm }: PageSetup) => (staffMm * PER_MM) / 4
+
+async function engraveMoved(
+  score: Score,
+  options: PageDrawing,
+  { bars: { from, to }, heads }: Run,
+): Promise<{ readonly run: string[]; readonly to: number }> {
+  const run = await engraveBalanced(score, options, { bars: { from, to }, heads })
+  const limits = { space: staffSpace(options.page), height: musicHeight(options.page) }
+  for (const svg of run) {
+    const over = firstBarOver(svg, score.measures, limits)
+    if (over !== undefined && over > from)
+      return engraveMoved(score, options, { bars: { from, to: over }, heads })
+  }
+  return { run, to }
+}
+
+function moveSystems(element: SVGSVGElement, score: Score, page: PageSetup) {
+  const systems = [...element.querySelectorAll('g.system')]
+  const firsts = systems.map((system) =>
+    Number(/^m-(\d+)$/.exec(system.querySelector('g.measure')?.id ?? '')?.[1] ?? 0),
+  )
+  for (const [at, by] of systemMoves(firsts, score.measures, staffSpace(page)).entries()) {
+    if (by === 0) continue
+    systems[at]?.setAttribute('transform', `translate(0, ${by})`)
+    systems[at]?.setAttribute(MOVED_BY, String(by))
+  }
 }
 
 async function engravedPages(
@@ -445,8 +520,10 @@ async function engravedPages(
       pages.push(emptyPage(drawn))
       continue
     }
-    const to = breaks.find((at) => at > from) ?? total
-    const run = await engraveBalanced(score, options, { bars: { from, to }, heads: heads(number) })
+    const { run, to } = await engraveMoved(score, options, {
+      bars: { from, to: breaks.find((at) => at > from) ?? total },
+      heads: heads(number),
+    })
     const own = run.findIndex(
       (_, at) => at > 0 && templateIdOf(options.pages, number + at) !== DEFAULT_TEMPLATE,
     )

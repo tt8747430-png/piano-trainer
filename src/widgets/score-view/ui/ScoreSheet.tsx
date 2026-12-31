@@ -9,7 +9,6 @@ import {
   pianoNameOf,
   usePrintedNames,
   useStaffNames,
-  noteSpreadAt,
   staffGapOf,
   stretchLastPast,
   sheetHeader,
@@ -18,7 +17,7 @@ import {
   barsOf,
   pageFormat,
 } from '@/entities/piece'
-import { systemLead, measureWidths, notate, type StaffId } from '@piano/music/notation'
+import { systemLead, measureWidths, noteSpreads, notate, type StaffId } from '@piano/music/notation'
 import {
   labelRow,
   scoreHeight,
@@ -120,14 +119,18 @@ export function ScoreSheet({
   const leastZoom = touchRoom
     ? Math.min(MOST_TOUCH_ZOOM, TOUCH_SPACE / (sized * SPACE_PX))
     : undefined
-  const spreadAt = useMemo(() => noteSpreadAt(draft.layouts.score), [draft.layouts.score])
-  const drawnSpread = view === 'page' ? spreadAt : undefined
+  const { noteSpacing } = fullLayout(draft.layouts.score)
+  const spreads = useMemo(
+    () => (whole ? noteSpreads(whole.measures, noteSpacing) : []),
+    [whole, noteSpacing],
+  )
+  const drawnSpreads = view === 'page' ? spreads : undefined
   const widths = useMemo(
     () =>
       whole
-        ? measureWidths({ ...whole, staves: drawn }, sized, chordSymbols, labels, drawnSpread)
+        ? measureWidths({ ...whole, staves: drawn }, sized, chordSymbols, labels, drawnSpreads)
         : [],
-    [whole, drawn, sized, chordSymbols, labels, drawnSpread],
+    [whole, drawn, sized, chordSymbols, labels, drawnSpreads],
   )
   const lead = whole ? systemLead(whole) : 0
   const { barsPerSystem: perSystem } = fullLayout(draft.layouts.score)
@@ -154,12 +157,12 @@ export function ScoreSheet({
       const scale = PRINT_SCALE * staffScale(draft.layouts.score)
       const lines = systemsOf(draft, {
         room: pageRoom(pageFormat(draft.layouts.score)).width / scale - systemLead(whole),
-        widths: measureWidths({ ...whole, staves: drawn }, scale, chordSymbols, labels, spreadAt),
+        widths: measureWidths({ ...whole, staves: drawn }, scale, chordSymbols, labels, spreads),
         perSystem,
       })
       return lines.flatMap(({ bars }) => bars[0]?.index ?? [])
     })
-  }, [onPage, whole, draft, drawn, chordSymbols, labels, perSystem, spreadAt])
+  }, [onPage, whole, draft, drawn, chordSymbols, labels, perSystem, spreads])
   const chordRow =
     chordSymbols &&
     (field?.kind === 'chord' ||
@@ -199,7 +202,7 @@ export function ScoreSheet({
       draw={holds(sheets[sheets.indexOf(sheet) - 1]) ? 'now' : 'near'}
       scale={sized}
       gap={across ? gap * PANORAMA_STAFF_SPACE : gap}
-      spread={drawnSpread?.(sheet.system.bars[0]?.index ?? 0) ?? 1}
+      spread={drawnSpreads?.[sheet.system.bars[0]?.index ?? 0]}
       stretchLastPast={stretchLastPast(draft.layouts.score)}
       chordRow={chordRow}
       chordSymbols={chordSymbols}

@@ -7,6 +7,7 @@ import {
   type Clef,
   type ClefsInForce,
   barMarksOf,
+  type BarMarks,
   beatsToTicks,
   opensOnPickup,
   rehearsalTexts,
@@ -726,6 +727,9 @@ function scoreSuspensions(
   return suspensions.length > 0 ? { suspensions } : {}
 }
 
+const evenlySpaced = ({ noteSpacing: _spacing, systemRoom: _room, ...marks }: BarMarks): BarMarks =>
+  marks
+
 function restsOfOthers(voices: ScoreVoice[], shown: NotationLayout['voiceRests']): ScoreVoice[] {
   if (shown !== 'hidden') return voices
   const [first, ...others] = voices
@@ -883,7 +887,7 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
       ...(placed.timeAnnounced && !irregular ? { timeAnnounced: true as const } : {}),
       ...(placed.key ? { key: placed.key } : {}),
       ...(placed.tempo ? { tempo: placed.tempo } : {}),
-      ...barMarksOf(placed),
+      ...(layout.evenlySpaced ? evenlySpaced(barMarksOf(placed)) : barMarksOf(placed)),
       ...(placed.places ? { places: placed.places } : {}),
       ...(placed.heading ? { heading: placed.heading } : {}),
       ...(rehearsal ? { rehearsal } : {}),

@@ -16,6 +16,7 @@ import {
   type Layer,
   type NoteLayer,
   barAt,
+  barsOf,
   keyAt,
   totalTicks,
   closedScore,
@@ -31,6 +32,8 @@ import {
   numberBar,
   setEnding,
   setRehearsal,
+  moveSystem,
+  spaceNotes,
   stretchedEnding,
 } from './bar-marks'
 import { movedClef, setClefIn } from './clefs'
@@ -1631,6 +1634,23 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return commit(state, numberBar(draft, chosenBars(state).from, action.number), {
         selection: state.selection,
       })
+    case 'noteSpacing':
+      return commit(state, spaceNotes(draft, action.bar, action.spacing), {
+        selection: state.selection,
+      })
+    case 'moveSystem':
+      return commit(
+        state,
+        moveSystem(draft, action.bar, action.room),
+        { selection: state.selection },
+        action.joins ?? false,
+      )
+    case 'stepSystem': {
+      const chosen = chosenBars(state).from
+      const bar = action.starts.findLast((start) => start <= chosen) ?? 0
+      const room = barsOf(draft)[bar]?.bar.systemRoom ?? 0
+      return commit(state, moveSystem(draft, bar, room + action.by), { selection: state.selection })
+    }
     case 'rehearsalMark':
       return commit(state, setRehearsal(draft, chosenBars(state).from, action.mark), {
         selection: state.selection,

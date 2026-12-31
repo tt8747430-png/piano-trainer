@@ -72,6 +72,10 @@ export function writeBar(bar: ChartBar, meter: Meter): string {
     ...(bar.frameBreak ? [FRAME_BREAK_TOKEN] : []),
     ...(bar.uncounted ? ['Uncounted'] : []),
     ...(bar.numberFrom ? [`No${bar.numberFrom}`] : []),
+    ...(bar.noteSpacing === undefined
+      ? []
+      : [bar.noteSpacing === 'layout' ? 'Sp' : `Sp${bar.noteSpacing}`]),
+    ...(bar.systemRoom ? [`Sys${bar.systemRoom > 0 ? '+' : ''}${bar.systemRoom}`] : []),
     ...(bar.rehearsalMark ? [rehearsalToken(bar.rehearsalMark)] : []),
     ...(bar.segno ? ['Segno'] : []),
     ...(bar.coda ? ['Coda'] : []),

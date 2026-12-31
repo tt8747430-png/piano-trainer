@@ -992,7 +992,18 @@
       "left": "Left",
       "center": "Centre",
       "right": "Right"
-    }
+    },
+    "spacingFrom": "From bar {{bar}} on",
+    "spacingLayout": "From bar {{bar}} on: as the layout",
+    "spacingHere": "Change from bar {{bar}} on",
+    "spacingBack": "As the layout from bar {{bar}} on",
+    "spacingStart": "The spacing above starts at the first bar.",
+    "spacingRemove": "Remove the change at bar {{bar}}",
+    "spacingChanges": "Spacing changes",
+    "systemRooms": "Moved systems",
+    "systemAt": "At bar {{bar}}",
+    "systemReset": "Put the system from bar {{bar}} back",
+    "spacingChanged": "The spacing already changes at bar {{bar}}."
   },
   "panel": {
     "label": "Editor panel"
@@ -1686,7 +1697,9 @@
     "ossia": "Ossia",
     "ossiaSwap": "Swap with ossia",
     "ossiaRemove": "Remove ossia",
-    "newSection": "New section"
+    "newSection": "New section",
+    "systemUp": "Move system up",
+    "systemDown": "Move system down"
   },
   "section": {
     "unnamed": "No name",
@@ -2005,7 +2018,8 @@
       "lv": "Laissez vibrer",
       "other": "Mark",
       "upright": "Upright line"
-    }
+    },
+    "systemMove": "Drag to move this system up or down"
   },
   "example": {
     "missing": "This example is no longer in the lesson",

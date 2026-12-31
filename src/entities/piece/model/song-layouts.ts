@@ -487,6 +487,7 @@ export const notationLayoutOf = (layout: ResolvedLayout, words?: LayoutWords): N
   staves: layout.staves,
   pitch: layout.full.pitch,
   multiRests: layout.full.multiRests,
+  ...(layout.kind === 'part' ? { evenlySpaced: true } : {}),
   chords: layout.chords,
   ...(layout.full.answers === 'hidden' ? { answersHidden: true } : {}),
   condensed: layout.condensed.map(singleOnly),

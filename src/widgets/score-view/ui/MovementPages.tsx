@@ -13,9 +13,8 @@ import {
   useStaffNames,
   type ChartPiece,
   type PracticeChoice,
-  noteSpreadAt,
 } from '@/entities/piece'
-import { measureWidths, systemLead } from '@piano/music/notation'
+import { measureWidths, noteSpreads, systemLead } from '@piano/music/notation'
 import { labelRow, labelScale, scoreHeight } from '@piano/ui/score'
 import { scoreSystems } from '../model/score-systems'
 import { useLaidOut } from './use-laid-out'
@@ -55,17 +54,17 @@ export function MovementPages({
   const chordSymbols = view.chordSymbols && score.plain !== true
   const line = pageRoom(pageFormat(format)).width
   const scale = PRINT_SCALE * staffScale(format)
-  const { barsPerSystem: perSystem } = fullLayout(format)
-  const spreadAt = useMemo(() => noteSpreadAt(format), [format])
+  const { barsPerSystem: perSystem, noteSpacing } = fullLayout(format)
+  const spreads = useMemo(() => noteSpreads(score.measures, noteSpacing), [score, noteSpacing])
   const row = labelRow(chordSymbols && performance.chords.length > 0, scale, true)
   const systems = useMemo(
     () =>
       scoreSystems(score, performance, {
         room: line / scale - systemLead(score),
-        widths: measureWidths(score, scale, chordSymbols, labels, spreadAt),
+        widths: measureWidths(score, scale, chordSymbols, labels, spreads),
         perSystem,
       }),
-    [score, performance, line, scale, chordSymbols, labels, perSystem, spreadAt],
+    [score, performance, line, scale, chordSymbols, labels, perSystem, spreads],
   )
   return (
     <SheetPages
@@ -90,7 +89,7 @@ export function MovementPages({
             next={each.next}
             labels={each.first === 0 ? systemNames.first : systemNames.later}
             fill={line}
-            spread={spreadAt(each.first)}
+            spread={spreads[each.first]}
             stretchLastPast={stretchLastPast(format)}
           >
             {(layout) => (

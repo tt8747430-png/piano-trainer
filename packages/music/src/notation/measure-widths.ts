@@ -35,7 +35,7 @@ export function measureWidths(
   scale = 1,
   chordSymbols = true,
   labels: StaffLabels = {},
-  spreadAt: (bar: number) => number = () => 1,
+  spreads: readonly number[] = [],
 ): number[] {
   return score.measures.map((measure, index) => {
     const columns = new Map<number, boolean>()
@@ -53,7 +53,7 @@ export function measureWidths(
       (sum, accidental) => sum + PER_ONSET + (accidental ? PER_ACCIDENTAL_COLUMN : 0),
       MEASURE_BASE,
     )
-    const spread = spreadAt(index)
+    const spread = spreads[index] ?? 1
     const words = Math.max(
       0,
       ...score.staves.flatMap((staff) => (measure.staves[staff] ?? []).map(wordsWidth)),

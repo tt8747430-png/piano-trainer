@@ -62,6 +62,7 @@ export {
   type TupletCount,
 } from './values'
 export { systemLead, measureWidths } from './measure-widths'
+export { noteSpread, noteSpreads } from './note-spreads'
 export {
   BAR_MARK_KINDS,
   barMarkId,

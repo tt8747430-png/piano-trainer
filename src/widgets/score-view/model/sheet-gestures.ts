@@ -116,6 +116,7 @@ export interface SheetGestures {
   readonly onSectionMove: (section: number, to: number, joins: boolean) => boolean
   readonly onItemMove: (target: MoveTarget, offset: Offset, joins: boolean) => boolean
   readonly onSpace: (spaces: number, joins: boolean) => void
+  readonly onSystemMove: (bar: number, room: number, joins: boolean) => void
   readonly onLineEnd: (move: 'push' | 'pull', tick: Tick, end: Tick) => void
 }
 
@@ -300,6 +301,7 @@ export function sheetGestures({
     onItemMove,
     onSpace: (staffSpace, joins) =>
       dispatch({ type: 'layout', layout: { ...drafted().layouts.score, staffSpace }, joins }),
+    onSystemMove: (bar, room, joins) => dispatch({ type: 'moveSystem', bar, room, joins }),
     onLineEnd: (move, tick, end) =>
       dispatch({
         type: 'systemEnd',
