@@ -54,6 +54,7 @@ export interface PiecesState {
   readonly newLayout?: NewLayout
   readonly liveTempo?: Readonly<Record<string, LiveTempo>>
   readonly comments?: Readonly<Record<string, readonly ScoreComment[]>>
+  readonly ignoredIssues?: Readonly<Record<string, readonly string[]>>
 }
 
 export interface NewLayout {
@@ -110,6 +111,7 @@ function mergePieces(recovered: PiecesState, current: PiecesState): PiecesState 
   const newLayout = current.newLayout ?? recovered.newLayout
   const liveTempo = together(recovered.liveTempo, current.liveTempo)
   const comments = together(recovered.comments, current.comments)
+  const ignoredIssues = together(recovered.ignoredIssues, current.ignoredIssues)
   const versionBasePrints = Object.fromEntries(
     Object.keys({ ...recovered.versions, ...current.versions }).flatMap((id) => {
       const from = Object.hasOwn(current.versions, id) ? current : recovered
@@ -132,6 +134,7 @@ function mergePieces(recovered: PiecesState, current: PiecesState): PiecesState 
     ...(newLayout === undefined ? {} : { newLayout }),
     ...(liveTempo === undefined ? {} : { liveTempo }),
     ...(comments === undefined ? {} : { comments }),
+    ...(ignoredIssues === undefined ? {} : { ignoredIssues }),
   }
 }
 
@@ -327,6 +330,14 @@ function sanitize(persisted: unknown, current: PiecesState, setAside: SetAside):
       if (read.length > 0) comments[id] = read
     }
   }
+  const ignoredIssues: Record<string, readonly string[]> = {}
+  if (isRecord(saved.ignoredIssues)) {
+    for (const [id, value] of Object.entries(saved.ignoredIssues)) {
+      const read = Array.isArray(value) ? value.filter((each) => typeof each === 'string') : []
+      if (lost(value, read.length)) setAside({ ignoredIssues: { [id]: value } })
+      if (read.length > 0) ignoredIssues[id] = read
+    }
+  }
   const tracks = new Map(
     songs.flatMap((song) => {
       const track = chordTrackOfSong(song)
@@ -351,5 +362,6 @@ function sanitize(persisted: unknown, current: PiecesState, setAside: SetAside):
     ...optional('newLayout', savedNewLayout(saved.newLayout)),
     ...(Object.keys(liveTempo).length > 0 ? { liveTempo } : {}),
     ...(Object.keys(comments).length > 0 ? { comments } : {}),
+    ...(Object.keys(ignoredIssues).length > 0 ? { ignoredIssues } : {}),
   }
 }

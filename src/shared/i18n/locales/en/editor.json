@@ -2006,6 +2006,17 @@
     }
   },
   "proof": {
+    "ignore": "Ignore",
+    "ignored": "Issue ignored",
+    "restore": "Stop ignoring",
+    "showIgnored": "Show ignored",
+    "chooseIssue": "Choose an issue first.",
+    "show": "Show",
+    "all": "All issues",
+    "bars": "Bar lengths",
+    "range": "Notes out of range",
+    "hands": "Chords for one hand",
+    "noneOfKind": "Nothing to check here",
     "none": "No mistakes found",
     "bar": "Bar {{bar}}",
     "beats": "{{beats}}",

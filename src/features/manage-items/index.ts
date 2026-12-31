@@ -37,6 +37,7 @@ export {
   watchInHand,
 } from './chord-tracks'
 export { deleteTake } from './delete-take'
+export { setIssueIgnored } from './ignored-issues'
 export { keepTakeBars } from './keep-take-bars'
 export { renameTake } from './rename-take'
 export { saveTake } from './save-take'

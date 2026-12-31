@@ -1,7 +1,25 @@
 import { useMemo } from 'react'
-import { proofread, useEditorState, type ProofIssue } from '@/features/edit-score'
+import { usePieces } from '@/entities/piece'
+import {
+  proofId,
+  proofread,
+  useEditorState,
+  useMovementKey,
+  type ProofIssue,
+} from '@/features/edit-score'
 
-export function useProofIssues(): readonly ProofIssue[] {
+const NONE: readonly string[] = []
+
+export function useProofIssues(): {
+  readonly open: readonly ProofIssue[]
+  readonly ignored: readonly ProofIssue[]
+} {
   const draft = useEditorState((state) => state.draft)
-  return useMemo(() => proofread(draft), [draft])
+  const movement = useMovementKey()
+  const left = usePieces((state) => state.ignoredIssues?.[movement] ?? NONE)
+  return useMemo(() => {
+    const isLeft = (issue: ProofIssue) => left.includes(proofId(issue))
+    const all = proofread(draft)
+    return { open: all.filter((issue) => !isLeft(issue)), ignored: all.filter(isLeft) }
+  }, [draft, left])
 }

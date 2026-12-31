@@ -101,7 +101,7 @@ const STARTS_GROUP: readonly PaletteCategory[] = ['dynamics', 'repeats', 'techni
 
 function ProofCount() {
   const { t } = useTranslation('editor')
-  const { length } = useProofIssues()
+  const { length } = useProofIssues().open
   return length === 0 ? null : (
     <span className="absolute top-0.5 right-2 grid h-5 min-w-5 place-items-center rounded-full bg-destructive px-1 text-xs font-semibold text-destructive-foreground tabular-nums">
       <span aria-hidden>{length}</span>
