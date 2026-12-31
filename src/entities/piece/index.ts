@@ -55,6 +55,7 @@ export {
   sectionCount,
 } from './model/chart'
 export { openingOf } from './model/opening-of'
+export { withOwnAccompaniment } from './model/own-accompaniment'
 export { musicOf, pieceInVersion, readMusic, sameMusic, type PieceMusic } from './model/music'
 export { versionChanges } from './model/version-changes'
 export { keepCatalogVersionsOnMusic } from './model/catalog-versions'

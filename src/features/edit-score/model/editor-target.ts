@@ -5,6 +5,7 @@ import {
   selectVersionMusic,
   songMusic,
   versionableEntry,
+  withOwnAccompaniment,
   writtenOriginal,
   type ChartPiece,
   type Listing,
@@ -88,7 +89,13 @@ export const originalTarget = (
   entry: ChartPiece,
   music: PieceMusic,
   save: (music: PieceMusic) => void,
-): EditorTarget => ({ kind: 'original', id: entry.id, entry, music: asWritten(music), save })
+): EditorTarget => ({
+  kind: 'original',
+  id: entry.id,
+  entry,
+  music: asWritten(music),
+  save: (edited) => save(withOwnAccompaniment(entry, edited)),
+})
 
 export const exampleTarget = (
   title: string,

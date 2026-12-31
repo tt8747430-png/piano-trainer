@@ -4,6 +4,7 @@ import { entryById, selectVersion, versionableEntry } from './selectors'
 import type { Songs } from './songs'
 import { pieceKey, isPiece, type ChartPiece, type Entry, type Listing, type Piece } from './types'
 import { withMusic, type PieceMusic } from './music'
+import { withOwnAccompaniment } from './own-accompaniment'
 import type { PiecesState } from './store'
 
 export interface Repertoire {
@@ -23,7 +24,7 @@ function sameTimeline(original: ChartPiece, version: ChartPiece): boolean {
 
 function versionOf(original: ChartPiece | Listing, music: PieceMusic): ChartPiece {
   if (original.kind === 'listing') return withMusic({ ...original, ...music, kind: 'song' }, music)
-  const version = withMusic(original, music)
+  const version = withMusic(original, withOwnAccompaniment(original, music))
   if (!version.recordings || sameTimeline(original, version)) return version
   const { recordings: _recordings, defaultRecording: _default, ...piece } = version
   return piece
