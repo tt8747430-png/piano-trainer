@@ -59,6 +59,26 @@ function imported(tracks: ReturnType<typeof track>[], split = 60, chords = false
 const at = (quarters: number) => Math.round(quarters * MIDI_QUARTER)
 
 describe('a MIDI import', () => {
+  it.each([
+    ['thirty-seconds', [0, 1 / 8, 1 / 4, 3 / 8, 1 / 2, 1]],
+    ['triplets beside sixteenths', [0, 1 / 3, 2 / 3, 1, 5 / 4, 3 / 2, 7 / 4, 2]],
+    ['a quintuplet', [0, 1 / 5, 2 / 5, 3 / 5, 4 / 5, 1, 3 / 2, 2]],
+  ])('keeps %s that stand exactly where they are written', (_, onsets) => {
+    const notes = onsets
+      .slice(0, -1)
+      .map((on, i): Played => [72 + i, at(on), at(onsets[i + 1] ?? 0)])
+    const { played } = imported([track('Piano', notes)])
+    expect(played).toEqual(
+      onsets
+        .slice(0, -1)
+        .map((on, i) => [
+          72 + i,
+          Math.round(on * QUARTER),
+          Math.round(((onsets[i + 1] ?? 0) - on) * QUARTER),
+        ]),
+    )
+  })
+
   it('keeps a chord, overlapping notes and every onset and length', () => {
     const { leftOut, played } = imported([
       track('Soprano and Alto', [
@@ -128,6 +148,16 @@ describe('a MIDI import', () => {
       [72, 0, QUARTER],
       [74, QUARTER, QUARTER],
       [76, 2 * QUARTER, QUARTER],
+    ])
+  })
+
+  it('writes full eighths where a file lets each one go early', () => {
+    const early = (on: number, key: number): Played => [key, at(on), at(on + 3 / 8)]
+    const { played } = imported([track('Piano', [early(0, 72), early(1 / 2, 74), early(1, 76)])])
+    expect(played.map(([, on, length]) => [on, length])).toEqual([
+      [0, QUARTER / 2],
+      [QUARTER / 2, QUARTER / 2],
+      [QUARTER, QUARTER / 2],
     ])
   })
 
@@ -418,6 +448,48 @@ describe('a MIDI import', () => {
     expect(bars.map((bar) => bar.ticks / TICKS_PER_BEAT)).toEqual([1, 3, 2])
   })
 
+  it.each([
+    ['an eighth before 6/8', 1, 8, 6, 8],
+    ['three eighths before 4/4', 3, 8, 4, 4],
+  ])('reads %s as an upbeat', (_, count, unit, fullCount, fullUnit) => {
+    const short = (count * 4) / unit
+    const { draft } = imported([
+      track('Melody', [[72, 0, at(short + 6)]], {
+        events: [
+          { kind: 'time', count, unit, click: 24, tick: 0 },
+          { kind: 'time', count: fullCount, unit: fullUnit, click: 24, tick: at(short) },
+        ],
+      }),
+    ])
+    expect(draft.meter).toBe(`${fullCount}/${fullUnit}`)
+    expect(draft.sections).toHaveLength(1)
+  })
+
+  it('joins the two parts of a bar that a repeat with an upbeat divides', () => {
+    const times = [
+      [1, 4, 0],
+      [3, 4, 1],
+      [2, 4, 7],
+      [1, 4, 9],
+      [3, 4, 10],
+      [2, 4, 16],
+    ] as const
+    const { draft } = imported([
+      track('Melody', [[72, 0, at(18)]], {
+        events: times.map(([count, unit, tick]) => ({
+          kind: 'time',
+          count,
+          unit,
+          click: 24,
+          tick: at(tick),
+        })),
+      }),
+    ])
+    const bars = draft.sections.flatMap((section) => section.systems.flat())
+    expect(draft.meter).toBe('3/4')
+    expect(bars.map((bar) => bar.ticks / TICKS_PER_BEAT)).toEqual([1, 3, 3, 3, 3, 3, 2])
+  })
+
   it('keeps two time signatures that alternate from the first bar', () => {
     const { draft } = imported([
       track('Melody', [[72, 0, at(10)]], {
@@ -433,19 +505,19 @@ describe('a MIDI import', () => {
     expect(draft.sections).toHaveLength(4)
   })
 
-  it('keeps a short compound first bar before simple time', () => {
+  it('keeps two compound bars before simple time', () => {
     const { leftOut, draft, played } = imported([
       track(
         'Melody',
         [
-          [67, 0, at(1.5)],
-          [72, at(1.5), at(2.5)],
-          [74, at(2.5), at(4.5)],
+          [67, 0, at(3)],
+          [72, at(3), at(4)],
+          [74, at(4), at(6)],
         ],
         {
           events: [
             { kind: 'time', count: 3, unit: 8, click: 36, tick: 0 },
-            { kind: 'time', count: 3, unit: 4, click: 24, tick: at(1.5) },
+            { kind: 'time', count: 3, unit: 4, click: 24, tick: at(3) },
           ],
         },
       ),
@@ -458,9 +530,9 @@ describe('a MIDI import', () => {
       '3/4',
     ])
     expect(played).toEqual([
-      [67, 0, 1.5 * QUARTER],
-      [72, 1.5 * QUARTER, QUARTER],
-      [74, 2.5 * QUARTER, 2 * QUARTER],
+      [67, 0, 3 * QUARTER],
+      [72, 3 * QUARTER, QUARTER],
+      [74, 4 * QUARTER, 2 * QUARTER],
     ])
   })
 

@@ -102,6 +102,74 @@ function snapped(take: Take, quantize: MidiQuantize): QuantisedNote[] {
   return quantise(take, three < plain / 2 ? (triplet ?? sixteenth) : sixteenth, AS_WRITTEN, true)
 }
 
+const NOTE_PLACES = [1, 2, 4, 3, 8, 6, 16, 12, 5, 7] as const
+const NARROWEST_PLACE = 16
+
+type Places = (typeof NOTE_PLACES)[number]
+
+interface WrittenPlace {
+  readonly quarters: number
+  readonly places: Places
+}
+
+function placeWritten(fileTick: number, division: number): WrittenPlace | undefined {
+  const whole = Math.floor(fileTick / division)
+  const into = fileTick - whole * division
+  for (const places of NOTE_PLACES) {
+    const step = division / places
+    if (step < NARROWEST_PLACE) continue
+    const place = Math.round(into / step)
+    if (Math.abs(into - place * step) < 1) return { quarters: whole + place / places, places }
+  }
+  return undefined
+}
+
+const SIXTEENTHS: Places = 4
+
+function endWritten(
+  off: number,
+  start: WrittenPlace,
+  division: number,
+  used: ReadonlySet<Places>,
+): number {
+  const end = placeWritten(off, division)
+  if (end && used.has(end.places) && end.quarters > start.quarters) return end.quarters
+  const places = start.places % 3 === 0 ? start.places : Math.max(start.places, SIXTEENTHS)
+  return Math.max(Math.round((off / division) * places) / places, start.quarters + 1 / places)
+}
+
+function asWritten(
+  parts: readonly MidiPart[],
+  division: number,
+  perBeat: number,
+): QuantisedNote[] | undefined {
+  const tickAt = (quarters: number): Tick => Math.round((quarters / perBeat) * TICKS_PER_BEAT)
+  const struck = parts.flatMap((part) => part.notes)
+  const starts = struck.flatMap(({ on }) => placeWritten(on, division) ?? [])
+  if (starts.length < struck.length) return undefined
+  const used = new Set<Places>([1, 2, SIXTEENTHS, ...starts.map(({ places }) => places)])
+  const notes = struck.flatMap(({ key, off }, i): QuantisedNote[] => {
+    const start = starts[i]
+    if (!start) return []
+    const startTick = tickAt(start.quarters)
+    const endTick = tickAt(endWritten(off, start, division, used))
+    return [{ midi: midi(key), startTick, durationTicks: endTick - startTick }]
+  })
+  const inOrder = notes.toSorted((a, b) => a.startTick - b.startTick || a.midi - b.midi)
+  const last = new Map<Midi, number>()
+  const kept: QuantisedNote[] = []
+  for (const n of inOrder) {
+    const at = last.get(n.midi)
+    const before = at === undefined ? undefined : kept[at]
+    if (before?.startTick === n.startTick) continue
+    if (at !== undefined && before && before.startTick + before.durationTicks > n.startTick)
+      kept[at] = { ...before, durationTicks: n.startTick - before.startTick }
+    last.set(n.midi, kept.length)
+    kept.push(n)
+  }
+  return kept
+}
+
 function placeParts(parts: readonly MidiPart[]): {
   rh: MidiPart[]
   lh: MidiPart[]
@@ -150,9 +218,10 @@ export function songOfMidi(
     return { ok: false, problem: 'too-large' }
 
   const upbeat = upbeatOf(file.times, file.division)
+  const written = upbeat === undefined ? file.times : withBarsJoined(file.times, file.division)
   const lastOff = Math.max(...played.flatMap((part) => part.notes.map((n) => n.off)))
-  const completed = upbeat !== undefined && completesUpbeat(file, upbeat, lastOff)
-  const [time, ...times] = file.times.slice(upbeat ? 1 : 0, completed ? -1 : undefined)
+  const completed = upbeat !== undefined && completesUpbeat(written, file.division, upbeat, lastOff)
+  const [time, ...times] = written.slice(upbeat ? 1 : 0, completed ? -1 : undefined)
   const inBeat = metersInOneBeat(
     [time, ...times].flatMap((each) => (each && meterOf(each.count, each.unit)) ?? []),
   )
@@ -182,7 +251,12 @@ export function songOfMidi(
 
   const { rh, lh, split, staves } = placeParts(played)
   const notesOf = (parts: readonly MidiPart[]) =>
-    parts.length === 0 ? [] : snapped(takeOf(parts, msPerTick, beats, meter), quantize).map(placed)
+    parts.length === 0
+      ? []
+      : (
+          (quantize === 'auto' ? asWritten(parts, file.division, perBeat) : undefined) ??
+          snapped(takeOf(parts, msPerTick, beats, meter), quantize)
+        ).map(placed)
   const both = notesOf(split)
   const hands = {
     rh: [...notesOf(rh), ...both.filter((n) => n.midi >= at)],
@@ -383,7 +457,30 @@ const withUpbeat = (
 
 const quartersOf = (time: MidiFile['times'][number]) => (time.count * 4) / time.unit
 
-function completesUpbeat({ times, division }: MidiFile, upbeat: number, lastOff: number): boolean {
+type Times = MidiFile['times']
+
+function withBarsJoined(times: Times, division: number): Times {
+  const [short, lasting] = times
+  if (!short || !lasting) return times
+  const same = (a: Times[number], b: Times[number]) => a.count === b.count && a.unit === b.unit
+  const joined: Times[number][] = []
+  for (let i = 0; i < times.length; i += 1) {
+    const [time, next, after] = times.slice(i, i + 3)
+    if (!time) continue
+    const halves =
+      i > 1 &&
+      next !== undefined &&
+      same(next, short) &&
+      quartersOf(time) + quartersOf(short) === quartersOf(lasting) &&
+      next.tick === time.tick + quartersOf(time) * division &&
+      (after === undefined || after.tick === next.tick + quartersOf(next) * division)
+    if (halves) i += 1
+    else joined.push(time)
+  }
+  return joined
+}
+
+function completesUpbeat(times: Times, division: number, upbeat: number, lastOff: number): boolean {
   const [before, closing] = times.slice(-2)
   return (
     times.length > 2 &&
@@ -394,13 +491,14 @@ function completesUpbeat({ times, division }: MidiFile, upbeat: number, lastOff:
   )
 }
 
-function upbeatOf([first, second, ...later]: MidiFile['times'], division: number) {
+function upbeatOf(times: Times, division: number) {
+  const [first, second] = times
   if (!first || !second) return undefined
+  const later = withBarsJoined(times, division).slice(2)
   const [short, lasting] = [meterOf(first.count, first.unit), meterOf(second.count, second.unit)]
   const opens =
     short !== undefined &&
     lasting !== undefined &&
-    beatIsDotted(short) === beatIsDotted(lasting) &&
     quartersOf(first) < quartersOf(second) &&
     second.tick === quartersOf(first) * division &&
     !later.some((time) => time.count === first.count && time.unit === first.unit)
