@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import { usePitchName } from '@piano/ui/music'
 import { useCaretPage } from '../model/use-caret-page'
 import { useTranslation } from 'react-i18next'
@@ -14,6 +15,8 @@ import {
   useStaffHeads,
 } from '@/features/edit-score'
 import { useValueWord } from '@/features/edit-score'
+
+const BETWEEN = ' · '
 
 export function CaretLine({ shown = false }: { shown?: boolean }) {
   const { t } = useTranslation(['editor', 'music'])
@@ -97,7 +100,12 @@ export function CaretLine({ shown = false }: { shown?: boolean }) {
         shown ? 'line-clamp-2 text-sm leading-tight text-muted-foreground tabular-nums' : 'sr-only'
       }
     >
-      {text}
+      {text.split(BETWEEN).map((part, at) => (
+        <Fragment key={at}>
+          {at > 0 && BETWEEN}
+          <span className="inline-block max-w-full">{part}</span>
+        </Fragment>
+      ))}
     </p>
   )
 }
