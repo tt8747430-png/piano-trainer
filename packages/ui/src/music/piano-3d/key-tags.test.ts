@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
-import { arrangeTags, tagBottoms, tagScale } from './key-tags'
+import { PIANO_LAYOUT } from '../keyboard-layout'
+import { arrangeTags, keyTags, tagBottoms, tagScale } from './key-tags'
 
 const row = (gap: number, widths: readonly number[]) =>
   widths.map((w, at) => ({ x: 20 + at * gap, w }))
@@ -49,3 +50,20 @@ it('lets names grow with the text only while each stays over its own key', () =>
   expect(tagScale(row(60, [26, 26, 26]), 1.5)).toBe(1.5)
   expect(tagScale(row(18, SOLFEGE), 1.5)).toBe(1)
 })
+
+it.each([
+  { fill: 'scale', down: false, paint: 'var(--key-scale)' },
+  { fill: 'tonic', down: false, paint: 'var(--primary)' },
+  { fill: 'scale', down: true, paint: 'var(--play)' },
+  { fill: 'rh', down: false, paint: 'var(--hand-rh)' },
+] as const)(
+  'paints the name of a $fill key, sounding: $down, in $paint',
+  ({ fill, down, paint }) => {
+    const [geometry] = PIANO_LAYOUT.keys
+    const look = { fill, down, label: { kind: 'mark', text: 'C' } } as const
+    const [tag] = geometry
+      ? keyTags([{ geometry, look, name: 'C', description: 'C', chosen: undefined }], null)
+      : []
+    expect(tag?.paint).toBe(paint)
+  },
+)

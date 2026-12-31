@@ -2,20 +2,36 @@ import type { KeyFill } from './key-look'
 
 interface KeyPaint {
   readonly rest: string
+  readonly own: string
   readonly down: string
   readonly ink: string
 }
 
 const INK = 'var(--ink)'
 
-const steady = (paint: string, ink = INK): KeyPaint => ({ rest: paint, down: paint, ink })
+const steady = (paint: string, ink = INK): KeyPaint => ({
+  rest: paint,
+  own: paint,
+  down: paint,
+  ink,
+})
 
-const PLAYED = 'var(--key-played)'
+const PLAYED = 'var(--play)'
+const sounds = (rest: string, ink = INK): KeyPaint => ({
+  rest,
+  own: rest,
+  down: PLAYED,
+  ink,
+})
+
+const washed = (rest: string, own: string): KeyPaint => ({ rest, own, down: own, ink: INK })
+
+const CHOSEN = sounds('var(--primary)', 'var(--primary-foreground)')
 
 export const KEY_PAINT: Readonly<Record<KeyFill, KeyPaint>> = {
-  white: { rest: 'var(--key-white)', down: PLAYED, ink: INK },
-  black: { rest: INK, down: PLAYED, ink: 'var(--paper)' },
-  selected: steady(PLAYED),
+  white: sounds('var(--key-white)'),
+  black: sounds(INK, 'var(--paper)'),
+  selected: CHOSEN,
   played: steady(PLAYED),
   wrong: steady('var(--destructive)', 'var(--destructive-foreground)'),
   root: steady('var(--role-root)'),
@@ -25,14 +41,14 @@ export const KEY_PAINT: Readonly<Record<KeyFill, KeyPaint>> = {
   '9th': steady('var(--role-9th)'),
   '11th': steady('var(--role-11th)'),
   '13th': steady('var(--role-13th)'),
-  rh: { rest: 'var(--hand-rh-wash)', down: 'var(--hand-rh)', ink: INK },
-  lh: { rest: 'var(--hand-lh-wash)', down: 'var(--hand-lh)', ink: INK },
-  staff: { rest: 'var(--hand-staff-wash)', down: 'var(--hand-staff)', ink: INK },
-  tonic: steady('var(--key-tonic)'),
-  scale: steady('var(--key-scale)'),
+  rh: washed('var(--hand-rh-wash)', 'var(--hand-rh)'),
+  lh: washed('var(--hand-lh-wash)', 'var(--hand-lh)'),
+  staff: washed('var(--hand-staff-wash)', 'var(--hand-staff)'),
+  tonic: CHOSEN,
+  scale: sounds('var(--key-scale)'),
 }
 
 export const KEY_RING = 'var(--chosen-edge)'
 
 export const inkOn = (fill: KeyFill, down: boolean): string =>
-  down && fill === 'black' ? INK : KEY_PAINT[fill].ink
+  down && KEY_PAINT[fill].down === PLAYED ? INK : KEY_PAINT[fill].ink

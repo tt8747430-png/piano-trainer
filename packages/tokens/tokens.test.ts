@@ -111,9 +111,7 @@ const TEXT_ON = {
   ink: [
     'play',
     'key-white',
-    'key-played',
     'key-scale',
-    'key-tonic',
     'role-root',
     'tint-orange-solid',
     'tint-yellow-solid',

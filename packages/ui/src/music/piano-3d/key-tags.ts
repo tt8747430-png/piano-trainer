@@ -43,8 +43,8 @@ export const keyTags = (keys: readonly PianoKey[], focused: Midi | null): readon
         ? `var(--hand-${look.finger.hand})`
         : plain
           ? WHITE
-          : KEY_PAINT[look.fill].down,
-      ink: plain ? 'var(--ink)' : inkOn(look.fill, true),
+          : KEY_PAINT[look.fill][look.down ? 'down' : 'own'],
+      ink: plain ? 'var(--ink)' : inkOn(look.fill, look.down),
       ring: isRinged(look) ? KEY_RING : 'var(--ink)',
       faint: look.state === 'before',
       focused: key === focused,

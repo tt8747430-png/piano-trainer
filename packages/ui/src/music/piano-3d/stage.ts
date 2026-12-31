@@ -23,7 +23,7 @@ import { DARK_SCHEME, REDUCED_MOTION } from '../../lib/use-media-query'
 import type { CameraAngle } from '../../lib/keyboard-choices'
 import { isRinged, keyFill, type KeyFill, type KeyStates } from '../piano-keyboard/key-look'
 import { PIANO_LAYOUT } from '../keyboard-layout'
-import { KEY_PAINT, KEY_RING } from '../piano-keyboard/key-paint'
+import { inkOn, KEY_PAINT, KEY_RING } from '../piano-keyboard/key-paint'
 import { followed, frame, inSight, litMiddle, middleOf, PITCH, VIEW, type Framing } from './camera'
 import { KEY, keyUnder, keyX } from './keys'
 import {
@@ -88,6 +88,7 @@ interface Paints {
   readonly ring: Color
   readonly piano: PianoPaint
   readonly ink: ReadonlyMap<KeyFill, Color>
+  readonly inkDown: ReadonlyMap<KeyFill, Color>
 }
 
 const readPaints = (host: HTMLElement): Paints =>
@@ -103,7 +104,8 @@ const readPaints = (host: HTMLElement): Paints =>
       felt: paint('var(--key-felt)'),
       case: paint('var(--ink)'),
     },
-    ink: new Map(FILLS.map((fill) => [fill, paint(KEY_PAINT[fill].ink)])),
+    ink: new Map(FILLS.map((fill) => [fill, paint(inkOn(fill, false))])),
+    inkDown: new Map(FILLS.map((fill) => [fill, paint(inkOn(fill, true))])),
   }))
 
 interface DrawnHand {
@@ -378,7 +380,7 @@ export function createStage(
           ? rest.clone().lerp(pressed, Math.min(1, press * 1.5))
           : rest
       keyboard.set(key, press, paint)
-      printed.set(key, press, inkFor(fill === 'black' && (held || by) ? 'white' : fill))
+      printed.set(key, press, inkFor(fill, held || by !== undefined))
       if (press === 0 && plain && !ringed && !held) {
         painted.delete(key)
         keyPress.delete(key)
@@ -425,7 +427,8 @@ export function createStage(
   }
 
   const printNames = () => printed.print(now.names, getComputedStyle(canvas).fontFamily)
-  const inkFor = (fill: KeyFill) => paints.ink.get(fill) ?? paints.piano.case
+  const inkFor = (fill: KeyFill, down = false) =>
+    (down ? paints.inkDown : paints.ink).get(fill) ?? paints.piano.case
   const plainNames = () => {
     for (const { midi: key, black } of PIANO_LAYOUT.keys)
       printed.set(key, 0, inkFor(black ? 'black' : 'white'))
