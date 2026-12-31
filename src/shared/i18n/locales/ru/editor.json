@@ -1226,6 +1226,7 @@
   "hideNotehead": "Скрыть головку",
   "hideAccidental": "Скрыть знак альтерации",
   "dashedSlur": "Пунктирная лига",
+  "editorialSlur": "Редакторская лига",
   "dashedTie": "Пунктирная связующая лига",
   "niente": "Кружок niente",
   "dynamicEditorial": "Редакторская динамика",
@@ -1464,6 +1465,7 @@
   "renameChord": "Другое название аккорда",
   "chordBrackets": "В скобках",
   "courtesy": "Предупредительный знак",
+  "squareAccidental": "Знак альтерации в квадратных скобках",
   "up": "На полутон вверх",
   "down": "На полутон вниз",
   "octaveUp": "На октаву вверх",
@@ -1582,7 +1584,8 @@
     "slash": "Косая черта",
     "triangle": "Треугольник",
     "square": "Квадрат",
-    "bracketed": "В скобках"
+    "bracketed": "В круглых скобках",
+    "square-bracketed": "В квадратных скобках"
   },
   "retrograde": "Ракоход",
   "mapPitches": {

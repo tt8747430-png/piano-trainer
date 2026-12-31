@@ -6,6 +6,7 @@ import {
   type Clef,
   type Finger,
   type BarClefs,
+  type Courtesy,
   type OtherVoice,
   type PlacedRest,
   type RestMarks,
@@ -61,8 +62,13 @@ export function splitVoice(written: string): {
 export const CROSS_MARK = '*'
 export const CROSS_UP_MARK = '*u'
 
-export const COURTESY_MARK = '?'
-const BRACKETED: Pick<HandNote, 'courtesy'> = { courtesy: true }
+const COURTESY_MARKS = [
+  { mark: '??', courtesy: 'square' },
+  { mark: '?', courtesy: true },
+] as const satisfies readonly { mark: string; courtesy: Courtesy }[]
+
+export const courtesyMark = (courtesy: Courtesy | undefined): string =>
+  COURTESY_MARKS.find((each) => each.courtesy === courtesy)?.mark ?? ''
 
 export const CLEF_TOKEN = 'clef:'
 
@@ -87,15 +93,15 @@ export function readPitches(
       : crossed
         ? marked.slice(0, -CROSS_MARK.length)
         : marked
-    const bracketed = placed.endsWith(COURTESY_MARK)
-    const read = readPitch(bracketed ? placed.slice(0, -COURTESY_MARK.length) : placed)
+    const bracketed = COURTESY_MARKS.find(({ mark }) => placed.endsWith(mark))
+    const read = readPitch(bracketed ? placed.slice(0, -bracketed.mark.length) : placed)
     const pitch = read && read.midi >= PIANO.from && read.midi <= PIANO.to ? read : null
     const fingered = finger === undefined ? undefined : FINGERS.get(finger)
     if (!pitch || extra.length > 0 || (finger !== undefined && fingered === undefined)) return null
     const note = {
       ...pitch,
       ...(crossed ? { cross: up ? 'above' : crossing } : {}),
-      ...(bracketed ? BRACKETED : {}),
+      ...(bracketed ? { courtesy: bracketed.courtesy } : {}),
     }
     return fingered === undefined ? note : { ...note, finger: fingered }
   })

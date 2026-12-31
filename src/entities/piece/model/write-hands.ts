@@ -9,13 +9,13 @@ import {
   type RestMarks,
   type Tick,
 } from '@piano/music'
-import { CLEF_TOKEN, COURTESY_MARK, CROSS_MARK, CROSS_UP_MARK, voiceToken } from './parse-hands'
+import { CLEF_TOKEN, CROSS_MARK, CROSS_UP_MARK, courtesyMark, voiceToken } from './parse-hands'
 import { writeMarks } from './note-marks'
 import { beatsText } from './beats'
 import { pitchText } from './note-text'
 
 export const noteText = (n: HandNote, onStaff = false) =>
-  `${pitchText(n)}${n.courtesy ? COURTESY_MARK : ''}${n.cross === undefined ? '' : onStaff && n.cross === 'above' ? CROSS_UP_MARK : CROSS_MARK}${n.finger === undefined ? '' : `^${n.finger}`}`
+  `${pitchText(n)}${courtesyMark(n.courtesy)}${n.cross === undefined ? '' : onStaff && n.cross === 'above' ? CROSS_UP_MARK : CROSS_MARK}${n.finger === undefined ? '' : `^${n.finger}`}`
 
 export const marksText = (n: { readonly marks?: NoteMarks | undefined }): string => {
   const written = n.marks ? writeMarks(n.marks) : ''

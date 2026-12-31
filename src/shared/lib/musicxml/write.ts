@@ -1,4 +1,5 @@
 import { syllableXml } from './lyric-text'
+import { bracketsOf } from './accidental-brackets'
 import { fingeringXml } from './fingering-text'
 import {
   LEVELS,
@@ -70,6 +71,7 @@ import {
   baroqueOrnament,
   NOTE_VOICES,
   type NoteLineLook,
+  type Courtesy,
 } from '@piano/music'
 import {
   instrumentTransposition,
@@ -1475,7 +1477,7 @@ class PartWriter {
             ? text(
                 'notehead',
                 NOTEHEAD_XML[marks.head],
-                marks.head === 'bracketed' ? { parentheses: 'yes' } : {},
+                NOTEHEAD_XML[marks.head] === 'normal' ? { parentheses: 'yes' } : {},
               )
             : '',
           number === undefined ? '' : text('staff', number),
@@ -1952,14 +1954,13 @@ const ACCIDENTALS: Readonly<Record<number, string>> = {
   3: 'triple-sharp',
 }
 
-const accidentalXml = (accidental: number, courtesy?: true, reminder?: true) =>
-  courtesy
-    ? tag(
-        'accidental',
-        reminder ? { cautionary: 'yes', parentheses: 'yes' } : { parentheses: 'yes' },
-        ACCIDENTALS[accidental] ?? 'natural',
-      )
-    : text('accidental', ACCIDENTALS[accidental] ?? 'natural')
+function accidentalXml(accidental: number, courtesy?: Courtesy, reminder?: true) {
+  const brackets = courtesy && bracketsOf(courtesy)
+  return text('accidental', ACCIDENTALS[accidental] ?? 'natural', {
+    ...(brackets && reminder ? { cautionary: 'yes' } : {}),
+    ...(brackets ? { [brackets.attribute]: 'yes' } : {}),
+  })
+}
 
 function technicalXml({ finger, fingerMarks }: WrittenNote, marks: NoteMarks | undefined): string {
   const written = [

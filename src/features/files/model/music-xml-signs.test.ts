@@ -54,6 +54,8 @@ it.each([
   ['a short doit', 'C5/2[doit-short] D5/2'],
   ['a wavy scoop', 'C5/2[scoop-wavy] D5/2'],
   ['a straight plop', 'C5/2[plop-straight] D5/2'],
+  ['an accidental in round brackets', 'C#5?/2 D5?/2'],
+  ['an accidental in square brackets', 'C#5??/2 D5??/2'],
 ])('carries %s through MusicXML', (_, notes) => {
   expect(readBack(xmlOf(notes))).toBe(notes)
 })
@@ -96,8 +98,14 @@ it.each([
   ['a baroque ornament', 'C5/2[baroque-turn-trill-bach] D5/2'],
   ['a turn with a slash', 'C5/2[sturn] D5/2'],
   ['a buzz roll', 'C5/2[buzz] D5/2'],
+  ['an accidental in round brackets', 'C#5?/2 D5?/2'],
+  ['an accidental in square brackets', 'C#5??/2 D5??/2'],
 ])('carries %s through a MuseScore file', (_, notes) => {
   expect(throughMuseScore(notes)).toBe(notes)
+})
+
+it('writes a notehead in square brackets with the round ones MusicXML has', () => {
+  expect(readBack(xmlOf('C5/2[head:square-bracketed] D5/2'))).toBe('C5/2[head:bracketed] D5/2')
 })
 
 it('writes a turned stem for MuseScore', () => {

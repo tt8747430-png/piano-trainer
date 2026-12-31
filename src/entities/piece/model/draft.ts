@@ -35,6 +35,7 @@ import {
   type RestMarks,
   type Span,
   spanAt,
+  type Courtesy,
   type Crossing,
 } from '@piano/music'
 import { singleStaff, staffPlace, type StaffId, type TextStyles } from '@piano/music/notation'
@@ -79,7 +80,7 @@ export interface DraftNote {
   readonly lyrics?: NoteLyrics
   readonly voice?: OtherVoice
   readonly cross?: Crossing
-  readonly courtesy?: true
+  readonly courtesy?: Courtesy
 }
 
 export type DraftSpan = Span & { readonly layer: NoteLayer; readonly ossia?: true }

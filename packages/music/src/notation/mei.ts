@@ -153,6 +153,7 @@ const HEAD_ATTRIBUTE: Readonly<Record<Notehead, string>> = {
   triangle: 'head.shape="isotriangle"',
   square: 'head.shape="square"',
   bracketed: 'head.mod="paren"',
+  'square-bracketed': 'head.mod="paren"',
 }
 
 const STEM_LENGTH = 7
@@ -1367,6 +1368,13 @@ class Writer {
         if (marks?.tieDashed) this.tieDashes.add(headId)
       }
       const bracketedAccid = written.courtesy && written.accidental !== null && !marks?.noAccid
+      const types = [
+        written.role && `role-${written.role}`,
+        marks?.ink && `ink-${marks.ink}`,
+        marks?.head === 'square-bracketed' && marks.head,
+      ]
+        .filter(Boolean)
+        .join(' ')
       const attrs = [
         `xml:id="${headId}"`,
         `pname="${written.spelled.letter.toLowerCase()}"`,
@@ -1394,13 +1402,12 @@ class Writer {
               written.octave,
             ),
         written.cross ? `staff="${this.number(crossedStaff(staff, written.cross))}"` : '',
-        written.role || marks?.ink
-          ? `type="${[written.role && `role-${written.role}`, marks?.ink && `ink-${marks.ink}`].filter(Boolean).join(' ')}"${written.role ? ' head.fill="solid"' : ''}`
-          : '',
+        types ? `type="${types}"` : '',
+        written.role ? 'head.fill="solid"' : '',
       ].filter(Boolean)
       const bracketed =
         bracketedAccid && written.accidental !== null
-          ? `<accid accid="${ACCID[written.accidental]}"${written.spelled.accidental !== 0 ? ` accid.ges="${ACCID[written.spelled.accidental]}"` : ''} enclose="paren"/>`
+          ? `<accid accid="${ACCID[written.accidental]}"${written.spelled.accidental !== 0 ? ` accid.ges="${ACCID[written.spelled.accidental]}"` : ''} enclose="${written.courtesy === 'square' ? 'brack' : 'paren'}"/>`
           : ''
       const within = bracketed + (single ? inside : '')
       return `<note ${attrs.join(' ')}${within ? `>${within}</note>` : '/>'}`

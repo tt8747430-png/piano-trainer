@@ -1218,6 +1218,7 @@
   "hideNotehead": "Hide notehead",
   "hideAccidental": "Hide accidental",
   "dashedSlur": "Dashed slur",
+  "editorialSlur": "Editorial slur",
   "dashedTie": "Dashed tie",
   "niente": "Niente circle",
   "dynamicEditorial": "Editorial dynamic",
@@ -1452,6 +1453,7 @@
   "renameChord": "Equivalent chord",
   "chordBrackets": "Brackets",
   "courtesy": "Courtesy accidental",
+  "squareAccidental": "Accidental in square brackets",
   "up": "Semitone up",
   "down": "Semitone down",
   "octaveUp": "Octave up",
@@ -1570,7 +1572,8 @@
     "slash": "Slash",
     "triangle": "Triangle",
     "square": "Square",
-    "bracketed": "Bracketed"
+    "bracketed": "In round brackets",
+    "square-bracketed": "In square brackets"
   },
   "retrograde": "Retrograde",
   "mapPitches": {

@@ -7,6 +7,7 @@ import {
   type Articulation,
   type BeamMark,
   type ChordLook,
+  type Courtesy,
 } from '@piano/music'
 import { NOTE_VOICES, type NoteVoice } from '@piano/music'
 import { isSingleStaff, ticksOf, type CharacterFlag, type TupletCount } from '@piano/music/notation'
@@ -420,6 +421,7 @@ const flagCommands = FLAGS.map(({ flag, label }) =>
 
 const SPAN_FLAG_LABELS = {
   dashed: 'dashedSlur',
+  editorial: 'editorialSlur',
   niente: 'niente',
   words: 'hairpinWords',
   pocoAPoco: 'pocoAPoco',
@@ -438,6 +440,15 @@ const spanFlagCommands = SPAN_FLAGS.map((flag) =>
     },
   ),
 )
+
+const courtesyState = (look: Courtesy) => (editor: EditorState) => {
+  const notes = spellNotes(editor)
+  return when(
+    notes.length > 0,
+    'reason.chooseNote',
+    notes.length > 0 && notes.every((n) => n.courtesy === look),
+  )
+}
 
 const noteheadCommands = [null, ...NOTEHEADS].map((head) =>
   edit(
@@ -786,15 +797,14 @@ export const COMMAND_LIST = [
     {
       description: 'shortcuts.courtesy',
       keys: key('Equal', '=', { alt: true, shift: true }),
-      state: (editor) => {
-        const notes = spellNotes(editor)
-        return when(
-          notes.length > 0,
-          'reason.chooseNote',
-          notes.length > 0 && notes.every((n) => n.courtesy),
-        )
-      },
+      state: courtesyState(true),
     },
+  ),
+  edit(
+    'score/courtesy-square',
+    'squareAccidental',
+    { type: 'courtesy', look: 'square' },
+    { state: courtesyState('square') },
   ),
   ...articulationCommands,
   edit(

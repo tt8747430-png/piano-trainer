@@ -56,6 +56,7 @@ import { keepWordsOffFingers } from './svg-words-clear'
 import { keepWordsInLine } from './svg-words-end'
 import { drawJazzMarks } from './svg-jazz'
 import { drawUprightLines } from './svg-upright'
+import { squareHeadBrackets, strokeSlurs } from './svg-editorial'
 import { restyleLines, shiftLines } from './svg-lines'
 import { fitHyphens } from './svg-hyphens'
 import { turnBeamlets } from './svg-beamlets'
@@ -164,6 +165,7 @@ export async function drawScore(
   turnBeamlets(element, score)
   drawStresses(element)
   giveMarkLooks(element)
+  strokeSlurs([element])
   if (options.names) nameHeads(element, score, options.spell)
   host.replaceChildren(...sheet.childNodes)
   return withKeys(layout, score)
@@ -240,6 +242,7 @@ function finishMusic(
   if (style?.beamRests === 'stemlets') drawStemlets(element)
   drawJazzMarks(element, score)
   drawUprightLines(element, score)
+  squareHeadBrackets(element)
   drawSmuflDirs(element)
   drawUnitDots(element)
   drawOpenTimes(element)
@@ -463,8 +466,11 @@ export async function pageGraphics(
     opening ? { from: opening.to, before: 1 } : { from: 0, before: 0 },
   )
   const serializer = new XMLSerializer()
-  const drawn = [...(opening ? [opening.page] : []), ...pages].map(async (svg, at) => {
-    const element = pageElement(svg, document)
+  const elements = [...(opening ? [opening.page] : []), ...pages].map((svg) =>
+    pageElement(svg, document),
+  )
+  strokeSlurs(elements)
+  const drawn = elements.map(async (element, at) => {
     const number = (options.firstPage ?? 1) + at - (opening ? 1 : 0)
     finishPage(element, score, options, number)
     const template = pageTemplateOf(options.pages, at + 1)

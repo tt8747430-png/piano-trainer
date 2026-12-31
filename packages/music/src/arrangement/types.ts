@@ -3,6 +3,7 @@ import type {
   BarMarks,
   Chord,
   ChordLook,
+  Courtesy,
   Clef,
   Finger,
   Hand,
@@ -43,7 +44,7 @@ export interface HandNote {
   readonly lyrics?: NoteLyrics
   readonly voice?: OtherVoice
   readonly cross?: Crossing
-  readonly courtesy?: true
+  readonly courtesy?: Courtesy
 }
 export interface WrittenHands {
   readonly rh?: readonly HandNote[]
@@ -185,7 +186,7 @@ export interface PerformanceNote {
   readonly lyrics?: NoteLyrics
   readonly voice?: OtherVoice
   readonly cross?: Crossing
-  readonly courtesy?: true
+  readonly courtesy?: Courtesy
   readonly heldUntil?: Tick
   readonly heldFrom?: Tick
   readonly fromGrace?: number

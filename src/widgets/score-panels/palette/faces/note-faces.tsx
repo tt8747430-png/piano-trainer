@@ -239,6 +239,7 @@ export const NOTE_FACES = {
     </>,
   ),
   'score/span-flag-dashed': filled(<Stroke d="M4 15c4-6 12-6 16 0" dash="2.6 2" />),
+  'score/span-flag-editorial': filled(<Stroke d="M4 15c4-6 12-6 16 0M12 6.5v8" />),
   'score/span-flag-niente': filled(
     <>
       <circle cx="5.5" cy="12" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.4" />

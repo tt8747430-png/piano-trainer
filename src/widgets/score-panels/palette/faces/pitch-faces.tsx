@@ -112,6 +112,24 @@ const headed = (head: ReactNode): KeyFace =>
     </>,
   )
 
+const bracketedSharp = (opens: string, closes: string): KeyFace =>
+  signed(
+    <>
+      {opens}
+      <SmallSign sign="accidentalSharp" />
+      {closes}
+    </>,
+    'flex items-center font-score text-lg leading-none',
+  )
+
+const bracketedHead = (brackets: string): KeyFace =>
+  headed(
+    <>
+      <Head cx={9} cy={18} />
+      <path d={brackets} fill="none" stroke="currentColor" strokeWidth="1.4" />
+    </>,
+  )
+
 const beamlets = (d: string): KeyFace => filled(<Stroke d={d} width={1.6} />)
 
 export const PITCH_FACES = {
@@ -119,12 +137,8 @@ export const PITCH_FACES = {
   'score/accidental-doubleSharp': accidentals('accidentalDoubleSharp'),
   'score/accidental-tripleFlat': accidentals('accidentalDoubleFlat', 'accidentalFlat'),
   'score/accidental-tripleSharp': accidentals('accidentalSharp', 'accidentalDoubleSharp'),
-  'score/courtesy': signed(
-    <>
-      (<SmallSign sign="accidentalSharp" />)
-    </>,
-    'flex items-center font-score text-lg leading-none',
-  ),
+  'score/courtesy': bracketedSharp('(', ')'),
+  'score/courtesy-square': bracketedSharp('[', ']'),
   'score/remove-accidentals': stroked('M9 5v12M13 4v12M6 10l10-2M6 15l10-2M4 20L20 4'),
   'score/flag-uncautioned': filled(
     <path
@@ -213,17 +227,8 @@ export const PITCH_FACES = {
   'score/notehead-slash': headed(<path d="M4.5 21.5l9-7" stroke="currentColor" strokeWidth="3" />),
   'score/notehead-triangle': headed(<path d="M9 14.2l4 7.3H5z" />),
   'score/notehead-square': headed(<path d="M5.5 14.5h7v7h-7z" />),
-  'score/notehead-bracketed': headed(
-    <>
-      <Head cx={9} cy={18} />
-      <path
-        d="M3.6 13.2q-2.2 4.8 0 9.6M15.2 13.2q2.2 4.8 0 9.6"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-      />
-    </>,
-  ),
+  'score/notehead-bracketed': bracketedHead('M3.6 13.2q-2.2 4.8 0 9.6M15.2 13.2q2.2 4.8 0 9.6'),
+  'score/notehead-square-bracketed': bracketedHead('M4.4 13.4H2.6v9.2h1.8M14.6 13.4h1.8v9.2h-1.8'),
   'score/rhythm-slash': filled(
     <>
       <path d="M4 18l4-6h2l-4 6zM13 18l4-6h2l-4 6z" />

@@ -279,7 +279,7 @@ export function spanElement(
     const tailX = ho + (offset.slurTail?.x ?? 0)
     const arch = offset.arch
     const place = `${vo + head || vo + tail ? ` startvo="${vo + head}" endvo="${vo + tail}"` : ''}${headX || tailX ? ` startho="${headX}" endho="${tailX}"` : ''}${arch?.y ? ` bulge="${arch.y} ${50 + arch.x}"` : ''}`
-    return `<slur xml:id="${id}" staff="${staff}" ${ends}${side}${place}${span.dashed ? ' lform="dashed"' : ''}/>`
+    return `<slur xml:id="${id}" staff="${staff}" ${ends}${side}${place}${span.dashed ? ' lform="dashed"' : ''}${span.editorial ? ' type="editorial"' : ''}/>`
   }
   const vo = offset.hairpin?.y
   const ho = offset.hairpin?.x

@@ -35,6 +35,7 @@ import {
   LINE_WORDS_PLACES,
   MARK_SIZES,
   NOTE_LEVELS,
+  NOTEHEADS,
   TRILL_ACCIDENTALS,
   type NoteMarks,
   FINGER_LOOKS,
@@ -110,7 +111,6 @@ const ON_EVERY_NOTE: readonly PropertyGroup[] = [
   'ties',
 ]
 
-const HEADS = ['cross', 'slash', 'diamond', 'triangle', 'square'] as const
 const BEAMS = ['join', 'break', 'start', 'secondary'] as const
 const FEATHERS = ['featherAccel', 'featherRit'] as const
 
@@ -310,7 +310,7 @@ function noteProperties(
       'head',
       'notes',
       t('noteheads.label'),
-      HEADS,
+      NOTEHEADS,
       (head) => t(`noteheads.${head}`),
       (head) => ({ type: 'notehead', head }),
     ),
@@ -383,6 +383,7 @@ function noteProperties(
     flag('uncautioned', 'accidentals', 'suppressCourtesy'),
     flag('noAccid', 'accidentals', 'hideAccidental'),
     spanFlag('dashed', 'slurs', 'dashedSlur'),
+    spanFlag('editorial', 'slurs', 'editorialSlur'),
     flag('tieDashed', 'ties', 'dashedTie'),
     valued(
       'markSize',

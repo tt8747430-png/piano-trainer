@@ -629,8 +629,17 @@ export const MICROTONE_SMUFL: Readonly<Record<Microtone, string>> = {
 }
 type SlashKind = 'beat' | 'rhythm'
 
-export const NOTEHEADS = ['cross', 'diamond', 'slash', 'triangle', 'square', 'bracketed'] as const
+export const NOTEHEADS = [
+  'cross',
+  'diamond',
+  'slash',
+  'triangle',
+  'square',
+  'bracketed',
+  'square-bracketed',
+] as const
 export type Notehead = (typeof NOTEHEADS)[number]
+export type Courtesy = true | 'square'
 export const TRILL_ACCIDENTALS = ['sharp', 'flat', 'natural'] as const
 export type TrillAccidental = (typeof TRILL_ACCIDENTALS)[number]
 

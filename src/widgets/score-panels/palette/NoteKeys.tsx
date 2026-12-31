@@ -28,6 +28,7 @@ const STAFF_NOTE_KEYS = [
   'score/flag-forced',
   'score/flag-mute',
   'score/span-flag-dashed',
+  'score/span-flag-editorial',
   'score/flag-tieDashed',
   'score/span-flag-niente',
   'score/flag-fingerCautionary',
@@ -108,6 +109,7 @@ export function PitchKeys() {
       <CommandKeys
         commands={[
           'score/courtesy',
+          'score/courtesy-square',
           'score/remove-accidentals',
           'score/flag-uncautioned',
           'score/step-up',

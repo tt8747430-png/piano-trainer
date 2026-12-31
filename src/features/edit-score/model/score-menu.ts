@@ -64,6 +64,7 @@ export const CHOSEN_MENU: MenuGroups = [
             'score/respell',
             'score/simplify-accidentals',
             'score/courtesy',
+            'score/courtesy-square',
             'score/flag-uncautioned',
             'score/accidental-doubleSharp',
             'score/accidental-doubleFlat',
@@ -79,6 +80,8 @@ export const CHOSEN_MENU: MenuGroups = [
             'score/notehead-diamond',
             'score/notehead-triangle',
             'score/notehead-square',
+            'score/notehead-bracketed',
+            'score/notehead-square-bracketed',
           ),
         },
         {

@@ -493,6 +493,7 @@ export {
   type Pedal,
   type SwingMark,
   type Notehead,
+  type Courtesy,
   type Ink,
   type SwingStrength,
   type SwingUnit,

@@ -1,5 +1,6 @@
 import { readFingeringXml } from './fingering-text'
 import { isItalicLyric, lyricJoins, lyricText } from './lyric-text'
+import { bracketsWritten } from './accidental-brackets'
 import { bracedPairs } from './braced-parts'
 import { copyrightOf, creditOf, musicBy, oneLine, subtitleOf } from './credits'
 import { namedTransposition } from './named-transposition'
@@ -113,6 +114,7 @@ import {
   LINE_WORDS_PLACES,
   NOTE_LINE_LOOKS,
   type NoteLineLook,
+  type Courtesy,
 } from '@piano/music'
 import {
   CHARACTER_FLAGS,
@@ -199,7 +201,7 @@ export interface ReadNote {
   readonly startTick: Tick
   readonly durationTicks: Tick
   readonly finger?: Finger
-  readonly courtesy?: true
+  readonly courtesy?: Courtesy
   readonly marks?: NoteMarks
   readonly lyrics?: NoteLyrics
 }
@@ -659,7 +661,7 @@ interface Building {
   startTick: Tick
   durationTicks: Tick
   finger?: Finger
-  courtesy?: true
+  courtesy?: Courtesy
   marks: { -readonly [K in keyof NoteMarks]: NoteMarks[K] }
   lyrics: Lyric[]
   tieStart: boolean
@@ -1310,7 +1312,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               startTick: onset,
               durationTicks: ends - onset,
               ...(read.finger ? { finger: read.finger } : {}),
-              ...(read.courtesy ? { courtesy: true } : {}),
+              ...(read.courtesy ? { courtesy: read.courtesy } : {}),
               marks,
               lyrics: read.lyrics.map(({ number, ...lyric }) => {
                 const verse = verses.get(number) ?? verseNumbered(number) ?? verses.size
@@ -2049,7 +2051,7 @@ type NoteRead =
       midi: number
       spelled: SpelledNote
       finger?: Finger
-      courtesy?: true
+      courtesy?: Courtesy
       marks: NoteMarks
       lyrics: { number: string; syllable?: Syllable; extend?: Lyric['extend'] }[]
       tieStart: boolean
@@ -2359,6 +2361,7 @@ function readNote(
       },
     ]
   })
+  const courtesy = bracketsWritten(childOf(note, 'accidental'))?.courtesy
   const fingered = readFingeringXml(fingerings)
   if (fingered) Object.assign(marks, fingered.marks)
   else leftOut += fingerings.length
@@ -2373,10 +2376,7 @@ function readNote(
     midi,
     spelled: { letter, accidental },
     ...(fingered ? { finger: fingered.finger } : {}),
-    ...(childOf(note, 'accidental')?.attrs.parentheses === 'yes' &&
-    childOf(note, 'accidental')?.attrs.cautionary !== 'yes'
-      ? { courtesy: true }
-      : {}),
+    ...(courtesy ? { courtesy } : {}),
     marks,
     lyrics,
     tieStart,

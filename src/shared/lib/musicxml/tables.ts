@@ -146,8 +146,9 @@ export const NOTEHEAD_XML: Readonly<Record<Notehead, string>> = {
   triangle: 'triangle',
   square: 'square',
   bracketed: 'normal',
+  'square-bracketed': 'normal',
 }
 export const NOTEHEAD_OF = inverse(
-  NOTEHEADS.filter((head) => head !== 'bracketed'),
+  NOTEHEADS.filter((head) => NOTEHEAD_XML[head] !== 'normal'),
   NOTEHEAD_XML,
 )

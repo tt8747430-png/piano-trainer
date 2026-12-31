@@ -265,7 +265,7 @@ export function sheetGestures({
       dispatch({ type: 'place', tick: at, layer, key, extend: false })
       dispatch(
         held.courtesy
-          ? { type: 'courtesy' }
+          ? { type: 'courtesy', look: held.courtesy }
           : { type: 'accidental', accidental: held.spelled.accidental },
       )
     },

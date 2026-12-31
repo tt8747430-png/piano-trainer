@@ -27,6 +27,7 @@ import {
   type ScaleKind,
   type SpelledNote,
   type Tick,
+  type Courtesy,
   type Crossing,
   beatMarks,
   fingeringText,
@@ -1046,15 +1047,20 @@ export const respellNotes = (
   direction: -1 | 1,
 ): Draft => changeAt(draft, layer, where, (n) => ({ ...n, spelled: respelt(n.spelled, direction) }))
 
-export function courtesyNotes(draft: Draft, layer: NoteLayer, where: Where): Draft {
+export function courtesyNotes(
+  draft: Draft,
+  layer: NoteLayer,
+  where: Where,
+  look: Courtesy = true,
+): Draft {
   const bracket = !notesOf(draft, layer)
     .filter(isAt(where))
-    .every((n) => n.courtesy)
+    .every((n) => n.courtesy === look)
   return changeAt(draft, layer, where, (n) => {
     if (bracket) {
       const { uncautioned: _suppressed, ...marks } = n.marks ?? {}
       const { marks: _marks, ...bare } = n
-      return { ...bare, courtesy: true, ...(Object.keys(marks).length > 0 ? { marks } : {}) }
+      return { ...bare, courtesy: look, ...(Object.keys(marks).length > 0 ? { marks } : {}) }
     }
     const { courtesy: _bracketed, ...plain } = n
     return plain

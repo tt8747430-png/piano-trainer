@@ -4,6 +4,7 @@ import {
   voiceOf,
   voiceStem,
   type ChordRole,
+  type Courtesy,
   type Finger,
   type Midi,
   type NoteLyrics,
@@ -21,7 +22,7 @@ export interface BarNote {
   readonly finger?: Finger
   readonly fingerLater?: Required<LaterFinger>
   readonly cross?: Crossing
-  readonly courtesy?: true
+  readonly courtesy?: Courtesy
   readonly role?: ChordRole
   readonly marks?: NoteMarks
   readonly lyrics?: NoteLyrics

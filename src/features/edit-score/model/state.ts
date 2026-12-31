@@ -30,6 +30,7 @@ import type {
   TempoFlags,
   TempoLook,
   MidBarline,
+  Courtesy,
 } from '@piano/music'
 import type { BarMarkChoice } from './bar-marks'
 import type {
@@ -339,7 +340,7 @@ export type EditorAction =
   | { readonly type: 'simplifyAccidentals' }
   | { readonly type: 'renameChord' }
   | { readonly type: 'chordLook'; readonly look: ChordLook }
-  | { readonly type: 'courtesy' }
+  | { readonly type: 'courtesy'; readonly look?: Courtesy }
   | { readonly type: 'grace'; readonly kind?: GraceKind }
   | { readonly type: 'accidental'; readonly accidental: Accidental }
   | { readonly type: 'quarterTone'; readonly accidental: QuarterAccidental }

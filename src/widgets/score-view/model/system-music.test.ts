@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Draft } from '@/entities/piece'
-import { barTicks, C_MAJOR, timeSignature, type Meter } from '@piano/music'
+import { barTicks, C_MAJOR, midi, timeSignature, type Meter } from '@piano/music'
 import { notate, scoreToMei } from '@piano/music/notation'
 import { systemMusic, systemsOf, oneSystem, timeBeforeSystem } from './system-music'
 
@@ -155,7 +155,7 @@ describe('the rest of an empty bar', () => {
 describe('slurs, hairpins and note lines over a system break', () => {
   const beat = barTicks('3/4') / 3
   const note = (startTick: number) => ({
-    midi: 60,
+    midi: midi(60),
     spelled: { letter: 'C', accidental: 0 } as const,
     startTick,
     durationTicks: beat,

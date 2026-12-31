@@ -1,5 +1,6 @@
 import {
   bySpanStart,
+  isCurve,
   voiceOf,
   type HairpinForm,
   type OtherVoice,
@@ -9,13 +10,24 @@ import {
 } from '@piano/music'
 import type { Draft, DraftSpan, NoteLayer } from '@/entities/piece'
 
-export const SPAN_FLAGS = ['dashed', 'niente', 'words', 'pocoAPoco', 'poco', 'molto'] as const
+const CURVE_FLAGS = ['dashed', 'editorial'] as const
+type CurveFlag = (typeof CURVE_FLAGS)[number]
+const HAIRPIN_FLAGS = ['niente', 'words', 'pocoAPoco', 'poco', 'molto'] as const
+type HairpinFlag = (typeof HAIRPIN_FLAGS)[number]
+export const SPAN_FLAGS = [...CURVE_FLAGS, ...HAIRPIN_FLAGS] as const
 export type SpanFlag = (typeof SPAN_FLAGS)[number]
 
-export const takesFlag = (span: DraftSpan, flag: SpanFlag): boolean =>
-  span.kind !== 'noteLine' && (span.kind === 'hairpin') === (flag !== 'dashed')
+const isCurveFlag = (flag: SpanFlag): flag is CurveFlag => flag === 'dashed' || flag === 'editorial'
 
-const EXCLUDED: Partial<Readonly<Record<SpanFlag, SpanFlag>>> = { poco: 'molto', molto: 'poco' }
+export const takesFlag = (span: DraftSpan, flag: SpanFlag): boolean =>
+  isCurveFlag(flag)
+    ? span.kind === 'slur' || (span.kind === 'tie' && flag === 'dashed')
+    : span.kind === 'hairpin'
+
+const EXCLUDED: Partial<Readonly<Record<HairpinFlag, HairpinFlag>>> = {
+  poco: 'molto',
+  molto: 'poco',
+}
 
 export const spansOn = (draft: Draft, layer: NoteLayer): DraftSpan[] =>
   draft.spans.filter((span) => span.layer === layer && !span.ossia)
@@ -87,29 +99,31 @@ export const hairpinOver = (
 ): DraftSpan => ({ kind: 'hairpin', layer, from, to, form, ...voiced(voice) })
 
 export function spanFlagged(span: DraftSpan, flag: SpanFlag): boolean {
-  if (span.kind === 'noteLine') return false
-  if (span.kind !== 'hairpin') return flag === 'dashed' && span.dashed === true
-  return flag !== 'dashed' && span[flag] === true
+  if (span.kind === 'hairpin') return !isCurveFlag(flag) && span[flag] === true
+  return isCurve(span) && isCurveFlag(flag) && span[flag] === true
 }
 
 type DraftHairpin = Extract<DraftSpan, { readonly kind: 'hairpin' }>
-type HairpinFlag = Exclude<SpanFlag, 'dashed'>
+type DraftCurve = Extract<DraftSpan, { readonly kind: 'slur' | 'tie' }>
 
 export function withSpanFlag(span: DraftSpan, flag: SpanFlag, on: boolean): DraftSpan {
-  if (span.kind === 'noteLine') return span
-  if (span.kind !== 'hairpin') {
-    if (flag !== 'dashed') return span
-    const { dashed: _was, ...rest } = span
-    return on ? { ...rest, dashed: true } : rest
-  }
-  return flag === 'dashed' ? span : hairpinFlagged(span, flag, on)
+  if (!takesFlag(span, flag)) return span
+  if (span.kind === 'hairpin') return isCurveFlag(flag) ? span : hairpinFlagged(span, flag, on)
+  return isCurve(span) && isCurveFlag(flag) ? curveFlagged(span, flag, on) : span
+}
+
+function curveFlagged(span: DraftCurve, flag: CurveFlag, on: boolean): DraftCurve {
+  const next: { -readonly [K in keyof DraftCurve]: DraftCurve[K] } = { ...span }
+  for (const each of on ? CURVE_FLAGS : [flag]) delete next[each]
+  if (on) next[flag] = true
+  return next
 }
 
 function hairpinFlagged(span: DraftHairpin, flag: HairpinFlag, on: boolean): DraftHairpin {
   const next: { -readonly [K in keyof DraftHairpin]: DraftHairpin[K] } = { ...span }
   delete next[flag]
   const other = EXCLUDED[flag]
-  if (on && other && other !== 'dashed') delete next[other]
+  if (on && other) delete next[other]
   if (on) next[flag] = true
   return next
 }

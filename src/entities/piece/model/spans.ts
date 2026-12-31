@@ -104,6 +104,7 @@ export const spansSchema = list(
       ...spanCommon,
       side: v.optional(v.picklist(['above', 'below'])),
       dashed: v.optional(v.literal(true)),
+      editorial: v.optional(v.literal(true)),
       grace: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0))),
       endsOn: v.optional(v.picklist(['above', 'below'])),
       endVoice: v.optional(noteVoice),

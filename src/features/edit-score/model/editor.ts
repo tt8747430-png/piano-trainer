@@ -1392,7 +1392,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'removeAccidentals':
       return accidentalEdit(state, removeAccidentals)
     case 'courtesy':
-      return noteEdit(state, courtesyNotes)
+      return noteEdit(state, (d, l, w) => courtesyNotes(d, l, w, action.look))
     case 'hide':
       return layer === 'chords'
         ? chordLooked(state, 'hidden')

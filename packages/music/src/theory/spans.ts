@@ -29,6 +29,7 @@ export interface CurveSpan<At = Tick> extends SpanCommon<At> {
   readonly kind: 'slur' | 'tie'
   readonly side?: CurveSide
   readonly dashed?: true
+  readonly editorial?: true
   readonly grace?: number
   readonly endsOn?: Crossing
   readonly endVoice?: NoteVoice

@@ -5,6 +5,7 @@ import type {
   NoteVoice,
   BarMarks,
   ChordLook,
+  Courtesy,
   ChordRole,
   Clef,
   Finger,
@@ -54,7 +55,7 @@ export interface TimedNote {
   readonly lyrics?: NoteLyrics
   readonly voice?: OtherVoice
   readonly cross?: Crossing
-  readonly courtesy?: true
+  readonly courtesy?: Courtesy
 }
 
 export interface TimedMusic {
@@ -115,7 +116,7 @@ export interface WrittenNote {
   readonly fingerMarked?: true
   readonly cross?: Crossing
   readonly continues?: true
-  readonly courtesy?: true
+  readonly courtesy?: Courtesy
   readonly reminder?: true
   readonly uncautioned?: true
   readonly role?: ChordRole

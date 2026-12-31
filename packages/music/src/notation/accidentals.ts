@@ -4,6 +4,7 @@ import {
   spellScale,
   transposedKey,
   type Accidental,
+  type Courtesy,
   type Key,
   type Letter,
   type SpelledNote,
@@ -27,7 +28,7 @@ export function printedAccidentals(
     spelled: SpelledNote
     octave: number
     continued: boolean
-    courtesy?: true
+    courtesy?: Courtesy
   }[],
   key: Key,
 ): (Accidental | null)[] {

@@ -1,5 +1,6 @@
 import { isItalicLyric, lyricJoins, lyricText, syllabicOf } from './lyric-text'
 import { ELISION, fingeringText } from '@piano/music'
+import { ACCIDENTAL_BRACKETS, bracketsWritten } from './accidental-brackets'
 import { readFingeringXml } from './fingering-text'
 import { numberedBar } from './bar-numbers'
 import { subtitleOf } from './credits'
@@ -516,10 +517,12 @@ function tupletLookOf(start: XmlElement | undefined): string {
 
 function bracketedAccidental(note: XmlElement): string {
   const accidental = childOf(note, 'Accidental')
-  if (!accidental || textAt(accidental, 'bracket') !== '1' || isHidden(accidental)) return ''
+  if (!accidental || isHidden(accidental)) return ''
+  const drawn = textAt(accidental, 'bracket')
+  const brackets = ACCIDENTAL_BRACKETS.find(({ museScore }) => museScore === drawn)
   const subtype = textAt(accidental, 'subtype')
   const name = Object.entries(BRACKETED_ACCIDENTALS).find(([, each]) => each === subtype)?.[0]
-  return name ? text('accidental', name, { parentheses: 'yes' }) : ''
+  return name && brackets ? text('accidental', name, { [brackets.attribute]: 'yes' }) : ''
 }
 
 function tempoSaid(element: XmlElement | undefined) {
@@ -1805,7 +1808,7 @@ interface MscxEvent {
     look: string
     glide?: 'solid' | 'wavy'
     finger?: string
-    bracketed?: string
+    bracketed?: { readonly subtype: string; readonly brackets: string }
   }[]
   articulations: string[]
   jazz: JazzMark[]
@@ -2443,10 +2446,8 @@ function readPart(
             inNotations('technical').flatMap((holder) => childrenOf(holder, 'fingering')),
           )
           const accidental = childOf(element, 'accidental')
-          const bracketed =
-            accidental?.attrs.parentheses === 'yes' && accidental.attrs.cautionary !== 'yes'
-              ? BRACKETED_ACCIDENTALS[textOf(accidental)]
-              : undefined
+          const brackets = bracketsWritten(accidental)
+          const subtype = accidental && BRACKETED_ACCIDENTALS[textOf(accidental)]
           const alter = (pitch && numberAt(pitch, 'alter')) ?? 0
           const whole = Math.trunc(alter)
           const note = pitch
@@ -2477,7 +2478,9 @@ function readPart(
                   ...inNotations('slide').filter(({ attrs }) => !NOTE_LINE.test(attrs.id ?? '')),
                 ]),
                 ...(fingered ? { finger: fingeringText(fingered.finger, fingered.marks) } : {}),
-                ...(bracketed ? { bracketed } : {}),
+                ...(brackets && subtype
+                  ? { bracketed: { subtype, brackets: brackets.museScore } }
+                  : {}),
               }
             : undefined
           if (childOf(element, 'grace')) {
@@ -3160,9 +3163,9 @@ function eventMscx(event: MscxEvent, voice: number, staff: number): string {
           ? tag(
               'Accidental',
               {},
-              text('bracket', 1),
+              text('bracket', note.bracketed.brackets),
               text('role', 1),
-              text('subtype', note.bracketed),
+              text('subtype', note.bracketed.subtype),
             )
           : '',
         note.finger ? tag('Fingering', {}, text('text', note.finger)) : '',
