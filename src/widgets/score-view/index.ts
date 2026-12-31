@@ -17,6 +17,7 @@ export { SongOpening } from './ui/SongOpening'
 export { SongPreview } from './ui/SongPreview'
 export { MovementPages } from './ui/MovementPages'
 export { SongPrint } from './ui/SongPrint'
+export { usePlayedMovements } from './ui/use-played-movements'
 
 export { CaretLine } from './ui/CaretLine'
 export { ScoreClock } from './ui/ScoreClock'

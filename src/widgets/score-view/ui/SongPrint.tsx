@@ -12,7 +12,7 @@ import { ChordChart } from './ChordChart'
 import { PrintedDiagrams } from './PrintedDiagrams'
 import { PrintedLyrics } from './PrintedLyrics'
 import { ScoreHead } from './ScoreHead'
-import { PrintedScore } from './PrintedScore'
+import { PrintedScore, type PrintedMovements } from './PrintedScore'
 import type { SheetViewChoice } from './PlayableScore'
 
 const PRINTED_ROW = 16
@@ -23,6 +23,7 @@ export interface PrintedSheet {
   readonly staffNames: readonly (string | undefined)[]
   readonly layout: LayoutFormat | undefined
   readonly laidOut: NotationLayout | undefined
+  readonly movements?: PrintedMovements | undefined
 }
 
 export function SongPrint({
@@ -49,7 +50,14 @@ export function SongPrint({
   const { t } = useTranslation('music')
   const keyName = useKeyName()
   const chosen = usePieceInversions()?.chosen
-  const chords = useMemo(() => chordSummary(performance, chosen), [performance, chosen])
+  const movements = view === 'sheet' ? sheet?.movements?.list : undefined
+  const chords = useMemo(() => {
+    const played = movements?.map((each) => each.performance) ?? [performance]
+    const used = played.flatMap((each) => chordSummary(each, chosen))
+    return [
+      ...new Map(used.toReversed().map((chord) => [chord.symbol, chord])).values(),
+    ].toReversed()
+  }, [movements, performance, chosen])
   const charted = useMemo(
     () =>
       chartName

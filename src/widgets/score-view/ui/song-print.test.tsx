@@ -1,12 +1,21 @@
 import { expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { arrangePiece, ownChoice, type ChartPiece } from '@/entities/piece'
-import { catalogPatterns } from '@/entities/pattern'
+import {
+  addFlow,
+  arrangePiece,
+  FIRST_FLOW,
+  focusPiece,
+  ownChoice,
+  renameFlow,
+  type ChartPiece,
+} from '@/entities/piece'
+import { catalogPatterns, PatternsProvider } from '@/entities/pattern'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
 import { allLocalesReady } from '@/shared/i18n'
 import { elementIn, elementsIn } from '@piano/ui/lib'
 import '@/styles/index.css'
 import { SongPrint } from './SongPrint'
+import { usePlayedMovements } from './use-played-movements'
 
 await allLocalesReady()
 
@@ -130,5 +139,49 @@ it('prints every page within its paper when the drawn lines are taller than plan
     pages.map(() => expect.closeTo(0, 0)),
   )
   expect(printed?.querySelectorAll('g.system').length).toBeGreaterThan(pages.length)
+  print.mockRestore()
+})
+
+const SONATA: ChartPiece = { ...SONG, ...renameFlow(addFlow(SONG), 'f2', 'Adagio') }
+
+function PrintedSonata({ from }: { from: string }) {
+  const piece = focusPiece(SONATA, from === 'f2' ? 'f2' : FIRST_FLOW)
+  const list = usePlayedMovements(piece, performance, 'score', ownChoice)
+  return (
+    <SongPrint
+      view="sheet"
+      title="Sonata"
+      performance={performance}
+      headings={[]}
+      tempo={80}
+      sheet={{
+        view: { chordSymbols: true, lyrics: true, hidden: [] },
+        piano: true,
+        staffNames: [],
+        layout: undefined,
+        laidOut: undefined,
+        movements: { layout: 'score', list },
+      }}
+      onDone={() => {}}
+    />
+  )
+}
+
+it.each(['f1', 'f2'])('prints every movement in order, whichever is open: %s', async (from) => {
+  const print = vi.spyOn(window, 'print').mockImplementation(() => {})
+  await render(
+    <SettingsStoreProvider store={createSettingsStore()}>
+      <PatternsProvider repository={catalogPatterns}>
+        <PrintedSonata from={from} />
+      </PatternsProvider>
+    </SettingsStoreProvider>,
+  )
+  await expect.poll(() => print.mock.calls.length, { timeout: 10_000 }).toBe(1)
+  const pages = elementsIn(document, '[data-slot=song-print] [data-slot=sheet-page]', HTMLElement)
+  expect(pages.map((page) => /Sonata|Adagio/.exec(page.textContent)?.[0])).toEqual([
+    'Sonata',
+    'Adagio',
+  ])
+  expect(pages.map((page) => page.querySelectorAll('g.system').length > 0)).toEqual([true, true])
   print.mockRestore()
 })

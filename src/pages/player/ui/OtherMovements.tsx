@@ -4,49 +4,49 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePatternsRepository } from '@/entities/pattern'
 import {
+  arrangePiece,
   flowCasts,
   flowOf,
   focusPiece,
   type ChartPiece,
   type FlowCast,
   type FlowId,
+  type PracticeChoice,
 } from '@/entities/piece'
 import { MovementPages, type SheetViewChoice } from '@/widgets/score-view'
 import { movementName } from '../model/movement-name'
-import { resolveChoice, type PlayerSearch } from '../model/player-search'
 
-type InKey = Pick<PlayerSearch, 'transpose' | 'tonic'>
+type ChoiceOf = (movement: ChartPiece) => PracticeChoice
 
-function TransposedPages({
+function PagesOf({
   piece,
   id,
-  inKey,
+  choiceOf,
   name,
   view,
 }: {
   piece: ChartPiece
   id: FlowId
-  inKey: InKey
+  choiceOf: ChoiceOf
   name: string
   view: SheetViewChoice
 }) {
   const patterns = usePatternsRepository()
-  const movement = useMemo(() => focusPiece(piece, id), [piece, id])
-  const choice = useMemo(
-    () => resolveChoice(movement, inKey, patterns),
-    [movement, inKey, patterns],
-  )
-  return <MovementPages piece={movement} choice={choice} name={name} view={view} />
+  const movement = useMemo(() => {
+    const focused = focusPiece(piece, id)
+    return { piece: focused, performance: arrangePiece(focused, choiceOf(focused), patterns) }
+  }, [piece, id, choiceOf, patterns])
+  return <MovementPages movement={movement} title={name} view={view} />
 }
 
 export function OtherMovements({
   piece,
-  inKey,
+  choiceOf,
   view,
   onOpen,
 }: {
   piece: ChartPiece
-  inKey: InKey
+  choiceOf: ChoiceOf
   view: SheetViewChoice
   onOpen: (id: FlowId) => void
 }) {
@@ -65,7 +65,7 @@ export function OtherMovements({
   )
   const pages = ({ id }: FlowCast) =>
     view.layout === 'page' ? (
-      <TransposedPages piece={piece} id={id} inKey={inKey} name={nameOf(id)} view={view} />
+      <PagesOf piece={piece} id={id} choiceOf={choiceOf} name={nameOf(id)} view={view} />
     ) : null
   return (
     <div className="flex flex-col items-center gap-8">

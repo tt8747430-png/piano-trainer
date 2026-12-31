@@ -51,6 +51,7 @@ export function dealPages<System extends { readonly score: Score }>({
   styles,
   staff,
   underTitle = 0,
+  firstPage = 1,
 }: {
   systems: readonly System[]
   heightOf: (system: System) => number
@@ -62,6 +63,7 @@ export function dealPages<System extends { readonly score: Score }>({
   styles: StyleLayers
   staff: number
   underTitle?: number
+  firstPage?: number | undefined
 }): DealtPage<System>[] {
   const room = pageRoom(page)
   const items: PageItem<System>[] = [
@@ -86,7 +88,7 @@ export function dealPages<System extends { readonly score: Score }>({
       item.system !== systems[0] &&
       item.system.score.measures[0]?.frameBreak === true,
   )
-  const laid = laidPages(dealt, pages)
+  const laid = laidPages(dealt, pages, firstPage)
   const opening = laid.findIndex(({ items }) => items.length > 0)
   const facts = headerFacts(title, header)
   const { margins } = page
@@ -96,7 +98,7 @@ export function dealPages<System extends { readonly score: Score }>({
     staff: staff / PX_PER_MM,
   }
   return laid.map((each, at) => {
-    const titled = titledPage(each, at === opening)
+    const titled = at === opening && (firstPage > 1 || titledPage(each, true))
     const shown = each.items.filter((item) => item.kind !== 'title' || titled)
     const used = shown.reduce((sum, item) => sum + spaceOf(item), 0)
     return {

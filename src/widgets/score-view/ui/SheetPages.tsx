@@ -1,7 +1,7 @@
 import type { Score } from '@piano/music/notation'
 import { ScorePaper, ScoreText } from '@piano/ui/music'
 import { pageRoom } from '@piano/ui/lib'
-import { useCallback, useState, type ComponentProps, type ReactNode } from 'react'
+import { useCallback, useEffect, useState, type ComponentProps, type ReactNode } from 'react'
 import { fullLayout, pageFormat, type LayoutFormat, type SheetHeader } from '@/entities/piece'
 import {
   chordList,
@@ -51,6 +51,8 @@ export function SheetPages<System extends { readonly score: Score }>({
   chordSymbols,
   head,
   desk,
+  firstPage,
+  onPages,
   children: drawSystem,
 }: {
   systems: readonly System[]
@@ -65,6 +67,8 @@ export function SheetPages<System extends { readonly score: Score }>({
   chordSymbols: boolean
   head: ReactNode
   desk?: OnDesk | undefined
+  firstPage?: number | undefined
+  onPages?: ((count: number) => void) | undefined
   children: (system: System) => ReactNode
 }) {
   const page = pageFormat(layout)
@@ -99,6 +103,7 @@ export function SheetPages<System extends { readonly score: Score }>({
     styles: text,
     staff: 4 * scale * SPACE_PX,
     underTitle: listed ? list.height + gap : 0,
+    firstPage,
   }).map((dealt) => ({
     ...dealt,
     blocks: dealt.blocks.map(({ titled, system, end }) => ({
@@ -120,6 +125,8 @@ export function SheetPages<System extends { readonly score: Score }>({
       ),
     })),
   }))
+  const count = pages.length
+  useEffect(() => onPages?.(count), [count, onPages])
   const sheets = {
     page,
     pages,

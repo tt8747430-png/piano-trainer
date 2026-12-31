@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react'
-import { useStaffNames } from '@/entities/piece'
+import { ownChoice, useStaffNames } from '@/entities/piece'
 import { selectScoreView, useSettings } from '@/entities/settings'
 import type { BarRange } from '@/features/playback'
 import type { PracticePlayer } from '@/widgets/player'
@@ -10,6 +10,7 @@ import {
   ScoreLayoutShown,
   SongChartView,
   SongPrint,
+  usePlayedMovements,
   type SheetViewChoice,
 } from '@/widgets/score-view'
 import type { ScoreAnnotation, StaffId } from '@piano/music/notation'
@@ -131,6 +132,8 @@ export function PlayerPrint({
   const view = useSheetView(player)
   const { shown } = useShownMusic(performance)
   const staffNames = useStaffNames(staves)
+  const printed = score?.layouts.main ?? 'score'
+  const list = usePlayedMovements(score?.piece, performance, printed, score?.choiceOf ?? ownChoice)
   return (
     <ScoreLayouts
       layouts={score && { ...score.layouts, beside: undefined, tabs: undefined }}
@@ -144,7 +147,14 @@ export function PlayerPrint({
             performance={performance}
             headings={headings}
             tempo={player.tempo}
-            sheet={{ view, piano, staffNames, layout: format, laidOut }}
+            sheet={{
+              view,
+              piano,
+              staffNames,
+              layout: format,
+              laidOut,
+              movements: { layout: printed, list },
+            }}
             onDone={onDone}
           />
         </ScoreLayoutShown>

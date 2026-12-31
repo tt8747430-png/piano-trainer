@@ -1,157 +1,116 @@
-import { pageRoom, PRINT_SCALE } from '@piano/ui/lib'
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import {
-  fullLayout,
+  movementTitle,
   pageFormat,
-  staffGapOf,
-  staffScale,
-  stretchLastPast,
-  type LayoutFormat,
-  type SheetHeader,
+  printedHeader,
+  sheetHeader,
+  useCreditNames,
+  type LayoutRef,
 } from '@/entities/piece'
-import type { Performance } from '@piano/music/arrangement'
-import { systemLead, measureWidths, noteSpreads, type NotationLayout } from '@piano/music/notation'
-import { ScoreView } from '@piano/ui/music'
-import { labelRow, labelScale, scoreHeight } from '@piano/ui/score'
-import { scoreSystems } from '../model/score-systems'
-import { SheetLabels } from './SheetLabels'
-import type { SheetViewChoice } from './PlayableScore'
-import { aroundChords } from '../model/around-chords'
-import { ScoreHead } from './ScoreHead'
-import { SheetPages } from './SheetPages'
-import { useSheetScore } from './use-sheet-score'
+import { EngravedPages, type EngravedPagesProps } from './EngravedPages'
+import { MovementPages } from './MovementPages'
+import type { PlayedMovement } from './use-played-movements'
 
-function Engraved({
-  first,
-  onEngraved,
+export interface PrintedMovements {
+  readonly layout: LayoutRef
+  readonly list: readonly PlayedMovement[]
+}
+
+function PrintedMovement({
+  movement,
+  at,
+  songTitle,
+  onPages,
+  onReady,
+  ...pages
 }: {
-  first: number
-  onEngraved: (first: number) => () => void
+  movement: PlayedMovement
+  at: number
+  songTitle: string
+  layout: LayoutRef
+  view: EngravedPagesProps['view']
+  firstPage: number
+  onPages: (at: number, count: number) => void
+  onReady: (at: number) => void
 }) {
-  useEffect(() => onEngraved(first), [first, onEngraved])
-  return null
+  const said = useCreditNames()
+  const { piece } = movement
+  const opens = at === 0
+  return (
+    <MovementPages
+      {...pages}
+      movement={movement}
+      heads={opens ? 'song' : 'movement'}
+      title={opens ? songTitle : (movementTitle(piece, pages.layout) ?? '')}
+      credits={opens ? sheetHeader(piece, printedHeader(piece, said)) : undefined}
+      onPages={useCallback((count: number) => onPages(at, count), [at, onPages])}
+      onReady={useCallback(() => onReady(at), [at, onReady])}
+    />
+  )
+}
+
+function MovementsInOrder({
+  movements: { layout, list },
+  title,
+  view,
+  onReady,
+}: Pick<EngravedPagesProps, 'title' | 'view'> & {
+  movements: PrintedMovements
+  onReady: () => void
+}) {
+  const [counts, setCounts] = useState<Readonly<Record<number, number>>>({})
+  const drawn = useRef(new Set<number>())
+  const onPages = useCallback(
+    (at: number, count: number) =>
+      setCounts((was) => (was[at] === count ? was : { ...was, [at]: count })),
+    [],
+  )
+  const onDrawn = useCallback(
+    (at: number) => {
+      drawn.current.add(at)
+      if (drawn.current.size === list.length) requestAnimationFrame(onReady)
+    },
+    [list, onReady],
+  )
+  const pagesBefore = (at: number) =>
+    list.slice(0, at).reduce((sum, _, before) => sum + (counts[before] ?? 0), 0)
+  return list.map((movement, at) => (
+    <PrintedMovement
+      key={at}
+      movement={movement}
+      at={at}
+      songTitle={title}
+      layout={layout}
+      view={view}
+      firstPage={pagesBefore(at) + 1}
+      onPages={onPages}
+      onReady={onDrawn}
+    />
+  ))
 }
 
 export function PrintedScore({
-  performance,
-  view,
-  piano,
-  staffNames,
-  layout: format,
-  laidOut,
-  title,
-  credits,
-  headings,
+  movements,
   onReady,
-}: {
-  performance: Performance
-  view: Omit<SheetViewChoice, 'layout'>
-  piano: boolean
-  staffNames: readonly (string | undefined)[]
-  layout: LayoutFormat | undefined
-  laidOut: NotationLayout | undefined
-  title: string
-  credits: SheetHeader | undefined
-  headings: readonly string[]
+  ...open
+}: Omit<EngravedPagesProps, 'heads' | 'firstPage' | 'onPages' | 'onReady'> & {
+  movements?: PrintedMovements | undefined
   onReady: () => void
 }) {
-  const { score, tempos, staves, labels, systemNames } = useSheetScore(
-    performance,
-    { lyrics: view.lyrics, piano, hidden: view.hidden },
-    staffNames,
-    undefined,
-    laidOut,
-  )
-  const chordSymbols = view.chordSymbols && score.plain !== true
-  const page = pageFormat(format)
-  const line = pageRoom(page).width
-  const scale = PRINT_SCALE * staffScale(format)
-  const { barsPerSystem: perSystem, noteSpacing } = fullLayout(format)
-  const spreads = useMemo(() => noteSpreads(score.measures, noteSpacing), [score, noteSpacing])
-  const around = aroundChords(format, scale, { chordSymbols, staves: staves.length })
-  const gap = staffGapOf(format, chordSymbols) + around.gap
-  const row = labelRow(chordSymbols && performance.chords.length > 0, scale, true, around.inRow)
-  const systems = useMemo(() => {
-    const widths = measureWidths(score, scale, chordSymbols, labels, spreads, around.leastChord)
-    return scoreSystems(score, performance, {
-      room: line / scale - systemLead(score),
-      widths,
-      perSystem,
-    })
-  }, [score, performance, line, scale, chordSymbols, labels, perSystem, spreads, around.leastChord])
-  const engraved = useRef(new Set<number>())
-  const told = useRef(false)
-  const onEngraved = useCallback(
-    (first: number) => {
-      const { current: drawn } = engraved
-      drawn.add(first)
-      const pagesDealt = requestAnimationFrame(() => {
-        if (told.current || drawn.size < systems.length) return
-        told.current = true
-        onReady()
-      })
-      return () => {
-        drawn.delete(first)
-        cancelAnimationFrame(pagesDealt)
-      }
-    },
-    [systems, onReady],
-  )
+  const page = pageFormat(open.layout)
   return (
     <div data-slot="printed-score" className="flex flex-col">
       <style>{`@page score { size: ${page.width}px ${page.height}px }`}</style>
-      <SheetPages
-        systems={systems}
-        keyOf={(each) => String(each.first)}
-        height={(each) => scoreHeight(each.score, staves, gap) * scale}
-        row={row}
-        scale={scale}
-        braced={staves.length > 1}
-        title={title}
-        header={credits}
-        layout={format}
-        chordSymbols={chordSymbols}
-        head={<ScoreHead title={title} credits={credits} place="page" />}
-      >
-        {(each) => (
-          <div className="relative" style={{ paddingTop: row }}>
-            <ScoreView
-              draw="now"
-              score={each.score}
-              scale={scale}
-              gap={gap}
-              spread={spreads[each.first]}
-              fingers={view.fingers === true}
-              names={view.names === true}
-              staves={staves}
-              timeBefore={each.timeBefore}
-              next={each.next}
-              labels={each.first === 0 ? systemNames.first : systemNames.later}
-              fill={line}
-              stretchLastPast={stretchLastPast(format)}
-              labelRow={row}
-            >
-              {(layout) => (
-                <>
-                  <SheetLabels
-                    size={labelScale(scale, true)}
-                    layout={layout}
-                    performance={performance}
-                    headings={headings}
-                    positions={view.positions === true}
-                    chordSymbols={chordSymbols}
-                    row={row}
-                    diagrams={around.diagrams}
-                    tempos={tempos}
-                    firstBar={each.first}
-                  />
-                  <Engraved first={each.first} onEngraved={onEngraved} />
-                </>
-              )}
-            </ScoreView>
-          </div>
-        )}
-      </SheetPages>
+      {movements && movements.list.length > 1 ? (
+        <MovementsInOrder
+          movements={movements}
+          title={open.title}
+          view={open.view}
+          onReady={onReady}
+        />
+      ) : (
+        <EngravedPages {...open} onReady={onReady} />
+      )}
     </div>
   )
 }

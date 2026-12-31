@@ -1,7 +1,7 @@
 import { StatusMessage, Button, sayUndo } from '@piano/ui'
 import { useUp, useLocale } from '@piano/ui/lib'
 import { Link, useParams, useRouter, useSearch } from '@tanstack/react-router'
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   entryTitles,
@@ -19,6 +19,7 @@ import {
   usePiecesStoreApi,
   useRepertoire,
   type Annotation,
+  type ChartPiece,
   type Piece,
   pieceKey,
   isSingleStaff,
@@ -30,6 +31,7 @@ import {
   focusPiece,
   noteStaff,
 } from '@/entities/piece'
+import { usePatternsRepository } from '@/entities/pattern'
 import { clearAnnotations, setAnnotation } from '@/features/manage-items'
 import {
   firstPlayedBar,
@@ -49,7 +51,7 @@ import {
   PartsFold,
   SongVersions,
 } from '@/widgets/player-setup'
-import type { PlayerSearch } from '../model/player-search'
+import { resolveChoice, type PlayerSearch } from '../model/player-search'
 import { versionParams } from '../model/song-version-search'
 import { handReach } from '../model/hand-reach'
 import { useBarSteps } from '../model/use-bar-steps'
@@ -156,6 +158,11 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
   const { several } = movements
   const version = useOpenedVersion(piece, search, setSearch, choice)
   const movedTo = useShallowStable({ transpose: search.transpose, tonic: search.tonic })
+  const patterns = usePatternsRepository()
+  const inThisKey = useCallback(
+    (movement: ChartPiece) => resolveChoice(movement, movedTo, patterns),
+    [movedTo, patterns],
+  )
   const actions = useSongActions(piece, title, {
     choice,
     movedTo,
@@ -187,6 +194,8 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
           piano,
           score: chart
             ? {
+                piece: chart,
+                choiceOf: inThisKey,
                 credits: sheetHeader(chart, printedHeader(chart, said)),
                 format: chart.layouts?.score,
                 notation: chart.notation,
@@ -331,7 +340,7 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
             ? (view) => (
                 <OtherMovements
                   piece={several}
-                  inKey={movedTo}
+                  choiceOf={inThisKey}
                   view={view}
                   onOpen={movements.open}
                 />

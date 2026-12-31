@@ -609,14 +609,15 @@ export interface LaidPage<T> {
 export function laidPages<T>(
   dealt: readonly (readonly T[])[],
   pages: LayoutPages | undefined,
+  firstPage = 1,
 ): LaidPage<T>[] {
   const laid: LaidPage<T>[] = []
   let at = 0
   while (
-    (at < dealt.length || isInsertedPage(pages, laid.length + 1)) &&
+    (at < dealt.length || isInsertedPage(pages, firstPage + laid.length)) &&
     laid.length < PAGES_MOST
   ) {
-    const number = laid.length + 1
+    const number = firstPage + laid.length
     const template = pageTemplateOf(pages, number)
     const music = holdsMusic(template)
     laid.push({ number, template, items: music ? (dealt[at] ?? []) : [] })
