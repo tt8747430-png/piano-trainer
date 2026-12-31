@@ -11,7 +11,7 @@ import {
   TempoPopover,
   TempoChangePopover,
 } from '@/features/edit-score'
-import { AppNav } from '@/widgets/app-nav'
+import { AppNav, useSidebar } from '@/widgets/app-nav'
 import { ModePrompt, RecordingBar, TapPad } from '@/widgets/player'
 import { PracticeCalendar } from '@/widgets/practice-days'
 import { Palette, PropertiesPanel } from '@/widgets/score-panels'
@@ -83,12 +83,13 @@ const NOTE_EDITOR = written(stillEditor(NOTE_STORE), 'editor', EDITOR_LINE)
 export function Blocks() {
   const { t } = useTranslation('design')
   const nameOf = usePitchName()
+  const sidebar = useSidebar()
   return (
     <>
       <Specimen name="AppNav">
         <Show wide>
           <div className="relative h-24 overflow-clip contain-layout [--nav-bar:calc(--spacing(16)+var(--tab-bar-foot))] lg:h-140">
-            <AppNav keep />
+            <AppNav sidebar={sidebar} keep />
           </div>
         </Show>
       </Specimen>

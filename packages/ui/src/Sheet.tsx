@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
 import { chosenInList } from './first-field'
 import { closestOf } from './lib/elements'
-import { LAPTOP, useMediaQuery, WIDE } from './lib/use-media-query'
+import { LAPTOP, useMediaQuery } from './lib/use-media-query'
 import { useHeldWhile } from './lib/use-held-while'
 import { LayerFloor } from './lib/safe-area'
 import { alignBy, CENTRED_WIDTH } from './popover-align'
@@ -45,7 +45,7 @@ const DOCKED = { mode: 'right', at: { right: 32, top: 88 } } as const
 const BESIDE =
   'text-base duration-move *:data-[slot=drawer-content]:min-w-0 *:data-[slot=drawer-content]:overflow-visible data-[swipe-axis=x]:sm:[--drawer-content-width:var(--panel-side,22rem)] data-starting-style:opacity-0 data-ending-style:opacity-0 data-[swipe-direction=right]:[--closed-transform:translate3d(1rem,0,0)]'
 const BESIDE_IN = {
-  docked: 'data-[swipe-direction=right]:rounded-l-none max-xl:shadow-(--shadow-window)',
+  docked: 'data-[swipe-direction=right]:rounded-l-none',
   float:
     'layer data-[swipe-axis=x]:bottom-auto data-[swipe-direction=right]:rounded-window after:hidden',
 } as const
@@ -252,14 +252,13 @@ function SheetFrame({
   if (now !== null) setPressed(now)
   if (!shown && pressed !== null) setPressed(null)
   useClearsToast(shown)
-  const wide = useMediaQuery(WIDE)
   const panel = place === 'side' && onLaptop
   const win = usePanelWindow(SIDE_PANEL.panel, DOCKED)
   const sideWidth = usePanelRoom(SIDE_PANEL)
   const docked = win.mode !== 'float'
   const [stands, setStands] = useState(shown)
   if (shown && !stands) setStands(true)
-  useSidePanelRoom(panel && wide && docked && stands, sideWidth)
+  useSidePanelRoom(panel && docked && stands, sideWidth)
   const change = (next: boolean, event: Event, reason = '') => {
     if (next && opens === 'double-press' && pressesOf(event) === 1) return
     if (!next && reason === 'trigger-press' && pressesOf(event) === 2) return
@@ -326,7 +325,7 @@ function SheetFrame({
         const left =
           details.reason === 'focus-out' ||
           (details.reason === 'outside-press' && onControl(details.event))
-        if ((held && !next) || (panel && (wide || !docked) && left)) return details.cancel()
+        if ((held && !next) || (panel && left)) return details.cancel()
         change(next, details.event, details.reason)
       }}
     >

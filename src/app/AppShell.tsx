@@ -1,18 +1,17 @@
 import { useFocusMode } from '@piano/ui/lib'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { selectSidebar, useSettings } from '@/entities/settings'
 import { PageToolbarHost, RouteShellContext, ScreenBarProvider } from '@piano/ui'
 import { TooltipProvider } from '@piano/ui/primitives/tooltip'
-import { AppNav, PhoneSearchButton } from '@/widgets/app-nav'
+import { AppNav, PhoneSearchButton, useSidebar } from '@/widgets/app-nav'
 import { usePracticeVisits } from '@/widgets/collection'
 import { SearchPaletteProvider } from '@/widgets/search-palette'
 import { CONTENT_ID } from './content-id'
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation('common')
-  const sidebar = useSettings(selectSidebar)
-  const shown = useFocusMode() ? 'focus' : sidebar
+  const sidebar = useSidebar()
+  const shown = useFocusMode() ? 'focus' : sidebar.folded ? 'collapsed' : 'open'
   const [stateShown, setStateShown] = useState(false)
   const routeShell = useMemo(() => ({ tools: <PhoneSearchButton />, showing: setStateShown }), [])
   usePracticeVisits()
@@ -30,7 +29,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             {t('skipToContent')}
           </a>
-          <AppNav keep={stateShown} />
+          <AppNav sidebar={sidebar} keep={stateShown} />
           <main
             id={CONTENT_ID}
             tabIndex={-1}
