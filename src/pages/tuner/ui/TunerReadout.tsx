@@ -85,7 +85,7 @@ export function TunerReadout({ microphone }: { microphone?: OpenMicrophone }) {
           </output>
           <p
             className={cn(
-              'text-lg/natural font-semibold',
+              'text-lg/tight font-semibold',
               pitch === null ? 'text-muted-foreground' : tuned ? 'text-success' : 'text-warning',
             )}
           >
@@ -99,7 +99,7 @@ export function TunerReadout({ microphone }: { microphone?: OpenMicrophone }) {
           </p>
           <p
             className={cn(
-              'text-sm/[normal] text-muted-foreground tabular-nums',
+              'text-sm/tight text-muted-foreground tabular-nums',
               !pitch && 'invisible',
             )}
           >
@@ -131,7 +131,7 @@ export function TunerReadout({ microphone }: { microphone?: OpenMicrophone }) {
             <path key={tick} d={tick} className="stroke-muted-foreground" strokeWidth={1.6} />
           ))}
           <g
-            className="transition-transform duration-quick"
+            className="transition-transform duration-quick ease-out"
             style={{ transform: `rotate(${(cents / 50) * 60}deg)`, transformOrigin: '160px 170px' }}
           >
             <path
@@ -153,7 +153,7 @@ export function TunerReadout({ microphone }: { microphone?: OpenMicrophone }) {
         </svg>
         <p
           className={cn(
-            'text-sm/[normal] text-muted-foreground landscape-phone:col-start-2 landscape-phone:text-center short-window:col-start-2 short-window:text-center',
+            'text-sm/tight text-muted-foreground landscape-phone:col-start-2 landscape-phone:text-center short-window:col-start-2 short-window:text-center',
             pitch && 'invisible',
           )}
         >

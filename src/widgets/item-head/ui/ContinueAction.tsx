@@ -39,28 +39,28 @@ export function ContinueAction() {
   const face = (
     <>
       <span className="flex min-w-0 flex-1 flex-col gap-1 lg:flex-initial">
-        <span className="text-sm/4 font-semibold text-muted-foreground">
+        <span className="text-sm/tight font-semibold text-muted-foreground">
           {t(verb)} · {localText(track.title, locale)}
         </span>
         <h2
           id={id}
-          className="text-2xl/[1.2] font-semibold tracking-title text-balance wrap-break-word hyphens-long-words"
+          className="text-2xl/tight font-semibold tracking-title text-balance wrap-break-word hyphens-long-words"
         >
           {unbroken(title)}
         </h2>
         <span className="flex flex-col gap-3 lg:hidden">
-          <span className="text-sm/4 text-muted-foreground tabular-nums">{count}</span>
+          <span className="text-sm/tight text-muted-foreground tabular-nums">{count}</span>
           {bar}
         </span>
       </span>
       <span className="hidden min-w-40 flex-1 flex-col gap-2 pr-4 pl-8 lg:flex">
-        <span className="self-end text-sm/4 text-muted-foreground tabular-nums">{count}</span>
+        <span className="self-end text-sm/tight text-muted-foreground tabular-nums">{count}</span>
         {bar}
       </span>
       {firstVisit ? (
         <span
           aria-hidden
-          className="flex h-12.5 shrink-0 items-center justify-center gap-2 rounded-control bg-primary lip-primary pr-5 pl-4 pressable text-base font-semibold text-primary-foreground transition-colors duration-quick ease-out reacts group-hover:reacts-hover"
+          className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-control bg-primary lip-primary px-4 pressable text-base font-semibold text-primary-foreground reacts group-hover:reacts-hover"
         >
           <Icon className={cn('size-5.5', !read && 'fill-current')} />
           {t('startTrack')}

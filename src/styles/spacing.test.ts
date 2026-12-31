@@ -30,7 +30,6 @@ const KEPT = {
     '/src/pages/admin/ui/text/TranslationRow.tsx': '0.5',
     '/src/pages/player/ui/JamCard.tsx': '0.5',
     '/src/pages/songs/ui/AllSongsShelf.tsx': '0.5',
-    '/src/widgets/item-head/ui/ContinueAction.tsx': '5',
     '/src/widgets/player/ui/TrainerProgress.tsx': '1.5 2.5',
     '/src/widgets/score-panels/palette/CommentKeys.tsx': '0.5',
     '/src/widgets/settings-screen/ui/AccountCard.tsx': '0.5 0.75',

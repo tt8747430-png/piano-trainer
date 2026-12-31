@@ -33,8 +33,7 @@ import { Sections } from './palette-tools'
 import { PaletteReason } from './PaletteReason'
 
 const EASE = [0.22, 1, 0.36, 1] as const
-const FADE = 0.15
-const SLIDE = 0.22
+const SLIDE = 0.25
 
 const sectionTop = (box: HTMLElement, category: PaletteCategory): number | null => {
   const section = elementIn(box, CATEGORY_HOOK.is(category), HTMLElement)
@@ -277,18 +276,19 @@ export function PaletteSheet({
             </NoteInputRow>
           )}
           {open ? (
-            <motion.div
+            <div
               key="sections"
               ref={box}
               onScroll={onScroll}
               onScrollEnd={onScrollEnd}
-              initial={docked ? false : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: FADE, ease: EASE }}
-              className="relative -mx-(--edge) flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-(--edge) pt-1 pb-4"
+              className={cn(
+                'relative -mx-(--edge) flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-(--edge) pt-1 pb-4',
+                !docked &&
+                  'transition-[opacity,translate] duration-quick ease-out starting:translate-y-2 starting:opacity-0',
+              )}
             >
               <Sections />
-            </motion.div>
+            </div>
           ) : null}
           {open ? (
             <PaletteReason category={category} className="-mx-(--edge) px-(--edge) py-2" />
