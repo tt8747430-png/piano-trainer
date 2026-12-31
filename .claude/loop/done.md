@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [crit-F21] P3: Learned reads as a statement, not an act
 - [x] [crit-F28] P3: /search opened directly on a phone shows no search
 - [x] [crit-F7] P2: wrong answer in a lesson gives no reason
 - [x] [crit-F3] P1: Practise opens the Player in Listen; Mode, Hands, Speed hidden behind a speaker icon

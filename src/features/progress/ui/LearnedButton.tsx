@@ -15,7 +15,7 @@ export function LearnedButton({ step }: { step: StepId }) {
       pressedTone="green"
       onClick={toggle}
     >
-      {t('learned.done')}
+      {learned ? t('learned.done') : t('learned.mark')}
     </Button>
   )
 }

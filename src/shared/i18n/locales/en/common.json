@@ -259,6 +259,7 @@
     "cancelled": "{{name}} put back."
   },
   "learned": {
+    "mark": "Mark as learned",
     "done": "Learned"
   },
   "upNext": "Next",

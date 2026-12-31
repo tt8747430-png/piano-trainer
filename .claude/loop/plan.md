@@ -342,7 +342,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [x] [crit-F18] P3: level rows on a laptop show no sign that they open
 - [ ] [crit-F19] P3: songs and playlists in opposite order on phone and laptop
 - [ ] [crit-F20] P3: table sorted by last played though nothing was
-- [ ] [crit-F21] P3: Learned reads as a statement, not an act
 - [ ] [crit-F22] P3: Not set rows on built-in songs
 - [ ] [crit-F23] P3: note icon used for Practice
 - [ ] [crit-F24] P3: General has a sun icon

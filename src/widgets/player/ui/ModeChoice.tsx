@@ -1,5 +1,5 @@
 import { Choice } from '@piano/ui'
-import { Music, Pencil, type LucideIcon } from 'lucide-react'
+import { Metronome, Pencil, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 export type ScoreMode = 'practice' | 'edit'
@@ -37,7 +37,7 @@ export function ModeChoice({
         {
           value: 'practice',
           label: practice,
-          face: named(Music, practice),
+          face: named(Metronome, practice),
           reason: mode === 'practice' ? undefined : waiting,
         },
         { value: 'edit', label: edit, face: named(Pencil, edit) },

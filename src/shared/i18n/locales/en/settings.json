@@ -171,7 +171,7 @@
     "now": "Sync now",
     "pending": "Changes pending",
     "state": {
-      "idle": "Up to date",
+      "idle": "Synced",
       "syncing": "Syncing…",
       "offline": "Offline: changes will sync when you reconnect",
       "failed": "The last sync didn’t finish"
@@ -185,7 +185,7 @@
       "offline": "Offline",
       "failed": "Last sync failed",
       "syncing": "Syncing…",
-      "idle": "Up to date"
+      "idle": "Synced"
     }
   },
   "about": {
