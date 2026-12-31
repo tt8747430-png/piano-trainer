@@ -293,7 +293,10 @@ export function VoicingsPage() {
             {shown.map((section) => (
               <Group
                 key={section.collection?.id ?? ''}
-                title={section.collection?.name ?? t('voicings.noFolder')}
+                title={
+                  section.collection?.name ??
+                  (collections.length > 0 ? t('voicings.noFolder') : undefined)
+                }
                 list
               >
                 {section.voicings.map((voicing) => (
