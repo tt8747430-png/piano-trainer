@@ -52,6 +52,8 @@ export interface ScoreEditorValue {
     readonly fingers: boolean
     readonly menu: boolean
     readonly setMenu: (open: boolean) => void
+    readonly menuPlace: string | null
+    readonly setMenuPlace: (place: string | null) => void
     readonly credits: CreditsFrom | null
     readonly setCredits: (from: CreditsFrom | null) => void
     readonly layout: PhoneSheetView

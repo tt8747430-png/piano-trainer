@@ -56,6 +56,8 @@ export function stillEditor(
       fingers: true,
       menu: false,
       setMenu: nothing,
+      menuPlace: null,
+      setMenuPlace: nothing,
       credits: null,
       setCredits: nothing,
       layout: 'panorama',

@@ -92,7 +92,6 @@ export function EditorPlayerBar({
   const instruments = useEditorState((state) => playersOf(state.draft).length)
   const pageSize = useEditorState((state) => fullLayout(state.draft.layouts.score).pageSize)
   const [popped, setPopped] = useState<Popped | null>(null)
-  const [place, setPlace] = useState<string | null>(null)
   const commandsNow = useCommandSearch()
   const notations = useFoundNotations()
   const [search, setSearch] = useState<{ open: boolean; found: readonly SearchedItem[] }>({
@@ -210,7 +209,7 @@ export function EditorPlayerBar({
                   ...notations,
                   ...commandsNow(),
                   ...song.found,
-                  ...foundPlaces([...places, ...inBar], setPlace),
+                  ...foundPlaces([...places, ...inBar], view.setMenuPlace),
                 ],
               }),
           },
@@ -272,7 +271,12 @@ export function EditorPlayerBar({
             draftRows.filter((row) => !row.destructive),
             draftRows.filter((row) => row.destructive),
           ],
-          menu: { open: view.menu, onOpenChange: view.setMenu, place, onPlace: setPlace },
+          menu: {
+            open: view.menu,
+            onOpenChange: view.setMenu,
+            place: view.menuPlace,
+            onPlace: view.setMenuPlace,
+          },
         }}
       />
       <ActionSearch

@@ -3,6 +3,7 @@ import { useEffect, useEffectEvent, useMemo, type ReactNode } from 'react'
 import { stavesOutside, useSaidHeader, useStaffNames } from '@/entities/piece'
 import { voicesByStaff } from '@/features/playback'
 import type { Performance } from '@piano/music/arrangement'
+import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
 import { useScoreLayouts } from '@/widgets/score-panels'
 import { ScoreLayouts, PlayableScore } from '@/widgets/score-view'
@@ -22,6 +23,7 @@ export function EditorLayouts({
   const { shown: main, beside, tabs, show, add } = useScoreLayouts()
   const { t } = useTranslation('editor')
   const setSearch = useSetSearch<EditSearch>()
+  const laptop = useMediaQuery(LAPTOP)
   const { meta, actions, store, view: shown } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
   const layer = useEditorState((state) => state.layer)
@@ -37,7 +39,8 @@ export function EditorLayouts({
   )
   const addLayout = () => {
     add({ name: t('layout.custom.new') })
-    setSearch({ panel: 'layout' })
+    if (laptop) setSearch({ panel: 'layout' })
+    else shown.setMenuPlace('layout')
   }
   const view = useMemo(() => ({ ...PART_VIEW, layout: shown.layout }), [shown.layout])
   const showEdit = useEffectEvent(() => {

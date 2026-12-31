@@ -69,6 +69,7 @@ export function useScoreEditor(
   const [lasso, setLasso] = useState(false)
   const [dialog, setDialog] = useState<EditorDialog | null>(null)
   const [menu, setMenu] = useState(false)
+  const [menuPlace, setMenuPlace] = useState<string | null>(null)
   const { field, openField } = useOpenField(store, settings)
   const [staves] = useEditorStaves()
   const { layout: tab = 'score' }: Partial<EditSearch> = useSearch({ strict: false })
@@ -145,6 +146,8 @@ export function useScoreEditor(
       fingers,
       menu,
       setMenu,
+      menuPlace,
+      setMenuPlace,
       credits: creditsFrom,
       setCredits,
       layout,
