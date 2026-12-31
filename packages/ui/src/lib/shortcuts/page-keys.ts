@@ -1,7 +1,6 @@
-import { inPopUp, isTyping, takesKey } from './guards'
+import { inPopUp, isTyping, takesArrows, takesKey } from './guards'
 
-const MOVES: ReadonlySet<string> = new Set([
-  'Tab',
+export const ARROWS: ReadonlySet<string> = new Set([
   'ArrowUp',
   'ArrowDown',
   'ArrowLeft',
@@ -10,21 +9,28 @@ const MOVES: ReadonlySet<string> = new Set([
   'End',
 ])
 
-export interface PageSpace {
+export interface PageKeys {
   reachedByKeyboard(): boolean
   stop(): void
 }
 
-export function startPageSpace(): PageSpace {
+export function startPageKeys(): PageKeys {
   let moving = false
   let reached = false
-  let held = false
+  const held = new Set<string>()
   const toPage = (event: KeyboardEvent) =>
     !document.body.dispatchEvent(new KeyboardEvent(event.type, event))
   const keepFromControl = (event: KeyboardEvent) => {
     event.preventDefault()
     event.stopImmediatePropagation()
   }
+  const clickedLeaves = ({ key, target, isComposing }: KeyboardEvent) =>
+    !reached &&
+    !isComposing &&
+    (key === ' ' || (ARROWS.has(key) && !takesArrows(target))) &&
+    takesKey(target) &&
+    !isTyping(target) &&
+    !inPopUp(target)
   const onPointerDown = () => {
     moving = false
     reached = false
@@ -33,17 +39,15 @@ export function startPageSpace(): PageSpace {
     reached = moving
   }
   const onKeyDown = (event: KeyboardEvent) => {
-    if (MOVES.has(event.key)) moving = true
-    if (event.key !== ' ' || reached || event.isComposing) return
-    const { target } = event
-    if (!takesKey(target) || isTyping(target) || inPopUp(target)) return
-    if (!toPage(event)) return
-    held = true
-    keepFromControl(event)
+    if (clickedLeaves(event) && toPage(event)) {
+      held.add(event.key)
+      keepFromControl(event)
+      return
+    }
+    if (event.key === 'Tab' || ARROWS.has(event.key)) moving = true
   }
   const onKeyUp = (event: KeyboardEvent) => {
-    if (event.key !== ' ' || !held || event.target === document.body) return
-    held = false
+    if (event.target === document.body || !held.delete(event.key)) return
     toPage(event)
     keepFromControl(event)
   }

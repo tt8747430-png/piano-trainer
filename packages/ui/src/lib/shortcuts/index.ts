@@ -12,7 +12,7 @@ export {
   type KeyPress,
 } from './combo'
 export { isReserved } from './reserved'
-export { inPopUp, isTyping, takesKey } from './guards'
+export { inPopUp, isTyping, takesArrows, takesKey } from './guards'
 export type { Shortcut, ShortcutScope } from './registry'
 export { useCapWords } from './use-cap-words'
 export { ShortcutsProvider } from './ShortcutsProvider'

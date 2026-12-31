@@ -70,3 +70,38 @@ test('beside an open side panel Space still plays, and Escape closes only the pa
   await expect.element(page.getByRole('dialog')).not.toBeInTheDocument()
   expect(said).toEqual(['pressed', 'play'])
 })
+
+function Score({ said }: { said: string[] }) {
+  useShortcuts('Player', [
+    { label: 'Next', combo: { key: 'ArrowRight' }, run: () => said.push('next') },
+  ])
+  return (
+    <>
+      <Toolbar label="Tools">
+        <Button>First</Button>
+        <Button>Second</Button>
+      </Toolbar>
+      <input type="range" aria-label="Volume" defaultValue={50} />
+    </>
+  )
+}
+
+test('after a click the arrows go to the page; a slider and a toolbar reached with Tab keep them', async () => {
+  const said: string[] = []
+  await render(
+    <ShortcutsProvider>
+      <Score said={said} />
+    </ShortcutsProvider>,
+  )
+  const first = page.getByRole('button', { name: 'First' })
+  await userEvent.click(first)
+  await userEvent.keyboard('{ArrowRight}')
+  expect(said).toEqual(['next'])
+  await expect.element(first).toHaveFocus()
+  await userEvent.click(page.getByRole('slider'))
+  await userEvent.keyboard('{ArrowRight}')
+  await userEvent.tab({ shift: true })
+  await userEvent.keyboard('{ArrowRight}')
+  expect(said).toEqual(['next'])
+  await expect.element(page.getByRole('button', { name: 'Second' })).toHaveFocus()
+})

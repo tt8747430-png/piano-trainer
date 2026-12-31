@@ -25,6 +25,7 @@ type HookedSlot =
   | 'alert-dialog-content'
   | 'notes-zone'
   | 'key-grid'
+  | 'keys-scroller'
   | 'chord-slot'
 
 export const GRIP_HOOK = dataHook<'start' | 'end'>('grip')

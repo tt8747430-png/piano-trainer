@@ -24,7 +24,7 @@ import {
 } from '@/features/edit-score'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
-import { inPopUp, isTyping, SLOT_HOOK, takesKey } from '@piano/ui/lib'
+import { inPopUp, isTyping, SLOT_HOOK, takesArrows, takesKey } from '@piano/ui/lib'
 import { alignDynamics } from './align-dynamics'
 import { keyHitOf, type KeyHit } from './keyboard'
 import type { useEditorPlayback } from './use-editor-playback'
@@ -34,8 +34,6 @@ import type { usePianoLetters } from './use-piano-letters'
 const fieldOf = (kind: FieldKind): SheetField => (kind === 'lyrics' ? { kind, verse: 0 } : { kind })
 
 const MODAL_OPEN = `${SLOT_HOOK.is('dialog-content')}, ${SLOT_HOOK.is('alert-dialog-content')}`
-const OWN_ARROWS =
-  '[role="radiogroup"], [role="slider"], input[type="range"], [data-slot="keys-scroller"]'
 const ARROWS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'])
 const STOPS_A_TAKE = new Set([' ', 'Escape'])
 const PRESSES = new Set([' ', 'Enter'])
@@ -212,7 +210,7 @@ export function useEditorCommands(
     if (!(event.target instanceof Element)) return
     if (ownsKeys(event.target)) return
     if (document.querySelector(MODAL_OPEN)) return
-    if (ARROWS.has(event.key) && event.target.closest(OWN_ARROWS)) return
+    if (ARROWS.has(event.key) && takesArrows(event.target)) return
     if (PRESSES.has(event.key) && takesKey(event.target)) return
     if (letters.typed(event)) return
     const { layer, caretShown, selection } = store.getState()
