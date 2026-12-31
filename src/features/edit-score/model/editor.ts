@@ -1523,7 +1523,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'tempoFlag':
       return commit(state, flagTempoAt(draft, chosenTick(state), action.flag))
     case 'figures':
-      return noteEdit(state, (d, l, w) => setFigures(d, l, w, action.text, state.voice), chosenSpan)
+      return noteEdit(state, (d, l, w) => setFigures(d, l, w, action.text, state.voice), beatSpan)
     case 'text':
       return noteEdit(
         state,

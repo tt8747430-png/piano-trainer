@@ -10,7 +10,8 @@ import {
   moveMark,
   unmark,
 } from './mark-edits'
-import { markNotes, setText, type MarkChoice } from './marks'
+import { markNotes, setFigures, setText, type MarkChoice } from './marks'
+import { markPlaced } from './mark-place'
 import { writeNotes } from './notes'
 import { createEditorStore } from './store'
 
@@ -34,6 +35,7 @@ describe('a mark on a beat inside a held note', () => {
     'C5/4 r/3@2[p] r/1@4[f] | E5/4',
     'C5/4 v2:E4/4@1 r/2@3[txt:aside] v2:r/1@4[f] | E5/4',
     'C5/2 r/1@2[p] D5/2 | E5/4',
+    'C5/4[fb:4] r/2@3[fb:3] | E5/4',
   ])('is saved and read again: %s', (notes) => {
     expect(written(draftOf(notes))).toBe(notes)
   })
@@ -51,6 +53,9 @@ describe('a mark on a beat inside a held note', () => {
     expect(written(markNotes(on, 'staff0', beat(3), PIANO))).toBe('C5/4 | E5/4')
     expect(written(setText(draft, 'staff0', beat(2), 'aside', 1))).toBe(
       'C5/4 r/3@2[txt:aside] | E5/4',
+    )
+    expect(written(setFigures(draftOf('C5/4[fb:4] | E5/4'), 'staff0', beat(3), '3', 1))).toBe(
+      'C5/4[fb:4] r/2@3[fb:3] | E5/4',
     )
   })
 
@@ -110,6 +115,15 @@ describe('the place a mark goes to in a held note', () => {
   it('is the caret while writing, and the note when it is only chosen', () => {
     expect(put(true)).toBe('C5/4 r/2@3[p] | E5/4')
     expect(put(false)).toBe('C5/4[p] | E5/4')
+  })
+
+  it('takes a figure typed there', () => {
+    const store = createEditorStore(draftOf('C5/4[fb:4] | E5/4'), () => undefined)
+    store.dispatch({ type: 'place', tick: beat(3), layer: 'staff0' })
+    store.setState({ caretShown: true })
+    expect(markPlaced(store.getState(), { type: 'figures', text: '3' })).toBeNull()
+    store.dispatch({ type: 'figures', text: '3' })
+    expect(written(store.getState().draft)).toBe('C5/4[fb:4] r/2@3[fb:3] | E5/4')
   })
 
   it('is reached with Space, by the chosen length each time', () => {

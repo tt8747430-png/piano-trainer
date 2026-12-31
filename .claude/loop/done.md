@@ -9,6 +9,8 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [held-figures] P3: figures typed inside a held note go to the note's start; a 4-3 over a held bass needs its own beat (MusicXML has
+  no offset for figured bass)
 - [x] [main-piano-last] P2: a new piano always goes above the first and becomes Piano 1, and the main piano cannot be dragged,
   because its two hands are stored apart from the other staves. A new player should go last, as in Dorico.
   Design: a saved `pianoAt` (how many staves stand above the main piano, absent = all), read by `castStaves` and `notate.ts`,

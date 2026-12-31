@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [main-piano-last]
-- Reached: first full pass of the eight areas reported to the owner; now reading players.ts and notate.ts for [main-piano-last]
+- Item: [held-figures]
+- Reached: main-piano-last committed; next held-figures
 - Checklist: Recover, space, polish the whole app
-- Steps: Recover every forgotten ask (100%); Fix the spacing everywhere (100%); Make components consistent (90%); Check interactions and motion (85%); Reduce and correct the colours (95%); Settle type, hierarchy and words (95%); Critique and audit again (92%); Show the results, then loop on (73%)
+- Steps: Recover every forgotten ask (100%); Fix the spacing everywhere (100%); Make components consistent (90%); Check interactions and motion (85%); Reduce and correct the colours (95%); Settle type, hierarchy and words (95%); Critique and audit again (92%); Show the results, then loop on (75%)
 
 ## The owner's asks, verbatim (open)
 
@@ -333,8 +333,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [x] [crit-F11] P2: Playback options: practice settings first, the rest folded
 - [ ] [crit-F12] P2: songs have no level to filter by
 - [x] [dorico-tie] tying drops the second note's articulations and word (kept: Dorico gives a tied note the first note's settings; ruling in score-editor.md)
-- [ ] [held-figures] P3: figures typed inside a held note go to the note's start; a 4-3 over a held bass needs its own beat (MusicXML has
-  no offset for figured bass)
+- [ ] [figures-mscz] P3: figured bass is neither written to nor read from MuseScore files (MusicXML has it)
 - [ ] [dorico-15] the 15 worth building, in order, then the rest of the list: ../piano-data/example-data/research/dorico/piano-trainer-comparison/DORICO_6_2_FUNCTIONS.md (read the manual's pages first where a chapter was judged by headings)
 - [x] [audit-h1] P3: the Player's Versions h2 comes before the page's h1 (kept: the side panel is read before the page, and no level is skipped)
 - [ ] [audit-songs-dom] P3: laptop /songs builds 3,952 nodes, a 555 ms task in the dev build: measure in a real build

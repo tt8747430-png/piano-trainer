@@ -1,4 +1,11 @@
-import { bassFiguresText, parseBassFigures, type BassFigure, type FigureSign } from '@piano/music'
+import {
+  bassFiguresText,
+  parseBassFigures,
+  type BassFigure,
+  type FigureSign,
+  type Tick,
+} from '@piano/music'
+import type { ScoreEvent } from '@piano/music/notation'
 import { childrenOf, tag, text, textAt, type XmlElement } from './xml'
 
 const SIGN_XML: Readonly<Record<FigureSign, string>> = {
@@ -19,7 +26,34 @@ const SIGN_READ: ReadonlyMap<string, FigureSign> = new Map<string, FigureSign>([
   ['plus', '+'],
 ])
 
-export function figuredBassXml(written: string): string {
+interface FiguresUnder {
+  readonly tick: Tick
+  readonly figures: string
+}
+
+export function figuredBassUnder(event: ScoreEvent, length: number): string[] {
+  const written = [
+    { tick: event.tick, marks: event.marks },
+    ...(event.kind === 'notes' ? (event.within ?? []) : []),
+  ].flatMap(({ tick, marks }): FiguresUnder[] =>
+    marks?.figures ? [{ tick, figures: marks.figures }] : [],
+  )
+  const [first] = written
+  if (!first) return []
+  const wait = first.tick - event.tick
+  const change = wait > 0 || written.length > 1
+  return [
+    wait > 0
+      ? tag('figured-bass', { 'print-object': 'no' }, tag('figure', {}), text('duration', wait))
+      : '',
+    ...written.map(({ tick, figures }, at) => {
+      const until = written[at + 1]?.tick ?? event.tick + length
+      return figuredBassXml(figures, change ? until - tick : undefined)
+    }),
+  ]
+}
+
+function figuredBassXml(written: string, duration: number | undefined): string {
   const figures = parseBassFigures(written)
   if (!figures) return ''
   return tag(
@@ -34,6 +68,7 @@ export function figuredBassXml(written: string): string {
         after ? text('suffix', SIGN_XML[after]) : '',
       ),
     ),
+    duration === undefined ? '' : text('duration', duration),
   )
 }
 

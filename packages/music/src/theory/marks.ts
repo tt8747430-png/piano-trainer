@@ -789,6 +789,7 @@ const OF_THE_BEAT = new Set<string>([
   'swing',
   'numeral',
   'nashville',
+  'figures',
 ])
 
 export const isOfTheBeat = (kind: string): boolean => OF_THE_BEAT.has(kind)

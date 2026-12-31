@@ -108,7 +108,7 @@ import {
   typeOfValue,
 } from './tables'
 import { tag, text, type Attributes } from './xml'
-import { figuredBassXml } from './figured-bass'
+import { figuredBassUnder } from './figured-bass'
 
 interface MusicXmlInstrument {
   readonly name: string
@@ -1228,6 +1228,7 @@ class PartWriter {
       ].join('')
       return [
         ...this.directions(event.marks, this.openOf(staff, voice)),
+        ...figuredBassUnder(event, length),
         ...wedges,
         tag(
           'note',
@@ -1251,6 +1252,7 @@ class PartWriter {
       ...(event.within ?? []).flatMap((held) =>
         this.beatDirections(held.marks, open, held.tick - event.tick),
       ),
+      ...figuredBassUnder(event, length),
       ...wedges,
     ]
     for (const [i, grace] of (marks?.grace ?? []).entries()) {
@@ -1453,7 +1455,6 @@ class PartWriter {
           place,
         ),
       )
-    if (marks.figures) out.push(figuredBassXml(marks.figures))
     if (marks.tempoEquation)
       out.push(
         direction(
