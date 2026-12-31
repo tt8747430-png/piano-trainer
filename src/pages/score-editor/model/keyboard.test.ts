@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { EDITOR_LETTERS } from '@/entities/settings'
-import { COMMAND_LIST, combosOf, scopeOf, type KeyCombo } from '@/features/edit-score'
+import { EDITOR_LETTERS, type KeyCombo } from '@/entities/settings'
+import { COMMAND_LIST, combosOf, scopeOf } from '@/features/edit-score'
 import type { KeyPress } from '@piano/ui/lib'
 import { keyHitOf } from './keyboard'
 
@@ -55,4 +55,18 @@ describe('the score editor’s keyboard', () => {
       command: 'score/caret-below',
     })
   })
+
+  it.each(['score/step-up', 'score/delete', 'score/delete-back'] as const)(
+    'leaves the default key of %s silent once the command has none',
+    (id) => {
+      const usual = COMMAND_LIST.filter((command) => command.id === id).flatMap((command) =>
+        combosOf(command, { letters: 'dorico', mac: true }),
+      )
+      const keys = { letters: 'dorico', mac: true, chosen: { [id]: null } } as const
+      const hits = usual.map((combo) =>
+        keyHitOf(pressOf(combo, true), { layer: 'rh', caretShown: true }, keys),
+      )
+      expect(hits).toEqual([null])
+    },
+  )
 })

@@ -1,6 +1,8 @@
+import { Keyboard } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, useListedShortcuts } from '@piano/ui/lib'
-import { Dialog } from '@piano/ui'
+import { cn, LAPTOP, useListedShortcuts, useMediaQuery } from '@piano/ui/lib'
+import { Button, Dialog } from '@piano/ui'
 import { ShortcutKeys } from './ShortcutKeys'
 
 const THREE_COLUMNS = 8
@@ -15,14 +17,34 @@ function takesThree(groups: readonly { readonly rows: readonly unknown[] }[]): b
 export function ShortcutsPanel({
   open,
   onOpenChange,
+  keyChooser,
+  choosing = false,
+  onChoosing,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
+  keyChooser?: ReactNode
+  choosing?: boolean
+  onChoosing?: (choosing: boolean) => void
 }) {
   const { t } = useTranslation('common')
   const groups = useListedShortcuts()
+  const canChoose = useMediaQuery(LAPTOP) && Boolean(keyChooser)
   const three = takesThree(groups)
   const long = groups.reduce((sum, group) => sum + group.rows.length, 0) > LONG_LIST
+  if (choosing && canChoose)
+    return (
+      <Dialog
+        open={open}
+        onOpenChange={onOpenChange}
+        title={t('shortcuts.change')}
+        size="tall"
+        back={{ label: t('shortcuts.title'), onClick: () => onChoosing?.(false) }}
+        dismiss="close"
+      >
+        {keyChooser}
+      </Dialog>
+    )
   return (
     <Dialog
       open={open}
@@ -31,6 +53,11 @@ export function ShortcutsPanel({
       size={three || long ? 'large' : 'medium'}
       dismiss="close"
     >
+      {canChoose ? (
+        <Button icon={Keyboard} className="self-start" onClick={() => onChoosing?.(true)}>
+          {t('shortcuts.change')}
+        </Button>
+      ) : null}
       <div className={cn('gap-x-8', three ? 'sm:columns-3' : 'sm:columns-2')}>
         {groups.map((group) => (
           <section key={group.name} className="break-inside-avoid pb-6 last:pb-0">

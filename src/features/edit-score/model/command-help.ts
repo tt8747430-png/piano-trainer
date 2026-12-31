@@ -1,5 +1,4 @@
 import type { EditorLetters } from '@/entities/settings'
-import type { Combo } from '@piano/ui/lib'
 import type { CommandId, EditorText } from './commands'
 
 export interface HelpCaps {
@@ -21,13 +20,17 @@ export type HelpRow =
       readonly lead?: (caps: HelpCaps, letters: EditorLetters) => readonly string[]
       readonly bound?: true
       readonly run?: false
-      readonly claims?: Combo
     })
   | (Only & { readonly label: EditorText; readonly commands: readonly CommandId[] })
   | (Only & {
       readonly label: EditorText
       readonly caps: (caps: HelpCaps) => readonly string[]
       readonly runs?: CommandId
+      readonly commands?: readonly CommandId[]
+    })
+  | (Only & {
+      readonly label: EditorText
+      readonly otherKeysOf: CommandId
     })
 
 const AROUND = ['←', '→']
@@ -51,7 +54,21 @@ export const HELP_ROWS: readonly HelpRow[] = [
     caps: ({ mac, mod, alt }) => [...(mac ? ['⌃'] : [mod, alt]), 'A', '–', 'G'],
     letters: 'dorico',
   },
-  { label: 'shortcuts.value', caps: () => ['1', '–', '9'] },
+  {
+    label: 'shortcuts.value',
+    caps: () => ['1', '–', '9'],
+    commands: [
+      'score/value-hundredTwentyEighth',
+      'score/value-sixtyFourth',
+      'score/value-thirtySecond',
+      'score/value-sixteenth',
+      'score/value-eighth',
+      'score/value-quarter',
+      'score/value-half',
+      'score/value-whole',
+      'score/value-breve',
+    ],
+  },
   { command: 'score/dot' },
   { command: 'score/cycle-dots' },
   { command: 'score/rest-input' },
@@ -70,7 +87,19 @@ export const HELP_ROWS: readonly HelpRow[] = [
   { command: 'score/tie' },
   { command: 'score/scissors' },
   { command: 'score/scissors-every' },
-  { label: 'shortcuts.tuplet', caps: ({ shift }) => [shift, '2', '–', '8'] },
+  {
+    label: 'shortcuts.tuplet',
+    caps: ({ shift }) => [shift, '2', '–', '8'],
+    commands: [
+      'score/tuplet-2',
+      'score/tuplet-3',
+      'score/tuplet-4',
+      'score/tuplet-5',
+      'score/tuplet-6',
+      'score/tuplet-7',
+      'score/tuplet-8',
+    ],
+  },
   { command: 'score/end-tuplet', bound: true },
   {
     label: 'shortcuts.articulations',
@@ -115,7 +144,7 @@ export const HELP_ROWS: readonly HelpRow[] = [
   { command: 'score/stop-slur', bound: true },
   { label: 'shortcuts.hairpins', commands: ['score/line-cresc', 'score/line-dim'] },
   { command: 'score/line-messa' },
-  { command: 'score/stop-hairpin', bound: true, claims: { key: '?' } },
+  { command: 'score/stop-hairpin', bound: true },
   { label: 'shortcuts.octaveLines', commands: ['score/line-8va', 'score/line-8vb'] },
   { command: 'score/trill' },
   { command: 'score/pedal' },
@@ -126,7 +155,11 @@ export const HELP_ROWS: readonly HelpRow[] = [
   { command: 'score/system-break' },
   { label: 'shortcuts.repeats', commands: ['score/repeat-start', 'score/repeat-end'] },
   { command: 'score/rehearsal-mark' },
-  { label: 'shortcuts.grid', caps: ({ alt }) => [alt, '[', ']'] },
+  {
+    label: 'shortcuts.grid',
+    caps: ({ alt }) => [alt, '[', ']'],
+    commands: ['score/grid-coarser', 'score/grid-finer'],
+  },
   { label: 'shortcuts.keypad', caps: ({ say }) => [say('shortcuts.keypadKeys')] },
   { label: 'shortcuts.step', caps: () => AROUND },
   { label: 'shortcuts.bar', caps: ({ mod }) => [mod, ...AROUND] },
@@ -150,9 +183,21 @@ export const HELP_ROWS: readonly HelpRow[] = [
   { label: 'shortcuts.chordNote', caps: () => UPDOWN },
   { label: 'shortcuts.staff', caps: ({ mod }) => [mod, ...UPDOWN] },
   { label: 'shortcuts.voiceStep', caps: ({ mod, alt, shift }) => [mod, alt, shift, ...UPDOWN] },
-  { label: 'shortcuts.keyStep', caps: ({ alt }) => [alt, ...UPDOWN] },
-  { label: 'shortcuts.semitone', caps: ({ alt, shift }) => [alt, shift, ...UPDOWN] },
-  { label: 'shortcuts.octave', caps: ({ mod, alt }) => [mod, alt, ...UPDOWN] },
+  {
+    label: 'shortcuts.keyStep',
+    caps: ({ alt }) => [alt, ...UPDOWN],
+    commands: ['score/step-up', 'score/step-down'],
+  },
+  {
+    label: 'shortcuts.semitone',
+    caps: ({ alt, shift }) => [alt, shift, ...UPDOWN],
+    commands: ['score/semitone-up', 'score/semitone-down'],
+  },
+  {
+    label: 'shortcuts.octave',
+    caps: ({ mod, alt }) => [mod, alt, ...UPDOWN],
+    commands: ['score/octave-up', 'score/octave-down'],
+  },
   { command: 'score/caret-above' },
   { command: 'score/caret-below' },
   { command: 'score/cross-up' },
@@ -183,8 +228,12 @@ export const HELP_ROWS: readonly HelpRow[] = [
   { command: 'score/field-figures' },
   { command: 'score/undo', run: false },
   { command: 'score/redo', run: false },
-  { label: 'shortcuts.redoOther', caps: ({ mod }) => [mod, 'Y'] },
-  { label: 'shortcuts.clip', caps: ({ mod }) => [mod, 'C', 'X', 'V'] },
+  { label: 'shortcuts.redoOther', otherKeysOf: 'score/redo' },
+  {
+    label: 'shortcuts.clip',
+    caps: ({ mod }) => [mod, 'C', 'X', 'V'],
+    commands: ['score/copy', 'score/cut', 'score/paste'],
+  },
   { command: 'score/hand', letters: 'dorico' },
   { command: 'score/zoom-in', letters: 'dorico' },
   { command: 'score/zoom-out', letters: 'dorico' },

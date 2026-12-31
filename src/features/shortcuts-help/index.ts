@@ -1,3 +1,5 @@
 export { ShortcutsButton } from './ui/ShortcutsButton'
+export { ShortcutKeys } from './ui/ShortcutKeys'
 export { ShortcutsHelp } from './ui/ShortcutsHelp'
+export { useKeyChooser } from './ui/key-chooser-context'
 export { useOpenShortcuts } from './ui/open-shortcuts'

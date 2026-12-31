@@ -1,6 +1,6 @@
 import type { ParseKeys } from 'i18next'
 import { closedScore, openedScore, pianoReduction } from '@/entities/piece'
-import type { EditorLetters } from '@/entities/settings'
+import type { ChosenKeys, EditorLetters, KeyCombo } from '@/entities/settings'
 import {
   BEAM_MARKS,
   NOTEHEADS,
@@ -88,14 +88,6 @@ import { takesDot, takesTuplet, TUPLET_WORDS } from './values'
 import { VOICE_PAIRS } from './voices'
 
 export type EditorText = ParseKeys<['editor', 'music']>
-
-export interface KeyCombo {
-  readonly code: string
-  readonly cap: string
-  readonly shift?: true
-  readonly mod?: true
-  readonly alt?: true
-}
 
 export interface CommandKeys extends KeyCombo {
   readonly offMac?: KeyCombo
@@ -779,6 +771,7 @@ export const COMMAND_LIST = [
     'respell',
     { type: 'respell', direction: -1 },
     {
+      description: 'shortcuts.respellBelow',
       keys: key('Minus', '−', { alt: true }),
       also: [{ code: 'NumpadSubtract', cap: '−', alt: true }],
       state: respellable,
@@ -1728,6 +1721,7 @@ export const COMMAND_LIST = [
     'hide',
     { type: 'chordLook', look: 'hidden' },
     {
+      description: 'shortcuts.hideChord',
       state: chordLooks('hidden'),
     },
   ),
@@ -1736,6 +1730,7 @@ export const COMMAND_LIST = [
     'answer.mark',
     { type: 'chordLook', look: 'answer' },
     {
+      description: 'shortcuts.answerChord',
       state: chordLooks('answer'),
     },
   ),
@@ -1934,4 +1929,5 @@ export const scopeOf = (command: Command): ShortcutScope => command.scope ?? DEF
 export interface EditorKeys {
   readonly letters: EditorLetters
   readonly mac: boolean
+  readonly chosen?: ChosenKeys
 }

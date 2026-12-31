@@ -99,6 +99,9 @@ export const errorReportsAdded = (saved: unknown): unknown =>
 export const dailyGoalAdded = (saved: unknown): unknown =>
   isRecord(saved) ? { ...saved, dailyGoal: 10 } : saved
 
+export const chosenKeysAdded = (saved: unknown): unknown =>
+  isRecord(saved) ? { ...saved, chosenKeys: { dorico: {}, piano: {} } } : saved
+
 export const latencyAdded = withGroup('midi', (midi) => ({ ...midi, latency: {} }))
 
 export const transposingFoldedIntoLayouts = withGroup(
@@ -417,4 +420,5 @@ export const SETTINGS_STEPS = {
   86: paletteNamesBecomeCommands,
   87: pianoViewInOnePlace,
   88: barsGroupFoldsRenamed,
+  89: chosenKeysAdded,
 } as const

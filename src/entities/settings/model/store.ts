@@ -36,6 +36,9 @@ import {
   DEFAULT_PRACTICE,
   EDITOR_START_MODES,
   EDITOR_LETTERS,
+  NO_CHOSEN_KEYS,
+  type ChosenKeys,
+  type KeyCombo,
   DEFAULT_RECORDER,
   RECORDER_COUNT_INS,
   DEFAULT_SIDEBAR,
@@ -136,6 +139,7 @@ export function createSettingsStore({
         paletteNames: false,
         editorMode: 'replace',
         editorLetters: 'dorico',
+        chosenKeys: NO_CHOSEN_KEYS,
         midi: DEFAULT_MIDI,
         chordFinder: DEFAULT_CHORD_FINDER,
         scoreView: DEFAULT_SCORE_VIEW,
@@ -241,6 +245,7 @@ function otherHandSettings(value: unknown): OtherHandSettings {
 }
 
 export const PALETTE_RECENT_MAX = 8
+const KEY_NAME_MAX = 32
 const PALETTE_RECENT_START: readonly string[] = [
   'score/value-quarter',
   'score/value-eighth',
@@ -273,6 +278,36 @@ function recorderSettings(value: unknown): RecorderSettings {
 
 const isStartMode = isOneOf(EDITOR_START_MODES)
 const isEditorLetters = isOneOf(EDITOR_LETTERS)
+
+const isShortText = (value: unknown, most: number): value is string =>
+  typeof value === 'string' && value.length > 0 && value.length <= most
+
+function keyCombo(value: unknown): KeyCombo | null {
+  const { code, cap, shift, mod, alt } = savedObject<KeyCombo>(value)
+  if (!isShortText(code, KEY_NAME_MAX) || !isShortText(cap, KEY_NAME_MAX)) return null
+  return {
+    code,
+    cap,
+    ...(shift === true ? { shift } : {}),
+    ...(mod === true ? { mod } : {}),
+    ...(alt === true ? { alt } : {}),
+  }
+}
+
+function chosenKeys(value: unknown): ChosenKeys {
+  return Object.fromEntries(
+    Object.entries(savedObject<ChosenKeys>(value)).flatMap(([command, saved]) => {
+      const combo = keyCombo(saved)
+      return saved === null || combo !== null ? [[command, combo]] : []
+    }),
+  )
+}
+
+function chosenKeysOfEach(value: unknown): SettingsState['chosenKeys'] {
+  const saved = savedObject<SettingsState['chosenKeys']>(value)
+  return { dorico: chosenKeys(saved.dorico), piano: chosenKeys(saved.piano) }
+}
+
 const isChordWindow = isOneOf(CHORD_WINDOWS)
 const isEspressivo = isOneOf(ESPRESSIVO_LEVELS)
 const isRubato = isOneOf(RUBATO_LEVELS)
@@ -539,6 +574,7 @@ function sanitize(persisted: unknown, current: SettingsState): SettingsState {
     editorLetters: isEditorLetters(saved.editorLetters)
       ? saved.editorLetters
       : current.editorLetters,
+    chosenKeys: chosenKeysOfEach(saved.chosenKeys),
     midi: midiSettings(saved.midi),
     chordFinder: chordFinderSettings(saved.chordFinder),
     scoreView: scoreViewSettings(saved.scoreView),

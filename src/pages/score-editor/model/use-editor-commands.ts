@@ -9,6 +9,7 @@ import {
 import {
   commandDoes,
   commandOf,
+  commandState,
   useEditorKeys,
   type CommandId,
   type CommandVia,
@@ -159,7 +160,15 @@ export function useEditorCommands(
     return true
   }
   const run = (id: CommandId, via: CommandVia = 'keys'): boolean => {
-    const does = commandDoes(commandOf(id), via)
+    const command = commandOf(id)
+    const at = { recording: stopTake !== null, lasso: page.lasso }
+    if (
+      via === 'keys' &&
+      command.keys === undefined &&
+      !commandState(id, store.getState(), at).enabled
+    )
+      return true
+    const does = commandDoes(command, via)
     return 'edit' in does ? edit(does.edit, id) : act(does.page)
   }
   const latestRun = useRef(run)

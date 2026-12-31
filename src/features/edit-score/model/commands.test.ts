@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readDraft, type PieceMusic } from '@/entities/piece'
-import { EDITOR_LETTERS } from '@/entities/settings'
+import { EDITOR_LETTERS, type KeyCombo } from '@/entities/settings'
 import enEditor from '@/shared/i18n/locales/en/editor.json'
 import enMusic from '@/shared/i18n/locales/en/music.json'
 import ruEditor from '@/shared/i18n/locales/ru/editor.json'
@@ -15,7 +15,6 @@ import {
   scopeOf,
   type EditorKeys,
   type EditorText,
-  type KeyCombo,
 } from './commands'
 import { undoSteps } from './history'
 import { LEFT_OUT_FILTERS, MARK_FILTERS, SELECT_FILTERS } from './state'
@@ -120,11 +119,9 @@ describe('the editor’s command registry', () => {
     const named = HELP_ROWS.flatMap((row) =>
       'command' in row
         ? [row.command, ...(row.also ?? [])]
-        : 'commands' in row
-          ? row.commands
-          : row.runs === undefined
-            ? []
-            : [row.runs],
+        : 'otherKeysOf' in row
+          ? [row.otherKeysOf]
+          : [...(row.commands ?? []), ...('runs' in row && row.runs ? [row.runs] : [])],
     )
     expect(named.filter((id) => !ids.has(id))).toEqual([])
   })

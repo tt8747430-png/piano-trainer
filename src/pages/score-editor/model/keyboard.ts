@@ -44,6 +44,7 @@ export function keyHitOf(press: KeyPress, at: EditorAt, keys: EditorKeys): KeyHi
   const pitch = letterPitch(press, at, keys)
   if (pitch) return chords && 'edit' in pitch && pitch.edit.type === 'pitch' ? null : pitch
   const mod = modHeld(press, keys.mac)
+  const plain = !press.shiftKey && !press.altKey
   const vertical = press.key === 'ArrowUp' ? 1 : press.key === 'ArrowDown' ? -1 : 0
   const found = commandAt(press, keys)
   if (vertical !== 0 && press.shiftKey && !press.altKey && at.selecting && !(mod && found))
@@ -84,21 +85,15 @@ export function keyHitOf(press: KeyPress, at: EditorAt, keys: EditorKeys): KeyHi
     case 'ArrowDown': {
       const direction = press.key === 'ArrowUp' ? 1 : -1
       if (mod && press.altKey && press.shiftKey) return { edit: { type: 'voiceStep', direction } }
-      if (press.altKey) {
-        if (chords) return null
-        if (mod) return { edit: { type: 'shift', semitones: direction * 12 } }
-        return press.shiftKey
-          ? { edit: { type: 'shift', semitones: direction } }
-          : { edit: { type: 'step', steps: direction } }
-      }
+      if (press.altKey) return null
       if (mod) return press.shiftKey ? null : { edit: { type: 'staff', direction } }
       if (press.shiftKey) return null
       return { edit: { type: 'chordNote', direction, onward: true } }
     }
     case 'Backspace':
-      return mod ? null : { edit: { type: 'delete', back: true } }
+      return mod || plain ? null : { edit: { type: 'delete', back: true } }
     case 'Delete':
-      return mod ? null : { edit: { type: 'delete' } }
+      return mod || plain ? null : { edit: { type: 'delete' } }
     case 'Escape':
       return mod ? null : { page: { type: 'escape' } }
   }

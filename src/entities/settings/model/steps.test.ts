@@ -4,6 +4,7 @@ import { SETTINGS_STORAGE_KEY, SETTINGS_VERSION } from './saved-as'
 import {
   barsAndChordSymbolsRenamed,
   barsGroupFoldsRenamed,
+  chosenKeysAdded,
   paletteNamesBecomeCommands,
   personalLibraryFoldRenamed,
   countdownHeard,
@@ -286,6 +287,16 @@ describe('settings version 87 to 88', () => {
 
   it('leaves a save it cannot read as it is', () => {
     expect(pianoViewInOnePlace('broken')).toBe('broken')
+  })
+})
+
+describe('settings version 89 to 90', () => {
+  it('starts with no keys of the person’s own, and leaves a save it cannot read as it is', () => {
+    expect(chosenKeysAdded({ editorLetters: 'piano' })).toStrictEqual({
+      editorLetters: 'piano',
+      chosenKeys: { dorico: {}, piano: {} },
+    })
+    expect(chosenKeysAdded('broken')).toBe('broken')
   })
 })
 

@@ -173,14 +173,25 @@ export {
   commandDoes,
   commandFor,
   commandOf,
+  commandState,
   scopeOf,
   type CommandId,
   type CommandVia,
   type EditorKeys,
-  type KeyCombo,
+  type EditorText,
   type PageAct,
 } from './model/commands'
-export { combosOf, commandAt } from './model/command-keys'
+export {
+  capsOf,
+  combosOf,
+  comboOf,
+  commandAt,
+  defaultCombo,
+  hasOwnKeys,
+  playsThePiano,
+  sameKeys,
+} from './model/command-keys'
+export { holderOf, withKeys } from './model/chosen-keys'
 
 export { fieldClosedBy, type FieldKind } from './model/fields'
 export { chosenLine } from './model/line-words'
@@ -202,7 +213,13 @@ export {
   type ExampleSearch,
 } from './model/edit-search'
 export { arrangeDraft } from './model/arrange-draft'
-export { helpShortcuts, boundShortcuts, commandLabel, sayText } from './model/command-shortcuts'
+export {
+  helpShortcuts,
+  boundShortcuts,
+  commandDescription,
+  commandLabel,
+  sayText,
+} from './model/command-shortcuts'
 export { useCommandCaps, useEditorKeys } from './model/use-editor-keys'
 export { useValueWord } from './model/use-value-word'
 export { useRangePlace } from './model/use-range-place'

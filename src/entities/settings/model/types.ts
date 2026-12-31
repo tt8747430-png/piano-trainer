@@ -130,6 +130,18 @@ export type EditorStartMode = (typeof EDITOR_START_MODES)[number]
 export const EDITOR_LETTERS = ['dorico', 'piano'] as const
 export type EditorLetters = (typeof EDITOR_LETTERS)[number]
 
+export interface KeyCombo {
+  readonly code: string
+  readonly cap: string
+  readonly shift?: true
+  readonly mod?: true
+  readonly alt?: true
+}
+
+export type ChosenKeys = Readonly<Record<string, KeyCombo | null>>
+
+export const NO_CHOSEN_KEYS: Readonly<Record<EditorLetters, ChosenKeys>> = { dorico: {}, piano: {} }
+
 export const SOFTEST_STEP = 4
 export const SOFTEST_MAX = 64
 
@@ -290,6 +302,7 @@ export interface SettingsState {
   paletteNames: boolean
   editorMode: EditorStartMode
   editorLetters: EditorLetters
+  chosenKeys: Readonly<Record<EditorLetters, ChosenKeys>>
   midi: MidiSettings
   chordFinder: ChordFinderSettings
   scoreView: ScoreViewSettings

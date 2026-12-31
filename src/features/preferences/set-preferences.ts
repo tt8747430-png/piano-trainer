@@ -4,6 +4,7 @@ import {
   type BarSurface,
   type ChordPlayerSettings,
   type ChordsSettings,
+  type ChosenKeys,
   DEFAULT_BARS,
   type DailyGoal,
   type EditorLetters,
@@ -104,6 +105,14 @@ export function setDailyGoal(store: SettingsStore, dailyGoal: DailyGoal): void {
 
 export function setEditorLetters(store: SettingsStore, letters: EditorLetters): void {
   store.setState({ editorLetters: letters })
+}
+
+export function setChosenKeys(
+  store: SettingsStore,
+  letters: EditorLetters,
+  chosen: ChosenKeys,
+): void {
+  store.setState((state) => ({ chosenKeys: { ...state.chosenKeys, [letters]: chosen } }))
 }
 
 export function setEditorMode(store: SettingsStore, mode: EditorStartMode): void {

@@ -56,7 +56,10 @@ const PRINTED_CODES: Readonly<Record<string, string>> = {
   Slash: '/',
 }
 
-const capOf = (code: string) => PRINTED_CODES[code] ?? code.replace(/^(Key|Digit)/, '')
+export const capOf = (code: string): string =>
+  PRINTED_CODES[code] ??
+  PRINTED[code] ??
+  code.replace(/^(Key|Digit)/, '').replace(/^Numpad/, 'Num ')
 
 export const modifierCaps = (mac: boolean) =>
   mac ? { mod: '⌘', alt: '⌥', shift: '⇧' } : { mod: 'Ctrl', alt: 'Alt', shift: 'Shift' }

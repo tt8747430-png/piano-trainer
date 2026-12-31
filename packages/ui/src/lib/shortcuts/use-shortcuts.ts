@@ -1,5 +1,5 @@
 import { use, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
-import { comboKeys } from './combo'
+import { comboKeys, type KeyPress } from './combo'
 import { isBound, type Shortcut, type ShortcutGroup, type ShortcutScope } from './registry'
 import { ShortcutsContext } from './shortcuts-context'
 import { useCapWords } from './use-cap-words'
@@ -33,6 +33,11 @@ export function useShortcuts(
 }
 
 export const useShortcutsPlatform = (): boolean => use(ShortcutsContext)?.mac ?? false
+
+export function useShortcutAt(): (press: KeyPress) => string | null {
+  const shortcuts = use(ShortcutsContext)
+  return (press) => shortcuts?.registry.find(press, shortcuts.mac)?.label ?? null
+}
 
 interface ListedKeys {
   readonly keys: readonly string[]

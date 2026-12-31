@@ -7,6 +7,7 @@ export {
   setChordFinder,
   setChordPlayer,
   setChords,
+  setChosenKeys,
   setDailyGoal,
   setEditorLetters,
   setEditorMode,

@@ -1,6 +1,7 @@
 import type { Locale } from '@piano/ui/lib'
 import type {
   EditorStartMode,
+  ChosenKeys,
   EditorLetters,
   ChordFinderSettings,
   ProgressionsSettings,
@@ -41,6 +42,8 @@ export const selectPaletteRecent = (state: SettingsState): readonly string[] => 
 export const selectPaletteNames = (state: SettingsState): boolean => state.paletteNames
 export const selectPaletteCategory = (state: SettingsState): string | null => state.paletteCategory
 export const selectEditorMode = (state: SettingsState): EditorStartMode => state.editorMode
+export const selectChosenKeys = (state: SettingsState): ChosenKeys =>
+  state.chosenKeys[state.editorLetters]
 export const selectEditorLetters = (state: SettingsState): EditorLetters => state.editorLetters
 export const selectMidi = (state: SettingsState): MidiSettings => state.midi
 export const selectSectionFolded =

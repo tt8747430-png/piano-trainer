@@ -237,6 +237,7 @@
   },
   "shortcuts": {
     "title": "Shortcuts",
+    "change": "Change shortcuts",
     "space": "Space",
     "show": "Show the shortcuts",
     "screen": "This screen",

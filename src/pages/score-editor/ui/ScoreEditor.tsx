@@ -20,6 +20,7 @@ import {
 } from '@/features/edit-score'
 import { SongExportSheet } from '@/features/files'
 import { setPaletteFolded } from '@/features/preferences'
+import { useKeyChooser } from '@/features/shortcuts-help'
 import { PlayerArea, SCORE_FOOT, SCORE_SCREEN } from '@/widgets/player'
 import { useKeyboardTop } from '@/shared/lib'
 import { SheetLayoutKey } from '@/widgets/player-setup'
@@ -62,7 +63,10 @@ import { EditorRecordingBar } from './EditorRecordingBar'
 import { EditorRail } from './EditorRail'
 import { EditorStatusBar } from './EditorStatusBar'
 import { EditorToolbar } from './EditorToolbar'
+import { KeyChooser } from './KeyChooser'
 import { UnsavedNotice } from './UnsavedNotice'
+
+const KEY_CHOOSER = <KeyChooser />
 
 const PANEL_EDGE =
   'ml-[calc(-1*max(var(--gutter),env(safe-area-inset-left)))] pl-[env(safe-area-inset-left)]'
@@ -111,6 +115,7 @@ function EditorScreen({
 }) {
   const { t } = useTranslation(['player', 'editor'])
   const editor = useScoreEditorContext()
+  useKeyChooser(KEY_CHOOSER)
   useCommentShortcuts()
   useAnswerRecord()
   useStavesFollowDraft()
