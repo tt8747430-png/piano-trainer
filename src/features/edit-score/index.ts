@@ -37,6 +37,7 @@ export {
   carriesMicrotone,
   carriesNaturalSign,
   type NaturalSign,
+  type AddedInterval,
   type PitchMap,
   type ScaleOf,
   type AnswerPart,

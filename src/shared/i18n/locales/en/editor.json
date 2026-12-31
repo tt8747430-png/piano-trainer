@@ -271,7 +271,7 @@
     "text": "Shift+Return for a new line",
     "dynamic": "(mf), sempre p, p<f>p, cresc., n<",
     "moveBy": "+2, -1/2, 1.5",
-    "interval": "3 · -6 · 3,5 · t2",
+    "interval": "3 · -6 · m3,p5 · tM2 · tC-Eb",
     "bars": "+4, -2, ||, mid||",
     "holds": "fermata, //",
     "clef": "treble, bass, 8va",

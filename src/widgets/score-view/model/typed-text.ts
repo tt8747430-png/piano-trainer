@@ -14,15 +14,20 @@ import {
   TICKS_PER_BEAT,
   TRILL_ACCIDENTALS,
   JAZZ_MARKS,
+  intervalBetween,
+  parseNoteName,
+  qualifiedInterval,
   type Articulation,
   type Clef,
   type OctaveLine,
+  type Quality,
 } from '@piano/music'
 import { TUPLET_COUNTS } from '@piano/music/notation'
 import {
   HOLD_CODES,
   ornamentCode,
   TRILL_CODES,
+  type AddedInterval,
   type BarMarkChoice,
   type EditorAction,
 } from '@/features/edit-score'
@@ -36,13 +41,74 @@ const typedName = (text: string) =>
 const packed = (text: string) => text.toLowerCase().replace(/\s+/g, '')
 const signed = (size: number, sign: string | undefined) => (sign === '-' ? -size : size)
 
-const INTERVAL = /^([+-])?([1-9]|1[0-5])$/
-export function typedInterval(text: string) {
-  const typed = packed(text)
-  const moves = typed.startsWith('t')
-  const sizes = (moves ? typed.slice(1) : typed).split(',').map((each) => INTERVAL.exec(each))
-  const steps = sizes.flatMap((found) => (found ? [signed(Number(found[2]) - 1, found[1])] : []))
-  return steps.length < sizes.length || (moves && steps.length > 1) ? null : { moves, steps }
+const QUALITIES: Readonly<Record<string, Quality>> = {
+  M: 'major',
+  maj: 'major',
+  major: 'major',
+  m: 'minor',
+  min: 'minor',
+  minor: 'minor',
+  p: 'perfect',
+  per: 'perfect',
+  perf: 'perfect',
+  perfect: 'perfect',
+  d: 'diminished',
+  dim: 'diminished',
+  diminished: 'diminished',
+  a: 'augmented',
+  aug: 'augmented',
+  augmented: 'augmented',
+}
+const qualityOf = (typed: string): Quality | undefined =>
+  QUALITIES[typed === 'M' ? typed : typed.toLowerCase()]
+
+const INTERVAL = /^([+-])?([a-z]*)([1-9]|1[0-5])(?:st|nd|rd|th)?$/i
+function intervalTyped(text: string): AddedInterval | null {
+  const [, sign, quality = '', degree] = INTERVAL.exec(text) ?? []
+  if (degree === undefined) return null
+  if (quality === '') return { steps: signed(Number(degree) - 1, sign) }
+  const named = qualityOf(quality)
+  const interval = named && qualifiedInterval(Number(degree), named)
+  return interval
+    ? { steps: signed(interval.steps, sign), semitones: signed(interval.semitones, sign) }
+    : null
+}
+
+const NOTE_TO_NOTE = /^t\s*([a-g][#♯b♭]?)\s*(?:-|to|\s)\s*([a-g][#♯b♭]?)$/i
+const TRITONE = 6
+function noteToNote(text: string): AddedInterval | null {
+  const named = NOTE_TO_NOTE.exec(text.trim())
+    ?.slice(1)
+    .map((name) => parseNoteName(name.charAt(0).toUpperCase() + name.slice(1)))
+  const [from, to] = named ?? []
+  if (!from || !to) return null
+  const { steps, semitones } = intervalBetween(from, to)
+  return semitones > TRITONE || (steps === 6 && semitones === 0)
+    ? { steps: steps - 7, semitones: semitones - (semitones === 0 ? 0 : 12) }
+    : { steps, semitones }
+}
+
+const moveBy = ({ steps, semitones }: AddedInterval): EditorAction =>
+  semitones === undefined ? { type: 'step', steps } : { type: 'shift', semitones, steps }
+
+const BASE = /(top|bottom)$/i
+export function typedInterval(text: string): EditorAction | null {
+  const between = noteToNote(text)
+  if (between) return moveBy(between)
+  const typed = text.replace(/\s+/g, '')
+  if (/^t[^o]/i.test(typed)) {
+    const interval = intervalTyped(typed.slice(1))
+    return interval && moveBy(interval)
+  }
+  const base = BASE.exec(typed)?.[1]?.toLowerCase()
+  const sizes = typed.replace(BASE, '').split(',').map(intervalTyped)
+  const intervals = sizes.filter((each) => each !== null)
+  if (intervals.length < sizes.length) return null
+  return {
+    type: 'interval',
+    intervals,
+    ...(base === 'top' || base === 'bottom' ? { base } : {}),
+  }
 }
 
 const TUPLET = /^([2-9])(?::([1-9]))?$/

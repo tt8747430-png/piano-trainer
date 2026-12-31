@@ -100,7 +100,16 @@ export {
   type SpelledNote,
   type StaffStep,
 } from './note'
-export { INTERVALS, spellAbove, spellsAbove, type IntervalName } from './interval'
+export {
+  INTERVALS,
+  intervalBetween,
+  movedByInterval,
+  qualifiedInterval,
+  spellAbove,
+  spellsAbove,
+  type IntervalName,
+  type Quality,
+} from './interval'
 export {
   consonanceOf,
   INTERVAL_GROUP_IDS,

@@ -30,7 +30,15 @@ import type {
   MidBarline,
 } from '@piano/music'
 import type { BarMarkChoice } from './bar-marks'
-import type { AnswerPart, NaturalSign, NextNoteFit, PitchMap, ScaleOf } from './notes'
+import type {
+  AddedInterval,
+  AnswerPart,
+  IntervalBase,
+  NaturalSign,
+  NextNoteFit,
+  PitchMap,
+  ScaleOf,
+} from './notes'
 import type { VoicePair } from './voices'
 import type { DurationScale } from './scale'
 import type { PitchFrom } from './letter-pitch'
@@ -303,7 +311,7 @@ export type EditorAction =
       readonly clef: Clef
     }
   | { readonly type: 'piano'; readonly hidden: boolean }
-  | { readonly type: 'shift'; readonly semitones: number }
+  | { readonly type: 'shift'; readonly semitones: number; readonly steps?: number }
   | { readonly type: 'respell'; readonly direction?: -1 | 1 }
   | { readonly type: 'renameChord' }
   | { readonly type: 'chordLook'; readonly look: ChordLook }
@@ -409,7 +417,11 @@ export type EditorAction =
   | { readonly type: 'syllable'; readonly verse: number; readonly text: string }
   | { readonly type: 'verseText'; readonly verse: number; readonly text: string }
   | { readonly type: 'tie' }
-  | { readonly type: 'interval'; readonly steps: readonly number[] }
+  | {
+      readonly type: 'interval'
+      readonly intervals: readonly AddedInterval[]
+      readonly base?: IntervalBase
+    }
   | { readonly type: 'beam'; readonly beam: BeamMark | null }
   | {
       readonly type: 'beamAsEighths'

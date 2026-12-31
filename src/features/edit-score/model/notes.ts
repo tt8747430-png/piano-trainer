@@ -4,6 +4,7 @@ import {
   keyScale,
   LETTERS,
   midi,
+  movedByInterval,
   naturalPitch,
   note,
   PIANO,
@@ -374,11 +375,17 @@ export function addToChord(
   at: Tick,
   key: Midi,
   ticks: Tick,
+  spelled?: SpelledNote,
 ): Draft {
   const [first] = notesAt(draft, layer, at)
   if (!first) return writeNotes(draft, layer, at, [key], ticks).draft
   if (notesAt(draft, layer, at).some((n) => n.midi === key)) return draft
-  const added = { ...spelledIn(draft, key, at), startTick: at, durationTicks: first.durationTicks }
+  const added = {
+    ...spelledIn(draft, key, at),
+    ...(spelled ? { spelled } : {}),
+    startTick: at,
+    durationTicks: first.durationTicks,
+  }
   return withNotes(draft, layer, [...notesOf(draft, layer), added])
 }
 
@@ -667,12 +674,14 @@ export const shiftNotes = (
   layer: NoteLayer,
   where: Where,
   semitones: number,
+  steps?: number,
 ): Draft =>
   changeAt(draft, layer, where, (n) => {
     const moved = n.midi + semitones
-    return moved < PIANO.from || moved > PIANO.to
-      ? null
-      : { ...n, ...spelledIn(draft, midi(moved), n.startTick) }
+    if (moved < PIANO.from || moved > PIANO.to) return null
+    return steps === undefined
+      ? { ...n, ...spelledIn(draft, midi(moved), n.startTick) }
+      : { ...n, midi: midi(moved), spelled: movedByInterval(n.spelled, { steps, semitones }) }
   })
 
 function keyStep(key: Key, from: Midi, direction: 1 | -1): Midi {
@@ -688,22 +697,36 @@ export function steppedKey(key: Key, from: Midi, steps: number): Midi {
   return moved
 }
 
-export function addInterval(
+export interface AddedInterval {
+  readonly steps: number
+  readonly semitones?: number
+}
+
+export type IntervalBase = 'top' | 'bottom'
+
+export function addIntervals(
   draft: Draft,
   layer: NoteLayer,
   where: Where,
-  steps: readonly number[],
+  intervals: readonly AddedInterval[],
+  base?: IntervalBase,
 ): Draft {
   const taken = notesOf(draft, layer).filter(isAt(where))
   const starts = [...new Set(taken.map((n) => n.startTick))]
   return starts.reduce((next, at) => {
-    const chord = taken.filter((n) => n.startTick === at).map((n) => n.midi)
-    const keys = steps.map((by) =>
-      steppedKey(keyAt(draft, at), midi(by > 0 ? Math.max(...chord) : Math.min(...chord)), by),
-    )
-    return [...new Set(keys)]
-      .filter((key) => !chord.includes(key) && key >= PIANO.from && key <= PIANO.to)
-      .reduce((filled, key) => addToChord(filled, layer, at, key, 0), next)
+    const chord = taken.filter((n) => n.startTick === at).sort((a, b) => a.midi - b.midi)
+    const [lowest] = chord
+    const highest = chord.at(-1)
+    if (!lowest || !highest) return next
+    return intervals.reduce((filled, { steps, semitones }) => {
+      const from = (base ?? (steps > 0 ? 'top' : 'bottom')) === 'top' ? highest : lowest
+      if (semitones === undefined)
+        return addToChord(filled, layer, at, steppedKey(keyAt(draft, at), from.midi, steps), 0)
+      const key = from.midi + semitones
+      if (key < PIANO.from || key > PIANO.to) return filled
+      const spelled = movedByInterval(from.spelled, { steps, semitones })
+      return addToChord(filled, layer, at, midi(key), 0, spelled)
+    }, next)
   }, draft)
 }
 

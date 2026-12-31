@@ -200,7 +200,7 @@ import {
   steppedKey,
   tieNotes,
   tieOn,
-  addInterval,
+  addIntervals,
   toggleAccidental,
   toggleQuarterTone,
   toggleMicrotone,
@@ -1306,14 +1306,18 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'shift':
       return layer === 'chords'
         ? state
-        : commit(state, shiftNotes(draft, layer, chosenSpan(state), action.semitones), {
-            struck: null,
-            selection: state.selection,
-            ...movedNote(state, (key) => {
-              const moved = key + action.semitones
-              return moved < PIANO.from || moved > PIANO.to ? key : midi(moved)
-            }),
-          })
+        : commit(
+            state,
+            shiftNotes(draft, layer, chosenSpan(state), action.semitones, action.steps),
+            {
+              struck: null,
+              selection: state.selection,
+              ...movedNote(state, (key) => {
+                const moved = key + action.semitones
+                return moved < PIANO.from || moved > PIANO.to ? key : midi(moved)
+              }),
+            },
+          )
     case 'accidental':
       return accidentalEdit(state, (d, l, w) => toggleAccidental(d, l, w, action.accidental))
     case 'quarterTone':
@@ -1621,7 +1625,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'lyricVerse':
       return noteEdit(state, (d, l, w) => versesMoved(d, l, w, action.by))
     case 'interval':
-      return noteEdit(state, (d, l, w) => addInterval(d, l, w, action.steps))
+      return noteEdit(state, (d, l, w) => addIntervals(d, l, w, action.intervals, action.base))
     case 'tie': {
       if (layer === 'chords') return state
       if (state.selection)

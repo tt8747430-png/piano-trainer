@@ -252,12 +252,9 @@ export function SectionWordsField({ anchor }: { anchor: HTMLElement | null }) {
 export function IntervalField({ anchor }: { anchor: HTMLElement | null }) {
   const { actions } = useScoreEditorContext()
   const write = (text: string) => {
-    const typed = typedInterval(text)
-    if (!typed) return false
-    const { moves, steps } = typed
-    if (!moves) actions.dispatch({ type: 'interval', steps })
-    else if (steps[0]) actions.dispatch({ type: 'step', steps: steps[0] })
-    return true
+    const action = typedInterval(text)
+    if (action) actions.dispatch(action)
+    return action !== null
   }
   return <TypedField anchor={anchor} kind="interval" shown="" write={write} />
 }

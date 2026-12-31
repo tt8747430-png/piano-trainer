@@ -104,3 +104,32 @@ export function intervalBetween(from: SpelledNote, to: SpelledNote): Interval {
     semitones: pitchClass(pitchClassOf(to) - pitchClassOf(from)),
   }
 }
+
+export type Quality = 'major' | 'minor' | 'perfect' | 'diminished' | 'augmented'
+
+const PERFECT_STEPS: ReadonlySet<number> = new Set([0, 3, 4])
+const FROM_PERFECT: Readonly<Partial<Record<Quality, number>>> = {
+  perfect: 0,
+  diminished: -1,
+  augmented: 1,
+}
+const FROM_MAJOR: Readonly<Partial<Record<Quality, number>>> = {
+  major: 0,
+  minor: -1,
+  diminished: -2,
+  augmented: 1,
+}
+
+export function qualifiedInterval(degree: number, quality: Quality): Interval | null {
+  const steps = degree - 1
+  const simple = steps % 7
+  const by = (PERFECT_STEPS.has(simple) ? FROM_PERFECT : FROM_MAJOR)[quality]
+  if (by === undefined) return null
+  const semitones = plainSemitones(simple) + Math.floor(steps / 7) * 12 + by
+  return semitones < 0 ? null : { steps, semitones }
+}
+
+export function movedByInterval(from: SpelledNote, { steps, semitones }: Interval): SpelledNote {
+  const interval = { steps: Math.abs(steps), semitones: Math.abs(semitones) }
+  return steps < 0 || semitones < 0 ? spellBelow(from, interval) : spellAbove(from, interval)
+}

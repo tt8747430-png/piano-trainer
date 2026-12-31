@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import { TICKS_PER_BEAT } from '@piano/music'
+import type { AddedInterval } from '@/features/edit-score'
 import {
   typedBars,
   typedClef,
@@ -13,13 +14,31 @@ import {
   typedTuplet,
 } from './typed-text'
 
+const adds = (...intervals: readonly AddedInterval[]) => ({ type: 'interval', intervals })
+
 it.each([
-  ['3', { moves: false, steps: [2] }],
-  ['3, 5', { moves: false, steps: [2, 4] }],
+  ['3', adds({ steps: 2 })],
+  ['3, 5', adds({ steps: 2 }, { steps: 4 })],
+  ['-8', adds({ steps: -7 })],
+  ['1', adds({ steps: 0 })],
+  ['m3', adds({ steps: 2, semitones: 3 })],
+  ['M3, p5', adds({ steps: 2, semitones: 4 }, { steps: 4, semitones: 7 })],
+  ['-min6', adds({ steps: -5, semitones: -8 })],
+  ['aug 4th', adds({ steps: 3, semitones: 6 })],
+  ['M10', adds({ steps: 9, semitones: 16 })],
+  [
+    '-M2,m3 bottom',
+    { ...adds({ steps: -1, semitones: -2 }, { steps: 2, semitones: 3 }), base: 'bottom' },
+  ],
+  ['t -2', { type: 'step', steps: -1 }],
+  ['t-m3', { type: 'shift', steps: -2, semitones: -3 }],
+  ['t C Eb', { type: 'shift', steps: 2, semitones: 3 }],
+  ['tG-F', { type: 'shift', steps: -1, semitones: -2 }],
+  ['t Gb to G', { type: 'shift', steps: 0, semitones: 1 }],
+  ['t C Cb', { type: 'shift', steps: -7, semitones: -1 }],
   ['t3,5', null],
-  ['-8', { moves: false, steps: [-7] }],
-  ['t -2', { moves: true, steps: [-1] }],
-  ['1', { moves: false, steps: [0] }],
+  ['p3', null],
+  ['M5', null],
   ['16', null],
 ])('reads the interval %s', (text, read) => {
   expect(typedInterval(text)).toEqual(read)
