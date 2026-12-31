@@ -212,12 +212,12 @@ export function Ribbon<Key extends string>({
       }}
       onPointerDownCapture={notePress}
       className={cn(
-        'relative flex min-w-0 flex-col print:hidden',
+        'relative flex min-w-0 flex-col gap-1 print:hidden',
         attached &&
           'sticky top-screen-bar z-dock -mx-gutter border-b border-border bg-background px-[calc(var(--gutter)-0.75rem)] pb-2',
       )}
     >
-      <div className="flex h-11 items-center gap-1">
+      <div className="flex h-10 items-center gap-1 pointer-coarse:h-11">
         <Tabs.List aria-label={label} className="flex gap-1">
           {tabs.map((tab) => (
             <Tabs.Tab
@@ -234,7 +234,7 @@ export function Ribbon<Key extends string>({
             </Tabs.Tab>
           ))}
         </Tabs.List>
-        <div className="ms-auto flex items-center">
+        <div className="ms-auto flex items-center gap-1">
           {tools}
           <Button
             tone="ghost"

@@ -456,7 +456,7 @@ function SheetContent({
           ) : null}
         </div>
         {win ? (
-          <div className="col-start-3 row-start-1 flex">
+          <div className="col-start-3 row-start-1 flex gap-1">
             <Button
               tone="ghost"
               icon={floating ? PanelRight : PictureInPicture2}

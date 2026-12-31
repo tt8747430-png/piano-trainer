@@ -19,7 +19,7 @@
 }
 .lesson-doc h2:not([data-node-view-wrapper] *) {
   @apply text-2xl/[normal] font-semibold tracking-title text-balance;
-  margin-top: 1.25rem;
+  margin-top: 1.5rem;
 }
 .lesson-doc h3:not([data-node-view-wrapper] *) {
   @apply mt-2 part-title;

@@ -121,7 +121,7 @@ export function Rail<Value extends string>({
             </Tabs.Tab>
           ))}
         </Tabs.List>
-        <div className="flex shrink-0 flex-col items-center py-1 line-t">
+        <div className="flex shrink-0 flex-col items-center gap-1 py-1 line-t">
           {search ? <RailTools {...withPanels(search)} /> : null}
           <Button
             ref={hider}

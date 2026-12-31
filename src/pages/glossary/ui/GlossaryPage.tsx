@@ -41,7 +41,7 @@ function LetterStrip({ letters }: { letters: readonly string[] }) {
     <nav
       ref={strip}
       aria-label={t('glossary.letters')}
-      className="sticky top-screen-bar z-dock -mx-gutter flex overflow-x-auto bg-background px-gutter py-2 [scrollbar-width:none] lg:order-2 lg:mx-0 lg:h-fit lg:max-h-[calc(100dvh-11rem)] lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:px-1 lg:top-24"
+      className="sticky top-screen-bar z-dock -mx-gutter flex gap-1 overflow-x-auto bg-background px-gutter py-2 [scrollbar-width:none] lg:order-2 lg:mx-0 lg:h-fit lg:max-h-[calc(100dvh-11rem)] lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:px-1 lg:top-24"
     >
       {letters.map((letter) => (
         <a

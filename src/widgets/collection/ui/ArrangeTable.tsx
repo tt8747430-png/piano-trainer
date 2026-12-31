@@ -36,7 +36,7 @@ export function FoldHeadRow({
             {mark ? <span className="font-normal text-muted-foreground">· {mark}</span> : null}
             <Chevron opens="down" />
           </Button>
-          {action ? <span className="ms-auto flex items-center">{action}</span> : null}
+          {action ? <span className="ms-auto flex items-center gap-1">{action}</span> : null}
         </span>
       </th>
     </tr>
@@ -88,7 +88,7 @@ export function ArrangedRow({
         <td className={cn(CELL, 'truncate text-sm text-muted-foreground')}>{item.third}</td>
       ) : null}
       <td className={cn(CELL, 'relative px-0')}>
-        <span className="flex items-center justify-end">{trailing}</span>
+        <span className="flex items-center justify-end gap-1">{trailing}</span>
       </td>
     </tr>
   )

@@ -240,7 +240,11 @@ function SearchContent({
           ) : null}
           <Autocomplete.List aria-label={title} className="flex flex-col gap-3 empty:hidden">
             {(group: SearchedGroup) => (
-              <Autocomplete.Group key={group.title} items={group.items} className="flex flex-col">
+              <Autocomplete.Group
+                key={group.title}
+                items={group.items}
+                className="flex flex-col gap-1"
+              >
                 <Autocomplete.GroupLabel render={<p />} className="px-3 pt-2 pb-1 section-label">
                   {group.title}
                 </Autocomplete.GroupLabel>

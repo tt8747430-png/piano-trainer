@@ -141,7 +141,11 @@ export function EntryMode({ hide }: { hide: ReactNode }) {
   const { t } = useTranslation('editor')
   return (
     <div className="flex flex-col gap-1">
-      <div role="group" aria-label={t('entry.mode')} className="flex rounded-control bg-muted p-1">
+      <div
+        role="group"
+        aria-label={t('entry.mode')}
+        className="flex gap-1 rounded-control bg-muted p-1"
+      >
         <ModeKey command="score/select-tool" word={t('entry.select')} icon={MousePointer2} />
         <ModeKey
           command="score/note-input"
@@ -154,7 +158,7 @@ export function EntryMode({ hide }: { hide: ReactNode }) {
           }
         />
       </div>
-      <div className="flex items-center">
+      <div className="flex items-center gap-1">
         <EntryOptions />
         {hide}
       </div>

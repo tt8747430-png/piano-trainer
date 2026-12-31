@@ -191,7 +191,7 @@ export function ItemTable<Item extends { readonly id: string }, By extends strin
                 {rowActions ? (
                   <td className={cn(CELL, 'relative px-0')}>
                     <ButtonPlaceContext value="row">
-                      <span className="flex items-center justify-end">
+                      <span className="flex items-center justify-end gap-1">
                         {selection ? null : rowActions(item)}
                       </span>
                     </ButtonPlaceContext>
