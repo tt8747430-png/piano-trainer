@@ -55,6 +55,15 @@ const sungApart = (staff: DraftStaff) =>
 
 const LOWER_VOICES: ReadonlySet<OtherVoice> = new Set([2, 4])
 
+const soundingTicks = (notes: readonly DraftNote[]): number =>
+  notes.reduce((ticks, n) => ticks + n.durationTicks, 0)
+
+const singsAlong = (staff: DraftStaff): boolean => {
+  const lower = staff.notes.filter((n) => n.voice === 2)
+  const upper = staff.notes.filter((n) => n.voice === undefined)
+  return soundingTicks(lower) * 2 >= soundingTicks(upper)
+}
+
 function unvoiced(span: Span): Span {
   if (span.kind !== 'hairpin') {
     const { voice: _was, endsOn: _staff, endVoice: _voice, ...own } = span
@@ -104,7 +113,7 @@ const struckTogether = (staff: DraftStaff) => {
 
 const pairOf = (staff: DraftStaff, order: number): readonly [ChoirVoice, ChoirVoice] | undefined =>
   sungApart(staff)
-    ? (choirPairOf(staff.name) ?? BY_ORDER[order])
+    ? (choirPairOf(staff.name) ?? (singsAlong(staff) ? BY_ORDER[order] : undefined))
     : staff.notes.some((n) => n.voice !== undefined) || struckTogether(staff)
       ? choirPairOf(staff.name)
       : undefined
