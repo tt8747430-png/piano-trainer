@@ -195,7 +195,6 @@ export function SongPlayerBar({
   const keys = (
     <PianoBarButton
       {...pop('keys')}
-      className={phone ? 'min-[27.5rem]:ms-auto' : undefined}
       shown={keysShown}
       onShown={onKeysShown}
       hands={mode === 'practice'}
@@ -234,18 +233,20 @@ export function SongPlayerBar({
           form="phone"
           song={tablet ? { title, detail: version } : undefined}
           before={
-            <Button
-              icon={ViewIcon}
-              label={t('rail.view')}
-              aria-haspopup="dialog"
-              aria-expanded={popped === 'view'}
-              onClick={() => onPopped('view')}
-            />
+            <>
+              <Button
+                icon={ViewIcon}
+                label={t('rail.view')}
+                aria-haspopup="dialog"
+                aria-expanded={popped === 'view'}
+                onClick={() => onPopped('view')}
+              />
+              {keys}
+            </>
           }
           transport={{ playback: transport, options }}
         >
           {tablet ? modes : null}
-          {keys}
           <SongMenu
             title={title}
             rows={{ ...menuRows, saveState: draftStatus ?? menuRows.saveState }}

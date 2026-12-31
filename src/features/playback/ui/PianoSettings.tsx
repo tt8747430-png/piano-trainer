@@ -128,12 +128,10 @@ export function PianoSettings<R extends string>({
 export function PianoBarButton<R extends string>({
   open,
   onOpenChange,
-  className,
   ...settings
 }: PianoSettingsProps<R> & {
   open?: boolean
   onOpenChange?: (open: boolean) => void
-  className?: string | undefined
 }) {
   const { t } = useTranslation('common')
   return (
@@ -148,7 +146,6 @@ export function PianoBarButton<R extends string>({
         <Button
           icon={KeysIcon}
           label={t('pianoKeys')}
-          className={className}
           pressed={settings.shown}
           aria-haspopup="dialog"
         />

@@ -12,11 +12,13 @@ import { PlayerTransport } from './PlayerTransport'
 interface BarProps {
   label: string
   onLeave: (() => void) | undefined
-  titled: boolean
+  song: ComponentProps<typeof PlayerTitle> | undefined
+  before: ReactNode
+  transport: ComponentProps<typeof PlayerTransport> | undefined
   children: ReactNode
 }
 
-function LaptopBar({ label, onLeave, children }: BarProps) {
+function LaptopBar({ label, onLeave, song, before, transport, children }: BarProps) {
   const wayOut = useWayBack({ close: true, onClick: onLeave })
   return (
     <header
@@ -25,12 +27,17 @@ function LaptopBar({ label, onLeave, children }: BarProps) {
       className="@container/bar relative z-bar flex h-16 shrink-0 items-center gap-3 bg-inverse pr-4 pl-3 text-inverse-foreground"
     >
       <Button {...wayOut} />
+      {song ? <PlayerTitle {...song} /> : null}
+      {before}
+      {transport ? <PlayerTransport {...transport} /> : null}
       {children}
     </header>
   )
 }
 
-function PhoneBar({ label, onLeave, titled, children }: BarProps) {
+const SIDE = 'flex min-w-0 flex-auto items-center min-[27.5rem]:basis-0 min-[27.5rem]:gap-1'
+
+function PhoneBar({ label, onLeave, song, before, transport, children }: BarProps) {
   const embedded = useEmbeddedPage()
   const wayBack = useWayBack({ onClick: onLeave })
   useStatusBar(embedded ? null : 'bar')
@@ -44,16 +51,17 @@ function PhoneBar({ label, onLeave, titled, children }: BarProps) {
           embedded ? 'relative' : 'fixed inset-x-0 top-0',
         )}
       >
-        <div
-          className={cn(
-            'flex h-16 items-center',
-            titled
-              ? 'gap-3'
-              : 'justify-between gap-1 min-[27.5rem]:justify-start min-[27.5rem]:gap-6 small-phone:gap-0.5',
-          )}
-        >
-          <Button {...wayBack} />
-          {children}
+        <div className="flex h-16 items-center gap-2 small-phone:gap-1">
+          <div className={SIDE}>
+            <Button {...wayBack} />
+            {song ? <PlayerTitle {...song} /> : null}
+            {before}
+          </div>
+          {transport ? <PlayerTransport {...transport} options={null} /> : null}
+          <div className={cn(SIDE, 'justify-end')}>
+            {transport?.options}
+            {children}
+          </div>
         </div>
       </header>
     </div>
@@ -65,32 +73,19 @@ const PLACES = { laptop: 'player-laptop', phone: 'player-phone' } as const
 const BARS = { laptop: LaptopBar, phone: PhoneBar } as const
 
 export function PlayerBar({
-  label,
   form,
   onLeave,
   song,
   before,
   transport,
   children,
-}: {
-  label: string
-  form: PlayerBarForm
-  onLeave?: () => void
-  song?: ComponentProps<typeof PlayerTitle>
-  before?: ReactNode
-  transport?: ComponentProps<typeof PlayerTransport>
-  children?: ReactNode
-}) {
+  label,
+}: Partial<BarProps> & { label: string; form: PlayerBarForm }) {
   const Bar = BARS[form]
   return (
     <PlayerBarFormContext value={form}>
       <ButtonPlaceContext value={PLACES[form]}>
-        <Bar label={label} onLeave={onLeave} titled={song !== undefined}>
-          {song ? <PlayerTitle {...song} /> : null}
-          {before}
-          {transport ? <PlayerTransport {...transport} /> : null}
-          {children}
-        </Bar>
+        <Bar {...{ label, onLeave, song, before, transport }}>{children}</Bar>
       </ButtonPlaceContext>
     </PlayerBarFormContext>
   )

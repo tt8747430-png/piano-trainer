@@ -188,6 +188,7 @@ export function ChordPlayerBar({
     <PlayerBar
       label={t('pages.chordPlayer')}
       form="phone"
+      before={<PianoBarButton shown={keys.shown} onShown={keys.onShown} />}
       transport={{
         playback: transport,
         options: (
@@ -202,7 +203,6 @@ export function ChordPlayerBar({
       }}
     >
       {children ? <div className="mx-2 min-w-0 flex-1">{children}</div> : null}
-      <PianoBarButton className="min-[27.5rem]:ms-auto" shown={keys.shown} onShown={keys.onShown} />
       <PhoneMenu
         page={page}
         onPage={setPage}
