@@ -211,7 +211,7 @@ import {
   type Where,
   notesOf,
 } from './notes'
-import { flagTempoAt, setBarKey, setTempoAt, tempoChangeAt } from './bar-changes'
+import { flagTempoAt, setBarKey, setTempoAt, tempoChangeAt, toggleMidBarline } from './bar-changes'
 import { setTime } from './meters'
 import { joinSection, moveSection, setSectionKind, setSectionWords } from './sections'
 import { orderStaves, renamePlayer, renameStaffOf, withCast } from './staves'
@@ -1771,6 +1771,11 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return commit(state, addEndings(draft, chosenBars(state)))
     case 'barMarks':
       return commit(state, markBars(draft, chosenBars(state), action.choice, action.turnsOn))
+    case 'midBarline':
+      return commit(
+        state,
+        toggleMidBarline(draft, chosenTick(state), action.barline, action.turnsOn),
+      )
     case 'clef':
       return commit(state, setClefIn(draft, action.bar, action.staff, action.clef, action.to))
     case 'sectionKind':

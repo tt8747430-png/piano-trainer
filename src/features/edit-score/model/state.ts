@@ -27,6 +27,7 @@ import type {
   TempoFlag,
   TempoFlags,
   TempoLook,
+  MidBarline,
 } from '@piano/music'
 import type { BarMarkChoice } from './bar-marks'
 import type { AnswerPart, NaturalSign, NextNoteFit, PitchMap, ScaleOf } from './notes'
@@ -477,6 +478,11 @@ export type EditorAction =
   | { readonly type: 'ending'; readonly ending: EndingMarks }
   | { readonly type: 'addEndings' }
   | { readonly type: 'barMarks'; readonly choice: BarMarkChoice; readonly turnsOn?: boolean }
+  | {
+      readonly type: 'midBarline'
+      readonly barline: MidBarline['barline']
+      readonly turnsOn?: boolean
+    }
   | { readonly type: 'barsBy'; readonly count: number }
   | {
       readonly type: 'clef'

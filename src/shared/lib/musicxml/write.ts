@@ -799,6 +799,22 @@ class PartWriter {
     return this.part.staves.length > 1 ? this.part.staves.indexOf(staff) + 1 : undefined
   }
 
+  private midBarlines(
+    { startTick, midBarlines = [] }: Measure,
+    last: { readonly voice: ScoreVoice } | undefined,
+  ): string[] {
+    const written = last?.voice.events.at(-1)
+    const end = written ? written.tick + ticksOf(written.duration, this.score.meter) : startTick
+    return midBarlines.flatMap(({ at, barline }) => {
+      const back = text('duration', end - startTick - at)
+      return [
+        tag('backup', {}, back),
+        tag('barline', { location: 'middle' }, tag('bar-style', {}, BAR_STYLE[barline])),
+        tag('forward', {}, back),
+      ]
+    })
+  }
+
   private measure(measure: Measure, index: number, number: number): string {
     const out: string[] = []
     if (measure.frameBreak && index > 0) out.push(tag('print', { 'new-page': 'yes' }))
@@ -838,6 +854,8 @@ class PartWriter {
         out.push(tag('backup', {}, text('duration', length)))
       }
     })
+    if (measure.midBarlines && voices.length > 0)
+      out.push(...this.midBarlines(measure, voices.at(-1)))
     if (this.part.ossia && voices.length === 0) out.push(silentBar(measure.ticks))
     if (this.top) out.push(...this.endDirections(measure))
     if (index === this.score.measures.length - 1) out.push(...this.closeAll())

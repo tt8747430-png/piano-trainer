@@ -6,6 +6,7 @@ import {
   writtenOutCloses,
   TICKS_PER_BEAT,
   type Meter,
+  type MidBarline,
   type TempoChange,
   type Tick,
   endingMarksOf,
@@ -416,6 +417,16 @@ const movedTempos = (bar: DraftBar, by: Tick): TempoChange[] =>
     at + by === 0 ? change : { ...change, at: at + by },
   )
 
+const movedBarlines = (bar: DraftBar, by: Tick): MidBarline[] =>
+  (bar.midBarlines ?? []).map((line) => ({ ...line, at: line.at + by }))
+
+function withMidBarlines(
+  { midBarlines: _was, ...bar }: DraftBar,
+  midBarlines: readonly MidBarline[],
+): DraftBar {
+  return midBarlines.length > 0 ? { ...bar, midBarlines } : bar
+}
+
 function withTempos(
   { tempoChanges: _was, ...bar }: DraftBar,
   tempoChanges: readonly TempoChange[],
@@ -431,7 +442,7 @@ export function joinBars(draft: Draft, { from, to }: BarRange): Draft {
   if (!first || !last || from >= to) return draft
   if (slots.slice(from + 1, to + 1).some((slot) => slot.newSection)) return draft
   const joined = placed.slice(from, to + 1)
-  const bar: DraftBar = withTempos(
+  const joinedBar = withTempos(
     {
       ...withoutEnd(first.bar),
       ...endMarksOf(last.bar),
@@ -441,6 +452,10 @@ export function joinBars(draft: Draft, { from, to }: BarRange): Draft {
       ),
     },
     joined.flatMap((each) => movedTempos(each.bar, each.start - first.start)),
+  )
+  const bar = withMidBarlines(
+    joinedBar,
+    joined.flatMap((each) => movedBarlines(each.bar, each.start - first.start)),
   )
   const slot = slots[from]
   if (!slot) return draft
@@ -484,17 +499,28 @@ export function splitBar(draft: Draft, tick: Tick): Draft {
     ticks: placed.bar.ticks - cut,
     chords: after[0]?.at === 0 || !held ? after : [{ ...held, at: 0 }, ...after],
   }
+  const lines = placed.bar.midBarlines ?? []
+  const cutLine = lines.find(({ at }) => at === cut)
   const bars = [
     ...numbered(slots.slice(0, placed.index + 1)),
     ...numbered(slots.slice(placed.index), placed.index),
   ]
   return withSlots(rebarred(draft, bars), [
     ...slots.slice(0, placed.index),
-    { ...slot, bar: head },
     {
-      bar: withTempos(
-        tail,
-        movedTempos(placed.bar, -cut).filter(({ at = 0 }) => at >= 0),
+      ...slot,
+      bar: withMidBarlines(
+        cutLine ? { ...head, barline: cutLine.barline } : head,
+        lines.filter(({ at }) => at < cut),
+      ),
+    },
+    {
+      bar: withMidBarlines(
+        withTempos(
+          tail,
+          movedTempos(placed.bar, -cut).filter(({ at = 0 }) => at >= 0),
+        ),
+        movedBarlines(placed.bar, -cut).filter(({ at }) => at > 0),
       ),
       systemBreak: false,
       newSection: null,
@@ -503,7 +529,13 @@ export function splitBar(draft: Draft, tick: Tick): Draft {
   ])
 }
 
-const FLOWS: ReadonlySet<string> = new Set(['ticks', 'chords', 'tempoChanges', ...END_MARKS])
+const FLOWS: ReadonlySet<string> = new Set([
+  'ticks',
+  'chords',
+  'tempoChanges',
+  'midBarlines',
+  ...END_MARKS,
+])
 
 const startsRun = ({ bar, newSection }: Slot): boolean =>
   newSection !== null ||

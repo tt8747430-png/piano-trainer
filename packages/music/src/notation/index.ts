@@ -61,6 +61,7 @@ export { systemLead, measureWidths } from './measure-widths'
 export {
   BAR_MARK_KINDS,
   barMarkId,
+  MID_BARLINE_PREFIX,
   clefBarOf,
   type BarMarkKind,
   harmId,

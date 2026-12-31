@@ -580,6 +580,8 @@ export {
   playOrder,
   writtenOutCloses,
   withoutBarMarks,
+  MID_BARLINES,
+  type MidBarline,
   type BarMarks,
   type BarRepeat,
   type Barline,

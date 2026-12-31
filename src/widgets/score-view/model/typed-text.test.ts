@@ -52,6 +52,9 @@ it.each([
   ['single', { type: 'barMarks', choice: 'plain' }],
   ['|]', { type: 'barMarks', choice: 'final' }],
   ['dashed', { type: 'barMarks', choice: 'dashed' }],
+  ['mid ||', { type: 'midBarline', barline: 'double' }],
+  ['mid dashed', { type: 'midBarline', barline: 'dashed' }],
+  ['mid :|', null],
   ['4', null],
 ])('reads the bars %s', (text, action) => {
   expect(typedBars(text)).toEqual(action)

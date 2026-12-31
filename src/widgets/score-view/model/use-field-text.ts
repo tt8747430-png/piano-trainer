@@ -1,10 +1,12 @@
 import { useState } from 'react'
 
-export type Refusal = 'notKnown' | 'chooseNote'
+export type Refusal = 'notKnown' | 'chooseNote' | 'barStart' | 'heldAcross'
 
 export const REFUSED = {
   notKnown: 'typed.notKnown',
   chooseNote: 'reason.chooseNote',
+  barStart: 'reason.barStart',
+  heldAcross: 'reason.heldAcross',
 } as const satisfies Readonly<Record<Refusal, string>>
 
 export function useFieldText(shown: string, at: string) {

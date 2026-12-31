@@ -15,6 +15,22 @@ export type Barline =
   | 'short'
   | 'invisible'
 
+export const MID_BARLINES = [
+  'double',
+  'dashed',
+  'dotted',
+  'heavy',
+  'heavyDouble',
+  'final',
+  'tick',
+  'short',
+] as const satisfies readonly Barline[]
+
+export interface MidBarline {
+  readonly at: Tick
+  readonly barline: (typeof MID_BARLINES)[number]
+}
+
 const ENDINGS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const
 export type Ending = (typeof ENDINGS)[number]
 
@@ -43,6 +59,7 @@ export interface BarMarks {
   readonly tempoChanges?: readonly TempoChange[]
   readonly repeatStart?: true
   readonly barline?: Barline
+  readonly midBarlines?: readonly MidBarline[]
   readonly times?: number
   readonly ending?: Ending
   readonly endingTo?: Ending
@@ -99,6 +116,7 @@ const CHANGE_KEYS = [
 const MARK_KEYS = [
   'repeatStart',
   'barline',
+  'midBarlines',
   'times',
   'ending',
   'endingTo',

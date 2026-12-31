@@ -16,7 +16,9 @@ function drawnSystems(svgs: readonly string[]): DrawnSystem[] {
         const rights: number[] = []
         for (const part of system.split('<g id="m-').slice(1)) {
           const index = /^(\d+)" class="measure/.exec(part)
-          const right = /class="barLine"[^>]*>\s*<path d="M(\d+(?:\.\d+)?)/.exec(part)
+          const right = /<g(?! id="mb-)[^>]*class="barLine"[^>]*>\s*<path d="M(\d+(?:\.\d+)?)/.exec(
+            part,
+          )
           if (!index?.[1] || !right?.[1]) continue
           bars.push(Number(index[1]))
           rights.push(Number(right[1]))

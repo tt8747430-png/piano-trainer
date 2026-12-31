@@ -2,6 +2,7 @@ import { drawStemlets, featherBeams, liftBeams, liftTies } from './svg-beams'
 import { markPitchClasses, nameHeads } from './svg-note-names'
 import { writtenNotes } from './written-notes'
 import { frameBarNumbers, liftBarNumbers, placePassageNumbers } from './svg-bar-numbers'
+import { drawMidBarlines } from './svg-mid-barlines'
 import { drawPedalMarks } from './svg-pedal-line'
 import { alignChordSymbols } from './svg-chord-align'
 import { alignDynamicsLines } from './svg-dynamics-line'
@@ -239,6 +240,7 @@ function finishMusic(
   drawSmuflDirs(element)
   drawUnitDots(element)
   centreFourBarRepeats(element)
+  drawMidBarlines(element)
   restyleLines(element)
   shiftLines(element)
   featherBeams(element)

@@ -856,7 +856,12 @@ function partXml(part: XmlElement, staves: readonly XmlElement[], id: string): s
             ),
           )
         const line = childrenOf(measure, 'voice')
-          .flatMap((voice) => childrenOf(voice, 'BarLine'))
+          .flatMap((voice) =>
+            voice.children.filter(
+              (child, place): child is XmlElement =>
+                typeof child !== 'string' && child.name === 'BarLine' && !soundsAfter(voice, place),
+            ),
+          )
           .map((element) => textAt(element, 'subtype') ?? '')
           .find((subtype) => Object.values(BAR_STYLES).includes(subtype))
         const style = Object.entries(BAR_STYLES).find(([, name]) => name === line)?.[0]
@@ -1015,6 +1020,11 @@ function signsOf(measure: XmlElement): string[] {
   }
   return out
 }
+
+const soundsAfter = (voice: XmlElement, place: number): boolean =>
+  voice.children
+    .slice(place + 1)
+    .some((child) => typeof child !== 'string' && (child.name === 'Chord' || child.name === 'Rest'))
 
 function signOf(staff: XmlElement, bar: number, name: 'TimeSig' | 'KeySig') {
   const measures = measuresOf(staff)
@@ -1243,6 +1253,13 @@ function voiceEvents(
         fermata = nameOf(FERMATAS, sideless(textAt(element, 'subtype') ?? '')) ?? 'normal'
         break
       case 'BarLine':
+        if (soundsAfter(voice, voice.children.indexOf(element))) {
+          const style = Object.entries(BAR_STYLES).find(
+            ([, name]) => name === textAt(element, 'subtype'),
+          )?.[0]
+          if (style) marks.push(tag('barline', { location: 'middle' }, text('bar-style', style)))
+          break
+        }
         if (fermata) onBarFermata(fermata)
         fermata = undefined
         break
@@ -2163,6 +2180,17 @@ function readPart(
           if (less(end, at)) end = at
           break
         case 'barline': {
+          const middle =
+            element.attrs.location === 'middle'
+              ? BAR_STYLES[textAt(element, 'bar-style') ?? '']
+              : undefined
+          if (middle)
+            for (let staff = 0; staff < staves; staff += 1)
+              bar.timed.set(staff, [
+                ...(bar.timed.get(staff) ?? []),
+                { at, xml: tag('BarLine', {}, text('subtype', middle)) },
+              ])
+          if (element.attrs.location === 'middle') break
           const ending = childOf(element, 'ending')
           if (ending?.attrs.type === 'start')
             openEnding = {

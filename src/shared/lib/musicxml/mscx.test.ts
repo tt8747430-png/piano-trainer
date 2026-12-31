@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { TICKS_PER_BEAT } from '@piano/music'
 import { isMscx, musicXmlToMscx, mscxToMusicXml } from './mscx'
 import { readMusicXml } from './read'
 
@@ -651,4 +652,15 @@ it('keeps a 128th note as long as MuseScore wrote it', () => {
     )
   const divisions = Number(/<divisions>(\d+)</.exec(mscxToMusicXml(short))?.[1])
   expect(durations(short)[0]).toBe(divisions / 32)
+})
+
+it('keeps a double barline inside a bar, and doesn’t take it for the bar’s end', () => {
+  const half = '<Chord><durationType>half</durationType><Note><pitch>72</pitch></Note></Chord>'
+  const { first, again } = throughMuseScore(
+    mscxToMusicXml(museScore(`${half}<BarLine><subtype>double</subtype></BarLine>${half}`)),
+  )
+  for (const { bars } of [first, again]) {
+    expect(bars[0]?.midBarlines).toEqual([{ at: 2 * TICKS_PER_BEAT, barline: 'double' }])
+    expect(bars[0]?.barline).toBeUndefined()
+  }
 })

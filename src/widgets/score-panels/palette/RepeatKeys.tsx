@@ -1,4 +1,5 @@
 import { MusicSign } from '@piano/ui/music'
+import { MID_BARLINES } from '@piano/music'
 import { useTranslation } from 'react-i18next'
 import {
   BARLINE_CHOICES,
@@ -11,6 +12,9 @@ import {
   isJumpWords,
   JUMP_WORDS,
   useClefAt,
+  midBarlineHere,
+  midBarlineRefusal,
+  useEditorState,
 } from '@/features/edit-score'
 import { EndingKey } from './EndingKey'
 import { PassKeys } from './PassKeys'
@@ -56,6 +60,7 @@ export function RepeatKeys() {
       <KeyGroup fold="repeats/barlines" title={t('palette.groups.barlines')}>
         {BARLINE_CHOICES.map(lineKey)}
       </KeyGroup>
+      <MidBarlineKeys />
       <KeyGroup fold="repeats/endings" title={t('palette.groups.repeatEndings')}>
         {ENDING_CHOICES.map(lineKey)}
         <EndingKey />
@@ -69,6 +74,31 @@ export function RepeatKeys() {
         {JUMP_PLACE_CHOICES.map(jumpKey)}
       </KeyGroup>
     </>
+  )
+}
+
+function MidBarlineKeys() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const here = useEditorState(midBarlineHere)
+  const refused = useEditorState(midBarlineRefusal)
+  return (
+    <KeyGroup fold="repeats/mid-barlines" title={t('palette.groups.midBarlines')}>
+      {MID_BARLINES.map((barline) => (
+        <PaletteKey
+          key={barline}
+          span="wide"
+          label={t('barline.inside', { line: t(`barline.${barline}`) })}
+          pressed={here === barline}
+          reason={refused && !here ? t(`reason.${refused}`) : undefined}
+          onClick={() => actions.dispatch({ type: 'midBarline', barline })}
+        >
+          <span aria-hidden className="flex h-9 shrink-0 justify-center">
+            <BarlinePicture choice={barline} />
+          </span>
+        </PaletteKey>
+      ))}
+    </KeyGroup>
   )
 }
 

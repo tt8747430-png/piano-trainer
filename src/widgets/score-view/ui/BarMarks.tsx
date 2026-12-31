@@ -29,8 +29,12 @@ const PLACEABLE: ReadonlySet<string> = new Set([
 type BarMark = NonNullable<ScoreLayout['barMarks']>[number]
 
 function printedOf(sign: BarMark, system: SystemBars, bar: number): Printed {
-  if (sign.kind !== 'tempo') return { kind: sign.kind === 'rehearsal' ? 'text' : 'repeats', bar }
   const placed = system.bars[sign.measure]
+  if (sign.kind === 'barline') {
+    const into = placed?.bar.midBarlines?.[sign.nth ?? 0]?.at ?? 0
+    return { kind: 'repeats', bar, at: (placed?.start ?? 0) + into }
+  }
+  if (sign.kind !== 'tempo') return { kind: sign.kind === 'rehearsal' ? 'text' : 'repeats', bar }
   const into = placed?.bar.tempoChanges?.[sign.nth ?? 0]?.at ?? 0
   return { kind: 'tempoChange', at: (placed?.start ?? 0) + into }
 }

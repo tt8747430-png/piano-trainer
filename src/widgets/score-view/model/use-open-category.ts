@@ -12,7 +12,7 @@ export function useOpenCategory(): (sign: PrintedSign) => void {
   const keys = useFoldKeys()
   return (sign) => {
     const state = store.getState()
-    const start = barsOf(state.draft)[sign.bar]?.start ?? 0
+    const start = (sign.kind === 'repeats' && sign.at) || barsOf(state.draft)[sign.bar]?.start || 0
     const layer = sign.kind === 'clef' ? staffLayer(sign.staff) : state.layer
     actions.dispatch({ type: 'place', tick: start, layer, extend: false })
     setPaletteCategory(settings, sign.kind)

@@ -155,3 +155,25 @@ describe('a key, meter and tempo changed at a bar', () => {
     ])
   })
 })
+
+describe('a barline inside a bar', () => {
+  const lined: PieceMusic = {
+    key: 'C',
+    meter: '4/4',
+    tempo: 80,
+    pattern: 'r1',
+    lines: ['{verse} {barline=double at=2} {barline=dashed at=3} C F'],
+    leadSheet: true,
+    staves: [{ notes: 'C5/2 D5/1 E5/1 | F5/4' }],
+  }
+
+  it('goes out to MusicXML and comes back at its beat', () => {
+    expect(againBars(musicXmlOf(lined, NAMES)).map((bar) => bar.midBarlines)).toEqual([
+      [
+        { at: 2 * TICKS_PER_BEAT, barline: 'double' },
+        { at: 3 * TICKS_PER_BEAT, barline: 'dashed' },
+      ],
+      undefined,
+    ])
+  })
+})

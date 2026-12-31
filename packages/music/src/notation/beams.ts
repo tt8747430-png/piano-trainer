@@ -8,6 +8,7 @@ import {
   meterBeats,
   TICKS_PER_BEAT,
   timeSignature,
+  type BarMarks,
   type Meter,
   type StemSide,
   type Tick,
@@ -228,7 +229,7 @@ function runsBy(indices: readonly number[], key: (index: number) => number): num
 
 export function beamPlan(
   events: readonly ScoreEvent[],
-  bar: PlacedBar,
+  bar: PlacedBar & Pick<BarMarks, 'midBarlines'>,
   meter: Meter,
   grouping: BeamGrouping = 'timeSignature',
   rests: BeamRests = 'break',
@@ -285,10 +286,14 @@ export function beamPlan(
       return merged
     }, [])
   const order = (a: readonly number[], b: readonly number[]) => (a[0] ?? 0) - (b[0] ?? 0)
+  const afterBarline = (index: number) =>
+    bar.midBarlines?.some((line) => bar.startTick + line.at === events[index]?.tick) ?? false
   const started = (run: readonly number[]): number[][] =>
     run.reduce<number[][]>((parts, index, at) => {
       const event = events[index]
-      const starts = at > 0 && event?.kind === 'notes' && event.marks?.beam === 'start'
+      const starts =
+        at > 0 &&
+        (afterBarline(index) || (event?.kind === 'notes' && event.marks?.beam === 'start'))
       const last = parts.at(-1)
       if (!last || starts) parts.push([index])
       else last.push(index)

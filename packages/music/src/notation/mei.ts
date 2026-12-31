@@ -109,6 +109,7 @@ import {
 import { runningHeads, type PageHeads } from './running-heads'
 import {
   barMarkId,
+  midBarlineId,
   clefId,
   changeLabelId,
   chordId,
@@ -630,6 +631,7 @@ function fingerSaid({ finger, fingerMarks = {}, fingerLater }: WrittenNote): str
 }
 
 interface Layer {
+  readonly first: boolean
   readonly staff: StaffId
   readonly key: string
   readonly n: number
@@ -645,6 +647,7 @@ const layerOf = (staff: StaffId, voice: ScoreVoice, index: number): Layer => {
   const n = layerNumber(voice, index)
   return {
     staff,
+    first: index === 0,
     key: `${staff} ${n}`,
     n,
     ...(voice.lyrics ? { lyrics: voice.lyrics } : {}),
@@ -812,7 +815,7 @@ function barRestOf(
       event.tupletAt === undefined &&
       (event === first || !event.marks),
   )
-  return measure.ticks === full && silent ? first : undefined
+  return measure.ticks === full && silent && !measure.midBarlines ? first : undefined
 }
 
 const NO_BREAK_SPACE = '\u00a0'
@@ -1162,6 +1165,7 @@ class Writer {
         const side = tupletMarks?.tupletSide
         const placed = side ? ` bracket.place="${side}" num.place="${side}"` : ''
         return [
+          paired.has(index - 1) ? '' : this.barlineBefore(event, measure, layer),
           opens(tuplets, index) && tuplet
             ? `<tuplet xml:id="${tupletId(layer.staff, event.tick, layer.n, tuplet.num)}" num="${tuplet.num}" numbase="${tuplet.numbase}"${tupletLook(this.options.style, tupletMarks, isUsualTuplet(tuplet, this.score.meter))}${placed}>`
             : '',
@@ -1174,6 +1178,15 @@ class Writer {
         ].join('')
       })
       .join('')
+  }
+
+  private barlineBefore({ tick }: ScoreEvent, measure: Measure, layer: Layer): string {
+    const nth = (measure.midBarlines ?? []).findIndex(({ at }) => measure.startTick + at === tick)
+    const line = measure.midBarlines?.[nth]
+    if (!line || !layer.first) return ''
+    const place = BAR_PLACE[line.barline]?.replaceAll('bar.', '') ?? ''
+    const id = midBarlineId(this.index, nth, this.number(layer.staff))
+    return `<barLine xml:id="${id}" form="${RIGHT[line.barline]}"${place}/>`
   }
 
   private controlsOf(at: number | undefined, controls: string[]): string[] {

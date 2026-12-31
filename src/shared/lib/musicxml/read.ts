@@ -88,6 +88,8 @@ import {
   type TempoUnit,
   type Tick,
   BAR_REPEATS,
+  MID_BARLINES,
+  type MidBarline,
   PLAY_PASSES,
   type Microtone,
   MICROTONES,
@@ -1011,7 +1013,15 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             if (child.attrs['new-page'] === 'yes') bar.frameBreak = true
             break
           case 'barline':
-            readBarline(child, bar, leave)
+            if (child.attrs.location === 'middle') {
+              const barline = midBarlineOf(textAt(child, 'bar-style'))
+              const into = Math.round(at)
+              if (barline && p === 0 && into > 0)
+                bar.midBarlines = [
+                  ...(bar.midBarlines ?? []).filter((line) => line.at !== into),
+                  { at: into, barline },
+                ].toSorted((a, b) => a.at - b.at)
+            } else readBarline(child, bar, leave)
             break
           case 'harmony': {
             const tick =
@@ -1580,6 +1590,13 @@ const BARLINE_OF_STYLE: Readonly<Record<string, Barline>> = {
   tick: 'tick',
   short: 'short',
   none: 'invisible',
+}
+
+function midBarlineOf(style: string | undefined): MidBarline['barline'] | undefined {
+  if (style === 'light-light') return 'double'
+  if (style === 'light-heavy') return 'final'
+  const barline = style === undefined ? undefined : BARLINE_OF_STYLE[style]
+  return MID_BARLINES.find((each) => each === barline)
 }
 
 function readBarline(

@@ -7,7 +7,7 @@ export type Printed =
   | { readonly kind: 'section'; readonly section: number }
   | { readonly kind: 'key'; readonly bar: number }
   | { readonly kind: 'time'; readonly bar: number }
-  | { readonly kind: 'repeats'; readonly bar: number }
+  | { readonly kind: 'repeats'; readonly bar: number; readonly at?: number }
   | { readonly kind: 'text'; readonly bar: number }
   | { readonly kind: 'clef'; readonly bar: number; readonly staff: StaffId }
   | { readonly kind: 'staff'; readonly staves: StaffLabel['staves'] }

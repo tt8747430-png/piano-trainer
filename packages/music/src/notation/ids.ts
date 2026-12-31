@@ -60,12 +60,17 @@ export const BAR_MARK_KINDS = [
   'multiRest',
   'counted',
   'tempo',
+  'barline',
 ] as const
 export type BarMarkKind = (typeof BAR_MARK_KINDS)[number]
 export const changeLabelId = (measure: number, kind: string, nth: number): string =>
   `cl-${measure}-${kind}-${nth}`
 export const barMarkId = (measure: number, kind: BarMarkKind, nth = 0): string =>
   `bm-${measure}-${kind}${nth > 0 ? `-${nth}` : ''}`
+
+export const MID_BARLINE_PREFIX = 'mb'
+export const midBarlineId = (measure: number, nth: number, staff: number): string =>
+  `${MID_BARLINE_PREFIX}-${measure}-${nth}-${staff}`
 
 const CLEF_PREFIX = 'clef'
 export const clefId = (bar: number, staff: number): string => `${CLEF_PREFIX}-${bar}-${staff}`

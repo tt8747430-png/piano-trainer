@@ -2,6 +2,7 @@ import {
   CLEFS,
   endingOfNumbers,
   EXPRESSIONS,
+  MID_BARLINES,
   expressionWords,
   OCTAVE_LINES,
   ORNAMENTS,
@@ -79,8 +80,18 @@ const BARLINES: Readonly<Record<string, BarMarkChoice>> = {
   tick: 'tick',
   short: 'short',
 }
+const MID_BARLINE = /^mid(.+)$/
+
+function typedMidBarline(typed: string): EditorAction | null {
+  const written = MID_BARLINE.exec(typed)?.[1]
+  const barline = MID_BARLINES.find((each) => each === BARLINES[written ?? ''])
+  return barline ? { type: 'midBarline', barline } : null
+}
+
 export function typedBars(text: string): EditorAction | null {
   const typed = packed(text)
+  const inside = typedMidBarline(typed)
+  if (inside) return inside
   const choice = BARLINES[typed]
   if (choice) return { type: 'barMarks', choice }
   const counted = BARS.exec(typed)

@@ -1,6 +1,9 @@
 import { barAt, barKey, barsOf, keyText, type Draft, type DraftBar } from '@/entities/piece'
+import { noteRows } from './chord-note'
+import { notesOf } from './notes'
 import type {
   Key,
+  MidBarline,
   TempoChange,
   TempoFlag,
   TempoFlags,
@@ -12,6 +15,8 @@ import type {
 const withoutKeyChange = ({ keyChange: _was, ...bar }: DraftBar): DraftBar => bar
 
 const withoutTempoChanges = ({ tempoChanges: _was, ...bar }: DraftBar): DraftBar => bar
+
+const withoutMidBarlines = ({ midBarlines: _was, ...bar }: DraftBar): DraftBar => bar
 
 const atOf = (change: TempoChange): Tick => change.at ?? 0
 
@@ -38,6 +43,38 @@ export function setBarKey(draft: Draft, index: number, key: Key): Draft {
     if (at === next?.index && bar.keyChange && keyText(bar.keyChange) === now)
       return withoutKeyChange(bar)
     return bar
+  })
+}
+
+export function midBarlineAt(draft: Draft, tick: Tick): MidBarline | undefined {
+  const { start, bar } = barAt(draft, tick)
+  return bar.midBarlines?.find(({ at }) => at === tick - start)
+}
+
+export function midBarlineRefused(draft: Draft, tick: Tick): 'barStart' | 'heldAcross' | null {
+  if (tick <= barAt(draft, tick).start) return 'barStart'
+  const open = noteRows(draft).some((row) =>
+    notesOf(draft, row).every((n) => n.startTick >= tick || n.startTick + n.durationTicks <= tick),
+  )
+  return open ? null : 'heldAcross'
+}
+
+export function toggleMidBarline(
+  draft: Draft,
+  tick: Tick,
+  barline: MidBarline['barline'],
+  turnsOn = midBarlineAt(draft, tick)?.barline !== barline,
+): Draft {
+  if (turnsOn && midBarlineRefused(draft, tick)) return draft
+  const { index, start } = barAt(draft, tick)
+  const at = tick - start
+  return withBar(draft, (bar, here) => {
+    if (here !== index) return bar
+    const kept = (bar.midBarlines ?? []).filter((line) => line.at !== at)
+    const midBarlines = (turnsOn ? [...kept, { at, barline }] : kept).toSorted(
+      (a, b) => a.at - b.at,
+    )
+    return midBarlines.length > 0 ? { ...bar, midBarlines } : withoutMidBarlines(bar)
   })
 }
 

@@ -139,6 +139,7 @@
       "fermatas": "Fermatas",
       "breathMarks": "Breath marks",
       "barlines": "Barlines",
+      "midBarlines": "Barlines inside a bar",
       "repeatEndings": "Repeat endings",
       "repeatJumps": "Repeat jumps",
       "repeatSections": "Repeat sections",
@@ -227,6 +228,8 @@
     "noStaffNotes": "Select bars with notes on the piano staves.",
     "noChordSymbols": "Select bars with chord symbols on a staff.",
     "noChordToName": "Select bars whose notes make a chord.",
+    "barStart": "Select a note or rest inside the bar, after its first beat.",
+    "heldAcross": "Every staff has a note held across this place.",
     "noEmptyEnd": "The song already ends on a bar with music.",
     "noSystemBreaks": "No system breaks here.",
     "noRelativeTempo": "Select a note with Lento, Mosso, Movimento, Riten. or Stretto.",
@@ -267,7 +270,7 @@
     "dynamic": "mf, p dolce, p<f>p, cresc., n<",
     "moveBy": "+2, -1/2, 1.5",
     "interval": "3 · -6 · 3,5 · t2",
-    "bars": "+4, -2, ||, dashed",
+    "bars": "+4, -2, ||, mid||",
     "holds": "fermata, //",
     "clef": "treble, bass, 8va",
     "repeats": "1-4, D.C., %",
@@ -367,6 +370,7 @@
     "toChords": "Copied bars can only be pasted into the chord symbols"
   },
   "barline": {
+    "inside": "{{line}} inside the bar",
     "dashed": "Dashed barline",
     "dotted": "Dotted barline",
     "heavy": "Thick barline",
@@ -1869,6 +1873,7 @@
       "barRepeat": "Bar repeat",
       "multiRest": "Multi-bar rest",
       "tempo": "Tempo change",
+      "barline": "Barline inside the bar",
       "counted": "Number in a passage"
     },
     "placeAt": "Bar {{bar}}, beat {{beat}}",

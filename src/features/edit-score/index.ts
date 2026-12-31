@@ -275,7 +275,7 @@ export {
 export { useRemoveStaff } from './model/use-remove-staff'
 export { useUndoableEdit } from './model/use-undoable-edit'
 export { TempoChangePopover, TempoPopover } from './ui/TempoPopover'
-export { tempoHere } from './model/caret-marks'
+export { midBarlineHere, midBarlineRefusal, tempoHere } from './model/caret-marks'
 export { useClefAt } from './model/use-clef-at'
 export { choosesThing, CHOSEN_MENU, PLACE_MENU, type MenuEntry } from './model/score-menu'
 

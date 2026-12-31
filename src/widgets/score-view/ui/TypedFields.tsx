@@ -33,6 +33,7 @@ import {
   chosenTick,
   markFits,
   markTick,
+  midBarlineRefusal,
   tempoChangeAt,
   useEditorState,
   useScoreEditorContext,
@@ -280,10 +281,14 @@ export function MoveByField({ anchor }: { anchor: HTMLElement | null }) {
 }
 
 export function BarsField({ anchor }: { anchor: HTMLElement | null }) {
-  const { actions } = useScoreEditorContext()
-  const write = (text: string) => {
+  const { actions, store } = useScoreEditorContext()
+  const write = (text: string): boolean | Refusal => {
     const action = typedBars(text)
     if (!action) return false
+    if (action.type === 'midBarline') {
+      const refused = midBarlineRefusal(store.getState())
+      if (refused) return refused
+    }
     actions.dispatch(added(action))
     return true
   }

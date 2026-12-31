@@ -89,6 +89,7 @@ interface Bar {
   readonly meter: Meter
   readonly key: Key
   readonly syncopations: Syncopations
+  readonly lines: readonly Tick[]
 }
 
 interface Draft extends Omit<WrittenNote, 'accidental'> {
@@ -195,6 +196,7 @@ function rests(
       ...(isHidden(rest) ? [rest.startTick + rest.durationTicks] : []),
     ])
     .map((tick) => tick - bar.start)
+    .concat(bar.lines)
     .filter((tick) => tick > span.start && tick < span.end)
   const edges = [...new Set([span.start, ...cuts, span.end])].sort((a, b) => a - b)
   return edges.slice(1).flatMap((end, i) =>
@@ -806,6 +808,7 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
       meter,
       key: placed.key ?? music.key,
       syncopations: layout.syncopations ?? 'simple',
+      lines: (placed.midBarlines ?? []).map(({ at }) => at + from),
     }
     const chords = barChords(notes, bar, tiedOn, echoed)
     const staff = (id: StaffId): ScoreVoice[] => {
