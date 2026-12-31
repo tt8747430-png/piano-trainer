@@ -201,6 +201,7 @@
   const squareAt = (el, corners) =>
     corners.every((corner) => parseFloat(styleOf(el)[`border${corner}Radius`]) === 0)
   for (const el of document.querySelectorAll(PRESSED)) {
+    if (styleOf(el).position === 'absolute') continue
     const next = el.nextElementSibling
     if (
       !next?.matches(PRESSED) ||
