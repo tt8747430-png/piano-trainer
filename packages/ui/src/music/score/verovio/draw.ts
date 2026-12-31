@@ -79,6 +79,7 @@ interface DrawOptions {
   readonly uncrowded?: boolean | undefined
   readonly labels?: StaffLabels | undefined
   readonly gap?: number | undefined
+  readonly spread?: number | undefined
   readonly tempo?: { readonly line: number; readonly size: number } | undefined
   readonly font?: PageSetup['font'] | undefined
   readonly styles?: StyleLayers | undefined
@@ -113,6 +114,7 @@ export async function drawScore(
       scale,
       braced: options.staves.length > 1,
       gap: options.gap,
+      spread: options.spread,
       font: options.font,
       words: options.styles && textScale(pageTextOf(options.styles), 'words'),
       style: options.style,

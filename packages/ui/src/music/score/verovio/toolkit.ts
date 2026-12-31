@@ -182,6 +182,7 @@ export interface EngraveOptions {
   readonly scale: number
   readonly braced?: boolean | undefined
   readonly gap?: number | undefined
+  readonly spread?: number | undefined
   readonly font?: PageSetup['font'] | undefined
   readonly words?: number | undefined
   readonly page?: PageSetup | undefined
@@ -202,6 +203,7 @@ function verovioOptions({
   scale,
   braced = true,
   gap = GAP_SPACES,
+  spread = 1,
   words = 1,
   font = 'Bravura',
   style,
@@ -229,7 +231,7 @@ function verovioOptions({
     unit: 9,
     spacingStaff: Math.round(gap * 2),
     spacingSystem: 4,
-    spacingLinear: CROTCHET_FOUR_SPACES,
+    spacingLinear: CROTCHET_FOUR_SPACES * spread,
     condense: 'auto',
     condenseFirstPage: false,
     lyricSize: LYRIC_SIZE * words,

@@ -9,7 +9,14 @@ import {
   useElementSize,
   type SheetLayout,
 } from '@piano/ui/lib'
-import { fullLayout, staffScale, staffGapOf, stretchLastPast, pageFormat } from '@/entities/piece'
+import {
+  fullLayout,
+  noteSpreadAt,
+  staffScale,
+  staffGapOf,
+  stretchLastPast,
+  pageFormat,
+} from '@/entities/piece'
 import {
   systemLead,
   measureWidths,
@@ -34,6 +41,7 @@ function useSystems({
   room,
   most,
   perSystem,
+  spreadAt,
 }: {
   readonly score: Score
   readonly performance: Performance
@@ -43,10 +51,11 @@ function useSystems({
   readonly room: number
   readonly most: number | undefined
   readonly perSystem: BarsPerSystem | undefined
+  readonly spreadAt: ((bar: number) => number) | undefined
 }): readonly ScoreSystem[] {
   const widths = useMemo(
-    () => measureWidths(score, scale, chordSymbols, staffNames),
-    [score, scale, chordSymbols, staffNames],
+    () => measureWidths(score, scale, chordSymbols, staffNames, spreadAt),
+    [score, scale, chordSymbols, staffNames, spreadAt],
   )
   return useMemo(
     () =>
@@ -100,6 +109,8 @@ export function SheetSystems({
   const inner = reflowed ? seen : pages ? pageRoom(pageFormat(layout)).width : width
   const room = inner > 0 ? inner / scale - systemLead(score) : Infinity
   const most = reflowed && !onSide ? PHONE_PAGE_MOST : undefined
+  const pageSpread = useMemo(() => noteSpreadAt(layout), [layout])
+  const spreadAt = pages ? pageSpread : undefined
   const systems = useSystems({
     score,
     performance,
@@ -109,6 +120,7 @@ export function SheetSystems({
     room,
     most,
     perSystem: reflowed || onSide ? undefined : fullLayout(layout).barsPerSystem,
+    spreadAt,
   }).slice(0, shown)
 
   const playingBar = performance.beatGroups[at?.current ?? 0]?.bar
@@ -134,6 +146,7 @@ export function SheetSystems({
         fill={inner > 0 ? inner : undefined}
         stretchLastPast={stretchLastPast(layout)}
         gap={gap}
+        spread={spreadAt?.(each.first) ?? 1}
       />
     )
   }

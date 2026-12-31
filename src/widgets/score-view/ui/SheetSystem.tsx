@@ -19,6 +19,7 @@ export const SheetSystem = memo(function SheetLine({
   fill,
   stretchLastPast,
   gap,
+  spread,
 }: {
   system: ScoreSystem
   at: PlayheadAt | undefined
@@ -30,6 +31,7 @@ export const SheetSystem = memo(function SheetLine({
   fill: number | undefined
   stretchLastPast: number
   gap: number
+  spread: number
 }) {
   const sheet = usePlayedSheet()
   const { performance, loop, washed, weak, systemNames } = sheet
@@ -55,6 +57,7 @@ export const SheetSystem = memo(function SheetLine({
         fill={fill}
         stretchLastPast={stretchLastPast}
         gap={gap}
+        spread={spread}
         labelRow={labels}
         marks={(layout) => sheetMarks(layout, system.first, { loop, washed, weak })}
         playhead={at && sheetPlayhead(performance, line, loop, at)}

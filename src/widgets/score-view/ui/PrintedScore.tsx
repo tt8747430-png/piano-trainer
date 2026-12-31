@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react'
 import {
   fullLayout,
   pageFormat,
+  noteSpreadAt,
   staffGapOf,
   staffScale,
   stretchLastPast,
@@ -67,15 +68,16 @@ export function PrintedScore({
   const scale = PRINT_SCALE * staffScale(format)
   const gap = staffGapOf(format, chordSymbols)
   const { barsPerSystem: perSystem } = fullLayout(format)
+  const spreadAt = useMemo(() => noteSpreadAt(format), [format])
   const row = labelRow(chordSymbols && performance.chords.length > 0, scale, true)
   const systems = useMemo(() => {
-    const widths = measureWidths(score, scale, chordSymbols, labels)
+    const widths = measureWidths(score, scale, chordSymbols, labels, spreadAt)
     return scoreSystems(score, performance, {
       room: line / scale - systemLead(score),
       widths,
       perSystem,
     })
-  }, [score, performance, line, scale, chordSymbols, labels, perSystem])
+  }, [score, performance, line, scale, chordSymbols, labels, perSystem, spreadAt])
   const engraved = useRef(new Set<number>())
   const told = useRef(false)
   const onEngraved = useCallback(
@@ -116,6 +118,7 @@ export function PrintedScore({
               score={each.score}
               scale={scale}
               gap={gap}
+              spread={spreadAt(each.first)}
               fingers={view.fingers === true}
               names={view.names === true}
               staves={staves}

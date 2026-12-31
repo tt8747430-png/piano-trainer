@@ -69,6 +69,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
   draw,
   scale,
   gap,
+  spread,
   stretchLastPast,
   chordRow,
   chordSymbols,
@@ -86,6 +87,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
   draw: 'near' | 'now'
   scale: number
   gap: number
+  spread: number
   stretchLastPast: number
   chordRow: boolean
   chordSymbols: boolean
@@ -155,6 +157,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
         staves={staves}
         selected={chosenOnLine(chosen, system)}
         gap={gap}
+        spread={spread}
         labelRow={row}
         labelSize={labelSize}
         fill={!across && width > 0 ? width : undefined}

@@ -9,6 +9,7 @@ import {
   pianoNameOf,
   usePrintedNames,
   useStaffNames,
+  noteSpreadAt,
   staffGapOf,
   stretchLastPast,
   sheetHeader,
@@ -119,9 +120,14 @@ export function ScoreSheet({
   const leastZoom = touchRoom
     ? Math.min(MOST_TOUCH_ZOOM, TOUCH_SPACE / (sized * SPACE_PX))
     : undefined
+  const spreadAt = useMemo(() => noteSpreadAt(draft.layouts.score), [draft.layouts.score])
+  const drawnSpread = view === 'page' ? spreadAt : undefined
   const widths = useMemo(
-    () => (whole ? measureWidths({ ...whole, staves: drawn }, sized, chordSymbols, labels) : []),
-    [whole, drawn, sized, chordSymbols, labels],
+    () =>
+      whole
+        ? measureWidths({ ...whole, staves: drawn }, sized, chordSymbols, labels, drawnSpread)
+        : [],
+    [whole, drawn, sized, chordSymbols, labels, drawnSpread],
   )
   const lead = whole ? systemLead(whole) : 0
   const { barsPerSystem: perSystem } = fullLayout(draft.layouts.score)
@@ -148,12 +154,12 @@ export function ScoreSheet({
       const scale = PRINT_SCALE * staffScale(draft.layouts.score)
       const lines = systemsOf(draft, {
         room: pageRoom(pageFormat(draft.layouts.score)).width / scale - systemLead(whole),
-        widths: measureWidths({ ...whole, staves: drawn }, scale, chordSymbols, labels),
+        widths: measureWidths({ ...whole, staves: drawn }, scale, chordSymbols, labels, spreadAt),
         perSystem,
       })
       return lines.flatMap(({ bars }) => bars[0]?.index ?? [])
     })
-  }, [onPage, whole, draft, drawn, chordSymbols, labels, perSystem])
+  }, [onPage, whole, draft, drawn, chordSymbols, labels, perSystem, spreadAt])
   const chordRow =
     chordSymbols &&
     (field?.kind === 'chord' ||
@@ -193,6 +199,7 @@ export function ScoreSheet({
       draw={holds(sheets[sheets.indexOf(sheet) - 1]) ? 'now' : 'near'}
       scale={sized}
       gap={across ? gap * PANORAMA_STAFF_SPACE : gap}
+      spread={drawnSpread?.(sheet.system.bars[0]?.index ?? 0) ?? 1}
       stretchLastPast={stretchLastPast(draft.layouts.score)}
       chordRow={chordRow}
       chordSymbols={chordSymbols}

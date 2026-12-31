@@ -691,6 +691,14 @@ const chordsBetween = (layout: LayoutFormat | undefined, chordsShown: boolean): 
 export const staffGapOf = (layout: LayoutFormat | undefined, chordsShown: boolean): number =>
   fullLayout(layout).staffSpace + (chordsBetween(layout, chordsShown) ? CHORDS_BETWEEN_ROOM : 0)
 
+const FULL_SPREAD = 0.5
+
+export const noteSpreadAt = (layout: LayoutFormat | undefined): ((bar: number) => number) => {
+  const { noteSpacing } = fullLayout(layout)
+  const { min, max } = NOTE_SPACING
+  return () => FULL_SPREAD + (noteSpacing - min) / (max - min)
+}
+
 const within = (range: { readonly min: number; readonly max: number }) =>
   v.pipe(v.number(), v.minValue(range.min), v.maxValue(range.max))
 

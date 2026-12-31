@@ -49,6 +49,7 @@ export function EngravedScore({
   stretchLastPast,
   uncrowded,
   gap,
+  spread,
   labelRow,
   labelSize = 1,
   bars,
@@ -59,6 +60,7 @@ export function EngravedScore({
   marks?: ((layout: ScoreLayout) => readonly ScoreMark[]) | undefined
   playhead?: ScorePlayhead | undefined
   gap?: number | undefined
+  spread?: number | undefined
   labelRow?: number | undefined
   labelSize?: number | undefined
   bars?: SkeletonBars | undefined
@@ -141,6 +143,7 @@ export function EngravedScore({
         stretchLastPast,
         uncrowded,
         gap,
+        spread,
         tempo:
           labelRow === undefined
             ? undefined
@@ -176,6 +179,7 @@ export function EngravedScore({
     stretchLastPast,
     uncrowded,
     gap,
+    spread,
     labelRow,
     tempoPx,
     styles,
