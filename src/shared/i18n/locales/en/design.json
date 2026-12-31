@@ -137,8 +137,8 @@
     "PlayerBar": "The top bar of a player: the way out, the song’s name with its menu, the playback buttons, then whatever stands after them.",
     "ItemPicture": "The one picture that stands for a thing: its icon, a word, a sign, its first notes, its chords or its songs. In a row, on a card or across a page.",
     "ChordSymbol": "A chord’s name as printed music sets it: the figures raised, the bass after a slash.",
-    "Button": "The main action of a screen in blue, the ones beside it outlined or quieter. With words, or with its icon alone.",
-    "PlayButton": "Plays, and turns into Stop or Pause while it sounds. Yellow with its word or as the main one, quiet as a small icon.",
+    "Button": "What makes or completes something in blue, any other act outlined or quieter. An action has one colour on every page. With words, or with its icon alone.",
+    "PlayButton": "Starts practice or sound, and turns into Stop or Pause while it plays. Yellow with its word or as the main one, quiet as a small icon.",
     "Choice": "All options in view, with its own label if you want it: beside the options where there is room, above them where there isn’t. It picks segments, chips or rows by their number and length, or takes the look you give it: tiles and colours too.",
     "Picker": "One option in view, the rest in a menu. An option that can’t be chosen stays in the menu and says why.",
     "Switch": "Turns a setting on or off at once.",
@@ -235,7 +235,7 @@
     "FilterRow": "The filters of a list: what is on, how many items it hides, and how to clear it.",
     "MusicSign": "Any printed sign in the music font: a clef, a key, a time signature, a tuplet or a note. Beside them, the app’s own icons for what the common set doesn’t have.",
     "Ribbon": "Many tools in tabs, on one line, each with its name. A group that runs out of room folds into a menu. Unpinned, only the tabs stay, and pressing one drops its tools over the page. Attached, it stands under the page’s bar at full width.",
-    "TileGrid": "Keys of one kind in a tray: each is a tile with its own corners, and the chosen one is filled blue. The tray sets the columns; the tiles do the rest.",
+    "TileGrid": "Keys of one kind in a tray: each is a tile with its own corners, and the chosen one is filled with ink. The tray sets the columns; the tiles do the rest.",
     "ScoreText": "One line of words on the score: a title, a subtitle, a credit or the text after the last bar. In the editor it is typed in place.",
     "NoteRoll": "Notes as bars of colour, one colour for each hand. For a pattern or a recording. It can play from a bar and move the point where the hands divide."
   },
@@ -630,11 +630,11 @@
   "meanings": {
     "acts": {
       "title": "Blue acts",
-      "use": "The main button, links, what is chosen."
+      "use": "New, Save, Publish, Next, and links."
     },
     "plays": {
       "title": "Yellow plays",
-      "use": "Play, and the music as it moves."
+      "use": "Start, Play, and the music as it moves."
     },
     "learned": {
       "title": "Green is learned",
@@ -707,7 +707,7 @@
       "hover": "One step of colour, at once. Only with a mouse.",
       "focus": "A ring outside the control, for the keyboard.",
       "pressed": "The button goes down like a key.",
-      "chosen": "A solid blue fill. In a list or a menu, a light blue row.",
+      "chosen": "A solid ink fill, grey at night. In a list or a menu, a grey row.",
       "disabled": "Grey and flat. Say nearby why it can’t be used.",
       "waiting": "A spinner in the button, after a short delay."
     }
@@ -776,15 +776,15 @@
     },
     "acts": {
       "title": "Blue acts",
-      "use": "The main button of a screen."
+      "use": "New, Save, Publish, Next: what makes or completes something."
     },
     "plays": {
       "title": "Yellow plays",
-      "use": "Play, and the music as it moves."
+      "use": "Start, Play, and the music as it moves."
     },
     "chosen": {
       "title": "Chosen",
-      "use": "What is picked, a solid fill, or a light row with a tick in a list."
+      "use": "What is picked: a solid ink fill, or a grey row with a tick in a list."
     },
     "link": {
       "title": "Link",
@@ -897,8 +897,8 @@
     "title": "In a page’s title"
   },
   "when": {
-    "Button": "Anything that acts or opens, but doesn’t sound.",
-    "PlayButton": "Anything that makes sound.",
+    "Button": "Anything that acts or opens, but doesn’t sound or start practice.",
+    "PlayButton": "Anything that makes sound or starts practice: Start, Continue, Retry.",
     "FavouriteButton": "A piece the learner can keep in Favourites.",
     "AddItemDialog": "Adding one more item at the end of a list.",
     "Choice": "A few options worth comparing at a glance.",
