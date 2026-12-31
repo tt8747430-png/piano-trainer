@@ -106,7 +106,7 @@ export function performanceMidi(
   const tempo = checkedTempo(options.tempo)
   const click = beatIsDotted(performance.meter) ? 1.5 : 1
   const marked = performance.timing ?? performance.notes
-  const steps = tempoSteps(marked, performance.bars[0]?.tempo)
+  const steps = tempoSteps(marked, performance.bars)
   const first = tempo * (steps[0]?.factor ?? 1) * click
   const lead = Math.round(((options.lead ?? 0) * first * MIDI_DIVISION) / 60)
   const fileTick = (tick: Tick) =>

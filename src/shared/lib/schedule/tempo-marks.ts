@@ -36,6 +36,11 @@ type Marked = readonly {
   readonly tempo?: number
 }[]
 
+type Bars = readonly { readonly startTick: Tick; readonly tempo?: number | undefined }[]
+
+const lastHead = (start: Tick, end: Tick, bars: Bars): Tick =>
+  Math.max(start, bars.findLast((bar) => bar.startTick < end)?.startTick ?? start)
+
 const FERMATA: Readonly<Record<Fermata, number>> = playback.fermatas
 
 interface TempoChange {
@@ -56,10 +61,11 @@ function heldTogether(changes: readonly TempoChange[]): TempoChange[] {
 
 function tempoChanges(
   notes: Marked,
-  written: number | undefined,
+  bars: Bars,
   easings: readonly Easing[] = [],
   live: readonly Easing[] = [],
 ): TempoChange[] {
+  const written = bars[0]?.tempo
   const followed = live.map(({ tick, until, target }): TempoChange => ({
     tick,
     kind: 'live',
@@ -98,13 +104,15 @@ function tempoChanges(
       else if (expression === 'tempo-primo' || expression === 'tempo-i')
         changes.push({ tick: n.startTick, kind: 'first', target: 1 })
       const fermata = fermataOf(n.marks?.articulations)
-      if (fermata && n.durationTicks)
+      if (fermata && n.durationTicks) {
+        const until = n.startTick + n.durationTicks
         changes.push({
-          tick: n.startTick,
+          tick: lastHead(n.startTick, until, bars),
           kind: 'pause',
           target: 1 / (n.marks?.fermataHold ?? FERMATA[fermata]),
-          until: n.startTick + n.durationTicks,
+          until,
         })
+      }
       return changes
     })
     .filter(
@@ -151,11 +159,11 @@ const stepFactor = (changes: readonly TempoChange[], step: number): number =>
 
 export function tempoWarp(
   notes: Marked,
-  written?: number,
+  bars: Bars = [],
   easings: readonly Easing[] = [],
   live: readonly Easing[] = [],
 ): (tick: Tick) => number {
-  const changes = tempoChanges(notes, written, easings, live)
+  const changes = tempoChanges(notes, bars, easings, live)
   if (changes.length === 0) return (tick) => tick
   const sums = [0]
   return (tick) => {
@@ -173,12 +181,12 @@ interface TempoStep {
   readonly factor: number
 }
 
-export function tempoSteps(notes: Marked, written?: number): TempoStep[] {
-  const changes = tempoChanges(notes, written)
-  const last = changes.at(-1)
-  if (!last) return [{ tick: 0, factor: 1 }]
+export function tempoSteps(notes: Marked, bars: Bars): TempoStep[] {
+  const changes = tempoChanges(notes, bars)
+  if (changes.length === 0) return [{ tick: 0, factor: 1 }]
+  const settled = Math.max(...changes.map(({ tick, until }) => until ?? tick + CHANGE_TICKS))
   const steps: TempoStep[] = []
-  for (let step = 0; step * STEP <= last.tick + CHANGE_TICKS; step += 1) {
+  for (let step = 0; step * STEP <= settled; step += 1) {
     const factor = stepFactor(changes, step)
     if (factor !== steps.at(-1)?.factor) steps.push({ tick: step * STEP, factor })
   }

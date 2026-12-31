@@ -219,7 +219,7 @@ function placer(performance: Performance, { tempo, swing, rubato = 'meccanico' }
   const swung = placement(performance, swing, checkedTempo(tempo))
   const warp = tempoWarp(
     performance.timing ?? performance.notes,
-    performance.bars[0]?.tempo,
+    performance.bars,
     rubatoEasings(performance, rubato),
     (performance.liveTempo ?? []).map(({ tick, until, factor }) => ({
       tick,
