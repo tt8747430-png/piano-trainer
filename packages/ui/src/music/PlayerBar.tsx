@@ -15,10 +15,11 @@ interface BarProps {
   song: ComponentProps<typeof PlayerTitle> | undefined
   before: ReactNode
   transport: ComponentProps<typeof PlayerTransport> | undefined
+  tools: ReactNode
   children: ReactNode
 }
 
-function LaptopBar({ label, onLeave, song, before, transport, children }: BarProps) {
+function LaptopBar({ label, onLeave, song, before, transport, children }: Omit<BarProps, 'tools'>) {
   const wayOut = useWayBack({ close: true, onClick: onLeave })
   return (
     <header
@@ -35,9 +36,11 @@ function LaptopBar({ label, onLeave, song, before, transport, children }: BarPro
   )
 }
 
-const SIDE = 'flex min-w-0 flex-auto items-center min-[27.5rem]:basis-0 min-[27.5rem]:gap-1'
+const SIDE = 'flex min-w-0 items-center min-[27.5rem]:gap-1'
+const AROUND_THE_MIDDLE = 'flex-auto min-[27.5rem]:basis-0'
 
-function PhoneBar({ label, onLeave, song, before, transport, children }: BarProps) {
+function PhoneBar({ label, onLeave, song, before, transport, tools, children }: BarProps) {
+  const side = cn(SIDE, tools ? 'shrink-0' : AROUND_THE_MIDDLE)
   const embedded = useEmbeddedPage()
   const wayBack = useWayBack({ onClick: onLeave })
   useStatusBar(embedded ? null : 'bar')
@@ -52,13 +55,14 @@ function PhoneBar({ label, onLeave, song, before, transport, children }: BarProp
         )}
       >
         <div className="flex h-16 items-center gap-2 small-phone:gap-1">
-          <div className={SIDE}>
+          <div className={side}>
             <Button {...wayBack} />
             {song ? <PlayerTitle {...song} /> : null}
             {before}
           </div>
           {transport ? <PlayerTransport {...transport} options={null} /> : null}
-          <div className={cn(SIDE, 'justify-end')}>
+          {tools ? <div className="min-w-0 flex-1">{tools}</div> : null}
+          <div className={cn(side, 'justify-end')}>
             {transport?.options}
             {children}
           </div>
@@ -78,6 +82,7 @@ export function PlayerBar({
   song,
   before,
   transport,
+  tools,
   children,
   label,
 }: Partial<BarProps> & { label: string; form: PlayerBarForm }) {
@@ -85,7 +90,7 @@ export function PlayerBar({
   return (
     <PlayerBarFormContext value={form}>
       <ButtonPlaceContext value={PLACES[form]}>
-        <Bar {...{ label, onLeave, song, before, transport }}>{children}</Bar>
+        <Bar {...{ label, onLeave, song, before, transport, tools }}>{children}</Bar>
       </ButtonPlaceContext>
     </PlayerBarFormContext>
   )

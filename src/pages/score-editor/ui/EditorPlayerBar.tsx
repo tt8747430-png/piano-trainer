@@ -11,7 +11,7 @@ import {
   Search,
   Volume2,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   useCommandSearch,
@@ -60,11 +60,13 @@ export function EditorPlayerBar({
   own,
   draft,
   song,
+  tools,
 }: {
   played: Piece | undefined
   own: boolean
   draft?: EditorDraft | undefined
   song: EditorSong
+  tools: ReactNode
 }) {
   const { t } = useTranslation(['player', 'songs', 'editor', 'common', 'piece'])
   const barForm = useSongPlayerBarForm()
@@ -256,6 +258,7 @@ export function EditorPlayerBar({
         record={recordControl}
         popped={popped}
         onPopped={setPopped}
+        tools={tools}
         phone={{
           saveState:
             own && learner !== 'unknown'

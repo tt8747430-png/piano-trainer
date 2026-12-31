@@ -121,5 +121,5 @@ function ExampleScore({
       back,
     )
   })
-  return <ScoreEditor target={target} bar={<ExampleBar />} />
+  return <ScoreEditor target={target} bar={(tools) => <ExampleBar tools={tools} />} />
 }

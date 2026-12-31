@@ -52,6 +52,7 @@ export function SongPlayerBar({
   record,
   microphone,
   popped,
+  tools,
   onPopped,
   phone: { view, audio, ...menuRows },
 }: {
@@ -73,6 +74,7 @@ export function SongPlayerBar({
   record?: PlayerBarRecord | undefined
   microphone?: MicrophoneInput | undefined
   popped: Popped | null
+  tools?: ReactNode
   onPopped: (popped: Popped | null) => void
   phone: SongPhoneMenu
 }) {
@@ -245,6 +247,7 @@ export function SongPlayerBar({
             </>
           }
           transport={{ playback: transport, options }}
+          tools={tools}
         >
           {tablet ? modes : null}
           <SongMenu

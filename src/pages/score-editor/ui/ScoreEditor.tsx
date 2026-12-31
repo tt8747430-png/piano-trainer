@@ -80,7 +80,7 @@ export function ScoreEditor({
   target: EditorTarget
   opening?: EditorOpening
   draft?: EditorDraft
-  bar?: ReactNode
+  bar?: ((tools: ReactNode) => ReactNode) | undefined
 }) {
   const panels = useOpenPanels()
   const settings = useSettingsStoreApi()
@@ -108,7 +108,7 @@ function EditorScreen({
   panels,
 }: {
   draft?: EditorDraft | undefined
-  bar?: ReactNode
+  bar?: ((tools: ReactNode) => ReactNode) | undefined
   own: Piece | undefined
   played: Piece | undefined
   panels: OpenPanels
@@ -151,21 +151,30 @@ function EditorScreen({
   const viewed = useEditorMusicView()
   const following = useSettings((state) => selectScoreView(state).followPlayhead)
   const chords = viewed.shown !== 'sheet'
+  const barTools = sideways ? <PhoneEditBar place="inBar" /> : null
   return (
     <>
       <CanvasZoomHost value={laptop ? setZoom : null}>
         <div inert={editor.takes.open} className={cn(SCORE_SCREEN, SCORE_FOOT)}>
           <div {...AREA_HOOK.on('bar')} className="z-dock">
-            {bar ?? (
-              <EditorPlayerBar played={played} own={own !== undefined} draft={draft} song={song} />
+            {bar ? (
+              bar(barTools)
+            ) : (
+              <EditorPlayerBar
+                played={played}
+                own={own !== undefined}
+                draft={draft}
+                song={song}
+                tools={barTools}
+              />
             )}
             {laptop ? (
               <EditorToolbar
                 onExport={played ? () => setExporting(true) : undefined}
                 onPrint={() => setPrinting(true)}
               />
-            ) : (
-              <PhoneEditBar place={sideways ? 'inBar' : 'row'} />
+            ) : sideways ? null : (
+              <PhoneEditBar place="row" />
             )}
           </div>
           <PlayerArea area="status">
@@ -313,7 +322,7 @@ function OverTheSheet() {
 const EDIT_BAR = {
   row: 'z-under-dock bg-card px-3 small-phone:px-0',
   inBar:
-    'z-bar -mt-15 mr-[7.75rem] ml-auto w-[calc(100vw-28.75rem)] max-w-96 scroll-edges-x scroll-edges-inverse overflow-x-auto overscroll-x-contain scrollbar-none *:min-w-10!',
+    'scroll-edges-x scroll-edges-inverse overflow-x-auto overscroll-x-contain scrollbar-none *:min-w-10!',
 } as const
 
 function PhoneEditBar({ place }: { place: keyof typeof EDIT_BAR }) {
