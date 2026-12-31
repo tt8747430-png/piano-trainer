@@ -15,12 +15,10 @@ export function PlayerTitle({
 }) {
   const words = (
     <span className="flex min-w-0 flex-col">
-      <span className="line-clamp-2 text-lg/5 font-semibold @max-6xl/bar:text-base/5">
+      <span className="line-clamp-2 text-lg/5 wrap-break-word font-semibold @max-6xl/bar:text-base/5">
         {unbroken(title)}
       </span>
-      {detail ? (
-        <span className="text-sm/4 whitespace-nowrap text-inverse-muted">{detail}</span>
-      ) : null}
+      {detail ? <span className="truncate text-sm/4 text-inverse-muted">{detail}</span> : null}
     </span>
   )
   if (!menu) return <div className="flex max-w-fit min-w-0 flex-1 items-center">{words}</div>
