@@ -131,6 +131,7 @@
   --muted: var(--p-ink-100);
   --muted-foreground: var(--p-ink-600);
   --chosen: var(--p-ink-200);
+  --chosen-solid: var(--p-ink-950);
   --link: var(--p-blue-600);
   --tint-orange: var(--p-orange-100);
   --tint-yellow: var(--p-yellow-100);
@@ -219,6 +220,7 @@
     --muted: var(--p-ink-800);
     --muted-foreground: var(--p-ink-400);
     --chosen: var(--p-ink-750);
+    --chosen-solid: var(--p-ink-600);
     --link: var(--p-blue-300);
     --success: var(--p-green-400);
     --warning: var(--p-orange-400);
@@ -279,6 +281,7 @@
   @media screen {
     [data-theme='dark'] {
       --muted-foreground: var(--p-ink-200);
+      --chosen-solid: var(--p-ink-700);
       --border: var(--p-ink-500);
       --layer-edge: var(--border);
       --input: var(--p-ink-300);

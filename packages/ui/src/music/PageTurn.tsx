@@ -13,27 +13,20 @@ export function PageTurn({
   children: ReactNode
 }) {
   const { t } = useTranslation('music')
-  const follow = use(PageFollowContext)
+  const following = use(PageFollowContext)
   const layer = useRef<HTMLDivElement>(null)
-  const slip = useRef<HTMLDivElement>(null)
-  const paper = useRef<HTMLDivElement>(null)
+  const strip = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const [turner, setTurner] = useState<PageTurner | null>(null)
 
   useEffect(() => {
     const element = view.current
-    if (!element || !layer.current || !slip.current) return
-    if (!paper.current || !stage.current) return
+    if (!element || !layer.current || !strip.current || !stage.current) return
     const made = createPageTurner(
       element,
-      {
-        layer: layer.current,
-        slip: slip.current,
-        paper: paper.current,
-        stage: stage.current,
-      },
+      { layer: layer.current, strip: strip.current, stage: stage.current },
+      following,
       move,
-      follow,
     )
     setTurner(made)
     element.addEventListener('wheel', made.clear, { passive: true })
@@ -45,7 +38,7 @@ export function PageTurn({
       window.removeEventListener('resize', made.clear)
       made.clear()
     }
-  }, [move, view, follow])
+  }, [move, view, following])
 
   return (
     <PageTurnContext value={turner}>
@@ -58,14 +51,14 @@ export function PageTurn({
         data-slot="page-turn"
         className="pointer-events-none fixed z-under-dock overflow-clip"
       >
-        <div ref={slip} className="group/slip absolute left-0 overflow-clip">
-          <div ref={paper} className="absolute inset-0 bg-card text-foreground">
-            <div ref={stage} />
-            <span className="absolute top-2 right-3 rounded-control bg-play px-2 py-1 text-sm font-medium text-play-foreground">
-              {t('sheet.follow.next')}
-            </span>
-          </div>
-          <div className="absolute right-0 bottom-0 bg-play group-data-[at=above]/slip:h-1 group-data-[at=above]/slip:w-full group-data-[at=start]/slip:h-full group-data-[at=start]/slip:w-1" />
+        <div
+          ref={strip}
+          className="absolute inset-x-0 overflow-clip bg-card text-foreground data-[at=foot]:bottom-0 data-[at=foot]:line-t data-[at=head]:top-0 data-[at=head]:line-b"
+        >
+          <div ref={stage} />
+          <span className="absolute top-2 right-3 rounded-control bg-muted px-2 py-1 text-sm font-medium text-foreground">
+            {t('sheet.follow.next')}
+          </span>
         </div>
       </div>
     </PageTurnContext>

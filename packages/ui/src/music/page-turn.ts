@@ -16,15 +16,33 @@ const inSight = (line: Span, view: Span) =>
 const mostlyInSight = (line: Span, view: Span) =>
   Math.min(line.bottom, view.bottom) - Math.max(line.top, view.top) > (line.bottom - line.top) / 2
 
-export const PEEK_FROM = 0.55
-export const PEEK_WIDTH = 0.45
+const LARGEST = 0.6
+const SMALLEST = 0.35
+export const STRIP_PAD = 8
 
-export type PeekPlace = 'above' | 'start'
+export type StripPlace = 'foot' | 'head'
 
-type Ahead =
-  | { readonly kind: 'stay' }
-  | { readonly kind: 'scroll'; readonly by: number }
-  | { readonly kind: 'peek'; readonly by: number; readonly at: PeekPlace }
+interface NextLineStrip {
+  readonly at: StripPlace
+  readonly scale: number
+}
+
+interface Ahead {
+  readonly by: number
+  readonly strip: NextLineStrip | null
+}
+
+function stripBeside(here: Span, tall: number, view: Span): NextLineStrip | null {
+  const rooms = [
+    { at: 'foot', room: view.bottom - here.bottom },
+    { at: 'head', room: here.top - view.top },
+  ] as const
+  for (const { at, room } of rooms) {
+    const scale = Math.min(LARGEST, (room - 2 * STRIP_PAD) / tall)
+    if (scale >= SMALLEST) return { at, scale }
+  }
+  return null
+}
 
 export function aheadOf({
   here,
@@ -37,27 +55,30 @@ export function aheadOf({
   readonly view: Span
   readonly room: { readonly up: number; readonly down: number }
 }): Ahead {
-  if (inSight(next, view) || !mostlyInSight(here, view)) return { kind: 'stay' }
-  const within = (by: number) => Math.max(-room.up, Math.min(room.down, by))
-  const moved = (line: Span, by: number) =>
-    inSight({ top: line.top - by, bottom: line.bottom - by }, view)
-  const first = next.top < here.top ? next : here
-  const both = within(first.top - view.top - TURN_ROOM)
-  if (moved(here, both) && moved(next, both)) return { kind: 'scroll', by: both }
-  const turned = within(next.top - view.top - TURN_ROOM)
-  if (!moved(next, turned)) return { kind: 'stay' }
-  const fitsAbove = next.bottom - turned + TURN_ROOM <= here.top
-  return { kind: 'peek', by: turned, at: fitsAbove ? 'above' : 'start' }
+  if (inSight(next, view) || !mostlyInSight(here, view)) return { by: 0, strip: null }
+  const moved = (line: Span, by: number): Span => ({ top: line.top - by, bottom: line.bottom - by })
+  const toTop = (line: Span) =>
+    Math.max(-room.up, Math.min(room.down, line.top - view.top - TURN_ROOM))
+  const both = toTop(next.top < here.top ? next : here)
+  if (inSight(moved(here, both), view) && inSight(moved(next, both), view))
+    return { by: both, strip: null }
+  const alone = toTop(here)
+  const by = Math.abs(alone) > HAIR && inSight(moved(here, alone), view) ? alone : 0
+  return { by, strip: stripBeside(moved(here, by), next.bottom - next.top, view) }
 }
 
 export interface PageTurner {
   readonly open: (line: HTMLElement) => boolean
   readonly prepare: (line: HTMLElement, next: HTMLElement) => void
-  readonly pass: (share: number) => void
   readonly clear: () => void
 }
 
-export const PageFollowContext = createContext<PageFollow>('turn')
+export interface PageFollowing {
+  readonly follow: PageFollow
+  readonly nextLine: boolean
+}
+
+export const PageFollowContext = createContext<PageFollowing>({ follow: 'turn', nextLine: true })
 
 export const PageTurnContext = createContext<PageTurner | null>(null)
 

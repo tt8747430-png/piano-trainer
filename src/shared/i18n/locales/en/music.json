@@ -243,8 +243,16 @@
     "pick": "Show and play {{chord}}",
     "follow": {
       "label": "While playing",
-      "turn": "Turn pages",
-      "scroll": "Scroll",
+      "turn": "Page by page",
+      "scroll": "Line by line",
+      "still": "Don’t move",
+      "says": {
+        "turn": "The score stays still, then moves on at the last line you can see",
+        "scroll": "The line you’re playing is always at the top",
+        "still": "You scroll the score yourself"
+      },
+      "nextLine": "Show the next line",
+      "nextLineSays": "A small copy when the next line is out of sight",
       "next": "Next"
     },
     "layout": {

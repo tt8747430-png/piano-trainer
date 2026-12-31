@@ -9,6 +9,7 @@ type HookedSlot =
   | 'page-canvas'
   | 'score-scroller'
   | 'score'
+  | 'line-labels'
   | 'caret'
   | 'caret-place'
   | 'magic-margin'

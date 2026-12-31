@@ -56,7 +56,7 @@ it('moves the page so that the next line follows the one that begins, and covers
 })
 
 it('adds no styles to the page with the picture of the next line, which would restyle it all', async () => {
-  const screen = await render(<Sheet height={130} />)
+  const screen = await render(<Sheet height={180} />)
   const view = screen.getByTestId('view').element()
   const [first, second] = [...elementsIn(view, SLOT_HOOK.is('sheet-system'), HTMLElement)]
   if (!first || !second) throw new Error('no lines')
@@ -68,7 +68,6 @@ it('adds no styles to the page with the picture of the next line, which would re
   const styles = document.styleSheets.length
 
   turner?.prepare(first, second)
-  turner?.pass(0.7)
   const sign = elementIn(view, '[data-slot="page-turn"] text', SVGElement)
   if (!sign) throw new Error('no picture')
   expect(document.styleSheets.length).toBe(styles)
@@ -77,7 +76,7 @@ it('adds no styles to the page with the picture of the next line, which would re
 
 it('scrolls the line being played to the top, with no page turn, when that is chosen', async () => {
   const screen = await render(
-    <PageFollowContext value="scroll">
+    <PageFollowContext value={{ follow: 'scroll', nextLine: false }}>
       <Sheet />
     </PageFollowContext>,
   )
@@ -99,28 +98,30 @@ it('scrolls the line being played to the top, with no page turn, when that is ch
   await expect.poll(() => Math.round(top(third)), { timeout: 3000 }).toBe(12)
 })
 
-it('shows the start of the next line over what was played, where only one line fits', async () => {
-  const screen = await render(<Sheet height={130} />)
+it('shows a small copy of the next line under the one being played, where only one line fits', async () => {
+  const screen = await render(<Sheet height={180} />)
   const view = screen.getByTestId('view').element()
   const [first, second] = [...elementsIn(view, SLOT_HOOK.is('sheet-system'), HTMLElement)]
   const layer = elementIn(view, '[data-slot="page-turn"]', HTMLElement)
-  const slip = elementIn(view, '[data-slot="page-turn"] > div', HTMLElement)
-  if (!first || !second || !layer || !slip) throw new Error('no lines')
+  const strip = elementIn(view, '[data-slot="page-turn"] > div', HTMLElement)
+  if (!first || !second || !layer || !strip) throw new Error('no lines')
   await expect.poll(() => turner).not.toBeNull()
 
   turner?.open(first)
   turner?.prepare(first, second)
-  turner?.pass(0.3)
-  expect(layer.hidden).toBe(true)
-  turner?.pass(0.7)
   expect(layer.hidden).toBe(false)
-  expect(slip.textContent).toContain('Line 2')
-  const line = first.getBoundingClientRect()
+  expect(strip.textContent).toContain('Line 2')
+  turner?.open(first)
+  expect(layer.hidden).toBe(false)
   await expect
-    .poll(() => slip.getBoundingClientRect().right)
-    .toBeLessThan(line.left + 0.6 * line.width)
+    .poll(() => strip.getBoundingClientRect().top)
+    .toBeGreaterThanOrEqual(first.getBoundingClientRect().bottom)
 
   turner?.open(second)
   expect(layer.hidden).toBe(true)
-  expect(second.getBoundingClientRect().top - view.getBoundingClientRect().top).toBe(12)
+  await expect
+    .poll(() => Math.round(second.getBoundingClientRect().top - view.getBoundingClientRect().top), {
+      timeout: 3000,
+    })
+    .toBe(12)
 })

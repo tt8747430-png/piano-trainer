@@ -447,6 +447,7 @@ function scoreViewSettings(value: unknown): ScoreViewSettings {
       | 'hearChord'
       | 'hearFixed'
       | 'followPlayhead'
+      | 'nextLine'
       | 'noteColours'
       | 'shapeNotes'
       | 'voiceColours',
@@ -457,6 +458,7 @@ function scoreViewSettings(value: unknown): ScoreViewSettings {
       ? saved.phoneLayout
       : DEFAULT_SCORE_VIEW.phoneLayout,
     pageFollow: isPageFollow(saved.pageFollow) ? saved.pageFollow : DEFAULT_SCORE_VIEW.pageFollow,
+    nextLine: switched('nextLine'),
     music: isMusicView(saved.music) ? saved.music : DEFAULT_SCORE_VIEW.music,
     diagramsStrip: switched('diagramsStrip'),
     gridBars: isGridBars(saved.gridBars) ? saved.gridBars : DEFAULT_SCORE_VIEW.gridBars,

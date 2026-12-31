@@ -79,7 +79,7 @@ function ChoicesKey<K extends string>({
                 className={cn(
                   'absolute inset-y-0 end-0 grid w-6 place-items-center rounded-inner reacts focus-visible:-outline-offset-3',
                   state.checked === true
-                    ? 'text-background'
+                    ? 'text-paper'
                     : 'text-muted-foreground hover:text-foreground disabled:text-muted-foreground/40 aria-expanded:text-foreground',
                 )}
               >

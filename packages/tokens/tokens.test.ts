@@ -97,8 +97,6 @@ describe('tokens.css', () => {
 
 const TEXT_ON = {
   foreground: ['background', 'card', 'popover', 'muted', 'chosen'],
-  background: ['foreground'],
-  inverse: ['inverse-foreground'],
   'muted-foreground': ['background', 'card', 'popover', 'muted'],
   link: ['background', 'card', 'muted'],
   'primary-foreground': ['primary'],
@@ -120,7 +118,7 @@ const TEXT_ON = {
     'tint-sky-solid',
     'tint-violet-solid',
   ],
-  paper: ['ink'],
+  paper: ['ink', 'chosen-solid'],
   'tint-orange-text': ['tint-orange'],
   'tint-yellow-text': ['tint-yellow'],
   'tint-green-text': ['tint-green'],

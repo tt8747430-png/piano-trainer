@@ -60,5 +60,5 @@ export function paginate<T>(
   return pages
 }
 
-export const PAGE_FOLLOWS = ['turn', 'scroll'] as const
+export const PAGE_FOLLOWS = ['turn', 'scroll', 'still'] as const
 export type PageFollow = (typeof PAGE_FOLLOWS)[number]

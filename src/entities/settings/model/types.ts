@@ -207,6 +207,7 @@ export interface ScoreViewSettings {
   readonly layout: SheetView
   readonly phoneLayout: PhoneSheetView
   readonly pageFollow: PageFollow
+  readonly nextLine: boolean
   readonly music: MusicView
   readonly diagramsStrip: boolean
   readonly gridBars: GridBars | null
@@ -232,6 +233,7 @@ export const DEFAULT_SCORE_VIEW: ScoreViewSettings = {
   layout: 'page',
   phoneLayout: 'reflow',
   pageFollow: 'turn',
+  nextLine: true,
   music: 'sheet',
   diagramsStrip: true,
   gridBars: null,

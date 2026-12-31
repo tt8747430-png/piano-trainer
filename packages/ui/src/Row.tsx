@@ -234,6 +234,7 @@ interface RowCheckKind extends RowFrame {
 
 interface RowSwitchKind extends RowFrame {
   as: 'switch'
+  icon?: LucideIcon | undefined
   checked: boolean
   onCheckedChange: (checked: boolean) => void
   disabled?: boolean
@@ -622,6 +623,7 @@ function SwitchRow(props: RowSwitchProps & { room: string }) {
     setting,
     room,
     lead,
+    icon: Icon,
   } = props
   const compact = useCompactRows()
   const id = useId()
@@ -651,6 +653,7 @@ function SwitchRow(props: RowSwitchProps & { room: string }) {
       )}
     >
       {lead}
+      {Icon ? <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" /> : null}
       <label
         htmlFor={id}
         className={cn(

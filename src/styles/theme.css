@@ -584,8 +584,8 @@
 }
 @custom-variant chosen (&:is([aria-pressed='true'], [aria-checked='true'], [data-checked], [aria-current='page'], [aria-selected='true'], [data-status='active'], [data-active]));
 @utility chosen-look {
-  background-color: var(--chosen-control, var(--foreground));
-  color: var(--on-chosen-control, var(--background));
+  background-color: var(--chosen-control, var(--chosen-solid));
+  color: var(--paper);
   box-shadow: none;
   & .text-muted-foreground {
     color: inherit;
@@ -594,7 +594,7 @@
     fill: currentColor;
   }
   :root:not([data-pointer]) &:focus-visible {
-    --focus-ring: var(--on-chosen-control, var(--background));
+    --focus-ring: var(--paper);
     outline-offset: -4px;
   }
 }
@@ -723,8 +723,7 @@
 }
 @utility bg-inverse {
   --ground: var(--inverse);
-  --chosen-control: var(--inverse-foreground);
-  --on-chosen-control: var(--inverse);
+  --chosen-control: color-mix(in oklab, var(--inverse-foreground) 36%, var(--inverse));
   :root:not([data-pointer]) & > * {
     --focus-ring: var(--inverse-foreground);
   }
