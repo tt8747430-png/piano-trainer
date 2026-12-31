@@ -34,7 +34,7 @@ it('draws what is chosen with chosen-look, chosen-row or chosen-picture, never b
   expect(Object.fromEntries(found)).toEqual(Object.assign({}, ...Object.values(KEPT)))
 })
 
-it('fills no drawn shape with the solid blue of a main act, except in a picture', () => {
+it('fills no drawn shape with the solid blue of a main act', () => {
   const blue = Object.keys(SOURCES).filter((path) => /fill-primary(?!\/)/.test(SOURCES[path] ?? ''))
-  expect(blue).toEqual(['/packages/ui/src/music/PagePictures.tsx'])
+  expect(blue).toEqual([])
 })

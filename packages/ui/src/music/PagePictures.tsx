@@ -217,6 +217,6 @@ export const CirclePicture: TilePicture = ({ className }) => (
   <Frame className={className}>
     <circle cx={22} cy={22} r={14} strokeWidth={1.2} className={cn(WHITE, LINE)} />
     <circle cx={22} cy={22} r={7} fill="none" strokeWidth={0.8} className={LINE} />
-    <path d="M22 8 29 9.9 22 15z" strokeWidth={0.6} className={cn('fill-primary', LINE)} />
+    <path d="M22 8 29 9.9 22 15z" strokeWidth={0.6} className={cn(INK, LINE)} />
   </Frame>
 )
