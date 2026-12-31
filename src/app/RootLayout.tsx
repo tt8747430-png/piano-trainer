@@ -9,6 +9,7 @@ import {
   dropStrayPresses,
   startKeyboardReveal,
   startKeyboardViewport,
+  startWrongFieldFocus,
 } from '@/shared/lib'
 import { useRootSize } from '@piano/ui/lib'
 import { HoverTips } from '@piano/ui'
@@ -50,7 +51,9 @@ export function RootLayout() {
     const stopDropping = dropStrayPresses(window)
     const stopFocusReveal = startFocusReveal()
     const stopFocusRing = startFocusRing()
+    const stopWrongFieldFocus = startWrongFieldFocus()
     return () => {
+      stopWrongFieldFocus()
       stopFocusRing()
       stopFocusReveal()
       stopRevealing()
