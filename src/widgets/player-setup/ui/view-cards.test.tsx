@@ -23,6 +23,6 @@ it('says which views are off with each reason', async () => {
     .element(page.getByRole('radio', { name: 'Lyrics' }))
     .toHaveAccessibleDescription('Needs lyrics')
   await expect
-    .element(page.getByText(/^Diagrams, Grid: Needs chord symbols\s+Lyrics: Needs lyrics$/))
+    .element(page.getByText(/^Diagrams, Grid: needs chord symbols\s+Lyrics: needs lyrics$/))
     .toBeVisible()
 })

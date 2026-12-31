@@ -48,7 +48,12 @@ import { DRAFT_ICONS, type EditorSong } from '../model/use-editor-song'
 import { useBarPlayback } from '../model/use-bar-playback'
 import { useRecordTake } from '../model/use-record-take'
 import { EditorAudio, EditorVersions, EditorView } from './EditorRail'
-import { PlayersPanel, LayoutPanel, PropertiesPanel } from '@/widgets/score-panels'
+import {
+  LayoutPanel,
+  PlayersPanel,
+  PropertiesPanel,
+  useFoundNotations,
+} from '@/widgets/score-panels'
 
 export function EditorPlayerBar({
   played,
@@ -87,6 +92,7 @@ export function EditorPlayerBar({
   const [popped, setPopped] = useState<Popped | null>(null)
   const [place, setPlace] = useState<string | null>(null)
   const commandsNow = useCommandSearch()
+  const notations = useFoundNotations()
   const [search, setSearch] = useState<{ open: boolean; found: readonly SearchedItem[] }>({
     open: false,
     found: [],
@@ -200,6 +206,7 @@ export function EditorPlayerBar({
                 open: true,
                 found: [
                   ...commandsNow(),
+                  ...notations,
                   ...song.found,
                   ...foundPlaces([...places, ...inBar], setPlace),
                 ],

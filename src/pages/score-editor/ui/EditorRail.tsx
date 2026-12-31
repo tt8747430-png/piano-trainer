@@ -28,7 +28,13 @@ import { recordedMovement } from '@/entities/recording'
 import { useSettingsStoreApi } from '@/entities/settings'
 import { printedBars, useLiveTempo, useScoreTracks, voicesByStaff } from '@/features/playback'
 import { setScoreView } from '@/features/preferences'
-import { useSectionKeys, useEditorStaves, PlayersPanel, LayoutPanel } from '@/widgets/score-panels'
+import {
+  LayoutPanel,
+  PlayersPanel,
+  useEditorStaves,
+  useFoundNotations,
+  useSectionKeys,
+} from '@/widgets/score-panels'
 import { NotationPanel } from './NotationPanel'
 import {
   elementIn,
@@ -125,6 +131,7 @@ export function EditorRail({
   const capsOf = useCommandCaps()
   const mac = useShortcutsPlatform()
   const commandsNow = useCommandSearch()
+  const notations = useFoundNotations()
   const edits: SearchedItem[] = RAIL_EDITS.map(({ command, icon }) => ({
     id: command,
     label: labelOf(command),
@@ -153,7 +160,7 @@ export function EditorRail({
       onValue={(next) => onPanel(next ?? 'none')}
       search={{
         actions: acts,
-        ...(recording ? {} : { more: () => [...commandsNow(), ...found] }),
+        ...(recording ? {} : { more: () => [...commandsNow(), ...notations, ...found] }),
         onShortcuts: openShortcuts,
         slash: false,
       }}

@@ -79,7 +79,12 @@ export function ScoreEditor({
   bar?: ReactNode
 }) {
   const panels = useOpenPanels()
-  const editor = useScoreEditor(target, () => panels.notations.setOpen(true), opening)
+  const settings = useSettingsStoreApi()
+  const openNotations = () => {
+    panels.notations.setOpen(true)
+    setPaletteFolded(settings, false)
+  }
+  const editor = useScoreEditor(target, openNotations, opening)
   const repertoire = useRepertoire()
   const own =
     target.kind === 'song' || target.kind === 'version' ? repertoire.piece(target.id) : undefined
