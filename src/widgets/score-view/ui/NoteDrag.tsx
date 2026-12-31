@@ -157,6 +157,7 @@ export function NoteDrag({
     })
   }
   const down = (press: Press<HTMLDivElement>) => {
+    if (press.button !== 0) return
     const sheet = press.currentTarget.offsetParent
     if (!(sheet instanceof HTMLElement)) return
     if (addsOnDrag && press.pointerType === 'touch') add(press, sheet)

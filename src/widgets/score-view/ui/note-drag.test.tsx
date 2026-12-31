@@ -32,7 +32,11 @@ const LAYOUT: ScoreLayout = {
 const SYSTEM = { section: 0, system: 0, bars: [], start: 0, labels: [], pickup: false, numbers: [] }
 const START = { x: 115, y: 80 }
 
-async function dragged(path: readonly (readonly [number, number])[], end = 'pointerup') {
+async function dragged(
+  path: readonly (readonly [number, number])[],
+  end = 'pointerup',
+  button = 0,
+) {
   const did: unknown[][] = []
   const told =
     (name: string) =>
@@ -64,6 +68,7 @@ async function dragged(path: readonly (readonly [number, number])[], end = 'poin
       new PointerEvent(type, {
         pointerId: 1,
         pointerType: 'mouse',
+        button,
         bubbles: true,
         clientX: START.x + dx,
         clientY: START.y + dy,
@@ -120,4 +125,8 @@ it.each([
 
 it('does not cross when the drag is broken off', async () => {
   expect(await dragged([[0, 140]], 'pointercancel')).toEqual([])
+})
+
+it('leaves the right button to the score’s menu', async () => {
+  expect(await dragged([[0, -11]], 'pointerup', 2)).toEqual([])
 })
