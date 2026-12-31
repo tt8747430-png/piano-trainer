@@ -5,7 +5,6 @@ import { useLatestCallback, type SheetLayout } from '@piano/ui/lib'
 import { noteIds, type ScoreAnnotation, type StaffId } from '@piano/music/notation'
 import { ScoreLookShown, type Picked } from '@piano/ui/score'
 import { groupOfTick } from '../model/group-of-tick'
-import { keepsLoop } from '../model/keeps-loop'
 import {
   PlayedSheetGiven,
   type PlayedAt,
@@ -19,6 +18,10 @@ import { PedalMarks } from './PedalMarks'
 import { SheetAcross } from './SheetAcross'
 import { SheetSystems } from './SheetSystems'
 import { useSheetScore } from './use-sheet-score'
+
+function keepsLoop(loop: BarRange, bar: number | undefined): boolean {
+  return bar !== undefined && bar >= loop.first && bar <= loop.last
+}
 
 export interface SheetViewChoice {
   readonly layout: SheetLayout

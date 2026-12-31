@@ -1,37 +1,38 @@
-export { setAutoNext } from './set-auto-next'
-export { rememberChords, setChordFinder } from './set-chord-finder'
-export { setLocale } from './set-locale'
+export {
+  notePaletteToolUsed,
+  notePracticeOpened,
+  rememberChords,
+  setAutoNext,
+  setBar,
+  setChordFinder,
+  setChordPlayer,
+  setChords,
+  setDailyGoal,
+  setEditorLetters,
+  setEditorMode,
+  setErrorReports,
+  setIntervals,
+  setLocale,
+  setPaletteCategory,
+  setPaletteFolded,
+  setPaletteNames,
+  setPlayback,
+  setPracticeToggle,
+  setProgressions,
+  setScaleStaff,
+  setScoreView,
+  setSectionFolded,
+  setSidebar,
+  setSound,
+  setStaffPan,
+  setStaffVolume,
+  setSystemTextSize,
+  setTheme,
+  setTunerA4,
+} from './set-preferences'
+export { forgetSearches, rememberSearch, rememberView } from './remember-views'
 
-export { setPlayback } from './set-playback'
-export { setPracticeToggle } from './set-practice-toggle'
-
-export { setPaletteFolded } from './set-palette-folded'
-export { setPaletteCategory } from './set-palette-category'
-export { setPaletteNames } from './set-palette-names'
-export { setEditorMode } from './set-editor-mode'
-export { setEditorLetters } from './set-editor-letters'
-export { setSidebar } from './set-sidebar'
-export { setSound, setStaffPan, setStaffVolume } from './set-sound'
-export { setTheme } from './set-theme'
-export { setErrorReports } from './set-error-reports'
-export { setDailyGoal } from './set-daily-goal'
-export { setSectionFolded } from './set-section-folded'
-export { setScoreView } from './set-score-view'
-export { notePracticeOpened } from './note-practice-opened'
-export { notePaletteToolUsed } from './note-palette-tool-used'
-export { setProgressions } from './set-progressions'
-export { setIntervals } from './set-intervals'
-export { setChordPlayer } from './set-chord-player'
-export { setChords } from './set-chords'
-export { setBar } from './set-bar'
-export { setTunerA4 } from './set-tools'
-export { setScaleStaff } from './set-scale-staff'
-export { rememberView } from './remember-view'
-export { rememberSearch } from './remember-search'
-export { forgetSearches } from './forget-searches'
 export { useLayoutTabs } from './use-layout-tabs'
 export { useFold } from './use-fold'
-
 export { usePieceInversions, type PieceInversionChoice } from './model/use-piece-inversions'
 export { PieceInversions } from './ui/PieceInversions'
-export { setSystemTextSize } from './set-system-text-size'

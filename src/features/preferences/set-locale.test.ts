@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createSettingsStore } from '@/entities/settings'
 import { createMemoryStorage } from '@/shared/lib'
-import { setLocale } from './set-locale'
+import { setLocale } from './set-preferences'
 
 const started = (language: string) =>
   createSettingsStore({

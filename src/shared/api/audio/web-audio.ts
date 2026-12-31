@@ -18,7 +18,6 @@ import { createRecordingPlayer, type RecordingVoice } from './recording-player'
 import { createSampleLoader, type SampleLoader } from './sample-loader'
 import type { SamplerVoice } from './sampler'
 import { createSoundingKeys, NOTHING_PLAYED } from './sounding'
-import { stringDecay } from './string-decay'
 import { PLAY_DELAY, type AudioOutput, type Room } from './types'
 import {
   createRecordedSounds,
@@ -27,6 +26,8 @@ import {
   type LoadSound,
   type RecordedSound,
 } from './recorded-sounds'
+
+const stringDecay = (key: Midi): number => 1.5 + (4.5 * (108 - key)) / 87
 
 const PARTIALS = [
   { multiple: 1, type: 'triangle', level: 1 },

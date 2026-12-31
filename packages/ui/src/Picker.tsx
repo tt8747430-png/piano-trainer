@@ -9,9 +9,12 @@ import { useMediaQuery } from './lib/use-media-query'
 import { Listbox } from './Listbox'
 import { optionName, optionsIn, type Option, type OptionSet, type OptionValue } from './option'
 import { alignBy, CENTRED_WIDTH } from './popover-align'
-import { PICKER_START_HOOK, type PickerStart } from './picker-start'
 import { Popover, PopoverContent, PopoverTrigger } from './primitives/popover'
 import { Sheet } from './Sheet'
+import { dataHook } from './lib/data-hook'
+
+const PICKER_START_HOOK = dataHook('picker-start')
+type PickerStart = ReturnType<typeof PICKER_START_HOOK.on>
 
 const SHEET_WIDTH = '(max-width: 29.99rem)'
 

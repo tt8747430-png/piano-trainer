@@ -3,12 +3,15 @@ import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePiecesStoreApi } from '@/entities/piece'
-import { shareLink } from '@/shared/lib'
+import { shareLink, type AppPath } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { useChordShare } from '@/shared/lib/chord-share'
 import { say, Choice, Group, Sheet, StatusMessage, Button } from '@piano/ui'
 import { setSheetAccess, shareSheet, type SharedTrack } from '../model/online-sheet'
-import { onlineSheetPath } from '../model/online-sheet-path'
+
+const CHORD_PLAYER: AppPath = '/practice/chord-player'
+
+const onlineSheetPath = (id: string) => `${CHORD_PLAYER}?link=${id}`
 
 type Access = 'view' | 'edit'
 

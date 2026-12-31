@@ -2,8 +2,9 @@ import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 're
 import type { Account, AuthGateway } from '@/shared/api/auth'
 import { forgetVisits } from '../visit-memory'
 import type { SyncRunner } from '../sync'
-import { AUTOSYNC_DELAY_MS } from './autosync'
 import { Context } from './context'
+
+const AUTOSYNC_DELAY_MS = 4000
 
 export function AccountProvider({
   auth,

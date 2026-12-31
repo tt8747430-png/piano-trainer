@@ -3,11 +3,16 @@ import {
   type QuizAnswer,
   type RunKey,
   type FinishedRun,
+  withAnswer,
+  type ProgressStore,
 } from '@/entities/progress'
-import { recordAnswer } from './record-answer'
 import { recordDay } from './record-day'
 import { recordRun } from './record-run'
 import { usePracticeClock } from './record-time'
+
+function recordAnswer(store: ProgressStore, answer: QuizAnswer, now: Date): void {
+  store.setState((state) => withAnswer(state, answer, now.toISOString()))
+}
 
 export function useAnswerRecord() {
   const store = useProgressStoreApi()

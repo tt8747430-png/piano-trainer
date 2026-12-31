@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [asks-c45] Files that only pass something on (19 Dec 09:58)
 - [x] [asks-c43] The personal/own names: one lesson and course editor with a source (18 Dec 12:22)
 - [x] [asks-c42] The "made" names go: playlist ids and what a version was made on (18 Dec 12:50)
 - [x] [asks-c29] No black band over the keys when no names stand there (26 Dec 13:01)

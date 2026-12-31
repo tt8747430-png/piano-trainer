@@ -38,10 +38,12 @@ import {
   Button,
 } from '@piano/ui'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
-import { SAMPLE } from '../model/sample'
 import type { VoicingsView } from '../model/voicings-view'
 import { SortIntoSheet } from './SortIntoSheet'
 import { VoicingSheet } from './VoicingSheet'
+import { midi, pitchClass, type Shape } from '@piano/music'
+
+const SAMPLE: Shape = { keys: [55, 60, 64, 71].map((key) => midi(key)), root: pitchClass(0) }
 
 type Open =
   | { readonly sheet: 'new' }

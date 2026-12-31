@@ -9,15 +9,18 @@ import {
   type EditSearch,
   type PageAct,
   type ScoreEditorValue,
+  type FieldKind,
+  type SheetField,
 } from '@/features/edit-score'
 import { useSetSearch } from '@/shared/lib'
 import { inPopUp, isTyping, SLOT_HOOK, takesKey } from '@piano/ui/lib'
 import { alignDynamics } from './align-dynamics'
-import { fieldOf } from './fields'
 import { keyHitOf, type KeyHit } from './keyboard'
 import type { useEditorPlayback } from './use-editor-playback'
 import type { useHeardEdits } from './use-heard-edits'
 import type { usePianoLetters } from './use-piano-letters'
+
+const fieldOf = (kind: FieldKind): SheetField => (kind === 'lyrics' ? { kind, verse: 0 } : { kind })
 
 const MODAL_OPEN = `${SLOT_HOOK.is('dialog-content')}, ${SLOT_HOOK.is('alert-dialog-content')}`
 const OWN_ARROWS = '[role="radiogroup"], [role="slider"], [data-slot="keys-scroller"]'

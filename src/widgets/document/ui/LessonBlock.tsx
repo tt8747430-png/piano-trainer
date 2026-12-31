@@ -19,11 +19,20 @@ import {
 import { localText } from '@/shared/i18n'
 import { createVisitState } from '@/shared/lib'
 import { useLocale, unbroken } from '@piano/ui/lib'
-import { C_MAJOR, noteFromParam, noteParam, rangeOf, type Midi } from '@piano/music'
+import {
+  C_MAJOR,
+  noteFromParam,
+  noteParam,
+  rangeOf,
+  type Midi,
+  type ChordQuality,
+  chordSymbol,
+  PITCH_CLASSES,
+  qualityRootSpelling,
+} from '@piano/music'
 import { voicingKeys } from '@/shared/lib/schedule'
 import { styleVars, type BlockStyle } from '@/shared/lib/style'
 import { isProgressionRow, placeExample } from '../model/chord-example'
-import { gridSymbols } from '../model/chord-grid'
 import { isHeardFirst } from '../model/listen-sounds'
 import { ChordExamples } from './ChordExamples'
 import { LessonLinkRow } from './LessonLinkRow'
@@ -35,6 +44,9 @@ import { ChordRowExample, ProgressionExample } from './ProgressionExample'
 import { PatternExample } from './PatternExample'
 import { Choice, Group } from '@piano/ui'
 import { BLOCK_STYLE_HOOK } from '../model/dom-hooks'
+
+const gridSymbols = (quality: ChordQuality): string[] =>
+  PITCH_CLASSES.map((pc) => chordSymbol({ root: qualityRootSpelling(pc, quality), quality }))
 
 const SOUNDS_ONLY: (shown: ShownKeys) => void = () => {}
 
