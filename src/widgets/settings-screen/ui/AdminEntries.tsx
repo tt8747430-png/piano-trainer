@@ -52,7 +52,7 @@ export function AdminNavLink() {
   const { t } = useTranslation('admin')
   const Icon = ADMIN_ENTRY.icon
   return (
-    <Link to="/admin" className={cn(NAV_ROW, 'mt-auto')}>
+    <Link to="/admin" className={cn(NAV_ROW, 'mt-auto shrink-0')}>
       <Icon aria-hidden className="size-4.5 shrink-0 text-muted-foreground" />
       {t('title')}
     </Link>
