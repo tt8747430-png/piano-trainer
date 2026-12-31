@@ -2,12 +2,10 @@ import { Fragment, type PointerEvent, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 import {
   beatUnit,
-  printedParts,
   aroundTempo,
   tempoFlagsOf,
   tempoRange,
   type TempoLook,
-  type ChordLook,
   type Meter,
   type TempoUnit,
 } from '@piano/music'
@@ -31,6 +29,9 @@ import {
 import { LABEL_INSET_PX } from './label-row'
 import type { ScoreLayout } from './layout'
 import { rowChords, type RowChord } from './row-chords'
+import { RowSymbol } from './RowSymbol'
+import { KeyDiagram } from '../KeyDiagram'
+import { DIAGRAM_GAP, DIAGRAM_ROOM, diagramsAbove } from './chord-diagrams'
 import { usePageText, useTextScale } from '../page-text'
 
 type PrintedPart =
@@ -40,21 +41,6 @@ type PrintedPart =
 export type PrintLabel = (part: PrintedPart, content: ReactNode) => ReactNode
 
 const plain: PrintLabel = (_part, content) => <span aria-hidden>{content}</span>
-
-function RowSymbol({ symbol, look }: { symbol: string; look: ChordLook | undefined }) {
-  const { root, letters, raised, bass } = printedParts(symbol, useScoreLook().chordPrint)
-  const bracketed = look === 'bracketed'
-  return (
-    <>
-      {bracketed ? '(' : null}
-      {root}
-      {letters}
-      {raised ? <sup className="text-[0.7em]">{raised}</sup> : null}
-      {bass}
-      {bracketed ? ')' : null}
-    </>
-  )
-}
 
 function partsOf(
   label: BarLabel,
@@ -139,6 +125,7 @@ export function LabelRow({
   tempoTo,
   row,
   size = 1,
+  diagrams = false,
   printed = plain,
   bars,
   from = 0,
@@ -154,6 +141,7 @@ export function LabelRow({
   tempoTo?: number | undefined
   row: number
   size?: number
+  diagrams?: boolean
   printed?: PrintLabel
   bars?: readonly number[]
   from?: number
@@ -179,13 +167,26 @@ export function LabelRow({
   }
   const numberPx = Math.max(LEAST_NUMBER_PX, NUMBER_SPACES * space)
   const timeAt = layout.signs?.find((sign) => sign.kind === 'time' && sign.measure === 0)?.left
+  const diagramRoom = diagrams ? DIAGRAM_ROOM : 0
+  const chordRow = middle === null ? row - diagramRoom : row
   const chordLift = useChordLift(layout, {
-    row,
+    row: chordRow,
     size,
     labelled: labels.length > 0 || headings.length > 0,
   })
   const chordsTop = middle === null ? shown.map(({ size: px }) => chordLift(px) + px) : []
-  const labelSize = useLabelSize(size, row - Math.max(0, ...chordsTop))
+  const labelSize = useLabelSize(size, chordRow - Math.max(0, ...chordsTop))
+  const tallest = Math.max(0, ...shown.map(({ size: px }) => px))
+  const drawn = diagrams
+    ? diagramsAbove(
+        shown.map(({ startTick, x }) => ({
+          symbol: chords.find((chord) => chord.startTick === startTick)?.symbol ?? '',
+          left: x,
+          startTick,
+        })),
+        layout.width,
+      )
+    : []
   const said = layout.measures.map((measure, index) => {
     const label = labels[index]
     const parts = label
@@ -282,6 +283,7 @@ export function LabelRow({
       {shown.map(({ symbol, look, detail, x, size: px, startTick }, at) => {
         const own = moveOf(moves, chordRef(from + startTick), SYMBOL)
         const x1 = (own?.x ?? 0) * half
+        const diagram = drawn.find(({ of }) => of.startTick === startTick)
         const y1 = -((moveOf(moves, CHORD_ROW_REF, ROW)?.y ?? 0) + (own?.y ?? 0)) * half
         return (
           <span
@@ -295,11 +297,26 @@ export function LabelRow({
             )}
             style={{
               left: x,
-              ...(middle === null ? { bottom: chordLift(px) } : { top: row + middle - px / 2 }),
+              ...(middle === null
+                ? { bottom: chordLift(px) }
+                : { top: row + middle + (diagramRoom - px) / 2 }),
               fontSize: px,
               ...(x1 !== 0 || y1 !== 0 ? { translate: `${x1}px ${y1}px` } : {}),
             }}
           >
+            {diagram ? (
+              <span
+                className="absolute"
+                style={{
+                  left: diagram.left - x,
+                  bottom: tallest + DIAGRAM_GAP,
+                  width: diagram.width,
+                  height: diagram.height,
+                }}
+              >
+                <KeyDiagram keys={diagram.keys} ring={diagram.bass ?? undefined} onPaper />
+              </span>
+            ) : null}
             <RowSymbol symbol={symbol} look={look} />
             {detail ? (
               <span className="ml-1 font-sans text-[0.7em] font-normal text-muted-foreground">

@@ -55,6 +55,43 @@ it.each(['sheet', 'grid', 'lyrics'] as const)(
   },
 )
 
+it.each([
+  ['none', 0, 0, 3],
+  ['above', 4, 0, 0],
+  ['list', 0, 3, 0],
+  ['both', 4, 3, 0],
+] as const)(
+  'prints chord diagrams as the layout asks: %s',
+  async (chordDiagrams, above, listed, atEnd) => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {})
+    await render(
+      <SettingsStoreProvider store={createSettingsStore()}>
+        <SongPrint
+          view="sheet"
+          title="Song"
+          performance={performance}
+          headings={[]}
+          tempo={80}
+          sheet={{
+            view: { chordSymbols: true, lyrics: true, hidden: [] },
+            piano: true,
+            staffNames: [],
+            layout: { chordDiagrams },
+            laidOut: undefined,
+          }}
+          onDone={() => {}}
+        />
+      </SettingsStoreProvider>,
+    )
+    await expect.poll(() => print.mock.calls.length, { timeout: 10_000 }).toBe(1)
+    const diagrams = document.querySelectorAll('[data-slot=song-print] [data-slot=key-diagram]')
+    const inList = document.querySelectorAll('[data-slot=chord-list] [data-slot=key-diagram]')
+    expect(inList).toHaveLength(listed)
+    expect(diagrams).toHaveLength(above + listed + atEnd)
+    print.mockRestore()
+  },
+)
+
 it('prints every page within its paper when the drawn lines are taller than planned', async () => {
   const print = vi.spyOn(window, 'print').mockImplementation(() => {})
   const low: ChartPiece = {

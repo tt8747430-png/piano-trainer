@@ -21,8 +21,12 @@ export const SheetLabels = memo(function SheetLabels({
   tempos = [],
   firstBar = 0,
   size = 1,
+  row = labelRow(chordSymbols && performance.chords.length > 0, size),
+  diagrams = false,
 }: {
   size?: number
+  row?: number | undefined
+  diagrams?: boolean | undefined
   tempos?: readonly (number | undefined)[]
   layout: ScoreLayout
   performance: Performance
@@ -75,8 +79,9 @@ export const SheetLabels = memo(function SheetLabels({
       tempoUnit={performance.tempoUnit}
       tempoText={performance.tempoText}
       tempoTo={performance.tempoTo}
-      row={labelRow(chordSymbols && performance.chords.length > 0, size)}
+      row={row}
       size={labelScale(size)}
+      diagrams={diagrams}
     />
   )
 })

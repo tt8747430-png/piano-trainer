@@ -2,7 +2,7 @@ import { SLOT_HOOK, useKeyName } from '@piano/ui/lib'
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import type { LayoutFormat, SheetHeader } from '@/entities/piece'
+import { fullLayout, type LayoutFormat, type SheetHeader } from '@/entities/piece'
 import type { MusicView } from '@/entities/settings'
 import { usePieceInversions } from '@/features/preferences'
 import { chordSummary } from '@/features/playback'
@@ -60,6 +60,8 @@ export function SongPrint({
         : performance,
     [performance, chartName],
   )
+  const laysOutDiagrams =
+    view === 'sheet' && sheet && fullLayout(sheet.layout).chordDiagrams !== 'none'
   const asked = useRef(false)
   const ready = useCallback(() => {
     if (asked.current) return
@@ -101,7 +103,7 @@ export function SongPrint({
           )}
         </section>
       )}
-      <PrintedDiagrams chords={chords} />
+      {laysOutDiagrams ? null : <PrintedDiagrams chords={chords} />}
     </div>,
     document.body,
   )

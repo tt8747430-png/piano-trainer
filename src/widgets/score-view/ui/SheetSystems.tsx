@@ -19,6 +19,7 @@ import {
   type StaffLabels,
 } from '@piano/music/notation'
 import { labelRow, labelScale, scoreHeight } from '@piano/ui/score'
+import { diagramsShown } from '../model/chord-diagrams'
 import { FINGERS, LEDGERS, systemFit, widthScale } from '../model/fit-scale'
 import { usePlayedSheet, type PlayheadAt, type SheetMusic } from '../model/played-sheet'
 import { scoreSystems, type ScoreSystem } from '../model/score-systems'
@@ -36,6 +37,7 @@ function useSystems({
   most,
   perSystem,
   spreads,
+  leastChord,
 }: {
   readonly score: Score
   readonly performance: Performance
@@ -46,10 +48,11 @@ function useSystems({
   readonly most: number | undefined
   readonly perSystem: BarsPerSystem | undefined
   readonly spreads: readonly number[] | undefined
+  readonly leastChord: number
 }): readonly ScoreSystem[] {
   const widths = useMemo(
-    () => measureWidths(score, scale, chordSymbols, staffNames, spreads),
-    [score, scale, chordSymbols, staffNames, spreads],
+    () => measureWidths(score, scale, chordSymbols, staffNames, spreads, leastChord),
+    [score, scale, chordSymbols, staffNames, spreads, leastChord],
   )
   return useMemo(
     () =>
@@ -87,8 +90,12 @@ export function SheetSystems({
   const onSide = useMediaQuery(LANDSCAPE_PHONE)
   const pages = view === 'page'
   const reflowed = view === 'reflow'
-  const labels = labelRow(chordSymbols && performance.chords.length > 0, 1, pages)
-  const gap = staffGapOf(layout, chordSymbols)
+  const diagrams = diagramsShown(layout, PRINT_SCALE * staffScale(layout), {
+    chordSymbols: pages && chordSymbols,
+    staves: staves.length,
+  })
+  const labels = labelRow(chordSymbols && performance.chords.length > 0, 1, pages, diagrams.inRow)
+  const gap = staffGapOf(layout, chordSymbols) + diagrams.gap
   const seen = reflowed ? width - PHONE_PAGE_INSET : width
   const across = widthScale(seen) * staffScale(layout)
   const fitted = onSide
@@ -118,6 +125,7 @@ export function SheetSystems({
     most,
     perSystem: reflowed || onSide ? undefined : fullLayout(layout).barsPerSystem,
     spreads,
+    leastChord: diagrams.leastChord,
   }).slice(0, shown)
 
   const playingBar = performance.beatGroups[at?.current ?? 0]?.bar
@@ -138,6 +146,7 @@ export function SheetSystems({
         draw={soon ? 'now' : 'near'}
         labels={labels}
         labelSize={labelScale(1, pages)}
+        diagrams={diagrams.above}
         height={planned(each)}
         scale={scale}
         fill={inner > 0 ? inner : undefined}
@@ -181,6 +190,7 @@ export function SheetSystems({
       title={title}
       header={credits}
       layout={layout}
+      chordSymbols={chordSymbols}
       head={<ScoreHead title={title} credits={credits} place="page" />}
       desk={{ after }}
     >

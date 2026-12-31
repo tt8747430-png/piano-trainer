@@ -18,12 +18,20 @@ export {
   type BarNumbering,
   type LabelledBar,
 } from './bar-labels'
-export { labelRow, labelScale } from './label-row'
+export { chordNamePx, labelRow, labelScale } from './label-row'
 export { ScoreLookShown } from './ScoreLookShown'
 export { useScoreLook, type ScoreLook } from './score-look'
 export { useChordLift } from './chord-lift'
 export { DrawnHeight } from './drawn-height'
 export { LabelRow, type PrintLabel } from './LabelRow'
+export { PrintedChordList } from './PrintedChordList'
+export {
+  CHORD_LIST_GAP,
+  chordList,
+  chordsUsed,
+  DIAGRAM_ROOM,
+  DIAGRAM_WIDTH,
+} from './chord-diagrams'
 export { rowChords, type PrintedChord } from './row-chords'
 export type { ScorePlayhead } from './Playhead'
 export { marginOf, turnedTo } from './playhead-place'

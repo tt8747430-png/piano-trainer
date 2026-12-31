@@ -174,7 +174,25 @@ const DEPTH_BEFORE_PED = 4
 const DEPTH_BEFORE_CHANGE = 8
 const PEDAL_LEVEL_SIGNS: Readonly<Record<PedalLevel, string>> = { 0.25: '¼', 0.5: '½', 0.75: '¾' }
 
+export interface RoomOverChord {
+  readonly tall: number
+  readonly least: number
+}
+
+export const ROOM_OVER_CHORD = '-room'
+const SYMBOL_CHAR = 0.6
+const TALL_SPACE = 0.25
+const SMALL_SPACE = 0.45
+const PER_CENT = 100
+
+function roomOver(id: string, symbol: string, { tall, least }: RoomOverChord): string {
+  const short = least - symbol.length * SYMBOL_CHAR - tall * TALL_SPACE
+  const spaces = '\u00A0'.repeat(Math.max(0, Math.ceil(short / SMALL_SPACE)))
+  return `<rend xml:id="${id}${ROOM_OVER_CHORD}"><rend fontsize="${Math.round(tall * PER_CENT)}%">\u00A0</rend>${spaces ? `<rend>${spaces}</rend>` : ''}</rend>`
+}
+
 interface MeiOptions {
+  readonly roomOverChords?: RoomOverChord | undefined
   readonly title?: string
   readonly staves?: readonly StaffId[]
   readonly fingers?: boolean
@@ -1030,11 +1048,12 @@ class Writer {
     if (index + Math.max(resting, 1) >= this.barsEnd) this.tiesToNextLine(measure, controls)
     const top = this.number(this.staves[0] ?? 'treble')
     const end = 1 + measure.ticks / unitTicks
+    const over = this.options.roomOverChords
     if (this.options.chordSymbols)
       for (const chord of measure.chords)
         if (chord.look !== 'hidden')
           controls.push(
-            `<harm xml:id="${harmId(chord.tick)}" staff="${top}" tstamp="${at(chord.tick)}">${rendOf(harmText(chord, this.options.chordPrint), faceAttrs({ ...this.looks.chords, bold: true }))}</harm>`,
+            `<harm xml:id="${harmId(chord.tick)}" staff="${top}" tstamp="${at(chord.tick)}">${rendOf(harmText(chord, this.options.chordPrint), faceAttrs({ ...this.looks.chords, bold: true }))}${over ? roomOver(harmId(chord.tick), chord.symbol, over) : ''}</harm>`,
           )
     const lowest = this.number(this.staves.at(-1) ?? 'bass')
     const look = this.options.style?.pedalLook ?? 'signs'

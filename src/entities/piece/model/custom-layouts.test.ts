@@ -77,3 +77,12 @@ describe('answers shown or hidden by layout', () => {
     expect(notationLayoutOf(layoutOf(choir)).answersHidden).toBeUndefined()
   })
 })
+
+it('saves the chord diagrams of a layout only when it prints them', () => {
+  for (const chordDiagrams of ['above', 'list', 'both'] as const) {
+    expect(savedLayout({ chordDiagrams })).toEqual({ chordDiagrams })
+    expect(v.is(layoutFormatSchema, { chordDiagrams })).toBe(true)
+  }
+  expect(savedLayout({ chordDiagrams: 'none' })).toBeUndefined()
+  expect(savedLayout({ chordDiagrams: 'guitar' })).toBeUndefined()
+})

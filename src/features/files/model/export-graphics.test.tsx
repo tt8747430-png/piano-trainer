@@ -323,3 +323,68 @@ describe('an excerpt of a few bars', () => {
     expect(said(drawn(svg), HEADINGS)).toEqual(['Verse'])
   })
 })
+
+describe('chord diagrams on a printed page', () => {
+  const song = (chordDiagrams: 'none' | 'above' | 'list' | 'both'): PieceMusic => ({
+    ...SUITE,
+    lines: ['{verse} C G7/B', '{chorus} C Fmaj7'],
+    layouts: { score: { chordDiagrams } },
+  })
+  const DIAGRAM = '[data-slot="key-diagram"]'
+  const drawnOn = async (music: PieceMusic) => {
+    const pages = await laidOutPages(music, NAMES, 'score')
+    return pages.map(drawn)
+  }
+
+  it.each([
+    ['none', 0, 0],
+    ['above', 4, 0],
+    ['list', 0, 3],
+    ['both', 4, 3],
+  ] as const)('draws them as the layout asks: %s', async (choice, above, listed) => {
+    const [page] = await drawnOn(song(choice))
+    expect(page?.querySelectorAll(`g.system ${DIAGRAM}`)).toHaveLength(above)
+    expect(page?.querySelectorAll(`g.chord-list ${DIAGRAM}`)).toHaveLength(listed)
+    expect(page?.querySelectorAll('[id$="-room"]')).toHaveLength(0)
+  })
+
+  it('names each chord of the list once, in the order they come in', async () => {
+    const [page] = await drawnOn({ ...song('list'), lines: ['{verse} C Bb/D', '{chorus} C F'] })
+    const names = [...(page?.querySelectorAll('g.chord-list text') ?? [])]
+    expect(names.map((name) => name.textContent)).toEqual(['C', 'B♭/D', 'F'])
+    expect(page?.querySelector('style')?.textContent).toContain('Text Accidentals')
+  })
+
+  it('keeps the title, the list, the diagrams and the symbols clear of each other', async () => {
+    const [svg = ''] = await laidOutPages(song('both'), NAMES, 'score')
+    const holder = document.createElement('div')
+    holder.innerHTML = svg
+    document.body.append(holder)
+    const boxes = (selector: string) =>
+      [...holder.querySelectorAll(selector)].map((each) => each.getBoundingClientRect())
+    const lowest = (selector: string) => Math.max(...boxes(selector).map((box) => box.bottom))
+    const highest = (selector: string) => Math.min(...boxes(selector).map((box) => box.top))
+    const systemTop = highest(`g.system ${DIAGRAM}`)
+    expect(lowest('g.pgHead tspan.rend')).toBeLessThanOrEqual(highest('g.chord-list text'))
+    expect(lowest(`g.chord-list ${DIAGRAM}`)).toBeLessThanOrEqual(systemTop)
+    const symbols = boxes('g.harm > text')
+    boxes(`g.system ${DIAGRAM}`).forEach((box, at) => {
+      const symbol = symbols[at] ?? new DOMRect()
+      expect(box.bottom).toBeLessThanOrEqual(symbol.top + symbol.height / 4)
+    })
+    holder.remove()
+  })
+
+  it('lists each movement’s own chords, also when it follows on the same page', async () => {
+    const split = splitFlow(song('list'), 2)
+    const [page] = await drawnOn({
+      ...split,
+      layouts: { ...split.layouts, score: { chordDiagrams: 'list', flowBreak: 'none' } },
+    })
+    expect(
+      [...(page?.querySelectorAll('g.chord-list') ?? [])].map(
+        (list) => list.querySelectorAll(DIAGRAM).length,
+      ),
+    ).toEqual([2, 2])
+  })
+})

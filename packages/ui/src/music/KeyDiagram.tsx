@@ -1,11 +1,10 @@
 import { useId } from 'react'
 import { cn } from '../lib/cn'
 import { keyboardLayout } from './keyboard-layout'
+import { FRAME, fromLowOctave, HEIGHT, rangeFor, WHITE } from './key-diagram-size'
 import { useTranslation } from 'react-i18next'
 import {
   DIAGRAM_KEYS,
-  isBlackKey,
-  midi,
   printedSymbol,
   type KeyRange,
   type Midi,
@@ -14,30 +13,16 @@ import {
 import { useNoteSpelling } from '../lib'
 import { MIDI_HOOK } from '../lib/dom-hooks'
 
-const WHITE = 15
-const HEIGHT = 72
 const FILLED_HEIGHT = 94
-const FRAME = 2
 const CORNER = 6
 const BLACK = 0.6
 const DOT = { white: WHITE * 0.25, black: WHITE * 0.21 } as const
+const PAPER_DOT = { white: WHITE * 0.36, black: WHITE * 0.29 } as const
 const LIFT = { white: HEIGHT * 0.09, black: HEIGHT * 0.07 } as const
 const RING = 1.5
-
-const TWO_OCTAVES: KeyRange = { from: midi(53), to: midi(76) }
+const PAPER_RING = 2.5
 
 type Mark = 'dot' | 'ring'
-
-function rangeFor(keys: readonly Midi[]): KeyRange {
-  const highest = midi(Math.max(TWO_OCTAVES.to, ...keys))
-  return { from: TWO_OCTAVES.from, to: isBlackKey(highest) ? midi(highest + 1) : highest }
-}
-
-function fromLowOctave(keys: readonly Midi[]): readonly Midi[] {
-  if (keys.length === 0) return keys
-  const shift = Math.floor((TWO_OCTAVES.from + 11 - Math.min(...keys)) / 12) * 12
-  return keys.map((key) => midi(key + shift))
-}
 
 export interface DrawnChord {
   readonly symbol: string
@@ -59,6 +44,7 @@ interface KeysProps {
   label?: string
   ring?: Midi | undefined
   sounding?: boolean
+  onPaper?: boolean
   className?: string
 }
 
@@ -89,6 +75,7 @@ function MarkedKeys({
   label,
   ring,
   sounding = false,
+  onPaper = false,
   className,
 }: KeysProps) {
   const clip = useId()
@@ -101,6 +88,9 @@ function MarkedKeys({
   const blackHeight = height * BLACK
   const held = new Set(shown)
   const lit = filled || sounding
+  const dots = onPaper ? PAPER_DOT : DOT
+  const ringed = onPaper ? PAPER_RING : RING
+  const lines = onPaper ? undefined : 'non-scaling-stroke'
   const fill = sounding ? 'fill-play' : 'fill-key-scale'
   const markOf = (key: Midi): Mark | null => (!held.has(key) ? null : key === ring ? 'ring' : 'dot')
   const placed = laid.map((key) => {
@@ -126,7 +116,7 @@ function MarkedKeys({
         </clipPath>
       </defs>
       <g clipPath={`url(#${clip})`}>
-        <rect width={width} height={height} className="fill-key-white" />
+        <rect width={width} height={height} className={onPaper ? 'fill-paper' : 'fill-key-white'} />
         {lit
           ? placed
               .filter((key) => !key.black && key.mark)
@@ -151,7 +141,7 @@ function MarkedKeys({
             y1={0}
             y2={height}
             strokeWidth={1}
-            vectorEffect="non-scaling-stroke"
+            vectorEffect={lines}
             className="stroke-ink"
           />
         ))}
@@ -172,7 +162,7 @@ function MarkedKeys({
         {placed.map(({ midi: key, black, middle, mark }) => {
           if (!mark || filled) return null
           const colour = black ? 'black' : 'white'
-          const radius = DOT[colour]
+          const radius = dots[colour]
           const foot = black ? blackHeight : height - FRAME
           const onInk = black && !lit
           return (
@@ -183,8 +173,8 @@ function MarkedKeys({
               data-mark={mark}
               cx={middle}
               cy={foot - LIFT[colour] - radius}
-              r={mark === 'ring' ? radius - RING / 2 : radius}
-              strokeWidth={mark === 'ring' ? RING : undefined}
+              r={mark === 'ring' ? radius - ringed / 2 : radius}
+              strokeWidth={mark === 'ring' ? ringed : undefined}
               className={
                 mark === 'ring'
                   ? cn('fill-none', onInk ? 'stroke-paper' : 'stroke-ink')
@@ -204,7 +194,7 @@ function MarkedKeys({
         rx={CORNER - FRAME / 2}
         fill="none"
         strokeWidth={FRAME}
-        vectorEffect="non-scaling-stroke"
+        vectorEffect={lines}
         className="stroke-ink"
       />
     </svg>

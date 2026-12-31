@@ -717,6 +717,13 @@
       "above": "Above the music",
       "between": "Between the staves"
     },
+    "chordDiagrams": "Chord diagrams",
+    "chordDiagramChoices": {
+      "none": "None",
+      "above": "Above symbols",
+      "list": "In a list",
+      "both": "Both"
+    },
     "lyricsPlace": "Place",
     "lyricsPlaceChoices": {
       "below": "Below the staff",

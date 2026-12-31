@@ -5,6 +5,7 @@ import {
   SongChordList,
   type DrawnChord,
 } from '@piano/ui/music'
+import { chordList, PrintedChordList } from '@piano/ui/score'
 import { useTranslation } from 'react-i18next'
 import { Live, Show, Specimen } from '../Specimen'
 
@@ -46,6 +47,12 @@ const SONG_CHORDS: readonly DrawnChord[] = [
   },
 ]
 
+const ON_PAPER = chordList(['G', 'D/F#', 'Em7', 'C/D', 'Cmaj9', 'Bm7b5'], {
+  width: 480,
+  most: 400,
+  name: 16,
+})
+
 export function Chords() {
   const { t } = useTranslation('design')
   return (
@@ -58,6 +65,11 @@ export function Chords() {
         </Live>
         <Show wide title={t('shows.cards')}>
           <SongChordList look="cards" chords={SONG_CHORDS} onChord={() => {}} />
+        </Show>
+      </Specimen>
+      <Specimen name="PrintedChordList">
+        <Show wide>
+          <PrintedChordList list={ON_PAPER} />
         </Show>
       </Specimen>
       <Specimen name="ChordFunctionTiles">

@@ -6,6 +6,7 @@ import type { TimedMusic } from '@piano/music/notation'
 import type { ScoreLayout } from '@piano/ui/score'
 import { AddOnDragShown } from '../model/add-on-drag'
 import { CaretShown } from '../model/caret-shown'
+import type { DiagramsShown } from '../model/chord-diagrams'
 import type { Chosen } from '../model/chosen'
 import { caretBox } from '../model/editor-marks'
 import type { LineCaret } from '../model/line-caret'
@@ -44,6 +45,7 @@ export function SystemOverlay({
   chordSymbols,
   headings,
   room,
+  diagrams,
   labelSize,
   gap,
   onPages,
@@ -55,6 +57,7 @@ export function SystemOverlay({
   chordSymbols: boolean
   headings: readonly string[]
   room: number
+  diagrams: DiagramsShown
   labelSize: number
   gap: number
   onPages: boolean
@@ -63,7 +66,11 @@ export function SystemOverlay({
   const comments = use(SheetCommentsShown)
   const addsOnDrag = use(AddOnDragShown)
   const writes = use(CaretShown)
-  const chordRow = useChordRow(layout, chordSymbols ? music.chords : null, { room, labelSize })
+  const chordRow = useChordRow(layout, chordSymbols ? music.chords : null, {
+    room,
+    labelSize,
+    diagrams,
+  })
   const { layer, field } = chosen
   const staff = staffOfLayer(layout.staves, layer)
   const caret: LineCaret | null =
@@ -106,6 +113,7 @@ export function SystemOverlay({
         chordSymbols={chordSymbols}
         row={room}
         size={labelSize}
+        diagrams={diagrams.above}
         onSectionMove={gestures.onSectionMove}
         onItemMove={gestures.onItemMove}
       />

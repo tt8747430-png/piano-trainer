@@ -43,7 +43,7 @@ export interface PageSetup {
 const DIVIDERS = { none: 'none', left: 'left', both: 'left-right' } as const
 
 const PER_MM = 10
-const LYRIC_SIZE = 4.5
+export const LYRIC_SIZE = 4.5
 
 const HALF_SPACES = 2
 const CROTCHET_FOUR_SPACES = 0.41

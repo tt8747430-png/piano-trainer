@@ -309,6 +309,7 @@ async function flowPages(
   const draft = readDraft(music)
   const layout = layoutOf(music, ref)
   const { shown } = names
+  const { chordDiagrams } = layout.full
   const whole = draftMusic(draft, names.headingsOf(music))
   const written = head.excerpt ? withoutOpening(whole, head.excerpt) : whole
   const notation = notationLayoutOf(layout, names.words)
@@ -331,6 +332,10 @@ async function flowPages(
       firstPage: head.firstPage,
       excerpt: head.excerpt !== undefined,
       chordSymbols: shown.chordSymbols,
+      chordDiagrams: {
+        above: chordDiagrams === 'above' || chordDiagrams === 'both',
+        list: chordDiagrams === 'list' || chordDiagrams === 'both',
+      },
       fingers: shown.fingers,
     },
     above,

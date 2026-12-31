@@ -42,6 +42,7 @@ export function ChordsSection() {
       <LayoutChoices
         of={[
           'chordPlace',
+          'chordDiagrams',
           'chordAlign',
           'chordRoots',
           'majorSeventh',

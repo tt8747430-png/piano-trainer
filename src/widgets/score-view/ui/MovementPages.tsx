@@ -6,6 +6,7 @@ import {
   arrangePiece,
   fullLayout,
   pageFormat,
+  staffGapOf,
   staffScale,
   stretchLastPast,
   usePieceHeadings,
@@ -20,6 +21,7 @@ import { scoreSystems } from '../model/score-systems'
 import { useLaidOut } from './use-laid-out'
 import { SheetLabels } from './SheetLabels'
 import type { SheetViewChoice } from './PlayableScore'
+import { diagramsShown } from '../model/chord-diagrams'
 import { ScoreHead } from './ScoreHead'
 import { SheetPages } from './SheetPages'
 import { useSheetScore } from './use-sheet-score'
@@ -56,27 +58,40 @@ export function MovementPages({
   const scale = PRINT_SCALE * staffScale(format)
   const { barsPerSystem: perSystem, noteSpacing } = fullLayout(format)
   const spreads = useMemo(() => noteSpreads(score.measures, noteSpacing), [score, noteSpacing])
-  const row = labelRow(chordSymbols && performance.chords.length > 0, scale, true)
+  const diagrams = diagramsShown(format, scale, { chordSymbols, staves: staves.length })
+  const gap = staffGapOf(format, chordSymbols) + diagrams.gap
+  const row = labelRow(chordSymbols && performance.chords.length > 0, scale, true, diagrams.inRow)
   const systems = useMemo(
     () =>
       scoreSystems(score, performance, {
         room: line / scale - systemLead(score),
-        widths: measureWidths(score, scale, chordSymbols, labels, spreads),
+        widths: measureWidths(score, scale, chordSymbols, labels, spreads, diagrams.leastChord),
         perSystem,
       }),
-    [score, performance, line, scale, chordSymbols, labels, perSystem, spreads],
+    [
+      score,
+      performance,
+      line,
+      scale,
+      chordSymbols,
+      labels,
+      perSystem,
+      spreads,
+      diagrams.leastChord,
+    ],
   )
   return (
     <SheetPages
       systems={systems}
       keyOf={(each) => String(each.first)}
-      height={(each) => scoreHeight(each.score, staves) * scale}
+      height={(each) => scoreHeight(each.score, staves, gap) * scale}
       row={row}
       scale={scale}
       braced={staves.length > 1}
       title={name}
       header={credits}
       layout={format}
+      chordSymbols={chordSymbols}
       head={<ScoreHead title={name} movement credits={credits} place="page" />}
     >
       {(each) => (
@@ -84,6 +99,7 @@ export function MovementPages({
           <ScoreView
             score={each.score}
             scale={scale}
+            gap={gap}
             staves={staves}
             timeBefore={each.timeBefore}
             next={each.next}
@@ -100,6 +116,8 @@ export function MovementPages({
                 headings={headings}
                 positions={false}
                 chordSymbols={chordSymbols}
+                row={row}
+                diagrams={diagrams.above}
                 tempos={tempos}
                 firstBar={each.first}
               />

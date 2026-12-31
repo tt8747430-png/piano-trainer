@@ -2,7 +2,7 @@ import { chordLabels, chordLabelWidth } from '../../lib/chord-label'
 import { lookedSymbol, printedSymbol, type ChordLook, type Tick } from '@piano/music'
 import { xAtTick, type ScoreLayout } from './layout'
 
-const CHORD_PX = 16
+export const CHORD_PX = 16
 
 export interface RowChord {
   readonly startTick: Tick

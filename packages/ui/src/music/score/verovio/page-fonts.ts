@@ -3,7 +3,7 @@ import { pageTextOf, TEXT_PARTS, textFamily, type StyleLayers } from '@piano/mus
 import '../score.css'
 
 const TEXT = 'text, tspan'
-const NAME = /"([^"]+)"|'([^']+)'|([^,]+)/g
+const NAME = /"([^"]+)"|'([^']+)'|([^,"'\s][^,"']*)/g
 
 const familiesOf = (family: string): string[] =>
   [...family.matchAll(NAME)].map((name) => (name[1] ?? name[2] ?? name[3] ?? '').trim())

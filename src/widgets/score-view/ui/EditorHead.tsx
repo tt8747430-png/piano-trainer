@@ -46,7 +46,7 @@ function useHeadGrab(): (ref: string) => (event: PointerEvent<HTMLElement>) => v
   }
 }
 
-export function EditorHead({ place }: { place: HeadPlace }) {
+export function EditorHead({ place, listed = false }: { place: HeadPlace; listed?: boolean }) {
   const { t } = useTranslation('editor')
   const { meta, actions } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
@@ -73,6 +73,7 @@ export function EditorHead({ place }: { place: HeadPlace }) {
       title={meta.title}
       place={place}
       credits={credits}
+      listed={listed}
       edit={
         meta.kind === 'example'
           ? undefined

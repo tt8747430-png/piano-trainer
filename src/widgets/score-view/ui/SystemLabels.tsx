@@ -25,6 +25,7 @@ export function SystemLabels({
   chordSymbols,
   row,
   size,
+  diagrams = false,
 }: {
   layout: ScoreLayout
   music: TimedMusic
@@ -35,6 +36,7 @@ export function SystemLabels({
   chordSymbols: boolean
   row: number
   size: number
+  diagrams?: boolean
 }) {
   const { t } = useTranslation(['editor', 'music'])
   const unnamed = useEditorState((state) =>
@@ -123,6 +125,7 @@ export function SystemLabels({
       tempoTo={music.tempoTo}
       row={row}
       size={size}
+      diagrams={diagrams}
       printed={printed}
       bars={bars}
       from={start}

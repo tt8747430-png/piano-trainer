@@ -16,6 +16,7 @@ import { labelRow, labelScale, scoreHeight } from '@piano/ui/score'
 import { scoreSystems } from '../model/score-systems'
 import { SheetLabels } from './SheetLabels'
 import type { SheetViewChoice } from './PlayableScore'
+import { diagramsShown } from '../model/chord-diagrams'
 import { ScoreHead } from './ScoreHead'
 import { SheetPages } from './SheetPages'
 import { useSheetScore } from './use-sheet-score'
@@ -65,18 +66,29 @@ export function PrintedScore({
   const page = pageFormat(format)
   const line = pageRoom(page).width
   const scale = PRINT_SCALE * staffScale(format)
-  const gap = staffGapOf(format, chordSymbols)
   const { barsPerSystem: perSystem, noteSpacing } = fullLayout(format)
   const spreads = useMemo(() => noteSpreads(score.measures, noteSpacing), [score, noteSpacing])
-  const row = labelRow(chordSymbols && performance.chords.length > 0, scale, true)
+  const diagrams = diagramsShown(format, scale, { chordSymbols, staves: staves.length })
+  const gap = staffGapOf(format, chordSymbols) + diagrams.gap
+  const row = labelRow(chordSymbols && performance.chords.length > 0, scale, true, diagrams.inRow)
   const systems = useMemo(() => {
-    const widths = measureWidths(score, scale, chordSymbols, labels, spreads)
+    const widths = measureWidths(score, scale, chordSymbols, labels, spreads, diagrams.leastChord)
     return scoreSystems(score, performance, {
       room: line / scale - systemLead(score),
       widths,
       perSystem,
     })
-  }, [score, performance, line, scale, chordSymbols, labels, perSystem, spreads])
+  }, [
+    score,
+    performance,
+    line,
+    scale,
+    chordSymbols,
+    labels,
+    perSystem,
+    spreads,
+    diagrams.leastChord,
+  ])
   const engraved = useRef(new Set<number>())
   const told = useRef(false)
   const onEngraved = useCallback(
@@ -108,6 +120,7 @@ export function PrintedScore({
         title={title}
         header={credits}
         layout={format}
+        chordSymbols={chordSymbols}
         head={<ScoreHead title={title} credits={credits} place="page" />}
       >
         {(each) => (
@@ -137,6 +150,8 @@ export function PrintedScore({
                     headings={headings}
                     positions={view.positions === true}
                     chordSymbols={chordSymbols}
+                    row={row}
+                    diagrams={diagrams.above}
                     tempos={tempos}
                     firstBar={each.first}
                   />

@@ -9,6 +9,7 @@ import {
   type TimedMusic,
 } from '@piano/music/notation'
 import {
+  DIAGRAM_ROOM,
   rowChords,
   spaceOf,
   staffGapMiddle,
@@ -17,6 +18,7 @@ import {
   type PrintedChord,
   type ScoreLayout,
 } from '@piano/ui/score'
+import type { DiagramsShown } from './chord-diagrams'
 
 export interface ChordRow {
   readonly room: number
@@ -28,10 +30,16 @@ export interface ChordRow {
 export function useChordRow(
   layout: ScoreLayout,
   chords: TimedMusic['chords'] | null,
-  { room, labelSize }: { readonly room: number; readonly labelSize: number },
+  {
+    room: whole,
+    labelSize,
+    diagrams,
+  }: { readonly room: number; readonly labelSize: number; readonly diagrams: DiagramsShown },
 ): ChordRow | null {
   const { moves, chordPlace, hiddenMarks } = useScoreLook()
   const scale = useTextScale('chords')
+  const room = diagrams.inRow ? whole - DIAGRAM_ROOM : whole
+  const between = diagrams.above && !diagrams.inRow ? DIAGRAM_ROOM / 2 : 0
   const middle = chordPlace === 'between' ? staffGapMiddle(layout) : null
   const lift = useChordLift(layout, { row: room, size: labelSize, labelled: true })
   const rowLift = ((moveOf(moves, CHORD_ROW_REF, ROW)?.y ?? 0) * spaceOf(layout)) / 2
@@ -39,7 +47,7 @@ export function useChordRow(
   return {
     room,
     printed: rowChords(layout, chords, labelSize * scale, hiddenMarks === 'shown'),
-    topOf: (size) => (middle === null ? -lift(size) - size : middle - size / 2) - rowLift,
+    topOf: (size) => (middle === null ? -lift(size) - size : middle + between - size / 2) - rowLift,
     movedBy: (at) => moveOf(moves, chordRef(at), SYMBOL) ?? NO_OFFSET,
   }
 }

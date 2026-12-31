@@ -1,4 +1,5 @@
 import { numbers, staffSpace } from './svg-glyphs'
+import { DRAWN_DIAGRAM } from './svg-chord-diagrams'
 import { lettersIn } from './svg-letters'
 import { shiftsApart } from '../tempos-apart'
 
@@ -39,9 +40,14 @@ export function raiseTemposOverChords(svg: SVGSVGElement, family: string) {
   if (!lettersOf) return
   const room = staffSpace(svg) * OVER_CHORDS
   for (const system of svg.querySelectorAll('g.system')) {
-    const chordTops = [...system.querySelectorAll('g.harm[id^="harm-"]')].flatMap(
-      (mark) => lettersOf(mark)?.top ?? [],
-    )
+    const chordTops = [
+      ...[...system.querySelectorAll('g.harm[id^="harm-"]')].flatMap(
+        (mark) => lettersOf(mark)?.top ?? [],
+      ),
+      ...[...system.querySelectorAll(DRAWN_DIAGRAM)].flatMap((diagram) =>
+        numbers(diagram.getAttribute('y')),
+      ),
+    ]
     const tempos = [...system.querySelectorAll(SHOWN_TEMPO)]
     if (tempos.length === 0) continue
     const openings = [...system.querySelectorAll(OPENING)]

@@ -3,6 +3,7 @@ import {
   ANSWER_WAYS,
   BAR_NUMBER_FRAMES,
   BAR_NUMBERINGS,
+  CHORD_DIAGRAMS,
   CHORD_PLACES,
   HIDE_EMPTY,
   INSTRUMENT_CHANGES,
@@ -260,6 +261,14 @@ export function layoutChoices(
       CHORD_PLACES,
       (each) => t(`layout.chordPlaceChoices.${each}`),
       (chordPlace) => change({ chordPlace }),
+    ),
+    chordDiagrams: choice(
+      'field',
+      t('layout.chordDiagrams'),
+      layout.chordDiagrams,
+      CHORD_DIAGRAMS,
+      (each) => t(`layout.chordDiagramChoices.${each}`),
+      (chordDiagrams) => change({ chordDiagrams }),
     ),
     chordAlign: choice(
       'field',

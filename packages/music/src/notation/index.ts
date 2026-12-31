@@ -91,7 +91,9 @@ export {
 export { escapeXml } from './escape'
 export { eventId } from './span-plan'
 export {
+  ROOM_OVER_CHORD,
   scoreToMei,
+  type RoomOverChord,
   timeHiddenFrom,
   type NextSystem,
   type PrintedName,

@@ -91,7 +91,7 @@ function CreditsInLine({ credits, edit }: Omit<Head, 'place'>) {
   )
 }
 
-function CreditsAtSides({ credits, place, edit }: Head) {
+function CreditsAtSides({ credits, place, listed, edit }: Head & { readonly listed: boolean }) {
   const { words, music, arranger } = useCreditPartsOf()(credits)
   const printed = words.length + music.length > 0 || arranger !== null
   if (!printed && !edit) return null
@@ -115,9 +115,12 @@ function CreditsAtSides({ credits, place, edit }: Head) {
         className={cn(
           'grid grid-cols-[auto_auto] justify-between',
           place === 'phone' ? 'gap-4' : 'gap-6',
-          !printed && 'absolute inset-x-0 top-full',
+          !printed && 'absolute inset-x-0',
+          !printed && (listed ? 'bottom-0' : 'top-full'),
         )}
-        style={{ paddingTop: place === 'phone' ? PHONE_HEAD_GAP : PAGE_HEAD_GAP }}
+        style={{
+          paddingTop: !printed && listed ? 0 : place === 'phone' ? PHONE_HEAD_GAP : PAGE_HEAD_GAP,
+        }}
       >
         <div className="text-start">
           {missing('lyricist')}
@@ -138,12 +141,14 @@ export function ScoreHead({
   movement = false,
   place,
   credits,
+  listed = false,
   edit,
 }: {
   title: string
   movement?: boolean
   place: HeadPlace
   credits?: SheetHeader | undefined
+  listed?: boolean
   edit?: HeadEdit | undefined
 }) {
   const lines = place === 'lines'
@@ -178,7 +183,7 @@ export function ScoreHead({
       {lines ? (
         <CreditsInLine credits={credits} edit={edit} />
       ) : (
-        <CreditsAtSides credits={credits} place={place} edit={edit} />
+        <CreditsAtSides credits={credits} place={place} listed={listed} edit={edit} />
       )}
     </div>
   )

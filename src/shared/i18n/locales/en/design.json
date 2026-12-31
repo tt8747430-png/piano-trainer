@@ -188,6 +188,7 @@
     "LessonRow": "One lesson on a course’s line: learned, up next or still ahead.",
     "PublishedVersionsDialog": "The published versions of a page, each with a button to bring it back.",
     "SongChordList": "Every chord of a song once, as cards or as a strip that keeps the sounding one in sight, in yellow.",
+    "PrintedChordList": "Every chord of a song once, in the order they come in, each over its keys: the list a layout prints under the title.",
     "Piano": "The piano. It sounds when pressed and shows what is asked, what is played and what was wrong, the same in 2D and 3D.",
     "PianoSettings": "Draws the piano in 3D or 2D or hides it, and sets the hands, the angle and the names on the keys.",
     "MidiSettings": "Connects a MIDI keyboard and sets how it is heard.",

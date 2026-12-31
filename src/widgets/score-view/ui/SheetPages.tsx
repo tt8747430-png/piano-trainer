@@ -1,9 +1,19 @@
 import type { Score } from '@piano/music/notation'
 import { ScorePaper, ScoreText } from '@piano/ui/music'
+import { pageRoom } from '@piano/ui/lib'
 import { useCallback, useState, type ComponentProps, type ReactNode } from 'react'
 import { fullLayout, pageFormat, type LayoutFormat, type SheetHeader } from '@/entities/piece'
-import { DrawnHeight, SPACE_PX, useScoreLook } from '@piano/ui/score'
+import {
+  chordList,
+  chordNamePx,
+  chordsUsed,
+  DrawnHeight,
+  PrintedChordList,
+  SPACE_PX,
+  useScoreLook,
+} from '@piano/ui/score'
 import { useFramesInHand } from '@/features/edit-score'
+import { listsChords } from '../model/chord-diagrams'
 import { dealPages, systemRoom } from '../model/deal-pages'
 import { systemGap } from '../model/system-gap'
 
@@ -38,6 +48,7 @@ export function SheetPages<System extends { readonly score: Score }>({
   title,
   header,
   layout,
+  chordSymbols,
   head,
   desk,
   children: drawSystem,
@@ -51,6 +62,7 @@ export function SheetPages<System extends { readonly score: Score }>({
   title: string
   header: SheetHeader | undefined
   layout: LayoutFormat | undefined
+  chordSymbols: boolean
   head: ReactNode
   desk?: OnDesk | undefined
   children: (system: System) => ReactNode
@@ -58,6 +70,18 @@ export function SheetPages<System extends { readonly score: Score }>({
   const page = pageFormat(layout)
   const moveFrame = useFramesInHand((state) => state.move)
   const gap = systemGap(layout) * scale
+  const { text, answers } = useScoreLook()
+  const room = pageRoom(page)
+  const list = chordList(
+    listsChords(layout, chordSymbols)
+      ? chordsUsed(
+          systems.map(({ score }) => score),
+          answers === 'hidden',
+        )
+      : [],
+    { width: room.width, most: room.height / 2, name: chordNamePx(text) },
+  )
+  const listed = list.chords.length > 0
   const [heights, setHeights] = useState<ReadonlyMap<string, number>>(new Map())
   const onDrawn = useCallback(
     (at: string, drawn: number) =>
@@ -72,8 +96,9 @@ export function SheetPages<System extends { readonly score: Score }>({
     page,
     gap,
     pages: layout?.pages,
-    styles: useScoreLook().text,
+    styles: text,
     staff: 4 * scale * SPACE_PX,
+    underTitle: listed ? list.height + gap : 0,
   }).map((dealt) => ({
     ...dealt,
     blocks: dealt.blocks.map(({ titled, system, end }) => ({
@@ -82,6 +107,7 @@ export function SheetPages<System extends { readonly score: Score }>({
       content: (
         <div className="flex flex-col" style={{ gap }}>
           {titled ? head : null}
+          {titled && listed ? <PrintedChordList list={list} /> : null}
           {system ? (
             <div style={{ marginTop: systemRoom(system.score, { gap, space: scale * SPACE_PX }) }}>
               <DrawnSystem at={keyOf(system)} onDrawn={onDrawn}>

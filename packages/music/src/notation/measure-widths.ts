@@ -36,6 +36,7 @@ export function measureWidths(
   chordSymbols = true,
   labels: StaffLabels = {},
   spreads: readonly number[] = [],
+  leastChord = 0,
 ): number[] {
   return score.measures.map((measure, index) => {
     const columns = new Map<number, boolean>()
@@ -61,7 +62,8 @@ export function measureWidths(
     const names = !chordSymbols
       ? 0
       : measure.chords.reduce(
-          (sum, chord) => sum + chord.symbol.length * CHORD_CHAR + CHORD_GAP,
+          (sum, chord) =>
+            sum + Math.max(chord.symbol.length * CHORD_CHAR + CHORD_GAP, leastChord / CHORD_SLACK),
           0,
         ) * CHORD_SLACK
     return (

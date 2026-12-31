@@ -725,6 +725,13 @@
       "above": "Над нотами",
       "between": "Между нотными станами"
     },
+    "chordDiagrams": "Схемы аккордов",
+    "chordDiagramChoices": {
+      "none": "Нет",
+      "above": "Над аккордами",
+      "list": "Списком",
+      "both": "И так, и так"
+    },
     "lyricsPlace": "Место",
     "lyricsPlaceChoices": {
       "below": "Под нотным станом",

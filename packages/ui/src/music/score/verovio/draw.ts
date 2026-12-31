@@ -27,6 +27,7 @@ import {
   DEFAULT_TEMPLATE,
   frameTexts,
   holdsMusic,
+  holdsTitles,
   isInsertedPage,
   OUTSIDE_FRAME,
   PAGES_MOST,
@@ -72,6 +73,15 @@ import { keepWordsOffFingers } from './svg-words-clear'
 import { keepWordsInLine } from './svg-words-end'
 import { drawJazzMarks } from './svg-jazz'
 import { drawUprightLines } from './svg-upright'
+import {
+  clearRoomOverChords,
+  drawChordList,
+  drawDiagramsAbove,
+  listRoomOn,
+  pageChordList,
+  roomOverChords,
+} from './svg-chord-diagrams'
+import { chordsUsed, DIAGRAM_WIDTH } from '../chord-diagrams'
 import { squareHeadBrackets, strokeSlurs } from './svg-editorial'
 import { restyleLines, shiftLines } from './svg-lines'
 import { fitHyphens } from './svg-hyphens'
@@ -206,6 +216,7 @@ interface PageDrawing {
   readonly firstPage?: number
   readonly excerpt?: boolean
   readonly chordSymbols: boolean
+  readonly chordDiagrams?: { readonly above: boolean; readonly list: boolean } | undefined
   readonly fingers: boolean
 }
 
@@ -213,6 +224,9 @@ interface Run {
   readonly bars: { readonly from: number; readonly to: number }
   readonly heads: PageHeads
 }
+
+const diagramsOver = ({ chordSymbols, chordDiagrams }: PageDrawing): boolean =>
+  chordSymbols && chordDiagrams?.above === true
 
 const pageMei = (score: Score, options: PageDrawing, run: Run, systemStarts?: readonly number[]) =>
   scoreToMei(score, {
@@ -225,6 +239,7 @@ const pageMei = (score: Score, options: PageDrawing, run: Run, systemStarts?: re
     chordPrint: options.page.chordPrint,
     tempoLook: options.page.tempoLook,
     chordSymbols: options.chordSymbols,
+    roomOverChords: diagramsOver(options) ? roomOverChords(options.page) : undefined,
     fingers: options.fingers,
     style: options.page.style,
     credits: options.credits,
@@ -313,9 +328,11 @@ function sizeMusicText(element: SVGSVGElement, text: PageText) {
 function finishPage(element: SVGSVGElement, score: Score, options: PageDrawing, number: number) {
   const { page } = options
   numberPage(element, number)
+  if (diagramsOver(options)) clearRoomOverChords(element, page)
   markHidden(element, score, { shown: false, answers: false })
   sizeMusicText(element, pageTextOf(page.styles))
   finishMusic(element, score, page.style, page.styles)
+  if (diagramsOver(options)) drawDiagramsAbove(element, score, page)
   raiseTemposOverChords(element, textFamily(pageTextOf(page.styles), 'tempo'))
   markPitchClasses(element, score)
   shapeHeads(element, score)
@@ -340,7 +357,8 @@ function pageElement(svg: string, document: Document): SVGSVGElement {
 const PER_MM = 100
 const lineWidth = ({ width, margins }: PageSetup) => (width - margins.left - margins.right) * PER_MM
 
-function respacedWidths(score: Score, { page, staves, chordSymbols, labels }: PageDrawing) {
+function respacedWidths(score: Score, options: PageDrawing) {
+  const { page, staves, chordSymbols, labels } = options
   const spacing = page.noteSpacing * NOTE_SPACINGS.to
   const changes = score.measures.some((measure) => measure.noteSpacing !== undefined)
   if (!changes && noteSpread(spacing) === 1) return undefined
@@ -351,6 +369,7 @@ function respacedWidths(score: Score, { page, staves, chordSymbols, labels }: Pa
     chordSymbols,
     labels,
     noteSpreads(score.measures, spacing),
+    diagramsOver(options) ? DIAGRAM_WIDTH : 0,
   )
   return {
     widths: widths.map((width, bar) => ({ bar, width })),
@@ -437,6 +456,27 @@ const frameBreaksOf = (score: Score, options: PageDrawing): readonly number[] =>
     ? score.measures.flatMap((measure, at) => (at > 0 && measure.frameBreak ? [at] : []))
     : []
 
+const listUnderTitle = (score: Score, options: PageDrawing, page: number) =>
+  options.chordSymbols &&
+  options.chordDiagrams?.list &&
+  !options.excerpt &&
+  holdsTitles(pageTemplateOf(options.pages, page))
+    ? pageChordList(chordsUsed([score], false), options.page)
+    : undefined
+
+type PageList = NonNullable<ReturnType<typeof listUnderTitle>>
+
+const lower = (page: PageSetup, { room }: PageList): PageSetup => ({
+  ...page,
+  height: page.height - room,
+})
+
+function withChordList(svg: string, list: PageList, page: PageSetup): string {
+  const element = pageElement(svg, document)
+  drawChordList(element, list, page)
+  return new XMLSerializer().serializeToString(element)
+}
+
 interface Opening {
   readonly page: string
   readonly offset: number
@@ -453,7 +493,10 @@ async function openingBelow(
 ): Promise<Opening | undefined> {
   const { page } = options
   const height = musicHeight(page)
-  const room = roomBelow(above, height, MOVEMENT_GAP * PER_MM)
+  const list = listUnderTitle(score, options, 1)
+  const listed = (list?.room ?? 0) * PER_MM
+  const taken = listRoomOn(above, page) + listed
+  const room = roomBelow(above, height - taken, MOVEMENT_GAP * PER_MM)
   if (room.free < OPENING_LEAST * PER_MM) return undefined
   const short = { ...page, height: room.free / PER_MM + page.margins.top + page.margins.bottom }
   const to = frameBreaksOf(score, options)[0] ?? score.measures.length
@@ -464,7 +507,11 @@ async function openingBelow(
   )
   if (first === undefined || (pageFills([first], room.free)[0] ?? 0) > 1) return undefined
   const next = second === undefined ? undefined : firstBar(second)
-  return { page: first, offset: room.used, to: next ?? to }
+  return {
+    page: list ? withChordList(first, list, short) : first,
+    offset: room.used + listed,
+    to: next ?? to,
+  }
 }
 
 const musicHeight = ({ height, margins }: PageSetup) =>
@@ -520,8 +567,21 @@ async function engravedPages(
       pages.push(emptyPage(drawn))
       continue
     }
+    const end = breaks.find((at) => at > from) ?? total
+    const list = from === 0 ? listUnderTitle(score, options, number) : undefined
+    if (list) {
+      const lowered = { ...options, page: lower(options.page, list) }
+      const opening = await engraveMoved(score, lowered, {
+        bars: { from, to: end },
+        heads: heads(number),
+      })
+      const [first = '', second = ''] = opening.run
+      pages.push(withChordList(first, list, options.page))
+      from = firstBar(second) ?? opening.to
+      continue
+    }
     const { run, to } = await engraveMoved(score, options, {
-      bars: { from, to: breaks.find((at) => at > from) ?? total },
+      bars: { from, to: end },
       heads: heads(number),
     })
     const own = run.findIndex(

@@ -50,6 +50,7 @@ export function dealPages<System extends { readonly score: Score }>({
   pages,
   styles,
   staff,
+  underTitle = 0,
 }: {
   systems: readonly System[]
   heightOf: (system: System) => number
@@ -60,6 +61,7 @@ export function dealPages<System extends { readonly score: Score }>({
   pages: LayoutPages | undefined
   styles: StyleLayers
   staff: number
+  underTitle?: number
 }): DealtPage<System>[] {
   const room = pageRoom(page)
   const items: PageItem<System>[] = [
@@ -73,7 +75,7 @@ export function dealPages<System extends { readonly score: Score }>({
       ? heightOf(item.system) + systemRoom(item.system.score, { gap, space: staff / 4 })
       : item.kind === 'end'
         ? endTextHeight(item.text, room.width)
-        : pageHeadRoom(header))
+        : pageHeadRoom(header) + underTitle)
   const dealt = paginate(
     items,
     spaceOf,

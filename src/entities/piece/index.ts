@@ -96,6 +96,7 @@ export {
   MARGIN_CM,
   MARGIN_SIDES,
   LAST_SYSTEMS,
+  CHORD_DIAGRAMS,
   CHORD_PLACES,
   staffGapOf,
   stretchLastPast,

@@ -32,7 +32,7 @@ export const GROUPS = {
   filters: ['FilterRow'],
   lists: ['ReorderableList', 'AddItemDialog'],
   music: ['KeyDiagram', 'ChordSymbol'],
-  chords: ['ChordFunctionTiles', 'ProgressionField', 'SongChordList'],
+  chords: ['ChordFunctionTiles', 'ProgressionField', 'SongChordList', 'PrintedChordList'],
   pickers: ['MusicPicker', 'TempoPicker'],
   scores: ['ScoreView', 'ScorePaper', 'ScoreText', 'NoteRoll', 'RunSummary'],
   transport: ['PlayerBar', 'CountInBeat'],

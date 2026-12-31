@@ -51,6 +51,7 @@ export {
   type Tick,
   type TimeSignature,
 } from './time'
+export { diagramKeys } from './chord-diagram'
 export {
   MIDDLE_C,
   DIAGRAM_KEYS,

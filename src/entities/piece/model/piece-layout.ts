@@ -142,6 +142,8 @@ export const CHORD_PLACES = ['above', 'between'] as const
 const TRANSLATED_VERSES = { min: 1, max: 6 } as const
 type ChordPlace = (typeof CHORD_PLACES)[number]
 const CHORDS_BETWEEN_ROOM = 4
+export const CHORD_DIAGRAMS = ['none', 'above', 'list', 'both'] as const
+type ChordDiagrams = (typeof CHORD_DIAGRAMS)[number]
 export const LAST_SYSTEMS = ['never', 'pastHalf', 'always'] as const
 type LastSystem = (typeof LAST_SYSTEMS)[number]
 export const MUSIC_FONTS = ['Bravura', 'Petaluma', 'Leland'] as const
@@ -314,6 +316,7 @@ export interface LayoutFormat {
   readonly pages?: LayoutPages
   readonly chordPrint?: ChordPrint
   readonly chordPlace?: ChordPlace
+  readonly chordDiagrams?: ChordDiagrams
   readonly tempoLook?: TempoLook
   readonly translations?: readonly number[]
   readonly hideEmpty?: HideEmpty
@@ -392,6 +395,7 @@ const STANDARD_LAYOUT: FullLayout = {
   pages: {},
   chordPrint: CHORD_PRINT,
   chordPlace: 'above',
+  chordDiagrams: 'none',
   tempoLook: 'mark',
   translations: [],
   hideEmpty: 'never',
@@ -556,6 +560,7 @@ export function savedLayout(saved: unknown, kind: LayoutKind = 'score'): LayoutF
   keep('pedalLook', oneOf(PEDAL_LOOKS, saved.pedalLook))
   keep('pages', savedLayoutPages(saved.pages))
   keep('chordPlace', oneOf(CHORD_PLACES, saved.chordPlace))
+  keep('chordDiagrams', oneOf(CHORD_DIAGRAMS, saved.chordDiagrams))
   keep('tempoLook', oneOf(TEMPO_LOOKS, saved.tempoLook))
   if (Array.isArray(saved.translations))
     keep(
@@ -808,6 +813,7 @@ export const layoutFormatSchema: v.GenericSchema<unknown, LayoutFormat> = v.stri
     }),
   ),
   chordPlace: v.optional(v.picklist(CHORD_PLACES)),
+  chordDiagrams: v.optional(v.picklist(CHORD_DIAGRAMS)),
   tempoLook: v.optional(v.picklist(TEMPO_LOOKS)),
   translations: v.optional(list(v.pipe(v.number(), v.integer(), within(TRANSLATED_VERSES)))),
   hideEmpty: v.optional(v.picklist(HIDE_EMPTY)),

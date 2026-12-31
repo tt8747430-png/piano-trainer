@@ -33,6 +33,7 @@ import {
   useScoreEditorContext,
 } from '@/features/edit-score'
 import { createSystemSheets, untimed, type SystemSheet } from '../model/system-sheets'
+import { diagramsShown, listsChords } from '../model/chord-diagrams'
 import { NOT_AT_CARET } from '../model/chosen'
 import { printsWritten } from '../model/sheet-gestures'
 import { systemEnd, systemMusic, systemsOf, oneSystem } from '../model/system-music'
@@ -107,7 +108,6 @@ export function ScoreSheet({
   const layerName = useLayerName(draft.staves)
   const { t } = useTranslation('editor')
   const headings = useHeadings(draft, t('section.kind'))
-  const gap = staffGapOf(draft.layouts.score, chordSymbols)
   const paper = deskWidth - PHONE_PAGE_INSET
   const fitted = reflowed
     ? widthScale(paper) * staffScale(draft.layouts.score)
@@ -125,12 +125,29 @@ export function ScoreSheet({
     [whole, noteSpacing],
   )
   const drawnSpreads = view === 'page' ? spreads : undefined
+  const pageScale = PRINT_SCALE * staffScale(draft.layouts.score)
+  const onPages = diagramsShown(draft.layouts.score, pageScale, {
+    chordSymbols,
+    staves: drawn.length,
+  })
+  const diagrams = diagramsShown(draft.layouts.score, pageScale, {
+    chordSymbols: chordSymbols && view === 'page',
+    staves: drawn.length,
+  })
+  const gap = staffGapOf(draft.layouts.score, chordSymbols) + diagrams.gap
   const widths = useMemo(
     () =>
       whole
-        ? measureWidths({ ...whole, staves: drawn }, sized, chordSymbols, labels, drawnSpreads)
+        ? measureWidths(
+            { ...whole, staves: drawn },
+            sized,
+            chordSymbols,
+            labels,
+            drawnSpreads,
+            diagrams.leastChord,
+          )
         : [],
-    [whole, drawn, sized, chordSymbols, labels, drawnSpreads],
+    [whole, drawn, sized, chordSymbols, labels, drawnSpreads, diagrams.leastChord],
   )
   const lead = whole ? systemLead(whole) : 0
   const { barsPerSystem: perSystem } = fullLayout(draft.layouts.score)
@@ -157,12 +174,19 @@ export function ScoreSheet({
       const scale = PRINT_SCALE * staffScale(draft.layouts.score)
       const lines = systemsOf(draft, {
         room: pageRoom(pageFormat(draft.layouts.score)).width / scale - systemLead(whole),
-        widths: measureWidths({ ...whole, staves: drawn }, scale, chordSymbols, labels, spreads),
+        widths: measureWidths(
+          { ...whole, staves: drawn },
+          scale,
+          chordSymbols,
+          labels,
+          spreads,
+          onPages.leastChord,
+        ),
         perSystem,
       })
       return lines.flatMap(({ bars }) => bars[0]?.index ?? [])
     })
-  }, [onPage, whole, draft, drawn, chordSymbols, labels, perSystem, spreads])
+  }, [onPage, whole, draft, drawn, chordSymbols, labels, perSystem, spreads, onPages.leastChord])
   const chordRow =
     chordSymbols &&
     (field?.kind === 'chord' ||
@@ -205,6 +229,7 @@ export function ScoreSheet({
       spread={drawnSpreads?.[sheet.system.bars[0]?.index ?? 0]}
       stretchLastPast={stretchLastPast(draft.layouts.score)}
       chordRow={chordRow}
+      diagrams={diagrams}
       chordSymbols={chordSymbols}
       fingers={fingers}
       names={names}
@@ -235,15 +260,16 @@ export function ScoreSheet({
           systems={sheets}
           keyOf={systemKey}
           height={(sheet) => scoreHeight(sheet.score, drawn, gap) * sized}
-          row={labelRow(chordRow, sized, true)}
+          row={labelRow(chordRow, sized, true, diagrams.inRow)}
           scale={sized}
           braced={drawn.length > 1}
           title={meta.title}
           header={sheetHeader(draft, header)}
           layout={draft.layouts.score}
+          chordSymbols={chordSymbols}
           head={
             <div className="pointer-events-none relative z-raised [&_span]:pointer-events-auto">
-              <EditorHead place="page" />
+              <EditorHead place="page" listed={listsChords(draft.layouts.score, chordSymbols)} />
             </div>
           }
           desk={{ covered, leastZoom, after: <AskedPageShown /> }}

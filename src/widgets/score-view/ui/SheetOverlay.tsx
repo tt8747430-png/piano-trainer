@@ -14,11 +14,15 @@ export function SheetOverlay({
   layout,
   firstBar,
   labelSize,
+  row,
+  diagrams,
   playingBar,
 }: {
   layout: ScoreLayout
   firstBar: number
   labelSize: number
+  row?: number
+  diagrams?: boolean
   playingBar: number | undefined
 }) {
   const {
@@ -48,6 +52,8 @@ export function SheetOverlay({
         tempos={tempos}
         firstBar={firstBar}
         size={labelSize}
+        row={row}
+        diagrams={diagrams}
       />
       {verdicts ? <VerdictShapes layout={layout} heads={verdicts} /> : null}
       {annotations ? <CircledNotes layout={layout} marks={annotations} /> : null}
