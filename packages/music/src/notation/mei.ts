@@ -1,5 +1,6 @@
 import { joinArpeggios } from './arpeggios'
 import {
+  UPRIGHT_LOOKS,
   isBaroque,
   baroqueOrnament,
   printedFigures,
@@ -1511,6 +1512,10 @@ class Writer {
     if (marks.arpeggio)
       controls.push(
         `<arpeg ${own('arpeggio')} staff="${n}" plist="#${id}"${marks.arpeggio === true ? '' : marks.arpeggio === 'curved' ? ' order="nonarp" type="curved"' : ` order="${marks.arpeggio}"`}/>`,
+      )
+    if (marks.upright && UPRIGHT_LOOKS[marks.upright].side === 'left')
+      controls.push(
+        `<arpeg ${own('upright-room')} staff="${n}" plist="#${id}" order="nonarp" type="${marks.upright}"/>`,
       )
     if (marks.tempoEquation)
       controls.push(

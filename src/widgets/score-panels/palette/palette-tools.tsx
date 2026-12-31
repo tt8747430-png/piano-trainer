@@ -14,7 +14,7 @@ import { BarSections } from './BarKeys'
 import { CommentKeys } from './CommentKeys'
 import { ProofList } from './ProofList'
 import { ARTICULATIONS } from './key-lists'
-import { DynamicKeys, HoldKeys, OrnamentKeys, TechniqueKeys } from './MarkKeys'
+import { DynamicKeys, HoldKeys, OrnamentKeys, TechniqueKeys, UprightKeys } from './MarkKeys'
 import { NoteKeys, PitchKeys } from './NoteKeys'
 import { PaletteAt } from './PaletteAt'
 import {
@@ -148,6 +148,7 @@ function Tools({ category }: { category: PaletteCategory }) {
               />
             </KeyGrid>
           </FoldingPaletteGroup>
+          <UprightKeys />
         </>
       )
     case 'comments':

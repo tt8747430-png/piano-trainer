@@ -52,6 +52,7 @@ import { raiseTemposOverChords, raiseTemposToLine, unitsPerPx } from './svg-temp
 import { keepWordsOffFingers } from './svg-words-clear'
 import { keepWordsInLine } from './svg-words-end'
 import { drawJazzMarks } from './svg-jazz'
+import { drawUprightLines } from './svg-upright'
 import { restyleLines, shiftLines } from './svg-lines'
 import { fitHyphens } from './svg-hyphens'
 import { turnBeamlets } from './svg-beamlets'
@@ -232,6 +233,7 @@ function finishMusic(
 ) {
   if (style?.beamRests === 'stemlets') drawStemlets(element)
   drawJazzMarks(element, score)
+  drawUprightLines(element, score)
   drawSmuflDirs(element)
   drawUnitDots(element)
   centreFourBarRepeats(element)

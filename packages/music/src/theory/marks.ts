@@ -331,6 +331,45 @@ export const BRACKET_LINES = [
 ] as const
 export type BracketLine = (typeof BRACKET_LINES)[number]
 
+export const UPRIGHT_LINES = [
+  'brace-left',
+  'brace-right',
+  'upright-bracket-left',
+  'upright-bracket-right',
+  'upright-bracket-left-top',
+  'upright-bracket-right-top',
+  'upright-dashed-bracket-left',
+  'upright-dashed-bracket-right',
+  'upright-dashed-bracket-left-top',
+  'upright-dashed-bracket-right-top',
+  'upright-line',
+  'upright-dashed-line',
+  'upright-arrow',
+  'upright-dashed-arrow',
+] as const
+export type UprightLine = (typeof UPRIGHT_LINES)[number]
+export interface UprightLook {
+  readonly side: 'left' | 'right'
+  readonly stroke: 'solid' | 'dashed' | 'brace'
+  readonly ends: 'none' | 'top' | 'both' | 'arrow'
+}
+export const UPRIGHT_LOOKS: Readonly<Record<UprightLine, UprightLook>> = {
+  'brace-left': { side: 'left', stroke: 'brace', ends: 'none' },
+  'brace-right': { side: 'right', stroke: 'brace', ends: 'none' },
+  'upright-bracket-left': { side: 'left', stroke: 'solid', ends: 'both' },
+  'upright-bracket-right': { side: 'right', stroke: 'solid', ends: 'both' },
+  'upright-bracket-left-top': { side: 'left', stroke: 'solid', ends: 'top' },
+  'upright-bracket-right-top': { side: 'right', stroke: 'solid', ends: 'top' },
+  'upright-dashed-bracket-left': { side: 'left', stroke: 'dashed', ends: 'both' },
+  'upright-dashed-bracket-right': { side: 'right', stroke: 'dashed', ends: 'both' },
+  'upright-dashed-bracket-left-top': { side: 'left', stroke: 'dashed', ends: 'top' },
+  'upright-dashed-bracket-right-top': { side: 'right', stroke: 'dashed', ends: 'top' },
+  'upright-line': { side: 'left', stroke: 'solid', ends: 'none' },
+  'upright-dashed-line': { side: 'left', stroke: 'dashed', ends: 'none' },
+  'upright-arrow': { side: 'left', stroke: 'solid', ends: 'arrow' },
+  'upright-dashed-arrow': { side: 'left', stroke: 'dashed', ends: 'arrow' },
+}
+
 export const EXPRESSION_GROUP_IDS = [
   'character',
   'tempo',
@@ -649,6 +688,7 @@ export interface NoteMarks {
   readonly arpeggio?: Arpeggio
   readonly octave?: OctaveLine
   readonly bracket?: BracketLine
+  readonly upright?: UprightLine
   readonly glissando?: Glissando
   readonly twoNoteTremolo?: TremoloStrokes
   readonly dynamic?: Dynamic

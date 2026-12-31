@@ -17,6 +17,7 @@ const PRINTED_MARKS = [
   'glissando',
   'octave',
   'bracket',
+  'upright',
   'slur',
   'hairpin',
   'pedal',

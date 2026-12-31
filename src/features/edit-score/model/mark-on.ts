@@ -1,5 +1,6 @@
 import { chosenNotes, chosenSpan } from './chosen'
 import {
+  chordsHave,
   hasMark,
   hasPedal,
   hasPedalLevel,
@@ -16,7 +17,7 @@ export function markOn(state: EditorState, mark: MarkChoice): boolean {
       ? hasPedal(state.draft, notes, mark.pedal)
       : hasPedalLevel(state.draft, notes, mark.level)
   if (notes.length === 0) return hasMark(chosenRest(state, mark)?.marks, mark)
-  return notes.every((n) => hasMark(n.marks, mark))
+  return chordsHave(notes, mark)
 }
 
 export const chosenRest = (state: EditorState, mark: RestSign) =>

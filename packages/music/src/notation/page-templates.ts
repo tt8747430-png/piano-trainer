@@ -360,9 +360,11 @@ export interface BlankStaves {
 const STAFF_LINES = 5
 const BRACE = { width: 2.4, clear: 0.6 } as const
 
-function bracePath(top: number, height: number): string {
-  const at = (across: number, down: number) =>
-    `${across * BRACE.width - BRACE.width - BRACE.clear} ${top + down * height}`
+export function bracePath(
+  { x, width }: { readonly x: number; readonly width: number },
+  { top, height }: { readonly top: number; readonly height: number },
+): string {
+  const at = (across: number, down: number) => `${x + (across - 1) * width} ${top + down * height}`
   return [
     `M${at(1, 0)}`,
     `C${at(-0.2, 0.14)} ${at(0.8, 0.4)} ${at(0, 0.5)}`,
@@ -397,7 +399,9 @@ export function blankStaves(
     const pairs = grand ? tops.filter((_, at) => at % 2 === 0) : []
     const height = step + area.staff
     const joins = pairs.map((y) => `M0 ${y}v${height}`)
-    const braces = pairs.map((y) => bracePath(y, height)).join('')
+    const braces = pairs
+      .map((y) => bracePath({ x: -BRACE.clear, width: BRACE.width }, { top: y, height }))
+      .join('')
     return [{ id, lines: [...rows, ...joins].join(''), thickness: LINE_SPACES * space, braces }]
   })
 }

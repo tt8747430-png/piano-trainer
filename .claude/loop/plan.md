@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: The owner's big ask of 2026-12-30, 23:02 (verbatim below)
-- Reached: asks-c39 done; next palette-ornaments: bend lengths, curved arpeggio, straight glissando
+- Reached: palette-ornaments done; next palette-upright, palette-cues, text-part-format
 - Checklist: Recover, space, polish the whole app
-- Steps: Recover every forgotten ask (94%); Fix the spacing everywhere (50%); Make components consistent (0%); Check interactions and motion (0%); Reduce and correct the colours (0%); Settle type, hierarchy and words (0%); Critique and audit again (0%); Show the results, then loop on (0%)
+- Steps: Recover every forgotten ask (95%); Fix the spacing everywhere (50%); Make components consistent (0%); Check interactions and motion (0%); Reduce and correct the colours (0%); Settle type, hierarchy and words (0%); Critique and audit again (0%); Show the results, then loop on (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -316,7 +316,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 ## Queue (open)
 
 - [ ] [text-part-format] Format part of a text on the score (bold, italic, style on the chosen letters), as Dorico's text editor does; picture frames on a page and frames dragged with the mouse (from asks-c39, 18 Dec 21:31)
-- [ ] [palette-upright] Upright lines beside a chord; thick lines and wedges keep their look in files (they come back as plain lines) (31 Dec)
 - [ ] [palette-cues] Suggest cues, longer and shorter lengths, a run of numbered bars (31 Dec)
 - [ ] [asks-c-ask] (for the owner) Magnetic Layout: Verovio cannot switch placement off. "Dotted notes traces" (28 Dec 19:10): the dotted key, or the dotted staff lines behind the palette's signs? Should two movements share music?
 - [ ] [unseen-states] Parked 2026-12-30: Edit profile is done; still to see: the admin song editor failing offline, the editor's save line while the account loads, an exported comments file

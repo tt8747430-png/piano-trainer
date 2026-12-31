@@ -161,7 +161,8 @@
       "conductor": "Conductor symbols",
       "function": "Function symbols",
       "tuplets": "Tuplets",
-      "words": "Expression words"
+      "words": "Expression words",
+      "upright": "Upright lines"
     },
     "short": {
       "clef": "Clefs",
@@ -1299,7 +1300,21 @@
     "pedalChange": "Pedal change",
     "pedalUp": "Pedal up",
     "pedalLevel": "Change pedal level: {{level}}",
-    "qualified": "{{dynamic}}, {{qualifier}}"
+    "qualified": "{{dynamic}}, {{qualifier}}",
+    "brace-left": "Brace before the chord",
+    "brace-right": "Brace after the chord",
+    "upright-bracket-left": "Bracket before the chord",
+    "upright-bracket-right": "Bracket after the chord",
+    "upright-bracket-left-top": "Bracket before the chord, open below",
+    "upright-bracket-right-top": "Bracket after the chord, open below",
+    "upright-dashed-bracket-left": "Dashed bracket before the chord",
+    "upright-dashed-bracket-right": "Dashed bracket after the chord",
+    "upright-dashed-bracket-left-top": "Dashed bracket before the chord, open below",
+    "upright-dashed-bracket-right-top": "Dashed bracket after the chord, open below",
+    "upright-line": "Upright line",
+    "upright-dashed-line": "Dashed upright line",
+    "upright-arrow": "Upright arrow",
+    "upright-dashed-arrow": "Dashed upright arrow"
   },
   "tuplets": {
     "duplet": "Duplet",
@@ -1833,7 +1848,8 @@
       "fingering": "Fingering",
       "tie": "Tie",
       "lv": "Laissez vibrer",
-      "other": "Mark"
+      "other": "Mark",
+      "upright": "Upright line"
     }
   },
   "example": {

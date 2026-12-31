@@ -56,6 +56,8 @@ const MARKS: readonly (readonly [string, NoteMarks])[] = [
   ['arpeggio', { arpeggio: 'curved' }],
   ['scoop', { articulations: ['scoop'] }],
   ['fall', { articulations: ['fall'] }],
+  ['upright', { upright: 'upright-bracket-left' }],
+  ['upright', { upright: 'brace-right' }],
   ['doit-wavy', { articulations: ['doit-wavy'] }],
   ['octave', { octave: '8va' }],
   ['bracket', { bracket: 'bracket' }],

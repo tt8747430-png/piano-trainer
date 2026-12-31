@@ -2,6 +2,7 @@ import { bracedPairs } from './braced-parts'
 import { copyrightOf, creditOf, musicBy, oneLine, subtitleOf } from './credits'
 import { namedTransposition } from './named-transposition'
 import {
+  UPRIGHT_LINES,
   tempoTermOf,
   tempoTermWritten,
   type TempoWord,
@@ -120,6 +121,7 @@ import {
   APP_FIELD,
   ARTICULATION_OF,
   CURVED_ARPEGGIO,
+  WEIGHTED_LINES,
   CAESURA_OF,
   BREATH_OF,
   DAMPER_PERCENT,
@@ -1544,6 +1546,7 @@ function readBarline(
 }
 
 interface WrittenLine {
+  readonly id: string | undefined
   readonly form: string | undefined
   readonly start: string | undefined
   stop: string | undefined
@@ -1551,7 +1554,9 @@ interface WrittenLine {
 
 const isHook = (end: string | undefined) => end === 'up' || end === 'down' || end === 'both'
 
-function bracketOf({ form, start, stop }: WrittenLine): BracketLine {
+function bracketOf({ id, form, start, stop }: WrittenLine): BracketLine {
+  const weighted = WEIGHTED_LINES.find((line) => id?.startsWith(`${line}-`))
+  if (weighted) return weighted
   const dashed = form === 'dashed' || form === 'dotted'
   if (isHook(start) || isHook(stop)) {
     if (dashed) return form === 'dashed' ? 'bracket-dashed' : 'bracket-dotted'
@@ -1684,7 +1689,8 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           const form = child.attrs['line-type']
           const end = child.attrs['line-end']
           if (kind === 'stop') read.bracket(undefined, end)
-          else if (kind === 'start') read.bracket({ form, start: end, stop: undefined })
+          else if (kind === 'start')
+            read.bracket({ form, start: end, stop: undefined, id: child.attrs.id })
           break
         }
         case 'pedal': {
@@ -2085,6 +2091,7 @@ function readNote(
         }
         case 'other-notation':
           if (textOf(child) === CURVED_ARPEGGIO) marks.arpeggio = 'curved'
+          marks.upright = UPRIGHT_LINES.find((line) => line === textOf(child)) ?? marks.upright
           break
         default:
           break

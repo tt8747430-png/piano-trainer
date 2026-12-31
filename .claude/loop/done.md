@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [palette-upright] Upright lines beside a chord; thick lines and wedges keep their look in files (they come back as plain lines) (31 Dec)
 - [x] [palette-ornaments] (25 baroque signs done) Jazz bend lengths, curved arpeggio, straight glissando (31 Dec)
 - [x] [asks-c39] Blank-staff and text frames in Layout, more text styles (18 Dec 01:09, 21:31)
 - [x] [asks-c-seen] Seen beside them: count-in in the middle of the score, one left edge in the action search, the editor toolbar's empty half

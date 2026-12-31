@@ -50,6 +50,7 @@ import {
   TREMOLO_MARKS,
   TURN_MARKS,
   TWO_NOTE_TREMOLOS,
+  UPRIGHT_MARKS,
   type MarkFace,
 } from './faces/mark-faces'
 import {
@@ -162,6 +163,15 @@ export function OrnamentKeys() {
         <MarkKeys faces={JAZZ_ARTICULATIONS} />
       </KeyGroup>
     </>
+  )
+}
+
+export function UprightKeys() {
+  const { t } = useTranslation('editor')
+  return (
+    <KeyGroup fold="lines/upright" title={t('palette.groups.upright')}>
+      <MarkKeys faces={UPRIGHT_MARKS} />
+    </KeyGroup>
   )
 }
 

@@ -200,6 +200,7 @@ export {
 export {
   BLANK_STAVES,
   blankStaves,
+  bracePath,
   BOX_MM,
   copiedTemplate,
   editableFrames,

@@ -75,6 +75,8 @@ export const ARTICULATION_OF = inverse(ARTICULATIONS, ARTICULATION_XML, [
   ['spiccato', 'staccatissimo'],
 ])
 
+export const WEIGHTED_LINES = ['line-thick', 'line-widening', 'line-narrowing'] as const
+
 export const CURVED_ARPEGGIO = 'curved arpeggio'
 
 export const TECHNICAL_XML: Readonly<Partial<Record<Articulation, string>>> = {

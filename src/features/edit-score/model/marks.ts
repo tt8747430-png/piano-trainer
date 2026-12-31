@@ -16,6 +16,7 @@ import {
   type SwingMark,
   type TremoloStrokes,
   type Arpeggio,
+  type UprightLine,
   type Tick,
   type DynamicQualifier,
   type TempoQualifier,
@@ -52,6 +53,7 @@ export type MarkChoice =
   | { readonly kind: 'articulation'; readonly articulation: Articulation }
   | { readonly kind: 'ornament'; readonly ornament: Ornament }
   | { readonly kind: 'arpeggio'; readonly arpeggio: Arpeggio }
+  | { readonly kind: 'upright'; readonly upright: UprightLine }
   | { readonly kind: 'octave'; readonly octave: OctaveLine }
   | {
       readonly kind: 'dynamic'
@@ -104,8 +106,18 @@ export function hasMark(marks: NoteMarks | undefined, mark: MarkChoice): boolean
       return marks?.twoNoteTremolo === mark.strokes
     case 'arpeggio':
       return marks?.arpeggio === mark.arpeggio
+    case 'upright':
+      return marks?.upright === mark.upright
   }
 }
+
+export const chordsHave = (notes: readonly DraftNote[], mark: MarkChoice): boolean =>
+  notes.every((n) =>
+    notes.some(
+      (other) =>
+        other.startTick === n.startTick && other.voice === n.voice && hasMark(other.marks, mark),
+    ),
+  )
 
 function withMark(
   marks: NoteMarks | undefined,
@@ -174,6 +186,10 @@ function withMark(
       if (on) next.arpeggio = mark.arpeggio
       else if (next.arpeggio === mark.arpeggio) delete next.arpeggio
       break
+    case 'upright':
+      if (on) next.upright = mark.upright
+      else if (next.upright === mark.upright) delete next.upright
+      break
   }
   return Object.keys(next).length > 0 ? next : undefined
 }
@@ -215,7 +231,7 @@ export function markTurnsOn(
 ): boolean | null {
   if (mark.kind === 'pedal') return null
   const { inSpan, targets, start } = markTargets(notesOf(draft, layer), span, mark)
-  return inSpan.length === 0 ? null : !targets.every((n) => hasMark(n.marks, start))
+  return inSpan.length === 0 ? null : !chordsHave(targets, start)
 }
 
 export function markNotes(
@@ -237,7 +253,7 @@ export function markNotes(
     return mark.level === undefined
       ? pedalOn(draft, inSpan, span, mark.pedal, turnsOn)
       : pedalLevelOn(draft, inSpan, span, mark.level)
-  const on = turnsOn ?? !targets.every((n) => hasMark(n.marks, start))
+  const on = turnsOn ?? !chordsHave(targets, start)
   return withNotes(
     draft,
     layer,

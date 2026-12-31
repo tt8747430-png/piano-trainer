@@ -17,6 +17,7 @@ import {
   TREMOLO_MARKS,
   TURN_MARKS,
   TWO_NOTE_TREMOLOS,
+  UPRIGHT_MARKS,
   type MarkFace,
 } from './faces/mark-faces'
 
@@ -42,6 +43,7 @@ const MARKS_IN: readonly (readonly [PaletteCategory, readonly MarkFace[]])[] = [
       DYNAMICS.map((dynamic) => dynamicFace(dynamic, qualifier)),
     ),
   ],
+  ['lines', UPRIGHT_MARKS],
   ['holds', [...FERMATA_MARKS, ...BREATH_MARKS, ...CAESURA_MARKS]],
   ['techniques', [...PEDAL_MARKS, ...BOWING_MARKS]],
   [

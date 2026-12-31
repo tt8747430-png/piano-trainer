@@ -191,6 +191,7 @@ const lineStyleOf = (line: XmlElement | undefined) => {
   const style = (line && textAt(line, 'lineStyle')) ?? 'solid'
   return LINE_STYLES[style] ?? (/^\d+$/.test(style) ? 'solid' : style)
 }
+const THICK_LINE = 0.55
 const WORD_LINES: ReadonlySet<string> = new Set(['TextLine', 'GradualTempoChange'])
 const HAIRPIN_WORDS: Readonly<Record<string, string>> = { '2': 'cresc.', '3': 'dim.' }
 
@@ -736,6 +737,7 @@ function partXml(part: XmlElement, staves: readonly XmlElement[], id: string): s
   const ottavas = staves.map((staff) => ottavasOf(staff, momentOf))
   const holds = new Map<number, Hold[]>()
   const lineEnds = new Map<number, string>()
+  const thickLines = { count: 0 }
   const slurNumbers = new Map<string, number>()
   const slurNumberOf = (from: string, to: string): number => {
     const slur = `${from} ${to}`
@@ -836,6 +838,7 @@ function partXml(part: XmlElement, staves: readonly XmlElement[], id: string): s
           momentOf,
           holds,
           lineEnds,
+          thickLines,
           slurNumberOf,
           onBarFermata: (shape) => {
             if (barFermata) return
@@ -1070,6 +1073,7 @@ function voiceEvents(
     readonly momentOf: MomentOf
     readonly holds: Map<number, Hold[]>
     readonly lineEnds: Map<number, string>
+    readonly thickLines: { count: number }
     readonly slurNumberOf: (from: string, to: string) => number
     readonly onBarFermata: (shape: string) => void
   },
@@ -1083,6 +1087,7 @@ function voiceEvents(
     momentOf,
     holds,
     lineEnds,
+    thickLines,
     slurNumberOf,
     onBarFermata,
   } = where
@@ -1251,6 +1256,10 @@ function voiceEvents(
                   type: 'start',
                   'line-end': hookAt('beginHookType'),
                   'line-type': lineStyleOf(line),
+                  id:
+                    (line && numberAt(line, 'lineWidth')) === THICK_LINE
+                      ? `line-thick-${(thickLines.count += 1)}`
+                      : undefined,
                 }),
               ),
             )
@@ -1739,6 +1748,7 @@ interface Line {
   readonly subtype?: string
   readonly words?: string
   readonly style?: string
+  readonly thick?: boolean
   readonly staff: number
   readonly bar: number
   readonly at: Frac
@@ -2175,6 +2185,7 @@ function readPart(
                   type: 'TextLine',
                   kind: kind.attrs['line-end'] === 'down' ? 1 : 0,
                   style: kind.attrs['line-type'] ?? 'solid',
+                  thick: kind.attrs.id?.startsWith('line-thick-') ?? false,
                   staff,
                   bar: barIndex,
                   at: when,
@@ -2461,6 +2472,7 @@ function readPart(
                   {},
                   text('beginHookType', line.kind),
                   text('endHookType', line.end.hook ?? line.kind),
+                  line.thick ? text('lineWidth', THICK_LINE) : '',
                   line.style === 'dashed' || line.style === 'dotted'
                     ? text('lineStyle', line.style)
                     : '',

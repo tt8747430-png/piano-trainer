@@ -15,6 +15,7 @@ import {
   swingMark,
   TREMOLO_STROKES,
   type Arpeggio,
+  type UprightLine,
   type Articulation,
   type Dynamic,
   type DynamicQualifier,
@@ -296,6 +297,41 @@ export const ARPEGGIO_MARKS: readonly MarkFace[] = [
     <StrokeIcon>
       <path d="M15 4 L10 4 L10 20 L15 20" />
     </StrokeIcon>,
+  ),
+]
+
+const upright = (line: UprightLine, picture: ReactNode): MarkFace => ({
+  mark: { kind: 'upright', upright: line },
+  label: (t) => t(`marks.${line}`),
+  picture: <StrokeIcon>{picture}</StrokeIcon>,
+})
+
+export const UPRIGHT_MARKS: readonly MarkFace[] = [
+  upright('brace-left', <path d="M14 3C8 6 14 10 9.5 12C14 14 8 18 14 21" />),
+  upright('brace-right', <path d="M10 3C16 6 10 10 14.5 12C10 14 16 18 10 21" />),
+  upright('upright-bracket-left', <path d="M15 3H9V21H15" />),
+  upright('upright-bracket-right', <path d="M9 3H15V21H9" />),
+  upright('upright-bracket-left-top', <path d="M15 3H9V21" />),
+  upright('upright-bracket-right-top', <path d="M9 3H15V21" />),
+  upright('upright-dashed-bracket-left', <path d="M15 3H9V21H15" strokeDasharray="3 2.5" />),
+  upright('upright-dashed-bracket-right', <path d="M9 3H15V21H9" strokeDasharray="3 2.5" />),
+  upright('upright-dashed-bracket-left-top', <path d="M15 3H9V21" strokeDasharray="3 2.5" />),
+  upright('upright-dashed-bracket-right-top', <path d="M9 3H15V21" strokeDasharray="3 2.5" />),
+  upright('upright-line', <path d="M12 3V21" />),
+  upright('upright-dashed-line', <path d="M12 3V21" strokeDasharray="3 2.5" />),
+  upright(
+    'upright-arrow',
+    <>
+      <path d="M12 8V21" />
+      <path d="M12 3L15 9H9Z" fill="currentColor" stroke="none" />
+    </>,
+  ),
+  upright(
+    'upright-dashed-arrow',
+    <>
+      <path d="M12 8V21" strokeDasharray="3 2.5" />
+      <path d="M12 3L15 9H9Z" fill="currentColor" stroke="none" />
+    </>,
   ),
 ]
 

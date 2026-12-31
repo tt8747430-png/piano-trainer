@@ -161,7 +161,8 @@
       "conductor": "Дирижёрские знаки",
       "function": "Функциональные обозначения",
       "tuplets": "Дуоли, триоли и др.",
-      "words": "Обозначения характера"
+      "words": "Обозначения характера",
+      "upright": "Вертикальные линии"
     },
     "short": {
       "clef": "Ключи",
@@ -1307,7 +1308,21 @@
     "pedalChange": "Смена педали",
     "pedalUp": "Снять педаль",
     "pedalLevel": "Глубина педали: {{level}}",
-    "qualified": "{{dynamic}}, {{qualifier}}"
+    "qualified": "{{dynamic}}, {{qualifier}}",
+    "brace-left": "Фигурная скобка перед аккордом",
+    "brace-right": "Фигурная скобка после аккорда",
+    "upright-bracket-left": "Скобка перед аккордом",
+    "upright-bracket-right": "Скобка после аккорда",
+    "upright-bracket-left-top": "Скобка перед аккордом, открытая снизу",
+    "upright-bracket-right-top": "Скобка после аккорда, открытая снизу",
+    "upright-dashed-bracket-left": "Пунктирная скобка перед аккордом",
+    "upright-dashed-bracket-right": "Пунктирная скобка после аккорда",
+    "upright-dashed-bracket-left-top": "Пунктирная скобка перед аккордом, открытая снизу",
+    "upright-dashed-bracket-right-top": "Пунктирная скобка после аккорда, открытая снизу",
+    "upright-line": "Вертикальная линия",
+    "upright-dashed-line": "Вертикальная пунктирная линия",
+    "upright-arrow": "Вертикальная стрелка",
+    "upright-dashed-arrow": "Вертикальная пунктирная стрелка"
   },
   "tuplets": {
     "duplet": "Дуоль",
@@ -1851,7 +1866,8 @@
       "fingering": "Аппликатура",
       "tie": "Связующая лига",
       "lv": "Не глушить",
-      "other": "Знак"
+      "other": "Знак",
+      "upright": "Вертикальная линия"
     }
   },
   "example": {

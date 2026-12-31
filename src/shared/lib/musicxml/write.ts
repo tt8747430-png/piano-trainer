@@ -94,6 +94,7 @@ import {
   APP_FIELD,
   ARTICULATION_XML,
   CURVED_ARPEGGIO,
+  WEIGHTED_LINES,
   CAESURA_XML,
   BREATH_XML,
   DAMPER_PERCENT,
@@ -1288,6 +1289,7 @@ class PartWriter {
                 ? `<arpeggiate/>${text('other-notation', CURVED_ARPEGGIO, { type: 'single' })}`
                 : `<arpeggiate direction="${marks.arpeggio}"/>`
           : '',
+        first && marks?.upright ? text('other-notation', marks.upright, { type: 'single' }) : '',
       ].join('')
       out.push(
         tag(
@@ -1363,6 +1365,9 @@ class PartWriter {
           tag('bracket', {
             type: 'start',
             number: 1,
+            id: WEIGHTED_LINES.some((line) => line === marks.bracket)
+              ? `${marks.bracket}-${(this.weightedLines += 1)}`
+              : undefined,
             'line-end': BRACKET_XML[marks.bracket].start,
             'line-type': BRACKET_XML[marks.bracket].type,
           }),
@@ -1511,6 +1516,8 @@ class PartWriter {
     ].join('')
     return inside ? tag('ornaments', {}, inside) : ''
   }
+
+  private weightedLines = 0
 
   private glissando(marks: NoteMarks | undefined, open: Open, voice: number) {
     const stop = open.gliss ? tag('glissando', { type: 'stop', number: voice }) : ''

@@ -51,6 +51,7 @@ const FIELDS = [
   'glissando',
   'octave',
   'bracket',
+  'upright',
 ] as const satisfies readonly (keyof NoteMarks)[]
 type Field = (typeof FIELDS)[number]
 
@@ -274,6 +275,7 @@ const NOTE_MARKS = [
   'hairpin',
   'octave',
   'bracket',
+  'upright',
   'dynamic',
   'expression',
   'tempo',

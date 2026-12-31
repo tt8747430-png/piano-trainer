@@ -1,4 +1,5 @@
 import {
+  UPRIGHT_LINES,
   isNoteVelocity,
   DYNAMICS,
   OCTAVE_LINES,
@@ -119,6 +120,7 @@ const ARTICULATION_BY_WORD = new Map(
 )
 
 const GRACE = 'gr:'
+const UPRIGHT = 'up:'
 const BRACKET_WORDS: Readonly<Record<BracketLine, string>> = {
   bracket: 'bkt',
   'bracket-dashed': 'bkt-',
@@ -434,6 +436,7 @@ const MARK_ROWS: readonly MarkRow[] = [
     OCTAVE_LINES.map((line) => [line, line] as const),
   ),
   spelledBy('bracket', BRACKET_WORDS, BRACKET_LINES),
+  prefixed('upright', UPRIGHT, among(UPRIGHT_LINES)),
   spelled('glissando', [
     ['gliss', 'straight'],
     ['gliss~', 'wavy'],
