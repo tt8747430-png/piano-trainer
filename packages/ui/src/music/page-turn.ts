@@ -16,16 +16,15 @@ const inSight = (line: Span, view: Span) =>
 const mostlyInSight = (line: Span, view: Span) =>
   Math.min(line.bottom, view.bottom) - Math.max(line.top, view.top) > (line.bottom - line.top) / 2
 
-export type PreviewEdge = 'top' | 'bottom'
+export const PEEK_FROM = 0.55
+export const PEEK_WIDTH = 0.45
 
-export const HALF_FROM = 0.55
-export const HALF_WIDTH = 0.45
+export type PeekPlace = 'above' | 'start'
 
 type Ahead =
   | { readonly kind: 'stay' }
   | { readonly kind: 'scroll'; readonly by: number }
-  | { readonly kind: 'preview'; readonly by: number; readonly at: PreviewEdge }
-  | { readonly kind: 'half'; readonly by: number }
+  | { readonly kind: 'peek'; readonly by: number; readonly at: PeekPlace }
 
 export function aheadOf({
   here,
@@ -39,19 +38,16 @@ export function aheadOf({
   readonly room: { readonly up: number; readonly down: number }
 }): Ahead {
   if (inSight(next, view) || !mostlyInSight(here, view)) return { kind: 'stay' }
-  const wanted = next.top - view.top - TURN_ROOM
-  const by = Math.max(-room.up, Math.min(room.down, wanted))
-  const half: Ahead = inSight({ top: next.top - by, bottom: next.bottom - by }, view)
-    ? { kind: 'half', by }
-    : { kind: 'stay' }
-  if (Math.abs(by - wanted) > HAIR)
-    return inSight({ top: here.top - by, bottom: here.bottom - by }, view)
-      ? { kind: 'scroll', by }
-      : half
-  const covered = next.bottom - next.top + TURN_ROOM
-  if (here.top >= view.top + covered) return { kind: 'preview', by, at: 'top' }
-  if (here.bottom <= view.bottom - covered) return { kind: 'preview', by, at: 'bottom' }
-  return half
+  const within = (by: number) => Math.max(-room.up, Math.min(room.down, by))
+  const moved = (line: Span, by: number) =>
+    inSight({ top: line.top - by, bottom: line.bottom - by }, view)
+  const first = next.top < here.top ? next : here
+  const both = within(first.top - view.top - TURN_ROOM)
+  if (moved(here, both) && moved(next, both)) return { kind: 'scroll', by: both }
+  const turned = within(next.top - view.top - TURN_ROOM)
+  if (!moved(next, turned)) return { kind: 'stay' }
+  const fitsAbove = next.bottom - turned + TURN_ROOM <= here.top
+  return { kind: 'peek', by: turned, at: fitsAbove ? 'above' : 'start' }
 }
 
 export interface PageTurner {

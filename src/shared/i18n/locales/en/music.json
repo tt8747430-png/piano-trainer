@@ -244,7 +244,8 @@
     "follow": {
       "label": "While playing",
       "turn": "Turn pages",
-      "scroll": "Scroll"
+      "scroll": "Scroll",
+      "next": "Next"
     },
     "layout": {
       "label": "Layout",

@@ -37,61 +37,42 @@ function Sheet({ height = 320 }: { height?: number }) {
   )
 }
 
-it('shows the next line while the last one plays, then turns to it where it stood', async () => {
+it('moves the page so that the next line follows the one that begins, and covers nothing', async () => {
   const screen = await render(<Sheet />)
   const view = screen.getByTestId('view').element()
   const [third, fourth] = [...elementsIn(view, SLOT_HOOK.is('sheet-system'), HTMLElement)].slice(2)
   const layer = elementIn(view, '[data-slot="page-turn"]', HTMLElement)
-  if (!third || !fourth) throw new Error('no lines')
+  if (!third || !fourth || !layer) throw new Error('no lines')
   await expect.poll(() => turner).not.toBeNull()
 
-  turner?.prepare(third, fourth)
   turner?.open(third)
-  expect(layer?.hidden).toBe(false)
-  expect(layer?.textContent).toBe('Line 4')
-  expect(view.scrollTop).toBe(0)
-
-  turner?.open(fourth)
-  expect(fourth.getBoundingClientRect().top - view.getBoundingClientRect().top).toBe(12)
-  await expect.poll(() => layer?.hidden, { timeout: 3000 }).toBe(true)
+  turner?.prepare(third, fourth)
+  const top = view.getBoundingClientRect().top
+  await expect
+    .poll(() => Math.round(third.getBoundingClientRect().top - top), { timeout: 3000 })
+    .toBe(12)
+  expect(fourth.getBoundingClientRect().bottom).toBeLessThan(view.getBoundingClientRect().bottom)
+  expect(layer.hidden).toBe(true)
 })
 
 it('adds no styles to the page with the picture of the next line, which would restyle it all', async () => {
-  const screen = await render(<Sheet />)
+  const screen = await render(<Sheet height={130} />)
   const view = screen.getByTestId('view').element()
-  const [third, fourth] = [...elementsIn(view, SLOT_HOOK.is('sheet-system'), HTMLElement)].slice(2)
-  if (!third || !fourth) throw new Error('no lines')
+  const [first, second] = [...elementsIn(view, SLOT_HOOK.is('sheet-system'), HTMLElement)]
+  if (!first || !second) throw new Error('no lines')
   await expect.poll(() => turner).not.toBeNull()
-  fourth.insertAdjacentHTML(
+  second.insertAdjacentHTML(
     'beforeend',
-    '<svg id="line-4"><style>#line-4 text { fill: rgb(1, 2, 3) }</style><text>Sign</text></svg>',
+    '<svg id="line-2"><style>#line-2 text { fill: rgb(1, 2, 3) }</style><text>Sign</text></svg>',
   )
   const styles = document.styleSheets.length
 
-  turner?.prepare(third, fourth)
+  turner?.prepare(first, second)
+  turner?.pass(0.7)
   const sign = elementIn(view, '[data-slot="page-turn"] text', SVGElement)
   if (!sign) throw new Error('no picture')
   expect(document.styleSheets.length).toBe(styles)
   expect(getComputedStyle(sign).fill).toBe('rgb(1, 2, 3)')
-})
-
-it('shows the line a repeat goes back to at the bottom while the top line plays', async () => {
-  const screen = await render(<Sheet />)
-  const view = screen.getByTestId('view').element()
-  const [, second, , , , sixth] = [...elementsIn(view, SLOT_HOOK.is('sheet-system'), HTMLElement)]
-  const slip = elementIn(view, '[data-slot="page-turn"] > div', HTMLElement)
-  if (!second || !sixth || !slip) throw new Error('no lines')
-  await expect.poll(() => turner).not.toBeNull()
-  view.scrollTop = 488
-
-  turner?.prepare(sixth, second)
-  expect(slip.textContent).toBe('Line 2')
-  await expect
-    .poll(() => view.getBoundingClientRect().bottom - slip.getBoundingClientRect().bottom)
-    .toBe(0)
-
-  turner?.open(second)
-  expect(second.getBoundingClientRect().top - view.getBoundingClientRect().top).toBe(12)
 })
 
 it('scrolls the line being played to the top, with no page turn, when that is chosen', async () => {
@@ -133,7 +114,7 @@ it('shows the start of the next line over what was played, where only one line f
   expect(layer.hidden).toBe(true)
   turner?.pass(0.7)
   expect(layer.hidden).toBe(false)
-  expect(slip.textContent).toBe('Line 2')
+  expect(slip.textContent).toContain('Line 2')
   const line = first.getBoundingClientRect()
   await expect
     .poll(() => slip.getBoundingClientRect().right)

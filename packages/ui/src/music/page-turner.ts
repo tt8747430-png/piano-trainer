@@ -3,18 +3,16 @@ import type { PageFollow } from '../lib/sheet-views'
 import { REDUCED_MOTION } from '../lib/use-media-query'
 import {
   aheadOf,
-  HALF_FROM,
-  HALF_WIDTH,
+  PEEK_FROM,
+  PEEK_WIDTH,
   TURN_ROOM,
   type PageTurner,
-  type PreviewEdge,
+  type PeekPlace,
 } from './page-turn'
 
-const HOLD_MS = 400
 const SLIDES = {
-  top: ['0 -100%', '0 100%'],
-  bottom: ['0 100%', '0 -100%'],
-  half: ['-100% 0', '100% 0'],
+  above: ['0 -100%', '0 100%'],
+  start: ['-100% 0', '100% 0'],
 } as const
 const SCROLL_MS = 450
 const KEPT_UNTIL = 1 / 3
@@ -51,17 +49,16 @@ interface TurnParts {
   readonly slip: HTMLElement
   readonly paper: HTMLElement
   readonly stage: HTMLElement
-  readonly rest: HTMLElement
 }
 
 export function createPageTurner(
   view: HTMLElement,
-  { layer, slip, paper, stage, rest }: TurnParts,
+  { layer, slip, paper, stage }: TurnParts,
   move?: (line: HTMLElement, by: number) => void,
   follow: PageFollow = 'turn',
 ): PageTurner {
   let shown: { readonly line: HTMLElement; readonly by: number } | null = null
-  let half: { readonly line: HTMLElement; readonly by: number; readonly over: HTMLElement } | null =
+  let peek: { readonly line: HTMLElement; readonly by: number; readonly over: HTMLElement } | null =
     null
   let passed = 0
   let timer = 0
@@ -72,7 +69,7 @@ export function createPageTurner(
     window.clearTimeout(timer)
     cancelAnimationFrame(gliding)
     shown = null
-    half = null
+    peek = null
     layer.hidden = true
     stage.replaceChildren()
   }
@@ -87,6 +84,7 @@ export function createPageTurner(
       return
     }
     const begun = performance.now()
+    scrolledAt = begun
     let gone = 0
     const step = (now: number) => {
       const left = 1 - Math.min(1, Math.max(0, now - begun) / SCROLL_MS)
@@ -105,7 +103,7 @@ export function createPageTurner(
     return { top: box.top, bottom: box.bottom - under, left: box.left, right: box.right }
   }
 
-  const preview = (next: HTMLElement, by: number, edge: PreviewEdge | 'half', over = next) => {
+  const show = (next: HTMLElement, by: number, at: PeekPlace, over: HTMLElement) => {
     const box = view.getBoundingClientRect()
     const line = next.getBoundingClientRect()
     const page = next.closest(SLOT_HOOK.is('sheet-page'))?.getBoundingClientRect() ?? box
@@ -113,61 +111,44 @@ export function createPageTurner(
     const right = Math.min(page.right, box.right)
     const lands = line.top - by - box.top
     const played = over.getBoundingClientRect()
-    const from = Math.max(0, Math.min(lands, played.top - box.top) - TURN_ROOM)
-    const height =
-      edge === 'half'
-        ? Math.max(lands + line.height, played.bottom - box.top) + TURN_ROOM - from
-        : line.height + 2 * TURN_ROOM
-    const scale = line.width / next.offsetWidth
+    const above = at === 'above'
+    const start = played.top - box.top
+    const below = start > lands + line.height / 2
+    const from =
+      above || below
+        ? Math.max(0, lands - TURN_ROOM)
+        : Math.max(0, Math.min(lands, start) - TURN_ROOM)
+    const foot = lands + line.height + TURN_ROOM
+    const to = above ? start : below ? foot : Math.max(foot, played.bottom - box.top + TURN_ROOM)
     Object.assign(layer.style, {
       left: `${left}px`,
       top: `${box.top}px`,
       width: `${right - left}px`,
       height: `${box.height}px`,
     })
-    const tops = {
-      top: 0,
-      bottom: seen().bottom - box.top - height,
-      half: from,
-    }
-    const top = tops[edge]
-    slip.dataset['edge'] = edge
-    slip.style.top = `${top}px`
-    slip.style.height = `${height}px`
-    slip.style.width = edge === 'half' ? `${line.left - left + line.width * HALF_WIDTH}px` : '100%'
-    rest.style.top = `${height}px`
+    slip.dataset['at'] = at
+    Object.assign(slip.style, {
+      top: `${from}px`,
+      height: `${to - from}px`,
+      width: above ? '100%' : `${line.left - left + line.width * PEEK_WIDTH}px`,
+    })
     const picture = pictureOf(next)
     Object.assign(picture.style, {
       position: 'absolute',
       left: `${line.left - left}px`,
-      top: `${edge === 'half' ? lands - from : TURN_ROOM}px`,
+      top: `${lands - from}px`,
       width: `${next.offsetWidth}px`,
       margin: '0',
-      transform: `scale(${scale})`,
+      transform: `scale(${line.width / next.offsetWidth})`,
       transformOrigin: '0 0',
     })
     stage.replaceChildren(picture)
-    slip.hidden = false
-    rest.hidden = true
     layer.hidden = false
     shown = { line: next, by }
     const time = timing(slip)
-    const [outside, inside] = SLIDES[edge]
+    const [outside, inside] = SLIDES[at]
     slip.animate([{ translate: outside }, { translate: '0 0' }], time)
     paper.animate([{ translate: inside }, { translate: '0 0' }], time)
-  }
-
-  const wipe = () => {
-    slip.hidden = true
-    stage.replaceChildren()
-    const shade = rest
-    shade.hidden = false
-    shade.animate([{ translate: '0 0' }, { translate: '0 100%' }], {
-      ...timing(shade),
-      delay: window.matchMedia(REDUCED_MOTION).matches ? 0 : HOLD_MS,
-    }).onfinish = () => {
-      if (!shown) clear()
-    }
   }
 
   const scrollTo = (line: HTMLElement) => {
@@ -181,9 +162,9 @@ export function createPageTurner(
     return true
   }
 
-  const halve = () => {
-    if (!half || shown || passed < HALF_FROM) return
-    if (half.line.isConnected) preview(half.line, half.by, 'half', half.over)
+  const showWhenPast = () => {
+    if (!peek || shown || passed < PEEK_FROM) return
+    if (peek.line.isConnected) show(peek.line, peek.by, 'start', peek.over)
   }
 
   if (follow === 'scroll')
@@ -193,10 +174,8 @@ export function createPageTurner(
     open: (line) => {
       const ready = shown
       if (ready?.line === line) {
-        shown = null
         go(line, ready.by, 'instant')
-        if (half) clear()
-        else wipe()
+        clear()
         return true
       }
       const box = seen()
@@ -209,11 +188,11 @@ export function createPageTurner(
     },
     pass: (share) => {
       passed = share
-      halve()
+      showWhenPast()
     },
     prepare: (line, next) => {
       window.clearTimeout(timer)
-      half = null
+      peek = null
       passed = 0
       const look = () => {
         const box = seen()
@@ -229,12 +208,12 @@ export function createPageTurner(
                 down: view.scrollHeight - view.clientHeight - view.scrollTop,
               },
         })
-        if (shown && ahead.kind !== 'preview') clear()
-        if (ahead.kind === 'scroll') go(next, ahead.by, smooth())
-        if (ahead.kind === 'preview') preview(next, ahead.by, ahead.at)
-        if (ahead.kind === 'half') {
-          half = { line: next, by: ahead.by, over: line }
-          halve()
+        if (shown) clear()
+        if (ahead.kind === 'scroll') glide(line, ahead.by)
+        if (ahead.kind === 'peek' && ahead.at === 'above') show(next, ahead.by, 'above', line)
+        if (ahead.kind === 'peek' && ahead.at === 'start') {
+          peek = { line: next, by: ahead.by, over: line }
+          showWhenPast()
         }
       }
       const wait = shown ? 0 : Math.max(0, scrolledAt + SCROLL_MS - performance.now())
