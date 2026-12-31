@@ -33,7 +33,7 @@ export function IntervalTiles({
                     tone="outline"
                     label={`${title}. ${t('music:intervalCard.semitones', { n: INTERVALS[name].semitones })}`}
                     pressed={name === chosen}
-                    pressedTone={sounding ? 'yellow' : 'blue'}
+                    pressedTone={sounding ? 'yellow' : 'ink'}
                     onClick={() => onPick(name)}
                     size="stacked"
                     className="w-full"

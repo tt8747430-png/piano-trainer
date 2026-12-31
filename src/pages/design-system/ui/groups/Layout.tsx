@@ -72,7 +72,7 @@ export function Layout() {
             <li key={target} className="flex max-w-72 items-center gap-4">
               <span
                 aria-hidden
-                className="grid shrink-0 place-items-center rounded-control border-2 border-chosen-edge bg-chosen font-mono text-sm text-chosen-foreground"
+                className="grid shrink-0 place-items-center rounded-control border-2 border-chosen-edge bg-chosen font-mono text-sm text-foreground"
                 style={{ width: px, height: px }}
               >
                 {px}

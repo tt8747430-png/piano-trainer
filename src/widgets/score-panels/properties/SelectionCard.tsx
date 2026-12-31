@@ -77,7 +77,7 @@ export function SelectionCard() {
     >
       <span
         aria-hidden
-        className="grid size-10 shrink-0 place-items-center rounded-control bg-primary text-2xl leading-none text-primary-foreground"
+        className="grid size-10 shrink-0 place-items-center rounded-control bg-muted text-2xl leading-none text-foreground"
       >
         {mark ? (
           <MarkSign kind={mark.kind} />

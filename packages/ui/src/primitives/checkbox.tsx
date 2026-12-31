@@ -7,7 +7,7 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        'peer relative flex size-5 shrink-0 items-center justify-center rounded-inner border-2 border-input bg-card transition-colors duration-quick group-has-disabled/field:opacity-50 after:absolute after:-inset-3.5 disabled:cursor-not-allowed disabled:opacity-50 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground',
+        'peer relative flex size-5 shrink-0 items-center justify-center rounded-inner border-2 border-input bg-card transition-colors duration-quick group-has-disabled/field:opacity-50 after:absolute after:-inset-3.5 disabled:cursor-not-allowed disabled:opacity-50 data-checked:border-foreground data-checked:bg-foreground data-checked:text-background',
         className,
       )}
       {...props}

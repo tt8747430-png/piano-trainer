@@ -62,7 +62,7 @@ function lookOf(
   place: ButtonPlace,
   {
     pressed = false,
-    pressedTone = 'blue',
+    pressedTone = 'ink',
     off = false,
   }: { pressed?: boolean; pressedTone?: PressedTone; off?: boolean },
 ) {

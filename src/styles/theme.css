@@ -38,7 +38,6 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-track: var(--track);
   --color-muted-foreground: var(--muted-foreground);
-  --color-chosen-foreground: var(--chosen-foreground);
   --color-ink: var(--ink);
   --color-paper: var(--paper);
   --color-muted: var(--muted);
@@ -585,29 +584,30 @@
 }
 @custom-variant chosen (&:is([aria-pressed='true'], [aria-checked='true'], [data-checked], [aria-current='page'], [aria-selected='true'], [data-status='active'], [data-active]));
 @utility chosen-look {
-  @apply bg-primary text-primary-foreground;
+  background-color: var(--chosen-control, var(--foreground));
+  color: var(--on-chosen-control, var(--background));
   box-shadow: none;
   & .text-muted-foreground {
-    color: var(--color-primary-foreground);
+    color: inherit;
   }
   & .fill-role-root {
     fill: currentColor;
   }
   :root:not([data-pointer]) &:focus-visible {
-    --focus-ring: var(--primary-foreground);
+    --focus-ring: var(--on-chosen-control, var(--background));
     outline-offset: -4px;
   }
 }
 @utility chosen-picture {
-  @apply bg-card text-foreground ring-2 ring-chosen-edge ring-inset;
+  @apply bg-card text-foreground ring-2 ring-foreground ring-inset;
 }
 @utility chosen-row {
-  @apply bg-chosen text-chosen-foreground;
+  @apply bg-chosen text-foreground;
   --row-line: transparent;
   position: relative;
   box-shadow: var(--chosen-over-line, none);
   & .text-muted-foreground {
-    color: var(--color-chosen-foreground);
+    color: inherit;
   }
 }
 [data-found]:not([data-slot='group']),
@@ -723,6 +723,8 @@
 }
 @utility bg-inverse {
   --ground: var(--inverse);
+  --chosen-control: var(--inverse-foreground);
+  --on-chosen-control: var(--inverse);
   :root:not([data-pointer]) & > * {
     --focus-ring: var(--inverse-foreground);
   }

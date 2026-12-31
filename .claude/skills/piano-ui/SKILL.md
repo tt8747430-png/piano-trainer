@@ -48,14 +48,15 @@ The look and its reasons: `piano-data/specs/design-system.md`. Every component a
   `hover:bg-*` or `active:bg-*`. A part lit by its parent takes `reacts-surface` with `group-hover:reacts-hover`;
   `reacts-not` takes the tint off.
 - Chosen has three looks, by what is chosen, each a class in `theme.css` and never written out (`chosen.test.ts`):
-  - a control (segment, chip, tile, tool, toggle): `chosen-look`, solid `primary` with white contents, no edge;
-  - a row or a place (list, menu, side panel, rail, tab): `chosen-row`, the light `chosen` fill, with a tick in a list;
-  - a card that holds a picture: `chosen-picture`, its contents unchanged and a 2 px `chosen-edge`.
+  - a control (segment, chip, tile, tool, toggle): `chosen-look`, solid ink with white contents (white on the dark bar and by night), no edge;
+  - a row or a place (list, menu, side panel, rail, tab): `chosen-row`, the grey `chosen` fill, with a tick in a list;
+  - a card that holds a picture: `chosen-picture`, its contents unchanged and a 2 px ink edge.
+    Chosen, on and filled in are neutral, never blue: blue is for the page's one or two main acts and for links.
     What is playing is yellow (`play`), never one of these.
 - Disabled is neutral, with the reason beside it: `reason` alone turns a control off, never `disabled` with it.
   A control is never given `outline-none` with a ring of its own: the one ring comes from `theme.css`. Loading keeps the width. An error has a red edge, an icon and words.
 - Focus is one outline from `theme.css`; never restated in a component. It shows only when moving by keyboard, through
-  `--focus-ring`; the `ring` colour is never used for what is chosen (`chosen-edge` is).
+  `--focus-ring`; it stands outside the control, where nothing chosen is drawn.
 
 ### Motion
 

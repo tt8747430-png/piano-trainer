@@ -25,7 +25,7 @@ export function Checkbox(props: CheckboxPicture | LiveCheckbox) {
         className={cn(
           'grid size-5 shrink-0 place-items-center rounded-inner border-2 transition-colors duration-quick hover:duration-0 ease-out',
           props.checked
-            ? 'border-primary bg-primary text-primary-foreground'
+            ? 'border-foreground bg-foreground text-background'
             : 'border-input bg-card',
         )}
       >

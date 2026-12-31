@@ -13,7 +13,7 @@ export type ButtonTone =
   | 'destructive'
   | 'destructive-ghost'
 export type ButtonSize = 'default' | 'large' | 'compact' | 'stacked'
-export type PressedTone = 'blue' | 'yellow'
+export type PressedTone = 'ink' | 'yellow'
 
 const BAR_PLACES: ReadonlySet<ButtonPlace> = new Set(['header', 'foot', 'side'])
 
@@ -99,7 +99,7 @@ export function buttonFace({
   const shown = tone ?? (place === 'page' && words ? 'primary' : RESTING[place])
   const lip = ['primary', 'yellow', 'outline', 'destructive'].includes(shown)
   const room = lip && LIP_ROOM
-  if (pressed && pressedTone === 'blue')
+  if (pressed && pressedTone === 'ink')
     return { variant: 'ghost', className: cn(CHOSEN, room, off && cn(OFF, 'opacity-50!')) } as const
   if (off)
     return {

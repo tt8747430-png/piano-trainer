@@ -97,10 +97,11 @@ describe('tokens.css', () => {
 
 const TEXT_ON = {
   foreground: ['background', 'card', 'popover', 'muted', 'chosen'],
+  background: ['foreground'],
+  inverse: ['inverse-foreground'],
   'muted-foreground': ['background', 'card', 'popover', 'muted'],
   link: ['background', 'card', 'muted'],
   'primary-foreground': ['primary'],
-  'chosen-foreground': ['chosen'],
   'destructive-foreground': ['destructive'],
   success: ['card', 'tint-green'],
   warning: ['card', 'tint-yellow'],

@@ -14,7 +14,7 @@ export const MENU_ROW =
 
 export const MENU_ROW_FACE = 'flex min-w-0 flex-1 items-center gap-3'
 
-export const MENU_TICK = 'size-5 shrink-0 text-chosen-edge'
+export const MENU_TICK = 'size-5 shrink-0 text-foreground'
 
 export const MENU_LABEL = 'px-2 pt-3 pb-1 text-sm font-semibold text-muted-foreground'
 

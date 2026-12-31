@@ -210,7 +210,7 @@ export const ChordTile = memo(function ChordTile({
           shown === 1 ? 'px-1' : 'px-2',
           active ? 'reacts-not' : 'reacts',
           lit && 'bg-play text-ink',
-          lit && selected && 'ring-2 ring-chosen-edge ring-inset',
+          lit && selected && 'ring-2 ring-foreground ring-inset',
           !lit && selected && 'chosen-picture',
           !lit && !selected && 'bg-card',
           !selected && 'line-out',
