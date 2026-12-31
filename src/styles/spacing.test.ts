@@ -88,7 +88,6 @@ const KEPT = {
     '/src/pages/lesson/ui/LessonLayout.tsx': '36',
     '/src/pages/piece/ui/PieceView.tsx': '24',
     '/src/pages/score-editor/ui/EditorGate.tsx': '15',
-    '/src/pages/score-editor/ui/ScoreEditor.tsx': '15',
     '/src/pages/song-archive/ui/ShelfList.tsx': '28',
     '/src/pages/songs/ui/SongsOverview.tsx': '24',
     '/src/pages/tuner/ui/TunerPage.tsx': '4.5',
