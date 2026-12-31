@@ -15,6 +15,7 @@ const snapshotOf = ({
   caret,
   layer,
   selection,
+  mark,
   chordNote,
   grace,
 }: Snapshot): Snapshot => ({
@@ -23,6 +24,7 @@ const snapshotOf = ({
   caret,
   layer,
   selection,
+  mark,
   chordNote,
   grace,
 })
@@ -65,9 +67,15 @@ const fromTheNotes = (state: EditorState, back: Snapshot): Partial<Snapshot> =>
 
 function markInHand(state: EditorState, back: Snapshot): Partial<EditorState> {
   const { mark } = state
-  if (mark === null) return {}
-  const here = marksAt(back.draft, mark.layer, mark.tick).filter((each) => each.kind === mark.kind)
-  const stands = here.find((each) => sameMark(each, mark)) ?? here[0]
+  if (mark === null) return { mark }
+  const sought = back.mark?.kind === mark.kind ? [mark, back.mark] : [mark]
+  const found = sought.map((each) => ({
+    each,
+    here: marksAt(back.draft, each.layer, each.tick).filter(({ kind }) => kind === mark.kind),
+  }))
+  const stands =
+    found.flatMap(({ each, here }) => here.filter((one) => sameMark(one, each)))[0] ??
+    found.flatMap(({ here }) => here)[0]
   return stands ? { mark: { ...mark, ...stands }, selection: null } : { mark: null, moreMarks: [] }
 }
 

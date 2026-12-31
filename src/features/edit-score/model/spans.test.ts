@@ -48,6 +48,20 @@ describe('slurs and hairpins in the editor', () => {
     expect(store.getState()).toMatchObject({ mark: slur, selection: null })
   })
 
+  it('keeps a line in hand through undo and redo when its start was dragged', () => {
+    const store = opened()
+    chosen(store, 0, 2)
+    store.dispatch({ type: 'line', line: 'slur' })
+    store.dispatch({ type: 'chooseMark', mark: { layer: 'staff0', tick: 0, kind: 'slur' } })
+    store.dispatch({ type: 'stretchMark', from: 0, end: 'start', to: BEAT })
+    const start = () => store.getState().mark?.tick
+    expect(start()).toBe(BEAT)
+    store.dispatch({ type: 'undo' })
+    expect(start()).toBe(0)
+    store.dispatch({ type: 'redo' })
+    expect(start()).toBe(BEAT)
+  })
+
   it('bends a slur’s middle as far as its ends go', () => {
     const store = opened()
     chosen(store, 0, 2)

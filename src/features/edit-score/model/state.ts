@@ -98,6 +98,7 @@ export interface Snapshot {
   readonly caret: Tick
   readonly layer: Layer
   readonly selection: Selection | null
+  readonly mark: MarkRef | null
   readonly chordNote: Midi | null
   readonly grace: boolean
 }
@@ -181,7 +182,6 @@ export interface EditorState extends Snapshot {
   readonly struck: Struck | null
   readonly enteringAt: { readonly layer: Layer; readonly tick: Tick } | null
   readonly clip: Clip | null
-  readonly mark: MarkRef | null
   readonly moreMarks: readonly MarkRef[]
   readonly moveScope: MoveScope
   readonly growing: GrowingLine | null
