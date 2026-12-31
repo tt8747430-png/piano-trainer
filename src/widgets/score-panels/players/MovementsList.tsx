@@ -51,7 +51,7 @@ function MovementPlayers() {
     })
   }
   return (
-    <Group label={t('movements.players')}>
+    <Group title={t('movements.players')}>
       {players.map((player) => (
         <Row
           key={player.id}
