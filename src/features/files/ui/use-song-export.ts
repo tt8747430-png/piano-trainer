@@ -1,7 +1,6 @@
 import { useLocale } from '@piano/ui/lib'
 import { printedPart, useCreditLinePartsOf } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
-import { catalogPatterns } from '@/entities/pattern'
 import {
   isLeadSheet,
   asChartPiece,
@@ -13,20 +12,18 @@ import {
   useStaffTitle,
   type ChartPiece,
   type Piece,
-  arrangePiece,
   originalWith,
-  ownChoice,
   type LayoutRef,
   printedHeader,
   useCreditNames,
   useLayoutWords,
   viewRefs,
 } from '@/entities/piece'
+import { heard, heardSong } from '../model/heard-song'
 import { exportLyrics } from '../model/export-lyrics'
 import { exportMidi, exportMovementsMidi } from '../model/export-midi'
 import { movementFileTitle } from '../model/movement-titles'
 import { songMovements } from '../model/song-movements'
-import type { HeardMusic } from '../model/export-audio'
 import { useAudioExport } from './use-audio-export'
 import { useGraphicsExport } from './use-graphics-export'
 import { instrumentCount, type GraphicsFormat } from '../model/export-graphics'
@@ -43,20 +40,6 @@ function creditNames(
     credit.role !== 'unknown' && roles.includes(credit.role) ? [said(credit.names)] : [],
   )
   return names.length > 0 ? names.join(', ') : undefined
-}
-
-const heard = (chart: ChartPiece) => ({
-  performance: arrangePiece(chart, ownChoice(chart), catalogPatterns),
-  tempo: chart.tempo,
-})
-
-function heardSong(chart: ChartPiece, title: string): HeardMusic {
-  const [first, ...rest] = songMovements(chart)
-  return {
-    ...heard(first?.chart ?? chart),
-    title,
-    followedBy: rest.map((movement) => heard(movement.chart)),
-  }
 }
 
 const chartOf = (piece: Piece): ChartPiece => (isDegreePiece(piece) ? asChartPiece(piece) : piece)
