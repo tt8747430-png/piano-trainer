@@ -56,7 +56,7 @@ describe('text kept from breaking badly', () => {
     expect(unbroken('2 участника · 12 плейлистов')).toBe(
       '2\u00a0участника\u00a0· 12\u00a0плейлистов',
     )
-    expect(unbroken('Sonata 14 in C')).toBe('Sonata 14 in C')
+    expect(unbroken('Sonata 14 for piano')).toBe('Sonata 14 for piano')
   })
 
   it('keeps a Russian count with its word inside a sentence', () => {
@@ -98,6 +98,12 @@ describe('text kept from breaking badly', () => {
       'От\u00a0до\u00a0мажора до\u00a0ля, не\u00a0спеша',
     )
     expect(unbroken('что-то новое, она поёт')).toBe('что-то новое, она поёт')
+  })
+
+  it('keeps a key with the word in before it', () => {
+    expect(unbroken('Minuet in G, BWV Anh. 114')).toBe('Minuet in\u00a0G, BWV\u00a0Anh.\u00a0114')
+    expect(unbroken('Minuet in B♭')).toBe('Minuet in\u00a0B♭')
+    expect(unbroken('Play in Chords')).toBe('Play in Chords')
   })
 
   it('keeps the name of a key together', () => {

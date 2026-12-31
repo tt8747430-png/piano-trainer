@@ -10,6 +10,7 @@ const TIME =
 const COUNT_RU = /(?<=(?<![\p{L}\p{N}])\d+) (?=[а-яё]{3})/gu
 const RHYTHM = /(?<=[♩♪♫♬]\.?) (?=[♩♪♫♬=])|(?<=[♩♪]\.?[ \u00a0]=) (?=\d)/gu
 const NOTE_ROW = /(?<=(?<!\p{L})[A-H][♯♭]?) (?=[A-H][♯♭]?(?!\p{L}))/gu
+const KEY_AFTER_IN = /(?<=(?<!\p{L})in) (?=[A-G][♯♭]?(?!\p{L}))/gu
 const KEY_NAME_EN = /(?<=(?<!\p{L})[A-G](?:[♯♭]|-(?:sharp|flat))?) (?=(?:major|minor)(?!\p{L}))/gu
 const KEY_NAME_RU =
   /(?<=(?<!\p{L})(?:до|ре|ми|фа|соль|ля|си)(?:-(?:диез|бемоль))?) (?=(?:мажор|минор)(?!\p{L}))/giu
@@ -31,6 +32,7 @@ export const unbroken = (text: string): string =>
     .replace(COUNT_RU, '\u00a0')
     .replace(RHYTHM, '\u00a0')
     .replace(NOTE_ROW, '\u00a0')
+    .replace(KEY_AFTER_IN, '\u00a0')
     .replace(KEY_NAME_EN, '\u00a0')
     .replace(KEY_NAME_RU, '\u00a0')
     .replace(/(?<=\S)(?=@\S)/g, '\u200b')

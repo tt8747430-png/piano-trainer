@@ -339,7 +339,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [x] [crit-F25] P3: Up to date used for two things
 - [x] [crit-F26] P3: ru Silent bars
 - [ ] [crit-F27] P3: Songs to learn: en and ru differ
-- [ ] [crit-F29] P3: title breaks inside its key
 - [ ] [frame-pictures] OWNER TO DECIDE: pictures on a page (Dorico's graphics frames). They need file storage for learners' pictures, and pictures in public songs would be public. Recommendation: a private Supabase bucket per learner, pictures left out of public songs at first.
 - [ ] [asks-c-ask] (for the owner) Magnetic Layout: Verovio cannot switch placement off. "Dotted notes traces" (28 Dec 19:10): the dotted key, or the dotted staff lines behind the palette's signs? Should two movements share music?
 
