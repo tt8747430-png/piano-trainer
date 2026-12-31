@@ -31,3 +31,20 @@ it('joins a low octave that a transposition folds onto one note', () => {
   store.dispatch({ type: 'transpose', semitones: -5, applies: { key: true, chords: true } })
   expect(store.getState().draft.hands.lh.map((n) => n.midi)).toEqual([31])
 })
+
+it('ends a held note where its own voice strikes the same key again', () => {
+  const store = opened('C5/2 E5/2 v2:C5+G5/1@2 v2:E5/1@3', 'r/4')
+  const { draft } = store.getState()
+  store.setState({ selection: barsChosen(draft, 0, 0) })
+  store.dispatch({ type: 'changeVoice', to: 1 })
+  expect(
+    store
+      .getState()
+      .draft.hands.rh.map((n) => [n.midi, n.startTick / 10080, n.durationTicks / 10080]),
+  ).toEqual([
+    [72, 0, 1],
+    [72, 1, 1],
+    [79, 1, 1],
+    [76, 2, 2],
+  ])
+})

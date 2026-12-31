@@ -80,6 +80,20 @@ export function withNotes(draft: Draft, layer: NoteLayer, notes: readonly DraftN
   }
 }
 
+function endedWhenStruckAgain(notes: readonly DraftNote[]): DraftNote[] {
+  const next = new Map<string, Tick>()
+  const ended = notes
+    .toSorted((a, b) => b.startTick - a.startTick)
+    .map((n): readonly [DraftNote, DraftNote] => {
+      const key = `${voiceOf(n)} ${n.midi}`
+      const room = (next.get(key) ?? Infinity) - n.startTick
+      next.set(key, n.startTick)
+      return [n, n.durationTicks > room ? { ...n, durationTicks: room } : n]
+    })
+  const last = new Map(ended)
+  return notes.map((n) => last.get(n) ?? n)
+}
+
 export function doublesJoined(notes: readonly DraftNote[]): DraftNote[] {
   const joined = new Map<string, DraftNote>()
   for (const n of notes) {
@@ -93,7 +107,7 @@ export function doublesJoined(notes: readonly DraftNote[]): DraftNote[] {
     const marks = { ...shorter.marks, ...longer.marks }
     joined.set(same, Object.keys(marks).length > 0 ? { ...longer, marks } : longer)
   }
-  return [...joined.values()]
+  return endedWhenStruckAgain([...joined.values()])
 }
 
 export function withBar(draft: Draft, index: number, change: (bar: DraftBar) => DraftBar): Draft {
