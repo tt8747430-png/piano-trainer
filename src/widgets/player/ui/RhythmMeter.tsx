@@ -52,7 +52,7 @@ export function RhythmMeter({ run, className }: { run: RhythmRun | null; classNa
     >
       <svg
         viewBox="0 0 240 124"
-        className="h-auto w-56 landscape-phone:w-28 short-window:w-28 landscape-phone:shrink-0 short-window:shrink-0 lg:w-64"
+        className="h-auto w-56 landscape-phone:w-16 short-window:w-28 landscape-phone:shrink-0 short-window:shrink-0 lg:w-64"
         aria-hidden
       >
         <path

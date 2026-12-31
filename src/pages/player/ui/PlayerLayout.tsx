@@ -327,10 +327,7 @@ export function PlayerLayout({
             ) : view.mode === 'listen' ? null : (
               <PlayerArea
                 area="status"
-                className={cn(
-                  '-mx-gutter px-gutter text-center line-t landscape-phone:mx-0 landscape-phone:px-0 landscape-phone:shadow-none',
-                  prompting && 'py-1 landscape-phone:py-0',
-                )}
+                className={cn('-mx-gutter px-gutter text-center line-t', prompting && 'py-1')}
               >
                 {rhythm ? (
                   <RhythmMeter run={practice.rhythm} />

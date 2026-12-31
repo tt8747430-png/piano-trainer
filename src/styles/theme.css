@@ -1183,42 +1183,9 @@
       'transport';
   }
   @variant landscape-phone {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    grid-template-areas:
-      'bar'
-      'sheet'
-      'keys';
     --float-room: 4rem;
-    & > [data-area='status'] {
-      grid-area: sheet;
-      z-index: var(--z-index-bar);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      align-self: start;
-      justify-self: end;
-      width: calc(100vw - 28.75rem);
-      height: 3.5rem;
-      color: var(--foreground);
-      margin-top: -3.75rem;
-      margin-right: 7.75rem;
-      pointer-events: none;
-      & > * {
-        flex: 1;
-        min-width: 0;
-      }
-    }
     & > [data-area='dock'] {
       margin-bottom: 0.25rem;
-    }
-    &:has(> [data-area='transport']) {
-      grid-template-rows: auto minmax(0, 1fr) auto auto;
-      grid-template-areas:
-        'bar'
-        'sheet'
-        'keys'
-        'transport';
     }
   }
 }

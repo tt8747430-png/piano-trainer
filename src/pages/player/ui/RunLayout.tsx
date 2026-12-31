@@ -192,7 +192,7 @@ export function RunLayout({
           ) : rhythm && onSide ? (
             <RhythmMeter
               run={practice.rhythm}
-              className="min-w-0 flex-1 landscape-phone:justify-start landscape-phone:[&>svg]:w-20"
+              className="min-w-0 flex-1 landscape-phone:justify-start"
             />
           ) : null
         }

@@ -62,7 +62,7 @@ it('names both hands’ keys in one row where there is little room', async () =>
   expect(heightOf()).toBe(44)
 })
 
-it('lies inside the bar, in one row, on a phone held sideways', async () => {
+it('stands in a row of its own above the keys, never over the bar, on a phone held sideways', async () => {
   await page.viewport(844, 390)
   await render(
     <div style={{ height: 390, paddingTop: 64 }}>
@@ -78,8 +78,7 @@ it('lies inside the bar, in one row, on a phone held sideways', async () => {
       </PlayerScreen>
     </div>,
   )
-  const { top, bottom } = page.getByTestId('prompt').element().getBoundingClientRect()
-  expect(top).toBeGreaterThanOrEqual(0)
-  expect(bottom).toBeLessThanOrEqual(64)
+  const { top } = page.getByTestId('prompt').element().getBoundingClientRect()
+  expect(top).toBeGreaterThanOrEqual(264)
   expect(heightOf()).toBeLessThanOrEqual(44)
 })
