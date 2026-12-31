@@ -1,10 +1,11 @@
 import { Collapsible } from '@base-ui/react/collapsible'
-import { ChevronRight } from 'lucide-react'
 import { use, useId, type ReactElement, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { Button } from './Button'
 import { cn } from './lib/cn'
+import { closestOf, elementIn, elementsIn } from './lib/elements'
 import { unbrokenWords } from './lib/unbroken'
-import { FoldChevron } from './Chevron'
+import { Chevron, FoldChevron } from './Chevron'
 import { InfoTip } from './InfoTip'
 import { LoadingRows } from './LoadingRows'
 import { GroundContext, Surface, type GroundKind, type RowSurface } from './row-surface'
@@ -89,6 +90,14 @@ type GroupHead =
       | { fold: Fold | undefined; value?: string | undefined }
     ))
 
+function showRest(button: HTMLElement, show: () => void) {
+  const group = closestOf(button, '[data-slot="group"]', HTMLElement)
+  const before = new Set(group ? elementsIn(group, 'li', HTMLElement) : [])
+  flushSync(show)
+  const added = group && elementsIn(group, 'li', HTMLElement).find((each) => !before.has(each))
+  if (added) elementIn(added, 'a, button', HTMLElement)?.focus({ preventScroll: true })
+}
+
 export function Group({
   id,
   title,
@@ -157,9 +166,13 @@ export function Group({
     </p>
   ) : null
   const rest = more ? (
-    <Button tone="link" className="self-start tabular-nums" onClick={more.onClick}>
+    <Button
+      tone="link"
+      className="self-start tabular-nums"
+      onClick={(event) => showRest(event.currentTarget, more.onClick)}
+    >
       {more.label}
-      <ChevronRight aria-hidden />
+      <Chevron opens="down" />
     </Button>
   ) : null
   const tip = info ? (

@@ -69,10 +69,12 @@ export function Playlists({
   page,
   look,
   ordered,
+  shown,
 }: {
   page: LibraryPage
   look: Look
   ordered?: readonly string[] | undefined
+  shown?: number | undefined
 }) {
   const { t } = useTranslation('songs')
   const favourites = useLibrary((state) => state.favourites)
@@ -95,7 +97,7 @@ export function Playlists({
           render={<Link to="/songs/all" search={{ favourites: true }} />}
         />
       </li>
-      {(ordered ?? [...own.keys()]).map((id) => {
+      {(ordered ?? [...own.keys()].slice(0, shown)).map((id) => {
         const each = own.get(id)
         if (!each) return null
         return ordered ? (

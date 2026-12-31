@@ -8,6 +8,7 @@ import {
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlaylistName } from '@/entities/library'
+import { useGroupsData } from '@/features/share'
 import { useSortableList } from '@/shared/lib'
 import { Group, placeIn, useDragWords } from '@piano/ui'
 import { NO_FILTER } from '../model/songs-filter'
@@ -17,6 +18,9 @@ import { Playlists } from './Playlists'
 const OWN_ORDER = { sort: 'played', direction: 'descending' } as const
 
 type Look = 'rows' | 'grid'
+
+const TWO_ROWS = 6
+const ALWAYS_SHOWN = ['favourites', 'groups'].length
 
 function PlaylistOrder({ page, look }: { page: LibraryPage; look: Look }) {
   const nameOf = usePlaylistName()
@@ -51,7 +55,14 @@ export function PlaylistShelf({ look }: { look: Look }) {
   const { t } = useTranslation(['songs', 'common'])
   const page = useLibraryPage(null, NO_FILTER, { order: OWN_ORDER })
   const [ordering, setOrdering] = useState(false)
-  const orders = page.view.playlists.length > 1
+  const [all, setAll] = useState(false)
+  const { data } = useGroupsData()
+  const own = page.view.playlists.length
+  const others =
+    ALWAYS_SHOWN + (data.kind === 'ready' ? data.shared.filter(({ mine }) => !mine).length : 0)
+  const room = Math.max(TWO_ROWS - others, 1)
+  const cut = look === 'grid' && !all && !ordering && own > room
+  const orders = own > 1
   return (
     <Group
       level="section"
@@ -65,11 +76,16 @@ export function PlaylistShelf({ look }: { look: Look }) {
             }
           : undefined
       }
+      more={
+        cut
+          ? { label: t('library.showAll', { count: own + others }), onClick: () => setAll(true) }
+          : undefined
+      }
     >
       {ordering && orders ? (
         <PlaylistOrder page={page} look={look} />
       ) : (
-        <Playlists page={page} look={look} />
+        <Playlists page={page} look={look} shown={cut ? room : undefined} />
       )}
     </Group>
   )

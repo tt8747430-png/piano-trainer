@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: The owner's big ask of 2026-12-30, 23:02 (verbatim below)
-- Reached: colour roles 95 to 91 with a reason each in the spec; acts, keys and timing have one colour each; waiting for the critique, the measurements and the Dorico comparison
+- Reached: course covers committed; Songs shows two rows of playlists with Show all; Chords keeps its controls in the header; both await checks and commit
 - Checklist: Recover, space, polish the whole app
-- Steps: Recover every forgotten ask (100%); Fix the spacing everywhere (95%); Make components consistent (0%); Check interactions and motion (0%); Reduce and correct the colours (50%); Settle type, hierarchy and words (0%); Critique and audit again (0%); Show the results, then loop on (0%)
+- Steps: Recover every forgotten ask (100%); Fix the spacing everywhere (95%); Make components consistent (42%); Check interactions and motion (0%); Reduce and correct the colours (60%); Settle type, hierarchy and words (25%); Critique and audit again (0%); Show the results, then loop on (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -326,7 +326,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [crit-F10] P2: lesson 1 shows P8, semitones, consonance
 - [x] [crit-F11] P2: Playback options: practice settings first, the rest folded
 - [ ] [crit-F12] P2: songs have no level to filter by
-- [ ] [crit-F13] P2: laptop Songs: 14 playlists push the songs down
 - [ ] [crit-F14] P2: Chords: Play and Hands belong in the header
 - [ ] [crit-F15] P2: new account's Profile is a page of zeros; badges and achievements are two systems
 - [ ] [dorico-carry] TRY FIRST: an accidental or articulation pressed while writing changes the older note after the caret; articulation refused at the end

@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [crit-F13] P2: laptop Songs: 14 playlists push the songs down
 - [x] [crit-F6] P2: course covers: orange means Advanced on Learn, Technique on Courses
 - [x] [crit-F21] P3: Learned reads as a statement, not an act
 - [x] [crit-F28] P3: /search opened directly on a phone shows no search
