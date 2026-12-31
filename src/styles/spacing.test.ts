@@ -67,7 +67,6 @@ const KEPT = {
   'is the inside of a small control with a height of its own': {
     '/packages/ui/src/Stepper.tsx': '0.75',
     '/packages/ui/src/button-look.ts': '0.75',
-    '/packages/ui/src/music/PlayerBar.tsx': '0.5',
     '/packages/ui/src/music/PlayerTransport.tsx': '0.5',
     '/packages/ui/src/primitives/kbd.tsx': '1.5',
     '/packages/ui/src/primitives/switch.tsx': '0.5',
