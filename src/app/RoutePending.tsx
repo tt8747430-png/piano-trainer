@@ -1,6 +1,7 @@
-import { useRouterState } from '@tanstack/react-router'
+import { useRouter, useRouterState } from '@tanstack/react-router'
 import { use } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useStore } from 'zustand'
 import {
   cn,
   LAPTOP,
@@ -19,7 +20,13 @@ import {
   usePanelHidden,
   usePanelRoom,
 } from '@piano/ui'
-import { NOTATIONS_PANEL, notationsStartOpen, NOTES_PANEL, notesStepAside } from '@/entities/views'
+import {
+  NOTATIONS_PANEL,
+  notationsStartOpen,
+  NOTES_PANEL,
+  notesStepAside,
+  selectPropertiesPlace,
+} from '@/entities/views'
 import { useDrawnPiano } from '@/features/playback'
 import { drillsOf } from '@/features/trainer'
 
@@ -279,11 +286,17 @@ function NotesShape() {
   const panel = useRouterState({
     select: ({ location }) => ('panel' in location.search ? location.search.panel : undefined),
   })
+  const properties = useRouterState({
+    select: ({ location }) =>
+      'properties' in location.search && location.search.properties === true,
+  })
+  const place = useStore(useRouter().options.context.views, selectPropertiesPlace)
   const aside = notesStepAside({
     wide: useMediaQuery(WIDE),
     railMode: windowOf('rail')?.mode,
     panel,
     notations: false,
+    properties: properties && place !== 'bottom',
   })
   const { hidden } = usePanelHidden(NOTES_PANEL.panel, aside)
   const width = usePanelRoom(NOTES_PANEL)

@@ -25,13 +25,18 @@ export function useOpenPanels() {
   )
   const { views } = useRouter().options.context
   const place = useStore(views, selectPropertiesPlace)
+  const propertiesBeside = properties === true && place !== 'bottom'
   const taken =
+    (propertiesBeside && !wide) ||
     takenByProperties({ open: properties === true, place, playsByKeys: false }) === 'notations'
+  const besideAlone = (next: typeof place) =>
+    next !== 'bottom' && !wide ? { panel: undefined } : {}
   const notesAside = notesStepAside({
     wide,
     railMode: windowOf('rail')?.mode,
     panel,
     notations: notations && !taken,
+    properties: propertiesBeside,
   })
   return {
     notes: {
@@ -40,14 +45,17 @@ export function useOpenPanels() {
         hide([NOTES_PANEL.panel], false)
         if (!notesAside) return
         setNotations(false)
-        setSearch({ panel: undefined })
+        setSearch({ panel: undefined, ...(propertiesBeside ? { properties: undefined } : {}) })
       },
     },
     rail: {
       open: panel ?? ('none' as const satisfies EditorPanel),
       setOpen: (next: EditorPanel) => {
         if (next !== 'none' && !roomy) setNotations(false)
-        setSearch({ panel: next === 'none' ? undefined : next })
+        setSearch({
+          panel: next === 'none' ? undefined : next,
+          ...(next !== 'none' && propertiesBeside && !wide ? { properties: undefined } : {}),
+        })
       },
     },
     notations: {
@@ -65,9 +73,13 @@ export function useOpenPanels() {
     },
     properties: {
       open: properties === true,
-      setOpen: (open: boolean) => setSearch({ properties: open || undefined }),
+      setOpen: (open: boolean) =>
+        setSearch({ properties: open || undefined, ...(open ? besideAlone(place) : {}) }),
       place,
-      setPlace: (next: typeof place) => views.setState({ propertiesPlace: next }),
+      setPlace: (next: typeof place) => {
+        views.setState({ propertiesPlace: next })
+        if (properties) setSearch(besideAlone(next))
+      },
     },
   }
 }

@@ -57,12 +57,15 @@ export const notesStepAside = ({
   railMode,
   panel,
   notations,
+  properties,
 }: {
   readonly wide: boolean
   readonly railMode: PanelMode | undefined
   readonly panel: unknown
   readonly notations: boolean
+  readonly properties: boolean
 }): boolean =>
   !wide &&
   (notations ||
+    properties ||
     (BESIDE_THE_SCORE.includes(railMode ?? 'left') && panel !== undefined && panel !== 'none'))
