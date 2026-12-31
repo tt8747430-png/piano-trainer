@@ -21,7 +21,10 @@ interface WheelFigure {
   readonly text?: (value: number) => string
 }
 
-const LINES = [54, 70, 86, 102, 118] as const
+const LINES = [13.5, 17.5, 21.5, 25.5, 29.5] as const
+const HALF = LINES[2]
+
+const down = (units: number) => `calc(var(--spacing) * ${units})`
 
 function Figure({ figure, place }: { figure: WheelFigure; place: 'top' | 'bottom' }) {
   const { label, values, value, onChange, text = String } = figure
@@ -96,22 +99,22 @@ function Figure({ figure, place }: { figure: WheelFigure; place: 'top' | 'bottom
       onClick={onClick}
       className={cn(
         'absolute inset-x-0 cursor-ns-resize touch-none select-none focus-visible:-outline-offset-3',
-        place === 'top' ? 'top-0 h-[86px]' : 'top-[86px] h-[86px]',
+        place === 'top' ? 'top-0 h-21.5' : 'top-21.5 h-21.5',
       )}
     >
       {neighbour === undefined ? null : (
         <span
           aria-hidden
-          style={{ top: place === 'top' ? 10 : 130 - 86 }}
-          className="absolute inset-x-0 grid h-8 place-items-center font-score text-2xl leading-none font-semibold text-foreground/30"
+          style={{ top: down(place === 'top' ? 2.5 : 32.5 - HALF) }}
+          className="absolute inset-x-0 grid h-8 place-items-center font-score text-[length:--spacing(6)] leading-none font-semibold text-foreground/30"
         >
           {text(neighbour)}
         </span>
       )}
       <span
         aria-hidden
-        style={{ top: centre - (place === 'top' ? 0 : 86) - 18 }}
-        className="absolute inset-x-0 grid h-9 place-items-center font-score text-4xl leading-none font-extrabold tabular-nums"
+        style={{ top: down(centre - (place === 'top' ? 0 : HALF) - 4.5) }}
+        className="absolute inset-x-0 grid h-9 place-items-center font-score text-[length:--spacing(9)] leading-none font-extrabold tabular-nums"
       >
         {text(value)}
       </span>
@@ -138,7 +141,7 @@ export function StaffWheel({
           <i
             key={y}
             aria-hidden
-            style={{ top: y }}
+            style={{ top: down(y) }}
             className="absolute inset-x-2 h-px bg-foreground/50"
           />
         ))}
@@ -146,8 +149,8 @@ export function StaffWheel({
         {typeof bottom === 'number' ? (
           <span
             aria-hidden
-            style={{ top: (LINES[2] + LINES[4]) / 2 - 18 }}
-            className="absolute inset-x-0 grid h-9 place-items-center font-score text-4xl leading-none font-extrabold text-foreground/60"
+            style={{ top: down((LINES[2] + LINES[4]) / 2 - 4.5) }}
+            className="absolute inset-x-0 grid h-9 place-items-center font-score text-[length:--spacing(9)] leading-none font-extrabold text-foreground/60"
           >
             {bottom}
           </span>
