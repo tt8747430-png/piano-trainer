@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { dataHook } from './lib/data-hook'
-import { HOLDS_HOOK, OWN_TIP_HOOK, WHY_OFF_HOOK } from './lib/dom-hooks'
+import { HOLDS_HOOK, OWN_TIP_HOOK, POINTER_HOOK, WHY_OFF_HOOK } from './lib/dom-hooks'
 import { swallowLift } from './lib/swallow-lift'
 import { cn } from './lib/cn'
 import { TIP_LOOK } from './tip-look'
@@ -205,6 +205,7 @@ export function HoverTips() {
       if (leaving && leaving !== entering) leave()
     }
     const focus = (event: FocusEvent) => {
+      if (document.documentElement.matches(POINTER_HOOK.any)) return
       if (!(event.target instanceof Element) || !event.target.matches(':focus-visible')) return
       pointer.current = null
       consider(event.target.closest(CONTROL))

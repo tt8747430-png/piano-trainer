@@ -6,6 +6,7 @@ import { Choice } from './Choice'
 import { HoverTips } from './HoverTips'
 import { Picker } from './Picker'
 import { Stepper } from './Stepper'
+import { POINTER_HOOK } from './lib/dom-hooks'
 import { ScoreView } from './music/ScoreView'
 import { runScore } from './music/run-score'
 
@@ -139,6 +140,22 @@ it('keeps a control’s description while it has the focus', async () => {
   await userEvent.keyboard('{Tab}')
   await expect.element(loop).toHaveAttribute('title', 'Repeat the chosen bars')
   await expect.element(loop).not.toHaveAttribute('aria-describedby')
+})
+
+it('stays away when the focus comes back to a button after a tap', async () => {
+  await open()
+  const root = document.documentElement
+  const reorder = page.getByRole('button', { name: 'Reorder' })
+  const focusComesBack = async () => {
+    reorder.element().blur()
+    reorder.element().focus({ focusVisible: true })
+    await rests(250)
+    return page.getByRole('tooltip').query()?.textContent
+  }
+  root.toggleAttribute(POINTER_HOOK.attribute, true)
+  const afterTap = await focusComesBack()
+  root.toggleAttribute(POINTER_HOOK.attribute, false)
+  expect([afterTap, await focusComesBack()]).toEqual([undefined, 'Reorder'])
 })
 
 it('goes when its button goes', async () => {
