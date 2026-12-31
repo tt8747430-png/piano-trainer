@@ -48,7 +48,7 @@ export interface SpanPlan {
   readonly loose: ReadonlyMap<number, readonly PlannedSpan[]>
 }
 
-type VoicesOf = (measure: Measure, staff: StaffId) => readonly ScoreVoice[] | undefined
+export type VoicesOf = (measure: Measure, staff: StaffId) => readonly ScoreVoice[] | undefined
 
 export const eventId = (staff: StaffId, event: ScoreEvent, layer: number): string =>
   event.kind === 'rest'
@@ -120,9 +120,9 @@ function add<K>(map: Map<K, PlannedSpan[]>, key: K, planned: PlannedSpan) {
   map.set(key, [...(map.get(key) ?? []), planned])
 }
 
-const startOf = (score: Score): Tick => score.measures[0]?.startTick ?? 0
+export const startOf = (score: Score): Tick => score.measures[0]?.startTick ?? 0
 
-const endOf = (score: Score): Tick => {
+export const endOf = (score: Score): Tick => {
   const last = score.measures.at(-1)
   return last ? last.startTick + last.ticks : 0
 }
@@ -134,12 +134,7 @@ function stemsDown(event: ScoreEvent, middle: number): boolean {
   return Math.max(...steps) + Math.min(...steps) >= 2 * middle
 }
 
-function gracedPhraseSide(
-  score: Score,
-  span: ScoreSpan,
-  voicesOf: VoicesOf,
-): CurveSide | undefined {
-  if (span.kind !== 'slur' || span.grace === undefined || span.to === span.from) return undefined
+export function phraseSide(score: Score, span: ScoreSpan, voicesOf: VoicesOf): CurveSide {
   const under = score.measures
     .slice(measureAt(score.measures, span.from), measureAt(score.measures, span.to) + 1)
     .map((measure) => ({
@@ -158,6 +153,15 @@ function gracedPhraseSide(
     ? 'above'
     : 'below'
 }
+
+const gracedPhraseSide = (
+  score: Score,
+  span: ScoreSpan,
+  voicesOf: VoicesOf,
+): CurveSide | undefined =>
+  span.kind === 'slur' && span.grace !== undefined && span.to !== span.from
+    ? phraseSide(score, span, voicesOf)
+    : undefined
 
 export function planSpans(
   score: Score,

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { midi, TICKS_PER_BEAT, type Hand, type ExtraStaff } from '@piano/music'
 import { notate } from './notate'
 import { scoreToMei } from './mei'
-import { systemScore } from './extra-staves'
+import { systemScore } from './system-score'
 import { stavesInOrder, type TimedMusic, type TimedNote } from './types'
 
 const BAR = 4 * TICKS_PER_BEAT

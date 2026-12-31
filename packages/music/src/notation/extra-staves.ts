@@ -22,8 +22,3 @@ export const namedStaves = (
   score: Pick<Score, 'staves' | 'extras'>,
   staves: readonly StaffId[] = score.staves,
 ): readonly StaffId[] => staves.filter((staff) => !score.extras?.includes(staff))
-
-export function systemScore(score: Score, from: number, to: number): Score {
-  const measures = score.measures.slice(from, to)
-  return { ...score, measures, staves: presentStaves(score.staves, measures) }
-}
