@@ -11,6 +11,7 @@ import {
   isMeter,
   KEY_WALKS,
   LETTERS,
+  NOTE_VOICES,
   OTHER_VOICES,
   SCALE_KINDS,
   TEMPO_UNITS,
@@ -56,6 +57,7 @@ export const keyWalk = v.picklist(KEY_WALKS)
 export const inversion = v.picklist(INVERSIONS)
 export const clef = v.picklist(CLEFS)
 export const otherVoice = v.picklist(OTHER_VOICES)
+export const noteVoice = v.picklist(NOTE_VOICES)
 export const tempoUnit = v.picklist(TEMPO_UNITS)
 export const meter = v.pipe(v.string(), v.guard(isMeter))
 export const staffId = v.pipe(v.string(), v.guard(isStaffId))

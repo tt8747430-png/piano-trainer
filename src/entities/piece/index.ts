@@ -1,6 +1,8 @@
 export {
   isHandLayer,
   isNoteLayer,
+  crossingTo,
+  layerAcross,
   layerStaff,
   staffLayer,
   type Layer,

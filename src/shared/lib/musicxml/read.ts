@@ -222,6 +222,7 @@ export interface ReadSpan {
   readonly staff: number
   readonly voice?: string
   readonly span: Span
+  readonly end?: { readonly staff: number; readonly voice: string }
 }
 
 export interface ReadScore {
@@ -2333,6 +2334,7 @@ function slursOf(
       spans.push({
         staff: from.event.staff,
         voice: from.event.voice,
+        end: { staff: event.staff, voice: event.voice },
         span: {
           kind: 'slur',
           from: from.event.tick,

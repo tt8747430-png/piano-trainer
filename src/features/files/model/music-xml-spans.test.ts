@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readDraft, writeDraft, type PieceMusic } from '@/entities/piece'
 import { TICKS_PER_BEAT } from '@piano/music'
-import { readMusicXml } from '@/shared/lib/musicxml'
+import { mscxToMusicXml, musicXmlToMscx, readMusicXml } from '@/shared/lib/musicxml'
 import { musicXmlOf, type SongFileNames } from './music-xml-of'
 import { draftOfScore } from './draft-of-score'
 
@@ -66,8 +66,20 @@ describe('slurs and hairpins in MusicXML', () => {
           notes: 'C5/1 D5/1 E5/1 F5/1 v2:E4/1@1 v2:F4/1@2 | G5/4 v2:B4/2@5 v2:C5/2@7 | C5/4',
           spans: [
             { kind: 'slur', from: { bar: 1, beat: '0' }, to: { bar: 1, beat: '1' } },
-            { kind: 'slur', voice: 2, from: { bar: 1, beat: '0' }, to: { bar: 1, beat: '3' } },
-            { kind: 'slur', voice: 2, from: { bar: 2, beat: '0' }, to: { bar: 3, beat: '0' } },
+            {
+              kind: 'slur',
+              voice: 2,
+              from: { bar: 1, beat: '0' },
+              to: { bar: 1, beat: '3' },
+              endVoice: 1,
+            },
+            {
+              kind: 'slur',
+              voice: 2,
+              from: { bar: 2, beat: '0' },
+              to: { bar: 3, beat: '0' },
+              endVoice: 1,
+            },
           ],
         },
       ],
@@ -194,5 +206,39 @@ describe('slurs and hairpins in MusicXML', () => {
     }
     const again = writeDraft(draftOfScore(readMusicXml(musicXmlOf(moved, NAMES))).draft)
     expect(spansOf(again)).toEqual(spansOf(moved))
+  })
+})
+
+describe.each<[string, (xml: string) => string]>([
+  ['MusicXML', (xml) => xml],
+  ['MuseScore', (xml) => mscxToMusicXml(musicXmlToMscx(xml))],
+])('a slur between hands or voices in a %s file', (_format, through) => {
+  const { staves: _staves, leadSheet: _sheet, ...song } = SPANNED
+  const played = (rh: string, lh: string, handSpans: PieceMusic['handSpans']): PieceMusic => ({
+    ...song,
+    hands: { rh: `${rh} | C5/4 | C5/4`, lh: `${lh} | C3/4 | C3/4` },
+    handSpans,
+  })
+  const from = { bar: 1, beat: '0' }
+  const to = { bar: 1, beat: '2' }
+  it.each([
+    [
+      'left to right',
+      played('r/2 E5/2', 'C3/2 r/2', { lh: [{ kind: 'slur', from, to, endsOn: 'above' }] }),
+    ],
+    [
+      'right to left',
+      played('E5/2 r/2', 'r/2 C3/2', { rh: [{ kind: 'slur', from, to, endsOn: 'below' }] }),
+    ],
+    [
+      'one voice to another',
+      played('C5/2 v2:E4/2@3', 'C3/4', { rh: [{ kind: 'slur', from, to, endVoice: 2 }] }),
+    ],
+  ])('keeps %s', (_which, music) => {
+    const read = draftOfScore(readMusicXml(through(musicXmlOf(music, NAMES)))).draft
+    expect(spansOf(writeDraft(read))).toEqual(spansOf(music))
+    expect(read.spans.map((span) => span.layer)).toEqual(
+      readDraft(music).spans.map((span) => span.layer),
+    )
   })
 })

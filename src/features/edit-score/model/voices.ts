@@ -11,7 +11,15 @@ import {
   startsIn,
 } from '@/entities/piece'
 import { NOTE_VOICES, voiceField, voiceOf, type NoteVoice, type Tick } from '@piano/music'
-import { restsFollowing, spansFollowing, type Move } from './moved-spans'
+import {
+  endPlaceOf,
+  placeOf,
+  restsFollowing,
+  spanBetween,
+  spansFollowing,
+  type Move,
+  type VoicePlace,
+} from './moved-spans'
 import { notesOf, withNotes } from './notes'
 import type { BarRange } from './bars'
 import { selectedStaves } from './chord-note'
@@ -124,6 +132,7 @@ export function editedInVoice(
     : []
   const alone: Draft = {
     ...draft,
+    spans: spansExchanged(draft.spans, HAND_IDS, voice),
     staves: [...draft.staves, ...riding],
     hands: {
       rh: draft.hands.rh.filter(inVoice(voice)).map((n) => writtenIn(n, 1)),
@@ -143,6 +152,7 @@ export function editedInVoice(
         )
   const merged: Draft = {
     ...next.draft,
+    spans: spansRejoined(draft, alone, next.draft, HAND_IDS, voice),
     staves: next.draft.staves.slice(0, draft.staves.length),
     hands: { rh: rejoined('rh'), lh: rejoined('lh') },
   }
@@ -152,6 +162,32 @@ export function editedInVoice(
     : next.past
   return { ...next, draft: merged, selection, past }
 }
+
+function spansExchanged(
+  spans: Draft['spans'],
+  layers: readonly NoteLayer[],
+  voice: NoteVoice,
+): Draft['spans'] {
+  const exchanged = (place: VoicePlace): VoicePlace =>
+    layers.includes(place.layer) && (place.voice === voice || place.voice === 1)
+      ? { ...place, voice: place.voice === voice ? 1 : voice }
+      : place
+  if (voice === 1) return spans
+  return spans.map((span) =>
+    span.ossia
+      ? span
+      : (spanBetween(span, exchanged(placeOf(span)), exchanged(endPlaceOf(span))) ?? span),
+  )
+}
+
+const spansRejoined = (
+  before: Draft,
+  alone: Draft,
+  after: Draft,
+  layers: readonly NoteLayer[],
+  voice: NoteVoice,
+): Draft['spans'] =>
+  after.spans === alone.spans ? before.spans : spansExchanged(after.spans, layers, voice)
 
 function editedInStaffVoice(
   state: EditorState,
@@ -163,7 +199,7 @@ function editedInStaffVoice(
   const others = notes.filter((n) => !inVoice(voice)(n))
   if (voice === 1 && others.length === 0) return edit(state)
   const alone = withNotes(
-    draft,
+    { ...draft, spans: spansExchanged(draft.spans, [layer], voice) },
     layer,
     notes.filter(inVoice(voice)).map((n) => writtenIn(n, 1)),
   )
@@ -179,7 +215,8 @@ function editedInStaffVoice(
   const past = pushed
     ? [...next.past.slice(0, -1), { ...pushed, draft, selection: state.selection }]
     : next.past
-  return { ...next, draft: merged, selection, past }
+  const spans = spansRejoined(draft, alone, next.draft, [layer], voice)
+  return { ...next, draft: { ...merged, spans }, selection, past }
 }
 
 const inBars = (draft: Draft, range: BarRange) => {

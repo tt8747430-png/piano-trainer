@@ -43,8 +43,9 @@ function copiedAcross(state: EditorState, layer: NoteLayer): NotesClip | null {
   const [top, ...rest] = selectedStaves(state.draft, layer, state.selection)
   if (!state.selection || top === undefined || rest.length === 0) return copied(state, layer)
   const span = selectionSpan(state.selection)
-  const clips = [top, ...rest].map((each) =>
-    copyNotes(state.draft, each, span, state.selection?.without),
+  const staves = [top, ...rest]
+  const clips = staves.map((each) =>
+    copyNotes(state.draft, each, span, state.selection?.without, staves),
   )
   if (clips.every((clip) => clip.notes.length === 0)) return null
   const [first] = clips

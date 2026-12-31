@@ -1,8 +1,23 @@
-import { voiceField, voiceOf, type NoteVoice, type Tick } from '@piano/music'
-import type { Draft, DraftNote, DraftRest, DraftSpan, NoteLayer } from '@/entities/piece'
+import {
+  endStaffOf,
+  endVoiceOf,
+  voiceField,
+  voiceOf,
+  type NoteVoice,
+  type Tick,
+} from '@piano/music'
+import {
+  crossingTo,
+  layerAcross,
+  type Draft,
+  type DraftNote,
+  type DraftRest,
+  type DraftSpan,
+  type NoteLayer,
+} from '@/entities/piece'
 import { notesOf } from './notes'
 
-interface VoicePlace {
+export interface VoicePlace {
   readonly layer: NoteLayer
   readonly voice: NoteVoice
 }
@@ -12,10 +27,32 @@ export interface Move {
   readonly to: (from: VoicePlace) => VoicePlace
 }
 
-const placeOf = (sign: DraftSpan | DraftRest): VoicePlace => ({
+export const placeOf = (sign: DraftSpan | DraftRest): VoicePlace => ({
   layer: sign.layer,
   voice: voiceOf(sign),
 })
+
+export const endPlaceOf = (span: DraftSpan): VoicePlace => ({
+  layer: layerAcross(span.layer, endStaffOf(span)),
+  voice: endVoiceOf(span),
+})
+
+const samePlace = (a: VoicePlace, b: VoicePlace) => a.layer === b.layer && a.voice === b.voice
+
+export const endsElsewhere = (span: DraftSpan): boolean =>
+  !samePlace(placeOf(span), endPlaceOf(span))
+
+export function spanBetween(span: DraftSpan, start: VoicePlace, end: VoicePlace): DraftSpan | null {
+  const own = spanIn(span, start)
+  if (samePlace(start, end)) return own
+  const endsOn = crossingTo(start.layer, end.layer)
+  if (own.kind !== 'slur' || (start.layer !== end.layer && !endsOn)) return null
+  return {
+    ...own,
+    ...(endsOn ? { endsOn } : {}),
+    ...(end.voice === start.voice ? {} : { endVoice: end.voice }),
+  }
+}
 
 const under = (draft: Draft, span: DraftSpan): DraftNote[] =>
   notesOf(draft, span.layer).filter(
@@ -26,18 +63,33 @@ const under = (draft: Draft, span: DraftSpan): DraftNote[] =>
   )
 
 export function carried(draft: Draft, span: DraftSpan, takes: Move['takes']): boolean {
-  if (span.ossia) return false
+  if (span.ossia || endsElsewhere(span)) return false
   const notes = under(draft, span)
   return notes.length > 0 && notes.every((n) => takes(n, span.layer))
 }
 
 export function spanIn(span: DraftSpan, { layer, voice }: VoicePlace): DraftSpan {
+  if (span.kind === 'slur') {
+    const { voice: _was, endsOn: _staff, endVoice: _voice, ...rest } = span
+    return { ...rest, layer, ...voiceField(voice) }
+  }
   const { voice: _was, ...rest } = span
   return { ...rest, layer, ...voiceField(voice) }
 }
 
+const standing = (draft: Draft, { layer, voice }: VoicePlace, tick: Tick): DraftNote[] =>
+  notesOf(draft, layer).filter((n) => voiceOf(n) === voice && n.startTick === tick)
+
 export const spansFollowing = (draft: Draft, { takes, to }: Move): DraftSpan[] =>
-  draft.spans.map((span) => (carried(draft, span, takes) ? spanIn(span, to(placeOf(span))) : span))
+  draft.spans.flatMap((span) => {
+    if (span.ossia || !endsElsewhere(span))
+      return [carried(draft, span, takes) ? spanIn(span, to(placeOf(span))) : span]
+    const moved = (place: VoicePlace, tick: Tick) =>
+      standing(draft, place, tick).some((n) => takes(n, place.layer)) ? to(place) : place
+    return (
+      spanBetween(span, moved(placeOf(span), span.from), moved(endPlaceOf(span), span.to)) ?? []
+    )
+  })
 
 export function voiceTaken(
   draft: Draft,

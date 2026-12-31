@@ -25,6 +25,8 @@ import { clearUnder, makeRoom, notesOf, reaching, spelledIn, withNotes } from '.
 import { pedalIn, pedalOutside } from './pedal-in'
 import type { InsertScope, MarkFilter, TickSpan } from './state'
 import { spansOn, withSpans } from './spans'
+import { endPlaceOf, spanBetween } from './moved-spans'
+import { sameInstrument } from './slurs-across'
 import { withOssia } from './ossia'
 
 export interface BarsClip {
@@ -85,13 +87,20 @@ export function copyNotes(
   layer: NoteLayer,
   { from, to }: TickSpan,
   without: readonly MarkFilter[] = [],
+  staves: readonly NoteLayer[] = [layer],
 ): NotesClip {
   const notes = notesOf(draft, layer)
     .filter((n) => n.startTick >= from && n.startTick < to)
     .map((n) => leftOut({ ...n, startTick: n.startTick - from }, without))
   const kinds = new Set(without.map((filter) => LEFT_OUT_SPANS[filter]))
   const spans = spansOn(draft, layer)
-    .filter((span) => span.from >= from && span.to <= to && !kinds.has(span.kind))
+    .filter(
+      (span) =>
+        span.from >= from &&
+        span.to <= to &&
+        !kinds.has(span.kind) &&
+        staves.includes(endPlaceOf(span).layer),
+    )
     .map(({ layer: _layer, ...span }) => spanAt(span, span.from - from, span.to - from))
   const pedal = layer === 'lh' && !without.includes('pedal') ? pedalIn(draft.pedal, from, to) : []
   return {
@@ -142,14 +151,12 @@ function withClipSpans(
     span.from >= at &&
     span.from < end
   const kept = draft.spans.filter((span) => !replaced(span))
-  const placed = (clip.spans ?? []).map((span) => {
-    const { voice: was, ...plain } = spanAt(span, span.from + at, span.to + at)
-    return {
-      ...plain,
-      ...voiceField(voice ?? was ?? 1),
-      layer,
-      ...(ossia ? { ossia } : {}),
-    }
+  const placed = (clip.spans ?? []).flatMap((each): Draft['spans'][number][] => {
+    const span = { ...spanAt(each, each.from + at, each.to + at), layer }
+    const end = endPlaceOf(span)
+    if (end.layer !== layer && !sameInstrument(draft, layer, end.layer)) return []
+    const own = voice === undefined ? span : spanBetween(span, { layer, voice }, { ...end, voice })
+    return own ? [{ ...own, ...(ossia ? { ossia } : {}) }] : []
   })
   return placed.length === 0 && kept.length === draft.spans.length
     ? draft

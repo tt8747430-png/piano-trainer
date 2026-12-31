@@ -98,7 +98,8 @@ import {
 } from './voices'
 import { positionsReset } from './reset-positions'
 import { editOssia } from './ossia'
-import { growFrom, GROWING_LINES, lineOver, lineSpan } from './lines'
+import { growFrom, GROWING_LINES, lineDrawn, lineOver, lineSpan } from './lines'
+import { slurAcross, slurToggled } from './slurs-across'
 import { dynamicLineWritten } from './dynamic-line'
 import { spansFlagged } from './span-flags'
 import { caretLine, movedSyllable, setSyllable, setVerseText, singsHere } from './lyrics'
@@ -121,6 +122,7 @@ import {
 } from './marks'
 import {
   copyMark,
+  lineEndLayer,
   lineEndOf,
   markPlaced,
   markAnchor,
@@ -426,10 +428,16 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
       ? state
       : reduce(state, { type: 'key', key, time: 0, together: Number.NEGATIVE_INFINITY })
   }
+  const across = action.type === 'line' && action.line === 'slur' ? slurAcross(state) : null
   const done =
-    state.selection?.staffHead !== undefined && ACROSS_STAVES.has(action.type)
-      ? acrossStaves(state, action)
-      : reduceChosen(state, action)
+    across && action.type === 'line'
+      ? commit(state, slurToggled(state.draft, across, action.turnsOn), {
+          struck: null,
+          selection: state.selection,
+        })
+      : state.selection?.staffHead !== undefined && reachesStaves(action)
+        ? acrossStaves(state, action)
+        : reduceChosen(state, action)
   const next = UNDOING.has(action.type)
     ? done
     : {
@@ -503,10 +511,20 @@ const ACROSS_STAVES: ReadonlySet<EditorAction['type']> = new Set([
   'flag',
 ])
 
+const reachesStaves = (action: Keyed): boolean =>
+  ACROSS_STAVES.has(action.type) || (action.type === 'line' && action.line === 'slur')
+
 function decidedOnce(state: EditorState, staves: readonly NoteLayer[], action: Keyed): Keyed {
-  if ((action.type !== 'mark' && action.type !== 'flag') || action.turnsOn !== undefined)
+  if (
+    (action.type !== 'mark' && action.type !== 'flag' && action.type !== 'line') ||
+    action.turnsOn !== undefined
+  )
     return action
   const turns = staves.map((layer) => {
+    if (action.type === 'line') {
+      const already = lineDrawn({ ...state, layer }, action.line)
+      return already === null ? null : !already
+    }
     const where =
       action.type === 'mark'
         ? markSpan({ ...state, layer }, action.mark)
@@ -736,7 +754,11 @@ function reduceChosen(state: EditorState, action: Keyed): EditorState {
     case 'lengthen': {
       const last = lineEndOf(state.draft, mark)
       if (last === null || action.joins) return noted({ ...state, mark: null }, action)
-      const to = markStep(state.draft, { ...mark, tick: last }, action.steps > 0 ? 1 : -1)
+      const to = markStep(
+        state.draft,
+        { ...mark, layer: lineEndLayer(state.draft, mark), tick: last },
+        action.steps > 0 ? 1 : -1,
+      )
       return to === null
         ? state
         : reduce(state, { type: 'stretchMark', from: mark.tick, end: 'end', to })

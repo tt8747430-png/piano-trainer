@@ -1,5 +1,13 @@
 import type { NoteHand } from '@piano/music/arrangement'
-import { samePart, voiceOf, type NoteMarks, type PlacedSpan, type Tick } from '@piano/music'
+import {
+  endPartOf,
+  endVoiceOf,
+  samePart,
+  voiceOf,
+  type NoteMarks,
+  type PlacedSpan,
+  type Tick,
+} from '@piano/music'
 
 export const partOf = ({ hand, staff }: { readonly hand: NoteHand; readonly staff?: number }) =>
   `${hand} ${staff ?? ''}`
@@ -22,10 +30,14 @@ export function joinedNotes(
     if (
       slurs.some(
         (slur) =>
-          samePart(slur, note) &&
-          voiceOf(slur) === (note.voice ?? 1) &&
-          note.startTick >= slur.from &&
-          note.startTick <= slur.to,
+          (samePart(slur, note) &&
+            voiceOf(slur) === (note.voice ?? 1) &&
+            note.startTick >= slur.from &&
+            note.startTick < slur.to) ||
+          (samePart(endPartOf(slur), note) &&
+            endVoiceOf(slur) === (note.voice ?? 1) &&
+            note.startTick > slur.from &&
+            note.startTick <= slur.to),
       )
     )
       joined.add(index)

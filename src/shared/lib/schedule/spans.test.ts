@@ -23,6 +23,13 @@ describe('playback reads slurs and hairpins as spans', () => {
     expect([...joinedNotes(notes, [{ ...slur, staff: 1 }])]).toEqual([])
   })
 
+  it('joins the notes of both hands under a slur from one to the other', () => {
+    const at = (hand: 'rh' | 'lh', startTick: number) => ({ hand, startTick })
+    const phrase = [at('lh', 0), at('rh', 0), at('lh', 480), at('rh', 960), at('rh', 1440)]
+    const across = { kind: 'slur', hand: 'lh', from: 0, to: 960, endsOn: 'above' } as const
+    expect([...joinedNotes(phrase, [across])]).toEqual([0, 2, 3])
+  })
+
   it('swells from p to the f at the hairpin’s end', () => {
     const notes = [played(0, { dynamic: 'p' }), played(4), played(8, { dynamic: 'f' })]
     const hairpin: PlacedSpan = {

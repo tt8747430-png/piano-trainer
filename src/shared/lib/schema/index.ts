@@ -13,6 +13,7 @@ export {
   keyWalk,
   meter,
   noteLineMeter,
+  noteVoice,
   otherVoice,
   referenceInterval,
   scaleKind,

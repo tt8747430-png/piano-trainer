@@ -1,8 +1,8 @@
-import type { CurveSide, NoteMarks } from './marks'
+import type { Crossing, CurveSide, NoteMarks } from './marks'
 import type { PartOffsets } from './offset'
 import type { Hand } from './fingering'
 import type { Tick } from './time'
-import type { OtherVoice } from './voice'
+import { voiceOf, type NoteVoice, type OtherVoice } from './voice'
 
 export const SPAN_KINDS = ['slur', 'hairpin'] as const
 export type SpanKind = (typeof SPAN_KINDS)[number]
@@ -26,6 +26,8 @@ export interface SlurSpan<At = Tick> extends SpanCommon<At> {
   readonly side?: CurveSide
   readonly dashed?: true
   readonly grace?: number
+  readonly endsOn?: Crossing
+  readonly endVoice?: NoteVoice
 }
 
 export interface HairpinSpan<At = Tick> extends SpanCommon<At> {
@@ -42,6 +44,12 @@ export type Span<At = Tick> = SlurSpan<At> | HairpinSpan<At>
 
 export const spanAt = <A, B>(span: Span<A>, from: B, to: B): Span<B> =>
   span.kind === 'slur' ? { ...span, from, to } : { ...span, from, to }
+
+export const endStaffOf = (span: Span<unknown>): Crossing | undefined =>
+  span.kind === 'slur' ? span.endsOn : undefined
+
+export const endVoiceOf = (span: Span<unknown>): NoteVoice =>
+  (span.kind === 'slur' ? span.endVoice : undefined) ?? voiceOf(span)
 
 export const hairpinQualifier = (span: HairpinSpan<unknown>): string =>
   span.poco ? 'poco' : span.molto ? 'molto' : ''
@@ -78,3 +86,11 @@ export type PlacedRest = RestMarks & PartPlace
 
 export const samePart = (a: PartPlace, b: PartPlace): boolean =>
   a.hand === b.hand && (a.hand !== 'staff' || (a.staff ?? 0) === (b.staff ?? 0))
+
+export function endPartOf(span: PlacedSpan): PartPlace {
+  const crossing = endStaffOf(span)
+  if (!crossing) return span
+  return span.hand === 'staff'
+    ? { hand: 'staff', staff: (span.staff ?? 0) + (crossing === 'below' ? 1 : -1) }
+    : { hand: crossing === 'below' ? 'lh' : 'rh' }
+}

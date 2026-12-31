@@ -17,6 +17,7 @@ export {
   clefIn,
   instrumentTransposition,
   writtenTransposition,
+  crossedStaff,
   isSingleStaff,
   isStaffId,
   type VoiceStems,

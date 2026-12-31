@@ -44,6 +44,24 @@ describe('slurs and hairpins at their positions', () => {
     expect(slur).toContain(`endid="#r-treble-${2 * BEAT}-1"`)
   })
 
+  it('joins a note of one hand to a note of the other, and is left out where one hand is shown', () => {
+    const low: TimedNote = { ...note(0), midi: midi(48), hand: 'lh' }
+    const slur = { kind: 'slur', hand: 'lh', from: 0, to: 2 * BEAT, endsOn: 'above' } as const
+    const written = music([low, note(2)], [slur])
+    const [drawn] = elements(scoreToMei(notate(written)), 'slur')
+    expect(drawn).toContain('staff="2"')
+    expect(drawn).toContain('startid="#n-bass-0-1-0"')
+    expect(drawn).toContain(`endid="#n-treble-${2 * BEAT}-1-0"`)
+    expect(notate(written, { staves: ['bass'] }).spans).toBeUndefined()
+  })
+
+  it('joins the notes of two voices', () => {
+    const other: TimedNote = { ...note(1), midi: midi(64), voice: 2 }
+    const slur = { kind: 'slur', hand: 'rh', from: 0, to: BEAT, endVoice: 2 } as const
+    const [drawn] = elements(meiOf([note(0), other], [slur]), 'slur')
+    expect(drawn).toContain(`endid="#n-treble-${BEAT}-2-0"`)
+  })
+
   it('starts a slur at a grace note and ends it on the note it leans on', () => {
     const graced: TimedNote = {
       ...note(0),

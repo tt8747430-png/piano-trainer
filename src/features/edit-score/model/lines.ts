@@ -4,6 +4,7 @@ import {
   type BracketLine,
   type HairpinForm,
   type NoteMarks,
+  type NoteVoice,
   type Tick,
 } from '@piano/music'
 import { type Draft, type DraftNote, type DraftSpan, type NoteLayer, barAt } from '@/entities/piece'
@@ -66,10 +67,19 @@ function reach(notes: readonly DraftNote[], { from, to }: TickSpan) {
   return { first, last: next ?? first }
 }
 
-function drawn(draft: Draft, layer: NoteLayer, first: Tick, last: Tick, line: Line): boolean {
+function drawn(
+  draft: Draft,
+  layer: NoteLayer,
+  first: Tick,
+  last: Tick,
+  line: Line,
+  voice?: NoteVoice,
+): boolean {
   const notes = notesOf(draft, layer)
   const at = (tick: Tick) => notes.filter((n) => n.startTick === tick)
-  const spans = spansOn(draft, layer)
+  const voices = at(first).map(voiceOf)
+  const own = voice !== undefined && voices.includes(voice) ? voice : (voices[0] ?? 1)
+  const spans = spansOn(draft, layer).filter((span) => voiceOf(span) === own)
   const hairpin = (form: HairpinForm, from: (tick: Tick) => boolean, to: (tick: Tick) => boolean) =>
     spans.some(
       (span) => span.kind === 'hairpin' && span.form === form && from(span.from) && to(span.to),
@@ -260,5 +270,5 @@ export function lineDrawn(state: EditorState, line: Line): boolean | null {
   const ends = reach(notes, lineSpan(state))
   if (!ends) return GROWING_LINES.includes(line) && growFrom(state) !== null ? false : null
   if (ends.first === ends.last && !isOctave(line) && !isBracket(line)) return null
-  return drawn(state.draft, state.layer, ends.first, ends.last, line)
+  return drawn(state.draft, state.layer, ends.first, ends.last, line, state.voice)
 }

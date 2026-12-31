@@ -23,6 +23,7 @@ import {
   type Key,
   type Meter,
   type PedalEvent,
+  endStaffOf,
   type PlacedSpan,
   type RestMarks,
   type Tick,
@@ -637,6 +638,11 @@ function condensedOf(groups: Condensed): ReadonlyMap<SingleStaff, readonly Singl
   return new Map(groups.flatMap(([first, ...rest]) => (first ? [[first, rest]] : [])))
 }
 
+const endStaff = (span: PlacedSpan, staff: StaffId): StaffId => {
+  const crossing = endStaffOf(span)
+  return crossing ? crossedStaff(staff, crossing) : staff
+}
+
 function scoreSpans(
   music: TimedMusic,
   written: readonly StaffId[],
@@ -648,7 +654,10 @@ function scoreSpans(
     (spans ?? []).flatMap((span) => {
       const staff = staffOf(span)
       const { hand: _hand, staff: _place, ...own } = span
-      return written.includes(staff) && span.from >= first && span.to <= end
+      return written.includes(staff) &&
+        written.includes(endStaff(span, staff)) &&
+        span.from >= first &&
+        span.to <= end
         ? [{ ...own, staff }]
         : []
     })

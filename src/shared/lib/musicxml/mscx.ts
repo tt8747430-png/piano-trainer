@@ -2678,21 +2678,26 @@ function linkSlurs(bars: readonly MscxBar[]) {
       )
     })
     .toSorted((a, b) => (isAfter(a.event, b.event) ? 1 : isAfter(b.event, a.event) ? -1 : 0))
+  const placeOf = ({ staff, voice, event }: (typeof placed)[number]): Place => ({
+    bar: event.bar,
+    at: event.at,
+    voice,
+    staff: Number(staff),
+  })
   const open: { readonly number: string; readonly from: (typeof placed)[number] }[] = []
   for (const to of placed) {
     for (const number of to.event.slurStops) {
       const begun = open.filter(
-        (each) =>
-          each.number === number &&
-          each.from.staff === to.staff &&
-          isAfter(to.event, each.from.event),
+        (each) => each.number === number && isAfter(to.event, each.from.event),
       )
-      const found = begun.findLast((each) => each.from.voice === to.voice) ?? begun.at(-1)
+      const beside = begun.filter((each) => each.from.staff === to.staff)
+      const found =
+        beside.findLast((each) => each.from.voice === to.voice) ?? beside.at(-1) ?? begun.at(-1)
       if (!found) continue
       open.splice(open.indexOf(found), 1)
       const { from } = found
-      from.event.slurTo.push({ bar: to.event.bar, at: to.event.at, voice: to.voice })
-      to.event.slurFrom.push({ bar: from.event.bar, at: from.event.at, voice: from.voice })
+      from.event.slurTo.push(placeOf(to))
+      to.event.slurFrom.push(placeOf(from))
     }
     for (const number of to.event.slurStarts) open.push({ number, from: to })
   }
@@ -2733,12 +2738,16 @@ interface Place {
   bar: number
   at: Frac
   voice?: number
+  staff?: number
 }
 
 const location = (from: Place, to: Place) =>
   tag(
     'location',
     {},
+    from.staff === undefined || to.staff === undefined || to.staff === from.staff
+      ? ''
+      : text('staves', to.staff - from.staff),
     (to.voice ?? 0) === (from.voice ?? 0)
       ? ''
       : text('voices', (to.voice ?? 0) - (from.voice ?? 0)),
@@ -2864,7 +2873,7 @@ function barMscx(
             ),
           ),
         ),
-        eventMscx(event, voice),
+        eventMscx(event, voice, staff),
         ...event.breaths,
       )
       at = add(at, event.length)
@@ -2955,7 +2964,7 @@ function glideOf(glides: readonly XmlElement[]): { glide?: 'solid' | 'wavy' } {
   return { glide: line === 'wavy' ? 'wavy' : 'solid' }
 }
 
-function eventMscx(event: MscxEvent, voice: number): string {
+function eventMscx(event: MscxEvent, voice: number, staff: number): string {
   const values = [
     event.look,
     event.dots > 0 ? text('dots', event.dots) : '',
@@ -2963,7 +2972,7 @@ function eventMscx(event: MscxEvent, voice: number): string {
     event.measureRest ? text('duration', fracText(event.length)) : '',
   ]
   if (event.rest) return tag('Rest', {}, event.hidden ? text('visible', 0) : '', ...values)
-  const here = { bar: event.bar, at: event.at, voice }
+  const here = { bar: event.bar, at: event.at, voice, staff }
   return tag(
     'Chord',
     {},

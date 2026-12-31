@@ -38,6 +38,7 @@ import {
   systemBreaksScope,
 } from './form-edits'
 import { lineDrawn, type Line } from './lines'
+import { isSlurred, slurAcross } from './slurs-across'
 import { isMarkIn, markFlaggable, markMoved, nudgeable } from './mark-edits'
 import { answerState } from './answers'
 import { markOn, notesMarked, takesMark } from './mark-on'
@@ -342,7 +343,8 @@ const lineCommands = LINES.map((each) =>
       ...('keys' in each ? { keys: each.keys } : {}),
       ...('description' in each ? { description: each.description } : {}),
       state: (editor) => {
-        const drawn = lineDrawn(editor, each.line)
+        const across = each.line === 'slur' ? slurAcross(editor) : null
+        const drawn = across ? isSlurred(editor.draft, across) : lineDrawn(editor, each.line)
         return when(drawn !== null, 'reason.noLine', drawn === true)
       },
     },

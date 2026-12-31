@@ -1,5 +1,14 @@
 import type { LocalText } from '@piano/ui/lib'
-import { NOTE_VOICES, type Clef, type NoteVoice, type OtherVoice, type Span } from '@piano/music'
+import {
+  endStaffOf,
+  endVoiceOf,
+  NOTE_VOICES,
+  voiceField,
+  type Clef,
+  type NoteVoice,
+  type OtherVoice,
+  type Span,
+} from '@piano/music'
 import {
   isSingleStaff,
   singleStaff,
@@ -48,7 +57,7 @@ const LOWER_VOICES: ReadonlySet<OtherVoice> = new Set([2, 4])
 
 function unvoiced(span: Span): Span {
   if (span.kind === 'slur') {
-    const { voice: _was, ...own } = span
+    const { voice: _was, endsOn: _staff, endVoice: _voice, ...own } = span
     return own
   }
   const { voice: _was, ...own } = span
@@ -213,14 +222,19 @@ function opened(draft: Draft): Opened | undefined {
     ...kept,
     sections: moved.sections,
     staves,
-    spans: draft.spans.map((span, at): DraftSpan => {
+    spans: draft.spans.flatMap((span, at): DraftSpan[] => {
       const to = opening(span)
-      if (!to) return kept.spans[at] ?? span
-      return {
+      if (!to) return [kept.spans[at] ?? span]
+      const end = opening({ layer: span.layer, ...voiceField(endVoiceOf(span)) }) ?? to
+      if (end.layer !== to.layer) return []
+      const own = {
         ...unvoiced(spanOf(span)),
         ...(to.voice === undefined ? {} : { voice: to.voice }),
         layer: to.layer,
       }
+      return own.kind === 'slur' && end.voice !== to.voice
+        ? [{ ...own, endVoice: end.voice ?? 1 }]
+        : [own]
     }),
     rests: draft.rests.map((rest, at) => {
       const to = opening(rest)
@@ -434,14 +448,17 @@ export function closedScore(draft: Draft): Draft {
         },
       ]
     }),
-    spans: draft.spans.map((span) => {
+    spans: draft.spans.flatMap((span): DraftSpan[] => {
       const to = voiceAt(span.layer)
-      if (!to) return { ...span, layer: movedLayer(span.layer) }
-      return {
-        ...unvoiced(spanOf(span)),
-        ...(to.voice === undefined ? {} : { voice: to.voice }),
-        layer: singleStaff(placeOf(to.first)),
-      }
+      if (!to) return [{ ...span, layer: movedLayer(span.layer) }]
+      if (endStaffOf(span)) return []
+      return [
+        {
+          ...unvoiced(spanOf(span)),
+          ...(to.voice === undefined ? {} : { voice: to.voice }),
+          layer: singleStaff(placeOf(to.first)),
+        },
+      ]
     }),
     rests: draft.rests.map((rest) => {
       const to = voiceAt(rest.layer)

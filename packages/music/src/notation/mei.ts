@@ -1154,7 +1154,7 @@ class Writer {
     const { staff, n } = layer
     this.tied.get(layer.key)?.clear()
     const id = restId(staff, event.tick, n, event.hidden)
-    this.spanEnds(id, staff, controls)
+    this.spanEnds(id, controls)
     if (event.marks)
       this.drawn(
         event.marks,
@@ -1435,17 +1435,16 @@ class Writer {
           ...(marks.offset?.bracket?.x ? { ho: marks.offset.bracket.x } : {}),
         }
     }
-    this.spanEnds(id, staff, controls)
+    this.spanEnds(id, controls)
     if (marks) this.drawn(marks, at, layer, controls, after)
   }
 
-  private spanEnds(id: string, staff: StaffId, controls: string[]) {
-    const n = this.number(staff)
+  private spanEnds(id: string, controls: string[]) {
     const ending = this.spanned.byEnd.get(id) ?? []
     const at = (planned: PlannedSpan) =>
       spanElement(
         planned,
-        n,
+        this.number(planned.span.staff),
         `startid="#${planned.start?.id}" endid="#${id}"`,
         this.overWords(planned.span.staff, planned.first, planned.last),
       )
@@ -1457,7 +1456,7 @@ class Writer {
     for (const planned of this.spanned.byStart.get(id) ?? []) {
       const qualifier = qualifierElement(
         planned,
-        n,
+        this.number(planned.span.staff),
         `startid="#${id}"`,
         this.overWords(planned.span.staff, planned.first, planned.last),
       )

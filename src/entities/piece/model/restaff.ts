@@ -1,8 +1,8 @@
 import type { BarClefs } from '@piano/music'
 import { isSingleStaff, isStaffId, singleStaff, staffPlace, type Cue } from '@piano/music/notation'
-import type { Draft } from './draft'
+import type { Draft, DraftSpan } from './draft'
 import { everyFormat } from './every-format'
-import type { NoteLayer } from './layers'
+import { crossingTo, layerAcross, type NoteLayer } from './layers'
 import type { LayoutFormat } from './piece-layout'
 import { restaffedPlayers } from './players'
 
@@ -54,12 +54,19 @@ export function restaffed(draft: Draft, placeOf: PlaceOf): Draft {
     const to = placeOf(staffPlace(mark.layer))
     return to === null ? [] : [{ ...mark, layer: singleStaff(to) }]
   }
+  const spanOnStaves = (span: DraftSpan): DraftSpan[] => {
+    const [moved] = onStaff(span)
+    if (!moved || moved.kind !== 'slur' || !moved.endsOn) return moved ? [moved] : []
+    const [end] = onStaff({ layer: layerAcross(span.layer, moved.endsOn) })
+    const endsOn = end && crossingTo(moved.layer, end.layer)
+    return endsOn ? [{ ...moved, endsOn }] : []
+  }
   const { players: _players, ...rest } = draft
   const players = restaffedPlayers(draft.players, placeOf)
   return {
     ...rest,
     ...(players ? { players } : {}),
-    spans: draft.spans.flatMap(onStaff),
+    spans: draft.spans.flatMap(spanOnStaves),
     rests: draft.rests.flatMap(onStaff),
     sections: draft.sections.map((section) => ({
       ...section,

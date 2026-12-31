@@ -30,6 +30,7 @@ import {
   type LayoutRef,
   type NoteLayer,
 } from '@/entities/piece'
+import { endPlaceOf } from './moved-spans'
 import { changedSpan, spanKindOf, spanStarting, spansOn } from './spans'
 import type { MarkFilter, TickSpan } from './state'
 import { restAt, restMarked } from './marks'
@@ -419,6 +420,11 @@ function lineEnd(draft: Draft, { layer, kind, tick, to }: MarkRef): Tick | null 
 
 export const lineEndOf = (draft: Draft, ref: MarkRef): Tick | null =>
   stretches(ref.kind) ? lineEnd(draft, ref) : null
+
+export function lineEndLayer(draft: Draft, ref: MarkRef): NoteLayer {
+  const span = spanOfRef(draft, ref)
+  return span ? endPlaceOf(span).layer : ref.layer
+}
 
 function drawn(start: NoteMarks | undefined, kind: string, from: Tick, to: Tick) {
   return (at: Tick, marks: WritableMarks) => {

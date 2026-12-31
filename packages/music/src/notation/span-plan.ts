@@ -1,4 +1,6 @@
 import {
+  endStaffOf,
+  endVoiceOf,
   hairpinQualifier,
   hairpinWords,
   LETTERS,
@@ -12,6 +14,7 @@ import { escapeXml } from './escape'
 import { chordId, graceId, layerNumber, markId, noteId, restId, spanKindId } from './ids'
 import {
   clefIn,
+  crossedStaff,
   type Measure,
   type Score,
   type ScoreEvent,
@@ -57,6 +60,11 @@ const closes = (event: ScoreEvent, span: ScoreSpan): boolean => {
   if (event.kind === 'rest') return event.tick === span.to
   if (span.kind === 'hairpin') return opens(event, span.to)
   return event.notes.some((n) => event.tick - (n.into ?? 0) === span.to && !n.tie)
+}
+
+const endStaff = (span: ScoreSpan): StaffId => {
+  const crossing = endStaffOf(span)
+  return crossing ? crossedStaff(span.staff, crossing) : span.staff
 }
 
 function measureAt(measures: readonly Measure[], tick: Tick): number {
@@ -124,17 +132,19 @@ export function planSpans(
   const ends = new Map<ScoreSpan, string>()
   score.measures.forEach((measure) => {
     for (const staff of staves) {
-      const own = spans.filter((span) => span.staff === staff)
+      const own = spans.filter((span) => span.staff === staff || endStaff(span) === staff)
       if (own.length === 0) continue
       ;(voicesOf(measure, staff) ?? []).forEach((voice, v) => {
         const layer = layerNumber(voice, v)
-        const sung = own.filter((span) => voiceOf(span) === (voice.voice ?? 1))
+        const sings = voice.voice ?? 1
+        const begun = own.filter((span) => span.staff === staff && voiceOf(span) === sings)
+        const ended = own.filter((span) => endStaff(span) === staff && endVoiceOf(span) === sings)
         for (const event of voice.events) {
-          for (const span of sung) {
+          for (const span of begun)
             if (!starts.has(span) && opens(event, span.from))
               starts.set(span, { id: startId(staff, event, layer, span), layer })
+          for (const span of ended)
             if (!ends.has(span) && closes(event, span)) ends.set(span, eventId(staff, event, layer))
-          }
         }
       })
     }

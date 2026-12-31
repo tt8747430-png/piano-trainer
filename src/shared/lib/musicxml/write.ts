@@ -54,6 +54,8 @@ import {
   hairpinQualifier,
   numberFromPickup,
   hairpinWords,
+  endStaffOf,
+  endVoiceOf,
   voiceOf,
   sameTime,
   type Barline,
@@ -87,6 +89,7 @@ import {
   type StyleLayers,
   type TextLook,
   timeHiddenFrom,
+  crossedStaff,
 } from '@piano/music/notation'
 import { harmonyXml, NO_CHORD_XML } from './harmony'
 import { jazzOf, jazzXml } from './jazz-lines'
@@ -535,12 +538,12 @@ function spanEdges(score: Score, staves: readonly StaffId[]): Map<string, SpanEd
   for (const span of score.spans ?? []) {
     const s = staves.indexOf(span.staff)
     if (s < 0) continue
-    const layered = (own: boolean): Layered[] =>
+    const layered = (own: boolean, staff = span.staff, sings = voiceOf(span)): Layered[] =>
       score.measures.flatMap((measure) =>
-        (measure.staves[span.staff] ?? []).flatMap((voice, v) =>
-          ((voice.voice ?? 1) === voiceOf(span)) === own
+        (measure.staves[staff] ?? []).flatMap((voice, v) =>
+          ((voice.voice ?? 1) === sings) === own
             ? voice.events.map((event) => ({
-                number: s * 4 + layerNumber(voice, v),
+                number: staves.indexOf(staff) * 4 + layerNumber(voice, v),
                 event,
                 length: ticksOf(event.duration, score.meter),
               }))
@@ -567,10 +570,16 @@ function spanEdges(score: Score, staves: readonly StaffId[]): Map<string, SpanEd
     const start =
       events.find(({ event }) => slurOpens(event, span.from)) ??
       events.find(({ event }) => event.tick >= span.from)
+    const crossing = endStaffOf(span)
+    const endStaff = crossing ? crossedStaff(span.staff, crossing) : span.staff
+    if (!staves.includes(endStaff)) continue
+    const closing = layered(true, endStaff, endVoiceOf(span))
     const end =
-      events.find(({ event }) => slurCloses(event, span.to)) ??
-      layered(false).find(({ event }) => event.kind !== 'rest' && slurCloses(event, span.to)) ??
-      events.findLast(({ event }) => event.tick <= span.to)
+      closing.find(({ event }) => slurCloses(event, span.to)) ??
+      layered(false, endStaff, endVoiceOf(span)).find(
+        ({ event }) => event.kind !== 'rest' && slurCloses(event, span.to),
+      ) ??
+      closing.findLast(({ event }) => event.tick <= span.to)
     if (!start || !end || !spanReaches(span, start.event.tick, end.event.tick)) continue
     addEdge(edges, edgeKey(start.number, start.event.tick), { span, stop: false, offset: 0 })
     addEdge(edges, edgeKey(end.number, end.event.tick), { span, stop: true, offset: 0 })

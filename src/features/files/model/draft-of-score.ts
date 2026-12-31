@@ -14,6 +14,7 @@ import {
   type DraftSpan,
   type NoteLayer,
   type Player,
+  crossingTo,
   instrumentNamed,
   staffName,
   choirSplit,
@@ -41,6 +42,7 @@ import {
   type NoteVoice,
   type Tick,
   type MeterChange,
+  voiceOf,
 } from '@piano/music'
 import { isSingleStaff, PIANO_STAVES, singleStaff, staffPlace } from '@piano/music/notation'
 import { readSongFileData } from './app-data'
@@ -218,18 +220,37 @@ interface PlacedLayer {
   readonly ossia?: true
 }
 
+interface FilePlace {
+  readonly staff: number
+  readonly voice?: string
+}
+
 function spansOf(score: ReadScore, layers: readonly PlacedLayer[], end: Tick): DraftSpan[] {
-  return score.spans.flatMap(({ staff, voice, span }: ReadSpan) => {
+  const placed = ({ staff, voice }: FilePlace) => {
     const on = layers.find((each) => each.staff === staff)
-    if (!on || span.to > end) return []
-    const at = on.read.findIndex((n) => n.voice === voice)
-    const own = on.notes[at]?.voice
+    const at = on?.read.findIndex((n) => n.voice === voice) ?? -1
+    return on && { on, voice: on.notes[at]?.voice }
+  }
+  return score.spans.flatMap((read: ReadSpan): DraftSpan[] => {
+    const { span } = read
+    const start = placed(read)
+    if (!start || span.to > end) return []
+    const { on, voice } = start
+    const own = {
+      ...(voice ? { voice } : {}),
+      layer: on.layer,
+      ...(on.ossia ? { ossia: true as const } : {}),
+    }
+    if (span.kind !== 'slur') return [{ ...span, ...own }]
+    const stop = read.end && placed(read.end)
+    const endsOn = stop && crossingTo(on.layer, stop.on.layer)
+    if (!stop || (stop.on !== on && !endsOn)) return [{ ...span, ...own }]
     return [
       {
         ...span,
-        ...(own ? { voice: own } : {}),
-        layer: on.layer,
-        ...(on.ossia ? { ossia: true } : {}),
+        ...own,
+        ...(endsOn ? { endsOn } : {}),
+        ...(voiceOf(stop) === voiceOf(start) ? {} : { endVoice: voiceOf(stop) }),
       },
     ]
   })

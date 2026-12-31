@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 import { HAIRPIN_FORMS, spanAt, spanReaches, type Span, type Tick } from '@piano/music'
-import { list, otherVoice } from '@/shared/lib/schema'
+import { list, noteVoice, otherVoice } from '@/shared/lib/schema'
 import { beatsText, readBeats, ticksIn } from './beats'
 import { ContentError, type ContentPosition } from './content-error'
 import { partOffsetsSchema } from './offset-schema'
@@ -98,6 +98,8 @@ export const spansSchema = list(
       side: v.optional(v.picklist(['above', 'below'])),
       dashed: v.optional(v.literal(true)),
       grace: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0))),
+      endsOn: v.optional(v.picklist(['above', 'below'])),
+      endVoice: v.optional(noteVoice),
     }),
     v.strictObject({
       kind: v.literal('hairpin'),
