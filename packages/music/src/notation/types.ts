@@ -121,6 +121,7 @@ export interface NotesEvent extends InTuplet {
   readonly notes: readonly WrittenNote[]
   readonly marks?: NoteMarks
   readonly lyrics?: NoteLyrics
+  readonly ends?: { readonly tick: Tick; readonly marks: NoteMarks }
 }
 
 export interface RestEvent extends InTuplet {

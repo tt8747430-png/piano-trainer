@@ -55,6 +55,13 @@ export const ARTICULATIONS = [
   'caesura-stroke',
 ] as const
 export type Articulation = (typeof ARTICULATIONS)[number]
+const OF_LENGTH: ReadonlySet<Articulation> = new Set([
+  'staccato',
+  'staccatissimo',
+  'tenuto',
+  'portato',
+])
+export const isOfLength = (articulation: Articulation): boolean => OF_LENGTH.has(articulation)
 export const ON_THE_NOTE: readonly Articulation[] = [
   'staccato',
   'staccatissimo',

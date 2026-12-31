@@ -27,6 +27,7 @@ import {
   type RestMarks,
   type Tick,
   type Accidental,
+  isOfLength,
 } from '@piano/music'
 import { printedAccidentals } from './accidentals'
 import {
@@ -221,6 +222,13 @@ function pieceMarks(notes: readonly BarNote[], first: boolean): NoteMarks | null
   return Object.keys(marks).length > 0 ? marks : null
 }
 
+function endedBy(notes: readonly BarNote[], first: boolean): NotesEvent['ends'] | null {
+  const held = notes.find(
+    (n) => (!first || n.tiedFrom) && !n.tiedTo && n.marks?.articulations?.some(isOfLength),
+  )
+  return held?.marks ? { tick: held.start, marks: held.marks } : null
+}
+
 const pieceLyrics = (notes: readonly BarNote[], first: boolean): NoteLyrics | null =>
   (first ? notes.find((n) => n.lyrics && !n.tiedFrom)?.lyrics : undefined) ?? null
 
@@ -255,6 +263,7 @@ function writeVoice(
       const last = i === pieces.length - 1
       const marks = pieceMarks(chord.notes, i === 0)
       const lyrics = pieceLyrics(chord.notes, i === 0)
+      const ends = last ? endedBy(chord.notes, i === 0) : null
       events.push({
         kind: 'notes',
         tick: bar.start + piece.tick,
@@ -262,6 +271,7 @@ function writeVoice(
         ...inTuplet(grid, bar, piece.tick),
         ...(marks ? { marks } : {}),
         ...(lyrics ? { lyrics } : {}),
+        ...(ends ? { ends } : {}),
         notes: chord.notes.map((n) => ({
           midi: n.midi,
           spelled: n.spelled,

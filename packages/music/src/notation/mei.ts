@@ -63,6 +63,7 @@ import {
   tempoTermOf,
   type Tick,
   offsetOfPart,
+  isOfLength,
 } from '@piano/music'
 import {
   clefIn,
@@ -391,6 +392,26 @@ const ARTIC: Readonly<Partial<Record<Articulation, string>>> = {
   downbow: 'dnbow',
   stopped: 'stop',
   open: 'open',
+}
+function articsOf(
+  marks: NoteMarks | undefined,
+  taken: (articulation: Articulation) => boolean,
+  staff: StaffId,
+  tick: Tick,
+  layer: number,
+): string {
+  return (marks?.articulations ?? [])
+    .filter(taken)
+    .flatMap((artic) => {
+      const sign = ARTIC[artic]
+      const by = marks?.offset?.[artic]
+      return sign
+        ? [
+            `<artic xml:id="${markId(staff, tick, layer, artic)}" artic="${sign}"${marks?.articSide ? ` place="${marks.articSide}"` : ''}${by?.y ? ` vo="${by.y}"` : ''}${by?.x ? ` ho="${by.x}"` : ''}/>`,
+          ]
+        : []
+    })
+    .join('')
 }
 const FERMATA_SHAPE: Readonly<Record<Fermata, string>> = {
   fermata: '',
@@ -1168,15 +1189,10 @@ class Writer {
     const marks = event.marks
     const stemmed = `${marks?.stem ? ` stem.dir="${marks.stem}"` : stem}${marks?.offset?.stem?.y ? ` stem.len="${STEM_LENGTH + marks.offset.stem.y}"` : ''}${marks?.noStem && marks.slash !== 'beat' ? ' stem.visible="false"' : ''}`
     const sounded = `${durationAttrs(event.duration)}${stemmed}${tremolo(marks?.ornament)}${splitsBeam ? ' breaksec="1"' : ''}`
-    const artics = (marks?.articulations ?? [])
-      .flatMap((artic) =>
-        ARTIC[artic]
-          ? [
-              `<artic xml:id="${markId(staff, event.tick, inLayer, artic)}" artic="${ARTIC[artic]}"${marks?.articSide ? ` place="${marks.articSide}"` : ''}${marks?.offset?.[artic]?.y ? ` vo="${marks.offset[artic].y}"` : ''}${marks?.offset?.[artic]?.x ? ` ho="${marks.offset[artic].x}"` : ''}/>`,
-            ]
-          : [],
-      )
-      .join('')
+    const held = event.notes.some((written) => written.tie)
+    const artics =
+      articsOf(marks, (artic) => !held || !isOfLength(artic), staff, event.tick, inLayer) +
+      (event.ends ? articsOf(event.ends.marks, isOfLength, staff, event.ends.tick, inLayer) : '')
     const single = event.notes.length === 1
     const id = single ? noteId(staff, event.tick, inLayer, 0) : chordId(staff, event.tick, inLayer)
     const below = staff === 'bass'
