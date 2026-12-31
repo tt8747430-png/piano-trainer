@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useLibraryLayout } from '@/entities/library'
 import { useGroupsData, useKeepSharesCurrent } from '@/features/share'
 import { useImportInto } from '../model/use-import-into'
-import { LAPTOP, useHeldWhile, useMediaQuery } from '@piano/ui/lib'
+import { LAPTOP, TABLET, useHeldWhile, useMediaQuery } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
 import { Group, Row, SearchBox, ScreenHeader } from '@piano/ui'
 import type { SongsHome } from '../model/explore-view'
@@ -53,6 +53,7 @@ function SongsPhone({
   onImport: () => void
 }) {
   const { t } = useTranslation(['songs', 'common'])
+  const tablet = useMediaQuery(TABLET)
   const show = useSetSearch<SongsHome>()
   const query = q.trim()
   const page = useLibraryPage(null, { ...NO_FILTER, q }, { window })
@@ -87,7 +88,7 @@ function SongsPhone({
       ) : (
         <div className="mt-4 flex flex-col gap-8">
           <AllSongsShelf songs={recent.view.groups.flatMap((group) => group.entries)} />
-          <PlaylistShelf look="rows" />
+          <PlaylistShelf look={tablet ? 'grid' : 'rows'} />
           <Group>
             <Row
               as="link"

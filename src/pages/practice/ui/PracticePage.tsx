@@ -99,7 +99,7 @@ export function PracticePage() {
       <div className="mt-2 flex flex-col gap-6 lg:mt-4">
         {groups.map(({ id, places }) => (
           <PracticeGroup key={id} id={id} title={t(`groups.${id}`)}>
-            <Group list className="lg:hidden">
+            <Group list surface="columns" className="lg:hidden">
               {places.map(({ key, title, detail, tile, link }) => (
                 <li key={key} className="min-w-0">
                   <Row

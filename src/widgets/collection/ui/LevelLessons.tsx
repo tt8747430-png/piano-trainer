@@ -231,7 +231,7 @@ export function LevelLessons({ journey }: { journey: Journey }) {
         </>
       }
     >
-      <div className="-mb-6 gap-6 lg:columns-[22rem]">
+      <div className="-mb-6 gap-6 sm:max-lg:columns-2 lg:columns-[22rem]">
         {journey.chapters.map((chapter, i) => (
           <ChapterGroup
             key={chapter.id}

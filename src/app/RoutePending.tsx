@@ -1,6 +1,6 @@
 import { useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { cn, LAPTOP, TABLET, useMediaQuery } from '@piano/ui/lib'
 import { Group, RAIL_PANEL, Skeleton, usePanelHidden, usePanelRoom } from '@piano/ui'
 import { NOTES_PANEL } from '@/entities/views'
 import { useDrawnPiano } from '@/features/playback'
@@ -391,6 +391,7 @@ function SheetShape({ tall = false }: { tall?: boolean }) {
 function SongsShape({ of }: { of: 'songs' | 'all-songs' | 'playlist' }) {
   const { t } = useTranslation('common')
   const laptop = useMediaQuery(LAPTOP)
+  const tablet = useMediaQuery(TABLET)
   if (laptop && of === 'playlist')
     return (
       <div className="flex flex-col">
@@ -444,7 +445,15 @@ function SongsShape({ of }: { of: 'songs' | 'all-songs' | 'playlist' }) {
       <div className="flex h-15.75 items-center">
         <Skeleton shape="control" className="h-5 w-24" />
       </div>
-      <Group loading={t('loading')} loadingRows={5} />
+      {tablet ? (
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3">
+          {Array.from({ length: 6 }, (_, tile) => (
+            <Skeleton key={tile} shape="card" className="h-21" />
+          ))}
+        </div>
+      ) : (
+        <Group loading={t('loading')} loadingRows={5} />
+      )}
     </div>
   )
 }
@@ -525,7 +534,7 @@ function ProfileShape() {
 
 function LearnShape() {
   const { t } = useTranslation('common')
-  const laptop = useMediaQuery(LAPTOP)
+  const tablet = useMediaQuery(TABLET)
   return (
     <div className="flex flex-col gap-8 max-lg:-mt-1.5">
       <Skeleton shape="card" className="h-46 w-full lg:h-20.5" />
@@ -533,7 +542,7 @@ function LearnShape() {
         <div className="flex h-12 items-center">
           <Skeleton shape="control" className="h-5 w-24" />
         </div>
-        {laptop ? (
+        {tablet ? (
           <div className="grid grid-cols-2 gap-x-6">
             {Array.from({ length: 4 }, (_, level) => (
               <div key={level} className="flex h-18 items-center gap-3">
@@ -614,16 +623,18 @@ function ExploreShape() {
 function GroupsShape({ of }: { of: 'practice' | 'courses' }) {
   const { t } = useTranslation('common')
   const laptop = useMediaQuery(LAPTOP)
+  const tablet = useMediaQuery(TABLET)
+  const cards = laptop && of === 'practice'
   return (
     <div
-      className={cn('flex flex-col gap-6 max-lg:-mt-1.5', of === 'courses' && 'lg:gap-12 lg:pt-2')}
+      className={cn('flex flex-col gap-6 max-lg:-mt-1.5', of === 'courses' && 'sm:gap-12 lg:pt-2')}
     >
       {GROUPS[of].map((parts, group) => (
         <div key={group} className="flex flex-col gap-2">
           <div className="flex h-12 items-center">
             <Skeleton shape="control" className="h-5 w-24" />
           </div>
-          {laptop && of === 'courses' ? (
+          {tablet && !cards ? (
             <div className="grid grid-cols-[repeat(auto-fill,minmax(max(15rem,calc((100%-4.5rem)/4)),1fr))] gap-x-6">
               {Array.from({ length: parts }, (_, course) => (
                 <div key={course} className="flex h-16 items-center gap-3">
@@ -635,8 +646,8 @@ function GroupsShape({ of }: { of: 'practice' | 'courses' }) {
                 </div>
               ))}
             </div>
-          ) : laptop ? (
-            <div className="grid grid-cols-5 gap-3">
+          ) : cards ? (
+            <div className="grid grid-cols-3 gap-3 xl:grid-cols-5">
               {Array.from({ length: parts }, (_, part) => (
                 <Skeleton key={part} shape="card" className="h-50" />
               ))}

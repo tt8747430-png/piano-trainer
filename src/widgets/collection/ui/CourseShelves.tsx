@@ -34,7 +34,7 @@ export function CourseShelves() {
   const current = next && 'course' in next ? next.course.id : undefined
   const shelved = useShelvedCourses()
   return (
-    <div className="flex w-full flex-col gap-4 [--lined-up:0px] lg:gap-12">
+    <div className="flex w-full flex-col gap-4 [--lined-up:0px] sm:gap-12">
       {shelved.map(({ shelf, courses }) => (
         <ShelfSection key={shelf.key} shelf={shelf} courses={courses} current={current} />
       ))}
