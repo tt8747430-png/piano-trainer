@@ -2251,6 +2251,13 @@ function joinTies(notes: readonly Building[]): Building[] {
     const from = fromId === undefined ? undefined : open.get(fromId)
     if (n.tieStop && fromId !== undefined && from) {
       from.durationTicks += n.durationTicks
+      const { articulations, articSide } = n.marks
+      if (articulations) {
+        from.marks.articulations = [
+          ...new Set([...(from.marks.articulations ?? []), ...articulations]),
+        ]
+        if (articSide) from.marks.articSide ??= articSide
+      }
       const doubles = (one: SlurFlag, other: SlurFlag) =>
         one.type === 'start' && other.type === 'stop' && one.number === other.number
       const begun = from.slurs

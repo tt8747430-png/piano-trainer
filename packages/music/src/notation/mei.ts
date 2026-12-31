@@ -63,7 +63,6 @@ import {
   tempoTermOf,
   type Tick,
   offsetOfPart,
-  isOfLength,
 } from '@piano/music'
 import {
   clefIn,
@@ -393,15 +392,8 @@ const ARTIC: Readonly<Partial<Record<Articulation, string>>> = {
   stopped: 'stop',
   open: 'open',
 }
-function articsOf(
-  marks: NoteMarks | undefined,
-  taken: (articulation: Articulation) => boolean,
-  staff: StaffId,
-  tick: Tick,
-  layer: number,
-): string {
+function articsOf(marks: NoteMarks | undefined, staff: StaffId, tick: Tick, layer: number): string {
   return (marks?.articulations ?? [])
-    .filter(taken)
     .flatMap((artic) => {
       const sign = ARTIC[artic]
       const by = marks?.offset?.[artic]
@@ -412,6 +404,10 @@ function articsOf(
         : []
     })
     .join('')
+}
+function ownAttrs(marks: NoteMarks, staff: StaffId, tick: Tick, layer: number, kind: string) {
+  const { x: along, y: by } = offsetOfPart(marks.offset, kind)
+  return `xml:id="${markId(staff, tick, layer, kind)}"${by ? ` vo="${by}"` : ''}${along ? ` ho="${along}"` : ''}`
 }
 const FERMATA_SHAPE: Readonly<Record<Fermata, string>> = {
   fermata: '',
@@ -1189,10 +1185,9 @@ class Writer {
     const marks = event.marks
     const stemmed = `${marks?.stem ? ` stem.dir="${marks.stem}"` : stem}${marks?.offset?.stem?.y ? ` stem.len="${STEM_LENGTH + marks.offset.stem.y}"` : ''}${marks?.noStem && marks.slash !== 'beat' ? ' stem.visible="false"' : ''}`
     const sounded = `${durationAttrs(event.duration)}${stemmed}${tremolo(marks?.ornament)}${splitsBeam ? ' breaksec="1"' : ''}`
-    const held = event.notes.some((written) => written.tie)
     const artics =
-      articsOf(marks, (artic) => !held || !isOfLength(artic), staff, event.tick, inLayer) +
-      (event.ends ? articsOf(event.ends.marks, isOfLength, staff, event.ends.tick, inLayer) : '')
+      articsOf(marks, staff, event.tick, inLayer) +
+      (event.ends ? articsOf(event.ends.marks, staff, event.ends.tick, inLayer) : '')
     const single = event.notes.length === 1
     const id = single ? noteId(staff, event.tick, inLayer, 0) : chordId(staff, event.tick, inLayer)
     const below = staff === 'bass'
@@ -1271,6 +1266,8 @@ class Writer {
     const length = ticksOf(event.duration, this.score.meter)
     const after = this.stamp(event.tick + length)
     this.marks(marks, { id, tick: event.tick }, layer, controls, after)
+    if (event.ends)
+      this.holds(event.ends.marks, { id, tick: event.ends.tick }, layer, controls, after)
     if (marks?.step)
       controls.push(
         `<dir staff="${this.number(staff)}" tstamp="${this.stamp(event.tick + length / 2)}" place="below"><rend fontsize="small">${escapeXml(marks.step)}</rend></dir>`,
@@ -1491,15 +1488,34 @@ class Writer {
     return true
   }
 
+  private holds(marks: NoteMarks, at: Opened, layer: Layer, controls: string[], after: number) {
+    const { staff } = layer
+    const n = this.number(staff)
+    const own = (kind: string) => ownAttrs(marks, staff, at.tick, layer.n, kind)
+    const above = staff !== 'bass'
+    const fermata = fermataOf(marks.articulations)
+    if (fermata)
+      controls.push(
+        `<fermata ${own(fermata)} staff="${n}" startid="#${at.id}" place="${above ? 'above' : 'below'}"${fermataLook(fermata, above)}/>`,
+      )
+    const breath = breathOf(marks.articulations)
+    if (breath)
+      controls.push(
+        `<breath ${own(breath)} staff="${n}" tstamp="${after}"${BREATH_GLYPH[breath]}/>`,
+      )
+    const caesura = caesuraOf(marks.articulations)
+    if (caesura)
+      controls.push(
+        `<caesura ${own(caesura)} staff="${n}" tstamp="${after}"${CAESURA_GLYPH[caesura]}/>`,
+      )
+  }
+
   private drawn(marks: NoteMarks, at: Opened, layer: Layer, controls: string[], after: number) {
     const { staff } = layer
     const { id, tick } = at
     const n = this.number(staff)
     const ref = `startid="#${id}"`
-    const own = (kind: string) => {
-      const { x: along, y: by } = offsetOfPart(marks.offset, kind)
-      return `xml:id="${markId(staff, at.tick, layer.n, kind)}"${by ? ` vo="${by}"` : ''}${along ? ` ho="${along}"` : ''}`
-    }
+    const own = (kind: string) => ownAttrs(marks, staff, tick, layer.n, kind)
     const above = staff !== 'bass'
     if (marks.dynamic && this.dynamicIsNew(marks, staff, tick))
       controls.push(
@@ -1514,21 +1530,7 @@ class Writer {
       controls.push(
         `<dir ${own('expression')} staff="${n}" ${ref} place="${above ? 'above' : 'below'}"><rend fontstyle="${isUprightExpression(marks.expression) ? 'normal' : 'italic'}">${escapeXml(expressionText(marks))}</rend></dir>`,
       )
-    const fermata = fermataOf(marks.articulations)
-    if (fermata)
-      controls.push(
-        `<fermata ${own(fermata)} staff="${n}" ${ref} place="${above ? 'above' : 'below'}"${fermataLook(fermata, above)}/>`,
-      )
-    const breath = breathOf(marks.articulations)
-    if (breath)
-      controls.push(
-        `<breath ${own(breath)} staff="${n}" tstamp="${after}"${BREATH_GLYPH[breath]}/>`,
-      )
-    const caesura = caesuraOf(marks.articulations)
-    if (caesura)
-      controls.push(
-        `<caesura ${own(caesura)} staff="${n}" tstamp="${after}"${CAESURA_GLYPH[caesura]}/>`,
-      )
+    this.holds(marks, at, layer, controls, after)
     if (marks.laissezVibrer)
       controls.push(
         `<lv ${own('lv')} staff="${n}" ${ref} tstamp2="0m+${Math.min(after, this.stamp(tick) + 0.5)}"/>`,

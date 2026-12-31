@@ -2,8 +2,7 @@ import { isOneOf } from '../../../lib/is-one-of'
 import { ON_THE_NOTE, type CurveSide } from '@piano/music'
 import {
   BAR_MARK_KINDS,
-  isStaffId,
-  noteId,
+  markOfId,
   TUPLET_PREFIX,
   tupletOfId,
   type BarMarkKind,
@@ -98,15 +97,8 @@ function sideOf(
   return arc < (ends.start + ends.end) / 2 ? 'above' : 'below'
 }
 
-function sideOfNote(
-  svg: SVGSVGElement,
-  space: number,
-  staff: StaffId,
-  tick: number,
-  layer: number,
-  box: Extent,
-): CurveSide | null {
-  const head = svg.querySelector(`#${noteId(staff, tick, layer, 0)} .notehead`)
+function sideOfNote(mark: Element, space: number, box: Extent): CurveSide | null {
+  const head = mark.closest('g.note, g.chord')?.querySelector('.notehead')
   const at = head ? boxOf(head, space) : null
   if (!at) return null
   return box.top + box.bottom < at.top + at.bottom ? 'above' : 'below'
@@ -134,6 +126,12 @@ function drawnWith(group: Element, at: (box: Extent) => Extent): (box: Extent) =
     at({ left: left + dx, right: right + dx, top: top + dy, bottom: bottom + dy })
 }
 
+const PEDAL_ID = /^ped-(-?\d+)$/
+const pedalTick = (id: string): number | null => {
+  const tick = PEDAL_ID.exec(id)?.[1]
+  return tick === undefined ? null : Number(tick)
+}
+
 export function marksOf(
   svg: SVGSVGElement,
   space: number,
@@ -141,14 +139,15 @@ export function marksOf(
   lowest: StaffId | undefined,
 ): Marked[] {
   return [...svg.querySelectorAll('g[id^="k-"], g[id^="ped-"]')].flatMap((group): Marked[] => {
-    const parts = group.id.split('-')
-    const pedal = parts[0] === 'ped'
-    const staff = pedal ? lowest : parts[1]
-    const tick = Number(pedal ? parts[1] : parts[2])
-    const layer = Number(parts[3])
-    const [kind = '', to] = pedal ? ['pedal'] : parts.slice(4).join('-').split('_')
+    const pedalAt = pedalTick(group.id)
+    const mark =
+      pedalAt === null
+        ? markOfId(group.id)
+        : lowest && { staff: lowest, tick: pedalAt, kind: 'pedal' }
     const box = boxOf(group, space)
-    if (!isStaffId(staff) || Number.isNaN(tick) || !kind || !box) return []
+    if (!mark || !box) return []
+    const { staff, tick } = mark
+    const [kind = '', to] = mark.kind.split('_')
     const drawnAt = drawnWith(group, at)
     const placed = drawnAt(box)
     const ends = endsOf(group)
@@ -159,7 +158,7 @@ export function marksOf(
       (kind === 'slur' || /^tie\d+$/.test(kind)) && ends
         ? sideOf(group, ends)
         : ON_THE_NOTE.some((each) => each === kind)
-          ? sideOfNote(svg, space, staff, tick, layer, box)
+          ? sideOfNote(group, space, box)
           : null
     return [
       {

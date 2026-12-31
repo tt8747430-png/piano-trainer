@@ -55,13 +55,6 @@ export const ARTICULATIONS = [
   'caesura-stroke',
 ] as const
 export type Articulation = (typeof ARTICULATIONS)[number]
-const OF_LENGTH: ReadonlySet<Articulation> = new Set([
-  'staccato',
-  'staccatissimo',
-  'tenuto',
-  'portato',
-])
-export const isOfLength = (articulation: Articulation): boolean => OF_LENGTH.has(articulation)
 export const ON_THE_NOTE: readonly Articulation[] = [
   'staccato',
   'staccatissimo',
@@ -142,6 +135,16 @@ export const CAESURAS = [
   'caesura-stroke',
 ] as const
 export type Caesura = (typeof CAESURAS)[number]
+const AT_THE_END: ReadonlySet<Articulation> = new Set<Articulation>([
+  'staccato',
+  'staccatissimo',
+  'tenuto',
+  'portato',
+  ...FERMATAS,
+  ...BREATHS,
+  ...CAESURAS,
+])
+export const isAtTheEnd = (articulation: Articulation): boolean => AT_THE_END.has(articulation)
 const RIVALS: readonly (readonly Articulation[])[] = [
   FERMATAS,
   BREATHS,

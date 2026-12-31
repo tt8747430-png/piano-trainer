@@ -23,3 +23,13 @@ it('finds an arpeggio along its chord, though it is drawn as a turned row', () =
   const [arpeggio] = marksOf(svg, 180, (box) => box, 'treble')
   expect(arpeggio).toMatchObject({ left: 650, right: 750, top: 1000, bottom: 1500 })
 })
+
+it('reads a mark whose note began on the line before', () => {
+  const holder = document.createElement('div')
+  holder.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg"><g id="k-treble--48-1-fermata"><use href="#E4C0-x" transform="translate(100, 100) scale(0.72, 0.72)"/></g></svg>`
+  const svg = holder.querySelector('svg')
+  if (!svg) throw new Error('no svg')
+  expect(marksOf(svg, 180, (box) => box, 'treble')).toMatchObject([
+    { staff: 'treble', tick: -48, kind: 'fermata' },
+  ])
+})

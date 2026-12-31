@@ -8,7 +8,7 @@ import { CaretShown } from '../model/caret-shown'
 import type { Chosen } from '../model/chosen'
 import { FIRST_BAR_HOOK } from '../model/dom-hooks'
 import { editorMarks } from '../model/editor-marks'
-import { systemEnd, type SystemBars } from '../model/system-music'
+import type { SystemBars } from '../model/system-music'
 import type { SystemSheet } from '../model/system-sheets'
 import { NotesFirst } from './NotesFirst'
 import { SystemOverlay } from './SystemOverlay'
@@ -20,20 +20,17 @@ function chosenOnLine(
   system: SystemBars,
 ): ComponentProps<typeof ScoreView>['selected'] {
   const { start } = system
-  const end = systemEnd(system)
-  const marksHere = marks
-    .filter((mark) => mark.tick >= start && mark.tick < end)
-    .flatMap((mark) =>
-      mark.kind === 'pedal'
-        ? [pedalId(mark.tick - start)]
-        : markIdsAt(
-            layerStaff(mark.layer),
-            mark.tick - start,
-            mark.kind,
-            mark.to === undefined ? undefined : mark.to - start,
-          ),
-    )
-  if (marksHere.length > 0) return { from: 0, to: 0, marks: marksHere }
+  const chosenMarks = marks.flatMap((mark) =>
+    mark.kind === 'pedal'
+      ? [pedalId(mark.tick - start)]
+      : markIdsAt(
+          layerStaff(mark.layer),
+          mark.tick - start,
+          mark.kind,
+          mark.to === undefined ? undefined : mark.to - start,
+        ),
+  )
+  if (chosenMarks.length > 0) return { from: 0, to: 0, marks: chosenMarks }
   if (layer === 'chords') return undefined
   const staff = layerStaff(layer)
   if (selection)

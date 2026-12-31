@@ -52,8 +52,17 @@ export function unprintedIds(score: Score, answersHidden: boolean): Unprinted {
           const hidden = (event.marks?.hidden ?? []).map((kind) =>
             markId(staff, event.tick, layer, kind),
           )
+          const ends = event.kind === 'notes' ? event.ends : undefined
+          const ending = ends
+            ? [
+                ...(ends.marks.hidden ?? []),
+                ...(answering
+                  ? (ends.marks.answers ?? []).filter((kind) => kind !== NOTES && kind !== LYRICS)
+                  : []),
+              ].map((kind) => markId(staff, ends.tick, layer, kind))
+            : []
           return [
-            { ids: hidden, events: [] },
+            { ids: [...hidden, ...ending], events: [] },
             ...(answering && event.kind === 'notes' ? [answerIds(staff, event, layer)] : []),
           ]
         }),

@@ -27,7 +27,7 @@ import {
   type RestMarks,
   type Tick,
   type Accidental,
-  isOfLength,
+  isAtTheEnd,
 } from '@piano/music'
 import { printedAccidentals } from './accidentals'
 import {
@@ -197,7 +197,7 @@ function rests(
 
 const LOOK_KEYS = ['head', 'ink', 'stem', 'cue', 'slash', 'noHead'] as const
 
-function pieceMarks(notes: readonly BarNote[], first: boolean): NoteMarks | null {
+function pieceMarks(notes: readonly BarNote[], first: boolean, last: boolean): NoteMarks | null {
   const marks: { -readonly [K in keyof NoteMarks]: NoteMarks[K] } = {}
   for (const n of notes) {
     if (!n.marks) continue
@@ -209,8 +209,9 @@ function pieceMarks(notes: readonly BarNote[], first: boolean): NoteMarks | null
       for (const [key, value] of Object.entries(rest)) {
         if (had.get(key) === undefined) Object.assign(marks, { [key]: value })
       }
-      if (articulations)
-        marks.articulations = [...new Set([...(marks.articulations ?? []), ...articulations])]
+      const here = articulations?.filter((each) => (last && !n.tiedTo) || !isAtTheEnd(each)) ?? []
+      if (here.length > 0)
+        marks.articulations = [...new Set([...(marks.articulations ?? []), ...here])]
     } else
       for (const key of LOOK_KEYS)
         if (marks[key] === undefined && rest[key] !== undefined)
@@ -224,9 +225,14 @@ function pieceMarks(notes: readonly BarNote[], first: boolean): NoteMarks | null
 
 function endedBy(notes: readonly BarNote[], first: boolean): NotesEvent['ends'] | null {
   const held = notes.find(
-    (n) => (!first || n.tiedFrom) && !n.tiedTo && n.marks?.articulations?.some(isOfLength),
+    (n) => (!first || n.tiedFrom) && !n.tiedTo && n.marks?.articulations?.some(isAtTheEnd),
   )
-  return held?.marks ? { tick: held.start, marks: held.marks } : null
+  return held?.marks
+    ? {
+        tick: held.start,
+        marks: { ...held.marks, articulations: held.marks.articulations?.filter(isAtTheEnd) ?? [] },
+      }
+    : null
 }
 
 const pieceLyrics = (notes: readonly BarNote[], first: boolean): NoteLyrics | null =>
@@ -261,7 +267,7 @@ function writeVoice(
     )
     pieces.forEach((piece, i) => {
       const last = i === pieces.length - 1
-      const marks = pieceMarks(chord.notes, i === 0)
+      const marks = pieceMarks(chord.notes, i === 0, last)
       const lyrics = pieceLyrics(chord.notes, i === 0)
       const ends = last ? endedBy(chord.notes, i === 0) : null
       events.push({

@@ -1239,7 +1239,8 @@ class PartWriter {
       ]
     }
     const marks = event.marks
-    const fermata = fermataOf(marks?.articulations)
+    const ending = event.ends?.marks
+    const fermata = fermataOf(ending?.articulations) ?? fermataOf(marks?.articulations)
     const open = this.openOf(staff, voice)
     const out: string[] = [...this.directions(marks, open), ...wedges]
     for (const [i, grace] of (marks?.grace ?? []).entries()) {
@@ -1293,6 +1294,7 @@ class PartWriter {
         first ? this.ornaments(marks, open, trillEnds) : '',
         technicalXml(written.finger, first ? marks : undefined),
         first ? articulationsXml(marks) : '',
+        first ? articulationsXml(ending) : '',
         first && fermata ? text('fermata', FERMATA_XML[fermata], { type: 'upright' }) : '',
         marks?.arpeggio
           ? marks.arpeggio === 'nonarp'

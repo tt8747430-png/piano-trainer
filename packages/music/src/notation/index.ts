@@ -64,6 +64,7 @@ export {
   layerNumber,
   markId,
   markIdsAt,
+  markOfId,
   noteId,
   pedalId,
   verseId,

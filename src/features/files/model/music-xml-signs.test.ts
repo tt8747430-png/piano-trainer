@@ -154,3 +154,23 @@ it.each<[string, Clef, ((xml: string) => string)?]>([
 ])('through %s, a staff keeps the %s clef', (_, clef, again) => {
   expect(clefsBack(clef, again)).toEqual([clef, undefined, 'treble', clef])
 })
+
+it.each(['staccato', 'tenuto', 'fermata', 'accent'])(
+  'keeps a %s written on the second of two tied notes, and writes it where it stands',
+  (sign) => {
+    const written = sign === 'fermata' ? '<fermata/>' : `<articulations><${sign}/></articulations>`
+    const note = (tie: string, marks: string) =>
+      `<note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><tie type="${tie}"/><type>whole</type><notations><tied type="${tie}"/>${marks}</notations></note>`
+    const read = readMusicXml(
+      `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>${note('start', '')}</measure><measure number="2">${note('stop', written)}</measure></part></score-partwise>`,
+    )
+    expect(read.notes.map((each) => each.marks?.articulations)).toEqual([[sign]])
+    const [, second = ''] = musicXmlOf(writeDraft(draftOfScore(read).draft), {
+      title: 'Signs',
+      headings: [],
+      staffNames: [],
+      piano: 'Piano',
+    }).split('</measure>')
+    expect(second.includes(`<${sign}`)).toBe(sign !== 'accent')
+  },
+)

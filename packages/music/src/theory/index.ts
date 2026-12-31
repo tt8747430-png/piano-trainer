@@ -420,7 +420,7 @@ export {
   type Arpeggio,
   type Glissando,
   type CurveSide,
-  isOfLength,
+  isAtTheEnd,
   ON_THE_NOTE,
   FERMATAS,
   fermataOf,

@@ -73,6 +73,23 @@ describe('answers left blank on a student copy', () => {
     expect(unprintedIds(notate(atRest), false).ids).toContain('k-treble-0-1-dynamic')
   })
 
+  it('hides a hidden fermata on a note tied over from the line before', () => {
+    const tied: TimedMusic = {
+      ...music,
+      continued: true,
+      notes: [
+        {
+          ...note(-1, { articulations: ['fermata'], hidden: ['fermata'] }),
+          durationTicks: 2 * BEAT,
+        },
+      ],
+      spans: [],
+    }
+    const { ids } = unprintedIds(notate(tied), false)
+    expect(scoreToMei(notate(tied))).toContain(`<fermata xml:id="k-treble-${-BEAT}-1-fermata"`)
+    expect(ids).toContain(`k-treble-${-BEAT}-1-fermata`)
+  })
+
   it('leaves blanks for answered notes, marks, lyrics, slurs and chord symbols', () => {
     const score = notate(music, { answersHidden: true })
     expect(score.answersHidden).toBe(true)

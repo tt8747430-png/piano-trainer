@@ -16,6 +16,13 @@ export const verseId = (staff: StaffId, tick: number, layer: number, verse: numb
   `v-${staff}-${tick}-${layer}-${verse}`
 export const markId = (staff: StaffId, tick: number, layer: number, kind: string): string =>
   `k-${staff}-${tick}-${layer}-${kind}`
+const MARK_ID = /^k-([^-]+)-(-?\d+)-(\d+)-(.+)$/
+export const markOfId = (
+  id: string,
+): { readonly staff: StaffId; readonly tick: number; readonly kind: string } | null => {
+  const [, staff, tick, , kind] = MARK_ID.exec(id) ?? []
+  return isStaffId(staff) && kind !== undefined ? { staff, tick: Number(tick), kind } : null
+}
 export const spanKindId = (kind: string, to: number): string => `${kind}_${to}`
 export const markIdsAt = (staff: StaffId, tick: number, kind: string, to?: number): string[] =>
   NOTE_VOICES.map((layer) =>
