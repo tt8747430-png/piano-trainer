@@ -1,3 +1,4 @@
+import type { StaffSungLines } from './sung-lines'
 import type { MarkPlaces, Moves } from './moves'
 import type {
   Accidental,
@@ -90,6 +91,7 @@ export interface TimedMusic {
   readonly staves?: readonly { readonly clef: Clef; readonly transposition?: number }[]
   readonly piano?: boolean
   readonly pianoAt?: number
+  readonly sungLines?: StaffSungLines
   readonly continued?: boolean
 }
 
@@ -320,4 +322,5 @@ export interface Score {
   readonly spans?: readonly ScoreSpan[]
   readonly ossiaSpans?: readonly ScoreSpan[]
   readonly answersHidden?: true
+  readonly sungLines?: StaffSungLines
 }

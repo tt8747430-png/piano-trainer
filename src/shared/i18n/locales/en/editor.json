@@ -246,6 +246,8 @@
     "leastZoom": "at the smallest size",
     "mostZoom": "at the largest size",
     "noDot": "This value can’t take a dot here.",
+    "noSyllable": "Write a syllable first.",
+    "chooseSung": "Select a note with lyrics first.",
     "noTie": "No note of the same pitch follows.",
     "noTuplet": "This value is too short for this tuplet.",
     "noLine": "Select the notes to draw it over.",
@@ -693,6 +695,12 @@
       "below": "Below the staff",
       "above": "Above the staff"
     },
+    "verseNumbers": "Verse numbers",
+    "verseNumberChoices": {
+      "start": "Where a verse starts",
+      "system": "On every system",
+      "never": "Never"
+    },
     "margins": "Margins (cm)",
     "pageTemplate": "Page template",
     "pageNumber": "Page",
@@ -1045,7 +1053,8 @@
     "nextVerse": "Next verse",
     "translation": "Translation",
     "wholeVerse": "Verse {{n}}, whole",
-    "wholeVerseHint": "One word or syllable to a note: a hyphen joins syllables (Pă- ri- te), an underscore holds one over the next note (te_), a tilde skips a note (~).",
+    "chorus": "Chorus",
+    "wholeVerseHint": "One word or syllable to a note: a hyphen joins syllables (Pă- ri- te), an underscore holds one over the next note (te_), a tilde skips a note (~), stars hold a chorus (*Glo- ri- a*).",
     "save": "Save",
     "previousVerse": "Previous verse"
   },

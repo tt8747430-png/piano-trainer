@@ -41,6 +41,7 @@ import { lineDrawn, type Line } from './lines'
 import { areDrawn, slurAcross } from './slurs-across'
 import { tiesAcross } from './ties-across'
 import { isMarkIn, markFlaggable, markMoved, nudgeable } from './mark-edits'
+import { isChorus } from './lyrics'
 import { answerState } from './answers'
 import { markOn, notesMarked, takesMark } from './mark-on'
 import { characterFlagsOf, type MarkChoice, type TextFlag } from './marks'
@@ -611,6 +612,15 @@ const hiding = (editor: EditorState): CommandState => {
 const answering = (editor: EditorState): CommandState => {
   const { can, on } = answerState(editor)
   return when(can, 'reason.noAnswer', on)
+}
+
+const singingChorus = (editor: EditorState): CommandState => {
+  const sung = spellNotesAcross(editor).filter((n) => n.lyrics?.some(Boolean))
+  return when(
+    sung.length > 0,
+    'reason.chooseSung',
+    sung.length > 0 && sung.every((n) => isChorus(n.lyrics)),
+  )
 }
 
 const dynamicsChosen = (editor: EditorState) =>
@@ -1749,6 +1759,7 @@ export const COMMAND_LIST = [
     },
   ),
   page('score/properties', 'properties.label', { type: 'properties' }),
+  edit('score/chorus', 'lyrics.chorus', { type: 'chorus' }, { state: singingChorus }),
   edit('score/verse-down', 'lyrics.verseDown', { type: 'lyricVerse', by: 1 }),
   edit('score/verse-up', 'lyrics.verseUp', { type: 'lyricVerse', by: -1 }),
   page(

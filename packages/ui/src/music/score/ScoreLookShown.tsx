@@ -15,7 +15,6 @@ export function ScoreLookShown({
   const text = useSameWhileEqual(given.text)
   const chordPrint = useSameWhileEqual(given.chordPrint)
   const barNumbers = useSameWhileEqual(given.barNumbers)
-  const translatedVerses = useSameWhileEqual(given.translatedVerses)
   const moves = useSameWhileEqual(given.moves)
   const ranges = useSameWhileEqual(given.ranges)
   const shown = useMemo<ScoreLook>(
@@ -27,7 +26,6 @@ export function ScoreLookShown({
       chordPlace,
       tempo,
       barNumbers,
-      translatedVerses,
       moves,
       ranges,
       hiddenMarks,
@@ -41,7 +39,6 @@ export function ScoreLookShown({
       chordPlace,
       tempo,
       barNumbers,
-      translatedVerses,
       moves,
       ranges,
       hiddenMarks,

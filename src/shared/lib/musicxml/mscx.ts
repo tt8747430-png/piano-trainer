@@ -1683,6 +1683,15 @@ function heldOf(lyric: XmlElement): Frac | undefined {
   return ticks ? frac(ticks, 1920) : undefined
 }
 
+const isItalic = (lyric: XmlElement): boolean => {
+  const words = childOf(lyric, 'text')
+  const whole = words && childrenOf(words, 'i').map(textOf).join('')
+  return (
+    (whole !== undefined && whole !== '' && whole === textOf(words)) ||
+    (numberAt(lyric, 'fontStyle') ?? 0) === 2
+  )
+}
+
 function lyricXml(lyric: XmlElement): string {
   const verse = (numberAt(lyric, 'no') ?? 0) + 1
   const syllabic = textAt(lyric, 'syllabic') ?? 'single'
@@ -1691,7 +1700,11 @@ function lyricXml(lyric: XmlElement): string {
     'lyric',
     { number: verse },
     text('syllabic', SYLLABIC.has(syllabic) ? syllabic : 'single'),
-    text('text', markText(childOf(lyric, 'text'))),
+    text(
+      'text',
+      markText(childOf(lyric, 'text')),
+      isItalic(lyric) ? { 'font-style': 'italic' } : {},
+    ),
     held ? tag('extend', { type: 'start' }) : '',
   )
 }
@@ -1755,7 +1768,13 @@ interface MscxEvent {
   slurStops: string[]
   slurTo: Place[]
   slurFrom: Place[]
-  lyrics: { verse: number; syllabic: string; text: string; extend: boolean }[]
+  lyrics: {
+    verse: number
+    syllabic: string
+    text: string
+    italic: boolean
+    extend: boolean
+  }[]
   extendStops: number[]
 
   marks: string[]
@@ -2494,6 +2513,7 @@ function readPart(
                   verse: Number(lyric.attrs.number ?? '1') - 1,
                   syllabic: textAt(lyric, 'syllabic') ?? 'single',
                   text: words,
+                  italic: childOf(lyric, 'text')?.attrs['font-style'] === 'italic',
                   extend: childrenOf(lyric, 'extend').some(
                     (extend) => extend.attrs.type !== 'stop',
                   ),
@@ -3015,7 +3035,7 @@ function eventMscx(event: MscxEvent, voice: number, staff: number): string {
         event.held.has(lyric.verse)
           ? text('ticks_f', fracText(event.held.get(lyric.verse) ?? ZERO))
           : '',
-        text('text', lyric.text),
+        lyric.italic ? tag('text', {}, text('i', lyric.text)) : text('text', lyric.text),
       ),
     ),
     ...event.slurTo.map((to) =>

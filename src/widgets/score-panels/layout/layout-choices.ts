@@ -32,6 +32,7 @@ import {
   COURTESY_RULES,
   KEY_CANCELLATIONS,
   LYRICS_PLACES,
+  VERSE_NUMBERS,
   MULTI_REST_STYLES,
   QUARTER_TONE_SIGNS,
   SLUR_CURVATURES,
@@ -304,6 +305,14 @@ export function layoutChoices(
       LYRICS_PLACES,
       (each) => t(`layout.lyricsPlaceChoices.${each}`),
       (lyricsPlace) => change({ lyricsPlace }),
+    ),
+    verseNumbers: choice(
+      'titledRows',
+      t('layout.verseNumbers'),
+      layout.verseNumbers,
+      VERSE_NUMBERS,
+      (each) => t(`layout.verseNumberChoices.${each}`),
+      (verseNumbers) => change({ verseNumbers }),
     ),
     font: choice(
       'rows',

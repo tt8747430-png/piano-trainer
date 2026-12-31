@@ -217,7 +217,7 @@ export const PLACE_MENU: MenuGroups = [
   [...run('score/paste'), PASTE_SPECIAL],
   [
     ...run('score/field-chord', 'score/field-lyrics'),
-    { sub: 'lyrics.verses', entries: run('score/verse-down', 'score/verse-up') },
+    { sub: 'lyrics.verses', entries: run('score/verse-down', 'score/verse-up', 'score/chorus') },
     ...run('score/field-dynamic', 'score/field-text', 'score/rehearsal-mark'),
   ],
   [

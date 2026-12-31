@@ -897,6 +897,7 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
     ...(!music.continued && opensOnPickup(music.bars, music.meter) ? { pickup: true } : {}),
     ...(condensed.size > 0 ? { condensed: Object.fromEntries(condensed) } : {}),
     ...(layout.answersHidden ? { answersHidden: true } : {}),
+    ...(music.sungLines ? { sungLines: music.sungLines } : {}),
     ...(divided.any ? { optimize: true } : {}),
     ...(layout.brackets ? { brackets: layout.brackets } : {}),
   }

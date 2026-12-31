@@ -230,6 +230,7 @@ export type EditorAction =
   | { readonly type: 'requantize' }
   | { readonly type: 'intoKey' }
   | { readonly type: 'lyricVerse'; readonly by: -1 | 1 }
+  | { readonly type: 'chorus'; readonly verse?: number }
   | { readonly type: 'voice'; readonly create?: 'voice' | 'slash' }
   | { readonly type: 'cross'; readonly to: Crossing; readonly joins?: boolean }
   | {

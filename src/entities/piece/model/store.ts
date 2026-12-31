@@ -40,7 +40,7 @@ import type { MusicChanges, MusicPrints, PieceId } from './types'
 import { changesOf, musicPrintsOf } from './music-changes'
 
 export const PIECES_STORAGE_KEY = 'pt-pieces'
-export const PIECES_VERSION = 51
+export const PIECES_VERSION = 52
 const CHORD_SHEETS_TAKEN_AT = 45
 
 export interface PiecesState {

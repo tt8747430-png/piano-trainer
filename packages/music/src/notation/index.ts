@@ -91,7 +91,9 @@ export {
   beamPlan,
   NOTATION_STYLE,
   LYRICS_PLACES,
+  VERSE_NUMBERS,
   type LyricsPlace,
+  type VerseNumbers,
   TUPLET_BRACKETS,
   TUPLET_NUMBERS,
   type BeamGrouping,
@@ -261,3 +263,4 @@ export {
   type PageTemplate,
 } from './page-templates'
 export { OUTSIDE_FRAME, type PageHeads } from './running-heads'
+export { sungLines, sungLinesOf, type StaffSungLines } from './sung-lines'

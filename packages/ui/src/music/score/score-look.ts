@@ -18,7 +18,6 @@ export interface ScoreLook {
   readonly chordPlace: 'above' | 'between'
   readonly tempo: 'mark' | 'approx' | 'words'
   readonly barNumbers: BarNumberLook
-  readonly translatedVerses: readonly number[]
   readonly moves: Moves
   readonly ranges: NoteRanges
   readonly hiddenMarks: 'shown' | 'hidden'
@@ -33,7 +32,6 @@ const PLAIN_LOOK: ScoreLook = {
   chordPlace: 'above',
   tempo: 'mark',
   barNumbers: { numbering: 'system', frame: 'none' },
-  translatedVerses: [],
   moves: {},
   ranges: {},
   hiddenMarks: 'hidden',

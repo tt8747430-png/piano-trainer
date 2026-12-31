@@ -57,6 +57,7 @@ import {
   singleStaff,
   staffOf,
   staffPlace,
+  sungLines,
   type StaffId,
   type TimedMusic,
   type TimedNote,
@@ -194,6 +195,12 @@ function sounding(
     }))
 }
 
+const sungNote = (staff: StaffId, { lyrics, startTick }: DraftNote, from: Tick) => ({
+  staff,
+  ...(lyrics ? { lyrics } : {}),
+  before: startTick < from,
+})
+
 export const layerOfNote = (n: Pick<TimedNote, 'hand' | 'staff'>): NoteLayer =>
   staffLayer(staffOf(n))
 
@@ -280,6 +287,18 @@ export function systemMusic(
       )
       .map((span) => placedSpan(span, from))
   const spans = systemSpans(false)
+  const sung = lyrics
+    ? sungLines([
+        ...draft.staves.flatMap(({ notes }, place) =>
+          notes.map((n) => sungNote(singleStaff(place), n, from)),
+        ),
+        ...(piano
+          ? HAND_IDS.flatMap((hand) =>
+              draft.hands[hand].map((n) => sungNote(staffOf(playedBy(hand)), n, from)),
+            )
+          : []),
+      ])
+    : {}
   const ossiaSpans = systemSpans(true)
   const rests = draft.rests
     .filter((rest) => shown(rest.layer) && rest.startTick >= from && rest.startTick < to)
@@ -368,6 +387,7 @@ export function systemMusic(
             ),
           }
         : {}),
+      ...(Object.keys(sung).length > 0 ? { sungLines: sung } : {}),
       ...(piano ? {} : { piano: false }),
       ...(draft.pianoAt === undefined ? {} : { pianoAt: draft.pianoAt }),
       ...systemPedal(draft, from, to),

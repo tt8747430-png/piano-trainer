@@ -1,3 +1,4 @@
+import { sungLinesOf, verseNumber, type StaffSungLines } from './sung-lines'
 import { joinArpeggios } from './arpeggios'
 import {
   UPRIGHT_LOOKS,
@@ -805,7 +806,8 @@ class Writer {
   private readonly tieDashes = new Set<string>()
   private readonly open = new Map<string, Open>()
   private readonly words = new Map<string, boolean>()
-  private readonly numbered = new Set<number>()
+  private readonly numbered = new Set<string>()
+  private readonly lines: StaffSungLines
   private readonly spans = new Map<number, string[]>()
   private readonly tieStarts = new Map<string, number>()
   private ossiaOnly = false
@@ -846,6 +848,7 @@ class Writer {
       ? planSpans(score, score.ossiaSpans ?? [], staves, (measure, staff) => measure.ossia?.[staff])
       : planSpans(score, score.spans ?? [], staves, (measure, staff) => measure.staves[staff])
     this.sung = this.sungBars()
+    this.lines = score.sungLines ?? sungLinesOf(score.measures, options.bars?.from ?? 0, staves)
   }
 
   private sungBars(): ReadonlyMap<StaffId, ReadonlySet<number>> {
@@ -878,6 +881,8 @@ class Writer {
 
   measure(measure: Measure, index: number, resting = 0): () => string {
     this.index = index
+    if (this.options.style?.verseNumbers === 'system' && this.options.systemStarts?.includes(index))
+      this.numbered.clear()
     const next = index + Math.max(resting, 1)
     const after = next < this.barsEnd ? this.score.measures[next] : this.options.next
     const last = (resting > 1 && this.score.measures[index + resting - 1]) || measure
@@ -1319,9 +1324,20 @@ class Writer {
     return own
   }
 
+  private verseNumber(staff: StaffId, sung: string, verse: number): number | null {
+    const { verseNumbers = 'start', translations = [] } = this.options.style ?? {}
+    const key = `${sung} ${verse}`
+    const lines = this.lines[staff]
+    if (verseNumbers === 'never' || this.numbered.has(key)) return null
+    this.numbered.add(key)
+    if (verseNumbers === 'start' && lines?.begun.includes(verse)) return null
+    return verseNumber(lines, verse, translations)
+  }
+
   private verses(lyrics: NoteLyrics, layer: Layer, idOf: (verse: number) => string): string {
     const above = (layer.lyrics ?? this.options.style?.lyricsPlace) === 'above'
     const sung = layer.lyrics ? layer.key : layer.staff
+    const translations = this.options.style?.translations ?? []
     const freeLine =
       above || layer.staff === this.staves.at(-1) ? '' : `<verse n="${lyrics.length + 1}"/>`
     const written = lyrics
@@ -1332,12 +1348,12 @@ class Writer {
         const wordpos = open ? (syllable.hyphen ? 'm' : 't') : syllable.hyphen ? 'i' : null
         const con = syllable.hyphen ? 'd' : syllable.held > 0 ? 'u' : null
         const attrs = [wordpos ? ` wordpos="${wordpos}"` : '', con ? ` con="${con}"` : ''].join('')
-        const first = !this.numbered.has(verse)
-        this.numbered.add(verse)
+        const number = syllable.chorus ? null : this.verseNumber(layer.staff, sung, verse)
         const typed = /^\s*\d+\s*\./.test(syllable.text)
-        const label =
-          first && !typed && (verse > 0 || lyrics.length > 1) ? `<label>${verse + 1}.</label>` : ''
-        return `<verse xml:id="${idOf(verse)}" n="${verse + 1}" type="verse-${verse + 1}"${above ? ' place="above"' : ''}>${label}<syl${attrs}${faceAttrs(this.looks.lyrics)}>${escapeXml(syllable.text)}</syl></verse>`
+        const label = number !== null && !typed ? `<label>${number}.</label>` : ''
+        const look = this.looks.lyrics
+        const italic = look.italic || syllable.chorus || translations.includes(verse + 1)
+        return `<verse xml:id="${idOf(verse)}" n="${verse + 1}"${syllable.hyphen ? ' type="joined"' : ''}${above ? ' place="above"' : ''}>${label}<syl${attrs}${faceAttrs({ ...look, italic })}>${escapeXml(syllable.text)}</syl></verse>`
       })
       .join('')
     return written && written + freeLine

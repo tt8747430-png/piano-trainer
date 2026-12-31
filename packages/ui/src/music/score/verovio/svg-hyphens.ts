@@ -4,6 +4,7 @@ import { lettersIn } from './svg-letters'
 const ABOVE_BASELINE = 0.1
 const BESIDE = 0.03
 const SHORTEST = 0.6
+const HYPHEN = { width: 0.25, height: 0.055, rise: 0.25 }
 
 const attribute = (element: Element | null | undefined, name: string) =>
   numbers(element?.getAttribute(name) ?? null)[0] ?? 0
@@ -17,6 +18,21 @@ function hyphensOf(syllable: Element): Element[] {
   return [...syllable.querySelectorAll(':scope > rect')].filter(
     (mark) => baseline - attribute(mark, 'y') > least,
   )
+}
+
+function hyphenAfter(syllable: Element, right: number) {
+  const size = sizeOf(syllable)
+  const mark = syllable.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'rect')
+  const box = {
+    x: right + 2 * BESIDE * size,
+    y: attribute(syllable.querySelector('text'), 'y') - HYPHEN.rise * size,
+    width: HYPHEN.width * size,
+    height: HYPHEN.height * size,
+  }
+  for (const [name, value] of Object.entries(box))
+    mark.setAttribute(name, String(Math.round(value)))
+  mark.setAttribute('class', 'mark')
+  syllable.append(mark)
 }
 
 export function fitHyphens(svg: SVGSVGElement, family: string) {
@@ -36,9 +52,14 @@ export function fitHyphens(svg: SVGSVGElement, family: string) {
       for (const [at, { syllable }] of inOrder.entries()) {
         const next = inOrder[at + 1]
         const [hyphen, ...more] = hyphensOf(syllable)
-        if (!next || !hyphen || more.length > 0) continue
+        const goesOn = !next && !hyphen && syllable.closest('g.verse.joined') !== null
+        if (!goesOn && (!next || !hyphen || more.length > 0)) continue
         const letters = lettersOf(syllable)
         if (!letters) continue
+        if (!next || !hyphen) {
+          hyphenAfter(syllable, letters.right)
+          continue
+        }
         const room = next.x - letters.right
         const width = attribute(hyphen, 'width')
         const fits = Math.min(width, room - 2 * BESIDE * sizeOf(syllable))

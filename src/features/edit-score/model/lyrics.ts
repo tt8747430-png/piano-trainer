@@ -12,8 +12,15 @@ import {
   type Layer,
   type NoteLayer,
 } from '@/entities/piece'
-import { voiceOf, type NoteLyrics, type NoteVoice, type OtherVoice, type Tick } from '@piano/music'
-import { notesOf, startNear, withNotes } from './notes'
+import {
+  voiceOf,
+  type NoteLyrics,
+  type NoteVoice,
+  type OtherVoice,
+  type Syllable,
+  type Tick,
+} from '@piano/music'
+import { isAt, notesOf, startNear, withNotes, type Where } from './notes'
 
 export interface WordLine {
   readonly layer: NoteLayer
@@ -126,6 +133,51 @@ function withLyrics(
       )
 }
 
+const inChorus = (syllable: Syllable): Syllable => ({ ...syllable, chorus: true })
+
+const inVerse = ({ chorus: _chorus, ...syllable }: Syllable): Syllable => syllable
+
+export const isChorus = (lyrics: NoteLyrics | undefined, verse?: number): boolean => {
+  const sung = (lyrics ?? []).filter(
+    (syllable, line) => syllable !== null && (verse === undefined || verse === line),
+  )
+  return sung.length > 0 && sung.every((syllable) => syllable?.chorus === true)
+}
+
+const chorusSet = (lyrics: NoteLyrics, on: boolean, verse?: number): NoteLyrics =>
+  lyrics.map((syllable, line) =>
+    syllable && (verse === undefined || verse === line)
+      ? on
+        ? inChorus(syllable)
+        : inVerse(syllable)
+      : syllable,
+  )
+
+export function chorusToggled(draft: Draft, layer: NoteLayer, where: Where): Draft {
+  const notes = notesOf(draft, layer)
+  const sings = (n: DraftNote) => isAt(where)(n) && n.lyrics?.some(Boolean) === true
+  const chosen = notes.filter(sings)
+  if (chosen.length === 0) return draft
+  const on = !chosen.every((n) => isChorus(n.lyrics))
+  return withNotes(
+    draft,
+    layer,
+    notes.map((n) => (n.lyrics && sings(n) ? { ...n, lyrics: chorusSet(n.lyrics, on) } : n)),
+  )
+}
+
+export function chorusAt(draft: Draft, tick: Tick, verse: number, line: WordLine): Draft {
+  const sung = sungOf(draft, line)
+  const index = sung.findIndex((n) => n.startTick === tick)
+  const lyrics = sung[index]?.lyrics
+  if (!lyrics?.[verse]) return draft
+  return withLyrics(
+    draft,
+    line,
+    new Map([[index, chorusSet(lyrics, !isChorus(lyrics, verse), verse)]]),
+  )
+}
+
 function heldTo(
   sung: readonly DraftNote[],
   verse: number,
@@ -158,7 +210,14 @@ export function setSyllable(
   if (index < 0) return draft
   if (/^_+$/.test(text.trim()))
     return withLyrics(draft, line, heldTo(sung, verse, index, text.trim().length))
-  const [syllable = null, ...held] = readLyrics(text)
+  const [typed = null, ...held] = readLyrics(text)
+  const like =
+    sung[index]?.lyrics?.[verse] ??
+    sung
+      .slice(0, index)
+      .map((n) => n.lyrics?.[verse])
+      .findLast((before) => before != null)
+  const syllable = typed && like?.chorus ? inChorus(typed) : typed
   return withLyrics(
     draft,
     line,

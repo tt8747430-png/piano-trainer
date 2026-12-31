@@ -104,7 +104,15 @@ import { curvesToggled, slurAcross } from './slurs-across'
 import { tiesAcross } from './ties-across'
 import { dynamicLineWritten } from './dynamic-line'
 import { spansFlagged } from './span-flags'
-import { caretLine, movedSyllable, setSyllable, setVerseText, singsHere } from './lyrics'
+import {
+  caretLine,
+  chorusAt,
+  chorusToggled,
+  movedSyllable,
+  setSyllable,
+  setVerseText,
+  singsHere,
+} from './lyrics'
 import {
   clearArticulations,
   markNotes,
@@ -1581,6 +1589,11 @@ function reduced(state: EditorState, action: Keyed): EditorState {
         struck: null,
         selection: state.selection,
       })
+    }
+    case 'chorus': {
+      if (action.verse === undefined) return noteEdit(state, chorusToggled)
+      const marked = chorusAt(draft, caret, action.verse, caretLine(draft, layer, state.voice))
+      return marked === draft ? state : commit(state, marked, { struck: null })
     }
     case 'lyricVerse':
       return noteEdit(state, (d, l, w) => versesMoved(d, l, w, action.by))

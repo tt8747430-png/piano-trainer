@@ -282,7 +282,6 @@ export function EngravedScore({
         ref={host}
         {...SLOT_HOOK.on('score')}
         data-muted={muted}
-        data-translated={look.translatedVerses.join(' ') || undefined}
         aria-hidden
         style={text}
         className="pointer-events-none relative cursor-default"

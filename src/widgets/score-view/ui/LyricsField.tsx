@@ -1,11 +1,12 @@
 import { keepFocus } from '@piano/ui/lib'
 import { Button } from '@piano/ui'
-import { ChevronDown, ChevronUp, Languages, TextQuote } from 'lucide-react'
+import { ChevronDown, ChevronUp, Italic, Languages, TextQuote } from 'lucide-react'
 import { fullLayout } from '@/entities/piece'
 import { useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   caretLine,
+  isChorus,
   sungAt,
   sungNear,
   syllableAt,
@@ -137,6 +138,18 @@ export function LyricsField({ anchor, verse }: { anchor: HTMLElement | null; ver
               label={t('lyrics.nextVerse')}
               disabled={verse >= count}
               onClick={() => toVerse(verse + 1)}
+              onMouseDown={keepFocus}
+            />
+            <Button
+              tone="ghost"
+              icon={Italic}
+              label={t('lyrics.chorus')}
+              pressed={isChorus(sungAt(draft, caret, line)?.lyrics, verse)}
+              reason={text.trim() === '' ? t('reason.noSyllable') : undefined}
+              onClick={() => {
+                save()
+                dispatch({ type: 'chorus', verse })
+              }}
               onMouseDown={keepFocus}
             />
             <Button

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { fitHyphens } from './svg-hyphens'
 
-const syllable = (x: number, said: string, more = '') =>
-  `<g class="verse verse-1"><g class="syl"><text x="${x}" y="3000" font-size="0px"><tspan font-size="400px">${said}</tspan></text>${more}</g></g>`
+const syllable = (x: number, said: string, more = '', joined = '') =>
+  `<g class="verse ${joined}"><g class="syl"><text x="${x}" y="3000" font-size="0px"><tspan font-size="400px">${said}</tspan></text>${more}</g></g>`
 
 const hyphen = (x: number) => `<rect class="mark" x="${x}" y="2900" width="100" height="22"/>`
 const extender = (x: number) => `<rect class="mark" x="${x}" y="3000" width="900" height="10"/>`
@@ -39,6 +39,14 @@ describe('a hyphen between two syllables', () => {
 
   it('stays at the end of a line, where nothing follows', () => {
     expect(fitted(syllable(0, 'Doam', hyphen(1100)))).toEqual([{ x: 1100, width: 100 }])
+  })
+
+  it('is drawn after a word that goes on in the next line', () => {
+    const [mark] = fitted(syllable(0, 'Glo', '', 'joined'))
+    expect(mark?.width).toBe(100)
+    expect(mark?.x).toBeGreaterThan(720)
+    expect(mark?.x).toBeLessThan(780)
+    expect(fitted(syllable(0, 'Glo') + syllable(900, 'ria'))).toEqual([])
   })
 
   it('leaves the line of a held syllable alone', () => {

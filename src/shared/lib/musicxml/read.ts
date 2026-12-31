@@ -2191,6 +2191,9 @@ function readNote(
                 text: words,
                 hyphen: syllabic === 'begin' || syllabic === 'middle',
                 held: 0,
+                ...(childOf(lyric, 'text')?.attrs['font-style'] === 'italic'
+                  ? { chorus: true as const }
+                  : {}),
               },
             }),
         ...(extend ? { extend: words === '' ? extend : ('start' as const) } : {}),

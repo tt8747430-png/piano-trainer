@@ -22,6 +22,7 @@ import {
   type NoteFlag,
   type SpanFlag,
   type TempoFlag,
+  isChorus,
 } from '@/features/edit-score'
 import type { DraftNote } from '@/entities/piece'
 import { movesTempo } from '@/shared/lib/schedule'
@@ -334,6 +335,14 @@ function noteProperties(
       label: t('properties.lyricsAnswer'),
       active: singing.length > 0 && singing.every(answered('lyrics')),
       clear: { type: 'answer', of: 'lyrics' },
+    },
+    {
+      id: 'chorus',
+      group: 'notes',
+      shown: singing.length > 0,
+      label: t('lyrics.chorus'),
+      active: singing.length > 0 && singing.every((n) => isChorus(n.lyrics)),
+      clear: { type: 'chorus' },
     },
     flag('cue', 'notes', 'cueSize'),
     flag('forced', 'notes', 'forceDuration'),

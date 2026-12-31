@@ -1,7 +1,7 @@
 import type { Performance } from '@piano/music/arrangement'
 import type { TimeSignature } from '@piano/music'
 import { breakSystems } from '@/shared/lib'
-import type { NextSystem, Score } from '@piano/music/notation'
+import { sungLinesOf, type NextSystem, type Score } from '@piano/music/notation'
 
 export interface ScoreSystem {
   readonly first: number
@@ -23,7 +23,11 @@ export function scoreSystems(
   const add = (from: number, to: number) =>
     systems.push({
       first: from,
-      score: { ...score, measures: score.measures.slice(from, to) },
+      score: {
+        ...score,
+        measures: score.measures.slice(from, to),
+        sungLines: sungLinesOf(score.measures, from, score.staves),
+      },
       timeBefore: score.measures[from - 1]?.time,
       next: score.measures[to],
     })

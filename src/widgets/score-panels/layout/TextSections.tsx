@@ -46,7 +46,7 @@ export function LyricsSection() {
   const { said } = useLayoutEdit()
   return (
     <LayoutSection id="lyrics" value={said('lyricsPlace')}>
-      <LayoutChoices of={['lyricsPlace']} />
+      <LayoutChoices of={['lyricsPlace', 'verseNumbers']} />
       <LayoutMeasures of={['lyricsDistance', 'verseGap', 'wordGap', 'extenderThickness']} />
     </LayoutSection>
   )

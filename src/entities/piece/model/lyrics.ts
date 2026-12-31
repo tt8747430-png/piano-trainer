@@ -11,23 +11,38 @@ const INSIDE = /[ \t\n\r]/g
 const NO_BREAK = '\u00a0'
 const JOINER = '\u2060'
 
+const CHORUS = '*'
+
 const syllableText = (text: string): string => {
   const kept = text.replace(INSIDE, NO_BREAK)
   if (kept === '') return NO_BREAK
-  return kept === '~' || /[-_]$/.test(kept) ? `${kept}${JOINER}` : kept
+  const opened = kept.startsWith(CHORUS) ? `${JOINER}${kept}` : kept
+  return kept === '~' || /[-_*]$/.test(kept) ? `${opened}${JOINER}` : opened
 }
 
-const writtenText = (word: string): string => (word === NO_BREAK ? '' : word.replace(/\u2060$/, ''))
+const writtenText = (word: string): string =>
+  word === NO_BREAK ? '' : word.replace(/^\u2060(?=\*)|\u2060$/g, '')
 
 export function readLyrics(text: string): Verse {
+  let inChorus = false
   return text
     .split(BETWEEN)
     .filter(Boolean)
     .flatMap((token): Verse => {
       if (token === '~') return [null]
-      const [, word = '', hyphen, held = ''] = TOKEN.exec(token) ?? []
+      const opens = token.startsWith(CHORUS)
+      const bare = opens ? token.slice(1) : token
+      const chorus = inChorus || opens
+      const closes = chorus && bare.endsWith(CHORUS)
+      inChorus = chorus && !closes
+      const [, word = '', hyphen, held = ''] = TOKEN.exec(closes ? bare.slice(0, -1) : bare) ?? []
       return [
-        { text: writtenText(word), hyphen: hyphen === '-', held: held.length },
+        {
+          text: writtenText(word),
+          hyphen: hyphen === '-',
+          held: held.length,
+          ...(chorus ? { chorus } : {}),
+        },
         ...Array.from(held, () => null),
       ]
     })
@@ -35,6 +50,8 @@ export function readLyrics(text: string): Verse {
 
 export function writeLyrics(verse: Verse): string {
   const tokens: string[] = []
+  const sings = verse.filter((sung) => sung !== null)
+  let nth = 0
   for (let i = 0; i < verse.length; i++) {
     const sung = verse[i]
     if (!sung) {
@@ -43,7 +60,12 @@ export function writeLyrics(verse: Verse): string {
     }
     let held = 0
     while (held < sung.held && i + 1 + held < verse.length && verse[i + 1 + held] === null) held++
-    tokens.push(`${syllableText(sung.text)}${sung.hyphen ? '-' : ''}${'_'.repeat(held)}`)
+    const opens = sung.chorus && !sings[nth - 1]?.chorus ? CHORUS : ''
+    const closes = sung.chorus && !sings[nth + 1]?.chorus ? CHORUS : ''
+    nth++
+    tokens.push(
+      `${opens}${syllableText(sung.text)}${sung.hyphen ? '-' : ''}${'_'.repeat(held)}${closes}`,
+    )
     i += held
   }
   while (tokens.at(-1) === '~') tokens.pop()

@@ -17,6 +17,7 @@ import { chordSheetsBecomeSongs } from './chord-sheets-step'
 import { movesUnified } from './moves-step'
 import { bandsPlayThePiano } from './band-sound-step'
 import { basePrintsNamed } from './base-prints-step'
+import { lyricStarsKept } from './chorus-step'
 import { layoutsDoubled, ticksDoubled } from './ticks-doubled'
 import { layoutWordsOfMusic, newLayoutInBarsAndSystems } from './layout-words-step'
 
@@ -277,6 +278,10 @@ export function unisonRuleDropped(saved: unknown): unknown {
 const historyUnisonRuleDropped = (saved: unknown): unknown =>
   everyMomentBy(saved, notationWithoutUnisons)
 
+const chorusStarsRead = (saved: unknown): unknown => everySongBy(saved, lyricStarsKept)
+
+const historyChorusStarsRead = (saved: unknown): unknown => everyMomentBy(saved, lyricStarsKept)
+
 export const songsHoldFlows = (saved: unknown): unknown => everySongBy(saved, songInMovements)
 
 export const historySongsHoldFlows = (saved: unknown): unknown =>
@@ -340,6 +345,7 @@ export const PIECES_STEPS = {
   48: bandsPlayThePiano,
   49: withoutFields('nextSong'),
   50: basePrintsNamed,
+  51: chorusStarsRead,
 } as const
 
 export const HISTORY_STEPS = {
@@ -357,4 +363,5 @@ export const HISTORY_STEPS = {
   12: historyUnisonRuleDropped,
   13: historySongsHoldFlows,
   14: historyMovesBecomeOneOffset,
+  15: historyChorusStarsRead,
 } as const

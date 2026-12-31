@@ -32,7 +32,6 @@ export function ScoreLayoutShown({
     chordPlace: full.chordPlace,
     tempo: full.tempoLook,
     barNumbers: { numbering: full.barNumbers, frame: full.barNumberFrame },
-    translatedVerses: full.translations,
     moves: layout?.moves ?? {},
     answers: full.answers,
   }

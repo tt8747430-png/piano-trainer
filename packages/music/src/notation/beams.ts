@@ -28,6 +28,9 @@ export type TupletBracket = (typeof TUPLET_BRACKETS)[number]
 export const LYRICS_PLACES = ['below', 'above'] as const
 export type LyricsPlace = (typeof LYRICS_PLACES)[number]
 
+export const VERSE_NUMBERS = ['start', 'system', 'never'] as const
+export type VerseNumbers = (typeof VERSE_NUMBERS)[number]
+
 export interface NotationStyle {
   readonly beams: BeamGrouping
   readonly beamRests: BeamRests
@@ -37,6 +40,8 @@ export interface NotationStyle {
   readonly courtesy: CourtesyRule
   readonly quarterTones: QuarterToneSigns
   readonly lyricsPlace: LyricsPlace
+  readonly verseNumbers: VerseNumbers
+  readonly translations: readonly number[]
   readonly stemThickness: number
   readonly beamSlant: BeamSlant
   readonly tieThickness: number
@@ -141,6 +146,8 @@ export const NOTATION_STYLE: NotationStyle = {
   courtesy: 'show',
   quarterTones: 'stein',
   lyricsPlace: 'below',
+  verseNumbers: 'start',
+  translations: [],
   stemThickness: ENGRAVING_RANGE.stemThickness.standard,
   beamSlant: 'slanted',
   tieThickness: ENGRAVING_RANGE.tieThickness.standard,

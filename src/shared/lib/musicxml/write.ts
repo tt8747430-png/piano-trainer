@@ -1744,7 +1744,7 @@ class PartWriter {
           ...(this.options.style?.lyricsPlace === 'above' ? { placement: 'above' } : {}),
         },
         text('syllabic', syllabic),
-        text('text', syllable.text),
+        text('text', syllable.text, syllable.chorus ? { 'font-style': 'italic' } : {}),
         syllable.held > 0 ? tag('extend', { type: 'start' }) : '',
       )
     }).join('')

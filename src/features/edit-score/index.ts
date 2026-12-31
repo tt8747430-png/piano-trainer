@@ -79,6 +79,7 @@ export {
 export {
   caretLine,
   movedSyllable,
+  isChorus,
   sungAt,
   sungFrom,
   sungNear,
