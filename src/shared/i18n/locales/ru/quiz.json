@@ -332,7 +332,7 @@
   "hint": "Подсказка",
   "hintNotes": "Ноты: {{notes, midSentence}}",
   "tally": {
-    "right": "верно {{count}}",
+    "right": "Верно {{count}}",
     "wrong": "ошибок {{count}}",
     "run": "серия {{count}}"
   },
