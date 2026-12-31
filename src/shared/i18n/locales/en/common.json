@@ -186,6 +186,11 @@
   "note": {
     "natural": "{{letter}}{{octave}}",
     "sharp": "{{letter}} sharp {{octave}}",
+    "flat": "{{letter}} flat {{octave}}",
+    "doubleSharp": "{{letter}} double sharp {{octave}}",
+    "doubleFlat": "{{letter}} double flat {{octave}}",
+    "tripleSharp": "{{letter}} triple sharp {{octave}}",
+    "tripleFlat": "{{letter}} triple flat {{octave}}",
     "syllables": {
       "C": "Do",
       "D": "Re",

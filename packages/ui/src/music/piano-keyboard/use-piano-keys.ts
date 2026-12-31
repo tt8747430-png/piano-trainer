@@ -73,7 +73,7 @@ export function usePianoKeys(
 ): readonly PianoKey[] {
   const shift = useOctaveShift()
   const spell = useNoteSpelling()
-  const names = useKeyNames()
+  const names = useKeyNames(marks)
   const words = useKeyWords()
   return useMemo(
     () =>

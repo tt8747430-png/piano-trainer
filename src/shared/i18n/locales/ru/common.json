@@ -186,6 +186,11 @@
   "note": {
     "natural": "{{letter}}{{octave}}",
     "sharp": "{{letter}}-диез {{octave}}",
+    "flat": "{{letter}}-бемоль {{octave}}",
+    "doubleSharp": "{{letter}}-дубль-диез {{octave}}",
+    "doubleFlat": "{{letter}}-дубль-бемоль {{octave}}",
+    "tripleSharp": "{{letter}}-трипль-диез {{octave}}",
+    "tripleFlat": "{{letter}}-трипль-бемоль {{octave}}",
     "syllables": {
       "C": "До",
       "D": "Ре",

@@ -107,6 +107,19 @@ describe('the names on the keys', () => {
   })
 })
 
+it('says each key as it is written, and the keys around it with the same accidentals', async () => {
+  const marks: KeyMarks = new Map([
+    [midi(63), { tone: 'scale', note: { letter: 'E', accidental: -1 } }],
+    [midi(59), { tone: 'scale', note: { letter: 'C', accidental: -1 } }],
+  ])
+  const screen = await render(keyboard(700, undefined, marks))
+  const said = (key: number) =>
+    document.querySelector(`[data-midi="${key}"]`)?.getAttribute('aria-label')
+  expect([63, 59, 58, 60].map(said)).toEqual(['E flat 4', 'C flat 4', 'B flat 3', 'C4'])
+  await screen.rerender(keyboard(700))
+  expect([63, 59, 58, 60].map(said)).toEqual(['D sharp 4', 'B3', 'A sharp 3', 'C4'])
+})
+
 it('fits every name to the narrowest key', async () => {
   const wide: KeyRange = { from: midi(43), to: midi(76) }
   const marks: KeyMarks = new Map([[midi(43), { tone: 'scale', text: 'Соль' }]])
