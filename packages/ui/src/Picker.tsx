@@ -8,6 +8,7 @@ import { elementIn } from './lib/elements'
 import { useMediaQuery } from './lib/use-media-query'
 import { Listbox } from './Listbox'
 import { optionName, optionsIn, type Option, type OptionSet, type OptionValue } from './option'
+import { alignBy, CENTRED_WIDTH } from './popover-align'
 import { PICKER_START_HOOK, type PickerStart } from './picker-start'
 import { Popover, PopoverContent, PopoverTrigger } from './primitives/popover'
 import { Sheet } from './Sheet'
@@ -115,7 +116,7 @@ function Shell({
   look = 'field',
   trigger: ownTrigger,
   reason,
-  align = 'start',
+  align,
   className,
   face: value,
   spoken,
@@ -132,6 +133,7 @@ function Shell({
   children: (panel: PickerPanel) => ReactNode
 }) {
   const [open, setOpen] = useState(false)
+  const [hangs, setHangs] = useState<ReturnType<typeof alignBy>>('start')
   const id = useId()
   const off = reason !== undefined
   if (off && open) setOpen(false)
@@ -227,11 +229,17 @@ function Shell({
     )
   }
   return (
-    <Popover open={open} onOpenChange={change}>
+    <Popover
+      open={open}
+      onOpenChange={(next, { trigger: from }) => {
+        if (next && from) setHangs(alignBy(from, CENTRED_WIDTH))
+        change(next)
+      }}
+    >
       <PopoverTrigger render={trigger} />
       <PopoverContent
         aria-label={label}
-        align={align}
+        align={align ?? (longest === undefined ? hangs : 'start')}
         list={longest !== undefined}
         initialFocus={focus}
         className={

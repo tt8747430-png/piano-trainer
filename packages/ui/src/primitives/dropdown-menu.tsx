@@ -66,7 +66,7 @@ function DropdownMenuContent({
             className={cn(
               LAYER_MOTION,
               SCROLLS_INSIDE,
-              'z-layer w-max max-w-[min(24rem,var(--available-width))] min-w-[max(12rem,var(--anchor-width))] layer p-1 outline-none data-closed:overflow-hidden',
+              'z-layer w-max max-w-[min(24rem,var(--available-width))] min-w-[max(8rem,var(--anchor-width))] layer p-1 outline-none data-closed:overflow-hidden',
               className,
             )}
             {...props}
@@ -190,7 +190,7 @@ function DropdownMenuSeparator({ className, ...props }: MenuPrimitive.Separator.
   return (
     <MenuPrimitive.Separator
       data-slot="dropdown-menu-separator"
-      className={cn('mx-3 my-1 h-px bg-border', className)}
+      className={cn('mx-2 my-1 h-px bg-border', className)}
       {...props}
     />
   )

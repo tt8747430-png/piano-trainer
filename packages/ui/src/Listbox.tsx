@@ -171,7 +171,7 @@ export function Listbox<V extends OptionValue>(props: ListboxProps<V>) {
       {shown.length > 0 ? (
         rows
       ) : (
-        <p role="status" className="px-3 py-2 text-sm text-muted-foreground">
+        <p role="status" className="px-2 py-2 text-sm text-muted-foreground">
           {t('picker.none', { query: query.trim() })}
         </p>
       )}

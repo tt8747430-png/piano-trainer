@@ -315,9 +315,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [asks-b27] Pickers and menus: hung centred on their control, lists as wide as the control needs, text on the control's edge (28 Dec 15:11)
 - [ ] [asks-b8] WrittenMusic and SongPreview are both a score with Play: one part; the preview without the page's own title (28 Dec 14:49, 19:10)
-- [ ] [asks-b10] Tempo steps and Stepper: one part with a big step (28 Dec 14:49)
 - [ ] [asks-b1] FavouriteButton, SettingsList and the inner PhonePage: fold in or rename; the empty tool-page folder (28 Dec 02:16, 19:10)
 - [ ] [asks-b3] Report, Move, Share and Published versions compared field by field (28 Dec 14:49)
 - [ ] [asks-b54] Accompaniment: two labels in a row; the design site's switches far from their labels (30 Dec 00:16)

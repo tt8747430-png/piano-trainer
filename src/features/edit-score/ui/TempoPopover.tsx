@@ -68,6 +68,7 @@ export function TempoPopover({ trigger }: { trigger: ReactElement }) {
   return (
     <Sheet
       laptop="popover"
+      align="center"
       width="w-80"
       title={t('song.tempo')}
       heading={
@@ -141,6 +142,7 @@ export function TempoChangePopover({
   return (
     <Sheet
       laptop="popover"
+      align="center"
       width="w-80"
       title={t('tempo.change')}
       button={trigger}

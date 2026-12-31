@@ -6,10 +6,10 @@ import { createContext, use, useRef, useState, type ReactElement, type ReactNode
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
 import { closestOf } from './lib/elements'
-import { scrollerOf } from './lib/keep-in-sight'
 import { LAPTOP, useMediaQuery, WIDE } from './lib/use-media-query'
 import { useHeldWhile } from './lib/use-held-while'
 import { LayerFloor } from './lib/safe-area'
+import { alignBy, CENTRED_WIDTH } from './popover-align'
 import { justPressed, pageTop, type Anchor } from './pressed-anchor'
 import { heldAcross } from './held-anchor'
 import { Button } from './Button'
@@ -71,22 +71,8 @@ interface Stood {
   readonly from: Anchor
   readonly open: boolean
   readonly anchor: Anchor
-  readonly align: 'start' | 'end'
+  readonly align: 'start' | 'center' | 'end'
   readonly side: 'top' | 'bottom'
-}
-
-function regionOf(anchor: Anchor): { readonly left: number; readonly right: number } {
-  const control = anchor instanceof Element ? anchor : anchor.contextElement
-  const scroller = scrollerOf(control)
-  const dialog = control.closest('[role=dialog]')
-  const region = scroller && dialog?.contains(scroller) !== false ? scroller : dialog
-  return region?.getBoundingClientRect() ?? { left: 0, right: window.innerWidth }
-}
-
-function alignBy(anchor: Anchor): 'start' | 'end' {
-  const { left, right } = anchor.getBoundingClientRect()
-  const region = regionOf(anchor)
-  return left + right < region.left + region.right ? 'start' : 'end'
 }
 
 function sideBy(anchor: Anchor, height = 280): 'top' | 'bottom' {
@@ -287,7 +273,7 @@ function SheetFrame({
       from,
       open: true,
       anchor: given ? from : heldAcross(from),
-      align: alignBy(from),
+      align: alignBy(from, align === 'center' ? CENTRED_WIDTH : undefined),
       side: sideBy(from, height),
     })
   if (!shown && stood?.open) setStood({ ...stood, open: false })
@@ -301,7 +287,7 @@ function SheetFrame({
         <PoppedContext
           value={{
             width,
-            align: align ?? stood?.align,
+            align: align === 'center' ? stood?.align : (align ?? stood?.align),
             side: side ?? stood?.side,
             anchor: stood?.anchor ?? null,
           }}
