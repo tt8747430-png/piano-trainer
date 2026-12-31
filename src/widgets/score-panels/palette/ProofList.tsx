@@ -46,7 +46,7 @@ const SHOWN = {
     'endingNumber',
     'endingRepeat',
   ],
-  doubled: ['sameClef', 'sameKey', 'sameTime', 'sameTempo', 'sameDynamic'],
+  doubled: ['sameTime', 'sameTempo', 'sameDynamic'],
   missing: ['noDynamic'],
 } as const satisfies Record<string, readonly ProofIssue['kind'][]>
 

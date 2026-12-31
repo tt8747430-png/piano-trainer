@@ -16,8 +16,6 @@ export type ProofKind =
   | 'noFine'
   | 'endingNumber'
   | 'endingRepeat'
-  | 'sameClef'
-  | 'sameKey'
   | 'sameTime'
   | 'sameTempo'
   | 'sameDynamic'

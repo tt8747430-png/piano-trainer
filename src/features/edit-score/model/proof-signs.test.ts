@@ -27,11 +27,6 @@ const found = (music: Partial<PieceMusic>, hairpin?: readonly [HairpinForm, numb
 const LH = 'C3/4 | C3/4 | C3/4 | C3/4'
 
 it.each<[string, string, string[]]>([
-  ['another key', 'C {key=G} G D G', []],
-  ['the key in force again', 'C {key=G} G {key=G} D G', ['sameKey 3']],
-  ['the relative minor', 'C {key=Am} Am E Am', []],
-  ['the first key again after another', 'C {key=G} G {key=C} C C', []],
-  ['the key a repeat comes back to', '{key=G} G |: {key=G} G {key=A} A :| A', []],
   ['the time in force again', 'C {meter=4/4} G D G', ['sameTime 2']],
   ['the time in force as another sign', 'C {meter=4/4 symbol=common} G D G', []],
   ['the time in force again, hidden', 'C {meter=4/4 hidden} G D G', []],
@@ -41,13 +36,6 @@ it.each<[string, string, string[]]>([
   ['the tempo again after a repeat', 'C :| {tempo=80} G D G', []],
 ])('reads %s', (_, line, issues) => {
   expect(found({ lines: [`{verse} ${line}`] })).toEqual(issues)
-})
-
-it.each<[string, string, string[]]>([
-  ['another clef and back', 'C5/4 | clef:bass C3/4 | clef:treble C5/4 | C5/4', []],
-  ['the clef in force again', 'C5/4 | clef:bass C3/4 | clef:bass C3/4 | C3/4', ['sameClef rh 3']],
-])('reads %s', (_, rh, issues) => {
-  expect(found({ lines: ['{verse} C C C C'], hands: { rh, lh: LH } })).toEqual(issues)
 })
 
 it('lets the tempo stand again after a ritardando', () => {

@@ -18,8 +18,6 @@ import {
   barsOf,
   forcesOf,
   instrumentStaves,
-  isHandLayer,
-  keyText,
   layerStaff,
   meterAt,
   playersOf,
@@ -28,8 +26,6 @@ import {
   type NoteLayer,
   type PlacedBar,
 } from '@/entities/piece'
-import { staffPlace } from '@piano/music/notation'
-import { clefAt } from './clefs'
 import { inForceChange, sameChange } from './meters'
 import { staffNotes, type ProofIssue, type StaffNotes } from './proof-issue'
 
@@ -58,26 +54,21 @@ function partStarts(draft: Draft): Tick[] {
 const isBetween = (starts: readonly Tick[], from: Tick, to: Tick): boolean =>
   starts.some((start) => start > from && start <= to)
 
-function signatureIssues(draft: Draft): ProofIssue[] {
+function timeIssues(draft: Draft): ProofIssue[] {
   const bars = barsOf(draft)
   const forces = forcesOf(draft)
   const order = playOrder(
     bars.map(({ bar }) => bar),
     true,
   )
-  const layers = staffNotes(draft).map(([layer]) => layer)
   return bars.flatMap(({ bar, index, start }): ProofIssue[] => {
-    if (index === 0 || !(bar.keyChange || bar.meterChange || bar.clefs)) return []
+    if (index === 0 || !bar.meterChange) return []
     const comesFrom = [
       index - 1,
       ...order.flatMap((each, at) => (each === index ? (order[at - 1] ?? []) : [])),
     ]
-    const { keyChange, meterChange, clefs } = bar
-    const sameKey =
-      keyChange !== undefined &&
-      comesFrom.every((from) => keyText(forces[from]?.key ?? draft.key) === keyText(keyChange))
+    const { meterChange } = bar
     const sameTime =
-      meterChange !== undefined &&
       !meterChange.hidden &&
       !forces[index]?.timeAnnounced &&
       comesFrom.every(
@@ -85,15 +76,7 @@ function signatureIssues(draft: Draft): ProofIssue[] {
           bars[from]?.bar.ticks === barTicks(meterChange.meter) &&
           sameChange(meterChange, inForceChange(draft, from)),
       )
-    const sameClefs = layers.filter((layer) => {
-      const clef = clefs?.[isHandLayer(layer) ? layer : staffPlace(layer)]
-      return clef !== undefined && comesFrom.every((from) => clefAt(draft, from, layer) === clef)
-    })
-    return [
-      ...(sameKey ? [{ kind: 'sameKey' as const, at: start, layer: null }] : []),
-      ...(sameTime ? [{ kind: 'sameTime' as const, at: start, layer: null }] : []),
-      ...sameClefs.map((layer) => ({ kind: 'sameClef' as const, at: start, layer })),
-    ]
+    return sameTime ? [{ kind: 'sameTime', at: start, layer: null }] : []
   })
 }
 
@@ -275,7 +258,7 @@ function dynamicIssues(draft: Draft): ProofIssue[] {
 }
 
 export const signIssues = (draft: Draft): ProofIssue[] => [
-  ...signatureIssues(draft),
+  ...timeIssues(draft),
   ...tempoIssues(draft),
   ...dynamicIssues(draft),
 ]
