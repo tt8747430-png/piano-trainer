@@ -99,3 +99,67 @@ describe('the pedal is copied with the left hand', () => {
     expect(pedalled(['pedal'], [down, up])('paste')).toEqual(['down 0', 'up 1'])
   })
 })
+
+describe('a paste over a selection', () => {
+  const over = (
+    selection: { from: number; to: number; staffHead?: NoteLayer },
+    { layer = 'rh', insert = false }: { layer?: 'rh' | 'lh'; insert?: boolean } = {},
+  ) => {
+    const start = createEditorStore(DRAFT, () => undefined).getState()
+    const first = { from: 0, to: BEAT }
+    const copied = clipEdited(
+      { ...start, layer: 'rh', selection: { anchor: first, head: first } },
+      'copy',
+    )
+    const { from, to, staffHead } = selection
+    const span = { from, to }
+    const next = clipEdited(
+      {
+        ...copied,
+        layer,
+        insert,
+        caret: from,
+        selection: { anchor: span, head: span, ...(staffHead ? { staffHead } : {}) },
+      },
+      'paste',
+    )
+    const bar2 = (hand: 'rh' | 'lh') =>
+      next.draft.hands[hand]
+        .filter((n) => n.startTick >= BAR)
+        .map((n) => `${n.midi}@${(n.startTick - BAR) / BEAT}`)
+        .join(' ')
+    return { rh: bar2('rh'), lh: bar2('lh'), selection: next.selection, layer: next.layer }
+  }
+  const bar = { from: BAR, to: 2 * BAR }
+
+  it('repeats the notes as often as they fit', () => {
+    expect(over(bar)).toMatchObject({ rh: '72@0 72@1 72@2 72@3', lh: '55@0' })
+    expect(over({ from: BAR, to: BAR + 2.5 * BEAT }).rh).toBe('72@0 72@1')
+  })
+
+  it('writes one line onto every selected staff, whichever end was chosen first', () => {
+    const everywhere = { rh: '72@0 72@1 72@2 72@3', lh: '72@0 72@1 72@2 72@3' }
+    expect(over({ ...bar, staffHead: 'lh' })).toMatchObject(everywhere)
+    expect(over({ ...bar, staffHead: 'rh' }, { layer: 'lh' })).toMatchObject(everywhere)
+  })
+
+  it('goes in once where notes are inserted', () => {
+    expect(over(bar, { insert: true }).rh).toBe('72@0 79@1')
+  })
+})
+
+it('selects every staff, and a selection grown past its bar takes its whole staff', () => {
+  const store = createEditorStore(DRAFT, () => undefined)
+  store.dispatch({ type: 'place', tick: BEAT, layer: 'rh' })
+  store.dispatch({ type: 'selectMore' })
+  store.dispatch({ type: 'selectMore' })
+  const { selection } = store.getState()
+  expect(selection && [selection.head, selection.staffHead]).toEqual([
+    { from: 0, to: 2 * BAR },
+    undefined,
+  ])
+  store.dispatch({ type: 'selectAll' })
+  store.dispatch({ type: 'delete' })
+  const { hands } = store.getState().draft
+  expect([hands.rh, hands.lh]).toEqual([[], []])
+})

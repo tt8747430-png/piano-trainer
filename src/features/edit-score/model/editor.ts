@@ -66,6 +66,7 @@ import {
 import {
   chordNoteStep,
   reachStaff,
+  noteRows,
   selectedStaves,
   spanStaves,
   staffStep,
@@ -1070,19 +1071,32 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       const first = barAt(draft, span.from)
       const last = barAt(draft, Math.max(span.from, span.to - 1))
       const bars = { from: first.start, to: last.start + last.bar.ticks }
-      if (bars.from === span.from && bars.to === span.to) return state
+      const grown =
+        bars.from === span.from && bars.to === span.to ? { from: 0, to: totalTicks(draft) } : bars
+      if (grown.from === span.from && grown.to === span.to) return state
+      const staffHead = state.selection?.staffHead
       return {
         ...state,
-        selection: { anchor: bars, head: bars },
-        caret: bars.from,
+        selection: { anchor: grown, head: grown, ...(staffHead ? { staffHead } : {}) },
+        caret: grown.from,
         chordNote: null,
       }
     }
     case 'selectAll': {
       const whole = { from: 0, to: totalTicks(draft) }
-      return whole.to === 0
-        ? state
-        : { ...state, selection: { anchor: whole, head: whole }, caret: 0, chordNote: null }
+      if (whole.to === 0) return state
+      const selection = { anchor: whole, head: whole }
+      const rows = noteRows(draft)
+      const [top] = rows
+      const staffHead = rows.at(-1)
+      const everyStaff = layer !== 'chords' && top && staffHead && rows.length > 1
+      return {
+        ...state,
+        ...(everyStaff ? { layer: top } : {}),
+        selection: everyStaff ? { ...selection, staffHead } : selection,
+        caret: 0,
+        chordNote: null,
+      }
     }
     case 'deselect':
       return state.selection === null && state.chordNote === null

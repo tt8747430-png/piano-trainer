@@ -15,7 +15,7 @@ import {
   type StaffClip,
 } from './clip'
 import { noteRows, selectedStaves } from './chord-note'
-import { isHandLayer, type Draft, type NoteLayer } from '@/entities/piece'
+import { isHandLayer, type Draft, type Layer, type NoteLayer } from '@/entities/piece'
 import { barsChosen, chosenBars } from './form-edits'
 import { commit } from './history'
 import { deleteNotes, notesAt } from './notes'
@@ -93,6 +93,22 @@ function pastedAcross(state: EditorState, draft: Draft, at: Tick, clip: NotesCli
       }
     },
     { ...pasteNotes(draft, layer, at, clip, insert, insertScope), handsRoomy: pianoRoomy },
+  )
+}
+
+function pastedOver(state: EditorState, at: Tick, clip: NotesClip): Pasted & { top: Layer } {
+  const { draft, layer, selection, insert } = state
+  const [top = layer, ...under] = selectedStaves(draft, layer, selection)
+  const { kind: _kind, layer: _layer, ticks, below, ...line } = clip
+  const spread = below || under.length === 0 ? clip : { ...clip, below: under.map(() => line) }
+  const room = selection && !insert ? selectionSpan(selection).to - at : 0
+  const times = Math.max(1, Math.floor(room / Math.max(1, ticks)))
+  return Array.from({ length: times }).reduce<Pasted & { top: Layer }>(
+    (done, _, nth) => ({
+      ...pastedAcross({ ...state, layer: top }, done.draft, at + nth * ticks, spread),
+      top,
+    }),
+    { draft, end: at, top },
   )
 }
 
@@ -258,9 +274,10 @@ export function clipEdited(state: EditorState, edit: ClipEdit): EditorState {
   if (edit === 'paste' || edit === 'pasteHalf' || edit === 'pasteDouble') {
     const clip = clipFor(state, edit)
     if (!clip) return state
-    const pasted = pastedAcross(state, draft, at, clip)
+    const pasted = pastedOver(state, at, clip)
     const span = { from: at, to: pasted.end }
     return commit(state, pasted.draft, {
+      layer: pasted.top,
       caret: pasted.end,
       selection: {
         anchor: span,
