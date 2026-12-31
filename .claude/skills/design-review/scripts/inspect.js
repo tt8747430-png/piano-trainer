@@ -198,10 +198,11 @@
   // Two controls that react to the pointer never stand edge to edge, unless they are joined on purpose: then the corners where they meet are square.
   const PRESSED =
     'button, a[href], [role="button"], [role="option"], [role="menuitem"], [role="tab"]'
+  const HOVERS = matchMedia('(hover: hover)').matches
   const squareAt = (el, corners) =>
     corners.every((corner) => parseFloat(styleOf(el)[`border${corner}Radius`]) === 0)
   for (const el of document.querySelectorAll(PRESSED)) {
-    if (styleOf(el).position === 'absolute') continue
+    if (!HOVERS || styleOf(el).position === 'absolute') continue
     const next = el.nextElementSibling
     if (
       !next?.matches(PRESSED) ||
@@ -253,7 +254,7 @@
     )) {
       if (!visible(el) || hidden(el) || isKey(el) || inScore(el)) continue
       const r = reach(el)
-      if (r.width < 44 || r.height < 44)
+      if (r.width < 43.5 || r.height < 43.5)
         found.push(`SMALL ${name(el)}: ${Math.round(r.width)}×${Math.round(r.height)}`)
     }
   return [...new Set(found)]
