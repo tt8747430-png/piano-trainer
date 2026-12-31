@@ -11,7 +11,7 @@ import {
   type LayoutRef,
   type VoicesShown,
 } from '@/entities/piece'
-import { LAPTOP, useMediaQuery, useElementSize } from '@piano/ui/lib'
+import { LANDSCAPE_PHONE, LAPTOP, useMediaQuery, useElementSize } from '@piano/ui/lib'
 import type { NotationLayout } from '@piano/music/notation'
 import { Button, ButtonPlaceContext, Picker } from '@piano/ui'
 import { LayoutTabs, type KeptTabs } from './LayoutTabs'
@@ -86,15 +86,16 @@ export function ScoreLayouts({
 
 function Laid({ layouts, sheet }: { layouts: SheetLayouts; sheet: Sheet }) {
   const laptop = useMediaQuery(LAPTOP)
+  const onSide = useMediaQuery(LANDSCAPE_PHONE)
   const room = useRef<HTMLDivElement>(null)
   const { width } = useElementSize(room)
   const main = useLaidOut(layouts.music, layouts.main)
   const { beside, music, voices } = layouts
   const mainSheet = layouts.galley ?? sheet(main.format, main.laidOut)
-  const several =
-    playersOf(music).length > 1 ||
+  const choosing =
+    (playersOf(music).length > 1 && !onSide) ||
     openTabs(layouts.tabs?.saved ?? [], viewRefs(music, voices), layouts.main).length > 1
-  const tabs = several ? layouts.tabs : undefined
+  const tabs = choosing ? layouts.tabs : undefined
   if (!tabs && !(beside && laptop)) return mainSheet
   return (
     <div ref={room} className="flex h-full min-h-0">
