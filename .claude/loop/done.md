@@ -9,6 +9,8 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [crit2-9] P3: lesson "1 of 11" beside "0 of 13 learned"; interval buttons' number is not named; Explore has no shortcut
+  listed; "New personal best" on a first attempt; Russian lesson texts say «буква» (published text: owner's yes).
 - [x] [crit2-6] P2: a lesson read to its end with questions unanswered says nothing about why it is not learned.
 - [x] [crit2-4] P2: the four practice modes are not explained where they are chosen; the phone's bar does not name the mode.
 - [x] [crit2-2] P1: practising a beginner's song does not ask for its tune: one melody staff + a generated pattern puts chords

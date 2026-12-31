@@ -13,6 +13,8 @@ import {
   SETTINGS_KEY,
   SIDEBAR_KEY,
   SONGS,
+  EXPLORE_KEY,
+  type Place,
 } from './places'
 import { Sidebar } from './Sidebar'
 import { TabBar } from './TabBar'
@@ -26,14 +28,22 @@ export function AppNav({ keep = false }: { keep?: boolean }) {
   const navigate = useNavigate()
   const palette = useSearchPalette()
   const fold = (next: boolean) => setSidebar(store, next ? 'collapsed' : 'open')
+  const openPlace = ({ to, label, key }: Place) => ({
+    label: t(label),
+    combo: key,
+    run: () => void navigate({ to, state: OPEN_PLAINLY }),
+  })
   useShortcuts(
     t('shortcuts.app'),
     [
-      ...[LEARN, SONGS, PRACTICE].map(({ to, label, key }) => ({
-        label: t(label),
-        combo: key,
-        run: () => void navigate({ to, state: OPEN_PLAINLY }),
-      })),
+      ...[LEARN, SONGS].map(openPlace),
+      {
+        label: t('nav.explore'),
+        combo: EXPLORE_KEY,
+        run: () =>
+          void navigate({ to: '/songs', search: { view: 'explore' }, state: OPEN_PLAINLY }),
+      },
+      openPlace(PRACTICE),
       {
         label: t('nav.profile'),
         combo: PROFILE_KEY,

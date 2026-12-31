@@ -21,7 +21,7 @@ export function IntervalHero({
   playing: boolean
   onPlay: () => void
 }) {
-  const { t } = useTranslation('practice')
+  const { t } = useTranslation(['practice', 'music'])
   const locale = useLocale()
   const said = useIntervalName()
   const { title } = said(name)
@@ -72,11 +72,13 @@ export function IntervalHero({
         />
         <div className="flex items-center gap-3 px-1">
           <div className="flex min-w-0 flex-1 flex-col">
+            <span className="text-sm text-muted-foreground tabular-nums">
+              {t('music:intervalCard.semitones', { n: semitones })}
+            </span>
             {heard ? (
-              <>
-                <span className="text-sm text-muted-foreground">{t('intervals.soundsLike')}</span>
-                <span className="font-semibold">{heard}</span>
-              </>
+              <span>
+                {t('intervals.soundsLike')} <span className="font-semibold">{heard}</span>
+              </span>
             ) : null}
           </div>
           <PlayButton

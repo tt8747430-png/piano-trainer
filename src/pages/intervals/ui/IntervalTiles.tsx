@@ -15,7 +15,7 @@ export function IntervalTiles({
   sounding: boolean
   onPick: (name: RowInterval) => void
 }) {
-  const { t } = useTranslation('practice')
+  const { t } = useTranslation(['practice', 'music'])
   const said = useIntervalName()
   return (
     <div role="group" aria-label={t('intervals.chosen')} className="flex flex-col gap-4">
@@ -31,7 +31,7 @@ export function IntervalTiles({
                   <Button
                     key={name}
                     tone="outline"
-                    label={title}
+                    label={`${title}. ${t('music:intervalCard.semitones', { n: INTERVALS[name].semitones })}`}
                     pressed={name === chosen}
                     pressedTone={sounding ? 'yellow' : 'blue'}
                     onClick={() => onPick(name)}

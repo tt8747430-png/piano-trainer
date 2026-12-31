@@ -16,6 +16,7 @@ import { comboKeys, keyHint, useShortcutsPlatform } from '@piano/ui/lib'
 import { AppLogo, Button, PanelEdge, PLACE } from '@piano/ui'
 import {
   EXPLORE_ICON,
+  EXPLORE_KEY,
   LEARN,
   PRACTICE,
   PROFILE_KEY,
@@ -146,6 +147,7 @@ export function Sidebar({
               to="/songs"
               search={{ view: 'explore' }}
               activeOptions={{ exact: true, includeSearch: true }}
+              title={keyHint(t('nav.explore'), EXPLORE_KEY, mac)}
               aria-current={exploring ? 'page' : undefined}
               state={OPEN_PLAINLY}
               className={look}

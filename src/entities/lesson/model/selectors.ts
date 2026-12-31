@@ -19,14 +19,14 @@ const lessonIdsOf = (journey: Journey): string[] =>
 const placesOf = (journeys: readonly Journey[]): ReadonlyMap<string, LessonPlace> =>
   new Map(
     journeys.flatMap((journey) => {
-      const ids = lessonIdsOf(journey)
+      const steps = journey.chapters.flatMap((chapter) => chapter.steps)
       return journey.chapters.flatMap((chapter) =>
         chapter.steps.flatMap((step): [string, LessonPlace][] =>
           step.kind === 'lesson'
             ? [
                 [
                   step.lessonId,
-                  { journey, chapter, n: ids.indexOf(step.lessonId) + 1, total: ids.length },
+                  { journey, chapter, n: steps.indexOf(step) + 1, total: steps.length },
                 ],
               ]
             : [],
@@ -130,5 +130,7 @@ export const levelOfStep = (id: StepId): Journey | undefined =>
 
 export function nextLessonId(lessonId: string): string | undefined {
   const place = lessonPlace(lessonId)
-  return place ? lessonIdsOf(place.journey)[place.n] : undefined
+  if (!place) return undefined
+  const ids = lessonIdsOf(place.journey)
+  return ids[ids.indexOf(lessonId) + 1]
 }

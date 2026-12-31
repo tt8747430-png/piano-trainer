@@ -23,9 +23,9 @@ describe('the lessons', () => {
     expect(isBundledLesson('daily-plan')).toBe(false)
   })
 
-  it('read the journeys of the snapshot and place each lesson in them', () => {
+  it('read the journeys of the snapshot and place each lesson among all their steps', () => {
     expect(allJourneys().map((journey) => journey.id)).toStrictEqual(['foundations'])
-    expect(lessonPlace('first-sounds')).toMatchObject({ n: 1, total: 1 })
+    expect(lessonPlace('first-sounds')).toMatchObject({ n: 1, total: 2 })
   })
 
   it('show a kept update over the snapshot', () => {

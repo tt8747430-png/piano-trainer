@@ -38,12 +38,13 @@ export const PRACTICE: Place = {
     '/play/walk',
     '/check',
   ],
-  key: { code: 'Digit3', alt: true },
+  key: { code: 'Digit4', alt: true },
 }
 
 export const EXPLORE_ICON = Compass
+export const EXPLORE_KEY: Combo = { code: 'Digit3', alt: true }
 
-export const PROFILE_KEY: Combo = { code: 'Digit4', alt: true }
+export const PROFILE_KEY: Combo = { code: 'Digit5', alt: true }
 export const SIDEBAR_KEY: Combo = { code: 'KeyB', mod: true }
 export const SEARCH_KEY: Combo = { code: 'KeyK', mod: true }
 export const SETTINGS_KEY: Combo = { code: 'Comma', mod: true }
