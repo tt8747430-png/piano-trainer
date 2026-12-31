@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   isSingleStaff,
+  shortStaffName,
   staffPlace,
   type PrintedName,
   type StaffId,
@@ -14,6 +15,7 @@ const NO_NAMES: readonly (PrintedName | undefined)[] = []
 export function useStaffLabels(
   staves: readonly StaffId[],
   names: readonly (PrintedName | undefined)[] = NO_NAMES,
+  pianoName?: string,
 ): StaffLabels {
   const { t } = useTranslation('music')
   const single = staves.filter(isSingleStaff)
@@ -27,9 +29,14 @@ export function useStaffLabels(
     (): StaffLabels => ({
       ...Object.fromEntries(shown),
       ...(piano
-        ? { piano: { text: t('sheet.staves.piano'), short: t('sheet.staves.pianoShort') } }
+        ? {
+            piano:
+              pianoName === undefined
+                ? { text: t('sheet.staves.piano'), short: t('sheet.staves.pianoShort') }
+                : { text: pianoName, short: shortStaffName(pianoName) },
+          }
         : {}),
     }),
-    [t, shown, piano],
+    [t, shown, piano, pianoName],
   )
 }

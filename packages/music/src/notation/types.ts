@@ -268,6 +268,7 @@ export interface NotationLayout {
   readonly voiceRests?: 'shown' | 'hidden'
   readonly syncopations?: Syncopations
   readonly moves?: Moves
+  readonly pianoName?: string
 }
 
 export const SYNCOPATIONS = ['simple', 'atBeats'] as const

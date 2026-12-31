@@ -1,5 +1,6 @@
 import {
   barsOf,
+  choirVoiceOf,
   instrumentNamed,
   INSTRUMENTS_MAX,
   playerStaves,
@@ -13,7 +14,9 @@ import {
 } from '@/entities/piece'
 import type { Clef } from '@piano/music'
 import { isSingleStaff, singleStaff, staffPlace, type SingleStaff } from '@piano/music/notation'
-import { addStaff, removeStaff } from './staves'
+import { instrumentNamed as knownInstrument } from './instrument-ranges'
+import { playersNumbered } from './player-numbers'
+import { addStaff, removeStaff, setInstrumentOf } from './staves'
 
 export const DIVISIONS_MOST = 4
 const STAVES_MOST = 8
@@ -37,13 +40,7 @@ const lastPlace = (player: Player): number | undefined => {
   return places.length > 0 ? Math.max(...places) : undefined
 }
 
-export function addInstrument(draft: Draft, id: PlayerId, added: NewInstrument): Draft {
-  const player = playersOf(draft).find((each) => each.id === id)
-  const size = added.lower === undefined ? 1 : 2
-  if (!player || player.instruments.length >= INSTRUMENTS_MAX) return draft
-  if (draft.staves.length + size > STAVES_MOST) return draft
-  const after = lastPlace(player)
-  const place = after === undefined ? draft.staves.length : after + 1
+function stavesAdded(draft: Draft, place: number, added: NewInstrument) {
   const own = {
     ...(added.name === undefined ? {} : { name: added.name }),
     ...(added.transposition ? { transposition: added.transposition } : {}),
@@ -52,11 +49,60 @@ export function addInstrument(draft: Draft, id: PlayerId, added: NewInstrument):
     ...own,
     ...(added.clef === undefined ? {} : { clef: added.clef }),
   })
-  const both =
+  const next =
     added.lower === undefined ? upper : addStaff(upper, place + 1, { ...own, clef: added.lower })
+  const size = added.lower === undefined ? 1 : 2
   const staves = Array.from({ length: size }, (_, at) => singleStaff(place + at))
   const instrument: PlayerInstrument = { instrument: instrumentNamed(added.name), staves }
-  return changedPlayer(both, id, (each) => ({
+  return { next, instrument }
+}
+
+export function addPlayer(draft: Draft, at: number, added: NewInstrument): Draft {
+  const place = Math.max(0, Math.min(at, draft.staves.length))
+  const { next, instrument } = stavesAdded(draft, place, added)
+  const players = next.players ?? []
+  let id = `staff${place}`
+  while (players.some((each) => each.id === id)) id = `${id}x`
+  const player: Player = {
+    id,
+    ...(added.name === undefined ? {} : { name: added.name }),
+    kind: choirVoiceOf(added.name) ? 'section' : 'solo',
+    instruments: [instrument],
+  }
+  return playersNumbered({ ...next, players: [...players, player] }, knownInstrument(added.name))
+}
+
+export function removeStaves(draft: Draft, place: number, count: number): Draft {
+  const instrument = knownInstrument(draft.staves[place]?.name)
+  const before = withPlayers(draft)
+  const next = Array.from({ length: count }).reduce<Draft>(
+    (left) => removeStaff(left, place),
+    before,
+  )
+  return next === before ? draft : playersNumbered(next, instrument)
+}
+
+export function changeInstrument(
+  draft: Draft,
+  place: number,
+  instrument: { readonly name?: StaffName; readonly clef: Clef },
+): Draft {
+  const before = withPlayers(draft)
+  const next = setInstrumentOf(before, place, instrument)
+  if (next === before) return draft
+  const was = knownInstrument(draft.staves[place]?.name)
+  return playersNumbered(playersNumbered(next, was), knownInstrument(instrument.name))
+}
+
+export function addInstrument(draft: Draft, id: PlayerId, added: NewInstrument): Draft {
+  const player = playersOf(draft).find((each) => each.id === id)
+  const size = added.lower === undefined ? 1 : 2
+  if (!player || player.instruments.length >= INSTRUMENTS_MAX) return draft
+  if (draft.staves.length + size > STAVES_MOST) return draft
+  const after = lastPlace(player)
+  const place = after === undefined ? draft.staves.length : after + 1
+  const { next, instrument } = stavesAdded(draft, place, added)
+  return changedPlayer(next, id, (each) => ({
     ...each,
     instruments: [...each.instruments, instrument],
   }))

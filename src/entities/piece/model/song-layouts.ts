@@ -478,6 +478,11 @@ function namedCue(cue: Cue, layout: ResolvedLayout, words: LayoutWords | undefin
   return words ? { ...cue, name: words.name(layout.staffNames[place] ?? unnamedStaff(place)) } : cue
 }
 
+function namedPiano(layout: ResolvedLayout, words: LayoutWords) {
+  const name = layout.players.find((player) => playerStaves(player).includes('treble'))?.name
+  return name === undefined ? {} : { pianoName: words.name(name) }
+}
+
 export const notationLayoutOf = (layout: ResolvedLayout, words?: LayoutWords): NotationLayout => ({
   staves: layout.staves,
   pitch: layout.full.pitch,
@@ -501,6 +506,7 @@ export const notationLayoutOf = (layout: ResolvedLayout, words?: LayoutWords): N
   ...(layout.voiceRests ? { voiceRests: layout.voiceRests } : {}),
   ...(layout.syncopations ? { syncopations: layout.syncopations } : {}),
   ...(layout.format?.moves ? { moves: layout.format.moves } : {}),
+  ...(words ? namedPiano(layout, words) : {}),
 })
 
 export const houseStyleOf = (music: {

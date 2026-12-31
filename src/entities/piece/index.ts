@@ -130,6 +130,7 @@ export {
   groupsOf,
   instrumentNamed,
   INSTRUMENTS_MAX,
+  pianoNameOf,
   playersOf,
 } from './model/players'
 export { choirSplit, closedScore, openedScore, sungName } from './model/choir-staves'

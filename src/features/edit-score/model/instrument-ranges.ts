@@ -17,15 +17,17 @@ import {
 
 const MOST_STAVES = 8
 
-export type ScoreInstrument = 'piano' | InstrumentId | 'staff'
+export type ScoreInstrument = InstrumentId | 'staff'
+
+export const unnumbered = (name: string): string => name.replace(/\s\d+$/, '')
 
 export function instrumentNamed(name: StaffName | undefined): InstrumentId | undefined {
   if (name === undefined) return undefined
-  return INSTRUMENT_IDS.find((voice) =>
-    typeof name === 'string'
-      ? name === instrumentInfo(voice).name.en || name === instrumentInfo(voice).name.ru
-      : name.en === instrumentInfo(voice).name.en,
-  )
+  const said = unnumbered(typeof name === 'string' ? name : name.en)
+  return INSTRUMENT_IDS.find((id) => {
+    const { en, ru } = instrumentInfo(id).name
+    return said === en || (typeof name === 'string' && said === ru)
+  })
 }
 
 interface InstrumentCount {
@@ -39,21 +41,19 @@ const instrumentOf = (name: StaffName | undefined): InstrumentId | 'staff' =>
 
 export function instrumentCount(draft: Draft, instrument: ScoreInstrument): InstrumentCount {
   const { staves, leadSheet } = draft
-  if (instrument === 'piano')
-    return {
-      count: leadSheet ? 0 : 1,
-      fewer: !leadSheet && staves.length > 0 ? { type: 'piano', hidden: true } : null,
-      more: leadSheet ? { type: 'piano', hidden: false } : null,
-    }
   const kinds = staves.map((staff) => instrumentOf(staff.name))
   const lowerClef = instrument === 'staff' ? undefined : lowerClefOf(instrument)
   const size = lowerClef === undefined ? 1 : 2
   const last = kinds.lastIndexOf(instrument)
-  const count = Math.ceil(kinds.filter((kind) => kind === instrument).length / size)
+  const count =
+    Math.ceil(kinds.filter((kind) => kind === instrument).length / size) +
+    (instrument === 'piano' && !leadSheet ? 1 : 0)
   const fewer: EditorAction | null =
     last >= 0 && !(leadSheet && staves.length === size)
       ? { type: 'removeStaff', place: Math.max(0, last - size + 1), count: size }
       : null
+  if (instrument === 'piano' && leadSheet)
+    return { count, fewer, more: { type: 'piano', hidden: false } }
   if (staves.length + size > MOST_STAVES) return { count, fewer, more: null }
   if (instrument === 'staff')
     return { count, fewer, more: { type: 'addStaff', place: staves.length } }

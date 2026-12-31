@@ -99,6 +99,17 @@
     }
   },
   {
+    "id": "piano",
+    "en": {
+      "name": "Piano",
+      "short": "Pno."
+    },
+    "ru": {
+      "name": "Фортепиано",
+      "short": "Ф-п."
+    }
+  },
+  {
     "id": "organ",
     "en": {
       "name": "Organ",

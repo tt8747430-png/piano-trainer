@@ -191,7 +191,7 @@ export const instrumentCount = (names: readonly (string | undefined)[], piano: b
   names.filter((name, at) => at === 0 || name === undefined || name !== names[at - 1]).length +
   (piano ? 1 : 0)
 
-function labelsOf(score: Score, names: GraphicsNames): StaffLabels {
+function labelsOf(score: Score, names: GraphicsNames, pianoName: string | undefined): StaffLabels {
   const nameOf = (staff: SingleStaff) => names.staffNames[staffPlace(staff)]
   const single = score.staves.filter(isSingleStaff)
   return {
@@ -205,7 +205,12 @@ function labelsOf(score: Score, names: GraphicsNames): StaffLabels {
       }),
     ),
     ...(!score.plain && score.staves.some((staff) => !isSingleStaff(staff))
-      ? { piano: { text: names.piano, short: names.pianoShort } }
+      ? {
+          piano:
+            pianoName === undefined
+              ? { text: names.piano, short: names.pianoShort }
+              : { text: pianoName, short: shortStaffName(pianoName) },
+        }
       : {}),
   }
 }
@@ -235,11 +240,9 @@ async function flowPages(
   const layout = layoutOf(music, ref)
   const { shown } = names
   const written = draftMusic(draft, names.headingsOf(music))
-  const score = notate(
-    shown.lyrics ? written : withoutLyrics(written),
-    notationLayoutOf(layout, names.words),
-  )
-  const labels = labelsOf(score, names)
+  const notation = notationLayoutOf(layout, names.words)
+  const score = notate(shown.lyrics ? written : withoutLyrics(written), notation)
+  const labels = labelsOf(score, names, notation.pianoName)
   return pageGraphics(
     score,
     {

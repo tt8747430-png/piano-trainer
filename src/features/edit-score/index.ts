@@ -257,6 +257,7 @@ export {
   instrumentCount,
   instrumentNamed,
   type ScoreInstrument,
+  unnumbered,
 } from './model/instrument-ranges'
 export { useKeyAt } from './model/use-key-at'
 export { useSignatureFrom } from './model/use-signature-from'

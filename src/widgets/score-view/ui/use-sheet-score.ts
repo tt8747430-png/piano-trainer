@@ -56,7 +56,7 @@ export function useSheetScore(
       }),
     [staffNames, score.condensed, laidOut.voices],
   )
-  const named = useStaffLabels(staves, usePrintedNames(together))
+  const named = useStaffLabels(staves, usePrintedNames(together), laidOut.pianoName)
   const labels = score.plain ? NO_LABELS : named
   const systemNames = useSystemNames(labels, use(StaffNamesShown))
   return { score, tempos, staves, labels, systemNames }

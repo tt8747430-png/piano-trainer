@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: area 4: score editor walk, rest of the phone
-- Reached: held-marks done and pushed; next the flaky continue-step test, then Players, Layout, Versions and Export on the phone
+- Reached: phone: Players, Layout, Versions, Export pages and Share link checked in Russian dark; next their row menus, rest of Layout, Proofreading
 - Checklist: Recover, space, polish the whole app
 - Steps: Recover every forgotten ask (100%); Fix the spacing everywhere (100%); Make components consistent (90%); Check interactions and motion (85%); Reduce and correct the colours (95%); Settle type, hierarchy and words (95%); Critique and audit again (92%); Show the results, then loop on (50%)
 

@@ -118,6 +118,20 @@
     }
   },
   {
+    "id": "piano",
+    "family": "keyboards",
+    "clef": "treble",
+    "lower": "bass",
+    "range": {
+      "comfortable": [21, 108],
+      "professional": [21, 108]
+    },
+    "name": {
+      "en": "Piano",
+      "ru": "Фортепиано"
+    }
+  },
+  {
     "id": "organ",
     "family": "keyboards",
     "clef": "treble",

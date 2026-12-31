@@ -5,6 +5,7 @@ import { PHONE_PAGE_INSET, PHONE_PAGE_MOST, ScorePaper, ScoreText } from '@piano
 import { useMemo, useRef, useState } from 'react'
 import {
   staffScale,
+  pianoNameOf,
   usePrintedNames,
   useStaffNames,
   staffGapOf,
@@ -99,7 +100,8 @@ export function ScoreSheet({
     return kept.length > 0 ? kept : written
   }, [written, hiding])
   const printed = usePrintedNames(useStaffNames(draft.staves))
-  const labels = useStaffLabels(drawn, printed)
+  const [pianoName] = useStaffNames([{ name: pianoNameOf(draft) }])
+  const labels = useStaffLabels(drawn, printed, pianoName)
   const systemNames = useSystemNames(labels, draft.layouts.score?.staffNames)
   const layerName = useLayerName(draft.staves)
   const { t } = useTranslation('editor')

@@ -36,6 +36,7 @@ import {
   instrumentCount,
   instrumentNamed,
   type ScoreInstrument,
+  unnumbered,
   useRemoveStaff,
   useUndoableEdit,
 } from '@/features/edit-score'
@@ -76,11 +77,9 @@ export function PlayersPanel() {
   const undoable = useUndoableEdit()
   const castTo = (cast: CastEdit) => actions.dispatch({ type: 'cast', cast })
   const instrumentName = (instrument: ScoreInstrument) =>
-    instrument === 'piano'
-      ? t('songs:setup.piano')
-      : instrument === 'staff'
-        ? t('scoreSettings.staff')
-        : localText(instrumentInfo(instrument).name, locale)
+    instrument === 'staff'
+      ? t('scoreSettings.staff')
+      : localText(instrumentInfo(instrument).name, locale)
   const families = INSTRUMENT_FAMILIES.map(({ family, instruments }) => ({
     name: t(`instruments.families.${family}`),
     instruments,
@@ -98,7 +97,7 @@ export function PlayersPanel() {
     [
       ...(player.kind === 'section' ? [t('instruments.section')] : []),
       ...(playerStaves(player).every(isSingleStaff) ||
-      t(`instruments.instrumentNames.${openingInstrument(player)}`) === name
+      t(`instruments.instrumentNames.${openingInstrument(player)}`) === unnumbered(name)
         ? []
         : [t(`instruments.instrumentNames.${openingInstrument(player)}`)]),
       ...(playerStaves(player).length > 1
@@ -364,7 +363,7 @@ export function PlayersPanel() {
     ...INSTRUMENT_FAMILIES.map(({ family, instruments }) => ({
       key: family,
       name: t(`instruments.families.${family}`),
-      choices: offeredOf(family === 'keyboards' ? ['piano', ...instruments] : instruments),
+      choices: offeredOf(instruments),
     })),
     {
       key: 'other',

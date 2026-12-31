@@ -193,18 +193,20 @@ import {
 import { flagTempoAt, setBarKey, setTempoAt, tempoChangeAt } from './bar-changes'
 import { setTime } from './meters'
 import { joinSection, moveSection, setSectionKind, setSectionWords } from './sections'
-import {
-  addStaff,
-  orderStaves,
-  removeStaff,
-  renamePlayer,
-  renameStaffOf,
-  setInstrumentOf,
-  withCast,
-} from './staves'
+import { orderStaves, renamePlayer, renameStaffOf, withCast } from './staves'
 import { setTempoMark, transpose } from './settings'
 import { accompany } from './accompany'
-import { addInstrument, divide, moveInstrumentUp, removeInstrument, unison } from './instruments'
+import {
+  addInstrument,
+  addPlayer,
+  changeInstrument,
+  divide,
+  moveInstrumentUp,
+  removeInstrument,
+  removeStaves,
+  unison,
+} from './instruments'
+import { playersNumbered } from './player-numbers'
 import { editMovements, movesCaret } from './movements'
 import {
   INSERT_SCOPES,
@@ -1132,21 +1134,8 @@ function reduced(state: EditorState, action: Keyed): EditorState {
             action.joins ?? false,
           )
     case 'addStaff': {
-      const instrument = {
-        ...(action.name === undefined ? {} : { name: action.name }),
-        ...(action.transposition ? { transposition: action.transposition } : {}),
-      }
-      const upper = addStaff(draft, action.place, {
-        ...instrument,
-        ...(action.clef === undefined ? {} : { clef: action.clef }),
-      })
-      const next =
-        action.lower === undefined
-          ? upper
-          : addStaff(upper, Math.max(0, Math.min(action.place, draft.staves.length)) + 1, {
-              ...instrument,
-              clef: action.lower,
-            })
+      const { type: _type, place, ...instrument } = action
+      const next = addPlayer(draft, place, instrument)
       const added = singleStaff(Math.max(0, Math.min(action.place, draft.staves.length)))
       return commit(state, next, {
         layer: added,
@@ -1157,10 +1146,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       })
     }
     case 'removeStaff': {
-      const next = Array.from({ length: action.count ?? 1 }).reduce<Draft>(
-        (left) => removeStaff(left, action.place),
-        draft,
-      )
+      const next = removeStaves(draft, action.place, action.count ?? 1)
       if (next === draft) return state
       return commit(state, next, {
         layer: rowAfterRemoving(next, layer, action.place),
@@ -1244,7 +1230,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'staffInstrument':
       return commit(
         state,
-        setInstrumentOf(draft, action.place, {
+        changeInstrument(draft, action.place, {
           ...(action.name === undefined ? {} : { name: action.name }),
           clef: action.clef,
         }),
@@ -1252,7 +1238,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'piano': {
       if (draft.leadSheet === action.hidden || (action.hidden && draft.staves.length === 0))
         return state
-      const next = { ...draft, leadSheet: action.hidden }
+      const next = playersNumbered({ ...draft, leadSheet: action.hidden }, 'piano')
       const leaves = action.hidden && isHandLayer(layer)
       return commit(state, next, leaves ? { layer: staffLeftFor(next), struck: null } : {})
     }

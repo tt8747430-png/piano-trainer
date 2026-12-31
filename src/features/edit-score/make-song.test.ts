@@ -4,7 +4,7 @@ import { lowerClefOf, transpositionOf, INSTRUMENT_IDS, instrumentInfo } from './
 
 describe('the instruments a new song offers', () => {
   it('reads each from the data, named in both languages', () => {
-    expect(INSTRUMENT_IDS).toHaveLength(13)
+    expect(INSTRUMENT_IDS).toHaveLength(14)
     for (const voice of INSTRUMENT_IDS) {
       const { name, range } = instrumentInfo(voice)
       expect(name.en && name.ru).toBeTruthy()

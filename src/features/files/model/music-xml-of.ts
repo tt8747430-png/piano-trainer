@@ -142,6 +142,7 @@ export function musicXmlOf(
   const timed = draftMusic(draft)
   const named = notationLayoutOf(layout, names.words)
   const switching = named.switching ?? []
+  const piano = named.pianoName ?? names.piano
   const score = notate(timed, {
     ...notationLayoutOf(layout),
     multiRests: false,
@@ -150,7 +151,7 @@ export function musicXmlOf(
     ...(named.cues ? { cues: named.cues } : {}),
   })
   return scoreToMusicXml(score, {
-    ...partsOf(music, names, layout, timed, switching),
+    ...partsOf(music, { ...names, piano }, layout, timed, switching),
     title: names.title,
     ...(names.movement ? { movement: names.movement } : {}),
     ...(names.subtitle ? { subtitle: names.subtitle } : {}),
@@ -162,7 +163,7 @@ export function musicXmlOf(
     ...(names.rights ? { rights: names.rights } : {}),
     ...(names.source ? { source: names.source } : {}),
     staffNames: names.staffNames,
-    pianoName: names.piano,
+    pianoName: piano,
     pianoHidden: draft.leadSheet,
     style: notationStyleOf(music.notation, format),
     styles: [music.styles, format?.styles],

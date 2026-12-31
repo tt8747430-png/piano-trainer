@@ -210,6 +210,9 @@ export function playersOf(cast: Cast): readonly Player[] {
   return [...kept, ...derived].sort((a, b) => order(a) - order(b))
 }
 
+export const pianoNameOf = (cast: Cast): StaffName | undefined =>
+  playersOf(cast).find((player) => playerStaves(player).includes('treble'))?.name
+
 export function groupsOf(cast: Cast): readonly PlayerGroup[] {
   const players = playersOf(cast)
   const ids = new Set(players.map((player) => player.id))

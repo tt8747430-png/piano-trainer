@@ -9,6 +9,8 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [second-player] P1: New player twice for one instrument makes one player with two staves (four for Organ); a second Piano can't be
+  added at all, so no duet or two-piano score. Each New player is its own player, two of a kind are numbered as in Dorico
 - [x] [flaky-continue-step] P2: `continue-step.test.ts` fails when it shares a worker with a file that already read the content
   snapshot (the mock comes too late); passes alone
 - [x] [held-marks] P1: a dynamic, word or text on a beat inside a held note (Dorico has it; common in imported scores: a whole note tied, then p). Today an import moves it to the next note, or leaves it out and says so. Needs a place in the saved song: like marks at a rest, by beat, with its text form, engraving, clicking, moving, playback and file round trip.

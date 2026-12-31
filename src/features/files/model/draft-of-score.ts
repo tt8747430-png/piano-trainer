@@ -23,6 +23,7 @@ import {
   LEFT_OUT,
   type ReadBar,
   type ReadNote,
+  type ReadPart,
   type ReadScore,
   type ReadRest,
   type ReadSpan,
@@ -41,7 +42,7 @@ import {
   type Tick,
   type MeterChange,
 } from '@piano/music'
-import { isSingleStaff, singleStaff, staffPlace } from '@piano/music/notation'
+import { isSingleStaff, PIANO_STAVES, singleStaff, staffPlace } from '@piano/music/notation'
 import { readSongFileData } from './app-data'
 import { keepNeededBeams } from './imported-beams'
 import { printedName } from './part-names'
@@ -255,6 +256,44 @@ function restsOf(score: ReadScore, layers: readonly PlacedLayer[], end: Tick): D
   })
 }
 
+const isKeyboardPart = (score: ReadScore, part: ReadPart): boolean =>
+  part.staves.length === 2 &&
+  part.instruments === undefined &&
+  instrumentNamed(part.name) !== 'voice' &&
+  !score.notes.some((n) => part.staves.includes(n.staff) && n.lyrics?.some(Boolean))
+
+function keyboardPlayers(
+  score: ReadScore,
+  single: readonly number[],
+  pianoPart: ReadPart | undefined,
+): Player[] {
+  const others = score.parts.flatMap((part): Player[] => {
+    const places = part.staves.map((staff) => single.indexOf(staff))
+    const [place] = places
+    if (part === pianoPart || place === undefined || places.includes(-1)) return []
+    if (!isKeyboardPart(score, part)) return []
+    const name = staffName(printedName(part) ?? '')
+    return [
+      {
+        id: `staff${place}`,
+        ...(name ? { name } : {}),
+        kind: 'solo',
+        instruments: [{ instrument: instrumentNamed(part.name), staves: places.map(singleStaff) }],
+      },
+    ]
+  })
+  const own = staffName((pianoPart && printedName(pianoPart)) ?? '')
+  if (others.length === 0 || !own) return others
+  const piano: Player = {
+    id: 'piano',
+    name: own,
+    kind: 'solo',
+    instruments: [{ instrument: 'piano', staves: PIANO_STAVES }],
+    chords: true,
+  }
+  return [...others, piano]
+}
+
 function playersOfParts(score: ReadScore, single: readonly number[]): Player[] {
   return score.parts.flatMap((part): Player[] => {
     const instruments = (part.instruments ?? []).flatMap((held) => {
@@ -331,7 +370,7 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
       ? held.staves.length === 1
         ? held.name
         : undefined
-      : part?.staves.length === 1
+      : part && (part.staves.length === 1 || (part !== pianoPart && isKeyboardPart(score, part)))
         ? printedName(part)
         : undefined
     return {
@@ -345,7 +384,7 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
     }
   })
 
-  const players = playersOfParts(score, single)
+  const players = [...playersOfParts(score, single), ...keyboardPlayers(score, single, pianoPart)]
 
   const handClef = (staff: number | undefined, bar: ReadBar, index: number): Clef | undefined =>
     staff === undefined
