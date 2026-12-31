@@ -908,7 +908,7 @@ class Writer {
   private readonly numbered = new Set<string>()
   private readonly lines: StaffSungLines
   private readonly spans = new Map<number, string[]>()
-  private readonly tieStarts = new Map<string, number>()
+  private readonly tieStarts = new Map<string, { readonly bar: number; readonly layer: number }>()
   private ossiaOnly = false
   private readonly passages: ReadonlyMap<number, number>
   private index = 0
@@ -1320,12 +1320,14 @@ class Writer {
   }
 
   private tiesToNextLine(measure: Measure, controls: string[]) {
-    const end = this.stamp(measure.startTick + measure.ticks)
+    const arrives = measure.startTick + measure.ticks
+    const end = this.stamp(arrives)
     for (const [staff, open] of this.carried)
       for (const [midi, from] of open) {
+        const id = markId(staff, arrives, this.tieStarts.get(from)?.layer ?? 1, `tie${midi}`)
         const side = this.tieSides.get(from)
-        this.controlsOf(this.tieStarts.get(from), controls).push(
-          `<tie xml:id="${from}-tie${midi}-out" staff="${this.number(staff)}" startid="#${from}" tstamp2="0m+${end}"${side ? ` curvedir="${side}"` : ''}${this.tieDashes.has(from) ? ' lform="dashed"' : ''}/>`,
+        this.controlsOf(this.tieStarts.get(from)?.bar, controls).push(
+          `<tie xml:id="${id}" staff="${this.number(staff)}" startid="#${from}" tstamp2="0m+${end}"${side ? ` curvedir="${side}"` : ''}${this.tieDashes.has(from) ? ' lform="dashed"' : ''}/>`,
         )
       }
   }
@@ -1413,7 +1415,7 @@ class Writer {
       const tail = marks?.offset?.[`${lift}-t`]?.y ?? 0
       const raised = head || tail ? ` type="lift-${head}_${tail}"` : ''
       if (from)
-        this.controlsOf(this.tieStarts.get(from), controls).push(
+        this.controlsOf(this.tieStarts.get(from)?.bar, controls).push(
           `<tie xml:id="${markId(staff, event.tick, inLayer, `tie${written.midi}`)}" staff="${this.number(staff)}" startid="#${from}" endid="#${headId}"${this.tieSides.has(from) ? ` curvedir="${this.tieSides.get(from)}"` : ''}${this.tieDashes.has(from) ? ' lform="dashed"' : ''}${raised}/>`,
         )
       else if (marks?.tieIn || (written.continues && this.index === this.firstBar))
@@ -1422,7 +1424,7 @@ class Writer {
         )
       if (written.tie) {
         tied.set(written.midi, headId)
-        this.tieStarts.set(headId, this.index)
+        this.tieStarts.set(headId, { bar: this.index, layer: inLayer })
         if (side) this.tieSides.set(headId, side)
         if (marks?.tieDashed) this.tieDashes.add(headId)
       }

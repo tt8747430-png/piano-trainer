@@ -32,6 +32,17 @@ it('ties a note to the next line, out of the last bar and into the first', () =>
   expect(ties(1, 3)).toEqual([`<tie tstamp="0" endid="#${end}"/>`])
 })
 
+it('gives both halves of a tie over a line end one name, so they are chosen together', () => {
+  const nameOf = (from: number, to: number) =>
+    /<tie xml:id="([^"]*)"/.exec(
+      scoreToMei({ ...score, measures: score.measures.slice(from, to) }),
+    )?.[1]
+  expect([nameOf(0, 1), nameOf(1, 3)]).toEqual([
+    `k-treble-${BAR}-1-tie74`,
+    `k-treble-${BAR}-1-tie74`,
+  ])
+})
+
 it('knows a note held from the line before, when a line is written by itself', () => {
   const line = notate({
     key: C_MAJOR,
