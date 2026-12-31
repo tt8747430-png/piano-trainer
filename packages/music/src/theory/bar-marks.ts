@@ -176,7 +176,7 @@ export function withoutBarMarks<B extends BarMarks>(bar: B): Omit<B, (typeof MAR
 
 const lastPass = (bar: BarMarks | undefined): number => bar?.endingTo ?? bar?.ending ?? 0
 
-const passesOf = (bar: BarMarks | undefined): readonly number[] =>
+export const passesOf = (bar: BarMarks | undefined): readonly number[] =>
   bar?.endingPasses ??
   (bar?.ending === undefined
     ? []

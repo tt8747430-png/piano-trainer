@@ -1,25 +1,11 @@
-import {
-  barsOf,
-  isHandLayer,
-  layerStaff,
-  meterAt,
-  type Draft,
-  type DraftNote,
-  type NoteLayer,
-} from '@/entities/piece'
-import { barTicks, chordsOutOfReach, type Tick } from '@piano/music'
-import { reachOf, singleStaff, staffPlace } from '@piano/music/notation'
+import { barsOf, isHandLayer, layerStaff, meterAt, type Draft } from '@/entities/piece'
+import { barTicks, chordsOutOfReach } from '@piano/music'
+import { reachOf, staffPlace } from '@piano/music/notation'
 import { draftPickup } from './bars'
 import { instrumentNamed, noteRanges } from './instrument-ranges'
-
-export type ProofKind = 'barLong' | 'barShort' | 'tooHigh' | 'tooLow' | 'tooWide' | 'tooMany'
-
-export interface ProofIssue {
-  readonly kind: ProofKind
-  readonly at: Tick
-  readonly layer: NoteLayer | null
-  readonly by?: Tick
-}
+import { staffNotes, type ProofIssue } from './proof-issue'
+import { repeatIssues } from './proof-repeats'
+import { signIssues } from './proof-signs'
 
 function barIssues(draft: Draft): ProofIssue[] {
   const bars = barsOf(draft)
@@ -47,13 +33,6 @@ function barIssues(draft: Draft): ProofIssue[] {
       { kind: by > 0 ? ('barLong' as const) : ('barShort' as const), at: start, layer: null, by },
     ]
   })
-}
-
-function staffNotes(draft: Draft): (readonly [NoteLayer, readonly DraftNote[]])[] {
-  return [
-    ...(draft.leadSheet ? [] : [['rh', draft.hands.rh] as const, ['lh', draft.hands.lh] as const]),
-    ...draft.staves.map((staff, place) => [singleStaff(place), staff.notes] as const),
-  ]
 }
 
 function rangeIssues(draft: Draft): ProofIssue[] {
@@ -92,7 +71,13 @@ function reachIssues(draft: Draft): ProofIssue[] {
 
 export function proofread(draft: Draft): ProofIssue[] {
   const seen = new Set<string>()
-  return [...barIssues(draft), ...rangeIssues(draft), ...reachIssues(draft)]
+  return [
+    ...barIssues(draft),
+    ...rangeIssues(draft),
+    ...reachIssues(draft),
+    ...repeatIssues(draft),
+    ...signIssues(draft),
+  ]
     .filter((issue) => {
       const id = proofId(issue)
       if (seen.has(id)) return false

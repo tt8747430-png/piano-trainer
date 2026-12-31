@@ -248,7 +248,8 @@ export {
   JUMP_WORDS,
 } from './model/palette-categories'
 export { CATEGORY_HOOK, CATEGORY_TAB_HOOK, DOCKED_FIELD_HOOK } from './model/dom-hooks'
-export { proofId, proofread, type ProofIssue } from './model/proofread'
+export type { ProofIssue } from './model/proof-issue'
+export { proofId, proofread } from './model/proofread'
 export {
   noteRanges,
   instrumentCount,

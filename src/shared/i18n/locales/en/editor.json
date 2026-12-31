@@ -2087,6 +2087,9 @@
     "bars": "Bar lengths",
     "range": "Notes out of range",
     "hands": "Chords for one hand",
+    "repeats": "Repeats and endings",
+    "doubled": "Signs given twice",
+    "missing": "Missing dynamics",
     "noneOfKind": "Nothing to check here",
     "none": "No mistakes found",
     "bar": "Bar {{bar}}",
@@ -2098,6 +2101,19 @@
     "tooHigh": "Note is too high for the instrument",
     "tooLow": "Note is too low for the instrument",
     "tooWide": "Chord is too wide for one hand",
-    "tooMany": "More notes than one hand has fingers"
+    "tooMany": "More notes than one hand has fingers",
+    "noRepeatEnd": "Start repeat has no end repeat after it",
+    "noSegno": "D.S. has no segno before it",
+    "noCoda": "There is no coda to jump to",
+    "noToCoda": "Al Coda has no To Coda on the way",
+    "noFine": "Al Fine has no Fine to stop at",
+    "endingNumber": "An ending before this one is missing",
+    "endingRepeat": "Ending has no end repeat",
+    "sameClef": "This clef is already in force",
+    "sameKey": "This key signature is already in force",
+    "sameTime": "This time signature is already in force",
+    "sameTempo": "This tempo is already in force",
+    "sameDynamic": "This dynamic is already in force",
+    "noDynamic": "No dynamic at the first note"
   }
 }

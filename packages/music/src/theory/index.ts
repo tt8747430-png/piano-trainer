@@ -583,6 +583,7 @@ export {
   endingList,
   endingOfNumbers,
   endingToken,
+  passesOf,
   sameEnding,
   numberFromPickup,
   printedBarNumber,

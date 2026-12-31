@@ -37,10 +37,28 @@ const SHOWN = {
   bars: ['barLong', 'barShort'],
   range: ['tooHigh', 'tooLow'],
   hands: ['tooWide', 'tooMany'],
+  repeats: [
+    'noRepeatEnd',
+    'noSegno',
+    'noCoda',
+    'noToCoda',
+    'noFine',
+    'endingNumber',
+    'endingRepeat',
+  ],
+  doubled: ['sameClef', 'sameKey', 'sameTime', 'sameTempo', 'sameDynamic'],
+  missing: ['noDynamic'],
 } as const satisfies Record<string, readonly ProofIssue['kind'][]>
 
 type Shown = keyof typeof SHOWN
-const SHOWN_KINDS = ['bars', 'range', 'hands'] as const satisfies readonly Shown[]
+const SHOWN_KINDS = [
+  'bars',
+  'range',
+  'hands',
+  'repeats',
+  'doubled',
+  'missing',
+] as const satisfies readonly Shown[]
 
 const isOf = (shown: Shown | 'all', { kind }: ProofIssue): boolean =>
   shown === 'all' || SHOWN[shown].some((each) => each === kind)

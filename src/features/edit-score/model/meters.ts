@@ -206,14 +206,14 @@ function setMeter(draft: Draft, meter: Meter): Draft {
   return inNewBars(draft, marked, was)
 }
 
-const sameChange = (a: MeterChange | undefined, b: MeterChange | undefined): boolean =>
+export const sameChange = (a: MeterChange | undefined, b: MeterChange | undefined): boolean =>
   a?.meter === b?.meter &&
   (a?.grouping ?? []).join('+') === (b?.grouping ?? []).join('+') &&
   a?.symbol === b?.symbol &&
   (a?.hidden ?? false) === (b?.hidden ?? false) &&
   a?.with?.join() === b?.with?.join()
 
-const inForceChange = (draft: Draft, index: number): MeterChange => {
+export const inForceChange = (draft: Draft, index: number): MeterChange => {
   const force = forcesOf(draft)[index]
   const meter = force?.meter ?? draft.meter
   const symbol = meterSymbol(meter)
