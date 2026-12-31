@@ -31,17 +31,31 @@ import { SignedOut } from '@/shared/lib/account/testing/signed-out'
 import '@/styles/index.css'
 import { PlaylistShelf } from './PlaylistShelf'
 
+const THREE = ['Slow', 'Fast', 'Mixed']
+
 await allLocalesReady()
 
-const opened = async (Account = SignedOut, answers: Partial<GroupsPort> = {}) => {
+const opened = async (
+  Account = SignedOut,
+  answers: Partial<GroupsPort> = {},
+  {
+    names = THREE,
+    look = 'rows',
+    width,
+  }: { names?: readonly string[]; look?: 'rows' | 'grid'; width?: number } = {},
+) => {
   const library = createLibraryStore()
   const pieces = createPiecesStore()
   const songs = composeSongs([catalogSongSource, personalSongSource(pieces)])
   const playlists = composeCollections([songCollectionSource(library, songs)])
-  for (const name of ['Slow', 'Fast', 'Mixed'])
+  for (const name of names)
     playlists.making?.create({ name, look: { picture: 'music', paint: 'sky' }, parent: null })
   const root = createRootRoute({
-    component: () => <PlaylistShelf look="rows" />,
+    component: () => (
+      <div style={{ width }}>
+        <PlaylistShelf look={look} />
+      </div>
+    ),
   })
   const router = createRouter({
     routeTree: root,
@@ -138,4 +152,19 @@ it('shows Groups only once the playlists shared before it are known', async () =
   })
   await expect.element(page.getByText('Groups', { exact: true })).toBeVisible()
   await expect.element(page.getByText('Hymns', { exact: true })).toBeVisible()
+})
+
+it.each([
+  [780, 3],
+  [1070, 4],
+])('fills two rows of tiles, then offers all of them, at %i px', async (width, columns) => {
+  const names = Array.from({ length: 14 }, (_, i) => `List ${i + 1}`)
+  await opened(SignedOut, {}, { names, look: 'grid', width })
+  await expect.element(page.getByRole('button', { name: /Show all/ })).toBeInTheDocument()
+  const tops = page
+    .getByRole('listitem')
+    .elements()
+    .map((each) => Math.round(each.getBoundingClientRect().top))
+  const rows = [...new Set(tops)].map((top) => tops.filter((each) => each === top).length)
+  expect(rows).toEqual([columns, columns])
 })

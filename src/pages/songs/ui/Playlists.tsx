@@ -12,6 +12,7 @@ import {
 import { SharedPlaylistCover, useGroupsData } from '@/features/share'
 import { useSortableItem } from '@piano/ui/lib'
 import { useHoldsLine, type PlaylistHolds } from '@/widgets/collection'
+import { TILE_COLUMNS } from '../model/playlist-tiles'
 import type { LibraryPage } from '../model/use-library-page'
 
 type Look = 'rows' | 'grid'
@@ -145,7 +146,10 @@ export function Playlists({
     </>
   )
   return look === 'grid' ? (
-    <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3 *:grid *:min-h-21 *:grid-cols-1 *:not-data-dragging:card">
+    <ul
+      className="grid gap-3 *:grid *:min-h-21 *:grid-cols-1 *:not-data-dragging:card"
+      style={{ gridTemplateColumns: TILE_COLUMNS }}
+    >
       {places}
     </ul>
   ) : (

@@ -5,12 +5,14 @@ import {
   SortableContext,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlaylistName } from '@/entities/library'
 import { useGroupsData } from '@/features/share'
 import { useSortableList } from '@/shared/lib'
 import { Group, placeIn, useDragWords } from '@piano/ui'
+import { useElementSize } from '@piano/ui/lib'
+import { tilesInARow } from '../model/playlist-tiles'
 import { NO_FILTER } from '../model/songs-filter'
 import { useLibraryPage, type LibraryPage } from '../model/use-library-page'
 import { Playlists } from './Playlists'
@@ -19,7 +21,7 @@ const OWN_ORDER = { sort: 'played', direction: 'descending' } as const
 
 type Look = 'rows' | 'grid'
 
-const TWO_ROWS = 6
+const ROWS = 2
 const ALWAYS_SHOWN = ['favourites', 'groups'].length
 
 function PlaylistOrder({ page, look }: { page: LibraryPage; look: Look }) {
@@ -57,10 +59,12 @@ export function PlaylistShelf({ look }: { look: Look }) {
   const [ordering, setOrdering] = useState(false)
   const [all, setAll] = useState(false)
   const { data } = useGroupsData()
+  const shelf = useRef<HTMLDivElement>(null)
+  const { width } = useElementSize(shelf)
   const own = page.view.playlists.length
   const others =
     ALWAYS_SHOWN + (data.kind === 'ready' ? data.shared.filter(({ mine }) => !mine).length : 0)
-  const room = Math.max(TWO_ROWS - others, 1)
+  const room = Math.max(ROWS * tilesInARow(width) - others, 1)
   const cut = look === 'grid' && !all && !ordering && own > room
   const orders = own > 1
   return (
@@ -82,11 +86,13 @@ export function PlaylistShelf({ look }: { look: Look }) {
           : undefined
       }
     >
-      {ordering && orders ? (
-        <PlaylistOrder page={page} look={look} />
-      ) : (
-        <Playlists page={page} look={look} shown={cut ? room : undefined} />
-      )}
+      <div ref={shelf}>
+        {ordering && orders ? (
+          <PlaylistOrder page={page} look={look} />
+        ) : (
+          <Playlists page={page} look={look} shown={cut ? room : undefined} />
+        )}
+      </div>
     </Group>
   )
 }
