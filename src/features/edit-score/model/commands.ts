@@ -32,6 +32,7 @@ import {
   isLaidOutByHand,
   startsSystem,
   systemBreaksIn,
+  joinObstacle,
 } from './bars'
 import { chosenMarks } from './chosen-marks'
 import { canExplode, canImplode } from './explode'
@@ -1000,7 +1001,17 @@ export const COMMAND_LIST = [
     },
   ),
   edit('score/bar-split', 'bars.split', { type: 'bars', edit: 'split' }),
-  edit('score/bar-join', 'bars.join', { type: 'bars', edit: 'join' }),
+  edit(
+    'score/bar-join',
+    'bars.join',
+    { type: 'bars', edit: 'join' },
+    {
+      state: (editor) => {
+        const obstacle = joinObstacle(editor.draft, chosenBars(editor))
+        return obstacle ? when(false, `reason.join${obstacle}`) : OPEN
+      },
+    },
+  ),
   edit(
     'score/unroll',
     'bars.unroll',

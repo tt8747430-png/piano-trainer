@@ -26,6 +26,7 @@ import {
   type DraftNote,
   type NoteLayer,
   barMeter,
+  longestBar,
   barsOf,
   rebarred,
   retimed,
@@ -477,6 +478,16 @@ function withTempos(
   tempoChanges: readonly TempoChange[],
 ): DraftBar {
   return tempoChanges.length > 0 ? { ...bar, tempoChanges } : bar
+}
+
+export type JoinObstacle = 'OneBar' | 'Sections' | 'TooLong'
+
+export function joinObstacle(draft: Draft, { from, to }: BarRange): JoinObstacle | null {
+  const joined = slotsOf(draft).slice(from, to + 1)
+  if (joined.length < 2) return 'OneBar'
+  if (joined.slice(1).some((slot) => slot.newSection)) return 'Sections'
+  const ticks = joined.reduce((sum, slot) => sum + slot.bar.ticks, 0)
+  return ticks > longestBar(barMeter(draft, from)) ? 'TooLong' : null
 }
 
 export function joinBars(draft: Draft, { from, to }: BarRange): Draft {

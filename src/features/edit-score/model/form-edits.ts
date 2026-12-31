@@ -4,6 +4,7 @@ import {
   insertBar,
   insertBarBefore,
   joinBars,
+  joinObstacle,
   unrollRepeats,
   emptyTrailingBars,
   splitBar,
@@ -139,6 +140,7 @@ export function barsEdited(state: EditorState, edit: BarEdit): EditorState {
     case 'split':
       return commit(state, splitBar(draft, state.caret), { selection: null })
     case 'join': {
+      if (joinObstacle(draft, range)) return state
       const next = joinBars(draft, range)
       return commit(state, next, { caret: startOf(next, range.from), selection: null })
     }

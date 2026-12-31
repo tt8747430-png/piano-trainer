@@ -455,3 +455,4 @@ export { movementTitle, sheetHeader, type SheetHeader } from './model/movement-t
 export { joinMovements } from './model/join-movements'
 export { PIECES_STEPS } from './model/steps'
 export { bothKept } from './model/both-kept'
+export { longestBar } from './model/beats'

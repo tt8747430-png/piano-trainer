@@ -22,7 +22,7 @@ import {
   repeatTimes,
   startMarkOfToken,
 } from './bar-tokens'
-import { MAX_BEATS, readBeats, ticksIn } from './beats'
+import { MAX_BEATS, MOST_BARS_IN_AN_ODD_BAR, readBeats, ticksIn } from './beats'
 import { isGrouping, readChangeMark, withChangeMark } from './change-marks'
 import { ContentError, type ContentPosition } from './content-error'
 import { HAND_IDS, parseHandClefs, parseHands, type HandBar, type ReadHands } from './parse-hands'
@@ -39,8 +39,6 @@ import {
 import { pieceKey, type ChartPiece } from './types'
 
 type Fail = (problem: string) => never
-
-const MOST_BARS_IN_AN_ODD_BAR = 4
 
 interface WrittenChord {
   readonly chord: Chord | null

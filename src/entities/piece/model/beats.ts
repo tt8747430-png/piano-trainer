@@ -1,4 +1,4 @@
-import { TICKS_PER_BEAT, type Tick } from '@piano/music'
+import { barTicks, TICKS_PER_BEAT, type Meter, type Tick } from '@piano/music'
 
 export function ticksIn(beats: number): Tick | null {
   const ticks = beats * TICKS_PER_BEAT
@@ -7,6 +7,10 @@ export function ticksIn(beats: number): Tick | null {
 }
 
 export const MAX_BEATS = 24
+export const MOST_BARS_IN_AN_ODD_BAR = 4
+
+export const longestBar = (meter: Meter): Tick =>
+  Math.min(MOST_BARS_IN_AN_ODD_BAR * barTicks(meter), MAX_BEATS * TICKS_PER_BEAT)
 
 const FRACTION = /^(\d+):(\d+)$/
 const DECIMAL = /^\d*\.?\d+$/

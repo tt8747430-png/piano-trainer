@@ -217,6 +217,9 @@
     }
   },
   "reason": {
+    "joinOneBar": "Select two or more bars first.",
+    "joinSections": "Select bars of one section.",
+    "joinTooLong": "Select fewer bars: one bar holds up to four.",
     "chooseDrawnLine": "Select a line or bracket first.",
     "afterStart": "Select a note or rest after the start of the song.",
     "twoValues": "Choose two different note values.",
