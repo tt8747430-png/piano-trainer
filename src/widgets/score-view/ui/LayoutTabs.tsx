@@ -105,7 +105,7 @@ function Tab({
           className={cn(
             'size-11 rounded-inner lg:me-1 lg:size-7 [&_svg]:size-4',
             !shown &&
-              'max-lg:hidden lg:opacity-0 lg:group-hover/tab:opacity-100 lg:focus-visible:opacity-100',
+              'max-lg:hidden pointer-coarse:hidden lg:opacity-0 lg:group-hover/tab:opacity-100 lg:focus-visible:opacity-100',
           )}
         />
       ) : null}
