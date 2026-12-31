@@ -231,7 +231,9 @@ function FirstStep() {
   return (
     <section className="flex flex-col items-start gap-3 card p-4">
       <p className="text-pretty">{t('profile.start.line')}</p>
-      <Button render={<Link to="/" />}>{t('profile.start.open')}</Button>
+      <Button tone="outline" render={<Link to="/" />}>
+        {t('profile.start.open')}
+      </Button>
     </section>
   )
 }

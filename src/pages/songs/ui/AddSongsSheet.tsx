@@ -99,7 +99,11 @@ function SongsToAdd({
         title={t('homeEmpty.title')}
         description={t('homeEmpty.description')}
         action={
-          <Button render={<Link to="/songs" search={{ view: 'explore' }} />} size="large">
+          <Button
+            tone="outline"
+            render={<Link to="/songs" search={{ view: 'explore' }} />}
+            size="large"
+          >
             {t('homeEmpty.explore')}
           </Button>
         }

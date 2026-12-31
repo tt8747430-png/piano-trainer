@@ -23,7 +23,7 @@ export function NotFoundPage({ way }: { way: NotFoundWay }) {
       look="screen"
       kind="missing"
       action={
-        <Button render={<Link to={to} />} size="large">
+        <Button tone="outline" render={<Link to={to} />} size="large">
           {t(label)}
         </Button>
       }

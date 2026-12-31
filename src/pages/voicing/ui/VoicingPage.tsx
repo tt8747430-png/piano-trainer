@@ -48,7 +48,7 @@ export function VoicingPage() {
         look="screen"
         kind="missing"
         action={
-          <Button size="large" render={<Link to="/practice/chords/voicings" />}>
+          <Button tone="outline" size="large" render={<Link to="/practice/chords/voicings" />}>
             {t('notFound.toVoicings')}
           </Button>
         }

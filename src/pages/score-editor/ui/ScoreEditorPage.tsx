@@ -42,7 +42,7 @@ function Editing({ id }: { id: string }) {
         look="screen"
         kind="missing"
         action={
-          <Button size="large" render={<Link to="/songs" />}>
+          <Button tone="outline" size="large" render={<Link to="/songs" />}>
             {t('notFound.toSongs')}
           </Button>
         }
@@ -125,7 +125,7 @@ function CollectionSongEditor({ id }: { id: string }) {
           kind="missing"
           title={t('original.gone')}
           action={
-            <Button render={<Link to="/songs" />} size="large">
+            <Button tone="outline" render={<Link to="/songs" />} size="large">
               {t('common:notFound.toSongs')}
             </Button>
           }

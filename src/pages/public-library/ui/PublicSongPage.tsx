@@ -106,7 +106,11 @@ function PublicItemProblem({
       )}
       {...(reading.kind === 'unreadable' ? { description: t('public.unreadableWhy') } : {})}
       action={
-        <Button render={<Link to="/songs" search={{ view: 'explore' }} />} size="large">
+        <Button
+          tone="outline"
+          render={<Link to="/songs" search={{ view: 'explore' }} />}
+          size="large"
+        >
           {t('common:notFound.toExplore')}
         </Button>
       }

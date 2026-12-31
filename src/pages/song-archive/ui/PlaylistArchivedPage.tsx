@@ -20,7 +20,7 @@ export function PlaylistArchivedPage() {
         look="screen"
         kind="missing"
         action={
-          <Button size="large" render={<Link to="/songs" />}>
+          <Button tone="outline" size="large" render={<Link to="/songs" />}>
             {t('common:notFound.toSongs')}
           </Button>
         }

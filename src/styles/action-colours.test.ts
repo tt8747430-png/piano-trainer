@@ -10,6 +10,8 @@ const MAKES_NEW =
   /<ActionMenu\b(?:(?!\/>)[\s\S])*?label=\{t\('(?:[\w.]+\.)?new'\)\}(?:(?!\/>)[\s\S])*?\/>/g
 const PUBLISHES =
   /<Button\b(?:(?!<\/Button>|<Button\b)[\s\S])*?\{t\('(?:original|texts)\.publish'\)/g
+const OPENS_A_PAGE =
+  /<Button\b(?:(?!<\/Button>|<Button\b)[\s\S])*?>\s*\{t\((?:'(?:common:)?notFound\.to\w+'|'(?:profile\.start\.open|homeEmpty\.explore)'|label\))/g
 
 const BESIDE_A_MAIN_ONE = [
   '/src/pages/piece/ui/SongPlace.tsx',
@@ -32,4 +34,8 @@ it.each([
   ['Publish', PUBLISHES],
 ])('keeps %s blue everywhere', (_, pattern) => {
   expect(filesWith(pattern, (part) => !part.includes('tone="primary"'))).toEqual([])
+})
+
+it('outlines a button that only opens another page', () => {
+  expect(filesWith(OPENS_A_PAGE, (part) => !/tone="(?:outline|link)"/.test(part))).toEqual([])
 })

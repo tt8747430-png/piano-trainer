@@ -19,7 +19,7 @@ function Editing({ patternId }: { patternId: string }) {
         look="screen"
         kind="missing"
         action={
-          <Button size="large" render={<Link to="/practice/accompaniment" />}>
+          <Button tone="outline" size="large" render={<Link to="/practice/accompaniment" />}>
             {t('common:notFound.toAccompaniment')}
           </Button>
         }

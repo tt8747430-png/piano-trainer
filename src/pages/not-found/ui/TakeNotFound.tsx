@@ -11,6 +11,7 @@ export function TakeNotFound() {
       kind="missing"
       action={
         <Button
+          tone="outline"
           render={<Link to="/edit/$pieceId" params={{ pieceId }} search={{ takes: true }} />}
           size="large"
         >

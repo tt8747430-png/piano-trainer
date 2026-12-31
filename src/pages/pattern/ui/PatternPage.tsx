@@ -275,7 +275,7 @@ export function PatternPage() {
       look="screen"
       kind="missing"
       action={
-        <Button size="large" render={<Link to="/practice/accompaniment" />}>
+        <Button tone="outline" size="large" render={<Link to="/practice/accompaniment" />}>
           {t('notFound.toAccompaniment')}
         </Button>
       }

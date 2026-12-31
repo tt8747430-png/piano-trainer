@@ -126,7 +126,7 @@ function QuizResult({
           kind="missing"
           title={t('profile.history.gone')}
           action={
-            <Button render={<Link to="/profile/history" />} size="large">
+            <Button tone="outline" render={<Link to="/profile/history" />} size="large">
               {t('common:notFound.toHistory')}
             </Button>
           }

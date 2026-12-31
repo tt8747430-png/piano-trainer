@@ -53,7 +53,7 @@ export function SharedSongPage() {
           title={t('shared.none')}
           description={t('shared.noneLine')}
           action={
-            <Button render={<Link to="/songs" />} size="large">
+            <Button tone="outline" render={<Link to="/songs" />} size="large">
               {t('common:notFound.toSongs')}
             </Button>
           }

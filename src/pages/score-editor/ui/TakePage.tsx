@@ -113,6 +113,7 @@ export function TakePage() {
       kind="missing"
       action={
         <Button
+          tone="outline"
           size="large"
           render={<Link to="/edit/$pieceId" params={{ pieceId }} search={{ takes: true }} />}
         >
