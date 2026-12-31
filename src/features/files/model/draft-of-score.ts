@@ -287,7 +287,7 @@ interface PianoStaves {
 
 function pianoStaves(score: ReadScore, part: ReadPart | undefined): PianoStaves {
   const all = part?.staves ?? []
-  const comes = (staff: number) => (score.staves[staff]?.shown ?? []).length > 0
+  const comes = (staff: number) => score.staves[staff]?.shown !== undefined
   const [rhStaff, lhStaff] = all.filter((staff) => !comes(staff))
   if (rhStaff === undefined || lhStaff === undefined) {
     const [first, second, ...more] = all

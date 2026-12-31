@@ -951,7 +951,7 @@ function partXml(part: XmlElement, staves: readonly XmlElement[], id: string): s
       .flatMap((staff, index) => {
         if (!hiding[index]) return []
         const shown = soundsIn(staff, bar)
-        return shown === (bar === 0 || soundsIn(staff, bar - 1))
+        return bar > 0 && shown === soundsIn(staff, bar - 1)
           ? []
           : [tag('staff-details', { number: index + 1, 'print-object': shown ? 'yes' : 'no' })]
       })
@@ -2145,7 +2145,7 @@ const hidingStaves = (part: XmlElement): ReadonlySet<number> =>
     childrenOf(part, 'measure').flatMap((measure) =>
       childrenOf(measure, 'attributes').flatMap((attributes) =>
         childrenOf(attributes, 'staff-details').flatMap(({ attrs }) =>
-          attrs['print-object'] === 'no' ? [Number(attrs.number ?? '1')] : [],
+          attrs['print-object'] === undefined ? [] : [Number(attrs.number ?? '1')],
         ),
       ),
     ),

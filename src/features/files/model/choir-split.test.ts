@@ -149,21 +149,29 @@ describe('a choir printed SA and TB', () => {
     expect(music.layouts).toBeUndefined()
   })
 
-  it('keeps a staff that names no voices whole when the second voice sings only a moment', () => {
-    const upper = (word: string) => [{ step: 'E', octave: 5, voice: 1, word }]
-    const music = imported(
-      score([
-        {
-          name: 'Voice',
-          xml: part('P1', G, [
-            [upper('Glo'), [{ step: 'C', octave: 5, voice: 2, word: 'Ho' }]],
-            [upper('ri')],
-            [upper('a')],
-          ]),
-        },
-      ]),
-    )
-    const draft = readDraft(music)
-    expect(draft.staves.map((staff) => staff.notes.map((n) => n.midi))).toEqual([[72, 76, 76, 76]])
-  })
+  it.each([
+    [1, 2],
+    [2, 1],
+  ])(
+    'keeps an unnamed staff whole when voice %i sings and voice %i only for a moment',
+    (most, least) => {
+      const upper = (word: string) => [{ step: 'E', octave: 5, voice: most, word }]
+      const music = imported(
+        score([
+          {
+            name: 'Voice',
+            xml: part('P1', G, [
+              [upper('Glo'), [{ step: 'C', octave: 5, voice: least, word: 'Ho' }]],
+              [upper('ri')],
+              [upper('a')],
+            ]),
+          },
+        ]),
+      )
+      const draft = readDraft(music)
+      expect(draft.staves.map((staff) => staff.notes.map((n) => n.midi))).toEqual([
+        [72, 76, 76, 76],
+      ])
+    },
+  )
 })

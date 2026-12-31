@@ -1570,9 +1570,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     ...openingLook(tempoFlags),
     parts,
     staves: staves.map(({ turns, ...staff }) =>
-      turns && (staff.hidden || ours)
-        ? { ...staff, shown: shownRuns(turns, lengths.length) }
-        : staff,
+      turns ? { ...staff, shown: shownRuns(turns, lengths.length) } : staff,
     ),
     bars: lengths.map((ticks, index) => ({
       ...bars[index],

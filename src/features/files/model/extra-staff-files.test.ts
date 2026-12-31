@@ -85,3 +85,12 @@ it('keeps an extra piano staff that shows in every bar', () => {
   expect(again.hands).toEqual(kept.hands)
   expect(again.staves).toMatchObject([{ extra, notes: [[84, 40320]] }])
 })
+
+it('keeps both hands in their place beside an empty extra staff in a MuseScore file', () => {
+  const [above] = PRELUDE.staves ?? []
+  if (!above) throw new Error('the prelude has an extra staff')
+  const extra = { hand: 'rh', side: 'above', bars: [{ first: 0, last: 3 }] } as const
+  const empty: PieceMusic = { ...PRELUDE, staves: [{ ...above, notes: 'r/4', extra }] }
+  const again = read(mscxToMusicXml(musicXmlToMscx(musicXmlOf(empty, NAMES))))
+  expect(again.hands).toEqual(kept.hands)
+})

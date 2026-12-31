@@ -58,10 +58,10 @@ const LOWER_VOICES: ReadonlySet<OtherVoice> = new Set([2, 4])
 const soundingTicks = (notes: readonly DraftNote[]): number =>
   notes.reduce((ticks, n) => ticks + n.durationTicks, 0)
 
-const singsAlong = (staff: DraftStaff): boolean => {
-  const lower = staff.notes.filter((n) => n.voice === 2)
-  const upper = staff.notes.filter((n) => n.voice === undefined)
-  return soundingTicks(lower) * 2 >= soundingTicks(upper)
+const singTogether = (staff: DraftStaff): boolean => {
+  const lower = soundingTicks(staff.notes.filter((n) => n.voice === 2))
+  const upper = soundingTicks(staff.notes.filter((n) => n.voice === undefined))
+  return lower * 2 >= upper && upper * 2 >= lower
 }
 
 function unvoiced(span: Span): Span {
@@ -113,7 +113,7 @@ const struckTogether = (staff: DraftStaff) => {
 
 const pairOf = (staff: DraftStaff, order: number): readonly [ChoirVoice, ChoirVoice] | undefined =>
   sungApart(staff)
-    ? (choirPairOf(staff.name) ?? (singsAlong(staff) ? BY_ORDER[order] : undefined))
+    ? (choirPairOf(staff.name) ?? (singTogether(staff) ? BY_ORDER[order] : undefined))
     : staff.notes.some((n) => n.voice !== undefined) || struckTogether(staff)
       ? choirPairOf(staff.name)
       : undefined
