@@ -65,14 +65,28 @@ export function deleteComments(store: PiecesStore, pieceId: PieceId, ids: readon
   change(store, pieceId, (comments) => comments.filter((comment) => !ids.includes(comment.id)))
 }
 
-export function moveComments(
-  store: PiecesStore,
-  pieceId: PieceId,
-  places: ReadonlyMap<string, Pick<ScoreComment, 'at' | 'staff'>>,
-): void {
-  change(store, pieceId, (comments) =>
-    comments.map((comment) => ({ ...comment, ...places.get(comment.id) })),
-  )
+type CommentPlace = Pick<ScoreComment, 'at' | 'staff'> & { readonly song: PieceId }
+
+export function moveComments(store: PiecesStore, places: ReadonlyMap<string, CommentPlace>): void {
+  store.setState((state) => {
+    const lists = Object.entries(state.comments ?? {})
+    const moving = lists.flatMap(([, own]) => own.filter(({ id }) => places.has(id)))
+    const touched = new Set([
+      ...lists.filter(([, own]) => own.some(({ id }) => places.has(id))).map(([song]) => song),
+      ...[...places.values()].map(({ song }) => song),
+    ])
+    return [...touched].reduce(
+      (next, song) =>
+        withComments(next, song, (own) => [
+          ...own.filter(({ id }) => !places.has(id)),
+          ...moving.flatMap((comment) => {
+            const to = places.get(comment.id)
+            return to?.song === song ? [{ ...comment, at: to.at, staff: to.staff }] : []
+          }),
+        ]),
+      state,
+    )
+  }, true)
 }
 
 export function restoreComments(

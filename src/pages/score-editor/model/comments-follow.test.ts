@@ -23,6 +23,7 @@ function commented(...bars: readonly number[]) {
   for (const bar of bars)
     createComment(pieces, 'song', { at: (bar - 1) * BAR, staff: layerStaff('rh') }, `bar ${bar}`)
   return {
+    pieces,
     does: (...actions: readonly EditorAction[]) => {
       for (const action of actions) store.dispatch(action)
       return (pieces.getState().comments?.song ?? []).map(({ at }) => at / BAR + 1)
@@ -50,6 +51,28 @@ it('takes comments back and forth with Undo and Redo', () => {
 it('keeps a comment in the song when its last bar is deleted', () => {
   const { does } = commented(4)
   expect(does(at(4), bars('delete'))).toEqual([3])
+})
+
+it('takes the comments after a split into the new movement, and back with Undo', () => {
+  const { does, pieces } = commented(1, 4)
+  const split: EditorAction = { type: 'movement', edit: { kind: 'split', bar: 2 } }
+  const places = () =>
+    Object.entries(pieces.getState().comments ?? {}).map(([song, own]) => [
+      song,
+      own.map((comment) => comment.at / BAR + 1),
+    ])
+  does(split)
+  expect(places()).toEqual([
+    ['song', [1]],
+    ['song/f2', [2]],
+  ])
+  does(at(1), bars('insertBefore'))
+  expect(places()).toEqual([
+    ['song', [1]],
+    ['song/f2', [3]],
+  ])
+  does({ type: 'undo' }, { type: 'undo' })
+  expect(places()).toEqual([['song', [1, 4]]])
 })
 
 it('keeps a comment on its staff when a staff is added above it or taken away', () => {

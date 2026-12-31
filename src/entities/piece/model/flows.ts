@@ -113,10 +113,11 @@ export const flowOf = (music: Pick<PieceMusic, 'flow'>): FlowCast => castOf(musi
 
 const BETWEEN_SONG_AND_MOVEMENT = '/'
 
-export function movementKey(songId: PieceId, music: Pick<PieceMusic, 'flow'>): PieceId {
-  const { id } = flowOf(music)
-  return id === FIRST_FLOW ? songId : `${songId}${BETWEEN_SONG_AND_MOVEMENT}${id}`
-}
+export const flowKey = (songId: PieceId, id: FlowId): PieceId =>
+  id === FIRST_FLOW ? songId : `${songId}${BETWEEN_SONG_AND_MOVEMENT}${id}`
+
+export const movementKey = (songId: PieceId, music: Pick<PieceMusic, 'flow'>): PieceId =>
+  flowKey(songId, flowOf(music).id)
 
 export const isMovementOf = (key: PieceId, songId: PieceId): boolean =>
   key === songId || key.startsWith(`${songId}${BETWEEN_SONG_AND_MOVEMENT}`)

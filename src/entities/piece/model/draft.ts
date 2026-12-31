@@ -46,6 +46,7 @@ import {
   lyricsStaff,
   type ChartPiece,
   type FlowFocus,
+  type FlowId,
   type Player,
   type PlayerGroup,
   type SongLayouts,
@@ -178,6 +179,14 @@ export interface StavesMoved {
   readonly staves: readonly (number | null)[]
 }
 
+export interface MovementSplit {
+  readonly from: FlowId
+  readonly to: FlowId
+  readonly start: Tick
+}
+
+export type MusicMoved = Splice | StavesMoved | MovementSplit
+
 export interface Draft {
   readonly title?: string
   readonly header?: ScoreHeader
@@ -208,7 +217,7 @@ export interface Draft {
   readonly rests: readonly DraftRest[]
   readonly pedal: readonly PedalEvent[]
   readonly flow?: FlowFocus
-  readonly moved?: readonly (Splice | StavesMoved)[]
+  readonly moved?: readonly MusicMoved[]
 }
 
 export const playedNote = (n: Performance['notes'][number], end: Tick): DraftNote => ({

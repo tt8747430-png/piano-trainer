@@ -1,5 +1,7 @@
 import {
   addFlow,
+  barsOf,
+  flowOf,
   deleteFlow,
   focusFlow,
   moveFlow,
@@ -52,5 +54,10 @@ export const movesCaret = (edit: MovementEdit): boolean =>
 export function editMovements(draft: Draft, edit: MovementEdit): Draft {
   const music = writeDraft(draft)
   const next = edited(music, edit)
-  return next === music ? draft : readDraft(next)
+  if (next === music) return draft
+  const read = readDraft(next)
+  if (edit.kind !== 'split') return read
+  const start = barsOf(draft)[edit.bar]?.start ?? 0
+  const split = { from: flowOf(draft).id, to: flowOf(read).id, start }
+  return { ...read, moved: [...(draft.moved ?? []), split] }
 }
