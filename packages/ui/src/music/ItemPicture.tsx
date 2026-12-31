@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { AudioWaveform, Heart, type LucideIcon } from 'lucide-react'
 import { chordRole, type Numeral } from '@piano/music'
-import type { Score } from '@piano/music/notation'
 import { Avatar } from '../Avatar'
 import { cn } from '../lib/cn'
 import { IconTile, type TilePicture } from '../IconTile'
@@ -10,6 +9,7 @@ import { PictureTile, type PictureSize } from '../PictureTile'
 import { ChordSymbol } from './ChordSymbol'
 import { FittedSign } from './FittedSign'
 import { OpeningNotes } from './OpeningNotes'
+import type { Opening } from './opening-pictures'
 import { PagesDrawing } from './item-picture-drawings'
 import { ROLE_PAINT } from './role-paint'
 
@@ -24,7 +24,7 @@ export type ItemPictureOf =
   | { readonly kind: 'word'; readonly text: string; readonly paint: Paint }
   | { readonly kind: 'sign'; readonly sign: string; readonly paint: Paint }
   | { readonly kind: 'functions'; readonly chords: readonly Numeral[]; readonly minor: boolean }
-  | { readonly kind: 'opening'; readonly opening: Score | null; readonly paint: Paint }
+  | { readonly kind: 'opening'; readonly opening: Opening | null; readonly paint: Paint }
   | {
       readonly kind: 'chords'
       readonly bars: readonly (readonly string[])[] | null
@@ -33,7 +33,7 @@ export type ItemPictureOf =
   | {
       readonly kind: 'pages'
       readonly paint: Paint
-      readonly openings?: readonly Score[]
+      readonly openings?: readonly Opening[]
       readonly owner?: string | undefined
     }
   | { readonly kind: 'drawn'; readonly node: ReactNode }
@@ -94,7 +94,7 @@ function ChordBars({ bars }: { bars: readonly (readonly string[])[] }) {
   )
 }
 
-function Openings({ openings }: { openings: readonly Score[] }) {
+function Openings({ openings }: { openings: readonly Opening[] }) {
   const mosaic = openings.length >= MOSAIC
   return (
     <span className={cn('grid size-[82%] gap-[5%]', mosaic && 'grid-cols-2 grid-rows-2')}>
@@ -103,7 +103,7 @@ function Openings({ openings }: { openings: readonly Score[] }) {
           key={index}
           className="min-h-0 overflow-hidden rounded-inner bg-paper text-ink picture-edge"
         >
-          <OpeningNotes score={opening} shows="notes" />
+          <OpeningNotes opening={opening} shows="notes" />
         </span>
       ))}
     </span>
@@ -119,7 +119,7 @@ function Drawing({ picture, wide }: { picture: Drawn; wide: boolean }) {
     case 'functions':
       return <FunctionBars chords={picture.chords} minor={picture.minor} />
     case 'opening':
-      return <OpeningNotes score={picture.opening} shows={wide ? 'bars' : 'notes'} />
+      return <OpeningNotes opening={picture.opening} shows={wide ? 'bars' : 'notes'} />
     case 'chords': {
       const first = picture.bars?.[0]?.[0]
       if (!picture.bars || !first)

@@ -32,13 +32,20 @@ const isSilent = ({ measures, staves }: Score) =>
     ),
   )
 
-const kept = new WeakMap<Piece, Score>()
+const kept = new WeakMap<Piece, () => Score>()
 
-export function incipitOf(piece: Piece): Score {
-  const known = kept.get(piece)
-  if (known) return known
-  const first = openingScore(piece, INCIPIT_BARS)
-  const incipit = isSilent(first) ? openingScore(piece, ENTRY_BARS) : first
-  kept.set(piece, incipit)
-  return incipit
+function workedOutOnce(piece: Piece): () => Score {
+  let incipit: Score | undefined
+  return () => {
+    if (incipit) return incipit
+    const first = openingScore(piece, INCIPIT_BARS)
+    incipit = isSilent(first) ? openingScore(piece, ENTRY_BARS) : first
+    return incipit
+  }
+}
+
+export function incipitOf(piece: Piece): () => Score {
+  const known = kept.get(piece) ?? workedOutOnce(piece)
+  kept.set(piece, known)
+  return known
 }

@@ -19,21 +19,26 @@ const device = keptPictures(
   import.meta.url,
 )
 
-const facts = new WeakMap<Score, Map<string, string>>()
-const addresses = new Map<string, string>()
-const making = new Map<string, Promise<void>>()
+export type Opening = Score | (() => Score)
 
-function factsKept(score: Score, shown: OpeningShown, aspect: number): string {
-  const own = facts.get(score) ?? new Map<string, string>()
-  facts.set(score, own)
-  const key = `${shown} ${aspect}`
-  const known = own.get(key) ?? JSON.stringify([shown, aspect, score])
-  own.set(key, known)
+const facts = new WeakMap<Opening, Map<string, string>>()
+const addresses = new Map<string, string>()
+const making = new WeakMap<Opening, Map<string, Promise<void>>>()
+
+const shapeOf = (shown: OpeningShown, aspect: number) => `${shown} ${aspect}`
+const isWorkedOut = (opening: Opening) => typeof opening !== 'function' || facts.has(opening)
+
+function factsKept(opening: Opening, shown: OpeningShown, aspect: number): string {
+  const own = facts.get(opening) ?? new Map<string, string>()
+  const shape = shapeOf(shown, aspect)
+  const known =
+    own.get(shape) ??
+    JSON.stringify([shown, aspect, typeof opening === 'function' ? opening() : opening])
+  facts.set(opening, own.set(shape, known))
   return known
 }
 
-export function keptOpening(score: Score, shown: OpeningShown, aspect: number): string | undefined {
-  const asked = factsKept(score, shown, aspect)
+function pictureAt(asked: string): string | undefined {
   const known = addresses.get(asked)
   if (known !== undefined) return known
   const picture = device.read(asked)
@@ -43,35 +48,51 @@ export function keptOpening(score: Score, shown: OpeningShown, aspect: number): 
   return made
 }
 
+export const keptOpening = (
+  opening: Opening,
+  shown: OpeningShown,
+  aspect: number,
+): string | undefined =>
+  isWorkedOut(opening) ? pictureAt(factsKept(opening, shown, aspect)) : undefined
+
 const nextTask = () => new Promise<void>((resolve) => setTimeout(resolve))
 
-let lastDrawn: Promise<void> = Promise.resolve()
-
-function inTurn(draw: () => Promise<void>): Promise<void> {
-  const drawn = lastDrawn.then(draw)
-  lastDrawn = drawn.then(nextTask, nextTask)
-  return drawn
+function oneAtATime() {
+  let last: Promise<void> = Promise.resolve()
+  return <T>(work: () => T | Promise<T>): Promise<T> => {
+    const done = last.then(work)
+    last = done.then(nextTask, nextTask)
+    return done
+  }
 }
 
-async function draw(score: Score, shown: OpeningShown, aspect: number): Promise<void> {
+const workOut = oneAtATime()
+const engrave = oneAtATime()
+
+async function draw(opening: Opening, shown: OpeningShown, aspect: number): Promise<void> {
   await device.open()
-  if (keptOpening(score, shown, aspect) !== undefined) return
+  const asked = isWorkedOut(opening)
+    ? factsKept(opening, shown, aspect)
+    : await workOut(() => factsKept(opening, shown, aspect))
+  if (pictureAt(asked) !== undefined) return
   const { openingPicture } = await loadOpenings()
-  await inTurn(async () => {
+  await engrave(async () => {
+    if (pictureAt(asked) !== undefined) return
+    const score = typeof opening === 'function' ? opening() : opening
     const picture = await openingPicture(score, shown, aspect)
-    void device.write(factsKept(score, shown, aspect), picture).catch(() => undefined)
+    void device.write(asked, picture).catch(() => undefined)
   })
 }
 
 export function prepareOpening(
-  score: Score,
+  opening: Opening,
   shown: OpeningShown = 'notes',
   aspect = 1,
 ): Promise<void> {
-  const asked = factsKept(score, shown, aspect)
-  const drawing =
-    making.get(asked) ?? draw(score, shown, aspect).finally(() => making.delete(asked))
-  making.set(asked, drawing)
+  const own = making.get(opening) ?? new Map<string, Promise<void>>()
+  const shape = shapeOf(shown, aspect)
+  const drawing = own.get(shape) ?? draw(opening, shown, aspect).finally(() => own.delete(shape))
+  making.set(opening, own.set(shape, drawing))
   return drawing
 }
 

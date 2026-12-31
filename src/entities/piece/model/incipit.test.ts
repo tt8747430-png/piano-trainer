@@ -15,7 +15,7 @@ const piece = (rh: string): Piece => ({
 })
 
 const notesIn = (rh: string) => {
-  const { measures, staves } = incipitOf(piece(rh))
+  const { measures, staves } = incipitOf(piece(rh))()
   return measures.flatMap((bar) =>
     staves.flatMap((staff) =>
       (bar.staves[staff] ?? []).flatMap(({ events }) =>

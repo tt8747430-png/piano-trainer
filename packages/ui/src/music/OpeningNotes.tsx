@@ -1,23 +1,30 @@
-import type { Score } from '@piano/music/notation'
 import { useEffect, useReducer, useRef } from 'react'
 import { useElementSize } from '../lib/use-element-size'
 import { useReportError } from '../lib/report-error'
 import { useNear } from '../lib/use-near'
-import { EMPTY_STAFF, keptOpening, prepareOpening } from './opening-pictures'
+import { EMPTY_STAFF, keptOpening, prepareOpening, type Opening } from './opening-pictures'
 import type { OpeningShown } from './score/opening-picture'
 
 const ASPECT_STEPS = 4
 
-function Picture({ score, shown, aspect }: { score: Score; shown: OpeningShown; aspect: number }) {
+function Picture({
+  opening,
+  shown,
+  aspect,
+}: {
+  opening: Opening
+  shown: OpeningShown
+  aspect: number
+}) {
   const place = useRef<HTMLSpanElement>(null)
-  const kept = keptOpening(score, shown, aspect)
+  const kept = keptOpening(opening, shown, aspect)
   const near = useNear(place, kept !== undefined)
   const report = useReportError()
   const [, drawn] = useReducer((times: number) => times + 1, 0)
   useEffect(() => {
     if (!near || kept !== undefined) return
     let left = false
-    prepareOpening(score, shown, aspect).then(
+    prepareOpening(opening, shown, aspect).then(
       () => {
         if (!left) drawn()
       },
@@ -26,7 +33,7 @@ function Picture({ score, shown, aspect }: { score: Score; shown: OpeningShown; 
     return () => {
       left = true
     }
-  }, [near, kept, score, shown, aspect, report])
+  }, [near, kept, opening, shown, aspect, report])
   return (
     <span
       ref={place}
@@ -39,22 +46,22 @@ function Picture({ score, shown, aspect }: { score: Score; shown: OpeningShown; 
   )
 }
 
-function Bars({ score }: { score: Score }) {
+function Bars({ opening }: { opening: Opening }) {
   const box = useRef<HTMLSpanElement>(null)
   const { width, height } = useElementSize(box)
   const aspect = Math.max(1, Math.round((width / height) * ASPECT_STEPS) / ASPECT_STEPS)
   return (
     <span ref={box} className="block size-full">
-      {width > 0 && height > 0 ? <Picture score={score} shown="bars" aspect={aspect} /> : null}
+      {width > 0 && height > 0 ? <Picture opening={opening} shown="bars" aspect={aspect} /> : null}
     </span>
   )
 }
 
-export function OpeningNotes({ score, shows }: { score: Score | null; shows: OpeningShown }) {
-  const written = score ?? EMPTY_STAFF
+export function OpeningNotes({ opening, shows }: { opening: Opening | null; shows: OpeningShown }) {
+  const written = opening ?? EMPTY_STAFF
   return shows === 'bars' ? (
-    <Bars score={written} />
+    <Bars opening={written} />
   ) : (
-    <Picture score={written} shown="notes" aspect={1} />
+    <Picture opening={written} shown="notes" aspect={1} />
   )
 }
