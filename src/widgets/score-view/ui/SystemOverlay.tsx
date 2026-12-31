@@ -1,4 +1,5 @@
 import { use } from 'react'
+import { usePageToShow } from '@/features/edit-score'
 import { hasFinePointer } from '@/shared/lib'
 import { keySignature } from '@piano/music'
 import type { TimedMusic } from '@piano/music/notation'
@@ -77,6 +78,7 @@ export function SystemOverlay({
   const caretBar = chosen.caret === null ? undefined : barHolding(system, chosen.caret)?.index
   const atCaret = caret && staff ? { staff: staff.staff, tick: caret.tick } : null
   const note = caret?.onNote && chosen.marks.length === 0 ? atCaret : null
+  const caretLeft = usePageToShow((state) => state.caretLeft !== null)
   const heads = note
     ? (layout.heads ?? []).filter((head) => head.tick === note.tick && head.staff === note.staff)
     : []
@@ -88,7 +90,10 @@ export function SystemOverlay({
   return (
     <>
       {caret ? (
-        <CaretInSight box={caretBox(layout, { layer, tick: caret.tick, row: room })} />
+        <CaretInSight
+          box={caretBox(layout, { layer, tick: caret.tick, row: room })}
+          left={caretLeft}
+        />
       ) : null}
       <SystemLabels
         layout={layout}

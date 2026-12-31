@@ -271,7 +271,13 @@
     },
     "instrumentTo": "To {{name}}",
     "divisi": "div.",
-    "unison": "unis."
+    "unison": "unis.",
+    "frames": {
+      "text": "Move the text: {{words}}",
+      "staves": "Move the blank staves",
+      "stavesTop": "Top of the blank staves",
+      "stavesBottom": "Bottom of the blank staves"
+    }
   },
   "view": {
     "upper": "Upper staff",

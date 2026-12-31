@@ -1,6 +1,7 @@
 import type { SheetHeader } from '@/entities/piece'
 import {
   blankStaves,
+  editableFrames,
   laidPages,
   type LayoutPages,
   type Score,
@@ -98,6 +99,7 @@ export function dealPages<System extends { readonly score: Score }>({
       filled: at < laid.length - 1 && used >= JUSTIFY_FROM * room.height,
       frames: pageFrames(each, titled, facts, styles),
       staves: blankStaves(each.template, frameArea),
+      movable: editableFrames(each.template).map((frame) => frame.id),
       blocks: blocksOf(shown, titled),
     }
   })

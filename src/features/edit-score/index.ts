@@ -1,4 +1,5 @@
 export { movedLayout } from './model/moved-layout'
+export { useFramesInHand } from './model/frames-in-hand'
 export { usePageToShow } from './model/page-to-show'
 export { useParagraphName } from './model/paragraph-names'
 export { shownRows, topStaff } from './model/rows'

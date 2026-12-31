@@ -7,6 +7,7 @@ import {
   holdsMusic,
   knownTemplates,
   laidPages,
+  movedFrame,
   pageTemplateOf,
   savedLayoutPages,
   templateIdOf,
@@ -19,6 +20,7 @@ import {
   withoutTitles,
   withTemplate,
   type FrameFacts,
+  type PageFrame,
   type PageTemplate,
 } from './page-templates'
 import { runningHeads } from './running-heads'
@@ -199,5 +201,31 @@ describe('page templates as Dorico has them', () => {
     const pages = withOverride(withTemplate(undefined, own), 2, own.id)
     expect(templateIdOf(pages, 2)).toBe(own.id)
     expect(templateIdOf(withoutTemplate(pages, own.id), 2)).toBe('blank')
+  })
+})
+
+describe('a frame moved by hand', () => {
+  const area = { width: 180, height: 280 }
+  const words: PageFrame = { id: 'added-1', kind: 'text', box: { left: 0, right: 0, top: 12 } }
+  const drawn = { height: 10, align: 'left' } as const
+
+  it.each([
+    ['down a little', { across: 4, down: 20.2 }, { box: { left: 0, right: 0, top: 32 } }],
+    ['past the middle', { across: 0, down: 200 }, { box: { left: 0, right: 0, bottom: 58 } }],
+    ['off the page', { across: 0, down: -90 }, { box: { left: 0, right: 0, top: 0 } }],
+    ['to the centre', { across: 80, down: 0 }, { box: words.box, align: 'centre' }],
+    ['far to the right', { across: 170, down: 0 }, { box: words.box, align: 'right' }],
+  ])('keeps a text on the page when it goes %s', (_, move, kept) => {
+    expect(movedFrame(words, move, area, drawn)).toEqual({ ...words, ...kept })
+  })
+
+  it.each([
+    ['whole', undefined, 5, { top: 17, bottom: 7 }],
+    ['whole, past the foot', undefined, 50, { top: 24, bottom: 0 }],
+    ['by the top', 'top', 5, { top: 17, bottom: 12 }],
+    ['by the bottom', 'bottom', -400, { top: 12, bottom: 258 }],
+  ] as const)('moves blank staves %s', (_, edge, down, box) => {
+    const staves: PageFrame = { id: 's', kind: 'staves', box: { top: 12, bottom: 12 } }
+    expect(movedFrame(staves, { across: 0, down, edge }, area, drawn).box).toEqual(box)
   })
 })

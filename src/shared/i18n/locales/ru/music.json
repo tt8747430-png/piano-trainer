@@ -271,7 +271,13 @@
     },
     "instrumentTo": "Взять: {{name}}",
     "divisi": "div.",
-    "unison": "unis."
+    "unison": "unis.",
+    "frames": {
+      "text": "Передвинуть текст: {{words}}",
+      "staves": "Передвинуть пустые станы",
+      "stavesTop": "Верхний край пустых станов",
+      "stavesBottom": "Нижний край пустых станов"
+    }
   },
   "view": {
     "upper": "Верхний нотный стан",

@@ -4,6 +4,7 @@ import { cn } from '../lib/cn'
 import { SLOT_HOOK } from '../lib/dom-hooks'
 import { HiddenTitle } from './HiddenTitle'
 import { SheetStatus } from './score/SheetStatus'
+import { FrameGrip } from './FrameGrip'
 import { PageCanvas } from './PageCanvas'
 import { PageTurn } from './PageTurn'
 import { SystemDividers, type Dividers } from './SystemDividers'
@@ -13,6 +14,7 @@ import {
   PAGE_TOKEN,
   pageNumbered,
   type BlankStaves,
+  type FrameMoved,
   type FrameText,
 } from '@piano/music/notation'
 
@@ -52,16 +54,41 @@ function frameStyle(
   }
 }
 
+const frameArea = ({ width, height, margins }: PageFormat) => ({
+  width: (width - margins.left - margins.right) / PX_PER_MM,
+  height: (height - (margins.top + margins.bottom) / 2) / PX_PER_MM,
+})
+
 function PageFrameText({
   frame,
   number,
   page,
+  onMoved,
 }: {
   frame: FrameText
   number: number
   page: PageFormat
+  onMoved?: FrameMoved | undefined
 }) {
+  const { t } = useTranslation('music')
+  const words = frame.lines.map((line) => pageNumbered(line, number)).join('\n')
   const counted = frame.lines.every((line) => line === PAGE_TOKEN)
+  if (onMoved) {
+    const area = frameArea(page)
+    return (
+      <FrameGrip
+        id={frame.id}
+        label={t('sheet.frames.text', { words })}
+        side={area.width / 2}
+        style={frameStyle(frame, number, page)}
+        onMove={(move, height) =>
+          onMoved(number, frame.id, move, { height, align: frame.align }, area)
+        }
+      >
+        {words}
+      </FrameGrip>
+    )
+  }
   return (
     <p
       data-slot="page-frame"
@@ -73,7 +100,7 @@ function PageFrameText({
       )}
       style={frameStyle(frame, number, page)}
     >
-      {frame.lines.map((line) => pageNumbered(line, number)).join('\n')}
+      {words}
     </p>
   )
 }
@@ -118,6 +145,7 @@ export interface PrintedPage {
   readonly blocks: readonly PageBlock[]
   readonly frames?: readonly FrameText[] | undefined
   readonly staves?: readonly BlankStaves[] | undefined
+  readonly movable?: readonly string[] | undefined
 }
 
 interface Sheets {
@@ -125,6 +153,7 @@ interface Sheets {
   readonly pages: readonly PrintedPage[]
   readonly gap: number
   readonly dividers?: Dividers | undefined
+  readonly onFrameMoved?: FrameMoved | undefined
 }
 
 interface OnDesk {
@@ -266,10 +295,40 @@ function Lines({ view, loading = false, children }: Of<'lines'>) {
 
 const PAPER = 'relative flex w-max flex-col bg-card text-foreground ring-1 ring-border'
 
-function Pages({ page, pages, gap, dividers }: Sheets) {
+function StavesGrip({
+  staves: { id, top, height },
+  number,
+  page,
+  onMoved,
+}: {
+  staves: BlankStaves
+  number: number
+  page: PageFormat
+  onMoved: FrameMoved
+}) {
+  const { t } = useTranslation('music')
+  const { margins } = page
+  return (
+    <FrameGrip
+      id={id}
+      label={t('sheet.frames.staves')}
+      edges={{ top: t('sheet.frames.stavesTop'), bottom: t('sheet.frames.stavesBottom') }}
+      side={0}
+      style={{
+        left: margins.left,
+        right: margins.right,
+        top: margins.top / 2 + top * PX_PER_MM,
+        bottom: page.height - margins.top / 2 - (top + height) * PX_PER_MM,
+      }}
+      onMove={(move) => onMoved(number, id, move, { height, align: 'left' }, frameArea(page))}
+    />
+  )
+}
+
+function Pages({ page, pages, gap, dividers, onFrameMoved }: Sheets) {
   const { width, height, margins } = page
   const { t } = useTranslation('music')
-  return pages.map(({ number, filled, blocks, frames, staves }) => (
+  return pages.map(({ number, filled, blocks, frames, staves, movable }) => (
     <article
       key={number}
       aria-label={t('sheet.page', { n: number, of: pages.length })}
@@ -305,8 +364,25 @@ function Pages({ page, pages, gap, dividers }: Sheets) {
         </Fragment>
       ))}
       {staves && staves.length > 0 ? <PageStaves staves={staves} page={page} /> : null}
+      {onFrameMoved
+        ? staves?.map((each) => (
+            <StavesGrip
+              key={each.id}
+              staves={each}
+              number={number}
+              page={page}
+              onMoved={onFrameMoved}
+            />
+          ))
+        : null}
       {frames?.map((frame) => (
-        <PageFrameText key={frame.id} frame={frame} number={number} page={page} />
+        <PageFrameText
+          key={frame.id}
+          frame={frame}
+          number={number}
+          page={page}
+          onMoved={movable?.includes(frame.id) ? onFrameMoved : undefined}
+        />
       ))}
     </article>
   ))

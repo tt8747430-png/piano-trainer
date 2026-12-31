@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   copiedTemplate,
@@ -6,6 +6,7 @@ import {
   isChangedTemplate,
   isInsertedPage,
   knownTemplates,
+  movedFrame,
   ownTemplateOf,
   PAGES_MOST,
   pageTemplateOf,
@@ -13,14 +14,16 @@ import {
   TEMPLATES_MOST,
   templateById,
   templateIdOf,
+  withFrame,
   withInsertedPage,
   withoutInsertedPage,
   withOverride,
   withoutTemplate,
   withTemplate,
+  type FrameMoved,
   type PageTemplate,
 } from '@piano/music/notation'
-import { usePageToShow } from '@/features/edit-score'
+import { useFramesInHand, usePageToShow, useScoreEditorContext } from '@/features/edit-score'
 import { Button, Group, Picker, Row, Stepper } from '@piano/ui'
 import { KeptField } from './KeptField'
 import { useLayoutEdit } from './layout-edit'
@@ -31,10 +34,19 @@ export function PageTemplateFields() {
   const { format, change } = useLayoutEdit()
   const pages = format?.pages
   const [page, setPage] = useState(1)
+  const { store } = useScoreEditorContext()
   const showPage = usePageToShow((state) => state.show)
+  const caretAt = usePageToShow((state) => state.caretAt)
+  useEffect(() => {
+    const left = store.subscribe((state) => caretAt(state))
+    return () => {
+      left()
+      caretAt(null)
+    }
+  }, [store, caretAt])
   const goTo = (at: number) => {
     setPage(at)
-    showPage(at)
+    showPage(at, store.getState())
   }
   const nameOf = (template: PageTemplate) =>
     isBuiltInTemplate(template.id)
@@ -58,6 +70,19 @@ export function PageTemplateFields() {
     const added = copiedTemplate(pages, template, name)
     change({ pages: withOverride(withTemplate(pages, added), page, added.id) ?? {} })
   }
+  const moveFrame = useEffectEvent<FrameMoved>((at, id, move, drawn, area) => {
+    const of = pageTemplateOf(pages, at)
+    const frame = of.frames.find((each) => each.id === id)
+    if (!frame) return
+    const moved = withFrame(of, movedFrame(frame, move, area, drawn))
+    setPage(at)
+    change({ pages: withTemplate(pages, moved) })
+  })
+  const take = useFramesInHand((state) => state.take)
+  useEffect(() => {
+    take((...moved) => moveFrame(...moved))
+    return () => take(null)
+  }, [take])
   const dropTemplate = () => change({ pages: withoutTemplate(pages, template.id) ?? {} })
   return (
     <>

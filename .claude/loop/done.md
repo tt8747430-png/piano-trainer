@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [text-part-format] Format part of a text on the score (bold, italic, style on the chosen letters), as Dorico's text editor does; picture frames on a page and frames dragged with the mouse (from asks-c39, 18 Dec 21:31)
 - [x] [palette-cues] Suggest cues, longer and shorter lengths, a run of numbered bars (31 Dec)
 - [x] [palette-upright] Upright lines beside a chord; thick lines and wedges keep their look in files (they come back as plain lines) (31 Dec)
 - [x] [palette-ornaments] (25 baroque signs done) Jazz bend lengths, curved arpeggio, straight glissando (31 Dec)

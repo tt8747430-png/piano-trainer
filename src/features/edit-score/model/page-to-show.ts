@@ -1,11 +1,22 @@
 import { create } from 'zustand'
+import type { EditorState } from './state'
+
+type CaretPlace = Pick<EditorState, 'layer' | 'caret'>
 
 interface PageToShow {
   readonly asked: { readonly page: number } | null
-  show(page: number): void
+  readonly caretLeft: CaretPlace | null
+  show(page: number, caret: CaretPlace): void
+  caretAt(caret: CaretPlace | null): void
 }
+
+const samePlace = (a: CaretPlace | null, b: CaretPlace | null) =>
+  a?.layer === b?.layer && a?.caret === b?.caret
 
 export const usePageToShow = create<PageToShow>()((set) => ({
   asked: null,
-  show: (page) => set({ asked: { page } }),
+  caretLeft: null,
+  show: (page, { layer, caret }) => set({ asked: { page }, caretLeft: { layer, caret } }),
+  caretAt: (caret) =>
+    set(({ caretLeft }) => (samePlace(caretLeft, caret) ? {} : { caretLeft: null })),
 }))

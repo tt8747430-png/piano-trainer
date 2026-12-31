@@ -301,6 +301,67 @@ export const withFrame = (template: PageTemplate, frame: PageFrame): PageTemplat
   frames: template.frames.map((each) => (each.id === frame.id ? frame : each)),
 })
 
+export type FrameEdge = 'top' | 'bottom'
+
+export interface FrameMove {
+  readonly across: number
+  readonly down: number
+  readonly edge?: FrameEdge | undefined
+}
+
+export interface DrawnFrame {
+  readonly height: number
+  readonly align: TextLook['align']
+}
+
+export interface FrameArea {
+  readonly width: number
+  readonly height: number
+}
+
+export type FrameMoved = (
+  page: number,
+  frame: string,
+  move: FrameMove,
+  drawn: DrawnFrame,
+  area: FrameArea,
+) => void
+
+const LEAST_STAVES_MM = 10
+const toHalf = (mm: number): number => Math.round(mm * 2) / 2
+const within = (value: number, most: number): number => toHalf(Math.max(0, Math.min(most, value)))
+
+function movedStaves(
+  { top = 0, bottom = 0, ...across }: FrameBox,
+  { down, edge }: FrameMove,
+  height: number,
+): FrameBox {
+  if (edge === 'top')
+    return { ...across, top: within(top + down, height - bottom - LEAST_STAVES_MM), bottom }
+  if (edge === 'bottom')
+    return { ...across, top, bottom: within(bottom - down, height - top - LEAST_STAVES_MM) }
+  const by = Math.max(-top, Math.min(bottom, toHalf(down)))
+  return { ...across, top: top + by, bottom: bottom - by }
+}
+
+export function movedFrame(
+  frame: PageFrame,
+  move: FrameMove,
+  area: FrameArea,
+  drawn: DrawnFrame,
+): PageFrame {
+  if (frame.kind === 'staves') return { ...frame, box: movedStaves(frame.box, move, area.height) }
+  const { top: head, bottom: foot = 0, ...across } = frame.box
+  const free = Math.max(0, area.height - drawn.height)
+  const top = within((head ?? free - foot) + move.down, free)
+  const box = top > free / 2 ? { ...across, bottom: toHalf(free - top) } : { ...across, top }
+  const steps = Math.round(move.across / (area.width / 2))
+  if (steps === 0) return { ...frame, box }
+  const from = FRAME_ALIGNS.findIndex((each) => each === drawn.align)
+  const to = Math.max(0, Math.min(FRAME_ALIGNS.length - 1, Math.max(0, from) + steps))
+  return { ...frame, box, align: FRAME_ALIGNS[to] ?? 'left' }
+}
+
 export const withoutFrame = (template: PageTemplate, id: string): PageTemplate => ({
   ...template,
   frames: template.frames.filter((each) => each.id !== id),
@@ -352,6 +413,8 @@ export function withoutTemplate(
 
 export interface BlankStaves {
   readonly id: string
+  readonly top: number
+  readonly height: number
   readonly lines: string
   readonly thickness: number
   readonly braces: string
@@ -402,7 +465,16 @@ export function blankStaves(
     const braces = pairs
       .map((y) => bracePath({ x: -BRACE.clear, width: BRACE.width }, { top: y, height }))
       .join('')
-    return [{ id, lines: [...rows, ...joins].join(''), thickness: LINE_SPACES * space, braces }]
+    return [
+      {
+        id,
+        top,
+        height: room,
+        lines: [...rows, ...joins].join(''),
+        thickness: LINE_SPACES * space,
+        braces,
+      },
+    ]
   })
 }
 

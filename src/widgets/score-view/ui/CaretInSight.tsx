@@ -1,5 +1,5 @@
 import { useCanvasReveal } from '@piano/ui/music'
-import { useEffect, useRef } from 'react'
+import { useEffect, useEffectEvent, useRef } from 'react'
 import { marginOf, turnedTo, type MarkBox } from '@piano/ui/score'
 import { uprightScrollerOf } from '../model/upright-scroller'
 import { closestOf, SLOT_HOOK } from '@piano/ui/lib'
@@ -21,11 +21,13 @@ function revealUpright(band: HTMLElement, opening: boolean) {
     scroller.scrollTop += Math.min(box.bottom - foot + CLEAR, box.top - view.top)
 }
 
-export function CaretInSight({ box }: { box: MarkBox }) {
+export function CaretInSight({ box, left = false }: { box: MarkBox; left?: boolean }) {
   const reveal = useCanvasReveal()
   const place = useRef<HTMLSpanElement>(null)
+  const isLeft = useEffectEvent(() => left)
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
+      if (isLeft()) return
       const mark = place.current
       const system = closestOf(mark, SLOT_HOOK.is('sheet-system'), HTMLElement)
       const canvas = closestOf(mark, SLOT_HOOK.is('page-canvas'), HTMLElement)
@@ -44,7 +46,7 @@ export function CaretInSight({ box }: { box: MarkBox }) {
   const placed = useRef(false)
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      if (place.current) revealUpright(place.current, !placed.current)
+      if (place.current && !isLeft()) revealUpright(place.current, !placed.current)
       placed.current = true
     })
     return () => cancelAnimationFrame(frame)

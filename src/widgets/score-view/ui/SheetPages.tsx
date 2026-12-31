@@ -3,6 +3,7 @@ import { ScorePaper, ScoreText } from '@piano/ui/music'
 import { useCallback, useState, type ComponentProps, type ReactNode } from 'react'
 import { fullLayout, pageFormat, type LayoutFormat, type SheetHeader } from '@/entities/piece'
 import { DrawnHeight, SPACE_PX, useScoreLook } from '@piano/ui/score'
+import { useFramesInHand } from '@/features/edit-score'
 import { dealPages } from '../model/deal-pages'
 import { systemGap } from '../model/system-gap'
 
@@ -55,6 +56,7 @@ export function SheetPages<System extends { readonly score: Score }>({
   children: (system: System) => ReactNode
 }) {
   const page = pageFormat(layout)
+  const moveFrame = useFramesInHand((state) => state.move)
   const gap = systemGap(layout) * scale
   const [heights, setHeights] = useState<ReadonlyMap<string, number>>(new Map())
   const onDrawn = useCallback(
@@ -97,7 +99,7 @@ export function SheetPages<System extends { readonly score: Score }>({
     dividers: { sides: fullLayout(layout).systemDividers, space: scale * SPACE_PX, braced },
   }
   return desk ? (
-    <ScorePaper form="pages" {...sheets} {...desk} />
+    <ScorePaper form="pages" {...sheets} {...desk} onFrameMoved={moveFrame ?? undefined} />
   ) : (
     <ScorePaper form="printed" {...sheets} />
   )
