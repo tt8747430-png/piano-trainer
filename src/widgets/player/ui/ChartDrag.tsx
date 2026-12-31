@@ -9,6 +9,7 @@ import {
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDragWords } from '@piano/ui'
+import { ChordSymbol } from '@piano/ui/music'
 import { REDUCED_MOTION, useDragSensors, useLocale, useMediaQuery } from '@piano/ui/lib'
 import { printedChord, type Chord } from '@piano/music'
 import {
@@ -129,7 +130,9 @@ export function ChartDrag({
       {children}
       <DragOverlay dropAnimation={reduced ? null : DROP_ANIMATION}>
         {heldKey ? (
-          <ChordFace chord={heldKey} musicKey={shown.key} names={names} />
+          <div className="grid h-full place-items-center layer text-xl font-semibold">
+            <ChordSymbol symbol={printedChord(heldKey)} />
+          </div>
         ) : heldChord ? (
           <ChordFace chord={heldChord.chord} musicKey={shown.key} names={names} />
         ) : heldSection ? (
