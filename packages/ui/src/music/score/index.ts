@@ -31,6 +31,7 @@ export type { PageSetup } from './verovio/toolkit'
 export { pageGraphics } from './verovio/draw'
 export { HEAD_STEP, scoreHeight, SPACE_PX, TOP_LINE, VERSE } from './size'
 export {
+  type HeldNote,
   barsBand,
   beatsBand,
   caretLine,

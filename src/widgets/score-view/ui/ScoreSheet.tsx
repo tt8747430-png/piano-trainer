@@ -69,6 +69,16 @@ export function ScoreSheet({
     () => ({ ...NOT_AT_CARET, layer, selection: chosen.selection, marks: chosen.marks }),
     [layer, chosen.selection, chosen.marks],
   )
+  const heldElsewhere = useMemo(
+    () => ({ ...elsewhere, held: chosen.held }),
+    [elsewhere, chosen.held],
+  )
+  const chosenOn = ({ system }: SystemSheet) => {
+    if (system.bars.some((placed) => placed.index === caretBar)) return chosen
+    return chosen.held.some(({ from, to }) => from < systemEnd(system) && to > system.start)
+      ? heldElsewhere
+      : elsewhere
+  }
   const [sheetsOf] = useState(createSystemSheets)
   const across = view === 'panorama'
   const reflowed = view === 'reflow'
@@ -162,7 +172,7 @@ export function ScoreSheet({
       key={systemKey(sheet)}
       sheet={sheet}
       view={view}
-      chosen={sheet.system.bars.some((placed) => placed.index === caretBar) ? chosen : elsewhere}
+      chosen={chosenOn(sheet)}
       playhead={holds(sheet) ? playheadOn(sheet) : undefined}
       draw={holds(sheets[sheets.indexOf(sheet) - 1]) ? 'now' : 'near'}
       scale={sized}

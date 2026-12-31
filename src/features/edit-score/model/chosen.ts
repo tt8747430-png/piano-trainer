@@ -40,6 +40,9 @@ function noteTick(state: EditorState): Tick {
 export const chosenNotes = (state: EditorState): DraftNote[] =>
   state.layer === 'chords' ? [] : notesOf(state.draft, state.layer).filter(isAt(chosenSpan(state)))
 
+export const heldNotes = (state: EditorState): DraftNote[] =>
+  state.selection || state.grace || isEntering(state) ? [] : chosenNotes(state)
+
 export function chosenTick(state: EditorState): Tick {
   if (!state.selection) return state.caret
   const notes = chosenNotes(state)

@@ -45,6 +45,12 @@ const over = ({ top, bottom }: Span, space: number) => ({
   height: bottom - top + 2 * MARK.reach * space,
 })
 
+export interface HeldNote {
+  readonly midi: Midi
+  readonly from: Tick
+  readonly to: Tick
+}
+
 export interface Chosen {
   readonly staves?: readonly StaffId[] | undefined
   readonly from: Tick

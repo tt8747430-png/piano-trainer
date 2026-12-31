@@ -53,6 +53,7 @@ export {
   chosenNotes,
   chosenTick,
   fingeredAt,
+  heldNotes,
   shownValue,
   spellNotes,
   spellNotesAcross,

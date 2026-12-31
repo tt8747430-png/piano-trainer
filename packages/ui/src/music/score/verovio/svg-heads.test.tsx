@@ -47,3 +47,13 @@ it('neither lists nor chooses the notes of a cue, only the rest below them', () 
   const chosen = chosenParts(svg, { staves: ['staff1'], from: 0, to: 1 }, null)
   expect(chosen.map((each) => each.id)).toEqual(['r-staff1-0-2'])
 })
+
+it('lights every head of a held note, past the beat that was chosen', () => {
+  const note = (tick: number) =>
+    `<g class="note" id="n-treble-${tick}-1-0"><g class="notehead">${glyph('E0A4', 100)}</g></g>`
+  const svg = drawn(`<g class="staff"><g class="layer">${note(0)}${note(48)}${note(96)}</g></g>`)
+  const chosen = chosenParts(svg, { staves: ['treble'], from: 48, to: 49 }, null, {
+    tied: new Set(['n-treble-0-1-0']),
+  })
+  expect(chosen.map((each) => each.id)).toEqual(['n-treble-0-1-0', 'n-treble-48-1-0'])
+})

@@ -16,7 +16,7 @@ import { SystemOverlay } from './SystemOverlay'
 const RING_ROOM = 6
 
 function chosenOnLine(
-  { layer, caret, chordNote, grace, selection, marks }: Chosen,
+  { layer, caret, chordNote, grace, held, selection, marks }: Chosen,
   system: SystemBars,
 ): ComponentProps<typeof ScoreView>['selected'] {
   const { start } = system
@@ -45,9 +45,10 @@ function chosenOnLine(
       from: selection.from - start,
       to: selection.to - start,
     }
-  if (caret === null) return undefined
+  const tied = held.map(({ midi, from, to }) => ({ midi, from: from - start, to: to - start }))
+  if (caret === null) return tied.length > 0 ? { staff, from: 0, to: 0, held: tied } : undefined
   const at = caret - start
-  return { staff, from: at, to: at + 1, midi: chordNote ?? undefined, grace }
+  return { staff, from: at, to: at + 1, midi: chordNote ?? undefined, grace, held: tied }
 }
 
 function topInSight(element: Element): boolean {

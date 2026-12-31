@@ -48,7 +48,7 @@ export function chosenParts(
   svg: Element,
   chosen: Chosen,
   keys: ReadonlySet<string> | null,
-  grace = false,
+  { grace = false, tied }: { grace?: boolean; tied?: ReadonlySet<string> } = {},
 ): Element[] {
   const staves = chosen.staves
   const inChoice = (element: Element) => {
@@ -62,7 +62,9 @@ export function chosenParts(
     return [...graces, ...graces.flatMap(ledgersOf)]
   }
   const notes = [...svg.querySelectorAll('g.note[id^="n-"]')].filter(
-    (note) => inChoice(note) && !note.closest('g.layer.cue') && (!keys || keys.has(note.id)),
+    (note) =>
+      !note.closest('g.layer.cue') &&
+      (tied?.has(note.id) || (inChoice(note) && (!keys || keys.has(note.id)))),
   )
   const marked = new Set(notes)
   const chords = [

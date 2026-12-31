@@ -12,7 +12,7 @@ import { LABEL_BASELINE } from './label-row'
 import type { ScoreLayout } from './layout'
 import { Playhead, type ScorePlayhead } from './Playhead'
 import { ScoreMarks } from './ScoreMarks'
-import type { ScoreMark } from './selection'
+import type { HeldNote, ScoreMark } from './selection'
 import { scoreHeight } from './size'
 import { ScoreSkeleton, type SkeletonBars } from './ScoreSkeleton'
 import { useEngraving } from './engraving-count'
@@ -84,6 +84,7 @@ export function EngravedScore({
         readonly to: Tick
         readonly midi?: Midi | undefined
         readonly grace?: boolean | undefined
+        readonly held?: readonly HeldNote[] | undefined
         readonly marks?: readonly string[] | undefined
       }
     | undefined
@@ -193,6 +194,7 @@ export function EngravedScore({
   const selectedTo = selected?.to
   const selectedKey = selected?.midi
   const selectedGrace = selected?.grace === true
+  const selectedHeld = useSameWhileEqual(selected?.held)
   const selectedMark = selected?.marks?.join(' ')
   useEffect(() => {
     const element = host.current
@@ -223,6 +225,17 @@ export function EngravedScore({
               .filter((head) => head.midi === selectedKey)
               .map((head) => head.id),
           )
+    const tied = new Set(
+      (engraving.layout.heads ?? [])
+        .filter(
+          (head) =>
+            head.staff === selectedStaff &&
+            selectedHeld?.some(
+              ({ midi, from, to }) => head.midi === midi && head.tick >= from && head.tick < to,
+            ),
+        )
+        .map((head) => head.id),
+    )
     const marked = chosenParts(
       element,
       {
@@ -231,7 +244,7 @@ export function EngravedScore({
         to: selectedTo,
       },
       keys,
-      selectedGrace,
+      { grace: selectedGrace, tied },
     )
     for (const each of marked) each.classList.add('note-chosen')
     return () => {
@@ -245,6 +258,7 @@ export function EngravedScore({
     selectedTo,
     selectedKey,
     selectedGrace,
+    selectedHeld,
     selectedMark,
   ])
 
