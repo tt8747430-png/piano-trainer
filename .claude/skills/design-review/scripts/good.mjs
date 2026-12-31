@@ -18,7 +18,10 @@ for (const size of sizesFrom(process.env.SIZES ?? 'quick')) {
     await clearOnboarding(page)
     await settle(page)
     const found = await page.evaluate(`(${measure})()`)
-    console.log(`${size.alias} ${route}: ${found.length === 0 ? 'good' : ''}`)
+    const title = await page.evaluate(
+      () => document.querySelector('h1, h2')?.textContent ?? document.title,
+    )
+    console.log(`${size.alias} ${route} [${title}]: ${found.length === 0 ? 'good' : ''}`)
     for (const line of found) console.log(`  ${line}`)
   }
   await context.close()
