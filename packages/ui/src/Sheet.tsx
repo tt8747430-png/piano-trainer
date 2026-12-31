@@ -327,6 +327,8 @@ function SheetFrame({
   )
 }
 
+const SHEET_POPUP = '[data-slot=drawer-popup], [data-slot=popover-content]'
+
 function SheetContent({
   title,
   description,
@@ -348,13 +350,12 @@ function SheetContent({
   const { style: floating, drag } = useFloatingPanel(win)
   const firstField = use(FirstFocus)
   const head = useRef<HTMLDivElement>(null)
-  const fieldOrSheet = () => {
-    const field = (initialFocus ?? firstField)()
-    return field === true
-      ? (closestOf(head.current, '[data-slot=drawer-popup]', HTMLElement) ?? true)
-      : field
-  }
   const popped = use(PoppedContext)
+  const fieldOrSheet = (opened?: string) => {
+    const field = (initialFocus ?? firstField)()
+    if (field !== true || (popped && opened === 'keyboard')) return field
+    return closestOf(head.current, SHEET_POPUP, HTMLElement) ?? true
+  }
   const floor = use(LayerFloor)
   const pageScroll = usePageScroll(back ? title : null, popped ? holdTallestPopped : undefined)
   const foot = floor > 0 ? `calc(${floor}px + env(safe-area-inset-bottom))` : undefined
@@ -375,7 +376,7 @@ function SheetContent({
           popped.width ?? 'w-95',
         )}
       >
-        <div className="flex min-w-0 items-center gap-2">
+        <div ref={head} className="flex min-w-0 items-center gap-2">
           {back ? <Button {...wayBack} /> : null}
           <div className="flex min-w-0 flex-col gap-1">
             <h2 className="part-title break-words">{heading ?? title}</h2>

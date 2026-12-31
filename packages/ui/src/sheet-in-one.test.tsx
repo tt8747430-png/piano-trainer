@@ -73,3 +73,20 @@ it('stays open when its button is pressed twice in a row', async () => {
   await userEvent.click(button)
   await expect.element(page.getByRole('dialog')).not.toBeInTheDocument()
 })
+
+it('takes the focus itself when a mouse opens it, and gives it to its field from the keys', async () => {
+  await page.viewport(1280, 800)
+  await render(
+    <Sheet laptop="popover" title="Tempo" button={<button>80</button>}>
+      <input aria-label="Speed" />
+    </Sheet>,
+  )
+  const button = page.getByRole('button', { name: '80' })
+  await button.click()
+  await expect.element(page.getByRole('dialog')).toHaveFocus()
+  await userEvent.keyboard('{Escape}')
+  await expect.element(page.getByRole('dialog')).not.toBeInTheDocument()
+  button.element().focus()
+  await userEvent.keyboard('{Enter}')
+  await expect.element(page.getByRole('textbox', { name: 'Speed' })).toHaveFocus()
+})

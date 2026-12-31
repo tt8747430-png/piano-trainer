@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [pop-focus] opening Playback options with the mouse selects the Speed number and rings it: a menu opened by pointer should not start in a text field
 - [x] [crit-F15] P2: new account's Profile is a page of zeros; badges and achievements are two systems
 - [x] [crit-F5] P2: progression page: chord-tone and function colours clash (green 5th over green V)
 - [x] [crit-F14] P2: Chords: Play and Hands belong in the header
