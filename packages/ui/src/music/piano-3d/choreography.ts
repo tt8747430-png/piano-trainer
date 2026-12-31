@@ -109,10 +109,15 @@ export function choreograph(notes: readonly PerformanceNote[]): Choreography {
   const fingers = noteFingers(notes)
   const rh = partOf('rh', notes, fingers)
   const lh = partOf('lh', notes, fingers)
-  return { rh, lh, apart: rh && lh ? widestApart(rh, lh) : 0 }
+  const others = notes.filter((note) => note.hand === 'staff' && !note.silent)
+  return { rh, lh, apart: widestApart([rh, lh], others) }
 }
 
-function widestApart(rh: HandPart, lh: HandPart): number {
+function widestApart(
+  hands: readonly (HandPart | null)[],
+  others: readonly PerformanceNote[],
+): number {
+  const parts = hands.filter((part) => part !== null)
   const standing = (part: HandPart, tick: number) =>
     part.places[
       Math.max(
@@ -120,10 +125,15 @@ function widestApart(rh: HandPart, lh: HandPart): number {
         lastAtOrBefore(part.places, (place) => place.tick, tick),
       )
     ]?.x ?? 0
-  let widest = 0
-  for (const { tick } of [...rh.places, ...lh.places])
-    widest = Math.max(widest, standing(rh, tick) - standing(lh, tick))
-  return widest
+  const widest = (tick: Tick, at: readonly number[] = []) => {
+    const all = [...parts.map((part) => standing(part, tick)), ...at]
+    return Math.max(...all) - Math.min(...all)
+  }
+  return Math.max(
+    0,
+    ...parts.flatMap(({ places }) => places.map(({ tick }) => widest(tick))),
+    ...others.map((note) => widest(note.startTick, [keyX(note.midi)])),
+  )
 }
 
 interface FingerAt extends FingerAim {

@@ -171,6 +171,27 @@ describe('hands that stand on marked keys', () => {
     expect(standsOf(scale, 'lh')).toEqual([])
   })
 
+  it('count a melody on a staff of its own, over the hands', () => {
+    const played = (
+      key: number,
+      hand: PerformanceNote['hand'],
+      finger: 1 | 5,
+    ): PerformanceNote => ({
+      midi: midi(key),
+      spelled: note('C'),
+      hand,
+      startTick: 0,
+      durationTicks: 960,
+      velocity: 80,
+      finger,
+    })
+    const hands = [played(36, 'lh', 5), played(55, 'rh', 1)]
+    const { apart } = choreograph(hands)
+    expect(choreograph([...hands, played(79, 'staff', 1)]).apart).toBeGreaterThan(apart)
+    expect(choreograph([...hands, { ...played(79, 'staff', 1), silent: true }]).apart).toBe(apart)
+    expect(choreograph([...hands, played(50, 'staff', 1)]).apart).toBe(apart)
+  })
+
   it('are as far apart as their keys, and not at all when only one stands', () => {
     const lh = [{ key: midi(36), finger: 5 }] as const
     const near = standsApart({ lh, rh: [{ key: midi(60), finger: 1 }] })

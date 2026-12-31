@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { midi } from '@piano/music'
-import { frame, keysHeight, litMiddle, roomAbove } from './camera'
-import { keyX } from './keys'
+import { frame, inSight, keysHeight, litPlaces, middleOf, roomAbove } from './camera'
+import { KEY, keyX } from './keys'
 
 const FOUR_OCTAVES = { from: midi(36), to: midi(84) }
 const ONE_OCTAVE = { from: midi(60), to: midi(72) }
@@ -35,6 +35,17 @@ it.each([
   ['a chosen key while it sounds', { selected: new Set([midi(71)]), down: new Set([midi(71)]) }],
 ])('stands over %s', (_, states) => {
   const framing = frame({ width: 402, height: 170 }, FOUR_OCTAVES, 0, 'seat')
-  expect(litMiddle(states, framing)).toBeCloseTo(keyX(midi(71)))
-  expect(litMiddle({}, framing)).toBe(framing.x)
+  expect(middleOf(litPlaces(states), framing)).toBeCloseTo(keyX(midi(71)))
+  expect(middleOf(litPlaces({}), framing)).toBe(framing.x)
+})
+
+it('moves just far enough to take in what sounds, and stands over its middle when not all of it fits', () => {
+  const framing = frame({ width: 402, height: 170 }, FOUR_OCTAVES, 0, 'seat')
+  const x = keyX(midi(48))
+  const near = keyX(midi(48)) + framing.across / 2
+  const moved = inSight(framing, x, [x, near])
+  expect(moved).toBeGreaterThan(x)
+  expect(near).toBeLessThan(moved + framing.across / 2 - KEY.width)
+  expect(inSight(framing, x, [x, x + KEY.width])).toBe(x)
+  expect(inSight(framing, x, [x, x + 2 * framing.across])).toBeCloseTo(x + framing.across)
 })

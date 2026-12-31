@@ -138,16 +138,22 @@ export function keysHeight(
 export const followed = (framing: Framing, x: number): number =>
   framing.follow ? Math.min(framing.follow.to, Math.max(framing.follow.from, x)) : framing.x
 
-export function inSight(framing: Framing, x: number, key: Midi): number {
+export function inSight(framing: Framing, x: number, places: readonly number[]): number {
   const reach = Math.max(0, framing.across / 2 - VIEW.beside)
-  return Math.min(keyX(key) + reach, Math.max(keyX(key) - reach, x))
+  const from = Math.max(...places) - reach
+  const to = Math.min(...places) + reach
+  return from > to ? (from + to) / 2 : Math.min(to, Math.max(from, x))
 }
 
 const litKeys = ({ marks, selected, wrong, down }: KeyStates): ReadonlySet<Midi> =>
   new Set([...(marks?.keys() ?? []), ...(selected ?? []), ...(wrong ?? []), ...(down ?? [])])
 
+export const handEdges = (x: number): readonly number[] => [
+  x - (VIEW.hand - VIEW.beside),
+  x + (VIEW.hand - VIEW.beside),
+]
+
 export const middleOf = (places: readonly number[], framing: Framing): number =>
   places.length === 0 ? framing.x : places.reduce((sum, x) => sum + x, 0) / places.length
 
-export const litMiddle = (states: KeyStates, framing: Framing): number =>
-  middleOf([...litKeys(states)].map(keyX), framing)
+export const litPlaces = (states: KeyStates): readonly number[] => [...litKeys(states)].map(keyX)

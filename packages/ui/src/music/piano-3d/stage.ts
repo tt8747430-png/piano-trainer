@@ -24,7 +24,17 @@ import type { CameraAngle } from '../../lib/keyboard-choices'
 import { isRinged, keyFill, type KeyFill, type KeyStates } from '../piano-keyboard/key-look'
 import { PIANO_LAYOUT } from '../keyboard-layout'
 import { inkOn, KEY_PAINT, KEY_RING } from '../piano-keyboard/key-paint'
-import { followed, frame, inSight, litMiddle, middleOf, PITCH, VIEW, type Framing } from './camera'
+import {
+  followed,
+  frame,
+  handEdges,
+  inSight,
+  litPlaces,
+  middleOf,
+  PITCH,
+  VIEW,
+  type Framing,
+} from './camera'
 import { KEY, keyUnder, keyX } from './keys'
 import {
   handPose,
@@ -390,9 +400,12 @@ export function createStage(
       }
     }
     keyboard.commit()
-    const middle = centres.length > 0 ? middleOf(centres, framing) : litMiddle(states, framing)
-    const wanted = followed(framing, middle)
-    const toX = now.focused === null ? wanted : inSight(framing, wanted, now.focused)
+    const lit = litPlaces(states)
+    const middle = middleOf(centres.length > 0 ? centres : lit, framing)
+    const toLit = lit.length > 0 ? inSight(framing, middle, lit) : middle
+    const toHands = centres.length > 0 ? inSight(framing, toLit, centres.flatMap(handEdges)) : toLit
+    const wanted = followed(framing, toHands)
+    const toX = now.focused === null ? wanted : inSight(framing, wanted, [keyX(now.focused)])
     cameraX = approach(cameraX, toX, eased(dt, EASE.camera))
     const toTilt = PITCH[now.angle]
     const kTilt = eased(dt, EASE.tilt)
