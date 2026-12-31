@@ -1299,12 +1299,15 @@
   margin: 0;
 }
 @media print {
+  :root:root {
+    color-scheme: light;
+  }
+  :root,
+  body {
+    background: none !important;
+  }
   body:has(> [data-slot='song-print']) > :not([data-slot='song-print']) {
     display: none !important;
-  }
-  html:has(> body > [data-slot='song-print']),
-  body:has(> [data-slot='song-print']) {
-    background: none;
   }
   [data-slot='button'],
   :has(> [data-slot='button']:only-child) {
