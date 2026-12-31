@@ -24,17 +24,28 @@ export function chosenSpan(state: EditorState): Where {
       state.selection.keep,
     )
   if (state.selection) return selectionSpan(state.selection)
-  if (state.chordNote !== null) return { at: state.caret, key: state.chordNote }
-  return state.caret
+  const at = noteTick(state)
+  return state.chordNote === null ? at : { at, key: state.chordNote }
+}
+
+function noteTick(state: EditorState): Tick {
+  const { layer, caret } = state
+  if (layer === 'chords' || isEntering(state)) return caret
+  const sounding = notesOf(state.draft, layer).filter(
+    (n) => n.startTick <= caret && caret < n.startTick + n.durationTicks,
+  )
+  return sounding.length > 0 ? Math.max(...sounding.map((n) => n.startTick)) : caret
 }
 
 export const chosenNotes = (state: EditorState): DraftNote[] =>
   state.layer === 'chords' ? [] : notesOf(state.draft, state.layer).filter(isAt(chosenSpan(state)))
 
 export function chosenTick(state: EditorState): Tick {
+  if (!state.selection) return state.caret
   const notes = chosenNotes(state)
-  if (notes.length > 0) return Math.min(...notes.map((n) => n.startTick))
-  return state.selection ? selectionSpan(state.selection).from : state.caret
+  return notes.length > 0
+    ? Math.min(...notes.map((n) => n.startTick))
+    : selectionSpan(state.selection).from
 }
 
 export function spellSpan(state: EditorState): Where {
