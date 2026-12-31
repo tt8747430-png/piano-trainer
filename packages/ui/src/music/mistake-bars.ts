@@ -1,22 +1,33 @@
 import type { VerdictMark } from './verdict-shape'
 
 export type RunStep = 'clean' | 'slip' | 'pause'
-export type ShownStep = RunStep | 'unplayed'
+export type ShownStep = RunStep | 'missed' | 'unplayed'
 
 export const STEP_VERDICT = {
   clean: 'right',
   slip: 'wrong',
+  missed: 'missed',
   pause: 'unsure',
   unplayed: 'unplayed',
 } as const satisfies Record<ShownStep, VerdictMark>
 
+export interface BarsWithoutNotes {
+  readonly unplayed?: readonly number[]
+  readonly missed?: readonly number[]
+}
+
 export const shownSteps = (
   steps: readonly RunStep[],
-  unplayed: readonly number[] = [],
-): readonly ShownStep[] => steps.map((step, bar) => (unplayed.includes(bar) ? 'unplayed' : step))
+  { unplayed = [], missed = [] }: BarsWithoutNotes = {},
+): readonly ShownStep[] =>
+  steps.map((step, bar) =>
+    unplayed.includes(bar) ? 'unplayed' : missed.includes(bar) ? 'missed' : step,
+  )
+
+export const isMistake = (step: ShownStep): boolean => step === 'slip' || step === 'missed'
 
 export function mistakeBars(steps: readonly ShownStep[]): { first: number; last: number } | null {
-  const slips = steps.flatMap((step, bar) => (step === 'slip' ? [bar] : []))
+  const slips = steps.flatMap((step, bar) => (isMistake(step) ? [bar] : []))
   const first = slips[0]
   const last = slips.at(-1)
   return first === undefined || last === undefined ? null : { first, last }

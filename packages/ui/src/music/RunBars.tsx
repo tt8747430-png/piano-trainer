@@ -1,7 +1,7 @@
 import { Repeat } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { printedBarNumber } from '@piano/music'
-import { playedGroups, STEP_VERDICT, type ShownStep } from './mistake-bars'
+import { isMistake, playedGroups, STEP_VERDICT, type ShownStep } from './mistake-bars'
 import { VERDICT_INK, VERDICT_SHAPE } from './verdict-shape'
 
 interface Bars {
@@ -37,7 +37,7 @@ export function RunBars({
             title={t('run.loopBars', { bars })}
             aria-label={t('run.barsSaid', {
               bars,
-              slips: group.steps.filter((step) => step === 'slip').length,
+              slips: group.steps.filter(isMistake).length,
               pauses: group.steps.filter((step) => step === 'pause').length,
             })}
             onClick={() => onLoop({ first: group.first, last: end })}

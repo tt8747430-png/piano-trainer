@@ -25,11 +25,13 @@ export function jamRun(
 ): PlayedResult {
   const chords = bars.map((bar) => bar.asked ?? bar.played)
   const steps = bars.map((bar): RunStep => (isRight(bar.mark) ? 'clean' : 'slip'))
+  const missed = bars.flatMap((bar, at) => (bar.mark === 'missed' ? [at] : []))
   return {
     title,
     href,
     tempo: setup.tempo,
     steps,
+    ...(missed.length > 0 ? { missed } : {}),
     chords: chords.every((chord) => chord !== null) ? chords.map(staffNotes) : [],
     accuracy: jamTally(bars).accuracy,
   }

@@ -54,6 +54,7 @@ export interface PlayedRun {
   readonly tempo: number
   readonly steps: readonly RunStep[]
   readonly unplayed?: readonly number[]
+  readonly missed?: readonly number[]
   readonly chords: readonly (readonly StaffStep[])[]
   readonly accuracy: number
   readonly rhythm?: PlayedRhythm

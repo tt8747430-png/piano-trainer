@@ -221,7 +221,8 @@ function practiceRun(value: unknown): PracticeRun | undefined {
   if (typeof at !== 'string' || Number.isNaN(Date.parse(at))) return undefined
   const id = `${key}@${at}`
   if (saved.kind === 'played') {
-    const { title, href, tempo, steps, unplayed, chords, rhythm } = savedObject<PlayedRun>(value)
+    const { title, href, tempo, steps, unplayed, missed, chords, rhythm } =
+      savedObject<PlayedRun>(value)
     if (typeof title !== 'string' || typeof href !== 'string' || !href.startsWith('/'))
       return undefined
     if (!isTempo(tempo) || !Array.isArray(steps) || steps.length < 1 || !steps.every(isRunStep))
@@ -237,6 +238,7 @@ function practiceRun(value: unknown): PracticeRun | undefined {
       tempo,
       steps,
       ...(Array.isArray(unplayed) && unplayed.every(isCount) ? { unplayed } : {}),
+      ...(Array.isArray(missed) && missed.every(isCount) ? { missed } : {}),
       chords,
       accuracy,
       ...(timed ? { rhythm: timed } : {}),

@@ -2,7 +2,14 @@ import type { ComponentProps, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { StaffStep } from '@piano/music'
 import { Button } from '../Button'
-import { playedGroups, mistakeBars, shownSteps, STEP_VERDICT, type RunStep } from './mistake-bars'
+import {
+  isMistake,
+  playedGroups,
+  mistakeBars,
+  shownSteps,
+  STEP_VERDICT,
+  type RunStep,
+} from './mistake-bars'
 import { RunBars } from './RunBars'
 import { RunStaves } from './RunStaves'
 import type { RunFigure, RunSummary } from './RunSummary'
@@ -22,6 +29,7 @@ interface RunShown {
   readonly accuracy: number
   readonly steps: readonly RunStep[]
   readonly unplayed?: readonly number[]
+  readonly missed?: readonly number[]
   readonly chords: readonly (readonly StaffStep[])[]
   readonly rhythm?: RunRhythm
 }
@@ -83,10 +91,10 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
     tempoNow = run.tempo,
     foot,
   }) => {
-    const steps = shownSteps(run.steps, run.unplayed)
+    const steps = shownSteps(run.steps, run)
     const played = steps.filter((step) => step !== 'unplayed')
     const bars = played.length
-    const right = played.filter((step) => step !== 'slip').length
+    const right = played.filter((step) => !isMistake(step)).length
     const pauses = played.filter((step) => step === 'pause').length
     const perfect = run.accuracy === 100
     const mistakes = jam ? null : mistakeBars(steps)
@@ -98,6 +106,7 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
     const signs = [
       ['clean', 'clean'],
       ['slip', run.rhythm ? 'missedOrOut' : 'slip'],
+      ['missed', 'missed'],
       ['pause', 'pause'],
       ['unplayed', 'unplayed'],
     ] as const

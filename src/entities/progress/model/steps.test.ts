@@ -162,9 +162,9 @@ describe('the progress store’s steps', () => {
     expect(old).toMatchObject({ kind: 'played', accuracy: 75 })
     expect(old).not.toHaveProperty('rhythm')
     const [timed] = opened(
-      savedAt(PROGRESS_VERSION, { ...VERSION_14, history: [{ ...played, rhythm }] }),
+      savedAt(PROGRESS_VERSION, { ...VERSION_14, history: [{ ...played, missed: [1], rhythm }] }),
     ).getState().history
-    expect(timed).toMatchObject({ rhythm })
+    expect(timed).toMatchObject({ missed: [1], rhythm })
     const [odd] = opened(
       savedAt(PROGRESS_VERSION, {
         ...VERSION_14,
