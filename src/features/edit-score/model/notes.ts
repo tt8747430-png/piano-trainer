@@ -312,12 +312,14 @@ export function writeNotes(
   const grown = reaching(draft, at + ticks - 1)
   const end = Math.min(at + ticks, totalTicks(grown))
   const played = [...new Set(keys)]
+  const lyrics = notesAt(grown, layer, at).find((n) => n.lyrics)?.lyrics
   const { draft: room, marks } = cleared(grown, layer, at, end)
   const written: DraftNote[] = played.map((key, place) => ({
     ...spelledIn(grown, key, at),
     startTick: at,
     durationTicks: end - at,
     ...(marks && place === 0 ? { marks } : {}),
+    ...(lyrics && place === 0 ? { lyrics } : {}),
   }))
   return { draft: withNotes(room, layer, [...notesOf(room, layer), ...written]), end }
 }

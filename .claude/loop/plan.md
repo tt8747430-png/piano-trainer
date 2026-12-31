@@ -10,14 +10,16 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: The owner's big ask of 2026-12-30, 23:02 (verbatim below)
-- Reached: text-part-format: letters done and committed; next picture frames and frames dragged with the mouse
+- Reached: text-part-format done; next unseen-states, jam-missed
 - Checklist: Recover, space, polish the whole app
-- Steps: Recover every forgotten ask (96%); Fix the spacing everywhere (50%); Make components consistent (0%); Check interactions and motion (0%); Reduce and correct the colours (0%); Settle type, hierarchy and words (0%); Critique and audit again (0%); Show the results, then loop on (0%)
+- Steps: Recover every forgotten ask (97%); Fix the spacing everywhere (50%); Make components consistent (0%); Check interactions and motion (0%); Reduce and correct the colours (0%); Settle type, hierarchy and words (0%); Critique and audit again (0%); Show the results, then loop on (0%)
 
 ## The owner's asks, verbatim (open)
 
 - (2026-12-31) "if needed you can use the browser extension"
 - (2026-12-31) "and also check that the palete is like the doricos and has all its features"
+- 2026-12-31: "can you run the impeccable skills with the instructions i gave you? just answer my question" (answered in chat: yes, in the order of step 7; not started yet for this plan, no starting scores saved)
+- 2026-12-31: "what were my forgotten" (answered in chat: the list of forgotten asks, finished, open and the owner's to decide)
 
 - **2026-12-30, 23:02, the plan in hand** (screenshots: `piano-data/example-data/owner-feedback/2026-12-30/`), verbatim:
 
@@ -317,7 +319,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 - [ ] [frame-pictures] OWNER TO DECIDE: pictures on a page (Dorico's graphics frames). They need file storage for learners' pictures, and pictures in public songs would be public. Recommendation: a private Supabase bucket per learner, pictures left out of public songs at first.
 - [ ] [asks-c-ask] (for the owner) Magnetic Layout: Verovio cannot switch placement off. "Dotted notes traces" (28 Dec 19:10): the dotted key, or the dotted staff lines behind the palette's signs? Should two movements share music?
-- [ ] [unseen-states] Parked 2026-12-30: Edit profile is done; still to see: the admin song editor failing offline, the editor's save line while the account loads, an exported comments file
 
 - [ ] [review-1-37] The owner's to answer: should Notice get an orange "warning" look (the spec rules it, nothing uses it), or does the ruling go?
 - [ ] [explore-key] (for the owner) The published "Fantaisie-Impromptu in C♯ Minor" still says E major: it was published on 2026-11-01, before imports read the key from the title (c9ab95c51). Publishing it again from a fresh import corrects it; the public row is not changed without the owner's word
