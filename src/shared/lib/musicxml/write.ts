@@ -1038,7 +1038,8 @@ class PartWriter {
     const hidden = this.part.staves
       .flatMap((staff) => {
         const now = hides(measure, staff)
-        return now === (before !== undefined && hides(before, staff))
+        const comes = !before && this.score.extras?.includes(staff) === true
+        return !comes && now === (before !== undefined && hides(before, staff))
           ? []
           : [
               tag('staff-details', {

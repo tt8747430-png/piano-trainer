@@ -75,3 +75,13 @@ it('hides an extra piano staff where it is empty in a MuseScore file, and reads 
     ],
   })
 })
+
+it('keeps an extra piano staff that shows in every bar', () => {
+  const [above] = PRELUDE.staves ?? []
+  if (!above) throw new Error('the prelude has an extra staff')
+  const extra = { hand: 'rh', side: 'above', bars: [{ first: 0, last: 3 }] } as const
+  const whole: PieceMusic = { ...PRELUDE, staves: [{ ...above, extra }] }
+  const again = read(musicXmlOf(whole, NAMES))
+  expect(again.hands).toEqual(kept.hands)
+  expect(again.staves).toMatchObject([{ extra, notes: [[84, 40320]] }])
+})
