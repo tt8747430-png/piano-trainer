@@ -922,7 +922,7 @@
     "tile": "Chord",
     "box_one": "{{chord}}, {{count}} beat",
     "box_other": "{{chord}}, {{count}} beats",
-    "boxHint": "Drag to move, click twice to edit",
+    "boxHint": "Drag to move, double-click to edit",
     "unread": "“{{text}}” isn’t a chord",
     "deleted": "{{chord}} deleted",
     "chord": {
