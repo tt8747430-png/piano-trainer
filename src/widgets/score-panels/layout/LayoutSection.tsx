@@ -42,13 +42,12 @@ export function LayoutChoices({ of }: { of: readonly ChoiceId[] }) {
   return of.map((id) => {
     const { look, label, value, options } = choices[id]
     const choose = (chosen: string) => options.find((each) => each.value === chosen)?.choose()
+    const shared = { label, value, options, onChange: choose }
+    if (look === 'rows') return <Choice key={id} look="rows" {...shared} />
     return look === 'field' ? (
-      <Choice key={id} field label={label} value={value} options={options} onChange={choose} />
+      <Choice key={id} field {...shared} />
     ) : (
-      <div key={id} className="contents">
-        {look === 'titledRows' ? <span>{label}</span> : null}
-        <Choice look="rows" label={label} value={value} options={options} onChange={choose} />
-      </div>
+      <Choice key={id} field look="rows" {...shared} />
     )
   })
 }
