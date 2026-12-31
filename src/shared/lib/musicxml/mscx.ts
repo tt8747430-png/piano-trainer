@@ -905,6 +905,7 @@ function partXml(part: XmlElement, staves: readonly XmlElement[], id: string): s
     const length = barLength ?? time
 
     let barFermata = false
+    let voiceBefore = false
     staves.forEach((staff, staffIndex) => {
       const measure = measuresOf(staff)[bar]
       if (!measure) return
@@ -928,8 +929,8 @@ function partXml(part: XmlElement, staves: readonly XmlElement[], id: string): s
           },
         })
         if (events.length === 0) return
-        if (music.some((xml) => xml.startsWith('<note')))
-          music.push(tag('backup', {}, text('duration', divisionsOf(length))))
+        if (voiceBefore) music.push(tag('backup', {}, text('duration', divisionsOf(length))))
+        voiceBefore = true
         let at = ZERO
         for (const event of events) {
           if (less(at, event.at))

@@ -72,3 +72,12 @@ it('writes a suspension as two figures joined by an extend line', () => {
   const mscx = musicXmlToMscx(xml).replace(/\s*\n\s*/g, '')
   expect(mscx).toContain('<digit>4</digit><continuationLine>2</continuationLine>')
 })
+
+it('keeps the left hand under a figure in an empty bar through a MuseScore file', () => {
+  const names = { title: 'Bass', headings: [], staffNames: [], piano: 'Piano' }
+  const { staves: _staves, leadSheet: _leadSheet, ...song } = figured('C')
+  const piano: PieceMusic = { ...song, hands: { rh: 'r/4@1[fb:6]', lh: 'C3/4' } }
+  const again = readMusicXml(mscxToMusicXml(musicXmlToMscx(musicXmlOf(piano, names))))
+  expect(again.bars.map((bar) => bar.ticks)).toEqual([4 * TICKS_PER_BEAT])
+  expect(again.notes.map((n) => n.startTick)).toEqual([0])
+})
