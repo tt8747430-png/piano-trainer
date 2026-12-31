@@ -16,7 +16,7 @@ import { useFileImport } from './use-song-import'
 await allLocalesReady()
 
 function Importing() {
-  const songImport = useFileImport('song', () => () => undefined)
+  const songImport = useFileImport('song', () => ({ song: undefined, open: () => undefined }))
   return (
     <>
       <button onClick={songImport.choose}>Import a song</button>

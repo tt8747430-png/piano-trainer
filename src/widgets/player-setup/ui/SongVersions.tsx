@@ -40,8 +40,12 @@ export function SongVersions({
   const { rows, list, opens, nameOf } = useSongVersions(piece)
   const fromFile = useFileImport('version', (song) => {
     const id = addMusicVersion(pieces, piece.id, song.title, song.music)
-    if (!id) return () => undefined
-    return () => onOpen({ id, saved: { id, name: song.title, params: {} }, harmony: null })
+    return {
+      song: piece,
+      open: () => {
+        if (id) onOpen({ id, saved: { id, name: song.title, params: {} }, harmony: null })
+      },
+    }
   })
   const open = (id: string) => {
     const saved = list.find((each) => each.id === id)

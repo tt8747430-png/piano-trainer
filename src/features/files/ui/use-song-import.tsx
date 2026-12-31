@@ -1,6 +1,12 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useRef, useState, type ReactNode } from 'react'
-import { flowCasts, type PieceId, type SharedSong } from '@/entities/piece'
+import {
+  flowCasts,
+  useSongsRepository,
+  type Entry,
+  type PieceId,
+  type SharedSong,
+} from '@/entities/piece'
 import { createVisitState } from '@/shared/lib'
 import { LAPTOP, useFileChooser, useHeldWhile, useMediaQuery, useReportError } from '@piano/ui/lib'
 import { readSongFiles, songOfSources, SONG_FILE_TYPES } from '../model/read-song-files'
@@ -25,23 +31,32 @@ interface FileImport {
   readonly view: ReactNode
 }
 
+interface Landed {
+  readonly song: Entry | undefined
+  readonly open: () => void
+}
+
 export function useSongImport(keep: (song: SharedSong) => PieceId | null): FileImport {
   const navigate = useNavigate()
+  const songs = useSongsRepository()
   return useFileImport('song', (song) => {
     const id = keep(song)
-    return () => {
-      if (id !== null) void navigate({ to: '/songs/$pieceId', params: { pieceId: id } })
+    return {
+      song: id === null ? undefined : songs.item(id),
+      open: () => {
+        if (id !== null) void navigate({ to: '/songs/$pieceId', params: { pieceId: id } })
+      },
     }
   })
 }
 
 export function useFileImport(
   into: 'song' | 'version',
-  land: (song: SharedSong) => () => void,
+  land: (song: SharedSong) => Landed,
 ): FileImport {
   const report = useReportError()
   const [state, setState] = useState<ImportState>({ kind: 'idle' })
-  const [made, setMade] = useState<{ readonly open: () => void } | null>(null)
+  const [made, setMade] = useState<Landed | null>(null)
   const [pasting, setPasting] = usePasting(into, NOT_PASTING)
   const laptop = useHeldWhile(pasting.open, useMediaQuery(LAPTOP))
   const reading = useRef(0)
@@ -76,9 +91,11 @@ export function useFileImport(
       setState({ kind: 'failed', name: read.file ?? name, problem: read.problem })
       return
     }
-    setMade({ open: land(read.song) })
+    const landed = land(read.song)
+    setMade(landed)
     setState({
       kind: 'done',
+      song: landed.song,
       title: read.song.title,
       movements: flowCasts(read.song.music).length,
       leftOut: read.leftOut,
@@ -141,7 +158,7 @@ export function useFileImport(
         }}
         onClose={() => setPasting((now) => ({ ...now, open: false }))}
         onCreate={({ song }) => {
-          const open = land(song)
+          const { open } = land(song)
           setPasting(NOT_PASTING)
           open()
         }}

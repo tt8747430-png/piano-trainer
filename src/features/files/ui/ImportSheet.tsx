@@ -2,6 +2,8 @@ import { PIANO, midi } from '@piano/music'
 import { ItemPicture, PAGE_TILES, usePitchName } from '@piano/ui/music'
 import { Clipboard, FileUp, TriangleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { PieceCover } from '@/entities/library'
+import type { Entry } from '@/entities/piece'
 import type { NamedPart } from '@/shared/lib/musicxml'
 import { Group, Choice, Row, Stepper, Dialog, StatusMessage } from '@piano/ui'
 import { Spinner } from '@piano/ui/primitives/spinner'
@@ -28,6 +30,7 @@ export type ImportState =
     } & ScoreSources)
   | {
       readonly kind: 'done'
+      readonly song: Entry | undefined
       readonly title: string
       readonly movements: number
       readonly leftOut: LeftCounts
@@ -127,7 +130,7 @@ export function ImportSheet({
       ) : state.kind === 'done' ? (
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-4">
-            <ItemPicture picture={{ kind: 'icon', ...PAGE_TILES.song }} size="row" />
+            {state.song ? <PieceCover entry={state.song} size="row" /> : null}
             <span className="flex min-w-0 flex-col">
               <span className="text-lg font-semibold text-balance break-words">{state.title}</span>
               {state.movements > 1 ? (
