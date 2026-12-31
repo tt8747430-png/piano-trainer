@@ -1,4 +1,4 @@
-import { CHORD_PRINT, type ChordPrint } from '@piano/music'
+import { CHORD_PRINT, type ChordPrint, type TempoLook } from '@piano/music'
 import {
   NOTATION_STYLE,
   type Moves,
@@ -16,7 +16,7 @@ export interface ScoreLook {
   readonly text: StyleLayers
   readonly chordPrint: ChordPrint
   readonly chordPlace: 'above' | 'between'
-  readonly tempo: 'mark' | 'approx' | 'words'
+  readonly tempo: TempoLook
   readonly barNumbers: BarNumberLook
   readonly moves: Moves
   readonly ranges: NoteRanges

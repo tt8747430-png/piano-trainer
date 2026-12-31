@@ -3,7 +3,10 @@ import { cn } from '../../lib/cn'
 import {
   beatUnit,
   printedParts,
+  aroundTempo,
+  tempoFlagsOf,
   tempoRange,
+  type TempoLook,
   type ChordLook,
   type Meter,
   type TempoUnit,
@@ -62,6 +65,7 @@ function partsOf(
     tempoText,
     tempoTo,
     look,
+    hiddenShown,
     print,
   }: {
     headings: readonly string[]
@@ -69,13 +73,15 @@ function partsOf(
     tempoUnit: TempoUnit | undefined
     tempoText: string | undefined
     tempoTo: number | undefined
-    look: 'mark' | 'approx' | 'words'
+    look: TempoLook
+    hiddenShown: boolean
     print: PrintLabel
   },
 ): { readonly key: string; readonly node: ReactNode }[] {
   const { section, tempo } = label
   const name = section === undefined ? '' : (headings[section] ?? '')
   const unit = tempoUnit ?? beatUnit(meter)
+  const { before, after } = aroundTempo(tempoFlagsOf(look))
   return [
     ...(section === undefined || name === ''
       ? []
@@ -85,21 +91,27 @@ function partsOf(
             node: <b>{print({ kind: 'section', section, name }, name)}</b>,
           },
         ]),
-    ...(tempo === undefined
+    ...(tempo === undefined || (look === 'hidden' && !hiddenShown)
       ? []
       : [
           {
             key: 'tempo',
             node: print(
               { kind: 'tempo', tempo },
-              <span className="font-(family-name:--tempo-font) text-[calc(1em*var(--tempo-scale,1))]">
+              <span
+                className={cn(
+                  'font-(family-name:--tempo-font) text-[calc(1em*var(--tempo-scale,1))]',
+                  look === 'hidden' && 'text-muted-foreground opacity-60',
+                )}
+              >
                 {look === 'words' && tempoText ? (
                   <b>{tempoText}</b>
                 ) : (
                   <>
                     {tempoText ? <b>{tempoText} </b> : null}
-                    {look === 'approx' ? 'c. ' : ''}
+                    {before}
                     <MusicSign sign={{ note: unit }} /> = {tempoRange(tempo, tempoTo, unit, meter)}
+                    {after}
                   </>
                 )}
               </span>,
@@ -177,7 +189,16 @@ export function LabelRow({
   const said = layout.measures.map((measure, index) => {
     const label = labels[index]
     const parts = label
-      ? partsOf(label, { headings, meter, tempoUnit, tempoText, tempoTo, look, print: printed })
+      ? partsOf(label, {
+          headings,
+          meter,
+          tempoUnit,
+          tempoText,
+          tempoTo,
+          look,
+          hiddenShown,
+          print: printed,
+        })
       : []
     return { measure, parts }
   })

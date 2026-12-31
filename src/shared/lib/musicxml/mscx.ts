@@ -206,6 +206,7 @@ const WORD_LINES: ReadonlySet<string> = new Set(['TextLine', 'GradualTempoChange
 const HAIRPIN_WORDS: Readonly<Record<string, string>> = { '2': 'cresc.', '3': 'dim.' }
 
 const BEAT_SYMBOLS: Readonly<Record<string, string>> = {
+  breve: 'metNoteDoubleWhole',
   whole: 'metNoteWhole',
   half: 'metNoteHalfUp',
   quarter: 'metNoteQuarterUp',
@@ -481,7 +482,7 @@ function markText(element: XmlElement | undefined): string {
 
 const plainText = (element: XmlElement | undefined) => markText(element).replace(/\s+/g, ' ')
 
-const BEAT_MARK = /[\uE000-\uF8FF♩♪=]|\uD834[\uDD5D-\uDD61]/
+const BEAT_MARK = /[\uE000-\uF8FF♩♪=]|\uD834[\uDD5C-\uDD61]/
 const PRINTED_SPEED = /=\s*(c\.\s*)?(\d+(?:\.\d+)?(?:\s*[-–]\s*\d+(?:\.\d+)?)?)/
 
 const SHOWN_NUMBERS = ['actual', 'both', 'none']
@@ -517,7 +518,11 @@ function tempoSaid(element: XmlElement | undefined) {
   const walk = (node: XmlElement | string): string =>
     typeof node === 'string' ? node : node.name === 'sym' ? '=' : node.children.map(walk).join('')
   const [words = '', ...mark] = (element?.children ?? []).map(walk).join('').split(BEAT_MARK)
-  return { words: words.replace(/[\s([]+$/, '').trim(), marked: mark.length > 0 }
+  return {
+    words: words.replace(/[\s([]+$/, '').trim(),
+    marked: mark.length > 0,
+    bracketed: mark.length > 0 && /[([]\s*$/.test(words),
+  }
 }
 
 function endsTuplet(voice: XmlElement, element: XmlElement): boolean {
@@ -1375,20 +1380,23 @@ function voiceEvents(
           Object.entries(BEAT_SYMBOLS).find(([, symbol]) => symbols.includes(symbol))?.[0] ??
           'quarter'
         const dot = symbols.includes('metAugmentationDot')
-        const { words, marked } = tempoSaid(shown)
+        const { words: said, marked, bracketed } = tempoSaid(shown)
         const [, about, speed] = PRINTED_SPEED.exec(markText(shown)) ?? []
-        const said = isHidden(element) ? '' : words
         if (perSecond)
           marks.push(
             directionOf(
               'above',
               [
-                said ? tag('words', { 'font-weight': 'bold' }, escapeText(said)) : '',
+                said
+                  ? tag('words', { 'font-weight': 'bold', ...printed(element) }, escapeText(said))
+                  : '',
                 marked && about ? tag('words', {}, 'c.') : '',
                 marked || !said
                   ? tag(
                       'metronome',
-                      marked ? printed(element) : { 'print-object': 'no' },
+                      marked
+                        ? { ...printed(element), ...(bracketed ? { parentheses: 'yes' } : {}) }
+                        : { 'print-object': 'no' },
                       text('beat-unit', unit),
                       dot ? '<beat-unit-dot/>' : '',
                       text('per-minute', speed ?? Math.round(perSecond * 60)),
@@ -1898,10 +1906,12 @@ function tempoMscx(kinds: readonly XmlElement[], sound: XmlElement | undefined):
   const dot = dotted ? '<sym>metAugmentationDot</sym>' : ''
   const about = all.length > said.length ? 'c. ' : ''
   const mark = speed || !words
+  const bracketed = metronome?.attrs.parentheses === 'yes'
   const shown = mark
-    ? `<sym>${symbol}</sym>${dot} = ${about}${speed ?? Math.round(perMinute / quarters)}`
+    ? `${bracketed ? '(' : ''}<sym>${symbol}</sym>${dot} = ${about}${speed ?? Math.round(perMinute / quarters)}${bracketed ? ')' : ''}`
     : ''
-  const unseen = !words && (!speed || metronome?.attrs['print-object'] === 'no')
+  const isUnseen = (kind: XmlElement | undefined) => kind?.attrs['print-object'] === 'no'
+  const unseen = said.every(isUnseen) && (!speed || isUnseen(metronome))
   return tag(
     'Tempo',
     {},

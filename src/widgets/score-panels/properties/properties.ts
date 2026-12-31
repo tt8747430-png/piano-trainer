@@ -21,7 +21,6 @@ import {
   type EditorState,
   type NoteFlag,
   type SpanFlag,
-  type TempoFlag,
   isChorus,
 } from '@/features/edit-score'
 import type { DraftNote } from '@/entities/piece'
@@ -39,6 +38,7 @@ import {
   FINGER_LOOKS,
   SUBSTITUTION_DELAYS,
   TICKS_PER_BEAT,
+  type TempoFlag,
 } from '@piano/music'
 
 export const PROPERTY_GROUPS = [
@@ -370,6 +370,7 @@ function noteProperties(
       notes.some((n) => n.marks?.dynamic !== undefined || n.marks?.text !== undefined),
     ),
     tempoFlag('approx', 'tempoApprox'),
+    tempoFlag('bracketed', 'tempoBracketed'),
     tempoFlag('wordOnly', 'tempoWordOnly'),
     tempoFlag('hidden', 'tempoHidden'),
     flag('dynamicEditorial', 'dynamics', 'dynamicEditorial'),

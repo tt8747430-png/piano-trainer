@@ -317,18 +317,14 @@ describe('the words and speed of a MuseScore tempo', () => {
     const score = inMuseScore(
       `<Tempo><tempo>1</tempo><followText>1</followText><text><b>Larghetto </b><sym>metNoteQuarterUp</sym> = 60</text></Tempo>${WHOLE}`,
     )
-    expect([score.tempo, score.tempoText, score.tempoTextOnly]).toEqual([
-      60,
-      'Larghetto',
-      undefined,
-    ])
+    expect([score.tempo, score.tempoText, score.tempoLook]).toEqual([60, 'Larghetto', undefined])
   })
 
   it('reads words alone as words, not as a metronome mark', () => {
     const score = inMuseScore(
       `<Tempo><tempo>0.875</tempo><italic>1</italic><text>Comodo</text></Tempo>${WHOLE}`,
     )
-    expect([score.tempo, score.tempoText, score.tempoTextOnly]).toEqual([52.5, 'Comodo', true])
+    expect([score.tempo, score.tempoText, score.tempoLook]).toEqual([52.5, 'Comodo', 'words'])
   })
 
   it('writes the words and the metronome mark together, and reads them back', () => {
@@ -344,10 +340,10 @@ describe('the words and speed of a MuseScore tempo', () => {
     expect([both.again.tempo, both.again.tempoText]).toEqual([152, 'Allegro moderato'])
     expect(both.again.notes).toEqual(both.first.notes)
     const alone = throughMuseScore(mark('Tempo di Valse', '', 180))
-    expect([alone.again.tempo, alone.again.tempoText, alone.again.tempoTextOnly]).toEqual([
+    expect([alone.again.tempo, alone.again.tempoText, alone.again.tempoLook]).toEqual([
       180,
       'Tempo di Valse',
-      true,
+      'words',
     ])
   })
 })

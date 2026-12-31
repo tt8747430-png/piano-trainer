@@ -20,6 +20,8 @@ import {
   NOTE_VOICES,
   type ChordPrint,
   type NoteVoice,
+  TEMPO_LOOKS,
+  type TempoLook,
 } from '@piano/music'
 import {
   ACCIDENTAL_RULES,
@@ -130,9 +132,7 @@ type FlowBreak = (typeof FLOW_BREAKS)[number]
 const FLOW_ID = /^[a-z0-9-]{1,40}$/
 type InstrumentChanges = (typeof INSTRUMENT_CHANGES)[number]
 export const CHORD_PLACES = ['above', 'between'] as const
-export const TEMPO_LOOKS = ['mark', 'approx', 'words'] as const
 const TRANSLATED_VERSES = { min: 1, max: 6 } as const
-export type TempoLook = (typeof TEMPO_LOOKS)[number]
 type ChordPlace = (typeof CHORD_PLACES)[number]
 const CHORDS_BETWEEN_ROOM = 4
 export const LAST_SYSTEMS = ['never', 'pastHalf', 'always'] as const

@@ -24,6 +24,9 @@ import type {
   EndingMarks,
   FingerLook,
   WrittenFinger,
+  TempoFlag,
+  TempoFlags,
+  TempoLook,
 } from '@piano/music'
 import type { BarMarkChoice } from './bar-marks'
 import type { AnswerPart, NaturalSign, NextNoteFit, PitchMap, ScaleOf } from './notes'
@@ -42,7 +45,6 @@ import {
   type LayoutRef,
   type NotationRules,
   type StaffName,
-  type TempoLook,
   type Draft,
   type Layer,
   type NoteLayer,
@@ -73,7 +75,6 @@ import type { TransposeApplies } from './settings'
 import type { CharacterFlag, StaffId, TupletCount, TextStyles } from '@piano/music/notation'
 import type { ChosenValue, Dots } from './values'
 import type { TimeChoice } from './meters'
-import type { TempoFlag } from './bar-changes'
 import { DEFAULT_GRID } from './grid'
 
 export interface Snapshot {
@@ -205,6 +206,8 @@ export type EditorAction =
       readonly word?: TempoWord | undefined
       readonly unit?: TempoUnit | undefined
       readonly text?: string | undefined
+      readonly to?: number | null | undefined
+      readonly flags?: TempoFlags | undefined
       readonly keepsWords?: true
       readonly at?: Tick | undefined
     }

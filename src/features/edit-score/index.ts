@@ -45,7 +45,7 @@ export {
   startNear,
 } from './model/notes'
 export { meterBar } from './model/meters'
-export { tempoChangeAt, type TempoFlag } from './model/bar-changes'
+export { tempoChangeAt } from './model/bar-changes'
 export { createEditorStore, type EditorStore } from './model/store'
 export { stillEditor } from './model/still-editor'
 export { overdubVoice, takeParts, type TakeInto } from './model/take-edits'

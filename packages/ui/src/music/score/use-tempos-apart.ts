@@ -3,7 +3,7 @@ import { barMarkId } from '@piano/music/notation'
 import { elementsIn } from '../../lib/elements'
 import type { Extent, ScoreLayout } from './layout'
 import { shiftsApart, type Shifts } from './tempos-apart'
-import { unitsPerPx } from './verovio/svg-tempo-row'
+import { SHOWN_TEMPO, unitsPerPx } from './verovio/svg-tempo-row'
 
 const APART_PX = 8
 
@@ -25,7 +25,7 @@ const withShifts = (layout: ScoreLayout, shifts: Shifts): ScoreLayout => ({
 })
 
 function measured(sheet: HTMLElement, score: HTMLElement, layout: ScoreLayout): Shifts {
-  const tempos = elementsIn(score, 'g.tempo[id]', SVGGElement)
+  const tempos = elementsIn(score, `${SHOWN_TEMPO}[id]`, SVGGElement)
   const svg = score.querySelector('svg')
   if (tempos.length === 0 || !svg) return NONE
   const origin = score.getBoundingClientRect()

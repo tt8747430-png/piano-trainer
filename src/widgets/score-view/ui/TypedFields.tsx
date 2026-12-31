@@ -15,6 +15,9 @@ import {
   keySymbol,
   sameKey,
   tempoMark,
+  tempoFlagsOf,
+  tempoLookOf,
+  tempoTermOf,
   tempoTermWritten,
   typedTempoSaid,
   typedTimeSaid,
@@ -39,7 +42,7 @@ import {
   chosenBars,
   endingAt,
 } from '@/features/edit-score'
-import { barAt, barsOf, meterAt } from '@/entities/piece'
+import { barAt, barsOf, fullLayout, meterAt } from '@/entities/piece'
 import { localText } from '@/shared/i18n'
 import { REFUSED, useFieldText, type Refusal } from '../model/use-field-text'
 import { SheetField } from './SheetField'
@@ -112,14 +115,23 @@ export function TempoField({ anchor }: { anchor: HTMLElement | null }) {
     const change = tick > 0 ? tempoChangeAt(draft, tick) : undefined
     if (change) {
       const meter = meterAt(draft, tick)
-      return typedTempoSaid(change.tempo, change.unit ?? beatUnit(meter), change.text)
+      return typedTempoSaid({
+        mark: change.tempo,
+        to: change.to,
+        unit: change.unit ?? beatUnit(meter),
+        text: change.text ?? (change.word && tempoTermOf(change.word)?.text),
+        flags: change,
+      })
     }
     const unit = draft.tempoUnit ?? beatUnit(draft.meter)
-    return typedTempoSaid(
-      Math.round(tempoMark(draft.tempo, unit, draft.meter)),
+    const markOf = (tempo: number) => tempoMark(tempo, unit, draft.meter)
+    return typedTempoSaid({
+      mark: markOf(draft.tempo),
+      to: draft.tempoTo === undefined ? undefined : markOf(draft.tempoTo),
       unit,
-      draft.tempoText,
-    )
+      text: draft.tempoText,
+      flags: tempoFlagsOf(fullLayout(draft.layouts.score).tempoLook),
+    })
   })
   const write = (text: string): boolean | Refusal => {
     if (text.trim() === shown) return true
@@ -145,15 +157,19 @@ export function TempoField({ anchor }: { anchor: HTMLElement | null }) {
       actions.dispatch({
         type: 'tempoChange',
         tempo: typed.mark,
+        to: typed.to,
+        flags: typed.flags,
         ...(typed.unit ? { unit: typed.unit } : {}),
         ...(term ? { word: term.id } : typed.text ? { text: typed.text } : {}),
       })
       return true
     }
+    const look = tempoLookOf(typed.flags)
+    if (look === null) return false
     const { draft } = store.getState()
     const unit = typed.unit ?? draft.tempoUnit ?? beatUnit(draft.meter)
     const mark = typed.mark ?? Math.round(tempoMark(draft.tempo, unit, draft.meter))
-    actions.dispatch({ type: 'tempo', mark, unit, text: typed.text })
+    actions.dispatch({ type: 'tempo', mark, unit, text: typed.text, to: typed.to, look })
     return true
   }
   return <TypedField anchor={anchor} kind="tempo" shown={shown} write={write} />

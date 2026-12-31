@@ -103,7 +103,7 @@ describe('readMusicXml', () => {
     expect(read).toMatchObject({
       tempo: 48,
       tempoText: 'Andante cantabile',
-      tempoTextOnly: true,
+      tempoLook: 'words',
     })
     expect(read.bars.map((bar) => bar.tempoChanges)).toEqual([
       [{ tempo: 50, at: 2 * HALF, hidden: true }],

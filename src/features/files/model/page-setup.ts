@@ -42,6 +42,7 @@ export function pageSetup(
     hideEmpty: full.hideEmpty,
     stretchLastPast: stretchLastPast(layout),
     chordPrint: full.chordPrint,
+    tempoLook: full.tempoLook,
     style: notationStyleOf(notation, layout),
     styles: [songStyles, full.styles],
     font: full.font,

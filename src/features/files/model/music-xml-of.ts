@@ -165,6 +165,7 @@ export function musicXmlOf(
     staffNames: names.staffNames,
     pianoName: piano,
     pianoHidden: draft.leadSheet,
+    tempoLook: fullLayout(format).tempoLook,
     style: notationStyleOf(music.notation, format),
     styles: [music.styles, format?.styles],
     headings: (draft.sections.length < 2 ? [] : draft.sections)

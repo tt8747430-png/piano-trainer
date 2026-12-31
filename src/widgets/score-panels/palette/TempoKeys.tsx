@@ -184,6 +184,7 @@ const EQUATION_UNITS = [
   '4.',
   '2',
   '2.',
+  '1',
 ] as const satisfies readonly TempoUnit[]
 
 function TempoUnitKeys({

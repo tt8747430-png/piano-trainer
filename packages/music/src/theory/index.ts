@@ -29,10 +29,10 @@ export {
   isTempoUnit,
   TEMPO_UNITS,
   tempoMark,
-  tempoRange,
   tempoOfMark,
   tempoUnitsFor,
   UNIT_DOT,
+  unitLength,
   unitNote,
   type TempoUnit,
   type TempoEquation,
@@ -646,3 +646,15 @@ export {
   type PitchedInstrument,
 } from './sounds'
 export { unreadInProgression, readProgression, typedSearch, tonicMinor } from './typed-progression'
+
+export {
+  aroundTempo,
+  marksRange,
+  TEMPO_LOOKS,
+  tempoFlagsOf,
+  tempoLookOf,
+  tempoRange,
+  type TempoFlag,
+  type TempoFlags,
+  type TempoLook,
+} from './tempo-look'

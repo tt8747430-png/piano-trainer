@@ -44,7 +44,12 @@ import {
   topLineStep,
   type Letter,
   tempoMark,
+  aroundTempo,
+  marksRange,
+  tempoFlagsOf,
   tempoRange,
+  type TempoFlags,
+  type TempoLook,
   SWING_TEXT,
   printedParts,
   lookedSymbol,
@@ -165,6 +170,7 @@ interface MeiOptions {
   readonly bars?: { readonly from: number; readonly to: number } | undefined
   readonly heads?: PageHeads | undefined
   readonly chordPrint?: ChordPrint | undefined
+  readonly tempoLook?: TempoLook | undefined
   readonly style?: NotationStyle | undefined
   readonly credits?: HeadCredits | undefined
   readonly styles?: StyleLayers | undefined
@@ -814,8 +820,7 @@ const NO_BREAK_SPACE = '\u00a0'
 interface TempoSaid {
   readonly words?: string | undefined
   readonly upTo?: number | undefined
-  readonly approx?: true | undefined
-  readonly textOnly?: true | undefined
+  readonly flags: TempoFlags
 }
 
 const OSSIA_CONTROLS = /^<(tie|slur|fing)\s/
@@ -1002,9 +1007,10 @@ class Writer {
         )
     }
     const aboveChords = this.options.chordSymbols === true
-    if (measure.tempo !== undefined && !aboveChords)
+    const tempoShown = measure.tempo !== undefined && this.options.tempoLook !== 'hidden'
+    if (measure.tempo !== undefined && tempoShown && !aboveChords)
       controls.push(this.tempo(measure.tempo, `staff="${top}" tstamp="1"`, this.openingTempo))
-    if (aboveChords && (measure.heading || measure.tempo !== undefined))
+    if (aboveChords && (measure.heading || tempoShown))
       controls.push(this.openingLine(measure, index, top))
     for (const [nth, change] of (measure.tempoChanges ?? []).entries())
       controls.push(
@@ -1431,14 +1437,18 @@ class Writer {
   }
 
   private get openingTempo() {
-    return { words: this.score.tempoText, upTo: this.score.tempoTo }
+    return {
+      words: this.score.tempoText,
+      upTo: this.score.tempoTo,
+      flags: tempoFlagsOf(this.options.tempoLook ?? 'mark'),
+    }
   }
 
   private openingLine(measure: Measure, index: number, top: number): string {
     const scale = Math.round(textScale(pageTextOf(this.options.styles ?? []), 'tempo') * 100)
     const said = [
       measure.heading ? `<rend fontweight="bold">${escapeXml(measure.heading)}</rend>` : '',
-      measure.tempo === undefined
+      measure.tempo === undefined || this.options.tempoLook === 'hidden'
         ? ''
         : `<rend fontweight="normal" fontsize="${scale}%">${this.tempoWords(measure.tempo, this.openingTempo)}</rend>`,
     ].filter(Boolean)
@@ -1447,10 +1457,11 @@ class Writer {
 
   private tempoWords(tempo: number, said: TempoSaid): string {
     const unit = this.score.tempoUnit ?? beatUnit(this.score.meter)
+    const { before, after } = aroundTempo(said.flags)
     const metronome = regular(
-      `${said.approx ? 'c. ' : ''}${unitNote(unit)} = ${tempoRange(tempo, said.upTo, unit, this.score.meter)}`,
+      `${before}${unitNote(unit)} = ${tempoRange(tempo, said.upTo, unit, this.score.meter)}${after}`,
     )
-    return said.words && said.textOnly
+    return said.words && said.flags.wordOnly
       ? facedText(said.words, this.looks.tempo)
       : `${words(said.words, this.looks.tempo)}${metronome}`
   }
@@ -1466,7 +1477,10 @@ class Writer {
     const unit = change.unit ?? beatUnit(meterOfTime(time) ?? this.score.meter)
     const dots = unit.endsWith('.') ? ' mm.dots="1"' : ''
     const said = change.text ?? (change.word && (tempoTermOf(change.word)?.text ?? change.word))
-    const metronome = regular(`${change.approx ? 'c. ' : ''}${unitNote(unit)} = ${change.tempo}`)
+    const { before, after } = aroundTempo(change)
+    const metronome = regular(
+      `${before}${unitNote(unit)} = ${marksRange(change.tempo, change.to)}${after}`,
+    )
     const inside =
       said && change.wordOnly
         ? facedText(said, this.looks.tempo)

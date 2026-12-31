@@ -1,5 +1,13 @@
 import { barAt, barKey, barsOf, keyText, type Draft, type DraftBar } from '@/entities/piece'
-import type { Key, TempoChange, TempoUnit, TempoWord, Tick } from '@piano/music'
+import type {
+  Key,
+  TempoChange,
+  TempoFlag,
+  TempoFlags,
+  TempoUnit,
+  TempoWord,
+  Tick,
+} from '@piano/music'
 
 const withoutKeyChange = ({ keyChange: _was, ...bar }: DraftBar): DraftBar => bar
 
@@ -38,6 +46,8 @@ export interface TempoAsked {
   readonly unit?: TempoUnit | undefined
   readonly text?: string | undefined
   readonly word?: TempoWord | undefined
+  readonly to?: number | undefined
+  readonly flags?: TempoFlags | undefined
 }
 
 export function tempoChangeAt(draft: Draft, tick: Tick): TempoChange | undefined {
@@ -63,6 +73,16 @@ function withTempoAt(
   })
 }
 
+const flagsKept = (
+  { approx, bracketed, wordOnly, hidden }: TempoFlags,
+  worded: boolean,
+): TempoFlags => ({
+  ...(approx ? { approx } : {}),
+  ...(bracketed ? { bracketed } : {}),
+  ...(wordOnly && worded ? { wordOnly } : {}),
+  ...(hidden ? { hidden } : {}),
+})
+
 export const setTempoAt = (draft: Draft, tick: Tick, asked: TempoAsked | null): Draft =>
   withTempoAt(draft, tick, (was, at) =>
     asked === null
@@ -73,13 +93,10 @@ export const setTempoAt = (draft: Draft, tick: Tick, asked: TempoAsked | null): 
           ...(asked.unit ? { unit: asked.unit } : {}),
           ...(asked.text ? { text: asked.text } : {}),
           ...(asked.word ? { word: asked.word } : {}),
-          ...(was?.approx ? { approx: true } : {}),
-          ...(was?.wordOnly && (asked.word || asked.text) ? { wordOnly: true } : {}),
-          ...(was?.hidden ? { hidden: true } : {}),
+          ...(asked.to && asked.to > asked.tempo ? { to: asked.to } : {}),
+          ...flagsKept(asked.flags ?? was ?? {}, Boolean(asked.word || asked.text)),
         },
   )
-
-export type TempoFlag = 'approx' | 'wordOnly' | 'hidden'
 
 export const flagTempoAt = (draft: Draft, tick: Tick, flag: TempoFlag): Draft =>
   tempoChangeAt(draft, tick)

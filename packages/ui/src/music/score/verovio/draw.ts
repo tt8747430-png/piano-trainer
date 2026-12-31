@@ -198,6 +198,7 @@ const pageMei = (score: Score, options: PageDrawing, run: Run, systemStarts?: re
     title: options.title,
     labels: options.labels,
     chordPrint: options.page.chordPrint,
+    tempoLook: options.page.tempoLook,
     chordSymbols: options.chordSymbols,
     fingers: options.fingers,
     style: options.page.style,
@@ -283,6 +284,7 @@ function sizeMusicText(element: SVGSVGElement, text: PageText) {
 function finishPage(element: SVGSVGElement, score: Score, options: PageDrawing, number: number) {
   const { page } = options
   numberPage(element, number)
+  markHidden(element, score, { shown: false, answers: false })
   sizeMusicText(element, pageTextOf(page.styles))
   finishMusic(element, score, page.style, page.styles)
   raiseTemposOverChords(element, textFamily(pageTextOf(page.styles), 'tempo'))
@@ -454,7 +456,6 @@ export async function pageGraphics(
         number,
         page: options.page,
       })
-    markHidden(element, score, { shown: false, answers: false })
     for (const mark of element.querySelectorAll('.mark-not-printed, .note-shape, g.rest.hidden'))
       mark.remove()
     await setPageText(element, { styles: options.page.styles, width: lineWidth(options.page) })

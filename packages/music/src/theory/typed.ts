@@ -32,19 +32,27 @@ import {
   type TempoEquation,
   type TempoUnit,
 } from './time'
+import { aroundTempo, marksRange, type TempoFlags } from './tempo-look'
 import { tempoTermWritten } from './tempo-words'
 
 const TYPED_UNITS: ReadonlyMap<string, TempoUnit> = new Map<string, TempoUnit>([
+  ['b', 'breve'],
+  ['2w', 'breve'],
+  ['w', '1'],
   ['h', '2'],
   ['q', '4'],
   ['e', '8'],
   ['s', '16'],
+  ['x', '16'],
   ['♩', '4'],
   ['♪', '8'],
   ...TEMPO_UNITS.filter((unit) => !unit.endsWith('.')).map(
     (unit) => [unitNote(unit).normalize('NFD'), unit] as const,
   ),
 ])
+const UNIT =
+  '\\u{1D15C}|\\u{1D15D}|\\u{1D157}\\u{1D165}|\\u{1D158}\\u{1D165}[\\u{1D16E}\\u{1D16F}]?|2w|[bwhqesx♩♪]'
+const DOT = '\\.|\\u{1D16D}'
 
 function typedUnit(unit: string, dot: string | undefined): TempoUnit | null {
   const plain = TYPED_UNITS.get(unit.toLowerCase())
@@ -54,38 +62,76 @@ function typedUnit(unit: string, dot: string | undefined): TempoUnit | null {
 
 interface TypedTempo {
   readonly mark: number | null
+  readonly to: number | null
   readonly unit: TempoUnit | null
   readonly text: string | null
+  readonly flags: TempoFlags
 }
 
-const TEMPO =
-  /^(?<words>[^\d=]*?)\s*(?:(?<unit>\u{1D157}\u{1D165}|\u{1D158}\u{1D165}[\u{1D16E}\u{1D16F}]?|[hqes♩♪])(?<dot>\.|\u{1D16D})?\s*=\s*)?(?<mark>\d{1,3})?$/iu
+const TEMPO = new RegExp(
+  `^(?<words>[^\\d=]*?)\\s*(?:(?<unit>${UNIT})(?<dot>${DOT})?\\s*=\\s*(?<about>c\\.?\\s*)?)?(?:(?<mark>\\d{1,3})(?:\\s*[-–]\\s*(?<to>\\d{1,3}))?)?$`,
+  'iu',
+)
+const HIDDEN = /^\[([^[\]]*)\]$/
 const BRACKETED_MARK = /\(([^()]*=[^()]*)\)$/
+const HIDDEN_MARK = /\[([^[\]]*=[^[\]]*)\]$/
+const ABOUT = /\bc\.\s*(?=\S+\s*=)/iu
 
 export function parseTypedTempo(typed: string): TypedTempo | null {
-  const found = TEMPO.exec(typed.trim().replace(BRACKETED_MARK, '$1').normalize('NFD'))
+  const whole = HIDDEN.exec(typed.trim())
+  const shown = (whole?.[1] ?? typed).trim()
+  const bracketed = BRACKETED_MARK.test(shown)
+  const wordOnly = !bracketed && HIDDEN_MARK.test(shown)
+  const plain = shown.replace(bracketed ? BRACKETED_MARK : HIDDEN_MARK, '$1')
+  const found = TEMPO.exec(plain.replace(ABOUT, '').normalize('NFD'))
   if (!found?.groups) return null
-  const { words = '', unit, dot, mark } = found.groups
+  const { words = '', unit, dot, about, mark, to } = found.groups
   const text = words.trim().normalize('NFC')
   const term = tempoTermWritten(text)
   const parsedUnit = unit === undefined ? null : typedUnit(unit, dot)
   if (unit && parsedUnit === null) return null
-  const bpm = mark ? Number(mark) : (term?.bpm ?? null)
+  const ends = [mark, to].flatMap((each) => (each ? [Number(each)] : [])).toSorted((a, b) => a - b)
+  const bpm = ends[0] ?? term?.bpm ?? null
   if (bpm === null && text === '') return null
+  const upTo = ends[1]
   return {
     mark: bpm,
+    to: upTo === undefined || upTo === bpm ? null : upTo,
     unit: parsedUnit,
     text: text === '' ? null : text.charAt(0).toUpperCase() + text.slice(1),
+    flags: {
+      ...(about || ABOUT.test(plain) ? { approx: true } : {}),
+      ...(bracketed ? { bracketed: true } : {}),
+      ...(wordOnly && text ? { wordOnly: true } : {}),
+      ...(whole ? { hidden: true } : {}),
+    },
   }
 }
 
-export function typedTempoSaid(mark: number, unit: TempoUnit, text?: string | null): string {
+export function typedTempoSaid({
+  mark,
+  to,
+  unit,
+  text,
+  flags = {},
+}: {
+  readonly mark: number
+  readonly to?: number | undefined
+  readonly unit: TempoUnit
+  readonly text?: string | null | undefined
+  readonly flags?: TempoFlags
+}): string {
+  const { before, after } = aroundTempo(flags)
   const words = text?.trim() ? `${text.trim()} ` : ''
-  return `${words}${unitNote(unit)} = ${mark}`
+  const metronome = `${before}${unitNote(unit)} = ${marksRange(mark, to)}${after}`
+  const said = `${words}${words && flags.wordOnly ? `[${metronome}]` : metronome}`
+  return flags.hidden ? `[${said}]` : said
 }
 
-const EQUATION =
-  /^(?<from>\u{1D157}\u{1D165}|\u{1D158}\u{1D165}[\u{1D16E}\u{1D16F}]?|[hqes♩♪])(?<fromDot>\.|\u{1D16D})?\s*=\s*(?<to>\u{1D157}\u{1D165}|\u{1D158}\u{1D165}[\u{1D16E}\u{1D16F}]?|[hqes♩♪])(?<toDot>\.|\u{1D16D})?$/iu
+const EQUATION = new RegExp(
+  `^(?<from>${UNIT})(?<fromDot>${DOT})?\\s*=\\s*(?<to>${UNIT})(?<toDot>${DOT})?$`,
+  'iu',
+)
 
 export function parseTempoEquation(typed: string): TempoEquation | null {
   const found = EQUATION.exec(typed.trim().normalize('NFD'))

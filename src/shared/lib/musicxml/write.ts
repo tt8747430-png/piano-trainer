@@ -17,7 +17,6 @@ import {
   parseChordSymbol,
   rehearsalLetters,
   passageNumbers,
-  tempoMark,
   tempoOfMark,
   beatUnit,
   SWING_TEXT,
@@ -38,7 +37,12 @@ import {
   MICROTONE_CENTS,
   MICROTONE_SMUFL,
   type PedalEvent,
+  marksRange,
+  tempoFlagsOf,
+  tempoRange,
   type TempoChange,
+  type TempoFlags,
+  type TempoLook,
   type TempoUnit,
   type Tick,
   type TimeSignature,
@@ -156,6 +160,7 @@ export interface MusicXmlOptions {
   readonly pianoHidden?: boolean
   readonly headings?: readonly { readonly measure: number; readonly text: string }[]
   readonly systemStarts?: readonly number[]
+  readonly tempoLook?: TempoLook
   readonly style?: NotationStyle
   readonly styles?: StyleLayers
   readonly appData?: string
@@ -224,8 +229,30 @@ const jumpSound = (jump: Jump): Record<string, string> =>
   jump.startsWith('dc') ? { dacapo: 'yes' } : { dalsegno: 'segno' }
 
 const beatUnitXml = (unit: TempoUnit) =>
-  text('beat-unit', typeOfValue.get(Number.parseInt(unit, 10)) ?? 'quarter') +
-  (unit.endsWith('.') ? '<beat-unit-dot/>' : '')
+  text(
+    'beat-unit',
+    unit === 'breve' ? unit : (typeOfValue.get(Number.parseInt(unit, 10)) ?? 'quarter'),
+  ) + (unit.endsWith('.') ? '<beat-unit-dot/>' : '')
+
+function tempoXml(
+  words: string | undefined,
+  unit: TempoUnit,
+  marks: string,
+  { approx, bracketed, wordOnly, hidden }: TempoFlags,
+): string {
+  const type = (inside: string) => tag('direction-type', {}, inside)
+  const seen: Attributes = hidden ? { 'print-object': 'no' } : {}
+  const said = words ? type(text('words', words, { 'font-weight': 'bold', ...seen })) : ''
+  if (said && wordOnly) return said
+  const about = approx ? type(text('words', 'c.', seen)) : ''
+  const metronome = tag(
+    'metronome',
+    { ...seen, ...(bracketed ? { parentheses: 'yes' } : {}) },
+    beatUnitXml(unit),
+    text('per-minute', marks.replace('–', '-')),
+  )
+  return said + about + type(metronome)
+}
 
 function clefXml(clef: Clef, number?: number): string {
   const { shape, line, octaves, hidden } = CLEF_FORMS[clef]
@@ -994,13 +1021,7 @@ class PartWriter {
     const passage = this.passages.get(index)
     if (passage !== undefined)
       out.push(direction('above', text('other-direction', `${COUNTED_BAR}${passage}`)))
-    if (measure.tempo !== undefined)
-      out.push(
-        this.tempo(measure.tempo, {
-          words: this.score.tempoText,
-          upTo: this.score.tempoTo,
-        }),
-      )
+    if (measure.tempo !== undefined) out.push(this.tempo(measure.tempo))
     for (const change of measure.tempoChanges ?? [])
       out.push(this.tempoChange(change, measure.time))
     if (measure.segno) out.push(direction('above', '<segno/>', tag('sound', { segno: 'segno' })))
@@ -1015,25 +1036,11 @@ class PartWriter {
       this.score.meter
     const unit = change.unit ?? beatUnit(meter)
     const beats = tempoOfMark(change.tempo, unit, meter)
-    const type = (inside: string) => tag('direction-type', {}, inside)
     const said = change.text ?? (change.word && (tempoTermOf(change.word)?.text ?? change.word))
-    const metronome =
-      said && change.wordOnly
-        ? ''
-        : (change.approx ? type(text('words', 'c.')) : '') +
-          type(
-            tag(
-              'metronome',
-              change.hidden ? { 'print-object': 'no' } : {},
-              beatUnitXml(unit),
-              text('per-minute', change.tempo),
-            ),
-          )
     return tag(
       'direction',
       { placement: 'above' },
-      said ? type(text('words', said, { 'font-weight': 'bold' })) : '',
-      metronome,
+      tempoXml(said, unit, marksRange(change.tempo, change.to), change),
       change.at ? text('offset', change.at) : '',
       tag('sound', { tempo: round((beats * TICKS_PER_BEAT) / this.divisions) }),
     )
@@ -1049,26 +1056,18 @@ class PartWriter {
     ].filter(Boolean)
   }
 
-  private tempo(
-    tempo: number,
-    said: {
-      readonly words?: string | undefined
-      readonly upTo?: number | undefined
-    },
-  ): string {
-    const unit = this.score.tempoUnit ?? beatUnit(this.score.meter)
-    const mark = tempoMark(tempo, unit, this.score.meter)
-    const perMinute =
-      said.upTo === undefined
-        ? `${mark}`
-        : `${mark}-${tempoMark(said.upTo, unit, this.score.meter)}`
-    const type = (inside: string) => tag('direction-type', {}, inside)
-    const metronome = type(tag('metronome', {}, beatUnitXml(unit), text('per-minute', perMinute)))
+  private tempo(tempo: number): string {
+    const { tempoUnit, tempoTo, tempoText, meter } = this.score
+    const unit = tempoUnit ?? beatUnit(meter)
     return tag(
       'direction',
       { placement: 'above' },
-      said.words ? type(text('words', said.words, { 'font-weight': 'bold' })) : '',
-      metronome,
+      tempoXml(
+        tempoText,
+        unit,
+        tempoRange(tempo, tempoTo, unit, meter),
+        tempoFlagsOf(this.options.tempoLook ?? 'mark'),
+      ),
       tag('sound', { tempo: round((tempo * TICKS_PER_BEAT) / this.divisions) }),
     )
   }

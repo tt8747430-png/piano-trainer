@@ -80,7 +80,11 @@ import {
   type Span,
   type SpelledNote,
   type Syllable,
+  tempoLookOf,
+  unitLength,
   type TempoChange,
+  type TempoFlags,
+  type TempoLook,
   type TempoUnit,
   type Tick,
   BAR_REPEATS,
@@ -248,7 +252,7 @@ export interface ReadScore {
   readonly tempoTo?: number
   readonly tempoUnit?: TempoUnit
   readonly tempoText?: string
-  readonly tempoTextOnly?: true
+  readonly tempoLook?: TempoLook
   readonly parts: readonly ReadPart[]
   readonly staves: readonly ReadStaff[]
   readonly bars: readonly ReadBar[]
@@ -559,8 +563,10 @@ function clefOf(element: XmlElement): Clef | undefined {
   })
 }
 
+const beatUnitOf = (type: string) => (type === 'breve' ? type : beatValue(type))
+
 function tempoUnitOf(metronome: XmlElement): TempoUnit | undefined {
-  const value = beatValue(textAt(metronome, 'beat-unit') ?? '')
+  const value = beatUnitOf(textAt(metronome, 'beat-unit') ?? '')
   if (!value) return undefined
   const unit = `${value}${childOf(metronome, 'beat-unit-dot') ? '.' : ''}`
   return isTempoUnit(unit) ? unit : undefined
@@ -570,7 +576,7 @@ function equationOf(metronome: XmlElement): TempoEquation | null {
   const units: string[] = []
   for (const child of metronome.children) {
     if (typeof child === 'string') continue
-    if (child.name === 'beat-unit') units.push(beatValue(textOf(child).trim()))
+    if (child.name === 'beat-unit') units.push(beatUnitOf(textOf(child).trim()))
     else if (child.name === 'beat-unit-dot' && units.length > 0) units.push(`${units.pop() ?? ''}.`)
   }
   const [from, to, ...rest] = units
@@ -594,8 +600,7 @@ function perMinuteOf(metronome: XmlElement): { tempo: number; to?: number } | un
   return tempo && tempo > 0 ? { tempo } : undefined
 }
 
-const unitQuarters = (unit: TempoUnit) =>
-  (4 / Number.parseInt(unit, 10)) * (unit.endsWith('.') ? 1.5 : 1)
+const unitQuarters = (unit: TempoUnit) => 4 * unitLength(unit)
 
 interface Pending {
   readonly staff: number
@@ -776,7 +781,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   let tempo: { tempo: number; to?: number; unit?: TempoUnit } | undefined
   let current: { tempo: number; to?: number; unit?: TempoUnit } | undefined
   let tempoText: string | undefined
-  let tempoTextOnly = false
+  let tempoFlags: TempoFlags = {}
   const firstKeyed = { done: false }
   const barAt = (index: number) => (bars[index] ??= {})
   barCounts((rawParts[0]?.measures ?? []).map(numberedBar)).forEach((count, index) =>
@@ -1122,7 +1127,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
                   tempo = read
                   current = read
                   tempoText = read.text
-                  tempoTextOnly = read.textOnly === true
+                  tempoFlags = read.flags
                 } else if (quarters(current) === quarters(read)) {
                   if (current === tempo && read.unit) tempo = current = read
                 } else {
@@ -1136,15 +1141,14 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
                   else
                     bar.tempoChanges = withTempoChange(bar.tempoChanges, {
                       tempo: mark,
+                      ...(read.to === undefined ? {} : { to: Math.round(read.to) }),
                       ...(tick > start ? { at: tick - start } : {}),
                       ...(unit ? { unit } : {}),
                       ...(read.text && !(read.word && tempoTermOf(read.word)?.text === read.text)
                         ? { text: read.text }
                         : {}),
                       ...(read.word ? { word: read.word } : {}),
-                      ...(read.approx ? { approx: true } : {}),
-                      ...((read.word || read.text) && read.textOnly ? { wordOnly: true } : {}),
-                      ...(read.hidden ? { hidden: true } : {}),
+                      ...read.flags,
                     })
                 }
               },
@@ -1464,7 +1468,8 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     ...(timeHidden ? { timeHidden: true } : {}),
     ...(grouping ? { grouping } : {}),
     ...tempoOf(tempo, meter),
-    ...(tempoText ? { tempoText, ...(tempoTextOnly ? { tempoTextOnly: true as const } : {}) } : {}),
+    ...(tempoText ? { tempoText } : {}),
+    ...openingLook(tempoFlags),
     parts,
     staves,
     bars: lengths.map((ticks, index) => ({
@@ -1489,6 +1494,13 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     leftOut,
     named,
   }
+}
+
+const withoutApprox = ({ approx: _, ...flags }: TempoFlags): TempoFlags => flags
+
+function openingLook(flags: TempoFlags): Pick<ReadScore, 'tempoLook'> {
+  const look = tempoLookOf(flags) ?? tempoLookOf(withoutApprox(flags))
+  return look === 'mark' || look === null ? {} : { tempoLook: look }
 }
 
 function tempoOf(
@@ -1639,9 +1651,7 @@ interface DirectionReader {
     unit?: TempoUnit
     word?: TempoWord
     text?: string
-    approx?: true
-    textOnly?: true
-    hidden?: true
+    flags: TempoFlags
   }) => void
   readonly leave: (kind: LeftOut) => void
 }
@@ -1676,7 +1686,9 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
   let said: TempoWord | undefined
   let phrase: string | undefined
   let approx = false
-  let pendingMetronome: { tempo: number; to?: number; unit: TempoUnit; hidden?: true } | undefined
+  let wordsHidden = false
+  let pendingMetronome:
+    { tempo: number; to?: number; unit: TempoUnit; hidden: boolean; bracketed: boolean } | undefined
   const namesTempo =
     sound?.attrs.tempo !== undefined ||
     childrenOf(direction, 'direction-type').some((type) => childOf(type, 'metronome'))
@@ -1789,6 +1801,7 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           const written = inPieces ? pieces.map(rawText).join('').trim() : textOf(child).trim()
           const words = normalWords(written)
           if (words === '') break
+          if (namesTempo && child.attrs['print-object'] === 'no') wordsHidden = true
           const soft = sound?.attrs['soft-pedal']
           if (soft === 'yes' || soft === 'no') {
             read.pedal(soft === 'yes' ? 'down' : 'up', undefined, 'una-corda')
@@ -1869,7 +1882,8 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
             pendingMetronome = {
               ...perMinute,
               unit,
-              ...(child.attrs['print-object'] === 'no' ? { hidden: true as const } : {}),
+              hidden: child.attrs['print-object'] === 'no',
+              bracketed: child.attrs.parentheses === 'yes',
             }
           }
           break
@@ -1882,15 +1896,23 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
   const word = {
     ...(said ? { word: said } : {}),
     ...(phrase ? { text: phrase } : {}),
-    ...(approx ? { approx: true as const } : {}),
   }
-  if (pendingMetronome) read.tempo({ ...pendingMetronome, ...word })
+  const wordsShown = Boolean(said || phrase) && !wordsHidden
+  const flagsOf = (markShown: boolean, bracketed: boolean): TempoFlags => ({
+    ...(approx ? { approx: true } : {}),
+    ...(bracketed ? { bracketed: true } : {}),
+    ...(markShown ? {} : wordsShown ? { wordOnly: true } : { hidden: true }),
+  })
+  if (pendingMetronome) {
+    const { hidden, bracketed, ...mark } = pendingMetronome
+    read.tempo({ ...mark, ...word, flags: flagsOf(!hidden, bracketed) })
+  }
   const quarters = Number(sound?.attrs.tempo)
   if (!tempoRead && Number.isFinite(quarters) && quarters > 0)
     read.tempo({
       tempo: quarters,
       ...word,
-      ...(said || phrase ? { textOnly: true as const } : { hidden: true as const }),
+      flags: flagsOf(false, false),
     })
 }
 

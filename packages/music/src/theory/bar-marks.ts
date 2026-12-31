@@ -1,3 +1,4 @@
+import type { TempoFlags } from './tempo-look'
 import type { Key } from './key'
 import type { TempoWord } from './tempo-words'
 import type { Meter, MeterSymbol, Tick, TempoUnit } from './time'
@@ -27,15 +28,13 @@ export interface MeterChange {
   readonly hidden?: true
 }
 
-export interface TempoChange {
+export interface TempoChange extends TempoFlags {
   readonly tempo: number
+  readonly to?: number
   readonly at?: Tick
   readonly unit?: TempoUnit
   readonly text?: string
   readonly word?: TempoWord
-  readonly approx?: true
-  readonly wordOnly?: true
-  readonly hidden?: true
 }
 
 export interface BarMarks {

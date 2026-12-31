@@ -1,7 +1,7 @@
 import type { DividerSides } from '../../SystemDividers'
 import type { BarNumberLook, BarNumbering } from '../bar-labels'
 import type { VerovioToolkit } from 'verovio/esm'
-import type { ChordPrint } from '@piano/music'
+import type { ChordPrint, TempoLook } from '@piano/music'
 import {
   NOTATION_STYLE,
   pageTextOf,
@@ -32,6 +32,7 @@ export interface PageSetup {
   readonly hideEmpty: 'never' | 'afterFirst' | 'always'
   readonly stretchLastPast: number
   readonly chordPrint: ChordPrint
+  readonly tempoLook: TempoLook
   readonly style: NotationStyle
   readonly styles: StyleLayers
   readonly font: 'Bravura' | 'Petaluma' | 'Leland'

@@ -245,7 +245,7 @@ export const opensOnPickup = (bars: readonly CountedBar[], meter: Meter): boolea
 export const barsCounted = (count: number, pickup: boolean): number =>
   pickup ? Math.max(count - 1, 1) : count
 
-export const TEMPO_UNITS = ['2', '2.', '4', '4.', '8', '8.', '16'] as const
+export const TEMPO_UNITS = ['breve', '1', '1.', '2', '2.', '4', '4.', '8', '8.', '16'] as const
 export type TempoUnit = (typeof TEMPO_UNITS)[number]
 export const isTempoUnit = (value: unknown): value is TempoUnit =>
   TEMPO_UNITS.some((unit) => unit === value)
@@ -255,8 +255,8 @@ export interface TempoEquation {
   readonly to: TempoUnit
 }
 
-const unitLength = (unit: TempoUnit): number =>
-  (unit.endsWith('.') ? 1.5 : 1) / Number.parseInt(unit, 10)
+export const unitLength = (unit: TempoUnit): number =>
+  unit === 'breve' ? 2 : (unit.endsWith('.') ? 1.5 : 1) / Number.parseInt(unit, 10)
 
 export const equationFactor = ({ from, to }: TempoEquation): number =>
   unitLength(to) / unitLength(from)
@@ -274,7 +274,7 @@ export const beatUnit = (meter: Meter): TempoUnit => (beatIsDotted(meter) ? '4.'
 
 export function tempoUnitsFor(meter: Meter): TempoUnit[] {
   const { unit } = meterParts(meter)
-  if (unit <= 2) return ['2', '2.', '4']
+  if (unit <= 2) return ['2', '1', '2.', '4']
   if (unit === 8)
     return isCompound(meter) ? ['4.', '8', '4', '8.', '2.'] : ['8', '8.', '4', '4.', '16']
   if (unit === 16) return isCompound(meter) ? ['8.', '16', '8', '4'] : ['16', '8', '8.', '4']
@@ -282,34 +282,25 @@ export function tempoUnitsFor(meter: Meter): TempoUnit[] {
   return ['4', '4.', '8', '8.', '16']
 }
 
-function unitTicks(unit: TempoUnit, meter: Meter): Tick {
-  const value = Number.parseInt(unit, 10)
-  const plain = (eighthTicks(meter) * 8) / value
-  return unit.endsWith('.') ? (plain * 3) / 2 : plain
-}
+const unitTicks = (unit: TempoUnit, meter: Meter): Tick => eighthTicks(meter) * 8 * unitLength(unit)
 
 export const tempoMark = (tempo: number, unit: TempoUnit, meter: Meter): number =>
   Math.round((tempo * TICKS_PER_BEAT) / unitTicks(unit, meter))
 
-export const tempoRange = (
-  tempo: number,
-  to: number | undefined,
-  unit: TempoUnit,
-  meter: Meter,
-): string =>
-  to === undefined
-    ? `${tempoMark(tempo, unit, meter)}`
-    : `${tempoMark(tempo, unit, meter)}–${tempoMark(to, unit, meter)}`
-
 export const tempoOfMark = (mark: number, unit: TempoUnit, meter: Meter): number =>
   (mark * unitTicks(unit, meter)) / TICKS_PER_BEAT
 
+const BREVE = '\u{1D15C}'
+const WHOLE = '\u{1D15D}'
 const HALF = '\u{1D15E}'
 const QUARTER = '\u{1D15F}'
 const EIGHTH = '\u{1D160}'
 export const UNIT_DOT = '\u{1D16D}'
 
 const UNIT_NOTES: Readonly<Record<TempoUnit, string>> = {
+  breve: BREVE,
+  '1': WHOLE,
+  '1.': `${WHOLE}${UNIT_DOT}`,
   '2': HALF,
   '2.': `${HALF}${UNIT_DOT}`,
   '4': QUARTER,

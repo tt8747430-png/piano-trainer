@@ -96,8 +96,6 @@ export {
   MARGIN_SIDES,
   LAST_SYSTEMS,
   CHORD_PLACES,
-  TEMPO_LOOKS,
-  type TempoLook,
   staffGapOf,
   stretchLastPast,
   SYSTEM_DIVIDERS,

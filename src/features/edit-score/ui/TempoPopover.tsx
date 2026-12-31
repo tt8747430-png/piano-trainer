@@ -1,13 +1,18 @@
 import { MusicSign, TempoPicker, type TempoValue } from '@piano/ui/music'
 import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
-import { fullLayout, PIECE_TEMPO, TEMPO_LOOKS, type TempoLook } from '@/entities/piece'
+import { fullLayout, PIECE_TEMPO } from '@/entities/piece'
 import {
+  aroundTempo,
   beatUnit,
+  marksRange,
+  TEMPO_LOOKS,
+  tempoFlagsOf,
   tempoMark,
   tempoUnitsFor,
   unitNote,
   type Meter,
+  type TempoLook,
   type TempoUnit,
   type Tick,
 } from '@piano/music'
@@ -15,6 +20,11 @@ import { Button, Choice, Sheet } from '@piano/ui'
 import { tempoHere, tempoMarkedAt } from '../model/caret-marks'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useHearTempo } from './use-hear-tempo'
+
+interface TempoChangeSet {
+  readonly mark: number
+  readonly upTo: number | null
+}
 
 const CHANGE = { low: 20, high: 400 } as const
 
@@ -37,11 +47,12 @@ const sameTempo = (a: SongTempo, b: SongTempo) =>
   a.look === b.look
 
 function Printed({ tempo: { mark, unit, upTo, look } }: { tempo: SongTempo }) {
+  const { before, after } = aroundTempo(tempoFlagsOf(look))
   return (
     <span className="whitespace-nowrap">
-      {look === 'approx' ? 'c. ' : ''}
-      <MusicSign sign={{ note: unit }} /> = {mark}
-      {upTo === null ? '' : `–${upTo}`}
+      {before}
+      <MusicSign sign={{ note: unit }} /> = {marksRange(mark, upTo ?? undefined)}
+      {after}
     </span>
   )
 }
@@ -103,11 +114,11 @@ export function TempoPopover({ trigger }: { trigger: ReactElement }) {
         label={t('tempo.shown')}
         value={shown}
         options={TEMPO_LOOKS.filter((each) => each !== 'words' || words).map((each) =>
-          each === 'words'
-            ? { value: each, label: t('tempo.wordsOnly') }
+          each === 'words' || each === 'hidden'
+            ? { value: each, label: t(each === 'words' ? 'tempo.wordsOnly' : 'tempo.hidden') }
             : {
                 value: each,
-                label: `${each === 'approx' ? 'c. ' : ''}${unitNote(tempo.unit)} = ${tempo.mark}`,
+                label: `${aroundTempo(tempoFlagsOf(each)).before}${unitNote(tempo.unit)} = ${tempo.mark}`,
                 face: <Printed tempo={{ ...tempo, upTo: null, look: each }} />,
               },
         )}
@@ -130,11 +141,12 @@ export function TempoChangePopover({
   const { actions } = useScoreEditorContext()
   const unit = useEditorState((state) => tempoHere(state, at).unit)
   const here = useEditorState((state) => tempoHere(state, at).mark)
-  const marked = useEditorState((state) => tempoMarkedAt(state, at))
+  const marked = useEditorState((state) => tempoMarkedAt(state, at)?.tempo)
+  const upToMarked = useEditorState((state) => tempoMarkedAt(state, at)?.to)
   const hearTempo = useHearTempo()
   const [open, setOpen] = useState(false)
-  const [staged, setStaged] = useState<number | null>(null)
-  const mark = staged ?? here
+  const [staged, setStaged] = useState<TempoChangeSet | null>(null)
+  const { mark, upTo } = staged ?? { mark: here, upTo: upToMarked ?? null }
   const change = (next: boolean) => {
     setOpen(next)
     setStaged(null)
@@ -151,16 +163,18 @@ export function TempoChangePopover({
       onOpenChange={change}
       apply={{
         label: t('tempo.save'),
-        reason: mark === marked ? t('common:notYet.change') : undefined,
-        onApply: () => actions.dispatch({ type: 'tempoChange', tempo: mark, keepsWords: true, at }),
+        reason:
+          mark === marked && upTo === (upToMarked ?? null) ? t('common:notYet.change') : undefined,
+        onApply: () =>
+          actions.dispatch({ type: 'tempoChange', tempo: mark, to: upTo, keepsWords: true, at }),
       }}
     >
       <TempoPicker
-        value={{ mark, unit }}
+        value={{ mark, unit, upTo }}
         low={CHANGE.low}
         high={CHANGE.high}
         onHear={hearTempo}
-        onChange={(next) => setStaged(next.mark)}
+        onChange={(next) => setStaged({ mark: next.mark, upTo: next.upTo })}
       />
       {marked === undefined ? null : (
         <Button

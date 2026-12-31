@@ -48,6 +48,20 @@ describe('a tempo change over the chord symbols, as Dorico places it', () => {
     expect(numbers(tempo?.getAttribute('transform') ?? null)).toEqual([90, risen - 180])
   })
 
+  it('comes down to the line of the opening tempo when it was set above it', async () => {
+    const { element } = await drawn('')
+    raiseTemposToLine(element, 40)
+    const [, high = 0] = numbers(element.querySelector('g.tempo')?.getAttribute('transform') ?? '')
+    element.querySelector('g.tempo')?.removeAttribute('transform')
+    const text = element.querySelector('g.tempo text')
+    const [y = 0] = numbers(text?.getAttribute('y') ?? null)
+    text?.setAttribute('y', String(y + high - 200))
+    raiseTemposToLine(element, 40)
+    expect(numbers(element.querySelector('g.tempo')?.getAttribute('transform') ?? null)).toEqual([
+      0, 200,
+    ])
+  })
+
   it('stands on the line of the opening tempo, each mark after the one before', async () => {
     const heading =
       '<reh xml:id="cl-0-heading-0" staff="1" tstamp="0" place="above"><rend halign="left"><rend fontweight="bold">Part A</rend> Lento</rend></reh>'

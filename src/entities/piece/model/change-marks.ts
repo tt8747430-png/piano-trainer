@@ -74,11 +74,14 @@ function tempoChangeOf(fields: ReadonlyMap<string, string | null>): TempoChange 
     else if (name === 'text' && value) change.text = value
     else if (ticks !== null && ticks > 0) change.at = ticks
     else if (name === 'word' && isTempoWord(value)) change.word = value
+    else if (name === 'to' && value !== null && COUNT.test(value)) change.to = Number(value)
     else if (name === 'approx' && value === null) change.approx = true
+    else if (name === 'bracketed' && value === null) change.bracketed = true
     else if (name === 'wordonly' && value === null) change.wordOnly = true
     else if (name === 'hidden' && value === null) change.hidden = true
     else return null
   }
+  if (change.to !== undefined && (change.to <= tempo || change.to > TEMPO_MARK.to)) return null
   return change.wordOnly && !change.word && !change.text ? null : change
 }
 
@@ -113,21 +116,25 @@ const meterChangeToken = ({ meter, grouping, symbol, hidden }: MeterChange): str
 
 const tempoChangeToken = ({
   tempo,
+  to,
   at,
   unit,
   text,
   word,
   approx,
+  bracketed,
   wordOnly,
   hidden,
 }: TempoChange): string =>
   `{${[
     `tempo=${tempo}`,
+    ...(to ? [`to=${to}`] : []),
     ...(at ? [`at=${beatsText(at)}`] : []),
     ...(unit ? [`unit=${unit}`] : []),
     ...(text ? [`text=${valueText(text)}`] : []),
     ...(word ? [`word=${word}`] : []),
     ...(approx ? ['approx'] : []),
+    ...(bracketed ? ['bracketed'] : []),
     ...(wordOnly ? ['wordonly'] : []),
     ...(hidden ? ['hidden'] : []),
   ].join(' ')}}`

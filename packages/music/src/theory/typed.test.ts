@@ -5,6 +5,7 @@ import {
   parseTypedDynamicLine,
   parseTypedKey,
   parseTypedTempo,
+  typedTempoSaid,
   parseTypedTime,
 } from './typed'
 
@@ -57,8 +58,33 @@ describe('a tempo change typed in words', () => {
   })
 })
 
-it('reads a metronome mark in brackets, as it is printed', () => {
-  expect(parseTypedTempo('Allegro (q=120)')).toEqual(parseTypedTempo('Allegro q=120'))
+const TYPED_TEMPOS = [
+  ['q=72-80', { mark: 72, to: 80, unit: '4', text: null, flags: {} }],
+  ['h.=80–72', { mark: 72, to: 80, unit: '2.', text: null, flags: {} }],
+  [
+    'Allegro (q=120)',
+    { mark: 120, to: null, unit: '4', text: 'Allegro', flags: { bracketed: true } },
+  ],
+  ['[q=96]', { mark: 96, to: null, unit: '4', text: null, flags: { hidden: true } }],
+  ['Largo [q=50]', { mark: 50, to: null, unit: '4', text: 'Largo', flags: { wordOnly: true } }],
+  ['q = c. 60', { mark: 60, to: null, unit: '4', text: null, flags: { approx: true } }],
+  ['c. q = 60', { mark: 60, to: null, unit: '4', text: null, flags: { approx: true } }],
+  ['w=40', { mark: 40, to: null, unit: '1', text: null, flags: {} }],
+  ['b=20', { mark: 20, to: null, unit: 'breve', text: null, flags: {} }],
+  ['2w=20', { mark: 20, to: null, unit: 'breve', text: null, flags: {} }],
+] as const
+
+it.each(TYPED_TEMPOS)('reads the tempo %s', (typed, tempo) => {
+  expect(parseTypedTempo(typed)).toEqual(tempo)
+})
+
+it.each(TYPED_TEMPOS)('writes the tempo %s so that it reads the same again', (typed) => {
+  const read = parseTypedTempo(typed)
+  if (!read?.unit || read.mark === null) throw new Error('No tempo read')
+  const { mark, to, unit, text, flags } = read
+  expect(parseTypedTempo(typedTempoSaid({ mark, to: to ?? undefined, unit, text, flags }))).toEqual(
+    read,
+  )
 })
 
 describe('a key signature typed by its name', () => {

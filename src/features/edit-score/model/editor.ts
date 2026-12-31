@@ -1577,8 +1577,13 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       const at = action.at ?? chosenTick(state)
       if (tempo === null) return commit(state, setTempoAt(draft, at, null))
       if (at <= 0) return songTempo(state, { ...action, tempo })
-      const { word, unit, text } = keepsWords ? (tempoChangeAt(draft, at) ?? action) : action
-      return commit(state, setTempoAt(draft, at, { tempo, word, unit, text }))
+      const was = keepsWords ? tempoChangeAt(draft, at) : undefined
+      const { word, unit, text } = was ?? action
+      const { to = was?.to, flags } = action
+      return commit(
+        state,
+        setTempoAt(draft, at, { tempo, word, unit, text, to: to ?? undefined, flags }),
+      )
     }
     case 'tempoFlag':
       return commit(state, flagTempoAt(draft, chosenTick(state), action.flag))

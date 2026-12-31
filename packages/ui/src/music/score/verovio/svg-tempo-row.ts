@@ -4,6 +4,7 @@ import { shiftsApart } from '../tempos-apart'
 
 const OVER_CHORDS = 0.75
 const APART = 1.5
+export const SHOWN_TEMPO = 'g.tempo:not(.mark-not-printed)'
 const OPENING = 'g.reh[id^="cl-"]'
 
 const baselineOf = (tempo: Element): number | undefined =>
@@ -11,7 +12,7 @@ const baselineOf = (tempo: Element): number | undefined =>
 
 function raise(tempo: Element, rise: number) {
   const [right = 0, down = 0] = numbers(tempo.getAttribute('transform'))
-  if (rise > 0) tempo.setAttribute('transform', `translate(${right}, ${down - Math.round(rise)})`)
+  if (rise !== 0) tempo.setAttribute('transform', `translate(${right}, ${down - Math.round(rise)})`)
 }
 
 export function unitsPerPx(svg: SVGSVGElement): number {
@@ -41,7 +42,7 @@ export function raiseTemposOverChords(svg: SVGSVGElement, family: string) {
     const chordTops = [...system.querySelectorAll('g.harm[id^="harm-"]')].flatMap(
       (mark) => lettersOf(mark)?.top ?? [],
     )
-    const tempos = [...system.querySelectorAll('g.tempo')]
+    const tempos = [...system.querySelectorAll(SHOWN_TEMPO)]
     if (tempos.length === 0) continue
     const openings = [...system.querySelectorAll(OPENING)]
     const row = [...openings, ...tempos].flatMap((mark) => {
