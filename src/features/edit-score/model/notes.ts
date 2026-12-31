@@ -51,10 +51,11 @@ import {
   playersOf,
 } from '@/entities/piece'
 import { staffPlace } from '@piano/music/notation'
-import { insertBar } from './bars'
+import { fitsBarLength, insertBar, lengthenBar, removeTime } from './bars'
+import { roomBefore } from './insert-stop'
 import { closedOver, pushedFrom, timeMoved, withSpans } from './spans'
 import { ratiosCarried, remarked, withNoteMark } from './note-marks'
-import type { GraceKind, InsertScope, TickSpan } from './state'
+import type { GraceKind, InsertReach, InsertScope, TickSpan } from './state'
 
 interface Written {
   readonly draft: Draft
@@ -207,13 +208,51 @@ function makeRoomEverywhere(draft: Draft, at: Tick, ticks: Tick): Draft {
   )
 }
 
+const VOICE_ONLY: InsertReach = { scope: 'voice', stop: null }
+
+function endedBy(
+  draft: Draft,
+  layer: NoteLayer,
+  scope: InsertScope,
+  { from, to }: TickSpan,
+): Draft {
+  const together = scope === 'player' && isHandLayer(layer) ? playerLayers(draft) : null
+  const pushed = (each: NoteLayer, ossia: boolean) =>
+    scope === 'global' || (!ossia && (each === layer || together?.(each) === true))
+  return withEveryStaff(draft, (notes, each, ossia) =>
+    pushed(each, ossia)
+      ? notes.map((n) =>
+          n.startTick >= from && n.startTick < to && n.startTick + n.durationTicks > to
+            ? { ...n, durationTicks: to - n.startTick }
+            : n,
+        )
+      : [...notes],
+  )
+}
+
 export function makeRoom(
   draft: Draft,
   layer: NoteLayer,
   at: Tick,
   ticks: Tick,
-  scope: InsertScope = 'voice',
+  { scope, stop }: InsertReach = VOICE_ONLY,
 ): Draft {
+  if (scope === 'bar')
+    return fitsBarLength(ticks)
+      ? lengthenBar(draft, at, ticks)
+      : makeRoom(draft, layer, at, ticks, { scope: 'global', stop })
+  if (stop !== null && stop > at) {
+    const room = roomBefore(stop, at, ticks)
+    const lost = { from: stop - room, to: stop }
+    const within = { scope, stop: null }
+    const kept = closeGap(
+      endedBy(draft, layer, scope, { from: at, to: lost.from }),
+      layer,
+      lost,
+      within,
+    )
+    return makeRoom(kept, layer, at, room, within)
+  }
   if (scope === 'global') return makeRoomEverywhere(draft, at, ticks)
   if (scope === 'player' && isHandLayer(layer)) return makeRoomForPlayer(draft, at, ticks)
   const pushed = notesOf(draft, layer).filter((n) => n.startTick >= at)
@@ -230,10 +269,19 @@ export function closeGap(
   draft: Draft,
   layer: NoteLayer,
   span: TickSpan,
-  scope: InsertScope = 'voice',
+  { scope, stop }: InsertReach = VOICE_ONLY,
 ): Draft {
   const { from, to } = span
   if (to <= from) return draft
+  if (scope === 'bar') {
+    const shorter = fitsBarLength(to - from) ? removeTime(draft, span, 'stretched') : draft
+    return shorter === draft ? closeGap(draft, layer, span, { scope: 'global', stop }) : shorter
+  }
+  if (stop !== null && stop > from) {
+    const within = { scope, stop: null }
+    const closed = closeGap(draft, layer, span, within)
+    return makeRoom(closed, layer, Math.max(from, stop - (to - from)), to - from, within)
+  }
   const closing = closedOver(from, to)
   const own = timeMoved(
     withNotes(draft, layer, shifted(clearUnder(draft, layer, from, to), to, from - to)),
@@ -334,8 +382,15 @@ export const insertNotes = (
   at: Tick,
   keys: readonly Midi[],
   ticks: Tick,
-  scope: InsertScope = 'voice',
-): Written => writeNotes(makeRoom(draft, layer, at, ticks, scope), layer, at, keys, ticks)
+  reach: InsertReach = VOICE_ONLY,
+): Written =>
+  writeNotes(
+    makeRoom(draft, layer, at, ticks, reach),
+    layer,
+    at,
+    keys,
+    reach.scope === 'bar' ? ticks : roomBefore(reach.stop, at, ticks),
+  )
 
 export function writeRest(draft: Draft, layer: NoteLayer, at: Tick, ticks: Tick): Written {
   if (at >= totalTicks(draft)) return { draft, end: at }

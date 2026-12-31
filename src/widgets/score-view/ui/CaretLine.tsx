@@ -79,11 +79,13 @@ export function CaretLine({ shown = false }: { shown?: boolean }) {
   const modes = [
     ...(inserting
       ? [
-          scope === 'global'
-            ? t('mode.insertGlobal')
-            : scope === 'player'
-              ? t('mode.insertPlayer')
-              : t('mode.insert'),
+          scope === 'bar'
+            ? t('mode.insertBar')
+            : scope === 'global'
+              ? t('mode.insertGlobal')
+              : scope === 'player'
+                ? t('mode.insertPlayer')
+                : t('mode.insert'),
         ]
       : []),
     ...(said.mode ? [t(`mode.${said.mode}`)] : []),

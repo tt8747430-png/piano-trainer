@@ -71,7 +71,7 @@ const PLAYBACK = {
   now: written(() => 0, '() => 0'),
   onPlayFrom: nothing,
 }
-const MARKS = ['loop', 'chosen', 'changed', 'weak', 'caret'] as const
+const MARKS = ['loop', 'chosen', 'changed', 'weak', 'caret', 'stop'] as const
 const markOf = (kind: ScoreMark['kind']) =>
   written(
     ({ measures, staffTop, staffBottom }: ScoreLayout): readonly ScoreMark[] => [
@@ -81,7 +81,7 @@ const markOf = (kind: ScoreMark['kind']) =>
           left: measures[0]?.x ?? 0,
           top: staffTop,
           height: staffBottom - staffTop,
-          ...(kind === 'caret' ? {} : { width: measures[0]?.width ?? 0 }),
+          ...(kind === 'caret' || kind === 'stop' ? {} : { width: measures[0]?.width ?? 0 }),
         },
       },
     ],

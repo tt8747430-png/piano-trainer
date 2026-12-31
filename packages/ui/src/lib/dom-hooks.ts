@@ -12,6 +12,7 @@ type HookedSlot =
   | 'caret'
   | 'caret-place'
   | 'magic-margin'
+  | 'insert-stop'
   | 'notes-chosen'
   | 'loop'
   | 'changed'

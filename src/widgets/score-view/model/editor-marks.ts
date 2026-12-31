@@ -22,6 +22,7 @@ export function editorMarks(
     beats,
     selection,
     caret,
+    stop,
   }: {
     readonly start: Tick
     readonly layer: Layer
@@ -33,6 +34,7 @@ export function editorMarks(
       readonly staves?: readonly Layer[]
     } | null
     readonly caret: Tick | null
+    readonly stop: Tick | null
   },
 ): ScoreMark[] {
   const chosen = chosenBand(layout, start, selection, {
@@ -42,7 +44,9 @@ export function editorMarks(
     ),
     beats,
   })
+  const every = { top: layout.staffTop, bottom: layout.staffBottom }
   return [
+    ...(stop === null ? [] : [{ kind: 'stop', box: caretLine(layout, stop, [], every) } as const]),
     ...(chosen ? [{ kind: 'chosen', box: chosen } as const] : []),
     ...(caret === null
       ? []

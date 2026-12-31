@@ -1,6 +1,7 @@
 import { ScoreView, StickyClefMargin, useCanvasReveal } from '@piano/ui/music'
 import { memo, use, useEffect, useRef, type ComponentProps } from 'react'
 import { layerStaff } from '@/entities/piece'
+import { useEditorState } from '@/features/edit-score'
 import { SLOT_HOOK, useElementSize, type PhoneSheetView } from '@piano/ui/lib'
 import {
   isPedalMark,
@@ -102,6 +103,11 @@ export const EditSheetSystem = memo(function EditSheetLine({
   const { layer, selection, field } = chosen
   const caret = chosen.caret === null ? null : chosen.caret - start
   const holdsCaret = caret !== null
+  const last = score.measures.at(-1)
+  const stop = useEditorState(({ insertStop }) => {
+    const at = insertStop === null ? -1 : insertStop - start
+    return last && at >= 0 && at < last.startTick + last.ticks ? at : null
+  })
   const print = view !== 'reflow'
   const across = view === 'panorama'
   const row = labelRow(chordRow, 1, print)
@@ -163,6 +169,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
             beats: beatGrid(score.measures, score.meter),
             selection,
             caret: caretDrawn ? caret : null,
+            stop,
           })
         }
         playhead={playhead}

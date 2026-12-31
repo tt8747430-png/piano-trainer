@@ -25,7 +25,8 @@ import {
 } from '@piano/music'
 import { clearUnder, makeRoom, notesOf, reaching, spelledIn, withNotes } from './notes'
 import { pedalIn, pedalOutside, sideOf } from './pedal-in'
-import type { InsertScope, MarkFilter, TickSpan } from './state'
+import { roomBefore } from './insert-stop'
+import type { InsertReach, MarkFilter, TickSpan } from './state'
 import { spansOn, withSpans } from './spans'
 import { endPlaceOf, spanBetween } from './moved-spans'
 import { sameInstrument } from './slurs-across'
@@ -207,18 +208,37 @@ function fitTo({ notes }: NotesClip, layer: NoteLayer): DraftNote[] {
   return isHandLayer(layer) ? [...notes] : notes.map(({ cross: _cross, ...n }) => n)
 }
 
+function clipWithin<T extends NotesClip>(clip: T, room: Tick): T {
+  if (clip.ticks <= room) return clip
+  return {
+    ...clip,
+    ticks: room,
+    notes: clip.notes.flatMap((n) =>
+      n.startTick < room
+        ? [{ ...n, durationTicks: Math.min(n.durationTicks, room - n.startTick) }]
+        : [],
+    ),
+    ...(clip.spans ? { spans: clip.spans.filter((span) => span.to <= room) } : {}),
+    ...(clip.pedal ? { pedal: clip.pedal.filter((event) => event.tick <= room) } : {}),
+  }
+}
+
 export function pasteNotes(
   draft: Draft,
   layer: NoteLayer,
   at: Tick,
-  clip: NotesClip,
+  copied: NotesClip,
   insert: boolean,
-  scope: InsertScope = 'voice',
+  reach: InsertReach = { scope: 'voice', stop: null },
 ): { readonly draft: Draft; readonly end: Tick } {
+  const clip =
+    insert && reach.scope !== 'bar'
+      ? clipWithin(copied, roomBefore(reach.stop, at, copied.ticks))
+      : copied
   const end = at + clip.ticks
   const placed = fitTo(clip, layer).map((n) => ({ ...n, startTick: n.startTick + at }))
   const last = Math.max(end, ...placed.map((n) => n.startTick + n.durationTicks))
-  const roomy = insert ? makeRoom(draft, layer, at, clip.ticks, scope) : draft
+  const roomy = insert ? makeRoom(draft, layer, at, clip.ticks, reach) : draft
   const grown = last > totalTicks(roomy) ? reaching(roomy, last - 1) : roomy
   const written = placed.map((n) => ({ ...n, ...spelledIn(grown, n.midi, n.startTick) }))
   const notes = withNotes(grown, layer, [...clearUnder(grown, layer, at, end), ...written])

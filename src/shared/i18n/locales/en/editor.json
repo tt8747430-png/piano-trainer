@@ -208,6 +208,7 @@
     }
   },
   "reason": {
+    "afterStart": "Select a note or rest after the start of the song.",
     "twoValues": "Choose two different note values.",
     "twoScales": "Choose two different scales.",
     "emptyComment": "Write the comment first.",
@@ -1383,7 +1384,8 @@
     "insert": {
       "voice": "Voice",
       "player": "Player",
-      "global": "Global"
+      "global": "Global",
+      "bar": "Bar"
     },
     "voice": {
       "voice": "Create voice",
@@ -1410,9 +1412,11 @@
     "insert": "Insert",
     "insertGlobal": "Insert, all staves",
     "insertPlayer": "Insert, both piano staves",
+    "insertBar": "Insert, changing the bar's length",
     "chord": "Chords",
     "pitches": "Lock note durations"
   },
+  "insertStop": "Insert mode stop",
   "deleteNotes": "Delete",
   "respell": "Enharmonic spelling",
   "renameChord": "Equivalent chord",
@@ -1755,7 +1759,7 @@
     "tip": "Lasso: drag a box over the notes"
   },
   "shortcuts": {
-    "insertScope": "Insert into this voice, both piano staves or all staves",
+    "insertScope": "Insert into this voice, both piano staves, all staves, or by the length of the bar",
     "scrub": "Scrub back or forward",
     "group": "Score editor",
     "view": "View",
@@ -2059,6 +2063,7 @@
     "articulations": "Articulations",
     "about": {
       "chords": "Each new note is added to the same chord",
+      "insertStop": "Music after the stop stays where it is",
       "insert": "New notes push the music after them along",
       "pitchFirst": "Choose the pitch, then its length",
       "lock": "Notes you re-enter keep their written lengths",

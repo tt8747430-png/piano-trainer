@@ -11,7 +11,7 @@ import {
 import { NOTE_VOICES, type NoteVoice } from '@piano/music'
 import { isSingleStaff, ticksOf, type CharacterFlag, type TupletCount } from '@piano/music/notation'
 import type { ShortcutScope } from '@piano/ui/lib'
-import { selectionSpan } from './caret-moves'
+import { selectionSpan, insertPlace } from './caret-moves'
 import { chosenNotes, shownValue, spellNotes, spellNotesAcross } from './chosen'
 import {
   canPasteArticulations,
@@ -1175,6 +1175,19 @@ export const COMMAND_LIST = [
     { type: 'insertScope' },
     {
       keys: key('KeyI', 'I', { alt: true }),
+    },
+  ),
+  edit(
+    'score/insert-stop',
+    'insertStop',
+    { type: 'insertStop' },
+    {
+      state: (editor) =>
+        when(
+          editor.insertStop !== null || insertPlace(editor) !== null,
+          'reason.afterStart',
+          editor.insertStop !== null,
+        ),
     },
   ),
   edit(

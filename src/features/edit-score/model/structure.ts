@@ -50,26 +50,41 @@ export function withSlots(draft: Draft, slots: readonly Slot[]): Draft {
   return { ...resectioned(draft, held), sections }
 }
 
+export type HeldAcross = 'cut' | 'stretched'
+
 function spliceNotes(
   notes: readonly DraftNote[],
   at: Tick,
   removed: Tick,
   inserted: Tick,
+  held: HeldAcross,
 ): DraftNote[] {
   return notes.flatMap((n) => {
     if (n.startTick >= at + removed) return [{ ...n, startTick: n.startTick + inserted - removed }]
     if (n.startTick >= at) return []
-    return n.startTick + n.durationTicks > at ? [{ ...n, durationTicks: at - n.startTick }] : [n]
+    const end = n.startTick + n.durationTicks
+    if (end <= at) return [n]
+    return held === 'stretched' && end > at + removed
+      ? [{ ...n, durationTicks: n.durationTicks + inserted - removed }]
+      : [{ ...n, durationTicks: at - n.startTick }]
   })
 }
 
-export function spliceAll(draft: Draft, at: Tick, removed: Tick, inserted: Tick): Draft {
+export function spliceAll(
+  draft: Draft,
+  at: Tick,
+  removed: Tick,
+  inserted: Tick,
+  held: HeldAcross = 'cut',
+): Draft {
   const later = (tick: Tick) => tick >= at + removed
   const shifted = (tick: Tick) => tick + inserted - removed
   const starts = (tick: Tick) => (later(tick) ? [shifted(tick)] : tick >= at ? [] : [tick])
   return {
     ...timeMoved(
-      withEveryStaff(retimed(draft, starts), (notes) => spliceNotes(notes, at, removed, inserted)),
+      withEveryStaff(retimed(draft, starts), (notes) =>
+        spliceNotes(notes, at, removed, inserted, held),
+      ),
       (tick) => (later(tick) ? shifted(tick) : tick > at ? null : tick),
     ),
     pedal: draft.pedal.flatMap((event) => starts(event.tick).map((tick) => ({ ...event, tick }))),

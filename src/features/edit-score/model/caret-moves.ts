@@ -122,3 +122,11 @@ export function moveCaret(
   }
   return placeCaret(state, target, layer, false)
 }
+
+export function insertPlace({
+  selection,
+  caret,
+}: Pick<EditorState, 'selection' | 'caret'>): Tick | null {
+  const at = selection ? selectionSpan(selection).from : caret
+  return at > 0 ? at : null
+}

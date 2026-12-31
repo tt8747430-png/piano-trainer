@@ -5,7 +5,7 @@ import { commit } from './history'
 import { isHandLayer, barAt, keyAt, totalTicks } from '@/entities/piece'
 import { addToChord, insertNotes, makeRoom, notesAt, repitchNotes, writeNotes } from './notes'
 import { withRatio } from './ratios'
-import type { EditorState, Struck } from './state'
+import { insertReach, type EditorState, type Struck } from './state'
 
 const STRUCK_TOGETHER_MS = 100
 
@@ -36,7 +36,7 @@ export function keyPlayed(
       const first = !struck.keys.some((each) => (each >= MIDDLE_C ? 'rh' : 'lh') === hand)
       const room =
         first && state.insert && state.insertScope === 'voice'
-          ? makeRoom(draft, hand, struck.at, ticks)
+          ? makeRoom(draft, hand, struck.at, ticks, insertReach(state))
           : draft
       const there = notesAt(room, hand, struck.at).length > 0
       const next = there
@@ -94,7 +94,7 @@ export function keyPlayed(
     })
   }
   const result = state.insert
-    ? insertNotes(draft, layer, caret, [key], ticks, state.insertScope)
+    ? insertNotes(draft, layer, caret, [key], ticks, insertReach(state))
     : writeNotes(draft, layer, caret, [key], ticks)
   return commit(state, withRatio(result.draft, layer, [caret], state.value), {
     caret: result.end,

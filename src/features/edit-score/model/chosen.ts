@@ -13,7 +13,7 @@ import {
 } from './notes'
 import { ratioAt } from './ratios'
 import type { MarkChoice } from './marks'
-import type { EditorState, TickSpan } from './state'
+import { insertReach, type EditorState, type TickSpan } from './state'
 import { selectedStaves } from './chord-note'
 import { valueOf, type ChosenValue } from './values'
 
@@ -109,7 +109,7 @@ export function takenAway(state: EditorState, layer: NoteLayer, where: Tick | Ti
     draft,
     layer,
     typeof where === 'number' ? itemAt(draft, layer, where) : where,
-    state.insertScope,
+    insertReach(state),
   )
 }
 

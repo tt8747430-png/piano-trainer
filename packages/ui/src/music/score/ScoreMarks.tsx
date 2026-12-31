@@ -5,6 +5,7 @@ import { MARK_CLASS, type ScoreMark } from './selection'
 const SLOT = {
   chosen: 'notes-chosen',
   caret: 'caret',
+  stop: 'insert-stop',
   loop: 'loop',
   changed: 'changed',
   weak: 'weak',

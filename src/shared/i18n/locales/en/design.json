@@ -609,6 +609,7 @@
     "playhead": "Where the music is",
     "chosen": "What is selected",
     "caret": "Where the next note goes",
+    "stop": "Where Insert mode stops",
     "changed": "Bars changed since the last version",
     "weak": "Bars to practise again"
   },

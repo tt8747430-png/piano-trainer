@@ -50,7 +50,7 @@ import {
   takenAway,
 } from './chosen'
 import { versesMoved } from './lyric-verses'
-import { moveCaret, placeCaret, placed, selectionSpan, stepOf } from './caret-moves'
+import { moveCaret, placeCaret, placed, selectionSpan, stepOf, insertPlace } from './caret-moves'
 import { clipEdited, copiedTo, repeated } from './clip-edits'
 import {
   moveOf,
@@ -229,8 +229,10 @@ import {
 } from './instruments'
 import { playersNumbered } from './player-numbers'
 import { editMovements, movesCaret } from './movements'
+import { roomBefore, stopCarried } from './insert-stop'
 import {
   INSERT_SCOPES,
+  insertReach,
   type EditorAction,
   type EditorState,
   type Selection,
@@ -480,7 +482,12 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
         ...done,
         draft: withSlursOnNotes(state.draft, withLinkedDynamics(state.draft, held)),
       }
-  const grew = next.growing && ENDS_GROWING.has(action.type) ? { ...next, growing: null } : next
+  const carried =
+    next.insertStop !== null && next.draft !== state.draft
+      ? { ...next, insertStop: stopCarried(state.draft, next.draft, next.insertStop) }
+      : next
+  const grew =
+    carried.growing && ENDS_GROWING.has(action.type) ? { ...carried, growing: null } : carried
   return grew.waiting.length > 0 && (grew.layer !== state.layer || ENDS_WAITING.has(action.type))
     ? { ...grew, waiting: [] }
     : grew
@@ -951,6 +958,8 @@ function reduced(state: EditorState, action: Keyed): EditorState {
         ...state,
         moveScope: action.scope ?? (state.moveScope === 'global' ? 'local' : 'global'),
       }
+    case 'insertStop':
+      return { ...state, insertStop: state.insertStop === null ? insertPlace(state) : null }
     case 'insertScope':
       return {
         ...state,
@@ -1134,8 +1143,11 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       if (!state.caretShown) return state
       const enters = enteringAsShown(state)
       const ticks = stepOf(enters)
-      const room = state.insert ? makeRoom(draft, layer, caret, ticks, state.insertScope) : draft
-      const result = writeRest(room, layer, caret, ticks)
+      const reach = insertReach(state)
+      const room = state.insert ? makeRoom(draft, layer, caret, ticks, reach) : draft
+      const lasts =
+        state.insert && reach.scope !== 'bar' ? roomBefore(reach.stop, caret, ticks) : ticks
+      const result = writeRest(room, layer, caret, lasts)
       return stillEntering(
         enters,
         commit(enters, result.draft, {

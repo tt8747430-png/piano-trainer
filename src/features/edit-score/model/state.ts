@@ -130,8 +130,21 @@ export interface Struck {
 }
 
 export type EditMode = 'replace' | 'chord' | 'pitches'
-export const INSERT_SCOPES = ['voice', 'player', 'global'] as const
+export const INSERT_SCOPES = ['voice', 'player', 'global', 'bar'] as const
 export type InsertScope = (typeof INSERT_SCOPES)[number]
+
+export interface InsertReach {
+  readonly scope: InsertScope
+  readonly stop: Tick | null
+}
+
+export const insertReach = ({
+  insertScope,
+  insertStop,
+}: Pick<EditorState, 'insertScope' | 'insertStop'>): InsertReach => ({
+  scope: insertScope,
+  stop: insertStop,
+})
 
 interface GrowingLine {
   readonly layer: NoteLayer
@@ -145,6 +158,7 @@ export interface EditorState extends Snapshot {
   readonly mode: EditMode
   readonly insert: boolean
   readonly insertScope: InsertScope
+  readonly insertStop: Tick | null
   readonly caretShown: boolean
   readonly pitchFirst: boolean
   readonly waiting: readonly Midi[]
@@ -227,6 +241,7 @@ export type EditorAction =
   | { readonly type: 'mode'; readonly mode: Exclude<EditMode, 'replace'> }
   | { readonly type: 'insert' }
   | { readonly type: 'insertScope'; readonly scope?: InsertScope }
+  | { readonly type: 'insertStop' }
   | { readonly type: 'noteInput'; readonly on?: boolean; readonly system?: -1 | 1 }
   | { readonly type: 'pitchFirst' }
   | { readonly type: 'restInput' }
@@ -574,6 +589,7 @@ export const initialEditor = (draft: Draft, insert = false): EditorState => ({
   mode: 'replace',
   insert,
   insertScope: 'voice',
+  insertStop: null,
   caretShown: true,
   pitchFirst: false,
   waiting: [],

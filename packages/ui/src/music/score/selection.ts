@@ -9,6 +9,7 @@ const GRAB = 0.35
 export const MARK_CLASS = {
   chosen: 'rounded-control bg-chosen-edge/15',
   caret: 'w-0.5 rounded-full bg-chosen-edge',
+  stop: 'border-s-2 border-dashed border-foreground',
   loop: 'rounded-inner bg-loop/20',
   changed: 'rounded-inner bg-loop/20',
   weak: 'rounded-inner bg-destructive/15',

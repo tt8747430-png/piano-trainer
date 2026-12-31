@@ -35,7 +35,7 @@ import {
 import { versesInOrder } from './sections'
 import { nextInTurn } from './time-patterns'
 import { barsSpan } from './timeline'
-import { slotsOf, spliceAll, withSlots, type Slot } from './structure'
+import { slotsOf, spliceAll, withSlots, type HeldAcross, type Slot } from './structure'
 
 export interface BarRange {
   readonly from: number
@@ -850,7 +850,30 @@ export function setBarLengths(draft: Draft, { from, to }: BarRange, units: numbe
   return next
 }
 
-export function removeTime(draft: Draft, { from, to }: { from: Tick; to: Tick }): Draft {
+const SHORTEST = TICKS_PER_BEAT / 32
+
+export const fitsBarLength = (ticks: Tick): boolean => ticks % SHORTEST === 0
+
+export function lengthenBar(draft: Draft, at: Tick, ticks: Tick): Draft {
+  const placed = barsOf(draft).find(({ start, bar }) => at >= start && at < start + bar.ticks)
+  if (!placed) return draft
+  const from = at - placed.start
+  const bar: DraftBar = {
+    ...placed.bar,
+    ticks: placed.bar.ticks + ticks,
+    chords: placed.bar.chords.map((chord) =>
+      chord.at >= from ? { ...chord, at: chord.at + ticks } : chord,
+    ),
+  }
+  const slots = slotsOf(draft).map((slot, i) => (i === placed.index ? { ...slot, bar } : slot))
+  return spliceAll(withSlots(draft, slots), at, 0, ticks, 'stretched')
+}
+
+export function removeTime(
+  draft: Draft,
+  { from, to }: { from: Tick; to: Tick },
+  across: HeldAcross = 'cut',
+): Draft {
   if (to <= from) return draft
   const touched = barsOf(draft)
     .filter(({ start, bar }) => start < to && start + bar.ticks > from)
@@ -878,6 +901,7 @@ export function removeTime(draft: Draft, { from, to }: { from: Tick; to: Tick })
       placed.start + a,
       cut,
       0,
+      across,
     )
   }, draft)
 }

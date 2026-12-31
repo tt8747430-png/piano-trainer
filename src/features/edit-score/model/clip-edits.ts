@@ -19,7 +19,7 @@ import { isHandLayer, type Draft, type Layer, type NoteLayer } from '@/entities/
 import { barsChosen, chosenBars } from './form-edits'
 import { commit } from './history'
 import { deleteNotes, notesAt } from './notes'
-import type { ClipEdit, EditorState } from './state'
+import { insertReach, type ClipEdit, type EditorState } from './state'
 
 function copied(state: EditorState, layer: NoteLayer): NotesClip | null {
   const { draft, caret } = state
@@ -66,7 +66,7 @@ interface Pasted {
 }
 
 function pastedAcross(state: EditorState, draft: Draft, at: Tick, clip: NotesClip): Pasted {
-  const { layer, insert, insertScope } = state
+  const { layer, insert, insertScope, insertStop: stop } = state
   if (layer === 'chords') return { draft, end: at }
   const rows = noteRows(draft)
   const from = rows.indexOf(layer)
@@ -76,14 +76,14 @@ function pastedAcross(state: EditorState, draft: Draft, at: Tick, clip: NotesCli
       const target = rows[from + i + 1]
       if (target === undefined) return done
       const hand = insertScope === 'player' && isHandLayer(target)
-      const roomy = insertScope === 'global' || (hand && done.handsRoomy)
+      const roomy = insertScope === 'global' || insertScope === 'bar' || (hand && done.handsRoomy)
       const below = pasteNotes(
         done.draft,
         target,
         at,
         { kind: 'notes', layer: target, ticks: clip.ticks, ...staff },
         insert && !roomy,
-        hand ? 'player' : 'voice',
+        { scope: hand ? 'player' : 'voice', stop },
       )
       return {
         draft: below.draft,
@@ -92,7 +92,7 @@ function pastedAcross(state: EditorState, draft: Draft, at: Tick, clip: NotesCli
         handsRoomy: done.handsRoomy || hand,
       }
     },
-    { ...pasteNotes(draft, layer, at, clip, insert, insertScope), handsRoomy: pianoRoomy },
+    { ...pasteNotes(draft, layer, at, clip, insert, insertReach(state)), handsRoomy: pianoRoomy },
   )
 }
 
@@ -335,7 +335,7 @@ export function repeated(state: EditorState): EditorState {
     : copied(typeof where === 'number' ? { ...state, caret: tick, chordNote: null } : state, layer)
   if (!clip || clip.notes.length === 0) return state
   const at = span ? span.to : tick + clip.ticks
-  const pasted = pasteNotes(draft, layer, at, clip, state.insert, state.insertScope)
+  const pasted = pasteNotes(draft, layer, at, clip, state.insert, insertReach(state))
   const copy = { from: at, to: pasted.end }
   return commit(state, pasted.draft, {
     caret: pasted.end,
@@ -350,7 +350,7 @@ export function copiedTo(state: EditorState, at: Tick, layer: NoteLayer): Editor
   if (state.layer === 'chords') return state
   const clip = copied(state, state.layer)
   if (!clip) return state
-  const pasted = pasteNotes(draft, layer, at, clip, state.insert, state.insertScope)
+  const pasted = pasteNotes(draft, layer, at, clip, state.insert, insertReach(state))
   const copy = { from: at, to: pasted.end }
   return commit(state, pasted.draft, {
     caret: pasted.end,

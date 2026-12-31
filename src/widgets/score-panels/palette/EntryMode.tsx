@@ -52,9 +52,10 @@ const ABOUT = {
   'score/lock-duration': 'lock',
   'score/force-input': 'force',
   'score/add-on-drag': 'drag',
-} as const satisfies Record<EntrySwitch, string>
+  'score/insert-stop': 'insertStop',
+} as const satisfies Record<EntrySwitch | 'score/insert-stop', string>
 
-function SwitchRow({ command }: { command: EntrySwitch }) {
+function SwitchRow({ command }: { command: keyof typeof ABOUT }) {
   const { t } = useTranslation('editor')
   const { label, state, reason, run } = useCommand(command)
   return (
@@ -79,6 +80,7 @@ function EntryOptions() {
   const scope = useEditorState((state) => state.insertScope)
   const chords = useCommand('score/chord-input')
   const insert = useCommand('score/insert')
+  const stops = insert.state.checked === true && scope !== 'bar'
   const pitchFirst = useCommand('score/pitch-first')
   const lock = useCommand('score/lock-duration')
   const force = useCommand('score/force-input')
@@ -104,9 +106,12 @@ function EntryOptions() {
       >
         <Ground is="popover">
           <Group title={t('entry.options')}>
-            {(hasFinePointer() ? SWITCHES : TOUCH_SWITCHES).map((command) => (
-              <SwitchRow key={command} command={command} />
-            ))}
+            {(hasFinePointer() ? SWITCHES : TOUCH_SWITCHES).flatMap((command) => [
+              <SwitchRow key={command} command={command} />,
+              ...(command === 'score/insert' && stops
+                ? [<SwitchRow key="stop" command="score/insert-stop" />]
+                : []),
+            ])}
           </Group>
           {insert.state.checked ? (
             <Group surface="bare" title={t('entry.insertInto')}>
