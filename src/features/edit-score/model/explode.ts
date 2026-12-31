@@ -1,7 +1,7 @@
 import type { Draft, DraftNote, DraftSpan, NoteLayer } from '@/entities/piece'
 import { NOTE_VOICES, voiceOf, type NoteVoice, type Tick } from '@piano/music'
 import { carried, voiceTaken, spanIn, spansFollowing } from './moved-spans'
-import { isAt, notesOf, withNotes } from './notes'
+import { doublesJoined, isAt, notesOf, withNotes } from './notes'
 import { writtenIn } from './voices'
 import { noteRows } from './chord-note'
 import type { Stretch } from './rows'
@@ -132,7 +132,7 @@ export function implodeNotes(draft: Draft, layer: NoteLayer, where: Stretch): Dr
     )
     if (!stands) spans.push(spanIn(span, { layer, voice }))
   }
-  return { ...withNotes(draft, layer, [...base, ...added]), spans }
+  return { ...withNotes(draft, layer, doublesJoined([...base, ...added])), spans }
 }
 
 export function staffBeside(

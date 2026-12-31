@@ -80,6 +80,22 @@ export function withNotes(draft: Draft, layer: NoteLayer, notes: readonly DraftN
   }
 }
 
+export function doublesJoined(notes: readonly DraftNote[]): DraftNote[] {
+  const joined = new Map<string, DraftNote>()
+  for (const n of notes) {
+    const same = `${voiceOf(n)} ${n.startTick} ${n.midi}`
+    const other = joined.get(same)
+    if (!other) {
+      joined.set(same, n)
+      continue
+    }
+    const [longer, shorter] = n.durationTicks > other.durationTicks ? [n, other] : [other, n]
+    const marks = { ...shorter.marks, ...longer.marks }
+    joined.set(same, Object.keys(marks).length > 0 ? { ...longer, marks } : longer)
+  }
+  return [...joined.values()]
+}
+
 export function withBar(draft: Draft, index: number, change: (bar: DraftBar) => DraftBar): Draft {
   const bar = barsOf(draft)[index]?.bar
   const changed = bar && change(bar)

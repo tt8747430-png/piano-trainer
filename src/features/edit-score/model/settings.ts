@@ -22,12 +22,14 @@ import {
   type SpelledNote,
   type TempoUnit,
 } from '@piano/music'
+import { doublesJoined } from './notes'
 
 function moved(notes: readonly DraftNote[], from: Key, to: Key): DraftNote[] {
-  return transposeNotes(notes, from.tonic, to.tonic).map((n) => {
+  const inRange = transposeNotes(notes, from.tonic, to.tonic).map((n) => {
     const kept = n.midi < PIANO.from ? n.midi + 12 : n.midi > PIANO.to ? n.midi - 12 : n.midi
     return kept === n.midi ? n : { ...n, midi: midi(kept) }
   })
+  return doublesJoined(inRange)
 }
 
 function transposedTo(draft: Draft, key: Key): Draft {

@@ -20,7 +20,7 @@ import {
   type Move,
   type VoicePlace,
 } from './moved-spans'
-import { notesOf, withNotes } from './notes'
+import { doublesJoined, notesOf, withNotes } from './notes'
 import type { BarRange } from './bars'
 import { selectedStaves } from './chord-note'
 import { chosenNotes } from './chosen'
@@ -271,7 +271,7 @@ function voiceChanged(state: EditorState, to: NoteVoice): Draft {
           ...withNotes(
             draft,
             layer,
-            notes.map((n) => (chosen.has(n) ? writtenIn(n, to) : n)),
+            doublesJoined(notes.map((n) => (chosen.has(n) ? writtenIn(n, to) : n))),
           ),
           spans: spansFollowing(draft, {
             takes: (n) => chosen.has(n),
