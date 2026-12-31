@@ -83,7 +83,7 @@ export function diagramMarks(chord: DiagramChord): KeyMarks {
 
 const AT_LEAST: KeyRange = { from: midi(48), to: midi(71) }
 
-export const keysRange = (keys: readonly Midi[]): KeyRange => keyboardRange(keys, AT_LEAST)
+const keysRange = (keys: readonly Midi[]): KeyRange => keyboardRange(keys, AT_LEAST)
 
 const playerRange = (performance: Performance): KeyRange =>
   keysRange(performance.notes.map((n) => n.midi))

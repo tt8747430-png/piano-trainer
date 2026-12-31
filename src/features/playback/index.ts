@@ -46,14 +46,7 @@ export { chordSummary, diagramChord, type DiagramChord } from './chord-diagram'
 export { beatCells, beatGroupFrom, playedBeatCells, type CellBar, type PlayedBeat } from './beats'
 export { useBeat } from './use-beat'
 
-export {
-  diagramMarks,
-  keysRange,
-  learnersMusic,
-  pedalKeys,
-  practiceMarks,
-  songRange,
-} from './marks'
+export { diagramMarks, learnersMusic, pedalKeys, practiceMarks, songRange } from './marks'
 export { spellPitchClass } from './note-names'
 export { arrangeWalk, WALK, type WalkChoice } from './walk'
 export { arrangeChromatic, walkOpening } from './chromatic'

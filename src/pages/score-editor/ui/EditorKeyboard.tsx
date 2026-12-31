@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
-import { keysRange, Piano } from '@/features/playback'
+import { Piano } from '@/features/playback'
 import {
   notesAt,
   type EditorState,
@@ -12,11 +12,13 @@ import {
 import { selectKeyboard, useSettings } from '@/entities/settings'
 import { cn } from '@piano/ui/lib'
 import { hasFinePointer } from '@/shared/lib'
-import { midi, type KeyRange, type Midi } from '@piano/music'
+import { keyboardRange, midi, type KeyRange, type Midi } from '@piano/music'
 import { AREA_HOOK, PanelEdge, useFocusKept } from '@piano/ui'
 import { useKeysPanel } from '../model/use-keys-panel'
 
 const MIDDLE: readonly Midi[] = [midi(48), midi(72)]
+
+const TO_WRITE_ON: KeyRange = { from: midi(48), to: midi(83) }
 
 const caretKeys = ({ draft, caret, layer }: EditorState): Midi[] =>
   layer === 'chords' ? [] : notesAt(draft, layer, caret).map((n) => n.midi)
@@ -25,10 +27,11 @@ const handsHere = ({ draft, caret }: EditorState): Midi[] =>
   (['rh', 'lh'] as const).flatMap((hand) => notesAt(draft, hand, caret).map((n) => n.midi))
 
 function scoreSpan({ draft }: EditorState): KeyRange {
-  return keysRange(
+  return keyboardRange(
     [...draft.staves.flatMap((staff) => staff.notes), ...draft.hands.rh, ...draft.hands.lh].map(
       (n) => n.midi,
     ),
+    TO_WRITE_ON,
   )
 }
 
