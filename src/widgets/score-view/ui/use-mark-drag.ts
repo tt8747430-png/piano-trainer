@@ -3,7 +3,7 @@ import { movesAlong, type MarkRef } from '@/features/edit-score'
 import { staffLayer } from '@/entities/piece'
 import { useLatestCallback } from '@piano/ui/lib'
 import type { Tick } from '@piano/music'
-import { isStaffId, type StaffId } from '@piano/music/notation'
+import { isStaffId, type StaffId, isPedalMark } from '@piano/music/notation'
 import { spaceOf, type Marked, type ScoreLayout } from '@piano/ui/score'
 import { centreOf, markRef, tickNear } from '../model/mark-ref'
 import type { MarkGestures } from '../model/sheet-gestures'
@@ -48,7 +48,7 @@ function snapTo(edges: readonly number[], lines: readonly number[], within: numb
 }
 
 function staffNear(layout: ScoreLayout, mark: Marked, y: number): StaffId {
-  if (mark.kind === 'pedal') return mark.staff
+  if (isPedalMark(mark.kind)) return mark.staff
   const bands = Object.entries(layout.staves).flatMap(([staff, band]) =>
     band
       ? [{ staff, gap: y < band.top ? band.top - y : y > band.bottom ? y - band.bottom : 0 }]
@@ -181,7 +181,7 @@ export function useMarkDrag({
     const more = press.metaKey || press.ctrlKey
     gestures.onChoose(ref, more)
     if (more) return
-    if (press.altKey && mark.kind !== 'pedal') return copy(press, mark)
+    if (press.altKey && !isPedalMark(mark.kind)) return copy(press, mark)
     const start = press.shiftKey ? null : gestures.placeOf(ref)
     if (start)
       return TEXT_MARKS.has(mark.kind) ? placeText(press, mark, start) : place(press, mark, start)

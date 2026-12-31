@@ -1,4 +1,4 @@
-import { NOTE_VOICES } from '@piano/music'
+import { NOTE_VOICES, SIDE_PEDALS, type SidePedal } from '@piano/music'
 import { isStaffId, type ScoreVoice, type StaffId } from './types'
 import { TUPLET_COUNTS, type TupletCount } from './values'
 
@@ -29,7 +29,22 @@ export const markIdsAt = (staff: StaffId, tick: number, kind: string, to?: numbe
     markId(staff, tick, layer, to === undefined ? kind : spanKindId(kind, to)),
   )
 
-export const pedalId = (tick: number): string => `ped-${tick}`
+export type PedalMark = 'pedal' | SidePedal
+
+export const pedalMarkOf = (pedal: SidePedal | undefined): PedalMark => pedal ?? 'pedal'
+
+export const sideOfMark = (kind: PedalMark): SidePedal | undefined =>
+  kind === 'pedal' ? undefined : kind
+
+export const isPedalMark = (kind: string): kind is PedalMark =>
+  kind === 'pedal' || SIDE_PEDALS.some((each) => each === kind)
+
+export const pedalId = (tick: number, kind: PedalMark = 'pedal'): string => `ped-${kind}-${tick}`
+
+export function pedalOfId(id: string): { readonly tick: number; readonly kind: PedalMark } | null {
+  const [, kind = '', tick] = /^ped-([a-z-]+?)-(-?\d+)$/.exec(id) ?? []
+  return tick !== undefined && isPedalMark(kind) ? { tick: Number(tick), kind } : null
+}
 export const harmId = (tick: number): string => `harm-${tick}`
 export const BAR_MARK_KINDS = [
   'rehearsal',

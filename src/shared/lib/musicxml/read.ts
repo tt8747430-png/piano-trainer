@@ -68,6 +68,7 @@ import {
   type BracketLine,
   type Ornament,
   type Pedal,
+  type SidePedal,
   type PedalEvent,
   PEDAL_LEVELS,
   type PedalLevel,
@@ -767,6 +768,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   const silences: Silence[] = []
   const lines: LineSpan[] = []
   const pedal: PedalEvent[] = []
+  const sostenuto = new Set<string>()
   const chords = new Map<Tick, { readonly chord: Chord; readonly look?: ChordLook } | null>()
   const bars: { -readonly [K in keyof ReadBar]?: ReadBar[K] }[] = []
   let key: Key | undefined
@@ -1079,8 +1081,14 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
                 openWedges.set(`words ${staff}`, { staff, voice, from: tick, opening })
               },
               gradualEnd: () => closeWedge(`words ${staff}`),
-              pedal: (kind, level) =>
-                pedal.push({ tick, kind, ...(level === undefined ? {} : { level }) }),
+              pedal: (kind, level, side) =>
+                pedal.push({
+                  tick,
+                  ...(side ? { pedal: side } : {}),
+                  kind,
+                  ...(level === undefined ? {} : { level }),
+                }),
+              sostenuto,
               octave: (line) =>
                 line
                   ? openLine('octave', {
@@ -1619,7 +1627,8 @@ interface DirectionReader {
   readonly wedge: (number: string, opening: HairpinOpening | null) => void
   readonly gradual: (opening: HairpinOpening) => void
   readonly gradualEnd: () => void
-  readonly pedal: (kind: Pedal, level: PedalLevel | undefined) => void
+  readonly pedal: (kind: Pedal, level?: PedalLevel, side?: SidePedal) => void
+  readonly sostenuto: Set<string>
   readonly octave: (line: OctaveLine | undefined) => void
   readonly bracket: (line: WrittenLine | undefined, stop?: string) => void
   readonly bar: (marks: BarMarks) => void
@@ -1761,8 +1770,13 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           const kind = child.attrs.type
           const damper = Number(sound?.attrs['damper-pedal']) / DAMPER_PERCENT
           const level = PEDAL_LEVELS.find((each) => each === damper)
-          if (kind === 'start' || kind === 'resume') read.pedal('down', level)
-          else if (kind === 'stop' || kind === 'discontinue') read.pedal('up', undefined)
+          const number = child.attrs.number ?? '1'
+          if (kind === 'sostenuto') {
+            read.sostenuto.add(number)
+            read.pedal('down', undefined, 'sostenuto')
+          } else if (kind === 'start' || kind === 'resume') read.pedal('down', level)
+          else if (kind === 'stop' || kind === 'discontinue')
+            read.pedal('up', undefined, read.sostenuto.delete(number) ? 'sostenuto' : undefined)
           else if (kind === 'change') read.pedal('change', level)
           break
         }
@@ -1775,6 +1789,11 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           const written = inPieces ? pieces.map(rawText).join('').trim() : textOf(child).trim()
           const words = normalWords(written)
           if (words === '') break
+          const soft = sound?.attrs['soft-pedal']
+          if (soft === 'yes' || soft === 'no') {
+            read.pedal(soft === 'yes' ? 'down' : 'up', undefined, 'una-corda')
+            break
+          }
           const gradual = dashes?.attrs.type === 'start' ? hairpinWordsOf(words) : null
           if (gradual) {
             read.gradual(gradual)

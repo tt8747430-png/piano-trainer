@@ -23,6 +23,7 @@ import {
   type SwingStrength,
   type SwingUnit,
   type TremoloStrokes,
+  type SidePedal,
 } from '@piano/music'
 import { StrokeIcon } from '../StrokeIcon'
 import {
@@ -367,6 +368,18 @@ const depth = (level: 0.25 | 0.5 | 0.75 | 'full', sign: string): MarkFace => ({
   ...signed(sign, SERIF_SIGN),
 })
 
+const sidePedal = (
+  side: SidePedal,
+  pedal: 'down' | 'up',
+  label: MarkFace['label'],
+  sign: string,
+): MarkFace => ({
+  mark: { kind: 'pedal', pedal, side },
+  label,
+  ...signed(sign, side === 'una-corda' ? PRINTED_SIGN : SERIF_SIGN),
+  span: 'wide',
+})
+
 export const PEDAL_MARKS: readonly MarkFace[] = [
   {
     mark: { kind: 'pedal', pedal: 'change' },
@@ -383,6 +396,10 @@ export const PEDAL_MARKS: readonly MarkFace[] = [
   depth(0.5, '½'),
   depth(0.75, '¾'),
   depth('full', '1'),
+  sidePedal('sostenuto', 'down', (t) => t('marks.sostenutoDown'), 'Sost.'),
+  sidePedal('sostenuto', 'up', (t) => t('marks.sostenutoUp'), 'Sost. ✱'),
+  sidePedal('una-corda', 'down', (t) => t('marks.unaCordaDown'), 'una corda'),
+  sidePedal('una-corda', 'up', (t) => t('marks.unaCordaUp'), 'tre corde'),
 ]
 
 export const STRAIGHT_MARK: MarkFace = {

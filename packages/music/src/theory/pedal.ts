@@ -15,8 +15,16 @@ export const PEDAL_LEVEL_CODES: Readonly<Record<string, PedalLevel | 'full'>> = 
 export const pedalLevelCode = (level: PedalLevel): string =>
   Object.entries(PEDAL_LEVEL_CODES).find(([, each]) => each === level)?.[0] ?? ''
 
+export const SIDE_PEDALS = ['sostenuto', 'una-corda'] as const
+export type SidePedal = (typeof SIDE_PEDALS)[number]
+export const SIDE_PEDAL_CODES = {
+  sostenuto: { down: 'sost', up: 's*' },
+  'una-corda': { down: 'unacorda', up: 'u*' },
+} as const satisfies Record<SidePedal, Readonly<Record<'down' | 'up', string>>>
+
 export interface PedalEvent {
   readonly tick: Tick
+  readonly pedal?: SidePedal
   readonly kind: Pedal
   readonly offset?: Offset
   readonly level?: PedalLevel
@@ -24,7 +32,31 @@ export interface PedalEvent {
 
 const CHANGE_REACH = TICKS_PER_BEAT / 8
 
-export function pedalLine(events: readonly PedalEvent[]): PedalEvent[] {
+export const ofPedal = (events: readonly PedalEvent[], pedal: SidePedal | undefined) =>
+  events.filter((event) => event.pedal === pedal)
+
+export const pedalsHeldAt = (events: readonly PedalEvent[], at: Tick): PedalEvent[] =>
+  [undefined, ...SIDE_PEDALS].flatMap((pedal) => {
+    const last = ofPedal(events, pedal).findLast(({ tick }) => tick < at)
+    return last && last.kind !== 'up' ? [last] : []
+  })
+
+export const eachPedal = (
+  events: readonly PedalEvent[],
+  change: (own: readonly PedalEvent[]) => readonly PedalEvent[],
+): PedalEvent[] =>
+  [undefined, ...SIDE_PEDALS]
+    .flatMap((pedal) => {
+      const own = ofPedal(events, pedal)
+      return own.length > 0 ? change(own) : []
+    })
+    .toSorted((a, b) => a.tick - b.tick)
+
+export const pedalLine = (events: readonly PedalEvent[]): PedalEvent[] =>
+  eachPedal(events, onePedalLine)
+
+function onePedalLine(events: readonly PedalEvent[]): PedalEvent[] {
+  const pedal = events[0]?.pedal
   const presses = events.filter((event) => event.kind === 'down').map((event) => event.tick)
   const byTick = new Map<Tick, Set<Pedal>>()
   const offsets = new Map<Tick, Offset>()
@@ -52,9 +84,11 @@ export function pedalLine(events: readonly PedalEvent[]): PedalEvent[] {
       const level = kind === 'up' ? undefined : levels.get(tick)
       return {
         tick,
+        ...(pedal ? { pedal } : {}),
         ...(offsets.has(tick) ? { offset: offsets.get(tick) } : {}),
         kind,
         ...(level === undefined ? {} : { level }),
       }
     })
+    .filter((event) => event.pedal !== 'una-corda' || event.kind !== 'change')
 }

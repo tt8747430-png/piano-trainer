@@ -3,7 +3,9 @@ import {
   FERMATAS,
   LEVELS,
   ON_THE_NOTE,
+  ofPedal,
   pedalLine,
+  SIDE_PEDALS,
   type CurveSide,
   type NoteMarks,
   type NoteVoice,
@@ -19,7 +21,16 @@ import {
   TICKS_PER_BEAT,
   voiceOf,
 } from '@piano/music'
-import { moveOf, movedTo, noteRef, pedalRef, moveStepped } from '@piano/music/notation'
+import {
+  isPedalMark,
+  moveOf,
+  movedTo,
+  moveStepped,
+  noteRef,
+  pedalMarkOf,
+  pedalRef,
+  sideOfMark,
+} from '@piano/music/notation'
 import {
   barsOf,
   formatOf,
@@ -81,6 +92,7 @@ const MOVABLE = new Set<string>([
   'fermata-short',
   'fermata-long',
   'pedal',
+  ...SIDE_PEDALS,
 ])
 
 export const movesAlong = (kind: string): boolean => MOVABLE.has(kind)
@@ -152,11 +164,16 @@ function spanRun(notes: readonly DraftNote[], tick: Tick, field: SpanField): Rea
   return run
 }
 
-function unpedal(draft: Draft, tick: Tick): Draft {
-  const at = draft.pedal.findIndex((event) => event.tick === tick)
-  const event = draft.pedal[at]
+const pedalAt = (draft: Draft, { kind, tick }: Pick<MarkRef, 'kind' | 'tick'>) =>
+  isPedalMark(kind)
+    ? ofPedal(draft.pedal, sideOfMark(kind)).find((event) => event.tick === tick)
+    : undefined
+
+function unpedal(draft: Draft, ref: MarkRef): Draft {
+  const event = pedalAt(draft, ref)
   if (!event) return draft
-  const next = draft.pedal[at + 1]
+  const own = ofPedal(draft.pedal, event.pedal)
+  const next = own[own.indexOf(event) + 1]
   const gone = event.kind === 'down' && next?.kind === 'up' ? [event, next] : [event]
   return { ...draft, pedal: pedalLine(draft.pedal.filter((each) => !gone.includes(each))) }
 }
@@ -192,7 +209,7 @@ export const markAnchor = (draft: Draft, ref: MarkRef): Tick =>
     : (holding(notesOf(draft, ref.layer), ref)?.startTick ?? ref.tick)
 
 export function unmark(draft: Draft, { layer, tick, kind, to }: MarkRef): Draft {
-  if (kind === 'pedal') return unpedal(draft, tick)
+  if (isPedalMark(kind)) return unpedal(draft, { layer, tick, kind })
   if (tiedMidi(kind) !== null) return untie(draft, { layer, tick, kind })
   const notes = notesOf(draft, layer)
   if (isSpanKind(kind)) {
@@ -236,9 +253,9 @@ function markOf(
   return field && marks?.[field] !== undefined ? { [field]: marks[field] } : {}
 }
 
-function repedal(draft: Draft, from: Tick, to: Tick): Draft {
-  const moved = draft.pedal.find((event) => event.tick === from)
-  if (!moved || draft.pedal.some((event) => event.tick === to)) return draft
+function repedal(draft: Draft, ref: MarkRef, to: Tick): Draft {
+  const moved = pedalAt(draft, ref)
+  if (!moved || pedalAt(draft, { ...ref, tick: to })) return draft
   return {
     ...draft,
     pedal: pedalLine(
@@ -297,7 +314,7 @@ export const sameMark = (a: MarkRef, b: MarkRef): boolean =>
   a.kind === b.kind &&
   a.tick === b.tick &&
   a.to === b.to &&
-  (a.kind === 'pedal' || a.layer === b.layer)
+  (isPedalMark(a.kind) || a.layer === b.layer)
 
 function startsOf(draft: Draft, layer: NoteLayer, kind: string): Tick[] {
   const span = spanFieldOf(kind)
@@ -342,12 +359,12 @@ const NOTE_MARKS = [
 
 function marksByTick(draft: Draft, layer: NoteLayer): (tick: Tick) => MarkRef[] {
   const own = NOTE_MARKS.flatMap((kind) => marksOfKind(draft, layer, kind))
-  const pedalled = new Set(
-    draft.pedal.filter((event) => event.kind === 'down').map((event) => event.tick),
-  )
+  const pressed = draft.pedal.filter((event) => event.kind === 'down')
   return (tick) => [
     ...own.filter((mark) => mark.tick === tick),
-    ...(pedalled.has(tick) ? [{ layer, tick, kind: 'pedal' }] : []),
+    ...pressed
+      .filter((event) => event.tick === tick)
+      .map(({ pedal }) => ({ layer, tick, kind: pedalMarkOf(pedal) })),
   ]
 }
 
@@ -355,8 +372,8 @@ export const marksAt = (draft: Draft, layer: NoteLayer, tick: Tick): MarkRef[] =
   marksByTick(draft, layer)(tick)
 
 export function marksLike(draft: Draft, ref: MarkRef): MarkRef[] {
-  if (ref.kind === 'pedal')
-    return draft.pedal
+  if (isPedalMark(ref.kind))
+    return ofPedal(draft.pedal, sideOfMark(ref.kind))
       .filter((event) => event.kind === 'down')
       .map((event) => ({ ...ref, tick: event.tick }))
   const found = shownRows(draft).flatMap((layer) =>
@@ -367,7 +384,7 @@ export function marksLike(draft: Draft, ref: MarkRef): MarkRef[] {
 
 export function moveMark(draft: Draft, ref: MarkRef, to: Tick, layer = ref.layer): Draft {
   if (!movesAlong(ref.kind)) return draft
-  if (ref.kind === 'pedal') return to === ref.tick ? draft : repedal(draft, ref.tick, to)
+  if (isPedalMark(ref.kind)) return to === ref.tick ? draft : repedal(draft, ref, to)
   const carried = carriedTo(draft, ref, to, layer)
   return carried
     ? laid(unmark(draft, ref), layer, to, carried, voiceOfMark(draft, ref, layer))
@@ -628,6 +645,7 @@ const NUDGEABLE = new Set<string>([
   'slur',
   'octave',
   'pedal',
+  ...SIDE_PEDALS,
   'lv',
   'breath',
   'caesura',
@@ -635,9 +653,6 @@ const NUDGEABLE = new Set<string>([
 const FARTHEST = 40
 
 export const nudgeable = (ref: MarkRef | null): boolean => ref !== null && NUDGEABLE.has(ref.kind)
-
-const pedalAt = (draft: Draft, ref: MarkRef) =>
-  ref.kind === 'pedal' ? draft.pedal.find((event) => event.tick === ref.tick) : undefined
 
 const spanOfRef = (draft: Draft, ref: MarkRef): DraftSpan | undefined => {
   const kind = spanKindOf(ref.kind)
@@ -649,10 +664,10 @@ export type MoveScope = 'global' | 'local'
 const LAYOUT: LayoutRef = 'score'
 
 const localRef = (ref: MarkRef): string =>
-  ref.kind === 'pedal' ? pedalRef(ref.tick) : noteRef(ref.layer, ref.tick)
+  isPedalMark(ref.kind) ? pedalRef(ref.tick) : noteRef(ref.layer, ref.tick)
 
 function globalOffsetOf(draft: Draft, ref: MarkRef): Offset {
-  if (ref.kind === 'pedal') return pedalAt(draft, ref)?.offset ?? NO_OFFSET
+  if (isPedalMark(ref.kind)) return pedalAt(draft, ref)?.offset ?? NO_OFFSET
   const span = spanOfRef(draft, ref)
   if (span) return offsetOfPart(span.offset, ref.kind)
   const placed = markedOf(draft, ref.layer).find(
@@ -674,11 +689,12 @@ const ACROSS = 80
 
 function withGlobalOffset(draft: Draft, ref: MarkRef, offset: Offset | null): Draft {
   const own = offset && !isNoOffset(offset) ? offset : null
-  if (ref.kind === 'pedal')
+  const chosen = pedalAt(draft, ref)
+  if (isPedalMark(ref.kind))
     return {
       ...draft,
       pedal: draft.pedal.map((event) => {
-        if (event.tick !== ref.tick) return event
+        if (event !== chosen) return event
         const { offset: _was, ...rest } = event
         return own ? { ...rest, offset: own } : rest
       }),
@@ -876,7 +892,7 @@ const FILTERED: Readonly<Record<MarkFilter, (kind: string) => boolean>> = {
   slurs: (kind) => isCurveSpan(kind),
   articulations: (kind) => articulationOf(kind) !== undefined,
   words: (kind) => kind === 'text' || kind === 'expression' || kind === 'tempo',
-  pedal: (kind) => kind === 'pedal',
+  pedal: isPedalMark,
 }
 
 export function marksIn(

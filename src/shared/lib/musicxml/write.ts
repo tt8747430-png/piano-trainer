@@ -1806,16 +1806,27 @@ function direction(
   return tag('direction', { placement }, tag('direction-type', {}, type), ...rest)
 }
 
+const SOSTENUTO_NUMBER = 2
+
 function pedalXml(
-  { kind, level }: PedalEvent,
+  { kind, level, pedal }: PedalEvent,
   offset: Tick,
   staff: number | undefined,
   look: PedalLook,
 ): string {
+  if (pedal === 'una-corda')
+    return direction(
+      'below',
+      text('words', kind === 'up' ? 'tre corde' : 'una corda'),
+      offset === 0 ? '' : text('offset', offset),
+      staffXml(staff),
+      tag('sound', { 'soft-pedal': kind === 'up' ? 'no' : 'yes' }),
+    )
   return direction(
     'below',
     tag('pedal', {
-      type: kind === 'down' ? 'start' : kind === 'up' ? 'stop' : 'change',
+      number: pedal ? SOSTENUTO_NUMBER : undefined,
+      type: kind === 'down' ? (pedal ? 'sostenuto' : 'start') : kind === 'up' ? 'stop' : 'change',
       line: look === 'signs' ? 'no' : 'yes',
       sign: 'yes',
     }),

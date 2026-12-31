@@ -1,3 +1,4 @@
+import { UNA_CORDA } from './pedal-marks'
 import playback from './data/playback.json'
 import { fullPlayback, type FullPlayback, type PerformanceNote } from '@piano/music/arrangement'
 import {
@@ -393,8 +394,6 @@ export function loudness(
   }
   return softened(notes, levels)
 }
-
-const UNA_CORDA = 0.8
 
 function softened(notes: readonly PerformanceNote[], levels: number[]): number[] {
   const switches = notes

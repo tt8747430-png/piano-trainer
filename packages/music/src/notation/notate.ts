@@ -33,6 +33,7 @@ import {
   type Accidental,
   isAtTheEnd,
   beatMarks,
+  pedalsHeldAt,
 } from '@piano/music'
 import { printedAccidentals } from './accidentals'
 import {
@@ -605,14 +606,14 @@ function pedalIn(
   start: Tick,
   ticks: Tick,
   last: boolean,
-): Pick<Measure, 'pedal' | 'pedalHeld'> {
-  const before = (pedal ?? []).findLast(({ tick }) => tick < start)
+): Pick<Measure, 'pedal' | 'pedalsHeld'> {
+  const held = pedalsHeldAt(pedal ?? [], start)
   const own = (pedal ?? []).filter(
     ({ tick }) => tick >= start && (tick < start + ticks || (last && tick === start + ticks)),
   )
   return {
     ...(own.length > 0 ? { pedal: own } : {}),
-    ...(before && before.kind !== 'up' ? { pedalHeld: before.level ?? 1 } : {}),
+    ...(held.length > 0 ? { pedalsHeld: held } : {}),
   }
 }
 

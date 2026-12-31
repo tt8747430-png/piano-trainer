@@ -58,6 +58,7 @@ import {
   REST,
   isSingleStaff,
   singleStaff,
+  isPedalMark,
   staffPlace,
   ticksOf,
   savedTextStyles,
@@ -763,7 +764,7 @@ function reduceChosen(state: EditorState, action: Keyed): EditorState {
       return to === null ? state : markCopied(state, mark, to)
     }
     case 'copyTo': {
-      if (mark.kind === 'pedal' && action.layer !== mark.layer)
+      if (isPedalMark(mark.kind) && action.layer !== mark.layer)
         return noted({ ...state, mark: null }, action)
       const to = placeNear(state.draft, action.layer, mark.kind, action.tick)
       return to === null ? state : markCopied(state, mark, to, action.layer)

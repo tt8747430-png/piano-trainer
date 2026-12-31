@@ -66,7 +66,7 @@ describe('the pedal is copied with the left hand', () => {
     const copied = clipEdited({ ...start, layer: 'rh', selection }, 'copy')
     return (edit: ClipEdit, layer: 'rh' | 'lh' = 'rh') =>
       clipEdited({ ...copied, layer, selection: null, caret: BAR }, edit).draft.pedal.map(
-        ({ tick, kind }) => `${kind} ${tick / BEAT}`,
+        ({ tick, kind, pedal: side }) => `${side ? `${side} ` : ''}${kind} ${tick / BEAT}`,
       )
   }
   const down = { tick: 0, kind: 'down' as const }
@@ -80,6 +80,19 @@ describe('the pedal is copied with the left hand', () => {
   it('and changes a pedal held over the place', () => {
     const late = { tick: 7 * BEAT, kind: 'up' as const }
     expect(pedalled([], [down, late])('paste')).toEqual(['down 0', 'change 4', 'up 6'])
+  })
+
+  it('without lifting another pedal that is held over the place', () => {
+    const soft = { tick: 0, kind: 'down' as const, pedal: 'una-corda' as const }
+    const loud = { ...soft, tick: 7 * BEAT, kind: 'up' as const }
+    expect(pedalled([], [soft, down, up, loud])('paste')).toEqual([
+      'down 0',
+      'una-corda down 0',
+      'up 1',
+      'down 4',
+      'up 5',
+      'una-corda up 7',
+    ])
   })
 
   it('unless it is left out of the selection', () => {

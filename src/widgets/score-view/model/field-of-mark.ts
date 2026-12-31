@@ -1,8 +1,13 @@
-import { CAESURAS, FERMATAS, JAZZ_MARKS, TECHNIQUE_ARTICULATIONS } from '@piano/music'
+import { CAESURAS, FERMATAS, SIDE_PEDALS, JAZZ_MARKS, TECHNIQUE_ARTICULATIONS } from '@piano/music'
 import type { SheetField } from '@/features/edit-score'
 
 const HOLDS: readonly string[] = [...FERMATAS, ...CAESURAS]
-const TECHNIQUE_MARKS: readonly string[] = [...TECHNIQUE_ARTICULATIONS, 'expression', 'pedal']
+const TECHNIQUE_MARKS: readonly string[] = [
+  ...TECHNIQUE_ARTICULATIONS,
+  'expression',
+  'pedal',
+  ...SIDE_PEDALS,
+]
 const ORNAMENT_MARKS: readonly string[] = [...JAZZ_MARKS, 'ornament', 'arpeggio', 'glissando']
 
 export function fieldOfMark(mark: { readonly kind: string }): SheetField | null {

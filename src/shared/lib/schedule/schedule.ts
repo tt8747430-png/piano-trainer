@@ -14,6 +14,7 @@ import {
   TICKS_PER_BEAT,
   type Midi,
   type Tick,
+  ofPedal,
   type OtherVoice,
   type PitchedInstrument,
   type Hands,
@@ -22,7 +23,7 @@ import { barGrid, checkedTempo, countInBeats, secondsFor, type BarsInMeter } fro
 import { songClicks, voicedClick, type ClickVoicing } from './click-voice'
 import { joinedNotes } from './legato'
 import { glissandoTargets, loudness, markedSounds, rollOffsets, tremoloPartners } from './marks'
-import { pedalHeld, pedalSpans } from './pedal-marks'
+import { pedalHeld, pedalSpans, softPedal } from './pedal-marks'
 import {
   emphasised,
   espressivoLevels,
@@ -246,6 +247,7 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
   const { espressivo = 'senza' } = options
   const place = placer(performance, options)
   const pedal = pedalHeld(performance.pedal, performance.totalTicks)
+  const soft = softPedal(performance.pedal)
   const counted = options.countIn ? countInBeats(performance, fromTick) : []
   const musicStart = secondsFor(place(fromTick) - place(counted[0]?.tick ?? fromTick), tempo)
   const finalGap = options.finalGap ?? 0
@@ -306,6 +308,7 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
       velocity:
         n.velocity *
         (levels[i] ?? 1) *
+        soft(n.startTick) *
         emphasis(n.startTick) *
         (shaped[i] ?? 1) *
         (balanced[i] ?? 1),
@@ -407,7 +410,9 @@ function pedalSounds(
   const sound = (tick: Tick, down: boolean): PedalSound => ({ kind: 'pedal', at: at(tick), down })
   const spans = pedalSpans(performance.pedal)
   const downAt = (tick: Tick) => spans.some((span) => tick >= span.from && tick < span.to)
-  const events = performance.pedal.filter(({ tick }) => tick > fromTick && tick < toTick)
+  const events = ofPedal(performance.pedal, undefined).filter(
+    ({ tick }) => tick > fromTick && tick < toTick,
+  )
   return [
     ...(downAt(fromTick) ? [sound(fromTick, true)] : []),
     ...events.flatMap(({ tick, kind }) =>

@@ -3,6 +3,7 @@ import { midi, TICKS_PER_BEAT, type PedalEvent } from '@piano/music'
 import { notate, scoreToMei } from '@piano/music/notation'
 import { drawPedalMarks } from './svg-pedal-line'
 import { engrave } from './engine'
+import { boxOf } from './svg-marks'
 
 const scoreWithPedal = (pedal: readonly PedalEvent[]) =>
   notate({
@@ -70,4 +71,42 @@ it('draws one line with a notch at each change and a hook at the lift', async ()
       (path) => path.getAttribute('d')?.match(/[ML]/g)?.length,
     )
   expect(marks.map(corners)).toEqual([[2], [3, 2], [3]])
+})
+
+it('gives each pedal its own row: sustain, sostenuto, then una corda', async () => {
+  const [drawn = ''] = await engrave(
+    scoreToMei(
+      scoreWithPedal([
+        { tick: 0, kind: 'down' },
+        { tick: 0, pedal: 'sostenuto', kind: 'down' },
+        { tick: 0, pedal: 'una-corda', kind: 'down' },
+        { tick: 3 * TICKS_PER_BEAT, kind: 'up' },
+        { tick: 3 * TICKS_PER_BEAT, pedal: 'sostenuto', kind: 'up' },
+        { tick: 3 * TICKS_PER_BEAT, pedal: 'una-corda', kind: 'up' },
+      ]),
+    ),
+    { scale: 1 },
+  )
+  const host = document.createElement('div')
+  host.innerHTML = drawn
+  const svg = host.querySelector('svg')
+  if (!svg) throw new Error('No drawing')
+  drawPedalMarks(svg)
+  const row = (pedal: string) =>
+    [...svg.querySelectorAll(`g.pedal.${pedal} use, g.pedal.${pedal} text`)].map((sign) =>
+      Number(
+        sign.getAttribute('y') ?? /, ?(-?[\d.]+)\)/.exec(sign.getAttribute('transform') ?? '')?.[1],
+      ),
+    )
+  const rows = ['sustain', 'sostenuto', 'una-corda'].map(row)
+  expect(rows.map((each) => new Set(each).size)).toEqual([1, 1, 1])
+  expect(rows.map((each) => each[0] ?? 0)).toEqual(
+    rows.map((each) => each[0] ?? 0).toSorted((a, b) => a - b),
+  )
+  expect(new Set(rows.map((each) => each[0])).size).toBe(3)
+  const words = svg.querySelector('g.pedal.una-corda')
+  expect(words && boxOf(words, 180)).not.toBeNull()
+  expect(
+    [...svg.querySelectorAll('g.pedal.una-corda text')].map((word) => word.textContent),
+  ).toEqual(['una corda', 'tre corde'])
 })

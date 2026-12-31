@@ -1,4 +1,5 @@
 import type { PartOffsets, PedalEvent, PlacedSpan, Tick } from '@piano/music'
+import { pedalMarkOf } from './ids'
 import { noteRef, pedalRef, type Moves } from './moves'
 import type { TimedMusic, TimedNote } from './types'
 
@@ -27,7 +28,7 @@ function spanMoved(span: PlacedSpan, moves: Moves, from: Tick): PlacedSpan {
 }
 
 function pedalMoved(event: PedalEvent, moves: Moves, from: Tick): PedalEvent {
-  const local = moves[pedalRef(event.tick + from)]?.pedal
+  const local = moves[pedalRef(event.tick + from)]?.[pedalMarkOf(event.pedal)]
   return local ? { ...event, offset: local } : event
 }
 

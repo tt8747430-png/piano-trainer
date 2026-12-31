@@ -9,7 +9,9 @@ import {
   totalTicks,
 } from '@/entities/piece'
 import {
+  ofPedal,
   pedalLine,
+  SIDE_PEDALS,
   spanAt,
   voiceField,
   voiceOf,
@@ -22,7 +24,7 @@ import {
   WORD_MARKS,
 } from '@piano/music'
 import { clearUnder, makeRoom, notesOf, reaching, spelledIn, withNotes } from './notes'
-import { pedalIn, pedalOutside } from './pedal-in'
+import { pedalIn, pedalOutside, sideOf } from './pedal-in'
 import type { InsertScope, MarkFilter, TickSpan } from './state'
 import { spansOn, withSpans } from './spans'
 import { endPlaceOf, spanBetween } from './moved-spans'
@@ -165,22 +167,40 @@ function withClipSpans(
 
 function withClipPedal(draft: Draft, layer: NoteLayer, at: Tick, clip: NotesClip): Draft {
   if (layer !== 'lh' || !clip.pedal) return draft
-  const end = at + clip.ticks
-  const before = draft.pedal.filter(({ tick }) => tick < at)
-  const after = draft.pedal.filter(({ tick }) => tick >= end)
+  return { ...draft, pedal: pedalPasted(draft.pedal, clip.pedal, at, at + clip.ticks) }
+}
+
+function pedalPasted(
+  events: readonly PedalEvent[],
+  pasted: readonly PedalEvent[],
+  at: Tick,
+  end: Tick,
+): PedalEvent[] {
+  const lines = [undefined, ...SIDE_PEDALS].flatMap((pedal) =>
+    onePedalPasted(ofPedal(events, pedal), ofPedal(pasted, pedal), at, end),
+  )
+  return pedalLine(lines)
+}
+
+function onePedalPasted(
+  events: readonly PedalEvent[],
+  pasted: readonly PedalEvent[],
+  at: Tick,
+  end: Tick,
+): PedalEvent[] {
+  const before = events.filter(({ tick }) => tick < at)
+  const after = events.filter(({ tick }) => tick >= end)
   const last = before.at(-1)
   const held = last !== undefined && last.kind !== 'up'
-  const lifted = draft.pedal.some(({ tick, kind }) => tick >= at && tick < end && kind === 'up')
+  if (held && last.pedal) return [...events]
+  const lifted = events.some(({ tick, kind }) => tick >= at && tick < end && kind === 'up')
   const pressed = lifted ? after : after.slice(held && after[0]?.kind === 'up' ? 1 : 0)
-  return {
-    ...draft,
-    pedal: pedalLine([
-      ...before,
-      ...(held ? [{ tick: at, kind: 'up' as const }] : []),
-      ...clip.pedal.map((event) => ({ ...event, tick: event.tick + at })),
-      ...pressed,
-    ]),
-  }
+  return [
+    ...before,
+    ...(held ? [{ ...sideOf(last), tick: at, kind: 'up' as const }] : []),
+    ...pasted.map((event) => ({ ...event, tick: event.tick + at })),
+    ...pressed,
+  ]
 }
 
 function fitTo({ notes }: NotesClip, layer: NoteLayer): DraftNote[] {

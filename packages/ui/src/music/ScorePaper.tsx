@@ -347,7 +347,7 @@ function Pages({ page, pages, gap, dividers, onFrameMoved }: Sheets) {
             <div
               aria-hidden
               data-slot="page-gap"
-              className="relative"
+              className="pointer-events-none relative"
               style={{
                 flexGrow: filled ? 1 : 0,
                 flexShrink: 0,

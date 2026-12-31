@@ -20,7 +20,7 @@ export function markOn(state: EditorState, mark: MarkChoice): boolean {
   const notes = notesMarked(state, mark)
   if (mark.kind === 'pedal')
     return mark.level === undefined
-      ? hasPedal(state.draft, notes, mark.pedal)
+      ? hasPedal(state.draft, notes, mark.pedal, mark.side)
       : hasPedalLevel(state.draft, notes, mark.level)
   if (notes.length === 0) return hasMark(chosenRest(state, mark)?.marks, mark)
   return chordsHave(notes, mark)

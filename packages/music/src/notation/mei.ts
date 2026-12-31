@@ -59,6 +59,9 @@ import {
   unitNote,
   qualifiedDynamic,
   type PedalLevel,
+  type SidePedal,
+  type PedalEvent,
+  SIDE_PEDALS,
   writtenOctave,
   writtenShift,
   tempoTermOf,
@@ -106,6 +109,7 @@ import {
   markId,
   noteId,
   pedalId,
+  pedalMarkOf,
   harmId,
   restId,
   tupletId,
@@ -138,6 +142,8 @@ function layerOpen(n: number, cue = false): string {
   return `<layer n="${n}"${type ? ` type="${type}"` : ''}>`
 }
 
+const pedalFunc = (pedal: SidePedal | undefined): string =>
+  pedal ? ` func="${pedal === 'sostenuto' ? 'sostenuto' : 'soft'}"` : ''
 const DEPTH_BEFORE_PED = 4
 const DEPTH_BEFORE_CHANGE = 8
 const PEDAL_LEVEL_SIGNS: Readonly<Record<PedalLevel, string>> = { 0.25: '¼', 0.5: '½', 0.75: '¾' }
@@ -833,8 +839,13 @@ class Writer {
     readonly chords: TextLook
   }
 
+  private readonly pedalRows: readonly (SidePedal | undefined)[]
+
   constructor(score: Score, staves: readonly StaffId[], options: MeiOptions, ossia = false) {
     this.score = score
+    this.pedalRows = [undefined, ...SIDE_PEDALS].filter((row) =>
+      score.measures.some((measure) => measure.pedal?.some(({ pedal }) => pedal === row)),
+    )
     this.staves = staves
     this.options = options
     this.rehearsals = rehearsalLetters(score.measures)
@@ -851,6 +862,17 @@ class Writer {
       : planSpans(score, score.spans ?? [], staves, (measure, staff) => measure.staves[staff])
     this.sung = this.sungBars()
     this.lines = score.sungLines ?? sungLinesOf(score.measures, options.bars?.from ?? 0, staves)
+  }
+
+  private pedalRowsOver(
+    pedal: SidePedal | undefined,
+    place: string,
+    there: readonly PedalEvent[] = [],
+  ): string[] {
+    const over = this.pedalRows.slice(0, Math.max(0, this.pedalRows.indexOf(pedal)))
+    return over
+      .filter((row) => !there.some((each) => each.pedal === row))
+      .map(() => `<pedal type="room" ${place} dir="down"/>`)
   }
 
   private sungBars(): ReadonlyMap<StaffId, ReadonlySet<number>> {
@@ -943,18 +965,21 @@ class Writer {
     const lowest = this.number(this.staves.at(-1) ?? 'bass')
     const look = this.options.style?.pedalLook ?? 'signs'
     const opens = index === this.firstBar || this.options.systemStarts?.includes(index) === true
-    if (
-      look !== 'signs' &&
-      opens &&
-      measure.pedalHeld &&
-      measure.pedal?.[0]?.tick !== measure.startTick
-    )
+    if (look !== 'signs' && opens)
+      for (const { pedal, level = 1 } of measure.pedalsHeld ?? [])
+        if (!measure.pedal?.some((each) => each.pedal === pedal && each.tick === measure.startTick))
+          controls.push(
+            ...this.pedalRowsOver(pedal, `staff="${lowest}" tstamp="1"`),
+            `<pedal type="held level-${level * 100} ${pedal ?? 'sustain'}"${pedalFunc(pedal)} staff="${lowest}" tstamp="1" dir="down"/>`,
+          )
+    for (const { tick, kind, offset, level, pedal } of measure.pedal ?? []) {
       controls.push(
-        `<pedal type="held level-${measure.pedalHeld * 100}" staff="${lowest}" tstamp="1" dir="down"/>`,
-      )
-    for (const { tick, kind, offset, level } of measure.pedal ?? []) {
-      controls.push(
-        `<pedal type="level-${(level ?? 1) * 100}" xml:id="${pedalId(tick)}" staff="${lowest}" tstamp="${at(tick)}" dir="${kind === 'change' ? 'bounce' : kind}"${offset?.x ? ` ho="${offset.x}"` : ''}${offset?.y ? ` vo="${offset.y}"` : ''}/>`,
+        ...this.pedalRowsOver(
+          pedal,
+          `staff="${lowest}" tstamp="${at(tick)}"`,
+          (measure.pedal ?? []).filter((each) => each.tick === tick),
+        ),
+        `<pedal type="level-${(level ?? 1) * 100} ${pedal ?? 'sustain'}"${pedalFunc(pedal)} xml:id="${pedalId(tick, pedalMarkOf(pedal))}" staff="${lowest}" tstamp="${at(tick)}" dir="${kind === 'change' ? 'bounce' : kind}"${offset?.x ? ` ho="${offset.x}"` : ''}${offset?.y ? ` vo="${offset.y}"` : ''}/>`,
       )
       if (level !== undefined && (look !== 'line' || kind === 'down'))
         controls.push(

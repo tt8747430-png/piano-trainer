@@ -2299,6 +2299,7 @@ function readPart(
                 })
             } else if (kind.name === 'pedal') {
               const type = kind.attrs.type ?? ''
+              if (kind.attrs.number === '2') continue
               endLine(staff, 'Pedal', { bar: barIndex, at: when })
               if (type === 'start' || type === 'resume' || type === 'change')
                 startLine({ type: 'Pedal', kind: 0, staff, bar: barIndex, at: when })

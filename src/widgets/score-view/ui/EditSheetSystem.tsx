@@ -2,7 +2,14 @@ import { ScoreView, StickyClefMargin, useCanvasReveal } from '@piano/ui/music'
 import { memo, use, useEffect, useRef, type ComponentProps } from 'react'
 import { layerStaff } from '@/entities/piece'
 import { SLOT_HOOK, useElementSize, type PhoneSheetView } from '@piano/ui/lib'
-import { beatGrid, markIdsAt, pedalId, type StaffId, type StaffLabels } from '@piano/music/notation'
+import {
+  isPedalMark,
+  beatGrid,
+  markIdsAt,
+  pedalId,
+  type StaffId,
+  type StaffLabels,
+} from '@piano/music/notation'
 import { labelRow, labelScale, type ScorePlayhead } from '@piano/ui/score'
 import { CaretShown } from '../model/caret-shown'
 import type { Chosen } from '../model/chosen'
@@ -21,8 +28,8 @@ function chosenOnLine(
 ): ComponentProps<typeof ScoreView>['selected'] {
   const { start } = system
   const chosenMarks = marks.flatMap((mark) =>
-    mark.kind === 'pedal'
-      ? [pedalId(mark.tick - start)]
+    isPedalMark(mark.kind)
+      ? [pedalId(mark.tick - start, mark.kind)]
       : markIdsAt(
           layerStaff(mark.layer),
           mark.tick - start,
@@ -127,7 +134,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
       ref={ref}
       {...SLOT_HOOK.on('sheet-system')}
       {...FIRST_BAR_HOOK.on(firstBar)}
-      className="relative"
+      className="pointer-events-none relative *:not-[.pointer-events-none]:pointer-events-auto"
       style={{ paddingTop: row + RING_ROOM, marginTop: -RING_ROOM }}
     >
       {across ? <StickyClefMargin system={ref} /> : null}

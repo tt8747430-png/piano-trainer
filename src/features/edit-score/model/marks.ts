@@ -11,7 +11,9 @@ import {
   type Ornament,
   type Pedal,
   type PedalEvent,
+  ofPedal,
   pedalLine,
+  type SidePedal,
   rivalsOf,
   type SwingMark,
   type TremoloStrokes,
@@ -69,7 +71,12 @@ export type MarkChoice =
     }
   | { readonly kind: 'tempoQualifier'; readonly qualifier: TempoQualifier }
   | { readonly kind: 'tempoEquation'; readonly equation: TempoEquation }
-  | { readonly kind: 'pedal'; readonly pedal: Pedal; readonly level?: PedalLevel | 'full' }
+  | {
+      readonly kind: 'pedal'
+      readonly pedal: Pedal
+      readonly side?: SidePedal
+      readonly level?: PedalLevel | 'full'
+    }
   | { readonly kind: 'swing'; readonly swing: SwingMark }
   | { readonly kind: 'twoNoteTremolo'; readonly strokes: TremoloStrokes }
 
@@ -202,7 +209,7 @@ const marked = (n: DraftNote, mark: MarkChoice, on: boolean): DraftNote => {
 }
 
 function endOf(mark: MarkChoice): MarkChoice | null {
-  if (mark.kind === 'pedal' && mark.pedal === 'down') return { kind: 'pedal', pedal: 'up' }
+  if (mark.kind === 'pedal' && mark.pedal === 'down') return { ...mark, pedal: 'up' }
   return null
 }
 
@@ -252,7 +259,7 @@ export function markNotes(
   if (inSpan.length === 0) return markRest(draft, layer, span, mark, turnsOn, voice) ?? draft
   if (mark.kind === 'pedal')
     return mark.level === undefined
-      ? pedalOn(draft, inSpan, span, mark.pedal, turnsOn)
+      ? pedalOn(draft, inSpan, span, mark.pedal, turnsOn, mark.side)
       : pedalLevelOn(draft, inSpan, span, mark.level, turnsOn)
   const on = turnsOn ?? !chordsHave(targets, start)
   return withNotes(
@@ -404,10 +411,11 @@ export function hasPedal(
   draft: Pick<Draft, 'pedal'>,
   notes: readonly Pick<DraftNote, 'startTick'>[],
   pedal: Pedal,
+  side?: SidePedal,
 ): boolean {
   if (notes.length === 0) return false
   const first = Math.min(...notes.map((n) => n.startTick))
-  return draft.pedal.some(({ tick, kind }) => tick === first && kind === pedal)
+  return ofPedal(draft.pedal, side).some(({ tick, kind }) => tick === first && kind === pedal)
 }
 
 export function hasPedalLevel(
@@ -417,7 +425,7 @@ export function hasPedalLevel(
 ): boolean {
   if (notes.length === 0) return false
   const first = Math.min(...notes.map((n) => n.startTick))
-  return draft.pedal.some(
+  return ofPedal(draft.pedal, undefined).some(
     (event) =>
       event.tick === first &&
       event.kind !== 'up' &&
@@ -431,20 +439,22 @@ function pedalOn(
   span: Where,
   pedal: Pedal,
   turnsOn?: boolean,
+  side?: SidePedal,
 ): Draft {
   const first = Math.min(...inSpan.map((n) => n.startTick))
   const spans = typeof span !== 'number' && 'from' in span
-  const placed: PedalEvent[] = [{ tick: first, kind: pedal }]
+  const own = side ? { pedal: side } : {}
+  const placed: PedalEvent[] = [{ ...own, tick: first, kind: pedal }]
   if (spans && pedal === 'down') {
     const end = Math.max(...inSpan.map((n) => n.startTick + n.durationTicks))
-    if (end > first) placed.push({ tick: end, kind: 'up' })
+    if (end > first) placed.push({ ...own, tick: end, kind: 'up' })
   }
   const there = placed.every((event) =>
-    draft.pedal.some(({ tick, kind }) => tick === event.tick && kind === event.kind),
+    ofPedal(draft.pedal, side).some(({ tick, kind }) => tick === event.tick && kind === event.kind),
   )
   if (turnsOn === there) return draft
   const ticks = new Set(placed.map(({ tick }) => tick))
-  const kept = draft.pedal.filter(({ tick }) => !ticks.has(tick))
+  const kept = draft.pedal.filter((event) => event.pedal !== side || !ticks.has(event.tick))
   return { ...draft, pedal: pedalLine(there ? kept : [...kept, ...placed]) }
 }
 
@@ -457,7 +467,7 @@ function pedalLevelOn(
 ): Draft {
   const first = Math.min(...inSpan.map((n) => n.startTick))
   const pressed = (events: readonly PedalEvent[]) =>
-    events.find(({ tick, kind }) => tick === first && kind !== 'up')
+    ofPedal(events, undefined).find(({ tick, kind }) => tick === first && kind !== 'up')
   const held = pedalSpanAt(draft.pedal, first) !== null
   const base =
     pressed(draft.pedal) || level === 'full'
@@ -477,8 +487,10 @@ function pedalLevelOn(
   }
 }
 
+const sidePedals = ({ pedal }: Draft) => pedal.filter((event) => event.pedal !== undefined)
+
 export function mergePedalLines(draft: Draft, from: Tick, to: Tick): Draft {
-  const events = draft.pedal
+  const events = ofPedal(draft.pedal, undefined)
   const merged: PedalEvent[] = []
   for (const [at, event] of events.entries()) {
     const next = events[at + 1]
@@ -500,16 +512,16 @@ export function mergePedalLines(draft: Draft, from: Tick, to: Tick): Draft {
   }
   return merged.length === events.length && merged.every((event, at) => event === events[at])
     ? draft
-    : { ...draft, pedal: pedalLine(merged) }
+    : { ...draft, pedal: pedalLine([...merged, ...sidePedals(draft)]) }
 }
 
 export const canMergePedalLines = (draft: Draft, from: Tick, to: Tick): boolean =>
-  draft.pedal.some(
-    (event, at) =>
+  ofPedal(draft.pedal, undefined).some(
+    (event, at, events) =>
       event.kind === 'up' &&
       event.tick >= from &&
-      draft.pedal[at + 1]?.kind === 'down' &&
-      (draft.pedal[at + 1]?.tick ?? Infinity) <= to,
+      events[at + 1]?.kind === 'down' &&
+      (events[at + 1]?.tick ?? Infinity) <= to,
   )
 
 const SPLIT_LIFT = TICKS_PER_BEAT / 4
@@ -533,20 +545,20 @@ const splitsAt = (events: readonly PedalEvent[], from: Tick, to: Tick): readonly
 }
 
 export function splitPedalLines(draft: Draft, from: Tick, to: Tick): Draft {
-  const at = splitsAt(draft.pedal, from, to)
+  const at = splitsAt(ofPedal(draft.pedal, undefined), from, to)
   if (at.length === 0) return draft
-  const kept = draft.pedal.flatMap((event): PedalEvent[] =>
+  const kept = ofPedal(draft.pedal, undefined).flatMap((event): PedalEvent[] =>
     event.kind === 'change' && at.includes(event.tick) ? [{ ...event, kind: 'down' }] : [event],
   )
   const presses = at.flatMap((tick): PedalEvent[] =>
     kept.some((event) => event.tick === tick) ? [] : [{ tick, kind: 'down' }],
   )
   const lifts = at.map((tick): PedalEvent => ({ tick: tick - SPLIT_LIFT, kind: 'up' }))
-  return { ...draft, pedal: pedalLine([...kept, ...presses, ...lifts]) }
+  return { ...draft, pedal: pedalLine([...kept, ...presses, ...lifts, ...sidePedals(draft)]) }
 }
 
 export const canSplitPedalLines = (draft: Draft, from: Tick, to: Tick): boolean =>
-  splitsAt(draft.pedal, from, to).length > 0
+  splitsAt(ofPedal(draft.pedal, undefined), from, to).length > 0
 
 type Words = Pick<
   NoteMarks,

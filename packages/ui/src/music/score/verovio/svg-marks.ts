@@ -7,6 +7,7 @@ import {
   tupletOfId,
   type BarMarkKind,
   type StaffId,
+  pedalOfId,
 } from '@piano/music/notation'
 import type { Arc, BarMarked, Extent, Marked, Tupleted } from '../layout'
 import { glyphBox, numbers, textBox, union } from './svg-glyphs'
@@ -126,12 +127,6 @@ function drawnWith(group: Element, at: (box: Extent) => Extent): (box: Extent) =
     at({ left: left + dx, right: right + dx, top: top + dy, bottom: bottom + dy })
 }
 
-const PEDAL_ID = /^ped-(-?\d+)$/
-const pedalTick = (id: string): number | null => {
-  const tick = PEDAL_ID.exec(id)?.[1]
-  return tick === undefined ? null : Number(tick)
-}
-
 export function marksOf(
   svg: SVGSVGElement,
   space: number,
@@ -139,11 +134,8 @@ export function marksOf(
   lowest: StaffId | undefined,
 ): Marked[] {
   return [...svg.querySelectorAll('g[id^="k-"], g[id^="ped-"]')].flatMap((group): Marked[] => {
-    const pedalAt = pedalTick(group.id)
-    const mark =
-      pedalAt === null
-        ? markOfId(group.id)
-        : lowest && { staff: lowest, tick: pedalAt, kind: 'pedal' }
+    const pedal = pedalOfId(group.id)
+    const mark = pedal === null ? markOfId(group.id) : lowest && { staff: lowest, ...pedal }
     const box = boxOf(group, space)
     if (!mark || !box) return []
     const { staff, tick } = mark

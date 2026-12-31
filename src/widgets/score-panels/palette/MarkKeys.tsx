@@ -111,6 +111,9 @@ export function HoldKeys() {
   )
 }
 
+const PEDAL_WORDS: ReadonlySet<string> = new Set(['una-corda', 'tre-corde', 'sost-ped'])
+const KEYBOARD_EXPRESSIONS = expressionsIn('keyboard').filter((each) => !PEDAL_WORDS.has(each))
+
 export function TechniqueKeys() {
   const { t } = useTranslation('editor')
   return (
@@ -122,7 +125,7 @@ export function TechniqueKeys() {
         <SplitPedalsKey />
       </KeyGroup>
       <KeyGroup fold="techniques/keyboard" title={t('palette.groups.keyboard')}>
-        <ExpressionKeys expressions={expressionsIn('keyboard')} />
+        <ExpressionKeys expressions={KEYBOARD_EXPRESSIONS} />
       </KeyGroup>
       <KeyGroup fold="techniques/common" title={t('palette.groups.common')}>
         <ExpressionKeys expressions={expressionsIn('common')} />

@@ -1,6 +1,6 @@
 import { isOneOf } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
-import { ARTICULATIONS } from '@piano/music'
+import { ARTICULATIONS, SIDE_PEDALS } from '@piano/music'
 
 const isArticulation = isOneOf(ARTICULATIONS)
 
@@ -21,6 +21,7 @@ const PRINTED_MARKS = [
   'slur',
   'hairpin',
   'pedal',
+  ...SIDE_PEDALS,
   'lv',
 ] as const
 const isPrintedMark = isOneOf(PRINTED_MARKS)

@@ -30,7 +30,11 @@ import { pedalSpans } from './pedal-marks'
 import { tempoSteps } from './tempo-marks'
 import { gainVelocity } from './velocity'
 
-const SUSTAIN = 64
+const PEDAL_CONTROLLERS = [
+  [64, undefined],
+  [66, 'sostenuto'],
+  [67, 'una-corda'],
+] as const
 const RIGHT_CHANNEL = 0
 const LEFT_CHANNEL = 1
 const DRUMS = 9
@@ -195,22 +199,15 @@ export function performanceMidi(
     return changes
   }
   const pedal = (channel: number): TimedMidiEvent[] =>
-    pedalSpans(performance.pedal).flatMap(({ from, to, level }): TimedMidiEvent[] => [
-      {
-        tick: fileTick(from),
-        kind: 'control',
-        channel,
-        controller: SUSTAIN,
-        value: Math.round(127 * (level ?? 1)),
-      },
-      {
-        tick: fileTick(Math.min(to, performance.totalTicks)),
-        kind: 'control',
-        channel,
-        controller: SUSTAIN,
-        value: 0,
-      },
-    ])
+    PEDAL_CONTROLLERS.flatMap(([controller, side]) =>
+      pedalSpans(performance.pedal, side).flatMap(({ from, to, level }): TimedMidiEvent[] => {
+        const control = { kind: 'control', channel, controller } as const
+        return [
+          { ...control, tick: fileTick(from), value: Math.round(127 * (level ?? 1)) },
+          { ...control, tick: fileTick(Math.min(to, performance.totalTicks)), value: 0 },
+        ]
+      }),
+    )
 
   return standardMidiFile([
     { events: music, end },
