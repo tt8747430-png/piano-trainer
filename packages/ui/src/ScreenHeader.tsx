@@ -140,9 +140,11 @@ export function ScreenHeader({
               'min-w-0 origin-left outline-none transition-[scale] duration-quick ease-out',
               scrolled && large && !back && 'max-lg:scale-65',
               large
-                ? 'line-clamp-2 large-text:line-clamp-3 text-3xl small-phone:text-2xl narrow-phone:text-xl large-text:text-[7.5vw] lg:text-3xl font-semibold tracking-title text-balance wrap-break-word hyphens-long-words'
+                ? 'line-clamp-2 large-text:line-clamp-3 text-3xl small-phone:text-2xl narrow-phone:text-xl large-text:text-[min(var(--text-2xl),12vw)] large-text:leading-tight lg:text-3xl font-semibold tracking-title text-balance wrap-break-word hyphens-long-words'
                 : 'line-clamp-2 text-balance lg:block lg:truncate text-lg leading-tight font-semibold wrap-break-word large-text:line-clamp-3 large-text:text-[7.5vw] narrow-phone:hyphens-longest-words lg:text-3xl lg:font-semibold lg:tracking-title',
-              large && back && 'max-lg:text-lg small-phone:text-lg narrow-phone:text-lg',
+              large &&
+                back &&
+                'max-lg:text-lg small-phone:text-lg narrow-phone:text-lg large-text:text-[7.5vw]',
               titleStyle !== 'on-page' &&
                 column !== 'at-every-size' && [search ? SIZE_BESIDE_SEARCH : sizeForRoom(title)],
               column === 'at-every-size' && 'lg:line-clamp-3 lg:whitespace-normal',

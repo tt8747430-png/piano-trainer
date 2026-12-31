@@ -116,7 +116,12 @@ export function LessonLayout({
               <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground print:hidden">
                 <span>{t('afterLinks')}</span>
                 {after.map(({ title, n, link }) => (
-                  <Button key={title} tone="link" render={<Link {...link} />}>
+                  <Button
+                    key={title}
+                    tone="link"
+                    className="large-text:button-wraps"
+                    render={<Link {...link} />}
+                  >
                     {unbroken(n === undefined ? title : `${n} · ${title}`)}
                   </Button>
                 ))}

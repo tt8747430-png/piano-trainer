@@ -158,7 +158,11 @@ function OpenQuestions({
   return (
     <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground print:hidden">
       <span>{t('question.left', { count: open.count })}</span>
-      <Button tone="link" render={<Link to="." hash={sectionId(open.section)} replace />}>
+      <Button
+        tone="link"
+        className="large-text:button-wraps"
+        render={<Link to="." hash={sectionId(open.section)} replace />}
+      >
         {sectionName(lesson, open.section, locale)}
       </Button>
     </p>

@@ -28,7 +28,7 @@ type GroupAction =
   | { readonly label: string; readonly render: ReactElement; readonly onClick?: undefined }
 
 const HEADING = {
-  page: 'text-2xl font-semibold tracking-title',
+  page: 'text-2xl large-text:text-[min(var(--text-2xl),10vw)]/tight font-semibold tracking-title',
   subject: 'subject-title',
   section: 'section-title',
   part: 'text-base font-semibold',

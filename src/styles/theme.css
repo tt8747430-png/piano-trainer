@@ -377,6 +377,9 @@
 }
 @utility section-title {
   font-size: var(--text-xl);
+  @variant large-text {
+    font-size: min(var(--text-xl), 10vw);
+  }
   line-height: var(--leading-tight);
   font-weight: 600;
   letter-spacing: var(--tracking-title);
