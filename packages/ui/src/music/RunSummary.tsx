@@ -10,7 +10,7 @@ import { VERDICT_INK, VERDICT_SHAPE, type VerdictMark } from './verdict-shape'
 const GOOD_RUN = 80
 
 const ACTIONS =
-  'flex flex-wrap gap-3 *:min-w-0 *:flex-1 *:first:basis-full landscape-phone:flex-nowrap landscape-phone:*:first:basis-0 lg:flex-nowrap lg:justify-center lg:*:min-w-40 lg:*:flex-none lg:*:first:basis-auto'
+  'flex flex-wrap gap-3 *:max-w-full *:flex-1 *:first:basis-full landscape-phone:flex-nowrap landscape-phone:*:first:basis-0 lg:flex-nowrap lg:justify-center lg:*:min-w-40 lg:*:flex-none lg:*:first:basis-auto'
 
 const VERDICTS = {
   perfect: { icon: Star, paint: 'yellow' },
@@ -122,7 +122,7 @@ function useBestSaid(
     if (before === 0) return null
     return accuracy === before ? t(`${r}.newBest`) : t(`${r}.best`, { percent: before })
   }
-  if (accuracy > before && !part) return t(`${r}.newBestAt`, { attempt })
+  if (before > 0 && accuracy > before && !part) return t(`${r}.newBestAt`, { attempt })
   return before > 0
     ? t(`${r}.bestAt`, { percent: before, attempt })
     : t(`${r}.attempt`, { attempt })

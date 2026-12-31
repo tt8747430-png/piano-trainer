@@ -6,7 +6,7 @@ import type { PracticePlayer, PracticeView } from '@/widgets/player'
 import type { StaffStep } from '@piano/music'
 import type { Performance } from '@piano/music/arrangement'
 import { rhythmResult } from './rhythm-result'
-import { playedKey, playedSteps, unplayedBars } from './run-music'
+import { atAnyTempo, playedKey, playedSteps, unplayedBars } from './run-music'
 
 interface ShownRun {
   readonly run: PlayedRun
@@ -54,7 +54,7 @@ export function usePlayedRun({
   }, [tapped, waited, title, tempo, performance, chords, hands])
   const store = useProgressStoreApi()
   const location = useLocation()
-  const key = playedKey(location.pathname, location.searchStr)
+  const key = playedKey(location.pathname, atAnyTempo(location.searchStr))
   const [ended, setEnded] = useState<{
     readonly pass: number
     readonly before: { readonly best: number; readonly runs: number } | undefined

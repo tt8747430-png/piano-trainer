@@ -9,6 +9,8 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [crit2-1] P1: one mistake in an exercise loses the result page and lowers the tempo without a word (`playedKey` hashes the
+  address, the lowered tempo changes it). Practise mistakes missing just when needed.
 - [x] [dorico-carry] TRY FIRST: an accidental or articulation pressed while writing changes the older note after the caret; articulation refused at the end
 - [x] [audit-launch] P3: the launch mark fades for 200 ms under reduced motion (index.html)
 - [x] [crit-F29] P3: title breaks inside its key

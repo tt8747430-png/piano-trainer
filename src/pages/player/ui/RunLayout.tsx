@@ -7,7 +7,7 @@ import {
   useSongRun,
 } from '@piano/ui/music'
 import { useLocation } from '@tanstack/react-router'
-import { SlidersHorizontal } from 'lucide-react'
+import { ChevronRight, SlidersHorizontal } from 'lucide-react'
 import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MicrophoneRow, MidiSettings, Piano } from '@/features/playback'
@@ -15,7 +15,7 @@ import { cn, LAPTOP, LANDSCAPE_PHONE, useMediaQuery, WIDE } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import { opensOnPickup, type Midi } from '@piano/music'
-import { ScreenFooter, Group, Row, Choice, Stepper, ScreenHeader, Badge } from '@piano/ui'
+import { Button, ScreenFooter, Group, Row, Choice, Stepper, ScreenHeader, Badge } from '@piano/ui'
 import {
   usePlayerShortcuts,
   ModePrompt,
@@ -49,7 +49,7 @@ export function RunLayout({
   settings,
   music,
   place: placed,
-  next,
+  onNextKey,
   tempoInfo,
 }: {
   tile: Tile
@@ -63,7 +63,7 @@ export function RunLayout({
   settings: ReactNode
   music?: ReactNode
   place?: RunPlace | null
-  next?: ReactNode
+  onNextKey?: (() => void) | undefined
   tempoInfo?: string
 }) {
   const { t } = useTranslation(['player', 'music', 'common'])
@@ -87,7 +87,9 @@ export function RunLayout({
     place === null
       ? ''
       : place.unit === 'key'
-        ? t('player:run.key', { at: place.at, of: place.of })
+        ? place.name === undefined
+          ? t('player:run.key', { at: place.at, of: place.of })
+          : t('player:run.keyNamed', { name: place.name, at: place.at, of: place.of })
         : t('player:run.chord', { at: place.at, of: place.of })
   const first = Math.floor(current / SHOWN) * SHOWN
   const allNotes = useMemo(() => chords.map((each) => each.notes), [chords])
@@ -140,6 +142,13 @@ export function RunLayout({
             ...result,
             onMistakes: (bars) => again(() => player.setLoop(bars)),
             onRetry: (tempo) => again(() => player.setTempo(tempo)),
+            tempoNow: player.tempo,
+            onNextKey: onNextKey
+              ? () => {
+                  dismiss()
+                  onNextKey()
+                }
+              : undefined,
             done: onClose,
             bars: {
               pickup: opensOnPickup(performance.bars, performance.meter),
@@ -183,7 +192,18 @@ export function RunLayout({
             />
           ) : null
         }
-        next={next}
+        next={
+          onNextKey ? (
+            <Button
+              tone="link"
+              className="-my-1 shrink-0 large-text:my-0 large-text:min-w-0 large-text:shrink large-text:text-end large-text:button-wraps"
+              onClick={onNextKey}
+            >
+              {t('music:run.nextKey')}
+              <ChevronRight data-icon="inline-end" aria-hidden />
+            </Button>
+          ) : null
+        }
       >
         {rhythm && !onSide ? <RhythmMeter run={practice.rhythm} /> : null}
       </RunStatus>

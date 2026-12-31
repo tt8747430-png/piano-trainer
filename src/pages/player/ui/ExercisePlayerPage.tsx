@@ -1,7 +1,6 @@
 import { useUp, useKeyName, useLocale } from '@piano/ui/lib'
 import { useHandsOptions, PAGE_TILES } from '@piano/ui/music'
 import { useParams, useSearch } from '@tanstack/react-router'
-import { ChevronRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isExerciseId, exerciseOf, type ExerciseChoice, type Exercise } from '@/entities/exercise'
@@ -13,7 +12,7 @@ import { printedChord } from '@piano/music'
 import { exercisePatch, type ExerciseChange, type ExerciseSearch } from '../model/exercise-search'
 import { keyPlace, nextKey } from '../model/next-key'
 import { useExercisePlayer } from '../model/use-exercise-player'
-import { Choice, Button } from '@piano/ui'
+import { Choice } from '@piano/ui'
 import { PlayerSettingsSheet } from '@/widgets/player-setup'
 import { PlayingSection } from '@/widgets/player'
 import { PlayableScore, type SheetViewChoice } from '@/widgets/score-view'
@@ -89,10 +88,10 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
             tempo: undefined,
           })
         }
-      : null
+      : undefined
   const place = exercise.options.oneKey
     ? null
-    : { unit: 'key' as const, at: keyPlace(choice.root, firstKey, search.order), of: 12 }
+    : { unit: 'key' as const, name: of, at: keyPlace(choice.root, firstKey, search.order), of: 12 }
   const sheet = {
     ...RUN_SHEET,
     fingers: player.fingers,
@@ -130,18 +129,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
           onLoopChange={player.setLoop}
         />
       }
-      next={
-        goOn ? (
-          <Button
-            tone="link"
-            className="-my-1 shrink-0 large-text:my-0 large-text:min-w-0 large-text:shrink large-text:text-end large-text:button-wraps"
-            onClick={goOn}
-          >
-            {t('exercise.nextKey')}
-            <ChevronRight data-icon="inline-end" aria-hidden />
-          </Button>
-        ) : null
-      }
+      onNextKey={goOn}
       setup={
         <>
           <ExerciseMusicFields exercise={exercise} choice={choice} onChange={changeMusic} />

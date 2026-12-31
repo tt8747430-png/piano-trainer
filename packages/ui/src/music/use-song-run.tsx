@@ -35,6 +35,7 @@ interface SongRun {
   readonly attempt: number
   readonly onMistakes: (bars: { first: number; last: number }) => void
   readonly onRetry: (tempo: number) => void
+  readonly onNextKey?: (() => void) | undefined
   readonly onListen?: () => void
   readonly done?: () => void
   readonly bars?: {
@@ -42,6 +43,7 @@ interface SongRun {
     readonly onLoop: (bars: { first: number; last: number }) => void
   }
   readonly ownTempo?: number
+  readonly tempoNow?: number
   readonly foot?: ReactNode
 }
 
@@ -73,10 +75,12 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
     attempt,
     onMistakes,
     onRetry,
+    onNextKey,
     onListen,
     done,
     bars: strip,
     ownTempo,
+    tempoNow = run.tempo,
     foot,
   }) => {
     const steps = shownSteps(run.steps, run.unplayed)
@@ -97,22 +101,30 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
       ['pause', 'pause'],
       ['unplayed', 'unplayed'],
     ] as const
+    const retryTempo =
+      tempoNow === run.tempo && !mistakes && perfect ? run.tempo + FASTER : tempoNow
+    const nextFirst = onNextKey !== undefined && perfect
+    const next = onNextKey ? (
+      <Button tone={nextFirst ? 'primary' : 'quiet'} size="large" onClick={onNextKey}>
+        {t(`${r}.nextKey`)}
+      </Button>
+    ) : null
     const acts = (
       <>
+        {nextFirst ? next : null}
         {mistakes ? (
           <Button size="large" onClick={() => onMistakes(mistakes)}>
             {t(`${r}.mistakes`)}
           </Button>
         ) : null}
         <Button
-          tone={mistakes ? 'quiet' : 'primary'}
+          tone={mistakes || nextFirst ? 'quiet' : 'primary'}
           size="large"
-          onClick={() => onRetry(!mistakes && perfect ? run.tempo + FASTER : run.tempo)}
+          onClick={() => onRetry(retryTempo)}
         >
-          {!mistakes && perfect
-            ? t(`${r}.retryAt`, { tempo: run.tempo + FASTER })
-            : t(`${r}.retry`)}
+          {retryTempo === run.tempo ? t(`${r}.retry`) : t(`${r}.retryAt`, { tempo: retryTempo })}
         </Button>
+        {nextFirst ? null : next}
         {onListen ? (
           <Button tone="quiet" size="large" onClick={onListen}>
             {t(`${r}.listen`)}

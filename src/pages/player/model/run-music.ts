@@ -55,6 +55,7 @@ export function shownHand<View extends Pick<PracticeView, 'mode' | 'hands'>>(
 
 export interface RunPlace {
   readonly unit: 'chord' | 'key'
+  readonly name?: string
   readonly at: number
   readonly of: number
 }
@@ -72,6 +73,14 @@ function hashOf(text: string): string {
     hash = Math.imul(hash, 0x01000193) >>> 0
   }
   return hash.toString(36)
+}
+
+export function atAnyTempo(search: string): string {
+  const kept = search
+    .replace(/^\?/, '')
+    .split('&')
+    .filter((param) => param !== '' && !param.startsWith('tempo='))
+  return kept.length > 0 ? `?${kept.join('&')}` : ''
 }
 
 export function playedKey(pathname: string, search: string): HistoryKey {

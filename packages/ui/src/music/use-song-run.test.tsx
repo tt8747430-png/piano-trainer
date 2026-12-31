@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { renderHook } from 'vitest-browser-react'
+import { render, renderHook } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import { useSongRun } from './use-song-run'
 
@@ -24,4 +24,35 @@ it('says how many taps of a rhythm came early or late, and calls no such bar mis
   })
   expect(figures.map((each) => each.sub)).toEqual(['6 of 24', 'Extra: 7', 'Mistimed: 6'])
   expect(legend?.map((each) => each.word)).toEqual(['Correct', 'Missed, early or late'])
+})
+
+it('offers the next key first after a clean run, and says the tempo a slip lowered it to', async () => {
+  await allLocalesReady()
+  const { result } = await renderHook(() => useSongRun())
+  const buttons = async (accuracy: number, tempoNow: number) => {
+    const { actions } = result.current({
+      run: {
+        title: 'Five-finger position',
+        tempo: 80,
+        accuracy,
+        steps: accuracy === 100 ? ['clean'] : ['slip'],
+        chords: [],
+      },
+      best: null,
+      attempt: 1,
+      tempoNow,
+      onMistakes: () => undefined,
+      onRetry: () => undefined,
+      onNextKey: () => undefined,
+    })
+    const screen = await render(<div>{actions}</div>)
+    const said = screen
+      .getByRole('button')
+      .elements()
+      .map((each) => each.textContent)
+    await screen.unmount()
+    return said
+  }
+  expect(await buttons(100, 80)).toEqual(['Next key', 'Retry at 88 BPM'])
+  expect(await buttons(90, 60)).toEqual(['Practise mistakes', 'Retry at 60 BPM', 'Next key'])
 })

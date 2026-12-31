@@ -2,6 +2,7 @@
   "setup": "Setup",
   "run": {
     "chord": "Chord {{at}} of {{of}}",
+    "keyNamed": "{{name}} · {{at}} of {{of}}",
     "key": "Key {{at}} of {{of}}",
     "transport": "Setup, play and tempo",
     "tempo": "Tempo",
@@ -628,7 +629,6 @@
   },
   "tempoInfo": "In Wait mode the tempo goes up a step after four clean passes in a row, and down a step after a slip. The exercise opens at the tempo you last played it at.",
   "exercise": {
-    "nextKey": "Next key",
     "title": "{{name}}: {{of}}",
     "rhythm": {
       "label": "Rhythm",

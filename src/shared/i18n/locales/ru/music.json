@@ -409,6 +409,7 @@
     "bestAt": "Личный рекорд {{percent}} % · попытка {{attempt}}",
     "attempt": "Попытка {{attempt}}",
     "newBestAt": "Новый личный рекорд · попытка {{attempt}}",
+    "nextKey": "Следующая тональность",
     "allPractice": "Все занятия в профиле",
     "missed": "Пропущено",
     "outOfTime": "Неточно: {{count}}",

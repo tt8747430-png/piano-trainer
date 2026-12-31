@@ -401,6 +401,7 @@
     "bestAt": "Personal best {{percent}}% · Attempt {{attempt}}",
     "attempt": "Attempt {{attempt}}",
     "newBestAt": "New personal best · Attempt {{attempt}}",
+    "nextKey": "Next key",
     "allPractice": "All practice in Profile",
     "missed": "Missed",
     "outOfTime": "Mistimed: {{count}}",

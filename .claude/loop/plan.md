@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: The owner's big ask of 2026-12-30, 23:02 (verbatim below)
-- Reached: F5, F6, F13, F14 committed; next F20, F24, F17, F29, F15
+- Reached: optimize measured (specs/offline.md); slur, dynamic and lasso drags work; critique agent running, its findings come next, then the audit
 - Checklist: Recover, space, polish the whole app
-- Steps: Recover every forgotten ask (100%); Fix the spacing everywhere (95%); Make components consistent (42%); Check interactions and motion (0%); Reduce and correct the colours (70%); Settle type, hierarchy and words (25%); Critique and audit again (0%); Show the results, then loop on (0%)
+- Steps: Recover every forgotten ask (100%); Fix the spacing everywhere (100%); Make components consistent (90%); Check interactions and motion (85%); Reduce and correct the colours (90%); Settle type, hierarchy and words (95%); Critique and audit again (10%); Show the results, then loop on (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -321,7 +321,21 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 - [x] [crit-F4] P2: speaker icon means both Playback options and Audio in the Player
 - [x] [crit-F8] P2: right answer key is blue, not green with a tick
+- [ ] [crit2-2] P1: practising a beginner's song does not ask for its tune: one melody staff + a generated pattern puts chords
+  in the right hand (Hot Cross Buns, Wait and Easy; about 34 of 157 pieces). "Original" names a generated accompaniment.
+- [ ] [crit2-3] P1: the first lessons teach the keys without showing them; a question's keyboard prints its answer (C4, C5).
+  The lesson texts are published content (owner's yes); hiding key names while a question is open is the app's.
+- [ ] [crit2-4] P2: the four practice modes are not explained where they are chosen; the phone's bar does not name the mode.
+- [ ] [crit2-5] P2: a clean exercise result has no Next key.
+- [ ] [crit2-6] P2: a lesson read to its end with questions unanswered says nothing about why it is not learned.
+- [ ] [crit2-7] P2: a Russian exercise title loses its key on a phone.
+- [ ] [crit2-8] P2: phone editor and player rely on icons without words.
+- [ ] [crit2-9] P3: lesson "1 of 11" beside "0 of 13 learned"; interval buttons' number is not named; Explore has no shortcut
+  listed; "New personal best" on a first attempt; Russian lesson texts say «буква» (published text: owner's yes).
 - [ ] [crit-F9] P2: lesson 1 shows a staff before it is taught (published text: owner's yes needed)
+- [ ] [covers-ready] P2: draw the built-in songs' and courses' covers when the app is built and ship them as pictures, so a
+  first visit on a slow phone does not wait for the whole engraver (22 s at 1.6 Mbit, 3.5 s at 10 Mbit; measured
+  2026-12-31, `specs/offline.md`). Keep one drawing code: the build runs the same `opening-picture`.
 - [ ] [crit-F10] P2: lesson 1 shows P8, semitones, consonance
 - [x] [crit-F11] P2: Playback options: practice settings first, the rest folded
 - [ ] [crit-F12] P2: songs have no level to filter by

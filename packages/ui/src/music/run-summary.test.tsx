@@ -22,7 +22,7 @@ it('takes the focus when the results replace the run', async () => {
 })
 
 it.each<[number, RunBest, string]>([
-  [80, { best: null, attempt: 1 }, 'New personal best · Attempt 1'],
+  [80, { best: null, attempt: 1 }, 'Attempt 1'],
   [90, { best: 80, attempt: 2 }, 'New personal best · Attempt 2'],
   [80, { best: 80, attempt: 3 }, 'Personal best 80% · Attempt 3'],
   [70, { best: 80, attempt: 4 }, 'Personal best 80% · Attempt 4'],
