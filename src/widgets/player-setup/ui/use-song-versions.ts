@@ -1,10 +1,14 @@
 import { useListFormat, useLocale } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import {
+  FIRST_FLOW,
+  flowOf,
   harmoniesOf,
   harmonyVersionId,
+  hasFlows,
   hasWrittenStaves,
   isBuiltInVersion,
+  isDegreePiece,
   playersOf,
   staffNamesOf,
   publishedVersionMusic,
@@ -19,6 +23,7 @@ import {
   useRepertoire,
   writtenPartOf,
   type BuiltInVersion,
+  type FlowId,
   type Piece,
   type PieceMusic,
   type SavedVersion,
@@ -52,7 +57,10 @@ export function useVersionName(pieceId: string, version: string | undefined) {
   return versions.list.find((each) => each.id === version)?.name ?? t('version.level.original')
 }
 
-export function useSongVersions(piece: Piece) {
+const shownMovement = (piece: Piece): FlowId =>
+  isDegreePiece(piece) ? FIRST_FLOW : flowOf(piece).id
+
+export function useSongVersions(piece: Piece, movement: FlowId = shownMovement(piece)) {
   const { t } = useTranslation('player')
   const locale = useLocale()
   const list = useListFormat()
@@ -62,12 +70,13 @@ export function useSongVersions(piece: Piece) {
   const yourEdit = usePieces((state) => selectVersion(state, piece.id))
   const held = { songs, songVersions: { [piece.id]: versions } }
   const differ = (sub: string, source: PieceMusic | undefined, music: PieceMusic | undefined) => {
-    const changed = barsDiffering(source, music)
+    const changed = barsDiffering(source, music, movement)
     if (changed === undefined) return { sub }
+    const several = hasFlows(source ?? {}) || hasFlows(music ?? {})
     const compare =
       changed.length === 0
-        ? t('versions.noDifference')
-        : t('versions.differ', { count: changed.length })
+        ? t(several ? 'versions.noDifferenceHere' : 'versions.noDifference')
+        : t(several ? 'versions.differHere' : 'versions.differ', { count: changed.length })
     return { sub: sub ? `${sub} · ${compare}` : compare, changed }
   }
   const original = selectVersionSource(held, piece.id, 'original')

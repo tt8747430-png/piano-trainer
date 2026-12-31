@@ -15,7 +15,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { selectSongVersions, usePieces, useRepertoire, type Piece } from '@/entities/piece'
+import { flowOf, selectSongVersions, usePieces, useRepertoire, type Piece } from '@/entities/piece'
 import { recordedMovement } from '@/entities/recording'
 import { useSettingsStoreApi } from '@/entities/settings'
 import { printedBars, useLiveTempo, useScoreTracks, voicesByStaff } from '@/features/playback'
@@ -188,12 +188,14 @@ export function EditorRail({
 export function EditorVersions({ piece }: { piece: Piece }) {
   const navigate = useNavigate()
   const { ver } = useScoreEditorContext().meta
+  const movement = useEditorState((state) => flowOf(state.draft).id)
   const open = usePieces((state) =>
     selectSongVersions(state, piece.id).list.find((each) => each.id === ver),
   )
   return (
     <SongVersions
       piece={piece}
+      movement={movement}
       current={ver ?? 'original'}
       kept={open?.params ?? {}}
       onOpen={(opened) => {
