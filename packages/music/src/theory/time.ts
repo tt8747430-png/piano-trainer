@@ -96,6 +96,8 @@ export function beatsPerBar(meter: Meter): number {
 
 export const barTicks = (meter: Meter): Tick => beatsToTicks(beatsPerBar(meter))
 
+export const countTicks = (meter: Meter): Tick => barTicks(meter) / meterParts(meter).count
+
 export const eighthTicks = (meter: Meter): Tick =>
   beatIsDotted(meter) ? TICKS_PER_BEAT / 3 : TICKS_PER_BEAT / 2
 

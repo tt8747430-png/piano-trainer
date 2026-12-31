@@ -176,8 +176,6 @@ function BarKeys() {
   )
 }
 
-const MOST_UNITS = 32
-
 function StepperKey({
   label,
   pressed,
@@ -234,7 +232,7 @@ function BarLengthKey() {
       pressed={units !== (length?.written ?? 4)}
       value={units}
       min={1}
-      max={MOST_UNITS}
+      max={length?.most ?? units}
       format={(next) => `${next}/${unit}`}
       onChange={(next) => actions.dispatch({ type: 'barLength', units: next })}
     />

@@ -2,11 +2,10 @@ import {
   beatIsDotted,
   keyScale,
   LETTERS,
-  meterParts,
+  countTicks,
   midiOf,
   note,
   spellScale,
-  TICKS_PER_BEAT,
   topLineStep,
   type Meter,
   type Tick,
@@ -25,10 +24,7 @@ import { notesOf, withNotes } from './notes'
 import { chosenBars } from './form-edits'
 import type { EditorState } from './state'
 
-const beatTicks = (meter: Meter): Tick => {
-  const unit = (TICKS_PER_BEAT * 4) / meterParts(meter).unit
-  return beatIsDotted(meter) ? unit * 3 : unit
-}
+const beatTicks = (meter: Meter): Tick => countTicks(meter) * (beatIsDotted(meter) ? 3 : 1)
 
 function slashesIn(draft: Draft, layer: NoteLayer, index: number): DraftNote[] {
   const placed = barsOf(draft)[index]

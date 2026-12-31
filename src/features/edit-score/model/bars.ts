@@ -5,8 +5,8 @@ import {
   pedalLine,
   playOrder,
   writtenOutCloses,
+  countTicks,
   TICKS_PER_BEAT,
-  type Meter,
   type MidBarline,
   type TempoChange,
   type Tick,
@@ -833,12 +833,11 @@ export function emptyTrailingBars(draft: Draft): BarRange | null {
   return from < placed.length ? { from, to: placed.length - 1 } : null
 }
 
-const unitTicks = (meter: Meter): Tick => (TICKS_PER_BEAT * 4) / meterParts(meter).unit
-
 interface BarLength {
   readonly units: number
   readonly unit: number
   readonly written: number
+  readonly most: number
 }
 
 export function barLength(draft: Draft, index: number): BarLength | null {
@@ -846,9 +845,10 @@ export function barLength(draft: Draft, index: number): BarLength | null {
   if (!placed) return null
   const meter = barMeter(draft, index)
   return {
-    units: Math.round(placed.bar.ticks / unitTicks(meter)),
+    units: Math.round(placed.bar.ticks / countTicks(meter)),
     unit: meterParts(meter).unit,
     written: meterParts(meter).count,
+    most: Math.floor(longestBar(meter) / countTicks(meter)),
   }
 }
 
@@ -856,7 +856,8 @@ export function setBarLengths(draft: Draft, { from, to }: BarRange, units: numbe
   let next = draft
   for (let index = from; index <= to; index += 1) {
     if (!barsOf(next)[index]) continue
-    next = setBarTicks(next, index, units * unitTicks(barMeter(next, index)))
+    const meter = barMeter(next, index)
+    next = setBarTicks(next, index, Math.min(units * countTicks(meter), longestBar(meter)))
   }
   return next
 }

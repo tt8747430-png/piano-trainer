@@ -2,6 +2,7 @@ export { midi, PITCH_CLASSES, pitchClass, type Midi, type PitchClass } from './p
 export {
   barsCounted,
   barTicks,
+  countTicks,
   beatGrouping,
   beatsPerBar,
   beatsBefore,
