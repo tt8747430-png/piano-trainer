@@ -70,8 +70,9 @@ function StillTiles({ label, chords }: { label: string; chords: readonly Functio
           key={at}
           text={printedSymbol(numeral ?? chord ?? '')}
           className={cn(
-            'grid h-7 min-w-8 place-items-center rounded-control px-2 text-sm font-semibold text-ink',
+            'grid h-7 min-w-8 place-items-center rounded-control px-2 text-sm font-semibold',
             PAINT[ROLE_PAINT[role.role]].full,
+            PAINT[ROLE_PAINT[role.role]].onFull,
           )}
         />
       ))}

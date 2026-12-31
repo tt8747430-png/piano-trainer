@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [crit-F5] P2: progression page: chord-tone and function colours clash (green 5th over green V)
 - [x] [crit-F14] P2: Chords: Play and Hands belong in the header
 - [x] [crit-F13] P2: laptop Songs: 14 playlists push the songs down
 - [x] [crit-F6] P2: course covers: orange means Advanced on Learn, Technique on Courses

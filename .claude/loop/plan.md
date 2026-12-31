@@ -320,7 +320,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 ## Queue (open)
 
 - [x] [crit-F4] P2: speaker icon means both Playback options and Audio in the Player
-- [ ] [crit-F5] P2: progression page: chord-tone and function colours clash (green 5th over green V)
 - [x] [crit-F8] P2: right answer key is blue, not green with a tick
 - [ ] [crit-F9] P2: lesson 1 shows a staff before it is taught (published text: owner's yes needed)
 - [ ] [crit-F10] P2: lesson 1 shows P8, semitones, consonance
@@ -337,7 +336,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [audit-songs-dom] P3: laptop /songs builds 3,952 nodes, a 555 ms task in the dev build: measure in a real build
 - [ ] [crit-F17] P3: Foundations 1 of 11 against 0 of 13
 - [x] [crit-F18] P3: level rows on a laptop show no sign that they open
-- [ ] [crit-F19] P3: songs and playlists in opposite order on phone and laptop
+- [x] [crit-F19] P3: songs and playlists in opposite order on phone and laptop (kept: the laptop table has no end, so it comes last)
 - [ ] [crit-F20] P3: table sorted by last played though nothing was
 - [x] [crit-F22] P3: Not set rows on built-in songs (kept: each row is where that detail is filled in)
 - [x] [crit-F23] P3: note icon used for Practice
