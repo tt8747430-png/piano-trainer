@@ -15,7 +15,6 @@ import {
 } from '@piano/music/notation'
 import { Button, Group, Picker, Row, Stepper } from '@piano/ui'
 import { useLayoutEdit } from './layout-edit'
-import { SectionRows } from './LayoutSection'
 
 export function PageTemplateFields() {
   const { t } = useTranslation('editor')
@@ -34,24 +33,20 @@ export function PageTemplateFields() {
     setPage(at)
   }
   return (
-    <Group tag="h4" surface="bare" title={t('layout.pageTemplate')}>
-      <SectionRows>
-        <Row
-          as="static"
-          title={t('layout.pageNumber')}
-          control={
-            <Stepper
-              label={t('layout.pageNumber')}
-              value={page}
-              min={1}
-              max={PAGES_MOST}
-              onChange={setPage}
-              decrease={t('layout.pageBefore')}
-              increase={t('layout.pageAfter')}
-            />
-          }
+    <Group level="field" tag="h4" surface="bare" title={t('layout.pageTemplate')}>
+      <div className="flex min-h-11 items-center justify-between gap-3 lg:min-h-10">
+        <span className="min-w-0">{t('layout.pageNumber')}</span>
+        <Stepper
+          label={t('layout.pageNumber')}
+          value={page}
+          min={1}
+          max={PAGES_MOST}
+          onChange={setPage}
+          decrease={t('layout.pageBefore')}
+          increase={t('layout.pageAfter')}
         />
-      </SectionRows>
+      </div>
+
       <Picker
         look="bare"
         label={t('layout.pageTemplate')}
@@ -77,7 +72,7 @@ export function PageTemplateFields() {
       {overrides.length === 0 ? (
         <p className="text-muted-foreground">{t('layout.noPageOverrides')}</p>
       ) : (
-        <SectionRows>
+        <Group>
           {overrides.map(({ number, template }) => {
             const inserted = isInsertedPage(pages, number)
             const without = inserted
@@ -99,7 +94,7 @@ export function PageTemplateFields() {
               />
             )
           })}
-        </SectionRows>
+        </Group>
       )}
     </Group>
   )

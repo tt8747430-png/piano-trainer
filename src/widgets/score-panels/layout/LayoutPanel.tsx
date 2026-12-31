@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { useLayoutGroups } from '@/entities/piece'
-import { Group, Picker } from '@piano/ui'
+import { Picker } from '@piano/ui'
 import { CustomLayoutFields, NewLayoutRows } from './CustomLayouts'
 import { LinesSection, MarkPlacementSection, PlaybackSection } from './EngravingSections'
 import { HouseStyle } from './HouseStyle'
 import { LayoutEditContext, useLayoutEditOf } from './layout-edit'
-import { ChoiceSection } from './LayoutSection'
+import { ChoiceSection, LayoutSet } from './LayoutSection'
 import { BarsSection, PagesSection, StaffNamesSection, StavesSection } from './PageSections'
 import { useScoreLayouts } from './use-score-layouts'
 import { ChordsSection, LyricsSection, TextSection } from './TextSections'
@@ -34,7 +34,7 @@ export function LayoutPanel() {
       />
       <NewLayoutRows />
       {custom ? <CustomLayoutFields custom={custom} /> : null}
-      <Group title={t('layout.sets.page')}>
+      <LayoutSet title={t('layout.sets.page')}>
         <PagesSection />
         <StavesSection />
         <ChoiceSection id="hideEmpty" of={['hideEmpty']} />
@@ -42,16 +42,16 @@ export function LayoutPanel() {
         <ChoiceSection id="instrumentChanges" of={['instrumentChanges']} />
         <BarsSection />
         <ChoiceSection id="barNumbers" of={['barNumbers', 'barNumberFrame']} />
-      </Group>
-      <Group title={t('layout.sets.voices')}>
+      </LayoutSet>
+      <LayoutSet title={t('layout.sets.voices')}>
         <VoicesShownSection />
         <StemsSection />
         <ChoiceSection id="voiceRests" of={['voiceRests']} />
         <MultiRestsSection />
         {kind === 'part' && players.length > 0 ? <CuesSection /> : <CondensingSection />}
         <ChoiceSection id="answers" of={['answers']} />
-      </Group>
-      <Group title={t('layout.sets.notation')}>
+      </LayoutSet>
+      <LayoutSet title={t('layout.sets.notation')}>
         <ChoiceSection id="pitch" of={['pitch']} />
         <ChoiceSection
           id="accidentals"
@@ -67,18 +67,18 @@ export function LayoutPanel() {
           of={['tupletNumber', 'tupletBracket']}
           says={['tupletNumber', 'tupletBracket']}
         />
-      </Group>
-      <Group title={t('layout.sets.text')}>
+      </LayoutSet>
+      <LayoutSet title={t('layout.sets.text')}>
         <ChordsSection />
         <LyricsSection />
         <TextSection />
         <ChoiceSection id="font" of={['font']} />
-      </Group>
-      <Group title={t('layout.sets.engraving')}>
+      </LayoutSet>
+      <LayoutSet title={t('layout.sets.engraving')}>
         <LinesSection />
         <MarkPlacementSection />
         <PlaybackSection />
-      </Group>
+      </LayoutSet>
       {kind === 'score' ? <HouseStyle /> : null}
     </LayoutEditContext>
   )

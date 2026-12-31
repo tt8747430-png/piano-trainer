@@ -15,7 +15,7 @@ import {
 import type { StaffId } from '@piano/music/notation'
 import { Choice, Group, NumberInput, Picker, Slider, Row } from '@piano/ui'
 import { useLayoutEdit, useRounded } from './layout-edit'
-import { LayoutChoices, LayoutMeasures, LayoutSection, SectionRows } from './LayoutSection'
+import { LayoutChoices, LayoutMeasures, LayoutSection } from './LayoutSection'
 import { PageTemplateFields } from './PageTemplateFields'
 import { useNamedStaves } from './use-named-staves'
 
@@ -45,7 +45,7 @@ export function PagesSection() {
         }))}
         onChange={(pageSize) => change({ pageSize })}
       />
-      <Group tag="h4" surface="bare" title={t('layout.margins')}>
+      <Group level="field" tag="h4" surface="bare" title={t('layout.margins')}>
         <div className="grid grid-cols-2 gap-2">
           {MARGIN_SIDES.map((side) => (
             <label key={side} className="flex flex-col gap-1 text-sm text-muted-foreground">
@@ -62,7 +62,7 @@ export function PagesSection() {
       </Group>
       <PageTemplateFields />
       {hasFlows(draft) ? (
-        <SectionRows>
+        <Group>
           <Row
             as="switch"
             title={t('layout.movementOwnPage')}
@@ -75,7 +75,7 @@ export function PagesSection() {
             checked={format?.flowHeading !== false}
             onCheckedChange={(flowHeading) => change({ flowHeading })}
           />
-        </SectionRows>
+        </Group>
       ) : null}
     </LayoutSection>
   )
@@ -101,7 +101,7 @@ function EachStaff({ measure }: { measure: keyof typeof BY_STAFF }) {
   const set = (staff: StaffId, value: number) =>
     change({ [measure]: { ...values, [staff]: value } })
   return (
-    <Group tag="h4" surface="bare" title={t(`layout.${measure}`)}>
+    <Group level="field" tag="h4" surface="bare" title={t(`layout.${measure}`)}>
       {staves.map(({ staff, name }) => (
         <Slider
           key={staff}

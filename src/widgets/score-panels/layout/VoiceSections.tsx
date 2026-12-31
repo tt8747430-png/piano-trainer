@@ -6,7 +6,7 @@ import { Checkbox, Choice, Group, Row } from '@piano/ui'
 import { useListFormat } from '@piano/ui/lib'
 import { CueFields } from './CueFields'
 import { useLayoutEdit } from './layout-edit'
-import { LayoutSection, SectionRows } from './LayoutSection'
+import { LayoutSection } from './LayoutSection'
 import { useNamedStaves } from './use-named-staves'
 
 export function VoicesShownSection() {
@@ -96,14 +96,14 @@ export function MultiRestsSection() {
   const { layout, change } = useLayoutEdit()
   return (
     <LayoutSection id="multiRests" value={t(layout.multiRests ? 'layout.on' : 'layout.off')}>
-      <SectionRows>
+      <Group>
         <Row
           as="switch"
           title={t('layout.gatherEmptyBars')}
           checked={layout.multiRests}
           onCheckedChange={(multiRests) => change({ multiRests })}
         />
-      </SectionRows>
+      </Group>
     </LayoutSection>
   )
 }
@@ -128,7 +128,7 @@ export function CondensingSection() {
   const groups = condenseGroupsOf(draft, format)
   return (
     <LayoutSection id="condensing" value={t(condensed ? 'layout.on' : 'layout.off')}>
-      <SectionRows>
+      <Group>
         <Row
           as="switch"
           title={t('layout.condense')}
@@ -136,16 +136,16 @@ export function CondensingSection() {
           checked={condensed}
           onCheckedChange={(condense) => change({ condense })}
         />
-      </SectionRows>
-      <Group tag="h4" surface="bare" title={t('layout.condensingGroups')}>
+      </Group>
+      <Group level="field" tag="h4" surface="bare" title={t('layout.condensingGroups')}>
         {groups.length === 0 ? (
           <p className="text-muted-foreground">{t('layout.noCondensingGroups')}</p>
         ) : (
-          <SectionRows>
+          <Group>
             {groups.map((group) => (
               <Row as="static" key={group.join(' ')} title={list(group.map(nameOf))} />
             ))}
-          </SectionRows>
+          </Group>
         )}
       </Group>
     </LayoutSection>

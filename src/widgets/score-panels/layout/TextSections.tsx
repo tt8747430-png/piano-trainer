@@ -58,7 +58,7 @@ export function TextSection() {
       value={others.length > 0 || font === undefined ? t('layout.mixedFonts') : font}
     >
       {TEXT_GROUPS.map(({ id, parts }) => (
-        <Group key={id} tag="h4" surface="bare" title={t(`layout.textGroups.${id}`)}>
+        <Group key={id} level="field" tag="h4" surface="bare" title={t(`layout.textGroups.${id}`)}>
           {parts.map((part) => {
             const label = t(`layout.textParts.${part}`)
             const look = text[part]

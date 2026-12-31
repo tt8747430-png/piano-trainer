@@ -4,9 +4,8 @@ import type { Player } from '@/entities/piece'
 import { playerStaves } from '@/entities/piece'
 import { barNumber, chosenBars, restsInSomeBar, useEditorState } from '@/features/edit-score'
 import { isSingleStaff, type Cue, type SingleStaff } from '@piano/music/notation'
-import { Row, Button } from '@piano/ui'
+import { Button, Group, Row } from '@piano/ui'
 import { useLayoutEdit } from './layout-edit'
-import { SectionRows } from './LayoutSection'
 
 const ownStaff = (player: Player): SingleStaff | undefined => {
   const [only, more] = playerStaves(player)
@@ -48,7 +47,7 @@ export function CueFields({ player }: { player: Player }) {
       <p className="text-sm text-muted-foreground">
         {t(rests ? 'layout.cues.hint' : 'layout.cues.sounds', { bars: barsOf({ first, last }) })}
       </p>
-      <SectionRows>
+      <Group>
         {cues.map((cue) => {
           const name = others.find((other) => other.from === cue.from)?.name ?? ''
           return (
@@ -77,7 +76,7 @@ export function CueFields({ player }: { player: Player }) {
             onClick={() => add(from)}
           />
         ))}
-      </SectionRows>
+      </Group>
     </div>
   )
 }

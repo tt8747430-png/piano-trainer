@@ -4,6 +4,14 @@ import { ENGRAVING_RANGE, PERCENT_MEASURES, type EngravingMeasure } from '@piano
 import { Choice, Group, Slider } from '@piano/ui'
 import { useLayoutEdit, type ChoiceId, type SectionId } from './layout-edit'
 
+export function LayoutSet({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <Group level="part" surface="bare" title={title}>
+      <div className="flex flex-col gap-1">{children}</div>
+    </Group>
+  )
+}
+
 export function LayoutSection({
   id,
   value,
@@ -17,12 +25,12 @@ export function LayoutSection({
   const { isOpen, toggle } = useLayoutEdit()
   return (
     <Group
-      level="row"
       tag="h3"
       surface="bare"
       title={t(`layout.groups.${id}`)}
       value={value}
       fold={{ open: isOpen(id), toggle: () => toggle(id) }}
+      className="gap-0 has-data-panel-open:pb-4"
     >
       {children}
     </Group>
@@ -75,8 +83,4 @@ export function LayoutMeasures({ of }: { of: readonly EngravingMeasure[] }) {
       onCommit={(value) => changeRules({ [measure]: value })}
     />
   ))
-}
-
-export function SectionRows({ children }: { children: ReactNode }) {
-  return <div className="-mx-4 flex flex-col rows-line *:pe-4">{children}</div>
 }
