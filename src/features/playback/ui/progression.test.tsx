@@ -7,6 +7,7 @@ import { createWebArranger } from '@/shared/api/midi'
 import { note, type Key } from '@piano/music'
 import { ServicesProvider } from '@/shared/lib/services'
 import { Button } from '@piano/ui'
+import type { ShownKeys } from '@piano/ui/music'
 import '@/styles/index.css'
 import { symbolsRow, type RowChord } from '../model/chord-row'
 import type { MusicSize } from '../model/music-lines'
@@ -39,6 +40,23 @@ function Functions({ chords }: { chords: readonly RowChord[] }) {
       <Button pressed={progression.looping} onClick={progression.onLoop}>
         {'Loop'}
       </Button>
+    </>
+  )
+}
+
+function Chosen({
+  chords,
+  onShow,
+}: {
+  chords: readonly RowChord[]
+  onShow: (shown: ShownKeys) => void
+}) {
+  const progression = useProgression({ chords, onShow, chooses: true })
+  return (
+    <>
+      <ProgressionFunctions progression={progression} />
+      <ProgressionStaff progression={progression} size="subject" />
+      <output aria-label="Chosen">{progression.sounding}</output>
     </>
   )
 }
@@ -132,5 +150,36 @@ describe('the steps between the chords of a row', () => {
     expect(screen.getByText('5th ↑').query()).toBeNull()
     await screen.getByRole('button', { name: 'Loop' }).click()
     await expect.element(screen.getByText('5th ↑')).toBeVisible()
+  })
+})
+
+describe('a chord tapped on the staff', () => {
+  it('shows the hands its tile shows, and is the chord chosen', async () => {
+    const shown: ShownKeys[] = []
+    const [tonic, dominant] = symbolsRow(['C', 'G'])
+    if (!tonic || !dominant) throw new Error('no chords')
+    const screen = await render(
+      <ServicesProvider
+        services={{ audio: createWebAudioOutput(), midi: null, arranger: createWebArranger() }}
+      >
+        <SettingsStoreProvider store={createSettingsStore()}>
+          <Chosen
+            chords={[
+              { ...tonic, role: { role: 'home' } },
+              { ...dominant, role: { role: 'tension' } },
+            ]}
+            onShow={(keys) => shown.push(keys)}
+          />
+        </SettingsStoreProvider>
+      </ServicesProvider>,
+    )
+    await expect.element(screen.getByRole('status', { name: 'Chosen' })).toHaveTextContent('0')
+    const onStaff = screen.getByRole('button', { name: /^Play .*B/ })
+    await expect.element(onStaff, { timeout: 10_000 }).toBeVisible()
+    await onStaff.click()
+    await expect.element(screen.getByRole('status', { name: 'Chosen' })).toHaveTextContent('1')
+    await screen.getByRole('button', { name: /^G,/ }).click()
+    expect(shown).toHaveLength(2)
+    expect(shown[0]).toEqual(shown[1])
   })
 })

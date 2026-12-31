@@ -11,6 +11,7 @@ import {
   bothHands,
   chordFingering,
   handsFingering,
+  keyboardRange,
   splitHands,
   type HandKeys,
   type KeyFinger,
@@ -21,6 +22,7 @@ import {
   type Finger,
   type Hand,
   type Key,
+  type KeysAround,
   type Midi,
   type PlacedTone,
   type RowPosition,
@@ -109,6 +111,18 @@ export function voicingShown(
     keys,
     marks: chord ? new Map([...marks, ...voicedShown(chord, splitHands(keys)).marks]) : marks,
   }
+}
+
+export function rowRange(
+  chords: readonly RowChord[],
+  position: RowPosition,
+  least: KeysAround,
+): KeysAround {
+  const keys = voiceLead(
+    chords.map(({ chord }) => chord),
+    position,
+  ).flatMap(bothHands)
+  return { phone: keyboardRange(keys, least.phone), laptop: keyboardRange(keys, least.laptop) }
 }
 
 export function firstChordShown(chords: readonly RowChord[], position?: RowPosition): ShownKeys {

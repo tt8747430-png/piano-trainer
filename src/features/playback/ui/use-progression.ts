@@ -16,7 +16,7 @@ export interface ProgressionPlayback {
   onLoop(): void
   onPlay(): void
   onPlayChord(place: number): void
-  onShow(shown: ShownKeys): void
+  onShow(shown: ShownKeys, place?: number): void
 }
 
 export function useProgression({
@@ -66,7 +66,10 @@ export function useProgression({
   return {
     chords,
     voiced,
-    onShow,
+    onShow: (shown, place) => {
+      if (place !== undefined) setChosen(place)
+      onShow(shown)
+    },
     playing: playback.playing,
     sounding:
       typeof playback.playing === 'number' && playback.playing >= 0

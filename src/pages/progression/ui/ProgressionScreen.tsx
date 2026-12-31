@@ -3,6 +3,7 @@ import {
   PianoButton,
   firstChordShown,
   progressionRow,
+  rowRange,
   useShownKeys,
 } from '@/features/playback'
 import {
@@ -175,7 +176,11 @@ export function ProgressionScreen({
         }
       />
       <div className="flex flex-col gap-4 lg:gap-8">
-        <Piano {...keys} place="page" range={PROGRESSION_KEYS} />
+        <Piano
+          {...keys}
+          place="page"
+          range={rowRange(row, rowPosition(settings), PROGRESSION_KEYS)}
+        />
         <div className="flex flex-col gap-4 lg:mx-auto lg:w-full lg:max-w-220 lg:gap-6">
           <div className="flex min-w-0 flex-col gap-4 lg:gap-6">
             <div className="flex flex-col gap-3">

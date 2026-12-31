@@ -70,6 +70,7 @@ export { BeatSquares } from './ui/BeatSquares'
 export {
   chordShown,
   firstChordShown,
+  rowRange,
   hasFingers,
   scaleShown,
   voicingShown,

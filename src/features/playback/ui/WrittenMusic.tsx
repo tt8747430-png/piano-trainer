@@ -191,7 +191,7 @@ export function WrittenMusic({
   muted?: StaffId | undefined
   sounding?: Tick | null
   keysAt?: (bar: number) => ShownKeys | undefined
-  onShow?: (shown: ShownKeys) => void
+  onShow?: (shown: ShownKeys, bar?: number) => void
 }) {
   const { t } = useTranslation('music')
   const spell = useNoteSpelling()
@@ -213,9 +213,12 @@ export function WrittenMusic({
     () => (width > 0 ? musicLines(score, { width, size, staff }) : { scale: 1, lines: [] }),
     [score, width, size, staff],
   )
-  const play = (id: string, from: Tick, to: Tick, shown?: ShownKeys) => {
+  const play = (id: string, from: Tick, to: Tick) => {
     const heard = passage(music, from, to)
-    onShow?.(shown ?? notesShown(heard))
+    const whole = bars.findIndex((bar) => bar.from === from && bar.to <= to)
+    const shown = keysAt?.(whole) ?? notesShown(heard)
+    if (whole < 0) onShow?.(shown)
+    else onShow?.(shown, whole)
     playback.toggle(id, () => runSounds(heard, tempo))
   }
   const [kind, at] = playback.playing?.split(':') ?? []
@@ -296,7 +299,7 @@ export function WrittenMusic({
                   caption={captions?.[place]}
                   pressed={playback.playing === `bar:${place}`}
                   inset={Math.min(...starts.map((head) => head.left)) - measure.x}
-                  onPlay={() => play(`bar:${place}`, bar.from, bar.to, keysAt?.(place))}
+                  onPlay={() => play(`bar:${place}`, bar.from, bar.to)}
                   left={measure.x}
                   width={measure.width}
                   top={bandTop}
