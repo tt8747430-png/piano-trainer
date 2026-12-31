@@ -1,6 +1,6 @@
 import { PIANO, midi } from '@piano/music'
 import { ItemPicture, PAGE_TILES, usePitchName } from '@piano/ui/music'
-import { Clipboard, FileUp } from 'lucide-react'
+import { Clipboard, FileUp, TriangleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { NamedPart } from '@/shared/lib/musicxml'
 import { Group, Choice, Row, Stepper, Dialog, StatusMessage } from '@piano/ui'
@@ -142,8 +142,11 @@ export function ImportSheet({
               {t('import.whole')}
             </p>
           ) : (
-            <div className="flex flex-col gap-2 rounded-card bg-tint-yellow px-4 py-3 text-sm/[1.45]">
-              <p className="font-semibold">{t('import.leftOut')}</p>
+            <div className="flex flex-col gap-2 card px-4 py-3 text-sm/[1.45]">
+              <p className="flex items-start gap-2 font-semibold">
+                <TriangleAlert aria-hidden className="h-lh w-4 shrink-0 text-warning" />
+                {t('import.leftOut')}
+              </p>
               <ul className="flex flex-col gap-1">
                 {left.map((kind) => (
                   <li key={kind} className="flex items-baseline gap-4">

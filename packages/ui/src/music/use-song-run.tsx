@@ -181,7 +181,7 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
       children: (
         <>
           {offsetMs === null || lean === null || lean === 'steady' ? null : (
-            <p className="text-center text-lg leading-natural font-semibold text-tint-yellow-text">
+            <p className="text-center text-lg leading-natural font-semibold text-warning">
               {t(`rhythm.lean.${lean}`, { ms: Math.abs(offsetMs) })}
             </p>
           )}

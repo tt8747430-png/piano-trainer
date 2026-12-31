@@ -88,7 +88,7 @@ export function BadgePage() {
                 <span
                   className={cn(
                     'max-w-30 shrink-0 text-right text-sm font-semibold text-balance tabular-nums sm:max-w-none',
-                    i < badge.earned ? 'text-tint-green-text' : 'text-muted-foreground',
+                    i < badge.earned ? 'text-success' : 'text-muted-foreground',
                   )}
                 >
                   {i < badge.earned

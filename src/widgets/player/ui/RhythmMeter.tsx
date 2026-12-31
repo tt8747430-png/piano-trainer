@@ -1,6 +1,12 @@
-import { signedMs } from '@piano/ui/music'
+import { signedMs, VERDICT_INK } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
-import { TAP_CLOSE, TAP_ON_TIME, type RhythmRun, type TapVerdict } from '@/features/playback'
+import {
+  TAP_CLOSE,
+  TAP_MARK,
+  TAP_ON_TIME,
+  type RhythmRun,
+  type TapVerdict,
+} from '@/features/playback'
 import { cn } from '@piano/ui/lib'
 
 const SPAN_MS = 160
@@ -24,21 +30,7 @@ function arc(fromDeg: number, toDeg: number, radius = R) {
   return `M ${from.x} ${from.y} A ${radius} ${radius} 0 0 1 ${to.x} ${to.y}`
 }
 
-const WORD: Readonly<Record<TapVerdict, string>> = {
-  onTime: 'var(--tint-green-text)',
-  close: 'var(--tint-green-text)',
-  early: 'var(--tint-yellow-text)',
-  late: 'var(--tint-yellow-text)',
-  missed: 'var(--muted-foreground)',
-}
-
-const INK: Readonly<Record<TapVerdict, string>> = {
-  onTime: 'var(--tint-green-solid)',
-  close: 'var(--tint-green-solid)',
-  early: 'var(--tint-yellow-solid)',
-  late: 'var(--tint-yellow-solid)',
-  missed: 'var(--muted-foreground)',
-}
+const inkOf = (verdict: TapVerdict) => VERDICT_INK[TAP_MARK[verdict]]
 
 export function RhythmMeter({ run, className }: { run: RhythmRun | null; className?: string }) {
   const { t } = useTranslation(['player', 'music'])
@@ -118,7 +110,7 @@ export function RhythmMeter({ run, className }: { run: RhythmRun | null; classNa
             y1={CY}
             x2={CX}
             y2={CY - R + 2}
-            stroke={last ? INK[last.verdict] : 'var(--muted-foreground)'}
+            stroke={last ? inkOf(last.verdict) : 'var(--muted-foreground)'}
             strokeWidth={3}
             strokeLinecap="round"
           />
@@ -147,7 +139,9 @@ export function RhythmMeter({ run, className }: { run: RhythmRun | null; classNa
       >
         {last && offsetMs !== null ? (
           <>
-            <span style={{ color: WORD[last.verdict] }}>{t(`rhythm.verdict.${last.verdict}`)}</span>
+            <span style={{ color: inkOf(last.verdict) }}>
+              {t(`rhythm.verdict.${last.verdict}`)}
+            </span>
             <span className="text-sm text-muted-foreground">
               {signedMs(offsetMs)} {t('music:rhythm.ms')}
             </span>

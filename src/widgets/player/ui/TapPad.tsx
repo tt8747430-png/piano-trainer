@@ -5,8 +5,8 @@ import { cn } from '@piano/ui/lib'
 const TINT: Readonly<Record<TapVerdict, string>> = {
   onTime: 'bg-tint-green text-tint-green-text',
   close: 'bg-tint-green text-tint-green-text',
-  early: 'bg-tint-yellow text-tint-yellow-text',
-  late: 'bg-tint-yellow text-tint-yellow-text',
+  early: 'bg-tint-orange text-tint-orange-text',
+  late: 'bg-tint-orange text-tint-orange-text',
   missed: 'bg-muted',
 }
 

@@ -143,7 +143,7 @@ function AccountCardFace({
                 line.kind === 'failed'
                   ? 'text-destructive'
                   : synced
-                    ? 'text-tint-green-text'
+                    ? 'text-success'
                     : 'text-muted-foreground',
               )}
             >

@@ -86,7 +86,7 @@ export function rhythmOver(onsets: readonly RhythmOnset[], taps: readonly number
   return { onsets, judgement, last: null }
 }
 
-const MARK: Readonly<Record<TapVerdict, VerdictMark>> = {
+export const TAP_MARK: Readonly<Record<TapVerdict, VerdictMark>> = {
   onTime: 'right',
   close: 'right',
   early: 'early',
@@ -104,7 +104,7 @@ export function rhythmMarks(
     const verdict = run.judgement.onsets[index]?.verdict
     if (verdict === undefined) return
     for (const note of struckNotes(performance, onset.beatGroup, practised))
-      marks.set(`${note.startTick}:${note.midi}`, MARK[verdict])
+      marks.set(`${note.startTick}:${note.midi}`, TAP_MARK[verdict])
   })
   return marks
 }
