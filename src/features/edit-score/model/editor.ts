@@ -15,7 +15,6 @@ import {
   type Layer,
   type NoteLayer,
   barAt,
-  barsInTime,
   keyAt,
   totalTicks,
   closedScore,
@@ -59,11 +58,8 @@ import {
   REST,
   isSingleStaff,
   singleStaff,
-  spellRests,
   staffPlace,
   ticksOf,
-  voiceGrid,
-  writtenBar,
   savedTextStyles,
 } from '@piano/music/notation'
 import {
@@ -76,6 +72,8 @@ import {
 } from './chord-note'
 import { deleteChord, movedChord } from './chords'
 import { beatUnit, midi, NO_OFFSET, PIANO, tempoTermOf, type Midi, type Tick } from '@piano/music'
+import { withFermatasEverywhere } from './fermatas'
+import { printedRestAt } from './printed-rest'
 import { movedLayout } from './moved-layout'
 import {
   barsCounted,
@@ -245,7 +243,6 @@ import {
   headNotes,
   inkNotes,
   inputMarked,
-  holdFermatas,
   trillNotes,
   speedNotes,
   levelNotes,
@@ -253,6 +250,7 @@ import {
   regroupNotes,
   slashNotes,
   stemsTo,
+  holdFermatas,
 } from './stems'
 import { passNotes } from './passes'
 import { velocityNotes } from './velocity'
@@ -466,11 +464,17 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
       : state.selection?.staffHead !== undefined && reachesStaves(action)
         ? acrossStaves(state, action)
         : reduceChosen(state, action)
+  const held = changesFermatas(state, action)
+    ? withFermatasEverywhere(
+        dragBase(state, action.type === 'moveMark' && action.joins === true),
+        done.draft,
+      )
+    : done.draft
   const next = UNDOING.has(action.type)
     ? done
     : {
         ...done,
-        draft: withSlursOnNotes(state.draft, withLinkedDynamics(state.draft, done.draft)),
+        draft: withSlursOnNotes(state.draft, withLinkedDynamics(state.draft, held)),
       }
   const grew = next.growing && ENDS_GROWING.has(action.type) ? { ...next, growing: null } : next
   return grew.waiting.length > 0 && (grew.layer !== state.layer || ENDS_WAITING.has(action.type))
@@ -481,27 +485,6 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
 const restAt = (draft: Draft, layer: NoteLayer, at: Tick): boolean =>
   at < totalTicks(draft) &&
   !notesOf(draft, layer).some((n) => n.startTick <= at && at < n.startTick + n.durationTicks)
-
-function printedRestAt(draft: Draft, layer: NoteLayer, at: Tick): Tick {
-  const { start: opens, bar, index } = barAt(draft, at)
-  const { meter, from: before, beats } = writtenBar(barsInTime(draft), index, draft.meter)
-  const start = opens - before
-  const end = opens + bar.ticks
-  const spans = notesOf(draft, layer)
-    .filter((n) => n.startTick < end && n.startTick + n.durationTicks > opens)
-    .map((n) => ({
-      start: Math.max(n.startTick, opens) - start,
-      end: Math.min(n.startTick + n.durationTicks, end) - start,
-    }))
-  const from = Math.max(before, ...spans.filter((s) => s.end <= at - start).map((s) => s.end))
-  const to = Math.min(beats.ticks, ...spans.filter((s) => s.start > at - start).map((s) => s.start))
-  const pieces = spellRests(
-    { start: from, end: to },
-    { meter, bar: beats, grid: voiceGrid(spans, meter, beats.ticks) },
-  )
-  const piece = pieces.findLast((p) => p.tick <= at - start)
-  return start + (piece?.tick ?? from)
-}
 
 function restLifted(state: EditorState, layer: NoteLayer, steps: number): EditorState {
   const ref = noteRef(layer, printedRestAt(state.draft, layer, state.caret))
@@ -538,6 +521,16 @@ const ACROSS_STAVES: ReadonlySet<EditorAction['type']> = new Set([
   'mapPitches',
   'flag',
 ])
+
+const FERMATA_EDITS: ReadonlySet<EditorAction['type']> = new Set([
+  'mark',
+  'fermataHold',
+  'clearArticulations',
+  'moveMark',
+])
+
+const changesFermatas = (state: EditorState, action: EditorAction): boolean =>
+  FERMATA_EDITS.has(action.type) || (action.type === 'delete' && state.mark !== null)
 
 const reachesStaves = (action: Keyed): boolean =>
   ACROSS_STAVES.has(action.type) || (action.type === 'line' && action.line === 'slur')

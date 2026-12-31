@@ -605,7 +605,7 @@ interface Layer {
   readonly key: string
   readonly n: number
   readonly lyrics?: ScoreVoice['lyrics']
-  readonly up?: true
+  readonly up?: boolean
   readonly verses?: ReadonlyMap<Tick, string> | undefined
 }
 
@@ -619,7 +619,7 @@ const layerOf = (staff: StaffId, voice: ScoreVoice, index: number): Layer => {
     key: `${staff} ${n}`,
     n,
     ...(voice.lyrics ? { lyrics: voice.lyrics } : {}),
-    ...(voice.stem === 'up' ? { up: true } : {}),
+    ...(voice.stem === 'auto' ? {} : { up: voice.stem === 'up' }),
   }
 }
 
@@ -1517,7 +1517,7 @@ class Writer {
     const { staff } = layer
     const n = this.number(staff)
     const own = (kind: string) => ownAttrs(marks, staff, at.tick, layer.n, kind)
-    const above = staff !== 'bass'
+    const above = layer.up ?? staff !== 'bass'
     const fermata = fermataOf(marks.articulations)
     if (fermata)
       controls.push(

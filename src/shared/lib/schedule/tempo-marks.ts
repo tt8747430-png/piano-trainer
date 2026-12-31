@@ -45,6 +45,15 @@ interface TempoChange {
   readonly until?: Tick
 }
 
+function heldTogether(changes: readonly TempoChange[]): TempoChange[] {
+  const pauses = changes.filter(({ kind }) => kind === 'pause')
+  return changes.filter(
+    (change) =>
+      change.kind !== 'pause' ||
+      !pauses.some(({ tick }) => change.tick < tick && tick < (change.until ?? change.tick)),
+  )
+}
+
 function tempoChanges(
   notes: Marked,
   written: number | undefined,
@@ -64,7 +73,7 @@ function tempoChanges(
     until,
   }))
   const equated = new Set<Tick>()
-  return notes
+  const marked = notes
     .flatMap((n): TempoChange[] => {
       const changes: TempoChange[] = []
       const { tempo } = n
@@ -102,6 +111,7 @@ function tempoChanges(
       (change, i, all) =>
         all.findIndex((other) => other.tick === change.tick && other.kind === change.kind) === i,
     )
+  return heldTogether(marked)
     .concat(eased, followed)
     .sort((a, b) => a.tick - b.tick)
 }
