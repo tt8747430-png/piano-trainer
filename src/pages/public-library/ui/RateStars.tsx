@@ -8,7 +8,7 @@ import { RATED_MIN, type PublicRating } from '@/shared/api/public-library'
 import { cn, formatDecimal, useLocale } from '@piano/ui/lib'
 import { useAccount, useShownLearner } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
-import { say, Skeleton } from '@piano/ui'
+import { Button, say, Skeleton } from '@piano/ui'
 
 const STARS = [1, 2, 3, 4, 5] as const
 
@@ -91,12 +91,9 @@ export function RateStars({
           ))}
         </RadioGroup>
       ) : guest ? (
-        <Link
-          to="/account/sign-in"
-          className="inline-flex min-h-11 items-center text-sm font-semibold text-link underline-offset-4 hover:underline"
-        >
+        <Button tone="link" render={<Link to="/account/sign-in" />}>
           {t('explore.signInToRate')}
-        </Link>
+        </Button>
       ) : (
         <Skeleton className="h-11 w-50" />
       )}

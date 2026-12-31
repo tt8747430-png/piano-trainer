@@ -67,8 +67,8 @@ export function AchievementsPage() {
                     : cn(PAINT[paint].fill, PAINT[paint].ink),
                 )}
               >
-                <dt className="text-sm leading-natural font-medium text-pretty">{label}</dt>
-                <dd className="text-3xl large-text:text-[8vw] leading-natural font-semibold text-balance tabular-nums">
+                <dt className="text-sm leading-tight font-medium text-pretty">{label}</dt>
+                <dd className="text-3xl large-text:text-[8vw] leading-tight font-semibold text-balance tabular-nums">
                   {value}
                 </dd>
               </div>

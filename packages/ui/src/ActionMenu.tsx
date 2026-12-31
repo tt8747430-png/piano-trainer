@@ -205,7 +205,7 @@ function MenuFrom({
     const face = (
       <>
         {action.icon ? <action.icon aria-hidden /> : null}
-        <span className="min-w-0 flex-1 truncate large-text:leading-snug large-text:hyphens-long-words large-text:wrap-break-word large-text:whitespace-normal">
+        <span className="min-w-0 flex-1 truncate large-text:leading-tight large-text:hyphens-long-words large-text:wrap-break-word large-text:whitespace-normal">
           {action.label}
           {reason === undefined ? null : (
             <span className="block text-sm text-pretty whitespace-normal">{reason}</span>

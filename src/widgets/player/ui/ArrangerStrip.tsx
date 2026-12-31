@@ -270,7 +270,7 @@ export function ArrangerStrip({
       <div className="-mt-1 flex min-h-11 items-center gap-3">
         <p
           aria-live="polite"
-          className="min-w-0 flex-1 text-sm/[1.35] text-pretty text-muted-foreground"
+          className="min-w-0 flex-1 text-sm/tight text-pretty text-muted-foreground"
         >
           {line}
         </p>

@@ -29,7 +29,7 @@ export function ErrorsTab() {
         ) : (
           <Group>
             {groupErrors(entries).map(({ message, count, places, latest }) => (
-              <details key={message} className="group leading-natural">
+              <details key={message} className="group leading-tight">
                 <summary className="flex cursor-pointer list-none flex-col gap-1 px-4 py-3 focus-visible:-outline-offset-3 [&::-webkit-details-marker]:hidden">
                   <span className="font-mono text-sm font-semibold break-words">{message}</span>
                   <span className="text-sm font-semibold text-destructive">
@@ -51,7 +51,7 @@ export function ErrorsTab() {
                 </summary>
                 {latest.stack ? (
                   <div className="mx-4 mb-3 overflow-clip rounded-inner bg-muted">
-                    <pre className="scroll-edges-x overflow-x-auto rounded-inner p-3 text-xs leading-normal whitespace-pre focus-visible:-outline-offset-3">
+                    <pre className="scroll-edges-x overflow-x-auto rounded-inner p-3 text-xs whitespace-pre focus-visible:-outline-offset-3">
                       {latest.stack}
                     </pre>
                   </div>

@@ -236,7 +236,7 @@ export function StyleRows({
 function StyleLine({ name, feel }: { name: string; feel: string }) {
   return (
     <>
-      <span className="line-clamp-2 min-w-0 flex-1 leading-snug text-pretty">{name}</span>
+      <span className="line-clamp-2 min-w-0 flex-1 leading-tight text-pretty">{name}</span>
       {feel ? <span className="shrink-0 text-sm text-muted-foreground">{feel}</span> : null}
     </>
   )

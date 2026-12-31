@@ -22,7 +22,7 @@ export function RichText({
     <section
       key={sectionId(s)}
       id={question ? sectionId(s) : undefined}
-      className="flex flex-col gap-3 text-lg/[1.55] *:[p]:max-w-[65ch] *:[p]:text-pretty"
+      className="flex flex-col gap-3 text-lg/reading *:[p]:max-w-[65ch] *:[p]:text-pretty"
     >
       {localText(section.heading, locale) ? (
         <SectionHeading text={section.heading} style={section.style} />

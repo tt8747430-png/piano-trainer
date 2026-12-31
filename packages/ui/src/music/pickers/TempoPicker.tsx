@@ -112,7 +112,7 @@ export function TempoPicker<Value extends TempoValue>({
 function TempoName({ mark }: { mark: number }) {
   const { t } = useTranslation('music')
   return (
-    <p className="text-center text-sm/[normal] text-muted-foreground">
+    <p className="text-center text-sm/tight text-muted-foreground">
       {tempoWordText(tempoWord(mark))} · {t('tempoPicker.unit')}
     </p>
   )
@@ -235,8 +235,8 @@ function Mark({
           className={cn(
             'w-[2em] shrink-0 rounded-control bg-transparent text-center font-semibold tracking-figures tabular-nums reacts large-text:order-first large-text:basis-full',
             size === 'large'
-              ? 'text-[4.5rem]/natural narrow-phone:text-[3.75rem]/natural lg:text-[7.5rem]/natural'
-              : 'text-4xl/natural',
+              ? 'text-[4.5rem]/tight narrow-phone:text-[3.75rem]/tight lg:text-[7.5rem]/tight'
+              : 'text-4xl/tight',
           )}
         />
         {STEPS.slice(2).map(step)}

@@ -24,7 +24,7 @@ export function RunStatus({
             <span
               aria-hidden
               className={cn(
-                'text-sm/[normal] text-muted-foreground tabular-nums',
+                'text-sm/tight text-muted-foreground tabular-nums',
                 next && 'max-lg:hidden',
               )}
             >

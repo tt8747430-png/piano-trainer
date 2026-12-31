@@ -33,7 +33,7 @@ export function CellChords({
       data-chords=""
       className={cn(
         'flex min-w-0 flex-wrap items-baseline gap-x-1',
-        symbols.length > 1 ? 'leading-snug' : 'leading-tight',
+        symbols.length > 1 ? 'leading-tight' : 'leading-tight',
         FACE[face],
         className,
       )}

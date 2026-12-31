@@ -1,12 +1,11 @@
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@piano/ui/lib'
 import { useOnline } from '@/shared/lib'
 import { isEmail, useAccount } from '@/shared/lib/account'
 import { Field, Button } from '@piano/ui'
 import { useAuthSubmit } from '../model/use-auth-submit'
-import { ACCOUNT_LINK, AccountScreen, OfflineLine, ProblemLine } from './AccountScreen'
+import { AccountScreen, OfflineLine, ProblemLine } from './AccountScreen'
 import { LetterSent } from './LetterSent'
 
 export function ForgotPasswordPage() {
@@ -56,9 +55,9 @@ export function ForgotPasswordPage() {
           }}
         />
       )}
-      <Link to="/account/sign-in" replace className={cn(ACCOUNT_LINK, 'self-center')}>
+      <Button tone="link" className="self-center" render={<Link to="/account/sign-in" replace />}>
         {t('forgot.back')}
-      </Link>
+      </Button>
     </AccountScreen>
   )
 }

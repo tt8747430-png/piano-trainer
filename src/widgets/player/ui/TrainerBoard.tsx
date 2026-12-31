@@ -245,7 +245,7 @@ export function TrainerBoard({
                       : 'large-text:hyphens-long-words',
                     verdictAtop && 'landscape-phone:opacity-0',
                     building
-                      ? 'text-5xl leading-[1.0625] large-text:text-[13vw] landscape-phone:text-3xl'
+                      ? 'text-5xl large-text:text-[13vw] landscape-phone:text-3xl'
                       : 'text-2xl small-phone:text-xl sm:text-4xl short-window:text-2xl large-text:text-[8vw] landscape-phone:text-xl',
                   )}
                 >

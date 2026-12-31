@@ -135,7 +135,7 @@ export function RhythmMeter({ run, className }: { run: RhythmRun | null; classNa
       </svg>
       <figcaption
         aria-live="polite"
-        className="flex min-h-7 items-baseline landscape-phone:min-h-0 gap-2 text-lg leading-natural font-semibold tabular-nums"
+        className="flex min-h-7 items-baseline landscape-phone:min-h-0 gap-2 text-lg leading-tight font-semibold tabular-nums"
       >
         {last && offsetMs !== null ? (
           <>

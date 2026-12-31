@@ -36,7 +36,7 @@ export function InfoTip({
       </PopoverTrigger>
       <PopoverContent
         aria-label={name}
-        className="w-72 max-w-[calc(100vw-2rem)] p-3 text-sm leading-snug text-pretty"
+        className="w-72 max-w-[calc(100vw-2rem)] p-3 text-sm text-pretty"
       >
         {children}
       </PopoverContent>

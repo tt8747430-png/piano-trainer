@@ -30,7 +30,7 @@ export function CodeBlock({ code }: { code: string }) {
       <pre
         tabIndex={0}
         aria-label={t('codeBlock.label')}
-        className="order-first min-w-0 flex-1 scroll-edges-x overflow-x-auto p-4 font-mono text-sm leading-5 focus-visible:-outline-offset-3"
+        className="order-first min-w-0 flex-1 scroll-edges-x overflow-x-auto p-4 font-mono text-sm leading-tight focus-visible:-outline-offset-3"
       >
         <code>
           {codeParts(code).map(({ kind, text }, at) => (

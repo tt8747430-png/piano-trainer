@@ -171,7 +171,7 @@ function GuestWelcome({ className }: { className?: string }) {
   return (
     <div className={cn('flex min-w-0 flex-1 flex-col items-start gap-2', className)}>
       <p className="text-2xl leading-tight font-semibold text-balance">{t('profile.guest')}</p>
-      <p className="text-sm/[1.4] text-pretty text-muted-foreground">{t('profile.guestKept')}</p>
+      <p className="text-sm text-pretty text-muted-foreground">{t('profile.guestKept')}</p>
       <Button size="large" render={<Link to="/account/sign-in" />}>
         {t('profile.signIn')}
       </Button>
@@ -258,7 +258,7 @@ function TileFace({
         </span>
         <Icon aria-hidden className={cn('size-4.5 shrink-0 small-phone:hidden', tone)} />
       </span>
-      <span className="text-sm/[1.2] text-pretty text-muted-foreground">{label}</span>
+      <span className="text-sm/tight text-pretty text-muted-foreground">{label}</span>
     </>
   )
 }

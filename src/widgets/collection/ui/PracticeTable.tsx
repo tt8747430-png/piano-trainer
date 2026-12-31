@@ -24,7 +24,7 @@ function ItemName({ item }: { item: LibraryItem }) {
   return (
     <>
       <ItemPicture picture={item.picture} size="row" />
-      <span className="line-clamp-3 min-w-0 text-sm/[1.3] font-semibold wrap-break-word">
+      <span className="line-clamp-3 min-w-0 text-sm/tight font-semibold wrap-break-word">
         {unbroken(item.name)}
       </span>
     </>

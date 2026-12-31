@@ -291,7 +291,7 @@ function Found({ item, signed }: { item: SearchedItem; signed: boolean }) {
       <span className="flex min-w-0 flex-1 flex-col gap-1 lg:flex-row lg:items-baseline lg:gap-4">
         <span
           className={cn(
-            'line-clamp-2 text-base/snug font-medium text-pretty large-text:line-clamp-5 large-text:hyphens-long-words group-data-disabled/found:text-muted-foreground',
+            'line-clamp-2 text-base/tight font-medium text-pretty large-text:line-clamp-5 large-text:hyphens-long-words group-data-disabled/found:text-muted-foreground',
             item.reason ? 'lg:flex-1' : 'lg:max-w-3/4 lg:shrink-0',
           )}
         >

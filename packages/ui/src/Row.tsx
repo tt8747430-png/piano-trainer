@@ -103,7 +103,7 @@ export function RowFace({
         signed ? 'block' : 'line-clamp-2 narrow-phone:line-clamp-4',
         'text-pretty wrap-break-word hyphens-long-words',
         head ? 'text-xl' : compact ? 'text-sm' : 'text-base',
-        place ? 'leading-tight' : 'leading-snug',
+        place ? 'leading-tight' : 'leading-tight',
         detail || place || head ? 'font-semibold' : 'font-normal',
         tone === 'link' && 'text-link',
       )}

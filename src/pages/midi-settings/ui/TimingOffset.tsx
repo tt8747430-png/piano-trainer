@@ -82,7 +82,7 @@ export function TimingOffset() {
           <span className="text-sm text-muted-foreground">{name(device)}</span>
           {result ? (
             <>
-              <span className="text-4xl/10 font-semibold tabular-nums">{ms(result.offset)}</span>
+              <span className="text-4xl font-semibold tabular-nums">{ms(result.offset)}</span>
               <span className="text-sm text-pretty text-muted-foreground tabular-nums">
                 {t('midiSettings.timing.range', {
                   low: signed(result.low),
@@ -111,7 +111,7 @@ export function TimingOffset() {
           )}
         </div>
         {result?.wide ? (
-          <p className="flex items-start gap-3 px-1 text-sm/[1.45] text-pretty">
+          <p className="flex items-start gap-3 px-1 text-sm text-pretty">
             <TriangleAlert aria-hidden className="size-5 shrink-0 text-warning" />
             {t('midiSettings.timing.wide')}
           </p>

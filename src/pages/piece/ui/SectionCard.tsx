@@ -22,10 +22,10 @@ export function SectionCard({
         </span>
       ) : null}
       <span className="flex min-w-0 flex-col">
-        <span className="leading-5 font-semibold text-pretty first-letter:uppercase">
+        <span className="leading-tight font-semibold text-pretty first-letter:uppercase">
           {barsText(bars, pickup)}
         </span>
-        <span className="text-sm leading-[1.125rem] text-muted-foreground text-pretty">
+        <span className="text-sm leading-tight text-muted-foreground text-pretty">
           {shown.length > 0 ? shown.map(printedSymbol).join(' · ') : t('learnSection.noChords')}
         </span>
       </span>

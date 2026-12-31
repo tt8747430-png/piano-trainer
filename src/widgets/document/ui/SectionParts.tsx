@@ -8,7 +8,7 @@ import { LessonText } from './LessonText'
 export function SectionHeading({ text, style }: { text: LocalText; style?: BlockStyle }) {
   const locale = useLocale()
   const heading = (
-    <h2 className="text-2xl/[normal] font-semibold tracking-title text-balance">
+    <h2 className="text-2xl font-semibold tracking-title text-balance">
       {unbroken(localText(text, locale))}
     </h2>
   )

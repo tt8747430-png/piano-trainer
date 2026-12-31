@@ -142,7 +142,7 @@ export function ImportSheet({
               {t('import.whole')}
             </p>
           ) : (
-            <div className="flex flex-col gap-2 card px-4 py-3 text-sm/[1.45]">
+            <div className="flex flex-col gap-2 card px-4 py-3 text-sm">
               <p className="flex items-start gap-2 font-semibold">
                 <TriangleAlert aria-hidden className="h-lh w-4 shrink-0 text-warning" />
                 {t('import.leftOut')}

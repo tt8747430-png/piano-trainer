@@ -97,7 +97,7 @@ export function LessonLayout({
           <div className="flex flex-col gap-2">
             <nav
               aria-label={t('placeLabel')}
-              className="text-sm/[normal] font-semibold text-muted-foreground print:hidden"
+              className="text-sm/tight font-semibold text-muted-foreground print:hidden"
             >
               {place}
             </nav>
@@ -105,21 +105,15 @@ export function LessonLayout({
               {unbroken(title)}
             </p>
             {summary ? (
-              <p className="text-lg/normal text-pretty text-muted-foreground">
-                {unbroken(summary)}
-              </p>
+              <p className="text-lg text-pretty text-muted-foreground">{unbroken(summary)}</p>
             ) : null}
             {after.length > 0 ? (
               <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground print:hidden">
                 <span>{t('afterLinks')}</span>
                 {after.map(({ title, n, link }) => (
-                  <Link
-                    key={title}
-                    {...link}
-                    className="inline-flex min-h-11 items-center font-semibold text-link underline-offset-4 hover:underline"
-                  >
+                  <Button key={title} tone="link" render={<Link {...link} />}>
                     {unbroken(n === undefined ? title : `${n} · ${title}`)}
-                  </Link>
+                  </Button>
                 ))}
               </p>
             ) : null}

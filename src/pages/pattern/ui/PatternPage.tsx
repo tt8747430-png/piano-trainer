@@ -176,7 +176,7 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
               </h2>
               <FavouriteButton {...favourites.of(pattern.id)} />
             </div>
-            <p className="text-sm/[normal] text-muted-foreground">
+            <p className="text-sm/tight text-muted-foreground">
               {editable ? t('patterns.personal') : partName(partOfShelf(pattern.group))}
             </p>
           </div>
@@ -188,7 +188,7 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
               tempo={sample.tempo}
               sounding={sounding}
             />
-            <p className="mx-1 max-w-[65ch] text-sm leading-[1.4] text-pretty text-muted-foreground">
+            <p className="mx-1 max-w-[65ch] text-sm text-pretty text-muted-foreground">
               {unbroken(localText(pattern.idea, locale))}
             </p>
           </section>

@@ -134,7 +134,7 @@ export function DraftPublishScreen<T>({
               label={
                 <>
                   {t(kind === 'piece' ? 'songs:public.rights' : 'songs:public.rightsNoComposer')}{' '}
-                  <Link to="/legal/terms" className="text-link underline-offset-2 hover:underline">
+                  <Link to="/legal/terms" className="inline-link">
                     {t('songs:public.terms')}
                   </Link>
                 </>

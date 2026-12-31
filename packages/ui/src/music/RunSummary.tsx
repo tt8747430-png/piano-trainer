@@ -34,10 +34,10 @@ interface RunBest {
 function Figure({ figure, unit, sub, label }: RunFigure) {
   return (
     <div className="flex min-w-0 flex-col gap-1 card px-3 py-4 sm:px-4 small-phone:px-2 narrow-phone:px-4 narrow-phone:flex-row narrow-phone:items-baseline narrow-phone:gap-x-3 narrow-phone:py-3 large-text:flex-col large-text:items-start">
-      <dt className="order-2 text-sm narrow-phone:order-1 narrow-phone:me-auto leading-natural font-semibold text-muted-foreground">
+      <dt className="order-2 text-sm narrow-phone:order-1 narrow-phone:me-auto leading-tight font-semibold text-muted-foreground">
         {label}
       </dt>
-      <dd className="order-1 flex flex-wrap narrow-phone:order-3 narrow-phone:shrink-0 narrow-phone:flex-nowrap large-text:order-2 large-text:flex-wrap items-baseline gap-x-1 text-2xl leading-natural font-semibold tracking-title tabular-nums">
+      <dd className="order-1 flex flex-wrap narrow-phone:order-3 narrow-phone:shrink-0 narrow-phone:flex-nowrap large-text:order-2 large-text:flex-wrap items-baseline gap-x-1 text-2xl leading-tight font-semibold tracking-title tabular-nums">
         <span className="whitespace-nowrap">{figure}</span>
         {unit ? (
           <span className="text-xs font-semibold tracking-normal whitespace-nowrap text-muted-foreground sm:text-sm">
@@ -46,7 +46,7 @@ function Figure({ figure, unit, sub, label }: RunFigure) {
         ) : null}
       </dd>
       {sub ? (
-        <dd className="order-3 text-sm narrow-phone:order-2 large-text:order-3 leading-natural text-muted-foreground tabular-nums">
+        <dd className="order-3 text-sm narrow-phone:order-2 large-text:order-3 leading-tight text-muted-foreground tabular-nums">
           {sub}
         </dd>
       ) : null}
@@ -81,7 +81,7 @@ function Heading({
       <Title
         ref={heading}
         tabIndex={-1}
-        className="mt-2 text-2xl leading-natural font-semibold tracking-title text-balance outline-none landscape-phone:mt-0"
+        className="mt-2 text-2xl leading-tight font-semibold tracking-title text-balance outline-none landscape-phone:mt-0"
       >
         {unbroken(title)}
       </Title>
@@ -97,7 +97,7 @@ interface LegendEntry {
 
 function Legend({ entries }: { entries: readonly LegendEntry[] }) {
   return (
-    <p className="-mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm lg:-mt-4 leading-natural text-muted-foreground">
+    <p className="-mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm lg:-mt-4 leading-tight text-muted-foreground">
       {entries.map(({ mark, word }) => (
         <span key={word}>
           <b className="font-semibold" style={{ color: VERDICT_INK[mark] }}>

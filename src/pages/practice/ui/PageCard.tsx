@@ -40,10 +40,10 @@ export function PageCard({
             )}
           </span>
           <span className="flex flex-col gap-1">
-            <span className="text-base leading-natural font-semibold wrap-break-word hyphens-long-words">
+            <span className="text-base leading-tight font-semibold wrap-break-word hyphens-long-words">
               {unbroken(title)}
             </span>
-            <span className="text-sm leading-natural text-pretty text-muted-foreground tabular-nums">
+            <span className="text-sm leading-tight text-pretty text-muted-foreground tabular-nums">
               {unbroken(detail)}
             </span>
           </span>

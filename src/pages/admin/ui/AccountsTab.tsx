@@ -72,10 +72,10 @@ export function AccountsTab() {
                 <div key={account.id} className="flex flex-col gap-3 px-4 py-3">
                   <div className="flex min-w-0 items-center gap-3">
                     <Avatar name={nameOf(account)} size="medium" />
-                    <div className="flex min-w-0 flex-col gap-1 leading-natural">
+                    <div className="flex min-w-0 flex-col gap-1 leading-tight">
                       <span className="truncate font-semibold">{nameOf(account)}</span>
                       {account.name.trim() ? (
-                        <span className="truncate text-sm leading-natural text-muted-foreground">
+                        <span className="truncate text-sm leading-tight text-muted-foreground">
                           {account.email}
                         </span>
                       ) : null}

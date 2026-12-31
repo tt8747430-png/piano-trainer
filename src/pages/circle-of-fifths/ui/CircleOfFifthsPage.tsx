@@ -82,7 +82,7 @@ export function CircleOfFifthsPage() {
         >
           <h2
             aria-live="polite"
-            className="max-w-[27cqw] text-2xl large-text:text-[7cqw] leading-[1.05] font-semibold tracking-title text-balance landscape-phone:text-xl lg:text-4xl/[1.05]"
+            className="max-w-[27cqw] text-2xl large-text:text-[7cqw] font-semibold tracking-title text-balance landscape-phone:text-xl lg:text-4xl"
           >
             {name(key)}
           </h2>

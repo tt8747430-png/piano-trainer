@@ -6,12 +6,12 @@ import { useOnline } from '@/shared/lib'
 import { isEmail, isLongEnough, useAccount } from '@/shared/lib/account'
 import { Field, Button } from '@piano/ui'
 import { useAuthSubmit } from '../model/use-auth-submit'
-import { ACCOUNT_LINK, AccountScreen, OfflineLine, ProblemLine } from './AccountScreen'
+import { AccountScreen, OfflineLine, ProblemLine } from './AccountScreen'
 import { LetterSent } from './LetterSent'
 import { SocialButtons } from './SocialButtons'
 
 const LEGAL_LINK =
-  "relative font-semibold text-link before:absolute before:-inset-x-1 before:-inset-y-3.25 before:content-[''] hover:underline"
+  "relative inline-link before:absolute before:-inset-x-1 before:-inset-y-3.25 before:content-['']"
 
 export function SignUpPage() {
   const { t } = useTranslation('account')
@@ -78,7 +78,7 @@ export function SignUpPage() {
         <Button type="submit" disabled={!online} waiting={busy} size="large">
           {t('signUp.submit')}
         </Button>
-        <p className="text-center text-sm leading-[1.45] text-balance text-muted-foreground">
+        <p className="text-center text-sm text-balance text-muted-foreground">
           <Trans
             t={t}
             i18nKey="signUp.agreement"
@@ -91,9 +91,9 @@ export function SignUpPage() {
       </form>
       <p className="flex flex-wrap items-center justify-center gap-1 text-sm text-muted-foreground">
         {t('signUp.haveAccount')}
-        <Link to="/account/sign-in" replace className={ACCOUNT_LINK}>
+        <Button tone="link" render={<Link to="/account/sign-in" replace />}>
           {t('signUp.signIn')}
-        </Link>
+        </Button>
       </p>
     </AccountScreen>
   )

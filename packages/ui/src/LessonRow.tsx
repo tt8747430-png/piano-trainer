@@ -51,7 +51,7 @@ export function LessonRow({
         <NoteProgress share={done ? 1 : Math.min(share, MOST_BEFORE_LEARNED)} current={current} />
       )}
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="text-base/snug font-semibold text-pretty hyphens-long-words wrap-break-word">
+        <span className="text-base/tight font-semibold text-pretty hyphens-long-words wrap-break-word">
           <span className="sr-only">{spoken}</span>
           <span aria-hidden>{unbroken(title)}</span>
         </span>

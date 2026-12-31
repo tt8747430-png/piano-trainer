@@ -5,7 +5,7 @@ import { useCreditNames } from './use-credit-names'
 
 export function Credits({
   credits,
-  className = 'text-sm/[normal] text-pretty text-muted-foreground',
+  className = 'text-sm/tight text-pretty text-muted-foreground',
 }: {
   credits: readonly Credit[]
   className?: string

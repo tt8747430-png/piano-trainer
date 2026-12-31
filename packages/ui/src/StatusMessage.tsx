@@ -179,7 +179,7 @@ function StatusBlock({ kind = 'empty', icon, title, description, onRetry, action
         {title ?? words}
       </p>
       {line ? (
-        <p className="max-w-85 text-sm/[1.45] text-balance text-muted-foreground landscape-phone:text-pretty">
+        <p className="max-w-85 text-sm text-balance text-muted-foreground landscape-phone:text-pretty">
           {line}
         </p>
       ) : null}

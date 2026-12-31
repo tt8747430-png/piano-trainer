@@ -59,7 +59,7 @@ function Toasts() {
     >
       <ToastContent className="gap-2 py-1 pr-4 pl-4 has-[button]:pr-1 lg:pl-4 large-text:flex-col large-text:items-stretch large-text:gap-0 large-text:py-2">
         {each.type === 'loading' ? <Spinner className="size-5 shrink-0" /> : null}
-        <ToastTitle className="line-clamp-2 min-w-0 flex-1 text-sm/5 font-normal hyphens-long-words wrap-break-word lg:text-sm large-text:line-clamp-4 large-text:flex-none large-text:pr-3" />
+        <ToastTitle className="line-clamp-2 min-w-0 flex-1 text-sm font-normal hyphens-long-words wrap-break-word lg:text-sm large-text:line-clamp-4 large-text:flex-none large-text:pr-3" />
         {each.actionProps ? (
           <MessageAction undoes={each.type === UNDO && each.transitionStatus !== 'ending'} />
         ) : null}

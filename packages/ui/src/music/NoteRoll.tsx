@@ -200,7 +200,7 @@ export function NoteRoll({
         </div>
       </div>
       {numbered ? (
-        <p role="status" className="text-sm/4 text-muted-foreground tabular-nums">
+        <p role="status" className="text-sm/tight text-muted-foreground tabular-nums">
           {playingBar === undefined
             ? t('noteRoll.notes', { count: notes.length })
             : t('noteRoll.playingFrom', { n: barNumber(playingBar - 1) })}

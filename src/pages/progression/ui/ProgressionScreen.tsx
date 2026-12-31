@@ -186,7 +186,7 @@ export function ProgressionScreen({
                   {listed ? <FavouriteButton {...favourites.of(listed.id)} /> : null}
                 </div>
                 {about ? (
-                  <p className="text-sm/[normal] text-pretty text-muted-foreground">
+                  <p className="text-sm/tight text-pretty text-muted-foreground">
                     {unbroken(about)}
                   </p>
                 ) : null}

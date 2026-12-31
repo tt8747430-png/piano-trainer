@@ -72,7 +72,8 @@ const GHOST: Partial<Record<ButtonPlace, string>> = {
 
 const LOSS = 'text-destructive-text'
 
-const LINK = 'relative px-0 before:absolute before:inset-y-0 before:-inset-x-2 before:content-[""]'
+const LINK =
+  'relative border-x-0 px-0 before:absolute before:inset-y-0 before:-inset-x-2 before:content-[""]'
 
 const OFF = 'cursor-not-allowed disabled:opacity-100'
 
@@ -129,11 +130,11 @@ const STACKED =
 
 const PLAYER_WORDS = 'gap-2 px-3 text-sm tabular-nums'
 
-const WIDE = 'h-auto min-h-12 w-full py-2 leading-snug text-balance whitespace-normal'
+const WIDE = 'h-auto min-h-12 w-full py-2 leading-tight text-balance whitespace-normal'
 
 const SIZED: Partial<Record<ButtonSize, string>> = {
   compact: 'min-w-11 px-3',
-  stacked: 'h-auto min-h-13 min-w-0 flex-col gap-0 px-1 leading-natural',
+  stacked: 'h-auto min-h-13 min-w-0 flex-col gap-0 px-1 leading-tight',
 }
 
 export function buttonShape({

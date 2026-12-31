@@ -4,7 +4,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  @apply text-lg/[1.55] text-pretty;
+  @apply text-lg/reading text-pretty;
   outline: none;
 }
 .lesson-doc > :is(p, ul, ol, div[data-note]:not(:has(> p[data-note-rule])), aside) {
@@ -14,11 +14,11 @@
   @apply subject-title;
 }
 .lesson-doc p[data-lesson-summary] {
-  @apply text-lg/normal text-pretty text-muted-foreground;
+  @apply text-lg text-pretty text-muted-foreground;
   margin-bottom: 1rem;
 }
 .lesson-doc h2:not([data-node-view-wrapper] *) {
-  @apply text-2xl/[normal] font-semibold tracking-title text-balance;
+  @apply text-2xl font-semibold tracking-title text-balance;
   margin-top: 1.5rem;
 }
 .lesson-doc h3:not([data-node-view-wrapper] *) {
@@ -43,7 +43,7 @@
   color: var(--muted-foreground);
 }
 .lesson-doc div[data-note] {
-  @apply flex flex-col gap-0.5 self-start rounded-control bg-muted px-4 py-3 text-base/[1.45];
+  @apply flex flex-col gap-0.5 self-start rounded-control bg-muted px-4 py-3 text-base;
 }
 .lesson-doc div[data-note]:not(:has(> p[data-note-rule]))::before {
   content: var(--note-label);

@@ -9,7 +9,7 @@ import { RichText, LessonSections } from '@/widgets/document'
 function Said({ text }: { text: LocalText | undefined }) {
   const locale = useLocale()
   const said = text ? localText(text, locale) : ''
-  return said ? <p className="max-w-[65ch] text-lg/[1.55] text-pretty">{said}</p> : null
+  return said ? <p className="max-w-[65ch] text-lg/reading text-pretty">{said}</p> : null
 }
 
 function Body({ compiled }: { compiled: Compiled }) {
@@ -29,7 +29,7 @@ function Body({ compiled }: { compiled: Compiled }) {
       return (
         <>
           <Said text={compiled.value.goal} />
-          <ol className="flex list-decimal flex-col gap-2 ps-6 text-lg/[1.55]">
+          <ol className="flex list-decimal flex-col gap-2 ps-6 text-lg/reading">
             {compiled.value.chapters.map((chapter) => (
               <li key={chapter.id}>{localText(chapter.title, locale)}</li>
             ))}
@@ -39,7 +39,7 @@ function Body({ compiled }: { compiled: Compiled }) {
     case 'catalog':
       return (
         <>
-          <ol className="flex list-decimal flex-col gap-2 ps-6 text-lg/[1.55]">
+          <ol className="flex list-decimal flex-col gap-2 ps-6 text-lg/reading">
             {compiled.value.courses.map((id) => {
               const course = courseById(id)
               return <li key={id}>{course ? localText(course.title, locale) : id}</li>

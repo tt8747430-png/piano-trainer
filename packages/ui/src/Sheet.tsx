@@ -381,7 +381,7 @@ function SheetContent({
           <div className="flex min-w-0 flex-col gap-1">
             <h2 className="part-title break-words">{heading ?? title}</h2>
             {description ? (
-              <div className="text-sm leading-snug text-pretty break-words text-muted-foreground">
+              <div className="text-sm text-pretty break-words text-muted-foreground">
                 {description}
               </div>
             ) : null}
@@ -451,7 +451,7 @@ function SheetContent({
             {heading ?? title}
           </DrawerTitle>
           {description ? (
-            <DrawerDescription className="text-sm leading-snug text-pretty break-words text-muted-foreground">
+            <DrawerDescription className="text-sm text-pretty break-words text-muted-foreground">
               {description}
             </DrawerDescription>
           ) : null}

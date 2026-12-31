@@ -6,9 +6,9 @@ import { useTranslation } from 'react-i18next'
 import type { GlossaryEntry } from '@/entities/document'
 import { localText } from '@/shared/i18n'
 import { inlineParts, type InlinePart } from '@/shared/lib/inline-markup'
+import { Button } from '@piano/ui'
 import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
 import { Glossed } from './glossary-words-context'
-import { LINK_LOOK } from '../model/link-look'
 
 function GlossaryWord({ entry, words }: { entry: GlossaryEntry; words: string }) {
   const { t } = useTranslation('learn')
@@ -27,15 +27,15 @@ function GlossaryWord({ entry, words }: { entry: GlossaryEntry; words: string })
         className="flex w-72 max-w-[calc(100vw-2rem)] flex-col gap-1 p-4"
       >
         <span className="text-lg font-semibold">{unbroken(entry.term)}</span>
-        <span className="text-base/[1.45] text-pretty">{unbroken(entry.meaning)}</span>
-        <Link
-          to="/glossary"
-          hash={entry.id}
-          className="-mx-2 -mb-2 flex min-h-11 items-center gap-1 self-start rounded-control px-2 text-sm font-semibold text-link"
+        <span className="text-base text-pretty">{unbroken(entry.meaning)}</span>
+        <Button
+          tone="link"
+          className="-mb-2 self-start"
+          render={<Link to="/glossary" hash={entry.id} />}
         >
           {t('glossary.title')}
-          <ArrowUpRight aria-hidden className="size-4" />
-        </Link>
+          <ArrowUpRight aria-hidden />
+        </Button>
       </PopoverContent>
     </Popover>
   )
@@ -46,11 +46,11 @@ function Marked({ part, children }: { part: InlinePart; children: ReactNode }) {
   const words = part.bold ? <strong>{slanted}</strong> : slanted
   if (part.href === undefined) return words
   return part.href.startsWith('/') ? (
-    <Link to={part.href} className={LINK_LOOK}>
+    <Link to={part.href} className="inline-link">
       {words}
     </Link>
   ) : (
-    <a href={part.href} target="_blank" rel="noreferrer" className={LINK_LOOK}>
+    <a href={part.href} target="_blank" rel="noreferrer" className="inline-link">
       {words}
     </a>
   )

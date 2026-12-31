@@ -139,13 +139,13 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
               <FavouriteButton {...favourites.of(exercise.id)} />
             </div>
             {source ? (
-              <p className="text-sm/[normal] text-muted-foreground">{unbroken(source)}</p>
+              <p className="text-sm/tight text-muted-foreground">{unbroken(source)}</p>
             ) : null}
           </div>
           <figure className="staff-card">
             <WrittenMusic size="subject" music={opening} tempo={tempo} shows="notes" />
             {shownBars < performance.bars.length ? (
-              <figcaption className="mx-1 text-sm leading-natural text-muted-foreground tabular-nums">
+              <figcaption className="mx-1 text-sm leading-tight text-muted-foreground tabular-nums">
                 {t('practice:exercisePage.bars', {
                   last: shownBars,
                   count: performance.bars.length,
@@ -265,9 +265,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
             />
           </Group>
           <Group tag="h3" title={t('practice:exercisePage.how')}>
-            <p className="p-4 text-sm leading-[1.45] text-pretty">
-              {unbroken(localText(exercise.how, locale))}
-            </p>
+            <p className="p-4 text-sm text-pretty">{unbroken(localText(exercise.how, locale))}</p>
           </Group>
         </div>
       </div>

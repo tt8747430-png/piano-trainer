@@ -102,7 +102,7 @@ const HOLDS = {
   },
   chart: {
     box: 'h-11',
-    input: 'font-mono text-sm/[1.45] md:text-sm/[1.45]',
+    input: 'font-mono text-sm md:text-sm',
     attributes: {
       autoComplete: 'off',
       autoCapitalize: 'off',
@@ -137,7 +137,7 @@ const HOLDS = {
 const BARE = {
   title: 'subject-title',
   heading: 'text-lg font-semibold',
-  text: 'text-base/normal text-muted-foreground pointer-coarse:-my-2.5 pointer-coarse:py-2.5',
+  text: 'text-base text-muted-foreground pointer-coarse:-my-2.5 pointer-coarse:py-2.5',
 } as const
 
 const EMAIL = {

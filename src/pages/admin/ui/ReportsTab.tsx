@@ -48,13 +48,13 @@ export function ReportsTab() {
               {reports.map((report) => (
                 <div
                   key={`${report.itemId} ${report.reporterId}`}
-                  className="flex flex-col gap-2 px-4 pt-3 pb-2 leading-natural"
+                  className="flex flex-col gap-2 px-4 pt-3 pb-2 leading-tight"
                 >
                   <div className="flex items-baseline gap-2">
                     <span className="min-w-0 flex-1 font-semibold">{report.itemTitle}</span>
                     {report.hidden ? <Badge>{t('reports.hidden')}</Badge> : null}
                   </div>
-                  <span className="text-sm leading-natural text-muted-foreground">
+                  <span className="text-sm leading-tight text-muted-foreground">
                     {t('reports.byNote', {
                       name: report.authorName,
                       note:

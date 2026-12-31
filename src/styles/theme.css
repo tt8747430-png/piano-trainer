@@ -366,20 +366,20 @@
 @utility section-label {
   font-family: var(--font-sans);
   font-size: var(--text-sm);
-  line-height: 1.25rem;
+  line-height: var(--text-sm--line-height);
   font-weight: 600;
   color: var(--color-muted-foreground);
 }
 @utility section-title {
   font-size: var(--text-xl);
-  line-height: 1.3;
+  line-height: var(--leading-tight);
   font-weight: 600;
   letter-spacing: var(--tracking-title);
   text-wrap-style: balance;
 }
 @utility part-title {
   font-size: var(--text-lg);
-  line-height: 1.3;
+  line-height: var(--leading-tight);
   font-weight: 600;
   letter-spacing: var(--tracking-title);
   text-wrap-style: balance;
@@ -399,10 +399,11 @@
   overflow-wrap: break-word;
   font-family: var(--font-sans);
   font-size: var(--text-3xl);
+  line-height: var(--text-3xl--line-height);
   @variant lg {
     font-size: var(--text-4xl);
+    line-height: var(--text-4xl--line-height);
   }
-  line-height: 1.15;
   font-weight: 600;
   letter-spacing: var(--tracking-title);
   text-wrap: pretty;
@@ -930,6 +931,9 @@
   box-shadow:
     0 0 0 1px var(--border),
     var(--shadow-window);
+}
+@utility inline-link {
+  @apply font-medium text-link underline underline-offset-4;
 }
 @utility docked {
   @apply bg-card;

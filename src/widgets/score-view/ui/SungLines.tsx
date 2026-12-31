@@ -27,7 +27,7 @@ export function SungLines({ place, written }: { place: SungPlace; written: Span 
     <div
       data-song-text
       {...AREA_HOOK.on('words')}
-      className="flex flex-col gap-2 text-center text-lg sm:text-xl landscape-phone:gap-1 landscape-phone:text-base landscape-phone:leading-snug"
+      className="flex flex-col gap-2 text-center text-lg sm:text-xl landscape-phone:gap-1 landscape-phone:text-base landscape-phone:leading-tight"
     >
       {place.kind === 'line' ? (
         <p data-slot="sung-line" className="font-semibold landscape-phone:truncate">

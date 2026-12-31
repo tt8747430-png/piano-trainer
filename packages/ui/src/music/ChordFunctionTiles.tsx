@@ -43,19 +43,19 @@ function PlayedTile({
         tile={
           <>
             {numeral ? (
-              <span className="max-w-full truncate text-2xl/[normal] lg:text-4xl/[normal]">
+              <span className="max-w-full truncate text-2xl lg:text-4xl">
                 {printedSymbol(numeral)}
               </span>
             ) : null}
             {chord ? (
-              <span className="max-w-full truncate text-sm/[normal] font-semibold">
+              <span className="max-w-full truncate text-sm/tight font-semibold">
                 {printedSymbol(chord)}
               </span>
             ) : null}
           </>
         }
       />
-      <span className="min-h-3.5 max-w-full text-center text-xs text-balance leading-3.5 text-muted-foreground">
+      <span className="min-h-4 max-w-full text-center text-xs text-balance leading-tight text-muted-foreground">
         {move}
       </span>
     </li>
@@ -122,7 +122,7 @@ export function ChordFunctionTiles({
 function ChordFunctionLegend() {
   const { t } = useTranslation('music')
   return (
-    <div className="flex flex-wrap items-center gap-y-1 text-sm leading-natural text-muted-foreground">
+    <div className="flex flex-wrap items-center gap-y-1 text-sm leading-tight text-muted-foreground">
       <span className="flex flex-wrap items-center gap-x-4">
         {(['home', 'away', 'tension'] as const).map((role) => (
           <span key={role} className="flex items-center gap-2">

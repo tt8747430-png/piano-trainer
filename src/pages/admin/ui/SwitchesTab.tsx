@@ -35,7 +35,7 @@ const slug = (words: string) =>
     .slice(0, 41)
 
 const FEATURE = 'flex flex-col gap-3 px-4 py-3'
-const FEATURE_NAMES = 'flex min-w-0 flex-col gap-1 leading-natural'
+const FEATURE_NAMES = 'flex min-w-0 flex-col gap-1 leading-tight'
 
 function SwitchesSkeleton() {
   return (

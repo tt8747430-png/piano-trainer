@@ -364,7 +364,7 @@ function PublishForm({
         label={
           <>
             {t(song ? 'public.rights' : 'public.rightsNoComposer')}{' '}
-            <Link to="/legal/terms" className="text-link underline-offset-2 hover:underline">
+            <Link to="/legal/terms" className="inline-link">
               {t('public.terms')}
             </Link>
           </>

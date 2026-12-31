@@ -9,8 +9,8 @@ const LONG_LINE = 10
 
 const lineClass = (line: string) =>
   cn(
-    'text-5xl/[1.05] low-phone:text-4xl/[1.05] large-text:text-[8.5vw]/[1.05] font-semibold whitespace-nowrap lg:text-[4rem]/[1.05]',
-    line.length > LONG_LINE && 'max-sm:text-[min(3rem,8vw)]/[1.05]',
+    'text-5xl low-phone:text-4xl large-text:text-[8.5vw]/tight font-semibold whitespace-nowrap lg:text-[4rem]/none',
+    line.length > LONG_LINE && 'max-sm:text-[min(3rem,8vw)]/none',
   )
 
 export function JamCard({
@@ -46,10 +46,10 @@ export function JamCard({
         </>
       ) : prompt ? (
         <>
-          <span className="text-[4rem]/[1.05] landscape-phone:text-5xl/[1.05] low-phone:text-4xl/[1.05] large-text:text-[17vw]/[1.05] font-semibold whitespace-nowrap lg:text-[6rem]/[1.05] short-window:text-[4rem]/[1.05]">
+          <span className="text-[4rem]/none landscape-phone:text-5xl low-phone:text-4xl large-text:text-[17vw]/tight font-semibold whitespace-nowrap lg:text-[6rem]/tight short-window:text-[4rem]/none">
             {jamSymbol(prompt)}
           </span>
-          <span className="text-2xl/[1.05] low-phone:text-xl/[1.05] font-semibold text-muted-foreground lg:text-3xl/[1.05]">
+          <span className="text-2xl low-phone:text-xl/tight font-semibold text-muted-foreground lg:text-3xl">
             {jamNumeral(prompt, setup.key)}
           </span>
         </>

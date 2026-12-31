@@ -50,7 +50,7 @@ export function StreakPage() {
             <span className="text-3xl/tight large-text:text-[9.5vw] font-semibold tracking-title">
               {t('profile.streakPage.days', { count: run })}
             </span>
-            <span className="text-sm/snug text-pretty text-muted-foreground">{line}</span>
+            <span className="text-sm text-pretty text-muted-foreground">{line}</span>
           </span>
         </section>
         <PracticeCalendar title={t('profile.streakPage.calendar')} />

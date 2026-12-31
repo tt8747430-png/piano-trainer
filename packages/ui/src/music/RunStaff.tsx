@@ -46,7 +46,7 @@ export function RunStaff({
                 <ul className="absolute inset-x-0 bottom-full h-7">
                   {names.map((name, bar) => (
                     <AtChord key={bar} at={headsAt(layout, bar)} current={bar === current}>
-                      <span className="font-score text-base/5 landscape-phone:text-sm/5 font-semibold text-ground-ink">
+                      <span className="font-score text-base/tight landscape-phone:text-sm font-semibold text-ground-ink">
                         {printedSymbol(name)}
                       </span>
                     </AtChord>
@@ -97,7 +97,7 @@ function AtChord({
   return (
     <li
       aria-current={current || undefined}
-      className="absolute flex -translate-x-1/2 justify-center text-xs leading-4 whitespace-nowrap"
+      className="absolute flex -translate-x-1/2 justify-center text-xs leading-tight whitespace-nowrap"
       style={{ left: (at.start + at.right) / 2 }}
     >
       {children}

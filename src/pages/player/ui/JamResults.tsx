@@ -118,7 +118,7 @@ export function JamResults({
           rows={tally.byDegree}
           name={(row) => (
             <>
-              <span className="min-w-10 shrink-0 text-xl/[1.05] font-semibold">
+              <span className="min-w-10 shrink-0 text-xl/tight font-semibold">
                 {degreeNumeral(row.key, setup.key)}
               </span>
               <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground large-text:min-w-fit">

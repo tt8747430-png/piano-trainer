@@ -5,5 +5,5 @@ export const PLACE =
 
 export const RAIL_PLACE = cn(
   PLACE,
-  'relative mx-1 flex h-15 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 text-xs/[1.2] whitespace-nowrap text-foreground select-none',
+  'relative mx-1 flex h-15 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 text-xs/tight whitespace-nowrap text-foreground select-none',
 )

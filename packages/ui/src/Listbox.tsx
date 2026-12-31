@@ -63,7 +63,7 @@ function OptionFace<V extends OptionValue>({
         {option.label}
       </span>
       {option.detail ? (
-        <span className="min-w-0 leading-snug wrap-break-word text-muted-foreground">
+        <span className="min-w-0 leading-tight wrap-break-word text-muted-foreground">
           {option.detail}
         </span>
       ) : null}

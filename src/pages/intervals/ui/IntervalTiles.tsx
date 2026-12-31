@@ -39,7 +39,7 @@ export function IntervalTiles({
                     className="w-full"
                   >
                     <span className="font-semibold">{short}</span>
-                    <span className="text-xs/[normal] font-normal tabular-nums">
+                    <span className="text-xs/tight font-normal tabular-nums">
                       {INTERVALS[name].semitones}
                     </span>
                   </Button>

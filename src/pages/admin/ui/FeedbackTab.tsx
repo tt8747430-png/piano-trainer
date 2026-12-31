@@ -32,12 +32,12 @@ export function FeedbackTab() {
               {feedback.map((each) => (
                 <div
                   key={`${each.at} ${each.text}`}
-                  className="flex min-w-0 flex-col gap-1 px-4 py-3 leading-natural"
+                  className="flex min-w-0 flex-col gap-1 px-4 py-3 leading-tight"
                 >
                   <span className="text-sm text-muted-foreground">
                     {daySaid(each.at, locale, now)}
                   </span>
-                  <p className="leading-[1.4] wrap-break-word whitespace-pre-line">{each.text}</p>
+                  <p className="wrap-break-word whitespace-pre-line">{each.text}</p>
                 </div>
               ))}
             </Group>

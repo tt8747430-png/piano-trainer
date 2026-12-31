@@ -1,12 +1,12 @@
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, useUp } from '@piano/ui/lib'
+import { useUp } from '@piano/ui/lib'
 import { useOnline } from '@/shared/lib'
 import { isEmail, useAccount } from '@/shared/lib/account'
 import { Field, Button } from '@piano/ui'
 import { useAuthSubmit } from '../model/use-auth-submit'
-import { ACCOUNT_LINK, AccountScreen, OfflineLine, ProblemLine } from './AccountScreen'
+import { AccountScreen, OfflineLine, ProblemLine } from './AccountScreen'
 import { LetterSent, SendAgain } from './LetterSent'
 import { SocialButtons } from './SocialButtons'
 
@@ -58,9 +58,13 @@ export function SignInPage() {
           onChange={setPassword}
           error={checked && password === '' ? t('invalid.noPassword') : undefined}
         />
-        <Link to="/account/forgot" replace className={cn(ACCOUNT_LINK, '-me-1 -mt-2 self-end')}>
+        <Button
+          tone="link"
+          className="-mt-2 self-end"
+          render={<Link to="/account/forgot" replace />}
+        >
           {t('signIn.forgot')}
-        </Link>
+        </Button>
         <ProblemLine problem={problem} />
         {problem === 'unconfirmed' ? (
           <SendAgain
@@ -78,9 +82,9 @@ export function SignInPage() {
       </form>
       <p className="flex flex-wrap items-center justify-center gap-1 text-sm text-muted-foreground">
         {t('signIn.noAccount')}
-        <Link to="/account/create" replace className={ACCOUNT_LINK}>
+        <Button tone="link" render={<Link to="/account/create" replace />}>
           {t('signIn.create')}
-        </Link>
+        </Button>
       </p>
     </AccountScreen>
   )

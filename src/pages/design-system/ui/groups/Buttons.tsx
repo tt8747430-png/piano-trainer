@@ -45,7 +45,7 @@ export function Buttons() {
           </Button>
           <Button size="stacked" tone="outline" label={t('words.fifth')}>
             <span className="font-semibold">{FIFTH.short}</span>
-            <span className="text-xs/[normal] font-normal">{FIFTH.semitones}</span>
+            <span className="text-xs/tight font-normal">{FIFTH.semitones}</span>
           </Button>
         </Show>
         <Show wide title={t('shows.wide')}>

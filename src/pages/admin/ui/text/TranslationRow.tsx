@@ -104,7 +104,7 @@ export function TranslationRow({
         <span aria-hidden>·</span>
         <span className={cn('font-semibold', STATE_INK[state])}>{stateName}</span>
       </span>
-      <p className="text-base/normal wrap-break-word">
+      <p className="text-base wrap-break-word">
         <ShownText text={segment.src} shown={segment.shown} />
       </p>
     </div>
@@ -118,7 +118,7 @@ export function TranslationRow({
             <span className="text-sm font-semibold text-muted-foreground">
               {t('texts.changed')}
             </span>
-            <p className="text-sm/normal wrap-break-word">
+            <p className="text-sm wrap-break-word">
               {wordDiff(entry.prev_src, segment.src).map((part, index) =>
                 part.change === 'same' ? (
                   <ShownText key={index} text={part.text} shown={segment.shown} />

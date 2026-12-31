@@ -80,7 +80,7 @@ export function ChangeHistory({
           >
             {laptop ? t('history.close') : null}
           </Button>
-          <DialogTitle className="ml-1 truncate text-lg/5 font-semibold">
+          <DialogTitle className="ml-1 truncate text-lg/tight font-semibold">
             {chosen ? said(chosen.at) : t('history.title')}
           </DialogTitle>
           <span className="flex-1" />

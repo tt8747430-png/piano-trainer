@@ -32,12 +32,12 @@ export function AccountScreen({
           <header className="flex flex-col gap-2">
             <h1
               {...heading}
-              className="outline-none text-4xl large-text:text-[10vw]/[1.1] tracking-title text-balance"
+              className="outline-none text-4xl large-text:text-[10vw]/tight tracking-title text-balance"
             >
               {title}
             </h1>
             {lead === undefined ? null : (
-              <p className="text-base/[1.45] text-pretty text-muted-foreground lg:hidden">{lead}</p>
+              <p className="text-base text-pretty text-muted-foreground lg:hidden">{lead}</p>
             )}
           </header>
           {children}
@@ -56,7 +56,7 @@ function AccountStage() {
     >
       <div className="flex flex-1 flex-col justify-center gap-6 px-12">
         <AppLogo />
-        <p className="max-w-110 text-5xl/[1.12] tracking-title text-balance">{t('why')}</p>
+        <p className="max-w-110 text-5xl tracking-title text-balance">{t('why')}</p>
       </div>
       <div className="flex flex-col gap-3">
         <p className="px-12 text-sm text-inverse-muted">{t('stage.play')}</p>
@@ -65,9 +65,6 @@ function AccountStage() {
     </section>
   )
 }
-
-export const ACCOUNT_LINK =
-  'inline-flex min-h-11 items-center px-1 text-sm font-semibold text-link hover:underline'
 
 export function ProblemLine({ problem }: { problem: AuthProblem | null }) {
   const { t } = useTranslation('account')

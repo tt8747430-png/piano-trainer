@@ -70,12 +70,12 @@ export function ArrangedRow({
       <th scope="row" className={cn(CELL, 'font-normal')}>
         <div className="flex min-h-11 min-w-0 items-center gap-3">
           <ItemPicture picture={item.picture} size="row" />
-          <span className="line-clamp-3 min-w-0 text-sm/[1.3] font-semibold wrap-break-word text-foreground">
+          <span className="line-clamp-3 min-w-0 text-sm/tight font-semibold wrap-break-word text-foreground">
             {unbroken(item.name)}
           </span>
         </div>
       </th>
-      <td className={cn(CELL, 'text-sm/[1.3] text-muted-foreground')}>
+      <td className={cn(CELL, 'text-sm/tight text-muted-foreground')}>
         <span className="line-clamp-2 wrap-break-word">
           {unbroken(item.extra ?? item.detail ?? '')}
         </span>

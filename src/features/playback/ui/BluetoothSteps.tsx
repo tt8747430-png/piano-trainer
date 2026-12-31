@@ -16,7 +16,7 @@ export function BluetoothSteps() {
             size="small"
           />
           <div className="flex min-w-0 flex-1 flex-col gap-1 pt-0.75">
-            <span className="text-base leading-snug font-semibold text-pretty">
+            <span className="text-base font-semibold text-pretty">
               {t(`midiSettings.bluetooth.steps.${step}.head`)}
             </span>
             {step === 'pair' ? (

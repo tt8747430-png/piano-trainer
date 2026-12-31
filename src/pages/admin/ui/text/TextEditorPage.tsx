@@ -94,7 +94,7 @@ function ProblemStrip({
         <li
           key={index}
           role="status"
-          className="flex min-h-12 items-center gap-3 px-4 py-2 text-sm leading-natural"
+          className="flex min-h-12 items-center gap-3 px-4 py-2 text-sm leading-tight"
         >
           <StatusDot state="failed" />
           <span className="min-w-0 flex-1">

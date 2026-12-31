@@ -26,7 +26,7 @@ export function MicrophoneRow({ microphone }: { microphone: MicrophoneInput }) {
           role="status"
           className={cn(
             'pb-3 text-pretty text-muted-foreground',
-            surface === 'band' ? 'px-3 text-sm/[1.4]' : 'px-4 text-base/[1.4]',
+            surface === 'band' ? 'px-3 text-sm' : 'px-4 text-base',
           )}
         >
           {line}

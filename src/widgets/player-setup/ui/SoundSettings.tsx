@@ -317,7 +317,7 @@ function Channel({
       <div className="flex min-h-11 items-center gap-1">
         <span
           className={cn(
-            'line-clamp-3 min-w-0 flex-1 leading-snug text-pretty',
+            'line-clamp-3 min-w-0 flex-1 leading-tight text-pretty',
             compact && 'text-sm',
           )}
         >

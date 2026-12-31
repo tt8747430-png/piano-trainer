@@ -29,7 +29,7 @@ function SongName({ entry }: { entry: Entry }) {
     <>
       <PieceCover entry={entry} size="row" />
       <span className="flex min-w-0 flex-col">
-        <span className="line-clamp-2 text-sm/[1.3] font-semibold break-words">{face.title}</span>
+        <span className="line-clamp-2 text-sm/tight font-semibold break-words">{face.title}</span>
         {credit ? (
           <span className="truncate text-sm text-muted-foreground @4xl/table:hidden">{credit}</span>
         ) : null}

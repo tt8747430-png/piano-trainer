@@ -54,7 +54,7 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
             className="flex min-w-0 items-center gap-3 rounded-control text-foreground after:absolute after:inset-0"
           >
             <PublicCover entry={entry} size="row" />
-            <span className="line-clamp-2 text-sm/[1.3] font-semibold wrap-break-word">
+            <span className="line-clamp-2 text-sm/tight font-semibold wrap-break-word">
               {unbroken(entry.title)}
             </span>
           </Link>
@@ -64,7 +64,7 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
             <span
               key={at}
               role="cell"
-              className="line-clamp-2 text-sm/[1.3] wrap-break-word text-muted-foreground"
+              className="line-clamp-2 text-sm/tight wrap-break-word text-muted-foreground"
             >
               {figure ?? '—'}
             </span>
@@ -73,7 +73,7 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
           <>
             <span
               role="cell"
-              className="line-clamp-2 text-sm/[1.3] wrap-break-word text-muted-foreground"
+              className="line-clamp-2 text-sm/tight wrap-break-word text-muted-foreground"
             >
               {[entry.meta.composer, key ? keyName(key) : undefined].filter(Boolean).join(' · ') ||
                 '—'}
@@ -89,7 +89,7 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
         )}
         <span role="cell" className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
           <Avatar name={entry.authorName || null} picture={entry.authorAvatar} size="small" />
-          <span className="line-clamp-2 min-w-0 leading-snug wrap-break-word">{author}</span>
+          <span className="line-clamp-2 min-w-0 leading-tight wrap-break-word">{author}</span>
         </span>
         <span role="cell" className="flex items-center gap-2 text-sm text-muted-foreground">
           <Badge icon={Bookmark} label={t('explore.saves', { count: entry.saves })}>
