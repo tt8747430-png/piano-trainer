@@ -546,6 +546,7 @@ export function createStage(
       framing = frame(size, now.fits, apart, now.angle)
       cameraY = framing.y
       cameraZ = framing.z
+      step(0)
       wake()
     },
     dispose: () => {

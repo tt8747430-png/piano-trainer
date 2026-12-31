@@ -152,3 +152,36 @@ describe('the 3D piano', () => {
     expect(page.getByRole('button', { name: 'Show the 2D piano' }).query()).toBeNull()
   })
 })
+
+function isDrawn(canvas: HTMLCanvasElement): boolean {
+  const copy = document.createElement('canvas')
+  copy.width = canvas.width
+  copy.height = canvas.height
+  const ink = copy.getContext('2d')
+  if (!ink) return false
+  ink.drawImage(canvas, 0, 0)
+  const middle = ink.getImageData(Math.floor(copy.width / 2), Math.floor(copy.height / 2), 1, 1)
+  return middle.data[3] === 255
+}
+
+it('is drawn in the same frame in which it takes a new size', async () => {
+  await render(piano('3d', LOW))
+  await expect
+    .poll(() => elementIn(document, 'canvas', HTMLCanvasElement)?.width)
+    .toBeGreaterThan(300)
+  const canvas = elementIn(document, 'canvas', HTMLCanvasElement)
+  const frame = canvas?.parentElement
+  if (!canvas || !frame) throw new Error('no piano')
+  await new Promise((done) => setTimeout(done, 300))
+  const was = canvas.width
+  const drawn = await new Promise<boolean>((resolve) => {
+    const observer = new ResizeObserver(() => {
+      if (canvas.width === was) return
+      observer.disconnect()
+      resolve(isDrawn(canvas))
+    })
+    observer.observe(frame)
+    frame.style.width = '320px'
+  })
+  expect(drawn).toBe(true)
+})
