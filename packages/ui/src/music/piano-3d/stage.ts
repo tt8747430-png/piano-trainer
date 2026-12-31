@@ -260,6 +260,7 @@ export function createStage(
   let apart = apartNow()
   let framing: Framing = frame(size, now.fits, apart, now.angle)
   let cameraX = framing.x
+  let standsOver = framing.x
   let tilt = PITCH[input.angle]
   let cameraY = framing.y
   let cameraZ = framing.z
@@ -401,11 +402,14 @@ export function createStage(
     }
     keyboard.commit()
     const lit = litPlaces(states)
-    const middle = middleOf(centres.length > 0 ? centres : lit, framing)
-    const toLit = lit.length > 0 ? inSight(framing, middle, lit) : middle
+    const start = now.music?.playing
+      ? standsOver
+      : middleOf(centres.length > 0 ? centres : lit, framing)
+    const toLit = lit.length > 0 ? inSight(framing, start, lit) : start
     const toHands = centres.length > 0 ? inSight(framing, toLit, centres.flatMap(handEdges)) : toLit
-    const wanted = followed(framing, toHands)
-    const toX = now.focused === null ? wanted : inSight(framing, wanted, [keyX(now.focused)])
+    standsOver = followed(framing, toHands)
+    const toX =
+      now.focused === null ? standsOver : inSight(framing, standsOver, [keyX(now.focused)])
     cameraX = approach(cameraX, toX, eased(dt, EASE.camera))
     const toTilt = PITCH[now.angle]
     const kTilt = eased(dt, EASE.tilt)
