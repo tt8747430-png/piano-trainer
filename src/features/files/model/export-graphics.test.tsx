@@ -173,6 +173,18 @@ describe('what a page prints', () => {
     expect(said(page, 'g.labelAbbr').filter(Boolean)).toEqual([])
   })
 
+  it('names a staff without a name as the score on screen does', async () => {
+    const two: PieceMusic = {
+      ...SUITE,
+      hands: { rh: 'C4/4 | C4/4 | C4/4 | C4/4', lh: 'C3/4 | C3/4 | C3/4 | C3/4' },
+      layouts: { score: { barsPerSystem: 2 } },
+    }
+    const [svg = ''] = await laidOutPages(two, NAMES, 'score')
+    const page = drawn(svg)
+    expect(said(page, 'g.label').filter(Boolean)).toEqual(['Piano', 'Melody'])
+    expect(said(page, 'g.labelAbbr').filter(Boolean)).toEqual(['Pno'])
+  })
+
   it('leaves out what the view hides', async () => {
     const shown = { chordSymbols: false, lyrics: false, fingers: false }
     const [svg = ''] = await laidOutPages(song, { ...NAMES, shown }, 'score')

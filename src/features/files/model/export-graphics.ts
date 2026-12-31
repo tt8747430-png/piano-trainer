@@ -17,12 +17,15 @@ import {
   type PieceMusic,
   ownStavesOf,
   staffNamingOf,
+  sungName,
   type LayoutWords,
 } from '@/entities/piece'
 import { downloadFile, FILE_FORMATS, fileNamed, fileTitle } from '@/shared/lib'
 import {
   isSingleStaff,
   type Score,
+  type NotationLayout,
+  type PrintedName,
   type SingleStaff,
   namedStaves,
   notate,
@@ -236,20 +239,32 @@ export const instrumentCount = (names: readonly (string | undefined)[], piano: b
   names.filter((name, at) => at === 0 || name === undefined || name !== names[at - 1]).length +
   (piano ? 1 : 0)
 
-function labelsOf(score: Score, names: GraphicsNames, pianoName: string | undefined): StaffLabels {
+function labelsOf(
+  score: Score,
+  names: GraphicsNames,
+  { pianoName, voices }: NotationLayout,
+): StaffLabels {
+  if (score.plain) return {}
   const nameOf = (staff: SingleStaff) => names.staffNames[staffPlace(staff)]
-  const single = namedStaves(score).filter(isSingleStaff)
+  const printed = (staff: SingleStaff): PrintedName => {
+    const others = score.condensed?.[staff]
+    const texts = others
+      ? [staff, ...others].map(nameOf).filter((text) => text !== undefined)
+      : [sungName(nameOf(staff), voices?.[staff])].filter((text) => text !== undefined)
+    return texts.length === 0
+      ? { text: names.staffTitle(undefined, staffPlace(staff)), placeholder: true }
+      : {
+          text: texts.join(', '),
+          short: texts.map((text) => shortStaffName(text) ?? text).join(', '),
+        }
+  }
   return {
     ...Object.fromEntries(
-      single.flatMap((staff) => {
-        const together = [staff, ...(score.condensed?.[staff] ?? [])]
-        const texts = together.map(nameOf).filter((text) => text !== undefined)
-        if (texts.length === 0) return []
-        const shorts = texts.map((text) => shortStaffName(text) ?? text)
-        return [[staff, { text: texts.join(', '), short: shorts.join(', ') }]]
-      }),
+      namedStaves(score)
+        .filter(isSingleStaff)
+        .map((staff) => [staff, printed(staff)]),
     ),
-    ...(!score.plain && score.staves.some((staff) => !isSingleStaff(staff))
+    ...(score.staves.some((staff) => !isSingleStaff(staff))
       ? {
           piano:
             pianoName === undefined
@@ -324,7 +339,7 @@ async function flowPages(
   const written = head.excerpt ? withoutOpening(whole, head.excerpt) : whole
   const notation = notationLayoutOf(layout, names.words)
   const score = notate(shown.lyrics ? written : withoutLyrics(written), notation)
-  const labels = labelsOf(score, names, notation.pianoName)
+  const labels = labelsOf(score, names, notation)
   return pageGraphics(
     score,
     {
