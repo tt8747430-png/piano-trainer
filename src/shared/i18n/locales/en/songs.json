@@ -524,7 +524,8 @@
       "booklet": "{{title}} - booklet",
       "twoUp": "{{title}} - 2-up",
       "click": "{{title}} - with metronome",
-      "midi": "{{title}} ({{tempo}} BPM)"
+      "midi": "{{title}} ({{tempo}} BPM)",
+      "practice": "{{title}} - practice tracks"
     },
     "musicXml": "MusicXML (.musicxml)",
     "mxl": "Compressed MusicXML (.mxl)",
@@ -536,6 +537,15 @@
     "makingAudio": "Making the audio…",
     "saidAudio": "Audio saved",
     "audioFailed": "Couldn’t make the audio. Try again.",
+    "practice": "Practice tracks, one for each voice (.zip)",
+    "makingPractice": "Making the practice tracks…",
+    "saidPractice": "Practice tracks saved",
+    "voices": {
+      "soprano": "Soprano",
+      "alto": "Alto",
+      "tenor": "Tenor",
+      "bass": "Bass"
+    },
     "pdf": "Printable PDF (.pdf)",
     "layoutPdf": "{{name}} (.pdf)",
     "makingPdf": "Making the PDF…",

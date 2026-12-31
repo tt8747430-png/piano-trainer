@@ -24,7 +24,7 @@ import { exportLyrics } from '../model/export-lyrics'
 import { exportMidi, exportMovementsMidi } from '../model/export-midi'
 import { movementFileTitle } from '../model/movement-titles'
 import { songMovements } from '../model/song-movements'
-import { useAudioExport } from './use-audio-export'
+import { useAudioExport, usePracticeTracksExport } from './use-audio-export'
 import { useGraphicsExport } from './use-graphics-export'
 import { instrumentCount, type GraphicsFormat } from '../model/export-graphics'
 import { exportMusicXml, type MusicXmlFormat } from '../model/export-music-xml'
@@ -49,6 +49,7 @@ export interface SongFiles {
   readonly midi: () => void
   readonly lyrics: (() => void) | undefined
   readonly audio: (click?: boolean) => void
+  readonly practice: (() => void) | undefined
   readonly graphics: (format: GraphicsFormat, ref?: LayoutRef) => void
   readonly parts: boolean
   readonly layouts: readonly ExportLayout[]
@@ -65,6 +66,7 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
   const headingsOf = usePieceHeadingsOf()
   const staffTitle = useStaffTitle()
   const audioOf = useAudioExport()
+  const practiceOf = usePracticeTracksExport()
   const graphicsOf = useGraphicsExport()
   const words = useLayoutWords()
   const said = useCreditNames()
@@ -130,6 +132,7 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
         )(),
       audio: (click) =>
         audioOf(heardSong(chart, click ? t('songs:export.files.click', { title }) : title))(click),
+      practice: practiceOf(heardSong(chart, title), staffNames),
       lyrics: movements.every((movement) => movement.chart.lyrics === undefined)
         ? undefined
         : () =>

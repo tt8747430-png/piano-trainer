@@ -556,7 +556,8 @@
       "booklet": "{{title}} - буклет",
       "twoUp": "{{title}} - 2 на листе",
       "click": "{{title}} - с метрономом",
-      "midi": "{{title}} ({{tempo}} уд/мин)"
+      "midi": "{{title}} ({{tempo}} уд/мин)",
+      "practice": "{{title}} - для разучивания"
     },
     "musicXml": "MusicXML (.musicxml)",
     "mxl": "Сжатый MusicXML (.mxl)",
@@ -568,6 +569,15 @@
     "makingAudio": "Записываем аудио…",
     "saidAudio": "Аудио сохранено",
     "audioFailed": "Не удалось записать аудио. Попробуйте ещё раз.",
+    "practice": "Аудио для разучивания, по голосам (.zip)",
+    "makingPractice": "Записываем аудио для разучивания…",
+    "saidPractice": "Аудио для разучивания сохранено",
+    "voices": {
+      "soprano": "Сопрано",
+      "alto": "Альт",
+      "tenor": "Тенор",
+      "bass": "Бас"
+    },
     "pdf": "PDF для печати (.pdf)",
     "layoutPdf": "{{name}} (.pdf)",
     "makingPdf": "Готовим PDF…",

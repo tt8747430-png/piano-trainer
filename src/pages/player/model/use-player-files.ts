@@ -4,6 +4,7 @@ import {
   exportMidi,
   instrumentCount,
   useAudioExport,
+  usePracticeTracksExport,
   type ExportFiles,
   type PlayedMusic,
   type useSongExport,
@@ -20,6 +21,7 @@ export function usePlayerFiles({ music, staves, piano, song }: PlayerMusic): Exp
   const { t } = useTranslation(['common', 'songs'])
   const staffTitle = useStaffTitle()
   const audioOf = useAudioExport()
+  const practiceOf = usePracticeTracksExport()
   const names = {
     staff: (place: number) => staffTitle(staves[place], place),
     rh: t('common:hands.rh'),
@@ -33,6 +35,7 @@ export function usePlayerFiles({ music, staves, piano, song }: PlayerMusic): Exp
         t('songs:export.files.midi', { title: music.title, tempo: music.tempo }),
       ),
     audio: audioOf(music),
+    practice: practiceOf(music, staves),
     parts: instrumentCount(staves, piano) > 1,
   }
 }

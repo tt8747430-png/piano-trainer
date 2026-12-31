@@ -1,4 +1,4 @@
-import type { AudioOutput } from '@/shared/api/audio'
+import type { AudioOutput, SoundGain } from '@/shared/api/audio'
 import { downloadFile, FILE_FORMATS, fileTitle } from '@/shared/lib'
 import { audibleHands, schedule, type Sound } from '@/shared/lib/schedule'
 import { wavFile } from '@/shared/lib/wav'
@@ -6,10 +6,17 @@ import type { PlayedMusic } from './export-midi'
 
 const RING_OUT_SECONDS = 2
 
-type AudioExport =
-  | { readonly ok: true }
+export type AudioExport = { readonly ok: true } | AudioProblem
+
+type AudioProblem =
   | { readonly ok: false; readonly problem: 'unavailable' }
   | { readonly ok: false; readonly problem: 'failed'; readonly error: unknown }
+
+interface Bounced {
+  readonly ok: true
+  readonly channels: readonly Float32Array[]
+  readonly sampleRate: number
+}
 
 type Heard = Pick<PlayedMusic, 'performance' | 'tempo'>
 
@@ -36,22 +43,33 @@ export function heardInOrder(
   return { sounds, end }
 }
 
+export async function bounced(
+  audio: AudioOutput,
+  { sounds, end }: ReturnType<typeof heardInOrder>,
+  gain?: SoundGain,
+): Promise<Bounced | AudioProblem> {
+  try {
+    const rendered = await audio.bounce(sounds, end + RING_OUT_SECONDS, gain)
+    if (!rendered) return { ok: false, problem: 'unavailable' }
+    return {
+      ok: true,
+      channels: Array.from({ length: rendered.numberOfChannels }, (_, at) =>
+        rendered.getChannelData(at),
+      ),
+      sampleRate: rendered.sampleRate,
+    }
+  } catch (error) {
+    return { ok: false, problem: 'failed', error }
+  }
+}
+
 export async function exportAudio(
   audio: AudioOutput,
   { performance, title, tempo, followedBy = [] }: HeardMusic,
   click = false,
 ): Promise<AudioExport> {
-  const { sounds, end } = heardInOrder([{ performance, tempo }, ...followedBy], click)
-  let rendered: AudioBuffer | null
-  try {
-    rendered = await audio.bounce(sounds, end + RING_OUT_SECONDS)
-  } catch (error) {
-    return { ok: false, problem: 'failed', error }
-  }
-  if (!rendered) return { ok: false, problem: 'unavailable' }
-  const channels = Array.from({ length: rendered.numberOfChannels }, (_, at) =>
-    rendered.getChannelData(at),
-  )
-  downloadFile(wavFile(channels, rendered.sampleRate), fileTitle(title), FILE_FORMATS.wav)
+  const made = await bounced(audio, heardInOrder([{ performance, tempo }, ...followedBy], click))
+  if (!made.ok) return made
+  downloadFile(wavFile(made.channels, made.sampleRate), fileTitle(title), FILE_FORMATS.wav)
   return { ok: true }
 }

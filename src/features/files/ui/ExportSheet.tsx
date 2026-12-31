@@ -23,6 +23,7 @@ export interface ExportFiles {
   readonly midi: () => void
   readonly lyrics?: (() => void) | undefined
   readonly audio?: ((click?: boolean) => void) | undefined
+  readonly practice?: (() => void) | undefined
   readonly graphics?: ((format: GraphicsFormat, ref?: LayoutRef) => void) | undefined
   readonly parts?: boolean | undefined
   readonly layouts?: readonly ExportLayout[] | undefined
@@ -43,6 +44,7 @@ const LOOKS = new Map<string, { readonly icon: LucideIcon; readonly paint: Paint
   ['lyrics', { icon: FileType, paint: 'sand' }],
   ['audio', AUDIO],
   ['audioClick', AUDIO],
+  ['practice', AUDIO],
 ])
 
 export function ExportRows({

@@ -126,7 +126,9 @@ export {
   type NotationRules,
 } from './model/piece-layout'
 export {
+  choirPairOf,
   choirVoiceOf,
+  type ChoirVoice,
   groupsOf,
   instrumentNamed,
   INSTRUMENTS_MAX,
