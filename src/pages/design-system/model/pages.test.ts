@@ -33,6 +33,7 @@ const PARTS: Readonly<Record<string, string>> = {
   Chevron: 'shown on MusicSign',
   ScaleIcon: 'shown on MusicSign',
   BreathMarkIcon: 'shown on MusicSign',
+  ElisionIcon: 'shown on MusicSign',
   SoloIcon: 'shown on MusicSign',
   SelectionBarIcon: 'shown on MusicSign',
   ViewIcon: 'shown on MusicSign',

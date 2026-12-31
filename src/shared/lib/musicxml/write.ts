@@ -1,3 +1,4 @@
+import { syllableXml } from './lyric-text'
 import {
   LEVELS,
   CLEF_FORMS,
@@ -1730,21 +1731,13 @@ class PartWriter {
       const open = this.words.get(verse) ?? false
       this.words.set(verse, syllable.hyphen)
       this.held.set(verse, syllable.held)
-      const syllabic = open
-        ? syllable.hyphen
-          ? 'middle'
-          : 'end'
-        : syllable.hyphen
-          ? 'begin'
-          : 'single'
       return tag(
         'lyric',
         {
           number: verse + 1,
           ...(this.options.style?.lyricsPlace === 'above' ? { placement: 'above' } : {}),
         },
-        text('syllabic', syllabic),
-        text('text', syllable.text, syllable.chorus ? { 'font-style': 'italic' } : {}),
+        syllableXml(syllable, open),
         syllable.held > 0 ? tag('extend', { type: 'start' }) : '',
       )
     }).join('')

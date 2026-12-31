@@ -9,6 +9,10 @@ export const ScaleIcon = createLucideIcon('scale-steps', [
   ['path', { d: 'M3 18h4v-4h4v-4h4V6h6', key: 'steps' }],
 ])
 
+export const ElisionIcon = createLucideIcon('elision', [
+  ['path', { d: 'M2 11h7M15 11h7M7 15c2.5 3 7.5 3 10 0', key: 'joined' }],
+])
+
 export const BreathMarkIcon = createLucideIcon('breath-mark', [
   ['circle', { cx: '12.4', cy: '9.4', r: '2', fill: 'currentColor', stroke: 'none', key: 'head' }],
   ['path', { d: 'M14.2 9.4c0 3.3-1.7 5.8-4.2 7.1', key: 'tail' }],

@@ -13,6 +13,7 @@ import {
   type NoteLayer,
 } from '@/entities/piece'
 import {
+  ELISION,
   voiceOf,
   type NoteLyrics,
   type NoteVoice,
@@ -133,6 +134,11 @@ function withLyrics(
       )
 }
 
+const elided = (text: string): string =>
+  text
+    .replace(/(?<=[^\s~*])~(?=[^\s~*])/g, ELISION)
+    .replace(/(?<=^|[\s*])‿+|‿+(?=-?_*\*?(?:\s|$))/g, '')
+
 const inChorus = (syllable: Syllable): Syllable => ({ ...syllable, chorus: true })
 
 const inVerse = ({ chorus: _chorus, ...syllable }: Syllable): Syllable => syllable
@@ -210,7 +216,7 @@ export function setSyllable(
   if (index < 0) return draft
   if (/^_+$/.test(text.trim()))
     return withLyrics(draft, line, heldTo(sung, verse, index, text.trim().length))
-  const [typed = null, ...held] = readLyrics(text)
+  const [typed = null, ...held] = readLyrics(elided(text))
   const like =
     sung[index]?.lyrics?.[verse] ??
     sung
@@ -271,7 +277,7 @@ export function setVerseText(
 ): Draft {
   const sung = sungOf(draft, line)
   const from = verseStart(sung, verse)
-  const words = readLyrics(text)
+  const words = readLyrics(elided(text))
   return withLyrics(
     draft,
     line,

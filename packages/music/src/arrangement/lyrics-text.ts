@@ -1,4 +1,4 @@
-import type { Syllable } from '@piano/music'
+import { ELISION, type Syllable } from '@piano/music'
 import type { Performance, PerformanceBar } from './types'
 
 const firstPasses = (bars: readonly PerformanceBar[]): { bar: PerformanceBar; end: number }[] => {
@@ -63,7 +63,7 @@ function verseText(
     }
   })
   return paragraphs
-    .map((paragraph) => paragraph.replaceAll('‿', ' ').trim())
+    .map((paragraph) => paragraph.replaceAll(ELISION, ' ').trim())
     .filter((paragraph) => paragraph !== '')
     .join('\n\n')
 }

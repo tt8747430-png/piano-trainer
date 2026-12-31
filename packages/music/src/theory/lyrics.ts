@@ -5,4 +5,6 @@ export interface Syllable {
   readonly chorus?: true
 }
 
+export const ELISION = '‿'
+
 export type NoteLyrics = readonly (Syllable | null)[]

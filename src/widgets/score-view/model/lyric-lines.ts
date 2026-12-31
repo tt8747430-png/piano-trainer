@@ -1,6 +1,6 @@
 import { beatCells, type CellBar } from '@/features/playback'
 import type { Performance, PerformanceNote } from '@piano/music/arrangement'
-import { beatsToTicks, type Syllable, type Tick } from '@piano/music'
+import { beatsToTicks, ELISION, type Syllable, type Tick } from '@piano/music'
 
 export interface Span {
   readonly from: Tick
@@ -49,10 +49,12 @@ interface Building extends Span {
   readonly sung: Syllable[][]
 }
 
+const spoken = ({ text }: Syllable): string => text.replaceAll(ELISION, ' ')
+
 function wordsOf(syllables: readonly Syllable[]): SungWords {
   const text = syllables
     .map((syllable, i) =>
-      i > 0 && !syllables[i - 1]?.hyphen ? ` ${syllable.text}` : syllable.text,
+      i > 0 && !syllables[i - 1]?.hyphen ? ` ${spoken(syllable)}` : spoken(syllable),
     )
     .join('')
   return { text, goesOn: syllables.at(-1)?.hyphen ?? false }
@@ -67,8 +69,8 @@ function timedWords(syllables: readonly TimedSyllable[]): SungWord[] {
   const words: { text: string; at: Tick }[] = []
   syllables.forEach(({ syllable, at }, i) => {
     const word = words.at(-1)
-    if (word && syllables[i - 1]?.syllable.hyphen) word.text += syllable.text
-    else words.push({ text: syllable.text, at })
+    if (word && syllables[i - 1]?.syllable.hyphen) word.text += spoken(syllable)
+    else words.push({ text: spoken(syllable), at })
   })
   const last = words.at(-1)
   if (last && syllables.at(-1)?.syllable.hyphen) last.text += '-'

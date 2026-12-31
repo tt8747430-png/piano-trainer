@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { midi } from '@piano/music'
 import { readDraft } from '@/entities/piece'
-import { chorusAt, chorusToggled, setSyllable, verseText } from './lyrics'
+import { chorusAt, chorusToggled, setSyllable, setVerseText, verseText } from './lyrics'
 import { addToChord, writeNotes } from './notes'
 
 const TUNE = readDraft({
@@ -68,4 +68,10 @@ it('goes on writing the chorus after a chorus word, until a word is taken out of
   expect(verseText(two, 0)).toBe('*Glo- ri- a*')
   const out = setSyllable(chorusAt(two, starts[2] ?? 0, 0, LINE), starts[3] ?? 0, 0, 'now')
   expect(verseText(out, 0)).toBe('*Glo- ri-* a now')
+})
+
+it('joins two syllables on one note with a tilde inside the word', () => {
+  expect(sung([0, 'ria~in'], [1, 'ex-'])).toBe('ria‿in ex-')
+  expect(sung([0, 'ria‿'], [1, '‿ex-'])).toBe('ria ex-')
+  expect(verseText(setVerseText(TUNE, 0, 'glo- ria~in ~ ex'), 0)).toBe('glo- ria‿in ~ ex')
 })

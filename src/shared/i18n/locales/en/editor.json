@@ -1054,7 +1054,8 @@
     "translation": "Translation",
     "wholeVerse": "Verse {{n}}, whole",
     "chorus": "Chorus",
-    "wholeVerseHint": "One word or syllable to a note: a hyphen joins syllables (Pă- ri- te), an underscore holds one over the next note (te_), a tilde skips a note (~), stars hold a chorus (*Glo- ri- a*).",
+    "elision": "Two syllables on this note",
+    "wholeVerseHint": "One word or syllable to a note: a hyphen joins syllables (Pă- ri- te), an underscore holds one over the next note (te_), a tilde skips a note (~) or joins two syllables on one (ria~in), stars hold a chorus (*Glo- ri- a*).",
     "save": "Save",
     "previousVerse": "Previous verse"
   },

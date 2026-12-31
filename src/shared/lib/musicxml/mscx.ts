@@ -1,3 +1,5 @@
+import { isItalicLyric, lyricJoins, lyricText, syllabicOf } from './lyric-text'
+import { ELISION } from '@piano/music'
 import { numberedBar } from './bar-numbers'
 import { subtitleOf } from './credits'
 import { parseChordSymbol, QUALIFIER_TEXT, qualitySuffix, type JazzMark } from '@piano/music'
@@ -466,7 +468,13 @@ const divisionsOf = (length: Frac) => Math.round((length.n * 4 * DIVISIONS) / le
 function markText(element: XmlElement | undefined): string {
   if (!element) return ''
   const walk = (node: XmlElement | string): string =>
-    typeof node === 'string' ? node : node.name === 'br' ? '\n' : node.children.map(walk).join('')
+    typeof node === 'string'
+      ? node
+      : node.name === 'br'
+        ? '\n'
+        : node.name === 'sym' && textOf(node) === 'lyricsElision'
+          ? ELISION
+          : node.children.map(walk).join('')
   return element.children.map(walk).join('').trim()
 }
 
@@ -2506,14 +2514,15 @@ function readPart(
             slurTo: [],
             slurFrom: [],
             lyrics: childrenOf(element, 'lyric').flatMap((lyric) => {
-              const words = textAt(lyric, 'text')
-              if (words === undefined) return []
+              const words = lyricText(lyric)
+              if (childOf(lyric, 'text') === undefined) return []
+              const { open, hyphen } = lyricJoins(lyric)
               return [
                 {
                   verse: Number(lyric.attrs.number ?? '1') - 1,
-                  syllabic: textAt(lyric, 'syllabic') ?? 'single',
+                  syllabic: syllabicOf(open, hyphen),
                   text: words,
-                  italic: childOf(lyric, 'text')?.attrs['font-style'] === 'italic',
+                  italic: isItalicLyric(lyric),
                   extend: childrenOf(lyric, 'extend').some(
                     (extend) => extend.attrs.type !== 'stop',
                   ),

@@ -11,7 +11,7 @@ const HYMN: PieceMusic = {
   pattern: 'r1',
   lines: ['{verse} C C'],
   staves: [{ notes: 'C5/1 D5/1 E5/1 F5/1 | G5/1 A5/1 G5/1 F5/1' }],
-  lyrics: ['One two *Glo- ri- a* three', 'Two more ~ ~ ~ words'],
+  lyrics: ['One two *Glo- ri- a* three', 'Glo- ri‿in ~ ~ ex- cel‿e- sis', 'Two more ~ ~ ~ words'],
   lyricsOn: 0,
   leadSheet: true,
 }
@@ -26,6 +26,6 @@ const written = musicXmlOf(writeDraft(readDraft(HYMN)), {
 it.each([
   ['MusicXML', written],
   ['MuseScore', mscxToMusicXml(musicXmlToMscx(written))],
-])('keeps chorus words in a %s file', (_, xml) => {
+])('keeps chorus words and two syllables on one note in a %s file', (_, xml) => {
   expect(writeDraft(draftOfScore(readMusicXml(xml)).draft).lyrics).toEqual(HYMN.lyrics)
 })

@@ -1,3 +1,4 @@
+import { isItalicLyric, lyricJoins, lyricText } from './lyric-text'
 import { bracedPairs } from './braced-parts'
 import { copyrightOf, creditOf, musicBy, oneLine, subtitleOf } from './credits'
 import { namedTransposition } from './named-transposition'
@@ -2169,8 +2170,7 @@ function readNote(
   }
   const lyrics = childrenOf(note, 'lyric').flatMap((lyric) => {
     const number = lyric.attrs.number ?? '1'
-    const words = childrenOf(lyric, 'text').map(textOf).join('')
-    const syllabic = textAt(lyric, 'syllabic')
+    const words = lyricText(lyric)
     const extendElement = childOf(lyric, 'extend')
     const extend: Lyric['extend'] =
       extendElement === undefined
@@ -2189,11 +2189,9 @@ function readNote(
           : {
               syllable: {
                 text: words,
-                hyphen: syllabic === 'begin' || syllabic === 'middle',
+                hyphen: lyricJoins(lyric).hyphen,
                 held: 0,
-                ...(childOf(lyric, 'text')?.attrs['font-style'] === 'italic'
-                  ? { chorus: true as const }
-                  : {}),
+                ...(isItalicLyric(lyric) ? { chorus: true as const } : {}),
               },
             }),
         ...(extend ? { extend: words === '' ? extend : ('start' as const) } : {}),

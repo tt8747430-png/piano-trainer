@@ -30,7 +30,15 @@ export { PageToolbarHost } from './PageToolbarHost'
 export { Group, type Fold } from './Group'
 export { ReservedHeight } from './ReservedHeight'
 export { HoverTips } from './HoverTips'
-export { BreathMarkIcon, KeysIcon, ScaleIcon, SelectionBarIcon, SoloIcon, ViewIcon } from './icons'
+export {
+  BreathMarkIcon,
+  ElisionIcon,
+  KeysIcon,
+  ScaleIcon,
+  SelectionBarIcon,
+  SoloIcon,
+  ViewIcon,
+} from './icons'
 export { ToolsPaused } from './tools-paused'
 export { Checkbox } from './Checkbox'
 export { Field } from './Field'

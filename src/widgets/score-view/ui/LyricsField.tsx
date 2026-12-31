@@ -1,5 +1,5 @@
 import { keepFocus } from '@piano/ui/lib'
-import { Button } from '@piano/ui'
+import { Button, ElisionIcon } from '@piano/ui'
 import { ChevronDown, ChevronUp, Italic, Languages, TextQuote } from 'lucide-react'
 import { fullLayout } from '@/entities/piece'
 import { useState, type KeyboardEvent } from 'react'
@@ -14,6 +14,7 @@ import {
   useEditorState,
   useScoreEditorContext,
 } from '@/features/edit-score'
+import { ELISION } from '@piano/music'
 import { useFieldText } from '../model/use-field-text'
 import { typedStops } from '../model/typed-stops'
 import { useWriteOnLeave } from '../model/use-write-on-leave'
@@ -138,6 +139,14 @@ export function LyricsField({ anchor, verse }: { anchor: HTMLElement | null; ver
               label={t('lyrics.nextVerse')}
               disabled={verse >= count}
               onClick={() => toVerse(verse + 1)}
+              onMouseDown={keepFocus}
+            />
+            <Button
+              tone="ghost"
+              icon={ElisionIcon}
+              label={t('lyrics.elision')}
+              reason={text.trim() === '' ? t('reason.noSyllable') : undefined}
+              onClick={() => setText(`${text.replace(/[-_‿]+$/, '')}${ELISION}`)}
               onMouseDown={keepFocus}
             />
             <Button

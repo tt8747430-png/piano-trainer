@@ -297,12 +297,15 @@ export function SheetField({
           {docked && kind === 'text' ? (
             <Button icon={Check} label={t('done')} onClick={onClose} />
           ) : null}
-          {inPlace ? null : beside}
+          {inPlace || docked ? null : beside}
         </div>
         {docked ? (
-          <p aria-hidden className="px-1 text-sm text-pretty text-muted-foreground">
-            {label}
-          </p>
+          <div className="flex items-center gap-1">
+            <p aria-hidden className="flex-1 px-1 text-sm text-pretty text-muted-foreground">
+              {label}
+            </p>
+            {beside}
+          </div>
         ) : null}
         {error === undefined ? null : (
           <p

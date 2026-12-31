@@ -135,7 +135,7 @@ export {
   type KeyParam,
 } from './key'
 export { CHORD_ROLES, TWO_HANDS_FROM_TONES, type ChordRole, type Tone } from './tone'
-export { type NoteLyrics, type Syllable } from './lyrics'
+export { ELISION, type NoteLyrics, type Syllable } from './lyrics'
 export {
   NOTE_VOICES,
   OTHER_VOICES,

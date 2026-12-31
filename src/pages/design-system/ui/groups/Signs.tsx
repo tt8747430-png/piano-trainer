@@ -4,6 +4,7 @@ import {
   KeysIcon,
   Chevron,
   BreathMarkIcon,
+  ElisionIcon,
   ScaleIcon,
   SelectionBarIcon,
   SoloIcon,
@@ -55,6 +56,7 @@ export function Signs() {
           <KeysIcon aria-hidden className="size-6" />
           <ScaleIcon aria-hidden className="size-6" />
           <BreathMarkIcon aria-hidden className="size-6" />
+          <ElisionIcon aria-hidden className="size-6" />
           <SoloIcon aria-hidden className="size-6" />
           <ViewIcon aria-hidden className="size-6" />
         </Show>
