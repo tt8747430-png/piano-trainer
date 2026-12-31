@@ -174,3 +174,12 @@ it.each(['staccato', 'tenuto', 'fermata', 'accent'])(
     expect(second.includes(`<${sign}`)).toBe(sign !== 'accent')
   },
 )
+
+it('says when a dynamic under a held note has no note to stand at', () => {
+  const note = (tie: string) =>
+    `<note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><tie type="${tie}"/><type>whole</type></note>`
+  const read = readMusicXml(
+    `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>${note('start')}</measure><measure number="2"><direction placement="below"><direction-type><dynamics><p/></dynamics></direction-type></direction>${note('stop')}</measure></part></score-partwise>`,
+  )
+  expect(read.leftOut).toEqual({ marks: 1 })
+})

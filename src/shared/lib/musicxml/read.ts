@@ -1328,7 +1328,8 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     joined,
     silences,
   )
-  applyDirections(joined, pending, [...restsRead, ...unseenRests])
+  const homeless = applyDirections(joined, pending, [...restsRead, ...unseenRests])
+  if (homeless > 0) leave('marks', homeless)
   const slurred = slursOf(joined, [...graceSlurs, ...restSlurs], staves)
   const spans = [...slurred.spans, ...wedges.map((each) => voicedSpan(each, joined))]
   const read: ReadNote[] = joined.map((n) => {
@@ -2363,7 +2364,8 @@ function applyDirections(
   notes: readonly Building[],
   pending: readonly Pending[],
   rests: readonly { staff: number; voice: string; startTick: Tick; marks: NoteMarks }[],
-) {
+): number {
+  let homeless = 0
   const byStaff = new Map<number, Building[]>()
   for (const n of notes) byStaff.set(n.staff, [...(byStaff.get(n.staff) ?? []), n])
   for (const { staff, tick, marks, voice } of pending) {
@@ -2387,7 +2389,10 @@ function applyDirections(
     const first =
       onStaff.find((n) => n.startTick >= tick && n.voice === voice) ??
       onStaff.find((n) => n.startTick >= tick)
-    if (!first) continue
+    if (!first) {
+      homeless += 1
+      continue
+    }
     for (const n of onStaff)
       if (n.startTick === first.startTick && n.voice === first.voice) {
         const hidden = [...new Set([...(n.marks.hidden ?? []), ...(marks.hidden ?? [])])]
@@ -2400,6 +2405,7 @@ function applyDirections(
         )
       }
   }
+  return homeless
 }
 
 function closeUpVerses(notes: readonly Building[]) {
