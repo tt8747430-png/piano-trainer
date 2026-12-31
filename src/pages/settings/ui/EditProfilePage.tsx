@@ -158,7 +158,13 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
           ) : null}
         </div>
         <div className="flex flex-col gap-1">
-          <Field label={t('editProfile.bio')} value={bio} maxLength={BIO_MAX} onChange={setBio} />
+          <Field
+            label={t('editProfile.bio')}
+            rows={3}
+            value={bio}
+            maxLength={BIO_MAX}
+            onChange={setBio}
+          />
           <p className="self-end text-sm text-muted-foreground tabular-nums">
             {t('editProfile.count', { count: bio.length, max: BIO_MAX })}
           </p>
