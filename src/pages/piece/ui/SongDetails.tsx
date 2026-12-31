@@ -128,7 +128,7 @@ function DetailsCard({ piece, writes }: { piece: Piece; writes: SongWrites | nul
               onSave={(title) => writes.facts({ title })}
             />
           </EditRow>
-          <EditRow title={t('piece:details.about')} value={facts.about} empty={empty}>
+          <EditRow title={t('piece:details.about')} value={facts.about} empty={empty} prose>
             <TextEditor
               label={t('piece:details.about')}
               initial={facts.about}
@@ -243,11 +243,13 @@ function EditRow({
   title,
   value,
   empty,
+  prose = false,
   children,
 }: {
   title: string
   value: string
   empty: string
+  prose?: boolean
   children: ReactNode
 }) {
   return (
@@ -256,7 +258,13 @@ function EditRow({
       laptop="popover"
       width="w-96"
       align="end"
-      button={<Row opens title={title} value={value || empty} />}
+      button={
+        <Row
+          opens
+          title={title}
+          {...(prose && value ? { note: value } : { value: value || empty })}
+        />
+      }
     >
       {children}
     </Sheet>
