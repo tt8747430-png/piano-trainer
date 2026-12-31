@@ -1228,7 +1228,7 @@ class PartWriter {
       ].join('')
       return [
         ...this.directions(event.marks, this.openOf(staff, voice)),
-        ...figuredBassUnder(event, length),
+        figuredBassUnder(event, length),
         ...wedges,
         tag(
           'note',
@@ -1252,7 +1252,7 @@ class PartWriter {
       ...(event.within ?? []).flatMap((held) =>
         this.beatDirections(held.marks, open, held.tick - event.tick),
       ),
-      ...figuredBassUnder(event, length),
+      figuredBassUnder(event, length),
       ...wedges,
     ]
     for (const [i, grace] of (marks?.grace ?? []).entries()) {

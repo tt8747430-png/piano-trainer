@@ -3,6 +3,12 @@ import { subtitleOf } from './credits'
 import { parseChordSymbol, QUALIFIER_TEXT, qualitySuffix, type JazzMark } from '@piano/music'
 import { jazzMscx, jazzXml, readJazz, readJazzMscx } from './jazz-lines'
 import { harmonyXml, readHarmony } from './harmony'
+import {
+  figuredBassMscx,
+  figuredBassRun,
+  readFiguredBass,
+  readFiguredBassMscx,
+} from './figured-bass'
 import { APP_FIELD, NO_BEAM, NOTE_TYPES, SOFTWARE, BAROQUE_OF } from './tables'
 import {
   XmlError,
@@ -1157,6 +1163,7 @@ function voiceEvents(
     { actual: number; normal: number; base: string | undefined; baseDots: number } | undefined
   let fermata: string | undefined
   const marks: string[] = []
+  const figured: { at: Frac; figures: string }[] = []
   const placeMarks = () => {
     if (marks.length === 0) return
     events.push({ at, xml: marks.join(''), length: ZERO })
@@ -1387,6 +1394,11 @@ function voiceEvents(
       case 'Harmony': {
         const xml = harmonyOfMscx(element)
         if (xml) marks.push(xml)
+        break
+      }
+      case 'FiguredBass': {
+        const figures = readFiguredBassMscx(element)
+        if (figures) figured.push({ at, figures })
         break
       }
       case 'Chord':
@@ -1637,7 +1649,15 @@ function voiceEvents(
   }
   if (fermata) onBarFermata(fermata)
   placeMarks()
-  return events
+  return events.map((event) => {
+    const under = figured
+      .filter((each) => !less(each.at, event.at) && less(each.at, add(event.at, event.length)))
+      .toSorted((a, b) => (less(a.at, b.at) ? -1 : 1))
+      .map((each) => ({ after: divisionsOf(sub(each.at, event.at)), figures: each.figures }))
+    return under.length > 0
+      ? { ...event, xml: figuredBassRun(under, divisionsOf(event.length)) + event.xml }
+      : event
+  })
 }
 
 function tiesOf(note: XmlElement): { start: boolean; stop: boolean } {
@@ -2053,6 +2073,8 @@ function readPart(
     const pending = new Map<number, string[]>()
 
     const pendingGraces = new Map<string, MscxEvent['graces']>()
+    let figures: { after: Frac; lasts: Frac | undefined; written: string | null }[] = []
+    let figured = ZERO
     const length = (duration: number) => frac(duration, divisions * 4)
     for (const element of measure.children) {
       if (typeof element === 'string') continue
@@ -2258,6 +2280,13 @@ function readPart(
           pending.set(staff, marks)
           break
         }
+        case 'figured-bass': {
+          const lasts = numberAt(element, 'duration')
+          const run = lasts === undefined ? undefined : length(lasts)
+          figures.push({ after: figured, lasts: run, written: readFiguredBass(element) })
+          if (run) figured = add(figured, run)
+          break
+        }
         case 'harmony': {
           const chord = readHarmony(element)
           if (!chord) break
@@ -2291,6 +2320,18 @@ function readPart(
           const voice = Math.min(3, slots.indexOf(voiceName))
           const key = `${staff}:${voice}`
           const duration = length(numberAt(element, 'duration') ?? 0)
+          if (!childOf(element, 'grace')) {
+            for (const { after, lasts, written } of figures)
+              if (written)
+                bar.later.push({
+                  staff,
+                  voice: voiceName,
+                  at: add(at, after),
+                  xml: figuredBassMscx(written, fracText(lasts ?? duration)),
+                })
+            figures = []
+            figured = ZERO
+          }
           const pitch = childOf(element, 'pitch')
           const ties = childrenOf(element, 'tie')
           const notations = childrenOf(element, 'notations')

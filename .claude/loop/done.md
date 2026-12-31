@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [figures-mscz] P3: figured bass is neither written to nor read from MuseScore files (MusicXML has it)
 - [x] [held-figures] P3: figures typed inside a held note go to the note's start; a 4-3 over a held bass needs its own beat (MusicXML has
   no offset for figured bass)
 - [x] [main-piano-last] P2: a new piano always goes above the first and becomes Piano 1, and the main piano cannot be dragged,
