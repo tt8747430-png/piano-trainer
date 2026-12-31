@@ -18,7 +18,8 @@ import { SheetLabels } from './SheetLabels'
 import type { SheetViewChoice } from './PlayableScore'
 import { aroundChords } from '../model/around-chords'
 import { ScoreHead } from './ScoreHead'
-import { SheetPages } from './SheetPages'
+import type { PageFoot } from '../model/deal-pages'
+import { SheetPages, type LaidSheets } from './SheetPages'
 import { useSheetScore } from './use-sheet-score'
 
 function Engraved({
@@ -44,7 +45,8 @@ export interface EngravedPagesProps {
   readonly credits: SheetHeader | undefined
   readonly headings: readonly string[]
   readonly firstPage?: number
-  readonly onPages?: (count: number) => void
+  readonly above?: PageFoot | undefined
+  readonly onLaid?: (laid: LaidSheets) => void
   readonly onReady?: () => void
 }
 
@@ -60,7 +62,8 @@ export function EngravedPages({
   credits,
   headings,
   firstPage,
-  onPages,
+  above,
+  onLaid,
   onReady,
 }: EngravedPagesProps) {
   const { score, tempos, staves, labels, systemNames } = useSheetScore(
@@ -121,7 +124,8 @@ export function EngravedPages({
         <ScoreHead title={title} movement={heads === 'movement'} credits={credits} place="page" />
       }
       firstPage={firstPage}
-      onPages={onPages}
+      above={above}
+      onLaid={onLaid}
     >
       {(each) => (
         <div className="relative" style={{ paddingTop: row }}>

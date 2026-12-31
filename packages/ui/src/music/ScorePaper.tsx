@@ -1,4 +1,5 @@
-import { Fragment, type CSSProperties, type ReactNode, type RefObject } from 'react'
+import { Fragment, type CSSProperties, type ReactNode, type Ref, type RefObject } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { cn } from '../lib/cn'
 import { SLOT_HOOK } from '../lib/dom-hooks'
@@ -146,6 +147,7 @@ export interface PrintedPage {
   readonly frames?: readonly FrameText[] | undefined
   readonly staves?: readonly BlankStaves[] | undefined
   readonly movable?: readonly string[] | undefined
+  readonly under?: HTMLElement | undefined
 }
 
 interface Sheets {
@@ -167,7 +169,7 @@ interface Scrolled {
 }
 
 type Paper =
-  | ({ readonly form: 'printed' } & Sheets)
+  | ({ readonly form: 'printed'; readonly lastPage?: Ref<HTMLElement> | undefined } & Sheets)
   | ({ readonly form: 'pages'; readonly after?: ReactNode } & Sheets & OnDesk)
   | ({ readonly form: 'panorama'; readonly title?: string; readonly children: ReactNode } & OnDesk)
   | ({
@@ -325,65 +327,86 @@ function StavesGrip({
   )
 }
 
-function Pages({ page, pages, gap, dividers, onFrameMoved }: Sheets) {
+function PageBlocks({
+  page: { filled, blocks, under },
+  gap,
+  dividers,
+}: Pick<Sheets, 'gap' | 'dividers'> & { page: PrintedPage }) {
+  return blocks.map((block, index) => (
+    <Fragment key={block.key}>
+      {index > 0 || under ? (
+        <div
+          aria-hidden
+          data-slot="page-gap"
+          className="pointer-events-none relative"
+          style={{
+            flexGrow: filled ? 1 : 0,
+            flexShrink: 0,
+            flexBasis: gap,
+            maxHeight: gap + PAGE_STRETCH,
+          }}
+        >
+          {dividers && block.system && blocks[index - 1]?.system ? (
+            <SystemDividers {...dividers} />
+          ) : null}
+        </div>
+      ) : null}
+      {block.content}
+    </Fragment>
+  ))
+}
+
+function Pages({
+  page,
+  pages,
+  gap,
+  dividers,
+  onFrameMoved,
+  lastPage,
+}: Sheets & { lastPage?: Ref<HTMLElement> | undefined }) {
   const { width, height, margins } = page
   const { t } = useTranslation('music')
-  return pages.map(({ number, filled, blocks, frames, staves, movable }) => (
-    <article
-      key={number}
-      aria-label={t('sheet.page', { n: number, of: pages.length })}
-      {...SLOT_HOOK.on('sheet-page')}
-      className={PAPER}
-      style={{
-        width,
-        minHeight: height,
-        '--page-height': `${height}px`,
-        padding: `${margins.top}px ${margins.right}px ${margins.bottom}px ${margins.left}px`,
-      }}
-    >
-      {blocks.map((block, index) => (
-        <Fragment key={block.key}>
-          {index > 0 ? (
-            <div
-              aria-hidden
-              data-slot="page-gap"
-              className="pointer-events-none relative"
-              style={{
-                flexGrow: filled ? 1 : 0,
-                flexShrink: 0,
-                flexBasis: gap,
-                maxHeight: gap + PAGE_STRETCH,
-              }}
-            >
-              {dividers && block.system && blocks[index - 1]?.system ? (
-                <SystemDividers {...dividers} />
-              ) : null}
-            </div>
-          ) : null}
-          {block.content}
-        </Fragment>
-      ))}
-      {staves && staves.length > 0 ? <PageStaves staves={staves} page={page} /> : null}
-      {onFrameMoved
-        ? staves?.map((each) => (
-            <StavesGrip
-              key={each.id}
-              staves={each}
-              number={number}
-              page={page}
-              onMoved={onFrameMoved}
-            />
-          ))
-        : null}
-      {frames?.map((frame) => (
-        <PageFrameText
-          key={frame.id}
-          frame={frame}
-          number={number}
-          page={page}
-          onMoved={movable?.includes(frame.id) ? onFrameMoved : undefined}
-        />
-      ))}
-    </article>
-  ))
+  return pages.map((each, at) => {
+    const { number, frames, staves, movable, under } = each
+    if (under)
+      return createPortal(<PageBlocks page={each} gap={gap} dividers={dividers} />, under, 'under')
+    return (
+      <article
+        key={number}
+        ref={at === pages.length - 1 ? lastPage : undefined}
+        aria-label={t('sheet.page', { n: number, of: pages.length })}
+        {...SLOT_HOOK.on('sheet-page')}
+        className={PAPER}
+        style={{
+          width,
+          minHeight: height,
+          '--page-height': `${height}px`,
+          padding: `${margins.top}px ${margins.right}px ${margins.bottom}px ${margins.left}px`,
+        }}
+      >
+        <PageBlocks page={each} gap={gap} dividers={dividers} />
+        {staves && staves.length > 0 ? <PageStaves staves={staves} page={page} /> : null}
+        {onFrameMoved
+          ? staves?.map((each) => (
+              <StavesGrip
+                key={each.id}
+                staves={each}
+                number={number}
+                page={page}
+                onMoved={onFrameMoved}
+              />
+            ))
+          : null}
+        {frames?.map((frame) => (
+          <PageFrameText
+            key={frame.id}
+            frame={frame}
+            number={number}
+            page={page}
+            onMoved={movable?.includes(frame.id) ? onFrameMoved : undefined}
+          />
+        ))}
+      </article>
+    )
+  })
 }

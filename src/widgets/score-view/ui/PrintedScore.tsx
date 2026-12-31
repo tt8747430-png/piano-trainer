@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   movementTitle,
   pageFormat,
@@ -9,6 +9,8 @@ import {
 } from '@/entities/piece'
 import { EngravedPages, type EngravedPagesProps } from './EngravedPages'
 import { MovementPages } from './MovementPages'
+import type { PageFoot } from '../model/deal-pages'
+import type { LaidSheets } from './SheetPages'
 import type { PlayedMovement } from './use-played-movements'
 
 export interface PrintedMovements {
@@ -20,7 +22,7 @@ function PrintedMovement({
   movement,
   at,
   songTitle,
-  onPages,
+  onLaid,
   onReady,
   ...pages
 }: {
@@ -30,7 +32,8 @@ function PrintedMovement({
   layout: LayoutRef
   view: EngravedPagesProps['view']
   firstPage: number
-  onPages: (at: number, count: number) => void
+  above: PageFoot | undefined
+  onLaid: (at: number, laid: LaidSheets) => void
   onReady: (at: number) => void
 }) {
   const said = useCreditNames()
@@ -43,7 +46,7 @@ function PrintedMovement({
       heads={opens ? 'song' : 'movement'}
       title={opens ? songTitle : (movementTitle(piece, pages.layout) ?? '')}
       credits={opens ? sheetHeader(piece, printedHeader(piece, said)) : undefined}
-      onPages={useCallback((count: number) => onPages(at, count), [at, onPages])}
+      onLaid={useCallback((laid: LaidSheets) => onLaid(at, laid), [at, onLaid])}
       onReady={useCallback(() => onReady(at), [at, onReady])}
     />
   )
@@ -53,28 +56,30 @@ function MovementsInOrder({
   movements: { layout, list },
   title,
   view,
+  running,
   onReady,
 }: Pick<EngravedPagesProps, 'title' | 'view'> & {
   movements: PrintedMovements
+  running: boolean
   onReady: () => void
 }) {
-  const [counts, setCounts] = useState<Readonly<Record<number, number>>>({})
-  const drawn = useRef(new Set<number>())
-  const onPages = useCallback(
-    (at: number, count: number) =>
-      setCounts((was) => (was[at] === count ? was : { ...was, [at]: count })),
+  const [laid, setLaid] = useState<Readonly<Record<number, LaidSheets>>>({})
+  const [drawn, setDrawn] = useState<ReadonlySet<number>>(new Set())
+  const onLaid = useCallback(
+    (at: number, sheets: LaidSheets) => setLaid((was) => ({ ...was, [at]: sheets })),
     [],
   )
-  const onDrawn = useCallback(
-    (at: number) => {
-      drawn.current.add(at)
-      if (drawn.current.size === list.length) requestAnimationFrame(onReady)
-    },
-    [list, onReady],
-  )
+  const onDrawn = useCallback((at: number) => setDrawn((was) => new Set(was).add(at)), [])
+  const all = drawn.size === list.length
+  useEffect(() => {
+    if (!all) return
+    const settled = requestAnimationFrame(onReady)
+    return () => cancelAnimationFrame(settled)
+  }, [all, onReady])
   const pagesBefore = (at: number) =>
-    list.slice(0, at).reduce((sum, _, before) => sum + (counts[before] ?? 0), 0)
-  return list.map((movement, at) => (
+    list.slice(0, at).reduce((sum, _, before) => sum + (laid[before]?.count ?? 0), 0)
+  const begun = running ? list.slice(0, drawn.size + 1) : list
+  return begun.map((movement, at) => (
     <PrintedMovement
       key={at}
       movement={movement}
@@ -83,7 +88,8 @@ function MovementsInOrder({
       layout={layout}
       view={view}
       firstPage={pagesBefore(at) + 1}
-      onPages={onPages}
+      above={running ? laid[at - 1]?.foot : undefined}
+      onLaid={onLaid}
       onReady={onDrawn}
     />
   ))
@@ -106,6 +112,7 @@ export function PrintedScore({
           movements={movements}
           title={open.title}
           view={open.view}
+          running={open.layout?.flowBreak === 'none'}
           onReady={onReady}
         />
       ) : (

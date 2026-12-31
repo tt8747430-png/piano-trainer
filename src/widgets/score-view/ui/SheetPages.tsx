@@ -14,13 +14,18 @@ import {
 } from '@piano/ui/score'
 import { useFramesInHand } from '@/features/edit-score'
 import { listsChords } from '../model/around-chords'
-import { dealPages, systemRoom } from '../model/deal-pages'
+import { dealPages, systemRoom, type PageFoot } from '../model/deal-pages'
 import { systemGap } from '../model/system-gap'
 
 type OnDesk = Omit<
   Extract<ComponentProps<typeof ScorePaper>, { readonly form: 'pages' }>,
   'form' | 'page' | 'pages' | 'gap' | 'dividers'
 >
+
+export interface LaidSheets {
+  readonly count: number
+  readonly foot: PageFoot
+}
 
 function DrawnSystem({
   at,
@@ -52,7 +57,8 @@ export function SheetPages<System extends { readonly score: Score }>({
   head,
   desk,
   firstPage,
-  onPages,
+  above,
+  onLaid,
   children: drawSystem,
 }: {
   systems: readonly System[]
@@ -68,7 +74,8 @@ export function SheetPages<System extends { readonly score: Score }>({
   head: ReactNode
   desk?: OnDesk | undefined
   firstPage?: number | undefined
-  onPages?: ((count: number) => void) | undefined
+  above?: PageFoot | undefined
+  onLaid?: ((laid: LaidSheets) => void) | undefined
   children: (system: System) => ReactNode
 }) {
   const page = pageFormat(layout)
@@ -104,6 +111,7 @@ export function SheetPages<System extends { readonly score: Score }>({
     staff: 4 * scale * SPACE_PX,
     underTitle: listed ? list.height + gap : 0,
     firstPage,
+    above,
   }).map((dealt) => ({
     ...dealt,
     blocks: dealt.blocks.map(({ titled, system, end }) => ({
@@ -125,8 +133,14 @@ export function SheetPages<System extends { readonly score: Score }>({
       ),
     })),
   }))
-  const count = pages.length
-  useEffect(() => onPages?.(count), [count, onPages])
+  const count = pages.filter((each) => each.under === undefined).length
+  const last = pages.at(-1)
+  const [lastPage, setLastPage] = useState<HTMLElement | null>(null)
+  const foot = last?.under ?? lastPage
+  const used = last?.used ?? 0
+  useEffect(() => {
+    if (foot) onLaid?.({ count, foot: { page: foot, used } })
+  }, [count, foot, used, onLaid])
   const sheets = {
     page,
     pages,
@@ -136,6 +150,6 @@ export function SheetPages<System extends { readonly score: Score }>({
   return desk ? (
     <ScorePaper form="pages" {...sheets} {...desk} onFrameMoved={moveFrame ?? undefined} />
   ) : (
-    <ScorePaper form="printed" {...sheets} />
+    <ScorePaper form="printed" {...sheets} lastPage={setLastPage} />
   )
 }

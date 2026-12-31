@@ -41,14 +41,15 @@ export function paginate<T>(
   room: number,
   keepsWithNext: (item: T) => boolean = () => false,
   breaksBefore: (item: T) => boolean = () => false,
+  usedAbove = 0,
 ): T[][] {
   const pages: T[][] = []
   let page: T[] = []
-  let used = 0
+  let used = usedAbove
   items.forEach((item, index) => {
     const next = items[index + 1]
     const height = heightOf(item) + (keepsWithNext(item) && next !== undefined ? heightOf(next) : 0)
-    if (page.length > 0 && (used + height > room || breaksBefore(item))) {
+    if ((page.length > 0 || used > 0) && (used + height > room || breaksBefore(item))) {
       pages.push(page)
       page = []
       used = 0

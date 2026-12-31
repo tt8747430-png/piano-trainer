@@ -24,7 +24,13 @@ interface PageBlock<System> {
   readonly end: string | undefined
 }
 
+export interface PageFoot {
+  readonly page: HTMLElement
+  readonly used: number
+}
+
 export interface DealtPage<System> extends Omit<PrintedPage, 'blocks'> {
+  readonly used: number
   readonly blocks: readonly PageBlock<System>[]
 }
 
@@ -52,6 +58,7 @@ export function dealPages<System extends { readonly score: Score }>({
   staff,
   underTitle = 0,
   firstPage = 1,
+  above,
 }: {
   systems: readonly System[]
   heightOf: (system: System) => number
@@ -64,6 +71,7 @@ export function dealPages<System extends { readonly score: Score }>({
   staff: number
   underTitle?: number
   firstPage?: number | undefined
+  above?: PageFoot | undefined
 }): DealtPage<System>[] {
   const room = pageRoom(page)
   const items: PageItem<System>[] = [
@@ -87,8 +95,14 @@ export function dealPages<System extends { readonly score: Score }>({
       item.kind === 'system' &&
       item.system !== systems[0] &&
       item.system.score.measures[0]?.frameBreak === true,
+    above?.used,
   )
-  const laid = laidPages(dealt, pages, firstPage)
+  const under = above && dealt[0] && dealt[0].length > 0 ? above : undefined
+  const laid = laidPages(
+    above && !under ? dealt.slice(1) : dealt,
+    pages,
+    under ? firstPage - 1 : firstPage,
+  )
   const opening = laid.findIndex(({ items }) => items.length > 0)
   const facts = headerFacts(title, header)
   const { margins } = page
@@ -98,12 +112,15 @@ export function dealPages<System extends { readonly score: Score }>({
     staff: staff / PX_PER_MM,
   }
   return laid.map((each, at) => {
+    const joined = under !== undefined && at === 0
     const titled = at === opening && (firstPage > 1 || titledPage(each, true))
     const shown = each.items.filter((item) => item.kind !== 'title' || titled)
-    const used = shown.reduce((sum, item) => sum + spaceOf(item), 0)
+    const used = shown.reduce((sum, item) => sum + spaceOf(item), joined ? under.used : 0)
     return {
       number: each.number,
-      filled: at < laid.length - 1 && used >= JUSTIFY_FROM * room.height,
+      used,
+      under: joined ? under.page : undefined,
+      filled: !joined && at < laid.length - 1 && used >= JUSTIFY_FROM * room.height,
       frames: pageFrames(each, titled, facts, styles),
       staves: blankStaves(each.template, frameArea),
       movable: editableFrames(each.template).map((frame) => frame.id),

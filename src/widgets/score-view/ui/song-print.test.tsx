@@ -7,6 +7,7 @@ import {
   focusPiece,
   ownChoice,
   renameFlow,
+  type LayoutFormat,
   type ChartPiece,
 } from '@/entities/piece'
 import { catalogPatterns, PatternsProvider } from '@/entities/pattern'
@@ -144,7 +145,7 @@ it('prints every page within its paper when the drawn lines are taller than plan
 
 const SONATA: ChartPiece = { ...SONG, ...renameFlow(addFlow(SONG), 'f2', 'Adagio') }
 
-function PrintedSonata({ from }: { from: string }) {
+function PrintedSonata({ from, layout }: { from: string; layout?: LayoutFormat }) {
   const piece = focusPiece(SONATA, from === 'f2' ? 'f2' : FIRST_FLOW)
   const list = usePlayedMovements(piece, performance, 'score', ownChoice)
   return (
@@ -158,7 +159,7 @@ function PrintedSonata({ from }: { from: string }) {
         view: { chordSymbols: true, lyrics: true, hidden: [] },
         piano: true,
         staffNames: [],
-        layout: undefined,
+        layout,
         laidOut: undefined,
         movements: { layout: 'score', list },
       }}
@@ -183,5 +184,22 @@ it.each(['f1', 'f2'])('prints every movement in order, whichever is open: %s', a
     'Adagio',
   ])
   expect(pages.map((page) => page.querySelectorAll('g.system').length > 0)).toEqual([true, true])
+  print.mockRestore()
+})
+
+it('starts a movement under the last one when the layout gives it no page of its own', async () => {
+  const print = vi.spyOn(window, 'print').mockImplementation(() => {})
+  await render(
+    <SettingsStoreProvider store={createSettingsStore()}>
+      <PatternsProvider repository={catalogPatterns}>
+        <PrintedSonata from="f1" layout={{ flowBreak: 'none' }} />
+      </PatternsProvider>
+    </SettingsStoreProvider>,
+  )
+  await expect.poll(() => print.mock.calls.length, { timeout: 10_000 }).toBe(1)
+  const pages = elementsIn(document, '[data-slot=song-print] [data-slot=sheet-page]', HTMLElement)
+  expect(pages).toHaveLength(1)
+  expect(pages[0]?.textContent).toMatch(/Sonata[^]*Adagio/)
+  expect(pages[0]?.querySelectorAll('g.system')).toHaveLength(2)
   print.mockRestore()
 })

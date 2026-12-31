@@ -18,7 +18,10 @@ export function MovementPages({
   movement: PlayedMovement
   layout?: LayoutRef
   credits?: SheetHeader | undefined
-} & Pick<EngravedPagesProps, 'title' | 'view' | 'heads' | 'firstPage' | 'onPages' | 'onReady'>) {
+} & Pick<
+  EngravedPagesProps,
+  'title' | 'view' | 'heads' | 'firstPage' | 'above' | 'onLaid' | 'onReady'
+>) {
   const said = useSaidHeader(piece.header)
   const { format, laidOut } = useLaidOut(piece, layout)
   return (
