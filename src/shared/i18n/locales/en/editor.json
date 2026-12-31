@@ -269,7 +269,7 @@
   },
   "typedHint": {
     "text": "Shift+Return for a new line",
-    "dynamic": "mf, p dolce, p<f>p, cresc., n<",
+    "dynamic": "(mf), sempre p, p<f>p, cresc., n<",
     "moveBy": "+2, -1/2, 1.5",
     "interval": "3 · -6 · 3,5 · t2",
     "bars": "+4, -2, ||, mid||",
@@ -298,7 +298,8 @@
     "key": "Type a key signature",
     "time": "Type a time signature",
     "section": "Section words",
-    "notKnown": "Not recognised"
+    "notKnown": "Not recognised",
+    "fewNotes": "Not enough notes follow for all of these dynamics."
   },
   "scoreMenu": {
     "dynamics": "Dynamics",

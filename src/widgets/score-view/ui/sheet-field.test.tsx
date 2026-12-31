@@ -78,7 +78,7 @@ const widthOf = (field: HTMLInputElement | HTMLTextAreaElement, text: string) =>
 }
 
 it.each([
-  { kind: 'dynamic', hint: 'mf, p dolce, p<f>p, cresc., n<' },
+  { kind: 'dynamic', hint: '(mf), sempre p, p<f>p, cresc., n<' },
   { kind: 'time', hint: '3/4 · 2+3/8 · [2+2+3]/8 · 4/4,0.5' },
   { kind: 'text', hint: 'Shift+Return for a new line' },
 ] as const)('shows the whole example of what to type: $kind', async ({ kind, hint }) => {

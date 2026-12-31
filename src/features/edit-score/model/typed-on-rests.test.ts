@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { TICKS_PER_BEAT } from '@piano/music'
 import { readDraft } from '@/entities/piece'
 import { fieldClosedBy, type FieldKind } from './fields'
-import { dynamicCode, holdsCode, techniquesCode } from './mark-codes'
+import { holdsCode, techniquesCode } from './mark-codes'
 import { markPlaced } from './mark-place'
 import type { MarkChoice } from './marks'
 import type { EditorState } from './state'
 import { createEditorStore } from './store'
+import { dynamicCode } from './typed-dynamics'
 
 const at = (beat: number, notes: string): EditorState => {
   const store = createEditorStore(

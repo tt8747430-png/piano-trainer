@@ -63,6 +63,8 @@ export type MarkChoice =
       readonly dynamic: Dynamic
       readonly qualifier?: DynamicQualifier
       readonly words?: string
+      readonly wordsFirst?: true
+      readonly bracketed?: boolean
     }
   | {
       readonly kind: 'expression'
@@ -92,7 +94,9 @@ export function hasMark(marks: NoteMarks | undefined, mark: MarkChoice): boolean
       return (
         marks?.dynamic === mark.dynamic &&
         marks.dynamicQualifier === mark.qualifier &&
-        marks.dynamicWords === mark.words
+        marks.dynamicWords === mark.words &&
+        marks.dynamicWordsFirst === mark.wordsFirst &&
+        (mark.bracketed === undefined || (marks.dynamicEditorial ?? false) === mark.bracketed)
       )
     case 'expression':
       return (
@@ -160,10 +164,16 @@ function withMark(
         else delete next.dynamicQualifier
         if (mark.words) next.dynamicWords = mark.words
         else delete next.dynamicWords
+        if (mark.wordsFirst) next.dynamicWordsFirst = true
+        else delete next.dynamicWordsFirst
+        if (mark.bracketed) next.dynamicEditorial = true
+        else if (mark.bracketed === false) delete next.dynamicEditorial
       } else if (next.dynamic === mark.dynamic) {
         delete next.dynamic
         delete next.dynamicQualifier
         delete next.dynamicWords
+        delete next.dynamicWordsFirst
+        delete next.dynamicEditorial
       }
       break
     case 'expression':

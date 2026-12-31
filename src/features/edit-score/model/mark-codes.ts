@@ -1,5 +1,3 @@
-import { spanStarting } from './spans'
-import { notesOf } from './notes'
 import type { EditorState } from './state'
 import {
   expressionText,
@@ -7,7 +5,7 @@ import {
   PEDAL_CODES,
   pedalLevelCode,
   SIDE_PEDAL_CODES,
-  qualifiedDynamic,
+  dynamicText,
   TECHNIQUE_ARTICULATIONS,
   TECHNIQUE_CODES,
   type Arpeggio,
@@ -74,27 +72,6 @@ export const TRILL_CODES: Readonly<Record<TrillAccidental, string>> = {
 const arpeggioCode = (arpeggio: Arpeggio): string =>
   arpeggio === true ? 'arp' : arpeggio === 'nonarp' ? 'nonarp' : `arp ${arpeggio}`
 
-export function dynamicCode(state: EditorState): string {
-  const marks = marksForField(state, 'dynamic')
-  const start = marks?.dynamic
-    ? [qualifiedDynamic(marks.dynamic, marks.dynamicQualifier), marks.dynamicWords]
-        .filter(Boolean)
-        .join(' ')
-    : ''
-  const at = restForField(state, 'dynamic') ? state.caret : markTick(state)
-  if (at === null || state.layer === 'chords') return start
-  const hairpin = spanStarting(state.draft, state.layer, 'hairpin', at)
-  if (hairpin?.kind !== 'hairpin') return start
-  const end = notesOf(state.draft, state.layer).find((n) => n.startTick === hairpin.to)
-  const grows = hairpin.form === 'cresc'
-  const vanishes = hairpin.niente ? 'n' : ''
-  const from = start || (grows ? vanishes : '')
-  const to = end?.marks?.dynamic ?? (grows ? '' : vanishes)
-  return hairpin.words
-    ? [from, grows ? 'cresc.' : 'dim.', to].filter(Boolean).join(' ')
-    : `${from}${grows ? '<' : '>'}${to}`
-}
-
 export function holdsCode(state: EditorState): string {
   const codes = Object.entries(HOLD_CODES)
   for (const articulation of marksForField(state, 'holds')?.articulations ?? []) {
@@ -129,11 +106,9 @@ export function techniquesCode(state: EditorState): string {
 export function restWords(state: EditorState): readonly string[] {
   const marks = restForField(state, 'words')?.marks
   if (!marks) return []
-  const { dynamic, dynamicQualifier, dynamicWords, expression, text, figures, numeral, nashville } =
-    marks
+  const { expression, text, figures, numeral, nashville } = marks
   return [
-    dynamic && qualifiedDynamic(dynamic, dynamicQualifier),
-    dynamicWords,
+    dynamicText(marks),
     expression && expressionText(marks),
     text,
     figures,

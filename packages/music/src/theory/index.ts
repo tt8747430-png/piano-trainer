@@ -495,7 +495,7 @@ export {
   isRelativeTempo,
   expressionText,
   type TempoQualifier,
-  qualifiedDynamic,
+  dynamicText,
   qualifiesAfter,
   type DynamicQualifier,
   FERMATA_HOLDS,
@@ -630,7 +630,6 @@ export { NO_CHORD_HEARD, steadyChord, type ChordHearing } from './steady-chord'
 export {
   parseTempoChange,
   parseTempoEquation,
-  parseTypedDynamicLine,
   parseTypedKey,
   parseTypedTempo,
   tempoEquationSaid,
@@ -638,8 +637,13 @@ export {
   openTimeSaid,
   parseTypedTime,
   typedTimeSaid,
-  type TypedDynamicLine,
 } from './typed'
+export {
+  readTypedDynamics,
+  typedDynamicsText,
+  type TypedDynamics,
+  type TypedLevel,
+} from './typed-dynamics'
 export {
   bassFiguresText,
   parseBassFigures,

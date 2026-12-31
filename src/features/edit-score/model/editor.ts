@@ -110,7 +110,7 @@ import { editOssia } from './ossia'
 import { growFrom, GROWING_LINES, lineDrawn, lineOver, lineSpan } from './lines'
 import { curvesToggled, slurAcross } from './slurs-across'
 import { tiesAcross } from './ties-across'
-import { dynamicLineWritten } from './dynamic-line'
+import { dynamicsWritten } from './typed-dynamics'
 import { spansFlagged } from './span-flags'
 import {
   caretLine,
@@ -1595,8 +1595,8 @@ function reduced(state: EditorState, action: Keyed): EditorState {
         (d, l, w) => setText(d, l, w, action.text, state.voice, action.runs),
         beatSpan,
       )
-    case 'dynamicLine':
-      return commit(state, dynamicLineWritten(state, action.line), {
+    case 'dynamics':
+      return commit(state, dynamicsWritten(state, action.typed), {
         struck: null,
         selection: state.selection,
       })

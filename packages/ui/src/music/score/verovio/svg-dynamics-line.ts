@@ -87,8 +87,9 @@ function staffBottoms(system: Element): readonly number[] {
 export const movedByHand = (element: Element) =>
   element.hasAttribute('data-vo') || element.hasAttribute('data-ho')
 
-function shiftDown(element: Element, shift: number) {
-  if (shift !== 0) element.setAttribute('transform', `translate(0, ${Math.round(shift)})`)
+function shiftDown(element: Element, shift: number, along = 0) {
+  if (shift !== 0 || along !== 0)
+    element.setAttribute('transform', `translate(${Math.round(along)}, ${Math.round(shift)})`)
 }
 
 function opensUnder(
@@ -125,8 +126,36 @@ function drawHairpin(hairpin: Placed, left: number, right: number): Placed {
   return { ...hairpin, left, right }
 }
 
-const letterBox = ({ element }: Placed, space: number) =>
-  element.matches('.dynam') ? glyphBox(element.querySelector('use'), space) : null
+function letterBox({ element }: Placed, space: number) {
+  if (!element.matches('.dynam')) return null
+  const text = element.querySelector('text')
+  if (!text) return glyphBox(element.querySelector('use'), space)
+  const box = textBox(text, 'start')
+  if (!box || text.getAttribute('text-anchor') !== 'middle') return box
+  const half = (box.right - box.left) / 2
+  return { ...box, left: box.left - half, right: box.right - half }
+}
+
+function closeBrackets(svg: SVGSVGElement) {
+  for (const letter of svg.querySelectorAll('g.dynam tspan[letter-spacing]')) {
+    const text = letter.closest('text')?.textContent.replace(/\s+/g, '') ?? ''
+    if (text.includes(`${letter.textContent.trim()})`)) letter.removeAttribute('letter-spacing')
+  }
+}
+
+function behindDynamic<Word extends Placed>(
+  word: Word,
+  line: readonly Placed[],
+  space: number,
+): { readonly word: Word; readonly along: number; readonly dynamic?: Placed } {
+  for (const dynamic of line) {
+    const box = letterBox(dynamic, space)
+    if (!box || word.left > box.right || word.left < box.left - space) continue
+    const along = box.right + DYNAMIC_TO_HAIRPIN_SPACES * space - word.left
+    return { word: { ...word, left: word.left + along, right: word.right + along }, along, dynamic }
+  }
+  return { word, along: 0 }
+}
 
 function clearOfDynamics(mark: Placed, line: readonly Placed[], space: number): Placed {
   if (!mark.element.matches('.hairpin') || mark.element.querySelector('circle, ellipse'))
@@ -158,6 +187,7 @@ function sinkUnderBeams(mark: Placed, beams: readonly Element[], space: number):
 }
 
 export function alignDynamicsLines(svg: SVGSVGElement) {
+  closeBrackets(svg)
   const space = staffSpace(svg)
   if (space <= 0) return
   for (const system of svg.querySelectorAll('g.system')) {
@@ -191,11 +221,13 @@ export function alignDynamicsLines(svg: SVGSVGElement) {
       const placed = band.map((mark) => clearOfDynamics(mark, band, space))
       placed.forEach(({ element }, at) => shiftDown(element, shifts[at] ?? 0))
       for (const word of words) {
-        const opened = placed.findIndex((mark) => opensUnder(mark, word, placed, space))
+        const { word: behind, along, dynamic } = behindDynamic(word, placed, space)
+        const others = placed.filter((mark) => mark !== dynamic)
+        const opened = placed.findIndex((mark) => opensUnder(mark, behind, others, space))
         const hairpin = placed[opened]
         if (hairpin) {
-          drawHairpin(hairpin, word.right + WORD_TO_HAIRPIN_SPACES * space, hairpin.right)
-          shiftDown(word.element, hairpin.baseline + (shifts[opened] ?? 0) - word.baseline)
+          drawHairpin(hairpin, behind.right + WORD_TO_HAIRPIN_SPACES * space, hairpin.right)
+          shiftDown(word.element, hairpin.baseline + (shifts[opened] ?? 0) - word.baseline, along)
           continue
         }
         const over = placed.flatMap((mark, at) =>

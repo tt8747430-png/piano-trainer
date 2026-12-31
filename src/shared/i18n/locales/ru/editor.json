@@ -269,7 +269,7 @@
   },
   "typedHint": {
     "text": "Shift+Return — новая строка",
-    "dynamic": "mf, p dolce, p<f>p, cresc., n<",
+    "dynamic": "(mf), sempre p, p<f>p, cresc., n<",
     "moveBy": "+2, -1/2, 1.5",
     "interval": "3 · -6 · 3,5 · t2",
     "bars": "+4, -2, ||, mid||",
@@ -298,7 +298,8 @@
     "key": "Ввести тональность",
     "time": "Ввести размер",
     "section": "Слова раздела",
-    "notKnown": "Не распознано"
+    "notKnown": "Не распознано",
+    "fewNotes": "Дальше не хватает нот для всех этих оттенков."
   },
   "scoreMenu": {
     "dynamics": "Динамика",

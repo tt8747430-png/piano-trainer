@@ -387,6 +387,7 @@ const MARK_ROWS: readonly MarkRow[] = [
   flag('trillUpper', 'trupper'),
   flag('tupletNoNumber', 'tupnonum'),
   flag('dynamicEditorial', 'dyned'),
+  flag('dynamicWordsFirst', 'dynwf'),
   flag('dynamicLinked', 'dynlk'),
   flag('dynamicVoice', 'dynv'),
   flag('beamCentred', 'bmc'),

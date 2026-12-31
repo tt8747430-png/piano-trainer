@@ -1755,7 +1755,9 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
   const withDynamic = childrenOf(direction, 'direction-type').some((type) =>
     childOf(type, 'dynamics'),
   )
+  let dynamicRead = false
   for (const type of childrenOf(direction, 'direction-type')) {
+    if (childOf(type, 'dynamics')) dynamicRead = true
     const pieces = childrenOf(type, 'words')
     const inPieces = pieces.length > 1 && !namesTempo && !withDynamic && !dashes
     for (const child of type.children) {
@@ -1871,7 +1873,11 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           }
           if (withDynamic) {
             if (written === '(' || written === ')') read.mark({ dynamicEditorial: true })
-            else read.mark({ dynamicWords: written })
+            else
+              read.mark({
+                dynamicWords: written,
+                ...(dynamicRead ? {} : { dynamicWordsFirst: true }),
+              })
             break
           }
           const relative = relativeTempoOf(words)

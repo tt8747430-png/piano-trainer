@@ -274,12 +274,25 @@ export const QUALIFIER_TEXT: Readonly<Record<DynamicQualifier, string>> = {
 
 export const qualifiesAfter = (qualifier: DynamicQualifier): boolean => qualifier === 'possibile'
 
-export const qualifiedDynamic = (dynamic: Dynamic, qualifier?: DynamicQualifier): string =>
+const qualifiedDynamic = (dynamic: Dynamic, qualifier?: DynamicQualifier): string =>
   !qualifier
     ? dynamic
     : qualifiesAfter(qualifier)
       ? `${dynamic} ${QUALIFIER_TEXT[qualifier]}`
       : `${QUALIFIER_TEXT[qualifier]} ${dynamic}`
+
+export function dynamicText(
+  marks: Pick<NoteMarks, (typeof DYNAMIC_MARKS)[number]>,
+  [open, close]: readonly [string, string] = ['(', ')'],
+): string {
+  if (!marks.dynamic) return ''
+  const said = qualifiedDynamic(marks.dynamic, marks.dynamicQualifier)
+  const printed = marks.dynamicEditorial ? `${open}${said}${close}` : said
+  if (!marks.dynamicWords) return printed
+  return marks.dynamicWordsFirst
+    ? `${marks.dynamicWords} ${printed}`
+    : `${printed} ${marks.dynamicWords}`
+}
 
 export const TEMPO_QUALIFIERS = [
   'piu',
@@ -704,6 +717,7 @@ export interface NoteMarks extends FingerMarks {
   readonly dynamic?: Dynamic
   readonly dynamicQualifier?: DynamicQualifier
   readonly dynamicWords?: string
+  readonly dynamicWordsFirst?: true
   readonly expression?: Expression
   readonly tempoQualifier?: TempoQualifier
   readonly grace?: readonly GraceNote[]
@@ -763,6 +777,7 @@ export const DYNAMIC_MARKS = [
   'dynamic',
   'dynamicQualifier',
   'dynamicWords',
+  'dynamicWordsFirst',
   'dynamicEditorial',
   'dynamicLinked',
   'dynamicVoice',

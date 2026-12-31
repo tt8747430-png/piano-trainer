@@ -148,16 +148,8 @@ export {
 export type { Along } from './model/recorder'
 export { type RecorderProgressSource, useRecorder } from './use-recorder'
 export { tuneFrom } from './model/tune'
+export { markFits, markPlaced, marksForField, markTick, restForField } from './model/mark-place'
 export {
-  lineFits,
-  markFits,
-  markPlaced,
-  marksForField,
-  markTick,
-  restForField,
-} from './model/mark-place'
-export {
-  dynamicCode,
   HOLD_CODES,
   holdsCode,
   octaveCode,
@@ -281,3 +273,4 @@ export { useClefAt } from './model/use-clef-at'
 export { choosesThing, CHOSEN_MENU, PLACE_MENU, type MenuEntry } from './model/score-menu'
 
 export { useMarkName } from './model/use-mark-name'
+export { dynamicCode, dynamicsRefused } from './model/typed-dynamics'

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { keySymbol } from './key'
 import {
   parseTempoChange,
-  parseTypedDynamicLine,
   parseTypedKey,
   parseTypedTempo,
   typedTempoSaid,
@@ -149,36 +148,4 @@ describe('a key signature typed by its name', () => {
       expect(parseTypedKey(typed)).toBeNull()
     },
   )
-})
-
-describe('a dynamic line typed over notes', () => {
-  const plain = { peak: null, words: false, niente: [false] }
-  it.each([
-    ['p<f', { ...plain, hairpin: 'cresc', from: 'p', to: 'f' }],
-    ['decresc.', { ...plain, hairpin: 'dim', from: null, to: null, words: true }],
-    ['p cresc. f', { ...plain, hairpin: 'cresc', from: 'p', to: 'f', words: true }],
-    ['n<f', { ...plain, hairpin: 'cresc', from: null, to: 'f', niente: [true] }],
-    ['f > niente', { ...plain, hairpin: 'dim', from: 'f', to: null, niente: [true] }],
-    [
-      'p<f>p',
-      { hairpin: 'messa', from: 'p', peak: 'f', to: 'p', words: false, niente: [false, false] },
-    ],
-    [
-      'n<f>n',
-      { hairpin: 'messa', from: null, peak: 'f', to: null, words: false, niente: [true, true] },
-    ],
-    [
-      'f>n<f',
-      { hairpin: 'messaDown', from: 'f', peak: null, to: 'f', words: false, niente: [true, true] },
-    ],
-    [
-      'p<>',
-      { hairpin: 'messa', from: 'p', peak: null, to: null, words: false, niente: [false, false] },
-    ],
-    ['n>f', null],
-    ['p<mf<f', null],
-    ['x<f', null],
-  ])('reads %s', (typed, line) => {
-    expect(parseTypedDynamicLine(typed)).toEqual(line)
-  })
 })

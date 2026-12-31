@@ -63,7 +63,7 @@ import {
   type ChordLook,
   tremoloStrokes,
   unitNote,
-  qualifiedDynamic,
+  dynamicText,
   type PedalLevel,
   type SidePedal,
   type PedalEvent,
@@ -489,6 +489,11 @@ const harmText = (
 const TEMPO_LIFT = 6
 
 const regular = (text: string) => `<rend fontweight="normal">${text}</rend>`
+
+const UPRIGHT_BRACKETS = [
+  '<rend fontstyle="normal">(</rend>',
+  '<rend fontstyle="normal">)</rend>',
+] as const
 
 const words = (text: string | undefined, look: TextLook) =>
   text ? `${facedText(text, look)}\u00A0` : ''
@@ -1626,7 +1631,7 @@ class Writer {
 
   private dynamicIsNew(marks: NoteMarks, staff: StaffId, tick: Tick): boolean {
     if (marks.dynamicVoice) return true
-    const key = `${staff} ${tick} ${marks.dynamic} ${marks.dynamicQualifier ?? ''} ${marks.dynamicWords ?? ''}`
+    const key = `${staff} ${tick} ${dynamicText(marks)}`
     if (this.dynamics.has(key)) return false
     this.dynamics.add(key)
     return true
@@ -1661,7 +1666,7 @@ class Writer {
     const above = staff !== 'bass'
     if (marks.dynamic && this.dynamicIsNew(marks, staff, tick))
       controls.push(
-        `<dynam ${own('dynamic')}${marks.markSize ? ` type="size-${marks.markSize}"` : ''} staff="${n}" ${ref} place="${(layer.up && marks.dynamicVoice) || this.overWords(staff, this.index) ? 'above' : 'below'}">${marks.dynamicEditorial ? '(' : ''}${qualifiedDynamic(marks.dynamic, marks.dynamicQualifier)}${marks.dynamicEditorial ? ')' : ''}${marks.dynamicWords ? ` ${escapeXml(marks.dynamicWords)}` : ''}</dynam>`,
+        `<dynam ${own('dynamic')}${marks.markSize ? ` type="size-${marks.markSize}"` : ''} staff="${n}" ${ref} place="${(layer.up && marks.dynamicVoice) || this.overWords(staff, this.index) ? 'above' : 'below'}">${dynamicText(marks.dynamicWords ? { ...marks, dynamicWords: escapeXml(marks.dynamicWords) } : marks, UPRIGHT_BRACKETS)}</dynam>`,
       )
     const glyph = marks.expression && expressionGlyph(marks.expression)
     if (glyph)

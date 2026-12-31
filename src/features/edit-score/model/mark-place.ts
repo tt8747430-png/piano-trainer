@@ -3,7 +3,6 @@ import { chosenNotes } from './chosen'
 import { chosenRest, takesMark } from './mark-on'
 import type { MarkChoice, RestSign } from './marks'
 import { notesOf } from './notes'
-import { selectionSpan } from './caret-moves'
 import { type EditorAction, type EditorState } from './state'
 import type { NoteMarks, Tick } from '@piano/music'
 
@@ -55,30 +54,9 @@ const WORD_ACTIONS: ReadonlySet<EditorAction['type']> = new Set([
 
 export function markPlaced(state: EditorState, action?: EditorAction): EditorAction | null {
   if (action?.type === 'mark' && takesMark(state, action.mark)) return null
+  if (action?.type === 'dynamics' && restForField(state, 'dynamic')) return null
   if (action && WORD_ACTIONS.has(action.type) && chosenRest(state, 'words')) return null
   const at = markTick(state)
   if (at === null || state.layer === 'chords' || at === state.caret) return null
   return { type: 'place', tick: at, layer: state.layer }
-}
-
-function lineSpanOf(state: EditorState): { readonly from: Tick; readonly to: Tick } {
-  if (state.selection) return selectionSpan(state.selection)
-  const bar = barAt(state.draft, state.caret)
-  return { from: state.caret, to: bar.start + bar.bar.ticks }
-}
-
-export const lineFits = (state: EditorState): boolean =>
-  (state.selection ? lineEnds(state) : markTick(state)) !== null
-
-export function lineEnds(state: EditorState): { readonly first: Tick; readonly last: Tick } | null {
-  if (state.layer === 'chords') return null
-  const { from, to } = lineSpanOf(state)
-  const notes = notesOf(state.draft, state.layer)
-  const onsets = notes.map((n) => n.startTick).filter((at) => at >= from && at < to)
-  if (onsets.length === 0) return null
-  const first = Math.min(...onsets)
-  const last = Math.max(...onsets)
-  if (last > first) return { first, last }
-  const next = notes.find((n) => n.startTick > first)?.startTick
-  return { first, last: next ?? first }
 }

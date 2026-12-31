@@ -62,8 +62,37 @@ describe('alignDynamicsLines', () => {
         cresc,
     )
     alignDynamicsLines(behindP)
-    expect(start(behindP)).toBe(736)
-    expect(behindP.querySelector('#cresc')?.getAttribute('transform')).toBeNull()
+    expect(behindP.querySelector('#cresc')?.getAttribute('transform')).toBe('translate(336, -419)')
+    expect(start(behindP)).toBeGreaterThan(1700)
+  })
+
+  it('leaves the word under a hairpin too short to stand behind it', () => {
+    const svg = page(
+      `<g class="dynam"><use xlink:href="#E520" transform="translate(400, 2181) scale(0.72, 0.72)"/></g>` +
+        `<g class="hairpin" id="h"><polyline points="1600,2200 400,2100 1600,2000"/></g>` +
+        `<g class="dir" id="molto"><text x="400" y="2600" font-size="0px"><tspan font-size="400px">molto</tspan></text></g>`,
+    )
+    alignDynamicsLines(svg)
+    expect(svg.querySelector('#molto')?.getAttribute('transform')).toBeNull()
+  })
+
+  it('starts a hairpin after the words beside a dynamic', () => {
+    const svg = page(
+      `<g class="dynam"><text x="700" y="2181" text-anchor="middle"><tspan font-size="720px">p</tspan>\n            <tspan font-size="400px"> dolce</tspan></text></g>` +
+        `<g class="hairpin" id="h"><polyline points="4000,2200 600,2100 4000,2000"/></g>`,
+    )
+    alignDynamicsLines(svg)
+    const from = Number(svg.querySelector('#h polyline')?.getAttribute('points')?.split(/[ ,]/)[2])
+    expect(from).toBeGreaterThan(1100)
+    expect(from).toBeLessThan(1650)
+  })
+
+  it('closes a bracket right after the letter in it', () => {
+    const svg = page(
+      `<g class="dynam"><text x="700" y="2181"><tspan font-size="400px">(</tspan><tspan><tspan font-size="720px" letter-spacing="90px">f</tspan></tspan><tspan font-size="400px">)</tspan></text></g>`,
+    )
+    alignDynamicsLines(svg)
+    expect(svg.querySelector('[letter-spacing]')).toBeNull()
   })
 
   it('keeps a hairpin clear of the letters it runs into, at either end', () => {

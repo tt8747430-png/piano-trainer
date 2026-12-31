@@ -19,7 +19,7 @@ import type {
   TempoWord,
   NoteVoice,
   Crossing,
-  TypedDynamicLine,
+  TypedDynamics,
   TextRun,
   EndingMarks,
   FingerLook,
@@ -405,7 +405,7 @@ export type EditorAction =
       readonly joins?: boolean
     }
   | { readonly type: 'line'; readonly line: Line; readonly turnsOn?: boolean }
-  | { readonly type: 'dynamicLine'; readonly line: TypedDynamicLine }
+  | { readonly type: 'dynamics'; readonly typed: TypedDynamics | null }
   | { readonly type: 'syllable'; readonly verse: number; readonly text: string }
   | { readonly type: 'verseText'; readonly verse: number; readonly text: string }
   | { readonly type: 'tie' }

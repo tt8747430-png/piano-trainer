@@ -1530,11 +1530,15 @@ class PartWriter {
     }
     const bracketed = (sign: '(' | ')') =>
       marks.dynamicEditorial ? tag('direction-type', {}, text('words', sign)) : ''
+    const ownWords = marks.dynamicWords
+      ? tag('direction-type', {}, text('words', marks.dynamicWords, { 'font-style': 'italic' }))
+      : ''
     if (marks.dynamic)
       out.push(
         tag(
           'direction',
           { placement: 'below' },
+          marks.dynamicWordsFirst ? ownWords : '',
           bracketed('('),
           tag(
             'direction-type',
@@ -1542,15 +1546,7 @@ class PartWriter {
             tag('dynamics', shown('dynamic'), dynamicsOf(marks.dynamic, marks.dynamicQualifier)),
           ),
           bracketed(')'),
-          ...(marks.dynamicWords
-            ? [
-                tag(
-                  'direction-type',
-                  {},
-                  text('words', marks.dynamicWords, { 'font-style': 'italic' }),
-                ),
-              ]
-            : []),
+          marks.dynamicWordsFirst ? '' : ownWords,
           place,
         ),
       )

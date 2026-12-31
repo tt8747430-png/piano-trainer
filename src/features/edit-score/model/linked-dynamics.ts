@@ -7,6 +7,7 @@ interface DynamicParts {
   readonly dynamic?: NoteMarks['dynamic']
   readonly dynamicQualifier?: NoteMarks['dynamicQualifier']
   readonly dynamicWords?: NoteMarks['dynamicWords']
+  readonly dynamicWordsFirst?: NoteMarks['dynamicWordsFirst']
   readonly dynamicEditorial?: NoteMarks['dynamicEditorial']
 }
 
@@ -14,6 +15,7 @@ const dynamicOf = (marks: NoteMarks | undefined): DynamicParts => ({
   ...(marks?.dynamic !== undefined && { dynamic: marks.dynamic }),
   ...(marks?.dynamicQualifier !== undefined && { dynamicQualifier: marks.dynamicQualifier }),
   ...(marks?.dynamicWords !== undefined && { dynamicWords: marks.dynamicWords }),
+  ...(marks?.dynamicWordsFirst && { dynamicWordsFirst: marks.dynamicWordsFirst }),
   ...(marks?.dynamicEditorial && { dynamicEditorial: marks.dynamicEditorial }),
 })
 
@@ -21,6 +23,7 @@ const sameDynamic = (a: DynamicParts, b: DynamicParts): boolean =>
   a.dynamic === b.dynamic &&
   a.dynamicQualifier === b.dynamicQualifier &&
   a.dynamicWords === b.dynamicWords &&
+  a.dynamicWordsFirst === b.dynamicWordsFirst &&
   a.dynamicEditorial === b.dynamicEditorial
 
 function linkedDynamics(notes: readonly DraftNote[]): Map<Tick, DynamicParts> {
@@ -38,6 +41,7 @@ function given(n: DraftNote, parts: DynamicParts): DraftNote {
     dynamic: _d,
     dynamicQualifier: _q,
     dynamicWords: _w,
+    dynamicWordsFirst: _f,
     dynamicEditorial: _e,
     ...rest
   } = n.marks ?? {}

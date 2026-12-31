@@ -9,14 +9,12 @@ import {
   type Key,
 } from './key'
 import {
-  DYNAMICS,
   expressionsIn,
   expressionWords,
   isRelativeTempo,
   TEMPO_QUALIFIER_TEXT,
   TEMPO_QUALIFIERS,
   tempoQualifiesAfter,
-  type Dynamic,
   type Expression,
   type TempoQualifier,
 } from './marks'
@@ -191,50 +189,6 @@ export function parseTempoChange(typed: string): TypedTempoChange | null {
     if (qualified && isRelativeTempo(qualified)) return { expression: qualified, qualifier }
   }
   return null
-}
-
-type TypedHairpin = 'cresc' | 'dim' | 'messa' | 'messaDown'
-
-export interface TypedDynamicLine {
-  readonly from: Dynamic | null
-  readonly hairpin: TypedHairpin
-  readonly peak: Dynamic | null
-  readonly to: Dynamic | null
-  readonly words: boolean
-  readonly niente: readonly boolean[]
-}
-
-const DYNAMIC_LINE =
-  /^(?<from>[a-z]*?)\s*(?<opens><|>|cresc(?:\.|endo)?|dim(?:\.|inuendo)?|decresc(?:\.|endo)?)\s*(?:(?<peak>[a-z]*)\s*(?<turns>[<>])\s*)?(?<to>[a-z]*)$/
-
-const NIENTE: readonly string[] = ['n', 'niente']
-
-export function parseTypedDynamicLine(typed: string): TypedDynamicLine | null {
-  const found = DYNAMIC_LINE.exec(typed.trim().toLowerCase())
-  if (!found?.groups) return null
-  const { from = '', opens = '', peak = '', turns, to = '' } = found.groups
-  const words = /^[a-z]/.test(opens)
-  const grows = opens === '<' || opens.startsWith('cresc')
-  if (turns !== undefined && (words || turns === opens)) return null
-  const levels = turns === undefined ? [from, to] : [from, peak, to]
-  const tips = levels.slice(1).map((_, at) => ((at === 0) === grows ? at : at + 1))
-  const vanishes = (at: number) => NIENTE.includes(levels[at] ?? '')
-  const known = levels.every(
-    (level, at) =>
-      level === '' ||
-      DYNAMICS.some((each) => each === level) ||
-      (vanishes(at) && tips.includes(at)),
-  )
-  if (!known) return null
-  const dynamic = (text: string) => DYNAMICS.find((each) => each === text) ?? null
-  return {
-    from: dynamic(from),
-    hairpin: turns === undefined ? (grows ? 'cresc' : 'dim') : grows ? 'messa' : 'messaDown',
-    peak: dynamic(peak),
-    to: dynamic(to),
-    words,
-    niente: tips.map(vanishes),
-  }
 }
 
 interface TypedTime {
