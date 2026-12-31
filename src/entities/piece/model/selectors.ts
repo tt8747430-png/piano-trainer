@@ -94,12 +94,12 @@ function catalog(): Catalog {
     const piece = read(id, (body) => parseCollectionPiece(id, body))
     if (piece) index.set(id, piece)
   }
-  const madeIds = [...new Set([...bundled.ids('piece'), ...kept.ids('piece')])].filter(
+  const addedIds = [...new Set([...bundled.ids('piece'), ...kept.ids('piece')])].filter(
     (id) => !plannedPieceIds.has(id),
   )
-  const parseMade = parseCollectionSongIn(new Set(songPlans.map((plan) => plan.id)))
-  const made = madeIds.flatMap((id): CollectionSong[] => {
-    const song = read(id, (body) => parseMade(id, body))
+  const parseAdded = parseCollectionSongIn(new Set(songPlans.map((plan) => plan.id)))
+  const added = addedIds.flatMap((id): CollectionSong[] => {
+    const song = read(id, (body) => parseAdded(id, body))
     return song ? [song] : []
   })
   const resolve = ({ id, name, look, entries }: SongCollectionPlan): SongCollectionSource => ({
@@ -114,7 +114,7 @@ function catalog(): Catalog {
   })
   for (const plan of plans)
     for (const entry of plan.entries) if (typeof entry !== 'string') index.set(entry.id, entry)
-  for (const song of made) index.set(song.id, song)
+  for (const song of added) index.set(song.id, song)
   const plannedSongCollections = songPlans.map(resolve)
   built = {
     revision: kept.revision,
@@ -124,10 +124,10 @@ function catalog(): Catalog {
     entries: [...index.values()],
     plannedSongCollections,
     songCollections: plannedSongCollections.map((collection) => {
-      const added = made.filter((song) => song.collection === collection.id)
-      return added.length === 0
+      const itsAdded = added.filter((song) => song.collection === collection.id)
+      return itsAdded.length === 0
         ? collection
-        : { ...collection, entries: [...collection.entries, ...added] }
+        : { ...collection, entries: [...collection.entries, ...itsAdded] }
     }),
     otherCollections: plans.filter((plan) => plan.studies === true).map(resolve),
   }

@@ -8,10 +8,13 @@ it('takes your edit away, and Undo brings it back with the music it was made on'
     storage: createMemoryStorage(),
     otherTabs: new EventTarget(),
   })
-  const edit = { versions: { house: { set: { leadSheet: true } } }, versionsMadeOn: { house: {} } }
+  const edit = {
+    versions: { house: { set: { leadSheet: true } } },
+    versionBasePrints: { house: {} },
+  }
   store.setState(edit)
   const undo = resetVersion(store, 'house')
-  expect(store.getState()).toMatchObject({ versions: {}, versionsMadeOn: {} })
+  expect(store.getState()).toMatchObject({ versions: {}, versionBasePrints: {} })
   expect(Object.keys(store.getState().versions)).toEqual([])
   undo?.()
   expect(store.getState()).toMatchObject(edit)

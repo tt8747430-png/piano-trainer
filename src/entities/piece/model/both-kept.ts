@@ -53,15 +53,15 @@ function lostEdit(id: string, sides: Sides): PieceEdit | null {
   const lost = lostSide(editOf, sides)
   const changes = lost && changesOf(editOf(lost))
   if (!lost || !changes) return null
-  const madeOn = musicPrintsOf(bodyOf(lost.versionsMadeOn)[id])
+  const basePrints = musicPrintsOf(bodyOf(lost.versionBasePrints)[id])
   const source = selectVersionSource({ songs: [] }, id, 'original')
-  const edit = editsOnMusic({ changes, ...(madeOn ? { madeOn } : {}) }, source)
+  const edit = editsOnMusic({ changes, ...(basePrints ? { basePrints } : {}) }, source)
   const music = source && selectVersion({ versions: { [id]: edit.changes } }, id)
   return music ? { ...edit, changes: versionChanges(source, music) } : edit
 }
 
-const onPrints = ({ changes, madeOn }: PieceEdit, prints: MusicPrints | null): MusicChanges =>
-  madeOn && prints ? changesRenumbered(changes, madeOn, prints) : changes
+const onPrints = ({ changes, basePrints }: PieceEdit, prints: MusicPrints | null): MusicChanges =>
+  basePrints && prints ? changesRenumbered(changes, basePrints, prints) : changes
 
 interface Versions {
   readonly list: readonly Body[]
@@ -133,13 +133,13 @@ export function bothKept(sides: Sides, name: string): { data: Body; kept: number
     const music = lostMusic(id, sides)
     const edit: PieceEdit | null = music ? { changes: music } : lostEdit(id, sides)
     const was = bodyOf(songVersions[id])
-    const madeOn = bodyOf(was.madeOn)
+    const basePrints = bodyOf(was.basePrints)
     if (edit) kept += 1
     const versions = edit
       ? added(together, {
           name,
           params: {},
-          changes: onPrints(edit, musicPrintsOf(madeOn.original)),
+          changes: onPrints(edit, musicPrintsOf(basePrints.original)),
         })
       : together
     if (sameValue(versions, versionsOf(songVersions[id]))) continue
@@ -148,7 +148,9 @@ export function bothKept(sides: Sides, name: string): { data: Body; kept: number
       names: {},
       ...was,
       ...versions,
-      ...(edit?.madeOn && !madeOn.original ? { madeOn: { ...madeOn, original: edit.madeOn } } : {}),
+      ...(edit?.basePrints && !basePrints.original
+        ? { basePrints: { ...basePrints, original: edit.basePrints } }
+        : {}),
     }
   }
   return kept === 0 && sameValue(songVersions, bodyOf(merged.songVersions))

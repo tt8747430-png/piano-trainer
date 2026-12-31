@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { keepContent } from '@/shared/api/content'
 import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
+import { isRecord } from '@/shared/lib'
 import {
   allCollections,
   collectionPieces,
@@ -54,6 +56,28 @@ describe('the song collections', () => {
     })
     expect(entryById('psalm')).toBe(listing)
     expect(pieceById('psalm')).toBeUndefined()
+  })
+
+  it('hold a song added to one of them in that one only', () => {
+    const house = SNAPSHOT_FIXTURE.find((row) => row.kind === 'piece' && row.id === 'house')
+    keepContent([
+      {
+        kind: 'piece',
+        id: 'carol',
+        version: '1',
+        body: {
+          ...(isRecord(house?.body) ? house.body : {}),
+          id: 'carol',
+          title: 'A carol',
+          collection: 'first-songs',
+        },
+      },
+    ])
+    const holding = songCollections().filter(({ entries }) =>
+      entries.some(({ id }) => id === 'carol'),
+    )
+    keepContent([])
+    expect(holding.map(({ id }) => id)).toStrictEqual(['first-songs'])
   })
 
   it('know a song collection by its id and a method book by its field', () => {

@@ -12,7 +12,7 @@ export {
   type SongPlace,
 } from './model/types'
 export {
-  madeCollectionId,
+  folderId,
   type Collection,
   type CollectionId,
   type CollectionKind,

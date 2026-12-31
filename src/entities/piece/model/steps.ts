@@ -16,6 +16,7 @@ import { offsetsPerRecording } from './recordings-step'
 import { chordSheetsBecomeSongs } from './chord-sheets-step'
 import { movesUnified } from './moves-step'
 import { bandsPlayThePiano } from './band-sound-step'
+import { basePrintsNamed } from './base-prints-step'
 import { layoutsDoubled, ticksDoubled } from './ticks-doubled'
 import { layoutWordsOfMusic, newLayoutInBarsAndSystems } from './layout-words-step'
 
@@ -338,6 +339,7 @@ export const PIECES_STEPS = {
   47: unchangedSave,
   48: bandsPlayThePiano,
   49: withoutFields('nextSong'),
+  50: basePrintsNamed,
 } as const
 
 export const HISTORY_STEPS = {

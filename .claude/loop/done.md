@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [asks-c42] The "made" names go: playlist ids and what a version was made on (18 Dec 12:50)
 - [x] [asks-c29] No black band over the keys when no names stand there (26 Dec 13:01)
 - [x] [asks-c24] Layout and Audio fold the same way as every group (27 Dec 20:09, 29 Dec 23:28)
 - [x] [asks-b58] The lesson editor's grey tools say why; the unpinned ribbon looked at (30 Dec 00:16)

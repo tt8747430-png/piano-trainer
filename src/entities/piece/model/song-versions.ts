@@ -21,7 +21,7 @@ export interface SongVersions {
   readonly opens: string
   readonly next: number
   readonly names: Readonly<Record<string, string>>
-  readonly madeOn?: Readonly<Record<string, MusicPrints>>
+  readonly basePrints?: Readonly<Record<string, MusicPrints>>
 }
 
 export const VERSION_NAME_MAX = 60
@@ -116,11 +116,11 @@ export function songVersionsOf(value: unknown, readChanges: ChangesReader): Song
     }
   }
   if (list.length === 0 && opens === 'original' && Object.keys(names).length === 0) return null
-  const madeOn: Record<string, MusicPrints> = {}
-  if (isRecord(value.madeOn)) {
-    for (const [base, prints] of Object.entries(value.madeOn)) {
+  const basePrints: Record<string, MusicPrints> = {}
+  if (isRecord(value.basePrints)) {
+    for (const [base, prints] of Object.entries(value.basePrints)) {
       const read = musicPrintsOf(prints)
-      if (isBase(base) && read) madeOn[base] = read
+      if (isBase(base) && read) basePrints[base] = read
     }
   }
   return {
@@ -128,7 +128,7 @@ export function songVersionsOf(value: unknown, readChanges: ChangesReader): Song
     opens,
     next: Math.max(next, past),
     names,
-    ...(Object.keys(madeOn).length > 0 ? { madeOn } : {}),
+    ...(Object.keys(basePrints).length > 0 ? { basePrints } : {}),
   }
 }
 

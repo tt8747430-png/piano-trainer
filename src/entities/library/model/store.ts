@@ -9,7 +9,7 @@ import {
   unionById,
   type SavingOptions,
 } from '@/shared/lib'
-import { isMadeCollectionId, readCollection, type CollectionId } from './collection'
+import { isFolderId, readCollection, type CollectionId } from './collection'
 import { LIBRARY_STEPS } from './steps'
 import {
   playlistName,
@@ -123,7 +123,7 @@ function mergeLibrary(recovered: LibraryState, current: LibraryState): LibrarySt
 }
 
 const isShelfId = (value: unknown): value is CollectionId =>
-  isMadeCollectionId(value) || isSongCollectionId(value)
+  isFolderId(value) || isSongCollectionId(value)
 const isPicture = isOneOf(COVER_PICTURES)
 const isPaint = isOneOf(COVER_PAINTS)
 const isSort = isOneOf(LIBRARY_SORTS)

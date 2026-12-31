@@ -40,12 +40,12 @@ import type { MusicChanges, MusicPrints, PieceId } from './types'
 import { changesOf, musicPrintsOf } from './music-changes'
 
 export const PIECES_STORAGE_KEY = 'pt-pieces'
-export const PIECES_VERSION = 50
+export const PIECES_VERSION = 51
 const CHORD_SHEETS_TAKEN_AT = 45
 
 export interface PiecesState {
   readonly versions: Readonly<Record<PieceId, MusicChanges>>
-  readonly versionsMadeOn?: Readonly<Record<PieceId, MusicPrints>>
+  readonly versionBasePrints?: Readonly<Record<PieceId, MusicPrints>>
   readonly songs: readonly PersonalSong[]
   readonly annotations: Readonly<Record<string, readonly Annotation[]>>
   readonly recordingOffsets: Readonly<Record<string, Readonly<Record<string, number>>>>
@@ -110,16 +110,16 @@ function mergePieces(recovered: PiecesState, current: PiecesState): PiecesState 
   const newLayout = current.newLayout ?? recovered.newLayout
   const liveTempo = together(recovered.liveTempo, current.liveTempo)
   const comments = together(recovered.comments, current.comments)
-  const versionsMadeOn = Object.fromEntries(
+  const versionBasePrints = Object.fromEntries(
     Object.keys({ ...recovered.versions, ...current.versions }).flatMap((id) => {
       const from = Object.hasOwn(current.versions, id) ? current : recovered
-      const prints = from.versionsMadeOn?.[id]
+      const prints = from.versionBasePrints?.[id]
       return prints ? [[id, prints]] : []
     }),
   )
   return {
     versions: { ...recovered.versions, ...current.versions },
-    ...(Object.keys(versionsMadeOn).length > 0 ? { versionsMadeOn } : {}),
+    ...(Object.keys(versionBasePrints).length > 0 ? { versionBasePrints } : {}),
     songs: [...current.songs, ...added],
     annotations: { ...recovered.annotations, ...current.annotations },
     recordingOffsets: { ...recovered.recordingOffsets, ...current.recordingOffsets },
@@ -334,15 +334,15 @@ function sanitize(persisted: unknown, current: PiecesState, setAside: SetAside):
     }),
   )
   const read = chordTracksOf(saved.chordTracks, tracks)
-  const versionsMadeOn: Record<PieceId, MusicPrints> = {}
-  if (isRecord(saved.versionsMadeOn))
-    for (const [id, value] of Object.entries(saved.versionsMadeOn)) {
+  const versionBasePrints: Record<PieceId, MusicPrints> = {}
+  if (isRecord(saved.versionBasePrints))
+    for (const [id, value] of Object.entries(saved.versionBasePrints)) {
       const prints = Object.hasOwn(versions, id) ? musicPrintsOf(value) : null
-      if (prints) versionsMadeOn[id] = same(prints, current.versionsMadeOn?.[id])
+      if (prints) versionBasePrints[id] = same(prints, current.versionBasePrints?.[id])
     }
   return {
     versions,
-    ...(Object.keys(versionsMadeOn).length > 0 ? { versionsMadeOn } : {}),
+    ...(Object.keys(versionBasePrints).length > 0 ? { versionBasePrints } : {}),
     songs,
     annotations,
     recordingOffsets,

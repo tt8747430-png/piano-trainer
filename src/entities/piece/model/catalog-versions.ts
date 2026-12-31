@@ -12,7 +12,7 @@ interface Move {
   readonly after: MusicPrints
 }
 
-const sameMadeOn = (
+const sameBasePrints = (
   was: Readonly<Record<string, MusicPrints>>,
   now: Readonly<Record<string, MusicPrints>>,
 ): boolean =>
@@ -28,18 +28,18 @@ export function versionsOnMusic(
   const bases = new Set(
     versions.list.flatMap((version) => (version.changes ? [baseOfVersion(version.id)] : [])),
   )
-  const was = versions.madeOn ?? {}
-  const madeOn: Record<string, MusicPrints> = {}
+  const was = versions.basePrints ?? {}
+  const basePrints: Record<string, MusicPrints> = {}
   const moves = new Map<string, Move>()
   for (const base of bases) {
     const before = Object.hasOwn(was, base) ? was[base] : undefined
     const music = sourceOf(base)
     const after = music && musicPrints(music)
-    if (after) madeOn[base] = after
-    else if (before) madeOn[base] = before
+    if (after) basePrints[base] = after
+    else if (before) basePrints[base] = before
     if (before && after && !samePrints(before, after)) moves.set(base, { before, after })
   }
-  if (moves.size === 0 && sameMadeOn(was, madeOn)) return versions
+  if (moves.size === 0 && sameBasePrints(was, basePrints)) return versions
   const list =
     moves.size === 0
       ? versions.list
@@ -49,39 +49,39 @@ export function versionsOnMusic(
             ? { ...version, changes: changesRenumbered(version.changes, move.before, move.after) }
             : version
         })
-  const { madeOn: _madeOn, ...rest } = versions
-  return { ...rest, list, ...(Object.keys(madeOn).length > 0 ? { madeOn } : {}) }
+  const { basePrints: _basePrints, ...rest } = versions
+  return { ...rest, list, ...(Object.keys(basePrints).length > 0 ? { basePrints } : {}) }
 }
 
 export interface PieceEdit {
   readonly changes: MusicChanges
-  readonly madeOn?: MusicPrints
+  readonly basePrints?: MusicPrints
 }
 
 export function editsOnMusic(edit: PieceEdit, music: PieceMusic | undefined): PieceEdit {
   if (!music) return edit
   const now = musicPrints(music)
-  if (!edit.madeOn) return { changes: edit.changes, madeOn: now }
-  if (samePrints(edit.madeOn, now)) return edit
-  return { changes: changesRenumbered(edit.changes, edit.madeOn, now), madeOn: now }
+  if (!edit.basePrints) return { changes: edit.changes, basePrints: now }
+  if (samePrints(edit.basePrints, now)) return edit
+  return { changes: changesRenumbered(edit.changes, edit.basePrints, now), basePrints: now }
 }
 
-type CatalogEdits = Pick<PiecesState, 'versions' | 'versionsMadeOn'>
+type CatalogEdits = Pick<PiecesState, 'versions' | 'versionBasePrints'>
 
 function catalogEditsOnMusic(state: CatalogEdits & Pick<PiecesState, 'songs'>): CatalogEdits {
-  const was = state.versionsMadeOn ?? {}
+  const was = state.versionBasePrints ?? {}
   const versions: Record<string, MusicChanges> = {}
-  const versionsMadeOn: Record<string, MusicPrints> = {}
+  const versionBasePrints: Record<string, MusicPrints> = {}
   let moved = Object.keys(was).some((id) => !Object.hasOwn(state.versions, id))
   for (const [id, changes] of Object.entries(state.versions)) {
-    const madeOn = Object.hasOwn(was, id) ? was[id] : undefined
-    const edit = { changes, ...(madeOn ? { madeOn } : {}) }
+    const basePrints = Object.hasOwn(was, id) ? was[id] : undefined
+    const edit = { changes, ...(basePrints ? { basePrints } : {}) }
     const now = editsOnMusic(edit, selectVersionSource(state, id, 'original'))
     if (now !== edit) moved = true
     versions[id] = now.changes
-    if (now.madeOn) versionsMadeOn[id] = now.madeOn
+    if (now.basePrints) versionBasePrints[id] = now.basePrints
   }
-  return moved ? { versions, versionsMadeOn } : state
+  return moved ? { versions, versionBasePrints } : state
 }
 
 function catalogVersionsOnMusic(

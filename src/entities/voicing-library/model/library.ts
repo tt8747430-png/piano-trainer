@@ -1,7 +1,7 @@
 import { freshNumber } from '@/shared/lib'
 import {
   collectionHolding,
-  madeCollectionId,
+  folderId,
   itemsMoved,
   type CollectionId,
   type SavedCollection,
@@ -115,7 +115,7 @@ export function withCollection(
   const found = collectionNamed(library, kept)
   if (found) return { library: filed(library, ids, found.id), id: found.id }
   const made: VoicingCollection = {
-    id: madeCollectionId(freshNumber()),
+    id: folderId(freshNumber()),
     kind: 'voicings',
     name: kept,
     parent: null,

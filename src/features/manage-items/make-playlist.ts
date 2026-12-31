@@ -4,7 +4,7 @@ import {
   DEFAULT_PLAYLIST_LOOK,
   playlistName,
   MOST_PLAYLISTS,
-  madeCollectionId,
+  folderId,
   type CollectionId,
   type LibraryCatalog,
   type LibraryStore,
@@ -28,7 +28,7 @@ export function makePlaylist(
       0,
     )
   if (!kept || held >= MOST_PLAYLISTS) return null
-  const id = madeCollectionId(freshNumber())
+  const id = folderId(freshNumber())
   edit.editLibrary(store, catalog, (layout) =>
     edit.addPlaylist(layout, { id, name: kept, look, parent, items: [] }, songs),
   )

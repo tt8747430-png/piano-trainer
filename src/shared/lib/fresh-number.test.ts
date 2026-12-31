@@ -5,13 +5,13 @@ import { mergeDocuments } from './sync/merge'
 const NEVER_SYNCED = { id: 'state', data: {}, updatedAt: '', deleted: false }
 
 it('lets what two devices made apart both survive the merge', () => {
-  const madeOn = (title: string) => ({
+  const documentFrom = (title: string) => ({
     id: 'state',
     data: { songs: [{ id: `song-${freshNumber()}`, title }] },
     updatedAt: '2026-12-29T10:00:00.000Z',
     deleted: false,
   })
-  const { data } = mergeDocuments(madeOn('Phone'), madeOn('Laptop'), NEVER_SYNCED)
+  const { data } = mergeDocuments(documentFrom('Phone'), documentFrom('Laptop'), NEVER_SYNCED)
   expect(data.songs).toMatchObject([{ title: 'Phone' }, { title: 'Laptop' }])
 })
 

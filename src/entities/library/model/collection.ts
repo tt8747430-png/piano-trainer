@@ -12,7 +12,7 @@ const COLLECTION_KINDS = [
 export type CollectionKind = (typeof COLLECTION_KINDS)[number]
 
 export type CollectionId = string
-export type MadeCollectionId = `folder-${number}`
+export type FolderId = `folder-${number}`
 
 export interface Collection<K extends CollectionKind = CollectionKind> {
   readonly id: CollectionId
@@ -32,12 +32,12 @@ export interface SavedCollection<K extends CollectionKind = CollectionKind> {
   readonly items: readonly string[]
 }
 
-const MADE_COLLECTION_ID = /^folder-[1-9]\d*$/
+const FOLDER_ID = /^folder-[1-9]\d*$/
 
-export const isMadeCollectionId = (value: unknown): value is MadeCollectionId =>
-  typeof value === 'string' && MADE_COLLECTION_ID.test(value)
+export const isFolderId = (value: unknown): value is FolderId =>
+  typeof value === 'string' && FOLDER_ID.test(value)
 
-export const madeCollectionId = (number: number): MadeCollectionId => `folder-${number}`
+export const folderId = (number: number): FolderId => `folder-${number}`
 
 export interface CollectionRules {
   readonly name: (value: unknown) => string | null
@@ -52,7 +52,7 @@ export function readCollection<K extends CollectionKind>(
   rules: CollectionRules,
   taken: Set<string>,
 ): SavedCollection<K> | null {
-  if (!isRecord(saved) || saved.kind !== kind || !isMadeCollectionId(saved.id)) return null
+  if (!isRecord(saved) || saved.kind !== kind || !isFolderId(saved.id)) return null
   const name = rules.name(saved.name)
   if (name === null) return null
   const parent = rules.isParent?.(saved.parent) && saved.parent !== saved.id ? saved.parent : null

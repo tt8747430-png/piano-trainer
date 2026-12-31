@@ -1,6 +1,6 @@
 import { renameSong } from '@/entities/piece/@x/library'
 import { isRecord, unchangedSave, withoutFields } from '@/shared/lib'
-import { isMadeCollectionId } from './collection'
+import { isFolderId } from './collection'
 
 const SETLIST_ID = /^set-([1-9]\d*)$/
 
@@ -98,8 +98,7 @@ export function personalSongIds(saved: unknown): unknown {
 function recordOfFolder(folder: unknown): unknown {
   if (!isRecord(folder)) return folder
   const { name, picture, paint, songs, ...rest } = folder
-  if (!isMadeCollectionId(folder.id))
-    return { id: folder.id, parent: folder.parent ?? null, items: songs }
+  if (!isFolderId(folder.id)) return { id: folder.id, parent: folder.parent ?? null, items: songs }
   return {
     ...rest,
     kind: 'songs',
@@ -127,10 +126,10 @@ export function foldersBecomeCollections(saved: unknown): unknown {
   return {
     ...rest,
     collections: list
-      .filter((folder: unknown) => isRecord(folder) && isMadeCollectionId(folder.id))
+      .filter((folder: unknown) => isRecord(folder) && isFolderId(folder.id))
       .map(recordOfFolder),
     placements: list
-      .filter((folder: unknown) => isRecord(folder) && !isMadeCollectionId(folder.id))
+      .filter((folder: unknown) => isRecord(folder) && !isFolderId(folder.id))
       .map(recordOfFolder),
     folderOrder: ids,
     ...(archive === undefined ? {} : { archive: mapped(archive, archivedRecords) }),
