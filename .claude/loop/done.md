@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [asks-b3] Report, Move, Share and Published versions compared field by field (28 Dec 14:49)
 - [x] [asks-b27] Pickers and menus: hung centred on their control, lists as wide as the control needs, text on the control's edge (28 Dec 15:11)
 - [x] [asks-b49] The Piano keys popover shrinks when a setting goes (28 Dec 19:10)
 - [x] [asks-b59] One look for chosen in the editor, and the rule in piano-ui and the spec says which (30 Dec 00:16)
@@ -1747,3 +1748,5 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [asks-c21] Palette rows without blank white cells; names on where signs look alike (26 Dec 11:47) → done 2026-12-31. Names stay a choice (Dorico shows its barlines without names too); each key names itself on hover.
 - [x] [asks-a53] Find which page "this page and skeletons" meant (26 Dec 17:03) — it was the public song page on a phone (both pictures found in the transcript); checked 2026-12-31: the skeleton stands where the page will, and the score is the real engraver
 - [x] [asks-b10] Tempo steps and Stepper: one part with a big step (28 Dec 14:49) — decided 2026-12-31: kept apart, the tempo is the main value of its popover and steps by 1 and 10; the typed number is one shared hook
+- [x] [asks-b8] WrittenMusic and SongPreview are both a score with Play: one part; the preview without the page's own title (28 Dec 14:49, 19:10) — checked 2026-12-31: SongPreview is PlayableScore (the Player's score) with the facts and Play above it; WrittenMusic is a passage in text whose bars and notes are pressed. Each has its job in the design-system spec. The score keeps its printed title, as in the Player; no message of the owner asks to drop it
+- [x] [asks-b1] FavouriteButton, SettingsList and the inner PhonePage: fold in or rename; the empty tool-page folder (28 Dec 02:16, 19:10) — 2026-12-31: FavouriteButton stays (heart colour, rest in a row, two names in one place); SettingsList is the phone's settings menu; the score's inner PhonePage is PhonePaper; empty folders gone

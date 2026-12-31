@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: The owner's big ask of 2026-12-30, 23:02 (verbatim below)
-- Reached: asks-b59 done, chosen has three looks and a check; next asks-b49
+- Reached: asks-b49, b27, b10 done; next asks-b8, WrittenMusic beside SongPreview
 - Checklist: Recover, space, polish the whole app
-- Steps: Recover every forgotten ask (79%); Fix the spacing everywhere (50%); Make components consistent (0%); Check interactions and motion (0%); Reduce and correct the colours (0%); Settle type, hierarchy and words (0%); Critique and audit again (0%); Show the results, then loop on (0%)
+- Steps: Recover every forgotten ask (81%); Fix the spacing everywhere (50%); Make components consistent (0%); Check interactions and motion (0%); Reduce and correct the colours (0%); Settle type, hierarchy and words (0%); Critique and audit again (0%); Show the results, then loop on (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -315,9 +315,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [asks-b8] WrittenMusic and SongPreview are both a score with Play: one part; the preview without the page's own title (28 Dec 14:49, 19:10)
-- [ ] [asks-b1] FavouriteButton, SettingsList and the inner PhonePage: fold in or rename; the empty tool-page folder (28 Dec 02:16, 19:10)
-- [ ] [asks-b3] Report, Move, Share and Published versions compared field by field (28 Dec 14:49)
 - [ ] [asks-b54] Accompaniment: two labels in a row; the design site's switches far from their labels (30 Dec 00:16)
 - [ ] [asks-b58] The lesson editor's grey tools say why; the unpinned ribbon looked at (30 Dec 00:16)
 - [ ] [palette-ornaments] (25 baroque signs done) Jazz bend lengths, curved arpeggio, straight glissando (31 Dec)

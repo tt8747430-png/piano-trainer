@@ -598,7 +598,7 @@
       "name": "Name",
       "save": "Save",
       "create": "Create",
-      "moveTitle": "Move “{{name}}”",
+      "moveTitle": "Move to",
       "originalPlace": "Original place",
       "hidden": "“{{name}}” hidden",
       "shown": "“{{name}}” shown",

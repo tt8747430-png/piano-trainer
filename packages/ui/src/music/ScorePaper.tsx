@@ -123,7 +123,7 @@ function paperOf(paper: Paper) {
     case 'panorama':
       return <Panorama {...paper} />
     case 'phone':
-      return <PhonePage {...paper} />
+      return <PhonePaper {...paper} />
     case 'lines':
       return <Lines {...paper} />
   }
@@ -165,7 +165,7 @@ function Panorama({ title, covered, leastZoom, children }: Of<'panorama'>) {
   )
 }
 
-function PhonePage({ view, foot, className, children }: Of<'phone'>) {
+function PhonePaper({ view, foot, className, children }: Of<'phone'>) {
   const { t } = useTranslation('music')
   return (
     <section

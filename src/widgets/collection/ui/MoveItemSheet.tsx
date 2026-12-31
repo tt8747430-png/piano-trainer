@@ -1,8 +1,9 @@
-import { Check, Folder } from 'lucide-react'
+import { Folder } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { ArrangedPlace } from '@/entities/practice-library'
-import { useMoveItem, type LibraryKind, type MovingItem } from '@/features/manage-items'
-import { Group, Row, Sheet } from '@piano/ui'
+import { PlaceRow, useMoveItem, type LibraryKind, type MovingItem } from '@/features/manage-items'
+import { Sheet } from '@piano/ui'
+import { ItemPicture } from '@piano/ui/music'
 import { useHeldWhile } from '@piano/ui/lib'
 
 export function MoveItemSheet({
@@ -26,28 +27,28 @@ export function MoveItemSheet({
       laptop="popover"
       open={moving !== null}
       onOpenChange={(open) => (open ? null : onClose())}
-      title={t('library.edit.moveTitle', { name: shown?.name ?? '' })}
+      title={t('library.edit.moveTitle')}
+      description={shown?.name}
     >
       {shown ? (
-        <Group list label={t('library.edit.places')}>
+        <ul aria-label={t('library.edit.places')} className="flex flex-col gap-1">
           {places.map((place) => (
             <li key={place.id}>
-              <Row
-                icon={Folder}
-                title={place.name}
-                value={place.id === shown.home ? t('library.edit.originalPlace') : undefined}
-                current={place.id === current}
-                trailing={
-                  place.id === current ? <Check aria-hidden className="size-5 shrink-0" /> : null
+              <PlaceRow
+                tile={
+                  <ItemPicture picture={{ kind: 'icon', icon: Folder, paint: 'sky' }} size="row" />
                 }
-                onClick={() => {
+                name={place.name}
+                note={place.id === shown.home ? t('library.edit.originalPlace') : undefined}
+                here={place.id === current}
+                onPick={() => {
                   onClose()
-                  if (place.id !== current) move(shown, place)
+                  move(shown, place)
                 }}
               />
             </li>
           ))}
-        </Group>
+        </ul>
       ) : null}
     </Sheet>
   )

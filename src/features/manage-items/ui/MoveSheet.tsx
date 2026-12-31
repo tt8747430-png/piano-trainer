@@ -1,5 +1,5 @@
 import { ItemPicture } from '@piano/ui/music'
-import { Check, FolderPlus, Library } from 'lucide-react'
+import { FolderPlus, Library } from 'lucide-react'
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -13,13 +13,13 @@ import {
   usePermissions,
   type CollectionId,
   type LibraryLayout,
-  type ShelvedPlaylist,
 } from '@/entities/library'
 import { elementsIn, queryMatcher, useHeldWhile } from '@piano/ui/lib'
 import { hasFinePointer } from '@/shared/lib'
-import { Chevron, ReservedHeight, SearchBox, Sheet, Button, Row } from '@piano/ui'
+import { ReservedHeight, SearchBox, Sheet, Row } from '@piano/ui'
 import type { Moving } from '../move-to'
 import { useNewPlaylist } from '../model/use-new-playlist'
+import { PlaceRow } from './PlaceRow'
 import { useLibraryActs } from './use-library-acts'
 
 type Place = CollectionId | null
@@ -163,13 +163,11 @@ function MovePicker({
             name={nameOf(playlist)}
             here={here === playlist.id}
             onPick={() => onPick(playlist.id)}
-            toggle={
-              inside.length > 0
-                ? { open, onToggle: () => toggle(playlist.id), playlist }
-                : undefined
-            }
+            toggle={inside.length > 0 ? { open, onToggle: () => toggle(playlist.id) } : undefined}
           />
-          {inside.length > 0 && open ? <ul>{playlistRows(playlist.id, depth + 1)}</ul> : null}
+          {inside.length > 0 && open ? (
+            <ul className="mt-1 flex flex-col gap-1">{playlistRows(playlist.id, depth + 1)}</ul>
+          ) : null}
         </li>
       )
     })
@@ -177,7 +175,6 @@ function MovePicker({
   const foundRows = found.map((playlist) => (
     <li key={playlist.id}>
       <PlaceRow
-        depth={0}
         tile={<PlaylistCover playlist={playlist} size="row" />}
         name={nameOf(playlist)}
         here={here === playlist.id}
@@ -202,7 +199,7 @@ function MovePicker({
         />
       ) : null}
       <ReservedHeight held={wanted !== ''}>
-        <ul className="flex flex-col">
+        <ul className="flex flex-col gap-1">
           {wanted ? (
             found.length ? (
               foundRows
@@ -213,7 +210,6 @@ function MovePicker({
             <>
               <li>
                 <PlaceRow
-                  depth={0}
                   tile={
                     <ItemPicture
                       picture={{ kind: 'icon', icon: Library, paint: 'sky' }}
@@ -245,57 +241,6 @@ function MovePicker({
           </li>
         </ul>
       </ReservedHeight>
-    </div>
-  )
-}
-
-function PlaceRow({
-  depth,
-  tile,
-  name,
-  here,
-  onPick,
-  toggle,
-}: {
-  depth: number
-  tile: ReactNode
-  name: string
-  here: boolean
-  onPick: () => void
-  toggle?: { open: boolean; onToggle: () => void; playlist: ShelvedPlaylist }
-}) {
-  const { t } = useTranslation('songs')
-  const nameOf = usePlaylistName()
-  return (
-    <div className="flex items-center" style={{ paddingLeft: `${Math.min(depth, 4) * 1.25}rem` }}>
-      <Row
-        data-row
-        current={here}
-        aria-disabled={here || undefined}
-        title={name}
-        lead={tile}
-        trailing={
-          here ? (
-            <span className="flex shrink-0 items-center gap-1 text-base font-medium text-muted-foreground">
-              <Check aria-hidden className="size-4" />
-              {t('move.here')}
-            </span>
-          ) : null
-        }
-        className="aria-disabled:cursor-default"
-        onClick={here ? undefined : onPick}
-      />
-      {toggle ? (
-        <Button
-          tone="ghost"
-          aria-expanded={toggle.open}
-          label={t(toggle.open ? 'move.collapse' : 'move.expand', {
-            name: nameOf(toggle.playlist),
-          })}
-          onClick={toggle.onToggle}
-          icon={<Chevron opens="down" />}
-        />
-      ) : null}
     </div>
   )
 }
