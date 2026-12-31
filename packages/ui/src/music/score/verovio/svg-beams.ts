@@ -120,7 +120,7 @@ export function liftBeams(svg: SVGSVGElement) {
   }
 }
 
-const TIE_LIFT = /\blift-(-?\d+)_(-?\d+)\b/
+const TIE_LIFT = /\blift-(-?[\d.]+)_(-?[\d.]+)/
 
 const headHeight = (svg: SVGSVGElement, id: string | undefined): number | undefined =>
   numbers(svg.querySelector(`[id="${id}"] .notehead use`)?.getAttribute('transform') ?? null)[1]

@@ -898,17 +898,33 @@ const OSSIA_CONTROLS = /^<(tie|slur|fing)\s/
 
 const AFTER_BARLINE = 0.01
 
+interface TieLook {
+  readonly side: CurveSide | undefined
+  readonly dashed: true | undefined
+  readonly lift: { readonly head: number; readonly tail: number }
+}
+
+interface TieStart extends Omit<TieLook, 'lift'> {
+  readonly bar: number
+  readonly layer: number
+  readonly tick: number
+  readonly marks: NoteMarks | undefined
+}
+
+function liftOf(marks: NoteMarks | undefined, midi: number, into: number): TieLook['lift'] {
+  const raised = (end: 'h' | 't') => marks?.offset?.[`tie${midi}-${into}-${end}`]?.y ?? 0
+  return { head: raised('h'), tail: raised('t') }
+}
+
 class Writer {
   private readonly tied = new Map<string, Map<number, string>>()
   private readonly carried = new Map<StaffId, Map<number, string>>()
-  private readonly tieSides = new Map<string, CurveSide>()
-  private readonly tieDashes = new Set<string>()
   private readonly open = new Map<string, Open>()
   private readonly words = new Map<string, boolean>()
   private readonly numbered = new Set<string>()
   private readonly lines: StaffSungLines
   private readonly spans = new Map<number, string[]>()
-  private readonly tieStarts = new Map<string, { readonly bar: number; readonly layer: number }>()
+  private readonly tieStarts = new Map<string, TieStart>()
   private ossiaOnly = false
   private readonly passages: ReadonlyMap<number, number>
   private index = 0
@@ -1319,15 +1335,26 @@ class Writer {
     return this.options.bars?.to ?? this.score.measures.length
   }
 
+  private tie(id: string, staff: StaffId, ends: string, { side, dashed, lift }: TieLook): string {
+    const raised = lift.head || lift.tail ? ` type="lift-${lift.head}_${lift.tail}"` : ''
+    return `<tie xml:id="${id}" staff="${this.number(staff)}" ${ends}${side ? ` curvedir="${side}"` : ''}${dashed ? ' lform="dashed"' : ''}${raised}/>`
+  }
+
   private tiesToNextLine(measure: Measure, controls: string[]) {
     const arrives = measure.startTick + measure.ticks
     const end = this.stamp(arrives)
     for (const [staff, open] of this.carried)
       for (const [midi, from] of open) {
-        const id = markId(staff, arrives, this.tieStarts.get(from)?.layer ?? 1, `tie${midi}`)
-        const side = this.tieSides.get(from)
-        this.controlsOf(this.tieStarts.get(from)?.bar, controls).push(
-          `<tie xml:id="${id}" staff="${this.number(staff)}" startid="#${from}" tstamp2="0m+${end}"${side ? ` curvedir="${side}"` : ''}${this.tieDashes.has(from) ? ' lform="dashed"' : ''}/>`,
+        const start = this.tieStarts.get(from)
+        if (!start) continue
+        const { head, tail } = liftOf(start.marks, midi, arrives - start.tick)
+        this.controlsOf(start.bar, controls).push(
+          this.tie(
+            markId(staff, arrives, start.layer, `tie${midi}`),
+            staff,
+            `startid="#${from}" tstamp2="0m+${end}"`,
+            { ...start, lift: { head, tail: (head + tail) / 2 } },
+          ),
         )
       }
   }
@@ -1409,24 +1436,34 @@ class Writer {
       const from = tied.get(written.midi) ?? carried.get(written.midi)
       tied.delete(written.midi)
       carried.delete(written.midi)
-      const side = marks?.tieSide ?? (from ? this.tieSides.get(from) : undefined)
-      const lift = `tie${written.midi}-${written.into ?? 0}`
-      const head = marks?.offset?.[`${lift}-h`]?.y ?? 0
-      const tail = marks?.offset?.[`${lift}-t`]?.y ?? 0
-      const raised = head || tail ? ` type="lift-${head}_${tail}"` : ''
-      if (from)
-        this.controlsOf(this.tieStarts.get(from)?.bar, controls).push(
-          `<tie xml:id="${markId(staff, event.tick, inLayer, `tie${written.midi}`)}" staff="${this.number(staff)}" startid="#${from}" endid="#${headId}"${this.tieSides.has(from) ? ` curvedir="${this.tieSides.get(from)}"` : ''}${this.tieDashes.has(from) ? ' lform="dashed"' : ''}${raised}/>`,
+      const into = written.into ?? 0
+      const start = from === undefined ? undefined : this.tieStarts.get(from)
+      const side = marks?.tieSide ?? start?.side
+      const dashed = marks?.tieDashed ?? start?.dashed
+      const id = markId(staff, event.tick, inLayer, `tie${written.midi}`)
+      const lift = liftOf(marks, written.midi, into)
+      if (start)
+        this.controlsOf(start.bar, controls).push(
+          this.tie(id, staff, `startid="#${from}" endid="#${headId}"`, { ...start, lift }),
         )
       else if (marks?.tieIn || (written.continues && this.index === this.firstBar))
         controls.push(
-          `<tie xml:id="${markId(staff, event.tick, inLayer, `tie${written.midi}`)}" staff="${this.number(staff)}" tstamp="0" endid="#${headId}"${side ? ` curvedir="${side}"` : ''}/>`,
+          this.tie(id, staff, `tstamp="0" endid="#${headId}"`, {
+            side,
+            dashed,
+            lift: { ...lift, head: (lift.head + lift.tail) / 2 },
+          }),
         )
       if (written.tie) {
         tied.set(written.midi, headId)
-        this.tieStarts.set(headId, { bar: this.index, layer: inLayer })
-        if (side) this.tieSides.set(headId, side)
-        if (marks?.tieDashed) this.tieDashes.add(headId)
+        this.tieStarts.set(headId, {
+          bar: this.index,
+          layer: inLayer,
+          tick: event.tick - into,
+          marks,
+          side,
+          dashed,
+        })
       }
       const bracketedAccid = written.courtesy && written.accidental !== null && !marks?.noAccid
       const types = [

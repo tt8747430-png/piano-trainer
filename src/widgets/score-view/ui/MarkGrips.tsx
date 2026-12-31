@@ -15,6 +15,12 @@ import { ScoreEditHandle } from './ScoreEditHandle'
 const GRIP = 44
 const ENDS = ['start', 'end'] as const
 
+function endsOnLine({ kind, tick }: Marked, { bars }: SystemBars): readonly MarkEnd[] {
+  if (!kind.startsWith('tie')) return ENDS
+  const length = bars.reduce((sum, { bar }) => sum + bar.ticks, 0)
+  return tick === 0 ? ['end'] : tick >= length ? ['start'] : ENDS
+}
+
 type Press = PointerEvent<HTMLSpanElement>
 
 const edgeOf = (mark: Marked, end: MarkEnd) => (end === 'start' ? mark.left : mark.right)
@@ -174,7 +180,10 @@ export function MarkGrips({
           <ScoreEditHandle kind="bend" />
         </Grip>
       ) : null,
-      ...((curve && mark.kind !== 'tie') || stretches(mark.kind) ? ENDS : []).map((end) => (
+      ...((curve && mark.kind !== 'tie') || stretches(mark.kind)
+        ? endsOnLine(mark, system)
+        : []
+      ).map((end) => (
         <Grip
           key={`${mark.id} ${end}`}
           name={t(end === 'start' ? 'printed.markStart' : 'printed.markEnd', said)}

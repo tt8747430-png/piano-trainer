@@ -223,7 +223,7 @@ function rests(
   )
 }
 
-const LOOK_KEYS = ['head', 'ink', 'stem', 'cue', 'slash', 'noHead'] as const
+const LOOK_KEYS = ['head', 'ink', 'stem', 'cue', 'slash', 'noHead', 'tieSide', 'tieDashed'] as const
 
 function pieceMarks(notes: readonly BarNote[], first: boolean, last: boolean): NoteMarks | null {
   const marks: { -readonly [K in keyof NoteMarks]: NoteMarks[K] } = {}
