@@ -5,12 +5,13 @@ import { PanelRight, PictureInPicture2, X } from 'lucide-react'
 import { createContext, use, useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
+import { chosenInList } from './first-field'
 import { closestOf } from './lib/elements'
 import { LAPTOP, useMediaQuery, WIDE } from './lib/use-media-query'
 import { useHeldWhile } from './lib/use-held-while'
 import { LayerFloor } from './lib/safe-area'
 import { alignBy, CENTRED_WIDTH } from './popover-align'
-import { justPressed, pageTop, type Anchor } from './pressed-anchor'
+import { justPressed, onlyCloses, pageTop, type Anchor } from './pressed-anchor'
 import { heldAcross } from './held-anchor'
 import { Button } from './Button'
 import { Ground } from './Ground'
@@ -254,6 +255,7 @@ function SheetFrame({
     if (next && opens === 'double-press' && pressesOf(event) === 1) return
     if (!next && reason === 'trigger-press' && pressesOf(event) === 2) return
     if (!next && held) return
+    if (!next && reason === 'outside-press') onlyCloses(event, pressed)
     if (!next) drafts.leave(reason)
     setOwn(next)
     onOpenChange?.(next, event, reason)
@@ -353,8 +355,11 @@ function SheetContent({
   const popped = use(PoppedContext)
   const fieldOrSheet = (opened?: string) => {
     const field = (initialFocus ?? firstField)()
-    if (field !== true || (popped && opened === 'keyboard')) return field
-    return closestOf(head.current, SHEET_POPUP, HTMLElement) ?? true
+    if (field !== true) return field
+    const popup = closestOf(head.current, SHEET_POPUP, HTMLElement)
+    const chosen = chosenInList(popup, head.current)
+    if (chosen || (popped && opened === 'keyboard')) return chosen ?? true
+    return popup ?? true
   }
   const floor = use(LayerFloor)
   const pageScroll = usePageScroll(back ? title : null, popped ? holdTallestPopped : undefined)

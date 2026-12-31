@@ -31,6 +31,15 @@ export const justPressed = (): Anchor | null => {
     },
   }
 }
+export function onlyCloses(event: Event, opened: Anchor | null) {
+  const control = opened instanceof Element ? opened : opened?.contextElement
+  if (!(event.target instanceof Node) || !control?.contains(event.target)) return
+  if (event.type === 'click') return event.stopPropagation()
+  const stop = (click: Event) => click.stopPropagation()
+  const done = () => document.removeEventListener('click', stop, true)
+  document.addEventListener('click', stop, { capture: true, once: true })
+  document.addEventListener('pointerdown', done, { capture: true, once: true })
+}
 export function standAt(control: Element) {
   pressed = control
   opener = control

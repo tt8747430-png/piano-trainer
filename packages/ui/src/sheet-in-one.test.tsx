@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
+import { Listbox } from './Listbox'
 import { Row } from './Row'
 import { Sheet } from './Sheet'
 
@@ -90,3 +91,23 @@ it('takes the focus itself when a mouse opens it, and gives it to its field from
   await userEvent.keyboard('{Enter}')
   await expect.element(page.getByRole('textbox', { name: 'Speed' })).toHaveFocus()
 })
+
+for (const [width, height] of [
+  [402, 800],
+  [1280, 800],
+] as const)
+  it(`opens a list at the option that is chosen at ${width}`, async () => {
+    await page.viewport(width, height)
+    const options = Array.from({ length: 60 }, (_, n) => ({ value: n, label: `Style ${n + 1}` }))
+    await render(
+      <Sheet laptop="popover" title="Style" button={<button>Style 50</button>}>
+        <Listbox label="Style" options={options} value={49} onChange={() => {}} />
+      </Sheet>,
+    )
+    await page.getByRole('button', { name: 'Style 50' }).click()
+    const chosen = page.getByRole('option', { name: 'Style 50' })
+    await expect.element(chosen).toHaveFocus()
+    await expect.element(chosen).toBeInViewport()
+    await userEvent.keyboard('{ArrowDown}')
+    await expect.element(page.getByRole('option', { name: 'Style 51' })).toHaveFocus()
+  })
