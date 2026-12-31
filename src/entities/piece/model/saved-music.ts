@@ -329,8 +329,9 @@ function joined(flows: readonly SavedFlow[], read: readonly PieceMusic[]): Piece
   const [first] = read
   if (!first) return null
   const casts = castsOf(flows, first.players)
+  const lyricsOn = read.find((music) => music.lyricsOn !== undefined)?.lyricsOn
   return musicOfFlows(
-    first,
+    { ...first, ...optional('lyricsOn', lyricsOn) },
     read.flatMap((music, at) => {
       const cast = casts[at]
       return cast ? [{ ...cast, music: flowMusicOf(music) }] : []

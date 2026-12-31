@@ -1,6 +1,7 @@
 import { sameValue } from '@/shared/lib'
 import type { Chart, StaffMusic } from '@piano/music/arrangement'
 import { chartOf, stavesOf } from './chart'
+import { singsInAnyFlow } from './flows'
 import { HEADER_FIELDS } from './score-header'
 import { printedHeader } from './song-facts'
 import {
@@ -74,7 +75,9 @@ export function musicOf(piece: ChartPiece): PieceMusic {
     ...(piece.handSpans ? { handSpans: piece.handSpans } : {}),
     ...(piece.ossiaSpans ? { ossiaSpans: piece.ossiaSpans } : {}),
     ...(sung ? { lyrics: sung } : {}),
-    ...(sung && on !== defaultLyricsStaff(piece) ? { lyricsOn: on } : {}),
+    ...(singsInAnyFlow(piece.lyrics, piece.flow) && on !== defaultLyricsStaff(piece)
+      ? { lyricsOn: on }
+      : {}),
     ...(piece.words?.length ? { words: piece.words } : {}),
     ...(piece.pedal ? { pedal: piece.pedal } : {}),
     ...(header ? { header } : {}),

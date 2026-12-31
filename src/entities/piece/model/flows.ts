@@ -79,6 +79,15 @@ export function flowMusicOf(music: FlowMusic): FlowMusic {
   }
 }
 
+export const singsInAnyFlow = (
+  lyrics: readonly string[] | undefined,
+  flow: FlowFocus | undefined,
+): boolean =>
+  [
+    lyrics,
+    ...[...(flow?.before ?? []), ...(flow?.after ?? [])].map(({ music }) => music.lyrics),
+  ].some((verses) => verses !== undefined && verses.length > 0)
+
 export function songMusicOf(music: SongMusic): SongMusic {
   const { title, leadSheet, pianoAt, lyricsOn, players, groups, layouts, styles, playback } = music
   return {

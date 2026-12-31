@@ -1,4 +1,5 @@
 import type { PlaybackOptions } from '@piano/music/arrangement'
+import { singsInAnyFlow } from './flows'
 import { catalogPatterns, type PatternId } from '@/entities/pattern/@x/piece'
 import type { HandNote, Performance } from '@piano/music/arrangement'
 import type { Syllable, ExtraStaff } from '@piano/music'
@@ -499,7 +500,7 @@ export function writeDraft(draft: Draft): PieceMusic {
       ? { pianoAt: draft.pianoAt }
       : {}),
     ...(lyrics.length > 0 ? { lyrics } : {}),
-    ...(lyrics.length > 0 && draft.lyricsOn !== defaultLyricsStaff({ staves })
+    ...(singsInAnyFlow(lyrics, draft.flow) && draft.lyricsOn !== defaultLyricsStaff({ staves })
       ? { lyricsOn: draft.lyricsOn }
       : {}),
     ...(words.length > 0 ? { words } : {}),
