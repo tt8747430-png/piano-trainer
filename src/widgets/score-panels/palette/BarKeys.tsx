@@ -25,6 +25,7 @@ import {
   PaletteKey,
   PopoverKey,
 } from './palette-keys'
+import { RehearsalKey } from './RehearsalKey'
 import { BAR_NUMBERS } from '@piano/music'
 
 const INSERT_PLACES = ['end', 'start', 'before', 'after'] as const
@@ -107,6 +108,10 @@ export function BarSections() {
       <FoldingPaletteGroup fold="bars/rest" title={barRest}>
         <BarRestButton />
       </FoldingPaletteGroup>
+      <KeyGroup fold="bars/rehearsal" title={t('palette.groups.rehearsalMarks')}>
+        <CommandKey command="score/rehearsal-mark" />
+        <RehearsalKey />
+      </KeyGroup>
       <KeyGroup fold="bars/tools" title={bars}>
         <BarKeys />
         <SwingKeys />
