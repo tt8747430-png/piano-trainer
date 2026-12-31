@@ -2,13 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { say, sayUndo } from '@piano/ui'
 import { elementIn, useLatestCallback, useLocale } from '@piano/ui/lib'
-import {
-  NO_CHORD_ENTRY,
-  printedChord,
-  readChordEntry,
-  rootsInCapitals,
-  type Chord,
-} from '@piano/music'
+import { NO_CHORD_ENTRY, printedChord, readChordEntry, typedChord, type Chord } from '@piano/music'
 import {
   duplicateSection,
   insertChord,
@@ -43,8 +37,8 @@ interface OpenChord {
 
 export type ChartEdits = ReturnType<typeof useChartEdits>
 
-function typedChord(typed: string, previous: Chord | undefined): Chord | null {
-  const entry = readChordEntry(rootsInCapitals(typed), previous)
+function chordOf(typed: string, previous: Chord | undefined): Chord | null {
+  const entry = readChordEntry(typedChord(typed), previous)
   return entry === NO_CHORD_ENTRY ? null : entry
 }
 
@@ -74,7 +68,7 @@ export function useChartEdits(hand: ChordTrackInHand, band: ArrangerPlay) {
     setOpened(typed === undefined ? { place, aside } : { place, aside, typed })
     const held = shown.sections[place.section]
     const now = held ? sectionChords(held)[place.index]?.chord : undefined
-    const read = typed === undefined ? null : typedChord(typed, now)
+    const read = typed === undefined ? null : chordOf(typed, now)
     if (read) {
       if (!now || printedChord(now) !== printedChord(read))
         inSection(place.section, (each) => setChord(each, place.index, read))
@@ -95,7 +89,7 @@ export function useChartEdits(hand: ChordTrackInHand, band: ArrangerPlay) {
   const addTo = useLatestCallback((section: number, typed?: string) => {
     const held = shown.sections[section]
     const chords = held ? sectionChords(held) : []
-    const read = typed === undefined ? null : typedChord(typed, chords.at(-1)?.chord)
+    const read = typed === undefined ? null : chordOf(typed, chords.at(-1)?.chord)
     const last = read ??
       chords.at(-1)?.chord ?? {
         root: shown.key.tonic,

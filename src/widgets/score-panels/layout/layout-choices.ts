@@ -19,6 +19,8 @@ import {
 import {
   DIMINISHEDS,
   HALF_DIMINISHEDS,
+  CHORD_ROOTS,
+  namedRoots,
   MAJOR_SEVENTHS,
   MINORS,
   type ChordPrint,
@@ -48,8 +50,8 @@ export type ShownLayout = ReturnType<typeof layoutOf>['full'] & ReturnType<typeo
 export const printedChords = (print: ChordPrint): readonly string[] => [
   `C${print.majorSeventh}7`,
   `A${print.minor}`,
-  `B${print.diminished}`,
-  `B${print.halfDiminished === 'ø' ? 'ø7' : 'm7♭5'}`,
+  `${namedRoots('B', print.roots)}${print.diminished}`,
+  `${namedRoots('B', print.roots)}${print.halfDiminished === 'ø' ? 'ø7' : 'm7♭5'}`,
 ]
 
 type Look = 'field' | 'rows' | 'titledRows'
@@ -298,6 +300,14 @@ export function layoutChoices(
       HALF_DIMINISHEDS,
       printed('halfDiminished', 3),
       (halfDiminished) => change({ chordPrint: { ...chordPrint, halfDiminished } }),
+    ),
+    chordRoots: choice(
+      'field',
+      t('layout.chordPrint.roots'),
+      chordPrint.roots,
+      CHORD_ROOTS,
+      (each) => `${namedRoots('B', each)}, ${namedRoots('B♭', each)}`,
+      (roots) => change({ chordPrint: { ...chordPrint, roots } }),
     ),
     lyricsPlace: choice(
       'field',

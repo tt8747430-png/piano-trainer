@@ -35,7 +35,15 @@ export function ChordsSection() {
   return (
     <LayoutSection id="chords" value={list(printedChords(layout.chordPrint))}>
       <LayoutChoices
-        of={['chordPlace', 'chordAlign', 'majorSeventh', 'minor', 'diminished', 'halfDiminished']}
+        of={[
+          'chordPlace',
+          'chordAlign',
+          'chordRoots',
+          'majorSeventh',
+          'minor',
+          'diminished',
+          'halfDiminished',
+        ]}
       />
       <LayoutMeasures of={['chordDistance']} />
     </LayoutSection>

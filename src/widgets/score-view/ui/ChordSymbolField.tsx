@@ -11,7 +11,8 @@ import {
   printedSymbol,
   readChordEntry,
   readChordSymbol,
-  rootsInCapitals,
+  namedRoots,
+  typedChord,
   type Chord,
 } from '@piano/music'
 import { keepFocus, cn, useNoteSpelling } from '@piano/ui/lib'
@@ -20,6 +21,7 @@ import { useFieldText } from '../model/use-field-text'
 import { ChordBuilder } from './ChordBuilder'
 import { typedStops } from '../model/typed-stops'
 import { useWriteOnLeave } from '../model/use-write-on-leave'
+import { useChordRoots } from '../model/use-chord-roots'
 import { useFieldDocked } from './field-docked'
 import { SheetField } from './SheetField'
 
@@ -35,18 +37,21 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
   } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
   const caret = useEditorState((state) => state.caret)
+  const roots = useChordRoots()
+  const nameOf = (chord: Chord | undefined) => (chord ? namedRoots(chordSymbol(chord), roots) : '')
   const at = String(caret)
   const written = chordWrittenAt(draft, caret)
-  const shown = written ? chordSymbol(written) : ''
+  const shown = nameOf(written)
   const { text, setText, wrong, markWrong } = useFieldText(shown, at)
   const typed = text.trim()
 
   const write = (symbol = typed): boolean => {
     const { draft: music, caret: tick } = store.getState()
     const before = chordWrittenAt(music, tick)
-    if (symbol === (before ? chordSymbol(before) : '')) return true
+    if (symbol === nameOf(before)) return true
     const previous = tick > 0 ? chordAt(music, tick - 1) : undefined
-    const chord = symbol === '' ? NO_CHORD_ENTRY : readChordEntry(rootsInCapitals(symbol), previous)
+    const chord =
+      symbol === '' ? NO_CHORD_ENTRY : readChordEntry(typedChord(symbol, roots), previous)
     if (chord === NO_CHORD_ENTRY) {
       if (before) dispatch({ type: 'delete' })
       return true
@@ -68,7 +73,11 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
     dispatch({ type: 'chord', chord })
     dispatch({ type: 'move', by: 'step', direction: 1 })
   }
-  const offered = chordSuggestions(draft, caret, text === shown ? '' : text).slice(0, SHOWN)
+  const offered = chordSuggestions(
+    draft,
+    caret,
+    text === shown ? '' : typedChord(text, roots),
+  ).slice(0, SHOWN)
   const [builder, setBuilder] = useState(false)
   const inRow = useFieldDocked() && !builder
   const [active, setActive] = useState<number | null>(null)
@@ -94,8 +103,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
   }
   const placeNow = () => {
     const { draft: music, caret: tick } = store.getState()
-    const chord = chordWrittenAt(music, tick)
-    return { at: String(tick), shown: chord ? chordSymbol(chord) : '' }
+    return { at: String(tick), shown: nameOf(chordWrittenAt(music, tick)) }
   }
   const typeText = (next: string) => {
     setActive(null)
@@ -143,8 +151,8 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
       <div className={inRow ? 'flex items-center gap-1' : 'contents'}>
         {builder ? (
           <ChordBuilder
-            from={builderOf(readChordSymbol(rootsInCapitals(typed)))}
-            onChord={(chord) => setText(chordSymbol(chord))}
+            from={builderOf(readChordSymbol(typedChord(typed, roots)))}
+            onChord={(chord) => setText(nameOf(chord))}
             replaces={written !== undefined}
             onWrite={() => go(1)}
           />
@@ -174,7 +182,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
                   className="flex h-10 shrink-0 items-center justify-between gap-3 rounded-control px-3 text-left reacts aria-selected:reacts-hover focus-visible:-outline-offset-3 pointer-coarse:h-11"
                 >
                   <span className="font-score text-sm leading-none font-bold whitespace-nowrap text-foreground">
-                    {printedSymbol(symbol)}
+                    {namedRoots(printedSymbol(symbol), roots)}
                   </span>
                   <span
                     className={cn(

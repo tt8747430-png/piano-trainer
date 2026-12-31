@@ -7,6 +7,7 @@ import {
   CHORD_FAMILIES,
   chordFamily,
   LETTERS,
+  namedRoots,
   note,
   noteName,
   printedChord,
@@ -22,6 +23,7 @@ import {
   type BuilderChoice,
 } from '../model/chord-builder'
 import { Button, PLACE, TabPanel } from '@piano/ui'
+import { useChordRoots } from '../model/use-chord-roots'
 import { useFieldDocked } from './field-docked'
 
 function Cell({
@@ -76,6 +78,7 @@ export function ChordBuilder({
 }) {
   const { t } = useTranslation(['editor', 'music'])
   const nameQuality = useQualityName()
+  const roots = useChordRoots()
   const [family, setFamily] = useState<ChordFamily>(() => chordFamily(from.quality))
   const choose = (next: Partial<BuilderChoice>) => {
     const choice = { ...from, ...next }
@@ -116,7 +119,7 @@ export function ChordBuilder({
                     setTab('quality')
                   }}
                 >
-                  {letter}
+                  {namedRoots(letter, roots)}
                 </Cell>
               ))}
             </Grid>
@@ -171,7 +174,7 @@ export function ChordBuilder({
                     setTab('bass')
                   }}
                 >
-                  {printedChord({ root, quality })}
+                  {namedRoots(printedChord({ root, quality }), roots)}
                 </Cell>
               ))}
             </div>
@@ -187,7 +190,7 @@ export function ChordBuilder({
                 pressed={from.inversion === at + 1}
                 onChoose={() => choose({ inversion: at + 1 })}
               >
-                /{printedNote(bass)}
+                /{namedRoots(printedNote(bass), roots)}
               </Cell>
             ))}
           </div>

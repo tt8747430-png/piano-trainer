@@ -691,7 +691,8 @@
       "majorSeventh": "Большой мажорный септаккорд",
       "minor": "Минорный",
       "diminished": "Уменьшённый",
-      "halfDiminished": "Полууменьшённый"
+      "halfDiminished": "Полууменьшённый",
+      "roots": "Си и си-бемоль"
     },
     "chordPlace": "Место",
     "chordPlaceChoices": {

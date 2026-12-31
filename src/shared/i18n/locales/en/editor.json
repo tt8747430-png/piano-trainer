@@ -683,7 +683,8 @@
       "majorSeventh": "Major seventh",
       "minor": "Minor",
       "diminished": "Diminished",
-      "halfDiminished": "Half-diminished"
+      "halfDiminished": "Half-diminished",
+      "roots": "B and B flat"
     },
     "chordPlace": "Place",
     "chordPlaceChoices": {

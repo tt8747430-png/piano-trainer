@@ -15,6 +15,7 @@ import {
   CHORD_PRINT,
   DIMINISHEDS,
   HALF_DIMINISHEDS,
+  CHORD_ROOTS,
   MAJOR_SEVENTHS,
   MINORS,
   NOTE_VOICES,
@@ -532,6 +533,7 @@ export function savedLayout(saved: unknown, kind: LayoutKind = 'score'): LayoutF
       minor: oneOf(MINORS, print.minor) ?? CHORD_PRINT.minor,
       diminished: oneOf(DIMINISHEDS, print.diminished) ?? CHORD_PRINT.diminished,
       halfDiminished: oneOf(HALF_DIMINISHEDS, print.halfDiminished) ?? CHORD_PRINT.halfDiminished,
+      roots: oneOf(CHORD_ROOTS, print.roots) ?? CHORD_PRINT.roots,
     })
   }
   keep('hideEmpty', oneOf(HIDE_EMPTY, saved.hideEmpty))
@@ -733,6 +735,7 @@ export const layoutFormatSchema: v.GenericSchema<unknown, LayoutFormat> = v.stri
       minor: v.picklist(MINORS),
       diminished: v.picklist(DIMINISHEDS),
       halfDiminished: v.optional(v.picklist(HALF_DIMINISHEDS), CHORD_PRINT.halfDiminished),
+      roots: v.optional(v.picklist(CHORD_ROOTS), CHORD_PRINT.roots),
     }),
   ),
   chordPlace: v.optional(v.picklist(CHORD_PLACES)),

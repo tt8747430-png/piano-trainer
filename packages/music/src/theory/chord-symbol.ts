@@ -44,12 +44,15 @@ export const MAJOR_SEVENTHS = ['maj', 'Δ', 'M'] as const
 export const MINORS = ['m', '−', 'min'] as const
 export const DIMINISHEDS = ['°', 'dim'] as const
 export const HALF_DIMINISHEDS = ['m7♭5', 'ø'] as const
+export const CHORD_ROOTS = ['letters', 'german'] as const
+export type ChordRoots = (typeof CHORD_ROOTS)[number]
 
 export interface ChordPrint {
   readonly majorSeventh: (typeof MAJOR_SEVENTHS)[number]
   readonly minor: (typeof MINORS)[number]
   readonly diminished: (typeof DIMINISHEDS)[number]
   readonly halfDiminished: (typeof HALF_DIMINISHEDS)[number]
+  readonly roots: ChordRoots
 }
 
 export const CHORD_PRINT: ChordPrint = {
@@ -57,7 +60,16 @@ export const CHORD_PRINT: ChordPrint = {
   minor: 'm',
   diminished: '°',
   halfDiminished: 'm7♭5',
+  roots: 'letters',
 }
+
+export const namedRoots = (symbol: string, roots: ChordRoots): string =>
+  roots === 'german'
+    ? symbol.replace(
+        /(^|\/)B([♭b]?)/g,
+        (_, before: string, flat: string) => `${before}${flat ? 'B' : 'H'}`,
+      )
+    : symbol
 
 const FLAT_FIVE_EXTENSION = /^(\d+)♭5(.*)$/u
 
@@ -88,7 +100,8 @@ function printedBelow(bass: string, print: ChordPrint): string {
   return `/${root}${letters}${raised}`
 }
 
-function printedAbove(parts: SymbolParts, print: ChordPrint): SymbolParts {
+function printedAbove(written: SymbolParts, print: ChordPrint): SymbolParts {
+  const parts = { ...written, root: namedRoots(written.root, print.roots) }
   const flatFive = FLAT_FIVE_EXTENSION.exec(parts.raised)
   if (print.halfDiminished === 'ø' && isOf(MINORS, parts.letters) && flatFive)
     return { ...parts, letters: 'ø', raised: `${flatFive[1] ?? ''}${flatFive[2] ?? ''}` }
@@ -168,10 +181,36 @@ export function parseChordSymbol(symbol: string): Chord {
 
 export function rootsInCapitals(typed: string): string {
   return typed.replace(
-    /(^|[\s,|/])([a-g])/g,
+    /(^|[\s,;|/])([a-h])(?![^(]*\))/g,
     (_, before: string, letter: string) => before + letter.toUpperCase(),
   )
 }
+
+const GERMAN_FLATS = ['eses', 'ses']
+const GERMAN_ROOT = /(^|\/)([A-H])(isis|eses|ses|is|es|s(?!us))?(?![♭b])/g
+
+function lettersOfGerman(roots: ChordRoots) {
+  return (typed: string, before: string, letter: string, sign = ''): string => {
+    if (sign.startsWith('s') && !'AE'.includes(letter)) return typed
+    if (letter === 'B' && !sign) return roots === 'german' ? `${before}Bb` : typed
+    const accidental = sign.startsWith('is')
+      ? '#'.repeat(sign.length / 2)
+      : 'b'.repeat(GERMAN_FLATS.includes(sign) ? 2 : sign ? 1 : 0)
+    return `${before}${letter === 'H' ? 'B' : letter}${accidental}`
+  }
+}
+
+const OVER_A_CHORD = /[|;]/
+const PLAIN_ROOT = /^[A-H](?:isis|eses|ses|is|es|s|[#♯b♭]*)$/
+
+function slashesOf(typed: string): string {
+  const [upper = '', lower, ...more] = typed.split(OVER_A_CHORD)
+  if (lower === undefined || more.length > 0) return typed.replace(/,(?![^(]*\))/, '/')
+  return `${upper}/${lower}${PLAIN_ROOT.test(lower) ? 'maj' : ''}`
+}
+
+export const typedChord = (typed: string, roots: ChordRoots = 'letters'): string =>
+  slashesOf(rootsInCapitals(typed.trim())).replace(GERMAN_ROOT, lettersOfGerman(roots))
 
 export function readChordSymbol(typed: string): Chord | null {
   try {
@@ -207,7 +246,7 @@ function readChordLine(text: string): ChordLine {
 
 export const NO_CHORD_ENTRY = 'noChord'
 
-const NO_CHORD_TYPED = /^n\.?\s?c\.?$/i
+const NO_CHORD_TYPED = /^(?:n\.?\s?c\.?|none)$/i
 
 const AGAIN_TYPED = ['%', '/']
 

@@ -26,7 +26,7 @@ import {
   qualitySuffix,
   NO_CHORD_ENTRY,
   readChordEntry,
-  rootsInCapitals,
+  typedChord,
   sameNote,
   spellChord,
   type Chord,
@@ -91,7 +91,7 @@ export function ChordDialog({
   const [typed, setTyped] = useState<string | null>(started ?? null)
   const field = useRef<HTMLElement | null>(null)
   const readTyped = (text: string) => {
-    const entry = readChordEntry(rootsInCapitals(text), chord)
+    const entry = readChordEntry(typedChord(text), chord)
     return entry === NO_CHORD_ENTRY ? null : entry
   }
   const read = typed === null ? chord : readTyped(typed)

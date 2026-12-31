@@ -213,6 +213,10 @@ export {
   MINORS,
   DIMINISHEDS,
   HALF_DIMINISHEDS,
+  CHORD_ROOTS,
+  type ChordRoots,
+  namedRoots,
+  typedChord,
   type ChordPrint,
 } from './chord-symbol'
 export {

@@ -15,6 +15,8 @@ import {
   useStaffHeads,
 } from '@/features/edit-score'
 import { useValueWord } from '@/features/edit-score'
+import { useChordRoots } from '../model/use-chord-roots'
+import { namedRoots } from '@piano/music'
 
 const BETWEEN = ' · '
 
@@ -40,6 +42,7 @@ export function CaretLine({ shown = false }: { shown?: boolean }) {
   const range = chosenRange(state)
   const rangePlace = useRangePlace()
   const nameOf = usePitchName()
+  const roots = useChordRoots()
   const said = caretSaid({ draft, caret, layer, chordNote, mode, grace, nameOf })
   const valueWord = useValueWord()
   const layerName = useLayerName(useStaffHeads())
@@ -47,12 +50,13 @@ export function CaretLine({ shown = false }: { shown?: boolean }) {
     if (range) return `${rangePlace(range)} · ${t('music:noteRoll.notes', { count: range.count })}`
     if (said.kind === 'end') return t('caret.end')
     if (said.kind === 'noChord') return t('caret.noChord', { bar: said.bar, beat: said.beat })
-    const { bar, beat, what } = said
+    const { bar, beat } = said
+    const what = layer === 'chords' ? namedRoots(said.what, roots) : said.what
     if (said.kind !== 'notes') return t(`caret.${said.kind}`, { bar, beat, what })
     const notes = said.value
       ? t('caret.notes', { bar, beat, what, value: valueWord(said.value) })
       : t('caret.at', { bar, beat, what })
-    return said.harmony ? `${notes} · ${said.harmony}` : notes
+    return said.harmony ? `${notes} · ${namedRoots(said.harmony, roots)}` : notes
   })()
   const { field } = view
   const part =
