@@ -1,3 +1,5 @@
+import { breakSystems, type SystemRoom } from '@piano/music/notation'
+
 const TARGETS = [0.8, 0.7, 0.6] as const
 const FIRST_TARGET = 0.8
 
@@ -78,14 +80,45 @@ function balancedSystems(
   return null
 }
 
+const barWidths = ({ rights }: DrawnSystem) =>
+  rights.map((right, at) => right - (at === 0 ? 0 : (rights[at - 1] ?? 0)))
+
+export function setStarts(
+  svgs: readonly string[],
+  breaks: readonly number[],
+  room: SystemRoom,
+  { pickup, last }: { readonly pickup: boolean; readonly last: boolean },
+): readonly number[] {
+  const bars = drawnSystems(svgs).flatMap((system) => {
+    const widths = barWidths(system)
+    return system.bars.map((bar, at) => ({ bar, width: widths[at] ?? 0 }))
+  })
+  const edges = [...breaks, Infinity]
+  return edges
+    .flatMap((to, at) => {
+      const from = edges[at - 1] ?? -Infinity
+      const run = bars.filter(({ bar }) => bar >= from && bar < to)
+      const sizes = breakSystems(
+        run.map(({ width }) => width),
+        room,
+        { pickup: pickup && at === 0, last: last && at === breaks.length },
+      )
+      let first = 0
+      return sizes.flatMap((size) => {
+        const start = run[first]?.bar
+        first += size
+        return start ?? []
+      })
+    })
+    .slice(1)
+}
+
 export function balancedStarts(
   svgs: readonly string[],
   available: number,
 ): readonly number[] | null {
   const systems = drawnSystems(svgs)
-  const widths = systems.map(({ rights }) =>
-    rights.map((right, at) => right - (at === 0 ? 0 : (rights[at - 1] ?? 0))),
-  )
+  const widths = systems.map(barWidths)
   const counts = balancedSystems(widths, available)
   if (!counts) return null
   const bars = systems.flatMap((system) => system.bars)

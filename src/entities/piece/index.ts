@@ -390,6 +390,8 @@ export {
   barAt,
   barsInTime,
   barsOf,
+  systemStarts,
+  startsRun,
   chordAt,
   chordPlacedAt,
   chordsAt,

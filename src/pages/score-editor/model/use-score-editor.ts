@@ -1,6 +1,6 @@
 import { useSameWhileEqual } from '@piano/ui'
 import { useSearch } from '@tanstack/react-router'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { useStore } from 'zustand'
 import {
   entryTitles,
@@ -106,10 +106,15 @@ export function useScoreEditor(
     previous: () => dispatch({ type: 'move', by: 'bar', direction: -1, extend: false }),
     undo: () => dispatch({ type: 'undo' }),
   })
+  const pageStarts = useRef<() => readonly number[]>(() => [])
+  const onPage = useCallback((starts: () => readonly number[]) => {
+    pageStarts.current = starts
+  }, [])
   const run = useEditorCommands(store, {
     edits,
     playback,
     page: { lasso, setLasso, setGoingTo, setDialog, openField },
+    pageStarts,
     letters,
     away,
     stopTake: recording ? takes.stop : null,
@@ -145,6 +150,7 @@ export function useScoreEditor(
       field,
       openField,
       openNotations,
+      onPage,
       goingTo,
       setGoingTo,
       lasso,

@@ -66,6 +66,7 @@ export interface ScoreEditorValue {
     readonly setDialog: (dialog: EditorDialog | null) => void
     readonly openField: (field: SheetField | null) => void
     readonly openNotations: () => void
+    readonly onPage: (systemStarts: () => readonly number[]) => void
   }
   readonly meta: {
     readonly id: EditorTarget['id']

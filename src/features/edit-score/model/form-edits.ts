@@ -9,6 +9,7 @@ import {
   splitBar,
   toggleSystemBreak,
   removeSystemBreaks,
+  resetSystems,
   intoOneSystem,
   type BarRange,
 } from './bars'
@@ -163,6 +164,8 @@ export function barsEdited(state: EditorState, edit: BarEdit): EditorState {
       return commit(state, intoOneSystem(draft, range), { selection: null })
     case 'removeSystemBreaks':
       return commit(state, removeSystemBreaks(draft, systemBreaksScope(state)), { selection: null })
+    case 'resetSystems':
+      return commit(state, resetSystems(draft))
     case 'newSection':
       return commit(state, newSection(draft, range.from), { selection: null })
   }

@@ -12,8 +12,9 @@ import {
   STAFF_SPACE,
   SYSTEM_SPACE,
 } from '@/entities/piece'
-import type { StaffId } from '@piano/music/notation'
-import { Choice, Group, NumberInput, Picker, Slider, Row } from '@piano/ui'
+import { useCommand, type CommandId } from '@/features/edit-score'
+import { BARS_PER_SYSTEM, type BarsPerSystem, type StaffId } from '@piano/music/notation'
+import { Button, Choice, Group, NumberInput, Picker, Slider, Row } from '@piano/ui'
 import { useLayoutEdit, useRounded } from './layout-edit'
 import { LayoutChoices, LayoutMeasures, LayoutSection } from './LayoutSection'
 import { PageTemplateFields } from './PageTemplateFields'
@@ -159,11 +160,31 @@ export function StaffNamesSection() {
   )
 }
 
+const PER_SYSTEM: readonly BarsPerSystem[] = [
+  'fit',
+  'breaks',
+  ...Array.from({ length: BARS_PER_SYSTEM.max }, (_, at) => at + BARS_PER_SYSTEM.min),
+]
+
 const NEAR_THE_END = 10
+
+function LineButton({ command }: { command: CommandId }) {
+  const { label, state, reason, run } = useCommand(command)
+  return (
+    <Button
+      tone="quiet"
+      className="flex-1"
+      reason={state.enabled ? undefined : reason}
+      onClick={() => run('pointer')}
+    >
+      {label}
+    </Button>
+  )
+}
 
 export function BarsSection() {
   const { t } = useTranslation('editor')
-  const { layout, change } = useLayoutEdit()
+  const { ref, layout, change } = useLayoutEdit()
   const rounded = useRounded()
   const end = (value: number) => {
     if (value <= NOTE_SPACING.min + NEAR_THE_END) return t('layout.compact')
@@ -180,6 +201,23 @@ export function BarsSection() {
       />
       <LayoutMeasures of={['durationSpacing']} />
       <LayoutChoices of={['lastSystem']} />
+      <Picker
+        label={t('layout.barsPerSystem')}
+        value={String(layout.barsPerSystem)}
+        options={PER_SYSTEM.map((each) => ({
+          value: String(each),
+          label: typeof each === 'number' ? String(each) : t(`layout.barsPerSystemChoices.${each}`),
+        }))}
+        onChange={(chosen) =>
+          change({ barsPerSystem: PER_SYSTEM.find((each) => String(each) === chosen) ?? 'fit' })
+        }
+      />
+      {ref === 'score' ? (
+        <div className="flex flex-wrap gap-2">
+          <LineButton command="score/lock-systems" />
+          <LineButton command="score/reset-systems" />
+        </div>
+      ) : null}
     </LayoutSection>
   )
 }

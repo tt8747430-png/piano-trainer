@@ -21,7 +21,14 @@ import {
   copyTarget,
   whyNoPaste,
 } from './clip-edits'
-import { emptyTrailingBars, hasRepeats, startsSystem, systemBreaksIn } from './bars'
+import {
+  emptyTrailingBars,
+  hasFixedBars,
+  hasRepeats,
+  isLaidOutByHand,
+  startsSystem,
+  systemBreaksIn,
+} from './bars'
 import { chosenMarks } from './chosen-marks'
 import { canExplode, canImplode } from './explode'
 import { canNameChords } from './named-chords'
@@ -107,6 +114,7 @@ export type PageAct =
   | { readonly type: 'properties' }
   | { readonly type: 'alignDynamics' }
   | { readonly type: 'lasso' }
+  | { readonly type: 'lockSystems' }
   | { readonly type: 'hand' }
   | { readonly type: 'zoomIn' }
   | { readonly type: 'zoomOut' }
@@ -1005,11 +1013,23 @@ export const COMMAND_LIST = [
     {
       description: 'shortcuts.systemBreak',
       keys: key('KeyS', 'S', { mod: true, alt: true }),
-      state: (editor) => toggled(startsSystem(editor.draft, chosenBars(editor).from)),
+      state: (editor) =>
+        when(
+          !hasFixedBars(editor.draft),
+          'reason.fixedBars',
+          startsSystem(editor.draft, chosenBars(editor).from),
+        ),
     },
   ),
   edit('score/one-system', 'bars.oneSystem', { type: 'bars', edit: 'oneSystem' }),
   edit('score/frame-break', 'barline.frameBreak', { type: 'barMarks', choice: 'frameBreak' }),
+  page('score/lock-systems', 'bars.lockSystems', { type: 'lockSystems' }),
+  edit(
+    'score/reset-systems',
+    'bars.resetSystems',
+    { type: 'bars', edit: 'resetSystems' },
+    { state: (editor) => when(isLaidOutByHand(editor.draft), 'reason.noLayoutBreaks') },
+  ),
   edit(
     'score/remove-system-breaks',
     'bars.removeSystemBreaks',

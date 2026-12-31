@@ -89,6 +89,36 @@ const drawn = (svg: string) => new DOMParser().parseFromString(svg, 'image/svg+x
 const said = (page: Document, selector: string) =>
   [...page.querySelectorAll(selector)].map((each) => each.textContent.replace(/[^\w=]/g, ''))
 
+describe('the lines of a printed page', () => {
+  const song = (lines: readonly string[], barsPerSystem?: 'breaks' | number): PieceMusic => ({
+    ...SUITE,
+    lines,
+    staves: [{ notes: Array.from({ length: 9 }, () => 'C5/1 D5/1 E5/1 F5/1').join(' | ') }],
+    layouts: { score: barsPerSystem === undefined ? {} : { barsPerSystem } },
+  })
+  const nine = ['{verse} C C C C C C C C C']
+
+  it.each([
+    ['follow the system breaks', song(['{verse} C C', 'C C C', 'C C C C']), [2, 3, 4]],
+    ['hold a fixed number of bars', song(nine, 3), [3, 3, 3]],
+    ['hold it over the breaks set before', song(['{verse} C C C C', 'C C C C C'], 3), [3, 3, 3]],
+    ['hold it however crowded', song(nine, 8), [8, 1]],
+    [
+      'follow only the breaks when locked',
+      song(['{verse} C C C C C C C C', 'C'], 'breaks'),
+      [8, 1],
+    ],
+  ])('%s', async (_, music, bars) => {
+    const pages = await laidOutPages(music, NAMES, 'score')
+    const lines = pages.flatMap((page) =>
+      [...drawn(page).querySelectorAll('g.system')].map(
+        (system) => system.querySelectorAll('g.measure').length,
+      ),
+    )
+    expect(lines).toEqual(bars)
+  })
+})
+
 describe('what a page prints', () => {
   const song: PieceMusic = {
     ...SUITE,
@@ -241,7 +271,9 @@ describe('a title page in a file', () => {
       sheet.innerHTML = svg
       document.body.append(sheet)
       const page = sheet.querySelector('svg')?.getBoundingClientRect()
-      const title = [...sheet.querySelectorAll('g.pgHead text')][0]?.getBoundingClientRect()
+      const title = [
+        ...sheet.querySelectorAll('g.pgHead text, g.page-frames text'),
+      ][0]?.getBoundingClientRect()
       sheet.remove()
       return page && title ? (title.top - page.top) / page.height : 0
     }

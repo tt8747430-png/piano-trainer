@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  type RefObject,
+} from 'react'
 import {
   commandDoes,
   commandOf,
@@ -54,6 +61,7 @@ export function useEditorCommands(
     edits: { dispatch, scrub },
     playback,
     page,
+    pageStarts,
     letters,
     away,
     stopTake,
@@ -67,6 +75,7 @@ export function useEditorCommands(
       ScoreEditorValue['view'],
       'lasso' | 'setLasso' | 'setGoingTo' | 'setDialog' | 'openField'
     >
+    pageStarts: RefObject<() => readonly number[]>
     letters: ReturnType<typeof usePianoLetters>
     away: boolean
     stopTake: (() => void) | null
@@ -127,6 +136,8 @@ export function useEditorCommands(
       case 'alignDynamics':
         alignDynamics(store.getState(), dispatch)
         return true
+      case 'lockSystems':
+        return edit({ type: 'lockSystems', starts: pageStarts.current() }, 'score/lock-systems')
       case 'hand':
       case 'zoomIn':
       case 'zoomOut':

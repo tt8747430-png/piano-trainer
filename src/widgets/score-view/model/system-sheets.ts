@@ -6,6 +6,7 @@ import {
   type NamedCue,
   type NextSystem,
   type Score,
+  type SystemRoom,
   type TimedMusic,
 } from '@piano/music/notation'
 import {
@@ -48,12 +49,7 @@ function lastUsed<T>(): (key: string, make: () => T) => T {
 
 type SystemCut =
   | { readonly across: true }
-  | {
-      readonly across?: false
-      readonly room: number
-      readonly widths: readonly number[]
-      readonly most?: number
-    }
+  | (SystemRoom & { readonly across?: false; readonly widths: readonly number[] })
 
 export function createSystemSheets(): (
   draft: Draft,

@@ -41,6 +41,7 @@ export function pageSetup(
     barNumberFrame: full.barNumberFrame,
     hideEmpty: full.hideEmpty,
     stretchLastPast: stretchLastPast(layout),
+    barsPerSystem: full.barsPerSystem,
     chordPrint: full.chordPrint,
     tempoLook: full.tempoLook,
     style: notationStyleOf(notation, layout),

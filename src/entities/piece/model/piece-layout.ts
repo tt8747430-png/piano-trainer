@@ -68,6 +68,8 @@ import {
   type MultiRestStyle,
   type BeamSlant,
   type SlurCurvature,
+  BARS_PER_SYSTEM,
+  type BarsPerSystem,
 } from '@piano/music/notation'
 import { textStylesSchema } from './text-styles-schema'
 import { layoutPagesSchema } from './layout-pages-schema'
@@ -289,6 +291,7 @@ export interface LayoutFormat {
   readonly barNumbers?: BarNumbering
   readonly barNumberFrame?: BarNumberFrame
   readonly lastSystem?: LastSystem
+  readonly barsPerSystem?: BarsPerSystem
   readonly lyricsPlace?: LyricsPlace
   readonly verseNumbers?: VerseNumbers
   readonly pedalLook?: PedalLook
@@ -348,6 +351,9 @@ export type FullLayout = Required<
   >
 >
 
+const SYSTEM_RULES = ['fit', 'breaks'] as const
+const BAR_COUNT: Range = { ...BARS_PER_SYSTEM, step: 1, standard: 4 }
+
 const STANDARD_MARGINS: PageMargins = { top: 1.5, bottom: 1.5, left: 1.5, right: 1.5 }
 
 const STANDARD_LAYOUT: FullLayout = {
@@ -362,6 +368,7 @@ const STANDARD_LAYOUT: FullLayout = {
   barNumbers: 'system',
   barNumberFrame: 'none',
   lastSystem: 'pastHalf',
+  barsPerSystem: 'fit',
   lyricsPlace: NOTATION_STYLE.lyricsPlace,
   verseNumbers: NOTATION_STYLE.verseNumbers,
   pedalLook: NOTATION_STYLE.pedalLook,
@@ -508,6 +515,10 @@ export function savedLayout(saved: unknown, kind: LayoutKind = 'score'): LayoutF
   keep('barNumbers', oneOf(BAR_NUMBERINGS, saved.barNumbers))
   keep('barNumberFrame', oneOf(BAR_NUMBER_FRAMES, saved.barNumberFrame))
   keep('lastSystem', oneOf(LAST_SYSTEMS, saved.lastSystem))
+  keep(
+    'barsPerSystem',
+    oneOf(SYSTEM_RULES, saved.barsPerSystem) ?? inRange(saved.barsPerSystem, BAR_COUNT),
+  )
   keep('lyricsPlace', oneOf(LYRICS_PLACES, saved.lyricsPlace))
   keep('verseNumbers', oneOf(VERSE_NUMBERS, saved.verseNumbers))
   keep('pedalLook', oneOf(PEDAL_LOOKS, saved.pedalLook))
@@ -725,6 +736,17 @@ export const layoutFormatSchema: v.GenericSchema<unknown, LayoutFormat> = v.stri
   barNumbers: v.optional(v.picklist(BAR_NUMBERINGS)),
   barNumberFrame: v.optional(v.picklist(BAR_NUMBER_FRAMES)),
   lastSystem: v.optional(v.picklist(LAST_SYSTEMS)),
+  barsPerSystem: v.optional(
+    v.union([
+      v.picklist(SYSTEM_RULES),
+      v.pipe(
+        v.number(),
+        v.integer(),
+        v.minValue(BARS_PER_SYSTEM.min),
+        v.maxValue(BARS_PER_SYSTEM.max),
+      ),
+    ]),
+  ),
   lyricsPlace: v.optional(v.picklist(LYRICS_PLACES)),
   verseNumbers: v.optional(v.picklist(VERSE_NUMBERS)),
   pedalLook: v.optional(v.picklist(PEDAL_LOOKS)),

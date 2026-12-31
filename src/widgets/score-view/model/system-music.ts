@@ -18,9 +18,9 @@ import {
   totalTicks,
   placedRest,
   placedSpan,
+  startsRun,
 } from '@/entities/piece'
 import { draftPickup } from '@/features/edit-score'
-import { breakSystems } from '@/shared/lib'
 import {
   acrossOneSystem,
   barLabels,
@@ -59,7 +59,10 @@ import {
   staffOf,
   staffPlace,
   sungLines,
+  breakSystems,
   type StaffId,
+  type BarsPerSystem,
+  type SystemRoom,
   type TimedMusic,
   type TimedNote,
 } from '@piano/music/notation'
@@ -119,14 +122,14 @@ function labelled(
 
 export function systemsOf(
   draft: Draft,
-  fit?: { readonly room: number; readonly widths: readonly number[]; readonly most?: number },
+  fit?: SystemRoom & { readonly widths: readonly number[] },
 ): SystemBars[] {
-  const cut = draftSystems(draft).flatMap((system) => {
+  const cut = draftSystems(draft, fit?.perSystem).flatMap((system, index, { length }) => {
     if (!fit) return [system]
     const sizes = breakSystems(
       system.bars.map((placed) => fit.widths[placed.index] ?? 0),
-      fit.room,
-      fit.most,
+      fit,
+      { pickup: index === 0 && draftPickup(draft), last: index === length - 1 },
     )
     let at = 0
     return sizes.map((size) => {
@@ -138,11 +141,12 @@ export function systemsOf(
   return labelled(draft, cut)
 }
 
-function draftSystems(draft: Draft): UnlabelledSystem[] {
+function draftSystems(draft: Draft, perSystem: BarsPerSystem = 'fit'): UnlabelledSystem[] {
   const systems: UnlabelledSystem[] = []
   for (const placed of barsOf(draft)) {
     const current = systems.at(-1)
-    if (current && current.section === placed.section && current.system === placed.system) {
+    const before = current?.bars.at(-1)
+    if (current && before && !startsRun(placed, before, perSystem)) {
       systems[systems.length - 1] = { ...current, bars: [...current.bars, placed] }
     } else {
       systems.push({

@@ -1,4 +1,12 @@
-import { TICKS_PER_BEAT, type Chord, type Key, type Meter, type Tick } from '@piano/music'
+import { breakSystems, type BarsPerSystem } from '@piano/music/notation'
+import {
+  opensOnPickup,
+  TICKS_PER_BEAT,
+  type Chord,
+  type Key,
+  type Meter,
+  type Tick,
+} from '@piano/music'
 import type { Draft, DraftBar, DraftChord } from './draft'
 
 export interface PlacedBar {
@@ -21,6 +29,31 @@ export function barsOf(draft: Draft): PlacedBar[] {
     ),
   )
   return placed
+}
+
+export const startsRun = (bar: PlacedBar, before: PlacedBar, perSystem: BarsPerSystem): boolean =>
+  bar.section !== before.section ||
+  (typeof perSystem === 'number' ? bar.bar.frameBreak === true : bar.system !== before.system)
+
+export function systemStarts(draft: Draft, perSystem: BarsPerSystem = 'fit'): number[] {
+  const placed = barsOf(draft)
+  const starts = placed.flatMap((bar, at) => {
+    const before = placed[at - 1]
+    return !before || startsRun(bar, before, perSystem) ? [at] : []
+  })
+  const pickup = opensOnPickup(
+    placed.map(({ bar }) => ({ beats: bar.ticks / TICKS_PER_BEAT })),
+    placed[0]?.bar.meterChange?.meter ?? draft.meter,
+  )
+  const lines = starts.flatMap((from, at) => {
+    if (typeof perSystem !== 'number') return [from]
+    let start = from
+    const widths = placed.slice(from, starts[at + 1]).map(() => 0)
+    return breakSystems(widths, { room: Infinity, perSystem }, { pickup: pickup && at === 0 }).map(
+      (size) => (start += size) - size,
+    )
+  })
+  return lines.slice(1)
 }
 
 export const startsIn = (tick: Tick, { start, bar }: PlacedBar): boolean =>

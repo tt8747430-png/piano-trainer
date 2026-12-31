@@ -1,7 +1,12 @@
 import type { Performance } from '@piano/music/arrangement'
 import type { TimeSignature } from '@piano/music'
-import { breakSystems } from '@/shared/lib'
-import { sungLinesOf, type NextSystem, type Score } from '@piano/music/notation'
+import {
+  breakSystems,
+  sungLinesOf,
+  type NextSystem,
+  type Score,
+  type SystemRoom,
+} from '@piano/music/notation'
 
 export interface ScoreSystem {
   readonly first: number
@@ -13,11 +18,7 @@ export interface ScoreSystem {
 export function scoreSystems(
   score: Score,
   performance: Performance,
-  fit?: {
-    readonly room: number
-    readonly widths: readonly number[]
-    readonly most?: number | undefined
-  },
+  fit?: SystemRoom & { readonly widths: readonly number[] },
 ): ScoreSystem[] {
   const systems: ScoreSystem[] = []
   const add = (from: number, to: number) =>
@@ -35,10 +36,18 @@ export function scoreSystems(
   score.measures.forEach((_, index) => {
     const bar = performance.bars[index]
     const next = performance.bars[index + 1]
-    const ends = !next || next.section !== bar?.section || next.system !== bar.system
+    const ends =
+      !next ||
+      next.section !== bar?.section ||
+      (typeof fit?.perSystem === 'number'
+        ? score.measures[index + 1]?.frameBreak === true
+        : next.system !== bar.system)
     if (!ends) return
     const sizes = fit
-      ? breakSystems(fit.widths.slice(start, index + 1), fit.room, fit.most)
+      ? breakSystems(fit.widths.slice(start, index + 1), fit, {
+          pickup: start === 0 && score.pickup === true,
+          last: !next,
+        })
       : [index + 1 - start]
     for (const size of sizes) {
       add(start, start + size)

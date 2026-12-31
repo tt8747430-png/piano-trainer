@@ -4,6 +4,7 @@ import { useMemo } from 'react'
 import { usePatternsRepository } from '@/entities/pattern'
 import {
   arrangePiece,
+  fullLayout,
   pageFormat,
   staffScale,
   stretchLastPast,
@@ -53,14 +54,16 @@ export function MovementPages({
   const chordSymbols = view.chordSymbols && score.plain !== true
   const line = pageRoom(pageFormat(format)).width
   const scale = PRINT_SCALE * staffScale(format)
+  const { barsPerSystem: perSystem } = fullLayout(format)
   const row = labelRow(chordSymbols && performance.chords.length > 0, scale, true)
   const systems = useMemo(
     () =>
       scoreSystems(score, performance, {
         room: line / scale - systemLead(score),
         widths: measureWidths(score, scale, chordSymbols, labels),
+        perSystem,
       }),
-    [score, performance, line, scale, chordSymbols, labels],
+    [score, performance, line, scale, chordSymbols, labels, perSystem],
   )
   return (
     <SheetPages

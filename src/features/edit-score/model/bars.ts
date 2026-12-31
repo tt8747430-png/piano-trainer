@@ -11,7 +11,7 @@ import {
   type Tick,
   endingMarksOf,
 } from '@piano/music'
-import { staffPlace } from '@piano/music/notation'
+import { staffPlace, type BarsPerSystem } from '@piano/music/notation'
 import type { BarsClip } from './clip'
 import { pedalIn } from './pedal-in'
 import {
@@ -28,6 +28,8 @@ import {
   barsOf,
   rebarred,
   retimed,
+  savedLayout,
+  withLayoutFormat,
 } from '@/entities/piece'
 import { versesInOrder } from './sections'
 import { barsSpan } from './timeline'
@@ -351,6 +353,40 @@ export function removeSystemBreaks(draft: Draft, range: BarRange): Draft {
     draft,
     slotsOf(draft).map((slot, i) => (joined.has(i) ? { ...slot, systemBreak: false } : slot)),
   )
+}
+
+const withBarsPerSystem = (draft: Draft, barsPerSystem: BarsPerSystem): Draft => ({
+  ...draft,
+  layouts: withLayoutFormat(
+    draft.layouts,
+    'score',
+    savedLayout({ ...draft.layouts.score, barsPerSystem }),
+  ),
+})
+
+export const hasFixedBars = (draft: Draft): boolean =>
+  typeof draft.layouts.score?.barsPerSystem === 'number'
+
+export function lockedSystems(draft: Draft, starts: readonly number[]): Draft {
+  const opens = new Set(starts)
+  const slots = slotsOf(draft).map((slot, at) => ({ ...slot, systemBreak: opens.has(at) }))
+  return withBarsPerSystem(withSlots(draft, slots), 'breaks')
+}
+
+const wholeDraft = (draft: Draft): BarRange => ({ from: 0, to: barsOf(draft).length - 1 })
+
+export const isLaidOutByHand = (draft: Draft): boolean =>
+  draft.layouts.score?.barsPerSystem !== undefined ||
+  systemBreaksIn(draft, wholeDraft(draft)) ||
+  barsOf(draft).some(({ bar }) => bar.frameBreak)
+
+export function resetSystems(draft: Draft): Draft {
+  const slots = slotsOf(draft).map(({ bar: { frameBreak: _, ...bar }, ...slot }) => ({
+    ...slot,
+    bar,
+    systemBreak: false,
+  }))
+  return withBarsPerSystem(withSlots(draft, slots), 'fit')
 }
 
 export function toggleSystemBreak(draft: Draft, index: number): Draft {

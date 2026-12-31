@@ -68,6 +68,7 @@ export function stillEditor(
       dialog: null,
       setDialog: nothing,
       openNotations: nothing,
+      onPage: nothing,
       ...view,
     },
     meta: { id: 'song', title: 'Song', playing: false, kind: 'song', unsaved: false },

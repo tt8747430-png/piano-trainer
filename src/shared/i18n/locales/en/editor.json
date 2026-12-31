@@ -231,6 +231,8 @@
     "barStart": "Select a note or rest inside the bar, after its first beat.",
     "heldAcross": "Every staff has a note held across this place.",
     "noEmptyEnd": "The song already ends on a bar with music.",
+    "fixedBars": "The layout has a fixed number of bars per system.",
+    "noLayoutBreaks": "No system or page breaks to remove.",
     "noSystemBreaks": "No system breaks here.",
     "noRelativeTempo": "Select a note with Lento, Mosso, Movimento, Riten. or Stretto.",
     "noText": "Select a note with text.",
@@ -831,6 +833,11 @@
     "compact": "Compact",
     "wide": "Wide",
     "normal": "Normal",
+    "barsPerSystem": "Bars per system",
+    "barsPerSystemChoices": {
+      "fit": "As many as fit",
+      "breaks": "By the system breaks"
+    },
     "lastSystem": "Justify the last system",
     "lastSystemChoices": {
       "never": "Never",
@@ -1611,6 +1618,8 @@
     "length": "Bar length",
     "number": "Bar number",
     "systemBreak": "System break",
+    "lockSystems": "Lock systems",
+    "resetSystems": "Reset systems",
     "removeSystemBreaks": "Remove system breaks",
     "oneSystem": "Make into one system",
     "resetPositions": "Reset positions",

@@ -12,6 +12,7 @@ import {
   type ResolvedLayout,
   type PieceMusic,
   barsOf,
+  systemStarts,
   readDraft,
   playerStaves,
   instrumentStaves,
@@ -132,13 +133,6 @@ export function musicXmlOf(
   const format = formatOf(music.layouts, layout.ref)
   const placed = barsOf(draft)
   const firstBar = (section: number) => placed.findIndex((bar) => bar.section === section)
-  const systemStarts = placed
-    .filter(
-      (bar, index) =>
-        index > 0 &&
-        (bar.system !== placed[index - 1]?.system || bar.section !== placed[index - 1]?.section),
-    )
-    .map((bar) => bar.index)
   const timed = draftMusic(draft)
   const named = notationLayoutOf(layout, names.words)
   const switching = named.switching ?? []
@@ -174,7 +168,7 @@ export function musicXmlOf(
         text: names.headings[section] ?? '',
       }))
       .filter((heading) => heading.text !== '' && heading.measure >= 0),
-    systemStarts,
+    systemStarts: systemStarts(draft, fullLayout(format).barsPerSystem),
     appData: writeSongFileData(songFileData(draft)),
     page: pageOf(format, layout.kind),
   })

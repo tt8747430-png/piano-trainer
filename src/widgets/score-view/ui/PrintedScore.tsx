@@ -1,6 +1,7 @@
 import { pageRoom, PRINT_SCALE } from '@piano/ui/lib'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import {
+  fullLayout,
   pageFormat,
   staffGapOf,
   staffScale,
@@ -65,14 +66,16 @@ export function PrintedScore({
   const line = pageRoom(page).width
   const scale = PRINT_SCALE * staffScale(format)
   const gap = staffGapOf(format, chordSymbols)
+  const { barsPerSystem: perSystem } = fullLayout(format)
   const row = labelRow(chordSymbols && performance.chords.length > 0, scale, true)
   const systems = useMemo(() => {
     const widths = measureWidths(score, scale, chordSymbols, labels)
     return scoreSystems(score, performance, {
       room: line / scale - systemLead(score),
       widths,
+      perSystem,
     })
-  }, [score, performance, line, scale, chordSymbols, labels])
+  }, [score, performance, line, scale, chordSymbols, labels, perSystem])
   const engraved = useRef(new Set<number>())
   const told = useRef(false)
   const onEngraved = useCallback(

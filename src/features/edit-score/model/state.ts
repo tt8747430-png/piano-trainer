@@ -175,6 +175,7 @@ export type BarEdit =
   | 'systemBreak'
   | 'oneSystem'
   | 'removeSystemBreaks'
+  | 'resetSystems'
   | 'newSection'
 
 export type ClipEdit =
@@ -473,6 +474,7 @@ export type EditorAction =
       readonly from: number
       readonly next: number
     }
+  | { readonly type: 'lockSystems'; readonly starts: readonly number[] }
   | { readonly type: 'barCount'; readonly count: number }
   | { readonly type: 'clip'; readonly edit: ClipEdit }
   | { readonly type: 'ending'; readonly ending: EndingMarks }

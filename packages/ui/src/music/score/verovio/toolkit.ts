@@ -6,6 +6,7 @@ import {
   NOTATION_STYLE,
   pageTextOf,
   textScale,
+  type BarsPerSystem,
   type NotationStyle,
   type StyleLayers,
 } from '@piano/music/notation'
@@ -31,6 +32,7 @@ export interface PageSetup {
   readonly barNumberFrame: BarNumberLook['frame']
   readonly hideEmpty: 'never' | 'afterFirst' | 'always'
   readonly stretchLastPast: number
+  readonly barsPerSystem: BarsPerSystem
   readonly chordPrint: ChordPrint
   readonly tempoLook: TempoLook
   readonly style: NotationStyle

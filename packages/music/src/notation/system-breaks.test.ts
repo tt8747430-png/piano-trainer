@@ -19,7 +19,16 @@ it.each([
   ['everything fits one line', bars(3), 4, undefined, [3]],
   ['no bars, no lines', [], 4, undefined, []],
 ])('%s', (_, widths, room, most, lines) => {
-  const sizes = breakSystems(widths, room, most)
+  const sizes = breakSystems(widths, { room, most })
   expect(sizes).toEqual(lines)
   expect(sizes.reduce((sum, size) => sum + size, 0)).toBe(widths.length)
+})
+
+it.each([
+  ['a fixed number of bars, however wide', bars(10, 9), 4, {}, [4, 4, 2]],
+  ['a pickup is not one of them', bars(9), 4, { pickup: true }, [5, 4]],
+  ['only the set breaks', bars(9, 9), 'breaks', {}, [9]],
+  ['after the last set break, what fits', bars(6, 9), 'breaks', { last: true }, [2, 2, 2]],
+] as const)('%s', (_, widths, perSystem, run, lines) => {
+  expect(breakSystems(widths, { room: 20, perSystem }, run)).toEqual(lines)
 })

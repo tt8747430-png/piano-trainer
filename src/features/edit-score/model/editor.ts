@@ -88,7 +88,7 @@ import {
   chordSet,
   chosenBars,
 } from './form-edits'
-import { systemEndMoved, setBarLengths } from './bars'
+import { hasFixedBars, lockedSystems, systemEndMoved, setBarLengths } from './bars'
 import { fillSlashes } from './slashes'
 import { realizeChords } from './realize'
 import { timeRemoved } from './remove-time'
@@ -1716,8 +1716,12 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'barsBy':
       return action.count === 0 ? state : barsBy(state, action.count)
     case 'systemEnd': {
+      if (hasFixedBars(draft)) return state
       const moved = systemEndMoved(draft, action.move, action.from, action.next)
       return moved === draft ? state : commit(state, moved, { selection: null })
+    }
+    case 'lockSystems': {
+      return commit(state, lockedSystems(draft, action.starts))
     }
     case 'barCount':
       return barsCounted(state, action.count)

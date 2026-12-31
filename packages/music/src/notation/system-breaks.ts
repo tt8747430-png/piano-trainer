@@ -1,12 +1,40 @@
 const ALONE = 0.05
 
+export const BARS_PER_SYSTEM = { min: 1, max: 12 } as const
+export type BarsPerSystem = 'fit' | 'breaks' | number
+
+export interface SystemRoom {
+  readonly room: number
+  readonly most?: number | undefined
+  readonly perSystem?: BarsPerSystem | undefined
+}
+
+export interface SystemRun {
+  readonly pickup?: boolean
+  readonly last?: boolean
+}
+
+function setSystems(bars: number, perSystem: BarsPerSystem, { pickup, last }: SystemRun) {
+  if (perSystem === 'fit' || (perSystem === 'breaks' && last)) return undefined
+  if (perSystem === 'breaks') return [bars]
+  const sizes: number[] = []
+  for (let at = 0; at < bars;) {
+    const size = Math.min(bars - at, perSystem + (at === 0 && pickup ? 1 : 0))
+    sizes.push(size)
+    at += size
+  }
+  return sizes
+}
+
 export function breakSystems(
   widths: readonly number[],
-  room: number,
-  most: number = Infinity,
+  { room, most = Infinity, perSystem = 'fit' }: SystemRoom,
+  run: SystemRun = {},
 ): number[] {
   const n = widths.length
   if (n === 0) return []
+  const set = setSystems(n, perSystem, run)
+  if (set) return set
   if (!Number.isFinite(room) && n <= most) return [n]
   const sum = (from: number, to: number) => {
     let total = 0

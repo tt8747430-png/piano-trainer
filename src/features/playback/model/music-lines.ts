@@ -1,6 +1,7 @@
 import { HOME_CLEF, LETTERS, topLineStep, type TimeSignature } from '@piano/music'
 import { SPACE_PX, TOP_LINE } from '@piano/ui/score'
 import {
+  breakSystems,
   measureWidths,
   systemLead,
   type NextSystem,
@@ -9,7 +10,6 @@ import {
   type TimedMusic,
 } from '@piano/music/notation'
 import { stretchLastPast } from '@/entities/piece'
-import { breakSystems } from '@/shared/lib'
 
 const BARS_A_LINE = 4
 const LEAST_SCALE = 0.65
@@ -47,12 +47,14 @@ export function musicLines(
   const lead = systemLead(score)
   const widths = measureWidths(staff ? { ...score, staves: [staff] } : score, LEAST_SCALE)
   let from = 0
-  const spans = breakSystems(widths, width / LEAST_SCALE - lead, BARS_A_LINE).map((count) => {
-    const start = from
-    from += count
-    const natural = lead + widths.slice(start, from).reduce((sum, bar) => sum + bar, 0)
-    return { from: start, to: from, natural }
-  })
+  const spans = breakSystems(widths, { room: width / LEAST_SCALE - lead, most: BARS_A_LINE }).map(
+    (count) => {
+      const start = from
+      from += count
+      const natural = lead + widths.slice(start, from).reduce((sum, bar) => sum + bar, 0)
+      return { from: start, to: from, natural }
+    },
+  )
   const scale = Math.min(MOST_SCALE[size], width / Math.max(...spans.map(({ natural }) => natural)))
   return {
     scale,

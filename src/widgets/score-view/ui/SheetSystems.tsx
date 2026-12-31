@@ -9,8 +9,14 @@ import {
   useElementSize,
   type SheetLayout,
 } from '@piano/ui/lib'
-import { staffScale, staffGapOf, stretchLastPast, pageFormat } from '@/entities/piece'
-import { systemLead, measureWidths, type Score, type StaffLabels } from '@piano/music/notation'
+import { fullLayout, staffScale, staffGapOf, stretchLastPast, pageFormat } from '@/entities/piece'
+import {
+  systemLead,
+  measureWidths,
+  type BarsPerSystem,
+  type Score,
+  type StaffLabels,
+} from '@piano/music/notation'
 import { labelRow, labelScale, scoreHeight } from '@piano/ui/score'
 import { FINGERS, LEDGERS, systemFit, widthScale } from '../model/fit-scale'
 import { usePlayedSheet, type PlayheadAt, type SheetMusic } from '../model/played-sheet'
@@ -27,6 +33,7 @@ function useSystems({
   staffNames,
   room,
   most,
+  perSystem,
 }: {
   readonly score: Score
   readonly performance: Performance
@@ -35,14 +42,18 @@ function useSystems({
   readonly staffNames: StaffLabels
   readonly room: number
   readonly most: number | undefined
+  readonly perSystem: BarsPerSystem | undefined
 }): readonly ScoreSystem[] {
   const widths = useMemo(
     () => measureWidths(score, scale, chordSymbols, staffNames),
     [score, scale, chordSymbols, staffNames],
   )
   return useMemo(
-    () => (Number.isFinite(room) ? scoreSystems(score, performance, { room, widths, most }) : []),
-    [score, performance, room, widths, most],
+    () =>
+      Number.isFinite(room)
+        ? scoreSystems(score, performance, { room, widths, most, perSystem })
+        : [],
+    [score, performance, room, widths, most, perSystem],
   )
 }
 
@@ -97,6 +108,7 @@ export function SheetSystems({
     staffNames,
     room,
     most,
+    perSystem: reflowed || onSide ? undefined : fullLayout(layout).barsPerSystem,
   }).slice(0, shown)
 
   const playingBar = performance.beatGroups[at?.current ?? 0]?.bar

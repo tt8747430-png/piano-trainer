@@ -38,7 +38,7 @@ import {
   type PageTemplate,
 } from '@piano/music/notation'
 import type { ScoreLayout } from '../layout'
-import { balancedStarts, justifiable, pageFills } from './balance'
+import { balancedStarts, setStarts, justifiable, pageFills } from './balance'
 import { drawFrames } from './svg-frames'
 import { joinPages, roomBelow } from './join-pages'
 import { engrave } from './engine'
@@ -180,6 +180,7 @@ interface PageDrawing {
   readonly layoutName?: string | undefined
   readonly pages?: LayoutPages | undefined
   readonly frameBreaks: boolean
+  readonly systemBreaks: readonly number[]
   readonly firstPage?: number
   readonly chordSymbols: boolean
   readonly fingers: boolean
@@ -316,7 +317,20 @@ async function engraveBalanced(score: Score, options: PageDrawing, run: Run): Pr
   const mei = pageMei(score, options, run)
   const { page } = options
   const natural = await engrave(mei, { scale: 1, page, natural: true })
-  const starts = balancedStarts(natural, lineWidth(page))
+  const { from, to } = run.bars
+  const breaks = options.systemBreaks.filter((at) => at > from && at < to)
+  const starts =
+    breaks.length > 0 || page.barsPerSystem !== 'fit'
+      ? setStarts(
+          natural,
+          breaks,
+          { room: lineWidth(page), perSystem: page.barsPerSystem },
+          {
+            pickup: from === 0 && score.pickup === true,
+            last: to === score.measures.length,
+          },
+        )
+      : balancedStarts(natural, lineWidth(page))
   return starts
     ? engraveFilled(pageMei(score, options, run, starts), { scale: 1, page, lines: true })
     : engraveFilled(mei, { scale: 1, page })
