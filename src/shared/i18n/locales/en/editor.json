@@ -695,7 +695,67 @@
       "first": "First page",
       "default": "Default",
       "title": "Title page",
-      "blank": "Blank page"
+      "blank": "Blank page",
+      "text": "Text page",
+      "staves": "Blank staves"
+    },
+    "templateFrames": "On every “{{template}}” page",
+    "templateNamed": "Template name",
+    "templateName": "Template {{n}}",
+    "newTemplate": "New template from this one",
+    "templatesMost": "A layout has at most {{count}} templates.",
+    "resetTemplate": "Reset template",
+    "deleteTemplate": "Delete template",
+    "frames": {
+      "kinds": {
+        "text": "Text",
+        "staves": "Blank staves"
+      },
+      "add": {
+        "text": "Add text",
+        "staves": "Add blank staves"
+      },
+      "remove": "Remove {{name}}",
+      "most": "A page holds at most {{count}} frames.",
+      "words": "Words",
+      "insert": "Insert",
+      "facts": {
+        "flowTitle": "Title",
+        "flowSubtitle": "Subtitle",
+        "composer": "Composer",
+        "lyricist": "Lyricist",
+        "arranger": "Arranger",
+        "copyright": "Copyright",
+        "page": "Page number"
+      },
+      "align": "Alignment",
+      "aligns": {
+        "left": "Left",
+        "centre": "Centre",
+        "right": "Right"
+      },
+      "from": {
+        "top": "From the top",
+        "bottom": "From the bottom"
+      },
+      "staves": "Staves",
+      "grandStaves": "Grand staves",
+      "piano": "Join in pairs for piano",
+      "place": "Place on the page",
+      "places": {
+        "top": "At the top",
+        "bottom": "At the bottom"
+      }
+    },
+    "ownStyles": {
+      "title": "Your text styles",
+      "add": "New text style",
+      "new": "Text style {{n}}",
+      "name": "Style name",
+      "bold": "Bold",
+      "italic": "Italic",
+      "underline": "Underline",
+      "delete": "Delete style"
     },
     "noPageOverrides": "Every page uses its usual template.",
     "pageOverride": "Page {{n}}: {{template}}",

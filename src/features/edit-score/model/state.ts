@@ -67,7 +67,7 @@ import type { Line } from './lines'
 import type { MarkChoice, TextFlag } from './marks'
 import type { MarkEnd, MarkRef, MoveScope } from './mark-edits'
 import type { TransposeApplies } from './settings'
-import type { CharacterFlag, TupletCount } from '@piano/music/notation'
+import type { CharacterFlag, TupletCount, TextStyles } from '@piano/music/notation'
 import type { ChosenValue, Dots } from './values'
 import type { TimeChoice } from './meters'
 import type { TempoFlag } from './bar-changes'
@@ -519,6 +519,7 @@ export type EditorAction =
       readonly joins?: boolean
     }
   | { readonly type: 'customLayout'; readonly edit: CustomLayoutEdit }
+  | { readonly type: 'textStyles'; readonly styles: TextStyles }
   | { readonly type: 'notation'; readonly notation: NotationRules; readonly joins?: boolean }
   | { readonly type: 'playback'; readonly playback: PlaybackOptions; readonly joins?: boolean }
   | {

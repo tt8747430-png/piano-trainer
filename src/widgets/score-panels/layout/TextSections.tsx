@@ -1,18 +1,30 @@
+import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useScoreEditorContext } from '@/features/edit-score'
 import { useListFormat } from '@piano/ui/lib'
 import {
   fontFamily,
+  isOwnStyle,
   pageTextOf,
+  paragraphLook,
   PART_STYLES,
+  STYLE_POINTS,
   TEXT_FONT_NAMES,
   TEXT_FONTS,
   TEXT_PARTS,
   TEXT_POINTS,
+  withNewStyle,
+  withoutStyle,
   withParagraphChange,
+  type ParagraphStyle,
+  type PointRange,
   type TextFont,
+  type TextLook,
   type TextPart,
+  type TextStyles,
 } from '@piano/music/notation'
-import { Group, NumberInput, Picker } from '@piano/ui'
+import { Button, Group, NumberInput, Picker, Row } from '@piano/ui'
+import { KeptField } from './KeptField'
 import { printedChords } from './layout-choices'
 import { useLayoutEdit } from './layout-edit'
 import { LayoutChoices, LayoutMeasures, LayoutSection } from './LayoutSection'
@@ -45,6 +57,46 @@ const TEXT_GROUPS = [
   { id: 'music', parts: ['words', 'chords', 'tempo', 'text'] },
 ] as const satisfies readonly { id: string; parts: readonly TextPart[] }[]
 
+function FontAndSize({
+  part,
+  look,
+  range,
+  onChange,
+}: {
+  part: string
+  look: Pick<TextLook, 'font' | 'size'>
+  range: Pick<PointRange, 'min' | 'max' | 'step'>
+  onChange: (changed: { readonly font?: TextFont; readonly size?: number }) => void
+}) {
+  const { t } = useTranslation('editor')
+  return (
+    <div className="flex items-center gap-2">
+      <Picker
+        look="bare"
+        label={t('layout.textFont', { part })}
+        value={look.font}
+        options={TEXT_FONTS.map((each) => ({ value: each, label: TEXT_FONT_NAMES[each] }))}
+        face={
+          <span className="font-normal" style={{ fontFamily: fontFamily(look.font) }}>
+            {TEXT_FONT_NAMES[look.font]}
+          </span>
+        }
+        onChange={(font) => onChange({ font })}
+        className="min-w-46 flex-1"
+      />
+      <NumberInput
+        label={part}
+        unit={t('layout.units.points')}
+        min={range.min}
+        max={range.max}
+        step={range.step}
+        value={look.size}
+        onChange={(size) => onChange({ size })}
+      />
+    </div>
+  )
+}
+
 export function TextSection() {
   const { t } = useTranslation('editor')
   const { draft, layout, change } = useLayoutEdit()
@@ -65,36 +117,84 @@ export function TextSection() {
             return (
               <div key={part} role="group" aria-label={label} className="flex flex-col gap-2">
                 <span>{label}</span>
-                <div className="flex items-center gap-2">
-                  <Picker
-                    look="bare"
-                    label={t('layout.textFont', { part: label })}
-                    value={look.font}
-                    options={TEXT_FONTS.map((each) => ({
-                      value: each,
-                      label: TEXT_FONT_NAMES[each],
-                    }))}
-                    face={
-                      <span className="font-normal" style={{ fontFamily: fontFamily(look.font) }}>
-                        {TEXT_FONT_NAMES[look.font]}
-                      </span>
-                    }
-                    onChange={(chosen) => set(part, { font: chosen })}
-                    className="min-w-46 flex-1"
-                  />
-                  <NumberInput
-                    label={label}
-                    unit={t('layout.units.points')}
-                    {...TEXT_POINTS[part]}
-                    value={look.size}
-                    onChange={(size) => set(part, { size })}
-                  />
-                </div>
+                <FontAndSize
+                  part={label}
+                  look={look}
+                  range={TEXT_POINTS[part]}
+                  onChange={(changed) => set(part, changed)}
+                />
               </div>
             )
           })}
         </Group>
       ))}
+      <OwnStyles />
     </LayoutSection>
+  )
+}
+
+function OwnStyles() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const { draft } = useLayoutEdit()
+  const { styles } = draft
+  const own = (styles?.paragraph ?? []).filter(isOwnStyle)
+  const keep = (next: TextStyles) => actions.dispatch({ type: 'textStyles', styles: next })
+  return (
+    <Group level="field" tag="h4" surface="bare" title={t('layout.ownStyles.title')}>
+      {own.map((style) => {
+        const name = style.name ?? style.id
+        const look = paragraphLook(style.id, [styles])
+        const change = (changed: Omit<ParagraphStyle, 'id'>) =>
+          keep(withParagraphChange(styles, style.id, changed))
+        return (
+          <div
+            key={style.id}
+            role="group"
+            aria-label={name}
+            className="flex flex-col gap-3 border-t border-border pt-3"
+          >
+            <KeptField
+              required
+              label={t('layout.ownStyles.name')}
+              value={name}
+              maxLength={60}
+              onKeep={(typed) => change({ name: typed })}
+            />
+            <FontAndSize
+              part={name}
+              look={look}
+              range={{ ...STYLE_POINTS, step: 0.5 }}
+              onChange={change}
+            />
+            <Group>
+              {(['bold', 'italic', 'underline'] as const).map((each) => (
+                <Row
+                  as="switch"
+                  key={each}
+                  title={t(`layout.ownStyles.${each}`)}
+                  checked={look[each]}
+                  onCheckedChange={(on) => change({ [each]: on })}
+                />
+              ))}
+            </Group>
+            <Button
+              tone="destructive-ghost"
+              className="-ms-4 self-start"
+              onClick={() => keep(withoutStyle(styles, style.id))}
+            >
+              {t('layout.ownStyles.delete')}
+            </Button>
+          </div>
+        )
+      })}
+      <Button
+        tone="quiet"
+        icon={Plus}
+        onClick={() => keep(withNewStyle(styles, t('layout.ownStyles.new', { n: own.length + 1 })))}
+      >
+        {t('layout.ownStyles.add')}
+      </Button>
+    </Group>
   )
 }

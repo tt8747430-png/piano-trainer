@@ -32,10 +32,13 @@ import {
   templateIdOf,
   type FrameFacts,
   type LayoutPages,
+  type FrameText,
   type PageHeads,
+  type PageTemplate,
 } from '@piano/music/notation'
 import type { ScoreLayout } from '../layout'
 import { balancedStarts, justifiable, pageFills } from './balance'
+import { drawFrames } from './svg-frames'
 import { joinPages, roomBelow } from './join-pages'
 import { engrave } from './engine'
 import { pageFontFaces, setPageText } from './page-fonts'
@@ -328,24 +331,27 @@ const firstBar = (svg: string): number | undefined => {
   return found === undefined ? undefined : Number(found)
 }
 
-function textPage(svg: string, heads: PageHeads, { margins }: PageSetup): string {
+function emptyPage(svg: string): string {
   const element = pageElement(svg, document)
-  for (const system of element.querySelectorAll('g.system')) system.remove()
-  const rows = heads.first.flatMap((frame) => (frame.place === 'head' ? [frame.row] : []))
-  const down = Math.max(0, Math.min(...rows) - margins.top / 2)
-  if (rows.length > 0)
-    element.querySelector('g.pgHead')?.setAttribute('transform', `translate(0, ${down * PER_MM})`)
+  for (const drawn of element.querySelectorAll('g.system, g.pgHead, g.pgFoot')) drawn.remove()
   return new XMLSerializer().serializeToString(element)
 }
+
+const pageTexts = (options: PageDrawing, template: PageTemplate): FrameText[] =>
+  frameTexts(
+    template,
+    factsOf(options, holdsMusic(template) ? options.credits : options.bareCredits),
+    options.page.styles,
+  )
 
 const headsOf =
   (options: PageDrawing) =>
   (page: number): PageHeads => {
-    const template = pageTemplateOf(options.pages, page)
-    const facts = factsOf(options, holdsMusic(template) ? options.credits : options.bareCredits)
+    const running = (template: PageTemplate) =>
+      pageTexts(options, template).filter((text) => !text.added)
     return {
-      first: frameTexts(template, facts, options.page.styles),
-      later: frameTexts(templateById(options.pages, DEFAULT_TEMPLATE), facts, options.page.styles),
+      first: running(pageTemplateOf(options.pages, page)),
+      later: running(templateById(options.pages, DEFAULT_TEMPLATE)),
     }
   }
 
@@ -399,12 +405,11 @@ async function engravedPages(
     if (from >= total && !isInsertedPage(options.pages, number)) break
     if (!holdsMusic(pageTemplateOf(options.pages, number))) {
       const bar = Math.min(from, total - 1)
-      const own = heads(number)
       const [drawn = ''] = await engrave(
-        pageMei(score, options, { bars: { from: bar, to: bar + 1 }, heads: own }),
+        pageMei(score, options, { bars: { from: bar, to: bar + 1 }, heads: heads(number) }),
         { scale: 1, page: options.page },
       )
-      pages.push(textPage(drawn, own, options.page))
+      pages.push(emptyPage(drawn))
       continue
     }
     const to = breaks.find((at) => at > from) ?? total
@@ -434,7 +439,16 @@ export async function pageGraphics(
   const serializer = new XMLSerializer()
   const drawn = [...(opening ? [opening.page] : []), ...pages].map(async (svg, at) => {
     const element = pageElement(svg, document)
-    finishPage(element, score, options, (options.firstPage ?? 1) + at - (opening ? 1 : 0))
+    const number = (options.firstPage ?? 1) + at - (opening ? 1 : 0)
+    finishPage(element, score, options, number)
+    const template = pageTemplateOf(options.pages, at + 1)
+    if (!opening || at > 0)
+      drawFrames(element, {
+        template,
+        texts: pageTexts(options, template).filter((text) => text.added || !holdsMusic(template)),
+        number,
+        page: options.page,
+      })
     markHidden(element, score, { shown: false, answers: false })
     for (const mark of element.querySelectorAll('.mark-not-printed, .note-shape, g.rest.hidden'))
       mark.remove()

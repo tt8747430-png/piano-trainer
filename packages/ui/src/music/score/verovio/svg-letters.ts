@@ -10,7 +10,7 @@ interface Letters {
   readonly bottom: number
 }
 
-function namedFamily(document: Document, family: string): string {
+export function namedFamily(document: Document, family: string): string {
   const root = getComputedStyle(document.documentElement)
   return family.replace(/var\((--[\w-]+)\)/g, (_, name: string) => root.getPropertyValue(name))
 }

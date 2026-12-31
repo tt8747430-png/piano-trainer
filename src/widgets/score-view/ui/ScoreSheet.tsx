@@ -41,6 +41,7 @@ import { EditorHead } from './EditorHead'
 import { EditSheetSystem } from './EditSheetSystem'
 import { useHeadings } from './use-headings'
 import { useSystemNames } from './use-system-names'
+import { AskedPageShown } from './AskedPageShown'
 import { SheetPages } from './SheetPages'
 import { widthScale } from '../model/fit-scale'
 
@@ -209,7 +210,7 @@ export function ScoreSheet({
               <EditorHead place="page" />
             </div>
           }
-          desk={{ covered, leastZoom }}
+          desk={{ covered, leastZoom, after: <AskedPageShown /> }}
         >
           {drawSystem}
         </SheetPages>

@@ -173,5 +173,39 @@
     "id": "blank",
     "kind": "custom",
     "frames": []
+  },
+  {
+    "id": "text",
+    "kind": "custom",
+    "frames": [
+      {
+        "id": "text",
+        "kind": "text",
+        "box": {
+          "left": 0,
+          "right": 0,
+          "top": 12
+        },
+        "text": "",
+        "style": "paragraph.defaulttext"
+      }
+    ]
+  },
+  {
+    "id": "staves",
+    "kind": "custom",
+    "frames": [
+      {
+        "id": "staves",
+        "kind": "staves",
+        "box": {
+          "left": 0,
+          "right": 0,
+          "top": 12,
+          "bottom": 12
+        },
+        "count": 12
+      }
+    ]
   }
 ]

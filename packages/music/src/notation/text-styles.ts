@@ -80,7 +80,7 @@ export const isParagraphId = (value: unknown): value is string =>
 export const isCharacterId = (value: unknown): value is string =>
   isStyleId(value) && value.startsWith('character.')
 
-const STYLE_POINTS = { min: 4, max: 96 } as const
+export const STYLE_POINTS = { min: 4, max: 96 } as const
 const STYLE_NAME_MAX = 60
 
 const points = (value: unknown): number | undefined =>
@@ -282,6 +282,21 @@ export function withParagraphChange(
     paragraph: now ? list.map((style) => (style.id === id ? next : style)) : [...list, next],
   }
 }
+
+const OWN_STYLE = 'paragraph.own-'
+export const isOwnStyle = (style: ParagraphStyle): boolean => style.id.startsWith(OWN_STYLE)
+
+export function withNewStyle(styles: TextStyles | undefined, name: string): TextStyles {
+  const ids = new Set(styles?.paragraph?.map((style) => style.id))
+  let number = 1
+  while (ids.has(`${OWN_STYLE}${number}`)) number += 1
+  return withParagraphChange(styles, `${OWN_STYLE}${number}`, { name, parent: DEFAULT_TEXT })
+}
+
+export const withoutStyle = (styles: TextStyles | undefined, id: string): TextStyles => ({
+  ...styles,
+  paragraph: (styles?.paragraph ?? []).filter((style) => style.id !== id),
+})
 
 export const TEXT_PARTS = ['title', 'credits', 'words', 'chords', 'tempo', 'text'] as const
 export type TextPart = (typeof TEXT_PARTS)[number]

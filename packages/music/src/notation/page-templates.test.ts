@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
+  blankStaves,
+  copiedTemplate,
+  editableFrames,
   frameTexts,
   holdsMusic,
   knownTemplates,
@@ -10,7 +13,11 @@ import {
   withInsertedPage,
   withOverride,
   withoutInsertedPage,
+  withAddedFrame,
+  withFrame,
+  withoutTemplate,
   withoutTitles,
+  withTemplate,
   type FrameFacts,
   type PageTemplate,
 } from './page-templates'
@@ -84,6 +91,8 @@ describe('page templates as Dorico has them', () => {
       'default',
       'title',
       'blank',
+      'text',
+      'staves',
       'quiet',
     ])
   })
@@ -142,5 +151,53 @@ describe('page templates as Dorico has them', () => {
     )
     expect(written).toContain('<pgFoot func="first">')
     expect(written).not.toContain('<pgFoot func="all">')
+  })
+
+  it('rules blank staves over the whole frame, a brace for each grand staff', () => {
+    const area = { width: 180, height: 270, staff: 7 }
+    const [single] = blankStaves(pageTemplateOf(withOverride(undefined, 2, 'staves'), 2), area)
+    expect(single?.lines.match(/H180/g)).toHaveLength(60)
+    expect(single?.lines).toContain('M0 258H180')
+    const grand = {
+      id: 'own',
+      kind: 'custom',
+      frames: [{ id: 'a', kind: 'staves', box: { top: 0, bottom: 0 }, count: 24, grand: true }],
+    } as const satisfies PageTemplate
+    const [paper] = blankStaves(grand, area)
+    expect(paper?.braces.match(/M/g)).toHaveLength(11)
+  })
+
+  it('adds a frame to a page with music without offering the title and page number to change', () => {
+    const first = withAddedFrame(pageTemplateOf(undefined, 1), 'text')
+    expect(editableFrames(pageTemplateOf(undefined, 1))).toEqual([])
+    expect(editableFrames(first).map((frame) => frame.id)).toEqual(['added-1'])
+    const pages = savedLayoutPages(withTemplate(undefined, first))
+    expect(pageTemplateOf(pages, 1)).toEqual(first)
+    expect(withoutTemplate(pages, 'first')).toBeUndefined()
+  })
+
+  it('keeps added words that name the title on a page whose title is typed in place', () => {
+    const first = withAddedFrame(pageTemplateOf(undefined, 1), 'text')
+    const named = withFrame(first, {
+      id: 'added-1',
+      kind: 'text',
+      box: { left: 0, right: 0, bottom: 0 },
+      text: 'From {@flowTitle@}',
+    })
+    expect(frameTexts(withoutTitles(named), FACTS, []).map((text) => text.lines)).toEqual([
+      ['© 2026'],
+      ['From Romashki'],
+    ])
+  })
+
+  it('leaves a blank page where a deleted template of words stood', () => {
+    const own = copiedTemplate(
+      undefined,
+      pageTemplateOf(withOverride(undefined, 2, 'text'), 2),
+      'Preface',
+    )
+    const pages = withOverride(withTemplate(undefined, own), 2, own.id)
+    expect(templateIdOf(pages, 2)).toBe(own.id)
+    expect(templateIdOf(withoutTemplate(pages, own.id), 2)).toBe('blank')
   })
 })

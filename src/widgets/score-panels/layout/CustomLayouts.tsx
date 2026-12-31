@@ -1,10 +1,10 @@
-import { useState } from 'react'
 import { GraduationCap, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { newCustomName, staffNamesOf, type CustomLayout } from '@/entities/piece'
 import { useScoreEditorContext, useUndoableEdit } from '@/features/edit-score'
-import { Button, Field, Group, Row } from '@piano/ui'
+import { Button, Group, Row } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
+import { KeptField } from './KeptField'
 import { useLayoutEdit } from './layout-edit'
 import { useScoreLayouts } from './use-score-layouts'
 
@@ -50,13 +50,7 @@ export function CustomLayoutFields({ custom }: { custom: CustomLayout }) {
   const undoable = useUndoableEdit()
   const { everyPlayer, nameOf } = useLayoutEdit()
   const name = staffNamesOf([custom], useLocale())[0] ?? ''
-  const [text, setText] = useState<string | null>(null)
   const { id } = custom
-  const keep = () => {
-    if (text !== null && text.trim() !== '')
-      actions.dispatch({ type: 'customLayout', edit: { kind: 'rename', id, name: text } })
-    setText(null)
-  }
   const choose = (player: string, on: boolean) =>
     actions.dispatch({
       type: 'customLayout',
@@ -75,16 +69,14 @@ export function CustomLayoutFields({ custom }: { custom: CustomLayout }) {
     )
   return (
     <div role="group" aria-label={t('layout.custom.group')} className="flex flex-col gap-3">
-      <Field
+      <KeptField
+        required
         label={t('layout.custom.name')}
-        value={text ?? name}
+        value={name}
         maxLength={60}
-        enterKeyHint="done"
-        onChange={setText}
-        onBlur={keep}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter') keep()
-        }}
+        onKeep={(typed) =>
+          actions.dispatch({ type: 'customLayout', edit: { kind: 'rename', id, name: typed } })
+        }
       />
       <Group tag="h3" title={t('layout.custom.players')}>
         {everyPlayer.map((player) => (

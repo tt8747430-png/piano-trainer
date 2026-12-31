@@ -8,7 +8,13 @@ import { PageCanvas } from './PageCanvas'
 import { PageTurn } from './PageTurn'
 import { SystemDividers, type Dividers } from './SystemDividers'
 import { PAGE_STRETCH, PANORAMA_MARGIN, PX_PER_MM, type PageFormat } from '../lib/sheet-views'
-import { fontFamily, PAGE_TOKEN, pageNumbered, type FrameText } from '@piano/music/notation'
+import {
+  fontFamily,
+  PAGE_TOKEN,
+  pageNumbered,
+  type BlankStaves,
+  type FrameText,
+} from '@piano/music/notation'
 
 const DESK_PX = 8
 const MARGIN_PX = 16
@@ -19,13 +25,17 @@ export const PHONE_PAGE_MOST = 3
 const PANORAMA_LEAST = 794
 const PX_PER_POINT = 96 / 72
 
+const textLines = ({ underline, strikethrough }: FrameText['look']): string | undefined =>
+  [underline && 'underline', strikethrough && 'line-through'].filter(Boolean).join(' ') || undefined
+
 function frameStyle(
   frame: FrameText,
   number: number,
-  { top, bottom, left, right }: PageFormat['margins'],
+  { width, margins: { top, bottom, left, right } }: PageFormat,
 ): CSSProperties {
   const align = frame.align === 'outside' ? (number % 2 === 1 ? 'right' : 'left') : frame.align
   return {
+    maxWidth: width - left - right,
     ...(frame.place === 'head'
       ? { top: top / 2 + frame.row * PX_PER_MM }
       : { bottom: bottom / 2 + frame.row * PX_PER_MM }),
@@ -38,17 +48,18 @@ function frameStyle(
     fontSize: frame.look.size * PX_PER_POINT,
     fontWeight: frame.look.bold ? 600 : undefined,
     fontStyle: frame.look.italic ? 'italic' : undefined,
+    textDecorationLine: textLines(frame.look),
   }
 }
 
 function PageFrameText({
   frame,
   number,
-  margins,
+  page,
 }: {
   frame: FrameText
   number: number
-  margins: PageFormat['margins']
+  page: PageFormat
 }) {
   const counted = frame.lines.every((line) => line === PAGE_TOKEN)
   return (
@@ -60,10 +71,38 @@ function PageFrameText({
         'absolute m-0 leading-tight whitespace-pre-line',
         counted && 'text-muted-foreground tabular-nums',
       )}
-      style={frameStyle(frame, number, margins)}
+      style={frameStyle(frame, number, page)}
     >
       {frame.lines.map((line) => pageNumbered(line, number)).join('\n')}
     </p>
+  )
+}
+
+function PageStaves({
+  staves,
+  page: { width, height, margins },
+}: {
+  staves: readonly BlankStaves[]
+  page: PageFormat
+}) {
+  return (
+    <svg
+      data-slot="page-staves"
+      aria-hidden
+      viewBox={`0 0 ${width / PX_PER_MM} ${height / PX_PER_MM}`}
+      width={width}
+      height={height}
+      className="pointer-events-none absolute inset-0"
+    >
+      <g transform={`translate(${margins.left / PX_PER_MM} ${margins.top / 2 / PX_PER_MM})`}>
+        {staves.map(({ id, lines, thickness, braces }) => (
+          <Fragment key={id}>
+            <path d={lines} strokeWidth={thickness} className="fill-none stroke-current" />
+            <path d={braces} className="fill-current" />
+          </Fragment>
+        ))}
+      </g>
+    </svg>
   )
 }
 
@@ -78,6 +117,7 @@ export interface PrintedPage {
   readonly filled: boolean
   readonly blocks: readonly PageBlock[]
   readonly frames?: readonly FrameText[] | undefined
+  readonly staves?: readonly BlankStaves[] | undefined
 }
 
 interface Sheets {
@@ -226,9 +266,10 @@ function Lines({ view, loading = false, children }: Of<'lines'>) {
 
 const PAPER = 'relative flex w-max flex-col bg-card text-foreground ring-1 ring-border'
 
-function Pages({ page: { width, height, margins }, pages, gap, dividers }: Sheets) {
+function Pages({ page, pages, gap, dividers }: Sheets) {
+  const { width, height, margins } = page
   const { t } = useTranslation('music')
-  return pages.map(({ number, filled, blocks, frames }) => (
+  return pages.map(({ number, filled, blocks, frames, staves }) => (
     <article
       key={number}
       aria-label={t('sheet.page', { n: number, of: pages.length })}
@@ -263,8 +304,9 @@ function Pages({ page: { width, height, margins }, pages, gap, dividers }: Sheet
           {block.content}
         </Fragment>
       ))}
+      {staves && staves.length > 0 ? <PageStaves staves={staves} page={page} /> : null}
       {frames?.map((frame) => (
-        <PageFrameText key={frame.id} frame={frame} number={number} margins={margins} />
+        <PageFrameText key={frame.id} frame={frame} number={number} page={page} />
       ))}
     </article>
   ))

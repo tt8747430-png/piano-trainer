@@ -1,6 +1,12 @@
 import type { SheetHeader } from '@/entities/piece'
-import { laidPages, type LayoutPages, type Score, type StyleLayers } from '@piano/music/notation'
-import { pageRoom, paginate, type PageFormat } from '@piano/ui/lib'
+import {
+  blankStaves,
+  laidPages,
+  type LayoutPages,
+  type Score,
+  type StyleLayers,
+} from '@piano/music/notation'
+import { pageRoom, paginate, PX_PER_MM, type PageFormat } from '@piano/ui/lib'
 import { endTextHeight, pageHeadRoom, type PrintedPage } from '@piano/ui/music'
 import { headerFacts, pageFrames, titledPage } from './page-frames'
 
@@ -39,6 +45,7 @@ export function dealPages<System extends { readonly score: Score }>({
   gap,
   pages,
   styles,
+  staff,
 }: {
   systems: readonly System[]
   heightOf: (system: System) => number
@@ -48,6 +55,7 @@ export function dealPages<System extends { readonly score: Score }>({
   gap: number
   pages: LayoutPages | undefined
   styles: StyleLayers
+  staff: number
 }): DealtPage<System>[] {
   const room = pageRoom(page)
   const items: PageItem<System>[] = [
@@ -75,6 +83,12 @@ export function dealPages<System extends { readonly score: Score }>({
   const laid = laidPages(dealt, pages)
   const opening = laid.findIndex(({ items }) => items.length > 0)
   const facts = headerFacts(title, header)
+  const { margins } = page
+  const frameArea = {
+    width: (page.width - margins.left - margins.right) / PX_PER_MM,
+    height: (page.height - (margins.top + margins.bottom) / 2) / PX_PER_MM,
+    staff: staff / PX_PER_MM,
+  }
   return laid.map((each, at) => {
     const titled = titledPage(each, at === opening)
     const shown = each.items.filter((item) => item.kind !== 'title' || titled)
@@ -83,6 +97,7 @@ export function dealPages<System extends { readonly score: Score }>({
       number: each.number,
       filled: at < laid.length - 1 && used >= JUSTIFY_FROM * room.height,
       frames: pageFrames(each, titled, facts, styles),
+      staves: blankStaves(each.template, frameArea),
       blocks: blocksOf(shown, titled),
     }
   })

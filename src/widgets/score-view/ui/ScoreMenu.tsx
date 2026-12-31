@@ -13,6 +13,7 @@ import {
   useEditorState,
   useScoreEditorContext,
   useCommandView,
+  useParagraphName,
 } from '@/features/edit-score'
 import { SLOT_HOOK, useListFormat } from '@piano/ui/lib'
 import { useLongPress } from '@/shared/lib'
@@ -32,7 +33,6 @@ import {
 } from '@piano/ui/primitives/dropdown-menu'
 import { choosesThing, CHOSEN_MENU, PLACE_MENU, type MenuEntry } from '@/features/edit-score'
 import { LongPressOver } from '../model/long-press-over'
-import { useParagraphName } from './paragraph-names'
 
 interface Point {
   readonly x: number

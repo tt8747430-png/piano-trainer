@@ -71,6 +71,7 @@ export function SheetPages<System extends { readonly score: Score }>({
     gap,
     pages: layout?.pages,
     styles: useScoreLook().text,
+    staff: 4 * scale * SPACE_PX,
   }).map((dealt) => ({
     ...dealt,
     blocks: dealt.blocks.map(({ titled, system, end }) => ({

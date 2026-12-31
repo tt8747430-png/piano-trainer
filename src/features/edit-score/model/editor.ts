@@ -52,6 +52,7 @@ import {
   ticksOf,
   voiceGrid,
   writtenBar,
+  savedTextStyles,
 } from '@piano/music/notation'
 import {
   chordNoteStep,
@@ -1759,6 +1760,12 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       const layouts = withCustomLayout(draft.layouts, action.edit)
       if (JSON.stringify(layouts) === JSON.stringify(draft.layouts ?? {})) return state
       return commit(state, { ...draft, layouts })
+    }
+    case 'textStyles': {
+      const styles = savedTextStyles(action.styles)
+      if (JSON.stringify(styles) === JSON.stringify(draft.styles)) return state
+      const { styles: _was, ...rest } = draft
+      return commit(state, { ...rest, ...(styles ? { styles } : {}) })
     }
     case 'notation': {
       const notation = savedNotation(action.notation) ?? {}

@@ -1,6 +1,12 @@
 import templateRows from './data/page-templates.json'
 import { isRecordLike, oneOf } from './saved'
-import { isParagraphId, paragraphLook, type StyleLayers, type TextLook } from './text-styles'
+import {
+  DEFAULT_TEXT,
+  isParagraphId,
+  paragraphLook,
+  type StyleLayers,
+  type TextLook,
+} from './text-styles'
 
 const FRAME_TOKENS = [
   'flowTitle',
@@ -15,7 +21,7 @@ const FRAME_TOKENS = [
 ] as const
 type FrameToken = (typeof FRAME_TOKENS)[number]
 
-export const FRAME_KINDS = ['music', 'text'] as const
+export const FRAME_KINDS = ['music', 'text', 'staves'] as const
 type FrameKind = (typeof FRAME_KINDS)[number]
 
 export const TEMPLATE_KINDS = ['first', 'default', 'custom'] as const
@@ -25,6 +31,9 @@ const BOX_SIDES = ['left', 'right', 'top', 'bottom', 'width', 'height'] as const
 type BoxSide = (typeof BOX_SIDES)[number]
 type FrameBox = Readonly<Partial<Record<BoxSide, number>>>
 export const BOX_MM = { min: 0, max: 400 } as const
+export const FRAME_ALIGNS = ['left', 'centre', 'right'] as const
+type FrameAlign = (typeof FRAME_ALIGNS)[number]
+export const BLANK_STAVES = { min: 1, max: 24 } as const
 
 export interface PageFrame {
   readonly id: string
@@ -32,6 +41,9 @@ export interface PageFrame {
   readonly box: FrameBox
   readonly text?: string
   readonly style?: string
+  readonly align?: FrameAlign
+  readonly count?: number
+  readonly grand?: boolean
 }
 
 export interface PageTemplate {
@@ -54,12 +66,16 @@ const FIRST_TEMPLATE = 'first' as const
 export const DEFAULT_TEMPLATE = 'default' as const
 const TITLE_TEMPLATE = 'title' as const
 const BLANK_TEMPLATE = 'blank' as const
+const TEXT_TEMPLATE = 'text' as const
+const STAVES_TEMPLATE = 'staves' as const
 
 const BUILT_IN_TEMPLATE_IDS = [
   FIRST_TEMPLATE,
   DEFAULT_TEMPLATE,
   TITLE_TEMPLATE,
   BLANK_TEMPLATE,
+  TEXT_TEMPLATE,
+  STAVES_TEMPLATE,
 ] as const
 type BuiltInTemplateId = (typeof BUILT_IN_TEMPLATE_IDS)[number]
 export const isBuiltInTemplate = (id: string): id is BuiltInTemplateId =>
@@ -68,10 +84,10 @@ export const isBuiltInTemplate = (id: string): id is BuiltInTemplateId =>
 const ID = /^[a-z][a-z0-9-]{0,23}$/
 export const isTemplateId = (value: unknown): value is string =>
   typeof value === 'string' && ID.test(value)
-const NAME_MOST = 60
-const TEXT_MOST = 500
-const FRAMES_MOST = 16
-const TEMPLATES_MOST = 16
+export const TEMPLATE_NAME_MOST = 60
+export const FRAME_TEXT_MOST = 5000
+export const FRAMES_MOST = 16
+export const TEMPLATES_MOST = 16
 export const PAGES_MOST = 999
 
 function savedBox(saved: unknown): FrameBox | undefined {
@@ -84,13 +100,20 @@ function savedBox(saved: unknown): FrameBox | undefined {
   return box
 }
 
+const isStaffCount = (value: unknown): value is number =>
+  typeof value === 'number' &&
+  Number.isInteger(value) &&
+  value >= BLANK_STAVES.min &&
+  value <= BLANK_STAVES.max
+
 function savedFrame(saved: unknown): PageFrame | undefined {
   if (!isRecordLike(saved) || !isTemplateId(saved.id)) return undefined
   const kind = oneOf(FRAME_KINDS, saved.kind)
   const box = savedBox(saved.box)
   if (!kind || !box) return undefined
+  const align = oneOf(FRAME_ALIGNS, saved.align)
   const text =
-    kind === 'text' && typeof saved.text === 'string' && saved.text.length <= TEXT_MOST
+    kind === 'text' && typeof saved.text === 'string' && saved.text.length <= FRAME_TEXT_MOST
       ? saved.text
       : undefined
   return {
@@ -99,6 +122,9 @@ function savedFrame(saved: unknown): PageFrame | undefined {
     box,
     ...(text === undefined ? {} : { text }),
     ...(kind === 'text' && isParagraphId(saved.style) ? { style: saved.style } : {}),
+    ...(kind === 'text' && align ? { align } : {}),
+    ...(kind === 'staves' && isStaffCount(saved.count) ? { count: saved.count } : {}),
+    ...(kind === 'staves' && saved.grand === true ? { grand: true } : {}),
   }
 }
 
@@ -114,7 +140,7 @@ function savedTemplate(saved: unknown): PageTemplate | undefined {
     .filter((frame) => !seen.has(frame.id) && Boolean(seen.add(frame.id)))
   const name =
     typeof saved.name === 'string' && saved.name.trim() !== ''
-      ? saved.name.slice(0, NAME_MOST)
+      ? saved.name.slice(0, TEMPLATE_NAME_MOST)
       : undefined
   return { id: saved.id, kind, ...(name === undefined ? {} : { name }), frames }
 }
@@ -234,6 +260,148 @@ export function withoutInsertedPage(
 export const isInsertedPage = (pages: LayoutPages | undefined, page: number): boolean =>
   pages?.overrides?.[String(page)] !== undefined && !holdsMusic(pageTemplateOf(pages, page))
 
+const ADDED = 'added-'
+const isAddedFrame = (frame: PageFrame): boolean => frame.id.startsWith(ADDED)
+
+export const editableFrames = (template: PageTemplate): readonly PageFrame[] =>
+  holdsMusic(template) ? template.frames.filter(isAddedFrame) : template.frames
+
+function freeId(prefix: string, taken: readonly { readonly id: string }[]): string {
+  const ids = new Set(taken.map((each) => each.id))
+  let number = 1
+  while (ids.has(`${prefix}${number}`)) number += 1
+  return `${prefix}${number}`
+}
+
+const UNDER_WORDS = 60
+const NEW_FRAMES = {
+  text: { box: { left: 0, right: 0, top: 12 }, text: '', style: DEFAULT_TEXT },
+  staves: { box: { left: 0, right: 0, top: 12, bottom: 12 }, count: 8 },
+} as const
+export type AddedFrameKind = keyof typeof NEW_FRAMES
+
+export const withAddedFrame = (template: PageTemplate, kind: AddedFrameKind): PageTemplate => ({
+  ...template,
+  frames: [
+    ...template.frames,
+    {
+      id: freeId(ADDED, template.frames),
+      kind,
+      ...NEW_FRAMES[kind],
+      ...(kind === 'text' && holdsMusic(template) ? { box: { left: 0, right: 0, bottom: 0 } } : {}),
+      ...(kind === 'staves' && template.frames.some((frame) => frame.kind === 'text')
+        ? { box: { ...NEW_FRAMES.staves.box, top: UNDER_WORDS } }
+        : {}),
+    },
+  ],
+})
+
+export const withFrame = (template: PageTemplate, frame: PageFrame): PageTemplate => ({
+  ...template,
+  frames: template.frames.map((each) => (each.id === frame.id ? frame : each)),
+})
+
+export const withoutFrame = (template: PageTemplate, id: string): PageTemplate => ({
+  ...template,
+  frames: template.frames.filter((each) => each.id !== id),
+})
+
+export function withTemplate(pages: LayoutPages | undefined, template: PageTemplate): LayoutPages {
+  const own = pages?.templates ?? []
+  return {
+    ...pages,
+    templates: own.some((each) => each.id === template.id)
+      ? own.map((each) => (each.id === template.id ? template : each))
+      : [...own, template],
+  }
+}
+
+export const copiedTemplate = (
+  pages: LayoutPages | undefined,
+  from: PageTemplate,
+  name: string,
+): PageTemplate => ({
+  id: freeId('template-', pages?.templates ?? []),
+  kind: 'custom',
+  name,
+  frames: from.frames,
+})
+
+export const isChangedTemplate = (pages: LayoutPages | undefined, id: string): boolean =>
+  pages?.templates?.some((each) => each.id === id) === true
+
+export function withoutTemplate(
+  pages: LayoutPages | undefined,
+  id: string,
+): LayoutPages | undefined {
+  const { templates = [], ...rest } = pages ?? {}
+  const kept = templates.filter((each) => each.id !== id)
+  const next = { ...rest, ...(kept.length > 0 ? { templates: kept } : {}) }
+  if (isBuiltInTemplate(id)) return withOverrides(next, next.overrides ?? {})
+  const music = holdsMusic(templateById(pages, id))
+  return withOverrides(
+    next,
+    Object.fromEntries(
+      Object.entries(next.overrides ?? {}).flatMap(([page, override]) => {
+        if (override.template !== id) return [[page, override]]
+        return music ? [] : [[page, { template: BLANK_TEMPLATE }]]
+      }),
+    ),
+  )
+}
+
+export interface BlankStaves {
+  readonly id: string
+  readonly lines: string
+  readonly thickness: number
+  readonly braces: string
+}
+
+const STAFF_LINES = 5
+const BRACE = { width: 2.4, clear: 0.6 } as const
+
+function bracePath(top: number, height: number): string {
+  const at = (across: number, down: number) =>
+    `${across * BRACE.width - BRACE.width - BRACE.clear} ${top + down * height}`
+  return [
+    `M${at(1, 0)}`,
+    `C${at(-0.2, 0.14)} ${at(0.8, 0.4)} ${at(0, 0.5)}`,
+    `C${at(0.8, 0.6)} ${at(-0.2, 0.86)} ${at(1, 1)}`,
+    `C${at(0.4, 0.86)} ${at(1.5, 0.6)} ${at(0, 0.5)}`,
+    `C${at(1.5, 0.4)} ${at(0.4, 0.14)} ${at(1, 0)}Z`,
+  ].join('')
+}
+
+const LINE_SPACES = 0.13
+const LEAST_GAP_STAVES = 0.75
+
+export function blankStaves(
+  template: PageTemplate,
+  area: { readonly width: number; readonly height: number; readonly staff: number },
+): BlankStaves[] {
+  const space = area.staff / (STAFF_LINES - 1)
+  return template.frames.flatMap(({ id, kind, box, count = BLANK_STAVES.min, grand = false }) => {
+    if (kind !== 'staves') return []
+    const top = box.top ?? 0
+    const room = area.height - top - (box.bottom ?? 0)
+    const least = area.staff * (1 + LEAST_GAP_STAVES)
+    const wanted = grand ? count * 2 : count
+    const fitting = Math.min(wanted, Math.floor((room - area.staff) / least) + 1)
+    const staves = grand ? fitting - (fitting % 2) : fitting
+    if (staves < 1) return []
+    const step = staves === 1 ? 0 : (room - area.staff) / (staves - 1)
+    const tops = Array.from({ length: staves }, (_, at) => top + at * step)
+    const rows = tops.flatMap((y) =>
+      Array.from({ length: STAFF_LINES }, (_, line) => `M0 ${y + line * space}H${area.width}`),
+    )
+    const pairs = grand ? tops.filter((_, at) => at % 2 === 0) : []
+    const height = step + area.staff
+    const joins = pairs.map((y) => `M0 ${y}v${height}`)
+    const braces = pairs.map((y) => bracePath(y, height)).join('')
+    return [{ id, lines: [...rows, ...joins].join(''), thickness: LINE_SPACES * space, braces }]
+  })
+}
+
 export interface FrameFacts {
   readonly flowTitle: string
   readonly flowSubtitle: readonly string[]
@@ -279,6 +447,7 @@ export interface FrameText {
   readonly row: number
   readonly look: TextLook
   readonly lines: readonly string[]
+  readonly added: boolean
 }
 
 const rowOf = (box: FrameBox): number => box.top ?? box.bottom ?? 0
@@ -286,7 +455,11 @@ const rowOf = (box: FrameBox): number => box.top ?? box.bottom ?? 0
 const placeOf = (box: FrameBox): FramePlace =>
   box.top === undefined && box.bottom !== undefined ? 'foot' : 'head'
 
-function alignOf(box: FrameBox, look: TextLook): TextLook['align'] {
+export function frameAlign(
+  { box, align }: Pick<PageFrame, 'box' | 'align'>,
+  look: TextLook,
+): TextLook['align'] {
+  if (align) return align
   if (box.left !== undefined && box.right === undefined) return 'left'
   if (box.right !== undefined && box.left === undefined) return 'right'
   return look.align
@@ -318,10 +491,11 @@ export function frameTexts(
         {
           id: frame.id,
           place: placeOf(frame.box),
-          align: alignOf(frame.box, look),
+          align: frameAlign(frame, look),
           row: rowOf(frame.box),
           look,
           lines,
+          added: isAddedFrame(frame),
         },
       ]
     })
@@ -340,6 +514,7 @@ const TITLE_TOKENS = [
 ]
 
 const isTitleFrame = (frame: PageFrame): boolean =>
+  !isAddedFrame(frame) &&
   TITLE_TOKENS.some((token) => frame.text?.includes(`{@${token}@}`) === true)
 
 export const holdsTitles = (template: PageTemplate): boolean => template.frames.some(isTitleFrame)

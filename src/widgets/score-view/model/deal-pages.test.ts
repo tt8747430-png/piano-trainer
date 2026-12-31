@@ -23,6 +23,7 @@ const systemsPerPage = (count: number, height: number) =>
     gap: GAP,
     pages: undefined,
     styles: [],
+    staff: 26,
   }).map(({ blocks }) => blocks.length)
 
 it('gives the title its room on the first page only, and fills the others to the margin', () => {
@@ -54,6 +55,7 @@ it('breaks a page before a later line, never before the first one', () => {
     gap: GAP,
     pages: undefined,
     styles: [],
+    staff: 26,
   })
   expect(dealt.map(({ blocks }) => blocks.length)).toEqual([2, 1])
 })
