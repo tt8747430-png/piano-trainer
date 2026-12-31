@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [asks-c-seen] Seen beside them: count-in in the middle of the score, one left edge in the action search, the editor toolbar's empty half
 - [x] [asks-c34] The two long stops while a score plays (18 Dec 00:13)
 - [x] [asks-c45] Files that only pass something on (19 Dec 09:58)
 - [x] [asks-c43] The personal/own names: one lesson and course editor with a source (18 Dec 12:22)

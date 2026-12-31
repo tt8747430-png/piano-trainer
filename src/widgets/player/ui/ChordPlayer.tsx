@@ -280,50 +280,53 @@ export function ChordPlayer({
             />
           ) : null}
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <div
-              {...CHART_HOOK.on()}
-              ref={chartBox}
-              className={cn(
-                'flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto *:shrink-0',
-                laptop ? 'px-12 pt-3 pb-6' : 'px-4 pt-4 pb-6',
-                place === 'float' && 'pb-[calc(var(--over-screen-footer)+32px)]',
-              )}
-            >
-              {laptop ? null : (
-                <ChordSheetTitle
-                  name={name}
-                  state={state}
-                  draft={hand.draft}
-                  live={online.live}
-                  menu={menu}
-                />
-              )}
-              {show === 'sheet' ? (
-                <ChordSheetScore
-                  sheet={shown}
-                  style={style}
-                  styleName={styleName}
-                  block={prefs.voicing === 'block'}
-                  headings={headings}
-                  playing={playing}
-                  lit={lit}
-                  beat={beat}
-                  onPlayFrom={band.playFrom}
-                  onChords={() => onShow('chords')}
-                  sheetMusic={sheetMusic}
-                />
-              ) : (
-                <ChordSheetEditor
-                  hand={hand}
-                  edits={edits}
-                  lit={lit}
-                  beat={beat}
-                  variations={styleVariations(style).length}
-                  width={chartWidth}
-                  onTag={setTagged}
-                />
-              )}
-              {opened !== null && !laptop ? <div aria-hidden className="h-[70dvh]" /> : null}
+            <div className="relative flex min-h-0 flex-1 flex-col">
+              <div
+                {...CHART_HOOK.on()}
+                ref={chartBox}
+                className={cn(
+                  'flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto *:shrink-0',
+                  laptop ? 'px-12 pt-3 pb-6' : 'px-4 pt-4 pb-6',
+                  place === 'float' && 'pb-[calc(var(--over-screen-footer)+32px)]',
+                )}
+              >
+                {laptop ? null : (
+                  <ChordSheetTitle
+                    name={name}
+                    state={state}
+                    draft={hand.draft}
+                    live={online.live}
+                    menu={menu}
+                  />
+                )}
+                {show === 'sheet' ? (
+                  <ChordSheetScore
+                    sheet={shown}
+                    style={style}
+                    styleName={styleName}
+                    block={prefs.voicing === 'block'}
+                    headings={headings}
+                    playing={playing}
+                    lit={lit}
+                    beat={beat}
+                    onPlayFrom={band.playFrom}
+                    onChords={() => onShow('chords')}
+                    sheetMusic={sheetMusic}
+                  />
+                ) : (
+                  <ChordSheetEditor
+                    hand={hand}
+                    edits={edits}
+                    lit={lit}
+                    beat={beat}
+                    variations={styleVariations(style).length}
+                    width={chartWidth}
+                    onTag={setTagged}
+                  />
+                )}
+                {opened !== null && !laptop ? <div aria-hidden className="h-[70dvh]" /> : null}
+              </div>
+              <CountInBeat count={band.counting} />
             </div>
             <ChordPlayerFoot
               arrangerAt={place}
@@ -416,7 +419,6 @@ export function ChordPlayer({
           })
         }
       />
-      <CountInBeat count={band.counting} />
     </div>
   )
 }

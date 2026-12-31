@@ -313,6 +313,7 @@ export function PlayerLayout({
                   after={after}
                 />
               </div>
+              <CountInBeat count={practice.counting} />
             </PlayerArea>
             {recording ? (
               <PlayerArea area="status" className="-mx-gutter">
@@ -337,7 +338,6 @@ export function PlayerLayout({
               </PlayerArea>
             )}
             <PlayerKeys player={player} view={view} performance={performance} />
-            <CountInBeat count={practice.counting} />
             {printing ? (
               <PlayerPrint song={song} player={player} onDone={() => setPrinting(false)} />
             ) : null}

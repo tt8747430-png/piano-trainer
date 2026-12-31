@@ -1039,16 +1039,16 @@
   transition: translate var(--duration-move) var(--ease-out);
 }
 @media (width >= 64rem) {
-  :root:has([data-sidebar='collapsed']) :is(.toast-column, .count-in) {
+  :root:has([data-sidebar='collapsed']) .toast-column {
     left: --spacing(18);
   }
-  :root:has([data-full-screen], [data-sidebar='focus']) :is(.toast-column, .count-in) {
+  :root:has([data-full-screen], [data-sidebar='focus']) .toast-column {
     left: 0;
   }
-  :root:has([data-toast-over='rail']) :is(.toast-column, .count-in) {
+  :root:has([data-toast-over='rail']) .toast-column {
     left: var(--spacing-rail);
   }
-  :root:has([data-toast-over='panel']) :is(.toast-column, .count-in) {
+  :root:has([data-toast-over='panel']) .toast-column {
     left: calc(var(--spacing-rail) + var(--panel-rail, 22rem));
   }
 }

@@ -215,7 +215,7 @@ export function Transport() {
       </Specimen>
       <Specimen name="CountInBeat">
         <Show wide>
-          <div className="h-60 translate-x-0">
+          <div className="relative h-60">
             <CountInBeat count={3} />
           </div>
         </Show>

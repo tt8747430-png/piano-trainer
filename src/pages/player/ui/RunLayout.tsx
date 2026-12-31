@@ -188,12 +188,14 @@ export function RunLayout({
         {rhythm && !onSide ? <RhythmMeter run={practice.rhythm} /> : null}
       </RunStatus>
       {music ? (
-        <div className="mx-auto -mb-(--foot-pad) min-h-0 w-full max-w-[73.5625rem] flex-1 [--float-room:0px]">
+        <div className="relative mx-auto -mb-(--foot-pad) min-h-0 w-full max-w-[73.5625rem] flex-1 [--float-room:0px]">
           {music}
+          <CountInBeat count={practice.counting} />
         </div>
       ) : (
-        <div className="mx-auto flex w-full max-w-[73.5625rem] flex-1 flex-col justify-center">
+        <div className="relative mx-auto flex w-full max-w-[73.5625rem] flex-1 flex-col justify-center">
           <RunChords chords={shown} current={current - first} />
+          <CountInBeat count={practice.counting} />
         </div>
       )}
       {rhythm ? (
@@ -263,7 +265,6 @@ export function RunLayout({
         </Group>
         <MidiSettings withoutKeyboard={<MicrophoneRow microphone={player.microphone} />} />
       </RunControls>
-      <CountInBeat count={practice.counting} />
     </div>
   )
 }

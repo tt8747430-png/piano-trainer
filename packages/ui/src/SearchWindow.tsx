@@ -169,6 +169,7 @@ function SearchContent({
       ).filter((group) => group.items.length > 0),
     [groups, wanted],
   )
+  const signed = shown.some(({ items }) => items.some(({ icon, picture }) => icon ?? picture))
   return (
     <Autocomplete.Root
       inline
@@ -252,7 +253,7 @@ function SearchContent({
                       onClick={() => onChoose(item)}
                       className="group/found flex min-h-14 cursor-pointer items-center gap-3 rounded-control px-3 py-2 reacts-surface not-data-disabled:data-highlighted:reacts-hover not-data-disabled:active:reacts-press data-disabled:cursor-default lg:min-h-11 lg:py-1"
                     >
-                      <Found item={item} />
+                      <Found item={item} signed={signed} />
                     </Autocomplete.Item>
                   )}
                 </Autocomplete.Collection>
@@ -268,7 +269,7 @@ function SearchContent({
   )
 }
 
-function Found({ item }: { item: SearchedItem }) {
+function Found({ item, signed }: { item: SearchedItem; signed: boolean }) {
   const { icon: Icon } = item
   const beside = item.reason ?? item.detail
   return (
@@ -280,6 +281,8 @@ function Found({ item }: { item: SearchedItem }) {
           aria-hidden
           className="size-5 shrink-0 text-muted-foreground group-data-highlighted/found:lg:text-current large-text:hidden"
         />
+      ) : signed ? (
+        <span className="size-5 shrink-0 large-text:hidden" />
       ) : null}
       <span className="flex min-w-0 flex-1 flex-col gap-1 lg:flex-row lg:items-baseline lg:gap-4">
         <span

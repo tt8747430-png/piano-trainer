@@ -77,8 +77,8 @@ export function EditActions() {
     <ActKey key={command} command={command} icon={icon} />
   )
   const groups = [
-    [action('score/delete', Delete)],
     [<UndoKeys key="undo" />],
+    [action('score/delete', Delete)],
     [
       action('score/copy', Copy),
       action('score/cut', Scissors),
