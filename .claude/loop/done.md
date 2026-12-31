@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [crit2-8] P2: phone editor and player rely on icons without words.
 - [x] [crit2-9] P3: lesson "1 of 11" beside "0 of 13 learned"; interval buttons' number is not named; Explore has no shortcut
   listed; "New personal best" on a first attempt; Russian lesson texts say «буква» (published text: owner's yes).
 - [x] [crit2-6] P2: a lesson read to its end with questions unanswered says nothing about why it is not learned.

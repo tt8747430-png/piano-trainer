@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import '@/styles/index.css'
@@ -215,4 +215,38 @@ it('shows nothing over a score, where it would cover the notes', async () => {
   over(0)
   await rests(700)
   expect(page.getByRole('tooltip').query()).toBeNull()
+})
+
+it('names an icon while a finger holds it, and does not press it', async () => {
+  const onClick = vi.fn()
+  await render(
+    <>
+      <HoverTips />
+      <button type="button" aria-label="Loop" title="Loop" className="size-11" onClick={onClick}>
+        𝅘𝅥𝅮<span className="sr-only">Loop the bars</span>
+      </button>
+    </>,
+  )
+  const loop = page.getByRole('button', { name: 'Loop' }).element()
+  const touch = (type: string, clientX = 20) =>
+    loop.dispatchEvent(
+      new PointerEvent(type, { bubbles: true, pointerType: 'touch', clientX, clientY: 20 }),
+    )
+  const lift = () => {
+    touch('pointerup')
+    loop.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }))
+  }
+  touch('pointerdown')
+  await rests(600)
+  expect(page.getByRole('tooltip').query()?.textContent).toBe('Loop')
+  lift()
+  expect(onClick).not.toHaveBeenCalled()
+  await expect.element(page.getByRole('tooltip')).not.toBeInTheDocument()
+  touch('pointerdown')
+  touch('pointermove', 60)
+  await rests(600)
+  expect(page.getByRole('tooltip').query()).toBeNull()
+  touch('pointerdown')
+  lift()
+  expect(onClick).toHaveBeenCalledOnce()
 })

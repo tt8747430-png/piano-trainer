@@ -322,7 +322,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [x] [crit-F4] P2: speaker icon means both Playback options and Audio in the Player
 - [x] [crit-F8] P2: right answer key is blue, not green with a tick
 - [ ] [crit2-3] Owner's yes: lesson 1 (published) teaches the keys with a staff only; a keyboard picture belongs beside it.
-- [ ] [crit2-8] P2: phone editor and player rely on icons without words.
 - [ ] [crit-F9] P2: lesson 1 shows a staff before it is taught (published text: owner's yes needed)
 - [ ] [covers-ready] P2: draw the built-in songs' and courses' covers when the app is built and ship them as pictures, so a
   first visit on a slow phone does not wait for the whole engraver (22 s at 1.6 Mbit, 3.5 s at 10 Mbit; measured

@@ -1,7 +1,8 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { dataHook } from './lib/data-hook'
-import { OWN_TIP_HOOK, WHY_OFF_HOOK } from './lib/dom-hooks'
+import { HOLDS_HOOK, OWN_TIP_HOOK, WHY_OFF_HOOK } from './lib/dom-hooks'
+import { swallowLift } from './lib/swallow-lift'
 import { cn } from './lib/cn'
 import { TIP_LOOK } from './tip-look'
 import { tipPlace } from './tip-place'
@@ -13,6 +14,8 @@ const CONTROL =
 const FIRST_MS = 100
 const HINT_FIRST_MS = 400
 const STILL_WARM_MS = 400
+const HOLD_MS = 450
+const HOLD_SLIP_PX = 10
 
 interface Shown {
   readonly text: string
@@ -21,7 +24,8 @@ interface Shown {
   readonly id: number
 }
 
-const wordsOf = (text: string) => text.toLocaleLowerCase().match(/[\p{L}\p{N}\p{M}♭♮♯]+/gu) ?? []
+const wordsOf = (text: string) =>
+  text.toLocaleLowerCase().match(/[\p{L}\p{N}♭♮♯][\p{L}\p{N}\p{M}♭♮♯]*/gu) ?? []
 
 function wordsSeen(control: Element): Set<string> {
   const seen = new Set<string>()
@@ -69,11 +73,16 @@ function describe(control: Element, title: string, description: HTMLElement | nu
     control.setAttribute('aria-describedby', description.id)
 }
 
-function tipOf(control: Element, hint: string | undefined): { text: string; name: boolean } | null {
-  const unnamed = !control.textContent.trim()
-  if (hint) return repeats(hint, control) ? null : { text: hint, name: unnamed }
+const SIGN_LETTERS = 2
+
+const onlySign = (control: Element): boolean =>
+  [...wordsSeen(control)].every((word) => word.length <= SIGN_LETTERS)
+
+function tipOf(control: Element, hint: string | undefined): { text: string; sign: boolean } | null {
+  const sign = onlySign(control)
+  if (hint) return repeats(hint, control) ? null : { text: hint, sign }
   const label = control.getAttribute('aria-label')
-  return label && unnamed ? { text: label, name: true } : null
+  return label && !control.textContent.trim() ? { text: label, sign } : null
 }
 
 export function HoverTips() {
@@ -84,6 +93,7 @@ export function HoverTips() {
   const held = useRef<HeldTitle | null>(null)
   const tip = useRef<HTMLDivElement>(null)
   const count = useRef(0)
+  const hold = useRef<{ readonly x: number; readonly y: number; named: boolean } | null>(null)
   const pointer = useRef<{ readonly x: number; readonly y: number } | null>(null)
   const descriptionId = useId()
   const description = useRef<HTMLSpanElement>(null)
@@ -132,12 +142,44 @@ export function HoverTips() {
         setShown({ text: now.text, control, warm, id: count.current })
       }
       if (tapped || warm) show()
-      else timer.current = window.setTimeout(show, found.name ? FIRST_MS : HINT_FIRST_MS)
+      else timer.current = window.setTimeout(show, found.sign ? FIRST_MS : HINT_FIRST_MS)
     }
     const leave = () => {
       hide()
       if (held.current) giveBackTitle(held.current, descriptionId)
       held.current = null
+    }
+    const letGo = () => {
+      if (!hold.current) return
+      window.clearTimeout(timer.current)
+      if (hold.current.named) leave()
+      hold.current = null
+    }
+    const down = (event: PointerEvent) => {
+      hide()
+      hold.current = null
+      if (event.pointerType === 'mouse' || !(event.target instanceof Element)) return
+      const control = event.target.closest(CONTROL)
+      if (!control || control.closest(HOLDS_HOOK.any)) return
+      if (!tipOf(control, control.getAttribute('title') ?? undefined)?.sign) return
+      const finger = { x: event.clientX, y: event.clientY, named: false }
+      hold.current = finger
+      timer.current = window.setTimeout(() => {
+        pointer.current = null
+        consider(control, true)
+        if (open.current !== control) return
+        finger.named = true
+        swallowLift()
+      }, HOLD_MS)
+    }
+    const slip = (event: PointerEvent) => {
+      const from = hold.current
+      if (!from || Math.hypot(event.clientX - from.x, event.clientY - from.y) <= HOLD_SLIP_PX)
+        return
+      letGo()
+    }
+    const menu = (event: MouseEvent) => {
+      if (hold.current?.named) event.preventDefault()
     }
     const over = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse' || event.buttons !== 0) return
@@ -146,9 +188,11 @@ export function HoverTips() {
     }
     const move = (event: PointerEvent) => {
       pointer.current = { x: event.clientX, y: event.clientY }
+      slip(event)
     }
     const tap = (event: PointerEvent) => {
       if (event.pointerType === 'mouse' || !(event.target instanceof Element)) return
+      letGo()
       consider(event.target.closest(WHY_OFF_HOOK.any), true)
     }
     const out = (event: PointerEvent) => {
@@ -175,7 +219,9 @@ export function HoverTips() {
     document.addEventListener('pointerover', over)
     document.addEventListener('pointerup', tap)
     document.addEventListener('pointerout', out)
-    document.addEventListener('pointerdown', hide, true)
+    document.addEventListener('pointerdown', down, true)
+    document.addEventListener('pointercancel', letGo)
+    document.addEventListener('contextmenu', menu)
     document.addEventListener('keydown', hide, true)
     document.addEventListener('scroll', hide, true)
     document.addEventListener('focusin', focus)
@@ -187,7 +233,9 @@ export function HoverTips() {
       document.removeEventListener('pointerover', over)
       document.removeEventListener('pointerup', tap)
       document.removeEventListener('pointerout', out)
-      document.removeEventListener('pointerdown', hide, true)
+      document.removeEventListener('pointerdown', down, true)
+      document.removeEventListener('pointercancel', letGo)
+      document.removeEventListener('contextmenu', menu)
       document.removeEventListener('keydown', hide, true)
       document.removeEventListener('scroll', hide, true)
       document.removeEventListener('focusin', focus)

@@ -5,6 +5,7 @@ import {
   useEffect,
   useRef,
 } from 'react'
+import { HOLDS_HOOK, swallowLift } from '@piano/ui/lib'
 
 interface LongPressOptions {
   delay?: number
@@ -19,21 +20,6 @@ export interface LongPressHandlers {
   onPointerCancel: () => void
   onContextMenu: (event: ReactMouseEvent) => void
   onClick: () => void
-}
-
-function swallowLift() {
-  const stop = () => {
-    window.removeEventListener('click', swallow, true)
-    window.removeEventListener('pointerdown', stop, true)
-  }
-  const swallow = (event: MouseEvent) => {
-    if (event.detail === 0) return
-    event.preventDefault()
-    event.stopPropagation()
-    stop()
-  }
-  window.addEventListener('click', swallow, true)
-  window.addEventListener('pointerdown', stop, true)
 }
 
 export function useLongPress(
@@ -88,6 +74,7 @@ export function useLongPress(
   const onClick = useCallback(() => onTap?.(), [onTap])
 
   return {
+    ...HOLDS_HOOK.on(),
     onPointerDown,
     onPointerMove,
     onPointerUp: clear,
