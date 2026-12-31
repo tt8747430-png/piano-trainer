@@ -315,7 +315,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [asks-b58] The lesson editor's grey tools say why; the unpinned ribbon looked at (30 Dec 00:16)
 - [ ] [palette-ornaments] (25 baroque signs done) Jazz bend lengths, curved arpeggio, straight glissando (31 Dec)
 - [ ] [palette-upright] Upright lines beside a chord; thick lines and wedges keep their look in files (they come back as plain lines) (31 Dec)
 - [ ] [palette-cues] Suggest cues, longer and shorter lengths, a run of numbered bars (31 Dec)

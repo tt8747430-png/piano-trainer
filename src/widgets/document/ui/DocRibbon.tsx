@@ -104,6 +104,7 @@ export function DocRibbon({
         {
           key: 'home',
           label: t('edit.doc.ribbon.home'),
+          whyOff: off && !settings ? t('edit.doc.blockFirst') : undefined,
           groups: [
             { label: t('edit.doc.ribbon.font'), children: <MarkTools editor={editor} /> },
             ...(turns.length > 0

@@ -33,6 +33,7 @@ interface RibbonTab<Key extends string> {
   readonly key: Key
   readonly label: string
   readonly groups: readonly RibbonGroup[]
+  readonly whyOff?: string | undefined
 }
 
 function GroupTools({ group, folded }: { group: RibbonGroup; folded: boolean }) {
@@ -80,7 +81,15 @@ function GroupTools({ group, folded }: { group: RibbonGroup; folded: boolean }) 
   )
 }
 
-function RibbonTools({ label, groups: given }: { label: string; groups: readonly RibbonGroup[] }) {
+function RibbonTools({
+  label,
+  groups: given,
+  whyOff,
+}: {
+  label: string
+  groups: readonly RibbonGroup[]
+  whyOff: string | undefined
+}) {
   const groups = given
     .map((group) =>
       group.actions ? { ...group, actions: group.actions.filter(({ hidden }) => !hidden) } : group,
@@ -94,7 +103,7 @@ function RibbonTools({ label, groups: given }: { label: string; groups: readonly
       [name, value, chosen ? '*' : ''].join(''),
     ),
   ])
-  const room = `${width} ${names.join(' ')}`
+  const room = `${width} ${names.join(' ')} ${whyOff ?? ''}`
   const [fold, setFold] = useState({ room, count: 0 })
   if (fold.room !== room) setFold({ room, count: 0 })
   const longestFirst = groups
@@ -123,6 +132,9 @@ function RibbonTools({ label, groups: given }: { label: string; groups: readonly
             <GroupTools group={group} folded={folded.has(group.label)} />
           </div>
         ))}
+        {whyOff === undefined ? null : (
+          <p className="ps-3 text-sm whitespace-nowrap text-muted-foreground">{whyOff}</p>
+        )}
       </Toolbar>
     </div>
   )
@@ -244,7 +256,12 @@ export function Ribbon<Key extends string>({
             over && (attached ? 'inset-x-[calc(var(--gutter)-0.75rem)]' : 'inset-x-0'),
           )}
         >
-          <RibbonTools key={open.key} label={open.label} groups={open.groups} />
+          <RibbonTools
+            key={open.key}
+            label={open.label}
+            groups={open.groups}
+            whyOff={open.whyOff}
+          />
         </TabPanel>
       ) : null}
     </Tabs.Root>
