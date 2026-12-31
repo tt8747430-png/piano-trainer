@@ -84,7 +84,7 @@ function controlOf(option: OptionShape, given: unknown): Control | undefined {
       value: values.find((each) => each === value),
       optional: !required && settled === undefined && !(name in PICKED_FROM),
     }
-  if (type === 'boolean') return { kind: 'switch', name, value: value === true }
+  if (type === 'boolean' || type === 'true') return { kind: 'switch', name, value: value === true }
   if (type === 'number')
     return { kind: 'number', name, value: typeof value === 'number' ? value : undefined }
   if (type === 'string' || typeof given === 'string')
