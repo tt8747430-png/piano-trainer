@@ -79,6 +79,7 @@ const onlySign = (control: Element): boolean =>
   [...wordsSeen(control)].every((word) => word.length <= SIGN_LETTERS)
 
 function tipOf(control: Element, hint: string | undefined): { text: string; sign: boolean } | null {
+  if (control.hasAttribute('data-popup-open')) return null
   const sign = onlySign(control)
   if (hint) return repeats(hint, control) ? null : { text: hint, sign }
   const label = control.getAttribute('aria-label')

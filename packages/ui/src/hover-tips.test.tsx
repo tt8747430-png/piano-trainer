@@ -41,6 +41,14 @@ it('stays away while something is dragged', async () => {
   expect(page.getByRole('tooltip').query()).toBeNull()
 })
 
+it('stays away from a button whose own popover is open', async () => {
+  await open()
+  page.getByRole('button', { name: 'Reorder' }).element().setAttribute('data-popup-open', '')
+  over(0)
+  await rests(700)
+  expect(page.getByRole('tooltip').query()).toBeNull()
+})
+
 it('stays away when the button already shows every word of it', async () => {
   await render(
     <>
