@@ -9,8 +9,7 @@ import { Dialog, Field, Picker } from '@piano/ui'
 
 const KINDS = SCALE_KINDS.filter((kind) => kind !== 'chromatic')
 
-const otherMode = (kind: ScaleKind): ScaleKind =>
-  kind === 'major' ? 'natural' : kind === 'natural' ? 'major' : 'major'
+const otherMode = (kind: ScaleKind): ScaleKind => (kind === 'major' ? 'natural' : 'major')
 
 function ScaleRow({
   label,
