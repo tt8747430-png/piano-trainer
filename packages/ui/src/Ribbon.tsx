@@ -110,11 +110,12 @@ function RibbonTools({
     .filter(({ actions }) => actions !== undefined && actions.length > 1)
     .toSorted((a, b) => (b.actions?.length ?? 0) - (a.actions?.length ?? 0))
   const folded = new Set(longestFirst.slice(0, fold.count).map((group) => group.label))
+  const steps = longestFirst.length + (whyOff === undefined ? 0 : 1)
   useLayoutEffect(() => {
     const line = row.current
-    if (line && fold.count < longestFirst.length && line.scrollWidth > line.clientWidth)
+    if (line && fold.count < steps && line.scrollWidth > line.clientWidth)
       setFold({ room, count: fold.count + 1 })
-  }, [room, fold.count, longestFirst.length])
+  }, [room, fold.count, steps])
   return (
     <div
       ref={row}
@@ -133,7 +134,16 @@ function RibbonTools({
           </div>
         ))}
         {whyOff === undefined ? null : (
-          <p className="ps-3 text-sm whitespace-nowrap text-muted-foreground">{whyOff}</p>
+          <p
+            className={cn(
+              'ps-3 text-sm text-muted-foreground',
+              fold.count > longestFirst.length
+                ? 'w-36 leading-tight text-balance'
+                : 'whitespace-nowrap',
+            )}
+          >
+            {whyOff}
+          </p>
         )}
       </Toolbar>
     </div>
