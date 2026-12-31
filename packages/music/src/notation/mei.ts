@@ -56,7 +56,6 @@ import {
   SWING_TEXT,
   printedParts,
   lookedSymbol,
-  rehearsalLetters,
   passageNumbers,
   type Notehead,
   type QuarterTone,
@@ -879,7 +878,6 @@ class Writer {
   private readonly spans = new Map<number, string[]>()
   private readonly tieStarts = new Map<string, number>()
   private ossiaOnly = false
-  private readonly rehearsals: ReadonlyMap<number, string>
   private readonly passages: ReadonlyMap<number, number>
   private index = 0
   private stamp: (tick: number) => number = () => 1
@@ -908,7 +906,6 @@ class Writer {
     )
     this.staves = staves
     this.options = options
-    this.rehearsals = rehearsalLetters(score.measures)
     this.passages = passageNumbers(score.measures)
     const layers = options.styles ?? []
     this.looks = {
@@ -1070,10 +1067,9 @@ class Writer {
           `xml:id="${barMarkId(index, 'tempo', nth)}" staff="${top}" tstamp="${at(measure.startTick + (change.at ?? 0))}"`,
         ),
       )
-    const letter = this.rehearsals.get(index)
-    if (letter)
+    if (measure.rehearsal)
       controls.push(
-        `<reh xml:id="${barMarkId(index, 'rehearsal')}" staff="${top}" tstamp="${AFTER_BARLINE}" place="above">${rendOf(letter, `${this.looks.rehearsal.border ? ' rend="box"' : ''}${faceAttrs(this.looks.rehearsal)}`)}</reh>`,
+        `<reh xml:id="${barMarkId(index, 'rehearsal')}" staff="${top}" tstamp="${AFTER_BARLINE}" place="above">${rendOf(measure.rehearsal, `${this.looks.rehearsal.border ? ' rend="box"' : ''}${faceAttrs(this.looks.rehearsal)}`)}</reh>`,
       )
     if (measure.heading && !aboveChords)
       controls.push(

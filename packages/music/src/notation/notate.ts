@@ -9,6 +9,7 @@ import {
   barMarksOf,
   beatsToTicks,
   opensOnPickup,
+  rehearsalTexts,
   midi,
   NOTE_VOICES,
   voiceField,
@@ -793,7 +794,10 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
   )
   let ossiaTiedOn = new Set<string>()
   const clefs = clefsInForce(music.bars)
+  const pickup = !music.continued && opensOnPickup(music.bars, music.meter)
+  const rehearsals = rehearsalTexts(music.bars, pickup)
   const measures = music.bars.map((placed, index): Measure => {
+    const rehearsal = placed.rehearsal ?? rehearsals.get(index)
     const shiftOf = (id: StaffId) => (isSingleStaff(id) ? shiftIn(staffPlace(id), index) : 0)
     const { meter, time, from, ticks, irregular, beats } = writtenBar(
       music.bars,
@@ -867,6 +871,7 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
       ...barMarksOf(placed),
       ...(placed.places ? { places: placed.places } : {}),
       ...(placed.heading ? { heading: placed.heading } : {}),
+      ...(rehearsal ? { rehearsal } : {}),
       ...staffClefs(clefs[index] ?? HOME_CLEF, single),
       ...(switching.transpositions.size > 0
         ? {
@@ -922,7 +927,7 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
       : {}),
     measures: drawnAs(measures, layout.multiRests === true),
     ...scoreSpans({ ...music, notes, ossia }, written),
-    ...(!music.continued && opensOnPickup(music.bars, music.meter) ? { pickup: true } : {}),
+    ...(pickup ? { pickup: true } : {}),
     ...(condensed.size > 0 ? { condensed: Object.fromEntries(condensed) } : {}),
     ...(layout.answersHidden ? { answersHidden: true } : {}),
     ...(music.sungLines ? { sungLines: music.sungLines } : {}),

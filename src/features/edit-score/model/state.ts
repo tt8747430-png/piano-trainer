@@ -23,6 +23,7 @@ import type {
   TypedDynamics,
   TextRun,
   EndingMarks,
+  RehearsalMark,
   FingerLook,
   WrittenFinger,
   TempoFlag,
@@ -468,6 +469,7 @@ export type EditorAction =
   | { readonly type: 'removeTime' }
   | { readonly type: 'barLength'; readonly units: number }
   | { readonly type: 'barNumber'; readonly number: number }
+  | { readonly type: 'rehearsalMark'; readonly mark: RehearsalMark }
   | { readonly type: 'rhythmSlash' }
   | { readonly type: 'textBox' }
   | { readonly type: 'textFlag'; readonly flag: TextFlag }

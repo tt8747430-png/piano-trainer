@@ -78,6 +78,7 @@ export interface TimedMusic {
     readonly timeAnnounced?: true
     readonly places?: MarkPlaces
     readonly heading?: string
+    readonly rehearsal?: string
   })[]
   readonly notes: readonly TimedNote[]
   readonly ossia?: readonly TimedNote[]
@@ -215,6 +216,7 @@ export interface Measure extends BarMarks {
   readonly places?: MarkPlaces
   readonly labels?: readonly MeasureLabel[]
   readonly heading?: string
+  readonly rehearsal?: string
 }
 
 interface SwitchedInstrument {

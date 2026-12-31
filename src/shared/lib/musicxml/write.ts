@@ -16,7 +16,6 @@ import {
   meterOf,
   meterSymbol,
   parseChordSymbol,
-  rehearsalLetters,
   passageNumbers,
   tempoOfMark,
   beatUnit,
@@ -736,7 +735,6 @@ class PartWriter {
   private readonly words = new Map<number, boolean>()
   private sung: string | undefined
   private readonly divisions: number
-  private readonly rehearsals: ReadonlyMap<number, string>
   private readonly passages: ReadonlyMap<number, number>
   private readonly times: readonly TimeSignature[]
   private readonly hiddenTimes: readonly boolean[]
@@ -754,7 +752,6 @@ class PartWriter {
     this.bottom = bottom
     this.options = options
     this.divisions = ticksOf({ value: 4, dots: 0 }, score.meter)
-    this.rehearsals = rehearsalLetters(score.measures)
     this.passages = passageNumbers(score.measures)
     this.times = writtenTimes(score.measures)
     this.hiddenTimes = timeHiddenFrom(score)
@@ -1063,8 +1060,8 @@ class PartWriter {
     const out: string[] = []
     const heading = this.options.headings?.find((each) => each.measure === index)
     if (heading) out.push(direction('above', text('rehearsal', heading.text)))
-    const letter = this.rehearsals.get(index)
-    if (letter) out.push(direction('above', tag('rehearsal', { enclosure: 'square' }, letter)))
+    if (measure.rehearsal)
+      out.push(direction('above', tag('rehearsal', { enclosure: 'square' }, measure.rehearsal)))
     const passage = this.passages.get(index)
     if (passage !== undefined)
       out.push(direction('above', text('other-direction', `${COUNTED_BAR}${passage}`)))

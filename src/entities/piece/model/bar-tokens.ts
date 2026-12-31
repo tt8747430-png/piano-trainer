@@ -5,7 +5,11 @@ import {
   endingToken,
   MULTI_REST,
   type BarMarks,
+  rehearsalPlaceOf,
+  rehearsalText,
   type Jump,
+  type RehearsalCount,
+  type RehearsalMark,
 } from '@piano/music'
 
 export const NO_CHORD = '_'
@@ -55,10 +59,12 @@ export function endingOfToken(token: string): BarMarks | undefined {
   return endingText === null ? undefined : { ...ending, endingText }
 }
 
-export const START_TOKENS: Readonly<Record<string, BarMarks>> = {
+const START_TOKENS: Readonly<Record<string, BarMarks>> = {
   '|:': { repeatStart: true },
   Segno: { segno: true },
-  Reh: { rehearsalMark: true },
+  Reh: { rehearsalMark: { count: 'letters' } },
+  'Reh:#': { rehearsalMark: { count: 'numbers' } },
+  'Reh:bar': { rehearsalMark: { count: 'bars' } },
   Coda: { coda: true },
   [FRAME_BREAK_TOKEN]: { frameBreak: true },
   Uncounted: { uncounted: true },
@@ -69,20 +75,36 @@ export const START_TOKENS: Readonly<Record<string, BarMarks>> = {
   '%%%%': { barRepeat: 4 },
 }
 
-export function numberFrom(token: string): BarMarks | undefined {
+function numberFrom(token: string): BarMarks | undefined {
   const number = Number(/^No(\d+)$/.exec(token)?.[1])
   return number >= BAR_NUMBERS.from && number <= BAR_NUMBERS.to ? { numberFrom: number } : undefined
 }
 
-export function multiRest(token: string): BarMarks | undefined {
+function multiRest(token: string): BarMarks | undefined {
   const count = Number(/^Rest(\d+)$/.exec(token)?.[1])
   return count >= MULTI_REST.from && count <= MULTI_REST.to ? { multiRest: count } : undefined
 }
 
-export const barMarkOfToken = (token: string): BarMarks | undefined =>
-  END_TOKENS[token] ??
-  repeatTimes(token) ??
+const REHEARSAL_TOKENS: Readonly<Record<RehearsalCount, string>> = {
+  letters: 'Reh',
+  numbers: 'Reh:#',
+  bars: 'Reh:bar',
+}
+
+export const rehearsalToken = ({ count, from }: RehearsalMark): string =>
+  from === undefined ? REHEARSAL_TOKENS[count] : `Reh:${rehearsalText(count, from)}`
+
+function rehearsalOfToken(token: string): BarMarks | undefined {
+  const rehearsalMark = rehearsalPlaceOf(/^Reh:([A-Z]+|\d+)$/.exec(token)?.[1] ?? '')
+  return rehearsalMark ? { rehearsalMark } : undefined
+}
+
+export const startMarkOfToken = (token: string): BarMarks | undefined =>
   START_TOKENS[token] ??
   endingOfToken(token) ??
   multiRest(token) ??
-  numberFrom(token)
+  numberFrom(token) ??
+  rehearsalOfToken(token)
+
+export const barMarkOfToken = (token: string): BarMarks | undefined =>
+  END_TOKENS[token] ?? repeatTimes(token) ?? startMarkOfToken(token)

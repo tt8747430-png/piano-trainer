@@ -1,9 +1,16 @@
 import type { ChartBar, ChartChord } from '@piano/music/arrangement'
 import { beatsText } from './beats'
-import { ANSWER_CHORD, FRAME_BREAK_TOKEN, HIDDEN_CHORD, JUMP_TOKENS, NO_CHORD } from './bar-tokens'
+import {
+  ANSWER_CHORD,
+  endingTokenOf,
+  FRAME_BREAK_TOKEN,
+  HIDDEN_CHORD,
+  JUMP_TOKENS,
+  NO_CHORD,
+  rehearsalToken,
+} from './bar-tokens'
 import { changeTokens } from './change-marks'
 import { wordsToken } from './section-mark'
-import { endingTokenOf } from './bar-tokens'
 import {
   beatsPerBar,
   beatsToTicks,
@@ -65,7 +72,7 @@ export function writeBar(bar: ChartBar, meter: Meter): string {
     ...(bar.frameBreak ? [FRAME_BREAK_TOKEN] : []),
     ...(bar.uncounted ? ['Uncounted'] : []),
     ...(bar.numberFrom ? [`No${bar.numberFrom}`] : []),
-    ...(bar.rehearsalMark ? ['Reh'] : []),
+    ...(bar.rehearsalMark ? [rehearsalToken(bar.rehearsalMark)] : []),
     ...(bar.segno ? ['Segno'] : []),
     ...(bar.coda ? ['Coda'] : []),
     ...(bar.repeatStart ? ['|:'] : []),

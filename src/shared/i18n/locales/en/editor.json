@@ -1507,6 +1507,24 @@
     "wrongTimes": "Type numbers from 1 to 9, like 1-4 or 1, 3.",
     "choose": "Select a bar with an ending first."
   },
+  "rehearsal": {
+    "label": "Rehearsal mark count",
+    "count": "Count by",
+    "counts": {
+      "letters": "Letters",
+      "numbers": "Numbers",
+      "bars": "Bar numbers"
+    },
+    "from": {
+      "letters": "Start at letter",
+      "numbers": "Start at number"
+    },
+    "wrongPlace": {
+      "letters": "Type a letter, like C, or a double one, like CC.",
+      "numbers": "Type a number from 1 to 999."
+    },
+    "choose": "Select a bar with a rehearsal mark first."
+  },
   "playOnPass": {
     "label": "Play on pass",
     "pass": "Pass {{pass}}"

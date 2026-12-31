@@ -74,6 +74,14 @@ export interface TempoChange extends TempoFlags {
   readonly word?: TempoWord
 }
 
+export const REHEARSAL_COUNTS = ['letters', 'numbers', 'bars'] as const
+export type RehearsalCount = (typeof REHEARSAL_COUNTS)[number]
+
+export interface RehearsalMark {
+  readonly count: RehearsalCount
+  readonly from?: number
+}
+
 export interface BarMarks {
   readonly meterChange?: MeterChange
   readonly keyChange?: Key
@@ -87,7 +95,7 @@ export interface BarMarks {
   readonly endingPasses?: readonly Ending[]
   readonly endingText?: string
   readonly segno?: true
-  readonly rehearsalMark?: true
+  readonly rehearsalMark?: RehearsalMark
   readonly coda?: true
   readonly jump?: Jump
   readonly fine?: true
@@ -101,17 +109,79 @@ export interface BarMarks {
   readonly barFermata?: true
 }
 
-function rehearsalLetter(order: number): string {
-  const letter = String.fromCharCode(65 + (order % 26))
-  return letter.repeat(Math.floor(order / 26) + 1)
+const ALPHABET = 26
+const REHEARSAL_LETTERS = /^([A-Z])\1*$/
+const REHEARSAL_NUMBERS = { from: 1, to: 999 } as const
+
+function rehearsalLetter(place: number): string {
+  const letter = String.fromCharCode(65 + ((place - 1) % ALPHABET))
+  return letter.repeat(Math.floor((place - 1) / ALPHABET) + 1)
 }
 
-export function rehearsalLetters(bars: readonly BarMarks[]): ReadonlyMap<number, string> {
-  const letters = new Map<number, string>()
-  bars.forEach((bar, index) => {
-    if (bar.rehearsalMark) letters.set(index, rehearsalLetter(letters.size))
+export const rehearsalText = (count: RehearsalCount, place: number): string =>
+  count === 'letters' ? rehearsalLetter(place) : String(place)
+
+export function rehearsalPlaceOf(text: string): Required<RehearsalMark> | null {
+  const written = text.trim().toUpperCase()
+  if (REHEARSAL_LETTERS.test(written))
+    return {
+      count: 'letters',
+      from: written.charCodeAt(0) - 64 + (written.length - 1) * ALPHABET,
+    }
+  const number = /^\d+$/.test(written) ? Number(written) : 0
+  return number >= REHEARSAL_NUMBERS.from && number <= REHEARSAL_NUMBERS.to
+    ? { count: 'numbers', from: number }
+    : null
+}
+
+export function rehearsalPlaces(
+  bars: readonly BarMarks[],
+  pickup: boolean,
+): ReadonlyMap<number, Required<RehearsalMark>> {
+  const places = new Map<number, Required<RehearsalMark>>()
+  const reached = { letters: 0, numbers: 0 }
+  bars.forEach(({ rehearsalMark: mark }, index) => {
+    if (!mark) return
+    const { count } = mark
+    if (count === 'bars') {
+      places.set(index, { count, from: printedBarNumber(bars, index, pickup) })
+      return
+    }
+    reached[count] = mark.from ?? reached[count] + 1
+    places.set(index, { count, from: reached[count] })
   })
-  return letters
+  return places
+}
+
+export const rehearsalTexts = (
+  bars: readonly BarMarks[],
+  pickup: boolean,
+): ReadonlyMap<number, string> =>
+  new Map(
+    [...rehearsalPlaces(bars, pickup)].map(([index, { count, from }]) => [
+      index,
+      rehearsalText(count, from),
+    ]),
+  )
+
+export function readRehearsals(
+  written: ReadonlyMap<number, string>,
+  bars: readonly BarMarks[],
+  pickup: boolean,
+): ReadonlyMap<number, RehearsalMark> {
+  const reached = { letters: 0, numbers: 0, bars: 0 }
+  return new Map(
+    [...written].map(([index, text]): [number, RehearsalMark] => {
+      const place = rehearsalPlaceOf(text)
+      const count = place?.count ?? 'letters'
+      const next = reached[count] + 1
+      const from = place?.from ?? next
+      if (from !== next && count === 'numbers' && from === printedBarNumber(bars, index, pickup))
+        return [index, { count: 'bars' }]
+      reached[count] = from
+      return [index, from === next ? { count } : { count, from }]
+    }),
+  )
 }
 
 export function passageNumbers(bars: readonly BarMarks[]): ReadonlyMap<number, number> {

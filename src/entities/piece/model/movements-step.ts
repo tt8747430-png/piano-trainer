@@ -1,12 +1,5 @@
 import { isRecord } from '@/shared/lib'
-import {
-  END_TOKENS,
-  endingOfToken,
-  multiRest,
-  numberFrom,
-  repeatTimes,
-  START_TOKENS,
-} from './bar-tokens'
+import { barMarkOfToken } from './bar-tokens'
 import { isSectionToken, lineTokens, readSectionMark, wordsOfToken } from './section-mark'
 import { flowOfSaved } from './saved-music'
 import { musicSplitAt } from './flow-split'
@@ -19,14 +12,9 @@ const WRITTEN_MOVEMENT = 'Mvt'
 
 const isMark = (token: string): boolean =>
   token === WRITTEN_MOVEMENT ||
-  START_TOKENS[token] !== undefined ||
-  endingOfToken(token) !== undefined ||
-  multiRest(token) !== undefined ||
-  numberFrom(token) !== undefined ||
   isSectionToken(token) ||
   wordsOfToken(token) !== null ||
-  END_TOKENS[token] !== undefined ||
-  repeatTimes(token) !== undefined
+  barMarkOfToken(token) !== undefined
 
 interface Movement {
   readonly bar: number

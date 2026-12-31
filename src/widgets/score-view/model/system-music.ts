@@ -36,6 +36,7 @@ import {
   isSplitBar,
   barMarksOf,
   printedBarNumber,
+  rehearsalTexts,
   sameKey,
   beatsPerBar,
   chordSymbol,
@@ -323,8 +324,13 @@ export function systemMusic(
   })
   const forces = forcesOf(draft)
   const isSplit = splitBarsOf(draft)
+  const rehearsals = rehearsalTexts(
+    barsOf(draft).map((placed) => placed.bar),
+    system.pickup,
+  )
   const bars = system.bars.map(({ start, bar, index: at }, index) => {
     const startTick = start - from
+    const rehearsal = rehearsals.get(at)
     const force = forces[at]
     const key = force && !sameKey(force.key, draft.key) ? force.key : null
     const meter = force && force.meter !== draft.meter ? force.meter : null
@@ -344,6 +350,7 @@ export function systemMusic(
       ...(isSplit(at) ? { split: true as const } : {}),
       ...(index === 0 && start === 0 ? { tempo: draft.tempo } : {}),
       ...barMarksOf(bar),
+      ...(rehearsal ? { rehearsal } : {}),
       ...(Object.keys(places).length > 0 ? { places } : {}),
       ...(key ? { key } : {}),
       ...(meter ? { meter } : {}),

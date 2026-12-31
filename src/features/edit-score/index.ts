@@ -11,6 +11,7 @@ export {
   barNumber,
   endingAt,
   numberChanged,
+  rehearsalAt,
   stretchedEnding,
   JUMP_CHOICES,
   JUMP_PLACE_CHOICES,

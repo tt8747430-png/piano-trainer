@@ -579,7 +579,14 @@ export {
 } from './offset'
 export {
   BAR_REPEATS,
-  rehearsalLetters,
+  readRehearsals,
+  REHEARSAL_COUNTS,
+  rehearsalPlaceOf,
+  rehearsalPlaces,
+  rehearsalText,
+  rehearsalTexts,
+  type RehearsalCount,
+  type RehearsalMark,
   passageNumbers,
   barMarksOf,
   ENDING_TEXT_MOST,

@@ -30,6 +30,7 @@ import {
   markBars,
   numberBar,
   setEnding,
+  setRehearsal,
   stretchedEnding,
 } from './bar-marks'
 import { movedClef, setClefIn } from './clefs'
@@ -1537,6 +1538,10 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       })
     case 'barNumber':
       return commit(state, numberBar(draft, chosenBars(state).from, action.number), {
+        selection: state.selection,
+      })
+    case 'rehearsalMark':
+      return commit(state, setRehearsal(draft, chosenBars(state).from, action.mark), {
         selection: state.selection,
       })
     case 'slashes':

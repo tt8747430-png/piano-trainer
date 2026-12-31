@@ -13,6 +13,7 @@ import {
 } from '@piano/music'
 import { useLocale } from '@piano/ui/lib'
 import { isSmuflName } from '@piano/ui/smufl'
+import { RehearsalKey } from './RehearsalKey'
 import { CommandKeys, KeyGrid, KeyGroup, PaletteKey, TermKey } from './palette-keys'
 
 export function ExpressionKeys({ expressions }: { expressions: readonly Expression[] }) {
@@ -92,6 +93,7 @@ export function TextKeys() {
             'score/rehearsal-mark',
           ]}
         />
+        <RehearsalKey />
       </KeyGrid>
       <PaletteAt columns="words">
         <KeyGrid label={t('palette.groups.words')}>

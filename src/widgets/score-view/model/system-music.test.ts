@@ -75,6 +75,27 @@ describe('the tempo on the score', () => {
   })
 })
 
+it('goes on with the rehearsal marks of the lines before', () => {
+  const lettered = { ...bar('3/4'), rehearsalMark: { count: 'letters' } } as const
+  const numbered = { ...bar('3/4'), rehearsalMark: { count: 'bars' } } as const
+  const draft = draftOf([
+    {
+      mark: { kind: 'verse' },
+      systems: [
+        [lettered, lettered],
+        [bar('3/4'), lettered, numbered],
+      ],
+    },
+  ])
+  const texts = systemsOf(draft).map((system) =>
+    notate(systemMusic(draft, system)).measures.map(({ rehearsal }) => rehearsal),
+  )
+  expect(texts).toEqual([
+    ['A', 'B'],
+    [undefined, 'C', '5'],
+  ])
+})
+
 describe('the time signature opening a later line', () => {
   const lines = (symbol?: 'cut') =>
     draftOf([

@@ -23,6 +23,8 @@ import {
   metersInOneBeat,
   onThePiano,
   isTempoUnit,
+  opensOnPickup,
+  readRehearsals,
   JUMPS,
   JUMP_TEXT,
   LETTERS,
@@ -815,6 +817,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   let tempoText: string | undefined
   let tempoFlags: TempoFlags = {}
   const firstKeyed = { done: false }
+  const rehearsals = new Map<number, string>()
   const barAt = (index: number) => (bars[index] ??= {})
   barCounts((rawParts[0]?.measures ?? []).map(numberedBar)).forEach((count, index) =>
     Object.assign(barAt(index), count),
@@ -1161,10 +1164,13 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
                     })
                   : closeLine('bracket', stop),
               bar: (marks) => Object.assign(bar, marks),
-              rehearsal: (text) => {
+              rehearsal: (text, enclosed) => {
                 if (p !== 0) return
-                if (/^[A-Z]{1,3}$/.test(text.trim())) bar.rehearsalMark = true
-                else bar.rehearsal ??= text
+                const words = text.trim()
+                const counted = /^([A-Z]{1,3}|[1-9]\d{0,2})$/.test(words)
+                if (counted && (enclosed || !ours)) {
+                  if (!rehearsals.has(index)) rehearsals.set(index, words)
+                } else bar.rehearsal ??= text
               },
               tempo: (read) => {
                 const quarters = (each: { tempo: number; unit?: TempoUnit }) =>
@@ -1481,6 +1487,12 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     const found = childAt(childAt(root, 'identification') ?? root, name)
     return found ? textOf(found).trim() || undefined : undefined
   }
+  const pickup = opensOnPickup(
+    lengths.map((ticks) => ({ beats: ticks / TICKS_PER_BEAT })),
+    meter,
+  )
+  for (const [index, rehearsalMark] of readRehearsals(rehearsals, bars, pickup))
+    barAt(index).rehearsalMark = rehearsalMark
   const rights = copyrightOf(identified('rights'))
   const sourceLine = identified('source')
 
@@ -1720,7 +1732,7 @@ interface DirectionReader {
   readonly octave: (line: OctaveLine | undefined) => void
   readonly bracket: (line: WrittenLine | undefined, stop?: string) => void
   readonly bar: (marks: BarMarks) => void
-  readonly rehearsal: (text: string) => void
+  readonly rehearsal: (text: string, enclosed: boolean) => void
   readonly tempo: (tempo: {
     tempo: number
     to?: number
@@ -1960,7 +1972,7 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
             read.bar({ counted: textOf(child) === `${COUNTED_BAR}1` ? 'first' : 'next' })
           break
         case 'rehearsal':
-          read.rehearsal(textOf(child))
+          read.rehearsal(textOf(child), child.attrs.enclosure !== undefined)
           break
         case 'segno':
           read.bar({ segno: true })

@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest'
-import { endingLabel, passageNumbers, playOrder } from '@piano/music'
+import { endingLabel, passageNumbers, playOrder, rehearsalTexts } from '@piano/music'
 import { barsOf, readDraft, writeDraft } from '@/entities/piece'
-import { addEndings, markBars, setEnding } from './bar-marks'
+import { addEndings, markBars, setEnding, setRehearsal } from './bar-marks'
+import { unrollRepeats } from './bars'
 
 const FIRST = { from: 0, to: 0 }
 
@@ -79,4 +80,33 @@ it('plays one ending for verses one to four and another for the fifth', () => {
 it('replaces an ending for several times with a single one', () => {
   const several = setEnding(HYMN, at(1), { ending: 1, endingTo: 3 })
   expect(marks(markBars(several, at(1), 'ending2'))[1]).toBe('2. :|')
+})
+
+it('chooses the count of a rehearsal mark and its place, and takes the mark off', () => {
+  const printed = (draft: typeof HYMN) => [
+    ...rehearsalTexts(
+      barsOf(draft).map(({ bar }) => bar),
+      false,
+    ).values(),
+  ]
+  const lettered = [0, 1, 2, 3].reduce(
+    (draft, bar) => markBars(draft, at(bar), 'rehearsalMark'),
+    HYMN,
+  )
+  expect(printed(lettered)).toEqual(['A', 'B', 'C', 'D'])
+  const placed = setRehearsal(lettered, 1, { count: 'letters', from: 5 })
+  expect(printed(placed)).toEqual(['A', 'E', 'F', 'G'])
+  const numbered = setRehearsal(placed, 2, { count: 'numbers' })
+  expect(printed(numbered)).toEqual(['A', 'E', '1', 'F'])
+  expect(printed(markBars(numbered, at(1), 'rehearsalMark'))).toEqual(['A', '1', 'B'])
+  expect(setRehearsal(HYMN, 0, { count: 'numbers' })).toBe(HYMN)
+})
+
+it('keeps a rehearsal mark on the first pass alone when the repeats are written out', () => {
+  const marked = setRehearsal(markBars(HYMN, at(0), 'rehearsalMark'), 0, {
+    count: 'numbers',
+    from: 5,
+  })
+  const played = barsOf(unrollRepeats(markBars(marked, at(1), 'repeatEnd')))
+  expect(played.map(({ bar }) => bar.rehearsalMark?.from)).toEqual([5, ...Array(5).fill(undefined)])
 })

@@ -16,14 +16,11 @@ import {
 } from '@piano/music'
 import {
   END_TOKENS,
-  endingOfToken,
   ANSWER_CHORD,
   HIDDEN_CHORD,
-  multiRest,
   NO_CHORD,
-  numberFrom,
   repeatTimes,
-  START_TOKENS,
+  startMarkOfToken,
 } from './bar-tokens'
 import { MAX_BEATS, readBeats, ticksIn } from './beats'
 import { isGrouping, readChangeMark, withChangeMark } from './change-marks'
@@ -188,8 +185,7 @@ function readChart(piece: ChartPiece): Chart {
       const words: string[][] = []
       let before: BarMarks = {}
       tokens.forEach((token, t) => {
-        const start =
-          START_TOKENS[token] ?? endingOfToken(token) ?? multiRest(token) ?? numberFrom(token)
+        const start = startMarkOfToken(token)
         if (start) {
           if (Object.keys(start).some((mark) => mark in before))
             fail(`two of a kind before one bar: "${token}"`)

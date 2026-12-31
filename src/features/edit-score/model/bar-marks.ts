@@ -11,6 +11,7 @@ import {
   type EndingMarks,
   type Jump,
   type BarRepeat,
+  type RehearsalMark,
 } from '@piano/music'
 import { draftPickup, withSystemBreak, type BarRange } from './bars'
 import {
@@ -82,14 +83,7 @@ const ENDING_OF: Partial<Record<BarMarkChoice, EndingMarks>> = {
   ending3: { ending: 3 },
   ending4: { ending: 4 },
 }
-const AT_START = [
-  'repeatStart',
-  'segno',
-  'rehearsalMark',
-  'coda',
-  'frameBreak',
-  'uncounted',
-] as const
+const AT_START = ['repeatStart', 'segno', 'coda', 'frameBreak', 'uncounted'] as const
 const AT_END = ['fine', 'toCoda', 'barFermata'] as const
 
 const isOne = <T extends string>(all: readonly T[], value: string): value is T =>
@@ -120,6 +114,14 @@ export function numberBar(draft: Draft, index: number, number: number): Draft {
     ? plain
     : withBar(plain, index, (bar) => withMark(bar, 'numberFrom', wanted))
 }
+
+export const rehearsalAt = (draft: Draft, index: number): RehearsalMark | undefined =>
+  barsOf(draft)[index]?.bar.rehearsalMark
+
+export const setRehearsal = (draft: Draft, index: number, mark: RehearsalMark): Draft =>
+  rehearsalAt(draft, index)
+    ? withBar(draft, index, (bar) => withMark(bar, 'rehearsalMark', mark))
+    : draft
 
 const withoutBarline = (bar: DraftBar) =>
   withMark(
@@ -174,6 +176,10 @@ export function markBars(
       const times = bar.barline === 'repeat' ? (bar.times ?? 2) + 1 : 3
       return withMark({ ...bar, barline: 'repeat' }, 'times', times > 9 ? undefined : times)
     })
+  if (choice === 'rehearsalMark')
+    return withBar(draft, from, (bar) =>
+      switched(bar, choice, { count: 'letters' }, turnsOn ?? bar.rehearsalMark === undefined),
+    )
   if (isOne(AT_START, choice))
     return withBar(draft, from, (bar) => switched(bar, choice, true, turnsOn))
   if (isOne(AT_END, choice))

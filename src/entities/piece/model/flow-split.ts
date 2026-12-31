@@ -1,4 +1,10 @@
-import { numberFromPickup, spanAt, type Tick } from '@piano/music'
+import {
+  numberFromPickup,
+  rehearsalPlaces,
+  spanAt,
+  type RehearsalMark,
+  type Tick,
+} from '@piano/music'
 import {
   readDraft,
   spanOf,
@@ -159,15 +165,36 @@ export interface BarSpan {
   readonly to: number
 }
 
+const rehearsalsKept = (draft: Draft, places: ReadonlyMap<number, RehearsalMark>): Draft => {
+  let index = -1
+  return {
+    ...draft,
+    sections: draft.sections.map((section) => ({
+      ...section,
+      systems: section.systems.map((bars) =>
+        bars.map((bar) => {
+          index += 1
+          const place = places.get(index)
+          return place && bar.rehearsalMark?.count !== 'bars'
+            ? { ...bar, rehearsalMark: place }
+            : bar
+        }),
+      ),
+    })),
+  }
+}
+
 export function musicOfBars(music: PieceMusic, { from, to }: BarSpan): PieceMusic {
   const draft = readDraft(music)
-  const passage = barsBetween(draft, from, to)
-  if (from === 0) return writeDraft(passage)
-  const number = numberFromPickup(
-    barsOf(draft).map(({ bar }) => bar),
-    from,
-    startsOnPickup(draft),
+  const cutOut = barsBetween(draft, from, to)
+  if (from === 0) return writeDraft(cutOut)
+  const whole = barsOf(draft).map(({ bar }) => bar)
+  const pickup = startsOnPickup(draft)
+  const places = [...rehearsalPlaces(whole, pickup)].map(
+    ([bar, place]): [number, RehearsalMark] => [bar - from, place],
   )
+  const passage = rehearsalsKept(cutOut, new Map(places))
+  const number = numberFromPickup(whole, from, pickup)
   const [first, ...sections] = passage.sections
   const [system = [], ...systems] = first?.systems ?? []
   const [bar, ...bars] = system
