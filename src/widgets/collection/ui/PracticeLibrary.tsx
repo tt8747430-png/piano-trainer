@@ -3,7 +3,7 @@ import { useFold } from '@/features/preferences'
 import { useDeferredValue, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, useMediaQuery, LAPTOP, WIDE, useLocale } from '@piano/ui/lib'
-import { createVisitState, useSetSearch } from '@/shared/lib'
+import { createVisitState, nameOrder, useSetSearch } from '@/shared/lib'
 import { Group, ScreenHeader, type ScreenHeaderProps } from '@piano/ui'
 import {
   FAVOURITES,
@@ -118,14 +118,13 @@ export function PracticeLibrary({
   }
   const [moving, setMoving] = useState<MovingItem | null>(null)
   const arranged = useArrangedLibrary({ kind, items, groups, onMove: setMoving })
-  const collator = new Intl.Collator(locale)
   const shown = libraryShown(
     arranged.items,
     { ...view, q },
     {
       groups: arranged.groups,
       personal: personal !== undefined,
-      compare: collator.compare,
+      compare: nameOrder(locale),
       names,
       recent,
     },

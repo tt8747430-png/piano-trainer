@@ -1,3 +1,4 @@
+import { nameOrder } from '@/shared/lib'
 import { useLocale } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import type { BookPattern, PatternChoice } from '@/entities/pattern'
@@ -49,7 +50,7 @@ export function usePatternLibrary(
   const shown = libraryShown(items, view, {
     groups: arranged.groups,
     personal: library.personal,
-    compare: new Intl.Collator(locale).compare,
+    compare: nameOrder(locale),
     names,
     recent,
   })

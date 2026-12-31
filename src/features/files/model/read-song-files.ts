@@ -1,5 +1,5 @@
 import { joinMovements } from '@/entities/piece'
-import { dotExtension, FILE_FORMATS } from '@/shared/lib'
+import { dotExtension, FILE_FORMATS, nameOrder } from '@/shared/lib'
 import {
   decodeXml,
   isMscx,
@@ -69,9 +69,9 @@ interface SongFile {
 
 const looksLikeXml = (text: string) => /^\uFEFF?\s*</.test(text)
 const PACKED_SCORE = /\.(mxl|mscz)$/i
-const inOrder = new Intl.Collator('en', { numeric: true, sensitivity: 'base' })
+const inOrder = nameOrder('en')
 const byName = (a: { readonly name: string }, b: { readonly name: string }) =>
-  inOrder.compare(a.name, b.name)
+  inOrder(a.name, b.name)
 const baseName = (path: string) => path.slice(path.lastIndexOf('/') + 1)
 
 function scoreSource(name: string, text: string): ScoreSource {

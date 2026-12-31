@@ -1,5 +1,5 @@
 import { useKeyName, useLocale } from '@piano/ui/lib'
-import { OPEN_SETTINGS, pathTo, useForgetScreens } from '@/shared/lib'
+import { nameOrder, OPEN_SETTINGS, pathTo, useForgetScreens } from '@/shared/lib'
 import { useNavigate } from '@tanstack/react-router'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -128,7 +128,7 @@ export function useLibraryPage(
   const [chosen, setChosen] = useState<ReadonlySet<Chosen>>(new Set())
 
   const [view, unfiltered] = useMemo(() => {
-    const compare = new Intl.Collator(locale).compare
+    const compare = nameOrder(locale)
     const viewOf = (by: SongsFilter) =>
       libraryView(
         layout,

@@ -9,6 +9,7 @@ export {
   weekdayMark,
   weekdaySaid,
 } from './day-said'
+export { nameOrder } from './name-order'
 export { sentenceStart } from './sentence-start'
 export {
   partsFromParams,

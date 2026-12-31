@@ -1,4 +1,4 @@
-import { freshNumber } from '@/shared/lib'
+import { freshNumber, nameOrder } from '@/shared/lib'
 import {
   collectionHolding,
   folderId,
@@ -33,7 +33,7 @@ export interface PlacedVoicing {
   readonly index: number
 }
 
-const byName = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: 'base' })
+const byName = nameOrder()
 
 export function keptShape(
   voicings: readonly SavedVoicing[],
