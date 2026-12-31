@@ -89,8 +89,7 @@ function PageName({ name }: { name: string }) {
 
 const TRAIL_LINK =
   'flex min-h-11 items-center px-2 underline-offset-4 hover:text-foreground hover:underline lg:min-h-8'
-const NEXT_LINK =
-  'flex min-h-20 flex-col justify-center px-4 reacts focus-visible:-outline-offset-3 lg:px-12'
+const NEXT_LINK = 'flex min-h-20 flex-col p-4 reacts focus-visible:-outline-offset-3 lg:px-12'
 
 function Neighbours({ page }: { page: DesignPageId }) {
   const { t } = useTranslation('design')
