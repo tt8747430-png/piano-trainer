@@ -1531,7 +1531,11 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'figures':
       return noteEdit(state, (d, l, w) => setFigures(d, l, w, action.text, state.voice), chosenSpan)
     case 'text':
-      return noteEdit(state, (d, l, w) => setText(d, l, w, action.text, state.voice), chosenSpan)
+      return noteEdit(
+        state,
+        (d, l, w) => setText(d, l, w, action.text, state.voice, action.runs),
+        chosenSpan,
+      )
     case 'dynamicLine':
       return commit(state, dynamicLineWritten(state, action.line), {
         struck: null,

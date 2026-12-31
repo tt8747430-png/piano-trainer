@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import { barsOf, readDraft } from '@/entities/piece'
+import { barsOf, readDraft, writeDraft } from '@/entities/piece'
 import {
   createEditorStore,
   ScoreEditorContext,
@@ -10,6 +10,7 @@ import {
   verseText,
 } from '@/features/edit-score'
 import { allLocalesReady } from '@/shared/i18n'
+import { elementIn } from '@piano/ui/lib'
 import '@/styles/index.css'
 import { FieldDocked } from './field-docked'
 import { OpenField } from './OpenField'
@@ -117,11 +118,11 @@ it.each([
   expect(each.kept(entry)).toBe(each.is)
 })
 
-it('says that a relative tempo needs a note when it is typed on a rest', async () => {
-  const { input } = await opened({ kind: 'tempo' }, 'r/4')
+it('keeps a relative tempo typed on a rest at that rest', async () => {
+  const { input, store } = await opened({ kind: 'tempo' }, 'r/4')
   await userEvent.fill(input, 'più mosso')
   await userEvent.keyboard('{Enter}')
-  await expect.element(page.getByText('Select one or more notes first.')).toBeVisible()
+  expect(writeDraft(store.getState().draft).hands?.rh).toMatch(/^r\/4\[.*mosso/)
 })
 
 it('keeps the word before a relative tempo', async () => {
@@ -205,4 +206,21 @@ it('says that figures it can’t read are not known', async () => {
   await userEvent.keyboard('{Enter}')
   await expect.element(input).toHaveAttribute('aria-invalid', 'true')
   expect(store.getState().draft.hands.rh[0]?.marks?.figures).toBeUndefined()
+})
+
+it('styles only the chosen letters, and keeps them styled while the text is typed on', async () => {
+  const entry = await opened({ kind: 'text' }, 'C5/1[txt:with%20joy] D5/1 E5/1 F5/1')
+  const field = elementIn(document, 'textarea', HTMLTextAreaElement)
+  field?.setSelectionRange(5, 8)
+  await page.getByRole('button', { name: 'Bold text' }).click()
+  await expect
+    .element(page.getByRole('button', { name: 'Bold text' }))
+    .toHaveAttribute('aria-pressed', 'true')
+  await userEvent.keyboard('{Control>}i{/Control}')
+  field?.setSelectionRange(0, 0)
+  entry.inserted('oh ')
+  await page.getByRole('button', { name: 'Done' }).click()
+  const [first] = entry.store.getState().draft.hands.rh
+  expect(first?.marks?.text).toBe('oh with joy')
+  expect(first?.marks?.textRuns).toEqual([{ style: 'character.bold-italic', from: 8, to: 11 }])
 })

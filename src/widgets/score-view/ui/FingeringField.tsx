@@ -76,7 +76,7 @@ export function FingeringField({ anchor }: { anchor: HTMLElement | null }) {
     const { length } = fingersOf(typed).fingers
     return length > 0 && length < notes.length
   }
-  const onKey = ({ key, shiftKey }: KeyboardEvent<HTMLInputElement>): boolean => {
+  const onKey = ({ key, shiftKey }: KeyboardEvent): boolean => {
     if (key !== ' ' || separates(text)) return false
     go(shiftKey ? -1 : 1)
     return true

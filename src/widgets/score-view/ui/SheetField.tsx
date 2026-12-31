@@ -11,6 +11,7 @@ import { Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@piano/ui'
 import { cn } from '@piano/ui/lib'
+import type { Letters } from '@piano/music/notation'
 import { Input } from '@piano/ui/primitives/input'
 import { Textarea } from '@piano/ui/primitives/textarea'
 import { Popover, PopoverContent } from '@piano/ui/primitives/popover'
@@ -67,7 +68,7 @@ const FACES = {
   chord: 'w-36 font-score font-semibold',
   lyrics: 'w-32 font-score',
   fingering: 'w-24 text-center font-score font-semibold tabular-nums',
-  text: 'w-44 font-score italic',
+  text: 'w-44 font-score',
   figures: 'w-28 text-center font-score font-semibold',
   dynamic: 'w-24 text-center font-score font-semibold italic',
   tempo: 'w-44 font-score font-semibold',
@@ -130,6 +131,7 @@ export function SheetField({
   onGo,
   onClose,
   onKey,
+  onLetters,
   under = false,
   maxLength,
   hint,
@@ -146,7 +148,8 @@ export function SheetField({
   error?: string | undefined
   onGo: (direction: -1 | 1) => void
   onClose: () => void
-  onKey?: (event: KeyboardEvent<HTMLInputElement>) => boolean
+  onKey?: (event: KeyboardEvent) => boolean
+  onLetters?: (letters: Letters) => void
   under?: boolean
   maxLength?: number | undefined
   hint?: string | undefined
@@ -181,7 +184,12 @@ export function SheetField({
     event.preventDefault()
   }
   const onLinesKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (docked || event.nativeEvent.isComposing || event.key !== 'Enter' || event.shiftKey) return
+    if (event.nativeEvent.isComposing) return
+    if (onKey?.(event)) {
+      event.preventDefault()
+      return
+    }
+    if (docked || event.key !== 'Enter' || event.shiftKey) return
     event.preventDefault()
     onGo(1)
   }
@@ -234,6 +242,9 @@ export function SheetField({
               spellCheck={false}
               onChange={(event) => onText(event.target.value)}
               onKeyDown={onLinesKeyDown}
+              onSelect={({ currentTarget: { selectionStart: from, selectionEnd: to } }) =>
+                onLetters?.({ from, to })
+              }
               className={cn(
                 'max-h-32 min-h-11 min-w-0 flex-1 resize-none rounded-control bg-card px-2 py-1.5 text-xl md:text-xl',
                 FACES[kind],

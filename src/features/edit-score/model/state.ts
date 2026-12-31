@@ -20,6 +20,7 @@ import type {
   NoteVoice,
   Crossing,
   TypedDynamicLine,
+  TextRun,
 } from '@piano/music'
 import type { BarMarkChoice } from './bar-marks'
 import type { AnswerPart, NaturalSign, NextNoteFit, PitchMap, ScaleOf } from './notes'
@@ -206,7 +207,7 @@ export type EditorAction =
       readonly at?: Tick | undefined
     }
   | { readonly type: 'tempoFlag'; readonly flag: TempoFlag }
-  | { readonly type: 'text'; readonly text: string }
+  | { readonly type: 'text'; readonly text: string; readonly runs?: readonly TextRun[] | null }
   | { readonly type: 'figures'; readonly text: string }
   | { readonly type: 'mode'; readonly mode: Exclude<EditMode, 'replace'> }
   | { readonly type: 'insert' }

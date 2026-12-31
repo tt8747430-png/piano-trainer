@@ -74,7 +74,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
   const [active, setActive] = useState<number | null>(null)
   const list = useId()
   const optionId = (index: number) => `${list}-${index}`
-  const onKey = ({ key, shiftKey }: KeyboardEvent<HTMLInputElement>): boolean => {
+  const onKey = ({ key, shiftKey }: KeyboardEvent): boolean => {
     if (!builder && (key === 'ArrowDown' || key === 'ArrowUp') && offered.length > 0) {
       const step = key === 'ArrowDown' ? 1 : -1
       setActive((was) =>

@@ -29,10 +29,11 @@ import {
   type TextRun,
 } from '@piano/music'
 import {
-  characterFlags,
-  characterStyleWith,
   DEFAULT_TEXT,
-  wholeRun,
+  flagsOfLetters,
+  runsAfterTyping,
+  withLetterFlag,
+  type Letters,
   type CharacterFlag,
   type TextStyles,
 } from '@piano/music/notation'
@@ -607,6 +608,7 @@ export const setText = (
   span: Where,
   text: string,
   voice: NoteVoice,
+  runs?: readonly TextRun[] | null,
 ) =>
   wordsOnFirst(draft, layer, span, voice, (now) =>
     text.trim() === ''
@@ -622,7 +624,10 @@ export const setText = (
       : {
           text: text.trim(),
           textStyle: now?.textStyle,
-          textRuns: runsKept(now?.textRuns, text.trim()),
+          textRuns:
+            runs === undefined
+              ? runsAfterTyping(now?.text ?? '', text.trim(), now?.textRuns)
+              : (runs ?? undefined),
           textBox: now?.textBox,
           textErase: now?.textErase,
           textBelow: now?.textBelow,
@@ -648,18 +653,13 @@ export const toggleTextFlag = (
     now?.text ? { [flag]: now[flag] ? undefined : true } : {},
   )
 
-function runsKept(
-  runs: readonly TextRun[] | undefined,
-  text: string,
-): readonly TextRun[] | undefined {
-  const kept = runs?.filter((run) => (run.to ?? 0) <= text.length)
-  return kept && kept.length > 0 ? kept : undefined
-}
+const lettersOf = (text: string): Letters => ({ from: 0, to: text.length })
 
 export const characterFlagsOf = (
   marks: NoteMarks | undefined,
   styles: TextStyles | undefined,
-): ReadonlySet<CharacterFlag> => characterFlags(wholeRun(marks?.textRuns), [styles])
+): ReadonlySet<CharacterFlag> =>
+  flagsOfLetters(marks?.text ?? '', marks?.textRuns, lettersOf(marks?.text ?? ''), [styles])
 
 export const toggleCharacterFlag = (
   draft: Draft,
@@ -668,14 +668,15 @@ export const toggleCharacterFlag = (
   flag: CharacterFlag,
   voice: NoteVoice,
 ) =>
-  wordsOnFirst(draft, layer, span, voice, (now) => {
-    if (!now?.text) return {}
-    const flags = new Set(characterFlagsOf(now, draft.styles))
-    if (flags.has(flag)) flags.delete(flag)
-    else flags.add(flag)
-    const style = characterStyleWith(flags)
-    return { textRuns: style === undefined ? undefined : [{ style }] }
-  })
+  wordsOnFirst(draft, layer, span, voice, (now) =>
+    now?.text
+      ? {
+          textRuns: withLetterFlag(now.text, now.textRuns, lettersOf(now.text), flag, [
+            draft.styles,
+          ]),
+        }
+      : {},
+  )
 
 export const setParagraphStyle = (
   draft: Draft,

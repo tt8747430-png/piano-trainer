@@ -83,7 +83,7 @@ import {
   paragraphLook,
   runLook,
   STAFF_TEXT_POINTS,
-  wholeRun,
+  textSegments,
   type StyleLayers,
   type TextLook,
   timeHiddenFrom,
@@ -107,7 +107,7 @@ import {
   TENTHS_PER_HALF_SPACE,
   typeOfValue,
 } from './tables'
-import { tag, text } from './xml'
+import { tag, text, type Attributes } from './xml'
 import { figuredBassXml } from './figured-bass'
 
 interface MusicXmlInstrument {
@@ -1015,11 +1015,18 @@ class PartWriter {
     return out
   }
 
-  private textLook(marks: NoteMarks): TextLook {
+  private styledWords(words: string, marks: NoteMarks, attrs: Attributes): string {
     const layers = this.options.styles ?? []
     const look = paragraphLook(marks.textStyle, layers)
-    const run = wholeRun(marks.textRuns)
-    return run === undefined ? look : runLook(look, run, layers)
+    return textSegments(words, marks.textRuns)
+      .map(({ text: piece, style }) =>
+        text('words', piece, {
+          ...attrs,
+          ...(piece === piece.trim() ? {} : { 'xml:space': 'preserve' }),
+          ...lookXml(style === undefined ? look : runLook(look, style, layers)),
+        }),
+      )
+      .join('')
   }
 
   private placeOf(open: Open): string {
@@ -1463,10 +1470,9 @@ class PartWriter {
           tag(
             'direction-type',
             {},
-            text('words', marks.text, {
+            this.styledWords(marks.text, marks, {
               ...shown('text'),
               ...(marks.textBox ? { enclosure: 'rectangle' } : {}),
-              ...lookXml(this.textLook(marks)),
             }),
           ),
           this.placeOf(open),

@@ -262,6 +262,89 @@ export function textSegments(text: string, runs: readonly TextRun[] | undefined)
   })
 }
 
+export interface Letters {
+  readonly from: number
+  readonly to: number
+}
+
+function lettersIn(text: string, runs: readonly TextRun[] | undefined, letters: Letters) {
+  let at = 0
+  return textSegments(text, [...(runs ?? [])]).flatMap((segment) => {
+    const from = at
+    at += segment.text.length
+    const cuts = [from, letters.from, letters.to, at].filter((cut) => cut >= from && cut <= at)
+    return cuts
+      .toSorted((a, b) => a - b)
+      .flatMap((start, k, all) => {
+        const end = all[k + 1] ?? start
+        const chosen = start >= letters.from && end <= letters.to
+        return end > start ? [{ from: start, to: end, style: segment.style, chosen }] : []
+      })
+  })
+}
+
+export function flagsOfLetters(
+  text: string,
+  runs: readonly TextRun[] | undefined,
+  letters: Letters,
+  layers: StyleLayers,
+): ReadonlySet<CharacterFlag> {
+  const chosen = lettersIn(text, runs, letters).filter((piece) => piece.chosen)
+  return new Set(
+    CHARACTER_FLAGS.filter(
+      (flag) =>
+        chosen.length > 0 && chosen.every(({ style }) => characterFlags(style, layers).has(flag)),
+    ),
+  )
+}
+
+export function withLetterFlag(
+  text: string,
+  runs: readonly TextRun[] | undefined,
+  letters: Letters,
+  flag: CharacterFlag,
+  layers: StyleLayers,
+): readonly TextRun[] | undefined {
+  const on = !flagsOfLetters(text, runs, letters, layers).has(flag)
+  const next: { style: string; from: number; to: number }[] = []
+  for (const { from, to, style, chosen } of lettersIn(text, runs, letters)) {
+    const flags = characterFlags(style, layers)
+    if (on) flags.add(flag)
+    else flags.delete(flag)
+    const kept = chosen ? characterStyleWith(flags) : style
+    if (kept === undefined) continue
+    const before = next.at(-1)
+    if (before?.style === kept && before.to === from) before.to = to
+    else next.push({ style: kept, from, to })
+  }
+  const [only] = next
+  if (!only) return undefined
+  return only.from === 0 && only.to === text.length ? [{ style: only.style }] : next
+}
+
+export function runsAfterTyping(
+  before: string,
+  after: string,
+  runs: readonly TextRun[] | undefined,
+): readonly TextRun[] | undefined {
+  if (!runs || before === after) return runs
+  const most = Math.min(before.length, after.length)
+  let start = 0
+  while (start < most && before[start] === after[start]) start += 1
+  let same = 0
+  while (same < most - start && before.at(-1 - same) === after.at(-1 - same)) same += 1
+  const end = before.length - same
+  const grown = after.length - before.length
+  const moved = (at: number) => (at >= end ? at + grown : Math.min(at, start))
+  const next = runs.flatMap((run): TextRun[] => {
+    if (run.from === undefined || run.to === undefined) return [run]
+    const [from, to] = [moved(run.from), moved(run.to)]
+    const replaced = run.from >= start && run.to <= end && end > start
+    return to > from && !replaced ? [{ ...run, from, to }] : []
+  })
+  return next.length > 0 ? next : undefined
+}
+
 export function wholeRun(runs: readonly TextRun[] | undefined): string | undefined {
   const [only, ...rest] = runs ?? []
   return only && rest.length === 0 && only.from === undefined && only.to === undefined

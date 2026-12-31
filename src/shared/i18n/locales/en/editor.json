@@ -1020,6 +1020,8 @@
     "text": "Text",
     "figures": "Figured bass",
     "boxed": "Boxed text",
+    "letters": "Style of the chosen letters",
+    "typeFirst": "Type the text first",
     "bold": "Bold text",
     "italic": "Italic text",
     "erase": "Erase background",

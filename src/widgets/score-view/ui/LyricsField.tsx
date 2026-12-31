@@ -100,7 +100,7 @@ export function LyricsField({ anchor, verse }: { anchor: HTMLElement | null; ver
     }
     if (typed.rest !== '') setText(typed.rest, placeNow())
   }
-  const onKey = ({ key, shiftKey, altKey }: KeyboardEvent<HTMLInputElement>): boolean => {
+  const onKey = ({ key, shiftKey, altKey }: KeyboardEvent): boolean => {
     if (key === ' ' && altKey) return false
     if (key === ' ' && shiftKey) go(-1)
     else if (key === 'ArrowDown') toVerse(verse + 1)

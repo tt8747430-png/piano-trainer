@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { Bold, Italic, Strikethrough, Underline } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   type EditorState,
@@ -17,7 +19,17 @@ import {
   qualifiesAfter,
   type Dynamic,
   type DynamicQualifier,
+  type TextRun,
 } from '@piano/music'
+import {
+  flagsOfLetters,
+  runsAfterTyping,
+  withLetterFlag,
+  type CharacterFlag,
+  type Letters,
+} from '@piano/music/notation'
+import { Button } from '@piano/ui'
+import { keepFocus } from '@piano/ui/lib'
 import { useMarkDispatch } from '../model/use-mark-dispatch'
 import { REFUSED, useFieldText, type Refusal } from '../model/use-field-text'
 import { useWriteOnLeave } from '../model/use-write-on-leave'
@@ -37,15 +49,45 @@ function useWritingClose(at: string, write: () => void): () => void {
   }
 }
 
+const STYLES = [
+  { flag: 'bold', icon: Bold, label: 'words.bold', key: 'b' },
+  { flag: 'italic', icon: Italic, label: 'words.italic', key: 'i' },
+  { flag: 'underline', icon: Underline, label: 'words.underline', key: 'u' },
+  { flag: 'strikethrough', icon: Strikethrough, label: 'words.strike', key: undefined },
+] as const
+
+type Runs = readonly TextRun[] | undefined
+
+const trimmed = (text: string, runs: Runs): Runs =>
+  runsAfterTyping(text.trimStart(), text.trim(), runsAfterTyping(text, text.trimStart(), runs))
+
 export function Field({ anchor }: { anchor: HTMLElement | null }) {
   const { t } = useTranslation('editor')
   const markDispatch = useMarkDispatch()
-  const shown = useEditorState((state) => marksForField(state, 'words')?.text ?? '')
+  const marks = useEditorState((state) => marksForField(state, 'words'))
+  const styles = useEditorState((state) => state.draft.styles)
   const at = useEditorState(placeOf)
+  const shown = marks?.text ?? ''
   const { text, setText } = useFieldText(shown, at)
+  const [typed, setTyped] = useState<{ at: string; text: string; runs: Runs } | null>(null)
+  const [chosen, setChosen] = useState<Letters | null>(null)
+  const runs = typed?.at === at && typed.text === text ? typed.runs : marks?.textRuns
+  const letters =
+    chosen && chosen.to > chosen.from && chosen.to <= text.length
+      ? chosen
+      : { from: 0, to: text.length }
+  const on = flagsOfLetters(text, runs, letters, [styles])
+  const write = (next: Runs) => {
+    const kept = trimmed(text, next)
+    setTyped({ at, text: text.trim(), runs: kept })
+    markDispatch({ type: 'text', text, runs: kept ?? null })
+  }
   const close = useWritingClose(at, () => {
-    if (text.trim() !== shown) markDispatch({ type: 'text', text })
+    if (text.trim() !== shown) write(runs)
   })
+  const toggle = (flag: CharacterFlag) => {
+    if (text.trim() !== '') write(withLetterFlag(text, runs, letters, flag, [styles]))
+  }
   return (
     <SheetField
       kind="text"
@@ -53,12 +95,43 @@ export function Field({ anchor }: { anchor: HTMLElement | null }) {
       label={t('words.text')}
       hint={t('typedHint.text')}
       text={text}
-      onText={setText}
+      onText={(next) => {
+        setTyped({ at, text: next, runs: runsAfterTyping(text, next, runs) })
+        setText(next)
+      }}
+      onLetters={setChosen}
+      onKey={(event) => {
+        const style = STYLES.find(({ key }) => key === event.key.toLowerCase())
+        if (!style || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey)
+          return false
+        toggle(style.flag)
+        return true
+      }}
       at={at}
+      under={!marks?.textBelow}
       maxLength={60}
       onGo={close}
       onClose={close}
-    />
+    >
+      <div
+        role="group"
+        aria-label={t('words.letters')}
+        className="flex gap-1"
+        onMouseDown={keepFocus}
+      >
+        {STYLES.map(({ flag, icon, label }) => (
+          <Button
+            key={flag}
+            tone="ghost"
+            icon={icon}
+            label={t(label)}
+            pressed={on.has(flag)}
+            reason={text.trim() === '' ? t('words.typeFirst') : undefined}
+            onClick={() => toggle(flag)}
+          />
+        ))}
+      </div>
+    </SheetField>
   )
 }
 

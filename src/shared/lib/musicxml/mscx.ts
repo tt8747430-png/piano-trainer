@@ -14,6 +14,7 @@ import {
   tag,
   text,
   textAt,
+  rawText,
   textOf,
   type XmlElement,
 } from './xml'
@@ -527,6 +528,37 @@ function isStyled(element: XmlElement, property: 'bold' | 'italic', byDefault: b
     (set === undefined ? byDefault : set === '1') ||
     (shown?.children ?? []).map(plain).join('').trim() === ''
   )
+}
+
+interface StyledPiece {
+  readonly text: string
+  readonly bold: boolean
+  readonly italic: boolean
+}
+
+function styledPieces(element: XmlElement, expression: boolean): StyledPiece[] {
+  const bold = isStyled(element, 'bold', false)
+  const italic = isStyled(element, 'italic', expression)
+  const pieces: StyledPiece[] = []
+  const add = (text: string, look: Omit<StyledPiece, 'text'>) => {
+    const before = pieces.at(-1)
+    if (before?.bold === look.bold && before.italic === look.italic)
+      pieces.splice(-1, 1, { ...before, text: before.text + text })
+    else pieces.push({ text, ...look })
+  }
+  const walk = (node: XmlElement | string, look: Omit<StyledPiece, 'text'>) => {
+    if (typeof node === 'string') add(node, look)
+    else if (node.name === 'br') add('\n', look)
+    else
+      for (const child of node.children)
+        walk(child, {
+          bold: look.bold || node.name === 'b',
+          italic: look.italic || node.name === 'i',
+        })
+  }
+  for (const node of childOf(element, 'text')?.children ?? []) walk(node, { bold, italic })
+  const [only, ...rest] = pieces
+  return only && rest.length === 0 ? [{ ...only, text: only.text.trim() }] : pieces
 }
 
 const SYLLABIC = new Set(['single', 'begin', 'middle', 'end'])
@@ -1291,16 +1323,20 @@ function voiceEvents(
           directionOf(
             placement === 'below' ? 'below' : 'above',
             [
-              tag(
-                'words',
-                {
-                  enclosure: textAt(element, 'frameType') === '1' ? 'rectangle' : undefined,
-                  'font-weight': isStyled(element, 'bold', false) ? 'bold' : undefined,
-                  'font-style': isStyled(element, 'italic', expression) ? 'italic' : undefined,
-                  ...printed(element),
-                },
-                escapeText(words),
-              ),
+              styledPieces(element, expression)
+                .map(({ text: piece, bold, italic }) =>
+                  tag(
+                    'words',
+                    {
+                      enclosure: textAt(element, 'frameType') === '1' ? 'rectangle' : undefined,
+                      'font-weight': bold ? 'bold' : undefined,
+                      'font-style': italic ? 'italic' : undefined,
+                      ...printed(element),
+                    },
+                    escapeText(piece),
+                  ),
+                )
+                .join(''),
             ],
             '',
             element.name === 'SystemText' ? 'only-top' : undefined,
@@ -1782,6 +1818,11 @@ interface MscxBar {
   timed: Map<number, { at: Frac; xml: string }[]>
 }
 
+const wordsBeside = (direction: XmlElement, words: XmlElement): readonly XmlElement[] =>
+  childrenOf(direction, 'direction-type')
+    .map((type) => childrenOf(type, 'words'))
+    .find((all) => all.includes(words)) ?? []
+
 const styledWords = (words: string, attrs: Readonly<Record<string, string>>): string => {
   const italic =
     attrs['font-style'] === 'italic' ? tag('i', {}, escapeText(words)) : escapeText(words)
@@ -2116,6 +2157,8 @@ function readPart(
           const loud = kinds.find((kind) => kind.name === 'dynamics')
           for (const kind of kinds) {
             const unseen = kind.attrs['print-object'] === 'no' ? text('visible', 0) : ''
+            const said = kind.name === 'words' ? wordsBeside(element, kind) : []
+            if (kind.name === 'words' && kind !== said[0]) continue
             if (kind.name === 'dynamics') {
               if (kind === loud) marks.push(dynamicMscx(kinds, unseen))
             } else if (kind.name === 'segno') {
@@ -2123,7 +2166,7 @@ function readPart(
             } else if (kind.name === 'coda') {
               bar.signs.push(MARKERS.codab)
             } else if (kind.name === 'words' && textOf(kind) && !tempo && !loud && kind !== swell) {
-              const words = textOf(kind)
+              const words = said.map(rawText).join('').trim()
               const jump = JUMP_TARGETS[words]
               if (words.toLowerCase() === 'to coda') bar.signs.push(MARKERS.coda)
               else if (words.toLowerCase() === 'fine') bar.signs.push(MARKERS.fine)
@@ -2146,7 +2189,11 @@ function readPart(
                     unseen,
                     kind.attrs.enclosure === 'rectangle' ? text('frameType', 1) : '',
                     below ? text('placement', 'below') : '',
-                    tag('text', {}, styledWords(words, kind.attrs)),
+                    tag(
+                      'text',
+                      {},
+                      said.map((each) => styledWords(rawText(each), each.attrs)).join(''),
+                    ),
                   ),
                 )
             } else if (kind.name === 'octave-shift') {

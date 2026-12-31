@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest'
 import characterRows from './data/character-styles.json'
 import {
   characterFlags,
+  flagsOfLetters,
+  runsAfterTyping,
+  withLetterFlag,
   characterStyleWith,
   pageTextOf,
   paragraphLook,
@@ -100,5 +103,37 @@ describe('the text style library', () => {
     expect(TEXT_POINTS.title.standard).toBe(30)
     expect(TEXT_POINTS.chords.standard).toBe(15)
     expect(TEXT_POINTS.text.standard).toBe(12)
+  })
+})
+
+describe('the style of chosen letters', () => {
+  const TEXT = 'with joy'
+  const JOY = { from: 5, to: 8 }
+
+  it('sets and clears a style on the chosen letters, and keeps one style for a whole text', () => {
+    const bold = withLetterFlag(TEXT, undefined, JOY, 'bold', [])
+    expect(bold).toEqual([{ style: 'character.bold', from: 5, to: 8 }])
+    const both = withLetterFlag(TEXT, bold, { from: 0, to: 8 }, 'italic', [])
+    expect(both).toEqual([
+      { style: 'character.italic', from: 0, to: 5 },
+      { style: 'character.bold-italic', from: 5, to: 8 },
+    ])
+    expect([...flagsOfLetters(TEXT, both, { from: 0, to: 8 }, [])]).toEqual(['italic'])
+    expect(withLetterFlag(TEXT, bold, { from: 0, to: 8 }, 'bold', [])).toEqual([
+      { style: 'character.bold' },
+    ])
+    expect(withLetterFlag(TEXT, bold, JOY, 'bold', [])).toBeUndefined()
+  })
+
+  it.each([
+    ['typed before', 'oh with joy', [8, 11]],
+    ['typed after', 'with joy!', [5, 9]],
+    ['cut from it', 'with jo', [5, 7]],
+    ['replaced', 'without', undefined],
+    ['typed inside', 'with jooy', [5, 9]],
+  ])('moves a style with its letters when words are %s', (_, after, run) => {
+    expect(runsAfterTyping(TEXT, after, [{ style: 'character.bold', ...JOY }])).toEqual(
+      run && [{ style: 'character.bold', from: run[0], to: run[1] }],
+    )
   })
 })

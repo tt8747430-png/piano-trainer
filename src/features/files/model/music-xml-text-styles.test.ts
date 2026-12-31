@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { writeDraft, type PieceMusic } from '@/entities/piece'
-import { readMusicXml } from '@/shared/lib/musicxml'
+import { mscxToMusicXml, musicXmlToMscx, readMusicXml } from '@/shared/lib/musicxml'
 import { musicXmlOf, type SongFileNames } from './music-xml-of'
 import { draftOfScore } from './draft-of-score'
 
@@ -31,5 +31,14 @@ describe('text styles in MusicXML', () => {
     expect(notes).toContain('txt:with%20joy,tchar:character.bold-italic')
     expect(notes).toContain('txt:Coda,tpara:paragraph.flowtitle')
     expect(notes).toContain('txt:a,tchar:character.underline-strikethrough')
+  })
+
+  it('keeps the style of some letters of a text, in MuseScore’s files too', () => {
+    const word = 'txt:with%20joy%20now,tchar:character.bold@5-8'
+    const xml = musicXmlOf({ ...STYLED, staves: [{ notes: `C5/2[${word}] D5/2 | E5/4` }] }, NAMES)
+    const notesIn = (file: string) =>
+      writeDraft(draftOfScore(readMusicXml(file)).draft).staves?.[0]?.notes ?? ''
+    expect(notesIn(xml)).toContain(word)
+    expect(notesIn(mscxToMusicXml(musicXmlToMscx(xml)))).toContain(word)
   })
 })

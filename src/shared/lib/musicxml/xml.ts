@@ -168,6 +168,9 @@ export function childAt(element: XmlElement, ...path: string[]): XmlElement | un
   return at
 }
 
+export const rawText = (element: XmlElement): string =>
+  element.children.map((child) => (typeof child === 'string' ? child : rawText(child))).join('')
+
 export const textOf = (element: XmlElement | undefined): string =>
   element === undefined
     ? ''
@@ -188,7 +191,7 @@ export const numberAt = (element: XmlElement, ...path: string[]): number | undef
   return Number.isFinite(value) ? value : undefined
 }
 
-type Attributes = Readonly<Record<string, string | number | undefined>>
+export type Attributes = Readonly<Record<string, string | number | undefined>>
 
 const attributesOf = (attrs: Attributes): string =>
   Object.entries(attrs)

@@ -58,6 +58,7 @@ import {
   type NoteLyrics,
   type BeamMark,
   type NoteMarks,
+  type TextRun,
   type StemSide,
   type TupletRatio,
   type OctaveLine,
@@ -142,6 +143,7 @@ import {
   numberAt,
   parseXml,
   textAt,
+  rawText,
   textOf,
   type XmlElement,
 } from './xml'
@@ -1601,6 +1603,21 @@ const directionOf = (sound: XmlElement): XmlElement => ({
   children: [sound, ...childrenOf(sound, 'offset')],
 })
 
+function runsOf(pieces: readonly XmlElement[]): readonly TextRun[] | undefined {
+  const all = pieces.map(rawText).join('')
+  const cut = all.length - all.trimStart().length
+  const length = all.trim().length
+  let at = -cut
+  const runs = pieces.flatMap((piece): TextRun[] => {
+    const from = Math.max(at, 0)
+    at += rawText(piece).length
+    const to = Math.min(at, length)
+    const style = characterStyleWith(flagsOfWords(piece.attrs))
+    return style === undefined || to <= from ? [] : [{ style, from, to }]
+  })
+  return runs.length > 0 ? runs : undefined
+}
+
 function readDirection(direction: XmlElement, read: DirectionReader) {
   const sound = childOf(direction, 'sound')
   let tempoRead = false
@@ -1618,8 +1635,11 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
     childOf(type, 'dynamics'),
   )
   for (const type of childrenOf(direction, 'direction-type')) {
+    const pieces = childrenOf(type, 'words')
+    const inPieces = pieces.length > 1 && !namesTempo && !withDynamic && !dashes
     for (const child of type.children) {
       if (typeof child === 'string') continue
+      if (inPieces && pieces.includes(child) && child !== pieces[0]) continue
       const unseen = (kind: string): NoteMarks => {
         const by = Math.round(Number(child.attrs['relative-y'] ?? 0) / TENTHS_PER_HALF_SPACE)
         const along = Math.round(Number(child.attrs['relative-x'] ?? 0) / TENTHS_PER_HALF_SPACE)
@@ -1709,7 +1729,7 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           break
         }
         case 'words': {
-          const written = textOf(child).trim()
+          const written = inPieces ? pieces.map(rawText).join('').trim() : textOf(child).trim()
           const words = normalWords(written)
           if (words === '') break
           const gradual = dashes?.attrs.type === 'start' ? hairpinWordsOf(words) : null
@@ -1754,6 +1774,7 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
               text: written,
               ...(child.attrs.enclosure === 'rectangle' ? { textBox: true } : {}),
               ...wordsStyle(child.attrs),
+              ...(inPieces ? { textRuns: runsOf(pieces) } : {}),
               ...(direction.attrs.placement === 'below' ? { textBelow: true } : {}),
               ...(SYSTEM_WIDE.has(direction.attrs.system ?? '') ? { textSystem: true } : {}),
               ...unseen('text'),
@@ -2457,15 +2478,18 @@ function paragraphOfWords(attrs: Readonly<Record<string, string>>): string | und
   })
 }
 
-function wordsStyle(attrs: Readonly<Record<string, string>>) {
+function flagsOfWords(attrs: Readonly<Record<string, string>>): ReadonlySet<CharacterFlag> {
   const on: Readonly<Record<CharacterFlag, boolean>> = {
     bold: attrs['font-weight'] === 'bold',
     italic: attrs['font-style'] === 'italic',
     underline: Number(attrs.underline) > 0,
     strikethrough: Number(attrs['line-through']) > 0,
   }
-  const flags = new Set(CHARACTER_FLAGS.filter((flag) => on[flag]))
-  const style = characterStyleWith(flags)
+  return new Set(CHARACTER_FLAGS.filter((flag) => on[flag]))
+}
+
+function wordsStyle(attrs: Readonly<Record<string, string>>) {
+  const style = characterStyleWith(flagsOfWords(attrs))
   const paragraph = paragraphOfWords(attrs)
   return {
     ...(paragraph === undefined || paragraph === 'paragraph.defaulttext'
