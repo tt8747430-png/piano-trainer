@@ -115,9 +115,7 @@ export function TranslationRow({
       <div className="flex flex-col gap-3">
         {entry.state === 'fuzzy' && entry.prev_src !== undefined ? (
           <div className="flex flex-col gap-1 rounded-control bg-muted p-3">
-            <span className="text-sm font-semibold text-muted-foreground">
-              {t('texts.changed')}
-            </span>
+            <span className="section-label">{t('texts.changed')}</span>
             <p className="text-sm wrap-break-word">
               {wordDiff(entry.prev_src, segment.src).map((part, index) =>
                 part.change === 'same' ? (
@@ -159,7 +157,7 @@ export function TranslationRow({
         ) : null}
         {marks.length > 0 ? (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-semibold text-muted-foreground">{t('texts.insert')}</span>
+            <span className="section-label">{t('texts.insert')}</span>
             {marks.map((mark) => (
               <Button
                 tone="quiet"

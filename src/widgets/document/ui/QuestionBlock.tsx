@@ -141,7 +141,7 @@ export function QuestionBlock({
         <p
           role="status"
           data-stage={state.stage}
-          className="flex-1 text-sm font-semibold text-muted-foreground large-text:basis-full data-[stage=right]:text-success data-[stage=wrong]:text-destructive"
+          className="flex-1 section-label large-text:basis-full data-[stage=right]:text-success data-[stage=wrong]:text-destructive"
         >
           {line}
         </p>

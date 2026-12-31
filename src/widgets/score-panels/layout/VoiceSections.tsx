@@ -140,7 +140,7 @@ export function CondensingSection() {
           onCheckedChange={(condense) => change({ condense })}
         />
       </Group>
-      <Group level="field" tag="h4" surface="bare" title={t('layout.condensingGroups')}>
+      <Group tag="h4" surface="bare" title={t('layout.condensingGroups')}>
         {groups.length === 0 ? (
           <p className="text-muted-foreground">{t('layout.noCondensingGroups')}</p>
         ) : (

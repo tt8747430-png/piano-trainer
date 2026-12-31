@@ -31,7 +31,7 @@ function LegalPage({ page }: { page: 'privacy' | 'terms' }) {
           aria-label={t('contents')}
           className="flex flex-wrap items-center gap-x-2 gap-y-1 max-lg:hidden"
         >
-          <span className="pe-1 text-sm font-semibold text-muted-foreground">{t('contents')}</span>
+          <span className="pe-1 section-label">{t('contents')}</span>
           {sections.map(({ key, heading }) => (
             <a
               key={key}

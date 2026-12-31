@@ -86,7 +86,7 @@ export function PageTemplateFields() {
   const dropTemplate = () => change({ pages: withoutTemplate(pages, template.id) ?? {} })
   return (
     <>
-      <Group level="field" tag="h4" surface="bare" title={t('layout.pageTemplate')}>
+      <Group tag="h4" surface="bare" title={t('layout.pageTemplate')}>
         <div className="flex min-h-11 items-center justify-between gap-3 lg:min-h-10">
           <span className="min-w-0">{t('layout.pageNumber')}</span>
           <Stepper
@@ -151,7 +151,6 @@ export function PageTemplateFields() {
         )}
       </Group>
       <Group
-        level="field"
         tag="h4"
         surface="bare"
         title={t('layout.templateFrames', { template: nameOf(template) })}

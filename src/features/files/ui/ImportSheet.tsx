@@ -197,9 +197,7 @@ function PrintedChoice({
         </span>
       </div>
       <div className="flex flex-col gap-2">
-        <p className="mx-1 text-sm font-semibold text-muted-foreground">
-          {t('import.printed.title')}
-        </p>
+        <p className="mx-1 section-label">{t('import.printed.title')}</p>
         <Group>
           {named.map((part) => (
             <Choice

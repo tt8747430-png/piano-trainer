@@ -50,10 +50,7 @@ function LabelledControl({
 }) {
   const inRows = useRowSurface() !== 'page'
   const compact = useCompactRows()
-  const look = cn(
-    'text-foreground',
-    inRows ? (compact ? 'text-sm' : 'text-base') : 'text-sm font-medium',
-  )
+  const look = inRows ? (compact ? 'text-sm' : 'text-base') : 'section-label'
   return (
     <div
       data-slot="field"

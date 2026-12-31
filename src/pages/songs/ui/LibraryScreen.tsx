@@ -112,7 +112,7 @@ export function LibraryScreen({
     searches && !empty && filter.q.trim() !== '' ? <SearchEverything query={filter.q} /> : null
   const count = empty ? null : (
     <div className="flex flex-wrap items-center justify-between gap-x-3">
-      <span className="text-sm font-semibold text-muted-foreground tabular-nums">
+      <span className="section-label tabular-nums">
         {page.select.on ? <SelectAll select={page.select} /> : holdsLine}
       </span>
       <SongSort page={page} named />

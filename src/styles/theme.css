@@ -955,10 +955,6 @@
 @utility inline-link {
   @apply font-medium text-link underline underline-offset-4;
 }
-@utility docked {
-  @apply bg-card;
-  border: 1px solid var(--border);
-}
 .beat-flash {
   animation: beat-flash 320ms var(--ease-out) forwards;
 }

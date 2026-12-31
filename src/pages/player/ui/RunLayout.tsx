@@ -177,9 +177,7 @@ export function RunLayout({
                 <Badge size="medium">{t(`player:modes.${view.mode}.name`)}</Badge>
               </span>
             )}
-            <div className="flex items-center rounded-control docked max-lg:border-transparent max-lg:bg-transparent">
-              <SettingsExtrasContext value={extras}>{settings}</SettingsExtrasContext>
-            </div>
+            <SettingsExtrasContext value={extras}>{settings}</SettingsExtrasContext>
           </div>
         }
       />

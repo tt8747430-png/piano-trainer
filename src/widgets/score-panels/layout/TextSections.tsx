@@ -86,7 +86,7 @@ function EachVoicePlace() {
     })
   }
   return (
-    <Group level="field" tag="h4" surface="bare" title={t('layout.lyricsPlaces')}>
+    <Group tag="h4" surface="bare" title={t('layout.lyricsPlaces')}>
       {lines.map(({ staff, voice, label }) => (
         <Choice
           field
@@ -174,7 +174,7 @@ export function TextSection() {
       value={others.length > 0 || font === undefined ? t('layout.mixedFonts') : font}
     >
       {TEXT_GROUPS.map(({ id, parts }) => (
-        <Group key={id} level="field" tag="h4" surface="bare" title={t(`layout.textGroups.${id}`)}>
+        <Group key={id} tag="h4" surface="bare" title={t(`layout.textGroups.${id}`)}>
           {parts.map((part) => {
             const label = t(`layout.textParts.${part}`)
             const look = text[part]
@@ -205,7 +205,7 @@ function OwnStyles() {
   const own = (styles?.paragraph ?? []).filter(isOwnStyle)
   const keep = (next: TextStyles) => actions.dispatch({ type: 'textStyles', styles: next })
   return (
-    <Group level="field" tag="h4" surface="bare" title={t('layout.ownStyles.title')}>
+    <Group tag="h4" surface="bare" title={t('layout.ownStyles.title')}>
       {own.map((style) => {
         const name = style.name ?? style.id
         const look = paragraphLook(style.id, [styles])

@@ -33,7 +33,6 @@ const HEADING = {
   section: 'section-title',
   part: 'text-base font-semibold',
   list: 'section-label',
-  field: 'text-sm font-medium',
   row: 'text-base font-normal',
 } as const
 
@@ -43,7 +42,6 @@ const ROOT: Record<keyof typeof HEADING, string> = {
   section: 'gap-2',
   part: 'gap-1',
   list: 'gap-2',
-  field: 'gap-2',
   row: 'px-4 has-data-panel-open:pb-4',
 }
 

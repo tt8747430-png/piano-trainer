@@ -259,7 +259,7 @@ export function VoicingsPage() {
               />
             ) : null}
             {laptop || inSight.length === 0 ? null : (
-              <div className="flex min-h-11 items-center text-sm font-semibold text-muted-foreground tabular-nums">
+              <div className="flex min-h-11 items-center section-label tabular-nums">
                 {selectAll ?? held}
               </div>
             )}

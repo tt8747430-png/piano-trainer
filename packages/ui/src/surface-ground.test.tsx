@@ -11,7 +11,7 @@ it.each([
   'card',
   'layer',
   'window',
-  'docked',
+  'tile',
 ])('a strip inside %s fades into the colour of that surface', async (surface) => {
   const screen = await render(
     <div className="bg-inverse">

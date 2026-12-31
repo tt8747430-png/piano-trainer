@@ -182,7 +182,7 @@ export function ChordBuilder({
         ) : (
           <div role="group" aria-label={t('chord.bass')} className="grid grid-cols-4 gap-1 px-1">
             <Cell pressed={from.inversion === 0} onChoose={() => choose({ inversion: 0 })}>
-              <span className="font-sans text-sm font-medium">{t('chord.rootBass')}</span>
+              <span className="section-label">{t('chord.rootBass')}</span>
             </Cell>
             {bassesOf(from).map((bass, at) => (
               <Cell

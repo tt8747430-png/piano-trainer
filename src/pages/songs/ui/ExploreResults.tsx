@@ -30,11 +30,7 @@ export function ExploreResults({
       className={`${EXPLORE_COLUMNS[kind]} sticky top-screen-bar z-under-dock min-h-11 border-b border-border bg-background py-2`}
     >
       {EXPLORE_HEADINGS[kind].map((column) => (
-        <span
-          key={column}
-          role="columnheader"
-          className="text-sm font-semibold text-muted-foreground"
-        >
+        <span key={column} role="columnheader" className="section-label">
           {t(`table.${column}`)}
         </span>
       ))}

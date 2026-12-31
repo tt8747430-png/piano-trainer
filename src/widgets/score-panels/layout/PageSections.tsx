@@ -47,7 +47,7 @@ export function PagesSection() {
         }))}
         onChange={(pageSize) => change({ pageSize })}
       />
-      <Group level="field" tag="h4" surface="bare" title={t('layout.margins')}>
+      <Group tag="h4" surface="bare" title={t('layout.margins')}>
         <div className="grid grid-cols-2 gap-2">
           {MARGIN_SIDES.map((side) => (
             <label key={side} className="flex flex-col gap-1 text-sm text-muted-foreground">
@@ -103,7 +103,7 @@ function EachStaff({ measure }: { measure: keyof typeof BY_STAFF }) {
   const set = (staff: StaffId, value: number) =>
     change({ [measure]: { ...values, [staff]: value } })
   return (
-    <Group level="field" tag="h4" surface="bare" title={t(`layout.${measure}`)}>
+    <Group tag="h4" surface="bare" title={t(`layout.${measure}`)}>
       {staves.map(({ staff, name }) => (
         <Slider
           key={staff}

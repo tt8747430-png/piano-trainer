@@ -45,7 +45,7 @@ export function SpacingChanges() {
         ? t('layout.spacingChanged', { bar })
         : undefined
   return (
-    <Group level="field" tag="h4" surface="bare" title={t('layout.spacingChanges')}>
+    <Group tag="h4" surface="bare" title={t('layout.spacingChanges')}>
       {changes.map(({ index, noteSpacing, bar: number }) => (
         <Removable
           key={index}
@@ -87,7 +87,7 @@ export function MovedSystems() {
   const { draft } = useLayoutEdit()
   const move = (bar: number, room: number) => actions.dispatch({ type: 'moveSystem', bar, room })
   return (
-    <Group level="field" tag="h4" surface="bare" title={t('layout.systemRooms')}>
+    <Group tag="h4" surface="bare" title={t('layout.systemRooms')}>
       {barsOf(draft).flatMap(({ index, bar: { systemRoom } }) => {
         if (systemRoom === undefined) return []
         const bar = barNumber(draft, index)

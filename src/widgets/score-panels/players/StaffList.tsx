@@ -218,9 +218,7 @@ function GroupHead({ group }: { group: StaffGroupHead }) {
   const more = t('instruments.groupMore', { group: group.name })
   return (
     <li className="flex min-h-11 items-center gap-2 ps-3 pe-1">
-      <span className="min-w-0 flex-1 truncate text-sm font-semibold text-muted-foreground">
-        {group.name}
-      </span>
+      <span className="min-w-0 flex-1 truncate section-label">{group.name}</span>
       <ButtonPlaceContext value="row">
         <ActionMenu tone="ghost" label={more} actions={group.actions} />
       </ButtonPlaceContext>

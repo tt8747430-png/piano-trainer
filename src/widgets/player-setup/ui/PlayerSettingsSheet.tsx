@@ -62,7 +62,7 @@ export function PlayerSettingsSheet({
       }}
       title={title}
       back={back}
-      button={<Button tone="ghost" icon={Settings} label={t('settingsPage.open')} />}
+      button={<Button icon={Settings} label={t('settingsPage.open')} />}
     >
       {page === 'main' ? (
         <div className="flex flex-col gap-6">

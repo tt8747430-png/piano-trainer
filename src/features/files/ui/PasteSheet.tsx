@@ -96,9 +96,7 @@ function Line({
         />
       ))}
       {line.times > 1 ? (
-        <span className="self-center text-sm font-semibold text-muted-foreground tabular-nums">
-          ×{line.times}
-        </span>
+        <span className="self-center section-label tabular-nums">×{line.times}</span>
       ) : null}
     </div>
   )
@@ -156,7 +154,7 @@ export function PasteSheet({
   const preview: ReactNode = (
     <section aria-label={t('import.paste.preview')} className="flex min-w-0 flex-col gap-2">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-sm font-medium">{t('import.paste.preview')}</span>
+        <span className="section-label">{t('import.paste.preview')}</span>
         {facts ? <span className="text-sm text-foreground">{facts}</span> : null}
       </div>
       {checks > 0 ? (

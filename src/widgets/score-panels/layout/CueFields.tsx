@@ -95,7 +95,7 @@ export function CueFields({ player }: { player: Player }) {
           />
         ))}
       </Group>
-      <Group level="field" title={t('layout.cues.suggested')}>
+      <Group title={t('layout.cues.suggested')}>
         <div className="flex min-h-11 items-center justify-between gap-3 px-3 py-1 lg:min-h-10">
           <span className="min-w-0 text-sm">{t('layout.cues.wait')}</span>
           <Stepper

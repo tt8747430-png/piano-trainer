@@ -40,7 +40,7 @@ function MonthChart() {
           <span className="text-sm text-muted-foreground">{t('profile.history.month')}</span>
         </p>
         {before >= MINUTE ? (
-          <p className="text-sm font-semibold text-muted-foreground">
+          <p className="section-label">
             {change === 0
               ? t('profile.history.same')
               : t(change > 0 ? 'profile.history.more' : 'profile.history.less', {

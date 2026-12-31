@@ -84,7 +84,7 @@ export function NextChordSheet({
             }))}
             onChange={setWay}
           />
-          <p className="ms-1 text-sm font-semibold text-muted-foreground">
+          <p className="ms-1 section-label">
             {way === 'diatonic'
               ? t('chords.next.inKey', { key })
               : way === 'borrowed'

@@ -14,7 +14,7 @@ the overrides here. Owner rulings recorded in `piano-way` stand over both.
 
 The tokens live in `packages/tokens/tokens.json`: the palette, Day, Night, high contrast, and the theme (corners,
 z-index, tracking, type sizes, fonts, durations, `--ease-out`). `npm run tokens` writes `tokens.css`; never edit it by
-hand. `src/styles/theme.css` maps them to Tailwind and holds the utilities (`pressable`, `layer`, `docked`, `choice`).
+hand. `src/styles/theme.css` maps them to Tailwind and holds the utilities (`pressable`, `layer`, `card`, `tile`, `choice`).
 The look and its reasons: `piano-data/specs/design-system.md`. Every component and its page: `/docs/design-system`.
 
 ## Overrides
