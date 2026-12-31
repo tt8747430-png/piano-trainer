@@ -367,15 +367,17 @@ export function WrittenMusic({
   return (
     <Tag
       {...(label === undefined ? {} : { role: 'group', 'aria-label': label })}
-      className="flex w-full min-w-0 flex-col gap-2"
+      className="isolate flex w-full min-w-0 flex-col gap-2"
     >
       {title === undefined ? null : (
         <div className="flex min-h-11 items-center gap-3">
-          <PlayButton
-            label={t('play')}
-            playing={playback.playing === 'all'}
-            onPlay={() => playback.toggle('all', () => runSounds(music, tempo))}
-          />
+          <div className="relative z-score-target">
+            <PlayButton
+              label={t('play')}
+              playing={playback.playing === 'all'}
+              onPlay={() => playback.toggle('all', () => runSounds(music, tempo))}
+            />
+          </div>
           <figcaption className="part-title">{title}</figcaption>
         </div>
       )}
