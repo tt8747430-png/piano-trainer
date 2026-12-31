@@ -88,7 +88,6 @@ const MARK_GROUPS: Readonly<Record<string, PropertyGroup>> = {
   dynamic: 'dynamics',
   hairpin: 'dynamics',
   slur: 'slurs',
-  tie: 'ties',
   tempo: 'tempo',
   expression: 'tempo',
   ornament: 'trills',
@@ -96,8 +95,10 @@ const MARK_GROUPS: Readonly<Record<string, PropertyGroup>> = {
 
 const SPAN_GROUPS = { slur: 'slurs', tie: 'ties', hairpin: 'dynamics' } as const
 
+const isTie = (kind: string): boolean => kind.startsWith('tie')
+
 const groupOfMark = (kind: string): PropertyGroup | undefined =>
-  kind.startsWith('fermata') ? 'pause' : MARK_GROUPS[kind]
+  kind.startsWith('fermata') ? 'pause' : isTie(kind) ? 'ties' : MARK_GROUPS[kind]
 
 const WORDED: ReadonlySet<string> = new Set(['dynamic', 'text', 'expression'])
 
@@ -158,7 +159,7 @@ function markProperties(state: EditorState, t: TFunction<'editor'>): readonly Pr
     {
       id: 'placement',
       group: common,
-      shown: mark.curve !== undefined || mark.kind === 'slur' || mark.kind === 'tie',
+      shown: mark.curve !== undefined || mark.kind === 'slur' || isTie(mark.kind),
       label: t('properties.placement'),
       active: markPlacement(draft, mark) !== null,
       clear: { type: 'placement', side: null },
@@ -481,7 +482,9 @@ export function propertiesOf(
     return [
       ...markProperties(state, t),
       ...ofNotes.filter(
-        (each) => each.group === group || (each.id === 'markSize' && WORDED.has(mark.kind)),
+        (each) =>
+          (each.group === group && !(isTie(mark.kind) && each.id === 'laissezVibrer')) ||
+          (each.id === 'markSize' && WORDED.has(mark.kind)),
       ),
     ].filter((each) => each.shown !== false)
   }

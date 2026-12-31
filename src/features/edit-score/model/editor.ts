@@ -177,6 +177,7 @@ import {
   markSetToggled,
   unmark,
   type MarkRef,
+  tiedMidi,
 } from './mark-edits'
 import {
   backFrom,
@@ -691,12 +692,14 @@ function reduceChosen(state: EditorState, action: Keyed): EditorState {
   }
   if (action.type === 'chooseMark') {
     if (action.more && state.mark) return withMore(state, action.mark)
+    const tied = tiedMidi(action.mark.kind)
     const placed = noted(
       { ...state, mark: null },
       {
         type: 'place',
         tick: markAnchor(state.draft, action.mark),
         layer: action.mark.layer,
+        ...(tied === null ? {} : { key: midi(tied) }),
       },
     )
     return { ...placed, mark: action.mark, moreMarks: [] }
@@ -804,7 +807,14 @@ function reduceChosen(state: EditorState, action: Keyed): EditorState {
       return reset === state.draft ? state : commit(state, reset, { mark, struck: null })
     }
     case 'moveScope':
-      return noted(state, action)
+    case 'flag':
+    case 'spanFlag':
+    case 'markSize':
+    case 'fermataHold':
+    case 'finalSpeed':
+    case 'tempoFlag':
+    case 'trillAccidental':
+      return { ...noted(state, action), mark }
     case 'moveToAllLayouts': {
       const moved = movedInAllLayouts(state.draft, mark)
       return moved === state.draft ? state : commit(state, moved, { mark, struck: null })
