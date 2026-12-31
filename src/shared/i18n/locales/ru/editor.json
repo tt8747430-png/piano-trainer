@@ -728,6 +728,15 @@
       "above": "Над нотами",
       "between": "Между нотными станами"
     },
+    "capo": "Каподастр",
+    "noCapo": "Нет",
+    "capoFret": "{{fret}}-й лад",
+    "capoPlace": "Аккорды с каподастром",
+    "capoPlaceChoices": {
+      "above": "Над основными",
+      "below": "Под основными",
+      "only": "Вместо них"
+    },
     "chordDiagrams": "Схемы аккордов",
     "chordDiagramChoices": {
       "none": "Нет",

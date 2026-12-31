@@ -40,7 +40,7 @@ import {
   useScoreEditorContext,
 } from '@/features/edit-score'
 import { createSystemSheets, untimed, type SystemSheet } from '../model/system-sheets'
-import { diagramsShown, listsChords } from '../model/chord-diagrams'
+import { aroundChords, listsChords } from '../model/around-chords'
 import { NOT_AT_CARET } from '../model/chosen'
 import { printsWritten } from '../model/sheet-gestures'
 import { systemEnd, systemMusic, systemsOf, oneSystem } from '../model/system-music'
@@ -133,15 +133,16 @@ export function ScoreSheet({
   )
   const drawnSpreads = view === 'page' ? spreads : undefined
   const pageScale = PRINT_SCALE * staffScale(draft.layouts.score)
-  const onPages = diagramsShown(draft.layouts.score, pageScale, {
+  const onPages = aroundChords(draft.layouts.score, pageScale, {
     chordSymbols,
     staves: drawn.length,
   })
-  const diagrams = diagramsShown(draft.layouts.score, pageScale, {
-    chordSymbols: chordSymbols && view === 'page',
+  const around = aroundChords(draft.layouts.score, pageScale, {
+    chordSymbols,
     staves: drawn.length,
+    onPages: view === 'page',
   })
-  const gap = staffGapOf(draft.layouts.score, chordSymbols) + diagrams.gap
+  const gap = staffGapOf(draft.layouts.score, chordSymbols) + around.gap
   const widths = useMemo(
     () =>
       whole
@@ -151,10 +152,10 @@ export function ScoreSheet({
             chordSymbols,
             labels,
             drawnSpreads,
-            diagrams.leastChord,
+            around.leastChord,
           )
         : [],
-    [whole, drawn, sized, chordSymbols, labels, drawnSpreads, diagrams.leastChord],
+    [whole, drawn, sized, chordSymbols, labels, drawnSpreads, around.leastChord],
   )
   const lead = whole ? systemLead(whole) : 0
   const { barsPerSystem: perSystem } = fullLayout(draft.layouts.score)
@@ -236,7 +237,7 @@ export function ScoreSheet({
       spread={drawnSpreads?.[sheet.system.bars[0]?.index ?? 0]}
       stretchLastPast={stretchLastPast(draft.layouts.score)}
       chordRow={chordRow}
-      diagrams={diagrams}
+      around={around}
       chordSymbols={chordSymbols}
       fingers={fingers}
       names={names}
@@ -267,7 +268,7 @@ export function ScoreSheet({
           systems={sheets}
           keyOf={systemKey}
           height={(sheet) => scoreHeight(sheet.score, drawn, gap) * sized}
-          row={labelRow(chordRow, sized, true, diagrams.inRow)}
+          row={labelRow(chordRow, sized, true, around.inRow)}
           scale={sized}
           braced={drawn.length > 1}
           title={meta.title}

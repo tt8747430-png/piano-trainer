@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
-import { printedParts, type ChordPrint } from '@piano/music'
+import { chordLines, lookedSymbol, printedParts, type ChordPrint } from '@piano/music'
 import {
   harmId,
   pageTextOf,
@@ -22,7 +22,7 @@ import {
   diagramsAbove,
   type PlacedDiagram,
 } from '../chord-diagrams'
-import { chordNamePx } from '../label-row'
+import { capoLine, chordNamePx } from '../label-row'
 import { numbers } from './svg-glyphs'
 import { SVG } from './svg-namespace'
 import { LYRIC_SIZE, type PageSetup } from './toolkit'
@@ -38,6 +38,7 @@ const RAISED = 0.7
 const RAISE = 0.35
 const BEFORE_ANCHOR: Readonly<Record<string, number>> = { start: 0, middle: 0.5, end: 1 }
 
+export const DRAWN_LINE = '[data-slot="chord-line"]'
 export const DRAWN_DIAGRAM = 'svg[data-slot="key-diagram"]'
 
 const widthOf = ({ width, margins }: PageSetup) => width - margins.left - margins.right
@@ -46,13 +47,21 @@ const heightOf = ({ height, margins }: PageSetup) => height - margins.top - marg
 const engravedTextSize = ({ staffMm, styles }: PageSetup): number =>
   ((LYRIC_SIZE * staffMm * PER_MM) / UNITS_PER_STAFF) * textScale(pageTextOf(styles), 'words')
 
-export function roomOverChords(page: PageSetup): RoomOverChord {
+export interface OverChords {
+  readonly diagrams: boolean
+  readonly line: boolean
+}
+
+export function roomOverChords(page: PageSetup, { diagrams, line }: OverChords): RoomOverChord {
   const size = engravedTextSize(page)
   const symbol = size * SYMBOL_HEIGHT * textScale(pageTextOf(page.styles), 'chords')
-  const needed = symbol + (DIAGRAM_HEIGHT + 2 * DIAGRAM_GAP) * PER_PX
+  const needed =
+    symbol +
+    (line ? capoLine(symbol) : 0) +
+    (diagrams ? (DIAGRAM_HEIGHT + 2 * DIAGRAM_GAP) * PER_PX : 0)
   return {
     tall: (needed / size + TEXT_DESCENT) / TEXT_LINE,
-    least: (DIAGRAM_WIDTH * PER_PX) / size,
+    least: diagrams ? (DIAGRAM_WIDTH * PER_PX) / size : 0,
   }
 }
 
@@ -102,35 +111,53 @@ function drawnDiagrams(diagrams: readonly PlacedDiagram[]): SVGSVGElement[] {
   return drawn
 }
 
-export function drawDiagramsAbove(svg: SVGSVGElement, score: Score, page: PageSetup) {
-  const symbols = new Map(
+export function drawOverChords(
+  svg: SVGSVGElement,
+  score: Score,
+  page: PageSetup,
+  { diagrams, line }: OverChords,
+) {
+  const written = new Map(
     score.measures.flatMap(({ chords }) =>
-      chords.map(({ tick, symbol }): [string, string] => [harmId(tick), symbol]),
+      chords.map((chord): [string, typeof chord] => [harmId(chord.tick), chord]),
     ),
   )
   for (const system of svg.querySelectorAll('g.system')) {
     const chords = elementsIn(system, 'g.harm:not(.mark-not-printed)', SVGGElement).flatMap(
       (harm) => {
-        const symbol = symbols.get(harm.id)
+        const chord = written.get(harm.id)
         const text = harm.querySelector('text')
         const [x] = numbers(text?.getAttribute('x') ?? null)
         const [y] = numbers(text?.getAttribute('y') ?? null)
-        if (symbol === undefined || !text || x === undefined || y === undefined) return []
+        if (chord === undefined || !text || x === undefined || y === undefined) return []
         const [right = 0, down = 0] = numbers(harm.getAttribute('transform'))
         const [size = 0] = numbers(
           text.querySelector('[font-size]:not([font-size="0px"])')?.getAttribute('font-size') ??
             null,
         )
-        const before = BEFORE_ANCHOR[text.getAttribute('text-anchor') ?? 'start'] ?? 0
+        const anchor = text.getAttribute('text-anchor') ?? 'start'
+        const before = BEFORE_ANCHOR[anchor] ?? 0
+        const { upper } = chordLines(chord)
+        const raised = line && upper ? capoLine(size) : 0
+        if (upper && raised > 0) {
+          const name = nameText(
+            lookedSymbol(upper.symbol, chord.look),
+            { x: x + right, y: y + down - raised, size, anchor, italic: upper.capo },
+            page,
+          )
+          name.dataset.slot = 'chord-line'
+          system.append(name)
+        }
         return [
           {
-            symbol,
+            symbol: chord.symbol,
             left: (x + right) / PER_PX - before * (DIAGRAM_WIDTH - DIAGRAM_GAP),
-            top: (y + down - SYMBOL_HEIGHT * size) / PER_PX - DIAGRAM_GAP,
+            top: (y + down - raised - SYMBOL_HEIGHT * size) / PER_PX - DIAGRAM_GAP,
           },
         ]
       },
     )
+    if (!diagrams) continue
     const placed = diagramsAbove(
       chords.toSorted((a, b) => a.left - b.left),
       widthOf(page) * PX_PER_MM,
@@ -159,14 +186,21 @@ export function pageChordList(symbols: readonly string[], page: PageSetup): Page
 
 function nameText(
   symbol: string,
-  at: { readonly x: number; readonly y: number; readonly size: number },
+  at: {
+    readonly x: number
+    readonly y: number
+    readonly size: number
+    readonly anchor?: string
+    readonly italic?: boolean
+  },
   { styles, chordPrint }: { readonly styles: PageSetup['styles']; readonly chordPrint: ChordPrint },
 ): SVGTextElement {
   const { root, letters, raised, bass } = printedParts(symbol, chordPrint)
   const text = document.createElementNS(SVG, 'text')
   text.setAttribute('x', String(Math.round(at.x)))
   text.setAttribute('y', String(Math.round(at.y)))
-  text.setAttribute('text-anchor', 'middle')
+  text.setAttribute('text-anchor', at.anchor ?? 'middle')
+  if (at.italic) text.style.fontStyle = 'italic'
   text.style.fontFamily = textFamily(pageTextOf(styles), 'chords')
   text.style.fontWeight = '600'
   const lift = Math.round(at.size * RAISE)

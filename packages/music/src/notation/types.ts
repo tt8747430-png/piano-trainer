@@ -4,6 +4,7 @@ import type {
   Accidental,
   NoteVoice,
   BarMarks,
+  CapoChord,
   ChordLook,
   Courtesy,
   ChordRole,
@@ -107,6 +108,7 @@ export interface TimedMusic {
     readonly startTick: Tick
     readonly symbol: string
     readonly look?: ChordLook
+    readonly capo?: CapoChord
   }[]
   readonly pedal?: readonly PedalEvent[]
   readonly staves?: readonly {
@@ -227,6 +229,7 @@ interface ChordMark {
   readonly tick: Tick
   readonly symbol: string
   readonly look?: ChordLook
+  readonly capo?: CapoChord
 }
 
 type Transpositions = Readonly<Partial<Record<SingleStaff, number>>>

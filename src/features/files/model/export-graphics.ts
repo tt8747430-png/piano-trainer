@@ -1,3 +1,4 @@
+import { withCapo } from '@piano/music/arrangement'
 import {
   barsOf,
   flowCasts,
@@ -310,8 +311,16 @@ async function flowPages(
   const draft = readDraft(music)
   const layout = layoutOf(music, ref)
   const { shown } = names
-  const { chordDiagrams } = layout.full
-  const whole = draftMusic(draft, names.headingsOf(music))
+  const { chordDiagrams, capo, capoPlace } = layout.full
+  const sounding = draftMusic(draft, names.headingsOf(music))
+  const whole = {
+    ...sounding,
+    chords: withCapo(
+      sounding.chords,
+      sounding,
+      capo > 0 ? { fret: capo, place: capoPlace } : undefined,
+    ),
+  }
   const written = head.excerpt ? withoutOpening(whole, head.excerpt) : whole
   const notation = notationLayoutOf(layout, names.words)
   const score = notate(shown.lyrics ? written : withoutLyrics(written), notation)

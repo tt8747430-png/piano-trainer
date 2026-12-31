@@ -1,4 +1,5 @@
 import * as v from 'valibot'
+import { CAPO_FRETS } from '@piano/music/arrangement'
 import {
   isSingleStaff,
   isStaffId,
@@ -25,6 +26,8 @@ import {
   type TempoLook,
   NOTE_SPACINGS,
   SYSTEM_ROOMS,
+  CAPO_PLACES,
+  type CapoPlace,
 } from '@piano/music'
 import {
   ACCIDENTAL_RULES,
@@ -317,6 +320,8 @@ export interface LayoutFormat {
   readonly chordPrint?: ChordPrint
   readonly chordPlace?: ChordPlace
   readonly chordDiagrams?: ChordDiagrams
+  readonly capo?: number
+  readonly capoPlace?: CapoPlace
   readonly tempoLook?: TempoLook
   readonly translations?: readonly number[]
   readonly hideEmpty?: HideEmpty
@@ -372,6 +377,7 @@ export type FullLayout = Required<
 >
 
 const SYSTEM_RULES = ['fit', 'breaks'] as const
+const CAPO: Range = { min: CAPO_FRETS.from, max: CAPO_FRETS.to, step: 1, standard: 0 }
 const BAR_COUNT: Range = { ...BARS_PER_SYSTEM, step: 1, standard: 4 }
 
 const STANDARD_MARGINS: PageMargins = { top: 1.5, bottom: 1.5, left: 1.5, right: 1.5 }
@@ -396,6 +402,8 @@ const STANDARD_LAYOUT: FullLayout = {
   chordPrint: CHORD_PRINT,
   chordPlace: 'above',
   chordDiagrams: 'none',
+  capo: 0,
+  capoPlace: 'above',
   tempoLook: 'mark',
   translations: [],
   hideEmpty: 'never',
@@ -561,6 +569,8 @@ export function savedLayout(saved: unknown, kind: LayoutKind = 'score'): LayoutF
   keep('pages', savedLayoutPages(saved.pages))
   keep('chordPlace', oneOf(CHORD_PLACES, saved.chordPlace))
   keep('chordDiagrams', oneOf(CHORD_DIAGRAMS, saved.chordDiagrams))
+  keep('capo', saved.capo === 0 ? undefined : inRange(saved.capo, CAPO))
+  keep('capoPlace', oneOf(CAPO_PLACES, saved.capoPlace))
   keep('tempoLook', oneOf(TEMPO_LOOKS, saved.tempoLook))
   if (Array.isArray(saved.translations))
     keep(
@@ -814,6 +824,8 @@ export const layoutFormatSchema: v.GenericSchema<unknown, LayoutFormat> = v.stri
   ),
   chordPlace: v.optional(v.picklist(CHORD_PLACES)),
   chordDiagrams: v.optional(v.picklist(CHORD_DIAGRAMS)),
+  capo: v.optional(v.pipe(v.number(), v.integer(), within(CAPO))),
+  capoPlace: v.optional(v.picklist(CAPO_PLACES)),
   tempoLook: v.optional(v.picklist(TEMPO_LOOKS)),
   translations: v.optional(list(v.pipe(v.number(), v.integer(), within(TRANSLATED_VERSES)))),
   hideEmpty: v.optional(v.picklist(HIDE_EMPTY)),

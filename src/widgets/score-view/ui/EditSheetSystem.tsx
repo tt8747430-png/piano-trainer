@@ -13,7 +13,7 @@ import {
 } from '@piano/music/notation'
 import { labelRow, labelScale, type ScorePlayhead } from '@piano/ui/score'
 import { CaretShown } from '../model/caret-shown'
-import type { DiagramsShown } from '../model/chord-diagrams'
+import type { AroundChords } from '../model/around-chords'
 import type { Chosen } from '../model/chosen'
 import { FIRST_BAR_HOOK } from '../model/dom-hooks'
 import { editorMarks } from '../model/editor-marks'
@@ -73,7 +73,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
   spread,
   stretchLastPast,
   chordRow,
-  diagrams,
+  around,
   chordSymbols,
   fingers,
   names,
@@ -92,7 +92,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
   spread: number | undefined
   stretchLastPast: number
   chordRow: boolean
-  diagrams: DiagramsShown
+  around: AroundChords
   chordSymbols: boolean
   fingers: boolean
   names: boolean
@@ -115,7 +115,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
   })
   const print = view !== 'reflow'
   const across = view === 'panorama'
-  const row = labelRow(chordRow, 1, print, diagrams.inRow)
+  const row = labelRow(chordRow, 1, print, around.inRow)
   const labelSize = labelScale(1, print)
   const firstBar = system.bars[0]?.index ?? 0
   const onChord =
@@ -191,7 +191,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
               chordSymbols={chordSymbols}
               headings={headings}
               room={row}
-              diagrams={diagrams}
+              around={around}
               labelSize={labelSize}
               gap={gap}
               onPages={view === 'page'}

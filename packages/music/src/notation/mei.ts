@@ -63,6 +63,7 @@ import {
   type QuarterTone,
   type Microtone,
   type ChordPrint,
+  chordLines,
   type ChordLook,
   tremoloStrokes,
   unitNote,
@@ -1075,11 +1076,19 @@ class Writer {
     const end = 1 + measure.ticks / unitTicks
     const over = this.options.roomOverChords
     if (this.options.chordSymbols)
-      for (const chord of measure.chords)
-        if (chord.look !== 'hidden')
+      for (const { tick, look, ...chord } of measure.chords)
+        if (look !== 'hidden') {
+          const { symbol, capo } = chordLines(chord).lower
+          const text = harmText({ symbol, ...(look ? { look } : {}) }, this.options.chordPrint)
+          const face = faceAttrs({
+            ...this.looks.chords,
+            bold: true,
+            ...(capo ? { italic: true } : {}),
+          })
           controls.push(
-            `<harm xml:id="${harmId(chord.tick)}" staff="${top}" tstamp="${at(chord.tick)}">${rendOf(harmText(chord, this.options.chordPrint), faceAttrs({ ...this.looks.chords, bold: true }))}${over ? roomOver(harmId(chord.tick), chord.symbol, over) : ''}</harm>`,
+            `<harm xml:id="${harmId(tick)}" staff="${top}" tstamp="${at(tick)}">${rendOf(text, face)}${over ? roomOver(harmId(tick), symbol, over) : ''}</harm>`,
           )
+        }
     const lowest = this.number(this.staves.at(-1) ?? 'bass')
     const look = this.options.style?.pedalLook ?? 'signs'
     const opens = index === this.firstBar || this.options.systemStarts?.includes(index) === true

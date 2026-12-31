@@ -6,6 +6,7 @@ import {
   type NoteRanges,
   type StyleLayers,
 } from '@piano/music/notation'
+import type { CapoLook } from '@piano/music/arrangement'
 import { createContext, use } from 'react'
 import type { BarNumberLook } from './bar-labels'
 import type { PageSetup } from './verovio/toolkit'
@@ -16,6 +17,7 @@ export interface ScoreLook {
   readonly text: StyleLayers
   readonly chordPrint: ChordPrint
   readonly chordPlace: 'above' | 'between'
+  readonly capo: CapoLook | undefined
   readonly tempo: TempoLook
   readonly barNumbers: BarNumberLook
   readonly moves: Moves
@@ -30,6 +32,7 @@ const PLAIN_LOOK: ScoreLook = {
   text: [],
   chordPrint: CHORD_PRINT,
   chordPlace: 'above',
+  capo: undefined,
   tempo: 'mark',
   barNumbers: { numbering: 'system', frame: 'none' },
   moves: {},

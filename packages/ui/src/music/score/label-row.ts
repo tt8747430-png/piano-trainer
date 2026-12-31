@@ -17,6 +17,25 @@ export const labelScale = (scale: number, print = false) =>
 export const chordNamePx = (styles: StyleLayers): number =>
   CHORD_PX * PRINT_LABELS * textScale(pageTextOf(styles), 'chords')
 
-export const labelRow = (chordSymbols: boolean, scale = 1, print = false, diagrams = false) =>
+const CAPO_LINE = 1.15
+
+export const capoLine = (px: number): number => px * CAPO_LINE
+
+export const capoRoom = (size: number): number => Math.ceil(capoLine(CHORD_PX * size))
+
+export interface AddedToRow {
+  readonly diagrams: boolean
+  readonly capo: boolean
+}
+
+const addedRoom = ({ diagrams, capo }: AddedToRow, size: number): number =>
+  (diagrams ? DIAGRAM_ROOM : 0) + (capo ? capoRoom(size) : 0)
+
+export const labelRow = (
+  chordSymbols: boolean,
+  scale = 1,
+  print = false,
+  added: AddedToRow = { diagrams: false, capo: false },
+) =>
   Math.round((chordSymbols ? CHORD_ROW : NUMBER_ROW) * labelScale(scale, print)) +
-  (chordSymbols && diagrams ? DIAGRAM_ROOM : 0)
+  (chordSymbols ? addedRoom(added, labelScale(scale, print)) : 0)

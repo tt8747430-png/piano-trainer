@@ -10,6 +10,7 @@ import {
   useScoreLook,
   type ScoreLayout,
 } from '@piano/ui/score'
+import { useCapoChords } from '../model/use-capo-chords'
 import { chordPositions } from '../model/chord-positions'
 
 export const SheetLabels = memo(function SheetLabels({
@@ -58,13 +59,15 @@ export const SheetLabels = memo(function SheetLabels({
       ),
     [performance, tempos, firstBar, layout, headings, numbering],
   )
+  const written = useCapoChords(performance)
   const chords = chordSymbols
-    ? performance.chords.map((chord, index) => {
+    ? written.map((chord, index) => {
         const position = placed[index]
         return {
           startTick: chord.startTick,
           symbol: chord.symbol,
           ...(chord.look ? { look: chord.look } : {}),
+          ...(chord.capo ? { capo: chord.capo } : {}),
           ...(position ? { detail: positionName(position) } : {}),
         }
       })

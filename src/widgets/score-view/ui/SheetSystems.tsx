@@ -19,7 +19,7 @@ import {
   type StaffLabels,
 } from '@piano/music/notation'
 import { labelRow, labelScale, scoreHeight } from '@piano/ui/score'
-import { diagramsShown } from '../model/chord-diagrams'
+import { aroundChords } from '../model/around-chords'
 import { FINGERS, LEDGERS, systemFit, widthScale } from '../model/fit-scale'
 import { usePlayedSheet, type PlayheadAt, type SheetMusic } from '../model/played-sheet'
 import { scoreSystems, type ScoreSystem } from '../model/score-systems'
@@ -90,12 +90,13 @@ export function SheetSystems({
   const onSide = useMediaQuery(LANDSCAPE_PHONE)
   const pages = view === 'page'
   const reflowed = view === 'reflow'
-  const diagrams = diagramsShown(layout, PRINT_SCALE * staffScale(layout), {
-    chordSymbols: pages && chordSymbols,
+  const around = aroundChords(layout, PRINT_SCALE * staffScale(layout), {
+    chordSymbols,
     staves: staves.length,
+    onPages: pages,
   })
-  const labels = labelRow(chordSymbols && performance.chords.length > 0, 1, pages, diagrams.inRow)
-  const gap = staffGapOf(layout, chordSymbols) + diagrams.gap
+  const labels = labelRow(chordSymbols && performance.chords.length > 0, 1, pages, around.inRow)
+  const gap = staffGapOf(layout, chordSymbols) + around.gap
   const seen = reflowed ? width - PHONE_PAGE_INSET : width
   const across = widthScale(seen) * staffScale(layout)
   const fitted = onSide
@@ -125,7 +126,7 @@ export function SheetSystems({
     most,
     perSystem: reflowed || onSide ? undefined : fullLayout(layout).barsPerSystem,
     spreads,
-    leastChord: diagrams.leastChord,
+    leastChord: around.leastChord,
   }).slice(0, shown)
 
   const playingBar = performance.beatGroups[at?.current ?? 0]?.bar
@@ -146,7 +147,7 @@ export function SheetSystems({
         draw={soon ? 'now' : 'near'}
         labels={labels}
         labelSize={labelScale(1, pages)}
-        diagrams={diagrams.above}
+        diagrams={around.diagrams}
         height={planned(each)}
         scale={scale}
         fill={inner > 0 ? inner : undefined}

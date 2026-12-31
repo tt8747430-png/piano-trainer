@@ -1,5 +1,5 @@
 import { numbers, staffSpace } from './svg-glyphs'
-import { DRAWN_DIAGRAM } from './svg-chord-diagrams'
+import { DRAWN_DIAGRAM, DRAWN_LINE } from './svg-chord-diagrams'
 import { lettersIn } from './svg-letters'
 import { shiftsApart } from '../tempos-apart'
 
@@ -44,6 +44,7 @@ export function raiseTemposOverChords(svg: SVGSVGElement, family: string) {
       ...[...system.querySelectorAll('g.harm[id^="harm-"]')].flatMap(
         (mark) => lettersOf(mark)?.top ?? [],
       ),
+      ...[...system.querySelectorAll(DRAWN_LINE)].flatMap((line) => lettersOf(line)?.top ?? []),
       ...[...system.querySelectorAll(DRAWN_DIAGRAM)].flatMap((diagram) =>
         numbers(diagram.getAttribute('y')),
       ),

@@ -30,6 +30,7 @@ export function ScoreLayoutShown({
     text: [styles, full.styles],
     chordPrint: full.chordPrint,
     chordPlace: full.chordPlace,
+    capo: full.capo > 0 ? { fret: full.capo, place: full.capoPlace } : undefined,
     tempo: full.tempoLook,
     barNumbers: { numbering: full.barNumbers, frame: full.barNumberFrame },
     moves: layout?.moves ?? {},

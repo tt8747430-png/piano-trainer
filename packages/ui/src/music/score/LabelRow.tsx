@@ -5,6 +5,7 @@ import {
   aroundTempo,
   tempoFlagsOf,
   tempoRange,
+  type ChordLook,
   type TempoLook,
   type Meter,
   type TempoUnit,
@@ -26,7 +27,7 @@ import {
   SYMBOL,
   type MoveTarget,
 } from '@piano/music/notation'
-import { LABEL_INSET_PX } from './label-row'
+import { capoLine, capoRoom, LABEL_INSET_PX } from './label-row'
 import type { ScoreLayout } from './layout'
 import { rowChords, type RowChord } from './row-chords'
 import { RowSymbol } from './RowSymbol'
@@ -114,6 +115,12 @@ const NUMBER_CLEARANCE = 0.5
 const DIGIT_EMS = 0.55
 const FRAMED_EMS = 1.4
 
+const CapoSymbol = ({ symbol, look }: { symbol: string; look?: ChordLook | undefined }) => (
+  <i data-slot="capo-chord">
+    <RowSymbol symbol={symbol} look={look} />
+  </i>
+)
+
 export function LabelRow({
   layout,
   labels,
@@ -168,7 +175,8 @@ export function LabelRow({
   const numberPx = Math.max(LEAST_NUMBER_PX, NUMBER_SPACES * space)
   const timeAt = layout.signs?.find((sign) => sign.kind === 'time' && sign.measure === 0)?.left
   const diagramRoom = diagrams ? DIAGRAM_ROOM : 0
-  const chordRow = middle === null ? row - diagramRoom : row
+  const stacked = chords.some(({ capo }) => capo && capo.place !== 'only')
+  const chordRow = middle === null ? row - diagramRoom - (stacked ? capoRoom(size) : 0) : row
   const chordLift = useChordLift(layout, {
     row: chordRow,
     size,
@@ -280,10 +288,12 @@ export function LabelRow({
           </span>
         )
       })}
-      {shown.map(({ symbol, look, detail, x, size: px, startTick }, at) => {
+      {shown.map(({ symbol, look, detail, capo, x, size: px, startTick }, at) => {
         const own = moveOf(moves, chordRef(from + startTick), SYMBOL)
         const x1 = (own?.x ?? 0) * half
         const diagram = drawn.find(({ of }) => of.startTick === startTick)
+        const over = capo?.place === 'above' ? capoLine(px) : 0
+        const under = capo?.place === 'below' ? capoLine(px) : 0
         const y1 = -((moveOf(moves, CHORD_ROW_REF, ROW)?.y ?? 0) + (own?.y ?? 0)) * half
         return (
           <span
@@ -298,8 +308,8 @@ export function LabelRow({
             style={{
               left: x,
               ...(middle === null
-                ? { bottom: chordLift(px) }
-                : { top: row + middle + (diagramRoom - px) / 2 }),
+                ? { bottom: chordLift(px) + under }
+                : { top: row + middle + (diagramRoom + over - under - px) / 2 }),
               fontSize: px,
               ...(x1 !== 0 || y1 !== 0 ? { translate: `${x1}px ${y1}px` } : {}),
             }}
@@ -309,7 +319,7 @@ export function LabelRow({
                 className="absolute"
                 style={{
                   left: diagram.left - x,
-                  bottom: tallest + DIAGRAM_GAP,
+                  bottom: tallest + over + DIAGRAM_GAP,
                   width: diagram.width,
                   height: diagram.height,
                 }}
@@ -317,7 +327,16 @@ export function LabelRow({
                 <KeyDiagram keys={diagram.keys} ring={diagram.bass ?? undefined} onPaper />
               </span>
             ) : null}
-            <RowSymbol symbol={symbol} look={look} />
+            {capo?.place === 'only' ? (
+              <CapoSymbol symbol={capo.symbol} look={look} />
+            ) : (
+              <RowSymbol symbol={symbol} look={look} />
+            )}
+            {capo && capo.place !== 'only' ? (
+              <span className="absolute left-0" style={{ bottom: over - under }}>
+                <CapoSymbol symbol={capo.symbol} look={look} />
+              </span>
+            ) : null}
             {detail ? (
               <span className="ml-1 font-sans text-[0.7em] font-normal text-muted-foreground">
                 {detail}

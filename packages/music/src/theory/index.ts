@@ -712,3 +712,10 @@ export {
   type TempoLook,
 } from './tempo-look'
 export { EXTRA_SIDES, type BarRun, type ExtraSide, type ExtraStaff } from './extra-staff'
+export {
+  CAPO_PLACES,
+  chordLines,
+  type CapoChord,
+  type CapoPlace,
+  type ChordLine,
+} from './capo-chord'

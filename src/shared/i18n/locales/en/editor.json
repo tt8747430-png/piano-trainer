@@ -720,6 +720,15 @@
       "above": "Above the music",
       "between": "Between the staves"
     },
+    "capo": "Capo",
+    "noCapo": "None",
+    "capoFret": "Fret {{fret}}",
+    "capoPlace": "Capo chords",
+    "capoPlaceChoices": {
+      "above": "Above",
+      "below": "Below",
+      "only": "Instead"
+    },
     "chordDiagrams": "Chord diagrams",
     "chordDiagramChoices": {
       "none": "None",

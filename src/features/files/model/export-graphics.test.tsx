@@ -347,6 +347,23 @@ describe('an excerpt of a few bars', () => {
   })
 })
 
+describe('chords for a capo on a printed page', () => {
+  it.each([
+    ['above', 4, 'C'],
+    ['below', 4, 'G'],
+    ['only', 0, 'G'],
+  ] as const)('stacks them as the layout asks: %s', async (capoPlace, stacked, lower) => {
+    const music: PieceMusic = {
+      ...SUITE,
+      lines: ['{verse} C G7/B', '{chorus} C Fmaj7'],
+      layouts: { score: { capo: 5, capoPlace } },
+    }
+    const [page] = (await laidOutPages(music, NAMES, 'score')).map(drawn)
+    expect(page?.querySelectorAll('g.system [data-slot="chord-line"]')).toHaveLength(stacked)
+    expect(page?.querySelector('g.harm')?.textContent?.trim()).toBe(lower)
+  })
+})
+
 describe('chord diagrams on a printed page', () => {
   const song = (chordDiagrams: 'none' | 'above' | 'list' | 'both'): PieceMusic => ({
     ...SUITE,

@@ -924,10 +924,11 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
           (chord) =>
             chord.startTick >= placed.startTick && chord.startTick < placed.startTick + ticks,
         )
-        .map(({ startTick, symbol, look }) => ({
+        .map(({ startTick, symbol, look, capo }) => ({
           tick: startTick,
           symbol,
           ...(look ? { look } : {}),
+          ...(capo ? { capo } : {}),
         })),
       ...pedalIn(music.pedal, placed.startTick, ticks, index === music.bars.length - 1),
       ...(marked.length > 0 ? { labels: marked } : {}),

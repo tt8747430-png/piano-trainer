@@ -10,7 +10,13 @@ import { dropHairpinStubs } from './svg-hairpin-ends'
 import { nameSystemsByInstrument } from './svg-labels'
 import { PX_PER_MM } from '../../../lib/sheet-views'
 import { SPACE_PX } from '../size'
-import { NOTE_SPACINGS, type Midi, type NoteSpeller, type TimeSignature } from '@piano/music'
+import {
+  chordLines,
+  NOTE_SPACINGS,
+  type Midi,
+  type NoteSpeller,
+  type TimeSignature,
+} from '@piano/music'
 import {
   pageTextOf,
   scoreToMei,
@@ -76,10 +82,11 @@ import { drawUprightLines } from './svg-upright'
 import {
   clearRoomOverChords,
   drawChordList,
-  drawDiagramsAbove,
+  drawOverChords,
   listRoomOn,
   pageChordList,
   roomOverChords,
+  type OverChords,
 } from './svg-chord-diagrams'
 import { chordsUsed, DIAGRAM_WIDTH } from '../chord-diagrams'
 import { squareHeadBrackets, strokeSlurs } from './svg-editorial'
@@ -233,6 +240,17 @@ interface Run {
 const diagramsOver = ({ chordSymbols, chordDiagrams }: PageDrawing): boolean =>
   chordSymbols && chordDiagrams?.above === true
 
+const overChords = (score: Score, options: PageDrawing): OverChords | undefined => {
+  const diagrams = diagramsOver(options)
+  const line =
+    options.chordSymbols &&
+    score.measures.some(({ chords }) => chords.some((chord) => chordLines(chord).upper))
+  return diagrams || line ? { diagrams, line } : undefined
+}
+
+const roomFor = (page: PageSetup, over: OverChords | undefined) =>
+  over && roomOverChords(page, over)
+
 const pageMei = (score: Score, options: PageDrawing, run: Run, systemStarts?: readonly number[]) =>
   scoreToMei(score, {
     systemStarts,
@@ -244,7 +262,7 @@ const pageMei = (score: Score, options: PageDrawing, run: Run, systemStarts?: re
     chordPrint: options.page.chordPrint,
     tempoLook: options.page.tempoLook,
     chordSymbols: options.chordSymbols,
-    roomOverChords: diagramsOver(options) ? roomOverChords(options.page) : undefined,
+    roomOverChords: roomFor(options.page, overChords(score, options)),
     fingers: options.fingers,
     style: options.page.style,
     credits: options.credits,
@@ -334,11 +352,12 @@ function sizeMusicText(element: SVGSVGElement, text: PageText) {
 function finishPage(element: SVGSVGElement, score: Score, options: PageDrawing, number: number) {
   const { page } = options
   numberPage(element, number)
-  if (diagramsOver(options)) clearRoomOverChords(element, page)
+  const over = overChords(score, options)
+  if (over) clearRoomOverChords(element, page)
   markHidden(element, score, { shown: false, answers: false })
   sizeMusicText(element, pageTextOf(page.styles))
   finishMusic(element, score, page.style, page.styles)
-  if (diagramsOver(options)) drawDiagramsAbove(element, score, page)
+  if (over) drawOverChords(element, score, page, over)
   raiseTemposOverChords(element, textFamily(pageTextOf(page.styles), 'tempo'))
   markPitchClasses(element, score)
   shapeHeads(element, score)

@@ -86,3 +86,10 @@ it('saves the chord diagrams of a layout only when it prints them', () => {
   expect(savedLayout({ chordDiagrams: 'none' })).toBeUndefined()
   expect(savedLayout({ chordDiagrams: 'guitar' })).toBeUndefined()
 })
+
+it('saves a capo of a layout only when there is one', () => {
+  const capo = { capo: 3, capoPlace: 'only' } as const
+  expect(savedLayout(capo)).toEqual(capo)
+  expect(v.is(layoutFormatSchema, capo)).toBe(true)
+  expect(savedLayout({ capo: 0, capoPlace: 'above' })).toBeUndefined()
+})

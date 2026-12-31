@@ -130,3 +130,4 @@ export {
   type PlaybackMeasure,
   type PlaybackOptions,
 } from './playback-options'
+export { CAPO_FRETS, withCapo, type CapoLook } from './capo'

@@ -1,5 +1,11 @@
 import { chordLabels, chordLabelWidth } from '../../lib/chord-label'
-import { lookedSymbol, printedSymbol, type ChordLook, type Tick } from '@piano/music'
+import {
+  lookedSymbol,
+  printedSymbol,
+  type CapoChord,
+  type ChordLook,
+  type Tick,
+} from '@piano/music'
 import { xAtTick, type ScoreLayout } from './layout'
 
 export const CHORD_PX = 16
@@ -9,6 +15,7 @@ export interface RowChord {
   readonly symbol: string
   readonly look?: ChordLook
   readonly detail?: string
+  readonly capo?: CapoChord
 }
 
 export interface PrintedChord extends RowChord {
@@ -35,8 +42,10 @@ export function rowChords(
       ? [{ ...chord, symbol: printedSymbol(chord.symbol), x: xAtTick(layout, chord.startTick) }]
       : [],
   )
-  const written = ({ symbol, look, detail }: RowChord) => {
-    const shown = lookedSymbol(symbol, look)
+  const written = ({ symbol, look, detail, capo }: RowChord) => {
+    const longest =
+      capo && (capo.place === 'only' || capo.symbol.length > symbol.length) ? capo.symbol : symbol
+    const shown = lookedSymbol(longest, look)
     return detail ? `${shown} ${detail}` : shown
   }
   const placed = chordLabels(

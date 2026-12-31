@@ -9,6 +9,7 @@ import {
   useScoreLook,
 } from '@piano/ui/score'
 import { staffGapOf, staffScale } from '@/entities/piece'
+import { aroundChords } from '../model/around-chords'
 import { usePlayedSheet, type PlayheadAt, type SheetMusic } from '../model/played-sheet'
 import { sheetMarks } from '../model/sheet-marks'
 import { sheetPlayhead } from '../model/sheet-playhead'
@@ -25,7 +26,12 @@ export function SheetAcross({
   const { score, performance, chordSymbols, loop, washed, weak } = sheet
   const line = useRef<HTMLDivElement>(null)
   const scale = PRINT_SCALE * staffScale(layout)
-  const row = labelRow(chordSymbols && performance.chords.length > 0, scale)
+  const around = aroundChords(layout, scale, {
+    chordSymbols,
+    staves: sheet.staves.length,
+    onPages: false,
+  })
+  const row = labelRow(chordSymbols && performance.chords.length > 0, scale, false, around.inRow)
   return (
     <ScorePaper form="panorama" title={title}>
       <div
@@ -43,7 +49,7 @@ export function SheetAcross({
           muted={sheet.muted}
           staves={sheet.staves}
           labels={sheet.systemNames.first}
-          gap={staffGapOf(layout, chordSymbols) * PANORAMA_STAFF_SPACE}
+          gap={(staffGapOf(layout, chordSymbols) + around.gap) * PANORAMA_STAFF_SPACE}
           labelRow={row}
           labelSize={labelScale(scale)}
           marks={(engraved) => sheetMarks(engraved, 0, { loop, washed, weak })}
@@ -58,6 +64,7 @@ export function SheetAcross({
                 layout={engraved}
                 firstBar={0}
                 labelSize={scale}
+                row={row}
                 playingBar={at && performance.beatGroups[at.current]?.bar}
               />
             </NumbersAcross>

@@ -27,6 +27,7 @@ import {
   type TextPart,
   type TextStyles,
 } from '@piano/music/notation'
+import { CAPO_FRETS } from '@piano/music/arrangement'
 import { Button, Choice, Group, NumberInput, Picker, Row } from '@piano/ui'
 import { KeptField } from './KeptField'
 import { printedChords } from './layout-choices'
@@ -34,22 +35,36 @@ import { useLayoutEdit } from './layout-edit'
 import { LayoutChoices, LayoutMeasures, LayoutSection } from './LayoutSection'
 import { useNamedStaves } from './use-named-staves'
 
+const FRETS = Array.from({ length: CAPO_FRETS.to + 1 }, (_, fret) => fret)
+
+function CapoFields() {
+  const { t } = useTranslation('editor')
+  const { layout, change } = useLayoutEdit()
+  return (
+    <>
+      <Picker
+        label={t('layout.capo')}
+        value={String(layout.capo)}
+        options={FRETS.map((fret) => ({
+          value: String(fret),
+          label: fret === 0 ? t('layout.noCapo') : t('layout.capoFret', { fret }),
+        }))}
+        onChange={(fret) => change({ capo: Number(fret) })}
+      />
+      {layout.capo > 0 ? <LayoutChoices of={['capoPlace']} /> : null}
+    </>
+  )
+}
+
 export function ChordsSection() {
   const { layout } = useLayoutEdit()
   const list = useListFormat()
   return (
     <LayoutSection id="chords" value={list(printedChords(layout.chordPrint))}>
+      <LayoutChoices of={['chordPlace', 'chordDiagrams']} />
+      <CapoFields />
       <LayoutChoices
-        of={[
-          'chordPlace',
-          'chordDiagrams',
-          'chordAlign',
-          'chordRoots',
-          'majorSeventh',
-          'minor',
-          'diminished',
-          'halfDiminished',
-        ]}
+        of={['chordAlign', 'chordRoots', 'majorSeventh', 'minor', 'diminished', 'halfDiminished']}
       />
       <LayoutMeasures of={['chordDistance']} />
     </LayoutSection>

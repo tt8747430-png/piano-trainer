@@ -18,6 +18,7 @@ import {
   type NotationRules,
 } from '@/entities/piece'
 import {
+  CAPO_PLACES,
   DIMINISHEDS,
   HALF_DIMINISHEDS,
   CHORD_ROOTS,
@@ -269,6 +270,14 @@ export function layoutChoices(
       CHORD_DIAGRAMS,
       (each) => t(`layout.chordDiagramChoices.${each}`),
       (chordDiagrams) => change({ chordDiagrams }),
+    ),
+    capoPlace: choice(
+      'field',
+      t('layout.capoPlace'),
+      layout.capoPlace,
+      CAPO_PLACES,
+      (each) => t(`layout.capoPlaceChoices.${each}`),
+      (capoPlace) => change({ capoPlace }),
     ),
     chordAlign: choice(
       'field',

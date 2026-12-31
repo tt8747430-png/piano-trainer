@@ -9,6 +9,8 @@ import {
   type TimedMusic,
 } from '@piano/music/notation'
 import {
+  capoLine,
+  capoRoom,
   DIAGRAM_ROOM,
   rowChords,
   spaceOf,
@@ -18,7 +20,7 @@ import {
   type PrintedChord,
   type ScoreLayout,
 } from '@piano/ui/score'
-import type { DiagramsShown } from './chord-diagrams'
+import type { AroundChords } from './around-chords'
 
 export interface ChordRow {
   readonly room: number
@@ -33,13 +35,15 @@ export function useChordRow(
   {
     room: whole,
     labelSize,
-    diagrams,
-  }: { readonly room: number; readonly labelSize: number; readonly diagrams: DiagramsShown },
+    around: { diagrams, inRow },
+  }: { readonly room: number; readonly labelSize: number; readonly around: AroundChords },
 ): ChordRow | null {
-  const { moves, chordPlace, hiddenMarks } = useScoreLook()
+  const { moves, chordPlace, hiddenMarks, capo } = useScoreLook()
   const scale = useTextScale('chords')
-  const room = diagrams.inRow ? whole - DIAGRAM_ROOM : whole
-  const between = diagrams.above && !diagrams.inRow ? DIAGRAM_ROOM / 2 : 0
+  const room = whole - (inRow.diagrams ? DIAGRAM_ROOM : 0) - (inRow.capo ? capoRoom(labelSize) : 0)
+  const between = diagrams && !inRow.diagrams ? DIAGRAM_ROOM / 2 : 0
+  const over = (size: number) => (capo?.place === 'above' ? capoLine(size) : 0)
+  const under = (size: number) => (capo?.place === 'below' ? capoLine(size) : 0)
   const middle = chordPlace === 'between' ? staffGapMiddle(layout) : null
   const lift = useChordLift(layout, { row: room, size: labelSize, labelled: true })
   const rowLift = ((moveOf(moves, CHORD_ROW_REF, ROW)?.y ?? 0) * spaceOf(layout)) / 2
@@ -47,7 +51,10 @@ export function useChordRow(
   return {
     room,
     printed: rowChords(layout, chords, labelSize * scale, hiddenMarks === 'shown'),
-    topOf: (size) => (middle === null ? -lift(size) - size : middle + between - size / 2) - rowLift,
+    topOf: (size) =>
+      (middle === null
+        ? -lift(size) - size - under(size)
+        : middle + between + (over(size) - under(size) - size) / 2) - rowLift,
     movedBy: (at) => moveOf(moves, chordRef(at), SYMBOL) ?? NO_OFFSET,
   }
 }

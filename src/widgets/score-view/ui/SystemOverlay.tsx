@@ -6,7 +6,7 @@ import type { TimedMusic } from '@piano/music/notation'
 import type { ScoreLayout } from '@piano/ui/score'
 import { AddOnDragShown } from '../model/add-on-drag'
 import { CaretShown } from '../model/caret-shown'
-import type { DiagramsShown } from '../model/chord-diagrams'
+import type { AroundChords } from '../model/around-chords'
 import type { Chosen } from '../model/chosen'
 import { caretBox } from '../model/editor-marks'
 import type { LineCaret } from '../model/line-caret'
@@ -14,6 +14,7 @@ import { SheetCommentsShown } from '../model/sheet-comments'
 import { useSheetGestures } from '../model/sheet-gestures'
 import { barHolding } from '../model/system-bars'
 import { layerOfNote, staffOfLayer, type SystemBars } from '../model/system-music'
+import { useCapoChords } from '../model/use-capo-chords'
 import { useChordRow } from '../model/use-chord-row'
 import { AccidGrips } from './AccidGrips'
 import { ArcGrip } from './ArcGrip'
@@ -45,7 +46,7 @@ export function SystemOverlay({
   chordSymbols,
   headings,
   room,
-  diagrams,
+  around,
   labelSize,
   gap,
   onPages,
@@ -57,7 +58,7 @@ export function SystemOverlay({
   chordSymbols: boolean
   headings: readonly string[]
   room: number
-  diagrams: DiagramsShown
+  around: AroundChords
   labelSize: number
   gap: number
   onPages: boolean
@@ -66,10 +67,11 @@ export function SystemOverlay({
   const comments = use(SheetCommentsShown)
   const addsOnDrag = use(AddOnDragShown)
   const writes = use(CaretShown)
-  const chordRow = useChordRow(layout, chordSymbols ? music.chords : null, {
+  const chords = useCapoChords(music)
+  const chordRow = useChordRow(layout, chordSymbols ? chords : null, {
     room,
     labelSize,
-    diagrams,
+    around,
   })
   const { layer, field } = chosen
   const staff = staffOfLayer(layout.staves, layer)
@@ -113,7 +115,7 @@ export function SystemOverlay({
         chordSymbols={chordSymbols}
         row={room}
         size={labelSize}
-        diagrams={diagrams.above}
+        diagrams={around.diagrams}
         onSectionMove={gestures.onSectionMove}
         onItemMove={gestures.onItemMove}
       />
