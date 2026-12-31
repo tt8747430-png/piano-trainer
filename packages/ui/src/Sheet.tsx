@@ -33,6 +33,7 @@ import { Popover, PopoverContent, PopoverTrigger } from './primitives/popover'
 import { holdTallestUnder } from './hold-tallest'
 import { createSheetDrafts, SheetDraftContext } from './sheet-draft'
 import { useClearsToast } from './use-clears-toast'
+import { BESIDE_PAGE_HOOK } from './lib/dom-hooks'
 import { useOneSidePanel } from './use-one-side-panel'
 import { usePageScroll } from './use-page-scroll'
 import { useSidePanelRoom } from './use-side-panel-room'
@@ -422,6 +423,7 @@ function SheetContent({
       initialFocus={fieldOrSheet}
       style={beside ? floating : foot === undefined ? undefined : { '--sheet-foot': foot }}
       {...(floating ? { 'data-base-ui-swipe-ignore': '' } : {})}
+      {...BESIDE_PAGE_HOOK.when(beside)}
       className={cn(
         beside ? [BESIDE, BESIDE_IN[floating ? 'float' : 'docked']] : BOTTOM_SHEET,
         !beside &&
