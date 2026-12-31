@@ -7,20 +7,22 @@ export const METER_UNITS = [1, 2, 4, 8, 16] as const
 type MeterUnit = (typeof METER_UNITS)[number]
 export const METER_COUNTS: readonly number[] = Array.from({ length: 16 }, (_, at) => at + 1)
 
-export type Meter = `${number}/${MeterUnit}` | `${number}+${string}/${MeterUnit}`
+type EvenMeter = `[3${string}]/8`
+export type Meter = `${number}/${MeterUnit}` | `${number}+${string}/${MeterUnit}` | EvenMeter
 
 export const METERS: readonly Meter[] = METER_UNITS.flatMap((unit) =>
   METER_COUNTS.map((count): Meter => `${count}/${unit}`),
 )
 
 const COUNTED = /^([1-9]\d?(?:\+[1-9]\d?)*)\/(1|2|4|8|16)$/
+const EVEN = /^\[(3(?:\+3)*)\]\/8$/
 
 const countOf = (figures: string): number =>
   figures.split('+').reduce((sum, part) => sum + Number(part), 0)
 
 export const isMeter = (value: unknown): value is Meter => {
   if (typeof value !== 'string') return false
-  const match = COUNTED.exec(value)
+  const match = COUNTED.exec(value) ?? EVEN.exec(value)
   return match !== null && countOf(match[1] ?? '') <= 16
 }
 
@@ -28,6 +30,7 @@ export interface MeterParts {
   readonly count: number
   readonly unit: MeterUnit
   readonly parts?: readonly number[]
+  readonly printsCount?: true
 }
 
 const PARTS = new Map<Meter, MeterParts>()
@@ -37,9 +40,15 @@ export function meterParts(meter: Meter): MeterParts {
   if (kept) return kept
   const unit = METER_UNITS.find((each) => meter.endsWith(`/${each}`))
   if (unit === undefined) throw new RangeError(`${meter} is not a meter`)
-  const figures = meter.slice(0, meter.indexOf('/'))
-  const added = figures.includes('+') ? figures.split('+').map(Number) : null
-  const parts = { count: countOf(figures), unit, ...(added ? { parts: added } : {}) }
+  const even = EVEN.exec(meter)?.[1]
+  const figures = even ?? meter.slice(0, meter.indexOf('/'))
+  const added = even || figures.includes('+') ? figures.split('+').map(Number) : null
+  const parts = {
+    count: countOf(figures),
+    unit,
+    ...(added ? { parts: added } : {}),
+    ...(even ? { printsCount: true as const } : {}),
+  }
   PARTS.set(meter, parts)
   return parts
 }
@@ -58,6 +67,17 @@ export const beatIsDotted = (meter: Meter): boolean => {
   const { count, unit, parts } = meterParts(meter)
   return unit === 8 && count % 3 === 0 && parts === undefined
 }
+
+export const evenMeter = (meter: Meter): Meter =>
+  beatIsDotted(meter) ? `[3${'+3'.repeat(meterParts(meter).count / 3 - 1)}]/8` : meter
+
+export const plainMeter = (meter: Meter): Meter => {
+  const { count, unit, printsCount } = meterParts(meter)
+  return printsCount ? `${count}/${unit}` : meter
+}
+
+export const metersInOneBeat = (meters: readonly Meter[]): ((meter: Meter) => Meter) =>
+  meters.every((meter) => beatIsDotted(plainMeter(meter))) ? plainMeter : evenMeter
 
 const isCompound = (meter: Meter): boolean => {
   const { count, unit, parts } = meterParts(meter)
@@ -316,6 +336,7 @@ export interface TimeSignature {
   readonly count: number
   readonly unit: 1 | 2 | 4 | 8 | 16 | 32 | 64
   readonly parts?: readonly number[]
+  readonly printsCount?: true
   readonly grouping?: readonly number[]
 }
 
@@ -341,11 +362,14 @@ export function timeSignature(
   return { count: (thirtySeconds * unit) / 32, unit }
 }
 
-export const timeSignatureText = ({ count, unit, parts }: TimeSignature): string =>
-  `${parts ? parts.join('+') : count}/${unit}`
+export const meterFigures = ({ count, parts, printsCount }: TimeSignature): string =>
+  parts && !printsCount ? parts.join('+') : `${count}`
+
+export const timeSignatureText = (time: TimeSignature): string =>
+  `${meterFigures(time)}/${time.unit}`
 
 export const sameTime = (a: TimeSignature, b: TimeSignature): boolean =>
-  timeSignatureText(a) === timeSignatureText(b)
+  timeSignatureText(a) === timeSignatureText(b) && a.printsCount === b.printsCount
 
 export type MeterSymbol = 'common' | 'cut'
 

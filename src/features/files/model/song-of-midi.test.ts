@@ -331,7 +331,7 @@ describe('a MIDI import', () => {
     expect(bars.slice(0, 3).map((bar) => quarters(bar.ticks))).toEqual([6, 6.75, 6])
   })
 
-  it('keeps a change from simple to compound time, each bar timed in its own beat', () => {
+  it('keeps a change from simple to compound time, every eighth as long as before', () => {
     const { leftOut, draft, played } = imported([
       track(
         'Melody',
@@ -350,19 +350,18 @@ describe('a MIDI import', () => {
       ),
     ])
 
-    const compoundQuarter = (QUARTER * 2) / 3
     expect(leftOut).toEqual({})
     expect(draft.meter).toBe('3/4')
     expect(draft.sections.map((section) => section.systems[0]?.[0]?.meterChange?.meter)).toEqual([
       undefined,
-      '6/8',
+      '[3+3]/8',
     ])
     expect(draft.sections.map((section) => section.systems.flat().length)).toEqual([2, 1])
     expect(played).toEqual([
       [72, 0, QUARTER],
       [74, 5 * QUARTER, QUARTER],
-      [76, 6 * QUARTER, compoundQuarter / 2],
-      [77, 6 * QUARTER + 1.5 * compoundQuarter, 1.5 * compoundQuarter],
+      [76, 6 * QUARTER, QUARTER / 2],
+      [77, 7.5 * QUARTER, 1.5 * QUARTER],
     ])
   })
 
@@ -453,15 +452,15 @@ describe('a MIDI import', () => {
     ])
 
     expect(leftOut).toEqual({})
-    expect(draft.meter).toBe('3/8')
+    expect(draft.meter).toBe('[3]/8')
     expect(draft.sections.map((section) => section.systems[0]?.[0]?.meterChange?.meter)).toEqual([
       undefined,
       '3/4',
     ])
     expect(played).toEqual([
-      [67, 0, QUARTER],
-      [72, QUARTER, QUARTER],
-      [74, 2 * QUARTER, 2 * QUARTER],
+      [67, 0, 1.5 * QUARTER],
+      [72, 1.5 * QUARTER, QUARTER],
+      [74, 2.5 * QUARTER, 2 * QUARTER],
     ])
   })
 

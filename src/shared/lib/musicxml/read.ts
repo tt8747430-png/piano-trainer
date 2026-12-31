@@ -20,6 +20,7 @@ import {
   endingOfNumbers,
   endingTextOf,
   beatIsDotted,
+  metersInOneBeat,
   onThePiano,
   isTempoUnit,
   JUMPS,
@@ -722,7 +723,16 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     .map((attributes) => childOf(attributes, 'time'))
     .find((time) => time !== undefined)
   const timeHidden = firstTime !== undefined && childOf(firstTime, 'senza-misura') !== undefined
-  const firstMeter = firstTime && meterOfTime(firstTime)
+  const inBeat = metersInOneBeat(
+    (rawParts[0]?.measures ?? [])
+      .flatMap((measure) => childrenOf(measure, 'attributes'))
+      .flatMap((attributes) => {
+        const time = childOf(attributes, 'time')
+        const written = time && meterOfTime(time)
+        return written ? [written] : []
+      }),
+  )
+  const firstMeter = firstTime && meterIn(firstTime, inBeat)
   if (firstTime && !firstMeter && !timeHidden) leave('timeSignatures')
   const meter: Meter = firstMeter ?? '4/4'
   const meterAt: Meter[] = []
@@ -732,13 +742,11 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
       const time = childrenOf(measure, 'attributes')
         .map((attributes) => childOf(attributes, 'time'))
         .find(Boolean)
-      now = (time && meterOfTime(time)) ?? now
+      now = (time && meterIn(time, inBeat)) ?? now
       meterAt[index] = now
     })
   }
-  const quarterIn = (index: number) =>
-    beatIsDotted(meterAt[index] ?? meter) ? (2 * TICKS_PER_BEAT) / 3 : TICKS_PER_BEAT
-  let quarter = quarterIn(0)
+  const quarter = beatIsDotted(meter) ? (2 * TICKS_PER_BEAT) / 3 : TICKS_PER_BEAT
   const timeSymbol = firstTime !== undefined && symbolOfTime(firstTime, meter) !== undefined
   const grouping = firstTime && groupingOfTime(firstTime)
 
@@ -820,7 +828,6 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   for (const part of rawParts) {
     const divisions = { value: 1 }
     part.measures.forEach((measure, index) => {
-      quarter = quarterIn(index)
       const length = measureTicks(measure, divisions)
       if (length > MOST_QUARTERS_OF_A_BAR * quarter)
         throw new XmlError('A bar is too long to be one')
@@ -831,7 +838,6 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   {
     let tick = 0
     rawParts[0]?.measures.forEach((_, index) => {
-      quarter = quarterIn(index)
       if (!lengths[index])
         lengths[index] = Math.round(barQuarters(meterAt[index] ?? meter) * quarter)
       starts[index] = tick
@@ -910,7 +916,6 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     let lastStruck: Building | undefined
     raw.measures.forEach((measure, index) => {
       const start = starts[index] ?? 0
-      quarter = quarterIn(index)
       let at = 0
       const bar = barAt(index)
       awaiting.length = 0
@@ -955,8 +960,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             }
             const time = childOf(child, 'time')
             if (time && p === 0 && index > 0) {
-              const changed = meterOfTime(time)
-              const before = meterAt[index - 1] ?? meter
+              const changed = meterIn(time, inBeat)
               if (childOf(time, 'senza-misura')) bar.timeHidden = true
               else if (!changed) leave('timeSignatures')
               else {
@@ -965,9 +969,6 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
                 const symbol = symbolOfTime(time, changed)
                 if (grouped) bar.grouping = grouped
                 if (symbol) bar.symbol = symbol
-                const beats = current && tempoOf(current, changed).tempo
-                if (beats && beatIsDotted(changed) !== beatIsDotted(before))
-                  bar.tempoChanges = withTempoChange(bar.tempoChanges, { tempo: Math.round(beats) })
               }
             }
             for (const clefElement of childrenOf(child, 'clef')) {
@@ -1532,6 +1533,11 @@ function tempoOf(
 function barQuarters(meter: Meter): number {
   const { count, unit } = meterParts(meter)
   return (count * 4) / unit
+}
+
+function meterIn(time: XmlElement, inBeat: (meter: Meter) => Meter): Meter | undefined {
+  const meter = meterOfTime(time)
+  return meter && inBeat(meter)
 }
 
 function meterOfTime(time: XmlElement): Meter | undefined {

@@ -39,9 +39,9 @@ function groupingOf(text: string, meter: Meter): readonly number[] | null {
 }
 
 export function isGrouping(grouping: readonly number[], meter: Meter): boolean {
-  const { count, parts } = meterParts(meter)
+  const { count, parts, printsCount } = meterParts(meter)
   return (
-    parts === undefined &&
+    (parts === undefined || printsCount === true) &&
     grouping.length > 1 &&
     grouping.every((each) => Number.isInteger(each) && each > 0) &&
     grouping.reduce((sum, each) => sum + each, 0) === count

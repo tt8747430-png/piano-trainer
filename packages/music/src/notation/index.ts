@@ -126,7 +126,14 @@ export {
   type BeamSlant,
   type SlurCurvature,
 } from './beams'
-export { beatGrid, snapRange, writtenBar, type BeatMark, type WrittenBar } from './beats'
+export {
+  beatGrid,
+  meterOfTime,
+  snapRange,
+  writtenBar,
+  type BeatMark,
+  type WrittenBar,
+} from './beats'
 export { noteIds } from './note-ids'
 export { annotate, type ScoreAnnotation } from './annotate'
 export { PIANO_RANGE, reachOf, type NoteRange, type NoteRanges } from './note-range'

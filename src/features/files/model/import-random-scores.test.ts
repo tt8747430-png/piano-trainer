@@ -150,7 +150,6 @@ const scoreXml = (bars: readonly Bar[], fifths: number, staves: 1 | 2) => {
 }
 
 const compound = ([beats, unit]: Time) => unit === 8 && beats % 3 === 0
-const appTicks = (time: Time, ticks: number) => ticks * (compound(time) ? (TICK * 2) / 3 : TICK)
 
 interface Placed {
   readonly at: number
@@ -159,18 +158,19 @@ interface Placed {
 }
 
 const linesOf = (bars: readonly Bar[]) => {
+  const tick = bars.every((bar) => compound(bar.time)) ? (TICK * 2) / 3 : TICK
   const lines = new Map<number, Placed[]>()
   let at = 0
   for (const bar of bars) {
     for (const voice of bar.voices) {
       let t = at
       for (const note of voice.notes) {
-        const length = appTicks(bar.time, note.length.ticks)
+        const length = note.length.ticks * tick
         lines.set(voice.voice, [...(lines.get(voice.voice) ?? []), { at: t, length, note }])
         t += length
       }
     }
-    at += appTicks(bar.time, bar.ticks)
+    at += bar.ticks * tick
   }
   return [...lines.values()]
 }

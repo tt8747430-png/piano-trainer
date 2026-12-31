@@ -1,6 +1,7 @@
 import {
   additiveMeter,
   beatIsDotted,
+  evenMeter,
   beatsBefore,
   beatsPerBar,
   beatsToTicks,
@@ -38,8 +39,12 @@ export interface PlacedBar extends BarInTime {
   readonly startTick: Tick
 }
 
+const evenOf = (meter: Meter | undefined) => meter && evenMeter(meter)
+
 export const meterOfTime = (time: TimeSignature): Meter | undefined =>
-  (time.parts && additiveMeter(time.parts, time.unit)) ?? meterOf(time.count, time.unit)
+  time.printsCount
+    ? evenOf(meterOf(time.count, time.unit))
+    : ((time.parts && additiveMeter(time.parts, time.unit)) ?? meterOf(time.count, time.unit))
 
 export const lengthOf = ({ start, end }: Beat): Tick => end - start
 

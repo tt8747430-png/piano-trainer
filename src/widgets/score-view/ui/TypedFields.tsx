@@ -20,6 +20,7 @@ import {
   tempoTermOf,
   tempoTermWritten,
   typedTempoSaid,
+  plainMeter,
   typedTimeSaid,
 } from '@piano/music'
 import {
@@ -200,7 +201,7 @@ export function TimeField({ anchor }: { anchor: HTMLElement | null }) {
     const meter = bar ? meterAt(draft, bar.start) : draft.meter
     const first = barsOf(draft)[0]?.bar.ticks ?? barTicks(draft.meter)
     const pickup = song && first < barTicks(draft.meter) ? first / beatTicks(draft.meter) : 0
-    return typedTimeSaid(meter, pickup)
+    return typedTimeSaid(plainMeter(meter), pickup)
   })
   const write = (text: string) => {
     if (text.trim() === shown) return true

@@ -11,7 +11,7 @@ import {
   C_MAJOR,
   letterIndex,
   transposedKey,
-  additiveMeter,
+  meterFigures,
   meterOf,
   meterSymbol,
   parseChordSymbol,
@@ -94,6 +94,7 @@ import {
   textSegments,
   type StyleLayers,
   type TextLook,
+  meterOfTime,
   timeHiddenFrom,
   crossedStaff,
   type PedalLook,
@@ -985,7 +986,7 @@ class PartWriter {
         : null
     const figures = time.grouping
       ? time.grouping.flatMap((beats) => [text('beats', beats), text('beat-type', time.unit)])
-      : [text('beats', time.parts?.join('+') ?? time.count), text('beat-type', time.unit)]
+      : [text('beats', meterFigures(time)), text('beat-type', time.unit)]
     const timeHidden = this.hiddenTimes[index] === true
     const hides = timeHidden && (!before || this.hiddenTimes[index - 1] !== true)
     const timeXml = timeHidden
@@ -1048,10 +1049,7 @@ class PartWriter {
   }
 
   private tempoChange(change: TempoChange, time: TimeSignature): string {
-    const meter =
-      (time.parts && additiveMeter(time.parts, time.unit)) ??
-      meterOf(time.count, time.unit) ??
-      this.score.meter
+    const meter = meterOfTime(time) ?? this.score.meter
     const unit = change.unit ?? beatUnit(meter)
     const beats = tempoOfMark(change.tempo, unit, meter)
     const said = change.text ?? (change.word && (tempoTermOf(change.word)?.text ?? change.word))

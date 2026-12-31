@@ -44,7 +44,7 @@ export {
   notesOf,
   startNear,
 } from './model/notes'
-export { meterBar } from './model/meters'
+export { takesMeter } from './model/meters'
 export { tempoChangeAt } from './model/bar-changes'
 export { createEditorStore, type EditorStore } from './model/store'
 export { stillEditor } from './model/still-editor'

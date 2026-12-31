@@ -11,7 +11,7 @@ import {
   usePieces,
   type Entry,
 } from '@/entities/piece'
-import { keyShown } from '@piano/music'
+import { keyShown, plainMeter } from '@piano/music'
 import { ScaleLink } from './PieceAbout'
 
 export function PieceFacts({ entry }: { entry: Entry }) {
@@ -30,7 +30,7 @@ export function PieceFacts({ entry }: { entry: Entry }) {
         </dd>
         <dd aria-hidden>·</dd>
         <dt className="sr-only">{t('timeSignature')}</dt>
-        <dd className="font-medium text-foreground tabular-nums">{entry.meter}</dd>
+        <dd className="font-medium text-foreground tabular-nums">{plainMeter(entry.meter)}</dd>
         {entry.kind === 'listing' ? null : (
           <>
             <dd aria-hidden>·</dd>

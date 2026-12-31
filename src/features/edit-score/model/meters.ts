@@ -3,6 +3,7 @@ import {
   beatUnit,
   eighthTicks,
   beatIsDotted,
+  metersInOneBeat,
   meterSymbol,
   TICKS_PER_BEAT,
   type Meter,
@@ -28,11 +29,15 @@ import { keptTempo, withTempo } from './settings'
 
 const sameKind = (a: Meter, b: Meter): boolean => beatIsDotted(a) === beatIsDotted(b)
 
-export function meterBar(draft: Draft, bar: number, meter: Meter): 'otherKind' | 'between' | null {
-  if (sameKind(meter, draft.meter)) return null
-  if (bar > 0) return 'otherKind'
-  return rescaled(draft, meter) ? null : 'between'
+function inBeatOfSong(draft: Draft, at: number, meter: Meter): (each: Meter) => Meter {
+  const written = barsOf(draft).flatMap(({ bar, index }) =>
+    index !== at && bar.meterChange ? [bar.meterChange.meter] : [],
+  )
+  return metersInOneBeat([...(at === 0 ? [] : [draft.meter]), ...written, meter])
 }
+
+export const takesMeter = (draft: Draft, bar: number, meter: Meter): boolean =>
+  rescaled(draft, inBeatOfSong(draft, bar, meter)(bar === 0 ? meter : draft.meter)) !== null
 
 const kindFactor = (from: Meter, to: Meter): number =>
   sameKind(from, to) ? 1 : beatIsDotted(to) ? 2 / 3 : 3 / 2
@@ -174,13 +179,15 @@ function setMeter(draft: Draft, meter: Meter): Draft {
   const scaled = rescaled(draft, meter)
   if (!scaled) return draft
   const { grouping: _grouping, ...rest } = scaled
+  const inBeat = metersInOneBeat([meter])
   const next = barsOf(scaled).find(({ bar }) => bar.meterChange)
-  const marked = withBarMarks({ ...rest, meter }, (bar, index) =>
-    !sameKind(draft.meter, meter) ||
-    (index === next?.index && sameChange(bar.meterChange, { meter }))
+  const marked = withBarMarks({ ...rest, meter }, (bar, index) => {
+    if (!bar.meterChange) return bar
+    const meterChange = { ...bar.meterChange, meter: inBeat(bar.meterChange.meter) }
+    return index === next?.index && sameChange(meterChange, { meter })
       ? withoutMeterChange(bar)
-      : bar,
-  )
+      : { ...bar, meterChange }
+  })
   return inNewBars(draft, marked, was)
 }
 
@@ -208,7 +215,7 @@ const inForceChange = (draft: Draft, index: number): MeterChange => {
 }
 
 function setBarTime(draft: Draft, index: number, change: MeterChange): Draft {
-  if (index < 1 || !barsOf(draft)[index] || !sameKind(change.meter, draft.meter)) return draft
+  if (index < 1 || !barsOf(draft)[index]) return draft
   const was = wholeBars(draft)
   const before = inForceChange(draft, index - 1)
   const next = barsOf(draft).find(({ bar, index: at }) => at > index && bar.meterChange)
@@ -250,9 +257,16 @@ function songTime(draft: Draft, choice: TimeChoice): Draft {
   return next
 }
 
-export function setTime(draft: Draft, bar: number, choice: TimeChoice): Draft {
-  if (meterBar(draft, bar, choice.meter)) return draft
-  if (bar === 0) return songTime(draft, choice)
+const inForceTime = ({ grouping }: Draft): Pick<TimeChoice, 'grouping'> =>
+  grouping ? { grouping } : {}
+
+export function setTime(song: Draft, bar: number, asked: TimeChoice): Draft {
+  if (!takesMeter(song, bar, asked.meter)) return song
+  const inBeat = inBeatOfSong(song, bar, asked.meter)
+  const choice = { ...asked, meter: inBeat(asked.meter) }
+  if (bar === 0) return songTime(song, choice)
+  const meter = inBeat(song.meter)
+  const draft = meter === song.meter ? song : songTime(song, { ...inForceTime(song), meter })
   const was = inForceChange(draft, bar)
   const grouping = choice.grouping === undefined ? was.grouping : choice.grouping
   const symbol = meterSymbol(choice.meter)

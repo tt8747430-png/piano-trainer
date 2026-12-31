@@ -14,6 +14,7 @@ import {
   barTicks,
   harmonyIn,
   beatIsDotted,
+  metersInOneBeat,
   inferMinor,
   keyOfNotes,
   keysOverTime,
@@ -152,13 +153,21 @@ export function songOfMidi(
   const lastOff = Math.max(...played.flatMap((part) => part.notes.map((n) => n.off)))
   const completed = upbeat !== undefined && completesUpbeat(file, upbeat, lastOff)
   const [time, ...times] = file.times.slice(upbeat ? 1 : 0, completed ? -1 : undefined)
-  const meter = (time && meterOf(time.count, time.unit)) ?? '4/4'
+  const inBeat = metersInOneBeat(
+    [time, ...times].flatMap((each) => (each && meterOf(each.count, each.unit)) ?? []),
+  )
+  const meter = inBeat((time && meterOf(time.count, time.unit)) ?? '4/4')
   if (time && !meterOf(time.count, time.unit)) leave('timeSignatures')
   const [first, ...tempos] = file.tempos
   const quarters = first?.quarters ?? MIDI_TEMPO
   const perBeat = beatIsDotted(meter) ? 1.5 : 1
   const beats = quarters / perBeat
-  const { sections: opened, last, unread, placeOf } = barMap(times, file.division, meter, upbeat)
+  const {
+    sections: opened,
+    last,
+    unread,
+    placeOf,
+  } = barMap(times, file.division, meter, inBeat, upbeat)
   leave('timeSignatures', unread)
   const tickOf = (fileTick: number): Tick => placeOf(fileTick / file.division)
   const place = (tick: Tick): Tick => placeOf((tick / TICKS_PER_BEAT) * perBeat)
@@ -199,10 +208,6 @@ export function songOfMidi(
     upbeat && Math.round(upbeat * ticksPerQuarter(meter)),
   )
   const length = sections.reduce((sum, section) => sum + sectionTicks(section), 0)
-  const meterAt = (tick: Tick): Meter =>
-    tick >= last.tick
-      ? last.meter
-      : (meterSpans(sections).find((span) => tick < span.end)?.meter ?? meter)
   const barStarts: Tick[] = []
   sections.reduce((tick, section) => {
     for (let bar = 0; bar < section.bars; bar += 1) barStarts.push(tick + ticksBefore(section, bar))
@@ -279,7 +284,7 @@ export function songOfMidi(
     if (Math.abs(change.quarters - heard) <= 0.5) continue
     heard = change.quarters
     const at = tickOf(change.tick)
-    const mark = Math.round(change.quarters / (beatIsDotted(meterAt(at)) ? 1.5 : 1))
+    const mark = Math.round(change.quarters / perBeat)
     const bar = barStarts.findLastIndex((start) => start <= at)
     const into = at - (barStarts[bar] ?? 0)
     if (at > 0 && bar >= 0 && mark >= MARK_TEMPO.min && mark <= MARK_TEMPO.max) {
@@ -419,6 +424,7 @@ function barMap(
   times: readonly { readonly tick: number; readonly count: number; readonly unit: number }[],
   division: number,
   meter: Meter,
+  inBeat: (meter: Meter) => Meter,
   upbeat = 0,
 ): {
   sections: Section[]
@@ -432,7 +438,8 @@ function barMap(
   ]
   let unread = 0
   for (const time of times) {
-    const next = meterOf(time.count, time.unit)
+    const written = meterOf(time.count, time.unit)
+    const next = written && inBeat(written)
     const from = starts[starts.length - 1]
     if (!from) continue
     const quarters = (time.count * 4) / time.unit
@@ -467,18 +474,6 @@ function barMap(
   }
   return { sections, last: starts.at(-1) ?? { quarter: 0, tick: 0, meter }, unread, placeOf }
 }
-
-const meterSpans = (sections: readonly Section[]) =>
-  sections.reduce<{ meter: Meter; end: Tick }[]>(
-    (spans, section) => [
-      ...spans,
-      {
-        meter: section.meter,
-        end: (spans.at(-1)?.end ?? 0) + sectionTicks(section),
-      },
-    ],
-    [],
-  )
 
 function pedalOf(
   parts: readonly MidiPart[],

@@ -1,4 +1,4 @@
-import type { Tick } from '@piano/music'
+import { plainMeter, type Tick } from '@piano/music'
 import type { Performance } from '@piano/music/arrangement'
 import { LAPTOP, useKeyName, useMediaQuery } from '@piano/ui/lib'
 import { useMemo, useState } from 'react'
@@ -64,7 +64,7 @@ function ReadSong({ song }: { song: SharedSong }) {
     <div className="flex min-w-0 flex-col gap-4">
       <div className="flex min-h-11 items-center justify-between gap-3">
         <span className="text-sm text-muted-foreground tabular-nums">
-          {keyName(pieceKey(piece))} · {piece.meter} · {tempo}
+          {keyName(pieceKey(piece))} · {plainMeter(piece.meter)} · {tempo}
         </span>
         <PlayButton
           playing={playing}

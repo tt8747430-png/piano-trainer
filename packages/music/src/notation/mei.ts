@@ -37,6 +37,7 @@ import {
   type TempoChange,
   type TimeSignature,
   sameTime,
+  meterParts,
   timeSignatureText,
   beatUnit,
   CLEF_FORMS,
@@ -513,7 +514,7 @@ const meterAttrs = (
   score: Pick<Score, 'meter' | 'timeSymbol'>,
   change?: MeterChange,
 ) => {
-  const [count = '', unit = ''] = (time ? timeSignatureText(time) : score.meter).split('/')
+  const [count = '', unit = ''] = timeSignatureText(time ?? meterParts(score.meter)).split('/')
   const meter = time ? meterOfTime(time) : score.meter
   const symbol = change ? change.symbol : score.timeSymbol && meter ? meterSymbol(meter) : null
   return `meter.count="${count}" meter.unit="${unit}"${symbol ? ` meter.sym="${symbol}"` : ''}`

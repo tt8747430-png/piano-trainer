@@ -1,12 +1,12 @@
 import { MusicPicker, type WrittenTime } from '@piano/ui/music'
 import {
-  meterBar,
+  takesMeter,
   useEditorState,
   useScoreEditorContext,
   useSignatureFrom,
 } from '@/features/edit-score'
 import { barMeter, barsOf, forcesOf } from '@/entities/piece'
-import { barTicks, meterParts, meterSymbol, type Meter, type Tick } from '@piano/music'
+import { barTicks, meterParts, meterSymbol, plainMeter, type Meter, type Tick } from '@piano/music'
 
 const unitTicks = (meter: Meter): Tick => barTicks(meter) / meterParts(meter).count
 
@@ -27,13 +27,13 @@ function useTimeAt() {
   const symbolShown = marked ? marked.symbol !== undefined : draft.timeSymbol === true
   const grouping = forcesOf(draft)[from]?.grouping
   const written: WrittenTime = {
-    meter,
+    meter: plainMeter(meter),
     symbol: meterSymbol(meter) !== null && symbolShown,
     ...(grouping ? { grouping } : {}),
     ...(song ? { pickup: pickupBeats(first, draft.meter) } : {}),
     hidden: marked ? marked.hidden === true : draft.timeHidden === true,
   }
-  const barred = (each: Meter) => each !== meter && meterBar(draft, from, each) !== null
+  const barred = (each: Meter) => each !== plainMeter(meter) && !takesMeter(draft, from, each)
   const write = (time: WrittenTime) => {
     const pickup = Math.min(time.pickup ?? 0, meterParts(time.meter).count - 1)
     actions.dispatch({

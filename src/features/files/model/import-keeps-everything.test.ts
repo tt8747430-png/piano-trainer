@@ -263,7 +263,7 @@ describe('an import keeps everything', () => {
     ])
   })
 
-  it('keeps a time that changes between simple and compound, each bar on its own beat', async () => {
+  it('keeps a time that changes between simple and compound, every eighth as long as before', async () => {
     const BEAT = QUARTER
     const dottedHalf: Note = { pitch: 'G4', length: 'half', dot: true }
     const bars: Bar[] = [
@@ -291,12 +291,12 @@ describe('an import keeps everything', () => {
       [72, 0, BEAT],
       [74, BEAT, BEAT],
       [76, 2 * BEAT, 2 * BEAT],
-      [77, 4 * BEAT, BEAT / 3],
-      [76, 4 * BEAT + BEAT / 3, BEAT / 3],
-      [74, 4 * BEAT + (2 * BEAT) / 3, BEAT / 3],
-      [72, 5 * BEAT, BEAT],
-      [67, 6 * BEAT, 2 * BEAT],
-      [72, 8 * BEAT, 4 * BEAT],
+      [77, 4 * BEAT, BEAT / 2],
+      [76, 4.5 * BEAT, BEAT / 2],
+      [74, 5 * BEAT, BEAT / 2],
+      [72, 5.5 * BEAT, 1.5 * BEAT],
+      [67, 7 * BEAT, 3 * BEAT],
+      [72, 10 * BEAT, 4 * BEAT],
     ])
   })
 
