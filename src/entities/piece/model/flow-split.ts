@@ -3,9 +3,12 @@ import {
   numberFromPickup,
   rehearsalPlaces,
   spanAt,
+  voiceOf,
   type RehearsalMark,
   type Tick,
 } from '@piano/music'
+import { staffPlace } from '@piano/music/notation'
+import { isHandLayer } from './layers'
 import {
   readDraft,
   spanOf,
@@ -14,6 +17,7 @@ import {
   type DraftBar,
   type DraftNote,
   type DraftSection,
+  type DraftSpan,
 } from './draft'
 import type { PieceMusic } from './music'
 import { barsOf, forcesOf, startsOnPickup } from './timeline'
@@ -37,6 +41,34 @@ const notesIn = (notes: readonly DraftNote[], window: Window): DraftNote[] =>
     const { finger: _finger, marks: _marks, lyrics: _lyrics, courtesy: _courtesy, ...held } = note
     return [{ ...held, startTick: 0, durationTicks: end - window.start }]
   })
+
+const layerNotes = ({ hands, ossia, staves }: Draft, { layer, ossia: above }: DraftSpan) =>
+  isHandLayer(layer)
+    ? ((above ? ossia?.[layer] : hands[layer]) ?? [])
+    : (staves[staffPlace(layer)]?.notes ?? [])
+
+function endIn(draft: Draft, span: DraftSpan, { end }: Window): Tick | undefined {
+  if (span.to < end) return span.to
+  if (span.kind === 'hairpin') return end
+  if (span.kind !== 'slur') return undefined
+  const starts = layerNotes(draft, span)
+    .filter((note) => voiceOf(note) === voiceOf(span))
+    .map((note) => note.startTick)
+    .filter((tick) => tick > span.from && tick < end)
+  return starts.length > 0 ? Math.max(...starts) : undefined
+}
+
+function spanIn(draft: Draft, span: DraftSpan, window: Window): DraftSpan[] {
+  const to = within(span.from, window) ? endIn(draft, span, window) : undefined
+  if (to === undefined) return []
+  return [
+    {
+      ...spanAt(spanOf(span), span.from - window.start, to - window.start),
+      layer: span.layer,
+      ...(span.ossia ? { ossia: true } : {}),
+    },
+  ]
+}
 
 function sectionsIn(draft: Draft, from: number, to: number): DraftSection[] {
   let index = 0
@@ -144,17 +176,7 @@ function cut(draft: Draft, window: Window, sections: DraftSection[]): Draft {
     staves: draft.staves.map((staff) => ({ ...staff, notes: notesIn(staff.notes, window) })),
     hands: { rh: notesIn(draft.hands.rh, window), lh: notesIn(draft.hands.lh, window) },
     ...(ossia ? { ossia } : {}),
-    spans: draft.spans
-      .filter((span) => within(span.from, window))
-      .map((span) => ({
-        ...spanAt(
-          spanOf(span),
-          span.from - window.start,
-          Math.min(span.to, window.end) - window.start,
-        ),
-        layer: span.layer,
-        ...(span.ossia ? { ossia: true } : {}),
-      })),
+    spans: draft.spans.flatMap((span) => spanIn(draft, span, window)),
     rests: draft.rests
       .filter((rest) => within(rest.startTick, window))
       .map((rest) => ({ ...rest, startTick: rest.startTick - window.start })),

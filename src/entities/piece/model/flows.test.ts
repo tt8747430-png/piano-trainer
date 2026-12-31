@@ -129,3 +129,25 @@ describe('who plays in a movement', () => {
     expect(flowOf(setFlowPlayers(one, flowOf(one).id, [])).players).toBeUndefined()
   })
 })
+
+it.each([
+  ['a slur', 'slur', { bar: 2, beat: '0' }, { bar: 2, beat: '2' }],
+  ['a slur from the last note', 'slur', { bar: 2, beat: '2' }, undefined],
+  ['a tie', 'tie', { bar: 2, beat: '2' }, undefined],
+] as const)('ends %s on a note of its own movement when it is split', (_name, kind, from, to) => {
+  const song: PieceMusic = {
+    key: 'C',
+    meter: '4/4',
+    tempo: 80,
+    pattern: 'r1',
+    lines: ['{verse} C C C C'],
+    staves: [
+      {
+        notes: 'C5/4 | D5/2 G5/2 | G5/2 E5/2 | A5/4',
+        spans: [{ kind, from, to: { bar: 3, beat: '0' } }],
+      },
+    ],
+  }
+  const [first] = songFlows(splitFlow(song, 2))
+  expect(first?.music.staves?.[0]?.spans).toEqual(to && [{ kind, from, to }])
+})
