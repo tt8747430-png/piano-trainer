@@ -20,7 +20,6 @@ export function SongLibraryTable({
   const { t } = useTranslation(['songs', 'common'])
   const { view, select } = page
   const firstRows = useFirstRows()
-  const songs = view.groups.flatMap((group) => group.entries)
   return (
     <div className="flex flex-col gap-6">
       {noPlaylists || view.playlists.length === 0 ? null : select.on ? (
@@ -28,10 +27,10 @@ export function SongLibraryTable({
       ) : (
         <LibraryBrowse page={page} morePlaylists={null} playlistsOnly />
       )}
-      {songs.length > 0 ? (
+      {view.songs.length > 0 ? (
         <SongTable
           label={t('table.songs')}
-          entries={firstRows(songs)}
+          entries={firstRows(view.songs)}
           actionsOf={(entry) => songActions(entry, page, t)}
           select={
             select.on

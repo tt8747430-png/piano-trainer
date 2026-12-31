@@ -223,6 +223,8 @@
     "none": "Choose songs",
     "add_one": "Add {{count}} song",
     "add_other": "Add {{count}} songs",
+    "move_one": "Move {{count}} song here",
+    "move_other": "Move {{count}} songs here",
     "now": "Now in “{{place}}”",
     "allHere": "All your songs are already here."
   },

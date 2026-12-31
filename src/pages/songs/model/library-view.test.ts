@@ -53,8 +53,6 @@ const LOOKUPS: ViewLookups = {
   learned: new Set(),
   playedOf: () => null,
   compare,
-  home: 'Songs',
-  allSongs: 'Songs',
   addedOf: () => null,
   detailWords: () => [],
   keyName: (key) => NAMES[key] ?? key,
@@ -65,15 +63,13 @@ const view = (
   place: string | null = null,
   options: { favouritesOnly?: boolean } = {},
 ) => libraryView(LAYOUT, place, filter, 'title', 'ascending', LOOKUPS, { tree: true, ...options })
-const ids = (shown: ReturnType<typeof view>) =>
-  shown.groups.flatMap((group) => group.entries.map((entry) => entry.id))
+const ids = (shown: ReturnType<typeof view>) => shown.songs.map((entry) => entry.id)
 
 describe('libraryView by key', () => {
   it('keeps only the songs in the chosen key', () => {
     const shown = view({ ...NO_FILTER, key: 'C' })
     expect(ids(shown)).toEqual(['let-it-be', 'my-first-song', 'twinkle'])
     expect(shown.filtering).toBe(true)
-    expect(shown.shown).toBe(3)
   })
 
   it('keeps songs without a key only when no key is chosen', () => {
@@ -113,6 +109,22 @@ describe('libraryView by key', () => {
   it('combines the key with the search', () => {
     expect(ids(view({ q: 'twin', key: 'C' }))).toEqual(['twinkle'])
     expect(ids(view({ q: 'twin', key: 'G' }))).toEqual([])
+  })
+})
+
+describe('libraryView by search', () => {
+  it('lists what it finds in one order, whichever playlist holds it', () => {
+    const shown = libraryView(
+      LAYOUT,
+      null,
+      { ...NO_FILTER, q: 'le' },
+      'title',
+      'ascending',
+      LOOKUPS,
+      { everySong: true },
+    )
+    expect(ids(shown)).toEqual(['jingle-bells', 'let-it-be', 'twinkle'])
+    expect(shown.whole).toBe(false)
   })
 })
 

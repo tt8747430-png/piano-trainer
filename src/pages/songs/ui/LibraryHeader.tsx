@@ -45,7 +45,7 @@ export function LibraryHeader({
   const leavePlaylist = useLeavePlaylist()
   const shareOf = usePlaylistShare()
   const [sharing, setSharing] = useState(false)
-  const chooses = page.view.shown > 0 || page.view.playlists.length > 0
+  const chooses = page.view.songs.length > 0 || page.view.playlists.length > 0
   const noneFound = page.view.filtering && !chooses ? t('select.noneFound') : undefined
   const selectButton = select.on ? (
     <Button tone="outline" onClick={select.exit}>

@@ -10,7 +10,7 @@ import { useSongStatus } from './use-song-status'
 
 const SONG_SHOWS = { key: true, chords: false, progress: false } as const
 
-function useSongFace(entry: Entry): RowFaceProps & { title: string } {
+function useSongFace(entry: Entry, place: string | undefined): RowFaceProps & { title: string } {
   const { face } = useEntryFace(entry, SONG_SHOWS)
   const status = useSongStatus(entry)
   return {
@@ -24,30 +24,38 @@ function useSongFace(entry: Entry): RowFaceProps & { title: string } {
           data-slot="row-status"
           className="mt-1 block truncate text-sm leading-tight text-muted-foreground tabular-nums"
         >
-          {status}
+          {place ? `${status} · ${place}` : status}
         </span>
       </>
     ),
   }
 }
 
-export const SongCardFace = memo(function SongCardFace({ entry }: { entry: Entry }) {
-  return <RowFace {...useSongFace(entry)} />
+export const SongCardFace = memo(function SongCardFace({
+  entry,
+  place,
+}: {
+  entry: Entry
+  place?: string | undefined
+}) {
+  return <RowFace {...useSongFace(entry, place)} />
 })
 
 export function SongRow({
   entry,
+  place,
   actions,
   onSelect,
 }: {
   entry: Entry
+  place?: string | undefined
   actions: readonly RowAction[]
   onSelect?: () => void
 }) {
   const { t } = useTranslation('common')
   const leading = useSettings((state) => barOf(state.bars, 'swipe.songs.leading'))
   const trailing = useSettings((state) => barOf(state.bars, 'swipe.songs.trailing'))
-  const face = useSongFace(entry)
+  const face = useSongFace(entry, place)
   const press = useLongPress({ onLongPress: () => onSelect?.() })
   return (
     <li className="min-w-0">

@@ -37,11 +37,10 @@ export function SongsFound({
 }) {
   const { t } = useTranslation('songs')
   const show = useSetSearch<SongsHome>()
-  const { playlists } = page.view
-  const songs = page.view.groups.some((group) => group.entries.length > 0)
+  const { playlists, songs } = page.view
   return (
     <div className="flex flex-col gap-6">
-      {!songs && playlists.length === 0 ? (
+      {songs.length === 0 && playlists.length === 0 ? (
         <NothingFound
           title={t('found.none', { query })}
           description={t('found.noneLine')}
@@ -49,14 +48,14 @@ export function SongsFound({
           onClear={onClear}
         />
       ) : null}
-      {songs ? (
+      {songs.length > 0 ? (
         <Group level="section" surface="bare" title={t('found.songs')}>
           {page.select.on ? (
             <LibrarySelect page={page} playlist={null}>
               <SelectionBar page={page} playlist={null} />
             </LibrarySelect>
           ) : (
-            <LibraryBrowse page={page} noPlaylists level="list" />
+            <LibraryBrowse page={page} noPlaylists />
           )}
         </Group>
       ) : null}

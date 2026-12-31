@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { Music } from 'lucide-react'
 import { useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PieceCover, placeIn, usePlaylistName } from '@/entities/library'
+import { PieceCover, placeIn, usePlaylistName, type LibraryLayout } from '@/entities/library'
 import type { Entry, PieceId } from '@/entities/piece'
 import { useLibraryActs } from '@/features/manage-items'
 import { Group, Row, ReservedHeight, SearchBox, StatusMessage, Dialog, Button } from '@piano/ui'
@@ -13,6 +13,11 @@ import { useLibraryPage, type AddTo } from '../model/use-library-page'
 const BY_TITLE = { sort: 'title', direction: 'ascending' } as const
 const SONG_SHOWS = { key: false, chords: false, progress: false } as const
 
+const heldBy = (layout: LibraryLayout, id: PieceId) => {
+  const place = placeIn(layout, id)
+  return place === null || place === 'archived' ? null : place.playlist
+}
+
 export function AddSongsSheet({ to, onClose }: { to: AddTo | null; onClose: () => void }) {
   const { t } = useTranslation(['songs', 'common'])
   const acts = useLibraryActs()
@@ -21,6 +26,7 @@ export function AddSongsSheet({ to, onClose }: { to: AddTo | null; onClose: () =
   const [chosen, setChosen] = useState<ReadonlySet<PieceId>>(new Set())
   const playlist = page.layout.playlists.find((each) => each.id === to)
   const place = playlist ? nameOf(playlist) : t('places.favourites')
+  const moves = playlist !== undefined && [...chosen].some((id) => heldBy(page.layout, id) !== null)
   const close = () => {
     setChosen(new Set())
     onClose()
@@ -39,7 +45,10 @@ export function AddSongsSheet({ to, onClose }: { to: AddTo | null; onClose: () =
       }}
       title={t('adding.title', { place })}
       submit={{
-        label: chosen.size === 0 ? t('adding.none') : t('adding.add', { count: chosen.size }),
+        label:
+          chosen.size === 0
+            ? t('adding.none')
+            : t(moves ? 'adding.move' : 'adding.add', { count: chosen.size }),
         reason: chosen.size === 0 ? t('common:notYet.select') : undefined,
         onSubmit: add,
       }}
@@ -75,16 +84,12 @@ function SongsToAdd({
   const q = useDeferredValue(query)
   const nameOf = usePlaylistName()
   const page = useLibraryPage(null, { ...NO_FILTER, q }, { tree: true, order: BY_TITLE })
-  const playlistOf = (id: PieceId) => {
-    const place = placeIn(page.layout, id)
-    return place === null || place === 'archived' ? null : place.playlist
-  }
-  const found = page.view.groups.flatMap((group) => group.entries)
+  const found = page.view.songs
   const songs = found.filter(({ id }) =>
-    to === 'favourites' ? !page.favourites.includes(id) : playlistOf(id) !== to,
+    to === 'favourites' ? !page.favourites.includes(id) : heldBy(page.layout, id) !== to,
   )
   const whereNow = (id: PieceId) => {
-    const playlist = page.layout.playlists.find((each) => each.id === playlistOf(id))
+    const playlist = page.layout.playlists.find((each) => each.id === heldBy(page.layout, id))
     return to === 'favourites' || !playlist ? undefined : nameOf(playlist)
   }
   if (found.length === 0 && !page.view.filtering)

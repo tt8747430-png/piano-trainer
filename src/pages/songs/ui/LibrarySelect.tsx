@@ -29,9 +29,7 @@ export function LibrarySelect({
   const playlists = new Map<string, (typeof view.playlists)[number]>(
     view.playlists.map((each) => [each.playlist.id, each]),
   )
-  const entries = new Map(
-    view.groups.flatMap((group) => group.entries.map((entry) => [entry.id, entry] as const)),
-  )
+  const entries = new Map(view.songs.map((entry) => [entry.id, entry]))
   const playlistName = (id: string) => {
     const each = playlists.get(id)
     return each ? nameOf(each.playlist) : ''
@@ -115,41 +113,36 @@ export function LibrarySelect({
               }}
             />
           ) : null}
-          {view.groups.map((group) =>
-            playlistsOnly || group.entries.length === 0 ? null : (
-              <section key={group.key} className="flex flex-col gap-3">
-                {group.heading ? <h2 className="section-title">{group.heading}</h2> : null}
-                <SortableRows
-                  label={group.heading ?? t('title')}
-                  ids={group.entries.map((entry) => entry.id)}
-                  nameOf={songName}
-                  row={(id) => {
-                    const entry = entries.get(id)
-                    return entry ? (
-                      <SelectRow
-                        key={id}
-                        id={id}
-                        name={songName(id)}
-                        checked={select.chosen.has(songKey(id))}
-                        onToggle={() => select.toggle(songKey(id))}
-                        sortable={false}
-                        carry={songKey(id)}
-                      >
-                        <SongCardFace entry={entry} />
-                      </SelectRow>
-                    ) : null
-                  }}
-                  inHand={(id) => {
-                    const entry = entries.get(id)
-                    return entry ? (
-                      <RowInHand checked={select.chosen.has(songKey(id))}>
-                        <SongCardFace entry={entry} />
-                      </RowInHand>
-                    ) : null
-                  }}
-                />
-              </section>
-            ),
+          {playlistsOnly || view.songs.length === 0 ? null : (
+            <SortableRows
+              label={t('title')}
+              ids={view.songs.map((entry) => entry.id)}
+              nameOf={songName}
+              row={(id) => {
+                const entry = entries.get(id)
+                return entry ? (
+                  <SelectRow
+                    key={id}
+                    id={id}
+                    name={songName(id)}
+                    checked={select.chosen.has(songKey(id))}
+                    onToggle={() => select.toggle(songKey(id))}
+                    sortable={false}
+                    carry={songKey(id)}
+                  >
+                    <SongCardFace entry={entry} place={page.placeOf(id)} />
+                  </SelectRow>
+                ) : null
+              }}
+              inHand={(id) => {
+                const entry = entries.get(id)
+                return entry ? (
+                  <RowInHand checked={select.chosen.has(songKey(id))}>
+                    <SongCardFace entry={entry} />
+                  </RowInHand>
+                ) : null
+              }}
+            />
           )}
         </div>
         {children}

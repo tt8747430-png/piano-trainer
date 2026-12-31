@@ -1,6 +1,5 @@
 import {
   childPlaylists,
-  playlistPath,
   subtreeIds,
   type CollectionId,
   type LibraryLayout,
@@ -11,13 +10,6 @@ import {
 import { entryAuthor, entryWords, type Entry, type PieceId } from '@/entities/piece'
 import { queryMatcher } from '@piano/ui/lib'
 import type { SongKey, SongsFilter } from './songs-filter'
-
-interface SongGroup {
-  readonly key: string
-  readonly heading: string | null
-  readonly playlist: CollectionId | null
-  readonly entries: readonly Entry[]
-}
 
 interface PlaylistView {
   readonly playlist: ShelvedPlaylist
@@ -35,9 +27,9 @@ export interface LibraryView {
   readonly playlists: readonly PlaylistView[]
   readonly playlistsMove: boolean
   readonly here: PlaylistView | null
-  readonly groups: readonly SongGroup[]
+  readonly songs: readonly Entry[]
+  readonly whole: boolean
   readonly scope: readonly Entry[]
-  readonly shown: number
   readonly filtering: boolean
   readonly keys: readonly KeyCount[]
 }
@@ -50,8 +42,6 @@ export interface ViewLookups {
   readonly learned: ReadonlySet<PieceId>
   readonly playedOf: (id: PieceId) => string | null
   readonly compare: (a: string, b: string) => number
-  readonly home: string
-  readonly allSongs: string
   readonly addedOf: (id: PieceId) => string | null
   readonly detailWords: (id: PieceId) => readonly string[]
   readonly keyName: (key: SongKey) => string
@@ -165,61 +155,15 @@ export function libraryView(
     (words) => words,
     filter.q,
   )
-  const pathOf = (playlist: ShelvedPlaylist) =>
-    playlistPath(layout.playlists, playlist.id)
-      .slice(place === null ? 0 : playlistPath(layout.playlists, place).length)
-      .map(lookups.playlistName)
-      .join(' › ')
-
-  const all = everySong && place === null && !filtering && !tree
-  const lists = all
-    ? [
-        {
-          playlist: null,
-          heading: lookups.allSongs,
-          songs: [...heldHere, ...nested.flatMap((f) => f.items)],
-        },
-      ]
-    : tree
-      ? [
-          {
-            playlist: here ?? null,
-            heading: null,
-            songs:
-              place === null
-                ? [...heldHere, ...nested.flatMap((playlist) => playlist.items)]
-                : heldHere,
-          },
-        ]
-      : filtering
-        ? [
-            ...nested.map((playlist) => ({
-              playlist,
-              heading: pathOf(playlist),
-              songs: playlist.items,
-            })),
-            {
-              playlist: here ?? null,
-              heading: here ? lookups.playlistName(here) : lookups.home,
-              songs: heldHere,
-            },
-          ]
-        : [{ playlist: here ?? null, heading: null, songs: heldHere }]
-  const named = all || (!tree && filtering && nested.length > 0)
-  const groups = lists
-    .map((list): SongGroup => ({
-      key: all ? 'all' : (list.playlist?.id ?? 'home'),
-      heading: named ? list.heading : null,
-      playlist: list.playlist?.id ?? null,
-      entries: sortSongs(
-        entries(list.songs).filter((entry) => keeps(entry) && said(wordsOf(entry))),
-        sort,
-        direction,
-        lookups,
-      ),
-    }))
-    .filter((group) => group.entries.length > 0 || !filtering || tree)
-  const shown = groups.reduce((sum, group) => sum + group.entries.length, 0)
+  const whole = everySong && place === null && !filtering
+  const everywhere = filtering || (place === null && (tree || everySong))
+  const listed = everywhere ? scope : entries(heldHere)
+  const songs = sortSongs(
+    listed.filter((entry) => keeps(entry) && said(wordsOf(entry))),
+    sort,
+    direction,
+    lookups,
+  )
   const playlistView = (playlist: ShelvedPlaylist): PlaylistView => ({
     playlist,
     playlists: childPlaylists(layout.playlists, playlist.id).length,
@@ -240,9 +184,9 @@ export function libraryView(
     here: ((playlist) => (playlist ? playlistView(playlist) : null))(
       place === null ? undefined : layout.playlists.find((each) => each.id === place),
     ),
-    groups,
+    songs,
+    whole,
     scope,
-    shown,
     filtering,
     keys: keyCounts(scope.filter(inPlace), lookups),
   }

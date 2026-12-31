@@ -5,6 +5,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   libraryCatalog,
+  placeIn,
   selectDirection,
   selectFavourites,
   selectSort,
@@ -48,7 +49,7 @@ export const playlistKey = (id: CollectionId): Chosen => `playlist:${id}`
 export const songKey = (id: PieceId): Chosen => `song:${id}`
 const rowsIn = (view: LibraryView): Chosen[] => [
   ...view.playlists.map((each) => playlistKey(each.playlist.id)),
-  ...view.groups.flatMap((group) => group.entries.map((entry) => songKey(entry.id))),
+  ...view.songs.map((entry) => songKey(entry.id)),
 ]
 export const isChosen = (key: string): key is Chosen =>
   key.startsWith('song:') || key.startsWith('playlist:')
@@ -148,8 +149,6 @@ export function useLibraryPage(
           ),
           playedOf: (id) => practised[id] ?? null,
           compare,
-          home: t('library.home'),
-          allSongs: t('table.songs'),
           addedOf,
           detailWords,
           keyName,
@@ -173,7 +172,6 @@ export function useLibraryPage(
     addedOf,
     detailWords,
     keyName,
-    t,
     tree,
     selecting,
     favouritesOnly,
@@ -222,6 +220,14 @@ export function useLibraryPage(
   const exit = () => {
     setSelecting(false)
     setChosen(new Set())
+  }
+  const placeOf = (id: PieceId) => {
+    const at = view.filtering ? placeIn(layout, id) : null
+    const held =
+      at === null || at === 'archived' || at.playlist === (playlist?.id ?? null)
+        ? undefined
+        : layout.playlists.find((each) => each.id === at.playlist)
+    return held ? playlistName(held) : undefined
   }
   const titleOf = (id: PieceId) => {
     const entry = repertoire.entry(id)
@@ -273,6 +279,7 @@ export function useLibraryPage(
     atHome: playlist === null,
     acts,
     titleOf,
+    placeOf,
     may,
     mayOnPlaylist,
     mayDelete,

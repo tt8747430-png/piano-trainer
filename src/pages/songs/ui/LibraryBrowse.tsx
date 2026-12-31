@@ -19,20 +19,18 @@ export function LibraryBrowse({
   morePlaylists,
   noPlaylists = false,
   playlistsOnly = false,
-  level = 'section',
 }: {
   page: LibraryPage
   morePlaylists?: ReactNode
   noPlaylists?: boolean
   playlistsOnly?: boolean
-  level?: 'section' | 'list'
 }) {
   const { t } = useTranslation(['songs', 'common'])
   const nameOf = usePlaylistName()
   const { view } = page
   const firstRows = useFirstRows()
   const [unfolded, setUnfolded] = useOpened('all', false)
-  const headed = view.groups.some((group) => group.key === 'all')
+  const folds = view.whole && !unfolded && view.songs.length > FOLDED
   const [folded, setFolded] = useFolded('folded', NONE)
   const fold = (key: string): Fold => ({
     open: !folded.has(key),
@@ -56,7 +54,7 @@ export function LibraryBrowse({
     <>
       <div className="flex flex-col gap-6">
         {noPlaylists ? null : view.playlists.length > 0 || morePlaylists ? (
-          headed ? (
+          view.whole ? (
             <Group
               level="section"
               surface="bare"
@@ -70,39 +68,35 @@ export function LibraryBrowse({
             <section aria-label={t('playlist.list')}>{playlistRows}</section>
           )
         ) : null}
-        {(playlistsOnly ? [] : view.groups).map((group) => {
-          if (group.entries.length === 0) return null
-          const folds = group.key === 'all' && !unfolded && group.entries.length > FOLDED
-          return (
-            <Group
-              key={group.key}
-              level={level}
-              surface="bare"
-              title={group.heading}
-              label={t('title')}
-              {...(group.heading ? { count: group.entries.length, fold: fold(group.key) } : {})}
-              more={
-                folds
-                  ? {
-                      label: t('library.showAll', { count: group.entries.length }),
-                      onClick: () => setUnfolded(true),
-                    }
-                  : undefined
-              }
-            >
-              <Group list>
-                {firstRows(folds ? group.entries.slice(0, FOLDED) : group.entries).map((entry) => (
-                  <SongRow
-                    key={entry.id}
-                    entry={entry}
-                    actions={songActions(entry, page, t)}
-                    onSelect={() => page.select.start(songKey(entry.id))}
-                  />
-                ))}
-              </Group>
+        {playlistsOnly || view.songs.length === 0 ? null : (
+          <Group
+            level="section"
+            surface="bare"
+            title={view.whole ? t('table.songs') : null}
+            label={t('title')}
+            {...(view.whole ? { count: view.songs.length, fold: fold('all') } : {})}
+            more={
+              folds
+                ? {
+                    label: t('library.showAll', { count: view.songs.length }),
+                    onClick: () => setUnfolded(true),
+                  }
+                : undefined
+            }
+          >
+            <Group list>
+              {firstRows(folds ? view.songs.slice(0, FOLDED) : view.songs).map((entry) => (
+                <SongRow
+                  key={entry.id}
+                  entry={entry}
+                  place={page.placeOf(entry.id)}
+                  actions={songActions(entry, page, t)}
+                  onSelect={() => page.select.start(songKey(entry.id))}
+                />
+              ))}
             </Group>
-          )
-        })}
+          </Group>
+        )}
       </div>
     </>
   )

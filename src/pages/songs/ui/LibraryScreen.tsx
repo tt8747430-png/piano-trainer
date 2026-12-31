@@ -88,10 +88,10 @@ export function LibraryScreen({
     setDraft(null)
     setSearch({ edit: false })
   }
-  const empty = view.playlists.length === 0 && view.shown === 0
+  const empty = view.playlists.length === 0 && view.songs.length === 0
   const holdsLine = useHoldsLine({
     playlists: all === false ? view.playlists.length : 0,
-    songs: view.shown,
+    songs: view.songs.length,
   })
   const archived = playlist ? playlistArchive(page.layout, playlist.id).length : 0
   const screen = playlist

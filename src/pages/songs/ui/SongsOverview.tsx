@@ -87,7 +87,7 @@ function SongsPhone({
         </div>
       ) : (
         <div className="mt-4 flex flex-col gap-8">
-          <AllSongsShelf songs={recent.view.groups.flatMap((group) => group.entries)} />
+          <AllSongsShelf songs={recent.view.songs} />
           <PlaylistShelf look={tablet ? 'grid' : 'rows'} />
           <Group>
             <Row
