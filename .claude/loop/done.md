@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [asks-b54] Accompaniment: two labels in a row; the design site's switches far from their labels (30 Dec 00:16)
 - [x] [asks-b3] Report, Move, Share and Published versions compared field by field (28 Dec 14:49)
 - [x] [asks-b27] Pickers and menus: hung centred on their control, lists as wide as the control needs, text on the control's edge (28 Dec 15:11)
 - [x] [asks-b49] The Piano keys popover shrinks when a setting goes (28 Dec 19:10)

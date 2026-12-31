@@ -75,7 +75,7 @@ export function PatternCard() {
       ? figureBook().rh.get(pattern.rh)
       : null
   return (
-    <Group surface="bare" title={t('accompaniment')}>
+    <Group surface="bare" label={t('accompaniment')}>
       <div className="flex flex-col gap-6">
         <section aria-label={t('pattern')}>
           <Field label={t('pattern')} info={t('patternAbout')}>
