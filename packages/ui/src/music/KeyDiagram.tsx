@@ -156,7 +156,9 @@ function MarkedKeys({
               y={0}
               width={WHITE * BLACK}
               height={blackHeight}
-              className={lit && key.mark ? fill : 'fill-ink'}
+              strokeWidth={1}
+              vectorEffect={lines}
+              className={cn('stroke-ink', lit && key.mark ? fill : 'fill-ink')}
             />
           ))}
         {placed.map(({ midi: key, black, middle, mark }) => {
