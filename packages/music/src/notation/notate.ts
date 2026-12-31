@@ -23,7 +23,10 @@ import {
   type Key,
   type Meter,
   type PedalEvent,
+  endPartOf,
   endStaffOf,
+  samePart,
+  tiedPitches,
   type PlacedSpan,
   type RestMarks,
   type Tick,
@@ -650,19 +653,32 @@ function scoreSpans(
   const first = music.bars[0]?.startTick ?? 0
   const lastBar = music.bars.at(-1)
   const end = lastBar ? lastBar.startTick + beatsToTicks(lastBar.beats) : first
-  const placed = (spans: readonly PlacedSpan[] | undefined): ScoreSpan[] =>
+  const placed = (
+    spans: readonly PlacedSpan[] | undefined,
+    notes: readonly TimedNote[] = [],
+  ): ScoreSpan[] =>
     (spans ?? []).flatMap((span) => {
+      const pitchesOf = (tie: PlacedSpan) =>
+        tie.kind === 'hairpin'
+          ? []
+          : tiedPitches(
+              tie,
+              notes.filter((n) => samePart(n, tie)),
+              notes.filter((n) => samePart(n, endPartOf(tie))),
+            ).map(({ midi }) => midi)
       const staff = staffOf(span)
       const { hand: _hand, staff: _place, ...own } = span
       return written.includes(staff) &&
         written.includes(endStaff(span, staff)) &&
         span.from >= first &&
         span.to <= end
-        ? [{ ...own, staff }]
+        ? own.kind === 'tie'
+          ? pitchesOf(span).map((pitch) => ({ ...own, staff, pitch }))
+          : [{ ...own, staff }]
         : []
     })
-  const spans = placed(music.spans)
-  const ossiaSpans = placed(music.ossiaSpans)
+  const spans = placed(music.spans, music.notes)
+  const ossiaSpans = placed(music.ossiaSpans, music.ossia)
   return {
     ...(spans.length > 0 ? { spans } : {}),
     ...(ossiaSpans.length > 0 ? { ossiaSpans } : {}),
@@ -877,7 +893,7 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
         }
       : {}),
     measures: drawnAs(measures, layout.multiRests === true),
-    ...scoreSpans(music, written),
+    ...scoreSpans({ ...music, notes, ossia }, written),
     ...(!music.continued && opensOnPickup(music.bars, music.meter) ? { pickup: true } : {}),
     ...(condensed.size > 0 ? { condensed: Object.fromEntries(condensed) } : {}),
     ...(layout.answersHidden ? { answersHidden: true } : {}),

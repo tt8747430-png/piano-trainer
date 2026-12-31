@@ -11,6 +11,7 @@ import {
   withHeaderLine,
   isHandLayer,
   type Draft,
+  type DraftSpan,
   type Layer,
   type NoteLayer,
   barAt,
@@ -99,7 +100,8 @@ import {
 import { positionsReset } from './reset-positions'
 import { editOssia } from './ossia'
 import { growFrom, GROWING_LINES, lineDrawn, lineOver, lineSpan } from './lines'
-import { slurAcross, slurToggled } from './slurs-across'
+import { curvesToggled, slurAcross } from './slurs-across'
+import { tiesAcross } from './ties-across'
 import { dynamicLineWritten } from './dynamic-line'
 import { spansFlagged } from './span-flags'
 import { caretLine, movedSyllable, setSyllable, setVerseText, singsHere } from './lyrics'
@@ -421,6 +423,15 @@ function grown(before: EditorState, after: EditorState): EditorState {
   return commit(after, drawn, {}, true)
 }
 
+function curvesAcross(state: EditorState, action: Keyed): readonly DraftSpan[] {
+  if (action.type === 'tie') return tiesAcross(state)
+  const slur = action.type === 'line' && action.line === 'slur' ? slurAcross(state) : null
+  return slur ? [slur] : []
+}
+
+const turnsOnOf = (action: Keyed): boolean | undefined =>
+  action.type === 'line' ? action.turnsOn : undefined
+
 export function reduce(state: EditorState, action: EditorAction): EditorState {
   if (action.type === 'pitch') {
     const key = letterKey(state, action.letter, action.toward)
@@ -428,12 +439,13 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
       ? state
       : reduce(state, { type: 'key', key, time: 0, together: Number.NEGATIVE_INFINITY })
   }
-  const across = action.type === 'line' && action.line === 'slur' ? slurAcross(state) : null
+  const curves = curvesAcross(state, action)
   const done =
-    across && action.type === 'line'
-      ? commit(state, slurToggled(state.draft, across, action.turnsOn), {
+    curves.length > 0
+      ? commit(state, curvesToggled(state.draft, curves, turnsOnOf(action)), {
           struck: null,
           selection: state.selection,
+          grace: state.grace,
         })
       : state.selection?.staffHead !== undefined && reachesStaves(action)
         ? acrossStaves(state, action)

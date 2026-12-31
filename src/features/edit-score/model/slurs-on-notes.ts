@@ -3,6 +3,7 @@ import type { Draft, DraftSpan } from '@/entities/piece'
 import { notesOf } from './notes'
 import { endPlaceOf, endsElsewhere, placeOf, type VoicePlace } from './moved-spans'
 import { withSpans } from './spans'
+import { tiesIn } from './ties-across'
 
 const under = (draft: Draft, slur: DraftSpan) =>
   notesOf(draft, slur.layer).filter((n) => n.startTick >= slur.from && n.startTick <= slur.to)
@@ -22,12 +23,17 @@ export function withSlursOnNotes(before: Draft, after: Draft): Draft {
   if (after === before) return after
   const stood = new Set(before.spans)
   const spans = after.spans.flatMap((span) => {
-    if (span.kind !== 'slur' || span.ossia || span.grace !== undefined || !stood.has(span))
+    if (
+      span.kind === 'hairpin' ||
+      span.ossia ||
+      (span.kind === 'slur' && (span.grace !== undefined || !stood.has(span)))
+    )
       return [span]
     const untouched = [span.layer, endPlaceOf(span).layer].every(
       (layer) => notesOf(before, layer) === notesOf(after, layer),
     )
     if (untouched) return [span]
+    if (span.kind === 'tie') return tiesIn(after, span).length > 0 ? [span] : []
     if (endsElsewhere(span)) return betweenPlaces(after, span)
     const own = under(before, span).filter((n) => voiceOf(n) === voiceOf(span))
     const stoodAt = (tick: Tick) => own.some((n) => n.startTick === tick)

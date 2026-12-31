@@ -56,7 +56,7 @@ export function restaffed(draft: Draft, placeOf: PlaceOf): Draft {
   }
   const spanOnStaves = (span: DraftSpan): DraftSpan[] => {
     const [moved] = onStaff(span)
-    if (!moved || moved.kind !== 'slur' || !moved.endsOn) return moved ? [moved] : []
+    if (!moved || moved.kind === 'hairpin' || !moved.endsOn) return moved ? [moved] : []
     const [end] = onStaff({ layer: layerAcross(span.layer, moved.endsOn) })
     const endsOn = end && crossingTo(moved.layer, end.layer)
     return endsOn ? [{ ...moved, endsOn }] : []

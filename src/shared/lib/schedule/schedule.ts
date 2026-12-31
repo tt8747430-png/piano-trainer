@@ -4,6 +4,7 @@ import {
   type NoteHand,
   type Performance,
   type PerformanceNote,
+  isStruck,
 } from '@piano/music/arrangement'
 import {
   beatIsDotted,
@@ -271,7 +272,7 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
   const inPass = (tick: Tick) => tick >= fromTick && tick < toTick
 
   const heard = (n: PerformanceNote) =>
-    inPass(n.startTick) || (n.startTick < fromTick && n.startTick + n.durationTicks > fromTick)
+    inPass(n.startTick) || (n.startTick < fromTick && endOf(n) > fromTick)
   const playback = fullPlayback(performance.playback)
   const levels = loudness(performance.notes, performance.spans, performance.rests).map((level) =>
     widenedLevel(level, playback),
@@ -286,12 +287,12 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
   const thirtySecond = secondsFor(TICKS_PER_BEAT / 8, tempo)
   const joined = joinedNotes(performance.notes, performance.spans)
   const played: Sound[] = performance.notes.flatMap((n, i) => {
-    if (!heard(n) || !isAudible(n, hands)) return []
+    if (!heard(n) || !isStruck(n) || !isAudible(n, hands)) return []
     const partner = partners[i] === undefined ? undefined : performance.notes[partners[i]]
     if (inTremolo.has(i) && n.startTick >= fromTick) return []
     const start = Math.max(fromTick, n.startTick)
-    const released = pedal(n.startTick, n.startTick + n.durationTicks) ?? 0
-    const written = Math.min(n.startTick + n.durationTicks, toTick)
+    const released = pedal(n.startTick, endOf(n)) ?? 0
+    const written = Math.min(endOf(n), toTick)
     const end = Math.min(Math.max(written, released), toTick)
     const full = till(end) - at(start)
     const length = (seconds: number) =>
@@ -324,6 +325,8 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
       thirtySecond,
       full,
       written: { seconds: till(written) - at(start), dotted: isDotted(n.durationTicks) },
+      ...(n.fromGrace === undefined ? {} : { fromGrace: n.fromGrace }),
+      ...(n.tiedGraces ? { tiedGraces: n.tiedGraces } : {}),
       ...(to === undefined ? {} : { glissTo: to }),
       ...(partner && partner.startTick < toTick
         ? {
@@ -367,6 +370,8 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
     counts: counted.map(({ tick }) => at(tick)),
   }
 }
+
+const endOf = (n: PerformanceNote): Tick => n.heldUntil ?? n.startTick + n.durationTicks
 
 function oneVoiceAKey(sounds: readonly Sound[]): Sound[] {
   const next = new Map<NoteSound, number>()

@@ -201,7 +201,7 @@ export function EngravedScore({
     if (!element || engraving.status !== 'ready' || selectedMark === undefined) return
     const marked = selectedMark
       .split(' ')
-      .flatMap((id) => (id ? [...element.querySelectorAll(`[id="${id}"]`)] : []))
+      .flatMap((id) => (id ? [...element.querySelectorAll(`[id="${id}"], [id^="${id}_"]`)] : []))
     for (const each of marked) each.classList.add('note-chosen')
     return () => {
       for (const each of marked) each.classList.remove('note-chosen')

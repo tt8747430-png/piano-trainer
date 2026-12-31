@@ -38,7 +38,8 @@ import {
   systemBreaksScope,
 } from './form-edits'
 import { lineDrawn, type Line } from './lines'
-import { isSlurred, slurAcross } from './slurs-across'
+import { areDrawn, slurAcross } from './slurs-across'
+import { tiesAcross } from './ties-across'
 import { isMarkIn, markFlaggable, markMoved, nudgeable } from './mark-edits'
 import { answerState } from './answers'
 import { markOn, notesMarked, takesMark } from './mark-on'
@@ -344,7 +345,7 @@ const lineCommands = LINES.map((each) =>
       ...('description' in each ? { description: each.description } : {}),
       state: (editor) => {
         const across = each.line === 'slur' ? slurAcross(editor) : null
-        const drawn = across ? isSlurred(editor.draft, across) : lineDrawn(editor, each.line)
+        const drawn = across ? areDrawn(editor.draft, [across]) : lineDrawn(editor, each.line)
         return when(drawn !== null, 'reason.noLine', drawn === true)
       },
     },
@@ -578,8 +579,10 @@ const divides = (editor: EditorState) =>
 const respellable = (editor: EditorState) =>
   when(spelt(editor) || chordToRespell(editor) !== undefined, 'reason.chooseNote')
 
-const tieable = (editor: EditorState) =>
-  when(
+const tieable = (editor: EditorState) => {
+  const ties = tiesAcross(editor)
+  if (ties.length > 0) return when(true, 'reason.noTie', areDrawn(editor.draft, ties))
+  return when(
     editor.layer !== 'chords' &&
       canTie(
         editor.draft,
@@ -588,6 +591,7 @@ const tieable = (editor: EditorState) =>
       ),
     'reason.noTie',
   )
+}
 
 const meets = (fit: 'extend' | 'shorten') => (editor: EditorState) =>
   when(

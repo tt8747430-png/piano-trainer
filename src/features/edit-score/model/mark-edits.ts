@@ -12,6 +12,7 @@ import {
   isNoOffset,
   isOfTheBeat,
   isSpanKind,
+  SPAN_KINDS,
   NO_OFFSET,
   offsetOfPart,
   offsetsWith,
@@ -319,13 +320,14 @@ const marksOfKind = (draft: Draft, layer: NoteLayer, kind: string): MarkRef[] =>
       )
     : startsOf(draft, layer, kind).map((tick) => ({ layer, tick, kind }))
 
+const isCurveSpan = (kind: string) => isSpanKind(kind) && kind !== 'hairpin'
+
 const NOTE_MARKS = [
   ...ARTICULATIONS,
   'ornament',
   'arpeggio',
   'glissando',
-  'slur',
-  'hairpin',
+  ...SPAN_KINDS,
   'octave',
   'bracket',
   'upright',
@@ -520,9 +522,9 @@ function flipArticulations(draft: Draft, ref: MarkRef, side: CurveSide): Draft {
   )
 }
 
-function sidedSlur(draft: Draft, ref: MarkRef, side: CurveSide | null): Draft {
-  const span = spanStarting(draft, ref.layer, 'slur', ref.tick, ref.to)
-  if (span?.kind !== 'slur') return draft
+function sidedCurve(draft: Draft, ref: MarkRef, side: CurveSide | null): Draft {
+  const span = spanStarting(draft, ref.layer, ref.kind, ref.tick, ref.to)
+  if (!span || span.kind === 'hairpin') return draft
   return changedSpan(draft, span, () => {
     const { side: _was, ...rest } = span
     return side ? { ...rest, side } : rest
@@ -531,7 +533,7 @@ function sidedSlur(draft: Draft, ref: MarkRef, side: CurveSide | null): Draft {
 
 export function markPlaced(draft: Draft, ref: MarkRef, side: CurveSide | null): Draft {
   const tie = ref.kind.startsWith('tie')
-  if (ref.kind === 'slur') return sidedSlur(draft, ref, side)
+  if (isCurveSpan(ref.kind)) return sidedCurve(draft, ref, side)
   if (side !== null) return tie ? flipTie(draft, ref, side) : flipArticulations(draft, ref, side)
   const notes = notesOf(draft, ref.layer)
   const held = tie ? holding(notes, ref) : undefined
@@ -556,9 +558,9 @@ export function markPlaced(draft: Draft, ref: MarkRef, side: CurveSide | null): 
 
 export function markPlacement(draft: Draft, ref: MarkRef): CurveSide | null {
   const notes = notesOf(draft, ref.layer)
-  if (ref.kind === 'slur') {
-    const span = spanStarting(draft, ref.layer, 'slur', ref.tick, ref.to)
-    return span?.kind === 'slur' ? (span.side ?? null) : null
+  if (isCurveSpan(ref.kind)) {
+    const span = spanStarting(draft, ref.layer, ref.kind, ref.tick, ref.to)
+    return span && span.kind !== 'hairpin' ? (span.side ?? null) : null
   }
   if (ref.kind.startsWith('tie')) return holding(notes, ref)?.marks?.tieSide ?? null
   return (
@@ -566,7 +568,7 @@ export function markPlacement(draft: Draft, ref: MarkRef): CurveSide | null {
   )
 }
 
-const FLAGGABLE = new Set<string>([...FIELDS, ...ARTICULATIONS, 'hairpin', 'slur', 'lv'])
+const FLAGGABLE = new Set<string>([...FIELDS, ...ARTICULATIONS, ...SPAN_KINDS, 'lv'])
 
 export type MarkSet = 'hidden' | 'answers'
 
@@ -871,7 +873,7 @@ export function placedMark(
 
 const FILTERED: Readonly<Record<MarkFilter, (kind: string) => boolean>> = {
   dynamics: (kind) => kind === 'dynamic' || kind === 'hairpin',
-  slurs: (kind) => kind === 'slur',
+  slurs: (kind) => isCurveSpan(kind),
   articulations: (kind) => articulationOf(kind) !== undefined,
   words: (kind) => kind === 'text' || kind === 'expression' || kind === 'tempo',
   pedal: (kind) => kind === 'pedal',

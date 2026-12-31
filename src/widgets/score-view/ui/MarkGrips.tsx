@@ -174,7 +174,7 @@ export function MarkGrips({
           <ScoreEditHandle kind="bend" />
         </Grip>
       ) : null,
-      ...(curve || stretches(mark.kind) ? ENDS : []).map((end) => (
+      ...((curve && mark.kind !== 'tie') || stretches(mark.kind) ? ENDS : []).map((end) => (
         <Grip
           key={`${mark.id} ${end}`}
           name={t(end === 'start' ? 'printed.markStart' : 'printed.markEnd', said)}

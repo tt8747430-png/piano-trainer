@@ -3,11 +3,11 @@ import type { Draft, DraftSpan } from '@/entities/piece'
 import { selectionSpan } from './caret-moves'
 import {
   spanFlagged,
-  spanFlagKind,
   spanStarting,
   spansOn,
   withSpanFlag,
   withSpans,
+  takesFlag,
   type SpanFlag,
 } from './spans'
 import type { EditorState } from './state'
@@ -26,7 +26,7 @@ export function chosenSpans(state: EditorState): DraftSpan[] {
 }
 
 const flaggable = (state: EditorState, flag: SpanFlag) =>
-  chosenSpans(state).filter((span) => span.kind === spanFlagKind(flag))
+  chosenSpans(state).filter((span) => takesFlag(span, flag))
 
 export const spanFlagApplies =
   (flag: SpanFlag) =>

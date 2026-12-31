@@ -92,7 +92,7 @@ const layerPart = (layer: NoteLayer): PartPlace =>
   isHandLayer(layer) ? { hand: layer } : { hand: 'staff', staff: staffPlace(layer) }
 
 function unplaced(span: PlacedSpan): Span {
-  if (span.kind === 'slur') {
+  if (span.kind !== 'hairpin') {
     const { hand: _hand, staff: _staff, ...own } = span
     return own
   }
@@ -101,7 +101,7 @@ function unplaced(span: PlacedSpan): Span {
 }
 
 export function spanOf(span: DraftSpan): Span {
-  if (span.kind === 'slur') {
+  if (span.kind !== 'hairpin') {
     const { layer: _layer, ossia: _ossia, ...own } = span
     return own
   }

@@ -61,12 +61,12 @@ const LEFT_OUT_MARKS: Readonly<Record<MarkFilter, readonly (keyof NoteMarks)[]>>
   pedal: [],
 }
 
-const LEFT_OUT_SPANS: Readonly<Record<MarkFilter, Span['kind'] | null>> = {
-  dynamics: 'hairpin',
-  slurs: 'slur',
-  articulations: null,
-  words: null,
-  pedal: null,
+const LEFT_OUT_SPANS: Readonly<Record<MarkFilter, readonly Span['kind'][]>> = {
+  dynamics: ['hairpin'],
+  slurs: ['slur', 'tie'],
+  articulations: [],
+  words: [],
+  pedal: [],
 }
 
 function leftOut(n: DraftNote, without: readonly MarkFilter[]): DraftNote {
@@ -92,7 +92,7 @@ export function copyNotes(
   const notes = notesOf(draft, layer)
     .filter((n) => n.startTick >= from && n.startTick < to)
     .map((n) => leftOut({ ...n, startTick: n.startTick - from }, without))
-  const kinds = new Set(without.map((filter) => LEFT_OUT_SPANS[filter]))
+  const kinds = new Set(without.flatMap((filter) => LEFT_OUT_SPANS[filter]))
   const spans = spansOn(draft, layer)
     .filter(
       (span) =>

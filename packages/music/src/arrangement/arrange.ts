@@ -41,6 +41,9 @@ import {
   type NoteMarks,
   playsOnPass,
   type PlacedRest,
+  endPartOf,
+  samePart,
+  tiedPitches,
   type PlacedSpan,
 } from '@piano/music'
 import {
@@ -270,6 +273,33 @@ function heldIntoEndings(notes: readonly StaffNote[]): StaffNote[] {
     held.splice(held.indexOf(into), 1)
   }
   return held
+}
+
+function tieNotes(notes: PerformanceNote[], spans: readonly PlacedSpan[]) {
+  const ties = spans.flatMap((span) => (span.kind === 'tie' ? [span] : []))
+  if (ties.length === 0) return
+  const placed = notes.map((n, index) => ({ ...n, index }))
+  const change = (index: number, into: (note: PerformanceNote) => Partial<PerformanceNote>) => {
+    const note = notes[index]
+    if (note) notes[index] = { ...note, ...into(note) }
+  }
+  for (const span of ties.toSorted((a, b) => b.from - a.from)) {
+    const { grace } = span
+    const starting = placed.filter((n) => samePart(n, span))
+    const ending = placed.filter((n) => samePart(n, endPartOf(span)))
+    for (const { start, end } of tiedPitches(span, starting, ending)) {
+      if (grace === undefined) {
+        const until = notes[end.index]?.heldUntil ?? end.startTick + end.durationTicks
+        change(end.index, () => ({ heldFrom: start.startTick }))
+        change(start.index, () => ({ heldUntil: until }))
+        continue
+      }
+      const graces = start.marks?.grace ?? []
+      if (end.index === start.index || !graces[grace]?.appoggiatura)
+        change(end.index, () => ({ fromGrace: graces.length - grace }))
+      change(start.index, ({ tiedGraces }) => ({ tiedGraces: [...(tiedGraces ?? []), grace] }))
+    }
+  }
 }
 
 function layOut(chart: Chart, unfold = false, again = false): Layout {
@@ -859,6 +889,7 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
   fingerFigures(notes, figured)
   notes.sort((a, b) => a.startTick - b.startTick || a.midi - b.midi)
   singChordWords(notes, layout.chords)
+  tieNotes(notes, spans)
   const barStarts = layout.bars.map((bar) => bar.startTick)
   const onsets = new Map<Tick, number[]>()
   notes.forEach((n, i) => {

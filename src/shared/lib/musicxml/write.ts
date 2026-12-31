@@ -507,6 +507,8 @@ interface Open {
   trill?: true
 }
 
+type ScoreTie = Extract<ScoreSpan, { grace?: number }>
+
 interface SpanEdge {
   readonly span: ScoreSpan
   readonly stop: boolean
@@ -528,6 +530,17 @@ const slurCloses = (event: ScoreEvent, at: Tick): boolean =>
   event.kind === 'rest'
     ? event.tick === at
     : event.notes.some((n) => event.tick - (n.into ?? 0) === at && !n.tie)
+
+const tieOpens = (event: ScoreEvent, { from, grace, pitch }: ScoreTie): boolean =>
+  event.kind === 'notes' &&
+  (grace === undefined
+    ? event.notes.some((n) => n.midi === pitch && !n.tie && event.tick - (n.into ?? 0) === from)
+    : slurOpens(event, from))
+
+const tieCloses = (event: ScoreEvent, { to, pitch }: ScoreTie): boolean =>
+  event.kind === 'notes' &&
+  event.tick === to &&
+  event.notes.some((n) => n.midi === pitch && !n.into)
 
 function addEdge(edges: Map<string, SpanEdge[]>, key: string, edge: SpanEdge) {
   edges.set(key, [...(edges.get(key) ?? []), edge])
@@ -567,13 +580,21 @@ function spanEdges(score: Score, staves: readonly StaffId[]): Map<string, SpanEd
       }
       continue
     }
-    const start =
-      events.find(({ event }) => slurOpens(event, span.from)) ??
-      events.find(({ event }) => event.tick >= span.from)
     const crossing = endStaffOf(span)
     const endStaff = crossing ? crossedStaff(span.staff, crossing) : span.staff
     if (!staves.includes(endStaff)) continue
     const closing = layered(true, endStaff, endVoiceOf(span))
+    if (span.kind === 'tie') {
+      const opened = events.find(({ event }) => tieOpens(event, span))
+      const closed = closing.find(({ event }) => tieCloses(event, span))
+      if (!opened || !closed) continue
+      addEdge(edges, edgeKey(opened.number, opened.event.tick), { span, stop: false, offset: 0 })
+      addEdge(edges, edgeKey(closed.number, closed.event.tick), { span, stop: true, offset: 0 })
+      continue
+    }
+    const start =
+      events.find(({ event }) => slurOpens(event, span.from)) ??
+      events.find(({ event }) => event.tick >= span.from)
     const end =
       closing.find(({ event }) => slurCloses(event, span.to)) ??
       layered(false, endStaff, endVoiceOf(span)).find(
@@ -586,6 +607,38 @@ function spanEdges(score: Score, staves: readonly StaffId[]): Map<string, SpanEd
   }
   return edges
 }
+
+const tiesAt = (
+  edges: readonly SpanEdge[],
+  stop: boolean,
+  pitch: Midi,
+  grace?: number,
+): readonly ScoreTie[] =>
+  edges.flatMap(({ span, stop: closes }) =>
+    span.kind === 'tie' &&
+    closes === stop &&
+    span.pitch === pitch &&
+    (closes || span.grace === grace)
+      ? [span]
+      : [],
+  )
+
+const LINE_TIE = 1
+
+const tiedStart = (
+  side: 'above' | 'below' | undefined,
+  dashed: boolean | undefined,
+  number?: number,
+): string =>
+  tag('tied', {
+    type: 'start',
+    number,
+    orientation: side && (side === 'above' ? 'over' : 'under'),
+    'line-type': dashed ? 'dashed' : undefined,
+  })
+
+const crossingStarts = (ties: readonly ScoreTie[]): string =>
+  ties.map(({ side, dashed }) => tiedStart(side, dashed, LINE_TIE)).join('')
 
 function lowestFree(used: ReadonlyMap<ScoreSpan, number>): number {
   const taken = new Set(used.values())
@@ -1265,18 +1318,21 @@ class PartWriter {
       ...wedges,
     ]
     for (const [i, grace] of (marks?.grace ?? []).entries()) {
+      const crossing = tiesAt(spanned, false, grace.midi, i)
+      const notated = crossingStarts(crossing) + (graceSlurs[i] ?? '')
       out.push(
         tag(
           'note',
           {},
           tag('grace', grace.appoggiatura ? {} : { slash: 'yes' }),
           pitchXml(grace.midi, grace.spelled),
+          crossing.length > 0 ? tag('tie', { type: 'start' }) : '',
           instrument,
           text('voice', voice),
           text('type', 'eighth'),
           grace.spelled.accidental === 0 ? '' : accidentalXml(grace.spelled.accidental),
           number === undefined ? '' : text('staff', number),
-          graceSlurs[i] ? tag('notations', {}, graceSlurs[i]) : '',
+          notated ? tag('notations', {}, notated) : '',
         ),
       )
     }
@@ -1291,18 +1347,17 @@ class PartWriter {
         : ''
     event.notes.forEach((written, i) => {
       const ends =
-        tied.delete(written.midi) || carried.delete(written.midi) || marks?.tieIn === true
+        [tied.delete(written.midi), carried.delete(written.midi)].includes(true) ||
+        marks?.tieIn === true
+      const closing = tiesAt(spanned, true, written.midi).length > 0
+      const crossing = tiesAt(spanned, false, written.midi)
       if (written.tie) tied.add(written.midi)
       const first = i === 0
       const notations = [
         ends ? tag('tied', { type: 'stop' }) : '',
-        written.tie
-          ? tag('tied', {
-              type: 'start',
-              orientation: marks?.tieSide && (marks.tieSide === 'above' ? 'over' : 'under'),
-              'line-type': marks?.tieDashed && 'dashed',
-            })
-          : '',
+        closing ? tag('tied', { type: 'stop', number: LINE_TIE }) : '',
+        written.tie ? tiedStart(marks?.tieSide, marks?.tieDashed) : '',
+        crossingStarts(crossing),
         marks?.laissezVibrer && !written.tie ? tag('tied', { type: 'let-ring' }) : '',
         first ? slurs : '',
         first && tuplet
@@ -1343,8 +1398,8 @@ class PartWriter {
           first ? '' : '<chord/>',
           pitchXml(written.midi, written.spelled, marks?.quarter, marks?.microtone),
           text('duration', length),
-          ends ? tag('tie', { type: 'stop' }) : '',
-          written.tie ? tag('tie', { type: 'start' }) : '',
+          ends || closing ? tag('tie', { type: 'stop' }) : '',
+          written.tie || crossing.length > 0 ? tag('tie', { type: 'start' }) : '',
           instrument,
           text('voice', voice),
           tag('type', marks?.cue ? { size: 'cue' } : {}, type),

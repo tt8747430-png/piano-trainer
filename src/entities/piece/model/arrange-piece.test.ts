@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { catalogPatterns } from '@/entities/pattern/@x/piece'
 import { audibleHands, schedule } from '@/shared/lib/schedule'
 import { arrangePiece, ownChoice, writtenPartOf } from './arrange-piece'
-import type { Piece } from './types'
+import type { ChartPiece, Piece } from './types'
 
 const song = (pattern: string): Piece => ({
   id: 'sections',
@@ -207,5 +207,50 @@ describe('Easy, of a tune the app accompanies', () => {
 
   it('has no melody staff of its own above the piano', () => {
     expect(easy.staves ?? []).toEqual([])
+  })
+})
+
+describe('a tie to another hand, or from a grace note, as it is played', () => {
+  const sounded = (hands: { rh: string; lh: string }, handSpans: ChartPiece['handSpans']) => {
+    const piece: ChartPiece = {
+      id: 'tied',
+      kind: 'song',
+      title: '',
+      key: 'C',
+      meter: '4/4',
+      pattern: 'r1',
+      lines: ['{verse} C'],
+      tempo: 60,
+      hands,
+      handSpans,
+    }
+    return schedule(arrangePiece(piece, ownChoice(piece), catalogPatterns, { unfold: true }), {
+      tempo: 60,
+      hands: audibleHands('both'),
+    }).sounds.flatMap((sound) => (sound.kind === 'note' ? [sound] : []))
+  }
+  const from = { bar: 1, beat: '0' }
+
+  it('strikes the key once and holds it to the end of the last note', () => {
+    const [note, ...others] = sounded(
+      { rh: 'r/2 C4/2', lh: 'C4/2 r/2' },
+      {
+        lh: [{ kind: 'tie', from, to: { bar: 1, beat: '2' }, endsOn: 'above' }],
+      },
+    )
+    expect(others).toEqual([])
+    expect(note?.at).toBe(0)
+    expect(note?.duration).toBeGreaterThan(3)
+  })
+
+  it('holds the grace note into its note', () => {
+    const notes = sounded(
+      { rh: 'r/2 C5/2[gr:C5]', lh: 'r/4' },
+      {
+        rh: [{ kind: 'tie', from: { bar: 1, beat: '2' }, to: { bar: 1, beat: '2' }, grace: 0 }],
+      },
+    )
+    expect(notes).toHaveLength(1)
+    expect(notes[0]?.at).toBeLessThan(2)
   })
 })

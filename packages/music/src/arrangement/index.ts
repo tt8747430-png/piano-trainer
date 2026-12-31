@@ -101,6 +101,7 @@ export {
   type LiveBeat,
   type Performance,
   type PerformanceBar,
+  isStruck,
   type PerformanceNote,
   type PerformedChord,
   type StaffMusic,

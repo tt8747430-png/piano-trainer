@@ -37,7 +37,8 @@ export const endPlaceOf = (span: DraftSpan): VoicePlace => ({
   voice: endVoiceOf(span),
 })
 
-const samePlace = (a: VoicePlace, b: VoicePlace) => a.layer === b.layer && a.voice === b.voice
+export const samePlace = (a: VoicePlace, b: VoicePlace) =>
+  a.layer === b.layer && a.voice === b.voice
 
 export const endsElsewhere = (span: DraftSpan): boolean =>
   !samePlace(placeOf(span), endPlaceOf(span))
@@ -46,7 +47,7 @@ export function spanBetween(span: DraftSpan, start: VoicePlace, end: VoicePlace)
   const own = spanIn(span, start)
   if (samePlace(start, end)) return own
   const endsOn = crossingTo(start.layer, end.layer)
-  if (own.kind !== 'slur' || (start.layer !== end.layer && !endsOn)) return null
+  if (own.kind === 'hairpin' || (start.layer !== end.layer && !endsOn)) return null
   return {
     ...own,
     ...(endsOn ? { endsOn } : {}),
@@ -59,7 +60,7 @@ const under = (draft: Draft, span: DraftSpan): DraftNote[] =>
     (n) =>
       voiceOf(n) === voiceOf(span) &&
       n.startTick >= span.from &&
-      (span.kind === 'slur' ? n.startTick <= span.to : n.startTick < span.to),
+      (span.kind !== 'hairpin' ? n.startTick <= span.to : n.startTick < span.to),
   )
 
 export function carried(draft: Draft, span: DraftSpan, takes: Move['takes']): boolean {
@@ -69,7 +70,7 @@ export function carried(draft: Draft, span: DraftSpan, takes: Move['takes']): bo
 }
 
 export function spanIn(span: DraftSpan, { layer, voice }: VoicePlace): DraftSpan {
-  if (span.kind === 'slur') {
+  if (span.kind !== 'hairpin') {
     const { voice: _was, endsOn: _staff, endVoice: _voice, ...rest } = span
     return { ...rest, layer, ...voiceField(voice) }
   }

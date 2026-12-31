@@ -155,7 +155,7 @@ export function marksOf(
     const heightOf = (y: number) =>
       drawnAt({ left: box.left, right: box.left, top: y, bottom: y }).top
     const curve =
-      (kind === 'slur' || /^tie\d+$/.test(kind)) && ends
+      (kind === 'slur' || /^tie\d*$/.test(kind)) && ends
         ? sideOf(group, ends)
         : ON_THE_NOTE.some((each) => each === kind)
           ? sideOfNote(group, space, box)

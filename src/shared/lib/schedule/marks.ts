@@ -100,6 +100,8 @@ interface MarkTiming {
   readonly tremoloWith?: { readonly midi: Midi; readonly full: number }
   readonly spelled?: SpelledNote
   readonly playback?: FullPlayback
+  readonly fromGrace?: number
+  readonly tiedGraces?: readonly number[]
 }
 
 const ALTER = { sharp: 1, flat: -1, natural: 0 } as const
@@ -141,10 +143,11 @@ export function heldShare(marks: NoteMarks | undefined, playback?: FullPlayback)
 
 export function markedSounds(
   sound: NoteSound,
-  marks: NoteMarks | undefined,
+  given: NoteMarks | undefined,
   timing: MarkTiming,
 ): NoteSound[] {
-  if (!marks) return [sound]
+  if (!given && timing.fromGrace === undefined) return [sound]
+  const marks = given ?? {}
   const has = (articulation: NonNullable<NoteMarks['articulations']>[number]) =>
     marks.articulations?.includes(articulation) ?? false
   let { duration } = sound
@@ -174,21 +177,33 @@ export function markedSounds(
       at: main.at + taken,
       duration: Math.max(SHORTEST, main.duration - taken),
     }
+    const tied = marks.grace.length - (timing.fromGrace ?? 0)
+    if (timing.fromGrace !== undefined)
+      return [
+        ...leans.slice(0, tied),
+        { ...main, at: main.at + each * tied, duration: main.duration - each * tied },
+      ]
     return [...leans, ...ornamented(resolved, marks, timing)]
   }
-  const grace = (marks.grace ?? []).map((g, i, all): NoteSound => ({
-    ...main,
-    midi: g.midi,
-    at: Math.max(0, main.at - GRACE * (all.length - i)),
-    duration: GRACE,
-  }))
+  const early = GRACE * (timing.fromGrace ?? 0)
+  const held: NoteSound = early
+    ? { ...main, at: Math.max(0, main.at - early), duration: main.duration + early }
+    : main
+  const grace = (marks.grace ?? [])
+    .map((g, i, all): NoteSound => ({
+      ...main,
+      midi: g.midi,
+      at: Math.max(0, main.at - GRACE * (all.length - i)),
+      duration: GRACE,
+    }))
+    .filter((_, i) => !timing.tiedGraces?.includes(i))
   const partner = timing.tremoloWith
   if (marks.twoNoteTremolo && partner)
     return [...grace, ...twoNoteTremolo(main, partner, marks.twoNoteTremolo, timing)]
   const glissTo = timing.glissTo
   if (marks.glissando && glissTo !== undefined && glissTo !== main.midi)
     return [...grace, ...glissando(main, glissTo, timing)]
-  return [...grace, ...ornamented(main, marks, timing)]
+  return [...grace, ...ornamented(held, marks, timing)]
 }
 
 function glissando(main: NoteSound, to: Midi, { thirtySecond }: MarkTiming): NoteSound[] {

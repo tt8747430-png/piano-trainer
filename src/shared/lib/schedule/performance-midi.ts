@@ -3,6 +3,7 @@ import {
   widenedLevel,
   type Performance,
   type PerformanceNote,
+  isStruck,
 } from '@piano/music/arrangement'
 import {
   GM_PROGRAMS,
@@ -146,7 +147,7 @@ export function performanceMidi(
   const heldOff = (n: PerformanceNote) => {
     const on = fileTick(placed(n.startTick))
     const written = fileTick(
-      placed(Math.min(n.startTick + n.durationTicks, performance.totalTicks)),
+      placed(Math.min(n.heldUntil ?? n.startTick + n.durationTicks, performance.totalTicks)),
     )
     return on + Math.max(1, Math.round((written - on) * heldShare(n.marks, playback)))
   }
@@ -154,7 +155,7 @@ export function performanceMidi(
     const struck = new Map<string, MidiNote>()
     for (const i of part.notes) {
       const n = performance.notes[i]
-      if (!n || n.marks?.slash) continue
+      if (!n || n.marks?.slash || !isStruck(n)) continue
       const note: MidiNote = {
         key: n.midi,
         on: fileTick(placed(n.startTick)),

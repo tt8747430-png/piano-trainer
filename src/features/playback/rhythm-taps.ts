@@ -1,5 +1,5 @@
 import type { VerdictMark } from '@piano/ui/music'
-import type { Performance, PerformanceNote } from '@piano/music/arrangement'
+import { isStruck, type Performance, type PerformanceNote } from '@piano/music/arrangement'
 import {
   judgeTaps,
   TAP_REACH,
@@ -31,7 +31,7 @@ const struckNotes = (
 ): PerformanceNote[] =>
   (performance.beatGroups[beatGroup]?.notes ?? []).flatMap((index) => {
     const note = performance.notes[index]
-    return note && note.silent !== true && practised(note) ? [note] : []
+    return note && note.silent !== true && isStruck(note) && practised(note) ? [note] : []
   })
 
 export function rhythmOnsets(

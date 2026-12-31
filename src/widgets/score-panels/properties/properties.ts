@@ -85,6 +85,8 @@ const MARK_GROUPS: Readonly<Record<string, PropertyGroup>> = {
   ornament: 'trills',
 }
 
+const SPAN_GROUPS = { slur: 'slurs', tie: 'ties', hairpin: 'dynamics' } as const
+
 const groupOfMark = (kind: string): PropertyGroup | undefined =>
   kind.startsWith('fermata') ? 'pause' : MARK_GROUPS[kind]
 
@@ -121,7 +123,7 @@ function sharedGroups(state: EditorState): ReadonlySet<PropertyGroup> {
   const onNotes = spellNotesAcross(state).map((n) => groupsOf(n.marks))
   return new Set([
     ...PROPERTY_GROUPS.filter((group) => onNotes.every((groups) => groups.has(group))),
-    ...chosenSpans(state).map((span) => (span.kind === 'slur' ? 'slurs' : 'dynamics')),
+    ...chosenSpans(state).map((span) => SPAN_GROUPS[span.kind]),
     ...(tempoHere(state) ? (['tempo'] as const) : []),
   ])
 }
@@ -145,7 +147,7 @@ function markProperties(state: EditorState, t: TFunction<'editor'>): readonly Pr
     {
       id: 'placement',
       group: common,
-      shown: mark.curve !== undefined || mark.kind === 'slur',
+      shown: mark.curve !== undefined || mark.kind === 'slur' || mark.kind === 'tie',
       label: t('properties.placement'),
       active: markPlacement(draft, mark) !== null,
       clear: { type: 'placement', side: null },

@@ -2646,10 +2646,7 @@ function linkTies(bars: readonly MscxBar[]) {
           const found = [...(next ? [{ voice, later: next }] : []), ...across].find(
             ({ later }) => stopAt(later, note.pitch) >= 0,
           )
-          if (!found) {
-            note.tieStart = false
-            return
-          }
+          if (!found) return
           const target = stopAt(found.later, note.pitch)
           event.tieTo.set(noteIndex, {
             bar: found.later.bar,
@@ -2659,32 +2656,64 @@ function linkTies(bars: readonly MscxBar[]) {
           found.later.tieFrom.set(target, { bar: event.bar, at: event.at, voice })
         })
       })
-
-    for (const { events } of voices)
-      for (const event of events)
-        event.notes.forEach((note, noteIndex) => {
-          if (note.tieStop && !event.tieFrom.has(noteIndex)) note.tieStop = false
-        })
   }
+  linkFarTies(bars)
 }
 
-function linkSlurs(bars: readonly MscxBar[]) {
-  const keys = [...new Set(bars.flatMap((bar) => [...bar.voices.keys()]))]
-  const placed = keys
+function linkFarTies(bars: readonly MscxBar[]) {
+  const placed = placedEvents(bars)
+  for (const from of placed)
+    from.event.notes.forEach((note, index) => {
+      if (!note.tieStart || from.event.tieTo.has(index)) return
+      const stopIn = ({ event }: PlacedEvent) =>
+        event.notes.findIndex(
+          (other, at) => other.pitch === note.pitch && other.tieStop && !event.tieFrom.has(at),
+        )
+      const later = placed.filter((to) => isAfter(to.event, from.event) && stopIn(to) >= 0)
+      const to = later.find(({ staff }) => staff === from.staff) ?? later[0]
+      if (!to) {
+        note.tieStart = false
+        return
+      }
+      from.event.tieTo.set(index, eventPlace(to))
+      to.event.tieFrom.set(stopIn(to), eventPlace(from))
+    })
+  for (const { event } of placed)
+    event.notes.forEach((note, index) => {
+      if (note.tieStop && !event.tieFrom.has(index)) note.tieStop = false
+    })
+}
+
+interface PlacedEvent {
+  readonly staff: number
+  readonly voice: number
+  readonly event: MscxEvent
+}
+
+const eventPlace = ({ staff, voice, event }: PlacedEvent): Place => ({
+  bar: event.bar,
+  at: event.at,
+  voice,
+  staff,
+})
+
+const placedEvents = (bars: readonly MscxBar[]): readonly PlacedEvent[] =>
+  [...new Set(bars.flatMap((bar) => [...bar.voices.keys()]))]
     .flatMap((key) => {
-      const [staff = '', voice] = key.split(':')
+      const [staff, voice] = key.split(':').map(Number)
       return bars.flatMap((bar) =>
-        (bar.voices.get(key) ?? []).map((event) => ({ staff, voice: Number(voice), event })),
+        (bar.voices.get(key) ?? []).map((event) => ({
+          staff: staff ?? 0,
+          voice: voice ?? 0,
+          event,
+        })),
       )
     })
     .toSorted((a, b) => (isAfter(a.event, b.event) ? 1 : isAfter(b.event, a.event) ? -1 : 0))
-  const placeOf = ({ staff, voice, event }: (typeof placed)[number]): Place => ({
-    bar: event.bar,
-    at: event.at,
-    voice,
-    staff: Number(staff),
-  })
-  const open: { readonly number: string; readonly from: (typeof placed)[number] }[] = []
+
+function linkSlurs(bars: readonly MscxBar[]) {
+  const placed = placedEvents(bars)
+  const open: { readonly number: string; readonly from: PlacedEvent }[] = []
   for (const to of placed) {
     for (const number of to.event.slurStops) {
       const begun = open.filter(
@@ -2696,8 +2725,8 @@ function linkSlurs(bars: readonly MscxBar[]) {
       if (!found) continue
       open.splice(open.indexOf(found), 1)
       const { from } = found
-      from.event.slurTo.push(placeOf(to))
-      to.event.slurFrom.push(placeOf(from))
+      from.event.slurTo.push(eventPlace(to))
+      to.event.slurFrom.push(eventPlace(from))
     }
     for (const number of to.event.slurStarts) open.push({ number, from: to })
   }

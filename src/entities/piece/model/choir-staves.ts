@@ -56,7 +56,7 @@ const sungApart = (staff: DraftStaff) =>
 const LOWER_VOICES: ReadonlySet<OtherVoice> = new Set([2, 4])
 
 function unvoiced(span: Span): Span {
-  if (span.kind === 'slur') {
+  if (span.kind !== 'hairpin') {
     const { voice: _was, endsOn: _staff, endVoice: _voice, ...own } = span
     return own
   }
@@ -232,7 +232,7 @@ function opened(draft: Draft): Opened | undefined {
         ...(to.voice === undefined ? {} : { voice: to.voice }),
         layer: to.layer,
       }
-      return own.kind === 'slur' && end.voice !== to.voice
+      return own.kind !== 'hairpin' && end.voice !== to.voice
         ? [{ ...own, endVoice: end.voice ?? 1 }]
         : [own]
     }),

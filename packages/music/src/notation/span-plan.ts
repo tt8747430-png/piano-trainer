@@ -8,6 +8,7 @@ import {
   topLineStep,
   voiceStem,
   type CurveSide,
+  type Midi,
   type Tick,
 } from '@piano/music'
 import { escapeXml } from './escape'
@@ -24,9 +25,16 @@ import {
 } from './types'
 import { ticksOf } from './values'
 
+interface SpanStart {
+  readonly id: string
+  readonly event: string
+  readonly layer: number
+  readonly measure: number
+}
+
 export interface PlannedSpan {
   readonly span: ScoreSpan
-  readonly start?: { readonly id: string; readonly layer: number }
+  readonly start?: SpanStart
   readonly end?: string
   readonly first: number
   readonly last: number
@@ -48,16 +56,34 @@ export const eventId = (staff: StaffId, event: ScoreEvent, layer: number): strin
       ? noteId(staff, event.tick, layer, 0)
       : chordId(staff, event.tick, layer)
 
+function headId(staff: StaffId, event: ScoreEvent, layer: number, pitch: Midi | undefined): string {
+  const at =
+    event.kind === 'rest' || pitch === undefined
+      ? -1
+      : event.notes.findIndex((n) => n.midi === pitch)
+  return at < 0 ? eventId(staff, event, layer) : noteId(staff, event.tick, layer, at)
+}
+
 const startId = (staff: StaffId, event: ScoreEvent, layer: number, span: ScoreSpan): string =>
-  span.kind === 'slur' && span.grace !== undefined && event.marks?.grace?.[span.grace]
+  span.kind !== 'hairpin' && span.grace !== undefined && event.marks?.grace?.[span.grace]
     ? graceId(staff, event.tick, layer, span.grace)
-    : eventId(staff, event, layer)
+    : headId(staff, event, layer, span.pitch)
+
+const begins = (event: ScoreEvent, span: ScoreSpan): boolean =>
+  span.kind !== 'tie' || span.grace !== undefined
+    ? opens(event, span.from)
+    : event.kind === 'notes' &&
+      event.notes.some(
+        (n) => n.midi === span.pitch && event.tick - (n.into ?? 0) === span.from && !n.tie,
+      )
 
 const opens = (event: ScoreEvent, at: Tick): boolean =>
   event.tick === at && (event.kind === 'rest' || event.notes.some((n) => !n.into))
 
 const closes = (event: ScoreEvent, span: ScoreSpan): boolean => {
   if (event.kind === 'rest') return event.tick === span.to
+  if (span.kind === 'tie')
+    return event.tick === span.to && event.notes.some((n) => n.midi === span.pitch && !n.into)
   if (span.kind === 'hairpin') return opens(event, span.to)
   return event.notes.some((n) => event.tick - (n.into ?? 0) === span.to && !n.tie)
 }
@@ -128,9 +154,9 @@ export function planSpans(
         ? span.to > startOf(score)
         : span.to >= startOf(score)),
   )
-  const starts = new Map<ScoreSpan, { readonly id: string; readonly layer: number }>()
-  const ends = new Map<ScoreSpan, string>()
-  score.measures.forEach((measure) => {
+  const starts = new Map<ScoreSpan, SpanStart>()
+  const ends = new Map<ScoreSpan, { readonly id: string; readonly event: string }>()
+  score.measures.forEach((measure, index) => {
     for (const staff of staves) {
       const own = spans.filter((span) => span.staff === staff || endStaff(span) === staff)
       if (own.length === 0) continue
@@ -141,10 +167,19 @@ export function planSpans(
         const ended = own.filter((span) => endStaff(span) === staff && endVoiceOf(span) === sings)
         for (const event of voice.events) {
           for (const span of begun)
-            if (!starts.has(span) && opens(event, span.from))
-              starts.set(span, { id: startId(staff, event, layer, span), layer })
+            if (!starts.has(span) && begins(event, span))
+              starts.set(span, {
+                id: startId(staff, event, layer, span),
+                event: eventId(staff, event, layer),
+                layer,
+                measure: index,
+              })
           for (const span of ended)
-            if (!ends.has(span) && closes(event, span)) ends.set(span, eventId(staff, event, layer))
+            if (!ends.has(span) && closes(event, span))
+              ends.set(span, {
+                id: headId(staff, event, layer, span.pitch),
+                event: eventId(staff, event, layer),
+              })
         }
       })
     }
@@ -155,18 +190,18 @@ export function planSpans(
   for (const span of spans) {
     const start = starts.get(span)
     const end = ends.get(span)
-    if (start && start.id === end) continue
+    if (start && start.id === end?.id) continue
     const side = gracedPhraseSide(score, span, voicesOf)
     const planned: PlannedSpan = {
       span,
       ...(side ? { side } : {}),
       ...(start ? { start } : {}),
-      ...(end ? { end } : {}),
-      first: measureAt(score.measures, span.from),
+      ...(end ? { end: end.id } : {}),
+      first: start?.measure ?? measureAt(score.measures, span.from),
       last: measureAt(score.measures, span.to),
     }
-    if (start) add(byStart, start.id, planned)
-    if (start && end) add(byEnd, end, planned)
+    if (start) add(byStart, start.event, planned)
+    if (start && end) add(byEnd, end.event, planned)
     else add(loose, planned.first, planned)
   }
   return { byEnd, byStart, loose }
@@ -184,7 +219,7 @@ const spanXmlId = (planned: PlannedSpan, kind: string = planned.span.kind): stri
     planned.span.staff,
     planned.span.from,
     planned.start?.layer ?? voiceOf(planned.span),
-    spanKindId(kind, planned.span.to),
+    `${spanKindId(kind, planned.span.to)}${planned.span.pitch === undefined ? '' : `_${planned.span.pitch}`}`,
   )
 
 export function spanElement(
@@ -197,7 +232,15 @@ export function spanElement(
   const { span } = planned
   const id = spanXmlId(planned)
   const offset = span.offset ?? {}
-  if (span.kind === 'slur') {
+  if (span.kind !== 'hairpin') {
+    if (span.kind === 'tie') {
+      const curve = span.side ? ` curvedir="${span.side}"` : ''
+      const leans =
+        span.endsOn && planned.start && planned.end
+          ? ` type="from-${planned.start.id} to-${planned.end}"`
+          : ''
+      return `<tie xml:id="${id}" staff="${staff}" ${ends}${curve}${span.dashed ? ' lform="dashed"' : ''}${leans}/>`
+    }
     const curve = span.side ?? planned.side
     const side = curve ? ` curvedir="${curve}"` : ''
     const vo = offset.slur?.y ?? 0

@@ -141,6 +141,7 @@ export function flippable(state: EditorState): boolean {
     return (
       mark.curve !== undefined &&
       (mark.kind === 'slur' ||
+        mark.kind === 'tie' ||
         tiedMidi(mark.kind) !== null ||
         ON_THE_NOTE.some((each) => each === mark.kind))
     )

@@ -510,7 +510,9 @@ export {
   type PlacedRest,
   type SpanKind,
   type HairpinForm,
-  type SlurSpan,
+  tiedPitches,
+  type CurveSpan,
+  type TiedPitch,
   type HairpinSpan,
   type Span,
 } from './spans'

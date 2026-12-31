@@ -7,7 +7,7 @@ import {
   type PracticeState,
 } from '@/features/playback'
 import { WEAK, weakestBars, weakZones } from '@/entities/take'
-import type { Performance } from '@piano/music/arrangement'
+import { isStruck, type Performance } from '@piano/music/arrangement'
 import { pitchClass, type SpelledNote } from '@piano/music'
 
 interface HandNotes {
@@ -135,7 +135,7 @@ export function passReport(
   for (const group of performance.beatGroups.slice(first, last + 1)) {
     const played = group.notes.some((index) => {
       const note = performance.notes[index]
-      return note !== undefined && practised[note.hand]
+      return note !== undefined && isStruck(note) && practised[note.hand]
     })
     if (played && (!reached || reached[group.bar])) steps[group.bar] = (steps[group.bar] ?? 0) + 1
   }

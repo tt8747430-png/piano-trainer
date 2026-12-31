@@ -1,6 +1,6 @@
 import type { Hands } from '@piano/music'
 import { noteStaff } from '@/entities/piece'
-import type { Performance } from '@piano/music/arrangement'
+import { isStruck, type Performance } from '@piano/music/arrangement'
 import type { Midi, Tick } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import { audibleHands, type Audible } from '@/shared/lib/schedule'
@@ -88,7 +88,7 @@ function expectedAt(performance: Performance, beatGroup: number, by: Practised):
   const keys = new Set<Midi>()
   for (const index of performance.beatGroups[beatGroup]?.notes ?? []) {
     const played = performance.notes[index]
-    if (played && practised(played)) keys.add(played.midi)
+    if (played && isStruck(played) && practised(played)) keys.add(played.midi)
   }
   return [...keys].sort((a, b) => a - b)
 }
@@ -262,7 +262,7 @@ function accompaniedAt(performance: Performance, beatGroup: number, by: Practise
   const practised = practisedBy(by)
   return (performance.beatGroups[beatGroup]?.notes ?? []).flatMap((index) => {
     const played = performance.notes[index]
-    return played && !practised(played) ? [played.midi] : []
+    return played && isStruck(played) && !practised(played) ? [played.midi] : []
   })
 }
 

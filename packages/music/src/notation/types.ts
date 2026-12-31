@@ -242,7 +242,7 @@ export type StaffVoices = Readonly<Record<PianoStaff, readonly ScoreVoice[]>> &
 
 export type Condensed = readonly (readonly SingleStaff[])[]
 
-export type ScoreSpan = Span & { readonly staff: StaffId }
+export type ScoreSpan = Span & { readonly staff: StaffId; readonly pitch?: Midi }
 
 export interface Cue {
   readonly staff: SingleStaff

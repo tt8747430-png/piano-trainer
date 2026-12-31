@@ -93,7 +93,7 @@ const spanCommon = {
 export const spansSchema = list(
   v.variant('kind', [
     v.strictObject({
-      kind: v.literal('slur'),
+      kind: v.picklist(['slur', 'tie']),
       ...spanCommon,
       side: v.optional(v.picklist(['above', 'below'])),
       dashed: v.optional(v.literal(true)),

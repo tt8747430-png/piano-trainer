@@ -73,7 +73,7 @@ import {
   isNoteVelocity,
   type CurveSide,
   type HairpinSpan,
-  type SlurSpan,
+  type CurveSpan,
   type Span,
   type SpelledNote,
   type Syllable,
@@ -331,7 +331,7 @@ function placedAt(attrs: Readonly<Record<string, string>>): { y?: number; x?: nu
   return { ...(y ? { y } : {}), ...(x ? { x } : {}) }
 }
 
-function slurPlace(start: SlurFlag, stop: SlurFlag): Pick<SlurSpan, 'offset'> {
+function slurPlace(start: SlurFlag, stop: SlurFlag): Pick<CurveSpan, 'offset'> {
   const head = start.y ?? 0
   const tail = stop.y ?? 0
   const headX = start.x ?? 0
@@ -630,7 +630,16 @@ interface Building {
   lyrics: Lyric[]
   tieStart: boolean
   tieStop: boolean
+  tieAsLine: boolean
   slurs: SlurFlag[]
+}
+
+interface PlacedTie {
+  readonly staff: number
+  readonly voice: string
+  readonly tick: Tick
+  readonly midi: Midi
+  readonly grace: number
 }
 
 interface PlacedSlurs {
@@ -745,6 +754,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   const wedges: ReadSpan[] = []
   const restSlurs: PlacedSlurs[] = []
   const graceSlurs: PlacedSlurs[] = []
+  const graceTies: PlacedTie[] = []
   const restsRead: {
     staff: number
     voice: string
@@ -880,7 +890,10 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     const openLines = new Map<string, LineSpan>()
     const awaiting: Pending[] = []
     const openWedges = new Map<string, OpenWedge>()
-    const graces = new Map<string, { note: GraceNote; slurs: readonly SlurFlag[] }[]>()
+    const graces = new Map<
+      string,
+      { note: GraceNote; slurs: readonly SlurFlag[]; tieStart: boolean }[]
+    >()
     const verses = new Map<string, number>()
     const last = new Map<string, Building>()
     let lastStruck: Building | undefined
@@ -1190,6 +1203,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
                     ...(read.appoggiatura ? { appoggiatura: true as const } : {}),
                   },
                   slurs: read.slurs,
+                  tieStart: read.tieStart,
                 },
               ])
               break
@@ -1209,15 +1223,17 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             const grace = graces.get(voice)
             if (grace && !read.chord) {
               marks.grace = grace.map((each) => each.note)
-              grace.forEach(({ slurs }, at) =>
+              grace.forEach(({ note, slurs, tieStart }, at) => {
+                if (tieStart)
+                  graceTies.push({ staff, voice, tick: onset, midi: note.midi, grace: at })
                 graceSlurs.push({
                   staff,
                   voice,
                   tick: onset,
                   slurs: slurs.filter((slur) => slur.type === 'start'),
                   grace: at,
-                }),
-              )
+                })
+              })
               graces.delete(voice)
             }
             const building: Building = {
@@ -1237,6 +1253,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               }),
               tieStart: read.tieStart,
               tieStop: read.tieStop,
+              tieAsLine: ours && read.tieNumbered,
               slurs: read.chord ? [] : read.slurs,
             }
             if (read.chord && before) {
@@ -1329,7 +1346,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     starts,
     timed.map((_, at) => writtenBar(timed, at, meter)),
   )
-  const joined = joinTies(notes)
+  const { notes: joined, spans: tied } = joinTies(notes, graceTies, staves)
   const unseenRests = hiddenRests(
     lengths.map((ticks, index) => ({
       from: starts[index] ?? 0,
@@ -1345,9 +1362,17 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   })
   if (homeless > 0) leave('marks', homeless)
   const slurred = slursOf(joined, [...graceSlurs, ...restSlurs], staves)
-  const spans = [...slurred.spans, ...wedges.map((each) => voicedSpan(each, joined))]
+  const spans = [...slurred.spans, ...tied, ...wedges.map((each) => voicedSpan(each, joined))]
   const read: ReadNote[] = joined.map((n) => {
-    const { lyrics: _lyrics, tieStart: _start, tieStop: _stop, marks, finger, ...rest } = n
+    const {
+      lyrics: _lyrics,
+      tieStart: _start,
+      tieStop: _stop,
+      tieAsLine: _line,
+      marks,
+      finger,
+      ...rest
+    } = n
     return {
       ...rest,
       ...(finger ? { finger } : {}),
@@ -1874,6 +1899,7 @@ type NoteRead =
       lyrics: { number: string; syllable?: Syllable; extend?: Lyric['extend'] }[]
       tieStart: boolean
       tieStop: boolean
+      tieNumbered: boolean
       leftOut: number
       wavy: { readonly starts: boolean; readonly stops: boolean }
       flagged: boolean
@@ -2012,6 +2038,7 @@ function readNote(
   if (quarterTone === 1 || quarterTone === -1) marks.quarter = quarterTone
   if (microtone) marks.microtone = microtone
   let tieStop = ties.includes('stop')
+  let tieNumbered = false
   for (const notations of childrenOf(note, 'notations')) {
     for (const child of notations.children) {
       if (typeof child === 'string') continue
@@ -2021,6 +2048,7 @@ function readNote(
           if (child.attrs.type === 'start' && child.attrs['line-type'] === 'dashed')
             marks.tieDashed = true
           if (child.attrs.type === 'stop') tieStop = true
+          if (child.attrs.type === 'stop' && child.attrs.number) tieNumbered = true
           if (child.attrs.type === 'let-ring') marks.laissezVibrer = true
           if (child.attrs.type === 'start' && child.attrs.orientation === 'over')
             marks.tieSide = 'above'
@@ -2188,6 +2216,7 @@ function readNote(
     lyrics,
     tieStart,
     tieStop,
+    tieNumbered,
     leftOut,
     wavy,
     flagged,
@@ -2249,21 +2278,71 @@ function keepWritten(
   }
 }
 
-function joinTies(notes: readonly Building[]): Building[] {
-  const open = new Map<string, Building>()
+interface OpenTie {
+  readonly note: Building
+  readonly last: Building
+}
+
+function crossingTie({ note, last }: OpenTie, n: Building): ReadSpan {
+  const { tieSide, tieDashed } = last.marks
+  if (note === last) {
+    delete last.marks.tieSide
+    delete last.marks.tieDashed
+  }
+  return {
+    staff: note.staff,
+    voice: note.voice,
+    end: { staff: n.staff, voice: n.voice },
+    span: {
+      kind: 'tie',
+      from: note.startTick,
+      to: n.startTick,
+      ...(tieSide ? { side: tieSide } : {}),
+      ...(tieDashed ? { dashed: true } : {}),
+    },
+  }
+}
+
+const graceTie = ({ staff, voice, tick, grace }: PlacedTie, n: Building): ReadSpan => ({
+  staff,
+  voice,
+  end: { staff: n.staff, voice: n.voice },
+  span: { kind: 'tie', from: tick, to: n.startTick, grace },
+})
+
+const sameEnds = (a: ReadSpan) => (b: ReadSpan) =>
+  a.staff === b.staff &&
+  a.voice === b.voice &&
+  a.end?.staff === b.end?.staff &&
+  a.end?.voice === b.end?.voice &&
+  a.span.from === b.span.from &&
+  a.span.to === b.span.to &&
+  a.span.kind === 'tie' &&
+  b.span.kind === 'tie' &&
+  a.span.grace === b.span.grace
+
+function joinTies(
+  notes: readonly Building[],
+  graces: readonly PlacedTie[],
+  staves: readonly { readonly part: number }[],
+): { readonly notes: Building[]; readonly spans: ReadSpan[] } {
+  const open = new Map<string, OpenTie>()
+  const opened = new Set(graces)
   const kept: Building[] = []
+  const spans: ReadSpan[] = []
+  const partOf = (staff: number) => staves[staff]?.part ?? 0
   const meets = (from: Building | undefined, n: Building) =>
     from !== undefined && from.startTick + from.durationTicks === n.startTick
   for (const n of [...notes].sort((a, b) => a.startTick - b.startTick)) {
     const id = `${n.staff} ${n.voice} ${n.midi}`
-    const own = open.get(id)
-    const fromId = meets(own, n)
-      ? id
-      : [...open].find(
-          ([other, from]) =>
-            other.startsWith(`${n.staff} `) && from.midi === n.midi && meets(from, n),
-        )?.[0]
-    const from = fromId === undefined ? undefined : open.get(fromId)
+    const fromId = n.tieAsLine
+      ? undefined
+      : meets(open.get(id)?.note, n)
+        ? id
+        : [...open].find(
+            ([, { note }]) => note.staff === n.staff && note.midi === n.midi && meets(note, n),
+          )?.[0]
+    const from = fromId === undefined ? undefined : open.get(fromId)?.note
     if (n.tieStop && fromId !== undefined && from) {
       from.durationTicks += n.durationTicks
       const { articulations, articSide } = n.marks
@@ -2281,15 +2360,39 @@ function joinTies(notes: readonly Building[]): Building[] {
         ...n.slurs.filter((slur) => !begun.some((each) => doubles(each, slur))),
       ]
       open.delete(fromId)
-      if (n.tieStart) open.set(id, from)
+      if (n.tieStart) open.set(id, { note: from, last: n })
       continue
     }
-    if (n.tieStop) n.marks.tieIn = true
+    if (n.tieStop) {
+      const graced = [...opened].find(
+        (tie) =>
+          tie.midi === n.midi && tie.tick === n.startTick && partOf(tie.staff) === partOf(n.staff),
+      )
+      const crossing = [...open]
+        .filter(
+          ([, { note }]) =>
+            note.midi === n.midi &&
+            note.startTick < n.startTick &&
+            partOf(note.staff) === partOf(n.staff),
+        )
+        .toSorted(([, a], [, b]) => a.note.startTick - b.note.startTick)
+        .at(-1)
+      if (graced) {
+        opened.delete(graced)
+        spans.push(graceTie(graced, n))
+      } else if (crossing) {
+        open.delete(crossing[0])
+        spans.push(crossingTie(crossing[1], n))
+      } else n.marks.tieIn = true
+    }
     kept.push(n)
-    if (n.tieStart) open.set(id, n)
+    if (n.tieStart) open.set(id, { note: n, last: n })
     else open.delete(id)
   }
-  return kept
+  return {
+    notes: kept,
+    spans: spans.filter((span, index) => spans.findIndex(sameEnds(span)) === index),
+  }
 }
 
 function slursOf(

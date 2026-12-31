@@ -185,7 +185,14 @@ export interface PerformanceNote {
   readonly voice?: OtherVoice
   readonly cross?: Crossing
   readonly courtesy?: true
+  readonly heldUntil?: Tick
+  readonly heldFrom?: Tick
+  readonly fromGrace?: number
+  readonly tiedGraces?: readonly number[]
 }
+
+export const isStruck = (note: PerformanceNote): boolean => note.heldFrom === undefined
+
 export interface BeatGroup {
   readonly tick: Tick
   readonly bar: number

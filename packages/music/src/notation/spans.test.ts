@@ -191,6 +191,32 @@ describe('slurs and hairpins at their positions', () => {
     expect(elements(second ?? '', 'hairpin')[0]).toContain('tstamp="0"')
   })
 
+  it('ties every pitch two chords share, from the last note of a held one', () => {
+    const chord = (beat: number, beats: number, ...keys: number[]) =>
+      keys.map((key) => ({ ...note(beat, beats), midi: midi(key) }))
+    const mei = meiOf(
+      [...chord(0, 5, 72, 76), ...chord(6, 1, 72, 74, 76)],
+      [{ kind: 'tie', hand: 'rh', from: 0, to: 6 * BEAT }],
+    )
+    const long = elements(mei, 'tie').filter((tie) => tie.includes(`-${6 * BEAT}-`))
+    expect(long).toHaveLength(2)
+    for (const tie of long) expect(tie).toContain(`startid="#n-treble-${4 * BEAT}-1-`)
+    expect(new Set(long.map((tie) => /xml:id="([^"]*)"/.exec(tie)?.[1])).size).toBe(2)
+  })
+
+  it('ties a grace note to its note, and a note to the other hand', () => {
+    const graced = { ...note(0), marks: { grace: [{ midi: midi(72), spelled: C }] } }
+    const own = meiOf([graced], [{ kind: 'tie', hand: 'rh', from: 0, to: 0, grace: 0 }])
+    const [tie] = elements(own, 'tie')
+    expect(tie).toContain('startid="#g-treble-0-1-0"')
+    expect(tie).toContain('endid="#n-treble-0-1-0"')
+    const low: TimedNote = { ...note(0), hand: 'lh' }
+    const across = { kind: 'tie', hand: 'lh', from: 0, to: 2 * BEAT, endsOn: 'above' } as const
+    const [slanted] = elements(meiOf([low, note(2)], [across]), 'tie')
+    expect(slanted).toContain(`endid="#n-treble-${2 * BEAT}-1-0"`)
+    expect(slanted).toContain('type="from-')
+  })
+
   it('ends a slur on a tied note at the last note of the tie', () => {
     const mei = meiOf([note(0), note(3, 2)], [{ kind: 'slur', hand: 'rh', from: 0, to: 3 * BEAT }])
     const [slur] = elements(mei, 'slur')

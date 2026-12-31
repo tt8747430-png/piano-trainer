@@ -1445,11 +1445,12 @@ class Writer {
       spanElement(
         planned,
         this.number(planned.span.staff),
-        `startid="#${planned.start?.id}" endid="#${id}"`,
+        `startid="#${planned.start?.id}" endid="#${planned.end}"`,
         this.overWords(planned.span.staff, planned.first, planned.last),
       )
     for (const planned of ending)
-      if (planned.span.kind === 'slur') this.controlsOf(planned.first, controls).push(at(planned))
+      if (planned.span.kind !== 'hairpin')
+        this.controlsOf(planned.first, controls).push(at(planned))
     for (const planned of ending)
       if (planned.span.kind === 'hairpin')
         this.controlsOf(planned.first, controls).push(at(planned))

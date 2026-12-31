@@ -870,7 +870,7 @@ const isKind = (grace: readonly GraceNote[] | undefined, kind: GraceKind): boole
 
 function slursOnGraces(draft: Draft, layer: NoteLayer): Draft {
   const lost = (span: Draft['spans'][number]) =>
-    span.kind === 'slur' &&
+    span.kind !== 'hairpin' &&
     span.layer === layer &&
     span.grace !== undefined &&
     !notesOf(draft, layer).some(

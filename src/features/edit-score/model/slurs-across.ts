@@ -7,7 +7,7 @@ import {
   type DraftSpan,
   type NoteLayer,
 } from '@/entities/piece'
-import { endPlaceOf, placeOf, spanBetween, type VoicePlace } from './moved-spans'
+import { endPlaceOf, placeOf, samePlace, spanBetween, type VoicePlace } from './moved-spans'
 import { notesOf } from './notes'
 import { withSpans } from './spans'
 import type { EditorState, TickSpan } from './state'
@@ -53,26 +53,27 @@ export function slurAcross(state: EditorState): DraftSpan | null {
   )
 }
 
-const samePlace = (a: VoicePlace, b: VoicePlace) => a.layer === b.layer && a.voice === b.voice
+const graceOf = (span: DraftSpan) => (span.kind === 'hairpin' ? undefined : span.grace)
 
-const sameSlur = (a: DraftSpan) => (b: DraftSpan) =>
-  b.kind === 'slur' &&
+export const sameCurve = (a: DraftSpan) => (b: DraftSpan) =>
+  a.kind === b.kind &&
   !b.ossia &&
+  graceOf(a) === graceOf(b) &&
   a.from === b.from &&
   a.to === b.to &&
   samePlace(placeOf(a), placeOf(b)) &&
   samePlace(endPlaceOf(a), endPlaceOf(b))
 
-export const isSlurred = (draft: Draft, slur: DraftSpan): boolean =>
-  draft.spans.some(sameSlur(slur))
+export const areDrawn = (draft: Draft, curves: readonly DraftSpan[]): boolean =>
+  curves.length > 0 && curves.every((curve) => draft.spans.some(sameCurve(curve)))
 
-export function slurToggled(draft: Draft, slur: DraftSpan, turnsOn?: boolean): Draft {
-  const already = isSlurred(draft, slur)
+export function curvesToggled(
+  draft: Draft,
+  curves: readonly DraftSpan[],
+  turnsOn?: boolean,
+): Draft {
+  const already = areDrawn(draft, curves)
   if (turnsOn === already) return draft
-  return withSpans(
-    draft,
-    already
-      ? draft.spans.filter((span) => !sameSlur(slur)(span))
-      : [...draft.spans, slur].sort(bySpanStart),
-  )
+  const others = draft.spans.filter((span) => !curves.some((curve) => sameCurve(curve)(span)))
+  return withSpans(draft, already ? others : [...others, ...curves].sort(bySpanStart))
 }

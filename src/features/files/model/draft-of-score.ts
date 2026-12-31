@@ -241,7 +241,7 @@ function spansOf(score: ReadScore, layers: readonly PlacedLayer[], end: Tick): D
       layer: on.layer,
       ...(on.ossia ? { ossia: true as const } : {}),
     }
-    if (span.kind !== 'slur') return [{ ...span, ...own }]
+    if (span.kind === 'hairpin') return [{ ...span, ...own }]
     const stop = read.end && placed(read.end)
     const endsOn = stop && crossingTo(on.layer, stop.on.layer)
     if (!stop || (stop.on !== on && !endsOn)) return [{ ...span, ...own }]

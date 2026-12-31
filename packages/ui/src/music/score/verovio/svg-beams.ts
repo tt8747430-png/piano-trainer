@@ -122,22 +122,30 @@ export function liftBeams(svg: SVGSVGElement) {
 
 const TIE_LIFT = /\blift-(-?\d+)_(-?\d+)\b/
 
+const headHeight = (svg: SVGSVGElement, id: string | undefined): number | undefined =>
+  numbers(svg.querySelector(`[id="${id}"] .notehead use`)?.getAttribute('transform') ?? null)[1]
+
+const CROSSES_STAVES = /\bfrom-(\S+) to-(\S+)/
+
 export function liftTies(svg: SVGSVGElement) {
   const half = staffSpace(svg) / 2
   if (!(half > 0)) return
-  for (const tie of svg.querySelectorAll('g.tie[class*="lift-"]')) {
-    const lift = TIE_LIFT.exec(tie.getAttribute('class') ?? '')
+  for (const tie of svg.querySelectorAll('g.tie[class*="lift-"], g.tie[class*="from-"]')) {
+    const classes = tie.getAttribute('class') ?? ''
+    const lift = TIE_LIFT.exec(classes)
+    const [, from, to] = CROSSES_STAVES.exec(classes) ?? []
+    const fall = (headHeight(svg, from) ?? 0) - (headHeight(svg, to) ?? 0)
     const path = tie.querySelector('path')
-    const numbers = (path?.getAttribute('d') ?? '').match(/-?\d+(\.\d+)?/g)?.map(Number) ?? []
-    if (!lift || !path || numbers.length < 14) continue
-    const [left = 0, , , , , , right = 0] = numbers
-    const head = Number(lift[1])
-    const tail = Number(lift[2])
+    const curve = numbers(path?.getAttribute('d') ?? null)
+    if ((!lift && !to) || !path || curve.length < 14) continue
+    const [left = 0, , , , , , right = 0] = curve
+    const head = Number(lift?.[1] ?? 0)
+    const tail = lift ? Number(lift[2]) : fall / half
     const shift = (x: number) => -(head + ((tail - head) * (x - left)) / (right - left || 1)) * half
     const points: number[] = []
-    for (let at = 0; at + 1 < numbers.length; at += 2) {
-      const x = numbers[at] ?? 0
-      points.push(x, (numbers[at + 1] ?? 0) + shift(x))
+    for (let at = 0; at + 1 < curve.length; at += 2) {
+      const x = curve[at] ?? 0
+      points.push(x, (curve[at + 1] ?? 0) + shift(x))
     }
     const pair = (at: number) => `${points[at]},${points[at + 1]}`
     path.setAttribute(
