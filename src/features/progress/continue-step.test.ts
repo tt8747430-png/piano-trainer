@@ -1,6 +1,13 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterAll, describe, expect, it, vi } from 'vitest'
 import { allJourneys } from '@/entities/lesson'
 import { continueStep, continueVerb, openJourneyStep, trackProgress } from './continue-step'
+
+vi.hoisted(() => {
+  vi.resetModules()
+})
+afterAll(() => {
+  vi.resetModules()
+})
 
 vi.mock('virtual:content-snapshot', async () => {
   const { default: fixture } = await import('@/shared/api/content/testing/snapshot')

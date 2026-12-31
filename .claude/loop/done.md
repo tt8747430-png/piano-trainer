@@ -9,6 +9,8 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [flaky-continue-step] P2: `continue-step.test.ts` fails when it shares a worker with a file that already read the content
+  snapshot (the mock comes too late); passes alone
 - [x] [held-marks] P1: a dynamic, word or text on a beat inside a held note (Dorico has it; common in imported scores: a whole note tied, then p). Today an import moves it to the next note, or leaves it out and says so. Needs a place in the saved song: like marks at a rest, by beat, with its text form, engraving, clicking, moving, playback and file round trip.
 - [x] [crit2-8] P2: phone editor and player rely on icons without words.
 - [x] [crit2-9] P3: lesson "1 of 11" beside "0 of 13 learned"; interval buttons' number is not named; Explore has no shortcut
