@@ -35,7 +35,10 @@ function NavFound({ query, place }: { query: string; place: SettingsPlace | null
           <Link
             key={setting.label}
             {...settingLink(page, setting)}
-            className={cn(NAV_ROW, 'h-auto min-h-10 py-2 ps-10.5 text-muted-foreground')}
+            className={cn(
+              NAV_ROW,
+              'h-auto min-h-10 py-2 ps-10.5 pointer-coarse:h-auto pointer-coarse:min-h-11 text-muted-foreground',
+            )}
           >
             {t(setting.label)}
           </Link>

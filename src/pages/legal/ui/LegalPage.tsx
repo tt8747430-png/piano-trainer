@@ -36,7 +36,7 @@ function LegalPage({ page }: { page: 'privacy' | 'terms' }) {
             <a
               key={key}
               href={`#${sectionId(key)}`}
-              className="flex min-h-10 items-center rounded-control bg-muted px-3 text-sm font-medium reacts"
+              className="flex min-h-10 items-center rounded-control bg-muted px-3 text-sm font-medium reacts pointer-coarse:min-h-11"
             >
               {heading}
             </a>

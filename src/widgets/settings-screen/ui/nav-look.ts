@@ -1,6 +1,6 @@
 import { PLACE } from '@piano/ui'
 
-export const NAV_ROW = `${PLACE} flex h-10 w-full items-center gap-3 px-3 text-sm`
+export const NAV_ROW = `${PLACE} flex h-10 w-full pointer-coarse:h-11 items-center gap-3 px-3 text-sm`
 
 export const NAV_HEAD = 'section-label px-3 pb-1'
 

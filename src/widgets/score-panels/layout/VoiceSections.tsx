@@ -42,7 +42,10 @@ export function VoicesShownSection() {
               {NOTE_VOICES.map((voice) => {
                 const on = shownOn(staff).includes(voice)
                 return (
-                  <label key={voice} className="flex min-h-10 items-center gap-2">
+                  <label
+                    key={voice}
+                    className="flex min-h-10 items-center gap-2 pointer-coarse:min-h-11"
+                  >
                     <Checkbox
                       aria-label={t('layout.voiceShown', { n: voice })}
                       checked={on}
