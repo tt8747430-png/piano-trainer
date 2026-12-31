@@ -95,25 +95,28 @@ export function explodeNotes(draft: Draft, layer: NoteLayer, where: Stretch): Dr
 export function implodeNotes(draft: Draft, layer: NoteLayer, where: Stretch): Draft {
   const [, ...others] = stavesFrom(draft, layer, where)
   const base = notesOf(draft, layer)
-  const sounding = (n: DraftNote, at: number) =>
-    n.startTick <= at && at < n.startTick + n.durationTicks
   const added: DraftNote[] = []
   const written = new Map<DraftNote, NoteVoice>()
   const add = (note: DraftNote, voice: NoteVoice) => {
     added.push(writtenIn(note, voice))
     written.set(note, voice)
   }
+  const fits = (note: DraftNote, voice: NoteVoice) =>
+    [...base, ...added].every(
+      (n) =>
+        voiceOf(n) !== voice ||
+        n.startTick >= note.startTick + note.durationTicks ||
+        n.startTick + n.durationTicks <= note.startTick ||
+        (n.startTick === note.startTick &&
+          n.durationTicks === note.durationTicks &&
+          n.midi !== note.midi),
+    )
   others.forEach((staff, place) => {
     const own = NOTE_VOICES[place + 1]
+    const voices = [1, ...(own === undefined ? [] : [own]), ...NOTE_VOICES] as const
     for (const note of notesOf(draft, staff).filter(isAt(where))) {
-      const all = [...base, ...added].filter((n) => voiceOf(n) === 1)
-      const together = all.filter((n) => n.startTick === note.startTick)
-      const fits =
-        together.length === 0
-          ? !all.some((n) => sounding(n, note.startTick))
-          : together.every((n) => n.durationTicks === note.durationTicks)
-      if (fits && !together.some((n) => n.midi === note.midi)) add(note, 1)
-      else if (own !== undefined) add(note, own)
+      const voice = voices.find((each) => fits(note, each)) ?? own
+      if (voice !== undefined) add(note, voice)
     }
   })
   if (added.length === 0) return draft

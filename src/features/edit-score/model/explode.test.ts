@@ -20,6 +20,11 @@ describe('implode and explode by voice', () => {
     expect(writeDraft(draft).staves?.[0]?.notes).toBe('C5/4 v2:E4/2@1 v2:G4/2@3')
   })
 
+  it('implodes a note that would cover the next one into its own voice', () => {
+    const draft = implodeNotes(readDraft(two('r/1 C5/3', 'E4/2 G4/2')), 'staff0', WHOLE)
+    expect(writeDraft(draft).staves?.[0]?.notes).toBe('r/1 v2:E4/2@1 C5/3 v2:G4/2@3')
+  })
+
   it('explodes each voice onto its own staff', () => {
     const draft = explodeNotes(readDraft(two('C5/4 v2:E4/2@1 v2:G4/2@3', 'r/4')), 'staff0', WHOLE)
     const music = writeDraft(draft)
