@@ -17,6 +17,7 @@ import {
   loopParam,
   pedalKeys,
   songRange,
+  learnersMusic,
   practiceMarks,
   practisedHands,
   readLoop,
@@ -81,6 +82,7 @@ export interface PracticePlayer {
   readonly positions: boolean
   readonly click: boolean
   readonly performance: Performance
+  readonly learners: Performance
   readonly pedalDown: boolean
   readonly pedalKeys: ReadonlySet<Midi>
   readonly keys: boolean
@@ -194,19 +196,20 @@ export function usePracticePlayer(
   const answers = waiting || follows
   const rhythm = tapsRhythm(state.mode)
   const received = waiting ? state.received : undefined
-  const hands = useMemo(
-    () => (answers ? practisedHands(practisedHand) : audibleHands(practisedHand)),
-    [answers, practisedHand],
-  )
+  const hands = useMemo(() => {
+    if (mine) return audibleHands('both')
+    return answers ? practisedHands(practisedHand) : audibleHands(practisedHand)
+  }, [answers, practisedHand, mine])
   const range = useMemo(() => songRange(performance, keysShown), [performance, keysShown])
+  const learners = useMemo(() => learnersMusic(performance, mine), [performance, mine])
   const marks = useMemo(
     () =>
-      practiceMarks(performance, state.beatGroup, {
+      practiceMarks(learners, state.beatGroup, {
         hands,
         held: !answers,
         ...(received ? { received } : {}),
       }),
-    [performance, state.beatGroup, hands, received, answers],
+    [learners, state.beatGroup, hands, received, answers],
   )
   const wrong = useMemo(
     () => (state.wrong === null ? undefined : new Set([state.wrong])),
@@ -237,8 +240,8 @@ export function usePracticePlayer(
   )
   const bar = performance.beatGroups[state.beatGroup]?.bar ?? 0
   const heldByPedal = useMemo(
-    () => pedalKeys(performance, state.beatGroup),
-    [performance, state.beatGroup],
+    () => pedalKeys(learners, state.beatGroup),
+    [learners, state.beatGroup],
   )
   const hidden = useMemo(() => hiddenStaves(staves), [staves])
   const anchor = useRef<number | null>(null)
@@ -260,6 +263,7 @@ export function usePracticePlayer(
     positions: toggles.positions,
     click,
     performance,
+    learners,
     pedalDown:
       pedalSpanAt(performance.pedal, performance.beatGroups[state.beatGroup]?.tick ?? 0) !== null,
     pedalKeys: heldByPedal,

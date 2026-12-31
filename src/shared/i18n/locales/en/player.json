@@ -520,6 +520,12 @@
     "longer": "Longer",
     "notesOff": "All notes off",
     "mode": "Mode",
+    "does": {
+      "listen": "The app plays, you listen.",
+      "wait": "The music waits until you play the right notes.",
+      "follow": "You play, and the other parts keep to your tempo.",
+      "rhythm": "Tap the rhythm, on any key."
+    },
     "record": "Record",
     "stopRecording": "Stop recording",
     "recall": "Retrospective record",
@@ -569,9 +575,6 @@
     "created": "Created",
     "restored": "Restored {{when}}",
     "said": "Restored the song as it was {{when}}"
-  },
-  "practiceSheet": {
-    "play": "Play"
   },
   "shortcuts": {
     "group": "Playback",

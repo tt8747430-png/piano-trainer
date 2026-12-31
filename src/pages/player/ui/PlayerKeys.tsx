@@ -62,7 +62,7 @@ export function PlayerKeys({
           marks={marks}
           wrong={player.wrong}
           music={{
-            notes: performance.notes,
+            notes: player.learners.notes,
             tick: () => practice.clock?.() ?? cursorTick,
             perSecond: (player.shownTempo * TICKS_PER_BEAT) / 60,
             playing: practice.clock !== null,

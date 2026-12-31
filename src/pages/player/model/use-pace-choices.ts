@@ -7,7 +7,11 @@ import { HANDS } from '@piano/music'
 export function usePaceChoices(
   player: PracticePlayer,
   view: PracticeView,
-  { twoHands, swings }: { twoHands: boolean; swings: boolean },
+  {
+    myPart,
+    twoHands,
+    swings,
+  }: { myPart: PlayerBarChoice | null; twoHands: boolean; swings: boolean },
 ): readonly PlayerBarChoice[] {
   const { t } = useTranslation(['player', 'common'])
   const mode: PlayerBarChoice = {
@@ -17,6 +21,7 @@ export function usePaceChoices(
     options: (['listen', 'wait', 'follow', 'rhythm'] as const).map((value) => ({
       value,
       label: t(`playerBar.${value}`),
+      detail: t(`playerBar.does.${value}`),
       chosen: view.mode === value,
       pick: () => (value === 'listen' ? player.listenAt(player.tempo) : player.setMode(value)),
     })),
@@ -44,5 +49,10 @@ export function usePaceChoices(
       pick: () => player.setSwing(value),
     })),
   }
-  return [mode, ...(twoHands ? [hands] : []), ...(swings ? [swing] : [])]
+  return [
+    mode,
+    ...(myPart ? [myPart] : []),
+    ...(twoHands ? [hands] : []),
+    ...(swings ? [swing] : []),
+  ]
 }

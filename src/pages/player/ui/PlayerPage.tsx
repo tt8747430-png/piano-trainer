@@ -1,4 +1,4 @@
-import { Group, StatusMessage, Button, sayUndo } from '@piano/ui'
+import { StatusMessage, Button, sayUndo } from '@piano/ui'
 import { useUp, useLocale } from '@piano/ui/lib'
 import { Link, useParams, useRouter, useSearch } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
@@ -23,6 +23,7 @@ import {
   pieceKey,
   isSingleStaff,
   flowCasts,
+  type LaidOut,
   type LayoutRef,
   withTab,
   flowOf,
@@ -45,9 +46,7 @@ import {
   SoundSettings,
   AudioRecordings,
   ScoreLayoutRows,
-  MyPartRow,
   PartsFold,
-  choosesPart,
   SongVersions,
 } from '@/widgets/player-setup'
 import type { PlayerSearch } from '../model/player-search'
@@ -59,6 +58,7 @@ import { useMovements, useTimesThrough, type PlaysOn } from '../model/use-moveme
 import { useOpenedVersion } from '../model/use-opened-version'
 import { useSongActions } from '../model/use-song-actions'
 import type { PlayerStaves } from '@/features/playback'
+import { useMyPart } from '../model/use-my-part'
 import { usePlayer } from '../model/use-player'
 import { usePlayerRecording } from '../model/use-player-recording'
 import { useRecordedPlayer } from '../model/use-recorded-player'
@@ -69,6 +69,7 @@ import { OtherMovements } from './OtherMovements'
 import { AnnotateBar } from './AnnotateBar'
 import { useSongHistory } from '@/widgets/score-view'
 
+const NO_STAVES: LaidOut = {}
 const NO_MARKS: readonly Annotation[] = []
 
 function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
@@ -172,10 +173,7 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
   const onStaves = (next: PlayerStaves) => setSearch({ staves: stavesParam(next) })
   const [changedShown, setChangedShown] = useState(false)
   const home = pieceKey(piece)
-  const myPart =
-    chart && choosesPart(chart) ? (
-      <MyPartRow music={chart} mine={search.part} onMine={(part) => setSearch({ part })} />
-    ) : null
+  const myPart = useMyPart(chart ?? NO_STAVES, search.part, (part) => setSearch({ part }))
   return (
     <PieceInversions pieceId={piece.id}>
       <PlayerLayout
@@ -227,6 +225,7 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
         }}
         history={history}
         view={search}
+        myPart={myPart}
         player={shownPlayer}
         record={record}
         recording={
@@ -279,26 +278,22 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
                 onStaves={onStaves}
                 head={
                   chart ? (
-                    <>
-                      <ScoreLayoutRows
-                        music={chart}
-                        voices={voices}
-                        layout={main}
-                        onLayout={(next) => {
-                          tabs.save(withTab(tabs.saved, main, next))
-                          showLayout(next)
-                        }}
-                        beside={search.beside}
-                        onBeside={onBeside}
-                      />
-                      {myPart}
-                    </>
+                    <ScoreLayoutRows
+                      music={chart}
+                      voices={voices}
+                      layout={main}
+                      onLayout={(next) => {
+                        tabs.save(withTab(tabs.saved, main, next))
+                        showLayout(next)
+                      }}
+                      beside={search.beside}
+                      onBeside={onBeside}
+                    />
                   ) : undefined
                 }
               />
             </>
           ),
-          chart: myPart ? <Group label={t('parts.mine')}>{myPart}</Group> : null,
         }}
         marked={{
           annotations,

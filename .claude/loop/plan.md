@@ -321,14 +321,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 - [x] [crit-F4] P2: speaker icon means both Playback options and Audio in the Player
 - [x] [crit-F8] P2: right answer key is blue, not green with a tick
-- [ ] [crit2-2] P1: practising a beginner's song does not ask for its tune: one melody staff + a generated pattern puts chords
-  in the right hand (Hot Cross Buns, Wait and Easy; about 34 of 157 pieces). "Original" names a generated accompaniment.
 - [ ] [crit2-3] P1: the first lessons teach the keys without showing them; a question's keyboard prints its answer (C4, C5).
   The lesson texts are published content (owner's yes); hiding key names while a question is open is the app's.
-- [ ] [crit2-4] P2: the four practice modes are not explained where they are chosen; the phone's bar does not name the mode.
-- [ ] [crit2-5] P2: a clean exercise result has no Next key.
 - [ ] [crit2-6] P2: a lesson read to its end with questions unanswered says nothing about why it is not learned.
-- [ ] [crit2-7] P2: a Russian exercise title loses its key on a phone.
 - [ ] [crit2-8] P2: phone editor and player rely on icons without words.
 - [ ] [crit2-9] P3: lesson "1 of 11" beside "0 of 13 learned"; interval buttons' number is not named; Explore has no shortcut
   listed; "New personal best" on a first attempt; Russian lesson texts say «буква» (published text: owner's yes).

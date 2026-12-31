@@ -1,7 +1,9 @@
 import type { SongRange } from '@piano/ui/lib'
 import type { KeyMark, KeyMarks } from '@piano/ui/music'
 import { noteFingers, type Performance, type PerformanceNote } from '@piano/music/arrangement'
-import { keyboardRange, midi, type KeyRange, type Midi, type Tick } from '@piano/music'
+import { keyboardRange, midi, type Hand, type KeyRange, type Midi, type Tick } from '@piano/music'
+import type { StaffId } from '@piano/music/notation'
+import { noteStaff } from '@/entities/piece'
 import { isAudible, pedalSpanAt, type Audible } from '@/shared/lib/schedule'
 import type { DiagramChord } from './chord-diagram'
 import { withFingers } from './model/marks'
@@ -10,6 +12,23 @@ const heldAt = (notes: readonly PerformanceNote[], tick: Tick): PerformanceNote[
   notes.filter(
     (n) => n.silent !== true && n.startTick <= tick && n.startTick + n.durationTicks > tick,
   )
+
+export function learnersMusic(
+  performance: Performance,
+  mine: readonly StaffId[] | null,
+): Performance {
+  if (!mine) return performance
+  const handOf = ({ hand, staff = 0 }: PerformanceNote): Hand => {
+    if (hand !== 'staff') return hand
+    return performance.staves?.[staff]?.clef.startsWith('bass') ? 'lh' : 'rh'
+  }
+  return {
+    ...performance,
+    notes: performance.notes.map((note) =>
+      mine.includes(noteStaff(note)) ? { ...note, hand: handOf(note) } : { ...note, silent: true },
+    ),
+  }
+}
 
 export function practiceMarks(
   performance: Performance,

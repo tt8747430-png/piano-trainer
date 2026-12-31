@@ -25,6 +25,7 @@ export const playWord = ({ playing, resumes }: Pick<PlayerBarPlayback, 'playing'
 interface PlayerBarOption {
   readonly value: string
   readonly label: string
+  readonly detail?: string
   readonly chosen: boolean
   pick(): void
 }

@@ -251,9 +251,19 @@ export function RunLayout({
         <Choice
           field
           label={t('player:playerBar.mode')}
+          info={
+            <dl className="flex flex-col gap-2">
+              {(['listen', 'wait', 'follow', 'rhythm'] as const).map((mode) => (
+                <div key={mode}>
+                  <dt className="font-semibold">{t(`player:playerBar.${mode}`)}</dt>
+                  <dd>{t(`player:playerBar.does.${mode}`)}</dd>
+                </div>
+              ))}
+            </dl>
+          }
           value={view.mode}
           options={[
-            { value: 'listen', label: t('player:practiceSheet.play') },
+            { value: 'listen', label: t('player:playerBar.listen') },
             { value: 'wait', label: t('player:playerBar.wait') },
             { value: 'follow', label: t('player:playerBar.follow') },
             { value: 'rhythm', label: t('player:modes.rhythm.name') },

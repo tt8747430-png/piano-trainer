@@ -35,6 +35,10 @@ type ListboxProps<V extends OptionValue> = OptionSet<V> & {
 
 const LONGEST_SYMBOL = 10
 const SYMBOL_WIDTH = 0.85
+const LONGEST_BESIDE = 40
+
+const explains = <V extends OptionValue>(options: readonly Option<V>[]): boolean =>
+  options.some(({ detail = '' }) => detail.length > LONGEST_BESIDE)
 
 function symbolColumn<V extends OptionValue>(options: readonly Option<V>[]): number {
   const longest = Math.max(0, ...options.map((o) => (o.detail ? o.label.length : 0)))
@@ -44,11 +48,25 @@ function symbolColumn<V extends OptionValue>(options: readonly Option<V>[]): num
 function OptionFace<V extends OptionValue>({
   option,
   column,
+  under,
 }: {
   option: Option<V>
   column: number
+  under: boolean
 }): ReactNode {
   if (option.face !== undefined) return option.face
+  if (under)
+    return (
+      <span className="flex min-w-0 items-center gap-2">
+        {option.icon}
+        <span className="flex min-w-0 flex-col wrap-break-word large-text:hyphens-long-words">
+          {option.label}
+          {option.detail ? (
+            <span className="text-sm text-muted-foreground">{option.detail}</span>
+          ) : null}
+        </span>
+      </span>
+    )
   const inColumn = option.detail !== undefined && column > 0
   return (
     <span className="flex min-w-0 items-center gap-2 large-text:flex-wrap large-text:gap-y-0">
@@ -92,7 +110,9 @@ export function Listbox<V extends OptionValue>(props: ListboxProps<V>) {
         : group.options,
     }))
     .filter((group) => group.options.length > 0)
-  const column = symbolColumn(shown.flatMap((group) => group.options))
+  const listed = shown.flatMap((group) => group.options)
+  const column = symbolColumn(listed)
+  const under = explains(listed)
 
   const isChosen = (value: V) =>
     props.multiple ? props.value.includes(value) : value === props.value
@@ -148,7 +168,7 @@ export function Listbox<V extends OptionValue>(props: ListboxProps<V>) {
               >
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className={cn(MENU_ROW_FACE, reason !== undefined && 'opacity-50')}>
-                    <OptionFace option={option} column={column} />
+                    <OptionFace option={option} column={column} under={under} />
                   </span>
                   {reason === undefined ? null : (
                     <span id={why} className="text-sm text-pretty text-muted-foreground">

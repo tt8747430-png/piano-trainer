@@ -33,6 +33,7 @@ import {
   usePlayerShortcuts,
   ModePrompt,
   RecordingBar,
+  type PlayerBarChoice,
   type PlayerBarPlayback,
   type PlayerBarRecord,
   type PlayerBarTranspose,
@@ -71,6 +72,7 @@ export function PlayerLayout({
   transpose,
   history,
   view,
+  myPart,
   player,
   record,
   recording,
@@ -87,6 +89,7 @@ export function PlayerLayout({
   transpose: PlayerBarTranspose
   history: SongHistory | null
   view: PracticeView
+  myPart: PlayerBarChoice | null
   player: PracticePlayer
   record: PlayerBarRecord
   recording: ComponentProps<typeof RecordingBar> | null
@@ -97,7 +100,6 @@ export function PlayerLayout({
     readonly versions: ReactNode
     readonly audio: ReactNode
     readonly sheet: ReactNode
-    readonly chart: ReactNode
   }
   marked: MarkedScore
   annotating: ReactNode
@@ -115,10 +117,12 @@ export function PlayerLayout({
   const { playing } = practice.state
   const { needs, shown } = useShownMusic(performance)
   const pickup = opensOnPickup(performance.bars, performance.meter)
+  const { mine } = practice.state
   const twoHands = useMemo(() => {
+    if (mine) return false
     const hands = new Set(performance.notes.map((note) => note.hand))
     return hands.has('rh') && hands.has('lh')
-  }, [performance])
+  }, [performance, mine])
   const { hands: chosenHands } = view
   const { setHands } = player
   useEffect(() => {
@@ -130,6 +134,7 @@ export function PlayerLayout({
   const menu = useSongMenu(song, player.tempo, actions, print)
   const acts = useFoundActs(menu.bar, history)
   const paceChoices = usePaceChoices(player, view, {
+    myPart,
     twoHands,
     swings: !beatIsDotted(performance.meter),
   })
@@ -184,7 +189,7 @@ export function PlayerLayout({
         )}
         onPick={(music) => setScoreView(settings, { music })}
       />
-      {shown === 'sheet' ? panels.sheet : panels.chart}
+      {shown === 'sheet' ? panels.sheet : null}
     </>
   )
   const panelBody = { versions: panels.versions, view: viewSettings, audio: panels.audio }

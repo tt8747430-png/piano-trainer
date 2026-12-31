@@ -9,6 +9,9 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [crit2-4] P2: the four practice modes are not explained where they are chosen; the phone's bar does not name the mode.
+- [x] [crit2-2] P1: practising a beginner's song does not ask for its tune: one melody staff + a generated pattern puts chords
+  in the right hand (Hot Cross Buns, Wait and Easy; about 34 of 157 pieces). "Original" names a generated accompaniment.
 - [x] [crit2-1] P1: one mistake in an exercise loses the result page and lowers the tempo without a word (`playedKey` hashes the
   address, the lowered tempo changes it). Practise mistakes missing just when needed.
 - [x] [dorico-carry] TRY FIRST: an accidental or articulation pressed while writing changes the older note after the caret; articulation refused at the end
