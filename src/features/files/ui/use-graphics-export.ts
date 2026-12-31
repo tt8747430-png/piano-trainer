@@ -3,6 +3,7 @@ import { useCreditSidesOf, type ScoreCreditLines } from '@piano/ui/music'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  type BarSpan,
   useLayoutWords,
   useSheetHeadingsOf,
   type LayoutRef,
@@ -12,6 +13,7 @@ import { selectPractice, selectScoreView, useSettingsStoreApi } from '@/entities
 import { say, sayWhile } from '@piano/ui'
 import {
   bareCredits,
+  exportBars,
   exportGraphics,
   type GraphicsFormat,
   type GraphicsNames,
@@ -60,6 +62,7 @@ export function useGraphicsExport(): (
   },
   format: GraphicsFormat,
   ref?: LayoutRef,
+  bars?: BarSpan,
 ) => () => void {
   const { t } = useTranslation(['songs', 'music', 'common'])
   const report = useReportError()
@@ -68,38 +71,37 @@ export function useGraphicsExport(): (
   const words = useLayoutWords()
   const headingsOf = useSheetHeadingsOf()
   const settings = useSettingsStoreApi()
-  return (music, names, format, ref) =>
+  return (music, names, format, ref, bars) =>
     function make() {
       if (making.current) return
       making.current = true
       const said = SAID[format]
       sayWhile(t(said.making))
       const view = selectScoreView(settings.getState())
-      exportGraphics(
-        music,
-        {
-          ...names,
-          piano: t('music:sheet.staves.piano'),
-          pianoShort: t('music:sheet.staves.pianoShort'),
-          credits: creditSides(names.credits),
-          bareCredits: bareCredits(names.credits),
-          words,
-          headingsOf,
-          shown: {
-            chordSymbols: view.chordSymbols,
-            lyrics: view.lyrics,
-            fingers: selectPractice(settings.getState()).fingerNumbers,
-          },
-          files: {
-            part: (title, part) => t('songs:export.files.part', { title, part }),
-            parts: (title) => t('songs:export.files.parts', { title }),
-            booklet: (title) => t('songs:export.files.booklet', { title }),
-            twoUp: (title) => t('songs:export.files.twoUp', { title }),
-          },
+      const pageNames: GraphicsNames = {
+        ...names,
+        piano: t('music:sheet.staves.piano'),
+        pianoShort: t('music:sheet.staves.pianoShort'),
+        credits: creditSides(names.credits),
+        bareCredits: bareCredits(names.credits),
+        words,
+        headingsOf,
+        shown: {
+          chordSymbols: view.chordSymbols,
+          lyrics: view.lyrics,
+          fingers: selectPractice(settings.getState()).fingerNumbers,
         },
-        format,
-        ref,
-      )
+        files: {
+          part: (title, part) => t('songs:export.files.part', { title, part }),
+          parts: (title) => t('songs:export.files.parts', { title }),
+          booklet: (title) => t('songs:export.files.booklet', { title }),
+          twoUp: (title) => t('songs:export.files.twoUp', { title }),
+        },
+      }
+      const made = bars
+        ? exportBars(music, pageNames, bars, ref)
+        : exportGraphics(music, pageNames, format, ref)
+      made
         .then(() => say(t(said.done)))
         .catch((error: unknown) => {
           report(error, window.location.pathname)

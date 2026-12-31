@@ -205,7 +205,12 @@ export const CHOSEN_MENU: MenuGroups = [
         },
         {
           sub: 'bars.menu',
-          entries: run('score/system-break', 'score/frame-break', 'score/one-system'),
+          entries: run(
+            'score/system-break',
+            'score/frame-break',
+            'score/one-system',
+            'score/bars-picture',
+          ),
         },
       ],
     },
@@ -231,6 +236,7 @@ export const PLACE_MENU: MenuGroups = [
         'score/system-break',
         'score/frame-break',
         'score/one-system',
+        'score/bars-picture',
       ),
     },
     NOTE_INPUT,

@@ -1,4 +1,4 @@
-import { spanAt, type Tick } from '@piano/music'
+import { numberFromPickup, spanAt, type Tick } from '@piano/music'
 import {
   readDraft,
   spanOf,
@@ -9,7 +9,7 @@ import {
   type DraftSection,
 } from './draft'
 import type { PieceMusic } from './music'
-import { barsOf, forcesOf } from './timeline'
+import { barsOf, forcesOf, startsOnPickup } from './timeline'
 import type { HandId } from './parse-hands'
 
 interface Window {
@@ -20,13 +20,16 @@ interface Window {
 const within = (tick: Tick, { start, end }: Window): boolean => tick >= start && tick < end
 
 const notesIn = (notes: readonly DraftNote[], window: Window): DraftNote[] =>
-  notes
-    .filter((n) => within(n.startTick, window))
-    .map((n) => ({
-      ...n,
-      startTick: n.startTick - window.start,
-      durationTicks: Math.min(n.durationTicks, window.end - n.startTick),
-    }))
+  notes.flatMap((note) => {
+    const end = Math.min(note.startTick + note.durationTicks, window.end)
+    if (within(note.startTick, window))
+      return [
+        { ...note, startTick: note.startTick - window.start, durationTicks: end - note.startTick },
+      ]
+    if (note.startTick > window.start || end <= window.start) return []
+    const { finger: _finger, marks: _marks, lyrics: _lyrics, courtesy: _courtesy, ...held } = note
+    return [{ ...held, startTick: 0, durationTicks: end - window.start }]
+  })
 
 function sectionsIn(draft: Draft, from: number, to: number): DraftSection[] {
   let index = 0
@@ -148,5 +151,32 @@ export function musicSplitAt(music: PieceMusic, starts: readonly number[]): Piec
   return firsts.map((from, i) => {
     const to = (firsts[i + 1] ?? count) - 1
     return writeDraft(barsBetween(draft, from, to))
+  })
+}
+
+export interface BarSpan {
+  readonly from: number
+  readonly to: number
+}
+
+export function musicOfBars(music: PieceMusic, { from, to }: BarSpan): PieceMusic {
+  const draft = readDraft(music)
+  const passage = barsBetween(draft, from, to)
+  if (from === 0) return writeDraft(passage)
+  const number = numberFromPickup(
+    barsOf(draft).map(({ bar }) => bar),
+    from,
+    startsOnPickup(draft),
+  )
+  const [first, ...sections] = passage.sections
+  const [system = [], ...systems] = first?.systems ?? []
+  const [bar, ...bars] = system
+  if (!first || !bar) return writeDraft(passage)
+  return writeDraft({
+    ...passage,
+    sections: [
+      { ...first, systems: [[{ ...bar, numberFrom: number }, ...bars], ...systems] },
+      ...sections,
+    ],
   })
 }

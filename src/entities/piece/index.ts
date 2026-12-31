@@ -75,6 +75,7 @@ export {
   savedPiece,
 } from './model/flows'
 export { focusPiece, splitFlow } from './model/flow-edits'
+export { musicOfBars, type BarSpan } from './model/flow-split'
 
 export { HAND_IDS, readOpeningHand, type HandId } from './model/parse-hands'
 export {
@@ -392,6 +393,7 @@ export {
   barAt,
   barsInTime,
   barsOf,
+  startsOnPickup,
   systemStarts,
   startsRun,
   chordAt,

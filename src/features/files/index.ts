@@ -8,6 +8,7 @@ export {
 } from './ui/ExportSheet'
 export { useExportItems } from './ui/export-items'
 export { useSongExport, useSongFiles } from './ui/use-song-export'
+export { useGraphicsExport } from './ui/use-graphics-export'
 export { useAudioExport, usePracticeTracksExport } from './ui/use-audio-export'
 
 export { instrumentCount } from './model/export-graphics'

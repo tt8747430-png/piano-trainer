@@ -62,6 +62,7 @@ export function useEditorCommands(
     playback,
     page,
     pageStarts,
+    exportBars,
     letters,
     away,
     stopTake,
@@ -76,6 +77,7 @@ export function useEditorCommands(
       'lasso' | 'setLasso' | 'setGoingTo' | 'setDialog' | 'openField'
     >
     pageStarts: RefObject<() => readonly number[]>
+    exportBars: () => void
     letters: ReturnType<typeof usePianoLetters>
     away: boolean
     stopTake: (() => void) | null
@@ -135,6 +137,9 @@ export function useEditorCommands(
         return true
       case 'alignDynamics':
         alignDynamics(store.getState(), dispatch)
+        return true
+      case 'barsPicture':
+        exportBars()
         return true
       case 'lockSystems':
         return edit({ type: 'lockSystems', starts: pageStarts.current() }, 'score/lock-systems')

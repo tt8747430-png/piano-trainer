@@ -1,14 +1,17 @@
 import {
+  barsOf,
   flowCasts,
   focusFlow,
   hasFlows,
   layoutOf,
   movementTitle,
+  musicOfBars,
   notationLayoutOf,
   partRef,
   playersOf,
   readDraft,
   systemStarts,
+  type BarSpan,
   type LayoutRef,
   type PieceMusic,
   playerStaves,
@@ -112,6 +115,45 @@ async function canvasBytes(
 }
 
 const pagePng = async (svg: string) => canvasBytes(await pageCanvas(svg), FILE_FORMATS.png.type)
+
+const TRIM_MARGIN_MM = 3
+const WHITE = 255
+const CHANNELS = 4
+
+function inkedBox({ data, width, height }: ImageData) {
+  const box = { left: width, top: height, right: -1, bottom: -1 }
+  for (let y = 0; y < height; y += 1)
+    for (let x = 0; x < width; x += 1) {
+      const at = (y * width + x) * CHANNELS
+      if (data[at] === WHITE && data[at + 1] === WHITE && data[at + 2] === WHITE) continue
+      box.left = Math.min(box.left, x)
+      box.right = Math.max(box.right, x)
+      box.top = Math.min(box.top, y)
+      box.bottom = y
+    }
+  return box
+}
+
+function trimmed(page: HTMLCanvasElement): HTMLCanvasElement {
+  const ink = page.getContext('2d')?.getImageData(0, 0, page.width, page.height)
+  const { left, top, right, bottom } = ink
+    ? inkedBox(ink)
+    : { left: 0, top: 0, right: -1, bottom: -1 }
+  if (right < left) return page
+  const margin = Math.round(TRIM_MARGIN_MM * DOTS_PER_MM)
+  const canvas = document.createElement('canvas')
+  canvas.width = right - left + 1 + margin * 2
+  canvas.height = bottom - top + 1 + margin * 2
+  const paint = canvas.getContext('2d')
+  if (!paint) throw new Error('No canvas to draw the bars on')
+  paint.fillStyle = '#ffffff'
+  paint.fillRect(0, 0, canvas.width, canvas.height)
+  paint.drawImage(page, margin - left, margin - top)
+  return canvas
+}
+
+const barsPng = async (svg: string) =>
+  canvasBytes(trimmed(await pageCanvas(svg)), FILE_FORMATS.png.type)
 
 async function pdfPage(svg: string): Promise<PdfPage> {
   const canvas = await pageCanvas(svg)
@@ -228,6 +270,33 @@ interface FlowHead {
   readonly bareCredits?: HeadCredits | undefined
   readonly copyright?: string | undefined
   readonly firstPage: number
+  readonly excerpt?: { readonly heading: boolean; readonly tempo: boolean }
+}
+
+const withoutOpening = (
+  music: TimedMusic,
+  { heading, tempo }: NonNullable<FlowHead['excerpt']>,
+): TimedMusic => {
+  const { tempoText, tempoUnit, tempoTo, bars, ...rest } = music
+  return {
+    ...rest,
+    ...(tempo
+      ? {
+          ...(tempoText ? { tempoText } : {}),
+          ...(tempoUnit ? { tempoUnit } : {}),
+          ...(tempoTo ? { tempoTo } : {}),
+        }
+      : {}),
+    bars: bars.map((bar, at) => {
+      if (at > 0) return bar
+      const { heading: said, tempo: beats, ...marks } = bar
+      return {
+        ...marks,
+        ...(heading && said ? { heading: said } : {}),
+        ...(tempo && beats ? { tempo: beats } : {}),
+      }
+    }),
+  }
 }
 
 async function flowPages(
@@ -240,7 +309,8 @@ async function flowPages(
   const draft = readDraft(music)
   const layout = layoutOf(music, ref)
   const { shown } = names
-  const written = draftMusic(draft, names.headingsOf(music))
+  const whole = draftMusic(draft, names.headingsOf(music))
+  const written = head.excerpt ? withoutOpening(whole, head.excerpt) : whole
   const notation = notationLayoutOf(layout, names.words)
   const score = notate(shown.lyrics ? written : withoutLyrics(written), notation)
   const labels = labelsOf(score, names, notation.pianoName)
@@ -254,11 +324,12 @@ async function flowPages(
       credits: head.credits,
       bareCredits: head.bareCredits,
       copyright: head.copyright,
-      pages: layout.full.pages,
-      frameBreaks: layout.kind !== 'part',
+      pages: head.excerpt ? undefined : layout.full.pages,
+      frameBreaks: !head.excerpt && layout.kind !== 'part',
       systemBreaks: systemStarts(draft, layout.full.barsPerSystem),
       labels: pageLabels(labels, staffNamingOf(layout.format, Object.keys(labels).length)),
       firstPage: head.firstPage,
+      excerpt: head.excerpt !== undefined,
       chordSymbols: shown.chordSymbols,
       fingers: shown.fingers,
     },
@@ -327,6 +398,28 @@ export async function laidOutPages(
   return pages
 }
 
+export function barPages(
+  music: PieceMusic,
+  names: GraphicsNames,
+  ref: LayoutRef,
+  bars: BarSpan,
+): Promise<string[]> {
+  const placed = barsOf(readDraft(music))
+  const first = placed[bars.from]
+  const before = placed[bars.from - 1]
+  return flowPages(musicOfBars(music, bars), names, ref, {
+    title: '',
+    subtitles: [],
+    firstPage: 1,
+    excerpt: {
+      heading: first?.section !== before?.section,
+      tempo:
+        before === undefined ||
+        (first?.bar.tempoChanges ?? []).some((change) => (change.at ?? 0) === 0),
+    },
+  })
+}
+
 export function partTitles(
   music: PieceMusic,
   names: Pick<GraphicsNames, 'staffNames' | 'staffTitle' | 'piano' | 'words'>,
@@ -381,11 +474,34 @@ export async function exportGraphics(
     return
   }
   const encoder = new TextEncoder()
-  const files =
+  await downloadPictures(
     format === 'svg'
       ? pages.map((svg) => encoder.encode(svg))
-      : await Promise.all(pages.map(pagePng))
-  const picture = FILE_FORMATS[format]
+      : await Promise.all(pages.map(pagePng)),
+    file,
+    FILE_FORMATS[format],
+  )
+}
+
+export async function exportBars(
+  music: PieceMusic,
+  names: GraphicsNames,
+  bars: BarSpan,
+  ref: LayoutRef = 'score',
+): Promise<void> {
+  const pages = await barPages(music, names, ref, bars)
+  await downloadPictures(
+    await Promise.all(pages.map(barsPng)),
+    fileTitle(names.title),
+    FILE_FORMATS.png,
+  )
+}
+
+async function downloadPictures(
+  files: readonly Uint8Array<ArrayBuffer>[],
+  file: string,
+  picture: (typeof FILE_FORMATS)['png' | 'svg'],
+): Promise<void> {
   const [only] = files
   if (files.length === 1 && only !== undefined) downloadFile(only, file, picture)
   else

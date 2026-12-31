@@ -37,16 +37,21 @@ export const startsRun = (bar: PlacedBar, before: PlacedBar, perSystem: BarsPerS
   bar.section !== before.section ||
   (typeof perSystem === 'number' ? bar.bar.frameBreak === true : bar.system !== before.system)
 
+export function startsOnPickup(draft: Draft): boolean {
+  const placed = barsOf(draft)
+  return opensOnPickup(
+    placed.map(({ bar }) => ({ beats: bar.ticks / TICKS_PER_BEAT })),
+    placed[0]?.bar.meterChange?.meter ?? draft.meter,
+  )
+}
+
 export function systemStarts(draft: Draft, perSystem: BarsPerSystem = 'fit'): number[] {
   const placed = barsOf(draft)
   const starts = placed.flatMap((bar, at) => {
     const before = placed[at - 1]
     return !before || startsRun(bar, before, perSystem) ? [at] : []
   })
-  const pickup = opensOnPickup(
-    placed.map(({ bar }) => ({ beats: bar.ticks / TICKS_PER_BEAT })),
-    placed[0]?.bar.meterChange?.meter ?? draft.meter,
-  )
+  const pickup = startsOnPickup(draft)
   const lines = starts.flatMap((from, at) => {
     if (typeof perSystem !== 'number') return [from]
     let start = from

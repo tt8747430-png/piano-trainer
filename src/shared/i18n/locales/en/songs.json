@@ -525,6 +525,7 @@
       "twoUp": "{{title}} - 2-up",
       "click": "{{title}} - with metronome",
       "midi": "{{title}} ({{tempo}} BPM)",
+      "bars": "{{title}} - {{bars}}",
       "practice": "{{title}} - practice tracks"
     },
     "musicXml": "MusicXML (.musicxml)",

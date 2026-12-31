@@ -31,6 +31,7 @@ import { useEditorStaves } from '@/widgets/score-panels'
 import type { Midi } from '@piano/music'
 import type { NamedCue, StaffId } from '@piano/music/notation'
 import { useLocale, useUp } from '@piano/ui/lib'
+import { useBarsPicture } from './use-bars-picture'
 import { useEditorAddress, type EditorOpening } from './use-editor-address'
 import { ownsKeys, useEditorCommands } from './use-editor-commands'
 import { useEditorPlayback } from './use-editor-playback'
@@ -110,11 +111,13 @@ export function useScoreEditor(
   const onPage = useCallback((starts: () => readonly number[]) => {
     pageStarts.current = starts
   }, [])
+  const exportBars = useBarsPicture(store, title, tab)
   const run = useEditorCommands(store, {
     edits,
     playback,
     page: { lasso, setLasso, setGoingTo, setDialog, openField },
     pageStarts,
+    exportBars,
     letters,
     away,
     stopTake: recording ? takes.stop : null,

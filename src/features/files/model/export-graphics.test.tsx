@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { focusFlow, renameFlow, splitFlow, type PieceMusic } from '@/entities/piece'
 import '@/styles/index.css'
-import { bareCredits, laidOutPages, partTitles, type GraphicsNames } from './export-graphics'
+import {
+  bareCredits,
+  barPages,
+  laidOutPages,
+  partTitles,
+  type GraphicsNames,
+} from './export-graphics'
 
 const SUITE: PieceMusic = {
   key: 'C',
@@ -284,5 +290,36 @@ describe('a title page in a file', () => {
     expect(opening).toContain('Anna Example')
     expect(opening).not.toContain('Music: ')
     expect(first).toContain('Music: ')
+  })
+})
+
+describe('an excerpt of a few bars', () => {
+  const HEADINGS = 'g[id*="-heading-"]'
+  const song: PieceMusic = {
+    ...SUITE,
+    lines: ['{verse} C G C G', '{chorus} C G'],
+    staves: [{ notes: 'C5/4 | G4/4 | E5/8 | | F5/4 | D5/4' }],
+  }
+
+  it('prints only its bars, without the title, the opening tempo or a heading from before', async () => {
+    const [svg = '', ...more] = await barPages(song, NAMES, 'score', { from: 1, to: 2 })
+    const page = drawn(svg)
+    expect(more).toEqual([])
+    expect(page.querySelectorAll('g.measure')).toHaveLength(2)
+    expect(said(page, 'g.tempo')).toEqual([])
+    expect(svg).not.toContain('Suite')
+    expect(page.querySelectorAll('g.pgHead, g.pgFoot, g.page-frames')).toHaveLength(0)
+    expect(said(page, HEADINGS)).toEqual([])
+    expect(said(page, 'g.mNum')).toEqual(['2'])
+  })
+
+  it('keeps the sounding end of a note held over from the bar before', async () => {
+    const [svg = ''] = await barPages(song, NAMES, 'score', { from: 3, to: 3 })
+    expect(drawn(svg).querySelectorAll('g.note[id^="n-staff0-"]')).toHaveLength(1)
+  })
+
+  it('prints the heading of a section that begins with it', async () => {
+    const [svg = ''] = await barPages(song, NAMES, 'score', { from: 4, to: 5 })
+    expect(said(drawn(svg), HEADINGS)).toEqual(['Verse'])
   })
 })

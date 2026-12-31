@@ -1637,6 +1637,7 @@
     "resetSystems": "Сбросить строки",
     "removeSystemBreaks": "Убрать разрывы строк",
     "oneSystem": "Свести в одну строку",
+    "picture": "Экспорт тактов в изображение (.png)",
     "resetPositions": "Сбросить положения",
     "ossia": "Оссия",
     "ossiaSwap": "Поменять с оссией",

@@ -1623,6 +1623,7 @@
     "resetSystems": "Reset systems",
     "removeSystemBreaks": "Remove system breaks",
     "oneSystem": "Make into one system",
+    "picture": "Export bars as an image (.png)",
     "resetPositions": "Reset positions",
     "ossia": "Ossia",
     "ossiaSwap": "Swap with ossia",

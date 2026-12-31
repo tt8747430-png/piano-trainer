@@ -557,6 +557,7 @@
       "twoUp": "{{title}} - 2 на листе",
       "click": "{{title}} - с метрономом",
       "midi": "{{title}} ({{tempo}} уд/мин)",
+      "bars": "{{title}} - {{bars}}",
       "practice": "{{title}} - для разучивания"
     },
     "musicXml": "MusicXML (.musicxml)",

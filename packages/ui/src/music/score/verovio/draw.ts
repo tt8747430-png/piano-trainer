@@ -183,6 +183,7 @@ interface PageDrawing {
   readonly frameBreaks: boolean
   readonly systemBreaks: readonly number[]
   readonly firstPage?: number
+  readonly excerpt?: boolean
   readonly chordSymbols: boolean
   readonly fingers: boolean
 }
@@ -467,7 +468,9 @@ export async function pageGraphics(
     const number = (options.firstPage ?? 1) + at - (opening ? 1 : 0)
     finishPage(element, score, options, number)
     const template = pageTemplateOf(options.pages, at + 1)
-    if (!opening || at > 0)
+    if (options.excerpt)
+      for (const head of element.querySelectorAll('g.pgHead, g.pgFoot')) head.remove()
+    else if (!opening || at > 0)
       drawFrames(element, {
         template,
         texts: pageTexts(options, template).filter((text) => text.added || !holdsMusic(template)),
