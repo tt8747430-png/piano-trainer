@@ -1158,7 +1158,8 @@ const GRACE = [
   'grace32after',
 ]
 
-const momentKey = (voice: number, moment: Frac) => `${voice} ${fracText(moment)}`
+const momentKey = (voice: number, moment: Frac, grace?: number) =>
+  `${voice} ${fracText(moment)}${grace === undefined ? '' : ` grace ${grace}`}`
 
 function voiceEvents(
   voice: XmlElement,
@@ -1221,6 +1222,25 @@ function voiceEvents(
   let tupletStart = ''
   const events: VoiceEvent[] = []
   let at = ZERO
+  let gracesBefore = 0
+  const farEnd = (end: XmlElement) => {
+    const to = childOf(end, 'location') ?? end
+    const moved = readFrac(textAt(to, 'fractions'))
+    return momentKey(
+      number + (numberAt(to, 'voices') ?? 0) + 4 * (numberAt(to, 'staves') ?? 0),
+      momentOf(bar + (numberAt(to, 'measures') ?? 0), moved ? add(at, moved) : at),
+      numberAt(to, 'grace'),
+    )
+  }
+  const slurTags = (chord: XmlElement, type: 'start' | 'stop', grace?: number) =>
+    childrenOf(chord, 'Spanner').flatMap((spanner) => {
+      const end = childOf(spanner, type === 'start' ? 'next' : 'prev')
+      if (spanner.attrs.type !== 'Slur' || !end) return []
+      const here = momentKey(number, momentOf(bar, at), grace)
+      const far = farEnd(end)
+      const slurNumber = type === 'start' ? slurNumberOf(here, far) : slurNumberOf(far, here)
+      return [tag('slur', { type, number: slurNumber })]
+    })
   let tuplet:
     { actual: number; normal: number; base: string | undefined; baseDots: number } | undefined
   let fermata: string | undefined
@@ -1491,6 +1511,11 @@ function voiceEvents(
         if (element.name === 'Chord' && GRACE.some((kind) => childOf(element, kind))) {
           placeMarks()
           const slash = !childOf(element, 'appoggiatura')
+          const slurs = [
+            ...slurTags(element, 'stop', gracesBefore),
+            ...slurTags(element, 'start', gracesBefore),
+          ].join('')
+          gracesBefore += 1
           const xml = childrenOf(element, 'Note')
             .map((note, index) => {
               const pitch = numberAt(note, 'pitch') ?? 60
@@ -1512,12 +1537,14 @@ function voiceEvents(
                 text('voice', number),
                 text('type', 'eighth'),
                 text('staff', shownOn),
+                index === 0 && slurs ? tag('notations', {}, slurs) : '',
               )
             })
             .join('')
           events.push({ at, xml, length: ZERO })
           break
         }
+        gracesBefore = 0
         placeMarks()
         const type = textAt(element, 'durationType') ?? 'quarter'
         const dots = numberAt(element, 'dots') ?? 0
@@ -1582,9 +1609,6 @@ function voiceEvents(
                 { verse: (numberAt(lyric, 'no') ?? 0) + 1, left: length },
               ])
           }
-          const slurs = childrenOf(element, 'Spanner').filter(
-            (spanner) => spanner.attrs.type === 'Slur',
-          )
           const symbols = childrenOf(element, 'Articulation').map(
             (articulation) => textAt(articulation, 'subtype') ?? '',
           )
@@ -1597,30 +1621,10 @@ function voiceEvents(
             .flatMap((symbol) => nameOf(TECHNICAL, sideless(symbol)) ?? [])
             .map((name) => `<${name}/>`)
             .join('')
-          const here = momentKey(number, momentOf(bar, at))
-          const farEnd = (end: XmlElement) => {
-            const to = childOf(end, 'location')
-            const moved = to && readFrac(textAt(to, 'fractions'))
-            return momentKey(
-              number +
-                (numberAt(to ?? end, 'voices') ?? 0) +
-                4 * (numberAt(to ?? end, 'staves') ?? 0),
-              momentOf(bar + (numberAt(to ?? end, 'measures') ?? 0), moved ? add(at, moved) : at),
-            )
-          }
-          const slurTags = (type: 'start' | 'stop') =>
-            slurs.flatMap((slur) => {
-              const end = childOf(slur, type === 'start' ? 'next' : 'prev')
-              if (!end) return []
-              const far = farEnd(end)
-              const slurNumber =
-                type === 'start' ? slurNumberOf(here, far) : slurNumberOf(far, here)
-              return [tag('slur', { type, number: slurNumber })]
-            })
           const chordMarks = [
             tupletMarks,
-            ...slurTags('stop'),
-            ...slurTags('start'),
+            ...slurTags(element, 'stop'),
+            ...slurTags(element, 'start'),
             articulations.length > 0 ? tag('articulations', {}, ...articulations) : '',
             technical ? tag('technical', {}, technical) : '',
             fermata ? fermataXml(fermata) : '',
@@ -1864,7 +1868,12 @@ interface MscxEvent {
   marks: string[]
   within: { at: Frac; xml: string }[]
 
-  graces: { appoggiatura: boolean; notes: { pitch: number; tpc: number }[] }[]
+  graces: {
+    appoggiatura: boolean
+    notes: { pitch: number; tpc: number }[]
+    slurStarts: string[]
+    slurTo: Place[]
+  }[]
 
   held: Map<number, Frac>
 
@@ -2485,6 +2494,10 @@ function readPart(
           const notations = childrenOf(element, 'notations')
           const inNotations = (name: string) =>
             notations.flatMap((holder) => childrenOf(holder, name))
+          const slurNumbers = (type: 'start' | 'stop') =>
+            inNotations('slur')
+              .filter((slur) => slur.attrs.type === type)
+              .map((slur) => slur.attrs.number ?? '1')
           const fingered = readFingeringXml(
             inNotations('technical').flatMap((holder) => childrenOf(holder, 'fingering')),
           )
@@ -2535,6 +2548,8 @@ function readPart(
               graces.push({
                 appoggiatura: childOf(element, 'grace')?.attrs.slash !== 'yes',
                 notes: [note],
+                slurStarts: slurNumbers('start'),
+                slurTo: [],
               })
             pendingGraces.set(key, graces)
             break
@@ -2629,12 +2644,8 @@ function readPart(
                 return name ? [tag('Ornament', {}, text('subtype', name))] : []
               }),
             ),
-            slurStarts: inNotations('slur')
-              .filter((slur) => slur.attrs.type === 'start')
-              .map((slur) => slur.attrs.number ?? '1'),
-            slurStops: inNotations('slur')
-              .filter((slur) => slur.attrs.type === 'stop')
-              .map((slur) => slur.attrs.number ?? '1'),
+            slurStarts: slurNumbers('start'),
+            slurStops: slurNumbers('stop'),
             slurTo: [],
             slurFrom: [],
             lyrics: childrenOf(element, 'lyric').flatMap((lyric) => {
@@ -2867,20 +2878,27 @@ const placedEvents = (bars: readonly MscxBar[]): readonly PlacedEvent[] =>
 
 function linkSlurs(bars: readonly MscxBar[]) {
   const placed = placedEvents(bars)
-  const open: { readonly number: string; readonly from: PlacedEvent }[] = []
+  const open: { readonly number: string; readonly from: PlacedEvent; readonly grace?: number }[] =
+    []
   for (const to of placed) {
+    to.event.graces.forEach(({ slurStarts }, grace) => {
+      for (const number of slurStarts) open.push({ number, from: to, grace })
+    })
     for (const number of to.event.slurStops) {
       const begun = open.filter(
-        (each) => each.number === number && isAfter(to.event, each.from.event),
+        (each) =>
+          each.number === number &&
+          (each.from.event === to.event || isAfter(to.event, each.from.event)),
       )
       const beside = begun.filter((each) => each.from.staff === to.staff)
       const found =
         beside.findLast((each) => each.from.voice === to.voice) ?? beside.at(-1) ?? begun.at(-1)
       if (!found) continue
       open.splice(open.indexOf(found), 1)
-      const { from } = found
-      from.event.slurTo.push(eventPlace(to))
-      to.event.slurFrom.push(eventPlace(from))
+      const { from, grace } = found
+      const starts = grace === undefined ? from.event : from.event.graces[grace]
+      starts?.slurTo.push(eventPlace(to))
+      to.event.slurFrom.push({ ...eventPlace(from), ...(grace === undefined ? {} : { grace }) })
     }
     for (const number of to.event.slurStarts) open.push({ number, from: to })
   }
@@ -2922,6 +2940,7 @@ interface Place {
   at: Frac
   voice?: number
   staff?: number
+  grace?: number
 }
 
 const location = (from: Place, to: Place) =>
@@ -2935,7 +2954,8 @@ const location = (from: Place, to: Place) =>
       ? ''
       : text('voices', (to.voice ?? 0) - (from.voice ?? 0)),
     to.bar === from.bar ? '' : text('measures', to.bar - from.bar),
-    text('fractions', fracText(sub(to.at, from.at))),
+    same(to.at, from.at) ? '' : text('fractions', fracText(sub(to.at, from.at))),
+    to.grace === undefined ? '' : text('grace', to.grace),
   )
 
 function barMscx(
@@ -3051,6 +3071,14 @@ function barMscx(
             {},
             grace.appoggiatura ? '<appoggiatura/>' : '<acciaccatura/>',
             text('durationType', 'eighth'),
+            ...grace.slurTo.map((to) =>
+              tag(
+                'Spanner',
+                { type: 'Slur' },
+                '<Slur/>',
+                tag('next', {}, location({ bar: event.bar, at: event.at, voice, staff }, to)),
+              ),
+            ),
             ...grace.notes.map((note) =>
               tag('Note', {}, text('pitch', note.pitch), text('tpc', note.tpc)),
             ),
