@@ -56,6 +56,25 @@ it('shows the next line while the last one plays, then turns to it where it stoo
   await expect.poll(() => layer?.hidden, { timeout: 3000 }).toBe(true)
 })
 
+it('adds no styles to the page with the picture of the next line, which would restyle it all', async () => {
+  const screen = await render(<Sheet />)
+  const view = screen.getByTestId('view').element()
+  const [third, fourth] = [...elementsIn(view, SLOT_HOOK.is('sheet-system'), HTMLElement)].slice(2)
+  if (!third || !fourth) throw new Error('no lines')
+  await expect.poll(() => turner).not.toBeNull()
+  fourth.insertAdjacentHTML(
+    'beforeend',
+    '<svg id="line-4"><style>#line-4 text { fill: rgb(1, 2, 3) }</style><text>Sign</text></svg>',
+  )
+  const styles = document.styleSheets.length
+
+  turner?.prepare(third, fourth)
+  const sign = elementIn(view, '[data-slot="page-turn"] text', SVGElement)
+  if (!sign) throw new Error('no picture')
+  expect(document.styleSheets.length).toBe(styles)
+  expect(getComputedStyle(sign).fill).toBe('rgb(1, 2, 3)')
+})
+
 it('shows the line a repeat goes back to at the bottom while the top line plays', async () => {
   const screen = await render(<Sheet />)
   const view = screen.getByTestId('view').element()

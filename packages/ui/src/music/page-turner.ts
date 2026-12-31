@@ -24,6 +24,7 @@ function pictureOf(line: HTMLElement): HTMLElement {
   picture.className = line.className
   picture.style.cssText = line.style.cssText
   for (const child of line.childNodes) picture.append(child.cloneNode(true))
+  for (const shared of picture.querySelectorAll('style, defs')) shared.remove()
   for (const each of picture.querySelectorAll('*')) {
     for (const name of each.getAttributeNames())
       if (name.startsWith('data-') && name !== 'data-slot') each.removeAttribute(name)

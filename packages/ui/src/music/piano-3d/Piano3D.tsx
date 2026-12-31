@@ -55,6 +55,7 @@ export function Piano3D({
   const { width } = useElementSize(box)
   const canvas = useRef<HTMLCanvasElement>(null)
   const layer = useRef<HTMLDivElement>(null)
+  const textRuler = useRef<HTMLSpanElement>(null)
   const list = useRef<HTMLDivElement>(null)
   const stage = useRef<Stage | null>(null)
   const [failed, setFailed] = useState(false)
@@ -98,9 +99,16 @@ export function Piano3D({
   useEffect(() => {
     const node = canvas.current
     const frame = box.current
-    if (!node || !frame) return
+    const letter = textRuler.current
+    if (!node || !frame || !letter) return
     let gone = false
     let observer: ResizeObserver | null = null
+    const measured = () => ({
+      width: frame.clientWidth,
+      height: frame.clientHeight,
+      textPx: letter.offsetWidth,
+    })
+    let room = measured()
     setFailed(false)
     import('./stage').then(
       ({ createStage }) => {
@@ -110,7 +118,7 @@ export function Piano3D({
             onFailed: () => setFailed(true),
             onHandsFailed: (error) => report(error, window.location.pathname),
             onDrawn: (place) => {
-              if (layer.current) placeTags(layer.current, shownTags.current, place)
+              if (layer.current) placeTags(layer.current, room, shownTags.current, place)
             },
           })
         } catch (error) {
@@ -118,9 +126,13 @@ export function Piano3D({
           setFailed(true)
           return
         }
-        const resize = () => stage.current?.resize(frame.clientWidth, frame.clientHeight)
+        const resize = () => {
+          room = measured()
+          stage.current?.resize(room.width, room.height)
+        }
         observer = new ResizeObserver(resize)
         observer.observe(frame)
+        observer.observe(letter)
         resize()
       },
       () => {
@@ -181,6 +193,7 @@ export function Piano3D({
         onPointerUp={onPointerEnd}
         onPointerCancel={onPointerEnd}
       />
+      <span ref={textRuler} aria-hidden className="invisible absolute w-[1rem]" />
       <div ref={layer} aria-hidden className="pointer-events-none absolute inset-0">
         {tags.map(({ key, text, paint, ink, ring, faint, focused: shown }) => (
           <DecorativeText

@@ -255,10 +255,10 @@
 [data-slot='score'] .note-shape {
   display: none;
 }
-:root[data-shape-notes] [data-slot='score'] g.notehead:not(:has(.note-name)) .note-shape {
+:root[data-shape-notes] [data-slot='score'] g.notehead:not(.has-name) .note-shape {
   display: inline;
 }
-:root[data-shape-notes] [data-slot='score'] g.notehead:has(.note-shape):not(:has(.note-name)) use {
+:root[data-shape-notes] [data-slot='score'] g.notehead.has-shape:not(.has-name) use {
   visibility: hidden;
 }
 @media screen {

@@ -37,5 +37,6 @@ export function nameHeads(svg: SVGSVGElement, score: Score, spell: NoteSpeller) 
     const named = made('g', { class: open ? 'note-name open' : 'note-name' })
     named.append(made('circle', { cx: x, cy: y, r: RADIUS }), text)
     head.after(named)
+    head.parentElement?.classList.add('has-name')
   }
 }

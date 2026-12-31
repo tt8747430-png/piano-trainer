@@ -85,5 +85,6 @@ export function shapeHeads(svg: SVGSVGElement, score: Score) {
         : outline(degree, centre, y, 1),
     )
     head.after(path)
+    head.parentElement?.classList.add('has-shape')
   }
 }

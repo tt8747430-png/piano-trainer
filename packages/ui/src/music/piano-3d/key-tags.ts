@@ -88,9 +88,19 @@ export function tagBottoms(
   return tags.map(({ y, raised }) => Math.max(least * scale, y) - (raised ? ROW * scale : 0))
 }
 
-export function placeTags(layer: HTMLElement, tags: readonly KeyTag[], place: KeyPlace) {
-  const width = layer.clientWidth
-  const height = layer.clientHeight
+export interface TagRoom {
+  readonly width: number
+  readonly height: number
+  readonly textPx: number
+}
+
+export function placeTags(
+  layer: HTMLElement,
+  { width, height, textPx }: TagRoom,
+  tags: readonly KeyTag[],
+  place: KeyPlace,
+) {
+  if (tags.length === 0) return
   const placed = tags.flatMap((tag, at) => {
     const element = layer.children[at]
     if (!(element instanceof HTMLElement)) return []
@@ -102,8 +112,7 @@ export function placeTags(layer: HTMLElement, tags: readonly KeyTag[], place: Ke
       w: Math.max(LEAST, tag.text.length * PER_LETTER + PADDING),
     }
   })
-  const textScale = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) / TEXT_PX
-  const scale = tagScale(placed, textScale)
+  const scale = tagScale(placed, textPx / TEXT_PX)
   const spans = grown(placed, scale)
   const arranged = arrangeTags(spans)
   const bottoms = tagBottoms(
