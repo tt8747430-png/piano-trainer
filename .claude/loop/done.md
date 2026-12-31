@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [crit-F28] P3: /search opened directly on a phone shows no search
 - [x] [crit-F7] P2: wrong answer in a lesson gives no reason
 - [x] [crit-F3] P1: Practise opens the Player in Listen; Mode, Hands, Speed hidden behind a speaker icon
 - [x] [crit-F2] P1: Songs with generated block chords say As written; link the two minuets; check every song with a pattern

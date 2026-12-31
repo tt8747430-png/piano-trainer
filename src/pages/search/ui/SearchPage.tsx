@@ -7,8 +7,7 @@ export function SearchPage() {
   const palette = useSearchPalette()
   const navigate = useNavigate()
   useEffect(() => {
-    palette.open(q)
-    void navigate({ to: '/', replace: true, state: OPEN_PLAINLY })
+    void navigate({ to: '/', replace: true, state: OPEN_PLAINLY }).then(() => palette.open(q))
   }, [palette, q, navigate])
   return null
 }
