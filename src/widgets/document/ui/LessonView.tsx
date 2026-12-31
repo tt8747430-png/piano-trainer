@@ -90,6 +90,7 @@ export interface Onward {
   readonly link: ReactElement
   readonly label: string
   readonly ahead: boolean
+  readonly ready: boolean
   readonly onGo: () => void
 }
 
@@ -134,7 +135,7 @@ function LessonBar({
         </nav>
       </Sheet>
       <Button
-        tone="primary"
+        tone={onward.ready ? 'primary' : 'outline'}
         {...(onward.ahead ? { icon: ChevronRight } : {})}
         render={onward.link}
         onClick={onward.onGo}

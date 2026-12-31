@@ -33,7 +33,13 @@ function Reading() {
         <LessonView
           lesson={lesson}
           up={{ link: <a href="#course" />, label: 'Course', title: 'Course' }}
-          onward={{ link: <a href="#next" />, label: 'Next lesson', ahead: true, onGo: nothing }}
+          onward={{
+            link: <a href="#next" />,
+            label: 'Next lesson',
+            ahead: true,
+            ready: false,
+            onGo: nothing,
+          }}
           head={
             <>
               <div style={{ height: '150dvh' }} />

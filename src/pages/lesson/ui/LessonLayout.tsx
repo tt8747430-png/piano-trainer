@@ -5,7 +5,12 @@ import { type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Lesson } from '@/entities/lesson'
 import type { StepId } from '@/entities/step'
-import { selectIsLearned, useProgress, useProgressStoreApi } from '@/entities/progress'
+import {
+  selectIsLearned,
+  selectIsReadThrough,
+  useProgress,
+  useProgressStoreApi,
+} from '@/entities/progress'
 import { markLearned, unmarkLearned, recordSectionRead } from '@/features/progress'
 import { localText } from '@/shared/i18n'
 import { useSettingsWindow, type SettingsWindowState } from '@/shared/lib'
@@ -52,10 +57,11 @@ export function LessonLayout({
   const settingsWindow = useSettingsWindow()
   const progress = useProgressStoreApi()
   const learned = useProgress(selectIsLearned(step))
+  const readThrough = useProgress(selectIsReadThrough(step, lesson.sections.length))
   const summary = unbroken(localText(lesson.summary, locale))
   const title = localText(lesson.title, locale)
   const goOn = () => {
-    if (learned) return
+    if (learned || !readThrough) return
     markLearned(progress, step, new Date())
     sayUndo(t('lessonLearned', { title }), () => unmarkLearned(progress, step))
   }
@@ -83,6 +89,7 @@ export function LessonLayout({
           link: track.next.link,
           label: track.next.label,
           ahead: track.next.ahead === true,
+          ready: learned || readThrough,
           onGo: goOn,
         }}
         onRead={(section) => recordSectionRead(progress, step, section)}

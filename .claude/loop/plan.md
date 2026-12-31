@@ -10,12 +10,14 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: The owner's big ask of 2026-12-30, 23:02 (verbatim below)
-- Reached: text-part-format done; next unseen-states, jam-missed
+- Reached: colour roles 95 to 91 with a reason each in the spec; acts, keys and timing have one colour each; waiting for the critique, the measurements and the Dorico comparison
 - Checklist: Recover, space, polish the whole app
-- Steps: Recover every forgotten ask (97%); Fix the spacing everywhere (50%); Make components consistent (0%); Check interactions and motion (0%); Reduce and correct the colours (0%); Settle type, hierarchy and words (0%); Critique and audit again (0%); Show the results, then loop on (0%)
+- Steps: Recover every forgotten ask (100%); Fix the spacing everywhere (95%); Make components consistent (0%); Check interactions and motion (0%); Reduce and correct the colours (50%); Settle type, hierarchy and words (0%); Critique and audit again (0%); Show the results, then loop on (0%)
 
 ## The owner's asks, verbatim (open)
 
+- (2026-12-31) "and all other functions also research" (my reading, said in chat: every function in the Dorico manual compared with our editor: have, partly, missing)
+- (2026-12-31) "check also the doricos manuals from the example data folder in downloads or in piano data, and how much left till running the impeccable"
 - (2026-12-31) "if needed you can use the browser extension"
 - (2026-12-31) "and also check that the palete is like the doricos and has all its features"
 - 2026-12-31: "can you run the impeccable skills with the instructions i gave you? just answer my question" (answered in chat: yes, in the order of step 7; not started yet for this plan, no starting scores saved)
@@ -317,6 +319,40 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
+- [ ] [crit-F2] P1: Songs with generated block chords say As written; link the two minuets; check every song with a pattern
+- [ ] [crit-F3] P1: Practise opens the Player in Listen; Mode, Hands, Speed hidden behind a speaker icon
+- [ ] [crit-F4] P2: speaker icon means both Playback options and Audio in the Player
+- [ ] [crit-F5] P2: progression page: chord-tone and function colours clash (green 5th over green V)
+- [ ] [crit-F6] P2: course covers: orange means Advanced on Learn, Technique on Courses
+- [ ] [crit-F7] P2: wrong answer in a lesson gives no reason
+- [ ] [crit-F8] P2: right answer key is blue, not green with a tick
+- [ ] [crit-F9] P2: lesson 1 shows a staff before it is taught (published text: owner's yes needed)
+- [ ] [crit-F10] P2: lesson 1 shows P8, semitones, consonance
+- [ ] [crit-F11] P2: Playback options: practice settings first, the rest folded
+- [ ] [crit-F12] P2: songs have no level to filter by
+- [ ] [crit-F13] P2: laptop Songs: 14 playlists push the songs down
+- [ ] [crit-F14] P2: Chords: Play and Hands belong in the header
+- [ ] [crit-F15] P2: new account's Profile is a page of zeros; badges and achievements are two systems
+- [ ] [dorico-carry] TRY FIRST: an accidental or articulation pressed while writing changes the older note after the caret; articulation refused at the end
+- [ ] [dorico-tie] tying drops the second note's articulations and word
+- [ ] [dorico-15] the 15 worth building, in order, then the rest of the list: ../piano-data/example-data/research/dorico/piano-trainer-comparison/DORICO_6_2_FUNCTIONS.md (read the manual's pages first where a chapter was judged by headings)
+- [ ] [audit-h1] P3: the Player's Versions h2 comes before the page's h1
+- [ ] [audit-launch] P3: the launch mark fades for 200 ms under reduced motion (index.html)
+- [ ] [audit-songs-dom] P3: laptop /songs builds 3,952 nodes, a 555 ms task in the dev build: measure in a real build
+- [ ] [crit-F16] P3: level bars drawn at zero
+- [ ] [crit-F17] P3: Foundations 1 of 11 against 0 of 13
+- [ ] [crit-F18] P3: level rows on a laptop show no sign that they open
+- [ ] [crit-F19] P3: songs and playlists in opposite order on phone and laptop
+- [ ] [crit-F20] P3: table sorted by last played though nothing was
+- [ ] [crit-F21] P3: Learned reads as a statement, not an act
+- [ ] [crit-F22] P3: Not set rows on built-in songs
+- [ ] [crit-F23] P3: note icon used for Practice
+- [ ] [crit-F24] P3: General has a sun icon
+- [ ] [crit-F25] P3: Up to date used for two things
+- [ ] [crit-F26] P3: ru Silent bars
+- [ ] [crit-F27] P3: Songs to learn: en and ru differ
+- [ ] [crit-F28] P3: /search opened directly on a phone shows no search
+- [ ] [crit-F29] P3: title breaks inside its key
 - [ ] [frame-pictures] OWNER TO DECIDE: pictures on a page (Dorico's graphics frames). They need file storage for learners' pictures, and pictures in public songs would be public. Recommendation: a private Supabase bucket per learner, pictures left out of public songs at first.
 - [ ] [asks-c-ask] (for the owner) Magnetic Layout: Verovio cannot switch placement off. "Dotted notes traces" (28 Dec 19:10): the dotted key, or the dotted staff lines behind the palette's signs? Should two movements share music?
 

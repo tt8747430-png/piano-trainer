@@ -26,6 +26,13 @@ export const selectIsLearned =
   (state: ProgressState): boolean =>
     isLearned(state.learned, id)
 
+export const selectIsReadThrough =
+  (id: StepId, sections: number) =>
+  (state: ProgressState): boolean => {
+    const read = new Set(state.read[id])
+    return Array.from({ length: sections }, (_, at) => at).every((at) => read.has(at))
+  }
+
 export const selectAnswers =
   (skill: SkillId) =>
   (state: ProgressState): readonly Answer[] =>
