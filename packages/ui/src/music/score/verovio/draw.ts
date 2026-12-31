@@ -49,6 +49,7 @@ import { SVG } from './svg-namespace'
 import { drawSmuflDirs } from './svg-smufl-dirs'
 import { drawUnitDots } from './svg-unit-dots'
 import { raiseTemposOverChords, raiseTemposToLine, unitsPerPx } from './svg-tempo-row'
+import { drawFingerings } from './svg-fingers'
 import { keepWordsOffFingers } from './svg-words-clear'
 import { keepWordsInLine } from './svg-words-end'
 import { drawJazzMarks } from './svg-jazz'
@@ -248,6 +249,7 @@ function finishMusic(
   dropHairpinStubs(element)
   alignDynamicsLines(element)
   drawPedalMarks(element, style?.pedalLook)
+  drawFingerings(element)
   const wordsFamily = textFamily(pageTextOf(styles), 'text')
   keepWordsInLine(element, wordsFamily)
   keepWordsOffFingers(element, wordsFamily)

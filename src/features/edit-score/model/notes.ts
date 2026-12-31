@@ -14,7 +14,6 @@ import {
   spellScale,
   voiceOf,
   type Accidental,
-  type Finger,
   type GraceNote,
   type Key,
   type Letter,
@@ -29,6 +28,9 @@ import {
   type Tick,
   type Crossing,
   beatMarks,
+  fingeringText,
+  withoutFingerMarks,
+  type WrittenFinger,
 } from '@piano/music'
 import {
   HAND_IDS,
@@ -1041,20 +1043,22 @@ export function setFingers(
   draft: Draft,
   layer: NoteLayer,
   where: Where,
-  fingers: readonly Finger[],
-  swaps: readonly (Finger | null)[] = [],
+  fingers: readonly WrittenFinger[],
 ): Draft {
   const fingered = fingeredNotes(draft, layer, where)
   return changeAt(draft, layer, where, (n) => {
-    const at = fingered.indexOf(n)
-    const finger = fingers[at] ?? null
-    const swap = finger === null ? null : (swaps[at] ?? null)
-    if ((n.finger ?? null) === finger && (n.marks?.fingerTo ?? null) === swap) return n
-    const { finger: _old, marks, ...rest } = n
-    const { fingerTo: _was, ...others } = marks ?? {}
-    const kept = swap === null ? others : { ...others, fingerTo: swap }
+    const written = fingers[fingered.indexOf(n)]
+    const { finger: old, marks = {}, ...rest } = n
+    const was = old === undefined ? '' : fingeringText(old, marks)
+    if (was === (written ? fingeringText(written.finger, written.marks) : '')) return n
+    const kept = {
+      ...withoutFingerMarks(marks),
+      ...written?.marks,
+      ...(written && marks.fingerLook && { fingerLook: marks.fingerLook }),
+      ...(written?.marks.fingerTo && marks.fingerToAfter && { fingerToAfter: marks.fingerToAfter }),
+    }
     const noted = Object.keys(kept).length > 0 ? { ...rest, marks: kept } : rest
-    return finger === null ? noted : { ...noted, finger }
+    return written ? { ...noted, finger: written.finger } : noted
   })
 }
 

@@ -319,6 +319,20 @@ export {
   type Hands,
 } from './fingering'
 export {
+  bracketedFinger,
+  FINGER_LOOKS,
+  fingeringText,
+  fingerMarksOf,
+  fingersIn,
+  readFingering,
+  readFingerings,
+  SUBSTITUTION_DELAYS,
+  withoutFingerMarks,
+  type FingerLook,
+  type FingerMarks,
+  type WrittenFinger,
+} from './finger-marks'
+export {
   bothHands,
   chordFingering,
   handFingers,

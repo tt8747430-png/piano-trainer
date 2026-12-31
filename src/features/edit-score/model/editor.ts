@@ -247,7 +247,9 @@ import {
   inputMarked,
   trillNotes,
   speedNotes,
+  delaySubstitutions,
   levelNotes,
+  lookFingers,
   sizeMarks,
   regroupNotes,
   slashNotes,
@@ -1445,6 +1447,10 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return noteEdit(state, (d, l, w) => headNotes(d, l, w, action.head))
     case 'markSize':
       return noteEdit(state, (d, l, w) => sizeMarks(d, l, w, action.size))
+    case 'fingerLook':
+      return noteEdit(state, (d, l, w) => lookFingers(d, l, w, action.look))
+    case 'fingerToAfter':
+      return noteEdit(state, (d, l, w) => delaySubstitutions(d, l, w, action.after))
     case 'noteLevel':
       return noteEdit(state, (d, l, w) => levelNotes(d, l, w, action.level))
     case 'finalSpeed':
@@ -1550,13 +1556,9 @@ function reduced(state: EditorState, action: Keyed): EditorState {
           )
     case 'fingers':
       return layer !== 'chords'
-        ? commit(
-            state,
-            setFingers(draft, layer, fingerPlace(state), action.fingers, action.swaps),
-            {
-              struck: null,
-            },
-          )
+        ? commit(state, setFingers(draft, layer, fingerPlace(state), action.fingers), {
+            struck: null,
+          })
         : state
     case 'mark':
       return noteEdit(

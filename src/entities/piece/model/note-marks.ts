@@ -38,8 +38,11 @@ import {
   ORNAMENTS,
   isBaroque,
   type PlainOrnament,
+  fingersIn,
+  type Tick,
 } from '@piano/music'
 import { isCharacterId, isParagraphId, isTupletRatio } from '@piano/music/notation'
+import { beatsText, readBeats, ticksIn } from './beats'
 import { pitchText, readPitch } from './note-text'
 
 const ARTICULATION_WORDS: Readonly<Record<Articulation, string>> = {
@@ -156,11 +159,19 @@ const FINAL = 'speed:'
 const LEVEL = 'level:'
 const SIZE = 'size:'
 const FINGER_TO = 'fto:'
+const FINGER_TO_AFTER = 'ftoat:'
+const FINGER_RUN = 'frun:'
+const FINGER_OTHER = 'falt:'
 const MICROTONE = 'mt:'
 const HIDE = 'hide:'
 const ANSWER = 'ans:'
 const PASS = 'pass:'
 const VELOCITY = 'vel:'
+
+const readAfter = (text: string): Tick | null => {
+  const beats = readBeats(text)
+  return beats === null ? null : ticksIn(beats)
+}
 
 const readVelocity = (text: string): number | null =>
   /^\d{1,3}$/.test(text) && isNoteVelocity(Number(text)) ? Number(text) : null
@@ -388,6 +399,24 @@ const MARK_ROWS: readonly MarkRow[] = [
   prefixed('level', LEVEL, among(NOTE_LEVELS)),
   prefixed('markSize', SIZE, among(MARK_SIZES)),
   prefixed('fingerTo', FINGER_TO, among(FINGERS)),
+  prefixed(
+    'fingerToAfter',
+    FINGER_TO_AFTER,
+    readAfter,
+    (after) => `${FINGER_TO_AFTER}${beatsText(after)}`,
+  ),
+  prefixed(
+    'fingerRun',
+    FINGER_RUN,
+    (text) => (/^[1-5]+$/.test(text) ? fingersIn(text) : null),
+    (run) => `${FINGER_RUN}${run.join('')}`,
+  ),
+  prefixed('fingerOther', FINGER_OTHER, among(FINGERS)),
+  flag('fingerEditorial', 'fed'),
+  spelled('fingerLook', [
+    ['fring', 'ring'],
+    ['funder', 'underline'],
+  ]),
   spelled('quarter', [
     ['qtr^', 1],
     ['qtrv', -1],

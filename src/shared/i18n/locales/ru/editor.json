@@ -1561,6 +1561,21 @@
   "fingering": "Аппликатура",
   "fingerFirst": "Сначала введите номер пальца.",
   "fingerSubstitution": "Подмена пальца",
+  "editorialFingering": "Редакторская аппликатура",
+  "fingerLook": {
+    "label": "Выделение пальца",
+    "ring": "Кружок",
+    "underline": "Подчёркивание"
+  },
+  "fingerToAfter": {
+    "label": "Подмена через",
+    "beats_one": "{{beats}} долю",
+    "beats_few": "{{beats}} доли",
+    "beats_many": "{{beats}} долей",
+    "beats_other": "{{beats}} доли"
+  },
+  "fingerAlternative": "Другой палец",
+  "fingersUnread": "Пишите пальцы цифрами от 1 до 5: 3-2 — подмена, 2(3) — вариант, [4] — указание редактора.",
   "tooManyFingers": "Пальцев указано больше, чем здесь нот.",
   "chord": {
     "symbol": "Обозначение аккорда",

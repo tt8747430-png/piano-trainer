@@ -3,7 +3,7 @@ import expressionRows from './data/expressions.json'
 import baroqueRows from './data/baroque-ornaments.json'
 import type { SpelledNote } from './note'
 import type { Midi } from './pitch'
-import type { Finger } from './fingering'
+import type { FingerMarks } from './finger-marks'
 import type { TempoEquation } from './time'
 import type { PartOffsets } from './offset'
 
@@ -688,7 +688,7 @@ export type BeamletSide = 'left' | 'right'
 
 type Feather = 'accel' | 'rit'
 
-export interface NoteMarks {
+export interface NoteMarks extends FingerMarks {
   readonly articulations?: readonly Articulation[]
   readonly articSide?: CurveSide
   readonly tieSide?: CurveSide
@@ -742,7 +742,6 @@ export interface NoteMarks {
   readonly noStem?: true
   readonly noHead?: true
   readonly tieDashed?: true
-  readonly fingerCautionary?: true
   readonly tupletNoNumber?: true
   readonly dynamicEditorial?: true
   readonly dynamicLinked?: true
@@ -751,7 +750,6 @@ export interface NoteMarks {
   readonly beamlet?: BeamletSide
   readonly tupletNoBracket?: true
   readonly noAccid?: true
-  readonly fingerTo?: Finger
   readonly uncautioned?: true
   readonly feather?: Feather
   readonly tieIn?: true

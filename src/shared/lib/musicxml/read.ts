@@ -1,3 +1,4 @@
+import { readFingeringXml } from './fingering-text'
 import { isItalicLyric, lyricJoins, lyricText } from './lyric-text'
 import { bracedPairs } from './braced-parts'
 import { copyrightOf, creditOf, musicBy, oneLine, subtitleOf } from './credits'
@@ -15,7 +16,6 @@ import {
   expressionGlyph,
   EXPRESSIONS,
   DYNAMICS,
-  FINGERS,
   isAccidental,
   endingOfNumbers,
   endingTextOf,
@@ -2018,7 +2018,7 @@ function readNote(
   const accidental = isAccidental(clamped) ? clamped : 0
   const midi = (octave + 1) * 12 + (STEPS[step] ?? 0) + alter
   const marks: { -readonly [K in keyof NoteMarks]: NoteMarks[K] } = {}
-  let finger: Finger | undefined
+  const fingerings: XmlElement[] = []
   let leftOut = 0
   const wavy = { starts: false, stops: false }
   const ties = childrenOf(note, 'tie').map((tie) => tie.attrs.type)
@@ -2162,10 +2162,8 @@ function readNote(
         case 'technical':
           for (const each of child.children) {
             if (typeof each === 'string') continue
-            const value = Number(textOf(each))
-            const fingered = FINGERS.find((one) => one === value)
             const technical = TECHNICAL_OF.get(each.name)
-            if (each.name === 'fingering' && fingered && finger === undefined) finger = fingered
+            if (each.name === 'fingering') fingerings.push(each)
             else if (technical)
               marks.articulations = [...new Set([...(marks.articulations ?? []), technical])]
             else leftOut += 1
@@ -2219,6 +2217,9 @@ function readNote(
       },
     ]
   })
+  const fingered = readFingeringXml(fingerings)
+  if (fingered) Object.assign(marks, fingered.marks)
+  else leftOut += fingerings.length
   return {
     kind: 'note',
     ticks,
@@ -2229,7 +2230,7 @@ function readNote(
     appoggiatura: grace && graceElement.attrs.slash !== 'yes',
     midi,
     spelled: { letter, accidental },
-    ...(finger ? { finger } : {}),
+    ...(fingered ? { finger: fingered.finger } : {}),
     ...(childOf(note, 'accidental')?.attrs.parentheses === 'yes' &&
     childOf(note, 'accidental')?.attrs.cautionary !== 'yes'
       ? { courtesy: true }

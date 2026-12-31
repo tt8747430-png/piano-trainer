@@ -1,5 +1,6 @@
 import { isItalicLyric, lyricJoins, lyricText, syllabicOf } from './lyric-text'
-import { ELISION } from '@piano/music'
+import { ELISION, fingeringText } from '@piano/music'
+import { readFingeringXml } from './fingering-text'
 import { numberedBar } from './bar-numbers'
 import { subtitleOf } from './credits'
 import { parseChordSymbol, QUALIFIER_TEXT, qualitySuffix, type JazzMark } from '@piano/music'
@@ -2365,8 +2366,8 @@ function readPart(
           const notations = childrenOf(element, 'notations')
           const inNotations = (name: string) =>
             notations.flatMap((holder) => childrenOf(holder, name))
-          const finger = textOf(
-            inNotations('technical').flatMap((holder) => childrenOf(holder, 'fingering'))[0],
+          const fingered = readFingeringXml(
+            inNotations('technical').flatMap((holder) => childrenOf(holder, 'fingering')),
           )
           const accidental = childOf(element, 'accidental')
           const bracketed =
@@ -2399,7 +2400,7 @@ function readPart(
                   element.attrs.dynamics === '0' ? text('play', 0) : '',
                 ].join(''),
                 ...glideOf([...inNotations('glissando'), ...inNotations('slide')]),
-                ...(finger ? { finger } : {}),
+                ...(fingered ? { finger: fingeringText(fingered.finger, fingered.marks) } : {}),
                 ...(bracketed ? { bracketed } : {}),
               }
             : undefined

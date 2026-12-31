@@ -1549,6 +1549,19 @@
   "fingering": "Fingering",
   "fingerFirst": "Type a finger number first.",
   "fingerSubstitution": "Finger substitution",
+  "editorialFingering": "Editorial fingering",
+  "fingerLook": {
+    "label": "Finger decoration",
+    "ring": "Ring",
+    "underline": "Underline"
+  },
+  "fingerToAfter": {
+    "label": "Substitution after",
+    "beats_one": "{{beats}} beat",
+    "beats_other": "{{beats}} beats"
+  },
+  "fingerAlternative": "Alternative finger",
+  "fingersUnread": "Write a finger as 1 to 5: 3-2 for a substitution, 2(3) for an alternative, [4] for an editorial one.",
   "tooManyFingers": "More fingerings than notes at this position.",
   "chord": {
     "symbol": "Chord symbol",

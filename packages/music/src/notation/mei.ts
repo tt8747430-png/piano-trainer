@@ -67,6 +67,9 @@ import {
   tempoTermOf,
   type Tick,
   offsetOfPart,
+  bracketedFinger,
+  fingeringText,
+  type FingerLook,
 } from '@piano/music'
 import {
   clefIn,
@@ -82,6 +85,8 @@ import {
   type ScoreVoice,
   type SingleStaff,
   type StaffId,
+  type NotesEvent,
+  type WrittenNote,
 } from './types'
 import { respelledAccidentals, type QuarterToneSigns } from './accidentals'
 import { meterOfTime } from './beats'
@@ -603,9 +608,19 @@ const boxed = (text: string, box?: true): string => (box ? `<rend rend="box">${t
 
 const TRILL_ACCID = { sharp: 's', flat: 'f', natural: 'n' } as const
 
-const fingered = (finger: number, to?: number, cautionary?: true): string => {
-  const said = `${finger}${to ? `–${to}` : ''}`
-  return cautionary ? `(${said})` : said
+const ringed = (said: string, look: FingerLook | undefined): string =>
+  look === 'ring' ? `<rend rend="circle">${said}</rend>` : said
+
+const fingerTypes = (...types: readonly (string | false)[]): string => {
+  const named = types.filter(Boolean)
+  return named.length > 0 ? ` type="${named.join(' ')}"` : ''
+}
+
+function fingerSaid({ finger, fingerMarks = {}, fingerLater }: WrittenNote): string {
+  if (finger === undefined) return ''
+  const { fingerTo: _to, ...own } = fingerMarks
+  const kept = fingerLater ? own : fingerMarks
+  return ringed(fingeringText(finger, kept, '–'), fingerMarks.fingerLook)
 }
 
 interface Layer {
@@ -1217,6 +1232,20 @@ class Writer {
     return `loc="${octave * 7 + letterIndex(letter) - topLineStep(clef) + 8}"`
   }
 
+  private laterFingers(event: NotesEvent, layer: Layer, side: string): string[] {
+    const measure = this.score.measures[this.index]
+    if (!measure) return []
+    const unitTicks = ticksOf({ value: measure.time.unit, dots: 0 }, this.score.meter)
+    return event.notes.flatMap(({ fingerLater, fingerMarks, fingerMarked, into = 0 }, i) => {
+      if (fingerLater?.at === undefined || !(this.options.fingers || fingerMarked)) return []
+      const id = markId(layer.staff, event.tick - into, layer.n, `finger${i}-later`)
+      const beat = 1 + (fingerLater.at - measure.startTick) / unitTicks
+      return [
+        `<fing xml:id="${id}" type="later${side === 'below' ? ' under' : ''}" staff="${this.number(layer.staff)}" tstamp="${beat}" place="${side}">${bracketedFinger(String(fingerLater.to), fingerMarks)}</fing>`,
+      ]
+    })
+  }
+
   private event(
     event: ScoreEvent,
     layer: Layer,
@@ -1239,14 +1268,18 @@ class Writer {
     const id = single ? noteId(staff, event.tick, inLayer, 0) : chordId(staff, event.tick, inLayer)
     const below = staff === 'bass'
     const inside = artics + (layer.verses?.get(event.tick) ?? '')
+    const side = below ? 'below' : 'above'
     const fingerings = event.notes.flatMap((written, i) =>
       (this.options.fingers || written.fingerMarked) && written.finger !== undefined
         ? [
-            `<fing xml:id="${markId(staff, event.tick, inLayer, `finger${i}`)}" startid="#${id}" place="${below ? 'below' : 'above'}">${fingered(written.finger, written.fingerTo, marks?.fingerCautionary)}</fing>`,
+            `<fing xml:id="${markId(staff, event.tick, inLayer, `finger${i}`)}"${fingerTypes(written.fingerMarks?.fingerLook === 'underline' && 'underlined')} startid="#${id}" place="${side}">${fingerSaid(written)}</fing>`,
           ]
         : [],
     )
-    controls.push(...(below ? fingerings.toReversed() : fingerings))
+    controls.push(
+      ...(below ? fingerings.toReversed() : fingerings),
+      ...this.laterFingers(event, layer, side),
+    )
     const notes = event.notes.map((written, i) => {
       const headId = noteId(staff, event.tick, inLayer, i)
       const from = tied.get(written.midi) ?? carried.get(written.midi)

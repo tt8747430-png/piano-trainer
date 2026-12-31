@@ -31,6 +31,7 @@ const STAFF_NOTE_KEYS = [
   'score/flag-tieDashed',
   'score/span-flag-niente',
   'score/flag-fingerCautionary',
+  'score/flag-fingerEditorial',
   'score/flag-trillUpper',
   'score/extend-to-next',
   'score/shorten-to-next',

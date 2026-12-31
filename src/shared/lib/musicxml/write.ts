@@ -1,4 +1,5 @@
 import { syllableXml } from './lyric-text'
+import { fingeringXml } from './fingering-text'
 import {
   LEVELS,
   CLEF_FORMS,
@@ -92,6 +93,7 @@ import {
   timeHiddenFrom,
   crossedStaff,
   type PedalLook,
+  type WrittenNote,
 } from '@piano/music/notation'
 import { harmonyXml, NO_CHORD_XML } from './harmony'
 import { jazzOf, jazzXml } from './jazz-lines'
@@ -1373,7 +1375,7 @@ class PartWriter {
           : '',
         first ? this.glissando(marks, open, voice) : '',
         first ? this.ornaments(marks, open, trillEnds) : '',
-        technicalXml(written.finger, first ? marks : undefined),
+        technicalXml(written, first ? marks : undefined),
         first ? articulationsXml(marks) : '',
         first ? articulationsXml(ending) : '',
         first && fermata ? text('fermata', FERMATA_XML[fermata], { type: 'upright' }) : '',
@@ -1888,9 +1890,9 @@ const accidentalXml = (accidental: number, courtesy?: true, reminder?: true) =>
       )
     : text('accidental', ACCIDENTALS[accidental] ?? 'natural')
 
-function technicalXml(finger: number | undefined, marks: NoteMarks | undefined): string {
+function technicalXml({ finger, fingerMarks }: WrittenNote, marks: NoteMarks | undefined): string {
   const written = [
-    ...(finger === undefined ? [] : [text('fingering', finger)]),
+    ...(finger === undefined ? [] : fingeringXml(finger, fingerMarks)),
     ...(marks?.articulations ?? []).flatMap((articulation) => {
       const name = TECHNICAL_XML[articulation]
       return name ? [`<${name}/>`] : []

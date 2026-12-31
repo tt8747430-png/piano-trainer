@@ -186,6 +186,21 @@ export const NOTE_FACES = {
       />
     </>,
   ),
+  'score/flag-fingerEditorial': filled(
+    <>
+      <path
+        d="M8 4.5H5.5v15H8M16 4.5h2.5v15H16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <text x="12" y="16.5" textAnchor="middle" fontSize="11" fontWeight="600" fill="currentColor">
+        3
+      </text>
+    </>,
+  ),
   'score/flag-fingerCautionary': filled(
     <>
       <path

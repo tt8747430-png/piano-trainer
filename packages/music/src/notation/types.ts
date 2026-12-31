@@ -8,6 +8,7 @@ import type {
   ChordRole,
   Clef,
   Finger,
+  FingerMarks,
   Hand,
   BarClefs,
   Key,
@@ -95,6 +96,11 @@ export interface TimedMusic {
   readonly continued?: boolean
 }
 
+export interface LaterFinger {
+  readonly to: Finger
+  readonly at?: Tick
+}
+
 export interface WrittenNote {
   readonly midi: Midi
   readonly spelled: SpelledNote
@@ -102,7 +108,8 @@ export interface WrittenNote {
   readonly accidental: Accidental | null
   readonly tie: boolean
   readonly finger?: Finger
-  readonly fingerTo?: Finger
+  readonly fingerMarks?: FingerMarks
+  readonly fingerLater?: LaterFinger
   readonly fingerMarked?: true
   readonly cross?: Crossing
   readonly continues?: true

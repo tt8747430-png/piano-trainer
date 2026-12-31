@@ -34,6 +34,7 @@ import {
   isAtTheEnd,
   beatMarks,
   pedalsHeldAt,
+  fingerMarksOf,
 } from '@piano/music'
 import { printedAccidentals } from './accidentals'
 import {
@@ -46,6 +47,7 @@ import {
 } from './rhythm'
 import type {
   Condensed,
+  LaterFinger,
   Measure,
   Syncopations,
   NotesEvent,
@@ -106,6 +108,18 @@ export const staffOf = ({ hand, staff }: Pick<TimedNote, 'hand' | 'staff'>): Sta
 
 const heldKey = (staff: StaffId, key: number) => `${staff} ${key}`
 
+function laterFinger({ finger, marks, startTick, durationTicks }: TimedNote): {
+  readonly fingerLater?: Required<LaterFinger>
+} {
+  const { fingerTo: to, fingerToAfter: after } = marks ?? {}
+  return finger && to && after && after < durationTicks
+    ? { fingerLater: { to, at: startTick + after } }
+    : {}
+}
+
+const isWithin = (tick: Tick, span: { readonly from: Tick; readonly to: Tick }) =>
+  tick >= span.from && tick < span.to
+
 function barChords(
   notes: readonly TimedNote[],
   bar: Bar,
@@ -129,6 +143,7 @@ function barChords(
       tiedTo: noteEnd > end,
       start: n.startTick,
       ...(n.finger ? { finger: n.finger } : {}),
+      ...laterFinger(n),
       ...(n.cross ? { cross: n.cross } : {}),
       ...(n.courtesy ? { courtesy: true } : {}),
       ...(n.role ? { role: n.role } : {}),
@@ -290,11 +305,8 @@ function writeVoice(
       const marks = pieceMarks(chord.notes, i === 0, last)
       const lyrics = pieceLyrics(chord.notes, i === 0)
       const ends = last ? endedBy(chord.notes, i === 0) : null
-      const within = heldThrough(
-        chord.notes,
-        { from: bar.start + piece.tick, to: bar.start + (pieces[i + 1]?.tick ?? end) },
-        marked,
-      )
+      const here = { from: bar.start + piece.tick, to: bar.start + (pieces[i + 1]?.tick ?? end) }
+      const within = heldThrough(chord.notes, here, marked)
       events.push({
         kind: 'notes',
         tick: bar.start + piece.tick,
@@ -312,9 +324,14 @@ function writeVoice(
           continued: i > 0 || n.tiedFrom,
           ...(bar.start + piece.tick > n.start ? { into: bar.start + piece.tick - n.start } : {}),
           ...(n.finger && i === 0 && !n.tiedFrom ? { finger: n.finger } : {}),
-          ...(n.finger && n.marks?.fingerTo && i === 0 && !n.tiedFrom
-            ? { fingerTo: n.marks.fingerTo }
+          ...(n.finger && n.marks && i === 0 && !n.tiedFrom
+            ? { fingerMarks: fingerMarksOf(n.marks) }
             : {}),
+          ...(n.fingerLater && isWithin(n.fingerLater.at, here)
+            ? { fingerLater: n.fingerLater }
+            : n.fingerLater && i === 0 && !n.tiedFrom
+              ? { fingerLater: { to: n.fingerLater.to } }
+              : {}),
           ...(n.cross ? { cross: n.cross } : {}),
           ...(n.courtesy && i === 0 && !n.tiedFrom ? { courtesy: true } : {}),
           ...(n.marks?.uncautioned ? { uncautioned: true } : {}),
@@ -421,7 +438,8 @@ function withAccidentals(voices: readonly DraftVoice[], key: Key): ScoreVoice[] 
                 accidental,
                 tie: draft.tie,
                 ...(draft.finger ? { finger: draft.finger } : {}),
-                ...(draft.fingerTo ? { fingerTo: draft.fingerTo } : {}),
+                ...(draft.fingerMarks ? { fingerMarks: draft.fingerMarks } : {}),
+                ...(draft.fingerLater ? { fingerLater: draft.fingerLater } : {}),
                 ...(draft.cross ? { cross: draft.cross } : {}),
                 ...(draft.continued ? { continues: true } : {}),
                 ...(draft.courtesy && accidental !== null ? { courtesy: true } : {}),

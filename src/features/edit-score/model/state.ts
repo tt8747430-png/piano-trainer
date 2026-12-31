@@ -22,6 +22,8 @@ import type {
   TypedDynamicLine,
   TextRun,
   EndingMarks,
+  FingerLook,
+  WrittenFinger,
 } from '@piano/music'
 import type { BarMarkChoice } from './bar-marks'
 import type { AnswerPart, NaturalSign, NextNoteFit, PitchMap, ScaleOf } from './notes'
@@ -52,7 +54,6 @@ import type {
   BeamMark,
   Chord,
   Clef,
-  Finger,
   Key,
   Letter,
   Midi,
@@ -309,8 +310,7 @@ export type EditorAction =
   | { readonly type: 'naturalSign'; readonly sign: NaturalSign }
   | {
       readonly type: 'fingers'
-      readonly fingers: readonly Finger[]
-      readonly swaps?: readonly (Finger | null)[]
+      readonly fingers: readonly WrittenFinger[]
     }
   | { readonly type: 'mark'; readonly mark: MarkChoice; readonly turnsOn?: boolean }
   | { readonly type: 'clearArticulations' }
@@ -446,6 +446,8 @@ export type EditorAction =
   | { readonly type: 'fermataHold'; readonly hold: FermataHold | null }
   | { readonly type: 'trillAccidental'; readonly accidental: TrillAccidental | null }
   | { readonly type: 'finalSpeed'; readonly speed: FinalSpeed | null }
+  | { readonly type: 'fingerLook'; readonly look: FingerLook | null }
+  | { readonly type: 'fingerToAfter'; readonly after: Tick | null }
   | { readonly type: 'noteLevel'; readonly level: NoteLevel | null }
   | { readonly type: 'markSize'; readonly size: MarkSize | null }
   | { readonly type: 'pass'; readonly pass: PlayPass }

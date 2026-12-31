@@ -36,6 +36,9 @@ import {
   NOTE_LEVELS,
   TRILL_ACCIDENTALS,
   type NoteMarks,
+  FINGER_LOOKS,
+  SUBSTITUTION_DELAYS,
+  TICKS_PER_BEAT,
 } from '@piano/music'
 
 export const PROPERTY_GROUPS = [
@@ -266,6 +269,10 @@ function noteProperties(
   })
   const feather = FEATHERS.find((each) => flaggedAs(each)(state)) ?? null
   const singing = notes.filter(sung)
+  const longestSubstituted = Math.max(
+    0,
+    ...notes.flatMap((n) => (n.marks?.fingerTo ? [n.durationTicks] : [])),
+  )
   return [
     valued(
       'stem',
@@ -374,6 +381,29 @@ function noteProperties(
     spanFlag('poco', 'dynamics', 'hairpinPoco'),
     spanFlag('molto', 'dynamics', 'hairpinMolto'),
     flag('fingerCautionary', 'fingering', 'cautionaryFingering'),
+    flag('fingerEditorial', 'fingering', 'editorialFingering'),
+    valued(
+      'fingerLook',
+      'fingering',
+      t('fingerLook.label'),
+      FINGER_LOOKS,
+      (look) => t(`fingerLook.${look}`),
+      (look) => ({ type: 'fingerLook', look }),
+      notes.some((n) => n.finger !== undefined),
+    ),
+    valued(
+      'fingerToAfter',
+      'fingering',
+      t('fingerToAfter.label'),
+      SUBSTITUTION_DELAYS.filter((after) => after < longestSubstituted),
+      (after) =>
+        t('fingerToAfter.beats', {
+          count: after / TICKS_PER_BEAT,
+          beats: (after / TICKS_PER_BEAT).toLocaleString(language),
+        }),
+      (after) => ({ type: 'fingerToAfter', after }),
+      longestSubstituted > (SUBSTITUTION_DELAYS[0] ?? 0),
+    ),
     flag('tupletNoNumber', 'tuplets', 'tupletNoNumber'),
     flag('tupletNoBracket', 'tuplets', 'tupletNoBracket'),
     {

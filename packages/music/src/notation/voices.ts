@@ -13,12 +13,13 @@ import {
   type Tick,
   type Crossing,
 } from '@piano/music'
-import type { Stem } from './types'
+import type { LaterFinger, Stem } from './types'
 
 export interface BarNote {
   readonly midi: Midi
   readonly spelled: SpelledNote
   readonly finger?: Finger
+  readonly fingerLater?: Required<LaterFinger>
   readonly cross?: Crossing
   readonly courtesy?: true
   readonly role?: ChordRole

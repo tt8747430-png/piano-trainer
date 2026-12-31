@@ -38,7 +38,7 @@ function marked(event: NotesEvent, mark: ScoreAnnotation): NotesEvent {
         ...event,
         notes: event.notes.map((each) => {
           if (each.midi !== top) return each
-          const { fingerTo: _, ...note } = each
+          const { fingerMarks: _marks, fingerLater: _later, ...note } = each
           return { ...note, finger, fingerMarked: true }
         }),
       }

@@ -364,6 +364,7 @@ const FLAGS = [
   { flag: 'noAccid', label: 'hideAccidental' },
   { flag: 'tieDashed', label: 'dashedTie' },
   { flag: 'fingerCautionary', label: 'cautionaryFingering' },
+  { flag: 'fingerEditorial', label: 'editorialFingering' },
   { flag: 'trillUpper', label: 'trillUpper' },
   { flag: 'tupletNoNumber', label: 'tupletNoNumber' },
   { flag: 'dynamicEditorial', label: 'dynamicEditorial' },

@@ -20,6 +20,7 @@ import {
   type FinalSpeed,
   type NoteLevel,
   type MarkSize,
+  type FingerLook,
 } from '@piano/music'
 import { beamPlaceAt } from '@piano/music/notation'
 import { spellNotes, spellNotesAcross } from './chosen'
@@ -279,6 +280,7 @@ export type NoteFlag =
   | 'noAccid'
   | 'tieDashed'
   | 'fingerCautionary'
+  | 'fingerEditorial'
   | 'tupletNoNumber'
   | 'dynamicEditorial'
   | 'dynamicLinked'
@@ -365,6 +367,7 @@ export function inputMarked(
     : forcedDraft
 }
 
+const isFingered = (n: DraftNote) => n.finger !== undefined
 const hasDynamic = (n: DraftNote) => n.marks?.dynamic !== undefined
 const inTuplet = (n: DraftNote) => n.marks?.ratio !== undefined
 
@@ -372,7 +375,8 @@ const FLAG_NEEDS: Partial<Readonly<Record<NoteFlag, (n: DraftNote) => boolean>>>
   dynamicEditorial: hasDynamic,
   dynamicLinked: hasDynamic,
   dynamicVoice: hasDynamic,
-  fingerCautionary: (n) => n.finger !== undefined,
+  fingerCautionary: isFingered,
+  fingerEditorial: isFingered,
   tupletNoNumber: inTuplet,
   tupletNoBracket: inTuplet,
   trillUpper: (n) => n.marks?.ornament === 'trill',
@@ -435,6 +439,28 @@ export const levelNotes = (
   where: Where,
   level: NoteLevel | null,
 ): Draft => markedWhere(draft, layer, where, 'level', level)
+
+export const lookFingers = (
+  draft: Draft,
+  layer: NoteLayer,
+  where: Where,
+  look: FingerLook | null,
+): Draft => markedWhere(draft, layer, where, 'fingerLook', look, isFingered)
+
+export const delaySubstitutions = (
+  draft: Draft,
+  layer: NoteLayer,
+  where: Where,
+  after: Tick | null,
+): Draft =>
+  markedWhere(
+    draft,
+    layer,
+    where,
+    'fingerToAfter',
+    after,
+    (n) => n.marks?.fingerTo !== undefined && (after === null || after < n.durationTicks),
+  )
 
 export const sizeMarks = (
   draft: Draft,

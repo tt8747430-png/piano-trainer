@@ -36,6 +36,7 @@ export {
   type StaffBracket,
   type ScoreEvent,
   type NotesEvent,
+  type WrittenNote,
   type ScoreVoice,
   type SingleStaff,
   type Cue,
