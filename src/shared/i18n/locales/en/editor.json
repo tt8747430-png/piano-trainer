@@ -377,12 +377,14 @@
   "pasteVoice4": "Paste into voice 4",
   "pasteOssia": "Paste as ossia",
   "pasteArticulations": "Paste articulations",
+  "pasteLyrics": "Paste lyrics",
   "swapClip": "Swap with clipboard",
   "removeTime": "Remove selected range",
   "clip": {
     "nothing": "Nothing to copy at the caret",
     "empty": "The clipboard is empty",
     "tooShort": "The copied notes are too short to halve",
+    "noLyrics": "The copied notes have no lyrics",
     "toStaff": "Copied notes can only be pasted onto a staff",
     "toChords": "Copied bars can only be pasted into the chord symbols"
   },

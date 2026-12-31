@@ -53,6 +53,7 @@ export interface NotesClip extends StaffClip {
   readonly kind: 'notes'
   readonly layer: NoteLayer
   readonly ticks: Tick
+  readonly voice?: NoteVoice
   readonly below?: readonly StaffClip[]
 }
 

@@ -22,6 +22,7 @@ const PASTES: readonly CommandId[] = [
   'score/clip-pasteVoice4',
   'score/clip-pasteOssia',
   'score/clip-pasteArticulations',
+  'score/clip-pasteLyrics',
 ]
 
 const PASTE_SPECIAL: MenuEntry = {

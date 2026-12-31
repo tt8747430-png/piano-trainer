@@ -92,7 +92,7 @@ export function syllableAt(
   return `${syllable.text}${syllable.hyphen ? '-' : ''}${'_'.repeat(held)}`
 }
 
-function withVerse(
+export function withVerse(
   lyrics: NoteLyrics | undefined,
   verse: number,
   sung: NoteLyrics[number],
@@ -109,7 +109,7 @@ function singing(n: DraftNote, lyrics: NoteLyrics | undefined): DraftNote {
   return lyrics ? { ...silent, lyrics } : silent
 }
 
-function withLyrics(
+export function withLyrics(
   draft: Draft,
   line: WordLine,
   lyricsAt: ReadonlyMap<number, NoteLyrics | undefined>,

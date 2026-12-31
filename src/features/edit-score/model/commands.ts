@@ -16,6 +16,7 @@ import { chosenNotes, shownValue, spellNotes, spellNotesAcross } from './chosen'
 import {
   canPasteArticulations,
   canPasteIntoVoice,
+  canPasteLyrics,
   canPasteScaled,
   canSwapClip,
   copyTarget,
@@ -471,6 +472,7 @@ const PASTES = [
   { edit: 'pasteVoice4', state: canPasteIntoVoice },
   { edit: 'pasteOssia', state: canPasteIntoVoice },
   { edit: 'pasteArticulations', state: canPasteArticulations },
+  { edit: 'pasteLyrics', state: canPasteLyrics },
 ] as const
 
 const pasteState = (editor: EditorState, can: boolean, otherwise: EditorText): CommandState => {
@@ -485,7 +487,12 @@ const pasteCommands = PASTES.map((each) =>
     each.edit,
     { type: 'clip', edit: each.edit },
     {
-      state: (editor) => pasteState(editor, each.state(editor), 'clip.tooShort'),
+      state: (editor) =>
+        pasteState(
+          editor,
+          each.state(editor),
+          each.edit === 'pasteLyrics' ? 'clip.noLyrics' : 'clip.tooShort',
+        ),
     },
   ),
 )

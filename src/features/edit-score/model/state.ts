@@ -213,6 +213,7 @@ export type ClipEdit =
   | 'pasteVoice4'
   | 'pasteOssia'
   | 'pasteArticulations'
+  | 'pasteLyrics'
   | 'swap'
 
 export type CaretMove = 'step' | 'bar' | 'system' | 'end'
