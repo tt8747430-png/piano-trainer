@@ -400,6 +400,20 @@ describe('chord diagrams on a printed page', () => {
     expect(page?.querySelectorAll('[id$="-room"]')).toHaveLength(0)
   })
 
+  it('leaves the full staff names to the first page', async () => {
+    const bars = (note: string) => Array.from({ length: 40 }, () => note).join(' | ')
+    const long: PieceMusic = {
+      ...SUITE,
+      lines: [`{verse} ${bars('C').replaceAll(' |', '')}`],
+      staves: [{ notes: bars('C5/4') }],
+      hands: { rh: bars('C4/4'), lh: bars('C3/4') },
+      layouts: { score: { chordDiagrams: 'list', barsPerSystem: 4 } },
+    }
+    const [, second = ''] = await laidOutPages(long, NAMES, 'score')
+    const names = said(drawn(second), 'g.label, g.labelAbbr').filter(Boolean)
+    expect(new Set(names)).toEqual(new Set(['Pno']))
+  })
+
   it('names each chord of the list once, in the order they come in', async () => {
     const [page] = await drawnOn({ ...song('list'), lines: ['{verse} C Bb/D', '{chorus} C F'] })
     const names = [...(page?.querySelectorAll('g.chord-list text') ?? [])]

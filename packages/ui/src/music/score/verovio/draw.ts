@@ -251,6 +251,13 @@ const overChords = (score: Score, options: PageDrawing): OverChords | undefined 
 const roomFor = (page: PageSetup, over: OverChords | undefined) =>
   over && roomOverChords(page, over)
 
+const continuedNames = (labels: StaffLabels = {}): StaffLabels =>
+  Object.fromEntries(
+    Object.entries(labels).flatMap(([staff, name]) =>
+      name?.short ? [[staff, { ...name, text: name.short }]] : [],
+    ),
+  )
+
 const pageMei = (score: Score, options: PageDrawing, run: Run, systemStarts?: readonly number[]) =>
   scoreToMei(score, {
     systemStarts,
@@ -258,7 +265,7 @@ const pageMei = (score: Score, options: PageDrawing, run: Run, systemStarts?: re
     heads: run.heads,
     staves: options.staves,
     title: options.title,
-    labels: options.labels,
+    labels: run.bars.from > 0 ? continuedNames(options.labels) : options.labels,
     chordPrint: options.page.chordPrint,
     tempoLook: options.page.tempoLook,
     chordSymbols: options.chordSymbols,
