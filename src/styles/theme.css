@@ -587,6 +587,9 @@
   background-color: var(--chosen-control, var(--chosen-solid));
   color: var(--paper);
   box-shadow: none;
+  @variant contrast-more {
+    box-shadow: inset 0 0 0 2px var(--input);
+  }
   & .text-muted-foreground {
     color: inherit;
   }
@@ -606,6 +609,11 @@
   --row-line: transparent;
   position: relative;
   box-shadow: var(--chosen-over-line, none);
+  @variant contrast-more {
+    box-shadow:
+      inset 0 0 0 2px var(--input),
+      var(--chosen-over-line, 0 0 transparent);
+  }
   & .text-muted-foreground {
     color: inherit;
   }
