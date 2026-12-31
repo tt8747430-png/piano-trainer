@@ -69,8 +69,12 @@
     "renameTitle": "Rename version",
     "name": "Version name",
     "save": "Save",
-    "asWritten": "As written",
-    "lead": "Melody, chords and words",
+    "written": {
+      "all": "As written",
+      "lead": "Melody, chords and words",
+      "melody": "Melody with accompaniment",
+      "chords": "Accompaniment from the chords"
+    },
     "withAccompaniment": "With accompaniment",
     "newChords": "New chords",
     "copyName": "{{name}} {{n}}",
@@ -486,6 +490,7 @@
     "audio": "Audio"
   },
   "playerBar": {
+    "scorePlayback": "Score playback",
     "espressivo": {
       "label": "Expression",
       "meccanico": "Meccanico",

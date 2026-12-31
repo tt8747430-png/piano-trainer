@@ -84,6 +84,16 @@ export function arrangePiece(
 export const isSingleStaff = (piece: Piece): boolean =>
   isLeadSheet(piece) && !isDegreePiece(piece) && stavesOf(piece).length === 1
 
+export type WrittenPart = 'all' | 'lead' | 'melody' | 'chords'
+
+export function writtenPartOf(piece: Piece): WrittenPart {
+  if (isDegreePiece(piece)) return 'chords'
+  if (isSingleStaff(piece)) return 'lead'
+  const { rh, lh } = piece.hands ?? {}
+  if (isLeadSheet(piece) || (rh !== undefined && lh !== undefined)) return 'all'
+  return stavesOf(piece).length > 0 ? 'melody' : 'chords'
+}
+
 function arrangeOptions(piece: Piece, choice: PracticeChoice, patterns: Patterns): ArrangeOptions {
   const staves = stavesOf(piece)
   const fromChart = choice.pattern === 'chart'

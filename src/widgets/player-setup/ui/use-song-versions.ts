@@ -5,7 +5,6 @@ import {
   harmonyVersionId,
   hasWrittenStaves,
   isBuiltInVersion,
-  isSingleStaff,
   playersOf,
   staffNamesOf,
   publishedVersionMusic,
@@ -18,6 +17,7 @@ import {
   selectVersionSource,
   usePieces,
   useRepertoire,
+  writtenPartOf,
   type BuiltInVersion,
   type Piece,
   type PieceMusic,
@@ -95,7 +95,7 @@ export function useSongVersions(piece: Piece) {
         ? { sub: t(`version.plays.${level}`) }
         : yourEdit
           ? { ...differ(t('versions.edited'), original, yourEdit), edited: true }
-          : { sub: isSingleStaff(piece) ? t('versions.lead') : t('versions.asWritten') }),
+          : { sub: t(`versions.written.${writtenPartOf(piece)}`) }),
       builtIn: true,
     })),
     ...harmoniesOf(piece).map((harmony) => {

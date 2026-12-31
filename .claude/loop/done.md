@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [crit-F2] P1: Songs with generated block chords say As written; link the two minuets; check every song with a pattern
 - [x] [crit-F16] P3: level bars drawn at zero
 - [x] [crit-F1] P1: Next lesson marks a lesson learned though skipped, and is the loudest button from the start
 - [x] [unseen-states] Parked 2026-12-30: Edit profile is done; still to see: the admin song editor failing offline, the editor's save line while the account loads, an exported comments file

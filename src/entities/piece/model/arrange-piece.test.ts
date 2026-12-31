@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { catalogPatterns } from '@/entities/pattern/@x/piece'
 import { audibleHands, schedule } from '@/shared/lib/schedule'
-import { arrangePiece, ownChoice } from './arrange-piece'
+import { arrangePiece, ownChoice, writtenPartOf } from './arrange-piece'
 import type { Piece } from './types'
 
 const song = (pattern: string): Piece => ({
@@ -19,6 +19,24 @@ describe('a section that names its own pattern', () => {
   it('plays when the pattern is no longer in the library, with the song’s own', () => {
     const piece = song('pattern-404')
     expect(() => arrangePiece(piece, ownChoice(piece), catalogPatterns)).not.toThrow()
+  })
+})
+
+describe('what of a song is written out', () => {
+  const tune = [{ name: 'Voice', notes: 'C4/1 | F4/1 | G4/1 | C4/1' }]
+  const bars = 'C4/1 | F4/1 | G4/1 | C4/1'
+  it.each([
+    { is: 'both hands', piece: { ...song('r1'), hands: { rh: bars, lh: bars } }, part: 'all' },
+    {
+      is: 'a choir',
+      piece: { ...song('r1'), leadSheet: true, staves: [...tune, ...tune] },
+      part: 'all',
+    },
+    { is: 'a lead sheet', piece: { ...song('r1'), leadSheet: true, staves: tune }, part: 'lead' },
+    { is: 'a tune the app accompanies', piece: { ...song('r1'), staves: tune }, part: 'melody' },
+    { is: 'chords alone', piece: song('r1'), part: 'chords' },
+  ])('says $part for $is', ({ piece, part }) => {
+    expect(writtenPartOf(piece)).toBe(part)
   })
 })
 

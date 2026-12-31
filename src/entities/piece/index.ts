@@ -357,7 +357,7 @@ export {
   type VersionParams,
 } from './model/song-versions'
 export { SONG_VERSIONS, type SongVersion, type PracticeChoice } from './model/practice-choice'
-export { arrangePiece, isSingleStaff, ownChoice } from './model/arrange-piece'
+export { arrangePiece, isSingleStaff, ownChoice, writtenPartOf } from './model/arrange-piece'
 export {
   byTime,
   everyNote,
