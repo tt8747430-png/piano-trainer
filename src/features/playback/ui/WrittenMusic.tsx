@@ -124,9 +124,9 @@ function BarButton({
       aria-pressed={pressed}
       onClick={onPlay}
       className={cn(
-        "absolute z-score-zone flex items-start reacts rounded-control px-1 large-text:px-0 aria-pressed:bg-play aria-pressed:text-ink pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:top-[calc(100%-44px)] pointer-coarse:before:bottom-0 pointer-coarse:before:content-['']",
+        "absolute z-score-zone flex items-start reacts rounded-control px-1 aria-pressed:bg-play aria-pressed:text-ink pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:top-[calc(100%-44px)] pointer-coarse:before:bottom-0 pointer-coarse:before:content-['']",
         bar.symbol
-          ? 'font-score text-sm font-semibold text-ground-ink'
+          ? 'font-score text-sm font-semibold text-ground-ink large-text:text-[min(var(--text-sm),5vw)]'
           : 'text-xs font-semibold text-muted-foreground tabular-nums',
       )}
       style={box}
@@ -137,7 +137,7 @@ function BarButton({
       <span>
         {bar.symbol ?? number}
         {bar.symbol && caption ? (
-          <span className="ml-1 font-sans text-xs font-medium text-muted-foreground">
+          <span className="ml-1 font-sans text-xs font-medium text-muted-foreground large-text:text-[min(var(--text-xs),4vw)]">
             {printedSymbol(caption)}
           </span>
         ) : null}
