@@ -323,7 +323,7 @@ function useRoom(size: RowSize, controls: boolean) {
       !controls && CHEVRON_LAST[compact ? 'compact' : size],
       !controls && PICKER_LAST[compact ? 'compact' : size],
       surface === 'columns' &&
-        'sm:px-0 sm:has-[>[data-slot=chevron]:last-child]:pe-0 sm:has-[>[data-picker=quiet]:last-child]:pe-0 sm:has-data-[slot=row-detail]:items-start',
+        'sm:px-0 sm:has-[>[data-slot=chevron]:last-child]:pe-0 sm:has-[>[data-picker=quiet]:last-child]:pe-0 sm:has-data-[slot=row-detail]:items-start sm:*:data-[slot=chevron]:self-center',
       surface === 'page' && 'rounded-card',
       surface === 'band' && 'rounded-control',
     ),

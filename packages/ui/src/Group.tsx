@@ -32,7 +32,7 @@ const HEADING = {
   subject: 'subject-title',
   section: 'section-title',
   part: 'text-base font-semibold',
-  list: 'section-label',
+  list: 'section-label text-pretty',
   row: 'text-base font-normal',
 } as const
 
@@ -266,7 +266,11 @@ export function Group({
           </Heading>
           {tip}
           {action ? (
-            <span className={cn('ms-auto', !tip && 'large-text:ms-0')}>{action}</span>
+            <span
+              className={cn('ms-auto shrink-0 ps-2', !tip && 'large-text:ms-0 large-text:ps-0')}
+            >
+              {action}
+            </span>
           ) : null}
         </div>
       ) : null}
