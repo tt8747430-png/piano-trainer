@@ -286,10 +286,7 @@ export function systemMusic(
     draft.spans
       .filter(
         (span) =>
-          (span.ossia === true) === ossia &&
-          shown(span.layer) &&
-          span.from >= from &&
-          span.to <= to,
+          (span.ossia === true) === ossia && shown(span.layer) && span.from < to && span.to >= from,
       )
       .map((span) => placedSpan(span, from))
   const spans = systemSpans(false)

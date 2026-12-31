@@ -5,13 +5,16 @@ import type { Midi } from './pitch'
 import type { Tick } from './time'
 import { voiceOf, type NoteVoice, type OtherVoice } from './voice'
 
-export const SPAN_KINDS = ['slur', 'tie', 'hairpin'] as const
+export const SPAN_KINDS = ['slur', 'tie', 'hairpin', 'noteLine'] as const
 export type SpanKind = (typeof SPAN_KINDS)[number]
 export const isSpanKind = (kind: string): kind is SpanKind =>
   SPAN_KINDS.some((each) => each === kind)
 
 export const HAIRPIN_FORMS = ['cresc', 'dim'] as const
 export type HairpinForm = (typeof HAIRPIN_FORMS)[number]
+
+export const NOTE_LINE_LOOKS = ['solid', 'dashed', 'arrow', 'dashed-arrow', 'wavy'] as const
+export type NoteLineLook = (typeof NOTE_LINE_LOOKS)[number]
 
 interface SpanCommon<At> {
   readonly voice?: OtherVoice
@@ -31,6 +34,13 @@ export interface CurveSpan<At = Tick> extends SpanCommon<At> {
   readonly endVoice?: NoteVoice
 }
 
+export interface NoteLineSpan<At = Tick> extends SpanCommon<At> {
+  readonly kind: 'noteLine'
+  readonly look: NoteLineLook
+  readonly endsOn?: Crossing
+  readonly endVoice?: NoteVoice
+}
+
 export interface HairpinSpan<At = Tick> extends SpanCommon<At> {
   readonly kind: 'hairpin'
   readonly form: HairpinForm
@@ -41,10 +51,14 @@ export interface HairpinSpan<At = Tick> extends SpanCommon<At> {
   readonly molto?: true
 }
 
-export type Span<At = Tick> = CurveSpan<At> | HairpinSpan<At>
+export type Span<At = Tick> = CurveSpan<At> | NoteLineSpan<At> | HairpinSpan<At>
 
 export const spanAt = <A, B>(span: Span<A>, from: B, to: B): Span<B> =>
-  span.kind === 'hairpin' ? { ...span, from, to } : { ...span, from, to }
+  span.kind === 'hairpin'
+    ? { ...span, from, to }
+    : span.kind === 'noteLine'
+      ? { ...span, from, to }
+      : { ...span, from, to }
 
 export const endStaffOf = (span: Span<unknown>): Crossing | undefined =>
   span.kind === 'hairpin' ? undefined : span.endsOn
@@ -64,8 +78,16 @@ export const hairpinWords = (span: HairpinSpan<unknown>): string =>
     .filter(Boolean)
     .join(' ')
 
+export const isCurve = <S extends { readonly kind: SpanKind }>(
+  span: S,
+): span is Extract<S, { readonly kind: 'slur' | 'tie' }> =>
+  span.kind === 'slur' || span.kind === 'tie'
+
+export const graceOf = (span: Span<unknown>): number | undefined =>
+  isCurve(span) ? span.grace : undefined
+
 export const spanReaches = (span: Span<unknown>, from: number, to: number): boolean =>
-  to > from || (to === from && span.kind !== 'hairpin' && span.grace !== undefined)
+  to > from || (to === from && graceOf(span) !== undefined)
 
 export const bySpanStart = <At extends number>(a: Span<At>, b: Span<At>): number =>
   a.from - b.from || b.to - a.to

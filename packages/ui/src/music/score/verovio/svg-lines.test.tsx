@@ -77,3 +77,22 @@ it('breaks a line for its words at the start, in the middle or at the end', () =
 it('keeps a line too short for its words whole, with the words over it', () => {
   expect(worded('start', 'line', 'M0 100 L300 100').ends).toEqual([[0, 100, 300, 100]])
 })
+
+it('draws a line from note to note up to the system end, and its arrow only at the last note', () => {
+  const host = document.createElement('div')
+  const note = (id: string, x: number) =>
+    `<g id="${id}" class="note"><g class="notehead"><use href="#E0A4-x" transform="translate(${x}, 540)"/></g></g>`
+  host.innerHTML = `<svg>
+    <g class="system"><g class="staff"><path d="M0 360 L9000 360"/><path d="M0 540 L9000 540"/></g>
+    ${note('a', 5000)}<g class="gliss note-line arrow from-a"></g></g>
+    <g class="system"><g class="staff"><path d="M0 360 L9000 360"/></g>
+    ${note('b', 3000)}<g class="gliss note-line arrow to-b"></g></g>
+  </svg>`
+  const svg = host.querySelector('svg')
+  if (!svg) throw new Error('The lines are drawn')
+  restyleLines(svg)
+  const [left, reached] = [...svg.querySelectorAll('g.gliss')]
+  expect(left?.querySelector('path')?.getAttribute('d')).toMatch(/L9000 /)
+  expect(left?.querySelector('polygon')).toBeNull()
+  expect(reached?.querySelector('polygon')?.getAttribute('points')).toMatch(/^29\d\d/)
+})

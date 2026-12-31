@@ -20,6 +20,7 @@ const PRINTED_MARKS = [
   'upright',
   'slur',
   'hairpin',
+  'noteLine',
   'pedal',
   ...SIDE_PEDALS,
   'lv',

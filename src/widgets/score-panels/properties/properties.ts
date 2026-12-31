@@ -131,7 +131,9 @@ function sharedGroups(state: EditorState): ReadonlySet<PropertyGroup> {
   const onNotes = spellNotesAcross(state).map((n) => groupsOf(n.marks))
   return new Set([
     ...PROPERTY_GROUPS.filter((group) => onNotes.every((groups) => groups.has(group))),
-    ...chosenSpans(state).map((span) => SPAN_GROUPS[span.kind]),
+    ...chosenSpans(state).flatMap((span) =>
+      span.kind === 'noteLine' ? [] : [SPAN_GROUPS[span.kind]],
+    ),
     ...(tempoHere(state) ? (['tempo'] as const) : []),
   ])
 }

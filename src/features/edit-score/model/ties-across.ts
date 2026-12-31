@@ -1,4 +1,4 @@
-import { tiedPitches, voiceOf } from '@piano/music'
+import { isCurve, tiedPitches, voiceOf } from '@piano/music'
 import type { Draft, DraftNote, DraftSpan, NoteLayer } from '@/entities/piece'
 import { chosenNotes, heldNotes } from './chosen'
 import { selectedStaves } from './chord-note'
@@ -19,9 +19,9 @@ interface Pair {
 }
 
 export const tiesIn = (draft: Draft, span: DraftSpan): readonly unknown[] =>
-  span.kind === 'hairpin'
-    ? []
-    : tiedPitches(span, notesOf(draft, span.layer), notesOf(draft, endPlaceOf(span).layer))
+  isCurve(span)
+    ? tiedPitches(span, notesOf(draft, span.layer), notesOf(draft, endPlaceOf(span).layer))
+    : []
 
 const placed = (layer: NoteLayer, notes: readonly DraftNote[]): Placed[] =>
   notes.map((note) => ({ layer, note }))

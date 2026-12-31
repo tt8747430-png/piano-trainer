@@ -1,8 +1,10 @@
 import {
   BRACKET_LINES,
+  NOTE_LINE_LOOKS,
   voiceOf,
   type BracketLine,
   type HairpinForm,
+  type NoteLineLook,
   type NoteMarks,
   type NoteVoice,
   type Tick,
@@ -40,10 +42,18 @@ export type Line =
   | 'line-narrowing'
   | 'trill-line'
   | GlissLine
+  | NoteLine
 
 const GLISSANDOS = { gliss: 'straight', 'gliss-wavy': 'wavy' } as const
 type GlissLine = keyof typeof GLISSANDOS
 const isGliss = (line: Line): line is GlissLine => line in GLISSANDOS
+
+type NoteLine = 'noteLine' | `noteLine-${Exclude<NoteLineLook, 'solid'>}`
+
+export const noteLineLook = (line: Line): NoteLineLook | null =>
+  line === 'noteLine'
+    ? 'solid'
+    : (NOTE_LINE_LOOKS.find((look) => line === `noteLine-${look}`) ?? null)
 
 const OCTAVES = ['8va', '8vb', '15ma', '15mb', '22ma', '22mb'] as const
 type OctaveLineChoice = (typeof OCTAVES)[number]
@@ -193,6 +203,7 @@ export function lineOver(
   line: Line,
   set?: boolean,
 ): Draft {
+  if (noteLineLook(line)) return draft
   if (line === 'messa' || line === 'messaDown') return swellOver(draft, layer, span, line, set)
   const notes = notesOf(draft, layer)
   const ends = reach(notes, span)

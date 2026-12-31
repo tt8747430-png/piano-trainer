@@ -12,7 +12,15 @@ import {
   readFiguredBass,
   readFiguredBassMscx,
 } from './figured-bass'
-import { APP_FIELD, NO_BEAM, NOTE_TYPES, SOFTWARE, BAROQUE_OF, WORDED_LINE } from './tables'
+import {
+  APP_FIELD,
+  NO_BEAM,
+  NOTE_TYPES,
+  SOFTWARE,
+  BAROQUE_OF,
+  NOTE_LINE,
+  WORDED_LINE,
+} from './tables'
 import {
   XmlError,
   childAt,
@@ -2464,7 +2472,10 @@ function readPart(
                   element.attrs.color ? colourMscx(element.attrs.color) : '',
                   element.attrs.dynamics === '0' ? text('play', 0) : '',
                 ].join(''),
-                ...glideOf([...inNotations('glissando'), ...inNotations('slide')]),
+                ...glideOf([
+                  ...inNotations('glissando'),
+                  ...inNotations('slide').filter(({ attrs }) => !NOTE_LINE.test(attrs.id ?? '')),
+                ]),
                 ...(fingered ? { finger: fingeringText(fingered.finger, fingered.marks) } : {}),
                 ...(bracketed ? { bracketed } : {}),
               }

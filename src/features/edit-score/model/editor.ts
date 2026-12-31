@@ -108,8 +108,8 @@ import {
 } from './voices'
 import { positionsReset } from './reset-positions'
 import { editOssia } from './ossia'
-import { growFrom, GROWING_LINES, lineDrawn, lineOver, lineSpan } from './lines'
-import { curvesToggled, slurAcross } from './slurs-across'
+import { growFrom, GROWING_LINES, lineDrawn, lineOver, lineSpan, noteLineLook } from './lines'
+import { curvesToggled, noteLineAcross, slurAcross } from './slurs-across'
 import { tiesAcross } from './ties-across'
 import { dynamicsWritten } from './typed-dynamics'
 import { spansFlagged } from './span-flags'
@@ -461,8 +461,14 @@ function grown(before: EditorState, after: EditorState): EditorState {
 
 function curvesAcross(state: EditorState, action: Keyed): readonly DraftSpan[] {
   if (action.type === 'tie') return tiesAcross(state)
-  const slur = action.type === 'line' && action.line === 'slur' ? slurAcross(state) : null
-  return slur ? [slur] : []
+  if (action.type !== 'line') return []
+  const look = noteLineLook(action.line)
+  const curve = look
+    ? noteLineAcross(state, look)
+    : action.line === 'slur'
+      ? slurAcross(state)
+      : null
+  return curve ? [curve] : []
 }
 
 const turnsOnOf = (action: Keyed): boolean | undefined =>

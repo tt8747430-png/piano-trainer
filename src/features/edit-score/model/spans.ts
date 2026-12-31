@@ -13,7 +13,7 @@ export const SPAN_FLAGS = ['dashed', 'niente', 'words', 'pocoAPoco', 'poco', 'mo
 export type SpanFlag = (typeof SPAN_FLAGS)[number]
 
 export const takesFlag = (span: DraftSpan, flag: SpanFlag): boolean =>
-  (span.kind === 'hairpin') === (flag !== 'dashed')
+  span.kind !== 'noteLine' && (span.kind === 'hairpin') === (flag !== 'dashed')
 
 const EXCLUDED: Partial<Readonly<Record<SpanFlag, SpanFlag>>> = { poco: 'molto', molto: 'poco' }
 
@@ -87,6 +87,7 @@ export const hairpinOver = (
 ): DraftSpan => ({ kind: 'hairpin', layer, from, to, form, ...voiced(voice) })
 
 export function spanFlagged(span: DraftSpan, flag: SpanFlag): boolean {
+  if (span.kind === 'noteLine') return false
   if (span.kind !== 'hairpin') return flag === 'dashed' && span.dashed === true
   return flag !== 'dashed' && span[flag] === true
 }
@@ -95,6 +96,7 @@ type DraftHairpin = Extract<DraftSpan, { readonly kind: 'hairpin' }>
 type HairpinFlag = Exclude<SpanFlag, 'dashed'>
 
 export function withSpanFlag(span: DraftSpan, flag: SpanFlag, on: boolean): DraftSpan {
+  if (span.kind === 'noteLine') return span
   if (span.kind !== 'hairpin') {
     if (flag !== 'dashed') return span
     const { dashed: _was, ...rest } = span

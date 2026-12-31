@@ -70,6 +70,7 @@ import {
   isBaroque,
   baroqueOrnament,
   NOTE_VOICES,
+  type NoteLineLook,
 } from '@piano/music'
 import {
   instrumentTransposition,
@@ -531,6 +532,14 @@ const BRACKET_XML: Readonly<
   'line-thick': { type: 'solid', start: 'none', stop: 'none' },
   'line-widening': { type: 'solid', start: 'none', stop: 'none' },
   'line-narrowing': { type: 'solid', start: 'none', stop: 'none' },
+}
+
+const NOTE_LINE_XML: Readonly<Record<NoteLineLook, string>> = {
+  solid: 'solid',
+  dashed: 'dashed',
+  arrow: 'solid',
+  'dashed-arrow': 'dashed',
+  wavy: 'wavy',
 }
 
 const octaveSize = (line: OctaveLine): 8 | 15 | 22 =>
@@ -1317,7 +1326,7 @@ class PartWriter {
     const graceSlurs = (event.marks?.grace ?? []).map((_grace, i) =>
       this.slurStarts(spanned.filter(({ span }) => span.kind === 'slur' && span.grace === i)),
     )
-    const slurs = this.slurs(spanned)
+    const slurs = this.slurs(spanned) + this.noteLines(spanned)
     if (event.kind === 'rest') {
       tied.clear()
       const measureRest = whole && !event.hidden
@@ -1654,6 +1663,31 @@ class PartWriter {
         })
       : ''
     return stop + start
+  }
+
+  private readonly noteLineNumbers = new Map<ScoreSpan, number>()
+  private readonly noteLineIds = new Map<ScoreSpan, string>()
+
+  private noteLines(edges: readonly SpanEdge[]): string {
+    return edges
+      .toSorted((a, b) => Number(b.stop) - Number(a.stop))
+      .map(({ span, stop }) => {
+        if (span.kind !== 'noteLine') return ''
+        const known = this.noteLineNumbers.get(span)
+        const number = known ?? lowestFree(this.noteLineNumbers)
+        const id = this.noteLineIds.get(span) ?? `note-line-${span.look}-${(this.namedLines += 1)}`
+        this.noteLineIds.set(span, id)
+        if (known) this.noteLineNumbers.delete(span)
+        else this.noteLineNumbers.set(span, number)
+        return tag('slide', {
+          type: stop ? 'stop' : 'start',
+          number,
+          id: `${id}${stop ? '-end' : ''}`,
+          'line-type': stop ? undefined : NOTE_LINE_XML[span.look],
+          'print-object': !stop && span.hidden ? 'no' : undefined,
+        })
+      })
+      .join('')
   }
 
   private slurs(edges: readonly SpanEdge[]): string {

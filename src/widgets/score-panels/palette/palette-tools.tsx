@@ -149,6 +149,19 @@ function Tools({ category }: { category: PaletteCategory }) {
               />
             </KeyGrid>
           </FoldingPaletteGroup>
+          <FoldingPaletteGroup fold="lines/notes" title={t('palette.groups.noteLines')}>
+            <KeyGrid>
+              <CommandKeys
+                commands={[
+                  'score/line-noteLine',
+                  'score/line-noteLine-dashed',
+                  'score/line-noteLine-arrow',
+                  'score/line-noteLine-dashed-arrow',
+                  'score/line-noteLine-wavy',
+                ]}
+              />
+            </KeyGrid>
+          </FoldingPaletteGroup>
           <UprightKeys />
         </>
       )

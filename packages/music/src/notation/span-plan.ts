@@ -1,6 +1,7 @@
 import {
   endStaffOf,
   endVoiceOf,
+  graceOf,
   hairpinQualifier,
   hairpinWords,
   LETTERS,
@@ -64,10 +65,27 @@ function headId(staff: StaffId, event: ScoreEvent, layer: number, pitch: Midi | 
   return at < 0 ? eventId(staff, event, layer) : noteId(staff, event.tick, layer, at)
 }
 
-const startId = (staff: StaffId, event: ScoreEvent, layer: number, span: ScoreSpan): string =>
-  span.kind !== 'hairpin' && span.grace !== undefined && event.marks?.grace?.[span.grace]
-    ? graceId(staff, event.tick, layer, span.grace)
+function startId(staff: StaffId, event: ScoreEvent, layer: number, span: ScoreSpan): string {
+  if (span.kind === 'noteLine') return lineEndId(staff, event, layer, lineStartsAt(span))
+  const grace = graceOf(span)
+  return grace !== undefined && event.marks?.grace?.[grace]
+    ? graceId(staff, event.tick, layer, grace)
     : headId(staff, event, layer, span.pitch)
+}
+
+const endId = (staff: StaffId, event: ScoreEvent, layer: number, span: ScoreSpan): string =>
+  span.kind === 'noteLine'
+    ? lineEndId(staff, event, layer, lineEndsAt(span))
+    : headId(staff, event, layer, span.pitch)
+
+function lineEndId(staff: StaffId, event: ScoreEvent, layer: number, faces: 'top' | 'bottom') {
+  const notes = event.kind === 'rest' ? [] : event.notes.toSorted((a, b) => a.midi - b.midi)
+  const pitch = notes.at(faces === 'top' ? -1 : 0)?.midi
+  return headId(staff, event, layer, pitch)
+}
+
+const lineStartsAt = (span: ScoreSpan) => (endStaffOf(span) === 'below' ? 'bottom' : 'top')
+const lineEndsAt = (span: ScoreSpan) => (endStaffOf(span) === 'above' ? 'bottom' : 'top')
 
 const begins = (event: ScoreEvent, span: ScoreSpan): boolean =>
   span.kind !== 'tie' || span.grace !== undefined
@@ -177,7 +195,7 @@ export function planSpans(
           for (const span of ended)
             if (!ends.has(span) && closes(event, span))
               ends.set(span, {
-                id: headId(staff, event, layer, span.pitch),
+                id: endId(staff, event, layer, span),
                 event: eventId(staff, event, layer),
               })
         }
@@ -191,6 +209,7 @@ export function planSpans(
     const start = starts.get(span)
     const end = ends.get(span)
     if (start && start.id === end?.id) continue
+    if (span.kind === 'noteLine' && !start && !end) continue
     const side = gracedPhraseSide(score, span, voicesOf)
     const planned: PlannedSpan = {
       span,
@@ -222,6 +241,13 @@ const spanXmlId = (planned: PlannedSpan, kind: string = planned.span.kind): stri
     `${spanKindId(kind, planned.span.to)}${planned.span.pitch === undefined ? '' : `_${planned.span.pitch}`}`,
   )
 
+function openLine({ span, start, end }: PlannedSpan): string {
+  if (start && end) return ''
+  const crossing = endStaffOf(span)
+  const leaning = crossing ? (crossing === 'above' ? ' rising' : ' falling') : ''
+  return `${start ? ` from-${start.id}` : ` to-${end}`}${leaning}`
+}
+
 export function spanElement(
   planned: PlannedSpan,
   staff: number,
@@ -232,6 +258,8 @@ export function spanElement(
   const { span } = planned
   const id = spanXmlId(planned)
   const offset = span.offset ?? {}
+  if (span.kind === 'noteLine')
+    return `<gliss xml:id="${id}" type="note-line ${span.look}${openLine(planned)}" staff="${staff}" ${ends}/>`
   if (span.kind !== 'hairpin') {
     if (span.kind === 'tie') {
       const curve = span.side ? ` curvedir="${span.side}"` : ''

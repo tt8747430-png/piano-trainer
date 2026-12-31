@@ -1,5 +1,5 @@
 import { SVG } from './svg-namespace'
-import { numbers, staffSpace } from './svg-glyphs'
+import { glyphBox, numbers, staffSpace } from './svg-glyphs'
 import { namedFamily } from './svg-letters'
 
 const MOVED_ALONG = ['hairpin', 'octave', 'bracketSpan', 'lv', 'gliss']
@@ -168,6 +168,13 @@ export function wave({ from: [x1, y1], to: [x2, y2] }: Stroke, size: number): st
   return `M${x1} ${y1} ${turns.join(' ')}`
 }
 
+function arrowHead(svg: SVGSVGElement, points: string): Element {
+  const arrow = svg.ownerDocument.createElementNS(SVG, 'polygon')
+  arrow.setAttribute('points', points)
+  arrow.setAttribute('fill', 'currentColor')
+  return arrow
+}
+
 const GLISSANDO_WAVE = 14
 
 function drawWave(path: Element, stroke: Stroke, size: number) {
@@ -181,6 +188,70 @@ function waveGlissandos(svg: SVGSVGElement) {
     const [x1, y1, x2, y2] = numbers(path.getAttribute('d'))
     if (x1 !== undefined && y1 !== undefined && x2 !== undefined && y2 !== undefined)
       drawWave(path, { from: [x1, y1], to: [x2, y2] }, GLISSANDO_WAVE)
+  }
+}
+
+const NOTE_LINE = { width: 0.17, gap: 0.4, before: 2.5, lean: 3 } as const
+const OPEN_LINE = /\b(from|to)-(\S+)/
+
+function openNoteLines(svg: SVGSVGElement) {
+  const space = staffSpace(svg)
+  for (const group of svg.querySelectorAll('g.gliss.note-line')) {
+    const [, end, id = ''] = OPEN_LINE.exec(group.getAttribute('class') ?? '') ?? []
+    const note = svg.querySelector(`[id="${CSS.escape(id)}"]`)
+    const head = glyphBox(note?.querySelector('g.notehead > use'), space)
+    if (!end || !head || group.querySelector('path')) continue
+    const y = (head.top + head.bottom) / 2
+    const lean =
+      NOTE_LINE.lean *
+      space *
+      (group.classList.contains('rising') ? -1 : group.classList.contains('falling') ? 1 : 0)
+    const staves = (group.closest('g.system') ?? svg).querySelectorAll('g.staff > path')
+    const right = Math.max(...[...staves].map((line) => numbers(line.getAttribute('d'))[2] ?? 0))
+    const from = head.right + NOTE_LINE.gap * space
+    const to = head.left - NOTE_LINE.gap * space
+    const path = svg.ownerDocument.createElementNS(SVG, 'path')
+    path.setAttribute(
+      'd',
+      end === 'from'
+        ? `M${from} ${y} L${right} ${y + lean}`
+        : `M${to - NOTE_LINE.before * space} ${y - lean} L${to} ${y}`,
+    )
+    path.setAttribute('stroke-width', String(NOTE_LINE.width * space))
+    group.append(path)
+  }
+}
+
+function noteLines(svg: SVGSVGElement) {
+  const lines = [...svg.querySelectorAll('g.gliss.note-line')]
+  for (const group of lines) {
+    const path = group.querySelector('path')
+    const [x1, y1, x2, y2] = numbers(path?.getAttribute('d') ?? null)
+    if (!path || x1 === undefined || y1 === undefined || x2 === undefined || y2 === undefined)
+      continue
+    const size = Number(path.getAttribute('stroke-width') ?? 27)
+    path.setAttribute('stroke-linecap', 'butt')
+    if (group.matches('.dashed, .dashed-arrow'))
+      path.setAttribute('stroke-dasharray', `${size * 4} ${size * 3}`)
+    const id = lineIdOf(group)
+    if (
+      !group.matches('.arrow, .dashed-arrow') ||
+      group.matches('[class*="from-"]') ||
+      lines.findLast((each) => lineIdOf(each) === id) !== group
+    )
+      continue
+    const length = Math.hypot(x2 - x1, y2 - y1)
+    const head = Math.min(size * 5, length)
+    const [along, up] = [(x2 - x1) / length, (y2 - y1) / length]
+    const [x, y] = [x2 - along * head, y2 - up * head]
+    const half = head / 2
+    path.setAttribute('d', `M${x1} ${y1} L${x} ${y}`)
+    group.append(
+      arrowHead(
+        svg,
+        `${x2},${y2} ${x + up * half},${y - along * half} ${x - up * half},${y + along * half}`,
+      ),
+    )
   }
 }
 
@@ -229,7 +300,9 @@ export function restyleLines(svg: SVGSVGElement) {
   openBrackets(svg)
   wordLines(svg)
   wedgeLines(svg)
+  openNoteLines(svg)
   waveGlissandos(svg)
+  noteLines(svg)
   curveArpeggios(svg)
   for (const group of svg.querySelectorAll('g.bracketSpan')) {
     const style = LINE_STYLES.find((each) => group.classList.contains(each))
@@ -251,13 +324,9 @@ export function restyleLines(svg: SVGSVGElement) {
       if ((style === 'line-arrow' || style === 'line-dashed-arrow') && path === paths.at(-1)) {
         const head = size * 6
         path.setAttribute('d', `M${x1} ${y} L${x2 - head} ${y}`)
-        const arrow = svg.ownerDocument.createElementNS(SVG, 'polygon')
-        arrow.setAttribute(
-          'points',
-          `${x2},${y} ${x2 - head},${y - head / 2} ${x2 - head},${y + head / 2}`,
+        group.append(
+          arrowHead(svg, `${x2},${y} ${x2 - head},${y - head / 2} ${x2 - head},${y + head / 2}`),
         )
-        arrow.setAttribute('fill', 'currentColor')
-        group.append(arrow)
       }
     }
   }

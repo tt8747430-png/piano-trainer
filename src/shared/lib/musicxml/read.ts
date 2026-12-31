@@ -109,6 +109,8 @@ import {
   TRILL_ACCIDENTALS,
   type Barline,
   LINE_WORDS_PLACES,
+  NOTE_LINE_LOOKS,
+  type NoteLineLook,
 } from '@piano/music'
 import {
   CHARACTER_FLAGS,
@@ -146,6 +148,7 @@ import {
   NOTEHEAD_OF,
   BAROQUE_OF,
   ORNAMENT_OF,
+  NOTE_LINE,
   TECHNICAL_OF,
   TENTHS_PER_HALF_SPACE,
   typeWholes,
@@ -307,6 +310,7 @@ interface SlurFlag {
   readonly y?: number
   readonly x?: number
   readonly arch?: number
+  readonly noteLine?: NoteLineLook
 }
 
 const MOST_STAVES_OF_A_PART = 32
@@ -316,6 +320,18 @@ const FORTE_VELOCITY = 90
 const halfSpaces = (tenths: string | undefined): number | undefined => {
   const value = moveStepped(Number(tenths ?? 0) / TENTHS_PER_HALF_SPACE)
   return value === 0 || !Number.isFinite(value) ? undefined : value
+}
+
+function noteLineFlagOf(attrs: Readonly<Record<string, string>>): SlurFlag | null {
+  const { type, number = '1' } = attrs
+  const noteLine = NOTE_LINE_LOOKS.find((look) => look === NOTE_LINE.exec(attrs.id ?? '')?.[1])
+  if (!noteLine || (type !== 'start' && type !== 'stop')) return null
+  return {
+    type,
+    number: `line ${number}`,
+    noteLine,
+    ...(attrs['print-object'] === 'no' ? { hidden: true } : {}),
+  }
 }
 
 function slurFlagOf(attrs: Readonly<Record<string, string>>): SlurFlag | null {
@@ -2093,7 +2109,16 @@ function readNote(
   const voice = textAt(note, 'voice') ?? '1'
   if (childOf(note, 'unpitched')) return { kind: 'skip', ticks, chord, grace }
   const slurs = childrenOf(note, 'notations').flatMap((notations) =>
-    childrenOf(notations, 'slur').flatMap((slur) => slurFlagOf(slur.attrs) ?? []),
+    notations.children.flatMap((child) => {
+      if (typeof child === 'string') return []
+      const flag =
+        child.name === 'slur'
+          ? slurFlagOf(child.attrs)
+          : child.name === 'slide'
+            ? noteLineFlagOf(child.attrs)
+            : null
+      return flag ? [flag] : []
+    }),
   )
   if (childOf(note, 'rest')) {
     const fermata = childrenOf(note, 'notations')
@@ -2184,7 +2209,7 @@ function readNote(
           break
         case 'glissando':
         case 'slide':
-          if (child.attrs.type === 'start')
+          if (child.attrs.type === 'start' && !noteLineFlagOf(child.attrs))
             marks.glissando =
               (child.attrs['line-type'] ?? (child.name === 'slide' ? 'solid' : 'wavy')) === 'wavy'
                 ? 'wavy'
@@ -2561,21 +2586,29 @@ function slursOf(
       const from = id === undefined ? undefined : open.get(id)
       if (id === undefined || !from) continue
       open.delete(id)
-      if (event.note) ends.add(event.note)
+      if (event.note && !from.flag.noteLine) ends.add(event.note)
       spans.push({
         staff: from.event.staff,
         voice: from.event.voice,
         end: { staff: event.staff, voice: event.voice },
-        span: {
-          kind: 'slur',
-          from: from.event.tick,
-          to: event.tick,
-          ...(from.flag.side ? { side: from.flag.side } : {}),
-          ...(from.flag.dashed ? { dashed: true } : {}),
-          ...(from.flag.hidden ? { hidden: true } : {}),
-          ...(from.event.grace === undefined ? {} : { grace: from.event.grace }),
-          ...slurPlace(from.flag, flag),
-        },
+        span: from.flag.noteLine
+          ? {
+              kind: 'noteLine',
+              look: from.flag.noteLine,
+              from: from.event.tick,
+              to: event.tick,
+              ...(from.flag.hidden ? { hidden: true } : {}),
+            }
+          : {
+              kind: 'slur',
+              from: from.event.tick,
+              to: event.tick,
+              ...(from.flag.side ? { side: from.flag.side } : {}),
+              ...(from.flag.dashed ? { dashed: true } : {}),
+              ...(from.flag.hidden ? { hidden: true } : {}),
+              ...(from.event.grace === undefined ? {} : { grace: from.event.grace }),
+              ...slurPlace(from.flag, flag),
+            },
       })
     }
     for (const flag of event.slurs.filter((each) => each.type === 'start'))

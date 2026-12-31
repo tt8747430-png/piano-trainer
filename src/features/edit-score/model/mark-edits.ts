@@ -20,6 +20,7 @@ import {
   offsetsWith,
   TICKS_PER_BEAT,
   voiceOf,
+  isCurve,
 } from '@piano/music'
 import {
   isPedalMark,
@@ -345,7 +346,7 @@ const marksOfKind = (draft: Draft, layer: NoteLayer, kind: string): MarkRef[] =>
       )
     : startsOf(draft, layer, kind).map((tick) => ({ layer, tick, kind }))
 
-const isCurveSpan = (kind: string) => isSpanKind(kind) && kind !== 'hairpin'
+const isCurveSpan = (kind: string) => kind === 'slur' || kind === 'tie'
 
 const NOTE_MARKS = [
   ...ARTICULATIONS,
@@ -553,7 +554,7 @@ function flipArticulations(draft: Draft, ref: MarkRef, side: CurveSide): Draft {
 
 function sidedCurve(draft: Draft, ref: MarkRef, side: CurveSide | null): Draft {
   const span = spanStarting(draft, ref.layer, ref.kind, ref.tick, ref.to)
-  if (!span || span.kind === 'hairpin') return draft
+  if (!span || !isCurve(span)) return draft
   return changedSpan(draft, span, () => {
     const { side: _was, ...rest } = span
     return side ? { ...rest, side } : rest
@@ -589,7 +590,7 @@ export function markPlacement(draft: Draft, ref: MarkRef): CurveSide | null {
   const notes = notesOf(draft, ref.layer)
   if (isCurveSpan(ref.kind)) {
     const span = spanStarting(draft, ref.layer, ref.kind, ref.tick, ref.to)
-    return span && span.kind !== 'hairpin' ? (span.side ?? null) : null
+    return span && isCurve(span) ? (span.side ?? null) : null
   }
   if (ref.kind.startsWith('tie')) return holding(notes, ref)?.marks?.tieSide ?? null
   return (

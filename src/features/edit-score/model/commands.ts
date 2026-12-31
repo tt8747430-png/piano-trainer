@@ -45,8 +45,8 @@ import {
   chosenBars,
   systemBreaksScope,
 } from './form-edits'
-import { lineDrawn, type Line } from './lines'
-import { areDrawn, slurAcross } from './slurs-across'
+import { lineDrawn, noteLineLook, type Line } from './lines'
+import { areDrawn, noteLineAcross, slurAcross } from './slurs-across'
 import { tiesAcross } from './ties-across'
 import { isMarkIn, markFlaggable, markMoved, nudgeable } from './mark-edits'
 import { isChorus } from './lyrics'
@@ -337,6 +337,11 @@ const LINES = [
   { line: 'line-thick' },
   { line: 'line-widening' },
   { line: 'line-narrowing' },
+  { line: 'noteLine' },
+  { line: 'noteLine-dashed' },
+  { line: 'noteLine-arrow' },
+  { line: 'noteLine-dashed-arrow' },
+  { line: 'noteLine-wavy' },
   { line: 'trill-line' },
   { line: 'gliss' },
   { line: 'gliss-wavy' },
@@ -355,8 +360,17 @@ const lineCommands = LINES.map((each) =>
       ...('keys' in each ? { keys: each.keys } : {}),
       ...('description' in each ? { description: each.description } : {}),
       state: (editor) => {
-        const across = each.line === 'slur' ? slurAcross(editor) : null
-        const drawn = across ? areDrawn(editor.draft, [across]) : lineDrawn(editor, each.line)
+        const look = noteLineLook(each.line)
+        const across = look
+          ? noteLineAcross(editor, look)
+          : each.line === 'slur'
+            ? slurAcross(editor)
+            : null
+        const drawn = across
+          ? areDrawn(editor.draft, [across])
+          : look
+            ? null
+            : lineDrawn(editor, each.line)
         return when(drawn !== null, 'reason.noLine', drawn === true)
       },
     },

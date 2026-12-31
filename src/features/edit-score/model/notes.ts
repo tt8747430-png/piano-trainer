@@ -32,6 +32,7 @@ import {
   fingeringText,
   withoutFingerMarks,
   type WrittenFinger,
+  isCurve,
 } from '@piano/music'
 import {
   HAND_IDS,
@@ -950,7 +951,7 @@ const isKind = (grace: readonly GraceNote[] | undefined, kind: GraceKind): boole
 
 function slursOnGraces(draft: Draft, layer: NoteLayer): Draft {
   const lost = (span: Draft['spans'][number]) =>
-    span.kind !== 'hairpin' &&
+    isCurve(span) &&
     span.layer === layer &&
     span.grace !== undefined &&
     !notesOf(draft, layer).some(

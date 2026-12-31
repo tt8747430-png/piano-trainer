@@ -76,6 +76,7 @@ export const ARTICULATION_OF = inverse(ARTICULATIONS, ARTICULATION_XML, [
 ])
 
 export const WORDED_LINE = '-words'
+export const NOTE_LINE = /^note-line-(solid|dashed|arrow|dashed-arrow|wavy)-\d+/
 export const LINE_WORDS_HALIGN = { middle: 'center', end: 'right' } as const
 export const WEIGHTED_LINES = ['line-thick', 'line-widening', 'line-narrowing'] as const
 

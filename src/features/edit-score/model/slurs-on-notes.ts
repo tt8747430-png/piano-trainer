@@ -8,6 +8,31 @@ import { tiesIn } from './ties-across'
 const under = (draft: Draft, slur: DraftSpan) =>
   notesOf(draft, slur.layer).filter((n) => n.startTick >= slur.from && n.startTick <= slur.to)
 
+function followed(
+  before: Draft,
+  after: Draft,
+  { layer, voice }: VoicePlace,
+  tick: Tick,
+): Tick | null {
+  const sung = (draft: Draft) => notesOf(draft, layer).filter((n) => voiceOf(n) === voice)
+  const now = sung(after)
+  if (now.some((n) => n.startTick === tick)) return tick
+  const was = sung(before)
+  const moved = now.filter(
+    (n) =>
+      was.some((each) => each.startTick === tick && each.midi === n.midi) &&
+      !was.some((each) => each.startTick === n.startTick && each.midi === n.midi),
+  )
+  return moved.length === 1 ? (moved[0]?.startTick ?? null) : null
+}
+
+function onItsNotes(before: Draft, after: Draft, line: DraftSpan): DraftSpan[] {
+  const from = followed(before, after, placeOf(line), line.from)
+  const to = followed(before, after, endPlaceOf(line), line.to)
+  if (from === line.from && to === line.to) return [line]
+  return from !== null && to !== null && from < to ? [{ ...line, from, to }] : []
+}
+
 function betweenPlaces(after: Draft, slur: DraftSpan): DraftSpan[] {
   const at = ({ layer, voice }: VoicePlace) =>
     notesOf(after, layer)
@@ -33,6 +58,7 @@ export function withSlursOnNotes(before: Draft, after: Draft): Draft {
       (layer) => notesOf(before, layer) === notesOf(after, layer),
     )
     if (untouched) return [span]
+    if (span.kind === 'noteLine') return stood.has(span) ? onItsNotes(before, after, span) : [span]
     if (span.kind === 'tie') return tiesIn(after, span).length > 0 ? [span] : []
     if (endsElsewhere(span)) return betweenPlaces(after, span)
     const own = under(before, span).filter((n) => voiceOf(n) === voiceOf(span))

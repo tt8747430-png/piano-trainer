@@ -24,6 +24,7 @@ import {
   type Meter,
   type PedalEvent,
   endPartOf,
+  isCurve,
   endStaffOf,
   samePart,
   tiedPitches,
@@ -684,7 +685,7 @@ function scoreSpans(
   ): ScoreSpan[] =>
     (spans ?? []).flatMap((span) => {
       const pitchesOf = (tie: PlacedSpan) =>
-        tie.kind === 'hairpin'
+        !isCurve(tie)
           ? []
           : tiedPitches(
               tie,
@@ -695,8 +696,8 @@ function scoreSpans(
       const { hand: _hand, staff: _place, ...own } = span
       return written.includes(staff) &&
         written.includes(endStaff(span, staff)) &&
-        span.from >= first &&
-        span.to <= end
+        span.from <= end &&
+        span.to >= first
         ? own.kind === 'tie'
           ? pitchesOf(span).map((pitch) => ({ ...own, staff, pitch }))
           : [{ ...own, staff }]

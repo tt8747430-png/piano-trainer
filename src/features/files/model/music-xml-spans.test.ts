@@ -40,6 +40,40 @@ const spansOf = (music: PieceMusic) =>
     .toSorted((a, b) => a.from - b.from || a.to - b.to)
 
 describe('slurs and hairpins in MusicXML', () => {
+  it('keeps lines from note to note, in a staff and between the staves', () => {
+    const lined: PieceMusic = {
+      key: 'C',
+      meter: '4/4',
+      tempo: 80,
+      pattern: 'r1',
+      lines: ['{verse} C'],
+      hands: { rh: 'E5/1 F5/1 G5/1 A5/1', lh: 'C3/1 D3/1 E3/1 F3/1' },
+      handSpans: {
+        rh: [
+          {
+            kind: 'noteLine',
+            look: 'wavy',
+            from: { bar: 1, beat: '0' },
+            to: { bar: 1, beat: '1' },
+          },
+          { kind: 'slur', from: { bar: 1, beat: '0' }, to: { bar: 1, beat: '2' } },
+        ],
+        lh: [
+          {
+            kind: 'noteLine',
+            look: 'dashed-arrow',
+            from: { bar: 1, beat: '0' },
+            to: { bar: 1, beat: '3' },
+            endsOn: 'above',
+          },
+        ],
+      },
+    }
+    const { draft } = draftOfScore(readMusicXml(musicXmlOf(lined, NAMES)))
+    expect(spansOf(writeDraft(draft))).toEqual(spansOf(lined))
+    expect(draft.hands.rh.some((n) => n.marks?.glissando)).toBe(false)
+  })
+
   it('keeps slurs that start at a grace note, to its own note and past it', () => {
     const pitch = (step: string) => `<pitch><step>${step}</step><octave>5</octave></pitch>`
     const slur = (type: string, number: number) => `<slur type="${type}" number="${number}"/>`

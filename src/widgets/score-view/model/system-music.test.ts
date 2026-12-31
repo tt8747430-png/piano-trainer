@@ -130,3 +130,28 @@ describe('the rest of an empty bar', () => {
     expect(mei).toContain('<fermata')
   })
 })
+
+describe('slurs, hairpins and note lines over a system break', () => {
+  const beat = barTicks('3/4') / 3
+  const note = (startTick: number) => ({
+    midi: 60,
+    spelled: { letter: 'C', accidental: 0 } as const,
+    startTick,
+    durationTicks: beat,
+  })
+  const crossing = { layer: 'rh', from: 2 * beat, to: 4 * beat } as const
+  const draft: Draft = {
+    ...draftOf([{ mark: { kind: 'verse' }, systems: [[bar('3/4')], [bar('3/4')]] }]),
+    hands: { rh: [0, 1, 2, 3, 4, 5].map((at) => note(at * beat)), lh: [] },
+    spans: [
+      { kind: 'slur', ...crossing },
+      { kind: 'hairpin', form: 'cresc', ...crossing },
+      { kind: 'noteLine', look: 'solid', ...crossing },
+    ],
+  }
+
+  it.each(['<slur', '<hairpin', '<gliss'])('are drawn on both systems: %s', (sign) => {
+    const drawn = systemsOf(draft).map((system) => scoreToMei(notate(systemMusic(draft, system))))
+    expect(drawn.map((mei) => mei.split(sign).length - 1)).toEqual([1, 1])
+  })
+})

@@ -20,6 +20,21 @@ const arrowed = (dash?: string): KeyFace =>
 const SQUARE = 'M3 13 V7 H21 V13'
 const STRAIGHT = 'M3 12 H21'
 
+const gliding = (d: string, dash?: string, head?: string) =>
+  staffed(
+    <>
+      <ellipse cx="4.5" cy="18" rx="2.2" ry="1.6" fill="currentColor" stroke="none" />
+      <ellipse cx="19.5" cy="6" rx="2.2" ry="1.6" fill="currentColor" stroke="none" />
+      <path d={d} strokeDasharray={dash} />
+      {head ? <path d={head} fill="currentColor" stroke="none" /> : null}
+    </>,
+  )
+
+const SLANT = 'M7 16L17 8'
+const SHORT_SLANT = 'M7 16L14 10.4'
+const SLANT_HEAD = 'M17 8L11.8 9.2L14.6 12.6Z'
+const SLANTED_WAVE = 'M6.5 16 q1.5 -3 3 -1.5 t3 -1.5 t3 -1.5 t2 -2.5'
+
 export const LINE_FACES = {
   'score/line-bracket': lined(SQUARE),
   'score/line-bracket-dashed': lined(SQUARE, '3 2'),
@@ -34,6 +49,11 @@ export const LINE_FACES = {
   'score/line-line-thick': filled('M3 10 H21 V14 H3 Z'),
   'score/line-line-widening': filled('M3 12 L21 9 V15 Z'),
   'score/line-line-narrowing': filled('M21 12 L3 9 V15 Z'),
+  'score/line-noteLine': gliding(SLANT),
+  'score/line-noteLine-dashed': gliding(SLANT, '2.5 1.8'),
+  'score/line-noteLine-arrow': gliding(SHORT_SLANT, undefined, SLANT_HEAD),
+  'score/line-noteLine-dashed-arrow': gliding(SHORT_SLANT, '2.5 1.8', SLANT_HEAD),
+  'score/line-noteLine-wavy': gliding(SLANTED_WAVE),
   'score/field-lineWords': signed('Aa –', 'text-sm font-semibold leading-none whitespace-nowrap'),
 } as const satisfies Partial<Readonly<Record<CommandId, KeyFace>>>
 
@@ -51,15 +71,6 @@ export const DYNAMIC_FACES = {
   'score/span-flag-pocoAPoco': worded('poco a poco'),
   'score/field-dynamic': signed('f…', cn(PRINTED_SIGN, 'font-semibold')),
 } as const satisfies Partial<Readonly<Record<CommandId, KeyFace>>>
-
-const gliding = (d: string) =>
-  staffed(
-    <>
-      <ellipse cx="4.5" cy="18" rx="2.2" ry="1.6" fill="currentColor" stroke="none" />
-      <ellipse cx="19.5" cy="6" rx="2.2" ry="1.6" fill="currentColor" stroke="none" />
-      <path d={d} />
-    </>,
-  )
 
 export const ORNAMENT_FACES = {
   'score/trill': signed('tr', PRINTED_SIGN),
@@ -79,7 +90,7 @@ export const ORNAMENT_FACES = {
       <path d="M11 12 Q12.5 9.5 14 12 T17 12 T20 12 T22 12" strokeWidth="1.6" />
     </>,
   ),
-  'score/line-gliss': gliding('M7 16L17 8'),
-  'score/line-gliss-wavy': gliding('M6.5 16 q1.5 -3 3 -1.5 t3 -1.5 t3 -1.5 t2 -2.5'),
+  'score/line-gliss': gliding(SLANT),
+  'score/line-gliss-wavy': gliding(SLANTED_WAVE),
   'score/field-ornaments': signed('tr…', SERIF_SIGN),
 } as const satisfies Partial<Readonly<Record<CommandId, KeyFace>>>
