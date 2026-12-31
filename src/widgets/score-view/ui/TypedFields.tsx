@@ -11,6 +11,7 @@ import {
   parseTempoEquation,
   parseTypedKey,
   parseTypedTempo,
+  openTimeSaid,
   parseTypedTime,
   keySymbol,
   sameKey,
@@ -45,7 +46,7 @@ import {
   chosenBars,
   endingAt,
 } from '@/features/edit-score'
-import { barAt, barsOf, fullLayout, meterAt } from '@/entities/piece'
+import { barAt, barMeter, barsOf, fullLayout, meterAt, meterChangeAt } from '@/entities/piece'
 import { localText } from '@/shared/i18n'
 import { REFUSED, useFieldText, type Refusal } from '../model/use-field-text'
 import { SheetField } from './SheetField'
@@ -202,12 +203,21 @@ export function TimeField({ anchor }: { anchor: HTMLElement | null }) {
     const meter = bar ? meterAt(draft, bar.start) : draft.meter
     const first = barsOf(draft)[0]?.bar.ticks ?? barTicks(draft.meter)
     const pickup = song && first < barTicks(draft.meter) ? first / beatTicks(draft.meter) : 0
+    const change = meterChangeAt(draft, from)
+    const open = change ? change.hidden : draft.timeHidden
+    if (open) return openTimeSaid(open)
     const pattern = timePattern(draft, from)
     return typedTimeSaid(plainMeter(meter), pickup, pattern?.from === from ? pattern : null)
   })
+  const meter = useEditorState(({ draft }) => barMeter(draft, from))
   const write = (text: string) => {
     if (text.trim() === shown) return true
     const typed = parseTypedTime(text)
+    if (typed && 'open' in typed) {
+      const time = { meter, timeHidden: typed.open }
+      actions.dispatch({ type: 'time', bar: from, time })
+      return true
+    }
     if (!typed || (typed.pickup > 0 && !song)) return false
     actions.dispatch({
       type: 'time',
@@ -215,6 +225,7 @@ export function TimeField({ anchor }: { anchor: HTMLElement | null }) {
       time: {
         meter: typed.meter,
         grouping: typed.grouping ?? null,
+        timeHidden: false,
         ...(meterSymbol(typed.meter) !== null ? { timeSymbol: typed.symbol } : {}),
         ...(typed.others ? { others: typed.others, turns: typed.turns === true } : {}),
         ...(typed.pickup > 0 ? { pickup: Math.round(typed.pickup * beatTicks(typed.meter)) } : {}),

@@ -37,11 +37,13 @@ export type Ending = (typeof ENDINGS)[number]
 export const JUMPS = ['dc', 'dc-fine', 'dc-coda', 'ds', 'ds-fine', 'ds-coda'] as const
 export type Jump = (typeof JUMPS)[number]
 
+export type OpenTime = true | 'x'
+
 export interface MeterChange {
   readonly meter: Meter
   readonly grouping?: readonly number[]
   readonly symbol?: MeterSymbol
-  readonly hidden?: true
+  readonly hidden?: OpenTime
   readonly with?: readonly Meter[]
 }
 

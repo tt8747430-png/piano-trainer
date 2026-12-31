@@ -304,10 +304,10 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
   const ahead = timeBefore ?? score.measures[from - 1]?.time
   const continues = ahead !== undefined && time !== null && sameTime(ahead, time)
   const timeUnprinted =
-    (continues && first?.meterChange?.with === undefined) ||
+    (continues && first?.meterChange === undefined) ||
     first?.timeAnnounced === true ||
-    timeHiddenFrom(score)[from] === true
-  const scoreDef = `<scoreDef${score.optimize ? ' optimize="true"' : ''} ${meterAttrs(time, score)}${timeUnprinted ? ' meter.visible="false"' : ''} key.sig="${keySig(
+    (timeHiddenFrom(score)[from] === true && !printsX(first))
+  const scoreDef = `<scoreDef${score.optimize ? ' optimize="true"' : ''} ${printsX(first) ? OPEN_TIME : meterAttrs(time, score)}${timeUnprinted ? ' meter.visible="false"' : ''} key.sig="${keySig(
     keySignature(first?.key ?? score.key),
   )}">${timeUnprinted ? '' : timeGroup(first)}${runningHeads(options.heads, options.styles ?? [])}<staffGrp>${defs.map(({ xml }) => xml).join('')}</staffGrp></scoreDef>`
 
@@ -512,6 +512,10 @@ function clefAttrs(clef: Clef, prefix = 'clef.'): string {
   return `${prefix}shape="${shape === 'percussion' ? 'perc' : shape}" ${prefix}line="${line}"${dis}${hidden ? ` ${prefix}visible="false"` : ''}`
 }
 
+const OPEN_TIME = 'meter.count="0" meter.unit="4" meter.form="num"'
+
+const printsX = (measure: NextSystem | undefined): boolean => measure?.meterChange?.hidden === 'x'
+
 const meterAttrs = (
   time: TimeSignature | null,
   score: Pick<Score, 'meter' | 'timeSymbol'>,
@@ -544,7 +548,7 @@ const changedDef = (attrs: string, time: string, keys: string): string =>
 export function timeHiddenFrom(score: Score): boolean[] {
   let hidden = score.timeHidden === true
   return score.measures.map((measure) => {
-    if (measure.meterChange) hidden = measure.meterChange.hidden === true
+    if (measure.meterChange) hidden = measure.meterChange.hidden !== undefined
     return hidden
   })
 }
@@ -556,10 +560,9 @@ function changedAttrs(
   style: NotationStyle | undefined,
   hidden: boolean,
 ): string {
-  const time =
-    !sameTime(before.time, measure.time) ||
-    measure.meterChange?.hidden !== undefined ||
-    measure.meterChange?.with !== undefined
+  const time = printsX(measure)
+    ? ` ${OPEN_TIME}`
+    : !sameTime(before.time, measure.time) || measure.meterChange !== undefined
       ? ` ${meterAttrs(measure.time, score, measure.meterChange)}${hidden || measure.timeAnnounced ? ' meter.visible="false"' : ''}`
       : ''
   const keyOf = (m: NextSystem) => keySignature(m.key ?? score.key)
@@ -616,12 +619,12 @@ function courtesy(
     next,
     last,
     style,
-    next.meterChange ? next.meterChange.hidden === true : hidden,
+    next.meterChange ? next.meterChange.hidden !== undefined : hidden,
   )
   const keyed = attrs.includes('key.sig')
   const keys = staffKeys(score, next, last, staves, keyed)
   if (!attrs && !keys) return ''
-  const unprinted = next.meterChange ? next.meterChange.hidden === true : hidden
+  const unprinted = next.meterChange ? next.meterChange.hidden !== undefined : hidden
   const def = changedDef(attrs, unprinted ? '' : timeGroup(next), keys)
   const empty = staves
     .map((_, index) => `<staff n="${index + 1}"><layer n="1"><mSpace/></layer></staff>`)

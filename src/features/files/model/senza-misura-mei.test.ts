@@ -69,3 +69,35 @@ describe('metres that alternate, in the engraving and in MusicXML', () => {
     expect(JSON.stringify(song.music)).toMatch(/\{meter=2\/4\} .*\{meter=3\/4\} .*\{meter=4\/4\}/)
   })
 })
+
+describe('an open metre with a printed X', () => {
+  const music: PieceMusic = {
+    key: 'C',
+    meter: '4/4',
+    tempo: 80,
+    pattern: 'r1',
+    lines: ['{verse} C {meter=4/4 hidden=x} G {meter=4/4} C'],
+    staves: [{ notes: 'C5/4 | G4/4 | C5/4 |' }],
+  }
+  const OPEN = 'meter.count="0" meter.unit="4" meter.form="num"'
+
+  it('is engraved once, as the lone nought the page turns into an X', () => {
+    expect(meiOf(music).split(OPEN)).toHaveLength(2)
+  })
+
+  it('ends where the same metre is written again, and prints it', () => {
+    expect(shownTimes(meiOf(music))).toEqual(['4', '0', '4'])
+  })
+
+  it('is engraved at the opening too', () => {
+    const lines = ['{verse} {meter=4/4 hidden=x} C G C']
+    expect(meiOf({ ...music, timeHidden: true, lines }).split(OPEN)).toHaveLength(2)
+  })
+
+  it('keeps its X through MusicXML', () => {
+    const xml = musicXmlOf(music, { title: '', headings: [], staffNames: [], piano: 'Piano' })
+    expect(xml).toContain('<senza-misura>X</senza-misura>')
+    const { song } = readSong(songOfMusicXml(xml, 'open.musicxml'))
+    expect(JSON.stringify(song.music)).toContain('{meter=4/4 hidden=x}')
+  })
+})

@@ -1,12 +1,12 @@
 import { useTranslation } from 'react-i18next'
-import { meterSymbol, type Meter } from '@piano/music'
+import { meterSymbol, type Meter, type OpenTime } from '@piano/music'
 
 export interface WrittenTime {
   readonly meter: Meter
   readonly symbol: boolean
   readonly grouping?: readonly number[] | undefined
   readonly pickup?: number | undefined
-  readonly hidden?: boolean
+  readonly hidden?: boolean | OpenTime
   readonly others?: readonly Meter[]
   readonly turns?: boolean
 }

@@ -593,6 +593,7 @@ export {
   type Jump,
   alreadyAnnounced,
   announcedMeters,
+  type OpenTime,
   type MeterChange,
   type TempoChange,
 } from './bar-marks'
@@ -634,6 +635,7 @@ export {
   parseTypedTempo,
   tempoEquationSaid,
   typedTempoSaid,
+  openTimeSaid,
   parseTypedTime,
   typedTimeSaid,
   type TypedDynamicLine,

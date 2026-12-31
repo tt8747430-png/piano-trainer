@@ -438,9 +438,8 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
         })
         const keyChange = bar.key && !sameKey(bar.key, key) ? bar.key : undefined
         const written = bar.grouping?.join('+')
-        const hiddenChange: MeterChange = { meter, hidden: true }
-        const meterChange = bar.timeHidden
-          ? hiddenChange
+        const meterChange: MeterChange | undefined = bar.timeHidden
+          ? { meter, hidden: bar.timeHidden }
           : bar.timeWith || (bar.meter && (bar.meter !== meter || written !== grouping))
             ? {
                 meter: bar.meter ?? meter,

@@ -48,6 +48,7 @@ import { layoutOf, placeBarMarks } from './svg-layout'
 import { numbers } from './svg-glyphs'
 import { SVG } from './svg-namespace'
 import { drawSmuflDirs } from './svg-smufl-dirs'
+import { drawOpenTimes } from './svg-open-time'
 import { drawUnitDots } from './svg-unit-dots'
 import { raiseTemposOverChords, raiseTemposToLine, unitsPerPx } from './svg-tempo-row'
 import { drawFingerings } from './svg-fingers'
@@ -240,6 +241,7 @@ function finishMusic(
   drawUprightLines(element, score)
   drawSmuflDirs(element)
   drawUnitDots(element)
+  drawOpenTimes(element)
   centreFourBarRepeats(element)
   drawMidBarlines(element)
   restyleLines(element)

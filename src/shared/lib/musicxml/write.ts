@@ -994,10 +994,11 @@ class PartWriter {
       return [text('beats', meterFigures(parts)), text('beat-type', parts.unit)]
     })
     const timeHidden = this.hiddenTimes[index] === true
-    const hides = timeHidden && (!before || this.hiddenTimes[index - 1] !== true)
+    const cross = measure.meterChange?.hidden === 'x'
+    const hides = timeHidden && (cross || !before || this.hiddenTimes[index - 1] !== true)
     const timeXml = timeHidden
       ? hides
-        ? tag('time', {}, tag('senza-misura', {}))
+        ? tag('time', {}, cross ? text('senza-misura', 'X') : tag('senza-misura', {}))
         : ''
       : timeChanged || (before !== undefined && this.hiddenTimes[index - 1] === true)
         ? tag(

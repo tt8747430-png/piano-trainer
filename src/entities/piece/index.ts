@@ -399,6 +399,7 @@ export {
   barKey,
   barMeter,
   forcesOf,
+  meterChangeAt,
   keyAt,
   meterAt,
   startsIn,

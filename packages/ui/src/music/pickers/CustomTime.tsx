@@ -130,9 +130,17 @@ export function CustomTime({
           as="switch"
           title={t('music:timeField.hidden')}
           description={t('music:timeField.hiddenHow')}
-          checked={chosen.hidden === true}
+          checked={Boolean(chosen.hidden)}
           onCheckedChange={(hidden) => setStaged({ ...chosen, hidden })}
         />
+        {chosen.hidden && chosen.others ? (
+          <Row
+            as="switch"
+            title={t('music:timeField.printedX')}
+            checked={chosen.hidden === 'x'}
+            onCheckedChange={(printed) => setStaged({ ...chosen, hidden: printed ? 'x' : true })}
+          />
+        ) : null}
       </Group>
     </Sheet>
   )

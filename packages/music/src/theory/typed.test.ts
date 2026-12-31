@@ -6,6 +6,7 @@ import {
   parseTypedKey,
   parseTypedTempo,
   typedTempoSaid,
+  openTimeSaid,
   parseTypedTime,
 } from './typed'
 
@@ -30,7 +31,8 @@ describe('a typed time signature', () => {
     ['4/4,4', null],
     ['4/4,0', null],
   ])('reads the pick-up of %s in beats', (typed, pickup) => {
-    expect(parseTypedTime(typed)?.pickup ?? null).toBe(pickup)
+    const time = parseTypedTime(typed)
+    expect(time && 'pickup' in time ? time.pickup : null).toBe(pickup)
   })
 
   it.each([
@@ -39,6 +41,22 @@ describe('a typed time signature', () => {
     ['alla breve', '2/2'],
   ])('reads %s as its sign', (typed, meter) => {
     expect(parseTypedTime(typed)).toEqual({ meter, symbol: true, pickup: 0 })
+  })
+})
+
+describe('an open metre typed in the time field', () => {
+  it.each([
+    ['open', true],
+    ['Open', true],
+    ['x', 'x'],
+    ['X', 'x'],
+  ])('reads %s', (typed, open) => {
+    expect(parseTypedTime(typed)).toEqual({ open })
+  })
+
+  it('says it back', () => {
+    expect(openTimeSaid(true)).toBe('open')
+    expect(openTimeSaid('x')).toBe('X')
   })
 })
 

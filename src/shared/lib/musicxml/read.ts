@@ -57,6 +57,7 @@ import {
   type GraceNote,
   type Jump,
   type Key,
+  type OpenTime,
   type Meter,
   type Midi,
   type NoteLyrics,
@@ -222,7 +223,7 @@ export interface ReadBar extends BarMarks {
   readonly meter?: Meter
   readonly grouping?: readonly number[]
   readonly symbol?: MeterSymbol
-  readonly timeHidden?: true
+  readonly timeHidden?: OpenTime
   readonly timeWith?: readonly Meter[]
   readonly clefs?: Readonly<Record<number, Clef>>
   readonly systemStart?: true
@@ -963,12 +964,14 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             const time = childOf(child, 'time')
             if (time && p === 0 && index === 0) {
               const others = othersOfTime(time).map(inBeat)
+              if (openTimeOf(time) === 'x') bar.timeHidden = 'x'
               if (others.length > 0) bar.timeWith = others
               announced = others.length > 0 ? [meter, ...others] : []
             }
             if (time && p === 0 && index > 0) {
               const changed = meterIn(time, inBeat)
-              if (childOf(time, 'senza-misura')) bar.timeHidden = true
+              const open = openTimeOf(time)
+              if (open) bar.timeHidden = open
               else if (!changed) leave('timeSignatures')
               else {
                 bar.meter = changed
@@ -1546,6 +1549,12 @@ function tempoOf(
 function barQuarters(meter: Meter): number {
   const { count, unit } = meterParts(meter)
   return (count * 4) / unit
+}
+
+function openTimeOf(time: XmlElement): OpenTime | undefined {
+  const open = childOf(time, 'senza-misura')
+  if (!open) return undefined
+  return textOf(open).trim().toLowerCase() === 'x' ? 'x' : true
 }
 
 function othersOfTime(time: XmlElement): Meter[] {

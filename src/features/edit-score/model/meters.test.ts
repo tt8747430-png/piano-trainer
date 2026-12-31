@@ -25,6 +25,18 @@ describe('senza misura', () => {
     const hidden = setTime(readDraft(MUSIC), 1, { meter: '4/4', timeHidden: true })
     expect(writeDraft(hidden).lines).toEqual(['{verse} C {meter=4/4 hidden} F'])
   })
+
+  it('prints an X for an open metre, at a later bar and at the opening, and takes it off again', () => {
+    const later = setTime(readDraft(MUSIC), 1, { meter: '4/4', timeHidden: 'x' })
+    expect(writeDraft(later).lines).toEqual(['{verse} C {meter=4/4 hidden=x} F'])
+    const opening = setTime(readDraft(MUSIC), 0, { meter: '4/4', timeHidden: 'x' })
+    expect(writeDraft(opening)).toMatchObject({
+      timeHidden: true,
+      lines: ['{verse} {meter=4/4 hidden=x} C F'],
+    })
+    const measured = setTime(opening, 0, { meter: '4/4', timeHidden: false })
+    expect(writeDraft(measured)).toEqual(writeDraft(readDraft(MUSIC)))
+  })
 })
 
 describe('compound time inside a song in simple time', () => {

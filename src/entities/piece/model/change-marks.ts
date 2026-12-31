@@ -60,7 +60,7 @@ function meterChangeOf(fields: ReadonlyMap<string, string | null>): MeterChange 
       change.grouping = grouping
     } else if (name === 'symbol' && value !== null && value === meterSymbol(meter))
       change.symbol = value
-    else if (name === 'hidden' && value === null) change.hidden = true
+    else if (name === 'hidden' && (value === null || value === 'x')) change.hidden = value ?? true
     else if (name === 'alone' && value === null) change.with = []
     else if (name === 'with' && value !== null) {
       const others = value.split(',')
@@ -133,7 +133,7 @@ const meterChangeToken = ({ meter, grouping, symbol, hidden, with: others }: Met
     `meter=${meter}`,
     ...(grouping ? [`group=${grouping.join('+')}`] : []),
     ...(symbol ? [`symbol=${symbol}`] : []),
-    ...(hidden ? ['hidden'] : []),
+    ...(hidden ? [hidden === 'x' ? 'hidden=x' : 'hidden'] : []),
     ...(others ? [others.length > 0 ? `with=${others.join(',')}` : 'alone'] : []),
   ].join(' ')}}`
 

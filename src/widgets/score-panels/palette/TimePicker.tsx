@@ -6,7 +6,7 @@ import {
   useScoreEditorContext,
   useSignatureFrom,
 } from '@/features/edit-score'
-import { barMeter, barsOf, forcesOf } from '@/entities/piece'
+import { barMeter, barsOf, forcesOf, meterChangeAt } from '@/entities/piece'
 import { barTicks, meterParts, meterSymbol, plainMeter, type Meter, type Tick } from '@piano/music'
 
 const unitTicks = (meter: Meter): Tick => barTicks(meter) / meterParts(meter).count
@@ -22,9 +22,7 @@ function useTimeAt() {
   const draft = useEditorState((state) => state.draft)
   const meter = barMeter(draft, from)
   const first = barsOf(draft)[0]?.bar.ticks ?? barTicks(draft.meter)
-  const marked = barsOf(draft)
-    .slice(0, from + 1)
-    .findLast(({ bar }) => bar.meterChange)?.bar.meterChange
+  const marked = meterChangeAt(draft, from)
   const symbolShown = marked ? marked.symbol !== undefined : draft.timeSymbol === true
   const grouping = forcesOf(draft)[from]?.grouping
   const pattern = timePattern(draft, from)
@@ -34,7 +32,7 @@ function useTimeAt() {
     symbol: meterSymbol(meter) !== null && symbolShown,
     ...(grouping ? { grouping } : {}),
     ...(song ? { pickup: pickupBeats(first, draft.meter) } : {}),
-    hidden: marked ? marked.hidden === true : draft.timeHidden === true,
+    hidden: marked ? (marked.hidden ?? false) : draft.timeHidden === true,
     others,
     turns: others.length === 0 || pattern?.turns === true,
   }
@@ -48,7 +46,7 @@ function useTimeAt() {
         meter: time.meter,
         grouping: time.grouping ?? null,
         ...(meterSymbol(time.meter) !== null ? { timeSymbol: time.symbol } : {}),
-        timeHidden: time.hidden,
+        timeHidden: time.hidden ?? false,
         ...(time.others?.length ? { others: time.others, turns: time.turns !== false } : {}),
         ...(song
           ? { pickup: pickup === 0 ? barTicks(time.meter) : pickup * unitTicks(time.meter) }

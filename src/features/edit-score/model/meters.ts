@@ -8,6 +8,7 @@ import {
   TICKS_PER_BEAT,
   type Meter,
   type MeterChange,
+  type OpenTime,
   type Tick,
 } from '@piano/music'
 import { finestValue } from '@piano/music/notation'
@@ -31,6 +32,7 @@ import {
   writeDraft,
   type Draft,
   type DraftBar,
+  meterChangeAt,
 } from '@/entities/piece'
 import { timePattern } from './time-patterns'
 import { keptTempo, withTempo } from './settings'
@@ -215,9 +217,7 @@ const inForceChange = (draft: Draft, index: number): MeterChange => {
   const force = forcesOf(draft)[index]
   const meter = force?.meter ?? draft.meter
   const symbol = meterSymbol(meter)
-  const written = barsOf(draft)
-    .slice(0, index + 1)
-    .findLast(({ bar }) => bar.meterChange)?.bar.meterChange
+  const written = meterChangeAt(draft, index)
   const { with: _others, ...own } = written ?? {}
   return (
     (written && { ...own, meter: written.meter }) ?? {
@@ -247,7 +247,7 @@ export interface TimeChoice {
   readonly meter: Meter
   readonly grouping?: readonly number[] | null
   readonly timeSymbol?: boolean
-  readonly timeHidden?: boolean
+  readonly timeHidden?: boolean | OpenTime
   readonly pickup?: Tick
   readonly others?: readonly Meter[]
   readonly turns?: boolean
@@ -266,7 +266,10 @@ function songTime(draft: Draft, choice: TimeChoice): Draft {
     const { timeSymbol: _was, ...rest } = next
     next = choice.timeSymbol ? { ...rest, timeSymbol: true } : rest
   }
-  if (choice.timeHidden !== undefined && choice.timeHidden !== (next.timeHidden ?? false)) {
+  if (
+    choice.timeHidden !== undefined &&
+    Boolean(choice.timeHidden) !== (next.timeHidden ?? false)
+  ) {
     const { timeHidden: _was, ...rest } = next
     next = choice.timeHidden ? { ...rest, timeHidden: true } : rest
   }
@@ -283,16 +286,14 @@ function changeFor(draft: Draft, bar: number, choice: TimeChoice): MeterChange {
   const symbol = meterSymbol(choice.meter)
   const shown =
     choice.timeSymbol === undefined ? was.symbol !== undefined : choice.timeSymbol === true
+  const hidden = choice.timeHidden ?? was.hidden
   return {
     meter: choice.meter,
     ...(grouping && isGrouping(grouping, choice.meter) ? { grouping } : {}),
     ...(symbol && shown ? { symbol } : {}),
-    ...((choice.timeHidden ?? was.hidden === true) ? { hidden: true } : {}),
+    ...(hidden ? { hidden } : {}),
   }
 }
-
-const setOneTime = (draft: Draft, bar: number, choice: TimeChoice): Draft =>
-  bar === 0 ? songTime(draft, choice) : setBarTime(draft, bar, changeFor(draft, bar, choice))
 
 const withMeterChanges = (
   draft: Draft,
@@ -304,6 +305,21 @@ const withMeterChanges = (
     const meterChange = changeAt(index)
     return meterChange ? { ...withoutMeterChange(bar), meterChange } : withoutMeterChange(bar)
   })
+
+const OPENING: BarRange = { from: 0, to: 0 }
+
+function openingTime(draft: Draft, choice: TimeChoice): Draft {
+  const timeHidden = choice.timeHidden ?? inForceChange(draft, 0).hidden ?? false
+  const marked = barsOf(draft)[0]?.bar.meterChange !== undefined
+  const bare = marked ? withMeterChanges(draft, OPENING, () => undefined) : draft
+  const next = songTime(bare, { ...choice, timeHidden })
+  return timeHidden === 'x'
+    ? withMeterChanges(next, OPENING, () => changeFor(next, 0, { ...choice, timeHidden }))
+    : next
+}
+
+const setOneTime = (draft: Draft, bar: number, choice: TimeChoice): Draft =>
+  bar === 0 ? openingTime(draft, choice) : setBarTime(draft, bar, changeFor(draft, bar, choice))
 
 function barsInTurn(draft: Draft, range: BarRange, meters: readonly [Meter, ...Meter[]]): Draft {
   const lengths = meters.map(barTicks)

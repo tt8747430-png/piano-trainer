@@ -1,3 +1,4 @@
+import type { OpenTime } from './bar-marks'
 import {
   CHURCH_MODES,
   isChurchMode,
@@ -289,7 +290,20 @@ function severalTimes(text: string): TypedTime | null {
   return { ...time, pickup: 0, others, turns: inTurn !== null }
 }
 
-export function parseTypedTime(typed: string): TypedTime | null {
+export interface TypedOpenTime {
+  readonly open: OpenTime
+}
+
+const OPEN_TIME: ReadonlyMap<string, OpenTime> = new Map<string, OpenTime>([
+  ['open', true],
+  ['x', 'x'],
+])
+
+export const openTimeSaid = (open: OpenTime): string => (open === 'x' ? 'X' : 'open')
+
+export function parseTypedTime(typed: string): TypedTime | TypedOpenTime | null {
+  const open = OPEN_TIME.get(typed.trim().toLowerCase())
+  if (open) return { open }
   const several = severalTimes(typed.trim())
   if (several) return several
   const text = typed.trim().replace(/\s+/g, '')

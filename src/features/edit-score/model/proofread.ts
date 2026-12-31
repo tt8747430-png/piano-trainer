@@ -25,7 +25,7 @@ function barIssues(draft: Draft): ProofIssue[] {
   const bars = barsOf(draft)
   let free = draft.timeHidden === true
   const offs = bars.map(({ start, bar }) => {
-    if (bar.meterChange) free = bar.meterChange.hidden === true
+    if (bar.meterChange) free = bar.meterChange.hidden !== undefined
     return free ? 0 : bar.ticks - barTicks(meterAt(draft, start))
   })
   const pickup = draftPickup(draft)

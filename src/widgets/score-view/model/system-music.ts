@@ -19,6 +19,7 @@ import {
   placedRest,
   placedSpan,
   startsRun,
+  meterChangeAt,
 } from '@/entities/piece'
 import { draftPickup } from '@/features/edit-score'
 import {
@@ -366,9 +367,7 @@ export function systemMusic(
     })),
   )
   const opening = system.bars[0]?.index ?? 0
-  const marked = barsOf(draft)
-    .slice(0, opening + 1)
-    .findLast(({ bar }) => bar.meterChange)?.bar.meterChange
+  const marked = meterChangeAt(draft, opening)
   const symbolShown = marked ? marked.symbol !== undefined : draft.timeSymbol === true
   return musicMoved(
     {

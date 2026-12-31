@@ -1,5 +1,6 @@
 import { breakSystems, type BarsPerSystem } from '@piano/music/notation'
 import {
+  type MeterChange,
   alreadyAnnounced,
   opensOnPickup,
   TICKS_PER_BEAT,
@@ -92,6 +93,11 @@ export function chordsAt(bar: DraftBar): (DraftChord & { readonly ticks: Tick })
     ticks: (bar.chords[i + 1]?.at ?? bar.ticks) - chord.at,
   }))
 }
+
+export const meterChangeAt = (draft: Draft, index: number): MeterChange | undefined =>
+  barsOf(draft)
+    .slice(0, index + 1)
+    .findLast(({ bar }) => bar.meterChange)?.bar.meterChange
 
 export interface BarForce {
   readonly key: Key
