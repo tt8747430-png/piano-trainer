@@ -42,7 +42,7 @@ const Score = ({ bars, bar }: { bars: number; bar: number }) => {
           {...SLOT_HOOK.on('sheet-system')}
           style={{ position: 'relative', width: layout.width, height: layout.height }}
         >
-          <CaretInSight box={caretBox(layout, { layer: 'rh', tick: bar * BAR, row: 20 })} />
+          <CaretInSight box={caretBox(layout, { staves: ['rh'], tick: bar * BAR, row: 20 })} />
           <div
             {...SLOT_HOOK.on('magic-margin')}
             style={{ position: 'absolute', left: 0, width: LEAD, height: 200 }}

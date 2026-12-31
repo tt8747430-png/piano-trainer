@@ -34,7 +34,7 @@ const NOTE_INPUT: MenuEntry = {
   sub: 'scoreMenu.noteInput',
   entries: [
     { command: 'score/lock-caret', check: true },
-    { command: 'score/both-staves', check: true },
+    ...run('score/caret-above', 'score/caret-below'),
     { command: 'score/insert-stop', check: true },
   ],
 }

@@ -13,6 +13,7 @@ import { NOTE_VOICES, type NoteVoice } from '@piano/music'
 import { isSingleStaff, ticksOf, type CharacterFlag, type TupletCount } from '@piano/music/notation'
 import type { ShortcutScope } from '@piano/ui/lib'
 import { selectionSpan, insertPlace } from './caret-moves'
+import { caretReached } from './caret-staves'
 import { chosenNotes, shownValue, spellNotes, spellNotesAcross } from './chosen'
 import {
   canPasteArticulations,
@@ -192,6 +193,8 @@ const chosenValue = (editor: EditorState) => (shownValue(editor) ?? editor.value
 const needsNote = (editor: EditorState) => when(spelt(editor), 'reason.chooseNote')
 const needsNotes = (editor: EditorState) =>
   when(spellNotes(editor).length > 1, 'reason.chooseNotes')
+const caretReaches = (direction: -1 | 1) => (editor: EditorState) =>
+  when(caretReached(editor, direction) !== editor, 'reason.noStaffBeside')
 const needsStaff = (editor: EditorState) => when(onStaff(editor), 'reason.staff')
 
 const key = (code: string, cap: string, more: Omit<CommandKeys, 'code' | 'cap'> = {}) => ({
@@ -1252,13 +1255,16 @@ export const COMMAND_LIST = [
     },
   ),
   edit(
-    'score/both-staves',
-    'bothStaves',
-    { type: 'bothStaves' },
-    {
-      keys: key('ArrowDown', '↓', { shift: true }),
-      state: (editor) => toggled(editor.bothStaves),
-    },
+    'score/caret-above',
+    'caretAbove',
+    { type: 'reachCaret', direction: 1 },
+    { keys: key('ArrowUp', '↑', { shift: true }), state: caretReaches(1) },
+  ),
+  edit(
+    'score/caret-below',
+    'caretBelow',
+    { type: 'reachCaret', direction: -1 },
+    { keys: key('ArrowDown', '↓', { shift: true }), state: caretReaches(-1) },
   ),
   edit(
     'score/lock-caret',

@@ -63,17 +63,24 @@ export function staffStep(state: EditorState, direction: -1 | 1): EditorState {
 export const noteRows = (draft: Draft): NoteLayer[] =>
   shownRows(draft).filter((row): row is NoteLayer => row !== 'chords')
 
+export function stavesBetween(
+  draft: Draft,
+  layer: NoteLayer,
+  other: NoteLayer,
+): readonly NoteLayer[] {
+  const rows = noteRows(draft)
+  const from = rows.indexOf(layer)
+  const to = rows.indexOf(other)
+  if (from < 0 || to < 0) return [layer]
+  return rows.slice(Math.min(from, to), Math.max(from, to) + 1)
+}
+
 export function selectedStaves(
   draft: Draft,
   layer: Layer,
   selection: Selection | null,
 ): readonly NoteLayer[] {
-  if (layer === 'chords') return []
-  const rows = noteRows(draft)
-  const from = rows.indexOf(layer)
-  const to = selection?.staffHead === undefined ? from : rows.indexOf(selection.staffHead)
-  if (from < 0 || to < 0) return [layer]
-  return rows.slice(Math.min(from, to), Math.max(from, to) + 1)
+  return layer === 'chords' ? [] : stavesBetween(draft, layer, selection?.staffHead ?? layer)
 }
 
 export function reachStaff(state: EditorState, direction: -1 | 1, far: boolean): EditorState {

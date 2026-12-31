@@ -97,7 +97,8 @@ import { timeRemoved } from './remove-time'
 import { asOneStep, commit, dragBase, undone, undoneTo } from './history'
 import { withLinkedDynamics } from './linked-dynamics'
 import { withSlursOnNotes } from './slurs-on-notes'
-import { keyPlayed, keyWaiting } from './keys-played'
+import { caretReached, caretStaves, makesOwnRoom, sharedOut } from './caret-staves'
+import { keyPlayed, keyWaiting, STRUCK_TOGETHER_MS } from './keys-played'
 import {
   createdVoice,
   editedInVoice,
@@ -492,17 +493,20 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
         })
       : state.selection?.staffHead !== undefined && reachesStaves(action)
         ? acrossStaves(state, action)
-        : reduceChosen(state, action)
+        : caretStaves(state).length > 1 && atCaretStaves(action)
+          ? onCaretStaves(state, action)
+          : reduceChosen(state, action)
+  const reached = reachKept(state, action, done)
   const held = changesFermatas(state, action)
     ? withFermatasEverywhere(
         dragBase(state, action.type === 'moveMark' && action.joins === true),
-        done.draft,
+        reached.draft,
       )
-    : done.draft
+    : reached.draft
   const next = UNDOING.has(action.type)
-    ? done
+    ? reached
     : {
-        ...done,
+        ...reached,
         draft: withSlursOnNotes(state.draft, withLinkedDynamics(state.draft, held)),
       }
   const carried =
@@ -568,6 +572,55 @@ const changesFermatas = (state: EditorState, action: EditorAction): boolean =>
 
 const reachesStaves = (action: Keyed): boolean =>
   ACROSS_STAVES.has(action.type) || (action.type === 'line' && action.line === 'slur')
+
+const atCaretStaves = (action: Keyed): boolean =>
+  reachesStaves(action) || action.type === 'dynamics' || action.type === 'text'
+
+const DROPS_REACH: ReadonlySet<EditorAction['type']> = new Set(['place', 'layer', 'deselect'])
+
+const reachKept = (before: EditorState, action: EditorAction, after: EditorState): EditorState =>
+  after.caretReach !== null &&
+  (DROPS_REACH.has(action.type) ||
+    !after.caretShown ||
+    after.selection !== null ||
+    after.layer !== before.layer)
+    ? { ...after, caretReach: null }
+    : after
+
+function eachCaretStaff(
+  state: EditorState,
+  staves: readonly NoteLayer[],
+  edit: (alone: EditorState, layer: NoteLayer) => EditorState,
+): EditorState {
+  const ownLast = [...staves.filter((layer) => layer !== state.layer), state.layer].filter(
+    (layer): layer is NoteLayer => layer !== 'chords' && staves.includes(layer),
+  )
+  const done = ownLast.reduce((now, layer, i) => {
+    const alone = {
+      ...now,
+      layer,
+      caret: state.caret,
+      enteringAt: state.enteringAt && { ...state.enteringAt, layer },
+      struck: null,
+      caretReach: null,
+      insert: state.insert && makesOwnRoom(state, layer, ownLast.slice(0, i)),
+    }
+    return edit(alone, layer)
+  }, state)
+  return asOneStep(state, {
+    ...done,
+    layer: state.layer,
+    enteringAt: done.enteringAt && { ...done.enteringAt, layer: state.layer },
+    insert: state.insert,
+    caretReach: state.caretReach,
+  })
+}
+
+function onCaretStaves(state: EditorState, action: Keyed): EditorState {
+  const staves = caretStaves(state)
+  const decided = decidedOnce(state, staves, action)
+  return eachCaretStaff(state, staves, (alone) => reduceChosen(alone, decided))
+}
 
 function decidedOnce(state: EditorState, staves: readonly NoteLayer[], action: Keyed): Keyed {
   if (
@@ -907,6 +960,44 @@ function played(state: EditorState, key: Midi, time: number, together?: number):
   return draft === kept.draft ? kept : { ...kept, draft }
 }
 
+function playedAtCaret(
+  state: EditorState,
+  key: Midi,
+  time: number,
+  together = STRUCK_TOGETHER_MS,
+): EditorState {
+  const staves = caretStaves(state)
+  if (staves.length < 2) return played(state, key, time, together)
+  const { struck } = state
+  const back = struck?.written && time - struck.time <= together ? state.past.at(-1) : undefined
+  const joined = back && struck ? struck : { keys: [], time, at: state.caret }
+  const start = back
+    ? { ...state, draft: back.draft, past: state.past.slice(0, -1), caret: joined.at }
+    : state
+  const keys = [...joined.keys, key]
+  const shares = sharedOut(keys, staves)
+  const done = eachCaretStaff(
+    start,
+    shares.map(({ layer }) => layer),
+    (alone, layer) =>
+      (shares.find((share) => share.layer === layer)?.keys ?? []).reduce(
+        (now, each, i) =>
+          played(now, each, 0, i === 0 ? Number.NEGATIVE_INFINITY : Number.POSITIVE_INFINITY),
+        alone,
+      ),
+  )
+  return {
+    ...done,
+    struck: {
+      at: joined.at,
+      time: joined.time,
+      keys,
+      layer: state.layer,
+      written: done.draft !== start.draft,
+    },
+  }
+}
+
 function reduced(state: EditorState, action: Keyed): EditorState {
   const { draft, layer, caret } = state
   switch (action.type) {
@@ -932,8 +1023,8 @@ function reduced(state: EditorState, action: Keyed): EditorState {
         const [first, ...rest] = state.waiting
         if (first !== undefined)
           return rest.reduce(
-            (held, key) => played(held, key, 0, Number.POSITIVE_INFINITY),
-            played({ ...state, value, waiting: [] }, first, 0, Number.NEGATIVE_INFINITY),
+            (held, key) => playedAtCaret(held, key, 0, Number.POSITIVE_INFINITY),
+            playedAtCaret({ ...state, value, waiting: [] }, first, 0, Number.NEGATIVE_INFINITY),
           )
         if (state.restInput) return reduced({ ...state, value }, { type: 'rest' })
         return entering({ ...state, value, struck: null })
@@ -1022,8 +1113,8 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       const split = splitPedalLines(draft, span.from, span.to)
       return split === draft ? state : commit(state, split, { selection: state.selection })
     }
-    case 'bothStaves':
-      return { ...state, bothStaves: !state.bothStaves }
+    case 'reachCaret':
+      return caretReached(state, action.direction)
     case 'lockCaret':
       return { ...state, caretLocked: !state.caretLocked }
     case 'mode':
@@ -1155,7 +1246,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       if (!state.caretShown) return state
       return state.pitchFirst && layer !== 'chords'
         ? keyWaiting(state, action.key, action.time, action.together)
-        : played(enteringAsShown(state), action.key, action.time, action.together)
+        : playedAtCaret(enteringAsShown(state), action.key, action.time, action.together)
     case 'rest': {
       if (layer === 'chords') return state
       if (state.selection) {

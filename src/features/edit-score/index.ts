@@ -21,6 +21,7 @@ export {
 export { chordSuggestions, movesChordAlone } from './model/chords'
 export { placesIn, selectionSpan, tapsIn } from './model/caret-moves'
 export { noteRows, selectedStaves } from './model/chord-note'
+export { caretStaves, splitsHands } from './model/caret-staves'
 export { GRID_STEPS, GRID_VALUES } from './model/grid'
 export { chosenBars, MOST_BARS, restsInSomeBar } from './model/form-edits'
 export { suggestedCues } from './model/suggested-cues'

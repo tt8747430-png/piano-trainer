@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import {
+  caretStaves,
   heldNotes,
   selectedStaves,
   selectionSpan,
@@ -16,6 +17,7 @@ export function useChosen(): Chosen {
   const draft = useEditorState((state) => state.draft)
   const layer = useEditorState((state) => state.layer)
   const caret = useEditorState((state) => state.caret)
+  const reached = useEditorState(useShallow(caretStaves))
   const grace = useEditorState((state) => state.grace)
   const range = useEditorState((state) => state.selection)
   const mark = useEditorState((state) => state.mark)
@@ -39,7 +41,7 @@ export function useChosen(): Chosen {
   )
   const marks = useMemo(() => (mark ? [mark, ...moreMarks] : []), [mark, moreMarks])
   return useMemo(
-    () => ({ layer, caret, chordNote, grace, held, field, selection, marks }),
-    [layer, caret, chordNote, grace, held, field, selection, marks],
+    () => ({ layer, caret, caretStaves: reached, chordNote, grace, held, field, selection, marks }),
+    [layer, caret, reached, chordNote, grace, held, field, selection, marks],
   )
 }

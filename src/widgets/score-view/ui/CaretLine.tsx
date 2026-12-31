@@ -9,6 +9,8 @@ import {
   caretSaid,
   chosenRange,
   selectedStaves,
+  caretStaves,
+  splitsHands,
   useRangePlace,
   useEditorState,
   useScoreEditorContext,
@@ -34,12 +36,12 @@ export function CaretLine({ shown = false }: { shown?: boolean }) {
     insertScope: scope,
     addOnDrag: adding,
     caretLocked: locked,
-    bothStaves: both,
     grace,
     voice,
     waiting,
   } = state
   const range = chosenRange(state)
+  const reached = caretStaves(state)
   const rangePlace = useRangePlace()
   const nameOf = usePitchName()
   const roots = useChordRoots()
@@ -68,9 +70,11 @@ export function CaretLine({ shown = false }: { shown?: boolean }) {
           ? `${t('fingering')} · ${layerName(layer)}`
           : range
             ? selectedStaves(draft, layer, state.selection).map(layerName).join(', ')
-            : voice > 1 && layer !== 'chords'
-              ? `${layerName(layer)} · ${t('voice.numbered', { n: voice })}`
-              : layerName(layer)
+            : reached.length > 1
+              ? reached.map(layerName).join(', ')
+              : voice > 1 && layer !== 'chords'
+                ? `${layerName(layer)} · ${t('voice.numbered', { n: voice })}`
+                : layerName(layer)
   const page = useCaretPage()
   const located =
     page === null ? where : `${t('caret.page', { n: page.page, of: page.pages })} · ${where}`
@@ -91,7 +95,7 @@ export function CaretLine({ shown = false }: { shown?: boolean }) {
     ...(said.mode ? [t(`mode.${said.mode}`)] : []),
   ]
   const told = [placed, ...modes.map((mode) => t('caret.mode', { mode }))].join(' · ')
-  const split = both ? `${told} · ${t('bothStavesHint')}` : told
+  const split = splitsHands(reached) ? `${told} · ${t('caretSplitHint')}` : told
   const held = locked ? `${split} · ${t('caretLockedHint')}` : split
   const added = adding ? `${held} · ${t('addOnDragHint')}` : held
   const text =

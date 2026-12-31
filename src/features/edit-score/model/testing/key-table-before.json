@@ -169,7 +169,11 @@
       "caps": ["⌥", "⇧", "Tab"],
       "does": { "type": "markHere", "direction": -1 }
     },
-    { "combo": "shift+ArrowDown", "caps": ["⇧", "↓"], "does": { "type": "bothStaves" } },
+    {
+      "combo": "shift+ArrowDown",
+      "caps": ["⇧", "↓"],
+      "does": { "type": "reachCaret", "direction": -1 }
+    },
     { "combo": "alt+shift+KeyI", "caps": ["⌥", "⇧", "I"], "does": { "type": "lockCaret" } },
     { "combo": "alt+shift+KeyX", "caps": ["⌥", "⇧", "X"], "does": { "type": "textSystem" } },
     { "combo": "KeyV", "caps": ["V"], "does": { "type": "voice" } },
@@ -409,7 +413,11 @@
       "caps": ["Ctrl", "Alt", ","],
       "does": { "type": "markHere", "direction": -1 }
     },
-    { "combo": "shift+ArrowDown", "caps": ["Shift", "↓"], "does": { "type": "bothStaves" } },
+    {
+      "combo": "shift+ArrowDown",
+      "caps": ["Shift", "↓"],
+      "does": { "type": "reachCaret", "direction": -1 }
+    },
     { "combo": "alt+shift+KeyI", "caps": ["Alt", "Shift", "I"], "does": { "type": "lockCaret" } },
     { "combo": "alt+shift+KeyX", "caps": ["Alt", "Shift", "X"], "does": { "type": "textSystem" } },
     { "combo": "KeyV", "caps": ["V"], "does": { "type": "voice" } },
@@ -671,7 +679,11 @@
       "caps": ["⌥", "⇧", "Tab"],
       "does": { "type": "markHere", "direction": -1 }
     },
-    { "combo": "shift+ArrowDown", "caps": ["⇧", "↓"], "does": { "type": "bothStaves" } },
+    {
+      "combo": "shift+ArrowDown",
+      "caps": ["⇧", "↓"],
+      "does": { "type": "reachCaret", "direction": -1 }
+    },
     { "combo": "alt+shift+KeyI", "caps": ["⌥", "⇧", "I"], "does": { "type": "lockCaret" } },
     { "combo": "alt+shift+KeyX", "caps": ["⌥", "⇧", "X"], "does": { "type": "textSystem" } },
     { "combo": "shift+KeyV", "caps": ["⇧", "V"], "does": { "type": "voice" } },
@@ -914,7 +926,11 @@
       "caps": ["Ctrl", "Alt", ","],
       "does": { "type": "markHere", "direction": -1 }
     },
-    { "combo": "shift+ArrowDown", "caps": ["Shift", "↓"], "does": { "type": "bothStaves" } },
+    {
+      "combo": "shift+ArrowDown",
+      "caps": ["Shift", "↓"],
+      "does": { "type": "reachCaret", "direction": -1 }
+    },
     { "combo": "alt+shift+KeyI", "caps": ["Alt", "Shift", "I"], "does": { "type": "lockCaret" } },
     { "combo": "alt+shift+KeyX", "caps": ["Alt", "Shift", "X"], "does": { "type": "textSystem" } },
     { "combo": "shift+KeyV", "caps": ["Shift", "V"], "does": { "type": "voice" } },

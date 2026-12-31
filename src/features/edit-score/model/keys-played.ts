@@ -1,13 +1,13 @@
-import { MIDDLE_C, chordPlayed, type Midi } from '@piano/music'
+import { chordPlayed, type Midi } from '@piano/music'
 import { stepOf } from './caret-moves'
 import { setChord } from './chords'
 import { commit } from './history'
-import { isHandLayer, barAt, keyAt, totalTicks } from '@/entities/piece'
-import { addToChord, insertNotes, makeRoom, notesAt, repitchNotes, writeNotes } from './notes'
+import { barAt, keyAt, totalTicks } from '@/entities/piece'
+import { addToChord, insertNotes, repitchNotes, writeNotes } from './notes'
 import { withRatio } from './ratios'
 import { insertReach, type EditorState, type Struck } from './state'
 
-const STRUCK_TOGETHER_MS = 100
+export const STRUCK_TOGETHER_MS = 100
 
 export function keyWaiting(
   state: EditorState,
@@ -29,24 +29,6 @@ export function keyPlayed(
   together = STRUCK_TOGETHER_MS,
 ): EditorState {
   const { draft, layer, caret, struck } = state
-  if (state.bothStaves && isHandLayer(layer)) {
-    const hand = key >= MIDDLE_C ? 'rh' : 'lh'
-    const ticks = stepOf(state)
-    if (struck !== null && struck.written && time - struck.time <= together) {
-      const first = !struck.keys.some((each) => (each >= MIDDLE_C ? 'rh' : 'lh') === hand)
-      const room =
-        first && state.insert && state.insertScope === 'voice'
-          ? makeRoom(draft, hand, struck.at, ticks, insertReach(state))
-          : draft
-      const there = notesAt(room, hand, struck.at).length > 0
-      const next = there
-        ? addToChord(room, hand, struck.at, key, ticks)
-        : writeNotes(room, hand, struck.at, [key], ticks).draft
-      return commit(state, next, { struck: { ...struck, keys: [...struck.keys, key] } }, true)
-    }
-    const played = keyPlayed({ ...state, layer: hand, bothStaves: false }, key, time, together)
-    return { ...played, layer, bothStaves: true }
-  }
   const joining =
     struck !== null &&
     struck.layer === layer &&

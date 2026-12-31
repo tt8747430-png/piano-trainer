@@ -45,14 +45,14 @@ describe('the score editor’s keyboard', () => {
     expect(silent).toBe(true)
   })
 
-  it('reaches into the next staff with ⇧↓ while selecting, before input on both staves', () => {
+  it('reaches into the next staff with ⇧↓ while selecting, before the caret does', () => {
     const keys = { letters: 'dorico', mac: true } as const
     const press = pressOf({ code: 'ArrowDown', cap: '↓', shift: true }, true)
     expect(keyHitOf(press, { layer: 'rh', caretShown: false, selecting: true }, keys)).toEqual({
       edit: { type: 'reachStaff', direction: -1, far: false },
     })
     expect(keyHitOf(press, { layer: 'rh', caretShown: true }, keys)).toEqual({
-      command: 'score/both-staves',
+      command: 'score/caret-below',
     })
   })
 })

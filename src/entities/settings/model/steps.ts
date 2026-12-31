@@ -238,7 +238,7 @@ const PALETTE_NAMES_AS_COMMANDS: Readonly<Record<string, string>> = {
   insertScope: 'score/insert-scope',
   nextHere: 'score/next-here',
   previousHere: 'score/previous-here',
-  bothStaves: 'score/both-staves',
+  bothStaves: 'score/caret-below',
   lockCaret: 'score/lock-caret',
   textSystem: 'score/text-system',
   nextVoice: 'score/next-voice',

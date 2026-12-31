@@ -1,4 +1,4 @@
-import type { Layer } from '@/entities/piece'
+import type { Layer, NoteLayer } from '@/entities/piece'
 import type { MarkRef, SheetField } from '@/features/edit-score'
 import type { Midi, Tick } from '@piano/music'
 import type { HeldNote } from '@piano/ui/score'
@@ -12,6 +12,7 @@ interface ChosenSpan {
 export interface Chosen {
   readonly layer: Layer
   readonly caret: Tick | null
+  readonly caretStaves: readonly NoteLayer[]
   readonly chordNote: Midi | null
   readonly grace: boolean
   readonly held: readonly HeldNote[]
@@ -20,8 +21,12 @@ export interface Chosen {
   readonly marks: readonly MarkRef[]
 }
 
-export const NOT_AT_CARET: Pick<Chosen, 'caret' | 'chordNote' | 'grace' | 'held' | 'field'> = {
+export const NOT_AT_CARET: Pick<
+  Chosen,
+  'caret' | 'caretStaves' | 'chordNote' | 'grace' | 'held' | 'field'
+> = {
   caret: null,
+  caretStaves: [],
   chordNote: null,
   grace: false,
   held: [],

@@ -1,16 +1,25 @@
 import type { Tick } from '@piano/music'
 import type { BeatMark } from '@piano/music/notation'
-import type { Layer } from '@/entities/piece'
+import type { Layer, NoteLayer } from '@/entities/piece'
 import { caretLine, type MarkBox, type ScoreLayout, type ScoreMark } from '@piano/ui/score'
 import { chordRow, chosenBand } from './chosen-band'
 import { staffOfLayer, stavesSpan } from './system-music'
 
 export function caretBox(
   layout: ScoreLayout,
-  { layer, tick, row }: { readonly layer: Layer; readonly tick: Tick; readonly row: number },
+  {
+    staves,
+    tick,
+    row,
+  }: { readonly staves: readonly NoteLayer[]; readonly tick: Tick; readonly row: number },
 ): MarkBox {
-  const staff = layer === 'chords' ? undefined : staffOfLayer(layout.staves, layer)
-  return caretLine(layout, tick, staff ? [staff.staff] : [], staff ?? chordRow(layout, row))
+  const boxes = staves.flatMap((layer) => staffOfLayer(layout.staves, layer) ?? [])
+  return caretLine(
+    layout,
+    tick,
+    boxes.map(({ staff }) => staff),
+    stavesSpan(boxes) ?? chordRow(layout, row),
+  )
 }
 
 export function editorMarks(
@@ -22,6 +31,7 @@ export function editorMarks(
     beats,
     selection,
     caret,
+    caretStaves,
     stop,
   }: {
     readonly start: Tick
@@ -34,6 +44,7 @@ export function editorMarks(
       readonly staves?: readonly Layer[]
     } | null
     readonly caret: Tick | null
+    readonly caretStaves: readonly NoteLayer[]
     readonly stop: Tick | null
   },
 ): ScoreMark[] {
@@ -50,6 +61,11 @@ export function editorMarks(
     ...(chosen ? [{ kind: 'chosen', box: chosen } as const] : []),
     ...(caret === null
       ? []
-      : [{ kind: 'caret', box: caretBox(layout, { layer, tick: caret, row }) } as const]),
+      : [
+          {
+            kind: 'caret',
+            box: caretBox(layout, { staves: caretStaves, tick: caret, row }),
+          } as const,
+        ]),
   ]
 }

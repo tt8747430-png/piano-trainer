@@ -173,7 +173,7 @@ export interface EditorState extends Snapshot {
   readonly graceKind: GraceKind
   readonly addOnDrag: boolean
   readonly caretLocked: boolean
-  readonly bothStaves: boolean
+  readonly caretReach: NoteLayer | null
   readonly voice: NoteVoice
   readonly struck: Struck | null
   readonly enteringAt: { readonly layer: Layer; readonly tick: Tick } | null
@@ -259,7 +259,7 @@ export type EditorAction =
   | { readonly type: 'graceKind'; readonly kind: GraceKind }
   | { readonly type: 'addOnDrag' }
   | { readonly type: 'lockCaret' }
-  | { readonly type: 'bothStaves' }
+  | { readonly type: 'reachCaret'; readonly direction: -1 | 1 }
   | { readonly type: 'markHere'; readonly direction: -1 | 1 }
   | { readonly type: 'marksOnly'; readonly kind: MarkFilter }
   | { readonly type: 'leaveOut'; readonly kind: MarkFilter }
@@ -614,7 +614,7 @@ export const initialEditor = (draft: Draft, insert = false): EditorState => ({
   graceKind: 'appoggiatura',
   addOnDrag: false,
   caretLocked: false,
-  bothStaves: false,
+  caretReach: null,
   voice: 1,
   selection: null,
   chordNote: null,

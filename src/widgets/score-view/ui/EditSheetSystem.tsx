@@ -169,6 +169,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
             beats: beatGrid(score.measures, score.meter),
             selection,
             caret: caretDrawn ? caret : null,
+            caretStaves: chosen.caretStaves,
             stop,
           })
         }
