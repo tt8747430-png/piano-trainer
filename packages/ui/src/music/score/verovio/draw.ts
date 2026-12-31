@@ -2,7 +2,7 @@ import { drawStemlets, featherBeams, liftBeams, liftTies } from './svg-beams'
 import { markPitchClasses, nameHeads } from './svg-note-names'
 import { writtenNotes } from './written-notes'
 import { frameBarNumbers, liftBarNumbers, placePassageNumbers } from './svg-bar-numbers'
-import { alignPedalMarks } from './svg-pedal-line'
+import { drawPedalMarks } from './svg-pedal-line'
 import { alignChordSymbols } from './svg-chord-align'
 import { alignDynamicsLines } from './svg-dynamics-line'
 import { dropHairpinStubs } from './svg-hairpin-ends'
@@ -247,7 +247,7 @@ function finishMusic(
   alignChordSymbols(element, style?.chordAlign)
   dropHairpinStubs(element)
   alignDynamicsLines(element)
-  alignPedalMarks(element)
+  drawPedalMarks(element, style?.pedalLook)
   const wordsFamily = textFamily(pageTextOf(styles), 'text')
   keepWordsInLine(element, wordsFamily)
   keepWordsOffFingers(element, wordsFamily)

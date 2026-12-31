@@ -6,6 +6,7 @@ import {
   OCTAVE_LINES,
   ORNAMENTS,
   PEDAL_CODES,
+  PEDAL_LEVEL_CODES,
   PEDALS,
   TECHNIQUE_ARTICULATIONS,
   TECHNIQUE_CODES,
@@ -221,6 +222,13 @@ const TECHNIQUE_ACTIONS: Readonly<Record<string, EditorAction>> = {
   tempo1: { type: 'mark', mark: { kind: 'expression', expression: 'tempo-i' } },
   pedal: { type: 'mark', mark: { kind: 'pedal', pedal: 'down' } },
   retake: { type: 'mark', mark: { kind: 'pedal', pedal: 'change' } },
+  notch: { type: 'mark', mark: { kind: 'pedal', pedal: 'change' } },
+  ...Object.fromEntries(
+    Object.entries(PEDAL_LEVEL_CODES).map(([code, level]) => [
+      code,
+      { type: 'mark', mark: { kind: 'pedal', pedal: 'down', level } },
+    ]),
+  ),
   pedchange: { type: 'mark', mark: { kind: 'pedal', pedal: 'change' } },
 }
 

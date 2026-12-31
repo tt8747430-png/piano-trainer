@@ -33,6 +33,7 @@ import {
   KEY_CANCELLATIONS,
   LYRICS_PLACES,
   VERSE_NUMBERS,
+  PEDAL_LOOKS,
   MULTI_REST_STYLES,
   QUARTER_TONE_SIGNS,
   SLUR_CURVATURES,
@@ -313,6 +314,14 @@ export function layoutChoices(
       VERSE_NUMBERS,
       (each) => t(`layout.verseNumberChoices.${each}`),
       (verseNumbers) => change({ verseNumbers }),
+    ),
+    pedalLook: choice(
+      'titledRows',
+      t('layout.pedalLook'),
+      layout.pedalLook,
+      PEDAL_LOOKS,
+      (each) => t(`layout.pedalLookChoices.${each}`),
+      (pedalLook) => change({ pedalLook }),
     ),
     font: choice(
       'rows',

@@ -605,11 +605,15 @@ function pedalIn(
   start: Tick,
   ticks: Tick,
   last: boolean,
-): { pedal?: PedalEvent[] } {
+): Pick<Measure, 'pedal' | 'pedalHeld'> {
+  const before = (pedal ?? []).findLast(({ tick }) => tick < start)
   const own = (pedal ?? []).filter(
     ({ tick }) => tick >= start && (tick < start + ticks || (last && tick === start + ticks)),
   )
-  return own.length > 0 ? { pedal: own } : {}
+  return {
+    ...(own.length > 0 ? { pedal: own } : {}),
+    ...(before && before.kind !== 'up' ? { pedalHeld: before.level ?? 1 } : {}),
+  }
 }
 
 function keyAt(music: TimedMusic, tick: Tick): Key {

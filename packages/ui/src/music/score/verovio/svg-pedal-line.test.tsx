@@ -1,24 +1,36 @@
 import { expect, it } from 'vitest'
-import { TICKS_PER_BEAT } from '@piano/music'
+import { midi, TICKS_PER_BEAT, type PedalEvent } from '@piano/music'
 import { notate, scoreToMei } from '@piano/music/notation'
-import { alignPedalMarks } from './svg-pedal-line'
+import { drawPedalMarks } from './svg-pedal-line'
 import { engrave } from './engine'
 
-const pedalled = notate({
-  key: { tonic: { letter: 'C', accidental: 0 }, minor: false },
-  meter: '4/4',
-  bars: [{ startTick: 0, beats: 4 }],
-  notes: [],
-  chords: [],
-  pedal: [
-    { tick: 0, kind: 'down' },
-    { tick: TICKS_PER_BEAT / 2, kind: 'change' },
-    { tick: 3 * TICKS_PER_BEAT, kind: 'up' },
-  ],
-})
+const scoreWithPedal = (pedal: readonly PedalEvent[]) =>
+  notate({
+    key: { tonic: { letter: 'C', accidental: 0 }, minor: false },
+    meter: '4/4',
+    bars: [{ startTick: 0, beats: 4 }],
+    notes: [0, 1, 2, 3].map((beat) => ({
+      midi: midi(60),
+      spelled: { letter: 'C' as const, accidental: 0 as const },
+      startTick: beat * TICKS_PER_BEAT,
+      durationTicks: TICKS_PER_BEAT,
+      hand: 'rh' as const,
+    })),
+    chords: [],
+    pedal,
+  })
 
 it('lays the pedal marks of a line on one level, none over another', async () => {
-  const [drawn = ''] = await engrave(scoreToMei(pedalled), { scale: 1 })
+  const [drawn = ''] = await engrave(
+    scoreToMei(
+      scoreWithPedal([
+        { tick: 0, kind: 'down' },
+        { tick: TICKS_PER_BEAT / 2, kind: 'change' },
+        { tick: 3 * TICKS_PER_BEAT, kind: 'up' },
+      ]),
+    ),
+    { scale: 1 },
+  )
   const host = document.createElement('div')
   host.innerHTML = drawn
   const svg = host.querySelector('svg')
@@ -31,6 +43,31 @@ it('lays the pedal marks of a line on one level, none over another', async () =>
     )
   expect(svg.querySelectorAll('g.pedal')).toHaveLength(3)
   expect(levels().size).toBeGreaterThan(1)
-  alignPedalMarks(svg)
+  drawPedalMarks(svg)
   expect(levels().size).toBe(1)
+})
+
+it('draws one line with a notch at each change and a hook at the lift', async () => {
+  const [drawn = ''] = await engrave(
+    scoreToMei(
+      scoreWithPedal([
+        { tick: 0, kind: 'down' },
+        { tick: 2 * TICKS_PER_BEAT, kind: 'change' },
+        { tick: 3 * TICKS_PER_BEAT, kind: 'up' },
+      ]),
+    ),
+    { scale: 1 },
+  )
+  const host = document.createElement('div')
+  host.innerHTML = drawn
+  const svg = host.querySelector('svg')
+  if (!svg) throw new Error('No drawing')
+  drawPedalMarks(svg, 'line')
+  const marks = [...svg.querySelectorAll('g.pedal')]
+  expect(marks.map((mark) => mark.querySelectorAll('use').length)).toEqual([1, 0, 0])
+  const corners = (mark: Element | undefined) =>
+    [...(mark?.querySelectorAll('path') ?? [])].map(
+      (path) => path.getAttribute('d')?.match(/[ML]/g)?.length,
+    )
+  expect(marks.map(corners)).toEqual([[2], [3, 2], [3]])
 })

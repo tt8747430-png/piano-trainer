@@ -138,6 +138,8 @@ function layerOpen(n: number, cue = false): string {
   return `<layer n="${n}"${type ? ` type="${type}"` : ''}>`
 }
 
+const DEPTH_BEFORE_PED = 4
+const DEPTH_BEFORE_CHANGE = 8
 const PEDAL_LEVEL_SIGNS: Readonly<Record<PedalLevel, string>> = { 0.25: '¼', 0.5: '½', 0.75: '¾' }
 
 interface MeiOptions {
@@ -939,13 +941,24 @@ class Writer {
             `<harm xml:id="${harmId(chord.tick)}" staff="${top}" tstamp="${at(chord.tick)}">${rendOf(harmText(chord, this.options.chordPrint), faceAttrs({ ...this.looks.chords, bold: true }))}</harm>`,
           )
     const lowest = this.number(this.staves.at(-1) ?? 'bass')
+    const look = this.options.style?.pedalLook ?? 'signs'
+    const opens = index === this.firstBar || this.options.systemStarts?.includes(index) === true
+    if (
+      look !== 'signs' &&
+      opens &&
+      measure.pedalHeld &&
+      measure.pedal?.[0]?.tick !== measure.startTick
+    )
+      controls.push(
+        `<pedal type="held level-${measure.pedalHeld * 100}" staff="${lowest}" tstamp="1" dir="down"/>`,
+      )
     for (const { tick, kind, offset, level } of measure.pedal ?? []) {
       controls.push(
-        `<pedal xml:id="${pedalId(tick)}" staff="${lowest}" tstamp="${at(tick)}" dir="${kind === 'change' ? 'bounce' : kind}"${offset?.x ? ` ho="${offset.x}"` : ''}${offset?.y ? ` vo="${offset.y}"` : ''}/>`,
+        `<pedal type="level-${(level ?? 1) * 100}" xml:id="${pedalId(tick)}" staff="${lowest}" tstamp="${at(tick)}" dir="${kind === 'change' ? 'bounce' : kind}"${offset?.x ? ` ho="${offset.x}"` : ''}${offset?.y ? ` vo="${offset.y}"` : ''}/>`,
       )
-      if (level !== undefined)
+      if (level !== undefined && (look !== 'line' || kind === 'down'))
         controls.push(
-          `<dir staff="${lowest}" tstamp="${at(tick)}" place="below" ho="${(offset?.x ?? 0) - 4}" vo="${(offset?.y ?? 0) - 4}"><rend fontsize="small">${PEDAL_LEVEL_SIGNS[level]}</rend></dir>`,
+          `<dir staff="${lowest}" tstamp="${at(tick)}" place="below" ho="${(offset?.x ?? 0) - (kind === 'change' ? DEPTH_BEFORE_CHANGE : DEPTH_BEFORE_PED)}" vo="${(offset?.y ?? 0) - 4}"><rend fontsize="small">${PEDAL_LEVEL_SIGNS[level]}</rend></dir>`,
         )
     }
     const aboveChords = this.options.chordSymbols === true

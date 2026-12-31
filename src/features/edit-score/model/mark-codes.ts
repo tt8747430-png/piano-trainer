@@ -5,6 +5,7 @@ import {
   expressionText,
   JAZZ_MARKS,
   PEDAL_CODES,
+  pedalLevelCode,
   qualifiedDynamic,
   TECHNIQUE_ARTICULATIONS,
   TECHNIQUE_CODES,
@@ -118,7 +119,7 @@ export function techniquesCode(state: EditorState): string {
   if (marks?.expression) return expressionText(marks)
   const at = restForField(state, 'techniques') ? state.caret : markTick(state)
   const pedal = state.draft.pedal.find((event) => event.tick === at)
-  if (pedal) return PEDAL_CODES[pedal.kind]
+  if (pedal) return pedal.level ? pedalLevelCode(pedal.level) : PEDAL_CODES[pedal.kind]
   const articulation = TECHNIQUE_ARTICULATIONS.find((each) => marks?.articulations?.includes(each))
   return articulation ? TECHNIQUE_CODES[articulation] : ''
 }

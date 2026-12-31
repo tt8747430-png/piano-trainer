@@ -516,7 +516,14 @@ export {
   type HairpinSpan,
   type Span,
 } from './spans'
-export { PEDAL_LEVELS, pedalLine, type PedalEvent, type PedalLevel } from './pedal'
+export {
+  PEDAL_LEVELS,
+  PEDAL_LEVEL_CODES,
+  pedalLevelCode,
+  pedalLine,
+  type PedalEvent,
+  type PedalLevel,
+} from './pedal'
 export {
   isNoOffset,
   NO_OFFSET,

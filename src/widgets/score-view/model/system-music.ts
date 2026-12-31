@@ -244,9 +244,10 @@ export function stavesSpan(boxes: readonly StaffBox[]): StaffBox | undefined {
 
 function systemPedal(draft: Draft, from: Tick, to: Tick): { pedal?: PedalEvent[] } {
   const last = to >= totalTicks(draft)
-  const pedal = draft.pedal
-    .filter(({ tick }) => tick >= from && (tick < to || (last && tick === to)))
-    .map(({ tick, ...rest }) => ({ ...rest, tick: tick - from }))
+  const before = draft.pedal.findLast(({ tick }) => tick < from)
+  const held = before && before.kind !== 'up' ? [before] : []
+  const own = draft.pedal.filter(({ tick }) => tick >= from && (tick < to || (last && tick === to)))
+  const pedal = [...held, ...own].map(({ tick, ...rest }) => ({ ...rest, tick: tick - from }))
   return pedal.length > 0 ? { pedal } : {}
 }
 

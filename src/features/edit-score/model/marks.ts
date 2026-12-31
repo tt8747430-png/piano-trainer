@@ -253,7 +253,7 @@ export function markNotes(
   if (mark.kind === 'pedal')
     return mark.level === undefined
       ? pedalOn(draft, inSpan, span, mark.pedal, turnsOn)
-      : pedalLevelOn(draft, inSpan, span, mark.level)
+      : pedalLevelOn(draft, inSpan, span, mark.level, turnsOn)
   const on = turnsOn ?? !chordsHave(targets, start)
   return withNotes(
     draft,
@@ -453,6 +453,7 @@ function pedalLevelOn(
   inSpan: readonly DraftNote[],
   span: Where,
   level: PedalLevel | 'full',
+  turnsOn?: boolean,
 ): Draft {
   const first = Math.min(...inSpan.map((n) => n.startTick))
   const pressed = (events: readonly PedalEvent[]) =>
@@ -466,7 +467,7 @@ function pedalLevelOn(
         : pedalOn(draft, inSpan, span, 'down')
   const at = pressed(base.pedal)
   if (!at) return draft
-  const next = level === 'full' || at.level === level ? undefined : level
+  const next = level === 'full' || (at.level === level && turnsOn !== true) ? undefined : level
   const { level: _old, ...event } = at
   return {
     ...base,

@@ -33,8 +33,10 @@ import {
   NOTATION_STYLE,
   LYRICS_PLACES,
   VERSE_NUMBERS,
+  PEDAL_LOOKS,
   type LyricsPlace,
   type VerseNumbers,
+  type PedalLook,
   STAFF_NAME_FORMS,
   STAFF_NAMING,
   TUPLET_BRACKETS,
@@ -288,6 +290,7 @@ export interface LayoutFormat {
   readonly lastSystem?: LastSystem
   readonly lyricsPlace?: LyricsPlace
   readonly verseNumbers?: VerseNumbers
+  readonly pedalLook?: PedalLook
   readonly pages?: LayoutPages
   readonly chordPrint?: ChordPrint
   readonly chordPlace?: ChordPlace
@@ -360,6 +363,7 @@ const STANDARD_LAYOUT: FullLayout = {
   lastSystem: 'pastHalf',
   lyricsPlace: NOTATION_STYLE.lyricsPlace,
   verseNumbers: NOTATION_STYLE.verseNumbers,
+  pedalLook: NOTATION_STYLE.pedalLook,
   pages: {},
   chordPrint: CHORD_PRINT,
   chordPlace: 'above',
@@ -505,6 +509,7 @@ export function savedLayout(saved: unknown, kind: LayoutKind = 'score'): LayoutF
   keep('lastSystem', oneOf(LAST_SYSTEMS, saved.lastSystem))
   keep('lyricsPlace', oneOf(LYRICS_PLACES, saved.lyricsPlace))
   keep('verseNumbers', oneOf(VERSE_NUMBERS, saved.verseNumbers))
+  keep('pedalLook', oneOf(PEDAL_LOOKS, saved.pedalLook))
   keep('pages', savedLayoutPages(saved.pages))
   keep('chordPlace', oneOf(CHORD_PLACES, saved.chordPlace))
   keep('tempoLook', oneOf(TEMPO_LOOKS, saved.tempoLook))
@@ -632,11 +637,12 @@ export const notationStyleOf = (
   layout: LayoutFormat | undefined,
 ): NotationStyle => {
   const { voiceRests: _rests, syncopations: _syncopations, ...rules } = fullNotation(notation)
-  const { lyricsPlace, verseNumbers, translations } = fullLayout(layout)
+  const { lyricsPlace, verseNumbers, pedalLook, translations } = fullLayout(layout)
   return {
     ...rules,
     lyricsPlace,
     verseNumbers,
+    pedalLook,
     translations,
     ...(layout?.staffScales ? { staffScales: layout.staffScales } : {}),
     ...(layout?.staffRooms ? { staffSpaces: staffSpacesOf(layout, layout.staffRooms) } : {}),
@@ -719,6 +725,7 @@ export const layoutFormatSchema: v.GenericSchema<unknown, LayoutFormat> = v.stri
   lastSystem: v.optional(v.picklist(LAST_SYSTEMS)),
   lyricsPlace: v.optional(v.picklist(LYRICS_PLACES)),
   verseNumbers: v.optional(v.picklist(VERSE_NUMBERS)),
+  pedalLook: v.optional(v.picklist(PEDAL_LOOKS)),
   pages: v.optional(layoutPagesSchema),
   chordPrint: v.optional(
     v.strictObject({

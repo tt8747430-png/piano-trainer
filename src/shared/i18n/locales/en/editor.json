@@ -613,7 +613,7 @@
       "beams": "Beam groups",
       "tuplets": "Tuplets",
       "engraving": "Engraving",
-      "markPlacement": "Dynamics and articulations",
+      "markPlacement": "Dynamics, articulations and pedal",
       "playback": "Playback",
       "accidentals": "Accidentals",
       "barNumbers": "Bar numbers",
@@ -700,6 +700,12 @@
       "start": "Where a verse starts",
       "system": "On every system",
       "never": "Never"
+    },
+    "pedalLook": "Pedal marks",
+    "pedalLookChoices": {
+      "signs": "Ped. and ✱",
+      "line": "Ped. and a line",
+      "dashed": "Ped., dashed line and ✱"
     },
     "margins": "Margins (cm)",
     "pageTemplate": "Page template",

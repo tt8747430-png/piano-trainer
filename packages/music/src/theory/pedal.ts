@@ -5,6 +5,16 @@ import { TICKS_PER_BEAT, type Tick } from './time'
 export const PEDAL_LEVELS = [0.25, 0.5, 0.75] as const
 export type PedalLevel = (typeof PEDAL_LEVELS)[number]
 
+export const PEDAL_LEVEL_CODES: Readonly<Record<string, PedalLevel | 'full'>> = {
+  '1/4': 0.25,
+  '1/2': 0.5,
+  '3/4': 0.75,
+  '1': 'full',
+}
+
+export const pedalLevelCode = (level: PedalLevel): string =>
+  Object.entries(PEDAL_LEVEL_CODES).find(([, each]) => each === level)?.[0] ?? ''
+
 export interface PedalEvent {
   readonly tick: Tick
   readonly kind: Pedal

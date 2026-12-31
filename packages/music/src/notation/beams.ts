@@ -31,6 +31,9 @@ export type LyricsPlace = (typeof LYRICS_PLACES)[number]
 export const VERSE_NUMBERS = ['start', 'system', 'never'] as const
 export type VerseNumbers = (typeof VERSE_NUMBERS)[number]
 
+export const PEDAL_LOOKS = ['signs', 'line', 'dashed'] as const
+export type PedalLook = (typeof PEDAL_LOOKS)[number]
+
 export interface NotationStyle {
   readonly beams: BeamGrouping
   readonly beamRests: BeamRests
@@ -41,6 +44,7 @@ export interface NotationStyle {
   readonly quarterTones: QuarterToneSigns
   readonly lyricsPlace: LyricsPlace
   readonly verseNumbers: VerseNumbers
+  readonly pedalLook: PedalLook
   readonly translations: readonly number[]
   readonly stemThickness: number
   readonly beamSlant: BeamSlant
@@ -147,6 +151,7 @@ export const NOTATION_STYLE: NotationStyle = {
   quarterTones: 'stein',
   lyricsPlace: 'below',
   verseNumbers: 'start',
+  pedalLook: 'signs',
   translations: [],
   stemThickness: ENGRAVING_RANGE.stemThickness.standard,
   beamSlant: 'slanted',

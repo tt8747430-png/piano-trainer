@@ -16,6 +16,7 @@ import type {
   NoteLyrics,
   NoteMarks,
   PedalEvent,
+  PedalLevel,
   SpelledNote,
   Tick,
   TimeSignature,
@@ -201,6 +202,7 @@ export interface Measure extends BarMarks {
   readonly ossia?: Partial<StaffVoices>
   readonly chords: readonly ChordMark[]
   readonly pedal?: readonly PedalEvent[]
+  readonly pedalHeld?: PedalLevel | 1
   readonly drawn?: DrawnAs
   readonly places?: MarkPlaces
   readonly labels?: readonly MeasureLabel[]

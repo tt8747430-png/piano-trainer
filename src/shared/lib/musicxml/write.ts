@@ -91,6 +91,7 @@ import {
   type TextLook,
   timeHiddenFrom,
   crossedStaff,
+  type PedalLook,
 } from '@piano/music/notation'
 import { harmonyXml, NO_CHORD_XML } from './harmony'
 import { jazzOf, jazzXml } from './jazz-lines'
@@ -1185,7 +1186,10 @@ class PartWriter {
     const pedalsTo = (end: Tick, from: Tick) => {
       while (pedals[0] && pedals[0].tick < end) {
         const each = pedals.shift()
-        if (each) out.push(pedalXml(each, each.tick - from, number))
+        if (each)
+          out.push(
+            pedalXml(each, each.tick - from, number, this.options.style?.pedalLook ?? 'signs'),
+          )
       }
     }
     let at = measure.startTick
@@ -1802,12 +1806,18 @@ function direction(
   return tag('direction', { placement }, tag('direction-type', {}, type), ...rest)
 }
 
-function pedalXml({ kind, level }: PedalEvent, offset: Tick, staff: number | undefined): string {
+function pedalXml(
+  { kind, level }: PedalEvent,
+  offset: Tick,
+  staff: number | undefined,
+  look: PedalLook,
+): string {
   return direction(
     'below',
     tag('pedal', {
       type: kind === 'down' ? 'start' : kind === 'up' ? 'stop' : 'change',
-      line: 'yes',
+      line: look === 'signs' ? 'no' : 'yes',
+      sign: 'yes',
     }),
     offset === 0 ? '' : text('offset', offset),
     staffXml(staff),

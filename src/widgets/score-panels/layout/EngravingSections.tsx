@@ -46,6 +46,7 @@ export function MarkPlacementSection() {
           'fingeringSize',
         ]}
       />
+      <LayoutChoices of={['pedalLook']} />
     </LayoutSection>
   )
 }
