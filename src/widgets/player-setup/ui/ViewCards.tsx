@@ -1,8 +1,7 @@
-import { Radio } from '@base-ui/react/radio'
-import { RadioGroup } from '@base-ui/react/radio-group'
-import { useId, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { MusicView } from '@/entities/settings'
+import { Choice } from '@piano/ui'
 import { cn, LAPTOP, reasonsByName, useMediaQuery } from '@piano/ui/lib'
 
 const THUMBS: Record<MusicView, ReactNode> = {
@@ -119,53 +118,43 @@ export function ViewCards({
 }) {
   const { t } = useTranslation('player')
   const laptop = useMediaQuery(LAPTOP)
-  const whyId = useId()
-  const said = reasonsByName(
-    ORDER.map((view) => ({ label: t(`views.short.${view}`), reason: reasons[view] })),
-  )
+  const options = ORDER.map((view) => ({
+    value: view,
+    label: t(`views.short.${view}`),
+    reason: reasons[view],
+  }))
+  const said = reasonsByName(options)
   return (
     <div className="flex flex-col gap-2">
-      <RadioGroup
-        aria-label={t('views.label')}
+      <Choice
+        look="tiles"
+        columns={2}
+        label={t('views.label')}
         value={value}
-        onValueChange={(next) => {
-          const view = ORDER.find((each) => each === next)
-          if (view && view !== value && reasons[view] === undefined) onChange(view)
-        }}
-        className="grid grid-cols-2 gap-3"
-      >
-        {ORDER.map((view) => {
-          const on = view === value
-          const reason = reasons[view]
-          return (
-            <Radio.Root
-              key={view}
-              value={view}
-              disabled={reason !== undefined}
-              aria-describedby={reason === undefined ? undefined : whyId}
-              className={cn(
-                'flex min-h-24 cursor-pointer flex-col gap-2 rounded-control bg-card px-3 pt-3 pb-2 text-left font-medium',
-                laptop ? 'text-sm' : 'text-base/tight',
-                on ? 'chosen-picture' : 'line-in',
-                reason !== undefined && 'cursor-not-allowed opacity-50',
-              )}
+        options={options}
+        onChange={onChange}
+        tile={({ value: view, label }) => (
+          <span
+            className={cn(
+              'flex min-h-24 flex-col gap-2 px-3 pt-3 pb-2 text-start font-medium',
+              laptop ? 'text-sm' : 'text-base/tight',
+            )}
+          >
+            <svg
+              viewBox="0 0 120 52"
+              width="100%"
+              height="52"
+              aria-hidden
+              className="block text-muted-foreground"
             >
-              <svg
-                viewBox="0 0 120 52"
-                width="100%"
-                height="52"
-                aria-hidden
-                className="block text-muted-foreground"
-              >
-                {THUMBS[view]}
-              </svg>
-              {t(`views.short.${view}`)}
-            </Radio.Root>
-          )
-        })}
-      </RadioGroup>
+              {THUMBS[view]}
+            </svg>
+            {label}
+          </span>
+        )}
+      />
       {said ? (
-        <p id={whyId} className="text-sm text-pretty whitespace-pre-line text-muted-foreground">
+        <p aria-hidden className="text-sm text-pretty whitespace-pre-line text-muted-foreground">
           {said}
         </p>
       ) : null}

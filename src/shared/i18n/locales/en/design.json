@@ -405,6 +405,7 @@
   "shows": {
     "required": "Must be filled: says so once left empty",
     "stillTiles": "Only to be looked at",
+    "rowsWithMenu": "Rows, each with its own menu",
     "signs": "With a music sign",
     "levelTiles": "One beat, split finer level by level",
     "panorama": "Panorama",

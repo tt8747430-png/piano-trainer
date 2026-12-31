@@ -8,7 +8,7 @@ import { cn } from './lib/cn'
 import { WHY_OFF_HOOK } from './lib/dom-hooks'
 import { reasonsByName } from './lib/reasons-by-name'
 import { optionName, type Option, type OptionValue } from './option'
-import { GroundContext, useRowSurface, type RowSurface } from './row-surface'
+import { GroundContext, useCompactRows, useRowSurface, type RowSurface } from './row-surface'
 import { Field } from './Field'
 import { ToolbarItem } from './primitives/toolbar'
 
@@ -29,12 +29,21 @@ type ChoiceBase<V extends OptionValue> = {
 
 interface TileLook<V extends OptionValue> {
   readonly look: 'tiles'
+  readonly controls?: undefined
   readonly columns?: keyof typeof COLUMNS
   readonly tile?: (option: Option<V>, chosen: boolean) => ReactNode
 }
 
+interface RowsLook<V extends OptionValue> {
+  readonly look: 'rows'
+  readonly columns?: undefined
+  readonly tile?: undefined
+  readonly controls: (option: Option<V>) => ReactNode
+}
+
 interface PlainLook<Look extends ChoiceLook> {
   readonly look?: Look
+  readonly controls?: undefined
   readonly columns?: undefined
   readonly tile?: undefined
 }
@@ -43,7 +52,7 @@ type OneChoice<V extends OptionValue> = ChoiceBase<V> & {
   readonly multiple?: false
   readonly value: V | null
   readonly onChange: (value: V) => void
-} & (TileLook<V> | PlainLook<ChoiceLook>)
+} & (TileLook<V> | RowsLook<V> | PlainLook<ChoiceLook>)
 
 type ManyChoice<V extends OptionValue> = ChoiceBase<V> & {
   readonly multiple: true
@@ -54,6 +63,7 @@ type ManyChoice<V extends OptionValue> = ChoiceBase<V> & {
 type ChoiceProps<V extends OptionValue> = OneChoice<V> | ManyChoice<V>
 
 const COLUMNS = {
+  2: 'grid-cols-2',
   3: 'grid-cols-3 large-text:grid-cols-1',
   4: 'grid-cols-4 narrow-phone:grid-cols-2',
   6: 'grid-cols-6',
@@ -69,6 +79,8 @@ const ITEM: Record<ChoiceLook, string> = {
     'group/swatch grid size-12 forced-color-adjust-none place-items-center rounded-control reacts ring-offset-2 ring-offset-card data-checked:ring-2 data-checked:ring-chosen-edge [&_svg]:size-5',
   rows: 'flex min-h-12 w-full items-center gap-3 py-2 ps-4 pe-3 text-left text-base text-foreground reacts data-checked:chosen-row',
 }
+
+const COMPACT_ROW = 'min-h-11 ps-3 text-sm'
 
 const GROUP: Record<ChoiceLook, string> = {
   segments: 'grid w-full rounded-control bg-muted p-1',
@@ -209,6 +221,7 @@ function itemClass<V extends OptionValue>(
   { tile }: ChoiceProps<V>,
   look: ChoiceLook,
   option: Option<V>,
+  compact: boolean,
 ): string {
   return cn(
     'cursor-default select-none focus-visible:-outline-offset-3 data-disabled:opacity-50',
@@ -222,6 +235,7 @@ function itemClass<V extends OptionValue>(
         ? 'aria-checked:chosen-picture aria-pressed:chosen-picture'
         : 'aria-checked:chosen-look aria-pressed:chosen-look'),
     look === 'swatches' && option.swatch,
+    look === 'rows' && compact && COMPACT_ROW,
     look === 'rows' &&
       option.reason &&
       'data-disabled:text-muted-foreground data-disabled:opacity-100',
@@ -241,6 +255,7 @@ function itemOf<V extends OptionValue>(
   option: Option<V>,
   chosen: boolean,
   id: string,
+  compact: boolean,
 ) {
   const look = lookOf(props)
   const { detail } = option
@@ -256,7 +271,7 @@ function itemOf<V extends OptionValue>(
     title: tapSaysWhy ? reason : reason === undefined ? hoverText(option) : undefined,
     ...WHY_OFF_HOOK.when(tapSaysWhy),
     'data-empty': option.count === 0 ? '' : undefined,
-    className: itemClass(props, look, option),
+    className: itemClass(props, look, option, compact),
     children: (
       <Face option={option} look={look} chosen={chosen} tile={props.tile}>
         {said.map(({ id: own, words, written }) => (
@@ -271,9 +286,9 @@ function itemOf<V extends OptionValue>(
 
 const ROWS_ON: Record<RowSurface, string> = {
   page: 'card overflow-clip has-focus-visible:overflow-visible rows-line rows-corners [--line-inset:--spacing(4)]',
-  card: 'rows-line',
-  panel: 'rows-line',
-  columns: 'rows-line',
+  card: 'rows-line rows-corners-inherit',
+  panel: 'rows-line rows-corners-inherit',
+  columns: 'rows-line rows-corners-inherit',
   band: 'gap-1 *:rounded-control *:ps-3 *:pe-2',
 }
 
@@ -281,7 +296,8 @@ function useChoiceSurface() {
   const surface = useRowSurface()
   const popped = use(GroundContext) === 'popover' && surface === 'page'
   const barred = inBar(use(ButtonPlaceContext))
-  return { surface: popped ? ('band' as const) : surface, out: popped, barred }
+  const compact = useCompactRows()
+  return { surface: popped ? ('band' as const) : surface, out: popped, barred, compact }
 }
 
 function groupClass<V extends OptionValue>(
@@ -314,14 +330,36 @@ function OneOf<V extends OptionValue>(props: OneChoice<V>) {
       }}
       className={groupClass(props, ground)}
     >
-      {props.options.map((option, index) => (
-        <Radio.Root
-          key={String(option.value)}
-          value={option.value}
-          disabled={whyOff(props, option) !== undefined}
-          {...itemOf(props, option, option.value === props.value, `${id}-${index}`)}
-        />
-      ))}
+      {props.options.map((option, index) => {
+        const chosen = option.value === props.value
+        const { className, ...item } = itemOf(
+          props,
+          option,
+          chosen,
+          `${id}-${index}`,
+          ground.compact,
+        )
+        const radio = (own?: string) => (
+          <Radio.Root
+            key={String(option.value)}
+            data-slot={props.controls ? 'row-main' : undefined}
+            value={option.value}
+            disabled={whyOff(props, option) !== undefined}
+            {...item}
+            className={cn(className, own)}
+          />
+        )
+        if (!props.controls) return radio()
+        return (
+          <div
+            key={String(option.value)}
+            className={cn('flex items-center pe-1 reacts-with-main', chosen && 'chosen-row')}
+          >
+            {radio('min-w-0 flex-1 rounded-[inherit] pe-1 reacts-not data-checked:bg-transparent')}
+            <ButtonPlaceContext value="row">{props.controls(option)}</ButtonPlaceContext>
+          </div>
+        )
+      })}
     </RadioGroup>
   )
 }
@@ -355,7 +393,7 @@ function ManyOf<V extends OptionValue>(props: ManyChoice<V>) {
                     .map((each) => each.value),
                 )
               }}
-              {...itemOf(props, option, on, `${id}-${index}`)}
+              {...itemOf(props, option, on, `${id}-${index}`, ground.compact)}
             />
           </ToolbarItem>
         )

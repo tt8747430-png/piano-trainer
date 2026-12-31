@@ -1,6 +1,17 @@
 import { cn, formatPercent, useLocale } from '@piano/ui/lib'
+import { Pencil } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Checkbox, Choice, PAINT, PAINTS, type Paint, Picker, Slider, Stepper } from '@piano/ui'
+import {
+  ActionMenu,
+  Checkbox,
+  Choice,
+  PAINT,
+  PAINTS,
+  type Paint,
+  Picker,
+  Slider,
+  Stepper,
+} from '@piano/ui'
 import { Switch } from '@piano/ui/primitives/switch'
 import { Live, Specimen } from '../Specimen'
 
@@ -38,6 +49,30 @@ export function Choices() {
             )}
           </Live>
         ))}
+        <Live start={FIRST} wide title={t('shows.rowsWithMenu')}>
+          {(value, set) => (
+            <Choice
+              look="rows"
+              label={t('words.hands')}
+              options={hands}
+              value={value}
+              onChange={set}
+              controls={({ label }) => (
+                <ActionMenu
+                  label={label}
+                  actions={[
+                    {
+                      key: 'edit',
+                      label: t('words.edit'),
+                      icon: Pencil,
+                      onSelect: () => undefined,
+                    },
+                  ]}
+                />
+              )}
+            />
+          )}
+        </Live>
         <Live start={FIRST} wide title={t('looks.tiles')}>
           {(value, set) => (
             <Choice

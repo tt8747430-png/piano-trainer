@@ -1,10 +1,8 @@
-import { Radio } from '@base-ui/react/radio'
-import { RadioGroup } from '@base-ui/react/radio-group'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectSound, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setSound } from '@/features/preferences'
-import { cn } from '@piano/ui/lib'
+import { Choice } from '@piano/ui'
 import { KEYBOARD_SOUNDS, midi, type KeyboardSound } from '@piano/music'
 import type { NoteSound } from '@/shared/lib/schedule'
 import { useServices } from '@/shared/lib/services'
@@ -52,24 +50,18 @@ export function KeyboardCards() {
     if (audio.sounding().size === 0) audio.play(SAMPLE)
   }
   return (
-    <RadioGroup
-      aria-label={t('audio.keyboard')}
+    <Choice
+      look="tiles"
+      columns={2}
+      label={t('audio.keyboard')}
       value={value}
-      onValueChange={(next) => {
-        const keyboard = KEYBOARD_SOUNDS.find((each) => each === next)
-        if (keyboard) void pick(keyboard)
-      }}
-      className="grid grid-cols-2 gap-2"
-    >
-      {KEYBOARD_SOUNDS.map((each) => (
-        <Radio.Root
-          key={each}
-          value={each}
-          className={cn(
-            'flex min-h-14 cursor-pointer flex-col items-start gap-1 rounded-control bg-card px-3 py-3 text-start text-sm/tight font-medium',
-            each === value ? 'chosen-picture' : 'line-in reacts',
-          )}
-        >
+      options={KEYBOARD_SOUNDS.map((each) => ({
+        value: each,
+        label: t(`audio.keyboards.${each}`),
+      }))}
+      onChange={(keyboard) => void pick(keyboard)}
+      tile={({ value: each, label }) => (
+        <span className="flex min-h-14 flex-col items-start gap-1 p-3 text-start text-sm/tight font-medium">
           <svg
             viewBox="0 0 28 28"
             aria-hidden
@@ -82,9 +74,9 @@ export function KeyboardCards() {
           >
             {PICTURES[each]}
           </svg>
-          {t(`audio.keyboards.${each}`)}
-        </Radio.Root>
-      ))}
-    </RadioGroup>
+          {label}
+        </span>
+      )}
+    />
   )
 }

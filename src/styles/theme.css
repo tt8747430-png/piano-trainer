@@ -489,6 +489,16 @@
     border-end-end-radius: var(--radius-card);
   }
 }
+@utility rows-corners-inherit {
+  :where(& > :first-child) {
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
+  }
+  :where(& > :nth-last-child(1 of :not([hidden], input))) {
+    border-end-start-radius: inherit;
+    border-end-end-radius: inherit;
+  }
+}
 @utility rows-line {
   --chosen-over-line: 0 -1px 0 0 var(--color-chosen);
   :where(& > :not(body > *, [hidden], input):not(:nth-last-child(1 of :not([hidden], input)))) {

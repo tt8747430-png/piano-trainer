@@ -19,7 +19,10 @@ it('says which views are off with each reason', async () => {
       onChange={() => {}}
     />,
   )
-  const lyrics = page.getByRole('radio', { name: 'Lyrics' }).element()
-  const why = document.getElementById(lyrics.getAttribute('aria-describedby') ?? '')
-  expect(why?.textContent).toBe('Diagrams, Grid: Needs chord symbols\nLyrics: Needs lyrics')
+  await expect
+    .element(page.getByRole('radio', { name: 'Lyrics' }))
+    .toHaveAccessibleDescription('Needs lyrics')
+  await expect
+    .element(page.getByText(/^Diagrams, Grid: Needs chord symbols\s+Lyrics: Needs lyrics$/))
+    .toBeVisible()
 })

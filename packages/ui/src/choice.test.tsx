@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import '@/styles/index.css'
@@ -58,4 +58,27 @@ it('writes under a field which option is off, and why', async () => {
     />,
   )
   await expect.element(page.getByText('3D: This device can’t draw it')).toBeVisible()
+})
+
+it('presses a row’s own button without choosing the row', async () => {
+  const onChange = vi.fn()
+  const onMore = vi.fn()
+  await render(
+    <Choice
+      {...hands}
+      look="rows"
+      options={[HANDS[0], { value: 'both', label: 'Both hands' }].filter(
+        (each) => each !== undefined,
+      )}
+      onChange={onChange}
+      controls={({ label }) => (
+        <button type="button" onClick={onMore}>{`More for ${label}`}</button>
+      )}
+    />,
+  )
+  await page.getByRole('button', { name: 'More for Both hands' }).click()
+  expect(onMore).toHaveBeenCalledOnce()
+  expect(onChange).not.toHaveBeenCalled()
+  await page.getByRole('radio', { name: 'Both hands' }).click()
+  expect(onChange).toHaveBeenCalledWith('both')
 })
