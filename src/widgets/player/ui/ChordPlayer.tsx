@@ -354,6 +354,9 @@ export function ChordPlayer({
       {printing ? (
         <ChordSheetPrint
           sheet={shown}
+          show={show}
+          style={style}
+          block={prefs.voicing === 'block'}
           title={name}
           tempo={tempo}
           headings={headings}

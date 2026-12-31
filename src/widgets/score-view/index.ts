@@ -16,7 +16,7 @@ export { PatternTile } from './ui/PatternTile'
 export { SongOpening } from './ui/SongOpening'
 export { SongPreview } from './ui/SongPreview'
 export { MovementPages } from './ui/MovementPages'
-export { SongPrint } from './ui/SongPrint'
+export { SongPrint, type PrintedSheet } from './ui/SongPrint'
 export { usePlayedMovements } from './ui/use-played-movements'
 
 export { CaretLine } from './ui/CaretLine'
