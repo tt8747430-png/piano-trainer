@@ -750,6 +750,15 @@ export const COMMAND_LIST = [
     },
   ),
   edit(
+    'score/simplify-accidentals',
+    'simplifyAccidentals',
+    { type: 'simplifyAccidentals' },
+    {
+      description: 'shortcuts.simplifyAccidentals',
+      state: (editor) => when(spellNotesAcross(editor).length > 0, 'reason.chooseNote'),
+    },
+  ),
+  edit(
     'score/courtesy',
     'courtesy',
     { type: 'courtesy' },

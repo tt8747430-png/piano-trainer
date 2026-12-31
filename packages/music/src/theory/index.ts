@@ -307,6 +307,7 @@ export {
   scaleKindName,
   scaleNameAfterRoot,
 } from './scale'
+export { spellPassage, type PassageNote } from './spell-passage'
 export {
   chordInversions,
   fitChordInversion,

@@ -61,6 +61,7 @@ export const CHOSEN_MENU: MenuGroups = [
           sub: 'scoreMenu.accidentals',
           entries: run(
             'score/respell',
+            'score/simplify-accidentals',
             'score/courtesy',
             'score/flag-uncautioned',
             'score/accidental-doubleSharp',

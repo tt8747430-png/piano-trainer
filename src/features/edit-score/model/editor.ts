@@ -213,6 +213,7 @@ import {
   notesOf,
 } from './notes'
 import { flagTempoAt, setBarKey, setTempoAt, tempoChangeAt, toggleMidBarline } from './bar-changes'
+import { accidentalsSimplified } from './simplest-accidentals'
 import { setTime } from './meters'
 import { joinSection, moveSection, setSectionKind, setSectionWords } from './sections'
 import { orderStaves, renamePlayer, renameStaffOf, withCast } from './staves'
@@ -1369,6 +1370,8 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return layer === 'chords'
         ? chordRespelt(state)
         : noteEdit(state, (d, l, w) => respellNotes(d, l, w, action.direction ?? 1))
+    case 'simplifyAccidentals':
+      return accidentalsSimplified(state)
     case 'renameChord':
       return layer === 'chords' ? chordRenamed(state) : state
     case 'chordLook':

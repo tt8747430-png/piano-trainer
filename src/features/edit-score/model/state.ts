@@ -334,6 +334,7 @@ export type EditorAction =
   | { readonly type: 'piano'; readonly hidden: boolean }
   | { readonly type: 'shift'; readonly semitones: number; readonly steps?: number }
   | { readonly type: 'respell'; readonly direction?: -1 | 1 }
+  | { readonly type: 'simplifyAccidentals' }
   | { readonly type: 'renameChord' }
   | { readonly type: 'chordLook'; readonly look: ChordLook }
   | { readonly type: 'courtesy' }
