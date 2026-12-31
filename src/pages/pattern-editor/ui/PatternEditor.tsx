@@ -12,7 +12,6 @@ import { localText } from '@/shared/i18n'
 import { unbroken, useLocale, type Locale } from '@piano/ui/lib'
 import { usePlayback } from '@/shared/lib/services'
 import { Button, Field, Group, Picker, PlayButton, ScreenHeader, Toolbar } from '@piano/ui'
-import { X } from 'lucide-react'
 import { patternRoll } from '../model/pattern-roll'
 import { usePatternEditor } from '../model/use-pattern-editor'
 
@@ -39,7 +38,7 @@ export function PatternEditor({
 }) {
   const { t } = useTranslation(['practice', 'music'])
   const locale = useLocale()
-  const { draft, change, sample, save, cancel, savable } = usePatternEditor(start, id)
+  const { draft, change, sample, save, savable } = usePatternEditor(start, id)
   const playback = usePlayback<'sample'>()
   const rhName = localText(figureBook().rh.get(draft.rh).name, locale)
   const lhName = localText(figureBook().lh.get(draft.lh).name, locale)
@@ -103,9 +102,6 @@ export function PatternEditor({
         </div>
       </form>
       <Toolbar at="page" label={title}>
-        <Button icon={X} onClick={cancel}>
-          {t('practice:patterns.editor.cancel')}
-        </Button>
         <Button
           tone="primary"
           reason={savable ? undefined : t('practice:patterns.editor.nameFirst')}

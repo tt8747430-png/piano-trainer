@@ -1,4 +1,4 @@
-import { useUp, useLocale } from '@piano/ui/lib'
+import { useLocale } from '@piano/ui/lib'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { usePatternsRepository, type PatternDraft } from '@/entities/pattern'
@@ -8,15 +8,6 @@ export function usePatternEditor(start: PatternDraft, id?: string) {
   const patterns = usePatternsRepository()
   const locale = useLocale()
   const navigate = useNavigate()
-  const up = useUp()
-  const cancel = id
-    ? () =>
-        void navigate({
-          to: '/practice/accompaniment/patterns/$patternId',
-          params: { patternId: id },
-          replace: true,
-        })
-    : up
   const [draft, setDraft] = useState(start)
   const change = (part: Partial<PatternDraft>) => setDraft((was) => ({ ...was, ...part }))
   const { rh, lh } = draft
@@ -38,5 +29,5 @@ export function usePatternEditor(start: PatternDraft, id?: string) {
       replace: true,
     })
   }
-  return { draft, change, sample, save, cancel, savable: draft.name.trim() !== '' }
+  return { draft, change, sample, save, savable: draft.name.trim() !== '' }
 }
