@@ -1,8 +1,8 @@
-import { Button } from '@piano/ui'
+import { ROW_ACTS, Button } from '@piano/ui'
 import { Link } from '@tanstack/react-router'
 import { useState, type ComponentProps, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Trash2, Hand } from 'lucide-react'
+import { Hand } from 'lucide-react'
 import type { RowAction } from '@piano/ui'
 import {
   DraftHistoryRows,
@@ -94,10 +94,8 @@ export function Library() {
   }))
   const removes: RowAction[] = [
     {
-      key: 'remove',
+      ...ROW_ACTS.delete,
       label: t('words.delete'),
-      icon: Trash2,
-      paint: 'red',
       onSelect: nothing,
       destructive: true,
     },

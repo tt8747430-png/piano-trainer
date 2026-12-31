@@ -1,5 +1,5 @@
 import { useKeyName, useLocale, unbroken } from '@piano/ui/lib'
-import { Check, FilePenLine, GraduationCap, type LucideIcon } from 'lucide-react'
+import { Check, FilePenLine, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -22,7 +22,7 @@ const CHORD_SPACE = ' '
 const KIND_TILE: Readonly<Record<Entry['kind'], { icon: LucideIcon; paint: Paint }>> = {
   song: PAGE_TILES.song,
   listing: { icon: FilePenLine, paint: 'sand' },
-  study: { icon: GraduationCap, paint: 'grass' },
+  study: PAGE_TILES.exercises,
 }
 
 interface EntryFace {

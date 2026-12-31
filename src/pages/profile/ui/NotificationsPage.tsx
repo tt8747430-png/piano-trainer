@@ -10,7 +10,17 @@ import {
 import { dateOfDay, isBadgeId, isMilestoneId, localDay } from '@/entities/progress'
 import { clockSaid, daySaid, useNow } from '@/shared/lib'
 import { useLocale } from '@piano/ui/lib'
-import { ActionMenu, Button, Group, Row, sayUndo, ScreenHeader, StatusMessage } from '@piano/ui'
+import {
+  ROW_ACTS,
+  swipeOf,
+  ActionMenu,
+  Button,
+  Group,
+  Row,
+  sayUndo,
+  ScreenHeader,
+  StatusMessage,
+} from '@piano/ui'
 import { useToday } from '@/widgets/practice-days'
 import { MILESTONE_SIGN } from '../model/icons'
 
@@ -183,15 +193,16 @@ function NoticeGroup({
               }
               onClick={() => open(notice)}
               swipe={{
-                trailing: [
-                  {
-                    id: 'remove',
-                    icon: Trash2,
-                    label: t('profile.notifications.remove'),
-                    paint: 'red',
-                    onAction: () => onRemove(notice),
-                  },
-                ],
+                trailing: swipeOf(
+                  [
+                    {
+                      ...ROW_ACTS.delete,
+                      label: t('profile.notifications.remove'),
+                      onSelect: () => onRemove(notice),
+                    },
+                  ],
+                  [ROW_ACTS.delete.key],
+                ),
               }}
               controls={
                 <Button

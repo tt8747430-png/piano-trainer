@@ -1,4 +1,3 @@
-import { Eye, EyeOff, FolderInput, RotateCcw, Trash2, TextCursorInput } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   arrangedItems,
@@ -13,7 +12,7 @@ import {
   type ArrangedPlace,
   type PracticeShelf,
 } from '@/entities/practice-library'
-import { sayUndo } from '@piano/ui'
+import { ROW_ACTS, sayUndo } from '@piano/ui'
 import { HIDDEN, PERSONAL, type LibraryGroup, type LibraryItem } from './library-view'
 import type { LibraryKind } from './library-words'
 import { useNamePlaces } from './use-name-places'
@@ -104,10 +103,8 @@ export function useArrangedLibrary({
       actions: [
         ...item.actions,
         {
-          key: 'rename',
+          ...ROW_ACTS.rename,
           label: t('library.edit.rename'),
-          icon: TextCursorInput,
-          paint: 'sky',
           group: 'arrange',
           onSelect: () => naming.renameItem(item),
         },
@@ -115,40 +112,32 @@ export function useArrangedLibrary({
           ? []
           : [
               {
-                key: 'move',
+                ...ROW_ACTS.move,
                 label: t('library.edit.move'),
-                icon: FolderInput,
-                paint: 'lilac' as const,
                 group: 'arrange',
                 onSelect: () => onMove({ id: item.id, name: item.name, home: item.home }),
               },
             ]),
         item.group === HIDDEN
           ? {
-              key: 'show',
+              ...ROW_ACTS.show,
               label: hiddenPlace
                 ? t('library.edit.showNamed', { name: hiddenPlace.name })
                 : t('library.edit.show'),
-              icon: Eye,
-              paint: 'grass' as const,
               group: 'arrange',
               onSelect: () => (hiddenPlace ? showPlace(hiddenPlace) : setHidden(false)),
             }
           : {
-              key: 'hide',
+              ...ROW_ACTS.hide,
               label: t('library.edit.hide'),
-              icon: EyeOff,
-              paint: 'sand' as const,
               group: 'arrange',
               onSelect: () => setHidden(true),
             },
         ...(item.renamed
           ? [
               {
-                key: 'restore',
+                ...ROW_ACTS.restore,
                 label: t('library.edit.restore'),
-                icon: RotateCcw,
-                paint: 'sky' as const,
                 group: 'arrange',
                 onSelect: () => change((each) => renameItem(each, item.id, '')),
               },
@@ -157,10 +146,8 @@ export function useArrangedLibrary({
         ...(item.remove
           ? [
               {
-                key: 'delete',
+                ...ROW_ACTS.delete,
                 label: t('common:item.delete'),
-                icon: Trash2,
-                paint: 'red' as const,
                 group: 'delete',
                 destructive: true,
                 onSelect: () =>

@@ -1,4 +1,5 @@
 import {
+  ROW_ACTS,
   StatusMessage,
   confirm,
   Group,
@@ -9,7 +10,7 @@ import {
   Button,
 } from '@piano/ui'
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
-import { Lock, Pencil, Play, Users, FolderInput } from 'lucide-react'
+import { Lock, Pencil, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { favouriteAction, MoveSheet, useSongFavourites } from '@/features/manage-items'
@@ -104,17 +105,13 @@ export function SharedPlaylistPage() {
   }
   const viewerActions = (entry: Entry): RowAction[] => [
     {
-      key: 'practise',
+      ...ROW_ACTS.play,
       label: t('library.practise'),
-      icon: Play,
-      paint: 'yellow',
       onSelect: () => void navigate({ to: '/play/$pieceId', params: { pieceId: entry.id } }),
     },
     {
-      key: 'add',
+      ...ROW_ACTS.move,
       label: t('select.move'),
-      icon: FolderInput,
-      paint: 'sky',
       onSelect: () => setAdding({ id: entry.id, title: entryTitles(entry, locale).primary }),
     },
     favouriteAction(favourites.of(entry.id)),

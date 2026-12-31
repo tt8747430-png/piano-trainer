@@ -13,9 +13,8 @@ import {
 } from '@/entities/settings'
 import { cn, useSortableItem } from '@piano/ui/lib'
 import { useSortableList } from '@/shared/lib'
-import { BAR_ICONS, BAR_PAINTS } from '../model/bar-icons'
 import { barWord } from '../model/bar-words'
-import { Button, Group, placeIn, Row, useDragWords } from '@piano/ui'
+import { ROW_ACTS, Button, Group, placeIn, Row, useDragWords } from '@piano/ui'
 
 function EditMark({
   kind,
@@ -68,7 +67,7 @@ function ActionFace({
   return (
     <>
       <ItemPicture
-        picture={{ kind: 'icon', icon: BAR_ICONS[action], paint: BAR_PAINTS[action] }}
+        picture={{ kind: 'icon', icon: ROW_ACTS[action].icon, paint: ROW_ACTS[action].paint }}
         size="small"
         className={muted ? 'opacity-50' : undefined}
       />
@@ -188,7 +187,7 @@ export function BarPreview({ bar }: { bar: readonly BarAction[] }) {
     <div role="img" aria-label={t('bars.previewToolbar')} className="flex py-2">
       <div className="flex h-17 min-w-0 flex-1 items-center gap-1 rounded-control bg-card px-2 line-out">
         {bar.map((action) => {
-          const Icon = BAR_ICONS[action]
+          const Icon = ROW_ACTS[action].icon
           return (
             <span
               key={action}

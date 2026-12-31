@@ -1,9 +1,8 @@
-import { Folder } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { ArrangedPlace } from '@/entities/practice-library'
 import { PlaceRow, useMoveItem, type LibraryKind, type MovingItem } from '@/features/manage-items'
 import { Sheet } from '@piano/ui'
-import { ItemPicture } from '@piano/ui/music'
+import { ItemPicture, PAGE_TILES } from '@piano/ui/music'
 import { useHeldWhile } from '@piano/ui/lib'
 
 export function MoveItemSheet({
@@ -35,9 +34,7 @@ export function MoveItemSheet({
           {places.map((place) => (
             <li key={place.id}>
               <PlaceRow
-                tile={
-                  <ItemPicture picture={{ kind: 'icon', icon: Folder, paint: 'sky' }} size="row" />
-                }
+                tile={<ItemPicture picture={{ kind: 'icon', ...PAGE_TILES.playlist }} size="row" />}
                 name={place.name}
                 note={place.id === shown.home ? t('library.edit.originalPlace') : undefined}
                 here={place.id === current}

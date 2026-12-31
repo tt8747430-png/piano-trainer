@@ -1,8 +1,7 @@
 import { PAGE_TILES } from '@piano/ui/music'
-import { CirclePlay, Layers, type LucideIcon } from 'lucide-react'
+import { CirclePlay, type LucideIcon } from 'lucide-react'
 import type { LessonLink } from '@/entities/lesson'
 import { pieceById } from '@/entities/piece'
-import { STEP_PAINT } from '@/entities/step'
 import { type Paint } from '@piano/ui'
 
 export function linkTile(target: LessonLink): { icon: LucideIcon; paint: Paint } {
@@ -21,10 +20,13 @@ export function linkTile(target: LessonLink): { icon: LucideIcon; paint: Paint }
     case 'player':
       return { icon: CirclePlay, paint: PAGE_TILES.progressions.paint }
     case 'exercise':
-      return { icon: Layers, paint: 'sky' }
+      return PAGE_TILES.exercises
     case 'quiz':
       return PAGE_TILES.quiz
     case 'piece':
-      return { icon: CirclePlay, paint: STEP_PAINT[pieceById(target.piece)?.kind ?? 'song'] }
+      return {
+        icon: CirclePlay,
+        paint: PAGE_TILES[pieceById(target.piece)?.kind === 'study' ? 'exercises' : 'song'].paint,
+      }
   }
 }

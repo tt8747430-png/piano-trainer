@@ -80,3 +80,5 @@ export function stepOf(value: unknown): Step | undefined {
 }
 
 export const isStepId = (value: unknown): value is StepId => stepOf(value) !== undefined
+
+export type StepKind = 'lesson' | 'chords' | 'scale' | 'study' | 'song'

@@ -20,7 +20,8 @@ import { impact } from './lib/haptics'
 import { REDUCED_MOTION, useMediaQuery } from './lib/use-media-query'
 import { useGestureHold } from './lib/gesture-hold'
 import { swallowClick } from './lib/pointer-drag'
-import { PAINT, type Paint } from './paint'
+import { IconTile } from './IconTile'
+import type { Paint } from './paint'
 
 export interface SwipeAction {
   readonly id: string
@@ -248,7 +249,6 @@ function TrayButton({
   armed?: boolean
   onFire: () => void
 }) {
-  const Icon = action.icon
   return (
     <button
       type="button"
@@ -264,16 +264,13 @@ function TrayButton({
           armed ? 'scale-[1.14]' : 'scale-100',
         )}
       >
-        <span
-          className={cn(
-            'grid size-11 place-items-center rounded-control [&_svg]:size-5',
-            PAINT[action.paint].fill,
-            PAINT[action.paint].ink,
-            'reacts-surface group-hover/act:reacts-hover group-active/act:reacts-press',
-          )}
-        >
-          <Icon aria-hidden />
-        </span>
+        <IconTile
+          icon={action.icon}
+          paint={action.paint}
+          pale
+          size="row"
+          className="reacts-surface large-text:grid group-hover/act:reacts-hover group-active/act:reacts-press"
+        />
       </span>
     </button>
   )

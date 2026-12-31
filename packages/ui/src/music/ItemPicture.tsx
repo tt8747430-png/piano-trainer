@@ -19,6 +19,7 @@ export type ItemPictureOf =
       readonly icon: LucideIcon
       readonly picture?: TilePicture
       readonly paint: Paint
+      readonly pale?: boolean
     }
   | { readonly kind: 'word'; readonly text: string; readonly paint: Paint }
   | { readonly kind: 'sign'; readonly sign: string; readonly paint: Paint }
@@ -157,6 +158,7 @@ export function ItemPicture({
       icon={picture.icon}
       picture={picture.picture}
       paint={picture.paint}
+      pale={picture.pale}
       size={size}
       className={className}
     />

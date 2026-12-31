@@ -1,9 +1,8 @@
-import { Archive, FolderInput, Pencil, Play, Settings, Trash2 } from 'lucide-react'
 import type { TFunction } from 'i18next'
 import type { ShelvedPlaylist } from '@/entities/library'
 import { isPiece, type Entry } from '@/entities/piece'
 import { favouriteAction } from '@/features/manage-items'
-import type { RowAction } from '@piano/ui'
+import { ROW_ACTS, type RowAction } from '@piano/ui'
 import type { LibraryPage } from '../model/use-library-page'
 
 export function songActions(
@@ -14,24 +13,18 @@ export function songActions(
   const music = isPiece(entry)
   const actions: (RowAction | false)[] = [
     {
-      key: 'play',
+      ...ROW_ACTS.play,
       label: t('library.practise'),
-      icon: Play,
-      paint: 'yellow',
       onSelect: () => page.openSong(entry.id, 'play'),
     },
     music && {
-      key: 'edit',
+      ...ROW_ACTS.edit,
       label: t('library.editScore'),
-      icon: Pencil,
-      paint: 'sky',
       onSelect: () => page.openSong(entry.id, 'edit'),
     },
     page.may('moveOut') && {
-      key: 'move',
+      ...ROW_ACTS.move,
       label: t('library.addToPlaylist'),
-      icon: FolderInput,
-      paint: 'sky',
       onSelect: () => page.moveOne({ songs: [entry.id], playlists: [] }, page.titleOf(entry.id)),
     },
     favouriteAction({
@@ -39,17 +32,13 @@ export function songActions(
       onToggle: () => page.acts.toggleFavourite(entry.id),
     }),
     music && {
-      key: 'settings',
+      ...ROW_ACTS.settings,
       label: t('library.settings'),
-      icon: Settings,
-      paint: 'sand',
       onSelect: () => page.openSong(entry.id, 'settings'),
     },
     page.may('archiveSong') && {
-      key: 'archive',
+      ...ROW_ACTS.archive,
       label: t('library.archive'),
-      icon: Archive,
-      paint: 'lilac',
       group: 'away',
       onSelect: () => page.archive([entry.id]),
     },
@@ -65,35 +54,26 @@ export function playlistActions(
 ): RowAction[] {
   const actions: (RowAction | false)[] = [
     page.mayOnPlaylist('renamePlaylist', playlist) && {
-      key: 'edit',
+      ...ROW_ACTS.edit,
       group: 'look',
       label: t('playlist.edit'),
-      icon: Pencil,
-      paint: 'grass',
       onSelect: () => page.editPlaylist(playlist.id),
     },
     page.may('moveOut') && {
-      key: 'move',
+      ...ROW_ACTS.move,
       group: 'place',
       label: t('library.moveTo'),
-      icon: FolderInput,
-      paint: 'sky',
       onSelect: () => page.moveOne({ songs: [], playlists: [playlist.id] }, name),
     },
     page.mayOnPlaylist('archivePlaylist', playlist) && {
-      key: 'archive',
+      ...ROW_ACTS.archive,
       group: 'away',
       label: t('playlist.archive'),
-      icon: Archive,
-      paint: 'lilac',
       onSelect: () => page.acts.archivePlaylist(playlist),
     },
     page.mayOnPlaylist('deletePlaylist', playlist) && {
-      key: 'delete',
+      ...ROW_ACTS.delete,
       label: t('playlist.delete'),
-      icon: Trash2,
-      paint: 'red',
-      destructive: true,
       onSelect: () => page.deletePlaylist(playlist),
     },
   ]
