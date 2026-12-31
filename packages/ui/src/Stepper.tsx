@@ -29,7 +29,7 @@ const BUTTON =
 
 const VALUE = 'text-center text-base font-semibold tabular-nums'
 
-const WORDS = 'min-w-24 px-2 whitespace-nowrap large-text:min-w-0 large-text:flex-1'
+const WORDS = 'min-w-28 px-2 whitespace-nowrap large-text:min-w-0 large-text:flex-1'
 
 type StepperValue = string | number
 
