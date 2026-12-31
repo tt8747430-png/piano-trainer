@@ -69,6 +69,16 @@ describe('the practice machine in Wait mode', () => {
     const second = practiceReducer(first, { type: 'noteOn', midi: midi(62) })
     expect(practiceReducer(second, { type: 'advance', arrival: first.arrival })).toBe(second)
   })
+
+  it('lets go of a wrong key when the run is stopped', () => {
+    const wrong = play('C4@0 D4@1', [61])
+    expect(wrong.wrong).toBe(61)
+    expect(practiceReducer(wrong, { type: 'stop' })).toMatchObject({
+      wrong: null,
+      outcome: 'waiting',
+      slips: wrong.slips,
+    })
+  })
 })
 
 describe('the practice machine in Follow me', () => {

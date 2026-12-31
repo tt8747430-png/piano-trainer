@@ -322,7 +322,14 @@ export function practiceReducer(state: PracticeState, event: PracticeEvent): Pra
         ? { ...moveTo(state, bounds(state).first), playing: true, startedAt: bounds(state).first }
         : { ...state, playing: true, startedAt: state.beatGroup }
     case 'stop':
-      return state.playing ? { ...state, playing: false } : state
+      return state.playing
+        ? {
+            ...state,
+            playing: false,
+            wrong: null,
+            outcome: state.outcome === 'wrong' ? 'waiting' : state.outcome,
+          }
+        : state
     case 'end':
       if (!tapsRhythm(state.mode))
         return state.playing ? { ...moveTo(state, bounds(state).first), playing: false } : state
