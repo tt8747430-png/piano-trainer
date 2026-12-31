@@ -1,6 +1,14 @@
 import { useListFormat, useNoteName, type LocalText } from '@piano/ui/lib'
 import { Mic } from 'lucide-react'
-import { useId, useImperativeHandle, useReducer, useRef, useState, type Ref } from 'react'
+import {
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useReducer,
+  useRef,
+  useState,
+  type Ref,
+} from 'react'
 import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import type { LessonAnswer } from '@/entities/lesson'
@@ -46,6 +54,7 @@ export function QuestionBlock({
   const figure = useRef<HTMLElement>(null)
   const again = useRef<HTMLButtonElement>(null)
   const show = useRef<HTMLButtonElement>(null)
+  const outcome = useRef<HTMLDivElement>(null)
   const keys = questionKeys(state, answer)
   const count = chosenOf(state.chosen, answer)
   const choose = (key: Midi) => {
@@ -64,6 +73,9 @@ export function QuestionBlock({
     choose(key)
   }
   const choosing = state.stage === 'choosing'
+  useEffect(() => {
+    if (!choosing) outcome.current?.scrollIntoView({ block: 'nearest' })
+  }, [choosing, state.stage])
   useImperativeHandle(ref, () => {
     if (!figure.current) throw new Error('A question is asked before it is drawn')
     return { figure: figure.current, waiting: choosing || state.stage === 'wrong', play }
@@ -122,7 +134,10 @@ export function QuestionBlock({
         )}
         onKeyPress={state.stage === 'answer' ? undefined : choose}
       />
-      <div className="flex items-center gap-2 large-text:flex-wrap large-text:justify-end">
+      <div
+        ref={outcome}
+        className="flex scroll-mb-4 items-center gap-2 large-text:flex-wrap large-text:justify-end"
+      >
         <p
           role="status"
           data-stage={state.stage}

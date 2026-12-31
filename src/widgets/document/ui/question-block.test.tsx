@@ -72,3 +72,20 @@ it('prints no key names until it is answered', async () => {
   await page.getByRole('button', { name: 'Show answer' }).click()
   await expect.poll(printed).toContain('C5')
 })
+
+it('brings what it says about an answer into sight', async () => {
+  await render(
+    <div data-testid="lesson" style={{ height: 240, overflow: 'auto' }}>
+      {block(false)}
+      <div style={{ height: 600 }} />
+    </div>,
+  )
+  const lesson = page.getByTestId('lesson').element()
+  const key = page.getByRole('button', { name: /^C ?4/ }).element()
+  if (key instanceof HTMLElement) key.click()
+  const said = page.getByRole('status')
+  await expect.element(said).toHaveTextContent('Correct')
+  await expect
+    .poll(() => said.element().getBoundingClientRect().bottom)
+    .toBeLessThanOrEqual(lesson.getBoundingClientRect().bottom)
+})
