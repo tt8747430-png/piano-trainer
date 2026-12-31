@@ -436,7 +436,7 @@ export function PlayersPanel() {
   return (
     <>
       {list}
-      <Dialog phone="page" open={picking} onOpenChange={setPicking} title={t('instruments.new')}>
+      <Dialog open={picking} onOpenChange={setPicking} title={t('instruments.new')}>
         {pick}
       </Dialog>
     </>

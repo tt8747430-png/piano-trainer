@@ -214,12 +214,7 @@ export function LibrarySheet({
           {body}
         </Sheet>
       ) : (
-        <Dialog
-          phone="page"
-          open={open}
-          onOpenChange={onOpenChange}
-          title={t('chordPlayer.library')}
-        >
+        <Dialog open={open} onOpenChange={onOpenChange} title={t('chordPlayer.library')}>
           {body}
         </Dialog>
       )}

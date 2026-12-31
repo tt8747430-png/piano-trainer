@@ -74,7 +74,6 @@ function CreditsLayer() {
       onOpenChange={(next) => (next ? undefined : leave())}
       title={t('credits.title')}
       size="medium"
-      phone="page"
       submit={{
         label: t('credits.save'),
         reason: unchanged ? t('common:notYet.change') : undefined,

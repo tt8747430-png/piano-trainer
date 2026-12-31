@@ -206,7 +206,6 @@ function CommentLayer() {
       open
       onOpenChange={(next) => (next ? undefined : shut())}
       title={title}
-      phone="page"
       submit={{
         label: t('comments.save'),
         onSubmit: save,

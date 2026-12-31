@@ -39,7 +39,6 @@ export function RunControls({
         open={setupOpen}
         onOpenChange={onSetupOpen}
         title={t('setup')}
-        dismiss="close"
         footer={
           laptop ? null : (
             <PlayButton className="w-full" playing={false} onPlay={onStart} size="large">

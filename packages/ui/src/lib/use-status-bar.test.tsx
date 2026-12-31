@@ -2,7 +2,7 @@ import '@/styles/index.css'
 import { expect, test } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { PlayerBar } from '../music/PlayerBar'
-import { PhonePage } from '../PhonePage'
+import { Dialog, DialogContent, DialogTitle } from '../primitives/dialog'
 import { STATUS_BAR_HOOK } from './dom-hooks'
 
 const ground = () => STATUS_BAR_HOOK.read(document.documentElement)
@@ -11,9 +11,11 @@ function Player({ viewOpen }: { viewOpen: boolean }) {
   return (
     <>
       <PlayerBar label="Song" form="phone" />
-      <PhonePage open={viewOpen} title="View" onBack={() => undefined}>
-        Layout
-      </PhonePage>
+      <Dialog open={viewOpen}>
+        <DialogContent fillsScreen>
+          <DialogTitle>History</DialogTitle>
+        </DialogContent>
+      </Dialog>
     </>
   )
 }

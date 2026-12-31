@@ -101,7 +101,7 @@ export function SongMenu({
           <p className="-mt-1 px-3 text-center text-sm text-muted-foreground">{saveState}</p>
         ) : null}
         {modes && (modes.onEdit || modes.mode === 'edit') ? (
-          <div className="px-1 pb-1">
+          <div className="pb-1">
             <ModeChoice
               mode={modes.mode}
               waiting={modes.waiting}
@@ -157,14 +157,22 @@ export function SongMenu({
           ))}
       </Sheet>
       <Dialog
-        phone="page"
         open={page !== null}
         onOpenChange={(next) => {
           if (next) return
-          if (pressed === null) return menu?.onPlace(null)
-          setPressed(null)
-          setOpen(true)
+          if (pressed === null) menu?.onPlace(null)
+          else setPressed(null)
         }}
+        back={
+          pressed === null
+            ? undefined
+            : {
+                onClick: () => {
+                  setPressed(null)
+                  setOpen(true)
+                },
+              }
+        }
         title={shown ? shown.label : t('songs:export.title')}
       >
         {shown ? shown.page : null}

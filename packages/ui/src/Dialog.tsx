@@ -8,7 +8,6 @@ import { useHeldWhile } from './lib/use-held-while'
 import { Button, type ButtonIcon } from './Button'
 import { firstField } from './first-field'
 import { Ground } from './Ground'
-import { PhonePage } from './PhonePage'
 import { Dialog as Modal, DialogClose, DialogContent, DialogTitle } from './primitives/dialog'
 import { StatusMessage } from './StatusMessage'
 import { Sheet } from './Sheet'
@@ -31,7 +30,7 @@ interface DialogSubmit {
   readonly error?: string | null | undefined
 }
 
-type DialogProps = {
+interface DialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
@@ -39,14 +38,9 @@ type DialogProps = {
   back?: { readonly label?: string; readonly onClick: () => void } | undefined
   dismiss?: 'cancel' | 'close' | 'done'
   submit?: DialogSubmit | undefined
+  nav?: { readonly label: string; readonly content: ReactNode }
   children: ReactNode
-} & (
-  | {
-      phone?: 'sheet'
-      nav?: { readonly label: string; readonly content: ReactNode }
-    }
-  | { phone: 'page'; nav?: undefined }
-)
+}
 
 function useSubmitForm(submit: DialogSubmit | undefined) {
   const id = useId()
@@ -92,7 +86,6 @@ export function Dialog({
   onOpenChange,
   title,
   size = 'small',
-  phone = 'sheet',
   back,
   dismiss,
   submit,
@@ -112,19 +105,6 @@ export function Dialog({
   const cancels = submit !== undefined && (dismiss ?? 'cancel') === 'cancel'
   const footCloses = cancels || dismiss === 'done'
   const phoneFocus = submit ? () => form.field() ?? true : undefined
-  if (!laptop && phone === 'page')
-    return (
-      <PhonePage
-        open={open}
-        title={title}
-        onBack={back?.onClick ?? (() => change(false))}
-        initialFocus={phoneFocus}
-      >
-        {form.wrap(children)}
-        {form.problem}
-        {form.button('w-full')}
-      </PhonePage>
-    )
   if (!laptop)
     return (
       <Sheet

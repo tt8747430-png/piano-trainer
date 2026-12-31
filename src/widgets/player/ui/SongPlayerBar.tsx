@@ -258,7 +258,7 @@ export function SongPlayerBar({
         </PlayerBar>
         {transposing}
         {midi}
-        <Dialog phone="page" {...pop('view')} title={t('rail.view')}>
+        <Dialog {...pop('view')} title={t('rail.view')}>
           {view}
         </Dialog>
         <Sheet

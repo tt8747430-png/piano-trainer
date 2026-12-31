@@ -153,7 +153,6 @@ export function Dialogs() {
               {opener(set)}
               <Dialog
                 size="tall"
-                phone="page"
                 dismiss="close"
                 open={open}
                 onOpenChange={set}

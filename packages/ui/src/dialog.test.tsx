@@ -103,7 +103,7 @@ describe('without a field to fill in', () => {
     ],
     [
       'a page on the phone',
-      <Dialog open onOpenChange={nothing} title="Shortcuts" phone="page" children="Space" />,
+      <Dialog open onOpenChange={nothing} title="Shortcuts" children="Space" />,
     ],
   ])('gives the focus to %s itself, not to its Close', async (_, dialog) => {
     await render(dialog)
@@ -121,7 +121,6 @@ function MountedOpen() {
           open
           onOpenChange={setOpen}
           title="New comment"
-          phone="page"
           submit={{ label: 'Save', onSubmit: () => setOpen(false) }}
         >
           <Name />

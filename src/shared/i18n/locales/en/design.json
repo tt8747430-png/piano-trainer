@@ -414,7 +414,7 @@
     "fromList": "From a list of values",
     "inWords": "Its value in words",
     "typed": "Its value typed, with the unit",
-    "tallPage": "A full page on a phone",
+    "tallPage": "One fixed height, for pages that change inside",
     "sideColumn": "With a side column",
     "backAndError": "Back and an error",
     "withUndo": "With Undo",
