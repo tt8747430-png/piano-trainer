@@ -32,7 +32,7 @@ export function JamCard({
     <section
       aria-label={t('jam.nextChord')}
       aria-live="polite"
-      className="flex h-58 large-text:h-auto large-text:min-h-58 flex-col items-center justify-center gap-2 card px-4 py-6 text-center landscape-phone:h-30 low-phone:h-26 landscape-phone:gap-0 landscape-phone:py-0.5 lg:h-75 short-window:h-44 short-window:gap-1 short-window:py-3"
+      className="flex h-58 large-text:h-auto large-text:min-h-58 flex-col items-center justify-center gap-2 card px-4 py-6 text-center landscape-phone:h-34 low-phone:h-30 landscape-phone:gap-0 landscape-phone:py-0.5 lg:h-75 short-window:h-44 short-window:gap-1 short-window:py-3"
     >
       <span className="section-label">{ready ? t('jam.ready') : t('jam.when')}</span>
       {ready ? (
