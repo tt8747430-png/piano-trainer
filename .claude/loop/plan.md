@@ -328,7 +328,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [dorico-carry] TRY FIRST: an accidental or articulation pressed while writing changes the older note after the caret; articulation refused at the end
 - [ ] [dorico-tie] tying drops the second note's articulations and word
 - [ ] [dorico-15] the 15 worth building, in order, then the rest of the list: ../piano-data/example-data/research/dorico/piano-trainer-comparison/DORICO_6_2_FUNCTIONS.md (read the manual's pages first where a chapter was judged by headings)
-- [ ] [chord-options-icon] the chord player's options button is a speaker too: one icon per meaning with the song player
 - [ ] [audit-h1] P3: the Player's Versions h2 comes before the page's h1
 - [ ] [audit-launch] P3: the launch mark fades for 200 ms under reduced motion (index.html)
 - [ ] [audit-songs-dom] P3: laptop /songs builds 3,952 nodes, a 555 ms task in the dev build: measure in a real build

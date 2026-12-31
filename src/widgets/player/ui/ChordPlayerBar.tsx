@@ -1,5 +1,5 @@
 import { PlayerBar, type TransportPlayback } from '@piano/ui/music'
-import { Cable, Undo2, Volume2, ChevronDown } from 'lucide-react'
+import { Cable, Undo2, Gauge, ChevronDown } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Style, StyleBook } from '@/entities/pattern'
@@ -117,7 +117,7 @@ export function ChordPlayerBar({
               {...pop('options')}
               title={t('common:playbackOptions')}
               button={
-                <Button icon={Volume2} label={t('common:playbackOptions')} aria-haspopup="dialog" />
+                <Button icon={Gauge} label={t('common:playbackOptions')} aria-haspopup="dialog" />
               }
             >
               <div className="flex flex-col gap-6">
@@ -192,7 +192,7 @@ export function ChordPlayerBar({
         playback: transport,
         options: (
           <Button
-            icon={Volume2}
+            icon={Gauge}
             label={t('common:playbackOptions')}
             aria-haspopup="dialog"
             aria-expanded={page === 'repeats'}
