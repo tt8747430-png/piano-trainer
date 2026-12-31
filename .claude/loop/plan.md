@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: The owner's big ask of 2026-12-30, 23:02 (verbatim below)
-- Reached: asks-c29 done; next asks-c42, the made names say what they mean
+- Reached: asks-c42 done; next asks-c43, one lesson editor and one course editor
 - Checklist: Recover, space, polish the whole app
-- Steps: Recover every forgotten ask (87%); Fix the spacing everywhere (50%); Make components consistent (0%); Check interactions and motion (0%); Reduce and correct the colours (0%); Settle type, hierarchy and words (0%); Critique and audit again (0%); Show the results, then loop on (0%)
+- Steps: Recover every forgotten ask (88%); Fix the spacing everywhere (50%); Make components consistent (0%); Check interactions and motion (0%); Reduce and correct the colours (0%); Settle type, hierarchy and words (0%); Critique and audit again (0%); Show the results, then loop on (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -320,7 +320,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [palette-cues] Suggest cues, longer and shorter lengths, a run of numbered bars (31 Dec)
 - [ ] [asks-c32] Fingering of lone bass notes and more rules (26 Dec 01:08)
 - [ ] [asks-c34] The two long stops while a score plays (18 Dec 00:13)
-- [ ] [asks-c43] The personal/own names: one lesson and course editor with a source (18 Dec 12:22)
 - [ ] [asks-c45] Files that only pass something on (19 Dec 09:58)
 - [ ] [asks-c39] Blank-staff and text frames in Layout, more text styles (18 Dec 01:09, 21:31)
 - [ ] [asks-c-seen] Seen beside them: count-in in the middle of the score, one left edge in the action search, the editor toolbar's empty half

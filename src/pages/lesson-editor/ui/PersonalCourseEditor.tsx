@@ -3,7 +3,6 @@ import {
   Choice,
   Group,
   Row,
-  ScreenHeader,
   type AddGroup,
   type ReorderableRow,
   type EditAction,
@@ -22,6 +21,7 @@ import type { Course, CourseEditing } from '@/entities/course'
 import { useFixedT, localText } from '@/shared/i18n'
 import { useRestingSave } from '@/shared/lib'
 import { CourseParts } from './CourseParts'
+import { SavedAtOnceScreen } from './SavedAtOnceScreen'
 import { ShelfRow } from './ShelfRow'
 
 const levelLessons = (locale: Locale) =>
@@ -175,23 +175,14 @@ export function PersonalCourseEditor({
     })
     return true
   }
-  const done: EditAction = {
-    editing: true,
-    onEdit: () => undefined,
-    onDone: () => {
-      saving.flush()
-      edit?.onDone()
-    },
-  }
   return (
-    <div className="flex w-full flex-col gap-4 pb-8">
-      <ScreenHeader
-        title={localText(course.title, locale)}
-        back={back}
-        titleStyle="on-page"
-        edit={done}
-      />
-      <div className="mx-auto w-full max-w-3xl">
+    <SavedAtOnceScreen
+      title={localText(course.title, locale)}
+      back={back}
+      edit={edit}
+      flush={saving.flush}
+    >
+      <div className="mx-auto w-full max-w-3xl lg:mt-4">
         <CourseParts
           locale={locale}
           title={value.title}
@@ -217,6 +208,6 @@ export function PersonalCourseEditor({
           </Group>
         </CourseParts>
       </div>
-    </div>
+    </SavedAtOnceScreen>
   )
 }

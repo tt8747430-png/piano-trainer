@@ -1,4 +1,4 @@
-import { ScreenHeader, type WayBack } from '@piano/ui'
+import type { WayBack } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
 import type { EditAction } from '@piano/ui'
 import { useNavigate } from '@tanstack/react-router'
@@ -9,6 +9,7 @@ import { useLessonDraft } from '@/features/edit-score'
 import { localText } from '@/shared/i18n'
 import { useRestingSave } from '@/shared/lib'
 import { DraftScreen, inBothLanguages, LessonTextEditor, OpenScore } from '@/widgets/document'
+import { SavedAtOnceScreen } from './SavedAtOnceScreen'
 
 type LessonSource =
   | { readonly kind: 'draft'; readonly id: string; readonly course?: string }
@@ -40,24 +41,15 @@ function PersonalLessonEditor({
   const saving = useRestingSave((next: Lesson) =>
     editing.save({ ...inBothLanguages(next, locale), id: lesson.id }),
   )
-  const done: EditAction = {
-    editing: true,
-    onEdit: () => undefined,
-    onDone: () => {
-      saving.flush()
-      edit?.onDone()
-    },
-  }
   return (
-    <div className="flex w-full flex-col pb-8 max-lg:gap-4">
-      <ScreenHeader
-        title={localText(lesson.title, locale)}
-        back={back}
-        titleStyle="on-page"
-        edit={done}
-      />
+    <SavedAtOnceScreen
+      title={localText(lesson.title, locale)}
+      back={back}
+      edit={edit}
+      flush={saving.flush}
+    >
       <LessonTextEditor locale={locale} initial={initial} onChange={saving.save} />
-    </div>
+    </SavedAtOnceScreen>
   )
 }
 

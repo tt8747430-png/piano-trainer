@@ -73,7 +73,7 @@ function SongRows({ label, entries, actionsOf }: SongsShown) {
   return (
     <Group list title={t('playlist.songCount', { count: entries.length })}>
       {entries.map((entry, index) => {
-        if (entry.kind === 'own') return <OwnSongRow key={`own-${index}`} song={entry.song} />
+        if (entry.kind === 'own') return <SharedSongRow key={`own-${index}`} song={entry.song} />
         const piece = repertoire.entry(entry.id)
         return piece ? (
           <SongRow key={`${entry.id}-${index}`} entry={piece} actions={actionsOf(piece)} />
@@ -83,7 +83,7 @@ function SongRows({ label, entries, actionsOf }: SongsShown) {
   )
 }
 
-function OwnSongRow({ song }: { song: SharedSong }) {
+function SharedSongRow({ song }: { song: SharedSong }) {
   const navigate = useNavigate()
   const piece = pieceOfShared(song)
   const { face } = useEntryFace(piece)
