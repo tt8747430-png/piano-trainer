@@ -1,5 +1,5 @@
 import { PlayerBar } from '@piano/ui/music'
-import { Cable, ChevronDown, Clock, Volume2 } from 'lucide-react'
+import { Cable, ChevronDown, Clock, Gauge } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -13,6 +13,7 @@ import { setScoreView } from '@/features/preferences'
 import { formatDecimal, SONG_RANGES, useKeyName, useLocale } from '@piano/ui/lib'
 import { Button, Dialog, Group, Sheet, ViewIcon } from '@piano/ui'
 import {
+  chosenOf,
   playWord,
   speedShown,
   type PlayerBarChoice,
@@ -84,6 +85,9 @@ export function SongPlayerBar({
   const shownSpeed = speedShown(playback.speed)
   const ownSpeed = shownSpeed === 1
   const speed = `${formatDecimal(useLocale(), shownSpeed)}×`
+  const practised = practice.find((choice) => choice.key === 'mode')
+  const practiceMode = practised && chosenOf(practised)?.label
+  const optionsSet = phone || !practiceMode ? speed : `${practiceMode} · ${speed}`
   const pop = (which: Popped) => ({
     open: popped === which,
     onOpenChange: (open: boolean) => onPopped(open ? which : null),
@@ -100,16 +104,25 @@ export function SongPlayerBar({
       {...pop('options')}
       title={t('common:playbackOptions')}
       button={
-        ownSpeed ? (
-          <Button icon={Volume2} label={t('common:playbackOptions')} aria-haspopup="dialog" />
+        phone && ownSpeed ? (
+          <Button icon={Gauge} label={t('common:playbackOptions')} aria-haspopup="dialog" />
         ) : (
           <Button
-            label={t('common:pickedValue', { value: speed, label: t('common:playbackOptions') })}
+            label={t('common:pickedValue', {
+              value: optionsSet,
+              label: t('common:playbackOptions'),
+            })}
             title={t('common:playbackOptions')}
             aria-haspopup="dialog"
           >
-            {phone ? null : <Volume2 aria-hidden />}
-            <span className="tabular-nums">{speed}</span>
+            {phone ? null : <Gauge aria-hidden />}
+            <span className="tabular-nums">
+              {phone || !practiceMode ? null : (
+                <span className="@max-6xl/bar:hidden">{`${practiceMode} · `}</span>
+              )}
+              {speed}
+            </span>
+            {phone ? null : <ChevronDown aria-hidden className="size-4 @max-6xl/bar:hidden" />}
           </Button>
         )
       }

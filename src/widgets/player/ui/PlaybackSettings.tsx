@@ -1,5 +1,6 @@
 import { MusicPicker } from '@piano/ui/music'
 import { Volume2 } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   FINAL_GAP,
@@ -310,6 +311,7 @@ export function PlaybackSettings({
   const { t } = useTranslation(['player', 'common'])
   const locale = useLocale()
   const { master } = useSettings(selectSound)
+  const [details, setDetails] = useState(practice.length === 0)
   const notesOff = useAllNotesOff(() => {
     if (playback.playing) playback.onPlay()
   })
@@ -329,6 +331,11 @@ export function PlaybackSettings({
           />
         ) : null}
         <CountInRow />
+      </Group>
+      <Group
+        title={t('playerBar.scorePlayback')}
+        fold={{ open: details, toggle: () => setDetails(!details) }}
+      >
         <FeelRows />
         <BalanceRow />
         <RepeatsRow />

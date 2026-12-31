@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [crit-F3] P1: Practise opens the Player in Listen; Mode, Hands, Speed hidden behind a speaker icon
 - [x] [crit-F2] P1: Songs with generated block chords say As written; link the two minuets; check every song with a pattern
 - [x] [crit-F16] P3: level bars drawn at zero
 - [x] [crit-F1] P1: Next lesson marks a lesson learned though skipped, and is the loudest button from the start

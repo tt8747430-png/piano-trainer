@@ -319,7 +319,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [crit-F3] P1: Practise opens the Player in Listen; Mode, Hands, Speed hidden behind a speaker icon
 - [ ] [crit-F4] P2: speaker icon means both Playback options and Audio in the Player
 - [ ] [crit-F5] P2: progression page: chord-tone and function colours clash (green 5th over green V)
 - [ ] [crit-F6] P2: course covers: orange means Advanced on Learn, Technique on Courses
