@@ -1,7 +1,7 @@
-import { TICKS_PER_BEAT, type Tick } from '@piano/music'
+import { TICKS_PER_BEAT, voiceOf, type NoteVoice, type Tick } from '@piano/music'
 import { copyNotes, pasteNotes } from './clip'
-import { type Draft, type NoteLayer } from '@/entities/piece'
-import { notesOf, withNotes } from './notes'
+import { type Draft, type DraftNote, type NoteLayer } from '@/entities/piece'
+import { doublesJoined, notesOf, withNotes } from './notes'
 import type { TickSpan } from './state'
 
 export const GRID_STEPS = [
@@ -46,21 +46,30 @@ export function movedByGrid(
 export function requantized(draft: Draft, layer: NoteLayer, span: TickSpan, step: Tick): Draft {
   const snap = (tick: Tick) => Math.round(tick / step) * step
   const notes = notesOf(draft, layer)
-  const seen = new Set<string>()
-  let changed = false
-  const next = notes.flatMap((n) => {
-    if (n.startTick < span.from || n.startTick >= span.to) return [n]
-    const startTick = snap(n.startTick)
-    const end = Math.max(snap(n.startTick + n.durationTicks), startTick + step)
-    const key = `${n.midi} ${startTick} ${n.voice ?? 1}`
-    if (seen.has(key)) {
-      changed = true
-      return []
-    }
-    seen.add(key)
-    if (startTick === n.startTick && end - startTick === n.durationTicks) return [n]
-    changed = true
-    return [{ ...n, startTick, durationTicks: end - startTick }]
+  const chosen = (n: DraftNote) => n.startTick >= span.from && n.startTick < span.to
+  const chords = new Map<string, { voice: NoteVoice; at: Tick; end: Tick; fixed: boolean }>()
+  const chordKey = (n: DraftNote, at: Tick) => `${voiceOf(n)} ${at}`
+  for (const n of notes) {
+    const own = n.startTick + n.durationTicks
+    const at = chosen(n) ? snap(n.startTick) : n.startTick
+    const end = chosen(n) ? Math.max(snap(own), at + step) : own
+    const chord = chords.get(chordKey(n, at))
+    if (!chord) chords.set(chordKey(n, at), { voice: voiceOf(n), at, end, fixed: !chosen(n) })
+    else if (!chosen(n)) Object.assign(chord, { end, fixed: true })
+    else if (!chord.fixed) chord.end = Math.max(chord.end, end)
+  }
+  const inOrder = [...chords.values()].toSorted((a, b) => a.voice - b.voice || a.at - b.at)
+  inOrder.forEach((chord, i) => {
+    const after = inOrder[i + 1]
+    if (after?.voice === chord.voice) chord.end = Math.min(chord.end, after.at)
   })
-  return changed ? withNotes(draft, layer, next) : draft
+  const snapped = notes.map((n) => {
+    if (!chosen(n)) return n
+    const startTick = snap(n.startTick)
+    const end = chords.get(chordKey(n, startTick))?.end ?? startTick + step
+    return startTick === n.startTick && end - startTick === n.durationTicks
+      ? n
+      : { ...n, startTick, durationTicks: end - startTick }
+  })
+  return withNotes(draft, layer, doublesJoined(snapped))
 }
