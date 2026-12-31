@@ -66,7 +66,7 @@ export function ChordLearning({
                 className="grid size-3 place-items-center rounded-full ring-2 ring-success ring-inset"
               >
                 {i < shown ? (
-                  <span className="size-3 rounded-full bg-success animate-in duration-move ease-out zoom-in-95 motion-reduce:animate-none" />
+                  <span className="size-3 rounded-full bg-success animate-in duration-move ease-out zoom-in-95" />
                 ) : null}
               </span>
             ))}

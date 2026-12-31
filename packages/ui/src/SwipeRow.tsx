@@ -260,7 +260,7 @@ function TrayButton({
     >
       <span
         className={cn(
-          'transition-[scale] duration-quick ease-out motion-reduce:transition-none',
+          'transition-[scale] duration-quick ease-out',
           armed ? 'scale-[1.14]' : 'scale-100',
         )}
       >

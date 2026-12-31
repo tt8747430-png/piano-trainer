@@ -1,8 +1,7 @@
 import { ChevronDown, ChevronRight, ChevronUp } from 'lucide-react'
 import { cn } from './lib/cn'
 
-const FOLDS =
-  'size-4.5 transition-transform duration-quick ease-out in-aria-expanded:rotate-180 motion-reduce:transition-none'
+const FOLDS = 'size-4.5 transition-transform duration-quick ease-out in-aria-expanded:rotate-180'
 
 const OPENS = {
   page: {

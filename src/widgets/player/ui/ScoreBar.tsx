@@ -19,7 +19,7 @@ export function ScoreBar({
       {...AREA_HOOK.on('bar')}
       data-hidden={bar ? undefined : true}
       inert={!bar}
-      className="score-bar min-w-0 transition-[opacity,translate] duration-quick ease-out data-hidden:-translate-y-2 data-hidden:opacity-0 motion-reduce:transition-none"
+      className="score-bar min-w-0 transition-[opacity,translate] duration-quick ease-out data-hidden:-translate-y-2 data-hidden:opacity-0"
     >
       <ButtonPlaceContext value="score-bar">
         <div {...AREA_HOOK.on('lead')} className={GROUP}>

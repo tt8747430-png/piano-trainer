@@ -17,7 +17,7 @@ export function ScoreMarks({ marks }: { marks: readonly ScoreMark[] }) {
       aria-hidden
       {...SLOT_HOOK.on(SLOT[kind])}
       className={cn(
-        'pointer-events-none absolute transition-[left,width] duration-quick ease-out motion-reduce:transition-none',
+        'pointer-events-none absolute transition-[left,width] duration-quick ease-out',
         MARK_CLASS[kind],
       )}
       style={{ ...box }}

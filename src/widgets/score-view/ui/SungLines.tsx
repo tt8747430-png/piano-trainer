@@ -8,11 +8,11 @@ function Wait({ progress }: { progress: number }) {
     <div data-slot="wait" aria-hidden className="flex h-7 items-center justify-center">
       <div className="relative h-1 w-16 rounded-full bg-muted">
         <div
-          className="absolute inset-0 origin-left rounded-control bg-foreground transition-transform duration-quick ease-out motion-reduce:transition-none"
+          className="absolute inset-0 origin-left rounded-control bg-foreground transition-transform duration-quick ease-out"
           style={{ transform: `scaleX(${progress})` }}
         />
         <div
-          className="absolute inset-0 transition-transform duration-quick ease-out motion-reduce:transition-none"
+          className="absolute inset-0 transition-transform duration-quick ease-out"
           style={{ transform: `translateX(${progress * 100}%)` }}
         >
           <span className="absolute top-1/2 left-0 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground" />

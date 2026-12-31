@@ -48,7 +48,7 @@ export function BeatSquares({
               <span
                 aria-hidden
                 className={cn(
-                  'h-full w-full origin-bottom bg-play transition-transform duration-quick ease-out motion-reduce:transition-none',
+                  'h-full w-full origin-bottom bg-play transition-transform duration-quick ease-out',
                   HEIGHT[level],
                 )}
               />

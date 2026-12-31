@@ -862,11 +862,6 @@
     opacity: 0;
     translate: 0 40%;
   }
-  @media (prefers-reduced-motion: reduce) {
-    [data-slot='app-nav'] {
-      transition: none;
-    }
-  }
 }
 @utility pb-sheet-keyboard {
   padding-bottom: var(--drawer-keyboard-inset, 0px);

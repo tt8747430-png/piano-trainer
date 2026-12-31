@@ -110,13 +110,13 @@ export function ChordDiagramStrip({
             aria-current={now || undefined}
             onClick={() => onGo(event.at)}
             className={cn(
-              'flex shrink-0 basis-1/2 snap-start snap-always flex-col items-center gap-2 rounded-control py-1 transition-colors duration-move ease-out motion-reduce:transition-none lg:gap-3',
+              'flex shrink-0 basis-1/2 snap-start snap-always flex-col items-center gap-2 rounded-control py-1 transition-colors duration-move ease-out lg:gap-3',
               !now && 'text-muted-foreground',
             )}
           >
             <span
               className={cn(
-                'block w-[min(9.625rem,calc(100%-2*var(--gutter)))] transition-opacity duration-move ease-out motion-reduce:transition-none lg:w-[min(19rem,calc(100%-2*var(--gutter)))]',
+                'block w-[min(9.625rem,calc(100%-2*var(--gutter)))] transition-opacity duration-move ease-out lg:w-[min(19rem,calc(100%-2*var(--gutter)))]',
                 !now && 'opacity-60',
               )}
             >

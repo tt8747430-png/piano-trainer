@@ -84,7 +84,7 @@ export function PickerCell({
           named
             ? 'grid-cols-[3rem_minmax(0,1fr)] justify-items-start gap-2 ps-2 pe-3 text-foreground'
             : 'justify-items-center px-1 text-foreground/75',
-          'grid min-h-13 items-center rounded-inner bg-card reacts focus-visible:-outline-offset-3 aria-pressed:chosen-look aria-disabled:not-aria-pressed:bg-transparent aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40 motion-reduce:transition-none',
+          'grid min-h-13 items-center rounded-inner bg-card reacts focus-visible:-outline-offset-3 aria-pressed:chosen-look aria-disabled:not-aria-pressed:bg-transparent aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40',
         )}
       >
         {children}

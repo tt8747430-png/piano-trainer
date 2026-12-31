@@ -7,7 +7,7 @@ import { AREA_HOOK, type ScreenArea } from '@piano/ui'
 type PlayerAreaName = Extract<ScreenArea, 'keys' | 'sheet' | 'status' | 'dock' | 'transport'>
 
 const ASIDE =
-  'transition-[opacity,translate] duration-quick ease-out data-hidden:translate-y-2 data-hidden:opacity-0 motion-reduce:transition-none'
+  'transition-[opacity,translate] duration-quick ease-out data-hidden:translate-y-2 data-hidden:opacity-0'
 
 export function PlayerArea({
   area,
