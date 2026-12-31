@@ -89,6 +89,10 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
           })
         }
       : undefined
+  const name = exercise.fields.hanon
+    ? t('exercise.hanon.name', { number: choice.hanon })
+    : localText(exercise.name, locale)
+  const title = t('exercise.title', { name, of })
   const place = exercise.options.oneKey
     ? null
     : { unit: 'key' as const, name: of, at: keyPlace(choice.root, firstKey, search.order), of: 12 }
@@ -101,12 +105,8 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
   return (
     <RunLayout
       tile={PAGE_TILES.exercises}
-      title={t('exercise.title', {
-        name: exercise.fields.hanon
-          ? t('exercise.hanon.name', { number: choice.hanon })
-          : localText(exercise.name, locale),
-        of,
-      })}
+      title={title}
+      heading={place ? name : title}
       onClose={close}
       view={view}
       player={player}

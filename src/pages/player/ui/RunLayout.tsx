@@ -40,6 +40,7 @@ const SHOWN = 8
 export function RunLayout({
   tile,
   title,
+  heading = title,
   onClose,
   view,
   player,
@@ -54,6 +55,7 @@ export function RunLayout({
 }: {
   tile: Tile
   title: string
+  heading?: string
   onClose: () => void
   view: PracticeView
   player: PracticePlayer
@@ -162,7 +164,7 @@ export function RunLayout({
   return (
     <div className={cn('flex flex-col', music ? 'h-screen-free' : 'min-h-screen-free')}>
       <ScreenHeader
-        title={title}
+        title={heading}
         back={{ close: true, onClick: onClose }}
         settings={
           <div className="flex items-center gap-2">
