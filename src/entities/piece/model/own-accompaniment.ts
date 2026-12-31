@@ -1,4 +1,5 @@
 import { sameValue } from '@/shared/lib'
+import { hasFlows } from './flows'
 import type { PieceMusic } from './music'
 import { writtenOriginal } from './selectors'
 import type { ChartPiece } from './types'
@@ -19,11 +20,8 @@ const PLAYED = [
   'pedal',
 ] as const satisfies readonly (keyof PieceMusic)[]
 
-const hasMovements = ({ flow }: Pick<PieceMusic, 'flow'>): boolean =>
-  flow !== undefined && flow.before.length + flow.after.length > 0
-
 export function withOwnAccompaniment(original: ChartPiece, music: PieceMusic): PieceMusic {
-  if (hasMovements(original) || hasMovements(music)) return music
+  if (hasFlows(original) || hasFlows(music)) return music
   const written = writtenOriginal(original)
   if (!PLAYED.every((field) => sameValue(written[field], music[field]))) return music
   const { staves, leadSheet, pianoAt, hands, ossia, handSpans, ossiaSpans, pedal } = original

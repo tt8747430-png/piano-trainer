@@ -99,33 +99,41 @@ function retitled(entry: ChartPiece, title: string | undefined): ChartPiece {
   return { ...untranslated, title }
 }
 
+type Music = Omit<PieceMusic, 'title'>
+type OptionalMusic = {
+  [Field in keyof Music]-?: undefined extends Music[Field] ? Field : never
+}[keyof Music]
+
+const NO_OPTIONAL_MUSIC = {
+  timeSymbol: undefined,
+  timeHidden: undefined,
+  grouping: undefined,
+  tempoUnit: undefined,
+  tempoText: undefined,
+  tempoTo: undefined,
+  staves: undefined,
+  leadSheet: undefined,
+  pianoAt: undefined,
+  hands: undefined,
+  ossia: undefined,
+  handSpans: undefined,
+  ossiaSpans: undefined,
+  lyrics: undefined,
+  lyricsOn: undefined,
+  words: undefined,
+  pedal: undefined,
+  header: undefined,
+  notation: undefined,
+  playback: undefined,
+  players: undefined,
+  groups: undefined,
+  layouts: undefined,
+  styles: undefined,
+  flow: undefined,
+} as const satisfies Record<OptionalMusic, undefined>
+
 export const withMusic = (piece: ChartPiece, { title, ...music }: PieceMusic): ChartPiece =>
-  retitled(
-    {
-      ...piece,
-      ...music,
-      grouping: music.grouping,
-      staves: music.staves,
-      leadSheet: music.leadSheet,
-      pianoAt: music.pianoAt,
-      hands: music.hands,
-      ossia: music.ossia,
-      handSpans: music.handSpans,
-      ossiaSpans: music.ossiaSpans,
-      lyrics: music.lyrics,
-      lyricsOn: music.lyricsOn,
-      words: music.words,
-      pedal: music.pedal,
-      header: music.header,
-      notation: music.notation,
-      players: music.players,
-      groups: music.groups,
-      layouts: music.layouts,
-      styles: music.styles,
-      flow: music.flow,
-    },
-    title,
-  )
+  retitled({ ...piece, ...NO_OPTIONAL_MUSIC, ...music }, title)
 
 export const pieceInVersion = (piece: Piece, music: PieceMusic | undefined): Piece =>
   music && !isDegreePiece(piece) ? withMusic(piece, music) : piece
