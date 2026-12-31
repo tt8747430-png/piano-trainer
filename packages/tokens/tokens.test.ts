@@ -29,7 +29,7 @@ const WRITTEN = Object.values(
 const SOURCES = WRITTEN.replace(/^\s*--color-[\w-]+: var\(--[\w-]+\);$/gm, '')
 
 const SET_BY_BASE_UI = /^--(anchor|available|drawer|nested|toast|transform)-/
-const SET_BY_TAILWIND = /^--(container|tw)-|^--spacing$/
+const SET_BY_TAILWIND = /^--(container|tw)-|^--(spacing|leading-tight)$/
 
 const found = (css: string, pattern: RegExp) =>
   Array.from(css.matchAll(pattern), ([, name]) => name ?? '')

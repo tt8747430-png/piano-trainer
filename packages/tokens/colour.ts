@@ -10,7 +10,12 @@ const THEMES = {
   day,
   night: { ...day, ...tokens.night },
   highContrastDay: { ...day, ...tokens.contrast.day },
-  highContrastNight: { ...day, ...tokens.night, ...tokens.contrast.night },
+  highContrastNight: {
+    ...day,
+    ...tokens.night,
+    ...tokens.contrast.day,
+    ...tokens.contrast.night,
+  },
 } as const satisfies Record<string, Values>
 export type ThemeName = keyof typeof THEMES
 
