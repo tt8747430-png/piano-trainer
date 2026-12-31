@@ -136,6 +136,19 @@ function letterBox({ element }: Placed, space: number) {
   return { ...box, left: box.left - half, right: box.right - half }
 }
 
+function keepDynamicsApart(band: readonly Placed[], space: number) {
+  let reach = -Infinity
+  for (const mark of band.toSorted((a, b) => a.left - b.left)) {
+    const box = letterBox(mark, space)
+    if (!box) continue
+    const text = mark.element.querySelector('text')
+    const short = reach + DYNAMIC_TO_HAIRPIN_SPACES * space - box.left
+    const along = text && short > 0 ? Math.round(short) : 0
+    if (text && along > 0) text.setAttribute('x', String(Number(text.getAttribute('x')) + along))
+    reach = Math.max(reach, box.right + along)
+  }
+}
+
 function closeBrackets(svg: SVGSVGElement) {
   for (const letter of svg.querySelectorAll('g.dynam tspan[letter-spacing]')) {
     const text = letter.closest('text')?.textContent.replace(/\s+/g, '') ?? ''
@@ -213,6 +226,7 @@ export function alignDynamicsLines(svg: SVGSVGElement) {
     })
     const beams = [...system.querySelectorAll('g.beam')]
     for (const band of bands.values()) {
+      keepDynamicsApart(band, space)
       const sunk = band.map((mark) => sinkUnderBeams(mark, beams, space))
       const shifts = dynamicsLineShifts(
         band.map((mark, at) => ({ ...mark, baseline: mark.baseline + (sunk[at] ?? 0) })),

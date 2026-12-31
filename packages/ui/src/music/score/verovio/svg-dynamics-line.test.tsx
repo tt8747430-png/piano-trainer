@@ -87,6 +87,20 @@ describe('alignDynamicsLines', () => {
     expect(from).toBeLessThan(1650)
   })
 
+  it('moves a dynamic whose word reaches into the one before it', () => {
+    const f = `<g class="dynam"><use xlink:href="#E522" transform="translate(400, 2181) scale(0.72, 0.72)"/></g>`
+    const subito = (x: number) =>
+      `<g class="dynam" id="sub"><text x="${x}" y="2181" text-anchor="middle"><tspan font-size="400px">sub. </tspan><tspan font-size="720px">p</tspan></text></g>`
+    const placeOf = (x: number) => {
+      const svg = page(f + subito(x))
+      alignDynamicsLines(svg)
+      return Number(svg.querySelector('#sub text')?.getAttribute('x'))
+    }
+    expect(placeOf(900)).toBeGreaterThan(1000)
+    expect(placeOf(900)).toBe(placeOf(950))
+    expect(placeOf(3000)).toBe(3000)
+  })
+
   it('closes a bracket right after the letter in it', () => {
     const svg = page(
       `<g class="dynam"><text x="700" y="2181"><tspan font-size="400px">(</tspan><tspan><tspan font-size="720px" letter-spacing="90px">f</tspan></tspan><tspan font-size="400px">)</tspan></text></g>`,
