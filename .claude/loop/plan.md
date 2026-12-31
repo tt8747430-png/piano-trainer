@@ -326,7 +326,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [crit-F10] P2: lesson 1 shows P8, semitones, consonance
 - [x] [crit-F11] P2: Playback options: practice settings first, the rest folded
 - [ ] [crit-F12] P2: songs have no level to filter by
-- [ ] [crit-F14] P2: Chords: Play and Hands belong in the header
 - [ ] [crit-F15] P2: new account's Profile is a page of zeros; badges and achievements are two systems
 - [ ] [dorico-carry] TRY FIRST: an accidental or articulation pressed while writing changes the older note after the caret; articulation refused at the end
 - [ ] [dorico-tie] tying drops the second note's articulations and word

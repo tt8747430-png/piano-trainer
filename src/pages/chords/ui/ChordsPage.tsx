@@ -1,4 +1,4 @@
-import { CHORD_RANGES, LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { CHORD_RANGES } from '@piano/ui/lib'
 import { Link, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { selectChords, useSettings, useSettingsStoreApi } from '@/entities/settings'
@@ -59,7 +59,6 @@ export function ChordsPage() {
   const framed = framedChord(chord, range, rangeFrom)
   const settings = useSettingsStoreApi()
   const saved = useVoicings(selectVoicings)
-  const laptop = useMediaQuery(LAPTOP)
   const voicingName = useVoicingName()
   const play = usePlay()
   const { chord: built, placed, fingers, symbol } = useMemo(() => viewChord(chord), [chord])
@@ -170,23 +169,6 @@ export function ChordsPage() {
   const playLabel = t(
     `practice:chords.playAs.${all ? 'playAll' : playAs === 'chord' ? 'playChord' : 'arpeggiate'}`,
   )
-  const tools = (
-    <div
-      role="group"
-      aria-label={t('practice:transport')}
-      className="flex flex-wrap items-center gap-2"
-    >
-      <Picker {...voicing} />
-      {handsChoice ? <Picker look="bare" {...hands} /> : null}
-      <PlayButton
-        playing={playing}
-        onPlay={sound}
-        menu={{ label: t('practice:chords.playAs.label'), actions: playWays }}
-      >
-        {playLabel}
-      </PlayButton>
-    </div>
-  )
 
   return (
     <div className="flex flex-col gap-4">
@@ -226,10 +208,7 @@ export function ChordsPage() {
         <ChordStage chord={chord} />
         <div className="flex flex-col gap-4 md:mx-auto md:w-full md:max-w-[55rem] lg:gap-6">
           <h2 className="sr-only">{printedSymbol(symbol)}</h2>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <ChordName chord={chord} tones={built.tones} quality={quality} onChange={change} />
-            {laptop ? tools : null}
-          </div>
+          <ChordName chord={chord} tones={built.tones} quality={quality} onChange={change} />
           <section className="staff-card">
             <ChordStaff
               chords={sheet}
@@ -261,42 +240,40 @@ export function ChordsPage() {
           onPick={nextPicked}
           onRemove={removed}
         />
-        {laptop ? null : (
-          <Toolbar at="page" label={t('practice:transport')}>
-            <Picker
-              {...voicing}
-              trigger={
-                <Button
-                  label={t('practice:chords.voicing.labelled', {
-                    voicing: voicingName(chord.voicing),
-                  })}
-                  icon={optionPicture({ voicing: placed })}
-                >
-                  {t('practice:chords.voicing.label')}
-                </Button>
-              }
-            />
-            <PlayButton
-              label={playLabel}
-              playing={playing}
-              onPlay={sound}
-              menu={{ label: t('practice:chords.playAs.label'), actions: playWays }}
-            />
-            <Picker
-              {...hands}
-              align="end"
-              trigger={
-                <Button
-                  label={t('practice:handsAre', { hands: t(`common:hands.${handsShown}`) })}
-                  icon={optionPicture(handsShown)}
-                  reason={handsChoice ? undefined : t('practice:chords.bothHands')}
-                >
-                  {t('practice:hands')}
-                </Button>
-              }
-            />
-          </Toolbar>
-        )}
+        <Toolbar at="page" label={t('practice:transport')}>
+          <Picker
+            {...voicing}
+            trigger={
+              <Button
+                label={t('practice:chords.voicing.labelled', {
+                  voicing: voicingName(chord.voicing),
+                })}
+                icon={optionPicture({ voicing: placed })}
+              >
+                {t('practice:chords.voicing.label')}
+              </Button>
+            }
+          />
+          <PlayButton
+            label={playLabel}
+            playing={playing}
+            onPlay={sound}
+            menu={{ label: t('practice:chords.playAs.label'), actions: playWays }}
+          />
+          <Picker
+            {...hands}
+            align="end"
+            trigger={
+              <Button
+                label={t('practice:handsAre', { hands: t(`common:hands.${handsShown}`) })}
+                icon={optionPicture(handsShown)}
+                reason={handsChoice ? undefined : t('practice:chords.bothHands')}
+              >
+                {t('practice:hands')}
+              </Button>
+            }
+          />
+        </Toolbar>
       </div>
       <div className="md:mx-auto md:w-full md:max-w-[55rem]">
         <Group>
