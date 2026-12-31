@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest'
 
 const SOURCES = import.meta.glob<string>(
-  ['/src/**/*.tsx', '!/**/*.test.*', '!/src/pages/design-system/**'],
+  ['/src/**/*.tsx', '/packages/ui/src/**/*.tsx', '!/**/*.test.*', '!/src/pages/design-system/**'],
   { query: '?raw', import: 'default', eager: true },
 )
 const STARTS_PRACTICE =
-  /<Button\b(?:(?!<\/Button>|<Button\b)[\s\S])*?\{t\(\s*['"`][\w:.${}]*(?:run\.retry|\.retry`|\.practise|practiseNow|startTrack|setup\.start|run\.start|place\.start|journey\.\$\{\w+\})['"`]?/g
+  /<Button\b(?:(?!<\/Button>|<Button\b)[\s\S])*?\{t\(\s*['"`][\w:.${}]*(?:run\.retry|\.retry`|\.mistakes`|\.practise|practiseNow|startTrack|setup\.start|run\.start|place\.start|journey\.\$\{\w+\})['"`]?/g
 const MAKES_NEW =
   /<ActionMenu\b(?:(?!\/>)[\s\S])*?label=\{t\('(?:[\w.]+\.)?new'\)\}(?:(?!\/>)[\s\S])*?\/>/g
 const PUBLISHES =

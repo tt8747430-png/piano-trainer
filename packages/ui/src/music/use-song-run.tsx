@@ -2,6 +2,7 @@ import type { ComponentProps, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { StaffStep } from '@piano/music'
 import { Button } from '../Button'
+import { PlayButton } from '../PlayButton'
 import {
   isMistake,
   playedGroups,
@@ -112,9 +113,11 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
     ] as const
     const retryTempo =
       tempoNow === run.tempo && !mistakes && perfect ? run.tempo + FASTER : tempoNow
+    const retry =
+      retryTempo === run.tempo ? t(`${r}.retry`) : t(`${r}.retryAt`, { tempo: retryTempo })
     const nextFirst = onNextKey !== undefined && perfect
     const next = onNextKey ? (
-      <Button tone={nextFirst ? 'primary' : 'quiet'} size="large" onClick={onNextKey}>
+      <Button tone={nextFirst ? 'primary' : 'outline'} size="large" onClick={onNextKey}>
         {t(`${r}.nextKey`)}
       </Button>
     ) : null
@@ -122,25 +125,27 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
       <>
         {nextFirst ? next : null}
         {mistakes ? (
-          <Button size="large" onClick={() => onMistakes(mistakes)}>
+          <PlayButton size="large" playing={false} onPlay={() => onMistakes(mistakes)}>
             {t(`${r}.mistakes`)}
-          </Button>
+          </PlayButton>
         ) : null}
-        <Button
-          tone={mistakes || nextFirst ? 'quiet' : 'primary'}
-          size="large"
-          onClick={() => onRetry(retryTempo)}
-        >
-          {retryTempo === run.tempo ? t(`${r}.retry`) : t(`${r}.retryAt`, { tempo: retryTempo })}
-        </Button>
+        {mistakes || nextFirst ? (
+          <Button tone="outline" size="large" onClick={() => onRetry(retryTempo)}>
+            {retry}
+          </Button>
+        ) : (
+          <PlayButton size="large" playing={false} onPlay={() => onRetry(retryTempo)}>
+            {retry}
+          </PlayButton>
+        )}
         {nextFirst ? null : next}
         {onListen ? (
-          <Button tone="quiet" size="large" onClick={onListen}>
+          <Button tone="outline" size="large" onClick={onListen}>
             {t(`${r}.listen`)}
           </Button>
         ) : null}
         {done ? (
-          <Button tone="quiet" size="large" onClick={done}>
+          <Button tone="outline" size="large" onClick={done}>
             {t(`${r}.done`)}
           </Button>
         ) : null}
