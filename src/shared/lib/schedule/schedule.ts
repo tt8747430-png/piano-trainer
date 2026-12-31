@@ -245,7 +245,7 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
   const tempo = checkedTempo(options.tempo)
   const { espressivo = 'senza' } = options
   const place = placer(performance, options)
-  const pedal = pedalHeld(performance.pedal)
+  const pedal = pedalHeld(performance.pedal, performance.totalTicks)
   const counted = options.countIn ? countInBeats(performance, fromTick) : []
   const musicStart = secondsFor(place(fromTick) - place(counted[0]?.tick ?? fromTick), tempo)
   const finalGap = options.finalGap ?? 0
