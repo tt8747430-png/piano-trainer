@@ -49,7 +49,7 @@ export function SearchBox({
     enabled: screen !== undefined,
   })
   return (
-    <div className="flex w-full min-w-0 items-center gap-2 narrow-phone:flex-wrap large-text:flex-wrap">
+    <div className="print:hidden flex w-full min-w-0 items-center gap-2 narrow-phone:flex-wrap large-text:flex-wrap">
       <InputGroup className="h-11 flex-1 narrow-phone:basis-full large-text:basis-full rounded-control border-transparent bg-muted dark:bg-muted">
         <InputGroupAddon>
           <Search aria-hidden className="size-5" />

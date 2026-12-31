@@ -1319,7 +1319,8 @@
   figure,
   li,
   tr,
-  [data-slot='group'] {
+  dl > div,
+  [data-slot='group']:not(:has(:nth-child(13))) {
     break-inside: avoid;
   }
   [data-slot='printed-score'] {

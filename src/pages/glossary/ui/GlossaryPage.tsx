@@ -41,7 +41,7 @@ function LetterStrip({ letters }: { letters: readonly string[] }) {
     <nav
       ref={strip}
       aria-label={t('glossary.letters')}
-      className="sticky top-screen-bar z-dock -mx-gutter flex gap-1 overflow-x-auto bg-background px-gutter py-2 [scrollbar-width:none] lg:order-2 lg:mx-0 lg:h-fit lg:max-h-[calc(100dvh-11rem)] lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:px-1 lg:top-24"
+      className="sticky print:hidden top-screen-bar z-dock -mx-gutter flex gap-1 overflow-x-auto bg-background px-gutter py-2 [scrollbar-width:none] lg:order-2 lg:mx-0 lg:h-fit lg:max-h-[calc(100dvh-11rem)] lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:px-1 lg:top-24"
     >
       {letters.map((letter) => (
         <a
@@ -77,7 +77,7 @@ export function GlossaryPage() {
     />
   )
   return (
-    <div className="flex flex-col gap-2 pb-24 lg:gap-4">
+    <div className="flex flex-col gap-2 pb-24 lg:gap-4 print:pb-0">
       <ScreenHeader
         title={t('glossary.title')}
         titleStyle="large"
@@ -105,7 +105,7 @@ export function GlossaryPage() {
                 aria-labelledby={`${letterId(letter)}-heading`}
                 className={cn(
                   'scroll-mt-16 outline-none',
-                  query.trim() === '' && 'last:min-h-[75dvh]',
+                  query.trim() === '' && 'last:min-h-[75dvh] print:min-h-0',
                 )}
               >
                 <h2
