@@ -1,13 +1,5 @@
 import { useOpenShortcuts } from '@/features/shortcuts-help'
-import {
-  Rail,
-  RailPanel,
-  usePanelHidden,
-  usePanelWindow,
-  type SearchedItem,
-  Group,
-  ViewIcon,
-} from '@piano/ui'
+import { Rail, RailPanel, usePanelWindow, type SearchedItem, Group, ViewIcon } from '@piano/ui'
 import { useMemo } from 'react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import {
@@ -105,11 +97,13 @@ export function EditorRail({
   piece,
   panel,
   onPanel,
+  onNotes,
   found,
 }: {
   piece: Piece | undefined
   panel: EditorPanel
   onPanel: (panel: EditorPanel) => void
+  onNotes: () => void
   found: readonly SearchedItem[]
 }) {
   const { t } = useTranslation(['player', 'editor', 'common'])
@@ -117,10 +111,9 @@ export function EditorRail({
   const { takes, view } = useScoreEditorContext()
   const recording = takes.stage !== 'idle'
   const places = PLACES.filter((place) => place.panel !== 'versions' || piece)
-  const { setHidden: setNotesHidden } = usePanelHidden('notes')
   useSectionKeys((category) => {
     if (isNotationCategory(category)) return view.openNotations()
-    setNotesHidden(false)
+    onNotes()
     requestAnimationFrame(() =>
       elementIn(
         document,

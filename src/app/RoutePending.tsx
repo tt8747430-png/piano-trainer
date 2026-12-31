@@ -1,7 +1,16 @@
 import { useRouterState } from '@tanstack/react-router'
 import { use } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, LAPTOP, ROOMY, TABLET, TWO_PANELS, useMediaQuery, useStatusBar } from '@piano/ui/lib'
+import {
+  cn,
+  LAPTOP,
+  ROOMY,
+  TABLET,
+  TWO_PANELS,
+  useMediaQuery,
+  useStatusBar,
+  WIDE,
+} from '@piano/ui/lib'
 import {
   Group,
   PanelMemoryContext,
@@ -10,7 +19,7 @@ import {
   usePanelHidden,
   usePanelRoom,
 } from '@piano/ui'
-import { NOTATIONS_PANEL, notationsStartOpen, NOTES_PANEL } from '@/entities/views'
+import { NOTATIONS_PANEL, notationsStartOpen, NOTES_PANEL, notesStepAside } from '@/entities/views'
 import { useDrawnPiano } from '@/features/playback'
 import { drillsOf } from '@/features/trainer'
 
@@ -266,7 +275,17 @@ function NotationsShape() {
 }
 
 function NotesShape() {
-  const { hidden } = usePanelHidden(NOTES_PANEL.panel)
+  const { windowOf } = use(PanelMemoryContext)
+  const panel = useRouterState({
+    select: ({ location }) => ('panel' in location.search ? location.search.panel : undefined),
+  })
+  const aside = notesStepAside({
+    wide: useMediaQuery(WIDE),
+    railMode: windowOf('rail')?.mode,
+    panel,
+    notations: false,
+  })
+  const { hidden } = usePanelHidden(NOTES_PANEL.panel, aside)
   const width = usePanelRoom(NOTES_PANEL)
   return (
     <div className="shrink-0 line-e max-lg:hidden" style={{ width: hidden ? '2rem' : width }} />

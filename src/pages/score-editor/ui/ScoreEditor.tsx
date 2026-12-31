@@ -206,6 +206,7 @@ function EditorScreen({
                 piece={played}
                 panel={panels.rail.open}
                 onPanel={panels.rail.setOpen}
+                onNotes={panels.notes.show}
                 found={bar ? [] : song.found}
               />
             ) : panel && !chords ? (
@@ -215,7 +216,9 @@ function EditorScreen({
                 <Palette place="side" open={!folded} onOpen={(open) => fold(!open)} />
               </aside>
             ) : null}
-            {laptop ? <Palette place="left" /> : null}
+            {laptop ? (
+              <Palette place="left" aside={panels.notes.aside} onShow={panels.notes.show} />
+            ) : null}
             {propertiesAt === 'left' ? propertiesZone : null}
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
               <div className="relative flex min-h-0 flex-1 flex-col">

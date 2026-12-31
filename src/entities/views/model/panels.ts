@@ -49,3 +49,20 @@ export const notationsStartOpen = ({
   readonly panel: unknown
   readonly hidden: readonly string[]
 }): boolean => (roomy || (twoPanels && !panel)) && !hidden.includes('notation-signs')
+
+const BESIDE_THE_SCORE: readonly PanelMode[] = ['left', 'right']
+
+export const notesStepAside = ({
+  wide,
+  railMode,
+  panel,
+  notations,
+}: {
+  readonly wide: boolean
+  readonly railMode: PanelMode | undefined
+  readonly panel: unknown
+  readonly notations: boolean
+}): boolean =>
+  !wide &&
+  (notations ||
+    (BESIDE_THE_SCORE.includes(railMode ?? 'left') && panel !== undefined && panel !== 'none'))

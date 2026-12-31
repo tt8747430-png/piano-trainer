@@ -1,19 +1,25 @@
 import { useRouter, useSearch } from '@tanstack/react-router'
 import { use, useState } from 'react'
 import { useStore } from 'zustand'
-import { notationsStartOpen, selectPropertiesPlace } from '@/entities/views'
+import {
+  NOTES_PANEL,
+  notationsStartOpen,
+  notesStepAside,
+  selectPropertiesPlace,
+} from '@/entities/views'
 import type { EditorPanel, EditSearch } from '@/features/edit-score'
 import { useSetSearch } from '@/shared/lib'
 import { PanelMemoryContext } from '@piano/ui'
-import { ROOMY, TWO_PANELS, useMediaQuery } from '@piano/ui/lib'
+import { ROOMY, TWO_PANELS, useMediaQuery, WIDE } from '@piano/ui/lib'
 import { takenByProperties } from './shared-places'
 
 export function useOpenPanels() {
+  const wide = useMediaQuery(WIDE)
   const roomy = useMediaQuery(ROOMY)
   const twoPanels = useMediaQuery(TWO_PANELS)
   const { panel, properties }: Partial<EditSearch> = useSearch({ strict: false })
   const setSearch = useSetSearch<EditSearch>()
-  const { hidden, hide } = use(PanelMemoryContext)
+  const { hidden, hide, windowOf } = use(PanelMemoryContext)
   const [notations, setNotations] = useState(
     notationsStartOpen({ roomy, twoPanels, panel, hidden }),
   )
@@ -21,7 +27,22 @@ export function useOpenPanels() {
   const place = useStore(views, selectPropertiesPlace)
   const taken =
     takenByProperties({ open: properties === true, place, playsByKeys: false }) === 'notations'
+  const notesAside = notesStepAside({
+    wide,
+    railMode: windowOf('rail')?.mode,
+    panel,
+    notations: notations && !taken,
+  })
   return {
+    notes: {
+      aside: notesAside,
+      show: () => {
+        hide([NOTES_PANEL.panel], false)
+        if (!notesAside) return
+        setNotations(false)
+        setSearch({ panel: undefined })
+      },
+    },
     rail: {
       open: panel ?? ('none' as const satisfies EditorPanel),
       setOpen: (next: EditorPanel) => {

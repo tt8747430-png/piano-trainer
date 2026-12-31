@@ -59,12 +59,19 @@ function keyBelow(
     )[0]?.key
 }
 
-export function NotesPanel() {
+export function NotesPanel({
+  aside,
+  onShow,
+}: {
+  aside: boolean
+  onShow: (() => void) | undefined
+}) {
   const { t } = useTranslation(['editor', 'common'])
   const { takes } = useScoreEditorContext()
   const chosen = useNotesChosen()
   const panel = useRef<HTMLDivElement>(null)
-  const { hidden, setHidden, strip, hider } = usePanelHidden('notes')
+  const { hidden, setHidden, strip, hider } = usePanelHidden(NOTES_PANEL.panel, aside)
+  const show = onShow ?? (() => setHidden(false))
   const onPanelKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const grid = panel.current
     const from = document.activeElement
@@ -86,7 +93,7 @@ export function NotesPanel() {
       side="right"
       label={t('common:resize.width')}
       folded={hidden}
-      onFold={setHidden}
+      onFold={(next) => (next ? setHidden(true) : show())}
     />
   )
   if (hidden)
@@ -96,7 +103,7 @@ export function NotesPanel() {
         tip={t('common:showPanel', { panel: t('panels.notes') })}
         side="left"
         ref={strip}
-        onShow={() => setHidden(false)}
+        onShow={show}
       >
         {edge}
       </HiddenPanel>

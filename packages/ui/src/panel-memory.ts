@@ -39,9 +39,9 @@ export function usePanelWindow(panel: string, start: PanelPlace): PanelWindow {
   }
 }
 
-export function usePanelHidden(panel: string) {
+export function usePanelHidden(panel: string, aside = false) {
   const memory = use(PanelMemoryContext)
-  const hidden = memory.hidden.includes(panel)
+  const hidden = aside || memory.hidden.includes(panel)
   const strip = useRef<HTMLButtonElement>(null)
   const hider = useRef<HTMLButtonElement>(null)
   useFocusKept(hidden, () => (hidden ? strip : hider).current)

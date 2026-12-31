@@ -9,6 +9,7 @@ export { sameView, viewOf, withView, type RememberedView } from './model/view'
 export {
   NOTATIONS_PANEL,
   notationsStartOpen,
+  notesStepAside,
   NOTES_PANEL,
   PROPERTIES_PLACES,
   withHidden,
