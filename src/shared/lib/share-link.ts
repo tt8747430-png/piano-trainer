@@ -15,7 +15,6 @@ export async function shareLink({
     }
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') return null
-    return 'failed'
   }
   return (await copyText(url)) ? 'copied' : 'failed'
 }
