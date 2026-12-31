@@ -90,7 +90,6 @@ export function AccountsTab() {
                     </div>
                   </div>
                   <Choice
-                    look="chips"
                     label={t('accounts.role', { name: nameOf(account) })}
                     value={account.role}
                     options={ROLES.map((role) => ({
