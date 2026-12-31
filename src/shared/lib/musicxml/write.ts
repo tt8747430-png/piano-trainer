@@ -88,10 +88,12 @@ import {
   timeHiddenFrom,
 } from '@piano/music/notation'
 import { harmonyXml, NO_CHORD_XML } from './harmony'
+import { jazzOf, jazzXml } from './jazz-lines'
 import {
   SOFTWARE,
   APP_FIELD,
   ARTICULATION_XML,
+  CURVED_ARPEGGIO,
   CAESURA_XML,
   BREATH_XML,
   DAMPER_PERCENT,
@@ -1282,7 +1284,9 @@ class PartWriter {
             ? '<non-arpeggiate type="bottom"/>'
             : marks.arpeggio === true
               ? '<arpeggiate/>'
-              : `<arpeggiate direction="${marks.arpeggio}"/>`
+              : marks.arpeggio === 'curved'
+                ? `<arpeggiate/>${text('other-notation', CURVED_ARPEGGIO, { type: 'single' })}`
+                : `<arpeggiate direction="${marks.arpeggio}"/>`
           : '',
       ].join('')
       out.push(
@@ -1510,9 +1514,13 @@ class PartWriter {
 
   private glissando(marks: NoteMarks | undefined, open: Open, voice: number) {
     const stop = open.gliss ? tag('glissando', { type: 'stop', number: voice }) : ''
-    open.gliss = marks?.glissando === true
-    const start = open.gliss
-      ? tag('glissando', { type: 'start', number: voice, 'line-type': 'wavy' })
+    open.gliss = marks?.glissando !== undefined
+    const start = marks?.glissando
+      ? tag('glissando', {
+          type: 'start',
+          number: voice,
+          'line-type': marks.glissando === 'wavy' ? 'wavy' : 'solid',
+        })
       : ''
     return stop + start
   }
@@ -1804,6 +1812,8 @@ function articulationsXml(marks: NoteMarks | undefined): string {
     if (shape) return [text('caesura', shape)]
     const breath = BREATH_XML[articulation]
     if (breath) return [text('breath-mark', breath)]
+    const jazz = jazzOf(articulation)
+    if (jazz) return [jazzXml(jazz, marks?.articSide)]
     const name = ARTICULATION_XML[articulation]
     return name
       ? [marks?.articSide ? `<${name} placement="${marks.articSide}"/>` : `<${name}/>`]

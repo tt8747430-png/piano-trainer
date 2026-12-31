@@ -620,7 +620,12 @@ interface Open {
     readonly ho?: number
     last: string
   }
-  gliss?: Opened & { readonly measure: number; readonly vo: number; readonly ho: number }
+  gliss?: Opened & {
+    readonly measure: number
+    readonly vo: number
+    readonly ho: number
+    readonly wavy: boolean
+  }
 }
 
 const BRACKET_FORMS: Readonly<Record<BracketLine, string>> = {
@@ -1367,13 +1372,13 @@ class Writer {
     this.closeLines(open, marks)
     if (open.gliss) {
       this.controlsOf(open.gliss.measure, controls).push(
-        `<gliss xml:id="${markOf(open.gliss, 'glissando')}"${open.gliss.vo ? ` vo="${open.gliss.vo}"` : ''}${open.gliss.ho ? ` ho="${open.gliss.ho}"` : ''} staff="${n}" startid="#${open.gliss.id}" endid="#${id}"/>`,
+        `<gliss xml:id="${markOf(open.gliss, 'glissando')}"${open.gliss.vo ? ` vo="${open.gliss.vo}"` : ''}${open.gliss.ho ? ` ho="${open.gliss.ho}"` : ''}${open.gliss.wavy ? ' type="wavy"' : ''} staff="${n}" startid="#${open.gliss.id}" endid="#${id}"/>`,
       )
       open.gliss = undefined
     }
     if (marks?.glissando) {
       const { x: ho, y: vo } = offsetOfPart(marks.offset, 'glissando')
-      open.gliss = { ...at, measure: this.index, ho, vo }
+      open.gliss = { ...at, measure: this.index, ho, vo, wavy: marks.glissando === 'wavy' }
     }
     if (marks?.octave) {
       if (open.octave) open.octave.last = id
@@ -1505,7 +1510,7 @@ class Writer {
       )
     if (marks.arpeggio)
       controls.push(
-        `<arpeg ${own('arpeggio')} staff="${n}" plist="#${id}"${marks.arpeggio === true ? '' : ` order="${marks.arpeggio}"`}/>`,
+        `<arpeg ${own('arpeggio')} staff="${n}" plist="#${id}"${marks.arpeggio === true ? '' : marks.arpeggio === 'curved' ? ' order="nonarp" type="curved"' : ` order="${marks.arpeggio}"`}/>`,
       )
     if (marks.tempoEquation)
       controls.push(

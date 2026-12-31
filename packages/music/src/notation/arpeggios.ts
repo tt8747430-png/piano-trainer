@@ -1,4 +1,5 @@
-const ARPEGGIO = /^<arpeg xml:id="([^"]+)" staff="(\d+)" plist="#([^"]+)"((?: order="\w+")?)\/>$/
+const ARPEGGIO =
+  /^<arpeg xml:id="([^"]+)" staff="(\d+)" plist="#([^"]+)"((?: order="\w+")?(?: type="\w+")?)\/>$/
 const TICK = /^[a-z]-[^-]+-(\d+)-/
 
 interface Arpeggio {

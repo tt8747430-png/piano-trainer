@@ -113,11 +113,13 @@ import {
 } from '@piano/music/notation'
 import { harmonyLook, readHarmony } from './harmony'
 import { ANY_VOICE, hiddenRests, type Silence } from './hidden-rests'
+import { readJazz } from './jazz-lines'
 import {
   NO_BEAM,
   SOFTWARE,
   APP_FIELD,
   ARTICULATION_OF,
+  CURVED_ARPEGGIO,
   CAESURA_OF,
   BREATH_OF,
   DAMPER_PERCENT,
@@ -1980,7 +1982,11 @@ function readNote(
           break
         case 'glissando':
         case 'slide':
-          if (child.attrs.type === 'start') marks.glissando = true
+          if (child.attrs.type === 'start')
+            marks.glissando =
+              (child.attrs['line-type'] ?? (child.name === 'slide' ? 'solid' : 'wavy')) === 'wavy'
+                ? 'wavy'
+                : 'straight'
           break
         case 'tuplet': {
           const ratio = child.attrs.type === 'start' ? ratioOf(note, meter) : undefined
@@ -2000,7 +2006,7 @@ function readNote(
                 ? (CAESURA_OF.get(textOf(each)) ?? 'caesura')
                 : each.name === 'breath-mark'
                   ? (BREATH_OF.get(textOf(each)) ?? 'breath')
-                  : ARTICULATION_OF.get(each.name)
+                  : (ARTICULATION_OF.get(each.name) ?? readJazz(each))
             if (articulation)
               marks.articulations = [...new Set([...(marks.articulations ?? []), articulation])]
             else leftOut += 1
@@ -2073,9 +2079,13 @@ function readNote(
           break
         case 'arpeggiate': {
           const direction = child.attrs.direction
+          if (marks.arpeggio === 'curved') break
           marks.arpeggio = direction === 'up' || direction === 'down' ? direction : true
           break
         }
+        case 'other-notation':
+          if (textOf(child) === CURVED_ARPEGGIO) marks.arpeggio = 'curved'
+          break
         default:
           break
       }

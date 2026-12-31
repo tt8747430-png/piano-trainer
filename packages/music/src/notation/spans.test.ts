@@ -126,7 +126,7 @@ describe('slurs and hairpins at their positions', () => {
 
   it('writes a line that crosses the barline into the bar where it starts', () => {
     const mei = meiOf(
-      [{ ...note(3), marks: { glissando: true } }, note(4), note(5, 3)],
+      [{ ...note(3), marks: { glissando: 'straight' } }, note(4), note(5, 3)],
       [
         { kind: 'slur', hand: 'rh', from: 3 * BEAT, to: 5 * BEAT },
         { kind: 'hairpin', hand: 'rh', from: 3 * BEAT, to: 5 * BEAT, form: 'cresc' },

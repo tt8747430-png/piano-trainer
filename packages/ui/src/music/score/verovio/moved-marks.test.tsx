@@ -48,12 +48,15 @@ async function movedBy(kind: string, marks: NoteMarks) {
 }
 
 const MARKS: readonly (readonly [string, NoteMarks])[] = [
-  ['glissando', { glissando: true }],
+  ['glissando', { glissando: 'straight' }],
+  ['glissando', { glissando: 'wavy' }],
   ['lv', { laissezVibrer: true }],
   ['arpeggio', { arpeggio: 'up' }],
   ['arpeggio', { arpeggio: 'nonarp' }],
+  ['arpeggio', { arpeggio: 'curved' }],
   ['scoop', { articulations: ['scoop'] }],
   ['fall', { articulations: ['fall'] }],
+  ['doit-wavy', { articulations: ['doit-wavy'] }],
   ['octave', { octave: '8va' }],
   ['bracket', { bracket: 'bracket' }],
 ]

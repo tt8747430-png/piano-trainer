@@ -11,6 +11,9 @@
 [data-slot='score'] :is(use, path, polygon, rect, ellipse) {
   fill: currentColor;
 }
+[data-slot='score'] path[fill='none'] {
+  fill: none;
+}
 [data-slot='score'] defs path {
   fill: inherit !important;
   stroke: inherit !important;

@@ -166,23 +166,44 @@ export const BOWING_MARKS: readonly MarkFace[] = [
   articulated('open', drawn(<circle cx="12" cy="12" r="4" />)),
 ]
 
-const jazz = (d: string): KeyFace =>
-  drawn(
-    <>
-      <path
-        d="M9.1 14.6c-.6-1.4.8-3.1 2.9-3.8s4.2-.3 4.8 1.1-.8 3.1-2.9 3.8-4.2.3-4.8-1.1Z"
-        fill="currentColor"
-        stroke="none"
-      />
-      <path d={d} />
-    </>,
-  )
+const jazzAt =
+  (headX: number) =>
+  (d: string): KeyFace =>
+    drawn(
+      <>
+        <path
+          transform={`translate(${headX})`}
+          d="M9.1 14.6c-.6-1.4.8-3.1 2.9-3.8s4.2-.3 4.8 1.1-.8 3.1-2.9 3.8-4.2.3-4.8-1.1Z"
+          fill="currentColor"
+          stroke="none"
+        />
+        <path d={d} />
+      </>,
+    )
+
+const jazz = jazzAt(0)
+const jazzAfter = jazzAt(-7.5)
+
+const waveFace = (x: number, y: number, up: 1 | -1) =>
+  `M${x} ${y} q.2 ${up * 2.2} 1.6 ${up * 1.8} t1.6 ${up * 1.8} t1.6 ${up * 1.8} t1.6 ${up * 1.8}`
 
 export const JAZZ_ARTICULATIONS: readonly MarkFace[] = [
   articulated('scoop', jazz('M2.5 21c3 0 5-2.5 6.3-6.5')),
   articulated('plop', jazz('M2.5 3c3 0 5 3 6.3 8')),
-  articulated('doit', jazz('M17 11.3c2-.5 3.8-2.5 4.5-8')),
-  articulated('fall', jazz('M17 14.3c2 .5 3.8 2.5 4.5 7.5')),
+  articulated('scoop-wavy', jazz(waveFace(2, 22, -1))),
+  articulated('scoop-straight', jazz('M2 21l6.5-6')),
+  articulated('plop-wavy', jazz(waveFace(2, 3.5, 1))),
+  articulated('plop-straight', jazz('M2 4.5l6.5 6')),
+  articulated('doit-short', jazzAfter('M10 10.8c1.4-.4 2.6-1.6 3-4.3')),
+  articulated('doit', jazzAfter('M10 11c3-.4 5.5-2.2 6.5-6')),
+  articulated('doit-long', jazzAfter('M10 11.5h8c2.4 0 3.7-2 4.2-6')),
+  articulated('fall-short', jazzAfter('M10 13.8c1.4.4 2.6 1.6 3 4.3')),
+  articulated('fall', jazzAfter('M10 13.6c3 .4 5.5 2.2 6.5 6')),
+  articulated('fall-long', jazzAfter('M10 13.2h8c2.4 0 3.7 2 4.2 6')),
+  articulated('doit-wavy', jazzAfter(waveFace(10.5, 10.5, -1))),
+  articulated('doit-straight', jazzAfter('M10.5 10L17 4')),
+  articulated('fall-wavy', jazzAfter(waveFace(10.5, 14, 1))),
+  articulated('fall-straight', jazzAfter('M10.5 14.5l6.5 6')),
 ]
 
 const strokesDrawn = (
@@ -262,6 +283,13 @@ export const ARPEGGIO_MARKS: readonly MarkFace[] = [
   ),
   rolled('up', (t) => t('marks.arpeggioUp'), <MusicSign sign="arpeggiatoUp" />),
   rolled('down', (t) => t('marks.arpeggioDown'), <MusicSign sign="arpeggiatoDown" />),
+  rolled(
+    'curved',
+    (t) => t('marks.arpeggioCurved'),
+    <StrokeIcon>
+      <path d="M15 3 C9 8 9 16 15 21" />
+    </StrokeIcon>,
+  ),
   rolled(
     'nonarp',
     (t) => t('marks.nonArpeggio'),

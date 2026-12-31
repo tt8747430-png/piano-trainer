@@ -38,7 +38,11 @@ export type Line =
   | 'line-widening'
   | 'line-narrowing'
   | 'trill-line'
-  | 'gliss'
+  | GlissLine
+
+const GLISSANDOS = { gliss: 'straight', 'gliss-wavy': 'wavy' } as const
+type GlissLine = keyof typeof GLISSANDOS
+const isGliss = (line: Line): line is GlissLine => line in GLISSANDOS
 
 const OCTAVES = ['8va', '8vb', '15ma', '15mb', '22ma', '22mb'] as const
 type OctaveLineChoice = (typeof OCTAVES)[number]
@@ -97,7 +101,8 @@ function drawn(draft: Draft, layer: NoteLayer, first: Tick, last: Tick, line: Li
       )
     }
     case 'gliss':
-      return at(first).some((n) => n.marks?.glissando)
+    case 'gliss-wavy':
+      return at(first).some((n) => n.marks?.glissando === GLISSANDOS[line])
     case 'bracket':
     case 'bracket-dashed':
     case 'bracket-dotted':
@@ -129,9 +134,9 @@ function lineMarks(
   on: boolean,
 ): NoteMarks | undefined {
   const next: WritableMarks = { ...marks }
-  if (line === 'gliss') {
+  if (isGliss(line)) {
     if (place !== 'last') delete next.glissando
-    if (on && place === 'first') next.glissando = true
+    if (on && place === 'first') next.glissando = GLISSANDOS[line]
   } else if (isBracket(line)) {
     delete next.bracket
     if (on) next.bracket = line

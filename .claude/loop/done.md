@@ -9,6 +9,8 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [palette-ornaments] (25 baroque signs done) Jazz bend lengths, curved arpeggio, straight glissando (31 Dec)
+- [x] [asks-c39] Blank-staff and text frames in Layout, more text styles (18 Dec 01:09, 21:31)
 - [x] [asks-c-seen] Seen beside them: count-in in the middle of the score, one left edge in the action search, the editor toolbar's empty half
 - [x] [asks-c34] The two long stops while a score plays (18 Dec 00:13)
 - [x] [asks-c45] Files that only pass something on (19 Dec 09:58)
@@ -1759,3 +1761,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [asks-b10] Tempo steps and Stepper: one part with a big step (28 Dec 14:49) — decided 2026-12-31: kept apart, the tempo is the main value of its popover and steps by 1 and 10; the typed number is one shared hook
 - [x] [asks-b8] WrittenMusic and SongPreview are both a score with Play: one part; the preview without the page's own title (28 Dec 14:49, 19:10) — checked 2026-12-31: SongPreview is PlayableScore (the Player's score) with the facts and Play above it; WrittenMusic is a passage in text whose bars and notes are pressed. Each has its job in the design-system spec. The score keeps its printed title, as in the Player; no message of the owner asks to drop it
 - [x] [asks-b1] FavouriteButton, SettingsList and the inner PhonePage: fold in or rename; the empty tool-page folder (28 Dec 02:16, 19:10) — 2026-12-31: FavouriteButton stays (heart colour, rest in a row, two names in one place); SettingsList is the phone's settings menu; the score's inner PhonePage is PhonePaper; empty folders gone
+- [x] [asks-c32] Fingering of lone bass notes and more rules (26 Dec 01:08) (2026-12-31: one-position rule, 73f4af4ac; 69.6% of printed fingers)

@@ -51,6 +51,15 @@ export const DYNAMIC_FACES = {
   'score/field-dynamic': signed('f…', cn(PRINTED_SIGN, 'font-semibold')),
 } as const satisfies Partial<Readonly<Record<CommandId, KeyFace>>>
 
+const gliding = (d: string) =>
+  staffed(
+    <>
+      <ellipse cx="4.5" cy="18" rx="2.2" ry="1.6" fill="currentColor" stroke="none" />
+      <ellipse cx="19.5" cy="6" rx="2.2" ry="1.6" fill="currentColor" stroke="none" />
+      <path d={d} />
+    </>,
+  )
+
 export const ORNAMENT_FACES = {
   'score/trill': signed('tr', PRINTED_SIGN),
   'score/line-trill-line': staffed(
@@ -69,12 +78,7 @@ export const ORNAMENT_FACES = {
       <path d="M11 12 Q12.5 9.5 14 12 T17 12 T20 12 T22 12" strokeWidth="1.6" />
     </>,
   ),
-  'score/line-gliss': staffed(
-    <>
-      <ellipse cx="4.5" cy="18" rx="2.2" ry="1.6" fill="currentColor" stroke="none" />
-      <ellipse cx="19.5" cy="6" rx="2.2" ry="1.6" fill="currentColor" stroke="none" />
-      <path d="M6.5 16 q1.5 -3 3 -1.5 t3 -1.5 t3 -1.5 t2 -2.5" />
-    </>,
-  ),
+  'score/line-gliss': gliding('M7 16L17 8'),
+  'score/line-gliss-wavy': gliding('M6.5 16 q1.5 -3 3 -1.5 t3 -1.5 t3 -1.5 t2 -2.5'),
   'score/field-ornaments': signed('tr…', SERIF_SIGN),
 } as const satisfies Partial<Readonly<Record<CommandId, KeyFace>>>

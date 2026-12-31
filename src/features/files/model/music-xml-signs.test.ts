@@ -36,6 +36,14 @@ it.each([
   ['a line with an arrow', 'C5/2[ln>] D5/2'],
   ['a baroque ornament', 'C5/2[baroque-turn-trill-bach] D5/2'],
   ['a slash on the beat', 'C5/1[slash] D5/1 E5/2'],
+  ['a straight glissando', 'C5/2[gliss] D5/2'],
+  ['a wavy glissando', 'C5/2[gliss~] D5/2'],
+  ['a curved arpeggio', 'C5/2[arp(] D5/2'],
+  ['a non arpeggio bracket', 'C5/2[nonarp] D5/2'],
+  ['a long fall', 'C5/2[fall-long] D5/2'],
+  ['a short doit', 'C5/2[doit-short] D5/2'],
+  ['a wavy scoop', 'C5/2[scoop-wavy] D5/2'],
+  ['a straight plop', 'C5/2[plop-straight] D5/2'],
 ])('carries %s through MusicXML', (_, notes) => {
   expect(readBack(xmlOf(notes))).toBe(notes)
 })
@@ -59,7 +67,12 @@ it.each([
   ['a cue note', 'C5/2[cue] D5/2'],
   ['a note without a stem', 'C5/2[nostem] D5/2'],
   ['a silent note', 'C5/2[mute] D5/2'],
-  ['a glissando', 'C5/2[gliss] D5/2'],
+  ['a straight glissando', 'C5/2[gliss] D5/2'],
+  ['a wavy glissando', 'C5/2[gliss~] D5/2'],
+  ['a non arpeggio bracket', 'C5/2[nonarp] D5/2'],
+  ['a doit', 'C5/2[doit] D5/2'],
+  ['a wavy fall', 'C5/2[fall-wavy] D5/2'],
+  ['a straight scoop', 'C5/2[scoop-straight] D5/2'],
   ['a dashed bracket', 'C5/2[bkt-] D5/2'],
   ['a passage three octaves up', 'C5/2[22ma] D5/2'],
   ['a long mordent', 'C5/2[longmord] D5/2'],

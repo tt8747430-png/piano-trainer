@@ -109,7 +109,7 @@ export function ornamentsCode(state: EditorState): string {
   if (ornament === 'trill' && trillAccidental) return `tr${TRILL_CODES[trillAccidental]}`
   if (ornament) return ornamentCode(ornament)
   if (marks.arpeggio !== undefined) return arpeggioCode(marks.arpeggio)
-  if (marks.glissando) return 'gliss'
+  if (marks.glissando) return marks.glissando === 'wavy' ? 'gliss wavy' : 'gliss'
   return JAZZ_MARKS.find((each) => marks.articulations?.includes(each)) ?? ''
 }
 

@@ -70,14 +70,12 @@ export const ARTICULATION_XML: Readonly<Partial<Record<Articulation, string>>> =
   unstress: 'unstress',
   breath: 'breath-mark',
   caesura: 'caesura',
-  scoop: 'scoop',
-  plop: 'plop',
-  doit: 'doit',
-  fall: 'falloff',
 }
 export const ARTICULATION_OF = inverse(ARTICULATIONS, ARTICULATION_XML, [
   ['spiccato', 'staccatissimo'],
 ])
+
+export const CURVED_ARPEGGIO = 'curved arpeggio'
 
 export const TECHNICAL_XML: Readonly<Partial<Record<Articulation, string>>> = {
   upbow: 'up-bow',

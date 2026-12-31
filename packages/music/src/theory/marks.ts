@@ -30,8 +30,20 @@ export const ARTICULATIONS = [
   'open',
   'scoop',
   'plop',
+  'doit-short',
   'doit',
+  'doit-long',
+  'fall-short',
   'fall',
+  'fall-long',
+  'scoop-wavy',
+  'scoop-straight',
+  'plop-wavy',
+  'plop-straight',
+  'doit-wavy',
+  'doit-straight',
+  'fall-wavy',
+  'fall-straight',
   'breath',
   'breath-tick',
   'breath-upbow',
@@ -57,8 +69,51 @@ export const ON_THE_NOTE: readonly Articulation[] = [
   'stopped',
   'open',
 ]
-export const JAZZ_MARKS = ['scoop', 'plop', 'doit', 'fall'] as const
+export const JAZZ_MARKS = [
+  'scoop',
+  'plop',
+  'doit-short',
+  'doit',
+  'doit-long',
+  'fall-short',
+  'fall',
+  'fall-long',
+  'scoop-wavy',
+  'scoop-straight',
+  'plop-wavy',
+  'plop-straight',
+  'doit-wavy',
+  'doit-straight',
+  'fall-wavy',
+  'fall-straight',
+] as const
 export type JazzMark = (typeof JAZZ_MARKS)[number]
+type JazzMove = 'scoop' | 'plop' | 'doit' | 'fall'
+export interface JazzLook {
+  readonly move: JazzMove
+  readonly line: 'curved' | 'straight' | 'wavy'
+  readonly length: 'short' | 'medium' | 'long'
+}
+export const JAZZ_LOOKS: Readonly<Record<JazzMark, JazzLook>> = {
+  scoop: { move: 'scoop', line: 'curved', length: 'medium' },
+  plop: { move: 'plop', line: 'curved', length: 'medium' },
+  'doit-short': { move: 'doit', line: 'curved', length: 'short' },
+  doit: { move: 'doit', line: 'curved', length: 'medium' },
+  'doit-long': { move: 'doit', line: 'curved', length: 'long' },
+  'fall-short': { move: 'fall', line: 'curved', length: 'short' },
+  fall: { move: 'fall', line: 'curved', length: 'medium' },
+  'fall-long': { move: 'fall', line: 'curved', length: 'long' },
+  'scoop-wavy': { move: 'scoop', line: 'wavy', length: 'medium' },
+  'scoop-straight': { move: 'scoop', line: 'straight', length: 'medium' },
+  'plop-wavy': { move: 'plop', line: 'wavy', length: 'medium' },
+  'plop-straight': { move: 'plop', line: 'straight', length: 'medium' },
+  'doit-wavy': { move: 'doit', line: 'wavy', length: 'medium' },
+  'doit-straight': { move: 'doit', line: 'straight', length: 'medium' },
+  'fall-wavy': { move: 'fall', line: 'wavy', length: 'medium' },
+  'fall-straight': { move: 'fall', line: 'straight', length: 'medium' },
+}
+const jazzOf = (...moves: readonly JazzMove[]): readonly JazzMark[] =>
+  JAZZ_MARKS.filter((mark) => moves.includes(JAZZ_LOOKS[mark].move))
 export const FERMATAS = [
   'fermata',
   'fermata-very-short',
@@ -86,8 +141,8 @@ const RIVALS: readonly (readonly Articulation[])[] = [
   CAESURAS,
   ['upbow', 'downbow'],
   ['stopped', 'open'],
-  ['scoop', 'plop'],
-  ['doit', 'fall'],
+  jazzOf('scoop', 'plop'),
+  jazzOf('doit', 'fall'),
 ]
 export const rivalsOf = (articulation: Articulation): readonly Articulation[] =>
   RIVALS.find((group) => group.includes(articulation)) ?? [articulation]
@@ -553,7 +608,8 @@ export interface GraceNote {
   readonly appoggiatura?: true
 }
 
-export type Arpeggio = true | 'up' | 'down' | 'nonarp'
+export type Arpeggio = true | 'up' | 'down' | 'curved' | 'nonarp'
+export type Glissando = 'straight' | 'wavy'
 
 export type CurveSide = 'above' | 'below'
 export type StemSide = 'up' | 'down'
@@ -593,7 +649,7 @@ export interface NoteMarks {
   readonly arpeggio?: Arpeggio
   readonly octave?: OctaveLine
   readonly bracket?: BracketLine
-  readonly glissando?: true
+  readonly glissando?: Glissando
   readonly twoNoteTremolo?: TremoloStrokes
   readonly dynamic?: Dynamic
   readonly dynamicQualifier?: DynamicQualifier

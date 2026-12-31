@@ -326,6 +326,7 @@ const LINES = [
   { line: 'line-narrowing' },
   { line: 'trill-line' },
   { line: 'gliss' },
+  { line: 'gliss-wavy' },
 ] as const satisfies readonly {
   line: Line
   keys?: CommandKeys

@@ -1,10 +1,10 @@
 import { SVG } from './svg-namespace'
-import { staffSpace } from './svg-glyphs'
+import { numbers, staffSpace } from './svg-glyphs'
 
 const MOVED_ALONG = ['hairpin', 'octave', 'bracketSpan', 'lv', 'gliss']
   .map((line) => `g.${line}[data-ho]`)
   .join(', ')
-const MOVED_UP = 'g.gliss[data-vo], g.arpeg[data-vo]:has(> rect)'
+const MOVED_UP = 'g.gliss[data-vo], g.arpeg[data-vo]:has(> rect), g.arpeg.curved[data-vo]'
 
 const LINE_STYLES = [
   'line',
@@ -71,15 +71,70 @@ const endsOf = (d: string | null) => {
   return x1 === undefined || y === undefined || x2 === undefined ? null : { x1, y, x2 }
 }
 
-function wave(x1: number, x2: number, y: number, size: number): string {
-  const half = size * 5
-  const steps = Math.max(2, Math.round((x2 - x1) / half))
-  const step = (x2 - x1) / steps
+export interface Stroke {
+  readonly from: readonly [number, number]
+  readonly to: readonly [number, number]
+}
+
+export function wave({ from: [x1, y1], to: [x2, y2] }: Stroke, size: number): string {
+  const length = Math.hypot(x2 - x1, y2 - y1)
+  const steps = Math.max(2, Math.round(length / (size * 5)))
+  const [dx, dy] = [(x2 - x1) / steps, (y2 - y1) / steps]
+  const [across, up] = [(-(y2 - y1) / length) * size * 4, ((x2 - x1) / length) * size * 4]
   const turns = Array.from({ length: steps }, (_, i) => {
     const side = i % 2 === 0 ? -1 : 1
-    return `Q${x1 + step * (i + 0.5)} ${y + side * size * 4} ${x1 + step * (i + 1)} ${y}`
+    const [mx, my] = [x1 + dx * (i + 0.5), y1 + dy * (i + 0.5)]
+    return `Q${mx + side * across} ${my + side * up} ${x1 + dx * (i + 1)} ${y1 + dy * (i + 1)}`
   })
-  return `M${x1} ${y} ${turns.join(' ')}`
+  return `M${x1} ${y1} ${turns.join(' ')}`
+}
+
+const GLISSANDO_WAVE = 14
+
+function drawWave(path: Element, stroke: Stroke, size: number) {
+  path.setAttribute('d', wave(stroke, size))
+  path.setAttribute('fill', 'none')
+  path.setAttribute('stroke-linecap', 'round')
+}
+
+function waveGlissandos(svg: SVGSVGElement) {
+  for (const path of svg.querySelectorAll('g.gliss.wavy path')) {
+    const [x1, y1, x2, y2] = numbers(path.getAttribute('d'))
+    if (x1 !== undefined && y1 !== undefined && x2 !== undefined && y2 !== undefined)
+      drawWave(path, { from: [x1, y1], to: [x2, y2] }, GLISSANDO_WAVE)
+  }
+}
+
+function curveArpeggios(svg: SVGSVGElement) {
+  for (const group of svg.querySelectorAll('g.arpeg.curved')) {
+    const rects = [...group.querySelectorAll('rect')]
+    const boxes = rects.map((rect) => {
+      const read = (name: string) => Number(rect.getAttribute(name) ?? 0)
+      const [x, y] = [read('x'), read('y')]
+      return { x, y, right: x + read('width'), bottom: y + read('height') }
+    })
+    const thin = Math.min(
+      ...boxes.map(({ y, bottom, x, right }) => Math.min(bottom - y, right - x)),
+    )
+    if (boxes.length === 0) continue
+    const left = Math.min(...boxes.map(({ x }) => x))
+    const right = Math.max(...boxes.map((box) => box.right))
+    const top = Math.min(...boxes.map(({ y }) => y))
+    const bottom = Math.max(...boxes.map((box) => box.bottom))
+    const bow = 2 * left - right
+    const third = (bottom - top) / 3
+    const arc = svg.ownerDocument.createElementNS(SVG, 'path')
+    arc.setAttribute(
+      'd',
+      `M${right} ${top} C${bow} ${top + third} ${bow} ${bottom - third} ${right} ${bottom}`,
+    )
+    arc.setAttribute('fill', 'none')
+    arc.setAttribute('stroke', 'currentColor')
+    arc.setAttribute('stroke-width', String(thin))
+    arc.setAttribute('stroke-linecap', 'round')
+    rects[0]?.before(arc)
+    for (const rect of rects) rect.remove()
+  }
 }
 
 export function shiftLines(svg: SVGSVGElement, space = staffSpace(svg)) {
@@ -94,6 +149,8 @@ export function shiftLines(svg: SVGSVGElement, space = staffSpace(svg)) {
 export function restyleLines(svg: SVGSVGElement) {
   openBrackets(svg)
   wedgeLines(svg)
+  waveGlissandos(svg)
+  curveArpeggios(svg)
   for (const group of svg.querySelectorAll('g.bracketSpan')) {
     const style = LINE_STYLES.find((each) => group.classList.contains(each))
     if (!style) continue
@@ -105,9 +162,7 @@ export function restyleLines(svg: SVGSVGElement) {
       const size = Number(path.getAttribute('stroke-width') ?? 18)
       if (style === 'line-thick') path.setAttribute('stroke-width', String(size * THICK))
       if (style === 'line-wavy') {
-        path.setAttribute('d', wave(x1, x2, y, size))
-        path.setAttribute('fill', 'none')
-        path.setAttribute('stroke-linecap', 'round')
+        drawWave(path, { from: [x1, y], to: [x2, y] }, size)
         continue
       }
       if (style === 'line-dashed' || style === 'line-dashed-arrow')

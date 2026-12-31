@@ -10,6 +10,7 @@ import {
   TECHNIQUE_CODES,
   TICKS_PER_BEAT,
   TRILL_ACCIDENTALS,
+  JAZZ_MARKS,
   type Articulation,
   type Clef,
   type OctaveLine,
@@ -176,13 +177,17 @@ const ORNAMENT_ACTIONS: Readonly<Record<string, readonly EditorAction[]>> = {
   arpeggio: [{ type: 'mark', mark: { kind: 'arpeggio', arpeggio: true } }],
   arpup: [{ type: 'mark', mark: { kind: 'arpeggio', arpeggio: 'up' } }],
   arpdown: [{ type: 'mark', mark: { kind: 'arpeggio', arpeggio: 'down' } }],
+  arpcurved: [{ type: 'mark', mark: { kind: 'arpeggio', arpeggio: 'curved' } }],
   nonarp: [{ type: 'mark', mark: { kind: 'arpeggio', arpeggio: 'nonarp' } }],
   gliss: [{ type: 'line', line: 'gliss' }],
   glissando: [{ type: 'line', line: 'gliss' }],
-  scoop: [{ type: 'mark', mark: { kind: 'articulation', articulation: 'scoop' } }],
-  plop: [{ type: 'mark', mark: { kind: 'articulation', articulation: 'plop' } }],
-  doit: [{ type: 'mark', mark: { kind: 'articulation', articulation: 'doit' } }],
-  fall: [{ type: 'mark', mark: { kind: 'articulation', articulation: 'fall' } }],
+  glisswavy: [{ type: 'line', line: 'gliss-wavy' }],
+  ...Object.fromEntries(
+    JAZZ_MARKS.map((articulation) => [
+      typedName(articulation),
+      [{ type: 'mark', mark: { kind: 'articulation', articulation } }],
+    ]),
+  ),
 }
 
 export const typedOrnament = (text: string) => ORNAMENT_ACTIONS[typedName(text)]

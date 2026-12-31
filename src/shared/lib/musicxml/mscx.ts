@@ -1,6 +1,7 @@
 import { numberedBar } from './bar-numbers'
 import { subtitleOf } from './credits'
-import { parseChordSymbol, QUALIFIER_TEXT, qualitySuffix } from '@piano/music'
+import { parseChordSymbol, QUALIFIER_TEXT, qualitySuffix, type JazzMark } from '@piano/music'
+import { jazzMscx, jazzXml, readJazz, readJazzMscx } from './jazz-lines'
 import { harmonyXml, readHarmony } from './harmony'
 import { APP_FIELD, NO_BEAM, NOTE_TYPES, SOFTWARE, BAROQUE_OF } from './tables'
 import {
@@ -1446,6 +1447,7 @@ function voiceEvents(
           )
           const articulations = [
             ...symbols.flatMap(articulationsOf).map((name) => `<${name}/>`),
+            ...readJazzMscx(element).map((mark) => jazzXml(mark)),
             ...breathsAfter(voice, element).map(breathXml),
           ]
           const technical = symbols
@@ -1484,7 +1486,11 @@ function voiceEvents(
           const arpeggio =
             arpeggioKind === undefined
               ? ''
-              : tag('arpeggiate', { direction: { '1': 'up', '2': 'down' }[arpeggioKind] })
+              : arpeggioKind === '3'
+                ? '<non-arpeggiate type="bottom"/>'
+                : tag('arpeggiate', {
+                    direction: { '1': 'up', '2': 'down', '4': 'up', '5': 'down' }[arpeggioKind],
+                  })
 
           const ornaments = childrenOf(element, 'Ornament').flatMap((ornament) => {
             const symbol = textAt(ornament, 'subtype') ?? ''
@@ -1525,14 +1531,19 @@ function voiceEvents(
               )
               const sounding = pitch + shiftAt(at)
               const head = nameOf(NOTEHEADS, textAt(note, 'head') ?? '')
-              const glides = childrenOf(note, 'Spanner').some(
+              const glide = childrenOf(note, 'Spanner').find(
                 (spanner) => spanner.attrs.type === 'Glissando' && childOf(spanner, 'next'),
               )
               const notations = [
                 ties.stop ? tag('tied', { type: 'stop' }) : '',
                 ties.start ? tag('tied', { type: 'start' }) : '',
                 childOf(note, 'LaissezVib') ? tag('tied', { type: 'let-ring' }) : '',
-                glides ? tag('glissando', { type: 'start' }) : '',
+                glide
+                  ? tag('glissando', {
+                      type: 'start',
+                      'line-type': textAt(glide, 'Glissando', 'subtype') === '1' ? 'wavy' : 'solid',
+                    })
+                  : '',
                 index === 0 ? chordMarks + ornamentXml : '',
                 arpeggio,
                 finger ? tag('technical', {}, text('fingering', finger)) : '',
@@ -1659,11 +1670,12 @@ interface MscxEvent {
     tieStop: boolean
     letRing?: true
     look: string
-    glides: boolean
+    glide?: 'solid' | 'wavy'
     finger?: string
     bracketed?: string
   }[]
   articulations: string[]
+  jazz: JazzMark[]
   breaths: string[]
   fermata: string | undefined
   hidden: boolean
@@ -2248,9 +2260,7 @@ function readPart(
                   element.attrs.color ? colourMscx(element.attrs.color) : '',
                   element.attrs.dynamics === '0' ? text('play', 0) : '',
                 ].join(''),
-                glides: [...inNotations('glissando'), ...inNotations('slide')].some(
-                  (glide) => glide.attrs.type === 'start',
-                ),
+                ...glideOf([...inNotations('glissando'), ...inNotations('slide')]),
                 ...(finger ? { finger } : {}),
                 ...(bracketed ? { bracketed } : {}),
               }
@@ -2322,6 +2332,11 @@ function readPart(
                   ),
                 ),
               ),
+            jazz: inNotations('articulations').flatMap((holder) =>
+              holder.children.flatMap((child) =>
+                typeof child === 'string' ? [] : (readJazz(child) ?? []),
+              ),
+            ),
             breaths: inNotations('articulations').flatMap((holder) =>
               holder.children.flatMap((child) =>
                 typeof child === 'string' ? [] : (breathMscx(child) ?? []),
@@ -2329,6 +2344,7 @@ function readPart(
             ),
             fermata: inNotations('fermata').map((each) => textOf(each) || 'normal')[0],
             arpeggio: (() => {
+              if (inNotations('non-arpeggiate').length > 0) return 3
               const found = inNotations('arpeggiate')[0]
               if (!found) return undefined
               return found.attrs.direction === 'up' ? 1 : found.attrs.direction === 'down' ? 2 : 0
@@ -2488,7 +2504,7 @@ function linkTies(bars: readonly MscxBar[]) {
     for (const { voice, events } of voices)
       events.forEach((event, index) => {
         const next = events.slice(index + 1).find((later) => !later.rest)
-        if (next && event.notes[0]?.glides) {
+        if (next && event.notes[0]?.glide) {
           event.glideTo = { bar: next.bar, at: next.at, voice }
           next.glideFrom = { bar: event.bar, at: event.at, voice }
         }
@@ -2801,6 +2817,13 @@ function timeAt(bars: readonly MscxBar[], index: number): [number, number] {
   return [4, 4]
 }
 
+function glideOf(glides: readonly XmlElement[]): { glide?: 'solid' | 'wavy' } {
+  const start = glides.find(({ attrs }) => attrs.type === 'start')
+  if (!start) return {}
+  const line = start.attrs['line-type'] ?? (start.name === 'slide' ? 'solid' : 'wavy')
+  return { glide: line === 'wavy' ? 'wavy' : 'solid' }
+}
+
 function eventMscx(event: MscxEvent, voice: number): string {
   const values = [
     event.look,
@@ -2848,7 +2871,7 @@ function eventMscx(event: MscxEvent, voice: number): string {
           ? tag(
               'Spanner',
               { type: 'Glissando' },
-              tag('Glissando', {}, text('subtype', 1)),
+              tag('Glissando', {}, text('subtype', note.glide === 'wavy' ? 1 : 0)),
               tag('next', {}, location(here, event.glideTo)),
             )
           : '',
@@ -2870,5 +2893,6 @@ function eventMscx(event: MscxEvent, voice: number): string {
         text('tpc', note.tpc),
       )
     }),
+    ...event.jazz.map(jazzMscx),
   )
 }

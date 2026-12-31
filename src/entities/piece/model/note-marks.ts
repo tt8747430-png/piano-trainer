@@ -64,8 +64,20 @@ const ARTICULATION_WORDS: Readonly<Record<Articulation, string>> = {
   open: 'open',
   scoop: 'scoop',
   plop: 'plop',
+  'doit-short': 'doit-short',
   doit: 'doit',
+  'doit-long': 'doit-long',
+  'fall-short': 'fall-short',
   fall: 'fall',
+  'fall-long': 'fall-long',
+  'scoop-wavy': 'scoop-wavy',
+  'scoop-straight': 'scoop-straight',
+  'plop-wavy': 'plop-wavy',
+  'plop-straight': 'plop-straight',
+  'doit-wavy': 'doit-wavy',
+  'doit-straight': 'doit-straight',
+  'fall-wavy': 'fall-wavy',
+  'fall-straight': 'fall-straight',
   breath: 'breath',
   'breath-tick': 'breathtick',
   'breath-upbow': 'breathup',
@@ -107,7 +119,6 @@ const ARTICULATION_BY_WORD = new Map(
 )
 
 const GRACE = 'gr:'
-const GLISS = 'gliss'
 const BRACKET_WORDS: Readonly<Record<BracketLine, string>> = {
   bracket: 'bkt',
   'bracket-dashed': 'bkt-',
@@ -334,6 +345,7 @@ const MARK_ROWS: readonly MarkRow[] = [
     ['arp', true],
     ['arp^', 'up'],
     ['arpv', 'down'],
+    ['arp(', 'curved'],
     ['nonarp', 'nonarp'],
   ]),
   spelled('stem', [
@@ -422,7 +434,10 @@ const MARK_ROWS: readonly MarkRow[] = [
     OCTAVE_LINES.map((line) => [line, line] as const),
   ),
   spelledBy('bracket', BRACKET_WORDS, BRACKET_LINES),
-  flag('glissando', GLISS),
+  spelled('glissando', [
+    ['gliss', 'straight'],
+    ['gliss~', 'wavy'],
+  ]),
   spelled(
     'twoNoteTremolo',
     TREMOLO_STROKES.map((strokes) => [`${TWO_NOTE_TREMOLO}${strokes}`, strokes] as const),

@@ -156,6 +156,7 @@ export function OrnamentKeys() {
       <KeyGroup fold="ornaments/arpeggios" title={t('palette.groups.arpeggios')}>
         <MarkKeys faces={ARPEGGIO_MARKS} />
         <CommandKey command="score/line-gliss" />
+        <CommandKey command="score/line-gliss-wavy" />
       </KeyGroup>
       <KeyGroup fold="ornaments/jazz" title={t('palette.groups.jazz')}>
         <MarkKeys faces={JAZZ_ARTICULATIONS} />
