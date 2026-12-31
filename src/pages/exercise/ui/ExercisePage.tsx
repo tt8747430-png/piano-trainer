@@ -139,7 +139,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
               <FavouriteButton {...favourites.of(exercise.id)} />
             </div>
             {source ? (
-              <p className="ms-0.5 text-sm/[normal] text-muted-foreground">{unbroken(source)}</p>
+              <p className="text-sm/[normal] text-muted-foreground">{unbroken(source)}</p>
             ) : null}
           </div>
           <figure className="staff-card">

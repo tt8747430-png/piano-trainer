@@ -176,7 +176,7 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
               </h2>
               <FavouriteButton {...favourites.of(pattern.id)} />
             </div>
-            <p className="ms-0.5 text-sm/[normal] text-muted-foreground">
+            <p className="text-sm/[normal] text-muted-foreground">
               {editable ? t('patterns.personal') : partName(partOfShelf(pattern.group))}
             </p>
           </div>

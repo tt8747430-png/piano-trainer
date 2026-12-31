@@ -20,7 +20,7 @@ function Named({ name, line, quiet = false }: { name: ReactNode; line?: string; 
         {name}
       </h2>
       {line ? (
-        <p className="ms-0.5 text-sm leading-natural text-pretty text-muted-foreground">{line}</p>
+        <p className="text-sm leading-natural text-pretty text-muted-foreground">{line}</p>
       ) : null}
     </div>
   )

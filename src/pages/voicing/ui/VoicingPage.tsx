@@ -189,7 +189,7 @@ function Drill({
           <h2 className="text-5xl font-semibold tracking-title">
             {shape ? words.chord(shape) : null}
           </h2>
-          <p className="ms-0.5 text-sm leading-natural text-muted-foreground">
+          <p className="text-sm leading-natural text-muted-foreground">
             {t('voicings.drill.keyOf', { name: voicing.name, at: drill.at + 1 })}
           </p>
         </div>
