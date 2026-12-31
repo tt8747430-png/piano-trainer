@@ -128,5 +128,9 @@ export function restaffed(
       ),
     })),
     layouts: everyFormat(draft.layouts, (format) => formatMoved(format, placeOf, voicePlaceOf)),
+    moved: [
+      ...(draft.moved ?? []),
+      { staves: draft.staves.map((_, place) => voicePlaceOf({ place, voice: 1 })?.place ?? null) },
+    ],
   }
 }

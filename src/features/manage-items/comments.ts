@@ -65,6 +65,16 @@ export function deleteComments(store: PiecesStore, pieceId: PieceId, ids: readon
   change(store, pieceId, (comments) => comments.filter((comment) => !ids.includes(comment.id)))
 }
 
+export function moveComments(
+  store: PiecesStore,
+  pieceId: PieceId,
+  places: ReadonlyMap<string, Pick<ScoreComment, 'at' | 'staff'>>,
+): void {
+  change(store, pieceId, (comments) =>
+    comments.map((comment) => ({ ...comment, ...places.get(comment.id) })),
+  )
+}
+
 export function restoreComments(
   store: PiecesStore,
   pieceId: PieceId,

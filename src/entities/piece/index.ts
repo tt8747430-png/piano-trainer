@@ -387,6 +387,8 @@ export {
   withEveryStaff,
   writeDraft,
   type Draft,
+  type Splice,
+  type StavesMoved,
   type DraftBar,
   type DraftChord,
   type DraftNote,

@@ -168,6 +168,16 @@ export interface DraftStaff {
   readonly rides?: true
 }
 
+export interface Splice {
+  readonly at: Tick
+  readonly removed: Tick
+  readonly inserted: Tick
+}
+
+export interface StavesMoved {
+  readonly staves: readonly (number | null)[]
+}
+
 export interface Draft {
   readonly title?: string
   readonly header?: ScoreHeader
@@ -198,6 +208,7 @@ export interface Draft {
   readonly rests: readonly DraftRest[]
   readonly pedal: readonly PedalEvent[]
   readonly flow?: FlowFocus
+  readonly moved?: readonly (Splice | StavesMoved)[]
 }
 
 export const playedNote = (n: Performance['notes'][number], end: Tick): DraftNote => ({

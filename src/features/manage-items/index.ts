@@ -47,6 +47,7 @@ export {
   deleteComments,
   editComment,
   replyToComment,
+  moveComments,
   restoreComments,
 } from './comments'
 export { importSong } from './import-song'

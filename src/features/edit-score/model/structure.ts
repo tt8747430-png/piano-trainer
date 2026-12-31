@@ -88,5 +88,6 @@ export function spliceAll(
       (tick) => (later(tick) ? shifted(tick) : tick > at ? null : tick),
     ),
     pedal: draft.pedal.flatMap((event) => starts(event.tick).map((tick) => ({ ...event, tick }))),
+    moved: [...(draft.moved ?? []), { at, removed, inserted }],
   }
 }

@@ -19,6 +19,7 @@ import {
   type EditorTarget,
 } from '@/features/edit-score'
 import { setEditorMode } from '@/features/preferences'
+import { commentsFollow } from './comments-follow'
 
 export function useOpenedDraft(target: EditorTarget, flow: string | undefined) {
   const pieces = usePiecesStoreApi()
@@ -28,10 +29,12 @@ export function useOpenedDraft(target: EditorTarget, flow: string | undefined) {
   const [unsaved, setUnsaved] = useState(false)
   const settings = useSettingsStoreApi()
   const [startMode] = useState(() => selectEditorMode(settings.getState()))
+  const [follow] = useState(() => commentsFollow(pieces, target.id))
   const [store] = useState(() =>
     createEditorStore(
       readDraft(flow ? focusFlow(target.music, flow) : target.music),
-      (draft) => {
+      (draft, was) => {
+        follow(draft, was)
         const music = musicToSave(draft)
         setUnsaved(music === null)
         if (!music) return

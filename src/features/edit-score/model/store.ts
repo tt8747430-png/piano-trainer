@@ -13,7 +13,7 @@ export interface EditorStore extends StoreApi<EditorState> {
 
 export function createEditorStore(
   draft: Draft,
-  onChange: (draft: Draft) => void,
+  onChange: (draft: Draft, was: Draft) => void,
   insert?: boolean,
 ): EditorStore {
   const store = createStore<EditorState>()(() => initialEditor(draft, insert))
@@ -27,7 +27,7 @@ export function createEditorStore(
         command !== undefined && !MOVES_IN_HISTORY.has(action.type) && reduced.past !== before.past
       const after = labelled ? { ...reduced, command } : reduced
       store.setState(after, true)
-      if (after.draft !== before.draft) onChange(after.draft)
+      if (after.draft !== before.draft) onChange(after.draft, before.draft)
     },
     replace(next) {
       store.setState(initialEditor(next, store.getState().insert), true)
