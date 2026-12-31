@@ -31,7 +31,8 @@ The look and its reasons: `piano-data/specs/design-system.md`. Every component a
 
 ### Colour
 
-- **Blue acts, yellow plays, green is learned, red is wrong.** Never the same colour for two meanings, and never colour
+- **Blue makes or completes (New, Save, Next), yellow starts practice or sound (Start, Continue, Retry, Play), green is
+  learned, red is wrong.** An action has one colour on every page. Never the same colour for two meanings, and never colour
   as the only sign.
 - Roles only (`bg-primary`, `bg-play`, `bg-chosen`…), never a palette step (`p-blue-500`), in a component. A fill goes
   with its own `-foreground`. One `default` button in view.

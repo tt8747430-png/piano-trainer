@@ -27,7 +27,7 @@ export function LearnPage() {
         tools={
           <>
             <PhoneSearchButton />
-            <ActionMenu label={t('personal.new')} icon={Plus} tone="outline" actions={newActions} />
+            <ActionMenu label={t('personal.new')} icon={Plus} tone="primary" actions={newActions} />
           </>
         }
       />

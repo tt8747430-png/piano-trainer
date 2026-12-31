@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RunSummary as TrainerSummary } from '@/features/trainer'
-import { Button, Group, Row } from '@piano/ui'
+import { Button, Group, Row, PlayButton } from '@piano/ui'
 import { RunSummary } from '@piano/ui/music'
 import { missedAnswers } from './missed-answers'
 import { ReviewLink } from './ReviewLink'
@@ -76,13 +76,19 @@ export function TrainerRunResults({
       actions={
         <>
           {reviews ? (
-            <Button size="large" onClick={reviews}>
+            <PlayButton size="large" playing={false} onPlay={reviews}>
               {t('mistakes.practise')}
-            </Button>
+            </PlayButton>
           ) : null}
-          <Button tone={reviews ? 'quiet' : 'primary'} size="large" onClick={onAgain}>
-            {t('music:run.retry')}
-          </Button>
+          {reviews ? (
+            <Button tone="outline" size="large" onClick={onAgain}>
+              {t('music:run.retry')}
+            </Button>
+          ) : (
+            <PlayButton size="large" playing={false} onPlay={onAgain}>
+              {t('music:run.retry')}
+            </PlayButton>
+          )}
           <Button tone="outline" size="large" onClick={onDone}>
             {t('done')}
           </Button>

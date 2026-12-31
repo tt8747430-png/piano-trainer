@@ -20,6 +20,7 @@ import {
   sayUndo,
   ScreenHeader,
   StatusMessage,
+  PlayButton,
 } from '@piano/ui'
 import { useToday } from '@/widgets/practice-days'
 import { MILESTONE_SIGN } from '../model/icons'
@@ -102,9 +103,9 @@ export function NotificationsPage() {
               title={t('profile.notifications.emptyTitle')}
               description={t('profile.notifications.empty')}
               action={
-                <Button render={<Link to="/practice" />} size="large">
+                <PlayButton render={<Link to="/practice" />} size="large">
                   {t('profile.notifications.practiseNow')}
-                </Button>
+                </PlayButton>
               }
             />
           </div>

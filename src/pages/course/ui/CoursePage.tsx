@@ -9,7 +9,7 @@ import { stepOf } from '@/entities/step'
 import { useSettingsWindow } from '@/shared/lib'
 import { localText } from '@/shared/i18n'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { ScreenHeader, Button } from '@piano/ui'
+import { ScreenHeader, Button, PlayButton } from '@piano/ui'
 import {
   CourseAbout,
   CourseStanding,
@@ -49,7 +49,7 @@ function CourseAction({ course, editable }: { course: Course; editable: boolean 
   const word = !open ? 'review' : progress.done === 0 && !isBegun(read, open) ? 'start' : 'continue'
   const title = lesson ? localText(lesson.title, locale) : (pieceById(piece ?? '')?.title ?? '')
   return (
-    <Button
+    <PlayButton
       render={
         lesson ? (
           <CourseLessonLink course={course} lessonId={lesson.id} />
@@ -60,7 +60,7 @@ function CourseAction({ course, editable }: { course: Course; editable: boolean 
       {...(laptop ? { className: 'button-wraps' } : { wide: true })}
     >
       {t(`journey.${word}`, { title })}
-    </Button>
+    </PlayButton>
   )
 }
 

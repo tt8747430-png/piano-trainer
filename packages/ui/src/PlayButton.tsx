@@ -27,6 +27,7 @@ type Named =
 type PlayButtonProps = Named & {
   icon?: LucideIcon
   size?: 'default' | 'large'
+  wide?: boolean
   title?: string
   className?: string
 } & (
@@ -54,6 +55,7 @@ export function PlayButton({
   tile,
   icon = Play,
   size = 'default',
+  wide = false,
   title,
   className,
   render,
@@ -98,6 +100,7 @@ export function PlayButton({
   const look = {
     title,
     size,
+    wide,
     tone: yellow ? ('yellow' as const) : ('quiet-yellow' as const),
     icon: playing ? (resumes ? Pause : Square) : icon,
     ...(words ? { children: said, ...(render ? {} : { roomFor: [name, halt] }) } : { label: said }),

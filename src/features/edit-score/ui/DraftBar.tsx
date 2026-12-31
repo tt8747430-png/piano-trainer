@@ -82,7 +82,7 @@ export function DraftActions({
           },
         ]}
       />
-      <Button className="shrink-0" render={toPublish}>
+      <Button tone="primary" className="shrink-0" render={toPublish}>
         {t('original.publish')}
       </Button>
     </>
@@ -107,7 +107,7 @@ export function PublishDraftButton({
     <>
       <DraftStatus draft={draft} compact={compact || draft.drafted} className="me-2" />
       {draft.drafted ? (
-        <Button className="shrink-0" waiting={busy} onClick={() => void publish()}>
+        <Button tone="primary" className="shrink-0" waiting={busy} onClick={() => void publish()}>
           {t('original.publish')}
         </Button>
       ) : null}

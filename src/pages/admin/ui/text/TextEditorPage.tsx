@@ -365,7 +365,7 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
                 },
               ]}
             />
-            <Button disabled={blocked} onClick={() => void askToPublish()}>
+            <Button tone="primary" disabled={blocked} onClick={() => void askToPublish()}>
               {t('texts.publish')}
             </Button>
           </>

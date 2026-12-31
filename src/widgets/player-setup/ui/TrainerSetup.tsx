@@ -1,5 +1,5 @@
 import { MusicPicker } from '@piano/ui/music'
-import { Ear, KeyboardMusic, Layers, ListChecks, Play, type LucideIcon } from 'lucide-react'
+import { Ear, KeyboardMusic, Layers, ListChecks, type LucideIcon } from 'lucide-react'
 import { type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQualityName, useScaleKindName } from '@/shared/i18n'
@@ -37,7 +37,7 @@ import {
   scaleKindsIn,
   type Midi,
 } from '@piano/music'
-import { Picker, Row, Choice, Group, Toolbar, Button } from '@piano/ui'
+import { Picker, Row, Choice, Group, Toolbar, PlayButton } from '@piano/ui'
 import { selectTrainer, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setAutoNext } from '@/features/preferences'
 import { ListSheetRow } from './ListSheetRow'
@@ -358,9 +358,9 @@ export function TrainerSetup({
       {footer}
 
       <Toolbar at="page" label={t('quiz:setup.start')}>
-        <Button tone="primary" icon={Play} onClick={onStart}>
+        <PlayButton playing={false} onPlay={onStart}>
           {t('quiz:setup.start')}
-        </Button>
+        </PlayButton>
       </Toolbar>
     </div>
   )

@@ -1,4 +1,4 @@
-import { Badge, Button, Group, ProgressBar } from '@piano/ui'
+import { Badge, Button, Group, ProgressBar, PlayButton } from '@piano/ui'
 import { RunSummary } from '@piano/ui/music'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -69,9 +69,9 @@ export function JamResults({
   const r = 'music:run'
   const acts = (
     <>
-      <Button onClick={onRetry} size="large">
+      <PlayButton playing={false} onPlay={onRetry} size="large">
         {t(`${r}.retry`)}
-      </Button>
+      </PlayButton>
       <Button tone="outline" onClick={done} size="large">
         {t(`${r}.done`)}
       </Button>

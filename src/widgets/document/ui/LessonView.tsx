@@ -135,7 +135,7 @@ function LessonBar({
         </nav>
       </Sheet>
       <Button
-        tone={onward.ready ? 'primary' : 'outline'}
+        tone="primary"
         {...(onward.ahead ? { icon: ChevronRight } : {})}
         render={onward.link}
         onClick={onward.onGo}

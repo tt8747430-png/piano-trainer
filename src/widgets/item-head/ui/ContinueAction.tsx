@@ -1,4 +1,3 @@
-import { Play, Book } from 'lucide-react'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PieceLink, pieceById } from '@/entities/piece'
@@ -6,7 +5,7 @@ import { selectLearned, useProgress } from '@/entities/progress'
 import { StepLink } from '@/entities/step'
 import { localText } from '@/shared/i18n'
 import { cn, useLocale, unbroken } from '@piano/ui/lib'
-import { Button, ProgressBar } from '@piano/ui'
+import { ProgressBar, PlayButton } from '@piano/ui'
 import { useStepTitle } from '@/entities/course'
 import { useContinueStep, continueVerb, reviewStep, trackProgress } from '@/features/progress'
 
@@ -20,8 +19,6 @@ export function ContinueAction() {
   const next = open ?? reviewStep()
   if (!next) return null
   const { step } = next
-  const read = step.kind === 'lesson' || step.kind === 'course-lesson'
-  const Icon = read ? Book : Play
   const title = stepTitle(step).primary
   const track = 'course' in next ? next.course : next.journey
   const progress = trackProgress(next, learned)
@@ -37,7 +34,6 @@ export function ContinueAction() {
     />
   )
   const button = {
-    tone: 'primary',
     size: 'large',
     render: <span aria-hidden />,
     className: 'group-hover:reacts-hover',
@@ -64,11 +60,9 @@ export function ContinueAction() {
         {bar}
       </span>
       {firstVisit ? (
-        <Button {...button} icon={Icon}>
-          {t('startTrack')}
-        </Button>
+        <PlayButton {...button}>{t('startTrack')}</PlayButton>
       ) : (
-        <Button {...button} icon={Icon} label={t(verb)} />
+        <PlayButton {...button} label={t(verb)} />
       )}
     </>
   )

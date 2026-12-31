@@ -159,9 +159,9 @@ function Drill({
           ]}
           actions={
             <>
-              <Button size="large" onClick={onAgain}>
+              <PlayButton size="large" playing={false} onPlay={onAgain}>
                 {t('music:run.retry')}
-              </Button>
+              </PlayButton>
               <Button tone="outline" size="large" render={<Link to="/practice/chords/voicings" />}>
                 {t('common:done')}
               </Button>

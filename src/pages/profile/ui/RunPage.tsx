@@ -14,7 +14,7 @@ import {
 import { askMistakes, mistakesOf, runPlaceOf, useRunName } from '@/features/trainer'
 import { clockSaid } from '@/shared/lib'
 import { useLocale } from '@piano/ui/lib'
-import { ScreenHeader, Button, StatusMessage } from '@piano/ui'
+import { ScreenHeader, Button, StatusMessage, PlayButton } from '@piano/ui'
 import { useToday } from '@/widgets/practice-days'
 import { PractiseMistakes, RunAnswers, useRoundFigures } from '@/widgets/player'
 import { replayHref } from '../model/replay'
@@ -35,9 +35,9 @@ const trainerAt = ({ trainerId, level, drill }: RunPlace) =>
 function RetryRun({ place }: { place: RunPlace }) {
   const { t } = useTranslation('music')
   return (
-    <Button render={<Link {...trainerAt(place)} />} size="large">
+    <PlayButton render={<Link {...trainerAt(place)} />} size="large">
       {t('run.retry')}
-    </Button>
+    </PlayButton>
   )
 }
 

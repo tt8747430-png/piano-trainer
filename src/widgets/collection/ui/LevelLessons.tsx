@@ -20,7 +20,6 @@ import {
 } from '@/entities/step'
 import { localText } from '@/shared/i18n'
 import {
-  Button,
   Group,
   LessonPath,
   LessonPathStep,
@@ -28,6 +27,7 @@ import {
   LevelMark,
   ProgressBar,
   ScaleIcon,
+  PlayButton,
 } from '@piano/ui'
 import { isBegun, journeyProgress, lessonShare, openJourneyStep } from '@/features/progress'
 import { afterWorthSaying } from '../model/after'
@@ -221,12 +221,12 @@ export function LevelLessons({ journey }: { journey: Journey }) {
             <ProgressBar done={progress.done} total={progress.total} />
           </div>
           {go ? (
-            <Button
+            <PlayButton
               {...(laptop ? { className: 'button-wraps' } : { wide: true })}
               render={<StepLink step={go} />}
             >
               {t(`learn:journey.${goWord}`, { title: stepTitle(go).primary })}
-            </Button>
+            </PlayButton>
           ) : null}
         </>
       }
