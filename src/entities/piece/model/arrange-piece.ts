@@ -53,8 +53,24 @@ function chartOpening(chart: Chart, bars: number): Chart {
   }
 }
 
+const onTheRightHand = <On extends number | 'rh' | 'lh'>(on: On) => (on === 0 ? 'rh' : on)
+
+export function writtenIn(piece: Piece, version: PracticeChoice['version']): Piece {
+  if (version !== 'easy' || isDegreePiece(piece) || writtenPartOf(piece) !== 'melody') return piece
+  const { staves = [], hands, handSpans, lyrics, words, ...rest } = piece
+  const [tune, ...others] = staves
+  if (!tune || others.length > 0 || hands?.rh !== undefined || tune.transposition) return piece
+  return {
+    ...rest,
+    hands: { ...hands, rh: tune.notes },
+    ...(tune.spans ? { handSpans: { ...handSpans, rh: tune.spans } } : {}),
+    ...(lyrics ? { lyrics, lyricsOn: 'rh' } : {}),
+    ...(words ? { words: words.map((line) => ({ ...line, on: onTheRightHand(line.on) })) } : {}),
+  }
+}
+
 export function arrangePiece(
-  piece: Piece,
+  written: Piece,
   choice: PracticeChoice,
   patterns: Patterns,
   {
@@ -63,6 +79,7 @@ export function arrangePiece(
     firstBars,
   }: { unfold?: boolean; again?: boolean; firstBars?: number } = {},
 ): Performance {
+  const piece = writtenIn(written, choice.version)
   const chart = harmonyChart(piece, chartOf(piece, choice.chordSize ?? undefined), choice.harmony)
   const played =
     choice.version === 'simple'

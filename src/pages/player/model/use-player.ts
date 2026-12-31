@@ -7,6 +7,7 @@ import {
   useSheetHeadings,
   usePieces,
   playersOf,
+  writtenIn,
   isDegreePiece,
   movementKey,
   type Piece,
@@ -123,11 +124,12 @@ export function usePlayer(
   )
   const live = useLiveTempo(key, inOrder, search.tempo ?? piece.tempo)
   const mine = useMemo(() => {
-    const part = (isDegreePiece(piece) ? [] : playersOf(piece)).find(
+    const shown = writtenIn(piece, choice.version)
+    const part = (isDegreePiece(shown) ? [] : playersOf(shown)).find(
       (each) => each.id === search.part,
     )
     return part ? playerStaves(part) : null
-  }, [piece, search.part])
+  }, [piece, choice.version, search.part])
   const player = usePracticePlayer(
     performance,
     search,

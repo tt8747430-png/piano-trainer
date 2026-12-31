@@ -183,3 +183,29 @@ describe('a player who changes from piano to organ', () => {
     ])
   })
 })
+
+describe('Easy, of a tune the app accompanies', () => {
+  const tune: Piece = {
+    ...song('block'),
+    lines: ['{verse} C G'],
+    staves: [{ notes: 'E4/2 D4/2 | D4/4' }],
+    lyrics: ['one two three'],
+  }
+  const easy = arrangePiece(tune, { ...ownChoice(tune), version: 'easy' }, catalogPatterns)
+
+  it('gives the right hand the melody with its words, and the left single bass notes', () => {
+    const played = (hand: 'rh' | 'lh') =>
+      easy.notes.filter((note) => note.hand === hand && !note.silent).map((note) => note.midi)
+    expect(played('rh')).toEqual([64, 62, 62])
+    expect(played('lh')).toEqual([48, 55])
+    expect(easy.notes.filter((note) => note.lyrics).map((note) => note.hand)).toEqual([
+      'rh',
+      'rh',
+      'rh',
+    ])
+  })
+
+  it('has no melody staff of its own above the piano', () => {
+    expect(easy.staves ?? []).toEqual([])
+  })
+})

@@ -7,6 +7,7 @@ import {
   entryTitles,
   isDegreePiece,
   isLeadSheet,
+  writtenIn,
   isPiece,
   printedHeader,
   sheetHeader,
@@ -98,7 +99,8 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
     live,
     mine,
   } = usePlayer(piece, search, setSearch, timesThrough.count)
-  const chart = isDegreePiece(piece) ? null : piece
+  const shown = writtenIn(piece, choice.version)
+  const chart = isDegreePiece(shown) ? null : shown
   const piano = !isLeadSheet(piece)
   const title = entryTitles(piece, locale).primary
   const pieces = usePiecesStoreApi()
