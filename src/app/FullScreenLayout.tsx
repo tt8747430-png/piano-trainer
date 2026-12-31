@@ -14,7 +14,7 @@ export function FullScreenLayout() {
       {...FULL_SCREEN_SCROLL_MARK}
       data-full-screen=""
       className={cn(
-        'flex h-dvh flex-col',
+        'flex h-dvh flex-col bg-background',
         edgeToEdge
           ? 'overflow-hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]'
           : 'overflow-y-auto px-gutter-safe pt-safe pb-safe lg:pt-2 lg:[--gutter:--spacing(6)]',

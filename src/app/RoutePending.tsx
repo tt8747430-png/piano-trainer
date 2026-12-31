@@ -1,6 +1,6 @@
 import { useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { cn, LAPTOP, TABLET, useMediaQuery } from '@piano/ui/lib'
+import { cn, LAPTOP, TABLET, useMediaQuery, useStatusBar } from '@piano/ui/lib'
 import { Group, RAIL_PANEL, Skeleton, usePanelHidden, usePanelRoom } from '@piano/ui'
 import { NOTES_PANEL } from '@/entities/views'
 import { useDrawnPiano } from '@/features/playback'
@@ -165,6 +165,7 @@ const RAILS = { play: 'player-panels', edit: 'score-settings', practice: 'chord-
 
 function PlayerShape({ sheet }: { sheet: boolean }) {
   const { folded } = useDrawnPiano()
+  useStatusBar(useMediaQuery(LAPTOP) ? null : 'bar')
   const { t } = useTranslation('common')
   const place = useRouterState({
     select: ({ location }) => {

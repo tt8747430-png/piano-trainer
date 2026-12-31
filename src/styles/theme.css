@@ -300,6 +300,12 @@
     scroll-padding-top: calc(--spacing(20) + max(--spacing(4), env(safe-area-inset-top)));
   }
 }
+@media screen {
+  html[data-status-bar='bar'][data-theme],
+  html[data-status-bar='bar'] body {
+    background: var(--inverse);
+  }
+}
 @utility button-wraps {
   flex-shrink: 1;
   min-width: 0;

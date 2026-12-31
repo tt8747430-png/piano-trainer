@@ -2,6 +2,7 @@ import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
 import { useTranslation } from 'react-i18next'
 import { cn } from '../lib/cn'
 import { SLOT_HOOK } from '../lib/dom-hooks'
+import { useStatusBar } from '../lib/use-status-bar'
 
 import { Button } from './button'
 import { XIcon } from 'lucide-react'
@@ -37,6 +38,11 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
   )
 }
 
+function FillsStatusBar() {
+  useStatusBar('page')
+  return null
+}
+
 function DialogContent({
   className,
   children,
@@ -61,6 +67,7 @@ function DialogContent({
         )}
         {...props}
       >
+        {fillsScreen ? <FillsStatusBar /> : null}
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close
