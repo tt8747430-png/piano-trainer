@@ -31,6 +31,7 @@ export function ShortcutsPanel({
   const groups = useListedShortcuts()
   const canChoose = useMediaQuery(LAPTOP) && Boolean(keyChooser)
   const three = takesThree(groups)
+  const one = groups.length === 1
   const long = groups.reduce((sum, group) => sum + group.rows.length, 0) > LONG_LIST
   if (choosing && canChoose)
     return (
@@ -50,7 +51,7 @@ export function ShortcutsPanel({
       open={open}
       onOpenChange={onOpenChange}
       title={t('shortcuts.title')}
-      size={three || long ? 'large' : 'medium'}
+      size={three || long ? 'large' : one ? 'small' : 'medium'}
       dismiss="close"
     >
       {canChoose ? (
@@ -58,7 +59,7 @@ export function ShortcutsPanel({
           {t('shortcuts.change')}
         </Button>
       ) : null}
-      <div className={cn('gap-x-8', three ? 'sm:columns-3' : 'sm:columns-2')}>
+      <div className={cn('gap-x-8', three ? 'sm:columns-3' : !one && 'sm:columns-2')}>
         {groups.map((group) => (
           <section key={group.name} className="break-inside-avoid pb-6 last:pb-0">
             <h3 className="pb-1 section-label">{group.name}</h3>
