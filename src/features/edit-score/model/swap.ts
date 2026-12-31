@@ -1,5 +1,12 @@
 import type { Tick } from '@piano/music'
-import { type Draft, type DraftNote, type NoteLayer, barsOf, totalTicks } from '@/entities/piece'
+import {
+  type Draft,
+  type DraftNote,
+  type DraftRest,
+  type NoteLayer,
+  barsOf,
+  totalTicks,
+} from '@/entities/piece'
 import { ratiosCarried } from './note-marks'
 import { notesOf, withNotes } from './notes'
 
@@ -15,8 +22,13 @@ function restsIn(from: Tick, to: Tick, starts: readonly Tick[]): Slot[] {
   return cuts.slice(1).map((end, i) => ({ start: cuts[i] ?? from, end, notes: [] }))
 }
 
-function slotsOf(draft: Draft, notes: readonly DraftNote[]): Slot[] {
-  const starts = barsOf(draft).map((bar) => bar.start)
+function slotsOf(draft: Draft, notes: readonly DraftNote[], rests: readonly DraftRest[]): Slot[] {
+  const starts = [
+    ...new Set([
+      ...barsOf(draft).map((bar) => bar.start),
+      ...rests.flatMap((rest) => [rest.startTick, rest.startTick + rest.durationTicks]),
+    ]),
+  ].sort((a, b) => a - b)
   const onsets = [...new Set(notes.map((n) => n.startTick))].sort((a, b) => a - b)
   const slots: Slot[] = []
   let at: Tick = 0
@@ -48,7 +60,8 @@ export function swapped(
   direction: -1 | 1,
 ): { readonly draft: Draft; readonly tick: Tick } | null {
   const notes = notesOf(draft, layer)
-  const slots = slotsOf(draft, notes)
+  const rests = draft.rests.filter((rest) => rest.layer === layer && rest.voice === undefined)
+  const slots = slotsOf(draft, notes, rests)
   const index = slots.findIndex((slot) => slot.start === at)
   const chosen = slots[index]
   const other = slots[index + direction]
@@ -59,8 +72,18 @@ export function swapped(
     ...second.notes.map((n): [DraftNote, DraftNote] => [n, { ...n, startTick: first.start }]),
     ...first.notes.map((n): [DraftNote, DraftNote] => [n, { ...n, startTick: later }]),
   ])
+  const movedBy = ({ startTick }: DraftRest): Tick => {
+    if (startTick >= first.start && startTick < first.end) return later - first.start
+    return startTick >= second.start && startTick < second.end ? first.start - second.start : 0
+  }
+  const next = withNotes(draft, layer, ratiosCarried(draft.meter, notes, moved))
   return {
-    draft: withNotes(draft, layer, ratiosCarried(draft.meter, notes, moved)),
+    draft: {
+      ...next,
+      rests: draft.rests.map((rest) =>
+        rests.includes(rest) ? { ...rest, startTick: rest.startTick + movedBy(rest) } : rest,
+      ),
+    },
     tick: direction > 0 ? later : first.start,
   }
 }
