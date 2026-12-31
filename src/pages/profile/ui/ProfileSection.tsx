@@ -12,9 +12,9 @@ export function ProfileSection({
   info,
   children,
 }: {
-  fold: 'week' | 'history' | 'badges' | 'achievements' | 'workOn'
+  fold: 'week' | 'history' | 'achievements' | 'workOn'
   title: string
-  to?: '/profile/badges' | '/profile/achievements' | '/profile/history'
+  to?: '/profile/achievements' | '/profile/history'
   aside?: ReactNode
   info?: ReactNode
   children: ReactNode

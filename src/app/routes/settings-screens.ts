@@ -26,7 +26,6 @@ export {
   AchievementPage,
   AchievementsPage,
   BadgePage,
-  BadgesPage,
   HistoryPage,
   NotificationsPage,
   ProfilePage,

@@ -15,12 +15,6 @@ const streakRoute = createRoute({
   staticData: { pending: 'column' },
   component: lazyRouteComponent(settingsScreens, 'StreakPage'),
 })
-const badgesRoute = createRoute({
-  getParentRoute: () => shellRoute,
-  path: '/profile/badges',
-  staticData: { pending: 'column' },
-  component: lazyRouteComponent(settingsScreens, 'BadgesPage'),
-})
 const badgeRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/profile/badges/$badgeId',
@@ -103,7 +97,6 @@ export const accountRoutes = {
   shell: {
     profileRoute,
     streakRoute,
-    badgesRoute,
     badgeRoute,
     achievementsRoute,
     achievementRoute,

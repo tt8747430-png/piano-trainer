@@ -7,27 +7,8 @@ import { useProfileFigures } from '@/features/progress'
 import { cn, unbroken } from '@piano/ui/lib'
 import { useDayName } from '../model/format'
 import { useBadgeStanding } from '../model/use-badge-standing'
-import { BadgeRow } from './BadgesPreview'
 import { BadgeMark } from './marks'
 import { WayToEarn } from './WayToEarn'
-
-export function BadgesPage() {
-  const { t } = useTranslation('account')
-  const figures = useProfileFigures()
-  const badges = useMemo(() => badgesOf(figures), [figures])
-  return (
-    <div className="flex flex-col gap-2">
-      <ScreenHeader column="at-every-size" title={t('profile.badges.title')} back />
-      <div className="page-column flex flex-col gap-8">
-        <Group>
-          {badges.map((badge) => (
-            <BadgeRow key={badge.id} badge={badge} />
-          ))}
-        </Group>
-      </div>
-    </div>
-  )
-}
 
 export function BadgePage() {
   const { t } = useTranslation('account')

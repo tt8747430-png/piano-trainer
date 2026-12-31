@@ -12,7 +12,6 @@ import { Avatar, Skeleton, ScreenHeader, Button } from '@piano/ui'
 import { useToday } from '@/widgets/practice-days'
 import { usePracticeTime } from '../model/format'
 import { AchievementsPreview } from './AchievementsPreview'
-import { BadgesPreview } from './BadgesPreview'
 import { HistoryPreview } from './HistoryPreview'
 import { WeekCard } from './WeekCard'
 import { WorkOnPreview } from './WorkOnPreview'
@@ -67,16 +66,13 @@ export function ProfilePage() {
           <WeekCard />
         </Cell>
         <Cell className="max-lg:order-5">
-          <BadgesPreview />
+          <AchievementsPreview />
         </Cell>
         <Cell className="lg:col-span-2">
           <WorkOnPreview />
         </Cell>
-        <Cell>
+        <Cell className="lg:col-span-2">
           <HistoryPreview />
-        </Cell>
-        <Cell className="max-lg:order-6">
-          <AchievementsPreview />
         </Cell>
       </div>
     </div>
@@ -190,6 +186,7 @@ function Tiles() {
   const figures = useProfileFigures()
   const time = usePracticeTime()
   const run = useMemo(() => streak(days, today), [days, today])
+  if (run === 0 && figures.songsLearned === 0 && figures.practiceSeconds === 0) return <FirstStep />
   return (
     <ul
       aria-label={t('profile.figures')}
@@ -226,6 +223,16 @@ function Tiles() {
         </Link>
       </li>
     </ul>
+  )
+}
+
+function FirstStep() {
+  const { t } = useTranslation('account')
+  return (
+    <section className="flex flex-col items-start gap-3 card p-4">
+      <p className="text-pretty">{t('profile.start.line')}</p>
+      <Button render={<Link to="/" />}>{t('profile.start.open')}</Button>
+    </section>
   )
 }
 

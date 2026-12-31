@@ -204,6 +204,10 @@
       "streak_one": "New longest streak: {{count}} day",
       "streak_other": "New longest streak: {{count}} days",
       "accuracy": "Best accuracy: {{percent}}%"
+    },
+    "start": {
+      "line": "Your streak, learned songs and practice time show here once you have played.",
+      "open": "Open Learn"
     }
   },
   "editProfile": {

@@ -2,11 +2,12 @@ import { Group, PAINT, ScreenHeader, type Paint } from '@piano/ui'
 import { cn } from '@piano/ui/lib'
 import { useParams } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { isMilestoneId, levelOf, useProgress } from '@/entities/progress'
+import { badgesOf, isMilestoneId, levelOf, useProgress } from '@/entities/progress'
 import { useProfileFigures } from '@/features/progress'
 import { useDayName } from '../model/format'
 import { useMilestones } from '../model/use-milestones'
 import { MilestoneRow } from './AchievementsPreview'
+import { BadgeRow } from './BadgeRow'
 import { MilestoneMark } from './marks'
 import { WayToEarn } from './WayToEarn'
 
@@ -73,6 +74,11 @@ export function AchievementsPage() {
               </div>
             ))}
           </dl>
+        </Group>
+        <Group level="section" title={t('profile.badges.title')}>
+          {badgesOf(figures).map((badge) => (
+            <BadgeRow key={badge.id} badge={badge} />
+          ))}
         </Group>
         <Group
           level="section"

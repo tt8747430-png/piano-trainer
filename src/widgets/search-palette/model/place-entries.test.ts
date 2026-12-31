@@ -14,9 +14,15 @@ it('lists the pages of the profile', () => {
     '/profile/streak',
     '/profile/history',
     '/profile/achievements',
-    '/profile/badges',
     '/profile/notifications',
   ])
+})
+
+it('finds the achievements by the word badges', () => {
+  const entries = profileEntries(true, { profile: 'Profile', setting: said })
+  expect(
+    searchIndex(entries, 'badges').flatMap(({ entries: found }) => found.map(({ id }) => id)),
+  ).toEqual(['profile:/profile/achievements'])
 })
 
 it('offers a guest the way to sign in', () => {

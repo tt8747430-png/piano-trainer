@@ -1,9 +1,12 @@
 import { Row, Group } from '@piano/ui'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import type { MilestoneId } from '@/entities/progress'
+import { badgesOf, useProgress, type MilestoneId } from '@/entities/progress'
+import { useProfileFigures } from '@/features/progress'
+import { BadgeRow } from './BadgeRow'
 import { ProfileSection } from './ProfileSection'
 import { useDayName } from '../model/format'
+import { shownAwards } from '../model/shown-awards'
 import { useMilestones } from '../model/use-milestones'
 import { MilestoneMark } from './marks'
 
@@ -33,13 +36,9 @@ export function MilestoneRow({ id, day }: { id: MilestoneId; day: string | null 
 
 export function AchievementsPreview() {
   const { t } = useTranslation('account')
+  const figures = useProfileFigures()
+  const earned = useProgress((state) => state.earned)
   const milestones = useMilestones()
-  const shown = [
-    ...milestones
-      .filter((milestone) => milestone.day !== null)
-      .toSorted((a, b) => (b.day ?? '').localeCompare(a.day ?? '')),
-    ...milestones.filter((milestone) => milestone.day === null),
-  ].slice(0, 3)
   return (
     <ProfileSection
       fold="achievements"
@@ -47,9 +46,13 @@ export function AchievementsPreview() {
       to="/profile/achievements"
     >
       <Group>
-        {shown.map((milestone) => (
-          <MilestoneRow key={milestone.id} {...milestone} />
-        ))}
+        {shownAwards(badgesOf(figures), milestones, earned).map((award) =>
+          award.kind === 'badge' ? (
+            <BadgeRow key={award.badge.id} badge={award.badge} />
+          ) : (
+            <MilestoneRow key={award.id} id={award.id} day={award.day} />
+          ),
+        )}
       </Group>
     </ProfileSection>
   )

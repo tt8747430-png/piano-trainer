@@ -1,5 +1,5 @@
 import type { Tile } from '@piano/ui/music'
-import { Award, Bell, Flame, History, LogIn, Trophy, UserRound } from 'lucide-react'
+import { Bell, Flame, History, LogIn, Trophy, UserRound } from 'lucide-react'
 import type { SettingText } from '@/features/find-settings'
 import { TRAINER_IDS, type TrainerId } from '@/features/trainer'
 import type { IndexEntry } from './index-entries'
@@ -10,11 +10,11 @@ export interface ProfilePlace {
     | '/profile/streak'
     | '/profile/history'
     | '/profile/achievements'
-    | '/profile/badges'
     | '/profile/notifications'
     | '/account/sign-in'
   readonly title: SettingText
   readonly tile: Tile
+  readonly also?: SettingText
   readonly guest?: true
 }
 
@@ -33,12 +33,8 @@ const PROFILE_PLACES: readonly ProfilePlace[] = [
   {
     to: '/profile/achievements',
     title: 'account:profile.achievements.title',
+    also: 'account:profile.badges.title',
     tile: { icon: Trophy, paint: 'grass' },
-  },
-  {
-    to: '/profile/badges',
-    title: 'account:profile.badges.title',
-    tile: { icon: Award, paint: 'lilac' },
   },
   {
     to: '/profile/notifications',
@@ -77,7 +73,7 @@ export const profileEntries = (signedIn: boolean, names: PlaceNames): readonly I
       title,
       ...(title === names.profile ? {} : { detail: names.profile }),
       detailShownOnly: true,
-      words,
+      words: place.also ? [...words, ...names.setting(place.also).names] : words,
       target: { opens: 'place', place },
     }
   })

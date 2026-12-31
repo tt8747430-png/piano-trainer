@@ -1,5 +1,5 @@
 export { AchievementPage, AchievementsPage } from './ui/AchievementsPage'
-export { BadgePage, BadgesPage } from './ui/BadgesPage'
+export { BadgePage } from './ui/BadgePage'
 export { HistoryPage } from './ui/HistoryPage'
 export { NotificationsPage } from './ui/NotificationsPage'
 export { ProfilePage } from './ui/ProfilePage'
