@@ -279,7 +279,11 @@ export function EngravedScore({
 
   const size =
     engraving.status === 'ready'
-      ? { width: engraving.layout.width, height: engraving.layout.height }
+      ? {
+          width: engraving.layout.width,
+          height: engraving.layout.height,
+          '--drawn-width': `${engraving.layout.width}px`,
+        }
       : { height: scoreHeight(score, drawn, gap) * scale, width: waitingWidth ?? fill }
   return (
     <div ref={sheet} {...OWN_TIP_HOOK.on()} className="relative isolate" style={size}>

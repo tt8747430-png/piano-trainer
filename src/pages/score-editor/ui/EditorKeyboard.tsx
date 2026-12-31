@@ -67,7 +67,7 @@ export function EditorKeyboard({
     <div
       {...AREA_HOOK.on('keys')}
       className={cn(
-        'relative vt-keys min-w-0 shrink-0',
+        'relative vt-keys print:hidden min-w-0 shrink-0',
         edge === undefined
           ? '-mx-gutter'
           : edge === 'inside'

@@ -49,7 +49,7 @@ export function PieceView({ piece }: { piece: Piece }) {
   const settings = useSettingsWindow()
   const favourites = useSongFavourites()
   return (
-    <div className="flex flex-col gap-1 pb-24 lg:mx-auto lg:w-full lg:max-w-[55rem]">
+    <div className="flex flex-col gap-1 pb-24 print:pb-0 lg:mx-auto lg:w-full lg:max-w-[55rem]">
       <PieceHeader
         entry={piece}
         column="of-page"

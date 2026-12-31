@@ -1316,12 +1316,19 @@
   [data-slot='group-head'] {
     break-after: avoid;
   }
+  [data-slot='tile'],
   figure,
   li,
   tr,
   dl > div,
   [data-slot='group']:not(:has(:nth-child(13))) {
     break-inside: avoid;
+  }
+  [data-slot='written-music'] {
+    container-type: inline-size;
+  }
+  [data-slot='written-music'] :has(> [data-slot='score']) {
+    zoom: min(1, tan(atan2(100cqi, var(--drawn-width, 1px))));
   }
   [data-slot='printed-score'] {
     page: score;

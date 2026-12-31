@@ -72,6 +72,7 @@ export function PlayButton({
     const Sign = playing ? Square : Play
     return (
       <Button
+        data-slot="tile"
         label={label}
         title={title}
         tone="outline"
@@ -84,7 +85,7 @@ export function PlayButton({
         <Sign
           aria-hidden
           className={cn(
-            'absolute top-1.5 right-1.5 size-2.5 fill-current',
+            'absolute top-1.5 right-1.5 size-2.5 fill-current print:hidden',
             !playing && 'opacity-70',
           )}
         />

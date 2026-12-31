@@ -20,6 +20,7 @@ import {
   dataHook,
   elementsIn,
   LARGE_TEXT,
+  SLOT_HOOK,
   useElementSize,
   useMediaQuery,
   useNoteSpelling,
@@ -386,6 +387,7 @@ export function WrittenMusic({
       )}
       <div
         ref={root}
+        {...SLOT_HOOK.on('written-music')}
         className={cn(
           'flex w-full min-w-0 flex-col gap-3',
           size === 'subject' && lines.length === 1 ? 'items-center' : 'items-start',

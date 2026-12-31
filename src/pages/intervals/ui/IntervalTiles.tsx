@@ -30,6 +30,7 @@ export function IntervalTiles({
                 return (
                   <Button
                     key={name}
+                    data-slot="tile"
                     tone="outline"
                     label={`${title}. ${t('music:intervalCard.semitones', { n: INTERVALS[name].semitones })}`}
                     pressed={name === chosen}

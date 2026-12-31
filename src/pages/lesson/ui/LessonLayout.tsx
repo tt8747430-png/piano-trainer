@@ -68,7 +68,7 @@ export function LessonLayout({
     sayUndo(t('lessonLearned', { title }), () => unmarkLearned(progress, step))
   }
   return (
-    <div className="flex w-full flex-col gap-2 pb-36 lg:gap-6">
+    <div className="flex w-full flex-col gap-2 pb-36 print:pb-0 lg:gap-6">
       <ScreenHeader
         title={title}
         back={back}

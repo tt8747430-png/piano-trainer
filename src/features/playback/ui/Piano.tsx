@@ -161,7 +161,12 @@ function PagePiano({ range, height, className, ...piano }: PlacedPiano) {
   const shown = useShownRange(range, all)
   if (folded) return null
   return (
-    <div className={cn('vt-keys -mx-gutter landscape-phone:mr-beside-page-toolbar', className)}>
+    <div
+      className={cn(
+        'vt-keys print:hidden -mx-gutter landscape-phone:mr-beside-page-toolbar',
+        className,
+      )}
+    >
       <Keys
         {...piano}
         asChosen

@@ -71,7 +71,7 @@ function SongsPhone({
     />
   )
   return (
-    <div className="flex flex-col gap-4 pb-24">
+    <div className="flex flex-col gap-4 pb-24 print:pb-0">
       <ScreenHeader
         title={t('title')}
         titleStyle="large"

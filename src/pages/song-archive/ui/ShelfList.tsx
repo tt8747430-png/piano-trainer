@@ -264,7 +264,7 @@ export function ShelfList({
   const nothing = target.length === 0 ? t('select.noneFound') : undefined
   const { loss } = acts
   return (
-    <div className="flex flex-col gap-4 pb-28">
+    <div className="flex flex-col gap-4 pb-28 print:pb-0">
       {laptop ? (
         <ScreenHeader
           title={heading}

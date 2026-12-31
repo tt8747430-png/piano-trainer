@@ -5,6 +5,7 @@ type HookedSlot =
   | 'sheet-system'
   | 'sheet-page'
   | 'song-print'
+  | 'written-music'
   | 'system-divider'
   | 'page-canvas'
   | 'score-scroller'
