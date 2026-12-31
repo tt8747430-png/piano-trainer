@@ -39,10 +39,10 @@ import { NotationPanel } from './NotationPanel'
 import {
   elementIn,
   LAPTOP,
-  keysSaid,
   SLOT_HOOK,
   useMediaQuery,
   useShortcuts,
+  keysSaid,
   useShortcutsPlatform,
 } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
@@ -56,9 +56,9 @@ import {
 } from '@/widgets/player-setup'
 import {
   type CommandId,
-  useCommandLabel,
+  useCommand,
   useCommandSearch,
-  useCommandCaps,
+  type CommandView,
   useEditorState,
   useMovementKey,
   useScoreEditorContext,
@@ -81,12 +81,23 @@ const PLACES: readonly {
   { panel: 'audio', icon: Volume2 },
 ]
 
-const RAIL_EDITS = [
-  { command: 'score/undo', icon: Undo2 },
-  { command: 'score/redo', icon: Redo2 },
-  { command: 'score/copy', icon: Copy },
-  { command: 'score/paste', icon: Clipboard },
-] as const satisfies readonly { command: CommandId; icon: LucideIcon }[]
+function useRailEdits(): readonly SearchedItem[] {
+  const mac = useShortcutsPlatform()
+  const found = (id: CommandId, icon: LucideIcon, command: CommandView): SearchedItem => ({
+    id,
+    label: command.label,
+    icon,
+    keys: keysSaid(command.caps, mac),
+    reason: command.state.enabled ? undefined : command.reason,
+    run: () => command.run('pointer'),
+  })
+  return [
+    found('score/undo', Undo2, useCommand('score/undo')),
+    found('score/redo', Redo2, useCommand('score/redo')),
+    found('score/copy', Copy, useCommand('score/copy')),
+    found('score/paste', Clipboard, useCommand('score/paste')),
+  ]
+}
 
 const DOCKED = { mode: 'left', at: { right: 32, top: 152 } } as const
 
@@ -103,7 +114,7 @@ export function EditorRail({
 }) {
   const { t } = useTranslation(['player', 'editor', 'common'])
   const openShortcuts = useOpenShortcuts()
-  const { actions, takes, view } = useScoreEditorContext()
+  const { takes, view } = useScoreEditorContext()
   const recording = takes.stage !== 'idle'
   const places = PLACES.filter((place) => place.panel !== 'versions' || piece)
   const { setHidden: setNotesHidden } = usePanelHidden('notes')
@@ -127,20 +138,9 @@ export function EditorRail({
       run: () => onPanel(panel === 'none' ? 'notation' : 'none'),
     },
   ])
-  const labelOf = useCommandLabel()
-  const capsOf = useCommandCaps()
-  const mac = useShortcutsPlatform()
   const commandsNow = useCommandSearch()
   const notations = useFoundNotations()
-  const edits: SearchedItem[] = RAIL_EDITS.map(({ command, icon }) => ({
-    id: command,
-    label: labelOf(command),
-    icon,
-    keys: keysSaid(capsOf(command), mac),
-    run: () => {
-      actions.run(command, 'pointer')
-    },
-  }))
+  const edits = useRailEdits()
   const acts: SearchedItem[] = [
     ...(recording ? [] : edits),
     { id: 'layout', label: t('rail.layout'), icon: PanelsTopLeft, run: () => onPanel('layout') },
@@ -160,7 +160,7 @@ export function EditorRail({
       onValue={(next) => onPanel(next ?? 'none')}
       search={{
         actions: acts,
-        ...(recording ? {} : { more: () => [...commandsNow(), ...notations, ...found] }),
+        ...(recording ? {} : { more: () => [...notations, ...commandsNow(), ...found] }),
         onShortcuts: openShortcuts,
         slash: false,
       }}

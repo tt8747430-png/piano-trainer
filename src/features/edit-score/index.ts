@@ -238,7 +238,7 @@ export {
 } from './model/use-comments'
 export { PHONE_ACTION, EditActions } from './ui/EditActions'
 export { useCommandSearch } from './model/use-command-search'
-export { useCommand, useCommandLabel, useCommandView } from './model/use-command'
+export { useCommand, useCommandLabel, useCommandView, type CommandView } from './model/use-command'
 export {
   isPaletteCategory,
   isNotationCategory,

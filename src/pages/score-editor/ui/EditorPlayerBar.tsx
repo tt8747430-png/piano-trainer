@@ -205,8 +205,8 @@ export function EditorPlayerBar({
               setSearch({
                 open: true,
                 found: [
-                  ...commandsNow(),
                   ...notations,
+                  ...commandsNow(),
                   ...song.found,
                   ...foundPlaces([...places, ...inBar], setPlace),
                 ],
