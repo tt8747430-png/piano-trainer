@@ -441,6 +441,7 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
   ])
 
   const waiting = waitsForNotes(state.mode) && state.playing
+  const { arrival } = state
   const answered = state.outcome === 'correct'
   const rest = state.outcome === 'waiting' && state.expected.length === 0
   const due = useRef<number | null>(null)
@@ -464,10 +465,9 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
       due.current = null
       return
     }
-    const { arrival } = state
     const timer = setTimeout(() => dispatch({ type: 'advance', arrival }), accompany())
     return () => clearTimeout(timer)
-  }, [waiting, answered, rest, state.arrival, state.performance])
+  }, [waiting, answered, rest, arrival, state.performance])
 
   const armed = useRef<number | null>(null)
   const playedAt = useRef<number | null>(null)

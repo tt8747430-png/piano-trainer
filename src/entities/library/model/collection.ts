@@ -2,14 +2,7 @@ import type { LocalText } from '@piano/ui/lib'
 import type { CoverLook } from '@piano/ui/music'
 import { isRecord } from '@/shared/lib'
 
-const COLLECTION_KINDS = [
-  'songs',
-  'exercises',
-  'accompaniment',
-  'progressions',
-  'voicings',
-] as const
-export type CollectionKind = (typeof COLLECTION_KINDS)[number]
+export type CollectionKind = 'songs' | 'exercises' | 'accompaniment' | 'progressions' | 'voicings'
 
 export type CollectionId = string
 export type FolderId = `folder-${number}`
