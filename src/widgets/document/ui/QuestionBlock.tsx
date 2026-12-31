@@ -1,11 +1,11 @@
-import type { LocalText } from '@piano/ui/lib'
+import { useListFormat, useNoteName, type LocalText } from '@piano/ui/lib'
 import { Mic } from 'lucide-react'
 import { useId, useImperativeHandle, useReducer, useRef, useState, type Ref } from 'react'
 import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import type { LessonAnswer } from '@/entities/lesson'
 import { useMicrophoneNotes, Piano } from '@/features/playback'
-import { rangeOf, type Midi } from '@piano/music'
+import { pitchClass, plainSpelling, rangeOf, type Midi } from '@piano/music'
 import { usePlay } from '@/shared/lib/services'
 import { Button } from '@piano/ui'
 import {
@@ -15,6 +15,7 @@ import {
   questionKeys,
   questionReducer,
   questionRoom,
+  whyWrong,
   type QuestionAnswer,
 } from '../model/lesson-question'
 import type { AskedQuestion } from '../model/use-question-turn'
@@ -38,6 +39,8 @@ export function QuestionBlock({
   const { t } = useTranslation(['learn', 'music'])
   const id = useId()
   const sound = usePlay()
+  const noteName = useNoteName()
+  const list = useListFormat()
   const [state, dispatch] = useReducer(questionReducer, FRESH_QUESTION)
   const [played, setPlayed] = useState(false)
   const figure = useRef<HTMLElement>(null)
@@ -67,11 +70,20 @@ export function QuestionBlock({
   })
   const microphone = useMicrophoneNotes(listening && choosing, play)
   const hearing = choosing && microphone.listening.kind === 'on'
+  const why = state.stage === 'wrong' ? whyWrong(state, answer) : null
+  const wrongLine =
+    why === null
+      ? t('question.wrong')
+      : 'lowest' in why
+        ? t('question.wrongBass', { note: noteName(why.lowest) })
+        : t('question.wrongNotes', {
+            notes: list(why.played.map((key) => noteName(plainSpelling(pitchClass(key), true)))),
+          })
   const line =
     state.stage === 'right'
       ? t('question.right')
       : state.stage === 'wrong'
-        ? t('question.wrong')
+        ? wrongLine
         : state.stage === 'answer'
           ? t('question.shown')
           : t('question.chosen', { ...count, count: count.total })

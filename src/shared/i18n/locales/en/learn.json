@@ -122,6 +122,8 @@
     "chosen_other": "{{chosen}} of {{total}} notes",
     "right": "Correct",
     "wrong": "Not quite",
+    "wrongNotes": "Not quite. You played {{notes}}.",
+    "wrongBass": "Not quite. The lowest note should be {{note}}.",
     "show": "Show answer",
     "shown": "The answer is on the keys",
     "microphone": {

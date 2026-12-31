@@ -319,14 +319,13 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [crit-F4] P2: speaker icon means both Playback options and Audio in the Player
+- [x] [crit-F4] P2: speaker icon means both Playback options and Audio in the Player
 - [ ] [crit-F5] P2: progression page: chord-tone and function colours clash (green 5th over green V)
 - [ ] [crit-F6] P2: course covers: orange means Advanced on Learn, Technique on Courses
-- [ ] [crit-F7] P2: wrong answer in a lesson gives no reason
 - [ ] [crit-F8] P2: right answer key is blue, not green with a tick
 - [ ] [crit-F9] P2: lesson 1 shows a staff before it is taught (published text: owner's yes needed)
 - [ ] [crit-F10] P2: lesson 1 shows P8, semitones, consonance
-- [ ] [crit-F11] P2: Playback options: practice settings first, the rest folded
+- [x] [crit-F11] P2: Playback options: practice settings first, the rest folded
 - [ ] [crit-F12] P2: songs have no level to filter by
 - [ ] [crit-F13] P2: laptop Songs: 14 playlists push the songs down
 - [ ] [crit-F14] P2: Chords: Play and Hands belong in the header
@@ -340,7 +339,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [audit-launch] P3: the launch mark fades for 200 ms under reduced motion (index.html)
 - [ ] [audit-songs-dom] P3: laptop /songs builds 3,952 nodes, a 555 ms task in the dev build: measure in a real build
 - [ ] [crit-F17] P3: Foundations 1 of 11 against 0 of 13
-- [ ] [crit-F18] P3: level rows on a laptop show no sign that they open
+- [x] [crit-F18] P3: level rows on a laptop show no sign that they open
 - [ ] [crit-F19] P3: songs and playlists in opposite order on phone and laptop
 - [ ] [crit-F20] P3: table sorted by last played though nothing was
 - [ ] [crit-F21] P3: Learned reads as a statement, not an act

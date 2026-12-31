@@ -14,6 +14,7 @@ import {
   pitchClassOf,
   type Midi,
   type PitchClass,
+  type SpelledNote,
 } from '@piano/music'
 import { chordSounds, type NoteSound } from '@/shared/lib/schedule'
 import { placeExample } from './chord-example'
@@ -222,6 +223,26 @@ function placedKeys(
 const checkedOf = (chosen: readonly Midi[], answer: QuestionAnswer) =>
   answer.inOrder ? placedKeys(chosen, answer) : checkedKeys(chosen, answer)
 
+export function whyWrong(
+  { chosen }: QuestionState,
+  answer: QuestionAnswer,
+): { readonly played: readonly Midi[] } | { readonly lowest: SpelledNote } | null {
+  const asked = pitchClasses(answer.keys)
+  const played = [...checkedOf(chosen, answer).wrong].filter((key) => !asked.has(pitchClass(key)))
+  if (played.length > 0) return { played: lowFirst(played) }
+  if (wrongBass(chosen, answer) === undefined) return null
+  const bass = [...answer.marks].find(([key]) => pitchClass(key) === answer.bass)?.[1].note
+  return bass ? { lowest: bass } : null
+}
+
+const greenWhenRight = (marks: ReadonlyMap<Midi, KeyMark>): ReadonlyMap<Midi, KeyMark> =>
+  new Map(
+    [...marks].map(([key, mark]) => [
+      key,
+      mark.tone === 'scale' ? { ...mark, tone: 'right' } : mark,
+    ]),
+  )
+
 const ROOM = 16
 
 export function questionRoom(
@@ -241,7 +262,8 @@ export function questionKeys(state: QuestionState, answer: QuestionAnswer): Ques
       return { keys: state.chosen, marks: new Map(), selected: new Set(state.chosen) }
     case 'right':
     case 'wrong': {
-      const { marks, wrong } = checkedOf(state.chosen, answer)
+      const { marks: checked, wrong } = checkedOf(state.chosen, answer)
+      const marks = greenWhenRight(checked)
       const bass = wrongBass(state.chosen, answer)
       if (bass === undefined) return { keys: state.chosen, marks, wrong }
       const notBass = new Map(marks)

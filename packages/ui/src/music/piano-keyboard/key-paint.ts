@@ -33,6 +33,7 @@ export const KEY_PAINT: Readonly<Record<KeyFill, KeyPaint>> = {
   black: sounds(INK, 'var(--paper)'),
   selected: CHOSEN,
   played: steady(PLAYED),
+  right: steady('var(--tint-green-solid)'),
   wrong: steady('var(--destructive)', 'var(--destructive-foreground)'),
   root: steady('var(--role-root)'),
   '3rd': steady('var(--role-3rd)'),

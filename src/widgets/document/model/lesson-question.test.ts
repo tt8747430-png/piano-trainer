@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import type { Midi } from '@piano/music'
-import { midi } from '@piano/music'
+import { midi, note } from '@piano/music'
 import { blankLesson, type LessonBlock } from '@/entities/lesson'
 import {
   FRESH_QUESTION,
   questionAnswer,
   questionAnswers,
+  questionKeys,
   questionReducer,
   questionRoom,
+  whyWrong,
   type QuestionState,
 } from './lesson-question'
 
@@ -42,6 +44,30 @@ describe('correcting a wrong answer', () => {
   it('adds the bass below a chord that only lacked it', () => {
     expect(tap('C/E', [C4, E4, G4]).stage).toBe('wrong')
     expect(tap('C/E', [C4, E4, G4, E3]).stage).toBe('right')
+  })
+})
+
+describe('what a checked answer shows', () => {
+  const answer = questionAnswer({ notes: ['C'] })
+  const chose = (keys: readonly Midi[]): QuestionState => ({ stage: 'wrong', chosen: keys })
+
+  it('turns the right key green', () => {
+    expect(questionKeys({ stage: 'right', chosen: [C4] }, answer).marks.get(C4)?.tone).toBe('right')
+  })
+
+  it('names the key that is wrong', () => {
+    expect(whyWrong(chose([E4]), answer)).toEqual({ played: [E4] })
+  })
+
+  it('asks for the bass when only the bass is wrong', () => {
+    expect(whyWrong(chose([C4, E4, G4]), questionAnswer({ chord: 'C/E' }))).toEqual({
+      lowest: note('E'),
+    })
+  })
+
+  it('names no key that belongs to the answer but stands in the wrong place', () => {
+    const rising = questionAnswer({ notes: ['C', 'E'], rising: true })
+    expect(whyWrong(chose([E3, C4]), rising)).toBeNull()
   })
 })
 

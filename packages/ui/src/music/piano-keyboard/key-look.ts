@@ -15,7 +15,7 @@ import {
   type Tone,
 } from '@piano/music'
 
-type KeyTone = ChordRole | 'rh' | 'lh' | 'staff' | 'tonic' | 'scale' | 'played'
+type KeyTone = ChordRole | 'rh' | 'lh' | 'staff' | 'tonic' | 'scale' | 'played' | 'right'
 
 interface MarkFinger extends KeyFinger {
   readonly printed?: boolean
