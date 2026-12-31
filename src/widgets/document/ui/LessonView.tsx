@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { ChevronRight, CornerLeftUp } from 'lucide-react'
+import { CornerLeftUp } from 'lucide-react'
 import {
   useEffect,
   useEffectEvent,
@@ -21,7 +21,7 @@ import { Glossed, glossedTexts } from './glossary-words-context'
 import { StyledBlock } from './LessonBlock'
 import { RichText } from './RichText'
 import { QuestionBlock } from './QuestionBlock'
-import { Button, Row, Sheet, Toolbar } from '@piano/ui'
+import { Chevron, Button, Row, Sheet, Toolbar } from '@piano/ui'
 
 const sectionName = (lesson: Lesson, at: number, locale: Locale): string =>
   unbroken(
@@ -136,7 +136,7 @@ function LessonBar({
       </Sheet>
       <Button
         tone="primary"
-        {...(onward.ahead ? { icon: ChevronRight } : {})}
+        {...(onward.ahead ? { icon: <Chevron opens="page" className="text-current" /> } : {})}
         render={onward.link}
         onClick={onward.onGo}
       >

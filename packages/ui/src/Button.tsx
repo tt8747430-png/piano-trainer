@@ -116,7 +116,7 @@ function Contents({
         <span
           aria-hidden
           className={cn(
-            'inline-flex shrink-0 items-center',
+            'inline-flex shrink-0 items-center has-data-[slot=chevron]:order-last',
             bar && 'h-6 text-lg leading-none font-semibold tabular-nums landscape-phone:h-5',
             place === 'header' && children !== undefined && 'order-last',
           )}
