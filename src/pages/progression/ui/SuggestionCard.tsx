@@ -1,7 +1,6 @@
 import type { ShownKeys } from '@piano/ui/music'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Play } from 'lucide-react'
 import { Row } from '@piano/ui'
 import { useProgression } from '@/features/playback'
 import { printedChord, type Chord, type PassingChords } from '@piano/music'
@@ -28,8 +27,7 @@ export function SuggestionCard({
     <li>
       <Row
         size="place"
-        icon={Play}
-        paint="yellow"
+        plays
         playing={playing === 'row'}
         onClick={onPlay}
         title={t('passingChords.into', {

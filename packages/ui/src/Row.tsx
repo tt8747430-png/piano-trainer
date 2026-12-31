@@ -1,6 +1,6 @@
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
-import { Square, type LucideIcon } from 'lucide-react'
+import { Play, Square, type LucideIcon } from 'lucide-react'
 import { useId, type ComponentProps, type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from './lib/cn'
 import { unbroken, unbrokenWords } from './lib/unbroken'
@@ -20,10 +20,20 @@ import { IconTile, type TilePicture } from './IconTile'
 const LONG_WORD = /\S{21}/
 
 type RowTile =
-  | { icon: LucideIcon; numeral?: undefined; paint: Paint; picture?: TilePicture | undefined }
-  | { icon: LucideIcon; numeral?: undefined; paint?: undefined; picture?: undefined }
-  | { icon?: undefined; numeral: number; paint: Paint; picture?: undefined }
-  | { icon?: undefined; numeral?: undefined; paint?: undefined; picture?: undefined }
+  | ((
+      | { icon: LucideIcon; numeral?: undefined; paint: Paint; picture?: TilePicture | undefined }
+      | { icon: LucideIcon; numeral?: undefined; paint?: undefined; picture?: undefined }
+      | { icon?: undefined; numeral: number; paint: Paint; picture?: undefined }
+      | { icon?: undefined; numeral?: undefined; paint?: undefined; picture?: undefined }
+    ) & { plays?: undefined; playing?: undefined })
+  | {
+      plays: true
+      playing?: boolean | undefined
+      icon?: undefined
+      numeral?: undefined
+      paint?: undefined
+      picture?: undefined
+    }
 
 type RowTone = 'default' | 'link' | 'destructive'
 type RowSize = 'row' | 'place' | 'head'
@@ -83,6 +93,8 @@ export function RowFace({
   numeral,
   paint,
   picture,
+  plays,
+  playing = false,
   trailing,
   value,
   children,
@@ -118,7 +130,15 @@ export function RowFace({
     <>
       {mark}
       {lead}
-      {Icon && paint ? (
+      {plays ? (
+        <IconTile
+          icon={playing ? Square : Play}
+          paint="yellow"
+          pale={!playing}
+          size={place || head ? 'row' : 'small'}
+          className={playing ? undefined : 'text-play-sign'}
+        />
+      ) : Icon && paint ? (
         <IconTile
           icon={Icon}
           picture={picture}
@@ -213,7 +233,6 @@ interface RowButtonKind extends RowFrame, Native {
   reason?: string | undefined
   current?: boolean
   chosen?: boolean | undefined
-  playing?: boolean | undefined
   opens?: boolean
   keys?: string | undefined
 }
@@ -375,30 +394,30 @@ const dataOf = (setting: string | undefined, slot: string) => ({
   'data-slot': slot,
 })
 
-function faceOf(
-  {
-    title,
-    info,
-    detail,
-    note,
-    count,
-    icon,
-    numeral,
-    paint,
-    picture,
-    trailing,
-    value,
-    children,
-    mark,
-    lead,
-    tone,
-    size,
-  }: RowFaceProps,
-  playing = false,
-): RowFaceProps {
-  const tile: RowTile =
-    paint && icon
-      ? { icon: playing ? Square : icon, paint, picture }
+function faceOf({
+  title,
+  info,
+  detail,
+  note,
+  count,
+  icon,
+  numeral,
+  paint,
+  picture,
+  plays,
+  playing,
+  trailing,
+  value,
+  children,
+  mark,
+  lead,
+  tone,
+  size,
+}: RowFaceProps): RowFaceProps {
+  const tile: RowTile = plays
+    ? { plays, playing }
+    : paint && icon
+      ? { icon, paint, picture }
       : paint && numeral !== undefined
         ? { numeral, paint }
         : icon
@@ -451,10 +470,11 @@ function ButtonRow(props: RowText & RowTile & RowButtonKind & { room: string }) 
     numeral: _numeral,
     paint: _paint,
     picture: _picture,
+    plays: _plays,
     className,
     ...native
   } = props
-  const face = faceOf(reason === undefined ? props : { ...props, detail: reason }, playing)
+  const face = faceOf(reason === undefined ? props : { ...props, detail: reason })
   return (
     <button
       {...native}

@@ -1,5 +1,4 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { Play } from 'lucide-react'
 
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
@@ -91,7 +90,7 @@ it('keeps its height in a page of a fixed height, beside a row with actions', as
 
 it('says that a row which plays in place is playing, and shows Stop', async () => {
   const row = (playing: boolean) => (
-    <Row icon={Play} paint="yellow" playing={playing} title="E7 into Am" onClick={() => {}} />
+    <Row plays playing={playing} title="E7 into Am" onClick={() => {}} />
   )
   const screen = await render(row(false))
   const button = screen.getByRole('button', { name: 'E7 into Am' })

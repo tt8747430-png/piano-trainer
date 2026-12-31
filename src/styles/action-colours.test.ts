@@ -13,6 +13,8 @@ const PUBLISHES =
 const OPENS_A_PAGE =
   /<Button\b(?:(?!<\/Button>|<Button\b)[\s\S])*?>\s*\{t\((?:'(?:common:)?notFound\.to\w+'|'(?:profile\.start\.open|homeEmpty\.explore)'|label\))/g
 
+const ROW_WITH_A_PLAY_TILE = /<Row\b(?:(?!\/>)[\s\S])*?icon=\{Play\}/g
+
 const BESIDE_A_MAIN_ONE = [
   '/src/pages/piece/ui/SongPlace.tsx',
   '/src/widgets/document/ui/QuestionBlock.tsx',
@@ -38,4 +40,8 @@ it.each([
 
 it('outlines a button that only opens another page', () => {
   expect(filesWith(OPENS_A_PAGE, (part) => !/tone="(?:outline|link)"/.test(part))).toEqual([])
+})
+
+it('gives a row that plays its pale key, never a solid tile', () => {
+  expect(filesWith(ROW_WITH_A_PLAY_TILE)).toEqual([])
 })
