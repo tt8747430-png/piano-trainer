@@ -43,8 +43,7 @@ export function KeyWheel({
   const ring: CircleRing = value.minor ? 'minor' : 'major'
   const fill = (count: number, at: CircleRing) => {
     if (count === chosen) {
-      if (at === ring) return 'fill-primary'
-      return at === 'major' ? 'fill-chosen' : 'fill-key-relative'
+      return at === ring ? 'fill-primary' : 'fill-chosen'
     }
     if (placesApart(count, chosen) === 1) return 'fill-chosen'
     return at === 'major' ? 'fill-card' : 'fill-background'

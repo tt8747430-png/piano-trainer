@@ -96,8 +96,8 @@ describe('tokens.css', () => {
 })
 
 const TEXT_ON = {
-  foreground: ['background', 'card', 'popover', 'muted', 'muted-strong', 'chosen'],
-  'muted-foreground': ['background', 'card', 'popover', 'muted', 'muted-strong'],
+  foreground: ['background', 'card', 'popover', 'muted', 'chosen'],
+  'muted-foreground': ['background', 'card', 'popover', 'muted'],
   link: ['background', 'card', 'muted'],
   'primary-foreground': ['primary'],
   'chosen-foreground': ['chosen'],

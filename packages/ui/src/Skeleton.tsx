@@ -15,7 +15,5 @@ export function Skeleton({
   shape?: keyof typeof SHAPES
   className?: string
 }) {
-  return (
-    <span aria-hidden className={cn('skeleton block bg-muted-strong', SHAPES[shape], className)} />
-  )
+  return <span aria-hidden className={cn('skeleton block bg-border', SHAPES[shape], className)} />
 }

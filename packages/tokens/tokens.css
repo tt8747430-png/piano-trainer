@@ -128,7 +128,6 @@
   --medal-gold: var(--p-yellow-500);
   --medal-platinum: var(--p-teal-400);
   --scrim: color-mix(in oklab, var(--p-ink-950) 44%, transparent);
-  --key-relative: var(--p-blue-200);
   --muted: var(--p-ink-100);
   --muted-foreground: var(--p-ink-600);
   --chosen-foreground: var(--p-blue-700);
@@ -206,7 +205,6 @@
   --play: var(--p-yellow-500);
   --play-lip: var(--p-yellow-600);
   --play-sign: var(--p-ink-950);
-  --muted-strong: var(--p-ink-200);
   --ink: var(--p-ink-950);
   --paper: var(--p-ink-0);
 }
@@ -222,7 +220,6 @@
     --inverse-foreground: var(--p-ink-50);
     --loop: var(--p-teal-400);
     --scrim: color-mix(in oklab, var(--p-ink-950) 68%, transparent);
-    --key-relative: var(--p-blue-700);
     --muted: var(--p-ink-800);
     --muted-foreground: var(--p-ink-400);
     --chosen: var(--p-blue-800);
@@ -257,7 +254,6 @@
     --layer-edge: var(--border);
     --shadow-layer: 0 8px 24px -8px rgb(0 0 0 / 0.6);
     --shadow-window: 0 24px 48px -16px rgb(0 0 0 / 0.7);
-    --muted-strong: var(--p-ink-750);
   }
 }
 @media (prefers-contrast: more) {

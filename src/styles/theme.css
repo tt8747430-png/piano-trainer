@@ -41,7 +41,6 @@
   --color-chosen-foreground: var(--chosen-foreground);
   --color-ink: var(--ink);
   --color-paper: var(--paper);
-  --color-muted-strong: var(--muted-strong);
   --color-muted: var(--muted);
   --color-destructive: var(--destructive);
   --color-heart: var(--heart);
@@ -79,7 +78,6 @@
 
   --color-key-white: var(--key-white);
   --color-chosen-edge: var(--chosen-edge);
-  --color-key-relative: var(--key-relative);
   --color-medal-bronze: var(--medal-bronze);
   --color-medal-silver: var(--medal-silver);
   --color-medal-gold: var(--medal-gold);
@@ -746,10 +744,10 @@
         no-repeat local,
       linear-gradient(to left, var(--ground, var(--background)) 50%, transparent) right / 2rem 100%
         no-repeat local,
-      linear-gradient(to right, var(--edges-shade, var(--muted-strong)), transparent) left 1px
-        center / 1rem calc(100% - 2px) no-repeat scroll,
-      linear-gradient(to left, var(--edges-shade, var(--muted-strong)), transparent) right 1px
-        center / 1rem calc(100% - 2px) no-repeat scroll;
+      linear-gradient(to right, var(--edges-shade, var(--border)), transparent) left 1px center /
+        1rem calc(100% - 2px) no-repeat scroll,
+      linear-gradient(to left, var(--edges-shade, var(--border)), transparent) right 1px center /
+        1rem calc(100% - 2px) no-repeat scroll;
   }
 }
 @utility even-rows {
@@ -810,10 +808,10 @@
   background:
     linear-gradient(to bottom, var(--popover) 50%, transparent) top / 100% 3rem no-repeat local,
     linear-gradient(to top, var(--popover) 50%, transparent) bottom / 100% 3rem no-repeat local,
-    linear-gradient(to bottom, var(--muted-strong), transparent) center top 1px / calc(100% - 2px)
-      1.5rem no-repeat scroll,
-    linear-gradient(to top, var(--muted-strong), transparent) center bottom 1px / calc(100% - 2px)
-      1.5rem no-repeat scroll,
+    linear-gradient(to bottom, var(--border), transparent) center top 1px / calc(100% - 2px) 1.5rem
+      no-repeat scroll,
+    linear-gradient(to top, var(--border), transparent) center bottom 1px / calc(100% - 2px) 1.5rem
+      no-repeat scroll,
     var(--popover);
 }
 @utility pb-safe {
