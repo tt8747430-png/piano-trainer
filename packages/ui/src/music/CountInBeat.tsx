@@ -15,7 +15,7 @@ export function CountInBeat({ count }: { count: number | null }) {
       <span
         key={count}
         aria-hidden
-        className="text-[min(40vw,40dvh,12rem)] leading-none font-semibold text-foreground/85 tabular-nums duration-quick motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95"
+        className="text-[min(40vw,40dvh,12rem)] leading-none font-semibold text-foreground/45 tabular-nums duration-quick motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95"
       >
         {count}
       </span>
