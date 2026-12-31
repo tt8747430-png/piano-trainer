@@ -13,7 +13,6 @@ import {
 } from '@/entities/piece'
 import { pieceStepId } from '@/entities/step'
 import { useSongFavourites } from '@/features/manage-items'
-import { LearnedButton } from '@/features/progress'
 import { writtenBarMarks } from '@/features/playback'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { useSettingsWindow } from '@/shared/lib'
@@ -55,10 +54,7 @@ export function PieceView({ piece }: { piece: Piece }) {
         entry={piece}
         column="of-page"
         tools={
-          <>
-            <LearnedButton step={step} />
-            {piece.kind === 'study' ? null : <FavouriteButton {...favourites.of(piece.id)} />}
-          </>
+          piece.kind === 'study' ? undefined : <FavouriteButton {...favourites.of(piece.id)} />
         }
         titleOnPage
         settings={<SongMore piece={piece} onSettings={() => settings.onOpenChange(true)} />}
@@ -106,6 +102,7 @@ export function PieceView({ piece }: { piece: Piece }) {
             <SongPlace piece={piece} marks={marks} pickup={pickup} />
             <PieceAbout entry={piece} />
           </section>
+          <YourPractice piece={piece} step={step} performance={performance} />
           <PieceChords performance={performance}>
             <PieceProgressions piece={piece} />
           </PieceChords>
@@ -118,7 +115,6 @@ export function PieceView({ piece }: { piece: Piece }) {
               pickup={pickup}
             />
           ) : null}
-          <YourPractice piece={piece} performance={performance} />
           {details}
         </div>
       </div>

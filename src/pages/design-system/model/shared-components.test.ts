@@ -13,7 +13,7 @@ const REASONS: Readonly<Record<string, string>> = {
   MicrophoneRow: 'Row filled from the microphone',
   PieceInversions: 'context',
   SearchPaletteProvider: 'context',
-  LearnedButton: 'FavouriteButton with the learner’s progress',
+  LearnedRow: 'Row as a switch with the learner’s progress',
   PublicCover: 'ItemPicture with the chords of a public song',
   PieceCover: 'ItemPicture with a song’s own cover or first notes',
   PlaylistCover: 'ItemPicture with the first notes of a playlist’s songs',

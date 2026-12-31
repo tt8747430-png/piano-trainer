@@ -260,7 +260,8 @@
     "cancelled": "{{name}} put back."
   },
   "learned": {
-    "mark": "Mark as learned",
+    "mark": "I’ve learned this",
+    "note": "Counts in your progress",
     "done": "Learned"
   },
   "upNext": "Next",

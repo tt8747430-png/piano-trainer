@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { useStepTitle } from '@/entities/course'
 import { levelOfStep } from '@/entities/lesson'
 import { stepOf, type StepId } from '@/entities/step'
-import { LearnedButton } from '@/features/progress'
+import { LearnedRow } from '@/features/progress'
 import { localText } from '@/shared/i18n'
-import { Button } from '@piano/ui'
+import { Group, Row } from '@piano/ui'
 
 export function LearningStepHeader({ step }: { step: StepId }) {
   const { t } = useTranslation('practice')
@@ -16,8 +16,8 @@ export function LearningStepHeader({ step }: { step: StepId }) {
   if (!placed) return null
   const level = levelOfStep(step)
   return (
-    <section className="flex flex-wrap items-center gap-x-3 gap-y-2 pb-4">
-      <div className="min-w-40 flex-1">
+    <section className="flex flex-col gap-3 pb-4">
+      <div>
         {level ? (
           <Link
             to="/levels/$levelId"
@@ -29,12 +29,14 @@ export function LearningStepHeader({ step }: { step: StepId }) {
         ) : null}
         <h2 className="part-title">{stepTitle(placed).primary}</h2>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <LearnedButton step={step} />
-        <Button tone="outline" render={<Link to="/check" search={{ of: step }} />}>
-          {t('checkYourself')}
-        </Button>
-      </div>
+      <Group>
+        <LearnedRow step={step} />
+        <Row
+          as="link"
+          title={t('checkYourself')}
+          render={<Link to="/check" search={{ of: step }} />}
+        />
+      </Group>
     </section>
   )
 }

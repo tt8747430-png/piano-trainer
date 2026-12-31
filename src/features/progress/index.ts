@@ -6,7 +6,7 @@ export { useAtTheKeys } from './use-at-the-keys'
 export { recordKeyPractised, recordTakeAccuracy, usePracticeClock } from './record-time'
 export { recordSectionRead } from './record-reading'
 export { recordPlayedRun } from './record-run'
-export { LearnedButton } from './ui/LearnedButton'
+export { LearnedRow } from './ui/LearnedRow'
 
 export { markLearned } from './mark-learned'
 export { unmarkLearned } from './unmark-learned'
