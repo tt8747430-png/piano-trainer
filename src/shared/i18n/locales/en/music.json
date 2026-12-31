@@ -437,11 +437,11 @@
   "cover": {
     "colour": "Colour",
     "paints": {
-      "sand": "Sand",
-      "sky": "Sky",
-      "grass": "Grass",
+      "sand": "Orange",
+      "sky": "Light blue",
+      "grass": "Green",
       "yellow": "Yellow",
-      "lilac": "Lilac"
+      "lilac": "Purple"
     }
   },
   "noteRoll": {

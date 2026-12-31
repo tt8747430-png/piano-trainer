@@ -16,6 +16,7 @@ import { cn } from './lib/cn'
 import { IconTile } from './IconTile'
 import type { Paint } from './paint'
 import { useDragSensors } from './lib/use-drag-sensors'
+import { unbroken } from './lib/unbroken'
 import { useSortableItem } from './lib/use-sortable-item'
 import { placeIn, useDragWords } from './use-drag-words'
 import { useRowFocus } from './use-row-focus'
@@ -46,7 +47,7 @@ interface ReorderableGroup {
 function RowName({ title, detail, link }: Pick<ReorderableRow, 'title' | 'detail' | 'link'>) {
   const face = (
     <>
-      <span className="line-clamp-2 font-medium text-pretty">{title}</span>
+      <span className="line-clamp-2 font-medium text-pretty">{unbroken(title)}</span>
       {detail ? <span className="text-sm text-muted-foreground">{detail}</span> : null}
     </>
   )

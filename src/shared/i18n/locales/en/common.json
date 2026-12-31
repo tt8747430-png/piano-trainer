@@ -450,11 +450,11 @@
     "custom": "Custom colour",
     "paints": {
       "plain": "Default",
-      "sand": "Sand",
-      "sky": "Sky",
-      "grass": "Grass",
+      "sand": "Orange",
+      "sky": "Light blue",
+      "grass": "Green",
       "yellow": "Yellow",
-      "lilac": "Lilac"
+      "lilac": "Purple"
     },
     "padding": "Spacing",
     "paddings": {

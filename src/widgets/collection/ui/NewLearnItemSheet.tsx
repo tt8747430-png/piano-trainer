@@ -46,11 +46,16 @@ export function NewLearnItemSheet({
   const shelfKey = shelf ?? shelves[0]?.key
   const templates = courseTemplates()
   const template = templates.find((each) => each.id === from)
+  const givenBy = (each: typeof template) => ({
+    name: each ? localText(each.title, locale) : '',
+    look: each?.look ?? DEFAULT_COURSE_LOOK,
+  })
   const startFrom = (id: string) => {
-    const next = templates.find((each) => each.id === id)
+    const was = givenBy(template)
+    const next = givenBy(templates.find((each) => each.id === id))
     setFrom(id)
-    setName(next ? localText(next.title, locale) : '')
-    setLook(next ? next.look : DEFAULT_COURSE_LOOK)
+    if (name.trim() === was.name) setName(next.name)
+    if (look.paint === was.look.paint) setLook(next.look)
     setFailed(false)
   }
   const [failed, setFailed] = useState(false)
