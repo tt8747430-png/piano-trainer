@@ -16,11 +16,26 @@ function said(at: string | number | Date, locale: string, options: Intl.DateTime
 export const shortDateSaid = (at: string | number | Date, locale: string): string =>
   said(at, locale, { day: 'numeric', month: 'short' })
 
-export const monthDaySaid = (at: string | number | Date, locale: string): string =>
-  said(at, locale, { day: 'numeric', month: 'long' })
+const yearUnlessNow = (at: string | number | Date, now: number): Intl.DateTimeFormatOptions =>
+  new Date(at).getFullYear() === new Date(now).getFullYear() ? {} : { year: 'numeric' }
 
-export const weekdaySaid = (at: string | number | Date, locale: string): string =>
-  said(at, locale, { weekday: 'long', day: 'numeric', month: 'long' })
+const wholeYear = (text: string): string => text.replace(/г\.$/, 'года')
+
+export const monthDaySaid = (
+  at: string | number | Date,
+  locale: string,
+  now: number = Date.now(),
+): string =>
+  wholeYear(said(at, locale, { day: 'numeric', month: 'long', ...yearUnlessNow(at, now) }))
+
+export const weekdaySaid = (
+  at: string | number | Date,
+  locale: string,
+  now: number = Date.now(),
+): string =>
+  wholeYear(
+    said(at, locale, { weekday: 'long', day: 'numeric', month: 'long', ...yearUnlessNow(at, now) }),
+  )
 
 const TWO_LETTERS = 2
 
@@ -32,7 +47,7 @@ export function weekdayMark(at: string | number | Date, locale: string): string 
 }
 
 export const dateSaid = (at: string | number | Date, locale: string): string =>
-  said(at, locale, { dateStyle: 'long' }).replace(/г\.$/, 'года')
+  wholeYear(said(at, locale, { dateStyle: 'long' }))
 
 export const momentSaid = (at: string | number | Date, locale: string): string =>
   said(at, locale, { dateStyle: 'medium', timeStyle: 'short' })
@@ -57,6 +72,6 @@ export function daySaid(at: string | number, locale: string, now: number, opens 
   const text =
     days < 7
       ? new Intl.RelativeTimeFormat(formatLocale(locale), { numeric: 'auto' }).format(-days, 'day')
-      : shortDateSaid(then, locale)
+      : said(then, locale, { day: 'numeric', month: 'short', ...yearUnlessNow(then, now) })
   return opens ? sentenceStart(text, locale) : text
 }
