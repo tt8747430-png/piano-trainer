@@ -84,6 +84,16 @@ describe('fingerPart', () => {
     }
   })
 
+  it.each([
+    ['lh', [43, 48, 43, 43, 45, 43, 50, 43], '52554515'],
+    ['rh', [62, 69, 66, 62, 67, 64, 69, 62], '15314251'],
+  ] as const)(
+    'keeps the %s in one position while it never leaves five keys',
+    (hand, keys, fingers) => {
+      expect(line(keys, hand)).toEqual(fingers)
+    },
+  )
+
   it('keeps the fingers of a chord struck again', () => {
     for (const keys of [
       [61, 65, 68],

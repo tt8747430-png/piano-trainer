@@ -233,7 +233,30 @@ const heldAfter = (held: readonly HeldKey[], onset: Onset, shape: Shape): HeldKe
   })),
 ]
 
+const WHITE_STEPS = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6] as const
+const whiteStep = (key: Midi) => 7 * Math.floor(key / OCTAVE) + (WHITE_STEPS[key % OCTAVE] ?? 0)
+
+function inOnePosition(notes: readonly PartNote[], hand: Hand): Finger[] | null {
+  const keys = [...new Set(notes.map(({ key }) => key))].sort((a, b) => a - b)
+  const [lowest] = keys
+  const highest = keys.at(-1)
+  if (lowest === undefined || highest === undefined) return null
+  if (isBlackKey(lowest) || isBlackKey(highest)) return null
+  if (whiteStep(highest) - whiteStep(lowest) !== FINGERS.length - 1) return null
+  if (new Set(keys.map(whiteStep)).size < keys.length) return null
+  const fingers = notes.map(({ key }) => {
+    const fromThumb =
+      hand === 'rh' ? whiteStep(key) - whiteStep(lowest) : whiteStep(highest) - whiteStep(key)
+    return FINGERS[fromThumb] ?? 1
+  })
+  return notes.every(({ finger }, i) => finger === undefined || finger === fingers[i])
+    ? fingers
+    : null
+}
+
 export function fingerPart(notes: readonly PartNote[], hand: Hand): Finger[] {
+  const still = inOnePosition(notes, hand)
+  if (still) return still
   const onsets = onsetsOf(notes, hand)
   const [first] = onsets
   if (!first) return []
