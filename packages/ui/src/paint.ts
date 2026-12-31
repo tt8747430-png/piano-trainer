@@ -3,6 +3,15 @@ import { cn } from './lib/cn'
 export const PAINTS = ['plain', 'sand', 'sky', 'grass', 'yellow', 'lilac'] as const
 export type Paint = (typeof PAINTS)[number] | 'red'
 
+export type LevelRank = 1 | 2 | 3 | 4
+
+export const LEVEL_PAINT = {
+  1: 'grass',
+  2: 'sky',
+  3: 'sand',
+  4: 'lilac',
+} as const satisfies Readonly<Record<LevelRank, Paint>>
+
 export const PAINT: Readonly<
   Record<
     Paint,

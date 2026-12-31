@@ -321,8 +321,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 - [x] [crit-F4] P2: speaker icon means both Playback options and Audio in the Player
 - [ ] [crit-F5] P2: progression page: chord-tone and function colours clash (green 5th over green V)
-- [ ] [crit-F6] P2: course covers: orange means Advanced on Learn, Technique on Courses
-- [ ] [crit-F8] P2: right answer key is blue, not green with a tick
+- [x] [crit-F8] P2: right answer key is blue, not green with a tick
 - [ ] [crit-F9] P2: lesson 1 shows a staff before it is taught (published text: owner's yes needed)
 - [ ] [crit-F10] P2: lesson 1 shows P8, semitones, consonance
 - [x] [crit-F11] P2: Playback options: practice settings first, the rest folded
@@ -342,11 +341,11 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [x] [crit-F18] P3: level rows on a laptop show no sign that they open
 - [ ] [crit-F19] P3: songs and playlists in opposite order on phone and laptop
 - [ ] [crit-F20] P3: table sorted by last played though nothing was
-- [ ] [crit-F22] P3: Not set rows on built-in songs
-- [ ] [crit-F23] P3: note icon used for Practice
+- [x] [crit-F22] P3: Not set rows on built-in songs (kept: each row is where that detail is filled in)
+- [x] [crit-F23] P3: note icon used for Practice
 - [ ] [crit-F24] P3: General has a sun icon
-- [ ] [crit-F25] P3: Up to date used for two things
-- [ ] [crit-F26] P3: ru Silent bars
+- [x] [crit-F25] P3: Up to date used for two things
+- [x] [crit-F26] P3: ru Silent bars
 - [ ] [crit-F27] P3: Songs to learn: en and ru differ
 - [ ] [crit-F29] P3: title breaks inside its key
 - [ ] [frame-pictures] OWNER TO DECIDE: pictures on a page (Dorico's graphics frames). They need file storage for learners' pictures, and pictures in public songs would be public. Recommendation: a private Supabase bucket per learner, pictures left out of public songs at first.

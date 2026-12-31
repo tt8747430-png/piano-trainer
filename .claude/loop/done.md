@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [crit-F6] P2: course covers: orange means Advanced on Learn, Technique on Courses
 - [x] [crit-F21] P3: Learned reads as a statement, not an act
 - [x] [crit-F28] P3: /search opened directly on a phone shows no search
 - [x] [crit-F7] P2: wrong answer in a lesson gives no reason

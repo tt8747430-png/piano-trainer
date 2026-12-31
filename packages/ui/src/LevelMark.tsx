@@ -1,7 +1,5 @@
 import { cn } from './lib/cn'
-import { PAINT, type Paint } from './paint'
-
-type LevelRank = 1 | 2 | 3 | 4
+import { LEVEL_PAINT, PAINT, type LevelRank } from './paint'
 
 const PIPS = [
   { pip: 1, height: 'h-1.5' },
@@ -15,14 +13,13 @@ interface Beat {
   readonly beams: number
   readonly apart: number
   readonly head: number
-  readonly paint: Paint
 }
 
 const BEATS: Readonly<Record<LevelRank, Beat>> = {
-  1: { notes: 1, beams: 0, apart: 0, head: 5, paint: 'grass' },
-  2: { notes: 2, beams: 1, apart: 15, head: 4.6, paint: 'sky' },
-  3: { notes: 4, beams: 2, apart: 8.6, head: 3.5, paint: 'sand' },
-  4: { notes: 8, beams: 3, apart: 4.4, head: 2.2, paint: 'lilac' },
+  1: { notes: 1, beams: 0, apart: 0, head: 5 },
+  2: { notes: 2, beams: 1, apart: 15, head: 4.6 },
+  3: { notes: 4, beams: 2, apart: 8.6, head: 3.5 },
+  4: { notes: 8, beams: 3, apart: 4.4, head: 2.2 },
 }
 const TILE = 44
 const RISE = 6
@@ -96,7 +93,7 @@ export function LevelMark({
         data-slot="level-mark"
         className={cn(
           'size-11 shrink-0 rounded-control text-ink picture-edge large-text:hidden',
-          PAINT[beat.paint].full,
+          PAINT[LEVEL_PAINT[rank]].full,
         )}
       >
         <BeatDrawing beat={beat} />

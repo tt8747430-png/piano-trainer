@@ -1,4 +1,3 @@
-import { COVER_PAINTS } from '@piano/ui/music'
 import { bundledContent, keptContent, perContentRevision } from '@/shared/api/content'
 import type { PieceId } from '@/entities/piece/@x/course'
 import type { Stage, StepId } from '@/entities/step/@x/course'
@@ -10,17 +9,14 @@ import { COURSE_ORDER_ID, inCourseOrder } from './order'
 import {
   courseLessonStep,
   isWholeCourse,
+  levelLook,
   type Course,
   type CourseRecord,
   type CourseShelf,
 } from './types'
 
 export const courseShelves = perContentRevision((): readonly CourseShelf[] =>
-  groupsOf('course-shelf').map(({ key, name, paint }) => {
-    const playlistPaint = COVER_PAINTS.find((each) => each === paint)
-    if (!playlistPaint) throw new Error(`The course shelf "${key}" has no cover paint`)
-    return { key, name, look: { picture: 'book', paint: playlistPaint } }
-  }),
+  groupsOf('course-shelf').map(({ key, name }) => ({ key, name })),
 )
 
 export const courseShelf = (key: string): CourseShelf | undefined =>
@@ -64,14 +60,13 @@ function catalog(): Catalog {
     const record = recordOf(id)
     if (!record || !isWholeCourse(record)) return []
     const { title, line, summary, shelf, stage, weeks, songs = [], about } = record
-    const onShelf = courseShelf(shelf)
-    if (!onShelf) return []
+    if (!courseShelf(shelf)) return []
     const lessons = record.lessons.flatMap((lesson) => lessonOf(id, lesson) ?? [])
     return [
       {
         id,
         lessonsAre: 'contained' as const,
-        look: onShelf.look,
+        look: levelLook(stage),
         title,
         line,
         summary,

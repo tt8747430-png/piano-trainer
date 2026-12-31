@@ -1,10 +1,12 @@
 import type { LocalText } from '@piano/ui/lib'
+import { LEVEL_PAINT } from '@piano/ui'
 import type { CoverLook } from '@piano/ui/music'
 import type { About, Lesson } from '@/entities/lesson/@x/course'
 import type { PieceId } from '@/entities/piece/@x/course'
 import {
   courseLessonStepId,
   lessonStepId,
+  stageRank,
   type Stage,
   type StepId,
 } from '@/entities/step/@x/course'
@@ -18,7 +20,6 @@ type CourseLessonsAre = 'contained' | 'gathered'
 export interface CourseShelf {
   readonly key: string
   readonly name: LocalText
-  readonly look: CoverLook
 }
 
 export interface Course {
@@ -75,10 +76,15 @@ export const isWholeCourse = (record: CourseRecord): record is WholeCourseRecord
   record.stage !== undefined &&
   record.weeks !== undefined
 
+export const levelLook = (stage: Stage): CoverLook => ({
+  picture: 'book',
+  paint: LEVEL_PAINT[stageRank(stage)],
+})
+
 export const blankCourse = (id: string, shelf: CourseShelf): Course => ({
   id,
   lessonsAre: 'contained',
-  look: shelf.look,
+  look: levelLook('beginner'),
   shelf: shelf.key,
   stage: 'beginner',
   title: { en: '', ru: '' },
