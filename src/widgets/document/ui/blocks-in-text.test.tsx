@@ -4,6 +4,7 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
+import { elementIn } from '@piano/ui/lib'
 import { ChordFunctionTiles } from '@piano/ui/music'
 import { expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
@@ -120,4 +121,48 @@ it('opens the settings of a block with versions, not of the text above it', asyn
   await page.getByText('Major chords').click()
   await page.getByRole('button', { name: 'Settings and style' }).click()
   await expect.element(page.getByRole('dialog')).toHaveAccessibleName('Versions')
+})
+
+const WRITTEN: Lesson = {
+  ...LESSON,
+  sections: [
+    {
+      heading: { en: 'First', ru: 'Первый' },
+      blocks: [
+        { kind: 'text', text: { en: 'Listen', ru: 'Послушайте' } },
+        { kind: 'chords', symbols: ['C'] },
+      ],
+    },
+  ],
+}
+
+it('puts the caret in a new question, so that what is typed next is its words', async () => {
+  const changed = vi.fn<(lesson: Lesson) => void>()
+  await render(<LessonTextEditor initial={WRITTEN} locale="en" onChange={changed} />)
+  await page.getByText('Listen').click()
+  await userEvent.keyboard('{End}{Enter}/question')
+  await expect.element(page.getByRole('option', { name: 'Question' })).toBeVisible()
+  await userEvent.keyboard('{Enter}')
+  await expect.element(page.getByRole('textbox', { name: 'Question' })).toHaveFocus()
+  await userEvent.keyboard('Play a D.')
+  expect(changed.mock.lastCall?.[0].sections[0]?.blocks[1]).toMatchObject({
+    kind: 'question',
+    ask: { en: 'Play a D.' },
+  })
+})
+
+it('keeps a chosen block when something is typed, and writes it below', async () => {
+  const changed = vi.fn<(lesson: Lesson) => void>()
+  await render(<LessonTextEditor initial={WRITTEN} locale="en" onChange={changed} />)
+  await expect.element(page.getByText('Listen')).toBeVisible()
+  const chords = await vi.waitUntil(() =>
+    elementIn(document, '[data-example="chords"]', HTMLElement),
+  )
+  await userEvent.click(chords, { position: { x: 2, y: 2 } })
+  await userEvent.keyboard('Now you')
+  expect(changed.mock.lastCall?.[0].sections[0]?.blocks).toMatchObject([
+    { kind: 'text' },
+    { kind: 'chords', symbols: ['C'] },
+    { kind: 'text', text: { en: 'Now you' } },
+  ])
 })

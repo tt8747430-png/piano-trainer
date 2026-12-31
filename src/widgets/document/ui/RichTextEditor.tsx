@@ -22,6 +22,7 @@ import { DocRibbon } from './DocRibbon'
 import { DocToolbar } from './DocToolbar'
 import { DocLocale } from './doc-locale'
 import { ExampleView } from './ExampleView'
+import { writeBelowChosenBlock } from './commands'
 import { SlashMenu, type SlashKeys } from './SlashMenu'
 import { BlockSettings } from './BlockSettings'
 import { OpenSettings } from './open-settings'
@@ -152,6 +153,16 @@ function TextEditorFrame({
         if (!(event.target instanceof Element) || event.target.closest(TYPED_IN)) return false
         view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, pos)))
         return true
+      },
+      handleTextInput: (view, _from, _to, text) => writeBelowChosenBlock(view, text),
+      handleDOMEvents: {
+        beforeinput: (view, event) => {
+          if (event.inputType !== 'insertText' || !event.data) return false
+          if (event.target instanceof Element && event.target.closest(TYPED_IN)) return false
+          if (!writeBelowChosenBlock(view, event.data)) return false
+          event.preventDefault()
+          return true
+        },
       },
       handleKeyDown: (_, event) => slashKeys.current?.(event) ?? false,
     },

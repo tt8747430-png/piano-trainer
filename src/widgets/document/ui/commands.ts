@@ -1,7 +1,8 @@
-import type { Locale, LocalText } from '@piano/ui/lib'
+import { elementIn, type Locale, type LocalText } from '@piano/ui/lib'
 import type { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
 import { NodeSelection, TextSelection } from '@tiptap/pm/state'
+import type { EditorView } from '@tiptap/pm/view'
 import { blankBlock, type InsertableBlock, type LessonBlock } from '@/entities/lesson'
 import { catalogPatterns } from '@/entities/pattern'
 import { piecesPlaying } from '@/entities/piece'
@@ -85,6 +86,23 @@ export function insertBlock(
   )
   editor.view.dispatch(tr.scrollIntoView())
   editor.view.focus()
+  if (node.isAtom)
+    requestAnimationFrame(() => {
+      if (editor.isDestroyed) return
+      const drawn = editor.view.nodeDOM(at)
+      if (drawn instanceof HTMLElement) elementIn(drawn, 'textarea', HTMLTextAreaElement)?.focus()
+    })
+}
+
+export function writeBelowChosenBlock(view: EditorView, text: string): boolean {
+  const { selection, schema } = view.state
+  const paragraph = schema.nodes[DOC.paragraph]
+  if (!(selection instanceof NodeSelection) || !selection.node.isBlock || !paragraph) return false
+  const at = selection.to
+  const tr = view.state.tr.insert(at, paragraph.create(null, schema.text(text)))
+  tr.setSelection(TextSelection.create(tr.doc, at + 1 + text.length))
+  view.dispatch(tr.scrollIntoView())
+  return true
 }
 
 export function turnInto(editor: Editor, index: number, into: TurnInto): void {
