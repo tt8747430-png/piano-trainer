@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [crit-F24] P3: General has a sun icon
 - [x] [chord-options-icon] the chord player's options button is a speaker too: one icon per meaning with the song player
 - [x] [pop-focus] opening Playback options with the mouse selects the Speed number and rings it: a menu opened by pointer should not start in a text field
 - [x] [crit-F15] P2: new account's Profile is a page of zeros; badges and achievements are two systems

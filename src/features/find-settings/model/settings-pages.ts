@@ -8,7 +8,7 @@ import {
   Moon,
   TriangleAlert,
   ArrowRightToLine,
-  SunMedium,
+  Settings2,
   type LucideIcon,
 } from 'lucide-react'
 import type { AppPlace } from '@/shared/lib'
@@ -56,7 +56,7 @@ export const SETTINGS_GROUPS: readonly SettingsGroupEntry[] = [
       {
         to: '/settings/general',
         title: 'pages.general',
-        icon: SunMedium,
+        icon: Settings2,
         paint: 'sky',
         under: ['/settings/general'],
       },

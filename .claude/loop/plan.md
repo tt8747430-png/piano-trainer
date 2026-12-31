@@ -337,7 +337,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [crit-F20] P3: table sorted by last played though nothing was
 - [x] [crit-F22] P3: Not set rows on built-in songs (kept: each row is where that detail is filled in)
 - [x] [crit-F23] P3: note icon used for Practice
-- [ ] [crit-F24] P3: General has a sun icon
 - [x] [crit-F25] P3: Up to date used for two things
 - [x] [crit-F26] P3: ru Silent bars
 - [ ] [crit-F27] P3: Songs to learn: en and ru differ
