@@ -80,8 +80,8 @@ export function PieceView({ piece }: { piece: Piece }) {
                   {unbroken(entryTitles(piece, locale).primary)}
                 </p>
                 <Button
-                  tone="ghost"
-                  className="shrink-0 docked text-foreground"
+                  tone="outline"
+                  className="shrink-0"
                   render={
                     <Link
                       to="/edit/$pieceId"

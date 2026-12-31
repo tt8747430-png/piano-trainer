@@ -41,7 +41,7 @@ export function JamTiles({
               key={index}
               aria-label={t(`jam.said.${bar.mark}`, { chord: name })}
               className={cn(
-                'flex h-18 min-w-0 flex-col items-center justify-center gap-1 rounded-control bg-card ring-1 ring-border',
+                'flex h-18 min-w-0 flex-col items-center justify-center gap-1 tile',
                 grows && 'lg:h-20',
               )}
             >

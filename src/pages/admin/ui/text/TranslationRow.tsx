@@ -114,7 +114,7 @@ export function TranslationRow({
     open && (entry.state === 'fuzzy' || suggestions.length > 0 || marks.length > 0) ? (
       <div className="flex flex-col gap-3">
         {entry.state === 'fuzzy' && entry.prev_src !== undefined ? (
-          <div className="flex flex-col gap-1 rounded-control bg-background p-3 ring-1 ring-border ring-inset">
+          <div className="flex flex-col gap-1 rounded-control bg-muted p-3">
             <span className="text-sm font-semibold text-muted-foreground">
               {t('texts.changed')}
             </span>

@@ -63,6 +63,7 @@ In `scripts/`, run from the piano-trainer root (Playwright from `NODE_PATH`, els
 | `shots.mjs`                 | shoots app routes across sizes, themes and languages, with tap/hover/type steps; prints CUT, OVERLAP, COVERED, UNCOVERED, SMALL, TOUCHING and focus rings cut by a clip (no arguments prints usage) |
 | `settle.mjs`                | waits for load, fonts, images, busy states and a still layout; clears onboarding layers                                                                                                             |
 | `browser.mjs`               | the device sizes, launch, the learner's seeded context                                                                                                                                              |
+| `good.mjs`                  | measures app routes against "What good means" in `piano-data/specs/design-system.md`: PAIR, CORNER, BLUE, CARD IN CARD, SIDEWAYS                                                                    |
 | `inspect.js`, `ring-cut.js` | the in-page checks `shots.mjs` runs                                                                                                                                                                 |
 
 Canvas checks live beside the canvas in `piano-data/design/canvas/checks/` (`run.mjs`, `layout_check.js`,

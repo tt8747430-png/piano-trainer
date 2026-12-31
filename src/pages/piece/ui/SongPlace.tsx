@@ -61,7 +61,7 @@ export function SongPlace({
             : t('place.start')}
         </PlayButton>
         {goesOn ? (
-          <Button tone="quiet" size="large" className="flex-none" render={from(1)}>
+          <Button tone="outline" size="large" className="flex-none" render={from(1)}>
             {t('place.start')}
           </Button>
         ) : null}

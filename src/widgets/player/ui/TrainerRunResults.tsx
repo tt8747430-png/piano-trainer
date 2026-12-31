@@ -83,7 +83,7 @@ export function TrainerRunResults({
           <Button tone={reviews ? 'quiet' : 'primary'} size="large" onClick={onAgain}>
             {t('music:run.retry')}
           </Button>
-          <Button tone="quiet" size="large" onClick={onDone}>
+          <Button tone="outline" size="large" onClick={onDone}>
             {t('done')}
           </Button>
         </>

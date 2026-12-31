@@ -122,7 +122,7 @@ function GroupList({
         ref={setNodeRef}
         aria-label={group.label}
         data-over={isOver ? '' : undefined}
-        className="flex min-h-11 flex-col rounded-control data-over:ring-2 data-over:ring-primary/60"
+        className="flex min-h-11 flex-col rounded-control data-over:ring-2 data-over:ring-chosen-edge"
       >
         {children}
       </ol>

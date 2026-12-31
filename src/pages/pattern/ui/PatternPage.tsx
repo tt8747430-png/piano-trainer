@@ -156,7 +156,12 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
         title={t('patterns.title')}
         titleStyle="on-page-phone"
         back
-        settings={<PianoButton hands={hasFingers(shown.marks)} />}
+        settings={
+          <>
+            <FavouriteButton {...favourites.of(pattern.id)} />
+            <PianoButton hands={hasFingers(shown.marks)} />
+          </>
+        }
         more={<ActionMenu actions={more.actions} />}
       />
       {editable ? (
@@ -170,12 +175,9 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
       <div className="flex flex-col gap-4 lg:mx-auto lg:mt-2 lg:w-full lg:max-w-220 lg:gap-6">
         <div className="flex min-w-0 flex-col gap-4 lg:gap-6">
           <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-2">
-              <h2 {...SLOT_HOOK.on('printed-title')} className="subject-title">
-                {unbroken(name)}
-              </h2>
-              <FavouriteButton {...favourites.of(pattern.id)} />
-            </div>
+            <h2 {...SLOT_HOOK.on('printed-title')} className="subject-title">
+              {unbroken(name)}
+            </h2>
             <p className="text-sm/tight text-muted-foreground">
               {editable ? t('patterns.personal') : partName(partOfShelf(pattern.group))}
             </p>

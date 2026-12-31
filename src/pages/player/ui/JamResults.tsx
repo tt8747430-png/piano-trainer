@@ -72,7 +72,7 @@ export function JamResults({
       <Button onClick={onRetry} size="large">
         {t(`${r}.retry`)}
       </Button>
-      <Button tone="quiet" onClick={done} size="large">
+      <Button tone="outline" onClick={done} size="large">
         {t(`${r}.done`)}
       </Button>
     </>

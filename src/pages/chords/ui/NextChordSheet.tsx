@@ -101,7 +101,7 @@ export function NextChordSheet({
                     : t('chords.next.allMoves')}
               </p>
               <Button
-                tone="quiet"
+                tone="outline"
                 onClick={() => setWay(way === 'diatonic' ? 'chromatic' : 'diatonic')}
               >
                 {way === 'diatonic' ? t('chords.next.toChromatic') : t('chords.next.toDiatonic')}

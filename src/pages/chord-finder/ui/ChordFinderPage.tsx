@@ -109,7 +109,7 @@ export function ChordFinderPage() {
           />
           <div className="flex flex-wrap items-center gap-2">
             <Button
-              tone="quiet"
+              tone="outline"
               onClick={() => microphone.turn(!listens)}
               pressed={listens}
               icon={Mic}
@@ -142,7 +142,7 @@ export function ChordFinderPage() {
               {TRY.map(([name, chord]) => (
                 <li key={name} className="max-w-full">
                   <Button
-                    tone="quiet"
+                    tone="outline"
                     className="button-wraps"
                     onClick={() => change({ keys: chord })}
                   >

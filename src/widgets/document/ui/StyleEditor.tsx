@@ -226,7 +226,7 @@ function ColourRow({
           onChange={onChange}
         />
         <label
-          className="relative grid size-12 cursor-pointer place-items-center overflow-hidden rounded-control border border-border"
+          className="relative grid size-12 cursor-pointer place-items-center overflow-hidden tile"
           title={t('style.custom')}
           style={custom ? { backgroundColor: custom } : undefined}
         >

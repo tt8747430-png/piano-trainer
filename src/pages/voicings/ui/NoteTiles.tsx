@@ -18,7 +18,7 @@ export function NoteTiles({ shape }: { shape: Shape }) {
   const notes = shapeNotes(shape)
   if (notes.length === 0)
     return (
-      <p className="flex min-h-14 items-center justify-center rounded-control p-2 text-center text-sm text-muted-foreground ring-[1.5px] ring-border ring-inset">
+      <p className="flex min-h-14 items-center justify-center rounded-control border border-dashed border-input p-2 text-center text-sm text-muted-foreground">
         {t('voicings.capture.empty')}
       </p>
     )
@@ -28,10 +28,7 @@ export function NoteTiles({ shape }: { shape: Shape }) {
       className="grid grid-cols-[repeat(auto-fill,minmax(4.25rem,1fr))] gap-1"
     >
       {notes.map((each) => (
-        <li
-          key={each.key}
-          className="flex min-h-14 flex-col items-center justify-center rounded-control bg-card py-1 ring-1 ring-border"
-        >
+        <li key={each.key} className="flex min-h-14 flex-col items-center justify-center tile py-1">
           <span className="text-xl/tight font-semibold">{spell(each.note)}</span>
           <span className="text-xs text-muted-foreground">
             {t(`chordFinder.tone.${TONE[each.role]}`)}

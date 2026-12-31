@@ -57,7 +57,7 @@ export function SelectRow({
         data-drop={lit ? '' : undefined}
         className={cn(
           SHELL,
-          'reacts data-drop:bg-primary/15 data-drop:ring-2 data-drop:ring-primary data-drop:ring-inset',
+          'reacts data-drop:bg-primary/15 data-drop:ring-2 data-drop:ring-chosen-edge data-drop:ring-inset',
         )}
       >
         <button

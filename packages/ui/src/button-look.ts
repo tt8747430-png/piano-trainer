@@ -13,7 +13,7 @@ export type ButtonTone =
   | 'destructive'
   | 'destructive-ghost'
 export type ButtonSize = 'default' | 'large' | 'compact' | 'stacked'
-export type PressedTone = 'blue' | 'green' | 'yellow'
+export type PressedTone = 'blue' | 'yellow'
 
 const BAR_PLACES: ReadonlySet<ButtonPlace> = new Set(['header', 'foot', 'side'])
 
@@ -53,10 +53,6 @@ const CHOSEN = 'chosen-look'
 const YELLOW = 'pressable bg-play text-ink [--lip:var(--play-lip)]'
 
 const QUIET_YELLOW = 'bg-tint-yellow text-play-sign'
-
-const PRESSED: Partial<Record<PressedTone, string>> = {
-  green: 'border-transparent [--lip:transparent] bg-tint-green text-success',
-}
 
 const BARE_IN_PHONE_SCREEN_BAR =
   'large-text:in-screen-bar:text-[4.5vw] max-lg:in-screen-bar:border-transparent max-lg:in-screen-bar:bg-transparent max-lg:in-screen-bar:[--lip:transparent]'
@@ -120,7 +116,6 @@ export function buttonFace({
       shown === 'quiet-yellow' && QUIET_YELLOW,
       shown === 'link' && words && LINK,
       shown === 'destructive-ghost' && LOSS,
-      pressed && PRESSED[pressedTone],
     ),
   } as const
 }

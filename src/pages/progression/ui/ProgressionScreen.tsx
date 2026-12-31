@@ -140,6 +140,7 @@ export function ProgressionScreen({
         tools={tools}
         settings={
           <>
+            {listed ? <FavouriteButton {...favourites.of(listed.id)} /> : null}
             <Sheet
               laptop="side"
               title={t('progressions.settings')}
@@ -179,12 +180,9 @@ export function ProgressionScreen({
           <div className="flex min-w-0 flex-col gap-4 lg:gap-6">
             <div className="flex flex-col gap-3">
               <div className="flex flex-col gap-1">
-                <div className="flex items-center gap-2">
-                  <h2 {...SLOT_HOOK.on('printed-title')} className="subject-title">
-                    {unbroken(title)}
-                  </h2>
-                  {listed ? <FavouriteButton {...favourites.of(listed.id)} /> : null}
-                </div>
+                <h2 {...SLOT_HOOK.on('printed-title')} className="subject-title">
+                  {unbroken(title)}
+                </h2>
                 {about ? (
                   <p className="text-sm/tight text-pretty text-muted-foreground">
                     {unbroken(about)}

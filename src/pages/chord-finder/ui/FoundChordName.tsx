@@ -147,7 +147,7 @@ export function ChordReadings({
         {others.map(({ at, label }) => (
           <Button
             key={label}
-            tone="quiet"
+            tone="outline"
             label={t('chordFinder.reading', { symbol: printedSymbol(label) })}
             onClick={() => onReading(at)}
           >

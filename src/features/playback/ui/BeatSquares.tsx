@@ -41,8 +41,8 @@ export function BeatSquares({
               title={t('metronome.levels.tap')}
               onClick={() => onTap(beat)}
               className={cn(
-                "forced-color-adjust-none relative flex w-full items-end overflow-hidden rounded-control bg-card ring-1 ring-border after:absolute after:inset-0 after:reacts-surface after:content-[''] hover:after:reacts-hover active:after:reacts-press",
-                beat === sounding && !muted && 'ring-3 ring-foreground',
+                "forced-color-adjust-none relative flex w-full items-end overflow-hidden tile after:absolute after:inset-0 after:reacts-surface after:content-[''] hover:after:reacts-hover active:after:reacts-press",
+                beat === sounding && !muted && 'ring-2 ring-foreground',
               )}
             >
               <span

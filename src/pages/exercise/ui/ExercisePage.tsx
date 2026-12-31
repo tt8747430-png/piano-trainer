@@ -122,7 +122,12 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
         title={t('practice:exercisePage.title')}
         titleStyle="on-page-phone"
         back
-        settings={<PianoButton />}
+        settings={
+          <>
+            <FavouriteButton {...favourites.of(exercise.id)} />
+            <PianoButton />
+          </>
+        }
       />
       <Piano
         {...shown}
@@ -132,12 +137,9 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
       <div className="mx-auto flex w-full flex-col gap-4 lg:max-w-220 lg:gap-6 lg:pt-3">
         <div className="flex flex-col gap-4 lg:gap-6">
           <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-2">
-              <h2 {...SLOT_HOOK.on('printed-title')} className="subject-title">
-                {unbroken(name)}
-              </h2>
-              <FavouriteButton {...favourites.of(exercise.id)} />
-            </div>
+            <h2 {...SLOT_HOOK.on('printed-title')} className="subject-title">
+              {unbroken(name)}
+            </h2>
             {source ? (
               <p className="text-sm/tight text-muted-foreground">{unbroken(source)}</p>
             ) : null}

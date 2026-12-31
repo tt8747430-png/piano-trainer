@@ -440,6 +440,15 @@
     }
   }
 }
+@utility tile {
+  @apply rounded-control bg-card ring-1 ring-border;
+  @variant forced-colors {
+    &:not(:focus-visible) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
+}
 @utility line-t {
   @apply shadow-[inset_0_1px_0_var(--color-border)];
   @variant forced-colors {

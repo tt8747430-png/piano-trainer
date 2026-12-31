@@ -162,7 +162,7 @@ function Drill({
               <Button size="large" onClick={onAgain}>
                 {t('music:run.retry')}
               </Button>
-              <Button tone="quiet" size="large" render={<Link to="/practice/chords/voicings" />}>
+              <Button tone="outline" size="large" render={<Link to="/practice/chords/voicings" />}>
                 {t('common:done')}
               </Button>
             </>

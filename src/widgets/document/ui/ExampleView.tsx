@@ -96,7 +96,7 @@ function ExampleBlock({ node, updateAttributes, selected, editor, getPos }: Reac
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
                 <span
                   aria-hidden
-                  className="inline-flex h-10 w-fit items-center gap-2 rounded-control border border-border px-4 font-medium"
+                  className="inline-flex h-10 w-fit items-center gap-2 tile px-4 font-medium"
                 >
                   <KeysIcon className="size-4" />
                   {words('question.answer')}

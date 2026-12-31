@@ -117,12 +117,12 @@ export function TimingOffset() {
           </p>
         ) : null}
         {untouched && saved !== undefined ? (
-          <Button tone="quiet" className="self-center" onClick={() => remove(saved)}>
+          <Button tone="outline" className="self-center" onClick={() => remove(saved)}>
             {t('midiSettings.timing.remove', { ms: ms(saved) })}
           </Button>
         ) : (
           <Button
-            tone="quiet"
+            tone="outline"
             className={cn('self-center', untouched && 'invisible')}
             onClick={calibrating.retry}
           >

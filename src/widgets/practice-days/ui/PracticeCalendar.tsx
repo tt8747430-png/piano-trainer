@@ -55,8 +55,8 @@ function Day({ cell, today }: { cell: CalendarDay; today: string }) {
       className={cn(
         'mx-auto grid aspect-square w-full max-w-13 place-items-center rounded-control text-sm tabular-nums',
         cell.practised && 'bg-tint-orange-solid/50',
-        cell.rested && 'ring-2 ring-tint-orange-solid/50 ring-inset',
-        cell.today && 'ring-2 ring-tint-orange-solid',
+        cell.rested && 'bg-tint-orange',
+        cell.today && ['font-semibold', !cell.practised && !cell.rested && 'bg-muted'],
         cell.day > today && 'text-muted-foreground',
       )}
     >
