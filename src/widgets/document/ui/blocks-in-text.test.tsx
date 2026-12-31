@@ -182,3 +182,12 @@ it('asks for single notes in an order, and shows the answer beside the question'
   })
   await expect.element(page.getByText('Right answer: D F')).toBeVisible()
 })
+
+it('chooses the block whose name is typed after a slash, before one that only resembles it', async () => {
+  await render(<LessonTextEditor initial={WRITTEN} locale="en" onChange={() => undefined} />)
+  await page.getByText('Listen').click()
+  await userEvent.keyboard('{End}{Enter}/notes')
+  await expect
+    .element(page.getByRole('option', { name: 'Notes' }))
+    .toHaveAttribute('aria-selected', 'true')
+})

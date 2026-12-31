@@ -3,7 +3,15 @@ import { useEditorState } from '@tiptap/react'
 import { useEffect, useId, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useEveryLocale } from '@/shared/i18n'
-import { keepFocus, cn, matchesQuery, MENU_LABEL, MENU_ROW, type Locale } from '@piano/ui/lib'
+import {
+  foldText,
+  keepFocus,
+  cn,
+  matchesQuery,
+  MENU_LABEL,
+  MENU_ROW,
+  type Locale,
+} from '@piano/ui/lib'
 import { DOC } from '../model/lesson-doc'
 import { insertActions, insertGroups } from './menus'
 
@@ -44,7 +52,7 @@ export function SlashMenu({
   const versionName = (n: number) => everyLocale((words) => words('edit.doc.version', { n }))
   const id = useId()
   const open = useEditorState({ editor, selector: ({ editor: each }) => slashQuery(each) })
-  const [active, setActive] = useState({ query: '', at: 0 })
+  const [active, setActive] = useState<{ query: string; at: number } | null>(null)
   const [closedAt, setClosedAt] = useState<number | null>(null)
   const query = open?.query.toLowerCase() ?? ''
   const shown = open !== null && closedAt !== open.from
@@ -61,7 +69,11 @@ export function SlashMenu({
   const actions = insertActions(editor, locale, t, versionName, clear).filter((action) =>
     matchesQuery([action.label], query),
   )
-  const chosen = Math.min(active.query === query ? active.at : 0, Math.max(actions.length - 1, 0))
+  const named = actions.findIndex((action) => foldText(action.label) === foldText(query))
+  const chosen = Math.min(
+    active?.query === query ? active.at : Math.max(named, 0),
+    Math.max(actions.length - 1, 0),
+  )
   useEffect(() => {
     keysRef.current = (event) => {
       if (!shown) return false
