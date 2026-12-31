@@ -1,5 +1,14 @@
-import type { BarClefs } from '@piano/music'
-import { isSingleStaff, isStaffId, singleStaff, staffPlace, type Cue } from '@piano/music/notation'
+import { NOTE_VOICES, type BarClefs, type NoteVoice } from '@piano/music'
+import {
+  isSingleStaff,
+  isStaffId,
+  singleStaff,
+  staffPlace,
+  type Cue,
+  type LyricsPlaces,
+  type StaffId,
+  type VoicePlaces,
+} from '@piano/music/notation'
 import type { Draft, DraftSpan } from './draft'
 import { everyFormat } from './every-format'
 import { crossingTo, layerAcross, type NoteLayer } from './layers'
@@ -7,6 +16,20 @@ import type { LayoutFormat } from './piece-layout'
 import { restaffedPlayers } from './players'
 
 export type PlaceOf = (place: number) => number | null
+
+interface VoicePlace {
+  readonly place: number
+  readonly voice: NoteVoice
+}
+
+export type VoicePlaceOf = (from: VoicePlace) => VoicePlace | null
+
+const inItsStaff =
+  (placeOf: PlaceOf): VoicePlaceOf =>
+  ({ place, voice }) => {
+    const to = placeOf(place)
+    return to === null ? null : { place: to, voice }
+  }
 
 function clefsMoved(clefs: BarClefs, placeOf: PlaceOf): BarClefs {
   return Object.fromEntries(
@@ -40,15 +63,40 @@ const cuesMoved = (cues: readonly Cue[], placeOf: PlaceOf): Cue[] =>
     return [{ ...cue, staff: singleStaff(staff), from: singleStaff(from) }]
   })
 
-const formatMoved = (format: LayoutFormat, placeOf: PlaceOf): LayoutFormat => ({
+function lyricsMoved(places: LyricsPlaces, voicePlaceOf: VoicePlaceOf): LyricsPlaces {
+  const moved: Partial<Record<StaffId, VoicePlaces>> = {}
+  for (const [staff, own] of Object.entries(places)) {
+    if (!isStaffId(staff)) continue
+    for (const voice of NOTE_VOICES) {
+      const lyrics = own?.[voice]
+      if (!lyrics) continue
+      const to = isSingleStaff(staff) ? voicePlaceOf({ place: staffPlace(staff), voice }) : null
+      if (isSingleStaff(staff) && !to) continue
+      const on = to ? singleStaff(to.place) : staff
+      moved[on] = { ...moved[on], [to?.voice ?? voice]: lyrics }
+    }
+  }
+  return moved
+}
+
+const formatMoved = (
+  format: LayoutFormat,
+  placeOf: PlaceOf,
+  voicePlaceOf: VoicePlaceOf,
+): LayoutFormat => ({
   ...format,
   ...(format.voices ? { voices: byStaffMoved(format.voices, placeOf) } : {}),
+  ...(format.lyricsPlaces ? { lyricsPlaces: lyricsMoved(format.lyricsPlaces, voicePlaceOf) } : {}),
   ...(format.staffScales ? { staffScales: byStaffMoved(format.staffScales, placeOf) } : {}),
   ...(format.cues ? { cues: cuesMoved(format.cues, placeOf) } : {}),
   ...(format.staffRooms ? { staffRooms: byStaffMoved(format.staffRooms, placeOf) } : {}),
 })
 
-export function restaffed(draft: Draft, placeOf: PlaceOf): Draft {
+export function restaffed(
+  draft: Draft,
+  placeOf: PlaceOf,
+  voicePlaceOf: VoicePlaceOf = inItsStaff(placeOf),
+): Draft {
   const onStaff = <Mark extends { readonly layer: NoteLayer }>(mark: Mark): Mark[] => {
     if (!isSingleStaff(mark.layer)) return [mark]
     const to = placeOf(staffPlace(mark.layer))
@@ -79,6 +127,6 @@ export function restaffed(draft: Draft, placeOf: PlaceOf): Draft {
         }),
       ),
     })),
-    layouts: everyFormat(draft.layouts, (format) => formatMoved(format, placeOf)),
+    layouts: everyFormat(draft.layouts, (format) => formatMoved(format, placeOf, voicePlaceOf)),
   }
 }

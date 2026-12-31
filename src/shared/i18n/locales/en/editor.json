@@ -719,6 +719,12 @@
       "below": "Below the staff",
       "above": "Above the staff"
     },
+    "lyricsPlaces": "Each voice",
+    "voiceLyricsPlaces": {
+      "auto": "Auto",
+      "below": "Below",
+      "above": "Above"
+    },
     "verseNumbers": "Verse numbers",
     "verseNumberChoices": {
       "start": "Where a verse starts",

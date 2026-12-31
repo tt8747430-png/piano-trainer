@@ -38,6 +38,8 @@ import {
   VERSE_NUMBERS,
   PEDAL_LOOKS,
   type LyricsPlace,
+  type LyricsPlaces,
+  type VoicePlaces,
   type VerseNumbers,
   type PedalLook,
   STAFF_NAME_FORMS,
@@ -293,6 +295,7 @@ export interface LayoutFormat {
   readonly lastSystem?: LastSystem
   readonly barsPerSystem?: BarsPerSystem
   readonly lyricsPlace?: LyricsPlace
+  readonly lyricsPlaces?: LyricsPlaces
   readonly verseNumbers?: VerseNumbers
   readonly pedalLook?: PedalLook
   readonly pages?: LayoutPages
@@ -343,6 +346,7 @@ export type FullLayout = Required<
     | 'condenseGroups'
     | 'cues'
     | 'voices'
+    | 'lyricsPlaces'
     | 'staffScales'
     | 'staffRooms'
     | 'flows'
@@ -468,6 +472,21 @@ function savedVoices(saved: unknown): VoicesShown | undefined {
   return Object.keys(kept).length > 0 ? kept : undefined
 }
 
+function savedLyricsPlaces(saved: unknown): LyricsPlaces | undefined {
+  if (!isRecord(saved)) return undefined
+  const kept: Partial<Record<StaffId, VoicePlaces>> = {}
+  for (const [staff, own] of Object.entries(saved)) {
+    if (!isStaffId(staff) || !isRecord(own)) continue
+    const places: { -readonly [V in NoteVoice]?: LyricsPlace } = {}
+    for (const voice of NOTE_VOICES) {
+      const place = oneOf(LYRICS_PLACES, own[voice])
+      if (place) places[voice] = place
+    }
+    if (Object.keys(places).length > 0) kept[staff] = places
+  }
+  return Object.keys(kept).length > 0 ? kept : undefined
+}
+
 function savedStaffNumbers(saved: unknown, range: Range): StaffNumbers | undefined {
   if (!isRecord(saved)) return undefined
   const kept: Partial<Record<StaffId, number>> = {}
@@ -579,6 +598,8 @@ export function savedLayout(saved: unknown, kind: LayoutKind = 'score'): LayoutF
   if (cues.success && cues.output.length > 0) kept.cues = cues.output
   const voices = savedVoices(saved.voices)
   if (voices) kept.voices = voices
+  const lyricsPlaces = savedLyricsPlaces(saved.lyricsPlaces)
+  if (lyricsPlaces) kept.lyricsPlaces = lyricsPlaces
   const staffScales = savedStaffNumbers(saved.staffScales, STAFF_SCALE)
   if (staffScales) kept.staffScales = staffScales
   const staffRooms = savedStaffNumbers(saved.staffRooms, STAFF_ROOM)
@@ -596,6 +617,7 @@ export const fullLayout = (
     cues: _cues,
     moves: _moves,
     voices: _voices,
+    lyricsPlaces: _places,
     staffScales: _scales,
     staffRooms: _rooms,
     ...format
@@ -657,6 +679,7 @@ export const notationStyleOf = (
     verseNumbers,
     pedalLook,
     translations,
+    ...(layout?.lyricsPlaces ? { lyricsPlaces: layout.lyricsPlaces } : {}),
     ...(layout?.staffScales ? { staffScales: layout.staffScales } : {}),
     ...(layout?.staffRooms ? { staffSpaces: staffSpacesOf(layout, layout.staffRooms) } : {}),
   }
@@ -748,6 +771,17 @@ export const layoutFormatSchema: v.GenericSchema<unknown, LayoutFormat> = v.stri
     ]),
   ),
   lyricsPlace: v.optional(v.picklist(LYRICS_PLACES)),
+  lyricsPlaces: v.optional(
+    v.record(
+      v.pipe(v.string(), v.guard(isStaffId)),
+      v.strictObject({
+        1: v.optional(v.picklist(LYRICS_PLACES)),
+        2: v.optional(v.picklist(LYRICS_PLACES)),
+        3: v.optional(v.picklist(LYRICS_PLACES)),
+        4: v.optional(v.picklist(LYRICS_PLACES)),
+      }),
+    ),
+  ),
   verseNumbers: v.optional(v.picklist(VERSE_NUMBERS)),
   pedalLook: v.optional(v.picklist(PEDAL_LOOKS)),
   pages: v.optional(layoutPagesSchema),

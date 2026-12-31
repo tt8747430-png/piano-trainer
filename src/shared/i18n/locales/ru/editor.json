@@ -727,6 +727,12 @@
       "below": "Под нотным станом",
       "above": "Над нотным станом"
     },
+    "lyricsPlaces": "Для каждого голоса",
+    "voiceLyricsPlaces": {
+      "auto": "Авто",
+      "below": "Снизу",
+      "above": "Сверху"
+    },
     "verseNumbers": "Номера куплетов",
     "verseNumberChoices": {
       "start": "В начале куплета",

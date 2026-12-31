@@ -1,3 +1,4 @@
+import { ownLyricsPlace } from './lyrics-place'
 import { sungLinesOf, verseNumber, type StaffSungLines } from './sung-lines'
 import { joinArpeggios } from './arpeggios'
 import {
@@ -77,6 +78,7 @@ import {
   bracketedFinger,
   fingeringText,
   type FingerLook,
+  voiceOf,
 } from '@piano/music'
 import {
   clefIn,
@@ -97,7 +99,13 @@ import {
 } from './types'
 import { respelledAccidentals, type QuarterToneSigns } from './accidentals'
 import { meterOfTime } from './beats'
-import { beamedStems, beamPlan, NOTATION_STYLE, type NotationStyle } from './beams'
+import {
+  beamedStems,
+  beamPlan,
+  NOTATION_STYLE,
+  type LyricsPlace,
+  type NotationStyle,
+} from './beams'
 import { isUsualTuplet, ticksOf } from './values'
 import { escapeXml } from './escape'
 import { faceAttrs, facedText, rendOf, styledStaffText } from './text-mei'
@@ -928,13 +936,14 @@ class Writer {
   }
 
   private sungBars(): ReadonlyMap<StaffId, ReadonlySet<number>> {
-    if (this.options.style?.lyricsPlace === 'above') return new Map()
     const { measures } = this.score
     return new Map(
       this.staves.map((staff) => {
         const sung = measures.flatMap((measure, index) =>
-          (measure.staves[staff] ?? []).some((voice) =>
-            voice.events.some((event) => event.kind === 'notes' && event.lyrics?.length),
+          (measure.staves[staff] ?? []).some(
+            (voice) =>
+              this.lyricsPlace(staff, voice) === 'below' &&
+              voice.events.some((event) => event.kind === 'notes' && event.lyrics?.length),
           )
             ? [index - 1, index, index + 1]
             : [],
@@ -942,6 +951,15 @@ class Writer {
         return [staff, new Set(sung)]
       }),
     )
+  }
+
+  private lyricsPlace(
+    staff: StaffId,
+    voice: ScoreVoice,
+    standard: LyricsPlace = this.options.style?.lyricsPlace ?? 'below',
+  ): LyricsPlace {
+    const places = this.options.style?.lyricsPlaces
+    return ownLyricsPlace(places, this.score, staff, voiceOf(voice)) ?? standard
   }
 
   private overWords(staff: StaffId, first: number, last = first): boolean {
@@ -1422,10 +1440,11 @@ class Writer {
   private versesOf(voices: readonly ScoreVoice[], staff: StaffId): Map<Tick, string>[] {
     const own = voices.map((voice, v) => {
       const layer = layerOf(staff, voice, v)
+      const place = this.lyricsPlace(staff, voice, voice.lyrics)
       const written = new Map<Tick, string>()
       for (const event of voice.events) {
         if (event.kind !== 'notes' || !event.lyrics) continue
-        const verses = this.verses(event.lyrics, layer, (verse) =>
+        const verses = this.verses(event.lyrics, layer, place, (verse) =>
           verseId(staff, event.tick, layer.n, verse),
         )
         if (verses) written.set(event.tick, verses)
@@ -1453,9 +1472,14 @@ class Writer {
     return verseNumber(lines, verse, translations)
   }
 
-  private verses(lyrics: NoteLyrics, layer: Layer, idOf: (verse: number) => string): string {
-    const above = (layer.lyrics ?? this.options.style?.lyricsPlace) === 'above'
-    const sung = layer.lyrics ? layer.key : layer.staff
+  private verses(
+    lyrics: NoteLyrics,
+    layer: Layer,
+    place: LyricsPlace,
+    idOf: (verse: number) => string,
+  ): string {
+    const above = place === 'above'
+    const sung = layer.lyrics ? layer.key : `${layer.staff} ${place}`
     const translations = this.options.style?.translations ?? []
     const freeLine =
       above || layer.staff === this.staves.at(-1) ? '' : `<verse n="${lyrics.length + 1}"/>`

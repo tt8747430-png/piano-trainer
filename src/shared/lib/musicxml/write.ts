@@ -69,6 +69,7 @@ import {
   spanReaches,
   isBaroque,
   baroqueOrnament,
+  NOTE_VOICES,
 } from '@piano/music'
 import {
   instrumentTransposition,
@@ -101,6 +102,8 @@ import {
   crossedStaff,
   type PedalLook,
   type WrittenNote,
+  ownLyricsPlace,
+  type LyricsPlace,
 } from '@piano/music/notation'
 import { harmonyXml, NO_CHORD_XML } from './harmony'
 import { jazzOf, jazzXml } from './jazz-lines'
@@ -1379,7 +1382,7 @@ class PartWriter {
     )
     if (event.lyrics) this.sung ??= key
     const lyrics = event.lyrics
-      ? this.lyrics(event.lyrics)
+      ? this.lyrics(event.lyrics, this.lyricsPlace(staff, voice))
       : this.sung === key && !continued
         ? this.heldOn()
         : ''
@@ -1760,7 +1763,13 @@ class PartWriter {
     return out
   }
 
-  private lyrics(lyrics: NoteLyrics): string {
+  private lyricsPlace(staff: StaffId, number: number): LyricsPlace | undefined {
+    const { lyricsPlace, lyricsPlaces } = this.options.style ?? {}
+    const voice = NOTE_VOICES[(number - 1) % NOTE_VOICES.length] ?? 1
+    return ownLyricsPlace(lyricsPlaces, this.score, staff, voice) ?? lyricsPlace
+  }
+
+  private lyrics(lyrics: NoteLyrics, place: LyricsPlace | undefined): string {
     const verses = Math.max(lyrics.length, ...[...this.held.keys()].map((verse) => verse + 1))
     return Array.from({ length: verses }, (_, verse) => {
       const syllable = lyrics[verse] ?? null
@@ -1772,7 +1781,7 @@ class PartWriter {
         'lyric',
         {
           number: verse + 1,
-          ...(this.options.style?.lyricsPlace === 'above' ? { placement: 'above' } : {}),
+          ...(place === 'above' ? { placement: 'above' } : {}),
         },
         syllableXml(syllable, open),
         syllable.held > 0 ? tag('extend', { type: 'start' }) : '',

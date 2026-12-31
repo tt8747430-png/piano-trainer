@@ -202,7 +202,14 @@ function opened(draft: Draft): Opened | undefined {
     return split.get(place)?.map(({ voices: _voices, ...own }) => ({ ...rest, ...own })) ?? [staff]
   })
   const moved = restaffed(draft, (place) => (split.has(place) ? null : placeOf(place)))
-  const kept = restaffed(draft, placeOf)
+  const kept = restaffed(draft, placeOf, ({ place, voice }) => {
+    const into = split.get(place)
+    if (!into) return { place: placeOf(place), voice }
+    const own = otherVoice(voice - 1)
+    const at = into.findIndex(({ voices }) => voices.includes(own))
+    if (at < 0) return null
+    return { place: placeOf(place) + at, voice: into[at]?.voices.indexOf(own) === 1 ? 2 : 1 }
+  })
   const opening = <
     Mark extends { readonly layer: DraftSpan['layer']; readonly voice?: OtherVoice },
   >(
@@ -411,7 +418,16 @@ export function closedScore(draft: Draft): Draft {
     }),
   )
   const cast = { ...draft, players: playersOf(draft), groups: groupsOf(draft) }
-  const kept = restaffed(cast, (place) => (into.has(place) ? null : placeOf(place)))
+  const kept = restaffed(
+    cast,
+    (place) => (into.has(place) ? null : placeOf(place)),
+    ({ place, voice }) => {
+      const to = into.get(place)
+      return to
+        ? { place: placeOf(to.first), voice: to.voice ?? 1 }
+        : { place: placeOf(place), voice }
+    },
+  )
   const clefs = restaffed(draft, (place) => {
     const [first] = [...merged].find(([, { clefFrom }]) => clefFrom === place) ?? []
     if (first !== undefined) return placeOf(first)

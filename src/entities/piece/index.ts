@@ -375,6 +375,7 @@ export {
   musicToSave,
   playedNote,
   readDraft,
+  singingVoices,
   singleStaffOf,
   withEveryStaff,
   writeDraft,

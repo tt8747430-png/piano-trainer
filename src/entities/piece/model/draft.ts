@@ -3,7 +3,9 @@ import { catalogPatterns, type PatternId } from '@/entities/pattern/@x/piece'
 import type { HandNote, Performance } from '@piano/music/arrangement'
 import type { Syllable } from '@piano/music'
 import {
+  NOTE_VOICES,
   OTHER_VOICES,
+  voiceOf,
   type Clef,
   type Hand,
   type BarClefs,
@@ -25,6 +27,7 @@ import {
   type PedalEvent,
   type SpelledNote,
   type Tick,
+  type NoteVoice,
   type OtherVoice,
   type PartPlace,
   type PlacedRest,
@@ -34,7 +37,7 @@ import {
   spanAt,
   type Crossing,
 } from '@piano/music'
-import { singleStaff, staffPlace, type TextStyles } from '@piano/music/notation'
+import { singleStaff, staffPlace, type StaffId, type TextStyles } from '@piano/music/notation'
 import {
   defaultLyricsStaff,
   lyricsStaff,
@@ -50,7 +53,7 @@ import {
 } from './types'
 import { gatherLyrics, lineNotes, sungLine, writeLyrics } from './lyrics'
 import { HAND_IDS, type HandId } from './parse-hands'
-import { isHandLayer, type Layer, type NoteLayer } from './layers'
+import { isHandLayer, type Layer, type NoteLayer, staffLayer } from './layers'
 import { readMusic, type PieceMusic } from './music'
 import { keyText } from './key-text'
 import { markedSections, sectionToken, type SectionMark } from './section-mark'
@@ -374,6 +377,17 @@ function handBars(notes: readonly DraftNote[], bars: readonly PlacedBar[]): Hand
 
 export const lyricsLayer = (draft: Pick<Draft, 'lyricsOn'>): NoteLayer =>
   draft.lyricsOn === 'rh' ? 'rh' : singleStaff(draft.lyricsOn)
+
+export function singingVoices(
+  { hands, staves }: Pick<Draft, 'hands' | 'staves'>,
+  staff: StaffId,
+): NoteVoice[] {
+  const layer = staffLayer(staff)
+  const notes = isHandLayer(layer) ? hands[layer] : (staves[staffPlace(layer)]?.notes ?? [])
+  return NOTE_VOICES.filter((voice) =>
+    notes.some((n) => voiceOf(n) === voice && n.lyrics?.some(Boolean)),
+  )
+}
 
 const tuneNotes = (draft: Draft): DraftNote[] =>
   draft.lyricsOn === 'rh'

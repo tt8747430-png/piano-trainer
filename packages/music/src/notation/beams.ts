@@ -10,6 +10,7 @@ import {
   timeSignature,
   type BarMarks,
   type Meter,
+  type NoteVoice,
   type StemSide,
   type Tick,
   type TimeSignature,
@@ -28,6 +29,8 @@ export type TupletBracket = (typeof TUPLET_BRACKETS)[number]
 
 export const LYRICS_PLACES = ['below', 'above'] as const
 export type LyricsPlace = (typeof LYRICS_PLACES)[number]
+export type VoicePlaces = Readonly<Partial<Record<NoteVoice, LyricsPlace>>>
+export type LyricsPlaces = Readonly<Partial<Record<StaffId, VoicePlaces>>>
 
 export const VERSE_NUMBERS = ['start', 'system', 'never'] as const
 export type VerseNumbers = (typeof VERSE_NUMBERS)[number]
@@ -44,6 +47,7 @@ export interface NotationStyle {
   readonly courtesy: CourtesyRule
   readonly quarterTones: QuarterToneSigns
   readonly lyricsPlace: LyricsPlace
+  readonly lyricsPlaces?: LyricsPlaces
   readonly verseNumbers: VerseNumbers
   readonly pedalLook: PedalLook
   readonly translations: readonly number[]

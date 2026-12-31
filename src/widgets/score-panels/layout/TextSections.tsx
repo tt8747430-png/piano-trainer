@@ -1,10 +1,13 @@
 import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { singingVoices, sungName } from '@/entities/piece'
 import { useScoreEditorContext } from '@/features/edit-score'
 import { useListFormat } from '@piano/ui/lib'
+import type { NoteVoice } from '@piano/music'
 import {
   fontFamily,
   isOwnStyle,
+  LYRICS_PLACES,
   pageTextOf,
   paragraphLook,
   PART_STYLES,
@@ -18,16 +21,18 @@ import {
   withParagraphChange,
   type ParagraphStyle,
   type PointRange,
+  type StaffId,
   type TextFont,
   type TextLook,
   type TextPart,
   type TextStyles,
 } from '@piano/music/notation'
-import { Button, Group, NumberInput, Picker, Row } from '@piano/ui'
+import { Button, Choice, Group, NumberInput, Picker, Row } from '@piano/ui'
 import { KeptField } from './KeptField'
 import { printedChords } from './layout-choices'
 import { useLayoutEdit } from './layout-edit'
 import { LayoutChoices, LayoutMeasures, LayoutSection } from './LayoutSection'
+import { useNamedStaves } from './use-named-staves'
 
 export function ChordsSection() {
   const { layout } = useLayoutEdit()
@@ -50,11 +55,61 @@ export function ChordsSection() {
   )
 }
 
+const VOICE_PLACES = ['auto', ...LYRICS_PLACES] as const
+
+function EachVoicePlace() {
+  const { t } = useTranslation('editor')
+  const { draft, format, change } = useLayoutEdit()
+  const staves = useNamedStaves()
+  const lines = staves.flatMap(({ staff, name }) => {
+    const voices = singingVoices(draft, staff)
+    return voices.map((voice) => {
+      const own = sungName(name, [voice]) ?? name
+      const apart = voices.length > 1 && own === name
+      return {
+        staff,
+        voice,
+        label: apart ? t('layout.layouts.voice', { staff: name, n: voice }) : own,
+      }
+    })
+  })
+  if (lines.length < 2) return null
+  const places = format?.lyricsPlaces ?? {}
+  const put = (staff: StaffId, voice: NoteVoice, place: (typeof VOICE_PLACES)[number]) => {
+    const { [voice]: _was, ...others } = places[staff] ?? {}
+    change({
+      lyricsPlaces: {
+        ...places,
+        [staff]: place === 'auto' ? others : { ...others, [voice]: place },
+      },
+    })
+  }
+  return (
+    <Group level="field" tag="h4" surface="bare" title={t('layout.lyricsPlaces')}>
+      {lines.map(({ staff, voice, label }) => (
+        <Choice
+          field
+          key={`${staff} ${voice}`}
+          label={label}
+          value={places[staff]?.[voice] ?? 'auto'}
+          options={VOICE_PLACES.map((place) => ({
+            value: place,
+            label: t(`layout.voiceLyricsPlaces.${place}`),
+          }))}
+          onChange={(place) => put(staff, voice, place)}
+        />
+      ))}
+    </Group>
+  )
+}
+
 export function LyricsSection() {
   const { said } = useLayoutEdit()
   return (
     <LayoutSection id="lyrics" value={said('lyricsPlace')}>
-      <LayoutChoices of={['lyricsPlace', 'verseNumbers']} />
+      <LayoutChoices of={['lyricsPlace']} />
+      <EachVoicePlace />
+      <LayoutChoices of={['verseNumbers']} />
       <LayoutMeasures of={['lyricsDistance', 'verseGap', 'wordGap', 'extenderThickness']} />
     </LayoutSection>
   )

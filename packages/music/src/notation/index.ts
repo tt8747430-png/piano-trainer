@@ -103,6 +103,8 @@ export {
   VERSE_NUMBERS,
   PEDAL_LOOKS,
   type LyricsPlace,
+  type LyricsPlaces,
+  type VoicePlaces,
   type VerseNumbers,
   type PedalLook,
   TUPLET_BRACKETS,
@@ -281,4 +283,5 @@ export {
   type PageTemplate,
 } from './page-templates'
 export { OUTSIDE_FRAME, type PageHeads } from './running-heads'
+export { ownLyricsPlace } from './lyrics-place'
 export { sungLines, sungLinesOf, type StaffSungLines } from './sung-lines'

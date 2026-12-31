@@ -29,3 +29,23 @@ it.each([
 ])('keeps chorus words and two syllables on one note in a %s file', (_, xml) => {
   expect(writeDraft(draftOfScore(readMusicXml(xml)).draft).lyrics).toEqual(HYMN.lyrics)
 })
+
+it('writes above the staff only the lyrics of the voice that stands there', () => {
+  const xml = musicXmlOf(
+    {
+      ...HYMN,
+      staves: [{ notes: 'C5/4 v2:E4/4@1 | C5/4 v2:E4/4@5' }],
+      lyrics: ['high'],
+      words: [{ on: 0, voice: 2, verses: ['low'] }],
+      layouts: { score: { lyricsPlaces: { staff0: { 1: 'above' } } } },
+    },
+    { title: 'Hymn', headings: [], staffNames: [], piano: 'Piano' },
+  )
+  const placed = [...xml.matchAll(/<lyric ([^>]*)>.*?<text[^>]*>(.*?)<\/text>/gs)].map(
+    ([, attrs = '', text]) => [text, attrs.includes('placement="above"')],
+  )
+  expect(placed).toEqual([
+    ['high', true],
+    ['low', false],
+  ])
+})
