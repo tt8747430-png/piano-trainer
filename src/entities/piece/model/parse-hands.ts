@@ -142,7 +142,8 @@ function readBar(
         })),
       )
     }
-    if (!second) running = startTick + durationTicks
+    const held = pitches === 'r' && marks !== undefined && atText !== undefined
+    if (!second && !held) running = startTick + durationTicks
   }
   return notes
 }

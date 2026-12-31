@@ -18,9 +18,10 @@ import {
   type PedalEvent,
   type Span,
   type Tick,
+  DYNAMIC_MARKS,
+  WORD_MARKS,
 } from '@piano/music'
 import { clearUnder, makeRoom, notesOf, reaching, spelledIn, withNotes } from './notes'
-import { DYNAMIC_MARKS, WORD_MARKS } from './note-marks'
 import { pedalIn, pedalOutside } from './pedal-in'
 import type { InsertScope, MarkFilter, TickSpan } from './state'
 import { spansOn, withSpans } from './spans'

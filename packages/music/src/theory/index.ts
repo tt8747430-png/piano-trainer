@@ -361,6 +361,10 @@ export { findNumerals, numeralReadings } from './numeral-find'
 export { KEY_WALKS, walkKeys, type KeyWalk } from './key-walk'
 export { LEAD_INS, withLeadIns, type LeadIn } from './lead-in'
 export {
+  beatMarks,
+  DYNAMIC_MARKS,
+  isOfTheBeat,
+  WORD_MARKS,
   ARTICULATIONS,
   DYNAMICS,
   LEVELS,

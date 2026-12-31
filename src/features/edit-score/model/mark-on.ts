@@ -1,4 +1,4 @@
-import { chosenNotes, chosenSpan, markSpan } from './chosen'
+import { beatSpan, chosenSpan, markSpan } from './chosen'
 import { isAt, notesOf } from './notes'
 import {
   chordsHave,
@@ -26,10 +26,13 @@ export function markOn(state: EditorState, mark: MarkChoice): boolean {
   return chordsHave(notes, mark)
 }
 
-export const chosenRest = (state: EditorState, mark: RestSign) =>
-  state.layer === 'chords' || chosenNotes(state).length > 0
-    ? null
-    : restTaking(state.draft, state.layer, chosenSpan(state), mark, state.voice)
+export function chosenRest(state: EditorState, mark: RestSign) {
+  const { draft, layer, voice } = state
+  if (layer === 'chords') return null
+  const span =
+    mark !== 'words' && mark.kind === 'articulation' ? chosenSpan(state) : beatSpan(state)
+  return notesOf(draft, layer).some(isAt(span)) ? null : restTaking(draft, layer, span, mark, voice)
+}
 
 export const takesMark = (state: EditorState, mark: MarkChoice): boolean =>
   notesMarked(state, mark).length > 0 || chosenRest(state, mark) !== null

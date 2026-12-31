@@ -30,6 +30,7 @@ import { chordSpan, explodeNotes, implodeNotes, movedToStaff, staffBeside } from
 import { isGridStep, movedByGrid, nextGrid, requantized } from './grid'
 import {
   chosenNotes,
+  beatSpan,
   chosenSpan,
   chosenTick,
   fingerPlace,
@@ -128,7 +129,7 @@ import {
   intensityStepped,
   markStep,
   moveMark,
-  onsetNear,
+  placeNear,
   sameMark,
   stretchMark,
   nudgeable,
@@ -722,7 +723,7 @@ function reduceChosen(state: EditorState, action: Keyed): EditorState {
     case 'copyTo': {
       if (mark.kind === 'pedal' && action.layer !== mark.layer)
         return noted({ ...state, mark: null }, action)
-      const to = onsetNear(state.draft, action.layer, action.tick)
+      const to = placeNear(state.draft, action.layer, mark.kind, action.tick)
       return to === null ? state : markCopied(state, mark, to, action.layer)
     }
     case 'markStep': {
@@ -966,7 +967,10 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return moveCaret(state, action.by, action.direction, action.extend ?? false)
     case 'advance':
       return state.caretShown
-        ? placeCaret(state, caret + stepOf(enteringAsShown(state)), layer, false)
+        ? stillEntering(
+            state,
+            placeCaret(state, caret + stepOf(enteringAsShown(state)), layer, false),
+          )
         : state
     case 'endTuplet':
       return state.value.tuplet
@@ -1537,7 +1541,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return noteEdit(
         state,
         (d, l, w) => setText(d, l, w, action.text, state.voice, action.runs),
-        chosenSpan,
+        beatSpan,
       )
     case 'dynamicLine':
       return commit(state, dynamicLineWritten(state, action.line), {

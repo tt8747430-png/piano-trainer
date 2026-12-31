@@ -114,6 +114,11 @@ interface InTuplet {
   readonly tupletAt?: Tick
 }
 
+export interface BeatMarks {
+  readonly tick: Tick
+  readonly marks: NoteMarks
+}
+
 export interface NotesEvent extends InTuplet {
   readonly kind: 'notes'
   readonly tick: Tick
@@ -121,7 +126,8 @@ export interface NotesEvent extends InTuplet {
   readonly notes: readonly WrittenNote[]
   readonly marks?: NoteMarks
   readonly lyrics?: NoteLyrics
-  readonly ends?: { readonly tick: Tick; readonly marks: NoteMarks }
+  readonly ends?: BeatMarks
+  readonly within?: readonly BeatMarks[]
 }
 
 export interface RestEvent extends InTuplet {

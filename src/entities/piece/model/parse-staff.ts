@@ -80,7 +80,8 @@ function readStaff(
         })),
       )
     }
-    if (voice === undefined) running = startTick + durationTicks
+    const held = pitches === 'r' && marks !== undefined && atText !== undefined
+    if (voice === undefined && !held) running = startTick + durationTicks
   })
   return {
     notes: notes.sort((a, b) => a.startTick - b.startTick || a.midi - b.midi),

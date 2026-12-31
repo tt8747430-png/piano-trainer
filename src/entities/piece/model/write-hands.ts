@@ -2,6 +2,7 @@ import type { HandNote } from '@piano/music/arrangement'
 import {
   OTHER_VOICES,
   TICKS_PER_BEAT,
+  beatMarks,
   type Clef,
   type NoteMarks,
   type OtherVoice,
@@ -40,6 +41,26 @@ export function restTokens(
 
 export const voiceRestText = (rest: RestMarks, voice: OtherVoice): string =>
   `${voiceToken(voice)}r/${beatsText(rest.durationTicks)}@${beatsText(rest.startTick + TICKS_PER_BEAT)}${marksText(rest)}`
+
+export function heldTokens(
+  notes: readonly HandNote[],
+  marked: readonly RestMarks[],
+): { readonly at: Tick; readonly text: string }[] {
+  return marked.flatMap((rest) => {
+    const marks = beatMarks([rest.marks])
+    const held =
+      notes.some(
+        (n) => n.startTick < rest.startTick && rest.startTick < n.startTick + n.durationTicks,
+      ) && !notes.some((n) => n.startTick === rest.startTick)
+    if (!held || !marks) return []
+    return [
+      {
+        at: rest.startTick,
+        text: `r/${beatsText(rest.durationTicks)}@${beatsText(rest.startTick + TICKS_PER_BEAT)}${marksText({ marks })}`,
+      },
+    ]
+  })
+}
 
 export function chordsOf(notes: readonly HandNote[]): HandNote[][] {
   const chords = new Map<string, HandNote[]>()
@@ -97,6 +118,7 @@ function firstVoiceText(
   }
   if (marked.some((rest) => rest.startTick >= running))
     tokens.push(...restTokens(running, barTicks, marked).map((rest) => rest.text))
+  tokens.push(...heldTokens(notes, marked).map((held) => held.text))
   return tokens.join(' ')
 }
 

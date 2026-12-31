@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import type { Clef } from '@piano/music'
+import { TICKS_PER_BEAT, type Clef } from '@piano/music'
 import { writeDraft, type PieceMusic } from '@/entities/piece'
 import { mscxToMusicXml, musicXmlToMscx, readMusicXml } from '@/shared/lib/musicxml'
 import { draftOfScore } from './draft-of-score'
@@ -175,11 +175,16 @@ it.each(['staccato', 'tenuto', 'fermata', 'accent'])(
   },
 )
 
-it('says when a dynamic under a held note has no note to stand at', () => {
+it('keeps a dynamic under a tied note, and says when one after the last note has none to stand at', () => {
   const note = (tie: string) =>
     `<note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><tie type="${tie}"/><type>whole</type></note>`
+  const dynamic = (level: string) =>
+    `<direction placement="below"><direction-type><dynamics><${level}/></dynamics></direction-type></direction>`
   const read = readMusicXml(
-    `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>${note('start')}</measure><measure number="2"><direction placement="below"><direction-type><dynamics><p/></dynamics></direction-type></direction>${note('stop')}</measure></part></score-partwise>`,
+    `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>${note('start')}</measure><measure number="2">${dynamic('p')}${note('stop')}${dynamic('f')}</measure></part></score-partwise>`,
   )
+  expect(read.rests).toMatchObject([
+    { startTick: 4 * TICKS_PER_BEAT, durationTicks: 4 * TICKS_PER_BEAT, marks: { dynamic: 'p' } },
+  ])
   expect(read.leftOut).toEqual({ marks: 1 })
 })

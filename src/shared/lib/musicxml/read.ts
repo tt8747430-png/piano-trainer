@@ -50,6 +50,7 @@ import {
   type Expression,
   type Finger,
   TICKS_PER_BEAT,
+  beatMarks,
   type GraceNote,
   type Jump,
   type Key,
@@ -1328,7 +1329,11 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     joined,
     silences,
   )
-  const homeless = applyDirections(joined, pending, [...restsRead, ...unseenRests])
+  const resting: ReadRest[] = [...restsRead, ...unseenRests]
+  const homeless = applyDirections(joined, pending, resting, (tick) => {
+    const bar = starts.findLastIndex((start) => start <= tick)
+    return (starts[bar] ?? 0) + (lengths[bar] ?? 0)
+  })
   if (homeless > 0) leave('marks', homeless)
   const slurred = slursOf(joined, [...graceSlurs, ...restSlurs], staves)
   const spans = [...slurred.spans, ...wedges.map((each) => voicedSpan(each, joined))]
@@ -1424,7 +1429,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
       ticks,
     })),
     notes: read.sort((a, b) => a.startTick - b.startTick || a.staff - b.staff || a.midi - b.midi),
-    rests: [...restsRead.filter((rest) => Object.keys(rest.marks).length > 0), ...unseenRests],
+    rests: resting.filter((rest) => Object.keys(rest.marks).length > 0),
     spans: spans.sort(
       (a, b) => a.staff - b.staff || a.span.from - b.span.from || b.span.to - a.span.to,
     ),
@@ -2360,10 +2365,14 @@ function applyLines(notes: readonly Building[], lines: readonly LineSpan[]) {
     }
 }
 
+const isOnGrid = (tick: Tick): boolean =>
+  tick % (TICKS_PER_BEAT / 4) === 0 || tick % (TICKS_PER_BEAT / 3) === 0
+
 function applyDirections(
   notes: readonly Building[],
   pending: readonly Pending[],
-  rests: readonly { staff: number; voice: string; startTick: Tick; marks: NoteMarks }[],
+  rests: ReadRest[],
+  barEnd: (tick: Tick) => Tick,
 ): number {
   let homeless = 0
   const byStaff = new Map<number, Building[]>()
@@ -2384,6 +2393,24 @@ function applyDirections(
     if (resting) {
       const hidden = [...new Set([...(resting.marks.hidden ?? []), ...(marks.hidden ?? [])])]
       Object.assign(resting.marks, marks, hidden.length > 0 ? { hidden } : {})
+      continue
+    }
+    const sounding =
+      struck || !isOnGrid(tick) || !beatMarks([marks])
+        ? []
+        : onStaff.filter((n) => n.startTick < tick && tick < n.startTick + n.durationTicks)
+    const holding =
+      sounding.find((n) => n.voice === voice) ??
+      (onStaff.some((n) => n.startTick === tick) ? undefined : sounding[0])
+    if (holding) {
+      const until = Math.min(holding.startTick + holding.durationTicks, barEnd(tick))
+      rests.push({
+        staff,
+        voice: holding.voice,
+        startTick: tick,
+        durationTicks: until - tick,
+        marks: { ...marks },
+      })
       continue
     }
     const first =

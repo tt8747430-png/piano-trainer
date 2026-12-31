@@ -269,6 +269,8 @@ export function markNotes(
 
 export type RestSign = MarkChoice | 'words'
 
+const isOfTheNote = (mark: RestSign): boolean => mark !== 'words' && mark.kind === 'articulation'
+
 const onRests = (mark: RestSign): boolean =>
   mark === 'words' ||
   mark.kind === 'dynamic' ||
@@ -284,7 +286,7 @@ function markRest(
   voice: NoteVoice,
 ): Draft | null {
   const tick = tickOf(span)
-  if (tick === null || !onRests(mark)) return null
+  if (tick === null || !restTaking(draft, layer, tick, mark, voice)) return null
   return restMarked(draft, layer, tick, voice, (was) =>
     withMark(was, mark, turnsOn ?? !hasMark(was, mark)),
   )
@@ -302,10 +304,11 @@ export function restTaking(
 ): { readonly marks: NoteMarks | undefined } | null {
   const tick = tickOf(span)
   const rest = tick === null || !onRests(mark) ? null : restAt(draft, layer, tick, voice)
-  return rest && { marks: rest.marks }
+  return rest && !(rest.held && isOfTheNote(mark)) ? { marks: rest.marks } : null
 }
 
 export function hideRest(draft: Draft, layer: NoteLayer, tick: Tick, voice: NoteVoice): Draft {
+  if (restAt(draft, layer, tick, voice)?.held) return draft
   return (
     restMarked(draft, layer, tick, voice, (was) => {
       const hidden = was?.hidden ?? []
@@ -320,14 +323,21 @@ export function hideRest(draft: Draft, layer: NoteLayer, tick: Tick, voice: Note
 }
 
 interface RestPlace {
+  readonly held: boolean
   readonly until: Tick
   readonly marks: NoteMarks | undefined
   readonly others: readonly DraftRest[]
 }
 
-function restAt(draft: Draft, layer: NoteLayer, tick: Tick, voice: NoteVoice): RestPlace | null {
+export function restAt(
+  draft: Draft,
+  layer: NoteLayer,
+  tick: Tick,
+  voice: NoteVoice,
+): RestPlace | null {
   const notes = notesOf(draft, layer).filter((n) => (n.voice ?? 1) === voice)
-  if (notes.some((n) => n.startTick <= tick && tick < n.startTick + n.durationTicks)) return null
+  if (notes.some((n) => n.startTick === tick)) return null
+  const holding = notes.filter((n) => n.startTick < tick && tick < n.startTick + n.durationTicks)
   const bar = barsOf(draft).find(
     (placed) => placed.start <= tick && tick < placed.start + placed.bar.ticks,
   )
@@ -335,17 +345,19 @@ function restAt(draft: Draft, layer: NoteLayer, tick: Tick, voice: NoteVoice): R
   const until = Math.min(
     bar.start + bar.bar.ticks,
     ...notes.filter((n) => n.startTick > tick).map((n) => n.startTick),
+    ...(holding.length > 0 ? [Math.max(...holding.map((n) => n.startTick + n.durationTicks))] : []),
   )
   const here = (rest: DraftRest) =>
     rest.layer === layer && rest.startTick === tick && (rest.voice ?? 1) === voice
   return {
+    held: holding.length > 0,
     until,
     marks: draft.rests.find(here)?.marks,
     others: draft.rests.filter((rest) => !here(rest)),
   }
 }
 
-function restMarked(
+export function restMarked(
   draft: Draft,
   layer: NoteLayer,
   tick: Tick,

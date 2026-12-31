@@ -2,7 +2,7 @@ import type { StaffNote } from '@piano/music/arrangement'
 import { TICKS_PER_BEAT, type Clef, type RestMarks, type Tick } from '@piano/music'
 import { beatsText } from './beats'
 import { CLEF_TOKEN, voiceToken } from './parse-hands'
-import { chordsOf, marksText, noteText, restTokens, voiceRestText } from './write-hands'
+import { chordsOf, heldTokens, marksText, noteText, restTokens, voiceRestText } from './write-hands'
 
 interface BarSpan {
   readonly startTick: Tick
@@ -73,6 +73,11 @@ export function writeStaff(
   if (running > 0 && marked.some((rest) => rest.startTick >= running))
     for (const rest of rests(running, end, bars, marked))
       placed.push({ tick: rest.at, order: 1, text: rest.text })
+  for (const held of heldTokens(
+    notes.filter((n) => n.voice === undefined),
+    marked,
+  ))
+    placed.push({ tick: held.at, order: 2, text: held.text })
   for (const rest of allMarked)
     if (rest.voice !== undefined)
       placed.push({

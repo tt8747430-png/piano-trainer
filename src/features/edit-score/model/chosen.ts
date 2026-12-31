@@ -30,12 +30,25 @@ export function chosenSpan(state: EditorState): Where {
 
 function noteTick(state: EditorState): Tick {
   const { layer, caret } = state
-  if (layer === 'chords' || isEntering(state)) return caret
+  const marked = state.draft.rests.some((rest) => rest.layer === layer && rest.startTick === caret)
+  if (layer === 'chords' || marked || isEntering(state)) return caret
   const sounding = notesOf(state.draft, layer).filter(
     (n) => n.startTick <= caret && caret < n.startTick + n.durationTicks,
   )
   return sounding.length > 0 ? Math.max(...sounding.map((n) => n.startTick)) : caret
 }
+
+function isWritingInside({ draft, layer, caret, caretShown, selection }: EditorState): boolean {
+  if (layer === 'chords' || !caretShown || selection) return false
+  const notes = notesOf(draft, layer)
+  return (
+    notes.some((n) => n.startTick < caret && caret < n.startTick + n.durationTicks) &&
+    !notes.some((n) => n.startTick === caret)
+  )
+}
+
+export const beatSpan = (state: EditorState): Where =>
+  isWritingInside(state) ? state.caret : chosenSpan(state)
 
 export const chosenNotes = (state: EditorState): DraftNote[] =>
   state.layer === 'chords' ? [] : notesOf(state.draft, state.layer).filter(isAt(chosenSpan(state)))
@@ -67,7 +80,11 @@ export const spellNotes = (state: EditorState): DraftNote[] =>
   state.layer === 'chords' ? [] : notesOf(state.draft, state.layer).filter(isAt(spellSpan(state)))
 
 export const markSpan = (state: EditorState, { kind }: Pick<MarkChoice, 'kind'>): Where =>
-  kind === 'articulation' && isEntering(state) ? spellSpan(state) : chosenSpan(state)
+  kind === 'articulation' && isEntering(state)
+    ? spellSpan(state)
+    : kind === 'dynamic' || kind === 'expression'
+      ? beatSpan(state)
+      : chosenSpan(state)
 
 export const spellNotesAcross = (state: EditorState): DraftNote[] =>
   selectedStaves(state.draft, state.layer, state.selection).flatMap((layer) =>

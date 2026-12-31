@@ -28,6 +28,7 @@ import {
   type SpelledNote,
   type Tick,
   type Crossing,
+  beatMarks,
 } from '@piano/music'
 import {
   HAND_IDS,
@@ -49,7 +50,7 @@ import {
 import { staffPlace } from '@piano/music/notation'
 import { insertBar } from './bars'
 import { closedOver, pushedFrom, timeMoved, withSpans } from './spans'
-import { beatMarks, ratiosCarried, remarked, withNoteMark } from './note-marks'
+import { ratiosCarried, remarked, withNoteMark } from './note-marks'
 import type { GraceKind, InsertScope, TickSpan } from './state'
 
 interface Written {

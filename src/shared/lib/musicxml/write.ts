@@ -1029,8 +1029,12 @@ class PartWriter {
       .join('')
   }
 
-  private placeOf(open: Open): string {
-    return text('voice', open.voice) + staffXml(this.staffNumber(open.staff))
+  private placeOf(open: Open, offset: Tick = 0): string {
+    return (
+      (offset > 0 ? text('offset', offset) : '') +
+      text('voice', open.voice) +
+      staffXml(this.staffNumber(open.staff))
+    )
   }
 
   private closeLines(open: Open, next: NoteMarks | undefined): string[] {
@@ -1242,7 +1246,13 @@ class PartWriter {
     const ending = event.ends?.marks
     const fermata = fermataOf(ending?.articulations) ?? fermataOf(marks?.articulations)
     const open = this.openOf(staff, voice)
-    const out: string[] = [...this.directions(marks, open), ...wedges]
+    const out: string[] = [
+      ...this.directions(marks, open),
+      ...(event.within ?? []).flatMap((held) =>
+        this.beatDirections(held.marks, open, held.tick - event.tick),
+      ),
+      ...wedges,
+    ]
     for (const [i, grace] of (marks?.grace ?? []).entries()) {
       out.push(
         tag(
@@ -1373,7 +1383,6 @@ class PartWriter {
 
   private directions(marks: NoteMarks | undefined, open: Open): string[] {
     const out: string[] = [...this.closeLines(open, marks)]
-    const below = 'below'
     if (marks?.bracket && marks.bracket !== 'trill-line' && !open.bracket) {
       out.push(
         direction(
@@ -1403,7 +1412,12 @@ class PartWriter {
       )
       open.octave = marks.octave
     }
-    if (!marks) return out
+    return marks ? [...out, ...this.beatDirections(marks, open)] : out
+  }
+
+  private beatDirections(marks: NoteMarks, open: Open, offset: Tick = 0): string[] {
+    const out: string[] = []
+    const place = this.placeOf(open, offset)
     const shown = (kind: string) => {
       const by = marks.offset?.[kind]?.y
       const along = marks.offset?.[kind]?.x
@@ -1419,7 +1433,7 @@ class PartWriter {
       out.push(
         tag(
           'direction',
-          { placement: below },
+          { placement: 'below' },
           bracketed('('),
           tag(
             'direction-type',
@@ -1436,7 +1450,7 @@ class PartWriter {
                 ),
               ]
             : []),
-          this.placeOf(open),
+          place,
         ),
       )
     if (marks.figures) out.push(figuredBassXml(marks.figures))
@@ -1450,17 +1464,11 @@ class PartWriter {
             beatUnitXml(marks.tempoEquation.from),
             beatUnitXml(marks.tempoEquation.to),
           ),
-          this.placeOf(open),
+          place,
         ),
       )
     if (marks.swing)
-      out.push(
-        direction(
-          'above',
-          text('words', SWING_TEXT[marks.swing], shown('swing')),
-          this.placeOf(open),
-        ),
-      )
+      out.push(direction('above', text('words', SWING_TEXT[marks.swing], shown('swing')), place))
     if (marks.text)
       out.push(
         tag(
@@ -1477,20 +1485,15 @@ class PartWriter {
               ...(marks.textBox ? { enclosure: 'rectangle' } : {}),
             }),
           ),
-          this.placeOf(open),
+          place,
         ),
       )
     if (marks.numeral)
-      out.push(
-        direction('below', text('words', marks.numeral, shown('numeral')), this.placeOf(open)),
-      )
+      out.push(direction('below', text('words', marks.numeral, shown('numeral')), place))
     if (marks.nashville)
-      out.push(
-        direction('below', text('words', marks.nashville, shown('nashville')), this.placeOf(open)),
-      )
+      out.push(direction('below', text('words', marks.nashville, shown('nashville')), place))
     const glyph = marks.expression && expressionGlyph(marks.expression)
-    if (glyph)
-      out.push(direction('above', text('symbol', glyph, shown('expression')), this.placeOf(open)))
+    if (glyph) out.push(direction('above', text('symbol', glyph, shown('expression')), place))
     else if (marks.expression)
       out.push(
         direction(
@@ -1499,7 +1502,7 @@ class PartWriter {
             'font-style': isUprightExpression(marks.expression) ? 'normal' : 'italic',
             ...shown('expression'),
           }),
-          this.placeOf(open),
+          place,
         ),
       )
     return out
@@ -1594,7 +1597,7 @@ class PartWriter {
 
   private wedges(edges: readonly SpanEdge[], open: Open): string[] {
     const out: string[] = []
-    const placed = (offset: Tick) => (offset > 0 ? text('offset', offset) : '') + this.placeOf(open)
+    const placed = (offset: Tick) => this.placeOf(open, offset)
     const ordered = edges
       .filter(({ span }) => span.kind === 'hairpin')
       .toSorted((a, b) => a.offset - b.offset || Number(b.stop) - Number(a.stop))

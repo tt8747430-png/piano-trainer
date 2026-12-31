@@ -45,13 +45,6 @@ describe('marks on a rest', () => {
     expect(writeDraft(again)).toEqual(writeDraft(note))
   })
 
-  it('leaves a sounding note’s place alone', () => {
-    const draft = readDraft(MUSIC)
-    expect(markNotes(draft, 'staff0', TICKS_PER_BEAT, { kind: 'dynamic', dynamic: 'p' })).toBe(
-      draft,
-    )
-  })
-
   it('marks and hides a rest of voice 2, written as its own token, as Dorico’s voice rests', () => {
     const music = { ...MUSIC, staves: [{ notes: 'C5/4 v2:E4/2@1' }] }
     const draft = readDraft(music)

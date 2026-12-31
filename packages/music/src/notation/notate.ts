@@ -28,6 +28,7 @@ import {
   type Tick,
   type Accidental,
   isAtTheEnd,
+  beatMarks,
 } from '@piano/music'
 import { printedAccidentals } from './accidentals'
 import {
@@ -235,6 +236,20 @@ function endedBy(notes: readonly BarNote[], first: boolean): NotesEvent['ends'] 
     : null
 }
 
+function heldThrough(
+  notes: readonly BarNote[],
+  { from, to }: { readonly from: Tick; readonly to: Tick },
+  marked: readonly RestMarks[],
+): NotesEvent['within'] | null {
+  const within = marked.flatMap(({ startTick, marks }) => {
+    const own = beatMarks([marks])
+    return own && startTick >= from && startTick < to && !notes.some((n) => n.start === startTick)
+      ? [{ tick: startTick, marks: own }]
+      : []
+  })
+  return within.length > 0 ? within : null
+}
+
 const pieceLyrics = (notes: readonly BarNote[], first: boolean): NoteLyrics | null =>
   (first ? notes.find((n) => n.lyrics && !n.tiedFrom)?.lyrics : undefined) ?? null
 
@@ -270,6 +285,11 @@ function writeVoice(
       const marks = pieceMarks(chord.notes, i === 0, last)
       const lyrics = pieceLyrics(chord.notes, i === 0)
       const ends = last ? endedBy(chord.notes, i === 0) : null
+      const within = heldThrough(
+        chord.notes,
+        { from: bar.start + piece.tick, to: bar.start + (pieces[i + 1]?.tick ?? end) },
+        marked,
+      )
       events.push({
         kind: 'notes',
         tick: bar.start + piece.tick,
@@ -278,6 +298,7 @@ function writeVoice(
         ...(marks ? { marks } : {}),
         ...(lyrics ? { lyrics } : {}),
         ...(ends ? { ends } : {}),
+        ...(within ? { within } : {}),
         notes: chord.notes.map((n) => ({
           midi: n.midi,
           spelled: n.spelled,

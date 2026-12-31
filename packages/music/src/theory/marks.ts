@@ -761,6 +761,60 @@ export interface NoteMarks {
   readonly offset?: PartOffsets
 }
 
+export const DYNAMIC_MARKS = [
+  'dynamic',
+  'dynamicQualifier',
+  'dynamicWords',
+  'dynamicEditorial',
+  'dynamicLinked',
+  'dynamicVoice',
+] as const satisfies readonly (keyof NoteMarks)[]
+
+export const WORD_MARKS = [
+  'text',
+  'textStyle',
+  'textRuns',
+  'textBox',
+  'textErase',
+  'textBelow',
+  'textSystem',
+  'expression',
+  'tempoQualifier',
+  'tempoEquation',
+] as const satisfies readonly (keyof NoteMarks)[]
+
+const OF_THE_BEAT = new Set<string>([
+  ...DYNAMIC_MARKS,
+  ...WORD_MARKS,
+  'swing',
+  'numeral',
+  'nashville',
+])
+
+export const isOfTheBeat = (kind: string): boolean => OF_THE_BEAT.has(kind)
+
+export function beatMarks(all: readonly (NoteMarks | undefined)[]): NoteMarks | undefined {
+  const own = all.flatMap((marks) =>
+    Object.entries(marks ?? {}).filter(([kind]) => isOfTheBeat(kind)),
+  )
+  if (own.length === 0) return undefined
+  const kinds = (set: 'hidden' | 'answers') => [
+    ...new Set(all.flatMap((marks) => marks?.[set] ?? []).filter(isOfTheBeat)),
+  ]
+  const [hidden, answers] = [kinds('hidden'), kinds('answers')]
+  const offset = Object.fromEntries(
+    all.flatMap((marks) =>
+      Object.entries(marks?.offset ?? {}).filter(([kind]) => isOfTheBeat(kind)),
+    ),
+  )
+  return {
+    ...Object.fromEntries(own),
+    ...(hidden.length > 0 ? { hidden } : {}),
+    ...(answers.length > 0 ? { answers } : {}),
+    ...(Object.keys(offset).length > 0 ? { offset } : {}),
+  }
+}
+
 const OCTAVE_SHIFT: Readonly<Record<OctaveLine, number>> = {
   '8va': -12,
   '8vb': 12,

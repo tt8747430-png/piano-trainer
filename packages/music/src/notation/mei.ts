@@ -1268,6 +1268,11 @@ class Writer {
     this.marks(marks, { id, tick: event.tick }, layer, controls, after)
     if (event.ends)
       this.holds(event.ends.marks, { id, tick: event.ends.tick }, layer, controls, after)
+    for (const { tick, marks: held } of event.within ?? []) {
+      const ref = `tstamp="${this.stamp(tick)}"`
+      this.beatSigns(held, tick, ref, layer, controls)
+      this.beatWords(held, tick, ref, layer, controls)
+    }
     if (marks?.step)
       controls.push(
         `<dir staff="${this.number(staff)}" tstamp="${this.stamp(event.tick + length / 2)}" place="below"><rend fontsize="small">${escapeXml(marks.step)}</rend></dir>`,
@@ -1510,11 +1515,9 @@ class Writer {
       )
   }
 
-  private drawn(marks: NoteMarks, at: Opened, layer: Layer, controls: string[], after: number) {
+  private beatSigns(marks: NoteMarks, tick: Tick, ref: string, layer: Layer, controls: string[]) {
     const { staff } = layer
-    const { id, tick } = at
     const n = this.number(staff)
-    const ref = `startid="#${id}"`
     const own = (kind: string) => ownAttrs(marks, staff, tick, layer.n, kind)
     const above = staff !== 'bass'
     if (marks.dynamic && this.dynamicIsNew(marks, staff, tick))
@@ -1530,19 +1533,12 @@ class Writer {
       controls.push(
         `<dir ${own('expression')} staff="${n}" ${ref} place="${above ? 'above' : 'below'}"><rend fontstyle="${isUprightExpression(marks.expression) ? 'normal' : 'italic'}">${escapeXml(expressionText(marks))}</rend></dir>`,
       )
-    this.holds(marks, at, layer, controls, after)
-    if (marks.laissezVibrer)
-      controls.push(
-        `<lv ${own('lv')} staff="${n}" ${ref} tstamp2="0m+${Math.min(after, this.stamp(tick) + 0.5)}"/>`,
-      )
-    if (marks.arpeggio)
-      controls.push(
-        `<arpeg ${own('arpeggio')} staff="${n}" plist="#${id}"${marks.arpeggio === true ? '' : marks.arpeggio === 'curved' ? ' order="nonarp" type="curved"' : ` order="${marks.arpeggio}"`}/>`,
-      )
-    if (marks.upright && UPRIGHT_LOOKS[marks.upright].side === 'left')
-      controls.push(
-        `<arpeg ${own('upright-room')} staff="${n}" plist="#${id}" order="nonarp" type="${marks.upright}"/>`,
-      )
+  }
+
+  private beatWords(marks: NoteMarks, tick: Tick, ref: string, layer: Layer, controls: string[]) {
+    const { staff } = layer
+    const n = this.number(staff)
+    const own = (kind: string) => ownAttrs(marks, staff, tick, layer.n, kind)
     if (marks.tempoEquation)
       controls.push(
         `<tempo ${own('tempoEquation')} staff="${n}" ${ref} place="above">${tempoEquationSaid(marks.tempoEquation)}</tempo>`,
@@ -1571,7 +1567,7 @@ class Writer {
       const styled = styledStaffText(
         { text: marks.text, textStyle: marks.textStyle, textRuns: marks.textRuns },
         this.options.styles ?? [],
-        markId(staff, at.tick, layer.n, 'text'),
+        markId(staff, tick, layer.n, 'text'),
       )
       controls.push(
         `<dir ${own('text')}${typed(
@@ -1581,6 +1577,29 @@ class Writer {
         )} staff="${marks.textSystem ? 1 : n}" ${ref} place="${marks.textBelow ? 'below' : 'above'}">${boxed(styled.xml, marks.textBox ?? (styled.border || undefined))}</dir>`,
       )
     }
+  }
+
+  private drawn(marks: NoteMarks, at: Opened, layer: Layer, controls: string[], after: number) {
+    const { staff } = layer
+    const { id, tick } = at
+    const n = this.number(staff)
+    const ref = `startid="#${id}"`
+    const own = (kind: string) => ownAttrs(marks, staff, tick, layer.n, kind)
+    this.beatSigns(marks, tick, ref, layer, controls)
+    this.holds(marks, at, layer, controls, after)
+    if (marks.laissezVibrer)
+      controls.push(
+        `<lv ${own('lv')} staff="${n}" ${ref} tstamp2="0m+${Math.min(after, this.stamp(tick) + 0.5)}"/>`,
+      )
+    if (marks.arpeggio)
+      controls.push(
+        `<arpeg ${own('arpeggio')} staff="${n}" plist="#${id}"${marks.arpeggio === true ? '' : marks.arpeggio === 'curved' ? ' order="nonarp" type="curved"' : ` order="${marks.arpeggio}"`}/>`,
+      )
+    if (marks.upright && UPRIGHT_LOOKS[marks.upright].side === 'left')
+      controls.push(
+        `<arpeg ${own('upright-room')} staff="${n}" plist="#${id}" order="nonarp" type="${marks.upright}"/>`,
+      )
+    this.beatWords(marks, tick, ref, layer, controls)
     const upper = marks.trillAccidental ? ` accidupper="${TRILL_ACCID[marks.trillAccidental]}"` : ''
     const ornament = ornamentOf(marks.ornament, n, `${own('ornament')} ${ref}${upper}`)
     if (ornament) controls.push(ornament)

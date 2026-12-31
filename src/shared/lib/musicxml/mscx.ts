@@ -1172,6 +1172,7 @@ function voiceEvents(
       'direction',
       { placement, system },
       ...types.map((type) => tag('direction-type', {}, type)),
+      text('voice', number),
       text('staff', staff),
       sound,
     )
@@ -1185,6 +1186,7 @@ function voiceEvents(
     if (typeof element === 'string') continue
     switch (element.name) {
       case 'location': {
+        placeMarks()
         const move = readFrac(textAt(element, 'fractions'))
         if (move) at = add(at, move)
         break
@@ -1737,6 +1739,7 @@ interface MscxEvent {
   extendStops: number[]
 
   marks: string[]
+  within: { at: Frac; xml: string }[]
 
   graces: { appoggiatura: boolean; notes: { pitch: number; tpc: number }[] }[]
 
@@ -1816,6 +1819,8 @@ interface MscxBar {
   voices: Map<string, MscxEvent[]>
 
   timed: Map<number, { at: Frac; xml: string }[]>
+
+  later: { staff: number; voice: string; at: Frac; xml: string }[]
 }
 
 const wordsBeside = (direction: XmlElement, words: XmlElement): readonly XmlElement[] =>
@@ -2034,6 +2039,7 @@ function readPart(
       clefs: new Map(),
       voices: new Map(),
       timed: new Map(),
+      later: [],
       signs: [],
     }
     if (breakBefore && barIndex > 0) {
@@ -2131,7 +2137,8 @@ function readPart(
         case 'direction': {
           const staff = (numberAt(element, 'staff') ?? 1) - 1
 
-          const when = add(at, length(numberAt(element, 'offset') ?? 0))
+          const offset = length(numberAt(element, 'offset') ?? 0)
+          const when = add(at, offset)
           const kinds = childrenOf(element, 'direction-type')
             .flatMap((type) => type.children)
             .filter((child): child is XmlElement => typeof child !== 'string')
@@ -2155,18 +2162,22 @@ function readPart(
           const tempo = tempoMscx(kinds, childOf(element, 'sound'))
           if (tempo) marks.push(tempo)
           const loud = kinds.find((kind) => kind.name === 'dynamics')
+          const said = (xml: string) => {
+            if (tempo || !less(ZERO, offset)) marks.push(xml)
+            else bar.later.push({ staff, voice: textAt(element, 'voice') ?? '1', at: when, xml })
+          }
           for (const kind of kinds) {
             const unseen = kind.attrs['print-object'] === 'no' ? text('visible', 0) : ''
-            const said = kind.name === 'words' ? wordsBeside(element, kind) : []
-            if (kind.name === 'words' && kind !== said[0]) continue
+            const pieces = kind.name === 'words' ? wordsBeside(element, kind) : []
+            if (kind.name === 'words' && kind !== pieces[0]) continue
             if (kind.name === 'dynamics') {
-              if (kind === loud) marks.push(dynamicMscx(kinds, unseen))
+              if (kind === loud) said(dynamicMscx(kinds, unseen))
             } else if (kind.name === 'segno') {
               bar.signs.push(MARKERS.segno)
             } else if (kind.name === 'coda') {
               bar.signs.push(MARKERS.codab)
             } else if (kind.name === 'words' && textOf(kind) && !tempo && !loud && kind !== swell) {
-              const words = said.map(rawText).join('').trim()
+              const words = pieces.map(rawText).join('').trim()
               const jump = JUMP_TARGETS[words]
               if (words.toLowerCase() === 'to coda') bar.signs.push(MARKERS.coda)
               else if (words.toLowerCase() === 'fine') bar.signs.push(MARKERS.fine)
@@ -2182,7 +2193,7 @@ function readPart(
                   ),
                 )
               else
-                marks.push(
+                said(
                   tag(
                     element.attrs.system === 'only-top' ? 'SystemText' : 'StaffText',
                     {},
@@ -2192,7 +2203,7 @@ function readPart(
                     tag(
                       'text',
                       {},
-                      said.map((each) => styledWords(rawText(each), each.attrs)).join(''),
+                      pieces.map((each) => styledWords(rawText(each), each.attrs)).join(''),
                     ),
                   ),
                 )
@@ -2454,6 +2465,7 @@ function readPart(
               )
               .map((lyric) => Number(lyric.attrs.number ?? '1') - 1),
             marks: pending.get(staff) ?? [],
+            within: [],
             graces: pendingGraces.get(key) ?? [],
             held: new Map(),
             tieTo: new Map(),
@@ -2472,6 +2484,7 @@ function readPart(
           break
       }
     }
+    placeLater(bar, voiceSlots)
     const full = frac(time[0], time[1])
     if (less(end, full) && end.n > 0) bar.len = end
     bars.push(bar)
@@ -2539,6 +2552,18 @@ function readPart(
     staves,
     openingClefs: Array.from({ length: staves }, (_, staff) => openingClefs[staff] ?? 'G'),
     bars,
+  }
+}
+
+function placeLater(bar: MscxBar, voices: ReadonlyMap<number, readonly string[]>) {
+  for (const { staff, voice, at, xml } of bar.later) {
+    const slot = Math.max(0, Math.min(3, voices.get(staff)?.indexOf(voice) ?? 0))
+    const sounding = bar.voices
+      .get(`${staff}:${slot}`)
+      ?.find((event) => !less(at, event.at) && less(at, add(event.at, event.length)))
+    if (!sounding) bar.timed.set(staff, [...(bar.timed.get(staff) ?? []), { at, xml }])
+    else if (same(sounding.at, at)) sounding.marks.push(xml)
+    else sounding.within.push({ at, xml })
   }
 }
 
@@ -2746,7 +2771,7 @@ function barMscx(
     let open: { left: Frac } | undefined
     const clefs = voice === 0 ? [...(bar.clefs.get(staff) ?? [])] : []
     const move = (to: Frac) => {
-      if (less(at, to)) out.push(tag('location', {}, text('fractions', fracText(sub(to, at)))))
+      if (!same(at, to)) out.push(tag('location', {}, text('fractions', fracText(sub(to, at)))))
       at = to
     }
     for (const [index, event] of events.entries()) {
@@ -2802,6 +2827,12 @@ function barMscx(
         ...event.breaths,
       )
       at = add(at, event.length)
+      const after = at
+      for (const held of event.within) {
+        move(held.at)
+        out.push(held.xml)
+      }
+      move(after)
       if (open) {
         open.left = sub(open.left, event.length)
         if (!less(ZERO, open.left) || !event.tuplet) {
