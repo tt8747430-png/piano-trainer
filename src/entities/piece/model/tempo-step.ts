@@ -20,7 +20,7 @@ import {
   type ChangeMarks,
 } from './change-marks'
 import { isKeyText } from './key-text'
-import { endingRun, multiRest, NO_CHORD, numberFrom, START_TOKENS } from './bar-tokens'
+import { endingOfToken, multiRest, NO_CHORD, numberFrom, START_TOKENS } from './bar-tokens'
 import { CLEF_TOKEN, NOTE_TOKEN, splitVoice } from './parse-hands'
 import { isSectionToken, lineTokens } from './section-mark'
 import { WRITTEN_PAGE_BREAK, writtenBarToken } from './frame-breaks-step'
@@ -133,7 +133,7 @@ function withTempos(marks: ChangeMarks, added: readonly TempoChange[]): ChangeMa
 const opensBar = (token: string): boolean =>
   token in START_TOKENS ||
   token === WRITTEN_PAGE_BREAK ||
-  endingRun(token) !== undefined ||
+  endingOfToken(token) !== undefined ||
   multiRest(token) !== undefined ||
   numberFrom(token) !== undefined
 

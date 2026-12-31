@@ -778,7 +778,7 @@ class PartWriter {
     const left = [
       measure.repeatStart ? tag('bar-style', {}, 'heavy-light') : '',
       measure.ending !== undefined && !sameEnding(measure, before)
-        ? tag('ending', { number: endingList(measure), type: 'start' }, endingLabel(measure))
+        ? text('ending', endingLabel(measure), { number: endingList(measure), type: 'start' })
         : '',
       measure.repeatStart ? tag('repeat', { direction: 'forward' }) : '',
     ].join('')

@@ -3,8 +3,8 @@ import { beatsText } from './beats'
 import { ANSWER_CHORD, FRAME_BREAK_TOKEN, HIDDEN_CHORD, JUMP_TOKENS, NO_CHORD } from './bar-tokens'
 import { changeTokens } from './change-marks'
 import { wordsToken } from './section-mark'
+import { endingTokenOf } from './bar-tokens'
 import {
-  endingToken,
   beatsPerBar,
   beatsToTicks,
   chordSymbol,
@@ -72,7 +72,7 @@ export function writeBar(bar: ChartBar, meter: Meter): string {
     ...(bar.barRepeat ? ['%'.repeat(bar.barRepeat)] : []),
     ...(bar.counted ? [bar.counted === 'first' ? 'Count1' : 'Count'] : []),
     ...(bar.multiRest ? [`Rest${bar.multiRest}`] : []),
-    ...(bar.ending ? [`[${endingToken(bar)}`] : []),
+    ...(bar.ending ? [endingTokenOf(bar)] : []),
     chords,
     ...wordsText(bar),
     ...(bar.barline

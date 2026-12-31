@@ -5,6 +5,7 @@ import {
   beatUnit,
   type Meter,
   meterParts,
+  endingToken,
   meterSymbol,
   parseTempoChange,
   parseTempoEquation,
@@ -35,6 +36,8 @@ import {
   useClefAt,
   useKeyAt,
   useSignatureFrom,
+  chosenBars,
+  endingAt,
 } from '@/features/edit-score'
 import { barAt, barsOf, meterAt } from '@/entities/piece'
 import { localText } from '@/shared/i18n'
@@ -316,13 +319,16 @@ export function ClefField({ anchor }: { anchor: HTMLElement | null }) {
 
 export function RepeatsField({ anchor }: { anchor: HTMLElement | null }) {
   const { actions } = useScoreEditorContext()
+  const shown = useEditorState((state) =>
+    endingToken(endingAt(state.draft, chosenBars(state).from)),
+  )
   const write = (text: string) => {
-    const choice = typedRepeat(text)
-    if (!choice) return false
-    actions.dispatch(added({ type: 'barMarks', choice }))
-    return true
+    if (text.trim() === shown) return true
+    const action = typedRepeat(text)
+    if (action) actions.dispatch(action)
+    return action !== null
   }
-  return <TypedField anchor={anchor} kind="repeats" shown="" write={write} />
+  return <TypedField anchor={anchor} kind="repeats" shown={shown} write={write} />
 }
 
 export function OrnamentsField({ anchor }: { anchor: HTMLElement | null }) {

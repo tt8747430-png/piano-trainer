@@ -8,6 +8,7 @@ import {
   type Meter,
   type TempoChange,
   type Tick,
+  endingMarksOf,
 } from '@piano/music'
 import { staffPlace } from '@piano/music/notation'
 import type { BarsClip } from './clip'
@@ -478,9 +479,7 @@ export function splitBar(draft: Draft, tick: Tick): Draft {
   )
   const tail: DraftBar = {
     ...endMarksOf(placed.bar),
-    ...(placed.bar.ending === undefined ? {} : { ending: placed.bar.ending }),
-    ...(placed.bar.endingTo === undefined ? {} : { endingTo: placed.bar.endingTo }),
-    ...(placed.bar.endingPasses === undefined ? {} : { endingPasses: placed.bar.endingPasses }),
+    ...endingMarksOf(placed.bar),
     ...(placed.bar.clefs === undefined ? {} : { clefs: placed.bar.clefs }),
     ticks: placed.bar.ticks - cut,
     chords: after[0]?.at === 0 || !held ? after : [{ ...held, at: 0 }, ...after],
@@ -581,6 +580,7 @@ function playedBar(bar: DraftBar, pass: number): DraftBar {
     ending: _ending,
     endingTo: _endingTo,
     endingPasses: _endingPasses,
+    endingText: _endingText,
     segno: _segno,
     coda: _coda,
     jump: _jump,

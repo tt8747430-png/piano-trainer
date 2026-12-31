@@ -294,7 +294,7 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
       if (ending?.ending !== undefined) body.push('</ending>')
       if (measure.ending !== undefined)
         body.push(
-          `<ending xml:id="${barMarkId(index, 'ending')}" n="${endingToken(measure)}" label="${endingLabel(measure)}">`,
+          `<ending xml:id="${barMarkId(index, 'ending')}" n="${endingToken(measure)}" label="${escapeXml(endingLabel(measure))}">`,
         )
       ending = measure
     }

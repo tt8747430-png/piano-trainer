@@ -21,6 +21,7 @@ import type {
   Crossing,
   TypedDynamicLine,
   TextRun,
+  EndingMarks,
 } from '@piano/music'
 import type { BarMarkChoice } from './bar-marks'
 import type { AnswerPart, NaturalSign, NextNoteFit, PitchMap, ScaleOf } from './notes'
@@ -468,6 +469,8 @@ export type EditorAction =
     }
   | { readonly type: 'barCount'; readonly count: number }
   | { readonly type: 'clip'; readonly edit: ClipEdit }
+  | { readonly type: 'ending'; readonly ending: EndingMarks }
+  | { readonly type: 'addEndings' }
   | { readonly type: 'barMarks'; readonly choice: BarMarkChoice; readonly turnsOn?: boolean }
   | { readonly type: 'barsBy'; readonly count: number }
   | {

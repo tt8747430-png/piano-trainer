@@ -1,11 +1,14 @@
 import {
+  endingMarksOf,
+  endingOfNumbers,
   sameEnding,
+  withEndingMarks,
   BAR_NUMBERS,
   JUMPS,
   numberFromPickup,
   type BarMarks,
   type Barline,
-  type Ending,
+  type EndingMarks,
   type Jump,
   type BarRepeat,
 } from '@piano/music'
@@ -73,11 +76,11 @@ const BARLINE_OF: Partial<Record<BarMarkChoice, Barline>> = {
   short: 'short',
   invisible: 'invisible',
 }
-const ENDING_OF: Partial<Record<BarMarkChoice, Ending>> = {
-  ending1: 1,
-  ending2: 2,
-  ending3: 3,
-  ending4: 4,
+const ENDING_OF: Partial<Record<BarMarkChoice, EndingMarks>> = {
+  ending1: { ending: 1 },
+  ending2: { ending: 2 },
+  ending3: { ending: 3 },
+  ending4: { ending: 4 },
 }
 const AT_START = [
   'repeatStart',
@@ -178,23 +181,67 @@ export function markBars(
   if (isOne<Jump>(JUMPS, choice))
     return withBar(draft, to, (bar) => switched(bar, 'jump', choice, turnsOn))
   if (barline) return withBar(draft, to, (bar) => switched(bar, 'barline', barline, turnsOn))
-  let marked = draft
-  for (let index = from; index <= to; index += 1)
-    marked = withBar(marked, index, (bar) =>
-      choice === 'plain' ? withoutBarline(bar) : switched(bar, 'ending', ending, turnsOn),
-    )
-  return marked
+  if (ending) {
+    const on = turnsOn ?? !everyBar(draft, { from, to }, (bar) => sameEnding(bar, ending))
+    return setEnding(draft, { from, to }, on ? ending : {})
+  }
+  return inBars(draft, { from, to }, withoutBarline)
+}
+
+const everyBar = (draft: Draft, { from, to }: BarRange, holds: (bar: DraftBar) => boolean) =>
+  barsOf(draft)
+    .slice(from, to + 1)
+    .every(({ bar }) => holds(bar))
+
+function inBars(draft: Draft, { from, to }: BarRange, change: (bar: DraftBar) => DraftBar): Draft {
+  let changed = draft
+  for (let index = from; index <= to; index += 1) changed = withBar(changed, index, change)
+  return changed
+}
+
+export const endingAt = (draft: Draft, bar: number): EndingMarks =>
+  endingMarksOf(barsOf(draft)[bar]?.bar)
+
+export function endingBars(draft: Draft, bar: number): BarRange {
+  const bars = barsOf(draft)
+  const own = bars[bar]?.bar
+  let from = bar
+  while (from > 0 && sameEnding(bars[from - 1]?.bar, own)) from -= 1
+  let to = bar
+  while (to + 1 < bars.length && sameEnding(bars[to + 1]?.bar, own)) to += 1
+  return { from, to }
+}
+
+export function setEnding(draft: Draft, { from, to }: BarRange, ending: EndingMarks): Draft {
+  const marked = inBars(draft, { from, to }, (bar) => withEndingMarks(bar, ending))
+  const numbered = everyBar(draft, { from, to }, (bar) =>
+    sameEnding({ ...bar, endingText: ending.endingText }, ending),
+  )
+  if (ending.ending === undefined || numbered) return marked
+  const repeated = (each: Draft, index: number) =>
+    withBar(each, index, (bar) => withMark(bar, 'barline', 'repeat'))
+  const bars = barsOf(marked)
+  const goesOn = ending.ending === 1 || bars[to + 1]?.bar.ending !== undefined
+  const closed = bars[from - 1]?.bar.ending === undefined ? marked : repeated(marked, from - 1)
+  return goesOn ? repeated(closed, to) : closed
+}
+
+export function addEndings(draft: Draft, { from, to }: BarRange): Draft {
+  const before = endingAt(draft, from - 1)
+  const next = endingOfNumbers(`${(before.endingTo ?? before.ending ?? 0) + 1}`)
+  if (next === null) return draft
+  const first = setEnding(draft, { from, to }, next)
+  const after = barsOf(draft)[to + 1]
+  return next.ending !== 1 || !after || after.bar.ending !== undefined
+    ? first
+    : setEnding(first, { from: to + 1, to: to + 1 }, { ending: 2 })
 }
 
 export function stretchedEnding(draft: Draft, bar: number, to: number): Draft | null {
   const bars = barsOf(draft)
   const own = bars[bar]?.bar
-  const ending = own?.ending
-  if (ending === undefined) return null
-  let first = bar
-  while (first > 0 && sameEnding(bars[first - 1]?.bar, own)) first -= 1
-  let last = bar
-  while (sameEnding(bars[last + 1]?.bar, own)) last += 1
+  if (own?.ending === undefined) return null
+  const { from: first, to: last } = endingBars(draft, bar)
   let until = Math.max(first, to)
   for (let index = last + 1; index <= until; index += 1)
     if (bars[index] === undefined || bars[index]?.bar.ending !== undefined) until = index - 1
@@ -202,15 +249,7 @@ export function stretchedEnding(draft: Draft, bar: number, to: number): Draft | 
   let marked = draft
   for (let index = first + 1; index <= Math.max(last, until); index += 1)
     marked = withBar(marked, index, (each) =>
-      withMark(
-        withMark(
-          withMark(each, 'ending', index <= until ? ending : undefined),
-          'endingTo',
-          index <= until ? own?.endingTo : undefined,
-        ),
-        'endingPasses',
-        index <= until ? own?.endingPasses : undefined,
-      ),
+      withEndingMarks(each, index <= until ? endingMarksOf(own) : {}),
     )
   return marked
 }

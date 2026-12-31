@@ -1,7 +1,7 @@
 import { isRecord } from '@/shared/lib'
 import {
   END_TOKENS,
-  endingRun,
+  endingOfToken,
   multiRest,
   numberFrom,
   repeatTimes,
@@ -20,7 +20,7 @@ const WRITTEN_MOVEMENT = 'Mvt'
 const isMark = (token: string): boolean =>
   token === WRITTEN_MOVEMENT ||
   START_TOKENS[token] !== undefined ||
-  endingRun(token) !== undefined ||
+  endingOfToken(token) !== undefined ||
   multiRest(token) !== undefined ||
   numberFrom(token) !== undefined ||
   isSectionToken(token) ||

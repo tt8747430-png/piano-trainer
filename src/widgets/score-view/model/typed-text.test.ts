@@ -58,7 +58,7 @@ it.each([
 })
 
 it('reads names whatever their case, dots and spaces', () => {
-  expect(typedRepeat('D.C. al Fine')).toBe('dc-fine')
+  expect(typedRepeat('D.C. al Fine')).toMatchObject({ type: 'barMarks', choice: 'dc-fine' })
   expect(typedClef('Treble 8vb')).toBe('treble-8vb')
   expect(typedOctaveLine('8VA')).toBe('8va')
   expect(typedClef('drum kit')).toBeUndefined()
@@ -80,4 +80,11 @@ it.each([
 ])('reads the other name of a sign: %o %s', (read, other, name) => {
   expect(read(name)).toBeDefined()
   expect(read(other)).toEqual(read(name))
+})
+
+it('reads an ending by its numbers, and a pair by its name', () => {
+  expect(typedRepeat('1.-4.')).toEqual({ type: 'ending', ending: { ending: 1, endingTo: 4 } })
+  expect(typedRepeat('5')).toEqual({ type: 'ending', ending: { ending: 5 } })
+  expect(typedRepeat('Ending')).toEqual({ type: 'addEndings' })
+  expect(typedRepeat('10')).toBeNull()
 })

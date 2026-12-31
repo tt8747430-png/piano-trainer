@@ -1,5 +1,6 @@
 import {
   CLEFS,
+  endingOfNumbers,
   EXPRESSIONS,
   expressionWords,
   OCTAVE_LINES,
@@ -118,10 +119,6 @@ const OCTAVE_LINE_NAMES: Readonly<Record<string, OctaveLine>> = {
 export const typedOctaveLine = (text: string) => OCTAVE_LINE_NAMES[typedName(text)]
 
 const REPEATS: Readonly<Record<string, BarMarkChoice>> = {
-  '1': 'ending1',
-  '2': 'ending2',
-  '3': 'ending3',
-  '4': 'ending4',
   dc: 'dc',
   dacapo: 'dc',
   dacapoalfine: 'dc-fine',
@@ -144,7 +141,15 @@ const REPEATS: Readonly<Record<string, BarMarkChoice>> = {
   '%4': 'barRepeat4',
 }
 
-export const typedRepeat = (text: string) => REPEATS[typedName(text)]
+const NEXT_ENDINGS: ReadonlySet<string> = new Set(['end', 'ending', 'add'])
+
+export function typedRepeat(text: string): EditorAction | null {
+  const choice = REPEATS[typedName(text)]
+  if (choice) return { type: 'barMarks', choice, turnsOn: true }
+  if (NEXT_ENDINGS.has(typedName(text))) return { type: 'addEndings' }
+  const ending = endingOfNumbers(text)
+  return ending && { type: 'ending', ending }
+}
 
 const ORNAMENT_ACTIONS: Readonly<Record<string, readonly EditorAction[]>> = {
   ...Object.fromEntries(

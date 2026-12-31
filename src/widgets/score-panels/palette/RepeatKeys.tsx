@@ -12,6 +12,7 @@ import {
   JUMP_WORDS,
   useClefAt,
 } from '@/features/edit-score'
+import { EndingKey } from './EndingKey'
 import { PassKeys } from './PassKeys'
 import { CommandKey, KeyGroup, PaletteKey, TermKey } from './palette-keys'
 import { ClefPicker } from './ClefPicker'
@@ -57,6 +58,7 @@ export function RepeatKeys() {
       </KeyGroup>
       <KeyGroup fold="repeats/endings" title={t('palette.groups.repeatEndings')}>
         {ENDING_CHOICES.map(lineKey)}
+        <EndingKey />
         <PassKeys />
         <CommandKey command="score/unroll" />
       </KeyGroup>

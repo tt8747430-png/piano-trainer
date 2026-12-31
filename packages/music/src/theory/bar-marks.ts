@@ -14,7 +14,7 @@ export type Barline =
   | 'short'
   | 'invisible'
 
-const ENDINGS = [1, 2, 3, 4] as const
+const ENDINGS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const
 export type Ending = (typeof ENDINGS)[number]
 
 export const JUMPS = ['dc', 'dc-fine', 'dc-coda', 'ds', 'ds-fine', 'ds-coda'] as const
@@ -48,6 +48,7 @@ export interface BarMarks {
   readonly ending?: Ending
   readonly endingTo?: Ending
   readonly endingPasses?: readonly Ending[]
+  readonly endingText?: string
   readonly segno?: true
   readonly rehearsalMark?: true
   readonly coda?: true
@@ -103,6 +104,7 @@ const MARK_KEYS = [
   'ending',
   'endingTo',
   'endingPasses',
+  'endingText',
   'segno',
   'rehearsalMark',
   'coda',
@@ -144,8 +146,29 @@ const passesOf = (bar: BarMarks | undefined): readonly number[] =>
 
 const endingPlays = (bar: BarMarks, pass: number): boolean => passesOf(bar).includes(pass)
 
+const ENDING_KEYS = ['ending', 'endingTo', 'endingPasses', 'endingText'] as const
+
+export type EndingMarks = Pick<BarMarks, (typeof ENDING_KEYS)[number]>
+
+export function endingMarksOf(bar: BarMarks | undefined): EndingMarks {
+  if (bar?.ending === undefined) return {}
+  const { ending, endingTo, endingPasses, endingText } = bar
+  return {
+    ending,
+    ...(endingTo === undefined ? {} : { endingTo }),
+    ...(endingPasses === undefined ? {} : { endingPasses }),
+    ...(endingText === undefined ? {} : { endingText }),
+  }
+}
+
+export function withEndingMarks<B extends BarMarks>(bar: B, ending: EndingMarks): B {
+  const next = { ...bar }
+  ENDING_KEYS.forEach((key) => delete next[key])
+  return { ...next, ...ending }
+}
+
 export const sameEnding = (a: BarMarks | undefined, b: BarMarks | undefined): boolean =>
-  passesOf(a).join() === passesOf(b).join()
+  passesOf(a).join() === passesOf(b).join() && a?.endingText === b?.endingText
 
 export const endingToken = (bar: BarMarks): string =>
   bar.endingPasses
@@ -156,17 +179,25 @@ export const endingToken = (bar: BarMarks): string =>
 
 export const endingList = (bar: BarMarks): string => passesOf(bar).join(', ')
 
-export const endingLabel = (bar: BarMarks): string =>
+const numbersLabel = (bar: BarMarks): string =>
   bar.endingPasses
     ? bar.endingPasses.map((pass) => `${pass}.`).join(', ')
     : bar.endingTo === undefined
       ? `${bar.ending ?? ''}.`
       : `${bar.ending ?? ''}.–${bar.endingTo}.`
 
-export function endingOfNumbers(
-  text: string,
-): Pick<BarMarks, 'ending' | 'endingTo' | 'endingPasses'> | null {
+export const endingLabel = (bar: BarMarks): string => bar.endingText ?? numbersLabel(bar)
+
+export const ENDING_TEXT_MOST = 40
+
+export function endingTextOf(written: string): string | undefined {
+  const text = written.trim().replace(/\s+/g, ' ').slice(0, ENDING_TEXT_MOST)
+  return /[^\d\s.,–-]/.test(text) ? text : undefined
+}
+
+export function endingOfNumbers(text: string): EndingMarks | null {
   const numbers = text
+    .replaceAll('.', '')
     .split(/[\s,]+/)
     .filter(Boolean)
     .flatMap((part) => {

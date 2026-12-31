@@ -23,7 +23,15 @@ import {
   openedScore,
 } from '@/entities/piece'
 import { nameChords } from './named-chords'
-import { markBars, numberBar, stretchedEnding } from './bar-marks'
+import {
+  addEndings,
+  endingAt,
+  endingBars,
+  markBars,
+  numberBar,
+  setEnding,
+  stretchedEnding,
+} from './bar-marks'
 import { movedClef, setClefIn } from './clefs'
 import { shownRows, staffLeftFor } from './rows'
 import { scaleNotes } from './scale'
@@ -1736,6 +1744,16 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     }
     case 'copyTo':
       return copiedTo(state, action.tick, action.layer)
+    case 'ending': {
+      const bars = chosenBars(state)
+      const run =
+        endingAt(draft, bars.from).ending !== undefined && bars.from === bars.to
+          ? endingBars(draft, bars.from)
+          : bars
+      return commit(state, setEnding(draft, run, action.ending))
+    }
+    case 'addEndings':
+      return commit(state, addEndings(draft, chosenBars(state)))
     case 'barMarks':
       return commit(state, markBars(draft, chosenBars(state), action.choice, action.turnsOn))
     case 'clef':

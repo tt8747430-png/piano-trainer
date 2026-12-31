@@ -270,7 +270,7 @@
     "bars": "+4, -2, ||, dashed",
     "holds": "fermata, //",
     "clef": "treble, bass, 8va",
-    "repeats": "1, D.C., %",
+    "repeats": "1-4, D.C., %",
     "ornaments": "tr, tr#, nonarp, gliss",
     "techniques": "ped, *, ^, legato",
     "figures": "6 · 6,4 · #6 · b7",
@@ -1452,6 +1452,13 @@
       "threeToOne": "3:1"
     },
     "of": "{{swing}}: {{strength}}"
+  },
+  "ending": {
+    "label": "Номера и текст вольты",
+    "times": "Номера повторений (1-4 или 1, 3)",
+    "text": "Текст вместо номеров",
+    "wrongTimes": "Введите числа от 1 до 9, например 1-4 или 1, 3.",
+    "choose": "Сначала выберите такт с вольтой."
   },
   "playOnPass": {
     "label": "Играть при повторе",

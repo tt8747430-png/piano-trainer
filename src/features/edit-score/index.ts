@@ -9,6 +9,7 @@ export {
   BARLINE_CHOICES,
   ENDING_CHOICES,
   barNumber,
+  endingAt,
   numberChanged,
   stretchedEnding,
   JUMP_CHOICES,

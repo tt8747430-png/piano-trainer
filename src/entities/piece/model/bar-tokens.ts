@@ -1,4 +1,12 @@
-import { BAR_NUMBERS, endingOfNumbers, MULTI_REST, type BarMarks, type Jump } from '@piano/music'
+import { wordsOfToken, wordsToken } from './section-mark'
+import {
+  BAR_NUMBERS,
+  endingOfNumbers,
+  endingToken,
+  MULTI_REST,
+  type BarMarks,
+  type Jump,
+} from '@piano/music'
 
 export const NO_CHORD = '_'
 export const FRAME_BREAK_TOKEN = '{frame}'
@@ -35,18 +43,20 @@ export function repeatTimes(token: string): BarMarks | undefined {
   return times ? { barline: 'repeat', times: Number(times) } : undefined
 }
 
-export function endingRun(token: string): BarMarks | undefined {
-  const run = /^\[(\d(?:[-,]\d)+)$/.exec(token)
-  const read = run?.[1] ? endingOfNumbers(run[1]) : null
-  return read?.endingTo === undefined ? undefined : read
+export const endingTokenOf = (bar: BarMarks): string =>
+  `[${endingToken(bar)}${bar.endingText === undefined ? '' : wordsToken(bar.endingText)}`
+
+export function endingOfToken(token: string): BarMarks | undefined {
+  const [, numbers = '', written] = /^\[(\d(?:[-,]\d)*)("(?:[^"\\]|\\.)*")?$/.exec(token) ?? []
+  const ending = endingOfNumbers(numbers)
+  if (!ending) return undefined
+  if (written === undefined) return ending
+  const endingText = wordsOfToken(written)
+  return endingText === null ? undefined : { ...ending, endingText }
 }
 
 export const START_TOKENS: Readonly<Record<string, BarMarks>> = {
   '|:': { repeatStart: true },
-  '[1': { ending: 1 },
-  '[2': { ending: 2 },
-  '[3': { ending: 3 },
-  '[4': { ending: 4 },
   Segno: { segno: true },
   Reh: { rehearsalMark: true },
   Coda: { coda: true },
@@ -73,6 +83,6 @@ export const barMarkOfToken = (token: string): BarMarks | undefined =>
   END_TOKENS[token] ??
   repeatTimes(token) ??
   START_TOKENS[token] ??
-  endingRun(token) ??
+  endingOfToken(token) ??
   multiRest(token) ??
   numberFrom(token)

@@ -34,7 +34,7 @@ export interface MarkedSection {
   readonly lines: readonly string[]
 }
 
-const TOKEN = /\{(?:"(?:[^"\\]|\\.)*"|[^}"])*\}|"(?:[^"\\]|\\.)*"|\S+/g
+const TOKEN = /\[[\d,-]+"(?:[^"\\]|\\.)*"|\{(?:"(?:[^"\\]|\\.)*"|[^}"])*\}|"(?:[^"\\]|\\.)*"|\S+/g
 const FIELD = /([a-zA-Z]+)(?:=("(?:[^"\\]|\\.)*"|[^\s"]+))?/gy
 const BARE = /^[^\s"{}=]+$/
 

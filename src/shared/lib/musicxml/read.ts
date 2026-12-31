@@ -18,6 +18,7 @@ import {
   FINGERS,
   isAccidental,
   endingOfNumbers,
+  endingTextOf,
   beatIsDotted,
   onThePiano,
   isTempoUnit,
@@ -1582,7 +1583,8 @@ function readBarline(
   const ending = childOf(barline, 'ending')
   if (ending && ending.attrs.type === 'start') {
     const found = endingOfNumbers(ending.attrs.number ?? '')
-    if (found) Object.assign(bar, found)
+    const endingText = endingTextOf(textOf(ending))
+    if (found) Object.assign(bar, found, endingText === undefined ? {} : { endingText })
     else leave('endings')
   }
   if (childOf(barline, 'segno')) bar.segno = true
