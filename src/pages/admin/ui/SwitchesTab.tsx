@@ -92,6 +92,7 @@ export function SwitchesTab() {
           <ActionMenu
             label={t('switches.new')}
             icon={Plus}
+            tone="primary"
             actions={[{ key: 'new', label: t('switches.new'), onSelect: open }]}
           />
         ) : null

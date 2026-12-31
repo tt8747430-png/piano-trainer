@@ -227,6 +227,7 @@ export function VoicingsPage() {
                 <ActionMenu
                   label={t('voicings.new')}
                   icon={Plus}
+                  tone="primary"
                   actions={[
                     {
                       key: 'new',

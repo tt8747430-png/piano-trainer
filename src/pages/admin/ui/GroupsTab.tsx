@@ -75,6 +75,7 @@ export function GroupsTab() {
           <ActionMenu
             label={t('groups.new')}
             icon={Plus}
+            tone="primary"
             actions={[{ key: 'new', label: t('groups.new'), onSelect: create }]}
           />
         ) : null
