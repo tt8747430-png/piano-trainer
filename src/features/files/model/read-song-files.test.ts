@@ -51,6 +51,20 @@ const importedSong = async (name: string, bytes: Uint8Array) => {
 }
 
 describe('readSongFiles', () => {
+  it.each([
+    ['what-a-friend-we-have-in-jesus.musicxml', 'What a friend we have in jesus'],
+    ['bwv_846__prelude.musicxml', 'Bwv 846 prelude'],
+    ['тихая_ночь.musicxml', 'Тихая ночь'],
+    ['Saint-Saëns The Swan.musicxml', 'Saint-Saëns The Swan'],
+  ])('names a song without a title by its file, as words: %s', async (file, title) => {
+    expect((await importedSong(file, encode(score()))).title).toBe(title)
+  })
+
+  it('keeps the title written in the score as it is', async () => {
+    const named = encode(score({ title: 'Ave-Maria' }))
+    expect((await importedSong('x.musicxml', named)).title).toBe('Ave-Maria')
+  })
+
   it('refuses a file over 20 MB without reading it', async () => {
     const huge = {
       name: 'huge.musicxml',

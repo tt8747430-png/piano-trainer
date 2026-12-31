@@ -157,7 +157,7 @@ export function songOfSources(
   const named = read.find((each) => each.named && each.named.length > 0)?.named
   return {
     ok: true,
-    song: { title: titleOf(title ?? titles.song, first.song.title), music },
+    song: { title: titleOf(title || titles.song || first.song.title, ''), music },
     leftOut,
     ...(named ? { named } : {}),
   }

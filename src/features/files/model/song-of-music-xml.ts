@@ -49,8 +49,15 @@ export function refusalOf(error: unknown): RefusedFile {
   return { ok: false, problem: 'broken', thrown: error }
 }
 
+const wordsOfFile = (fileName: string): string => {
+  const name = fileName.replace(/\.[^.]+$/, '').trim()
+  if (/\s/.test(name)) return name
+  const words = name.replace(/[-_]+/g, ' ').trim()
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
 export const titleOf = (title: string | undefined, fileName: string): string =>
-  songTitle((title?.trim() || fileName.replace(/\.[^.]+$/, '')).slice(0, TITLE_MAX)) ??
+  songTitle((title?.trim() || wordsOfFile(fileName)).slice(0, TITLE_MAX)) ??
   fileName.slice(0, TITLE_MAX)
 
 export function songOfMusicXml(
