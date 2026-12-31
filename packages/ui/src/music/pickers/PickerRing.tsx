@@ -12,7 +12,7 @@ const ROOMY = 0.07
 const LOOK = {
   plain: { sector: 'fill-card', face: 'text-foreground' },
   near: { sector: 'fill-chosen', face: 'text-foreground' },
-  chosen: { sector: 'fill-primary', face: 'text-primary-foreground' },
+  chosen: { sector: 'fill-(--chosen-solid)', face: 'text-paper' },
 } as const
 
 interface RingSector<Id extends string | number> {

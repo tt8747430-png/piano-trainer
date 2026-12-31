@@ -43,13 +43,13 @@ export function KeyWheel({
   const ring: CircleRing = value.minor ? 'minor' : 'major'
   const fill = (count: number, at: CircleRing) => {
     if (count === chosen) {
-      return at === ring ? 'fill-primary' : 'fill-chosen'
+      return at === ring ? 'fill-(--chosen-solid)' : 'fill-chosen'
     }
     if (placesApart(count, chosen) === 1) return 'fill-chosen'
     return at === 'major' ? 'fill-card' : 'fill-background'
   }
   const ink = (count: number, at: CircleRing) => {
-    if (count === chosen && at === ring) return 'text-primary-foreground'
+    if (count === chosen && at === ring) return 'text-paper'
     return at === 'major' || count === chosen ? 'text-foreground' : 'text-muted-foreground'
   }
   return (
