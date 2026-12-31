@@ -48,7 +48,7 @@ export function ReportsTab() {
               {reports.map((report) => (
                 <div
                   key={`${report.itemId} ${report.reporterId}`}
-                  className="flex flex-col gap-2 px-4 pt-3 pb-2 leading-tight"
+                  className="flex flex-col gap-2 px-4 py-3 leading-tight"
                 >
                   <div className="flex items-baseline gap-2">
                     <span className="min-w-0 flex-1 font-semibold">{report.itemTitle}</span>
@@ -64,15 +64,15 @@ export function ReportsTab() {
                           : report.reason),
                     })}
                   </span>
-                  <div className="flex flex-wrap items-center gap-x-4">
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
                     <Button
-                      tone="link"
+                      tone="quiet"
                       onClick={() => void admin.hide(report.itemId, !report.hidden).then(after)}
                     >
                       {report.hidden ? t('reports.show') : t('reports.hide')}
                     </Button>
                     <Button
-                      tone="link"
+                      tone="quiet"
                       onClick={() =>
                         void admin.dismiss(report.itemId, report.reporterId).then((result) => {
                           after(result)
@@ -82,7 +82,7 @@ export function ReportsTab() {
                     >
                       {t('reports.dismiss')}
                     </Button>
-                    <Button tone="link" onClick={() => void block(report)}>
+                    <Button tone="quiet" onClick={() => void block(report)}>
                       {t('reports.block')}
                     </Button>
                   </div>

@@ -33,7 +33,7 @@ export function SettingsScreen({
     const back = parent ? t('dialog.back', { page: t(PARENT_TITLE[parent]) }) : null
     return (
       <div className="flex flex-col gap-8">
-        <div className="-mb-3 flex min-h-10 items-center gap-2">
+        <div className="-mb-3 flex min-h-11 items-center gap-2">
           {parent && back ? (
             <Button
               tone="ghost"
