@@ -38,7 +38,7 @@
   color: var(--tint-violet-text);
 }
 [data-slot='score'] g.staff:not([data-staff='treble'], [data-staff='bass']) .note-sounding {
-  color: var(--tint-green-text);
+  color: var(--tint-sky-text);
 }
 [data-slot='score'][data-muted='treble'] g.staff[data-staff='treble'] .note-sounding,
 [data-slot='score'][data-muted='bass'] g.staff[data-staff='bass'] .note-sounding {
