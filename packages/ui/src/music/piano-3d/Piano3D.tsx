@@ -153,10 +153,13 @@ export function Piano3D({
   const onPointerEnd = (event: PointerEvent) => pointed.letGo(event.pointerId)
   const wanted = height === undefined ? OWN_HEIGHT : `${height}px`
   const apart = hands ? (choreography?.apart ?? 0) : 0
+  const named = marks !== undefined || letters !== undefined
   const needed = useMemo(
     () =>
-      width > 0 ? keysHeight({ width, height: height ?? TALLEST }, fits, apart, angle) : TALLEST,
-    [width, height, fits, apart, angle],
+      width > 0
+        ? keysHeight({ width, height: height ?? TALLEST }, fits, apart, angle, named)
+        : TALLEST,
+    [width, height, fits, apart, angle, named],
   )
   return (
     <div

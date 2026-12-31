@@ -120,14 +120,16 @@ export function keysHeight(
   range: KeyRange,
   apart: number,
   angle: CameraAngle,
+  named: boolean,
 ): number {
+  const most = named ? NAMES_ROOM : 0
   const room = (height: number) => roomAbove({ width: asked.width, height }, range, apart, angle)
-  if (room(asked.height) <= NAMES_ROOM) return asked.height
+  if (room(asked.height) <= most) return asked.height
   let fits = SHORTEST
   let tooTall = asked.height
   while (tooTall - fits > 0.5) {
     const height = (fits + tooTall) / 2
-    if (room(height) <= NAMES_ROOM) fits = height
+    if (room(height) <= most) fits = height
     else tooTall = height
   }
   return Math.round(fits)
