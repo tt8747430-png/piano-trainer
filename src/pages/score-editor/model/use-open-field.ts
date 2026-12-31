@@ -11,6 +11,8 @@ import type { Tick } from '@piano/music'
 import type { SettingsStore } from '@/entities/settings'
 import { setPracticeToggle, setScoreView } from '@/features/preferences'
 
+const FROM_NOTE_TO_NOTE: ReadonlySet<SheetField['kind']> = new Set(['fingering', 'figures', 'text'])
+
 function show(settings: SettingsStore, kind: SheetField['kind']) {
   if (kind === 'chord') setScoreView(settings, { chordSymbols: true })
   else if (kind === 'lyrics') setScoreView(settings, { lyrics: true })
@@ -39,7 +41,7 @@ export function useOpenField(store: EditorStore, settings: SettingsStore) {
       } else if (next.kind === 'lyrics') {
         const sung = sungFrom(draft, caret, caretLine(draft, layer, voice)) ?? caret
         if (sung !== caret || selection) store.dispatch({ type: 'place', tick: sung, layer })
-      } else if (selection && next.kind !== 'dynamic') store.dispatch({ type: 'deselect' })
+      } else if (selection && FROM_NOTE_TO_NOTE.has(next.kind)) store.dispatch({ type: 'deselect' })
       setField(next)
     },
     [store, settings],

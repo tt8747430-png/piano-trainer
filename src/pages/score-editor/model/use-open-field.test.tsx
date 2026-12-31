@@ -59,3 +59,18 @@ it('goes back to the note place that chord symbols were opened from', async () =
   })
   expect(store.getState()).toMatchObject({ layer: 'rh', caret: 2 * TICKS_PER_BEAT })
 })
+
+it.each<readonly [SheetField['kind'], boolean]>([
+  ['interval', true],
+  ['clef', true],
+  ['fingering', false],
+])('keeps the chosen notes chosen for the %s field: %s', async (kind, kept) => {
+  const store = written()
+  store.dispatch({ type: 'place', tick: 0, layer: 'rh' })
+  store.dispatch({ type: 'place', tick: 4 * TICKS_PER_BEAT, layer: 'rh', extend: true })
+  const { result, act } = await renderHook(() => useOpenField(store, createSettingsStore()))
+  await act(() => {
+    result.current.openField(kind === 'lyrics' ? { kind, verse: 0 } : { kind })
+  })
+  expect(store.getState().selection !== null).toBe(kept)
+})
