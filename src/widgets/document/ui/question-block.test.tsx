@@ -7,6 +7,7 @@ import { createWebArranger } from '@/shared/api/midi'
 import { allLocalesReady } from '@/shared/i18n'
 import { midi, note } from '@piano/music'
 import { ServicesProvider } from '@/shared/lib/services'
+import { elementsIn } from '@piano/ui/lib'
 import '@/styles/index.css'
 import { QuestionBlock } from './QuestionBlock'
 
@@ -58,4 +59,16 @@ it('shows the microphone as on only while the question waits for an answer', asy
   await expect.element(microphone).toBeDisabled()
   await page.getByRole('button', { name: 'Retry' }).click()
   await expect.element(microphone).toHaveAttribute('aria-pressed', 'true')
+})
+
+it('prints no key names until it is answered', async () => {
+  const { container } = await render(block(false))
+  const printed = () =>
+    elementsIn(container, '[data-glyph]', HTMLElement).map((name) =>
+      name.getAttribute('data-glyph'),
+    )
+  await expect.element(page.getByRole('button', { name: 'Show answer' })).toBeVisible()
+  expect(printed()).toEqual([])
+  await page.getByRole('button', { name: 'Show answer' }).click()
+  await expect.poll(printed).toContain('C5')
 })

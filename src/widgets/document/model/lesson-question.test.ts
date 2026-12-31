@@ -11,6 +11,7 @@ import {
   questionRoom,
   whyWrong,
   type QuestionState,
+  openQuestions,
 } from './lesson-question'
 
 const E4 = midi(64)
@@ -122,5 +123,30 @@ describe('where the keys of a question stand', () => {
   it('has room from the C below', () => {
     const answer = keysAsked(written('F3/1'), asks('F'))
     expect(answer && Math.min(...questionRoom(answer, []))).toBe(48)
+  })
+})
+
+describe('the questions still open in a lesson', () => {
+  const asked: LessonBlock = {
+    kind: 'question',
+    ask: { en: 'Play any C.', ru: 'Сыграйте любое до.' },
+    answer: { notes: ['C'] },
+  }
+  const heading = { en: 'Try it', ru: 'Попробуйте' }
+  const lesson = {
+    ...blankLesson('questions'),
+    sections: [
+      { heading, blocks: [asked] },
+      { heading, blocks: [] },
+      { heading, blocks: [asked, asked] },
+    ],
+  }
+
+  it.each([
+    { read: [], answered: [], open: { count: 3, section: 0 } },
+    { read: [0], answered: ['2.0'], open: { count: 1, section: 2 } },
+    { read: [0], answered: ['2.0', '2.1'], open: null },
+  ])('are $open after sections $read and answers $answered', ({ read, answered, open }) => {
+    expect(openQuestions(lesson, read, new Set(answered))).toEqual(open)
   })
 })

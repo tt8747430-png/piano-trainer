@@ -104,13 +104,16 @@ export function questionAnswer(
 export const answerSounds = (answer: LessonAnswer, keys: readonly Midi[]): NoteSound[] =>
   chordSounds(keys, { arpeggio: 'notes' in answer })
 
+export const questionId = (section: number, block: number): string => `${section}.${block}`
+
 export function questionAnswers(lesson: Lesson): ReadonlyMap<string, QuestionAnswer> {
   const answers = new Map<string, QuestionAnswer>()
   const rows: WrittenRow[] = []
   for (const [s, { blocks }] of lesson.sections.entries())
     for (const [b, block] of blocks.entries()) {
       rows.push(...rowsOf(block))
-      if (block.kind === 'question') answers.set(`${s}.${b}`, questionAnswer(block.answer, rows))
+      if (block.kind === 'question')
+        answers.set(questionId(s, b), questionAnswer(block.answer, rows))
     }
   return answers
 }
@@ -273,4 +276,29 @@ export function questionKeys(state: QuestionState, answer: QuestionAnswer): Ques
     case 'answer':
       return { keys: answer.keys, marks: answer.marks }
   }
+}
+
+const openIn = (lesson: Lesson, section: number, answered: ReadonlySet<string>): number =>
+  (lesson.sections[section]?.blocks ?? []).filter(
+    (block, b) => block.kind === 'question' && !answered.has(questionId(section, b)),
+  ).length
+
+export const sectionAnswered = (
+  lesson: Lesson,
+  section: number,
+  answered: ReadonlySet<string>,
+): boolean => openIn(lesson, section, answered) === 0
+
+export function openQuestions(
+  lesson: Lesson,
+  read: readonly number[],
+  answered: ReadonlySet<string>,
+): { readonly count: number; readonly section: number } | null {
+  const open = lesson.sections.flatMap((_, section) => {
+    const count = read.includes(section) ? 0 : openIn(lesson, section, answered)
+    return count > 0 ? [{ count, section }] : []
+  })
+  const [first] = open
+  if (!first) return null
+  return { count: open.reduce((sum, { count }) => sum + count, 0), section: first.section }
 }

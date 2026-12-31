@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import type { Lesson } from '@/entities/lesson'
 import { localText } from '@/shared/i18n'
 import { useLocale } from '@piano/ui/lib'
+import { questionId } from '../model/lesson-question'
 import { sectionId } from '../model/section-id'
 import { LessonBlock } from './LessonBlock'
 import { SectionHeading, Takeaway } from './SectionParts'
@@ -28,7 +29,7 @@ export function RichText({
         <SectionHeading text={section.heading} style={section.style} />
       ) : null}
       {section.blocks.map((block, b) => {
-        const id = `${s}.${b}`
+        const id = questionId(s, b)
         return block.kind === 'question' ? (
           question?.(block, id, s)
         ) : (

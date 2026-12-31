@@ -16,7 +16,7 @@ import { useLocale, type Locale, unbroken } from '@piano/ui/lib'
 import { useReadingSection } from '@/shared/lib'
 import { sectionId } from '../model/section-id'
 import { useQuestionTurn } from '../model/use-question-turn'
-import { questionAnswers } from '../model/lesson-question'
+import { openQuestions, questionAnswers, sectionAnswered } from '../model/lesson-question'
 import { Glossed, glossedTexts } from './glossary-words-context'
 import { StyledBlock } from './LessonBlock'
 import { RichText } from './RichText'
@@ -146,10 +146,24 @@ function LessonBar({
   )
 }
 
-const sectionAnswered = (lesson: Lesson, section: number, done: ReadonlySet<string>): boolean =>
-  (lesson.sections[section]?.blocks ?? []).every(
-    (block, b) => block.kind !== 'question' || done.has(`${section}.${b}`),
+function OpenQuestions({
+  lesson,
+  open,
+}: {
+  lesson: Lesson
+  open: { readonly count: number; readonly section: number }
+}) {
+  const { t } = useTranslation('learn')
+  const locale = useLocale()
+  return (
+    <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground print:hidden">
+      <span>{t('question.left', { count: open.count })}</span>
+      <Button tone="link" render={<Link to="." hash={sectionId(open.section)} replace />}>
+        {sectionName(lesson, open.section, locale)}
+      </Button>
+    </p>
   )
+}
 
 export function LessonSections({
   lesson,
@@ -195,6 +209,7 @@ export function LessonView({
   lesson,
   up,
   onward,
+  sectionsRead,
   onRead,
   head,
 }: {
@@ -202,6 +217,7 @@ export function LessonView({
   head?: ReactNode
   up: UpLink
   onward: Onward
+  sectionsRead: readonly number[]
   onRead?: (section: number) => void
 }) {
   const scrolled = useReadingSection(lesson.sections.map((_, s) => sectionId(s)))
@@ -209,20 +225,21 @@ export function LessonView({
   const read = scrolledTo < 0 ? null : scrolledTo
   const at = read ?? 0
   const seen = useRef(new Set<number>())
-  const done = useRef(new Set<string>())
+  const [done, setDone] = useState<ReadonlySet<string>>(new Set())
   const heard = useEffectEvent((section: number) => {
     seen.current.add(section)
-    if (sectionAnswered(lesson, section, done.current)) onRead?.(section)
+    if (sectionAnswered(lesson, section, done)) onRead?.(section)
   })
   useEffect(() => {
     if (read !== null) heard(read)
   }, [read])
   const answered = (question: string) => {
-    done.current.add(question)
+    const now = new Set(done).add(question)
+    setDone(now)
     const section = Number(question.split('.')[0])
-    if (seen.current.has(section) && sectionAnswered(lesson, section, done.current))
-      onRead?.(section)
+    if (seen.current.has(section) && sectionAnswered(lesson, section, now)) onRead?.(section)
   }
+  const open = onward.ready ? null : openQuestions(lesson, sectionsRead, done)
   const locale = useLocale()
   const glossed = useMemo(() => glossedTexts(lesson, locale), [lesson, locale])
   return (
@@ -230,6 +247,7 @@ export function LessonView({
       <div className="mx-auto flex w-full min-w-0 flex-col gap-8 lg:max-w-190">
         {head}
         <LessonSections lesson={lesson} listening={at} onDone={answered} />
+        {open ? <OpenQuestions lesson={lesson} open={open} /> : null}
         {lesson.sections.length > 0 ? (
           <LessonBar lesson={lesson} at={at} up={up} onward={onward} />
         ) : null}

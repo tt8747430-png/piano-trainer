@@ -141,7 +141,7 @@ function DrawnKeys({ answer }: { answer: AnsweredQuestion }) {
         height={DRAWN_KEYS_PX}
         marks={marks}
         wrong={checked?.wrong}
-        namesKeys={!choosesKeys(question)}
+        names={choosesKeys(question) ? 'c' : 'chosen'}
         sounding={NO_SOUND}
         typing="off"
       />

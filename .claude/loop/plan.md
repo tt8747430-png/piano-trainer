@@ -321,9 +321,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 - [x] [crit-F4] P2: speaker icon means both Playback options and Audio in the Player
 - [x] [crit-F8] P2: right answer key is blue, not green with a tick
-- [ ] [crit2-3] P1: the first lessons teach the keys without showing them; a question's keyboard prints its answer (C4, C5).
-  The lesson texts are published content (owner's yes); hiding key names while a question is open is the app's.
-- [ ] [crit2-6] P2: a lesson read to its end with questions unanswered says nothing about why it is not learned.
+- [ ] [crit2-3] Owner's yes: lesson 1 (published) teaches the keys with a staff only; a keyboard picture belongs beside it.
 - [ ] [crit2-8] P2: phone editor and player rely on icons without words.
 - [ ] [crit2-9] P3: lesson "1 of 11" beside "0 of 13 learned"; interval buttons' number is not named; Explore has no shortcut
   listed; "New personal best" on a first attempt; Russian lesson texts say «буква» (published text: owner's yes).

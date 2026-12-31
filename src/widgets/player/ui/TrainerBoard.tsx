@@ -381,7 +381,7 @@ export function TrainerBoard({
               marks={marks}
               wrong={checked?.wrong}
               onKeyPress={choosing ? trainer.toggleKey : pressing ? trainer.pressKey : undefined}
-              namesKeys={!choosesKeys(question) && !pressesKeys(question)}
+              names={choosesKeys(question) || pressesKeys(question) ? 'c' : 'chosen'}
               sounding={heard && result === null ? NO_SOUND : undefined}
               typing={card ? 'keys' : 'keys-and-pedal'}
             />

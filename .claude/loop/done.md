@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [crit2-6] P2: a lesson read to its end with questions unanswered says nothing about why it is not learned.
 - [x] [crit2-4] P2: the four practice modes are not explained where they are chosen; the phone's bar does not name the mode.
 - [x] [crit2-2] P1: practising a beginner's song does not ask for its tune: one melody staff + a generated pattern puts chords
   in the right hand (Hot Cross Buns, Wait and Easy; about 34 of 157 pieces). "Original" names a generated accompaniment.

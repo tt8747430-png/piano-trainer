@@ -32,6 +32,7 @@ function Reading() {
       <main>
         <LessonView
           lesson={lesson}
+          sectionsRead={[]}
           up={{ link: <a href="#course" />, label: 'Course', title: 'Course' }}
           onward={{
             link: <a href="#next" />,

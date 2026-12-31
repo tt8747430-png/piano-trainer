@@ -29,7 +29,7 @@ interface PianoProps extends Pick<LiveKeysOptions, 'onKeyPress' | 'typing'> {
   readonly wrong?: ReadonlySet<Midi> | undefined
   readonly music?: PlayedMusic
   readonly sounding?: ReadonlySet<Midi> | undefined
-  readonly namesKeys?: boolean
+  readonly names?: 'chosen' | 'c' | 'none'
   readonly height?: number | undefined
   readonly className?: string
 }
@@ -79,7 +79,7 @@ function Keys({
   sounding,
   onKeyPress,
   typing,
-  namesKeys = true,
+  names = 'chosen',
   height,
   heard: hears = 'sounding',
   asChosen = false,
@@ -110,7 +110,7 @@ function Keys({
           : { kind: '2d', shows: live.shows, leastKeyPx }
       }
       hands={asChosen && chosen.hands}
-      namedKeys={namesKeys || namedKeys === 'none' ? namedKeys : 'c'}
+      namedKeys={names === 'chosen' || namedKeys === 'none' ? namedKeys : names}
       fits={range}
       marks={marks}
       selected={selected}

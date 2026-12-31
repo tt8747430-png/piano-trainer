@@ -26,6 +26,13 @@ export const selectIsLearned =
   (state: ProgressState): boolean =>
     isLearned(state.learned, id)
 
+const NOTHING_READ: readonly number[] = []
+
+export const selectSectionsRead =
+  (id: StepId) =>
+  (state: ProgressState): readonly number[] =>
+    state.read[id] ?? NOTHING_READ
+
 export const selectIsReadThrough =
   (id: StepId, sections: number) =>
   (state: ProgressState): boolean => {

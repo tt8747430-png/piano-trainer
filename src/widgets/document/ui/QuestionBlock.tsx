@@ -116,6 +116,7 @@ export function QuestionBlock({
       <Piano
         place="example"
         {...keys}
+        names={state.stage === 'right' || state.stage === 'answer' ? 'chosen' : 'none'}
         range={rangeOf(
           questionRoom(answer, played && state.stage !== 'answer' ? state.chosen : []),
         )}

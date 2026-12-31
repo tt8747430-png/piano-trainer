@@ -61,6 +61,7 @@ export {
   isLearned,
   selectIsLearned,
   selectIsReadThrough,
+  selectSectionsRead,
   selectLearned,
   selectLessonDone,
   selectExercised,

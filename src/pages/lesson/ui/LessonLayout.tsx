@@ -8,6 +8,7 @@ import type { StepId } from '@/entities/step'
 import {
   selectIsLearned,
   selectIsReadThrough,
+  selectSectionsRead,
   useProgress,
   useProgressStoreApi,
 } from '@/entities/progress'
@@ -58,6 +59,7 @@ export function LessonLayout({
   const progress = useProgressStoreApi()
   const learned = useProgress(selectIsLearned(step))
   const readThrough = useProgress(selectIsReadThrough(step, lesson.sections.length))
+  const sectionsRead = useProgress(selectSectionsRead(step))
   const summary = unbroken(localText(lesson.summary, locale))
   const title = localText(lesson.title, locale)
   const goOn = () => {
@@ -92,6 +94,7 @@ export function LessonLayout({
           ready: learned || readThrough,
           onGo: goOn,
         }}
+        sectionsRead={sectionsRead}
         onRead={(section) => recordSectionRead(progress, step, section)}
         head={
           <div className="flex flex-col gap-2">
