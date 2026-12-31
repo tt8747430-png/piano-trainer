@@ -172,7 +172,7 @@ function GuestWelcome({ className }: { className?: string }) {
     <div className={cn('flex min-w-0 flex-1 flex-col items-start gap-2', className)}>
       <p className="text-2xl leading-tight font-semibold text-balance">{t('profile.guest')}</p>
       <p className="text-sm text-pretty text-muted-foreground">{t('profile.guestKept')}</p>
-      <Button size="large" render={<Link to="/account/sign-in" />}>
+      <Button tone="outline" size="large" render={<Link to="/account/sign-in" />}>
         {t('profile.signIn')}
       </Button>
     </div>
