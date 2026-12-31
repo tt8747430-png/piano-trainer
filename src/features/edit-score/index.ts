@@ -51,7 +51,7 @@ export { timePattern } from './model/time-patterns'
 export { takesMeter } from './model/meters'
 export { tempoChangeAt } from './model/bar-changes'
 export { createEditorStore, type EditorStore } from './model/store'
-export { createPlacesBeside } from './model/places-beside'
+export { placesMoved } from './model/places-beside'
 export { stillEditor } from './model/still-editor'
 export { overdubVoice, takeParts, type TakeInto } from './model/take-edits'
 export { tupletChosen, tupletWord, valueOf, DOT_COUNTS } from './model/values'
@@ -203,6 +203,7 @@ export {
   editorTarget,
   type EditorTarget,
   savedMusic,
+  isShownInPlayer,
   savingTo,
   exampleTarget,
   originalTarget,

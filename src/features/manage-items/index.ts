@@ -47,7 +47,6 @@ export {
   deleteComments,
   editComment,
   replyToComment,
-  moveComments,
   restoreComments,
 } from './comments'
 export { importSong } from './import-song'
@@ -79,3 +78,4 @@ export {
   type MovingItem,
 } from './model/use-arranged-library'
 export { useRenameItem } from './model/use-rename-item'
+export { besideOf, movedBeside, withBeside, type Beside } from './marks-beside'

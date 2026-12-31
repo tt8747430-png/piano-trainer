@@ -122,6 +122,9 @@ export function savedMusic(
   return songMusic(songs, target.id)
 }
 
+export const isShownInPlayer = (target: EditorTarget): boolean =>
+  (target.kind === 'version' || target.kind === 'song') && target.ver === undefined
+
 export const savingTo = (
   target: Exclude<EditorTarget, { kind: 'original' | 'example' }>,
 ): MusicTarget =>

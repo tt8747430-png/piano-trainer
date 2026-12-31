@@ -15,10 +15,13 @@ export interface PlaceBeside {
   readonly at: Tick
   readonly staff: StaffId
 }
-export type PlacesBeside = ReadonlyMap<string, PlaceBeside>
+export interface PlaceMoved extends PlaceBeside {
+  readonly gone: boolean
+}
 
 interface Moving extends Omit<PlaceBeside, 'staff'> {
   readonly staff: StaffId | null
+  readonly gone: boolean
 }
 interface Step {
   readonly shown: FlowId
@@ -40,8 +43,10 @@ function forth({ shown, place }: Step, move: MusicMoved): Step {
     return { shown, place: { ...place, staff: to === null ? null : singleStaff(to) } }
   }
   const { at, removed, inserted } = move
-  const tick = place.at >= at + removed ? place.at + inserted - removed : Math.min(place.at, at)
-  return { shown, place: { ...place, at: tick } }
+  if (place.at < at) return { shown, place }
+  return place.at >= at + removed
+    ? { shown, place: { ...place, at: place.at + inserted - removed } }
+    : { shown, place: { ...place, at, gone: true } }
 }
 
 function back(step: Step, move: MusicMoved): Step {
@@ -66,27 +71,26 @@ function movesSince(before: Draft, after: Draft): readonly MusicMoved[] {
   return was.every((move, i) => move === now[i]) ? now.slice(was.length) : []
 }
 
-function insideOf(draft: Draft, { flow, at, staff }: Moving): PlaceBeside {
+function insideOf(draft: Draft, { flow, at, staff, gone }: Moving): PlaceMoved {
   const last = flow === flowOf(draft).id ? barsOf(draft).at(-1) : undefined
   return {
     flow,
     at: last && at >= last.start + last.bar.ticks ? last.start : at,
     staff: staff ?? layerStaff(topStaff(draft)),
+    gone: gone || staff === null,
   }
 }
 
-export function createPlacesBeside() {
-  const left = new WeakMap<Draft, PlacesBeside>()
-  return (before: Draft, after: Draft, places: PlacesBeside): PlacesBeside => {
-    left.set(before, places)
-    const known = left.get(after)
-    const ahead = movesSince(before, after)
-    const behind = known ? movesSince(after, before).toReversed() : []
-    if (ahead.length + behind.length === 0) return places
-    const moved = (place: PlaceBeside) => {
-      const start: Step = { shown: flowOf(before).id, place }
-      return insideOf(after, behind.reduce(back, ahead.reduce(forth, start)).place)
-    }
-    return new Map([...places].map(([id, place]) => [id, known?.get(id) ?? moved(place)]))
+export function placesMoved(
+  before: Draft,
+  after: Draft,
+  returning: boolean,
+): ((place: PlaceBeside) => PlaceMoved) | null {
+  const ahead = movesSince(before, after)
+  const behind = returning ? movesSince(after, before).toReversed() : []
+  if (ahead.length + behind.length === 0) return null
+  return (place) => {
+    const start: Step = { shown: flowOf(before).id, place: { ...place, gone: false } }
+    return insideOf(after, behind.reduce(back, ahead.reduce(forth, start)).place)
   }
 }

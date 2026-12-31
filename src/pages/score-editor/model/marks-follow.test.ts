@@ -1,14 +1,14 @@
 import { expect, it } from 'vitest'
 import { createPiecesStore, layerStaff, readDraft } from '@/entities/piece'
 import { createEditorStore, type EditorAction } from '@/features/edit-score'
-import { createComment } from '@/features/manage-items'
+import { createComment, setAnnotation } from '@/features/manage-items'
 import { createMemoryStorage } from '@/shared/lib'
 import { singleStaff } from '@piano/music/notation'
-import { commentsFollow } from './comments-follow'
+import { marksFollow } from './marks-follow'
 
 const BAR = 4 * 10_080
 
-function commented(...bars: readonly number[]) {
+function commented(bars: readonly number[], shownInPlayer = true) {
   const pieces = createPiecesStore({ storage: createMemoryStorage(), otherTabs: new EventTarget() })
   const store = createEditorStore(
     readDraft({
@@ -18,7 +18,7 @@ function commented(...bars: readonly number[]) {
       pattern: 'r1',
       lines: ['{verse} C F G C'],
     }),
-    commentsFollow(pieces, 'song'),
+    marksFollow(pieces, 'song', shownInPlayer),
   )
   for (const bar of bars)
     createComment(pieces, 'song', { at: (bar - 1) * BAR, staff: layerStaff('rh') }, `bar ${bar}`)
@@ -35,26 +35,26 @@ const at = (bar: number): EditorAction => ({ type: 'place', tick: (bar - 1) * BA
 const bars = (edit: 'insert' | 'insertBefore' | 'delete'): EditorAction => ({ type: 'bars', edit })
 
 it('keeps a comment on its music when bars are inserted or deleted before it', () => {
-  const { does } = commented(1, 3)
+  const { does } = commented([1, 3])
   expect(does(at(1), bars('insert'))).toEqual([1, 4])
   expect(does(at(1), bars('insertBefore'))).toEqual([2, 5])
   expect(does(at(3), bars('delete'))).toEqual([2, 4])
 })
 
 it('takes comments back and forth with Undo and Redo', () => {
-  const { does } = commented(2, 3)
+  const { does } = commented([2, 3])
   expect(does(at(2), bars('delete'))).toEqual([2, 2])
   expect(does({ type: 'undo' })).toEqual([2, 3])
   expect(does({ type: 'redo' })).toEqual([2, 2])
 })
 
 it('keeps a comment in the song when its last bar is deleted', () => {
-  const { does } = commented(4)
+  const { does } = commented([4])
   expect(does(at(4), bars('delete'))).toEqual([3])
 })
 
 it('takes the comments after a split into the new movement, and back with Undo', () => {
-  const { does, pieces } = commented(1, 4)
+  const { does, pieces } = commented([1, 4])
   const split: EditorAction = { type: 'movement', edit: { kind: 'split', bar: 2 } }
   const places = () =>
     Object.entries(pieces.getState().comments ?? {}).map(([song, own]) => [
@@ -86,7 +86,7 @@ it('keeps a comment on its staff when a staff is added above it or taken away', 
       lines: ['{verse} C'],
       staves: [{ name: 'Flute', notes: 'C5/4' }],
     }),
-    commentsFollow(pieces, 'song'),
+    marksFollow(pieces, 'song', true),
   )
   createComment(pieces, 'song', { at: 0, staff: singleStaff(0) }, 'breathe')
   const after = (action: EditorAction) => {
@@ -97,4 +97,35 @@ it('keeps a comment on its staff when a staff is added above it or taken away', 
   expect(after({ type: 'removeStaff', place: 0 })).toBe(singleStaff(0))
   expect(after({ type: 'removeStaff', place: 0 })).toBe('treble')
   expect(after({ type: 'undo' })).toBe(singleStaff(0))
+})
+
+it.each([
+  ['move with the music the Player shows', true, { fingers: [3], beats: [3, 4] }],
+  ['stay while another version is edited', false, { fingers: [2], beats: [2, 3] }],
+])('lets the marks and tapped tempo of the Player %s', (_, shown, expected) => {
+  const { does, pieces } = commented([], shown)
+  setAnnotation(pieces, 'song', { at: BAR, staff: 'treble', kind: 'fingering', value: 3 })
+  const beats = [{ tick: BAR, until: 2 * BAR, factor: 2 }]
+  pieces.setState({ liveTempo: { song: { on: true, beats } } })
+  const found = () => {
+    const { annotations, liveTempo } = pieces.getState()
+    return {
+      fingers: (annotations.song ?? []).map((mark) => mark.at / BAR + 1),
+      beats: (liveTempo?.song?.beats ?? []).flatMap(({ tick, until }) => [
+        tick / BAR + 1,
+        until / BAR + 1,
+      ]),
+    }
+  }
+  does(at(1), bars('insert'))
+  expect(found()).toEqual(expected)
+})
+
+it('takes a mark away with its bar, and Undo brings it back', () => {
+  const { does, pieces } = commented([])
+  setAnnotation(pieces, 'song', { at: BAR, staff: 'treble', kind: 'breath' })
+  does(at(2), bars('delete'))
+  expect(pieces.getState().annotations).toEqual({})
+  does({ type: 'undo' })
+  expect(pieces.getState().annotations.song).toHaveLength(1)
 })
