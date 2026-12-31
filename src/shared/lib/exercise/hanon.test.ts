@@ -16,3 +16,10 @@ it.each([
   const { notes } = hanon({ root: note(letter, accidental), figure: TWO_OCTAVES })
   expect(notes.find((each) => each.hand === 'rh')?.midi).toBe(MIDDLE_C + away)
 })
+
+it('keeps the hands one octave apart from the first note to the last, as Hanon wrote it', () => {
+  const { notes } = hanon({ root: note('C'), figure: TWO_OCTAVES })
+  const keys = (hand: 'rh' | 'lh') =>
+    notes.filter((each) => each.hand === hand).map(({ midi }) => midi)
+  expect(keys('lh')).toEqual(keys('rh').map((key) => key - 12))
+})

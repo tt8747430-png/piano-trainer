@@ -8,15 +8,7 @@ import {
   type Midi,
   type SpelledNote,
 } from '@piano/music'
-import {
-  fingered,
-  inBeats,
-  inEighths,
-  leftHandBelow,
-  scaleDegrees,
-  tonicChord,
-  type Played,
-} from './line'
+import { fingered, inBeats, inEighths, scaleDegrees, tonicChord, type Played } from './line'
 import { exercisePerformance } from './performance'
 
 export const HANON_NUMBERS = [
@@ -68,15 +60,6 @@ const toFingers = (digits: string): Finger[] =>
 const figureStarts = ({ from, times }: HanonRun): number[] =>
   Array.from({ length: Math.abs(times) }, (_, i) => from + i * Math.sign(times))
 
-function spanOctaves(hanon: HanonFigure): number {
-  const top = Math.max(
-    ...hanon.runs.flatMap((each) =>
-      figureStarts(each).flatMap((start) => each.steps.map((step) => start + step)),
-    ),
-  )
-  return Math.ceil((top + 1) / 7)
-}
-
 const TRITONE = 6
 
 function nearestToMiddleC(root: SpelledNote): Midi {
@@ -90,11 +73,10 @@ export function hanon(choice: {
   readonly rhythm?: HanonRhythm
 }): Performance {
   const exercise = choice.figure
-  const octaves = spanOctaves(exercise)
   const tonic = nearestToMiddleC(choice.root)
   const end = exercise.end ?? HOME
   const placeOf = (side: 'rh' | 'lh') =>
-    scaleDegrees(choice.root, 'major', side === 'rh' ? tonic : midi(tonic - leftHandBelow(octaves)))
+    scaleDegrees(choice.root, 'major', side === 'rh' ? tonic : midi(tonic - 12))
   const figures = (side: 'rh' | 'lh'): Played[] => {
     const place = placeOf(side)
     return exercise.runs.flatMap((each) => {
