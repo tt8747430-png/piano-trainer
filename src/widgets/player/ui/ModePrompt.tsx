@@ -14,7 +14,8 @@ function sentenceOf(feedback: ModeFeedback, t: TFunction<'player'>, spell: NoteS
       : names(first.notes)
   switch (feedback.kind) {
     case 'follow':
-      return t('prompt.follow')
+    case 'comesIn':
+      return t(`prompt.${feedback.kind}`)
     case 'play':
       return t('playThese', { notes: asked(feedback.notes) })
     case 'not':
@@ -93,6 +94,7 @@ function Shown({ feedback, sentence }: { feedback: ModeFeedback; sentence: strin
   const spell = useNoteSpelling()
   switch (feedback.kind) {
     case 'follow':
+    case 'comesIn':
       return (
         <span className="text-sm font-normal text-balance text-muted-foreground">{sentence}</span>
       )

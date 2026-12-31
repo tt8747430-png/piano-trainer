@@ -20,6 +20,7 @@ export type AskedNotes = readonly [HandNotes] | readonly [left: HandNotes, right
 
 export type ModeFeedback =
   | { readonly kind: 'follow' }
+  | { readonly kind: 'comesIn' }
   | { readonly kind: 'play'; readonly notes: AskedNotes }
   | { readonly kind: 'right' }
   | {
@@ -116,7 +117,8 @@ export function modeFeedback(performance: Performance, state: PracticeState): Mo
       notes,
     }
   }
-  return asked.length > 0 ? { kind: 'play', notes } : null
+  if (asked.length > 0) return { kind: 'play', notes }
+  return state.playing ? null : { kind: 'comesIn' }
 }
 
 const FULL_FROM = 96

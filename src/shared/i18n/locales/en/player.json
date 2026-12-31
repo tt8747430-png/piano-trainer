@@ -604,7 +604,8 @@
     "play": "Play",
     "lower": "An octave lower",
     "higher": "An octave higher",
-    "follow": "Play, and the music follows you"
+    "follow": "Play, and the music follows you",
+    "comesIn": "Press Play. The music waits where your hand comes in"
   },
   "playThese": "Play {{notes}}",
   "eachHand": "left {{left}}, right {{right}}",

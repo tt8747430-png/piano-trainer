@@ -45,6 +45,7 @@ const PROMPT_STATES = {
   octave: { kind: 'octave', way: 'lower', notes: [RIGHT] },
   right: { kind: 'right' },
   follow: { kind: 'follow' },
+  comesIn: { kind: 'comesIn' },
 } as const
 const still = (
   progress: ReturnType<ComponentProps<typeof RecordingBar>['progress']['current']>,

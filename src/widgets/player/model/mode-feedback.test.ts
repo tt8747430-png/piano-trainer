@@ -123,3 +123,13 @@ it('scores a pass by the bars that were played, not the ones before its start', 
     played: { 2: 2 },
   })
 })
+
+it('says to press Play when the practised hand comes in later, and leaves the line empty while it plays', () => {
+  const later = tappedLine('C3@0/lh G4@2')
+  const ready = initialPractice(later, 'wait', 'rh')
+  const playing = practiceReducer(ready, { type: 'play' })
+  expect([ready, playing].map((state) => modeFeedback(later, state))).toEqual([
+    { kind: 'comesIn' },
+    null,
+  ])
+})
