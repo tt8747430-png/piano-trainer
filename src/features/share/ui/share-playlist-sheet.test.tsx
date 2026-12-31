@@ -19,7 +19,8 @@ const CLASS = {
 }
 const PLAYLIST = { playlistKey: 'songs', name: 'Songs', picture: 'piano', paint: 'sky', songs: [] }
 
-it('leaves by Cancel, which keeps nothing, or by Save, which waits for a change and shares', async () => {
+it('leaves on a phone by Cancel, which keeps nothing, or by Save, which waits for a change and shares', async () => {
+  await page.viewport(402, 874)
   await allLocalesReady()
   const share = vi.fn(() => Promise.resolve({ ok: true, value: undefined } as const))
   await render(

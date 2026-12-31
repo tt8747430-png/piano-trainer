@@ -38,7 +38,8 @@ describe('the tools around a lesson', () => {
   it('turns the line into a list and adds a block after it', async () => {
     const saved = await opened()
     if (window.innerWidth < 1024) return
-    await page.getByRole('button', { name: 'Bulleted list' }).click()
+    await page.getByRole('button', { name: /^Text/ }).click()
+    await page.getByRole('menuitemradio', { name: 'Bulleted list' }).click()
     await vi.waitFor(() =>
       expect(saved()).toEqual({
         kind: 'bullets',

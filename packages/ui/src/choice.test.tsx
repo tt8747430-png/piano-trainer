@@ -57,7 +57,7 @@ it('writes under a field which option is off, and why', async () => {
       onChange={() => undefined}
     />,
   )
-  await expect.element(page.getByText('3D: This device can’t draw it')).toBeVisible()
+  await expect.element(page.getByText('3D: this device can’t draw it')).toBeVisible()
 })
 
 it('presses a row’s own button without choosing the row', async () => {

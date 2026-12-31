@@ -78,6 +78,7 @@ it('closes the shown tab onto its neighbour, and never the last one', async () =
 })
 
 it('says why a second layout cannot open where there is no room for it', async () => {
+  await page.viewport(1280, 800)
   await drawn(false)
   await page.getByRole('button', { name: 'More for this tab' }).click()
   const item = page.getByRole('menuitem', { name: /^Open beside/ })

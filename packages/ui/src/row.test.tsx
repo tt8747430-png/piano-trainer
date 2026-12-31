@@ -107,20 +107,22 @@ it.each(['card', 'panel'] as const)(
   async (surface) => {
     await render(
       <Surface value={surface}>
-        <Row as="select" title="Sound" />
-        <Row
-          as="static"
-          title="Level"
-          control={
-            <Picker
-              label="Level"
-              look="quiet"
-              value="a"
-              options={[{ value: 'a', label: 'Easy' }]}
-              onChange={() => {}}
-            />
-          }
-        />
+        <div className="pointer-events-none">
+          <Row as="select" title="Sound" />
+          <Row
+            as="static"
+            title="Level"
+            control={
+              <Picker
+                label="Level"
+                look="quiet"
+                value="a"
+                options={[{ value: 'a', label: 'Easy' }]}
+                onChange={() => {}}
+              />
+            }
+          />
+        </div>
       </Surface>,
     )
     const ends = [

@@ -150,8 +150,8 @@ it('moves the playhead to the bar pressed, though no note is under the finger', 
   await expect.element(bar, { timeout: 10_000 }).toBeInTheDocument()
   const { width, height } = bar.element().getBoundingClientRect()
   await bar.click({ position: { x: width * 0.85, y: height * 0.5 } })
-  const second = performance.beatGroups.findIndex((group) => group.bar === 1)
-  expect(onJump).toHaveBeenCalledExactlyOnceWith(second)
+  const last = performance.beatGroups.findLastIndex((group) => group.bar === 1)
+  expect(onJump).toHaveBeenCalledExactlyOnceWith(last)
 })
 
 it('keeps its lines still from side to side as it follows the music', async () => {

@@ -23,6 +23,7 @@ const singer = { id: 'singer', email: '', name: 'Ana', role: 'learner' } as cons
 const sent = () => Promise.resolve({ ok: true, value: undefined } as const)
 
 async function opened(Page: ComponentType, answers: Partial<AuthGateway>) {
+  await page.viewport(402, 874)
   const root = createRootRoute({
     component: () => (
       <AccountProvider auth={{ ...signedOut, ...answers }} sync={unsynced}>
