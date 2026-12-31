@@ -1306,6 +1306,22 @@
   body:has(> [data-slot='song-print']) {
     background: none;
   }
+  [data-slot='button'],
+  :has(> [data-slot='button']:only-child) {
+    display: none !important;
+  }
+  h1,
+  h2,
+  h3,
+  [data-slot='group-head'] {
+    break-after: avoid;
+  }
+  figure,
+  li,
+  tr,
+  [data-slot='group'] {
+    break-inside: avoid;
+  }
   [data-slot='printed-score'] {
     page: score;
   }

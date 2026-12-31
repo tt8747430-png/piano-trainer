@@ -240,6 +240,7 @@ function LinkFace({
   const link = useRender({
     defaultTagName: 'a',
     render,
+    state: { slot: 'button' },
     props: mergeProps<'a'>(
       {
         className: cn(

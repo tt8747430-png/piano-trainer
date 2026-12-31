@@ -43,76 +43,85 @@ export function YourPractice({
   const step = summary ? nextStep(summary) : null
   const percent = (value: number) => formatPercent(locale, value)
   return (
-    <Group level="section" title={t('practice.title')}>
-      <LearnedRow step={learning} />
-      {at || takes.length > 0 ? (
-        <dl className="flex flex-col line-t rows-line">
-          {day ? (
-            <div className={ROW}>
-              <dt className="font-medium">{t('practice.last')}</dt>
-              <dd className="text-muted-foreground">{day}</dd>
-            </div>
-          ) : null}
-          {waitHands && waitBest !== undefined ? (
-            <div className={ROW}>
-              <dt className="font-medium">{t('practice.wait')}</dt>
-              <dd className="text-muted-foreground tabular-nums">
-                {t('practice.waitBest', {
-                  percent: percent(waitBest),
-                  hands: common(`hands.${waitHands}`),
-                })}
-              </dd>
-            </div>
-          ) : null}
-          {takes.length > 0 ? (
-            <div className={ROW}>
-              <dt className="font-medium">{t('practice.takes')}</dt>
-              <dd className="text-muted-foreground tabular-nums">
-                {t('practice.takeCount', { count: takes.length })}
-              </dd>
-            </div>
-          ) : null}
-          {summary ? (
-            <>
-              <ShareRow label={t('practice.lastTake')} value={summary.last} said={percent} solid />
-              <ShareRow label={t('practice.bestTake')} value={summary.best} said={percent} />
-              <div className="flex flex-col gap-2 px-4 py-3">
-                <dt className="font-medium">{t('practice.bars')}</dt>
-                <dd>
-                  <ol className="flex h-9 items-end gap-0.5">
-                    {summary.bars.map((share, bar) => (
-                      <li
-                        key={bar}
-                        className={
-                          share === null
-                            ? 'h-1 min-w-0 flex-1 bg-muted'
-                            : 'min-w-0 flex-1 bg-muted-foreground'
-                        }
-                        style={
-                          share === null ? undefined : { height: `${Math.max(12, share * 100)}%` }
-                        }
-                      >
-                        <span className="sr-only">
-                          {share === null
-                            ? t('practice.barNone', {
-                                bar: printedBarNumber(performance.bars, bar, pickup),
-                              })
-                            : t('practice.barSaid', {
-                                bar: printedBarNumber(performance.bars, bar, pickup),
-                                percent: percent(Math.round(share * 100)),
-                              })}
-                        </span>
-                      </li>
-                    ))}
-                  </ol>
+    <div className="print:hidden">
+      <Group level="section" title={t('practice.title')}>
+        <LearnedRow step={learning} />
+        {at || takes.length > 0 ? (
+          <dl className="flex flex-col line-t rows-line">
+            {day ? (
+              <div className={ROW}>
+                <dt className="font-medium">{t('practice.last')}</dt>
+                <dd className="text-muted-foreground">{day}</dd>
+              </div>
+            ) : null}
+            {waitHands && waitBest !== undefined ? (
+              <div className={ROW}>
+                <dt className="font-medium">{t('practice.wait')}</dt>
+                <dd className="text-muted-foreground tabular-nums">
+                  {t('practice.waitBest', {
+                    percent: percent(waitBest),
+                    hands: common(`hands.${waitHands}`),
+                  })}
                 </dd>
               </div>
-            </>
-          ) : null}
-        </dl>
-      ) : null}
-      {step ? <StepLink piece={piece} step={step} bars={performance.bars} pickup={pickup} /> : null}
-    </Group>
+            ) : null}
+            {takes.length > 0 ? (
+              <div className={ROW}>
+                <dt className="font-medium">{t('practice.takes')}</dt>
+                <dd className="text-muted-foreground tabular-nums">
+                  {t('practice.takeCount', { count: takes.length })}
+                </dd>
+              </div>
+            ) : null}
+            {summary ? (
+              <>
+                <ShareRow
+                  label={t('practice.lastTake')}
+                  value={summary.last}
+                  said={percent}
+                  solid
+                />
+                <ShareRow label={t('practice.bestTake')} value={summary.best} said={percent} />
+                <div className="flex flex-col gap-2 px-4 py-3">
+                  <dt className="font-medium">{t('practice.bars')}</dt>
+                  <dd>
+                    <ol className="flex h-9 items-end gap-0.5">
+                      {summary.bars.map((share, bar) => (
+                        <li
+                          key={bar}
+                          className={
+                            share === null
+                              ? 'h-1 min-w-0 flex-1 bg-muted'
+                              : 'min-w-0 flex-1 bg-muted-foreground'
+                          }
+                          style={
+                            share === null ? undefined : { height: `${Math.max(12, share * 100)}%` }
+                          }
+                        >
+                          <span className="sr-only">
+                            {share === null
+                              ? t('practice.barNone', {
+                                  bar: printedBarNumber(performance.bars, bar, pickup),
+                                })
+                              : t('practice.barSaid', {
+                                  bar: printedBarNumber(performance.bars, bar, pickup),
+                                  percent: percent(Math.round(share * 100)),
+                                })}
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
+                  </dd>
+                </div>
+              </>
+            ) : null}
+          </dl>
+        ) : null}
+        {step ? (
+          <StepLink piece={piece} step={step} bars={performance.bars} pickup={pickup} />
+        ) : null}
+      </Group>
+    </div>
   )
 }
 
