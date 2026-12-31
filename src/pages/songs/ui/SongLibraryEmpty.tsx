@@ -41,7 +41,11 @@ export function SongLibraryEmpty({
         )}
         action={
           page.may('moveIn') ? (
-            <Button onClick={() => page.open({ kind: 'add-songs', to: place })} size="large">
+            <Button
+              tone="outline"
+              onClick={() => page.open({ kind: 'add-songs', to: place })}
+              size="large"
+            >
               {t('playlist.addSongs')}
             </Button>
           ) : undefined
