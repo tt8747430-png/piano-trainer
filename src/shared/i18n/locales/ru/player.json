@@ -2,7 +2,7 @@
   "setup": "Параметры",
   "run": {
     "chord": "Аккорд {{at}} из {{of}}",
-    "keyNamed": "{{name}} · {{at}} из {{of}}",
+    "keyNamed": "{{name}} · {{at}} из {{of}}",
     "key": "Тональность {{at}} из {{of}}",
     "transport": "Параметры, игра и темп",
     "tempo": "Темп",
