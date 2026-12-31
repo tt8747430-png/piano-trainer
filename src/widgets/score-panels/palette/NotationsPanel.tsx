@@ -1,6 +1,7 @@
 import { GroupsHeaded } from '@piano/ui/music'
 import { Tabs } from '@base-ui/react/tabs'
 import { Keyboard, PanelRightClose, X } from 'lucide-react'
+import { NOTATIONS_PANEL } from '@/entities/views'
 import {
   type SheetField,
   useScoreEditorContext,
@@ -125,7 +126,7 @@ export function NotationsPanel({
   const category = isNotationCategory(saved) ? saved : 'clef'
   const waits = useCategoryWait(category)
   const title = t(`palette.category.${category}`)
-  const { hidden, setHidden, strip, hider } = usePanelHidden('notations')
+  const { hidden, setHidden, strip, hider } = usePanelHidden(NOTATIONS_PANEL.panel)
   if (hidden)
     return (
       <HiddenPanel
@@ -138,12 +139,9 @@ export function NotationsPanel({
     )
   const edge = (
     <PanelEdge
-      panel="notations"
+      {...NOTATIONS_PANEL}
       side="left"
       label={t('common:resize.width')}
-      start={320}
-      least={264}
-      most={480}
       folded={!open}
       onFold={(folded) => onOpen(!folded)}
     />

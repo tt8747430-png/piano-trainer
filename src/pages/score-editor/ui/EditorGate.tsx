@@ -1,3 +1,4 @@
+import { useRouter } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SCORE_SCREEN } from '@/widgets/player'
@@ -16,4 +17,9 @@ export function EditorGate({ children }: { children: ReactNode }) {
       </main>
     </div>
   )
+}
+
+export function EditorLoading() {
+  const { defaultPendingComponent: Shape } = useRouter().options
+  return Shape ? <Shape /> : null
 }

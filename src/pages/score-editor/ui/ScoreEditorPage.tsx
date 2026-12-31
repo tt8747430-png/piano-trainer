@@ -27,7 +27,7 @@ import { OPEN_PUBLISH } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { StatusMessage, Button } from '@piano/ui'
 import { ScoreEditor } from './ScoreEditor'
-import { EditorGate } from './EditorGate'
+import { EditorGate, EditorLoading } from './EditorGate'
 
 function Editing({ id }: { id: string }) {
   const { t } = useTranslation('common')
@@ -78,12 +78,7 @@ function EditingOriginal({ piece }: { piece: ChartPiece }) {
     const opened = load.value
     return originalTarget(piece, musicOf(opened), (music) => save(draftWithMusic(opened, music)))
   }, [load, piece, save])
-  if (load.state === 'loading')
-    return (
-      <EditorGate>
-        <StatusMessage kind="loading" />
-      </EditorGate>
-    )
+  if (load.state === 'loading') return <EditorLoading />
   if (load.state === 'failed' || !target)
     return (
       <EditorGate>
@@ -106,12 +101,7 @@ function EditingOriginal({ piece }: { piece: ChartPiece }) {
 function CollectionSongEditor({ id }: { id: string }) {
   const { t } = useTranslation(['editor', 'common'])
   const { load, retry } = useCollectionSongDraft(id)
-  if (load.state === 'loading')
-    return (
-      <EditorGate>
-        <StatusMessage kind="loading" />
-      </EditorGate>
-    )
+  if (load.state === 'loading') return <EditorLoading />
   if (load.state === 'failed')
     return (
       <EditorGate>
@@ -140,12 +130,7 @@ export function ScoreEditorPage() {
   const { ver } = useSearch({ from: '/full-screen/edit/$pieceId' })
   const { account, ready } = useAccount()
   const songs = useSongsRepository()
-  if (!ready)
-    return (
-      <EditorGate>
-        <StatusMessage kind="loading" />
-      </EditorGate>
-    )
+  if (!ready) return <EditorLoading />
   if (editsContent(account)) {
     const entry = entryById(pieceId)
     if (entry && isPiece(entry) && !isDegreePiece(entry))

@@ -36,3 +36,16 @@ export const withHidden = (
 ]
 
 export const NOTES_PANEL = { panel: 'notes', start: 288, least: 240, most: 440 } as const
+export const NOTATIONS_PANEL = { panel: 'notations', start: 320, least: 264, most: 480 } as const
+
+export const notationsStartOpen = ({
+  roomy,
+  twoPanels,
+  panel,
+  hidden,
+}: {
+  readonly roomy: boolean
+  readonly twoPanels: boolean
+  readonly panel: unknown
+  readonly hidden: readonly string[]
+}): boolean => (roomy || (twoPanels && !panel)) && !hidden.includes('notation-signs')

@@ -1,7 +1,7 @@
 import { useRouter, useSearch } from '@tanstack/react-router'
 import { use, useState } from 'react'
 import { useStore } from 'zustand'
-import { selectPropertiesPlace } from '@/entities/views'
+import { notationsStartOpen, selectPropertiesPlace } from '@/entities/views'
 import type { EditorPanel, EditSearch } from '@/features/edit-score'
 import { useSetSearch } from '@/shared/lib'
 import { PanelMemoryContext } from '@piano/ui'
@@ -15,7 +15,7 @@ export function useOpenPanels() {
   const setSearch = useSetSearch<EditSearch>()
   const { hidden, hide } = use(PanelMemoryContext)
   const [notations, setNotations] = useState(
-    (roomy || (twoPanels && !panel)) && !hidden.includes('notation-signs'),
+    notationsStartOpen({ roomy, twoPanels, panel, hidden }),
   )
   const { views } = useRouter().options.context
   const place = useStore(views, selectPropertiesPlace)

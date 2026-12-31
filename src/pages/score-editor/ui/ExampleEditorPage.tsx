@@ -17,7 +17,7 @@ import {
   type ExampleRefusal,
   type NotesBlock,
 } from '../model/example-music'
-import { EditorGate } from './EditorGate'
+import { EditorGate, EditorLoading } from './EditorGate'
 import { ExampleBar } from './ExampleBar'
 import { ScoreEditor } from './ScoreEditor'
 
@@ -26,12 +26,7 @@ export function ExampleEditorPage() {
   const { account, ready } = useAccount()
   const { lessonId } = useParams({ from: '/full-screen/lessons/$lessonId/example' })
   const { n, course } = useSearch({ from: '/full-screen/lessons/$lessonId/example' })
-  if (!ready)
-    return (
-      <EditorGate>
-        <StatusMessage kind="loading" />
-      </EditorGate>
-    )
+  if (!ready) return <EditorLoading />
   if (!editsContent(account))
     return (
       <EditorGate>

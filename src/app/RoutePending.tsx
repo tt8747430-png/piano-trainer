@@ -1,8 +1,16 @@
 import { useRouterState } from '@tanstack/react-router'
+import { use } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, LAPTOP, TABLET, useMediaQuery, useStatusBar } from '@piano/ui/lib'
-import { Group, RAIL_PANEL, Skeleton, usePanelHidden, usePanelRoom } from '@piano/ui'
-import { NOTES_PANEL } from '@/entities/views'
+import { cn, LAPTOP, ROOMY, TABLET, TWO_PANELS, useMediaQuery, useStatusBar } from '@piano/ui/lib'
+import {
+  Group,
+  PanelMemoryContext,
+  RAIL_PANEL,
+  Skeleton,
+  usePanelHidden,
+  usePanelRoom,
+} from '@piano/ui'
+import { NOTATIONS_PANEL, notationsStartOpen, NOTES_PANEL } from '@/entities/views'
 import { useDrawnPiano } from '@/features/playback'
 import { drillsOf } from '@/features/trainer'
 
@@ -182,7 +190,7 @@ function PlayerShape({ sheet }: { sheet: boolean }) {
       data-slot="route-pending"
       role="status"
       aria-label={t('loading')}
-      className="shown-late flex min-h-0 flex-1 flex-col"
+      className="flex min-h-0 flex-1 flex-col"
     >
       <div className="h-[calc(4rem+env(safe-area-inset-top))] shrink-0 bg-inverse lg:h-16" />
       {editing ? <div className="h-14 shrink-0 line-b" /> : null}
@@ -237,8 +245,24 @@ function RailShape({ rail, opens }: { rail: string; opens: boolean }) {
 }
 
 function NotationsShape() {
-  const { hidden } = usePanelHidden('notations')
-  return <div className={cn('shrink-0 line-s max-lg:hidden', hidden ? 'w-8' : 'w-rail')} />
+  const { hidden } = usePanelHidden(NOTATIONS_PANEL.panel)
+  const width = usePanelRoom(NOTATIONS_PANEL)
+  const memory = use(PanelMemoryContext)
+  const panel = useRouterState({
+    select: ({ location }) => ('panel' in location.search ? location.search.panel : undefined),
+  })
+  const open = notationsStartOpen({
+    roomy: useMediaQuery(ROOMY),
+    twoPanels: useMediaQuery(TWO_PANELS),
+    panel,
+    hidden: memory.hidden,
+  })
+  return (
+    <>
+      {open && !hidden ? <div className="shrink-0 line-s max-lg:hidden" style={{ width }} /> : null}
+      <div className={cn('shrink-0 line-s max-lg:hidden', hidden ? 'w-8' : 'w-rail')} />
+    </>
+  )
 }
 
 function NotesShape() {
