@@ -75,7 +75,7 @@ export function PieceView({ piece }: { piece: Piece }) {
                 <p
                   {...SLOT_HOOK.on('printed-title')}
                   aria-hidden
-                  className="min-w-0 text-3xl/tight font-semibold tracking-title text-balance wrap-break-word hyphens-long-words large-text:text-[7.5vw]/tight"
+                  className="min-w-0 text-3xl/tight font-semibold tracking-title text-balance wrap-break-word hyphens-long-words large-text:text-[min(var(--text-2xl),10vw)]/tight"
                 >
                   {unbroken(entryTitles(piece, locale).primary)}
                 </p>

@@ -202,7 +202,7 @@ export function RowFace({
           <span
             data-slot="row-value"
             className={cn(
-              'ms-auto -me-3 line-clamp-2 pe-3 text-end text-muted-foreground tabular-nums large-text:order-last large-text:basis-full large-text:text-start',
+              'ms-auto -me-3 line-clamp-2 pe-3 text-end text-muted-foreground tabular-nums large-text:order-last large-text:mx-0 large-text:line-clamp-none large-text:basis-full large-text:pe-0 large-text:text-start',
               LONG_WORD.test(value) ? 'min-w-0 hyphens-long-words wrap-anywhere' : 'min-w-min',
             )}
           >
