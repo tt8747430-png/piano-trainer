@@ -45,9 +45,22 @@ it.each([
 })
 
 it.each([
-  ['3', { count: 3, inPlaceOf: undefined }],
+  ['3', { count: 3 }],
   ['5 : 4', { count: 5, inPlaceOf: 4 }],
+  ['11/8', { count: 11, inPlaceOf: 8 }],
+  ['11 8', { count: 11, inPlaceOf: 8 }],
+  ['12', { count: 12 }],
+  ['10e', { count: 10, unit: 8 }],
+  ['11:8e', { count: 11, inPlaceOf: 8, unit: 8 }],
+  ['14:8 X', { count: 14, inPlaceOf: 8, unit: 16 }],
+  ['3:2-w', { count: 3, inPlaceOf: 2, unit: 1 }],
+  ['10 8 3', { count: 10, inPlaceOf: 8, unit: 32 }],
+  ['5:4q.', { count: 5, inPlaceOf: 4, unit: 4, dotted: true }],
+  ['5:4-6.', { count: 5, inPlaceOf: 4, unit: 4, dotted: true }],
   ['1', null],
+  ['5:', null],
+  ['5:4z', null],
+  ['5:4.', null],
 ])('reads the tuplet %s', (text, read) => {
   expect(typedTuplet(text)).toEqual(read)
 })

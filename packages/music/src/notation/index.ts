@@ -51,6 +51,7 @@ export {
   finestValue,
   isTupletRatio,
   isUsualTuplet,
+  needsRatio,
   NOTE_VALUES,
   ratioWindow,
   ticksOf,

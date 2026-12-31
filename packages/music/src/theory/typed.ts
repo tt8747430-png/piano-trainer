@@ -60,6 +60,11 @@ function typedUnit(unit: string, dot: string | undefined): TempoUnit | null {
   return isTempoUnit(code) ? code : null
 }
 
+const LONE_UNIT = new RegExp(`^(?:${UNIT})$`, 'iu')
+
+export const parseTypedUnit = (typed: string): TempoUnit | null =>
+  LONE_UNIT.test(typed) ? typedUnit(typed, undefined) : null
+
 interface TypedTempo {
   readonly mark: number | null
   readonly to: number | null

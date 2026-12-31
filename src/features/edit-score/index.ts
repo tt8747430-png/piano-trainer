@@ -51,7 +51,8 @@ export { tempoChangeAt } from './model/bar-changes'
 export { createEditorStore, type EditorStore } from './model/store'
 export { stillEditor } from './model/still-editor'
 export { overdubVoice, takeParts, type TakeInto } from './model/take-edits'
-export { takesTuplet, tupletChosen, TUPLET_WORDS, valueOf, DOT_COUNTS } from './model/values'
+export { tupletChosen, tupletWord, valueOf, DOT_COUNTS } from './model/values'
+export { tupletRefusal } from './model/typed-tuplet'
 export {
   chosenNotes,
   chosenTick,

@@ -280,7 +280,7 @@
     "ornaments": "tr, tr#, nonarp, gliss",
     "techniques": "ped, *, ^, legato",
     "figures": "6 · 6,4 · #6 · b7",
-    "tuplet": "3, 5:3, 7:6",
+    "tuplet": "3 · 10:8 · 5:4e",
     "tempo": "q=72-80, (q=60), rit., q=q.",
     "key": "Eb · f# · 2#M · 3bm",
     "time": "3/4 · 2+3/8 · [2+2+3]/8 · 4/4,0.5"
@@ -300,7 +300,10 @@
     "time": "Ввести размер",
     "section": "Слова раздела",
     "notKnown": "Не распознано",
-    "fewNotes": "Дальше не хватает нот для всех этих оттенков."
+    "fewNotes": "Дальше не хватает нот для всех этих оттенков.",
+    "tupletUneven": "Редактор не может точно разделить время на столько нот.",
+    "tupletPastBar": "Эта группа длиннее, чем остаток такта.",
+    "tupletDotted": "Здесь группу нельзя считать нотами с точкой."
   },
   "scoreMenu": {
     "dynamics": "Динамика",
@@ -1158,7 +1161,8 @@
       "sextuplet": "секстоли",
       "septuplet": "септоли",
       "octuplet": "октоли",
-      "nonuplet": "ноноли"
+      "nonuplet": "ноноли",
+      "counted": "группе из {{num}}"
     }
   },
   "values": {
@@ -1376,7 +1380,8 @@
     "sextuplet": "Секстоль",
     "septuplet": "Септоль",
     "octuplet": "Октоль",
-    "nonuplet": "Ноноль"
+    "nonuplet": "Ноноль",
+    "counted": "Группа из {{num}}"
   },
   "rest": "Паузы",
   "toolbox": {

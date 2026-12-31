@@ -3,6 +3,7 @@ import {
   isTupletRatio,
   NOTE_VALUES,
   ticksOf,
+  TUPLET_COUNTS,
   tupletOf,
   type Duration,
   type NoteValue,
@@ -69,21 +70,25 @@ export function cycledDots(chosen: ChosenValue, meter: Meter): ChosenValue {
   return now === undefined ? chosen : toggledDot(chosen, meter, now)
 }
 
+interface AskedTuplet {
+  readonly num: number
+  readonly numbase?: number
+  readonly value?: NoteValue
+}
+
 export function toggledTuplet(
   chosen: ChosenValue,
-  num: TupletCount,
+  { num, numbase, value = chosen.value }: AskedTuplet,
   meter: Meter,
-  numbase?: number,
 ): ChosenValue {
   const tuplet = tupletChosen(num, meter, numbase)
   if (
+    value === chosen.value &&
     chosen.tuplet?.num === num &&
     (numbase === undefined || tuplet?.numbase === chosen.tuplet.numbase)
   )
-    return { value: chosen.value, dots: 0 }
-  return tuplet && takesTuplet(chosen.value, num, meter, numbase)
-    ? { value: chosen.value, dots: 0, tuplet }
-    : chosen
+    return { value, dots: 0 }
+  return tuplet && takesTuplet(value, num, meter, numbase) ? { value, dots: 0, tuplet } : chosen
 }
 
 const USUAL_FIRST = [3, 5, 6, 7, 9, 2, 4, 8] as const
@@ -131,3 +136,8 @@ export const TUPLET_WORDS = {
   8: 'octuplet',
   9: 'nonuplet',
 } as const satisfies Readonly<Record<TupletCount, string>>
+
+export const tupletWord = (num: number) => {
+  const named = TUPLET_COUNTS.find((count) => count === num)
+  return named === undefined ? 'counted' : TUPLET_WORDS[named]
+}

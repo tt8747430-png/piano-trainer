@@ -641,6 +641,7 @@ export {
   parseTempoEquation,
   parseTypedKey,
   parseTypedTempo,
+  parseTypedUnit,
   tempoEquationSaid,
   typedTempoSaid,
   openTimeSaid,

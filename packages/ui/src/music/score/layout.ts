@@ -1,5 +1,5 @@
 import type { CurveSide, Midi, Tick } from '@piano/music'
-import type { BarMarkKind, SingleStaff, StaffId, TupletCount } from '@piano/music/notation'
+import type { BarMarkKind, SingleStaff, StaffId } from '@piano/music/notation'
 
 export interface ScoreLayout {
   readonly width: number
@@ -31,7 +31,7 @@ export interface Tupleted extends Extent {
   readonly staff: StaffId
   readonly from: Tick
   readonly last: Tick
-  readonly num: TupletCount
+  readonly num: number
 }
 
 export interface Extent {

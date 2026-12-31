@@ -5,7 +5,7 @@ export const NOTE_VALUES: readonly NoteValue[] = [0.5, 1, 2, 4, 8, 16, 32, 64, 1
 
 export const TUPLET_COUNTS = [2, 3, 4, 5, 6, 7, 8, 9] as const
 export type TupletCount = (typeof TUPLET_COUNTS)[number]
-const TUPLET_BASES = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const
+const MOST_IN_TUPLET = 128
 
 const DOTTED = [8, 12, 14, 15, 15.5] as const
 
@@ -25,12 +25,15 @@ export function tupletOf(num: number, meter: Meter): Tuplet | null {
 }
 
 export const isTupletRatio = (num: number, numbase: number): boolean =>
-  TUPLET_COUNTS.some((count) => count === num) &&
-  TUPLET_BASES.some((base) => base === numbase) &&
+  [num, numbase].every((n) => Number.isInteger(n) && n >= 1 && n <= MOST_IN_TUPLET) &&
+  num > 1 &&
   !isPowerOfTwo(num / numbase)
 
 export const isUsualTuplet = (tuplet: Tuplet, meter: Meter): boolean =>
   tupletOf(tuplet.num, meter)?.numbase === tuplet.numbase
+
+export const needsRatio = (tuplet: Tuplet, meter: Meter): boolean =>
+  !TUPLET_COUNTS.some((count) => count === tuplet.num) || !isUsualTuplet(tuplet, meter)
 
 export function ratioWindow(
   ratio: TupletRatio,

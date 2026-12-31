@@ -16,13 +16,15 @@ import {
   JAZZ_MARKS,
   intervalBetween,
   parseNoteName,
+  parseTypedUnit,
   qualifiedInterval,
+  unitLength,
   type Articulation,
   type Clef,
   type OctaveLine,
   type Quality,
 } from '@piano/music'
-import { TUPLET_COUNTS } from '@piano/music/notation'
+import { NOTE_VALUES } from '@piano/music/notation'
 import {
   HOLD_CODES,
   ornamentCode,
@@ -111,12 +113,27 @@ export function typedInterval(text: string): EditorAction | null {
   }
 }
 
-const TUPLET = /^([2-9])(?::([1-9]))?$/
+const TUPLET =
+  /^(?<num>\d+)(?:\s*[:/]\s*(?<over>\d+)|\s+(?<beside>\d+))?(?:(?:\s*-\s*|\s+)(?<digit>[1-9])|(?:\s*-\s*|\s*)(?<letter>[a-z]))?(?<dot>\.)?$/i
+
+const noteOfUnit = (letter: string) => {
+  const unit = parseTypedUnit(letter)
+  return unit === null ? undefined : NOTE_VALUES.find((value) => value * unitLength(unit) === 1)
+}
+
 export function typedTuplet(text: string) {
-  const [, num, numbase] = TUPLET.exec(packed(text)) ?? []
-  const count = TUPLET_COUNTS.find((each) => String(each) === num)
-  if (count === undefined) return null
-  return { count, inPlaceOf: numbase === undefined ? undefined : Number(numbase) }
+  const { num, over, beside, digit, letter, dot } = TUPLET.exec(text.trim())?.groups ?? {}
+  const count = Number(num)
+  if (num === undefined || count < 2) return null
+  const unit = digit ? NOTE_VALUES.at(-Number(digit)) : letter ? noteOfUnit(letter) : undefined
+  if (unit === undefined && (letter || dot)) return null
+  const inPlaceOf = over ?? beside
+  return {
+    count,
+    inPlaceOf: inPlaceOf === undefined ? undefined : Number(inPlaceOf),
+    unit,
+    dotted: dot ? true : undefined,
+  }
 }
 
 const MOVE = /^([+-]?)(\d+(?:\.\d+)?)(?:\/(\d+))?$/

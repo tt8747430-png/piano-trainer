@@ -81,7 +81,7 @@ import type { Line } from './lines'
 import type { MarkChoice, TextFlag } from './marks'
 import type { MarkEnd, MarkRef, MoveScope } from './mark-edits'
 import type { TransposeApplies } from './settings'
-import type { CharacterFlag, StaffId, TupletCount, TextStyles } from '@piano/music/notation'
+import type { CharacterFlag, NoteValue, StaffId, TextStyles } from '@piano/music/notation'
 import type { ChosenValue, Dots } from './values'
 import type { TimeChoice } from './meters'
 import { DEFAULT_GRID } from './grid'
@@ -221,7 +221,12 @@ export type EditorAction =
   | { readonly type: 'value'; readonly value: ChosenValue['value']; readonly retime?: boolean }
   | { readonly type: 'dot'; readonly dots?: Dots }
   | { readonly type: 'cycleDots' }
-  | { readonly type: 'tuplet'; readonly num: TupletCount; readonly numbase?: number }
+  | {
+      readonly type: 'tuplet'
+      readonly num: number
+      readonly numbase?: number
+      readonly value?: NoteValue
+    }
   | { readonly type: 'numeral' }
   | { readonly type: 'nashville' }
   | {

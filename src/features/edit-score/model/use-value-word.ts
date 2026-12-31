@@ -1,16 +1,8 @@
-import { isOneOf } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
-import {
-  isUsualTuplet,
-  TUPLET_COUNTS,
-  type Duration,
-  type TupletCount,
-} from '@piano/music/notation'
+import { isUsualTuplet, type Duration } from '@piano/music/notation'
 import { useEditorState } from './editor-context'
-import { TUPLET_WORDS } from './values'
+import { tupletWord } from './values'
 import { VALUE_WORDS } from './value-words'
-
-const isTupletCount = isOneOf<TupletCount>(TUPLET_COUNTS)
 
 export function useValueWord(): (duration: Duration) => string {
   const { t } = useTranslation('editor')
@@ -27,8 +19,11 @@ export function useValueWord(): (duration: Duration) => string {
             : dots === 4
               ? t('caret.quadrupleDotted', { value: word })
               : word
-    if (!tuplet || !isTupletCount(tuplet.num)) return dotted
-    const named = { value: dotted, tuplet: t(`caret.tuplets.${TUPLET_WORDS[tuplet.num]}`) }
+    if (!tuplet) return dotted
+    const named = {
+      value: dotted,
+      tuplet: t(`caret.tuplets.${tupletWord(tuplet.num)}`, { num: tuplet.num }),
+    }
     return isUsualTuplet(tuplet, meter)
       ? t('caret.tuplet', named)
       : t('caret.ratioTuplet', { ...named, num: tuplet.num, numbase: tuplet.numbase })

@@ -1,7 +1,7 @@
 import type { PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { staffLayer } from '@/entities/piece'
-import { TUPLET_WORDS } from '@/features/edit-score'
+import { tupletWord } from '@/features/edit-score'
 import type { Tick } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import type { ScoreLayout } from '@piano/ui/score'
@@ -57,7 +57,7 @@ export function Tuplets({
       <ScoreTarget
         key={`${group.staff} ${group.from}`}
         name={t('printed.markAt', {
-          mark: t(`tuplets.${TUPLET_WORDS[group.num]}`),
+          mark: t(`tuplets.${tupletWord(group.num)}`, { num: group.num }),
           bar: barNumberAt(system, system.start + group.from),
         })}
         box={around(group, REACH)}

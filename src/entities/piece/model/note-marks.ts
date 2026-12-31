@@ -177,7 +177,7 @@ const readVelocity = (text: string): number | null =>
   /^\d{1,3}$/.test(text) && isNoteVelocity(Number(text)) ? Number(text) : null
 const OFFSET = 'off:'
 const RATIO = 'ratio:'
-const RATIO_PARTS = /^([2-9]):([1-9]):(0\.5|1|2|4|8|16|32|64)$/
+const RATIO_PARTS = /^(\d{1,3}):(\d{1,3}):(0\.5|1|2|4|8|16|32|64|128)$/
 
 function readRatio(text: string): TupletRatio | null {
   const [, num, numbase, unit] = RATIO_PARTS.exec(text) ?? []

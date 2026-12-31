@@ -1,6 +1,5 @@
 import { NOTE_VOICES, SIDE_PEDALS, type SidePedal } from '@piano/music'
 import { isStaffId, type ScoreVoice, type StaffId } from './types'
-import { TUPLET_COUNTS, type TupletCount } from './values'
 
 export const layerNumber = (voice: ScoreVoice, index: number): number => voice.voice ?? index + 1
 
@@ -84,11 +83,11 @@ export const tupletId = (staff: StaffId, tick: number, layer: number, num: numbe
   `${TUPLET_PREFIX}-${staff}-${layer}-${tick}-${num}`
 export const tupletOfId = (
   id: string,
-): { readonly staff: StaffId; readonly tick: number; readonly num: TupletCount } | null => {
+): { readonly staff: StaffId; readonly tick: number; readonly num: number } | null => {
   const [prefix, staff, , tick, count] = id.split('-')
-  const num = TUPLET_COUNTS.find((each) => each === Number(count))
+  const num = Number(count)
   const from = Number(tick)
-  if (prefix !== TUPLET_PREFIX || !isStaffId(staff) || num === undefined || Number.isNaN(from))
+  if (prefix !== TUPLET_PREFIX || !isStaffId(staff) || !Number.isInteger(num) || Number.isNaN(from))
     return null
   return { staff, tick: from, num }
 }

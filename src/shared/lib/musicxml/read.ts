@@ -112,8 +112,8 @@ import {
 import {
   CHARACTER_FLAGS,
   characterStyleWith,
-  isTupletRatio,
-  isUsualTuplet,
+  needsRatio,
+  ratioWindow,
   NOTE_VALUES,
   paragraphLook,
   PARAGRAPH_STYLE_IDS,
@@ -2041,8 +2041,8 @@ function ratioOf(note: XmlElement, meter: Meter): TupletRatio | undefined {
   const wholes = typeWholes.get(type)
   const unit = wholes === undefined ? undefined : NOTE_VALUES.find((value) => value * wholes === 1)
   if (num === undefined || numbase === undefined || unit === undefined) return undefined
-  if (!isTupletRatio(num, numbase) || isUsualTuplet({ num, numbase }, meter)) return undefined
-  return { num, numbase, unit }
+  const ratio = { num, numbase, unit }
+  return ratioWindow(ratio, meter) && needsRatio(ratio, meter) ? ratio : undefined
 }
 
 const MICROTONE_OF_SMUFL: ReadonlyMap<string, Microtone> = new Map(

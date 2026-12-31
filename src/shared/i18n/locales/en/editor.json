@@ -280,7 +280,7 @@
     "ornaments": "tr, tr#, nonarp, gliss",
     "techniques": "ped, *, ^, legato",
     "figures": "6 · 6,4 · #6 · b7",
-    "tuplet": "3, 5:3, 7:6",
+    "tuplet": "3 · 10:8 · 5:4e",
     "tempo": "q=72-80, (q=60), rit., q=q.",
     "key": "Eb · f# · 2#M · 3bm",
     "time": "3/4 · 2+3/8 · [2+2+3]/8 · 4/4,0.5"
@@ -300,7 +300,10 @@
     "time": "Type a time signature",
     "section": "Section words",
     "notKnown": "Not recognised",
-    "fewNotes": "Not enough notes follow for all of these dynamics."
+    "fewNotes": "Not enough notes follow for all of these dynamics.",
+    "tupletUneven": "The editor can’t divide the time exactly by this number.",
+    "tupletPastBar": "This tuplet is longer than the rest of the bar.",
+    "tupletDotted": "A tuplet can’t be counted in dotted notes here."
   },
   "scoreMenu": {
     "dynamics": "Dynamics",
@@ -1150,7 +1153,8 @@
       "sextuplet": "sextuplet",
       "septuplet": "septuplet",
       "octuplet": "octuplet",
-      "nonuplet": "nonuplet"
+      "nonuplet": "nonuplet",
+      "counted": "{{num}}-tuplet"
     }
   },
   "values": {
@@ -1368,7 +1372,8 @@
     "sextuplet": "Sextuplet",
     "septuplet": "Septuplet",
     "octuplet": "Octuplet",
-    "nonuplet": "Nonuplet"
+    "nonuplet": "Nonuplet",
+    "counted": "{{num}}-tuplet"
   },
   "rest": "Rests",
   "toolbox": {

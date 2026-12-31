@@ -1,5 +1,5 @@
 import { voiceOf, type Tick } from '@piano/music'
-import { isUsualTuplet, ratioWindow, type Tuplet } from '@piano/music/notation'
+import { needsRatio, ratioWindow, type Tuplet } from '@piano/music/notation'
 import { type Draft, type DraftNote, type NoteLayer } from '@/entities/piece'
 import { withNoteMark } from './note-marks'
 import { notesOf, withNotes } from './notes'
@@ -37,7 +37,7 @@ export function withRatio(
   const kept = notesOf(draft, layer).map((n) =>
     taken.has(n.startTick) && n.marks?.ratio ? withNoteMark(n, 'ratio', null) : n,
   )
-  if (!tuplet || isUsualTuplet(tuplet, draft.meter)) return withNotes(draft, layer, kept)
+  if (!tuplet || !needsRatio(tuplet, draft.meter)) return withNotes(draft, layer, kept)
   const ratio = { num: tuplet.num, numbase: tuplet.numbase, unit: value.value }
   const marked = [...taken]
     .sort((a, b) => a - b)

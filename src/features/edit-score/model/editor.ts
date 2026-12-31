@@ -950,7 +950,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       const value =
         action.type === 'dot'
           ? toggledDot(shown, draft.meter, action.dots ?? state.dotting)
-          : toggledTuplet(shown, action.num, draft.meter, action.numbase)
+          : toggledTuplet(shown, action, draft.meter)
       return value === shown ? state : valueChosen(state, value)
     }
     case 'moveScope':

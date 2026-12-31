@@ -80,6 +80,7 @@ import {
   respelledAccidentals,
   isSingleStaff,
   isUsualTuplet,
+  needsRatio,
   layerNumber,
   NOTE_VALUES,
   ticksOf,
@@ -1194,7 +1195,7 @@ class PartWriter {
     const normalOf = (index: number) => {
       const ratio = events[index]?.duration.tuplet
       const group = tuplets.find((each) => each.includes(index))
-      if (!ratio || !group || isUsualTuplet(ratio, this.score.meter)) return undefined
+      if (!ratio || !group || !needsRatio(ratio, this.score.meter)) return undefined
       const whole = group.reduce(
         (sum, at) => sum + (events[at] ? ticksOf(events[at].duration, this.score.meter) : 0),
         0,

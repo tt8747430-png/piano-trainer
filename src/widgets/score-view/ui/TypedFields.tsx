@@ -26,8 +26,8 @@ import {
 } from '@piano/music'
 import {
   shownValue,
-  takesTuplet,
   tupletChosen,
+  tupletRefusal,
   holdsCode,
   octaveCode,
   ornamentsCode,
@@ -265,17 +265,25 @@ export function TupletField({ anchor }: { anchor: HTMLElement | null }) {
     const tuplet = shownValue(state)?.tuplet
     return tuplet ? `${tuplet.num}:${tuplet.numbase}` : ''
   })
-  const write = (text: string) => {
+  const write = (text: string): boolean | Refusal => {
     const typed = typedTuplet(text)
     if (!typed) return false
-    const { count, inPlaceOf } = typed
+    if (typed.dotted) return 'tupletDotted'
+    const { count: num, inPlaceOf: numbase, unit } = typed
     const state = store.getState()
     const chosen = shownValue(state) ?? state.value
-    const meter = state.draft.meter
-    const tuplet = tupletChosen(count, meter, inPlaceOf)
-    if (!tuplet || !takesTuplet(chosen.value, count, meter, tuplet.numbase)) return false
-    if (chosen.tuplet?.num === tuplet.num && chosen.tuplet.numbase === tuplet.numbase) return true
-    actions.dispatch({ type: 'tuplet', num: count, numbase: tuplet.numbase })
+    const value = unit ?? chosen.value
+    const tuplet = tupletChosen(num, state.draft.meter, numbase)
+    if (
+      tuplet &&
+      chosen.value === value &&
+      chosen.tuplet?.num === num &&
+      chosen.tuplet.numbase === tuplet.numbase
+    )
+      return true
+    const refused = tupletRefusal(state, { num, numbase, value })
+    if (refused || !tuplet) return refused ?? false
+    actions.dispatch({ type: 'tuplet', num, numbase: tuplet.numbase, value })
     return true
   }
   return <TypedField anchor={anchor} kind="tuplet" shown={shown} write={write} />
