@@ -37,7 +37,6 @@ export function FrameGrip({
   edges,
   side,
   style,
-  className,
   onMove,
   children,
 }: {
@@ -46,7 +45,6 @@ export function FrameGrip({
   edges?: Readonly<Record<FrameEdge, string>>
   side: number
   style: CSSProperties
-  className?: string
   onMove: (move: FrameMove, height: number) => void
   children?: ReactNode
 }) {
@@ -104,7 +102,7 @@ export function FrameGrip({
     <div
       data-slot="frame-grip"
       data-frame={id}
-      className={cn('absolute print:hidden', className)}
+      className="absolute print:hidden"
       style={{ ...style, ...boxWhile(moving) }}
     >
       <button

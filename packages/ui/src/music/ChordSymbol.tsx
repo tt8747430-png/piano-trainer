@@ -1,23 +1,17 @@
 import { Fragment } from 'react'
 import { symbolParts } from '@piano/music'
-import { cn } from '../lib/cn'
 import { raisedParts } from './symbol-letters'
 
 export function ChordSymbol({
   symbol,
   breaks = 'never',
-  className,
 }: {
   symbol: string
   breaks?: 'never' | 'bass' | 'parts'
-  className?: string
 }) {
   const { root, letters, raised, bass } = symbolParts(symbol)
   return (
-    <span
-      data-slot="chord-symbol"
-      className={cn(breaks === 'never' && 'whitespace-nowrap', className)}
-    >
+    <span data-slot="chord-symbol" className={breaks === 'never' ? 'whitespace-nowrap' : undefined}>
       <span className={breaks === 'parts' ? '' : 'whitespace-nowrap'}>
         {root}
         <wbr />

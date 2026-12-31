@@ -203,12 +203,10 @@ const EDGES = {
 export function RailPanel({
   title,
   back,
-  acts,
   children,
 }: {
   title: ReactNode
   back?: WayBack | undefined
-  acts?: ReactNode
   children: ReactNode
 }) {
   const wayBack = useWayBack(back)
@@ -244,7 +242,6 @@ export function RailPanel({
       >
         {back ? <Button {...wayBack} /> : null}
         <h2 className="part-title line-clamp-2 min-w-0 flex-1 leading-tight">{title}</h2>
-        {acts}
         {win ? <PanelPlaceMenu places={PANEL_MODES} value={win.mode} onPlace={win.onMode} /> : null}
         <Button tone="ghost" icon={X} label={t('hidePanel')} onClick={() => rail?.fold(true)} />
       </header>
