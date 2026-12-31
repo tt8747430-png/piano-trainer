@@ -421,11 +421,6 @@ function faceOf(
   }
 }
 
-function RowChevron() {
-  const columns = useRowSurface() === 'columns'
-  return <Chevron opens="page" {...(columns ? { className: 'lg:hidden' } : {})} />
-}
-
 function ButtonRow(props: RowText & RowTile & RowButtonKind & { room: string }) {
   const {
     onClick,
@@ -485,7 +480,7 @@ function ButtonRow(props: RowText & RowTile & RowButtonKind & { room: string }) 
           keys ? (
             <Kbd className="not-any-pointer-fine:hidden">{keys}</Kbd>
           ) : opens ? (
-            <RowChevron />
+            <Chevron opens="page" />
           ) : undefined
         }
       />
@@ -501,7 +496,7 @@ function LinkRow(props: RowText & RowTile & RowLinkKind & { room: string }) {
     props: mergeProps<'a'>(press ?? {}, {
       ...dataOf(setting, controls ? 'row-main' : 'row'),
       className: cn(room, PRESS),
-      children: <RowFace {...faceOf(props)} end={opens ? <RowChevron /> : undefined} />,
+      children: <RowFace {...faceOf(props)} end={opens ? <Chevron opens="page" /> : undefined} />,
     }),
   })
 }
@@ -565,7 +560,7 @@ function SelectRow(props: RowSelectProps & { room: string }) {
           {value}
         </span>
       )}
-      <RowChevron />
+      <Chevron opens="page" />
     </>
   )
   const button = useRender({

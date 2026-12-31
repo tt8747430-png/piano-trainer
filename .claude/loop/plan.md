@@ -339,7 +339,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [audit-h1] P3: the Player's Versions h2 comes before the page's h1
 - [ ] [audit-launch] P3: the launch mark fades for 200 ms under reduced motion (index.html)
 - [ ] [audit-songs-dom] P3: laptop /songs builds 3,952 nodes, a 555 ms task in the dev build: measure in a real build
-- [ ] [crit-F16] P3: level bars drawn at zero
 - [ ] [crit-F17] P3: Foundations 1 of 11 against 0 of 13
 - [ ] [crit-F18] P3: level rows on a laptop show no sign that they open
 - [ ] [crit-F19] P3: songs and playlists in opposite order on phone and laptop

@@ -27,9 +27,11 @@ export function LevelRows() {
         count={count}
         render={<Link to="/levels/$levelId" params={{ levelId: journey.id }} />}
       >
-        <span className="mt-1 flex">
-          <ProgressBar done={progress.done} total={progress.total} />
-        </span>
+        {progress.done > 0 ? (
+          <span className="mt-1 flex">
+            <ProgressBar done={progress.done} total={progress.total} />
+          </span>
+        ) : null}
       </Row>
     )
   }
