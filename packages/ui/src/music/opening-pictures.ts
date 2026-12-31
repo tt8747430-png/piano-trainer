@@ -1,5 +1,6 @@
 import { C_MAJOR } from '@piano/music'
 import { notate, type Score } from '@piano/music/notation'
+import { readyPicture } from '../lib/ready-pictures'
 import { keptPictures } from './kept-pictures'
 import { loadOpenings } from './score/load'
 import type { OpeningShown } from './score/opening-picture'
@@ -69,18 +70,26 @@ function oneAtATime() {
 const workOut = oneAtATime()
 const engrave = oneAtATime()
 
+const keep = (asked: string, picture: string) =>
+  void device.write(asked, picture).catch(() => undefined)
+
 async function draw(opening: Opening, shown: OpeningShown, aspect: number): Promise<void> {
   await device.open()
   const asked = isWorkedOut(opening)
     ? factsKept(opening, shown, aspect)
     : await workOut(() => factsKept(opening, shown, aspect))
   if (pictureAt(asked) !== undefined) return
+  const ready = await readyPicture(asked)
+  if (ready !== undefined) {
+    keep(asked, ready)
+    return
+  }
   const { openingPicture } = await loadOpenings()
   await engrave(async () => {
     if (pictureAt(asked) !== undefined) return
     const score = typeof opening === 'function' ? opening() : opening
     const picture = await openingPicture(score, shown, aspect)
-    void device.write(asked, picture).catch(() => undefined)
+    keep(asked, picture)
   })
 }
 
@@ -98,5 +107,5 @@ export function prepareOpening(
 
 export async function warmOpenings(): Promise<void> {
   await device.open()
-  if (device.empty()) await loadOpenings()
+  if (device.empty()) await readyPicture('')
 }

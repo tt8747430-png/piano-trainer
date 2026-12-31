@@ -7,6 +7,7 @@ import { sweepRecordingFiles } from '@/shared/api/audio'
 import { lessonTextsReady } from '@/shared/api/content'
 import { LOCAL_BUILD } from '@/shared/config'
 import { createErrorReports } from '@/shared/lib/error-reports'
+import { takeReadyPicturesFrom } from '@piano/ui/lib'
 import { App } from './app/App'
 import {
   createAdmin,
@@ -29,11 +30,14 @@ import {
   createSync,
 } from './app/composition-root'
 import { applyKeptContent, startContentUpdates } from './app/content/content-updates'
+import { readyCover } from './app/content/ready-covers'
 import { createAppRouter } from './app/router'
 import './styles/index.css'
 
 const rootElement = document.getElementById('piano-trainer')
 if (!rootElement) throw new Error('index.html has no #piano-trainer element')
+
+takeReadyPicturesFrom(readyCover)
 
 const AFTER_FIRST_SCREEN_MS = 1000
 let firstScreenShown = () => {}

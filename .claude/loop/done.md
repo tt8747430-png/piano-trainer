@@ -9,6 +9,9 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [covers-ready] P2: draw the built-in songs' and courses' covers when the app is built and ship them as pictures, so a
+  first visit on a slow phone does not wait for the whole engraver (22 s at 1.6 Mbit, 3.5 s at 10 Mbit; measured
+  2026-12-31, `specs/offline.md`). Keep one drawing code: the build runs the same `opening-picture`.
 - [x] [figures-mscz] P3: figured bass is neither written to nor read from MuseScore files (MusicXML has it)
 - [x] [held-figures] P3: figures typed inside a held note go to the note's start; a 4-3 over a held bass needs its own beat (MusicXML has
   no offset for figured bass)

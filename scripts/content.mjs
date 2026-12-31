@@ -7,6 +7,7 @@ const COMMANDS = {
   schemas: () => import('./content/schemas.mjs'),
   corpus: () => import('./content/corpus.mjs'),
   canvas: () => import('./content/canvas.mjs'),
+  covers: () => import('./content/covers.mjs'),
 }
 
 const [command = 'pull', ...args] = process.argv.slice(2)

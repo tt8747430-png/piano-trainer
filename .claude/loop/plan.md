@@ -9,12 +9,17 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [figures-mscz]
-- Reached: held-figures committed; figured bass in MuseScore files next
+- Item: [dorico-15] pieces 32, 31 and 34
+- Reached: 31 of 34 pieces on develop: 30 done (spacing from a bar on, one moved system, page and file break alike). In work: 32 capo line (mine), 31 and 34 with agents
 - Checklist: Recover, space, polish the whole app
-- Steps: Recover every forgotten ask (100%); Fix the spacing everywhere (100%); Make components consistent (90%); Check interactions and motion (85%); Reduce and correct the colours (95%); Settle type, hierarchy and words (95%); Critique and audit again (92%); Show the results, then loop on (75%)
+- Steps: Recover every forgotten ask (100%); Fix the spacing everywhere (100%); Make components consistent (90%); Check interactions and motion (87%); Reduce and correct the colours (95%); Settle type, hierarchy and words (95%); Critique and audit again (92%); Show the results, then loop on (94%)
 
 ## The owner's asks, verbatim (open)
+
+- (2026-12-31, 13:15) "now i need you to sleep merge to main the current work" → my reading, said in chat: commit piece 15, full checks once, merge develop into main (goes live), then pause. Corrected at 13:18: "not to sleep i need to merge" → merge, then the loop goes on.
+- (2026-12-31, ~13:25) "not to sleep i need to merge"; "don't pause after merge" → done: develop merged into main as 9cd5fd7a2, build fixed in 73d57e905, live and checked. Later commits stay on develop until the owner asks again.
+
+- (2026-12-31, 13:05) "dont check the russian for now, and try to speed up the development" → no Russian screens checked until the owner says so (words are still written in both languages); one browser look per piece; separate agents for pieces in different files.
 
 - (2026-12-31) "and all other functions also research" (my reading, said in chat: every function in the Dorico manual compared with our editor: have, partly, missing)
 - (2026-12-31) "check also the doricos manuals from the example data folder in downloads or in piano data, and how much left till running the impeccable"
@@ -326,9 +331,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [owner-q-copy] Owner's answer: should "Add songs" be able to copy a song into a playlist instead of moving it?
 - [ ] [owner-q-melody] Owner's answer: in tune-only songs, should "Original" start with the learner playing the melody?
 - [ ] [crit-F9] P2: lesson 1 shows a staff before it is taught (published text: owner's yes needed)
-- [ ] [covers-ready] P2: draw the built-in songs' and courses' covers when the app is built and ship them as pictures, so a
-  first visit on a slow phone does not wait for the whole engraver (22 s at 1.6 Mbit, 3.5 s at 10 Mbit; measured
-  2026-12-31, `specs/offline.md`). Keep one drawing code: the build runs the same `opening-picture`.
 - [ ] [crit-F10] P2: lesson 1 shows P8, semitones, consonance
 - [x] [crit-F11] P2: Playback options: practice settings first, the rest folded
 - [ ] [crit-F12] P2: songs have no level to filter by

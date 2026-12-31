@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import '@/styles/index.css'
-import { elementIn } from '../lib'
+import { elementIn, takeReadyPicturesFrom } from '../lib'
 import { OpeningNotes } from './OpeningNotes'
 import { runScore } from './run-score'
 
@@ -47,4 +47,26 @@ it('works the opening bars out after the page shows, and only for a cover near t
     .toBe(1)
   expect(near).toHaveBeenCalled()
   expect(far).not.toHaveBeenCalled()
+})
+
+it('shows a cover made ready before the app was built, as it is', async () => {
+  const asked: string[] = []
+  takeReadyPicturesFrom((facts) => {
+    asked.push(facts)
+    return Promise.resolve('<svg xmlns="http://www.w3.org/2000/svg" data-ready=""/>')
+  })
+  const score = runScore([[{ step: 4, accidental: 0 }]])
+  await render(
+    <div style={{ width: 60, height: 60 }}>
+      <OpeningNotes opening={score} shows="notes" />
+    </div>,
+  )
+  const address = () =>
+    /url\("(.+)"\)/.exec(
+      elementIn(document, '[data-slot=opening-notes]', HTMLElement)?.style.maskImage ?? '',
+    )?.[1]
+  await expect.poll(address, { timeout: 2500 }).toBeDefined()
+  takeReadyPicturesFrom(() => Promise.resolve(undefined))
+  expect(asked).toEqual([JSON.stringify(['notes', 1, score])])
+  expect(await (await fetch(address() ?? '')).text()).toContain('data-ready')
 })
