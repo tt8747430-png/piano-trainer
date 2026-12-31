@@ -160,6 +160,7 @@
   "key": "Key",
   "root": "Root",
   "walk": {
+    "name": "Walk the chords",
     "title": "Walk the chords in {{scale}}"
   },
   "jam": {

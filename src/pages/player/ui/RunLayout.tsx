@@ -50,6 +50,7 @@ export function RunLayout({
   settings,
   music,
   place: placed,
+  scale,
   onNextKey,
   tempoInfo,
 }: {
@@ -65,6 +66,7 @@ export function RunLayout({
   settings: ReactNode
   music?: ReactNode
   place?: RunPlace | null
+  scale?: string
   onNextKey?: (() => void) | undefined
   tempoInfo?: string
 }) {
@@ -92,17 +94,19 @@ export function RunLayout({
         ? place.name === undefined
           ? t('player:run.key', { at: place.at, of: place.of })
           : t('player:run.keyNamed', { name: place.name, at: place.at, of: place.of })
-        : t('player:run.chord', { at: place.at, of: place.of })
+        : scale === undefined
+          ? t('player:run.chord', { at: place.at, of: place.of })
+          : t('player:run.keyNamed', { name: scale, at: place.at, of: place.of })
   const first = Math.floor(current / SHOWN) * SHOWN
   const allNotes = useMemo(() => chords.map((each) => each.notes), [chords])
   const shown = useMemo(() => chords.slice(first, first + SHOWN), [chords, first])
   const chord = chords[current]
   const marks = useMemo(
     () =>
-      music === undefined
+      music === undefined && view.mode === 'listen'
         ? new Map<Midi, KeyMark>((chord?.keys ?? []).map((key) => [key.midi, nameMark(key)]))
         : player.marks,
-    [music, chord, player.marks],
+    [music, view.mode, chord, player.marks],
   )
   const keysNow = useMemo(() => [...marks.keys()], [marks])
   const extras: SettingsExtras = {

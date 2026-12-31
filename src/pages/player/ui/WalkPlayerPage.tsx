@@ -16,10 +16,13 @@ export function WalkPlayerPage() {
   const close = useUp()
   const setSearch = useSetSearch<WalkSearch>()
   const { choice, performance, player, changeSetup } = useWalkPlayer(search, setSearch)
+  const scale = scaleName(choice.root, choice.kind)
   return (
     <RunLayout
       tile={PAGE_TILES.chords}
-      title={t('walk.title', { scale: scaleName(choice.root, choice.kind) })}
+      title={t('walk.title', { scale })}
+      heading={t('walk.name')}
+      scale={scale}
       onClose={close}
       view={search}
       player={player}
