@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [dorico-carry] TRY FIRST: an accidental or articulation pressed while writing changes the older note after the caret; articulation refused at the end
 - [x] [audit-launch] P3: the launch mark fades for 200 ms under reduced motion (index.html)
 - [x] [crit-F29] P3: title breaks inside its key
 - [x] [crit-F17] P3: Foundations 1 of 11 against 0 of 13

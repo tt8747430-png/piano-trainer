@@ -40,7 +40,7 @@ import {
 import { lineDrawn, type Line } from './lines'
 import { isMarkIn, markFlaggable, markMoved, nudgeable } from './mark-edits'
 import { answerState } from './answers'
-import { markOn, takesMark } from './mark-on'
+import { markOn, notesMarked, takesMark } from './mark-on'
 import { characterFlagsOf, type MarkChoice, type TextFlag } from './marks'
 import {
   canMeetNext,
@@ -747,7 +747,9 @@ export const COMMAND_LIST = [
     {
       state: (editor) =>
         when(
-          chosenNotes(editor).some((n) => (n.marks?.articulations?.length ?? 0) > 0),
+          notesMarked(editor, { kind: 'articulation' }).some(
+            (n) => (n.marks?.articulations?.length ?? 0) > 0,
+          ),
           'reason.noArticulations',
         ),
     },

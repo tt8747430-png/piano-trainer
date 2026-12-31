@@ -12,6 +12,7 @@ import {
   type Where,
 } from './notes'
 import { ratioAt } from './ratios'
+import type { MarkChoice } from './marks'
 import type { EditorState, TickSpan } from './state'
 import { selectedStaves } from './chord-note'
 import { valueOf, type ChosenValue } from './values'
@@ -38,16 +39,21 @@ export function chosenTick(state: EditorState): Tick {
 
 export function spellSpan(state: EditorState): Where {
   const span = chosenSpan(state)
-  if (typeof span !== 'number' || state.layer === 'chords' || chosenNotes(state).length > 0)
-    return span
+  if (typeof span !== 'number' || state.layer === 'chords') return span
+  const writing = isEntering(state)
+  if (!writing && chosenNotes(state).length > 0) return span
   const before = notesOf(state.draft, state.layer).filter(
     (n) => n.startTick + n.durationTicks === state.caret,
   )
-  return before.length === 0 ? span : Math.max(...before.map((n) => n.startTick))
+  if (before.length === 0) return writing ? { from: state.caret, to: state.caret } : span
+  return Math.max(...before.map((n) => n.startTick))
 }
 
 export const spellNotes = (state: EditorState): DraftNote[] =>
   state.layer === 'chords' ? [] : notesOf(state.draft, state.layer).filter(isAt(spellSpan(state)))
+
+export const markSpan = (state: EditorState, { kind }: Pick<MarkChoice, 'kind'>): Where =>
+  kind === 'articulation' && isEntering(state) ? spellSpan(state) : chosenSpan(state)
 
 export const spellNotesAcross = (state: EditorState): DraftNote[] =>
   selectedStaves(state.draft, state.layer, state.selection).flatMap((layer) =>

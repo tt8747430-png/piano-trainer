@@ -325,14 +325,13 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [crit-F10] P2: lesson 1 shows P8, semitones, consonance
 - [x] [crit-F11] P2: Playback options: practice settings first, the rest folded
 - [ ] [crit-F12] P2: songs have no level to filter by
-- [ ] [dorico-carry] TRY FIRST: an accidental or articulation pressed while writing changes the older note after the caret; articulation refused at the end
-- [ ] [dorico-tie] tying drops the second note's articulations and word
+- [x] [dorico-tie] tying drops the second note's articulations and word (kept: Dorico gives a tied note the first note's settings; ruling in score-editor.md)
 - [ ] [dorico-15] the 15 worth building, in order, then the rest of the list: ../piano-data/example-data/research/dorico/piano-trainer-comparison/DORICO_6_2_FUNCTIONS.md (read the manual's pages first where a chapter was judged by headings)
-- [ ] [audit-h1] P3: the Player's Versions h2 comes before the page's h1
+- [x] [audit-h1] P3: the Player's Versions h2 comes before the page's h1 (kept: the side panel is read before the page, and no level is skipped)
 - [ ] [audit-songs-dom] P3: laptop /songs builds 3,952 nodes, a 555 ms task in the dev build: measure in a real build
 - [x] [crit-F18] P3: level rows on a laptop show no sign that they open
 - [x] [crit-F19] P3: songs and playlists in opposite order on phone and laptop (kept: the laptop table has no end, so it comes last)
-- [ ] [crit-F20] P3: table sorted by last played though nothing was
+- [x] [crit-F20] P3: table sorted by last played though nothing was (kept: the arrow names the order in use; the first song played goes to the top)
 - [x] [crit-F22] P3: Not set rows on built-in songs (kept: each row is where that detail is filled in)
 - [x] [crit-F23] P3: note icon used for Practice
 - [x] [crit-F25] P3: Up to date used for two things

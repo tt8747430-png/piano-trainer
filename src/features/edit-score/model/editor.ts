@@ -35,6 +35,7 @@ import {
   fingerPlace,
   entering,
   isEntering,
+  markSpan,
   shownValue,
   spellSpan,
   takenAway,
@@ -503,7 +504,9 @@ function decidedOnce(state: EditorState, staves: readonly NoteLayer[], action: K
     return action
   const turns = staves.map((layer) => {
     const where =
-      action.type === 'mark' ? chosenSpan({ ...state, layer }) : spellSpan({ ...state, layer })
+      action.type === 'mark'
+        ? markSpan({ ...state, layer }, action.mark)
+        : spellSpan({ ...state, layer })
     return action.type === 'mark'
       ? markTurnsOn(state.draft, layer, where, action.mark)
       : flagTurnsOn(state.draft, layer, where, action.flag)
@@ -1510,10 +1513,10 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return noteEdit(
         state,
         (d, l, w) => markNotes(d, l, w, action.mark, action.turnsOn, state.voice),
-        chosenSpan,
+        (now) => markSpan(now, action.mark),
       )
     case 'clearArticulations':
-      return noteEdit(state, clearArticulations, chosenSpan)
+      return noteEdit(state, clearArticulations, (now) => markSpan(now, { kind: 'articulation' }))
     case 'numeral':
       return noteEdit(state, (d, l, w) => toggleNumeral(d, l, w, state.voice), chosenSpan)
     case 'nashville':
