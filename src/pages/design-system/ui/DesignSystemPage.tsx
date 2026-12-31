@@ -61,15 +61,15 @@ function OnThisPage({ page }: { page: DesignPageId }) {
   return (
     <nav
       aria-label={t('onThisPage')}
-      className="hidden overflow-y-auto border-s border-border py-8 xl:block"
+      className="hidden flex-col gap-1 overflow-y-auto border-s border-border px-2 py-8 xl:flex"
     >
-      <h2 className="px-4 pb-2 text-sm font-semibold">{t('onThisPage')}</h2>
+      <h2 className="px-2 pb-1 text-sm font-semibold">{t('onThisPage')}</h2>
       {sections.map((name) => (
         <a
           key={name}
           href={`#${name}`}
           aria-current={reading === name}
-          className="flex min-h-10 items-center px-4 text-sm font-medium focus-visible:-outline-offset-3 text-muted-foreground reacts hover:text-foreground aria-[current=true]:text-foreground"
+          className="flex min-h-10 shrink-0 items-center rounded-control px-2 text-sm font-medium text-muted-foreground reacts hover:text-foreground aria-[current=true]:text-foreground"
         >
           {t(`parts.${name}`)}
         </a>
