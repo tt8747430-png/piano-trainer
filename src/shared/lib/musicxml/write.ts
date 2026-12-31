@@ -1403,8 +1403,14 @@ class PartWriter {
         ),
       )
     }
-    const continued = event.notes.every(
-      (written) => tied.has(written.midi) || carried.has(written.midi),
+    const struck = event.notes.findIndex(
+      (written) => !tied.has(written.midi) && !carried.has(written.midi),
+    )
+    const continued = struck < 0
+    const marked = Math.max(struck, 0)
+    const ended = Math.max(
+      event.notes.findIndex((written) => tied.has(written.midi) || carried.has(written.midi)),
+      0,
     )
     if (event.lyrics) this.sung ??= key
     const lyrics = event.lyrics
@@ -1434,10 +1440,10 @@ class PartWriter {
             })
           : '',
         first ? this.glissando(marks, open, voice) : '',
-        first ? this.ornaments(marks, open, trillEnds) : '',
-        technicalXml(written, first ? marks : undefined),
-        first ? articulationsXml(marks) : '',
-        first ? articulationsXml(ending) : '',
+        i === marked ? this.ornaments(marks, open, trillEnds) : '',
+        technicalXml(written, i === marked ? marks : undefined),
+        i === marked ? articulationsXml(marks) : '',
+        i === ended ? articulationsXml(ending) : '',
         first && fermata ? text('fermata', FERMATA_XML[fermata], { type: 'upright' }) : '',
         marks?.arpeggio
           ? marks.arpeggio === 'nonarp'

@@ -684,6 +684,7 @@ interface Building {
   tieStart: boolean
   tieStop: boolean
   tieAsLine: boolean
+  articulated: boolean
   slurs: SlurFlag[]
 }
 
@@ -1341,6 +1342,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               tieStart: read.tieStart,
               tieStop: read.tieStop,
               tieAsLine: ours && read.tieNumbered,
+              articulated: read.marks.articulations !== undefined,
               slurs: read.chord ? [] : read.slurs,
             }
             if (read.chord && before) {
@@ -1433,6 +1435,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     starts,
     timed.map((_, at) => writtenBar(timed, at, meter)),
   )
+  partArticulations(notes, ours)
   const { notes: joined, spans: tied } = joinTies(notes, graceTies, staves)
   const unseenRests = hiddenRests(
     lengths.map((ticks, index) => ({
@@ -1471,6 +1474,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
       tieStart: _start,
       tieStop: _stop,
       tieAsLine: _line,
+      articulated: _articulated,
       marks,
       finger,
       ...rest
@@ -2521,6 +2525,26 @@ const sameEnds = (a: ReadSpan) => (b: ReadSpan) =>
   a.span.kind === 'tie' &&
   b.span.kind === 'tie' &&
   a.span.grace === b.span.grace
+
+function partArticulations(notes: readonly Building[], ours: boolean): void {
+  const events = new Map<string, Building[]>()
+  for (const n of notes) {
+    const event = `${n.staff} ${n.voice} ${n.startTick}`
+    events.set(event, [...(events.get(event) ?? []), n])
+  }
+  for (const event of events.values()) {
+    const held = event.filter((n) => n.tieStop)
+    const struck = event.filter((n) => !n.tieStop)
+    if (held.length === 0 || struck.length === 0) continue
+    const marking = (ours ? struck : event).filter((n) => n.articulated)
+    const shared = [...new Set(marking.flatMap((n) => n.marks.articulations ?? []))]
+    for (const n of held) if (!ours || !n.articulated) delete n.marks.articulations
+    for (const n of struck) {
+      if (shared.length > 0) n.marks.articulations = shared
+      else delete n.marks.articulations
+    }
+  }
+}
 
 function joinTies(
   notes: readonly Building[],
