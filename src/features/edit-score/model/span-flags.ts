@@ -1,6 +1,8 @@
 import { isSpanKind } from '@piano/music'
 import type { Draft, DraftSpan } from '@/entities/piece'
 import { selectionSpan } from './caret-moves'
+import { selectedStaves } from './chord-note'
+import { isEntering, spellNotes } from './chosen'
 import {
   spanFlagged,
   spanStarting,
@@ -18,11 +20,17 @@ export function chosenSpans(state: EditorState): DraftSpan[] {
     const span = spanStarting(state.draft, mark.layer, mark.kind, mark.tick, mark.to)
     return span ? [span] : []
   }
-  if (state.layer === 'chords') return []
-  const { from, to } = state.selection
-    ? selectionSpan(state.selection)
-    : { from: state.caret, to: state.caret + 1 }
-  return spansOn(state.draft, state.layer).filter((span) => span.from >= from && span.from < to)
+  const { draft, layer, selection } = state
+  if (layer === 'chords') return []
+  if (selection) {
+    const { from, to } = selectionSpan(selection)
+    return selectedStaves(draft, layer, selection)
+      .flatMap((staff) => spansOn(draft, staff))
+      .filter((span) => span.from >= from && span.from < to)
+  }
+  const starts = new Set(spellNotes(state).map((note) => note.startTick))
+  if (!isEntering(state)) starts.add(state.caret)
+  return spansOn(draft, layer).filter((span) => starts.has(span.from))
 }
 
 const flaggable = (state: EditorState, flag: SpanFlag) =>
