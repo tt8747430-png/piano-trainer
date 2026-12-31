@@ -3,7 +3,16 @@ import { savedPlayback } from './playback-options'
 import { savedTextStyles } from '@piano/music/notation'
 import { defaultPattern, isPatternId } from '@/entities/pattern/@x/piece'
 import { isCount, isRecord } from '@/shared/lib'
-import { CLEFS, isMeter, isTempoUnit, TICKS_PER_BEAT, voiceNumbered } from '@piano/music'
+import {
+  CLEFS,
+  isMeter,
+  isTempoUnit,
+  TICKS_PER_BEAT,
+  voiceNumbered,
+  EXTRA_SIDES,
+  type BarRun,
+  type ExtraStaff,
+} from '@piano/music'
 import { barTicksIn, chartOf, stavesOf } from './chart'
 import { ContentError } from './content-error'
 import { NO_CHORD } from './bar-tokens'
@@ -11,6 +20,7 @@ import { isGrouping } from './change-marks'
 import { isKeyText } from './key-text'
 import { sectionToken } from './section-mark'
 import { musicOf, type PieceMusic } from './music'
+import { HAND_IDS } from './parse-hands'
 import { readPedalLine, writePedalLine } from './pedal-line'
 import { savedNotation } from './piece-layout'
 import { savedPlayerGroups, savedPlayers } from './players'
@@ -50,6 +60,20 @@ const isTempo = (value: unknown): value is number =>
 const isLines = (lines: unknown): lines is readonly string[] =>
   Array.isArray(lines) && lines.length > 0 && lines.every(isText)
 
+const isHand = isOneOf(HAND_IDS)
+const isExtraSide = isOneOf(EXTRA_SIDES)
+
+function savedExtra(saved: unknown): ExtraStaff | undefined {
+  if (!isRecord(saved) || !isHand(saved.hand) || !isExtraSide(saved.side)) return undefined
+  const bars: BarRun[] = []
+  for (const run of Array.isArray(saved.bars) ? saved.bars : []) {
+    if (!isRecord(run) || !isCount(run.first) || !isCount(run.last)) continue
+    if (run.last < run.first || run.first <= (bars.at(-1)?.last ?? -1)) continue
+    bars.push({ first: run.first, last: run.last })
+  }
+  return { hand: saved.hand, side: saved.side, bars }
+}
+
 function staffOf(saved: unknown): PieceStaff | null {
   if (!isRecord(saved) || !isText(saved.notes)) return null
   const { name, clef, transposition } = saved
@@ -69,6 +93,7 @@ function staffOf(saved: unknown): PieceStaff | null {
     Math.abs(transposition) <= TRANSPOSITION_SPAN
       ? { transposition }
       : {}),
+    ...optional('extra', savedExtra(saved.extra)),
     notes: saved.notes,
     ...optional('spans', savedSpans(saved.spans)),
   }

@@ -50,6 +50,29 @@ const withBreak = (flowBreak: 'page' | 'none'): PieceMusic => {
 const systems = (svg: string) =>
   new DOMParser().parseFromString(svg, 'image/svg+xml').querySelectorAll('g.system').length
 
+const staffCounts = (svg: string) =>
+  [...new DOMParser().parseFromString(svg, 'image/svg+xml').querySelectorAll('g.system')].map(
+    (system) => system.querySelector('g.measure')?.querySelectorAll(':scope > g.staff').length,
+  )
+
+it('exports the extra piano staff only in the systems it stands in', async () => {
+  const prelude: PieceMusic = {
+    ...SUITE,
+    lines: ['{verse} C C C C'],
+    hands: { rh: 'C5/4 | r/4 | r/4 | F5/4', lh: 'C3/4 | r/4 | E3/4 | F3/4' },
+    staves: [
+      {
+        clef: 'treble',
+        notes: 'r/4 | r/4 | r/4 | C6/4',
+        extra: { hand: 'rh', side: 'above', bars: [{ first: 3, last: 3 }] },
+      },
+    ],
+    layouts: { score: { barsPerSystem: 2 } },
+  }
+  const pages = await laidOutPages(prelude, NAMES, 'score')
+  expect(pages.flatMap(staffCounts)).toEqual([2, 3])
+})
+
 describe('movements on the printed pages', () => {
   it('starts each movement on a new page when the layout says so', async () => {
     const pages = await laidOutPages(withBreak('page'), NAMES, 'score')

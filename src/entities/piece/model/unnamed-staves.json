@@ -6,5 +6,27 @@
   "other": {
     "en": "Staff {{n}}",
     "ru": "Нотный стан {{n}}"
+  },
+  "extra": {
+    "rh": {
+      "above": {
+        "en": "Staff above right hand",
+        "ru": "Нотный стан над правой рукой"
+      },
+      "below": {
+        "en": "Staff below right hand",
+        "ru": "Нотный стан под правой рукой"
+      }
+    },
+    "lh": {
+      "above": {
+        "en": "Staff above left hand",
+        "ru": "Нотный стан над левой рукой"
+      },
+      "below": {
+        "en": "Staff below left hand",
+        "ru": "Нотный стан под левой рукой"
+      }
+    }
   }
 }

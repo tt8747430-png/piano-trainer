@@ -1,7 +1,7 @@
 import type { PlaybackOptions } from '@piano/music/arrangement'
 import { catalogPatterns, type PatternId } from '@/entities/pattern/@x/piece'
 import type { HandNote, Performance } from '@piano/music/arrangement'
-import type { Syllable } from '@piano/music'
+import type { Syllable, ExtraStaff } from '@piano/music'
 import {
   NOTE_VOICES,
   OTHER_VOICES,
@@ -41,6 +41,7 @@ import {
 import { singleStaff, staffPlace, type StaffId, type TextStyles } from '@piano/music/notation'
 import {
   defaultLyricsStaff,
+  hasOwnStaves,
   lyricsStaff,
   type ChartPiece,
   type FlowFocus,
@@ -161,6 +162,7 @@ export interface DraftStaff {
   readonly name?: StaffName
   readonly clef: Clef
   readonly transposition?: number
+  readonly extra?: ExtraStaff
   readonly notes: readonly DraftNote[]
   readonly rides?: true
 }
@@ -310,13 +312,14 @@ export function readDraft(music: PieceMusic): Draft {
     ...(music.tempoTo ? { tempoTo: music.tempoTo } : {}),
     pattern: music.pattern,
     sections,
-    staves: (music.staves ?? []).map(({ name, transposition }, place) => ({
+    staves: (music.staves ?? []).map(({ name, transposition, extra }, place) => ({
       ...(name === undefined ? {} : { name }),
       ...(transposition ? { transposition } : {}),
+      ...(extra ? { extra } : {}),
       clef: staves[place]?.clef ?? 'treble',
       notes: [...(staves[place]?.notes ?? [])],
     })),
-    leadSheet: music.leadSheet === true && (music.staves?.length ?? 0) > 0,
+    leadSheet: music.leadSheet === true && hasOwnStaves(music),
     ...(music.pianoAt === undefined ? {} : { pianoAt: music.pianoAt }),
     lyricsOn: lyricsStaff(music),
     hands: { rh: inOrder(hands.rh), lh: inOrder(hands.lh) },
@@ -434,12 +437,13 @@ export function writeDraft(draft: Draft): PieceMusic {
       .map((span) => savedSpan(spanOf(span), spanBars))
   const restsOn = (layer: NoteLayer): RestMarks[] =>
     draft.rests.filter((rest) => rest.layer === layer).map(({ layer: _layer, ...rest }) => rest)
-  const staves = draft.staves.map(({ name, clef, transposition, notes }, place) => {
+  const staves = draft.staves.map(({ name, clef, transposition, extra, notes }, place) => {
     const spans = spansOn(singleStaff(place))
     return {
       ...(name === undefined ? {} : { name }),
       ...(transposition ? { transposition } : {}),
       ...(clef === 'treble' ? {} : { clef }),
+      ...(extra ? { extra } : {}),
       notes: writeStaff(
         notes,
         timeline,
@@ -490,7 +494,7 @@ export function writeDraft(draft: Draft): PieceMusic {
       }),
     ),
     ...(staves.length > 0 ? { staves } : {}),
-    ...(draft.leadSheet && staves.length > 0 ? { leadSheet: true } : {}),
+    ...(draft.leadSheet && hasOwnStaves(draft) ? { leadSheet: true } : {}),
     ...(draft.pianoAt !== undefined && draft.pianoAt < staves.length
       ? { pianoAt: draft.pianoAt }
       : {}),

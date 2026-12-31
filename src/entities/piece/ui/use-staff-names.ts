@@ -1,3 +1,4 @@
+import type { ExtraStaff } from '@piano/music'
 import { useLocale, type Locale } from '@piano/ui/lib'
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -5,21 +6,27 @@ import { localText } from '@/shared/i18n'
 import { isSingleStaff, shortStaffName, staffPlace, type PrintedName } from '@piano/music/notation'
 import { playersOf, type Cast } from '../model/players'
 import type { LayoutWords } from '../model/song-layouts'
-import { unnamedStaff } from '../model/unnamed-staff'
-import { playerStaves, type PlayerId, type StaffName } from '../model/types'
+import { extraStaffName, unnamedStaff } from '../model/unnamed-staff'
+import { ownStavesOf, type PlayerId, type StaffName } from '../model/types'
 
-const NO_STAVES: readonly { readonly name?: StaffName }[] = []
+interface NamedStaff {
+  readonly name?: StaffName
+  readonly extra?: ExtraStaff
+}
+
+const NO_STAVES: readonly NamedStaff[] = []
 
 export const staffNamesOf = (
-  staves: readonly { readonly name?: StaffName }[],
+  staves: readonly NamedStaff[],
   locale: Locale,
 ): (string | undefined)[] =>
-  staves.map(({ name }) =>
-    name === undefined ? undefined : typeof name === 'string' ? name : localText(name, locale),
-  )
+  staves.map(({ name, extra }) => {
+    const own = extra ? extraStaffName(extra) : name
+    return own === undefined || typeof own === 'string' ? own : localText(own, locale)
+  })
 
 export function useStaffNames(
-  staves: readonly { readonly name?: StaffName }[] = NO_STAVES,
+  staves: readonly NamedStaff[] = NO_STAVES,
 ): readonly (string | undefined)[] {
   const locale = useLocale()
   const names = staffNamesOf(staves, locale)
@@ -58,7 +65,7 @@ export function usePlayerNames(cast: Cast): ReadonlyMap<PlayerId, string> {
   return new Map(
     playersOf(cast).map((player) => {
       const own = staffNamesOf([player], locale)[0]
-      const [first] = playerStaves(player)
+      const [first] = ownStavesOf(player)
       const name =
         own ??
         (first !== undefined && isSingleStaff(first)

@@ -12,6 +12,7 @@ import { barsFrom } from './spans'
 import { readPedalLine } from './pedal-line'
 import { lineMark, markedLine, sectionMarks } from './section-mark'
 import {
+  hasOwnStaves,
   isDegreePiece,
   lyricsStaff,
   type ChartPiece,
@@ -90,6 +91,7 @@ export function stavesOf(piece: Piece): StaffMusic[] {
     return {
       clef: staff.clef ?? 'treble',
       ...(staff.transposition ? { transposition: staff.transposition } : {}),
+      ...(staff.extra ? { extra: staff.extra } : {}),
       notes: lines.reduce(
         (sung, { voice, verses }) =>
           withStaffLyrics(sung, parseVerses(piece, verses, lineNotes(sung, voice).length), voice),
@@ -126,7 +128,7 @@ export const hasChartPlan = (piece: Piece): boolean =>
 export const pieceFit = (piece: Piece): PatternFit => ({
   methodCodes: hasChartPlan(piece),
   ...(hasChartPlan(piece) ? { chart: [...patternsOfPiece(piece)] } : {}),
-  tune: stavesOf(piece).length > 0,
+  tune: !isDegreePiece(piece) && hasOwnStaves(piece),
   key: true,
   simpleTime: !beatIsDotted(piece.meter),
 })

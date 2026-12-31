@@ -116,6 +116,7 @@ import {
   NOTE_LINE_LOOKS,
   type NoteLineLook,
   type Courtesy,
+  type BarRun,
 } from '@piano/music'
 import {
   CHARACTER_FLAGS,
@@ -211,8 +212,22 @@ interface ReadStaff {
   readonly part: number
   readonly clef: Clef
   readonly hidden: boolean
+  readonly shown?: readonly BarRun[]
   readonly ossia?: true
   readonly transposition?: number
+}
+
+interface PrintTurn {
+  readonly bar: number
+  readonly shown: boolean
+}
+
+function shownRuns(turns: readonly PrintTurn[], bars: number): BarRun[] {
+  const all = turns[0]?.bar === 0 ? turns : [{ bar: 0, shown: true }, ...turns]
+  return all.flatMap(({ bar, shown }, at) => {
+    const last = (all[at + 1]?.bar ?? bars) - 1
+    return shown && last >= bar ? [{ first: bar, last }] : []
+  })
 }
 
 interface ReadInstrument {
@@ -789,6 +804,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     part: number
     clef: Clef
     hidden: boolean
+    turns?: readonly PrintTurn[]
     ossia?: true
     transposition?: number
   }[] = []
@@ -1032,7 +1048,10 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             }
             for (const details of childrenOf(child, 'staff-details')) {
               const known = staves[staffOf(Number(details.attrs.number ?? 1))]
-              if (known && details.attrs['print-object'] === 'no') known.hidden = true
+              const printed = details.attrs['print-object']
+              if (known && printed === 'no') known.hidden = true
+              if (known && printed !== undefined)
+                known.turns = [...(known.turns ?? []), { bar: index, shown: printed !== 'no' }]
               if (known && textAt(details, 'staff-type') === 'ossia') known.ossia = true
             }
             for (const style of childrenOf(child, 'measure-style')) {
@@ -1546,7 +1565,9 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     ...(tempoText ? { tempoText } : {}),
     ...openingLook(tempoFlags),
     parts,
-    staves,
+    staves: staves.map(({ turns, ...staff }) =>
+      staff.hidden && turns ? { ...staff, shown: shownRuns(turns, lengths.length) } : staff,
+    ),
     bars: lengths.map((ticks, index) => ({
       ...bars[index],
       startTick: starts[index] ?? 0,

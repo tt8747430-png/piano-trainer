@@ -1,12 +1,12 @@
 import { chordsOutOfReach } from '@piano/music'
-import type { Performance } from '@piano/music/arrangement'
+import { playedBy, type Performance } from '@piano/music/arrangement'
 import { printedBars, writtenBarOf } from '@/features/playback'
 import type { HandReachSaid } from '@/widgets/player-setup'
 
 export function handReach(performance: Performance): HandReachSaid | null {
   const { bars, notes } = performance
   const hands = (['rh', 'lh'] as const).map((hand) =>
-    notes.filter((note) => note.hand === hand && note.staff === undefined && !note.silent),
+    notes.filter((note) => playedBy(note) === hand && !note.silent),
   )
   if (hands.every((own) => own.length === 0)) return null
   const places = new Map<string, number>()

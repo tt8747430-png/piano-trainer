@@ -4,6 +4,7 @@ import {
   barMeter,
   barsInTime,
   barsOf,
+  runsWithin,
   forcesOf,
   fullLayout,
   isNoteLayer,
@@ -419,9 +420,21 @@ export function systemMusic(
       chords,
       ...(draft.staves.length > 0
         ? {
-            staves: draft.staves.map(({ clef, transposition }) =>
-              transposing && transposition ? { clef, transposition } : { clef },
-            ),
+            staves: draft.staves.map(({ clef, transposition, extra }) => ({
+              clef,
+              ...(transposing && transposition ? { transposition } : {}),
+              ...(extra
+                ? {
+                    extra: {
+                      ...extra,
+                      bars: runsWithin(extra.bars, {
+                        first: opening,
+                        last: opening + system.bars.length - 1,
+                      }),
+                    },
+                  }
+                : {}),
+            })),
           }
         : {}),
       ...(Object.keys(sung).length > 0 ? { sungLines: sung } : {}),

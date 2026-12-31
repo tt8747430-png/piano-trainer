@@ -157,7 +157,12 @@ export async function drawScore(
     finishMusic(element, score, options.style, options.styles)
     if (options.tempo) raiseTemposToLine(element, options.tempo.line)
     const systems = element.querySelectorAll('g.system').length
-    return { sheet, element, systems, layout: layoutOf(element, score.measures, options.staves) }
+    return {
+      sheet,
+      element,
+      systems,
+      layout: layoutOf(element, score.measures, options.staves, score.extras),
+    }
   }
   const endOf = (layout: ScoreLayout) => {
     const last = layout.measures.at(-1)
@@ -244,6 +249,7 @@ const pageMei = (score: Score, options: PageDrawing, run: Run, systemStarts?: re
     style: options.page.style,
     credits: options.credits,
     styles: options.page.styles,
+    hides: options.page.hideEmpty === 'never' ? 'absent' : 'empty',
   })
 
 const factsOf = (options: PageDrawing, credits: HeadCredits | undefined): FrameFacts => ({

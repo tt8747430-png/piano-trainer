@@ -14,7 +14,7 @@ import {
   type BarSpan,
   type LayoutRef,
   type PieceMusic,
-  playerStaves,
+  ownStavesOf,
   staffNamingOf,
   type LayoutWords,
 } from '@/entities/piece'
@@ -23,6 +23,7 @@ import {
   isSingleStaff,
   type Score,
   type SingleStaff,
+  namedStaves,
   notate,
   pageLabels,
   shortStaffName,
@@ -236,7 +237,7 @@ export const instrumentCount = (names: readonly (string | undefined)[], piano: b
 
 function labelsOf(score: Score, names: GraphicsNames, pianoName: string | undefined): StaffLabels {
   const nameOf = (staff: SingleStaff) => names.staffNames[staffPlace(staff)]
-  const single = score.staves.filter(isSingleStaff)
+  const single = namedStaves(score).filter(isSingleStaff)
   return {
     ...Object.fromEntries(
       single.flatMap((staff) => {
@@ -431,7 +432,7 @@ export function partTitles(
 ): string[] {
   const titles = playersOf(music).map((player) => {
     if (player.name !== undefined) return names.words.name(player.name)
-    const [first] = playerStaves(player)
+    const [first] = ownStavesOf(player)
     if (first === undefined || !isSingleStaff(first)) return names.piano
     const place = staffPlace(first)
     return names.staffTitle(names.staffNames[place], place)

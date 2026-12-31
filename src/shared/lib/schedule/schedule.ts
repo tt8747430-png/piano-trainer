@@ -5,6 +5,7 @@ import {
   type Performance,
   type PerformanceNote,
   isStruck,
+  playedBy,
 } from '@piano/music/arrangement'
 import {
   beatIsDotted,
@@ -145,7 +146,7 @@ const LEGATO = 0.95
 const JOINED = 1.03
 
 export const isAudible = (n: PerformanceNote, hands: Audible): boolean =>
-  hands[n.hand] && n.silent !== true
+  hands[playedBy(n)] && n.silent !== true
 
 function swungOnGrid(music: BarsInMeter, tick: Tick, share: number): number {
   const index = Math.max(

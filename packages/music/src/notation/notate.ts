@@ -80,6 +80,7 @@ import {
 } from './types'
 import { condensedMusic } from './condense'
 import { cuedMusic, cueLabels } from './cues'
+import { extraShownIn, presentStaves } from './extra-staves'
 import { dividedStaves, switchedMusic } from './instrument-changes'
 import { suspensionsOf } from './suspensions'
 import { separateVoices, type BarChord, type BarNote, type VoiceChords } from './voices'
@@ -795,11 +796,18 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
   const notes = writtenNotes(music, shiftAt)
   const ossia = writtenNotes({ ...music, notes: music.ossia ?? [] }, shiftAt)
   const shown = layout.staves
-  const written: readonly StaffId[] = stavesInOrder(single.length, music.pianoAt).filter(
+  const written: readonly StaffId[] = stavesInOrder(single, music.pianoAt).filter(
     (id) =>
-      (isSingleStaff(id) ? !absorbed.has(id) : music.piano !== false) &&
+      (isSingleStaff(id) && !single[staffPlace(id)]?.extra
+        ? !absorbed.has(id)
+        : music.piano !== false) &&
       (shown === undefined || shown.includes(id)),
   )
+  const absentIn = (id: StaffId, bar: number, silent: boolean) => {
+    const extra = isSingleStaff(id) ? single[staffPlace(id)]?.extra : undefined
+    return extra !== undefined && silent && !extraShownIn(extra, bar)
+  }
+  const extras = written.filter((id) => isSingleStaff(id) && single[staffPlace(id)]?.extra)
   const echoed = new Set(
     music.notes.flatMap((n) =>
       n.hand === 'staff' && n.lyrics && written.includes(staffOf(n)) ? [n.lyrics] : [],
@@ -835,16 +843,22 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
       lines: (placed.midBarlines ?? []).map(({ at }) => at + from),
     }
     const chords = barChords(notes, bar, tiedOn, echoed)
-    const staff = (id: StaffId): ScoreVoice[] => {
-      if (!written.includes(id)) return []
-      if (isSingleStaff(id) && divided.blank.get(index)?.includes(id)) return blankStaff(bar)
-      const keyed = { ...bar, key: transposedKey(bar.key, shiftOf(id)) }
-      const marked = (music.rests ?? []).filter(
+    const markedRests = (id: StaffId) =>
+      (music.rests ?? []).filter(
         (rest) =>
           staffOf(rest) === id &&
           rest.startTick >= placed.startTick &&
           rest.startTick < placed.startTick + ticks,
       )
+    const absent = extras.filter((id) =>
+      absentIn(id, index, !chords.has(id) && markedRests(id).length === 0),
+    )
+    const staff = (id: StaffId): ScoreVoice[] => {
+      if (!written.includes(id)) return []
+      if (absent.includes(id) || (isSingleStaff(id) && divided.blank.get(index)?.includes(id)))
+        return blankStaff(bar)
+      const keyed = { ...bar, key: transposedKey(bar.key, shiftOf(id)) }
+      const marked = markedRests(id)
       const cued = cues.some((cue) => cue.staff === id && index >= cue.first && index <= cue.last)
       const voices = restUnderCue(writeStaff(chords.get(id) ?? [], keyed, marked), keyed, cued)
       const others = isSingleStaff(id) ? condensed.get(id) : undefined
@@ -903,6 +917,7 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
           }
         : {}),
       staves,
+      ...(absent.length > 0 ? { absent } : {}),
       ...(Object.keys(ossiaStaves).length > 0 ? { ossia: ossiaStaves } : {}),
       chords: (music.plain || layout.chords === false ? [] : music.chords)
         .filter(
@@ -927,7 +942,8 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
     ...(music.tempoUnit ? { tempoUnit: music.tempoUnit } : {}),
     ...(music.tempoText ? { tempoText: music.tempoText } : {}),
     ...(music.tempoTo ? { tempoTo: music.tempoTo } : {}),
-    staves: written,
+    staves: presentStaves(written, measures),
+    ...(extras.length > 0 ? { extras } : {}),
     ...(shifts.some((shift) => shift !== 0)
       ? {
           transposed: Object.fromEntries(

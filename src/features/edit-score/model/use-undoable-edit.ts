@@ -1,5 +1,6 @@
 import { sayUndo } from '@piano/ui'
 import { useScoreEditorContext } from './editor-context'
+import type { EditorAction } from './state'
 import type { EditorStore } from './store'
 
 type History = Pick<EditorStore, 'getState' | 'subscribe'>
@@ -17,12 +18,16 @@ export function stepsBackTo(store: History, before: unknown): number {
   return at < 0 ? 0 : past.length - at
 }
 
-export function useUndoableEdit(): <Made>(
+type UndoableEdit = <Made>(
   edit: () => Made,
   said: string | ((made: Made) => string),
   undone?: () => void,
-) => void {
-  const { actions, store } = useScoreEditorContext()
+) => void
+
+export function undoableEditOf(
+  store: History,
+  dispatch: (action: EditorAction) => void,
+): UndoableEdit {
   return (edit, said, undone) => {
     const before = store.getState().draft
     const made = edit()
@@ -30,10 +35,15 @@ export function useUndoableEdit(): <Made>(
     sayUndo(
       typeof said === 'string' ? said : said(made),
       () => {
-        actions.dispatch({ type: 'undoTo', steps: stepsBackTo(store, before) })
+        dispatch({ type: 'undoTo', steps: stepsBackTo(store, before) })
         undone?.()
       },
       draftWatch(store),
     )
   }
+}
+
+export function useUndoableEdit(): UndoableEdit {
+  const { actions, store } = useScoreEditorContext()
+  return undoableEditOf(store, actions.dispatch)
 }

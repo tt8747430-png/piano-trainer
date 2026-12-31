@@ -43,6 +43,7 @@ import {
   type Tick,
   type MeterChange,
   voiceOf,
+  type ExtraStaff,
 } from '@piano/music'
 import { isSingleStaff, PIANO_STAVES, singleStaff, staffPlace } from '@piano/music/notation'
 import { readSongFileData } from './app-data'
@@ -277,6 +278,49 @@ function restsOf(score: ReadScore, layers: readonly PlacedLayer[], end: Tick): D
   })
 }
 
+interface PianoStaves {
+  readonly rhStaff?: number | undefined
+  readonly lhStaff?: number | undefined
+  readonly more: readonly number[]
+  readonly extras: ReadonlyMap<number, ExtraStaff>
+}
+
+function pianoStaves(score: ReadScore, part: ReadPart | undefined): PianoStaves {
+  const all = part?.staves ?? []
+  const comes = (staff: number) => (score.staves[staff]?.shown ?? []).length > 0
+  const [rhStaff, lhStaff] = all.filter((staff) => !comes(staff))
+  if (rhStaff === undefined || lhStaff === undefined) {
+    const [first, second, ...more] = all
+    return { rhStaff: first, lhStaff: second, more, extras: new Map() }
+  }
+  const upper = all.indexOf(rhStaff)
+  const lower = all.indexOf(lhStaff)
+  const clefOf = (staff: number | undefined) =>
+    staff === undefined ? undefined : score.staves[staff]?.clef
+  const between = all.slice(upper + 1, lower).filter(comes)
+  const beside = (staff: number): Pick<ExtraStaff, 'hand' | 'side'> => {
+    const at = all.indexOf(staff)
+    if (at < upper) return { hand: 'rh', side: 'above' }
+    if (at > lower) return { hand: 'lh', side: 'below' }
+    const nearLeft =
+      between.length > 1
+        ? staff !== between[0]
+        : clefOf(staff) === clefOf(lhStaff) && clefOf(staff) !== clefOf(rhStaff)
+    return nearLeft ? { hand: 'lh', side: 'above' } : { hand: 'rh', side: 'below' }
+  }
+  const extras = new Map<number, ExtraStaff>()
+  const taken = new Set<string>()
+  for (const staff of all.filter(comes)) {
+    const place = beside(staff)
+    const key = `${place.hand} ${place.side}`
+    if (taken.has(key)) continue
+    taken.add(key)
+    extras.set(staff, { ...place, bars: score.staves[staff]?.shown ?? [] })
+  }
+  const more = all.filter((staff) => staff !== rhStaff && staff !== lhStaff && !extras.has(staff))
+  return { rhStaff, lhStaff, more, extras }
+}
+
 const isKeyboardPart = (score: ReadScore, part: ReadPart): boolean =>
   part.staves.length === 2 &&
   part.instruments === undefined &&
@@ -354,7 +398,7 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
   const pianoPart = score.parts.findLast(
     (part) => part.staves.length >= 2 && part.instruments === undefined,
   )
-  const [rhStaff, lhStaff, ...more] = pianoPart?.staves ?? []
+  const { rhStaff, lhStaff, more, extras } = pianoStaves(score, pianoPart)
   const ossiaBeside = (side: -1 | 1): number | undefined => {
     if (!pianoPart) return undefined
     const [staff, ...others] = score.parts[score.parts.indexOf(pianoPart) + side]?.staves ?? []
@@ -366,11 +410,12 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
     ['rh', ossiaBeside(-1)],
     ['lh', ossiaBeside(1)],
   ]
-  const single = score.parts
+  const plain = score.parts
     .flatMap((part) => (part === pianoPart ? more : part.staves))
     .filter((staff) => ossiaStaves.every(([, ossia]) => ossia !== staff))
+  const single = [...plain, ...extras.keys()]
   const pianoIndex = pianoPart ? score.parts.indexOf(pianoPart) : score.parts.length
-  const pianoAt = single.filter((staff) => (score.staves[staff]?.part ?? -1) <= pianoIndex).length
+  const pianoAt = plain.filter((staff) => (score.staves[staff]?.part ?? -1) <= pianoIndex).length
   const end = score.bars.reduce((sum, bar) => sum + bar.ticks, 0)
 
   const sung = new Map<number, number>()
@@ -387,6 +432,7 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
   const staves: DraftStaff[] = single.map((staff) => {
     const read = notesOn(staff)
     const placed = score.staves[staff]
+    const extra = extras.get(staff)
     const part = score.parts[placed?.part ?? -1]
     const held = part?.instruments?.find((each) => each.staves.includes(staff))
     const name = held
@@ -398,6 +444,7 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
         : undefined
     return {
       ...(name ? { name } : {}),
+      ...(extra ? { extra } : {}),
       clef: placed?.clef ?? 'treble',
       ...(placed?.transposition ? { transposition: placed.transposition } : {}),
       notes: staffVoices(
@@ -515,7 +562,7 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
     pattern,
     sections,
     staves,
-    ...(pianoAt < single.length ? { pianoAt } : {}),
+    ...(pianoAt < plain.length ? { pianoAt } : {}),
     leadSheet:
       staves.length > 0 &&
       (!pianoPart || pianoPart.staves.every((staff) => score.staves[staff]?.hidden)),

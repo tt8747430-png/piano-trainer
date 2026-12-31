@@ -1,14 +1,15 @@
 import type { Draft, DraftNote, DraftSpan, NoteLayer } from '@/entities/piece'
 import { NOTE_VOICES, voiceOf, type NoteVoice, type Tick } from '@piano/music'
 import { carried, voiceTaken, spanIn, spansFollowing } from './moved-spans'
-import { isAt, notesOf, withNotes, type Where } from './notes'
+import { isAt, notesOf, withNotes } from './notes'
 import { writtenIn } from './voices'
-import { shownRows } from './rows'
+import { noteRows } from './chord-note'
+import type { Stretch } from './rows'
 import { selectionSpan } from './caret-moves'
 import type { EditorState } from './state'
 
-const stavesFrom = (draft: Draft, layer: NoteLayer): NoteLayer[] => {
-  const rows = shownRows(draft).filter((row): row is NoteLayer => row !== 'chords')
+const stavesFrom = (draft: Draft, layer: NoteLayer, where: Stretch): NoteLayer[] => {
+  const rows = noteRows(draft, where)
   const at = rows.indexOf(layer)
   return at < 0 ? [] : rows.slice(at)
 }
@@ -36,10 +37,10 @@ function withPartSpans(
   return { ...draft, spans: [...stay, ...parts] }
 }
 
-function explodeVoices(draft: Draft, layer: NoteLayer, where: Where): Draft | null {
+function explodeVoices(draft: Draft, layer: NoteLayer, where: Stretch): Draft | null {
   const chosen = notesOf(draft, layer).filter(isAt(where))
   const voices = NOTE_VOICES.filter((voice) => chosen.some((n) => voiceOf(n) === voice))
-  const staves = stavesFrom(draft, layer)
+  const staves = stavesFrom(draft, layer, where)
   if (voices.length < 2 || staves.length < voices.length) return null
   const from = Math.min(...chosen.map((n) => n.startTick))
   const to = Math.max(...chosen.map((n) => n.startTick + n.durationTicks))
@@ -62,10 +63,10 @@ function explodeVoices(draft: Draft, layer: NoteLayer, where: Where): Draft | nu
   return withPartSpans(exploded, others, { from, to, on: over }, moves)
 }
 
-export function explodeNotes(draft: Draft, layer: NoteLayer, where: Where): Draft {
+export function explodeNotes(draft: Draft, layer: NoteLayer, where: Stretch): Draft {
   const byVoice = explodeVoices(draft, layer, where)
   if (byVoice) return byVoice
-  const staves = stavesFrom(draft, layer)
+  const staves = stavesFrom(draft, layer, where)
   const chords = chordsOf(notesOf(draft, layer).filter(isAt(where)))
   const widest = Math.min(staves.length, Math.max(0, ...chords.map((chord) => chord.length)))
   if (widest < 2) return draft
@@ -91,8 +92,8 @@ export function explodeNotes(draft: Draft, layer: NoteLayer, where: Where): Draf
   return withPartSpans(exploded, draft, { from, to, on: over }, parts)
 }
 
-export function implodeNotes(draft: Draft, layer: NoteLayer, where: Where): Draft {
-  const [, ...others] = stavesFrom(draft, layer)
+export function implodeNotes(draft: Draft, layer: NoteLayer, where: Stretch): Draft {
+  const [, ...others] = stavesFrom(draft, layer, where)
   const base = notesOf(draft, layer)
   const sounding = (n: DraftNote, at: number) =>
     n.startTick <= at && at < n.startTick + n.durationTicks
@@ -134,13 +135,18 @@ export function implodeNotes(draft: Draft, layer: NoteLayer, where: Where): Draf
   return { ...withNotes(draft, layer, [...base, ...added]), spans }
 }
 
-export function staffBeside(draft: Draft, layer: NoteLayer, by: 1 | -1): NoteLayer | undefined {
-  const rows = shownRows(draft).filter((row): row is NoteLayer => row !== 'chords')
+export function staffBeside(
+  draft: Draft,
+  layer: NoteLayer,
+  where: Stretch,
+  by: 1 | -1,
+): NoteLayer | undefined {
+  const rows = noteRows(draft, where)
   return rows[rows.indexOf(layer) + by]
 }
 
-export function movedToStaff(draft: Draft, layer: NoteLayer, where: Where, by: 1 | -1): Draft {
-  const target = staffBeside(draft, layer, by)
+export function movedToStaff(draft: Draft, layer: NoteLayer, where: Stretch, by: 1 | -1): Draft {
+  const target = staffBeside(draft, layer, where, by)
   if (target === undefined) return draft
   const notes = notesOf(draft, layer)
   const moving = notes.filter(isAt(where))
@@ -165,7 +171,7 @@ export function movedToStaff(draft: Draft, layer: NoteLayer, where: Where, by: 1
   }
 }
 
-export const chordSpan = (state: EditorState): Where =>
+export const chordSpan = (state: EditorState): Stretch =>
   state.selection ? selectionSpan(state.selection) : state.caret
 
 const noteLayer = (state: EditorState): NoteLayer | null =>

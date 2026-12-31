@@ -22,6 +22,7 @@ import {
   closedScore,
   pianoReduction,
   openedScore,
+  hasOwnStaves,
 } from '@/entities/piece'
 import { nameChords } from './named-chords'
 import {
@@ -38,7 +39,9 @@ import {
 } from './bar-marks'
 import { movedClef, setClefIn } from './clefs'
 import { shownRows, staffLeftFor } from './rows'
+import { addExtraStaff, extraLayer, onStandingStaff, removeExtraStaves } from './extra-staves'
 import { scaleNotes } from './scale'
+import { barsSpan } from './timeline'
 import { chordSpan, explodeNotes, implodeNotes, movedToStaff, staffBeside } from './explode'
 import { isGridStep, movedByGrid, nextGrid, requantized } from './grid'
 import {
@@ -516,8 +519,9 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
     next.insertStop !== null && next.draft !== state.draft
       ? { ...next, insertStop: stopCarried(state.draft, next.draft, next.insertStop) }
       : next
+  const standing = onStandingStaff(carried)
   const grew =
-    carried.growing && ENDS_GROWING.has(action.type) ? { ...carried, growing: null } : carried
+    standing.growing && ENDS_GROWING.has(action.type) ? { ...standing, growing: null } : standing
   return grew.waiting.length > 0 && (grew.layer !== state.layer || ENDS_WAITING.has(action.type))
     ? { ...grew, waiting: [] }
     : grew
@@ -1401,6 +1405,28 @@ function reduced(state: EditorState, action: Keyed): EditorState {
         movesCaret(action.edit) ? { caret: 0, selection: null, chordNote: null, struck: null } : {},
       )
     }
+    case 'addExtraStaff': {
+      const bars = chosenBars(state)
+      const next = addExtraStaff(draft, bars, action.hand, action.side)
+      const added = extraLayer(next, action.hand, action.side)
+      if (next === draft || added === undefined) return state
+      return commit(state, next, {
+        layer: added,
+        caret: barsSpan(next, bars)?.from ?? caret,
+        chordNote: null,
+        struck: null,
+      })
+    }
+    case 'removeExtraStaff': {
+      const next = removeExtraStaves(state)
+      if (next.draft === draft) return state
+      return commit(state, next.draft, {
+        layer: next.layer,
+        selection: null,
+        chordNote: null,
+        struck: null,
+      })
+    }
     case 'divisi':
     case 'unison': {
       if (layer === 'chords' || isHandLayer(layer)) return state
@@ -1429,8 +1455,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
         }),
       )
     case 'piano': {
-      if (draft.leadSheet === action.hidden || (action.hidden && draft.staves.length === 0))
-        return state
+      if (draft.leadSheet === action.hidden || (action.hidden && !hasOwnStaves(draft))) return state
       const next = playersNumbered({ ...draft, leadSheet: action.hidden }, 'piano')
       const leaves = action.hidden && isHandLayer(layer)
       return commit(state, next, leaves ? { layer: staffLeftFor(next), struck: null } : {})
@@ -1667,7 +1692,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       if (next === draft) return state
       return commit(state, next, {
         struck: null,
-        layer: staffBeside(draft, layer, action.by) ?? layer,
+        layer: staffBeside(draft, layer, chordSpan(state), action.by) ?? layer,
         selection: state.selection,
       })
     }
@@ -1700,9 +1725,9 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'realize':
       return noteEdit(state, (d, l) => realizeChords(d, l, chosenBars(state)))
     case 'explode':
-      return noteEdit(state, explodeNotes, chordSpan)
+      return noteEdit(state, (d, l) => explodeNotes(d, l, chordSpan(state)))
     case 'implode':
-      return noteEdit(state, implodeNotes, chordSpan)
+      return noteEdit(state, (d, l) => implodeNotes(d, l, chordSpan(state)))
     case 'rotate':
       return noteEdit(state, (d, l, w) => rotateNotes(d, l, w, action.by))
     case 'retrograde':

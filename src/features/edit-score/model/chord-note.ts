@@ -1,10 +1,10 @@
 import { NOTE_VOICES, voiceOf, type NoteVoice } from '@piano/music'
 import { itemAt } from './caret'
-import { placed } from './caret-moves'
+import { placed, selectionSpan } from './caret-moves'
 import { type Layer, type NoteLayer, type Draft } from '@/entities/piece'
 import { marksAt, sameMark } from './mark-edits'
 import { notesAt, notesOf } from './notes'
-import { shownRows } from './rows'
+import { rowsIn, shownRows, type Stretch } from './rows'
 import type { EditorState, Selection } from './state'
 
 function staffNear(layer: Layer, direction: -1 | 1, rows: readonly Layer[]): Layer {
@@ -45,7 +45,7 @@ export function chordNoteStep(state: EditorState, direction: -1 | 1): EditorStat
 
 export function staffStep(state: EditorState, direction: -1 | 1): EditorState {
   const { draft, layer, caret } = state
-  const row = staffNear(layer, direction > 0 ? -1 : 1, shownRows(draft))
+  const row = staffNear(layer, direction > 0 ? -1 : 1, rowsIn(draft, caret))
   if (row === layer) return state
   return {
     ...state,
@@ -60,15 +60,18 @@ export function staffStep(state: EditorState, direction: -1 | 1): EditorState {
   }
 }
 
-export const noteRows = (draft: Draft): NoteLayer[] =>
-  shownRows(draft).filter((row): row is NoteLayer => row !== 'chords')
+export const noteRows = (draft: Draft, where?: Stretch): NoteLayer[] =>
+  (where === undefined ? shownRows(draft) : rowsIn(draft, where)).filter(
+    (row): row is NoteLayer => row !== 'chords',
+  )
 
 export function stavesBetween(
   draft: Draft,
   layer: NoteLayer,
   other: NoteLayer,
+  where: Stretch,
 ): readonly NoteLayer[] {
-  const rows = noteRows(draft)
+  const rows = noteRows(draft, where)
   const from = rows.indexOf(layer)
   const to = rows.indexOf(other)
   if (from < 0 || to < 0) return [layer]
@@ -80,7 +83,10 @@ export function selectedStaves(
   layer: Layer,
   selection: Selection | null,
 ): readonly NoteLayer[] {
-  return layer === 'chords' ? [] : stavesBetween(draft, layer, selection?.staffHead ?? layer)
+  if (layer === 'chords') return []
+  return selection?.staffHead === undefined
+    ? [layer]
+    : stavesBetween(draft, layer, selection.staffHead, selectionSpan(selection))
 }
 
 export function reachStaff(state: EditorState, direction: -1 | 1, far: boolean): EditorState {
@@ -88,7 +94,7 @@ export function reachStaff(state: EditorState, direction: -1 | 1, far: boolean):
   if (layer === 'chords') return state
   const here = itemAt(draft, layer, state.caret)
   const selection = state.selection ?? { anchor: here, head: here }
-  const rows = noteRows(draft)
+  const rows = noteRows(draft, selectionSpan(selection))
   const at = rows.indexOf(selection.staffHead ?? layer)
   const next = far
     ? direction > 0

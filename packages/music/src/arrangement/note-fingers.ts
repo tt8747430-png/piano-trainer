@@ -1,5 +1,5 @@
 import { fingerPart, type Finger } from '@piano/music'
-import type { PerformanceNote } from './types'
+import { playedBy, type PerformanceNote } from './types'
 
 const known = new WeakMap<readonly PerformanceNote[], ReadonlyMap<PerformanceNote, Finger>>()
 
@@ -11,7 +11,7 @@ export function noteFingers(
   const fingers = new Map<PerformanceNote, Finger>()
   for (const hand of ['rh', 'lh'] as const) {
     const played = notes
-      .filter((note) => note.hand === hand && !note.silent)
+      .filter((note) => playedBy(note) === hand && !note.silent)
       .toSorted((a, b) => a.startTick - b.startTick || a.midi - b.midi)
     const own = fingerPart(
       played.map((note) => ({

@@ -7,14 +7,14 @@ export function caretStaves(state: EditorState): readonly NoteLayer[] {
   const { draft, layer, caretReach, caretShown, selection, mark } = state
   if (layer === 'chords') return []
   return caretReach !== null && caretShown && selection === null && mark === null
-    ? stavesBetween(draft, layer, caretReach)
+    ? stavesBetween(draft, layer, caretReach, state.caret)
     : [layer]
 }
 
 export function caretReached(state: EditorState, direction: -1 | 1): EditorState {
   const { draft, layer } = state
   if (layer === 'chords' || !state.caretShown || state.selection) return state
-  const rows = noteRows(draft)
+  const rows = noteRows(draft, state.caret)
   const next = rows[rows.indexOf(state.caretReach ?? layer) - direction]
   return next === undefined ? state : { ...state, caretReach: next === layer ? null : next }
 }

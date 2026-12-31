@@ -29,6 +29,8 @@ import type {
   PlacedSpan,
   Span,
   Crossing,
+  ExtraSide,
+  ExtraStaff,
 } from '@piano/music'
 
 export type NoteValue = 0.5 | 1 | 2 | 4 | 8 | 16 | 32 | 64 | 128
@@ -107,7 +109,11 @@ export interface TimedMusic {
     readonly look?: ChordLook
   }[]
   readonly pedal?: readonly PedalEvent[]
-  readonly staves?: readonly { readonly clef: Clef; readonly transposition?: number }[]
+  readonly staves?: readonly {
+    readonly clef: Clef
+    readonly transposition?: number
+    readonly extra?: ExtraStaff
+  }[]
   readonly piano?: boolean
   readonly pianoAt?: number
   readonly sungLines?: StaffSungLines
@@ -184,12 +190,25 @@ export const PIANO_STAVES = ['treble', 'bass'] as const
 type PianoStaff = (typeof PIANO_STAVES)[number]
 export type StaffId = SingleStaff | PianoStaff
 export const singleStaff = (place: number): SingleStaff => `staff${place}`
-export const stavesInOrder = (count: number, pianoAt: number = count): StaffId[] =>
-  Array.from({ length: count }, (_, place): StaffId => singleStaff(place)).toSpliced(
-    Math.min(pianoAt, count),
-    0,
-    ...PIANO_STAVES,
-  )
+export function stavesInOrder(
+  staves: readonly { readonly extra?: ExtraStaff }[],
+  pianoAt: number = staves.length,
+): StaffId[] {
+  const placesOf = (kept: (extra: ExtraStaff | undefined, place: number) => boolean): StaffId[] =>
+    staves.flatMap(({ extra }, place) => (kept(extra, place) ? [singleStaff(place)] : []))
+  const beside = (hand: Hand, side: ExtraSide) =>
+    placesOf((extra) => extra?.hand === hand && extra.side === side)
+  return [
+    ...placesOf((extra, place) => !extra && place < pianoAt),
+    ...beside('rh', 'above'),
+    'treble',
+    ...beside('rh', 'below'),
+    ...beside('lh', 'above'),
+    'bass',
+    ...beside('lh', 'below'),
+    ...placesOf((extra, place) => !extra && place >= pianoAt),
+  ]
+}
 export const isSingleStaff = (staff: string): staff is SingleStaff => /^staff\d+$/.test(staff)
 export const staffPlace = (staff: SingleStaff): number => Number(staff.slice('staff'.length))
 export const crossedStaff = (staff: StaffId, cross: Crossing): StaffId =>
@@ -224,6 +243,7 @@ export interface Measure extends BarMarks {
   readonly clefs?: Readonly<Partial<Record<StaffId, Clef>>>
   readonly transpositions?: Transpositions
   readonly staves: StaffVoices
+  readonly absent?: readonly StaffId[]
   readonly ossia?: Partial<StaffVoices>
   readonly chords: readonly ChordMark[]
   readonly pedal?: readonly PedalEvent[]
@@ -343,6 +363,7 @@ export interface Score {
   readonly tempoText?: string
   readonly tempoTo?: number
   readonly staves: readonly StaffId[]
+  readonly extras?: readonly StaffId[]
   readonly transposed?: Transpositions
   readonly concert?: Transpositions
   readonly measures: readonly Measure[]

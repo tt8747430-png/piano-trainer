@@ -3,7 +3,7 @@ import {
   choirVoiceOf,
   instrumentNamed,
   INSTRUMENTS_MAX,
-  playerStaves,
+  ownStavesOf,
   playersOf,
   type DivisiChange,
   type Draft,
@@ -37,7 +37,7 @@ const changedPlayer = (draft: Draft, id: PlayerId, change: (player: Player) => P
 })
 
 const lastPlace = (player: Player): number | undefined => {
-  const places = playerStaves(player).filter(isSingleStaff).map(staffPlace)
+  const places = ownStavesOf(player).filter(isSingleStaff).map(staffPlace)
   return places.length > 0 ? Math.max(...places) : undefined
 }
 

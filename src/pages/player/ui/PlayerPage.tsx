@@ -111,8 +111,9 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
   const voices = useMemo(() => voicesByStaff(performance.notes), [performance.notes])
   const reach = useMemo(() => handReach(performance), [performance])
   const tracks = useScoreTracks({
-    staves: (performance.staves ?? []).map(({ clef }, place) => ({
+    staves: (performance.staves ?? []).map(({ clef, extra }, place) => ({
       clef,
+      ...(extra ? { extra } : {}),
       name: chart?.staves?.[place]?.name,
     })),
     piano,

@@ -9,6 +9,7 @@ import {
   openedScore,
   changedPlayer,
   groupsOf,
+  hasOwnStaves,
   INSTRUMENTS_MAX,
   isSplittable,
   joinedPlayer,
@@ -202,7 +203,7 @@ export function PlayersPanel() {
   }
   const removePlayer = (player: Player, name: string) => {
     const places = playerStaves(player).filter(isSingleStaff).map(staffPlace)
-    if (places.length === 0) {
+    if (!playerStaves(player).every(isSingleStaff)) {
       remove({ piano: name })
       return
     }
@@ -305,8 +306,7 @@ export function PlayersPanel() {
         key: 'delete',
         label: t('instruments.delete'),
         destructive: true,
-        hidden:
-          lastStaff || (!playerStaves(player).some(isSingleStaff) && draft.staves.length === 0),
+        hidden: lastStaff || (!playerStaves(player).every(isSingleStaff) && !hasOwnStaves(draft)),
         onSelect: () => removePlayer(player, name),
       },
     ]

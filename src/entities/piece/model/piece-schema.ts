@@ -1,3 +1,4 @@
+import { EXTRA_SIDES } from '@piano/music'
 import { playbackOptionsSchema } from './playback-options'
 import * as v from 'valibot'
 import {
@@ -21,6 +22,7 @@ import { scoreHeaderSchema } from './score-header'
 import type { PieceMusic } from './music'
 import { musicSplit } from './layout-split'
 import { sharedMusicInBars } from './sections-step'
+import { HAND_IDS } from './parse-hands'
 import { KEY_TEXTS } from './key-text'
 import { spansSchema } from './spans'
 import { textStylesSchema } from './text-styles-schema'
@@ -206,6 +208,13 @@ function pieceSchemas(published: boolean) {
           name: v.optional(v.union([v.string(), text])),
           clef: v.optional(clef),
           transposition: v.optional(v.pipe(v.number(), v.integer())),
+          extra: v.optional(
+            v.strictObject({
+              hand: v.picklist(HAND_IDS),
+              side: v.picklist(EXTRA_SIDES),
+              bars: list(v.strictObject({ first: count, last: count })),
+            }),
+          ),
           notes: v.string(),
           spans,
         }),

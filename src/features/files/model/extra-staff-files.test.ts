@@ -1,0 +1,77 @@
+import { expect, it } from 'vitest'
+import { readDraft, type PieceMusic } from '@/entities/piece'
+import { mscxToMusicXml, musicXmlToMscx } from '@/shared/lib/musicxml'
+import { readSong } from '../testing/read-song'
+import { musicXmlOf, type SongFileNames } from './music-xml-of'
+import { songOfMusicXml } from './song-of-music-xml'
+
+const NAMES: SongFileNames = { title: 'Prelude', headings: [], staffNames: [], piano: 'Piano' }
+
+const PRELUDE: PieceMusic = {
+  key: 'C',
+  meter: '4/4',
+  tempo: 80,
+  pattern: 'r1',
+  lines: ['{verse} C C C C'],
+  hands: { rh: 'C5/4 | D5/4 | E5/4 | F5/4', lh: 'C3/4 | D3/4 | E3/4 | F3/4' },
+  staves: [
+    {
+      clef: 'treble',
+      notes: 'r/4 | C6/4',
+      extra: { hand: 'rh', side: 'above', bars: [{ first: 1, last: 2 }] },
+    },
+    {
+      clef: 'bass',
+      notes: 'r/4 | r/4 | C2/4',
+      extra: { hand: 'lh', side: 'above', bars: [{ first: 2, last: 2 }] },
+    },
+  ],
+}
+
+const read = (xml: string) => {
+  const { staves, hands, leadSheet } = readDraft(
+    readSong(songOfMusicXml(xml, 'again.musicxml')).song.music,
+  )
+  return {
+    leadSheet,
+    hands: [hands.rh, hands.lh].map((notes) => notes.map(({ midi }) => midi)),
+    staves: staves.map(({ name, clef, extra, notes }) => ({
+      name,
+      clef,
+      extra,
+      notes: notes.map(({ midi, startTick }) => [midi, startTick]),
+    })),
+  }
+}
+
+const written = readDraft(PRELUDE)
+const kept = {
+  leadSheet: false,
+  hands: [written.hands.rh, written.hands.lh].map((notes) => notes.map(({ midi }) => midi)),
+  staves: written.staves.map(({ clef, extra, notes }) => ({
+    name: undefined,
+    clef,
+    extra,
+    notes: notes.map(({ midi, startTick }) => [midi, startTick]),
+  })),
+}
+
+it('keeps the extra piano staves and their bars through MusicXML, in one part', () => {
+  const xml = musicXmlOf(PRELUDE, NAMES)
+  expect(xml.match(/<score-part /g)).toHaveLength(1)
+  expect(xml).toContain('<staves>4</staves>')
+  expect(read(xml)).toEqual(kept)
+})
+
+it('hides an extra piano staff where it is empty in a MuseScore file, and reads it back', () => {
+  const mscx = musicXmlToMscx(musicXmlOf(PRELUDE, NAMES))
+  expect(mscx.match(/<hideWhenEmpty>1/g)).toHaveLength(2)
+  const [above, left] = kept.staves
+  expect(read(mscxToMusicXml(mscx))).toEqual({
+    ...kept,
+    staves: [
+      { ...above, extra: { hand: 'rh', side: 'above', bars: [{ first: 1, last: 1 }] } },
+      left,
+    ],
+  })
+})

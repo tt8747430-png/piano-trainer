@@ -2,9 +2,21 @@ import { useSameWhileEqual } from '@piano/ui'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { noteStaff, useStaffNames, useStaffTitle, type StaffName } from '@/entities/piece'
-import { NOTE_VOICES, type Clef, type NoteVoice, type OtherVoice } from '@piano/music'
+import {
+  NOTE_VOICES,
+  type Clef,
+  type NoteVoice,
+  type OtherVoice,
+  type ExtraStaff,
+} from '@piano/music'
 import type { NoteHand } from '@piano/music/arrangement'
-import { singleStaff, type StaffId } from '@piano/music/notation'
+import {
+  isSingleStaff,
+  PIANO_STAVES,
+  staffPlace,
+  stavesInOrder,
+  type StaffId,
+} from '@piano/music/notation'
 import type { TrackId } from '../staves'
 
 const withVoices = (
@@ -29,17 +41,12 @@ interface PlayedNote {
   readonly voice?: OtherVoice
 }
 
-const PIANO_STAVES = [
-  { id: 'treble', name: 'upper' },
-  { id: 'bass', name: 'lower' },
-] as const
-
 export function pianoStavesHeard(
   notes: readonly PlayedNote[],
   printed: boolean,
 ): readonly ('treble' | 'bass')[] {
   const played = new Set(notes.map(noteStaff))
-  return PIANO_STAVES.flatMap(({ id }) => (printed || played.has(id) ? [id] : []))
+  return PIANO_STAVES.filter((id) => printed || played.has(id))
 }
 
 export function voicesByStaff(
@@ -64,7 +71,11 @@ export function useScoreTracks({
   recording,
   notes,
 }: {
-  staves: readonly { readonly name?: StaffName; readonly clef: Clef }[]
+  staves: readonly {
+    readonly name?: StaffName
+    readonly clef: Clef
+    readonly extra?: ExtraStaff
+  }[]
   piano: boolean
   pianoAt?: number | undefined
   recording: boolean
@@ -74,29 +85,41 @@ export function useScoreTracks({
   const names = useStaffNames(staves)
   const title = useStaffTitle()
   const clefs = useSameWhileEqual(staves.map(({ clef }) => clef))
+  const order = useSameWhileEqual(stavesInOrder(staves, pianoAt))
+  const extras = useSameWhileEqual(staves.map(({ extra }) => extra !== undefined))
   const voices = useMemo(() => voicesByStaff(notes), [notes])
   const heard = useMemo(() => pianoStavesHeard(notes, piano), [notes, piano])
   return useMemo(() => {
-    const single = clefs.map((clef, place) => ({
-      id: singleStaff(place),
-      label: title(names[place], place),
-      clef,
-      drawn: true,
-      ...withVoices(voices, singleStaff(place)),
-    }))
+    const trackOf = (staff: StaffId): ScoreTrack[] => {
+      if (!isSingleStaff(staff))
+        return heard.includes(staff)
+          ? [
+              {
+                id: staff,
+                label: t(`music:view.${staff === 'treble' ? 'upper' : 'lower'}`),
+                clef: staff,
+                drawn: piano,
+                ...withVoices(voices, staff),
+              },
+            ]
+          : []
+      const place = staffPlace(staff)
+      const clef = clefs[place]
+      return [
+        {
+          id: staff,
+          label: title(names[place], place),
+          ...(clef ? { clef } : {}),
+          drawn: piano || extras[place] !== true,
+          ...withVoices(voices, staff),
+        },
+      ]
+    }
     return [
-      ...single.slice(0, pianoAt),
-      ...PIANO_STAVES.filter(({ id }) => heard.includes(id)).map(({ id, name }) => ({
-        id,
-        label: t(`music:view.${name}`),
-        clef: id,
-        drawn: piano,
-        ...withVoices(voices, id),
-      })),
-      ...single.slice(pianoAt),
+      ...order.flatMap(trackOf),
       ...(recording
         ? [{ id: 'recording' as const, label: t('player:sound.recording'), drawn: false }]
         : []),
     ]
-  }, [clefs, names, title, t, piano, pianoAt, recording, voices, heard])
+  }, [clefs, order, extras, names, title, t, piano, recording, voices, heard])
 }

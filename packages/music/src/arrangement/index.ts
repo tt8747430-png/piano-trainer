@@ -102,6 +102,7 @@ export {
   type Performance,
   type PerformanceBar,
   isStruck,
+  playedBy,
   type PerformanceNote,
   type PerformedChord,
   type StaffMusic,

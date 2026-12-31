@@ -30,6 +30,7 @@ import {
 import { unnamedStaff } from './unnamed-staff'
 import { castStaves, choirVoiceOf, groupsOf, playersOf, type Cast } from './players'
 import {
+  ownStavesOf,
   playerStaves,
   type CustomLayout,
   type Instrument,
@@ -302,7 +303,7 @@ export function viewRefs(music: LaidOut, voices: VoicesShown = {}): readonly Lay
   const choir = condenseGroupsOf(music, score).length > 0
   const alone = players.length < 2
   const parts = players.flatMap((player) => {
-    const staves = playerStaves(player)
+    const staves = ownStavesOf(player)
     const each = staves.flatMap((staff) => [
       ...(alone && staves.length > 1 ? [staffRef(staff)] : []),
       ...(alone || isSingleStaff(staff) ? (voices[staff] ?? []) : []).map((voice) =>

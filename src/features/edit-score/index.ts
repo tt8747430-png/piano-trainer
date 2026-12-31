@@ -288,8 +288,9 @@ export {
   nearestInBar,
   noteDropTarget,
 } from './model/note-drop'
+export { extraNotesIn } from './model/extra-staves'
 export { useRemoveStaff } from './model/use-remove-staff'
-export { useUndoableEdit } from './model/use-undoable-edit'
+export { undoableEditOf, useUndoableEdit } from './model/use-undoable-edit'
 export { TempoChangePopover, TempoPopover } from './ui/TempoPopover'
 export { midBarlineHere, midBarlineRefusal, tempoHere } from './model/caret-marks'
 export { useClefAt } from './model/use-clef-at'

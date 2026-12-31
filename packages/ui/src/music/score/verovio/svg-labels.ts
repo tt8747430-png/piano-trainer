@@ -18,11 +18,14 @@ export function labelsOf(
   svg: SVGSVGElement,
   at: (box: Extent) => Extent,
   staves: ScoreLayout['staves'],
+  extras: readonly StaffId[] = [],
 ): StaffLabel[] {
   const piano = middleOf([staves.treble, staves.bass])
   const named: { readonly staves: StaffLabel['staves']; readonly middle: number }[] = [
     ...Object.entries(staves).flatMap(([staff, box]) =>
-      isSingleStaff(staff) && box ? [{ staves: staff, middle: (box.top + box.bottom) / 2 }] : [],
+      isSingleStaff(staff) && !extras.includes(staff) && box
+        ? [{ staves: staff, middle: (box.top + box.bottom) / 2 }]
+        : [],
     ),
     ...(piano === null ? [] : [{ staves: 'piano' as const, middle: piano }]),
   ]

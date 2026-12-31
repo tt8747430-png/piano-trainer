@@ -26,6 +26,7 @@ import type {
   PlacedRest,
   RestMarks,
   Crossing,
+  ExtraStaff,
 } from '@piano/music'
 
 export interface ChartChord extends Chord {
@@ -81,6 +82,7 @@ export type StaffNote = Omit<HandNote, 'cross'>
 export interface StaffMusic {
   readonly clef: Clef
   readonly transposition?: number
+  readonly extra?: ExtraStaff
   readonly notes: readonly StaffNote[]
   readonly spans?: readonly Span[]
   readonly rests?: readonly RestMarks[]
@@ -174,6 +176,7 @@ export interface PerformanceNote {
   readonly midi: Midi
   readonly spelled: SpelledNote
   readonly hand: NoteHand
+  readonly plays?: Hand
   readonly staff?: number
   readonly instrument?: PitchedInstrument
   readonly silent?: true
@@ -192,6 +195,9 @@ export interface PerformanceNote {
   readonly fromGrace?: number
   readonly tiedGraces?: readonly number[]
 }
+
+export const playedBy = ({ hand, plays }: Pick<PerformanceNote, 'hand' | 'plays'>): NoteHand =>
+  plays ?? hand
 
 export const isStruck = (note: PerformanceNote): boolean => note.heldFrom === undefined
 
@@ -216,7 +222,7 @@ export interface Performance {
   readonly tempoText?: string
   readonly tempoTo?: number
   readonly totalTicks: Tick
-  readonly staves?: readonly { readonly clef: Clef; readonly transposition?: number }[]
+  readonly staves?: readonly Pick<StaffMusic, 'clef' | 'transposition' | 'extra'>[]
   readonly pianoAt?: number
   readonly bars: readonly PerformanceBar[]
   readonly chords: readonly PerformedChord[]

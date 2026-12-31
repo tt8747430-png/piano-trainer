@@ -14,7 +14,7 @@ import {
 } from '@piano/music/arrangement'
 import { withClef } from '@piano/music/notation'
 import { chartOf, harmonyChart, hasChartPlan, patternsOfPiece, stavesOf } from './chart'
-import { isDegreePiece, isLeadSheet, pieceKey, type Piece } from './types'
+import { hasOwnStaves, isDegreePiece, isLeadSheet, pieceKey, type Piece } from './types'
 import type { PracticeChoice } from './practice-choice'
 import { sectionMarks } from './section-mark'
 import { withStaffSounds } from './staff-sounds'
@@ -58,7 +58,7 @@ const onTheRightHand = <On extends number | 'rh' | 'lh'>(on: On) => (on === 0 ? 
 export function writtenIn(piece: Piece, version: PracticeChoice['version']): Piece {
   if (version !== 'easy' || isDegreePiece(piece) || writtenPartOf(piece) !== 'melody') return piece
   const { staves = [], hands, handSpans, lyrics, words, ...rest } = piece
-  const [tune, ...others] = staves
+  const [tune, ...others] = staves.filter(({ extra }) => !extra)
   if (!tune || others.length > 0 || hands?.rh !== undefined || tune.transposition) return piece
   return {
     ...rest,
@@ -104,7 +104,9 @@ export function arrangePiece(
 }
 
 export const isSingleStaff = (piece: Piece): boolean =>
-  isLeadSheet(piece) && !isDegreePiece(piece) && stavesOf(piece).length === 1
+  isLeadSheet(piece) &&
+  !isDegreePiece(piece) &&
+  piece.staves?.filter(({ extra }) => !extra).length === 1
 
 export type WrittenPart = 'all' | 'lead' | 'melody' | 'chords'
 
@@ -113,7 +115,7 @@ export function writtenPartOf(piece: Piece): WrittenPart {
   if (isSingleStaff(piece)) return 'lead'
   const { rh, lh } = piece.hands ?? {}
   if (isLeadSheet(piece) || (rh !== undefined && lh !== undefined)) return 'all'
-  return stavesOf(piece).length > 0 ? 'melody' : 'chords'
+  return hasOwnStaves(piece) ? 'melody' : 'chords'
 }
 
 function arrangeOptions(piece: Piece, choice: PracticeChoice, patterns: Patterns): ArrangeOptions {

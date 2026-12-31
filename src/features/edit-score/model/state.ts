@@ -31,6 +31,7 @@ import type {
   TempoLook,
   MidBarline,
   Courtesy,
+  ExtraSide,
 } from '@piano/music'
 import type { BarMarkChoice } from './bar-marks'
 import type {
@@ -59,6 +60,7 @@ import {
   type StaffName,
   type Draft,
   type Layer,
+  type HandId,
   type NoteLayer,
   type PlayerId,
 } from '@/entities/piece'
@@ -326,6 +328,8 @@ export type EditorAction =
   | { readonly type: 'moveInstrumentUp'; readonly player: PlayerId; readonly at: number }
   | { readonly type: 'removeInstrument'; readonly player: PlayerId; readonly at: number }
   | { readonly type: 'divisi'; readonly parts: number }
+  | { readonly type: 'addExtraStaff'; readonly hand: HandId; readonly side: ExtraSide }
+  | { readonly type: 'removeExtraStaff' }
   | { readonly type: 'movement'; readonly edit: MovementEdit }
   | { readonly type: 'unison' }
   | { readonly type: 'orderStaves'; readonly order: readonly StaffId[] }

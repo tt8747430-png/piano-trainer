@@ -1,5 +1,5 @@
 import type { ParseKeys } from 'i18next'
-import { closedScore, openedScore, pianoReduction } from '@/entities/piece'
+import { closedScore, openedScore, pianoReduction, type HandId } from '@/entities/piece'
 import type { ChosenKeys, EditorLetters, KeyCombo } from '@/entities/settings'
 import {
   BEAM_MARKS,
@@ -8,6 +8,7 @@ import {
   type BeamMark,
   type ChordLook,
   type Courtesy,
+  type ExtraSide,
 } from '@piano/music'
 import { NOTE_VOICES, type NoteVoice } from '@piano/music'
 import { isSingleStaff, ticksOf, type CharacterFlag, type TupletCount } from '@piano/music/notation'
@@ -35,6 +36,7 @@ import {
 import { chosenMarks } from './chosen-marks'
 import { canExplode, canImplode } from './explode'
 import { canNameChords } from './named-chords'
+import { addExtraStaff, extraStavesIn } from './extra-staves'
 import { canEditOssia, type OssiaEdit } from './ossia'
 import { canRealizeChords } from './realize'
 import { canResetPositions } from './reset-positions'
@@ -116,6 +118,7 @@ export type PageAct =
   | { readonly type: 'zoomIn' }
   | { readonly type: 'zoomOut' }
   | { readonly type: 'scoreMenu' }
+  | { readonly type: 'removeExtraStaff' }
 
 export type CommandVia = 'keys' | 'pointer' | 'touch'
 
@@ -591,6 +594,13 @@ const OSSIAS = [
   { edit: 'remove', label: 'bars.ossiaRemove', reason: 'reason.noOssia' },
 ] as const satisfies readonly { edit: OssiaEdit; label: EditorText; reason: EditorText }[]
 
+const EXTRA_STAVES = [
+  { hand: 'rh', side: 'above', label: 'extraStaff.rhAbove' },
+  { hand: 'rh', side: 'below', label: 'extraStaff.rhBelow' },
+  { hand: 'lh', side: 'above', label: 'extraStaff.lhAbove' },
+  { hand: 'lh', side: 'below', label: 'extraStaff.lhBelow' },
+] as const satisfies readonly { hand: HandId; side: ExtraSide; label: EditorText }[]
+
 const texted = (editor: EditorState, on: boolean) =>
   when(chosenMarks(editor)?.text !== undefined, 'reason.noText', on)
 
@@ -1026,6 +1036,28 @@ export const COMMAND_LIST = [
         state: (editor) => when(canEditOssia(editor, ossia), reason),
       },
     ),
+  ),
+  ...EXTRA_STAVES.map(({ hand, side, label }) =>
+    edit(
+      `score/extra-staff-${hand}-${side}`,
+      label,
+      { type: 'addExtraStaff', hand, side },
+      {
+        state: (editor) =>
+          editor.draft.leadSheet
+            ? when(false, 'reason.pianoHidden')
+            : when(
+                addExtraStaff(editor.draft, chosenBars(editor), hand, side) !== editor.draft,
+                'reason.hasExtraStaff',
+              ),
+      },
+    ),
+  ),
+  page(
+    'score/extra-staff-remove',
+    'extraStaff.remove',
+    { type: 'removeExtraStaff' },
+    { state: (editor) => when(extraStavesIn(editor).length > 0, 'reason.noExtraStaff') },
   ),
   edit(
     'score/reset-bar-positions',

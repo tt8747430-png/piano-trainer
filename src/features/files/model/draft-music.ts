@@ -96,9 +96,11 @@ export function draftMusic(draft: Draft, headings: readonly string[] = []): Time
     ...(draft.pedal.length > 0 ? { pedal: draft.pedal } : {}),
     ...(draft.staves.length > 0
       ? {
-          staves: draft.staves.map(({ clef, transposition }) =>
-            transposition ? { clef, transposition } : { clef },
-          ),
+          staves: draft.staves.map(({ clef, transposition, extra }) => ({
+            clef,
+            ...(transposition ? { transposition } : {}),
+            ...(extra ? { extra } : {}),
+          })),
         }
       : {}),
     ...(draft.pianoAt === undefined ? {} : { pianoAt: draft.pianoAt }),

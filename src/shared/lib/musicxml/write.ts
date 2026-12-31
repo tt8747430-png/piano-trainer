@@ -386,7 +386,7 @@ export function scoreToMusicXml(written: Score, options: MusicXmlOptions = {}): 
     ]
   })
   const given = options.parts?.flatMap((part) => {
-    const staves = part.staves.filter((staff) => score.staves.includes(staff))
+    const staves = score.staves.filter((staff) => part.staves.includes(staff))
     return staves.length > 0
       ? [
           {
@@ -1009,9 +1009,9 @@ class PartWriter {
     })
     const timeHidden = this.hiddenTimes[index] === true
     const cross = measure.meterChange?.hidden === 'x'
-    const hides = timeHidden && (cross || !before || this.hiddenTimes[index - 1] !== true)
+    const opensTime = timeHidden && (cross || !before || this.hiddenTimes[index - 1] !== true)
     const timeXml = timeHidden
-      ? hides
+      ? opensTime
         ? tag('time', {}, cross ? text('senza-misura', 'X') : tag('senza-misura', {}))
         : ''
       : timeChanged || (before !== undefined && this.hiddenTimes[index - 1] === true)
@@ -1031,18 +1031,29 @@ class PartWriter {
       .filter((staff) => !before || clefIn(before, staff) !== clefIn(measure, staff))
       .map((staff) => clefXml(clefIn(measure, staff), this.staffNumber(staff)))
       .join('')
-    const hidden =
-      !before && this.options.pianoHidden && this.part.staves.some((staff) => !isSingleStaff(staff))
-        ? this.part.staves
-            .map((_, s) => tag('staff-details', { number: s + 1, 'print-object': 'no' }))
-            .join('')
-        : ''
+    const pianoHidden =
+      this.options.pianoHidden === true && this.part.staves.some((staff) => !isSingleStaff(staff))
+    const hides = (at: Measure, staff: StaffId) =>
+      pianoHidden || at.absent?.includes(staff) === true
+    const hidden = this.part.staves
+      .flatMap((staff) => {
+        const now = hides(measure, staff)
+        return now === (before !== undefined && hides(before, staff))
+          ? []
+          : [
+              tag('staff-details', {
+                number: this.staffNumber(staff),
+                'print-object': now ? 'no' : 'yes',
+              }),
+            ]
+      })
+      .join('')
     const small =
       !before && this.part.ossia
         ? tag('staff-details', {}, text('staff-type', 'ossia'), text('staff-size', OSSIA_SIZE))
         : ''
     const transposeXml = this.transposeXml(measure, before)
-    if (!keyXml && !timeXml && !clefs && !style && !transposeXml && before) return ''
+    if (!keyXml && !timeXml && !clefs && !hidden && !style && !transposeXml && before) return ''
     return tag(
       'attributes',
       {},

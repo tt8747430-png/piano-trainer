@@ -1,26 +1,10 @@
 import type { PartOffsets, Tick } from '@piano/music'
-import { LABEL, type Cue, type Moves } from '@piano/music/notation'
+import { LABEL, type Moves } from '@piano/music/notation'
 import type { Draft } from './draft'
 import { everyFormat } from './every-format'
+import { runsHeld, type BarsHeld } from './extra-staves'
 import type { LayoutFormat } from './piece-layout'
 import type { Divisi, DivisiChange, Player } from './types'
-
-export type BarsHeld = readonly (readonly number[])[]
-
-function cueAgain(cue: Cue, bars: BarsHeld): Cue[] {
-  const cued = bars.map((held) =>
-    held.length === 0 ? null : held.some((bar) => bar >= cue.first && bar <= cue.last),
-  )
-  const runs: Cue[] = []
-  for (const [at, inside] of cued.entries()) {
-    if (!inside) continue
-    const run = runs.at(-1)
-    if (run && cued.slice(run.last + 1, at).every((between) => between === null))
-      runs[runs.length - 1] = { ...run, last: at }
-    else runs.push({ ...cue, first: at, last: at })
-  }
-  return runs
-}
 
 type Counted = 'bar' | 'section' | 'tick'
 
@@ -81,7 +65,7 @@ function barMovesAgain(moves: Moves, bars: BarsHeld): Moves {
 }
 
 function formatAgain({ cues, ...format }: LayoutFormat, bars: BarsHeld): LayoutFormat {
-  const again = cues?.flatMap((cue) => cueAgain(cue, bars)) ?? []
+  const again = cues?.flatMap((cue) => runsHeld(cue, bars)) ?? []
   return again.length > 0 ? { ...format, cues: again } : format
 }
 
@@ -112,6 +96,11 @@ export function rebarred(draft: Draft, bars: BarsHeld): Draft {
   const moved = withMoves(draft, (moves) => barMovesAgain(moves, bars))
   return {
     ...moved,
+    staves: draft.staves.map((staff) => {
+      if (!staff.extra) return staff
+      const runs = staff.extra.bars.flatMap((run) => runsHeld(run, bars))
+      return { ...staff, extra: { ...staff.extra, bars: runs } }
+    }),
     ...(draft.players ? { players: draft.players.map((player) => playerAgain(player, bars)) } : {}),
     layouts: everyFormat(moved.layouts, (format) => formatAgain(format, bars)),
   }

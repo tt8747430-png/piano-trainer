@@ -277,7 +277,10 @@
     "noOssiaNotes": "Select bars with notes on a piano staff.",
     "noOssia": "Select bars with an ossia.",
     "staff": "Available on a staff only. Select a note on a staff.",
-    "noNotes": "Enter notes on this staff before adding lyrics."
+    "noNotes": "Enter notes on this staff before adding lyrics.",
+    "pianoHidden": "Show the piano staves first.",
+    "hasExtraStaff": "These bars already have this staff.",
+    "noExtraStaff": "Select bars with an extra staff."
   },
   "typedHint": {
     "lineWords": "sim., m.d., rit.",
@@ -2151,6 +2154,17 @@
     "menu": "Divisi",
     "divide": "Divide into {{count}}",
     "unison": "Unison"
+  },
+  "extraStaff": {
+    "menu": "Extra staff",
+    "rhAbove": "Add staff above right hand",
+    "rhBelow": "Add staff below right hand",
+    "lhAbove": "Add staff above left hand",
+    "lhBelow": "Add staff below left hand",
+    "remove": "Remove extra staff",
+    "removed": "Extra staff removed",
+    "removedWithNotes_one": "Extra staff removed with {{count}} note",
+    "removedWithNotes_other": "Extra staff removed with {{count}} notes"
   },
   "entry": {
     "mode": "What a click does",

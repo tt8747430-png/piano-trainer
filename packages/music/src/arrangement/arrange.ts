@@ -746,7 +746,9 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
         : moved.filter((n) => playsOnPass(n.marks, 1))
     ).sort((a, b) => a.startTick - b.startTick)
   })
-  const tune = staves[0]?.length ? staves[0] : null
+  const tuneStaff = (options.staves ?? []).findIndex(({ extra }) => !extra)
+  const melody = staves[tuneStaff]
+  const tune = melody?.length ? melody : null
   const writtenSpans: PlacedSpan[] = [
     ...(chart.spans ?? []),
     ...(options.staves ?? []).flatMap(({ spans }, staff) =>
@@ -865,17 +867,19 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
     }
   })
   staves.forEach((written, staff) => {
+    const extra = options.staves?.[staff]?.extra
     for (const n of written) {
       const chord = chordOf(n.startTick)
       const silent =
         n.marks?.slash !== undefined ||
         n.marks?.mute === true ||
-        (staff === 0 && (!options.hearTune || (chord !== undefined && playsTune[chord])))
+        (staff === tuneStaff && (!options.hearTune || (chord !== undefined && playsTune[chord])))
       notes.push({
         midi: onThePiano(n.midi),
         spelled: n.spelled,
         hand: 'staff',
         staff,
+        ...(extra ? { plays: extra.hand } : {}),
         ...(silent ? { silent } : {}),
         startTick: n.startTick,
         durationTicks: n.durationTicks,
@@ -946,9 +950,11 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
     totalTicks: layout.totalTicks,
     ...(staves.length > 0
       ? {
-          staves: (options.staves ?? []).map(({ clef, transposition }) =>
-            transposition ? { clef, transposition } : { clef },
-          ),
+          staves: (options.staves ?? []).map(({ clef, transposition, extra }) => ({
+            clef,
+            ...(transposition ? { transposition } : {}),
+            ...(extra ? { extra } : {}),
+          })),
         }
       : {}),
     ...(timing.length > 0 ? { timing } : {}),

@@ -711,3 +711,4 @@ export {
   type TempoFlags,
   type TempoLook,
 } from './tempo-look'
+export { EXTRA_SIDES, type BarRun, type ExtraSide, type ExtraStaff } from './extra-staff'

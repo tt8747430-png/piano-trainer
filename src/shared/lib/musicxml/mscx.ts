@@ -771,11 +771,20 @@ function clefXml(name: string, number: number, hidden = false): string {
   )
 }
 
+const hidesWhenEmpty = (definition: XmlElement): boolean =>
+  ['1', '3', 'on', 'instrument'].includes(textAt(definition, 'hideWhenEmpty') ?? '')
+
+const soundsIn = (staff: XmlElement, bar: number): boolean =>
+  childrenOf(measuresOf(staff)[bar] ?? EMPTY, 'voice').some(
+    (voice) => childOf(voice, 'Chord') !== undefined,
+  )
+
 function partXml(part: XmlElement, staves: readonly XmlElement[], id: string): string {
   const count = staves.length
   const bars = Math.max(0, ...staves.map((staff) => measuresOf(staff).length))
   const momentOf = momentsOf(staves, bars)
   const multiRests = multiRestsOf(staves[0] ?? EMPTY)
+  const hiding = childrenOf(part, 'Staff').map((staff) => count > 2 && hidesWhenEmpty(staff))
   let time: Frac = frac(4, 4)
   let timeText: [number, number] = [4, 4]
   let breakNext = false
@@ -937,6 +946,15 @@ function partXml(part: XmlElement, staves: readonly XmlElement[], id: string): s
           music.push(tag('backup', {}, text('duration', divisionsOf(sub(at, length)))))
       })
     })
+    const turned = staves
+      .flatMap((staff, index) => {
+        if (!hiding[index]) return []
+        const shown = soundsIn(staff, bar)
+        return shown === (bar === 0 || soundsIn(staff, bar - 1))
+          ? []
+          : [tag('staff-details', { number: index + 1, 'print-object': shown ? 'yes' : 'no' })]
+      })
+      .join('')
     const multiRest = multiRests.get(bar)
     const barStyle = multiRest ? tag('measure-style', {}, text('multiple-rest', multiRest)) : ''
     const opening =
@@ -947,6 +965,7 @@ function partXml(part: XmlElement, staves: readonly XmlElement[], id: string): s
             tag('time', { symbol }, text('beats', timeText[0]), text('beat-type', timeText[1])),
             count > 1 ? text('staves', count) : '',
             ...staves.map((_, index) => openingClefXml(index)),
+            turned,
             barStyle,
           ].join('')
         : [
@@ -957,6 +976,7 @@ function partXml(part: XmlElement, staves: readonly XmlElement[], id: string): s
               ? tag('time', { symbol }, text('beats', timeText[0]), text('beat-type', timeText[1]))
               : '',
             ...clefs,
+            turned,
             barStyle,
           ].join('')
     const print = breakNext ? tag('print', { 'new-system': 'yes' }) : ''
@@ -2005,7 +2025,10 @@ export function musicXmlToMscx(musicXml: string): string {
   const beamed =
     musicXml.includes('<beam') ||
     textAt(root, 'identification', 'encoding', 'software') === SOFTWARE
-  const parts = childrenOf(root, 'part').map((part) => readPart(part, beamed))
+  const parts = childrenOf(root, 'part').map((part) => ({
+    ...readPart(part, beamed),
+    hiding: hidingStaves(part),
+  }))
 
   let staffId = 0
   const partDefs = parts
@@ -2019,6 +2042,7 @@ export function musicXmlToMscx(musicXml: string): string {
           (part.openingClefs[staff] ?? 'G') === 'G'
             ? ''
             : text('defaultClef', part.openingClefs[staff] ?? 'G'),
+          part.staves > 2 && part.hiding.has(staff + 1) ? text('hideWhenEmpty', 1) : '',
           staff === 0 && part.staves > 1
             ? tag('bracket', { type: 1, span: part.staves, col: 0 })
             : '',
@@ -2105,6 +2129,17 @@ export function musicXmlToMscx(musicXml: string): string {
     '',
   ].join('\n')
 }
+
+const hidingStaves = (part: XmlElement): ReadonlySet<number> =>
+  new Set(
+    childrenOf(part, 'measure').flatMap((measure) =>
+      childrenOf(measure, 'attributes').flatMap((attributes) =>
+        childrenOf(attributes, 'staff-details').flatMap(({ attrs }) =>
+          attrs['print-object'] === 'no' ? [Number(attrs.number ?? '1')] : [],
+        ),
+      ),
+    ),
+  )
 
 function readPart(
   part: XmlElement,

@@ -30,6 +30,19 @@ const PASTE_SPECIAL: MenuEntry = {
   entries: run(...PASTES, 'score/clip-swap'),
 }
 
+const EXTRA_STAFF: MenuEntry = {
+  sub: 'extraStaff.menu',
+  entries: [
+    ...run(
+      'score/extra-staff-rh-above',
+      'score/extra-staff-rh-below',
+      'score/extra-staff-lh-above',
+      'score/extra-staff-lh-below',
+    ),
+    { command: 'score/extra-staff-remove', destructive: true },
+  ],
+}
+
 const NOTE_INPUT: MenuEntry = {
   sub: 'scoreMenu.noteInput',
   entries: [
@@ -220,6 +233,7 @@ export const CHOSEN_MENU: MenuGroups = [
             'score/bars-picture',
           ),
         },
+        EXTRA_STAFF,
       ],
     },
   ],
@@ -236,18 +250,21 @@ export const PLACE_MENU: MenuGroups = [
   [
     {
       sub: 'bars.menu',
-      entries: run(
-        'score/bar-after',
-        'score/bar-end',
-        'score/repeat-start',
-        'score/repeat-end',
-        'score/system-break',
-        'score/frame-break',
-        'score/one-system',
-        'score/system-up',
-        'score/system-down',
-        'score/bars-picture',
-      ),
+      entries: [
+        ...run(
+          'score/bar-after',
+          'score/bar-end',
+          'score/repeat-start',
+          'score/repeat-end',
+          'score/system-break',
+          'score/frame-break',
+          'score/one-system',
+          'score/system-up',
+          'score/system-down',
+          'score/bars-picture',
+        ),
+        EXTRA_STAFF,
+      ],
     },
     NOTE_INPUT,
   ],

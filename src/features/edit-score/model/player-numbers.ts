@@ -1,4 +1,4 @@
-import { playersOf, playerStaves, type Draft, type Player, type StaffName } from '@/entities/piece'
+import { playersOf, ownStavesOf, type Draft, type Player, type StaffName } from '@/entities/piece'
 import { isSingleStaff, staffPlace } from '@piano/music/notation'
 import { instrumentInfo, type InstrumentId } from '../make-song'
 import { instrumentNamed, unnumbered } from './instrument-ranges'
@@ -9,7 +9,7 @@ const numberedName = (name: StaffName, number: number | undefined): StaffName =>
   return typeof name === 'string' ? said(name) : { en: said(name.en), ru: said(name.ru) }
 }
 
-const singlePlaces = (player: Player) => playerStaves(player).filter(isSingleStaff).map(staffPlace)
+const singlePlaces = (player: Player) => ownStavesOf(player).filter(isSingleStaff).map(staffPlace)
 
 function givenName(draft: Draft, player: Player): StaffName | undefined {
   const [place] = singlePlaces(player)

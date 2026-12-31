@@ -52,7 +52,7 @@ import {
   layerStaff,
   playersOf,
 } from '@/entities/piece'
-import { staffPlace } from '@piano/music/notation'
+import { isSingleStaff, staffPlace } from '@piano/music/notation'
 import { fitsBarLength, insertBar, lengthenBar, removeTime } from './bars'
 import { roomBefore } from './insert-stop'
 import { closedOver, pushedFrom, timeMoved, withSpans } from './spans'
@@ -1100,8 +1100,11 @@ export function crossNotes(draft: Draft, layer: NoteLayer, where: Where, to: Cro
   const owner = playersOf(draft)
     .flatMap((player) => player.instruments)
     .find((each) => each.staves.includes(staff))
-  const at = owner?.staves.indexOf(staff) ?? -1
-  const target = owner?.staves[at + (to === 'below' ? 1 : -1)]
+  const own = owner?.staves.filter(
+    (each) => !isSingleStaff(each) || !draft.staves[staffPlace(each)]?.extra,
+  )
+  const at = own?.indexOf(staff) ?? -1
+  const target = at < 0 ? undefined : own?.[at + (to === 'below' ? 1 : -1)]
   return changeAt(draft, layer, where, (n) => {
     if (n.cross !== undefined && n.cross !== to) {
       const { cross: _crossed, ...home } = n

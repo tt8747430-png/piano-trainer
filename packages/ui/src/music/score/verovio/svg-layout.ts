@@ -56,6 +56,7 @@ export function layoutOf(
   svg: SVGSVGElement,
   measures: readonly { readonly startTick: Tick; readonly ticks: Tick }[],
   staves: readonly StaffId[],
+  extras?: readonly StaffId[],
 ): ScoreLayout {
   const { width, height, x, y, inPx } = placedIn(svg)
 
@@ -113,7 +114,7 @@ export function layoutOf(
   const space = (firstLines.bottom - firstLines.top) / 4 || 180
   const { heads, columns, rests, graces } = headsOf(svg, space, inPx)
   const signs = signsOf(svg, space, inPx, staves, (index) => laid[index]?.notes ?? Infinity)
-  const labels = labelsOf(svg, inPx, placed)
+  const labels = labelsOf(svg, inPx, placed, extras)
   const syllables = syllablesOf(svg, inPx)
   const marks = marksOf(svg, space, inPx, staves.at(-1))
   const barMarks = barMarksOf(svg, space, inPx)

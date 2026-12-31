@@ -1,3 +1,4 @@
+import { drawnStaves } from './drawn-staves'
 import type { Score, StaffId } from '@piano/music/notation'
 
 export const TOP_LINE = 30
@@ -29,7 +30,7 @@ export const scoreHeight = (
   score: Score,
   staves: readonly StaffId[] = score.staves,
   gap = GAP_SPACES,
-): number => staffHeight(staves.length, versesOf(score, staves), gap)
+): number => staffHeight(drawnStaves(score, undefined, staves).length, versesOf(score, staves), gap)
 
 export const staffTops = (count: number): number[] =>
   Array.from({ length: count }, (_, index) => index * STAFF_GAP + TOP_LINE)

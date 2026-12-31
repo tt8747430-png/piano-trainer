@@ -11,9 +11,15 @@ import {
   type Meter,
   type OtherVoice,
   type TempoUnit,
+  type ExtraStaff,
 } from '@piano/music'
 import type { Recording } from '@/shared/lib/schedule'
-import type { SingleStaff, StaffId, TextStyles } from '@piano/music/notation'
+import {
+  isSingleStaff,
+  type SingleStaff,
+  type StaffId,
+  type TextStyles,
+} from '@piano/music/notation'
 import type { LayoutFormat, NotationRules } from './piece-layout'
 import type { ScoreHeader } from './score-header'
 import type { KeyText } from './key-text'
@@ -124,6 +130,7 @@ export interface PieceStaff {
   readonly name?: StaffName
   readonly clef?: Clef
   readonly transposition?: number
+  readonly extra?: ExtraStaff
   readonly notes: string
   readonly spans?: readonly SavedSpan[]
 }
@@ -263,8 +270,17 @@ export interface FlowFocus extends FlowCast {
 
 export type LyricsStaff = number | 'rh'
 
-export const defaultLyricsStaff = (score: { readonly staves?: readonly unknown[] }): LyricsStaff =>
-  score.staves?.length ? 0 : 'rh'
+type MaybeExtra = Pick<PieceStaff, 'extra'>
+
+export const hasOwnStaves = (score: { readonly staves?: readonly MaybeExtra[] }): boolean =>
+  score.staves?.some(({ extra }) => !extra) ?? false
+
+export function defaultLyricsStaff(score: {
+  readonly staves?: readonly MaybeExtra[]
+}): LyricsStaff {
+  const first = score.staves?.findIndex(({ extra }) => !extra) ?? -1
+  return first < 0 ? 'rh' : first
+}
 
 export const lyricsStaff = (piece: Pick<ChartPiece, 'staves' | 'lyricsOn'>): LyricsStaff =>
   piece.lyricsOn ?? defaultLyricsStaff(piece)
@@ -280,7 +296,7 @@ export type Piece = ChartPiece | DegreePiece
 export const isDegreePiece = (piece: Entry): piece is DegreePiece => 'progression' in piece
 
 export const isLeadSheet = (piece: Piece): boolean =>
-  !isDegreePiece(piece) && piece.leadSheet === true && (piece.staves?.length ?? 0) > 0
+  !isDegreePiece(piece) && piece.leadSheet === true && hasOwnStaves(piece)
 
 export interface Listing extends EntryCommon {
   readonly kind: 'listing'
@@ -340,6 +356,12 @@ export const instrumentStaves = (instrument: PlayerInstrument): readonly StaffId
   ...instrument.staves,
   ...(instrument.divisi?.staves ?? []),
 ]
+
+export const ownStaves = (staves: readonly StaffId[]): readonly StaffId[] =>
+  staves.every(isSingleStaff) ? staves : staves.filter((staff) => !isSingleStaff(staff))
+
+export const ownStavesOf = (player: Player): readonly StaffId[] =>
+  player.instruments.flatMap(({ staves }) => ownStaves(staves))
 
 export const playerStaves = (player: Pick<Player, 'instruments'>): readonly StaffId[] =>
   player.instruments.flatMap(instrumentStaves)

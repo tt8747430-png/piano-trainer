@@ -1,6 +1,6 @@
 import type { Hands } from '@piano/music'
 import { noteStaff } from '@/entities/piece'
-import { isStruck, type Performance } from '@piano/music/arrangement'
+import { isStruck, playedBy, type Performance } from '@piano/music/arrangement'
 import type { Midi, Tick } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import { audibleHands, type Audible } from '@/shared/lib/schedule'
@@ -77,7 +77,7 @@ export function practisedBy({
 }: Practised): (note: Performance['notes'][number]) => boolean {
   if (mine) return (note) => mine.includes(noteStaff(note))
   const practised = practisedHands(hands)
-  return (note) => practised[note.hand]
+  return (note) => practised[playedBy(note)]
 }
 
 export const tappedBy = (by: Practised): ((note: Performance['notes'][number]) => boolean) =>

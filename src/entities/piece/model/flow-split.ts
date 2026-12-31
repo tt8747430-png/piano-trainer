@@ -1,3 +1,4 @@
+import { runsWithin } from './extra-staves'
 import {
   numberFromPickup,
   rehearsalPlaces,
@@ -85,13 +86,25 @@ function tempoAt(draft: Draft, from: number): Pick<Draft, 'tempo' | 'tempoUnit' 
   }
 }
 
+const extrasWithin = (draft: Draft, first: number, last: number): Draft => ({
+  ...draft,
+  staves: draft.staves.map((staff) =>
+    staff.extra
+      ? {
+          ...staff,
+          extra: { ...staff.extra, bars: runsWithin(staff.extra.bars, { first, last }) },
+        }
+      : staff,
+  ),
+})
+
 function barsBetween(draft: Draft, from: number, to: number): Draft {
   const placed = barsOf(draft)
   const first = placed[from]
   const last = placed[to]
   if (from === 0 || !first || !last) {
     const window = { start: 0, end: last ? last.start + last.bar.ticks : 0 }
-    return cut(draft, window, sectionsIn(draft, 0, to))
+    return cut(extrasWithin(draft, 0, to), window, sectionsIn(draft, 0, to))
   }
   const force = forcesOf(draft)[from]
   const symbol = first.bar.meterChange?.symbol
@@ -107,6 +120,7 @@ function barsBetween(draft: Draft, from: number, to: number): Draft {
   return cut(
     {
       ...rest,
+      staves: extrasWithin(draft, from, to).staves,
       key: force?.key ?? draft.key,
       meter: force?.meter ?? draft.meter,
       ...(force?.grouping ? { grouping: force.grouping } : {}),

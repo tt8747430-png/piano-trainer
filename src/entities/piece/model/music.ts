@@ -140,6 +140,7 @@ const sameStaff = (a: PieceStaff, b: PieceStaff) =>
   sameName(a.name, b.name) &&
   (a.clef ?? 'treble') === (b.clef ?? 'treble') &&
   (a.transposition ?? 0) === (b.transposition ?? 0) &&
+  sameValue(a.extra ?? {}, b.extra ?? {}) &&
   a.notes === b.notes &&
   sameValue(a.spans ?? [], b.spans ?? [])
 

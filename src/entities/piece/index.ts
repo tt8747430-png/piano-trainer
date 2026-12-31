@@ -35,6 +35,9 @@ export {
 } from './model/section-mark'
 export {
   defaultLyricsStaff,
+  hasOwnStaves,
+  ownStaves,
+  ownStavesOf,
   isLeadSheet,
   STAFF_NAME_MAX,
   staffName,
@@ -139,6 +142,7 @@ export {
   playersOf,
 } from './model/players'
 export { choirSplit, closedScore, openedScore, sungName } from './model/choir-staves'
+export { runsWith, runsWithin, runsWithout } from './model/extra-staves'
 export { rebarred, resectioned, retimed } from './model/rebar'
 export { restaffed } from './model/restaff'
 export { pianoReduction } from './model/piano-reduction'

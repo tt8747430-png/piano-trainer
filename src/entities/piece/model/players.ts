@@ -1,3 +1,4 @@
+import type { ExtraStaff } from '@piano/music'
 import { isOneOf } from '@piano/ui/lib'
 import { isRecord } from '@/shared/lib'
 import {
@@ -15,6 +16,7 @@ import {
   INSTRUMENTS,
   PLAYER_KINDS,
   STAFF_NAME_MAX,
+  hasOwnStaves,
   playerStaves,
   staffName,
   type Divisi,
@@ -115,20 +117,21 @@ const PIANO_PLAYER: PlayerId = 'piano'
 const staffPlayerId = (place: number): PlayerId => `staff${place}`
 
 export interface Cast {
-  readonly staves?: readonly Pick<PieceStaff, 'name'>[]
+  readonly staves?: readonly Pick<PieceStaff, 'name' | 'extra'>[]
   readonly leadSheet?: boolean
   readonly pianoAt?: number
   readonly players?: readonly Player[]
   readonly groups?: readonly PlayerGroup[]
 }
 
-const hasPiano = (cast: Cast) => !(cast.leadSheet === true && (cast.staves?.length ?? 0) > 0)
+const hasPiano = (cast: Cast) => !(cast.leadSheet === true && hasOwnStaves(cast))
 
 function derivedPlayers(cast: Cast, free: readonly StaffId[]): Player[] {
   const players: Player[] = []
   const staves = cast.staves ?? []
   let open: { player: Player; name: StaffName | undefined } | null = null
   staves.forEach((staff, place) => {
+    if (staff.extra) return
     const id = singleStaff(place)
     if (!free.includes(id)) {
       open = null
@@ -167,8 +170,23 @@ function derivedPlayers(cast: Cast, free: readonly StaffId[]): Player[] {
 }
 
 export function castStaves(cast: Cast): readonly StaffId[] {
-  const all = stavesInOrder(cast.staves?.length ?? 0, cast.pianoAt)
-  return hasPiano(cast) ? all : all.filter(isSingleStaff)
+  const all = stavesInOrder(cast.staves ?? [], cast.pianoAt)
+  return hasPiano(cast) ? all : all.filter((staff) => isSingleStaff(staff) && !extraOf(cast, staff))
+}
+
+const extraOf = (cast: Cast, staff: StaffId): ExtraStaff | undefined =>
+  isSingleStaff(staff) ? cast.staves?.[staffPlace(staff)]?.extra : undefined
+
+function withExtraStaves(player: Player, cast: Cast, all: readonly StaffId[]): Player {
+  const instruments = player.instruments.map((instrument) => {
+    const own = (staff: StaffId) => {
+      const extra = extraOf(cast, staff)
+      return instrument.staves.includes(extra ? (extra.hand === 'rh' ? 'treble' : 'bass') : staff)
+    }
+    const staves = all.filter(own)
+    return staves.length === instrument.staves.length ? instrument : { ...instrument, staves }
+  })
+  return { ...player, instruments }
 }
 
 function keptDivisi(
@@ -192,7 +210,8 @@ function withStaves(
 }
 
 export function playersOf(cast: Cast): readonly Player[] {
-  const all = castStaves(cast)
+  const seated = castStaves(cast)
+  const all = seated.filter((staff) => !extraOf(cast, staff))
   const taken = new Set<StaffId>()
   const kept = (cast.players ?? []).flatMap((player) => {
     const instruments = player.instruments.flatMap((instrument) => {
@@ -209,7 +228,9 @@ export function playersOf(cast: Cast): readonly Player[] {
   ).filter((player) => !kept.some((each) => each.id === player.id))
   const order = (player: Player) =>
     Math.min(...playerStaves(player).map((staff) => all.indexOf(staff)))
-  return [...kept, ...derived].sort((a, b) => order(a) - order(b))
+  return [...kept, ...derived]
+    .sort((a, b) => order(a) - order(b))
+    .map((player) => withExtraStaves(player, cast, seated))
 }
 
 export const pianoNameOf = (cast: Cast): StaffName | undefined =>

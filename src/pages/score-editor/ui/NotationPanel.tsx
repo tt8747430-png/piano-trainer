@@ -16,7 +16,7 @@ import {
   useScoreEditorContext,
   useUndoableEdit,
 } from '@/features/edit-score'
-import { barAt, barsOf } from '@/entities/piece'
+import { barAt, barsOf, hasOwnStaves } from '@/entities/piece'
 import { localText } from '@/shared/i18n'
 import { beatIsDotted } from '@piano/music'
 import { Choice } from '@piano/ui'
@@ -47,7 +47,7 @@ export function NotationPanel({ title }: { title: string }) {
   })
   const fit: PatternFit = {
     methodCodes: false,
-    tune: draft.staves.length > 0,
+    tune: hasOwnStaves(draft),
     key: true,
     simpleTime: !beatIsDotted(draft.meter),
   }

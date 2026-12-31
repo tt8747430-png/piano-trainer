@@ -17,7 +17,14 @@ import {
   barsOf,
   pageFormat,
 } from '@/entities/piece'
-import { systemLead, measureWidths, noteSpreads, notate, type StaffId } from '@piano/music/notation'
+import {
+  systemLead,
+  measureWidths,
+  namedStaves,
+  noteSpreads,
+  notate,
+  type StaffId,
+} from '@piano/music/notation'
 import {
   labelRow,
   scoreHeight,
@@ -103,7 +110,7 @@ export function ScoreSheet({
   }, [written, hiding])
   const printed = usePrintedNames(useStaffNames(draft.staves))
   const [pianoName] = useStaffNames([{ name: pianoNameOf(draft) }])
-  const labels = useStaffLabels(drawn, printed, pianoName)
+  const labels = useStaffLabels(whole ? namedStaves(whole, drawn) : drawn, printed, pianoName)
   const systemNames = useSystemNames(labels, draft.layouts.score?.staffNames)
   const layerName = useLayerName(draft.staves)
   const { t } = useTranslation('editor')

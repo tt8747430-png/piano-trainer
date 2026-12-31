@@ -14,6 +14,7 @@ import {
   barsOf,
   systemStarts,
   readDraft,
+  ownStaves,
   playerStaves,
   instrumentStaves,
   type PlayerInstrument,
@@ -81,7 +82,7 @@ function partsOf(
 ) {
   const players = layout.players
   const nameOf = (staves: readonly StaffId[]) => {
-    const [first] = staves
+    const [first] = ownStaves(staves)
     return first !== undefined && isSingleStaff(first)
       ? (names.staffNames[staffPlace(first)] ?? '')
       : names.piano

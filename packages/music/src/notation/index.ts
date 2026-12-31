@@ -9,6 +9,7 @@ export {
 } from './accidentals'
 export { withClef } from './clef'
 export { drawnAs } from './drawn'
+export { extraShownIn, namedStaves, systemScore } from './extra-staves'
 export { BARS_PER_SYSTEM, breakSystems, type BarsPerSystem, type SystemRoom } from './system-breaks'
 export { notate, staffClefAt, staffOf } from './notate'
 export { instrumentsPlaying } from './instrument-changes'

@@ -1,6 +1,11 @@
 import type { SongRange } from '@piano/ui/lib'
 import type { KeyMark, KeyMarks } from '@piano/ui/music'
-import { noteFingers, type Performance, type PerformanceNote } from '@piano/music/arrangement'
+import {
+  noteFingers,
+  playedBy,
+  type Performance,
+  type PerformanceNote,
+} from '@piano/music/arrangement'
 import { keyboardRange, midi, type Hand, type KeyRange, type Midi, type Tick } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import { noteStaff } from '@/entities/piece'
@@ -18,8 +23,10 @@ export function learnersMusic(
   mine: readonly StaffId[] | null,
 ): Performance {
   if (!mine) return performance
-  const handOf = ({ hand, staff = 0 }: PerformanceNote): Hand => {
+  const handOf = (note: PerformanceNote): Hand => {
+    const hand = playedBy(note)
     if (hand !== 'staff') return hand
+    const { staff = 0 } = note
     return performance.staves?.[staff]?.clef.startsWith('bass') ? 'lh' : 'rh'
   }
   return {
@@ -49,13 +56,14 @@ export function practiceMarks(
   const inOrder = (notes: readonly PerformanceNote[]) =>
     notes
       .filter((n) => isAudible(n, options.hands))
-      .sort((a, b) => Number(b.hand === 'staff') - Number(a.hand === 'staff'))
+      .sort((a, b) => Number(playedBy(b) === 'staff') - Number(playedBy(a) === 'staff'))
   for (const played of [...inOrder(held), ...inOrder(struck)]) {
     const number = fingers.get(played)
+    const hand = playedBy(played)
     marks.set(played.midi, {
-      tone: played.hand,
+      tone: hand,
       ...(options.received?.includes(played.midi) ? { text: '✓' } : { note: played.spelled }),
-      ...(number && played.hand !== 'staff' ? { finger: { hand: played.hand, number } } : {}),
+      ...(number && hand !== 'staff' ? { finger: { hand, number } } : {}),
     })
   }
   return marks

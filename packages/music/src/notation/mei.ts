@@ -1,6 +1,7 @@
 import { ownLyricsPlace } from './lyrics-place'
 import { sungLinesOf, verseNumber, type StaffSungLines } from './sung-lines'
 import { joinArpeggios } from './arpeggios'
+import { comesAndGoes } from './extra-staves'
 import {
   UPRIGHT_LOOKS,
   isBaroque,
@@ -208,6 +209,7 @@ interface MeiOptions {
   readonly style?: NotationStyle | undefined
   readonly credits?: HeadCredits | undefined
   readonly styles?: StyleLayers | undefined
+  readonly hides?: 'absent' | 'empty' | undefined
 }
 
 export interface HeadCredits {
@@ -267,12 +269,14 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
   const { title = '', timeBefore, labels = {} } = options
   const staves = (options.staves ?? score.staves).filter((staff) => score.staves.includes(staff))
   const number = (staff: StaffId) => staves.indexOf(staff) + 1
-  const piano: readonly StaffId[] = staves.filter((staff) => !isSingleStaff(staff))
+  const isExtra = (staff: StaffId) => score.extras?.includes(staff) === true
+  const isPlain = (staff: StaffId): staff is SingleStaff => isSingleStaff(staff) && !isExtra(staff)
+  const piano: readonly StaffId[] = staves.filter((staff) => !isPlain(staff))
   const from = options.bars?.from ?? 0
   const to = options.bars?.to ?? score.measures.length
   const first = score.measures[from]
   const nameOf = (staff: StaffId) =>
-    isSingleStaff(staff) ? labels[staff] : piano.length === 1 ? labels.piano : undefined
+    isPlain(staff) ? labels[staff] : piano.length === 1 ? labels.piano : undefined
   const staffDef = (staff: StaffId, named = true) => {
     const scale = options.style?.staffScales?.[staff]
     const space = options.style?.staffSpaces?.[staff]
@@ -302,10 +306,10 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
       : piano.map((staff) => staffDef(staff)).join('')
   const singleNextTo = (staff: StaffId, by: -1 | 1) => {
     const next = staves[staves.indexOf(staff) + by]
-    return next !== undefined && isSingleStaff(next) ? next : undefined
+    return next !== undefined && isPlain(next) ? next : undefined
   }
   const defs = staves.flatMap((staff): { staff: StaffId; xml: string }[] => {
-    if (!isSingleStaff(staff)) return staff === piano[0] ? [{ staff, xml: pianoXml }] : []
+    if (!isPlain(staff)) return staff === piano[0] ? [{ staff, xml: pianoXml }] : []
     const above = singleNextTo(staff, -1)
     if (above !== undefined && pairs(above, staff)) return []
     const below = singleNextTo(staff, 1)
@@ -320,7 +324,7 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
   })
   for (const { staves: grouped, barlinesJoined } of score.brackets ?? []) {
     const inGroup = ({ staff }: { readonly staff: StaffId }) =>
-      isSingleStaff(staff) && grouped.includes(staff)
+      isPlain(staff) && grouped.includes(staff)
     const at = defs.findIndex(inGroup)
     const inside = defs.filter(inGroup)
     const run = defs.slice(at, at + inside.length)
@@ -332,6 +336,9 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
       xml: `<staffGrp symbol="bracket"${barlinesJoined ? ' bar.thru="true"' : ''}>${xml}</staffGrp>`,
     })
   }
+  const optimized =
+    score.optimize === true ||
+    (options.hides !== undefined && comesAndGoes(staves, score.measures.slice(from, to)))
   const time = first?.time ?? null
   const ahead = timeBefore ?? score.measures[from - 1]?.time
   const continues = ahead !== undefined && time !== null && sameTime(ahead, time)
@@ -339,11 +346,11 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
     (continues && first?.meterChange === undefined) ||
     first?.timeAnnounced === true ||
     (timeHiddenFrom(score)[from] === true && !printsX(first))
-  const scoreDef = `<scoreDef${score.optimize ? ' optimize="true"' : ''} ${printsX(first) ? OPEN_TIME : meterAttrs(time, score)}${timeUnprinted ? ' meter.visible="false"' : ''} key.sig="${keySig(
+  const scoreDef = `<scoreDef${optimized ? ' optimize="true"' : ''} ${printsX(first) ? OPEN_TIME : meterAttrs(time, score)}${timeUnprinted ? ' meter.visible="false"' : ''} key.sig="${keySig(
     keySignature(first?.key ?? score.key),
   )}">${timeUnprinted ? '' : timeGroup(first)}${runningHeads(options.heads, options.styles ?? [])}<staffGrp>${defs.map(({ xml }) => xml).join('')}</staffGrp></scoreDef>`
 
-  const writer = new Writer(score, staves, options)
+  const writer = new Writer(score, staves, options, optimized && options.hides === 'absent')
   const hiddenAt = timeHiddenFrom(score)
   const body: (string | (() => string))[] = []
   let ending: Measure | undefined
@@ -909,6 +916,7 @@ class Writer {
 
   private readonly score: Score
   private readonly staves: readonly StaffId[]
+  private readonly keepsResting: boolean
   private readonly options: MeiOptions
 
   private readonly spanned: SpanPlan
@@ -923,12 +931,19 @@ class Writer {
 
   private readonly pedalRows: readonly (SidePedal | undefined)[]
 
-  constructor(score: Score, staves: readonly StaffId[], options: MeiOptions, ossia = false) {
+  constructor(
+    score: Score,
+    staves: readonly StaffId[],
+    options: MeiOptions,
+    keepsResting: boolean,
+    ossia = false,
+  ) {
     this.score = score
     this.pedalRows = [undefined, ...SIDE_PEDALS].filter((row) =>
       score.measures.some((measure) => measure.pedal?.some(({ pedal }) => pedal === row)),
     )
     this.staves = staves
+    this.keepsResting = keepsResting
     this.options = options
     this.passages = passageNumbers(score.measures)
     const layers = options.styles ?? []
@@ -990,6 +1005,15 @@ class Writer {
     return false
   }
 
+  private keeper(measure: Measure, staff: StaffId): string {
+    const shown = (measure.staves[staff] ?? []).some(({ events }) =>
+      events.some((event) => event.kind === 'notes' || !event.hidden),
+    )
+    return this.keepsResting && shown
+      ? `<clef visible="false" ${clefAttrs(clefIn(measure, staff), '')}/>`
+      : ''
+  }
+
   private number(staff: StaffId) {
     return this.staves.indexOf(staff) + 1
   }
@@ -1023,10 +1047,11 @@ class Writer {
           ? `<clef xml:id="${clefId(next, n)}" ${clefAttrs(clefIn(after, staff), '')}/>`
           : ''
       if (sign) {
-        const drawn = sign.element
-          ? `<${sign.element} xml:id="${barMarkId(index, sign.kind)}-${n}"/>`
-          : ''
-        return `<staff n="${n}"><layer n="1">${drawn}${clef}</layer></staff>`
+        const drawn =
+          sign.element && !measure.absent?.includes(staff)
+            ? `<${sign.element} xml:id="${barMarkId(index, sign.kind)}-${n}"/>`
+            : ''
+        return `<staff n="${n}"><layer n="1">${drawn}${this.keeper(measure, staff)}${clef}</layer></staff>`
       }
       const voices = measure.staves[staff] ?? []
       const verses = this.versesOf(voices, staff)
@@ -1037,7 +1062,7 @@ class Writer {
         const events = barRest
           ? this.rest(barRest, layer, controls, true)
           : this.layer(voice.events, measure, layer, stem, controls)
-        return `${layerOpen(layer.n, voice.cue)}${events}${v === 0 ? clef : ''}</layer>`
+        return `${layerOpen(layer.n, voice.cue)}${events}${v === 0 ? `${this.keeper(measure, staff)}${clef}` : ''}</layer>`
       })
       const written = `<staff n="${n}">${layers.join('') || `<layer n="1">${clef}</layer>`}</staff>`
       const over = ossia.get(staff)
@@ -1149,7 +1174,7 @@ class Writer {
   }
 
   private ossia(measure: Measure, index: number, controls: string[]): Map<StaffId, string> {
-    this.ossiaWriter ??= new Writer(this.score, this.staves, this.options, true)
+    this.ossiaWriter ??= new Writer(this.score, this.staves, this.options, false, true)
     return this.ossiaWriter.ossiaStaves(measure, index, controls)
   }
 

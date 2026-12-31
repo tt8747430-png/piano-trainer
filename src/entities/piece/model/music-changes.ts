@@ -38,7 +38,7 @@ const BARRED_FIELDS = ['lines', 'staves', 'hands', 'ossia'] as const
 const WHOLE_FLOW_FIELDS: readonly string[] = FLOW_FIELDS.filter(
   (field) => !BARRED_FIELDS.some((barred) => barred === field),
 )
-const STAFF_FIELDS = ['name', 'clef', 'transposition', 'spans'] as const
+const STAFF_FIELDS = ['name', 'clef', 'transposition', 'extra', 'spans'] as const
 
 const canonical = (value: unknown): string =>
   Array.isArray(value)

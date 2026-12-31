@@ -23,6 +23,7 @@ function withStaff(draft: Draft, place: number, change: (staff: DraftStaff) => D
 
 function namedAsShown(draft: Draft, place: number): DraftStaff[] {
   const staff = draft.staves[place]
+  if (staff?.extra) return [staff]
   return staff ? [{ ...staff, name: staff.name ?? unnamedStaff(place) }] : []
 }
 
@@ -66,7 +67,13 @@ export function addStaff(
 }
 
 export function removeStaff(draft: Draft, place: number): Draft {
-  if (!draft.staves[place] || (draft.leadSheet && draft.staves.length === 1)) return draft
+  if (
+    !draft.staves[place] ||
+    (draft.leadSheet &&
+      draft.staves.filter(({ extra }) => !extra).length === 1 &&
+      !draft.staves[place].extra)
+  )
+    return draft
   const staves = draft.staves.filter((_, i) => i !== place)
   const { lyricsOn, pianoAt } = draft
   const next: Draft = {

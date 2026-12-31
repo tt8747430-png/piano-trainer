@@ -74,7 +74,7 @@ interface Pasted {
 function pastedAcross(state: EditorState, draft: Draft, at: Tick, clip: NotesClip): Pasted {
   const { layer, insert, insertScope, insertStop: stop } = state
   if (layer === 'chords') return { draft, end: at }
-  const rows = noteRows(draft)
+  const rows = noteRows(draft, { from: at, to: at + clip.ticks })
   const from = rows.indexOf(layer)
   const pianoRoomy = insertScope === 'player' && isHandLayer(layer)
   return (clip.below ?? []).reduce<Pasted & { readonly handsRoomy: boolean }>(
@@ -105,7 +105,7 @@ function pastedAcross(state: EditorState, draft: Draft, at: Tick, clip: NotesCli
 function lyricsPasted(state: EditorState, at: Tick, clip: NotesClip): Pasted {
   const { draft, layer, selection } = state
   const chosen = selectedStaves(draft, layer, selection)
-  const rows = noteRows(draft)
+  const rows = noteRows(draft, { from: at, to: at + clip.ticks })
   const under = clip.below ?? chosen.slice(1).map(() => clip)
   const top = chosen[0] === undefined ? -1 : rows.indexOf(chosen[0])
   const voices = { from: clip.voice ?? 1, to: chosenVoice(state) }

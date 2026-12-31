@@ -206,8 +206,9 @@ function blankFlow(music: FlowMusic): FlowMusic {
     lines: [BLANK_LINE],
     ...(staves
       ? {
-          staves: staves.map(({ spans: _spans, notes: _notes, ...staff }) => ({
+          staves: staves.map(({ spans: _spans, notes: _notes, extra, ...staff }) => ({
             ...staff,
+            ...(extra ? { extra: { ...extra, bars: [] } } : {}),
             notes: '',
           })),
         }

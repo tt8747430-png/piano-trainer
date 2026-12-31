@@ -165,6 +165,11 @@ function BarKeys() {
           'score/ossia-add',
           'score/ossia-swap',
           'score/ossia-remove',
+          'score/extra-staff-rh-above',
+          'score/extra-staff-rh-below',
+          'score/extra-staff-lh-above',
+          'score/extra-staff-lh-below',
+          'score/extra-staff-remove',
         ]}
       />
     </>

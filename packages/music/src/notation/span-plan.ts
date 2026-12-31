@@ -167,6 +167,7 @@ export function planSpans(
 ): SpanPlan {
   const spans = written.filter(
     (span) =>
+      staves.includes(span.staff) &&
       span.from < endOf(score) &&
       (span.kind === 'hairpin' && span.from < startOf(score)
         ? span.to > startOf(score)

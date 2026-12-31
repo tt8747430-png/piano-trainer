@@ -10,6 +10,8 @@ import {
   commandDoes,
   commandOf,
   commandState,
+  extraNotesIn,
+  undoableEditOf,
   useEditorKeys,
   type CommandId,
   type CommandVia,
@@ -20,6 +22,7 @@ import {
   type FieldKind,
   type SheetField,
 } from '@/features/edit-score'
+import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
 import { inPopUp, isTyping, SLOT_HOOK, takesKey } from '@piano/ui/lib'
 import { alignDynamics } from './align-dynamics'
@@ -85,6 +88,7 @@ export function useEditorCommands(
     stopTake: (() => void) | null
   },
 ) {
+  const { t } = useTranslation('editor')
   const editorKeys = useEditorKeys()
   const setSearch = useSetSearch<EditSearch>()
   const act = (does: PageAct): boolean => {
@@ -137,6 +141,14 @@ export function useEditorCommands(
       case 'mapPitches':
         page.setDialog(does.type)
         return true
+      case 'removeExtraStaff': {
+        const count = extraNotesIn(store.getState())
+        undoableEditOf(store, dispatch)(
+          () => edit({ type: 'removeExtraStaff' }, 'score/extra-staff-remove'),
+          count === 0 ? t('extraStaff.removed') : t('extraStaff.removedWithNotes', { count }),
+        )
+        return true
+      }
       case 'alignDynamics':
         alignDynamics(store.getState(), dispatch)
         return true

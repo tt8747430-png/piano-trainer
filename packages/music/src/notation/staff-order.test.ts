@@ -19,7 +19,7 @@ describe('where the piano stands among the staves', () => {
     [1, ['staff0', 'treble', 'bass', 'staff1']],
     [9, ['staff0', 'staff1', 'treble', 'bass']],
   ])('with %s staves above it', (pianoAt, order) => {
-    expect(stavesInOrder(2, pianoAt)).toEqual(order)
+    expect(stavesInOrder(music.staves ?? [], pianoAt)).toEqual(order)
     const score = notate({ ...music, ...(pianoAt === undefined ? {} : { pianoAt }) })
     expect(score.staves).toEqual(order)
     const mei = scoreToMei(score)

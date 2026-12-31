@@ -37,6 +37,25 @@ const chordStack = (at: number, more: ReactNode): KeyFace =>
     </>,
   )
 
+type StaffRow = 0 | 1 | 2
+
+const staffRow = (row: StaffRow, to: number) =>
+  [3, 5.5, 8].map((y) => `M3 ${y + row * 7}H${to}`).join('')
+
+const addedStaff = (added: StaffRow, hand: StaffRow, other: StaffRow): KeyFace =>
+  staffed(
+    <>
+      <path d={staffRow(other, 21)} strokeWidth="1.25" opacity="0.45" />
+      <path d={staffRow(hand, 21)} strokeWidth="1.25" />
+      <path d={staffRow(added, 12)} strokeWidth="1.25" />
+      <path
+        d={`M18 ${2.5 + added * 7}v6M15 ${5.5 + added * 7}h6`}
+        strokeWidth="1.75"
+        strokeLinecap="round"
+      />
+    </>,
+  )
+
 export const BAR_FACES = {
   'score/bar-rest': {
     span: 'wide',
@@ -100,6 +119,14 @@ export const BAR_FACES = {
   'score/ossia-remove': stroked(
     'M3 4h9M3 6.5h9M3 9h9M3 13.5h18M3 16.5h18M3 19.5h18M15 3.5l5 5M20 3.5l-5 5',
     1.5,
+  ),
+  'score/extra-staff-rh-above': addedStaff(0, 1, 2),
+  'score/extra-staff-rh-below': addedStaff(1, 0, 2),
+  'score/extra-staff-lh-above': addedStaff(1, 2, 0),
+  'score/extra-staff-lh-below': addedStaff(2, 1, 0),
+  'score/extra-staff-remove': stroked(
+    `${staffRow(0, 21)}${staffRow(1, 12)}${staffRow(2, 21)}M15.5 10l5 5M20.5 10l-5 5`,
+    1.25,
   ),
   'score/field-bars': signed('+4…', SERIF_SIGN),
 } as const satisfies Partial<Readonly<Record<CommandId, KeyFace>>>
