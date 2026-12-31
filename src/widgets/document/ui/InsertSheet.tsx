@@ -4,17 +4,8 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useEveryLocale } from '@/shared/i18n'
 import { keepFocus, LAPTOP, matchesQuery, useMediaQuery, type Locale } from '@piano/ui/lib'
-import {
-  Button,
-  Group,
-  ReservedHeight,
-  Row,
-  SearchBox,
-  Sheet,
-  type MenuAction,
-  StatusMessage,
-} from '@piano/ui'
-import { insertActions } from './menus'
+import { Button, Group, ReservedHeight, Row, SearchBox, Sheet, StatusMessage } from '@piano/ui'
+import { insertActions, insertGroups } from './menus'
 
 export function InsertSheet({ editor, locale }: { editor: Editor; locale: Locale }) {
   const { t } = useTranslation(['learn', 'common'])
@@ -24,14 +15,11 @@ export function InsertSheet({ editor, locale }: { editor: Editor; locale: Locale
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const search = useRef<HTMLDivElement>(null)
-  const groups: { name: string; actions: MenuAction[] }[] = []
-  for (const action of insertActions(editor, locale, t, versionName)) {
-    if (!matchesQuery([action.label], query)) continue
-    const name = action.heading ?? ''
-    const last = groups.at(-1)
-    if (last?.name === name) last.actions.push(action)
-    else groups.push({ name, actions: [action] })
-  }
+  const groups = insertGroups(
+    insertActions(editor, locale, t, versionName).filter((action) =>
+      matchesQuery([action.label], query),
+    ),
+  )
   return (
     <>
       <Button

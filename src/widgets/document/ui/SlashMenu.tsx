@@ -3,9 +3,9 @@ import { useEditorState } from '@tiptap/react'
 import { useEffect, useId, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useEveryLocale } from '@/shared/i18n'
-import { keepFocus, cn, matchesQuery, MENU_ROW, type Locale } from '@piano/ui/lib'
+import { keepFocus, cn, matchesQuery, MENU_LABEL, MENU_ROW, type Locale } from '@piano/ui/lib'
 import { DOC } from '../model/lesson-doc'
-import { insertActions } from './menus'
+import { insertActions, insertGroups } from './menus'
 
 export type SlashKeys = (event: KeyboardEvent) => boolean
 
@@ -105,7 +105,7 @@ export function SlashMenu({
       role="listbox"
       id={id}
       aria-label={t('edit.doc.slash')}
-      className="absolute z-layer flex max-h-80 w-72 flex-col gap-1 overflow-y-auto overscroll-contain layer p-1"
+      className="absolute z-layer flex max-h-80 w-72 flex-col gap-1 overflow-y-auto overscroll-contain layer scroll-edges-y p-1"
       style={{ top: caret.bottom - box.top + 6, left: Math.max(0, caret.left - box.left) }}
     >
       {actions.length === 0 ? (
@@ -113,27 +113,42 @@ export function SlashMenu({
           {t('common:picker.none', { query })}
         </p>
       ) : (
-        actions.map((action, at) => {
-          const Icon = action.icon
-          return (
-            <button
-              key={action.key}
-              id={`${id}-${at}`}
-              type="button"
-              role="option"
-              aria-selected={at === chosen}
-              className={cn(MENU_ROW, at === chosen ? 'reacts-hover' : 'reacts-not')}
-              onMouseMove={() => {
-                if (at !== chosen) setActive({ query, at })
-              }}
-              onMouseDown={keepFocus}
-              onClick={action.onSelect}
-            >
-              {Icon ? <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" /> : null}
-              {action.label}
-            </button>
-          )
-        })
+        insertGroups(actions).map((group, g) => (
+          <div
+            key={group.name}
+            role="group"
+            aria-labelledby={`${id}-group-${g}`}
+            className="flex flex-col gap-1"
+          >
+            <p id={`${id}-group-${g}`} className={MENU_LABEL}>
+              {group.name}
+            </p>
+            {group.actions.map((action) => {
+              const at = actions.indexOf(action)
+              const Icon = action.icon
+              return (
+                <button
+                  key={action.key}
+                  id={`${id}-${at}`}
+                  type="button"
+                  role="option"
+                  aria-selected={at === chosen}
+                  className={cn(MENU_ROW, at === chosen ? 'reacts-hover' : 'reacts-not')}
+                  onMouseMove={() => {
+                    if (at !== chosen) setActive({ query, at })
+                  }}
+                  onMouseDown={keepFocus}
+                  onClick={action.onSelect}
+                >
+                  {Icon ? (
+                    <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+                  ) : null}
+                  {action.label}
+                </button>
+              )
+            })}
+          </div>
+        ))
       )}
     </div>
   )

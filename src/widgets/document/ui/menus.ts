@@ -107,6 +107,19 @@ export function insertActions(
   }))
 }
 
+export interface InsertGroup {
+  readonly name: string
+  readonly actions: readonly MenuAction[]
+}
+
+export function insertGroups(actions: readonly MenuAction[]): readonly InsertGroup[] {
+  const names = [...new Set(actions.map((action) => action.heading ?? ''))]
+  return names.map((name) => ({
+    name,
+    actions: actions.filter((action) => (action.heading ?? '') === name),
+  }))
+}
+
 const TURN_ICONS: Record<TurnInto, LucideIcon> = {
   text: Pilcrow,
   section: Heading2,
