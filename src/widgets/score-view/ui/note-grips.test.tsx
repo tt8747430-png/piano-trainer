@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import { midi } from '@piano/music'
+import { SLOT_HOOK } from '@piano/ui/lib'
 import type { ScoreLayout } from '@piano/ui/score'
 import '@/styles/index.css'
 import type { SystemBars } from '../model/system-music'
@@ -64,4 +65,52 @@ it('leaves the notehead free for dragging the note itself', async () => {
   expect(slotAt(92, middle)).toBe('accid-grip')
   for (const x of [NOTE.left + 1, (NOTE.left + NOTE.right) / 2, NOTE.right - 1])
     expect(slotAt(x, middle), `${x}`).toBeUndefined()
+})
+
+it('fades the accidental of its own system while it is dragged off', async () => {
+  const systems = [0, 1]
+  await render(
+    <>
+      {systems.map((index) => (
+        <div
+          key={index}
+          {...SLOT_HOOK.on('sheet-system')}
+          style={{ position: 'relative', height: 200 }}
+        >
+          <svg>
+            <g id="n1">
+              <g className="accid" />
+            </g>
+          </svg>
+          <AccidGrips
+            layout={LAYOUT}
+            system={{ ...SYSTEM, system: index }}
+            caret={0}
+            staff="treble"
+            onAccidOff={() => undefined}
+          />
+        </div>
+      ))}
+    </>,
+  )
+  const second = document.querySelectorAll('[data-slot="accid-grip"]')[1]
+  const send = (type: string, clientX: number) =>
+    second?.dispatchEvent(
+      new PointerEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        pointerId: 1,
+        buttons: 1,
+        clientX,
+        clientY: 285,
+      }),
+    )
+  send('pointerdown', 92)
+  send('pointermove', 60)
+  send('pointermove', 40)
+  const faded = () =>
+    [...document.querySelectorAll('g.accid')].map((sign) => sign.getAttribute('opacity'))
+  await expect.poll(faded).toEqual([null, '0.3'])
+  send('pointerup', 40)
+  await expect.poll(faded).toEqual([null, null])
 })

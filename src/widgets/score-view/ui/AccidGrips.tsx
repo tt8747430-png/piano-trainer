@@ -1,4 +1,4 @@
-import { useLatestCallback } from '@piano/ui/lib'
+import { SLOT_HOOK, useLatestCallback } from '@piano/ui/lib'
 import { useTouchTarget } from './use-touch-target'
 import { useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -19,7 +19,8 @@ interface Held {
   readonly dy: number
 }
 
-const accidOf = (head: Head) => document.getElementById(head.id)?.querySelector('g.accid')
+const accidOf = (grip: Element, head: Head) =>
+  grip.closest(SLOT_HOOK.is('sheet-system'))?.querySelector(`#${CSS.escape(head.id)} g.accid`)
 
 export function AccidGrips({
   layout,
@@ -48,7 +49,7 @@ export function AccidGrips({
     if (event.button !== 0 || key === undefined) return
     event.stopPropagation()
     event.preventDefault()
-    const glyph = accidOf(head)
+    const glyph = accidOf(event.currentTarget, head)
     drag(event, {
       move: ({ dx, dy }) => {
         glyph?.setAttribute('opacity', '0.3')
