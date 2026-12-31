@@ -1,5 +1,5 @@
 import { Button, PlayButton, ScreenHeader, Toolbar, ScaleIcon } from '@piano/ui'
-import { cn, useKeyName } from '@piano/ui/lib'
+import { cn, unbroken, useKeyName } from '@piano/ui/lib'
 import { Link, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
@@ -82,9 +82,9 @@ export function CircleOfFifthsPage() {
         >
           <h2
             aria-live="polite"
-            className="max-w-[27cqw] text-2xl large-text:text-[7cqw] font-semibold tracking-title text-balance landscape-phone:text-xl lg:text-4xl"
+            className="max-w-[34cqw] text-xl large-text:text-[6cqw] font-semibold tracking-title text-balance landscape-phone:text-lg lg:text-3xl"
           >
-            {name(key)}
+            {unbroken(name(key)).replaceAll('\u00a0', ' ')}
           </h2>
           <p className="grid max-w-[30cqw] place-items-center text-sm leading-tight text-balance text-muted-foreground *:col-start-1 *:row-start-1 narrow-phone:text-xs large-text:text-[4cqw] landscape-phone:text-xs">
             <span className={cn(sounding && 'invisible')}>{signature}</span>
