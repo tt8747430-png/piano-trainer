@@ -108,6 +108,7 @@ import {
   QUALIFIER_TEXT,
   TRILL_ACCIDENTALS,
   type Barline,
+  LINE_WORDS_PLACES,
 } from '@piano/music'
 import {
   CHARACTER_FLAGS,
@@ -135,7 +136,9 @@ import {
   ARTICULATION_OF,
   CURVED_ARPEGGIO,
   COUNTED_BAR,
+  LINE_WORDS_HALIGN,
   WEIGHTED_LINES,
+  WORDED_LINE,
   CAESURA_OF,
   BREATH_OF,
   DAMPER_PERCENT,
@@ -1756,6 +1759,10 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
     childOf(type, 'dynamics'),
   )
   let dynamicRead = false
+  let onLine = false
+  const line = childrenOf(direction, 'direction-type')
+    .flatMap((type) => childrenOf(type, 'bracket'))
+    .find((bracket) => bracket.attrs.type === 'start')
   for (const type of childrenOf(direction, 'direction-type')) {
     if (childOf(type, 'dynamics')) dynamicRead = true
     const pieces = childrenOf(type, 'words')
@@ -1833,7 +1840,7 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           const form = child.attrs['line-type']
           const end = child.attrs['line-end']
           if (kind === 'stop') read.bracket(undefined, end)
-          else if (kind === 'start')
+          else if (kind === 'start' && (!dashes || onLine))
             read.bracket({ form, start: end, stop: undefined, id: child.attrs.id })
           break
         }
@@ -1861,6 +1868,16 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           const words = normalWords(written)
           if (words === '') break
           if (namesTempo && child.attrs['print-object'] === 'no') wordsHidden = true
+          const lineWords = {
+            lineWords: written,
+            ...(LINE_WORDS_PLACES.flatMap((at) =>
+              LINE_WORDS_HALIGN[at] === child.attrs.halign ? [{ lineWordsAt: at }] : [],
+            )[0] ?? {}),
+          }
+          if (line?.attrs.id?.endsWith(WORDED_LINE)) {
+            read.mark(lineWords)
+            break
+          }
           const soft = sound?.attrs['soft-pedal']
           if (soft === 'yes' || soft === 'no') {
             read.pedal(soft === 'yes' ? 'down' : 'up', undefined, 'una-corda')
@@ -1907,7 +1924,10 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           } else if (swing) read.mark({ swing, ...unseen('swing') })
           else if (numeral) read.mark({ numeral: numeralText(numeral), ...unseen('numeral') })
           else if (nashville) read.mark({ nashville, ...unseen('nashville') })
-          else
+          else if (line) {
+            read.mark(lineWords)
+            onLine = true
+          } else
             read.mark({
               text: written,
               ...(child.attrs.enclosure === 'rectangle' ? { textBox: true } : {}),

@@ -137,6 +137,10 @@ function without(marks: WritableMarks, kind: string) {
   }
   const field = fieldOf(kind)
   if (field) delete marks[field]
+  if (field === 'bracket') {
+    delete marks.lineWords
+    delete marks.lineWordsAt
+  }
   if (field === 'text') {
     delete marks.textStyle
     delete marks.textRuns
@@ -151,7 +155,11 @@ type SpanField = 'octave' | 'bracket'
 const spanFieldOf = (kind: string): SpanField | undefined =>
   kind === 'octave' || kind === 'bracket' ? kind : undefined
 
-function spanRun(notes: readonly DraftNote[], tick: Tick, field: SpanField): ReadonlySet<Tick> {
+export function spanRun(
+  notes: readonly DraftNote[],
+  tick: Tick,
+  field: SpanField,
+): ReadonlySet<Tick> {
   const line = notes.find((n) => n.startTick === tick)?.marks?.[field]
   const ticks = [...new Set(notes.map((n) => n.startTick))]
     .filter((at) => at >= tick)
@@ -450,6 +458,10 @@ function drawn(start: NoteMarks | undefined, kind: string, from: Tick, to: Tick)
     if (kind === 'octave' && start?.octave && at >= from && at <= to) marks.octave = start.octave
     if (kind === 'bracket' && start?.bracket && at >= from && at <= to)
       marks.bracket = start.bracket
+    if (kind === 'bracket' && at === from) {
+      if (start?.lineWords) marks.lineWords = start.lineWords
+      if (start?.lineWordsAt) marks.lineWordsAt = start.lineWordsAt
+    }
   }
 }
 

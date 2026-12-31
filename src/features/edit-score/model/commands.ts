@@ -533,11 +533,12 @@ const FIELDS = [
   { field: 'bars', label: 'typed.bars', keys: key('KeyB', 'B', { shift: true }) },
   { field: 'interval', label: 'typed.interval', keys: key('KeyI', 'I', { shift: true }) },
   { field: 'moveBy', label: 'typed.moveBy', keys: key('KeyL', 'L', { alt: true, shift: true }) },
+  { field: 'lineWords', label: 'typed.lineWords' },
 ] as const satisfies readonly {
   field: FieldKind
   label: EditorText
   description?: EditorText
-  keys: CommandKeys
+  keys?: CommandKeys
 }[]
 
 const fieldCommands = FIELDS.map((each) =>
@@ -546,7 +547,7 @@ const fieldCommands = FIELDS.map((each) =>
     each.label,
     { type: 'field', field: each.field },
     {
-      keys: each.keys,
+      ...('keys' in each ? { keys: each.keys } : {}),
       ...('description' in each ? { description: each.description } : {}),
       state: (editor) => {
         const why = fieldClosedBy(each.field, editor)

@@ -1,5 +1,6 @@
 import { SVG } from './svg-namespace'
 import { numbers, staffSpace } from './svg-glyphs'
+import { namedFamily } from './svg-letters'
 
 const MOVED_ALONG = ['hairpin', 'octave', 'bracketSpan', 'lv', 'gliss']
   .map((line) => `g.${line}[data-ho]`)
@@ -16,6 +17,7 @@ const LINE_STYLES = [
   'line-widening',
   'line-narrowing',
 ] as const
+const WEDGES = ['line-widening', 'line-narrowing'] as const
 const THICK = 5
 
 const turnsRight = (hook: Element) => {
@@ -35,34 +37,111 @@ function openBrackets(svg: SVGSVGElement) {
 }
 
 function wedgeLines(svg: SVGSVGElement) {
-  for (const style of ['line-widening', 'line-narrowing'] as const) {
-    const parts = new Map<string, { path: Element; from: number; to: number; y: number }[]>()
-    for (const group of svg.querySelectorAll(`g.bracketSpan.${style}`)) {
-      const id = group.id || [...group.classList].find((each) => each.startsWith('id-'))?.slice(3)
-      for (const path of group.querySelectorAll('path')) {
-        const ends = endsOf(path.getAttribute('d'))
-        if (!id || !ends) continue
-        parts.set(id, [...(parts.get(id) ?? []), { path, from: ends.x1, to: ends.x2, y: ends.y }])
-      }
+  for (const pieces of linePieces(svg).values()) {
+    const style = WEDGES.find((each) => pieces[0]?.group.classList.contains(each))
+    if (!style) continue
+    const whole = pieces.reduce((sum, { x1, x2 }) => sum + x2 - x1, 0)
+    let done = 0
+    for (const { path, x1, x2, y } of pieces) {
+      const size = Number(path.getAttribute('stroke-width') ?? 18) * (THICK / 2)
+      const halfAt = (along: number) =>
+        size * (style === 'line-widening' ? along / whole : 1 - along / whole)
+      const start = halfAt(done)
+      done += x2 - x1
+      const end = halfAt(done)
+      path.setAttribute(
+        'd',
+        `M${x1} ${y - start} L${x2} ${y - end} L${x2} ${y + end} L${x1} ${y + start} Z`,
+      )
+      path.setAttribute('fill', 'currentColor')
+      path.setAttribute('stroke-width', '0')
     }
-    for (const pieces of parts.values()) {
-      const whole = pieces.reduce((sum, { from, to }) => sum + to - from, 0)
-      let done = 0
-      for (const { path, from, to, y } of pieces) {
-        const size = Number(path.getAttribute('stroke-width') ?? 18) * (THICK / 2)
-        const halfAt = (along: number) =>
-          size * (style === 'line-widening' ? along / whole : 1 - along / whole)
-        const start = halfAt(done)
-        done += to - from
-        const end = halfAt(done)
-        path.setAttribute(
-          'd',
-          `M${from} ${y - start} L${to} ${y - end} L${to} ${y + end} L${from} ${y + start} Z`,
-        )
-        path.setAttribute('fill', 'currentColor')
-        path.setAttribute('stroke-width', '0')
-      }
+  }
+}
+
+const WORDS_SPACES = 2.2
+const WORDS_GAP_SPACES = 0.5
+const STUB_SPACES = 1
+const LEAST_LINE_SPACES = 1
+const HALF_X_HEIGHT = 0.22
+
+const lineIdOf = (group: Element) =>
+  group.id || [...group.classList].find((each) => each.startsWith('id-'))?.slice(3)
+
+interface LinePiece {
+  readonly group: Element
+  readonly path: Element
+  readonly x1: number
+  readonly x2: number
+  readonly y: number
+}
+
+function linePieces(svg: SVGSVGElement): Map<string, LinePiece[]> {
+  const lines = new Map<string, LinePiece[]>()
+  for (const group of svg.querySelectorAll('g.bracketSpan')) {
+    const id = lineIdOf(group)
+    for (const path of group.querySelectorAll('path')) {
+      const ends = endsOf(path.getAttribute('d'))
+      if (id && ends) lines.set(id, [...(lines.get(id) ?? []), { group, path, ...ends }])
     }
+  }
+  return lines
+}
+
+const longest = (pieces: readonly LinePiece[]) =>
+  pieces.reduce<LinePiece | undefined>(
+    (best, piece) => (best && best.x2 - best.x1 >= piece.x2 - piece.x1 ? best : piece),
+    undefined,
+  )
+
+function drawWords(
+  { group, path, x1, x2, y }: LinePiece,
+  words: string,
+  at: string,
+  space: number,
+) {
+  const document = group.ownerDocument
+  const size = WORDS_SPACES * space
+  const text = document.createElementNS(SVG, 'text')
+  text.setAttribute('font-style', 'italic')
+  const word = document.createElementNS(SVG, 'tspan')
+  word.setAttribute('font-size', `${size}px`)
+  word.textContent = words
+  text.append(word)
+  group.append(text)
+  const canvas = document.createElement('canvas').getContext('2d')
+  if (canvas) canvas.font = `italic ${size}px ${namedFamily(document, 'var(--font-score)')}`
+  const width = canvas?.measureText(words).width ?? words.length * size * 0.45
+  const gap = WORDS_GAP_SPACES * space
+  const stub =
+    group.querySelector('polyline') && !group.matches('[class*="line"]') ? STUB_SPACES * space : 0
+  const left =
+    at === 'middle' ? (x1 + x2 - width) / 2 : at === 'end' ? x2 - stub - width : x1 + stub
+  const fits = x2 - x1 >= width + stub + gap + LEAST_LINE_SPACES * space
+  text.setAttribute('x', String(Math.round(left)))
+  text.setAttribute('y', String(Math.round(fits ? y + HALF_X_HEIGHT * size : y - gap)))
+  if (!fits) return
+  for (const [from, to] of [
+    [x1, left - gap],
+    [left + width + gap, x2],
+  ] as const) {
+    if (to - from < gap) continue
+    const piece = path.cloneNode()
+    if (piece instanceof SVGPathElement) piece.setAttribute('d', `M${from} ${y} L${to} ${y}`)
+    path.before(piece)
+  }
+  path.remove()
+}
+
+function wordLines(svg: SVGSVGElement) {
+  const space = staffSpace(svg)
+  if (space <= 0) return
+  for (const pieces of linePieces(svg).values()) {
+    const label = pieces.map(({ group }) => group.getAttribute('data-label')).find(Boolean)
+    const [, at = 'start', words] = /^(start|middle|end):(.+)$/s.exec(label ?? '') ?? []
+    const piece = at === 'middle' ? longest(pieces) : at === 'end' ? pieces.at(-1) : pieces[0]
+    if (words && piece) drawWords(piece, words, at, space)
+    for (const { group } of pieces) group.querySelector('title.labelAttr')?.remove()
   }
 }
 
@@ -148,6 +227,7 @@ export function shiftLines(svg: SVGSVGElement, space = staffSpace(svg)) {
 
 export function restyleLines(svg: SVGSVGElement) {
   openBrackets(svg)
+  wordLines(svg)
   wedgeLines(svg)
   waveGlissandos(svg)
   curveArpeggios(svg)
@@ -155,7 +235,8 @@ export function restyleLines(svg: SVGSVGElement) {
     const style = LINE_STYLES.find((each) => group.classList.contains(each))
     if (!style) continue
     for (const hook of group.querySelectorAll('polyline')) hook.remove()
-    for (const path of group.querySelectorAll('path')) {
+    const paths = [...group.querySelectorAll('path')]
+    for (const path of paths) {
       const ends = endsOf(path.getAttribute('d'))
       if (!ends) continue
       const { x1, y, x2 } = ends
@@ -167,7 +248,7 @@ export function restyleLines(svg: SVGSVGElement) {
       }
       if (style === 'line-dashed' || style === 'line-dashed-arrow')
         path.setAttribute('stroke-dasharray', `${size * 4} ${size * 3}`)
-      if (style === 'line-arrow' || style === 'line-dashed-arrow') {
+      if ((style === 'line-arrow' || style === 'line-dashed-arrow') && path === paths.at(-1)) {
         const head = size * 6
         path.setAttribute('d', `M${x1} ${y} L${x2 - head} ${y}`)
         const arrow = svg.ownerDocument.createElementNS(SVG, 'polygon')

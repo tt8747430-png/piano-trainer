@@ -75,6 +75,8 @@ export const ARTICULATION_OF = inverse(ARTICULATIONS, ARTICULATION_XML, [
   ['spiccato', 'staccatissimo'],
 ])
 
+export const WORDED_LINE = '-words'
+export const LINE_WORDS_HALIGN = { middle: 'center', end: 'right' } as const
 export const WEIGHTED_LINES = ['line-thick', 'line-widening', 'line-narrowing'] as const
 
 export const COUNTED_BAR = 'counted bar '

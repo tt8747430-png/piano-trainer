@@ -150,6 +150,10 @@ function lineMarks(
   } else if (isBracket(line)) {
     delete next.bracket
     if (on) next.bracket = line
+    if (!on || place !== 'first' || line === 'trill-line') {
+      delete next.lineWords
+      delete next.lineWordsAt
+    }
   } else if (isOctave(line)) {
     delete next.octave
     if (on) next.octave = line

@@ -181,6 +181,7 @@ export {
 export { combosOf, commandAt } from './model/command-keys'
 
 export { fieldClosedBy, type FieldKind } from './model/fields'
+export { chosenLine } from './model/line-words'
 export { markOn, takesMark } from './model/mark-on'
 export { chosenMarks } from './model/chosen-marks'
 export type { SheetField } from './model/sheet-field'

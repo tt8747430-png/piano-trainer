@@ -34,6 +34,7 @@ export const LINE_FACES = {
   'score/line-line-thick': filled('M3 10 H21 V14 H3 Z'),
   'score/line-line-widening': filled('M3 12 L21 9 V15 Z'),
   'score/line-line-narrowing': filled('M21 12 L3 9 V15 Z'),
+  'score/field-lineWords': signed('Aa –', 'text-sm font-semibold leading-none whitespace-nowrap'),
 } as const satisfies Partial<Readonly<Record<CommandId, KeyFace>>>
 
 const worded = (words: string): KeyFace =>

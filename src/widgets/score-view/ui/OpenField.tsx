@@ -12,6 +12,7 @@ import {
   IntervalField,
   MoveByField,
   KeyField,
+  LineWordsField,
   SectionWordsField,
   TempoField,
   TimeField,
@@ -45,6 +46,8 @@ export function OpenField({ anchor }: { anchor: HTMLElement | null }) {
       return <SectionWordsField anchor={anchor} />
     case 'techniques':
       return <TechniquesField anchor={anchor} />
+    case 'lineWords':
+      return <LineWordsField anchor={anchor} />
     case 'tuplet':
       return <TupletField anchor={anchor} />
     case 'ornaments':

@@ -12,7 +12,7 @@ import {
   readFiguredBass,
   readFiguredBassMscx,
 } from './figured-bass'
-import { APP_FIELD, NO_BEAM, NOTE_TYPES, SOFTWARE, BAROQUE_OF } from './tables'
+import { APP_FIELD, NO_BEAM, NOTE_TYPES, SOFTWARE, BAROQUE_OF, WORDED_LINE } from './tables'
 import {
   XmlError,
   childAt,
@@ -1318,12 +1318,23 @@ function voiceEvents(
             (line && textAt(line, 'tempoChangeType'))
           const hookAt = (end: 'beginHookType' | 'endHookType') =>
             line && (numberAt(line, end) ?? 0) > 0 ? 'down' : 'none'
-          if (words) marks.push(wordLine('above', words))
+          const atEnd = markText(line && childOf(line, 'endText'))
+          const said = words || atEnd
+          if (said && element.attrs.type !== 'TextLine') marks.push(wordLine('above', said))
           else if (childOf(element, 'next')) {
             lineEnds.set(staff, hookAt('endHookType'))
             marks.push(
-              direction(
-                'above',
+              directionOf('above', [
+                ...(said
+                  ? [
+                      tag(
+                        'words',
+                        { 'font-style': 'italic', halign: words ? undefined : 'right' },
+                        escapeText(said),
+                      ),
+                      tag('dashes', { type: 'start' }),
+                    ]
+                  : []),
                 tag('bracket', {
                   type: 'start',
                   'line-end': hookAt('beginHookType'),
@@ -1333,7 +1344,7 @@ function voiceEvents(
                       ? `line-thick-${(thickLines.count += 1)}`
                       : undefined,
                 }),
-              ),
+              ]),
             )
           } else if (childOf(element, 'prev'))
             marks.push(
@@ -1859,6 +1870,7 @@ interface Line {
   readonly kind: number
   readonly subtype?: string
   readonly words?: string
+  readonly wordsAtEnd?: boolean
   readonly style?: string
   readonly thick?: boolean
   readonly staff: number
@@ -2247,6 +2259,11 @@ function readPart(
               bar: barIndex,
               at: when,
             })
+          const onLine = kinds.some(
+            (kind) => kind.name === 'bracket' && kind.attrs.id?.endsWith(WORDED_LINE),
+          )
+            ? kinds.find((kind) => kind.name === 'words')
+            : undefined
           const tempo = tempoMscx(kinds, childOf(element, 'sound'))
           if (tempo) marks.push(tempo)
           const loud = kinds.find((kind) => kind.name === 'dynamics')
@@ -2264,7 +2281,14 @@ function readPart(
               bar.signs.push(MARKERS.segno)
             } else if (kind.name === 'coda') {
               bar.signs.push(MARKERS.codab)
-            } else if (kind.name === 'words' && textOf(kind) && !tempo && !loud && kind !== swell) {
+            } else if (
+              kind.name === 'words' &&
+              textOf(kind) &&
+              !tempo &&
+              !loud &&
+              kind !== swell &&
+              kind !== onLine
+            ) {
               const words = pieces.map(rawText).join('').trim()
               const jump = JUMP_TARGETS[words]
               if (words.toLowerCase() === 'to coda') bar.signs.push(MARKERS.coda)
@@ -2330,6 +2354,9 @@ function readPart(
                 startLine({
                   type: 'TextLine',
                   kind: kind.attrs['line-end'] === 'down' ? 1 : 0,
+                  ...(onLine
+                    ? { words: textOf(onLine), wordsAtEnd: onLine.attrs.halign === 'right' }
+                    : {}),
                   style: kind.attrs['line-type'] ?? 'solid',
                   thick: kind.attrs.id?.startsWith('line-thick-') ?? false,
                   staff,
@@ -2642,6 +2669,7 @@ function readPart(
                   {},
                   text('beginHookType', line.kind),
                   text('endHookType', line.end.hook ?? line.kind),
+                  line.words ? text(line.wordsAtEnd ? 'endText' : 'beginText', line.words) : '',
                   line.thick ? text('lineWidth', THICK_LINE) : '',
                   line.style === 'dashed' || line.style === 'dotted'
                     ? text('lineStyle', line.style)

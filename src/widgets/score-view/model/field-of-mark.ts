@@ -23,6 +23,8 @@ export function fieldOfMark(mark: { readonly kind: string }): SheetField | null 
       return { kind }
     case 'hairpin':
       return { kind: 'dynamic' }
+    case 'bracket':
+      return { kind: 'lineWords' }
     case 'octave':
       return { kind: 'clef' }
     default:

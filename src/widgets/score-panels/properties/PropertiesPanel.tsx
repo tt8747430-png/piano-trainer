@@ -138,7 +138,7 @@ function ScoreProperty({
             label={row.label}
             value={row.active ? (pick.value ?? '') : STANDARD}
             options={[
-              { value: STANDARD, label: t('properties.standard') },
+              { value: STANDARD, label: pick.standard ?? t('properties.standard') },
               ...pick.options.map(({ value, label }) => ({ value, label })),
             ]}
             onChange={(value) => {

@@ -1,3 +1,4 @@
+import { chosenLine, lineWorded } from './line-words'
 import {
   HEADER_FIELDS,
   formatOf,
@@ -355,6 +356,20 @@ function accidentalEdit(
     selection: state.selection,
     ...accidentalMoved(state, next),
   })
+}
+
+function wordedLine(
+  state: EditorState,
+  action: Extract<EditorAction, { type: 'lineWords' | 'lineWordsAt' }>,
+): EditorState {
+  const line = chosenLine(state)
+  if (!line) return state
+  const { words = '', at } = line
+  const draft =
+    action.type === 'lineWords'
+      ? lineWorded(state.draft, line, action.words, at)
+      : lineWorded(state.draft, line, words, action.at ?? undefined)
+  return commit(state, draft, { mark: state.mark, struck: null, selection: state.selection })
 }
 
 function markNudged(
@@ -759,6 +774,9 @@ function reduceChosen(state: EditorState, action: Keyed): EditorState {
         ? state
         : commit(state, flipped, { mark: { ...mark, curve: side }, struck: null })
     }
+    case 'lineWords':
+    case 'lineWordsAt':
+      return wordedLine(state, action)
     case 'placement': {
       const placed = markPlaced(state.draft, mark, action.side)
       const { curve: _side, ...plain } = mark
@@ -1380,6 +1398,9 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return layer === 'chords'
         ? chordLooked(state, 'answer')
         : noteEdit(state, (d, l, w) => answerNotes(d, l, w, action.of ?? 'notes'))
+    case 'lineWords':
+    case 'lineWordsAt':
+      return wordedLine(state, action)
     case 'nudge':
     case 'placement':
     case 'placeMark':

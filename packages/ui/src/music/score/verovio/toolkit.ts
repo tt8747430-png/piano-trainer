@@ -107,6 +107,7 @@ function engravingOf(style: NotationStyle | undefined): Record<string, unknown> 
       'dir@ho',
       'octave@ho',
       'bracketSpan@ho',
+      'bracketSpan@label',
       'lv@ho',
       'gliss@ho',
       'gliss@vo',

@@ -32,6 +32,7 @@ import {
   octaveCode,
   ornamentsCode,
   techniquesCode,
+  chosenLine,
   chosenTick,
   markFits,
   markTick,
@@ -79,9 +80,12 @@ interface Typed {
     | 'ornaments'
     | 'techniques'
     | 'tuplet'
+    | 'lineWords'
   readonly shown: string
   readonly write: (text: string) => boolean | Refusal
 }
+
+const FREE_WORDS: ReadonlySet<Typed['kind']> = new Set(['section', 'lineWords'])
 
 function TypedField({ anchor, kind, shown, write }: Typed & { anchor: HTMLElement | null }) {
   const { t } = useTranslation('editor')
@@ -101,7 +105,7 @@ function TypedField({ anchor, kind, shown, write }: Typed & { anchor: HTMLElemen
       maxLength={40}
       hint={kind === 'section' ? undefined : t(`typedHint.${kind}`)}
       onGo={() => {
-        const taken = (kind !== 'section' && text.trim() === '') || write(text)
+        const taken = (!FREE_WORDS.has(kind) && text.trim() === '') || write(text)
         if (taken === true) close()
         else markWrong(undefined, taken || undefined)
       }}
@@ -329,6 +333,16 @@ export function HoldsField({ anchor }: { anchor: HTMLElement | null }) {
     return true
   }
   return <TypedField anchor={anchor} kind="holds" shown={shown} write={write} />
+}
+
+export function LineWordsField({ anchor }: { anchor: HTMLElement | null }) {
+  const { actions } = useScoreEditorContext()
+  const shown = useEditorState((state) => chosenLine(state)?.words ?? '')
+  const write = (text: string) => {
+    if (text.trim() !== shown) actions.dispatch({ type: 'lineWords', words: text.trim() })
+    return true
+  }
+  return <TypedField anchor={anchor} kind="lineWords" shown={shown} write={write} />
 }
 
 export function ClefField({ anchor }: { anchor: HTMLElement | null }) {

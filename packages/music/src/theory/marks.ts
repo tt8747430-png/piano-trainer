@@ -353,6 +353,8 @@ export const BRACKET_LINES = [
   'trill-line',
 ] as const
 export type BracketLine = (typeof BRACKET_LINES)[number]
+export const LINE_WORDS_PLACES = ['middle', 'end'] as const
+export type LineWordsPlace = (typeof LINE_WORDS_PLACES)[number]
 
 export const UPRIGHT_LINES = [
   'brace-left',
@@ -711,6 +713,8 @@ export interface NoteMarks extends FingerMarks {
   readonly arpeggio?: Arpeggio
   readonly octave?: OctaveLine
   readonly bracket?: BracketLine
+  readonly lineWords?: string
+  readonly lineWordsAt?: LineWordsPlace
   readonly upright?: UprightLine
   readonly glissando?: Glissando
   readonly twoNoteTremolo?: TremoloStrokes

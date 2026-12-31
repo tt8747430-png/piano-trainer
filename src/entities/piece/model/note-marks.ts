@@ -140,6 +140,7 @@ const BRACKET_WORDS: Readonly<Record<BracketLine, string>> = {
   'line-narrowing': 'lnnarrow',
   'trill-line': 'tr~',
 }
+const LINE_WORDS = 'lnw:'
 const TWO_NOTE_TREMOLO = 'ftrem'
 const NUMERAL = 'rn:'
 const NASHVILLE = 'nn:'
@@ -466,6 +467,16 @@ const MARK_ROWS: readonly MarkRow[] = [
     OCTAVE_LINES.map((line) => [line, line] as const),
   ),
   spelledBy('bracket', BRACKET_WORDS, BRACKET_LINES),
+  prefixed(
+    'lineWords',
+    LINE_WORDS,
+    readText,
+    (words) => `${LINE_WORDS}${encodeURIComponent(words)}`,
+  ),
+  spelled('lineWordsAt', [
+    ['lnw-middle', 'middle'],
+    ['lnw-end', 'end'],
+  ]),
   prefixed('upright', UPRIGHT, among(UPRIGHT_LINES)),
   spelled('glissando', [
     ['gliss', 'straight'],

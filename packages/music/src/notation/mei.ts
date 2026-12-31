@@ -31,6 +31,7 @@ import {
   type NoteLyrics,
   type NoteMarks,
   type BracketLine,
+  type LineWordsPlace,
   type OctaveLine,
   type Ornament,
   type MeterChange,
@@ -697,6 +698,8 @@ interface Open {
   }
   bracket?: Opened & {
     readonly line: BracketLine
+    readonly words?: string
+    readonly wordsAt?: LineWordsPlace
     readonly measure: number
     readonly vo?: number
     readonly ho?: number
@@ -730,11 +733,11 @@ const BRACKET_FORMS: Readonly<Record<BracketLine, string>> = {
 const bracketLine = (
   staff: number,
   xmlId: string,
-  { id, line, last, vo, ho }: Omit<NonNullable<Open['bracket']>, 'measure'>,
+  { id, line, last, vo, ho, words, wordsAt }: Omit<NonNullable<Open['bracket']>, 'measure'>,
 ) =>
   line === 'trill-line'
     ? `<trill xml:id="${xmlId}" staff="${staff}" startid="#${id}" endid="#${last}" extender="true"${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''}/>`
-    : `<bracketSpan xml:id="${xmlId}" staff="${staff}" startid="#${id}" endid="#${last}"${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''} func="analytical" lform="${BRACKET_FORMS[line]}"${BRACKET_FORMS[line] === 'solid' && line !== 'bracket' ? ` type="${line}"` : ''}/>`
+    : `<bracketSpan xml:id="${xmlId}" staff="${staff}" startid="#${id}" endid="#${last}"${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''} func="analytical" lform="${BRACKET_FORMS[line]}"${BRACKET_FORMS[line] === 'solid' && line !== 'bracket' ? ` type="${line}"` : ''}${words ? ` label="${wordsAt ?? 'start'}:${escapeXml(words)}"` : ''}/>`
 
 const octaveLine = (
   staff: number,
@@ -1569,6 +1572,8 @@ class Writer {
         open.bracket = {
           ...at,
           line: marks.bracket,
+          ...(marks.lineWords ? { words: marks.lineWords } : {}),
+          ...(marks.lineWordsAt ? { wordsAt: marks.lineWordsAt } : {}),
           measure: this.index,
           last: id,
           ...(marks.offset?.bracket?.y ? { vo: marks.offset.bracket.y } : {}),

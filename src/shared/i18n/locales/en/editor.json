@@ -55,6 +55,12 @@
     "time": "Time, {{time}}"
   },
   "properties": {
+    "lineWords": "Place of the words",
+    "lineWordsAt": {
+      "start": "At the start",
+      "middle": "In the middle",
+      "end": "At the end"
+    },
     "label": "Properties",
     "ofSelection": "Properties of the selection",
     "search": "Search properties",
@@ -90,6 +96,7 @@
     "local": "This layout",
     "global": "All layouts",
     "groups": {
+      "lines": "Lines",
       "fingering": "Fingering",
       "tuplets": "Tuplets",
       "dynamics": "Dynamics",
@@ -208,6 +215,7 @@
     }
   },
   "reason": {
+    "chooseDrawnLine": "Select a line or bracket first.",
     "afterStart": "Select a note or rest after the start of the song.",
     "twoValues": "Choose two different note values.",
     "twoScales": "Choose two different scales.",
@@ -269,6 +277,7 @@
     "noNotes": "Enter notes on this staff before adding lyrics."
   },
   "typedHint": {
+    "lineWords": "sim., m.d., rit.",
     "text": "Shift+Return for a new line",
     "dynamic": "(mf), sempre p, p<f>p, cresc., n<",
     "moveBy": "+2, -1/2, 1.5",
@@ -286,6 +295,7 @@
     "time": "3/4 · 2+3/8 · [2+2+3]/8 · 4/4,0.5"
   },
   "typed": {
+    "lineWords": "Words on the line",
     "moveBy": "Move by beats",
     "techniques": "Type a technique or pedal",
     "tuplet": "Type a tuplet",

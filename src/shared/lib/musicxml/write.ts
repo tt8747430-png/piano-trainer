@@ -110,7 +110,9 @@ import {
   ARTICULATION_XML,
   CURVED_ARPEGGIO,
   COUNTED_BAR,
+  LINE_WORDS_HALIGN,
   WEIGHTED_LINES,
+  WORDED_LINE,
   CAESURA_XML,
   BREATH_XML,
   DAMPER_PERCENT,
@@ -1486,18 +1488,22 @@ class PartWriter {
   private directions(marks: NoteMarks | undefined, open: Open): string[] {
     const out: string[] = [...this.closeLines(open, marks)]
     if (marks?.bracket && marks.bracket !== 'trill-line' && !open.bracket) {
+      const named = marks.lineWords || WEIGHTED_LINES.some((line) => line === marks.bracket)
       out.push(
         direction(
           'above',
-          tag('bracket', {
-            type: 'start',
-            number: 1,
-            id: WEIGHTED_LINES.some((line) => line === marks.bracket)
-              ? `${marks.bracket}-${(this.weightedLines += 1)}`
-              : undefined,
-            'line-end': BRACKET_XML[marks.bracket].start,
-            'line-type': BRACKET_XML[marks.bracket].type,
-          }),
+          (marks.lineWords
+            ? `${text('words', marks.lineWords, { 'font-style': 'italic', halign: marks.lineWordsAt && LINE_WORDS_HALIGN[marks.lineWordsAt] })}</direction-type><direction-type>`
+            : '') +
+            tag('bracket', {
+              type: 'start',
+              number: 1,
+              id: named
+                ? `${marks.bracket}-${(this.namedLines += 1)}${marks.lineWords ? WORDED_LINE : ''}`
+                : undefined,
+              'line-end': BRACKET_XML[marks.bracket].start,
+              'line-type': BRACKET_XML[marks.bracket].type,
+            }),
           this.placeOf(open),
         ),
       )
@@ -1632,7 +1638,7 @@ class PartWriter {
     return inside ? tag('ornaments', {}, inside) : ''
   }
 
-  private weightedLines = 0
+  private namedLines = 0
 
   private glissando(marks: NoteMarks | undefined, open: Open, voice: number) {
     const stop = open.gliss ? tag('glissando', { type: 'stop', number: voice }) : ''

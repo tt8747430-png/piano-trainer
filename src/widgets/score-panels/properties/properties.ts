@@ -2,6 +2,7 @@ import type { ParseKeys, TFunction } from 'i18next'
 import {
   beamedAs,
   beamMarked,
+  chosenLine,
   chosenSpans,
   chosenTick,
   flagApplies,
@@ -31,6 +32,7 @@ import {
   FERMATA_HOLDS,
   FINAL_SPEEDS,
   INKS,
+  LINE_WORDS_PLACES,
   MARK_SIZES,
   NOTE_LEVELS,
   TRILL_ACCIDENTALS,
@@ -52,6 +54,7 @@ export const PROPERTY_GROUPS = [
   'slurs',
   'ties',
   'trills',
+  'lines',
   'tempo',
   'pause',
 ] as const
@@ -66,6 +69,7 @@ export interface Property {
   readonly clear: EditorAction
   readonly shown?: boolean
   readonly pick?: {
+    readonly standard?: string
     readonly value: string | null
     readonly options: readonly {
       readonly value: string
@@ -147,6 +151,7 @@ function markProperties(state: EditorState, t: TFunction<'editor'>): readonly Pr
   const local = movedLocally(draft, mark)
   const { x, y } = markOffsetOf(draft, mark)
   const common = 'common'
+  const line = chosenLine(state)
   return [
     {
       id: 'placement',
@@ -161,6 +166,23 @@ function markProperties(state: EditorState, t: TFunction<'editor'>): readonly Pr
           value: side,
           label: t(`properties.${side}`),
           act: { type: 'placement', side },
+        })),
+      },
+    },
+    {
+      id: 'lineWordsAt',
+      group: 'lines',
+      shown: line?.words !== undefined,
+      label: t('properties.lineWords'),
+      active: line?.at !== undefined,
+      clear: { type: 'lineWordsAt', at: null },
+      pick: {
+        standard: t('properties.lineWordsAt.start'),
+        value: line?.at ?? null,
+        options: LINE_WORDS_PLACES.map((at) => ({
+          value: at,
+          label: t(`properties.lineWordsAt.${at}`),
+          act: { type: 'lineWordsAt', at },
         })),
       },
     },

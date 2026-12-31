@@ -6,6 +6,7 @@ import type {
   CurveSide,
   Ink,
   FermataHold,
+  LineWordsPlace,
   TrillAccidental,
   FinalSpeed,
   NoteLevel,
@@ -481,6 +482,8 @@ export type EditorAction =
   | { readonly type: 'notehead'; readonly head: Notehead | null }
   | { readonly type: 'ink'; readonly ink: Ink | null }
   | { readonly type: 'fermataHold'; readonly hold: FermataHold | null }
+  | { readonly type: 'lineWords'; readonly words: string }
+  | { readonly type: 'lineWordsAt'; readonly at: LineWordsPlace | null }
   | { readonly type: 'trillAccidental'; readonly accidental: TrillAccidental | null }
   | { readonly type: 'finalSpeed'; readonly speed: FinalSpeed | null }
   | { readonly type: 'fingerLook'; readonly look: FingerLook | null }

@@ -18,3 +18,4 @@ export type SheetField =
   | { readonly kind: 'ornaments' }
   | { readonly kind: 'techniques' }
   | { readonly kind: 'tuplet' }
+  | { readonly kind: 'lineWords' }

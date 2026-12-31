@@ -144,6 +144,7 @@ function Tools({ category }: { category: PaletteCategory }) {
                   'score/line-line-thick',
                   'score/line-line-widening',
                   'score/line-line-narrowing',
+                  'score/field-lineWords',
                 ]}
               />
             </KeyGrid>

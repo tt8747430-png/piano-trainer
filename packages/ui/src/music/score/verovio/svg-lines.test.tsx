@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import '@/styles/index.css'
 import { restyleLines, shiftLines } from './svg-lines'
 
 it('moves a hairpin, an octave line and a bracket sideways by half staff spaces', () => {
@@ -34,4 +35,45 @@ it('leaves the hook only at the end a bracket is closed at', () => {
     '0,9 0,0 3,0',
     '90,9 90,0 87,0',
   ])
+})
+
+const LINE = 'M0 100 L9000 100'
+
+const worded = (at: string, look = 'line', path = LINE) => {
+  const host = document.createElement('div')
+  host.innerHTML = `<svg>
+    <g class="staff"><path d="M0 0 L9000 0"/><path d="M0 180 L9000 180"/><path d="M0 360 L9000 360"/><path d="M0 540 L9000 540"/><path d="M0 720 L9000 720"/></g>
+    <g id="a" class="bracketSpan ${look}" data-label="${at}:sim."><title class="labelAttr">${at}:sim.</title><path d="${path}" stroke-width="18"/></g>
+  </svg>`
+  document.body.append(host)
+  const svg = host.querySelector('svg')
+  if (!svg) throw new Error('The line is drawn')
+  restyleLines(svg)
+  const line = svg.querySelector('g.bracketSpan')
+  const ends = [...(line?.querySelectorAll('path') ?? [])].map((each) =>
+    (each.getAttribute('d')?.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number),
+  )
+  const text = line?.querySelector('text')
+  const width = text?.getBBox().width ?? 0
+  host.remove()
+  return { ends, x: Number(text?.getAttribute('x')), width, words: line?.textContent }
+}
+
+it('breaks a line for its words at the start, in the middle or at the end', () => {
+  const start = worded('start')
+  expect(start).toMatchObject({ words: 'sim.', x: 0 })
+  expect(start.ends).toHaveLength(1)
+  expect(start.ends[0]?.[0]).toBeGreaterThan(start.width * 0.95)
+  expect(start.width).toBeGreaterThan(300)
+  const [left, right] = worded('middle').ends
+  expect(left?.[0]).toBe(0)
+  expect(right?.[2]).toBe(9000)
+  expect((left?.[2] ?? 0) + (right?.[0] ?? 0)).toBeCloseTo(9000, 0)
+  const end = worded('end', 'line-dashed')
+  expect(end.ends).toHaveLength(1)
+  expect(end.x).toBeGreaterThan(end.ends[0]?.[2] ?? Infinity)
+})
+
+it('keeps a line too short for its words whole, with the words over it', () => {
+  expect(worded('start', 'line', 'M0 100 L300 100').ends).toEqual([[0, 100, 300, 100]])
 })
