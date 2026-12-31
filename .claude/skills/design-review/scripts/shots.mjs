@@ -3,7 +3,8 @@ import { join } from 'node:path'
 import { jobs, launch, openLearner, pool, readSeed, sizesFrom } from './browser.mjs'
 import { clearOnboarding, settle } from './settle.mjs'
 
-const pick = (all, env) => (env ? all.filter((each) => env.split(',').includes(each.name ?? each)) : all)
+const pick = (all, env) =>
+  env ? all.filter((each) => env.split(',').includes(each.name ?? each)) : all
 const SIZES = sizesFrom(process.env.SIZES)
 const THEMES = pick(['light', 'dark'], process.env.THEMES)
 const LANGUAGES = pick(
@@ -24,17 +25,36 @@ env:  SIZES=<name|alias|phones|tablets|laptops|quick,…>  THEMES=light,dark  LA
   process.exit(2)
 }
 mkdirSync(out, { recursive: true })
-const inspect = readFileSync(new URL('./inspect.js', import.meta.url), 'utf8')
-const ringCut = readFileSync(new URL('./ring-cut.js', import.meta.url), 'utf8')
+// Prettier starts a lone arrow function with a `;`, which would end the expression we wrap it in.
+const inPage = (file) =>
+  readFileSync(new URL(file, import.meta.url), 'utf8')
+    .trim()
+    .replace(/^;/, '')
+const inspect = inPage('./inspect.js')
+const ringCut = inPage('./ring-cut.js')
 const TABS = Number(process.env.TABS ?? 40)
 const seed = readSeed()
 const reducedMotion = process.env.REDUCED === '1'
 const started = Date.now()
 
-const ROLES = ['button', 'link', 'tab', 'radio', 'menuitem', 'menuitemradio', 'menuitemcheckbox', 'option', 'switch', 'checkbox']
+const ROLES = [
+  'button',
+  'link',
+  'tab',
+  'radio',
+  'menuitem',
+  'menuitemradio',
+  'menuitemcheckbox',
+  'option',
+  'switch',
+  'checkbox',
+]
 const named = (page, name) =>
   ROLES.slice(1)
-    .reduce((found, role) => found.or(page.getByRole(role, { name, exact: true })), page.getByRole(ROLES[0], { name, exact: true }))
+    .reduce(
+      (found, role) => found.or(page.getByRole(role, { name, exact: true })),
+      page.getByRole(ROLES[0], { name, exact: true }),
+    )
     .first()
 
 const scroller = () => {
@@ -62,7 +82,8 @@ const scoreDrawn = () =>
     }
     return box.bottom > top && box.top < bottom
   }) &&
-  (!document.querySelector('[data-slot="score"]') || document.querySelector('[data-slot="score"] svg g.note'))
+  (!document.querySelector('[data-slot="score"]') ||
+    document.querySelector('[data-slot="score"] svg g.note'))
 
 const markBaseLayers = () => {
   const layerSignature = (el) => {
@@ -71,7 +92,11 @@ const markBaseLayers = () => {
   }
   for (const el of document.querySelectorAll('body *')) {
     const style = getComputedStyle(el)
-    if (style.position === 'fixed' || style.position === 'sticky' || (style.position === 'absolute' && Number(style.zIndex) >= 10))
+    if (
+      style.position === 'fixed' ||
+      style.position === 'sticky' ||
+      (style.position === 'absolute' && Number(style.zIndex) >= 10)
+    )
       el.setAttribute('data-shot-base', layerSignature(el))
   }
 }
@@ -79,14 +104,25 @@ const markBaseLayers = () => {
 async function shootAll(browser, size, theme, language) {
   const problems = []
   let shots = 0
-  const { context, page } = await openLearner(browser, size, { theme, locale: language.locale, seed, reducedMotion })
+  const { context, page } = await openLearner(browser, size, {
+    theme,
+    locale: language.locale,
+    seed,
+    reducedMotion,
+  })
   page.on('pageerror', (error) => problems.push(`${page.url()}: ${error.message}`))
   for (const step of steps) {
     const [route, ...acts] = step.split(' >> ')
-    const slug = step.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').slice(0, 80) || 'home'
+    const slug =
+      step
+        .replace(/[^a-z0-9]+/gi, '-')
+        .replace(/^-|-$/g, '')
+        .slice(0, 80) || 'home'
     const label = `${slug}-${size.name}-${theme}-${language.name}`
     await page.goto(new URL(route, base).href, { waitUntil: 'domcontentloaded' })
-    await page.waitForFunction(scoreDrawn, null, { timeout: 15000 }).catch(() => problems.push(`${label}: the score was not drawn within 15 s`))
+    await page
+      .waitForFunction(scoreDrawn, null, { timeout: 15000 })
+      .catch(() => problems.push(`${label}: the score was not drawn within 15 s`))
     for (const part of await settle(page)) problems.push(`${label}: never settled (${part})`)
     const greeted = await clearOnboarding(page)
     if (greeted.length) problems.push(`${label}: dismissed before shooting: ${greeted.join(', ')}`)
@@ -100,8 +136,13 @@ async function shootAll(browser, size, theme, language) {
         const names = value.split('|')
         const name = (language.name === 'ru' ? names[1] : names[0]) ?? names[0]
         const target = named(page, name)
-        const done = kind === 'click' ? target.click({ timeout: 5000 }) : target.hover({ timeout: 5000 })
-        await done.catch((error) => problems.push(`${label}: no “${name}” to ${kind === 'click' ? 'tap' : 'hover'} (${error.message.split('\n')[0]})`))
+        const done =
+          kind === 'click' ? target.click({ timeout: 5000 }) : target.hover({ timeout: 5000 })
+        await done.catch((error) =>
+          problems.push(
+            `${label}: no “${name}” to ${kind === 'click' ? 'tap' : 'hover'} (${error.message.split('\n')[0]})`,
+          ),
+        )
         await settle(page, { timeout: 4000 })
       } else if (kind === 'press') {
         await page.keyboard.press(value)
@@ -126,14 +167,19 @@ async function shootAll(browser, size, theme, language) {
     }
     const opened = acts.some((act) => !act.startsWith('scroll') && !act.startsWith('wait'))
     const check = async (suffix, at) => {
-      for (const part of await settle(page)) problems.push(`${label}${suffix}: never settled (${part})`)
+      for (const part of await settle(page))
+        problems.push(`${label}${suffix}: never settled (${part})`)
       await page.screenshot({ path: join(out, `${label}${suffix}.png`) })
       shots += 1
-      for (const line of await page.evaluate(`(${inspect})(${JSON.stringify(at)}, ${opened})`)) problems.push(`${label}${suffix}: ${line}`)
+      for (const line of await page.evaluate(`(${inspect})(${JSON.stringify(at)}, ${opened})`))
+        problems.push(`${label}${suffix}: ${line}`)
     }
     await check('', scrolls ? 'top' : 'only')
     if (scrolls)
-      for (const [suffix, part] of [['-mid', 0.5], ['-end', 1]]) {
+      for (const [suffix, part] of [
+        ['-mid', 0.5],
+        ['-end', 1],
+      ]) {
         await page.evaluate(
           ([find, part]) => {
             const el = new Function(`return (${find})`)()()
@@ -149,21 +195,31 @@ async function shootAll(browser, size, theme, language) {
       const cut = await page.evaluate(`(${ringCut})()`)
       if (cut) problems.push(`${label}: ${cut}`)
     }
-    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    const over = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
     if (over > 0) problems.push(`${label}: ${over}px wider than the screen`)
-    if (await page.evaluate(() => document.querySelector('vite-error-overlay') !== null)) problems.push(`${label}: the dev server shows a build error`)
+    if (await page.evaluate(() => document.querySelector('vite-error-overlay') !== null))
+      problems.push(`${label}: the dev server shows a build error`)
   }
   await context.close()
   return { shots, problems }
 }
 
-const combos = SIZES.flatMap((size) => THEMES.flatMap((theme) => LANGUAGES.map((language) => ({ size, theme, language }))))
+const combos = SIZES.flatMap((size) =>
+  THEMES.flatMap((theme) => LANGUAGES.map((language) => ({ size, theme, language }))),
+)
 const browser = await launch()
 let finished = 0
 const results = await pool(combos, jobs(), async ({ size, theme, language }) => {
-  const result = await shootAll(browser, size, theme, language).catch((error) => ({ shots: 0, problems: [`${size.name}-${theme}-${language.name}: ${error.message.split('\n')[0]}`] }))
+  const result = await shootAll(browser, size, theme, language).catch((error) => ({
+    shots: 0,
+    problems: [`${size.name}-${theme}-${language.name}: ${error.message.split('\n')[0]}`],
+  }))
   finished += 1
-  console.log(`[${finished}/${combos.length}] ${size.name} ${theme} ${language.name}: ${result.shots} shots, ${result.problems.length} problems`)
+  console.log(
+    `[${finished}/${combos.length}] ${size.name} ${theme} ${language.name}: ${result.shots} shots, ${result.problems.length} problems`,
+  )
   return result
 })
 await browser.close()
@@ -175,7 +231,22 @@ for (const problem of problems) {
   const kind = /: ([A-Z]+) /.exec(problem)?.[1] ?? 'OTHER'
   kinds[kind] = (kinds[kind] ?? 0) + 1
 }
-writeFileSync(join(out, 'report.json'), JSON.stringify({ steps, shots, seconds: Math.round((Date.now() - started) / 1000), kinds, problems }, null, 2))
+writeFileSync(
+  join(out, 'report.json'),
+  JSON.stringify(
+    { steps, shots, seconds: Math.round((Date.now() - started) / 1000), kinds, problems },
+    null,
+    2,
+  ),
+)
 for (const problem of problems) console.log(`PROBLEM ${problem}`)
-console.log(`${shots} screenshots in ${out} in ${Math.round((Date.now() - started) / 1000)} s; ${problems.length} problems${problems.length ? ` (${Object.entries(kinds).map(([kind, count]) => `${count} ${kind}`).join(', ')})` : ''}; report.json beside them`)
+console.log(
+  `${shots} screenshots in ${out} in ${Math.round((Date.now() - started) / 1000)} s; ${problems.length} problems${
+    problems.length
+      ? ` (${Object.entries(kinds)
+          .map(([kind, count]) => `${count} ${kind}`)
+          .join(', ')})`
+      : ''
+  }; report.json beside them`,
+)
 process.exitCode = problems.length > 0 ? 1 : 0
