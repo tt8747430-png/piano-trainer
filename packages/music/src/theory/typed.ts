@@ -25,6 +25,7 @@ import {
   meterOf,
   isTempoUnit,
   meterParts,
+  plainMeter,
   METERS,
   TEMPO_UNITS,
   unitNote,
@@ -240,6 +241,8 @@ interface TypedTime {
   readonly grouping?: readonly number[]
   readonly symbol: boolean
   readonly pickup: number
+  readonly others?: readonly Meter[]
+  readonly turns?: boolean
 }
 
 const PICKUP = /^(.+),(\d{1,2}(?:\.\d+)?)$/
@@ -266,7 +269,29 @@ function typedMeter(text: string): Omit<TypedTime, 'pickup'> | null {
   return meter ? { meter, symbol: false } : null
 }
 
+const TIME = String.raw`(?:\[[\d+]+\]|\d+(?:\+\d+)*)\/\d+`
+const IN_TURN = new RegExp(String.raw`^(${TIME})((?:\s*\+\s*${TIME})+)$`)
+const EITHER = new RegExp(
+  String.raw`^(${TIME})(?:\s*\(((?:${TIME})(?:\s*,\s*${TIME})*)\)|\s+[/=–-]\s+(${TIME}))$`,
+)
+const MOST_METERS = 4
+
+function severalTimes(text: string): TypedTime | null {
+  const inTurn = IN_TURN.exec(text)
+  const either = inTurn ? null : EITHER.exec(text)
+  const [, first = ''] = inTurn ?? either ?? []
+  const rest = inTurn?.[2] ?? either?.[2] ?? either?.[3] ?? ''
+  const time = typedMeter(first.replace(/\s+/g, ''))
+  const others = [...rest.matchAll(new RegExp(TIME, 'g'))].flatMap(
+    ([each]) => typedMeter(each)?.meter ?? [],
+  )
+  if (!time || others.length === 0 || others.length >= MOST_METERS) return null
+  return { ...time, pickup: 0, others, turns: inTurn !== null }
+}
+
 export function parseTypedTime(typed: string): TypedTime | null {
+  const several = severalTimes(typed.trim())
+  if (several) return several
   const text = typed.trim().replace(/\s+/g, '')
   const pickedUp = PICKUP.exec(text)
   const typedPickup = pickedUp ? Number(pickedUp[2]) : 0
@@ -276,8 +301,17 @@ export function parseTypedTime(typed: string): TypedTime | null {
   return { ...time, pickup: typedPickup }
 }
 
-export const typedTimeSaid = (meter: Meter, pickup: number): string =>
-  pickup > 0 ? `${meter},${Number(pickup.toFixed(4))}` : meter
+export function typedTimeSaid(
+  meter: Meter,
+  pickup: number,
+  several?: { readonly meters: readonly Meter[]; readonly turns: boolean } | null,
+): string {
+  if (several) {
+    const [first = '', ...others] = several.meters.map(plainMeter)
+    return several.turns ? [first, ...others].join(' + ') : `${first} (${others.join(', ')})`
+  }
+  return pickup > 0 ? `${meter},${Number(pickup.toFixed(4))}` : meter
+}
 
 const COUNTED_KEY = /^([0-7])\s*(#|♯|s|b|♭|f)\s*(m|M|min|minor|maj|major)?$/i
 

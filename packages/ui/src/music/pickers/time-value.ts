@@ -7,11 +7,13 @@ export interface WrittenTime {
   readonly grouping?: readonly number[] | undefined
   readonly pickup?: number | undefined
   readonly hidden?: boolean
+  readonly others?: readonly Meter[]
+  readonly turns?: boolean
 }
 
 export const NONE_BARRED = (): boolean => false
 
-const COMMON_METERS = [
+export const COMMON_METERS = [
   '2/4',
   '3/4',
   '4/4',
@@ -37,6 +39,7 @@ export const USUAL_TIMES: readonly UsualTime[] = COMMON_METERS.flatMap((meter) =
 export const isTime = (value: WrittenTime, usual: UsualTime) =>
   value.meter === usual.meter &&
   value.grouping === undefined &&
+  !value.others?.length &&
   (value.symbol && meterSymbol(value.meter) !== null) === usual.symbol
 
 export const withTime = (
@@ -53,7 +56,9 @@ export const sameTime = (a: WrittenTime, b: WrittenTime) =>
   a.symbol === b.symbol &&
   a.grouping?.join('+') === b.grouping?.join('+') &&
   a.pickup === b.pickup &&
-  a.hidden === b.hidden
+  a.hidden === b.hidden &&
+  (a.others ?? []).join() === (b.others ?? []).join() &&
+  (!a.others?.length || a.turns === b.turns)
 
 export function useTimeName() {
   const { t } = useTranslation('music')

@@ -223,6 +223,7 @@ export interface ReadBar extends BarMarks {
   readonly grouping?: readonly number[]
   readonly symbol?: MeterSymbol
   readonly timeHidden?: true
+  readonly timeWith?: readonly Meter[]
   readonly clefs?: Readonly<Record<number, Clef>>
   readonly systemStart?: true
   readonly rehearsal?: string
@@ -729,7 +730,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
       .flatMap((attributes) => {
         const time = childOf(attributes, 'time')
         const written = time && meterOfTime(time)
-        return written ? [written] : []
+        return written && time ? [written, ...othersOfTime(time)] : []
       }),
   )
   const firstMeter = firstTime && meterIn(firstTime, inBeat)
@@ -789,6 +790,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   let key: Key | undefined
   let modeless = false
   let tempo: { tempo: number; to?: number; unit?: TempoUnit } | undefined
+  let announced: readonly Meter[] = []
   let current: { tempo: number; to?: number; unit?: TempoUnit } | undefined
   let tempoText: string | undefined
   let tempoFlags: TempoFlags = {}
@@ -959,6 +961,11 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               else if (p === 0 && index === 0) key = read
             }
             const time = childOf(child, 'time')
+            if (time && p === 0 && index === 0) {
+              const others = othersOfTime(time).map(inBeat)
+              if (others.length > 0) bar.timeWith = others
+              announced = others.length > 0 ? [meter, ...others] : []
+            }
             if (time && p === 0 && index > 0) {
               const changed = meterIn(time, inBeat)
               if (childOf(time, 'senza-misura')) bar.timeHidden = true
@@ -969,6 +976,12 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
                 const symbol = symbolOfTime(time, changed)
                 if (grouped) bar.grouping = grouped
                 if (symbol) bar.symbol = symbol
+                const others = othersOfTime(time).map(inBeat)
+                const inSet = announced.includes(changed)
+                if (others.length > 0) bar.timeWith = others
+                else if (inSet && time.attrs['print-object'] !== 'no') bar.timeWith = []
+                if (others.length > 0) announced = [changed, ...others]
+                else if (!inSet || bar.timeWith) announced = []
               }
             }
             for (const clefElement of childrenOf(child, 'clef')) {
@@ -1533,6 +1546,18 @@ function tempoOf(
 function barQuarters(meter: Meter): number {
   const { count, unit } = meterParts(meter)
   return (count * 4) / unit
+}
+
+function othersOfTime(time: XmlElement): Meter[] {
+  const others = childOf(time, 'interchangeable')
+  if (!others) return []
+  const units = childrenOf(others, 'beat-type').map((each) => Number(textOf(each)))
+  return childrenOf(others, 'beats').flatMap((each, at) => {
+    const beats = textOf(each).split('+').map(Number)
+    const unit = units[at] ?? 0
+    const count = beats.reduce((sum, part) => sum + part, 0)
+    return additiveMeter(beats, unit) ?? meterOf(count, unit) ?? []
+  })
 }
 
 function meterIn(time: XmlElement, inBeat: (meter: Meter) => Meter): Meter | undefined {

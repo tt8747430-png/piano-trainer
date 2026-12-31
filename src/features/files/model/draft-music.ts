@@ -57,6 +57,7 @@ export function draftMusic(draft: Draft, headings: readonly string[] = []): Time
     const heading = headings[section]
     const opens = before === undefined || headings[before.section] !== heading
     const { key, meter, grouping } = forces[index] ?? draft
+    const announced = forces[index]?.timeAnnounced
     return {
       startTick: start,
       beats: bar.ticks / TICKS_PER_BEAT,
@@ -67,6 +68,7 @@ export function draftMusic(draft: Draft, headings: readonly string[] = []): Time
         : {}),
       ...(meter === draft.meter ? {} : { meter }),
       ...(grouping ? { grouping } : {}),
+      ...(announced ? { timeAnnounced: true as const } : {}),
       ...(bar.clefs ? { clefs: bar.clefs } : {}),
       ...(heading && opens ? { heading } : {}),
     }

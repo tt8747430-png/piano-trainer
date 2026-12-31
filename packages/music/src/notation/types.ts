@@ -75,6 +75,7 @@ export interface TimedMusic {
     readonly meter?: Meter
     readonly grouping?: readonly number[]
     readonly clefs?: BarClefs
+    readonly timeAnnounced?: true
     readonly places?: MarkPlaces
     readonly heading?: string
   })[]
@@ -201,6 +202,7 @@ export interface Measure extends BarMarks {
   readonly from?: Tick
   readonly time: TimeSignature
   readonly irregular?: true
+  readonly timeAnnounced?: true
   readonly key?: Key
   readonly clefs?: Readonly<Partial<Record<StaffId, Clef>>>
   readonly transpositions?: Transpositions

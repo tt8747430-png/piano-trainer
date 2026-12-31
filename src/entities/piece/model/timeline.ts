@@ -1,5 +1,6 @@
 import { breakSystems, type BarsPerSystem } from '@piano/music/notation'
 import {
+  alreadyAnnounced,
   opensOnPickup,
   TICKS_PER_BEAT,
   type Chord,
@@ -96,6 +97,7 @@ export interface BarForce {
   readonly key: Key
   readonly meter: Meter
   readonly grouping?: readonly number[]
+  readonly timeAnnounced?: true
 }
 
 export function forcesOf(draft: Draft): BarForce[] {
@@ -104,7 +106,9 @@ export function forcesOf(draft: Draft): BarForce[] {
     meter: draft.meter,
     ...(draft.grouping ? { grouping: draft.grouping } : {}),
   }
-  return barsOf(draft).map(({ bar }) => {
+  const bars = barsOf(draft)
+  const announced = alreadyAnnounced(bars.map(({ bar }) => bar.meterChange))
+  return bars.map(({ bar }, at) => {
     const { meterChange, keyChange } = bar
     if (meterChange)
       now = {
@@ -113,7 +117,7 @@ export function forcesOf(draft: Draft): BarForce[] {
         ...(meterChange.grouping ? { grouping: meterChange.grouping } : {}),
       }
     if (keyChange) now = { ...now, key: keyChange }
-    return now
+    return announced[at] ? { ...now, timeAnnounced: true } : now
   })
 }
 

@@ -42,6 +42,24 @@ describe('a typed time signature', () => {
   })
 })
 
+describe('several metres typed at once', () => {
+  it.each([
+    ['3/4 + 2/4', '3/4', ['2/4'], true],
+    ['6/8+3/4', '6/8', ['3/4'], true],
+    ['2/4 + 3/4 + 3+2/8', '2/4', ['3/4', '3+2/8'], true],
+    ['2/4 (6/8)', '2/4', ['6/8'], false],
+    ['3/4 / 2/4', '3/4', ['2/4'], false],
+    ['3/4 = 2/4', '3/4', ['2/4'], false],
+    ['3/4 – 2/4', '3/4', ['2/4'], false],
+  ])('reads %s', (typed, meter, others, turns) => {
+    expect(parseTypedTime(typed)).toMatchObject({ meter, others, turns })
+  })
+
+  it.each(['3/4 + x', '3/4 +', '3/4 (', '3/4 + 2/4 + 2/4 + 2/4 + 2/4'])('refuses %s', (typed) => {
+    expect(parseTypedTime(typed)).toBeNull()
+  })
+})
+
 describe('a tempo change typed in words', () => {
   it.each([
     ['rit.', { expression: 'rit' }],

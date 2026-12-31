@@ -38,6 +38,7 @@ import { usePageScroll } from './use-page-scroll'
 import { useSidePanelRoom } from './use-side-panel-room'
 
 const POPOVER_GAP = 8
+const POPOVER_EDGE = 24
 
 const DOCKED = { mode: 'right', at: { right: 32, top: 88 } } as const
 
@@ -73,13 +74,21 @@ interface Stood {
   readonly open: boolean
   readonly anchor: Anchor
   readonly align: 'start' | 'center' | 'end'
-  readonly side: 'top' | 'bottom'
+  readonly side: PopoverSide
 }
 
-function sideBy(anchor: Anchor, height = 280): 'top' | 'bottom' {
-  const { top, bottom } = anchor.getBoundingClientRect()
+type PopoverSide = 'top' | 'bottom' | 'left' | 'right'
+
+function sideBy(anchor: Anchor, height = 280): PopoverSide {
+  const { top, bottom, left, right } = anchor.getBoundingClientRect()
+  const tall = POPOVER_GAP + height + POPOVER_EDGE
+  const wide = POPOVER_GAP + CENTRED_WIDTH + POPOVER_EDGE
   const under = window.innerHeight - bottom
-  return bottom + POPOVER_GAP + height > window.innerHeight - 24 && top > under ? 'top' : 'bottom'
+  const after = window.innerWidth - right
+  if (under >= tall) return 'bottom'
+  if (top >= tall) return 'top'
+  if (Math.max(left, after) >= wide) return left > after ? 'left' : 'right'
+  return top > under ? 'top' : 'bottom'
 }
 
 const SHEET_HEAD =
@@ -270,14 +279,19 @@ function SheetFrame({
   )
   const popped = place === 'popover' && onLaptop
   const from = given ?? trigger ?? now ?? pressed ?? pageTop
-  if (popped && shown && (stood?.from !== from || !stood.open))
+  if (popped && shown && (stood?.from !== from || !stood.open)) {
+    const opensTo = side ?? sideBy(from, height)
     setStood({
       from,
       open: true,
       anchor: given ? from : heldAcross(from),
-      align: alignBy(from, align === 'center' ? CENTRED_WIDTH : undefined),
-      side: sideBy(from, height),
+      align:
+        opensTo === 'left' || opensTo === 'right'
+          ? 'center'
+          : alignBy(from, align === 'center' ? CENTRED_WIDTH : undefined),
+      side: opensTo,
     })
+  }
   if (!shown && stood?.open) setStood({ ...stood, open: false })
   if (popped) {
     return (
@@ -290,7 +304,7 @@ function SheetFrame({
           value={{
             width,
             align: align === 'center' ? stood?.align : (align ?? stood?.align),
-            side: side ?? stood?.side,
+            side: stood?.side,
             anchor: stood?.anchor ?? null,
           }}
         >

@@ -441,9 +441,10 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
         const hiddenChange: MeterChange = { meter, hidden: true }
         const meterChange = bar.timeHidden
           ? hiddenChange
-          : bar.meter && (bar.meter !== meter || written !== grouping)
+          : bar.timeWith || (bar.meter && (bar.meter !== meter || written !== grouping))
             ? {
-                meter: bar.meter,
+                meter: bar.meter ?? meter,
+                ...(bar.timeWith ? { with: bar.timeWith } : {}),
                 ...(bar.grouping ? { grouping: bar.grouping } : {}),
                 ...(bar.symbol ? { symbol: bar.symbol } : {}),
               }

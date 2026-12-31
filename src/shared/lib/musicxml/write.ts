@@ -12,6 +12,7 @@ import {
   letterIndex,
   transposedKey,
   meterFigures,
+  meterParts,
   meterOf,
   meterSymbol,
   parseChordSymbol,
@@ -977,7 +978,8 @@ class PartWriter {
     const timeChanged =
       !timeBefore ||
       !sameTime(timeBefore, time) ||
-      timeBefore.grouping?.join('+') !== time.grouping?.join('+')
+      timeBefore.grouping?.join('+') !== time.grouping?.join('+') ||
+      measure.meterChange?.with !== undefined
     const meter = meterOf(time.count, time.unit)
     const symbol = measure.meterChange
       ? (measure.meterChange.symbol ?? null)
@@ -987,6 +989,10 @@ class PartWriter {
     const figures = time.grouping
       ? time.grouping.flatMap((beats) => [text('beats', beats), text('beat-type', time.unit)])
       : [text('beats', meterFigures(time)), text('beat-type', time.unit)]
+    const others = (measure.meterChange?.with ?? []).flatMap((each) => {
+      const parts = meterParts(each)
+      return [text('beats', meterFigures(parts)), text('beat-type', parts.unit)]
+    })
     const timeHidden = this.hiddenTimes[index] === true
     const hides = timeHidden && (!before || this.hiddenTimes[index - 1] !== true)
     const timeXml = timeHidden
@@ -996,8 +1002,14 @@ class PartWriter {
       : timeChanged || (before !== undefined && this.hiddenTimes[index - 1] === true)
         ? tag(
             'time',
-            { symbol: symbol === 'common' ? 'common' : symbol === 'cut' ? 'cut' : undefined },
+            {
+              symbol: symbol === 'common' ? 'common' : symbol === 'cut' ? 'cut' : undefined,
+              'print-object': measure.timeAnnounced ? 'no' : undefined,
+            },
             ...figures,
+            others.length > 0
+              ? tag('interchangeable', {}, text('time-relation', 'space'), ...others)
+              : '',
           )
         : ''
     const clefs = this.part.staves

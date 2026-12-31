@@ -1,4 +1,5 @@
 import {
+  barTicks,
   beatsPerBar,
   meterParts,
   pedalLine,
@@ -32,6 +33,7 @@ import {
   withLayoutFormat,
 } from '@/entities/piece'
 import { versesInOrder } from './sections'
+import { nextInTurn } from './time-patterns'
 import { barsSpan } from './timeline'
 import { slotsOf, spliceAll, withSlots, type Slot } from './structure'
 
@@ -128,8 +130,15 @@ const withChanges = (bar: DraftBar, before: Partial<DraftBar>): DraftBar => ({
 })
 
 export function insertBar(draft: Draft, after: number): Draft {
-  if (!barsOf(draft)[after]) return draft
-  return insertSlots(draft, after, [newBar(draft, after)])
+  const bars = barsOf(draft)
+  if (!bars[after]) return draft
+  const turn = after === bars.length - 1 ? nextInTurn(draft) : null
+  const bar = newBar(draft, after)
+  return insertSlots(draft, after, [
+    turn && turn !== barMeter(draft, after)
+      ? { ...bar, ticks: barTicks(turn), meterChange: { meter: turn } }
+      : bar,
+  ])
 }
 
 export function insertBarBefore(draft: Draft, index: number): Draft {
@@ -599,7 +608,7 @@ function runsIn(slots: readonly Slot[], { from, to }: BarRange, length: Tick): B
   return runs
 }
 
-function runInBarsOf(draft: Draft, { from, to }: BarRange, length: Tick): Draft {
+function runCutAt(draft: Draft, { from, to }: BarRange, cuts: readonly Tick[]): Draft {
   const placed = barsOf(draft)
   const start = placed[from]?.start ?? 0
   const end = endOf(draft, to)
@@ -607,7 +616,7 @@ function runInBarsOf(draft: Draft, { from, to }: BarRange, length: Tick): Draft 
     slot.systemBreak && i > from && i <= to ? [placed[i]?.start ?? 0] : [],
   )
   let next = joinBars(draft, { from, to })
-  for (let cut = start + length; cut < end; cut += length) next = splitBar(next, cut)
+  for (const cut of cuts) next = splitBar(next, start + cut)
   for (const at of breaks) {
     const bar = barsOf(next).find((each) => each.start >= at && each.start < end)
     if (bar) next = withSystemBreak(next, bar.index)
@@ -615,13 +624,48 @@ function runInBarsOf(draft: Draft, { from, to }: BarRange, length: Tick): Draft 
   return next
 }
 
+export function barsRecut(
+  draft: Draft,
+  { from, to }: BarRange,
+  lengths: readonly [Tick, ...Tick[]],
+): Draft {
+  const slots = slotsOf(draft)
+  const runs: BarRange[] = []
+  for (let i = from; i <= to; i += 1) {
+    const slot = slots[i]
+    const before = slots[i - 1]
+    const run = runs.at(-1)
+    if (!slot) break
+    if (run && before && !startsRun(slot) && !endsRun(before))
+      runs[runs.length - 1] = { ...run, to: i }
+    else runs.push({ from: i, to: i })
+  }
+  let next = draft
+  let moved = 0
+  let turn = 0
+  for (const run of runs) {
+    const range = { from: run.from + moved, to: run.to + moved }
+    const count = barsOf(next).length
+    const ticks = endOf(next, range.to) - (barsOf(next)[range.from]?.start ?? 0)
+    const cuts: Tick[] = []
+    for (let at = 0; at < ticks; turn += 1) {
+      cuts.push(at)
+      at += lengths[turn % lengths.length] ?? lengths[0]
+    }
+    next = runCutAt(next, range, cuts)
+    moved += barsOf(next).length - count
+  }
+  return next
+}
+
 export function movedBarLines(draft: Draft, range: BarRange, was: Tick, length: Tick): Draft {
   const last = barsOf(draft).length - 1
   const fills = range.to === last && barsOf(draft)[last]?.bar.ticks === was
-  const next = runsIn(slotsOf(draft), range, was).reduceRight(
-    (music, run) => runInBarsOf(music, run, length),
-    draft,
-  )
+  const next = runsIn(slotsOf(draft), range, was).reduceRight((music, run) => {
+    const ticks = (run.to - run.from + 1) * was
+    const cuts = Array.from({ length: Math.ceil(ticks / length) }, (_, at) => at * length)
+    return runCutAt(music, run, cuts)
+  }, draft)
   return fills ? setBarTicks(next, barsOf(next).length - 1, length) : next
 }
 

@@ -155,6 +155,18 @@ describe('a time signature', () => {
     expect(onChange).toHaveBeenCalledExactlyOnceWith({ ...WRITTEN, hidden: true })
     await expect.element(page.getByRole('dialog')).not.toBeInTheDocument()
   })
+
+  it('takes a second metre that alternates with it where the song allows one', async () => {
+    const onChange = vi.fn()
+    const value = { ...WRITTEN, others: [] }
+    await render(<MusicPicker picks="time" look="open" value={value} onChange={onChange} />)
+    await button('Customise').click()
+    await page.getByRole('button', { name: /^Alternates with/ }).click()
+    await expect.element(page.getByRole('option', { name: '4/4' })).not.toBeInTheDocument()
+    await page.getByRole('option', { name: '3/4' }).click()
+    await page.getByRole('button', { name: 'Apply' }).click()
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({ ...value, others: ['3/4'], turns: true })
+  })
 })
 
 describe('the tiles of a score palette', () => {

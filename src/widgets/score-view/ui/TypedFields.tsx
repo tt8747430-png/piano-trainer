@@ -40,6 +40,7 @@ import {
   useScoreEditorContext,
   useClefAt,
   useKeyAt,
+  timePattern,
   useSignatureFrom,
   chosenBars,
   endingAt,
@@ -201,7 +202,8 @@ export function TimeField({ anchor }: { anchor: HTMLElement | null }) {
     const meter = bar ? meterAt(draft, bar.start) : draft.meter
     const first = barsOf(draft)[0]?.bar.ticks ?? barTicks(draft.meter)
     const pickup = song && first < barTicks(draft.meter) ? first / beatTicks(draft.meter) : 0
-    return typedTimeSaid(plainMeter(meter), pickup)
+    const pattern = timePattern(draft, from)
+    return typedTimeSaid(plainMeter(meter), pickup, pattern?.from === from ? pattern : null)
   })
   const write = (text: string) => {
     if (text.trim() === shown) return true
@@ -214,6 +216,7 @@ export function TimeField({ anchor }: { anchor: HTMLElement | null }) {
         meter: typed.meter,
         grouping: typed.grouping ?? null,
         ...(meterSymbol(typed.meter) !== null ? { timeSymbol: typed.symbol } : {}),
+        ...(typed.others ? { others: typed.others, turns: typed.turns === true } : {}),
         ...(typed.pickup > 0 ? { pickup: Math.round(typed.pickup * beatTicks(typed.meter)) } : {}),
       },
     })

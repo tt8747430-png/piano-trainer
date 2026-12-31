@@ -167,6 +167,7 @@ export interface PerformanceBar extends BarMarks {
   readonly meter?: Meter
   readonly grouping?: readonly number[]
   readonly clefs?: BarClefs
+  readonly timeAnnounced?: true
 }
 export interface PerformanceNote {
   readonly midi: Midi

@@ -98,7 +98,11 @@
     "grouping": "Beat grouping",
     "groupingUsual": "As usual",
     "hidden": "Senza misura",
-    "hiddenHow": "No time signature drawn; each bar as long as its notes"
+    "hiddenHow": "No time signature drawn; each bar as long as its notes",
+    "alternates": "Alternates with",
+    "alternatesNone": "No other metre",
+    "turns": "Change every bar",
+    "turnsHow": "Off: both are printed, and you set each bar’s metre"
   },
   "key": {
     "label": "Key",

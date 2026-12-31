@@ -1,4 +1,5 @@
 import {
+  alreadyAnnounced,
   barMarksOf,
   clefsInForce,
   HOME_CLEF,
@@ -149,6 +150,7 @@ interface InForce {
   readonly key: Key
   readonly meter: Meter
   readonly grouping?: readonly number[]
+  readonly timeAnnounced?: true
 }
 
 export function inForce(chart: Chart): InForce[] {
@@ -157,7 +159,9 @@ export function inForce(chart: Chart): InForce[] {
     meter: chart.meter,
     ...(chart.grouping ? { grouping: chart.grouping } : {}),
   }
-  return writtenBars(chart).map(({ bar }) => {
+  const bars = writtenBars(chart)
+  const announced = alreadyAnnounced(bars.map(({ bar }) => bar.meterChange))
+  return bars.map(({ bar }, at) => {
     const { meterChange, keyChange } = bar
     if (meterChange)
       now = {
@@ -166,7 +170,7 @@ export function inForce(chart: Chart): InForce[] {
         ...(meterChange.grouping ? { grouping: meterChange.grouping } : {}),
       }
     if (keyChange) now = { ...now, key: keyChange }
-    return now
+    return announced[at] ? { ...now, timeAnnounced: true } : now
   })
 }
 
@@ -352,6 +356,7 @@ function layOut(chart: Chart, unfold = false, again = false): Layout {
       chords: chordIndexes,
       ...(meter ? { meter } : {}),
       ...(force.grouping ? { grouping: force.grouping } : {}),
+      ...(force.timeAnnounced ? { timeAnnounced: true as const } : {}),
       ...barMarksOf(bar),
       ...(jumped && index > 0
         ? { clefs: clefs[played.written] ?? HOME_CLEF }

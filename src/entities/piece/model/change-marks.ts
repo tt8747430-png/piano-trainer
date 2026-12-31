@@ -61,7 +61,12 @@ function meterChangeOf(fields: ReadonlyMap<string, string | null>): MeterChange 
     } else if (name === 'symbol' && value !== null && value === meterSymbol(meter))
       change.symbol = value
     else if (name === 'hidden' && value === null) change.hidden = true
-    else return null
+    else if (name === 'alone' && value === null) change.with = []
+    else if (name === 'with' && value !== null) {
+      const others = value.split(',')
+      if (!others.every(isMeter)) return null
+      change.with = others
+    } else return null
   }
   return change
 }
@@ -123,12 +128,13 @@ export function readChangeMark(token: string): ChangeMarks | null {
   return null
 }
 
-const meterChangeToken = ({ meter, grouping, symbol, hidden }: MeterChange): string =>
+const meterChangeToken = ({ meter, grouping, symbol, hidden, with: others }: MeterChange): string =>
   `{${[
     `meter=${meter}`,
     ...(grouping ? [`group=${grouping.join('+')}`] : []),
     ...(symbol ? [`symbol=${symbol}`] : []),
     ...(hidden ? ['hidden'] : []),
+    ...(others ? [others.length > 0 ? `with=${others.join(',')}` : 'alone'] : []),
   ].join(' ')}}`
 
 const tempoChangeToken = ({

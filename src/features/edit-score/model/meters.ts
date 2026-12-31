@@ -11,7 +11,14 @@ import {
   type Tick,
 } from '@piano/music'
 import { finestValue } from '@piano/music/notation'
-import { movedBarLines, setBarTicks, setPickup, setPickupTicks, type BarRange } from './bars'
+import {
+  barsRecut,
+  movedBarLines,
+  setBarTicks,
+  setPickup,
+  setPickupTicks,
+  type BarRange,
+} from './bars'
 import {
   barsOf,
   everyNote,
@@ -25,19 +32,20 @@ import {
   type Draft,
   type DraftBar,
 } from '@/entities/piece'
+import { timePattern } from './time-patterns'
 import { keptTempo, withTempo } from './settings'
 
 const sameKind = (a: Meter, b: Meter): boolean => beatIsDotted(a) === beatIsDotted(b)
 
-function inBeatOfSong(draft: Draft, at: number, meter: Meter): (each: Meter) => Meter {
+function inBeatOfSong(draft: Draft, at: number, meters: readonly Meter[]): (each: Meter) => Meter {
   const written = barsOf(draft).flatMap(({ bar, index }) =>
-    index !== at && bar.meterChange ? [bar.meterChange.meter] : [],
+    index !== at && bar.meterChange ? [bar.meterChange.meter, ...(bar.meterChange.with ?? [])] : [],
   )
-  return metersInOneBeat([...(at === 0 ? [] : [draft.meter]), ...written, meter])
+  return metersInOneBeat([...(at === 0 ? [] : [draft.meter]), ...written, ...meters])
 }
 
 export const takesMeter = (draft: Draft, bar: number, meter: Meter): boolean =>
-  rescaled(draft, inBeatOfSong(draft, bar, meter)(bar === 0 ? meter : draft.meter)) !== null
+  rescaled(draft, inBeatOfSong(draft, bar, [meter])(bar === 0 ? meter : draft.meter)) !== null
 
 const kindFactor = (from: Meter, to: Meter): number =>
   sameKind(from, to) ? 1 : beatIsDotted(to) ? 2 / 3 : 3 / 2
@@ -183,7 +191,12 @@ function setMeter(draft: Draft, meter: Meter): Draft {
   const next = barsOf(scaled).find(({ bar }) => bar.meterChange)
   const marked = withBarMarks({ ...rest, meter }, (bar, index) => {
     if (!bar.meterChange) return bar
-    const meterChange = { ...bar.meterChange, meter: inBeat(bar.meterChange.meter) }
+    const { with: others, ...change } = bar.meterChange
+    const meterChange = {
+      ...change,
+      meter: inBeat(change.meter),
+      ...(others ? { with: others.map(inBeat) } : {}),
+    }
     return index === next?.index && sameChange(meterChange, { meter })
       ? withoutMeterChange(bar)
       : { ...bar, meterChange }
@@ -195,7 +208,8 @@ const sameChange = (a: MeterChange | undefined, b: MeterChange | undefined): boo
   a?.meter === b?.meter &&
   (a?.grouping ?? []).join('+') === (b?.grouping ?? []).join('+') &&
   a?.symbol === b?.symbol &&
-  (a?.hidden ?? false) === (b?.hidden ?? false)
+  (a?.hidden ?? false) === (b?.hidden ?? false) &&
+  a?.with?.join() === b?.with?.join()
 
 const inForceChange = (draft: Draft, index: number): MeterChange => {
   const force = forcesOf(draft)[index]
@@ -204,8 +218,9 @@ const inForceChange = (draft: Draft, index: number): MeterChange => {
   const written = barsOf(draft)
     .slice(0, index + 1)
     .findLast(({ bar }) => bar.meterChange)?.bar.meterChange
+  const { with: _others, ...own } = written ?? {}
   return (
-    written ?? {
+    (written && { ...own, meter: written.meter }) ?? {
       meter,
       ...(force?.grouping ? { grouping: force.grouping } : {}),
       ...(symbol && draft.timeSymbol ? { symbol } : {}),
@@ -234,6 +249,8 @@ export interface TimeChoice {
   readonly timeSymbol?: boolean
   readonly timeHidden?: boolean
   readonly pickup?: Tick
+  readonly others?: readonly Meter[]
+  readonly turns?: boolean
 }
 
 function songTime(draft: Draft, choice: TimeChoice): Draft {
@@ -260,23 +277,104 @@ function songTime(draft: Draft, choice: TimeChoice): Draft {
 const inForceTime = ({ grouping }: Draft): Pick<TimeChoice, 'grouping'> =>
   grouping ? { grouping } : {}
 
-export function setTime(song: Draft, bar: number, asked: TimeChoice): Draft {
-  if (!takesMeter(song, bar, asked.meter)) return song
-  const inBeat = inBeatOfSong(song, bar, asked.meter)
-  const choice = { ...asked, meter: inBeat(asked.meter) }
-  if (bar === 0) return songTime(song, choice)
-  const meter = inBeat(song.meter)
-  const draft = meter === song.meter ? song : songTime(song, { ...inForceTime(song), meter })
+function changeFor(draft: Draft, bar: number, choice: TimeChoice): MeterChange {
   const was = inForceChange(draft, bar)
   const grouping = choice.grouping === undefined ? was.grouping : choice.grouping
   const symbol = meterSymbol(choice.meter)
   const shown =
     choice.timeSymbol === undefined ? was.symbol !== undefined : choice.timeSymbol === true
-  const change: MeterChange = {
+  return {
     meter: choice.meter,
     ...(grouping && isGrouping(grouping, choice.meter) ? { grouping } : {}),
     ...(symbol && shown ? { symbol } : {}),
     ...((choice.timeHidden ?? was.hidden === true) ? { hidden: true } : {}),
   }
-  return setBarTime(draft, bar, change)
+}
+
+const setOneTime = (draft: Draft, bar: number, choice: TimeChoice): Draft =>
+  bar === 0 ? songTime(draft, choice) : setBarTime(draft, bar, changeFor(draft, bar, choice))
+
+const withMeterChanges = (
+  draft: Draft,
+  { from, to }: BarRange,
+  changeAt: (index: number) => MeterChange | undefined,
+): Draft =>
+  withBarMarks(draft, (bar, index) => {
+    if (index < from || index > to) return bar
+    const meterChange = changeAt(index)
+    return meterChange ? { ...withoutMeterChange(bar), meterChange } : withoutMeterChange(bar)
+  })
+
+function barsInTurn(draft: Draft, range: BarRange, meters: readonly [Meter, ...Meter[]]): Draft {
+  const lengths = meters.map(barTicks)
+  const [first = 0, ...others] = lengths
+  const each = (music: Draft) =>
+    Array.from({ length: range.to - range.from + 1 }, (_, at) => at).reduceRight(
+      (next, at) => setBarTicks(next, range.from + at, lengths[at % lengths.length] ?? first),
+      music,
+    )
+  if (everyNote(draft).length === 0) return each(draft)
+  if (!playsItsChords(draft)) return barsRecut(draft, range, [first, ...others])
+  const fitted = each(draft)
+  return { ...fitted, hands: handsFromChords(fitted) }
+}
+
+function setTurns(draft: Draft, bar: number, choice: TimeChoice, to: number): Draft {
+  const { meter, others = [] } = choice
+  const meters: readonly [Meter, ...Meter[]] = [meter, ...others]
+  const bars = barsOf(draft)
+  const last = bars.length - 1
+  const full = bars[last]?.bar.ticks === wholeBars(draft)[last]
+  const counted = bar === 0 && startsShort(draft, wholeBars(draft)) ? 1 : bar
+  const change = changeFor(draft, bar, choice)
+  const before = bar === 0 ? null : timePattern(draft, bar - 1)
+  const bare = withMeterChanges(
+    bar === 0 ? { ...draft, meter } : draft,
+    { from: bar, to },
+    () => undefined,
+  )
+  const cut = barsInTurn(bare, { from: counted, to }, meters)
+  const end = to + barsOf(cut).length - bars.length
+  const inTurn = (index: number) =>
+    index < counted ? meter : (meters[(index - counted) % meters.length] ?? meter)
+  const marked = withMeterChanges(cut, { from: bar, to: end }, (index) => {
+    if (index > bar)
+      return inTurn(index) === inTurn(index - 1) ? undefined : { meter: inTurn(index) }
+    if (others.length > 0) return { ...change, with: others }
+    if (bar === 0) return undefined
+    return before?.meters.includes(meter) ? { ...change, with: [] } : change
+  })
+  const filled = to === last && full ? setBarTicks(marked, end, barTicks(inTurn(end))) : marked
+  return bar === 0 ? songTime(filled, choice) : filled
+}
+
+const announcing = (draft: Draft, bar: number, choice: TimeChoice): Draft =>
+  withMeterChanges(draft, { from: bar, to: bar }, () => ({
+    ...changeFor(draft, bar, choice),
+    with: choice.others ?? [],
+  }))
+
+export function setTime(song: Draft, bar: number, asked: TimeChoice): Draft {
+  if (!takesMeter(song, bar, asked.meter) || !barsOf(song)[bar]) return song
+  const inBeat = inBeatOfSong(song, bar, [asked.meter, ...(asked.others ?? [])])
+  const others = asked.others?.map(inBeat) ?? []
+  const choice = { ...asked, meter: inBeat(asked.meter), others }
+  const opening = inBeat(song.meter)
+  const draft =
+    opening === song.meter ? song : songTime(song, { ...inForceTime(song), meter: opening })
+  const pattern = timePattern(draft, bar)
+  const announced =
+    pattern !== null &&
+    !pattern.turns &&
+    bar > pattern.from &&
+    others.length === 0 &&
+    pattern.meters.includes(choice.meter)
+  if (announced || (!pattern && !choice.turns)) {
+    const next = setOneTime(draft, bar, choice)
+    return others.length > 0 ? announcing(next, bar, choice) : next
+  }
+  const written = barsOf(draft).find((each) => each.index > bar && each.bar.meterChange)
+  const to = pattern?.to ?? (written ? written.index - 1 : barsOf(draft).length - 1)
+  if (choice.turns || others.length === 0) return setTurns(draft, bar, choice, to)
+  return announcing(setTurns(draft, bar, { ...choice, others: [] }, to), bar, choice)
 }

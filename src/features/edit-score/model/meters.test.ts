@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { readDraft, writeDraft, type PieceMusic } from '@/entities/piece'
+import { TICKS_PER_BEAT } from '@piano/music'
+import { barsOf, readDraft, writeDraft, type Draft, type PieceMusic } from '@/entities/piece'
+import { insertBar } from './bars'
 import { setTime } from './meters'
+import { timePattern } from './time-patterns'
 
 const MUSIC: PieceMusic = {
   key: 'C',
@@ -63,5 +66,72 @@ describe('compound time inside a song in simple time', () => {
     const draft = setTime(later, 0, { meter: '6/8' })
     expect(draft.meter).toBe('[3+3]/8')
     expect(writeDraft(draft).lines[0]).toContain('{meter=2/4}')
+  })
+})
+
+describe('time signatures that alternate by a pattern', () => {
+  const TEN: PieceMusic = {
+    ...MUSIC,
+    meter: '2/4',
+    lines: ['{verse} C F G C Am'],
+    hands: {
+      rh: 'C5/1 D5/1 | E5/1 F5/1 | G5/1 A5/1 | B5/1 C5/1 | D5/1 E5/1',
+      lh: '- | - | - | - | -',
+    },
+  }
+  const turning = () => setTime(readDraft(TEN), 0, { meter: '3/4', others: ['2/4'], turns: true })
+  const beats = (draft: Draft) => barsOf(draft).map(({ bar }) => bar.ticks / TICKS_PER_BEAT)
+
+  it('cuts the music into the bars of the pattern and keeps every note', () => {
+    const draft = turning()
+    expect(beats(draft)).toEqual([3, 2, 3, 2])
+    expect(writeDraft(draft).hands?.rh).toBe(
+      'C5/1 D5/1 E5/1 | F5/1 G5/1 | A5/1 B5/1 C5/1 | D5/1 E5/1',
+    )
+    expect(timePattern(draft, 2)).toMatchObject({
+      from: 0,
+      to: 3,
+      meters: ['3/4', '2/4'],
+      turns: true,
+    })
+  })
+
+  it('is saved with its sign and read again', () => {
+    const saved = writeDraft(turning())
+    expect(saved.lines[0]).toMatch(/^\{verse\} \{meter=3\/4 with=2\/4\} /)
+    expect(writeDraft(readDraft(saved))).toEqual(saved)
+  })
+
+  it('starts at a later bar and leaves the bars before it alone', () => {
+    const draft = setTime(readDraft(TEN), 2, { meter: '4/4', others: ['2/4'], turns: true })
+    expect(beats(draft)).toEqual([2, 2, 4, 2])
+  })
+
+  it('goes back to one metre when one is chosen at its sign', () => {
+    const draft = setTime(turning(), 0, { meter: '2/4' })
+    expect(beats(draft)).toEqual([2, 2, 2, 2, 2])
+    expect(timePattern(draft, 0)).toBeNull()
+  })
+
+  it('ends where one of its own metres is chosen, and shows that sign', () => {
+    const draft = setTime(turning(), 2, { meter: '2/4' })
+    expect(beats(draft)).toEqual([3, 2, 2, 2, 2])
+    expect(barsOf(draft)[2]?.bar.meterChange).toEqual({ meter: '2/4', with: [] })
+  })
+
+  it('goes on in turn in the bars added at the end', () => {
+    expect(beats(insertBar(insertBar(turning(), 3), 4))).toEqual([3, 2, 3, 2, 3, 2])
+  })
+
+  it('announces metres without placing them', () => {
+    const draft = setTime(readDraft(TEN), 0, { meter: '2/4', others: ['3/4'], turns: false })
+    expect(beats(draft)).toEqual([2, 2, 2, 2, 2])
+    expect(timePattern(draft, 0)?.turns).toBe(false)
+  })
+
+  it('mixes 6/8 and 3/4', () => {
+    const draft = setTime(readDraft(TEN), 0, { meter: '6/8', others: ['3/4'], turns: true })
+    expect(draft.meter).toBe('[3+3]/8')
+    expect(beats(draft)).toEqual([3, 3, 3, 3])
   })
 })

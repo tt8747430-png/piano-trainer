@@ -42,7 +42,26 @@ export interface MeterChange {
   readonly grouping?: readonly number[]
   readonly symbol?: MeterSymbol
   readonly hidden?: true
+  readonly with?: readonly Meter[]
 }
+
+export function announcedMeters(
+  changes: readonly (MeterChange | undefined)[],
+): (readonly Meter[])[] {
+  let announced: readonly Meter[] = []
+  return changes.map((change) => {
+    if (change?.with) announced = change.with.length > 0 ? [change.meter, ...change.with] : []
+    else if (change && !announced.includes(change.meter)) announced = []
+    return announced
+  })
+}
+
+export const alreadyAnnounced = (
+  changes: readonly (MeterChange | undefined)[],
+): readonly boolean[] =>
+  announcedMeters(changes).map(
+    (announced, at) => announced.length > 0 && changes[at]?.with === undefined,
+  )
 
 export interface TempoChange extends TempoFlags {
   readonly tempo: number

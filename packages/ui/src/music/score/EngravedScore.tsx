@@ -99,7 +99,15 @@ export function EngravedScore({
   const beforeCount = timeBefore?.count
   const beforeUnit = timeBefore?.unit
   const nextSystem = useSameWhileEqual<NextSystem | undefined>(
-    next ? { key: next.key, time: next.time, clefs: next.clefs } : undefined,
+    next
+      ? {
+          key: next.key,
+          time: next.time,
+          clefs: next.clefs,
+          meterChange: next.meterChange,
+          timeAnnounced: next.timeAnnounced,
+        }
+      : undefined,
   )
   const shownLabels = useSameWhileEqual(labels)
   const drawn = useSameWhileEqual(drawnStaves(score, staff, staves))

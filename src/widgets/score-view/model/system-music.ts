@@ -350,6 +350,7 @@ export function systemMusic(
       ...(key ? { key } : {}),
       ...(meter ? { meter } : {}),
       ...(force?.grouping ? { grouping: force.grouping } : {}),
+      ...(force?.timeAnnounced ? { timeAnnounced: true as const } : {}),
       ...(index === 0 && inForce && inForce !== HOME_CLEF
         ? { clefs: inForce }
         : bar.clefs

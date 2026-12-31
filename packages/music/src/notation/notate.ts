@@ -860,6 +860,7 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
       ...(from > 0 ? { from } : {}),
       time,
       ...(irregular ? { irregular: true as const } : {}),
+      ...(placed.timeAnnounced && !irregular ? { timeAnnounced: true as const } : {}),
       ...(placed.key ? { key: placed.key } : {}),
       ...(placed.tempo ? { tempo: placed.tempo } : {}),
       ...barMarksOf(placed),

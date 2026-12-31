@@ -84,7 +84,13 @@ export function createSystemSheets(): (
       const timeBefore = timeBeforeSystem(draft, system)
       const start = written[index + 1]?.score.measures[0]
       const next: NextSystem | undefined = start
-        ? { key: start.key, time: start.time, clefs: start.clefs }
+        ? {
+            key: start.key,
+            time: start.time,
+            clefs: start.clefs,
+            meterChange: start.meterChange,
+            timeAnnounced: start.timeAnnounced,
+          }
         : undefined
       const key = `${JSON.stringify(system)} ${text} ${JSON.stringify(timeBefore)} ${JSON.stringify(next)}`
       return sheets(key, () => ({ system: system, music, score, timeBefore, next }))

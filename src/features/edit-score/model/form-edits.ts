@@ -192,7 +192,7 @@ export function barsBy(state: EditorState, count: number): EditorState {
   const range = chosenBars(state)
   if (count > 0) {
     let next = draft
-    for (let added = 0; added < count; added++) next = insertBar(next, range.to)
+    for (let added = 0; added < count; added++) next = insertBar(next, range.to + added)
     return commit(state, next, { caret: startOf(next, range.to + 1), selection: null })
   }
   const to = Math.min(barsOf(draft).length - 1, range.from - count - 1)

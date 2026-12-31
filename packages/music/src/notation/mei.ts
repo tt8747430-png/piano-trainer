@@ -204,7 +204,10 @@ const typed = (...kinds: readonly (string | false | undefined)[]): string => {
   return kept.length > 0 ? ` type="${kept.join(' ')}"` : ''
 }
 
-export type NextSystem = Pick<Measure, 'key' | 'time' | 'clefs' | 'meterChange' | 'transpositions'>
+export type NextSystem = Pick<
+  Measure,
+  'key' | 'time' | 'clefs' | 'meterChange' | 'timeAnnounced' | 'transpositions'
+>
 
 function tupletLook(
   style: NotationStyle | undefined,
@@ -300,9 +303,13 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
   const time = first?.time ?? null
   const ahead = timeBefore ?? score.measures[from - 1]?.time
   const continues = ahead !== undefined && time !== null && sameTime(ahead, time)
-  const scoreDef = `<scoreDef${score.optimize ? ' optimize="true"' : ''} ${meterAttrs(time, score)}${continues || timeHiddenFrom(score)[from] === true ? ' meter.visible="false"' : ''} key.sig="${keySig(
+  const timeUnprinted =
+    (continues && first?.meterChange?.with === undefined) ||
+    first?.timeAnnounced === true ||
+    timeHiddenFrom(score)[from] === true
+  const scoreDef = `<scoreDef${score.optimize ? ' optimize="true"' : ''} ${meterAttrs(time, score)}${timeUnprinted ? ' meter.visible="false"' : ''} key.sig="${keySig(
     keySignature(first?.key ?? score.key),
-  )}">${runningHeads(options.heads, options.styles ?? [])}<staffGrp>${defs.map(({ xml }) => xml).join('')}</staffGrp></scoreDef>`
+  )}">${timeUnprinted ? '' : timeGroup(first)}${runningHeads(options.heads, options.styles ?? [])}<staffGrp>${defs.map(({ xml }) => xml).join('')}</staffGrp></scoreDef>`
 
   const writer = new Writer(score, staves, options)
   const hiddenAt = timeHiddenFrom(score)
@@ -327,11 +334,7 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
       ? staffKeys(score, measure, before, staves, changes.includes('key.sig'))
       : ''
     if (changes || keys)
-      body.push(
-        keys
-          ? `<scoreDef${changes}><staffGrp>${keys}</staffGrp></scoreDef>`
-          : `<scoreDef${changes}/>`,
-      )
+      body.push(changedDef(changes, before && !hiddenAt[index] ? timeGroup(measure) : '', keys))
     const resting = restRun(score.measures, index)
     if (index > from && options.systemStarts?.includes(index)) body.push('<sb/>')
     body.push(writer.measure(measure, index, resting))
@@ -525,6 +528,19 @@ const cancels = (style: NotationStyle | undefined, from: number, to: number): bo
   return from !== 0 && (rule === 'always' || (rule === 'toOpen' && to === 0))
 }
 
+const timeGroup = (measure: NextSystem | undefined): string => {
+  const { meter, with: others = [] } = measure?.meterChange ?? {}
+  if (!meter || others.length === 0) return ''
+  const signs = [meter, ...others].map((each) => {
+    const [count = '', unit = ''] = timeSignatureText(meterParts(each)).split('/')
+    return `<meterSig count="${count}" unit="${unit}"/>`
+  })
+  return `<meterSigGrp func="alternating">${signs.join('')}</meterSigGrp>`
+}
+
+const changedDef = (attrs: string, time: string, keys: string): string =>
+  `<scoreDef${attrs}>${time}${keys ? `<staffGrp>${keys}</staffGrp>` : ''}</scoreDef>`
+
 export function timeHiddenFrom(score: Score): boolean[] {
   let hidden = score.timeHidden === true
   return score.measures.map((measure) => {
@@ -541,8 +557,10 @@ function changedAttrs(
   hidden: boolean,
 ): string {
   const time =
-    !sameTime(before.time, measure.time) || measure.meterChange?.hidden !== undefined
-      ? ` ${meterAttrs(measure.time, score, measure.meterChange)}${hidden ? ' meter.visible="false"' : ''}`
+    !sameTime(before.time, measure.time) ||
+    measure.meterChange?.hidden !== undefined ||
+    measure.meterChange?.with !== undefined
+      ? ` ${meterAttrs(measure.time, score, measure.meterChange)}${hidden || measure.timeAnnounced ? ' meter.visible="false"' : ''}`
       : ''
   const keyOf = (m: NextSystem) => keySignature(m.key ?? score.key)
   const [from, to] = [keyOf(before), keyOf(measure)]
@@ -603,9 +621,8 @@ function courtesy(
   const keyed = attrs.includes('key.sig')
   const keys = staffKeys(score, next, last, staves, keyed)
   if (!attrs && !keys) return ''
-  const def = keys
-    ? `<scoreDef${attrs}><staffGrp>${keys}</staffGrp></scoreDef>`
-    : `<scoreDef${attrs}/>`
+  const unprinted = next.meterChange ? next.meterChange.hidden === true : hidden
+  const def = changedDef(attrs, unprinted ? '' : timeGroup(next), keys)
   const empty = staves
     .map((_, index) => `<staff n="${index + 1}"><layer n="1"><mSpace/></layer></staff>`)
     .join('')

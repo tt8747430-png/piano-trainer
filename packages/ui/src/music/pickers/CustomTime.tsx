@@ -13,11 +13,13 @@ import { Button } from '../../Button'
 import { Group } from '../../Group'
 import { Row } from '../../Row'
 import { Sheet } from '../../Sheet'
+import { AlternateTime } from './AlternateTime'
 import { BeatGrouping } from './BeatGrouping'
 import { StaffWheel } from './StaffWheel'
 import { sameTime, withTime, type WrittenTime } from './time-value'
 
 const POPPED_PX = 410
+const POPPED_ALTERNATING_PX = 500
 
 function Wheels({
   value,
@@ -28,11 +30,16 @@ function Wheels({
 }) {
   const { t } = useTranslation('music')
   const { count, unit } = meterParts(value.meter)
-  const { pickup } = value
+  const { pickup, others, turns } = value
   const most = count - 1
   const choose = (meter: Meter | undefined) => {
     if (meter)
-      onChange(withTime(value, { meter, symbol: value.symbol && meterSymbol(meter) !== null }))
+      onChange({
+        ...withTime(value, { meter, symbol: value.symbol && meterSymbol(meter) !== null }),
+        ...(others
+          ? { others: others.filter((each) => each !== meter), turns: turns ?? true }
+          : {}),
+      })
   }
   return (
     <div className="flex justify-center gap-4">
@@ -87,7 +94,7 @@ export function CustomTime({
     <Sheet
       laptop="popover"
       width="w-80"
-      height={POPPED_PX}
+      height={value.others ? POPPED_ALTERNATING_PX : POPPED_PX}
       title={t('music:timeField.customizeTitle')}
       button={
         tone === 'link' ? (
@@ -115,6 +122,9 @@ export function CustomTime({
     >
       <Wheels value={chosen} onChange={setStaged} />
       <BeatGrouping value={chosen} onChange={setStaged} />
+      {chosen.others ? (
+        <AlternateTime value={chosen} others={chosen.others} onChange={setStaged} barred={barred} />
+      ) : null}
       <Group>
         <Row
           as="switch"

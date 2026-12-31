@@ -591,6 +591,8 @@ export {
   type Barline,
   type Ending,
   type Jump,
+  alreadyAnnounced,
+  announcedMeters,
   type MeterChange,
   type TempoChange,
 } from './bar-marks'
