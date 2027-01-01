@@ -26,6 +26,7 @@ import {
   shapeRoot,
   type Midi,
   type PitchClass,
+  type Shape,
 } from '@piano/music'
 import { confirm, say, Field, Dialog } from '@piano/ui'
 import { NoteTiles } from './NoteTiles'
@@ -47,10 +48,12 @@ const RANGE = { from: midi(48), to: midi(72) }
 export function VoicingSheet({
   open,
   editing,
+  played,
   onClose,
 }: {
   open: boolean
-  editing: SavedVoicing | undefined
+  editing?: SavedVoicing | undefined
+  played?: Shape
   onClose: () => void
 }) {
   const { t } = useTranslation('practice')
@@ -59,8 +62,10 @@ export function VoicingSheet({
   const words = useVoicingWords()
   const opening = useId()
   const [draft, setDraft] = useDraft(
-    editing ? opening : 'new',
-    editing ? { ...BLANK, keys: editing.keys, root: editing.root, name: editing.name } : BLANK,
+    editing || played ? opening : 'new',
+    editing
+      ? { ...BLANK, keys: editing.keys, root: editing.root, name: editing.name }
+      : { ...BLANK, ...played },
   )
   if (open && draft.saved) setDraft(BLANK)
   const { keys, root: chosenRoot, name: typed } = draft

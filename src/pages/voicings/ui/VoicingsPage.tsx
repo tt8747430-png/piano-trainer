@@ -22,6 +22,7 @@ import {
   useVoicingWords,
 } from '@/features/manage-voicings'
 import { NothingFound } from '@/widgets/collection'
+import { VoicingSheet } from '@/widgets/voicing'
 import { useLongPress, useSetSearch } from '@/shared/lib'
 import {
   ROW_ACTS,
@@ -43,7 +44,6 @@ import {
 import { LAPTOP, SLIDE_ROW_HOOK, useMediaQuery, useListChoice } from '@piano/ui/lib'
 import type { VoicingsView } from '../model/voicings-view'
 import { SortIntoSheet } from './SortIntoSheet'
-import { VoicingSheet } from './VoicingSheet'
 import { midi, pitchClass, type Shape } from '@piano/music'
 
 const SAMPLE: Shape = { keys: [55, 60, 64, 71].map((key) => midi(key)), root: pitchClass(0) }
