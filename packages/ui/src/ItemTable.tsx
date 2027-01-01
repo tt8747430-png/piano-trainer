@@ -88,6 +88,7 @@ export function ItemTable<Item extends { readonly id: string }, By extends strin
   sorting,
   selection,
   rowActions,
+  pointedAction,
   headAction,
 }: {
   label: string
@@ -101,6 +102,7 @@ export function ItemTable<Item extends { readonly id: string }, By extends strin
     readonly toggle: (id: Item['id']) => void
   }
   rowActions?: (item: Item) => ReactNode
+  pointedAction?: (item: Item) => ReactNode
   headAction?: ReactNode
 }) {
   const { t } = useTranslation('common')
@@ -162,7 +164,7 @@ export function ItemTable<Item extends { readonly id: string }, By extends strin
               </tr>
             ) : null}
             {(group.fold && !group.fold.open ? [] : group.rows).map((item) => (
-              <tr key={item.id} className="relative not-last:line-b reacts">
+              <tr key={item.id} className="group/row relative not-last:line-b reacts">
                 {columns.map((column, at) =>
                   at === 0 ? (
                     <th key={column.id} scope="row" className={cn(CELL, shown(column))}>
@@ -192,6 +194,11 @@ export function ItemTable<Item extends { readonly id: string }, By extends strin
                   <td className={cn(CELL, 'relative px-0')}>
                     <ButtonPlaceContext value="row">
                       <span className="flex items-center justify-end gap-1">
+                        {selection || !pointedAction ? null : (
+                          <span className="opacity-0 transition-opacity duration-quick ease-out group-hover/row:opacity-100 focus-within:opacity-100 not-any-pointer-fine:hidden">
+                            {pointedAction(item)}
+                          </span>
+                        )}
                         {selection ? null : rowActions(item)}
                       </span>
                     </ButtonPlaceContext>

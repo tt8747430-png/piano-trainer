@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { entryTitles, PieceLink, type Entry } from '@/entities/piece'
-import { ActionMenu, ItemTable, type RowAction } from '@piano/ui'
+import { ActionMenu, ItemTable, PlayButton, ROW_ACTS, type RowAction } from '@piano/ui'
 import { PieceCover, type LibrarySort, type SortDirection } from '@/entities/library'
 import { unbroken, useLocale } from '@piano/ui/lib'
 import { useEntryFace } from './use-entry-face'
@@ -123,6 +123,17 @@ export function SongTable({
           }
         : {})}
       {...(select ? { selection: { has: select.chosen, toggle: select.toggle } } : {})}
+      pointedAction={(entry) => {
+        const play = actionsOf(entry).find(({ key }) => key === ROW_ACTS.play.key)
+        return play ? (
+          <PlayButton
+            label={t('songs:table.play', { name: nameOf(entry) })}
+            title={play.label}
+            playing={false}
+            onPlay={play.onSelect}
+          />
+        ) : null
+      }}
       rowActions={(entry) => (
         <ActionMenu
           label={t('common:library.moreOf', { name: nameOf(entry) })}

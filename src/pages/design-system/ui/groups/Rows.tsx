@@ -354,6 +354,13 @@ export function Rows() {
                 direction: now.direction,
                 onSort: (_, direction) => set({ direction }),
               }}
+              pointedAction={written(
+                ({ title }: Song) => (
+                  <PlayButton label={title} playing={false} onPlay={nothing} />
+                ),
+                '({ title }) => <PlayButton label={title} playing={false} onPlay={play} />',
+                PlayButton,
+              )}
               rowActions={written(
                 ({ title }: Song) => (
                   <ActionMenu label={title} actions={songActions} />

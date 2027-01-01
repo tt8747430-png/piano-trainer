@@ -262,6 +262,7 @@
     "explore": "Find a song in Explore"
   },
   "table": {
+    "play": "Play {{name}}",
     "songs": "Songs",
     "title": "Title",
     "composerKey": "Composer and key",
