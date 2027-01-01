@@ -2,7 +2,7 @@ import { placed } from './caret-moves'
 import type { Midi, Tick } from '@piano/music'
 import { type Draft, type Layer } from '@/entities/piece'
 import { draftChanges, type DraftChanges } from './moments'
-import { notesAt, restMarksLanded } from './notes'
+import { notesAt, restsBesideNotes } from './notes'
 import type { CommandId } from './commands'
 import { marksAt, sameMark } from './mark-edits'
 import type { EditorState, Snapshot } from './state'
@@ -37,7 +37,7 @@ export function commit(
 ): EditorState {
   const next = { ...state, ...patch }
   if (edited === state.draft) return next
-  const draft = restMarksLanded(edited)
+  const draft = restsBesideNotes(edited)
   const caret = placed(draft, next.layer, next.caret)
   return {
     ...next,

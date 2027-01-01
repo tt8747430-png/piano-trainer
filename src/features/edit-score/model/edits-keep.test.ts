@@ -176,3 +176,23 @@ it.each<[string, string, readonly EditorAction[], string]>([
 ])('gives a rest’s dynamic to the note that lands on it: %s', (_how, rh, actions, now) => {
   expect(after({ hands: { rh, lh: 'r/4 | r/4' } }, actions).hands?.rh).toBe(now)
 })
+
+it.each([
+  ['the next note', 2, [{ startTick: 0, durationTicks: beat(1) }]],
+  ['the barline', 3, [{ startTick: 0, durationTicks: beat(1) }]],
+])('ends a rest with a dynamic at %s once time is taken out of it', (_where, to, kept) => {
+  const store = createEditorStore(
+    readDraft({
+      key: 'C',
+      meter: '4/4',
+      tempo: 80,
+      pattern: 'r1',
+      lines: ['{verse} C F'],
+      hands: { rh: 'r/2[mp] F4/2 | r/4', lh: 'r/4 | r/4' },
+    }),
+    () => undefined,
+  )
+  for (const action of over(1, to)) store.dispatch(action)
+  store.dispatch({ type: 'removeTime' })
+  expect(store.getState().draft.rests).toMatchObject(kept)
+})

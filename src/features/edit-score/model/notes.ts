@@ -382,25 +382,38 @@ function withBeatMarks(n: PlacedNote, kept: NoteMarks, own: NoteMarks | undefine
 const landsOn = (rest: DraftRest) => (n: PlacedNote) =>
   n.startTick === rest.startTick && voiceOf(n) === voiceOf(rest)
 
-export function restMarksLanded(draft: Draft): Draft {
-  const landed = draft.rests.filter((rest) => notesOf(draft, rest.layer).some(landsOn(rest)))
-  if (landed.length === 0) return draft
-  return landed.reduce<Draft>(
-    (next, rest) => {
-      const marks = beatMarks([rest.marks])
-      const notes = notesOf(next, rest.layer)
-      const struck = notes.filter(landsOn(rest))
-      const [first] = struck
-      if (!marks || !first) return next
-      const marked = withBeatMarks(first, marks, beatMarks(struck.map((n) => n.marks)))
-      return withNotes(
-        next,
-        rest.layer,
-        notes.map((n) => (n === first ? marked : n)),
-      )
-    },
-    { ...draft, rests: draft.rests.filter((rest) => !landed.includes(rest)) },
+function endedInItsPlace(draft: Draft, rest: DraftRest): DraftRest {
+  const { start, bar } = barAt(draft, rest.startTick)
+  const next = notesOf(draft, rest.layer).find(
+    (n) => n.startTick > rest.startTick && voiceOf(n) === voiceOf(rest),
   )
+  const until = Math.min(start + bar.ticks, next?.startTick ?? Infinity)
+  const durationTicks = Math.min(rest.durationTicks, until - rest.startTick)
+  return durationTicks < rest.durationTicks ? { ...rest, durationTicks } : rest
+}
+
+function withRestMarks(draft: Draft, rest: DraftRest): Draft {
+  const marks = beatMarks([rest.marks])
+  const notes = notesOf(draft, rest.layer)
+  const struck = notes.filter(landsOn(rest))
+  const [first] = struck
+  if (!marks || !first) return draft
+  const marked = withBeatMarks(first, marks, beatMarks(struck.map((n) => n.marks)))
+  return withNotes(
+    draft,
+    rest.layer,
+    notes.map((n) => (n === first ? marked : n)),
+  )
+}
+
+export function restsBesideNotes(draft: Draft): Draft {
+  const landed = draft.rests.filter((rest) => notesOf(draft, rest.layer).some(landsOn(rest)))
+  const rests = draft.rests
+    .filter((rest) => !landed.includes(rest))
+    .map((rest) => endedInItsPlace(draft, rest))
+  const same =
+    rests.length === draft.rests.length && rests.every((rest, i) => rest === draft.rests[i])
+  return same ? draft : landed.reduce(withRestMarks, { ...draft, rests })
 }
 
 interface Beats {
