@@ -13,7 +13,7 @@ import {
 } from '@/entities/library'
 import { PlaylistEditPanel, type PlaylistEdit } from '@/features/manage-items'
 import { useGroupsData, useKeepSharesCurrent } from '@/features/share'
-import { useSongDrop } from '@/features/files'
+import { useOpenedFiles, useSongDrop } from '@/features/files'
 import { useImportInto } from '../model/use-import-into'
 import { cn, useMediaQuery, LAPTOP } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
@@ -60,6 +60,7 @@ export function LibraryScreen({
   const ownImport = useImportInto(playlist?.id ?? null)
   const songImport = shared ?? ownImport
   const drop = useSongDrop(songImport.importFiles)
+  useOpenedFiles(songImport.importFiles)
   const groups = useGroupsData()
   useKeepSharesCurrent(groups.data, groups.reload)
   const clear = () =>

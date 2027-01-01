@@ -299,6 +299,18 @@ export default defineConfig({
             purpose: 'maskable',
           },
         ],
+        file_handlers: [
+          {
+            action: '/songs/all',
+            accept: {
+              'application/vnd.recordare.musicxml+xml': ['.musicxml'],
+              'application/vnd.recordare.musicxml': ['.mxl'],
+              'application/x-musescore': ['.mscz'],
+              'application/x-musescore+xml': ['.mscx'],
+              'audio/midi': ['.mid', '.midi'],
+            },
+          },
+        ],
       },
       workbox,
     }),
