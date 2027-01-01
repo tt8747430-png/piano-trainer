@@ -2742,15 +2742,20 @@ function joinTies(
   const partOf = (staff: number) => staves[staff]?.part ?? 0
   const meets = (from: Building | undefined, n: Building) =>
     from !== undefined && from.startTick + from.durationTicks === n.startTick
+  const chordOf = ({ staff, voice, startTick }: Building) => `${staff} ${voice} ${startTick}`
+  const sung = new Set(
+    notes.filter(({ lyrics }) => lyrics.some(({ syllable }) => syllable)).map(chordOf),
+  )
   for (const n of [...notes].sort((a, b) => a.startTick - b.startTick)) {
     const id = `${n.staff} ${n.voice} ${n.midi}`
-    const fromId = n.tieAsLine
-      ? undefined
-      : meets(open.get(id)?.note, n)
-        ? id
-        : [...open].find(
-            ([, { note }]) => note.staff === n.staff && note.midi === n.midi && meets(note, n),
-          )?.[0]
+    const fromId =
+      n.tieAsLine || (n.tieStop && sung.has(chordOf(n)))
+        ? undefined
+        : meets(open.get(id)?.note, n)
+          ? id
+          : [...open].find(
+              ([, { note }]) => note.staff === n.staff && note.midi === n.midi && meets(note, n),
+            )?.[0]
     const from = fromId === undefined ? undefined : open.get(fromId)?.note
     if (n.tieStop && fromId !== undefined && from) {
       from.durationTicks += n.durationTicks

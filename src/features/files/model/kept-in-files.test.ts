@@ -116,3 +116,21 @@ it('keeps the staccato on every note of a chord written as tied pieces', () => {
     [69, undefined],
   ])
 })
+
+it.each(WAYS)('keeps a syllable sung on the second note of a tie through %s', (_, again) => {
+  const sung = (tie: string, verses: readonly string[]) =>
+    `<note><pitch><step>C</step><octave>5</octave></pitch><duration>2</duration><tie type="${tie}"/><voice>1</voice><type>half</type><notations><tied type="${tie}"/></notations>${verses.map((text, at) => text && `<lyric number="${at + 1}"><syllabic>single</syllabic><text>${text}</text></lyric>`).join('')}</note>`
+  const music = musicIn(
+    scoreOf([{ name: 'Soprano', music: sung('start', ['Lord', 'Ti']) + sung('stop', ['', 'ne']) }]),
+  )
+  const words = (song: PieceMusic) =>
+    readDraft(song).staves[0]?.notes.map(({ lyrics }) => lyrics?.map((each) => each?.text))
+  const SUNG = [
+    ['Lord', 'Ti'],
+    [undefined, 'ne'],
+  ]
+
+  expect(words(music)).toEqual(SUNG)
+  expect(readDraft(music).spans.map(({ kind }) => kind)).toEqual(['tie'])
+  expect(words(musicIn(again(exported(music, ['Soprano']))))).toEqual(SUNG)
+})

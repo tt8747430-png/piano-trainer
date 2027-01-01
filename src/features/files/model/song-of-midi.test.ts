@@ -264,6 +264,26 @@ describe('a MIDI import', () => {
     expect(new Set(played.slice(16).map(([, start]) => start)).size).toBe(count)
   })
 
+  it.each([
+    ['in the quarter it starts in', 0.125, 2 / 9, 0.25],
+    ['in a later quarter nothing starts in', 0.25, 1 + 2 / 9, 1.25],
+  ])('writes no end among nine for a note let go %s', (_, on, off, end) => {
+    const nine = Array.from({ length: 9 }, (_, i): Played => [
+      72 + i,
+      at(4 + i / 9),
+      at(4 + (i + 1) / 9),
+    ])
+    const { played } = imported([track('Piano', [[60, at(on), at(off)], ...nine])])
+    expect(played[0]).toEqual([60, on * QUARTER, (end - on) * QUARTER])
+    expect(played).toHaveLength(10)
+  })
+
+  it('writes a single note struck a ninth early at the nearest plain place', () => {
+    const quarters = [0, 1, 2, 3].map((quarter): Played => [72, at(quarter), at(quarter + 1)])
+    const { played } = imported([track('Piano', [...quarters, [60, at(4 - 1 / 9), at(5)]])])
+    expect(played.at(-1)).toEqual([60, 3.875 * QUARTER, 1.125 * QUARTER])
+  })
+
   it('keeps the longer of two notes struck together on one key', () => {
     const { played } = imported([
       track('Piano right', [[72, 0, at(1)]]),

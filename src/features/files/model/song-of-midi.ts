@@ -160,16 +160,53 @@ function nearestPlace(fileTick: number, division: number, used: ReadonlySet<Plac
   return nearest
 }
 
+const IN_GROUPS: readonly Places[] = [5, 7, 9, 10]
+
+const wholeQuarter = ({ quarters }: WrittenPlace): number => Math.floor(quarters)
+const isTuplet = (places: number): boolean => !Number.isInteger(Math.log2(places))
+const fitTogether = (one: Places, other: Places): boolean =>
+  NOTE_PLACES.some((places) => places % one === 0 && places % other === 0)
+
+function withoutLonePlaces(
+  starts: readonly (WrittenPlace | undefined)[],
+): readonly (WrittenPlace | undefined)[] {
+  const groups = new Map<string, Set<number>>()
+  const groupOf = (start: WrittenPlace) => `${wholeQuarter(start)} ${start.places}`
+  for (const start of starts) {
+    if (!start) continue
+    const there = groups.get(groupOf(start)) ?? new Set()
+    groups.set(groupOf(start), there.add(start.quarters))
+  }
+  return starts.map((start) =>
+    start && IN_GROUPS.includes(start.places) && groups.get(groupOf(start))?.size === 1
+      ? undefined
+      : start,
+  )
+}
+
 function endWritten(
   off: number,
   start: WrittenPlace,
   division: number,
+  startsIn: ReadonlyMap<number, ReadonlySet<Places>>,
   used: ReadonlySet<Places>,
 ): number {
+  const canEnd = (end: WrittenPlace): boolean => {
+    if (wholeQuarter(end) === wholeQuarter(start)) return fitTogether(start.places, end.places)
+    const struck = [...(startsIn.get(wholeQuarter(end)) ?? [])]
+    return (
+      !isTuplet(end.places) ||
+      struck.some((places) => isTuplet(places) && fitTogether(places, end.places))
+    )
+  }
   const end = placeWritten(off, division)
-  if (end && used.has(end.places) && end.quarters > start.quarters) return end.quarters
-  const places = start.places % 3 === 0 ? start.places : Math.max(start.places, SIXTEENTHS)
-  return Math.max(Math.round((off / division) * places) / places, start.quarters + 1 / places)
+  if (end && used.has(end.places) && end.quarters > start.quarters && canEnd(end))
+    return end.quarters
+  const quarter = off / division
+  const later = Math.floor(quarter) > wholeQuarter(start)
+  const own = isTuplet(start.places) ? start.places : Math.max(start.places, SIXTEENTHS)
+  const places = later && isTuplet(own) ? SIXTEENTHS : own
+  return Math.max(Math.round(quarter * places) / places, start.quarters + 1 / places)
 }
 
 function asWritten(
@@ -179,14 +216,20 @@ function asWritten(
 ): QuantisedNote[] | undefined {
   const tickAt = (quarters: number): Tick => Math.round((quarters / perBeat) * TICKS_PER_BEAT)
   const struck = parts.flatMap((part) => part.notes)
-  const exact = struck.map(({ on }) => placeWritten(on, division))
+  const exact = withoutLonePlaces(struck.map(({ on }) => placeWritten(on, division)))
   const fitting = exact.filter((place) => place !== undefined)
   if (fitting.length < struck.length * WRITTEN_SHARE) return undefined
   const used = new Set<Places>([1, 2, SIXTEENTHS, ...fitting.map(({ places }) => places)])
-  const notes = struck.map(({ key, on, off }, i): QuantisedNote => {
-    const start = exact[i] ?? nearestPlace(on, division, used)
+  const starts = struck.map(({ on }, i) => exact[i] ?? nearestPlace(on, division, used))
+  const startsIn = new Map<number, Set<Places>>()
+  for (const start of starts) {
+    const there = startsIn.get(wholeQuarter(start)) ?? new Set()
+    startsIn.set(wholeQuarter(start), there.add(start.places))
+  }
+  const notes = struck.map(({ key, off }, i): QuantisedNote => {
+    const start = starts[i] ?? { quarters: 0, places: 1 }
     const startTick = tickAt(start.quarters)
-    const endTick = tickAt(endWritten(off, start, division, used))
+    const endTick = tickAt(endWritten(off, start, division, startsIn, used))
     return { midi: midi(key), startTick, durationTicks: endTick - startTick }
   })
   const inOrder = notes.toSorted(
