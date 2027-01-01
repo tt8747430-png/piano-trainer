@@ -6,7 +6,7 @@ import { documentOf } from '@/entities/document'
 import { cn, LAPTOP, unbroken, useLocale, useMediaQuery } from '@piano/ui/lib'
 import { useReadingSection, useSetSearch, type QueryView } from '@/shared/lib'
 import { NothingFound } from '@/widgets/collection'
-import { Button, PAINT, ScreenHeader, SearchBox, type Paint } from '@piano/ui'
+import { PAINT, PlayButton, ScreenHeader, SearchBox, type Paint } from '@piano/ui'
 import { glossaryLetters } from '../model/glossary'
 
 const LETTER_PAINTS = [
@@ -84,12 +84,11 @@ export function GlossaryPage() {
         back
         search={laptop ? search : undefined}
         tools={
-          <Button
-            tone="outline"
+          <PlayButton
             render={<Link to="/practice/trainer/$trainerId" params={{ trainerId: 'terms' }} />}
           >
             {t('glossary.practise')}
-          </Button>
+          </PlayButton>
         }
       />
       {laptop ? null : search}
