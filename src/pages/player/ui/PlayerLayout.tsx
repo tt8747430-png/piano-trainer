@@ -28,6 +28,7 @@ import {
   RhythmMeter,
   SongPlayerBar,
   useSongPlayerBarForm,
+  SLOWER,
   speedTempo,
   useFoundActs,
   usePlayerShortcuts,
@@ -69,8 +70,6 @@ const RAIL: readonly { readonly panel: Exclude<PlayerPanel, 'none'>; readonly ic
     { panel: 'view', icon: ViewIcon },
     { panel: 'audio', icon: Volume2 },
   ]
-
-const SLOWER = 0.7
 
 export function PlayerLayout({
   song,

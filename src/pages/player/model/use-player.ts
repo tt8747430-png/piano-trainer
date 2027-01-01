@@ -21,6 +21,8 @@ import { selectPlayback, useSettings } from '@/entities/settings'
 import { useProgress, useProgressStoreApi, withWaitScore } from '@/entities/progress'
 import { WEAK, weakAfter } from '@/entities/take'
 import {
+  isCleanPass,
+  speedUp,
   readStaves,
   trackOf,
   writtenBarAt,
@@ -92,6 +94,7 @@ export function usePlayer(
   })
   const choice = useMemo(() => resolveChoice(piece, params, patterns), [piece, params, patterns])
   const repeats = useSettings((state) => selectPlayback(state).repeats)
+  const speedStep = useSettings((state) => selectPlayback(state).speedStep)
   const again = useSettings((state) => selectPlayback(state).repeatsAfterJump)
   const performance = useMemo(
     () => arrangePiece(piece, choice, patterns),
@@ -191,15 +194,24 @@ export function usePlayer(
             ),
     })
   }
+  const harderLoop = () => {
+    const faster = search.speedTraining
+      ? speedUp(player.tempo, player.ownTempo, speedStep)
+      : undefined
+    if (faster) player.setTempo(Math.min(faster.until, player.tempo + faster.step))
+    else if (player.loop && search.growth)
+      player.setLoop(grownLoop(player.loop, search.growth, performance.bars.length))
+  }
   const recordFinished = useEffectEvent(() => {
     const { lastPassSlips, loop, hands } = state
     if (lastPassSlips === null) return
     const { score } = passReport(performance, hands, lastPassSlips, loop)
     const whole = { first: 0, last: performance.bars.length - 1 }
     if (score >= GOOD_PASS) recordPass(progress, key, player.loop ?? whole, new Date())
-    if (player.loop && search.growth && Object.values(lastPassSlips).every((count) => !count))
-      player.setLoop(grownLoop(player.loop, search.growth, performance.bars.length))
-    if (loop) return
+    if (loop) {
+      if (isCleanPass(lastPassSlips)) harderLoop()
+      return
+    }
     const { songs } = progress.getState()
     const next = withWaitScore(songs, key, hands, score, lastBar + 1, pickup, new Date())
     if (next !== songs) progress.setState({ songs: next })

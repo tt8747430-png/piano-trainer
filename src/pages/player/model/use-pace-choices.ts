@@ -1,6 +1,7 @@
-import { AudioWaveform, EyeOff, Hand, Hourglass, ListEnd, ListPlus } from 'lucide-react'
+import { AudioWaveform, EyeOff, Hand, Hourglass, ListEnd, ListPlus, TrendingUp } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { PlayerBarChoice, PracticePlayer, PracticeView } from '@/widgets/player'
+import { selectPlayback, useSettings } from '@/entities/settings'
 import { SWING_FEELS } from '@/shared/lib/schedule'
 import { HANDS } from '@piano/music'
 import type { PlaysOn } from './use-movements'
@@ -37,6 +38,7 @@ export function usePaceChoices(
   },
 ): readonly PlayerBarChoice[] {
   const { t } = useTranslation(['player', 'common'])
+  const speedStep = useSettings((state) => selectPlayback(state).speedStep)
   const mode: PlayerBarChoice = {
     key: 'mode',
     icon: Hourglass,
@@ -84,6 +86,18 @@ export function usePaceChoices(
       pick: () => memory.onHidden(value),
     })),
   }
+  const training: PlayerBarChoice = {
+    key: 'speed-training',
+    icon: TrendingUp,
+    label: t('settingsPage.speedStep'),
+    info: t('speedTraining.about'),
+    options: [false, true].map((on) => ({
+      value: on ? 'on' : 'off',
+      label: on ? t('speedTraining.by', { percent: speedStep }) : t('speedTraining.off'),
+      chosen: view.speedTraining === on,
+      pick: () => player.setSpeedTraining(on),
+    })),
+  }
   const growing: PlayerBarChoice | null = growth && {
     key: 'growth',
     icon: ListPlus,
@@ -111,6 +125,7 @@ export function usePaceChoices(
     mode,
     ...(myPart ? [myPart] : []),
     ...(twoHands ? [hands] : []),
+    ...(view.mode === 'listen' || view.mode === 'wait' ? [training] : []),
     ...(growing ? [growing] : []),
     ...(fromMemory ? [fromMemory] : []),
     ...(swings ? [swing] : []),

@@ -55,6 +55,7 @@ import { COMPUTER_KEYBOARD, useWakeLock } from '@/shared/lib'
 import { reachLoop, type LoopReach } from './loop-reach'
 import type { Between, PracticeView } from './practice-view'
 import { modeFeedback, type ModeFeedback } from './mode-feedback'
+import { SLOWER, speedTempo } from './speeds'
 
 const NO_CHANGE: PlayerStaves = {}
 const MICROPHONE_LAG_MS = 50
@@ -280,7 +281,11 @@ export function usePracticePlayer(
     setMode: (mode) => setView({ mode }),
     listenAt: (next) => setView({ mode: 'listen', tempo: next === ownTempo ? undefined : next }),
     speedTraining: view.speedTraining,
-    setSpeedTraining: (on) => setView({ speedTraining: on }),
+    setSpeedTraining: (on) =>
+      setView({
+        speedTraining: on,
+        ...(on && tempo >= ownTempo ? { tempo: speedTempo(ownTempo, SLOWER) } : {}),
+      }),
     setHands: (next) => setView({ hands: next }),
     setSwing: (feel) => setView({ swing: feel }),
     rest: view.rest ?? 0,

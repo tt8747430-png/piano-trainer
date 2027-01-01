@@ -1,5 +1,6 @@
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 
+export const SLOWER = 0.7
 const SPEED_RANGE = { min: 50, max: 200, step: 5 } as const
 
 export const speedTempo = (ownTempo: number, share: number): number =>

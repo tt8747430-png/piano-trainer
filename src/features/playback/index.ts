@@ -32,6 +32,7 @@ export {
   type PlayerStaves,
   type TrackId,
 } from './staves'
+export { isCleanPass, speedUp } from './speed'
 export { isLoopParam, loopParam, loopTicks, readLoop, type BarRange, type LoopParam } from './loop'
 export {
   beatGroupInBar,
