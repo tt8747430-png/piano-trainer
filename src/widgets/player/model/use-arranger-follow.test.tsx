@@ -5,14 +5,19 @@ import { useArrangerFollow } from './use-arranger-follow'
 
 const services = vi.hoisted(() => {
   const sent: number[][] = []
+  const clocks: number[] = []
   return {
     sent,
+    clocks,
     arranger: {
       connect: () => Promise.resolve({ state: 'connected', device: 'Genos' }),
       disconnect: () => undefined,
       onStatus: () => () => undefined,
       onTransport: () => () => undefined,
-      send: (bytes: readonly number[]) => sent.push([...bytes]),
+      send: (bytes: readonly number[], at = 0) => {
+        sent.push([...bytes])
+        if (bytes[0] === 0xf8) clocks.push(at)
+      },
     },
     audio: { now: () => performance.now() / 1000, audioTimeAt: (time: number) => time / 1000 },
   }
@@ -51,4 +56,24 @@ it.each([
   const first = count()
   vi.advanceTimersByTime(1000)
   expect(Math.abs(count() - first - clocks)).toBeLessThanOrEqual(1)
+})
+
+it('takes a new tempo where the chords take it, and stays with them', async () => {
+  const sheet = textToSheet('C 4/4; verse: C | G')
+  if (!sheet) throw new Error('not a chord sheet')
+  vi.useFakeTimers()
+  const { result, rerender } = await renderHook(
+    (tempo = 60) => useArrangerFollow(sheet, true, tempo, null),
+    { initialProps: 60 },
+  )
+  services.clocks.length = 0
+  const from = performance.now()
+  result.current.start(from / 1000, 0, [])
+  vi.advanceTimersByTime(300)
+  await rerender(120)
+  vi.advanceTimersByTime(600)
+  result.current.pace((from + 1000) / 1000, 120)
+  vi.advanceTimersByTime(1000)
+  expect((services.clocks[24] ?? 0) - from).toBeCloseTo(1000)
+  expect((services.clocks[48] ?? 0) - from).toBeCloseTo(1500)
 })

@@ -71,8 +71,10 @@ export function useArrangerPlay({
       ...(connected ? { silent: link.running } : {}),
       ...(standIn ? { arranger: take } : {}),
     },
-    (bar, at) => {
+    ({ bar, opensBar, at, tempo }) => {
       if (!connected || bar < 0) return
+      link.pace(at, tempo)
+      if (!opensBar) return
       if (!link.running()) link.start(at, bar, take.start)
       link.bar(bar, at)
     },

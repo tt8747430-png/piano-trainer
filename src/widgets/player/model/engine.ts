@@ -72,6 +72,14 @@ export interface BoxPlace {
   readonly section: number
   readonly index: number
 }
+
+export interface PlacedWindow {
+  readonly bar: number
+  readonly opensBar: boolean
+  readonly at: number
+  readonly tempo: number
+}
+
 export interface TransportState {
   readonly playing: boolean
   readonly lit: BoxPlace | null
@@ -429,7 +437,7 @@ export function createChordEngine({
   ticker,
   plan,
   onChange = () => {},
-  onBar = () => {},
+  onWindow = () => {},
 }: {
   audio: Pick<
     AudioOutput,
@@ -438,7 +446,7 @@ export function createChordEngine({
   ticker: Ticker
   plan: () => PlayPlan
   onChange?: () => void
-  onBar?: (bar: number, at: number) => void
+  onWindow?: (window: PlacedWindow) => void
 }) {
   let state: TransportState = { playing: false, lit: null, beat: null, lamp: null, counting: null }
   let cache: Arranged | null = null
@@ -542,7 +550,12 @@ export function createChordEngine({
             seconds,
           ),
         )
-      if (window.from === band.bars[window.bar]?.startTick) onBar(window.bar - cache.intro, nextAt)
+      onWindow({
+        bar: window.bar - cache.intro,
+        opensBar: window.from === band.bars[window.bar]?.startTick,
+        at: nextAt,
+        tempo: current.tempo,
+      })
       const handle = audio.play(sounds, nextAt, gain)
       queued = [
         ...queued.filter((each) => each.at > audio.now() - 10),

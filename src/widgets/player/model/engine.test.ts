@@ -166,7 +166,9 @@ describe('the band playing in time', () => {
         return () => undefined
       },
       plan: () => plan,
-      onBar: (bar) => bars.push(bar),
+      onWindow: ({ bar, opensBar }) => {
+        if (opensBar) bars.push(bar)
+      },
     })
     return {
       engine,

@@ -1,7 +1,13 @@
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react'
 import { useServices } from '@/shared/lib/services'
 import { steadyTicker } from '@/shared/lib/ticker'
-import { createChordEngine, type BoxPlace, type PlayPlan, type TransportState } from './engine'
+import {
+  createChordEngine,
+  type BoxPlace,
+  type PlacedWindow,
+  type PlayPlan,
+  type TransportState,
+} from './engine'
 
 interface ChordTransport extends TransportState {
   ready(): Promise<void>
@@ -12,30 +18,30 @@ interface ChordTransport extends TransportState {
 
 export function useChordTransport(
   plan: PlayPlan,
-  onBar: (bar: number, at: number) => void = () => {},
+  onWindow: (window: PlacedWindow) => void = () => {},
 ): ChordTransport {
   const { audio } = useServices()
   const [{ engine, listeners, setPlan }] = useState(() => {
     let current = plan
-    let heard = onBar
+    let heard = onWindow
     const listeners = new Set<() => void>()
     const engine = createChordEngine({
       audio,
       ticker: steadyTicker(50),
       plan: () => current,
       onChange: () => listeners.forEach((listener) => listener()),
-      onBar: (bar, at) => heard(bar, at),
+      onWindow: (window) => heard(window),
     })
     return {
       engine,
       listeners,
-      setPlan: (next: PlayPlan, listener: typeof onBar) => {
+      setPlan: (next: PlayPlan, listener: typeof onWindow) => {
         current = next
         heard = listener
       },
     }
   })
-  useLayoutEffect(() => setPlan(plan, onBar))
+  useLayoutEffect(() => setPlan(plan, onWindow))
   useEffect(() => () => engine.dispose(), [engine])
   const state = useSyncExternalStore((onChange) => {
     listeners.add(onChange)
