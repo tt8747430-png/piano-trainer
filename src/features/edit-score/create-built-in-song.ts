@@ -2,8 +2,8 @@ import { useCallback } from 'react'
 import { entryById, savedPiece, type CollectionSong } from '@/entities/piece'
 import type { NetResult } from '@/shared/api/network'
 import { useContentEditing } from '@/shared/lib/content-editing'
-import { slug } from '@/shared/lib'
 import type { Key, Meter } from '@piano/music'
+import { createNamed } from './create-named'
 import { chartStart, type SongStart } from './make-song'
 
 export interface BuiltInSongDraft extends SongStart {
@@ -16,27 +16,24 @@ export interface BuiltInSongDraft extends SongStart {
 export function useCreateBuiltInSong() {
   const editing = useContentEditing()
   return useCallback(
-    async ({
-      title,
-      key,
-      meter,
-      collection,
-      ...start
-    }: BuiltInSongDraft): Promise<NetResult<string>> => {
+    ({ title, key, meter, collection, ...start }: BuiltInSongDraft): Promise<NetResult<string>> => {
       const name = title.trim()
-      const id = slug(name, (taken) => entryById(taken) !== undefined, 'song')
-      const song: CollectionSong = {
-        id,
-        kind: 'song',
-        title: name,
-        collection,
-        ...chartStart(key, meter, start),
-      }
-      const made = await editing.create('piece', id, {
-        body: savedPiece(song),
-        meta: { title: name },
+      return createNamed(editing, {
+        kind: 'piece',
+        name,
+        fallback: 'song',
+        taken: (id) => entryById(id) !== undefined,
+        draft: (id) => {
+          const song: CollectionSong = {
+            id,
+            kind: 'song',
+            title: name,
+            collection,
+            ...chartStart(key, meter, start),
+          }
+          return { body: savedPiece(song), meta: { title: name } }
+        },
       })
-      return made.ok ? { ok: true, value: id } : made
     },
     [editing],
   )

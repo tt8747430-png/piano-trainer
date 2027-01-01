@@ -1,4 +1,5 @@
 export {
+  KEY_TAKEN,
   netResult,
   serverError,
   statusError,

@@ -1,6 +1,6 @@
 import { isRecord } from '@/shared/lib'
 import { LANGUAGES, type Catalog, type CatalogEntry } from '@/shared/lib/content-source'
-import { serverError, statusError, type NetOptions, type ServerError } from '../network'
+import { KEY_TAKEN, serverError, statusError, type NetOptions, type ServerError } from '../network'
 import { requestsTo, toJson, type Backend, type Json } from '../supabase'
 import type { ContentSourcesPort, TextKind } from './types'
 
@@ -119,7 +119,7 @@ export function createSupabaseContentSources(
           const made = await client
             .from('content_sources')
             .insert({ kind, id, source_md: source, rev: next })
-          if (made.error?.code === '23505') throw changed()
+          if (made.error?.code === KEY_TAKEN) throw changed()
           failed(made)
         } else {
           const kept = await client

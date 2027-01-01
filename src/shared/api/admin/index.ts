@@ -1,5 +1,4 @@
 export { createSupabaseAdmin, createSupabaseFeatures } from './supabase'
-export { KEY_TAKEN } from './types'
 export type {
   AdminAccount,
   AdminPort,

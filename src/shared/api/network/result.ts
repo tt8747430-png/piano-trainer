@@ -6,6 +6,8 @@ export type NetResult<T> =
 
 export type NetFailed = Extract<NetResult<never>, { ok: false }>
 
+export const KEY_TAKEN = '23505'
+
 export interface NetOptions {
   readonly online?: () => boolean
 }

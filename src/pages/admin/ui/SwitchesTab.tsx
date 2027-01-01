@@ -2,12 +2,11 @@ import { Plus, Flag } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  KEY_TAKEN,
   type FeatureSwitch,
   type Group as LearnerGroup,
   type SwitchState,
 } from '@/shared/api/admin'
-import type { NetFailure } from '@/shared/api/network'
+import { KEY_TAKEN, type NetFailure } from '@/shared/api/network'
 import { useAdmin } from '@/shared/lib/admin'
 import {
   Group,

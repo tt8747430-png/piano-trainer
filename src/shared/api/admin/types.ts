@@ -16,8 +16,6 @@ export interface Group {
   readonly members: readonly string[]
 }
 
-export const KEY_TAKEN = '23505'
-
 export type SwitchState = 'everyone' | 'nobody' | 'groups'
 
 export interface FeatureSwitch {
