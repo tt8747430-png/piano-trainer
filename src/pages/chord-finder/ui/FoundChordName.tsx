@@ -6,8 +6,6 @@ import { Button, Group } from '@piano/ui'
 import { readingAt, toneOfKey, type Finding } from '../model/finding'
 import { chordLabel, useChordAbout } from './use-chord-about'
 
-export type ChordSource = 'held' | 'last' | 'tapped'
-
 function Named({ name, line, quiet = false }: { name: ReactNode; line?: string; quiet?: boolean }) {
   return (
     <div className="flex flex-col gap-1">

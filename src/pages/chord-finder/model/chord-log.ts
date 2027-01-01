@@ -10,8 +10,6 @@ export interface ChordLog {
 
 export const EMPTY_LOG: ChordLog = { chords: [], held: [], letGo: true }
 
-const LOGGED_CHORDS = REMEMBERED_CHORDS
-
 export function logKeys(log: ChordLog, keys: readonly Midi[]): ChordLog {
   const held = lowestFirst(keys)
   const added = held.some((key) => !log.held.includes(key))
@@ -25,5 +23,10 @@ export function logKeys(log: ChordLog, keys: readonly Midi[]): ChordLog {
       letGo: false,
     }
   const kept = newest && !namesChord(newest) ? log.chords.slice(0, -1) : log.chords
-  return { chords: [...kept, held].slice(-LOGGED_CHORDS), held, letGo: false }
+  return { chords: [...kept, held].slice(-REMEMBERED_CHORDS), held, letGo: false }
 }
+
+export const withEarlier = (log: ChordLog, earlier: ChordLog['chords']): ChordLog => ({
+  ...log,
+  chords: [...earlier, ...log.chords].slice(-REMEMBERED_CHORDS),
+})

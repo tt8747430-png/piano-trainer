@@ -8,7 +8,7 @@ interface Playback<Id extends string | number> {
   readonly playing: Id | null
   toggle(id: Id, sounds: () => readonly Sound[]): void
   start(id: Id, sounds: readonly Sound[]): void
-  stop(): void
+  stop(only?: Id): void
   readonly handle: PlayHandle | null
 }
 
@@ -22,7 +22,7 @@ export function usePlayback<Id extends string | number>(): Playback<Id> {
     started !== null && audio.isPlaying(started.play) ? started.id : null,
   )
   const latest = useRef<PlayHandle | null>(null)
-  const asked = useRef(0)
+  const asked = useRef<{ readonly id: Id } | null>(null)
   const left = useRef(false)
   useEffect(() => {
     left.current = false
@@ -32,7 +32,7 @@ export function usePlayback<Id extends string | number>(): Playback<Id> {
   }, [])
   useEffect(
     () => () => {
-      asked.current++
+      asked.current = null
       if (latest.current && audio.isPlaying(latest.current)) audio.stop()
     },
     [audio],
@@ -48,7 +48,8 @@ export function usePlayback<Id extends string | number>(): Playback<Id> {
   const start = useCallback(
     (id: Id, sounds: readonly Sound[]) => {
       if (left.current) return
-      const ask = ++asked.current
+      const ask = { id }
+      asked.current = ask
       if (!sounds.some((sound) => sound.kind === 'note')) return begin(id, sounds)
       void Promise.all([audio.soundsReady(), audio.need(sampledNotes(sounds))]).then(() => {
         if (asked.current === ask) begin(id, sounds)
@@ -56,12 +57,16 @@ export function usePlayback<Id extends string | number>(): Playback<Id> {
     },
     [audio, begin],
   )
-  const stop = useCallback(() => {
-    asked.current++
-    if (latest.current && audio.isPlaying(latest.current)) audio.stop()
-    latest.current = null
-    setStarted(null)
-  }, [audio])
+  const stop = useCallback(
+    (only?: Id) => {
+      if (only !== undefined && asked.current?.id !== only) return
+      asked.current = null
+      if (latest.current && audio.isPlaying(latest.current)) audio.stop()
+      latest.current = null
+      setStarted(null)
+    },
+    [audio],
+  )
   const toggle = useCallback(
     (id: Id, sounds: () => readonly Sound[]) => (playing === id ? stop() : start(id, sounds())),
     [start, stop, playing],

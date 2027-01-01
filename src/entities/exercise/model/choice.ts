@@ -36,7 +36,7 @@ export const ARPEGGIO_QUALITIES = [
 type ArpeggioQuality = (typeof ARPEGGIO_QUALITIES)[number]
 
 export const FIGURE_IDS = ['1234', '1324', '1235', '1353', '3212'] as const
-export type FigureId = (typeof FIGURE_IDS)[number]
+type FigureId = (typeof FIGURE_IDS)[number]
 
 export const FIGURES = {
   '1234': [0, 1, 2, 3],

@@ -36,4 +36,4 @@ export {
   shelfOf,
 } from './model/selectors'
 export { CLEAN_TO_CLIMB, rungAbove, rungBelow, tempoKey } from './model/ladder'
-export { groupPaint, shelfTile } from './ui/books'
+export { groupPaint, shelfTile } from './ui/group-tiles'

@@ -1,4 +1,13 @@
-import { Button, Group, PlayButton, Row, ScreenHeader, Sheet, Toolbar } from '@piano/ui'
+import {
+  Button,
+  Group,
+  PlayButton,
+  Row,
+  ScreenHeader,
+  Sheet,
+  Toolbar,
+  useUntilLeft,
+} from '@piano/ui'
 import { useKeyName, useListFormat } from '@piano/ui/lib'
 import { MusicPicker, usePlayKey } from '@piano/ui/music'
 import { Link, useSearch } from '@tanstack/react-router'
@@ -44,6 +53,7 @@ export function ChordFinderPage() {
   const view = useSearch({ from: '/shell/practice/chord-finder' })
   const change = useSetSearch<ChordFinderView>()
   const finder = useChordFinder(view)
+  const untilLeft = useUntilLeft()
   const keyName = useKeyName()
   const [keysOpen, setKeysOpen] = useState(false)
   const [scalesOpen, setScalesOpen] = useState(false)
@@ -95,7 +105,11 @@ export function ChordFinderPage() {
               title={t('practice:chordFinder.settings')}
               button={<Button icon={Settings} label={t('practice:chordFinder.settings')} />}
             >
-              <ChordFinderSettings canForget={finder.canForget} onForget={finder.forget} />
+              <ChordFinderSettings
+                canForget={finder.canForget}
+                onForget={finder.forget}
+                undoUntil={untilLeft}
+              />
             </Sheet>
             <PianoButton screen="playing" hands={false} />
           </>

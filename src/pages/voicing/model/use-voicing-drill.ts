@@ -13,7 +13,7 @@ const NEXT_KEY_MS = 400
 
 export type KeyState = 'done' | 'missed' | 'now' | 'todo'
 
-export interface VoicingDrill {
+interface VoicingDrill {
   readonly shapes: readonly Shape[]
   readonly at: number
   readonly shape: Shape | undefined

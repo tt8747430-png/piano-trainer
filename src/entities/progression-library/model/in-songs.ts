@@ -1,12 +1,5 @@
 import { factsOf, type Piece } from '@/entities/piece/@x/progression-library'
-import {
-  chordSymbol,
-  findNumerals,
-  parseNumerals,
-  type Chord,
-  type Key,
-  type Numeral,
-} from '@piano/music'
+import { findNumerals, parseNumerals, type Key, type Numeral } from '@piano/music'
 import { catalogProgressionItems, progressionMode } from './selectors'
 import type { Progression } from './types'
 
@@ -17,25 +10,16 @@ interface Bars {
 
 export interface SongPlace {
   readonly bars: Bars
-  readonly key: Key
-  readonly chords: readonly string[]
   readonly pickup: boolean
 }
 
 interface Found extends SongPlace {
+  readonly key: Key
   readonly stretch: number
   readonly span: Bars
 }
 
-const heldOnce = (chords: readonly Chord[]): string[] =>
-  chords.map(chordSymbol).filter((symbol, i, all) => i === 0 || symbol !== all[i - 1])
-
-const placeOf = ({ bars, key, chords, pickup }: Found): SongPlace => ({
-  bars,
-  key,
-  chords,
-  pickup,
-})
+const placeOf = ({ bars, pickup }: Found): SongPlace => ({ bars, pickup })
 
 function found(piece: Piece, numerals: readonly Numeral[], minor: boolean): Found[] {
   const { stretches, pickup } = factsOf(piece)
@@ -49,7 +33,6 @@ function found(piece: Piece, numerals: readonly Numeral[], minor: boolean): Foun
             span,
             bars,
             key: stretch.key,
-            chords: heldOnce(stretch.chords.slice(span.first, span.last + 1)),
             pickup,
           }
         }),
@@ -62,7 +45,7 @@ const progressionPlaces = (
   minor: boolean,
 ): SongPlace[] => found(piece, numerals, minor).map(placeOf)
 
-export interface SongWith {
+interface SongWith {
   readonly piece: Piece
   readonly places: readonly SongPlace[]
 }
@@ -77,7 +60,7 @@ export const songsWith = (
     return places.length > 0 ? [{ piece, places }] : []
   })
 
-export interface UsedProgression {
+interface UsedProgression {
   readonly progression: Progression
   readonly key: Key
   readonly places: readonly SongPlace[]

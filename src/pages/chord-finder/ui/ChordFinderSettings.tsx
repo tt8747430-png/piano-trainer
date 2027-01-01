@@ -3,14 +3,16 @@ import { useTranslation } from 'react-i18next'
 import { selectChordFinder, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { useMidiSummary } from '@/features/playback'
 import { setChordFinder } from '@/features/preferences'
-import { Group, Row, sayUndo } from '@piano/ui'
+import { Group, Row, sayUndo, type WatchChanges } from '@piano/ui'
 
 export function ChordFinderSettings({
   canForget,
   onForget,
+  undoUntil,
 }: {
   canForget: boolean
   onForget: () => () => void
+  undoUntil: WatchChanges
 }) {
   const { t } = useTranslation(['practice', 'settings', 'common'])
   const store = useSettingsStoreApi()
@@ -61,7 +63,7 @@ export function ChordFinderSettings({
           tone="link"
           title={t('practice:chordFinder.forget')}
           reason={canForget ? undefined : t('practice:chordFinder.nothingKept')}
-          onClick={() => sayUndo(t('practice:chordFinder.forgotten'), onForget())}
+          onClick={() => sayUndo(t('practice:chordFinder.forgotten'), onForget(), undoUntil)}
         />
       </Group>
       <Group>

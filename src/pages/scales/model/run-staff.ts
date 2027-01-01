@@ -1,8 +1,8 @@
 import type { ScaleStaffSettings } from '@/entities/settings'
-import type { Hand, Midi, PlacedTone } from '@piano/music'
+import { pitchClass, type Hand, type PlacedTone } from '@piano/music'
 import type { TimedMusic, TimedNote } from '@piano/music/notation'
 
-export interface RunStaffWords {
+interface RunStaffWords {
   readonly tonic: string
   readonly leading: string
   readonly lower: string
@@ -21,15 +21,15 @@ export function runStaff(
 ): TimedMusic {
   const any = layers.tonic || layers.tetrachords
   if (!any && characteristic === undefined && !compared?.size) return music
-  const degrees = new Map<Midi, string>(placed.map((key) => [key.midi, key.tone.degree]))
-  const sevens = new Set(placed.map((key) => key.tone.pitchClass)).size === 7
+  const degrees = new Map(placed.map(({ tone }) => [tone.pitchClass, tone.degree]))
+  const sevens = degrees.size === 7
   const own = music.notes
     .map((note, index) => ({ note, index }))
     .filter(({ note }) => note.hand === hand)
     .sort((a, b) => a.note.startTick - b.note.startTick)
   const notes: TimedNote[] = [...music.notes]
   own.forEach(({ note, index }, at) => {
-    const degree = degrees.get(note.midi)
+    const degree = degrees.get(pitchClass(note.midi))
     const next = own[at + 1]?.note
     const named =
       layers.tonic && degree === '1'

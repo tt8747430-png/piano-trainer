@@ -13,6 +13,9 @@ import {
 export const progressionMode = (progression: Progression, minor: boolean): boolean =>
   progression.major === undefined ? true : progression.minor === undefined ? false : minor
 
+export const hasBothModes = ({ major, minor }: Progression): boolean =>
+  major !== undefined && minor !== undefined
+
 const lineIn = (progression: Progression, minor: boolean): string =>
   (progressionMode(progression, minor) ? progression.minor : progression.major) ?? ''
 
@@ -77,6 +80,8 @@ export const shipsWithApp = (id: string): boolean =>
 export const catalogProgression = (id: string): CatalogProgression | undefined =>
   indexed().byId.get(id)
 
+export const progressionStyles = () => groupsOf('progression-style')
+
 export const progressionsByStyle = (
   progressions: readonly Progression[],
 ): readonly {
@@ -84,13 +89,11 @@ export const progressionsByStyle = (
   readonly name: LocalText
   readonly progressions: readonly Progression[]
 }[] =>
-  groupsOf('progression-style').map(({ key: style, name }) => ({
+  progressionStyles().map(({ key: style, name }) => ({
     style,
     name,
     progressions: progressions.filter((each) => each.style === style),
   }))
-
-export const progressionStyles = () => groupsOf('progression-style')
 
 export const progressionStyleName = (style: ProgressionStyle, locale: keyof LocalText): string =>
   groupName('progression-style', style)[locale]

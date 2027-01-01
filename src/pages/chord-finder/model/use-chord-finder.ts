@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { selectChordFinder, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { useKeysDown } from '@/features/playback'
 import { rememberChords } from '@/features/preferences'
@@ -12,15 +12,13 @@ import {
   type Midi,
   type NamingLevel,
 } from '@piano/music'
-import { EMPTY_LOG, logKeys, type ChordLog } from './chord-log'
+import { EMPTY_LOG, logKeys, withEarlier, type ChordLog } from './chord-log'
 import { findChord, namesChord, readingAt, type Finding } from './finding'
-import type { ChordSource } from '../ui/FoundChordName'
 import type { ChordFinderView } from './chord-finder-view'
 
 interface ChordFinder {
   readonly keys: readonly Midi[]
   readonly tapped: ReadonlySet<Midi>
-  readonly source: ChordSource
   readonly musicKey: Key
   readonly finding: Finding
   readonly played: readonly (readonly Midi[])[]
@@ -32,7 +30,6 @@ interface ChordFinder {
   setReading(at: number): void
   tap(key: Midi): void
   recall(keys: readonly Midi[]): void
-  readonly canClear: boolean
   clear(): void
   readonly canForget: boolean
   forget(): () => void
@@ -72,7 +69,6 @@ export function useChordFinder(view: ChordFinderView): ChordFinder {
 
   const last = log.chords.at(-1) ?? []
   const keys = held.size > 0 ? last : tapped.length > 0 ? tapped : cleared ? [] : last
-  const source: ChordSource = held.size > 0 ? 'held' : tapped.length > 0 ? 'tapped' : 'last'
   const musicKey = keyFromParam(view.key)
 
   const shownKey = keyListParam(keys)
@@ -89,11 +85,17 @@ export function useChordFinder(view: ChordFinderView): ChordFinder {
     finding.kind === 'chord' ? pitchClassOf(readingAt(finding.readings, at).chord.root) : null
 
   const write = (keysParam: string) => setSearch({ keys: keysParam })
+  const holding = held.size > 0
+  const letTappedGo = useEffectEvent(() => {
+    if (tapped.length > 0) write('')
+  })
+  useEffect(() => {
+    if (holding) letTappedGo()
+  }, [holding])
 
   return {
     keys,
     tapped: new Set(tapped),
-    source,
     musicKey,
     finding,
     played: log.chords,
@@ -114,17 +116,16 @@ export function useChordFinder(view: ChordFinderView): ChordFinder {
       if (param !== downKey) setRecalled(param)
       write(param)
     },
-    canClear: tapped.length > 0,
     clear: () => {
       setCleared(true)
       write('')
     },
     canForget: log.chords.length > 0,
     forget: () => {
-      const kept = log
+      const kept = log.chords
       setLog(EMPTY_LOG)
       setHeard(downKey)
-      return () => setLog(kept)
+      return () => setLog((current) => withEarlier(current, kept))
     },
   }
 }

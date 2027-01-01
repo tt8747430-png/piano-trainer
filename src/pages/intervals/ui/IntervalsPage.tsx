@@ -12,13 +12,14 @@ import { Button, PlayButton, ScreenHeader, Sheet, Toolbar } from '@piano/ui'
 import { useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
-import { INTERVAL_PLAY_WAYS, type IntervalView } from '../model/interval-view'
+import type { IntervalView } from '../model/interval-view'
 import { IntervalSettings } from './IntervalSettings'
 import { useNoteSpelling } from '@piano/ui/lib'
 import { MusicPicker, usePlayKey } from '@piano/ui/music'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { selectIntervals, useSettings } from '@/entities/settings'
 import { keysAround, noteFromParam, noteParam } from '@piano/music'
+import { INTERVAL_WAYS } from '@/shared/lib/schedule'
 import { usePlayback, usePlayhead } from '@/shared/lib/services'
 import {
   ROW_INTERVALS,
@@ -84,6 +85,8 @@ export function IntervalsPage() {
     })
   const playShown = () => (running ? playAll() : play(chosen))
   usePlayKey(playShown)
+  const { stop } = playback
+  useEffect(() => () => stop(), [stop, view.root, view.way, speed])
   const connected = isMidiConnected(useMidiConnection().connection)
   useMidiChord((keys) => {
     const played = running ? undefined : playedInterval(keys, root)
@@ -136,10 +139,7 @@ export function IntervalsPage() {
             label={t('intervals.from')}
             value={root}
             spellings="usual"
-            onChange={(note) => {
-              if (running) playAll()
-              onChange({ root: noteParam(note) })
-            }}
+            onChange={(note) => onChange({ root: noteParam(note) })}
             trigger={
               <Button
                 label={t('intervals.fromNote', { note: fromName })}
@@ -156,7 +156,7 @@ export function IntervalsPage() {
             onPlay={playShown}
             menu={{
               label: t('intervals.playAs'),
-              actions: INTERVAL_PLAY_WAYS.map((way) => ({
+              actions: INTERVAL_WAYS.map((way) => ({
                 key: way,
                 heading: t('intervals.playAs'),
                 label: t(`intervals.way.${way}`),

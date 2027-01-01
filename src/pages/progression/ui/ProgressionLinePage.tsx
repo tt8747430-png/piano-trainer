@@ -8,7 +8,8 @@ import { ProgressionScreen } from './ProgressionScreen'
 export function ProgressionLinePage() {
   const view = useSearch({ from: '/shell/practice/progressions/line' })
   const set = useSetSearch<ProgressionsView>()
-  const named = catalogProgressionOfLine(view.p, keyFromParam(view.key).minor)
+  const listed = catalogProgressionOfLine(view.p, keyFromParam(view.key).minor)
+  const named = listed?.mode === view.mode ? listed : undefined
   return (
     <ProgressionScreen
       shown={{

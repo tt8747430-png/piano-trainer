@@ -21,7 +21,7 @@ import {
   Toolbar,
 } from '@piano/ui'
 import { useSearch } from '@tanstack/react-router'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
 import { RUN_OCTAVES, type ScaleView } from '../model/scale-view'
@@ -95,6 +95,8 @@ export function ScalesPage() {
   const playback = usePlayback<'up-down' | 'chosen'>()
   const play = () => playback.toggle('up-down', () => runSounds(run.music, scale.tempo))
   usePlayKey(play)
+  const { stop } = playback
+  useEffect(() => () => stop('up-down'), [stop, run, scale.tempo])
   const playing = playback.playing === 'up-down'
   const struck = useStruckTick(written, playing)
   const playedStep = usePlayedStep(written)
@@ -164,7 +166,7 @@ export function ScalesPage() {
               <ScaleChordGrid chords={chords} />
             </Group>
           ) : null}
-          {musicKey ? <KeyFifths value={musicKey} kind={kind} /> : null}
+          {musicKey ? <KeyFifths value={musicKey} kind={kind} onChange={choose} /> : null}
           <ScaleExercises root={tonic} kind={kind} />
         </div>
         <Toolbar at="page" label={t('practice:transport')}>

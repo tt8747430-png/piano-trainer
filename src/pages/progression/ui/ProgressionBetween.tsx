@@ -1,7 +1,6 @@
 import type { ShownKeys } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
-import { PASSING_CATEGORIES, passingChords, type Chord, type Key } from '@piano/music'
-import { changesOf } from '../model/between'
+import { PASSING_CATEGORIES, chordSymbol, passingChords, type Chord, type Key } from '@piano/music'
 import { Group } from '@piano/ui'
 import { SuggestionCard } from './SuggestionCard'
 
@@ -15,9 +14,12 @@ export function ProgressionBetween({
   onShow: (shown: ShownKeys) => void
 }) {
   const { t } = useTranslation('practice')
-  const [at] = changesOf(chords)
-  const from = at === undefined ? undefined : chords[at]
-  const to = at === undefined ? undefined : chords[at + 1]
+  const changed = chords.findIndex((chord, at) => {
+    const next = chords[at + 1]
+    return next !== undefined && chordSymbol(next) !== chordSymbol(chord)
+  })
+  const from = chords[changed]
+  const to = chords[changed + 1]
   const ways = from && to ? passingChords(from, to, musicKey) : []
   const found = ways.length > 0
   return (

@@ -8,7 +8,7 @@ const SHELF_ICON: Readonly<Record<NonNullable<Group['icon']>, LucideIcon>> = {
   book: BookOpen,
 }
 
-function painted(group: Group): Paint {
+export function groupPaint(group: Group): Paint {
   if (!group.paint) throw new Error(`The exercise group or shelf "${group.key}" has no paint`)
   return group.paint
 }
@@ -17,9 +17,7 @@ export function shelfTile(shelf: Group): Tile {
   if (!shelf.icon) throw new Error(`The exercise shelf "${shelf.key}" has no icon`)
   return {
     icon: SHELF_ICON[shelf.icon],
-    paint: painted(shelf),
+    paint: groupPaint(shelf),
     ...(shelf.picture ? { picture: PAGE_PICTURES[shelf.picture] } : {}),
   }
 }
-
-export const groupPaint = (group: Group): Paint => painted(group)

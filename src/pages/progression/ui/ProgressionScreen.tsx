@@ -24,6 +24,7 @@ import { useTranslation } from 'react-i18next'
 import {
   type Progression,
   type ProgressionEditing,
+  hasBothModes,
   progressionStyleName,
   useProgressionEditing,
 } from '@/entities/progression-library'
@@ -204,6 +205,7 @@ export function ProgressionScreen({
               <MusicPicker
                 picks="key"
                 value={key}
+                oneMode={!typed && listed !== undefined && !hasBothModes(listed)}
                 onChange={(next) => change({ key: keyParam(next) })}
                 className="self-start"
               />
@@ -251,6 +253,7 @@ export function ProgressionScreen({
           <div className="flex min-w-0 flex-col gap-4 lg:gap-6">
             <ProgressionPractice musicKey={key} inPlayer={playerSearch(view, settings)} />
             <ProgressionBetween
+              key={context}
               chords={row.map(({ chord }) => chord)}
               musicKey={rowKey}
               onShow={setKeys}

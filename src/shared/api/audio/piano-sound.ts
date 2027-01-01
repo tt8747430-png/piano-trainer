@@ -2,7 +2,7 @@ import { PIANO_SAMPLES_CACHE, SAMPLE_MANIFEST, SAMPLE_SETS, SAMPLES_BASE } from 
 import { fetchParsed, type FetchJson } from './sample-loader'
 import { parseManifest } from './sample-manifest'
 
-export type PianoSoundState =
+type PianoSoundState =
   | { readonly state: 'reading' }
   | { readonly state: 'none' }
   | {

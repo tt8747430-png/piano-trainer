@@ -12,6 +12,7 @@ export {
   catalogProgressionItems,
   catalogProgressionOfLine,
   progressionLine,
+  hasBothModes,
   progressionMode,
   progressionNumerals,
   progressionParam,

@@ -2,7 +2,7 @@ import { keyScale, midi, placeScaleChords, type Key, type Midi } from '@piano/mu
 
 const LOW_OCTAVE = 12
 
-export interface WalkChord {
+interface WalkChord {
   readonly symbol: string
   readonly numeral: string
   readonly keys: readonly Midi[]
