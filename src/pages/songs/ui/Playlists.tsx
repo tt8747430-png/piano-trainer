@@ -15,7 +15,7 @@ import { useHoldsLine, type PlaylistHolds } from '@/widgets/collection'
 import { TILE_COLUMNS } from '../model/playlist-tiles'
 import type { LibraryView } from '../model/library-view'
 
-type Look = 'rows' | 'grid'
+export type PlaylistLook = 'rows' | 'grid'
 
 interface OwnPlaylist {
   playlist: ShelvedPlaylist
@@ -54,7 +54,7 @@ function OrderedPlaylist(own: OwnPlaylist) {
   )
 }
 
-function PlaylistLink({ look, ...own }: OwnPlaylist & { look: Look }) {
+function PlaylistLink({ look, ...own }: OwnPlaylist & { look: PlaylistLook }) {
   return (
     <li className="min-w-0">
       <Row
@@ -74,7 +74,7 @@ export function Playlists({
   shown,
 }: {
   playlists: LibraryView['playlists']
-  look: Look
+  look: PlaylistLook
   ordered?: readonly string[] | undefined
   shown?: number | undefined
 }) {

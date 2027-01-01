@@ -17,16 +17,14 @@ import { tilesInARow } from '../model/playlist-tiles'
 import { NO_FILTER } from '../model/songs-filter'
 import type { LibraryView } from '../model/library-view'
 import { useLibraryView } from '../model/use-library-view'
-import { Playlists } from './Playlists'
+import { Playlists, type PlaylistLook } from './Playlists'
 
 const OWN_ORDER = { sort: 'played', direction: 'descending' } as const
-
-type Look = 'rows' | 'grid'
 
 const ROWS = 2
 const ALWAYS_SHOWN = ['favourites', 'groups'].length
 
-function PlaylistOrder({ playlists, look }: { playlists: LibraryView['playlists']; look: Look }) {
+function PlaylistOrder({ playlists, look }: { playlists: LibraryView['playlists']; look: PlaylistLook }) {
   const nameOf = usePlaylistName()
   const views = new Map(playlists.map((each) => [each.playlist.id, each]))
   const list = useSortableList({
@@ -55,7 +53,7 @@ function PlaylistOrder({ playlists, look }: { playlists: LibraryView['playlists'
   )
 }
 
-export function PlaylistShelf({ look }: { look: Look }) {
+export function PlaylistShelf({ look }: { look: PlaylistLook }) {
   const { t } = useTranslation(['songs', 'common'])
   const { playlists } = useLibraryView(null, NO_FILTER, { order: OWN_ORDER }).view
   const [ordering, setOrdering] = useState(false)
