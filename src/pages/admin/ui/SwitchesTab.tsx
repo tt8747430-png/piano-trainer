@@ -1,8 +1,13 @@
-import type { Group as AdminGroup } from '@/shared/api/admin'
 import { Plus, Flag } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { FeatureSwitch, Group as LearnerGroup, SwitchState } from '@/shared/api/admin'
+import {
+  KEY_TAKEN,
+  type FeatureSwitch,
+  type Group as LearnerGroup,
+  type SwitchState,
+} from '@/shared/api/admin'
+import type { NetFailure } from '@/shared/api/network'
 import { useAdmin } from '@/shared/lib/admin'
 import {
   Group,
@@ -15,24 +20,31 @@ import {
   Dialog,
 } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
+import { keyFor, keyProblem, type KeyProblem } from '../model/switch-key'
 import { useChangeProblem } from '../model/use-change-problem'
+import { useSwitchEdits } from '../model/use-switch-edits'
 import { createVisitMemory, useLoaded } from '@/shared/lib'
 import { FailureLine, LoadedState } from './LoadedState'
 
 const VISITS = createVisitMemory<{
   switches: readonly FeatureSwitch[]
-  groups: readonly AdminGroup[]
+  groups: readonly LearnerGroup[]
 }>()
 
 const STATES = ['everyone', 'nobody', 'groups'] as const satisfies readonly SwitchState[]
-const KEY = /^[a-z][a-z0-9-]{1,40}$/
+const NO_SWITCHES: readonly FeatureSwitch[] = []
 
-const slug = (words: string) =>
-  words
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 41)
+const KEY_WORDS = {
+  empty: 'switches.noKey',
+  invalid: 'switches.invalidKey',
+  taken: 'switches.takenKey',
+} as const satisfies Record<KeyProblem, string>
+
+const NOT_CREATED = {
+  offline: 'switches.createOffline',
+  refused: 'switches.createFailed',
+  failed: 'switches.createFailed',
+} as const satisfies Record<NetFailure, string>
 
 const FEATURE = 'flex flex-col gap-3 px-4 py-3'
 const FEATURE_NAMES = 'flex min-w-0 flex-col gap-1 leading-tight'
@@ -68,27 +80,38 @@ export function SwitchesTab() {
   }, [admin])
   const { loaded, reload } = useLoaded(load, { memory: VISITS, source: admin })
   const { problem, after } = useChangeProblem(reload)
-  const save = (feature: FeatureSwitch) => void admin.saveSwitch(feature).then(after)
+  const { switches, save } = useSwitchEdits(
+    loaded.kind === 'ready' ? loaded.value.switches : NO_SWITCHES,
+    after,
+  )
   const [naming, setNaming] = useState<string | null>(null)
   const [typedKey, setTypedKey] = useState<string | null>(null)
   const label = (naming ?? '').trim()
-  const key = typedKey ?? slug(label)
+  const key = typedKey ?? keyFor(label)
+  const wrongKey = keyProblem(
+    key,
+    switches.map((each) => each.key),
+  )
+  const [busy, setBusy] = useState(false)
+  const [failure, setFailure] = useState<KeyProblem | NetFailure | null>(null)
   const open = () => {
     setNaming('')
     setTypedKey(null)
+    setFailure(null)
   }
-  const create = () => {
-    if (!label || !KEY.test(key)) return
-    void admin.saveSwitch({ key, label, state: 'nobody', groups: [] }).then((result) => {
-      if (result.ok) setNaming(null)
-      after(result)
-    })
+  const create = async () => {
+    setBusy(true)
+    const result = await admin.createSwitch(key, label)
+    setBusy(false)
+    if (result.ok) setNaming(null)
+    else setFailure(result.code === KEY_TAKEN ? 'taken' : result.reason)
+    reload()
   }
   return (
     <SettingsScreen
       title={t('sections.flags')}
       actions={
-        loaded.kind === 'ready' && loaded.value.switches.length > 0 ? (
+        switches.length > 0 ? (
           <ActionMenu
             label={t('switches.new')}
             icon={Plus}
@@ -100,7 +123,7 @@ export function SwitchesTab() {
     >
       {problem ? <FailureLine reason={problem} /> : null}
       <LoadedState loaded={loaded} reload={reload} skeleton={<SwitchesSkeleton />}>
-        {({ switches, groups }) =>
+        {({ groups }) =>
           switches.length === 0 ? (
             <StatusMessage
               icon={Flag}
@@ -145,8 +168,10 @@ export function SwitchesTab() {
         title={t('switches.new')}
         submit={{
           label: t('switches.create'),
-          onSubmit: create,
-          reason: (naming ?? '').trim() === '' ? t('common:notYet.name') : undefined,
+          onSubmit: () => void create(),
+          reason: !label ? t('common:notYet.name') : wrongKey ? t(KEY_WORDS[wrongKey]) : undefined,
+          busy,
+          error: failure ? t({ ...KEY_WORDS, ...NOT_CREATED }[failure]) : undefined,
         }}
       >
         <Field
@@ -154,15 +179,21 @@ export function SwitchesTab() {
           label={t('switches.turnsOn')}
           value={naming ?? ''}
           maxLength={120}
-          onChange={setNaming}
+          onChange={(words) => {
+            setNaming(words)
+            setFailure(null)
+          }}
         />
         <Field
           label={t('switches.key')}
           value={key}
           autoCapitalize="none"
           spellCheck={false}
-          problem={key !== '' && !KEY.test(key) ? t('switches.invalidKey') : undefined}
-          onChange={setTypedKey}
+          problem={wrongKey && wrongKey !== 'empty' ? t(KEY_WORDS[wrongKey]) : undefined}
+          onChange={(typed) => {
+            setTypedKey(typed)
+            setFailure(null)
+          }}
         />
       </Dialog>
     </SettingsScreen>

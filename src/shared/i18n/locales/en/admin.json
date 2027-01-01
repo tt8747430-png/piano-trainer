@@ -76,7 +76,11 @@
     "turnsOn": "What it turns on",
     "create": "Create",
     "noGroups": "No groups yet. Create one in Groups.",
-    "invalidKey": "Use lowercase letters, digits and hyphens, starting with a letter."
+    "invalidKey": "Use lowercase letters, digits and hyphens, starting with a letter.",
+    "noKey": "Enter a key.",
+    "takenKey": "Another flag already has this key.",
+    "createOffline": "You’re offline. The flag was not created.",
+    "createFailed": "The flag was not created. Try again."
   },
   "reports": {
     "none": "No open reports",
@@ -207,6 +211,7 @@
     "insert": "Insert",
     "insertMark": "Insert placeholder {{n}}",
     "marksRefused": "Use the placeholders {{marks}}, each once. Not saved.",
+    "correctFirst": "Correct the translation marked in red first.",
     "noneUntranslated": "Nothing here: every text is translated.",
     "noneFuzzy": "Nothing here: no translation needs a review.",
     "sourceBroken": "The English has a problem on line {{line}}. Fix it first.",

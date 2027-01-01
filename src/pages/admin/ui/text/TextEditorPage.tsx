@@ -30,6 +30,7 @@ import {
   Button,
   StatusDot,
 } from '@piano/ui'
+import { refusedStill } from '../../model/translation-rows'
 import { editorLink } from '../editor-link'
 import { NotSetUp } from '../NotSetUp'
 import type { LineGoal } from './SourceEditor'
@@ -56,12 +57,15 @@ const KNOWN_PROBLEMS = [
 
 function useProblemWords() {
   const { t } = useTranslation('admin')
-  return ({ id, message }: SourceProblem): string => {
-    const known = KNOWN_PROBLEMS.find((each) => each === id)
-    if (!known) return message
-    const name = /'([^']+)'/.exec(message)?.[1] ?? ''
-    return t(`texts.problems.${known}`, { name })
-  }
+  return useCallback(
+    ({ id, message }: SourceProblem): string => {
+      const known = KNOWN_PROBLEMS.find((each) => each === id)
+      if (!known) return message
+      const name = /'([^']+)'/.exec(message)?.[1] ?? ''
+      return t(`texts.problems.${known}`, { name })
+    },
+    [t],
+  )
 }
 
 function useSaid() {
@@ -177,9 +181,13 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
   const { t } = useTranslation('admin')
   const wide = useMediaQuery(LAPTOP)
   const editor = useTextEditor(kind, id)
+  const [refused, setRefused] = useState<ReadonlyMap<string, string>>(() => new Map())
+  const catalogs = editor.catalogs.ok ? editor.catalogs.value : editor.kept.catalogs
+  const refusedLeft = refusedStill(refused, catalogs.ru)
+  const unsaved = editor.dirty || refusedLeft
   useBlocker({
-    disabled: !editor.dirty,
-    enableBeforeUnload: editor.dirty,
+    disabled: !unsaved,
+    enableBeforeUnload: unsaved,
     shouldBlockFn: async ({ current, next }) => {
       if (current.pathname === next.pathname) return false
       const leaves = await confirm({
@@ -207,21 +215,14 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
     })
     if (yes) void publish()
   }
-  const [revision, setRevision] = useState(0)
-  const [refused, setRefused] = useState<ReadonlySet<string>>(() => new Set())
-  const markRefused = useCallback(
-    (hash: string, bad: boolean) =>
-      setRefused((was) => {
-        if (was.has(hash) === bad) return was
-        const next = new Set(was)
-        if (bad) next.add(hash)
-        else next.delete(hash)
-        return next
-      }),
-    [],
-  )
+  const refuse = (hash: string, text: string | null) =>
+    setRefused((was) => {
+      const next = new Map(was)
+      if (text === null) next.delete(hash)
+      else next.set(hash, text)
+      return next
+    })
   const source = useDeferredValue(editor.source)
-  const catalogs = editor.catalogs.ok ? editor.catalogs.value : editor.kept.catalogs
   const compiled = useMemo(() => compiledText(kind, source, catalogs), [kind, source, catalogs])
   const problems = useMemo(() => {
     const marked = sourceProblems(source)
@@ -234,7 +235,7 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
   const importPo = async (picked: File) => {
     const outcome = editor.importPo('ru', await picked.text())
     if (outcome.kind !== 'done') return say(t('texts.importFailed'))
-    setRevision((n) => n + 1)
+    setRefused(new Map())
     say(t('texts.imported', { count: outcome.value }))
   }
   const file = useFileChooser({
@@ -298,7 +299,8 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
   }
   const left = editor.catalogs.ok ? catalogCounts(editor.catalogs.value.ru) : null
   const stayEnglish = left ? left.untranslated + left.fuzzy : 0
-  const blocked = busy || problems.length > 0 || refused.size > 0
+  const blocked = busy || problems.length > 0
+  const correctFirst = refusedLeft ? t('texts.correctFirst') : undefined
 
   const languages = (
     <Choice
@@ -331,7 +333,7 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
     language === 'en' ? (
       <SourcePane editor={editor} problems={problems} />
     ) : (
-      <TranslationPane editor={editor} phone={!wide} revision={revision} onRefused={markRefused} />
+      <TranslationPane editor={editor} phone={!wide} refused={refused} onRefused={refuse} />
     )
 
   return (
@@ -345,8 +347,8 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
             {wide ? <div className="w-60">{languages}</div> : null}
             <Button
               tone="outline"
-              disabled={blocked && editor.dirty}
-              reason={editor.dirty ? undefined : t('texts.nothingToSave')}
+              disabled={blocked && editor.dirty && !refusedLeft}
+              reason={correctFirst ?? (editor.dirty ? undefined : t('texts.nothingToSave'))}
               onClick={() => void save()}
               icon={Save}
               label={t('texts.save')}
@@ -365,7 +367,12 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
                 },
               ]}
             />
-            <Button tone="primary" disabled={blocked} onClick={() => void askToPublish()}>
+            <Button
+              tone="primary"
+              disabled={blocked && !refusedLeft}
+              reason={correctFirst}
+              onClick={() => void askToPublish()}
+            >
               {t('texts.publish')}
             </Button>
           </>
@@ -375,7 +382,7 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
         {wide ? null : <h2 className="section-title">{title}</h2>}
         <span className="text-sm text-muted-foreground lg:-mt-1">
           {t(`drafts.kinds.${kind}`)} ·{' '}
-          {busy ? t('texts.saving') : editor.dirty ? t('texts.notSaved') : t('texts.savedState')}
+          {busy ? t('texts.saving') : unsaved ? t('texts.notSaved') : t('texts.savedState')}
         </span>
         {wide ? null : (
           <>

@@ -1,4 +1,5 @@
 import { isRecord } from '@/shared/lib'
+import { FEEDBACK_PREFIX } from '@/shared/lib/error-reports/feedback'
 import type { AccountRole } from '../auth'
 import { type NetOptions, serverError } from '../network'
 import { requestsTo, answered, accepted, signedInId, type Json, type Backend } from '../supabase'
@@ -98,6 +99,13 @@ export function createSupabaseAdmin(backend: Backend, options?: NetOptions): Adm
           groups: row.groups,
         }))
       }),
+    createSwitch: (key, label) =>
+      ask(async (client) => {
+        accepted(
+          await client.from('feature_switches').insert({ key, label, state: 'nobody', groups: [] }),
+        )
+        await note('save-switch', key, { state: 'nobody' })
+      }),
     saveSwitch: ({ key, label, state, groups }) =>
       ask(async (client) => {
         accepted(
@@ -191,11 +199,23 @@ export function createSupabaseAdmin(backend: Backend, options?: NetOptions): Adm
           await client
             .from('error_reports')
             .select('at, message, stack, path, build')
+            .not('message', 'like', `${FEEDBACK_PREFIX}%`)
             .order('at', { ascending: false })
             .limit(100),
         )
         return data
       }),
+    feedback: () =>
+      ask(async (client) =>
+        answered(
+          await client
+            .from('error_reports')
+            .select('at, message, stack, path, build')
+            .like('message', `${FEEDBACK_PREFIX}%`)
+            .order('at', { ascending: false })
+            .limit(100),
+        ),
+      ),
   }
 }
 

@@ -2,24 +2,22 @@ import { Check } from 'lucide-react'
 import { useLocale } from '@piano/ui/lib'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { ErrorEntry } from '@/shared/api/admin'
 import { useAdmin } from '@/shared/lib/admin'
-import { groupErrors, splitReports } from '../model/group-errors'
+import { groupErrors } from '../model/group-errors'
 import { createVisitMemory, useLoaded } from '@/shared/lib'
 import { LoadedState } from './LoadedState'
 import { daySaid, useNow } from '@/shared/lib'
 import { Group, StatusMessage } from '@piano/ui'
 
-const VISITS = createVisitMemory<ReturnType<typeof splitReports>['errors']>()
+const VISITS = createVisitMemory<readonly ErrorEntry[]>()
 
 export function ErrorsTab() {
   const { t } = useTranslation('admin')
   const locale = useLocale()
   const now = useNow()
   const admin = useAdmin()
-  const load = useCallback(async () => {
-    const result = await admin.errors()
-    return result.ok ? { ok: true as const, value: splitReports(result.value).errors } : result
-  }, [admin])
+  const load = useCallback(() => admin.errors(), [admin])
   const { loaded, reload } = useLoaded(load, { memory: VISITS, source: admin })
   return (
     <LoadedState loaded={loaded} reload={reload}>

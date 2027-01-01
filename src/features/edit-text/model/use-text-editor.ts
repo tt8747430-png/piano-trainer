@@ -19,6 +19,7 @@ import {
 import { useContentEditing } from '@/shared/lib/content-editing'
 import { useContentSources } from '@/shared/lib/content-sources'
 import { compileText, decompileText } from './text-kinds'
+import { workAfterSave, type Work } from './text-work'
 
 type TextLoad =
   | { readonly state: 'loading' }
@@ -29,12 +30,6 @@ interface Kept {
   readonly source: string
   readonly rev: number | null
   readonly catalogs: Catalogs
-}
-
-interface Work {
-  readonly source: string
-  readonly catalogs: Catalogs
-  readonly alignedTo: string
 }
 
 export type Outcome<T> =
@@ -158,9 +153,9 @@ export function useTextEditor(kind: TextKind, id: string) {
       ...remembered,
     ])
     setKept({ source: work.source, rev: saved.value, catalogs })
-    setWork({ source: work.source, catalogs, alignedTo: work.source })
+    setWork((now) => workAfterSave(now, work, catalogs))
     return { kind: 'done', value: fuzzyCounts(kept.catalogs, catalogs) }
-  }, [aligned, sources, kind, id, work.source, kept])
+  }, [aligned, sources, kind, id, work, kept])
 
   const publish = useCallback(async (): Promise<Outcome<string>> => {
     const catalogs = aligned.ok ? aligned.value : kept.catalogs

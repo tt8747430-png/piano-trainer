@@ -3,23 +3,22 @@ import { useTranslation } from 'react-i18next'
 import type { TextEditor } from '@/features/edit-text'
 import { catalogCounts, extractSegments } from '@/shared/lib/content-source'
 import { Choice, Group, StatusMessage } from '@piano/ui'
+import { translationRows, type TranslationFilter } from '../../model/translation-rows'
 import { TranslationRow } from './TranslationRow'
-
-type Filter = 'all' | 'untranslated' | 'fuzzy'
 
 export function TranslationPane({
   editor,
   phone,
-  revision,
+  refused,
   onRefused,
 }: {
   editor: TextEditor
   phone: boolean
-  revision: number
-  onRefused: (hash: string, refused: boolean) => void
+  refused: ReadonlyMap<string, string>
+  onRefused: (hash: string, text: string | null) => void
 }) {
   const { t } = useTranslation('admin')
-  const [filter, setFilter] = useState<Filter>('all')
+  const [filter, setFilter] = useState<TranslationFilter>('all')
   const [open, setOpen] = useState<string | null>(null)
   const segments = useMemo(() => extractSegments(editor.source), [editor.source])
   const { catalogs } = editor
@@ -27,22 +26,21 @@ export function TranslationPane({
     return <StatusMessage look="line" title={t('texts.sourceBrokenAnywhere')} />
   const catalog = catalogs.value.ru
   const counts = catalogCounts(catalog)
-  const seen = new Set<string>()
-  const rows = segments.value.flatMap((segment) => {
-    const entry = catalog[segment.hash]
-    if (!entry || seen.has(segment.hash)) return []
-    seen.add(segment.hash)
-    return filter === 'all' || entry.state === filter ? [{ segment, entry }] : []
-  })
+  const all = translationRows(segments.value, catalog, { filter: 'all', open, refused })
+  const rows = translationRows(segments.value, catalog, { filter, open, refused })
+  const choose = (next: TranslationFilter) => {
+    setOpen(null)
+    setFilter(next)
+  }
   return (
     <div className="flex flex-col gap-3">
       <Choice
         look="chips"
         label={t('texts.filters')}
         value={filter}
-        onChange={setFilter}
+        onChange={choose}
         options={[
-          { value: 'all', label: t('texts.all'), count: seen.size },
+          { value: 'all', label: t('texts.all'), count: all.length },
           { value: 'untranslated', label: t('texts.untranslated'), count: counts.untranslated },
           { value: 'fuzzy', label: t('texts.fuzzy'), count: counts.fuzzy },
         ]}
@@ -52,19 +50,20 @@ export function TranslationPane({
           {filter === 'fuzzy' ? t('texts.noneFuzzy') : t('texts.noneUntranslated')}
         </p>
       ) : (
-        <Group key={revision}>
+        <Group>
           {rows.map(({ segment, entry }) => (
             <TranslationRow
               key={segment.hash}
               segment={segment}
               entry={entry}
+              text={refused.get(segment.hash) ?? entry.tgt}
               memory={editor.memory}
               open={open === segment.hash}
               phone={phone}
               onOpen={() => setOpen(segment.hash)}
               onCommit={(tgt) => editor.translate('ru', segment.hash, tgt)}
               onKeep={() => editor.keep('ru', segment.hash)}
-              onRefused={(refused) => onRefused(segment.hash, refused)}
+              onRefused={(text) => onRefused(segment.hash, text)}
             />
           ))}
         </Group>

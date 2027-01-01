@@ -16,6 +16,8 @@ export interface Group {
   readonly members: readonly string[]
 }
 
+export const KEY_TAKEN = '23505'
+
 export type SwitchState = 'everyone' | 'nobody' | 'groups'
 
 export interface FeatureSwitch {
@@ -62,6 +64,7 @@ export interface AdminPort {
   deleteGroup(id: string): Promise<NetResult<void>>
   setMember(groupId: string, userId: string, member: boolean): Promise<NetResult<void>>
   switches(): Promise<NetResult<readonly FeatureSwitch[]>>
+  createSwitch(key: string, label: string): Promise<NetResult<void>>
   saveSwitch(feature: FeatureSwitch): Promise<NetResult<void>>
   reports(): Promise<NetResult<readonly Report[]>>
   hide(itemId: string, hidden: boolean): Promise<NetResult<void>>
@@ -69,6 +72,7 @@ export interface AdminPort {
   dismiss(itemId: string, reporterId: string): Promise<NetResult<void>>
   activity(): Promise<NetResult<readonly LogEntry[]>>
   errors(): Promise<NetResult<readonly ErrorEntry[]>>
+  feedback(): Promise<NetResult<readonly ErrorEntry[]>>
 }
 
 export interface FeaturesPort {

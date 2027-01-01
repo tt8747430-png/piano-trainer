@@ -4,7 +4,6 @@ import { useAdmin } from '@/shared/lib/admin'
 import { catalogCounts } from '@/shared/lib/content-source'
 import { useContentEditing } from '@/shared/lib/content-editing'
 import { useContentSources } from '@/shared/lib/content-sources'
-import { splitReports } from './group-errors'
 import { overviewOf, type Overview } from './overview'
 import { createVisitMemory, useLoaded } from '@/shared/lib'
 
@@ -31,7 +30,7 @@ export function useOverview() {
       value: overviewOf(
         {
           accounts: accounts.value,
-          errors: splitReports(errors.value).errors,
+          errors: errors.value,
           reports: reports.value,
           drafts: drafts.value,
           texts: texts.ok

@@ -33,21 +33,18 @@ export function overviewOf(
     texts: readonly Pick<Counts, 'untranslated' | 'fuzzy'>[]
   },
   now: Date,
-  page = 50,
 ): Overview {
   const since = now.getTime() - WEEK
   const inWeek = (at: string | null) => at !== null && Date.parse(at) >= since
   const inWeekBefore = (at: string) => Date.parse(at) >= since - WEEK && Date.parse(at) < since
-  const full = accounts.length >= page
   const active = accounts.filter((each) => inWeek(each.lastSignInAt)).length
   const weekErrors = errors.filter((each) => inWeek(each.at))
   return {
-    accounts: full ? `${page}+` : String(accounts.length),
+    accounts: String(accounts.length),
     newThisWeek: accounts.filter((each) => inWeek(each.joinedAt)).length,
     newLastWeek: accounts.filter((each) => inWeekBefore(each.joinedAt)).length,
     activeThisWeek: active,
-    activeShare:
-      full || accounts.length === 0 ? null : Math.round((active / accounts.length) * 100),
+    activeShare: accounts.length === 0 ? null : Math.round((active / accounts.length) * 100),
     reports: reports.length,
     oldestReportAt: reports.reduce<string | null>(
       (oldest, each) => (oldest === null || each.reportedAt < oldest ? each.reportedAt : oldest),

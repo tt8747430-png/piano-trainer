@@ -1,5 +1,5 @@
 import { Button, Field, Group, Row } from '@piano/ui'
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   fitsPlaceholders,
@@ -46,6 +46,7 @@ function useContextName() {
 export function TranslationRow({
   segment,
   entry,
+  text,
   memory,
   open,
   phone,
@@ -56,27 +57,23 @@ export function TranslationRow({
 }: {
   segment: ShownSegment
   entry: CatalogEntry
+  text: string
   memory: readonly Remembered[]
   open: boolean
   phone: boolean
   onOpen: () => void
   onCommit: (tgt: string) => void
   onKeep: () => void
-  onRefused: (refused: boolean) => void
+  onRefused: (text: string | null) => void
 }) {
   const { t } = useTranslation('admin')
   const contextName = useContextName()
   const locale = useLocale()
   const field = useRef<HTMLInputElement | HTMLTextAreaElement>(null)
-  const [text, setText] = useState(entry.tgt)
   const [caret, setCaret] = useState<{ from: number; to: number } | null>(null)
   const fits = fitsPlaceholders(segment.src, text)
   const marks = placeholdersOf(segment.src, segment.shown)
   const suggestions = open ? memoryFor(segment.src, memory) : []
-
-  const refusedNow = useEffectEvent((refused: boolean) => onRefused(refused))
-  useEffect(() => refusedNow(!fits), [fits])
-  useEffect(() => () => refusedNow(false), [])
 
   useLayoutEffect(() => {
     const element = field.current
@@ -86,8 +83,9 @@ export function TranslationRow({
   }, [caret])
 
   const put = (next: string) => {
-    setText(next)
-    if (fitsPlaceholders(segment.src, next)) onCommit(next)
+    const taken = fitsPlaceholders(segment.src, next)
+    onRefused(taken ? null : next)
+    if (taken) onCommit(next)
   }
   const { state } = entry
   const stateName =

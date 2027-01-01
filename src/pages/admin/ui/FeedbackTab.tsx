@@ -2,14 +2,14 @@ import { useLocale } from '@piano/ui/lib'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAdmin } from '@/shared/lib/admin'
-import { splitReports } from '../model/group-errors'
+import { feedbackOf } from '../model/group-errors'
 import { createVisitMemory, useLoaded } from '@/shared/lib'
 import { ADMIN_PICTURES } from '@/widgets/settings-screen'
 import { LoadedState } from './LoadedState'
 import { daySaid, useNow } from '@/shared/lib'
 import { Group, StatusMessage } from '@piano/ui'
 
-const VISITS = createVisitMemory<ReturnType<typeof splitReports>['feedback']>()
+const VISITS = createVisitMemory<ReturnType<typeof feedbackOf>>()
 
 export function FeedbackTab() {
   const { t } = useTranslation('admin')
@@ -17,8 +17,8 @@ export function FeedbackTab() {
   const now = useNow()
   const admin = useAdmin()
   const load = useCallback(async () => {
-    const result = await admin.errors()
-    return result.ok ? { ok: true as const, value: splitReports(result.value).feedback } : result
+    const result = await admin.feedback()
+    return result.ok ? { ok: true as const, value: feedbackOf(result.value) } : result
   }, [admin])
   const { loaded, reload } = useLoaded(load, { memory: VISITS, source: admin })
   return (
