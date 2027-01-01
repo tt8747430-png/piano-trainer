@@ -77,13 +77,19 @@ export function useTextEditor(kind: TextKind, id: string) {
       const remembered = await sources.memory('ru')
       if (current && remembered.ok) setMemory(remembered.value)
       if (found.value) return opened(found.value)
-      const published = await editing.published(kind, id)
+      const draft = await editing.draft(kind, id)
+      const body =
+        draft.ok && draft.value
+          ? ({ ok: true, value: draft.value.body } as const)
+          : draft.ok
+            ? await editing.published(kind, id)
+            : draft
       if (!current) return
-      if (!published.ok) {
-        setLoad({ state: 'failed', reason: published.reason })
+      if (!body.ok) {
+        setLoad({ state: 'failed', reason: body.reason })
         return
       }
-      const written = decompileText(kind, id, published.value)
+      const written = decompileText(kind, id, body.value)
       if (!written.ok) {
         setLoad({ state: 'failed', reason: 'failed', code: 'unreadable' })
         return

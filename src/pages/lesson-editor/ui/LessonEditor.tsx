@@ -2,7 +2,7 @@ import type { WayBack } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
 import type { EditAction } from '@piano/ui'
 import { useNavigate } from '@tanstack/react-router'
-import { useRef, useState, type ReactElement } from 'react'
+import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Lesson, LessonEditing } from '@/entities/lesson'
 import { useLessonDraft } from '@/features/edit-score'
@@ -18,15 +18,18 @@ type LessonSource =
 interface EditorProps {
   lesson: Lesson
   back: WayBack
-  toLesson: ReactElement
   edit?: EditAction | undefined
 }
 
-export function LessonEditor({ source, ...props }: EditorProps & { source: LessonSource }) {
+export function LessonEditor({
+  source,
+  toLesson,
+  ...props
+}: EditorProps & { source: LessonSource; toLesson: ReactElement }) {
   return source.kind === 'personal' ? (
     <PersonalLessonEditor {...props} editing={source.editing} />
   ) : (
-    <DraftLessonEditor {...props} id={source.id} course={source.course} />
+    <DraftLessonEditor {...props} toLesson={toLesson} id={source.id} course={source.course} />
   )
 }
 
@@ -62,6 +65,7 @@ function DraftLessonEditor({
   course,
 }: EditorProps & {
   id: string
+  toLesson: ReactElement
   course: string | undefined
 }) {
   const { t } = useTranslation('learn')
@@ -76,13 +80,7 @@ function DraftLessonEditor({
         search: { n, ...(course ? { course } : {}) },
       }),
     )
-  const written = useRef<{ opened: number; lesson: Lesson } | null>(null)
-  const save = (next: Lesson) => {
-    written.current = { opened: draft.opened, lesson: next }
-    draft.save(next)
-  }
-  const opened = draft.load.state === 'ready' ? draft.load.value : lesson
-  const title = localText(opened.title, locale)
+  const title = localText((draft.value ?? lesson).title, locale)
   return (
     <DraftScreen
       draft={draft}
@@ -94,14 +92,11 @@ function DraftLessonEditor({
       unreadable={t('edit.unreadable')}
       layout="page"
     >
-      {(initial) => {
-        const last = written.current?.opened === draft.opened ? written.current.lesson : initial
-        return (
-          <OpenScore value={openScore}>
-            <LessonTextEditor key={locale} locale={locale} initial={last} onChange={save} />
-          </OpenScore>
-        )
-      }}
+      {(initial) => (
+        <OpenScore value={openScore}>
+          <LessonTextEditor key={locale} locale={locale} initial={initial} onChange={draft.save} />
+        </OpenScore>
+      )}
     </DraftScreen>
   )
 }

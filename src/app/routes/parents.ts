@@ -52,19 +52,30 @@ const toSongs: Parent = () => up({ to: '/songs' })
 const toLearn: Parent = () => up({ to: '/' })
 const toLesson: Parent = (from) => {
   const course = text(from.search.course)
+  if (!from.context.lessons.item(param(from, 'lessonId')))
+    return course
+      ? up({ to: '/courses/$courseId/edit', params: { courseId: course } })
+      : up({ to: '/' })
   return up({
     to: '/lessons/$lessonId',
     params: { lessonId: param(from, 'lessonId') },
     search: course ? { course } : {},
   })
 }
-const toCourse: Parent = (from) =>
-  up({ to: '/courses/$courseId', params: { courseId: param(from, 'courseId') } })
-const toCourseLesson: Parent = (from) =>
-  up({
-    to: '/courses/$courseId/$lessonId',
-    params: { courseId: param(from, 'courseId'), lessonId: param(from, 'lessonId') },
-  })
+const toCourse: Parent = (from) => {
+  const courseId = param(from, 'courseId')
+  return from.context.courses.item(courseId)
+    ? up({ to: '/courses/$courseId', params: { courseId } })
+    : up({ to: '/courses' })
+}
+const toCourseLesson: Parent = async (from) => {
+  const courseId = param(from, 'courseId')
+  const lessonId = param(from, 'lessonId')
+  const { courseLesson } = await import('./learn-screens')
+  return courseLesson(courseId, lessonId)
+    ? up({ to: '/courses/$courseId/$lessonId', params: { courseId, lessonId } })
+    : up({ to: '/courses/$courseId/edit', params: { courseId } })
+}
 const toPattern: Parent = (from) =>
   up({
     to: '/practice/accompaniment/patterns/$patternId',

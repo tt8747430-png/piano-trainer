@@ -17,8 +17,8 @@ const context = {
   openedPath: () => undefined,
 }
 
-const above = async (routeId: string, search: object) =>
-  parentOf({ routeId, params: {}, search }, { context, signedIn: false, wide: true })
+const above = async (routeId: string, search: object, params: Record<string, string> = {}) =>
+  parentOf({ routeId, params, search }, { context, signedIn: false, wide: true })
 
 describe('Back from a lesson step', () => {
   it('leads from its chords to its level', async () => {
@@ -43,9 +43,18 @@ describe('Back from a lesson step', () => {
 
 describe('Back from the lesson editor', () => {
   it('keeps the course the lesson was opened from', async () => {
-    expect(await above('/shell/lessons/$lessonId/edit', { course: 'course-1' })).toMatchObject({
-      to: '/lessons/$lessonId',
-      search: { course: 'course-1' },
-    })
+    const lessonId = context.lessons.items()[0]?.id ?? ''
+    expect(
+      await above('/shell/lessons/$lessonId/edit', { course: 'course-1' }, { lessonId }),
+    ).toMatchObject({ to: '/lessons/$lessonId', search: { course: 'course-1' } })
+  })
+
+  it.each([
+    ['/shell/lessons/$lessonId/edit', '/'],
+    ['/shell/courses/$courseId/edit', '/courses'],
+    ['/shell/courses/$courseId/$lessonId/edit', '/courses/$courseId/edit'],
+  ])('skips the page that is not published yet: %s', async (routeId, to) => {
+    const params = { lessonId: 'not-yet', courseId: 'not-yet' }
+    expect(await above(routeId, {}, params)).toMatchObject({ to })
   })
 })

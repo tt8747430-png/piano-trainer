@@ -47,7 +47,7 @@ import {
 import { MOST_CHORDS, type ChordStep, type ChordView } from '@/pages/chords'
 import { isRowInterval, type IntervalView } from '@/pages/intervals'
 import type { ProgressionSearch, ProgressionsView } from '@/widgets/progression'
-import { STAFF_MARKS, type ScaleView } from '@/pages/scales'
+import type { ScaleView } from '@/pages/scales'
 import {
   C_MAJOR_PARAM,
   type Input,
@@ -133,7 +133,6 @@ const SCALES_DEFAULTS: ScalesSearch = {
   root: noteParam(note('C')),
   kind: 'major',
   start: 1,
-  marks: 'fingers',
   octaves: 1,
   rhythm: 'even',
   tempo: 72,
@@ -160,7 +159,6 @@ export function readScalesSearch(raw: Raw): ScalesSearch {
     root: root ? noteParam(writtenScaleRoot(root, kind)) : SCALES_DEFAULTS.root,
     kind,
     start,
-    marks: valueOr(isOneOf(STAFF_MARKS), raw.marks, SCALES_DEFAULTS.marks),
     octaves: raw.octaves === 2 || raw.octaves === 3 || raw.octaves === 4 ? raw.octaves : 1,
     ...(raw.direction === 'up' || raw.direction === 'down' ? { direction: raw.direction } : {}),
     ...(isComparedScale(raw.compare) && raw.compare !== kind && scaleIntervals(kind).length === 7

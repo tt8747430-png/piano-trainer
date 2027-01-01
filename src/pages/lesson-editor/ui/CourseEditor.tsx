@@ -160,41 +160,45 @@ function CourseDocument({
 
 interface EditorProps {
   back: WayBack
-  toCourse: ReactElement
   edit?: EditAction | undefined
 }
 
-export function CourseEditor({ courseId, ...props }: EditorProps & { courseId: string }) {
+export function CourseEditor({
+  courseId,
+  toCourse,
+  ...props
+}: EditorProps & { courseId: string; toCourse: ReactElement }) {
   const course = useCourse(courseId)
   const editing = useCourseEditing(courseId)
   if (useCoursesRepository().missing(courseId)) throw notFound()
   return course && editing ? (
     <PersonalCourseEditor {...props} course={course} editing={editing} />
   ) : (
-    <CatalogCourseEditor {...props} course={course ?? blankCourse(courseId, firstShelf())} />
+    <CatalogCourseEditor
+      {...props}
+      toCourse={toCourse}
+      course={course ?? blankCourse(courseId, firstShelf())}
+    />
   )
 }
 
-function CatalogCourseEditor({ course, back, toCourse, edit }: EditorProps & { course: Course }) {
+function CatalogCourseEditor({
+  course,
+  back,
+  toCourse,
+  edit,
+}: EditorProps & { course: Course; toCourse: ReactElement }) {
   const { t } = useTranslation('learn')
   const locale = useLocale()
   const draft = useCourseDraft(course)
   const addLesson = useAddLesson(course.id)
   const navigate = useNavigate()
-  const written = useRef<{ opened: number; record: CourseRecord } | null>(null)
-  const title = localText(
-    draft.load.state === 'ready' ? draft.load.value.title : course.title,
-    locale,
-  )
-  const save = (record: CourseRecord) => {
-    written.current = { opened: draft.opened, record }
-    draft.save(record)
-  }
+  const title = localText((draft.value ?? course).title, locale)
   const add = async (name: string, record: CourseRecord) => {
     const ids = record.lessons ?? []
-    const created = await addLesson(name, ids)
+    const created = await addLesson(name, [...ids, ...course.lessons.map((lesson) => lesson.id)])
     if (!created.ok) return false
-    save({ ...record, lessons: [...ids, created.value] })
+    draft.save({ ...record, lessons: [...ids, created.value] })
     await draft.flush()
     await navigate({
       to: '/courses/$courseId/$lessonId/edit',
@@ -217,8 +221,8 @@ function CatalogCourseEditor({ course, back, toCourse, edit }: EditorProps & { c
           key={locale}
           course={course}
           locale={locale}
-          initial={written.current?.opened === draft.opened ? written.current.record : initial}
-          onChange={save}
+          initial={initial}
+          onChange={draft.save}
           onAdd={add}
         />
       )}
