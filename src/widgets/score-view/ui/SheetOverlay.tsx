@@ -33,7 +33,7 @@ export function SheetOverlay({
     chordSymbols,
     tempos,
     loop,
-    coveredBefore,
+    covered,
     weak,
     verdicts,
     annotations,
@@ -77,7 +77,7 @@ export function SheetOverlay({
           onLoop={onLoopChange}
         />
       ))}
-      <CoveredBars layout={layout} count={coveredBefore - firstBar} />
+      {covered ? <CoveredBars layout={layout} firstBar={firstBar} covered={covered} /> : null}
       {loop ? (
         <LoopHandles
           layout={layout}

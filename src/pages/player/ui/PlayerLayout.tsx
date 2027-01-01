@@ -50,7 +50,8 @@ import { CountInBeat, RunSummary, useSongRun } from '@piano/ui/music'
 import type { PlayerPanel } from '../model/player-search'
 import type { LayoutRef } from '@/entities/piece'
 import type { PrintedSong } from '../model/printed-song'
-import { usePaceChoices } from '../model/use-pace-choices'
+import { hiddenBars } from '../model/from-memory'
+import { usePaceChoices, type MemoryChoice } from '../model/use-pace-choices'
 import { usePlayedRun } from '../model/use-played-run'
 import { useShownMusic } from '../model/use-shown-music'
 import { useSongMenu, type SongActions } from '../model/use-song-menu'
@@ -74,6 +75,7 @@ export function PlayerLayout({
   history,
   view,
   myPart,
+  memory,
   player,
   record,
   recording,
@@ -91,6 +93,7 @@ export function PlayerLayout({
   history: SongHistory | null
   view: PracticeView
   myPart: PlayerBarChoice | null
+  memory: MemoryChoice
   player: PracticePlayer
   record: PlayerBarRecord
   recording: ComponentProps<typeof RecordingBar> | null
@@ -138,7 +141,20 @@ export function PlayerLayout({
     myPart,
     twoHands,
     swings: !beatIsDotted(performance.meter),
+    memory: shown === 'sheet' ? memory : null,
   })
+  const { hidden } = memory
+  const at = player.performance.beatGroups[practice.state.beatGroup]?.bar ?? 0
+  const missed = practice.state.slips[at] ? at : null
+  const covered = useMemo(
+    () =>
+      hidden && playing && shown === 'sheet'
+        ? hiddenBars(player.performance.bars.length, hidden, missed)
+        : undefined,
+    [hidden, playing, shown, player.performance, missed],
+  )
+  const fromMemory = view.mode !== 'listen' && covered !== undefined
+  const unaided = fromMemory && covered.has(at)
   const [popped, setPopped] = useState<Popped | null>(null)
   const togglePlay = playing ? practice.stop : practice.play
   const playback: PlayerBarPlayback = {
@@ -314,6 +330,7 @@ export function PlayerLayout({
                 <PlayerScore
                   song={song}
                   player={player}
+                  covered={covered}
                   recording={recording !== null}
                   marked={marked}
                   after={after}
@@ -335,12 +352,19 @@ export function PlayerLayout({
                 ) : (
                   <ModePrompt
                     feedback={player.feedback}
+                    unaided={unaided ? 'memory' : undefined}
                     className={prompting ? undefined : 'min-h-0 low-phone:min-h-0'}
                   />
                 )}
               </PlayerArea>
             )}
-            <PlayerKeys player={player} view={view} performance={performance} />
+            <PlayerKeys
+              player={player}
+              view={view}
+              performance={performance}
+              unaided={unaided}
+              fromMemory={fromMemory}
+            />
             {printing ? (
               <PlayerPrint song={song} player={player} onDone={() => setPrinting(false)} />
             ) : null}

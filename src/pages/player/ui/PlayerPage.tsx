@@ -237,6 +237,7 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
         history={history}
         view={search}
         myPart={myPart}
+        memory={{ hidden: search.memory, onHidden: (memory) => setSearch({ memory }) }}
         player={shownPlayer}
         record={record}
         recording={

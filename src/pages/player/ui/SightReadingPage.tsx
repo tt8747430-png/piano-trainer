@@ -43,7 +43,8 @@ export function SightReadingPage() {
     player.practice.stop()
     setSearch({ loop: undefined, ...next })
   }
-  const covered = search.cover && playing ? (performance.beatGroups[beatGroup]?.bar ?? 0) : 0
+  const played = search.cover && playing ? (performance.beatGroups[beatGroup]?.bar ?? 0) : 0
+  const covered = useMemo(() => new Set(Array.from({ length: played }, (_, bar) => bar)), [played])
   return (
     <RunLayout
       tile={PAGE_TILES.sightReading}
@@ -69,7 +70,7 @@ export function SightReadingPage() {
           sheet={{ title: '', performance }}
           at={{ current: beatGroup, clock: player.practice.clock, playing }}
           loop={player.loop}
-          coveredBefore={covered}
+          covered={covered}
           onJump={player.practice.jumpToBeatGroup}
           onLoopChange={player.setLoop}
         />

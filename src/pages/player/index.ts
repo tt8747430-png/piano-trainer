@@ -16,3 +16,4 @@ export {
 } from './model/sight-reading-search'
 export { SightReadingPage } from './ui/SightReadingPage'
 export { WalkPlayerPage } from './ui/WalkPlayerPage'
+export { FROM_MEMORY } from './model/from-memory'

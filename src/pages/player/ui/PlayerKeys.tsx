@@ -10,16 +10,21 @@ import { useShownMusic } from '../model/use-shown-music'
 
 const KEYS_PX = { phone: 164, side: 96, laptop: 217 } as const
 
+const NO_MARKS: ReadonlyMap<Midi, KeyMark> = new Map()
 const OTHER_HAND = { both: undefined, rh: 'lh', lh: 'rh' } as const
 
 export function PlayerKeys({
   player,
   view,
   performance,
+  unaided,
+  fromMemory,
 }: {
   player: PracticePlayer
   view: PracticeView
   performance: Performance
+  unaided: boolean
+  fromMemory: boolean
 }) {
   const { practice, marks: asked, pedalKeys } = player
   const { playing } = practice.state
@@ -34,14 +39,14 @@ export function PlayerKeys({
   )
   const marks = useMemo(
     () =>
-      chordKeys ??
+      (unaided ? NO_MARKS : chordKeys) ??
       (playing
         ? new Map<Midi, KeyMark>([
             ...[...pedalKeys].map((key) => [key, { tone: 'played', state: 'pedal' }] as const),
             ...asked,
           ])
         : asked),
-    [chordKeys, playing, pedalKeys, asked],
+    [unaided, chordKeys, playing, pedalKeys, asked],
   )
   const cursorTick = performance.beatGroups[practice.state.beatGroup]?.tick ?? 0
   if (view.mode !== 'rhythm' && !player.keys) return null
@@ -61,13 +66,17 @@ export function PlayerKeys({
           range={player.range}
           marks={marks}
           wrong={player.wrong}
-          music={{
-            notes: player.learners.notes,
-            tick: () => practice.clock?.() ?? cursorTick,
-            perSecond: (player.shownTempo * TICKS_PER_BEAT) / 60,
-            playing: practice.clock !== null,
-            resting: OTHER_HAND[player.practised],
-          }}
+          music={
+            fromMemory
+              ? undefined
+              : {
+                  notes: player.learners.notes,
+                  tick: () => practice.clock?.() ?? cursorTick,
+                  perSecond: (player.shownTempo * TICKS_PER_BEAT) / 60,
+                  playing: practice.clock !== null,
+                  resting: OTHER_HAND[player.practised],
+                }
+          }
           onKeyPress={player.tapKey}
           typing="keys"
         />

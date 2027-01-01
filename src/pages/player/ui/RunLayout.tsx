@@ -199,7 +199,11 @@ export function RunLayout({
         prompt={
           waits || player.feedback ? (
             <div className="min-w-0 flex-1 large-text:basis-auto">
-              <ModePrompt feedback={player.feedback} answers={!unaided} className="justify-start" />
+              <ModePrompt
+                feedback={player.feedback}
+                unaided={unaided ? 'read' : undefined}
+                className="justify-start"
+              />
             </div>
           ) : rhythm && onSide ? (
             <RhythmMeter

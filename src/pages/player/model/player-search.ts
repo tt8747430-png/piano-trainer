@@ -16,6 +16,7 @@ import {
 import { noteFromParam, transposedKey, type Key, type SpelledNote } from '@piano/music'
 import type { SetupChange, SetupParams } from '@/widgets/player-setup'
 import type { PracticeView } from '@/widgets/player'
+import type { FromMemory } from './from-memory'
 import { ownLeftOut } from './own-left-out'
 export type PlayerPanel = 'versions' | 'view' | 'audio' | 'none'
 
@@ -30,6 +31,7 @@ export interface PlayerSearch extends PracticeView, SetupParams {
   readonly app?: boolean
   readonly ver?: string
   readonly bar?: number
+  readonly memory?: FromMemory
   readonly staves?: string
   readonly panel?: Exclude<PlayerPanel, 'versions'>
   readonly layout?: LayoutRef

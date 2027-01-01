@@ -53,7 +53,7 @@ export function PlayableScore({
   loop = null,
   onLoopChange = NO_CHANGE,
   washed,
-  coveredBefore = 0,
+  covered,
   weak,
   muted,
   verdicts,
@@ -69,7 +69,7 @@ export function PlayableScore({
   loop?: BarRange | null
   onLoopChange?: (loop: BarRange | null) => void
   washed?: readonly number[] | undefined
-  coveredBefore?: number
+  covered?: ReadonlySet<number> | undefined
   weak?: readonly BarRange[] | undefined
   muted?: StaffId | undefined
   verdicts?: ReadonlyMap<string, VerdictMark> | undefined
@@ -138,7 +138,7 @@ export function PlayableScore({
       annotations,
       loop,
       washed,
-      coveredBefore,
+      covered,
       weak,
       onJump: jump,
       onPick: pick,
@@ -162,7 +162,7 @@ export function PlayableScore({
       annotations,
       loop,
       washed,
-      coveredBefore,
+      covered,
       weak,
       jump,
       pick,

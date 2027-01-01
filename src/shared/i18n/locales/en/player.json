@@ -618,6 +618,7 @@
     "follow": "Play, and the music follows you",
     "comesIn": "Press Play. The music waits where your hand comes in",
     "read": "Read and play",
+    "memory": "Play from memory",
     "again": "Not that note. Look again"
   },
   "playThese": "Play {{notes}}",
@@ -721,5 +722,13 @@
     "keysHint": "Space or Enter"
   },
   "streak_one": "{{count}} day in a row",
-  "streak_other": "{{count}} days in a row"
+  "streak_other": "{{count}} days in a row",
+  "memory": {
+    "label": "From memory",
+    "about": "Hides bars while you play, and the keys don’t show their notes. Miss a note and its bar comes back. Stop to read the whole score.",
+    "off": "Off",
+    "some": "Half the bars",
+    "most": "Most bars",
+    "all": "All bars"
+  }
 }
