@@ -1,6 +1,12 @@
 import { TempoPicker, MusicPicker } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
-import { BAND_PARTS, BAND_PLAYS, BAND_TEMPO, COUNT_INS, TRANSPOSE_RANGE } from '@/entities/piece'
+import {
+  type BAND_PARTS,
+  BAND_PLAYS,
+  BAND_TEMPO,
+  COUNT_INS,
+  TRANSPOSE_RANGE,
+} from '@/entities/piece'
 import { useShelfName, type Style, type StyleBook } from '@/entities/pattern'
 import {
   PROGRESSION_NAMES,
@@ -17,6 +23,7 @@ import { KEYBOARD_SOUNDS, pitchClassOf, pitchClass } from '@piano/music'
 import { CHORD_SHOWS, type ChordShow } from '../model/view'
 import { Group, Choice, Field, Listbox, Row, Slider, Stepper } from '@piano/ui'
 import type { ChordTrackInHand } from '../model/use-chord-track'
+import { partsOfStyle } from '../model/band-parts'
 import { useRelayMeter } from '../model/use-relay-meter'
 
 const STEP = 5
@@ -48,9 +55,7 @@ export function AudioBody({ hand, style }: { hand: ChordTrackInHand; style: Styl
   const prefs = useSettings(selectChordPlayer)
   const settingsStore = useSettingsStoreApi()
   const settings = hand.band
-  const drawn = BAND_PARTS.filter(
-    (part) => part === 'piano' || (part === 'bass' ? style.hasBass : style.hasDrums),
-  )
+  const drawn = partsOfStyle(style)
   const onCount = drawn.filter((part) => settings[part].on).length
   const partName = (part: (typeof BAND_PARTS)[number]) =>
     part === 'piano'

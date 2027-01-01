@@ -1,6 +1,7 @@
 import { freshNumber } from '@/shared/lib'
 import { defaultPattern } from '@/entities/pattern'
 import {
+  defaultBand,
   IN_HAND,
   MOST_CHORD_TRACKS,
   MOST_RECENT_TRACKS,
@@ -47,7 +48,6 @@ export function setTrackBand(
   store: PiecesStore,
   id: string | undefined,
   change: Partial<SongBand>,
-  band: SongBand,
 ): void {
   if (id === undefined) {
     withTracks(store, ({ inHand }) => ({
@@ -55,7 +55,7 @@ export function setTrackBand(
     }))
     return
   }
-  withSong(store, id, (song) => ({ ...song, band: { ...band, ...change } }))
+  withSong(store, id, (song) => ({ ...song, band: { ...(song.band ?? defaultBand()), ...change } }))
 }
 
 export function setTrackTempo(store: PiecesStore, id: string | undefined, tempo: number): void {

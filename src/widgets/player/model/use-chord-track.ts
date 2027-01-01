@@ -129,11 +129,11 @@ function trackActs(store: PiecesStore, id: string | undefined) {
     )
     return held && { sheet: sheetOf(held.track), band: held.band }
   }
-  const keep = (next: ChordSheet, band: SongBand, style: string | undefined): boolean => {
+  const keep = (next: ChordSheet, style: string | undefined): boolean => {
     const written = chordTrackOf(next)
     if (!written) return false
     editTrack(store, id, written)
-    if (style !== undefined) setTrackBand(store, id, { style }, band)
+    if (style !== undefined) setTrackBand(store, id, { style })
     return true
   }
   const stepOf = (sheet: ChordSheet, band: SongBand, style: string | undefined): Step => ({
@@ -146,7 +146,7 @@ function trackActs(store: PiecesStore, id: string | undefined) {
       if (!was) return
       const before = stepOf(was.sheet, was.band, style)
       const next = change(was.sheet)
-      if (before.text === sheetToText(next) || !keep(next, was.band, style)) return
+      if (before.text === sheetToText(next) || !keep(next, style)) return
       const history = historyOf(key)
       history.undo = [...history.undo, before].slice(-DEPTH)
       history.redo = []
@@ -161,7 +161,7 @@ function trackActs(store: PiecesStore, id: string | undefined) {
       if (!restored || !was) return
       history[from] = history[from].slice(0, -1)
       history[to] = [...history[to], stepOf(was.sheet, was.band, taken.style)]
-      keep(restored, was.band, taken.style)
+      keep(restored, taken.style)
       changed()
     },
   }
@@ -214,7 +214,7 @@ export function useChordTrack(id: string | undefined): ChordTrackInHand | null {
         }
       }),
     written,
-    setBand: (change) => setTrackBand(store, id, change, held.band),
+    setBand: (change) => setTrackBand(store, id, change),
     setTempo: (tempo) => setTrackTempo(store, id, tempo),
     undo: () => acts.step('undo'),
     redo: () => acts.step('redo'),

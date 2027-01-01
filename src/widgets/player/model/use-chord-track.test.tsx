@@ -77,3 +77,12 @@ it('takes back a style together with the metre it brought', async () => {
   await open(first)
   expect([hand().sheet.meter, hand().band.style]).toEqual(['3/4', 'waltz'])
 })
+
+it('keeps each of two changes to a saved sheet’s band made in one go', async () => {
+  const { first, hand, open } = await twoSheets()
+  const { setBand } = hand()
+  setBand({ volume: 40 })
+  setBand({ countIn: 2 })
+  await open(first)
+  expect(hand().band).toMatchObject({ volume: 40, countIn: 2 })
+})
