@@ -54,9 +54,15 @@ export interface SyncRunner {
   onChange(listener: () => void): () => void
 }
 
+interface Sent {
+  readonly document: SyncDocument
+  readonly from: SyncDocument
+}
+
 interface Entry {
   readonly base: SyncDocument | null
   readonly changedAt: string | null
+  readonly sent?: Sent
 }
 
 const JOURNAL_KEY = 'pt-sync'
@@ -213,23 +219,61 @@ export function createSyncRunner({
     }
   }
 
+  const noteSent = (table: DocumentTableName, sent: Sent) => {
+    try {
+      record(table, { ...entryOf(table), sent })
+    } catch {
+      refresh()
+    }
+  }
+
+  const mergedFor =
+    ({ joinedFields, keepBoth }: SyncedSave) =>
+    (target: SyncDocument, other: SyncDocument, base: SyncDocument | null): SyncDocument => {
+      if (versionOf(other) !== versionOf(target)) return target
+      const together = mergeDocuments(target, other, base ?? EMPTY, joinedFields)
+      if (!keepBoth || together.deleted) return together
+      const sides = { mine: target.data, theirs: other.data, base: (base ?? EMPTY).data }
+      return { ...together, data: keepBoth({ merged: together.data, ...sides }) }
+    }
+
+  const settle = (save: SyncedSave, { document, from }: Sent) => {
+    saveNow()
+    const { table, key } = save
+    const { changedAt } = entryOf(table)
+    const json = storage.getItem(key)
+    const here = saveOf(json)
+    const held = here && documentOf(here, changedAt ?? now())
+    const unchanged = held !== null && sameValue(held.data, from.data)
+    if (held && !sameValue(document, from))
+      apply(key, unchanged ? document : mergedFor(save)(held, document, from))
+    record(table, { base: document, changedAt: unchanged ? null : changedAt })
+  }
+
   async function syncSave(save: SyncedSave): Promise<SyncOutcome> {
-    const { table, key, steps = {}, joinedFields, keepBoth } = save
+    const { table, key, steps = {} } = save
+    const merged = mergedFor(save)
     const fetched = await cloud.fetch(table)
     if (!fetched.ok) return fetched.reason
     if (access !== 'open') return 'failed'
     saveNow()
-    const entry = entryOf(table)
-    const held = storage.getItem(key)
-    const local = saveOf(held)
+    const local = saveOf(storage.getItem(key))
     const sent = fetched.value
+    const before = entryOf(table).sent
+    if (before && sent && sameValue(sent.data, before.document.data))
+      settle(save, {
+        document: carriedTo(local?.version, before.document, steps),
+        from: carriedTo(local?.version, before.from, steps),
+      })
+    const entry = entryOf(table)
+    const settled = saveOf(storage.getItem(key))
     if (sent && local && versionOf(sent) > local.version) return 'synced'
     if (sent && local && versionOf(sent) < local.version) keepAside(key, sent)
     const carried = (document: SyncDocument | null) =>
       document && carriedTo(local?.version, document, steps)
     const theirs = carried(sent)
     const known = carried(entry.base)
-    const mine = local && documentOf(local, entry.changedAt ?? entry.base?.updatedAt ?? now())
+    const mine = settled && documentOf(settled, entry.changedAt ?? entry.base?.updatedAt ?? now())
     const changedThere = theirs !== null && (known === null || !sameValue(theirs, known))
     const changedHere =
       mine !== null && (entry.changedAt !== null || entry.base === null || theirs === null)
@@ -247,13 +291,6 @@ export function createSyncRunner({
         return syncSave(save)
       }
     }
-    const merged = (target: SyncDocument, other: SyncDocument, base: SyncDocument | null) => {
-      if (versionOf(other) !== versionOf(target)) return target
-      const together = mergeDocuments(target, other, base ?? EMPTY, joinedFields)
-      if (!keepBoth || together.deleted) return together
-      const sides = { mine: target.data, theirs: other.data, base: (base ?? EMPTY).data }
-      return { ...together, data: keepBoth({ merged: together.data, ...sides }) }
-    }
     const first = entry.base === null
     let target =
       theirs && changedThere
@@ -261,17 +298,12 @@ export function createSyncRunner({
         : mine
     let base = theirs
     for (let push = 0; push < PUSHES; push++) {
+      noteSent(table, { document: target, from: mine })
       const pushed = await cloud.push(table, target, base)
       if (!pushed.ok) return pushed.reason
       if (access !== 'open') return 'failed'
       if (pushed.value === null) {
-        saveNow()
-        const json = storage.getItem(key)
-        const later = json === held ? null : saveOf(json)
-        const { changedAt } = entryOf(table)
-        if (!sameValue(target, mine) && (later || json === held))
-          apply(key, later ? merged(documentOf(later, changedAt ?? now()), target, mine) : target)
-        record(table, { base: target, changedAt: json === held ? null : changedAt })
+        settle(save, { document: target, from: mine })
         return 'synced'
       }
       if (versionOf(pushed.value) > versionOf(target)) return 'synced'
@@ -301,6 +333,15 @@ export function createSyncRunner({
   }
 
   let running: Promise<SyncOutcome> | null = null
+  let askedAgain = false
+  async function runUntilSent(): Promise<SyncOutcome> {
+    let outcome: SyncOutcome
+    do {
+      askedAgain = false
+      outcome = await run()
+    } while (askedAgain && outcome === 'synced' && status.waiting > 0)
+    return outcome
+  }
   async function run(): Promise<SyncOutcome> {
     state = 'syncing'
     refresh()
@@ -359,7 +400,8 @@ export function createSyncRunner({
       return () => void changeListeners.delete(listener)
     },
     syncNow: () => {
-      running ??= run().finally(() => {
+      askedAgain = true
+      running ??= runUntilSent().finally(() => {
         running = null
       })
       return running

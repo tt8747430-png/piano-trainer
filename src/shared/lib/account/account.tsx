@@ -6,6 +6,7 @@ import { Context } from './context'
 import { followAccount } from './follow-account'
 
 const AUTOSYNC_DELAY_MS = 4000
+const RETRY_DELAY_MS = 60_000
 
 export function AccountProvider({
   auth,
@@ -39,9 +40,16 @@ export function AccountProvider({
       switched()
       return
     }
-    const run = () => void sync.syncNow()
-    run()
     let settle: ReturnType<typeof setTimeout> | undefined
+    let signedIn = true
+    const sendAndRetry = async () => {
+      const outcome = await sync.syncNow()
+      if (outcome !== 'failed' || !signedIn) return
+      clearTimeout(settle)
+      settle = setTimeout(run, RETRY_DELAY_MS)
+    }
+    const run = () => void sendAndRetry()
+    run()
     const stopChanges = sync.onChange(() => {
       clearTimeout(settle)
       settle = setTimeout(run, AUTOSYNC_DELAY_MS)
@@ -52,6 +60,7 @@ export function AccountProvider({
     window.addEventListener('online', run)
     document.addEventListener('visibilitychange', onVisible)
     return () => {
+      signedIn = false
       clearTimeout(settle)
       stopChanges()
       window.removeEventListener('online', run)

@@ -252,3 +252,105 @@ describe('a change made here while a sync runs', () => {
     expect(account()).toEqual({ ...pieces('waltz'), _version: 1 })
   })
 })
+
+describe('a sync whose answer is lost', () => {
+  const minutesOf = (side: Readonly<Record<string, unknown>>) => Number(side.minutes ?? 0)
+
+  function practising() {
+    const storage = createMemoryStorage()
+    const account: { held: SyncDocument | null; answers: boolean } = { held: null, answers: true }
+    const runner = createSyncRunner({
+      cloud: {
+        fetch: () => Promise.resolve({ ok: true, value: account.held }),
+        push: (_table, document) => {
+          account.held = document
+          return Promise.resolve(
+            account.answers ? { ok: true, value: null } : { ok: false, reason: 'offline' },
+          )
+        },
+      },
+      saves: [
+        {
+          table: 'progress',
+          key: 'pt-progress',
+          keepBoth: ({ merged, mine, theirs, base }) => ({
+            ...merged,
+            minutes: minutesOf(mine) + minutesOf(theirs) - minutesOf(base),
+          }),
+        },
+      ],
+      storage,
+      announce: () => undefined,
+    })
+    const practise = (state: Record<string, unknown>) =>
+      runner.storage.setItem('pt-progress', JSON.stringify({ state, version: 1 }))
+    const here = (): unknown => JSON.parse(storage.getItem('pt-progress') ?? 'null')
+    return { runner, account, practise, here }
+  }
+
+  it('counts the practice it sent once', async () => {
+    const { runner, account, practise, here } = practising()
+    practise({ minutes: 5 })
+    await runner.syncNow()
+    practise({ minutes: 10 })
+    account.answers = false
+    expect(await runner.syncNow()).toBe('offline')
+    practise({ minutes: 16 })
+    account.answers = true
+    expect(await runner.syncNow()).toBe('synced')
+    expect(here()).toEqual({ state: { minutes: 16 }, version: 1 })
+    expect(account.held?.data).toEqual({ minutes: 16, _version: 1 })
+  })
+
+  it('still brings in what it had joined from another device', async () => {
+    const { runner, account, practise, here } = practising()
+    practise({ minutes: 5 })
+    await runner.syncNow()
+    account.held = {
+      ...ROW,
+      data: { minutes: 8, songs: { waltz: 1 }, _version: 1 },
+      updatedAt: '2027-01-01T10:00:00.000Z',
+    }
+    practise({ minutes: 10 })
+    account.answers = false
+    await runner.syncNow()
+    account.answers = true
+    practise({ minutes: 11 })
+    expect(await runner.syncNow()).toBe('synced')
+    const both = { minutes: 14, songs: { waltz: 1 } }
+    expect(here()).toEqual({ state: both, version: 1 })
+    expect(account.held.data).toEqual({ ...both, _version: 1 })
+  })
+})
+
+it('sends a change made while a sync is past it, before that sync ends', async () => {
+  const storage = createMemoryStorage()
+  const pushed: string[] = []
+  const held: { change: (() => void) | null } = { change: null }
+  const runner = createSyncRunner({
+    cloud: {
+      fetch: async (table) => {
+        if (table === 'pieces') held.change?.()
+        return { ok: true, value: null }
+      },
+      push: async (table) => {
+        pushed.push(table)
+        return { ok: true, value: null }
+      },
+    },
+    saves: [
+      { table: 'progress', key: 'pt-progress' },
+      { table: 'pieces', key: 'pt-pieces' },
+    ],
+    storage,
+    announce: () => undefined,
+  })
+  held.change = () => {
+    held.change = null
+    runner.storage.setItem('pt-progress', JSON.stringify({ state: { drill: 1 }, version: 1 }))
+    void runner.syncNow()
+  }
+  expect(await runner.syncNow()).toBe('synced')
+  expect(pushed).toEqual(['progress'])
+  expect(runner.status().waiting).toBe(0)
+})
