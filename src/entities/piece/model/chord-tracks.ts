@@ -10,6 +10,7 @@ export interface OnlineLink {
   readonly mine: boolean
   readonly revision: number
   readonly unsent: boolean
+  readonly agreed?: string
 }
 
 export interface TrackInHand extends ChordTrack {
@@ -87,6 +88,7 @@ export function onlineLinkOf(saved: unknown): OnlineLink | null {
         ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.round(revision)))
         : 0,
     unsent: saved.unsent === true,
+    ...(saved.unsent === true && isText(saved.agreed) ? { agreed: saved.agreed } : {}),
   }
 }
 

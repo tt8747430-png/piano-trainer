@@ -116,14 +116,9 @@ export function takeOnline(store: PiecesStore, id: string, online: OnlineSheet):
   const song = songOf(store, id)
   if (!song) return
   const was = linkOf(store, id)
-  const link: OnlineLink = {
-    id: was?.id ?? '',
-    canEdit: online.canEdit,
-    mine: online.mine,
-    revision: online.revision,
-    unsent: was?.unsent ?? false,
-  }
-  withLink(store, id, link)
+  const { canEdit, mine, revision } = online
+  if (was?.unsent) return withLink(store, id, { ...was, canEdit, mine })
+  withLink(store, id, { id: was?.id ?? '', canEdit, mine, revision, unsent: false })
   const track = trackOfText(online.body)
   if (!track) return
   const merged = song.draft
@@ -150,11 +145,11 @@ export async function saveOnline(
   const song = songOf(store, id)
   const link = linkOf(store, id)
   if (!song || !link || !(link.mine || link.canEdit)) return { ok: false, reason: 'refused' }
-  const base = textOf(song.track)
+  const agreed = link.agreed ?? textOf(song.track)
   const mine = song.draft ?? song.track
   withSongTrack(store, id, () => mine, null)
-  withLink(store, id, { ...link, unsent: true })
-  return send(port, store, id, base, textOf(mine))
+  withLink(store, id, { ...link, unsent: true, agreed })
+  return send(port, store, id, agreed, textOf(mine))
 }
 
 export async function sendUnsent(
@@ -163,9 +158,10 @@ export async function sendUnsent(
   id: string,
 ): Promise<NetResult<number> | null> {
   const song = songOf(store, id)
-  if (!song || !linkOf(store, id)?.unsent) return null
+  const link = linkOf(store, id)
+  if (!song || !link?.unsent) return null
   const text = textOf(song.track)
-  return send(port, store, id, text, text)
+  return send(port, store, id, link.agreed ?? text, text)
 }
 
 async function send(
@@ -190,7 +186,10 @@ async function send(
   const draft = songOf(store, id)?.draft ?? null
   if (track) withSongTrack(store, id, () => track, draft)
   const now = linkOf(store, id)
-  if (now) withLink(store, id, { ...now, revision: written.value, unsent: false })
+  if (now) {
+    const { agreed: _sent, ...kept } = now
+    withLink(store, id, { ...kept, revision: written.value, unsent: false })
+  }
   return written
 }
 
