@@ -1,5 +1,5 @@
 import {
-  A4_RANGE,
+  TUNING,
   type BarAction,
   type BarSurface,
   type ChordPlayerSettings,
@@ -204,5 +204,5 @@ const within = (value: number, { min, max }: { min: number; max: number }) =>
   Math.min(max, Math.max(min, Math.round(value)))
 
 export function setTunerA4(store: SettingsStore, a4: number): void {
-  store.setState({ tuner: { a4: within(a4, A4_RANGE) } })
+  store.setState({ tuner: { a4: within(a4, TUNING) } })
 }

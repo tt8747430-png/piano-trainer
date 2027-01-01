@@ -342,7 +342,6 @@ export const DEFAULT_SCALE_STAFF: ScaleStaffSettings = {
   tetrachords: false,
 }
 
-export const A4_RANGE = { min: 415, max: 466 } as const
 export interface TunerSettings {
   readonly a4: number
 }

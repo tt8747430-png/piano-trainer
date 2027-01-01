@@ -108,7 +108,6 @@ import {
   type SettingsState,
   type SoundSettings,
   type TrainerSettings,
-  A4_RANGE,
   DEFAULT_TUNER,
   DEFAULT_SCALE_STAFF,
   type ScaleStaffSettings,
@@ -588,11 +587,9 @@ function sanitize(persisted: unknown, current: SettingsState): SettingsState {
   }
 }
 
-const isA4 = isWholeWithin(A4_RANGE)
-
 function tunerSettings(value: unknown): TunerSettings {
   const saved = savedObject<TunerSettings>(value)
-  return { a4: kept(isA4, saved.a4, DEFAULT_TUNER.a4) }
+  return { a4: kept(isTuning, saved.a4, DEFAULT_TUNER.a4) }
 }
 
 function scaleStaffSettings(value: unknown): ScaleStaffSettings {

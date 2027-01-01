@@ -1,5 +1,6 @@
 import { factsOf, type Piece } from '@/entities/piece/@x/progression-library'
 import { findNumerals, parseNumerals, type Key, type Numeral } from '@piano/music'
+import { sameValue } from '@/shared/lib'
 import { catalogProgressionItems, progressionMode } from './selectors'
 import type { Progression } from './types'
 
@@ -68,7 +69,7 @@ interface UsedProgression {
 
 export function heardLine(numerals: readonly Numeral[], modal: boolean): readonly Numeral[] {
   const [first] = numerals
-  return modal && first && numerals.at(-1) !== first ? [...numerals, first] : numerals
+  return modal && first && !sameValue(numerals.at(-1), first) ? [...numerals, first] : numerals
 }
 
 const linesOf = () =>

@@ -45,7 +45,6 @@ export {
   type SoundSettings,
   type Sidebar,
   type Theme,
-  A4_RANGE,
   type ScaleStaffSettings,
   DAILY_GOALS,
   type DailyGoal,
