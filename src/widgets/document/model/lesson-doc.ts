@@ -190,14 +190,12 @@ function paragraphBlock(node: DocNode, locale: Locale): LessonBlock | null {
     (following === undefined || following.startsWith(' '))
   const lead = leads ? leading.map((part) => part.text).join('') : ''
   const text = leads ? inlineText(parts.slice(leading.length)).replace(/^ /, '') : inlineText(parts)
-  if (!carried && lead === '' && text === '') return null
   const was = carried?.kind === 'text' ? carried : undefined
   const leadText = written(was?.lead, locale, lead)
-  return {
-    kind: 'text',
-    ...(leadText.en || leadText.ru ? { lead: leadText } : {}),
-    text: written(was?.text, locale, text),
-  }
+  const words = written(was?.text, locale, text)
+  const hasLead = leadText.en !== '' || leadText.ru !== ''
+  if (!hasLead && words.en === '' && words.ru === '') return null
+  return { kind: 'text', ...(hasLead ? { lead: leadText } : {}), text: words }
 }
 
 const itemsOf = (node: DocNode, locale: Locale): LocalText[] =>

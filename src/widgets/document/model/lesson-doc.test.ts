@@ -22,6 +22,27 @@ describe('a lesson as an editor’s document', () => {
     expect(kept(marked)).toEqual(marked)
   })
 
+  it('drops a paragraph once it is emptied in both languages, and keeps one still written in the other', () => {
+    const emptied = (text: LessonBlock) => {
+      const was = lesson(text, { kind: 'note', text: both('Slowly.') })
+      const doc = lessonToDoc(was, 'en')
+      const empty: DocNode = {
+        ...doc,
+        content: doc.content?.map((node) =>
+          node.type === 'paragraph' ? { ...node, content: [] } : node,
+        ),
+      }
+      return docToLesson(empty, was, 'en').sections[0]?.blocks
+    }
+    expect(
+      emptied({ kind: 'text', text: { en: 'Gone', ru: '' } })?.map(({ kind }) => kind),
+    ).toEqual(['note'])
+    expect(emptied({ kind: 'text', text: both('Gone') })?.map(({ kind }) => kind)).toEqual([
+      'text',
+      'note',
+    ])
+  })
+
   it('reads a bold beginning as the lead, and a bold word later as bold', () => {
     const doc: DocNode = {
       type: 'doc',
