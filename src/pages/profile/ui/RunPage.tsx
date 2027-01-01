@@ -28,7 +28,7 @@ const trainerAt = ({ trainerId, level, drill }: RunPlace) =>
   ({
     to: '/practice/trainer/$trainerId',
     params: { trainerId },
-    search: { ...(level === 'all' ? {} : { level }), ...(drill ? { drill } : {}) },
+    search: { level, ...(drill ? { drill } : {}) },
   }) as const
 
 function RetryRun({ place }: { place: RunPlace }) {

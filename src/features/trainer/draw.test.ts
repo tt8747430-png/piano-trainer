@@ -71,3 +71,16 @@ describe('the answers to choose from', () => {
     )
   })
 })
+
+it('never offers two intervals that sound the same', () => {
+  const question = (random: () => number) =>
+    drawRound(
+      { kind: 'intervals', drill: 'ear', intervals: ['A11'], ways: ['up'] },
+      { index: 0, random },
+    )
+  const offered = Array.from({ length: 60 }, () => question(Math.random)).flatMap((round) =>
+    round.mode === 'name-interval' ? round.options : [],
+  )
+  expect(offered).toContain('A11')
+  expect(offered).not.toContain('d12')
+})

@@ -288,7 +288,7 @@ export function ownTrainerView(trainer: Trainer, view: TrainerView): TrainerView
 }
 
 export const runKeyOf = (trainer: Trainer, level: string, drill?: Drill) =>
-  `${trainer.id}:${drill && drillsOf(trainer.id).length > 0 ? `${drill}:` : ''}${level || 'all'}` as const
+  `${trainer.id}:${drill && drillsOf(trainer.id).length > 0 ? `${drill}:` : ''}${level}` as const
 
 export const LADDERS = {
   chords: CHORD_LEVELS,

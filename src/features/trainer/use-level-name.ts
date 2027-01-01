@@ -36,12 +36,14 @@ const NAMES: Readonly<Record<Ladder, (level: string, t: TFunction<'quiz'>) => st
   terms: (level, t) => (isLevelOf.terms(level) ? t(`levels.terms.${level}`) : null),
 }
 
-export function useLevelName(): (id: TrainerId, level: string) => string {
+function useKnownLevelName(): (id: TrainerId, level: string) => string | null {
   const { t } = useTranslation('quiz')
-  return (id, level) => {
-    if (level === CUSTOM) return t('custom')
-    return NAMES[ladderOf(id)](level, t) ?? level
-  }
+  return (id, level) => (level === CUSTOM ? t('custom') : NAMES[ladderOf(id)](level, t))
+}
+
+export function useLevelName(): (id: TrainerId, level: string) => string {
+  const known = useKnownLevelName()
+  return (id, level) => known(id, level) ?? level
 }
 
 export interface RunName {
@@ -51,13 +53,13 @@ export interface RunName {
 
 export function useRunName(): (key: string) => RunName | null {
   const { t } = useTranslation('quiz')
-  const levelName = useLevelName()
+  const levelName = useKnownLevelName()
   return (key) => {
     const place = runPlaceOf(key)
     if (!place) return null
     return {
       trainer: t(`trainers.${place.trainerId}`),
-      level: place.level === 'all' ? null : levelName(place.trainerId, place.level),
+      level: levelName(place.trainerId, place.level),
     }
   }
 }

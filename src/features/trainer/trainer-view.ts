@@ -35,7 +35,8 @@ export function runPlaceOf(
 ): { readonly trainerId: TrainerId; readonly drill?: Drill; readonly level: string } | null {
   const [id = '', ...rest] = key.split(':')
   if (!isTrainerId(id)) return null
-  const level = rest.at(-1) ?? 'all'
+  const level = rest.at(-1)
+  if (level === undefined) return null
   const drill = rest.length === 2 ? rest[0] : undefined
   return isDrill(drill) ? { trainerId: id, drill, level } : { trainerId: id, level }
 }

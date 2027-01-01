@@ -124,12 +124,10 @@ const withOthers = <T>(answer: T, others: readonly T[], order: readonly T[]): T[
     (a, b) => order.indexOf(a) - order.indexOf(b),
   )
 
-const earOptions = <T>(answer: T, own: readonly T[], all: readonly T[], random: () => number) =>
-  withOthers(
-    answer,
-    [...shuffled(own, random), ...(own.length > 1 ? [] : shuffled(all, random))],
-    all,
-  )
+const earOptions = <T>(answer: T, own: readonly T[], all: readonly T[], random: () => number) => {
+  const others = own.filter((each) => each !== answer)
+  return withOthers(answer, shuffled(others.length > 0 ? others : all, random), all)
+}
 
 const EAR_INTERVALS: readonly ReferenceInterval[] = [
   ...INTERVAL_GROUPS.simple.slice(1),
@@ -253,6 +251,8 @@ function intervalRound(asks: Extract<Asks, { kind: 'intervals' }>, random: () =>
     lowNote,
     asks.drill === 'ear' ? pick(asks.ways, random) : 'up',
   )
+  const soundsApart = (other: ReferenceInterval) =>
+    other === interval || INTERVALS[other].semitones !== INTERVALS[interval].semitones
   switch (asks.drill) {
     case 'flashcards':
       return { mode: 'interval-card', ...asked, show: asks.show ?? 'name' }
@@ -264,7 +264,12 @@ function intervalRound(asks: Extract<Asks, { kind: 'intervals' }>, random: () =>
         mode: 'name-interval',
         ...asked,
         heard: asks.drill === 'ear',
-        options: earOptions(interval, asks.intervals, EAR_INTERVALS, random),
+        options: earOptions(
+          interval,
+          asks.intervals.filter(soundsApart),
+          EAR_INTERVALS.filter(soundsApart),
+          random,
+        ),
       }
   }
 }
