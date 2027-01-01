@@ -1,4 +1,4 @@
-import { useLocale } from '@piano/ui/lib'
+import { foldText, useLocale } from '@piano/ui/lib'
 import { useMemo } from 'react'
 import type { SongGenre } from '@/entities/library'
 import {
@@ -34,6 +34,7 @@ export function useSongPublish(piece: Piece) {
   const item = useMemo((): PublishItem | null => {
     if (!editable || isDegreePiece(piece)) return null
     const music = musicOf(piece)
+    const genre = details.genre && GENRE_TAG[details.genre]
     return {
       kind: 'song',
       sourceId: piece.id,
@@ -42,7 +43,9 @@ export function useSongPublish(piece: Piece) {
       ...openingOf(music),
       body: { ...savedMusic(music), title },
       ...(music.header?.composer ? { composer: music.header.composer } : {}),
-      tags: [...(details.genre ? [GENRE_TAG[details.genre]] : []), ...details.tags],
+      tags: genre
+        ? [genre, ...details.tags.filter((tag) => foldText(tag) !== foldText(genre))]
+        : details.tags,
     }
   }, [editable, piece, title, details])
   const published = useRecordFirst('published')

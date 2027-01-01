@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PublicLibrary, PublicRating } from '@/shared/api/public-library'
+import { createInTurn } from '@/shared/lib'
 
 interface MyRating {
   readonly mine: number | null
@@ -23,6 +24,7 @@ export function useMyRating(
   const [mine, setMine] = useState<number | null>(null)
   const kept = useRef<number | null>(null)
   const asked = useRef(0)
+  const [inTurn] = useState(createInTurn)
   useEffect(() => {
     if (!signedIn) return
     let current = true
@@ -40,7 +42,7 @@ export function useMyRating(
     rate: (stars) => {
       const ask = ++asked.current
       setMine(stars)
-      void library.rate(itemId, stars).then((result) => {
+      void inTurn(() => library.rate(itemId, stars)).then((result) => {
         if (result.ok) kept.current = stars
         if (asked.current !== ask) return
         if (result.ok) return onRated(result.value)

@@ -447,6 +447,7 @@
     "publishFailed": "That didn’t go through. Try again in a moment.",
     "unreadableSong": "This song can’t be opened",
     "unreadablePattern": "This pattern can’t be opened",
+    "notAdded": "This pattern couldn’t be added.",
     "unreadableWhy": "It’s still in the Public library, but its music is damaged."
   },
   "explore": {

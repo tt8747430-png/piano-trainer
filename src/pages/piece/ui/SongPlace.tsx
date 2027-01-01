@@ -26,7 +26,6 @@ export function SongPlace({
         <PlayButton
           size="large"
           className="min-w-0 flex-1"
-
           render={<Link to="/play/$pieceId" params={{ pieceId: piece.id }} state={OPEN_PLAINLY} />}
         >
           {t('practise')}
@@ -50,12 +49,7 @@ export function SongPlace({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex gap-3">
-        <PlayButton
-          size="large"
-          className="min-w-0 flex-1"
-
-          render={from(goesOn ? play.at + 1 : 1)}
-        >
+        <PlayButton size="large" className="min-w-0 flex-1" render={from(goesOn ? play.at + 1 : 1)}>
           {goesOn
             ? t('place.continue', { bar: printedBarNumber(marks, play.at, pickup) })
             : t('place.start')}

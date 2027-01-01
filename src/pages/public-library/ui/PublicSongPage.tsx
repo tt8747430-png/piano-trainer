@@ -10,13 +10,15 @@ import {
   type SharedPattern,
 } from '@/entities/pattern'
 import { pieceKey, readSharedSong, useSongsRepository, type SharedSong } from '@/entities/piece'
+import { useLibraryLayout } from '@/entities/library'
+import { useLibraryActs } from '@/features/manage-items'
 import type { NetFailure } from '@/shared/api/network'
 import type { PublicEntry, PublicRating } from '@/shared/api/public-library'
 import { dateSaid, useBackOnline } from '@/shared/lib'
 import { useKeyName } from '@piano/ui/lib'
 import { useAccount } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
-import { ScreenHeader, StatusMessage, Button, StatusDot } from '@piano/ui'
+import { Button, say, ScreenHeader, StatusDot, StatusMessage } from '@piano/ui'
 import { PatternPreview, SongPreview } from '@/widgets/score-view'
 import { LoadFailed, ReportDialog } from '@/widgets/collection'
 import { About, Byline, Facts, ItemFrame, ReadingItem } from './PublicItemParts'
@@ -138,9 +140,13 @@ function PublicItem({ itemId }: { itemId: string }) {
   const { reading, rated, retry } = useItem(itemId)
   const [reporting, setReporting] = useState(false)
   const ownSource = reading.kind === 'song' ? reading.ownSource : undefined
-  const kept = useSyncExternalStore(songs.subscribe, () =>
+  const copy = useSyncExternalStore(songs.subscribe, () =>
     ownSource && songs.item(ownSource) ? ownSource : songs.making?.copiedFrom(itemId),
   )
+  const { trash } = useLibraryLayout()
+  const { untrash } = useLibraryActs()
+  const trashed = trash.some(({ id }) => id === copy)
+  const kept = trashed ? undefined : copy
   const editable = useEditablePatterns()
   const keptPattern =
     reading.kind === 'pattern'
@@ -149,9 +155,11 @@ function PublicItem({ itemId }: { itemId: string }) {
         )?.id
       : undefined
   const add = () => {
+    if (copy && trashed) return untrash([copy])
     if (reading.kind === 'song' && !kept)
       songs.making?.add(reading.song, { author: reading.entry.authorName, publicId: itemId })
-    else if (reading.kind === 'pattern' && !keptPattern && !making?.create(reading.pattern)) return
+    else if (reading.kind === 'pattern' && !keptPattern && !making?.create(reading.pattern))
+      return say(t('public.notAdded'))
     if (account) void library.save(itemId)
   }
   const open = () => {

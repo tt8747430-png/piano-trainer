@@ -13,7 +13,7 @@ export function NoHistory() {
 
 export function HistoryPreview() {
   const { t } = useTranslation('account')
-  const lines = useRunLines(useHistoryDay(useToday()))(useProgress(selectHistory).slice(0, 3))
+  const lines = useRunLines(useHistoryDay(useToday()))(useProgress(selectHistory)).slice(0, 3)
   const practised = useProgress((state) => Object.keys(state.seconds).length > 0)
   return (
     <ProfileSection

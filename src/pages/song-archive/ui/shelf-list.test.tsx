@@ -5,6 +5,7 @@ import {
   RouterProvider,
 } from '@tanstack/react-router'
 import { RotateCcw, Trash2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
@@ -75,33 +76,39 @@ async function opened(address: string, items = ITEMS) {
   const restored: string[][] = []
   const lost: string[][] = []
   const pieces = createPiecesStore()
-  const router = createRouter({
-    routeTree: createRootRoute({
-      component: () => (
-        <ShelfList
-          title="Archive"
-          when="Archived"
-          search="Search the Archive"
-          items={items}
-          count="3 items"
-          empty={null}
-          back
-          acts={{
-            restoreIcon: RotateCcw,
-            restore: (keys) => restored.push([...keys]),
-            loss: {
-              label: 'Delete',
-              allLabel: 'Delete all',
-              icon: Trash2,
-              run: (keys, done) => {
-                lost.push([...keys])
-                done()
-              },
+  const holding: { empty: () => void } = { empty: () => undefined }
+  const Shelf = () => {
+    const [held, setHeld] = useState(items)
+    useEffect(() => {
+      holding.empty = () => setHeld([])
+    }, [])
+    return (
+      <ShelfList
+        title="Archive"
+        when="Archived"
+        search="Search the Archive"
+        items={held}
+        count="3 items"
+        empty={null}
+        back
+        acts={{
+          restoreIcon: RotateCcw,
+          restore: (keys) => restored.push([...keys]),
+          loss: {
+            label: 'Delete',
+            allLabel: 'Delete all',
+            icon: Trash2,
+            run: (keys, done) => {
+              lost.push([...keys])
+              done()
             },
-          }}
-        />
-      ),
-    }),
+          },
+        }}
+      />
+    )
+  }
+  const router = createRouter({
+    routeTree: createRootRoute({ component: Shelf }),
     history: createMemoryHistory({ initialEntries: [address] }),
   })
   await render(
@@ -123,7 +130,7 @@ async function opened(address: string, items = ITEMS) {
       </ProgressStoreProvider>
     </SettingsStoreProvider>,
   )
-  return { router, restored, lost }
+  return { router, restored, lost, empty: () => holding.empty() }
 }
 
 it('keeps the search in the address, so a reload keeps it', async () => {
@@ -157,4 +164,12 @@ it('names a song’s composer and key in its column, not its original title', as
   await opened('/', [ARCHIVED_SONG])
   await expect.element(page.getByText('By the Light of the Moon')).toBeVisible()
   await expect.element(page.getByRole('cell', { name: 'A. Composer · C major' })).toBeVisible()
+})
+
+it('leaves Select when its last row goes', async () => {
+  const shelf = await opened('/', ITEMS.slice(0, 1))
+  await page.getByRole('button', { name: 'Select' }).click()
+  await expect.element(page.getByRole('button', { name: 'Cancel' })).toBeVisible()
+  shelf.empty()
+  await expect.element(page.getByRole('heading', { name: 'Archive' })).toBeVisible()
 })

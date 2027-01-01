@@ -252,14 +252,20 @@ export function ShelfList({
     const song = repertoire.entry(entry.id)
     return song ? entryTitles(song, locale).primary : ''
   }
-  const shown = items.filter(queryMatcher(items, (item) => [nameOfEntry(item.entry)], query))
-  const picked = [...chosen].filter((key) => items.some((item) => item.key === key))
-  const target = picked.length > 0 ? picked : shown.map((item) => item.key)
+  const kept = items.flatMap((item): ShelfRow[] =>
+    item.entry.kind === 'playlist' || repertoire.entry(item.entry.id)
+      ? [{ ...item, id: item.key, name: nameOfEntry(item.entry) }]
+      : [],
+  )
+  const rows = kept.filter(queryMatcher(kept, ({ name }) => [name], query))
+  const picked = [...chosen].filter((key) => kept.some((row) => row.key === key))
+  const target = picked.length > 0 ? picked : rows.map((row) => row.key)
   const stop = () => {
     setSelecting(false)
     setChosen(new Set())
   }
-  useSelectMode(selecting && items.length > 0, stop)
+  if (selecting && kept.length === 0) stop()
+  useSelectMode(selecting, stop)
   const choose = (keys: readonly string[], on: boolean) =>
     setChosen((was) => withChosen(was, keys, on))
   const heading = selecting
@@ -268,20 +274,15 @@ export function ShelfList({
       : t('shelf.selectTitle')
     : title
   const selectButton =
-    items.length === 0 ? null : (
+    kept.length === 0 ? null : (
       <Button tone="outline" onClick={selecting ? stop : () => setSelecting(true)}>
         {t(selecting ? 'select.cancel' : 'select.start')}
       </Button>
     )
   const field =
-    items.length === 0 ? null : (
+    kept.length === 0 ? null : (
       <SearchBox value={query} onChange={(q) => show({ q })} label={search} screen={title} />
     )
-  const rows = shown.flatMap((item): ShelfRow[] =>
-    item.entry.kind === 'playlist' || repertoire.entry(item.entry.id)
-      ? [{ ...item, id: item.key, name: nameOfEntry(item.entry) }]
-      : [],
-  )
   const list = useRef<HTMLDivElement>(null)
   const toggle = useListChoice(list, {
     on: selecting && !laptop,
@@ -299,7 +300,7 @@ export function ShelfList({
         <ScreenHeader
           title={heading}
           back={selecting ? undefined : (back ?? true)}
-          count={selecting || items.length === 0 ? undefined : count}
+          count={selecting || kept.length === 0 ? undefined : count}
           tools={selectButton}
           search={field}
         />
@@ -313,9 +314,9 @@ export function ShelfList({
           {field ? <div className="-mt-2">{field}</div> : null}
         </>
       )}
-      {items.length === 0 ? (
+      {kept.length === 0 ? (
         <div className={cn(!laptop && '-mt-2')}>{empty}</div>
-      ) : shown.length === 0 ? (
+      ) : rows.length === 0 ? (
         <StatusMessage
           kind="no-match"
           title={t('found.none', { query: query.trim() })}
@@ -351,7 +352,7 @@ export function ShelfList({
           </Group>
         </div>
       )}
-      {selecting && items.length > 0 ? (
+      {selecting ? (
         <Toolbar at="selection" label={t('select.actions')}>
           <Button
             icon={Restore}
