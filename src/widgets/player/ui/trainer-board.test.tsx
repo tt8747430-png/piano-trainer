@@ -65,7 +65,7 @@ const boardOf = (
     summary: null,
     toggleKey: nothing,
     pressKey: nothing,
-    playChord: nothing,
+    playKeys: nothing,
     clear: nothing,
     check: nothing,
     choose: nothing,

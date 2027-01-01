@@ -188,7 +188,7 @@ export type RoundEvent =
   | { readonly type: 'ask'; readonly question: Question }
   | { readonly type: 'toggleKey'; readonly midi: Midi }
   | { readonly type: 'pressKey'; readonly midi: Midi }
-  | { readonly type: 'playChord'; readonly keys: readonly Midi[] }
+  | { readonly type: 'playKeys'; readonly keys: readonly Midi[] }
   | { readonly type: 'clear' }
   | { readonly type: 'check' }
   | { readonly type: 'choose'; readonly option: string }
@@ -270,7 +270,7 @@ export function roundReducer(state: RoundState, event: RoundEvent): RoundState {
       return question.mode === 'key-degrees'
         ? pressDegree(state, question.notes, event.midi)
         : state
-    case 'playChord':
+    case 'playKeys':
       return choosesKeys(question)
         ? { ...state, selected: event.keys, result: checkKeys(question, event.keys) }
         : state

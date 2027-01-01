@@ -10,7 +10,7 @@ export {
   roundRange,
   targetKeys,
 } from './round-keys'
-export { isWholeChord, playsAnswer } from './answer-played'
+export { playsAnswer, wholeAnswer } from './answer-played'
 export { useDegreeName } from './use-degree-name'
 export {
   choiceAnswer,

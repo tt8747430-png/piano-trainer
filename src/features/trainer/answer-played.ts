@@ -1,24 +1,46 @@
 import { pitchClass, type Midi } from '@piano/music'
 import { checkKeys, type Question } from './round-machine'
 
-export function isWholeChord(question: Question, keys: readonly Midi[]): boolean {
-  if (question.mode !== 'build-chord') return false
-  const played = new Set(keys.map((key) => pitchClass(key)))
-  return played.size >= new Set(question.tones.map((tone) => tone.pitchClass)).size
+const OCTAVE = 12
+
+interface Played {
+  readonly together: readonly Midi[]
+  readonly line: readonly Midi[]
 }
 
-export function playsAnswer(question: Question, keys: readonly Midi[]): boolean {
+export function wholeAnswer(
+  question: Question,
+  { together, line }: Played,
+): readonly Midi[] | undefined {
+  if (question.mode === 'build-chord') {
+    const notes = (keys: readonly Midi[]) => new Set(keys.map((key) => pitchClass(key))).size
+    return notes(together) >= new Set(question.tones.map((tone) => tone.pitchClass)).size
+      ? together
+      : undefined
+  }
+  if (question.mode !== 'build-scale') return undefined
+  const [first] = line
+  const last = line.at(-1)
+  return first !== undefined && last !== undefined && Math.abs(last - first) === OCTAVE
+    ? [...new Set(line)]
+    : undefined
+}
+
+export function playsAnswer(question: Question, played: Played): boolean {
   switch (question.mode) {
     case 'build-chord':
-      return checkKeys(question, keys).correct
+    case 'build-scale': {
+      const keys = wholeAnswer(question, played)
+      return keys !== undefined && checkKeys(question, keys).correct
+    }
     case 'build-interval':
-      return keys.includes(question.high) && keys.every((key) => isEnd(question, key))
+      return (
+        played.together.includes(question.high) &&
+        played.together.every((key) => key === question.low || key === question.high)
+      )
     case 'read-note':
-      return keys.length === 1 && keys[0] === question.key
+      return played.together.length === 1 && played.together[0] === question.key
     default:
       return false
   }
 }
-
-const isEnd = ({ low, high }: { readonly low: Midi; readonly high: Midi }, key: Midi) =>
-  key === low || key === high
