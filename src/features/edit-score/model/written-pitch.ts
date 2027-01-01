@@ -21,7 +21,7 @@ import {
 } from '@piano/music'
 import { isSingleStaff, staffPlace, type StaffId } from '@piano/music/notation'
 
-interface PitchView {
+export interface PitchView {
   readonly transposing: boolean
   readonly hidden: readonly StaffId[]
 }
@@ -35,6 +35,7 @@ export interface WrittenPitch {
   readonly shift: number
   readonly keyOf: (key: Key) => Key
   readonly noteOf: <Note extends NamedNote>(note: Note) => Note
+  readonly soundingNote: (written: SpelledNote) => SpelledNote
   readonly chordOf: (chord: Chord) => Chord
   readonly soundingChord: (chord: Chord) => Chord
 }
@@ -60,6 +61,7 @@ export const CONCERT_PITCH: WrittenPitch = {
   shift: 0,
   keyOf: same,
   noteOf: same,
+  soundingNote: same,
   chordOf: same,
   soundingChord: same,
 }
@@ -76,6 +78,7 @@ export function pitchWritten(key: Key, shift: number): WrittenPitch {
       midi: midi(note.midi + shift),
       spelled: transposeNote(note.spelled, from, to, 2),
     }),
+    soundingNote: (written) => transposeNote(written, to, from, 2),
     chordOf: (chord) => transposeChord(chord, from, to),
     soundingChord: (chord) => transposeChord(chord, to, from),
   }

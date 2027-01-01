@@ -253,6 +253,7 @@ export {
 export { useWrittenPitch } from './model/use-written-pitch'
 export { swapPlaces } from './model/voices'
 export type { VoicePlace } from './model/spans'
+export { writtenAcross } from './model/written-across'
 export { printsWritten, writtenPitchAt, writtenShift } from './model/written-pitch'
 export { printedBarStart, caretSaid, barBeatOf, chosenRange } from './model/caret-said'
 export { layerInSight, rowsInSight, EVERY_STAFF } from './model/rows-in-sight'

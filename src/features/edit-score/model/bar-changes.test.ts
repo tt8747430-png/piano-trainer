@@ -98,6 +98,22 @@ describe('changing the key, meter and tempo at a bar', () => {
     expect(lines(store)[1]).toContain('word=lento')
   })
 
+  it('after a change, the tempo is the changed one, in the beat of the bar', () => {
+    const store = createEditorStore(
+      readDraft({ ...MUSIC, lines: ['{verse} C {tempo=60 unit=2} F {meter=3/4} G C'] }),
+      () => undefined,
+    )
+    const bars = barsOf(store.getState().draft)
+    expect(
+      [0, 1, 2, 3].map((bar) => tempoHere(store.getState(), (bars[bar]?.start ?? 0) + 10)),
+    ).toEqual([
+      { mark: MUSIC.tempo, unit: '4' },
+      { mark: 120, unit: '4' },
+      { mark: 120, unit: '4' },
+      { mark: 120, unit: '4' },
+    ])
+  })
+
   it('counts a tempo in the beat of the song’s meter', () => {
     const music: PieceMusic = { ...MUSIC, meter: '6/8' }
     const store = createEditorStore(readDraft(music), () => undefined)

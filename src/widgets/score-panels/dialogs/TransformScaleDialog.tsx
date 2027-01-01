@@ -2,7 +2,12 @@ import { MusicPicker } from '@piano/ui/music'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useScaleNameAfterRoot } from '@/shared/i18n'
-import { type ScaleOf, useEditorState, useEditorActions } from '@/features/edit-score'
+import {
+  type ScaleOf,
+  useEditorState,
+  useEditorActions,
+  useWrittenPitch,
+} from '@/features/edit-score'
 import { keyAt } from '@/entities/piece'
 import { keyScale, SCALE_KINDS, type ScaleKind, sameNote } from '@piano/music'
 import { Dialog, Field, Picker } from '@piano/ui'
@@ -48,7 +53,13 @@ function ScaleRow({
 export function TransformScaleDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation('editor')
   const actions = useEditorActions()
-  const key = useEditorState((state) => keyAt(state.draft, state.caret))
+  const written = useWrittenPitch()
+  const sounding = useEditorState((state) => keyAt(state.draft, state.caret))
+  const key = written.keyOf(sounding)
+  const sounded = (scale: ScaleOf): ScaleOf => ({
+    ...scale,
+    root: written.soundingNote(scale.root),
+  })
   const [from, setFrom] = useState<ScaleOf>(() => ({ root: key.tonic, kind: keyScale(key) }))
   const [to, setTo] = useState<ScaleOf>(() => ({ root: key.tonic, kind: otherMode(keyScale(key)) }))
   const same = from.kind === to.kind && sameNote(from.root, to.root)
@@ -63,7 +74,7 @@ export function TransformScaleDialog({ onClose }: { onClose: () => void }) {
         label: t('transformScale.apply'),
         reason: same ? t('reason.twoScales') : undefined,
         onSubmit: () => {
-          actions.dispatch({ type: 'transformScale', from, to })
+          actions.dispatch({ type: 'transformScale', from: sounded(from), to: sounded(to) })
           onClose()
         },
       }}

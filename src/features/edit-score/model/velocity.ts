@@ -1,5 +1,5 @@
 import type { Draft, NoteLayer } from '@/entities/piece'
-import { spellNotes } from './chosen'
+import { spellNotesAcross } from './chosen'
 import type { Where } from './notes'
 import { markedWhere } from './stems'
 import type { EditorState } from './state'
@@ -12,7 +12,7 @@ export const velocityNotes = (
 ): Draft => markedWhere(draft, layer, where, 'velocity', velocity)
 
 export const chosenVelocity = (state: EditorState): number | null => {
-  const chosen = spellNotes(state)
+  const chosen = spellNotesAcross(state)
   const [first] = chosen
   const velocity = first?.marks?.velocity
   return velocity !== undefined && chosen.every((n) => n.marks?.velocity === velocity)

@@ -1,5 +1,13 @@
-import { barsOf, isHandLayer, layerStaff, meterAt, type Draft, perDraft } from '@/entities/piece'
-import { barTicks, chordsOutOfReach } from '@piano/music'
+import {
+  barsInTime,
+  barsOf,
+  isHandLayer,
+  layerStaff,
+  meterAt,
+  type Draft,
+  perDraft,
+} from '@/entities/piece'
+import { barTicks, chordsOutOfReach, isSplitBar } from '@piano/music'
 import { reachOf, staffPlace } from '@piano/music/notation'
 import { draftPickup } from './bars'
 import { knownInstrument, noteRanges } from './instrument-ranges'
@@ -15,7 +23,9 @@ function barIssues(draft: Draft): ProofIssue[] {
     return free ? 0 : bar.ticks - barTicks(meterAt(draft, start))
   })
   const pickup = draftPickup(draft)
+  const counted = barsInTime(draft)
   const joined = (index: number) => {
+    if (pickup && index === 0) return false
     const first = bars[index]
     const second = bars[index + 1]
     return (
@@ -28,16 +38,22 @@ function barIssues(draft: Draft): ProofIssue[] {
     const by = offs[index] ?? 0
     const upbeat = pickup && index === 0
     const answersUpbeat = pickup && index === bars.length - 1 && by < 0
-    if (by === 0 || upbeat || answersUpbeat || joined(index) || joined(index - 1)) return []
+    const split = joined(index) || joined(index - 1) || isSplitBar(counted, index, draft.meter)
+    if (by === 0 || upbeat || answersUpbeat || split) return []
     return [
       { kind: by > 0 ? ('barLong' as const) : ('barShort' as const), at: start, layer: null, by },
     ]
   })
 }
 
+const playedNotes = (draft: Draft) =>
+  staffNotes(draft).map(
+    ([layer, notes]) => [layer, notes.filter((note) => !note.marks?.cue)] as const,
+  )
+
 function rangeIssues(draft: Draft): ProofIssue[] {
   const ranges = noteRanges(draft)
-  return staffNotes(draft).flatMap(([layer, notes]) => {
+  return playedNotes(draft).flatMap(([layer, notes]) => {
     const range = ranges[layerStaff(layer)]
     if (!range) return []
     return notes.flatMap(({ midi, startTick }) =>
@@ -55,7 +71,7 @@ function rangeIssues(draft: Draft): ProofIssue[] {
 }
 
 function reachIssues(draft: Draft): ProofIssue[] {
-  return staffNotes(draft).flatMap(([layer, notes]) => {
+  return playedNotes(draft).flatMap(([layer, notes]) => {
     const hand = isHandLayer(layer)
     if (!hand && knownInstrument(draft.staves[staffPlace(layer)]?.name)) return []
     const parts = hand

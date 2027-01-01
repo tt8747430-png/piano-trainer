@@ -61,3 +61,7 @@ describe('a sign typed at a rest', () => {
     expect(fieldClosedBy(kind, at(0, 'r/4 | C5/4'))).toBe(closed)
   })
 })
+
+it.each<FieldKind>(['interval', 'moveBy'])('its %s field is open inside a held note', (kind) => {
+  expect(fieldClosedBy(kind, at(1, 'C5/2 r/2 | C5/4'))).toBeNull()
+})

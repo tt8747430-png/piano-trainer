@@ -136,12 +136,12 @@ export function typedTuplet(text: string) {
   }
 }
 
-const MOVE = /^([+-]?)(\d+(?:\.\d+)?)(?:\/(\d+))?$/
+const MOVE = /^([+-]?)\s*(?:(\d+)\s+(?=\d+\s*\/))?(\d+(?:\.\d+)?)(?:\s*\/\s*(\d+))?$/
 export function typedMove(text: string): number | null {
-  const typed = MOVE.exec(packed(text))
+  const typed = MOVE.exec(text.trim())
   if (!typed) return null
-  const [, sign, size, over] = typed
-  const ticks = Math.round((Number(size) / (over ? Number(over) : 1)) * TICKS_PER_BEAT)
+  const [, sign, whole = 0, size, over = 1] = typed
+  const ticks = Math.round((Number(whole) + Number(size) / Number(over)) * TICKS_PER_BEAT)
   return ticks === 0 || !Number.isFinite(ticks) ? null : signed(ticks, sign)
 }
 

@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { TICKS_PER_BEAT } from '@piano/music'
 import { readDraft, type Draft, type PieceMusic } from '@/entities/piece'
 import { proofread } from './proofread'
@@ -59,4 +59,61 @@ it.each<[string, number[], string[]]>([
   ['a bar divided by a repeat', [4, 1, 3, 4], []],
 ])('reads %s', (_, beats, issues) => {
   expect(proofread(withBars(beats)).map(({ kind }) => kind)).toEqual(issues)
+})
+
+it('leaves notes of cue size to whoever plays them', () => {
+  const staves = [{ name: 'Soprano', notes: 'C3/4[cue] | C3/4' }]
+  expect(found({ lines: ['{verse} C F'], staves, leadSheet: true })).toEqual(['tooLow staff0'])
+})
+
+describe('bars of the wrong length', () => {
+  const shortened = (line: string, short: readonly [bar: number, beats: number][]) => {
+    const draft = readDraft({ ...MUSIC, lines: [`{verse} ${line}`] })
+    const beats = new Map(short)
+    const first = draft.sections[0]
+    if (!first) return []
+    let bar = -1
+    const systems = first.systems.map((system) =>
+      system.map((each) => {
+        bar += 1
+        return { ...each, ticks: (beats.get(bar) ?? each.ticks / TICKS_PER_BEAT) * TICKS_PER_BEAT }
+      }),
+    )
+    return proofread({ ...draft, sections: [{ ...first, systems }] })
+      .filter(({ kind }) => kind === 'barShort' || kind === 'barLong')
+      .map(({ kind, at }) => `${kind} ${at / TICKS_PER_BEAT}`)
+  }
+
+  it.each<[string, string, [number, number][], string[]]>([
+    [
+      'a bar that the upbeat completes at a repeat',
+      '|: C F G C :| F G C',
+      [
+        [0, 1],
+        [3, 3],
+      ],
+      [],
+    ],
+    [
+      'a short first bar after the upbeat',
+      'C F G C',
+      [
+        [0, 1],
+        [1, 3],
+      ],
+      ['barShort 1'],
+    ],
+    [
+      'a last bar that the upbeat completes',
+      'C F G C',
+      [
+        [0, 1],
+        [3, 3],
+      ],
+      [],
+    ],
+    ['a short bar in the middle', 'C F G C', [[1, 3]], ['barShort 4']],
+  ])('%s', (_what, line, short, expected) => {
+    expect(shortened(line, short)).toEqual(expected)
+  })
 })

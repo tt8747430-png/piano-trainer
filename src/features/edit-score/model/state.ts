@@ -276,7 +276,7 @@ export type EditorAction =
   | { readonly type: 'requantize' }
   | { readonly type: 'intoKey' }
   | { readonly type: 'lyricVerse'; readonly by: -1 | 1 }
-  | { readonly type: 'chorus'; readonly verse?: number }
+  | { readonly type: 'chorus'; readonly verse?: number; readonly turnsOn?: boolean }
   | { readonly type: 'voice'; readonly create?: 'voice' | 'slash' }
   | { readonly type: 'cross'; readonly to: Crossing; readonly joins?: boolean }
   | {
@@ -359,9 +359,13 @@ export type EditorAction =
   | { readonly type: 'courtesy'; readonly look?: Courtesy }
   | { readonly type: 'grace'; readonly kind?: GraceKind }
   | { readonly type: 'accidental'; readonly accidental: Accidental }
-  | { readonly type: 'quarterTone'; readonly accidental: QuarterAccidental }
-  | { readonly type: 'microtone'; readonly accidental: Microtone }
-  | { readonly type: 'naturalSign'; readonly sign: NaturalSign }
+  | {
+      readonly type: 'quarterTone'
+      readonly accidental: QuarterAccidental
+      readonly turnsOn?: boolean
+    }
+  | { readonly type: 'microtone'; readonly accidental: Microtone; readonly turnsOn?: boolean }
+  | { readonly type: 'naturalSign'; readonly sign: NaturalSign; readonly turnsOn?: boolean }
   | {
       readonly type: 'fingers'
       readonly fingers: readonly WrittenFinger[]
@@ -475,7 +479,7 @@ export type EditorAction =
   | { readonly type: 'invert' }
   | { readonly type: 'retrograde' }
   | { readonly type: 'rotate'; readonly by: 1 | -1 }
-  | { readonly type: 'scale'; readonly by: DurationScale }
+  | { readonly type: 'scale'; readonly by: DurationScale; readonly about?: Tick }
   | { readonly type: 'explode' }
   | { readonly type: 'slashes' }
   | { readonly type: 'realize' }
@@ -501,7 +505,7 @@ export type EditorAction =
     }
   | { readonly type: 'stepSystem'; readonly starts: readonly number[]; readonly by: 1 | -1 }
   | { readonly type: 'rehearsalMark'; readonly mark: RehearsalMark }
-  | { readonly type: 'rhythmSlash' }
+  | { readonly type: 'rhythmSlash'; readonly turnsOn?: boolean }
   | { readonly type: 'textBox' }
   | { readonly type: 'textFlag'; readonly flag: TextFlag }
   | { readonly type: 'characterFlag'; readonly flag: CharacterFlag }
@@ -525,7 +529,7 @@ export type EditorAction =
   | { readonly type: 'fingerToAfter'; readonly after: Tick | null }
   | { readonly type: 'noteLevel'; readonly level: NoteLevel | null }
   | { readonly type: 'markSize'; readonly size: MarkSize | null }
-  | { readonly type: 'pass'; readonly pass: PlayPass }
+  | { readonly type: 'pass'; readonly pass: PlayPass; readonly turnsOn?: boolean }
   | { readonly type: 'velocity'; readonly velocity: number | null; readonly joins?: boolean }
   | { readonly type: 'flag'; readonly flag: NoteFlag; readonly turnsOn?: boolean }
   | { readonly type: 'spanFlag'; readonly flag: SpanFlag }

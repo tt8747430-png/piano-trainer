@@ -1,4 +1,4 @@
-import { meterAt } from '@/entities/piece'
+import { meterAt, tempoInForce } from '@/entities/piece'
 import { beatUnit, tempoMark, type TempoChange, type TempoUnit, type Tick } from '@piano/music'
 import { midBarlineAt, midBarlineRefused, tempoChangeAt } from './bar-changes'
 import { chosenTick } from './chosen'
@@ -15,14 +15,9 @@ export const midBarlineRefusal = (state: EditorState) =>
 
 export function tempoHere(state: EditorState, at?: Tick): { mark: number; unit: TempoUnit } {
   const { draft } = state
-  const tick = at ?? chosenTick(state)
-  if (tick <= 0) {
-    const unit = draft.tempoUnit ?? beatUnit(draft.meter)
-    return { mark: Math.round(tempoMark(draft.tempo, unit, draft.meter)), unit }
-  }
-  const change = tempoChangeAt(draft, tick)
-  return {
-    mark: change?.tempo ?? Math.round(draft.tempo),
-    unit: change?.unit ?? beatUnit(meterAt(draft, tick)),
-  }
+  const tick = Math.max(0, at ?? chosenTick(state))
+  const meter = meterAt(draft, tick)
+  const own = tick === 0 ? draft.tempoUnit : tempoChangeAt(draft, tick)?.unit
+  const unit = own ?? beatUnit(meter)
+  return { mark: tempoMark(tempoInForce(draft, tick).tempo, unit, meter), unit }
 }

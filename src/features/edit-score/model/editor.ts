@@ -1,3 +1,4 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import { sameValue } from '@/shared/lib'
 import { chosenLine, lineWorded } from './line-words'
 import {
@@ -42,7 +43,7 @@ import {
 import { movedClef, setClefIn } from './clefs'
 import { shownRows, staffLeftFor } from './rows'
 import { addExtraStaff, extraLayer, onStandingStaff, removeExtraStaves } from './extra-staves'
-import { scaleNotes } from './scale'
+import { scaledAbout, scaleNotes } from './scale'
 import { barsSpan } from './timeline'
 import { chordSpan, explodeNotes, implodeNotes, movedToStaff, staffBeside } from './explode'
 import { isGridStep, movedByGrid, nextGrid, requantized } from './grid'
@@ -58,6 +59,7 @@ import {
   shownValue,
   spellSpan,
   takenAway,
+  spellNotes,
 } from './chosen'
 import { versesMoved } from './lyric-verses'
 import { moveCaret, placeCaret, placed, selectionSpan, stepOf, insertPlace } from './caret-moves'
@@ -132,6 +134,7 @@ import {
   setSyllable,
   setVerseText,
   singsHere,
+  chorusTurnsOn,
 } from './lyrics'
 import {
   clearArticulations,
@@ -224,6 +227,9 @@ import {
   type Where,
   notesOf,
   writtenOver,
+  carriesQuarterTone,
+  carriesMicrotone,
+  carriesNaturalSign,
 } from './notes'
 import { flagTempoAt, setBarKey, setTempoAt, tempoChangeAt, toggleMidBarline } from './bar-changes'
 import { accidentalsSimplified } from './simplest-accidentals'
@@ -272,8 +278,9 @@ import {
   slashNotes,
   stemsTo,
   holdFermatas,
+  carriesRhythmSlash,
 } from './stems'
-import { passNotes } from './passes'
+import { passNotes, playOnPass } from './passes'
 import { velocityNotes } from './velocity'
 import { swapped } from './swap'
 import { overdubVoice, writeTake } from './take-edits'
@@ -574,6 +581,30 @@ const ACROSS_STAVES: ReadonlySet<EditorAction['type']> = new Set([
   'transformScale',
   'mapPitches',
   'flag',
+  'quarterTone',
+  'naturalSign',
+  'microtone',
+  'scissors',
+  'meetNext',
+  'flip',
+  'beam',
+  'regroup',
+  'intoKey',
+  'invert',
+  'rotate',
+  'retrograde',
+  'rhythmSlash',
+  'markSize',
+  'fingerLook',
+  'fingerToAfter',
+  'noteLevel',
+  'finalSpeed',
+  'trillAccidental',
+  'ink',
+  'pass',
+  'velocity',
+  'scale',
+  'lyricVerse',
 ])
 
 const FERMATA_EDITS: ReadonlySet<EditorAction['type']> = new Set([
@@ -587,7 +618,9 @@ const changesFermatas = (state: EditorState, action: EditorAction): boolean =>
   FERMATA_EDITS.has(action.type) || (action.type === 'delete' && state.mark !== null)
 
 const reachesStaves = (action: Keyed): boolean =>
-  ACROSS_STAVES.has(action.type) || (action.type === 'line' && action.line === 'slur')
+  ACROSS_STAVES.has(action.type) ||
+  (action.type === 'line' && action.line === 'slur') ||
+  (action.type === 'chorus' && action.verse === undefined)
 
 const atCaretStaves = (action: Keyed): boolean =>
   reachesStaves(action) || action.type === 'dynamics' || action.type === 'text'
@@ -607,6 +640,7 @@ function eachCaretStaff(
   state: EditorState,
   staves: readonly NoteLayer[],
   edit: (alone: EditorState, layer: NoteLayer) => EditorState,
+  joins = false,
 ): EditorState {
   const ownLast = [...staves.filter((layer) => layer !== state.layer), state.layer].filter(
     (layer): layer is NoteLayer => layer !== 'chords' && staves.includes(layer),
@@ -623,42 +657,80 @@ function eachCaretStaff(
     }
     return edit(alone, layer)
   }, state)
-  return asOneStep(state, {
-    ...done,
-    layer: state.layer,
-    enteringAt: done.enteringAt && { ...done.enteringAt, layer: state.layer },
-    insert: state.insert,
-    caretReach: state.caretReach,
-  })
+  return asOneStep(
+    state,
+    {
+      ...done,
+      layer: state.layer,
+      enteringAt: done.enteringAt && { ...done.enteringAt, layer: state.layer },
+      insert: state.insert,
+      caretReach: state.caretReach,
+    },
+    joins,
+  )
 }
+
+const joinsLast = (action: Keyed): boolean => 'joins' in action && action.joins === true
 
 function onCaretStaves(state: EditorState, action: Keyed): EditorState {
   const staves = caretStaves(state)
   const decided = decidedOnce(state, staves, action)
-  return eachCaretStaff(state, staves, (alone) => reduceChosen(alone, decided))
+  return eachCaretStaff(state, staves, (alone) => reduceChosen(alone, decided), joinsLast(action))
+}
+
+const TOGGLES = [
+  'line',
+  'mark',
+  'flag',
+  'quarterTone',
+  'microtone',
+  'naturalSign',
+  'rhythmSlash',
+  'pass',
+  'chorus',
+] as const satisfies readonly Keyed['type'][]
+
+type Toggle = Extract<Keyed, { readonly type: (typeof TOGGLES)[number] }>
+
+const isToggle = (action: Keyed): action is Toggle => TOGGLES.some((type) => type === action.type)
+
+function turnsOnAt(state: EditorState, layer: NoteLayer, action: Toggle): boolean | null {
+  const here = { ...state, layer }
+  const unlessAll = (carried: (notes: readonly PlacedNote[]) => boolean): boolean | null => {
+    const notes = spellNotes(here)
+    return notes.length === 0 ? null : !carried(notes)
+  }
+  switch (action.type) {
+    case 'line': {
+      const already = lineDrawn(here, action.line)
+      return already === null ? null : !already
+    }
+    case 'mark':
+      return markTurnsOn(state.draft, layer, markSpan(here, action.mark), action.mark)
+    case 'flag':
+      return flagTurnsOn(state.draft, layer, spellSpan(here), action.flag)
+    case 'quarterTone':
+      return unlessAll((notes) => carriesQuarterTone(notes, action.accidental))
+    case 'microtone':
+      return unlessAll((notes) => carriesMicrotone(notes, action.accidental))
+    case 'naturalSign':
+      return unlessAll((notes) => carriesNaturalSign(notes, action.sign))
+    case 'rhythmSlash':
+      return unlessAll(carriesRhythmSlash)
+    case 'pass':
+      return unlessAll((notes) => playOnPass(notes, action.pass))
+    case 'chorus':
+      return chorusTurnsOn(state.draft, layer, spellSpan(here))
+  }
 }
 
 function decidedOnce(state: EditorState, staves: readonly NoteLayer[], action: Keyed): Keyed {
-  if (
-    (action.type !== 'mark' && action.type !== 'flag' && action.type !== 'line') ||
-    action.turnsOn !== undefined
-  )
-    return action
-  const turns = staves.map((layer) => {
-    if (action.type === 'line') {
-      const already = lineDrawn({ ...state, layer }, action.line)
-      return already === null ? null : !already
-    }
-    const where =
-      action.type === 'mark'
-        ? markSpan({ ...state, layer }, action.mark)
-        : spellSpan({ ...state, layer })
-    return action.type === 'mark'
-      ? markTurnsOn(state.draft, layer, where, action.mark)
-      : flagTurnsOn(state.draft, layer, where, action.flag)
-  })
-  if (turns.every((turn) => turn === null)) return action
-  return { ...action, turnsOn: turns.some((turn) => turn === true) }
+  if (action.type === 'scale') return { about: scaledAbout(state), ...action }
+  if (!isToggle(action)) return action
+  const turns = staves.map((layer) => turnsOnAt(state, layer, action))
+  return turns.every((turn) => turn === null)
+    ? action
+    : { turnsOn: turns.some((turn) => turn === true), ...action }
 }
 
 function acrossStaves(state: EditorState, action: Keyed): EditorState {
@@ -669,12 +741,16 @@ function acrossStaves(state: EditorState, action: Keyed): EditorState {
     (now, layer) => reduceChosen({ ...now, layer, selection, mark: null, moreMarks: [] }, decided),
     state,
   )
-  return asOneStep(state, {
-    ...done,
-    layer: state.layer,
-    selection,
-    caret: placed(done.draft, state.layer, state.caret),
-  })
+  return asOneStep(
+    state,
+    {
+      ...done,
+      layer: state.layer,
+      selection,
+      caret: placed(done.draft, state.layer, state.caret),
+    },
+    joinsLast(action),
+  )
 }
 
 function reduceChosen(state: EditorState, action: Keyed): EditorState {
@@ -1500,11 +1576,17 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'accidental':
       return accidentalEdit(state, (d, l, w) => toggleAccidental(d, l, w, action.accidental))
     case 'quarterTone':
-      return accidentalEdit(state, (d, l, w) => toggleQuarterTone(d, l, w, action.accidental))
+      return accidentalEdit(state, (d, l, w) =>
+        toggleQuarterTone(d, l, w, action.accidental, action.turnsOn),
+      )
     case 'naturalSign':
-      return accidentalEdit(state, (d, l, w) => toggleNaturalSign(d, l, w, action.sign))
+      return accidentalEdit(state, (d, l, w) =>
+        toggleNaturalSign(d, l, w, action.sign, action.turnsOn),
+      )
     case 'microtone':
-      return accidentalEdit(state, (d, l, w) => toggleMicrotone(d, l, w, action.accidental))
+      return accidentalEdit(state, (d, l, w) =>
+        toggleMicrotone(d, l, w, action.accidental, action.turnsOn),
+      )
     case 'grace': {
       if (layer === 'chords') return state
       const graced = graceNotes(draft, layer, chosenSpan(state), action.kind ?? state.graceKind)
@@ -1631,7 +1713,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'textSystem':
       return noteEdit(state, (d, l, w) => toggleTextSystem(d, l, w, state.voice), chosenSpan)
     case 'rhythmSlash':
-      return noteEdit(state, slashNotes)
+      return noteEdit(state, (d, l, w) => slashNotes(d, l, w, action.turnsOn))
     case 'notehead':
       return noteEdit(state, (d, l, w) => headNotes(d, l, w, action.head))
     case 'markSize':
@@ -1651,9 +1733,14 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'ink':
       return noteEdit(state, (d, l, w) => inkNotes(d, l, w, action.ink))
     case 'pass':
-      return noteEdit(state, (d, l, w) => passNotes(d, l, w, action.pass))
+      return noteEdit(state, (d, l, w) => passNotes(d, l, w, action.pass, action.turnsOn))
     case 'velocity':
-      return noteEdit(state, (d, l, w) => velocityNotes(d, l, w, action.velocity))
+      return noteEdit(
+        state,
+        (d, l, w) => velocityNotes(d, l, w, action.velocity),
+        spellSpan,
+        action.joins,
+      )
     case 'flag':
       return noteEdit(state, (d, l, w) => flagNotes(d, l, w, action.flag, action.turnsOn))
     case 'spanFlag': {
@@ -1673,7 +1760,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'regroup':
       return noteEdit(state, regroupNotes)
     case 'scale':
-      return noteEdit(state, (d, l, w) => scaleNotes(d, l, w, action.by))
+      return noteEdit(state, (d, l, w) => scaleNotes(d, l, w, action.by, action.about))
     case 'barLength':
       return commit(state, setBarLengths(draft, chosenBars(state), action.units), {
         selection: state.selection,
@@ -1828,7 +1915,8 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       })
     }
     case 'chorus': {
-      if (action.verse === undefined) return noteEdit(state, chorusToggled)
+      if (action.verse === undefined)
+        return noteEdit(state, (d, l, w) => chorusToggled(d, l, w, action.turnsOn))
       const marked = chorusAt(draft, caret, action.verse, caretLine(draft, layer, state.voice))
       return marked === draft ? state : commit(state, marked, { struck: null })
     }

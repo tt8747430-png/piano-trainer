@@ -159,16 +159,28 @@ const chorusSet = (lyrics: NoteLyrics, on: boolean, verse?: number): NoteLyrics 
       : syllable,
   )
 
-export function chorusToggled(draft: Draft, layer: NoteLayer, where: Where): Draft {
-  const notes = notesOf(draft, layer)
-  const sings = (n: PlacedNote) => isAt(where)(n) && n.lyrics?.some(Boolean) === true
-  const chosen = notes.filter(sings)
-  if (chosen.length === 0) return draft
-  const on = !chosen.every((n) => isChorus(n.lyrics))
+const sungWhere = (draft: Draft, layer: NoteLayer, where: Where): readonly PlacedNote[] =>
+  notesOf(draft, layer).filter((n) => isAt(where)(n) && n.lyrics?.some(Boolean) === true)
+
+export function chorusTurnsOn(draft: Draft, layer: NoteLayer, where: Where): boolean | null {
+  const sung = sungWhere(draft, layer, where)
+  return sung.length === 0 ? null : !sung.every((n) => isChorus(n.lyrics))
+}
+
+export function chorusToggled(
+  draft: Draft,
+  layer: NoteLayer,
+  where: Where,
+  turnsOn = chorusTurnsOn(draft, layer, where),
+): Draft {
+  const sung = new Set(sungWhere(draft, layer, where))
+  if (sung.size === 0 || turnsOn === null) return draft
   return withNotes(
     draft,
     layer,
-    notes.map((n) => (n.lyrics && sings(n) ? { ...n, lyrics: chorusSet(n.lyrics, on) } : n)),
+    notesOf(draft, layer).map((n) =>
+      n.lyrics && sung.has(n) ? { ...n, lyrics: chorusSet(n.lyrics, turnsOn) } : n,
+    ),
   )
 }
 

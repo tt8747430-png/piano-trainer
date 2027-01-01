@@ -11,6 +11,7 @@ import {
 } from '@/entities/piece'
 import type { Tick } from '@piano/music'
 import { withoutHands } from './chart-music'
+import { cutNote } from './cut-note'
 import { barsSpan } from './timeline'
 
 export const ACCOMPANY_SCOPES = ['bar', 'phrase', 'song'] as const
@@ -47,7 +48,9 @@ export function accompany(
   const inSpan = (start: Tick) => start >= from && start < to
   const hand = (id: 'rh' | 'lh', kept: readonly PlacedNote[]) =>
     [
-      ...kept.filter((n) => !inSpan(n.startTick)),
+      ...kept
+        .filter((n) => !inSpan(n.startTick))
+        .flatMap((n) => (n.startTick < from ? cutNote(n, from).slice(0, 1) : [n])),
       ...played.notes
         .filter((n) => n.hand === id && inSpan(n.startTick))
         .map((n) => playedNote(n, to)),

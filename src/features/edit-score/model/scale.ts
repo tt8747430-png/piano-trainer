@@ -1,5 +1,6 @@
 import type { PlacedNote } from '@piano/music/arrangement'
-import { spellNotes } from './chosen'
+import { selectedStaves } from './chord-note'
+import { spellNotes, spellNotesAcross } from './chosen'
 import { type Draft, type NoteLayer, totalTicks } from '@/entities/piece'
 import { voiceOf, type Tick } from '@piano/music'
 import { carried } from './moved-spans'
@@ -12,15 +13,15 @@ export type DurationScale = 0.5 | 2
 function scaledFrom(
   taken: readonly PlacedNote[],
   by: DurationScale,
+  from: Tick,
 ): ReadonlyMap<PlacedNote, PlacedNote> | null {
   if (taken.length === 0) return null
-  const start = Math.min(...taken.map((n) => n.startTick))
   const scaled = new Map(
     taken.map((n) => [
       n,
       {
         ...n,
-        startTick: start + (n.startTick - start) * by,
+        startTick: from + (n.startTick - from) * by,
         durationTicks: n.durationTicks * by,
       },
     ]),
@@ -32,13 +33,25 @@ function scaledFrom(
     : null
 }
 
-export function scaleNotes(draft: Draft, layer: NoteLayer, where: Where, by: DurationScale): Draft {
+const firstStart = (notes: readonly PlacedNote[]): Tick =>
+  Math.min(...notes.map((n) => n.startTick))
+
+export const scaledAbout = (state: EditorState): Tick => firstStart(spellNotesAcross(state))
+
+export function scaleNotes(
+  draft: Draft,
+  layer: NoteLayer,
+  where: Where,
+  by: DurationScale,
+  about?: Tick,
+): Draft {
   const notes = notesOf(draft, layer)
   const taken = notes.filter(isAt(where))
-  const moved = scaledFrom(taken, by)
+  const from = about ?? firstStart(taken)
+  const moved = scaledFrom(taken, by, from)
   if (!moved) return draft
   const scaled = [...moved.values()]
-  const start = Math.min(...scaled.map((n) => n.startTick))
+  const start = firstStart(taken)
   const end = Math.max(...scaled.map((n) => n.startTick + n.durationTicks))
   const onsets = new Set(taken.map((n) => n.startTick))
   const covered = (n: PlacedNote) =>
@@ -50,7 +63,7 @@ export function scaleNotes(draft: Draft, layer: NoteLayer, where: Where, by: Dur
   const grown = end > totalTicks(draft) ? reaching(draft, end - 1) : draft
   const sounded = Math.max(...taken.map((n) => n.startTick + n.durationTicks))
   const voices = new Set(taken.map(voiceOf))
-  const scaledTick = (tick: Tick) => start + Math.round((tick - start) * by)
+  const scaledTick = (tick: Tick) => from + Math.round((tick - from) * by)
   const written = {
     ...withNotes(
       grown,
@@ -84,4 +97,8 @@ export function scaleNotes(draft: Draft, layer: NoteLayer, where: Where, by: Dur
 }
 
 export const canScale = (state: EditorState, by: DurationScale): boolean =>
-  scaledFrom(spellNotes(state), by) !== null
+  selectedStaves(state.draft, state.layer, state.selection)
+    .map((layer) => spellNotes({ ...state, layer }))
+    .filter((notes) => notes.length > 0)
+    .map((notes) => scaledFrom(notes, by, scaledAbout(state)))
+    .reduce((all, scaled) => all && scaled !== null, spellNotesAcross(state).length > 0)

@@ -52,9 +52,13 @@ export function commit(
   }
 }
 
-export function asOneStep(before: EditorState, after: EditorState): EditorState {
+export function asOneStep(before: EditorState, after: EditorState, joins = false): EditorState {
   if (after.draft === before.draft) return after
-  return { ...after, past: [...before.past, snapshotOf(before)].slice(-HISTORY), future: [] }
+  return {
+    ...after,
+    past: joins ? before.past : [...before.past, snapshotOf(before)].slice(-HISTORY),
+    future: [],
+  }
 }
 
 const fromTheNotes = (state: EditorState, back: Snapshot): Partial<Snapshot> =>

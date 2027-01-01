@@ -24,14 +24,7 @@ import { isSingleStaff, ticksOf, type CharacterFlag, type TupletCount } from '@p
 import type { ShortcutScope } from '@piano/ui/lib'
 import { selectionSpan, insertPlace } from './caret-moves'
 import { caretReached } from './caret-staves'
-import {
-  chosenNotes,
-  chosenSpan,
-  shownValue,
-  spellNotes,
-  spellNotesAcross,
-  spellSpan,
-} from './chosen'
+import { chosenNotes, chosenSpan, shownValue, spellNotesAcross, spellSpan } from './chosen'
 import { selectedStaves } from './chord-note'
 import {
   canPasteArticulations,
@@ -104,6 +97,7 @@ import {
   flippable,
   headOf,
   type NoteFlag,
+  carriesRhythmSlash,
 } from './stems'
 import { takesDot, takesTuplet, TUPLET_WORDS } from './values'
 import {
@@ -208,7 +202,7 @@ const toggled = (checked: boolean): CommandState => ({ shown: true, enabled: tru
 
 const shownIf = (shown: boolean): CommandState => ({ shown, enabled: true })
 
-const spelt = (editor: EditorState) => spellNotes(editor).length > 0
+const spelt = (editor: EditorState) => spellNotesAcross(editor).length > 0
 const onStaff = (editor: EditorState) => editor.layer !== 'chords'
 const chosenValue = (editor: EditorState) => (shownValue(editor) ?? editor.value).value
 
@@ -216,7 +210,7 @@ const needsNote = (editor: EditorState) => when(spelt(editor), 'reason.chooseNot
 const needsNoteInVoice = (editor: EditorState) =>
   when(notesEdited(editor).length > 0, 'reason.chooseNote')
 const needsNotes = (editor: EditorState) =>
-  when(spellNotes(editor).length > 1, 'reason.chooseNotes')
+  when(spellNotesAcross(editor).length > 1, 'reason.chooseNotes')
 const caretReaches = (direction: -1 | 1) => (editor: EditorState) =>
   when(caretReached(editor, direction) !== editor, 'reason.noStaffBeside')
 const chosenOnStaves = (editor: EditorState): readonly PlacedNote[] =>
@@ -520,7 +514,7 @@ const spanFlagCommands = SPAN_FLAGS.map((flag) =>
 )
 
 const courtesyState = (look: Courtesy) => (editor: EditorState) => {
-  const notes = spellNotes(editor)
+  const notes = spellNotesAcross(editor)
   return when(
     notes.length > 0,
     'reason.chooseNote',
@@ -713,7 +707,7 @@ const divides = (editor: EditorState) =>
 
 const sings = (editor: EditorState) =>
   when(
-    spellNotes(editor).some((n) => n.lyrics?.some(Boolean)),
+    spellNotesAcross(editor).some((n) => n.lyrics?.some(Boolean)),
     'reason.chooseSung',
   )
 
@@ -1824,12 +1818,8 @@ export const COMMAND_LIST = [
     { type: 'rhythmSlash' },
     {
       state: (editor) => {
-        const notes = spellNotes(editor)
-        return when(
-          notes.length > 0,
-          'reason.chooseNote',
-          notes.length > 0 && notes.every((n) => n.marks?.slash === 'rhythm'),
-        )
+        const notes = spellNotesAcross(editor)
+        return when(notes.length > 0, 'reason.chooseNote', carriesRhythmSlash(notes))
       },
     },
   ),

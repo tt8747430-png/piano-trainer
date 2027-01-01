@@ -29,7 +29,7 @@ const REST_SIGNS = {
   techniques: { kind: 'expression', expression: 'dolce' },
   words: 'words',
 } as const satisfies Readonly<Record<string, RestSign>>
-export type RestField = keyof typeof REST_SIGNS
+type RestField = keyof typeof REST_SIGNS
 
 export const restForField = (state: EditorState, field: RestField) =>
   chosenRest(state, REST_SIGNS[field])

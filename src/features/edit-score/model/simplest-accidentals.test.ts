@@ -77,3 +77,23 @@ it('respells the grace notes with their notes, and leaves a quarter tone alone',
   store.dispatch({ type: 'simplifyAccidentals' })
   expect(store.getState().draft.hands.rh[1]?.spelled).toEqual(marked.hands.rh[1]?.spelled)
 })
+
+it('a bar without a chord is spelled by the chord held into it', () => {
+  const spelled = (lines: string) => {
+    const store = createEditorStore(
+      readDraft({
+        key: 'C',
+        meter: '4/4',
+        tempo: 80,
+        pattern: 'r1',
+        lines: [`{verse} ${lines}`],
+        hands: { rh: 'C5/4 | C5/4 | A4/1 G#4/3 | A4/4', lh: '- | - | - | -' },
+      }),
+      () => undefined,
+    )
+    store.dispatch(at(9, 'rh'))
+    store.dispatch({ type: 'simplifyAccidentals' })
+    return named(store, 'rh')
+  }
+  expect(spelled('C A♭ _ C')).toBe(spelled('C A♭ A♭ C'))
+})

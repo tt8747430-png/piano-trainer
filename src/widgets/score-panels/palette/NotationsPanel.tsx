@@ -3,8 +3,8 @@ import { Tabs } from '@base-ui/react/tabs'
 import { Keyboard, PanelRightClose, X } from 'lucide-react'
 import { NOTATIONS_PANEL } from '@/entities/views'
 import {
+  type CommandId,
   type SheetField,
-  useEditorActions,
   useScoreEditorContext,
   useCommand,
   isNotationCategory,
@@ -55,15 +55,22 @@ const POPOVERS = [
   { field: 'chord', sign: 'C⁷', face: 'serif' },
   { field: 'fingering', sign: '1', face: 'sans' },
   { field: 'figures', sign: '⁶₄', face: 'serif' },
+  { field: 'rehearsal', command: 'score/rehearsal-mark', sign: 'A', face: 'sans' },
 ] as const satisfies readonly (
   | { field: SheetField['kind'] & PaletteCategory }
   | { field: SheetField['kind']; sign: string; face: keyof typeof SIGN_FACE }
+  | { field: string; command: CommandId; sign: string; face: keyof typeof SIGN_FACE }
 )[]
 
 function NotationFieldKey({ popover }: { popover: (typeof POPOVERS)[number] }) {
   const { field } = popover
   const { t } = useTranslation('editor')
-  const { label: name, state, reason, run } = useCommand(`score/field-${field}`)
+  const {
+    label: name,
+    state,
+    reason,
+    run,
+  } = useCommand('command' in popover ? popover.command : `score/field-${popover.field}`)
   const why = state.enabled ? undefined : reason
   return (
     <ToolbarItem>
@@ -120,7 +127,6 @@ export function NotationsPanel({
   onOpen: (open: boolean) => void
 }) {
   const { t } = useTranslation(['editor', 'common'])
-  const actions = useEditorActions()
   const { takes } = useScoreEditorContext()
   const [popovers, setPopovers] = useState(false)
   const settings = useSettingsStoreApi()
@@ -206,20 +212,6 @@ export function NotationsPanel({
               {POPOVERS.map((popover) => (
                 <NotationFieldKey key={popover.field} popover={popover} />
               ))}
-              <ToolbarItem>
-                <button
-                  type="button"
-                  title={t('barline.rehearsalMark')}
-                  onClick={() => actions.dispatch({ type: 'barMarks', choice: 'rehearsalMark' })}
-                  className={RAIL_PLACE}
-                >
-                  <span aria-hidden className={cn(SIGN_FACE.sans, ZONE_FACE)}>
-                    A
-                  </span>
-                  <span aria-hidden>{t('palette.short.rehearsal')}</span>
-                  <span className="sr-only">{t('barline.rehearsalMark')}</span>
-                </button>
-              </ToolbarItem>
             </Toolbar>
           ) : (
             <Tabs.List

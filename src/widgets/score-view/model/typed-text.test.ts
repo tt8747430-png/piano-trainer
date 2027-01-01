@@ -69,6 +69,9 @@ it.each([
   ['1', TICKS_PER_BEAT],
   ['-1/2', -TICKS_PER_BEAT / 2],
   ['+1.5', TICKS_PER_BEAT * 1.5],
+  ['1 1/2', TICKS_PER_BEAT * 1.5],
+  ['- 1 1/2', -TICKS_PER_BEAT * 1.5],
+  ['3 / 2', TICKS_PER_BEAT * 1.5],
   ['0', null],
   ['1/0', null],
 ])('reads the move %s', (text, ticks) => {

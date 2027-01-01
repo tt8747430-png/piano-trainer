@@ -18,6 +18,9 @@ import { BeatGrouping } from './BeatGrouping'
 import { StaffWheel } from './StaffWheel'
 import { sameTime, withTime, type WrittenTime } from './time-value'
 
+const pickupsUpTo = (most: number, shown: number): readonly number[] =>
+  [...new Set([...Array.from({ length: most + 1 }, (_, at) => at), shown])].sort((a, b) => a - b)
+
 const POPPED_PX = 410
 const POPPED_ALTERNATING_PX = 500
 
@@ -32,6 +35,7 @@ function Wheels({
   const { count, unit } = meterParts(value.meter)
   const { pickup, others, turns } = value
   const most = count - 1
+  const shownPickup = Math.min(pickup ?? 0, most)
   const choose = (meter: Meter | undefined) => {
     if (meter)
       onChange({
@@ -63,8 +67,8 @@ function Wheels({
           label={t('timeField.pickup')}
           top={{
             label: t('timeField.pickupBeats'),
-            values: Array.from({ length: most + 1 }, (_, at) => at),
-            value: Math.min(pickup, most),
+            values: pickupsUpTo(most, shownPickup),
+            value: shownPickup,
             onChange: (beats) => onChange({ ...value, pickup: beats }),
             text: (beats) => (beats === 0 ? '–' : String(beats)),
           }}

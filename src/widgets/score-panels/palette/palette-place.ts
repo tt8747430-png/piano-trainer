@@ -1,3 +1,4 @@
+import { PRINTED_SIGN, SERIF_SIGN } from './faces/key-face'
 import { createContext, use } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type CommandId, useCommandCaps } from '@/features/edit-score'
@@ -31,8 +32,8 @@ export function useKeyTip(label: string, command?: CommandId): string {
 }
 
 export const SIGN_FACE = {
-  term: 'font-score text-lg font-bold italic',
-  serif: 'font-score text-lg font-bold',
+  term: PRINTED_SIGN,
+  serif: SERIF_SIGN,
   sans: 'font-sans text-sm font-semibold',
   glyph: 'grid size-11 place-items-center',
 } as const

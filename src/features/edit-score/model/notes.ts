@@ -797,12 +797,10 @@ export function toggleQuarterTone(
   layer: NoteLayer,
   where: Where,
   kind: QuarterAccidental,
+  turnsOn = !carriesQuarterTone(notesOf(draft, layer).filter(isAt(where)), kind),
 ): Draft {
   const { accidental, quarter } = QUARTER_SPELLING[kind]
-  const chosen = notesOf(draft, layer).filter(isAt(where))
-  const off =
-    chosen.length > 0 &&
-    chosen.every((n) => n.marks?.quarter === quarter && n.spelled.accidental === accidental)
+  const off = !turnsOn
   return changeAt(draft, layer, where, (n) => {
     const spelled = off
       ? letterInKey(n.spelled.letter, keyAt(draft, n.startTick))
@@ -830,9 +828,9 @@ export function toggleMicrotone(
   layer: NoteLayer,
   where: Where,
   microtone: Microtone,
+  turnsOn = !carriesMicrotone(notesOf(draft, layer).filter(isAt(where)), microtone),
 ): Draft {
-  const chosen = notesOf(draft, layer).filter(isAt(where))
-  const off = chosen.length > 0 && chosen.every((n) => n.marks?.microtone === microtone)
+  const off = !turnsOn
   return changeAt(draft, layer, where, (n) => {
     const spelled = off
       ? letterInKey(n.spelled.letter, keyAt(draft, n.startTick))
@@ -860,8 +858,9 @@ export function toggleNaturalSign(
   layer: NoteLayer,
   where: Where,
   sign: NaturalSign,
+  turnsOn = !carriesNaturalSign(notesOf(draft, layer).filter(isAt(where)), sign),
 ): Draft {
-  const off = carriesNaturalSign(notesOf(draft, layer).filter(isAt(where)), sign)
+  const off = !turnsOn
   return changeAt(draft, layer, where, (n) => {
     const spelled = off
       ? letterInKey(n.spelled.letter, keyAt(draft, n.startTick))

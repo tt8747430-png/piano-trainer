@@ -23,6 +23,7 @@ import {
   type FingerLook,
 } from '@piano/music'
 import { beamPlaceAt } from '@piano/music/notation'
+import { selectedStaves } from './chord-note'
 import { spellNotes, spellNotesAcross } from './chosen'
 import { clefAt } from './clefs'
 import { movedByGrid } from './grid'
@@ -140,7 +141,7 @@ export function flippable(state: EditorState): boolean {
         tiedMidi(mark.kind) !== null ||
         ON_THE_NOTE.some((each) => each === mark.kind))
     )
-  return spellNotes(state).length > 0
+  return spellNotesAcross(state).length > 0
 }
 
 export function markedWhere<K extends keyof NoteMarks>(
@@ -220,11 +221,14 @@ export function beamedAsEighths(
   return withNotes(pulled, layer, [...eighths, ...notes.filter((n) => voiceOf(n) !== voice)])
 }
 
-export function slashNotes(draft: Draft, layer: NoteLayer, where: Where): Draft {
+export const carriesRhythmSlash = (notes: readonly PlacedNote[]): boolean =>
+  notes.length > 0 && notes.every((n) => n.marks?.slash === 'rhythm')
+
+export function slashNotes(draft: Draft, layer: NoteLayer, where: Where, turnsOn?: boolean): Draft {
   const notes = notesOf(draft, layer)
   const taken = notes.filter(isAt(where))
   if (taken.length === 0) return draft
-  const off = taken.every((n) => n.marks?.slash === 'rhythm')
+  const off = turnsOn === undefined ? carriesRhythmSlash(taken) : !turnsOn
   const slashed = (n: PlacedNote): PlacedNote =>
     remarked(n, (marks) => {
       delete marks.head
@@ -255,11 +259,12 @@ export const regroupNotes = (draft: Draft, layer: NoteLayer, where: Where): Draf
   markedWhere(draft, layer, where, 'beam', null, (n) => n.marks?.beam !== undefined)
 
 export const beamMarked = (state: EditorState): boolean =>
-  spellNotes(state).some((n) => n.marks?.beam !== undefined)
+  spellNotesAcross(state).some((n) => n.marks?.beam !== undefined)
 
 export function beamedAs(state: EditorState, beam: BeamMark): boolean {
-  const notes = spellNotes(state)
-  const marked = beamTargets(notes, beam)
+  const marked = selectedStaves(state.draft, state.layer, state.selection).flatMap((layer) =>
+    beamTargets(spellNotes({ ...state, layer }), beam),
+  )
   return marked.length > 0 && marked.every((n) => n.marks?.beam === beam)
 }
 

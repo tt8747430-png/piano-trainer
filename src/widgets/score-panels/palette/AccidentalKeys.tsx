@@ -10,7 +10,7 @@ import {
   carriesNaturalSign,
   type EditorAction,
   type NaturalSign,
-  spellNotes,
+  spellNotesAcross,
   useEditorState,
   useEditorActions,
 } from '@/features/edit-score'
@@ -82,7 +82,7 @@ export function KeyAccidentalKeys() {
   const toSpell = useNotesToSpell()
   const carried = useEditorState(
     useShallow((state) => {
-      const notes = spellNotes(state)
+      const notes = spellNotesAcross(state)
       return FACES.map(({ carriedBy }) => carriedBy(notes))
     }),
   )

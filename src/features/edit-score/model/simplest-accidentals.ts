@@ -24,6 +24,12 @@ function headsIn(
 ): Head[] {
   const forces = forcesOf(draft)
   const bars = barsOf(draft)
+  const heldInto = bars.map((_, place) =>
+    bars
+      .slice(0, place)
+      .findLast(({ bar }) => bar.chords.length > 0)
+      ?.bar.chords.at(-1),
+  )
   const layers: readonly NoteLayer[] = [
     ...HAND_IDS,
     ...draft.staves.map((_, place) => singleStaff(place)),
@@ -41,7 +47,9 @@ function headsIn(
         bar: place,
         line: `${layer} ${voiceOf(n)}`,
         key: forces[place]?.key ?? draft.key,
-        chord: bar.bar.chords.findLast(({ at }) => at <= n.startTick - bar.start)?.chord,
+        chord: (
+          bar.bar.chords.findLast(({ at }) => at <= n.startTick - bar.start) ?? heldInto[place]
+        )?.chord,
       }
       const kept = !isChosen(n, layer)
       const grace = n.marks?.grace ?? []

@@ -83,6 +83,7 @@ export function PlayersPanel() {
       ? t('scoreSettings.staff')
       : localText(instrumentInfo(instrument).name, locale)
   const families = INSTRUMENT_FAMILIES.map(({ family, instruments }) => ({
+    family,
     name: t(`instruments.families.${family}`),
     instruments,
   }))
@@ -350,9 +351,9 @@ export function PlayersPanel() {
       return more ? [{ key: instrument, label: instrumentName(instrument), more }] : []
     })
   const offered = [
-    ...INSTRUMENT_FAMILIES.map(({ family, instruments }) => ({
+    ...families.map(({ family, name, instruments }) => ({
       key: family,
-      name: t(`instruments.families.${family}`),
+      name,
       choices: offeredOf(instruments),
     })),
     {

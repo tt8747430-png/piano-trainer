@@ -73,13 +73,15 @@ export function ProofList() {
   const caret = useEditorState((state) => state.caret)
   const layer = useEditorState((state) => state.layer)
   const [shown, setShown] = useState<Shown | 'all'>('all')
+  const [picked, setPicked] = useState<string | null>(null)
   const [withIgnored, setWithIgnored] = useState(false)
   const listed = [...open, ...(withIgnored ? ignored : [])]
     .filter((issue) => isOf(shown, issue))
     .sort((a, b) => a.at - b.at)
-  const current = listed.find(
+  const here = listed.filter(
     (issue) => issue.at === caret && (issue.layer === null || issue.layer === layer),
   )
+  const current = here.find((issue) => proofId(issue) === picked) ?? here[0]
   const left = current !== undefined && ignored.includes(current)
   const setIgnored = (issue: ProofIssue, on: boolean) => {
     setIssueIgnored(store, movement, proofId(issue), on)
@@ -113,6 +115,7 @@ export function ProofList() {
             onChange={(id) => {
               const issue = listed.find((each) => proofId(each) === id)
               if (!issue) return
+              setPicked(id)
               actions.dispatch({ type: 'place', tick: issue.at, layer: issue.layer ?? layer })
             }}
             options={listed.map((issue) => ({

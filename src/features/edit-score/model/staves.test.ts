@@ -61,6 +61,9 @@ it('a staff with no name keeps the one it showed when another takes its place', 
     melody,
   ])
   expect(shownNames(addStaff(draft, 0, { name: 'Flute' })).slice(0, 2)).toEqual(['Flute', melody])
+  const third = { en: 'Staff 3', ru: 'Нотный стан 3' }
+  const fourth = { en: 'Staff 4', ru: 'Нотный стан 4' }
+  expect(shownNames(addStaff(draft, 1))).toEqual([undefined, fourth, second, third])
 })
 
 describe('the piano among the staves', () => {

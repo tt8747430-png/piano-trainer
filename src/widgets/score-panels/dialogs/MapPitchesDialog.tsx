@@ -3,7 +3,13 @@ import { MusicPicker } from '@piano/ui/music'
 import { ArrowRight, Plus, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { spellNotes, type PitchMap, useEditorState, useEditorActions } from '@/features/edit-score'
+import {
+  spellNotesAcross,
+  type PitchMap,
+  useEditorState,
+  useEditorActions,
+  useWrittenPitch,
+} from '@/features/edit-score'
 import { note } from '@piano/music'
 import { Dialog, Button } from '@piano/ui'
 
@@ -16,9 +22,10 @@ export function MapPitchesDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation(['editor', 'common'])
   const spell = useNoteSpelling()
   const actions = useEditorActions()
-  const chosen = useEditorState((state) => spellNotes(state)[0]?.spelled ?? null)
+  const written = useWrittenPitch()
+  const chosen = useEditorState((state) => spellNotesAcross(state)[0])
   const [maps, setMaps] = useState<readonly PitchMap[]>(() => {
-    const first = chosen ?? note('C')
+    const first = chosen ? written.noteOf(chosen).spelled : note('C')
     return [{ from: first, to: first }]
   })
   const set = (at: number, map: PitchMap) =>
@@ -34,7 +41,13 @@ export function MapPitchesDialog({ onClose }: { onClose: () => void }) {
         label: t('mapPitches.apply'),
         reason: maps.some(changes) ? undefined : t('common:notYet.change'),
         onSubmit: () => {
-          actions.dispatch({ type: 'mapPitches', maps: maps.filter(changes) })
+          actions.dispatch({
+            type: 'mapPitches',
+            maps: maps.filter(changes).map(({ from, to }) => ({
+              from: written.soundingNote(from),
+              to: written.soundingNote(to),
+            })),
+          })
           onClose()
         },
       }}

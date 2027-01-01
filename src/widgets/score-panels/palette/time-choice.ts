@@ -1,9 +1,10 @@
+import { hundredths } from '@/shared/lib'
 import type { WrittenTime } from '@piano/ui/music'
 import { barTicks, countTicks, meterParts, meterSymbol, type Meter, type Tick } from '@piano/music'
 
 export function pickupBeats(ticks: Tick, meter: Meter): number {
   if (ticks >= barTicks(meter)) return 0
-  return Math.max(0, Math.round(ticks / countTicks(meter)))
+  return hundredths(ticks / countTicks(meter))
 }
 
 function pickupTicks({ meter, pickup = 0 }: WrittenTime): Tick {

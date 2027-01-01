@@ -87,10 +87,17 @@ export const markSpan = (state: EditorState, { kind }: Pick<MarkChoice, 'kind'>)
       ? beatSpan(state)
       : chosenSpan(state)
 
-export const spellNotesAcross = (state: EditorState): PlacedNote[] =>
-  selectedStaves(state.draft, state.layer, state.selection).flatMap((layer) =>
+const notesByState = new WeakMap<EditorState, readonly PlacedNote[]>()
+
+export function spellNotesAcross(state: EditorState): readonly PlacedNote[] {
+  const known = notesByState.get(state)
+  if (known) return known
+  const notes = selectedStaves(state.draft, state.layer, state.selection).flatMap((layer) =>
     spellNotes({ ...state, layer }),
   )
+  notesByState.set(state, notes)
+  return notes
+}
 
 export const fingerPlace = ({
   caret,

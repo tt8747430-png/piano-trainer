@@ -1,8 +1,7 @@
-import { fingeredAt } from './chosen'
+import { chosenNotes, fingeredAt, spellNotes } from './chosen'
 import { caretLine, singsHere, sungFrom } from './lyrics'
 import { chosenLine } from './line-words'
 import { markTick, restForField } from './mark-place'
-import { notesOf } from './notes'
 import type { EditorState } from './state'
 
 export type FieldKind =
@@ -65,9 +64,11 @@ export function fieldClosedBy(kind: FieldKind, state: EditorState): FieldReason 
       return markTick(state) === null ? 'chooseNote' : null
     case 'lineWords':
       return chosenLine(state) ? null : 'chooseDrawnLine'
-    case 'interval':
     case 'moveBy':
       if (layer === 'chords') return 'staff'
-      return notesOf(draft, layer).some((n) => n.startTick === caret) ? null : 'chooseNote'
+      return chosenNotes(state).length > 0 ? null : 'chooseNote'
+    case 'interval':
+      if (layer === 'chords') return 'staff'
+      return spellNotes(state).length > 0 ? null : 'chooseNote'
   }
 }

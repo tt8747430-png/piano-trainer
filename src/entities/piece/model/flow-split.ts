@@ -22,6 +22,7 @@ import {
 } from './draft'
 import type { PieceMusic } from './music'
 import { barsOf, forcesOf, startsOnPickup } from './timeline'
+import { tempoInForce } from './tempo-in-force'
 import type { HandId } from './parse-hands'
 
 interface Window {
@@ -103,24 +104,9 @@ function withOpening(sections: DraftSection[]): DraftSection[] {
   return [{ ...first, systems: [[opening(bar), ...bars], ...systems] }, ...others]
 }
 
-function tempoAt(draft: Draft, from: number): Pick<Draft, 'tempo' | 'tempoUnit' | 'tempoText'> {
-  const changes = barsOf(draft)
-    .slice(0, from + 1)
-    .flatMap(({ index, bar }) =>
-      (bar.tempoChanges ?? []).filter((change) => index < from || (change.at ?? 0) === 0),
-    )
-  const last = changes.at(-1)
-  if (!last)
-    return {
-      tempo: draft.tempo,
-      ...(draft.tempoUnit ? { tempoUnit: draft.tempoUnit } : {}),
-      ...(draft.tempoText ? { tempoText: draft.tempoText } : {}),
-    }
-  return {
-    tempo: last.tempo,
-    ...(last.unit ? { tempoUnit: last.unit } : {}),
-    ...(last.text ? { tempoText: last.text } : {}),
-  }
+function openingTempo(draft: Draft, tick: Tick): Pick<Draft, 'tempo' | 'tempoUnit' | 'tempoText'> {
+  const { tempo, unit, text } = tempoInForce(draft, tick)
+  return { tempo, ...(unit ? { tempoUnit: unit } : {}), ...(text ? { tempoText: text } : {}) }
 }
 
 const extrasWithin = (draft: Draft, first: number, last: number): Draft => ({
@@ -162,7 +148,7 @@ function barsBetween(draft: Draft, from: number, to: number): Draft {
       meter: force?.meter ?? draft.meter,
       ...(force?.grouping ? { grouping: force.grouping } : {}),
       ...(symbol ? { timeSymbol: true } : {}),
-      ...tempoAt(draft, from),
+      ...openingTempo(draft, first.start),
     },
     { start: first.start, end: last.start + last.bar.ticks },
     withOpening(sectionsIn(draft, from, to)),

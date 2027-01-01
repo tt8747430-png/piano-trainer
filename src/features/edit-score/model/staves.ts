@@ -45,8 +45,10 @@ export function addStaff(
   } = {},
 ): Draft {
   const at = Math.max(0, Math.min(place, draft.staves.length))
+  const name =
+    instrument.name ?? (at < draft.staves.length ? unnamedStaff(draft.staves.length) : undefined)
   const added: DraftStaff = {
-    ...(instrument.name === undefined ? {} : { name: instrument.name }),
+    ...(name === undefined ? {} : { name }),
     clef: instrument.clef ?? 'treble',
     ...(instrument.transposition ? { transposition: instrument.transposition } : {}),
     notes: [],
@@ -55,10 +57,11 @@ export function addStaff(
   const above = at < pianoAt || (at === pianoAt && !instrument.belowPiano)
   const next: Draft = {
     ...restaffed(draft, (each) => (each >= at ? each + 1 : each)),
-    staves:
-      at === 0
-        ? [added, ...namedAsShown(draft, 0), ...draft.staves.slice(1)]
-        : [...draft.staves.slice(0, at), added, ...draft.staves.slice(at)],
+    staves: [
+      ...draft.staves.slice(0, at),
+      added,
+      ...draft.staves.flatMap((_, each) => (each < at ? [] : namedAsShown(draft, each))),
+    ],
     lyricsOn:
       verseCount(draft) === 0
         ? 0

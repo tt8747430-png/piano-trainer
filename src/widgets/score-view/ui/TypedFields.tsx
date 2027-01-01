@@ -34,6 +34,7 @@ import {
   techniquesCode,
   chosenLine,
   chosenTick,
+  tempoHere,
   markFits,
   markTick,
   midBarlineRefusal,
@@ -50,7 +51,7 @@ import {
   chosenBars,
   endingAt,
 } from '@/features/edit-score'
-import { barAt, barMeter, barsOf, meterAt, meterChangeAt } from '@/entities/piece'
+import { barAt, barMeter, barsOf, meterAt, meterChangeAt, startsOnPickup } from '@/entities/piece'
 import { localText } from '@/shared/i18n'
 import { fieldPlace, REFUSED, useFieldText, type Refusal } from '../model/use-field-text'
 import { useWriteOnLeave } from '../model/use-write-on-leave'
@@ -145,6 +146,7 @@ export function TempoField({ anchor }: { anchor: HTMLElement | null }) {
         flags: change,
       })
     }
+    if (tick > 0) return typedTempoSaid(tempoHere(state))
     const unit = draft.tempoUnit ?? beatUnit(draft.meter)
     const markOf = (tempo: number) => tempoMark(tempo, unit, draft.meter)
     return typedTempoSaid({
@@ -227,6 +229,7 @@ export function TimeField({ anchor }: { anchor: HTMLElement | null }) {
     return typedTimeSaid(plainMeter(meter), pickup, pattern?.from === from ? pattern : null)
   })
   const meter = useEditorState(({ draft }) => barMeter(draft, from))
+  const hasPickup = useEditorState(({ draft }) => song && startsOnPickup(draft))
   const write = (text: string) => {
     const typed = parseTypedTime(text)
     if (typed && 'open' in typed) {
@@ -244,7 +247,11 @@ export function TimeField({ anchor }: { anchor: HTMLElement | null }) {
         timeHidden: false,
         ...(meterSymbol(typed.meter) !== null ? { timeSymbol: typed.symbol } : {}),
         ...(typed.others ? { others: typed.others, turns: typed.turns === true } : {}),
-        ...(typed.pickup > 0 ? { pickup: Math.round(typed.pickup * beatTicks(typed.meter)) } : {}),
+        ...(typed.pickup > 0
+          ? { pickup: Math.round(typed.pickup * beatTicks(typed.meter)) }
+          : hasPickup
+            ? { pickup: barTicks(typed.meter) }
+            : {}),
       },
     })
     return true
