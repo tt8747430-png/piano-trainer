@@ -46,6 +46,8 @@ import { ChordSheetTitle } from './ChordSheetTitle'
 import { CHART_HOOK } from './dom-hooks'
 import { LibrarySheet } from './LibrarySheet'
 import { ChordSheetPrint, type ChordSheetToPrint } from './ChordSheetPrint'
+import { useWritePlayed } from './use-write-played'
+import { NextPlayedChord } from './WritePlayed'
 import { useChartEdits } from './use-chart-edits'
 import { useChordSheetMenu } from './use-chord-sheet-menu'
 
@@ -123,6 +125,7 @@ export function ChordPlayer({
   const hasChords = shown.sections.some((section) => section.bars.length > 0)
   const toggle = () => band.toggle(picked && chordAt(shown, picked) ? picked : undefined)
   useMidiCommands({ play: toggle })
+  const writing = useWritePlayed({ hand, edits, rests: playing || opened !== null })
   usePlayingAlong(playing)
   const toStart = () => {
     edits.pick(FIRST_CHORD)
@@ -271,6 +274,7 @@ export function ChordPlayer({
         style={{ book, value: style, onChoose: chooseStyle }}
         keys={{ shown: keysShown, onShown: onKeys }}
         chart={{ show, onShow }}
+        writing={writing}
       >
         {place === 'header' ? arranger : null}
       </ChordPlayerBar>
@@ -292,9 +296,7 @@ export function ChordPlayer({
               keyChords={{
                 offered,
                 onAdd: edits.addKeyChord,
-                onPlayed: (chord) => {
-                  if (!playing && opened === null) edits.writeChord(chord)
-                },
+                writing,
               }}
               styles={{ book, value: style.id, onChoose: chooseStyle }}
               arranger={place === 'panel' ? arranger : null}
@@ -350,6 +352,7 @@ export function ChordPlayer({
               </div>
               <CountInBeat count={band.counting} />
             </div>
+            <NextPlayedChord writing={writing} musicKey={shown.key} />
             <ChordPlayerFoot
               arrangerAt={place}
               arranger={arranger}

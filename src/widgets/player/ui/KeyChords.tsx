@@ -1,12 +1,12 @@
 import { ChordSymbol } from '@piano/ui/music'
 import { useDraggable } from '@dnd-kit/core'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { isMidiConnected, useMidiChord, useMidiConnection } from '@/features/playback'
-import { Group, Row } from '@piano/ui'
+import { Group } from '@piano/ui'
 import { cn, HOLDS_HOOK, useKeyName } from '@piano/ui/lib'
-import { chordPlayed, printedChord, type Chord, type Key } from '@piano/music'
+import { printedChord, type Chord, type Key } from '@piano/music'
 import { keyDragId } from '../model/sheet-dnd'
+import type { WritePlayed } from './use-write-played'
+import { WritePlayedSwitch } from './WritePlayed'
 
 function KeyTile({ chord, at, onAdd }: { chord: Chord; at: number; onAdd(): void }) {
   const { t } = useTranslation('practice')
@@ -66,35 +66,19 @@ export function KeyChords({
   musicKey,
   offered,
   onAdd,
-  onPlayed,
+  writing,
 }: {
   musicKey: Key
   offered: OfferedChords
   onAdd(chord: Chord): void
-  onPlayed(chord: Chord): void
+  writing: WritePlayed
 }) {
   const { t } = useTranslation('practice')
   const keyName = useKeyName()
   const { inKey, borrowed, next, before } = offered
-  const connected = isMidiConnected(useMidiConnection().connection)
-  const [writing, setWriting] = useState(false)
-  useMidiChord((keys) => {
-    const chord = writing ? chordPlayed(keys, musicKey) : undefined
-    if (chord) onPlayed(chord)
-  })
   return (
     <>
-      {connected ? (
-        <Group>
-          <Row
-            as="switch"
-            title={t('chordPlayer.writePlayed')}
-            description={t('chordPlayer.writePlayedHow')}
-            checked={writing}
-            onCheckedChange={setWriting}
-          />
-        </Group>
-      ) : null}
+      <WritePlayedSwitch writing={writing} />
       <Tiles chords={inKey} from={0} onAdd={onAdd} />
       <Group
         surface="bare"

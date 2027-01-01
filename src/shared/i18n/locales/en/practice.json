@@ -890,7 +890,7 @@
     "keyChord": "{{chord}}: tap or drag into a bar",
     "keyChordTip": "Tap or drag into a bar",
     "writePlayed": "Write the chords I play",
-    "writePlayedHow": "Each chord on your keyboard goes to the end of the sheet",
+    "writePlayedHow": "Each chord on your keyboard goes to the end of the sheet. A handful of neighbouring keys takes the last one back.",
     "oftenAfter": "Often after {{chord}}",
     "arranger": {
       "title": "{{name}} on the arranger",

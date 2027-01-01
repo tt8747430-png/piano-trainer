@@ -12,12 +12,12 @@ export function useChordsPlayedIn({
   on: boolean
   onChord: (keys: readonly Midi[]) => void
   onTakeBack: () => void
-  onPlay: () => void
+  onPlay?: (() => void) | undefined
 }): void {
   useMidiChord((keys) => {
     if (!on) return
     if (isHandful(keys)) onTakeBack()
     else onChord(keys)
   })
-  useMidiCommands(on ? { undo: onTakeBack, play: onPlay } : {})
+  useMidiCommands(on ? { undo: onTakeBack, ...(onPlay ? { play: onPlay } : {}) } : {})
 }

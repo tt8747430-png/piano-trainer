@@ -22,6 +22,8 @@ import {
 } from './ChordPlayerPanels'
 import { PhoneMenu, type PhoneMenuPage } from './PhoneMenu'
 import { useChordSheetMenu } from './use-chord-sheet-menu'
+import type { WritePlayed } from './use-write-played'
+import { WritePlayedSwitch } from './WritePlayed'
 
 type Popped = 'options' | 'key' | 'tempo' | 'style' | 'midi'
 
@@ -66,6 +68,7 @@ export function ChordPlayerBar({
   style,
   keys,
   chart,
+  writing,
   children,
 }: {
   hand: ChordTrackInHand
@@ -76,6 +79,7 @@ export function ChordPlayerBar({
   style: { readonly book: StyleBook; readonly value: Style; onChoose(style: Style): void }
   keys: { readonly shown: boolean; onShown(shown: boolean): void }
   chart: { readonly show: ChordShow; onShow(show: ChordShow): void }
+  writing: WritePlayed
   children: ReactNode
 }) {
   const { t } = useTranslation(['practice', 'common'])
@@ -240,6 +244,7 @@ export function ChordPlayerBar({
           midi: (
             <>
               <MidiSettings />
+              <WritePlayedSwitch writing={writing} />
               <FollowRow />
             </>
           ),

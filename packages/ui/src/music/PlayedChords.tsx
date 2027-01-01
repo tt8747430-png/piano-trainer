@@ -9,15 +9,15 @@ export interface PlayedChord {
 
 export function PlayedChords({
   label,
-  chords,
+  chords = [],
   sounding = null,
   onChord,
   next,
 }: {
   label: string
-  chords: readonly PlayedChord[]
+  chords?: readonly PlayedChord[]
   sounding?: number | null
-  onChord: (place: number) => void
+  onChord?: (place: number) => void
   next?: { readonly held: string | null; readonly prompt: string } | undefined
 }) {
   return (
@@ -29,7 +29,7 @@ export function PlayedChords({
             className="h-16 flex-1 flex-col gap-0 px-1"
             pressed={place === sounding}
             label={caption ? `${symbol}, ${caption}` : symbol}
-            onClick={() => onChord(place)}
+            onClick={() => onChord?.(place)}
           >
             <span className="max-w-full truncate text-xl/tight font-semibold">
               <ChordSymbol symbol={symbol} />
