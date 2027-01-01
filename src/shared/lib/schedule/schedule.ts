@@ -225,7 +225,7 @@ const keyAt = (performance: Performance, tick: Tick) =>
 
 type Placing = Pick<ScheduleOptions, 'tempo' | 'swing' | 'rubato'>
 
-function placer(performance: Performance, { tempo, swing, rubato = 'meccanico' }: Placing) {
+export function placer(performance: Performance, { tempo, swing, rubato = 'meccanico' }: Placing) {
   const swung = placement(performance, swing, checkedTempo(tempo))
   const warp = tempoWarp(
     performance.timing ?? performance.notes,
@@ -481,7 +481,7 @@ export function untilNextBeatGroup(
   beatGroup: number,
   options: { readonly tempo: number; readonly swing?: SwingFeel },
 ): number {
-  const place = placement(performance, options.swing, options.tempo)
+  const place = placer(performance, options)
   const tick = performance.beatGroups[beatGroup]?.tick ?? 0
   const next = performance.beatGroups[beatGroup + 1]?.tick ?? tick + TICKS_PER_BEAT
   return secondsFor(place(next) - place(tick), options.tempo)

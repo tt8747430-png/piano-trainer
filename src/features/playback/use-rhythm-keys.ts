@@ -1,10 +1,7 @@
 import { useEffect, useEffectEvent } from 'react'
+import { inPopUp, isTyping } from '@piano/ui/lib'
 
 const TAP_KEYS: ReadonlySet<string> = new Set([' ', 'Enter'])
-
-const typing = (target: EventTarget | null) =>
-  target instanceof HTMLElement &&
-  (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
 
 const isRhythmKey = (event: KeyboardEvent): boolean =>
   TAP_KEYS.has(event.key) &&
@@ -12,7 +9,8 @@ const isRhythmKey = (event: KeyboardEvent): boolean =>
   !event.metaKey &&
   !event.altKey &&
   !event.shiftKey &&
-  !typing(event.target)
+  !isTyping(event.target) &&
+  !inPopUp(event.target)
 
 export function useRhythmKeys(active: boolean, onTap: (pageTime: number) => void): void {
   const tapped = useEffectEvent(onTap)

@@ -191,3 +191,12 @@ it('counts every run that comes to the end, also one begun further on', () => {
     ['finished', 2, 1],
   ])
 })
+
+describe('going on past the last note', () => {
+  const next = (state: PracticeState) => practiceReducer(state, { type: 'next' })
+
+  it('stays there while nothing was played', () => {
+    const end = next(next(next(next(initialPractice(SONG, 'wait', 'rh')))))
+    expect(end).toMatchObject({ beatGroup: 2, outcome: 'waiting', finishes: 0 })
+  })
+})

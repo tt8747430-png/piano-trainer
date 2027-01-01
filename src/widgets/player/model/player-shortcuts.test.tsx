@@ -8,11 +8,12 @@ import { usePlayerShortcuts } from './use-player-shortcuts'
 await allLocalesReady()
 
 const play = vi.fn()
+const loop = vi.fn()
 const close = vi.fn()
 const leaveResult = vi.fn()
 const nothing = () => undefined
 
-function Player({ result }: { result: (() => void) | null }) {
+function Player({ result, playsOnly }: { result: (() => void) | null; playsOnly?: boolean }) {
   usePlayerShortcuts(
     {
       ownTempo: 90,
@@ -23,7 +24,7 @@ function Player({ result }: { result: (() => void) | null }) {
       listenAt: nothing,
       playListening: nothing,
       setLoop: nothing,
-      toggleLoop: nothing,
+      toggleLoop: loop,
       reachLoop: nothing,
       practice: {
         play,
@@ -38,6 +39,7 @@ function Player({ result }: { result: (() => void) | null }) {
     { mode: 'wait' },
     close,
     result,
+    playsOnly,
   )
   return null
 }
@@ -60,4 +62,17 @@ it('plays nothing behind the result page, where Escape leaves the result', async
   expect(play).toHaveBeenCalledTimes(1)
   expect(leaveResult).toHaveBeenCalledTimes(1)
   expect(close).not.toHaveBeenCalled()
+})
+
+it('plays and leaves, and sets no loop, where the music is only heard', async () => {
+  play.mockClear()
+  await render(
+    <ShortcutsProvider>
+      <Player result={null} playsOnly />
+    </ShortcutsProvider>,
+  )
+  await userEvent.keyboard('r')
+  await userEvent.keyboard(' ')
+  expect(loop).not.toHaveBeenCalled()
+  expect(play).toHaveBeenCalledTimes(1)
 })

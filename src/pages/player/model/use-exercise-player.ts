@@ -51,6 +51,9 @@ export function useExercisePlayer(
   const { passes, lastPassSlips } = player.practice.state
   const { t } = useTranslation('player')
   const cleanInARow = useRef(0)
+  useEffect(() => {
+    cleanInARow.current = 0
+  }, [kept, view.hands, view.loop?.first, view.loop?.last])
   const step = (tempo: number, way: 'raised' | 'lowered') => {
     cleanInARow.current = 0
     if (tempo === player.tempo) return

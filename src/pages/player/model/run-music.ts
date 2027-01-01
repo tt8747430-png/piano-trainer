@@ -1,6 +1,6 @@
 import type { StaffStep } from '@piano/music'
 import type { RunStep } from '@/entities/progress'
-import type { Performance } from '@piano/music/arrangement'
+import { isAsked, type Performance } from '@piano/music/arrangement'
 import {
   letterIndex,
   pitchClass,
@@ -77,7 +77,7 @@ export function unplayedBars(
       .filter(({ notes }) =>
         notes.some((index) => {
           const note = performance.notes[index]
-          return note !== undefined && practised(note)
+          return note !== undefined && isAsked(note) && practised(note)
         }),
       )
       .map(({ bar }) => bar),

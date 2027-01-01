@@ -1,6 +1,6 @@
 import { readLoop, type BarRange } from '@/features/playback'
 import type { Hands } from '@piano/music'
-import { isStruck, playedBy, type Performance } from '@piano/music/arrangement'
+import { isAsked, playedBy, type Performance } from '@piano/music/arrangement'
 import type { PlayerSearch } from './player-search'
 
 const EACH_THEN_BOTH = ['rh', 'lh', 'both'] as const satisfies readonly Hands[]
@@ -15,7 +15,7 @@ export function turnsIn(
     beatGroups
       .filter(({ bar }) => bar >= first && bar <= last)
       .flatMap((group) => group.notes.flatMap((index) => notes[index] ?? []))
-      .filter(isStruck)
+      .filter(isAsked)
       .map(playedBy),
   )
   return playing.size === 2 ? EACH_THEN_BOTH : ['both']

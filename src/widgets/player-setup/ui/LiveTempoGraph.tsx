@@ -14,8 +14,8 @@ export function LiveTempoGraph({ graph }: { graph: LiveGraph }) {
     BOTTOM - ((bpm - graph.low) / (graph.high - graph.low)) * (BOTTOM - TOP)
   const labelled = new Set(
     graph.bars.length <= BAR_LABELS
-      ? graph.bars.map((bar) => bar.bar)
-      : [graph.first, graph.bars[Math.floor((graph.bars.length - 1) / 2)]?.bar, graph.last],
+      ? graph.bars
+      : [graph.bars[0], graph.bars[Math.floor((graph.bars.length - 1) / 2)], graph.bars.at(-1)],
   )
   return (
     <div className="px-(--line-inset) pt-3 pb-2">
@@ -31,7 +31,7 @@ export function LiveTempoGraph({ graph }: { graph: LiveGraph }) {
       >
         {graph.bars.map((bar) => (
           <line
-            key={bar.bar}
+            key={bar.at}
             x1={x(bar.at)}
             x2={x(bar.at)}
             y1={TOP}
@@ -69,10 +69,10 @@ export function LiveTempoGraph({ graph }: { graph: LiveGraph }) {
           </text>
         ))}
         {graph.bars
-          .filter((bar) => labelled.has(bar.bar))
+          .filter((bar) => labelled.has(bar))
           .map((bar) => (
             <text
-              key={bar.bar}
+              key={bar.at}
               x={x(bar.at)}
               y="88"
               fontSize="12"

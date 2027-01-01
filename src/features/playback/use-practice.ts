@@ -36,6 +36,7 @@ import { heardIn, mixGain, mixPan, partGain, turnedUp, type Mix } from './mix'
 import {
   accompanyingHands,
   backTarget,
+  asksNothingNext,
   beginsFollowing,
   initialPractice,
   practiceReducer,
@@ -91,7 +92,6 @@ export interface PracticeSetup {
   readonly recording: RecordingAlong | null
   readonly mix: Mix
   readonly latency: Latencies
-  readonly accompany?: boolean
   readonly onEnd?: () => void
 }
 
@@ -238,10 +238,8 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
   const restBeats = setup.rest
   const { restSilent, once, espressivo, rubato, balance, finalGap } = setup
   const mixed = useRef(mix)
-  const accompanyAll = useRef(setup.accompany !== false || mine !== null)
   useLayoutEffect(() => {
     mixed.current = mix
-    accompanyAll.current = setup.accompany !== false || mine !== null
   })
   const gain = useCallback<SoundGain>((sound) => mixGain(() => mixed.current)(sound), [])
   const pan = useCallback<SoundPan>((sound) => mixPan(() => mixed.current)(sound), [])
@@ -251,7 +249,7 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
       ? state.hands === 'both'
         ? { rh: false, lh: false, staff: false }
         : accompanyingHands(state.hands)
-      : audibleHands(setup.accompany === false && mine === null ? state.hands : 'both'),
+      : audibleHands('both'),
     mix,
   )
   const { rh, lh, staff } = heard
@@ -268,6 +266,21 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
 
   const run = useRef<{ readonly tempo: number; readonly sounding: number | null } | null>(null)
   const transport = useRef<Transport | null>(null)
+  const begun = useRef(false)
+  const left = useRef<{
+    readonly performance: Performance
+    readonly passRequest: number
+    readonly tick: Tick | null
+  } | null>(null)
+  const sinceLeft = useEffectEvent((): Tick | null => {
+    const at = left.current
+    if (!begun.current || at?.tick == null) return null
+    if (at.performance !== state.performance || at.passRequest !== passRequest) return null
+    const { beatGroups } = state.performance
+    const from = beatGroups[state.beatGroup]?.tick ?? 0
+    const to = beatGroups[state.beatGroup + 1]?.tick ?? state.performance.totalTicks
+    return at.tick >= from && at.tick < to ? at.tick : null
+  })
   const passFrom = useEffectEvent(() => ({
     tick: state.performance.beatGroups[state.beatGroup]?.tick,
     countIn,
@@ -294,17 +307,21 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
     setup.onEnd?.()
   })
 
+  const clicking = rhythm || metronome
   useEffect(() => {
     if (!clocked) {
       run.current = null
+      begun.current = false
       return
     }
-    const first = run.current === null
     const carried =
       run.current?.tempo === tempo && upStep !== undefined ? run.current.sounding : null
     run.current = { tempo, sounding: carried }
-    onsets.current = []
-    taps.current = []
+    const resumed = sinceLeft()
+    if (resumed === null) {
+      onsets.current = []
+      taps.current = []
+    } else onsets.current = onsets.current.filter(({ at }) => at <= audio.now())
     const from = passFrom()
     const started = startTransport(
       audio,
@@ -313,14 +330,14 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
         tempo: carried ?? tempo,
         hands: { rh, lh, staff },
         range: passage,
-        fromTick: from.tick ?? passage.from,
+        fromTick: resumed ?? from.tick ?? passage.from,
         speedUp:
           upStep === undefined || upUntil === undefined
             ? undefined
             : { step: upStep, until: upUntil },
-        countIn: first && (rhythm || from.countIn),
+        countIn: !begun.current && (rhythm || from.countIn),
         voicing: from.voicing,
-        metronome: rhythm || metronome,
+        metronome: clicking,
         clicks,
         swing,
         ...(espressivo ? { espressivo } : {}),
@@ -333,6 +350,7 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
       },
       {
         reach: (beatGroup) => {
+          begun.current = true
           flushSync(() => dispatch({ type: 'reach', beatGroup }))
           judgeSoFar()
         },
@@ -348,6 +366,11 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
     )
     transport.current = started
     return () => {
+      left.current = {
+        performance: state.performance,
+        passRequest,
+        tick: started.tickAt(audio.now()),
+      }
       started.stop()
       if (transport.current === started) transport.current = null
       setPassTempo(null)
@@ -366,7 +389,7 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
     upStep,
     upUntil,
     swing,
-    metronome,
+    clicking,
     clicks,
     espressivo,
     rubato,
@@ -390,18 +413,12 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
     else if (begins.current(key)) beginning.current.push({ key, at })
   }, [])
   const alongside = useEffectEvent(() =>
-    heardIn(
-      accompanyAll.current
-        ? state.mine
-          ? audibleHands('both')
-          : accompanyingHands(state.hands)
-        : { rh: false, lh: false, staff: true },
-      mixed.current,
-    ),
+    heardIn(state.mine ? audibleHands('both') : accompanyingHands(state.hands), mixed.current),
   )
   const clicksAlong = useEffectEvent(() => metronome && clicks)
   const followFrom = useEffectEvent(() => ({
     voicing: setup.voicing,
+    swing,
     from: state.performance.beatGroups[state.beatGroup]?.tick ?? passage.from,
     practised: practisedBy(state),
     again: state.loop !== null,
@@ -466,6 +483,7 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
   const answered = state.outcome === 'correct'
   const rest = state.outcome === 'waiting' && state.expected.length === 0
   const due = useRef<number | null>(null)
+  const expectedBy = useRef(-Infinity)
   const accompany = useEffectEvent((): number => {
     const at = due.current ?? audio.now() + PLAY_DELAY
     audio.play(
@@ -474,7 +492,7 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
       gain,
       pan,
     )
-    if (answered) {
+    if (answered && !asksNothingNext(state)) {
       due.current = null
       return CORRECT_PAUSE_MS
     }
@@ -500,12 +518,18 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
   useEffect(() => {
     armed.current = steps ? audio.now() : null
   }, [steps, state.arrival, audio])
-  useEffect(() => {
-    if (!answered || armed.current === null) return
+  const timeAnswer = useEffectEvent(() => {
+    if (armed.current === null) return
     const at = playedAt.current ?? audio.now()
-    if (at - armed.current > PAUSE_BEATS * (60 / tempo)) dispatch({ type: 'pause' })
+    const from = Math.max(armed.current, expectedBy.current)
+    if (at - from > PAUSE_BEATS * (60 / tempo)) dispatch({ type: 'pause' })
     armed.current = null
-  }, [answered, audio, tempo])
+    expectedBy.current =
+      at + untilNextBeatGroup(state.performance, state.beatGroup, { tempo, swing })
+  })
+  useEffect(() => {
+    if (answered) timeAnswer()
+  }, [answered])
 
   const tapping = useRef(false)
   useLayoutEffect(() => {
@@ -552,11 +576,13 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
 
   const move = (event: PracticeEvent) => {
     endSample()
+    due.current = null
+    expectedBy.current = -Infinity
     const moved = practiceReducer(state, event)
     dispatch(event)
     if (moved === state) return
     if (!state.playing) {
-      const hands = heardIn(audibleHands(accompanyAll.current ? 'both' : moved.hands), mix)
+      const hands = heardIn(audibleHands('both'), mix)
       audio.play(
         beatGroupSounds(moved.performance, moved.beatGroup, { tempo, hands }),
         undefined,
@@ -566,11 +592,15 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
     } else if (followsClock(state.mode)) setPassRequest((request) => request + 1)
   }
   const asked = useRef(0)
+  useEffect(() => {
+    asked.current++
+  }, [state.mode])
   const begin = () => {
     endSample()
     void audio.unlock()
     setRhythmRun(null)
     const ask = ++asked.current
+    expectedBy.current = -Infinity
     const sampled = sampledSounds(state.performance)
     void Promise.all([audio.soundsReady(), audio.need(sampled)]).then(() => {
       if (asked.current === ask) dispatch({ type: 'play' })

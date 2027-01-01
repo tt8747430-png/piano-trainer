@@ -1,5 +1,5 @@
 import { practisedBy, type BarRange, type Practised } from '@/features/playback'
-import { isStruck, type Performance } from '@piano/music/arrangement'
+import { isAsked, type Performance } from '@piano/music/arrangement'
 
 export const LOOP_GROWTHS = ['before', 'after'] as const
 export type LoopGrowth = (typeof LOOP_GROWTHS)[number]
@@ -13,7 +13,7 @@ export function firstLoop(
   const played = beatGroups.filter((group) =>
     group.notes.some((index) => {
       const note = notes[index]
-      return note !== undefined && isStruck(note) && practised(note)
+      return note !== undefined && isAsked(note) && practised(note)
     }),
   )
   const bar = growth === 'before' ? (played.at(-1)?.bar ?? bars.length - 1) : (played[0]?.bar ?? 0)

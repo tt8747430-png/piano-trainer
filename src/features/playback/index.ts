@@ -1,6 +1,7 @@
 export {
   initialPractice,
   practiceReducer,
+  askedOf,
   practisedBy,
   practisedHands,
   type Practised,
@@ -45,7 +46,7 @@ export {
   printedBars,
   writtenBarOf,
 } from './written-bar'
-export { writtenTicks } from './written-place'
+export { beatGroupAtTick, writtenTicks } from './written-place'
 export { chordSummary, diagramChord, type DiagramChord } from './chord-diagram'
 export { beatCells, beatGroupFrom, playedBeatCells, type CellBar, type PlayedBeat } from './beats'
 export { useBeat } from './use-beat'

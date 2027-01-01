@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
 import type { RecorderProgressSource } from '@/features/edit-score'
-import { writtenBarOf, writtenTicks } from '@/features/playback'
+import { beatGroupAtTick, writtenBarOf, writtenTicks } from '@/features/playback'
 import type { PracticePlayer } from '@/widgets/player'
 import { TICKS_PER_BEAT } from '@piano/music'
 import type { Performance } from '@piano/music/arrangement'
@@ -55,10 +55,7 @@ export function useRecordedPlayer(
   )
   if (!recording) return player
   const at = onPaper(played.bars[bar]?.startTick ?? 0)
-  const beatGroup = Math.max(
-    0,
-    printed.beatGroups.findLastIndex((group) => group.tick <= at),
-  )
+  const beatGroup = beatGroupAtTick(printed, at)
   return {
     ...player,
     ...NO_KEYS,

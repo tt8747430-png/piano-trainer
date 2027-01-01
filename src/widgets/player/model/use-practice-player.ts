@@ -34,6 +34,7 @@ import {
   type Practice,
   type PracticeMode,
   clickVoice,
+  askedOf,
   heardAs,
   isMidiConnected,
   useMicrophoneNotes,
@@ -227,7 +228,7 @@ export function usePracticePlayer(
     (key) => {
       if (practice.hearing) return
       if (rhythm) tap(globalThis.performance.now() - MICROPHONE_LAG_MS, null)
-      else press(heardAs(key, state.expected), null)
+      else press(heardAs(key, askedOf(state)), null)
     },
   )
   const tapKey = useCallback(

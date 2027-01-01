@@ -1,7 +1,7 @@
 import { beatGroupAtTick } from './written-place'
 import type { Hands, Midi, Tick } from '@piano/music'
 import { noteStaff } from '@/entities/piece'
-import { isStruck, playedBy, type Performance } from '@piano/music/arrangement'
+import { isAsked, playedBy, type Performance } from '@piano/music/arrangement'
 import type { StaffId } from '@piano/music/notation'
 import { audibleHands, type Audible } from '@/shared/lib/schedule'
 import type { BeatGroupRange } from './loop'
@@ -89,7 +89,7 @@ function expectedAt(performance: Performance, beatGroup: number, by: Practised):
   const keys = new Set<Midi>()
   for (const index of performance.beatGroups[beatGroup]?.notes ?? []) {
     const played = performance.notes[index]
-    if (played && isStruck(played) && practised(played)) keys.add(played.midi)
+    if (played && isAsked(played) && practised(played)) keys.add(played.midi)
   }
   return [...keys].sort((a, b) => a - b)
 }
@@ -249,6 +249,11 @@ function next(state: PracticeState): PracticeState {
   }
 }
 
+function staysAtEnd(state: PracticeState): boolean {
+  if (!waitsForNotes(state.mode) || state.loop || state.beatGroup < bounds(state).last) return false
+  return !state.playing || Object.keys(state.played).length === 0
+}
+
 function prev(state: PracticeState): PracticeState {
   if (state.performance.beatGroups.length === 0) return state
   const { first, last } = bounds(state)
@@ -260,14 +265,20 @@ function accompaniedAt(performance: Performance, beatGroup: number, by: Practise
   const practised = practisedBy(by)
   return (performance.beatGroups[beatGroup]?.notes ?? []).flatMap((index) => {
     const played = performance.notes[index]
-    return played && isStruck(played) && !practised(played) ? [played.midi] : []
+    return played && isAsked(played) && !practised(played) ? [played.midi] : []
   })
 }
 
+export const askedOf = (state: PracticeState): readonly Midi[] =>
+  expectedAt(state.performance, state.beatGroup, state)
+
+export const asksNothingNext = (state: PracticeState): boolean => {
+  const onward = advance(state)
+  return onward.outcome === 'waiting' && onward.expected.length === 0
+}
+
 export const beginsFollowing = (state: PracticeState, key: Midi): boolean =>
-  followsPlayer(state.mode) &&
-  state.outcome !== 'finished' &&
-  expectedAt(state.performance, state.beatGroup, state).includes(key)
+  followsPlayer(state.mode) && state.outcome !== 'finished' && askedOf(state).includes(key)
 
 function noteOn(given: PracticeState, key: Midi): PracticeState {
   if (!given.playing && beginsFollowing(given, key))
@@ -353,7 +364,7 @@ export function practiceReducer(state: PracticeState, event: PracticeEvent): Pra
         : state
     }
     case 'next':
-      return next({ ...state, skipped: true })
+      return staysAtEnd(state) ? state : next({ ...state, skipped: true })
     case 'advance':
       return event.arrival === state.arrival ? advance(state) : state
     case 'prev':

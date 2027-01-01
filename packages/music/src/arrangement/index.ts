@@ -103,6 +103,7 @@ export {
   type Performance,
   type PerformanceBar,
   barsOfChart,
+  isAsked,
   isStruck,
   playedBy,
   type PerformanceNote,

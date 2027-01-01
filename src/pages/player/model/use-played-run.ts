@@ -24,6 +24,7 @@ interface ShownRun {
 export interface PlayedRunRecord {
   readonly shown: ShownRun | null
   dismiss(): void
+  again(change?: () => void): void
 }
 
 const NO_CHORDS: readonly (readonly StaffStep[])[] = []
@@ -91,10 +92,16 @@ export function usePlayedRun({
           attempt: runs,
         }
       : null
+  const dismiss = () => {
+    if (ended) setLeft(ended.finishes)
+  }
   return {
     shown,
-    dismiss: () => {
-      if (ended) setLeft(ended.finishes)
+    dismiss,
+    again: (change) => {
+      dismiss()
+      change?.()
+      practice.play()
     },
   }
 }

@@ -80,7 +80,7 @@ export function useLiveTempo(
         ? liveGraphOf(
             withLiveTempo(performance, { ...live, on: true }, starts).liveTempo ?? [],
             tempo,
-            performance.bars,
+            performance,
           )
         : null,
     [live, kept, tempo, performance, starts],

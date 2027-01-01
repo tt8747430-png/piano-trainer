@@ -1,4 +1,5 @@
-import type { LiveBeat, PerformanceBar } from '@piano/music/arrangement'
+import type { LiveBeat, Performance } from '@piano/music/arrangement'
+import { printedBars } from './written-bar'
 
 interface LiveGraphPoint {
   readonly at: number
@@ -25,7 +26,7 @@ const AXIS_STEP = 4
 export function liveGraphOf(
   beats: readonly LiveBeat[],
   tempo: number,
-  bars: readonly PerformanceBar[],
+  performance: Performance,
 ): LiveGraph | null {
   const from = beats[0]?.tick
   const to = beats.at(-1)?.tick
@@ -34,8 +35,11 @@ export function liveGraphOf(
   const points = beats.map((beat) => ({ at: at(beat.tick), bpm: Math.round(tempo * beat.factor) }))
   const reach = Math.max(AXIS_STEP, ...points.map((point) => Math.abs(point.bpm - tempo)))
   const span = Math.ceil(reach / AXIS_STEP) * AXIS_STEP
-  const inside = bars.flatMap((bar, i) =>
-    bar.startTick >= from && bar.startTick <= to ? [{ at: at(bar.startTick), bar: i + 1 }] : [],
+  const numbers = printedBars(performance)
+  const inside = performance.bars.flatMap((bar, i) =>
+    bar.startTick >= from && bar.startTick <= to
+      ? [{ at: at(bar.startTick), bar: numbers[i] ?? i + 1 }]
+      : [],
   )
   return {
     tempo,

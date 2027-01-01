@@ -1,12 +1,18 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useShortcuts, type Shortcut } from '@piano/ui/lib'
+import { useShortcuts, type Combo, type Shortcut } from '@piano/ui/lib'
 import { PLAYER_KEYS } from './player-keys'
 import type { PracticeView } from './practice-view'
 import { speedTempo, stepTempo } from './speeds'
 import type { PracticePlayer } from './use-practice-player'
 
 const HALF = 0.5
+
+const PLAYS_ONLY: ReadonlySet<Combo> = new Set<Combo>([
+  PLAYER_KEYS.play,
+  PLAYER_KEYS.metronome,
+  PLAYER_KEYS.close,
+])
 
 type Practice = PracticePlayer['practice']
 
@@ -36,6 +42,7 @@ export function usePlayerShortcuts(
   view: Pick<PracticeView, 'mode'>,
   onClose: () => void,
   leaveResult: (() => void) | null,
+  playsOnly = false,
 ): void {
   const { t } = useTranslation('player')
   const { practice } = player
@@ -111,11 +118,13 @@ export function usePlayerShortcuts(
     t('shortcuts.group'),
     leaveResult
       ? [{ label: t('shortcuts.close'), combo: PLAYER_KEYS.close, run: leaveResult }]
-      : whilePlaying,
+      : playsOnly
+        ? whilePlaying.filter((each) => 'combo' in each && PLAYS_ONLY.has(each.combo))
+        : whilePlaying,
   )
   useShortcuts(
     t('onScore.group'),
-    leaveResult
+    leaveResult || playsOnly
       ? []
       : [
           { label: t('onScore.loopBar'), shown: [], drag: t('onScore.doubleClick') },

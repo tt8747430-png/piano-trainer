@@ -1,4 +1,4 @@
-import { isStruck, type Performance } from '@piano/music/arrangement'
+import { isAsked, type Performance } from '@piano/music/arrangement'
 import { partitionPoint, TICKS_PER_BEAT, type Midi, type Tick } from '@piano/music'
 import { staffOf } from '@piano/music/notation'
 import type { Take, TakeNote } from './types'
@@ -54,10 +54,7 @@ function dueNotes(performance: Played, take: Take): Due[] {
   const barOf = (note: Played['notes'][number]) =>
     performance.bars.findLastIndex((bar) => bar.startTick <= note.startTick)
   const asked = performance.notes.filter(
-    (note) =>
-      !note.silent &&
-      isStruck(note) &&
-      (staves ? staves.includes(staffOf(note)) : note.hand !== 'staff'),
+    (note) => isAsked(note) && (staves ? staves.includes(staffOf(note)) : note.hand !== 'staff'),
   )
   const inBars = new Map<number, Played['notes'][number][]>()
   for (const note of asked) {

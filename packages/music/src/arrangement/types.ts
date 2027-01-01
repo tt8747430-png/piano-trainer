@@ -197,6 +197,8 @@ export const playedBy = ({ hand, plays }: Pick<PerformanceNote, 'hand' | 'plays'
 
 export const isStruck = (note: PerformanceNote): boolean => note.heldFrom === undefined
 
+export const isAsked = (note: PerformanceNote): boolean => isStruck(note) && note.silent !== true
+
 export interface BeatGroup {
   readonly tick: Tick
   readonly bar: number

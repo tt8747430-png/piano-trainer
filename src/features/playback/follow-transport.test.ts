@@ -22,15 +22,15 @@ const audio = {
 }
 const on = { reach: vi.fn(), tempo: vi.fn(), end: vi.fn() }
 
-const begin = (again = false) =>
+const begin = (again = false, song = SONG) =>
   startFollowing(
     audio,
-    SONG,
+    song,
     {
       tempo: 60,
       practised: (note) => note.hand === 'rh',
       heard: () => ({ rh: false, lh: true, staff: true }),
-      passage: { from: 0, to: SONG.totalTicks },
+      passage: { from: 0, to: song.totalTicks },
       from: 0,
       again,
       clicking: () => clicking,
@@ -117,4 +117,27 @@ it('clicks on the beats at the player’s pace, waits with them, and can be turn
   clicking = false
   vi.advanceTimersByTime(6000)
   expect(clicked).toEqual([3, 4, 8])
+})
+
+it.each([
+  ['a tied note', { heldFrom: 0 }],
+  ['a silent note', { silent: true }],
+] as const)('does not wait for %s', (_what, marks) => {
+  const song = {
+    ...SONG,
+    notes: SONG.notes.map((note) => (note.midi === 74 ? { ...note, ...marks } : note)),
+  }
+  begin(false, song).note(midi(72), 0)
+  vi.advanceTimersByTime(3100)
+  expect(keys()).toEqual([48, 50, 52, 53])
+})
+
+it('keeps to the tempo the music changes to', () => {
+  const slow = { tick: 0, until: SONG.totalTicks, factor: 0.5 }
+  const following = begin(false, { ...SONG, liveTempo: [slow] })
+  following.note(midi(72), 0)
+  vi.advanceTimersByTime(2100)
+  expect(keys()).toEqual([48, 50])
+  expect(played[1]?.at).toBeCloseTo(2)
+  expect(following.tickAt(2)).toBeCloseTo(SONG.beatGroups[1]?.tick ?? 0)
 })

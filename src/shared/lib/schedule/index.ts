@@ -21,6 +21,7 @@ export {
   sampledNotes,
   sampledSounds,
   schedule,
+  placer,
   secondsAt,
   TEMPO_RANGE,
   untilNextBeatGroup,

@@ -247,14 +247,9 @@ export function PlayerLayout({
   usePlayerShortcuts(player, view, onClose, played.shown ? played.dismiss : null)
   const songRun = useSongRun()
   const hardest = player.feedback?.kind === 'finished' ? player.feedback.hardest : null
-  const again = (then: () => void) => {
-    played.dismiss()
-    then()
-    practice.play()
-  }
   usePlayerPedals({
     practice,
-    play: played.shown ? () => again(() => undefined) : practice.play,
+    play: played.shown ? () => played.again() : practice.play,
     loop: player.toggleLoop,
     hearBar: hearsBar ? practice.hearBar : undefined,
     playsOnly: played.shown !== null,
@@ -269,14 +264,14 @@ export function PlayerLayout({
             bars: {
               marks: performance.bars,
               pickup,
-              onLoop: (bars) => again(() => player.setLoop(bars)),
+              onLoop: (bars) => played.again(() => player.setLoop(bars)),
             },
             onMistakes: (bars) =>
-              again(() => {
+              played.again(() => {
                 player.setLoop(hardest ?? bars)
                 if (!rhythm) player.setTempo(speedTempo(player.ownTempo, SLOWER))
               }),
-            onRetry: (tempo) => again(() => player.setTempo(tempo)),
+            onRetry: (tempo) => played.again(() => player.setTempo(tempo)),
             onListen: () => {
               played.dismiss()
               player.playListening(player.tempo)

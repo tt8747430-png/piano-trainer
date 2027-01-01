@@ -155,14 +155,18 @@ export function RunLayout({
   const ready = tapsBack
     ? t(unaided === 'ear' ? 'player:rhythm.tapHeard' : 'player:rhythm.tapBack')
     : undefined
-  const { shown: result, dismiss } = usePlayedRun({
+  const {
+    shown: result,
+    dismiss,
+    again,
+  } = usePlayedRun({
     title,
     view,
     player,
     performance,
     ...(music === undefined ? { chords: allNotes } : {}),
   })
-  usePlayerShortcuts(player, view, onClose, result ? onClose : null)
+  usePlayerShortcuts(player, view, onClose, result ? onClose : null, byEar)
   const goOn = onNext && {
     label: onNext.label,
     go: () => {
@@ -180,14 +184,9 @@ export function RunLayout({
     if (!wide) setSetupOpen(false)
     practice.play()
   }
-  const again = (then: () => void) => {
-    dismiss()
-    then()
-    practice.play()
-  }
   usePlayerPedals({
     practice,
-    play: result ? () => again(() => undefined) : start,
+    play: result ? () => again() : start,
     loop: player.toggleLoop,
     playsOnly: result !== null || byEar,
   })
