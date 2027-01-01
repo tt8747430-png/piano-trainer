@@ -92,7 +92,7 @@ type LeftOut = 'marks' | 'chordSymbols' | 'clef' | 'notesOnly'
 type Unwritable = 'chords' | 'staves' | 'rhythm' | 'timeSignature' | 'empty'
 export type ExampleRefusal = LeftOut | Unwritable
 
-interface KeptExample {
+export interface KeptExample {
   readonly block: NotesBlock | null
   readonly refused: ExampleRefusal | null
 }

@@ -8,15 +8,15 @@ import { blankLesson, lessonById, type Lesson } from '@/entities/lesson'
 import { useLessonDraft, exampleTarget } from '@/features/edit-score'
 import { localText } from '@/shared/i18n'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { say, StatusMessage } from '@piano/ui'
+import { StatusMessage } from '@piano/ui'
 import {
   exampleBlock,
   exampleMusic,
   notesBlocks,
   withNotesBlock,
-  type ExampleRefusal,
   type NotesBlock,
 } from '../model/example-music'
+import { createRefusalSayer } from '../model/say-refusals'
 import { EditorGate, EditorLoading } from './EditorGate'
 import { ExampleBar } from './ExampleBar'
 import { ScoreEditor } from './ScoreEditor'
@@ -97,16 +97,14 @@ function ExampleScore({
   const locale = useLocale()
   const [target] = useState(() => {
     let latest = opened
-    let refused: ExampleRefusal | null = null
+    const sayRefused = createRefusalSayer((refused) => t(`example.refused.${refused}`))
     return exampleTarget(
       localText(opened.title, locale),
       exampleMusic(block),
       (music) => {
         const current = notesBlocks(latest)[at] ?? block
         const kept = exampleBlock(music, current)
-        if (kept.refused !== null && (kept.block === null || kept.refused !== refused))
-          say(t(`example.refused.${kept.refused}`))
-        refused = kept.refused
+        sayRefused(kept)
         if (kept.block === null) return
         latest = withNotesBlock(latest, at, kept.block)
         save(latest)
