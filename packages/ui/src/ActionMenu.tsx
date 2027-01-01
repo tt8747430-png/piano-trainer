@@ -1,6 +1,7 @@
 import { ChevronDown, Ellipsis, type LucideIcon } from 'lucide-react'
 import {
   Fragment,
+  useCallback,
   useState,
   type KeyboardEvent,
   type ReactElement,
@@ -30,6 +31,7 @@ import {
   DropdownMenuTrigger,
 } from './primitives/dropdown-menu'
 import { useRowFocus } from './use-row-focus'
+import { useRowRightClick, type Point } from './use-row-right-click'
 
 interface MenuEntry {
   readonly key: string
@@ -149,6 +151,7 @@ function MoreMenu({
       align="end"
       {...menu}
       label={name}
+      ofRow={inRow}
       button={<Button {...look} label={name} icon={Ellipsis} />}
     />
   )
@@ -194,9 +197,17 @@ function MenuFrom({
   align = 'start',
   actions,
   opensOnRelease = false,
+  ofRow = false,
   ref,
-}: MenuOptions & GivenButton) {
+}: MenuOptions & GivenButton & { ofRow?: boolean }) {
   const [open, setOpen] = useState(false)
+  const [pointed, setPointed] = useState<Point | null>(null)
+  const rightClick = useRowRightClick(
+    useCallback((at: Point) => {
+      setPointed(at)
+      setOpen(true)
+    }, []),
+  )
   const shown = shownOf(actions)
   const kept = shown.filter((action) => !('destructive' in action && action.destructive))
   const destructive = shown.filter((action) => 'destructive' in action && action.destructive)
@@ -280,17 +291,15 @@ function MenuFrom({
   return (
     <DropdownMenu
       modal={false}
-      {...(opensOnRelease
-        ? {
-            open,
-            onOpenChange: (next: boolean) => {
-              if (!next) setOpen(false)
-            },
-          }
-        : {})}
+      open={open}
+      onOpenChange={(next: boolean) => {
+        if (next && opensOnRelease) return
+        if (next) setPointed(null)
+        setOpen(next)
+      }}
     >
       <DropdownMenuTrigger
-        ref={ref}
+        ref={ofRow ? rightClick : ref}
         render={button}
         {...(opensOnRelease
           ? {
@@ -303,7 +312,19 @@ function MenuFrom({
             }
           : {})}
       />
-      <DropdownMenuContent aria-label={label} align={align} side={side}>
+      <DropdownMenuContent
+        aria-label={label}
+        {...(pointed
+          ? {
+              anchor: {
+                getBoundingClientRect: () => DOMRect.fromRect({ ...pointed, width: 0, height: 0 }),
+              },
+              align: 'start' as const,
+              side: 'bottom' as const,
+              sideOffset: 0,
+            }
+          : { align, side })}
+      >
         {grouped(kept)}
         {destructive.length > 0 ? (
           <>

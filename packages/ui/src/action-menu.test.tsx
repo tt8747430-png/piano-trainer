@@ -63,6 +63,23 @@ it('hands the focus to the next row, the one before, then the title', async () =
   await expect.element(page.getByRole('heading', { name: 'Songs' })).toHaveFocus()
 })
 
+it('opens a row’s menu where the row is right-clicked', async () => {
+  await render(<Songs />)
+  const row = page.getByRole('listitem').nth(1)
+  await row.click({ button: 'right', position: { x: 30, y: 8 } })
+  const menu = page.getByRole('menu', { name: 'More for Waltz' })
+  await expect.element(menu).toBeVisible()
+  const from = () => {
+    const at = menu.element().getBoundingClientRect()
+    const { left, top } = row.element().getBoundingClientRect()
+    return [Math.round(at.left - left), Math.round(at.top - top)]
+  }
+  await expect.poll(from).toEqual([30, 8])
+  await userEvent.keyboard('{Escape}')
+  await expect.element(menu).not.toBeInTheDocument()
+  await expect.element(more('Waltz')).toHaveFocus()
+})
+
 function Recordings() {
   const [takes, setTakes] = useState(['First', 'Second'])
   const remove = async (take: string) => {
