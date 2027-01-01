@@ -1,4 +1,5 @@
 import {
+  musicOf,
   pieceKey,
   selectSongVersions,
   selectVersion,
@@ -86,15 +87,14 @@ export function editorTarget(
 }
 
 export const originalTarget = (
-  entry: ChartPiece,
-  music: PieceMusic,
+  original: ChartPiece,
   save: (music: PieceMusic) => void,
 ): EditorTarget => ({
   kind: 'original',
-  id: entry.id,
-  entry,
-  music: asWritten(music),
-  save: (edited) => save(withOwnAccompaniment(entry, edited)),
+  id: original.id,
+  entry: original,
+  music: asWritten(musicOf(original)),
+  save: (edited) => save(withOwnAccompaniment(original, edited)),
 })
 
 export const exampleTarget = (

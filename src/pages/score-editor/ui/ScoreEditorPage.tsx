@@ -7,7 +7,6 @@ import {
   entryTitles,
   isDegreePiece,
   isPiece,
-  musicOf,
   shelfOf,
   usePiecesStoreApi,
   useSong,
@@ -68,7 +67,7 @@ function EditingOriginal({ piece }: { piece: ChartPiece }) {
   } as const
   const { acts, versions } = useDraftActs({
     draft,
-    title: entryTitles(piece, locale).primary,
+    title: entryTitles(draft.value ?? piece, locale).primary,
     unreadable: t('original.unreadable'),
     onReset: draft.reopen,
     onPublish: () => void draft.flush().then(() => navigate(publishRoute)),
@@ -76,8 +75,8 @@ function EditingOriginal({ piece }: { piece: ChartPiece }) {
   const target = useMemo(() => {
     if (load.state !== 'ready') return null
     const opened = load.value
-    return originalTarget(piece, musicOf(opened), (music) => save(draftWithMusic(opened, music)))
-  }, [load, piece, save])
+    return originalTarget(opened, (music) => save(draftWithMusic(opened, music)))
+  }, [load, save])
   if (load.state === 'loading') return <EditorLoading />
   if (load.state === 'failed' || !target)
     return (
