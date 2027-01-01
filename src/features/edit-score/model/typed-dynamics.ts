@@ -28,7 +28,7 @@ function hairpinsFrom(draft: Draft, layer: NoteLayer, from: Tick): readonly Draf
   }
 }
 
-function marksAt(draft: Draft, layer: NoteLayer, tick: Tick): NoteMarks | undefined {
+function beatMarksAt(draft: Draft, layer: NoteLayer, tick: Tick): NoteMarks | undefined {
   const notes = notesOf(draft, layer).filter((n) => n.startTick === tick)
   if (notes.length > 0) return (notes.find((n) => n.marks?.dynamic) ?? notes[0])?.marks
   return draft.rests.find((rest) => rest.layer === layer && rest.startTick === tick)?.marks
@@ -70,7 +70,7 @@ export function dynamicCode(state: EditorState): string {
   const chain = hairpinsFrom(draft, layer, from)
   return typedDynamicsText({
     levels: [from, ...chain.map((span) => span.to)].map((tick) =>
-      levelOf(marksAt(draft, layer, tick)),
+      levelOf(beatMarksAt(draft, layer, tick)),
     ),
     graduals: chain.map((span) => ({
       form: span.form,
@@ -127,7 +127,7 @@ function withLevel(
   tick: Tick,
   level: TypedLevel | null,
 ): Draft {
-  const was = levelOf(marksAt(draft, layer, tick))
+  const was = levelOf(beatMarksAt(draft, layer, tick))
   const put = level ?? was
   if (!put) return draft
   const { bracketed = false, ...rest } = put

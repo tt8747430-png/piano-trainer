@@ -56,13 +56,13 @@ const heldEvents = (draft: Draft): HeldEvent[] =>
     ),
   )
 
-const samePlace = (a: Place, b: Place): boolean => a.layer === b.layer && a.tick === b.tick
+const sameBeat = (a: Place, b: Place): boolean => a.layer === b.layer && a.tick === b.tick
 
 const together = (a: HeldEvent, b: HeldEvent): boolean =>
-  !samePlace(a, b) && a.tick < b.end && b.tick < a.end
+  !sameBeat(a, b) && a.tick < b.end && b.tick < a.end
 
 function heldAs(draft: Draft, { layer, tick, voice }: Place, { fermata, hold }: Held): Draft {
-  const was = heldEvents(draft).find((each) => samePlace(each, { layer, tick, voice }))?.fermata
+  const was = heldEvents(draft).find((each) => sameBeat(each, { layer, tick, voice }))?.fermata
   const articulation = fermata ?? was
   if (!articulation) return draft
   const mark = { kind: 'articulation', articulation } as const
@@ -73,7 +73,7 @@ function heldAs(draft: Draft, { layer, tick, voice }: Place, { fermata, hold }: 
 export function withFermatasEverywhere(before: Draft, after: Draft): Draft {
   if (before === after) return after
   const [were, are] = [heldEvents(before), heldEvents(after)]
-  const now = (event: HeldEvent) => are.find((each) => samePlace(each, event))
+  const now = (event: HeldEvent) => are.find((each) => sameBeat(each, event))
   const changed = were.flatMap((event) => {
     const next = now(event) ?? NOT_HELD
     if (next.fermata === event.fermata && next.hold === event.hold) return []
@@ -86,7 +86,7 @@ export function withFermatasEverywhere(before: Draft, after: Draft): Draft {
       .map((place) => ({ place, held: next }))
   })
   const added = are
-    .filter((event) => !were.some((each) => samePlace(each, event)))
+    .filter((event) => !were.some((each) => sameBeat(each, event)))
     .flatMap((event) =>
       scoreLayers(after)
         .flatMap((layer) => placesAt(after, layer, event.tick))

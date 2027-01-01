@@ -16,7 +16,11 @@ function restsIn(from: Tick, to: Tick, starts: readonly Tick[]): Slot[] {
   return cuts.slice(1).map((end, i) => ({ start: cuts[i] ?? from, end, notes: [] }))
 }
 
-function slotsOf(draft: Draft, notes: readonly PlacedNote[], rests: readonly DraftRest[]): Slot[] {
+function beatsToSwap(
+  draft: Draft,
+  notes: readonly PlacedNote[],
+  rests: readonly DraftRest[],
+): Slot[] {
   const starts = [
     ...new Set([
       ...barsOf(draft).map((bar) => bar.start),
@@ -55,7 +59,7 @@ export function swapped(
 ): { readonly draft: Draft; readonly tick: Tick } | null {
   const notes = notesOf(draft, layer)
   const rests = draft.rests.filter((rest) => rest.layer === layer && rest.voice === undefined)
-  const slots = slotsOf(draft, notes, rests)
+  const slots = beatsToSwap(draft, notes, rests)
   const index = slots.findIndex((slot) => slot.start === at)
   const chosen = slots[index]
   const other = slots[index + direction]

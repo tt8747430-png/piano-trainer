@@ -154,7 +154,7 @@ import {
   copyMark,
   lineEndLayer,
   lineEndOf,
-  markPlaced,
+  markSided,
   markAnchor,
   marksLike,
   marksAt,
@@ -536,7 +536,7 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
     : grew
 }
 
-const restAt = (draft: Draft, layer: NoteLayer, at: Tick): boolean =>
+const isRestAt = (draft: Draft, layer: NoteLayer, at: Tick): boolean =>
   at < totalTicks(draft) &&
   !notesOf(draft, layer).some((n) => n.startTick <= at && at < n.startTick + n.durationTicks)
 
@@ -855,7 +855,7 @@ function reduceChosen(state: EditorState, action: Keyed): EditorState {
     }
     case 'flip': {
       const side = mark.curve === 'above' ? 'below' : 'above'
-      const flipped = markPlaced(state.draft, mark, side)
+      const flipped = markSided(state.draft, mark, side)
       return flipped === state.draft
         ? state
         : commit(state, flipped, { mark: { ...mark, curve: side }, struck: null })
@@ -864,7 +864,7 @@ function reduceChosen(state: EditorState, action: Keyed): EditorState {
     case 'lineWordsAt':
       return wordedLine(state, action)
     case 'placement': {
-      const placed = markPlaced(state.draft, mark, action.side)
+      const placed = markSided(state.draft, mark, action.side)
       const { curve: _side, ...plain } = mark
       return placed === state.draft
         ? state
@@ -1331,7 +1331,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       })
     }
     case 'step':
-      if (layer !== 'chords' && !state.selection && restAt(draft, layer, caret))
+      if (layer !== 'chords' && !state.selection && isRestAt(draft, layer, caret))
         return restLifted(state, layer, action.steps)
       return layer === 'chords'
         ? state

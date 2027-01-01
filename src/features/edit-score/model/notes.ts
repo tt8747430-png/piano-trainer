@@ -1414,11 +1414,11 @@ function laterEndings(draft: Draft): ReadonlyMap<Tick, readonly Tick[]> {
   return later
 }
 
-const endingAt = (draft: Draft, layer: NoteLayer, at: Tick): PlacedNote[] =>
+const notesEndingAt = (draft: Draft, layer: NoteLayer, at: Tick): PlacedNote[] =>
   notesOf(draft, layer).filter((n) => n.startTick + n.durationTicks === at)
 
 export function tieOn(draft: Draft, layer: NoteLayer, at: Tick, ticks: Tick): Written {
-  const held = endingAt(draft, layer, at)
+  const held = notesEndingAt(draft, layer, at)
   if (held.length === 0 || at >= totalTicks(draft)) return { draft, end: at }
   const end = Math.min(at + ticks, totalTicks(draft))
   const notes = clearUnder(draft, layer, at, end).map((n) =>
@@ -1430,7 +1430,9 @@ export function tieOn(draft: Draft, layer: NoteLayer, at: Tick, ticks: Tick): Wr
 
 export const canTie = (draft: Draft, layer: NoteLayer, span: Tick | TickSpan): boolean =>
   tiesOf(draft, layer, span).some(({ next, carried }) => next || carried.length > 0) ||
-  (typeof span === 'number' && endingAt(draft, layer, span).length > 0 && span < totalTicks(draft))
+  (typeof span === 'number' &&
+    notesEndingAt(draft, layer, span).length > 0 &&
+    span < totalTicks(draft))
 
 export const canSplit = (notes: readonly PlacedNote[], ticks: Tick): boolean =>
   ticks > 0 && notes.some((n) => n.durationTicks > ticks)

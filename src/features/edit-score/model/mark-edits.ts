@@ -493,7 +493,7 @@ function sidedCurve(draft: Draft, ref: MarkRef, side: CurveSide | null): Draft {
   })
 }
 
-export function markPlaced(draft: Draft, ref: MarkRef, side: CurveSide | null): Draft {
+export function markSided(draft: Draft, ref: MarkRef, side: CurveSide | null): Draft {
   const tie = ref.kind.startsWith('tie')
   if (isCurveKind(ref.kind)) return sidedCurve(draft, ref, side)
   if (side !== null) return tie ? flipTie(draft, ref, side) : flipArticulations(draft, ref, side)

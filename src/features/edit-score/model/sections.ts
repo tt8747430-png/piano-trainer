@@ -4,7 +4,7 @@ import { slotsOf, withSlots } from './structure'
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 
-const sameMark = (a: SectionMark, b: SectionMark): boolean =>
+const sameSectionMark = (a: SectionMark, b: SectionMark): boolean =>
   a.kind === b.kind &&
   a.n === b.n &&
   a.label === b.label &&
@@ -80,7 +80,7 @@ export function setSectionKind(draft: Draft, index: number, kind: SectionKind | 
           ...kept,
           ...(detail === undefined ? {} : { detail }),
         }
-  if (sameMark(mark, section.mark)) return draft
+  if (sameSectionMark(mark, section.mark)) return draft
   const renamed: Draft = {
     ...draft,
     sections: draft.sections.map((other) => (other === section ? { ...other, mark } : other)),
@@ -94,7 +94,7 @@ export function setSectionWords(draft: Draft, index: number, words: string): Dra
   const typed = words.trim().slice(0, 40)
   const { detail: _was, ...rest } = section.mark
   const mark: SectionMark = typed === '' ? rest : { ...rest, detail: { en: typed, ru: typed } }
-  if (sameMark(mark, section.mark)) return draft
+  if (sameSectionMark(mark, section.mark)) return draft
   return {
     ...draft,
     sections: draft.sections.map((other) => (other === section ? { ...other, mark } : other)),

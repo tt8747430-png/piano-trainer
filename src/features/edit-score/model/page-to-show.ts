@@ -10,7 +10,7 @@ interface PageToShow {
   caretAt(caret: CaretPlace | null): void
 }
 
-const samePlace = (a: CaretPlace | null, b: CaretPlace | null) =>
+const sameCaretPlace = (a: CaretPlace | null, b: CaretPlace | null) =>
   a?.layer === b?.layer && a?.caret === b?.caret
 
 export const usePageToShow = create<PageToShow>()((set) => ({
@@ -18,5 +18,5 @@ export const usePageToShow = create<PageToShow>()((set) => ({
   caretLeft: null,
   show: (page, { layer, caret }) => set({ asked: { page }, caretLeft: { layer, caret } }),
   caretAt: (caret) =>
-    set(({ caretLeft }) => (samePlace(caretLeft, caret) ? {} : { caretLeft: null })),
+    set(({ caretLeft }) => (sameCaretPlace(caretLeft, caret) ? {} : { caretLeft: null })),
 }))
