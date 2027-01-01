@@ -27,12 +27,15 @@ function afterSigns(staff: Element): number {
 export function placedIn(svg: SVGSVGElement) {
   const [, , width = 0, height = 0] = numbers(svg.getAttribute('viewBox'))
   const inner = numbers(svg.querySelector('svg.definition-scale')?.getAttribute('viewBox') ?? null)
-  const k = width / (inner[2] || 1)
+  const [, , unitsWide = 1, unitsHigh = 1] = inner
+  const k = Math.min(width / unitsWide, height / unitsHigh)
+  const left = (width - unitsWide * k) / 2
+  const top = (height - unitsHigh * k) / 2
   const [mx = 0, my = 0] = numbers(
     svg.querySelector('g.page-margin')?.getAttribute('transform') ?? null,
   )
-  const x = (units: number) => (mx + units) * k
-  const y = (units: number) => (my + units) * k
+  const x = (units: number) => left + (mx + units) * k
+  const y = (units: number) => top + (my + units) * k
   const inPx = ({ left, right, top, bottom }: Extent): Extent => ({
     left: x(left),
     right: x(right),

@@ -1,8 +1,8 @@
 import type { Tick } from '@piano/music'
-import { barsBand, OFF_MIDDLE_PX, playheadX, spaceOf, type ScoreLayout } from '@piano/ui/score'
+import { NOTATION_STYLE } from '@piano/music/notation'
+import { barsBand, fittedLine, playheadX, spaceOf, type ScoreLayout } from '@piano/ui/score'
 
 const STAFF_LINES = [0, 1, 2, 3, 4] as const
-const LINE_PX = 1
 
 export function CoveredRest({ layout, from }: { layout: ScoreLayout; from: Tick }) {
   const first = layout.measures[0]
@@ -13,6 +13,7 @@ export function CoveredRest({ layout, from }: { layout: ScoreLayout; from: Tick 
       ? barsBand(layout, 0, 0, { top: layout.staffTop, bottom: layout.staffBottom }).left
       : playheadX(layout, from)
   const space = spaceOf(layout)
+  const line = fittedLine(NOTATION_STYLE.staffLineThickness * space, window.devicePixelRatio)
   const width = last.x + last.width - left
   return (
     <>
@@ -27,13 +28,13 @@ export function CoveredRest({ layout, from }: { layout: ScoreLayout; from: Tick 
         className="pointer-events-none absolute inset-0 z-raised size-full overflow-visible fill-foreground"
         shapeRendering="crispEdges"
       >
-        {STAFF_LINES.map((line) => (
+        {STAFF_LINES.map((at) => (
           <rect
-            key={line}
+            key={at}
             x={left}
-            y={layout.staffTop + line * space - LINE_PX / 2 + OFF_MIDDLE_PX}
+            y={layout.staffTop + at * space - line.width / 2 + line.shift}
             width={width}
-            height={LINE_PX}
+            height={line.width}
           />
         ))}
       </svg>

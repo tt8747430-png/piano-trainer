@@ -7,8 +7,13 @@ const LINES = [
   'g.barLine path',
   'g.stem path',
 ].join(', ')
-export const OFF_MIDDLE_PX = 0.03
+const OFF_MIDDLE_PX = 0.03
 const STRAIGHT = /^M(\S+) (\S+) L(\S+) (\S+)$/
+
+export const fittedLine = (width: number, pixels: number) => ({
+  width: Math.max(1, Math.round(width * pixels)) / pixels,
+  shift: OFF_MIDDLE_PX / pixels,
+})
 
 function boxOf(path: SVGPathElement, width: number, shift: number): string | null {
   const [x1, y1, x2, y2] =
@@ -32,26 +37,23 @@ function fitLines(drawing: SVGSVGElement, pixels: number) {
   for (const path of elementsIn(drawing, LINES, SVGPathElement)) {
     const width = Number(path.getAttribute('stroke-width'))
     if (!(width > 0)) continue
-    const box = boxOf(
-      path,
-      Math.max(1, Math.round(width * pixels)) / pixels,
-      OFF_MIDDLE_PX / pixels,
-    )
+    const fitted = fittedLine(width, pixels)
+    const box = boxOf(path, fitted.width, fitted.shift)
     if (box === null) continue
     path.classList.add('crisp-line')
     path.style.setProperty('--line-box', box)
   }
 }
 
-const fitted = new WeakMap<SVGSVGElement, number>()
+const fittedTo = new WeakMap<SVGSVGElement, number>()
 
 export function fitLinesToPixels(hosts: readonly Element[]) {
   const drawings = hosts
     .flatMap((host) => elementsIn(host, 'svg.definition-scale', SVGSVGElement))
     .map((drawing) => ({ drawing, pixels: screenPixelsIn(drawing) }))
   for (const { drawing, pixels } of drawings) {
-    if (!Number.isFinite(pixels) || pixels <= 0 || fitted.get(drawing) === pixels) continue
-    fitted.set(drawing, pixels)
+    if (!Number.isFinite(pixels) || pixels <= 0 || fittedTo.get(drawing) === pixels) continue
+    fittedTo.set(drawing, pixels)
     fitLines(drawing, pixels)
   }
 }

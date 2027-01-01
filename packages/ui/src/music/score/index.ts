@@ -57,4 +57,4 @@ export {
 } from './selection'
 export { useStaffLabels } from './use-staff-labels'
 export { useSheetChoice, type SheetPoint } from './use-sheet-choice'
-export { OFF_MIDDLE_PX } from './fit-lines'
+export { fittedLine } from './fit-lines'
