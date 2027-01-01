@@ -28,7 +28,12 @@ export function NothingFound({
       action={
         <>
           {searched ? (
-            <Button size="large" icon={Search} onClick={() => palette.open(searched)}>
+            <Button
+              tone="outline"
+              size="large"
+              icon={Search}
+              onClick={() => palette.open(searched)}
+            >
               {t('searchEverything')}
             </Button>
           ) : null}

@@ -258,7 +258,7 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
             title={t('texts.unreadableTitle')}
             description={t('texts.unreadableLine')}
             action={
-              <Button size="large" render={editorLink({ kind, id })}>
+              <Button tone="outline" size="large" render={editorLink({ kind, id })}>
                 {t('texts.openEditor')}
               </Button>
             }

@@ -11,7 +11,7 @@ const MAKES_NEW =
 const PUBLISHES =
   /<Button\b(?:(?!<\/Button>|<Button\b)[\s\S])*?\{t\('(?:original|texts)\.publish'\)/g
 const OPENS_A_PAGE =
-  /<Button\b(?:(?!<\/Button>|<Button\b)[\s\S])*?>\s*\{t\((?:'(?:common:)?notFound\.to\w+'|'(?:profile\.(?:start|history)\.open|homeEmpty\.explore)'|label\))/g
+  /<Button\b(?:(?!<\/Button>|<Button\b)[\s\S])*?>\s*\{t\((?:'(?:common:)?notFound\.to\w+'|'(?:profile\.(?:start|history)\.open|homeEmpty\.explore|texts\.openEditor|recorder\.connect|searchEverything)'|'songs:found\.searchExplore'|label\b)/g
 
 const ROW_WITH_A_PLAY_TILE = /<Row\b(?:(?!\/>)[\s\S])*?icon=\{Play\}/g
 

@@ -139,6 +139,8 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
           description={t('noneHint')}
           action={
             <Button
+              tone="outline"
+              size="large"
               onClick={() => {
                 onClose()
                 go(exploreLink(query), query)()

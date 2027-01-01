@@ -37,7 +37,7 @@ export function TakeList({
               {t('recorder.record')}
             </Button>
           ) : (
-            <Button size="large" render={<Link to="/settings/connect-piano" />}>
+            <Button tone="outline" size="large" render={<Link to="/settings/connect-piano" />}>
               {t('recorder.connect')}
             </Button>
           )
