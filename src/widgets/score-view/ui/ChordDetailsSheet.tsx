@@ -3,8 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { usePieceInversions } from '@/features/preferences'
 import type { DiagramChord } from '@/features/playback'
 import { printedSymbol } from '@piano/music'
-import { chordSounds } from '@/shared/lib/schedule'
-import { usePlayback } from '@/shared/lib/services'
+import { useHearChord } from '@/shared/lib/services'
 import { PlayButton, Sheet } from '@piano/ui'
 import { ChordLearning, type ChordLearn } from './ChordLearning'
 import { DiagramInversionField } from './DiagramInversionField'
@@ -21,9 +20,8 @@ export function ChordDetailsSheet({
   learn?: ChordLearn | undefined
 }) {
   const { t } = useTranslation('music')
-  const playback = usePlayback<'chord'>()
+  const playback = useHearChord(chord.keys)
   const inversions = usePieceInversions()
-  const play = () => playback.toggle('chord', () => chordSounds(chord.keys, { arpeggio: false }))
   return (
     <Sheet
       laptop="popover"
@@ -36,8 +34,8 @@ export function ChordDetailsSheet({
         <PlayButton
           size="large"
 
-          playing={playback.playing === 'chord'}
-          onPlay={play}
+          playing={playback.playing}
+          onPlay={playback.toggle}
           className="w-full"
         >
           {t('play')}

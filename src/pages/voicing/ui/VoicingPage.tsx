@@ -17,8 +17,7 @@ import {
   shapeRoot,
   type DrillWay,
 } from '@piano/music'
-import { chordSounds } from '@/shared/lib/schedule'
-import { usePlayback } from '@/shared/lib/services'
+import { useHearChord } from '@/shared/lib/services'
 import { useVoicingDrill, type KeyState } from '../model/use-voicing-drill'
 import type { VoicingView } from '../model/voicing-view'
 
@@ -75,11 +74,10 @@ function Drill({
   const words = useVoicingWords()
   const spell = useNoteSpelling()
   const drill = useVoicingDrill(voicing, way)
-  const playback = usePlayback<'shape'>()
   const shape = drill.shape
   const keys = shape?.keys ?? []
-  const play = () => playback.toggle('shape', () => chordSounds(keys, { arpeggio: false }))
-  usePlayKey(play, !drill.done)
+  const playback = useHearChord(keys)
+  usePlayKey(playback.toggle, !drill.done)
   const wrong = drill.wrong
   const wrongName =
     wrong === null || !shape
@@ -207,7 +205,7 @@ function Drill({
         <Button icon={ChevronsRight} onClick={drill.skip} label={t('voicings.drill.skip')}>
           {t('voicings.drill.skipShort')}
         </Button>
-        <PlayButton label={t('music:play')} playing={playback.playing === 'shape'} onPlay={play} />
+        <PlayButton label={t('music:play')} playing={playback.playing} onPlay={playback.toggle} />
       </Toolbar>
     </div>
   )

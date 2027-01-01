@@ -16,8 +16,7 @@ import {
   scalesHolding,
   type Midi,
 } from '@piano/music'
-import { chordSounds } from '@/shared/lib/schedule'
-import { usePlayback } from '@/shared/lib/services'
+import { useHearChord } from '@/shared/lib/services'
 import { scaleOverlay } from '../model/scale-overlay'
 import { ChordKeys } from './ChordKeys'
 import { FoundChordName, ChordNotes, ChordReadings } from './FoundChordName'
@@ -45,12 +44,12 @@ export function ChordFinderPage() {
   const view = useSearch({ from: '/shell/practice/chord-finder' })
   const change = useSetSearch<ChordFinderView>()
   const finder = useChordFinder(view)
-  const playback = usePlayback<'chord'>()
   const keyName = useKeyName()
   const [keysOpen, setKeysOpen] = useState(false)
   const [scalesOpen, setScalesOpen] = useState(false)
   const [completing, setCompleting] = useState<readonly Midi[] | null>(null)
   const { keys, finding } = finder
+  const playback = useHearChord(keys)
   const reading = finding.kind === 'chord' ? readingAt(finding.readings, finder.reading) : undefined
   const holding = useKeysHolding(finder.inKeys ? reading : undefined)
   const scales = finder.inKeys ? scalesHolding(keys) : []
@@ -58,9 +57,8 @@ export function ChordFinderPage() {
   const chordCount = finder.inKeys ? completed.inKey.length + completed.others.length : 0
   const numeral = useChordNumeral(reading, finder.musicKey)
   const opensInChords = reading !== undefined && (!reading.bass || reading.inversion !== undefined)
-  const play = () => playback.toggle('chord', () => chordSounds(keys, { arpeggio: false }))
-  usePlayKey(play, keys.length > 0)
-  const microphone = useMicrophoneChords(playback.playing === null, (heard) =>
+  usePlayKey(playback.toggle, keys.length > 0)
+  const microphone = useMicrophoneChords(playback.silent, (heard) =>
     change({ keys: keyListParam(heard) }),
   )
   const { listening } = microphone
@@ -75,7 +73,7 @@ export function ChordFinderPage() {
       chosen={{ keys, at: finder.reading }}
       onRecall={(chord) => {
         finder.recall(chord)
-        playback.start('chord', chordSounds(chord, { arpeggio: false }))
+        playback.sound(chord)
       }}
     />
   )
@@ -233,7 +231,7 @@ export function ChordFinderPage() {
           chosen={keys}
           onPick={(chord) => {
             change({ keys: keyListParam(chord) })
-            playback.start('chord', chordSounds(chord, { arpeggio: false }))
+            playback.sound(chord)
           }}
         />
       </Sheet>
@@ -250,11 +248,7 @@ export function ChordFinderPage() {
           <Button icon={Eraser} onClick={finder.clear} label={t('practice:chordFinder.clear')}>
             {t('practice:chordFinder.clearShort')}
           </Button>
-          <PlayButton
-            label={t('music:play')}
-            playing={playback.playing === 'chord'}
-            onPlay={play}
-          />
+          <PlayButton label={t('music:play')} playing={playback.playing} onPlay={playback.toggle} />
           {reading && opensInChords ? (
             <Button
               icon={Music2}

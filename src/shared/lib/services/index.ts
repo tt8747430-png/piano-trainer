@@ -5,5 +5,6 @@ export { usePlay } from './use-play'
 export { useLiveVoice } from './use-live-voice'
 
 export { usePlayback } from './use-playback'
+export { useHearChord } from './use-hear-chord'
 export { usePlayhead } from './use-playhead'
 export { useSoundingKeys } from './use-sounding-keys'
