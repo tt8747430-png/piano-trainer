@@ -35,15 +35,18 @@ interface ChordFinder {
   forget(): () => void
 }
 
-export function useChordFinder(view: ChordFinderView): ChordFinder {
+const NO_KEYS: ReadonlySet<Midi> = new Set()
+
+export function useChordFinder(view: ChordFinderView, listens: boolean): ChordFinder {
   useWakeLock()
   const setSearch = useSetSearch<ChordFinderView>()
-  const held = useKeysDown()
+  const down = useKeysDown()
+  const held = listens ? down : NO_KEYS
   const store = useSettingsStoreApi()
   const settings = useSettings(selectChordFinder)
   const tapped = readKeyList(view.keys)
-  const down = held.size > 0 ? lowestFirst(held) : tapped
-  const downKey = keyListParam(down)
+  const pressed = held.size > 0 ? lowestFirst(held) : tapped
+  const downKey = keyListParam(pressed)
 
   const [opened] = useState(
     () => settings.remember && keyListParam(settings.chords.at(-1) ?? []) === downKey,
@@ -52,7 +55,7 @@ export function useChordFinder(view: ChordFinderView): ChordFinder {
     !settings.remember
       ? EMPTY_LOG
       : opened
-        ? { chords: settings.chords, held: down, letGo: false }
+        ? { chords: settings.chords, held: pressed, letGo: false }
         : { ...EMPTY_LOG, chords: settings.chords },
   )
   const [heard, setHeard] = useState(opened ? downKey : '')
@@ -61,10 +64,10 @@ export function useChordFinder(view: ChordFinderView): ChordFinder {
   if (downKey !== heard) {
     setHeard(downKey)
     setLog((current) =>
-      downKey === recalled ? { ...current, held: down, letGo: true } : logKeys(current, down),
+      downKey === recalled ? { ...current, held: pressed, letGo: true } : logKeys(current, pressed),
     )
     setRecalled(null)
-    if (down.length > 0) setCleared(false)
+    if (pressed.length > 0) setCleared(false)
   }
 
   const last = log.chords.at(-1) ?? []

@@ -14,36 +14,57 @@ import {
   shapeMarks,
   useVoicingWords,
 } from '@/features/manage-voicings'
-import { Piano, useMidiStroke } from '@/features/playback'
-import { createVisitState, toggled } from '@/shared/lib'
+import {
+  ConnectPiano,
+  isHandful,
+  isMidiConnected,
+  Piano,
+  useChordInHand,
+  useChordsPlayedIn,
+  useMidiConnection,
+} from '@/features/playback'
+import { createVisitState } from '@/shared/lib'
+import { useHearChord } from '@/shared/lib/services'
 import {
   canKeep,
-  lowestFirst,
+  keysAround,
   likelyRoot,
-  midi,
+  MIDDLE_C,
   pitchClass,
   pitchClassOf,
   shapeRoot,
-  type Midi,
-  type PitchClass,
-  type Shape,
 } from '@piano/music'
-import { confirm, say, Field, Dialog } from '@piano/ui'
+import { Button, confirm, Dialog, Field, Group, PlayButton, say } from '@piano/ui'
+import { Undo2 } from 'lucide-react'
 import { NoteTiles } from './NoteTiles'
-import { playedShape } from '../model/played-shape'
+import {
+  afterPlayed,
+  afterTap,
+  lastStep,
+  playedShape,
+  takenBack,
+  withRoot,
+  type ShapeStep,
+  type ShapeSteps,
+} from '../model/shape-steps'
 
 interface Draft {
-  readonly keys: readonly Midi[]
-  readonly root: PitchClass | null
+  readonly steps: ShapeSteps
   readonly name: string | null
   readonly saved: boolean
 }
 
-const BLANK: Draft = { keys: [], root: null, name: null, saved: false }
+const draftOf = (start: ShapeStep, name: string | null = null): Draft => ({
+  steps: [start],
+  name,
+  saved: false,
+})
+
+const BLANK = draftOf({ keys: [], root: null })
 
 const useDraft = createVisitState<Draft>()
 
-const RANGE = { from: midi(48), to: midi(72) }
+const RANGE = keysAround(MIDDLE_C, [12, 12], [12, 12])
 
 export function VoicingSheet({
   open,
@@ -53,29 +74,38 @@ export function VoicingSheet({
 }: {
   open: boolean
   editing?: SavedVoicing | undefined
-  played?: Shape
+  played?: ShapeStep
   onClose: () => void
 }) {
-  const { t } = useTranslation('practice')
+  const { t } = useTranslation(['practice', 'music'])
   const store = useVoicingsStoreApi()
   const voicings = useVoicings(selectVoicings)
   const words = useVoicingWords()
   const opening = useId()
   const [draft, setDraft] = useDraft(
     editing || played ? opening : 'new',
-    editing
-      ? { ...BLANK, keys: editing.keys, root: editing.root, name: editing.name }
-      : { ...BLANK, ...played },
+    editing ? draftOf(editing, editing.name) : played ? draftOf(played) : BLANK,
   )
   if (open && draft.saved) setDraft(BLANK)
-  const { keys, root: chosenRoot, name: typed } = draft
+  const { steps, name: typed } = draft
   const change = (next: Partial<Draft>) => setDraft((now) => ({ ...now, ...next }))
-  const toggle = (key: Midi) =>
-    setDraft((now) => ({ ...now, keys: lowestFirst(toggled(now.keys, key)) }))
-  useMidiStroke((_, held) => {
-    if (open) setDraft((now) => ({ ...now, keys: playedShape(now.keys, held) }))
+  const step = (next: (steps: ShapeSteps) => ShapeSteps) =>
+    setDraft((now) => ({ ...now, steps: next(now.steps) }))
+  const inHand = useChordInHand()
+  const shown =
+    open && inHand.length > 0 && !isHandful(inHand)
+      ? playedShape(lastStep(steps), inHand)
+      : lastStep(steps)
+  const { keys } = shown
+  const hearing = useHearChord(keys)
+  const connected = isMidiConnected(useMidiConnection().connection)
+  useChordsPlayedIn({
+    on: open,
+    onChord: (together) => step((now) => afterPlayed(now, together)),
+    onTakeBack: () => step(takenBack),
+    onPlay: hearing.toggle,
   })
-  const root = chosenRoot ?? (keys.length > 0 ? likelyRoot(keys) : pitchClass(0))
+  const root = shown.root ?? (keys.length > 0 ? likelyRoot(keys) : pitchClass(0))
   const shape = { keys, root }
   const name = typed ?? (canKeep(keys) ? words.suggest(shape) : '')
   const missing = !canKeep(keys)
@@ -88,19 +118,25 @@ export function VoicingSheet({
     if (editing) saveVoicingShape(store, editing.id, made)
     else saveNewVoicing(store, made)
     say(t('voicings.saved', { name: name.trim() }))
+  }
+  const close = () => {
     change({ saved: true })
     onClose()
   }
-  const create = () => {
+  const create = (then: () => void) => {
     const same = keptShape(voicings, shape, editing?.id)
-    if (!same) return save()
+    const done = () => {
+      save()
+      then()
+    }
+    if (!same) return done()
     void confirm({
       title: t('voicings.same.title'),
       body: t('voicings.same.body', { name: same.name }),
       action: t('voicings.same.save'),
       destructive: false,
     }).then((yes) => {
-      if (yes) save()
+      if (yes) done()
     })
   }
   return (
@@ -112,8 +148,16 @@ export function VoicingSheet({
       title={editing ? t('voicings.edit') : t('voicings.new')}
       submit={{
         label: t(editing ? 'voicings.capture.save' : 'voicings.capture.create'),
-        onSubmit: create,
+        onSubmit: () => create(close),
         reason: missing,
+        ...(editing || played
+          ? {}
+          : {
+              another: {
+                label: t('voicings.capture.another'),
+                onSubmit: () => create(() => setDraft(BLANK)),
+              },
+            }),
       }}
     >
       <Field
@@ -129,17 +173,42 @@ export function VoicingSheet({
           height={120}
           marks={shapeMarks(shape)}
           selected={new Set(keys)}
-          onKeyPress={toggle}
+          onKeyPress={(key) => step((now) => afterTap(now, key))}
         />
       </div>
-      <NoteTiles shape={shape} />
+      <Group
+        surface="bare"
+        title={t('voicings.capture.notes')}
+        info={connected ? t('voicings.capture.how') : undefined}
+        action={
+          <span className="flex min-h-11 items-center gap-1">
+            {steps.length > 1 ? (
+              <Button
+                icon={Undo2}
+                label={t('voicings.capture.takeBack')}
+                onClick={() => step(takenBack)}
+              />
+            ) : null}
+            {keys.length > 0 ? (
+              <PlayButton
+                label={t('music:play')}
+                playing={hearing.playing}
+                onPlay={hearing.toggle}
+              />
+            ) : null}
+          </span>
+        }
+      >
+        <NoteTiles shape={shape} />
+      </Group>
+      <ConnectPiano />
       <MusicPicker
         picks="note"
         className="self-start"
         naming="chord"
         label={t('voicings.capture.root')}
         value={shapeRoot(shape)}
-        onChange={(next) => change({ root: pitchClassOf(next) })}
+        onChange={(next) => step((now) => withRoot(now, pitchClassOf(next)))}
       />
     </Dialog>
   )

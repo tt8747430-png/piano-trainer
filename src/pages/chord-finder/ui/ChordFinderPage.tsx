@@ -22,6 +22,7 @@ import {
   keyParam,
   keysAround,
   noteParam,
+  pitchClassOf,
   scalesHolding,
   type Midi,
 } from '@piano/music'
@@ -35,6 +36,7 @@ import { useChordNumeral } from './use-chord-about'
 import { useKeysHolding } from './use-keys-holding'
 import type { ChordFinderView } from '../model/chord-finder-view'
 import { useChordFinder } from '../model/use-chord-finder'
+import { SaveFoundMenu, SaveFoundWindow, type Saving } from './SaveFound'
 import { ChordFinderSettings } from './ChordFinderSettings'
 import { FinderChords } from './FinderChords'
 import { FinderScales } from './FinderScales'
@@ -52,7 +54,8 @@ export function ChordFinderPage() {
   const list = useListFormat()
   const view = useSearch({ from: '/shell/practice/chord-finder' })
   const change = useSetSearch<ChordFinderView>()
-  const finder = useChordFinder(view)
+  const [saving, setSaving] = useState<Saving>(null)
+  const finder = useChordFinder(view, saving === null)
   const untilLeft = useUntilLeft()
   const keyName = useKeyName()
   const [keysOpen, setKeysOpen] = useState(false)
@@ -281,8 +284,21 @@ export function ChordFinderPage() {
               {t('practice:chordFinder.openShort')}
             </Button>
           ) : null}
+          <SaveFoundMenu
+            keys={keys}
+            played={finder.played}
+            musicKey={finder.musicKey}
+            onSaving={setSaving}
+          />
         </Toolbar>
       ) : null}
+      <SaveFoundWindow
+        saving={saving}
+        found={{ keys, root: reading ? pitchClassOf(reading.chord.root) : null }}
+        played={finder.played}
+        musicKey={finder.musicKey}
+        onClose={() => setSaving(null)}
+      />
     </div>
   )
 }
