@@ -1,6 +1,7 @@
 import { Button } from '@piano/ui'
 import { CountInBeat, PlayerBar } from '@piano/ui/music'
 import { Clock, Copy, Menu, Pencil, Volume2 } from 'lucide-react'
+import type { TFunction } from 'i18next'
 import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SongPlayerBar } from '@/widgets/player'
@@ -9,13 +10,15 @@ import { Live, Show, Specimen } from '../Specimen'
 const TIME = '14:32'
 const STOPPED = { playing: false, metronome: false, loop: false }
 
+type SongBar = ComponentProps<typeof SongPlayerBar>
+
 const BAND: {
   playing: boolean
   speed: number
   click: boolean
   loop: boolean
   keys: boolean
-  popped: ComponentProps<typeof SongPlayerBar>['popped']
+  popped: SongBar['popped']
 } = { playing: false, speed: 1, click: false, loop: false, keys: false, popped: null }
 
 interface Transporting {
@@ -41,6 +44,35 @@ function OptionsButton({ now, set }: ShownTransport) {
     />
   )
 }
+
+const songBar = (
+  now: typeof BAND,
+  set: (next: typeof BAND) => void,
+  t: TFunction<'design'>,
+): Omit<SongBar, 'form'> => ({
+  title: t('words.song'),
+  acts: [],
+  playback: {
+    playing: now.playing,
+    resumes: true,
+    onStart: () => set({ ...now, playing: false }),
+    onPlay: () => set({ ...now, playing: !now.playing }),
+    speed: now.speed,
+    onSpeed: (speed) => set({ ...now, speed }),
+    click: now.click,
+    onClick: (click) => set({ ...now, click }),
+    loop: now.loop,
+    loopLabel: t('words.loop'),
+    onLoop: () => set({ ...now, loop: !now.loop }),
+  },
+  mode: 'practice',
+  onPractice: () => undefined,
+  keysShown: now.keys,
+  onKeysShown: (keys) => set({ ...now, keys }),
+  popped: now.popped,
+  onPopped: (popped) => set({ ...now, popped }),
+  phone: { view: null },
+})
 
 export function Transport() {
   const { t } = useTranslation('design')
@@ -121,31 +153,7 @@ export function Transport() {
           {(now, set) => (
             <div className="overflow-x-auto scrollbar-none">
               <div className="min-w-160">
-                <SongPlayerBar
-                  form="laptop"
-                  title={t('words.song')}
-                  acts={[]}
-                  playback={{
-                    playing: now.playing,
-                    resumes: true,
-                    onStart: () => set({ ...now, playing: false }),
-                    onPlay: () => set({ ...now, playing: !now.playing }),
-                    speed: now.speed,
-                    onSpeed: (speed) => set({ ...now, speed }),
-                    click: now.click,
-                    onClick: (click) => set({ ...now, click }),
-                    loop: now.loop,
-                    loopLabel: t('words.loop'),
-                    onLoop: () => set({ ...now, loop: !now.loop }),
-                  }}
-                  mode="practice"
-                  onPractice={() => undefined}
-                  keysShown={now.keys}
-                  onKeysShown={(keys) => set({ ...now, keys })}
-                  popped={now.popped}
-                  onPopped={(popped) => set({ ...now, popped })}
-                  phone={{ view: null }}
-                />
+                <SongPlayerBar form="laptop" {...songBar(now, set, t)} />
               </div>
             </div>
           )}
@@ -154,32 +162,7 @@ export function Transport() {
           {(now, set) => (
             <div className="overflow-x-auto scrollbar-none">
               <div className="min-w-192">
-                <SongPlayerBar
-                  form="tablet"
-                  title={t('words.song')}
-                  acts={[]}
-                  playback={{
-                    playing: now.playing,
-                    resumes: true,
-                    onStart: () => set({ ...now, playing: false }),
-                    onPlay: () => set({ ...now, playing: !now.playing }),
-                    speed: now.speed,
-                    onSpeed: (speed) => set({ ...now, speed }),
-                    click: now.click,
-                    onClick: (click) => set({ ...now, click }),
-                    loop: now.loop,
-                    loopLabel: t('words.loop'),
-                    onLoop: () => set({ ...now, loop: !now.loop }),
-                  }}
-                  mode="practice"
-                  onPractice={() => undefined}
-                  onEdit={() => undefined}
-                  keysShown={now.keys}
-                  onKeysShown={(keys) => set({ ...now, keys })}
-                  popped={now.popped}
-                  onPopped={(popped) => set({ ...now, popped })}
-                  phone={{ view: null }}
-                />
+                <SongPlayerBar form="tablet" {...songBar(now, set, t)} onEdit={() => undefined} />
               </div>
             </div>
           )}
@@ -187,31 +170,7 @@ export function Transport() {
         <Live start={BAND} wide title={t('shows.songPhone')}>
           {(now, set) => (
             <div className="mx-auto w-full max-w-sm">
-              <SongPlayerBar
-                form="phone"
-                title={t('words.song')}
-                acts={[]}
-                playback={{
-                  playing: now.playing,
-                  resumes: true,
-                  onStart: () => set({ ...now, playing: false }),
-                  onPlay: () => set({ ...now, playing: !now.playing }),
-                  speed: now.speed,
-                  onSpeed: (speed) => set({ ...now, speed }),
-                  click: now.click,
-                  onClick: (click) => set({ ...now, click }),
-                  loop: now.loop,
-                  loopLabel: t('words.loop'),
-                  onLoop: () => set({ ...now, loop: !now.loop }),
-                }}
-                mode="practice"
-                onPractice={() => undefined}
-                keysShown={now.keys}
-                onKeysShown={(keys) => set({ ...now, keys })}
-                popped={now.popped}
-                onPopped={(popped) => set({ ...now, popped })}
-                phone={{ view: null }}
-              />
+              <SongPlayerBar form="phone" {...songBar(now, set, t)} />
             </div>
           )}
         </Live>

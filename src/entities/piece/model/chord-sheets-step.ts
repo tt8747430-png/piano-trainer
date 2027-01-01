@@ -1,5 +1,5 @@
 import { defaultPattern, isPatternId } from '@/entities/pattern/@x/piece'
-import { isRecord, isText } from '@/shared/lib'
+import { isRecord, isText, recordOf } from '@/shared/lib'
 import { textToSheet } from '@piano/music/arrangement'
 import { chordTrackOf, type ChordTrack } from './chord-track'
 import { FIRST_FLOW } from './flows'
@@ -48,8 +48,6 @@ function inHandOf(scratch: unknown, name: unknown): unknown {
     band: bandOfSheet(scratch),
   }
 }
-
-const recordOf = (value: unknown): Record<string, unknown> => (isRecord(value) ? value : {})
 
 export function chordSheetsBecomeSongs(saved: unknown): unknown {
   if (!isRecord(saved) || !('chordSheets' in saved)) return saved
