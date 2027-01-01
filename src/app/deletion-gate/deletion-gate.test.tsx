@@ -1,5 +1,5 @@
 import '@/styles/index.css'
-import { expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import type { AuthGateway } from '@/shared/api/auth'
@@ -10,6 +10,8 @@ import { AskHost } from '@piano/ui'
 import { DeletionGate } from './DeletionGate'
 
 await allLocalesReady()
+
+afterEach(() => vi.restoreAllMocks())
 
 it('says so when the account could not be kept, and closes once it is', async () => {
   let reached = false
@@ -33,4 +35,28 @@ it('says so when the account could not be kept, and closes once it is', async ()
   reached = true
   await keep.click()
   await expect.poll(() => page.getByRole('alertdialog').elements().length).toBe(0)
+})
+
+it('asks once the network is back when the app was opened offline', async () => {
+  const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+  const auth: AuthGateway = {
+    ...signedOut,
+    current: () =>
+      Promise.resolve({ id: 'learner', email: 'a@example.com', name: 'Clara', role: 'learner' }),
+    pendingDeletion: () =>
+      Promise.resolve(
+        navigator.onLine
+          ? { ok: true, value: '2027-01-20T00:00:00Z' }
+          : { ok: false, reason: 'offline' },
+      ),
+  }
+  await render(
+    <AccountProvider auth={auth} sync={unsynced}>
+      <DeletionGate />
+      <AskHost />
+    </AccountProvider>,
+  )
+  online.mockReturnValue(true)
+  window.dispatchEvent(new Event('online'))
+  await expect.element(page.getByRole('button', { name: 'Keep account' })).toBeVisible()
 })
