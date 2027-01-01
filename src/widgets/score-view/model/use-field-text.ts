@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import type { EditorState } from '@/features/edit-score'
+
+export const placeOf = (state: EditorState) => `${state.layer} ${state.caret}`
 
 export type Refusal =
   | 'notKnown'

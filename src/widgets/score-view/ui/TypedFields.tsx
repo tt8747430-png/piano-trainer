@@ -52,7 +52,8 @@ import {
 } from '@/features/edit-score'
 import { barAt, barMeter, barsOf, meterAt, meterChangeAt } from '@/entities/piece'
 import { localText } from '@/shared/i18n'
-import { REFUSED, useFieldText, type Refusal } from '../model/use-field-text'
+import { placeOf, REFUSED, useFieldText, type Refusal } from '../model/use-field-text'
+import { useWriteOnLeave } from '../model/use-write-on-leave'
 import { SheetField } from './SheetField'
 import {
   typedBars,
@@ -93,9 +94,22 @@ const FREE_WORDS: ReadonlySet<Typed['kind']> = new Set(['section', 'lineWords'])
 function TypedField({ anchor, kind, shown, write }: Typed & { anchor: HTMLElement | null }) {
   const { t } = useTranslation('editor')
   const { view } = useScoreEditorContext()
-  const at = useEditorState((state) => `${state.layer} ${state.caret}`)
+  const store = useEditorStore()
+  const at = useEditorState(placeOf)
   const { text, setText, wrong, markWrong } = useFieldText(shown, at)
-  const close = () => view.openField(null)
+  const given = (FREE_WORDS.has(kind) || text.trim() !== '') && text.trim() !== shown
+  const closing = useWriteOnLeave(() => {
+    if (given && placeOf(store.getState()) === at && write(text) === true) setText(shown)
+  })
+  const close = () => {
+    closing()
+    view.openField(null)
+  }
+  const keep = () => {
+    const taken = !given || write(text)
+    if (taken === true) close()
+    else markWrong(undefined, taken || undefined)
+  }
   return (
     <SheetField
       kind={kind}
@@ -107,12 +121,8 @@ function TypedField({ anchor, kind, shown, write }: Typed & { anchor: HTMLElemen
       error={wrong ? t(REFUSED[wrong]) : undefined}
       maxLength={40}
       hint={kind === 'section' ? undefined : t(`typedHint.${kind}`)}
-      onGo={() => {
-        const taken = (!FREE_WORDS.has(kind) && text.trim() === '') || write(text)
-        if (taken === true) close()
-        else markWrong(undefined, taken || undefined)
-      }}
-      onClose={close}
+      onGo={keep}
+      onClose={(dropped) => (dropped || wrong ? close() : keep())}
     />
   )
 }
@@ -146,7 +156,6 @@ export function TempoField({ anchor }: { anchor: HTMLElement | null }) {
     })
   })
   const write = (text: string): boolean | Refusal => {
-    if (text.trim() === shown) return true
     const change = parseTempoChange(text)
     if (change) {
       const mark = { kind: 'expression', ...change } as const
@@ -219,7 +228,6 @@ export function TimeField({ anchor }: { anchor: HTMLElement | null }) {
   })
   const meter = useEditorState(({ draft }) => barMeter(draft, from))
   const write = (text: string) => {
-    if (text.trim() === shown) return true
     const typed = parseTypedTime(text)
     if (typed && 'open' in typed) {
       const time = { meter, timeHidden: typed.open }
@@ -251,7 +259,7 @@ export function SectionWordsField({ anchor }: { anchor: HTMLElement | null }) {
   const detail = useEditorState(({ draft }) => draft.sections[section]?.mark.detail)
   const shown = detail ? localText(detail, locale) : ''
   const write = (text: string) => {
-    if (text.trim() !== shown) actions.dispatch({ type: 'sectionWords', section, words: text })
+    actions.dispatch({ type: 'sectionWords', section, words: text })
     return true
   }
   return <TypedField anchor={anchor} kind="section" shown={shown} write={write} />
@@ -330,7 +338,6 @@ export function HoldsField({ anchor }: { anchor: HTMLElement | null }) {
   const markDispatch = useMarkDispatch()
   const shown = useEditorState(holdsCode)
   const write = (text: string): boolean | Refusal => {
-    if (text.trim() === shown) return true
     const articulation = typedHold(text)
     if (!articulation) return false
     const mark = { kind: 'articulation', articulation } as const
@@ -345,7 +352,7 @@ export function LineWordsField({ anchor }: { anchor: HTMLElement | null }) {
   const actions = useEditorActions()
   const shown = useEditorState((state) => chosenLine(state)?.words ?? '')
   const write = (text: string) => {
-    if (text.trim() !== shown) actions.dispatch({ type: 'lineWords', words: text.trim() })
+    actions.dispatch({ type: 'lineWords', words: text.trim() })
     return true
   }
   return <TypedField anchor={anchor} kind="lineWords" shown={shown} write={write} />
@@ -356,7 +363,6 @@ export function ClefField({ anchor }: { anchor: HTMLElement | null }) {
   const { staff, bar, to, current } = useClefAt()
   const shown = useEditorState(octaveCode)
   const write = (text: string) => {
-    if (text.trim() === shown) return true
     const octave = typedOctaveLine(text)
     if (octave) {
       if (staff === null) return false
@@ -384,7 +390,6 @@ export function RepeatsField({ anchor }: { anchor: HTMLElement | null }) {
     endingToken(endingAt(state.draft, chosenBars(state).from)),
   )
   const write = (text: string) => {
-    if (text.trim() === shown) return true
     const action = typedRepeat(text)
     if (action) actions.dispatch(action)
     return action !== null
@@ -396,7 +401,6 @@ export function OrnamentsField({ anchor }: { anchor: HTMLElement | null }) {
   const markDispatch = useMarkDispatch()
   const shown = useEditorState(ornamentsCode)
   const write = (text: string) => {
-    if (text.trim() === shown) return true
     const typed = typedOrnament(text)
     if (!typed) return false
     markDispatch(...typed)
@@ -410,7 +414,6 @@ export function TechniquesField({ anchor }: { anchor: HTMLElement | null }) {
   const markDispatch = useMarkDispatch()
   const shown = useEditorState(techniquesCode)
   const write = (text: string): boolean | Refusal => {
-    if (text.trim() === shown) return true
     const action = typedTechnique(text)
     if (!action) return false
     if (action.type === 'mark' && !markFits(store.getState(), action.mark)) return 'chooseNote'

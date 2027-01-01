@@ -135,9 +135,11 @@ export function NoteDrag({
       const steps = columnsAway(layout, staff.staff, caret.tick, dx)
       if (steps === null || steps === applied) return
       const direction = steps > applied ? 1 : -1
-      onSwap(direction, stepped)
-      applied += direction
-      stepped = true
+      while (applied !== steps) {
+        onSwap(direction, stepped)
+        applied += direction
+        stepped = true
+      }
       stepTick()
       showLoupe(sheet, event, false)
     }

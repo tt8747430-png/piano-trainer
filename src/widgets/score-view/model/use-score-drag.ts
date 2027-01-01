@@ -1,6 +1,7 @@
-import { followDrag, zoomOf } from '@piano/ui/lib'
+import { escapeCallsOff, followPointer, zoomOf } from '@piano/ui/lib'
 import { use, type PointerEvent as Press } from 'react'
 import { LongPressOver } from './long-press-over'
+import { EditsTakenBack } from './taken-back'
 
 const STARTED = 4
 
@@ -21,6 +22,7 @@ interface Drag {
 
 export function useScoreDrag(): (press: Press<HTMLElement>, drag: Drag) => void {
   const endLongPress = use(LongPressOver)
+  const fromHere = use(EditsTakenBack)
   return (press, { slip = 0, move, drop, finish }) => {
     const { clientX, clientY } = press
     const zoom = zoomOf(press.currentTarget)
@@ -32,7 +34,9 @@ export function useScoreDrag(): (press: Press<HTMLElement>, drag: Drag) => void 
       moved ||= Math.hypot(dx, dy) >= slip
       return { dx, dy, zoom, moved, event }
     }
-    followDrag(
+    const takeBack = fromHere()
+    const ignoreEscape = escapeCallsOff(window, press.pointerId)
+    followPointer(
       press,
       (event) => {
         if (!started && Math.hypot(event.clientX - clientX, event.clientY - clientY) >= STARTED) {
@@ -42,8 +46,12 @@ export function useScoreDrag(): (press: Press<HTMLElement>, drag: Drag) => void 
         const by = dragged(event)
         if (by.moved) move?.(by)
       },
-      (event) => drop?.(dragged(event)),
-      finish,
+      (event) => {
+        ignoreEscape()
+        finish?.()
+        if (event.type === 'pointercancel') takeBack()
+        else drop?.(dragged(event))
+      },
     )
   }
 }

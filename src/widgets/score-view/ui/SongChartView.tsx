@@ -5,7 +5,7 @@ import { beatGroupFrom, playedBeatCells, useBeat, type BarRange } from '@/featur
 import type { Performance } from '@piano/music/arrangement'
 import type { Tick } from '@piano/music'
 import { beatSpan } from '../model/beat-span'
-import { chordNear } from '../model/chords-from'
+import { chordNear } from '../model/chord-near'
 import { ChordDiagrams } from './ChordDiagrams'
 import { ChordsOverLyrics } from './ChordsOverLyrics'
 import { sectionRange } from '../model/section-loop'

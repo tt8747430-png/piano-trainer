@@ -47,10 +47,11 @@ function dropWithoutFollowingTheLink() {
     capture: true,
     signal: dropped.signal,
   })
-  window.addEventListener('pointerup', () => setTimeout(() => dropped.abort()), {
-    capture: true,
-    once: true,
-  })
+  for (const release of ['pointerup', 'pointercancel'])
+    window.addEventListener(release, () => setTimeout(() => dropped.abort()), {
+      capture: true,
+      signal: dropped.signal,
+    })
 }
 
 function Tab({
@@ -139,7 +140,7 @@ export function LayoutTabs({
   const refs = viewRefs(music, voices)
   const groups = useViewGroups(music, voices)
   const laptop = useMediaQuery(LAPTOP)
-  const sensors = useDragSensors()
+  const sensors = useDragSensors({ byKeyboard: false })
   const open = openTabs(tabs.saved, refs, shown)
   const at = open.indexOf(shown)
   const show = (ref: LayoutRef) => tabs.onChange(open, ref)

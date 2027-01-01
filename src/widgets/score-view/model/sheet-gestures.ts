@@ -230,9 +230,8 @@ export function sheetGestures({
       onEdit: (at) => onOpen({ kind: 'chord' }, at, 'chords'),
       onMove: (at, offset, joins) => onItemMove({ ref: chordRef(at), part: SYMBOL }, offset, joins),
       onPlace: (from, to, offset, joins) => {
-        const draft = drafted()
-        if (to !== from && !movesChordAlone(draft, from, to)) return false
-        if (to !== from) dispatch({ type: 'moveChord', from, to, joins })
+        if (!movesChordAlone(drafted(), from, to)) return false
+        dispatch({ type: 'moveChord', from, to, joins })
         const cleared = movedLayout(openFormat(store.getState()), chordRef(from), SYMBOL, null)
         dispatch({
           type: 'layout',

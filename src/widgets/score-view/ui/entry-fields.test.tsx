@@ -10,8 +10,8 @@ import {
   verseText,
 } from '@/features/edit-score'
 import { allLocalesReady } from '@/shared/i18n'
-import { TICKS_PER_BEAT } from '@piano/music'
-import { elementIn } from '@piano/ui/lib'
+import { keySymbol, TICKS_PER_BEAT } from '@piano/music'
+import { elementIn, SLOT_HOOK } from '@piano/ui/lib'
 import '@/styles/index.css'
 import { FieldDocked } from './field-docked'
 import { OpenField } from './OpenField'
@@ -117,6 +117,72 @@ it.each([
   await expect.element(entry.input).toHaveValue(each.typed)
   await entry.screen.unmount()
   expect(each.kept(entry)).toBe(each.is)
+})
+
+it.each([
+  {
+    field: { kind: 'lyrics', verse: 0 },
+    typed: 'la',
+    kept: (e: Entry) => e.store.getState().draft.hands.rh[0]?.lyrics?.[0]?.text,
+  },
+  { field: { kind: 'fingering' }, typed: '4', kept: (e: Entry) => String(fingers(e)[0]?.[0]) },
+  {
+    field: { kind: 'text' },
+    typed: 'dolce',
+    kept: (e: Entry) => e.store.getState().draft.hands.rh[0]?.marks?.text,
+  },
+  {
+    field: { kind: 'dynamic' },
+    typed: 'p',
+    kept: (e: Entry) => e.store.getState().draft.hands.rh[0]?.marks?.dynamic,
+  },
+] as const)(
+  'keeps what was typed when a press on the score moves on: $field.kind',
+  async (each) => {
+    const entry = await opened(each.field)
+    await render(
+      <div {...SLOT_HOOK.on('sheet-system')}>
+        <button
+          onPointerDown={() =>
+            entry.store.dispatch({ type: 'place', tick: 2 * TICKS_PER_BEAT, layer: 'rh' })
+          }
+        >
+          Mark
+        </button>
+      </div>,
+    )
+    await userEvent.keyboard(each.typed)
+    await expect.element(entry.input).toHaveValue(each.typed)
+    page
+      .getByRole('button', { name: 'Mark' })
+      .element()
+      .dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+    await expect.element(entry.input).toHaveValue('')
+    expect(each.kept(entry)).toBe(each.typed)
+  },
+)
+
+const barCount = ({ store }: Entry) => barsOf(store.getState().draft).length
+const keyOf = ({ store }: Entry) => keySymbol(store.getState().draft.key)
+
+it.each([
+  { kind: 'key', typed: 'D', kept: keyOf, by: 'press', is: 'D' },
+  { kind: 'key', typed: 'D', kept: keyOf, by: '{Escape}', is: 'C' },
+  { kind: 'bars', typed: '+3', kept: barCount, by: 'press', is: 4 },
+  { kind: 'bars', typed: '+3', kept: barCount, by: '{Escape}', is: 1 },
+] as const)('leaves $typed typed in the $kind field by $by', async (each) => {
+  const entry = await opened({ kind: each.kind })
+  await render(
+    <button {...SLOT_HOOK.on('sheet-system')} className="fixed top-1/2 left-1/2">
+      Elsewhere
+    </button>,
+  )
+  await userEvent.keyboard(each.typed)
+  await expect.element(entry.input).toHaveValue(each.typed)
+  if (each.by === 'press') await userEvent.click(page.getByText('Elsewhere'), { force: true })
+  else await userEvent.keyboard(each.by)
+  await entry.screen.unmount()
+  expect(each.kept(entry)).toEqual(each.is)
 })
 
 it('keeps a relative tempo typed on a rest at that rest', async () => {

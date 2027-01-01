@@ -150,7 +150,7 @@ export function SheetField({
   at: string
   error?: string | undefined
   onGo: (direction: -1 | 1) => void
-  onClose: () => void
+  onClose: (dropped: boolean) => void
   onKey?: (event: KeyboardEvent) => boolean
   onLetters?: (letters: Letters) => void
   under?: boolean
@@ -180,7 +180,7 @@ export function SheetField({
       return
     }
     const field = event.currentTarget
-    if (event.key === 'Enter' && stepsAlong && !docked) onClose()
+    if (event.key === 'Enter' && stepsAlong && !docked) onClose(false)
     else if (event.key === 'Enter' || (event.key === 'ArrowRight' && atEdge(field, true))) onGo(1)
     else if (event.key === 'ArrowLeft' && atEdge(field, false)) onGo(-1)
     else return
@@ -211,8 +211,8 @@ export function SheetField({
   return (
     <Popover
       open
-      onOpenChange={(open) => {
-        if (!open) onClose()
+      onOpenChange={(open, { reason }) => {
+        if (!open) onClose(reason === 'escape-key')
       }}
     >
       <PopoverContent
@@ -298,7 +298,7 @@ export function SheetField({
             />
           )}
           {docked && kind === 'text' ? (
-            <Button icon={Check} label={t('done')} onClick={onClose} />
+            <Button icon={Check} label={t('done')} onClick={() => onClose(false)} />
           ) : null}
           {inPlace || docked ? null : beside}
         </div>

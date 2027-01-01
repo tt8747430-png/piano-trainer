@@ -30,7 +30,7 @@ export function useCaretPage(): CaretPage | null {
       )
     }
     const watch = new MutationObserver(read)
-    watch.observe(document.body, { childList: true, subtree: true, attributeFilter: ['style'] })
+    watch.observe(document.body, { childList: true, subtree: true })
     read()
     return () => {
       watch.disconnect()

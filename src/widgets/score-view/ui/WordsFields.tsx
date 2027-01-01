@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Bold, Italic, Strikethrough, Underline } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
-  type EditorState,
   dynamicCode,
   dynamicsRefused,
   marksForField,
@@ -22,11 +21,9 @@ import {
 import { Button } from '@piano/ui'
 import { keepFocus } from '@piano/ui/lib'
 import { useMarkDispatch } from '../model/use-mark-dispatch'
-import { REFUSED, useFieldText, type Refusal } from '../model/use-field-text'
+import { placeOf, REFUSED, useFieldText, type Refusal } from '../model/use-field-text'
 import { useWriteOnLeave } from '../model/use-write-on-leave'
 import { SheetField } from './SheetField'
-
-const placeOf = (state: EditorState) => `${state.layer} ${state.caret}`
 
 function useWritingClose(at: string, write: () => void): () => void {
   const store = useEditorStore()

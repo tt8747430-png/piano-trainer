@@ -82,7 +82,9 @@ export function GridView({
           onBar={(_, at) => onBeat(at)}
           sectionName={sectionName}
         />
-        {loop ? <GridLoopGrips performance={performance} loop={loop} onLoop={onLoop} /> : null}
+        {loop ? (
+          <GridLoopGrips performance={performance} loop={loop} perRow={perRow} onLoop={onLoop} />
+        ) : null}
       </div>
       <div aria-hidden className="-mt-6 h-(--float-room) shrink-0" />
       <BackToPlayhead follow={follow} />
@@ -99,14 +101,16 @@ interface GripPlace {
 function GridLoopGrips({
   performance,
   loop,
+  perRow,
   onLoop,
 }: {
   performance: Performance
   loop: BarRange
+  perRow: number
   onLoop: (loop: BarRange) => void
 }) {
   const frame = useRef<HTMLDivElement>(null)
-  const { width } = useElementSize(frame)
+  const { width, height } = useElementSize(frame)
   const first = writtenBarOf(performance, loop.first)
   const last = writtenBarOf(performance, loop.last)
   const lastWritten = performance.bars.reduce(
@@ -116,7 +120,7 @@ function GridLoopGrips({
   const [places, setPlaces] = useState<{ start: GripPlace; end: GripPlace } | null>(null)
   useLayoutEffect(() => {
     setPlaces(gripPlaces(frame.current, first, last))
-  }, [first, last, width])
+  }, [first, last, perRow, width, height])
   const bars = performance.bars.length
   const marks = writtenBarMarks(performance)
   return (

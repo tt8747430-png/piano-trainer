@@ -1,6 +1,6 @@
 import '@/styles/index.css'
 import { useState } from 'react'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import type { LayoutRef } from '@/entities/piece'
@@ -75,6 +75,23 @@ it('closes the shown tab onto its neighbour, and never the last one', async () =
   await expect.poll(chosen).toBe('Full score')
   expect(tabs()).toEqual(['Full score'])
   expect(page.getByRole('button', { name: /^Close/ }).elements()).toHaveLength(0)
+})
+
+it('shows and closes a tab with Enter, and leaves the links beside the tabs alone', async () => {
+  await opened('Soprano', 'Bass')
+  const press = async (name: string, role: 'link' | 'button') => {
+    page.getByRole(role, { name, exact: true }).element().focus()
+    await userEvent.keyboard('{Enter}')
+  }
+  await press('Soprano', 'link')
+  await expect.poll(chosen).toBe('Soprano')
+  await press('Close Soprano', 'button')
+  await expect.poll(tabs).toEqual(['Full score', 'Bass'])
+  const followed = vi.fn((event: Event) => event.defaultPrevented)
+  window.addEventListener('click', followed, { once: true })
+  await render(<a href="#elsewhere">Elsewhere</a>)
+  await press('Elsewhere', 'link')
+  expect(followed).toHaveReturnedWith(false)
 })
 
 it('says why a second layout cannot open where there is no room for it', async () => {

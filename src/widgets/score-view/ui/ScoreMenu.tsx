@@ -16,6 +16,10 @@ import {
   useScoreEditorContext,
   useCommandView,
   useParagraphName,
+  choosesThing,
+  CHOSEN_MENU,
+  PLACE_MENU,
+  type MenuEntry,
 } from '@/features/edit-score'
 import { SLOT_HOOK, useListFormat } from '@piano/ui/lib'
 import { useLongPress } from '@/shared/lib'
@@ -33,7 +37,6 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
 } from '@piano/ui/primitives/dropdown-menu'
-import { choosesThing, CHOSEN_MENU, PLACE_MENU, type MenuEntry } from '@/features/edit-score'
 import { LongPressOver } from '../model/long-press-over'
 
 interface Point {

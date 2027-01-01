@@ -1,3 +1,4 @@
+import type { RefObject } from 'react'
 import type { Performance } from '@piano/music/arrangement'
 import type { ScorePlayhead } from '@piano/ui/score'
 import type { BarRange } from '@/features/playback'
@@ -9,6 +10,7 @@ export function sheetPlayhead(
   line: BarRange,
   loop: BarRange | null,
   at: PlayheadAt,
+  system?: RefObject<HTMLElement | null>,
 ): ScorePlayhead | undefined {
   const group = beatGroups[at.current]
   if (!group || group.bar < line.first || group.bar > line.last) return undefined
@@ -25,7 +27,7 @@ export function sheetPlayhead(
         loop,
         line,
       )
-      return bar === null ? null : lineOfBar(bar)
+      return bar === null ? null : lineOfBar(bar, system?.current ?? null)
     },
   }
 }

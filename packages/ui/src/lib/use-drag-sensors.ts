@@ -43,16 +43,20 @@ const stepsTo =
     })
   }
 
-export function useDragSensors({ lands }: { lands?: LandsOn } = {}) {
+export function useDragSensors({
+  lands,
+  byKeyboard = true,
+}: { lands?: LandsOn; byKeyboard?: boolean } = {}) {
   const keyboard = useMemo(
     () => ({
       coordinateGetter: lands ? stepsTo(lands) : sortableKeyboardCoordinates,
     }),
     [lands],
   )
+  const byKeys = useSensor(KeyboardSensor, keyboard)
   return useSensors(
     useSensor(MouseSensor, MOUSE),
     useSensor(TouchSensor, TOUCH),
-    useSensor(KeyboardSensor, keyboard),
+    byKeyboard ? byKeys : null,
   )
 }

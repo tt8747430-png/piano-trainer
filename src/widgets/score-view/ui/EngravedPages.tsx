@@ -21,14 +21,14 @@ import type { PageFoot } from '../model/deal-pages'
 import { SheetPages, type LaidSheets } from './SheetPages'
 import { useSheetScore } from './use-sheet-score'
 
-function Engraved({
+function Settled({
   first,
-  onEngraved,
+  onSettled,
 }: {
   first: number
-  onEngraved: (first: number) => () => void
+  onSettled: (first: number) => () => void
 }) {
-  useEffect(() => onEngraved(first), [first, onEngraved])
+  useEffect(() => onSettled(first), [first, onSettled])
   return null
 }
 
@@ -93,19 +93,19 @@ export function EngravedPages({
     () => scoreSystems(score, performance, { ...fit, perSystem }),
     [score, performance, fit, perSystem],
   )
-  const engraved = useRef(new Set<number>())
+  const settled = useRef(new Set<number>())
   const told = useRef(false)
-  const onEngraved = useCallback(
+  const onSettled = useCallback(
     (first: number) => {
-      const { current: drawn } = engraved
-      drawn.add(first)
+      const { current: lines } = settled
+      lines.add(first)
       const pagesDealt = requestAnimationFrame(() => {
-        if (told.current || drawn.size < systems.length) return
+        if (told.current || lines.size < systems.length) return
         told.current = true
         onReady?.()
       })
       return () => {
-        drawn.delete(first)
+        lines.delete(first)
         cancelAnimationFrame(pagesDealt)
       }
     },
@@ -147,25 +147,23 @@ export function EngravedPages({
             fill={line}
             stretchLastPast={stretchLastPast(format)}
             labelRow={row}
+            settled={<Settled first={each.first} onSettled={onSettled} />}
           >
             {(layout) => (
-              <>
-                <SheetLabels
-                  size={labelScale(scale, true)}
-                  layout={layout}
-                  score={each.score}
-                  staves={staves}
-                  performance={performance}
-                  headings={headings}
-                  positions={view.positions === true}
-                  chordSymbols={chordSymbols}
-                  row={row}
-                  diagrams={around.diagrams}
-                  tempos={tempos}
-                  firstBar={each.first}
-                />
-                <Engraved first={each.first} onEngraved={onEngraved} />
-              </>
+              <SheetLabels
+                size={labelScale(scale, true)}
+                layout={layout}
+                score={each.score}
+                staves={staves}
+                performance={performance}
+                headings={headings}
+                positions={view.positions === true}
+                chordSymbols={chordSymbols}
+                row={row}
+                diagrams={around.diagrams}
+                tempos={tempos}
+                firstBar={each.first}
+              />
             )}
           </ScoreView>
         </div>

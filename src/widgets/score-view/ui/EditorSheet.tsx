@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { ScoreLookShown } from '@piano/ui/score'
 import { selectScoreView, useSettings } from '@/entities/settings'
 import {
@@ -18,6 +18,7 @@ import { AddOnDragShown } from '../model/add-on-drag'
 import { CaretShown } from '../model/caret-shown'
 import { SheetCommentsShown, type SheetComments } from '../model/sheet-comments'
 import { sheetGestures, SheetGesturesGiven } from '../model/sheet-gestures'
+import { editsSince, EditsTakenBack } from '../model/taken-back'
 import { useGestureList } from '../model/use-gesture-list'
 import { ScoreLayoutShown } from './ScoreLayoutShown'
 import { ScoreMenu } from './ScoreMenu'
@@ -81,6 +82,7 @@ export function EditorSheet({
     () => sheetGestures({ store, dispatch, run, openField, onAnchor, play, transposing, hidden }),
     [store, dispatch, run, openField, onAnchor, play, transposing, hidden],
   )
+  const fromHere = useCallback(() => editsSince(store), [store])
   const comments = useComments()
   const chosenComment = useCommentForm((state) => state.chosen)
   const chooseComment = useCommentForm((state) => state.choose)
@@ -103,9 +105,11 @@ export function EditorSheet({
           <CaretShown value={caretShown}>
             <SheetCommentsShown value={sheetComments}>
               <SheetGesturesGiven value={gestures}>
-                <ScoreMenu>
-                  <ScoreSheet covered={covered} />
-                </ScoreMenu>
+                <EditsTakenBack value={fromHere}>
+                  <ScoreMenu>
+                    <ScoreSheet covered={covered} />
+                  </ScoreMenu>
+                </EditsTakenBack>
               </SheetGesturesGiven>
             </SheetCommentsShown>
           </CaretShown>

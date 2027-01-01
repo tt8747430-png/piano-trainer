@@ -16,6 +16,7 @@ import { CaretShown } from '../model/caret-shown'
 import type { AroundChords } from '../model/sheet-measures'
 import type { Chosen } from '../model/chosen'
 import { FIRST_BAR_HOOK } from '../model/dom-hooks'
+import { lineOfBar } from '../model/next-line'
 import { editorMarks } from '../model/editor-marks'
 import type { SystemBars } from '../model/system-music'
 import type { SystemSheet } from '../model/system-sheets'
@@ -23,6 +24,10 @@ import { NotesFirst } from './NotesFirst'
 import { SystemOverlay } from './SystemOverlay'
 
 const RING_ROOM = 6
+
+export interface EditedPlayhead extends Omit<ScorePlayhead, 'nextLine'> {
+  readonly nextBar: () => number | null
+}
 
 function chosenOnLine(
   { layer, caret, chordNote, grace, held, selection, marks }: Chosen,
@@ -62,7 +67,7 @@ function topInSight(element: Element): boolean {
   return top >= 0 && top < window.innerHeight
 }
 
-export const EditSheetSystem = memo(function EditSheetLine({
+export const EditSheetSystem = memo(function EditSheetSystem({
   sheet,
   view,
   chosen,
@@ -85,7 +90,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
   sheet: SystemSheet
   view: PhoneSheetView
   chosen: Chosen
-  playhead: ScorePlayhead | undefined
+  playhead: EditedPlayhead | undefined
   draw: 'near' | 'now'
   scale: number
   gap: number
@@ -179,7 +184,15 @@ export const EditSheetSystem = memo(function EditSheetLine({
             stop,
           })
         }
-        playhead={playhead}
+        playhead={
+          playhead && {
+            ...playhead,
+            nextLine: () => {
+              const bar = playhead.nextBar()
+              return bar === null ? null : lineOfBar(bar, ref.current)
+            },
+          }
+        }
       >
         {(layout) => (
           <NotesFirst layout={layout}>

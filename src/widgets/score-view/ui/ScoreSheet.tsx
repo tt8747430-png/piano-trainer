@@ -17,13 +17,7 @@ import {
   pageFormat,
 } from '@/entities/piece'
 import { namedStaves, noteSpreads, notate, type StaffId } from '@piano/music/notation'
-import {
-  labelRow,
-  scoreHeight,
-  SPACE_PX,
-  useStaffLabels,
-  type ScorePlayhead,
-} from '@piano/ui/score'
+import { labelRow, scoreHeight, SPACE_PX, useStaffLabels } from '@piano/ui/score'
 import { selectPractice, useSettings } from '@/entities/settings'
 import { useNoteSize } from '@/features/preferences'
 import {
@@ -40,9 +34,8 @@ import { NOT_AT_CARET } from '../model/chosen'
 import { systemEnd, systemMusic, systemsOf, oneSystem } from '../model/system-music'
 import { useChosen } from '../model/use-chosen'
 import { useEditorPlayhead } from '../model/use-editor-playhead'
-import { lineOfBar } from '../model/next-line'
 import { EditorHead } from './EditorHead'
-import { EditSheetSystem } from './EditSheetSystem'
+import { EditSheetSystem, type EditedPlayhead } from './EditSheetSystem'
 import { useHeadings } from './use-headings'
 import { useSystemNames } from './use-system-names'
 import { AskedPageShown } from './AskedPageShown'
@@ -137,11 +130,13 @@ export function ScoreSheet({ covered }: { covered: { readonly bottom: number } |
     chordSymbols,
     staves: drawn.length,
   })
-  const around = aroundChords(format, {
-    chordSymbols,
-    staves: drawn.length,
-    onPages: view === 'page',
-  })
+  const around = useSameWhileEqual(
+    aroundChords(format, {
+      chordSymbols,
+      staves: drawn.length,
+      onPages: view === 'page',
+    }),
+  )
   const { gap } = around
   const { barsPerSystem: perSystem } = fullLayout(format)
   const { width: pageWidth } = pageRoom(pageFormat(format))
@@ -211,7 +206,7 @@ export function ScoreSheet({ covered }: { covered: { readonly bottom: number } |
 
   const holds = (sheet: SystemSheet | undefined) =>
     playhead !== null && sheet?.system.bars.some((placed) => placed.index === playBar) === true
-  const playheadOn = ({ system }: SystemSheet): ScorePlayhead | undefined => {
+  const playheadOn = ({ system }: SystemSheet): EditedPlayhead | undefined => {
     if (!playhead) return undefined
     const { start } = system
     const { tick, clock, after, recording } = playhead
@@ -223,9 +218,9 @@ export function ScoreSheet({ covered }: { covered: { readonly bottom: number } |
       },
       playing: after !== null,
       recording,
-      nextLine: () => {
+      nextBar: () => {
         const at = after?.({ from: start, to: systemEnd(system) }) ?? null
-        return at === null ? null : lineOfBar(barAt(draft, at).index)
+        return at === null ? null : barAt(draft, at).index
       },
     }
   }

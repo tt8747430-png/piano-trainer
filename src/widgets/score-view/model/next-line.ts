@@ -1,6 +1,7 @@
 import { elementsIn, SLOT_HOOK } from '@piano/ui/lib'
 import type { BarRange } from '@/features/playback'
 import { FIRST_BAR_HOOK } from './dom-hooks'
+import { ownSheet } from './own-sheet'
 
 export function nextLineBar(
   ahead: readonly number[],
@@ -15,8 +16,8 @@ export function nextLineBar(
   return looping && loop.first < line.first ? loop.first : null
 }
 
-export function lineOfBar(bar: number): HTMLElement | null {
-  const starts = [...elementsIn(document, FIRST_BAR_HOOK.any, HTMLElement)].filter(
+export function lineOfBar(bar: number, from: Element | null): HTMLElement | null {
+  const starts = [...elementsIn(ownSheet(from), FIRST_BAR_HOOK.any, HTMLElement)].filter(
     (mark) => Number(FIRST_BAR_HOOK.read(mark)) <= bar,
   )
   const line = starts.at(-1)?.closest(SLOT_HOOK.is('sheet-system'))

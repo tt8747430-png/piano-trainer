@@ -1,7 +1,7 @@
 import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react'
 import { closestOf } from '../../lib/elements'
 import { impact } from '../../lib/haptics'
-import { swallowClick, zoomOf } from '../../lib/pointer-drag'
+import { escapeCallsOff, swallowClick, zoomOf } from '../../lib/pointer-drag'
 import { CHOOSE_AT_HOOK } from '../../lib/dom-hooks'
 
 const HOLD_MS = 450
@@ -20,6 +20,7 @@ export interface SheetChoice {
   readonly grab?: ((bar: number, point: SheetPoint) => boolean) | undefined
   readonly pull?: ((dy: number) => void) | undefined
   readonly stretch?: ((dx: number) => void) | undefined
+  readonly callOff?: (() => void) | undefined
 }
 
 function barAt(x: number, y: number): number | null {
@@ -57,9 +58,11 @@ export function useSheetChoice(choice: SheetChoice) {
   })
 
   const unswallow = useRef<(() => void) | null>(null)
+  const ignoreEscape = useRef<(() => void) | null>(null)
   const end = (swallows = false) => {
     if (press.current) window.clearTimeout(press.current.timer)
     press.current = null
+    ignoreEscape.current?.()
     if (choosing.current === null) return
     choosing.current = null
     document.removeEventListener('touchmove', hold)
@@ -129,6 +132,7 @@ export function useSheetChoice(choice: SheetChoice) {
           choosing.current = event.pointerId
           if (grabbed) {
             event.currentTarget.setPointerCapture(event.pointerId)
+            ignoreEscape.current = escapeCallsOff(event.currentTarget, event.pointerId)
             const sideways =
               latest.current.stretch !== undefined &&
               Math.abs(event.clientX - pressed.x) > Math.abs(event.clientY - pressed.y)
@@ -171,8 +175,8 @@ export function useSheetChoice(choice: SheetChoice) {
       end(true)
     },
     onPointerCancel() {
-      if (mouse.current?.mode === 'pitch') latest.current.pull?.(0)
-      if (mouse.current?.mode === 'rhythm') latest.current.stretch?.(0)
+      if (mouse.current?.mode === 'pitch' || mouse.current?.mode === 'rhythm')
+        latest.current.callOff?.()
       mouse.current = null
       end()
     },

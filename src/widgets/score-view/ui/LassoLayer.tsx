@@ -9,7 +9,7 @@ import {
   useScoreEditorContext,
 } from '@/features/edit-score'
 import type { Layer } from '@/entities/piece'
-import { followPointer } from '@piano/ui/lib'
+import { followDrag } from '@piano/ui/lib'
 import { lassoBox, type LassoPoint } from '../model/lasso-box'
 
 const mostOf = (hits: readonly LassoHit[]): Layer | undefined => {
@@ -36,14 +36,13 @@ export function LassoLayer() {
     event.preventDefault()
     const path: [LassoPoint, ...LassoPoint[]] = [{ x: event.clientX, y: event.clientY }]
     setBox(lassoBox(path))
-    followPointer(
+    followDrag(
       event,
       (moved) => {
         path.push({ x: moved.clientX, y: moved.clientY })
         setBox(lassoBox(path))
       },
       () => {
-        setBox(null)
         view.setLasso(false)
         const hits = lassoHits(lassoBox(path))
         const rows = noteRows(store.getState().draft)
@@ -60,6 +59,7 @@ export function LassoLayer() {
         if (bottom !== undefined && bottom !== layer)
           actions.dispatch({ type: 'spanStaves', to: bottom })
       },
+      () => setBox(null),
     )
   }
   return (

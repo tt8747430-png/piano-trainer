@@ -108,6 +108,19 @@ it.each([
     ],
   },
   {
+    what: 'passes every neighbour a fast pointer left behind, and comes back past them',
+    path: [
+      [120, 5],
+      [0, 5],
+    ],
+    did: [
+      ['swap', 1, false],
+      ['swap', 1, true],
+      ['swap', -1, true],
+      ['swap', -1, true],
+    ],
+  },
+  {
     what: 'goes to the other staff where it is let go, its steps taken back',
     path: [
       [0, 10],

@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react'
 import { cn } from '../../lib/cn'
 import { SLOT_HOOK } from '../../lib/dom-hooks'
+import { everyFrame } from '../../lib/every-frame'
 import { keepInSight, scrollerOf } from '../../lib/keep-in-sight'
 import { useScrollMotion } from '../../lib/use-scroll-motion'
 import type { Tick } from '@piano/music'
@@ -74,12 +75,10 @@ export function Playhead({
     }
     place(heard() ?? tick)
     if (!moving) return
-    let frame = requestAnimationFrame(function follow() {
+    return everyFrame(() => {
       const at = heard()
       if (at !== null) place(at)
-      frame = requestAnimationFrame(follow)
     })
-    return () => cancelAnimationFrame(frame)
   }, [layout, tick, moving, lights, hidden])
   useEffect(() => {
     const score = line.current?.parentElement?.querySelector(`:scope > ${SLOT_HOOK.is('score')}`)

@@ -1,5 +1,5 @@
 import { ScoreView } from '@piano/ui/music'
-import { memo } from 'react'
+import { memo, useRef } from 'react'
 import { SLOT_HOOK } from '@piano/ui/lib'
 import { FIRST_BAR_HOOK } from '../model/dom-hooks'
 import { usePlayedSheet, type PlayheadAt } from '../model/played-sheet'
@@ -8,7 +8,7 @@ import { sheetMarks } from '../model/sheet-marks'
 import { sheetPlayhead } from '../model/sheet-playhead'
 import { SheetOverlay } from './SheetOverlay'
 
-export const SheetSystem = memo(function SheetLine({
+export const SheetSystem = memo(function SheetSystem({
   system,
   at,
   draw,
@@ -35,11 +35,13 @@ export const SheetSystem = memo(function SheetLine({
   gap: number
   spread: number | undefined
 }) {
+  const own = useRef<HTMLDivElement>(null)
   const sheet = usePlayedSheet()
   const { performance, loop, washed, weak, systemNames } = sheet
   const line = { first: system.first, last: system.first + system.score.measures.length - 1 }
   return (
     <div
+      ref={own}
       {...SLOT_HOOK.on('sheet-system')}
       {...FIRST_BAR_HOOK.on(system.first)}
       className="relative shrink-0 scroll-my-4 drawn-in-sight landscape-phone:scroll-my-0"
@@ -62,7 +64,7 @@ export const SheetSystem = memo(function SheetLine({
         spread={spread}
         labelRow={labels}
         marks={(layout) => sheetMarks(layout, system.first, { loop, washed, weak })}
-        playhead={at && sheetPlayhead(performance, line, loop, at)}
+        playhead={at && sheetPlayhead(performance, line, loop, at, own)}
       >
         {(layout) => (
           <SheetOverlay

@@ -1,6 +1,7 @@
 import { useCanvasReveal } from '@piano/ui/music'
 import { useEffect, useEffectEvent, useRef } from 'react'
 import { marginOf, turnedTo, type MarkBox } from '@piano/ui/score'
+import { footRoom } from '../model/in-sight'
 import { uprightScrollerOf } from '../model/upright-scroller'
 import { closestOf, SLOT_HOOK } from '@piano/ui/lib'
 
@@ -12,8 +13,7 @@ function revealUpright(band: HTMLElement, opening: boolean) {
   if (!scroller) return
   const box = band.getBoundingClientRect()
   const view = scroller.getBoundingClientRect()
-  const foot =
-    view.bottom - (Number.parseFloat(getComputedStyle(scroller).scrollPaddingBottom) || 0)
+  const foot = view.bottom - footRoom(scroller)
   const middle = box.top + box.height / 2
   if (opening && middle < foot && middle > view.top) return
   if (box.top < view.top) scroller.scrollTop -= view.top - box.top + CLEAR

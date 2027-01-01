@@ -55,10 +55,12 @@ export function EngravedScore({
   bars,
   marks,
   playhead,
+  settled,
   children,
 }: {
   marks?: ((layout: ScoreLayout) => readonly ScoreMark[]) | undefined
   playhead?: ScorePlayhead | undefined
+  settled?: ReactNode
   gap?: number | undefined
   spread?: number | undefined
   labelRow?: number | undefined
@@ -294,6 +296,7 @@ export function EngravedScore({
           {children?.(layout)}
         </>
       ) : null}
+      {layout || engraving.status === 'error' ? settled : null}
       <div
         ref={host}
         {...SLOT_HOOK.on('score')}

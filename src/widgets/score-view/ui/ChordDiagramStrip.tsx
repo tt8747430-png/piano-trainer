@@ -1,11 +1,12 @@
 import { KeyDiagram, ChordSymbol } from '@piano/ui/music'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePieceInversions } from '@/features/preferences'
 import { diagramChord } from '@/features/playback'
 import {
   cn,
   elementIn,
+  followPointer,
   REDUCED_MOTION,
   SLOT_HOOK,
   useMediaQuery,
@@ -46,6 +47,8 @@ export function ChordDiagramStrip({
   const [held, setHeld] = useState(false)
   const placed = useRef(false)
   const settle = useRef(0)
+  const pressed = useRef(false)
+  const swiped = useRef(false)
   const sounding = useRef(current)
   useEffect(() => {
     sounding.current = current
@@ -68,8 +71,11 @@ export function ChordDiagramStrip({
 
   const settleIn = () => {
     window.clearTimeout(settle.current)
+    if (pressed.current) return
     settle.current = window.setTimeout(() => {
       setHeld(false)
+      if (!swiped.current) return
+      swiped.current = false
       const el = row.current
       const slot = elementIn(el, SLOT_HOOK.is('chord-slot'), HTMLElement)?.offsetWidth ?? 0
       if (!el || slot === 0) return
@@ -79,12 +85,27 @@ export function ChordDiagramStrip({
     }, SETTLE)
   }
   const onScroll = () => {
-    if (!following.current) settleIn()
+    if (following.current) return
+    swiped.current = true
+    settleIn()
   }
   const takeOver = () => {
     following.current = false
     setHeld(true)
     settleIn()
+  }
+  const hold = () => {
+    pressed.current = true
+    takeOver()
+  }
+  const letGo = () => {
+    pressed.current = false
+    settleIn()
+  }
+  const press = (event: PointerEvent) => {
+    if (event.pointerType === 'touch') return
+    hold()
+    followPointer(event, () => undefined, letGo)
   }
 
   return (
@@ -94,9 +115,11 @@ export function ChordDiagramStrip({
       role="group"
       aria-label={t('diagramsRow')}
       onScroll={onScroll}
-      onPointerDown={takeOver}
+      onPointerDown={press}
       onWheel={takeOver}
-      onTouchStart={takeOver}
+      onTouchStart={hold}
+      onTouchEnd={letGo}
+      onTouchCancel={letGo}
       className="-mx-gutter flex snap-x snap-mandatory scroll-px-gutter overflow-x-auto overflow-y-hidden overscroll-x-contain px-gutter scrollbar-none landscape-phone:mx-0 landscape-phone:scroll-px-0 landscape-phone:px-0"
     >
       {events.map((event, index) => {

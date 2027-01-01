@@ -63,10 +63,11 @@ export { setFocusMode, useFocusMode } from './use-focus-mode'
 export { keepFocus } from './keep-focus'
 export { readyPicture, takeReadyPicturesFrom } from './ready-pictures'
 export { keepInSight, overflows, scrollerOf } from './keep-in-sight'
+export { everyFrame } from './every-frame'
 export { useElementSize } from './use-element-size'
 export { useScrollMotion } from './use-scroll-motion'
 export { usePresses } from './use-presses'
-export { followDrag, swallowClick, zoomOf } from './pointer-drag'
+export { callOffPress, escapeCallsOff, followDrag, swallowClick, zoomOf } from './pointer-drag'
 export { useLatestCallback } from './use-latest-callback'
 export {
   PX_PER_MM,

@@ -16,8 +16,8 @@ import {
   useScoreEditorContext,
   useStaffHeads,
   useWrittenPitch,
+  useValueWord,
 } from '@/features/edit-score'
-import { useValueWord } from '@/features/edit-score'
 import { useChordRoots } from '../model/use-chord-roots'
 import { midi, namedRoots } from '@piano/music'
 

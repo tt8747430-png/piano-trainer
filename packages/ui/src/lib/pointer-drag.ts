@@ -21,6 +21,22 @@ export function swallowClick(): () => void {
   return release
 }
 
+export function escapeCallsOff(on: EventTarget, pointerId: number): () => void {
+  const pressed = new AbortController()
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopPropagation()
+      window.addEventListener('pointerup', swallowClick, { capture: true, once: true })
+      callOffPress(on, pointerId)
+    },
+    { capture: true, signal: pressed.signal },
+  )
+  return () => pressed.abort()
+}
+
 export function zoomOf(
   element: HTMLElement,
   box: DOMRect = element.getBoundingClientRect(),

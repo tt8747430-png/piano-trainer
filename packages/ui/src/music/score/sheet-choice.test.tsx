@@ -47,10 +47,14 @@ it('does not go on choosing bars once the mouse was let go outside the sheet', a
 })
 
 it.each([
-  ['pitch', { x: 20, y: 90 }],
-  ['length', { x: 90, y: 20 }],
-])('puts a note’s %s back when its drag is cancelled', async (_what, to) => {
-  const moved = { pull: vi.fn(), stretch: vi.fn() }
+  ['pitch', { x: 20, y: 90 }, () => new PointerEvent('pointercancel', { bubbles: true })],
+  [
+    'length',
+    { x: 90, y: 20 },
+    () => new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+  ],
+])('calls the drag of a note’s %s off once, and moves it no more', async (_what, to, off) => {
+  const moved = { pull: vi.fn(), stretch: vi.fn(), callOff: vi.fn() }
   function Note() {
     const target = useSheetChoice({ at, reach, grab: () => true, ...moved })
     return (
@@ -77,8 +81,11 @@ it.each([
   mouse('pointermove', to.x, to.y)
   const change = to.y > to.x ? moved.pull : moved.stretch
   expect(change).toHaveBeenLastCalledWith(70)
-  mouse('pointercancel', to.x, to.y)
-  expect(change).toHaveBeenLastCalledWith(0)
+  note.dispatchEvent(off())
+  mouse('pointermove', 20, 20)
+  mouse('pointerup', 20, 20)
+  expect(moved.callOff).toHaveBeenCalledOnce()
+  expect(change).toHaveBeenCalledOnce()
 })
 
 describe('a finger on the sheet', () => {

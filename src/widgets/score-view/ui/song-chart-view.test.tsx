@@ -3,10 +3,12 @@ import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { arrangePiece, ownChoice, type ChartPiece } from '@/entities/piece'
 import { catalogPatterns } from '@/entities/pattern'
-import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
+import { createSettingsStore, SettingsStoreProvider, type SettingsStore } from '@/entities/settings'
+import { setScoreView } from '@/features/preferences'
 import { allLocalesReady } from '@/shared/i18n'
 import type { BarRange } from '@/features/playback'
 import '@/styles/index.css'
+import { BAR_HOOK, elementIn } from '@piano/ui/lib'
 import { SongChartView } from './SongChartView'
 
 await allLocalesReady()
@@ -38,15 +40,19 @@ const show = (
     beatGroup = 0,
     headings = [],
     onSectionLoop = () => {},
+    loop = null,
+    settings = createSettingsStore(),
   }: {
     song?: ChartPiece
     beatGroup?: number
     headings?: readonly string[]
     onSectionLoop?: (loop: BarRange | null) => void
+    loop?: BarRange | null
+    settings?: SettingsStore
   } = {},
 ) =>
   render(
-    <SettingsStoreProvider store={createSettingsStore()}>
+    <SettingsStoreProvider store={settings}>
       <div data-testid="player" className="fixed inset-0 [--gutter:0px]">
         <SongChartView
           view={view}
@@ -57,7 +63,7 @@ const show = (
           clock={null}
           playing={false}
           onJump={() => {}}
-          loop={null}
+          loop={loop}
           onLoopChange={() => {}}
           onSectionLoop={onSectionLoop}
           look={{
@@ -95,6 +101,31 @@ it.each(['grid', 'lyrics'] as const)('loops a section by its name in the %s', as
   })
   await page.getByRole('button', { name: 'Loop Chorus' }).click()
   expect(onSectionLoop).toHaveBeenLastCalledWith({ first: 4, last: 7 })
+})
+
+it('keeps the loop’s grips on their bars when the grid’s rows get longer', async () => {
+  const { innerWidth, innerHeight } = window
+  await page.viewport(1300, 800)
+  try {
+    const settings = createSettingsStore()
+    setScoreView(settings, { gridBars: 4 })
+    await show('grid', { settings, loop: { first: 5, last: 6 } })
+    const barBox = () =>
+      elementIn(document, BAR_HOOK.is(5), HTMLElement)?.getBoundingClientRect() ?? new DOMRect()
+    const grip = page.getByRole('slider', { name: 'Loop start' })
+    const off = () => {
+      const { left, top } = grip.element().getBoundingClientRect()
+      return [Math.round(left - barBox().left), Math.round(top - barBox().top)]
+    }
+    await expect.element(grip).toBeVisible()
+    const before = off()
+    const row = barBox().top
+    setScoreView(settings, { gridBars: 8 })
+    await expect.poll(() => barBox().top).toBeLessThan(row)
+    await expect.poll(off).toEqual(before)
+  } finally {
+    await page.viewport(innerWidth, innerHeight)
+  }
 })
 
 const names = () => [...document.querySelectorAll('[data-slot=chord-slot] > span:last-child')]

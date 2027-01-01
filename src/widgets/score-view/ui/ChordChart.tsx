@@ -69,7 +69,6 @@ export function ChordChart({
   rowBars,
   rowChoices,
   onRowsFit,
-  className,
 }: {
   performance: Performance
   headings: readonly string[]
@@ -80,7 +79,6 @@ export function ChordChart({
   rowBars?: number
   rowChoices?: readonly number[]
   onRowsFit?: (fits: readonly number[]) => void
-  className?: string
   onBar?: (bar: number, at: Tick) => void
   sectionName?: ((section: number) => ReactNode) | undefined
 }) {
@@ -166,7 +164,7 @@ export function ChordChart({
   return (
     <div
       ref={frame}
-      className={cn('flex flex-col', grid ? 'gap-2' : 'gap-6 pe-2', className)}
+      className={cn('flex flex-col', grid ? 'gap-2' : 'gap-6 pe-2')}
       style={grid ? undefined : { maxWidth: `${columns * BEAT_MOST}rem` }}
     >
       {sections.map(({ heading, bars, shown }, section) => (

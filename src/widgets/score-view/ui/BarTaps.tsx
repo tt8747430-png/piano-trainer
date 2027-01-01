@@ -32,6 +32,8 @@ import {
   type StaffBox,
   type SystemBars,
 } from '../model/system-music'
+import { EditsTakenBack } from '../model/taken-back'
+import { isTap } from '../model/tap-through'
 import type { ChordRow } from '../model/use-chord-row'
 import { PointerShadow, type PointerShadowHandle } from './ShadowNote'
 
@@ -104,9 +106,13 @@ export function BarTaps({
     const inBar = places.filter((tick) => tick >= placed.start && tick < end)
     return { layer: over, tick: nearestPlace(inBar, x, xOf) ?? placed.start, y }
   }
+  const clicked = useRef<{ clientX: number; clientY: number; wrote: boolean } | null>(null)
+  const wroteAlready = (event: MouseEvent) =>
+    event.detail > 1 && clicked.current?.wrote === true && isTap(clicked.current, event)
   const write = (index: number, at: Written) => {
     const lines = staffOfLayer(layout.staves, at.layer)
     if (!lines) return
+    if (clicked.current) clicked.current.wrote = true
     const clef = staffClefAt(music, index, lines.staff)
     const key = music.bars[index]?.key ?? music.key
     gestures.onWrite(at.tick, at.layer, noteAtStaffY(clef, at.y, lines, key).midi)
@@ -172,10 +178,12 @@ export function BarTaps({
     else if (!extend) gestures.onDeselect()
   }
 
+  const fromHere = use(EditsTakenBack)
   const pulled = useRef<{
     readonly lines: StaffBox
     readonly applied: number
     readonly lengthened: number
+    readonly takeBack: () => void
   } | null>(null)
   const grab = (point: SheetPoint) => {
     pulled.current = null
@@ -191,7 +199,7 @@ export function BarTaps({
       at >= selection.from &&
       at < selection.to
     if (!inChoice) onPlace(at, over, false, picked.index === undefined ? undefined : picked.midi)
-    pulled.current = { lines, applied: 0, lengthened: 0 }
+    pulled.current = { lines, applied: 0, lengthened: 0, takeBack: fromHere() }
     return true
   }
   const pull = (dy: number) => {
@@ -222,6 +230,7 @@ export function BarTaps({
     grab: (_start, point) => grab(point),
     pull,
     stretch,
+    callOff: () => pulled.current?.takeBack(),
   })
 
   const shadow = useRef<PointerShadowHandle>(null)
@@ -237,6 +246,7 @@ export function BarTaps({
     shadow.current?.show(shadowAt(lines, onCaret ? caretX : xOf(at.tick), at.y, SHADOW_REACH))
   }
   const writeHere = (index: number, measure: Measure) => (event: MouseEvent<HTMLButtonElement>) => {
+    if (wroteAlready(event)) return
     const point = pointOn(event.currentTarget, measure, room, event)
     const head = pickAt(layout, point.x, point.y)
     if (head && head.index !== undefined && !head.grace)
@@ -278,6 +288,7 @@ export function BarTaps({
       {layout.measures.map((measure, index) => {
         const placed = system.bars[index]
         const written = placed?.index ?? 0
+        const press = placed ? choice(placed.start, { x: measure.x, y: -room }) : null
         const named = chords.filter(
           ({ startTick }) =>
             startTick >= measure.startTick && startTick < measure.startTick + measure.ticks,
@@ -295,10 +306,15 @@ export function BarTaps({
               chooseDropped(measure)(element)
               return lassoed(measure)(element)
             }}
-            onDoubleClick={writeHere(index, measure)}
             onMouseMove={hover(index, measure)}
             onMouseLeave={hide}
-            {...(placed ? choice(placed.start, { x: measure.x, y: -room }) : {})}
+            {...press}
+            onClick={(event) => {
+              if (wroteAlready(event)) return
+              clicked.current = { clientX: event.clientX, clientY: event.clientY, wrote: false }
+              press?.onClick(event)
+            }}
+            onDoubleClick={writeHere(index, measure)}
             className="absolute bottom-0 z-score-zone cursor-text outline-none"
             style={{ left: measure.x, width: measure.width, top: -room }}
           />
