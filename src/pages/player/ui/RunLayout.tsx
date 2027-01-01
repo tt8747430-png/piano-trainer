@@ -11,7 +11,7 @@ import { useLocation } from '@tanstack/react-router'
 import { ChevronRight, SlidersHorizontal } from 'lucide-react'
 import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { MicrophoneRow, MidiSettings, Piano } from '@/features/playback'
+import { MicrophoneRow, MidiSettings, Piano, WrittenMusic } from '@/features/playback'
 import { cn, LAPTOP, LANDSCAPE_PHONE, useMediaQuery, useShortcuts, WIDE } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
@@ -57,6 +57,7 @@ export function RunLayout({
   scale,
   onNext,
   unaided,
+  tapsBack = false,
   tempoInfo,
 }: {
   tile: Tile
@@ -74,6 +75,7 @@ export function RunLayout({
   scale?: string
   onNext?: RunNext | undefined
   unaided?: Unaided | undefined
+  tapsBack?: boolean
   tempoInfo?: string
 }) {
   const { t } = useTranslation(['player', 'music', 'common'])
@@ -132,7 +134,10 @@ export function RunLayout({
       },
     ],
   }
-  const rhythm = view.mode === 'rhythm'
+  const rhythm = tapsBack || view.mode === 'rhythm'
+  const ready = tapsBack
+    ? t(unaided === 'ear' ? 'player:rhythm.tapHeard' : 'player:rhythm.tapBack')
+    : undefined
   const { shown: result, dismiss } = usePlayedRun({
     title,
     view,
@@ -163,30 +168,43 @@ export function RunLayout({
     then()
     practice.play()
   }
-  if (result)
+  if (result) {
+    const summary = songRun({
+      ...result,
+      onRetry: (tempo) => again(() => player.setTempo(tempo)),
+      tempoNow: player.tempo,
+      onNext: goOn,
+      done: onClose,
+      ...(byEar
+        ? {}
+        : {
+            onMistakes: (bars) => again(() => player.setLoop(bars)),
+            bars: {
+              pickup: opensOnPickup(performance.bars, performance.meter),
+              onLoop: (bars) => again(() => player.setLoop(bars)),
+            },
+          }),
+      foot: <AllPractice />,
+    })
     return (
       <div className="flex min-h-screen-free flex-col">
-        <RunSummary
-          {...songRun({
-            ...result,
-            onRetry: (tempo) => again(() => player.setTempo(tempo)),
-            tempoNow: player.tempo,
-            onNext: goOn,
-            done: onClose,
-            ...(byEar
-              ? {}
-              : {
-                  onMistakes: (bars) => again(() => player.setLoop(bars)),
-                  bars: {
-                    pickup: opensOnPickup(performance.bars, performance.meter),
-                    onLoop: (bars) => again(() => player.setLoop(bars)),
-                  },
-                }),
-            foot: <AllPractice />,
-          })}
-        />
+        <RunSummary {...summary}>
+          {byEar ? (
+            <section className="staff-card">
+              <WrittenMusic
+                size="subject"
+                shows="notes"
+                label={t('music:sheet.label')}
+                music={performance}
+                tempo={player.tempo}
+              />
+            </section>
+          ) : null}
+          {summary.children}
+        </RunSummary>
       </div>
     )
+  }
   return (
     <div className={cn('flex flex-col', music ? 'h-screen-free' : 'min-h-screen-free')}>
       <ScreenHeader
@@ -207,13 +225,14 @@ export function RunLayout({
         place={place === null ? null : { done: place.at - 1, of: place.of }}
         where={where}
         prompt={
-          waits || byEar || player.feedback ? (
+          waits || (byEar && !rhythm) || player.feedback ? (
             <div className="min-w-0 flex-1 large-text:basis-auto">
               <ModePrompt feedback={player.feedback} unaided={unaided} className="justify-start" />
             </div>
           ) : rhythm && onSide ? (
             <RhythmMeter
               run={practice.rhythm}
+              ready={ready}
               className="min-w-0 flex-1 landscape-phone:justify-start"
             />
           ) : null
@@ -231,7 +250,7 @@ export function RunLayout({
           ) : null
         }
       >
-        {rhythm && !onSide ? <RhythmMeter run={practice.rhythm} /> : null}
+        {rhythm && !onSide ? <RhythmMeter run={practice.rhythm} ready={ready} /> : null}
       </RunStatus>
       {music ? (
         <div className="relative mx-auto -mb-(--foot-pad) min-h-0 w-full max-w-[73.5625rem] flex-1 [--float-room:0px]">

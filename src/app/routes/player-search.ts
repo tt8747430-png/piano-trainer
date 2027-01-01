@@ -268,7 +268,7 @@ export function readMelodySearch(raw: Raw): MelodySearch {
   const key = readKey(raw.key)
   return {
     ...practiceView(raw),
-    mode: MELODY_DEFAULTS.mode,
+    mode: raw.mode === 'rhythm' ? 'rhythm' : MELODY_DEFAULTS.mode,
     hands: MELODY_DEFAULTS.hands,
     level: valueOr(isOneOf(EAR_LEVELS), raw.level, MELODY_DEFAULTS.level),
     key: key ? keyParam(key) : MELODY_DEFAULTS.key,
@@ -287,6 +287,7 @@ export const MELODY_KEPT: readonly (keyof MelodySearch & string)[] = [
   'key',
   'bars',
   'tempo',
+  'mode',
 ]
 
 const PROGRESSION_PLAYER_DEFAULTS: ProgressionSearch = {

@@ -34,7 +34,7 @@
     "circleOfFifths": "Every key and its signature",
     "tuner": "Pitch measured against concert A",
     "sightReading": "New music to read every time",
-    "melodiesByEar": "Hear a tune and play it back"
+    "melodiesByEar": "Hear a tune, play or tap it back"
   },
   "toolValue": {
     "metronome": "{{bpm}} BPM · {{meter}}",

@@ -726,6 +726,8 @@
     },
     "meter": "Last tap",
     "ready": "Tap each note as the cursor reaches it",
+    "tapHeard": "Tap the rhythm you heard",
+    "tapBack": "Listen, then tap the rhythm back",
     "pad": "Tap the rhythm",
     "keysHint": "Space or Enter"
   },
@@ -740,6 +742,8 @@
     "all": "All bars"
   },
   "melody": {
+    "playBack": "Play back",
+    "notes": "Notes",
     "another": "New melody",
     "levels": {
       "1": "Five notes, in steps and skips",

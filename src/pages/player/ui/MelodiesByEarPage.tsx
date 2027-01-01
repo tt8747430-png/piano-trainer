@@ -57,6 +57,7 @@ export function MelodiesByEarPage() {
       keys={1}
       place={null}
       unaided={stage === 'answering' ? 'ear' : 'hear'}
+      tapsBack={search.mode === 'rhythm'}
       onNext={{
         label: t('player:melody.another'),
         go: () => change({ piece: anotherPiece(piece) }),
@@ -89,6 +90,16 @@ export function MelodiesByEarPage() {
               onChange={(next) => change({ key: keyParam(next) })}
             />
           </div>
+          <Choice
+            field
+            label={t('player:melody.playBack')}
+            value={search.mode}
+            options={[
+              { value: 'wait', label: t('player:melody.notes') },
+              { value: 'rhythm', label: t('player:modes.rhythm.name') },
+            ]}
+            onChange={(mode) => change({ mode })}
+          />
           <Choice
             field
             label={t('player:sightReading.length')}

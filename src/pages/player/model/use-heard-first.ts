@@ -16,7 +16,8 @@ export function useHeardFirst(
   readonly restart: () => void
 } {
   const [stage, setStage] = useState<HeardFirst>('before')
-  const mode = stage === 'hearing' ? 'listen' : 'wait'
+  const rhythm = search.mode === 'rhythm'
+  const mode = stage === 'hearing' ? 'listen' : search.mode
   const view: PracticeView = {
     ...search,
     mode,
@@ -53,7 +54,7 @@ export function useHeardFirst(
       ...player,
       practice: {
         ...practice,
-        state: { ...practice.state, playing: stage === 'hearing' && playing },
+        state: { ...practice.state, playing: (rhythm || stage === 'hearing') && playing },
         play: () => (stage === 'hearing' ? fromTheStart() : setStage('hearing')),
         stop: () => {
           practice.stop()

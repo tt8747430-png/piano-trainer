@@ -32,7 +32,15 @@ function arc(fromDeg: number, toDeg: number, radius = R) {
 
 const inkOf = (verdict: TapVerdict) => VERDICT_INK[TAP_MARK[verdict]]
 
-export function RhythmMeter({ run, className }: { run: RhythmRun | null; className?: string }) {
+export function RhythmMeter({
+  run,
+  ready,
+  className,
+}: {
+  run: RhythmRun | null
+  ready?: string | undefined
+  className?: string
+}) {
   const { t } = useTranslation(['player', 'music'])
   const last = run?.last ?? null
   const offsetMs = last?.offset === null || last === null ? null : Math.round(last.offset * 1000)
@@ -148,7 +156,7 @@ export function RhythmMeter({ run, className }: { run: RhythmRun | null; classNa
           </>
         ) : (
           <span className="pb-1 text-center text-sm font-normal text-balance text-muted-foreground landscape-phone:pb-0 short-window:pb-0 low-phone:text-xs landscape-phone:leading-tight short-window:leading-tight">
-            {t('rhythm.ready')}
+            {ready ?? t('rhythm.ready')}
           </span>
         )}
       </figcaption>
