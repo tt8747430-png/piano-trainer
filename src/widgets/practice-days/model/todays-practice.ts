@@ -14,6 +14,8 @@ interface TodaysPractice {
   readonly reading: Practised
 }
 
+export const scaleKindOf = ({ minor }: Key) => (minor ? 'natural' : 'major')
+
 export function scaleOfDay(day: string): Key {
   const date = dateOfDay(day)
   const count = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY_MS)

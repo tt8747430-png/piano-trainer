@@ -1024,6 +1024,7 @@
     }
   },
   "today": {
+    "next": "Next today",
     "title": "Today",
     "info": "A new scale each day, the chord or scale you miss most, and a piece to read at sight.",
     "scale": "Scale of the day",

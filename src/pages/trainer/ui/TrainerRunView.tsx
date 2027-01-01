@@ -10,6 +10,7 @@ import {
   type RunSummary,
 } from '@/features/trainer'
 import { TrainerRunResults, TrainerBoard, type LevelOffer } from '@/widgets/player'
+import { NextToday } from '@/widgets/practice-days'
 import { TimeLeft } from './TimeLeft'
 
 export function TrainerRunView({
@@ -54,6 +55,7 @@ export function TrainerRunView({
         onReview={trainer.review}
         onDone={onDone}
         nextLevel={nextLevel?.(trainer.summary)}
+        next={<NextToday />}
       />
     )
   }

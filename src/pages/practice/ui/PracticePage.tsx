@@ -19,7 +19,7 @@ import { Group, Row, ScreenHeader } from '@piano/ui'
 import { PhoneSearchButton } from '@/widgets/app-nav'
 import { PageCard } from './PageCard'
 import { SongsToReplay } from './SongsToReplay'
-import { TodaysPractice } from './TodaysPractice'
+import { TodaysPractice } from '@/widgets/practice-days'
 
 const CONCERT_A = midi(69)
 

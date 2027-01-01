@@ -48,6 +48,7 @@ export function TrainerRunResults({
   onReview,
   onDone,
   nextLevel,
+  next,
   children,
 }: {
   summary: TrainerSummary
@@ -55,6 +56,7 @@ export function TrainerRunResults({
   onReview?: () => void
   onDone: () => void
   nextLevel?: LevelOffer | undefined
+  next?: ReactNode
   children?: ReactNode
 }) {
   const { t } = useTranslation(['quiz', 'music'])
@@ -100,6 +102,7 @@ export function TrainerRunResults({
     >
       {nextLevel ? <NextLevel {...nextLevel} /> : null}
       {children ?? (cards || missed.length === 0 ? null : <MissedRounds missed={missed} />)}
+      {next}
     </RunSummary>
   )
 }

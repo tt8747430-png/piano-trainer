@@ -30,6 +30,7 @@ import {
   NextLevel,
   type LevelOffer,
 } from '@/widgets/player'
+import { NextToday } from '@/widgets/practice-days'
 import { PlayerPlayback, SettingsExtrasContext, type SettingsExtras } from '@/widgets/player-setup'
 import { runChords, runPlace, type RunPlace } from '../model/run-music'
 import { usePlayerPedals } from '../model/use-player-pedals'
@@ -195,7 +196,14 @@ export function RunLayout({
               onLoop: (bars) => again(() => player.setLoop(bars)),
             },
           }),
-      foot: <AllPractice />,
+      foot: (
+        <>
+          <div className="my-4 w-full empty:hidden">
+            <NextToday />
+          </div>
+          <AllPractice />
+        </>
+      ),
     })
     return (
       <div className="flex min-h-screen-free flex-col">

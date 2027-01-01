@@ -1,16 +1,15 @@
 import { Link } from '@tanstack/react-router'
-import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { selectAllAnswers, selectExercised, selectHistory, useProgress } from '@/entities/progress'
 import { useFold } from '@/features/preferences'
 import { SkillDrillLink } from '@/features/trainer'
 import { useQualityName, useScaleKindName, useScaleName } from '@/shared/i18n'
 import { PRACTICE_PAGES, usePageWords } from '@/shared/practice-pages'
-import { useToday } from '@/widgets/practice-days'
-import { noteParam, skillOf } from '@piano/music'
+import { skillOf } from '@piano/music'
 import { Group, Row } from '@piano/ui'
 import { PAGE_TILES } from '@piano/ui/music'
-import { todaysPractice } from '../model/todays-practice'
+import { scaleKindOf } from '../model/todays-practice'
+import { useTodaysPractice } from '../model/use-todays-practice'
+import { ScaleOfDayLink } from './ScaleOfDayLink'
 
 export function TodaysPractice() {
   const { t } = useTranslation('practice')
@@ -19,15 +18,7 @@ export function TodaysPractice() {
   const scaleKindName = useScaleKindName()
   const qualityName = useQualityName()
   const fold = useFold('practice.today')
-  const today = useToday()
-  const answers = useProgress(selectAllAnswers)
-  const history = useProgress(selectHistory)
-  const exercised = useProgress(selectExercised)
-  const { scale, weak, reading } = useMemo(
-    () => todaysPractice({ answers, history, exercised }, today),
-    [answers, history, exercised, today],
-  )
-  const kind = scale.key.minor ? 'natural' : 'major'
+  const { scale, weak, reading } = useTodaysPractice()
   const missed = weak && skillOf(weak)
   return (
     <Group
@@ -43,16 +34,10 @@ export function TodaysPractice() {
             as="link"
             size="place"
             {...PAGE_TILES.scales}
-            title={scaleName(scale.key.tonic, kind)}
+            title={scaleName(scale.key.tonic, scaleKindOf(scale.key))}
             detail={scale.done ? t('exercisePage.doneToday') : t('today.scale')}
             done={scale.done}
-            render={
-              <Link
-                to="/play/exercise/$exerciseId"
-                params={{ exerciseId: 'scale' }}
-                search={{ root: noteParam(scale.key.tonic), kind }}
-              />
-            }
+            render={<ScaleOfDayLink scale={scale.key} />}
           />
         </li>
         {weak && missed ? (

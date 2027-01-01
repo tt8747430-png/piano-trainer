@@ -7,6 +7,7 @@ import { jamTally, weakestOf, type JamBar, type JamCount, type JamSetup } from '
 import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { printedNote } from '@piano/music'
 import { AllPractice } from '@/widgets/player'
+import { NextToday } from '@/widgets/practice-days'
 import { degreeNumeral } from '../model/jam-names'
 import { JamTiles } from './JamTiles'
 
@@ -101,7 +102,14 @@ export function JamResults({
       ]}
       record={{ best, attempt }}
       actions={acts}
-      foot={<AllPractice />}
+      foot={
+        <>
+          <div className="my-4 w-full empty:hidden">
+            <NextToday />
+          </div>
+          <AllPractice />
+        </>
+      }
     >
       <div className={cn('grid items-start', laptop ? 'grid-cols-2 gap-6' : 'gap-6')}>
         <StatRows
