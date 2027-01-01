@@ -50,6 +50,7 @@ const boardOf = (
   result: TrainerRun['round']['result'] = null,
   selected: TrainerRun['round']['selected'] = [],
   reveal: TrainerRun['reveal'] = nothing,
+  next: TrainerRun['next'] = nothing,
 ) => {
   const trainer: TrainerRun = {
     round: { question, selected, result },
@@ -70,7 +71,7 @@ const boardOf = (
     check: nothing,
     choose: nothing,
     reveal,
-    next: nothing,
+    next,
     stop: nothing,
     again: nothing,
     review: nothing,
@@ -168,6 +169,15 @@ describe('a flashcard', () => {
     await board(card, null, [], reveal)
     await page.getByRole('figure').click()
     expect(reveal).toHaveBeenCalledOnce()
+  })
+
+  it('goes to the next card when the turned one is tapped, but not by the same double tap', async () => {
+    const next = vi.fn()
+    await render(boardOf(card, { kind: 'revealed', correct: true }, [], undefined, next))
+    await page.getByRole('figure').click()
+    expect(next).toHaveBeenCalledOnce()
+    await page.getByRole('figure').click({ clickCount: 2 })
+    expect(next).toHaveBeenCalledTimes(2)
   })
 
   it('turns over with Space', async () => {

@@ -109,12 +109,12 @@ export function RoundStaff({
   question,
   told,
   hidden = false,
-  onTurn,
+  onTap,
 }: {
   question: StaffQuestion
   told: boolean
   hidden?: boolean
-  onTurn?: (() => void) | undefined
+  onTap?: (() => void) | undefined
 }) {
   const { t } = useTranslation('music')
   const laptop = useMediaQuery(LAPTOP)
@@ -146,13 +146,15 @@ export function RoundStaff({
           ?
         </span>
       ) : null}
-      {onTurn ? (
+      {onTap ? (
         <button
           type="button"
           aria-hidden
           tabIndex={-1}
           className="absolute inset-0 cursor-pointer rounded-card"
-          onClick={onTurn}
+          onClick={({ detail }) => {
+            if (detail < 2) onTap()
+          }}
         />
       ) : null}
     </figure>

@@ -296,7 +296,7 @@ export function TrainerBoard({
                   question={question}
                   told={result !== null}
                   hidden={!result && hides(question, 'staff')}
-                  onTurn={card && !result ? trainer.reveal : undefined}
+                  onTap={card ? (result ? goOn : trainer.reveal) : undefined}
                 />
               </div>
             ) : null}
