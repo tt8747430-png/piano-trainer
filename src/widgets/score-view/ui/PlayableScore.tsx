@@ -184,7 +184,7 @@ export function PlayableScore({
       {verdicts ? <NoteVerdicts score={score} verdicts={verdicts} /> : null}
       <PlayedSheetGiven value={given}>
         {view.layout === 'panorama' ? (
-          <SheetAcross sheet={sheet} at={at && played} />
+          <SheetAcross sheet={sheet} at={at && played} after={after} />
         ) : (
           <SheetSystems
             sheet={sheet}

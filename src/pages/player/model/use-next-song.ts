@@ -2,6 +2,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useLibraryLayout, usePlaylistName } from '@/entities/library'
 import { entryTitles, useRepertoire, type PieceId } from '@/entities/piece'
 import { useLocale } from '@piano/ui/lib'
+import type { PlayerSearch } from './player-search'
 import { nextInPlaylist } from './next-in-playlist'
 
 export interface NextSong {
@@ -10,7 +11,10 @@ export interface NextSong {
   readonly open: () => void
 }
 
-export function useNextSong(song: PieceId, through: boolean): NextSong | null {
+export function useNextSong(
+  song: PieceId,
+  { through, panel }: Pick<PlayerSearch, 'through' | 'panel'>,
+): NextSong | null {
   const navigate = useNavigate()
   const layout = useLibraryLayout()
   const repertoire = useRepertoire()
@@ -26,7 +30,7 @@ export function useNextSong(song: PieceId, through: boolean): NextSong | null {
       void navigate({
         to: '/play/$pieceId',
         params: { pieceId: entry.id },
-        search: through ? { through } : {},
+        search: { ...(through ? { through } : {}), ...(panel ? { panel } : {}) },
         replace: true,
       }),
   }

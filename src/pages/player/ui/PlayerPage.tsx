@@ -151,7 +151,7 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
   const shownPlayer = useRecordedPlayer(player, run, record.on, performance, live.performance)
   const pickup = opensOnPickup(performance.bars, performance.meter)
   const through = search.through === true
-  const nextSong = useNextSong(piece.id, through)
+  const nextSong = useNextSong(piece.id, search)
   const movements = useMovements(piece, setSearch, {
     tempo: search.tempo,
     practice: player.practice,
