@@ -50,7 +50,9 @@ const emptyBars = (draft: Draft, layer: NoteLayer, { from, to }: BarRange) => {
     .slice(from, to + 1)
     .filter(
       ({ start, bar }) =>
-        !notes.some((n) => n.startTick >= start && n.startTick < start + bar.ticks),
+        !notes.some(
+          (n) => n.startTick < start + bar.ticks && n.startTick + n.durationTicks > start,
+        ),
     )
 }
 
