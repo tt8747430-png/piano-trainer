@@ -18,6 +18,7 @@ import {
   setBarTicks,
   setPickup,
   setPickupTicks,
+  splitBar,
   type BarRange,
 } from './bars'
 import {
@@ -34,6 +35,8 @@ import {
   type DraftBar,
   meterChangeAt,
 } from '@/entities/piece'
+import { resizedBar, withEveryBar } from './bar-times'
+import { withoutHands } from './chart-music'
 import { timePattern } from './time-patterns'
 import { keptTempo, withTempo } from './settings'
 
@@ -66,20 +69,22 @@ function rescaled(draft: Draft, meter: Meter): Draft | null {
   const tempoTo =
     draft.tempoTo === undefined ? undefined : tempoUpTo(tempo, keptTempo(draft.tempoTo * factor))
   const timed = withTempo(draft, tempo, tempoTo)
+  const forces = forcesOf(draft)
+  const barsScaled = withEveryBar(draft, (bar, index) => {
+    const unit = beatUnit(forces[index]?.meter ?? draft.meter)
+    const marked = bar.tempoChanges
+      ? { ...bar, tempoChanges: bar.tempoChanges.map((change) => ({ unit, ...change })) }
+      : bar
+    return resizedBar(marked, scale(bar.ticks), {
+      chords: scale,
+      marks: (tick) => Math.round(tick * factor),
+    })
+  })
   const next = withEveryStaff(
     {
       ...retimed(timed, (tick) => [Math.round(tick * factor)]),
       tempoUnit: draft.tempoUnit ?? beatUnit(draft.meter),
-      sections: draft.sections.map((section) => ({
-        ...section,
-        systems: section.systems.map((system) =>
-          system.map((bar) => ({
-            ...bar,
-            ticks: scale(bar.ticks),
-            chords: bar.chords.map((chord) => ({ ...chord, at: scale(chord.at) })),
-          })),
-        ),
-      })),
+      sections: barsScaled.sections,
       pedal: draft.pedal.map((event) => ({ ...event, tick: Math.round(event.tick * factor) })),
       spans: draft.spans.map((span) => ({ ...span, from: scale(span.from), to: scale(span.to) })),
       rests: draft.rests.map((rest) => ({
@@ -134,15 +139,25 @@ function flowed(draft: Draft, was: readonly Tick[]): Draft {
     (music, run) => movedBarLines(music, run, run.was, run.now),
     draft,
   )
-  return pickup ? counted(next, [was[0] ?? 0, ...wholeBars(next).slice(1)]) : next
+  return pickup ? pickupFlowed(next, was[0] ?? 0) : next
 }
 
-function handsFromChords(draft: Draft): Draft['hands'] {
-  const { hands: _hands, handSpans: _spans, ...music } = writeDraft(draft)
-  return readDraft(music).hands
+function pickupFlowed(draft: Draft, was: Tick): Draft {
+  const ticks = barsOf(draft)[0]?.bar.ticks ?? 0
+  const whole = wholeBars(draft)[0] ?? ticks
+  const cut = whole === was ? 0 : ticks - pickupIn(ticks, whole, draft.meter)
+  if (cut <= 0) return draft
+  const sounds = [...everyNote(draft), ...draft.rests].some(({ startTick }) => startTick < cut)
+  if (!sounds) return setPickupTicks(draft, ticks - cut)
+  const first = ticks % whole || whole
+  const bars = Math.ceil(ticks / whole) - 1
+  return Array.from({ length: bars }, (_, at) => first + at * whole).reduce(splitBar, draft)
 }
+
+const handsFromChords = (draft: Draft): Draft['hands'] => readDraft(withoutHands(draft)).hands
 
 function playsItsChords(draft: Draft): boolean {
+  if (everyNote(draft).some((n) => n.lyrics?.some(Boolean))) return false
   if (draft.ossia || draft.staves.some((staff) => staff.notes.length > 0)) return false
   const { hands, handSpans } = writeDraft(draft)
   if (handSpans) return false
@@ -171,17 +186,6 @@ function counted(draft: Draft, was: readonly Tick[]): Draft {
   }, draft)
 }
 
-function withBarMarks(draft: Draft, change: (bar: DraftBar, index: number) => DraftBar): Draft {
-  let index = 0
-  return {
-    ...draft,
-    sections: draft.sections.map((section) => ({
-      ...section,
-      systems: section.systems.map((system) => system.map((bar) => change(bar, index++))),
-    })),
-  }
-}
-
 const withoutMeterChange = ({ meterChange: _was, ...bar }: DraftBar): DraftBar => bar
 
 function setMeter(draft: Draft, meter: Meter): Draft {
@@ -191,7 +195,7 @@ function setMeter(draft: Draft, meter: Meter): Draft {
   const { grouping: _grouping, ...rest } = scaled
   const inBeat = metersInOneBeat([meter])
   const next = barsOf(scaled).find(({ bar }) => bar.meterChange)
-  const marked = withBarMarks({ ...rest, meter }, (bar, index) => {
+  const marked = withEveryBar({ ...rest, meter }, (bar, index) => {
     if (!bar.meterChange) return bar
     const { with: others, ...change } = bar.meterChange
     const meterChange = {
@@ -234,7 +238,7 @@ function setBarTime(draft: Draft, index: number, change: MeterChange): Draft {
   const was = wholeBars(draft)
   const before = inForceChange(draft, index - 1)
   const next = barsOf(draft).find(({ bar, index: at }) => at > index && bar.meterChange)
-  const marked = withBarMarks(draft, (bar, at) => {
+  const marked = withEveryBar(draft, (bar, at) => {
     if (at === index)
       return sameChange(change, before) ? withoutMeterChange(bar) : { ...bar, meterChange: change }
     if (at === next?.index && sameChange(bar.meterChange, change)) return withoutMeterChange(bar)
@@ -300,7 +304,7 @@ const withMeterChanges = (
   { from, to }: BarRange,
   changeAt: (index: number) => MeterChange | undefined,
 ): Draft =>
-  withBarMarks(draft, (bar, index) => {
+  withEveryBar(draft, (bar, index) => {
     if (index < from || index > to) return bar
     const meterChange = changeAt(index)
     return meterChange ? { ...withoutMeterChange(bar), meterChange } : withoutMeterChange(bar)

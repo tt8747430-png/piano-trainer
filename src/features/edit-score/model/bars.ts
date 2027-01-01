@@ -8,12 +8,13 @@ import {
   writtenOutCloses,
   countTicks,
   TICKS_PER_BEAT,
-  type MidBarline,
   type TempoChange,
   type Tick,
   endingMarksOf,
+  tempoChangeTick,
 } from '@piano/music'
 import { staffPlace, type BarsPerSystem } from '@piano/music/notation'
+import { resizedBar, timedIn, withTimed } from './bar-times'
 import type { BarsClip } from './clip'
 import { pedalIn } from './pedal-in'
 import {
@@ -39,6 +40,7 @@ import {
 import { versesInOrder } from './sections'
 import { nextInTurn } from './time-patterns'
 import { barsSpan } from './timeline'
+import { closedOver } from './spans'
 import { slotsOf, spliceAll, withSlots, type Slot } from './structure'
 
 export interface BarRange {
@@ -100,25 +102,28 @@ const newBar = (draft: Draft, index: number): DraftBar => ({
   chords: [],
 })
 
-const changesOf = ({
-  clefs,
-  meterChange,
-  keyChange,
-  tempoChanges,
-}: DraftBar): Partial<DraftBar> => ({
-  ...(clefs ? { clefs } : {}),
-  ...(meterChange ? { meterChange } : {}),
-  ...(keyChange ? { keyChange } : {}),
-  ...(tempoChanges ? { tempoChanges } : {}),
-})
+const opensBar = (change: TempoChange): boolean => tempoChangeTick(change) === 0
 
-const withoutChanges = ({
+function changesOf({ clefs, meterChange, keyChange, tempoChanges }: DraftBar): Partial<DraftBar> {
+  const opening = tempoChanges?.filter(opensBar) ?? []
+  return {
+    ...(clefs ? { clefs } : {}),
+    ...(meterChange ? { meterChange } : {}),
+    ...(keyChange ? { keyChange } : {}),
+    ...(opening.length > 0 ? { tempoChanges: opening } : {}),
+  }
+}
+
+function withoutChanges({
   clefs: _clefs,
   meterChange: _meter,
   keyChange: _key,
-  tempoChanges: _tempos,
+  tempoChanges,
   ...bar
-}: DraftBar): DraftBar => bar
+}: DraftBar): DraftBar {
+  const inside = tempoChanges?.filter((change) => !opensBar(change)) ?? []
+  return inside.length > 0 ? { ...bar, tempoChanges: inside } : bar
+}
 
 const changesIn = (bars: readonly DraftBar[]): Partial<DraftBar> =>
   bars.reduce<Partial<DraftBar>>((carried, bar) => {
@@ -127,11 +132,32 @@ const changesIn = (bars: readonly DraftBar[]): Partial<DraftBar> =>
     return { ...carried, ...changes, ...(Object.keys(clefs).length > 0 ? { clefs } : {}) }
   }, {})
 
-const withChanges = (bar: DraftBar, before: Partial<DraftBar>): DraftBar => ({
-  ...before,
-  ...bar,
-  ...(before.clefs ? { clefs: { ...before.clefs, ...bar.clefs } } : {}),
-})
+function withChanges(bar: DraftBar, before: Partial<DraftBar>): DraftBar {
+  const own = bar.tempoChanges ?? []
+  const tempoChanges = [...(own.some(opensBar) ? [] : (before.tempoChanges ?? [])), ...own]
+  return {
+    ...before,
+    ...bar,
+    ...(before.clefs ? { clefs: { ...before.clefs, ...bar.clefs } } : {}),
+    ...(tempoChanges.length > 0 ? { tempoChanges } : {}),
+  }
+}
+
+interface RepeatSigns {
+  readonly opens: boolean
+  readonly closes: Pick<DraftBar, 'barline' | 'times'> | null
+}
+
+const repeatsLeft = (bars: readonly DraftBar[]): RepeatSigns =>
+  bars.reduce<RepeatSigns>(
+    (left, { repeatStart, barline, times }) => {
+      const opens = left.opens || repeatStart === true
+      if (barline !== 'repeat') return { ...left, opens }
+      if (opens) return { ...left, opens: false }
+      return { opens, closes: { barline, ...(times === undefined ? {} : { times }) } }
+    },
+    { opens: false, closes: null },
+  )
 
 export function insertBar(draft: Draft, after: number): Draft {
   const bars = barsOf(draft)
@@ -172,11 +198,15 @@ export function deleteBars(draft: Draft, { from, to }: BarRange): Draft {
   const startsSystem = removed.some((slot) => slot.systemBreak)
   const section = removed.findLast((slot) => slot.newSection)?.newSection ?? null
   const changes = changesIn(removed.map((slot) => slot.bar))
+  const { opens, closes } = repeatsLeft(removed.map((slot) => slot.bar))
   const after = slots.slice(to + 1).map((slot, i) =>
     i === 0
       ? {
           ...slot,
-          bar: withChanges(slot.bar, changes),
+          bar: {
+            ...withChanges(slot.bar, changes),
+            ...(opens ? { repeatStart: true as const } : {}),
+          },
           systemBreak: slot.systemBreak || startsSystem,
           newSection: slot.newSection ?? section,
         }
@@ -184,7 +214,9 @@ export function deleteBars(draft: Draft, { from, to }: BarRange): Draft {
   )
   const start = barsOf(draft)[from]?.start ?? 0
   const ticks = removed.reduce((sum, slot) => sum + slot.bar.ticks, 0)
-  const before = slots.slice(0, from)
+  const before = lastBar(slots.slice(0, from), (bar) =>
+    closes && bar.barline !== 'repeat' ? { ...bar, ...closes } : bar,
+  )
   const kept = after.length === 0 && isFinal(removed.at(-1)?.bar) ? lastBar(before, closed) : before
   const held = [...numbered(before), ...numbered(after, to + 1)]
   return versesInOrder(
@@ -279,15 +311,8 @@ export function setPickupTicks(draft: Draft, ticks: Tick): Draft {
   const placed = barsOf(draft)[0]
   if (!placed) return draft
   const shift = ticks - placed.bar.ticks
-  const moved = placed.bar.chords.map((chord) => ({
-    ...chord,
-    at: chord.at === 0 && shift > 0 ? 0 : chord.at + shift,
-  }))
-  const sounding = moved.findLast((chord) => chord.at <= 0)
-  const chords = moved
-    .filter((chord) => chord.at > 0 || chord === sounding)
-    .map((chord) => (chord === sounding ? { ...chord, at: 0 } : chord))
-  const bar: DraftBar = { ...placed.bar, ticks, chords }
+  const moved = (at: Tick): Tick => (at === 0 ? 0 : Math.max(0, at + shift))
+  const bar = resizedBar(placed.bar, ticks, { chords: moved, marks: moved })
   const slots = slotsOf(draft)
   const resized = withSlots(
     draft,
@@ -310,11 +335,7 @@ export function setBarTicks(draft: Draft, index: number, ticks: Tick): Draft {
   if (isPickup(draft, index, placed.bar.ticks) && ticks < firstBar(draft))
     return setPickupTicks(draft, ticks)
   const slots = slotsOf(draft)
-  const bar: DraftBar = {
-    ...placed.bar,
-    ticks,
-    chords: placed.bar.chords.filter((chord) => chord.at < ticks),
-  }
+  const bar = resizedBar(placed.bar, ticks)
   const resized = withSlots(
     draft,
     slots.map((slot, i) => (i === index ? { ...slot, bar } : slot)),
@@ -462,28 +483,6 @@ function endMarksOf(bar: DraftBar): Partial<DraftBar> {
   return marks
 }
 
-const movedTempos = (bar: DraftBar, by: Tick): TempoChange[] =>
-  (bar.tempoChanges ?? []).map(({ at = 0, ...change }) =>
-    at + by === 0 ? change : { ...change, at: at + by },
-  )
-
-const movedBarlines = (bar: DraftBar, by: Tick): MidBarline[] =>
-  (bar.midBarlines ?? []).map((line) => ({ ...line, at: line.at + by }))
-
-function withMidBarlines(
-  { midBarlines: _was, ...bar }: DraftBar,
-  midBarlines: readonly MidBarline[],
-): DraftBar {
-  return midBarlines.length > 0 ? { ...bar, midBarlines } : bar
-}
-
-function withTempos(
-  { tempoChanges: _was, ...bar }: DraftBar,
-  tempoChanges: readonly TempoChange[],
-): DraftBar {
-  return tempoChanges.length > 0 ? { ...bar, tempoChanges } : bar
-}
-
 export type JoinObstacle = 'OneBar' | 'Sections' | 'TooLong'
 
 export function joinObstacle(draft: Draft, { from, to }: BarRange): JoinObstacle | null {
@@ -502,20 +501,14 @@ export function joinBars(draft: Draft, { from, to }: BarRange): Draft {
   if (!first || !last || from >= to) return draft
   if (slots.slice(from + 1, to + 1).some((slot) => slot.newSection)) return draft
   const joined = placed.slice(from, to + 1)
-  const joinedBar = withTempos(
+  const bar = withTimed(
     {
       ...withoutEnd(first.bar),
       ...endMarksOf(last.bar),
       ticks: joined.reduce((sum, each) => sum + each.bar.ticks, 0),
-      chords: joined.flatMap((each) =>
-        each.bar.chords.map((chord) => ({ ...chord, at: chord.at + each.start - first.start })),
-      ),
     },
-    joined.flatMap((each) => movedTempos(each.bar, each.start - first.start)),
-  )
-  const bar = withMidBarlines(
-    joinedBar,
-    joined.flatMap((each) => movedBarlines(each.bar, each.start - first.start)),
+    first.start,
+    timedIn(joined),
   )
   const slot = slots[from]
   if (!slot) return draft
@@ -542,25 +535,25 @@ export function splitBar(draft: Draft, tick: Tick): Draft {
   const slot = placed && slots[placed.index]
   if (!placed || !slot) return draft
   const cut = tick - placed.start
-  const before = placed.bar.chords.filter((chord) => chord.at < cut)
-  const after = placed.bar.chords
-    .filter((chord) => chord.at >= cut)
-    .map((chord) => ({ ...chord, at: chord.at - cut }))
-  const held = before.at(-1)
-  const tempos = movedTempos(placed.bar, 0)
-  const head = withTempos(
-    { ...withoutEnd(placed.bar), ticks: cut, chords: before },
-    tempos.filter(({ at = 0 }) => at < cut),
+  const timed = timedIn([{ start: 0, bar: placed.bar }])
+  const head = withTimed({ ...withoutEnd(placed.bar), ticks: cut }, 0, timed)
+  const after = withTimed(
+    {
+      ...endMarksOf(placed.bar),
+      ...endingMarksOf(placed.bar),
+      ...(placed.bar.clefs === undefined ? {} : { clefs: placed.bar.clefs }),
+      ticks: placed.bar.ticks - cut,
+      chords: [],
+    },
+    cut,
+    timed,
   )
-  const tail: DraftBar = {
-    ...endMarksOf(placed.bar),
-    ...endingMarksOf(placed.bar),
-    ...(placed.bar.clefs === undefined ? {} : { clefs: placed.bar.clefs }),
-    ticks: placed.bar.ticks - cut,
-    chords: after[0]?.at === 0 || !held ? after : [{ ...held, at: 0 }, ...after],
-  }
-  const lines = placed.bar.midBarlines ?? []
-  const cutLine = lines.find(({ at }) => at === cut)
+  const held = head.chords.at(-1)
+  const tail =
+    after.chords[0]?.at === 0 || !held
+      ? after
+      : { ...after, chords: [{ ...held, at: 0 }, ...after.chords] }
+  const cutLine = placed.bar.midBarlines?.find(({ at }) => at === cut)
   const bars = [
     ...numbered(slots.slice(0, placed.index + 1)),
     ...numbered(slots.slice(placed.index), placed.index),
@@ -569,19 +562,10 @@ export function splitBar(draft: Draft, tick: Tick): Draft {
     ...slots.slice(0, placed.index),
     {
       ...slot,
-      bar: withMidBarlines(
-        cutLine ? { ...head, barline: cutLine.barline } : head,
-        lines.filter(({ at }) => at < cut),
-      ),
+      bar: cutLine ? { ...head, barline: cutLine.barline } : head,
     },
     {
-      bar: withMidBarlines(
-        withTempos(
-          tail,
-          movedTempos(placed.bar, -cut).filter(({ at = 0 }) => at >= 0),
-        ),
-        movedBarlines(placed.bar, -cut).filter(({ at }) => at > 0),
-      ),
+      bar: tail,
       systemBreak: false,
       newSection: null,
     },
@@ -769,9 +753,13 @@ export function unrollRepeats(draft: Draft): Draft {
     starts.push(at)
     return at + each.slot.bar.ticks
   }, 0)
+  const heldTo = unrolled.reduceRight<Tick[]>((ends, { written, from, slot }, i) => {
+    const goesOn = unrolled[i + 1]?.written === written + 1
+    return [(goesOn ? ends[0] : undefined) ?? from + slot.bar.ticks, ...ends]
+  }, [])
   const moved = <T extends { readonly startTick: Tick }>(
     items: readonly T[],
-    fit: (item: T, pass: number, end: Tick) => T,
+    fit: (item: T, pass: number, heldTo: Tick) => T,
   ): T[] =>
     unrolled.flatMap((each, i) => {
       const end = each.from + each.slot.bar.ticks
@@ -779,14 +767,14 @@ export function unrollRepeats(draft: Draft): Draft {
       return items
         .filter((item) => item.startTick >= each.from && item.startTick < end)
         .map((item) => ({
-          ...fit(item, each.pass, end),
+          ...fit(item, each.pass, heldTo[i] ?? end),
           startTick: item.startTick - each.from + at,
         }))
     })
   const notes = (from: readonly PlacedNote[]) =>
-    moved(from, (n, pass, end) => ({
+    moved(from, (n, pass, until) => ({
       ...passLyrics(n, pass),
-      durationTicks: Math.min(n.durationTicks, end - n.startTick),
+      durationTicks: Math.min(n.durationTicks, until - n.startTick),
     }))
   const pedal = moved(
     draft.pedal.map((event) => ({ ...event, startTick: event.tick })),
@@ -884,13 +872,8 @@ export function lengthenBar(draft: Draft, at: Tick, ticks: Tick): Draft {
   const placed = barsOf(draft).find(({ start, bar }) => at >= start && at < start + bar.ticks)
   if (!placed) return draft
   const from = at - placed.start
-  const bar: DraftBar = {
-    ...placed.bar,
-    ticks: placed.bar.ticks + ticks,
-    chords: placed.bar.chords.map((chord) =>
-      chord.at >= from ? { ...chord, at: chord.at + ticks } : chord,
-    ),
-  }
+  const moved = (tick: Tick): Tick => (tick >= from ? tick + ticks : tick)
+  const bar = resizedBar(placed.bar, placed.bar.ticks + ticks, { chords: moved, marks: moved })
   const slots = slotsOf(draft).map((slot, i) => (i === placed.index ? { ...slot, bar } : slot))
   return spliceAll(withSlots(draft, slots), at, 0, ticks, 'stretched')
 }
@@ -908,12 +891,11 @@ export function removeTime(draft: Draft, { from, to }: { from: Tick; to: Tick })
     if (a === 0 && b === placed.bar.ticks)
       return barsOf(next).length > 1 ? deleteBars(next, { from: index, to: index }) : next
     const cut = b - a
-    const kept = placed.bar.chords
-      .filter((chord) => chord.at < a || chord.at >= b)
-      .map((chord) => (chord.at >= b ? { ...chord, at: chord.at - cut } : chord))
-    const held = placed.bar.chords.filter((chord) => chord.at < b).at(-1)
-    const chords = kept[0]?.at === 0 || !held ? kept : [{ ...held, at: 0 }, ...kept]
-    const bar: DraftBar = { ...placed.bar, ticks: placed.bar.ticks - cut, chords }
+    const marks = closedOver(a, b)
+    const bar = resizedBar(placed.bar, placed.bar.ticks - cut, {
+      chords: (tick) => (a === 0 && tick < b ? 0 : tick === a ? null : marks(tick)),
+      marks,
+    })
     const slots = slotsOf(next)
     return spliceAll(
       withSlots(

@@ -1,5 +1,13 @@
 import type { ParseKeys } from 'i18next'
-import { closedScore, openedScore, pianoReduction, type HandId } from '@/entities/piece'
+import type { PlacedNote } from '@piano/music/arrangement'
+import {
+  closedScore,
+  openedScore,
+  pianoReduction,
+  type Draft,
+  type HandId,
+  type NoteLayer,
+} from '@/entities/piece'
 import type { ChosenKeys, EditorLetters, KeyCombo } from '@/entities/settings'
 import {
   BEAM_MARKS,
@@ -10,12 +18,13 @@ import {
   type Courtesy,
   type ExtraSide,
 } from '@piano/music'
-import { NOTE_VOICES, type NoteVoice } from '@piano/music'
+import { NOTE_VOICES, voiceOf, type Crossing, type NoteVoice } from '@piano/music'
 import { isSingleStaff, ticksOf, type CharacterFlag, type TupletCount } from '@piano/music/notation'
 import type { ShortcutScope } from '@piano/ui/lib'
 import { selectionSpan, insertPlace } from './caret-moves'
 import { caretReached } from './caret-staves'
-import { chosenNotes, shownValue, spellNotes, spellNotesAcross } from './chosen'
+import { chosenNotes, shownValue, spellNotes, spellNotesAcross, spellSpan } from './chosen'
+import { selectedStaves } from './chord-note'
 import {
   canPasteArticulations,
   canPasteIntoVoice,
@@ -35,7 +44,7 @@ import {
 } from './bars'
 import { hasFixedBars } from './open-layout'
 import { chosenMarks } from './chosen-marks'
-import { canExplode, canImplode } from './explode'
+import { canExplode, canImplode, chordSpan, movedToStaff } from './explode'
 import { canNameChords } from './named-chords'
 import { addExtraStaff, extraStavesIn } from './extra-staves'
 import { canEditOssia, type OssiaEdit } from './ossia'
@@ -64,6 +73,7 @@ import {
   canTie,
   carriesAccidental,
   carriesAccidentals,
+  crossNotes,
   rotatable,
 } from './notes'
 import { canRemoveTime } from './remove-time'
@@ -88,7 +98,7 @@ import {
   type NoteFlag,
 } from './stems'
 import { takesDot, takesTuplet, TUPLET_WORDS } from './values'
-import { VOICE_PAIRS } from './voices'
+import { exchangeVoices, swapHands, VOICE_PAIRS, type VoicePair } from './voices'
 
 export type EditorText = ParseKeys<['editor', 'music']>
 
@@ -192,6 +202,54 @@ const needsNotes = (editor: EditorState) =>
   when(spellNotes(editor).length > 1, 'reason.chooseNotes')
 const caretReaches = (direction: -1 | 1) => (editor: EditorState) =>
   when(caretReached(editor, direction) !== editor, 'reason.noStaffBeside')
+const chosenOnStaves = (editor: EditorState): readonly PlacedNote[] =>
+  selectedStaves(editor.draft, editor.layer, editor.selection).flatMap((layer) =>
+    chosenNotes({ ...editor, layer }),
+  )
+const whyNoNote = (editor: EditorState) => (onStaff(editor) ? 'reason.chooseNote' : 'reason.staff')
+const shifts = (editor: EditorState) =>
+  when(
+    editor.mark !== null || chosenOnStaves(editor).some((n) => voiceOf(n) === editor.voice),
+    whyNoNote(editor),
+  )
+const steps = (editor: EditorState) =>
+  onStaff(editor) && editor.selection === null ? OPEN : shifts(editor)
+
+const NO_STAFF = { above: 'reason.noStaffAbove', below: 'reason.noStaffBelow' } as const
+
+const reachesStaff =
+  (side: Crossing, moved: (editor: EditorState, layer: NoteLayer) => Draft) =>
+  (editor: EditorState) =>
+    editor.layer !== 'chords' && spelt(editor)
+      ? when(moved(editor, editor.layer) !== editor.draft, NO_STAFF[side])
+      : when(false, whyNoNote(editor))
+const crosses = (side: Crossing) =>
+  reachesStaff(side, (editor, layer) => crossNotes(editor.draft, layer, spellSpan(editor), side))
+const movesToStaff = (side: Crossing) =>
+  reachesStaff(side, (editor, layer) =>
+    movedToStaff(editor.draft, layer, chordSpan(editor), side === 'above' ? -1 : 1),
+  )
+const swapsStaves = (editor: EditorState) =>
+  when(
+    (editor.layer === 'rh' || editor.layer === 'lh') &&
+      swapHands(editor.draft, chosenBars(editor)) !== editor.draft,
+    'reason.noStaffNotes',
+  )
+const exchanges = (pair: VoicePair) => (editor: EditorState) =>
+  editor.layer === 'chords'
+    ? when(false, 'reason.staff')
+    : when(
+        exchangeVoices(editor.draft, editor.layer, chosenBars(editor), pair) !== editor.draft,
+        'reason.noVoicePair',
+      )
+const entersVoice = (to: NoteVoice) => (editor: EditorState) => {
+  const notes = chosenOnStaves(editor)
+  return when(
+    notes.some((n) => voiceOf(n) !== to),
+    notes.length === 0 ? whyNoNote(editor) : 'reason.inVoice',
+  )
+}
+
 const needsStaff = (editor: EditorState) => when(onStaff(editor), 'reason.staff')
 
 const key = (code: string, cap: string, more: Omit<CommandKeys, 'code' | 'cap'> = {}) => ({
@@ -480,12 +538,18 @@ const exchangeCommands = VOICE_PAIRS.map(([one, two]) =>
     { type: 'exchangeVoices', pair: [one, two] },
     {
       values: { one, two },
+      state: exchanges([one, two]),
     },
   ),
 )
 
 const moveToVoiceCommands = NOTE_VOICES.map((to: NoteVoice) =>
-  edit(`score/voice-${to}`, 'voice.moveTo', { type: 'changeVoice', to }, { values: { n: to } }),
+  edit(
+    `score/voice-${to}`,
+    'voice.moveTo',
+    { type: 'changeVoice', to },
+    { values: { n: to }, state: entersVoice(to) },
+  ),
 )
 
 const PASTES = [
@@ -1361,7 +1425,7 @@ export const COMMAND_LIST = [
     { type: 'cross', to: 'above' },
     {
       keys: key('KeyN', 'N', { piano: key('ArrowUp', '↑', { mod: true, shift: true }) }),
-      state: (editor) => when(editor.layer !== 'chords', 'reason.onStaff'),
+      state: crosses('above'),
     },
   ),
   edit(
@@ -1370,7 +1434,7 @@ export const COMMAND_LIST = [
     { type: 'cross', to: 'below' },
     {
       keys: key('KeyM', 'M', { piano: key('ArrowDown', '↓', { mod: true, shift: true }) }),
-      state: (editor) => when(editor.layer !== 'chords', 'reason.onStaff'),
+      state: crosses('below'),
     },
   ),
   page(
@@ -1499,7 +1563,14 @@ export const COMMAND_LIST = [
     edit(`score/only-${kind}`, `select.${kind}`, { type: 'marksOnly', kind }),
   ),
   ...LEFT_OUT_FILTERS.map((kind) =>
-    edit(`score/leave-out-${kind}`, `select.leaveOut.${kind}`, { type: 'leaveOut', kind }),
+    edit(
+      `score/leave-out-${kind}`,
+      `select.leaveOut.${kind}`,
+      { type: 'leaveOut', kind },
+      {
+        state: (editor) => when(editor.selection !== null, 'reason.chooseMusic'),
+      },
+    ),
   ),
   page('score/go-to', 'goToBar.title', { type: 'goTo' }, { keys: key('KeyG', 'G', { mod: true }) }),
   edit(
@@ -1568,6 +1639,7 @@ export const COMMAND_LIST = [
     {
       staffOnlyKeys: true,
       keys: key('ArrowUp', '↑', { alt: true, shift: true }),
+      state: shifts,
     },
   ),
   edit(
@@ -1577,6 +1649,7 @@ export const COMMAND_LIST = [
     {
       staffOnlyKeys: true,
       keys: key('ArrowDown', '↓', { alt: true, shift: true }),
+      state: shifts,
     },
   ),
   edit(
@@ -1586,6 +1659,7 @@ export const COMMAND_LIST = [
     {
       staffOnlyKeys: true,
       keys: key('ArrowUp', '↑', { mod: true, alt: true }),
+      state: shifts,
     },
   ),
   edit(
@@ -1595,6 +1669,7 @@ export const COMMAND_LIST = [
     {
       staffOnlyKeys: true,
       keys: key('ArrowDown', '↓', { mod: true, alt: true }),
+      state: shifts,
     },
   ),
   edit(
@@ -1604,6 +1679,7 @@ export const COMMAND_LIST = [
     {
       staffOnlyKeys: true,
       keys: key('ArrowUp', '↑', { alt: true }),
+      state: steps,
     },
   ),
   edit(
@@ -1613,6 +1689,7 @@ export const COMMAND_LIST = [
     {
       staffOnlyKeys: true,
       keys: key('ArrowDown', '↓', { alt: true }),
+      state: steps,
     },
   ),
   edit('score/into-key', 'intoKey', { type: 'intoKey' }),
@@ -1839,9 +1916,19 @@ export const COMMAND_LIST = [
   ),
   ...exchangeCommands,
   ...moveToVoiceCommands,
-  edit('score/swap-staves', 'voice.swapStaves', { type: 'swapHands' }),
-  edit('score/to-staff-above', 'voice.toStaffAbove', { type: 'moveToStaff', by: -1 }),
-  edit('score/to-staff-below', 'voice.toStaffBelow', { type: 'moveToStaff', by: 1 }),
+  edit('score/swap-staves', 'voice.swapStaves', { type: 'swapHands' }, { state: swapsStaves }),
+  edit(
+    'score/to-staff-above',
+    'voice.toStaffAbove',
+    { type: 'moveToStaff', by: -1 },
+    { state: movesToStaff('above') },
+  ),
+  edit(
+    'score/to-staff-below',
+    'voice.toStaffBelow',
+    { type: 'moveToStaff', by: 1 },
+    { state: movesToStaff('below') },
+  ),
   ...DIVISIONS.map((parts) =>
     edit(
       `score/divisi-${parts}`,

@@ -2,7 +2,7 @@ import type { PlacedNote } from '@piano/music/arrangement'
 import type { Draft, DraftSpan, NoteLayer } from '@/entities/piece'
 import { NOTE_VOICES, voiceOf, type NoteVoice, type Tick } from '@piano/music'
 import { carried, voiceTaken, spanIn, spansFollowing } from './moved-spans'
-import { doublesJoined, isAt, notesOf, withNotes } from './notes'
+import { changedHand, doublesJoined, isAt, notesOf, withNotes } from './notes'
 import { writtenIn } from './voices'
 import { noteRows } from './chord-note'
 import type { Stretch } from './rows'
@@ -51,7 +51,7 @@ function explodeVoices(draft: Draft, layer: NoteLayer, where: Stretch): Draft | 
     const kept = notesOf(next, staff).filter((n) =>
       place === 0 ? !isAt(where)(n) : n.startTick < from || n.startTick >= to,
     )
-    return withNotes(next, staff, [...kept, ...parts])
+    return withNotes(next, staff, [...kept, ...parts.map((n) => changedHand(n, layer, staff))])
   }, draft)
   const own = draft.spans.filter((span) => span.layer === layer && !span.ossia)
   const moves = own.map((span) =>
@@ -80,7 +80,7 @@ export function explodeNotes(draft: Draft, layer: NoteLayer, where: Stretch): Dr
     const kept = notesOf(next, staff).filter((n) =>
       place === 0 ? !isAt(where)(n) : n.startTick < from || n.startTick >= to,
     )
-    return withNotes(next, staff, [...kept, ...parts])
+    return withNotes(next, staff, [...kept, ...parts.map((n) => changedHand(n, layer, staff))])
   }, draft)
   const over = staves.slice(1, widest)
   const chosen = chords.flat()
@@ -98,8 +98,8 @@ export function implodeNotes(draft: Draft, layer: NoteLayer, where: Stretch): Dr
   const base = notesOf(draft, layer)
   const added: PlacedNote[] = []
   const written = new Map<PlacedNote, NoteVoice>()
-  const add = (note: PlacedNote, voice: NoteVoice) => {
-    added.push(writtenIn(note, voice))
+  const add = (note: PlacedNote, voice: NoteVoice, staff: NoteLayer) => {
+    added.push(writtenIn(changedHand(note, staff, layer), voice))
     written.set(note, voice)
   }
   const fits = (note: PlacedNote, voice: NoteVoice) =>
@@ -117,7 +117,7 @@ export function implodeNotes(draft: Draft, layer: NoteLayer, where: Stretch): Dr
     const voices = [1, ...(own === undefined ? [] : [own]), ...NOTE_VOICES] as const
     for (const note of notesOf(draft, staff).filter(isAt(where))) {
       const voice = voices.find((each) => fits(note, each)) ?? own
-      if (voice !== undefined) add(note, voice)
+      if (voice !== undefined) add(note, voice, staff)
     }
   })
   if (added.length === 0) return draft
@@ -166,7 +166,7 @@ export function movedToStaff(draft: Draft, layer: NoteLayer, where: Stretch, by:
         notes.filter((n) => !moving.includes(n)),
       ),
       target,
-      [...there, ...moving.map((n) => writtenIn(n, 1))],
+      [...there, ...moving.map(({ cross: _crossed, ...n }) => writtenIn(n, 1))],
     ),
     spans: spansFollowing(draft, {
       takes: (n) => moving.includes(n),

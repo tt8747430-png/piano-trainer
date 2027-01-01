@@ -6,11 +6,11 @@ import {
   ownChoice,
   byTime,
   playedNote,
-  writeDraft,
   type Draft,
   barsOf,
 } from '@/entities/piece'
 import type { Tick } from '@piano/music'
+import { withoutHands } from './chart-music'
 import { barsSpan } from './timeline'
 
 export const ACCOMPANY_SCOPES = ['bar', 'phrase', 'song'] as const
@@ -42,8 +42,7 @@ export function accompany(
   choice: AccompanimentChoice,
   patterns: Patterns,
 ): Draft {
-  const { hands: _written, ...music } = writeDraft(draft)
-  const piece: ChartPiece = { id: 'draft', kind: 'song', title: '', ...music }
+  const piece: ChartPiece = { id: 'draft', kind: 'song', title: '', ...withoutHands(draft) }
   const played = arrangePiece(piece, { ...ownChoice(piece), ...choice }, patterns)
   const inSpan = (start: Tick) => start >= from && start < to
   const hand = (id: 'rh' | 'lh', kept: readonly PlacedNote[]) =>

@@ -14,13 +14,14 @@ import { NOTE_VOICES, voiceField, voiceOf, type NoteVoice, type Tick } from '@pi
 import {
   endPlaceOf,
   placeOf,
+  restIn,
   restsFollowing,
   spanBetween,
   spansFollowing,
   type Move,
   type VoicePlace,
 } from './moved-spans'
-import { doublesJoined, notesOf, withNotes } from './notes'
+import { changedHand, doublesJoined, notesOf, withNotes } from './notes'
 import type { BarRange } from './bars'
 import { selectedStaves } from './chord-note'
 import { chosenNotes } from './chosen'
@@ -119,43 +120,48 @@ export function editedInVoice(
 ): EditorState {
   const { draft, layer, voice } = state
   if (layer === 'chords') return edit(state)
-  if (!isHandLayer(layer)) return editedInStaffVoice(state, layer, edit)
-  const kept = {
-    rh: draft.hands.rh.filter((n) => !inVoice(voice)(n)),
-    lh: draft.hands.lh.filter((n) => !inVoice(voice)(n)),
-  }
-  const others = (hand: HandId) => kept[hand]
-  if (voice === 1 && HAND_IDS.every((hand) => others(hand).length === 0)) return edit(state)
+  const layers: readonly NoteLayer[] = isHandLayer(layer) ? HAND_IDS : [layer]
+  const others = layers.map((each) => notesOf(draft, each).filter((n) => !inVoice(voice)(n)))
+  if (voice === 1 && others.every((notes) => notes.length === 0)) return edit(state)
   const everywhere = state.insert && state.insertScope !== 'voice' && INSERTING.has(action.type)
   const riding: DraftStaff[] = everywhere
-    ? HAND_IDS.map((hand) => ({ clef: 'treble', notes: others(hand), rides: true }))
+    ? others.map((notes) => ({ clef: 'treble', notes, rides: true }))
     : []
-  const alone: Draft = {
-    ...draft,
-    spans: spansExchanged(draft.spans, HAND_IDS, voice),
-    staves: [...draft.staves, ...riding],
-    hands: {
-      rh: draft.hands.rh.filter(inVoice(voice)).map((n) => writtenIn(n, 1)),
-      lh: draft.hands.lh.filter(inVoice(voice)).map((n) => writtenIn(n, 1)),
-    },
-  }
+  const exchanged = signsExchanged(draft, layers, voice)
+  const alone = layers.reduce<Draft>(
+    (next, each) =>
+      withNotes(
+        next,
+        each,
+        notesOf(draft, each)
+          .filter(inVoice(voice))
+          .map((n) => writtenIn(n, 1)),
+      ),
+    { ...draft, ...exchanged, staves: [...draft.staves, ...riding] },
+  )
   const next = edit({ ...state, draft: alone, selection: keptAsFirst(state.selection, voice) })
   const selection = keptAsFirst(next.selection, voice)
   if (next.draft === alone) return { ...next, draft, selection }
-  const othersAfter = (hand: HandId) =>
-    next.draft.staves[draft.staves.length + HAND_IDS.indexOf(hand)]?.notes ?? others(hand)
-  const rejoined = (hand: HandId) =>
-    next.draft.hands[hand] === alone.hands[hand] && othersAfter(hand) === others(hand)
-      ? draft.hands[hand]
-      : [...next.draft.hands[hand].map((n) => writtenIn(n, voice)), ...othersAfter(hand)].sort(
-          byTime,
-        )
-  const merged: Draft = {
-    ...next.draft,
-    spans: spansRejoined(draft, alone, next.draft, HAND_IDS, voice),
-    staves: next.draft.staves.slice(0, draft.staves.length),
-    hands: { rh: rejoined('rh'), lh: rejoined('lh') },
-  }
+  const signs = signsExchanged(next.draft, layers, voice)
+  const staves = next.draft.staves.slice(0, draft.staves.length)
+  const merged = layers.reduce<Draft>(
+    (joined, each, i) => {
+      const own = notesOf(next.draft, each)
+      const beside = next.draft.staves[draft.staves.length + i]?.notes ?? others[i] ?? []
+      const untouched = own === notesOf(alone, each) && beside === others[i]
+      return withNotes(
+        joined,
+        each,
+        untouched ? notesOf(draft, each) : [...own.map((n) => writtenIn(n, voice)), ...beside],
+      )
+    },
+    {
+      ...next.draft,
+      spans: next.draft.spans === alone.spans ? draft.spans : signs.spans,
+      rests: next.draft.rests === alone.rests ? draft.rests : signs.rests,
+      staves,
+    },
+  )
   const pushed = next.past !== state.past ? next.past.at(-1) : undefined
   const past = pushed
     ? [...next.past.slice(0, -1), { ...pushed, draft, selection: state.selection }]
@@ -163,60 +169,24 @@ export function editedInVoice(
   return { ...next, draft: merged, selection, past }
 }
 
-function spansExchanged(
-  spans: Draft['spans'],
+function signsExchanged(
+  { spans, rests }: Draft,
   layers: readonly NoteLayer[],
   voice: NoteVoice,
-): Draft['spans'] {
+): Pick<Draft, 'spans' | 'rests'> {
+  if (voice === 1) return { spans, rests }
   const exchanged = (place: VoicePlace): VoicePlace =>
     layers.includes(place.layer) && (place.voice === voice || place.voice === 1)
       ? { ...place, voice: place.voice === voice ? 1 : voice }
       : place
-  if (voice === 1) return spans
-  return spans.map((span) =>
-    span.ossia
-      ? span
-      : (spanBetween(span, exchanged(placeOf(span)), exchanged(endPlaceOf(span))) ?? span),
-  )
-}
-
-const spansRejoined = (
-  before: Draft,
-  alone: Draft,
-  after: Draft,
-  layers: readonly NoteLayer[],
-  voice: NoteVoice,
-): Draft['spans'] =>
-  after.spans === alone.spans ? before.spans : spansExchanged(after.spans, layers, voice)
-
-function editedInStaffVoice(
-  state: EditorState,
-  layer: NoteLayer,
-  edit: (state: EditorState) => EditorState,
-): EditorState {
-  const { draft, voice } = state
-  const notes = notesOf(draft, layer)
-  const others = notes.filter((n) => !inVoice(voice)(n))
-  if (voice === 1 && others.length === 0) return edit(state)
-  const alone = withNotes(
-    { ...draft, spans: spansExchanged(draft.spans, [layer], voice) },
-    layer,
-    notes.filter(inVoice(voice)).map((n) => writtenIn(n, 1)),
-  )
-  const next = edit({ ...state, draft: alone, selection: keptAsFirst(state.selection, voice) })
-  const selection = keptAsFirst(next.selection, voice)
-  if (next.draft === alone) return { ...next, draft, selection }
-  const after = notesOf(next.draft, layer)
-  const merged =
-    after === notesOf(alone, layer)
-      ? withNotes(next.draft, layer, notes)
-      : withNotes(next.draft, layer, [...after.map((n) => writtenIn(n, voice)), ...others])
-  const pushed = next.past !== state.past ? next.past.at(-1) : undefined
-  const past = pushed
-    ? [...next.past.slice(0, -1), { ...pushed, draft, selection: state.selection }]
-    : next.past
-  const spans = spansRejoined(draft, alone, next.draft, [layer], voice)
-  return { ...next, draft: { ...merged, spans }, selection, past }
+  return {
+    spans: spans.map((span) =>
+      span.ossia
+        ? span
+        : (spanBetween(span, exchanged(placeOf(span)), exchanged(endPlaceOf(span))) ?? span),
+    ),
+    rests: rests.map((rest) => restIn(rest, exchanged(placeOf(rest)))),
+  }
 }
 
 const inBars = (draft: Draft, range: BarRange) => {
@@ -296,16 +266,17 @@ export function changedVoice(state: EditorState, to: NoteVoice): EditorState {
 export function swapHands(draft: Draft, range: BarRange): Draft {
   const inBar = inBars(draft, range)
   const inside = (n: PlacedNote) => inBar(n.startTick)
-  const moved = (hand: HandId) => draft.hands[hand].filter(inside)
+  const moved = (hand: HandId, to: HandId) =>
+    draft.hands[hand].filter(inside).map((n) => changedHand(n, hand, to))
   const kept = (hand: HandId) => draft.hands[hand].filter((n) => !inside(n))
-  if (moved('rh').length === 0 && moved('lh').length === 0) return draft
-  const upper = withHand(draft, 'rh', [...kept('rh'), ...moved('lh')].sort(byTime))
+  if (HAND_IDS.every((hand) => !draft.hands[hand].some(inside))) return draft
+  const upper = withHand(draft, 'rh', [...kept('rh'), ...moved('lh', 'rh')].sort(byTime))
   const to: Move['to'] = ({ layer, voice }) => ({
     layer: layer === 'rh' ? 'lh' : layer === 'lh' ? 'rh' : layer,
     voice,
   })
   return {
-    ...withHand(upper, 'lh', [...kept('lh'), ...moved('rh')].sort(byTime)),
+    ...withHand(upper, 'lh', [...kept('lh'), ...moved('rh', 'lh')].sort(byTime)),
     spans: spansFollowing(draft, { takes: inside, to }),
     rests: restsFollowing(draft, inBar, to),
   }

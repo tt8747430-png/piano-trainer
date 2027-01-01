@@ -21,6 +21,7 @@ import {
   type Key,
   type Letter,
   type Midi,
+  type NoteMarks,
   type NoteVoice,
   type QuarterAccidental,
   type Microtone,
@@ -31,6 +32,9 @@ import {
   type Courtesy,
   type Crossing,
   beatMarks,
+  DYNAMIC_MARKS,
+  NOTE_VOICES,
+  voiceField,
   fingeringText,
   withoutFingerMarks,
   type WrittenFinger,
@@ -45,6 +49,7 @@ import {
   withEveryStaff,
   type Draft,
   type DraftBar,
+  type DraftRest,
   type NoteLayer,
   barAt,
   barsOf,
@@ -55,6 +60,7 @@ import {
 } from '@/entities/piece'
 import { isSingleStaff, staffPlace } from '@piano/music/notation'
 import { canLengthenBar, fitsBarLength, insertBar, lengthenBar, removeTime } from './bars'
+import { lastTimedTick, timeMovedInBars } from './bar-times'
 import { roomBefore } from './insert-stop'
 import { closedOver, pushedFrom, timeMoved, withSpans } from './spans'
 import { ratiosCarried, remarked, withNoteMark } from './note-marks'
@@ -153,37 +159,6 @@ export function reaching(draft: Draft, at: Tick): Draft {
 const shifted = (notes: readonly PlacedNote[], from: Tick, by: Tick): PlacedNote[] =>
   notes.map((n) => (n.startTick >= from ? { ...n, startTick: n.startTick + by } : n))
 
-function chordsMoved(draft: Draft, move: (tick: Tick) => Tick | null): Draft {
-  const moved = barsOf(draft).flatMap(({ start, bar }) =>
-    bar.chords.flatMap((placed) => {
-      const tick = move(start + placed.at)
-      return tick === null ? [] : [{ placed, tick }]
-    }),
-  )
-  let start = 0
-  return {
-    ...draft,
-    sections: draft.sections.map((section) => ({
-      ...section,
-      systems: section.systems.map((system) =>
-        system.map((bar) => {
-          const from = start
-          start += bar.ticks
-          return {
-            ...bar,
-            chords: moved
-              .filter(({ tick }) => tick >= from && tick < start)
-              .map(({ placed, tick }) => ({ ...placed, at: tick - from })),
-          }
-        }),
-      ),
-    })),
-  }
-}
-
-const chordsShifted = (draft: Draft, at: Tick, ticks: Tick): Draft =>
-  chordsMoved(draft, (tick) => (tick >= at ? tick + ticks : tick))
-
 const closedTick =
   ({ from, to }: TickSpan) =>
   (tick: Tick): Tick | null =>
@@ -197,9 +172,6 @@ const pedalClosed = (draft: Draft, span: TickSpan): Draft['pedal'] =>
 
 const notesClosed = (notes: readonly PlacedNote[], span: TickSpan): PlacedNote[] =>
   shifted(clearedIn(notes, span, false), span.to, span.from - span.to)
-
-const chordTicks = (draft: Draft): Tick[] =>
-  barsOf(draft).flatMap(({ start, bar }) => bar.chords.map((placed) => start + placed.at))
 
 function makeRoomForPlayer(draft: Draft, at: Tick, ticks: Tick): Draft {
   const pushed = [
@@ -233,25 +205,27 @@ const playerLayers =
     isHandLayer(layer) || draft.staves[staffPlace(layer)]?.rides === true
 
 function makeRoomEverywhere(draft: Draft, at: Tick, ticks: Tick): Draft {
+  const timed = lastTimedTick(draft, at)
   const pushed = [
     ...everyNote(draft)
       .filter((n) => n.startTick >= at)
       .map((n) => n.startTick + n.durationTicks),
-    ...chordTicks(draft)
-      .filter((tick) => tick >= at)
-      .map((tick) => tick + 1),
+    ...(timed === null ? [] : [timed + 1]),
     ...draft.pedal.filter((event) => event.tick >= at).map((event) => event.tick + 1),
   ]
   const end = Math.max(0, ...pushed) + ticks
   const grown = pushed.length > 0 && end > totalTicks(draft) ? reaching(draft, end - 1) : draft
+  const later = pushedFrom(at, ticks)
   return timeMoved(
     {
-      ...withEveryStaff(chordsShifted(grown, at, ticks), (notes) => shifted(notes, at, ticks)),
+      ...withEveryStaff(timeMovedInBars(grown, { chords: later, marks: later }), (notes) =>
+        shifted(notes, at, ticks),
+      ),
       pedal: grown.pedal.map((event) =>
         event.tick >= at ? { ...event, tick: event.tick + ticks } : event,
       ),
     },
-    pushedFrom(at, ticks),
+    later,
   )
 }
 
@@ -349,8 +323,9 @@ export function closeGap(
   if (scope === 'global')
     return timeMoved(
       {
-        ...withEveryStaff(chordsMoved(draft, closedTick(span)), (notes) =>
-          notesClosed(notes, span),
+        ...withEveryStaff(
+          timeMovedInBars(draft, { chords: closedTick(span), marks: closing }),
+          (notes) => notesClosed(notes, span),
         ),
         pedal: pedalClosed(draft, span),
       },
@@ -392,24 +367,84 @@ export const clearedIn = (
       : [n]
   })
 
-export const clearUnder = (draft: Draft, layer: NoteLayer, at: Tick, to: Tick): PlacedNote[] =>
+const clearUnder = (draft: Draft, layer: NoteLayer, at: Tick, to: Tick): PlacedNote[] =>
   clearedIn(notesOf(draft, layer), { from: at, to }, !isHandLayer(layer))
 
-function cleared(draft: Draft, layer: NoteLayer, at: Tick, end: Tick) {
-  const restHere = (rest: Draft['rests'][number]) => rest.layer === layer && rest.startTick === at
-  const marks = beatMarks(
-    [
-      ...notesOf(draft, layer).filter((n) => n.startTick === at),
-      ...draft.rests.filter(restHere),
-    ].map((each) => each.marks),
+function withBeatMarks(n: PlacedNote, kept: NoteMarks, own: NoteMarks | undefined): PlacedNote {
+  const skipped = new Set<string>([
+    ...Object.keys(own ?? {}),
+    ...(own?.dynamic === undefined ? [] : DYNAMIC_MARKS),
+  ])
+  const added = Object.entries(kept).filter(([kind]) => !skipped.has(kind))
+  return added.length === 0 ? n : { ...n, marks: { ...n.marks, ...Object.fromEntries(added) } }
+}
+
+interface Beats {
+  readonly written: readonly PlacedNote[]
+  readonly rests: readonly DraftRest[]
+}
+
+function beatsKept(
+  draft: Draft,
+  layer: NoteLayer,
+  { from, to }: TickSpan,
+  under: readonly PlacedNote[],
+  beats: Beats,
+  voice: NoteVoice,
+): Beats {
+  const own = (each: PlacedNote | DraftRest) =>
+    voiceOf(each) === voice && each.startTick >= from && each.startTick < to
+  const ownRests = beats.rests.filter((rest) => rest.layer === layer && own(rest))
+  const signs = [...under, ...ownRests]
+  const starts = new Set([...signs, ...beats.written].map((each) => each.startTick))
+  return [...new Set(signs.map((each) => each.startTick))].reduce<Beats>((kept, tick) => {
+    const marks = beatMarks(
+      signs.filter((each) => each.startTick === tick).map((each) => each.marks),
+    )
+    const rests = kept.rests.filter((rest) => !ownRests.includes(rest) || rest.startTick !== tick)
+    if (!marks) return { ...kept, rests }
+    const struck = kept.written.filter((n) => n.startTick === tick)
+    const [first] = struck
+    if (first) {
+      const marked = withBeatMarks(first, marks, beatMarks(struck.map((n) => n.marks)))
+      return { written: kept.written.map((n) => (n === first ? marked : n)), rests }
+    }
+    const bar = barAt(draft, tick)
+    const later = [...starts].filter((start) => start > tick)
+    const until = Math.min(to, bar.start + bar.bar.ticks, ...later)
+    const rest = { layer, startTick: tick, durationTicks: until - tick, marks }
+    return { ...kept, rests: [...rests, { ...rest, ...voiceField(voice) }] }
+  }, beats)
+}
+
+export function writtenOver(
+  draft: Draft,
+  layer: NoteLayer,
+  span: TickSpan,
+  written: readonly PlacedNote[],
+  voice?: NoteVoice,
+): Draft {
+  const inVoice = (each: NoteVoice) => (n: PlacedNote) => voiceOf(n) === each
+  const taken = (n: PlacedNote) => voice === undefined || voiceOf(n) === voice
+  const notes = notesOf(draft, layer)
+  const under = notes.filter((n) => taken(n) && n.startTick >= span.from && n.startTick < span.to)
+  const voices = NOTE_VOICES.filter((each) => [...under, ...written].some(inVoice(each)))
+  const kept = (voices.length > 0 ? voices : [voice ?? 1]).reduce<Beats>(
+    (beats, each) => {
+      const others = beats.written.filter((n) => !inVoice(each)(n))
+      const own = { written: beats.written.filter(inVoice(each)), rests: beats.rests }
+      const next = beatsKept(draft, layer, span, under.filter(inVoice(each)), own, each)
+      return { written: [...others, ...next.written], rests: next.rests }
+    },
+    { written, rests: draft.rests },
   )
-  const without = withNotes(draft, layer, clearUnder(draft, layer, at, end))
-  return {
-    draft: draft.rests.some(restHere)
-      ? { ...without, rests: without.rests.filter((rest) => !restHere(rest)) }
-      : without,
-    marks,
-  }
+  const next = withNotes(draft, layer, [
+    ...notes.filter((n) => !taken(n)),
+    ...clearedIn(notes.filter(taken), span, !isHandLayer(layer)),
+    ...kept.written,
+  ])
+  const same = kept.rests.every((rest, i) => rest === draft.rests[i])
+  return same && kept.rests.length === draft.rests.length ? next : { ...next, rests: kept.rests }
 }
 
 export function writeNotes(
@@ -423,15 +458,13 @@ export function writeNotes(
   const end = Math.min(at + ticks, totalTicks(grown))
   const played = [...new Set(keys)]
   const lyrics = notesAt(grown, layer, at).find((n) => n.lyrics)?.lyrics
-  const { draft: room, marks } = cleared(grown, layer, at, end)
   const written: PlacedNote[] = played.map((key, place) => ({
     ...spelledIn(grown, key, at),
     startTick: at,
     durationTicks: end - at,
-    ...(marks && place === 0 ? { marks } : {}),
     ...(lyrics && place === 0 ? { lyrics } : {}),
   }))
-  return { draft: withNotes(room, layer, [...notesOf(room, layer), ...written]), end }
+  return { draft: writtenOver(grown, layer, { from: at, to: end }, written), end }
 }
 
 export const insertNotes = (
@@ -453,9 +486,7 @@ export const insertNotes = (
 export function writeRest(draft: Draft, layer: NoteLayer, at: Tick, ticks: Tick): Written {
   if (at >= totalTicks(draft)) return { draft, end: at }
   const end = Math.min(at + ticks, totalTicks(draft))
-  const { draft: room, marks } = cleared(draft, layer, at, end)
-  const rest = { layer, startTick: at, durationTicks: end - at }
-  return { draft: marks ? { ...room, rests: [...room.rests, { ...rest, marks }] } : room, end }
+  return { draft: writtenOver(draft, layer, { from: at, to: end }, []), end }
 }
 
 export const notesAt = (draft: Draft, layer: NoteLayer, at: Tick): PlacedNote[] =>
@@ -602,10 +633,12 @@ export function setDuration(draft: Draft, layer: NoteLayer, where: Where, ticks:
     const under = others.some((n) => n.startTick > at && n.startTick < end)
     if (!under && chord.every((n) => n.durationTicks === end - at)) continue
     const without = withNotes(next, layer, others)
-    next = withNotes(next, layer, [
-      ...clearUnder(without, layer, at, end),
-      ...chord.map((n) => ({ ...n, durationTicks: end - at })),
-    ])
+    next = writtenOver(
+      without,
+      layer,
+      { from: at, to: end },
+      chord.map((n) => ({ ...n, durationTicks: end - at })),
+    )
   }
   return next
 }
@@ -640,11 +673,17 @@ export function lengthenNotes(
   const last = spans.at(-1)
   if (!moved || !last) return { draft, end: last?.to ?? 0 }
   const kept = notes.filter((n) => !onsets.includes(n.startTick))
-  const cleared = spans.reduce(
-    (next, span) => withNotes(next, layer, clearUnder(next, layer, span.from, span.to)),
+  const written = spans.reduce(
+    (next, span) =>
+      writtenOver(
+        next,
+        layer,
+        span,
+        placed.filter((n) => n.startTick === span.from),
+      ),
     withNotes(draft, layer, kept),
   )
-  return { draft: withNotes(cleared, layer, [...notesOf(cleared, layer), ...placed]), end: last.to }
+  return { draft: written, end: last.to }
 }
 
 export const carriesAccidental = (notes: readonly PlacedNote[], accidental: Accidental): boolean =>
@@ -796,7 +835,12 @@ export const shiftNotes = (
     const moved = n.midi + semitones
     if (moved < PIANO.from || moved > PIANO.to) return null
     return steps === undefined
-      ? { ...n, ...spelledIn(draft, midi(moved), n.startTick) }
+      ? {
+          ...n,
+          ...(semitones % 12 === 0
+            ? { midi: midi(moved) }
+            : spelledIn(draft, midi(moved), n.startTick)),
+        }
       : { ...n, midi: midi(moved), spelled: movedByInterval(n.spelled, { steps, semitones }) }
   })
 
@@ -1148,6 +1192,14 @@ export function answerNotes(draft: Draft, layer: NoteLayer, where: Where, part: 
         : n,
     ),
   )
+}
+
+export function changedHand(n: PlacedNote, from: NoteLayer, to: NoteLayer): PlacedNote {
+  if (n.cross === undefined || from === to) return n
+  const { cross, ...home } = n
+  return isHandLayer(from) && isHandLayer(to)
+    ? { ...home, cross: cross === 'above' ? 'below' : 'above' }
+    : home
 }
 
 export function crossNotes(draft: Draft, layer: NoteLayer, where: Where, to: Crossing): Draft {

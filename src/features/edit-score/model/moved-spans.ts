@@ -78,6 +78,11 @@ export function spanIn(span: DraftSpan, { layer, voice }: VoicePlace): DraftSpan
   return { ...rest, layer, ...voiceField(voice) }
 }
 
+export function restIn(marked: DraftRest, { layer, voice }: VoicePlace): DraftRest {
+  const { voice: _was, ...rest } = marked
+  return { ...rest, layer, ...voiceField(voice) }
+}
+
 const standing = (draft: Draft, { layer, voice }: VoicePlace, tick: Tick): PlacedNote[] =>
   notesOf(draft, layer).filter((n) => voiceOf(n) === voice && n.startTick === tick)
 
@@ -109,7 +114,5 @@ export const restsFollowing = (
 ): DraftRest[] =>
   draft.rests.map((marked) => {
     if (!inside(marked.startTick)) return marked
-    const { voice: _was, ...rest } = marked
-    const { layer, voice } = to(placeOf(marked))
-    return { ...rest, layer, ...voiceField(voice) }
+    return restIn(marked, to(placeOf(marked)))
   })

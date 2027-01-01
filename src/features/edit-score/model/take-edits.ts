@@ -12,6 +12,7 @@ import {
 } from '@piano/music'
 import { isHandLayer, type Draft, type NoteLayer, barAt } from '@/entities/piece'
 import { clearedIn, notesOf, reaching, spelledIn, withNotes } from './notes'
+import { pedalIn, pedalPasted } from './pedal-in'
 import type { TickSpan } from './state'
 
 export type TakeInto = 'both' | NoteLayer
@@ -74,13 +75,17 @@ function writePedal(
   span: TickSpan,
   overdub: boolean,
 ): Draft {
-  const kept = overdub
-    ? draft.pedal
-    : draft.pedal.filter((event) => event.tick < span.from || event.tick >= span.to)
-  const played = pedal
-    .map((event) => ({ ...event, tick: span.from + event.tick }))
-    .filter((event) => event.tick < span.to)
-  return played.length > 0 ? { ...draft, pedal: pedalLine([...kept, ...played]) } : draft
+  const played = pedalIn(pedal, 0, span.to - span.from)
+  if (played.length === 0) return draft
+  return {
+    ...draft,
+    pedal: overdub
+      ? pedalLine([
+          ...draft.pedal,
+          ...played.map((event) => ({ ...event, tick: span.from + event.tick })),
+        ])
+      : pedalPasted(draft.pedal, played, span.from, span.to),
+  }
 }
 
 export function writeTake(

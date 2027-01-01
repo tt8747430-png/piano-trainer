@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { TICKS_PER_BEAT } from '@piano/music'
 import { readDraft, type PieceMusic } from '@/entities/piece'
 import { EDITOR_LETTERS, type KeyCombo } from '@/entities/settings'
 import enEditor from '@/shared/i18n/locales/en/editor.json'
@@ -13,11 +14,12 @@ import {
   commandFor,
   commandState,
   scopeOf,
+  type CommandId,
   type EditorKeys,
   type EditorText,
 } from './commands'
 import { undoSteps } from './history'
-import { LEFT_OUT_FILTERS, MARK_FILTERS, SELECT_FILTERS } from './state'
+import { LEFT_OUT_FILTERS, MARK_FILTERS, SELECT_FILTERS, type EditorAction } from './state'
 import { createEditorStore } from './store'
 import before from './testing/key-table-before.json'
 
@@ -27,6 +29,8 @@ const KEY_SETS: readonly (EditorKeys & { readonly name: keyof typeof before })[]
   { letters: 'piano', mac: true, name: 'piano-mac' },
   { letters: 'piano', mac: false, name: 'piano-other' },
 ]
+
+const BAR = 4 * TICKS_PER_BEAT
 
 const said = ({ code, mod, alt, shift }: KeyCombo) =>
   [mod ? 'mod' : '', alt ? 'alt' : '', shift ? 'shift' : '', code].filter(Boolean).join('+')
@@ -194,5 +198,51 @@ describe('the selection filters', () => {
     store.dispatch({ type: 'place', tick: 0, layer: 'rh' })
     const page = { recording: false, lasso: false }
     expect(commandState('score/clip-pasteVoice2', store.getState(), page).reason).toBe('clip.empty')
+  })
+})
+
+describe('a command that can’t run is off and says why', () => {
+  const at = (layer: 'rh' | 'lh' | 'chords', tick = 0): EditorAction => ({
+    type: 'place',
+    tick,
+    layer,
+  })
+  const ALL: EditorAction = { type: 'selectAll' }
+
+  it.each<[CommandId, readonly EditorAction[], EditorText | null]>([
+    ['score/to-staff-above', [at('rh')], 'reason.noStaffAbove'],
+    ['score/to-staff-above', [at('lh')], null],
+    ['score/to-staff-below', [at('lh')], 'reason.noStaffBelow'],
+    ['score/to-staff-below', [at('chords')], 'reason.staff'],
+    ['score/cross-up', [at('rh')], 'reason.noStaffAbove'],
+    ['score/cross-down', [at('rh')], null],
+    ['score/cross-up', [at('rh'), { type: 'cross', to: 'below' }], null],
+    ['score/swap-staves', [at('chords')], 'reason.noStaffNotes'],
+    ['score/swap-staves', [at('rh')], null],
+    ['score/octave-up', [at('chords')], 'reason.staff'],
+    ['score/octave-up', [at('rh')], null],
+    ['score/semitone-down', [at('lh', BAR)], 'reason.chooseNote'],
+    ['score/step-up', [at('chords')], 'reason.staff'],
+    ['score/step-up', [at('lh', BAR)], null],
+    ['score/voice-1', [at('rh')], 'reason.inVoice'],
+    ['score/voice-2', [at('rh')], null],
+    ['score/voice-2', [at('lh', BAR)], 'reason.chooseNote'],
+    ['score/exchange-voices-1-2', [at('rh')], null],
+    ['score/exchange-voices-2-3', [at('rh')], 'reason.noVoicePair'],
+    ['score/leave-out-slurs', [at('rh')], 'reason.chooseMusic'],
+    ['score/leave-out-slurs', [ALL], null],
+  ])('%s after %j: %s', (id, actions, reason) => {
+    const store = createEditorStore(
+      readDraft({ ...MUSIC, hands: { rh: 'E5/2 D5/2 | C5/4', lh: 'C3/4 | r/4' } }),
+      () => undefined,
+    )
+    for (const action of actions) store.dispatch(action)
+    const state = commandState(id, store.getState(), { recording: false, lasso: false })
+    expect(state.enabled ? null : state.reason).toBe(reason)
+    if (state.reason)
+      expect([wordIn(en, state.reason), wordIn(ru, state.reason)]).toEqual([
+        expect.any(String),
+        expect.any(String),
+      ])
   })
 })

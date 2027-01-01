@@ -10,25 +10,15 @@ import {
   type Tick,
 } from '@piano/music'
 import { barAt, barKey, barsOf, keyText, type Draft, type DraftBar } from '@/entities/piece'
+import { withEveryBar } from './bar-times'
 import { noteRows } from './chord-note'
-import { notesOf } from './notes'
+import { notesOf, withBar } from './notes'
 
 const withoutKeyChange = ({ keyChange: _was, ...bar }: DraftBar): DraftBar => bar
 
 const withoutTempoChanges = ({ tempoChanges: _was, ...bar }: DraftBar): DraftBar => bar
 
 const withoutMidBarlines = ({ midBarlines: _was, ...bar }: DraftBar): DraftBar => bar
-
-function withBar(draft: Draft, change: (bar: DraftBar, index: number) => DraftBar): Draft {
-  let at = 0
-  return {
-    ...draft,
-    sections: draft.sections.map((section) => ({
-      ...section,
-      systems: section.systems.map((system) => system.map((bar) => change(bar, at++))),
-    })),
-  }
-}
 
 export function setBarKey(draft: Draft, index: number, key: Key): Draft {
   const placed = barsOf(draft)
@@ -37,7 +27,7 @@ export function setBarKey(draft: Draft, index: number, key: Key): Draft {
   if (keyText(barKey(draft, index)) === now) return draft
   const before = index === 0 ? now : keyText(barKey(draft, index - 1))
   const next = placed.find(({ bar, index: at }) => at > index && bar.keyChange)
-  return withBar(index === 0 ? { ...draft, key } : draft, (bar, at) => {
+  return withEveryBar(index === 0 ? { ...draft, key } : draft, (bar, at) => {
     if (at === index) return now === before ? withoutKeyChange(bar) : { ...bar, keyChange: key }
     if (at === next?.index && bar.keyChange && keyText(bar.keyChange) === now)
       return withoutKeyChange(bar)
@@ -67,8 +57,7 @@ export function toggleMidBarline(
   if (turnsOn && midBarlineRefused(draft, tick)) return draft
   const { index, start } = barAt(draft, tick)
   const at = tick - start
-  return withBar(draft, (bar, here) => {
-    if (here !== index) return bar
+  return withBar(draft, index, (bar) => {
     const kept = (bar.midBarlines ?? []).filter((line) => line.at !== at)
     const midBarlines = (turnsOn ? [...kept, { at, barline }] : kept).toSorted(
       (a, b) => a.at - b.at,
@@ -99,8 +88,7 @@ function withTempoAt(
   const { index, start } = barAt(draft, tick)
   const at = tick - start
   if (tick <= 0) return draft
-  return withBar(draft, (bar, here) => {
-    if (here !== index) return bar
+  return withBar(draft, index, (bar) => {
     const was = bar.tempoChanges?.find((each) => tempoChangeTick(each) === at)
     const next = change(was, at)
     const kept = (bar.tempoChanges ?? []).filter((each) => tempoChangeTick(each) !== at)

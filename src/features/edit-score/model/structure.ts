@@ -71,7 +71,11 @@ function spliceNotes(
             .map((rest) => ({ ...rest, startTick: at }))
         : []
     if (end <= at) return [n]
-    return left > 0 && (removed > 0 || held === 'stretched')
+    if (left > 0 && removed === 0 && held === 'cut')
+      return cutNote(n, at).map((part, i) =>
+        i === 0 ? part : { ...part, startTick: part.startTick + inserted },
+      )
+    return left > 0
       ? [{ ...n, durationTicks: n.durationTicks + inserted - removed }]
       : [{ ...n, durationTicks: at - n.startTick }]
   })

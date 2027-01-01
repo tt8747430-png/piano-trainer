@@ -221,10 +221,9 @@ import {
   toggleMicrotone,
   toggleNaturalSign,
   writeRest,
-  clearUnder,
-  withNotes,
   type Where,
   notesOf,
+  writtenOver,
 } from './notes'
 import { flagTempoAt, setBarKey, setTempoAt, tempoChangeAt, toggleMidBarline } from './bar-changes'
 import { accidentalsSimplified } from './simplest-accidentals'
@@ -313,10 +312,11 @@ function valueChosen(state: EditorState, value: ChosenValue, joins = false): Edi
   const group = value.tuplet && onsets.size === 1 ? ticks * value.tuplet.num : 0
   const filled =
     onset !== undefined && group > ticks
-      ? withNotes(
+      ? writtenOver(
           set,
           state.layer,
-          clearUnder(set, state.layer, onset + ticks, Math.min(onset + group, totalTicks(set))),
+          { from: onset + ticks, to: Math.min(onset + group, totalTicks(set)) },
+          [],
         )
       : set
   return commit(state, filled, { value, struck: null, selection: state.selection }, joins)

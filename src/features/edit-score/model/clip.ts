@@ -1,7 +1,6 @@
 import type { PlacedNote } from '@piano/music/arrangement'
 import {
   type HandId,
-  isHandLayer,
   type DraftBar,
   type Draft,
   type Layer,
@@ -9,9 +8,6 @@ import {
   totalTicks,
 } from '@/entities/piece'
 import {
-  ofPedal,
-  pedalLine,
-  SIDE_PEDALS,
   spanAt,
   voiceField,
   voiceOf,
@@ -23,8 +19,16 @@ import {
   DYNAMIC_MARKS,
   WORD_MARKS,
 } from '@piano/music'
-import { clearUnder, insertionAt, makeRoom, notesOf, reaching, spelledIn, withNotes } from './notes'
-import { pedalIn, pedalOutside, sideOf } from './pedal-in'
+import {
+  changedHand,
+  insertionAt,
+  makeRoom,
+  notesOf,
+  reaching,
+  withNotes,
+  writtenOver,
+} from './notes'
+import { pedalIn, pedalOutside, pedalPasted } from './pedal-in'
 import type { InsertReach, MarkFilter, TickSpan } from './state'
 import { spansOn, withSpans } from './spans'
 import { endPlaceOf, spanBetween } from './moved-spans'
@@ -171,42 +175,8 @@ function withClipPedal(draft: Draft, layer: NoteLayer, at: Tick, clip: NotesClip
   return { ...draft, pedal: pedalPasted(draft.pedal, clip.pedal, at, at + clip.ticks) }
 }
 
-function pedalPasted(
-  events: readonly PedalEvent[],
-  pasted: readonly PedalEvent[],
-  at: Tick,
-  end: Tick,
-): PedalEvent[] {
-  const lines = [undefined, ...SIDE_PEDALS].flatMap((pedal) =>
-    onePedalPasted(ofPedal(events, pedal), ofPedal(pasted, pedal), at, end),
-  )
-  return pedalLine(lines)
-}
-
-function onePedalPasted(
-  events: readonly PedalEvent[],
-  pasted: readonly PedalEvent[],
-  at: Tick,
-  end: Tick,
-): PedalEvent[] {
-  const before = events.filter(({ tick }) => tick < at)
-  const after = events.filter(({ tick }) => tick >= end)
-  const last = before.at(-1)
-  const held = last !== undefined && last.kind !== 'up'
-  if (held && last.pedal) return [...events]
-  const lifted = events.some(({ tick, kind }) => tick >= at && tick < end && kind === 'up')
-  const pressed = lifted ? after : after.slice(held && after[0]?.kind === 'up' ? 1 : 0)
-  return [
-    ...before,
-    ...(held ? [{ ...sideOf(last), tick: at, kind: 'up' as const }] : []),
-    ...pasted.map((event) => ({ ...event, tick: event.tick + at })),
-    ...pressed,
-  ]
-}
-
-function fitTo({ notes }: NotesClip, layer: NoteLayer): PlacedNote[] {
-  return isHandLayer(layer) ? [...notes] : notes.map(({ cross: _cross, ...n }) => n)
-}
+const fitTo = ({ notes, layer: from }: NotesClip, layer: NoteLayer): PlacedNote[] =>
+  notes.map((n) => changedHand(n, from, layer))
 
 const staffWithin = ({ notes, spans, pedal }: StaffClip, room: Tick): StaffClip => ({
   notes: notes.flatMap((n) =>
@@ -244,8 +214,7 @@ export function pasteNotes(
   const last = Math.max(end, ...placed.map((n) => n.startTick + n.durationTicks))
   const roomy = insert ? makeRoom(draft, layer, at, copied.ticks, reach) : draft
   const grown = last > totalTicks(roomy) ? reaching(roomy, last - 1) : roomy
-  const written = placed.map((n) => ({ ...n, ...spelledIn(grown, n.midi, n.startTick) }))
-  const notes = withNotes(grown, layer, [...clearUnder(grown, layer, at, end), ...written])
+  const notes = writtenOver(grown, layer, { from: at, to: end }, placed)
   return { draft: withClipPedal(withClipSpans(notes, layer, at, clip), layer, at, clip), end }
 }
 
@@ -262,9 +231,8 @@ export function pasteAsOssia(
   }))
   const last = Math.max(end, ...placed.map((n) => n.startTick + n.durationTicks))
   const grown = last > totalTicks(draft) ? reaching(draft, last - 1) : draft
-  const written = placed.map((n) => ({ ...n, ...spelledIn(grown, n.midi, n.startTick) }))
   const kept = (grown.ossia?.[hand] ?? []).filter((n) => n.startTick < at || n.startTick >= end)
-  const drawn = withOssia(grown, hand, [...kept, ...written])
+  const drawn = withOssia(grown, hand, [...kept, ...placed])
   return { draft: withClipSpans(drawn, hand, at, clip, { ossia: true }), end }
 }
 
@@ -276,18 +244,14 @@ export function pasteIntoVoice(
   voice: NoteVoice,
 ): { readonly draft: Draft; readonly end: Tick } {
   const end = at + clip.ticks
-  const placed = clip.notes.map(({ voice: _voice, ...n }) => ({
+  const placed = fitTo(clip, layer).map(({ voice: _voice, ...n }) => ({
     ...n,
     startTick: n.startTick + at,
     ...voiceField(voice),
   }))
   const last = Math.max(end, ...placed.map((n) => n.startTick + n.durationTicks))
   const grown = last > totalTicks(draft) ? reaching(draft, last - 1) : draft
-  const written = placed.map((n) => ({ ...n, ...spelledIn(grown, n.midi, n.startTick) }))
-  const kept = notesOf(grown, layer).filter(
-    (n) => voiceOf(n) !== voice || n.startTick < at || n.startTick >= end,
-  )
-  const voiced = withNotes(grown, layer, [...kept, ...written])
+  const voiced = writtenOver(grown, layer, { from: at, to: end }, placed, voice)
   return { draft: withClipSpans(voiced, layer, at, clip, { voice }), end }
 }
 

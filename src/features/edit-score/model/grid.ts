@@ -1,6 +1,6 @@
 import type { PlacedNote } from '@piano/music/arrangement'
 import { TICKS_PER_BEAT, voiceOf, type NoteVoice, type Tick } from '@piano/music'
-import { copyNotes, pasteNotes } from './clip'
+import { copyNotes, pasteNotes, withoutLines } from './clip'
 import { type Draft, type NoteLayer } from '@/entities/piece'
 import { doublesJoined, notesOf, withNotes } from './notes'
 import type { TickSpan } from './state'
@@ -41,7 +41,8 @@ export function movedByGrid(
   const kept = notesOf(draft, layer).filter(
     (n) => n.startTick < span.from || n.startTick >= span.to,
   )
-  return pasteNotes(withNotes(draft, layer, kept), layer, to, clip, false).draft
+  const lifted = withoutLines(withNotes(draft, layer, kept), layer, span.from, clip)
+  return pasteNotes(lifted, layer, to, clip, false).draft
 }
 
 export function requantized(draft: Draft, layer: NoteLayer, span: TickSpan, step: Tick): Draft {
