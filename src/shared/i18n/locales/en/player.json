@@ -767,6 +767,15 @@
     "about": "The bars you looped in this song, kept for next time.",
     "off": "Off"
   },
+  "handsInTurn": {
+    "label": "Each hand, then both",
+    "about": "Each hand, then both loops the bar: right hand first, then left, then both. Play it with no wrong note to go on.",
+    "now": {
+      "lh": "No wrong notes. Now the left hand.",
+      "both": "No wrong notes. Now both hands."
+    },
+    "again": "Right hand first."
+  },
   "growingLoop": {
     "label": "Growing loop",
     "about": "Every time you play the loop with no wrong note, it takes in one more bar. Bar before learns from the end back, Bar after from the start on.",

@@ -51,6 +51,7 @@ import type { Performance } from '@piano/music/arrangement'
 import type { SetupChange } from '@/widgets/player-setup'
 import { passReport, usePracticePlayer } from '@/widgets/player'
 import { grownLoop } from './growing-loop'
+import { FIRST_TURN, nextTurn } from './hands-in-turn'
 import { resolveChoice, searchPatch, type PlayerSearch } from './player-search'
 import type { WalkingPlayerOf } from './player-of'
 import { usePlayedLoops, type NamedLoop } from './use-played-loops'
@@ -201,19 +202,28 @@ export function usePlayer(
   }
   const loops = usePlayedLoops(key, performance, player, search.growth !== undefined)
   const harderLoop = () => {
+    const turn = search.turns ? nextTurn(state.hands) : null
+    if (turn && turn !== FIRST_TURN) {
+      player.setHands(turn)
+      say(t(`handsInTurn.now.${turn}`))
+      return
+    }
+    const said = (words: string) => say(turn ? `${words} ${t('handsInTurn.again')}` : words)
     const faster = search.speedTraining
       ? speedUp(player.tempo, player.ownTempo, speedStep)
       : undefined
     if (faster) {
       const next = Math.min(faster.until, player.tempo + faster.step)
       player.setTempo(next)
-      say(t('speedTraining.raised', { tempo: next }))
+      if (turn) player.setHands(turn)
+      said(t('speedTraining.raised', { tempo: next }))
     } else if (player.loop && search.growth) {
       const { first, last } = grownLoop(player.loop, search.growth, performance.bars.length)
       if (first === player.loop.first && last === player.loop.last) return
       player.setLoop({ first, last })
+      if (turn) player.setHands(turn)
       const numbers = printedBars(performance)
-      say(t('growingLoop.grown', { first: numbers[first], last: numbers[last] }))
+      said(t('growingLoop.grown', { first: numbers[first], last: numbers[last] }))
     }
   }
   const recordFinished = useEffectEvent(() => {

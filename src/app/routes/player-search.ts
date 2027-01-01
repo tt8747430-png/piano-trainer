@@ -138,6 +138,7 @@ export function readPlayerSearch(raw: Raw): PlayerSearch {
     bar: bar(raw),
     memory: isFromMemory(raw.memory) ? raw.memory : undefined,
     growth: isLoopGrowth(raw.growth) ? raw.growth : undefined,
+    turns: raw.turns === true ? true : undefined,
     through: raw.through === true ? true : undefined,
     staves: isStavesParam(raw.staves) ? raw.staves : undefined,
     panel:

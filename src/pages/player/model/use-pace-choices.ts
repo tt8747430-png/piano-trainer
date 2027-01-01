@@ -19,7 +19,7 @@ import {
 import { loopParam } from '@/features/playback'
 import { selectPlayback, useSettings } from '@/entities/settings'
 import { SWING_FEELS } from '@/shared/lib/schedule'
-import { HANDS } from '@piano/music'
+import { HANDS, type Hands } from '@piano/music'
 import type { PlaysOn } from './use-movements'
 import { FROM_MEMORY, type FromMemory } from './from-memory'
 import type { NamedLoop } from './use-played-loops'
@@ -35,6 +35,12 @@ export interface GrowthChoice {
   readonly onWay: (way: LoopGrowth | undefined) => void
 }
 
+export interface TurnsChoice {
+  readonly on: boolean
+  readonly start: () => void
+  readonly onHands: (hands: Hands) => void
+}
+
 export function usePaceChoices(
   player: PracticePlayer,
   view: PracticeView,
@@ -45,6 +51,7 @@ export function usePaceChoices(
     memory,
     loops,
     growth,
+    turns,
     atTheEnd,
   }: {
     myPart: PlayerBarChoice | null
@@ -53,6 +60,7 @@ export function usePaceChoices(
     memory: MemoryChoice | null
     loops: readonly NamedLoop[]
     growth: GrowthChoice | null
+    turns: TurnsChoice | null
     atTheEnd: PlaysOn | null
   },
 ): readonly PlayerBarChoice[] {
@@ -74,12 +82,25 @@ export function usePaceChoices(
     key: 'hands',
     icon: Hand,
     label: t('hands'),
-    options: HANDS.map((value) => ({
-      value,
-      label: t(`common:hands.${value}`),
-      chosen: view.hands === value,
-      pick: () => player.setHands(value),
-    })),
+    ...(turns ? { info: t('handsInTurn.about') } : {}),
+    options: [
+      ...HANDS.map((value) => ({
+        value,
+        label: t(`common:hands.${value}`),
+        chosen: !turns?.on && view.hands === value,
+        pick: () => (turns ? turns.onHands(value) : player.setHands(value)),
+      })),
+      ...(turns
+        ? [
+            {
+              value: 'in-turn',
+              label: t('handsInTurn.label'),
+              chosen: turns.on,
+              pick: turns.start,
+            },
+          ]
+        : []),
+    ],
   }
   const swing: PlayerBarChoice = {
     key: 'swing',

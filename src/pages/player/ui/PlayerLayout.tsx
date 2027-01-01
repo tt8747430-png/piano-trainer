@@ -53,7 +53,12 @@ import type { PlayerPanel } from '../model/player-search'
 import type { LayoutRef } from '@/entities/piece'
 import type { PrintedSong } from '../model/printed-song'
 import { hiddenBars } from '../model/from-memory'
-import { usePaceChoices, type GrowthChoice, type MemoryChoice } from '../model/use-pace-choices'
+import {
+  usePaceChoices,
+  type GrowthChoice,
+  type MemoryChoice,
+  type TurnsChoice,
+} from '../model/use-pace-choices'
 import type { NamedLoop } from '../model/use-played-loops'
 import { usePlayerPedals } from '../model/use-player-pedals'
 import type { PlaysOn } from '../model/use-movements'
@@ -84,6 +89,7 @@ export function PlayerLayout({
   memory,
   loops,
   growth,
+  turns,
   player,
   record,
   recording,
@@ -106,6 +112,7 @@ export function PlayerLayout({
   memory: MemoryChoice
   loops: readonly NamedLoop[]
   growth: GrowthChoice
+  turns: TurnsChoice
   player: PracticePlayer
   record: PlayerBarRecord
   recording: ComponentProps<typeof RecordingBar> | null
@@ -164,6 +171,7 @@ export function PlayerLayout({
     memory: shown === 'sheet' ? memory : null,
     loops,
     growth: view.mode === 'wait' ? growth : null,
+    turns: view.mode === 'wait' ? turns : null,
     atTheEnd: nextSong && view.mode === 'listen' ? through : null,
   })
   const { hidden } = memory
