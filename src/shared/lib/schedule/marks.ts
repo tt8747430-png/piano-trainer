@@ -186,24 +186,26 @@ export function markedSounds(
       ]
     return [...leans, ...ornamented(resolved, marks, timing)]
   }
-  const early = GRACE * (timing.fromGrace ?? 0)
+  const graces = marks.grace ?? []
+  const late = Math.max(0, GRACE * graces.length - main.at)
+  const early = GRACE * (timing.fromGrace ?? 0) - late
   const held: NoteSound = early
-    ? { ...main, at: Math.max(0, main.at - early), duration: main.duration + early }
+    ? { ...main, at: main.at - early, duration: Math.max(SHORTEST, main.duration + early) }
     : main
-  const grace = (marks.grace ?? [])
-    .map((g, i, all): NoteSound => ({
+  const grace = graces
+    .map((g, i): NoteSound => ({
       ...main,
       midi: g.midi,
-      at: Math.max(0, main.at - GRACE * (all.length - i)),
+      at: main.at + late - GRACE * (graces.length - i),
       duration: GRACE,
     }))
     .filter((_, i) => !timing.tiedGraces?.includes(i))
   const partner = timing.tremoloWith
   if (marks.twoNoteTremolo && partner)
-    return [...grace, ...twoNoteTremolo(main, partner, marks.twoNoteTremolo, timing)]
+    return [...grace, ...twoNoteTremolo(held, partner, marks.twoNoteTremolo, timing)]
   const glissTo = timing.glissTo
   if (marks.glissando && glissTo !== undefined && glissTo !== main.midi)
-    return [...grace, ...glissando(main, glissTo, timing)]
+    return [...grace, ...glissando(held, glissTo, timing)]
   return [...grace, ...ornamented(held, marks, timing)]
 }
 
@@ -349,6 +351,9 @@ export function loudness(
           : [],
       ),
     ].sort((a, b) => a.tick - b.tick)
+    const dynamics = new Map<Tick, NoteMarks>()
+    for (const { tick, marks, index } of order)
+      if (marks?.dynamic && (index !== undefined || !dynamics.has(tick))) dynamics.set(tick, marks)
     const waiting = hairpins
       .filter((span) => partOf(span) === part && (span.voice === undefined || span.voice === voice))
       .sort((a, b) => a.from - b.from)
@@ -375,7 +380,7 @@ export function loudness(
       return started
     }
     for (const [k, here] of order.entries()) {
-      const marks = here.marks
+      const marks = dynamics.get(here.tick)
       ramp = swell(here.tick, k) ?? ramp
       if (ramp && here.tick > ramp.start) {
         const done = here.tick >= ramp.end

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { C_MAJOR, midi, type BaroqueOrnament } from '@piano/music'
+import { C_MAJOR, midi, note, type BaroqueOrnament } from '@piano/music'
 import { fullPlayback, widenedLevel } from '@piano/music/arrangement'
 import { markedSounds } from './marks'
 import type { NoteSound } from './schedule'
@@ -63,4 +63,17 @@ describe('playback options, as Dorico’s', () => {
     expect(widenedLevel(0.5, fullPlayback({ dynamicRange: 150 }))).toBeCloseTo(0.25)
     expect(widenedLevel(1.5, fullPlayback(undefined))).toBeCloseTo(1.5)
   })
+})
+
+it('plays the grace notes before the very first note one after the other, then the note', () => {
+  const grace = [
+    { midi: midi(69), spelled: note('A') },
+    { midi: midi(71), spelled: note('B') },
+  ]
+  const [first, second, main] = markedSounds({ ...MAIN, at: 0 }, { grace }, TIMING)
+  expect([first?.midi, second?.midi, main?.midi]).toEqual([69, 71, 72])
+  expect(first?.at).toBe(0)
+  expect(second?.at).toBeGreaterThan(0)
+  expect(main?.at).toBeGreaterThan(second?.at ?? 0)
+  expect((main?.at ?? 0) + (main?.duration ?? 0)).toBeCloseTo(MAIN.duration)
 })

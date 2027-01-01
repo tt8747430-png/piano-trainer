@@ -84,4 +84,14 @@ describe('playback reads slurs and hairpins as spans', () => {
     expect(shared).toBeLessThan(own)
     expect(own).toBe(1)
   })
+
+  it.each(['pp', 'sfz'] as const)(
+    'plays %s on the whole chord, whichever note carries it',
+    (dynamic) => {
+      const levels = loudness([played(0), played(4), played(4, { dynamic }), played(4)])
+      expect(levels[1]).toBe(levels[2])
+      expect(levels[3]).toBe(levels[2])
+      expect(levels[2]).not.toBe(levels[0])
+    },
+  )
 })
