@@ -1,4 +1,4 @@
-import { useNavigate, useRouter } from '@tanstack/react-router'
+import { useRouter } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { placeIn, usePlaylistName, useLibraryLayout } from '@/entities/library'
 import {
@@ -28,7 +28,8 @@ import {
   pathTo,
   type SettingsWindowPage,
   type SettingsWindowState,
-  useForgetScreens,
+  up,
+  useLeaveDeleted,
 } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { Dialog, Group, Row, sayUndo } from '@piano/ui'
@@ -59,17 +60,18 @@ export function SongSettingsWindow({
   const newPlaylist = useNewPlaylist()
   const pieces = usePiecesStoreApi()
   const toPublish = () => onPage('publish')
-  const navigate = useNavigate()
   const duplicate = useDuplicateSong(piece, title)
   const acts = useLibraryActs()
-  const forget = useForgetScreens()
+  const leave = useLeaveDeleted()
   const trash = (id: PieceId) => {
-    forget(
-      pathTo('/songs/$pieceId', { pieceId: id }),
-      pathTo('/play/$pieceId', { pieceId: id }),
-      pathTo('/edit/$pieceId', { pieceId: id }),
-    )
-    void navigate({ to: '/songs', replace: true }).then(() => acts.trash([id]))
+    void leave(
+      [
+        pathTo('/songs/$pieceId', { pieceId: id }),
+        pathTo('/play/$pieceId', { pieceId: id }),
+        pathTo('/edit/$pieceId', { pieceId: id }),
+      ],
+      up({ to: '/songs' }),
+    ).then(() => acts.trash([id]))
   }
   const reset = (id: PieceId) => {
     const undo = resetVersion(pieces, id)

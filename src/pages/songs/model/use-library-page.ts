@@ -1,6 +1,7 @@
 import { useKeyName, useLocale } from '@piano/ui/lib'
-import { nameOrder, OPEN_SETTINGS, pathTo, useForgetScreens } from '@/shared/lib'
+import { nameOrder, OPEN_SETTINGS } from '@/shared/lib'
 import { useNavigate } from '@tanstack/react-router'
+import { useLeavePlaylist } from './use-leave-playlist'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -121,7 +122,7 @@ export function useLibraryPage(
   const permits = usePermissions()
   const collections = useCollections('songs')
   const navigate = useNavigate()
-  const forget = useForgetScreens()
+  const leavePlaylist = useLeavePlaylist()
   const newPlaylist = useNewPlaylist()
   const ownWindow = usePending()
   const [pending, setPending] = window ?? ownWindow
@@ -234,17 +235,6 @@ export function useLibraryPage(
     return entry ? entryTitles(entry, locale).primary : id
   }
 
-  const leave = () => {
-    if (playlist) forget(pathTo('/songs/playlists/$playlistId', { playlistId: playlist.id }))
-    void (playlist?.parent
-      ? navigate({
-          to: '/songs/playlists/$playlistId',
-          params: { playlistId: playlist.parent },
-          replace: true,
-        })
-      : navigate({ to: '/songs', replace: true }))
-  }
-
   return {
     layout,
     view,
@@ -259,8 +249,10 @@ export function useLibraryPage(
         (id) => void navigate({ to: '/songs/playlists/$playlistId', params: { playlistId: id } }),
       ),
     deletePlaylist: (each: ShelvedPlaylist) => {
-      if (each.id === playlist?.id) leave()
-      acts.deletePlaylists([each])
+      const remove = () => acts.deletePlaylists([each])
+      if (each.id === playlist?.id)
+        void leavePlaylist(each.id, playlist.parent ?? null).then(remove)
+      else remove()
     },
     editPlaylist: (id: CollectionId) =>
       void navigate({
@@ -365,7 +357,6 @@ export function useLibraryPage(
         exit()
       },
     },
-    leave,
   }
 }
 

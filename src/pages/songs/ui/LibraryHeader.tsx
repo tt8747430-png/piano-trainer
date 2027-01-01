@@ -139,7 +139,7 @@ export function LibraryHeader({
     label: t('playlist.up', { name: above ? nameOf(above) : t('title') }),
     onClick: up,
   }
-  const leave = () => leavePlaylist(playlist.id, above)
+  const leave = () => leavePlaylist(playlist.id, above?.id ?? null)
   const actions: (MenuAction | false)[] = [
     ...selecting,
     edit !== undefined && {

@@ -1,7 +1,7 @@
-import type { RegisteredRouter, RouteIds, ValidateNavigateOptions } from '@tanstack/react-router'
+import type { RegisteredRouter, RouteIds } from '@tanstack/react-router'
 import { exerciseOf, isExerciseId, shelfOf } from '@/entities/exercise'
 import { stepLink, stepOf } from '@/entities/step'
-import { isRecord, type Up } from '@/shared/lib'
+import { isRecord, up, type Up } from '@/shared/lib'
 import type { RouterContext } from './layout-routes'
 import { keyFromParam, keyScale, noteParam } from '@piano/music'
 import { readChordsSearch, readProgressionsSearch, readScalesSearch } from './explorer-search'
@@ -21,11 +21,6 @@ type ScreenRouteId = Exclude<
   RouteIds<RegisteredRouter['routeTree']>,
   '__root__' | '/shell' | '/full-screen'
 >
-
-function up<TOptions>(options: ValidateNavigateOptions<RegisteredRouter, TOptions>): Up
-function up(options: ValidateNavigateOptions): Up {
-  return options
-}
 
 const songs = () => import('./songs-screens')
 const place: Parent = () => null

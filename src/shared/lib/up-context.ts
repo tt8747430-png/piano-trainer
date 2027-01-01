@@ -1,6 +1,15 @@
-import type { RouterHistory, ValidateNavigateOptions } from '@tanstack/react-router'
+import type {
+  RegisteredRouter,
+  RouterHistory,
+  ValidateNavigateOptions,
+} from '@tanstack/react-router'
 
 export type Up = ValidateNavigateOptions
+
+export function up<TOptions>(options: ValidateNavigateOptions<RegisteredRouter, TOptions>): Up
+export function up(options: ValidateNavigateOptions): Up {
+  return options
+}
 
 export type FindUp = () => Up | null | Promise<Up | null>
 

@@ -1,7 +1,7 @@
 import { useLocale } from '@piano/ui/lib'
 import { chordRole, numeralsLine, numeralText } from '@piano/music'
 import { ChordFunctionTiles, ItemPicture } from '@piano/ui/music'
-import { Link, useNavigate } from '@tanstack/react-router'
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
   progressionNumerals,
@@ -17,7 +17,8 @@ import {
   pathTo,
   type SettingsWindowState,
   shareLink,
-  useForgetScreens,
+  up,
+  useLeaveDeleted,
 } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { Group, Row, say, StatusMessage, Dialog } from '@piano/ui'
@@ -77,8 +78,7 @@ function ProgressionEditorSettings({
   const { t } = useTranslation(['practice', 'learn', 'editor', 'common'])
   const locale = useLocale()
   const { account, ready } = useAccount()
-  const navigate = useNavigate()
-  const forget = useForgetScreens()
+  const leave = useLeaveDeleted()
   const written = draft.load.state === 'ready' ? draft.load.value : progression
   const title = localText(written.name, locale) || written.id
   const share = async () => {
@@ -92,8 +92,12 @@ function ProgressionEditorSettings({
     title,
     enabled: editsContent(account) && !shipsWithApp(progression.id),
     onDeleted: () => {
-      forget(progressionPath(progression), PLAYED_PROGRESSION)
-      void navigate({ to: '/practice/progressions', replace: true })
+      void leave(
+        [progressionPath(progression), PLAYED_PROGRESSION],
+        up({
+          to: '/practice/progressions',
+        }),
+      )
     },
   })
   return (

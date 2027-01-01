@@ -14,7 +14,7 @@ import { DraftHistoryRows, useContentRemoval, useCourseDraft } from '@/features/
 import { useRenameItem } from '@/features/manage-items'
 import { ResetStepsRow } from '@/features/progress'
 import { localText } from '@/shared/i18n'
-import { pathTo, type SettingsWindowOpen, shareLink } from '@/shared/lib'
+import { pathTo, type SettingsWindowOpen, shareLink, up, useLeaveDeleted } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { Choice, Group, Row, say, sayUndo, Dialog } from '@piano/ui'
 import { CoursePicture, useDeleteItems } from '@/widgets/collection'
@@ -30,6 +30,9 @@ export function CourseSettingsWindow({
   const locale = useLocale()
   const { account } = useAccount()
   const navigate = useNavigate()
+  const leave = useLeaveDeleted()
+  const leaveCourse = () =>
+    leave([pathTo('/courses/$courseId', { courseId })], up({ to: '/courses' }))
   const deleteItems = useDeleteItems()
   const renameItem = useRenameItem()
   const course = useCourse(courseId)
@@ -41,15 +44,16 @@ export function CourseSettingsWindow({
     id: courseId,
     title,
     enabled: edits && !isBundledCourse(courseId),
-    onDeleted: () => void navigate({ to: '/courses', replace: true }),
+    onDeleted: () => void leaveCourse(),
   })
   if (!course) return null
   const shelf = course.shelf === undefined ? undefined : courseShelf(course.shelf)
   const remove = editing
     ? () => {
-        void navigate({ to: '/courses', replace: true })
-        const deleted = deleteItems({ courses: [course.id] })
-        sayUndo(t('common:item.deleted', { title }), deleted?.undo)
+        void leaveCourse().then(() => {
+          const deleted = deleteItems({ courses: [course.id] })
+          sayUndo(t('common:item.deleted', { title }), deleted?.undo)
+        })
       }
     : edits && !isBundledCourse(course.id)
       ? removal

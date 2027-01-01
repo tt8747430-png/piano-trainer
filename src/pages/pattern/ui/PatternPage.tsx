@@ -41,7 +41,7 @@ import {
   Button,
 } from '@piano/ui'
 import { PatternBar } from '@/widgets/score-view'
-import { createVisitState, pathTo, useForgetScreens, useSettingsWindow } from '@/shared/lib'
+import { createVisitState, pathTo, up, useLeaveDeleted, useSettingsWindow } from '@/shared/lib'
 import { C_MAJOR, keyParam, keysAround } from '@piano/music'
 import { ProgressionPractice } from '@/widgets/progression'
 import { PatternPublishWindow } from './PatternPublishWindow'
@@ -52,17 +52,18 @@ function usePatternActions(pattern: BookPattern, name: string, onPublish: () => 
   const { t } = useTranslation(['practice', 'songs', 'editor', 'common'])
   const store = usePatternsStateApi()
   const navigate = useNavigate()
-  const forget = useForgetScreens()
+  const leave = useLeaveDeleted()
   const editing = usePatternEditing(pattern.id)
   const making = usePatternMaking()
   const hidden = usePatternsState(selectIsHidden(pattern.id))
   const remove = (removing: NonNullable<typeof editing>) => {
-    forget(pathTo('/practice/accompaniment/patterns/$patternId', { patternId: pattern.id }))
-    void navigate({
-      to: '/practice/accompaniment',
-      search: { place: 'personal' },
-      replace: true,
-    }).then(() => {
+    void leave(
+      [pathTo('/practice/accompaniment/patterns/$patternId', { patternId: pattern.id })],
+      up({
+        to: '/practice/accompaniment',
+        search: { place: 'personal' },
+      }),
+    ).then(() => {
       sayUndo(t('patterns.deleted', { name }), removing.remove(pattern.id))
     })
   }

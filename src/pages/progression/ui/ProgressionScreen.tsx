@@ -29,7 +29,7 @@ import {
 } from '@/entities/progression-library'
 import { usePracticeFavourites } from '@/features/manage-items'
 import { localText, useScaleName } from '@/shared/i18n'
-import { pathTo, useForgetScreens } from '@/shared/lib'
+import { pathTo, up, useLeaveDeleted } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import {
   ProgressionPractice,
@@ -81,7 +81,7 @@ export function ProgressionScreen({
   const { account } = useAccount()
   const favourites = usePracticeFavourites('progressions')
   const navigate = useNavigate()
-  const forget = useForgetScreens()
+  const leave = useLeaveDeleted()
   const [open, setOpen] = useState<Open>('none')
   const listed = shown.kind === 'progression' ? shown.progression : shown.named
   const editing = useProgressionEditing(listed?.id ?? '')
@@ -90,12 +90,13 @@ export function ProgressionScreen({
     ? `${localText(listed.character, locale)} · ${progressionStyleName(listed.style, locale)}`
     : undefined
   const remove = ({ id, style }: Progression, removing: ProgressionEditing) => {
-    forget(pathTo('/practice/progressions/$progressionId', { progressionId: id }))
-    void navigate({
-      to: '/practice/progressions',
-      search: { place: style },
-      replace: true,
-    }).then(() => {
+    void leave(
+      [pathTo('/practice/progressions/$progressionId', { progressionId: id })],
+      up({
+        to: '/practice/progressions',
+        search: { place: style },
+      }),
+    ).then(() => {
       sayUndo(t('progressions.personal.deleted', { name: title }), removing.remove(id))
     })
   }

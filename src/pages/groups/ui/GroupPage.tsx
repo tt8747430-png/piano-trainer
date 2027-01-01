@@ -1,6 +1,7 @@
 import { Trash2, LogOut } from 'lucide-react'
 import { ItemPicture } from '@piano/ui/music'
-import { useNavigate, useParams } from '@tanstack/react-router'
+import { useParams } from '@tanstack/react-router'
+import { pathTo, up, useLeaveDeleted } from '@/shared/lib'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { groupTile, useGroupsData } from '@/features/share'
@@ -80,7 +81,7 @@ function GroupView({
 }) {
   const { t } = useTranslation('songs')
   const port = useGroups()
-  const navigate = useNavigate()
+  const leave = useLeaveDeleted()
   const [editing, setEditing] = useState<string | null>(null)
   const [said, setSaid] = useState<string | null>(null)
   const [round, setRound] = useState(0)
@@ -113,7 +114,11 @@ function GroupView({
     })
     if (!yes) return
     const gone = await (way === 'delete' ? port.remove(group.id) : port.leave(group.id))
-    if (gone.ok) void navigate({ to: '/songs/groups', replace: true })
+    if (gone.ok)
+      void leave(
+        [pathTo('/songs/groups/$groupId', { groupId: group.id })],
+        up({ to: '/songs/groups' }),
+      )
     else after(false)
   }
   return (

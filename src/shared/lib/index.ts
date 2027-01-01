@@ -72,9 +72,9 @@ export {
   typingLetters,
 } from './typing-keys'
 export { keepSignInReturn, takeSignInReturn } from './sign-in-return'
-export { useForgetScreens } from './use-up'
+export { useLeaveDeleted } from './use-up'
 export { UpProvider } from './up-provider'
-export type { Up } from './up-context'
+export { up, type Up } from './up-context'
 export { useHiddenWhileReading } from './use-hidden-while-reading'
 export { hasFinePointer, hasTouch } from './pointers'
 export { useWakeLock } from './use-wake-lock'
