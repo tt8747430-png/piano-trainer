@@ -37,6 +37,43 @@ export interface MidiFile {
 export const isMidiFile = (bytes: Uint8Array): boolean =>
   bytes.length >= 4 && String.fromCharCode(...bytes.subarray(0, 4)) === 'MThd'
 
+const UTF_8 = new TextDecoder('utf-8', { fatal: true })
+const HIGH_LETTER = /[À-ÿ¨¸]/g
+const PLAIN_LETTER = /[a-z]/gi
+const HIGH_RUN = /[À-ÿ¨¸]{3}/
+
+const looksCyrillic = (western: string): boolean =>
+  HIGH_RUN.test(western) ||
+  (western.match(HIGH_LETTER)?.length ?? 0) > (western.match(PLAIN_LETTER)?.length ?? 0)
+
+function textOfBytes(bytes: Uint8Array): string {
+  try {
+    return UTF_8.decode(bytes)
+  } catch {
+    const western = new TextDecoder('windows-1252').decode(bytes)
+    return looksCyrillic(western) ? new TextDecoder('windows-1251').decode(bytes) : western
+  }
+}
+
+interface PedalTurn {
+  readonly tick: number
+  readonly down: boolean
+}
+
+function pressesOf(turns: readonly PedalTurn[], end: number): { down: number; up: number }[] {
+  const presses: { down: number; up: number }[] = []
+  let down: number | undefined
+  for (const tick of new Set(turns.map((turn) => turn.tick))) {
+    const turned = turns.filter((turn) => turn.tick === tick)
+    if (down !== undefined && turned.some((turn) => !turn.down)) {
+      presses.push({ down, up: tick })
+      down = undefined
+    }
+    if (turned.at(-1)?.down) down ??= tick
+  }
+  return down !== undefined && end > down ? [...presses, { down, up: end }] : presses
+}
+
 export function readMidiFile(bytes: Uint8Array): MidiFile {
   if (!isMidiFile(bytes)) throw new MidiFileError('The file does not start with an MThd header')
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
@@ -47,8 +84,9 @@ export function readMidiFile(bytes: Uint8Array): MidiFile {
   const division = view.getUint16(12)
   if (division & 0x8000)
     throw new MidiFileError(`The file counts time in SMPTE frames (${division})`)
-  const decoder = new TextDecoder()
-  const parts: MidiPart[] = []
+  const parts: Omit<MidiPart, 'pedals'>[] = []
+  const pedalTurns = new Map<number, PedalTurn[]>()
+  let fileEnd = 0
   const tempos: { tick: number; quarters: number }[] = []
   const times: { tick: number; count: number; unit: number }[] = []
   const keys: { tick: number; fifths: number; minor: boolean }[] = []
@@ -66,8 +104,6 @@ export function readMidiFile(bytes: Uint8Array): MidiFile {
     let name: string | undefined
     const held = new Map<string, { on: number; velocity: number }>()
     const notes = new Map<number, MidiNote[]>()
-    const pedals = new Map<number, { down: number; up: number }[]>()
-    const down = new Map<number, number>()
     const variable = () => {
       let value = 0
       for (let i = 0; i < 4 && p < end; i += 1) {
@@ -100,7 +136,7 @@ export function readMidiFile(bytes: Uint8Array): MidiFile {
         const data = bytes.subarray(p, p + size)
         p += size
         if (type === 0x2f) break
-        if (type === 0x03) name = plainText(decoder.decode(data)) || undefined
+        if (type === 0x03) name = plainText(textOfBytes(data)) || undefined
         if (type === 0x51 && size === 3) {
           const micros = ((data[0] ?? 0) << 16) | ((data[1] ?? 0) << 8) | (data[2] ?? 0)
           if (micros > 0) tempos.push({ tick, quarters: 60_000_000 / micros })
@@ -129,39 +165,39 @@ export function readMidiFile(bytes: Uint8Array): MidiFile {
         release(channel, first)
         held.set(`${channel} ${first}`, { on: tick, velocity: second })
       } else if (kind === 0x80 || kind === 0x90) release(channel, first)
-      else if (kind === 0xb0 && first === SUSTAIN) {
-        if (second >= PRESSED && !down.has(channel)) down.set(channel, tick)
-        else if (second < PRESSED && down.has(channel)) {
-          pedals.set(channel, [
-            ...(pedals.get(channel) ?? []),
-            { down: down.get(channel) ?? 0, up: tick },
-          ])
-          down.delete(channel)
-        }
-      }
+      else if (kind === 0xb0 && first === SUSTAIN)
+        pedalTurns.set(channel, [
+          ...(pedalTurns.get(channel) ?? []),
+          { tick, down: second >= PRESSED },
+        ])
     }
     for (const id of [...held.keys()]) {
       const [channel = 0, key = 0] = id.split(' ').map(Number)
       release(channel, key)
     }
-    for (const [channel, from] of down)
-      if (tick > from)
-        pedals.set(channel, [...(pedals.get(channel) ?? []), { down: from, up: tick }])
-    down.clear()
+    fileEnd = Math.max(fileEnd, tick)
     if (track === 0 && name) title = name
     for (const [channel, played] of notes)
       parts.push({
         ...(name ? { name } : {}),
         channel,
         notes: played.sort((a, b) => a.on - b.on || a.key - b.key),
-        pedals: pedals.get(channel) ?? [],
       })
     at = end
   }
+  const pedals = new Map(
+    [...pedalTurns].map(([channel, turns]) => [
+      channel,
+      pressesOf(
+        turns.toSorted((a, b) => a.tick - b.tick),
+        fileEnd,
+      ),
+    ]),
+  )
   return {
     division,
     ...(title ? { title } : {}),
-    parts,
+    parts: parts.map((part) => ({ ...part, pedals: pedals.get(part.channel) ?? [] })),
     tempos: tempos.sort((a, b) => a.tick - b.tick),
     times: times.sort((a, b) => a.tick - b.tick),
     keys: keys.sort((a, b) => a.tick - b.tick),
