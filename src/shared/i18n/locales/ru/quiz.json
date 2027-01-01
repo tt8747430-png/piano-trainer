@@ -84,7 +84,7 @@
   },
   "prompt": {
     "buildChord": "Постройте {{symbol}}",
-    "buildChordIn": "Постройте {{symbol}}, {{position}}",
+    "buildChordIn": "Постройте {{symbol}}, {{position, midSentence}}",
     "signatureOf": "{{key}}: {{signature}}",
     "inPosition_third": "{{prompt}}, 3-е обращение",
     "inPosition_second": "{{prompt}}, 2-е обращение",

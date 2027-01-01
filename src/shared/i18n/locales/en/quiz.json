@@ -84,7 +84,7 @@
   },
   "prompt": {
     "buildChord": "Build {{symbol}}",
-    "buildChordIn": "Build {{symbol}}, {{position}}",
+    "buildChordIn": "Build {{symbol}}, {{position, midSentence}}",
     "signatureOf": "{{key}}: {{signature}}",
     "inPosition_third": "{{prompt}}, 3rd inversion",
     "inPosition_second": "{{prompt}}, 2nd inversion",
