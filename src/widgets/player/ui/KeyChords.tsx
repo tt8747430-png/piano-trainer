@@ -26,10 +26,10 @@ function KeyTile({ chord, at, onAdd }: { chord: Chord; at: number; onAdd(): void
         )}
         {...attributes}
         {...listeners}
+        aria-describedby={undefined}
+        aria-roledescription={undefined}
         {...HOLDS_HOOK.on()}
-        onKeyDown={(event) => {
-          if (event.key !== ' ') listeners?.onKeyDown?.(event)
-        }}
+        onKeyDown={undefined}
       >
         <ChordSymbol symbol={name} />
       </button>

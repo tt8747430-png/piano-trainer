@@ -1,3 +1,4 @@
+import { DndContext } from '@dnd-kit/core'
 import { expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
@@ -174,4 +175,42 @@ it('a finger that holds a chord lifts it, without the hint meant for a mouse', a
     .dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }))
   await new Promise((resolve) => setTimeout(resolve, 600))
   expect(page.getByRole('tooltip').query()).toBeNull()
+})
+
+it('tells a screen reader the keys a chord really answers to', async () => {
+  const nothing = vi.fn()
+  await render(
+    <DndContext
+      accessibility={{ screenReaderInstructions: { draggable: 'Press Space to pick up' } }}
+    >
+      <ChordTile
+        id="a"
+        chord={parseChordSymbol('C')}
+        beats={4}
+        columns={4}
+        musicKey={C_MAJOR}
+        names="chords"
+        lit={false}
+        litBeat={null}
+        selected={false}
+        wrong={null}
+        wrongAt={0}
+        joinStart={false}
+        joinEnd={false}
+        section={0}
+        index={0}
+        acts={{
+          select: nothing,
+          open: nothing,
+          play: nothing,
+          move: nothing,
+          remove: nothing,
+          resize: nothing,
+        }}
+      />
+    </DndContext>,
+  )
+  await expect
+    .element(page.getByRole('button').first())
+    .toHaveAccessibleDescription(/Space to play from it/)
 })

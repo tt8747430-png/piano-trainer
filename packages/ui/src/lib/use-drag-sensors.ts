@@ -5,7 +5,6 @@ import {
   TouchSensor,
   useSensor,
   useSensors,
-  type KeyboardCodes,
   type KeyboardCoordinateGetter,
   type UniqueIdentifier,
 } from '@dnd-kit/core'
@@ -44,13 +43,12 @@ const stepsTo =
     })
   }
 
-export function useDragSensors({ keys, lands }: { keys?: KeyboardCodes; lands?: LandsOn } = {}) {
+export function useDragSensors({ lands }: { lands?: LandsOn } = {}) {
   const keyboard = useMemo(
     () => ({
       coordinateGetter: lands ? stepsTo(lands) : sortableKeyboardCoordinates,
-      ...(keys ? { keyboardCodes: keys } : {}),
     }),
-    [keys, lands],
+    [lands],
   )
   return useSensors(
     useSensor(MouseSensor, MOUSE),

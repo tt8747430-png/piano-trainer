@@ -127,8 +127,6 @@ export const ChordTile = memo(function ChordTile({
       acts.move(place, event.key === 'ArrowLeft' ? -1 : 1)
       return
     }
-    listeners?.onKeyDown?.(event)
-    if (event.defaultPrevented) return
     if (/^[a-g]$/i.test(event.key) && !event.metaKey && !event.ctrlKey && !event.altKey) {
       event.preventDefault()
       reveal()
@@ -203,6 +201,8 @@ export const ChordTile = memo(function ChordTile({
         {...tilePlace({ section, index })}
         {...HOLDS_HOOK.on()}
         aria-roledescription={t('chordPlayer.tile')}
+        aria-describedby={undefined}
+        aria-description={t('chordPlayer.tileKeys')}
         aria-label={t('chordPlayer.box', {
           chord: name === symbol ? symbol : `${name}, ${symbol}`,
           count: shown,

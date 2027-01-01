@@ -28,8 +28,6 @@ import type { ChordTrackInHand } from '../model/use-chord-track'
 import { ChordFace } from './ChordTile'
 import type { ChartEdits } from './use-chart-edits'
 
-const SHEET_KEYS = { start: ['Space'], cancel: ['Escape'], end: ['Space', 'Enter'] }
-
 const lands = (active: unknown, over: unknown): boolean => {
   const from = readDragId(active)
   const to = readDragId(over)
@@ -62,7 +60,7 @@ export function ChartDrag({
   const locale = useLocale()
   const { names } = useSettings(selectChordPlayer)
   const reduced = useMediaQuery(REDUCED_MOTION)
-  const sensors = useDragSensors({ keys: SHEET_KEYS, lands })
+  const sensors = useDragSensors({ lands })
   const [inHand, setInHand] = useState<string | null>(null)
   const { shown } = hand
   const meter = shown.meter

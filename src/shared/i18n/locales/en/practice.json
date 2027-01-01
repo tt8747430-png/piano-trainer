@@ -932,6 +932,7 @@
     "addFirst": "Add a chord first",
     "addChord": "Add a chord to {{name}}",
     "tile": "Chord",
+    "tileKeys": "Enter to edit it, Space to play from it, Alt or Option with the left and right arrows to move it, Shift with them to change its length.",
     "box_one": "{{chord}}, {{count}} beat",
     "box_other": "{{chord}}, {{count}} beats",
     "boxHint": "Drag to move, double-click to edit",
