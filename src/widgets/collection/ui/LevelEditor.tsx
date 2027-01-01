@@ -99,7 +99,7 @@ function LevelDocument({
   initial: Journey
   locale: Locale
   onChange: (journey: Journey) => void
-  onAddLesson: (journey: Journey, chapterId: string, name: string) => Promise<boolean>
+  onAddLesson: (now: () => Journey, chapterId: string, name: string) => Promise<boolean>
 }) {
   const { t } = useTranslation(['learn', 'common'])
   const shown = useLocale()
@@ -207,7 +207,7 @@ function LevelDocument({
                 title={t('edit.order.newLesson')}
                 createLabel={t('edit.order.create')}
                 save={async (lesson) =>
-                  (await onAddLesson(journey, chapter.id, lesson))
+                  (await onAddLesson(() => latest.current, chapter.id, lesson))
                     ? null
                     : t('edit.order.addFailed')
                 }
@@ -256,9 +256,10 @@ export function LevelEditor({
   const addLesson = useAddLesson(locale)
   const navigate = useNavigate()
   const { load } = draft
-  const add = async (current: Journey, chapterId: string, name: string) => {
+  const add = async (now: () => Journey, chapterId: string, name: string) => {
     const made = await addLesson(name, lessonIds())
     if (!made.ok) return false
+    const current = now()
     draft.save({
       ...current,
       chapters: current.chapters.map((chapter) =>

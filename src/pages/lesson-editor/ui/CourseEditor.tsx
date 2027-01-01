@@ -41,7 +41,7 @@ function CourseDocument({
   initial: CourseRecord
   locale: Locale
   onChange: (record: CourseRecord) => void
-  onAdd: (name: string, record: CourseRecord) => Promise<boolean>
+  onAdd: (name: string, ids: readonly string[], now: () => CourseRecord) => Promise<boolean>
 }) {
   const { t } = useTranslation(['learn', 'common'])
   const words = useFixedT(locale, 'learn')
@@ -90,7 +90,7 @@ function CourseDocument({
         ],
         onPick: (id) => change({ ...record, lessons: [...ids, id] }),
       }}
-      onAddLesson={(name) => onAdd(name, { ...record, lessons: ids })}
+      onAddLesson={(name) => onAdd(name, ids, () => latest.current)}
       onOrder={(order) => change({ ...record, lessons: order })}
     >
       <Group label={t('learn:edit.doc.properties')}>
@@ -195,11 +195,11 @@ function CatalogCourseEditor({
   const addLesson = useAddLesson(locale, course.id)
   const navigate = useNavigate()
   const title = localText((draft.value ?? course).title, locale)
-  const add = async (name: string, record: CourseRecord) => {
-    const ids = record.lessons ?? []
+  const add = async (name: string, ids: readonly string[], now: () => CourseRecord) => {
     const created = await addLesson(name, [...ids, ...course.lessons.map((lesson) => lesson.id)])
     if (!created.ok) return false
-    draft.save({ ...record, lessons: [...ids, created.value] })
+    const record = now()
+    draft.save({ ...record, lessons: [...(record.lessons ?? ids), created.value] })
     await draft.flush()
     await navigate({
       to: '/courses/$courseId/$lessonId/edit',
