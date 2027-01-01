@@ -9,6 +9,8 @@ import {
   keyFromParam,
   keyParam,
   isMinorMode,
+  numeralChord,
+  numeralGrows,
   numeralsParam,
   parseNumerals,
   readInMode,
@@ -36,6 +38,16 @@ export function playedNumerals(view: ProgressionsView): Numeral[] {
   const written = parseNumerals(view.p) ?? []
   const numerals = view.mode ? readInMode(written, key, view.mode) : written
   return view.lead ? withLeadIns(numerals, view.lead, key) : numerals
+}
+
+export function chordPlayerSearch(view: ProgressionsView) {
+  const key = keyFromParam(view.key)
+  const numerals = playedNumerals(view).map((numeral) =>
+    numeralGrows(numeral)
+      ? { ...numeral, quality: numeralChord(numeral, key, view.size).quality }
+      : numeral,
+  )
+  return { p: numeralsParam(numerals), key: view.key }
 }
 
 export const rowPosition = ({

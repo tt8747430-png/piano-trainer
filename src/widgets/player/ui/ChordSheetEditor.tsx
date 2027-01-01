@@ -66,7 +66,7 @@ export function ChordSheetEditor({
     hand.editShown((sheet) =>
       addSection(
         sheet,
-        numerals.map((numeral) => numeralChord(numeral, sheet.key, 'triads')),
+        numerals.map((numeral) => numeralChord(numeral, sheet.key, progression.size ?? 'triads')),
       ),
     )
     setChoosing(false)

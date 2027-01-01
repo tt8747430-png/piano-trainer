@@ -23,6 +23,7 @@ import {
   numeralsLine,
   parseNumerals,
   type Numeral,
+  type ChordSize,
 } from '@piano/music'
 import { useSetSearch } from '@/shared/lib'
 import { askName, say, sayDone, sayUndo, sayWhile } from '@piano/ui'
@@ -161,11 +162,11 @@ export function useChordPlayerPage() {
 
   const routes: ChordPlayerRoutes = {
     openSheet,
-    openLine(numerals: readonly Numeral[], minor: boolean, said: string) {
+    openLine(numerals: readonly Numeral[], minor: boolean, said: string, size: ChordSize) {
       if (!hand) return
       const key = { tonic: hand.sheet.key.tonic, minor }
       const sheet = lineSheet(
-        numerals.map((numeral) => numeralChord(numeral, key, 'triads')),
+        numerals.map((numeral) => numeralChord(numeral, key, size)),
         key,
         hand.sheet.meter,
       )

@@ -36,6 +36,7 @@ import {
   type ProgressionsView,
   SaveProgressionSheet,
   changedView,
+  chordPlayerSearch,
   playedNumerals,
   playerSearch,
   rowPosition,
@@ -259,15 +260,13 @@ export function ProgressionScreen({
               <Row
                 as="select"
                 title={t('practice:progressions.inChordPlayer')}
-                render={<Link to="/practice/chord-player" search={{ p: view.p, key: view.key }} />}
+                render={<Link to="/practice/chord-player" search={chordPlayerSearch(view)} />}
               />
               {typed ? null : (
                 <Row
                   as="select"
                   title={t('practice:patterns.makeFrom')}
-                  render={
-                    <Link to="/practice/progressions/line" search={{ p: view.p, key: view.key }} />
-                  }
+                  render={<Link to="/practice/progressions/line" search={view} />}
                 />
               )}
             </Group>

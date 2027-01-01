@@ -444,6 +444,7 @@ export function ChordPlayer({
               parseNumerals(progressionParam(progression, minor)) ?? [],
               minor,
               localText(progression.name, locale),
+              progression.size ?? 'triads',
             )
           })
         }

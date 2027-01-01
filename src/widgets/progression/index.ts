@@ -1,5 +1,6 @@
 export {
   changedView,
+  chordPlayerSearch,
   playedNumerals,
   playerSearch,
   progressionSearch,
