@@ -33,6 +33,7 @@ import {
   type ScorePlayhead,
 } from '@piano/ui/score'
 import { selectPractice, useSettings } from '@/entities/settings'
+import { useNoteSize } from '@/features/preferences'
 import {
   LayerNames,
   useEditorState,
@@ -116,8 +117,9 @@ export function ScoreSheet({
   const { t } = useTranslation('editor')
   const headings = useHeadings(draft, t('section.kind'))
   const paper = deskWidth - PHONE_PAGE_INSET
+  const noteSize = useNoteSize()
   const fitted = reflowed
-    ? widthScale(paper) * staffScale(draft.layouts.score)
+    ? (widthScale(paper) * staffScale(draft.layouts.score) * noteSize.size) / 100
     : PRINT_SCALE * staffScale(draft.layouts.score)
   const sized =
     reflowed && touchRoom
@@ -253,7 +255,7 @@ export function ScoreSheet({
   if (reflowed)
     return (
       <LayerNames value={layerName}>
-        <ScorePaper form="phone" view={desk} foot={draft.header?.copyright}>
+        <ScorePaper form="phone" view={desk} foot={draft.header?.copyright} pinched={noteSize}>
           <EditorHead place="phone" />
           {deskWidth > 0 ? sheets.map((sheet) => drawSystem(sheet)) : null}
           {closing}

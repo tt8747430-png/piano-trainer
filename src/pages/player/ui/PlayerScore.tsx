@@ -2,8 +2,9 @@ import { useMemo, type ReactNode } from 'react'
 import { ownChoice, useStaffNames, type LayoutRef } from '@/entities/piece'
 import { selectScoreView, useSettings } from '@/entities/settings'
 import type { BarRange } from '@/features/playback'
+import { useNoteSize } from '@/features/preferences'
 import type { PracticePlayer } from '@/widgets/player'
-import { useNoteSize, useSheetLayout } from '@/widgets/player-setup'
+import { useSheetLayout } from '@/widgets/player-setup'
 import {
   PlayableScore,
   ScoreLayouts,

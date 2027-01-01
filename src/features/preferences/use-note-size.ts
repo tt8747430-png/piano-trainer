@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { NOTE_SIZES, selectScoreView, useSettings, useSettingsStoreApi } from '@/entities/settings'
-import { setScoreView } from '@/features/preferences'
+import { setScoreView } from './set-preferences'
 
 export function useNoteSize() {
   const store = useSettingsStoreApi()

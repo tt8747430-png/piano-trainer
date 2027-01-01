@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, type RefObject } from 'react'
 import { SLOT_HOOK } from '../lib/dom-hooks'
+import { callOffPress } from '../lib/pointer-drag'
 
 export interface PinchedSize {
   readonly size: number
@@ -32,6 +33,7 @@ export function usePinchSize(
   pinched: PinchedSize | undefined,
 ) {
   const pinch = useRef<Pinch | null>(null)
+  const pressed = useRef<PointerEvent[]>([])
   const keep = useRef<Pick<Pinch, 'middle' | 'through'> | null>(null)
   const size = pinched?.size
 
@@ -41,6 +43,9 @@ export function usePinchSize(
     const sheet = paper.current
     if (!one || !two || event.touches.length !== 2 || !scroller || !sheet) return
     event.preventDefault()
+    for (const { target, pointerId, isPrimary } of pressed.current)
+      if (target) callOffPress(target, pointerId, isPrimary)
+    pressed.current = []
     const middle = (one.clientY + two.clientY) / 2
     const box = sheet.getBoundingClientRect()
     const music = musicIn(scroller)
@@ -87,14 +92,20 @@ export function usePinchSize(
   useEffect(() => {
     const scroller = view.current
     if (!on || !scroller) return
+    const press = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch') return
+      pressed.current = event.isPrimary ? [event] : [...pressed.current, event]
+    }
     const began = (event: TouchEvent) => start(event)
     const moved = (event: TouchEvent) => move(event)
     const ended = () => end()
+    scroller.addEventListener('pointerdown', press, true)
     scroller.addEventListener('touchstart', began, { passive: false })
     scroller.addEventListener('touchmove', moved, { passive: false })
     scroller.addEventListener('touchend', ended)
     scroller.addEventListener('touchcancel', ended)
     return () => {
+      scroller.removeEventListener('pointerdown', press, true)
       scroller.removeEventListener('touchstart', began)
       scroller.removeEventListener('touchmove', moved)
       scroller.removeEventListener('touchend', ended)

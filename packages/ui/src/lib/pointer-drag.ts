@@ -1,5 +1,15 @@
 import { followPointer } from './follow-pointer'
 
+export const callOffPress = (on: EventTarget, pointerId: number, isPrimary = true) =>
+  on.dispatchEvent(
+    new PointerEvent('pointercancel', {
+      pointerId,
+      pointerType: 'touch',
+      isPrimary,
+      bubbles: true,
+    }),
+  )
+
 export function swallowClick(): () => void {
   const swallow = (event: MouseEvent) => {
     event.stopPropagation()

@@ -16,7 +16,7 @@ import {
   useSettingsStoreApi,
   type MusicView,
 } from '@/entities/settings'
-import { setScoreView } from '@/features/preferences'
+import { setScoreView, useNoteSize } from '@/features/preferences'
 import { Choice, Group, Row, Stepper } from '@piano/ui'
 import {
   formatPercent,
@@ -26,7 +26,6 @@ import {
   type SheetView,
 } from '@piano/ui/lib'
 import { useSheetLayout, type ScoreRoom } from '../model/use-sheet-layout'
-import { useNoteSize } from '../model/use-note-size'
 import { DiagramsFields } from './DiagramsFields'
 import { GridFields } from './GridFields'
 import { LyricsFields } from './LyricsFields'

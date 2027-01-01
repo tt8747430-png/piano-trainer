@@ -21,7 +21,6 @@ export { PlayerPlayback } from './ui/PlayerSettings'
 export { TrainerSetup } from './ui/TrainerSetup'
 export { useTrainerHow } from './ui/use-trainer-how'
 export { SheetLayoutKey, SheetLayoutTools } from './ui/SheetLayoutTools'
-export { useNoteSize } from './model/use-note-size'
 export { useSheetLayout } from './model/use-sheet-layout'
 
 export { ScoreViewSettings } from './ui/ScoreViewSettings'

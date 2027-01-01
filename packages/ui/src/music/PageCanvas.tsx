@@ -26,7 +26,7 @@ import {
   zoomEnds,
   zoomStop,
 } from './pan-zoom'
-import { swallowClick } from '../lib/pointer-drag'
+import { callOffPress, swallowClick } from '../lib/pointer-drag'
 import { useElementSize } from '../lib/use-element-size'
 import { useLatestCallback } from '../lib/use-latest-callback'
 import { useShortcuts } from '../lib/shortcuts/use-shortcuts'
@@ -315,14 +315,7 @@ export function PageCanvas({
     if (!first || touches.current.size !== 2) return false
     const [id, { x, y, on }] = first
     event.stopPropagation()
-    on.dispatchEvent(
-      new window.PointerEvent('pointercancel', {
-        pointerId: id,
-        pointerType: 'touch',
-        isPrimary: true,
-        bubbles: true,
-      }),
-    )
+    callOffPress(on, id)
     touches.current.set(id, { x, y, on })
     pointers.current.clear()
     pointers.current.set(id, { x, y })
