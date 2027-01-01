@@ -187,7 +187,8 @@ function readRatio(text: string): TupletRatio | null {
     ? { num: Number(num), numbase: Number(numbase), unit: Number(unit) }
     : null
 }
-const OFFSET_PART = /^([a-zA-Z][a-zA-Z0-9-]*)=(-?\d{1,2});(-?\d{1,2})$/
+const OFFSET_PART =
+  /^([a-zA-Z][a-zA-Z0-9-]*)=(-?\d{1,2}(?:\.(?:25|5|75))?);(-?\d{1,2}(?:\.(?:25|5|75))?)$/
 
 function readOffset(text: string): Record<string, Offset> | null {
   const offset: Record<string, Offset> = {}
