@@ -96,7 +96,7 @@ export {
   type MetronomeSound,
   type MetronomeTime,
 } from './metronome'
-export { SWING_FEELS, SWING_SHARE, type SwingFeel } from './swing'
+export { SWING_FEELS, SWING_SHARE, swungBy, type SwingFeel } from './swing'
 export {
   beatLevels,
   nextLevel,

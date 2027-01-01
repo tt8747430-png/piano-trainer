@@ -4,7 +4,7 @@ import { catalogPatterns, styleBook } from '@/entities/pattern'
 import { textToSheet, type ChordSheet } from '@piano/music/arrangement'
 import { readMidiFile } from '@/shared/lib/read-midi-file'
 import type { Sound } from '@/shared/lib/schedule'
-import { bandMidi, bandSounds, createChordEngine, writtenPiano } from './engine'
+import { bandMidi, bandSounds, createChordEngine, writtenPiano, type PlayPlan } from './engine'
 
 function sheetNamed(text: string): ChordSheet {
   const read = textToSheet(text)
@@ -136,5 +136,91 @@ describe('the band before its first beat', () => {
     expect(needed.some((sound) => sound.kind === 'note' && sound.instrument === 'piano')).toBe(
       false,
     )
+  })
+})
+
+describe('the band playing in time', () => {
+  function performed(change: Partial<PlayPlan>) {
+    let now = 0
+    let tick = () => {}
+    const bars: number[] = []
+    const played: { readonly sounds: readonly Sound[]; readonly at: number }[] = []
+    const plan: PlayPlan = {
+      sheet: sheetNamed('C 4/4; verse: C | F; chorus: G | C'),
+      style,
+      tempo: 120,
+      settings: { ...defaultBand(), countIn: 0, plays: 1 },
+      ...change,
+    }
+    const engine = createChordEngine({
+      audio: {
+        play: (sounds, at) => {
+          played.push({ sounds, at })
+          return { from: at, until: at }
+        },
+        stop: () => undefined,
+        now: () => now,
+        isPlaying: () => true,
+        unlock: () => Promise.resolve(),
+        soundsReady: () => Promise.resolve(),
+        need: () => Promise.resolve(),
+      },
+      ticker: (run) => {
+        tick = run
+        return () => undefined
+      },
+      plan: () => plan,
+      onBar: (bar) => bars.push(bar),
+    })
+    return {
+      engine,
+      bars,
+      played,
+      run(seconds: number) {
+        for (const until = now + seconds; now < until && engine.state().playing;) {
+          now += 0.05
+          tick()
+        }
+        return now
+      },
+    }
+  }
+
+  it.each([
+    ['lets its last chord ring', false, 11],
+    ['stops a connected arranger at the last barline', true, 8],
+  ])('%s', (_, silent, seconds) => {
+    const { engine, run } = performed({ silent })
+    engine.play()
+    const ended = run(30)
+    expect(engine.state().playing).toBe(false)
+    expect(Math.abs(ended - seconds)).toBeLessThan(0.3)
+  })
+
+  it('counts only whole songs as plays, never the passes of a loop', () => {
+    const { engine, bars, run } = performed({
+      settings: { ...defaultBand(), countIn: 0, plays: 2 },
+    })
+    engine.play({ loop: 1 })
+    run(11)
+    engine.loop(null)
+    run(30)
+    expect(bars.join('')).toBe('23232323' + '0123')
+  })
+})
+
+describe('a swung style', () => {
+  it('ends each note where the next swung note begins', () => {
+    const swing = styles.find((each) => each.swing)
+    if (!swing) throw new Error('no swung style')
+    const { sounds } = bandSounds({ sheet, style: swing, tempo: 60, settings: defaultBand() })
+    const keys = sounds.filter((sound) => sound.kind === 'note' && sound.instrument === 'piano')
+    const starts = new Set(keys.map((sound) => sound.at.toFixed(3)))
+    const ends = keys.map((sound) =>
+      sound.kind === 'note' ? (sound.at + sound.duration / 0.95).toFixed(3) : '',
+    )
+    const offBeats = [...starts].filter((at) => Math.abs((Number(at) % 1) - 2 / 3) < 0.01)
+    expect(offBeats.length).toBeGreaterThan(0)
+    expect(ends.filter((at) => Math.abs((Number(at) % 1) - 1 / 2) < 0.01)).toEqual([])
   })
 })

@@ -44,6 +44,7 @@ import {
   gainVelocity,
   sampledNotes,
   SWING_SHARE,
+  swungBy,
   type DrumKit,
   type KitPiece,
   type Sound,
@@ -86,16 +87,8 @@ const kitPiece = (voice: DrumVoice): KitPiece => voice
 
 type VoicedBand = Band & { readonly bassSound: BassSound; readonly kit: DrumKit }
 
-function swung(tick: Tick): number {
-  const beat = Math.floor(tick / TICKS_PER_BEAT) * TICKS_PER_BEAT
-  const into = tick - beat
-  const half = TICKS_PER_BEAT / 2
-  const long = TICKS_PER_BEAT * SWING_SHARE.medium
-  return (
-    beat +
-    (into <= half ? (into * long) / half : long + ((into - half) * (TICKS_PER_BEAT - long)) / half)
-  )
-}
+const straight = (tick: Tick): number => tick
+const swung = (tick: Tick): number => swungBy(tick, SWING_SHARE.medium)
 
 interface Window {
   readonly bar: number
@@ -146,10 +139,11 @@ function windowSounds(
   tail: number,
 ): Sound[] {
   const inside = (tick: Tick) => tick >= window.from && tick < window.to
-  const place = (tick: Tick) => seconds(swing ? swung(tick - window.from) : tick - window.from)
-  const length = (start: Tick, ticks: Tick) => {
-    const end = Math.min(start + ticks, window.to)
-    return Math.max(0.05, seconds(end - start) * LEGATO + (start + ticks >= window.to ? tail : 0))
+  const played = (start: Tick, ticks: Tick, felt: (tick: Tick) => number) => {
+    const at = felt(start - window.from)
+    const end = felt(Math.min(start + ticks, window.to) - window.from)
+    const rings = start + ticks >= window.to ? tail : 0
+    return { at: seconds(at), duration: Math.max(0.05, seconds(end - at) * LEGATO + rings) }
   }
   const piano: Sound[] = (band.piano?.notes ?? []).flatMap((note) =>
     inside(note.startTick) && note.silent !== true
@@ -157,8 +151,7 @@ function windowSounds(
           {
             kind: 'note' as const,
             midi: note.midi,
-            at: place(note.startTick),
-            duration: length(note.startTick, note.durationTicks),
+            ...played(note.startTick, note.durationTicks, swing ? swung : straight),
             velocity: note.velocity,
             instrument: keys,
           },
@@ -173,8 +166,7 @@ function windowSounds(
               {
                 kind: 'note' as const,
                 midi: note.midi,
-                at: seconds(note.startTick - window.from),
-                duration: length(note.startTick, note.durationTicks),
+                ...played(note.startTick, note.durationTicks, straight),
                 velocity: note.velocity,
                 instrument: band.bassSound,
               },
@@ -325,7 +317,7 @@ export function bandMidi(plan: PlayPlan, title: string, names: BandNames): Uint8
     events: [{ tick: 0, kind: 'name', text: name }, ...events],
     end,
   })
-  const pianoTick = (tick: Tick) => (style.swing ? swung(tick) : tick)
+  const pianoTick = style.swing ? swung : straight
   const piano: MidiNote[] = (band.piano?.notes ?? []).flatMap((note) =>
     note.silent === true
       ? []
@@ -539,13 +531,13 @@ export function createChordEngine({
       const length = seconds(window.to - window.from)
       nextAt += length
       if (ringing) {
-        ending = nextAt + TAIL
+        ending = nextAt + (current.silent ? 0 : TAIL)
         next = null
       } else if (following && following.bar <= last) {
         const barStart = band.bars[following.bar]?.startTick ?? 0
         next = { bar: following.bar, beat: (following.from - barStart) / TICKS_PER_BEAT }
       } else {
-        if (window.bar === last) pass += 1
+        if (window.bar === last && loop === null) pass += 1
         next = { bar: first, beat: 0 }
       }
     }
