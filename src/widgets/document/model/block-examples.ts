@@ -1,5 +1,6 @@
 import {
   exampleProblem,
+  examplesRead,
   lessonExamples,
   withExample,
   type Lesson,
@@ -27,5 +28,9 @@ export function withBlockExample(
 export const blockExampleProblem = (block: LessonBlock, example: LessonExample): string | null =>
   exampleProblem(alone(block), example)
 
-export const blockReads = (block: LessonBlock): boolean =>
-  blockExamples(block).every((example) => blockExampleProblem(block, example) === null)
+export const blockReads = (block: LessonBlock): boolean => examplesRead(alone(block))
+
+export function typedExample(block: LessonBlock, example: LessonExample, typed: string): string {
+  const read = blockExamples(withBlockExample(block, example, typed))
+  return read.find(({ key }) => key === example.key)?.text === example.text ? typed : example.text
+}

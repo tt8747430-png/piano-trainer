@@ -41,7 +41,7 @@ export function DraftPublishScreen<T>({
   const { t } = useTranslation(['editor', 'songs', 'common'])
   const { account, ready } = useAccount()
   const editing = useContentEditing()
-  const { published, setPublished, standing } = useStanding(kind, id, draft)
+  const { published, unread, setPublished, standing } = useStanding(kind, id, draft)
   const [rights, setRights] = useState(false)
   const { load } = draft
   const wordsOf = useProblemWords(unreadable)
@@ -80,6 +80,8 @@ export function DraftPublishScreen<T>({
         <StatusMessage kind="locked" title={t('original.editorsOnly')} />
       ) : load.state !== 'ready' ? (
         <StatusMessage kind={openingOf(load)} onRetry={draft.reopen} />
+      ) : unread ? (
+        <StatusMessage kind={unread} onRetry={draft.reopen} />
       ) : published === null ? (
         <StatusMessage kind="loading" />
       ) : (

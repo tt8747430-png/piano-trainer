@@ -2,15 +2,14 @@ import type { Editor } from '@tiptap/core'
 import { Plus } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useEveryLocale } from '@/shared/i18n'
 import { keepFocus, LAPTOP, matchesQuery, useMediaQuery, type Locale } from '@piano/ui/lib'
 import { Button, Group, ReservedHeight, Row, SearchBox, Sheet, StatusMessage } from '@piano/ui'
 import { insertActions, insertGroups } from './menus'
+import { useVersionName } from './use-version-name'
 
 export function InsertSheet({ editor, locale }: { editor: Editor; locale: Locale }) {
   const { t } = useTranslation(['learn', 'common'])
-  const everyLocale = useEveryLocale('learn')
-  const versionName = (n: number) => everyLocale((words) => words('edit.doc.version', { n }))
+  const versionName = useVersionName()
   const laptop = useMediaQuery(LAPTOP)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -60,7 +59,7 @@ export function InsertSheet({ editor, locale }: { editor: Editor; locale: Locale
               />
             ) : (
               groups.map((group) => (
-                <Group key={group.name} tag="h3" title={group.name}>
+                <Group key={group.label} tag="h3" title={group.label}>
                   {group.actions.map((action) => (
                     <Row
                       key={action.key}

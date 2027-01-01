@@ -4,14 +4,14 @@ import { useEditorState } from '@tiptap/react'
 import { ArrowDown, ArrowUp, Copy, SlidersHorizontal, Trash2 } from 'lucide-react'
 import { useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useEveryLocale } from '@/shared/i18n'
 import type { Locale } from '@piano/ui/lib'
 import { fixedBlocks, selectedBlock } from '../model/doc-blocks'
 import { BlockGrip } from './BlockTools'
 import { nodeName } from './block-names'
 import { actOnBlock } from './commands'
 import { HistoryTools, MarkTools } from './MarkTools'
-import { insertActions, removeBlockWithUndo, turnActions } from './menus'
+import { insertActions, insertGroups, removeBlockWithUndo, turnActions } from './menus'
+import { useVersionName } from './use-version-name'
 
 type DocTab = 'home' | 'insert'
 
@@ -62,19 +62,6 @@ function useBlock(editor: Editor) {
   return { name, off, moves, turns: turnActions(editor, index, t) }
 }
 
-function useInsertGroups(editor: Editor, locale: Locale) {
-  const { t } = useTranslation('learn')
-  const everyLocale = useEveryLocale('learn')
-  const actions = insertActions(editor, locale, t, (n) =>
-    everyLocale((words) => words('edit.doc.version', { n })),
-  )
-  const names = [...new Set(actions.map(({ heading }) => heading ?? ''))]
-  return names.map((label) => ({
-    label,
-    actions: actions.filter(({ heading }) => heading === label),
-  }))
-}
-
 export function DocRibbon({
   editor,
   locale,
@@ -93,7 +80,7 @@ export function DocRibbon({
   const { t } = useTranslation('learn')
   const [tab, setTab] = useState<DocTab>('home')
   const { name, off, moves, turns } = useBlock(editor)
-  const insertGroups = useInsertGroups(editor, locale)
+  const versionName = useVersionName()
   return (
     <Ribbon
       label={t('edit.doc.toolbar')}
@@ -133,7 +120,11 @@ export function DocRibbon({
             },
           ],
         },
-        { key: 'insert', label: t('edit.doc.ribbon.insert'), groups: insertGroups },
+        {
+          key: 'insert',
+          label: t('edit.doc.ribbon.insert'),
+          groups: insertGroups(insertActions(editor, locale, t, versionName)),
+        },
       ]}
       tools={<HistoryTools editor={editor} />}
     />

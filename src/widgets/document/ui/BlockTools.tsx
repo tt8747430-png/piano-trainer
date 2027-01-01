@@ -2,7 +2,6 @@ import { followDrag, keepFocus } from '@piano/ui/lib'
 import type { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
 import { NodeSelection } from '@tiptap/pm/state'
-import { useEditorState } from '@tiptap/react'
 import { Ellipsis, GripVertical, SlidersHorizontal } from 'lucide-react'
 import {
   useRef,
@@ -14,7 +13,8 @@ import {
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { ActionMenu, Button } from '@piano/ui'
-import { blockStart, fixedBlocks, moveBlockTo, selectedBlock } from '../model/doc-blocks'
+import { blockStart, fixedBlocks, moveBlockTo } from '../model/doc-blocks'
+import { useChosenBlock } from '../model/use-chosen-block'
 import { nodeName } from './block-names'
 import { blockActions } from './menus'
 
@@ -87,17 +87,6 @@ function followBlock(
 }
 
 const DRAG_SLOP_PX = 8
-
-function useChosenBlock(editor: Editor) {
-  return useEditorState({
-    editor,
-    selector: ({ editor: each }) => {
-      const { doc } = each.state
-      const index = selectedBlock(each.state)
-      return { index, node: index < fixedBlocks(doc) ? null : doc.maybeChild(index) }
-    },
-  })
-}
 
 export function BlockGrip({
   editor,

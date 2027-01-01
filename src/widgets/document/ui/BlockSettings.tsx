@@ -1,5 +1,4 @@
 import type { Editor } from '@tiptap/core'
-import { useEditorState } from '@tiptap/react'
 import { FilePen } from 'lucide-react'
 import { use, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -8,7 +7,8 @@ import { LAPTOP, useElementSize, useMediaQuery } from '@piano/ui/lib'
 import { imageSource, type LessonBlock } from '@/entities/lesson'
 import { sanitiseStyle, type BlockStyle } from '@/shared/lib/style'
 import { carriedBlockOf, inStyle } from '../model/carried'
-import { blockStart, fixedBlocks, selectedBlock } from '../model/doc-blocks'
+import { blockStart } from '../model/doc-blocks'
+import { useChosenBlock } from '../model/use-chosen-block'
 import { BlockFields } from './BlockFields'
 import { nodeName } from './block-names'
 import { DocLocale } from './doc-locale'
@@ -78,14 +78,7 @@ export function BlockSettings({
   const { t } = useTranslation(['learn', 'common'])
   const laptop = useMediaQuery(LAPTOP)
   const openScore = use(OpenScore)
-  const { node, index } = useEditorState({
-    editor,
-    selector: ({ editor: each }) => {
-      const at = selectedBlock(each.state)
-      const chosen = at < fixedBlocks(each.state.doc) ? null : each.state.doc.maybeChild(at)
-      return { node: chosen, index: at }
-    },
-  })
+  const { node, index } = useChosenBlock(editor)
   const saved: unknown = node?.attrs['style']
   const style = saved ? sanitiseStyle(saved) : null
   const setStyle = (next: BlockStyle | null) => setAttribute(editor, index, 'style', next)

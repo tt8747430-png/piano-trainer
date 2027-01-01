@@ -2,7 +2,6 @@ import type { Editor } from '@tiptap/core'
 import { useEditorState } from '@tiptap/react'
 import { useEffect, useId, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useEveryLocale } from '@/shared/i18n'
 import {
   foldText,
   keepFocus,
@@ -14,6 +13,7 @@ import {
 } from '@piano/ui/lib'
 import { DOC } from '../model/lesson-doc'
 import { insertActions, insertGroups } from './menus'
+import { useVersionName } from './use-version-name'
 
 export type SlashKeys = (event: KeyboardEvent) => boolean
 
@@ -48,8 +48,7 @@ export function SlashMenu({
   keysRef: RefObject<SlashKeys | null>
 }) {
   const { t } = useTranslation(['learn', 'common'])
-  const everyLocale = useEveryLocale('learn')
-  const versionName = (n: number) => everyLocale((words) => words('edit.doc.version', { n }))
+  const versionName = useVersionName()
   const id = useId()
   const open = useEditorState({ editor, selector: ({ editor: each }) => slashQuery(each) })
   const [active, setActive] = useState<{ query: string; at: number } | null>(null)
@@ -127,13 +126,13 @@ export function SlashMenu({
       ) : (
         insertGroups(actions).map((group, g) => (
           <div
-            key={group.name}
+            key={group.label}
             role="group"
             aria-labelledby={`${id}-group-${g}`}
             className="flex flex-col gap-1"
           >
             <p id={`${id}-group-${g}`} className={MENU_LABEL}>
-              {group.name}
+              {group.label}
             </p>
             {group.actions.map((action) => {
               const at = actions.indexOf(action)

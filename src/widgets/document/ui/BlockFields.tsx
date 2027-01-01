@@ -1,11 +1,10 @@
 import { MusicPicker } from '@piano/ui/music'
 import { Plus, X } from 'lucide-react'
-import { use, useState, type ReactNode } from 'react'
+import { use, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   imageSource,
   type LessonBlock,
-  type LessonExample,
   type LessonVariant,
   type VariantExample,
 } from '@/entities/lesson'
@@ -14,44 +13,12 @@ import type { LocalText } from '@piano/ui/lib'
 import { C_MAJOR, CHORD_QUALITIES, INTERVAL_GROUPS, SCALE_KINDS } from '@piano/music'
 import { Button, Choice, Group, Picker, Row, Stepper, Field } from '@piano/ui'
 import { answerAs, answerInOrder, answerKind, answerOrder } from '../model/answer-kind'
-import { blockExampleProblem, blockExamples, withBlockExample } from '../model/block-examples'
+import { blockExamples } from '../model/block-examples'
 import { canBeHeard } from '../model/listen-sounds'
 import { withTableSize, TABLE_COLUMNS, TABLE_ROWS, tableColumns } from '../model/table-size'
+import { ExampleLine } from './ExampleLine'
 import { LinkFields, ListenField, PatternFields, VoicingsFields } from './ExampleFields'
 import { DocLocale } from './doc-locale'
-
-function ExampleLine({
-  block,
-  example,
-  onChange,
-}: {
-  block: LessonBlock
-  example: LessonExample
-  onChange: (block: LessonBlock) => void
-}) {
-  const { t } = useTranslation('learn')
-  const [typed, setTyped] = useState(example.text)
-  const problem = blockExampleProblem(block, example)
-  return (
-    <Field
-      label={t(`edit.example.${example.kind}`)}
-      info={t(`edit.example.${example.kind}Info`)}
-      value={typed}
-      holds="code"
-      problem={
-        problem === null
-          ? undefined
-          : problem === ''
-            ? t('edit.example.empty')
-            : t('edit.example.unread', { word: problem })
-      }
-      onChange={(text) => {
-        setTyped(text)
-        onChange(withBlockExample(block, example, text))
-      }}
-    />
-  )
-}
 
 function WordsField({
   label,
@@ -400,10 +367,11 @@ export function BlockFields({
   block: LessonBlock
   onChange: (block: LessonBlock) => void
 }) {
+  const examples = block.kind === 'link' ? [] : blockExamples(block)
   return (
     <>
       {block.kind === 'question' ? <AnswerKindField block={block} onChange={onChange} /> : null}
-      {blockExamples(block).map((example) => (
+      {examples.map((example) => (
         <ExampleLine
           key={`${example.kind} ${example.key}`}
           block={block}

@@ -107,16 +107,16 @@ export function insertActions(
   }))
 }
 
-export interface InsertGroup {
-  readonly name: string
+interface InsertGroup {
+  readonly label: string
   readonly actions: readonly MenuAction[]
 }
 
 export function insertGroups(actions: readonly MenuAction[]): readonly InsertGroup[] {
-  const names = [...new Set(actions.map((action) => action.heading ?? ''))]
-  return names.map((name) => ({
-    name,
-    actions: actions.filter((action) => (action.heading ?? '') === name),
+  const labels = [...new Set(actions.map((action) => action.heading ?? ''))]
+  return labels.map((label) => ({
+    label,
+    actions: actions.filter((action) => (action.heading ?? '') === label),
   }))
 }
 

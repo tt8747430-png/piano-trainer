@@ -1,8 +1,8 @@
 import { C_MAJOR, parseChordSymbol, parseNoteName, parseNumerals } from '@piano/music'
 import { noteLine } from '@/shared/lib/schedule'
-import type { Lesson, LessonBlock } from './types'
+import type { Lesson, LessonBlock, LessonLink } from './types'
 
-type ExampleKind = 'chords' | 'notes' | 'bass' | 'numerals' | 'answer' | 'answerNotes'
+type ExampleKind = 'chords' | 'notes' | 'bass' | 'numerals' | 'answer' | 'answerNotes' | 'chord'
 
 export interface LessonExample {
   readonly key: string
@@ -28,6 +28,12 @@ function blockExamples(block: LessonBlock): (readonly [ExampleKind, string, stri
       return 'chord' in block.answer
         ? [['answer', 'answer', block.answer.chord]]
         : [['answerNotes', 'answer', block.answer.notes.join(' ')]]
+    case 'link':
+      return block.target.opens === 'chords'
+        ? [['chord', 'target', block.target.chord]]
+        : block.target.opens === 'progressions'
+          ? [['numerals', 'target', block.target.numerals]]
+          : []
     default:
       return []
   }
@@ -56,18 +62,33 @@ function blockAt(lesson: Lesson, key: string): { block: LessonBlock; field: stri
   return block && typeof field === 'string' ? { block, field } : undefined
 }
 
+const wordsOf = (text: string): string[] => text.split(/\s+/).filter(Boolean)
+
+function withTarget(target: LessonLink, text: string): LessonLink {
+  switch (target.opens) {
+    case 'chords':
+      return { ...target, chord: text.trim() }
+    case 'progressions':
+      return { ...target, numerals: text }
+    default:
+      return target
+  }
+}
+
+function writtenAs(block: LessonBlock, kind: ExampleKind, text: string): unknown {
+  if (block.kind === 'link') return withTarget(block.target, text)
+  if (kind === 'chords') return wordsOf(text)
+  if (kind === 'answer') return { chord: text.trim() }
+  if (kind === 'answerNotes' && block.kind === 'question')
+    return { ...block.answer, notes: wordsOf(text) }
+  return text
+}
+
 export function withExample(lesson: Lesson, key: string, text: string): Lesson {
   const example = lessonExamples(lesson).find((each) => each.key === key)
   const at = blockAt(lesson, key)
   if (!example || !at) return lesson
-  const value =
-    example.kind === 'chords'
-      ? text.split(/\s+/).filter(Boolean)
-      : example.kind === 'answer'
-        ? { chord: text.trim() }
-        : example.kind === 'answerNotes' && at.block.kind === 'question'
-          ? { ...at.block.answer, notes: text.split(/\s+/).filter(Boolean) }
-          : text
+  const value = writtenAs(at.block, example.kind, text)
   const [, s, , b] = pathOf(key)
   return {
     ...lesson,
@@ -96,7 +117,7 @@ export function exampleProblem(lesson: Lesson, example: LessonExample): string |
   const { block } = at
   switch (now.kind) {
     case 'chords':
-      return firstUnread(now.text.split(/\s+/).filter(Boolean), (symbol) => {
+      return firstUnread(wordsOf(now.text), (symbol) => {
         try {
           parseChordSymbol(symbol)
           return true
@@ -117,7 +138,7 @@ export function exampleProblem(lesson: Lesson, example: LessonExample): string |
         return null
       } catch {
         return (
-          firstUnread(now.text.split(/\s+/).filter(Boolean), (token) => {
+          firstUnread(wordsOf(now.text), (token) => {
             try {
               noteLine(token, options)
               return true
@@ -131,6 +152,7 @@ export function exampleProblem(lesson: Lesson, example: LessonExample): string |
     case 'numerals':
       return parseNumerals(now.text) ? null : now.text
     case 'answer':
+    case 'chord':
       try {
         parseChordSymbol(now.text.trim())
         return null
@@ -138,12 +160,21 @@ export function exampleProblem(lesson: Lesson, example: LessonExample): string |
         return now.text.trim()
       }
     case 'answerNotes':
-      return firstUnread(
-        now.text.split(/\s+/).filter(Boolean),
-        (name) => parseNoteName(name) !== null,
-      )
+      return firstUnread(wordsOf(now.text), (name) => parseNoteName(name) !== null)
   }
 }
 
-export const examplesRead = (lesson: Lesson): boolean =>
-  lessonExamples(lesson).every((example) => exampleProblem(lesson, example) === null)
+const withVersionsApart = (lesson: Lesson): Lesson => ({
+  ...lesson,
+  sections: lesson.sections.map((section) => ({
+    ...section,
+    blocks: section.blocks.flatMap((block) =>
+      block.kind === 'variants' ? block.variants.map(({ example }) => example) : [block],
+    ),
+  })),
+})
+
+export function examplesRead(lesson: Lesson): boolean {
+  const apart = withVersionsApart(lesson)
+  return lessonExamples(apart).every((example) => exampleProblem(apart, example) === null)
+}

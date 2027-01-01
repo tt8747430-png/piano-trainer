@@ -8,7 +8,9 @@ import { entryTitles, piecesPlaying } from '@/entities/piece'
 import { localText, useScaleKindName } from '@/shared/i18n'
 import { C_MAJOR, SCALE_KINDS } from '@piano/music'
 import { Button, Picker, Group, Row, Field } from '@piano/ui'
+import { blockExamples } from '../model/block-examples'
 import type { HeardBlock } from '../model/listen-sounds'
+import { ExampleLine } from './ExampleLine'
 
 type Voicings = Extract<LessonBlock, { kind: 'voicings' }>
 type PatternBlock = Extract<LessonBlock, { kind: 'pattern' }>
@@ -197,6 +199,9 @@ export function LinkFields({
         }))}
         onChange={(kind) => (fresh(kind) ? go(FRESH[kind]) : undefined)}
       />
+      {blockExamples(block).map((example) => (
+        <ExampleLine key={example.kind} block={block} example={example} onChange={onChange} />
+      ))}
       {target.opens === 'lesson' ? (
         <Picker
           label={t('learn:edit.doc.lesson')}
@@ -206,15 +211,6 @@ export function LinkFields({
             label: localText(lessonById(id)?.title ?? { en: id, ru: id }, locale),
           }))}
           onChange={(lesson) => go({ ...target, lesson })}
-        />
-      ) : target.opens === 'chords' ? (
-        <Field
-          labelHidden
-          label={t('learn:edit.doc.chord')}
-          value={target.chord}
-          spellCheck={false}
-          autoCapitalize="off"
-          onChange={(chord) => go({ ...target, chord })}
         />
       ) : target.opens === 'scales' ? (
         <>
@@ -244,17 +240,7 @@ export function LinkFields({
           onChange={(root) => go({ ...target, root })}
         />
       ) : target.opens === 'progressions' ? (
-        <>
-          <Field
-            labelHidden
-            label={t('learn:edit.doc.numerals')}
-            value={target.numerals}
-            spellCheck={false}
-            autoCapitalize="off"
-            onChange={(numerals) => go({ ...target, numerals })}
-          />
-          <MusicPicker picks="key" value={target.key} onChange={(key) => go({ ...target, key })} />
-        </>
+        <MusicPicker picks="key" value={target.key} onChange={(key) => go({ ...target, key })} />
       ) : null}
     </>
   )

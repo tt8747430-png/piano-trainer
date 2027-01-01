@@ -280,8 +280,6 @@
         "other": "As written"
       },
       "lesson": "Lesson",
-      "chord": "Chord symbol",
-      "numerals": "Roman numerals",
       "settings": "Settings and style",
       "markWhere": "Works in text, lists and notes.",
       "linkWords": "Select the words to link first.",
@@ -366,6 +364,8 @@
       "orderAny": "Any order",
       "orderRising": "Low to high",
       "orderFalling": "High to low",
+      "chord": "Chord symbol",
+      "chordInfo": "The chord the link opens: C, Am7, F/A.",
       "answerIs": "Right answer: {{answer}}",
       "chords": "Chords",
       "notes": "Notes",
