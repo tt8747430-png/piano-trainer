@@ -114,7 +114,8 @@ export function createPageTurner(
       height: `${box.bottom - box.top}px`,
     })
     const drawn = drawnSpan(next)
-    strip.style.height = `${(drawn.bottom - drawn.top) * scale + 2 * STRIP_PAD}px`
+    const tall = (drawn.bottom - drawn.top) * scale + 2 * STRIP_PAD
+    strip.style.height = `${Math.max(tall, box.bottom - drawn.top)}px`
     const picture = pictureOf(next)
     Object.assign(picture.style, {
       position: 'absolute',

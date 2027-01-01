@@ -137,6 +137,7 @@ it('shows a small copy of the next line under the one being played, where only o
   await expect
     .poll(() => strip.getBoundingClientRect().top)
     .toBeGreaterThanOrEqual(first.getBoundingClientRect().bottom)
+  expect(strip.getBoundingClientRect().top).toBeLessThanOrEqual(second.getBoundingClientRect().top)
 
   turner?.open(second)
   expect(layer.hidden).toBe(true)
