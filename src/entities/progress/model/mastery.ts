@@ -3,6 +3,7 @@ import type { SkillId } from '@piano/music'
 import type { Answer, ProgressState } from './types'
 
 export const EVIDENCE_SIZE = 5
+export const EASY_ACCURACY = 90
 const KNOWN_AT = 4
 
 type Rating = 'known' | 'gap' | 'unknown'

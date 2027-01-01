@@ -2,8 +2,14 @@ import { useEffect } from 'react'
 import type { RunKey } from '@/entities/progress'
 import { selectTrainer, useSettings } from '@/entities/settings'
 import { useAnswerRecord } from '@/features/progress'
-import { useTrainer, type Asks, type Question, type RunState } from '@/features/trainer'
-import { TrainerRunResults, TrainerBoard } from '@/widgets/player'
+import {
+  useTrainer,
+  type Asks,
+  type Question,
+  type RunState,
+  type RunSummary,
+} from '@/features/trainer'
+import { TrainerRunResults, TrainerBoard, type LevelOffer } from '@/widgets/player'
 import { TimeLeft } from './TimeLeft'
 
 export function TrainerRunView({
@@ -15,6 +21,7 @@ export function TrainerRunView({
   ended,
   onEnded,
   onDone,
+  nextLevel,
 }: {
   asks: Asks
   questions?: readonly Question[] | undefined
@@ -24,6 +31,7 @@ export function TrainerRunView({
   ended?: RunState | undefined
   onEnded: (run: RunState | null) => void
   onDone: () => void
+  nextLevel?: (summary: RunSummary) => LevelOffer | undefined
 }) {
   const { autoNext } = useSettings(selectTrainer)
   const record = useAnswerRecord()
@@ -45,6 +53,7 @@ export function TrainerRunView({
         onAgain={trainer.again}
         onReview={trainer.review}
         onDone={onDone}
+        nextLevel={nextLevel?.(trainer.summary)}
       />
     )
   }

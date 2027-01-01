@@ -9,6 +9,7 @@ import {
   isTrainerId,
   mistakesAsked,
   mistakesOf,
+  nextLevelAfter,
   useLevelName,
   type Question,
   type RunState,
@@ -85,6 +86,20 @@ function TrainerScreenView({ id }: { id: TrainerId }) {
           ended={running.ended}
           onEnded={keepEnded}
           onDone={close}
+          nextLevel={(summary) => {
+            const next = running.questions
+              ? undefined
+              : nextLevelAfter(summary, trainer.levels, level)
+            if (next === undefined) return undefined
+            return {
+              name: levelName(id, next),
+              go: () => {
+                close()
+                setRunning({})
+                setView({ level: next })
+              },
+            }
+          }}
         />
       ) : (
         <TrainerSetup

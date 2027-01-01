@@ -1,7 +1,6 @@
-import type { PracticeRun } from '@/entities/progress'
+import { EASY_ACCURACY, type PracticeRun } from '@/entities/progress'
 
 const RUNS = 3
-const EASY = 90
 
 export function isEasyLevel(
   history: readonly PracticeRun[],
@@ -23,6 +22,6 @@ export function isEasyLevel(
     .slice(0, RUNS)
   return (
     new Set(last.map(({ piece }) => piece)).size === RUNS &&
-    last.every((run) => run.level === level && run.accuracy >= EASY)
+    last.every((run) => run.level === level && run.accuracy >= EASY_ACCURACY)
   )
 }

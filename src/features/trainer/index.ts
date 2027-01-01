@@ -21,6 +21,7 @@ export {
   type Question,
 } from './round-machine'
 export type { RunState, RunSummary } from './run'
+export { nextLevelAfter } from './next-level'
 export { answeredOf, givenNotes, mistakesOf, type AnsweredQuestion } from './mistakes'
 export { askMistakes, forgetMistakesAsk, mistakesAsked } from './practise-mistakes'
 

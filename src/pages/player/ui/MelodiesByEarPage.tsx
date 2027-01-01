@@ -62,8 +62,10 @@ export function MelodiesByEarPage() {
       tapsBack={search.mode === 'rhythm'}
       nextLevel={
         harder && {
-          level: harder,
-          brings: t(`player:melody.levels.${harder}`),
+          name: t('player:run.levelNamed', {
+            level: harder,
+            brings: t(`player:melody.levels.${harder}`),
+          }),
           go: () => change({ level: harder, piece: anotherPiece(piece) }),
         }
       }

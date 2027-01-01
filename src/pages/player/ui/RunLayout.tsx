@@ -27,6 +27,8 @@ import {
   AllPractice,
   RhythmMeter,
   TapPad,
+  NextLevel,
+  type LevelOffer,
 } from '@/widgets/player'
 import { PlayerPlayback, SettingsExtrasContext, type SettingsExtras } from '@/widgets/player-setup'
 import { runChords, runPlace, type RunPlace } from '../model/run-music'
@@ -40,12 +42,6 @@ import { RunControls } from './RunControls'
 const TEMPO_STEP = 4
 const SHOWN = 8
 const NO_KEYS: ReadonlySet<Midi> = new Set()
-
-export interface NextLevel {
-  readonly level: number
-  readonly brings: string
-  readonly go: () => void
-}
 
 export function RunLayout({
   tile,
@@ -81,7 +77,7 @@ export function RunLayout({
   place?: RunPlace | null
   scale?: string
   onNext?: RunNext | undefined
-  nextLevel?: NextLevel | undefined
+  nextLevel?: LevelOffer | undefined
   unaided?: Unaided | undefined
   tapsBack?: boolean
   tempoInfo?: string
@@ -209,17 +205,13 @@ export function RunLayout({
             </section>
           ) : null}
           {nextLevel ? (
-            <Group>
-              <Row
-                title={t('player:run.tryLevel', { level: nextLevel.level })}
-                detail={nextLevel.brings}
-                opens
-                onClick={() => {
-                  dismiss()
-                  nextLevel.go()
-                }}
-              />
-            </Group>
+            <NextLevel
+              name={nextLevel.name}
+              go={() => {
+                dismiss()
+                nextLevel.go()
+              }}
+            />
           ) : null}
           {summary.children}
         </RunSummary>

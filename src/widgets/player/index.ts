@@ -19,6 +19,7 @@ export type { ChordSheetMusic } from './ui/ChordSheetScore'
 export { setHistoryAside, useChordTrack } from './model/use-chord-track'
 
 export { CHORD_PANELS, type ChordPanel, type ChordPlayerView, type ChordShow } from './model/view'
+export { NextLevel, type LevelOffer } from './ui/NextLevel'
 export { TrainerRunResults } from './ui/TrainerRunResults'
 export { TrainerBoard } from './ui/TrainerBoard'
 export { SongPlayerBar, type Popped } from './ui/SongPlayerBar'

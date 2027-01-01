@@ -15,7 +15,7 @@ export {
   type TrainerRecord,
 } from './model/types'
 export { missedAnswers } from './model/answers'
-export { EVIDENCE_SIZE, knownCount, ratingOf, stillToKnow } from './model/mastery'
+export { EASY_ACCURACY, EVIDENCE_SIZE, knownCount, ratingOf, stillToKnow } from './model/mastery'
 export { WEAK_AFTER, weakestSkills, type WeakSkill } from './model/weakest'
 export {
   withAnswer,

@@ -65,8 +65,10 @@ export function SightReadingPage() {
       unaided={search.hints ? undefined : 'read'}
       nextLevel={
         harder && {
-          level: harder,
-          brings: t(`player:sightReading.levels.${harder}`),
+          name: t('player:run.levelNamed', {
+            level: harder,
+            brings: t(`player:sightReading.levels.${harder}`),
+          }),
           go: () => change({ level: harder, piece: anotherPiece(piece) }),
         }
       }

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { RunSummary as TrainerSummary } from '@/features/trainer'
 import { Button, Group, Row, PlayButton } from '@piano/ui'
 import { RunSummary } from '@piano/ui/music'
+import { NextLevel, type LevelOffer } from './NextLevel'
 import { missedAnswers } from './missed-answers'
 import { ReviewLink } from './ReviewLink'
 import { reviewPage } from './review-page'
@@ -46,12 +47,14 @@ export function TrainerRunResults({
   onAgain,
   onReview,
   onDone,
+  nextLevel,
   children,
 }: {
   summary: TrainerSummary
   onAgain: () => void
   onReview?: () => void
   onDone: () => void
+  nextLevel?: LevelOffer | undefined
   children?: ReactNode
 }) {
   const { t } = useTranslation(['quiz', 'music'])
@@ -95,6 +98,7 @@ export function TrainerRunResults({
         </>
       }
     >
+      {nextLevel ? <NextLevel {...nextLevel} /> : null}
       {children ?? (cards || missed.length === 0 ? null : <MissedRounds missed={missed} />)}
     </RunSummary>
   )
