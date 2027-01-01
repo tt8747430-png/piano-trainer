@@ -5,22 +5,18 @@ import { useTranslation } from 'react-i18next'
 import { isMidiConnected, useMidiChord, useMidiConnection } from '@/features/playback'
 import { useSetSearch } from '@/shared/lib'
 import {
+  C_MAJOR,
   keyFromParam,
   keyParam,
-  keyScale,
   keySignature,
-  midi,
-  note,
-  noteName,
   noteParam,
-  pitchClassOf,
-  scaleChords,
   writtenKey,
   type Key,
   type KeyParam,
 } from '@piano/music'
 import { walkSounds } from '@/shared/lib/schedule'
 import { usePlayback, usePlayhead } from '@/shared/lib/services'
+import { keyWalk } from '../model/key-walk'
 import { playedKey } from '../model/played-key'
 import { KeyWheel } from './KeyWheel'
 
@@ -28,21 +24,9 @@ export interface CircleView {
   readonly key?: KeyParam
 }
 
-const C_MAJOR: Key = { tonic: note('C'), minor: false }
 const WALK_TEMPO = 96
 const WALK = 'walk'
 const WALK_ONSETS = Array.from({ length: 7 }, (_, place) => (place * 2 * 60) / WALK_TEMPO)
-
-function keyChords(key: Key) {
-  return scaleChords(key.tonic, keyScale(key), 3).map((chord) => {
-    const root = 48 + pitchClassOf(chord.root)
-    return {
-      symbol: `${noteName(chord.root)}${chord.suffix}`,
-      numeral: chord.roman,
-      keys: chord.tones.map((tone) => midi(root + tone.semitones)),
-    }
-  })
-}
 
 export function CircleOfFifthsPage() {
   const { t } = useTranslation(['practice', 'music'])
@@ -59,7 +43,7 @@ export function CircleOfFifthsPage() {
       : count > 0
         ? t('practice:tools.circle.sharps', { count })
         : t('practice:tools.circle.flats', { count: -count })
-  const chords = keyChords(key)
+  const chords = keyWalk(key)
   const walking = playback.playing === WALK
   const reached = usePlayhead(walking ? playback.handle : null, WALK_ONSETS)
   const sounding = reached === null ? undefined : chords[reached]

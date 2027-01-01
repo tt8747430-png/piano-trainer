@@ -115,12 +115,7 @@ function usePatternActions(pattern: BookPattern, name: string, onPublish: () => 
             onSelect: () => remove(editing),
           },
         ]
-  const said = (
-    <>
-      {hidden ? <p className="text-sm text-muted-foreground">{t('patterns.hiddenNote')}</p> : null}
-    </>
-  )
-  return { actions, said }
+  return { actions, hidden }
 }
 
 const useOver = createVisitState<string | null>()
@@ -140,6 +135,10 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
   const playback = usePlayback<'sample'>()
   const sounding = useSampleNote(sample, playback.handle)
   const [shown, show] = useShownKeys(`${pattern.id} ${overId ?? ''}`, sample.shown)
+  const playOver = (id: string | null) => {
+    if (id !== overId && playback.playing) playback.toggle('sample', () => sample.sounds)
+    setOverId(id)
+  }
   const name = localText(pattern.name, locale)
   const publishWindow = useSettingsWindow()
   const more = usePatternActions(pattern, name, () => publishWindow.openAt('publish'))
@@ -183,7 +182,9 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
               {editable ? t('patterns.personal') : partName(partOfShelf(pattern.group))}
             </p>
           </div>
-          {more.said}
+          {more.hidden ? (
+            <p className="text-sm text-muted-foreground">{t('patterns.hiddenNote')}</p>
+          ) : null}
           <section className="staff-card">
             <WrittenMusic
               size="subject"
@@ -256,7 +257,7 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
             heading: t('patterns.playOver'),
             label: each.label,
             chosen: overId === each.id,
-            onSelect: () => setOverId(each.id),
+            onSelect: () => playOver(each.id),
           })),
         }}
       />

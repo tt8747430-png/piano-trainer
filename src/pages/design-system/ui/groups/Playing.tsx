@@ -1,6 +1,6 @@
 import { PERFORMANCE } from '../../model/example-song'
 import { useTranslation } from 'react-i18next'
-import { chordSymbol, midi, note, parseNumerals, type Midi } from '@piano/music'
+import { C_MAJOR, chordSymbol, midi, note, parseNumerals, type Midi } from '@piano/music'
 import type { KeyMark } from '@piano/ui/music'
 import {
   chordsMusic,
@@ -14,7 +14,6 @@ import { declaration, written } from '../../model/code-of'
 import { Live, Show, Specimen } from '../Specimen'
 
 const nothing = () => undefined
-const C_MAJOR = { tonic: note('C'), minor: false }
 const NOTES = written(PERFORMANCE.notes, (print) => `${print(PERFORMANCE)}.notes`)
 const TICK = written(() => 0, '() => 0')
 const RANGE = { from: midi(60), to: midi(83) }

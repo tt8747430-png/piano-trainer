@@ -44,15 +44,15 @@ export function useVoicingDrill(voicing: SavedVoicing, way: DrillWay): VoicingDr
     dispatch({ type: 'noteOn', midi: key })
   }
   useMidiKeyDown(play)
+  const last = state.beatGroup === shapes.length - 1
   useEffect(() => {
     if (state.outcome !== 'correct') return
-    const last = state.beatGroup === shapes.length - 1
     const id = setTimeout(() => {
       if (last) setEnded(Date.now())
       dispatch({ type: 'advance', arrival: state.arrival })
     }, NEXT_KEY_MS)
     return () => clearTimeout(id)
-  }, [state.outcome, state.arrival, state.beatGroup, shapes.length])
+  }, [state.outcome, state.arrival, last])
   const missed = (index: number) => skipped.has(index) || (state.slips[index] ?? 0) > 0
   const states = shapes.map((_, index): KeyState =>
     index < at ? (missed(index) ? 'missed' : 'done') : index === at ? 'now' : 'todo',
@@ -69,8 +69,9 @@ export function useVoicingDrill(voicing: SavedVoicing, way: DrillWay): VoicingDr
     play,
     skip: () => {
       begin()
+      if (last) setEnded(Date.now())
+      if (state.outcome === 'correct') return dispatch({ type: 'advance', arrival: state.arrival })
       setSkipped((now) => new Set([...now, at]))
-      if (at === shapes.length - 1) setEnded(Date.now())
       dispatch({ type: 'next' })
     },
   }

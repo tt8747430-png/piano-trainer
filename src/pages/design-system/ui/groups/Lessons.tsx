@@ -6,12 +6,11 @@ import { TrainerBoard } from '@/widgets/player'
 import { type About } from '@/entities/lesson'
 import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
-import { keyParam, note } from '@piano/music'
+import { C_MAJOR, keyParam } from '@piano/music'
 import { RichText, LearningStepHeader, RichTextEditor } from '@/widgets/document'
 import { SaveProgressionSheet, ProgressionPractice } from '@/widgets/progression'
 import { Live, Show, Specimen } from '../Specimen'
 
-const C_MAJOR = { tonic: note('C'), minor: false }
 const LINE = { p: 'I vi IV V', key: keyParam(C_MAJOR) }
 const START: ComponentProps<typeof SaveProgressionSheet>['start'] = {
   name: '',

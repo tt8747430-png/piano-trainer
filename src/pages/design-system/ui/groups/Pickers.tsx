@@ -1,11 +1,10 @@
-import { note, type Key, type SpelledNote } from '@piano/music'
+import { C_MAJOR, note, type Key, type SpelledNote } from '@piano/music'
 import { Group } from '@piano/ui'
 import { MusicPicker, TempoPicker, type TempoValue, type WrittenTime } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { Live, Show, Specimen } from '../Specimen'
 
 const nothing = () => undefined
-const C_MAJOR: Key = { tonic: note('C'), minor: false }
 const KEYS: readonly Key[] = [C_MAJOR, { tonic: note('G'), minor: false }]
 const ROOT: SpelledNote = note('C')
 const TEMPO: TempoValue = { mark: 96 }
