@@ -49,7 +49,21 @@ describe('a hyphen between two syllables', () => {
     expect(fitted(syllable(0, 'Glo') + syllable(900, 'ria'))).toEqual([])
   })
 
-  it('leaves the line of a held syllable alone', () => {
+  it('spreads several hyphens evenly over a long gap', () => {
+    const marks = fitted(syllable(0, 'Doam', hyphen(900) + hyphen(1900)) + syllable(3960, 'ne'))
+    const [first = 0, second = 0] = marks.map((mark) => mark.x + mark.width / 2)
+    expect(first - 960).toBeCloseTo(3960 - second, -2)
+    expect(second - first).toBeCloseTo(first - 960, -2)
+  })
+
+  it('starts the line of a held syllable after its letters and keeps its end', () => {
+    const [line] = fitted(syllable(0, 'Doam', extender(900)) + syllable(2000, 'ne'))
+    expect(line?.x).toBeGreaterThan(960)
+    expect(line?.x).toBeLessThan(1000)
+    expect((line?.x ?? 0) + (line?.width ?? 0)).toBe(1800)
+  })
+
+  it('leaves the line of a held syllable alone where it is clear', () => {
     expect(fitted(syllable(0, 'Doam', extender(980)) + syllable(1000, 'ne'))).toEqual([
       { x: 980, width: 900 },
     ])

@@ -33,9 +33,9 @@ describe('the words under a staff', () => {
     expect(first?.[0]).toBeLessThan(910)
   })
 
-  it('take the line of a held word with them', () => {
+  it("leave the end of a held word's line where the note ends", () => {
     const line = '<rect class="mark" x="1700" y="1300" width="900" height="10"/>'
-    expect(placed(sung(1000, 360, 640, 'home', line))[1]).toEqual([1970, 1300])
+    expect(placed(sung(1000, 360, 640, 'home', line))[1]).toEqual([1700, 1300])
   })
 
   it('keep half a space under the lowest note, all on one line', () => {

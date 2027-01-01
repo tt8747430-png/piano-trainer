@@ -59,8 +59,8 @@ export function placeWords(svg: SVGSVGElement, family: string) {
       const room = letters ? limit - BETWEEN_WORDS * sizeOf(syllable) - letters.right : 0
       const by = Number.isFinite(home) ? Math.max(0, Math.min(home - x, room)) : 0
       if (by > 0)
-        for (const mark of syllable.querySelectorAll(':scope > :is(text, rect)'))
-          shift(mark, 'x', by)
+        for (const text of syllable.closest('g.verse')?.querySelectorAll('text') ?? [])
+          shift(text, 'x', by)
       limit = x + by
     }
   }
