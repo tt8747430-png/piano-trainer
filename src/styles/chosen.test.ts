@@ -18,7 +18,7 @@ const KEPT = {
     {
       '/packages/ui/src/Choice.tsx':
         'data-checked:ring-2 data-checked:ring-foreground data-checked:bg-transparent',
-      '/src/pages/settings/ui/GeneralChoices.tsx':
+      '/src/pages/settings/ui/AppearanceChoice.tsx':
         'data-checked/screen:ring-2 data-checked/screen:ring-foreground',
     },
   'is playing, not chosen': {

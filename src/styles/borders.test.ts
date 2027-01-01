@@ -21,7 +21,7 @@ const KEPT = {
     '/packages/ui/src/ReorderableList.tsx',
     '/packages/ui/src/music/ChordFunctionTiles.tsx',
     '/packages/ui/src/music/piano-keyboard/Key.tsx',
-    '/src/pages/settings/ui/GeneralChoices.tsx',
+    '/src/pages/settings/ui/AppearanceChoice.tsx',
     '/src/widgets/collection/ui/SelectRow.tsx',
     '/src/widgets/player/ui/ChordTile.tsx',
   ],

@@ -72,7 +72,10 @@ function PasswordForm() {
           autoComplete="new-password"
           value={next}
           error={checked && !isLongEnough(next) ? t('invalid.password') : undefined}
-          onChange={setNext}
+          onChange={(value) => {
+            setNext(value)
+            setProblem(null)
+          }}
         />
         <Field
           label={t('changePassword.confirm')}

@@ -11,5 +11,5 @@ export { createWebAudioOutput } from './web-audio'
 export { recordingFile, waveformOf, type RecordingWaveform } from './recording-waveform'
 export { deviceRecording, keepRecordingFile, sweepRecordingFiles } from './recording-files'
 
-export { createPianoDownload, type PianoDownload } from './piano-download'
+export { pianoSound } from './piano-sound'
 export { openBrowserMicrophone, type MicrophoneProblem, type OpenMicrophone } from './microphone'

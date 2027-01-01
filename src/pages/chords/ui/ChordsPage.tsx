@@ -110,8 +110,7 @@ export function ChordsPage() {
   const pick = (i: number) => {
     const view = i === chosenAt ? chord : choseChord(chord, i)
     if (i !== chosenAt) onChange(view)
-    play(chordSounds(chordKeys(view), { arpeggio: false }))
-    practised(view)
+    sounded(view)
   }
   const { quality } = built
   const progress = useProgressStoreApi()
@@ -121,8 +120,7 @@ export function ChordsPage() {
   const change = (next: Partial<ChordView>) => {
     const view = changedView(chord, next)
     onChange(view)
-    play(chordSounds(chordKeys(view), { arpeggio: false }))
-    practised(view)
+    sounded(view)
   }
   const { playAs, setPlayAs, only, setOnly, several, all, playing, sounding, sound } =
     useChordPlayback(chord)

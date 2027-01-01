@@ -52,7 +52,7 @@ const KEPT = {
     '/src/pages/piece/ui/YourPractice.tsx': '0.5',
     '/src/pages/profile/ui/HistoryPage.tsx': '0.5',
     '/src/pages/scales/ui/KeyFifths.tsx': '0.5',
-    '/src/pages/settings/ui/GeneralChoices.tsx': '2.5',
+    '/src/pages/settings/ui/AppearanceChoice.tsx': '2.5',
     '/src/widgets/player/ui/ChordTile.tsx': '0.5',
     '/src/widgets/score-panels/palette/MarkKeys.tsx': '0.5',
     '/src/widgets/score-panels/palette/faces/mark-faces.tsx': '0.5',

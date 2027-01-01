@@ -9,7 +9,7 @@ import {
 import { setSystemTextSize, setTheme } from '@/features/preferences'
 import { Group, Row } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
-import { AppearanceChoice } from './GeneralChoices'
+import { AppearanceChoice } from './AppearanceChoice'
 
 export function AppearancePage() {
   const { t } = useTranslation('settings')

@@ -12,19 +12,15 @@ export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
   const { sound } = piano
   if (sound.state === 'none') return null
   const known = sound.state === 'known' ? sound : null
-  const downloading = known?.downloading ?? null
-  const kept =
-    known === null
-      ? 0
-      : downloading === null
-        ? known.kept
-        : Math.max(known.kept, downloading * known.total)
+  const downloading = known?.downloading ?? false
+  const kept = known?.kept ?? 0
   const whole = known !== null && known.kept >= known.total
-  const percent = (share: number) => formatPercent(locale, Math.floor(share * 100))
+  const share = known ? kept / Math.max(1, known.total) : 0
+  const percent = formatPercent(locale, Math.floor(share * 100))
   const state =
     known === null
       ? t('pianoSound.reading')
-      : downloading !== null
+      : downloading
         ? t('pianoSound.downloading')
         : t(known.kept > 0 ? 'pianoSound.partly' : 'pianoSound.none')
   return (
@@ -36,9 +32,7 @@ export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
           done={kept}
           total={known?.total ?? 1}
           label={t('player:pianoSheet.grand')}
-          said={
-            known ? percent(Math.min(1, kept / Math.max(1, known.total))) : t('pianoSound.reading')
-          }
+          said={known ? percent : t('pianoSound.reading')}
           className="flex-none"
         />
         <div className="flex min-h-5 items-center justify-between gap-3 text-sm text-muted-foreground large-text:flex-col large-text:items-start large-text:gap-0">
@@ -51,12 +45,12 @@ export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
           </p>
           {known ? (
             <span className="shrink-0 whitespace-nowrap tabular-nums">
-              {downloading === null
-                ? t('pianoSound.kept', {
+              {downloading
+                ? percent
+                : t('pianoSound.kept', {
                     kept: formatMegabytes(locale, kept),
                     total: formatMegabytes(locale, known.total),
-                  })
-                : percent(downloading)}
+                  })}
             </span>
           ) : null}
         </div>
@@ -67,7 +61,7 @@ export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
           setting="pianoSound.download"
           title={t('pianoSound.download')}
           detail={online ? undefined : t('pianoSound.needsInternet')}
-          disabled={known === null || downloading !== null || !online}
+          disabled={known === null || downloading || !online}
           onClick={() => void piano.download()}
         />
       )}
@@ -90,8 +84,6 @@ export function RemovePianoRow({ piano }: { piano: PianoSoundControl }) {
   }
   if (piano.sound.state !== 'known' || piano.sound.kept === 0) return null
   return (
-    <>
-      <Row tone="destructive" title={t('pianoSound.remove')} onClick={() => void askToRemove()} />
-    </>
+    <Row tone="destructive" title={t('pianoSound.remove')} onClick={() => void askToRemove()} />
   )
 }
