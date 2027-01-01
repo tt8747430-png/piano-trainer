@@ -124,7 +124,7 @@ const TAG_DECLARATIONS: Readonly<Record<string, TagDeclaration>> = TAGS
 
 const NODE_ATTRIBUTES: Readonly<Record<string, Attributes>> = {
   heading: { level: needed('number'), id: data('string'), ...STYLE },
-  paragraph: STYLE,
+  paragraph: { lead: data('boolean'), ...STYLE },
 }
 
 export interface TagSchema {

@@ -305,6 +305,15 @@ describe('writeSource', () => {
     ])
   })
 
+  it('reads a bold opening back as bold words when the line has no lead', () => {
+    const body = [
+      { kind: 'paragraph', text: { en: '**Octave** means eight.', ru: 'Октава.' }, data: {} },
+    ] as const
+    const { source, catalog } = writeSource({ front: { id: 'x' }, texts: {}, body })
+    const read = readSource(source, { ru: catalog })
+    expect(read.ok && read.value.body).toEqual(body)
+  })
+
   it('escapes Markdown so plain text reads back as written', () => {
     const plain = '# 1. *not* _bold_ [x] <b> {% y %} & | ~ \\ `code`'
     const line = inlineText([{ text: plain }])

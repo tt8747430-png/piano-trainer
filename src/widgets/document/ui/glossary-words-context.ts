@@ -10,7 +10,7 @@ import type { Lesson } from '@/entities/lesson'
 import { localText } from '@/shared/i18n'
 import { inlineParts } from '@/shared/lib/inline-markup'
 
-export type GlossedTexts = ReadonlyMap<LocalText, readonly (readonly TextPart[])[]>
+type GlossedTexts = ReadonlyMap<LocalText, readonly (readonly TextPart[])[]>
 
 export const Glossed = createContext<GlossedTexts>(new Map())
 

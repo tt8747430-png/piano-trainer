@@ -47,7 +47,7 @@ export function MarkTools({ editor }: { editor: Editor }) {
         label={t('edit.doc.bold')}
         pressed={bold}
         {...(reason ? { reason } : {})}
-        onClick={() => toggleBold()}
+        onClick={toggleBold}
         onMouseDown={keepFocus}
       />
       <Button
@@ -56,7 +56,7 @@ export function MarkTools({ editor }: { editor: Editor }) {
         label={t('edit.doc.italic')}
         pressed={italic}
         {...(reason ? { reason } : {})}
-        onClick={() => toggleItalic()}
+        onClick={toggleItalic}
         onMouseDown={keepFocus}
       />
       <LinkTool editor={editor} reason={reason} />

@@ -100,3 +100,18 @@ export const writtenInline = (parts: readonly InlinePart[], wordsOf: Words): str
 
 export const inlineText = (parts: readonly InlinePart[]): string =>
   writtenInline(parts, literalInline)
+
+export interface BoldOpening {
+  readonly lead: string
+  readonly text: string
+}
+
+const isPlainBold = (part: InlinePart) =>
+  part.bold === true && !part.italic && part.href === undefined
+
+export function boldOpening(marked: string): BoldOpening | null {
+  const [first, ...rest] = inlineParts(marked)
+  if (!first || !isPlainBold(first) || !rest[0]?.text.startsWith(' ')) return null
+  const text = inlineText(rest).trim()
+  return text === '' ? null : { lead: first.text.trim(), text }
+}

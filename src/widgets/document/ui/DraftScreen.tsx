@@ -10,7 +10,7 @@ import {
 } from '@/features/edit-score'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { Button, ScreenHeader, type EditAction, StatusMessage, type WayBack } from '@piano/ui'
-import { languageActions } from './LanguageChoice'
+import { languageActions } from './language-actions'
 
 export function DraftScreen<T>({
   draft,

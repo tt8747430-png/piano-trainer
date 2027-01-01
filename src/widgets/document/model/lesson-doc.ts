@@ -1,9 +1,11 @@
 import type { Locale, LocalText } from '@piano/ui/lib'
 import type { About, Lesson, LessonBlock, LessonSection } from '@/entities/lesson'
-import { isLocalText } from '@/shared/i18n'
+import { bothLanguages, inEveryLocale, inLocale, isLocalText } from '@/shared/i18n'
 import { inlineParts, inlineText, isSafeHref, type InlinePart } from '@/shared/lib/inline-markup'
 import type { BlockStyle } from '@/shared/lib/style'
 import { carriedBlockOf, carriedStyleOf, inStyle } from './carried'
+import { isBlank, joinedText, textBlockOf, wordsOfText } from './line-words'
+import { withTexts } from './block-texts'
 
 interface DocMark {
   readonly type: string
@@ -32,8 +34,6 @@ export const DOC = {
   noteText: 'noteText',
   example: 'lessonExample',
 } as const
-
-const BLANK: LocalText = { en: '', ru: '' }
 
 const run = (text: string, bold = false): DocNode[] =>
   text === '' ? [] : [{ type: 'text', text, ...(bold ? { marks: [{ type: 'bold' }] } : {}) }]
@@ -78,9 +78,9 @@ function blockNodeOf(block: LessonBlock, locale: Locale): DocNode {
         content: run(block.text[locale]),
       }
     case 'steps':
-      return { type: DOC.steps, attrs: { block }, content: itemNodes(block.steps, locale) }
+      return { type: DOC.steps, content: itemNodes(block.steps, locale) }
     case 'bullets':
-      return { type: DOC.bullets, attrs: { block }, content: itemNodes(block.bullets, locale) }
+      return { type: DOC.bullets, content: itemNodes(block.bullets, locale) }
     case 'note':
       return {
         type: DOC.note,
@@ -165,10 +165,14 @@ const runsIn = (node: DocNode | undefined): readonly DocNode[] =>
 
 const markedText = (runs: readonly DocNode[]): string => inlineText(runs.map(partOf))
 
-const written = (carried: unknown, locale: Locale, text: string): LocalText => ({
-  ...(isLocalText(carried) ? carried : BLANK),
-  [locale]: text,
-})
+const written = (carried: unknown, locale: Locale, text: string): LocalText =>
+  inLocale(isLocalText(carried) ? carried : bothLanguages(''), locale, text.trim())
+
+const tidied = (text: LocalText, marked: boolean): LocalText =>
+  inEveryLocale((locale) => {
+    const words = text[locale].trim()
+    return marked ? inlineText(inlineParts(words)) : words
+  })
 
 const styleOf = (node: DocNode): BlockStyle | undefined =>
   carriedStyleOf(node.attrs?.['style']) ?? undefined
@@ -179,23 +183,10 @@ const withStyle = (block: LessonBlock, node: DocNode): LessonBlock =>
 const carriedBlock = (node: DocNode): LessonBlock | null => carriedBlockOf(node.attrs?.['block'])
 
 function paragraphBlock(node: DocNode, locale: Locale): LessonBlock | null {
-  const carried = carriedBlock(node)
-  const runs = node.content ?? []
-  const parts = runs.map(partOf)
-  const after = parts.findIndex((part) => !part.bold)
-  const leading = after === -1 ? parts : parts.slice(0, after)
-  const following = parts[leading.length]?.text
-  const leads =
-    leading.every((part) => !part.italic && part.href === undefined) &&
-    (following === undefined || following.startsWith(' '))
-  const lead = leads ? leading.map((part) => part.text).join('') : ''
-  const text = leads ? inlineText(parts.slice(leading.length)).replace(/^ /, '') : inlineText(parts)
-  const was = carried?.kind === 'text' ? carried : undefined
-  const leadText = written(was?.lead, locale, lead)
-  const words = written(was?.text, locale, text)
-  const hasLead = leadText.en !== '' || leadText.ru !== ''
-  if (!hasLead && words.en === '' && words.ru === '') return null
-  return { kind: 'text', ...(hasLead ? { lead: leadText } : {}), text: words }
+  const was = carriedBlock(node)
+  const carried = was?.kind === 'text' ? wordsOfText(was) : null
+  const words = written(carried, locale, markedText(node.content ?? []))
+  return isBlank(words) ? null : textBlockOf(words)
 }
 
 const itemsOf = (node: DocNode, locale: Locale): LocalText[] =>
@@ -229,8 +220,10 @@ function unstyledBlockOf(node: DocNode, locale: Locale): LessonBlock | null {
         ...(rule ? { rule: written(note?.rule, locale, textOf(rule)) } : {}),
       }
     }
-    case DOC.example:
-      return carriedBlock(node)
+    case DOC.example: {
+      const block = carriedBlock(node)
+      return block && withTexts(block, tidied)
+    }
     default:
       return null
   }
@@ -263,7 +256,7 @@ function nodeSections(nodes: readonly DocNode[], locale: Locale): LessonSection[
   const current = (): Writing => {
     const last = sections.at(-1)
     if (last) return last
-    const opened: Writing = { heading: BLANK, blocks: [] }
+    const opened: Writing = { heading: bothLanguages(''), blocks: [] }
     sections.push(opened)
     return opened
   }
@@ -280,7 +273,8 @@ function nodeSections(nodes: readonly DocNode[], locale: Locale): LessonSection[
     }
     if (node.type === DOC.takeaway) {
       const section = current()
-      section.takeaway = written(node.attrs?.['text'], locale, markedText(runsIn(node)))
+      const said = written(node.attrs?.['text'], locale, markedText(runsIn(node)))
+      section.takeaway = section.takeaway ? joinedText([section.takeaway, said]) : said
       const style = styleOf(node)
       if (style) section.takeawayStyle = style
       continue
@@ -297,5 +291,15 @@ function nodeSections(nodes: readonly DocNode[], locale: Locale): LessonSection[
   }))
 }
 
-export const inBothLanguages = (lesson: Lesson, locale: Locale): Lesson =>
-  docToLesson(lessonToDoc(lesson, locale), lesson, locale === 'en' ? 'ru' : 'en')
+export function inBothLanguages(lesson: Lesson, locale: Locale): Lesson {
+  const other = locale === 'en' ? 'ru' : 'en'
+  const both = docToLesson(lessonToDoc(lesson, locale), lesson, other)
+  const inOther = (text: LocalText) => inLocale(text, other, text[locale])
+  return {
+    ...both,
+    sections: both.sections.map((section) => ({
+      ...section,
+      blocks: section.blocks.map((block) => withTexts(block, inOther)),
+    })),
+  }
+}

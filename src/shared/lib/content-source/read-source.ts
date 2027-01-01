@@ -121,11 +121,12 @@ class Reader {
   }
 
   paragraph(node: Node, parent: string | null): Parsed<SourceBlock> {
-    const data = dataOf(node.attributes, [])
+    const data = dataOf(node.attributes, ['lead'])
     if (!data.ok) return data
     const nodes = inlineChildren(node)
     const [first, ...rest] = nodes
-    if (parent === null && first?.type === 'strong' && isPlain(first.children)) {
+    const leads = parent === null && node.attributes.lead !== false
+    if (leads && first?.type === 'strong' && isPlain(first.children)) {
       const inline = inlineOf(rest, true)
       if (!inline.ok) return inline
       const { src, shown } = inline.value

@@ -8,7 +8,7 @@ import {
   type LessonVariant,
   type VariantExample,
 } from '@/entities/lesson'
-import { useQualityName, useScaleKindName } from '@/shared/i18n'
+import { bothLanguages, useQualityName, useScaleKindName } from '@/shared/i18n'
 import type { LocalText } from '@piano/ui/lib'
 import { C_MAJOR, CHORD_QUALITIES, INTERVAL_GROUPS, SCALE_KINDS } from '@piano/music'
 import { Button, Choice, Group, Picker, Row, Stepper, Field } from '@piano/ui'
@@ -119,7 +119,7 @@ function VersionsFields({
           onClick={() =>
             onChange({
               ...block,
-              variants: [...block.variants, { ...last, label: { en: '', ru: '' } }],
+              variants: [...block.variants, { ...last, label: bothLanguages('') }],
             })
           }
         >

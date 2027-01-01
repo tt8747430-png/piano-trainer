@@ -57,6 +57,7 @@
     "@supabase/supabase-js": "^2.120.1",
     "@tanstack/react-router": "^1.171.0",
     "@tiptap/core": "^3.35.2",
+    "@tiptap/extension-heading": "^3.35.2",
     "@tiptap/extensions": "^3.35.2",
     "@tiptap/pm": "^3.35.2",
     "@tiptap/react": "^3.35.2",

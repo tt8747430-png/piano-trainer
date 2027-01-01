@@ -27,7 +27,7 @@ const LESSON: Lesson = {
   ],
 }
 
-async function asked() {
+async function asked(listening = 0) {
   const keyboard = pretendKeyboard()
   const { container } = await render(
     <ServicesProvider
@@ -38,7 +38,7 @@ async function asked() {
       }}
     >
       <SettingsStoreProvider store={createSettingsStore()}>
-        <LessonSections lesson={LESSON} listening={0} />
+        <LessonSections lesson={LESSON} listening={listening} />
       </SettingsStoreProvider>
     </ServicesProvider>,
   )
@@ -67,6 +67,12 @@ it('sends the played keys to one question at a time, in order', async () => {
   await expect.poll(stages).toEqual(['right', 'right'])
   strike(60, 61)
   await expect.poll(stages).toEqual(['right', 'right'])
+})
+
+it('hears the played keys for a question in sight while another section is being read', async () => {
+  const { strike, stages } = await asked(1)
+  strike(60, 64, 67)
+  await expect.poll(stages).toEqual(['right', 'choosing'])
 })
 
 it('keeps a key chosen when it is played again', async () => {

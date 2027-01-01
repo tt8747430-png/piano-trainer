@@ -230,7 +230,7 @@ export function LinkFields({
             onChange={(scale) => go({ ...target, scale })}
           />
         </>
-      ) : target.opens === 'key' ? (
+      ) : target.opens === 'key' || target.opens === 'progressions' ? (
         <MusicPicker picks="key" value={target.key} onChange={(key) => go({ ...target, key })} />
       ) : target.opens === 'intervals' ? (
         <MusicPicker
@@ -239,8 +239,6 @@ export function LinkFields({
           value={target.root ?? C_MAJOR.tonic}
           onChange={(root) => go({ ...target, root })}
         />
-      ) : target.opens === 'progressions' ? (
-        <MusicPicker picks="key" value={target.key} onChange={(key) => go({ ...target, key })} />
       ) : null}
     </>
   )

@@ -5,8 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { Button, Group, Sheet } from '@piano/ui'
 import { LAPTOP, useElementSize, useMediaQuery } from '@piano/ui/lib'
 import { imageSource, type LessonBlock } from '@/entities/lesson'
-import { sanitiseStyle, type BlockStyle } from '@/shared/lib/style'
-import { carriedBlockOf, inStyle } from '../model/carried'
+import type { BlockStyle } from '@/shared/lib/style'
+import { carriedBlockOf, carriedStyleOf, inStyle } from '../model/carried'
 import { blockStart } from '../model/doc-blocks'
 import { useChosenBlock } from '../model/use-chosen-block'
 import { BlockFields } from './BlockFields'
@@ -79,8 +79,7 @@ export function BlockSettings({
   const laptop = useMediaQuery(LAPTOP)
   const openScore = use(OpenScore)
   const { node, index } = useChosenBlock(editor)
-  const saved: unknown = node?.attrs['style']
-  const style = saved ? sanitiseStyle(saved) : null
+  const style = carriedStyleOf(node?.attrs['style'])
   const setStyle = (next: BlockStyle | null) => setAttribute(editor, index, 'style', next)
   const block = node?.isAtom ? carriedBlockOf(node.attrs['block']) : null
   const name = node ? nodeName(node, t) : t('learn:edit.doc.block')

@@ -1,7 +1,7 @@
 import type { LessonAnswer } from '@/entities/lesson'
 
-export type AnswerKind = 'chord' | 'notes'
-export type AnswerOrder = 'any' | 'rising' | 'falling'
+type AnswerKind = 'chord' | 'notes'
+type AnswerOrder = 'any' | 'rising' | 'falling'
 
 export const answerKind = (answer: LessonAnswer): AnswerKind =>
   'chord' in answer ? 'chord' : 'notes'

@@ -145,7 +145,7 @@ export function PersonalCourseEditor({
   }
   const personalById = new Map(personal.map((lesson) => [lesson.id, lesson]))
   const level = levelLessons(locale)
-  const levelOf = new Map(level.map((each) => [each.key, each]))
+  const levelOf = new Map(level.map((each) => [each.key, each.detail]))
   const rows = value.lessons.flatMap((id): ReorderableRow[] => {
     const yours = personalById.get(id)
     if (yours)
@@ -157,13 +157,13 @@ export function PersonalCourseEditor({
           link: <Link to="/lessons/$lessonId/edit" params={{ lessonId: id }} />,
         },
       ]
-    const app = levelOf.get(id)
+    const app = lessonById(id)
     return app
       ? [
           {
             key: id,
-            title: app.title,
-            detail: app.detail,
+            title: localText(app.title, locale),
+            detail: levelOf.get(id),
             link: (
               <Link
                 to="/lessons/$lessonId"
@@ -196,9 +196,7 @@ export function PersonalCourseEditor({
   const create = async (name: string) => {
     const id = making?.create(name)
     if (!id) return false
-    const next = { ...value, lessons: [...value.lessons, id] }
-    setValue(next)
-    saving.save(next)
+    change({ ...value, lessons: [...value.lessons, id] })
     saving.flush()
     await navigate({
       to: '/lessons/$lessonId/edit',

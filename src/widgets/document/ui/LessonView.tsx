@@ -87,7 +87,7 @@ function UpRow({ up, onGo }: { up: UpLink; onGo: () => void }) {
   )
 }
 
-export interface Onward {
+interface Onward {
   readonly link: ReactElement
   readonly label: string
   readonly ahead: boolean
@@ -190,7 +190,7 @@ export function LessonSections({
         const asked = (
           <QuestionBlock
             key={id}
-            ref={section === listening ? askedAs(id) : undefined}
+            ref={askedAs(id)}
             ask={block.ask}
             said={block.answer}
             answer={answer}

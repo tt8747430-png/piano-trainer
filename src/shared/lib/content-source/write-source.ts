@@ -1,5 +1,6 @@
 import type { LocalText } from '@piano/ui/lib'
 import {
+  boldOpening,
   inlineParts,
   literalInline,
   writtenInline,
@@ -155,7 +156,9 @@ class Writer {
         return `### ${this.inline(block.text, 'subheading', false)}${annotation(block.data)}`
       case 'paragraph': {
         const lead = block.lead ? `**${this.inline(block.lead, 'lead', false)}** ` : ''
-        return `${lead}${this.inline(block.text, parent ?? 'text', true)}${annotation(block.data)}`
+        const readsAsLead = !block.lead && parent === null && boldOpening(block.text.en) !== null
+        const data = readsAsLead ? { lead: false, ...block.data } : block.data
+        return `${lead}${this.inline(block.text, parent ?? 'text', true)}${annotation(data)}`
       }
       case 'list':
         return block.items

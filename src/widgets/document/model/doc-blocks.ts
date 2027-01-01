@@ -1,10 +1,11 @@
 import type { LocalText } from '@piano/ui/lib'
-import { inEveryLocale, isLocalText } from '@/shared/i18n'
-import { inlineParts, inlineText, literalInline } from '@/shared/lib/inline-markup'
+import { isLocalText } from '@/shared/i18n'
 import type { Node } from '@tiptap/pm/model'
 import { NodeSelection, TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state'
-import { isRecord } from '@/shared/lib'
+import { carriedBlockOf } from './carried'
 import { DOC } from './lesson-doc'
+import { keepingWords } from './carried-words'
+import { joinedText, markedOf, plainOf, wordsOfText } from './line-words'
 
 export const fixedBlocks = (doc: Node): number => (doc.firstChild?.type.name === DOC.title ? 2 : 0)
 
@@ -64,7 +65,7 @@ export function moveBlockTo(state: EditorState, from: number, to: number): Trans
 export function duplicateBlock(state: EditorState, index: number): Transaction | null {
   if (index < fixedBlocks(state.doc) || index >= state.doc.childCount) return null
   const node = state.doc.child(index)
-  return state.tr.insert(blockStart(state.doc, index) + node.nodeSize, node)
+  return keepingWords(state.tr.insert(blockStart(state.doc, index) + node.nodeSize, node))
 }
 
 export function removeBlock(state: EditorState, index: number): Transaction | null {
@@ -85,16 +86,16 @@ export const TURN_INTO = [
 export type TurnInto = (typeof TURN_INTO)[number]
 
 const TURN_OF: Record<string, TurnInto> = {
-  paragraph: 'text',
-  heading: 'section',
-  orderedList: 'steps',
-  bulletList: 'bullets',
-  note: 'note',
-  takeaway: 'takeaway',
+  [DOC.paragraph]: 'text',
+  [DOC.heading]: 'section',
+  [DOC.steps]: 'steps',
+  [DOC.bullets]: 'bullets',
+  [DOC.note]: 'note',
+  [DOC.takeaway]: 'takeaway',
 }
 
 export const blockTurn = (node: Node): TurnInto | null =>
-  node.type.name === 'heading' && node.attrs['level'] === 3
+  node.type.name === DOC.heading && node.attrs['level'] === 3
     ? 'subheading'
     : (TURN_OF[node.type.name] ?? null)
 
@@ -104,29 +105,9 @@ interface Line {
   readonly marked: LocalText | null
 }
 
-const markedOf = (plain: unknown): LocalText | null =>
-  isLocalText(plain) ? inEveryLocale((locale) => literalInline(plain[locale])) : null
+const wordsIn = (value: unknown): LocalText | null => (isLocalText(value) ? value : null)
 
-const plainOf = (marked: LocalText | null): LocalText | null =>
-  marked &&
-  inEveryLocale((locale) =>
-    inlineParts(marked[locale])
-      .map((part) => part.text)
-      .join(''),
-  )
-
-const joinedWords = (words: readonly string[]): string =>
-  words.filter((each) => each !== '').join(' ')
-
-const withLead = (lead: LocalText, text: LocalText): LocalText =>
-  inEveryLocale((locale) =>
-    joinedWords([inlineText([{ text: lead[locale], bold: true }]), text[locale]]),
-  )
-
-function paragraphWords(block: Readonly<Record<string, unknown>> | undefined): LocalText | null {
-  if (block?.['kind'] !== 'text' || !isLocalText(block['text'])) return null
-  return isLocalText(block['lead']) ? withLead(block['lead'], block['text']) : block['text']
-}
+const plainIn = (value: unknown): LocalText | null => (isLocalText(value) ? markedOf(value) : null)
 
 const lineOf = (node: Node, marked: LocalText | null): Line => {
   const runs: unknown[] = []
@@ -137,28 +118,27 @@ const lineOf = (node: Node, marked: LocalText | null): Line => {
 }
 
 function linesOf(node: Node): Line[] {
-  const carried: unknown = node.attrs['block']
-  const block = isRecord(carried) ? carried : undefined
+  const block = carriedBlockOf(node.attrs['block'])
   const lines: Line[] = []
-  const carriedWords = (words: unknown) => (isLocalText(words) ? words : null)
   switch (node.type.name) {
-    case 'orderedList':
-    case 'bulletList':
-      node.forEach((item) => lines.push(lineOf(item, carriedWords(item.attrs['text']))))
+    case DOC.steps:
+    case DOC.bullets:
+      node.forEach((item) => lines.push(lineOf(item, wordsIn(item.attrs['text']))))
       return lines
-    case 'note':
+    case DOC.note: {
+      const note = block?.kind === 'note' ? block : undefined
       node.forEach((part) => {
-        const own =
-          part.type.name === 'noteRule' ? markedOf(block?.['rule']) : carriedWords(block?.['text'])
+        const own = part.type.name === DOC.noteRule ? plainIn(note?.rule) : wordsIn(note?.text)
         if (part.textContent || node.childCount === 1) lines.push(lineOf(part, own))
       })
       return lines
-    case 'paragraph':
-      return [lineOf(node, paragraphWords(block))]
-    case 'takeaway':
-      return [lineOf(node, carriedWords(node.attrs['text']))]
+    }
+    case DOC.paragraph:
+      return [lineOf(node, block?.kind === 'text' ? wordsOfText(block) : null)]
+    case DOC.takeaway:
+      return [lineOf(node, wordsIn(node.attrs['text']))]
     default:
-      return [lineOf(node, markedOf(node.attrs['text']))]
+      return [lineOf(node, plainIn(node.attrs['text']))]
   }
 }
 
@@ -171,7 +151,7 @@ const together = (lines: readonly Line[]): Line => {
     text: lines.map((each) => each.text).join(' '),
     runs: lines.flatMap((each, at) => (at === 0 ? each.runs : [...words(' '), ...each.runs])),
     marked: lines.some((each) => each.marked)
-      ? inEveryLocale((locale) => joinedWords(lines.map((each) => each.marked?.[locale] ?? '')))
+      ? joinedText(lines.flatMap((each) => each.marked ?? []))
       : null,
   }
 }
@@ -179,9 +159,9 @@ const together = (lines: readonly Line[]): Line => {
 const listed = (type: string, lines: readonly Line[]) => ({
   type,
   content: lines.map((each) => ({
-    type: 'listItem',
+    type: DOC.step,
     attrs: { text: each.marked },
-    content: [{ type: 'paragraph', content: each.runs }],
+    content: [{ type: DOC.paragraph, content: each.runs }],
   })),
 })
 
@@ -190,40 +170,40 @@ function turned(lines: readonly Line[], into: TurnInto): Record<string, unknown>
   switch (into) {
     case 'text':
       return lines.map((each) => ({
-        type: 'paragraph',
+        type: DOC.paragraph,
         attrs: { block: each.marked ? { kind: 'text', text: each.marked } : null },
         content: each.runs,
       }))
     case 'steps':
-      return [listed('orderedList', lines)]
+      return [listed(DOC.steps, lines)]
     case 'bullets':
-      return [listed('bulletList', lines)]
+      return [listed(DOC.bullets, lines)]
     case 'note':
       return [
         {
-          type: 'note',
+          type: DOC.note,
           attrs: { block: one.marked ? { kind: 'note', text: one.marked } : null },
-          content: [{ type: 'noteText', content: one.runs }],
+          content: [{ type: DOC.noteText, content: one.runs }],
         },
       ]
     case 'section':
       return [
         {
-          type: 'heading',
-          attrs: { level: 2, text: plainOf(one.marked) },
+          type: DOC.heading,
+          attrs: { level: 2, text: one.marked && plainOf(one.marked) },
           content: words(one.text),
         },
       ]
     case 'subheading':
       return [
         {
-          type: 'heading',
-          attrs: { level: 3, text: plainOf(one.marked) },
+          type: DOC.heading,
+          attrs: { level: 3, text: one.marked && plainOf(one.marked) },
           content: words(one.text),
         },
       ]
     case 'takeaway':
-      return [{ type: 'takeaway', attrs: { text: one.marked }, content: one.runs }]
+      return [{ type: DOC.takeaway, attrs: { text: one.marked }, content: one.runs }]
   }
 }
 

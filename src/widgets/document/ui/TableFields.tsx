@@ -1,8 +1,8 @@
 import { use } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { LessonBlock } from '@/entities/lesson'
-import { Textarea } from '@piano/ui/primitives/textarea'
 import { DocLocale } from './doc-locale'
+import { WordsField } from './WordsField'
 
 type Table = Extract<LessonBlock, { kind: 'table' }>
 
@@ -34,17 +34,12 @@ export function TableFields({
               <tr key={r} className={r === 0 ? 'bg-muted font-semibold' : 'line-t'}>
                 {row.map((cell, c) => (
                   <td key={c} className="min-w-28 p-0 align-top not-first:line-s">
-                    <Textarea
-                      rows={1}
-                      lang={locale}
-                      aria-label={t('edit.doc.table.cell', { row: r + 1, column: c + 1 })}
+                    <WordsField
+                      label={t('edit.doc.table.cell', { row: r + 1, column: c + 1 })}
                       placeholder={r === 0 ? t('edit.doc.table.head') : undefined}
                       value={cell[locale]}
                       className="min-h-11 resize-none rounded-none border-0 bg-transparent px-3 py-2.5 text-base shadow-none focus:bg-chosen focus:inset-ring-0 md:text-base dark:bg-transparent"
-                      onKeyDown={(event) => {
-                        if (event.key === 'Enter') event.preventDefault()
-                      }}
-                      onChange={(event) => setCell(r, c, event.target.value.replace(/\n/g, ' '))}
+                      onChange={(words) => setCell(r, c, words)}
                     />
                   </td>
                 ))}
