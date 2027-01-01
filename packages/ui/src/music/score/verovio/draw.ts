@@ -392,7 +392,7 @@ function pageElement(svg: string, document: Document): SVGSVGElement {
 const PER_MM = 100
 const lineWidth = ({ width, margins }: PageSetup) => (width - margins.left - margins.right) * PER_MM
 
-function respacedWidths(score: Score, options: PageDrawing) {
+function respacedWidths(score: Score, options: PageDrawing, { from, to }: Run['bars']) {
   const { page, staves, chordSymbols, labels } = options
   const spacing = page.noteSpacing * NOTE_SPACINGS.to
   const changes = score.measures.some((measure) => measure.noteSpacing !== undefined)
@@ -407,7 +407,7 @@ function respacedWidths(score: Score, options: PageDrawing) {
     diagramsOver(options) ? DIAGRAM_WIDTH : 0,
   )
   return {
-    widths: widths.map((width, bar) => ({ bar, width })),
+    widths: widths.slice(from, to).map((width, at) => ({ bar: from + at, width })),
     room:
       ((page.width - page.margins.left - page.margins.right) * PX_PER_MM) / scale -
       systemLead(score),
@@ -423,7 +423,7 @@ async function engraveBalanced(score: Score, options: PageDrawing, run: Run): Pr
     pickup: from === 0 && score.pickup === true,
     last: to === score.measures.length,
   }
-  const respaced = respacedWidths(score, options)
+  const respaced = respacedWidths(score, options, run.bars)
   const natural = respaced ? [] : await engrave(mei, { scale: 1, page, natural: true })
   const perSystem = page.barsPerSystem
   const starts = respaced
