@@ -5,6 +5,7 @@ export { useSongHistory, type SongHistory } from './ui/use-song-history'
 
 export { SongChartView } from './ui/SongChartView'
 
+export { sectionRange } from './model/section-loop'
 export { shownView, viewNeeds, type ViewNeeds } from './model/view-needs'
 
 export { ChordDetailsSheet } from './ui/ChordDetailsSheet'

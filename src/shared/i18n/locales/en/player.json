@@ -151,6 +151,7 @@
     "open": "Go to {{name}}",
     "shown": "{{movement}} · {{version}}"
   },
+  "outsideLoop": "Outside the loop",
   "diagramsRow": "Chords, one at a time",
   "noChordShort": "N.C.",
   "line": {
@@ -592,6 +593,8 @@
     "slower": "Play 5% slower",
     "loop": "Loop",
     "metronome": "Metronome on or off",
+    "sectionBefore": "To the section before",
+    "sectionAfter": "To the next section",
     "start": "Back to where you began, then the start",
     "reachBack": "Loop a bar further back, or one less",
     "reachNext": "Loop a bar further forward, or one less",

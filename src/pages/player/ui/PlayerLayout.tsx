@@ -53,6 +53,7 @@ import type { PrintedSong } from '../model/printed-song'
 import { hiddenBars } from '../model/from-memory'
 import { usePaceChoices, type MemoryChoice } from '../model/use-pace-choices'
 import { usePlayedRun } from '../model/use-played-run'
+import { useSongPlaces } from '../model/use-song-places'
 import { useShownMusic } from '../model/use-shown-music'
 import { useSongMenu, type SongActions } from '../model/use-song-menu'
 import { PlayerKeys } from './PlayerKeys'
@@ -214,6 +215,7 @@ export function PlayerLayout({
   const prompting = player.feedback !== null || view.mode === 'wait'
   const played = usePlayedRun({ title, view, player, performance })
   usePlayerShortcuts(player, view, onClose, played.shown ? played.dismiss : null)
+  const places = useSongPlaces(song, player, !played.shown)
   const songRun = useSongRun()
   const hardest = player.feedback?.kind === 'finished' ? player.feedback.hardest : null
   const listensNext = useRef(false)
@@ -307,7 +309,11 @@ export function PlayerLayout({
             }))}
             value={panels.open === 'none' ? null : panels.open}
             onValue={(next) => panels.onOpen(next ?? 'none')}
-            search={{ actions: found, more: () => acts, onShortcuts: openShortcuts }}
+            search={{
+              actions: found,
+              more: () => [...acts, ...places()],
+              onShortcuts: openShortcuts,
+            }}
             panel={
               panels.open === 'none' ? null : (
                 <RailPanel title={t(`rail.${panels.open}`)}>{panelBody[panels.open]}</RailPanel>
