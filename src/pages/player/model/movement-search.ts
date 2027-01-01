@@ -8,5 +8,11 @@ export function movementSearch(
 ): Partial<PlayerSearch> {
   const next = focusPiece(piece, id).tempo
   const kept = tempo === undefined ? undefined : Math.round((next * tempo) / piece.tempo)
-  return { flow: id, bar: undefined, loop: undefined, tempo: kept === next ? undefined : kept }
+  return {
+    flow: id,
+    bar: undefined,
+    loop: undefined,
+    turns: undefined,
+    tempo: kept === next ? undefined : kept,
+  }
 }

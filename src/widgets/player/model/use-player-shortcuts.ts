@@ -18,6 +18,7 @@ type ShortcutPlayer = Pick<
   | 'click'
   | 'setClick'
   | 'listenAt'
+  | 'playListening'
   | 'setLoop'
   | 'toggleLoop'
   | 'reachLoop'
@@ -48,8 +49,7 @@ export function usePlayerShortcuts(
   }
   const halfSpeed = () => {
     if (playing) return practice.stop()
-    player.listenAt(speedTempo(player.ownTempo, HALF))
-    practice.play()
+    player.playListening(speedTempo(player.ownTempo, HALF))
   }
   const pace = (by: -1 | 1): Shortcut => ({
     label: t(by > 0 ? 'shortcuts.faster' : 'shortcuts.slower'),

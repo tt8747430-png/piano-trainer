@@ -20,7 +20,7 @@ import {
 } from '@/entities/piece'
 import type { StaffId } from '@piano/music/notation'
 import { selectPlayback, useSettings } from '@/entities/settings'
-import { useProgress, useProgressStoreApi, withWaitScore } from '@/entities/progress'
+import { useProgressStoreApi, withWaitScore } from '@/entities/progress'
 import { WEAK, weakAfter } from '@/entities/take'
 import {
   isCleanPass,
@@ -51,7 +51,7 @@ import type { Performance } from '@piano/music/arrangement'
 import type { SetupChange } from '@/widgets/player-setup'
 import { passReport, usePracticePlayer } from '@/widgets/player'
 import { grownLoop } from './growing-loop'
-import { nextTurn, turnsIn } from './hands-in-turn'
+import { nextTurn, turnsIn, withTurn } from './hands-in-turn'
 import { resolveChoice, searchPatch, type PlayerSearch } from './player-search'
 import type { WalkingPlayerOf } from './player-of'
 import { usePlayedLoops, type NamedLoop } from './use-played-loops'
@@ -65,7 +65,6 @@ interface PiecePlayerOf extends WalkingPlayerOf<PracticeChoice, SetupChange> {
   readonly syncBars: readonly number[]
   readonly live: LiveTempoControls
   readonly mine: readonly StaffId[] | null
-  readonly bestBefore: number | null
   readonly weak: readonly BarRange[]
   readonly loops: readonly NamedLoop[]
 }
@@ -140,7 +139,9 @@ export function usePlayer(
     )
     return part ? playerStaves(part) : null
   }, [piece, choice.version, search.part])
-  const player = usePracticePlayer(performance, search, setSearch, piece.tempo, {
+  const changeView = (change: Partial<PlayerSearch>) =>
+    setSearch(withTurn(change, search.turns, performance))
+  const player = usePracticePlayer(performance, search, changeView, piece.tempo, {
     recording,
     staves,
     mine,
@@ -168,14 +169,6 @@ export function usePlayer(
     lastBar,
     pickup,
   )
-  const bestNow = useProgress((now) => (mine ? null : (now.songs[key]?.best[state.hands] ?? null)))
-  const [before, setBefore] = useState<{ passes: number; best: number | null }>({
-    passes,
-    best: null,
-  })
-  if (before.passes !== passes)
-    setBefore({ passes, best: state.loop || state.lastPassSlips === null ? before.best : bestNow })
-  const bestBefore = before.best
   const [marked, setMarked] = useState<{
     passes: number
     performance: Performance
@@ -206,13 +199,13 @@ export function usePlayer(
     const turns = search.turns && !mine && player.loop ? turnsIn(performance, player.loop) : null
     const turn = turns && nextTurn(turns, state.hands)
     if (turn && turn !== turns[0] && turn !== 'rh') {
-      player.setHands(turn)
+      setSearch({ turns: turn })
       say(t(`handsInTurn.now.${turn}`))
       return
     }
     const startAgain = (words: string, loop: BarRange | null) => {
       const first = turns && loop ? turnsIn(performance, loop)[0] : null
-      if (first) player.setHands(first)
+      if (first) setSearch({ turns: first })
       say(first === 'rh' ? `${words} ${t('handsInTurn.again')}` : words)
     }
     const faster = search.speedTraining
@@ -255,7 +248,6 @@ export function usePlayer(
     choice,
     performance,
     player,
-    bestBefore,
     loops,
     weak: marked.zones,
     fit,

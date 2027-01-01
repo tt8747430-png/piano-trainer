@@ -174,3 +174,20 @@ describe('the part a rhythm run judges', () => {
     expect([right, left].map(tappedBy({ hands: 'lh', mine: null }))).toEqual([false, true])
   })
 })
+
+it('counts every run that comes to the end, also one begun further on', () => {
+  const play = (state: PracticeState) => practiceReducer(state, { type: 'play' })
+  const answer = (state: PracticeState, key: number) => {
+    const played = practiceReducer(state, { type: 'noteOn', midi: midi(key) })
+    return practiceReducer(played, { type: 'advance', arrival: played.arrival })
+  }
+  const whole = [60, 62, 64].reduce(answer, play(initialPractice(SONG, 'wait', 'both')))
+  const jumped = practiceReducer(play(whole), { type: 'jumpToBeatGroup', beatGroup: 2 })
+  const second = answer(jumped, 64)
+  expect(
+    [whole, second].map(({ outcome, finishes, passes }) => [outcome, finishes, passes]),
+  ).toEqual([
+    ['finished', 1, 1],
+    ['finished', 2, 1],
+  ])
+})

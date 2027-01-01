@@ -180,7 +180,6 @@ export function RunLayout({
     practice.play()
   }
   usePlayerPedals({
-    performance,
     practice,
     play: result ? () => again(() => undefined) : start,
     loop: player.toggleLoop,

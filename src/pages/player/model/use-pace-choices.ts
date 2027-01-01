@@ -19,7 +19,7 @@ import {
 import { loopParam, PRACTICE_MODES } from '@/features/playback'
 import { selectPlayback, useSettings } from '@/entities/settings'
 import { SWING_FEELS } from '@/shared/lib/schedule'
-import { HANDS, type Hands } from '@piano/music'
+import { HANDS } from '@piano/music'
 import type { PlaysOn } from './use-movements'
 import { FROM_MEMORY, type FromMemory } from './from-memory'
 import type { NamedLoop } from './use-played-loops'
@@ -38,7 +38,6 @@ export interface GrowthChoice {
 export interface TurnsChoice {
   readonly on: boolean
   readonly start: () => void
-  readonly onHands: (hands: Hands) => void
 }
 
 export function usePaceChoices(
@@ -88,7 +87,7 @@ export function usePaceChoices(
         value,
         label: t(`common:hands.${value}`),
         chosen: !turns?.on && view.hands === value,
-        pick: () => (turns ? turns.onHands(value) : player.setHands(value)),
+        pick: () => player.setHands(value),
       })),
       ...(turns
         ? [

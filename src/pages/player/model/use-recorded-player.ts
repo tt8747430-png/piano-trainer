@@ -74,6 +74,10 @@ export function useRecordedPlayer(
       next: nothing,
       back: stop,
       jumpToBeatGroup: nothing,
+      turnBar: nothing,
     },
+    toggleLoop: nothing,
+    setLoop: nothing,
+    reachLoop: nothing,
   }
 }

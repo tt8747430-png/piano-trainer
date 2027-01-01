@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import { flowCasts, flowOf, isDegreePiece, type FlowId, type Piece } from '@/entities/piece'
+import type { PracticeMode } from '@/features/playback'
 import { movementSearch } from './movement-search'
 import type { PlayerSearch } from './player-search'
 
@@ -27,7 +28,10 @@ export function useMovements(
     nextSong,
   }: {
     tempo: number | undefined
-    practice: { readonly state: { readonly playing: boolean }; readonly play: () => void }
+    practice: {
+      readonly state: { readonly playing: boolean; readonly mode: PracticeMode }
+      readonly play: () => void
+    }
     playsOn: PlaysOn
     timesThrough: number
     recording: boolean
@@ -49,13 +53,14 @@ export function useMovements(
     const pause = setTimeout(goOn, PAUSE_MS)
     return () => clearTimeout(pause)
   }, [playsOn.on])
-  const startedByHand = useEffectEvent(() => {
+  const takenOver = useEffectEvent(() => {
     if (playsOn.on) playsOn.set(false)
   })
-  const { playing } = practice.state
+  const { playing, mode } = practice.state
+  const byHand = playing || recording || mode !== 'listen'
   useEffect(() => {
-    if (playing) startedByHand()
-  }, [playing])
+    if (byHand) takenOver()
+  }, [byHand])
   const playedThrough = useEffectEvent(() => {
     if (recording) return
     const casts = several ? flowCasts(several) : []

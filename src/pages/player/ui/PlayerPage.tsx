@@ -57,7 +57,7 @@ import {
 } from '@/widgets/player-setup'
 import { resolveChoice, type PlayerSearch } from '../model/player-search'
 import { versionParams } from '../model/song-version-search'
-import { grownLoop } from '../model/growing-loop'
+import { firstLoop } from '../model/growing-loop'
 import { turnsIn } from '../model/hands-in-turn'
 import { handReach } from '../model/hand-reach'
 import { useOpeningBar } from '../model/use-opening-bar'
@@ -88,7 +88,11 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
   const asked = useSearch({ from: '/full-screen/play/$pieceId' })
   const [recording, setRecording] = useState(false)
   const search = useMemo(
-    () => (recording ? { ...asked, mode: 'listen' as const } : asked),
+    () => ({
+      ...asked,
+      hands: asked.turns ?? asked.hands,
+      ...(recording ? { mode: 'listen' as const } : {}),
+    }),
     [asked, recording],
   )
   const close = useUp()
@@ -104,7 +108,6 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
     movementKey,
     played,
     syncBars,
-    bestBefore,
     loops,
     weak,
     live,
@@ -254,14 +257,11 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
         memory={{ hidden: search.memory, onHidden: (memory) => setSearch({ memory }) }}
         loops={loops}
         turns={{
-          on: player.loop !== null && search.turns === true,
-          start: () =>
-            setSearch({
-              turns: true,
-              hands: turnsIn(performance, player.loop ?? { first: bar, last: bar })[0],
-              ...(player.loop ? {} : { loop: loopParam({ first: bar, last: bar }) }),
-            }),
-          onHands: (hands) => setSearch({ hands, turns: undefined }),
+          on: search.turns !== undefined,
+          start: () => {
+            const loop = player.loop ?? { first: bar, last: bar }
+            setSearch({ turns: turnsIn(performance, loop)[0], loop: loopParam(loop) })
+          },
         }}
         growth={{
           way: player.loop ? search.growth : undefined,
@@ -269,7 +269,7 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
             setSearch({
               growth,
               ...(growth && !player.loop
-                ? { loop: loopParam(grownLoop(null, growth, performance.bars.length)) }
+                ? { loop: loopParam(firstLoop(performance, player.practice.state, growth)) }
                 : {}),
             }),
         }}
@@ -396,7 +396,6 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
             : undefined
         }
         nextSong={nextSong}
-        bestBefore={bestBefore}
         onClose={close}
       />
     </PieceInversions>

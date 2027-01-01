@@ -1,20 +1,17 @@
-import { beatGroupInBar, useMidiCommands, writtenBarAt } from '@/features/playback'
+import { useMidiCommands } from '@/features/playback'
 import type { PracticePlayer } from '@/widgets/player'
-import type { Performance } from '@piano/music/arrangement'
 
 type Practice = PracticePlayer['practice']
 
 export function usePlayerPedals({
-  performance,
   practice,
   play,
   loop,
   hearBar,
   playsOnly = false,
 }: {
-  performance: Performance
-  practice: Pick<Practice, 'stop' | 'jumpToBeatGroup'> & {
-    readonly state: Pick<Practice['state'], 'playing' | 'beatGroup'>
+  practice: Pick<Practice, 'stop' | 'turnBar'> & {
+    readonly state: Pick<Practice['state'], 'playing'>
   }
   play: () => void
   loop: () => void
@@ -22,12 +19,7 @@ export function usePlayerPedals({
   playsOnly?: boolean
 }): void {
   const turn = (by: -1 | 1) => {
-    if (playsOnly) return
-    const group = beatGroupInBar(
-      performance,
-      writtenBarAt(performance, practice.state.beatGroup) + by,
-    )
-    if (group !== null) practice.jumpToBeatGroup(group)
+    if (!playsOnly) practice.turnBar(by)
   }
   useMidiCommands({
     play: practice.state.playing ? practice.stop : play,

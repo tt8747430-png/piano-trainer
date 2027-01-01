@@ -42,7 +42,7 @@ export function usePlayedRun({
   chords?: readonly (readonly StaffStep[])[]
 }): PlayedRunRecord {
   const { tempo, practice } = player
-  const { passes: pass, hands, mine } = practice.state
+  const { finishes, hands, mine } = practice.state
   const tapped =
     view.mode === 'rhythm' && practice.state.outcome === 'finished' ? practice.rhythm : null
   const waited = player.feedback?.kind === 'finished' ? player.feedback : null
@@ -64,23 +64,23 @@ export function usePlayedRun({
   const location = useLocation()
   const key = playedKey(location.pathname, location.searchStr)
   const [ended, setEnded] = useState<{
-    readonly pass: number
+    readonly finishes: number
     readonly before: TrainerRecord | undefined
   } | null>(null)
-  if (played !== null && ended?.pass !== pass)
-    setEnded({ pass, before: store.getState().trainers[key] })
+  if (played !== null && ended?.finishes !== finishes)
+    setEnded({ finishes, before: store.getState().trainers[key] })
   const [left, setLeft] = useState(-1)
   const kept = useRef(-1)
   useEffect(() => {
-    if (played === null || ended === null || kept.current === ended.pass) return
-    kept.current = ended.pass
+    if (played === null || ended === null || kept.current === ended.finishes) return
+    kept.current = ended.finishes
     recordPlayedRun(store, key, { ...played, href: location.href }, new Date())
   }, [played, ended, store, key, location.href])
   const latest = useProgress((state) => state.history[0])
   const runs = useProgress((state) => state.trainers[key]?.runs ?? 0)
   const shown =
     ended !== null &&
-    left !== ended.pass &&
+    left !== ended.finishes &&
     latest?.kind === 'played' &&
     runs === (ended.before?.runs ?? 0) + 1
       ? {
@@ -93,7 +93,7 @@ export function usePlayedRun({
   return {
     shown,
     dismiss: () => {
-      if (ended) setLeft(ended.pass)
+      if (ended) setLeft(ended.finishes)
     },
   }
 }

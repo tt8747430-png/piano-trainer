@@ -2,7 +2,14 @@ import { useState } from 'react'
 import { expect, it, vi } from 'vitest'
 import { renderHook } from 'vitest-browser-react'
 import type { ChartPiece } from '@/entities/piece'
+import type { PracticeMode } from '@/features/playback'
 import { useMovements } from './use-movements'
+
+interface Turn {
+  readonly playing?: boolean
+  readonly recording?: boolean
+  readonly mode?: PracticeMode
+}
 
 const oneMovement: ChartPiece = {
   id: 'sonatina',
@@ -60,7 +67,7 @@ it.each([
     (timesThrough = 0) =>
       useMovements(piece, setSearch, {
         tempo: undefined,
-        practice: { state: { playing: false }, play: vi.fn() },
+        practice: { state: { playing: false, mode: 'listen' }, play: vi.fn() },
         playsOn: { on: false, set },
         timesThrough,
         recording,
@@ -78,25 +85,27 @@ it.each([
 
 it.each([
   ['starts the next song after the pause', [], 1],
-  ['leaves it still once the learner has played and paused it', [true, false], 0],
-])('%s', async (_, pressed, starts) => {
+  ['leaves it still once the learner has played and paused it', [{ playing: true }, {}], 0],
+  ['leaves it still once the learner records', [{ recording: true }, {}], 0],
+  ['leaves it still once another mode is chosen', [{ mode: 'wait' as const }], 0],
+])('%s', async (_, turns, starts) => {
   vi.useFakeTimers()
   const play = vi.fn()
   const { rerender, unmount } = await renderHook(
-    (playing = false) => {
+    ({ playing = false, recording = false, mode = 'listen' }: Turn = {}) => {
       const [on, set] = useState(true)
       return useMovements(oneMovement, vi.fn(), {
         tempo: undefined,
-        practice: { state: { playing }, play },
+        practice: { state: { playing, mode }, play },
         playsOn: { on, set },
         timesThrough: 0,
-        recording: false,
+        recording,
         nextSong: undefined,
       })
     },
-    { initialProps: false },
+    { initialProps: {} },
   )
-  for (const playing of pressed) await rerender(playing)
+  for (const turn of turns) await rerender(turn)
   vi.advanceTimersByTime(2500)
   expect(play).toHaveBeenCalledTimes(starts)
   await unmount()

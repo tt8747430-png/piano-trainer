@@ -21,6 +21,7 @@ function Player({ result }: { result: (() => void) | null }) {
       click: false,
       setClick: nothing,
       listenAt: nothing,
+      playListening: nothing,
       setLoop: nothing,
       toggleLoop: nothing,
       reachLoop: nothing,

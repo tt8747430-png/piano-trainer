@@ -1,5 +1,5 @@
 import type { KeyMark, VerdictMark } from '@piano/ui/music'
-import { useCallback, useMemo, useRef } from 'react'
+import { useCallback, useMemo, useRef, useEffect, useEffectEvent } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import {
   PAN,
@@ -94,6 +94,7 @@ export interface PracticePlayer {
   setKeys(on: boolean): void
   setMode(mode: PracticeMode): void
   listenAt(tempo: number): void
+  playListening(tempo: number): void
   readonly speedTraining: boolean
   setSpeedTraining(on: boolean): void
   setHands(hands: Hands): void
@@ -168,8 +169,7 @@ export function usePracticePlayer(
     [view.loop, performance.bars.length],
   )
   const practisedHand = view.hands
-  const playsOnce =
-    once && view.mode === 'listen' && !loop && !view.speedTraining && view.rest === undefined
+  const playsOnce = once && view.mode === 'listen' && !loop && !view.speedTraining
   const practice = usePractice(performance, {
     mode: view.mode,
     hands: practisedHand,
@@ -252,6 +252,15 @@ export function usePracticePlayer(
   )
   const hidden = useMemo(() => hiddenStaves(staves), [staves])
   const anchor = useRef<number | null>(null)
+  const listenAt = (next: number) =>
+    setView({ mode: 'listen', tempo: next === ownTempo ? undefined : next })
+  const playsNext = useRef(false)
+  const playNext = useEffectEvent(() => {
+    if (!playsNext.current) return
+    playsNext.current = false
+    if (state.mode === 'listen') practice.play()
+  })
+  useEffect(() => playNext(), [state.mode])
 
   return {
     practice,
@@ -285,7 +294,12 @@ export function usePracticePlayer(
     setKeys: (on) =>
       view.keys === undefined ? setScoreView(settings, { keys: on }) : setView({ keys: on }),
     setMode: (mode) => setView({ mode }),
-    listenAt: (next) => setView({ mode: 'listen', tempo: next === ownTempo ? undefined : next }),
+    listenAt,
+    playListening: (next) => {
+      listenAt(next)
+      if (state.mode === 'listen') practice.play()
+      else playsNext.current = true
+    },
     speedTraining: view.speedTraining,
     setSpeedTraining: (on) =>
       setView({

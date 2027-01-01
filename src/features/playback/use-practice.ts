@@ -110,6 +110,7 @@ export interface Practice {
   readonly backBar: number | null
   back(): void
   jumpToBeatGroup(beatGroup: number): void
+  turnBar(by: -1 | 1): void
   press(midi: Midi, device: string | null): void
   tap(pageTime: number, device: string | null): void
   readonly hearing: boolean
@@ -541,7 +542,13 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
     if (src) audio.loadRecording(src)
   }, [audio, src])
 
-  useEffect(() => () => audio.stop(), [audio])
+  useEffect(
+    () => () => {
+      endSample()
+      audio.stop()
+    },
+    [audio, endSample],
+  )
 
   const move = (event: PracticeEvent) => {
     endSample()
@@ -585,6 +592,13 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
     prev: () => move({ type: 'prev' }),
     back: () => move({ type: 'back' }),
     jumpToBeatGroup: (beatGroup: number) => move({ type: 'jumpToBeatGroup', beatGroup }),
+    turnBar(by: -1 | 1) {
+      const groups = state.performance.beatGroups
+      const bars = [...new Set(groups.map(({ bar }) => bar))]
+      const bar = bars[bars.indexOf(groups[state.beatGroup]?.bar ?? 0) + by]
+      if (bar === undefined) return
+      move({ type: 'jumpToBeatGroup', beatGroup: groups.findIndex((each) => each.bar === bar) })
+    },
     press: (key: Midi, device: string | null) => {
       endSample()
       const at = device === null ? audio.now() : lessLatency(audio.now(), device, latency.current)

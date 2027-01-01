@@ -36,6 +36,7 @@ export interface PracticeState {
   readonly pauses: Readonly<Partial<Record<number, number>>>
   readonly played: Readonly<Partial<Record<number, number>>>
   readonly passes: number
+  readonly finishes: number
   readonly lastPassSlips: Readonly<Partial<Record<number, number>>> | null
   readonly lastPassPauses: Readonly<Partial<Record<number, number>>> | null
   readonly skipped: boolean
@@ -208,6 +209,7 @@ export function initialPractice(
     pauses: {},
     played: {},
     passes: 0,
+    finishes: 0,
     lastPassSlips: null,
     lastPassPauses: null,
     skipped: false,
@@ -234,6 +236,7 @@ function next(state: PracticeState): PracticeState {
   return {
     ...state,
     passes,
+    finishes: state.finishes + 1,
     lastPassSlips,
     lastPassPauses,
     playing: false,
@@ -335,6 +338,7 @@ export function practiceReducer(state: PracticeState, event: PracticeEvent): Pra
             playing: false,
             outcome: 'finished',
             passes: state.passes + 1,
+            finishes: state.finishes + 1,
             lastPassSlips: null,
             lastPassPauses: null,
           }

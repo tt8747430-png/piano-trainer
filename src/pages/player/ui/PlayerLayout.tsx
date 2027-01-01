@@ -8,15 +8,7 @@ import {
   Volume2,
   type LucideIcon,
 } from 'lucide-react'
-import {
-  useEffect,
-  useEffectEvent,
-  useMemo,
-  useRef,
-  useState,
-  type ComponentProps,
-  type ReactNode,
-} from 'react'
+import { useEffect, useMemo, useState, type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSettingsStoreApi } from '@/entities/settings'
 import { setScoreView } from '@/features/preferences'
@@ -99,7 +91,6 @@ export function PlayerLayout({
   annotating,
   after,
   nextSong,
-  bestBefore,
   onClose,
 }: {
   song: PrintedSong
@@ -128,7 +119,6 @@ export function PlayerLayout({
   annotating: ReactNode
   after: ((view: SheetViewChoice, layout: LayoutRef) => ReactNode) | undefined
   nextSong: NextSong | null
-  bestBefore: number | null
   onClose: () => void
 }) {
   const { t } = useTranslation(['player', 'common'])
@@ -257,23 +247,12 @@ export function PlayerLayout({
   usePlayerShortcuts(player, view, onClose, played.shown ? played.dismiss : null)
   const songRun = useSongRun()
   const hardest = player.feedback?.kind === 'finished' ? player.feedback.hardest : null
-  const listensNext = useRef(false)
-  const listen = useEffectEvent(() => {
-    if (!listensNext.current) return
-    listensNext.current = false
-    practice.play()
-  })
-  const { mode } = practice.state
-  useEffect(() => {
-    if (mode === 'listen') listen()
-  }, [mode])
   const again = (then: () => void) => {
     played.dismiss()
     then()
     practice.play()
   }
   usePlayerPedals({
-    performance,
     practice,
     play: played.shown ? () => again(() => undefined) : practice.play,
     loop: player.toggleLoop,
@@ -286,7 +265,7 @@ export function PlayerLayout({
         <RunSummary
           {...songRun({
             ...played.shown,
-            ...(rhythm ? {} : { best: bestBefore, ownTempo: player.ownTempo }),
+            ...(rhythm ? {} : { ownTempo: player.ownTempo }),
             bars: {
               marks: performance.bars,
               pickup,
@@ -299,9 +278,8 @@ export function PlayerLayout({
               }),
             onRetry: (tempo) => again(() => player.setTempo(tempo)),
             onListen: () => {
-              listensNext.current = true
               played.dismiss()
-              player.listenAt(player.tempo)
+              player.playListening(player.tempo)
             },
             done: played.dismiss,
             foot: (

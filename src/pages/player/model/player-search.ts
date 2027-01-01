@@ -13,7 +13,7 @@ import {
   type PracticeChoice,
   type SongVersion,
 } from '@/entities/piece'
-import { noteFromParam, transposedKey, type Key, type SpelledNote } from '@piano/music'
+import { noteFromParam, transposedKey, type Hands, type Key, type SpelledNote } from '@piano/music'
 import type { SetupChange, SetupParams } from '@/widgets/player-setup'
 import type { PracticeView } from '@/widgets/player'
 import type { FromMemory } from './from-memory'
@@ -34,7 +34,7 @@ export interface PlayerSearch extends PracticeView, SetupParams {
   readonly bar?: number
   readonly memory?: FromMemory
   readonly growth?: LoopGrowth
-  readonly turns?: boolean
+  readonly turns?: Hands
   readonly through?: boolean
   readonly staves?: string
   readonly panel?: Exclude<PlayerPanel, 'versions'>

@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router'
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PieceId } from '@/entities/piece'
 import { useProgressStoreApi } from '@/entities/progress'
@@ -40,7 +40,9 @@ export function usePlayerRecording(
   const progress = useProgressStoreApi()
   const connected = isMidiConnected(useMidiConnection().connection)
   const navigate = useNavigate()
+  const begunWith = useRef({ performance, mine })
   const recorder = useRecorder((played, plan, ending) => {
+    const { performance, mine } = begunWith.current
     if (played.notes.length === 0) {
       if (ending === 'stopped') say(t('editor:recorder.nothing'))
       return
@@ -67,6 +69,7 @@ export function usePlayerRecording(
   const [begun, setBegun] = useState({ from: 0, tempo })
   const on = recorder.stage !== 'idle'
   const planOf = (room: number, countIn: RecorderCountIn) => {
+    begunWith.current = { performance, mine }
     const from = Math.max(0, Math.min(bar, performance.bars.length - 1))
     return {
       bars: performance.bars.map(({ startTick, beats, meter }) => ({
