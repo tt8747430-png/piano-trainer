@@ -8,9 +8,6 @@ import {
   type SavingOptions,
   keptText,
 } from '@/shared/lib'
-import { isLeftFigureId, isRightFigureId } from '../figure-book'
-import { isPatternId } from '../groups'
-import type { LeftFigureId, PatternId, RightFigureId } from '../types'
 import { isPersonalPatternId, keptName, type PersonalPatternId } from './ids'
 import { PERSONAL_PATTERNS_STEPS } from './steps'
 
@@ -20,13 +17,13 @@ export const PATTERNS_VERSION = 4
 export interface PersonalPattern {
   readonly id: PersonalPatternId
   readonly name: LocalText
-  readonly rh: RightFigureId
-  readonly lh: LeftFigureId
+  readonly rh: string
+  readonly lh: string
 }
 
 export interface PersonalPatternsState {
   readonly favourites: readonly string[]
-  readonly hidden: readonly PatternId[]
+  readonly hidden: readonly string[]
   readonly patterns: readonly PersonalPattern[]
 }
 
@@ -46,11 +43,13 @@ export const createPersonalPatternsStore = (saving: SavingOptions = {}): Persona
     saving,
   )
 
+const isNamed = (value: unknown): value is string => typeof value === 'string' && value !== ''
+
 function personalPattern(saved: unknown): PersonalPattern | null {
   if (!isRecord(saved)) return null
   const { id, name, rh, lh } = saved
   const kept = keptText(name, keptName)
-  return isPersonalPatternId(id) && kept && isRightFigureId(rh) && isLeftFigureId(lh)
+  return isPersonalPatternId(id) && kept && isNamed(rh) && isNamed(lh)
     ? { id, name: kept, rh, lh }
     : null
 }
@@ -69,10 +68,10 @@ function sanitize(persisted: unknown): PersonalPatternsState {
     return [pattern]
   })
   const isThere = (value: unknown): value is string =>
-    isPatternId(value) || (typeof value === 'string' && seen.has(value))
+    isNamed(value) && (!isPersonalPatternId(value) || seen.has(value))
   return {
     favourites: eachOnce(saved.favourites, isThere),
-    hidden: eachOnce(saved.hidden, isPatternId),
+    hidden: eachOnce(saved.hidden, isNamed),
     patterns,
   }
 }

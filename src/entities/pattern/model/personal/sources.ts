@@ -39,7 +39,8 @@ export function personalPatternSource(store: PersonalPatternsStore): PatternSour
     },
     write: ({ records, favourites }) => store.setState({ patterns: records, favourites }),
     keptName,
-    itemOf: bookPatternOf,
+    itemOf: ({ id, name, rh, lh }) =>
+      isRightFigureId(rh) && isLeftFigureId(lh) ? bookPatternOf({ id, name, rh, lh }) : null,
     madeFrom: figureBook,
   })
   const editing: PatternEditing = {

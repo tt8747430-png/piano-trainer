@@ -15,7 +15,7 @@ interface RecordsPlace<Rec, Item> {
   readonly read: () => Kept<Rec>
   readonly write: (kept: Kept<Rec>) => void
   readonly keptName: (name: string) => string | null
-  readonly itemOf: (record: Rec) => Item
+  readonly itemOf: (record: Rec) => Item | null
   readonly madeFrom?: () => unknown
 }
 
@@ -43,7 +43,7 @@ export function personalRecords<Rec extends PersonalRecord, Item>({
       const { records } = read()
       const from = madeFrom()
       if (held?.records !== records || held.from !== from)
-        held = { records, from, items: records.map(itemOf) }
+        held = { records, from, items: records.flatMap((record) => itemOf(record) ?? []) }
       return held.items
     },
     recordAt,
