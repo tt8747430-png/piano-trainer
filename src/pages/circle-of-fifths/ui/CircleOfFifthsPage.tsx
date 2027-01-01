@@ -2,6 +2,7 @@ import { Button, PlayButton, ScreenHeader, Toolbar, ScaleIcon } from '@piano/ui'
 import { cn, unbroken, useKeyName } from '@piano/ui/lib'
 import { Link, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { isMidiConnected, useMidiChord, useMidiConnection } from '@/features/playback'
 import { useSetSearch } from '@/shared/lib'
 import {
   keyFromParam,
@@ -20,6 +21,7 @@ import {
 } from '@piano/music'
 import { walkSounds } from '@/shared/lib/schedule'
 import { usePlayback, usePlayhead } from '@/shared/lib/services'
+import { playedKey } from '../model/played-key'
 import { KeyWheel } from './KeyWheel'
 
 export interface CircleView {
@@ -68,18 +70,20 @@ export function CircleOfFifthsPage() {
         { arpeggio: false, tempo: WALK_TEMPO },
       ),
     )
+  const choose = (chosen: Key) => {
+    if (walking) walk()
+    change({ key: keyParam(chosen) })
+  }
+  const connected = isMidiConnected(useMidiConnection().connection)
+  useMidiChord((keys) => {
+    const played = playedKey(keys)
+    if (played) choose(played)
+  })
   return (
     <div className="flex min-h-screen-free flex-col">
       <ScreenHeader title={title} back />
       <div className="mx-auto -mb-1.5 flex w-full max-w-3xl flex-1 flex-col items-center justify-center gap-4 pt-6 text-center lg:mb-1 lg:pt-2">
-        <KeyWheel
-          label={t('practice:tools.circle.label')}
-          value={key}
-          onChoose={(chosen) => {
-            if (walking) walk()
-            change({ key: keyParam(chosen) })
-          }}
-        >
+        <KeyWheel label={t('practice:tools.circle.label')} value={key} onChoose={choose}>
           <h2
             aria-live="polite"
             className="max-w-[34cqw] text-xl large-text:text-[6cqw] font-semibold tracking-title text-balance landscape-phone:text-lg lg:text-3xl"
@@ -95,6 +99,11 @@ export function CircleOfFifthsPage() {
             ) : null}
           </p>
         </KeyWheel>
+        {connected ? (
+          <p className="text-sm text-pretty text-muted-foreground">
+            {t('practice:tools.circle.playIt')}
+          </p>
+        ) : null}
         <p className="sr-only">{t('practice:tools.circle.majors')}</p>
       </div>
       <Toolbar at="page" label={title}>

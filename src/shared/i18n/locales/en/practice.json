@@ -694,6 +694,7 @@
   },
   "tools": {
     "circle": {
+      "playIt": "Play a major or minor chord on your keyboard to choose its key.",
       "label": "Circle of fifths",
       "majors": "Major keys outside, their relative minors inside",
       "noAccidentals": "No sharps or flats",
