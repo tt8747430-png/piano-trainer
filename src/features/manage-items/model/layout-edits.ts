@@ -109,6 +109,13 @@ export function placesOf(layout: LibraryLayout, ids: readonly PieceId[]): Moved[
   })
 }
 
+export const songPlacesOf = (
+  layout: LibraryLayout,
+  ids: readonly PieceId[],
+  to: CollectionId | null,
+): Moved[] =>
+  isLive(layout, to) ? placesOf(layout, ids).filter((each) => each.from.playlist !== to) : []
+
 export function moveSongs(
   layout: LibraryLayout,
   ids: readonly PieceId[],

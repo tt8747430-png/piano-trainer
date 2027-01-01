@@ -70,7 +70,7 @@ export function createAppRouter({
     setTimeout(() => {
       for (const path of FIRST_TAPS) {
         const route = router.routesByPath[path]
-        void router.loadRouteChunk(route)
+        router.loadRouteChunk(route)?.catch(() => undefined)
       }
       void songsScreens()
         .then(({ readyCovers }) => readyCovers())

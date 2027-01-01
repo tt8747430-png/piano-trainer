@@ -21,7 +21,7 @@ export function moveTo(
   let moves: Moves = { songs: [], playlists: [] }
   edit.editLibrary(store, catalog, (layout) => {
     moves = {
-      songs: edit.placesOf(layout, songs).filter((each) => each.from.playlist !== to),
+      songs: edit.songPlacesOf(layout, songs, to),
       playlists: edit.playlistPlacesOf(layout, playlists, to),
     }
     const withPlaylists = edit.movePlaylists(

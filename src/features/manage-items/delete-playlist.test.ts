@@ -58,3 +58,12 @@ describe('deleting a playlist', () => {
     expect(changed).toHaveBeenCalled()
   })
 })
+
+it('leaves a song where it is when the playlist it should go to is gone', () => {
+  const { store, ballads, slow } = libraryOf()
+  deletePlaylists(store, CATALOG, [slow], [])
+  const { collections, home } = store.getState()
+  expect(moveTo(store, CATALOG, { songs: ['waltz'], playlists: [] }, slow).songs).toEqual([])
+  expect(store.getState()).toMatchObject({ collections, home })
+  expect(collections.find((each) => each.id === ballads)?.items).toContain('waltz')
+})
