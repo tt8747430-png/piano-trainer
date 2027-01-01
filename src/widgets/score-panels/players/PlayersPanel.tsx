@@ -223,6 +223,7 @@ export function PlayersPanel() {
     const inGroup = groups.find((group) => group.players.includes(player.id))
     const next = nextJoinable(draft, player.id)
     const nextAt = players.findIndex((each) => each.id === next?.id)
+    const choices = instrumentItems(player)
     const menu: MenuItem[] = [
       {
         key: 'solo-player',
@@ -243,9 +244,9 @@ export function PlayersPanel() {
         label: t('instruments.instrument'),
         group: 'settings',
         value:
-          instrumentItems(player).find((each) => each.chosen)?.label ??
+          choices.find((each) => each.chosen)?.label ??
           t(`instruments.instrumentNames.${openingInstrument(player)}`),
-        items: instrumentItems(player),
+        items: choices,
       },
       {
         key: 'group',

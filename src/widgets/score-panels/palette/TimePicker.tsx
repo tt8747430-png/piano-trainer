@@ -7,20 +7,8 @@ import {
   useSignatureFrom,
 } from '@/features/edit-score'
 import { barMeter, barsOf, forcesOf, meterChangeAt } from '@/entities/piece'
-import {
-  barTicks,
-  meterParts,
-  meterSymbol,
-  plainMeter,
-  type Meter,
-  type Tick,
-  countTicks,
-} from '@piano/music'
-
-function pickupBeats(ticks: Tick, meter: Meter): number {
-  if (ticks >= barTicks(meter)) return 0
-  return Math.max(0, Math.round(ticks / countTicks(meter)))
-}
+import { barTicks, meterSymbol, plainMeter, type Meter } from '@piano/music'
+import { pickupBeats, timeChoice } from './time-choice'
 
 function useTimeAt() {
   const { actions } = useScoreEditorContext()
@@ -43,23 +31,8 @@ function useTimeAt() {
     turns: others.length === 0 || pattern?.turns === true,
   }
   const barred = (each: Meter) => each !== plainMeter(meter) && !takesMeter(draft, from, each)
-  const write = (time: WrittenTime) => {
-    const pickup = Math.min(time.pickup ?? 0, meterParts(time.meter).count - 1)
-    actions.dispatch({
-      type: 'time',
-      bar: from,
-      time: {
-        meter: time.meter,
-        grouping: time.grouping ?? null,
-        ...(meterSymbol(time.meter) !== null ? { timeSymbol: time.symbol } : {}),
-        timeHidden: time.hidden ?? false,
-        ...(time.others?.length ? { others: time.others, turns: time.turns !== false } : {}),
-        ...(song
-          ? { pickup: pickup === 0 ? barTicks(time.meter) : pickup * countTicks(time.meter) }
-          : {}),
-      },
-    })
-  }
+  const write = (time: WrittenTime) =>
+    actions.dispatch({ type: 'time', bar: from, time: timeChoice(written, time) })
   return { written, barred, write }
 }
 

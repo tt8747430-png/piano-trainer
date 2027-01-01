@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   houseStyleOf,
@@ -7,6 +8,7 @@ import {
   type NotationRules,
 } from '@/entities/piece'
 import { setNewLayout, useScoreEditorContext, useUndoableEdit } from '@/features/edit-score'
+import { sameValue } from '@/shared/lib'
 import { Button, Listbox, sayUndo, Sheet, useSheetDraft } from '@piano/ui'
 import { useLayoutEdit } from './layout-edit'
 
@@ -40,12 +42,16 @@ export function HouseStyle() {
   const pieces = usePiecesStoreApi()
   const songs = usePieces((state) => state.songs)
   const newLayout = usePieces((state) => state.newLayout)
-  const own = houseStyleOf(useLayoutEdit().draft)
+  const { draft } = useLayoutEdit()
+  const own = useMemo(() => houseStyleOf(draft), [draft])
   const isNewLayout =
-    JSON.stringify(own.format) === JSON.stringify(newLayout?.format ?? {}) &&
-    JSON.stringify(own.notation) === JSON.stringify(newLayout?.notation ?? {})
+    sameValue(own.format, newLayout?.format ?? {}) &&
+    sameValue(own.notation, newLayout?.notation ?? {})
   const same = isNewLayout ? t('layout.sameAsNew') : undefined
-  const styled = songs.filter((song) => JSON.stringify(houseStyleOf(song)) !== JSON.stringify(own))
+  const styled = useMemo(
+    () => songs.filter((song) => !sameValue(houseStyleOf(song), own)),
+    [songs, own],
+  )
   const keepForNew = () => {
     setNewLayout(pieces, own)
     sayUndo(t('layout.usedForNew'), () => setNewLayout(pieces, newLayout))

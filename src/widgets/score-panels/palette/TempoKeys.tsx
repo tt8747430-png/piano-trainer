@@ -26,6 +26,7 @@ import {
   type TempoUnit,
 } from '@piano/music'
 import { localText } from '@/shared/i18n'
+import { tapTempo } from '@/shared/lib'
 import { useLocale } from '@piano/ui/lib'
 import { ToolsPaused } from '@piano/ui'
 import { useNotesChosen } from './use-notes-chosen'
@@ -71,32 +72,15 @@ const RESET_TEMPI = [
   'a-tempo',
 ] as const satisfies readonly Expression[]
 
-const TAPS_KEPT = 5
-const TAP_GAP = 2000
-const MINUTE = 60000
-
-const tappedTempo = (taps: readonly number[]): number | null => {
-  const first = taps[0]
-  const last = taps.at(-1)
-  if (first === undefined || last === undefined || taps.length < 2) return null
-  return Math.round(MINUTE / ((last - first) / (taps.length - 1)))
-}
+const UNTAPPED = { taps: [], bpm: null }
 
 function TapTempoKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
-  const [taps, setTaps] = useState<readonly number[]>([])
-  const tapped = tappedTempo(taps)
+  const [{ taps, bpm: tapped }, setTapped] = useState<ReturnType<typeof tapTempo>>(UNTAPPED)
   const named = usePalettePlace().written === 'named-tile'
   const unit = useEditorState((state) => tempoHere(state).unit)
-  const tap = () => {
-    const now = performance.now()
-    setTaps((before) => {
-      const last = before.at(-1)
-      const kept = last !== undefined && now - last < TAP_GAP ? before : []
-      return [...kept, now].slice(-TAPS_KEPT)
-    })
-  }
+  const tap = () => setTapped(tapTempo(taps, performance.now()))
   return (
     <>
       <PaletteKey label={t('tempo.tap')} span="wide" onClick={tap}>

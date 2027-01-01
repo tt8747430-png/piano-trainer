@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import {
   END_TEXT_MAX,
   HEADER_MAX,
+  songTitle,
   TITLE_MAX,
   useSaidHeader,
   type HeaderField,
@@ -36,6 +37,7 @@ function CreditsLayer() {
   }))
   const [typed, setTyped] = useState(written)
   const unchanged = JSON.stringify(typed) === JSON.stringify(written)
+  const untitled = typed.title !== meta.title && songTitle(typed.title) === null
   const shut = () => view.setCredits(null)
   const leave = () => {
     const from = view.credits
@@ -76,7 +78,11 @@ function CreditsLayer() {
       size="medium"
       submit={{
         label: t('credits.save'),
-        reason: unchanged ? t('common:notYet.change') : undefined,
+        reason: untitled
+          ? t('common:notYet.title')
+          : unchanged
+            ? t('common:notYet.change')
+            : undefined,
         onSubmit: save,
       }}
     >

@@ -145,6 +145,7 @@
   "hideNamed": "Hide {{panel}}",
   "notYet": {
     "name": "Enter a name first.",
+    "title": "Enter a title first.",
     "change": "Nothing has changed yet.",
     "select": "Nothing is selected yet."
   },

@@ -49,7 +49,7 @@ function useSectionInSight(
   open: boolean,
 ) {
   const spied = useRef<PaletteCategory | null>(null)
-  const jumping = useRef(false)
+  const jumped = useRef<number | null>(null)
   useEffect(() => {
     const element = open ? box.current : null
     const seen = spied.current === category
@@ -59,15 +59,13 @@ function useSectionInSight(
     if (top === null) return
     const target = Math.min(Math.max(top, 0), element.scrollHeight - element.clientHeight)
     if (Math.abs(element.scrollTop - target) < 1) return
-    jumping.current = true
     element.scrollTo({ top: target, behavior: 'instant' })
+    jumped.current = element.scrollTop
   }, [box, category, open])
-  const onScrollEnd = () => {
-    jumping.current = false
-  }
-  const onScroll = () => {
+  return () => {
     const element = box.current
-    if (!element || jumping.current) return
+    if (!element || element.scrollTop === jumped.current) return
+    jumped.current = null
     const atTop = PALETTE_CATEGORIES.findLast((each) => {
       const top = sectionTop(element, each)
       return top !== null && top <= element.scrollTop + 8
@@ -77,7 +75,6 @@ function useSectionInSight(
       choose(atTop)
     }
   }
-  return { onScroll, onScrollEnd }
 }
 
 const MARK = 'absolute inset-0 rounded-inner chosen-look'
@@ -241,7 +238,7 @@ export function PaletteSheet({
   const box = useRef<HTMLDivElement>(null)
   const open = docked || !folded
   const wraps = !useMediaQuery(LANDSCAPE_PHONE) && docked
-  const { onScroll, onScrollEnd } = useSectionInSight(box, category, choose, open)
+  const onScroll = useSectionInSight(box, category, choose, open)
   const openLabel = t(open ? 'palette.close' : 'palette.open')
   const recent = open && category === 'recent'
   const openKey = docked ? null : (
@@ -280,7 +277,6 @@ export function PaletteSheet({
               key="sections"
               ref={box}
               onScroll={onScroll}
-              onScrollEnd={onScrollEnd}
               className={cn(
                 'relative -mx-(--edge) flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-(--edge) pt-1 pb-4',
                 !docked &&
