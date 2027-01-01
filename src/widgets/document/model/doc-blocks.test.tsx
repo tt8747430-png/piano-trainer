@@ -42,3 +42,27 @@ it('turns a subheading into text and back', () => {
   expect(turned({ kind: 'text', text }, 'subheading')).toEqual([{ kind: 'subheading', text }])
   expect(turned({ kind: 'subheading', text }, 'text')).toEqual([{ kind: 'text', text }])
 })
+
+it('keeps the other language when a line with a bold opening, or a list, becomes one block', () => {
+  const lead = { en: 'Root', ru: 'Основной тон' }
+  const text = { en: 'the lowest note', ru: 'самый *низкий* звук' }
+  expect(turned({ kind: 'text', lead, text }, 'note')).toEqual([
+    {
+      kind: 'note',
+      text: { en: '**Root** the lowest note', ru: '**Основной тон** самый *низкий* звук' },
+    },
+  ])
+  const steps = [both('Play C'), both('Play *G*')]
+  expect(turned({ kind: 'steps', steps }, 'note')).toEqual([
+    { kind: 'note', text: { en: 'Play C Play *G*', ru: 'ru Play C ru Play *G*' } },
+  ])
+})
+
+it('leaves no marks in a subheading, and no marks are read into its plain words', () => {
+  expect(turned({ kind: 'text', text: both('The **root**') }, 'subheading')).toEqual([
+    { kind: 'subheading', text: both('The root') },
+  ])
+  expect(turned({ kind: 'subheading', text: both('One *or* two') }, 'text')).toEqual([
+    { kind: 'text', text: both('One \\*or\\* two') },
+  ])
+})

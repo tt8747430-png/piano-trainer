@@ -67,6 +67,11 @@ function around(sign: string, words: string): string {
   return `${words.slice(0, start)}${sign}${inner}${sign}${words.slice(start + inner.length)}`
 }
 
+const ENDS_ADDRESS: Readonly<Record<string, string>> = { '(': '%28', ')': '%29' }
+
+const writtenAddress = (href: string): string =>
+  href.replace(/[\s()]/g, (sign) => ENDS_ADDRESS[sign] ?? encodeURIComponent(sign))
+
 type Words = (text: string) => string
 
 const italicWritten = (parts: readonly InlinePart[], wordsOf: Words): string =>
@@ -89,7 +94,7 @@ export const writtenInline = (parts: readonly InlinePart[], wordsOf: Words): str
   grouped(joined(parts), (part) => part.href)
     .map(([href, run]) => {
       const words = boldWritten(run, wordsOf)
-      return href === undefined ? words : `[${words}](${href})`
+      return href === undefined ? words : `[${words}](${writtenAddress(href)})`
     })
     .join('')
 

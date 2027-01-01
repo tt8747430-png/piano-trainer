@@ -1,5 +1,6 @@
 import type { LocalText } from '@piano/ui/lib'
-import { isLocalText } from '@/shared/i18n'
+import { inEveryLocale, isLocalText } from '@/shared/i18n'
+import { inlineParts, inlineText, literalInline } from '@/shared/lib/inline-markup'
 import type { Node } from '@tiptap/pm/model'
 import { NodeSelection, TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state'
 import { isRecord } from '@/shared/lib'
@@ -100,36 +101,64 @@ export const blockTurn = (node: Node): TurnInto | null =>
 interface Line {
   readonly text: string
   readonly runs: readonly unknown[]
-  readonly both: LocalText | null
+  readonly marked: LocalText | null
 }
 
-const lineOf = (node: Node, both: unknown): Line => {
+const markedOf = (plain: unknown): LocalText | null =>
+  isLocalText(plain) ? inEveryLocale((locale) => literalInline(plain[locale])) : null
+
+const plainOf = (marked: LocalText | null): LocalText | null =>
+  marked &&
+  inEveryLocale((locale) =>
+    inlineParts(marked[locale])
+      .map((part) => part.text)
+      .join(''),
+  )
+
+const joinedWords = (words: readonly string[]): string =>
+  words.filter((each) => each !== '').join(' ')
+
+const withLead = (lead: LocalText, text: LocalText): LocalText =>
+  inEveryLocale((locale) =>
+    joinedWords([inlineText([{ text: lead[locale], bold: true }]), text[locale]]),
+  )
+
+function paragraphWords(block: Readonly<Record<string, unknown>> | undefined): LocalText | null {
+  if (block?.['kind'] !== 'text' || !isLocalText(block['text'])) return null
+  return isLocalText(block['lead']) ? withLead(block['lead'], block['text']) : block['text']
+}
+
+const lineOf = (node: Node, marked: LocalText | null): Line => {
   const runs: unknown[] = []
   node.descendants((each) => {
     if (each.isText) runs.push(each.toJSON())
   })
-  return { text: node.textContent, runs, both: isLocalText(both) ? both : null }
+  return { text: node.textContent, runs, marked }
 }
 
 function linesOf(node: Node): Line[] {
   const carried: unknown = node.attrs['block']
   const block = isRecord(carried) ? carried : undefined
   const lines: Line[] = []
+  const carriedWords = (words: unknown) => (isLocalText(words) ? words : null)
   switch (node.type.name) {
     case 'orderedList':
     case 'bulletList':
-      node.forEach((item) => lines.push(lineOf(item, item.attrs['text'])))
+      node.forEach((item) => lines.push(lineOf(item, carriedWords(item.attrs['text']))))
       return lines
     case 'note':
       node.forEach((part) => {
-        const own = part.type.name === 'noteRule' ? block?.['rule'] : block?.['text']
+        const own =
+          part.type.name === 'noteRule' ? markedOf(block?.['rule']) : carriedWords(block?.['text'])
         if (part.textContent || node.childCount === 1) lines.push(lineOf(part, own))
       })
       return lines
     case 'paragraph':
-      return [lineOf(node, block?.['kind'] === 'text' && !block['lead'] ? block['text'] : null)]
+      return [lineOf(node, paragraphWords(block))]
+    case 'takeaway':
+      return [lineOf(node, carriedWords(node.attrs['text']))]
     default:
-      return [lineOf(node, node.attrs['text'])]
+      return [lineOf(node, markedOf(node.attrs['text']))]
   }
 }
 
@@ -141,7 +170,9 @@ const together = (lines: readonly Line[]): Line => {
   return {
     text: lines.map((each) => each.text).join(' '),
     runs: lines.flatMap((each, at) => (at === 0 ? each.runs : [...words(' '), ...each.runs])),
-    both: null,
+    marked: lines.some((each) => each.marked)
+      ? inEveryLocale((locale) => joinedWords(lines.map((each) => each.marked?.[locale] ?? '')))
+      : null,
   }
 }
 
@@ -149,7 +180,7 @@ const listed = (type: string, lines: readonly Line[]) => ({
   type,
   content: lines.map((each) => ({
     type: 'listItem',
-    attrs: { text: each.both },
+    attrs: { text: each.marked },
     content: [{ type: 'paragraph', content: each.runs }],
   })),
 })
@@ -160,7 +191,7 @@ function turned(lines: readonly Line[], into: TurnInto): Record<string, unknown>
     case 'text':
       return lines.map((each) => ({
         type: 'paragraph',
-        attrs: { block: each.both ? { kind: 'text', text: each.both } : null },
+        attrs: { block: each.marked ? { kind: 'text', text: each.marked } : null },
         content: each.runs,
       }))
     case 'steps':
@@ -171,16 +202,28 @@ function turned(lines: readonly Line[], into: TurnInto): Record<string, unknown>
       return [
         {
           type: 'note',
-          attrs: { block: one.both ? { kind: 'note', text: one.both } : null },
+          attrs: { block: one.marked ? { kind: 'note', text: one.marked } : null },
           content: [{ type: 'noteText', content: one.runs }],
         },
       ]
     case 'section':
-      return [{ type: 'heading', attrs: { level: 2, text: one.both }, content: words(one.text) }]
+      return [
+        {
+          type: 'heading',
+          attrs: { level: 2, text: plainOf(one.marked) },
+          content: words(one.text),
+        },
+      ]
     case 'subheading':
-      return [{ type: 'heading', attrs: { level: 3, text: one.both }, content: words(one.text) }]
+      return [
+        {
+          type: 'heading',
+          attrs: { level: 3, text: plainOf(one.marked) },
+          content: words(one.text),
+        },
+      ]
     case 'takeaway':
-      return [{ type: 'takeaway', attrs: { text: one.both }, content: one.runs }]
+      return [{ type: 'takeaway', attrs: { text: one.marked }, content: one.runs }]
   }
 }
 

@@ -161,8 +161,8 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
     case 'bullets':
       return (
         <ul className="flex max-w-reading list-disc flex-col gap-2 ps-6 text-pretty marker:text-muted-foreground in-data-block-style:marker:text-current/70">
-          {block.bullets.map((bullet) => (
-            <li key={bullet.en}>
+          {block.bullets.map((bullet, at) => (
+            <li key={at}>
               <LessonText text={bullet} />
             </li>
           ))}
@@ -173,9 +173,9 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
     case 'steps':
       return (
         <ol className="flex flex-col gap-2 ps-2 [counter-reset:step]">
-          {block.steps.map((step) => (
+          {block.steps.map((step, at) => (
             <li
-              key={step.en}
+              key={at}
               className="grid max-w-reading grid-cols-[1.75rem_minmax(0,1fr)] text-pretty [counter-increment:step] before:pe-2 before:text-right before:text-muted-foreground in-data-block-style:before:text-current/70 before:tabular-nums before:content-[counter(step)'.']"
             >
               <span>

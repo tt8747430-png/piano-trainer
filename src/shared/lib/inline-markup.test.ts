@@ -61,3 +61,10 @@ describe('inline markup in a text', () => {
     expect(inlineParts('[x](javascript:alert)')).toEqual([{ text: 'x' }])
   })
 })
+
+it('keeps a link whose address has brackets or spaces', () => {
+  const parts = [{ text: 'C', href: 'https://en.wikipedia.org/wiki/C_(musical note)' }]
+  expect(inlineParts(inlineText(parts))).toEqual([
+    { text: 'C', href: 'https://en.wikipedia.org/wiki/C_%28musical%20note%29' },
+  ])
+})
