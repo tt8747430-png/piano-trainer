@@ -115,7 +115,6 @@ import {
 import { createSupabaseContentEditing, type ContentEditingPort } from '@/shared/api/content-editing'
 import { createSupabaseContentSources, type ContentSourcesPort } from '@/shared/api/content-sources'
 import { netResult } from '@/shared/api/network'
-import { createSupabaseErrorReporter, type ErrorReporter } from '@/shared/api/errors'
 import { createWebAudioOutput } from '@/shared/api/audio'
 import { i18n } from '@/shared/i18n'
 import { say } from '@piano/ui'
@@ -136,7 +135,7 @@ import { createSupabaseGroups, type GroupsPort } from '@/shared/api/groups'
 import { createSupabaseChordShare, type ChordSharePort } from '@/shared/api/chord-share'
 import { createSupabaseProfile, type ProfilePort } from '@/shared/api/profile'
 import { createSupabasePublicLibrary, type PublicLibrary } from '@/shared/api/public-library'
-import { createSupabaseCloud, type CloudSync } from '@/shared/api/sync'
+import type { CloudSync } from '@/shared/api/sync'
 import { safeLocalStorage, type SavingOptions } from '@/shared/lib'
 import {
   createSyncRunner,
@@ -304,8 +303,6 @@ export const createBackend = (after: Promise<void>): Backend =>
     after,
   )
 
-export const createAuth = (backend: Backend): AuthGateway => createSupabaseAuth(backend)
-
 function keepBothLessons(sides: MergedSides) {
   const { data, kept } = bothLessonsKept(sides, i18n.t('common:otherDevice.version'))
   if (kept > 0) say(i18n.t('common:otherDevice.lesson', { count: kept }))
@@ -401,20 +398,7 @@ export function createSync(
   })
 }
 
-export const createCloud = (backend: Backend): CloudSync => createSupabaseCloud(backend)
-
-export const createPublicLibrary = (backend: Backend): PublicLibrary =>
-  createSupabasePublicLibrary(backend)
-
-export const createProfile = (backend: Backend): ProfilePort => createSupabaseProfile(backend)
-export const createGroups = (backend: Backend): GroupsPort => createSupabaseGroups(backend)
-
-export const createChordShare = (backend: Backend): ChordSharePort =>
-  createSupabaseChordShare(backend)
-
-export const createAdmin = (backend: Backend): AdminPort => createSupabaseAdmin(backend)
-
-export function createContentEditing(backend: Backend): ContentEditingPort {
+function createContentEditing(backend: Backend): ContentEditingPort {
   const editing = createSupabaseContentEditing(backend)
   const throughSources = () =>
     netResult(async () => {
@@ -434,10 +418,26 @@ export function createContentEditing(backend: Backend): ContentEditingPort {
   }
 }
 
-export const createContentSources = (backend: Backend): ContentSourcesPort =>
-  createSupabaseContentSources(backend)
+export interface Ports {
+  readonly auth: AuthGateway
+  readonly publicLibrary: PublicLibrary
+  readonly profile: ProfilePort
+  readonly groups: GroupsPort
+  readonly chordShare: ChordSharePort
+  readonly admin: AdminPort
+  readonly features: FeaturesPort
+  readonly contentEditing: ContentEditingPort
+  readonly contentSources: ContentSourcesPort
+}
 
-export const createErrorReporter = (backend: Backend): ErrorReporter =>
-  createSupabaseErrorReporter(backend)
-
-export const createFeatures = (backend: Backend): FeaturesPort => createSupabaseFeatures(backend)
+export const createPorts = (backend: Backend): Ports => ({
+  auth: createSupabaseAuth(backend),
+  publicLibrary: createSupabasePublicLibrary(backend),
+  profile: createSupabaseProfile(backend),
+  groups: createSupabaseGroups(backend),
+  chordShare: createSupabaseChordShare(backend),
+  admin: createSupabaseAdmin(backend),
+  features: createSupabaseFeatures(backend),
+  contentEditing: createContentEditing(backend),
+  contentSources: createSupabaseContentSources(backend),
+})

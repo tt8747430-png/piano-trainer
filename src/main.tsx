@@ -5,26 +5,18 @@ import { selectErrorReports } from '@/entities/settings'
 import { keptRecordingFiles, RECORDINGS_STORAGE_KEY } from '@/entities/recording'
 import { sweepRecordingFiles } from '@/shared/api/audio'
 import { lessonTextsReady } from '@/shared/api/content'
+import { createSupabaseErrorReporter } from '@/shared/api/errors'
+import { createSupabaseCloud } from '@/shared/api/sync'
 import { LOCAL_BUILD } from '@/shared/config'
 import { createErrorReports } from '@/shared/lib/error-reports'
 import { takeReadyPicturesFrom } from '@piano/ui/lib'
 import { App } from './app/App'
 import {
-  createAdmin,
-  createAuth,
   createBackend,
-  createCloud,
   createContent,
-  createRepositories,
-  createContentEditing,
-  createContentSources,
-  createErrorReporter,
   createContentUpdates,
-  createFeatures,
-  createProfile,
-  createGroups,
-  createChordShare,
-  createPublicLibrary,
+  createPorts,
+  createRepositories,
   createServices,
   createStores,
   createSync,
@@ -52,10 +44,10 @@ let reportNow: (thrown: unknown, path: string) => void = (thrown, path) => {
 const report = (thrown: unknown, path: string) => reportNow(thrown, path)
 const contentUpdates = createContentUpdates(backend)
 await applyKeptContent(contentUpdates.cache, report)
-const sync = createSync(createCloud(backend))
+const sync = createSync(createSupabaseCloud(backend))
 const stores = createStores({ storage: sync.storage }, {}, report)
 const errors = createErrorReports(
-  createErrorReporter(backend),
+  createSupabaseErrorReporter(backend),
   () => !LOCAL_BUILD && selectErrorReports(stores.settings.getState()),
 )
 reportNow = errors.report
@@ -65,10 +57,10 @@ await localeReady(locale)
 await i18n.changeLanguage(locale)
 const content = createContent()
 const repositories = createRepositories(stores, content)
-const auth = createAuth(backend)
+const ports = createPorts(backend)
 const signedIn = () => {
   firstScreenShown()
-  return auth.current()
+  return ports.auth.current()
 }
 const router = createAppRouter({ ...stores, ...repositories, content, signedIn })
 const shown = router.subscribe('onResolved', () => {
@@ -91,16 +83,8 @@ createRoot(rootElement).render(
       stores={stores}
       repositories={repositories}
       services={createServices()}
-      auth={auth}
+      ports={ports}
       sync={sync}
-      publicLibrary={createPublicLibrary(backend)}
-      profile={createProfile(backend)}
-      groups={createGroups(backend)}
-      chordShare={createChordShare(backend)}
-      admin={createAdmin(backend)}
-      features={createFeatures(backend)}
-      contentEditing={createContentEditing(backend)}
-      contentSources={createContentSources(backend)}
       errors={errors}
       router={router}
     />

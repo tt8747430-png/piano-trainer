@@ -15,16 +15,8 @@ import { SettingsStoreProvider } from '@/entities/settings'
 import { RecordingsStoreProvider } from '@/entities/recording'
 import { TakesStoreProvider } from '@/entities/take'
 import { VoicingsStoreProvider } from '@/entities/voicing-library'
-import type { AdminPort, FeaturesPort } from '@/shared/api/admin'
-import type { AuthGateway } from '@/shared/api/auth'
-import type { ContentEditingPort } from '@/shared/api/content-editing'
-import type { ContentSourcesPort } from '@/shared/api/content-sources'
-import type { ChordSharePort } from '@/shared/api/chord-share'
-import type { GroupsPort } from '@/shared/api/groups'
-import type { ProfilePort } from '@/shared/api/profile'
 import { ChordShareProvider } from '@/shared/lib/chord-share'
 import { GroupsProvider } from '@/shared/lib/groups'
-import type { PublicLibrary } from '@/shared/api/public-library'
 import { AccountProvider, ProfileProvider } from '@/shared/lib/account'
 import { AdminProvider } from '@/shared/lib/admin'
 import { ContentEditingProvider } from '@/shared/lib/content-editing'
@@ -44,39 +36,23 @@ import { MidiReconnect } from './providers/MidiReconnect'
 import { MidiSync } from './providers/MidiSync'
 import { NoteNames } from './providers/NoteNames'
 import { ThemeProvider } from './providers/ThemeProvider'
-import type { Repositories, Stores } from './composition-root'
+import type { Ports, Repositories, Stores } from './composition-root'
 import type { AppRouter } from './router'
 
 export function App({
   stores,
   repositories,
   services,
-  auth,
+  ports,
   sync,
-  publicLibrary,
-  profile,
-  groups,
-  chordShare,
-  admin,
-  features,
-  contentEditing,
-  contentSources,
   errors,
   router,
 }: {
   stores: Stores
   repositories: Repositories
   services: Services
-  auth: AuthGateway
+  ports: Ports
   sync: SyncRunner
-  publicLibrary: PublicLibrary
-  profile: ProfilePort
-  groups: GroupsPort
-  chordShare: ChordSharePort
-  admin: AdminPort
-  features: FeaturesPort
-  contentEditing: ContentEditingPort
-  contentSources: ContentSourcesPort
   errors: ErrorReports
   router: AppRouter
 }) {
@@ -84,15 +60,15 @@ export function App({
     <ErrorReportsProvider reports={errors}>
       <Analytics />
       <ErrorListener />
-      <AccountProvider auth={auth} sync={sync}>
-        <ProfileProvider port={profile}>
-          <GroupsProvider groups={groups}>
-            <ChordShareProvider share={chordShare}>
-              <PublicLibraryProvider library={publicLibrary}>
-                <AdminProvider admin={admin}>
-                  <FeaturesProvider features={features}>
-                    <ContentEditingProvider editing={contentEditing}>
-                      <ContentSourcesProvider sources={contentSources}>
+      <AccountProvider auth={ports.auth} sync={sync}>
+        <ProfileProvider port={ports.profile}>
+          <GroupsProvider groups={ports.groups}>
+            <ChordShareProvider share={ports.chordShare}>
+              <PublicLibraryProvider library={ports.publicLibrary}>
+                <AdminProvider admin={ports.admin}>
+                  <FeaturesProvider features={ports.features}>
+                    <ContentEditingProvider editing={ports.contentEditing}>
+                      <ContentSourcesProvider sources={ports.contentSources}>
                         <SettingsStoreProvider store={stores.settings}>
                           <ProgressStoreProvider store={stores.progress}>
                             <PatternsStateProvider store={stores.personalPatterns}>
