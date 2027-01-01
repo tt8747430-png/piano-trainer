@@ -1,9 +1,10 @@
 import {
   followsPlayer,
-  practisedHands,
+  practisedBy,
   waitsForNotes,
   spellPitchClass,
   type BarRange,
+  type Practised,
   type PracticeState,
 } from '@/features/playback'
 import { WEAK, weakestBars, weakZones } from '@/entities/take'
@@ -82,7 +83,7 @@ export function modeFeedback(performance: Performance, state: PracticeState): Mo
   if (state.outcome === 'finished')
     return {
       kind: 'finished',
-      ...passReport(performance, state.hands, state.slips, null, state.pauses, state.played),
+      ...passReport(performance, state, state.slips, null, state.pauses, state.played),
       slips: state.slips,
       pauses: state.pauses,
       played: state.played,
@@ -91,10 +92,9 @@ export function modeFeedback(performance: Performance, state: PracticeState): Mo
   if (state.outcome === 'correct') return state.playing ? { kind: 'right' } : null
   const group = performance.beatGroups[state.beatGroup]
   if (!group) return null
-  const practised = practisedHands(state.hands)
   const played = group.notes
     .flatMap((index) => performance.notes[index] ?? [])
-    .filter((note) => practised[playedBy(note)])
+    .filter(practisedBy(state))
   const asked = state.expected.map((key): AskedKey => {
     const written = played.find((note) => note.midi === key)
     return {
@@ -125,19 +125,19 @@ const FULL_FROM = 96
 
 export function passReport(
   performance: Performance,
-  hands: PracticeState['hands'],
+  by: Practised,
   slips: PracticeState['slips'],
   groups: PracticeState['loop'] = null,
   pauses: PracticeState['pauses'] = {},
   reached: PracticeState['played'] | null = null,
 ): { score: number; hardest: BarRange | null; weak: readonly BarRange[] } {
-  const practised = practisedHands(hands)
+  const practised = practisedBy(by)
   const steps = performance.bars.map(() => 0)
   const { first, last } = groups ?? { first: 0, last: performance.beatGroups.length - 1 }
   for (const group of performance.beatGroups.slice(first, last + 1)) {
     const played = group.notes.some((index) => {
       const note = performance.notes[index]
-      return note !== undefined && isStruck(note) && practised[playedBy(note)]
+      return note !== undefined && isStruck(note) && practised(note)
     })
     if (played && (!reached || reached[group.bar])) steps[group.bar] = (steps[group.bar] ?? 0) + 1
   }

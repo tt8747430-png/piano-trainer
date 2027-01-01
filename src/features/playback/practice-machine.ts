@@ -69,7 +69,7 @@ export function accompanyingHands(hands: Hands): Audible {
   return { rh: !practised.rh, lh: !practised.lh, staff: true }
 }
 
-type Practised = Pick<PracticeState, 'hands' | 'mine'>
+export type Practised = Pick<PracticeState, 'hands' | 'mine'>
 
 export function practisedBy({
   hands,
@@ -230,7 +230,8 @@ function next(state: PracticeState): PracticeState {
   if (state.performance.beatGroups.length === 0) return state
   const { first, last } = bounds(state)
   if (state.beatGroup < last) return moveTo(state, state.beatGroup + 1)
-  const played = waitsForNotes(state.mode) && state.playing && !state.skipped
+  const answers = Object.keys(state.played).length > 0
+  const played = waitsForNotes(state.mode) && state.playing && !state.skipped && answers
   const passes = played ? state.passes + 1 : state.passes
   const lastPassSlips = played ? state.slips : state.lastPassSlips
   const lastPassPauses = played ? state.pauses : state.lastPassPauses
@@ -335,7 +336,14 @@ export function practiceReducer(state: PracticeState, event: PracticeEvent): Pra
       if (!tapsRhythm(state.mode))
         return state.playing ? { ...moveTo(state, bounds(state).first), playing: false } : state
       return state.playing
-        ? { ...state, playing: false, outcome: 'finished', passes: state.passes + 1 }
+        ? {
+            ...state,
+            playing: false,
+            outcome: 'finished',
+            passes: state.passes + 1,
+            lastPassSlips: null,
+            lastPassPauses: null,
+          }
         : state
     case 'reach': {
       const moves =

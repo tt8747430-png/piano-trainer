@@ -1,6 +1,6 @@
 import type { StaffStep } from '@piano/music'
 import type { RunKey as HistoryKey, RunStep } from '@/entities/progress'
-import { playedBy, type Performance } from '@piano/music/arrangement'
+import type { Performance } from '@piano/music/arrangement'
 import {
   letterIndex,
   pitchClass,
@@ -9,7 +9,7 @@ import {
   type Midi,
   type SpelledNote,
 } from '@piano/music'
-import { practisedHands } from '@/features/playback'
+import { practisedBy, type Practised } from '@/features/playback'
 import type { PracticeView } from '@/widgets/player'
 
 interface RunKey {
@@ -95,16 +95,16 @@ export function playedKey(pathname: string, search: string): HistoryKey {
 
 export function unplayedBars(
   performance: Performance,
-  hands: PracticeView['hands'],
+  by: Practised,
   played: (bar: number) => boolean,
 ): readonly number[] {
-  const practised = practisedHands(hands)
+  const practised = practisedBy(by)
   const sounding = new Set(
     performance.beatGroups
       .filter(({ notes }) =>
         notes.some((index) => {
           const note = performance.notes[index]
-          return note !== undefined && practised[playedBy(note)]
+          return note !== undefined && practised(note)
         }),
       )
       .map(({ bar }) => bar),

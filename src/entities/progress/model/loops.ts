@@ -11,9 +11,6 @@ export type PlayedLoops = Readonly<Partial<Record<PieceId, readonly PlayedLoop[]
 export const LOOPS_KEPT = 6
 export const LOOPED_SONGS_KEPT = 100
 
-const within = (inner: PlayedLoop, outer: PlayedLoop) =>
-  inner.first >= outer.first && inner.last <= outer.last
-
 const same = (one: PlayedLoop, other: PlayedLoop) =>
   one.first === other.first && one.last === other.last
 
@@ -21,10 +18,10 @@ export function withLoop(
   loops: PlayedLoops,
   pieceId: PieceId,
   loop: PlayedLoop,
-  grows: boolean,
+  grownFrom?: PlayedLoop,
 ): PlayedLoops {
   const before = loops[pieceId] ?? []
-  const others = before.filter((each) => (grows ? !within(each, loop) : !same(each, loop)))
+  const others = before.filter((each) => !same(each, loop) && !(grownFrom && same(each, grownFrom)))
   const songs = Object.entries(loops)
     .filter(([id]) => id !== pieceId)
     .slice(-(LOOPED_SONGS_KEPT - 1))

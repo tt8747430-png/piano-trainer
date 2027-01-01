@@ -77,6 +77,18 @@ describe('the practice machine in Wait mode', () => {
     expect(practiceReducer(second, { type: 'advance', arrival: first.arrival })).toBe(second)
   })
 
+  it('counts no pass of a loop in which the practised hand only rests', () => {
+    const resting = practiceReducer(
+      initialPractice(tappedLine('C5@0 C3@1/lh C3@2/lh'), 'wait', 'rh', { first: 1, last: 2 }),
+      { type: 'play' },
+    )
+    const round = [1, 2].reduce(
+      (state) => practiceReducer(state, { type: 'advance', arrival: state.arrival }),
+      resting,
+    )
+    expect(round).toMatchObject({ beatGroup: 1, passes: 0, lastPassSlips: null })
+  })
+
   it('lets go of a wrong key when the run is stopped', () => {
     const wrong = play('C4@0 D4@1', [61])
     expect(wrong.wrong).toBe(61)
@@ -117,6 +129,24 @@ describe('the practice machine in rhythm mode', () => {
       outcome: 'waiting',
       beatGroup: 0,
     })
+  })
+
+  it('brings no result of an earlier Wait pass with it', () => {
+    const waited = [60, 62, 64].reduce(
+      (state, key) => practiceReducer(state, { type: 'noteOn', midi: midi(key) }),
+      practiceReducer(initialPractice(SONG, 'wait', 'both'), { type: 'play' }),
+    )
+    const passed = practiceReducer(waited, { type: 'advance', arrival: waited.arrival })
+    expect(passed).toMatchObject({ passes: 1, lastPassSlips: {} })
+    const tapping = practiceReducer(passed, {
+      type: 'configure',
+      performance: SONG,
+      mode: 'rhythm',
+      hands: 'both',
+      loop: null,
+    })
+    const ended = practiceReducer(practiceReducer(tapping, { type: 'play' }), { type: 'end' })
+    expect(ended).toMatchObject({ passes: 2, lastPassSlips: null, lastPassPauses: null })
   })
 
   it('only stops a listening pass when its music ends', () => {

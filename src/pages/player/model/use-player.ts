@@ -51,7 +51,7 @@ import type { Performance } from '@piano/music/arrangement'
 import type { SetupChange } from '@/widgets/player-setup'
 import { passReport, usePracticePlayer } from '@/widgets/player'
 import { grownLoop } from './growing-loop'
-import { FIRST_TURN, nextTurn } from './hands-in-turn'
+import { nextTurn, turnsIn } from './hands-in-turn'
 import { resolveChoice, searchPatch, type PlayerSearch } from './player-search'
 import type { WalkingPlayerOf } from './player-of'
 import { usePlayedLoops, type NamedLoop } from './use-played-loops'
@@ -172,7 +172,7 @@ export function usePlayer(
     lastBar,
     pickup,
   )
-  const bestNow = useProgress((now) => now.songs[key]?.best[state.hands] ?? null)
+  const bestNow = useProgress((now) => (mine ? null : (now.songs[key]?.best[state.hands] ?? null)))
   const [before, setBefore] = useState<{ passes: number; best: number | null }>({
     passes,
     best: null,
@@ -196,46 +196,58 @@ export function usePlayer(
           : weakAfter(
               zones,
               player.loop,
-              passReport(performance, state.hands, state.lastPassSlips, state.loop).weak,
+              passReport(performance, state, state.lastPassSlips, state.loop).weak,
             ),
     })
   }
-  const loops = usePlayedLoops(key, performance, player, search.growth !== undefined)
+  const loops = usePlayedLoops(
+    key,
+    performance,
+    player,
+    waitsForNotes(state.mode) ? search.growth : undefined,
+  )
   const harderLoop = () => {
-    const turn = search.turns ? nextTurn(state.hands) : null
-    if (turn && turn !== FIRST_TURN) {
+    const turns = search.turns && !mine && player.loop ? turnsIn(performance, player.loop) : null
+    const turn = turns && nextTurn(turns, state.hands)
+    if (turn && turn !== turns[0] && turn !== 'rh') {
       player.setHands(turn)
       say(t(`handsInTurn.now.${turn}`))
       return
     }
-    const said = (words: string) => say(turn ? `${words} ${t('handsInTurn.again')}` : words)
+    const startAgain = (words: string, loop: BarRange | null) => {
+      const first = turns && loop ? turnsIn(performance, loop)[0] : null
+      if (first) player.setHands(first)
+      say(first === 'rh' ? `${words} ${t('handsInTurn.again')}` : words)
+    }
     const faster = search.speedTraining
       ? speedUp(player.tempo, player.ownTempo, speedStep)
       : undefined
     if (faster) {
       const next = Math.min(faster.until, player.tempo + faster.step)
       player.setTempo(next)
-      if (turn) player.setHands(turn)
-      said(t('speedTraining.raised', { tempo: next }))
+      startAgain(t('speedTraining.raised', { tempo: next }), player.loop)
     } else if (player.loop && search.growth) {
       const { first, last } = grownLoop(player.loop, search.growth, performance.bars.length)
       if (first === player.loop.first && last === player.loop.last) return
       player.setLoop({ first, last })
-      if (turn) player.setHands(turn)
       const numbers = printedBars(performance)
-      said(t('growingLoop.grown', { first: numbers[first], last: numbers[last] }))
+      startAgain(t('growingLoop.grown', { first: numbers[first], last: numbers[last] }), {
+        first,
+        last,
+      })
     }
   }
   const recordFinished = useEffectEvent(() => {
     const { lastPassSlips, loop, hands } = state
     if (lastPassSlips === null) return
-    const { score } = passReport(performance, hands, lastPassSlips, loop)
+    const { score } = passReport(performance, state, lastPassSlips, loop)
     const whole = { first: 0, last: performance.bars.length - 1 }
     if (score >= GOOD_PASS) recordPass(progress, key, player.loop ?? whole, new Date())
     if (loop) {
       if (isCleanPass(lastPassSlips)) harderLoop()
       return
     }
+    if (mine) return
     const { songs } = progress.getState()
     const next = withWaitScore(songs, key, hands, score, lastBar + 1, pickup, new Date())
     if (next !== songs) progress.setState({ songs: next })

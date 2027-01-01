@@ -11,7 +11,13 @@ import { useLocation } from '@tanstack/react-router'
 import { ChevronRight, SlidersHorizontal } from 'lucide-react'
 import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { MicrophoneRow, MidiSettings, Piano, WrittenMusic } from '@/features/playback'
+import {
+  MicrophoneRow,
+  MidiSettings,
+  Piano,
+  PRACTICE_MODES,
+  WrittenMusic,
+} from '@/features/playback'
 import { cn, LAPTOP, LANDSCAPE_PHONE, useMediaQuery, useShortcuts, WIDE } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
@@ -329,7 +335,7 @@ export function RunLayout({
             label={t('player:playerBar.mode')}
             info={
               <dl className="flex flex-col gap-2">
-                {(['listen', 'wait', 'follow', 'rhythm'] as const).map((mode) => (
+                {PRACTICE_MODES.map((mode) => (
                   <div key={mode}>
                     <dt className="font-semibold">{t(`player:playerBar.${mode}`)}</dt>
                     <dd>{t(`player:playerBar.does.${mode}`)}</dd>
@@ -338,12 +344,10 @@ export function RunLayout({
               </dl>
             }
             value={view.mode}
-            options={[
-              { value: 'listen', label: t('player:playerBar.listen') },
-              { value: 'wait', label: t('player:playerBar.wait') },
-              { value: 'follow', label: t('player:playerBar.follow') },
-              { value: 'rhythm', label: t('player:modes.rhythm.name') },
-            ]}
+            options={PRACTICE_MODES.map((value) => ({
+              value,
+              label: t(`player:playerBar.${value}`),
+            }))}
             onChange={(mode) =>
               mode === 'listen' ? player.listenAt(player.tempo) : player.setMode(mode)
             }

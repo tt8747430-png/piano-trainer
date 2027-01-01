@@ -41,23 +41,24 @@ export function usePlayedRun({
   chords?: readonly (readonly StaffStep[])[]
 }): PlayedRunRecord {
   const { tempo, practice } = player
-  const { passes: pass, hands } = practice.state
+  const { passes: pass, hands, mine } = practice.state
   const tapped =
     view.mode === 'rhythm' && practice.state.outcome === 'finished' ? practice.rhythm : null
   const waited = player.feedback?.kind === 'finished' ? player.feedback : null
   const played = useMemo(() => {
-    if (tapped) return { title, tempo, chords: [], ...rhythmResult(performance, tapped, hands) }
+    const by = { hands, mine }
+    if (tapped) return { title, tempo, chords: [], ...rhythmResult(performance, tapped, by) }
     if (waited === null) return null
     const steps = playedSteps(waited.bars, waited.slips, waited.pauses)
     return {
       title,
       tempo,
       steps,
-      unplayed: unplayedBars(performance, hands, (bar) => waited.played[bar] !== undefined),
+      unplayed: unplayedBars(performance, by, (bar) => waited.played[bar] !== undefined),
       chords: chords.length === steps.length ? chords : [],
       accuracy: waited.score,
     }
-  }, [tapped, waited, title, tempo, performance, chords, hands])
+  }, [tapped, waited, title, tempo, performance, chords, hands, mine])
   const store = useProgressStoreApi()
   const location = useLocation()
   const key = playedKey(location.pathname, atAnyTempoOrPiece(location.searchStr))

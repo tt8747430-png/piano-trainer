@@ -8,7 +8,6 @@ import { SIGHT_READING_LEVELS } from '@/shared/lib/exercise'
 import { PlayingSection, usePracticePlayer } from '@/widgets/player'
 import { PlayerSettingsSheet } from '@/widgets/player-setup'
 import { PlayableScore, type SheetViewChoice } from '@/widgets/score-view'
-import { shownHand } from '../model/run-music'
 import {
   anotherPiece,
   sightReadingMusic,
@@ -38,8 +37,7 @@ export function SightReadingPage() {
     () => sightReadingMusic({ level, key, beats, bars, hands, piece }),
     [level, key, beats, bars, hands, piece],
   )
-  const view = shownHand(performance, search)
-  const player = usePracticePlayer(performance, view, setSearch, OWN_TEMPO)
+  const player = usePracticePlayer(performance, search, setSearch, OWN_TEMPO)
   const { playing, beatGroup } = player.practice.state
   const title = t('practice:pages.sightReading')
   const change = (next: Partial<SightReadingSearch>) => {
@@ -57,7 +55,7 @@ export function SightReadingPage() {
       })}
       heading={title}
       onClose={close}
-      view={view}
+      view={search}
       player={player}
       performance={performance}
       keys={1}
@@ -90,7 +88,7 @@ export function SightReadingPage() {
       setup={<SightReadingSetup search={search} onChange={change} onShow={setSearch} />}
       settings={
         <PlayerSettingsSheet page={page} onPage={setPage}>
-          <PlayingSection swing={view.swing} onSwing={player.setSwing} />
+          <PlayingSection swing={search.swing} onSwing={player.setSwing} />
         </PlayerSettingsSheet>
       }
     />

@@ -31,7 +31,7 @@ import {
 import { useServices } from '@/shared/lib/services'
 import { loopBeatGroups, loopTicks, type BarRange, type BeatGroupRange } from './loop'
 import { learnersMusic } from './marks'
-import { heardIn, mixGain, mixPan, partGain, type Mix } from './mix'
+import { heardIn, mixGain, mixPan, partGain, turnedUp, type Mix } from './mix'
 import {
   accompanyingHands,
   backTarget,
@@ -87,7 +87,7 @@ export interface PracticeSetup {
   readonly speedStep?: number
   readonly rest: number
   readonly restSilent?: boolean
-  readonly repeats?: number
+  readonly once?: boolean
   readonly recording: RecordingAlong | null
   readonly mix: Mix
   readonly latency: Latencies
@@ -106,6 +106,7 @@ export interface Practice {
   stop(): void
   next(): void
   prev(): void
+  playFromStart(): void
   readonly backBar: number | null
   back(): void
   jumpToBeatGroup(beatGroup: number): void
@@ -234,7 +235,7 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
     [mine, setup.mode, setup.mix],
   )
   const restBeats = setup.rest
-  const { restSilent, repeats, espressivo, rubato, balance, finalGap } = setup
+  const { restSilent, once, espressivo, rubato, balance, finalGap } = setup
   const mixed = useRef(mix)
   const accompanyAll = useRef(setup.accompany !== false || mine !== null)
   useLayoutEffect(() => {
@@ -327,7 +328,7 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
         ...(finalGap ? { finalGap } : {}),
         rest: restBeats,
         ...(restSilent ? { restSilent } : {}),
-        ...(rhythm ? { passes: 1 } : repeats === undefined ? {} : { passes: repeats }),
+        once: rhythm || once === true,
       },
       {
         reach: (beatGroup) => {
@@ -372,7 +373,7 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
     finalGap,
     restBeats,
     restSilent,
-    repeats,
+    once,
     recording,
     passRequest,
   ])
@@ -452,7 +453,9 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
     () => heardBar !== null && audio.isPlaying(heardBar),
   )
   const sample = useRef<PlayHandle | null>(null)
+  const sampleAsked = useRef(0)
   const endSample = useCallback(() => {
+    sampleAsked.current++
     if (sample.current && audio.isPlaying(sample.current)) audio.stop()
     sample.current = null
   }, [audio])
@@ -556,19 +559,25 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
     } else if (followsClock(state.mode)) setPassRequest((request) => request + 1)
   }
   const asked = useRef(0)
+  const begin = () => {
+    endSample()
+    void audio.unlock()
+    setRhythmRun(null)
+    const ask = ++asked.current
+    const sampled = sampledSounds(state.performance)
+    void Promise.all([audio.soundsReady(), audio.need(sampled)]).then(() => {
+      if (asked.current === ask) dispatch({ type: 'play' })
+    })
+  }
   const actions = {
-    play() {
-      endSample()
-      void audio.unlock()
-      setRhythmRun(null)
-      const ask = ++asked.current
-      const sampled = sampledSounds(state.performance)
-      void Promise.all([audio.soundsReady(), audio.need(sampled)]).then(() => {
-        if (asked.current === ask) dispatch({ type: 'play' })
-      })
+    play: begin,
+    playFromStart() {
+      dispatch({ type: 'jumpToBeatGroup', beatGroup: state.loop?.first ?? 0 })
+      begin()
     },
     stop() {
       asked.current++
+      endSample()
       if (waitsForNotes(state.mode)) audio.stop()
       dispatch({ type: 'stop' })
     },
@@ -585,8 +594,9 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
     },
     tap: tapAt,
     hearBar() {
-      const ask = ++asked.current
-      if (hearing) return endSample()
+      endSample()
+      if (hearing) return
+      const ask = sampleAsked.current
       const bar = state.performance.beatGroups[state.beatGroup]?.bar ?? 0
       const { from, to } = loopTicks(state.performance, { first: bar, last: bar })
       const { sounds } = schedule(learnersMusic(state.performance, state.mine), {
@@ -598,13 +608,13 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
       })
       void audio.unlock()
       void Promise.all([audio.soundsReady(), audio.need(sounds)]).then(() => {
-        if (asked.current !== ask) return
+        if (sampleAsked.current !== ask) return
         audio.stop()
         armed.current = null
         sample.current = audio.play(
           sounds,
           audio.now() + PLAY_DELAY,
-          mixGain(() => setup.mix),
+          mixGain(() => turnedUp(setup.mix)),
           pan,
         )
         setHeardBar(sample.current)

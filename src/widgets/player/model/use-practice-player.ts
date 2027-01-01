@@ -183,7 +183,7 @@ export function usePracticePlayer(
     voicing,
     rest: view.rest ?? 0,
     ...(view.restSilent ? { restSilent: true } : {}),
-    ...(playsThrough ? { repeats: 1, onEnd: onPlayedThrough } : {}),
+    ...(playsThrough ? { once: true, onEnd: onPlayedThrough } : {}),
     recording,
     mix,
     latency,

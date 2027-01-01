@@ -107,7 +107,7 @@ export function MelodiesByEarPage() {
             value={search.mode}
             options={[
               { value: 'wait', label: t('player:melody.notes') },
-              { value: 'rhythm', label: t('player:modes.rhythm.name') },
+              { value: 'rhythm', label: t('player:playerBar.rhythm') },
             ]}
             onChange={(mode) => change({ mode })}
           />

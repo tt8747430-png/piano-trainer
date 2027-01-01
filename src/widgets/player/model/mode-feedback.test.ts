@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { initialPractice, practiceReducer } from '@/features/playback'
 import { tappedLine } from '@/shared/lib/exercise/testing'
 import { midi, parseNoteName } from '@piano/music'
-import { modeFeedback } from './mode-feedback'
+import { modeFeedback, passReport } from './mode-feedback'
 
 const SONG = tappedLine('C4@0 D4@1')
 
@@ -132,4 +132,10 @@ it('says to press Play when the practised hand comes in later, and leaves the li
     { kind: 'comesIn' },
     null,
   ])
+})
+
+it('scores only the part taken, whichever hand is written for it', () => {
+  const song = tappedLine('C4@0 C3@1/lh D4@2 E4@3')
+  const part = { hands: 'both', mine: ['bass'] } as const
+  expect(passReport(song, part, { 0: 1 }).score).toBe(0)
 })

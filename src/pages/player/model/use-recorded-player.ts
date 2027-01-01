@@ -70,6 +70,7 @@ export function useRecordedPlayer(
       play: stop,
       stop,
       prev: nothing,
+      playFromStart: nothing,
       next: nothing,
       back: stop,
       jumpToBeatGroup: nothing,

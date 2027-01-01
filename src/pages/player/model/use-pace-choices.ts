@@ -16,7 +16,7 @@ import {
   type PracticePlayer,
   type PracticeView,
 } from '@/widgets/player'
-import { loopParam } from '@/features/playback'
+import { loopParam, PRACTICE_MODES } from '@/features/playback'
 import { selectPlayback, useSettings } from '@/entities/settings'
 import { SWING_FEELS } from '@/shared/lib/schedule'
 import { HANDS, type Hands } from '@piano/music'
@@ -70,7 +70,7 @@ export function usePaceChoices(
     key: 'mode',
     icon: Hourglass,
     label: t('playerBar.mode'),
-    options: (['listen', 'wait', 'follow', 'rhythm'] as const).map((value) => ({
+    options: PRACTICE_MODES.map((value) => ({
       value,
       label: t(`playerBar.${value}`),
       detail: t(`playerBar.does.${value}`),

@@ -55,7 +55,7 @@ import {
 import { resolveChoice, type PlayerSearch } from '../model/player-search'
 import { versionParams } from '../model/song-version-search'
 import { grownLoop } from '../model/growing-loop'
-import { FIRST_TURN } from '../model/hands-in-turn'
+import { turnsIn } from '../model/hands-in-turn'
 import { handReach } from '../model/hand-reach'
 import { useOpeningBar } from '../model/use-opening-bar'
 import { movementName } from '../model/movement-name'
@@ -254,7 +254,7 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
           start: () =>
             setSearch({
               turns: true,
-              hands: FIRST_TURN,
+              hands: turnsIn(performance, player.loop ?? { first: bar, last: bar })[0],
               ...(player.loop ? {} : { loop: loopParam({ first: bar, last: bar }) }),
             }),
           onHands: (hands) => setSearch({ hands, turns: undefined }),

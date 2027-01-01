@@ -39,11 +39,7 @@ export function useHeardFirst(
   )
   const { practice } = player
   const { playing } = practice.state
-  const fromTheStart = () => {
-    practice.back()
-    practice.play()
-  }
-  const begin = useEffectEvent(fromTheStart)
+  const begin = useEffectEvent(practice.playFromStart)
   useEffect(() => {
     if (stage !== 'before') begin()
   }, [stage])
@@ -55,7 +51,7 @@ export function useHeardFirst(
       practice: {
         ...practice,
         state: { ...practice.state, playing: (rhythm || stage === 'hearing') && playing },
-        play: () => (stage === 'hearing' ? fromTheStart() : setStage('hearing')),
+        play: () => (stage === 'hearing' ? practice.playFromStart() : setStage('hearing')),
         stop: () => {
           practice.stop()
           if (stage === 'hearing') answer()

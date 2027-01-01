@@ -2,11 +2,17 @@ import { act, type ReactNode } from 'react'
 import { expect, it } from 'vitest'
 import { renderHook } from 'vitest-browser-react'
 import { midi } from '@piano/music'
-import { createWebAudioOutput, type AudioOutput, type PlayHandle } from '@/shared/api/audio'
+import {
+  createWebAudioOutput,
+  type AudioOutput,
+  type PlayHandle,
+  type SoundGain,
+} from '@/shared/api/audio'
 import { createWebArranger } from '@/shared/api/midi'
 import { tappedLine } from '@/shared/lib/exercise/testing'
 import type { Sound } from '@/shared/lib/schedule'
 import { ServicesProvider } from '@/shared/lib/services'
+import type { Mix } from './mix'
 import { usePractice } from './use-practice'
 
 const SONG = tappedLine('C3@0/lh C5@0/rh D5@2/rh E5@4/rh F5@6/rh')
@@ -16,6 +22,7 @@ const D5 = midi(74)
 function pretendAudio() {
   const listeners = new Set<() => void>()
   const heard: number[][] = []
+  const gains: number[] = []
   const clock = { now: 0 }
   let playing: PlayHandle | null = null
   const sound = (next: PlayHandle | null) => {
@@ -28,7 +35,8 @@ function pretendAudio() {
     soundsReady: async () => undefined,
     need: async () => undefined,
     now: () => clock.now,
-    play: (sounds: readonly Sound[], at = 0) => {
+    play: (sounds: readonly Sound[], at = 0, gain: SoundGain = () => 1) => {
+      gains.push(...sounds.map(gain))
       heard.push(sounds.flatMap((each) => (each.kind === 'note' ? [each.midi] : [])))
       const handle = { from: at, until: at + 4 }
       sound(handle)
@@ -41,11 +49,10 @@ function pretendAudio() {
       return () => listeners.delete(listener)
     },
   }
-  return { audio, heard, clock }
+  return { audio, heard, gains, clock }
 }
 
-it('plays the bar in hand for the practised hand, then waits again and counts no pause', async () => {
-  const { audio, heard, clock } = pretendAudio()
+async function practising(audio: AudioOutput, mix: Mix = {}) {
   const services = { audio, midi: null, arranger: createWebArranger() }
   const { result } = await renderHook(
     () =>
@@ -61,7 +68,7 @@ it('plays the bar in hand for the practised hand, then waits again and counts no
         countIn: false,
         rest: 0,
         recording: null,
-        mix: {},
+        mix,
         latency: {},
       }),
     {
@@ -70,13 +77,48 @@ it('plays the bar in hand for the practised hand, then waits again and counts no
       ),
     },
   )
-  await act(async () => result.current.play())
-  await act(async () => result.current.hearBar())
+  return result
+}
+
+it('plays the bar in hand for the practised hand, then waits again and counts no pause', async () => {
+  const { audio, heard, clock } = pretendAudio()
+  const practice = await practising(audio)
+  await act(async () => practice.current.play())
+  await act(async () => practice.current.hearBar())
   expect(heard).toEqual([[C5, D5]])
-  expect(result.current.hearing).toBe(true)
+  expect(practice.current.hearing).toBe(true)
   clock.now = 10
-  await act(async () => result.current.press(C5, null))
-  expect(result.current.hearing).toBe(false)
-  expect(result.current.state.outcome).toBe('correct')
-  expect(result.current.state.pauses).toEqual({})
+  await act(async () => practice.current.press(C5, null))
+  expect(practice.current.hearing).toBe(false)
+  expect(practice.current.state.outcome).toBe('correct')
+  expect(practice.current.state.pauses).toEqual({})
+})
+
+it('sounds though the practised staff is turned down', async () => {
+  const { audio, gains } = pretendAudio()
+  const practice = await practising(audio, { treble: 0 })
+  await act(async () => practice.current.hearBar())
+  expect(gains).toEqual([1, 1])
+})
+
+it('is called off by a key played while its sounds load', async () => {
+  const loading: (() => void)[] = []
+  const { audio, heard } = pretendAudio()
+  const practice = await practising({
+    ...audio,
+    need: () => new Promise<void>((loaded) => loading.push(loaded)),
+  })
+  await act(async () => practice.current.hearBar())
+  await act(async () => practice.current.press(C5, null))
+  await act(async () => loading.forEach((loaded) => loaded()))
+  expect(heard).not.toContainEqual([C5, D5])
+})
+
+it('leaves Play to begin when both are asked for while the sounds load', async () => {
+  const practice = await practising(pretendAudio().audio)
+  await act(async () => {
+    practice.current.play()
+    practice.current.hearBar()
+  })
+  expect(practice.current.state.playing).toBe(true)
 })

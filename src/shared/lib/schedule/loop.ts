@@ -28,7 +28,7 @@ export interface LoopOptions {
   readonly rubato?: Rubato
   readonly rest?: number
   readonly restSilent?: boolean
-  readonly passes?: number
+  readonly once?: boolean
 }
 
 export interface Pass extends Scheduled {
@@ -120,9 +120,8 @@ export const startLoop = (performance: Performance, options: LoopOptions, start:
 
 export function advanceLoop(loop: Loop, time: number): Loop {
   const last = loop.passes.at(-1)
-  const more = loop.options.passes === undefined || loop.queued < loop.options.passes
   const next =
-    more && last && time >= endOf(last) - LOOP_LEAD
+    !loop.options.once && last && time >= endOf(last) - LOOP_LEAD
       ? [
           passAt(
             loop.performance,

@@ -37,11 +37,13 @@ describe('the bars left out of a run', () => {
   const restsFirst = tappedLine('C3@0/lh C4@4 D4@8')
 
   it('are none when every bar with notes for the hand was played', () => {
-    expect(unplayedBars(restsFirst, 'rh', (bar) => bar > 0)).toEqual([])
+    expect(unplayedBars(restsFirst, { hands: 'rh', mine: null }, (bar) => bar > 0)).toEqual([])
   })
 
   it('are the ones not reached, a bar of rests among them', () => {
-    expect(unplayedBars(restsFirst, 'rh', (bar) => bar === 2)).toEqual([0, 1])
+    expect(unplayedBars(restsFirst, { hands: 'rh', mine: null }, (bar) => bar === 2)).toEqual([
+      0, 1,
+    ])
   })
 })
 
