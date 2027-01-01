@@ -44,7 +44,7 @@ export function ExploreScreen({ home }: { home: SongsHome }) {
     <SearchBox
       value={home.q}
       onChange={(q) => show({ q })}
-      label={t('explore.search')}
+      label={t(`explore.search.${home.kind}`)}
       screen={t('common:nav.explore')}
       filter={sortsBeside ? sort : undefined}
     />

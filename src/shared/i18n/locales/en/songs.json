@@ -450,7 +450,10 @@
     "unreadableWhy": "It’s still in the Public library, but its music is damaged."
   },
   "explore": {
-    "search": "Search songs and people",
+    "search": {
+      "songs": "Search songs and composers",
+      "people": "Search people"
+    },
     "kinds": {
       "label": "Songs or people",
       "songs": "Songs",
