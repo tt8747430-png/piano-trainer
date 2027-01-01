@@ -1,6 +1,5 @@
 import { expect, it } from 'vitest'
-import { transposeChord } from '@piano/music/arrangement'
-import { chordSymbol } from './chord'
+import { chordSymbol, transposeChord } from './chord'
 import { parseChordSymbol, printedChord, readChordSymbol } from './chord-symbol'
 import { bothHands } from './chord-fingering'
 import { note } from './note'

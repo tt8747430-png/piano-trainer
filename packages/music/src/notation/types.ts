@@ -218,7 +218,7 @@ export const clefOf = (staff: StaffId): Clef => (staff === 'bass' ? 'bass' : 'tr
 export const clefIn = (measure: Pick<Measure, 'clefs'>, staff: StaffId): Clef =>
   measure.clefs?.[staff] ?? clefOf(staff)
 
-interface ChordMark {
+export interface ChordMark {
   readonly tick: Tick
   readonly symbol: string
   readonly look?: ChordLook
@@ -331,21 +331,6 @@ export const SYNCOPATIONS = ['simple', 'atBeats'] as const
 export type Syncopations = (typeof SYNCOPATIONS)[number]
 
 export type VoiceStems = Readonly<Partial<Record<NoteVoice, 'up' | 'down'>>>
-
-export const instrumentTransposition = (
-  score: Score,
-  measure: Pick<Measure, 'transpositions'>,
-  staff: StaffId,
-): number =>
-  isSingleStaff(staff)
-    ? (measure.transpositions?.[staff] ?? score.transposed?.[staff] ?? score.concert?.[staff] ?? 0)
-    : 0
-
-export const writtenTransposition = (
-  score: Score,
-  measure: Pick<Measure, 'transpositions'>,
-  staff: StaffId,
-): number => (score.concert ? 0 : instrumentTransposition(score, measure, staff))
 
 export const WHOLE_SCORE: NotationLayout = {}
 

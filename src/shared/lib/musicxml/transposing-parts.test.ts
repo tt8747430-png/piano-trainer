@@ -123,3 +123,11 @@ it.each([
     expect(written).toContain(part)
   expect(heard(mscxToMusicXml(written))).toEqual(CLARINET)
 })
+
+it('reads a double bass in a concert score an octave below its written notes', () => {
+  const bass = musicXml(true).replace(
+    '<diatonic>-1</diatonic><chromatic>-2</chromatic>',
+    '<diatonic>0</diatonic><chromatic>0</chromatic><octave-change>-1</octave-change>',
+  )
+  expect(heard(bass)).toEqual({ ...CLARINET, midi: [58], staff: 12 })
+})

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { layoutOf, notationLayoutOf, readDraft, type PieceMusic } from '@/entities/piece'
-import { notate, type Score } from '@piano/music/notation'
+import { notate, scoreToMei, type Score } from '@piano/music/notation'
 import { draftMusic } from './draft-music'
 
 const choir: PieceMusic = {
@@ -113,5 +113,9 @@ describe('a layout notated', () => {
     }
     expect(first(scoreOf(resting))).toBe(72)
     expect(first(scoreOf(resting, 'part:staff0'))).toBe(74)
+    const chordIn = (score: Score) =>
+      /<harm [^>]*>(?:<rend[^>]*>)*([^<]+)/.exec(scoreToMei(score, { chordSymbols: true }))?.[1]
+    expect(chordIn(scoreOf(resting))).toBe('C')
+    expect(chordIn(scoreOf(resting, 'part:staff0'))).toBe('D')
   })
 })

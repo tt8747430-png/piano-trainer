@@ -14,7 +14,6 @@ import {
   beatUnit,
   beatsPerBar,
   beatsToTicks,
-  chordBass,
   chordSymbol,
   groupTicks,
   beatIsDotted,
@@ -27,11 +26,11 @@ import {
   sameKey,
   spellChord,
   tempoOfMark,
+  transposeChord,
   TICKS_PER_BEAT,
   transposeNote,
   transposition,
   writtenKey,
-  type Chord,
   type Hand,
   type Inversion,
   type Key,
@@ -374,18 +373,6 @@ const timesTheMusic = (marks: NoteMarks): boolean =>
   marks.tempoEquation !== undefined ||
   marks.swing !== undefined ||
   (marks.articulations ?? []).some((each) => FERMATA_MARKS.has(each))
-
-export function transposeChord(chord: Chord, from: SpelledNote, to: SpelledNote): Chord {
-  const root = transposeNote(chord.root, from, to, 2)
-  if (!chord.bass) return { root, quality: chord.quality }
-  return {
-    root,
-    quality: chord.quality,
-    ...(chord.bassQuality === undefined
-      ? { bass: chordBass(root, chord.quality, transposeNote(chord.bass, from, to, 2)) }
-      : { bass: transposeNote(chord.bass, from, to, 2), bassQuality: chord.bassQuality }),
-  }
-}
 
 export function transposeNotes<N extends { readonly midi: Midi; readonly spelled: SpelledNote }>(
   notes: readonly N[],

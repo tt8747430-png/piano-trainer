@@ -6,8 +6,9 @@ import {
   type Draft,
   type DraftSection,
 } from '@/entities/piece'
-import { transposeChord, transposeNotes, type PlacedNote } from '@piano/music/arrangement'
+import { transposeNotes, type PlacedNote } from '@piano/music/arrangement'
 import {
+  transposeChord,
   beatUnit,
   keyMovedTo,
   midi,

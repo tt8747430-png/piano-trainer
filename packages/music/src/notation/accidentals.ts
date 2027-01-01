@@ -9,13 +9,8 @@ import {
   type Letter,
   type SpelledNote,
 } from '@piano/music'
-import {
-  writtenTransposition,
-  type Score,
-  type ScoreVoice,
-  type StaffId,
-  type WrittenNote,
-} from './types'
+import { type Score, type ScoreVoice, type StaffId, type WrittenNote } from './types'
+import { writtenTransposition } from './written-pitch'
 
 function keyAccidentals(key: Key): ReadonlyMap<Letter, Accidental> {
   return new Map(

@@ -747,7 +747,6 @@ export interface NoteMarks extends FingerMarks {
   readonly textErase?: true
   readonly textBelow?: true
   readonly textSystem?: true
-  readonly step?: string
   readonly stem?: StemSide
   readonly beam?: BeamMark
   readonly head?: Notehead

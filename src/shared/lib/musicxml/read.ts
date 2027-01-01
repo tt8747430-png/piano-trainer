@@ -49,6 +49,7 @@ import {
   isChurchMode,
   C_MAJOR,
   transposedKey,
+  transposeChord,
   transposeNote,
   type BarMarks,
   type Chord,
@@ -120,7 +121,6 @@ import {
   type BarRun,
   type MusicOpening,
 } from '@piano/music'
-import { transposeChord } from '@piano/music/arrangement'
 import {
   CHARACTER_FLAGS,
   characterStyleWith,
@@ -138,7 +138,7 @@ import {
   writtenBar,
 } from '@piano/music/notation'
 import { harmonyLook, readHarmony } from './harmony'
-import { transpositionIn } from './transposition'
+import { transpositionIn, writtenShift } from './transposition'
 import { ANY_VOICE, hiddenRests, type Silence } from './hidden-rests'
 import { readJazz } from './jazz-lines'
 import {
@@ -964,6 +964,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     const byName = shifted || atConcert ? null : namedTransposition(fullName)
     if (byName) named.push({ part: p, name: fullName, key: byName.key })
     let transpose = byName && !concert.has(p) ? byName.chromatic : 0
+    let raised = transpose
     let tonics: { readonly written: SpelledNote; readonly sounding: SpelledNote } | undefined
     const tonicsApart = () =>
       atConcert || transpose === 0
@@ -1022,6 +1023,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             const shift = transpositionIn(child)
             if (shift) {
               transpose = shift.semitones
+              raised = writtenShift(child, atConcert).semitones
               const switched = doubling !== null && index > 0
               if (index === 0 || switched)
                 for (const place of (switched ? owns[playing] : own) ?? []) {
@@ -1322,7 +1324,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               at += read.ticks
               break
             }
-            const midi = onThePiano(read.midi + (atConcert ? 0 : transpose))
+            const midi = onThePiano(read.midi + raised)
             if (read.grace) {
               const before = graces.get(voice) ?? []
               if (read.chord && before.at(-1)?.chord === false) leave('marks')

@@ -31,12 +31,8 @@ export function useWrittenScale(scale: ScaleView) {
       music,
       hands === 'lh' ? 'lh' : 'rh',
       placed,
-      'fingers',
       layers,
       {
-        whole: t('scaleStaff.whole'),
-        half: t('scaleStaff.half'),
-        wholeAndHalf: t('scaleStaff.wholeAndHalf'),
         tonic: t('scaleStaff.tonicName'),
         leading: t('scaleStaff.leadingName'),
         lower: t('scaleStaff.lower'),

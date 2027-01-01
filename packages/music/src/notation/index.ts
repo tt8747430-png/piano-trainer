@@ -18,8 +18,6 @@ export { instrumentsInForce } from './instrument-in-force'
 export { openingOf } from './opening'
 export {
   clefIn,
-  instrumentTransposition,
-  writtenTransposition,
   crossedStaff,
   isSingleStaff,
   isStaffId,
@@ -50,6 +48,7 @@ export {
   type TimedMusic,
   type TimedNote,
   type Tuplet,
+  type ChordMark,
 } from './types'
 export {
   finestValue,
@@ -296,3 +295,9 @@ export { OUTSIDE_FRAME, type PageHeads } from './running-heads'
 export { ownLyricsPlace } from './lyrics-place'
 export { spanOpens } from './span-plan'
 export { sungLines, sungLinesOf } from './sung-lines'
+export {
+  instrumentTransposition,
+  writtenChord,
+  writtenChordMark,
+  writtenTransposition,
+} from './written-pitch'

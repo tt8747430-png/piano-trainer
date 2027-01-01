@@ -14,7 +14,6 @@ import {
 } from '@/entities/piece'
 import {
   sectionKindNamed,
-  transposeChord,
   type PastedChart,
   type PastedLine,
   type PastedSection,
@@ -22,6 +21,7 @@ import {
   keyOfPastedChart,
 } from '@piano/music/arrangement'
 import {
+  transposeChord,
   chordSymbol,
   isMeter,
   keyRegions,

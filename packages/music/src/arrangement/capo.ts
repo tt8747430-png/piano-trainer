@@ -1,4 +1,5 @@
 import {
+  transposeChord,
   chordSymbol,
   readChordSymbol,
   transposedKey,
@@ -8,7 +9,6 @@ import {
   type Key,
   type Tick,
 } from '@piano/music'
-import { transposeChord } from './arrange'
 
 export const CAPO_FRETS = { from: 1, to: 11 } as const
 

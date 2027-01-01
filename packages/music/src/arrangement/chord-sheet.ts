@@ -1,5 +1,6 @@
 import type { InBothLanguages, Language } from '../theory/language'
 import {
+  transposeChord,
   beatsPerBar,
   beatsToTicks,
   C_MAJOR,
@@ -12,7 +13,6 @@ import {
   type Meter,
   type Tick,
 } from '@piano/music'
-import { transposeChord } from './arrange'
 import sectionKindRows from './data/section-kinds.json'
 import type { Chart, ChartBar, ChartSection } from './types'
 

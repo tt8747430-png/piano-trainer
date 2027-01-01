@@ -1,4 +1,5 @@
 import { hundredths } from '../hundredths'
+import { transpositionXml } from './transposition'
 import type { ScoreCredits } from './credits'
 import { syllableXml } from './lyric-text'
 import { bracketsOf } from './accidental-brackets'
@@ -77,9 +78,9 @@ import {
   pitchClass,
   type Chord,
 } from '@piano/music'
-import { transposeChord } from '@piano/music/arrangement'
 import {
   instrumentTransposition,
+  writtenChord,
   writtenTransposition,
   beamedStems,
   beamPlan,
@@ -949,11 +950,10 @@ class PartWriter {
   }
 
   private writtenChord(chord: Chord, measure: Measure): Chord {
-    const shift = this.shiftOf(writtenTransposition, measure)
-    if (shift === 0) return chord
-    const key = measure.key ?? this.score.key
-    const from = key.open ? C_MAJOR : key
-    return transposeChord(chord, from.tonic, transposedKey(from, shift).tonic)
+    const [staff, more] = this.part.staves
+    return staff === undefined || more !== undefined
+      ? chord
+      : writtenChord(this.score, measure, staff, chord)
   }
 
   private transposeXml(measure: Measure, before: Measure | undefined): string {
@@ -963,12 +963,11 @@ class PartWriter {
     const within = pitchClass(shift)
     const octaves = (shift - within) / 12
     const steps = letterIndex(transposedKey(C_MAJOR, within).tonic.letter)
-    return tag(
-      'transpose',
-      {},
-      text('diatonic', -steps),
-      text('chromatic', -within),
-      octaves === 0 ? '' : text('octave-change', -octaves),
+    return transpositionXml(
+      text('diatonic', -steps) +
+        text('chromatic', -within) +
+        (octaves === 0 ? '' : text('octave-change', -octaves)),
+      this.score.concert !== undefined,
     )
   }
 

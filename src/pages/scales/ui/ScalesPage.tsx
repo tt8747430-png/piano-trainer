@@ -38,10 +38,11 @@ import {
   placeMinorKeyChords,
   placeScale,
   placeScaleChords,
+  scaleHasChords,
   spellScale,
 } from '@piano/music'
 import { PRACTICE_RHYTHM_IDS, RUN_DIRECTIONS, runSounds, walkSounds } from '@/shared/lib/schedule'
-import { usePlay, usePlayback } from '@/shared/lib/services'
+import { usePlayback } from '@/shared/lib/services'
 import { keyOfScale } from '../model/scale-key'
 import { ScaleChoice } from './ScaleChoice'
 import { optionPicture, usePlayKey } from '@piano/ui/music'
@@ -82,32 +83,29 @@ export function ScalesPage() {
   const range = keysAround(Math.min(...shown.keys), [5, 19], [12, 36])
   const tones = spellScale(tonic, kind)
   const musicKey = keyOfScale(root, kind)
-  const chords = useMemo(
-    () =>
-      kind === 'natural'
-        ? placeMinorKeyChords(tonic, 3, 0)
-        : tones.length === 7
-          ? placeScaleChords(tonic, kind, 3, 0)
-          : [],
-    [tonic, kind, tones.length],
-  )
+  const chords =
+    kind === 'natural'
+      ? placeMinorKeyChords(tonic, 3, 0)
+      : scaleHasChords(kind)
+        ? placeScaleChords(tonic, kind, 3, 0)
+        : []
   const written = useWrittenScale(scale)
   const startTone = tones[start - 1] ?? tones[0]
   const startName = startTone ? spell(startTone.note) : ''
-  const playback = usePlayback<'up-down'>()
+  const playback = usePlayback<'up-down' | 'chosen'>()
   const play = () => playback.toggle('up-down', () => runSounds(run.music, scale.tempo))
   usePlayKey(play)
-  const playing = playback.playing !== null
+  const playing = playback.playing === 'up-down'
   const struck = useStruckTick(written, playing)
   const playedStep = usePlayedStep(written)
   const [tempoOpen, setTempoOpen] = useState(false)
   const standard = hasStandardFingering(kind)
   const keyName = useKeyName()
-  const sound = usePlay()
   const choose = (change: Partial<ScaleView>) => {
     onChange(change)
     const keys = placeScale(noteFromParam(change.root ?? scale.root), change.kind ?? scale.kind, 0)
-    sound(
+    playback.start(
+      'chosen',
       walkSounds(
         keys.map((key) => [key.midi]),
         { arpeggio: false, tempo: CHOSEN_TEMPO },
@@ -182,7 +180,7 @@ export function ScalesPage() {
           </Button>
           <PlayButton
             label={t('practice:scales.playScale')}
-            playing={playback.playing === 'up-down'}
+            playing={playing}
             onPlay={play}
             menu={{
               label: t('practice:scales.playHow'),

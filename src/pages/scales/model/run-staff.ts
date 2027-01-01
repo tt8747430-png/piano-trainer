@@ -1,12 +1,8 @@
 import type { ScaleStaffSettings } from '@/entities/settings'
 import type { Hand, Midi, PlacedTone } from '@piano/music'
 import type { TimedMusic, TimedNote } from '@piano/music/notation'
-import type { StaffMarks } from './scale-view'
 
 export interface RunStaffWords {
-  readonly whole: string
-  readonly half: string
-  readonly wholeAndHalf: string
   readonly tonic: string
   readonly leading: string
   readonly lower: string
@@ -14,24 +10,16 @@ export interface RunStaffWords {
   readonly characteristic: string
 }
 
-function stepName(semitones: number, words: RunStaffWords): string | undefined {
-  if (semitones === 1) return words.half
-  if (semitones === 2) return words.whole
-  if (semitones === 3) return words.wholeAndHalf
-  return undefined
-}
-
 export function runStaff(
   music: TimedMusic,
   hand: Hand,
   placed: readonly PlacedTone[],
-  marks: StaffMarks,
   layers: ScaleStaffSettings,
   words: RunStaffWords,
   characteristic?: string,
   compared?: ReadonlyMap<string, string>,
 ): TimedMusic {
-  const any = marks !== 'fingers' || layers.tonic || layers.tetrachords
+  const any = layers.tonic || layers.tetrachords
   if (!any && characteristic === undefined && !compared?.size) return music
   const degrees = new Map<Midi, string>(placed.map((key) => [key.midi, key.tone.degree]))
   const sevens = new Set(placed.map((key) => key.tone.pitchClass)).size === 7
@@ -43,7 +31,6 @@ export function runStaff(
   own.forEach(({ note, index }, at) => {
     const degree = degrees.get(note.midi)
     const next = own[at + 1]?.note
-    const step = next ? stepName(Math.abs(next.midi - note.midi), words) : undefined
     const named =
       layers.tonic && degree === '1'
         ? words.tonic
@@ -66,8 +53,6 @@ export function runStaff(
       ...note,
       marks: {
         ...note.marks,
-        ...(marks === 'degrees' && degree ? { numeral: degree } : {}),
-        ...(marks === 'steps' && step ? { step } : {}),
         ...(text ? { text } : {}),
       },
     }

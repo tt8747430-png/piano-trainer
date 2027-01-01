@@ -82,9 +82,9 @@ import {
   type FingerLook,
   voiceOf,
 } from '@piano/music'
+import { writtenChordMark, writtenTransposition } from './written-pitch'
 import {
   clefIn,
-  writtenTransposition,
   type ChangeLabelKind,
   type Duration,
   crossedStaff,
@@ -1114,7 +1114,8 @@ class Writer {
     const end = 1 + measure.ticks / unitTicks
     const over = this.options.roomOverChords
     if (this.options.chordSymbols)
-      for (const { tick, look, ...chord } of measure.chords)
+      for (const mark of measure.chords) {
+        const { tick, look, ...chord } = writtenChordMark(this.score, measure, mark)
         if (look !== 'hidden') {
           const { symbol, capo } = chordLines(chord).lower
           const text = harmText({ symbol, ...(look ? { look } : {}) }, this.options.chordPrint)
@@ -1127,6 +1128,7 @@ class Writer {
             `<harm xml:id="${harmId(tick)}" staff="${top}" tstamp="${at(tick)}">${rendOf(text, face)}${over ? roomOver(harmId(tick), symbol, over) : ''}</harm>`,
           )
         }
+      }
     const lowest = this.number(this.staves.at(-1) ?? 'bass')
     const look = this.options.style?.pedalLook ?? 'signs'
     const opens = index === this.firstBar || this.options.systemStarts?.includes(index) === true
@@ -1550,10 +1552,6 @@ class Writer {
       this.beatSigns(held, tick, ref, layer, controls)
       this.beatWords(held, tick, ref, layer, controls)
     }
-    if (marks?.step)
-      controls.push(
-        `<dir staff="${this.number(staff)}" tstamp="${this.stamp(event.tick + length / 2)}" place="below"><rend fontsize="small">${escapeXml(marks.step)}</rend></dir>`,
-      )
     const graces = (marks?.grace ?? [])
       .map(
         (grace, i) =>

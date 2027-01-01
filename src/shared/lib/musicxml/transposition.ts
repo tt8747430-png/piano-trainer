@@ -1,4 +1,4 @@
-import { childAt, childOf, numberAt, type XmlElement } from './xml'
+import { childAt, childOf, numberAt, tag, type XmlElement } from './xml'
 
 export interface Transposition {
   readonly steps: number
@@ -17,6 +17,15 @@ export function transpositionIn(attributes: XmlElement): Transposition | undefin
     semitones: (numberAt(element, 'chromatic') ?? 0) + 12 * octaves,
   }
 }
+
+export function writtenShift(attributes: XmlElement, concertScore: boolean): Transposition {
+  if (!concertScore) return transpositionIn(attributes) ?? UNTRANSPOSED
+  const written = childOf(attributes, 'transpose') && transpositionIn(attributes)
+  return written && written.semitones % 12 === 0 ? written : UNTRANSPOSED
+}
+
+export const transpositionXml = (steps: string, concertScore: boolean): string =>
+  concertScore ? tag('for-part', {}, tag('part-transpose', {}, steps)) : tag('transpose', {}, steps)
 
 export const fifthsMoved = ({ steps, semitones }: Transposition): number =>
   7 * semitones - 12 * steps

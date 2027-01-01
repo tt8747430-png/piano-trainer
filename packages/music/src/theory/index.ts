@@ -172,6 +172,7 @@ export {
   qualitySuffix,
   sameSounding,
   spellChord,
+  transposeChord,
   isTableQuality,
   kindOfParts,
   partsOfKind,

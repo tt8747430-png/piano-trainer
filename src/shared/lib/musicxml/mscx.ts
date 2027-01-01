@@ -38,7 +38,9 @@ import {
 import {
   fifthsMoved,
   transpositionIn,
+  transpositionXml,
   UNTRANSPOSED,
+  writtenShift,
   withinFifths,
   type Transposition,
 } from './transposition'
@@ -1032,11 +1034,10 @@ function partXml(
             turned,
             transposition.semitones === 0
               ? ''
-              : tag(
-                  'transpose',
-                  {},
-                  text('diatonic', transposition.steps),
-                  text('chromatic', transposition.semitones),
+              : transpositionXml(
+                  text('diatonic', transposition.steps) +
+                    text('chromatic', transposition.semitones),
+                  true,
                 ),
             barStyle,
           ].join('')
@@ -2368,7 +2369,7 @@ function readPart(
           const transposition = transpositionIn(element)
           if (transposition) {
             instrument ??= transposition
-            if (!concert) raised = transposition
+            raised = writtenShift(element, concert)
           }
           const fifths = numberAt(element, 'key', 'fifths')
           if (fifths !== undefined) {

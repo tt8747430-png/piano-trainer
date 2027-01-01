@@ -16,11 +16,10 @@ import {
   emptySheet,
   sheetToText,
   textToSheet,
-  transposeChord,
   transposeSheet,
   type ChordSheet,
 } from '@piano/music/arrangement'
-import type { Chord } from '@piano/music'
+import { transposeChord, type Chord } from '@piano/music'
 import { shareSections } from './shared-sheet'
 
 interface History {

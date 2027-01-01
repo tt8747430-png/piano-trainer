@@ -7,6 +7,8 @@ import {
   ROOM_OVER_CHORD,
   textFamily,
   textScale,
+  writtenChordMark,
+  type ChordMark,
   type RoomOverChord,
   type Score,
 } from '@piano/music/notation'
@@ -117,8 +119,11 @@ export function drawOverChords(
   { diagrams, line }: OverChords,
 ) {
   const written = new Map(
-    score.measures.flatMap(({ chords }) =>
-      chords.map((chord): [string, typeof chord] => [harmId(chord.tick), chord]),
+    score.measures.flatMap((measure) =>
+      measure.chords.map((mark): [string, ChordMark] => [
+        harmId(mark.tick),
+        writtenChordMark(score, measure, mark),
+      ]),
     ),
   )
   for (const system of svg.querySelectorAll('g.system')) {
