@@ -46,6 +46,7 @@ import { opensOnPickup } from '@piano/music'
 import type { Performance } from '@piano/music/arrangement'
 import type { SetupChange } from '@/widgets/player-setup'
 import { passReport, usePracticePlayer } from '@/widgets/player'
+import { grownLoop } from './growing-loop'
 import { resolveChoice, searchPatch, type PlayerSearch } from './player-search'
 import type { WalkingPlayerOf } from './player-of'
 
@@ -196,6 +197,8 @@ export function usePlayer(
     const { score } = passReport(performance, hands, lastPassSlips, loop)
     const whole = { first: 0, last: performance.bars.length - 1 }
     if (score >= GOOD_PASS) recordPass(progress, key, player.loop ?? whole, new Date())
+    if (player.loop && search.growth && Object.values(lastPassSlips).every((count) => !count))
+      player.setLoop(grownLoop(player.loop, search.growth, performance.bars.length))
     if (loop) return
     const { songs } = progress.getState()
     const next = withWaitScore(songs, key, hands, score, lastBar + 1, pickup, new Date())

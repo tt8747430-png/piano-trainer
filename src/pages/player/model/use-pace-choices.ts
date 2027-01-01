@@ -1,14 +1,20 @@
-import { AudioWaveform, EyeOff, Hand, Hourglass, ListEnd } from 'lucide-react'
+import { AudioWaveform, EyeOff, Hand, Hourglass, ListEnd, ListPlus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { PlayerBarChoice, PracticePlayer, PracticeView } from '@/widgets/player'
 import { SWING_FEELS } from '@/shared/lib/schedule'
 import { HANDS } from '@piano/music'
 import type { PlaysOn } from './use-movements'
 import { FROM_MEMORY, type FromMemory } from './from-memory'
+import { LOOP_GROWTHS, type LoopGrowth } from './growing-loop'
 
 export interface MemoryChoice {
   readonly hidden: FromMemory | undefined
   readonly onHidden: (hidden: FromMemory | undefined) => void
+}
+
+export interface GrowthChoice {
+  readonly way: LoopGrowth | undefined
+  readonly onWay: (way: LoopGrowth | undefined) => void
 }
 
 export function usePaceChoices(
@@ -19,12 +25,14 @@ export function usePaceChoices(
     twoHands,
     swings,
     memory,
+    growth,
     atTheEnd,
   }: {
     myPart: PlayerBarChoice | null
     twoHands: boolean
     swings: boolean
     memory: MemoryChoice | null
+    growth: GrowthChoice | null
     atTheEnd: PlaysOn | null
   },
 ): readonly PlayerBarChoice[] {
@@ -76,6 +84,18 @@ export function usePaceChoices(
       pick: () => memory.onHidden(value),
     })),
   }
+  const growing: PlayerBarChoice | null = growth && {
+    key: 'growth',
+    icon: ListPlus,
+    label: t('growingLoop.label'),
+    info: t('growingLoop.about'),
+    options: [undefined, ...LOOP_GROWTHS].map((way) => ({
+      value: way ?? 'off',
+      label: t(`growingLoop.${way ?? 'off'}`),
+      chosen: growth.way === way,
+      pick: () => growth.onWay(way),
+    })),
+  }
   const ending: PlayerBarChoice | null = atTheEnd && {
     key: 'at-the-end',
     icon: ListEnd,
@@ -91,6 +111,7 @@ export function usePaceChoices(
     mode,
     ...(myPart ? [myPart] : []),
     ...(twoHands ? [hands] : []),
+    ...(growing ? [growing] : []),
     ...(fromMemory ? [fromMemory] : []),
     ...(swings ? [swing] : []),
     ...(ending ? [ending] : []),

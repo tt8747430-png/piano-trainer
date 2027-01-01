@@ -54,13 +54,14 @@ import {
 } from '@/widgets/player-setup'
 import { resolveChoice, type PlayerSearch } from '../model/player-search'
 import { versionParams } from '../model/song-version-search'
+import { grownLoop } from '../model/growing-loop'
 import { handReach } from '../model/hand-reach'
 import { useOpeningBar } from '../model/use-opening-bar'
 import { movementName } from '../model/movement-name'
 import { useMovements, useTimesThrough, type PlaysOn } from '../model/use-movements'
 import { useOpenedVersion } from '../model/use-opened-version'
 import { useSongActions } from '../model/use-song-actions'
-import type { PlayerStaves } from '@/features/playback'
+import { loopParam, type PlayerStaves } from '@/features/playback'
 import { useMyPart } from '../model/use-my-part'
 import { useNextSong } from '../model/use-next-song'
 import { usePlayer } from '../model/use-player'
@@ -245,6 +246,16 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
         myPart={myPart}
         through={{ on: through, set: (on) => setSearch({ through: on ? true : undefined }) }}
         memory={{ hidden: search.memory, onHidden: (memory) => setSearch({ memory }) }}
+        growth={{
+          way: player.loop ? search.growth : undefined,
+          onWay: (growth) =>
+            setSearch({
+              growth,
+              ...(growth && !player.loop
+                ? { loop: loopParam(grownLoop(null, growth, performance.bars.length)) }
+                : {}),
+            }),
+        }}
         player={shownPlayer}
         record={record}
         recording={

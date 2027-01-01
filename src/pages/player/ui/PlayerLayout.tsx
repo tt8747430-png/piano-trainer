@@ -51,7 +51,7 @@ import type { PlayerPanel } from '../model/player-search'
 import type { LayoutRef } from '@/entities/piece'
 import type { PrintedSong } from '../model/printed-song'
 import { hiddenBars } from '../model/from-memory'
-import { usePaceChoices, type MemoryChoice } from '../model/use-pace-choices'
+import { usePaceChoices, type GrowthChoice, type MemoryChoice } from '../model/use-pace-choices'
 import { usePlayerPedals } from '../model/use-player-pedals'
 import type { PlaysOn } from '../model/use-movements'
 import type { NextSong } from '../model/use-next-song'
@@ -81,6 +81,7 @@ export function PlayerLayout({
   myPart,
   through,
   memory,
+  growth,
   player,
   record,
   recording,
@@ -101,6 +102,7 @@ export function PlayerLayout({
   myPart: PlayerBarChoice | null
   through: PlaysOn
   memory: MemoryChoice
+  growth: GrowthChoice
   player: PracticePlayer
   record: PlayerBarRecord
   recording: ComponentProps<typeof RecordingBar> | null
@@ -150,6 +152,7 @@ export function PlayerLayout({
     twoHands,
     swings: !beatIsDotted(performance.meter),
     memory: shown === 'sheet' ? memory : null,
+    growth: view.mode === 'wait' ? growth : null,
     atTheEnd: nextSong && view.mode === 'listen' ? through : null,
   })
   const { hidden } = memory

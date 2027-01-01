@@ -311,7 +311,8 @@ export function practiceReducer(state: PracticeState, event: PracticeEvent): Pra
       if (state.outcome === 'finished') return moveTo(configured, bounds(configured).first)
       const { loop } = configured
       const at = sameMoment(state, configured, state.beatGroup)
-      const outside = loop !== null && (at < loop.first || at > loop.last)
+      const atItsStart = state.loop !== null && state.beatGroup === state.loop.first
+      const outside = loop !== null && (atItsStart || at < loop.first || at > loop.last)
       return moveTo(
         { ...configured, startedAt: sameMoment(state, configured, state.startedAt) },
         outside ? loop.first : clamp(configured, at),

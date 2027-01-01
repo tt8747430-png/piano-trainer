@@ -57,3 +57,20 @@ it('keeps its place in the bar when a loop takes the repeats away', () => {
   })
   expect(looped.beatGroup).toBe(2)
 })
+
+it.each([
+  ['before its start from the new start', { first: 0, last: 2 }, 2, 0],
+  ['after its end from the same start', { first: 2, last: 3 }, 2, 2],
+  ['under the hands from the note reached', { first: 0, last: 2 }, 1, 1],
+])('plays a loop grown %s', (_, loop, at, from) => {
+  const looped = initialPractice(PRINTED, 'wait', 'both', { first: at === 1 ? 0 : 2, last: 2 })
+  const reached = practiceReducer(looped, { type: 'jumpToBeatGroup', beatGroup: at })
+  const grown = practiceReducer(reached, {
+    type: 'configure',
+    performance: PRINTED,
+    mode: 'wait',
+    hands: 'both',
+    loop,
+  })
+  expect(grown.beatGroup).toBe(from)
+})

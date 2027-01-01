@@ -33,6 +33,7 @@ import {
   familiesOf,
   familiesParam,
   FROM_MEMORY,
+  LOOP_GROWTHS,
   JAM_CHORDS,
   SIGHT_READING_PIECES,
   type ChromaticSearch,
@@ -86,6 +87,7 @@ const PRACTICE_DEFAULTS: PracticeView = {
 }
 const PLAYER_DEFAULTS: PlayerSearch = { ...PRACTICE_DEFAULTS, version: 'original' }
 const isFromMemory = isOneOf(FROM_MEMORY)
+const isLoopGrowth = isOneOf(LOOP_GROWTHS)
 const isVersion = isOneOf(SONG_VERSIONS)
 const MOST_REST = 12
 const MOST_REPEATS = 99
@@ -137,6 +139,7 @@ export function readPlayerSearch(raw: Raw): PlayerSearch {
     ver: isVersionRef(raw.ver) ? raw.ver : undefined,
     bar: bar(raw),
     memory: isFromMemory(raw.memory) ? raw.memory : undefined,
+    growth: isLoopGrowth(raw.growth) ? raw.growth : undefined,
     through: raw.through === true ? true : undefined,
     staves: isStavesParam(raw.staves) ? raw.staves : undefined,
     panel:

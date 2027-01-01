@@ -744,6 +744,13 @@
   },
   "streak_one": "{{count}} day in a row",
   "streak_other": "{{count}} days in a row",
+  "growingLoop": {
+    "label": "Growing loop",
+    "about": "Every time you play the loop with no wrong note, it takes in one more bar. Bar before learns from the end back, Bar after from the start on.",
+    "off": "Off",
+    "before": "Bar before",
+    "after": "Bar after"
+  },
   "memory": {
     "label": "From memory",
     "about": "Hides bars while you play, and the keys don’t show their notes. Miss a note and its bar comes back. Stop to read the whole score.",
