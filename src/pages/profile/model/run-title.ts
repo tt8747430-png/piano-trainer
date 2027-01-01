@@ -1,13 +1,14 @@
 import { useLocale } from '@piano/ui/lib'
 import { entryTitles, useRepertoire } from '@/entities/piece'
 import type { PlayedRun } from '@/entities/progress'
-import { songOfRun } from '@/widgets/practice-days'
+
+const SONG_PATH = /^\/play\/([^/?#]+)(?:[?#]|$)/
 
 export function runTitle(
   { title, href }: Pick<PlayedRun, 'title' | 'href'>,
   titleOf: (pieceId: string) => string | undefined,
 ): string {
-  const pieceId = songOfRun({ href })
+  const pieceId = SONG_PATH.exec(href)?.[1]
   return (pieceId === undefined ? undefined : titleOf(pieceId)) ?? title
 }
 

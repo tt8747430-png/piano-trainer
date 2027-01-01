@@ -35,6 +35,7 @@ import {
   Button,
   PlayButton,
 } from '@piano/ui'
+import { LatestRuns } from '@/widgets/practice-days'
 import type { ExercisePageSearch } from '../model/exercise-page-search'
 import { firstPosition } from '../model/first-position'
 
@@ -266,6 +267,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
               }
             />
           </Group>
+          <LatestRuns path={`/play/exercise/${exercise.id}`} inKeys={!exercise.options.oneKey} />
           <Group tag="h3" title={t('practice:exercisePage.how')}>
             <p className="p-4 text-sm text-pretty">{unbroken(localText(exercise.how, locale))}</p>
           </Group>
