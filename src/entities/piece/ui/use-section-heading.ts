@@ -7,6 +7,8 @@ import type { PieceMusic } from '../model/music'
 import { hasLoneVerse, sectionMarks, type SectionMark } from '../model/section-mark'
 import { isDegreePiece, type Piece } from '../model/types'
 
+const LETTER_OR_NUMBER = /^(?:\p{Lu}{1,2}\d?['’′]?|\d{1,3})$/u
+
 export function useSectionHeading(): (section: SectionMark) => string {
   const { t } = useTranslation('piece')
   const locale = useLocale()
@@ -21,7 +23,9 @@ export function useSectionHeading(): (section: SectionMark) => string {
             : section.kind === 'ending' && section.last
               ? t('section.lastEnding')
               : section.kind === 'part' && section.label
-                ? t('section.partLabelled', { label: section.label })
+                ? LETTER_OR_NUMBER.test(section.label)
+                  ? t('section.partLabelled', { label: section.label })
+                  : section.label
                 : sectionKindName(section.kind, locale)
       return section.detail
         ? t('section.withDetail', { section: base, detail: localText(section.detail, locale) })
