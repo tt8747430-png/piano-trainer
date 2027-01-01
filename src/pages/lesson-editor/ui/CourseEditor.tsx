@@ -16,7 +16,7 @@ import {
 
 import { hasAbout } from '@/entities/lesson'
 import { STAGES } from '@/entities/step'
-import { useAddLesson, useCourseDraft } from '@/features/edit-score'
+import { useAddLesson, useCourseDraft, useUnpublishedNames } from '@/features/edit-score'
 import { useFixedT, localText } from '@/shared/i18n'
 import { Picker, type EditAction, Group, Field, Row, type WayBack } from '@piano/ui'
 import { RichTextEditor, DraftScreen } from '@/widgets/document'
@@ -54,9 +54,10 @@ function CourseDocument({
   }
   const ids = record.lessons ?? course.lessons.map((lesson) => lesson.id)
   const lessons = new Map(course.lessons.map((lesson) => [lesson.id, lesson]))
+  const unpublishedName = useUnpublishedNames(locale, course.id)
   const titleOf = (id: string) => {
     const lesson = lessons.get(id)
-    return lesson ? localText(lesson.title, locale) : id
+    return lesson ? localText(lesson.title, locale) : unpublishedName(id)
   }
   return (
     <CourseParts
@@ -191,7 +192,7 @@ function CatalogCourseEditor({
   const { t } = useTranslation('learn')
   const locale = useLocale()
   const draft = useCourseDraft(course)
-  const addLesson = useAddLesson(course.id)
+  const addLesson = useAddLesson(locale, course.id)
   const navigate = useNavigate()
   const title = localText((draft.value ?? course).title, locale)
   const add = async (name: string, record: CourseRecord) => {

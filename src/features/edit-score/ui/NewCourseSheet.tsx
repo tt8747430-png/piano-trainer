@@ -19,7 +19,7 @@ export function NewCourseSheet({
 }) {
   const { t } = useTranslation(['learn', 'common'])
   const locale = useLocale()
-  const create = useCreateCourse()
+  const create = useCreateCourse(locale)
   const navigate = useNavigate()
   const [name, setName] = useState('')
   const shelves = courseShelves()

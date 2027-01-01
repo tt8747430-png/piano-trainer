@@ -151,7 +151,7 @@ export function InLocale({ locale, children }: { locale: Locale; children: React
 
 export { i18n }
 
-export { bothLanguages, inLocale, isLocalText, localText } from './local-text'
+export { bothLanguages, inLocale, isLocalText, localText, writtenTitle } from './local-text'
 export { useBarName } from './use-bar-name'
 export { useQualityName } from './use-quality-name'
 export { useVoicingName } from './use-voicing-name'

@@ -11,7 +11,12 @@ import {
   type Journey,
   type JourneyStep,
 } from '@/entities/lesson'
-import { PublishDraftButton, useAddLesson, useJourneyDraft } from '@/features/edit-score'
+import {
+  PublishDraftButton,
+  useAddLesson,
+  useUnpublishedNames,
+  useJourneyDraft,
+} from '@/features/edit-score'
 import { useFixedT, localText } from '@/shared/i18n'
 import { useLocale, type Locale } from '@piano/ui/lib'
 import { slug } from '@/shared/lib'
@@ -100,6 +105,7 @@ function LevelDocument({
   const shown = useLocale()
   const stepTitle = useStepTitle()
   const words = useFixedT(locale, 'learn')
+  const unpublishedName = useUnpublishedNames(locale)
   const [journey, setJourney] = useState(initial)
   const latest = useRef(initial)
   const known = useRef(stepsByRow(initial))
@@ -134,7 +140,7 @@ function LevelDocument({
     const lesson = lessonById(step.lessonId)
     return {
       key,
-      title: lesson ? localText(lesson.title, locale) : step.lessonId,
+      title: lesson ? localText(lesson.title, locale) : unpublishedName(step.lessonId),
       detail: lesson ? undefined : t('edit.order.unpublished'),
       link: <Link to="/lessons/$lessonId/edit" params={{ lessonId: step.lessonId }} />,
     }
@@ -247,7 +253,7 @@ export function LevelEditor({
   const { t } = useTranslation(['learn', 'editor', 'common'])
   const locale = useLocale()
   const draft = useJourneyDraft(journey)
-  const addLesson = useAddLesson()
+  const addLesson = useAddLesson(locale)
   const navigate = useNavigate()
   const { load } = draft
   const add = async (current: Journey, chapterId: string, name: string) => {

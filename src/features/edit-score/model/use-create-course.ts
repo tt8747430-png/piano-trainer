@@ -1,8 +1,10 @@
 import { useCallback } from 'react'
 import type { CourseRecord } from '@/entities/course'
 import type { Stage } from '@/entities/step'
+import { inLocale } from '@/shared/i18n'
 import type { NetResult } from '@/shared/api/network'
 import { useContentEditing } from '@/shared/lib/content-editing'
+import type { Locale } from '@piano/ui/lib'
 import { createNamed } from '../create-named'
 
 export interface NewCourse {
@@ -12,7 +14,7 @@ export interface NewCourse {
   readonly weeks: number
 }
 
-export function useCreateCourse() {
+export function useCreateCourse(locale: Locale) {
   const editing = useContentEditing()
   return useCallback(
     (
@@ -27,7 +29,7 @@ export function useCreateCourse() {
         draft: (id) => {
           const record: CourseRecord = {
             id,
-            title: { en: name.trim(), ru: '' },
+            title: inLocale({ en: '', ru: '' }, locale, name.trim()),
             summary: { en: '', ru: '' },
             lessons: [],
             shelf,
@@ -37,6 +39,6 @@ export function useCreateCourse() {
           return { body: record, meta: { title: record.title } }
         },
       }),
-    [editing],
+    [editing, locale],
   )
 }
