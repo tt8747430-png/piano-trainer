@@ -1,3 +1,4 @@
+import { useCallback } from 'react'
 import { useLocale } from '@piano/ui/lib'
 import { songCollections } from '@/entities/piece/@x/library'
 import { localText } from '@/shared/i18n'
@@ -13,11 +14,14 @@ const collectionName = ({ id }: NamedPlaylist) =>
 
 export function usePlaylistName(): (playlist: NamedPlaylist) => string {
   const locale = useLocale()
-  return (playlist) => {
-    if (playlist.name) return playlist.name
-    const name = collectionName(playlist)
-    return name ? localText(name, locale) : playlist.id
-  }
+  return useCallback(
+    (playlist) => {
+      if (playlist.name) return playlist.name
+      const name = collectionName(playlist)
+      return name ? localText(name, locale) : playlist.id
+    },
+    [locale],
+  )
 }
 
 export function playlistNames(playlist: NamedPlaylist): readonly string[] {

@@ -9,6 +9,7 @@ import { Group, Row, SearchBox, ScreenHeader } from '@piano/ui'
 import type { SongsHome } from '../model/explore-view'
 import { NO_FILTER } from '../model/songs-filter'
 import { useLibraryPage, usePending } from '../model/use-library-page'
+import { useLibraryView } from '../model/use-library-view'
 import { AllSongsShelf } from './AllSongsShelf'
 import { ExploreShelf } from './ExploreShelf'
 import { LibraryDialogs } from './LibraryDialogs'
@@ -57,7 +58,7 @@ function SongsPhone({
   const show = useSetSearch<SongsHome>()
   const query = q.trim()
   const page = useLibraryPage(null, { ...NO_FILTER, q }, { window })
-  const recent = useLibraryPage(null, NO_FILTER, { tree: true, order: LATEST })
+  const recent = useLibraryView(null, NO_FILTER, { lists: 'songs', order: LATEST })
   const layout = useLibraryLayout()
   const groups = useGroupsData()
   useKeepSharesCurrent(groups.data, groups.reload)

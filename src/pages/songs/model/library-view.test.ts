@@ -62,7 +62,8 @@ const view = (
   filter: SongsFilter,
   place: string | null = null,
   options: { favouritesOnly?: boolean } = {},
-) => libraryView(LAYOUT, place, filter, 'title', 'ascending', LOOKUPS, { tree: true, ...options })
+) =>
+  libraryView(LAYOUT, place, filter, 'title', 'ascending', LOOKUPS, { lists: 'songs', ...options })
 const ids = (shown: ReturnType<typeof view>) => shown.songs.map((entry) => entry.id)
 
 it('lists a playlist’s songs in the order they stand in it', () => {
@@ -130,7 +131,7 @@ describe('libraryView by search', () => {
       'title',
       'ascending',
       LOOKUPS,
-      { everySong: true },
+      { lists: 'everything' },
     )
     expect(ids(shown)).toEqual(['jingle-bells', 'let-it-be', 'twinkle'])
     expect(shown.whole).toBe(false)
@@ -155,7 +156,7 @@ describe('libraryView by last played', () => {
         playedOf: (id) => played.get(id) ?? null,
         addedOf: (id) => added.get(id) ?? null,
       },
-      { tree: false, everySong: true },
+      { lists: 'everything' },
     )
     expect(ids(shown).slice(0, 3)).toEqual(['fur-elise', 'jingle-bells', 'twinkle'])
   })

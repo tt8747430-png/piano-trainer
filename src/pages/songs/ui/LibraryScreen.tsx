@@ -59,7 +59,7 @@ export function LibraryScreen({
     playlist,
     { ...filter, q },
     {
-      tree: all !== false,
+      songsOnly: all !== false,
       favouritesOnly: all === 'favourites',
       window,
       ...(playlist && inEdit ? { order: PLAYLIST_ORDER } : {}),

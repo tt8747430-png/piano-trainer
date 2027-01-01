@@ -2,7 +2,8 @@ import { Link } from '@tanstack/react-router'
 import { Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { PublicEntry } from '@/shared/api/public-library'
-import { queryMatcher } from '@piano/ui/lib'
+import { nameOrder } from '@/shared/lib'
+import { queryMatcher, useLocale } from '@piano/ui/lib'
 import { Avatar, Button, Row, StatusMessage } from '@piano/ui'
 
 interface Person {
@@ -11,7 +12,10 @@ interface Person {
   readonly songs: number
 }
 
-function peopleOf(entries: readonly PublicEntry[]): readonly Person[] {
+function peopleOf(
+  entries: readonly PublicEntry[],
+  compare: (a: string, b: string) => number,
+): readonly Person[] {
   const people = new Map<string, Person>()
   for (const entry of entries) {
     if (!entry.authorName) continue
@@ -22,7 +26,7 @@ function peopleOf(entries: readonly PublicEntry[]): readonly Person[] {
       songs: (had?.songs ?? 0) + 1,
     })
   }
-  return [...people.values()].sort((a, b) => b.songs - a.songs || a.name.localeCompare(b.name))
+  return [...people.values()].sort((a, b) => b.songs - a.songs || compare(a.name, b.name))
 }
 
 export function ExplorePeople({
@@ -36,7 +40,7 @@ export function ExplorePeople({
 }) {
   const { t } = useTranslation(['songs', 'common'])
   const wanted = query.trim()
-  const everyone = peopleOf(entries)
+  const everyone = peopleOf(entries, nameOrder(useLocale()))
   const people = everyone.filter(queryMatcher(everyone, (person) => [person.name], wanted))
   if (people.length === 0)
     return (

@@ -8,13 +8,15 @@ import {
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlaylistName } from '@/entities/library'
+import { useLibraryActs } from '@/features/manage-items'
 import { useGroupsData } from '@/features/share'
 import { useSortableList } from '@/shared/lib'
 import { Group, placeIn, useDragWords } from '@piano/ui'
 import { useElementSize } from '@piano/ui/lib'
 import { tilesInARow } from '../model/playlist-tiles'
 import { NO_FILTER } from '../model/songs-filter'
-import { useLibraryPage, type LibraryPage } from '../model/use-library-page'
+import type { LibraryView } from '../model/library-view'
+import { useLibraryView } from '../model/use-library-view'
 import { Playlists } from './Playlists'
 
 const OWN_ORDER = { sort: 'played', direction: 'descending' } as const
@@ -24,12 +26,12 @@ type Look = 'rows' | 'grid'
 const ROWS = 2
 const ALWAYS_SHOWN = ['favourites', 'groups'].length
 
-function PlaylistOrder({ page, look }: { page: LibraryPage; look: Look }) {
+function PlaylistOrder({ playlists, look }: { playlists: LibraryView['playlists']; look: Look }) {
   const nameOf = usePlaylistName()
-  const views = new Map(page.view.playlists.map((each) => [each.playlist.id, each]))
+  const views = new Map(playlists.map((each) => [each.playlist.id, each]))
   const list = useSortableList({
-    ids: page.view.playlists.map((each) => each.playlist.id),
-    onDrop: page.orderPlaylists,
+    ids: playlists.map((each) => each.playlist.id),
+    onDrop: useLibraryActs().orderPlaylists,
   })
   const words = useDragWords((id) => {
     const each = views.get(String(id))
@@ -47,7 +49,7 @@ function PlaylistOrder({ page, look }: { page: LibraryPage; look: Look }) {
         items={[...list.items]}
         strategy={look === 'rows' ? verticalListSortingStrategy : rectSortingStrategy}
       >
-        <Playlists page={page} look={look} ordered={list.items} />
+        <Playlists playlists={playlists} look={look} ordered={list.items} />
       </SortableContext>
     </DndContext>
   )
@@ -55,13 +57,13 @@ function PlaylistOrder({ page, look }: { page: LibraryPage; look: Look }) {
 
 export function PlaylistShelf({ look }: { look: Look }) {
   const { t } = useTranslation(['songs', 'common'])
-  const page = useLibraryPage(null, NO_FILTER, { order: OWN_ORDER })
+  const { playlists } = useLibraryView(null, NO_FILTER, { order: OWN_ORDER }).view
   const [ordering, setOrdering] = useState(false)
   const [all, setAll] = useState(false)
   const { data } = useGroupsData()
   const shelf = useRef<HTMLDivElement>(null)
   const { width } = useElementSize(shelf)
-  const own = page.view.playlists.length
+  const own = playlists.length
   const others =
     ALWAYS_SHOWN + (data.kind === 'ready' ? data.shared.filter(({ mine }) => !mine).length : 0)
   const room = Math.max(ROWS * tilesInARow(width) - others, 1)
@@ -88,9 +90,9 @@ export function PlaylistShelf({ look }: { look: Look }) {
     >
       <div ref={shelf}>
         {ordering && orders ? (
-          <PlaylistOrder page={page} look={look} />
+          <PlaylistOrder playlists={playlists} look={look} />
         ) : (
-          <Playlists page={page} look={look} shown={cut ? room : undefined} />
+          <Playlists playlists={playlists} look={look} shown={cut ? room : undefined} />
         )}
       </div>
     </Group>

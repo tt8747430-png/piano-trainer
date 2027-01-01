@@ -20,7 +20,7 @@ export function ArchivePage() {
       ? songs.editing(entry.id) !== undefined
       : collections.editing(entry.playlist.id) !== undefined
   const restore = (entry: ShelvedEntry) =>
-    entry.kind === 'song' ? acts.restore([entry.id]) : acts.restorePlaylist(entry.playlist)
+    entry.kind === 'song' ? acts.restore([entry.id]) : acts.restore([], [entry.playlist])
   const items: ShelfItem[] = archive.map((entry) => ({
     key: keyOf(entry),
     entry,
@@ -66,9 +66,10 @@ export function ArchivePage() {
           const songs = chosen.flatMap((entry): PieceId[] =>
             entry.kind === 'song' ? [entry.id] : [],
           )
-          if (songs.length > 0) acts.restore(songs)
-          for (const entry of chosen)
-            if (entry.kind === 'playlist') acts.restorePlaylist(entry.playlist)
+          acts.restore(
+            songs,
+            chosen.flatMap((entry) => (entry.kind === 'playlist' ? [entry.playlist] : [])),
+          )
         },
         ...(archive.some(deletable)
           ? {

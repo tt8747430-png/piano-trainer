@@ -1,14 +1,21 @@
 import { NoSongsYet } from './NoSongsYet'
 import { useDeferredValue, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PieceCover, placeIn, usePlaylistName, type LibraryLayout } from '@/entities/library'
+import {
+  PieceCover,
+  placeIn,
+  useLibraryLayout,
+  usePlaylistName,
+  type LibraryLayout,
+} from '@/entities/library'
 import type { Entry, PieceId } from '@/entities/piece'
 import { useLibraryActs } from '@/features/manage-items'
 import { Group, Row, ReservedHeight, SearchBox, StatusMessage, Dialog, Button } from '@piano/ui'
 import { SLIDE_ROW_HOOK, useListChoice } from '@piano/ui/lib'
 import { useEntryFace } from '@/widgets/collection'
 import { NO_FILTER } from '../model/songs-filter'
-import { useLibraryPage, type AddTo } from '../model/use-library-page'
+import type { AddTo } from '../model/use-library-page'
+import { useLibraryView } from '../model/use-library-view'
 
 const BY_TITLE = { sort: 'title', direction: 'ascending' } as const
 const SONG_SHOWS = { key: false, chords: false, progress: false } as const
@@ -21,12 +28,12 @@ const heldBy = (layout: LibraryLayout, id: PieceId) => {
 export function AddSongsSheet({ to, onClose }: { to: AddTo | null; onClose: () => void }) {
   const { t } = useTranslation(['songs', 'common'])
   const acts = useLibraryActs()
-  const page = useLibraryPage(null, NO_FILTER)
+  const layout = useLibraryLayout()
   const nameOf = usePlaylistName()
   const [chosen, setChosen] = useState<ReadonlySet<PieceId>>(new Set())
-  const playlist = page.layout.playlists.find((each) => each.id === to)
+  const playlist = layout.playlists.find((each) => each.id === to)
   const place = playlist ? nameOf(playlist) : t('places.favourites')
-  const moves = playlist !== undefined && [...chosen].some((id) => heldBy(page.layout, id) !== null)
+  const moves = playlist !== undefined && [...chosen].some((id) => heldBy(layout, id) !== null)
   const close = () => {
     setChosen(new Set())
     onClose()
@@ -71,19 +78,23 @@ function SongsToAdd({
   const [query, setQuery] = useState('')
   const q = useDeferredValue(query)
   const nameOf = usePlaylistName()
-  const page = useLibraryPage(null, { ...NO_FILTER, q }, { tree: true, order: BY_TITLE })
-  const found = page.view.songs
+  const { layout, view, favourites } = useLibraryView(
+    null,
+    { ...NO_FILTER, q },
+    { lists: 'songs', order: BY_TITLE },
+  )
+  const found = view.songs
   const songs = found.filter(({ id }) =>
-    to === 'favourites' ? !page.favourites.includes(id) : heldBy(page.layout, id) !== to,
+    to === 'favourites' ? !favourites.includes(id) : heldBy(layout, id) !== to,
   )
   const ids = songs.map(({ id }) => id)
   const list = useRef<HTMLDivElement>(null)
   const choose = useListChoice(list, { on: songs.length > 0, ids, chosen, onChoose })
   const whereNow = (id: PieceId) => {
-    const playlist = page.layout.playlists.find((each) => each.id === heldBy(page.layout, id))
+    const playlist = layout.playlists.find((each) => each.id === heldBy(layout, id))
     return to === 'favourites' || !playlist ? undefined : nameOf(playlist)
   }
-  if (found.length === 0 && !page.view.filtering) return <NoSongsYet />
+  if (found.length === 0 && !view.filtering) return <NoSongsYet />
   return (
     <div ref={list} className="flex flex-col gap-3">
       <SearchBox value={query} onChange={setQuery} label={t('all.search')} />

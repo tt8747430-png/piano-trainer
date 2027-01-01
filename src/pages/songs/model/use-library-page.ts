@@ -1,18 +1,11 @@
-import { useKeyName, useLocale, withChosen } from '@piano/ui/lib'
-import { flipped, nameOrder, OPEN_SETTINGS } from '@/shared/lib'
+import { withChosen } from '@piano/ui/lib'
+import { flipped, OPEN_SETTINGS } from '@/shared/lib'
 import { useNavigate } from '@tanstack/react-router'
 import { useLeavePlaylist } from './use-leave-playlist'
-import { useCallback, useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  libraryCatalog,
   placeIn,
-  selectDirection,
-  selectFavourites,
-  selectSort,
-  usePlaylistName,
-  useLibrary,
-  useLibraryLayout,
   useLibraryStoreApi,
   useCollections,
   usePermissions,
@@ -22,29 +15,19 @@ import {
   type SortDirection,
   type ShelvedPlaylist,
 } from '@/entities/library'
+import { useSongsRepository, type PieceId } from '@/entities/piece'
 import {
-  editableSongs,
-  entryTitles,
-  useCreditNames,
-  useRepertoire,
-  useSongsRepository,
-  type PieceId,
-} from '@/entities/piece'
-import { selectLearned, selectPractised, useProgress } from '@/entities/progress'
-import {
-  orderPlaylists,
-  orderSongs,
   setSort,
   setSortDirection,
   useLibraryActs,
   useNewPlaylist,
   type Moving,
 } from '@/features/manage-items'
-import { parseKey } from '@piano/music'
 import type { CarryTarget } from '@/widgets/collection'
-import { libraryView, type LibraryView } from './library-view'
+import { type LibraryView } from './library-view'
 import { chosenAmong, toggledAll } from './selection'
-import { NO_FILTER, type SongKey, type SongsFilter } from './songs-filter'
+import { useLibraryView, type LibraryViewOptions } from './use-library-view'
+import { NO_FILTER, type SongsFilter } from './songs-filter'
 
 export type Chosen = `playlist:${CollectionId}` | `song:${PieceId}`
 export const playlistKey = (id: CollectionId): Chosen => `playlist:${id}`
@@ -70,55 +53,17 @@ export function useLibraryPage(
   playlist: ShelvedPlaylist | null,
   filter: SongsFilter,
   {
-    tree = false,
-    favouritesOnly = false,
-    order,
+    songsOnly = false,
     window,
-  }: {
-    tree?: boolean
-    favouritesOnly?: boolean
-    order?: { readonly sort: LibrarySort; readonly direction: SortDirection }
+    ...options
+  }: Omit<LibraryViewOptions, 'lists'> & {
+    songsOnly?: boolean
     window?: ReturnType<typeof usePending> | undefined
   } = {},
 ) {
   const { t } = useTranslation('songs')
-  const { t: tPiece } = useTranslation('piece')
-  const locale = useLocale()
   const store = useLibraryStoreApi()
-  const layout = useLibraryLayout()
-  const repertoire = useRepertoire()
   const songs = useSongsRepository()
-  const favourites = useLibrary(selectFavourites)
-  const savedSort = useLibrary(selectSort)
-  const savedDirection = useLibrary(selectDirection)
-  const sort = order?.sort ?? (savedSort === 'playlist' && !playlist ? 'played' : savedSort)
-  const direction = order?.direction ?? savedDirection
-  const details = useLibrary((state) => state.songDetails)
-  const addedOf = useCallback((id: PieceId) => repertoire.entry(id)?.added ?? null, [repertoire])
-  const said = useCreditNames()
-  const detailWords = useCallback(
-    (id: PieceId) => {
-      const entry = repertoire.entry(id)
-      const authors = (entry?.credits ?? []).flatMap((credit) =>
-        credit.role === 'unknown' ? [] : [said(credit.names)],
-      )
-      const own = details[id]
-      if (!own) return authors
-      return [...authors, ...own.tags, own.genre ? tPiece(`details.genres.${own.genre}`) : '']
-    },
-    [details, repertoire, said, tPiece],
-  )
-  const nameOfKey = useKeyName()
-  const keyName = useCallback(
-    (key: SongKey) => {
-      const parsed = parseKey(key)
-      return parsed ? nameOfKey(parsed) : key
-    },
-    [nameOfKey],
-  )
-  const practised = useProgress(selectPractised)
-  const learnedSteps = useProgress(selectLearned)
-  const playlistName = usePlaylistName()
   const acts = useLibraryActs()
   const permits = usePermissions()
   const collections = useCollections('songs')
@@ -129,55 +74,12 @@ export function useLibraryPage(
   const [pending, setPending] = window ?? ownWindow
   const [selecting, setSelecting] = useState(false)
   const [chosen, setChosen] = useState<ReadonlySet<Chosen>>(new Set())
-
-  const [view, unfiltered] = useMemo(() => {
-    const compare = nameOrder(locale)
-    const viewOf = (by: SongsFilter) =>
-      libraryView(
-        layout,
-        playlist?.id ?? null,
-        by,
-        sort,
-        direction,
-        {
-          entryOf: (id) => repertoire.entry(id),
-          titleOf: (entry) => entryTitles(entry, locale).primary,
-          playlistName,
-          favourites: new Set(favourites),
-          learned: new Set(
-            Object.keys(learnedSteps).flatMap((step) =>
-              step.startsWith('piece:') ? [step.slice('piece:'.length)] : [],
-            ),
-          ),
-          playedOf: (id) => practised[id] ?? null,
-          compare,
-          addedOf,
-          detailWords,
-          keyName,
-        },
-        { tree, everySong: !tree && !selecting, favouritesOnly },
-      )
-    const shown = viewOf(filter)
-    return [shown, selecting && shown.filtering ? viewOf(NO_FILTER) : shown]
-  }, [
-    layout,
-    playlist,
-    filter,
-    sort,
-    direction,
-    repertoire,
-    locale,
-    playlistName,
-    favourites,
-    learnedSteps,
-    practised,
-    addedOf,
-    detailWords,
-    keyName,
-    tree,
-    selecting,
-    favouritesOnly,
-  ])
+  const shown = useLibraryView(playlist, filter, {
+    ...options,
+    lists: songsOnly ? 'songs' : selecting ? 'level' : 'everything',
+  })
+  const { layout, view, favourites, titleOf, playlistName } = shown
+  const unfiltered = selecting && view.filtering ? shown.viewOf(NO_FILTER) : view
 
   const rows = rowsIn(view)
   const inHand = chosenAmong(rowsIn(unfiltered), chosen)
@@ -185,7 +87,6 @@ export function useLibraryPage(
     key.startsWith('song:') ? [key.slice('song:'.length)] : [],
   )
   const chosenPlaylists = layout.playlists.filter((each) => inHand.includes(playlistKey(each.id)))
-  const catalog = () => libraryCatalog(editableSongs(songs))
   const editable = (id: CollectionId) => collections.editing(id) !== undefined
   const may = (act: LibraryAct) =>
     permits(act, { editable: playlist === null || editable(playlist.id) })
@@ -231,15 +132,16 @@ export function useLibraryPage(
         : layout.playlists.find((each) => each.id === at.playlist)
     return held ? playlistName(held) : undefined
   }
-  const titleOf = (id: PieceId) => {
-    const entry = repertoire.entry(id)
-    return entry ? entryTitles(entry, locale).primary : id
+
+  const removed = (each: ShelvedPlaylist, remove: () => void) => {
+    if (each.id !== playlist?.id) return remove()
+    void leavePlaylist(each.id, playlist.parent ?? null).then(remove)
   }
 
   return {
     layout,
     view,
-    keyName,
+    keyName: shown.keyName,
     favourites,
     pending,
     open: setPending,
@@ -249,12 +151,7 @@ export function useLibraryPage(
         parent,
         (id) => void navigate({ to: '/songs/playlists/$playlistId', params: { playlistId: id } }),
       ),
-    deletePlaylist: (each: ShelvedPlaylist) => {
-      const remove = () => acts.deletePlaylists([each])
-      if (each.id === playlist?.id)
-        void leavePlaylist(each.id, playlist.parent ?? null).then(remove)
-      else remove()
-    },
+    deletePlaylist: (each: ShelvedPlaylist) => removed(each, () => acts.deletePlaylists([each])),
     editPlaylist: (id: CollectionId) =>
       void navigate({
         to: '/songs/playlists/$playlistId',
@@ -276,15 +173,13 @@ export function useLibraryPage(
     may,
     mayOnPlaylist,
     mayDelete,
-    archive: (ids: readonly PieceId[]) => acts.archive(ids),
-    trash: (ids: readonly PieceId[]) => acts.trash(ids),
-    sort,
-    direction,
+    archivePlaylist: (each: ShelvedPlaylist) => removed(each, () => acts.archive([], [each])),
+    sort: shown.sort,
+    direction: shown.direction,
     setSort: (next: LibrarySort) => setSort(store, next),
     setDirection: (next: SortDirection) => setSortDirection(store, next),
-    orderPlaylists: (order: CollectionId[]) => orderPlaylists(store, catalog(), order),
     orderSongs: (order: readonly PieceId[]) => {
-      if (playlist) orderSongs(store, catalog(), playlist.id, order)
+      if (playlist) acts.orderSongs(playlist.id, order)
     },
     moveOne: (moving: Moving, what: string) => setPending({ kind: 'move', moving, what }),
     select: {
@@ -323,7 +218,7 @@ export function useLibraryPage(
           what: t('select.count', { count: chosenSongs.length }),
         }),
       archive: () => {
-        acts.archiveChosen(chosenSongs, chosenPlaylists)
+        acts.archive(chosenSongs, chosenPlaylists)
         exit()
       },
       carried: (key: Chosen): Chosen[] => (chosen.has(key) ? inHand : [key]),
@@ -340,7 +235,7 @@ export function useLibraryPage(
         if (into) acts.move(moving, into.id)
         else if ('zone' in target && target.zone === 'out')
           acts.move(moving, playlist?.parent ?? null)
-        else if ('zone' in target && target.zone === 'archive') acts.archiveChosen(songs, playlists)
+        else if ('zone' in target && target.zone === 'archive') acts.archive(songs, playlists)
         else return
         exit()
       },

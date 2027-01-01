@@ -20,10 +20,13 @@ import { say, sayUndo } from '@piano/ui'
 import { archivePlaylist, restorePlaylist } from '../archive-playlist'
 import { archiveSongs, restoreSongs } from '../archive-songs'
 import { moveTo, undoMove, type Moving } from '../move-to'
+import { orderPlaylists, orderSongs } from '../order'
 import { deletePlaylists } from '../delete-playlist'
 import { restoreTrashed } from '../restore-song'
 import { songFavourites } from '../model/favourites'
 import { trashSongs } from '../trash-song'
+
+type NamedPlaylist = Pick<ShelvedPlaylist, 'id' | 'name'>
 
 export function useLibraryActs() {
   const { t } = useTranslation('songs')
@@ -44,6 +47,15 @@ export function useLibraryActs() {
   }
   const placeName = (to: CollectionId | null) =>
     to === null ? t('library.home') : playlistNameOf(to)
+  const sayRestored = (names: readonly string[]) => {
+    const [title] = names
+    if (title === undefined) return
+    say(
+      names.length === 1
+        ? t('library.restored', { title })
+        : t('library.restoredMany', { count: names.length }),
+    )
+  }
   return {
     move: (what: Moving, to: CollectionId | null) => {
       const moves = moveTo(store, catalog(), what, to)
@@ -64,18 +76,7 @@ export function useLibraryActs() {
           : t('library.movedMany', { count, place })
       sayUndo(said, () => undoMove(store, catalog(), moves))
     },
-    archive: (ids: readonly PieceId[]) => {
-      const archived = archiveSongs(store, catalog(), ids)
-      const [only] = archived
-      if (!only) return
-      sayUndo(
-        archived.length === 1
-          ? t('library.archived', { title: titleOf(only) })
-          : t('library.archivedMany', { count: archived.length }),
-        () => restoreSongs(store, catalog(), archived),
-      )
-    },
-    archiveChosen: (ids: readonly PieceId[], playlists: readonly ShelvedPlaylist[]) => {
+    archive: (ids: readonly PieceId[], playlists: readonly NamedPlaylist[] = []) => {
       const archived = archiveSongs(store, catalog(), ids)
       for (const playlist of playlists) archivePlaylist(store, catalog(), playlist.id)
       const [song] = archived
@@ -127,34 +128,16 @@ export function useLibraryActs() {
     },
     untrash: (ids: readonly PieceId[]) => {
       restoreTrashed(store, catalog(), ids)
-      const [only] = ids
-      if (only)
-        say(
-          ids.length === 1
-            ? t('library.restored', { title: titleOf(only) })
-            : t('library.restoredMany', { count: ids.length }),
-        )
+      sayRestored(ids.map(titleOf))
     },
-    restore: (ids: readonly PieceId[]) => {
+    restore: (ids: readonly PieceId[], playlists: readonly NamedPlaylist[] = []) => {
       restoreSongs(store, catalog(), ids)
-      const [only] = ids
-      if (only)
-        say(
-          ids.length === 1
-            ? t('library.restored', { title: titleOf(only) })
-            : t('library.restoredMany', { count: ids.length }),
-        )
+      for (const playlist of playlists) restorePlaylist(store, catalog(), playlist.id)
+      sayRestored([...ids.map(titleOf), ...playlists.map(playlistName)])
     },
-    archivePlaylist: (playlist: { id: CollectionId; name?: string }) => {
-      archivePlaylist(store, catalog(), playlist.id)
-      sayUndo(t('library.playlistArchived', { name: playlistName(playlist) }), () =>
-        restorePlaylist(store, catalog(), playlist.id, true),
-      )
-    },
-    restorePlaylist: (playlist: { id: CollectionId; name?: string }) => {
-      restorePlaylist(store, catalog(), playlist.id)
-      say(t('library.restored', { title: playlistName(playlist) }))
-    },
+    orderPlaylists: (order: readonly CollectionId[]) => orderPlaylists(store, catalog(), order),
+    orderSongs: (playlist: CollectionId, order: readonly PieceId[]) =>
+      orderSongs(store, catalog(), playlist, order),
     toggleFavourite: (id: PieceId) => {
       const favourites = songFavourites(store)
       const on = favourites.toggle(id)

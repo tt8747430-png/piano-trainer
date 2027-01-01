@@ -7,15 +7,13 @@ export interface Deleting extends SongStores {
   readonly library: LibraryStore
 }
 
-export function emptyTrash(
+export function deleteTrashed(
   { library, ...stores }: Deleting,
   catalog: LibraryCatalog,
-  ids?: readonly PieceId[],
+  ids: readonly PieceId[],
 ): void {
   const trashed = library.getState().trash.map((entry) => entry.id)
-  const gone = (ids ?? trashed).filter(
-    (id) => trashed.includes(id) && stores.songs.editing(id) !== undefined,
-  )
+  const gone = ids.filter((id) => trashed.includes(id) && stores.songs.editing(id) !== undefined)
   const goneIds = new Set<PieceId>(gone)
   edit.editLibrary(library, catalog, (layout) => edit.dropSongs(layout, gone))
   library.setState(({ favourites }) => ({

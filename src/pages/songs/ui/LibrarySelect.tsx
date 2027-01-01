@@ -93,7 +93,7 @@ export function LibrarySelect({
               label={t('playlist.list')}
               ids={view.playlists.map((each) => each.playlist.id)}
               nameOf={playlistName}
-              onMove={page.orderPlaylists}
+              onMove={page.acts.orderPlaylists}
               row={(id) => {
                 const each = playlists.get(id)
                 return each ? (

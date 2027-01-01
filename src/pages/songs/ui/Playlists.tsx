@@ -13,7 +13,7 @@ import { SharedPlaylistCover, useGroupsData } from '@/features/share'
 import { useSortableItem } from '@piano/ui/lib'
 import { useHoldsLine, type PlaylistHolds } from '@/widgets/collection'
 import { TILE_COLUMNS } from '../model/playlist-tiles'
-import type { LibraryPage } from '../model/use-library-page'
+import type { LibraryView } from '../model/library-view'
 
 type Look = 'rows' | 'grid'
 
@@ -68,12 +68,12 @@ function PlaylistLink({ look, ...own }: OwnPlaylist & { look: Look }) {
 }
 
 export function Playlists({
-  page,
+  playlists,
   look,
   ordered,
   shown,
 }: {
-  page: LibraryPage
+  playlists: LibraryView['playlists']
   look: Look
   ordered?: readonly string[] | undefined
   shown?: number | undefined
@@ -84,7 +84,7 @@ export function Playlists({
   const { data } = useGroupsData()
   const groups = data.kind === 'ready' ? data.groups.map((group) => group.name).join(', ') : ''
   const shared = data.kind === 'ready' ? data.shared.filter((playlist) => !playlist.mine) : []
-  const own = new Map(page.view.playlists.map((each) => [each.playlist.id, each]))
+  const own = new Map(playlists.map((each) => [each.playlist.id, each]))
   const opens = look === 'rows'
   const places = (
     <>

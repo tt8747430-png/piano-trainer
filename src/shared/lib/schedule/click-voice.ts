@@ -21,7 +21,7 @@ function clickLevel(
   return set?.[beat] ?? own
 }
 
-export function voicedClick(
+function voicedClick(
   at: number,
   level: Exclude<BeatLevel, 'silent'>,
   sound: MetronomeSound,

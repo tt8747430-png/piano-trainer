@@ -26,7 +26,6 @@ interface KeyCount {
 export interface LibraryView {
   readonly playlists: readonly PlaylistView[]
   readonly playlistsMove: boolean
-  readonly here: PlaylistView | null
   readonly songs: readonly Entry[]
   readonly whole: boolean
   readonly scope: readonly Entry[]
@@ -99,6 +98,8 @@ function sortSongs(
   })
 }
 
+export type Listed = 'songs' | 'everything' | 'level'
+
 export function libraryView(
   layout: LibraryLayout,
   place: CollectionId | null,
@@ -107,12 +108,10 @@ export function libraryView(
   direction: SortDirection,
   lookups: ViewLookups,
   {
-    tree = false,
-    everySong = false,
+    lists = 'level',
     favouritesOnly = false,
   }: {
-    tree?: boolean
-    everySong?: boolean
+    lists?: Listed
     favouritesOnly?: boolean
   } = {},
 ): LibraryView {
@@ -143,21 +142,18 @@ export function libraryView(
   const byId = new Map(layout.playlists.map((playlist) => [playlist.id, playlist]))
   const nested = under.flatMap((id) => byId.get(id) ?? [])
   const filtering = isFiltering(filter)
-  const scope =
-    tree && place !== null
-      ? entries(heldHere)
-      : [...nested.flatMap((playlist) => entries(playlist.items)), ...entries(heldHere)]
+  const scope = [...nested.flatMap((playlist) => entries(playlist.items)), ...entries(heldHere)]
   const wordsOf = (entry: Entry) => [...entryWords(entry), ...lookups.detailWords(entry.id)]
   const said = queryMatcher(
     [
       ...scope.filter(keeps).map(wordsOf),
-      ...(tree ? [] : nested.map((playlist) => [lookups.playlistName(playlist)])),
+      ...(lists === 'songs' ? [] : nested.map((playlist) => [lookups.playlistName(playlist)])),
     ],
     (words) => words,
     filter.q,
   )
-  const whole = everySong && place === null && !filtering
-  const everywhere = filtering || (place === null && (tree || everySong))
+  const whole = lists === 'everything' && place === null && !filtering
+  const everywhere = filtering || (place === null && lists !== 'level')
   const listed = everywhere ? scope : entries(heldHere)
   const songs = sortSongs(
     listed.filter((entry) => keeps(entry) && said(wordsOf(entry))),
@@ -173,7 +169,7 @@ export function libraryView(
   })
   const searched = filter.q.trim() !== ''
   return {
-    playlists: (tree
+    playlists: (lists === 'songs'
       ? []
       : filtering
         ? searched
@@ -182,9 +178,6 @@ export function libraryView(
         : byName(childPlaylists(layout.playlists, place))
     ).map(playlistView),
     playlistsMove: !filtering && sort !== 'title',
-    here: ((playlist) => (playlist ? playlistView(playlist) : null))(
-      place === null ? undefined : layout.playlists.find((each) => each.id === place),
-    ),
     songs,
     whole,
     scope,

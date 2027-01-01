@@ -15,7 +15,6 @@ import { SharePlaylistSheet, usePlaylistShare } from '@/features/share'
 import { useMediaQuery, LAPTOP, useUp } from '@piano/ui/lib'
 import type { LibraryPage } from '../model/use-library-page'
 import { SelectAll } from './SelectAll'
-import { useLeavePlaylist } from '../model/use-leave-playlist'
 
 export function LibraryHeader({
   page,
@@ -42,7 +41,6 @@ export function LibraryHeader({
   const { select } = page
   useSelectMode(select.on, select.exit)
   const up = useUp()
-  const leavePlaylist = useLeavePlaylist()
   const shareOf = usePlaylistShare()
   const [sharing, setSharing] = useState(false)
   const chooses = page.view.songs.length > 0 || page.view.playlists.length > 0
@@ -139,7 +137,6 @@ export function LibraryHeader({
     label: t('playlist.up', { name: above ? nameOf(above) : t('title') }),
     onClick: up,
   }
-  const leave = () => leavePlaylist(playlist.id, above?.id ?? null)
   const actions: (MenuAction | false)[] = [
     ...selecting,
     edit !== undefined && {
@@ -153,10 +150,7 @@ export function LibraryHeader({
       key: 'archive',
       label: t('playlist.archive'),
       icon: Archive,
-      onSelect: () => {
-        page.acts.archivePlaylist(playlist)
-        void leave()
-      },
+      onSelect: () => page.archivePlaylist(playlist),
     },
     page.mayOnPlaylist('deletePlaylist', playlist) && {
       key: 'delete',

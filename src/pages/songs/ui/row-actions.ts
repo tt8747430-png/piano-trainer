@@ -40,7 +40,7 @@ export function songActions(
       ...ROW_ACTS.archive,
       label: t('library.archive'),
       group: 'away',
-      onSelect: () => page.archive([entry.id]),
+      onSelect: () => page.acts.archive([entry.id]),
     },
   ]
   return actions.filter((action): action is RowAction => action !== false)
@@ -69,7 +69,7 @@ export function playlistActions(
       ...ROW_ACTS.archive,
       group: 'away',
       label: t('playlist.archive'),
-      onSelect: () => page.acts.archivePlaylist(playlist),
+      onSelect: () => page.archivePlaylist(playlist),
     },
     page.mayOnPlaylist('deletePlaylist', playlist) && {
       ...ROW_ACTS.delete,

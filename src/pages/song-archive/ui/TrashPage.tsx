@@ -32,7 +32,7 @@ export function TrashPage() {
         label: t('trash.deleteForGood'),
         icon: Trash2,
         destructive: true,
-        onSelect: () => void deleteForGood.some([entry.id]),
+        onSelect: () => void deleteForGood([entry.id]),
       },
     ],
   }))
@@ -52,11 +52,7 @@ export function TrashPage() {
           allLabel: t('shelf.deleteAll'),
           icon: Trash2,
           run: (keys, done) =>
-            void (
-              keys.length === trash.length
-                ? deleteForGood.all(keys.length)
-                : deleteForGood.some(idsOf(keys))
-            ).then((yes) => {
+            void deleteForGood(idsOf(keys)).then((yes) => {
               if (yes) done()
             }),
         },
