@@ -1,5 +1,6 @@
 import { usePositionName } from '@piano/ui/music'
 import { memo, useMemo } from 'react'
+import type { BarRange } from '@/features/playback'
 import type { Performance } from '@piano/music/arrangement'
 import { opensOnPickup } from '@piano/music'
 import {
@@ -8,9 +9,12 @@ import {
   labelRow,
   labelScale,
   useScoreLook,
+  type PrintLabel,
   type ScoreLayout,
 } from '@piano/ui/score'
 import { useCapoChords } from '../model/use-capo-chords'
+import { sectionRange } from '../model/section-loop'
+import { SectionLoopButton } from './SectionLoopButton'
 import { chordPositions } from '../model/chord-positions'
 
 export const SheetLabels = memo(function SheetLabels({
@@ -24,6 +28,8 @@ export const SheetLabels = memo(function SheetLabels({
   size = 1,
   row = labelRow(chordSymbols && performance.chords.length > 0, size),
   diagrams = false,
+  loop = null,
+  onLoop,
 }: {
   size?: number
   row?: number | undefined
@@ -35,6 +41,8 @@ export const SheetLabels = memo(function SheetLabels({
   positions: boolean
   chordSymbols?: boolean
   firstBar?: number
+  loop?: BarRange | null
+  onLoop?: ((loop: BarRange | null) => void) | undefined
 }) {
   const positionName = usePositionName()
   const placed = useMemo(
@@ -72,6 +80,20 @@ export const SheetLabels = memo(function SheetLabels({
         }
       })
     : []
+  const printed: PrintLabel = (part, content) => {
+    const at =
+      part.kind === 'section' ? labels.findIndex((each) => each.section === part.section) : -1
+    return part.kind === 'section' && onLoop && at >= 0 ? (
+      <SectionLoopButton
+        name={part.name}
+        range={sectionRange(performance.bars, headings, firstBar + at)}
+        loop={loop}
+        onLoop={onLoop}
+      />
+    ) : (
+      <span aria-hidden>{content}</span>
+    )
+  }
   return (
     <LabelRow
       layout={layout}
@@ -85,6 +107,7 @@ export const SheetLabels = memo(function SheetLabels({
       row={row}
       size={labelScale(size)}
       diagrams={diagrams}
+      printed={printed}
     />
   )
 })

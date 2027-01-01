@@ -76,6 +76,7 @@ export function PlayerScore({
         onJump={practice.jumpToBeatGroup}
         loop={player.loop}
         onLoopChange={player.setLoop}
+        onSectionLoop={player.setLoop}
         look={view}
       />
     )

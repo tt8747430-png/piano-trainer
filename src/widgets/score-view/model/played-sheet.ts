@@ -60,6 +60,7 @@ export interface PlayedSheet {
   readonly onJump: (beatGroup: number) => void
   readonly onPick: (picked: Picked) => void
   readonly onLoopChange: (loop: BarRange) => void
+  readonly onSectionLoop: ((loop: BarRange | null) => void) | undefined
   readonly onChoose: (bar: number, extend: boolean) => void
 }
 

@@ -1,7 +1,7 @@
 import { LoopHandle } from './LoopHandle'
 import type { SheetHeader } from '@/entities/piece'
 import { gridBarsFit, useGridBars } from '@/entities/settings'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { writtenBarMarks, writtenBarOf, type BarRange, type PlayedBeat } from '@/features/playback'
 import { BAR_HOOK, keepInSight, useElementSize, useScrollMotion } from '@piano/ui/lib'
@@ -25,6 +25,7 @@ export function GridView({
   playing,
   onBeat,
   onLoop,
+  sectionName,
 }: {
   title: string
   credits?: SheetHeader | undefined
@@ -35,6 +36,7 @@ export function GridView({
   playing: boolean
   onBeat: (at: Tick) => void
   onLoop: (loop: BarRange) => void
+  sectionName?: ((section: number) => ReactNode) | undefined
 }) {
   const { t } = useTranslation('player')
   const bar = writtenBarOf(performance, beat.bar)
@@ -78,6 +80,7 @@ export function GridView({
           beat={beat.beat}
           looped={loopedBars(performance, loop)}
           onBar={(_, at) => onBeat(at)}
+          sectionName={sectionName}
         />
         {loop ? <GridLoopGrips performance={performance} loop={loop} onLoop={onLoop} /> : null}
       </div>

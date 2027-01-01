@@ -604,7 +604,9 @@
     "loopBar": "Loop or free a bar",
     "doubleClick": "Double-click",
     "loopBars": "Loop several bars",
-    "dragAcross": "Drag across them"
+    "dragAcross": "Drag across them",
+    "loopSection": "Loop or free a section",
+    "pressName": "Press its name"
   },
   "loop": "Loop",
   "back": "Back",

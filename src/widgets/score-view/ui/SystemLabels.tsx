@@ -6,15 +6,13 @@ import { cn } from '@piano/ui/lib'
 import { useEditorState } from '@/features/edit-score'
 import { LabelRow, type PrintLabel, type ScoreLayout } from '@piano/ui/score'
 import { useCapoChords } from '../model/use-capo-chords'
+import { PRINTED_PART } from '../model/printed'
 import type { SheetGestures } from '../model/sheet-gestures'
 import type { SystemBars } from '../model/system-music'
 import { PrintedEdit } from './PrintedEdit'
 import { useDragAlong } from './use-drag-along'
 import { useMoveGrab } from './use-move-grab'
 import { useTouchTarget } from './use-touch-target'
-
-const PART =
-  'relative z-score-grip cursor-pointer rounded-control reacts before:absolute before:bottom-0 before:left-1/2 before:h-[calc(50%+max(50%,var(--reach)/2))] before:w-full before:min-w-(--reach) before:-translate-x-1/2 before:content-[""] hover:text-foreground focus-visible:rounded-inner focus-visible:outline-offset-2'
 
 export function SystemLabels({
   layout,
@@ -77,7 +75,7 @@ export function SystemLabels({
                   }
                 : {})}
               className={cn(
-                PART,
+                PRINTED_PART,
                 unnamed.includes(String(part.section)) &&
                   'font-normal text-muted-foreground opacity-60',
               )}
@@ -106,7 +104,7 @@ export function SystemLabels({
             data-slot="tempo"
             aria-label={name}
             title={name}
-            className={PART}
+            className={PRINTED_PART}
             style={reach}
           >
             {content}

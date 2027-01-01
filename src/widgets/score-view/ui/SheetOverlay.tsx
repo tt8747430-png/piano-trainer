@@ -42,6 +42,7 @@ export function SheetOverlay({
     onJump,
     onPick,
     onLoopChange,
+    onSectionLoop,
     onChoose,
   } = usePlayedSheet()
   const pickup = opensOnPickup(performance.bars, performance.meter)
@@ -58,6 +59,8 @@ export function SheetOverlay({
         size={labelSize}
         row={row}
         diagrams={diagrams}
+        loop={loop}
+        onLoop={onSectionLoop}
       />
       {verdicts ? <VerdictShapes layout={layout} heads={verdicts} /> : null}
       {annotations ? <CircledNotes layout={layout} marks={annotations} /> : null}

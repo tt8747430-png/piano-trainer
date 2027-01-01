@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { patternMethods } from '@/entities/pattern'
 import { useBarRangeText } from '@/entities/piece'
 import { beatCells, writtenBarMarks } from '@/features/playback'
@@ -64,6 +64,7 @@ export function ChordChart({
   beat = null,
   looped = NO_BARS,
   onBar,
+  sectionName,
   rowBeats,
   rowBars,
   rowChoices,
@@ -81,6 +82,7 @@ export function ChordChart({
   onRowsFit?: (fits: readonly number[]) => void
   className?: string
   onBar?: (bar: number, at: Tick) => void
+  sectionName?: ((section: number) => ReactNode) | undefined
 }) {
   const barsText = useBarRangeText()
   const locale = useLocale()
@@ -182,7 +184,7 @@ export function ChordChart({
                 section > 0 && 'mt-4',
               )}
             >
-              {heading}
+              {sectionName?.(section) ?? heading}
             </h2>
           ) : heading ? (
             <header className="flex items-baseline gap-2">

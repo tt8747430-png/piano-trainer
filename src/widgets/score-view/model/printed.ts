@@ -152,3 +152,6 @@ export function headTargets(
   })
   return [...grouped, ...targets.filter((target) => !atHead(target))]
 }
+
+export const PRINTED_PART =
+  'relative z-score-grip cursor-pointer rounded-control reacts before:absolute before:bottom-0 before:left-1/2 before:h-[calc(50%+max(50%,var(--reach)/2))] before:w-full before:min-w-(--reach) before:-translate-x-1/2 before:content-[""] hover:text-foreground focus-visible:rounded-inner focus-visible:outline-offset-2'

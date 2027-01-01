@@ -267,6 +267,7 @@
     "barChords": "Bar {{n}}: {{chords}}",
     "pickup": "Pickup",
     "pickupChords": "Pickup: {{chords}}",
+    "loopSection": "Loop {{name}}",
     "loopWeakBar": "Loop bar {{n}}, played with mistakes",
     "loopWeakBars": "Loop bars {{first}}–{{last}}, played with mistakes",
     "loopStart": "Loop start",

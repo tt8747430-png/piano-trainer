@@ -1,6 +1,6 @@
 import { SongChordList } from '@piano/ui/music'
 import type { SheetHeader } from '@/entities/piece'
-import { Fragment, useEffect, useMemo, useRef } from 'react'
+import { Fragment, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TEXT_PERCENT, type TextSize } from '@/entities/settings'
 import { usePieceInversions } from '@/features/preferences'
@@ -57,6 +57,7 @@ export function ChordsOverLyrics({
   playing,
   onGo,
   onLoop,
+  sectionName,
   onSymbol,
 }: {
   title: string
@@ -73,6 +74,7 @@ export function ChordsOverLyrics({
   playing: boolean
   onGo: (at: Tick) => void
   onLoop: (loop: BarRange) => void
+  sectionName?: ((section: number) => ReactNode) | undefined
   onSymbol: (symbol: string) => void
 }) {
   const { t } = useTranslation('player')
@@ -156,7 +158,7 @@ export function ChordsOverLyrics({
             <Fragment key={index}>
               {starts && heading ? (
                 <h2 className="pt-[1.6667em] pb-[0.3333em] text-[0.75em] font-semibold text-muted-foreground first:pt-[1em]">
-                  {heading}
+                  {sectionName?.(line.section) ?? heading}
                 </h2>
               ) : null}
               <LyricRow

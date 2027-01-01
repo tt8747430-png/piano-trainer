@@ -1,10 +1,11 @@
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { arrangePiece, ownChoice, type ChartPiece } from '@/entities/piece'
 import { catalogPatterns } from '@/entities/pattern'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
 import { allLocalesReady } from '@/shared/i18n'
+import type { BarRange } from '@/features/playback'
 import '@/styles/index.css'
 import { SongChartView } from './SongChartView'
 
@@ -32,7 +33,17 @@ const LONG: ChartPiece = {
 
 const show = (
   view: 'grid' | 'lyrics' | 'diagrams',
-  { song = SONG, beatGroup = 0 }: { song?: ChartPiece; beatGroup?: number } = {},
+  {
+    song = SONG,
+    beatGroup = 0,
+    headings = [],
+    onSectionLoop = () => {},
+  }: {
+    song?: ChartPiece
+    beatGroup?: number
+    headings?: readonly string[]
+    onSectionLoop?: (loop: BarRange | null) => void
+  } = {},
 ) =>
   render(
     <SettingsStoreProvider store={createSettingsStore()}>
@@ -41,13 +52,14 @@ const show = (
           view={view}
           title="Song"
           performance={arrangePiece(song, ownChoice(song), catalogPatterns)}
-          headings={[]}
+          headings={headings}
           beatGroup={beatGroup}
           clock={null}
           playing={false}
           onJump={() => {}}
           loop={null}
           onLoopChange={() => {}}
+          onSectionLoop={onSectionLoop}
           look={{
             lyrics: true,
             diagramsStrip: true,
@@ -73,6 +85,17 @@ it.each(['grid', 'lyrics', 'diagrams'] as const)(
     expect(Math.min(...lefts)).toBeGreaterThanOrEqual(LEAST_MARGIN)
   },
 )
+
+it.each(['grid', 'lyrics'] as const)('loops a section by its name in the %s', async (view) => {
+  const onSectionLoop = vi.fn()
+  await show(view, {
+    song: { ...SONG, lines: ['{verse} C G F C', '{chorus} F G C C'] },
+    headings: ['Verse', 'Chorus'],
+    onSectionLoop,
+  })
+  await page.getByRole('button', { name: 'Loop Chorus' }).click()
+  expect(onSectionLoop).toHaveBeenLastCalledWith({ first: 4, last: 7 })
+})
 
 const names = () => [...document.querySelectorAll('[data-slot=chord-slot] > span:last-child')]
 

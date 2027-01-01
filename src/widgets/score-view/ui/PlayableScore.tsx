@@ -52,7 +52,7 @@ export function PlayableScore({
   at,
   onJump = NO_CHANGE,
   loop = null,
-  onLoopChange = NO_CHANGE,
+  onLoopChange,
   washed,
   covered,
   coveredFrom,
@@ -99,24 +99,25 @@ export function PlayableScore({
   const choose = useLatestCallback((bar: number, extend: boolean) => {
     if (!extend) anchor.current = bar
     if (!extend && loop?.first === bar && loop.last === bar) {
-      onLoopChange(null)
+      onLoopChange?.(null)
       return
     }
     const from = extend
       ? (anchor.current ?? loop?.first ?? performance.beatGroups[current]?.bar ?? bar)
       : bar
-    onLoopChange({ first: Math.min(from, bar), last: Math.max(from, bar) })
+    onLoopChange?.({ first: Math.min(from, bar), last: Math.max(from, bar) })
   })
   const pick = useLatestCallback((next: Picked) => {
     const group = groupOfTick(performance, next.tick)
     if (group === null) return
     anchor.current = null
-    if (loop && !keepsLoop(loop, performance.beatGroups[group]?.bar)) onLoopChange(null)
+    if (loop && !keepsLoop(loop, performance.beatGroups[group]?.bar)) onLoopChange?.(null)
     onJump(group)
     onStaff?.(next.staff)
   })
   const jump = useLatestCallback(onJump)
-  const changeLoop = useLatestCallback(onLoopChange)
+  const changeLoop = useLatestCallback((next: BarRange | null) => onLoopChange?.(next))
+  const loops = onLoopChange !== undefined
   const heads = useMemo(
     () => (verdicts ? verdictHeads(noteIds(score), verdicts) : undefined),
     [score, verdicts],
@@ -147,6 +148,7 @@ export function PlayableScore({
       onJump: jump,
       onPick: pick,
       onLoopChange: changeLoop,
+      onSectionLoop: loops ? changeLoop : undefined,
       onChoose: choose,
     }),
     [
@@ -172,6 +174,7 @@ export function PlayableScore({
       jump,
       pick,
       changeLoop,
+      loops,
       choose,
     ],
   )

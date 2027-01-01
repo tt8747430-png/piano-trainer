@@ -8,7 +8,9 @@ import { beatSpan } from '../model/beat-span'
 import { chordNear } from '../model/chords-from'
 import { ChordDiagrams } from './ChordDiagrams'
 import { ChordsOverLyrics } from './ChordsOverLyrics'
+import { sectionRange } from '../model/section-loop'
 import { GridView } from './GridView'
+import { SectionLoopButton } from './SectionLoopButton'
 
 export function SongChartView({
   view,
@@ -22,6 +24,7 @@ export function SongChartView({
   onJump,
   loop,
   onLoopChange,
+  onSectionLoop,
   look,
 }: {
   view: Exclude<MusicView, 'sheet'>
@@ -35,6 +38,7 @@ export function SongChartView({
   onJump: (beatGroup: number) => void
   loop: BarRange | null
   onLoopChange: (loop: BarRange) => void
+  onSectionLoop?: (loop: BarRange | null) => void
   look: Pick<ScoreViewSettings, 'lyrics' | 'diagramsStrip' | 'lyricsStrip' | 'pinned' | 'textSize'>
 }) {
   const beat = useBeat(performance, beatGroup, clock)
@@ -49,6 +53,20 @@ export function SongChartView({
     const at = chord === null ? undefined : performance.chords[chord]?.startTick
     if (at !== undefined) go(at)
   }
+  const sectionName = onSectionLoop
+    ? (section: number) => (
+        <SectionLoopButton
+          name={headings[section] ?? ''}
+          range={sectionRange(
+            performance.bars,
+            headings,
+            performance.bars.findIndex((bar) => bar.section === section),
+          )}
+          loop={loop}
+          onLoop={onSectionLoop}
+        />
+      )
+    : undefined
   return (
     <div className="h-full [--gutter:--spacing(4)] px-gutter-safe sm:[--gutter:--spacing(6)]">
       {view === 'grid' ? (
@@ -62,6 +80,7 @@ export function SongChartView({
           playing={playing}
           onBeat={go}
           onLoop={onLoopChange}
+          sectionName={sectionName}
         />
       ) : view === 'lyrics' ? (
         <ChordsOverLyrics
@@ -79,6 +98,7 @@ export function SongChartView({
           playing={playing}
           onGo={go}
           onLoop={onLoopChange}
+          sectionName={sectionName}
           onSymbol={goToChord}
         />
       ) : (

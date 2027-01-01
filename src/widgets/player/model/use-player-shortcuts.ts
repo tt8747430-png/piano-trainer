@@ -120,6 +120,7 @@ export function usePlayerShortcuts(
       : [
           { label: t('onScore.loopBar'), shown: [], drag: t('onScore.doubleClick') },
           { label: t('onScore.loopBars'), shown: [], drag: t('onScore.dragAcross') },
+          { label: t('onScore.loopSection'), shown: [], drag: t('onScore.pressName') },
         ],
   )
 }
