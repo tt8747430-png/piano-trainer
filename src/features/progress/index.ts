@@ -19,7 +19,8 @@ export { useRecordFirst } from './use-record-first'
 export { usePlayingAlong } from './use-playing-along'
 export { useAnswerRecord } from './use-answer-record'
 export {
-  isBegun,
+  courseWord,
+  journeyWord,
   useContinueStep,
   continueVerb,
   openCourseStep,

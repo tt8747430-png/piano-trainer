@@ -61,6 +61,8 @@
     "shelf": "Shelf",
     "yourCourse": "Your course",
     "coverIs": "Cover: {{cover}}",
+    "lessonsFull": "Your lessons are full: delete one first.",
+    "coursesFull": "Your courses are full: delete one first.",
     "renameLesson": "Rename lesson",
     "renameCourse": "Rename course",
     "deleteLesson": "Delete lesson",

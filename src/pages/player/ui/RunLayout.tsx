@@ -199,6 +199,7 @@ export function RunLayout({
         : {
             onMistakes: (bars) => again(() => player.setLoop(bars)),
             bars: {
+              marks: performance.bars,
               pickup: opensOnPickup(performance.bars, performance.meter),
               onLoop: (bars) => again(() => player.setLoop(bars)),
             },

@@ -22,8 +22,8 @@ export function ContinueAction() {
   const title = stepTitle(step).primary
   const track = 'course' in next ? next.course : next.journey
   const progress = trackProgress(next, learned)
-  const firstVisit = Object.keys(learned).length === 0 && !next.begun
-  const verb = open ? continueVerb(open, learned) : 'reviewTrack'
+  const firstVisit = Object.keys(learned).length === 0 && !next.started
+  const verb = open ? continueVerb(open) : 'reviewTrack'
   const count = t('progress', { learned: progress.done, total: progress.total })
   const bar = (
     <ProgressBar

@@ -29,7 +29,7 @@ import {
   ScaleIcon,
   PlayButton,
 } from '@piano/ui'
-import { isBegun, journeyProgress, lessonShare, openJourneyStep } from '@/features/progress'
+import { journeyProgress, journeyWord, lessonShare, openJourneyStep } from '@/features/progress'
 import { afterWorthSaying } from '../model/after'
 import { LessonsFrame } from './LessonsFrame'
 import { useStepTitle } from '@/entities/course'
@@ -163,11 +163,7 @@ export function LevelLessons({ journey }: { journey: Journey }) {
   )
   const next = openJourneyStep(journey, learned, read)
   const go = steps.find((step) => stepIdOf(step) === next) ?? steps[0]
-  const goWord = !next
-    ? 'review'
-    : progress.done === 0 && !isBegun(read, next)
-      ? 'start'
-      : 'continue'
+  const goWord = journeyWord(journey, learned, read)
   return (
     <LessonsFrame
       about={

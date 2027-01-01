@@ -287,7 +287,11 @@ export function PlayerLayout({
           {...songRun({
             ...played.shown,
             ...(rhythm ? {} : { best: bestBefore, ownTempo: player.ownTempo }),
-            bars: { pickup, onLoop: (bars) => again(() => player.setLoop(bars)) },
+            bars: {
+              marks: performance.bars,
+              pickup,
+              onLoop: (bars) => again(() => player.setLoop(bars)),
+            },
             onMistakes: (bars) =>
               again(() => {
                 player.setLoop(hardest ?? bars)

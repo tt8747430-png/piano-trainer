@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { StaffStep } from '@piano/music'
+import type { BarMarks, StaffStep } from '@piano/music'
 import { Button } from '../Button'
 import { PlayButton } from '../PlayButton'
 import {
@@ -55,6 +55,7 @@ interface SongRun {
   readonly onListen?: () => void
   readonly done?: () => void
   readonly bars?: {
+    readonly marks: readonly BarMarks[]
     readonly pickup: boolean
     readonly onLoop: (bars: { first: number; last: number }) => void
   }

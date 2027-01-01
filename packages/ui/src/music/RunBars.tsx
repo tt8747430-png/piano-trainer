@@ -1,6 +1,6 @@
 import { Repeat } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { printedBarNumber } from '@piano/music'
+import { printedBarNumber, type BarMarks } from '@piano/music'
 import { isMistake, playedGroups, STEP_VERDICT, type ShownStep } from './mistake-bars'
 import { VERDICT_INK, VERDICT_SHAPE } from './verdict-shape'
 
@@ -11,10 +11,12 @@ interface Bars {
 
 export function RunBars({
   steps,
+  marks,
   pickup,
   onLoop,
 }: {
   steps: readonly ShownStep[]
+  marks: readonly BarMarks[]
   pickup: boolean
   onLoop: (bars: Bars) => void
 }) {
@@ -27,8 +29,8 @@ export function RunBars({
     >
       {playedGroups(steps, pickup).map((group) => {
         const end = group.first + group.steps.length - 1
-        const first = printedBarNumber([], group.first, pickup)
-        const last = printedBarNumber([], end, pickup)
+        const first = printedBarNumber(marks, group.first, pickup)
+        const last = printedBarNumber(marks, end, pickup)
         const bars = first === last ? String(first) : t('run.barRange', { first, last })
         return (
           <button

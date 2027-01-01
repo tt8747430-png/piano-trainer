@@ -7,7 +7,6 @@ import { useStore } from 'zustand'
 import { selectRecentSearches } from '@/entities/views'
 import { forgetSearches, rememberSearch } from '@/features/preferences'
 import { pieceById } from '@/entities/piece'
-import { selectLearned, useProgress } from '@/entities/progress'
 import { stepLink } from '@/entities/step'
 import { localText } from '@/shared/i18n'
 import { useLocale } from '@piano/ui/lib'
@@ -54,7 +53,6 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
   const router = useRouter()
   const { views } = router.options.context
   const recent = useStore(views, selectRecentSearches)
-  const learned = useProgress(selectLearned)
   const next = useContinueStep()
   const stepTitle = useStepTitle()
   const names = useIndexNames()
@@ -90,7 +88,7 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
               {
                 id: 'continue',
                 label: stepTitle(next.step).primary,
-                detail: `${t(`learn:${continueVerb(next, learned)}`)} · ${localText(
+                detail: `${t(`learn:${continueVerb(next)}`)} · ${localText(
                   ('course' in next ? next.course : next.journey).title,
                   locale,
                 )}`,
@@ -120,7 +118,7 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
       })
       return [{ title: t('suggested'), items: [...goOn, ...pages] }]
     },
-    [learned, next, stepTitle, index, names, go, t, locale],
+    [next, stepTitle, index, names, go, t, locale],
   )
 
   return (

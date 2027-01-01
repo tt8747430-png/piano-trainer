@@ -18,14 +18,32 @@ type Found = { readonly id: StepId; readonly step: Step } & (
   { readonly journey: Journey } | { readonly course: Course }
 )
 
-export type ContinueStep = Found & { readonly begun: boolean }
+export type ContinueStep = Found & { readonly started: boolean }
 
-export const isBegun = (read: Read, id: StepId): boolean => (read[id] ?? []).length > 0
+const isBegun = (read: Read, id: StepId): boolean => (read[id] ?? []).length > 0
 
 const begunIds = (read: Read): readonly StepId[] =>
   Object.keys(read)
     .filter(isStepId)
     .filter((id) => isBegun(read, id))
+
+const isStarted = (ids: readonly StepId[], learned: Learned, read: Read): boolean =>
+  ids.some((id) => isLearned(learned, id) || isBegun(read, id))
+
+const journeyIds = (journey: Journey): readonly StepId[] => journeySteps(journey).map(stepIdOf)
+
+type TrackWord = 'start' | 'continue' | 'review'
+
+function wordAmong(ids: readonly StepId[], learned: Learned, read: Read): TrackWord {
+  if (ids.every((id) => isLearned(learned, id))) return 'review'
+  return isStarted(ids, learned, read) ? 'continue' : 'start'
+}
+
+export const journeyWord = (journey: Journey, learned: Learned, read: Read): TrackWord =>
+  wordAmong(journeyIds(journey), learned, read)
+
+export const courseWord = (course: Course, learned: Learned, read: Read): TrackWord =>
+  wordAmong(courseStepIds(course), learned, read)
 
 function openAmong(ids: readonly StepId[], learned: Learned, read: Read): StepId | undefined {
   const open = ids.filter((id) => !isLearned(learned, id))
@@ -38,7 +56,7 @@ export const openJourneyStep = (
   journey: Journey,
   learned: Learned,
   read: Read,
-): StepId | undefined => openAmong(journeySteps(journey).map(stepIdOf), learned, read)
+): StepId | undefined => openAmong(journeyIds(journey), learned, read)
 
 export const openCourseStep = (course: Course, learned: Learned, read: Read): StepId | undefined =>
   openAmong(courseStepIds(course), learned, read)
@@ -101,7 +119,9 @@ function openStep(learned: Learned, read: Read): Found | null {
 
 export function continueStep(learned: Learned, read: Read): ContinueStep | null {
   const open = openStep(learned, read)
-  return open && { ...open, begun: isBegun(read, open.id) }
+  if (!open) return null
+  const ids = 'course' in open ? courseStepIds(open.course) : journeyIds(open.journey)
+  return { ...open, started: isStarted(ids, learned, read) }
 }
 
 export function useContinueStep(): ContinueStep | null {
@@ -113,7 +133,7 @@ export function useContinueStep(): ContinueStep | null {
 export function reviewStep(): ContinueStep | null {
   const journey = allJourneys()[0]
   const step = journey && journeySteps(journey)[0]
-  return journey && step ? { id: stepIdOf(step), step, journey, begun: false } : null
+  return journey && step ? { id: stepIdOf(step), step, journey, started: false } : null
 }
 
 export function trackProgress(next: ContinueStep, learned: Learned): Progress {
@@ -123,8 +143,5 @@ export function trackProgress(next: ContinueStep, learned: Learned): Progress {
     : courseProgress(next.course, learned)
 }
 
-export function continueVerb(next: ContinueStep, learned: Learned): 'startTrack' | 'continue' {
-  const steps =
-    'course' in next ? courseStepIds(next.course) : journeySteps(next.journey).map(stepIdOf)
-  return next.begun || steps.some((id) => isLearned(learned, id)) ? 'continue' : 'startTrack'
-}
+export const continueVerb = ({ started }: ContinueStep): 'startTrack' | 'continue' =>
+  started ? 'continue' : 'startTrack'

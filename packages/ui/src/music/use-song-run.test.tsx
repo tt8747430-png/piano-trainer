@@ -20,7 +20,7 @@ it('says how many taps of a rhythm came early or late, and calls no such bar mis
     attempt: 1,
     onMistakes: () => undefined,
     onRetry: () => undefined,
-    bars: { pickup: false, onLoop: () => undefined },
+    bars: { marks: [], pickup: false, onLoop: () => undefined },
   })
   expect(figures.map((each) => each.sub)).toEqual(['6 of 24', 'Extra: 7', 'Mistimed: 6'])
   expect(legend?.map((each) => each.word)).toEqual(['Correct', 'Missed, early or late'])

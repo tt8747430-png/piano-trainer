@@ -232,7 +232,7 @@ export function Scores() {
             fastestClean: 84,
             attempt: 3,
             ownTempo: 92,
-            bars: { pickup: false, onLoop: nothing },
+            bars: { marks: [], pickup: false, onLoop: nothing },
             onMistakes: nothing,
             onRetry: nothing,
             onListen: nothing,

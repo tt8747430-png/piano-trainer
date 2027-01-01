@@ -19,7 +19,7 @@ import {
   LessonsFrame,
   GuidedSongs,
 } from '@/widgets/collection'
-import { courseProgress, isBegun, openCourseStep } from '@/features/progress'
+import { courseProgress, courseWord, openCourseStep } from '@/features/progress'
 import { CourseSettingsWindow } from './CourseSettingsWindow'
 
 function CourseAction({ course, editable }: { course: Course; editable: boolean }) {
@@ -28,7 +28,6 @@ function CourseAction({ course, editable }: { course: Course; editable: boolean 
   const laptop = useMediaQuery(LAPTOP)
   const learned = useProgress(selectLearned)
   const read = useProgress(selectRead)
-  const progress = courseProgress(course, learned)
   const open = openCourseStep(course, learned, read)
   const id = open ?? courseStepIds(course)[0]
   const step = id ? stepOf(id) : undefined
@@ -46,7 +45,7 @@ function CourseAction({ course, editable }: { course: Course; editable: boolean 
         {t('edit.order.addLesson')}
       </Button>
     ) : null
-  const word = !open ? 'review' : progress.done === 0 && !isBegun(read, open) ? 'start' : 'continue'
+  const word = courseWord(course, learned, read)
   const title = lesson ? localText(lesson.title, locale) : (pieceById(piece ?? '')?.title ?? '')
   return (
     <PlayButton

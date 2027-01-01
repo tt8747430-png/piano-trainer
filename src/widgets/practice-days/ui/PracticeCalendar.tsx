@@ -13,7 +13,7 @@ import {
 } from '@/entities/progress'
 import { Button } from '@piano/ui'
 import { formatLocale, cn, useLocale } from '@piano/ui/lib'
-import { weekdayMark, localDay } from '@/shared/lib'
+import { weekdayMark, weekdaySaid, localDay } from '@/shared/lib'
 import { historyDayId } from '../model/history-day-id'
 import { useToday } from '../model/use-today'
 
@@ -56,11 +56,6 @@ function Day({
 }) {
   const { t } = useTranslation('learn')
   const locale = useLocale()
-  const long = new Intl.DateTimeFormat(formatLocale(locale), {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  })
   const look = cn(
     'mx-auto grid aspect-square w-full max-w-13 place-items-center rounded-control text-sm tabular-nums',
     cell.practised && 'bg-tint-orange-solid/50',
@@ -80,7 +75,7 @@ function Day({
               : cell.day > today
                 ? 'days.ahead'
                 : 'days.missed',
-          { day: long.format(dateOfDay(cell.day)) },
+          { day: weekdaySaid(dateOfDay(cell.day), locale) },
         )}
       </span>
     </>

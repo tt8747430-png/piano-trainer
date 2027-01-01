@@ -103,7 +103,7 @@ export function CourseSettingsWindow({
                     t('common:item.copyName', { name: title }),
                     locale,
                   )
-                  if (!copy) return
+                  if (!copy) return say(t('personal.coursesFull'))
                   say(t('common:item.duplicated'))
                   void navigate({ to: '/courses/$courseId', params: { courseId: copy } })
                 }}

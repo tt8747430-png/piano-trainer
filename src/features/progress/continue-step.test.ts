@@ -71,7 +71,7 @@ describe('the step Learn continues with', () => {
       id: 'course:how-to-practise/daily-plan',
       course: { id: 'how-to-practise' },
     })
-    expect(next && continueVerb(next, {})).toBe('continue')
+    expect(next && continueVerb(next)).toBe('continue')
   })
 
   it('passes over a begun lesson that is gone', () => {
@@ -79,12 +79,12 @@ describe('the step Learn continues with', () => {
       {},
       { 'course:how-to-practise/daily-plan': [0], 'lesson:deleted': [0] },
     )
-    expect(next).toMatchObject({ id: 'course:how-to-practise/daily-plan', begun: true })
+    expect(next).toMatchObject({ id: 'course:how-to-practise/daily-plan', started: true })
   })
 
   it('says Start for a lesson nobody has begun', () => {
     const next = continueStep({}, {})
-    expect(next && continueVerb(next, {})).toBe('startTrack')
+    expect(next && continueVerb(next)).toBe('startTrack')
   })
 
   it('counts the songs of a course whose lessons are learned', () => {
@@ -92,7 +92,7 @@ describe('the step Learn continues with', () => {
     const next = continueStep(learned, {})
     expect(next).toMatchObject({ id: 'piece:house' })
     expect(next && trackProgress(next, learned)).toEqual({ done: 0, total: 1 })
-    expect(next && continueVerb(next, learned)).toBe('continue')
+    expect(next && continueVerb(next)).toBe('continue')
   })
 
   it('opens a level at the lesson begun, until one of its steps is learned', () => {

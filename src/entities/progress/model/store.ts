@@ -14,7 +14,7 @@ import {
 } from '@/shared/lib'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import { keptAnswers, runAnswers } from './answers'
-import { DAYS_KEPT, keptDays } from './days'
+import { keptDays } from './days'
 import {
   CHORD_HOLDS,
   isChordLessonKey,
@@ -143,17 +143,14 @@ const isDayKey = (key: string): key is string => /^\d{4}-\d{2}-\d{2}$/.test(key)
 
 const isDaySeconds = (value: unknown): value is number => isCount(value) && value <= 86_400
 
+const isPagePath = (href: string): boolean => /^\/(?!\/)/.test(href)
+
 const isExerciseKey = (key: string): key is string => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(key)
 const isKeyName = (key: string): key is string => /^[A-G](#|b)?m?$/.test(key)
 
 const isEarnedKey = (key: string): key is string => /^[a-z][a-z-]*(:[1-4])?$/.test(key)
 
 const isFirst = isOneOf<FirstId>(FIRSTS)
-
-function latestDays<V>(record: Partial<Record<string, V>>): Partial<Record<string, V>> {
-  const days = Object.keys(record).sort().slice(-DAYS_KEPT)
-  return Object.fromEntries(days.map((day) => [day, record[day]]))
-}
 
 function trainerRecord(value: unknown): TrainerRecord | undefined {
   const { runs, last, best, bestStreak, fastestClean } = savedObject<TrainerRecord>(value)
@@ -181,9 +178,7 @@ export function readProgress(persisted: unknown): ProgressState {
         (value) => (isCount(value) && value > 0 && value < CHORD_HOLDS ? value : undefined),
       ),
     ),
-    seconds: latestDays(
-      kept(saved.seconds, isDayKey, (value) => (isDaySeconds(value) ? value : undefined)),
-    ),
+    seconds: kept(saved.seconds, isDayKey, (value) => (isDaySeconds(value) ? value : undefined)),
     keys: kept(saved.keys, isKeyName, (value) =>
       typeof value === 'string' && isDayKey(value) ? value : undefined,
     ),
@@ -227,8 +222,7 @@ function practiceRun(value: unknown): PracticeRun | undefined {
   if (saved.kind === 'played') {
     const { title, href, tempo, steps, unplayed, missed, chords, rhythm } =
       savedObject<PlayedRun>(value)
-    if (typeof title !== 'string' || typeof href !== 'string' || !href.startsWith('/'))
-      return undefined
+    if (typeof title !== 'string' || typeof href !== 'string' || !isPagePath(href)) return undefined
     if (!isTempo(tempo) || !Array.isArray(steps) || steps.length < 1 || !steps.every(isRunStep))
       return undefined
     if (!Array.isArray(chords) || !chords.every(isStaffChord)) return undefined

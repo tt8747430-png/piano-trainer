@@ -1,8 +1,6 @@
 import { localDay } from '@/shared/lib'
 import type { ProgressState } from './types'
 
-export const DAYS_KEPT = 366
-
 export function dateOfDay(day: string, count = 0): Date {
   const [year = 0, month = 1, date = 1] = day.split('-').map(Number)
   return new Date(year, month - 1, date + count, 12)
@@ -14,7 +12,7 @@ const isDay = (value: unknown): value is string =>
   typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
 
 export const keptDays = (days: readonly unknown[]): readonly string[] =>
-  [...new Set(days.filter(isDay))].sort().slice(-DAYS_KEPT)
+  [...new Set(days.filter(isDay))].sort()
 
 export const withDay = (state: ProgressState, day: string): ProgressState =>
   state.days.includes(day) ? state : { ...state, days: keptDays([...state.days, day]) }
