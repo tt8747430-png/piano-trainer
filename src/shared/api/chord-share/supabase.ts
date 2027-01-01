@@ -1,5 +1,5 @@
-import { type NetOptions, netResult, serverError, statusError } from '../network'
-import type { Backend, PianoClient } from '../supabase'
+import { type NetOptions, serverError } from '../network'
+import { requestsTo, answered, accepted, type Backend } from '../supabase'
 import type { ChordSharePort, LivePlace, OnlineSheet, SheetLine } from './types'
 
 const sheetTopic = (id: string) => `chord-sheet:${id}`
@@ -14,40 +14,32 @@ const isPlace = (value: unknown): value is LivePlace =>
   typeof value.section === 'number' &&
   typeof value.index === 'number'
 
-export function createSupabaseChordShare(
-  backend: Backend,
-  { online }: NetOptions = {},
-): ChordSharePort {
-  const ask = <T>(run: (client: PianoClient) => Promise<T>) =>
-    netResult(async () => run(await backend()), online ? { online } : {})
+export function createSupabaseChordShare(backend: Backend, options?: NetOptions): ChordSharePort {
+  const { ask, askSignedIn } = requestsTo(backend, options)
   return {
     share: (sheetKey, name, { body, style, tempo }, canEdit) =>
-      ask(async (client) => {
-        const { data: session } = await client.auth.getSession()
-        if (!session.session) throw statusError('Not signed in', 401)
-        const { data, error, status } = await client
-          .from('shared_chord_sheets')
-          .upsert(
-            { sheet_key: sheetKey, name, body, style, tempo, can_edit: canEdit },
-            { onConflict: 'owner,sheet_key' },
-          )
-          .select('id')
-          .single()
-        if (error) throw serverError(error, status)
+      askSignedIn(async (client) => {
+        const data = answered(
+          await client
+            .from('shared_chord_sheets')
+            .upsert(
+              { sheet_key: sheetKey, name, body, style, tempo, can_edit: canEdit },
+              { onConflict: 'owner,sheet_key' },
+            )
+            .select('id')
+            .single(),
+        )
         return data.id
       }),
     setAccess: (id, canEdit) =>
       ask(async (client) => {
-        const { error, status } = await client
-          .from('shared_chord_sheets')
-          .update({ can_edit: canEdit })
-          .eq('id', id)
-        if (error) throw serverError(error, status)
+        accepted(
+          await client.from('shared_chord_sheets').update({ can_edit: canEdit }).eq('id', id),
+        )
       }),
     read: (id) =>
       ask(async (client): Promise<OnlineSheet | null> => {
-        const { data, error, status } = await client.rpc('read_shared_chord_sheet', { p_id: id })
-        if (error) throw serverError(error, status)
+        const data = answered(await client.rpc('read_shared_chord_sheet', { p_id: id }))
         const [row] = data
         return row
           ? {

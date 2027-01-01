@@ -1,7 +1,7 @@
 import { isRecord } from '@/shared/lib'
 import { LANGUAGES, type Catalog, type CatalogEntry } from '@/shared/lib/content-source'
-import { netResult, serverError, statusError, type NetOptions, type ServerError } from '../network'
-import { toJson, type Backend, type Json, type PianoClient } from '../supabase'
+import { serverError, statusError, type NetOptions, type ServerError } from '../network'
+import { requestsTo, toJson, type Backend, type Json } from '../supabase'
 import type { ContentSourcesPort, TextKind } from './types'
 
 export const SOURCE_TABLES_MISSING = 'source-tables-missing'
@@ -55,10 +55,9 @@ const changed = () =>
 
 export function createSupabaseContentSources(
   backend: Backend,
-  { online }: NetOptions = {},
+  options?: NetOptions,
 ): ContentSourcesPort {
-  const ask = <T>(run: (client: PianoClient) => Promise<T>) =>
-    netResult(async () => run(await backend()), online ? { online } : {})
+  const { ask } = requestsTo(backend, options)
   return {
     list: () =>
       ask(async (client) => {

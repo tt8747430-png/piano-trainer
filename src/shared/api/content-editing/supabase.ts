@@ -1,35 +1,27 @@
 import { isOneOf } from '@piano/ui/lib'
 import { contentHash, isRecord } from '@/shared/lib'
-import { type NetOptions, netResult, serverError, type ServerError, statusError } from '../network'
-import { toJson, type Backend, type PianoClient } from '../supabase'
+import { type NetOptions, statusError } from '../network'
+import { requestsTo, answered, accepted, toJson, type Backend } from '../supabase'
 import { DRAFTED_KINDS, type ContentEditingPort } from './types'
 
 const isDraftedKind = isOneOf(DRAFTED_KINDS)
 
 export function createSupabaseContentEditing(
   backend: Backend,
-  { online }: NetOptions = {},
+  options?: NetOptions,
 ): ContentEditingPort {
-  const ask = <T>(run: (client: PianoClient) => Promise<T>) =>
-    netResult(async () => run(await backend()), online ? { online } : {})
-  const check = ({ error, status }: { error: ServerError | null; status: number }) => {
-    if (error) throw serverError(error, status)
-  }
+  const { ask } = requestsTo(backend, options)
   return {
     published: (kind, id) =>
       ask(async (client) => {
-        const { data, error, status } = await client
-          .from('content_items')
-          .select('body')
-          .eq('kind', kind)
-          .eq('id', id)
-          .single()
-        if (error) throw serverError(error, status)
+        const data = answered(
+          await client.from('content_items').select('body').eq('kind', kind).eq('id', id).single(),
+        )
         return data.body
       }),
     create: (kind, id, { body, meta }) =>
       ask(async (client) => {
-        check(
+        accepted(
           await client.from('content_items').insert({
             kind,
             id,
@@ -39,7 +31,7 @@ export function createSupabaseContentEditing(
             meta: toJson(meta),
           }),
         )
-        check(
+        accepted(
           await client.from('content_drafts').insert({
             kind,
             id,
@@ -50,11 +42,12 @@ export function createSupabaseContentEditing(
       }),
     drafts: () =>
       ask(async (client) => {
-        const { data, error, status } = await client
-          .from('content_drafts')
-          .select('kind, id, meta, updated_at, content_items(status)')
-          .order('updated_at', { ascending: false })
-        if (error) throw serverError(error, status)
+        const data = answered(
+          await client
+            .from('content_drafts')
+            .select('kind, id, meta, updated_at, content_items(status)')
+            .order('updated_at', { ascending: false }),
+        )
         return data.flatMap((row) =>
           isDraftedKind(row.kind)
             ? [
@@ -71,13 +64,14 @@ export function createSupabaseContentEditing(
       }),
     draft: (kind, id) =>
       ask(async (client) => {
-        const { data, error, status } = await client
-          .from('content_drafts')
-          .select('body, meta, updated_at')
-          .eq('kind', kind)
-          .eq('id', id)
-          .maybeSingle()
-        if (error) throw serverError(error, status)
+        const data = answered(
+          await client
+            .from('content_drafts')
+            .select('body, meta, updated_at')
+            .eq('kind', kind)
+            .eq('id', id)
+            .maybeSingle(),
+        )
         return data
           ? {
               body: data.body,
@@ -97,8 +91,8 @@ export function createSupabaseContentEditing(
             updated_at: new Date().toISOString(),
           })
         const kept = await keep()
-        if (kept.error?.code !== '23503') return check(kept)
-        check(
+        if (kept.error?.code !== '23503') return accepted(kept)
+        accepted(
           await client.from('content_items').upsert(
             {
               kind,
@@ -111,21 +105,22 @@ export function createSupabaseContentEditing(
             { onConflict: 'kind,id', ignoreDuplicates: true },
           ),
         )
-        check(await keep())
+        accepted(await keep())
       }),
     discardDraft: (kind, id) =>
       ask(async (client) => {
-        check(await client.from('content_drafts').delete().eq('kind', kind).eq('id', id))
+        accepted(await client.from('content_drafts').delete().eq('kind', kind).eq('id', id))
       }),
     publish: (kind, id, sourceRev) =>
       ask(async (client) => {
-        const { data, error, status } = await client
-          .from('content_drafts')
-          .select('body')
-          .eq('kind', kind)
-          .eq('id', id)
-          .maybeSingle()
-        if (error) throw serverError(error, status)
+        const data = answered(
+          await client
+            .from('content_drafts')
+            .select('body')
+            .eq('kind', kind)
+            .eq('id', id)
+            .maybeSingle(),
+        )
         if (!data) throw statusError(`No draft of the ${kind} ${id} to publish`, 404)
         const version = contentHash(JSON.stringify(data.body))
         const published = await client.rpc('publish_content', {
@@ -134,24 +129,25 @@ export function createSupabaseContentEditing(
           p_version: version,
           ...(sourceRev === undefined ? {} : { p_source_rev: sourceRev }),
         })
-        check(published)
+        accepted(published)
         await client.from('content_drafts').delete().eq('kind', kind).eq('id', id)
         return version
       }),
     versions: (kind, id) =>
       ask(async (client) => {
-        const { data, error, status } = await client
-          .from('content_versions')
-          .select('version, published_at')
-          .eq('kind', kind)
-          .eq('id', id)
-          .order('published_at', { ascending: false })
-        if (error) throw serverError(error, status)
+        const data = answered(
+          await client
+            .from('content_versions')
+            .select('version, published_at')
+            .eq('kind', kind)
+            .eq('id', id)
+            .order('published_at', { ascending: false }),
+        )
         return data.map((row) => ({ version: row.version, publishedAt: row.published_at }))
       }),
     restore: (kind, id, version, sourceRev) =>
       ask(async (client) => {
-        check(
+        accepted(
           await client.rpc('publish_content', {
             p_kind: kind,
             p_id: id,
@@ -163,18 +159,15 @@ export function createSupabaseContentEditing(
       }),
     unpublish: (kind, id) =>
       ask(async (client) => {
-        const {
-          data: item,
-          error,
-          status,
-        } = await client
-          .from('content_items')
-          .select('body, meta')
-          .eq('kind', kind)
-          .eq('id', id)
-          .single()
-        if (error) throw serverError(error, status)
-        check(
+        const item = answered(
+          await client
+            .from('content_items')
+            .select('body, meta')
+            .eq('kind', kind)
+            .eq('id', id)
+            .single(),
+        )
+        accepted(
           await client
             .from('content_drafts')
             .upsert(
@@ -182,7 +175,7 @@ export function createSupabaseContentEditing(
               { onConflict: 'kind,id', ignoreDuplicates: true },
             ),
         )
-        check(
+        accepted(
           await client
             .from('content_items')
             .update({ status: 'draft' })
@@ -192,7 +185,7 @@ export function createSupabaseContentEditing(
       }),
     remove: (kind, id) =>
       ask(async (client) => {
-        check(await client.from('content_items').delete().eq('kind', kind).eq('id', id))
+        accepted(await client.from('content_items').delete().eq('kind', kind).eq('id', id))
       }),
   }
 }

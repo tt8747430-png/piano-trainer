@@ -1,13 +1,14 @@
 import { isRecord } from '@/shared/lib'
 import type { SyncDocument } from '@/shared/lib/sync'
-import { netResult, serverError, type NetOptions } from '../network'
+import { type NetOptions } from '../network'
 import {
+  requestsTo,
+  answered,
   isJson,
   toJson,
   type Backend,
   type DocumentTableName,
   type Json,
-  type PianoClient,
 } from '../supabase'
 import { STATE_ID, type CloudSync } from './types'
 
@@ -38,18 +39,14 @@ const rowOf = (document: SyncDocument) => ({
   deleted: document.deleted,
 })
 
-export function createSupabaseCloud(backend: Backend, { online }: NetOptions = {}): CloudSync {
-  const ask = <T>(run: (client: PianoClient) => Promise<T>) =>
-    netResult(async () => run(await backend()), online ? { online } : {})
+export function createSupabaseCloud(backend: Backend, options?: NetOptions): CloudSync {
+  const { ask } = requestsTo(backend, options)
   return {
     fetch: (table: DocumentTableName) =>
       ask(async (client) => {
-        const { data, error, status } = await client
-          .from(table)
-          .select('id, data, deleted')
-          .eq('id', STATE_ID)
-          .maybeSingle()
-        if (error) throw serverError(error, status)
+        const data = answered(
+          await client.from(table).select('id, data, deleted').eq('id', STATE_ID).maybeSingle(),
+        )
         return data ? documentOf(data) : null
       }),
     push: (table, document, base) =>
@@ -58,11 +55,12 @@ export function createSupabaseCloud(backend: Backend, { online }: NetOptions = {
           ...rowOf(document),
           ...(base ? { base: base.updatedAt, base_deleted: base.deleted } : {}),
         }
-        const { data, error, status } = await client.rpc('push_documents', {
-          p_table: table,
-          p_rows: [row],
-        })
-        if (error) throw serverError(error, status)
+        const data = answered(
+          await client.rpc('push_documents', {
+            p_table: table,
+            p_rows: [row],
+          }),
+        )
         const [refused] = Array.isArray(data) ? data : []
         return isRow(refused) ? documentOf(refused) : null
       }),

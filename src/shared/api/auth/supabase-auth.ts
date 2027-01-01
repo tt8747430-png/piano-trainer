@@ -1,6 +1,6 @@
 import type { User } from '@supabase/supabase-js'
-import { netResult, serverError, statusError, type NetOptions } from '../network'
-import type { Backend, PianoClient } from '../supabase'
+import { statusError, type NetOptions } from '../network'
+import { requestsTo, answered, accepted, type Backend } from '../supabase'
 import type { Account, AccountRole, AuthGateway } from './types'
 import type { AppPath } from '@/shared/lib'
 
@@ -36,11 +36,10 @@ export function createSupabaseAuth(
   backend: Backend,
   {
     callback = `${window.location.origin}${AUTH_CALLBACK}`,
-    online,
+    ...options
   }: NetOptions & { callback?: string } = {},
 ): AuthGateway {
-  const ask = <T>(run: (client: PianoClient) => Promise<T>) =>
-    netResult(async () => run(await backend()), online ? { online } : {})
+  const { ask, askSignedIn } = requestsTo(backend, options)
   return {
     current: async () => {
       const client = await backend()
@@ -109,22 +108,14 @@ export function createSupabaseAuth(
       }),
     pendingDeletion: () =>
       ask(async (client) => {
-        const { data, error, status } = await client
-          .from('account_deletions')
-          .select('purge_after')
-          .maybeSingle()
-        if (error) throw serverError(error, status)
+        const data = answered(
+          await client.from('account_deletions').select('purge_after').maybeSingle(),
+        )
         return data?.purge_after ?? null
       }),
     cancelDeletion: () =>
-      ask(async (client) => {
-        const { data } = await client.auth.getSession()
-        if (!data.session) throw statusError('Not signed in', 401)
-        const { error, status } = await client
-          .from('account_deletions')
-          .delete()
-          .eq('user_id', data.session.user.id)
-        if (error) throw serverError(error, status)
+      askSignedIn(async (client, me) => {
+        accepted(await client.from('account_deletions').delete().eq('user_id', me))
       }),
     signOut: async () => {
       const client = await backend()

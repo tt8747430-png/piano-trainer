@@ -1,5 +1,7 @@
-import { type NetOptions, netResult, serverError, statusError } from '../network'
+import { type NetOptions, serverError } from '../network'
 import {
+  requestsTo,
+  answered,
   avatarAddress,
   avatarsBucket,
   isUploadedAvatar,
@@ -20,18 +22,8 @@ interface Row {
   readonly created_at: string
 }
 
-export function createSupabaseProfile(backend: Backend, { online }: NetOptions = {}): ProfilePort {
-  const ask = <T>(run: (client: PianoClient, me: string) => Promise<T>) =>
-    netResult(
-      async () => {
-        const client = await backend()
-        const { data } = await client.auth.getSession()
-        const me = data.session?.user.id
-        if (!me) throw statusError('Not signed in', 401)
-        return run(client, me)
-      },
-      online ? { online } : {},
-    )
+export function createSupabaseProfile(backend: Backend, options?: NetOptions): ProfilePort {
+  const { askSignedIn } = requestsTo(backend, options)
   const profileOf = async (client: PianoClient, row: Row): Promise<LearnerProfile> => {
     const avatar = await avatarAddress(client, row.avatar)
     return {
@@ -44,28 +36,21 @@ export function createSupabaseProfile(backend: Backend, { online }: NetOptions =
     }
   }
   const write = async (client: PianoClient, me: string, patch: Partial<Row>) => {
-    const { data, error, status } = await client
-      .from('learner_profiles')
-      .update(patch)
-      .eq('id', me)
-      .select(FIELDS)
-      .single()
-    if (error) throw serverError(error, status)
+    const data = answered(
+      await client.from('learner_profiles').update(patch).eq('id', me).select(FIELDS).single(),
+    )
     return profileOf(client, data)
   }
   return {
     read: () =>
-      ask(async (client, me) => {
-        const { data, error, status } = await client
-          .from('learner_profiles')
-          .select(FIELDS)
-          .eq('id', me)
-          .single()
-        if (error) throw serverError(error, status)
+      askSignedIn(async (client, me) => {
+        const data = answered(
+          await client.from('learner_profiles').select(FIELDS).eq('id', me).single(),
+        )
         return profileOf(client, data)
       }),
     save: (patch) =>
-      ask((client, me) =>
+      askSignedIn((client, me) =>
         write(
           client,
           me,
@@ -75,13 +60,12 @@ export function createSupabaseProfile(backend: Backend, { online }: NetOptions =
         ),
       ),
     handleAvailable: (handle) =>
-      ask(async (client) => {
-        const { data, error, status } = await client.rpc('handle_available', { wanted: handle })
-        if (error) throw serverError(error, status)
+      askSignedIn(async (client) => {
+        const data = answered(await client.rpc('handle_available', { wanted: handle }))
         return data
       }),
     uploadAvatar: (picture) =>
-      ask(async (client, me) => {
+      askSignedIn(async (client, me) => {
         const path = `${me}/${fileNamed(`avatar-${Date.now()}`, FILE_FORMATS.webp)}`
         const { error } = await avatarsBucket(client).upload(path, picture, {
           contentType: picture.type || FILE_FORMATS.webp.type,
@@ -90,6 +74,6 @@ export function createSupabaseProfile(backend: Backend, { online }: NetOptions =
         if (error) throw serverError(error, 400)
         return write(client, me, { avatar: path })
       }),
-    removeAvatar: () => ask((client, me) => write(client, me, { avatar: null })),
+    removeAvatar: () => askSignedIn((client, me) => write(client, me, { avatar: null })),
   }
 }

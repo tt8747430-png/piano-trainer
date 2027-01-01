@@ -1,39 +1,12 @@
-import { type NetOptions, netResult, serverError, type ServerError, statusError } from '../network'
-import type { Backend, PianoClient } from '../supabase'
+import { type NetOptions } from '../network'
+import { requestsTo, answered, accepted, type Backend } from '../supabase'
 import type { GroupMember, GroupsPort, LearnerGroup, SharedPlaylist } from './types'
-
-const answered = <T>({
-  data,
-  error,
-  status,
-}: {
-  data: T | null
-  error: ServerError | null
-  status: number
-}) => {
-  if (error) throw serverError(error, status)
-  if (data === null) throw statusError('The server answered with no data', status)
-  return data
-}
-const done = ({ error, status }: { error: ServerError | null; status: number }) => {
-  if (error) throw serverError(error, status)
-}
 
 const GROUP =
   'id, name, picture, paint, owner, invite_code, invite_open, learner_group_members(user_id)'
 
-export function createSupabaseGroups(backend: Backend, { online }: NetOptions = {}): GroupsPort {
-  const ask = <T>(run: (client: PianoClient, me: string) => Promise<T>) =>
-    netResult(
-      async () => {
-        const client = await backend()
-        const { data } = await client.auth.getSession()
-        const me = data.session?.user.id
-        if (!me) throw statusError('Not signed in', 401)
-        return run(client, me)
-      },
-      online ? { online } : {},
-    )
+export function createSupabaseGroups(backend: Backend, options?: NetOptions): GroupsPort {
+  const { askSignedIn } = requestsTo(backend, options)
   const groupOf = (
     row: {
       id: string
@@ -58,13 +31,13 @@ export function createSupabaseGroups(backend: Backend, { online }: NetOptions = 
   })
   return {
     groups: () =>
-      ask(async (client, me) =>
+      askSignedIn(async (client, me) =>
         answered(await client.from('learner_groups').select(GROUP).order('created_at')).map((row) =>
           groupOf(row, me),
         ),
       ),
     members: (groupId) =>
-      ask(async (client, me) =>
+      askSignedIn(async (client, me) =>
         answered(
           await client
             .from('learner_group_members')
@@ -79,7 +52,7 @@ export function createSupabaseGroups(backend: Backend, { online }: NetOptions = 
         })),
       ),
     create: (name) =>
-      ask(async (client, me) =>
+      askSignedIn(async (client, me) =>
         groupOf(
           answered(
             await client
@@ -92,18 +65,24 @@ export function createSupabaseGroups(backend: Backend, { online }: NetOptions = 
         ),
       ),
     rename: (groupId, name) =>
-      ask(async (client) =>
-        done(await client.from('learner_groups').update({ name: name.trim() }).eq('id', groupId)),
+      askSignedIn(async (client) =>
+        accepted(
+          await client.from('learner_groups').update({ name: name.trim() }).eq('id', groupId),
+        ),
       ),
     setInviteOpen: (groupId, open) =>
-      ask(async (client) =>
-        done(await client.from('learner_groups').update({ invite_open: open }).eq('id', groupId)),
+      askSignedIn(async (client) =>
+        accepted(
+          await client.from('learner_groups').update({ invite_open: open }).eq('id', groupId),
+        ),
       ),
     remove: (groupId) =>
-      ask(async (client) => done(await client.from('learner_groups').delete().eq('id', groupId))),
+      askSignedIn(async (client) =>
+        accepted(await client.from('learner_groups').delete().eq('id', groupId)),
+      ),
     leave: (groupId) =>
-      ask(async (client, me) =>
-        done(
+      askSignedIn(async (client, me) =>
+        accepted(
           await client
             .from('learner_group_members')
             .delete()
@@ -112,8 +91,8 @@ export function createSupabaseGroups(backend: Backend, { online }: NetOptions = 
         ),
       ),
     removeMember: (groupId, userId) =>
-      ask(async (client) =>
-        done(
+      askSignedIn(async (client) =>
+        accepted(
           await client
             .from('learner_group_members')
             .delete()
@@ -122,14 +101,16 @@ export function createSupabaseGroups(backend: Backend, { online }: NetOptions = 
         ),
       ),
     invite: (code) =>
-      ask(async (client) => {
+      askSignedIn(async (client) => {
         const rows = answered(await client.rpc('learner_group_invite', { p_code: code }))
         return rows[0] ?? null
       }),
     join: (code) =>
-      ask(async (client) => answered(await client.rpc('join_learner_group', { p_code: code }))),
+      askSignedIn(async (client) =>
+        answered(await client.rpc('join_learner_group', { p_code: code })),
+      ),
     shared: () =>
-      ask(async (client, me) => {
+      askSignedIn(async (client, me) => {
         const rows = answered(
           await client
             .from('shared_playlists')
@@ -164,8 +145,8 @@ export function createSupabaseGroups(backend: Backend, { online }: NetOptions = 
         }))
       }),
     share: (groupId, playlist, canEdit) =>
-      ask(async (client) =>
-        done(
+      askSignedIn(async (client) =>
+        accepted(
           await client.from('shared_playlists').upsert(
             {
               group_id: groupId,
@@ -181,8 +162,8 @@ export function createSupabaseGroups(backend: Backend, { online }: NetOptions = 
         ),
       ),
     unshare: (groupId, playlistKey) =>
-      ask(async (client, me) =>
-        done(
+      askSignedIn(async (client, me) =>
+        accepted(
           await client
             .from('shared_playlists')
             .delete()
@@ -192,8 +173,8 @@ export function createSupabaseGroups(backend: Backend, { online }: NetOptions = 
         ),
       ),
     writeSongs: (sharedId, songs) =>
-      ask(async (client) =>
-        done(
+      askSignedIn(async (client) =>
+        accepted(
           await client
             .from('shared_playlists')
             .update({ songs: [...songs] })

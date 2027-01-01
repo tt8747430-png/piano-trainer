@@ -1,7 +1,7 @@
 import { isRecord } from '@/shared/lib'
 import type { AccountRole } from '../auth'
-import { type NetOptions, netResult, serverError, type ServerError } from '../network'
-import type { Json, Backend, PianoClient } from '../supabase'
+import { type NetOptions, serverError } from '../network'
+import { requestsTo, answered, accepted, signedInId, type Json, type Backend } from '../supabase'
 import type { AdminAccount, AdminPort, FeaturesPort, Report } from './types'
 
 async function functionError(error: unknown): Promise<Error> {
@@ -23,9 +23,8 @@ const noted = (detail: Json, key: string): string | null => {
   return typeof said === 'string' ? said : null
 }
 
-export function createSupabaseAdmin(backend: Backend, { online }: NetOptions = {}): AdminPort {
-  const ask = <T>(run: (client: PianoClient) => Promise<T>) =>
-    netResult(async () => run(await backend()), online ? { online } : {})
+export function createSupabaseAdmin(backend: Backend, options?: NetOptions): AdminPort {
+  const { ask } = requestsTo(backend, options)
   const invoke = async <T>(body: Record<string, unknown>): Promise<T> => {
     const client = await backend()
     const { data, error } = await client.functions.invoke<T>('admin', { body })
@@ -34,12 +33,8 @@ export function createSupabaseAdmin(backend: Backend, { online }: NetOptions = {
   }
   const note = async (action: string, target: string, detail: Json = {}) => {
     const client = await backend()
-    const { data } = await client.auth.getSession()
-    const admin = data.session?.user.id
+    const admin = await signedInId(client)
     if (admin) await client.from('admin_log').insert({ admin_id: admin, action, target, detail })
-  }
-  const check = ({ error, status }: { error: ServerError | null; status: number }) => {
-    if (error) throw serverError(error, status)
   }
   return {
     accounts: (query) =>
@@ -53,11 +48,9 @@ export function createSupabaseAdmin(backend: Backend, { online }: NetOptions = {
       }),
     groups: () =>
       ask(async (client) => {
-        const { data, error, status } = await client
-          .from('groups')
-          .select('id, name, group_members(user_id)')
-          .order('name')
-        if (error) throw serverError(error, status)
+        const data = answered(
+          await client.from('groups').select('id, name, group_members(user_id)').order('name'),
+        )
         return data.map((group) => ({
           id: group.id,
           name: group.name,
@@ -66,28 +59,20 @@ export function createSupabaseAdmin(backend: Backend, { online }: NetOptions = {
       }),
     createGroup: (name) =>
       ask(async (client) => {
-        const { data, error, status } = await client
-          .from('groups')
-          .insert({ name })
-          .select('id, name')
-          .single()
-        if (error) throw serverError(error, status)
+        const data = answered(
+          await client.from('groups').insert({ name }).select('id, name').single(),
+        )
         await note('create-group', name)
         return { ...data, members: [] }
       }),
     deleteGroup: (id) =>
       ask(async (client) => {
-        const { data, error, status } = await client
-          .from('groups')
-          .delete()
-          .eq('id', id)
-          .select('name')
-        if (error) throw serverError(error, status)
+        const data = answered(await client.from('groups').delete().eq('id', id).select('name'))
         await note('delete-group', id, { name: data[0]?.name ?? null })
       }),
     setMember: (groupId, userId, member) =>
       ask(async (client) => {
-        check(
+        accepted(
           member
             ? await client
                 .from('group_members')
@@ -102,11 +87,9 @@ export function createSupabaseAdmin(backend: Backend, { online }: NetOptions = {
       }),
     switches: () =>
       ask(async (client) => {
-        const { data, error, status } = await client
-          .from('feature_switches')
-          .select('key, label, state, groups')
-          .order('key')
-        if (error) throw serverError(error, status)
+        const data = answered(
+          await client.from('feature_switches').select('key, label, state, groups').order('key'),
+        )
         return data.map((row) => ({
           key: row.key,
           label: row.label,
@@ -117,20 +100,21 @@ export function createSupabaseAdmin(backend: Backend, { online }: NetOptions = {
       }),
     saveSwitch: ({ key, label, state, groups }) =>
       ask(async (client) => {
-        check(
+        accepted(
           await client.from('feature_switches').upsert({ key, label, state, groups: [...groups] }),
         )
         await note('save-switch', key, { state })
       }),
     reports: () =>
       ask(async (client) => {
-        const { data, error, status } = await client
-          .from('public_reports')
-          .select(
-            'item_id, reporter_id, reason, note, reported_at, public_items(title, author_id, author_name, hidden)',
-          )
-          .order('reported_at', { ascending: false })
-        if (error) throw serverError(error, status)
+        const data = answered(
+          await client
+            .from('public_reports')
+            .select(
+              'item_id, reporter_id, reason, note, reported_at, public_items(title, author_id, author_name, hidden)',
+            )
+            .order('reported_at', { ascending: false }),
+        )
         return data.flatMap((row): Report[] =>
           row.public_items
             ? [
@@ -151,12 +135,12 @@ export function createSupabaseAdmin(backend: Backend, { online }: NetOptions = {
       }),
     hide: (itemId, hidden) =>
       ask(async (client) => {
-        check(await client.rpc('hide_public_item', { p_item: itemId, p_hidden: hidden }))
+        accepted(await client.rpc('hide_public_item', { p_item: itemId, p_hidden: hidden }))
         await note(hidden ? 'hide' : 'show', itemId)
       }),
     block: (userId) =>
       ask(async (client) => {
-        check(
+        accepted(
           await client
             .from('publish_blocks')
             .upsert({ user_id: userId }, { ignoreDuplicates: true }),
@@ -165,7 +149,7 @@ export function createSupabaseAdmin(backend: Backend, { online }: NetOptions = {
       }),
     dismiss: (itemId, reporterId) =>
       ask(async (client) => {
-        check(
+        accepted(
           await client
             .from('public_reports')
             .delete()
@@ -176,12 +160,13 @@ export function createSupabaseAdmin(backend: Backend, { online }: NetOptions = {
       }),
     activity: () =>
       ask(async (client) => {
-        const { data, error, status } = await client
-          .from('admin_log')
-          .select('at, admin_id, action, target, detail')
-          .order('at', { ascending: false })
-          .limit(100)
-        if (error) throw serverError(error, status)
+        const data = answered(
+          await client
+            .from('admin_log')
+            .select('at, admin_id, action, target, detail')
+            .order('at', { ascending: false })
+            .limit(100),
+        )
         const songs = data.flatMap(({ action, target }) => (SONG_ACTS.has(action) ? [target] : []))
         const { data: found } =
           songs.length > 0
@@ -202,31 +187,19 @@ export function createSupabaseAdmin(backend: Backend, { online }: NetOptions = {
       }),
     errors: () =>
       ask(async (client) => {
-        const { data, error, status } = await client
-          .from('error_reports')
-          .select('at, message, stack, path, build')
-          .order('at', { ascending: false })
-          .limit(100)
-        if (error) throw serverError(error, status)
+        const data = answered(
+          await client
+            .from('error_reports')
+            .select('at, message, stack, path, build')
+            .order('at', { ascending: false })
+            .limit(100),
+        )
         return data
       }),
   }
 }
 
-export function createSupabaseFeatures(
-  backend: Backend,
-  { online }: NetOptions = {},
-): FeaturesPort {
-  return {
-    mine: () =>
-      netResult(
-        async () => {
-          const client = await backend()
-          const { data, error, status } = await client.rpc('my_features')
-          if (error) throw serverError(error, status)
-          return data
-        },
-        online ? { online } : {},
-      ),
-  }
+export function createSupabaseFeatures(backend: Backend, options?: NetOptions): FeaturesPort {
+  const { ask } = requestsTo(backend, options)
+  return { mine: () => ask(async (client) => answered(await client.rpc('my_features'))) }
 }
