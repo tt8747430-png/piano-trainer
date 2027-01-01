@@ -1,11 +1,13 @@
 import { Link } from '@tanstack/react-router'
 import { Music } from 'lucide-react'
-import { useDeferredValue, useState } from 'react'
+import { useDeferredValue, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PieceCover, placeIn, usePlaylistName, type LibraryLayout } from '@/entities/library'
 import type { Entry, PieceId } from '@/entities/piece'
 import { useLibraryActs } from '@/features/manage-items'
 import { Group, Row, ReservedHeight, SearchBox, StatusMessage, Dialog, Button } from '@piano/ui'
+import { SLIDE_ROW_HOOK, useRangeChoice, useSlideChoice } from '@piano/ui/lib'
+import { withChosen } from '@/shared/lib'
 import { useEntryFace } from '@/widgets/collection'
 import { NO_FILTER } from '../model/songs-filter'
 import { useLibraryPage, type AddTo } from '../model/use-library-page'
@@ -53,19 +55,7 @@ export function AddSongsSheet({ to, onClose }: { to: AddTo | null; onClose: () =
         onSubmit: add,
       }}
     >
-      {to ? (
-        <SongsToAdd
-          to={to}
-          chosen={chosen}
-          onToggle={(id) =>
-            setChosen((was) => {
-              const next = new Set(was)
-              if (!next.delete(id)) next.add(id)
-              return next
-            })
-          }
-        />
-      ) : null}
+      {to ? <SongsToAdd to={to} chosen={chosen} onChoose={setChosen} /> : null}
     </Dialog>
   )
 }
@@ -73,11 +63,11 @@ export function AddSongsSheet({ to, onClose }: { to: AddTo | null; onClose: () =
 function SongsToAdd({
   to,
   chosen,
-  onToggle,
+  onChoose,
 }: {
   to: AddTo
   chosen: ReadonlySet<PieceId>
-  onToggle: (id: PieceId) => void
+  onChoose: (chosen: ReadonlySet<PieceId>) => void
 }) {
   const { t } = useTranslation(['songs', 'common'])
   const [query, setQuery] = useState('')
@@ -88,6 +78,13 @@ function SongsToAdd({
   const songs = found.filter(({ id }) =>
     to === 'favourites' ? !page.favourites.includes(id) : heldBy(page.layout, id) !== to,
   )
+  const ids = songs.map(({ id }) => id)
+  const list = useRef<HTMLDivElement>(null)
+  const choose = useRangeChoice(ids, {
+    has: (id) => chosen.has(id),
+    choose: (some, on) => onChoose(withChosen(chosen, some, on)),
+  })
+  useSlideChoice(list, { on: songs.length > 0, ids, chosen, onChoose })
   const whereNow = (id: PieceId) => {
     const playlist = page.layout.playlists.find((each) => each.id === heldBy(page.layout, id))
     return to === 'favourites' || !playlist ? undefined : nameOf(playlist)
@@ -110,7 +107,7 @@ function SongsToAdd({
       />
     )
   return (
-    <div className="flex flex-col gap-3">
+    <div ref={list} className="flex flex-col gap-3">
       <SearchBox value={query} onChange={setQuery} label={t('all.search')} />
       <ReservedHeight held={q.trim() !== ''}>
         {songs.length > 0 ? (
@@ -121,7 +118,7 @@ function SongsToAdd({
                 entry={entry}
                 now={whereNow(entry.id)}
                 checked={chosen.has(entry.id)}
-                onToggle={() => onToggle(entry.id)}
+                onToggle={(range) => choose(entry.id, range)}
               />
             ))}
           </Group>
@@ -154,12 +151,12 @@ function SongToAdd({
   entry: Entry
   now: string | undefined
   checked: boolean
-  onToggle: () => void
+  onToggle: (range: boolean) => void
 }) {
   const { t } = useTranslation('songs')
   const { face } = useEntryFace(entry, SONG_SHOWS)
   return (
-    <li>
+    <li {...SLIDE_ROW_HOOK.on(entry.id)}>
       <Row
         as="check"
         size="place"
@@ -167,7 +164,7 @@ function SongToAdd({
         title={face.title}
         detail={now ? t('adding.now', { place: now }) : face.detail}
         checked={checked}
-        onCheckedChange={onToggle}
+        onCheckedChange={(_, range) => onToggle(range)}
       />
     </li>
   )

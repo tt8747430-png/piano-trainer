@@ -2,6 +2,7 @@ import { dataHook } from './data-hook'
 
 type HookedSlot =
   | 'stepper'
+  | 'checkbox-picture'
   | 'sheet-system'
   | 'sheet-page'
   | 'song-print'

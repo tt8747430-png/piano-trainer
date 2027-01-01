@@ -1,10 +1,10 @@
 import { useEffect, useEffectEvent, type RefObject } from 'react'
-import { SLIDE_ROW_HOOK } from './dom-hooks'
+import { SLIDE_ROW_HOOK, SLOT_HOOK } from './dom-hooks'
 import { closestOf, elementsIn } from './elements'
 import { stepTick } from './haptics'
 import { swallowClick } from './pointer-drag'
 
-const TICK_PX = 52
+const TICK_REACH_PX = 26
 const EDGE_PX = 48
 const NEAR_PX = 6
 const PAST_PX = 14
@@ -22,6 +22,13 @@ function scrollerOf(list: HTMLElement): Element {
     if (at.scrollHeight > at.clientHeight && /auto|scroll/.test(getComputedStyle(at).overflowY))
       return at
   return document.scrollingElement ?? document.documentElement
+}
+
+function atTick(row: HTMLElement, x: number): boolean {
+  const tick = row.querySelector(SLOT_HOOK.is('checkbox-picture'))
+  if (!tick) return false
+  const { left, right } = tick.getBoundingClientRect()
+  return Math.abs(x - (left + right) / 2) <= TICK_REACH_PX
 }
 
 function speedAt(y: number, down: boolean, list: HTMLElement): number {
@@ -107,10 +114,7 @@ export function useSlideChoice<Id extends string>(
         SLIDE_ROW_HOOK.any,
         HTMLElement,
       )
-      const onTick =
-        row !== null &&
-        element.contains(row) &&
-        clientX - row.getBoundingClientRect().left < TICK_PX
+      const onTick = row !== null && element.contains(row) && atTick(row, clientX)
       slide = button === 0 && onTick ? start(idOf(row)) : null
     }
     const move = (event: PointerEvent) => {
