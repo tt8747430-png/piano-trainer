@@ -389,7 +389,7 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
     index += Math.max(resting - 1, 0)
   }
   if (ending !== undefined) body.push('</ending>')
-  const last = score.measures.at(-1)
+  const last = score.measures[to - 1]
   if (options.next && last)
     body.push(courtesy(score, last, options.next, staves, options.style, hiddenAt[to - 1] === true))
 

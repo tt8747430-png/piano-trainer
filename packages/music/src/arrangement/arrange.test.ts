@@ -5,6 +5,7 @@ import {
   note,
   parseChordSymbol,
   parseKey,
+  PIANO,
   TICKS_PER_BEAT,
   type Key,
   type Meter,
@@ -296,5 +297,23 @@ describe('what a repeat plays', () => {
       [76, 2],
       [77, undefined],
     ])
+  })
+
+  it('a left hand kept under a low tune stays on the piano', () => {
+    const tune: TunePattern = {
+      id: 'low',
+      rh: { kind: 'tune', use: 'double', withoutTune: { kind: 'events', events: [] } },
+      lh: PLAIN.lh,
+      withoutTune: SILENT,
+    }
+    const low = melody.map((n) => ({ ...n, midi: PIANO.from }))
+    const { notes } = arrange(repeated(), {
+      tonic: C,
+      pattern: tune,
+      staves: [{ clef: 'bass', notes: low }],
+    })
+    const left = notes.filter((n) => n.hand === 'lh').map((n) => n.midi)
+    expect(left.length).toBeGreaterThan(0)
+    expect(Math.min(...left)).toBeGreaterThanOrEqual(PIANO.from)
   })
 })

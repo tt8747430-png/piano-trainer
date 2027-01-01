@@ -1,4 +1,4 @@
-import type { ChordSheet, SheetSection } from './chord-sheet'
+import { relayMeter, type ChordSheet, type SheetSection } from './chord-sheet'
 import { sheetToText, textToSheet } from './chord-sheet-text'
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
@@ -24,7 +24,7 @@ function mergeSheets(base: ChordSheet, mine: ChordSheet, theirs: ChordSheet): Ch
     base.sections.length === mine.sections.length && mine.sections.length === theirs.sections.length
   return {
     key: pick(base.key, mine.key, theirs.key),
-    meter: pick(base.meter, mine.meter, theirs.meter),
+    meter: mine.meter,
     sections: aligned
       ? mine.sections.map((section, at) =>
           mergeSection(base.sections[at] ?? section, section, theirs.sections[at] ?? section),
@@ -36,5 +36,7 @@ function mergeSheets(base: ChordSheet, mine: ChordSheet, theirs: ChordSheet): Ch
 export function mergeSheetTexts(base: string, mine: string, theirs: string): string {
   const [b, m, t] = [textToSheet(base), textToSheet(mine), textToSheet(theirs)]
   if (!m || !t) return theirs
-  return sheetToText(mergeSheets(b ?? m, m, t))
+  const meter = pick((b ?? m).meter, m.meter, t.meter)
+  const inMeter = (sheet: ChordSheet) => (sheet.meter === meter ? sheet : relayMeter(sheet, meter))
+  return sheetToText(mergeSheets(inMeter(b ?? m), inMeter(m), inMeter(t)))
 }

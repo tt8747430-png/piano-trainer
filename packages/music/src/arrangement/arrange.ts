@@ -646,7 +646,7 @@ function keepUnder(notes: PerformanceNote[], left: ReadonlySet<PerformanceNote>)
     const lowest = lowestRightBetween(right, n.startTick, n.startTick + n.durationTicks)
     let key: number = n.midi
     while (key > lowest) key -= 12
-    if (key !== n.midi) notes[i] = { ...n, midi: midi(key) }
+    if (key !== n.midi) notes[i] = { ...n, midi: onThePiano(key) }
   })
 }
 

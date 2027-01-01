@@ -40,6 +40,18 @@ it.each([
     'C 4/4; verse: C | D; chorus: F | C',
     'C 4/4; verse: C | G; chorus: F | C; bridge: Am',
   ],
+  [
+    'another metre here and a changed bar there',
+    'C 3/4; verse: C | G; chorus: F | C',
+    'C 4/4; verse: C | Am; chorus: F | C',
+    'C 3/4; verse: C | Am; chorus: F | C',
+  ],
+  [
+    'another metre there and an added bar here',
+    'C 4/4; verse: C | G | D; chorus: F | C',
+    'C 3/4; verse: C | G; chorus: F | C',
+    'C 3/4; verse: C | G | D; chorus: F | C',
+  ],
 ])('merges %s', (_, mine, theirs, merged) => {
   expect(mergeSheetTexts(BASE, mine, theirs)).toBe(merged)
 })
