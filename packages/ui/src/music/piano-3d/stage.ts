@@ -38,13 +38,13 @@ import {
 import { KEY, keyUnder, keyX } from './keys'
 import {
   handPose,
+  NO_KEYS,
   pressHeld,
+  SIDES,
   standingPose,
-  standsApart,
-  standsOf,
+  standsIn,
   type Choreography,
   type HandPose,
-  type Stand,
 } from './choreography'
 import { FINGER_NAMES } from './fingers'
 import { fingerAngles } from './poses'
@@ -63,6 +63,7 @@ export interface StageInput {
   readonly focused: Midi | null
   readonly angle: CameraAngle
   readonly hands: boolean
+  readonly apart: number
   readonly music: PlayedMusic | undefined
   readonly choreography: Choreography | null
   readonly names: ReadonlyMap<Midi, string>
@@ -88,8 +89,6 @@ const EASE = {
 
 const FILLS = Object.keys(KEY_PAINT).filter((fill): fill is KeyFill => fill in KEY_PAINT)
 const RING_TINT = 0.4
-const NO_KEYS: ReadonlySet<Midi> = new Set()
-const SIDES = ['rh', 'lh'] as const
 
 interface Paints {
   readonly rest: ReadonlyMap<KeyFill, Color>
@@ -191,25 +190,6 @@ function release(hand: DrawnHand) {
   hand.skin.dispose()
 }
 
-type Stands = Readonly<Partial<Record<Hand, Stand>>>
-
-const holds = (stand: Stand, down: ReadonlySet<Midi>) => stand.some(({ key }) => down.has(key))
-
-function standsIn({ marks, down = NO_KEYS }: KeyStates, before: Stands = {}): Stands {
-  if (!marks) return {}
-  return Object.fromEntries(
-    SIDES.flatMap((side) => {
-      const places = standsOf(marks, side)
-      const first = before[side]?.[0]
-      const stand =
-        places.find((place) => holds(place, down)) ??
-        places.find((place) => place[0]?.key === first?.key) ??
-        places[0]
-      return stand ? [[side, stand] as const] : []
-    }),
-  )
-}
-
 export function createStage(
   canvas: HTMLCanvasElement,
   input: StageInput,
@@ -229,7 +209,6 @@ export function createStage(
   renderer.toneMapping = NeutralToneMapping
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = PCFShadowMap
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio))
   const scene = new Scene()
   const pmrem = new PMREMGenerator(renderer)
   const room = new RoomEnvironment()
@@ -257,9 +236,7 @@ export function createStage(
   let now = input
   let size = { width: 1, height: 1 }
   let stands = standsIn(now.states)
-  const apartNow = () => (!now.hands ? 0 : (now.choreography?.apart ?? standsApart(stands)))
-  let apart = apartNow()
-  let framing: Framing = frame(size, now.fits, apart, now.angle)
+  let framing: Framing = frame(size, now.fits, now.apart, now.angle)
   let cameraX = framing.x
   let standsOver = framing.x
   let tilt = PITCH[input.angle]
@@ -267,11 +244,10 @@ export function createStage(
   let cameraZ = framing.z
   let paints = readPaints(canvas.parentElement ?? document.body)
   const hands: Partial<Record<Hand, DrawnHand>> = {}
-  const painted = new Map<Midi, Color>()
   const keyPress = new Map<Midi, number>()
   let frameId = 0
   let last = 0
-  let disposed = false
+  let stopped = false
   let level = handsLevel()
   let handFiles: 'wanted' | 'asked' | 'failed' = 'wanted'
   const watch = slowFrames()
@@ -367,7 +343,7 @@ export function createStage(
       })
     }
     const keys = new Set<Midi>([
-      ...painted.keys(),
+      ...keyPress.keys(),
       ...(states.marks?.keys() ?? []),
       ...(states.selected ?? []),
       ...(states.wrong ?? []),
@@ -393,13 +369,8 @@ export function createStage(
           : rest
       keyboard.set(key, press, paint)
       printed.set(key, press, inkFor(fill, held || by !== undefined))
-      if (press === 0 && plain && !ringed && !held) {
-        painted.delete(key)
-        keyPress.delete(key)
-      } else {
-        painted.set(key, paint)
-        keyPress.set(key, press)
-      }
+      if (press === 0 && plain && !ringed && !held) keyPress.delete(key)
+      else keyPress.set(key, press)
     }
     keyboard.commit()
     const lit = litPlaces(states)
@@ -432,7 +403,6 @@ export function createStage(
 
   const loop = (time: number) => {
     frameId = 0
-    if (disposed) return
     const dt = last === 0 ? 1 / 60 : Math.min(0.1, (time - last) / 1000)
     if (last !== 0 && level === 'full' && hands.rh && watch(time - last)) lighten()
     last = time
@@ -441,7 +411,7 @@ export function createStage(
     else last = 0
   }
   const wake = () => {
-    if (frameId === 0 && !disposed) frameId = requestAnimationFrame(loop)
+    if (frameId === 0 && !stopped) frameId = requestAnimationFrame(loop)
   }
 
   const printNames = () => printed.print(now.names, getComputedStyle(canvas).fontFamily)
@@ -461,7 +431,7 @@ export function createStage(
   plainNames()
   printNames()
   void document.fonts.ready.then(() => {
-    if (disposed) return
+    if (stopped) return
     printNames()
     wake()
   })
@@ -473,11 +443,32 @@ export function createStage(
   const dark = window.matchMedia(DARK_SCHEME)
   dark.addEventListener('change', repaint)
 
-  const lost = (event: Event) => {
-    event.preventDefault()
+  const stop = () => {
+    stopped = true
+    cancelAnimationFrame(frameId)
+    frameId = 0
+  }
+  const lost = () => {
+    stop()
     events.onFailed()
   }
   canvas.addEventListener('webglcontextlost', lost)
+
+  const redraw = () => {
+    if (stopped) return
+    renderer.setDrawingBufferSize(size.width, size.height, Math.min(2, window.devicePixelRatio))
+    step(0)
+    wake()
+  }
+  const densityNow = () => window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`)
+  let density = densityNow()
+  const sharpen = () => {
+    density.removeEventListener('change', sharpen)
+    density = densityNow()
+    density.addEventListener('change', sharpen)
+    redraw()
+  }
+  density.addEventListener('change', sharpen)
 
   let skin: Promise<SkinMaps> | null = null
   const loadHands = async (at: HandsLevel) => {
@@ -497,13 +488,13 @@ export function createStage(
   }
   const handsFailed = (error: unknown) => {
     handFiles = 'failed'
-    if (!disposed) events.onHandsFailed(error)
+    if (!stopped) events.onHandsFailed(error)
   }
   const show = (drawn: readonly DrawnHand[]) => {
     for (const hand of drawn) {
       const side = hand.rig.side
       const before = hands[side]
-      if (disposed) {
+      if (stopped) {
         release(hand)
         continue
       }
@@ -534,19 +525,15 @@ export function createStage(
     update: (next) => {
       const before = now
       now = next
-      const notesChanged = next.choreography !== before.choreography
       if (next.states !== before.states) stands = standsIn(next.states, stands)
-      const wasApart = apart
-      if (notesChanged || next.states !== before.states || next.hands !== before.hands)
-        apart = apartNow()
       if (next.names !== before.names) printNames()
       if (
-        apart !== wasApart ||
+        next.apart !== before.apart ||
         next.fits.from !== before.fits.from ||
         next.fits.to !== before.fits.to ||
         next.angle !== before.angle
       )
-        framing = frame(size, next.fits, apart, next.angle)
+        framing = frame(size, next.fits, next.apart, next.angle)
       if (next.hands && !before.hands && handFiles === 'failed') handFiles = 'wanted'
       needHands()
       wake()
@@ -558,18 +545,16 @@ export function createStage(
     },
     resize: (width, height) => {
       size = { width: Math.max(1, width), height: Math.max(1, height) }
-      renderer.setSize(size.width, size.height, false)
       camera.aspect = size.width / size.height
       camera.updateProjectionMatrix()
-      framing = frame(size, now.fits, apart, now.angle)
+      framing = frame(size, now.fits, now.apart, now.angle)
       cameraY = framing.y
       cameraZ = framing.z
-      step(0)
-      wake()
+      redraw()
     },
     dispose: () => {
-      disposed = true
-      if (frameId !== 0) cancelAnimationFrame(frameId)
+      stop()
+      density.removeEventListener('change', sharpen)
       theme.disconnect()
       dark.removeEventListener('change', repaint)
       canvas.removeEventListener('webglcontextlost', lost)
@@ -587,6 +572,7 @@ export function createStage(
       environment.dispose()
       pmrem.dispose()
       renderer.dispose()
+      renderer.forceContextLoss()
     },
   }
 }

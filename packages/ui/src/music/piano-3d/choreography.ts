@@ -1,9 +1,12 @@
 import { noteFingers, type PerformanceNote } from '@piano/music/arrangement'
 import { FINGERS, isBlackKey, type Finger, type Hand, type Midi, type Tick } from '@piano/music'
-import type { KeyMarks } from '../piano-keyboard/key-look'
+import type { KeyMarks, KeyStates } from '../piano-keyboard/key-look'
 import { fingerName, restingPlace } from './fingers'
 import { handIn, KEY, keyX } from './keys'
 import type { FingerAim } from './poses'
+
+export const NO_KEYS: ReadonlySet<Midi> = new Set()
+export const SIDES = ['rh', 'lh'] as const
 
 interface FingeredKey {
   readonly key: Midi
@@ -236,7 +239,26 @@ export function standsOf(marks: KeyMarks, side: Hand): readonly Stand[] {
   return stands
 }
 
-export const standsApart = ({ rh, lh }: Partial<Record<Hand, Stand>>): number =>
+export type Stands = Readonly<Partial<Record<Hand, Stand>>>
+
+const holds = (stand: Stand, down: ReadonlySet<Midi>) => stand.some(({ key }) => down.has(key))
+
+export function standsIn({ marks, down = NO_KEYS }: KeyStates, before: Stands = {}): Stands {
+  if (!marks) return {}
+  return Object.fromEntries(
+    SIDES.flatMap((side) => {
+      const places = standsOf(marks, side)
+      const first = before[side]?.[0]
+      const stand =
+        places.find((place) => holds(place, down)) ??
+        places.find((place) => place[0]?.key === first?.key) ??
+        places[0]
+      return stand ? [[side, stand] as const] : []
+    }),
+  )
+}
+
+export const standsApart = ({ rh, lh }: Stands): number =>
   rh && lh ? Math.max(0, handPlace('rh', rh) - handPlace('lh', lh)) : 0
 
 export function standingPose(side: Hand, stand: Stand, down: ReadonlySet<Midi>): HandPose {

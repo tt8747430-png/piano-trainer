@@ -14,6 +14,7 @@ import { Button } from '../../Button'
 import { DecorativeText } from '../../DecorativeText'
 import { cn } from '../../lib/cn'
 import { MIDI_HOOK, OWN_TIP_HOOK } from '../../lib/dom-hooks'
+import { elementIn } from '../../lib/elements'
 import { PIANO_LAYOUT } from '../keyboard-layout'
 import { useNoteSpelling } from '../../lib/note-spelling'
 import { useReportError } from '../../lib/report-error'
@@ -28,6 +29,7 @@ import { keysHeight } from './camera'
 import { choreograph } from './choreography'
 import { keyTags, placeTags } from './key-tags'
 import type { Stage, StageInput } from './stage'
+import { useHandsApart } from './use-hands-apart'
 
 const OWN_HEIGHT = 'clamp(min(56px, var(--keys-most)), 12vw + 150px, var(--keys-most))'
 const TALLEST = 600
@@ -85,11 +87,13 @@ export function Piano3D({
   )
   const notes = music?.notes
   const choreography = useMemo(() => (notes ? choreograph(notes) : null), [notes])
+  const apart = useHandsApart({ hands, choreography, states, fits })
   const input: StageInput = useMemo(
-    () => ({ states, fits, focused, angle, hands, music, choreography, names }),
-    [states, fits, focused, angle, hands, music, choreography, names],
+    () => ({ states, fits, focused, angle, hands, apart, music, choreography, names }),
+    [states, fits, focused, angle, hands, apart, music, choreography, names],
   )
   const current = useEffectEvent(() => input)
+  const reportHere = useEffectEvent((error: unknown) => report(error, window.location.pathname))
   const shownTags = useRef(tags)
 
   useEffect(() => {
@@ -111,13 +115,13 @@ export function Piano3D({
         try {
           stage.current = createStage(node, current(), {
             onFailed: () => setFailed(true),
-            onHandsFailed: (error) => report(error, window.location.pathname),
+            onHandsFailed: (error) => reportHere(error),
             onDrawn: (place) => {
               if (layer.current) placeTags(layer.current, room, shownTags.current, place)
             },
           })
         } catch (error) {
-          report(error, window.location.pathname)
+          reportHere(error)
           setFailed(true)
           return
         }
@@ -140,7 +144,7 @@ export function Piano3D({
       stage.current?.dispose()
       stage.current = null
     }
-  }, [attempt, report])
+  }, [attempt])
 
   useLayoutEffect(() => {
     shownTags.current = tags
@@ -150,6 +154,7 @@ export function Piano3D({
   const retry = () => {
     setFailed(false)
     setAttempt((n) => n + 1)
+    elementIn(list.current, MIDI_HOOK.is(steps.tabStop), HTMLButtonElement)?.focus()
   }
 
   const pointTo = (event: PointerEvent<HTMLElement>) => {
@@ -167,7 +172,6 @@ export function Piano3D({
   }
   const onPointerEnd = (event: PointerEvent) => pointed.letGo(event.pointerId)
   const wanted = height === undefined ? OWN_HEIGHT : `${height}px`
-  const apart = hands ? (choreography?.apart ?? 0) : 0
   const named = marks !== undefined || letters !== undefined
   const needed = useMemo(
     () =>
@@ -243,7 +247,9 @@ export function Piano3D({
       </div>
       {failed ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background p-4 text-center">
-          <p className="text-sm text-muted-foreground">{t('music:piano3d.failed')}</p>
+          <p role="alert" className="text-sm text-muted-foreground">
+            {t('music:piano3d.failed')}
+          </p>
           <div className="flex flex-wrap justify-center gap-2">
             <Button tone="outline" onClick={retry}>
               {t('music:piano3d.retry')}

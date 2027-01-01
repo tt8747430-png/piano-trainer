@@ -12,6 +12,7 @@ const INPUT: StageInput = {
   focused: null,
   angle: 'seat',
   hands: true,
+  apart: 0,
   music: undefined,
   choreography: null,
   names: new Map(),
