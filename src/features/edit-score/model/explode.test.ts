@@ -32,6 +32,12 @@ describe('implode and explode by voice', () => {
     expect(music.staves?.[1]?.notes).toBe('E4/2 G4/2')
   })
 
+  it('ends a note held on the staff below where the exploded music begins', () => {
+    const half = { from: 2 * 10080, to: 4 * 10080 }
+    const draft = explodeNotes(readDraft(two('r/2 C5+E5/2', 'G4/4')), 'staff0', half)
+    expect(writeDraft(draft).staves?.map((staff) => staff.notes)).toEqual(['r/2 E5/2', 'G4/2 C5/2'])
+  })
+
   it('moves the chosen notes to the staff below, not crossed, and back', () => {
     const down = movedToStaff(readDraft(two('C5/2 E5/2', 'r/4')), 'staff0', 0, 1)
     expect(writeDraft(down).staves?.map((staff) => staff.notes)).toEqual(['r/2 E5/2', 'C5/2'])

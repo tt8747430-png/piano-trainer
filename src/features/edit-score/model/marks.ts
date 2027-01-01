@@ -626,12 +626,19 @@ function wordsOnFirst(
     return restMarked(draft, layer, tick, voice, (was) => withWords(was, words(was, tick))) ?? draft
   }
   const first = Math.min(...inSpan.map((n) => n.startTick))
-  const change = words(notes.find((n) => n.startTick === first)?.marks, first)
+  const struck = notes.filter((n) => n.startTick === first)
+  const worded = struck.filter((n) => {
+    const change = words(n.marks, first)
+    return WORD_FIELDS.some((field) => field in change && n.marks?.[field] !== undefined)
+  })
+  const own = struck.filter((n) => voiceOf(n) === voice)
+  const bearers = [worded, own].find((each) => each.length > 0) ?? struck
+  const change = words(bearers[0]?.marks, first)
   return withNotes(
     draft,
     layer,
     notes.map((n) => {
-      if (n.startTick !== first) return n
+      if (!bearers.includes(n)) return n
       const { marks, ...note } = n
       const next = withWords(marks, change)
       return next ? { ...note, marks: next } : note

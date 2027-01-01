@@ -72,6 +72,17 @@ describe('an edit reaches the voice in hand', () => {
     expect(state.voice).toBe(2)
   })
 
+  it('puts text on that voice only', () => {
+    const { rh } = after({ rh: TWO_VOICES }, at(0), VOICE, { type: 'text', text: 'dolce' })
+    expect(rh).toBe('C5/1 D5/1 E5/2 v2:C4/1@1[txt:dolce] v2:F4/1@2 | r/4')
+  })
+
+  it('changes the text of the beat where it stands', () => {
+    const words = { rh: 'C5/1[txt:dolce] D5/1 E5/2 v2:C4/1@1 v2:F4/1@2 | r/4' }
+    const { rh } = after(words, at(0), VOICE, { type: 'text', text: 'cantabile' })
+    expect(rh).toBe('C5/1[txt:cantabile] D5/1 E5/2 v2:C4/1@1 v2:F4/1@2 | r/4')
+  })
+
   it('rests the bar in that voice only', () => {
     const { rh } = after({ rh: TWO_VOICES }, at(0), VOICE, { type: 'barRest' })
     expect(rh).toBe('C5/1 D5/1 E5/2 | r/4')

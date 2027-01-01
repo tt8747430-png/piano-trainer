@@ -38,6 +38,15 @@ function withPartSpans(
   return { ...draft, spans: [...stay, ...parts] }
 }
 
+const roomMade = (notes: readonly PlacedNote[], from: Tick, to: Tick): PlacedNote[] =>
+  notes
+    .filter((n) => n.startTick < from || n.startTick >= to)
+    .map((n) =>
+      n.startTick < from && n.startTick + n.durationTicks > from
+        ? { ...n, durationTicks: from - n.startTick }
+        : n,
+    )
+
 function explodeVoices(draft: Draft, layer: NoteLayer, where: Stretch): Draft | null {
   const chosen = notesOf(draft, layer).filter(isAt(where))
   const voices = NOTE_VOICES.filter((voice) => chosen.some((n) => voiceOf(n) === voice))
@@ -48,9 +57,10 @@ function explodeVoices(draft: Draft, layer: NoteLayer, where: Stretch): Draft | 
   const exploded = voices.reduce((next, voice, place) => {
     const staff = staves[place] ?? layer
     const parts = chosen.filter((n) => voiceOf(n) === voice).map((n) => writtenIn(n, 1))
-    const kept = notesOf(next, staff).filter((n) =>
-      place === 0 ? !isAt(where)(n) : n.startTick < from || n.startTick >= to,
-    )
+    const kept =
+      place === 0
+        ? notesOf(next, staff).filter((n) => !isAt(where)(n))
+        : roomMade(notesOf(next, staff), from, to)
     return withNotes(next, staff, [...kept, ...parts.map((n) => changedHand(n, layer, staff))])
   }, draft)
   const own = draft.spans.filter((span) => span.layer === layer && !span.ossia)
@@ -77,9 +87,10 @@ export function explodeNotes(draft: Draft, layer: NoteLayer, where: Stretch): Dr
     const parts = chords.flatMap((chord) =>
       place === widest - 1 ? chord.slice(place) : chord.slice(place, place + 1),
     )
-    const kept = notesOf(next, staff).filter((n) =>
-      place === 0 ? !isAt(where)(n) : n.startTick < from || n.startTick >= to,
-    )
+    const kept =
+      place === 0
+        ? notesOf(next, staff).filter((n) => !isAt(where)(n))
+        : roomMade(notesOf(next, staff), from, to)
     return withNotes(next, staff, [...kept, ...parts.map((n) => changedHand(n, layer, staff))])
   }, draft)
   const over = staves.slice(1, widest)
