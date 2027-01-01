@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useProgressStoreApi } from '@/entities/progress'
 import { chordOfKeys, isRight, jamPool, useJam, type JamBar, type JamChord } from '@/features/jam'
-import { Piano, useHeldKeys } from '@/features/playback'
+import { Piano, useHeldKeys, useMidiCommands } from '@/features/playback'
 import { recordPlayedRun, useAnswerRecord } from '@/features/progress'
 import { LAPTOP, useMediaQuery, WIDE, useUp, useKeyName } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
@@ -73,6 +73,7 @@ export function JamPlayerPage() {
     jam.start()
   }
   const toggle = () => (playing ? jam.stop() : start())
+  useMidiCommands({ play: toggle })
   useShortcuts(
     t('player:shortcuts.group'),
     [
