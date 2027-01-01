@@ -2,7 +2,13 @@ import { useBlocker, useParams } from '@tanstack/react-router'
 import { FileUp, Save, Upload } from 'lucide-react'
 import { lazy, Suspense, useCallback, useDeferredValue, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { compiledText, useTextEditor, type Outcome, type TextEditor } from '@/features/edit-text'
+import {
+  compiledText,
+  TEXT_UNREADABLE,
+  useTextEditor,
+  type Outcome,
+  type TextEditor,
+} from '@/features/edit-text'
 import {
   isTextKind,
   SOURCE_CHANGED,
@@ -253,7 +259,7 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
           <TextSkeleton label={t('loading')} />
         ) : failed.code === SOURCE_TABLES_MISSING ? (
           <NotSetUp onAgain={editor.retry} />
-        ) : failed.code === 'unreadable' ? (
+        ) : failed.code === TEXT_UNREADABLE ? (
           <StatusMessage
             kind="failed"
             title={t('texts.unreadableTitle')}

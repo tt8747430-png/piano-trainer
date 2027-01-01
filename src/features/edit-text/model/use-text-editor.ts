@@ -18,19 +18,14 @@ import {
 } from '@/shared/lib/content-source'
 import { useContentEditing } from '@/shared/lib/content-editing'
 import { useContentSources } from '@/shared/lib/content-sources'
-import { compileText, decompileText } from './text-kinds'
+import { openText, type KeptText } from './open-text'
+import { compileText } from './text-kinds'
 import { workAfterSave, type Work } from './text-work'
 
 type TextLoad =
   | { readonly state: 'loading' }
   | { readonly state: 'failed'; readonly reason: NetFailure; readonly code?: string }
   | { readonly state: 'ready' }
-
-interface Kept {
-  readonly source: string
-  readonly rev: number | null
-  readonly catalogs: Catalogs
-}
 
 export type Outcome<T> =
   | { readonly kind: 'done'; readonly value: T }
@@ -44,61 +39,42 @@ function entryWith(entry: CatalogEntry, tgt: string): CatalogEntry {
   return { ...rest, tgt, state: tgt.trim() === '' ? 'untranslated' : 'translated' }
 }
 
+const failureOf = ({ reason, code }: { reason: NetFailure; code?: string }) => ({
+  reason,
+  ...(code ? { code } : {}),
+})
+
 const titleOf = (body: unknown): unknown => (isRecord(body) ? body.title : undefined)
 
 export function useTextEditor(kind: TextKind, id: string) {
   const sources = useContentSources()
   const editing = useContentEditing()
   const [load, setLoad] = useState<TextLoad>({ state: 'loading' })
-  const [kept, setKept] = useState<Kept>({ source: '', rev: null, catalogs: NO_CATALOGS })
+  const [kept, setKept] = useState<KeptText>({
+    source: '',
+    rev: null,
+    catalogs: NO_CATALOGS,
+    stored: false,
+  })
   const [work, setWork] = useState<Work>({ source: '', catalogs: NO_CATALOGS, alignedTo: '' })
   const [memory, setMemory] = useState<readonly Remembered[]>([])
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let current = true
-    const opened = (text: Kept) => {
+    const opened = (text: KeptText) => {
       if (!current) return
       setKept(text)
       setWork({ source: text.source, catalogs: text.catalogs, alignedTo: text.source })
       setLoad({ state: 'ready' })
     }
     void (async () => {
-      const found = await sources.open(kind, id)
+      const text = await openText(editing, sources, kind, id)
       if (!current) return
-      if (!found.ok) {
-        setLoad({
-          state: 'failed',
-          reason: found.reason,
-          ...(found.code ? { code: found.code } : {}),
-        })
-        return
-      }
+      if (!text.ok) return setLoad({ state: 'failed', ...failureOf(text) })
       const remembered = await sources.memory('ru')
       if (current && remembered.ok) setMemory(remembered.value)
-      if (found.value) return opened(found.value)
-      const draft = await editing.draft(kind, id)
-      const body =
-        draft.ok && draft.value
-          ? ({ ok: true, value: draft.value.body } as const)
-          : draft.ok
-            ? await editing.published(kind, id)
-            : draft
-      if (!current) return
-      if (!body.ok) {
-        setLoad({ state: 'failed', reason: body.reason })
-        return
-      }
-      const written = decompileText(kind, id, body.value)
-      if (!written.ok) {
-        setLoad({ state: 'failed', reason: 'failed', code: 'unreadable' })
-        return
-      }
-      opened({
-        source: written.value.source,
-        rev: null,
-        catalogs: { ru: written.value.catalog },
-      })
+      opened(text.value)
     })()
     return () => {
       current = false
@@ -150,22 +126,21 @@ export function useTextEditor(kind: TextKind, id: string) {
     }
     const catalogs = aligned.value
     const saved = await sources.save(kind, id, { source: work.source, rev: kept.rev, catalogs })
-    if (!saved.ok)
-      return { kind: 'failed', reason: saved.reason, ...(saved.code ? { code: saved.code } : {}) }
+    if (!saved.ok) return { kind: 'failed', ...failureOf(saved) }
     const remembered = rememberedOf(catalogs.ru)
     await sources.remember('ru', remembered)
     setMemory((was) => [
       ...was.filter(({ srcHash }) => !remembered.some((each) => each.srcHash === srcHash)),
       ...remembered,
     ])
-    setKept({ source: work.source, rev: saved.value, catalogs })
+    setKept({ source: work.source, rev: saved.value, catalogs, stored: true })
     setWork((now) => workAfterSave(now, work, catalogs))
     return { kind: 'done', value: fuzzyCounts(kept.catalogs, catalogs) }
   }, [aligned, sources, kind, id, work, kept])
 
   const publish = useCallback(async (): Promise<Outcome<string>> => {
     const catalogs = aligned.ok ? aligned.value : kept.catalogs
-    if (dirty) {
+    if (dirty || !kept.stored) {
       const saved = await save()
       if (saved.kind !== 'done') return saved
     }
@@ -179,12 +154,12 @@ export function useTextEditor(kind: TextKind, id: string) {
       body: compiled.value,
       meta: title === undefined ? {} : { title },
     })
-    if (!drafted.ok) return { kind: 'failed', reason: drafted.reason }
+    if (!drafted.ok) return { kind: 'failed', ...failureOf(drafted) }
     const published = await editing.publish(kind, id)
     return published.ok
       ? { kind: 'done', value: published.value }
-      : { kind: 'failed', reason: published.reason }
-  }, [aligned, kept.catalogs, dirty, save, kind, work.source, editing, id])
+      : { kind: 'failed', ...failureOf(published) }
+  }, [aligned, kept, dirty, save, kind, work.source, editing, id])
 
   const exportPo = useCallback(
     (language: Language) => writePo(aligned.ok ? aligned.value[language] : {}, language),
