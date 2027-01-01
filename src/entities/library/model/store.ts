@@ -13,6 +13,7 @@ import { isFolderId, readCollection, type CollectionId } from './collection'
 import { LIBRARY_STEPS } from './steps'
 import {
   playlistName,
+  isOwnPlaylist,
   isPieceIdText,
   LIBRARY_SORTS,
   SORT_DIRECTIONS,
@@ -204,8 +205,8 @@ function sanitize(persisted: unknown): LibraryState {
   const kept: ShelfRecord[] = []
   const once = <R extends ShelfRecord>(record: R | null): record is R =>
     record !== null &&
-    kept.length < MOST_PLAYLISTS &&
     !kept.some((each) => each.id === record.id) &&
+    (!isOwnPlaylist(record) || kept.filter(isOwnPlaylist).length < MOST_PLAYLISTS) &&
     kept.push(record) > 0
   const collections = (Array.isArray(saved.collections) ? saved.collections : [])
     .map((value) => collectionOf(value, songs))

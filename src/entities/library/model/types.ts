@@ -15,6 +15,8 @@ export interface Placement {
 
 export type ShelfRecord = SongCollection | Placement
 
+export const isOwnPlaylist = (record: ShelfRecord): record is SongCollection => 'name' in record
+
 export interface SongPlace {
   readonly playlist: CollectionId | null
   readonly index: number

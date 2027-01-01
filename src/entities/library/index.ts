@@ -1,5 +1,6 @@
 export {
   DEFAULT_PLAYLIST_LOOK,
+  isOwnPlaylist,
   PLAYLIST_NAME_MAX,
   playlistName,
   LIBRARY_SORTS,

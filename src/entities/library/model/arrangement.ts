@@ -4,7 +4,13 @@ import type { CatalogSongCollection } from './catalog'
 import type { CollectionId } from './collection'
 import type { LibraryState } from './store'
 import { reachablePlaylists } from './tree'
-import type { ArchiveEntry, ShelfRecord, SongPlace, TrashedSong } from './types'
+import {
+  isOwnPlaylist,
+  type ArchiveEntry,
+  type ShelfRecord,
+  type SongPlace,
+  type TrashedSong,
+} from './types'
 
 export interface LibraryCatalog {
   readonly collections: readonly CatalogSongCollection[]
@@ -59,7 +65,7 @@ export function arrangeLibrary(state: ShelfState, catalog: LibraryCatalog): Libr
       (id) => (collectionOf.has(id) || kept.has(id)) && !placed.has(id) && Boolean(placed.add(id)),
     )
   const shelve = (record: ShelfRecord): Shelving[] => {
-    if ('name' in record)
+    if (isOwnPlaylist(record))
       return [
         {
           id: record.id,
@@ -128,8 +134,8 @@ export function savedLayout(layout: LibraryLayout, catalog: LibraryCatalog): She
     fromCatalog.has(id) ? { id, parent, items } : { id, kind: 'songs', name, look, parent, items }
   const records = layout.playlists.map(recordOf)
   return {
-    collections: records.flatMap((record) => ('name' in record ? [record] : [])),
-    placements: records.flatMap((record) => ('name' in record ? [] : [record])),
+    collections: records.filter(isOwnPlaylist),
+    placements: records.filter((record) => !isOwnPlaylist(record)),
     playlistOrder: layout.playlists.map((playlist) => playlist.id),
     home: layout.home,
     trash: layout.trash,
