@@ -1,4 +1,4 @@
-import { isRecord, isText, isCount, listOf } from '@/shared/lib'
+import { isRecord, isText, isCount, listOf, recordOf } from '@/shared/lib'
 import {
   FLOW_FIELDS,
   type FieldChanges,
@@ -53,7 +53,6 @@ const canonical = (value: unknown): string =>
 
 const same = (a: unknown, b: unknown): boolean => canonical(a) === canonical(b)
 
-const bodyOf = (value: unknown): Body => (isRecord(value) ? value : {})
 const barsOf = (text: unknown): readonly string[] =>
   typeof text === 'string' ? text.split(BAR) : []
 const linesOf = (lines: unknown): readonly string[] =>
@@ -137,7 +136,7 @@ function stavesBetween(
 ): StavesChanges | undefined {
   const at: Record<number, StaffChanges> = {}
   now.forEach((staff, index) => {
-    const changes = staffBetween(bodyOf(was[index]), bodyOf(staff), every)
+    const changes = staffBetween(recordOf(was[index]), recordOf(staff), every)
     if (changes) at[index] = changes
   })
   const resized = every || was.length !== now.length
@@ -147,7 +146,7 @@ function stavesBetween(
 
 const stavesWith = (was: readonly unknown[], changes: StavesChanges | undefined): Body[] =>
   Array.from({ length: changes?.length ?? was.length }, (_, index) =>
-    staffWith(bodyOf(was[index]), changes?.at?.[index]),
+    staffWith(recordOf(was[index]), changes?.at?.[index]),
   )
 
 function handsBetween(was: Body, now: Body, every: boolean): HandsChanges | undefined {
@@ -189,9 +188,13 @@ function flowBetween(was: Body, now: Body, every: boolean): FlowChanges | undefi
       ? undefined
       : stavesBetween(listOf(was.staves), listOf(now.staves), every)
   const hands =
-    now.hands === undefined ? undefined : handsBetween(bodyOf(was.hands), bodyOf(now.hands), every)
+    now.hands === undefined
+      ? undefined
+      : handsBetween(recordOf(was.hands), recordOf(now.hands), every)
   const ossia =
-    now.ossia === undefined ? undefined : handsBetween(bodyOf(was.ossia), bodyOf(now.ossia), every)
+    now.ossia === undefined
+      ? undefined
+      : handsBetween(recordOf(was.ossia), recordOf(now.ossia), every)
   const changes = {
     ...(whole.set ? { set: whole.set } : {}),
     ...(cleared.length === 0 ? {} : { cleared }),
@@ -211,8 +214,8 @@ function flowWith(was: Body, changes: FlowChanges | undefined): Body {
   const barred: Record<string, unknown> = {
     ...(held('lines') ? { lines: textWith(linesOf(was.lines), changes.lines) } : {}),
     ...(held('staves') ? { staves: stavesWith(listOf(was.staves), changes.staves) } : {}),
-    ...(held('hands') ? { hands: handsWith(bodyOf(was.hands), changes.hands) } : {}),
-    ...(held('ossia') ? { ossia: handsWith(bodyOf(was.ossia), changes.ossia) } : {}),
+    ...(held('hands') ? { hands: handsWith(recordOf(was.hands), changes.hands) } : {}),
+    ...(held('ossia') ? { ossia: handsWith(recordOf(was.ossia), changes.ossia) } : {}),
   }
   const flow: Record<string, unknown> = {}
   for (const field of FLOW_FIELDS) {
@@ -238,13 +241,13 @@ function flowsOf(music: Body): readonly FlowBody[] {
         ? { players: players.filter((each): each is string => typeof each === 'string') }
         : {}),
     }
-    return [{ cast, music: bodyOf(flow.music) }]
+    return [{ cast, music: recordOf(flow.music) }]
   })
 }
 
 export function changesBetween(source: unknown, music: unknown, every = false): MusicChanges {
-  const was = bodyOf(source)
-  const now = bodyOf(music)
+  const was = recordOf(source)
+  const now = recordOf(music)
   const wasFlows = flowsOf(was)
   const nowFlows = flowsOf(now)
   const casts = nowFlows.map(({ cast }) => cast)
@@ -268,7 +271,7 @@ export function changesBetween(source: unknown, music: unknown, every = false): 
 }
 
 export function changesApplied(source: unknown, changes: MusicChanges): Record<string, unknown> {
-  const was = bodyOf(source)
+  const was = recordOf(source)
   const wasFlows = flowsOf(was)
   const casts = changes.movements ?? wasFlows.map(({ cast }) => cast)
   return {
@@ -350,13 +353,13 @@ const handPrints = (hands: Body): HandPrints => ({
 
 export function barPrints(music: unknown): MusicPrints {
   return Object.fromEntries(
-    flowsOf(bodyOf(music)).map(({ cast, music: flow }): [FlowId, FlowPrints] => [
+    flowsOf(recordOf(music)).map(({ cast, music: flow }): [FlowId, FlowPrints] => [
       cast.id,
       {
         lines: printsOf(linesOf(flow.lines)),
-        staves: listOf(flow.staves).map((staff) => printsOf(barsOf(bodyOf(staff).notes))),
-        hands: handPrints(bodyOf(flow.hands)),
-        ossia: handPrints(bodyOf(flow.ossia)),
+        staves: listOf(flow.staves).map((staff) => printsOf(barsOf(recordOf(staff).notes))),
+        hands: handPrints(recordOf(flow.hands)),
+        ossia: handPrints(recordOf(flow.ossia)),
       },
     ]),
   )
@@ -631,7 +634,7 @@ function flowChangesOf(value: unknown): FlowChanges | null {
 function movementsOf(value: unknown): readonly FlowCast[] | null | undefined {
   if (value === undefined) return undefined
   if (!Array.isArray(value)) return null
-  const casts = flowsOf({ flows: value.map((cast: unknown) => ({ ...bodyOf(cast), music: {} })) })
+  const casts = flowsOf({ flows: value.map((cast: unknown) => ({ ...recordOf(cast), music: {} })) })
   return casts.length === value.length ? casts.map(({ cast }) => cast) : null
 }
 

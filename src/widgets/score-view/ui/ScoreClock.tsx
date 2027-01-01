@@ -1,9 +1,10 @@
+import { clockTime } from '@/shared/lib'
 import { useTranslation } from 'react-i18next'
 import { usePieces } from '@/entities/piece'
 import { selectPlayback, useSettings } from '@/entities/settings'
 import type { Performance } from '@piano/music/arrangement'
 import { secondsAt } from '@/shared/lib/schedule'
-import { clockTime, useEditorState, useScoreEditorContext } from '@/features/edit-score'
+import { useEditorState, useScoreEditorContext } from '@/features/edit-score'
 import { useHeardPlayhead } from '../model/use-heard-playhead'
 
 const SECOND = 1000

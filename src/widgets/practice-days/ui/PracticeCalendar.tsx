@@ -5,7 +5,6 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import {
   dateOfDay,
   lastWeek,
-  localDay,
   monthOf,
   selectDays,
   selectHistory,
@@ -14,7 +13,7 @@ import {
 } from '@/entities/progress'
 import { Button } from '@piano/ui'
 import { formatLocale, cn, useLocale } from '@piano/ui/lib'
-import { weekdayMark } from '@/shared/lib'
+import { weekdayMark, localDay } from '@/shared/lib'
 import { historyDayId } from '../model/history-day-id'
 import { useToday } from '../model/use-today'
 

@@ -1,6 +1,6 @@
+import { contentKey, type ContentKind } from './content-kind'
 import type { NetResult } from '../network'
 import type { ContentCache, ContentItem } from './cache'
-import type { ContentKind } from './content-kind'
 
 export interface ContentRemote {
   versions(): Promise<NetResult<readonly Omit<ContentItem, 'body'>[]>>
@@ -8,8 +8,6 @@ export interface ContentRemote {
 }
 
 const BATCH = 50
-const keyOf = (kind: ContentKind, id: string) => `${kind} ${id}`
-
 export async function fetchContentUpdates({
   remote,
   cache,
@@ -21,18 +19,18 @@ export async function fetchContentUpdates({
 }): Promise<NetResult<number>> {
   const published = await remote.versions()
   if (!published.ok) return published
-  const kept = new Map((await cache.all()).map((item) => [keyOf(item.kind, item.id), item]))
-  const listed = new Map(published.value.map((item) => [keyOf(item.kind, item.id), item]))
+  const kept = new Map((await cache.all()).map((item) => [contentKey(item.kind, item.id), item]))
+  const listed = new Map(published.value.map((item) => [contentKey(item.kind, item.id), item]))
 
   const stale = [...kept.values()].filter((item) => {
-    const now = listed.get(keyOf(item.kind, item.id))
+    const now = listed.get(contentKey(item.kind, item.id))
     return !now || now.version === bundled(item.kind, item.id)
   })
   if (stale.length > 0) await cache.remove(stale.map((item) => [item.kind, item.id] as const))
 
   const wanted = published.value.filter(
     ({ kind, id, version }) =>
-      version !== bundled(kind, id) && version !== kept.get(keyOf(kind, id))?.version,
+      version !== bundled(kind, id) && version !== kept.get(contentKey(kind, id))?.version,
   )
   let brought = 0
   for (const kind of new Set(wanted.map((item) => item.kind))) {

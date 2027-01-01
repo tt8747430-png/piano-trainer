@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { renderHook } from 'vitest-browser-react'
-import { createProgressStore, localDay, ProgressStoreProvider } from '@/entities/progress'
-import { createMemoryStorage } from '@/shared/lib'
+import { createProgressStore, ProgressStoreProvider } from '@/entities/progress'
+import { createMemoryStorage, localDay } from '@/shared/lib'
 import { usePracticeClock } from './record-time'
 
 afterEach(() => vi.restoreAllMocks())

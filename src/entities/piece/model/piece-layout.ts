@@ -7,29 +7,6 @@ import {
   type Moves,
   type StaffId,
   type VoiceStems,
-} from '@piano/music/notation'
-import { PX_PER_MM, type PageFormat } from '@piano/ui/lib'
-import { isRecord } from '@/shared/lib'
-import { list } from '@/shared/lib/schema'
-import { movesSchema, savedMoves } from './offset-schema'
-import {
-  CHORD_PRINT,
-  DIMINISHEDS,
-  HALF_DIMINISHEDS,
-  CHORD_ROOTS,
-  MAJOR_SEVENTHS,
-  MINORS,
-  NOTE_VOICES,
-  type ChordPrint,
-  type NoteVoice,
-  TEMPO_LOOKS,
-  type TempoLook,
-  NOTE_SPACINGS,
-  SYSTEM_ROOMS,
-  CAPO_PLACES,
-  type CapoPlace,
-} from '@piano/music'
-import {
   ACCIDENTAL_RULES,
   BEAM_GROUPINGS,
   BEAM_RESTS,
@@ -78,6 +55,27 @@ import {
   BARS_PER_SYSTEM,
   type BarsPerSystem,
 } from '@piano/music/notation'
+import { PX_PER_MM, type PageFormat } from '@piano/ui/lib'
+import { isRecord, hundredths } from '@/shared/lib'
+import { list } from '@/shared/lib/schema'
+import { movesSchema, savedMoves } from './offset-schema'
+import {
+  CHORD_PRINT,
+  DIMINISHEDS,
+  HALF_DIMINISHEDS,
+  CHORD_ROOTS,
+  MAJOR_SEVENTHS,
+  MINORS,
+  NOTE_VOICES,
+  type ChordPrint,
+  type NoteVoice,
+  TEMPO_LOOKS,
+  type TempoLook,
+  NOTE_SPACINGS,
+  SYSTEM_ROOMS,
+  CAPO_PLACES,
+  type CapoPlace,
+} from '@piano/music'
 import { textStylesSchema } from './text-styles-schema'
 import { layoutPagesSchema } from './layout-pages-schema'
 
@@ -430,7 +428,7 @@ const standardOf = (kind: LayoutKind): FullLayout =>
 function inRange(value: unknown, range: Range): number | undefined {
   if (typeof value !== 'number' || !Number.isFinite(value)) return undefined
   const stepped = Math.round(value / range.step) * range.step
-  return Math.round(Math.min(range.max, Math.max(range.min, stepped)) * 100) / 100
+  return hundredths(Math.min(range.max, Math.max(range.min, stepped)))
 }
 
 const oneOf = <T extends string | number>(choices: readonly T[], value: unknown): T | undefined =>

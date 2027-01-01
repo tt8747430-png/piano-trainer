@@ -395,7 +395,7 @@ export const UPRIGHT_LOOKS: Readonly<Record<UprightLine, UprightLook>> = {
   'upright-dashed-arrow': { side: 'left', stroke: 'dashed', ends: 'arrow' },
 }
 
-export const EXPRESSION_GROUP_IDS = [
+const EXPRESSION_GROUP_IDS = [
   'character',
   'tempo',
   'keyboard',

@@ -1,24 +1,23 @@
+import {
+  tempoChangeTick,
+  type Key,
+  type MidBarline,
+  type TempoChange,
+  type TempoFlag,
+  type TempoFlags,
+  type TempoUnit,
+  type TempoWord,
+  type Tick,
+} from '@piano/music'
 import { barAt, barKey, barsOf, keyText, type Draft, type DraftBar } from '@/entities/piece'
 import { noteRows } from './chord-note'
 import { notesOf } from './notes'
-import type {
-  Key,
-  MidBarline,
-  TempoChange,
-  TempoFlag,
-  TempoFlags,
-  TempoUnit,
-  TempoWord,
-  Tick,
-} from '@piano/music'
 
 const withoutKeyChange = ({ keyChange: _was, ...bar }: DraftBar): DraftBar => bar
 
 const withoutTempoChanges = ({ tempoChanges: _was, ...bar }: DraftBar): DraftBar => bar
 
 const withoutMidBarlines = ({ midBarlines: _was, ...bar }: DraftBar): DraftBar => bar
-
-const atOf = (change: TempoChange): Tick => change.at ?? 0
 
 function withBar(draft: Draft, change: (bar: DraftBar, index: number) => DraftBar): Draft {
   let at = 0
@@ -89,7 +88,7 @@ export interface TempoAsked {
 
 export function tempoChangeAt(draft: Draft, tick: Tick): TempoChange | undefined {
   const { start, bar } = barAt(draft, tick)
-  return bar.tempoChanges?.find((change) => atOf(change) === tick - start)
+  return bar.tempoChanges?.find((change) => tempoChangeTick(change) === tick - start)
 }
 
 function withTempoAt(
@@ -102,10 +101,12 @@ function withTempoAt(
   if (tick <= 0) return draft
   return withBar(draft, (bar, here) => {
     if (here !== index) return bar
-    const was = bar.tempoChanges?.find((each) => atOf(each) === at)
+    const was = bar.tempoChanges?.find((each) => tempoChangeTick(each) === at)
     const next = change(was, at)
-    const kept = (bar.tempoChanges ?? []).filter((each) => atOf(each) !== at)
-    const tempoChanges = (next ? [...kept, next] : kept).toSorted((a, b) => atOf(a) - atOf(b))
+    const kept = (bar.tempoChanges ?? []).filter((each) => tempoChangeTick(each) !== at)
+    const tempoChanges = (next ? [...kept, next] : kept).toSorted(
+      (a, b) => tempoChangeTick(a) - tempoChangeTick(b),
+    )
     return tempoChanges.length > 0 ? { ...bar, tempoChanges } : withoutTempoChanges(bar)
   })
 }

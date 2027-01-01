@@ -1,7 +1,7 @@
 import { MusicPicker } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
-import { useScaleKindName, useScaleNameAfterRoot } from '@/shared/i18n'
-import { noteFromParam, noteParam, SCALE_FAMILIES, scaleKindsIn } from '@piano/music'
+import { useScaleNameAfterRoot, useScaleGroups } from '@/shared/i18n'
+import { noteFromParam, noteParam } from '@piano/music'
 import { Picker } from '@piano/ui'
 import type { ScaleView } from '../model/scale-view'
 
@@ -23,7 +23,7 @@ export function ScaleChoice({
 }) {
   const { t } = useTranslation(['practice', 'music'])
   const nameScaleAfterRoot = useScaleNameAfterRoot()
-  const nameScale = useScaleKindName()
+  const scaleGroups = useScaleGroups()
   const size = fitting(nameScaleAfterRoot(scale.kind))
   return (
     <h2 aria-label={name} className="flex min-w-0 flex-wrap items-stretch gap-2">
@@ -40,13 +40,7 @@ export function ScaleChoice({
         look="title"
         label={t('practice:scales.label')}
         value={scale.kind}
-        groups={SCALE_FAMILIES.map((family) => ({
-          label: t(`music:scaleFamily.${family}`),
-          options: scaleKindsIn(family).map((kind) => ({
-            value: kind,
-            label: nameScale(kind),
-          })),
-        }))}
+        groups={scaleGroups}
         face={nameScaleAfterRoot(scale.kind)}
         onChange={(kind) => onChange({ kind })}
         className={size}

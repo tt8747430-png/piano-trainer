@@ -42,11 +42,15 @@ export {
 export { keptText, nameWithin } from './kept-text'
 export { lastPart } from './last-part'
 export { sameValue } from './same-value'
+export { hundredths } from './hundredths'
+export { clockTime, localDay, twoDigits } from './clock-time'
 export {
   isCount,
   isMidiValue,
+  countOf,
   isPercent,
   isRecord,
+  recordOf,
   isText,
   listOf,
   savedObject,

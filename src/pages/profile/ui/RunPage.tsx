@@ -3,7 +3,6 @@ import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  localDay,
   selectHistory,
   selectRun,
   selectTrainerRecord,
@@ -12,7 +11,7 @@ import {
   type QuizRun,
 } from '@/entities/progress'
 import { askMistakes, mistakesOf, runPlaceOf, useRunName } from '@/features/trainer'
-import { clockSaid } from '@/shared/lib'
+import { clockSaid, localDay } from '@/shared/lib'
 import { useLocale } from '@piano/ui/lib'
 import { ScreenHeader, Button, StatusMessage, PlayButton } from '@piano/ui'
 import { useToday } from '@/widgets/practice-days'

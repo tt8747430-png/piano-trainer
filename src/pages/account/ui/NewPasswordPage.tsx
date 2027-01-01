@@ -1,9 +1,10 @@
+import { NewPasswordField } from './NewPasswordField'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOnline } from '@/shared/lib'
 import { isLongEnough, useAccount } from '@/shared/lib/account'
-import { Field, Button } from '@piano/ui'
+import { Button } from '@piano/ui'
 import { useAuthSubmit } from '../model/use-auth-submit'
 import { AccountScreen, OfflineLine, ProblemLine } from './AccountScreen'
 
@@ -42,15 +43,7 @@ export function NewPasswordPage() {
         <>
           <OfflineLine online={online} />
           <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-4">
-            <Field
-              label={t('password')}
-              info={t('signUp.passwordInfo')}
-              type="password"
-              autoComplete="new-password"
-              value={password}
-              onChange={setPassword}
-              error={checked && !isLongEnough(password) ? t('invalid.password') : undefined}
-            />
+            <NewPasswordField value={password} onChange={setPassword} checked={checked} />
             <ProblemLine problem={problem} />
             <Button type="submit" disabled={!online} waiting={busy} size="large">
               {t('newPassword.submit')}

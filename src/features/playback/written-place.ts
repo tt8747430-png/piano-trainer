@@ -22,7 +22,7 @@ export function writtenTicks(
   }
 }
 
-const groupAt = ({ beatGroups }: Performance, tick: Tick): number =>
+export const beatGroupAtTick = ({ beatGroups }: Performance, tick: Tick): number =>
   Math.max(
     0,
     beatGroups.findLastIndex((group) => group.tick <= tick),
@@ -33,7 +33,7 @@ export function writtenPlace(written: Performance, played: Performance): Written
     played,
     written.bars.map((bar) => bar.startTick),
   )
-  const printed = played.beatGroups.map((group) => groupAt(written, tick(group.tick)))
+  const printed = played.beatGroups.map((group) => beatGroupAtTick(written, tick(group.tick)))
   return {
     tick,
     beatGroup: (index) => printed[index] ?? 0,

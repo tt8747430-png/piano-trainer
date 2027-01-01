@@ -89,20 +89,20 @@ const lineEndsAt = (span: ScoreSpan) => (endStaffOf(span) === 'above' ? 'bottom'
 
 const begins = (event: ScoreEvent, span: ScoreSpan): boolean =>
   span.kind !== 'tie' || span.grace !== undefined
-    ? opens(event, span.from)
+    ? spanOpens(event, span.from)
     : event.kind === 'notes' &&
       event.notes.some(
         (n) => n.midi === span.pitch && event.tick - (n.into ?? 0) === span.from && !n.tie,
       )
 
-const opens = (event: ScoreEvent, at: Tick): boolean =>
+export const spanOpens = (event: ScoreEvent, at: Tick): boolean =>
   event.tick === at && (event.kind === 'rest' || event.notes.some((n) => !n.into))
 
 const closes = (event: ScoreEvent, span: ScoreSpan): boolean => {
   if (event.kind === 'rest') return event.tick === span.to
   if (span.kind === 'tie')
     return event.tick === span.to && event.notes.some((n) => n.midi === span.pitch && !n.into)
-  if (span.kind === 'hairpin') return opens(event, span.to)
+  if (span.kind === 'hairpin') return spanOpens(event, span.to)
   return event.notes.some((n) => event.tick - (n.into ?? 0) === span.to && !n.tie)
 }
 

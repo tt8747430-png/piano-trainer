@@ -8,7 +8,7 @@ import { pitchClassOf } from './note'
 import { spellInKey } from './scale'
 import { lowestFirst } from './voicing-kind'
 
-export interface ChordHolding {
+interface ChordHolding {
   readonly root: SpelledNote
   readonly quality: ChordQuality
   readonly keys: readonly Midi[]

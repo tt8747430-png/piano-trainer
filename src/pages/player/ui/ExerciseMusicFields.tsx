@@ -1,7 +1,7 @@
 import { useLocale, useNoteSpelling } from '@piano/ui/lib'
 import { MusicPicker } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
-import { localText, useScaleKindName } from '@/shared/i18n'
+import { localText, useScaleGroups } from '@/shared/i18n'
 import { HANON_NUMBERS } from '@/shared/lib/exercise'
 import {
   ARPEGGIO_QUALITIES,
@@ -9,7 +9,7 @@ import {
   type ExerciseChoice,
   type Exercise,
 } from '@/entities/exercise'
-import { chordFamily, SCALE_FAMILIES, scaleKindsIn, spellScale } from '@piano/music'
+import { chordFamily, spellScale } from '@piano/music'
 import { Picker, Choice } from '@piano/ui'
 import type { ExerciseChange } from '../model/exercise-search'
 import { useQualityOption } from './use-quality-option'
@@ -30,10 +30,10 @@ export function ExerciseMusicFields({
 }) {
   const { t } = useTranslation(['player', 'music'])
   const spell = useNoteSpelling()
-  const nameScale = useScaleKindName()
   const optionOf = useQualityOption()
   const locale = useLocale()
   const { fields, numbers } = exercise
+  const scaleGroups = useScaleGroups(fields.kind)
   const asksKey = fields.root === 'key'
   return (
     <>
@@ -66,12 +66,7 @@ export function ExerciseMusicFields({
           <Picker
             label={t('player:exercise.scale')}
             value={choice.kind}
-            groups={SCALE_FAMILIES.map((family) => ({
-              label: t(`music:scaleFamily.${family}`),
-              options: scaleKindsIn(family)
-                .filter((kind) => fields.kind?.includes(kind))
-                .map((kind) => ({ value: kind, label: nameScale(kind) })),
-            })).filter((group) => group.options.length > 0)}
+            groups={scaleGroups}
             onChange={(kind) => onChange({ kind })}
           />
         ) : null}

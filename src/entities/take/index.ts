@@ -28,7 +28,7 @@ export {
 export { selectRoomLeft, selectTake, selectTakesOf } from './model/selectors'
 export { TakesStoreProvider, useTakes, useTakesStoreApi } from './model/context'
 export { takeSoundsFrom } from './model/sounds'
-export { keepBars, takeBarCount, takeBarStart, takeWrittenBar, writtenBars } from './model/bars'
+export { keepBars, takeBarCount, takeBarStart, takeWrittenBar } from './model/bars'
 export {
   quantise,
   quantisePedal,
@@ -39,5 +39,6 @@ export {
 } from './model/quantise'
 export { handsOf, type HandSplit } from './model/hands'
 export { midiFile, takeFileTitle } from './model/midi-file'
+export { takeOf } from './model/take-of'
 export { feedbackOf, onBeatMs } from './model/feedback'
 export { TAKES_STEPS } from './model/steps'

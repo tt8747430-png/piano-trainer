@@ -1,5 +1,6 @@
+import { localDay } from '@/shared/lib'
 import { expect, it } from 'vitest'
-import { localDay } from '@/entities/progress'
+
 import { keyParam } from '@piano/music'
 import { scaleOfDay, todaysPractice } from './todays-practice'
 

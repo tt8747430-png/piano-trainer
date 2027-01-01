@@ -1,5 +1,6 @@
+import { localDay } from '@/shared/lib'
 import type { PieceId } from '@/entities/piece'
-import { localDay, withDay, type ProgressStore } from '@/entities/progress'
+import { withDay, type ProgressStore } from '@/entities/progress'
 
 export function recordPractised(store: ProgressStore, pieceId: PieceId, now: Date): void {
   store.setState((state) =>

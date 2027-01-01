@@ -35,7 +35,7 @@ export interface CurveSpan<At = Tick> extends SpanCommon<At> {
   readonly endVoice?: NoteVoice
 }
 
-export interface NoteLineSpan<At = Tick> extends SpanCommon<At> {
+interface NoteLineSpan<At = Tick> extends SpanCommon<At> {
   readonly kind: 'noteLine'
   readonly look: NoteLineLook
   readonly endsOn?: Crossing
@@ -149,4 +149,10 @@ export function tiedPitches<Note extends Pitched>(
     )
     return start ? [{ start, end, midi: end.midi }] : []
   })
+}
+
+export function onOneStaff(span: Span): Span {
+  if (span.kind === 'hairpin') return span
+  const { endsOn: _staff, endVoice: _voice, ...own } = span
+  return own
 }

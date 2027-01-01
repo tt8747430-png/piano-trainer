@@ -1,3 +1,4 @@
+import { hundredths } from '../hundredths'
 import type { ScoreCredits } from './credits'
 import { syllableXml } from './lyric-text'
 import { bracketsOf } from './accidental-brackets'
@@ -108,6 +109,7 @@ import {
   type WrittenNote,
   ownLyricsPlace,
   type LyricsPlace,
+  spanOpens,
 } from '@piano/music/notation'
 import { harmonyXml, NO_CHORD_XML } from './harmony'
 import { jazzOf, jazzXml } from './jazz-lines'
@@ -565,9 +567,6 @@ interface Layered {
 
 const edgeKey = (voice: number, tick: Tick) => `${voice} ${tick}`
 
-const slurOpens = (event: ScoreEvent, at: Tick): boolean =>
-  event.tick === at && (event.kind === 'rest' || event.notes.some((n) => !n.into))
-
 const slurCloses = (event: ScoreEvent, at: Tick): boolean =>
   event.kind === 'rest'
     ? event.tick === at
@@ -577,7 +576,7 @@ const tieOpens = (event: ScoreEvent, { from, grace, pitch }: ScoreTie): boolean 
   event.kind === 'notes' &&
   (grace === undefined
     ? event.notes.some((n) => n.midi === pitch && !n.tie && event.tick - (n.into ?? 0) === from)
-    : slurOpens(event, from))
+    : spanOpens(event, from))
 
 const tieCloses = (event: ScoreEvent, { to, pitch }: ScoreTie): boolean =>
   event.kind === 'notes' &&
@@ -635,7 +634,7 @@ function spanEdges(score: Score, staves: readonly StaffId[]): Map<string, SpanEd
       continue
     }
     const start =
-      events.find(({ event }) => slurOpens(event, span.from)) ??
+      events.find(({ event }) => spanOpens(event, span.from)) ??
       events.find(({ event }) => event.tick >= span.from)
     const end =
       closing.find(({ event }) => slurCloses(event, span.to)) ??
@@ -1090,7 +1089,7 @@ class PartWriter {
       { placement: 'above' },
       tempoXml(said, unit, marksRange(change.tempo, change.to), change),
       change.at ? text('offset', change.at) : '',
-      tag('sound', { tempo: round((beats * TICKS_PER_BEAT) / this.divisions) }),
+      tag('sound', { tempo: hundredths((beats * TICKS_PER_BEAT) / this.divisions) }),
     )
   }
 
@@ -1116,7 +1115,7 @@ class PartWriter {
         tempoRange(tempo, tempoTo, unit, meter),
         tempoFlagsOf(this.options.tempoLook ?? 'mark'),
       ),
-      tag('sound', { tempo: round((tempo * TICKS_PER_BEAT) / this.divisions) }),
+      tag('sound', { tempo: hundredths((tempo * TICKS_PER_BEAT) / this.divisions) }),
     )
   }
 
@@ -1855,8 +1854,6 @@ class PartWriter {
     )
   }
 }
-
-const round = (value: number) => Math.round(value * 100) / 100
 
 const staffXml = (number: number | undefined) => (number === undefined ? '' : text('staff', number))
 

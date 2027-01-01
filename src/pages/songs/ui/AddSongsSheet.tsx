@@ -1,5 +1,4 @@
-import { Link } from '@tanstack/react-router'
-import { Music } from 'lucide-react'
+import { NoSongsYet } from './NoSongsYet'
 import { useDeferredValue, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PieceCover, placeIn, usePlaylistName, type LibraryLayout } from '@/entities/library'
@@ -84,23 +83,7 @@ function SongsToAdd({
     const playlist = page.layout.playlists.find((each) => each.id === heldBy(page.layout, id))
     return to === 'favourites' || !playlist ? undefined : nameOf(playlist)
   }
-  if (found.length === 0 && !page.view.filtering)
-    return (
-      <StatusMessage
-        icon={Music}
-        title={t('homeEmpty.title')}
-        description={t('homeEmpty.description')}
-        action={
-          <Button
-            tone="outline"
-            render={<Link to="/songs" search={{ view: 'explore' }} />}
-            size="large"
-          >
-            {t('homeEmpty.explore')}
-          </Button>
-        }
-      />
-    )
+  if (found.length === 0 && !page.view.filtering) return <NoSongsYet />
   return (
     <div ref={list} className="flex flex-col gap-3">
       <SearchBox value={query} onChange={setQuery} label={t('all.search')} />

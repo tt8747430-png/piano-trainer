@@ -18,10 +18,10 @@ import {
   KeepBars,
   TakeNameField,
 } from '@/widgets/score-panels'
-import { clockTime } from '@/features/edit-score'
+
 import { useTakeDownload } from '../model/use-take-download'
 import { useSongTitle } from '../model/use-song-title'
-import { monthDaySaid } from '@/shared/lib'
+import { monthDaySaid, clockTime } from '@/shared/lib'
 
 function TakeView({ take }: { take: Take }) {
   const { t } = useTranslation(['editor', 'music'])

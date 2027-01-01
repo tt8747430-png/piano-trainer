@@ -1,6 +1,6 @@
+import { contentKey, type ContentKind } from './content-kind'
 import type { Parsed } from '@/shared/lib/schema'
 import type { ContentItem } from './cache'
-import type { ContentKind } from './content-kind'
 
 export interface ContentRefusal {
   readonly kind: ContentKind
@@ -21,13 +21,11 @@ let byKind: ReadonlyMap<ContentKind, readonly string[]> = new Map()
 let refuse: (refusal: ContentRefusal) => void = () => undefined
 let refused = new Set<string>()
 
-const keyOf = (kind: ContentKind, id: string) => `${kind} ${id}`
-
 export function keepContent(
   items: readonly ContentItem[],
   onRefused: (refusal: ContentRefusal) => void = () => undefined,
 ): void {
-  bodies = new Map(items.map((item) => [keyOf(item.kind, item.id), item.body]))
+  bodies = new Map(items.map((item) => [contentKey(item.kind, item.id), item.body]))
   const ids = new Map<ContentKind, string[]>()
   for (const item of items) ids.set(item.kind, [...(ids.get(item.kind) ?? []), item.id])
   byKind = ids
@@ -45,7 +43,7 @@ export function keptContent(): KeptContent {
     revision,
     ids: (kind) => kinds.get(kind) ?? [],
     read: (kind, id, parse) => {
-      const key = keyOf(kind, id)
+      const key = contentKey(kind, id)
       if (!held.has(key)) return undefined
       const parsed = parse(held.get(key))
       if (parsed.ok) return parsed.value

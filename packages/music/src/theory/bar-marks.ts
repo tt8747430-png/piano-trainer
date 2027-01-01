@@ -72,6 +72,8 @@ export interface TempoChange extends TempoFlags {
   readonly word?: TempoWord
 }
 
+export const tempoChangeTick = (change: TempoChange): Tick => change.at ?? 0
+
 export const REHEARSAL_COUNTS = ['letters', 'numbers', 'bars'] as const
 export type RehearsalCount = (typeof REHEARSAL_COUNTS)[number]
 

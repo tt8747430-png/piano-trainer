@@ -1,4 +1,5 @@
-import { localDay, withDay, type ProgressStore } from '@/entities/progress'
+import { localDay } from '@/shared/lib'
+import { withDay, type ProgressStore } from '@/entities/progress'
 
 export function recordDay(store: ProgressStore, now: Date): void {
   const day = localDay(now)

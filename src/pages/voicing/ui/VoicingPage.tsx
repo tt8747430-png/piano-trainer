@@ -8,7 +8,7 @@ import { selectVoicing, useVoicings, type SavedVoicing } from '@/entities/voicin
 import { shapeMarks, useVoicingWords } from '@/features/manage-voicings'
 import { Piano } from '@/features/playback'
 import { cn, useNoteSpelling } from '@piano/ui/lib'
-import { useSetSearch } from '@/shared/lib'
+import { useSetSearch, clockTime } from '@/shared/lib'
 import {
   DRILL_WAYS,
   keysAround,
@@ -32,9 +32,6 @@ const SEGMENT: Readonly<Record<KeyState, string>> = {
   now: 'border-primary font-semibold text-foreground',
   todo: 'border-border text-muted-foreground',
 }
-
-const clock = (seconds: number) =>
-  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
 
 export function VoicingPage() {
   const { t } = useTranslation('common')
@@ -155,7 +152,7 @@ function Drill({
               figure: t('voicings.drill.tried', { count: drill.firstTry }),
               label: t('voicings.drill.firstTry'),
             },
-            { figure: clock(drill.seconds), label: t('voicings.drill.time') },
+            { figure: clockTime(drill.seconds * 1000), label: t('voicings.drill.time') },
           ]}
           actions={
             <>

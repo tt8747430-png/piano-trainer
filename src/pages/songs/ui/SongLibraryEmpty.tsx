@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { NoSongsYet } from './NoSongsYet'
 import { Heart, Music } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { NothingFound } from '@/widgets/collection'
@@ -52,20 +52,5 @@ export function SongLibraryEmpty({
         }
       />
     )
-  return (
-    <StatusMessage
-      icon={Music}
-      title={t('homeEmpty.title')}
-      description={t('homeEmpty.description')}
-      action={
-        <Button
-          tone="outline"
-          render={<Link to="/songs" search={{ view: 'explore' }} />}
-          size="large"
-        >
-          {t('homeEmpty.explore')}
-        </Button>
-      }
-    />
-  )
+  return <NoSongsYet />
 }

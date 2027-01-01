@@ -2,7 +2,7 @@ import { MusicPicker } from '@piano/ui/music'
 import { Ear, KeyboardMusic, Layers, ListChecks, type LucideIcon } from 'lucide-react'
 import { type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useQualityName, useScaleKindName } from '@/shared/i18n'
+import { useQualityName, useScaleKindName, useScaleGroups } from '@/shared/i18n'
 import {
   drillsOf,
   CUSTOM,
@@ -33,8 +33,6 @@ import {
   noteFromParam,
   noteParam,
   PIANO,
-  SCALE_FAMILIES,
-  scaleKindsIn,
   type Midi,
 } from '@piano/music'
 import { Picker, Row, Choice, Group, Toolbar, PlayButton } from '@piano/ui'
@@ -87,6 +85,7 @@ export function TrainerSetup({
 }) {
   const { t } = useTranslation(['quiz', 'music'])
   const nameScale = useScaleKindName()
+  const scaleGroups = useScaleGroups()
   const nameQuality = useQualityName()
   const store = useSettingsStoreApi()
   const { autoNext } = useSettings(selectTrainer)
@@ -240,13 +239,7 @@ export function TrainerSetup({
             label={t('quiz:choice.scales')}
             value={listOf('scales')}
             recommended={CUSTOM_OWN.scales}
-            groups={SCALE_FAMILIES.map((family) => ({
-              label: t(`music:scaleFamily.${family}`),
-              options: scaleKindsIn(family).map((kind) => ({
-                value: kind,
-                label: nameScale(kind),
-              })),
-            }))}
+            groups={scaleGroups}
             onChange={(chosen) => write('scales', chosen)}
           />
         ) : null}

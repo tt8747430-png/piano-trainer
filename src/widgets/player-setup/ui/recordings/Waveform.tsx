@@ -1,7 +1,8 @@
+import { clockTime } from '@/shared/lib'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { withSyncPoint } from '@/entities/recording'
-import { clockTime } from '@/features/edit-score'
+
 import type { RecordingWaveform } from '@/shared/api/audio'
 import { cn } from '@piano/ui/lib'
 import type { SyncPoint } from '@/shared/lib/schedule'

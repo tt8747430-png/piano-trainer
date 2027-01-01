@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import {
-  localDay,
   SILENCE_COUNTED_S,
   useProgressStoreApi,
   withBestTake,
@@ -10,7 +9,7 @@ import {
   type FirstId,
   type ProgressStore,
 } from '@/entities/progress'
-import { usePageLeaving } from '@/shared/lib'
+import { usePageLeaving, localDay } from '@/shared/lib'
 
 function recordPracticeTime(store: ProgressStore, seconds: number, now: Date): void {
   const state = store.getState()

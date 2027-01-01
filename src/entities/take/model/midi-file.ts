@@ -4,6 +4,8 @@ import {
   noteEvents,
   standardMidiFile,
   type TimedMidiEvent,
+  localDay,
+  twoDigits,
 } from '@/shared/lib'
 import { beatsPerBar, beatIsDotted, meterBeats, TICKS_PER_BEAT, timeSignature } from '@piano/music'
 import type { PedalKind } from '@/shared/lib/schedule'
@@ -72,11 +74,8 @@ export function midiFile(take: Take): Uint8Array<ArrayBuffer> {
   return standardMidiFile([{ events, end: tickAt(take.length) }])
 }
 
-const twoDigits = (n: number) => String(n).padStart(2, '0')
-
 export function takeFileTitle(title: string, made: number): string {
   const at = new Date(made)
-  const day = `${at.getFullYear()}-${twoDigits(at.getMonth() + 1)}-${twoDigits(at.getDate())}`
   const time = `${twoDigits(at.getHours())}.${twoDigits(at.getMinutes())}`
-  return midiFileTitle(`${title} ${day} ${time}`)
+  return midiFileTitle(`${title} ${localDay(at)} ${time}`)
 }

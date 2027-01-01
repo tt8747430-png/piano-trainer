@@ -1,4 +1,5 @@
-import { dateOfDay, localDay, weakestSkills, type ProgressState } from '@/entities/progress'
+import { localDay } from '@/shared/lib'
+import { dateOfDay, weakestSkills, type ProgressState } from '@/entities/progress'
 import { CIRCLE_OF_FIFTHS, type Key, type SkillId } from '@piano/music'
 import { PRACTICE_PAGES } from '@/shared/practice-pages'
 

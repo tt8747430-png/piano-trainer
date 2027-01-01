@@ -131,4 +131,9 @@ export { bothLanguages, inLocale, isLocalText, localText } from './local-text'
 export { useBarName } from './use-bar-name'
 export { useQualityName } from './use-quality-name'
 export { useVoicingName } from './use-voicing-name'
-export { useScaleKindName, useScaleName, useScaleNameAfterRoot } from './use-scale-name'
+export {
+  useScaleGroups,
+  useScaleKindName,
+  useScaleName,
+  useScaleNameAfterRoot,
+} from './use-scale-name'

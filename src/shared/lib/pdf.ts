@@ -1,3 +1,4 @@
+import { hundredths } from './hundredths'
 export interface PdfPage {
   readonly jpeg: Uint8Array
   readonly pixels: { readonly width: number; readonly height: number }
@@ -6,7 +7,7 @@ export interface PdfPage {
 
 const encoder = new TextEncoder()
 
-const number = (value: number) => String(Math.round(value * 100) / 100)
+const number = (value: number) => String(hundredths(value))
 
 export function writePdf(pages: readonly PdfPage[]): Uint8Array<ArrayBuffer> {
   const parts: Uint8Array[] = []

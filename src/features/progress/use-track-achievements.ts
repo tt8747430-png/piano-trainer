@@ -1,7 +1,7 @@
+import { localDay } from '@/shared/lib'
 import { useEffect, useRef } from 'react'
 import { useNotificationsStoreApi, withNotices } from '@/entities/notification'
 import {
-  localDay,
   noticesOf,
   useProgressStoreApi,
   withEarned,

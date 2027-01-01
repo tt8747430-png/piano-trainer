@@ -1,7 +1,7 @@
-import type { Hands } from '@piano/music'
+import { beatGroupAtTick } from './written-place'
+import type { Hands, Midi, Tick } from '@piano/music'
 import { noteStaff } from '@/entities/piece'
 import { isStruck, playedBy, type Performance } from '@piano/music/arrangement'
-import type { Midi, Tick } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import { audibleHands, type Audible } from '@/shared/lib/schedule'
 import type { BeatGroupRange } from './loop'
@@ -95,12 +95,6 @@ function expectedAt(performance: Performance, beatGroup: number, by: Practised):
 
 const bounds = (state: Pick<PracticeState, 'performance' | 'loop'>): BeatGroupRange =>
   state.loop ?? { first: 0, last: Math.max(0, state.performance.beatGroups.length - 1) }
-
-const beatGroupAtTick = ({ beatGroups }: Performance, tick: Tick): number =>
-  Math.max(
-    0,
-    beatGroups.findLastIndex((group) => group.tick <= tick),
-  )
 
 function barPlacedAt(performance: Performance, tick: Tick) {
   const index = Math.max(

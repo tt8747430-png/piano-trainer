@@ -1,11 +1,7 @@
+import { localDay } from '@/shared/lib'
 import type { ProgressState } from './types'
 
 export const DAYS_KEPT = 366
-
-const twoDigits = (n: number) => String(n).padStart(2, '0')
-
-export const localDay = (date: Date): string =>
-  `${date.getFullYear()}-${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())}`
 
 export function dateOfDay(day: string, count = 0): Date {
   const [year = 0, month = 1, date = 1] = day.split('-').map(Number)

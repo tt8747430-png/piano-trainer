@@ -1,3 +1,4 @@
+import { hundredths } from '../hundredths'
 import { type ScoreCredits, copyrightOf, creditOf, musicBy, oneLine, subtitleOf } from './credits'
 import { readFingeringXml } from './fingering-text'
 import { isItalicLyric, lyricJoins, lyricText } from './lyric-text'
@@ -1595,8 +1596,7 @@ function tempoOf(
   if (!tempo) return {}
   const beat: TempoUnit = beatIsDotted(meter) ? '4.' : '4'
   const unit = tempo.unit ?? '4'
-  const inBeats = (mark: number) =>
-    Math.round(((mark * unitQuarters(unit)) / unitQuarters(beat)) * 100) / 100
+  const inBeats = (mark: number) => hundredths((mark * unitQuarters(unit)) / unitQuarters(beat))
   return {
     tempo: inBeats(tempo.tempo),
     ...(tempo.to === undefined ? {} : { tempoTo: inBeats(tempo.to) }),

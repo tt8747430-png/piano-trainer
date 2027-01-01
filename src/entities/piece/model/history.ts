@@ -1,5 +1,5 @@
 import type { StoreApi } from 'zustand/vanilla'
-import { createSavedStore, isRecord, type SavingOptions } from '@/shared/lib'
+import { createSavedStore, isRecord, type SavingOptions, countOf } from '@/shared/lib'
 import { HISTORY_STEPS } from './steps'
 import type { PieceMusic } from './music'
 import { musicOfSaved } from './saved-music'
@@ -42,9 +42,6 @@ export const createHistoryStore = (saving: SavingOptions = {}): HistoryStore =>
     saving,
   )
 
-const count = (value: unknown): number =>
-  typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : 0
-
 function momentOf(saved: unknown): Moment | null {
   if (!isRecord(saved) || typeof saved.at !== 'number' || !Number.isFinite(saved.at)) return null
   const music = musicOfSaved(saved.music)
@@ -55,8 +52,8 @@ function momentOf(saved: unknown): Moment | null {
   return {
     at: saved.at,
     music,
-    added: count(saved.added),
-    removed: count(saved.removed),
+    added: countOf(saved.added),
+    removed: countOf(saved.removed),
     bars,
     ...(saved.created === true ? { created: true as const } : {}),
     ...(typeof saved.restored === 'number' ? { restored: saved.restored } : {}),

@@ -1,8 +1,8 @@
 import { useLocale } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
-import { dateOfDay, localDay, type PracticeRun } from '@/entities/progress'
+import { dateOfDay, type PracticeRun } from '@/entities/progress'
 import { useRunName } from '@/features/trainer'
-import { clockSaid, sentenceStart, weekdaySaid } from '@/shared/lib'
+import { clockSaid, sentenceStart, weekdaySaid, localDay } from '@/shared/lib'
 import type { RunLine } from '@/widgets/practice-days'
 import { useRunTitle } from './run-title'
 

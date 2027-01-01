@@ -1,3 +1,4 @@
+import { hundredths } from '@/shared/lib'
 import type { PlacedNote } from '@piano/music/arrangement'
 import type { ParseKeys, TFunction } from 'i18next'
 import {
@@ -147,7 +148,7 @@ const answered =
 
 const sung = (n: PlacedNote): boolean => (n.lyrics ?? []).some(Boolean)
 
-const inSpaces = (value: number) => String(Math.round(value * 100) / 100)
+const inSpaces = (value: number) => String(hundredths(value))
 
 function markProperties(state: EditorState, t: TFunction<'editor'>): readonly Property[] {
   const { draft, mark } = state

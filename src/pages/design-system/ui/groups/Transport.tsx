@@ -18,8 +18,41 @@ const BAND: {
   popped: ComponentProps<typeof SongPlayerBar>['popped']
 } = { playing: false, speed: 1, click: false, loop: false, keys: false, popped: null }
 
+interface Transporting {
+  readonly playing: boolean
+  readonly metronome: boolean
+  readonly loop: boolean
+  readonly options: boolean
+}
+
+interface ShownTransport {
+  readonly now: Transporting
+  readonly set: (next: Transporting) => void
+}
+
+function OptionsButton({ now, set }: ShownTransport) {
+  const { t } = useTranslation('design')
+  return (
+    <Button
+      icon={Volume2}
+      label={t('words.settings')}
+      pressed={now.options}
+      onClick={() => set({ ...now, options: !now.options })}
+    />
+  )
+}
+
 export function Transport() {
   const { t } = useTranslation('design')
+  const playback = (now: Transporting, set: ShownTransport['set']) => ({
+    playing: now.playing,
+    playLabel: t('words.practise'),
+    loop: now.loop,
+    loopLabel: t('words.loop'),
+    onStart: () => set({ ...STOPPED, options: now.options }),
+    onPlay: () => set({ ...now, playing: !now.playing }),
+    onLoop: () => set({ ...now, loop: !now.loop }),
+  })
   return (
     <>
       <Specimen name="PlayerBar">
@@ -52,28 +85,13 @@ export function Transport() {
                     },
                   }}
                   transport={{
-                    playback: {
-                      playing: now.playing,
-                      playLabel: t('words.practise'),
-                      loop: now.loop,
-                      loopLabel: t('words.loop'),
-                      onStart: () => set({ ...STOPPED, options: now.options }),
-                      onPlay: () => set({ ...now, playing: !now.playing }),
-                      onLoop: () => set({ ...now, loop: !now.loop }),
-                    },
+                    playback: playback(now, set),
                     metronome: {
                       on: now.metronome,
                       label: t('words.metronome'),
                       onToggle: () => set({ ...now, metronome: !now.metronome }),
                     },
-                    options: (
-                      <Button
-                        icon={Volume2}
-                        label={t('words.settings')}
-                        pressed={now.options}
-                        onClick={() => set({ ...now, options: !now.options })}
-                      />
-                    ),
+                    options: <OptionsButton now={now} set={set} />,
                   }}
                 >
                   <span className="flex-1" />
@@ -91,23 +109,8 @@ export function Transport() {
               label={t('words.song')}
               form="phone"
               transport={{
-                playback: {
-                  playing: now.playing,
-                  playLabel: t('words.practise'),
-                  loop: now.loop,
-                  loopLabel: t('words.loop'),
-                  onStart: () => set({ ...STOPPED, options: now.options }),
-                  onPlay: () => set({ ...now, playing: !now.playing }),
-                  onLoop: () => set({ ...now, loop: !now.loop }),
-                },
-                options: (
-                  <Button
-                    icon={Volume2}
-                    label={t('words.settings')}
-                    pressed={now.options}
-                    onClick={() => set({ ...now, options: !now.options })}
-                  />
-                ),
+                playback: playback(now, set),
+                options: <OptionsButton now={now} set={set} />,
               }}
             >
               <Button label={t('words.actions')} icon={Menu} className="ms-auto" />

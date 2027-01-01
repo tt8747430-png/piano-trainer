@@ -1,7 +1,8 @@
+import { clockTime } from '@/shared/lib'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { UNSYNCED } from '@/entities/recording'
-import { clockTime } from '@/features/edit-score'
+
 import type { Recording, SyncPoint } from '@/shared/lib/schedule'
 import { PlayButton, Dialog, Button } from '@piano/ui'
 import { barToTap, tapped, type SyncTaps } from '../../model/sync-taps'

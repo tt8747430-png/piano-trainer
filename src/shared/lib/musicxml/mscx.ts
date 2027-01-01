@@ -1,10 +1,17 @@
+import { hundredths } from '../hundredths'
 import { isItalicLyric, lyricJoins, lyricText, syllabicOf } from './lyric-text'
-import { ELISION, fingeringText } from '@piano/music'
+import {
+  ELISION,
+  fingeringText,
+  parseChordSymbol,
+  QUALIFIER_TEXT,
+  qualitySuffix,
+  type JazzMark,
+} from '@piano/music'
 import { ACCIDENTAL_BRACKETS, bracketsWritten } from './accidental-brackets'
 import { readFingeringXml } from './fingering-text'
 import { numberedBar } from './bar-numbers'
 import { subtitleOf } from './credits'
-import { parseChordSymbol, QUALIFIER_TEXT, qualitySuffix, type JazzMark } from '@piano/music'
 import { jazzMscx, jazzXml, readJazz, readJazzMscx } from './jazz-lines'
 import { harmonyXml, readHarmony } from './harmony'
 import {
@@ -1489,7 +1496,7 @@ function voiceEvents(
                     )
                   : '',
               ].filter(Boolean),
-              tag('sound', { tempo: Math.round(perSecond * 60 * 100) / 100 }),
+              tag('sound', { tempo: hundredths(perSecond * 60) }),
             ),
           )
         break

@@ -9,6 +9,7 @@ import {
   type NoteVoice,
   type OtherVoice,
   type Span,
+  onOneStaff,
 } from '@piano/music'
 import {
   isSingleStaff,
@@ -59,11 +60,7 @@ const singTogether = (staff: DraftStaff): boolean => {
 }
 
 function unvoiced(span: Span): Span {
-  if (span.kind !== 'hairpin') {
-    const { voice: _was, endsOn: _staff, endVoice: _voice, ...own } = span
-    return own
-  }
-  const { voice: _was, ...own } = span
+  const { voice: _was, ...own } = onOneStaff(span)
   return own
 }
 

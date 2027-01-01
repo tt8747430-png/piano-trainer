@@ -1,3 +1,4 @@
+import { hundredths } from '@/shared/lib'
 import type { PlacedNote } from '@piano/music/arrangement'
 import { barNumber } from './bar-marks'
 import { draftPickup } from './bars'
@@ -35,7 +36,7 @@ type CaretPlace =
 
 type CaretSaid = CaretPlace & { readonly mode?: Exclude<EditMode, 'replace'> }
 
-const beatOf = (ticks: number) => String(Math.round((ticks / TICKS_PER_BEAT + 1) * 100) / 100)
+const beatOf = (ticks: number) => String(hundredths(ticks / TICKS_PER_BEAT + 1))
 
 const names = (notes: readonly PlacedNote[], nameOf: PitchNamer) =>
   notes.map((n) => nameOf(n.midi, n.spelled)).join(' ')

@@ -7,8 +7,8 @@ import {
   withNoticesBack,
   type Notice,
 } from '@/entities/notification'
-import { dateOfDay, isBadgeId, isMilestoneId, localDay } from '@/entities/progress'
-import { clockSaid, daySaid, useNow } from '@/shared/lib'
+import { dateOfDay, isBadgeId, isMilestoneId } from '@/entities/progress'
+import { clockSaid, daySaid, useNow, localDay } from '@/shared/lib'
 import { useLocale } from '@piano/ui/lib'
 import {
   ROW_ACTS,

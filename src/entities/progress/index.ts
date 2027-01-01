@@ -39,7 +39,6 @@ export {
   dateOfDay,
   lastWeek,
   type CalendarDay,
-  localDay,
   monthOf,
   RESTS_KEPT,
   streak,

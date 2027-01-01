@@ -1,10 +1,8 @@
-import { useLocale } from '@piano/ui/lib'
 import { useEffect } from 'react'
-import { usePlaylistName, useLibraryLayout } from '@/entities/library'
-import { entryTitles, useRepertoire, useSongsRepository } from '@/entities/piece'
+import { useLibraryLayout } from '@/entities/library'
 import { sameValue } from '@/shared/lib'
 import { useGroups } from '@/shared/lib/groups'
-import { playlistShareOf } from './playlist-share'
+import { usePlaylistShare } from './use-playlist-share'
 import type { GroupsData } from './use-groups-data'
 
 const SETTLE_MS = 1500
@@ -12,10 +10,7 @@ const SETTLE_MS = 1500
 export function useKeepSharesCurrent(data: GroupsData, onWritten: () => void): void {
   const port = useGroups()
   const layout = useLibraryLayout()
-  const repertoire = useRepertoire()
-  const songs = useSongsRepository()
-  const nameOf = usePlaylistName()
-  const locale = useLocale()
+  const shareOf = usePlaylistShare()
   useEffect(() => {
     if (data.kind !== 'ready') return
     const mine = data.shared.filter((share) => share.mine)
@@ -24,16 +19,7 @@ export function useKeepSharesCurrent(data: GroupsData, onWritten: () => void): v
       const writes = mine.flatMap((share) => {
         const playlist = layout.playlists.find((each) => each.id === share.playlistKey)
         if (!playlist) return []
-        const now = playlistShareOf(
-          playlist,
-          nameOf(playlist),
-          songs,
-          (id) => {
-            const entry = repertoire.entry(id)
-            return entry && entry.kind !== 'listing' ? entry : undefined
-          },
-          (piece) => entryTitles(piece, locale).primary,
-        )
+        const now = shareOf(playlist)
         const same =
           now.name === share.name &&
           now.picture === share.picture &&
@@ -44,5 +30,5 @@ export function useKeepSharesCurrent(data: GroupsData, onWritten: () => void): v
       if (writes.length > 0) void Promise.all(writes).then(onWritten)
     }, SETTLE_MS)
     return () => clearTimeout(timer)
-  }, [data, layout, repertoire, songs, nameOf, locale, port, onWritten])
+  }, [data, layout, shareOf, port, onWritten])
 }

@@ -1,3 +1,4 @@
+import { NewPasswordField } from './NewPasswordField'
 import { useUp } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -65,15 +66,7 @@ export function SignUpPage() {
           onChange={setEmail}
           error={checked && !isEmail(email) ? t('invalid.email') : undefined}
         />
-        <Field
-          label={t('password')}
-          info={t('signUp.passwordInfo')}
-          type="password"
-          autoComplete="new-password"
-          value={password}
-          onChange={setPassword}
-          error={checked && !isLongEnough(password) ? t('invalid.password') : undefined}
-        />
+        <NewPasswordField value={password} onChange={setPassword} checked={checked} />
         <ProblemLine problem={problem} />
         <Button type="submit" disabled={!online} waiting={busy} size="large">
           {t('signUp.submit')}

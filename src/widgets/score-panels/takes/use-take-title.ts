@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { useLocale } from '@piano/ui/lib'
 import type { Take } from '@/entities/take'
-import { clockTime } from '@/features/edit-score'
-import { momentSaid } from '@/shared/lib'
+
+import { momentSaid, clockTime } from '@/shared/lib'
 
 export function useTakeMade(take: Take): string {
   return momentSaid(take.made, useLocale())

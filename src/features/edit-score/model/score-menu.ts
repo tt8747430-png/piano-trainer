@@ -10,6 +10,18 @@ export type MenuEntry =
 
 export type MenuGroups = readonly (readonly MenuEntry[])[]
 
+export const BEAMINGS = [
+  'score/beam-join',
+  'score/beam-break',
+  'score/beam-start',
+  'score/beam-secondary',
+  'score/flag-featherAccel',
+  'score/flag-featherRit',
+  'score/flag-beamCentred',
+  'score/flag-beamletLeft',
+  'score/flag-beamletRight',
+] as const satisfies readonly CommandId[]
+
 const run = (...ids: readonly CommandId[]): readonly MenuEntry[] =>
   ids.map((command) => ({ command }))
 
@@ -99,20 +111,7 @@ export const CHOSEN_MENU: MenuGroups = [
         },
         {
           sub: 'scoreMenu.stemsBeams',
-          entries: run(
-            'score/stem-up',
-            'score/stem-down',
-            'score/beam-join',
-            'score/beam-break',
-            'score/beam-start',
-            'score/beam-secondary',
-            'score/flag-featherAccel',
-            'score/flag-featherRit',
-            'score/flag-beamCentred',
-            'score/flag-beamletLeft',
-            'score/flag-beamletRight',
-            'score/beam-auto',
-          ),
+          entries: run('score/stem-up', 'score/stem-down', ...BEAMINGS, 'score/beam-auto'),
         },
         NOTE_INPUT,
       ],

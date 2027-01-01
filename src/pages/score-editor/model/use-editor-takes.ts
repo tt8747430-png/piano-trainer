@@ -10,14 +10,13 @@ import {
 } from '@/entities/settings'
 import {
   feedbackOf,
-  takeBarCount,
-  writtenBars,
   quantise,
   quantisePedal,
   selectRoomLeft,
   useTakesStoreApi,
   type Take,
   type TakeId,
+  takeOf,
 } from '@/entities/take'
 import { deleteTake, saveTake } from '@/features/manage-items'
 import { recordTakeAccuracy } from '@/features/progress'
@@ -90,18 +89,9 @@ export function useEditorTakes(
     let saved: TakeId | null = null
     if (!nothingPlayed && !songGone) {
       const performance = arrangeDraft(store.getState().draft)
-      const take = {
-        pieceId,
-        made: Date.now(),
-        tempo: plan.tempo,
-        meter: plan.meter,
-        fromBar: plan.from + 1,
-        written: writtenBars(performance.bars, plan.from, takeBarCount(played)),
-        ...played,
-      }
+      const take = takeOf({ pieceId, played, plan, performance })
       saved = saveTake(takes, take)
-      const { percent } = feedbackOf(performance, { id: saved, ...take })
-      recordTakeAccuracy(progress, percent)
+      recordTakeAccuracy(progress, feedbackOf(performance, { id: saved, ...take }).percent)
     }
     if (ending === 'stopped')
       show(saved ? { kind: 'write', id: saved } : { kind: 'takes', nothingPlayed })

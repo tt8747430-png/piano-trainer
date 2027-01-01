@@ -18,3 +18,5 @@ export type ContentKind = (typeof CONTENT_KINDS)[number]
 
 export const isContentKind = (value: string): value is ContentKind =>
   CONTENT_KINDS.some((kind) => kind === value)
+
+export const contentKey = (kind: ContentKind, id: string): string => `${kind} ${id}`

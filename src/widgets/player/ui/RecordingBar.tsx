@@ -1,10 +1,11 @@
+import { clockTime } from '@/shared/lib'
 import { Button } from '@piano/ui'
 import { Metronome, Square } from 'lucide-react'
 import { useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectMidi, selectRecorder, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { useMidiDevices } from '@/features/playback'
-import { clockTime, setRecorderClick, type RecorderProgressSource } from '@/features/edit-score'
+import { setRecorderClick, type RecorderProgressSource } from '@/features/edit-score'
 
 function useDeviceName(): string {
   const { t } = useTranslation(['editor', 'common'])

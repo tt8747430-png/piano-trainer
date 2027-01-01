@@ -10,6 +10,7 @@ import {
   type Meter,
   type TempoChange,
   type Tick,
+  tempoChangeTick,
 } from '@piano/music'
 import { readBeats, ticksIn } from './beats'
 import {
@@ -120,12 +121,17 @@ function handMoved(text: string, starts: readonly Tick[]): Moved {
   return { text: bars.join('|'), marked }
 }
 
-const atOf = (change: TempoChange): Tick => change.at ?? 0
-
 function withTempos(marks: ChangeMarks, added: readonly TempoChange[]): ChangeMarks {
   const written = marks.tempoChanges ?? []
-  const fresh = added.filter((change) => !written.some((each) => atOf(each) === atOf(change)))
-  return { ...marks, tempoChanges: [...written, ...fresh].toSorted((a, b) => atOf(a) - atOf(b)) }
+  const fresh = added.filter(
+    (change) => !written.some((each) => tempoChangeTick(each) === tempoChangeTick(change)),
+  )
+  return {
+    ...marks,
+    tempoChanges: [...written, ...fresh].toSorted(
+      (a, b) => tempoChangeTick(a) - tempoChangeTick(b),
+    ),
+  }
 }
 
 const opensBar = (token: string): boolean =>
@@ -219,7 +225,11 @@ export function tempoOntoBars(body: Body): Body {
     const force = bars[bar]
     const into = each.tick - (starts[bar] ?? 0)
     const placed = changes.get(bar) ?? []
-    if (each.tempo === undefined || !force || placed.some((change) => atOf(change) === into))
+    if (
+      each.tempo === undefined ||
+      !force ||
+      placed.some((change) => tempoChangeTick(change) === into)
+    )
       continue
     const unit = isTempoUnit(tempoUnit) ? tempoUnit : beatUnit(force.meter)
     const mark = Math.round(tempoMark(each.tempo, unit, force.meter))

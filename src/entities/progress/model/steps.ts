@@ -1,7 +1,7 @@
 import { playedKey } from './run-key'
 import { renameSong } from '@/entities/piece/@x/progress'
 import { renameHref, renameStepId } from '@/entities/views/@x/progress'
-import { isRecord, unchangedSave } from '@/shared/lib'
+import { isRecord, unchangedSave, countOf } from '@/shared/lib'
 
 const EXERCISE_TEMPO = /^[a-z][a-z0-9-]*(:[0-9]+)?$/
 const KEY_NAME = /^[A-G](#|b)?m?$/
@@ -34,11 +34,8 @@ const withSongPlays = (saved: unknown, change: (play: Record<string, unknown>) =
       }
     : saved
 
-const placeOf = (value: unknown): number =>
-  typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : 0
-
 const barsReached = ({ at, played }: Record<string, unknown>): number =>
-  Math.max(placeOf(at), ...(Array.isArray(played) ? played.map(placeOf) : [])) + 1
+  Math.max(countOf(at), ...(Array.isArray(played) ? played.map(countOf) : [])) + 1
 
 const LONG_AGO = new Date(0).toISOString()
 

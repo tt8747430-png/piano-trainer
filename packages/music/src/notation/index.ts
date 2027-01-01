@@ -293,4 +293,5 @@ export {
 } from './page-templates'
 export { OUTSIDE_FRAME, type PageHeads } from './running-heads'
 export { ownLyricsPlace } from './lyrics-place'
+export { spanOpens } from './span-plan'
 export { sungLines, sungLinesOf } from './sung-lines'

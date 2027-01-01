@@ -1,7 +1,7 @@
 import { MusicSign } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { hasFinePointer } from '@/shared/lib'
-import { headOf, shownValue, useEditorState, VALUE_WORDS } from '@/features/edit-score'
+import { headOf, shownValue, useEditorState, VALUE_WORDS, BEAMINGS } from '@/features/edit-score'
 import { beatIsDotted, NOTEHEADS } from '@piano/music'
 import { NOTE_VALUES, TUPLET_COUNTS, type NoteValue } from '@piano/music/notation'
 import { faceOf, type PaletteCommand } from './faces/command-faces'
@@ -126,15 +126,7 @@ export function PitchKeys() {
           'score/stem-down',
           ...OCTAVE_LINES,
           'score/beam-auto',
-          'score/beam-join',
-          'score/beam-break',
-          'score/beam-start',
-          'score/beam-secondary',
-          'score/flag-featherAccel',
-          'score/flag-featherRit',
-          'score/flag-beamCentred',
-          'score/flag-beamletLeft',
-          'score/flag-beamletRight',
+          ...BEAMINGS,
           'score/regroup',
           'score/retrograde',
           'score/invert',

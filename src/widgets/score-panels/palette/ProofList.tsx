@@ -1,3 +1,4 @@
+import { hundredths } from '@/shared/lib'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -23,7 +24,7 @@ function ProofPlace({ issue }: { issue: ProofIssue }) {
   const { bar, beat } = barBeatOf(draft, issue.at)
   if (issue.by === undefined) return t('comments.where', { bar, beat })
   const sign = issue.by > 0 ? '+' : '−'
-  const beats = Math.round((Math.abs(issue.by) / TICKS_PER_BEAT) * 100) / 100
+  const beats = hundredths(Math.abs(issue.by) / TICKS_PER_BEAT)
   return (
     <>
       {t('proof.bar', { bar })} · {sign}
