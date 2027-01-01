@@ -30,7 +30,8 @@ export function useNewPlaylist() {
       optional: true,
       save: (name) => {
         const id = making?.create({ name: name || suggestion, look, parent })
-        if (id) onMade(id)
+        if (!id) return t('playlist.full')
+        onMade(id)
         return null
       },
     })

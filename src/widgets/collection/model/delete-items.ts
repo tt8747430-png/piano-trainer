@@ -4,7 +4,7 @@ import { useProgressStoreApi, type ProgressStore } from '@/entities/progress'
 import { lessonStepId } from '@/entities/step'
 import { resetSteps, restoreSteps } from '@/features/progress'
 
-export interface Deleted {
+interface Deleted {
   readonly lessons: number
   readonly courses: number
   readonly undo: () => void

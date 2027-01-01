@@ -1,10 +1,9 @@
 import { useLocale } from '@piano/ui/lib'
-import { Archive, FolderInput, RotateCcw } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { placeIn, useCollections, useLibraryLayout, usePermissions } from '@/entities/library'
 import { entryTitles, type Entry } from '@/entities/piece'
-import type { MenuAction } from '@piano/ui'
+import { ROW_ACTS, type MenuAction } from '@piano/ui'
 import { MoveSheet } from './MoveSheet'
 import { useLibraryActs } from './use-library-acts'
 
@@ -31,9 +30,8 @@ export function useSongActions(entry: Entry): {
   const actions: MenuAction[] = archived
     ? [
         {
-          key: 'restore',
+          ...ROW_ACTS.restore,
           label: t('library.restore'),
-          icon: RotateCcw,
           onSelect: () => acts.restore([entry.id]),
         },
       ]
@@ -41,17 +39,15 @@ export function useSongActions(entry: Entry): {
         ...(movable
           ? [
               {
-                key: 'move',
+                ...ROW_ACTS.move,
                 label: t('library.addToPlaylist'),
-                icon: FolderInput,
                 onSelect: () => setMoving(true),
               },
             ]
           : []),
         {
-          key: 'archive',
+          ...ROW_ACTS.archive,
           label: t('library.archive'),
-          icon: Archive,
           group: 'away',
           onSelect: () => acts.archive([entry.id]),
         },

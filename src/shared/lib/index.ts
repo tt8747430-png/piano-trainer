@@ -41,6 +41,7 @@ export {
   unguarded,
 } from './safe-storage'
 export { keptText, nameWithin } from './kept-text'
+export { omit } from './omit'
 export { personalRecords } from './personal-records'
 export { lastPart } from './last-part'
 export { createInTurn, type InTurn } from './in-turn'

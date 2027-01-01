@@ -15,7 +15,7 @@ import { columnWidths, type TableColumns } from './table-columns'
 
 type PracticeSort = PracticeLibraryView['sort']
 
-export interface PracticeSorting {
+interface PracticeSorting {
   readonly sort: PracticeSort
   readonly onSort: (sort: PracticeSort) => void
 }

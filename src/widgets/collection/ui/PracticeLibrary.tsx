@@ -206,7 +206,7 @@ export function PracticeLibrary({
         kind={kind}
         moving={moving}
         places={arranged.places}
-        current={arranged.items.find((item) => item.id === moving?.id)?.group ?? ''}
+        items={arranged.items}
         onClose={() => setMoving(null)}
       />
     </>

@@ -1,4 +1,4 @@
-import { nameWithin } from '@/shared/lib'
+import { mergeVisibleOrder, nameWithin, omit } from '@/shared/lib'
 import {
   collectionHolding,
   itemsMoved,
@@ -52,8 +52,6 @@ export const shelfOf = (
 export const arrangedName = nameWithin(ARRANGED_NAME_MAX)
 
 const without = <T>(list: readonly T[], value: T): T[] => list.filter((each) => each !== value)
-const omit = <V>(record: Readonly<Record<string, V>>, keys: readonly string[]): Record<string, V> =>
-  Object.fromEntries(Object.entries(record).filter(([each]) => !keys.includes(each)))
 
 const arranged = (shelf: PracticeShelf, change: (arrangement: Arrangement) => Arrangement) => ({
   ...shelf,
@@ -213,7 +211,7 @@ export const orderItems = (
     ? {
         ...shelf,
         collections: shelf.collections.map((each) =>
-          each.id === place ? { ...each, items: [...new Set(order)] } : each,
+          each.id === place ? { ...each, items: mergeVisibleOrder(each.items, order) } : each,
         ),
       }
     : arranged(shelf, (arrangement) => ({
@@ -266,7 +264,6 @@ export interface CatalogItem {
 
 export type ArrangedItem<T extends CatalogItem> = T & {
   readonly home: string
-  readonly keptName: string
   readonly renamed: boolean
   readonly hidden: boolean
   readonly hiddenPlace: ArrangedPlace | null
@@ -287,7 +284,6 @@ export function arrangedItems<T extends CatalogItem>(
       ...item,
       group,
       home: item.group,
-      keptName: item.name,
       name: name ?? item.name,
       renamed: name !== undefined,
       hidden: arrangement.hiddenItems.includes(item.id),

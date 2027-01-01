@@ -186,6 +186,7 @@
     "archivedCount": "Archived ({{count}})",
     "list": "Playlists",
     "new": "New playlist",
+    "full": "Your playlists are full: delete one first.",
     "edit": "Edit playlist",
     "name": "Name",
     "baseName": "New playlist",

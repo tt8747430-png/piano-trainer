@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { NetFailure } from '@/shared/api/network'
 import { Button, StatusMessage } from '@piano/ui'
 
-export interface LoadFailedWords {
+interface LoadFailedWords {
   readonly title: string
   readonly line: string
   readonly offlineLine: string

@@ -26,7 +26,7 @@ export interface ShownFavourite {
   readonly onToggle: () => void
 }
 
-export interface ShownFavourites<T> extends Favourites<T> {
+interface ShownFavourites<T> extends Favourites<T> {
   readonly list: readonly T[]
   readonly of: (id: T) => ShownFavourite
 }

@@ -1,4 +1,4 @@
-import { freshNumber } from '@/shared/lib'
+import { freshNumber, omit } from '@/shared/lib'
 import { defaultPattern } from '@/entities/pattern'
 import {
   defaultBand,
@@ -30,9 +30,6 @@ const withSong = (store: PiecesStore, id: string, change: (song: PersonalSong) =
     songs: state.songs.map((song) => (song.id === id ? change(song) : song)),
   }))
 
-const without = <T>(record: Readonly<Record<string, T>>, id: string): Record<string, T> =>
-  Object.fromEntries(Object.entries(record).filter(([each]) => each !== id))
-
 export function editTrack(store: PiecesStore, id: string | undefined, track: ChordTrack): void {
   if (id === undefined) {
     withTracks(store, ({ inHand }) => ({ inHand: { ...inHand, ...track } }))
@@ -40,7 +37,7 @@ export function editTrack(store: PiecesStore, id: string | undefined, track: Cho
   }
   const song = store.getState().songs.find((each) => each.id === id)
   withTracks(store, ({ drafts }) => ({
-    drafts: song && sameTrack(track, song) ? without(drafts, id) : { ...drafts, [id]: track },
+    drafts: song && sameTrack(track, song) ? omit(drafts, [id]) : { ...drafts, [id]: track },
   }))
 }
 
@@ -70,12 +67,12 @@ export function saveDraft(store: PiecesStore, id: string): void {
   const draft = store.getState().chordTracks.drafts[id]
   if (!draft) return
   withSong(store, id, (song) => ({ ...song, ...draft }))
-  withTracks(store, ({ drafts }) => ({ drafts: without(drafts, id) }))
+  withTracks(store, ({ drafts }) => ({ drafts: omit(drafts, [id]) }))
 }
 
 export function discardDraft(store: PiecesStore, id: string): ChordTrack | null {
   const kept = store.getState().chordTracks.drafts[id] ?? null
-  withTracks(store, ({ drafts }) => ({ drafts: without(drafts, id) }))
+  withTracks(store, ({ drafts }) => ({ drafts: omit(drafts, [id]) }))
   return kept
 }
 
@@ -160,8 +157,8 @@ export function deleteTrack(store: PiecesStore, id: string): (() => void) | null
     songs: state.songs.filter((song) => song.id !== id),
     chordTracks: {
       ...tracks,
-      drafts: without(tracks.drafts, id),
-      links: without(tracks.links, id),
+      drafts: omit(tracks.drafts, [id]),
+      links: omit(tracks.links, [id]),
       recent: tracks.recent.filter((each) => each !== id),
     },
   })

@@ -26,11 +26,12 @@ export interface MovingItem {
 interface ArrangedLibraryView {
   readonly places: readonly ArrangedPlace[]
   readonly groups: readonly LibraryGroup[]
-  readonly items: readonly LibraryItem[]
+  readonly items: readonly PlacedItem[]
 }
 
 export interface PlacedItem extends LibraryItem {
   readonly home: string
+  readonly place: string
   readonly renamed: boolean
   readonly hiddenPlace: ArrangedPlace | null
 }
@@ -52,10 +53,7 @@ export function useLibraryArrangement({
   const places = arrangedPlaces(groups, shelf)
   const rows = arrangedItems(items, places, shelf).map((item): PlacedItem => {
     const hidden = item.hiddenPlace !== null || (item.hide ? item.hide.hidden : item.hidden)
-    return {
-      ...item,
-      group: hidden || item.home === HIDDEN ? HIDDEN : item.group,
-    }
+    return { ...item, place: item.group, group: hidden ? HIDDEN : item.group }
   })
   return {
     places,
@@ -83,7 +81,7 @@ export function useArrangedLibrary({
   const arranged = useLibraryArrangement({ kind, items, groups })
   const folders = new Set<string>(usePracticeShelf(kind).collections.map(({ id }) => id))
   const change = (apply: (shelf: PracticeShelf) => PracticeShelf) => shelve(store, kind, apply)
-  const rows = arranged.items.map((item): LibraryItem => {
+  const rows = arranged.items.map((item): PlacedItem => {
     const setHidden = (hidden: boolean) => {
       if (item.hide) item.hide.toggle()
       else change((each) => setItemHidden(each, item.id, hidden))
@@ -108,7 +106,7 @@ export function useArrangedLibrary({
           group: 'arrange',
           onSelect: () => naming.renameItem(item),
         },
-        ...(item.home === PERSONAL || item.home === HIDDEN
+        ...(item.home === PERSONAL
           ? []
           : [
               {

@@ -22,6 +22,8 @@ export function clearAnnotations(
     return { annotations: kept.length > 0 ? { ...others, [pieceId]: kept } : others }
   })
   return () => {
-    for (const mark of cleared) setAnnotation(store, pieceId, mark)
+    const since = store.getState().annotations[pieceId] ?? []
+    for (const mark of cleared)
+      if (!since.some((each) => samePlace(each, mark))) setAnnotation(store, pieceId, mark)
   }
 }

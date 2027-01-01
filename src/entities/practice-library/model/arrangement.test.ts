@@ -94,6 +94,15 @@ describe('a practice library’s folders and places', () => {
     ])
   })
 
+  it('keeps what a folder hides, in its place, when the rest is ordered', () => {
+    const filled = holdItems(mornings, 'folder-1', ['hanon-1', 'hanon-2', 'c-major'])
+    expect(orderItems(filled, 'folder-1', ['c-major', 'hanon-1']).collections[0]?.items).toEqual([
+      'c-major',
+      'hanon-2',
+      'hanon-1',
+    ])
+  })
+
   it('renames a folder in its collection and a catalog place in the arrangement', () => {
     const renamed = renamePlace(renameFolder(mornings, 'folder-1', 'Evenings'), 'scales', 'Runs')
     expect(renamed.collections[0]?.name).toBe('Evenings')

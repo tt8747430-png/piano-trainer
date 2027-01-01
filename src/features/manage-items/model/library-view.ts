@@ -142,11 +142,22 @@ export function libraryShown(
           ? used(item)
           : item.group === place
   const scoped = items.filter(inPlace)
-  const keeps = (item: LibraryItem) =>
-    (view.stage === 'any' || item.stage === view.stage) &&
-    (view.mode === 'any' || (item.modes ?? []).includes(view.mode)) &&
-    (view.texture === 'any' || item.texture === view.texture) &&
-    (view.feel === 'any' || item.feel === view.feel)
+  const fits = {
+    stage: (item: LibraryItem, stage = view.stage) => stage === 'any' || item.stage === stage,
+    mode: (item: LibraryItem, mode = view.mode) =>
+      mode === 'any' || (item.modes ?? []).includes(mode),
+    texture: (item: LibraryItem, texture = view.texture) =>
+      texture === 'any' || item.texture === texture,
+    feel: (item: LibraryItem, feel = view.feel) => feel === 'any' || item.feel === feel,
+  }
+  const keptBesides = (filter: keyof typeof LIBRARY_FILTERS_OFF | null) =>
+    scoped.filter(
+      (item) =>
+        (filter === 'stage' || fits.stage(item)) &&
+        (filter === 'mode' || fits.mode(item)) &&
+        (filter === 'texture' || fits.texture(item)) &&
+        (filter === 'feel' || fits.feel(item)),
+    )
   const order = new Map(places.map((id, at) => [id, at]))
   const groupAt = (item: LibraryItem) => order.get(item.group) ?? places.length
   const sorted = (list: readonly LibraryItem[]): LibraryItem[] => {
@@ -161,7 +172,7 @@ export function libraryShown(
   }
   const byRecent = (list: readonly LibraryItem[]) =>
     list.toSorted((a, b) => recent.indexOf(a.id) - recent.indexOf(b.id))
-  const keepable = scoped.filter(keeps)
+  const keepable = keptBesides(null)
   const kept = keepable.filter(
     queryMatcher(
       keepable,
@@ -224,13 +235,18 @@ export function libraryShown(
   const stages = [...new Set(scoped.flatMap((item) => (item.stage ? [item.stage] : [])))].toSorted(
     (a, b) => stageRank(a) - stageRank(b),
   )
-  const stageCounts = Object.fromEntries(
-    stages.map((stage) => [stage, scoped.filter((item) => item.stage === stage).length]),
-  )
-  const modeCounts = {
-    major: scoped.filter((item) => item.modes?.includes('major')).length,
-    minor: scoped.filter((item) => item.modes?.includes('minor')).length,
+  const counted = {
+    stage: keptBesides('stage'),
+    mode: keptBesides('mode'),
+    texture: keptBesides('texture'),
+    feel: keptBesides('feel'),
   }
+  const withStage = (stage: Stage) => counted.stage.filter((item) => fits.stage(item, stage)).length
+  const withMode = (mode: KeyMode) => counted.mode.filter((item) => fits.mode(item, mode)).length
+  const withTexture = (texture: PatternTexture) =>
+    counted.texture.filter((item) => fits.texture(item, texture)).length
+  const withFeel = (feel: PatternFeel) =>
+    counted.feel.filter((item) => fits.feel(item, feel)).length
   return {
     place,
     items: shown,
@@ -239,17 +255,17 @@ export function libraryShown(
     filtering,
     scope: scoped.length,
     stages,
-    stageCounts,
-    modeCounts,
+    stageCounts: Object.fromEntries(stages.map((stage) => [stage, withStage(stage)])),
+    modeCounts: { major: withMode('major'), minor: withMode('minor') },
     textureCounts: {
-      block: scoped.filter((item) => item.texture === 'block').length,
-      broken: scoped.filter((item) => item.texture === 'broken').length,
-      mixed: scoped.filter((item) => item.texture === 'mixed').length,
+      block: withTexture('block'),
+      broken: withTexture('broken'),
+      mixed: withTexture('mixed'),
     },
     feelCounts: {
-      straight: scoped.filter((item) => item.feel === 'straight').length,
-      swing: scoped.filter((item) => item.feel === 'swing').length,
-      syncopated: scoped.filter((item) => item.feel === 'syncopated').length,
+      straight: withFeel('straight'),
+      swing: withFeel('swing'),
+      syncopated: withFeel('syncopated'),
     },
   }
 }

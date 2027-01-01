@@ -14,8 +14,11 @@ export function keepTakeBars(
   }))
   return () => {
     if (!whole) return
+    const { name: _before, ...played } = whole
     store.setState((state) => ({
-      takes: state.takes.map((take) => (take.id === id ? whole : take)),
+      takes: state.takes.map((take) =>
+        take.id === id ? { ...played, ...(take.name ? { name: take.name } : {}) } : take,
+      ),
     }))
   }
 }

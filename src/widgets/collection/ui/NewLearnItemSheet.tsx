@@ -11,6 +11,7 @@ import {
   courseShelves,
   courseTemplates,
   ITEM_NAME_MAX,
+  MOST_PERSONAL_ITEMS,
   useCourseMaking,
   useCoursesRepository,
   useEditableCourses,
@@ -78,6 +79,7 @@ export function NewLearnItemSheet({
       ...(look.paint === was.look.paint ? { look: next.look } : {}),
     })
   }
+  const lessonsFull = shownKind === 'lesson' || courses.length < MOST_PERSONAL_ITEMS
   const close = () => {
     onClose()
     setDraft(NEW_DRAFT)
@@ -115,7 +117,7 @@ export function NewLearnItemSheet({
         label: t('personal.create'),
         onSubmit: create,
         reason: name.trim() === '' ? t('common:notYet.name') : undefined,
-        error: failed ? t('common:item.nameFailed', { max: ITEM_NAME_MAX }) : null,
+        error: failed ? t(lessonsFull ? 'personal.lessonsFull' : 'personal.coursesFull') : null,
       }}
     >
       <Field

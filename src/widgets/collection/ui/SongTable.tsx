@@ -9,7 +9,7 @@ import { useSongStanding } from './use-song-status'
 
 const FACTS = { progress: false } as const
 
-export interface TableSelect {
+interface TableSelect {
   readonly chosen: (id: Entry['id']) => boolean
   readonly choose: (ids: readonly Entry['id'][], on: boolean) => void
 }

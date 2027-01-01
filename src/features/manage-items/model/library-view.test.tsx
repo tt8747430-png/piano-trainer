@@ -66,3 +66,9 @@ it('keeps an empty folder of the learner’s own in its place, except in a narro
   expect(sections({})).toEqual(['mine', 'genres'])
   expect(sections({ q: 'funk' })).toEqual(['genres'])
 })
+
+it('counts a choice among what the other filters keep', () => {
+  const narrowed = libraryShown(ITEMS, { ...VIEW, texture: 'block' }, OPTIONS)
+  expect(narrowed.feelCounts).toEqual({ straight: 1, swing: 1, syncopated: 1 })
+  expect(narrowed.textureCounts).toEqual({ block: 3, broken: 1, mixed: 0 })
+})

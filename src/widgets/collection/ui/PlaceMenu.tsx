@@ -1,4 +1,3 @@
-import { Eye, EyeOff, Trash2, TextCursorInput } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useCollectionEditing } from '@/entities/library'
 import {
@@ -9,7 +8,7 @@ import {
   type PracticeShelf,
 } from '@/entities/practice-library'
 import { useNamePlaces, type LibraryKind } from '@/features/manage-items'
-import { ActionMenu, sayUndo } from '@piano/ui'
+import { ActionMenu, ROW_ACTS, sayUndo } from '@piano/ui'
 
 export function PlaceMenu({
   kind,
@@ -35,31 +34,26 @@ export function PlaceMenu({
       label={t('library.edit.placeMenu', { name: place.name })}
       actions={[
         {
-          key: 'rename',
+          ...ROW_ACTS.rename,
           label: t('library.edit.rename'),
-          icon: TextCursorInput,
           onSelect: () => naming.renamePlace(place),
         },
         place.hidden
           ? {
-              key: 'show',
+              ...ROW_ACTS.show,
               label: t('library.edit.show'),
-              icon: Eye,
               onSelect: () => change((each) => setPlaceHidden(each, place.id, false)),
             }
           : {
-              key: 'hide',
+              ...ROW_ACTS.hide,
               label: t('library.edit.hide'),
-              icon: EyeOff,
               onSelect: () => change((each) => setPlaceHidden(each, place.id, true)),
             },
         ...(editing
           ? [
               {
-                key: 'delete',
+                ...ROW_ACTS.delete,
                 label: t('library.edit.deleteFolder'),
-                icon: Trash2,
-                destructive: true,
                 onSelect: remove,
               },
             ]

@@ -74,6 +74,7 @@ export { patternItemId, useAccompanimentLibrary } from './model/use-accompanimen
 export {
   useArrangedLibrary,
   useLibraryArrangement,
+  type PlacedItem,
   useMoveItem,
   type MovingItem,
 } from './model/use-arranged-library'

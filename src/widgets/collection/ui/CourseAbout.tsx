@@ -3,7 +3,7 @@ import { unbroken, SLOT_HOOK } from '@piano/ui/lib'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ProgressBar } from '@piano/ui'
-import { type Progress } from '@/features/progress'
+import { isComplete, type Progress } from '@/features/progress'
 
 export function CourseAbout({
   title,
@@ -31,7 +31,7 @@ export function CourseAbout({
 
 export function CourseStanding({ progress, action }: { progress: Progress; action: ReactNode }) {
   const { t } = useTranslation('learn')
-  const complete = progress.total > 0 && progress.done >= progress.total
+  const complete = isComplete(progress)
   return (
     <>
       {complete ? (

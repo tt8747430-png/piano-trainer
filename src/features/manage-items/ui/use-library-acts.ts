@@ -97,14 +97,15 @@ export function useLibraryActs() {
       )
     },
     trash: (ids: readonly PieceId[]) => {
-      const trashed = trashSongs(store, catalog(), ids)
+      const { trashed, undo, changes } = trashSongs(store, catalog(), ids)
       const [only] = trashed
       if (!only) return
       sayUndo(
         trashed.length === 1
           ? t('library.trashed', { title: titleOf(only) })
           : t('library.trashedMany', { count: trashed.length }),
-        () => restoreTrashed(store, catalog(), trashed),
+        undo,
+        changes,
       )
     },
     deletePlaylists: (playlists: readonly ShelvedPlaylist[], ids: readonly PieceId[] = []) => {
@@ -131,8 +132,8 @@ export function useLibraryActs() {
       sayRestored(ids.map(titleOf))
     },
     restore: (ids: readonly PieceId[], playlists: readonly NamedPlaylist[] = []) => {
-      restoreSongs(store, catalog(), ids)
       for (const playlist of playlists) restorePlaylist(store, catalog(), playlist.id)
+      restoreSongs(store, catalog(), ids)
       sayRestored([...ids.map(titleOf), ...playlists.map(playlistName)])
     },
     orderPlaylists: (order: readonly CollectionId[]) => orderPlaylists(store, catalog(), order),
@@ -149,8 +150,10 @@ export function useLibraryActs() {
     favourite: (ids: readonly PieceId[], on: boolean) => {
       const favourites = songFavourites(store)
       const changed = favourites.set(ids, on)
-      sayUndo(t(on ? 'library.favourited' : 'library.unfavourited', { count: ids.length }), () =>
-        favourites.set(changed, !on),
+      if (changed.length === 0) return
+      sayUndo(
+        t(on ? 'library.favourited' : 'library.unfavourited', { count: changed.length }),
+        () => favourites.set(changed, !on),
       )
     },
   }

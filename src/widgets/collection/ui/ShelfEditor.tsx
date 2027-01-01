@@ -99,7 +99,10 @@ export function ShelfEditor({
   const { t } = useTranslation(['learn', 'editor'])
   const locale = useLocale()
   const draft = useCourseOrderDraft()
-  const [making, setMaking] = useState<string | null>(null)
+  const [making, setMaking] = useState<{ open: boolean; shelf?: string; nth: number }>({
+    open: false,
+    nth: 0,
+  })
   const { load } = draft
   return (
     <>
@@ -122,17 +125,17 @@ export function ShelfEditor({
               initial={draft.value ?? load.value}
               locale={locale}
               onChange={draft.save}
-              onNew={setMaking}
+              onNew={(shelf) => setMaking(({ nth }) => ({ open: true, shelf, nth: nth + 1 }))}
               AboutEditor={AboutEditor}
             />
           </Fragment>
         )}
       </div>
       <NewCourseSheet
-        key={making ?? 'shut'}
-        open={making !== null}
-        shelf={making ?? undefined}
-        onOpenChange={(open) => (open ? undefined : setMaking(null))}
+        key={making.nth}
+        open={making.open}
+        shelf={making.shelf}
+        onOpenChange={(open) => setMaking((was) => ({ ...was, open }))}
       />
     </>
   )

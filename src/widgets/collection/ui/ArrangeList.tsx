@@ -20,9 +20,14 @@ import {
   type ArrangedPlace,
   type PracticeShelf,
 } from '@/entities/practice-library'
-import { type LibraryItem, libraryFoldId, type LibraryKind } from '@/features/manage-items'
+import {
+  type LibraryItem,
+  libraryFoldId,
+  type LibraryKind,
+  type PlacedItem,
+} from '@/features/manage-items'
 import { elementIn, REDUCED_MOTION, useDragSensors, useMediaQuery, unbroken } from '@piano/ui/lib'
-import { DROP_ANIMATION, useStaysPut } from '@/shared/lib'
+import { DROP_ANIMATION, mergeVisibleOrder, useStaysPut } from '@/shared/lib'
 import { ButtonPlaceContext, Group, placeIn, useDragWords } from '@piano/ui'
 import {
   arrangeDrop,
@@ -71,7 +76,7 @@ export function ArrangeList({
 }: {
   kind: LibraryKind
   places: readonly ArrangedPlace[]
-  items: readonly LibraryItem[]
+  items: readonly PlacedItem[]
   table?: { levels: boolean; columns: TableColumns } | undefined
 }) {
   const { t } = useTranslation('practice')
@@ -84,6 +89,11 @@ export function ArrangeList({
   const itemsOf = (place: string) =>
     items.filter(({ group, hiddenPlace }) => group === place || hiddenPlace?.id === place)
   const rowsOf = (place: string) => itemsOf(place).map((item) => item.id)
+  const wholeOrder = (place: string, order: readonly string[]) =>
+    mergeVisibleOrder(
+      items.filter((item) => item.place === place).map((item) => item.id),
+      order,
+    )
   const letGo = (id: unknown) => {
     const dropped = readArrangeId(id)
     const place =
@@ -177,7 +187,8 @@ export function ArrangeList({
             rowsOf,
           )
           if (drop?.kind === 'places') change((each) => orderPlaces(each, drop.order))
-          else if (drop?.kind === 'rows') change((each) => orderItems(each, drop.place, drop.order))
+          else if (drop?.kind === 'rows')
+            change((each) => orderItems(each, drop.place, wholeOrder(drop.place, drop.order)))
         }}
       >
         <SortableContext
