@@ -24,7 +24,7 @@ const draftOf = (sections: Draft['sections']): Draft => ({
 })
 
 const headed = (draft: Draft) =>
-  oneSystem(draft).flatMap((system) => system.labels.map((label) => label.section))
+  oneSystem(draft, undefined).flatMap((system) => system.labels.map((label) => label.section))
 
 describe('section headings on the score', () => {
   it('names a section that only changes the meter under the heading before it', () => {
@@ -48,11 +48,12 @@ describe('a bar split at a repeat between two lines', () => {
   ])
 
   it('prints no time signature of its own on either line', () => {
-    const systems = systemsOf(draft)
+    const systems = systemsOf(draft, undefined)
     const times = systems.flatMap((system) =>
-      notate({ ...systemMusic(draft, system), continued: system.start > 0 }).measures.map(
-        ({ time }) => `${time.count}/${time.unit}`,
-      ),
+      notate({
+        ...systemMusic(draft, undefined, system),
+        continued: system.start > 0,
+      }).measures.map(({ time }) => `${time.count}/${time.unit}`),
     )
     expect(times).toEqual(['3/4', '3/4', '3/4', '3/4', '3/4'])
     expect(systems.map((system) => timeBeforeSystem(draft, system))).toEqual([
@@ -69,9 +70,9 @@ describe('the tempo on the score', () => {
       ...draftOf([{ mark: { kind: 'verse' }, systems: [[bar('3/4')]] }]),
       tempoText: 'Allegro scherzando',
     }
-    expect(oneSystem(draft).map((system) => systemMusic(draft, system).tempoText)).toEqual([
-      'Allegro scherzando',
-    ])
+    expect(
+      oneSystem(draft, undefined).map((system) => systemMusic(draft, undefined, system).tempoText),
+    ).toEqual(['Allegro scherzando'])
   })
 })
 
@@ -87,8 +88,8 @@ it('goes on with the rehearsal marks of the lines before', () => {
       ],
     },
   ])
-  const texts = systemsOf(draft).map((system) =>
-    notate(systemMusic(draft, system)).measures.map(({ rehearsal }) => rehearsal),
+  const texts = systemsOf(draft, undefined).map((system) =>
+    notate(systemMusic(draft, undefined, system)).measures.map(({ rehearsal }) => rehearsal),
   )
   expect(texts).toEqual([
     ['A', 'B'],
@@ -113,20 +114,22 @@ describe('the time signature opening a later line', () => {
 
   it('shows cut time when the change in force wrote it', () => {
     const draft = lines('cut')
-    const later = systemsOf(draft)[1]
-    expect(later && systemMusic(draft, later).timeSymbol).toBe(true)
+    const later = systemsOf(draft, undefined)[1]
+    expect(later && systemMusic(draft, undefined, later).timeSymbol).toBe(true)
   })
 
   it('shows the figures when the change in force wrote them, whatever the song opens with', () => {
     const draft = { ...lines(), timeSymbol: true as const }
-    const later = systemsOf(draft)[1]
-    expect(later && systemMusic(draft, later).timeSymbol).toBeUndefined()
+    const later = systemsOf(draft, undefined)[1]
+    expect(later && systemMusic(draft, undefined, later).timeSymbol).toBeUndefined()
   })
 })
 
 describe('the rest of an empty bar', () => {
   const meiOf = (draft: Draft) =>
-    oneSystem(draft).map((system) => scoreToMei(notate(systemMusic(draft, system))))
+    oneSystem(draft, undefined).map((system) =>
+      scoreToMei(notate(systemMusic(draft, undefined, system))),
+    )
   const empty = draftOf([{ mark: { kind: 'verse' }, systems: [[bar('4/4'), bar('4/4')]] }])
 
   it('shows on screen as it does on paper', () => {
@@ -172,7 +175,9 @@ describe('slurs, hairpins and note lines over a system break', () => {
   }
 
   it.each(['<slur', '<hairpin', '<gliss'])('are drawn on both systems: %s', (sign) => {
-    const drawn = systemsOf(draft).map((system) => scoreToMei(notate(systemMusic(draft, system))))
+    const drawn = systemsOf(draft, undefined).map((system) =>
+      scoreToMei(notate(systemMusic(draft, undefined, system))),
+    )
     expect(drawn.map((mei) => mei.split(sign).length - 1)).toEqual([1, 1])
   })
 })
@@ -189,9 +194,9 @@ describe('a suspension that resolves on the next line', () => {
   })
 
   it('leaves its figure on the first line and its resolution at its beat on the second', () => {
-    const figures = systemsOf(draft).map((system) =>
+    const figures = systemsOf(draft, undefined).map((system) =>
       [
-        ...scoreToMei(notate(systemMusic(draft, system))).matchAll(
+        ...scoreToMei(notate(systemMusic(draft, undefined, system))).matchAll(
           /<harm xml:id="([^"]+)"[^>]*(?:startid|tstamp)="([^"]+)"[^>]*><fb><f[^>]*>(.)/g,
         ),
       ].map(([, id, at, figure]) => ({ id, at, figure })),

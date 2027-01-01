@@ -3,6 +3,7 @@ import { barAt, staffLayer, type Layer, type NoteLayer } from '@/entities/piece'
 import {
   caretLine,
   markOffsetOf,
+  openFormat,
   movedClef,
   movedLayout,
   movedSyllable,
@@ -145,7 +146,7 @@ export function sheetGestures({
   }
   const onCopyTo = (tick: Tick, layer: NoteLayer) => dispatch({ type: 'copyTo', tick, layer })
   const onItemMove = (target: MoveTarget, offset: Offset, joins: boolean) => {
-    const layout = drafted().layouts.score ?? {}
+    const layout = openFormat(store.getState()) ?? {}
     const next = movedLayout(layout, target.ref, target.part, offset)
     if (!joins && JSON.stringify(next) === JSON.stringify(layout)) return false
     dispatch({ type: 'layout', layout: next, joins })
@@ -214,7 +215,11 @@ export function sheetGestures({
       },
       onBeamEnd: (layer, first, end, by) => {
         const kind = end === 'start' ? 'beamHead' : 'beamTail'
-        const was = markOffsetOf(drafted(), { layer, tick: first, kind }).y
+        const was = markOffsetOf(
+          drafted(),
+          { layer, tick: first, kind },
+          store.getState().layoutRef,
+        ).y
         dispatch({ type: 'beamEnd', layer, tick: first, end, by: was + by })
       },
     },
@@ -228,7 +233,7 @@ export function sheetGestures({
         const draft = drafted()
         if (to !== from && !movesChordAlone(draft, from, to)) return false
         if (to !== from) dispatch({ type: 'moveChord', from, to, joins })
-        const cleared = movedLayout(draft.layouts.score, chordRef(from), SYMBOL, null)
+        const cleared = movedLayout(openFormat(store.getState()), chordRef(from), SYMBOL, null)
         dispatch({
           type: 'layout',
           layout: movedLayout(cleared, chordRef(to), SYMBOL, offset),
@@ -288,7 +293,7 @@ export function sheetGestures({
     },
     onItemMove,
     onSpace: (staffSpace, joins) =>
-      dispatch({ type: 'layout', layout: { ...drafted().layouts.score, staffSpace }, joins }),
+      dispatch({ type: 'layout', layout: { ...openFormat(store.getState()), staffSpace }, joins }),
     onSystemMove: (bar, room, joins) => dispatch({ type: 'moveSystem', bar, room, joins }),
     onLineEnd: (move, tick, end) =>
       dispatch({
@@ -342,7 +347,8 @@ function markGestures({
     },
     placeOf: (mark) => {
       if (!nudgeable(mark)) return null
-      const { x, y } = markOffsetOf(store.getState().draft, mark)
+      const { draft, layoutRef } = store.getState()
+      const { x, y } = markOffsetOf(draft, mark, layoutRef)
       return { along: x, by: y }
     },
     onPlace: (along, by, joins) => {
@@ -354,8 +360,8 @@ function markGestures({
       run('score/flip', 'pointer')
     },
     archOf: () => {
-      const { draft, mark } = store.getState()
-      return mark ? markOffsetOf(draft, { ...mark, kind: 'arch' }) : NO_OFFSET
+      const { draft, mark, layoutRef } = store.getState()
+      return mark ? markOffsetOf(draft, { ...mark, kind: 'arch' }, layoutRef) : NO_OFFSET
     },
     onArch: (to, joins) => {
       if (!store.getState().mark) return false
@@ -363,10 +369,10 @@ function markGestures({
       return true
     },
     slurEndOf: (end) => {
-      const { draft, mark } = store.getState()
+      const { draft, mark, layoutRef } = store.getState()
       if (!mark) return NO_OFFSET
       const key = mark.kind.startsWith('tie') ? tieEndKey(draft, mark, end) : slurEndKey(mark, end)
-      return key ? markOffsetOf(draft, key) : NO_OFFSET
+      return key ? markOffsetOf(draft, key, layoutRef) : NO_OFFSET
     },
     onSlurEnd: (end, to, joins) => {
       if (!store.getState().mark) return false

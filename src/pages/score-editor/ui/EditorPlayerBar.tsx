@@ -15,6 +15,7 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   useCommandSearch,
+  openLook,
   useEditorState,
   useScoreEditorContext,
   TAKES_PAGE,
@@ -24,15 +25,7 @@ import { useKeysPanel } from '../model/use-keys-panel'
 import { useShownLearner } from '@/shared/lib/account'
 import { transposedKey, type Key } from '@piano/music'
 import { ActionSearch, ViewIcon, type SearchedItem } from '@piano/ui'
-import {
-  fullLayout,
-  playersOf,
-  type Piece,
-  barAt,
-  type Draft,
-  FIRST_FLOW,
-  flowOf,
-} from '@/entities/piece'
+import { playersOf, type Piece, barAt, type Draft, FIRST_FLOW, flowOf } from '@/entities/piece'
 import {
   foundPlaces,
   RECALL_COMBO,
@@ -90,7 +83,7 @@ export function EditorPlayerBar({
   const movement = useEditorState((state) => flowOf(state.draft).id)
   const count = useTakes((state) => selectTakesOf(state, takes.pieceId).length)
   const instruments = useEditorState((state) => playersOf(state.draft).length)
-  const pageSize = useEditorState((state) => fullLayout(state.draft.layouts.score).pageSize)
+  const pageSize = useEditorState((state) => openLook(state).pageSize)
   const [popped, setPopped] = useState<Popped | null>(null)
   const commandsNow = useCommandSearch()
   const notations = useFoundNotations()

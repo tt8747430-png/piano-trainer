@@ -47,10 +47,10 @@ describe('moves in one layout or in all', () => {
     const global = placedMark(draft, DYNAMIC, 2, -3, 'global')
     expect(global.staves[0]?.notes[0]?.marks?.offset).toEqual({ dynamic: { x: 2, y: -3 } })
     expect(global.layouts.score?.moves).toBeUndefined()
-    const local = placedMark(global, DYNAMIC, 0, 4, 'local')
+    const local = placedMark(global, DYNAMIC, 0, 4, 'score')
     expect(local.staves[0]?.notes[0]?.marks?.offset).toEqual({ dynamic: { x: 2, y: -3 } })
     expect(local.layouts.score?.moves).toEqual({ 'staff0@0': { dynamic: { x: 0, y: 4 } } })
-    expect(movedLocally(local, DYNAMIC)).toBe(true)
+    expect(movedLocally(local, DYNAMIC, 'score')).toBe(true)
   })
 
   it('shows the local move over the global one', () => {
@@ -59,9 +59,9 @@ describe('moves in one layout or in all', () => {
       DYNAMIC,
       0,
       4,
-      'local',
+      'score',
     )
-    expect(markOffsetOf(draft, DYNAMIC)).toEqual({ x: 0, y: 4 })
+    expect(markOffsetOf(draft, DYNAMIC, 'score')).toEqual({ x: 0, y: 4 })
   })
 
   it('keeps a local move back at the default even when the mark has a global one', () => {
@@ -70,37 +70,37 @@ describe('moves in one layout or in all', () => {
       DYNAMIC,
       0,
       0,
-      'local',
+      'score',
     )
     expect(draft.layouts.score?.moves).toEqual({ 'staff0@0': { dynamic: { x: 0, y: 0 } } })
-    expect(markOffsetOf(draft, DYNAMIC)).toEqual({ x: 0, y: 0 })
+    expect(markOffsetOf(draft, DYNAMIC, 'score')).toEqual({ x: 0, y: 0 })
   })
 
   it('moves a span’s parts locally too', () => {
-    const draft = placedMark(readDraft(MUSIC), SLUR, 1, 2, 'local')
+    const draft = placedMark(readDraft(MUSIC), SLUR, 1, 2, 'score')
     expect(draft.spans[0]?.offset).toBeUndefined()
     expect(draft.layouts.score?.moves).toEqual({ 'staff0@0': { slur: { x: 1, y: 2 } } })
-    expect(markOffsetOf(draft, SLUR)).toEqual({ x: 1, y: 2 })
+    expect(markOffsetOf(draft, SLUR, 'score')).toEqual({ x: 1, y: 2 })
   })
 
   it('applies a local move to all layouts', () => {
-    const local = placedMark(readDraft(MUSIC), DYNAMIC, 1, 6, 'local')
-    const all = movedInAllLayouts(local, DYNAMIC)
+    const local = placedMark(readDraft(MUSIC), DYNAMIC, 1, 6, 'score')
+    const all = movedInAllLayouts(local, DYNAMIC, 'score')
     expect(all.staves[0]?.notes[0]?.marks?.offset).toEqual({ dynamic: { x: 1, y: 6 } })
     expect(all.layouts.score?.moves).toBeUndefined()
-    expect(movedInAllLayouts(all, DYNAMIC)).toBe(all)
+    expect(movedInAllLayouts(all, DYNAMIC, 'score')).toBe(all)
   })
 
   it('resets the position in this layout or in all of them', () => {
     const both = withPart(
-      placedMark(placedMark(readDraft(MUSIC), DYNAMIC, 0, -2, 'global'), DYNAMIC, 0, 4, 'local'),
+      placedMark(placedMark(readDraft(MUSIC), DYNAMIC, 0, -2, 'global'), DYNAMIC, 0, 4, 'score'),
     )
-    const local = positionReset(both, DYNAMIC, 'local')
-    expect(markOffsetOf(local, DYNAMIC)).toEqual({ x: 0, y: -2 })
+    const local = positionReset(both, DYNAMIC, 'score')
+    expect(markOffsetOf(local, DYNAMIC, 'score')).toEqual({ x: 0, y: -2 })
     expect(local.layouts.parts?.p1?.moves).toEqual({ 'staff0@0': { dynamic: { x: 0, y: 7 } } })
     const global = positionReset(both, DYNAMIC, 'global')
     expect(global.staves[0]?.notes[0]?.marks?.offset).toBeUndefined()
-    expect(markOffsetOf(global, DYNAMIC)).toEqual({ x: 0, y: 4 })
+    expect(markOffsetOf(global, DYNAMIC, 'score')).toEqual({ x: 0, y: 4 })
     const everywhere = positionResetEverywhere(both, DYNAMIC)
     expect(everywhere.staves[0]?.notes[0]?.marks?.offset).toBeUndefined()
     expect(everywhere.layouts.score?.moves).toBeUndefined()
@@ -139,7 +139,7 @@ describe('moves in one layout or in all', () => {
         ),
       ),
     }
-    const reset = positionsReset(moved, { from: 0, to: 0 })
+    const reset = positionsReset(moved, { from: 0, to: 0 }, 'score')
     expect(reset.layouts.score?.moves).toEqual({
       [`chord@${BAR}`]: { symbol: { x: 0, y: 1 } },
       title: { text: { x: 0, y: 3 } },

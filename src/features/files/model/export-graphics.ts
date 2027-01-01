@@ -339,7 +339,7 @@ async function flowPages(
   return pageGraphics(
     score,
     {
-      page: pageSetup(layout.format, music.notation, layout.kind, music.styles),
+      page: pageSetup(layout.format, music.notation, music.styles),
       staves: score.staves,
       title: head.title,
       subtitles: head.subtitles,

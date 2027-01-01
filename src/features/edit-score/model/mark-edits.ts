@@ -673,7 +673,15 @@ const spanOfRef = (draft: Draft, ref: MarkRef): DraftSpan | undefined => {
 
 export type MoveScope = 'global' | 'local'
 
-const LAYOUT: LayoutRef = 'score'
+export type MoveIn = 'global' | LayoutRef
+
+export const moveIn = ({
+  moveScope,
+  layoutRef,
+}: {
+  readonly moveScope: MoveScope
+  readonly layoutRef: LayoutRef
+}): MoveIn => (moveScope === 'local' ? layoutRef : 'global')
 
 const localRef = (ref: MarkRef): string =>
   isPedalMark(ref.kind) ? pedalRef(ref.tick) : noteRef(ref.layer, ref.tick)
@@ -688,14 +696,14 @@ function globalOffsetOf(draft: Draft, ref: MarkRef): Offset {
   return offsetOfPart(placed?.marks?.offset, ref.kind)
 }
 
-const localOffsetOf = (draft: Draft, ref: MarkRef, layout: LayoutRef = LAYOUT) =>
+const localOffsetOf = (draft: Draft, ref: MarkRef, layout: LayoutRef) =>
   moveOf(formatOf(draft.layouts, layout)?.moves, localRef(ref), ref.kind)
 
-export const markOffsetOf = (draft: Draft, ref: MarkRef): Offset =>
-  localOffsetOf(draft, ref) ?? globalOffsetOf(draft, ref)
+export const markOffsetOf = (draft: Draft, ref: MarkRef, layout: LayoutRef): Offset =>
+  localOffsetOf(draft, ref, layout) ?? globalOffsetOf(draft, ref)
 
-export const movedLocally = (draft: Draft, ref: MarkRef): boolean =>
-  localOffsetOf(draft, ref) !== undefined
+export const movedLocally = (draft: Draft, ref: MarkRef, layout: LayoutRef): boolean =>
+  localOffsetOf(draft, ref, layout) !== undefined
 
 const ACROSS = 80
 
@@ -729,7 +737,7 @@ function withLocalOffset(
   draft: Draft,
   ref: MarkRef,
   offset: Offset | null,
-  layout: LayoutRef = LAYOUT,
+  layout: LayoutRef,
 ): Draft {
   const format = formatOf(draft.layouts, layout)
   const kept =
@@ -743,29 +751,28 @@ function withLocalOffset(
   }
 }
 
-const withOffset = (draft: Draft, ref: MarkRef, offset: Offset, scope: MoveScope): Draft =>
-  scope === 'local' ? withLocalOffset(draft, ref, offset) : withGlobalOffset(draft, ref, offset)
+const withOffset = (draft: Draft, ref: MarkRef, offset: Offset, where: MoveIn): Draft =>
+  where === 'global'
+    ? withGlobalOffset(draft, ref, offset)
+    : withLocalOffset(draft, ref, offset, where)
 
 const sameOffset = (a: Offset, b: Offset): boolean => a.x === b.x && a.y === b.y
 
-function offsetIn(draft: Draft, ref: MarkRef, scope: MoveScope): Offset {
-  return scope === 'local' ? markOffsetOf(draft, ref) : globalOffsetOf(draft, ref)
+function offsetIn(draft: Draft, ref: MarkRef, where: MoveIn): Offset {
+  return where === 'global' ? globalOffsetOf(draft, ref) : markOffsetOf(draft, ref, where)
 }
 
-function setOffset(draft: Draft, ref: MarkRef, offset: Offset, scope: MoveScope): Draft {
-  const local = localOffsetOf(draft, ref)
-  const same =
-    scope === 'local'
-      ? local !== undefined && sameOffset(local, offset)
-      : sameOffset(globalOffsetOf(draft, ref), offset)
-  return same ? draft : withOffset(draft, ref, offset, scope)
+function setOffset(draft: Draft, ref: MarkRef, offset: Offset, where: MoveIn): Draft {
+  const was = where === 'global' ? globalOffsetOf(draft, ref) : localOffsetOf(draft, ref, where)
+  const same = was !== undefined && sameOffset(was, offset)
+  return same ? draft : withOffset(draft, ref, offset, where)
 }
 
-export function nudged(draft: Draft, ref: MarkRef, by: number, scope: MoveScope): Draft {
+export function nudged(draft: Draft, ref: MarkRef, by: number, where: MoveIn): Draft {
   if (!nudgeable(ref)) return draft
-  const was = offsetIn(draft, ref, scope)
+  const was = offsetIn(draft, ref, where)
   const y = Math.max(-FARTHEST, Math.min(FARTHEST, was.y + by))
-  return y === was.y ? draft : setOffset(draft, ref, { x: was.x, y }, scope)
+  return y === was.y ? draft : setOffset(draft, ref, { x: was.x, y }, where)
 }
 
 const partsOf = (ref: MarkRef): readonly MarkRef[] =>
@@ -773,14 +780,16 @@ const partsOf = (ref: MarkRef): readonly MarkRef[] =>
     ? [ref, slurEndKey(ref, 'start'), slurEndKey(ref, 'end'), { ...ref, kind: 'arch' }]
     : [ref]
 
-function partReset(draft: Draft, ref: MarkRef, scope: MoveScope): Draft {
-  if (scope === 'local')
-    return localOffsetOf(draft, ref) === undefined ? draft : withLocalOffset(draft, ref, null)
+function partReset(draft: Draft, ref: MarkRef, where: MoveIn): Draft {
+  if (where !== 'global')
+    return localOffsetOf(draft, ref, where) === undefined
+      ? draft
+      : withLocalOffset(draft, ref, null, where)
   return isNoOffset(globalOffsetOf(draft, ref)) ? draft : withGlobalOffset(draft, ref, null)
 }
 
-export const positionReset = (draft: Draft, ref: MarkRef, scope: MoveScope): Draft =>
-  partsOf(ref).reduce((each, part) => partReset(each, part, scope), draft)
+export const positionReset = (draft: Draft, ref: MarkRef, where: MoveIn): Draft =>
+  partsOf(ref).reduce((each, part) => partReset(each, part, where), draft)
 
 const layoutsOf = (draft: Draft): readonly LayoutRef[] => [
   'score',
@@ -800,28 +809,28 @@ const partResetEverywhere = (draft: Draft, ref: MarkRef): Draft =>
 export const positionResetEverywhere = (draft: Draft, ref: MarkRef): Draft =>
   partsOf(ref).reduce(partResetEverywhere, draft)
 
-export const markMoved = (draft: Draft, ref: MarkRef): boolean =>
-  partsOf(ref).some((part) => !isNoOffset(markOffsetOf(draft, part)))
+export const markMoved = (draft: Draft, ref: MarkRef, layout: LayoutRef): boolean =>
+  partsOf(ref).some((part) => !isNoOffset(markOffsetOf(draft, part, layout)))
 
-export function movedInAllLayouts(draft: Draft, ref: MarkRef): Draft {
-  const local = localOffsetOf(draft, ref)
+export function movedInAllLayouts(draft: Draft, ref: MarkRef, layout: LayoutRef): Draft {
+  const local = localOffsetOf(draft, ref, layout)
   if (local === undefined) return draft
-  return withLocalOffset(withGlobalOffset(draft, ref, local), ref, null)
+  return withLocalOffset(withGlobalOffset(draft, ref, local), ref, null, layout)
 }
 
 const STEM_REACH = 20
 const LEAN = 40
 
-const heightSet = (draft: Draft, ref: MarkRef, y: number, scope: MoveScope): Draft =>
-  setOffset(draft, ref, { x: offsetIn(draft, ref, scope).x, y }, scope)
+const heightSet = (draft: Draft, ref: MarkRef, y: number, where: MoveIn): Draft =>
+  setOffset(draft, ref, { x: offsetIn(draft, ref, where).x, y }, where)
 
 const within = (by: number, least: number, most: number): number =>
   moveStepped(Math.max(least, Math.min(most, by)))
 
-export function arched(draft: Draft, ref: MarkRef, to: Offset, scope: MoveScope): Draft {
+export function arched(draft: Draft, ref: MarkRef, to: Offset, where: MoveIn): Draft {
   if (ref.kind !== 'slur') return draft
   const shape = { x: Math.round(within(to.x, -LEAN, LEAN)), y: within(to.y, 1, FARTHEST) }
-  return setOffset(draft, { ...ref, kind: 'arch' }, shape, scope)
+  return setOffset(draft, { ...ref, kind: 'arch' }, shape, where)
 }
 
 export const slurEndKey = (ref: MarkRef, end: MarkEnd): MarkRef => ({
@@ -834,11 +843,11 @@ export function slurEndMoved(
   ref: MarkRef,
   end: MarkEnd,
   to: Offset,
-  scope: MoveScope,
+  where: MoveIn,
 ): Draft {
   if (ref.kind !== 'slur') return draft
   const place = { x: within(to.x, -ACROSS, ACROSS), y: within(to.y, -FARTHEST, FARTHEST) }
-  return setOffset(draft, slurEndKey(ref, end), place, scope)
+  return setOffset(draft, slurEndKey(ref, end), place, where)
 }
 
 export function tieEndKey(draft: Draft, ref: MarkRef, end: MarkEnd): MarkRef | null {
@@ -856,11 +865,11 @@ export function tieEndRaised(
   ref: MarkRef,
   end: MarkEnd,
   by: number,
-  scope: MoveScope,
+  where: MoveIn,
 ): Draft {
   const height = tieEndKey(draft, ref, end)
   if (!height) return draft
-  return heightSet(draft, height, Math.round(Math.max(-FARTHEST, Math.min(FARTHEST, by))), scope)
+  return heightSet(draft, height, Math.round(Math.max(-FARTHEST, Math.min(FARTHEST, by))), where)
 }
 
 export function beamEndRaised(
@@ -869,10 +878,10 @@ export function beamEndRaised(
   tick: Tick,
   end: MarkEnd,
   by: number,
-  scope: MoveScope,
+  where: MoveIn,
 ): Draft {
   const height = { layer, tick, kind: end === 'start' ? 'beamHead' : 'beamTail' }
-  return heightSet(draft, height, Math.round(Math.max(-FARTHEST, Math.min(FARTHEST, by))), scope)
+  return heightSet(draft, height, Math.round(Math.max(-FARTHEST, Math.min(FARTHEST, by))), where)
 }
 
 export function stemLengthened(
@@ -880,10 +889,10 @@ export function stemLengthened(
   layer: NoteLayer,
   tick: Tick,
   by: number,
-  scope: MoveScope,
+  where: MoveIn,
 ): Draft {
   const ref = { layer, tick, kind: 'stem' }
-  return heightSet(draft, ref, Math.round(Math.max(-STEM_REACH, Math.min(STEM_REACH, by))), scope)
+  return heightSet(draft, ref, Math.round(Math.max(-STEM_REACH, Math.min(STEM_REACH, by))), where)
 }
 
 export function placedMark(
@@ -891,12 +900,12 @@ export function placedMark(
   ref: MarkRef,
   along: number,
   by: number,
-  scope: MoveScope,
+  where: MoveIn,
 ): Draft {
   if (!nudgeable(ref)) return draft
   const x = Math.round(Math.max(-ACROSS, Math.min(ACROSS, along)))
   const y = Math.round(Math.max(-FARTHEST, Math.min(FARTHEST, by)))
-  return setOffset(draft, ref, { x, y }, scope)
+  return setOffset(draft, ref, { x, y }, where)
 }
 
 const FILTERED: Readonly<Record<MarkFilter, (kind: string) => boolean>> = {

@@ -38,6 +38,7 @@ import {
   markTick,
   midBarlineRefusal,
   tempoChangeAt,
+  openLook,
   useEditorState,
   useScoreEditorContext,
   useClefAt,
@@ -47,7 +48,7 @@ import {
   chosenBars,
   endingAt,
 } from '@/features/edit-score'
-import { barAt, barMeter, barsOf, fullLayout, meterAt, meterChangeAt } from '@/entities/piece'
+import { barAt, barMeter, barsOf, meterAt, meterChangeAt } from '@/entities/piece'
 import { localText } from '@/shared/i18n'
 import { REFUSED, useFieldText, type Refusal } from '../model/use-field-text'
 import { SheetField } from './SheetField'
@@ -138,7 +139,7 @@ export function TempoField({ anchor }: { anchor: HTMLElement | null }) {
       to: draft.tempoTo === undefined ? undefined : markOf(draft.tempoTo),
       unit,
       text: draft.tempoText,
-      flags: tempoFlagsOf(fullLayout(draft.layouts.score).tempoLook),
+      flags: tempoFlagsOf(openLook(state).tempoLook),
     })
   })
   const write = (text: string): boolean | Refusal => {

@@ -1,10 +1,11 @@
 import { useSameWhileEqual } from '@piano/ui'
 import { useSearch } from '@tanstack/react-router'
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from 'zustand'
 import {
   entryTitles,
   layoutOf,
+  layoutStillThere,
   notationLayoutOf,
   stavesOutside,
   useLayoutWords,
@@ -73,8 +74,10 @@ export function useScoreEditor(
   const [menuPlace, setMenuPlace] = useState<string | null>(null)
   const { field, openField } = useOpenField(store, settings)
   const [staves] = useEditorStaves()
-  const { layout: tab = 'score' }: Partial<EditSearch> = useSearch({ strict: false })
+  const { layout: asked = 'score' }: Partial<EditSearch> = useSearch({ strict: false })
   const draftNow = useStore(store, (state) => state.draft)
+  const tab = layoutStillThere(draftNow.layouts, asked)
+  useLayoutEffect(() => store.dispatch({ type: 'openLayout', layoutRef: tab }), [store, tab])
   const outside = useSameWhileEqual(stavesOutside(draftNow, tab) ?? NO_STAVES)
   const hidden = useMemo(() => [...hiddenStaves(staves), ...outside], [staves, outside])
   const words = useLayoutWords()

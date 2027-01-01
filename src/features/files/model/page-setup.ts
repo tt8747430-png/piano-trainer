@@ -4,7 +4,6 @@ import {
   NOTE_SPACING,
   pageMm,
   type LayoutFormat,
-  type LayoutKind,
   type NotationRules,
   staffGapOf,
   stretchLastPast,
@@ -18,10 +17,9 @@ const MM_PER_CM = 10
 export function pageSetup(
   layout: LayoutFormat | undefined,
   notation: NotationRules | undefined,
-  kind: LayoutKind = 'score',
   songStyles?: TextStyles,
 ): PageSetup {
-  const full = fullLayout(layout, kind)
+  const full = fullLayout(layout)
   const { width, height } = pageMm(layout)
   return {
     width,

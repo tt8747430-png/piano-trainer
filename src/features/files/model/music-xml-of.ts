@@ -8,7 +8,6 @@ import {
   layoutOf,
   notationLayoutOf,
   type LayoutFormat,
-  type LayoutKind,
   type LayoutRef,
   type ResolvedLayout,
   type PieceMusic,
@@ -42,8 +41,8 @@ export interface SongFileNames extends ScoreCredits {
   readonly words?: LayoutWords
 }
 
-function pageOf(layout: LayoutFormat | undefined, kind: LayoutKind) {
-  const { margins, staffSize, systemDividers } = fullLayout(layout, kind)
+function pageOf(layout: LayoutFormat | undefined) {
+  const { margins, staffSize, systemDividers } = fullLayout(layout)
   const cm = (value: number) => value * 10
   return {
     ...pageMm(layout),
@@ -162,6 +161,6 @@ export function musicXmlOf(
       .filter((heading) => heading.text !== '' && heading.measure >= 0),
     systemStarts: systemStarts(draft, fullLayout(format).barsPerSystem),
     appData: writeSongFileData(songFileData(draft)),
-    page: pageOf(format, layout.kind),
+    page: pageOf(format),
   })
 }

@@ -184,6 +184,7 @@ export interface EditorState extends Snapshot {
   readonly clip: Clip | null
   readonly moreMarks: readonly MarkRef[]
   readonly moveScope: MoveScope
+  readonly layoutRef: LayoutRef
   readonly growing: GrowingLine | null
   readonly past: readonly Snapshot[]
   readonly future: readonly Snapshot[]
@@ -399,6 +400,7 @@ export type EditorAction =
   | { readonly type: 'resetPosition'; readonly everywhere?: true }
   | { readonly type: 'moveToAllLayouts' }
   | { readonly type: 'moveScope'; readonly scope?: MoveScope }
+  | { readonly type: 'openLayout'; readonly layoutRef: LayoutRef }
   | { readonly type: 'arch'; readonly to: Offset; readonly joins?: boolean }
   | {
       readonly type: 'beamEnd'
@@ -615,7 +617,11 @@ export type EditorAction =
   | { readonly type: 'undo' }
   | { readonly type: 'redo' }
 
-export const initialEditor = (draft: Draft, insert = false): EditorState => ({
+export const initialEditor = (
+  draft: Draft,
+  insert = false,
+  layoutRef: LayoutRef = 'score',
+): EditorState => ({
   command: null,
   draft,
   caret: 0,
@@ -648,6 +654,7 @@ export const initialEditor = (draft: Draft, insert = false): EditorState => ({
   mark: null,
   moreMarks: [],
   moveScope: 'global',
+  layoutRef,
   growing: null,
   past: [],
   future: [],

@@ -127,6 +127,7 @@ export {
   STAFF_SPACE,
   staffScale,
   SYSTEM_SPACE,
+  type FullLayout,
   type LayoutFormat,
   type VoicesShown,
   VOICE_RESTS,
@@ -175,7 +176,9 @@ export {
 } from './model/types'
 export {
   condenseGroupsOf,
+  formatKindOf,
   formatOf,
+  formatShown,
   houseStyleOf,
   isLayoutRef,
   viewRefs,

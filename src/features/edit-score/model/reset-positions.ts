@@ -1,7 +1,14 @@
 import type { PlacedNote } from '@piano/music/arrangement'
-import { barRef, type Moves } from '@piano/music/notation'
+import { barRef } from '@piano/music/notation'
 import type { BarRange } from './bars'
-import { type Draft, barsOf, withLayoutFormat } from '@/entities/piece'
+import {
+  barsOf,
+  formatOf,
+  withLayoutFormat,
+  type Draft,
+  type LayoutFormat,
+  type LayoutRef,
+} from '@/entities/piece'
 import { chosenBars } from './form-edits'
 import type { EditorState } from './state'
 import { barsSpan } from './timeline'
@@ -13,7 +20,7 @@ function placedBack(n: PlacedNote): PlacedNote {
   return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
 }
 
-export function positionsReset(draft: Draft, range: BarRange): Draft {
+export function positionsReset(draft: Draft, range: BarRange, layout: LayoutRef): Draft {
   const span = barsSpan(draft, range)
   if (span === null) return draft
   const inside = (tick: number) => tick >= span.from && tick < span.to
@@ -37,7 +44,7 @@ export function positionsReset(draft: Draft, range: BarRange): Draft {
       .slice(range.from, range.to + 1)
       .map(({ index }) => barRef(index)),
   )
-  const moves: Moves = draft.layouts.score?.moves ?? {}
+  const { moves = {}, ...format }: LayoutFormat = formatOf(draft.layouts, layout) ?? {}
   const kept = Object.fromEntries(
     Object.entries(moves).filter(([ref]) => {
       const [, kind, tick] = /^([a-z]+\d*)@(\d+)$/.exec(ref) ?? []
@@ -59,11 +66,10 @@ export function positionsReset(draft: Draft, range: BarRange): Draft {
     pedal.some((event, i) => event !== draft.pedal[i]) ||
     Object.keys(kept).length !== Object.keys(moves).length
   if (!changed) return draft
-  const { moves: _was, ...layout } = draft.layouts.score ?? {}
-  const nextLayout = Object.keys(kept).length > 0 ? { ...layout, moves: kept } : layout
+  const placed = Object.keys(kept).length > 0 ? { ...format, moves: kept } : format
   return {
     ...draft,
-    layouts: withLayoutFormat(draft.layouts, 'score', nextLayout),
+    layouts: withLayoutFormat(draft.layouts, layout, placed),
     staves,
     hands: { ...draft.hands, rh, lh },
     pedal,
@@ -71,4 +77,4 @@ export function positionsReset(draft: Draft, range: BarRange): Draft {
 }
 
 export const canResetPositions = (state: EditorState): boolean =>
-  positionsReset(state.draft, chosenBars(state)) !== state.draft
+  positionsReset(state.draft, chosenBars(state), state.layoutRef) !== state.draft

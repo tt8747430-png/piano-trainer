@@ -59,7 +59,7 @@ export function HouseStyle() {
   const take = (taken: LayoutFormat, notation: NotationRules, said: string) =>
     undoable(() => {
       const before = store.getState().draft
-      actions.dispatch({ type: 'layout', layout: taken })
+      actions.dispatch({ type: 'layout', layout: taken, of: 'score' })
       const joins = store.getState().draft !== before
       actions.dispatch({ type: 'notation', notation, joins })
     }, said)

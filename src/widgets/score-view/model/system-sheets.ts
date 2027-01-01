@@ -1,4 +1,4 @@
-import { bracketsOf, type Draft } from '@/entities/piece'
+import { bracketsOf, type Draft, type LayoutFormat } from '@/entities/piece'
 import type { TimeSignature } from '@piano/music'
 import {
   drawnAs,
@@ -59,6 +59,7 @@ type SystemCut =
 
 export function createSystemSheets(): (
   draft: Draft,
+  layout: LayoutFormat | undefined,
   cut?: SystemCut,
   lyrics?: boolean,
   transposing?: boolean,
@@ -66,15 +67,17 @@ export function createSystemSheets(): (
 ) => SystemSheet[] {
   const scores = lastUsed<Score>()
   const sheets = lastUsed<SystemSheet>()
-  return (draft, cut, lyrics = true, transposing = false, cues = []) => {
+  return (draft, layout, cut, lyrics = true, transposing = false, cues = []) => {
     const brackets = bracketsOf(draft)
-    const notated = (cut?.across ? oneSystem(draft) : systemsOf(draft, cut)).map((system) => {
-      const music = systemMusic(draft, system, lyrics, transposing)
-      const cued = cuesFrom(cues, system.bars[0]?.index ?? 0)
-      const text = JSON.stringify([music, cued, brackets])
-      const score = scores(text, () => notate(untimed(music), { cues: cued, brackets }))
-      return { system, music, text, score }
-    })
+    const notated = (cut?.across ? oneSystem(draft, layout) : systemsOf(draft, layout, cut)).map(
+      (system) => {
+        const music = systemMusic(draft, layout, system, lyrics, transposing)
+        const cued = cuesFrom(cues, system.bars[0]?.index ?? 0)
+        const text = JSON.stringify([music, cued, brackets])
+        const score = scores(text, () => notate(untimed(music), { cues: cued, brackets }))
+        return { system, music, text, score }
+      },
+    )
     const drawn = drawnAs(notated.flatMap(({ score }) => score.measures))
     let at = 0
     const written = notated.map((each) => {

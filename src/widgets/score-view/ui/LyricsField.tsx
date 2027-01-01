@@ -1,7 +1,6 @@
 import { keepFocus } from '@piano/ui/lib'
 import { Button, ElisionIcon } from '@piano/ui'
 import { ChevronDown, ChevronUp, Italic, Languages, TextQuote } from 'lucide-react'
-import { fullLayout } from '@/entities/piece'
 import { useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -11,6 +10,8 @@ import {
   sungNear,
   syllableAt,
   verseCount,
+  openFormat,
+  openLook,
   useEditorState,
   useScoreEditorContext,
 } from '@/features/edit-score'
@@ -63,13 +64,13 @@ export function LyricsField({ anchor, verse }: { anchor: HTMLElement | null; ver
     view.openField(null)
   }
   const [whole, setWhole] = useState(false)
-  const translations = fullLayout(draft.layouts.score).translations
+  const translations = useEditorState((state) => openLook(state).translations)
   const translated = translations.includes(verse + 1)
   const translate = () =>
     dispatch({
       type: 'layout',
       layout: {
-        ...draft.layouts.score,
+        ...openFormat(store.getState()),
         translations: translated
           ? translations.filter((each) => each !== verse + 1)
           : [...translations, verse + 1].sort((a, b) => a - b),

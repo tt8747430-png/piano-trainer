@@ -27,13 +27,13 @@ import {
 } from './clip-edits'
 import {
   emptyTrailingBars,
-  hasFixedBars,
   hasRepeats,
   isLaidOutByHand,
   startsSystem,
   systemBreaksIn,
   joinObstacle,
 } from './bars'
+import { hasFixedBars } from './open-layout'
 import { chosenMarks } from './chosen-marks'
 import { canExplode, canImplode } from './explode'
 import { canNameChords } from './named-chords'
@@ -932,7 +932,7 @@ export const COMMAND_LIST = [
       keys: key('KeyP', 'P', { shift: true, mod: true }),
       state: (editor) =>
         when(
-          editor.mark !== null && markMoved(editor.draft, editor.mark),
+          editor.mark !== null && markMoved(editor.draft, editor.mark, editor.layoutRef),
           nudgeable(editor.mark) ? 'reason.notMoved' : 'reason.noMove',
         ),
     },
@@ -1097,7 +1097,7 @@ export const COMMAND_LIST = [
       keys: key('KeyS', 'S', { mod: true, alt: true }),
       state: (editor) =>
         when(
-          !hasFixedBars(editor.draft),
+          !hasFixedBars(editor),
           'reason.fixedBars',
           startsSystem(editor.draft, chosenBars(editor).from),
         ),
@@ -1113,7 +1113,10 @@ export const COMMAND_LIST = [
     'score/reset-systems',
     'bars.resetSystems',
     { type: 'bars', edit: 'resetSystems' },
-    { state: (editor) => when(isLaidOutByHand(editor.draft), 'reason.noLayoutBreaks') },
+    {
+      state: (editor) =>
+        when(isLaidOutByHand(editor.draft, editor.layoutRef), 'reason.noLayoutBreaks'),
+    },
   ),
   edit(
     'score/remove-system-breaks',

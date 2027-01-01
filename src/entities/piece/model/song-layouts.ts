@@ -16,6 +16,7 @@ import {
   type VoiceStems,
 } from '@piano/music/notation'
 import {
+  formatDrawn,
   fullLayout,
   isPlayerId,
   savedLayout,
@@ -214,7 +215,7 @@ function scopeOf(
 ): {
   kind: LayoutKind
   players: readonly Player[]
-  format?: LayoutFormat
+  format?: LayoutFormat | undefined
   name?: StaffName
   only?: ReturnType<typeof staffOfRef>
 } {
@@ -225,11 +226,16 @@ function scopeOf(
   const only = staffOfRef(ref)
   const holder = only && players.find((each) => playerStaves(each).includes(only.staff))
   if (only && holder)
-    return { kind: 'part', players: [holder], only, ...(score ? { format: score } : {}) }
+    return { kind: 'part', players: [holder], only, format: formatDrawn(score, 'part') }
   if (ref.startsWith('part:')) {
     const id = ref.slice('part:'.length)
     const player = players.find((each) => each.id === id)
-    if (player) return { kind: 'part', players: [player], format: music.layouts?.parts?.[id] }
+    if (player)
+      return {
+        kind: 'part',
+        players: [player],
+        format: formatDrawn(music.layouts?.parts?.[id], 'part'),
+      }
   }
   if (ref.startsWith('custom:')) {
     const id = ref.slice('custom:'.length)
@@ -278,7 +284,7 @@ export function layoutOf(music: LaidOut, ref: LayoutRef = 'score'): ResolvedLayo
     staves,
     staffNames: (music.staves ?? []).map((staff) => staff.name),
     format: scope.format,
-    full: fullLayout(scope.format, scope.kind),
+    full: fullLayout(scope.format),
     condensed: condensedStaves(music, scope.players, scope.format, scope.kind),
     brackets: bracketsOf(music),
     chords: scope.kind !== 'part' || scope.players.some((player) => player.chords),
@@ -396,15 +402,24 @@ export const layoutsKept = (layouts: SongLayouts): SongLayouts | undefined => {
   return Object.keys(kept).length > 0 ? kept : undefined
 }
 
-export const formatOf = (
+export const formatKindOf = (ref: LayoutRef): LayoutKind =>
+  ref.startsWith('part:') ? 'part' : ref.startsWith('custom:') ? 'custom' : 'score'
+
+export function formatOf(
   layouts: SongLayouts | undefined,
   ref: LayoutRef,
-): LayoutFormat | undefined =>
-  ref === 'score' || ref === 'closed' || ref === 'open'
-    ? layouts?.score
-    : ref.startsWith('part:')
-      ? layouts?.parts?.[ref.slice('part:'.length)]
-      : layouts?.custom?.find((custom) => `custom:${custom.id}` === ref)?.format
+): LayoutFormat | undefined {
+  const kind = formatKindOf(ref)
+  if (kind === 'score') return layouts?.score
+  return kind === 'part'
+    ? layouts?.parts?.[ref.slice('part:'.length)]
+    : layouts?.custom?.find((custom) => `custom:${custom.id}` === ref)?.format
+}
+
+export const formatShown = (
+  layouts: SongLayouts | undefined,
+  ref: LayoutRef,
+): LayoutFormat | undefined => formatDrawn(formatOf(layouts, ref), formatKindOf(ref))
 
 export function withLayoutFormat(
   layouts: SongLayouts | undefined,
@@ -412,11 +427,12 @@ export function withLayoutFormat(
   format: LayoutFormat | undefined,
 ): SongLayouts {
   const all = layouts ?? {}
-  if (ref === 'score') {
+  const kind = formatKindOf(ref)
+  if (kind === 'score') {
     const { score: _was, ...rest } = all
     return withoutEmpty(format ? { ...rest, score: format } : rest)
   }
-  if (ref.startsWith('part:')) {
+  if (kind === 'part') {
     const id = ref.slice('part:'.length)
     const { [id]: _was, ...others } = all.parts ?? {}
     return withoutEmpty({ ...all, parts: format ? { ...others, [id]: format } : others })

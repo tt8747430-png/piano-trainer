@@ -30,7 +30,10 @@ import {
   barsOf,
   rebarred,
   retimed,
+  formatKindOf,
+  formatOf,
   savedLayout,
+  type LayoutRef,
   withLayoutFormat,
 } from '@/entities/piece'
 import { versesInOrder } from './sections'
@@ -365,38 +368,39 @@ export function removeSystemBreaks(draft: Draft, range: BarRange): Draft {
   )
 }
 
-const withBarsPerSystem = (draft: Draft, barsPerSystem: BarsPerSystem): Draft => ({
+const withBarsPerSystem = (
+  draft: Draft,
+  layout: LayoutRef,
+  barsPerSystem: BarsPerSystem,
+): Draft => ({
   ...draft,
   layouts: withLayoutFormat(
     draft.layouts,
-    'score',
-    savedLayout({ ...draft.layouts.score, barsPerSystem }),
+    layout,
+    savedLayout({ ...formatOf(draft.layouts, layout), barsPerSystem }, formatKindOf(layout)),
   ),
 })
 
-export const hasFixedBars = (draft: Draft): boolean =>
-  typeof draft.layouts.score?.barsPerSystem === 'number'
-
-export function lockedSystems(draft: Draft, starts: readonly number[]): Draft {
+export function lockedSystems(draft: Draft, starts: readonly number[], layout: LayoutRef): Draft {
   const opens = new Set(starts)
   const slots = slotsOf(draft).map((slot, at) => ({ ...slot, systemBreak: opens.has(at) }))
-  return withBarsPerSystem(withSlots(draft, slots), 'breaks')
+  return withBarsPerSystem(withSlots(draft, slots), layout, 'breaks')
 }
 
 const wholeDraft = (draft: Draft): BarRange => ({ from: 0, to: barsOf(draft).length - 1 })
 
-export const isLaidOutByHand = (draft: Draft): boolean =>
-  draft.layouts.score?.barsPerSystem !== undefined ||
+export const isLaidOutByHand = (draft: Draft, layout: LayoutRef): boolean =>
+  formatOf(draft.layouts, layout)?.barsPerSystem !== undefined ||
   systemBreaksIn(draft, wholeDraft(draft)) ||
   barsOf(draft).some(({ bar }) => bar.frameBreak)
 
-export function resetSystems(draft: Draft): Draft {
+export function resetSystems(draft: Draft, layout: LayoutRef): Draft {
   const slots = slotsOf(draft).map(({ bar: { frameBreak: _, ...bar }, ...slot }) => ({
     ...slot,
     bar,
     systemBreak: false,
   }))
-  return withBarsPerSystem(withSlots(draft, slots), 'fit')
+  return withBarsPerSystem(withSlots(draft, slots), layout, 'fit')
 }
 
 export function toggleSystemBreak(draft: Draft, index: number): Draft {

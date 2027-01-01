@@ -8,6 +8,7 @@ import {
   runsWithin,
   forcesOf,
   fullLayout,
+  type LayoutFormat,
   isNoteLayer,
   layerStaff,
   staffLayer,
@@ -97,7 +98,7 @@ const sameMark =
 function labelled(
   draft: Draft,
   systems: readonly UnlabelledSystem[],
-  numbering: BarNumbering = fullLayout(draft.layouts.score).barNumbers,
+  numbering: BarNumbering,
 ): SystemBars[] {
   const bars: LabelledBar[] = barsOf(draft).map((placed) => ({
     section: placed.section,
@@ -127,6 +128,7 @@ function labelled(
 
 export function systemsOf(
   draft: Draft,
+  layout: LayoutFormat | undefined,
   fit?: SystemRoom & { readonly widths: readonly number[] },
 ): SystemBars[] {
   const cut = draftSystems(draft, fit?.perSystem).flatMap((system, index, { length }) => {
@@ -143,7 +145,7 @@ export function systemsOf(
       return { ...system, bars, start: bars[0]?.start ?? system.start }
     })
   })
-  return labelled(draft, cut)
+  return labelled(draft, cut, fullLayout(layout).barNumbers)
 }
 
 function draftSystems(draft: Draft, perSystem: BarsPerSystem = 'fit'): UnlabelledSystem[] {
@@ -165,9 +167,9 @@ function draftSystems(draft: Draft, perSystem: BarsPerSystem = 'fit'): Unlabelle
   return systems
 }
 
-export function oneSystem(draft: Draft): SystemBars[] {
+export function oneSystem(draft: Draft, layout: LayoutFormat | undefined): SystemBars[] {
   const bars = barsOf(draft)
-  const numbering = acrossOneSystem(fullLayout(draft.layouts.score).barNumbers)
+  const numbering = acrossOneSystem(fullLayout(layout).barNumbers)
   return bars.length === 0
     ? []
     : labelled(draft, [{ section: 0, system: 0, bars, start: 0 }], numbering)
@@ -286,6 +288,7 @@ function splitBarsOf(draft: Draft): (index: number) => boolean {
 
 export function systemMusic(
   draft: Draft,
+  layout: LayoutFormat | undefined,
   system: SystemBars,
   lyrics = true,
   transposing = false,
@@ -339,7 +342,7 @@ export function systemMusic(
   const inForce = first
     ? clefsInForce(barsOf(draft).map((placed) => placed.bar))[first.index]
     : undefined
-  const moves = draft.layouts.score?.moves ?? {}
+  const moves = layout?.moves ?? {}
   const verses = Object.entries(moves).flatMap(([ref, parts]) => {
     const verse = /^verse@(\d+)$/.exec(ref)?.[1]
     return verse !== undefined && parts[TEXT] ? [[`verse${verse}`, parts[TEXT]] as const] : []

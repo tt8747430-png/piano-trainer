@@ -30,7 +30,8 @@ export function createEditorStore(
       if (after.draft !== before.draft) onChange(after.draft, before.draft)
     },
     replace(next) {
-      store.setState(initialEditor(next, store.getState().insert), true)
+      const { insert: inserts, layoutRef } = store.getState()
+      store.setState(initialEditor(next, inserts, layoutRef), true)
     },
   }
 }

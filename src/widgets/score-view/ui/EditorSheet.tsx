@@ -6,6 +6,7 @@ import {
   useCommentForm,
   useComments,
   useEditorState,
+  useOpenFormatShown,
   useScoreEditorContext,
 } from '@/features/edit-score'
 import { staffLayer } from '@/entities/piece'
@@ -59,6 +60,7 @@ export function EditorSheet({
     view: { openField, transposing, hidden },
   } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
+  const format = useOpenFormatShown()
   const addOnDrag = useEditorState((state) => state.addOnDrag)
   const caretShown = useEditorState((state) => state.caretShown)
   const rangesShown = useSettings((state) => selectScoreView(state).outOfRange)
@@ -94,11 +96,7 @@ export function EditorSheet({
   )
   return (
     <ScoreLookShown look={{ ranges, hiddenMarks: 'shown' }}>
-      <ScoreLayoutShown
-        layout={draft.layouts.score}
-        notation={draft.notation}
-        styles={draft.styles}
-      >
+      <ScoreLayoutShown layout={format} notation={draft.notation} styles={draft.styles}>
         <AddOnDragShown value={addOnDrag && caretShown}>
           <CaretShown value={caretShown}>
             <SheetCommentsShown value={sheetComments}>

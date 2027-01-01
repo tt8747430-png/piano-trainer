@@ -2,6 +2,7 @@ import { sameValue } from '@/shared/lib'
 import { chosenLine, lineWorded } from './line-words'
 import {
   HEADER_FIELDS,
+  formatKindOf,
   formatOf,
   savedLayout,
   savedNotation,
@@ -97,7 +98,8 @@ import {
   chordSet,
   chosenBars,
 } from './form-edits'
-import { hasFixedBars, lockedSystems, systemEndMoved, setBarLengths } from './bars'
+import { lockedSystems, systemEndMoved, setBarLengths } from './bars'
+import { hasFixedBars, openFormat, openLook } from './open-layout'
 import { fillSlashes } from './slashes'
 import { realizeChords } from './realize'
 import { timeRemoved } from './remove-time'
@@ -168,6 +170,7 @@ import {
   positionReset,
   positionResetEverywhere,
   movedInAllLayouts,
+  moveIn,
   placedMark,
   arched,
   slurEndMoved,
@@ -279,7 +282,7 @@ import { withRatio } from './ratios'
 import { cycledDots, toggledDot, toggledTuplet, withValue, type ChosenValue } from './values'
 import { letterKey } from './letter-pitch'
 
-type Keyed = Exclude<EditorAction, { readonly type: 'pitch' }>
+type Keyed = Exclude<EditorAction, { readonly type: 'pitch' | 'openLayout' }>
 
 function rowAfterRemoving(next: Draft, layer: Layer, place: number): Layer {
   if (layer === 'chords' || isHandLayer(layer)) return layer
@@ -393,8 +396,8 @@ function markNudged(
   if (!nudgeable(mark)) return noted({ ...state, mark: null }, action)
   const moved =
     by === null
-      ? positionReset(state.draft, mark, state.moveScope)
-      : nudged(state.draft, mark, by, state.moveScope)
+      ? positionReset(state.draft, mark, moveIn(state))
+      : nudged(state.draft, mark, by, moveIn(state))
   return moved === state.draft ? state : commit(state, moved, { mark, struck: null })
 }
 
@@ -486,6 +489,8 @@ const turnsOnOf = (action: Keyed): boolean | undefined =>
   action.type === 'line' ? action.turnsOn : undefined
 
 export function reduce(state: EditorState, action: EditorAction): EditorState {
+  if (action.type === 'openLayout')
+    return action.layoutRef === state.layoutRef ? state : { ...state, layoutRef: action.layoutRef }
   if (action.type === 'pitch') {
     const key = letterKey(state, action.letter, action.toward, action.shift)
     return key === null
@@ -536,12 +541,12 @@ const restAt = (draft: Draft, layer: NoteLayer, at: Tick): boolean =>
 
 function restLifted(state: EditorState, layer: NoteLayer, steps: number): EditorState {
   const ref = noteRef(layer, printedRestAt(state.draft, layer, state.caret))
-  const format = state.draft.layouts.score
+  const format = openFormat(state)
   const was = moveOf(format?.moves, ref, REST) ?? NO_OFFSET
   const next = movedLayout(format, ref, REST, { x: was.x, y: was.y + steps })
   return commit(
     state,
-    { ...state.draft, layouts: withLayoutFormat(state.draft.layouts, 'score', next) },
+    { ...state.draft, layouts: withLayoutFormat(state.draft.layouts, state.layoutRef, next) },
     { struck: null },
   )
 }
@@ -781,15 +786,15 @@ function reduceChosen(state: EditorState, action: Keyed): EditorState {
       )
     }
     case 'arch': {
-      const shaped = arched(state.draft, mark, action.to, state.moveScope)
+      const shaped = arched(state.draft, mark, action.to, moveIn(state))
       return shaped === state.draft && !action.joins
         ? state
         : commit(state, shaped, { mark, struck: null }, action.joins ?? false)
     }
     case 'slurEnd': {
       const raised = mark.kind.startsWith('tie')
-        ? tieEndRaised(state.draft, mark, action.end, action.to.y, state.moveScope)
-        : slurEndMoved(state.draft, mark, action.end, action.to, state.moveScope)
+        ? tieEndRaised(state.draft, mark, action.end, action.to.y, moveIn(state))
+        : slurEndMoved(state.draft, mark, action.end, action.to, moveIn(state))
       return raised === state.draft && !action.joins
         ? state
         : commit(state, raised, { mark, struck: null }, action.joins ?? false)
@@ -797,7 +802,7 @@ function reduceChosen(state: EditorState, action: Keyed): EditorState {
     case 'placeMark': {
       const joins = action.joins ?? false
       const before = dragBase(state, joins)
-      const moved = placedMark(before, mark, action.along, action.by, state.moveScope)
+      const moved = placedMark(before, mark, action.along, action.by, moveIn(state))
       if (moved === before && !joins) return state
       return commit(state, moved, { mark, struck: null }, joins)
     }
@@ -818,7 +823,7 @@ function reduceChosen(state: EditorState, action: Keyed): EditorState {
     case 'trillAccidental':
       return { ...noted(state, action), mark }
     case 'moveToAllLayouts': {
-      const moved = movedInAllLayouts(state.draft, mark)
+      const moved = movedInAllLayouts(state.draft, mark, state.layoutRef)
       return moved === state.draft ? state : commit(state, moved, { mark, struck: null })
     }
     case 'step':
@@ -832,7 +837,7 @@ function reduceChosen(state: EditorState, action: Keyed): EditorState {
       )
     case 'offsets': {
       const moved = action.moves.reduce(
-        (draft, { mark: each, by }) => nudged(draft, each, by, state.moveScope),
+        (draft, { mark: each, by }) => nudged(draft, each, by, moveIn(state)),
         state.draft,
       )
       return moved === state.draft ? state : commit(state, moved, { mark, struck: null })
@@ -1549,7 +1554,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'slurEnd':
       return state
     case 'resetPosition': {
-      const reset = positionsReset(draft, chosenBars(state))
+      const reset = positionsReset(draft, chosenBars(state), state.layoutRef)
       return reset === draft
         ? state
         : commit(state, reset, { struck: null, selection: state.selection })
@@ -1565,7 +1570,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
         action.tick,
         action.end,
         action.by,
-        state.moveScope,
+        moveIn(state),
       )
       return raised === draft && !action.joins
         ? state
@@ -1574,7 +1579,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'stemLength':
       return noteEdit(
         state,
-        (d, l) => stemLengthened(d, l, caret, action.by, state.moveScope),
+        (d, l) => stemLengthened(d, l, caret, action.by, moveIn(state)),
         spellSpan,
         action.joins ?? false,
       )
@@ -1919,12 +1924,12 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'barsBy':
       return action.count === 0 ? state : barsBy(state, action.count)
     case 'systemEnd': {
-      if (hasFixedBars(draft)) return state
+      if (hasFixedBars(state)) return state
       const moved = systemEndMoved(draft, action.move, action.from, action.next)
       return moved === draft ? state : commit(state, moved, { selection: null })
     }
     case 'lockSystems': {
-      return commit(state, lockedSystems(draft, action.starts))
+      return commit(state, lockedSystems(draft, action.starts, state.layoutRef))
     }
     case 'barCount':
       return barsCounted(state, action.count)
@@ -2005,12 +2010,12 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'tempo': {
       const marked = setTempoMark(draft, action.mark, action.unit, action.text, action.to)
       const looked =
-        action.look === undefined || action.look === (draft.layouts.score?.tempoLook ?? 'mark')
+        action.look === undefined || action.look === openLook(state).tempoLook
           ? marked
           : {
               ...marked,
-              layouts: withLayoutFormat(marked.layouts, 'score', {
-                ...marked.layouts.score,
+              layouts: withLayoutFormat(marked.layouts, state.layoutRef, {
+                ...openFormat(state),
                 tempoLook: action.look,
               }),
             }
@@ -2038,9 +2043,8 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return commit(state, Object.keys(header).length > 0 ? { ...named, header } : named)
     }
     case 'layout': {
-      const of = action.of ?? 'score'
-      const kind = of === 'score' ? 'score' : of.startsWith('part:') ? 'part' : 'custom'
-      const layout = savedLayout(action.layout, kind)
+      const of = action.of ?? state.layoutRef
+      const layout = savedLayout(action.layout, formatKindOf(of))
       if (sameValue(layout ?? {}, formatOf(draft.layouts, of) ?? {})) return state
       const layouts = withLayoutFormat(draft.layouts, of, layout)
       return commit(state, { ...draft, layouts }, {}, action.joins ?? false)

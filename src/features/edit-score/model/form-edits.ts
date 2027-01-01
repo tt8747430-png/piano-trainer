@@ -167,7 +167,7 @@ export function barsEdited(state: EditorState, edit: BarEdit): EditorState {
     case 'removeSystemBreaks':
       return commit(state, removeSystemBreaks(draft, systemBreaksScope(state)), { selection: null })
     case 'resetSystems':
-      return commit(state, resetSystems(draft))
+      return commit(state, resetSystems(draft, state.layoutRef))
     case 'newSection':
       return commit(state, newSection(draft, range.from), { selection: null })
   }

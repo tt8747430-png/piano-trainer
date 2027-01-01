@@ -1,7 +1,7 @@
 import { MusicSign, TempoPicker, type TempoValue } from '@piano/ui/music'
 import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
-import { fullLayout, PIECE_TEMPO } from '@/entities/piece'
+import { PIECE_TEMPO } from '@/entities/piece'
 import {
   aroundTempo,
   beatUnit,
@@ -19,6 +19,7 @@ import {
 import { Button, Choice, Sheet } from '@piano/ui'
 import { tempoHere, tempoMarkedAt } from '../model/caret-marks'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
+import { openLook } from '../model/open-layout'
 import { useHearTempo } from './use-hear-tempo'
 
 interface TempoChangeSet {
@@ -69,7 +70,7 @@ export function TempoPopover({ trigger }: { trigger: ReactElement }) {
       ? null
       : tempoMark(state.draft.tempoTo, unit, state.draft.meter),
   )
-  const look = useEditorState((state) => fullLayout(state.draft.layouts.score).tempoLook)
+  const look = useEditorState((state) => openLook(state).tempoLook)
   const hearTempo = useHearTempo()
   const written: SongTempo = { mark, unit, text, upTo, look }
   const [staged, setStaged] = useState<SongTempo | null>(null)

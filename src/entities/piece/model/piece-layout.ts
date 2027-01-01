@@ -422,8 +422,10 @@ const PART_DEFAULTS: Pick<FullLayout, 'pitch' | 'multiRests' | 'staffSize'> = {
   staffSize: PART_STAFF_MM,
 }
 
-const standardOf = (kind: LayoutKind): FullLayout =>
-  kind === 'part' ? { ...STANDARD_LAYOUT, ...PART_DEFAULTS } : STANDARD_LAYOUT
+export const formatDrawn = (
+  layout: LayoutFormat | undefined,
+  kind: LayoutKind,
+): LayoutFormat | undefined => (kind === 'part' ? { ...PART_DEFAULTS, ...layout } : layout)
 
 function inRange(value: unknown, range: Range): number | undefined {
   if (typeof value !== 'number' || !Number.isFinite(value)) return undefined
@@ -535,7 +537,7 @@ function savedGroups(saved: unknown): CondenseGroups | undefined {
 
 export function savedLayout(saved: unknown, kind: LayoutKind = 'score'): LayoutFormat | undefined {
   if (!isRecord(saved)) return undefined
-  const standards = standardOf(kind)
+  const standards = fullLayout(formatDrawn(undefined, kind))
   const kept: { -readonly [K in keyof LayoutFormat]: LayoutFormat[K] } = {}
   const keep = <K extends keyof FullLayout>(key: K, value: LayoutFormat[K] | undefined) => {
     const standard = standards[key]
@@ -633,10 +635,7 @@ export function savedLayout(saved: unknown, kind: LayoutKind = 'score'): LayoutF
   return Object.keys(kept).length > 0 ? kept : undefined
 }
 
-export const fullLayout = (
-  layout: LayoutFormat | undefined,
-  kind: LayoutKind = 'score',
-): FullLayout => {
+export const fullLayout = (layout: LayoutFormat | undefined): FullLayout => {
   const {
     condense: _condense,
     condenseGroups: _groups,
@@ -648,7 +647,7 @@ export const fullLayout = (
     staffRooms: _rooms,
     ...format
   } = layout ?? {}
-  return { ...standardOf(kind), ...format }
+  return { ...STANDARD_LAYOUT, ...format }
 }
 
 export const staffNamingOf = (layout: LayoutFormat | undefined, named: number): StaffNaming =>
@@ -682,8 +681,8 @@ const STRETCH_PAST: Readonly<Record<LastSystem, number>> = { never: 1, pastHalf:
 export const stretchLastPast = (layout: LayoutFormat | undefined): number =>
   STRETCH_PAST[fullLayout(layout).lastSystem]
 
-export const staffScale = (layout: LayoutFormat | undefined, kind: LayoutKind = 'score'): number =>
-  fullLayout(layout, kind).staffSize / STAFF_MM.standard
+export const staffScale = (layout: LayoutFormat | undefined): number =>
+  fullLayout(layout).staffSize / STAFF_MM.standard
 
 const staffSpacesOf = (layout: LayoutFormat, rooms: StaffNumbers): StaffNumbers =>
   Object.fromEntries(

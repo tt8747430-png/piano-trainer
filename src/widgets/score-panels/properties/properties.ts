@@ -151,10 +151,10 @@ const sung = (n: PlacedNote): boolean => (n.lyrics ?? []).some(Boolean)
 const inSpaces = (value: number) => String(hundredths(value))
 
 function markProperties(state: EditorState, t: TFunction<'editor'>): readonly Property[] {
-  const { draft, mark } = state
+  const { draft, mark, layoutRef } = state
   if (!mark) return []
-  const local = movedLocally(draft, mark)
-  const { x, y } = markOffsetOf(draft, mark)
+  const local = movedLocally(draft, mark, layoutRef)
+  const { x, y } = markOffsetOf(draft, mark, layoutRef)
   const common = 'common'
   const line = chosenLine(state)
   return [

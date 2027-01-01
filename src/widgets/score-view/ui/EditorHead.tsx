@@ -5,7 +5,12 @@ import { flowOf, sheetHeader, TITLE_MAX, useSaidHeader } from '@/entities/piece'
 import { HEAD_STEP } from '@piano/ui/score'
 import { moveOf, TEXT } from '@piano/music/notation'
 import { NO_OFFSET } from '@piano/music'
-import { useEditorState, useScoreEditorContext, movedLayout } from '@/features/edit-score'
+import {
+  openFormat,
+  useEditorState,
+  useScoreEditorContext,
+  movedLayout,
+} from '@/features/edit-score'
 import { leftToScroll } from '../model/tap-through'
 import { useScoreDrag } from '../model/use-score-drag'
 import { ScoreHead, type HeadField, type HeadPlace } from './ScoreHead'
@@ -15,7 +20,7 @@ const DRAG_FROM = 8
 function useHeadGrab(): (ref: string) => (event: PointerEvent<HTMLElement>) => void {
   const drag = useScoreDrag()
   const { actions } = useScoreEditorContext()
-  const layout = useEditorState((state) => state.draft.layouts.score)
+  const layout = useEditorState(openFormat)
   return (ref) => (event) => {
     if (event.button !== 0) return
     event.stopPropagation()

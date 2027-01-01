@@ -5,7 +5,6 @@ import {
   fullLayout,
   notationStyleOf,
   type LayoutFormat,
-  type LayoutKind,
   type NotationRules,
 } from '@/entities/piece'
 import { StaffNamesShown } from './use-system-names'
@@ -14,16 +13,14 @@ export function ScoreLayoutShown({
   layout,
   notation,
   styles,
-  kind = 'score',
   children,
 }: {
   layout: LayoutFormat | undefined
   notation: NotationRules | undefined
   styles: TextStyles | undefined
-  kind?: LayoutKind
   children: ReactNode
 }) {
-  const full = fullLayout(layout, kind)
+  const full = fullLayout(layout)
   const look: Partial<ScoreLook> = {
     font: full.font,
     notation: notationStyleOf(notation, layout),
