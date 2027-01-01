@@ -234,6 +234,8 @@ export interface PrintedName {
 
 export type StaffLabels = Readonly<Partial<Record<SingleStaff | 'piano', PrintedName>>>
 
+const TYPED_NUMBER = /^\s*(\d+)\s*\.\s*(\S.*)$/s
+
 const typed = (...kinds: readonly (string | false | undefined)[]): string => {
   const kept = kinds.filter(Boolean)
   return kept.length > 0 ? ` type="${kept.join(' ')}"` : ''
@@ -1593,11 +1595,12 @@ class Writer {
         const con = syllable.hyphen ? 'd' : syllable.held > 0 ? 'u' : null
         const attrs = [wordpos ? ` wordpos="${wordpos}"` : '', con ? ` con="${con}"` : ''].join('')
         const number = syllable.chorus ? null : this.verseNumber(layer.staff, sung, verse)
-        const typed = /^\s*\d+\s*\./.test(syllable.text)
-        const label = number !== null && !typed ? `<label>${number}.</label>` : ''
+        const [, typed, said] = TYPED_NUMBER.exec(syllable.text) ?? []
+        const shown = typed ?? number
+        const label = shown === null ? '' : `<label>${shown}.</label>`
         const look = this.looks.lyrics
         const italic = look.italic || syllable.chorus || translations.includes(verse + 1)
-        return `<verse xml:id="${idOf(verse)}" n="${verse + 1}"${syllable.hyphen ? ' type="joined"' : ''}${above ? ' place="above"' : ''}>${label}<syl${attrs}${faceAttrs({ ...look, italic })}>${escapeXml(syllable.text)}</syl></verse>`
+        return `<verse xml:id="${idOf(verse)}" n="${verse + 1}"${syllable.hyphen ? ' type="joined"' : ''}${above ? ' place="above"' : ''}>${label}<syl${attrs}${faceAttrs({ ...look, italic })}>${escapeXml(said ?? syllable.text)}</syl></verse>`
       })
       .join('')
     return written && written + freeLine
