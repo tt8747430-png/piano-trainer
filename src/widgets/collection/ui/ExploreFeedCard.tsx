@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { Bookmark, MoreHorizontal } from 'lucide-react'
+import { Bookmark, Flag } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFigureNames } from '@/entities/pattern'
@@ -22,11 +22,11 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
   const hands = useFigureNames()(entry.meta)
   const [reporting, setReporting] = useState(false)
   const type = entry.meta.type === 'other' ? undefined : entry.meta.type
-  const more = (
+  const report = (
     <>
       <Button
         tone="ghost"
-        icon={MoreHorizontal}
+        icon={Flag}
         label={t('explore.report', { title: entry.title })}
         title={t('public.report')}
         onClick={() => setReporting(true)}
@@ -97,7 +97,7 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
           </Badge>
         </span>
         <span role="cell" className="relative flex justify-end">
-          {more}
+          {report}
         </span>
       </div>
     )
@@ -105,7 +105,7 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
     <li className="min-w-0">
       <PublicEntryRow
         entry={entry}
-        controls={more}
+        controls={report}
         link={
           <Link
             to="/songs/public/$itemId"

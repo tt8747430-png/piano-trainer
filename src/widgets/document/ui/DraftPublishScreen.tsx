@@ -47,12 +47,7 @@ export function DraftPublishScreen<T>({
   const wordsOf = useProblemWords(unreadable)
   const publishing = useDraftPublishing({ draft, unreadable, onReset: draft.reopen })
   const url = `${window.location.origin}${path}`
-  const missing =
-    published === true && !draft.drafted
-      ? t('publishPage.changesNone')
-      : rights
-        ? undefined
-        : t('songs:public.needsRights')
+  const publishable = draft.drafted || published === false
   const publish = async () => {
     if (!(await publishing.publish())) return
     setRights(false)
@@ -89,14 +84,14 @@ export function DraftPublishScreen<T>({
           <StatusDot state={STANDING_DOT[standing]}>
             {t(`publishPage.standing.${standing}`)}
           </StatusDot>
-          <Group surface="bare" title={t('publishPage.changes')} info={t('publishPage.whyBody')}>
-            <p className="text-pretty">
-              {draft.drafted || !published
-                ? t('publishPage.changesDrafted')
-                : t('publishPage.changesNone')}
-            </p>
-          </Group>
-          <Group surface="bare" title={t('publishPage.preview')}>
+          {published ? (
+            <Group surface="bare" title={t('publishPage.changes')}>
+              <p className="text-pretty">
+                {draft.drafted ? t('publishPage.changesDrafted') : t('publishPage.changesNone')}
+              </p>
+            </Group>
+          ) : null}
+          <Group surface="bare" title={t('publishPage.preview')} info={t('publishPage.whyBody')}>
             {preview}
           </Group>
           {published ? (
@@ -129,27 +124,33 @@ export function DraftPublishScreen<T>({
               </Group>
             </Group>
           ) : null}
-          <div className="mt-auto flex flex-col gap-3 pt-4">
-            <Checkbox
-              checked={rights}
-              onCheckedChange={setRights}
-              label={
-                <>
-                  {t(kind === 'piece' ? 'songs:public.rights' : 'songs:public.rightsNoComposer')}{' '}
-                  <Link to="/legal/terms" className="inline-link">
-                    {t('songs:public.terms')}
-                  </Link>
-                </>
-              }
-            />
-            <Button
-              size="large"
-              waiting={publishing.busy}
-              reason={missing}
-              onClick={() => void publish()}
-            >
-              {published ? t('publishPage.publishNew') : t('publishPage.publish')}
-            </Button>
+          <div className="mt-auto flex flex-col gap-3 pt-4 empty:hidden">
+            {publishable ? (
+              <>
+                <Checkbox
+                  checked={rights}
+                  onCheckedChange={setRights}
+                  label={
+                    <>
+                      {t(
+                        kind === 'piece' ? 'songs:public.rights' : 'songs:public.rightsNoComposer',
+                      )}{' '}
+                      <Link to="/legal/terms" className="inline-link">
+                        {t('songs:public.terms')}
+                      </Link>
+                    </>
+                  }
+                />
+                <Button
+                  size="large"
+                  waiting={publishing.busy}
+                  reason={rights ? undefined : t('songs:public.needsRights')}
+                  onClick={() => void publish()}
+                >
+                  {published ? t('publishPage.publishNew') : t('publishPage.publish')}
+                </Button>
+              </>
+            ) : null}
             {published && removable ? (
               <Button
                 size="large"
