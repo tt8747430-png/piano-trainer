@@ -448,6 +448,7 @@ export {
   sameTrack,
   TRACK_NAME_MAX,
   trackName,
+  type AgreedSheet,
   type OnlineLink,
   type TrackInHand,
 } from './model/chord-tracks'

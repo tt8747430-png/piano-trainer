@@ -76,8 +76,7 @@ export function chordSheetsBecomeSongs(saved: unknown): unknown {
     if (isText(sheet.id)) renamed.set(sheet.id, id)
     const draft = trackOfText(sheet.draft)
     if (draft) drafts[id] = draft
-    const link = onlineLinkOf(sheet.online)
-    if (link) links[id] = link
+    if (onlineLinkOf(sheet.online)) links[id] = sheet.online
     return [songOfSheet(id, { ...sheet, name }, track)]
   })
   const recent = [

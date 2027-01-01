@@ -4,13 +4,19 @@ import { sheetOfTrack, type ChordTrack } from './chord-track'
 import { isKeyText } from './key-text'
 import { bandOf, bandTempo, defaultBand, type SongBand } from './song-band'
 
+export interface AgreedSheet {
+  readonly body: string
+  readonly style: string
+  readonly tempo: number
+}
+
 export interface OnlineLink {
   readonly id: string
   readonly canEdit: boolean
   readonly mine: boolean
   readonly revision: number
   readonly unsent: boolean
-  readonly agreed?: string
+  readonly agreed?: AgreedSheet
 }
 
 export interface TrackInHand extends ChordTrack {
@@ -76,6 +82,17 @@ function inHandOf(saved: unknown): TrackInHand {
 
 const LINK_ID = /^[0-9a-f-]{36}$/
 
+function agreedOf(saved: unknown): { agreed?: AgreedSheet } {
+  if (!isRecord(saved) || !isText(saved.body) || !isText(saved.style)) return {}
+  return {
+    agreed: {
+      body: saved.body,
+      style: saved.style,
+      tempo: bandTempo(saved.tempo, NEW_TRACK_TEMPO),
+    },
+  }
+}
+
 export function onlineLinkOf(saved: unknown): OnlineLink | null {
   if (!isRecord(saved) || !isText(saved.id) || !LINK_ID.test(saved.id)) return null
   const revision = saved.revision
@@ -88,7 +105,7 @@ export function onlineLinkOf(saved: unknown): OnlineLink | null {
         ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.round(revision)))
         : 0,
     unsent: saved.unsent === true,
-    ...(saved.unsent === true && isText(saved.agreed) ? { agreed: saved.agreed } : {}),
+    ...agreedOf(saved.agreed),
   }
 }
 

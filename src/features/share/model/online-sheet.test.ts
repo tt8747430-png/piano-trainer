@@ -20,15 +20,16 @@ async function sharedSheet(body: string) {
   }
   let online = true
   const answer = <T>(value: T) => Promise.resolve(online ? ({ ok: true, value } as const) : OFFLINE)
-  const write = (next: string) => {
-    sheet = { ...sheet, body: next, revision: sheet.revision + 1 }
+  const write = (body: string, band: Partial<Pick<OnlineSheet, 'style' | 'tempo'>> = {}) => {
+    sheet = { ...sheet, ...band, body, revision: sheet.revision + 1 }
     return sheet.revision
   }
   const port: ChordSharePort = {
     share: () => answer(LINK),
     setAccess: () => answer(undefined),
     read: () => answer(sheet),
-    write: (_, content) => (online ? answer(write(content.body)) : Promise.resolve(OFFLINE)),
+    write: (_, content) =>
+      online ? answer(write(content.body, content)) : Promise.resolve(OFFLINE),
     open: () => ({ sendPlaying: () => undefined, close: () => undefined }),
   }
   const storage = createMemoryStorage()
@@ -36,12 +37,14 @@ async function sharedSheet(body: string) {
   const store = opensApp()
   const opened = await openLink(port, store, LINK)
   const id = opened.ok ? (opened.value ?? '') : ''
-  const lines = (of = store) => of.getState().songs.find((song) => song.id === id)?.lines
+  const song = (of = store) => of.getState().songs.find((each) => each.id === id)
+  const lines = (of = store) => song(of)?.lines
   return {
     port,
     store,
     opensApp,
     id,
+    song,
     lines,
     online: () => sheet,
     elsewhere: write,
@@ -113,4 +116,26 @@ it('keeps a second save that fails while the first one is still on its way', asy
   expect(sheet.lines()).toEqual(['{verse} Am G'])
   await sendUnsent(sheet.port, sheet.store, sheet.id)
   expect(sheet.online().body).toBe('C 4/4; verse: Am | G')
+})
+
+it('keeps the tempo and style someone else changed while a sheet was saved offline', async () => {
+  const sheet = await sharedSheet('C 4/4; verse: C | G')
+  sheet.connect(false)
+  sheet.edit('{verse} Em G')
+  await saveOnline(sheet.port, sheet.store, sheet.id)
+  sheet.elsewhere('C 4/4; verse: C | G', { tempo: 120, style: 'swing' })
+  sheet.connect(true)
+  await sendUnsent(sheet.port, sheet.store, sheet.id)
+  expect(sheet.online()).toMatchObject({ tempo: 120, style: 'swing' })
+  expect(sheet.song()).toMatchObject({ tempo: 120, band: { style: 'swing' } })
+})
+
+it('keeps a tempo chosen here when someone else changes only chords', async () => {
+  const sheet = await sharedSheet('C 4/4; verse: C | G')
+  sheet.store.setState(({ songs }) => ({
+    songs: songs.map((song) => (song.id === sheet.id ? { ...song, tempo: 70 } : song)),
+  }))
+  sheet.elsewhere('C 4/4; verse: C | D')
+  takeOnline(sheet.store, sheet.id, sheet.online())
+  expect(sheet.song()).toMatchObject({ tempo: 70, lines: ['{verse} C D'] })
 })

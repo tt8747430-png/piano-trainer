@@ -1,3 +1,4 @@
+import { agreedSheetsNameTheirTempo } from './agreed-sheet-step'
 import { renamePattern } from '@/entities/pattern/@x/piece'
 import { isRecord, unchangedSave, withoutFields } from '@/shared/lib'
 import { renameSong } from './personal/song'
@@ -348,6 +349,7 @@ export const PIECES_STEPS = {
   50: basePrintsNamed,
   51: chorusStarsRead,
   52: liveBeatsNameTheirTime,
+  53: agreedSheetsNameTheirTempo,
 } as const
 
 export const HISTORY_STEPS = {
