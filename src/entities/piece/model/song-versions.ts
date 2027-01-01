@@ -27,7 +27,7 @@ export interface SongVersions {
 export const VERSION_NAME_MAX = 60
 
 const SAVED_ID = /^v[1-9]\d*$/
-const isBuiltIn = (value: unknown): value is BuiltInVersion =>
+export const isBuiltInVersion = (value: unknown): value is BuiltInVersion =>
   BUILT_IN_VERSIONS.some((each) => each === value)
 
 const HARMONY_VERSION = /^harmony:([a-z0-9-]{1,40})$/
@@ -60,7 +60,7 @@ export const isVersionRef = (value: unknown): value is string =>
   typeof value === 'string' && (SAVED_ID.test(value) || PUBLISHED_VERSION.test(value))
 
 export const isFixedVersion = (value: unknown): value is string =>
-  isBuiltIn(value) ||
+  isBuiltInVersion(value) ||
   (typeof value === 'string' && (HARMONY_VERSION.test(value) || PUBLISHED_VERSION.test(value)))
 
 export const NO_VERSIONS: SongVersions = { list: [], opens: 'original', next: 1, names: {} }
@@ -131,5 +131,3 @@ export function songVersionsOf(value: unknown, readChanges: ChangesReader): Song
     ...(Object.keys(basePrints).length > 0 ? { basePrints } : {}),
   }
 }
-
-export const isBuiltInVersion = isBuiltIn

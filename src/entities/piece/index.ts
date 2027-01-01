@@ -145,11 +145,18 @@ export {
   castStaves,
   playersOf,
 } from './model/players'
-export { choirSplit, closedScore, openedScore, sungName } from './model/choir-staves'
+export {
+  canCloseScore,
+  canOpenScore,
+  choirSplit,
+  closedScore,
+  openedScore,
+  sungName,
+} from './model/choir-staves'
 export { runsWith, runsWithin, runsWithout } from './model/extra-staves'
 export { rebarred, resectioned, retimed } from './model/rebar'
 export { restaffed } from './model/restaff'
-export { pianoReduction } from './model/piano-reduction'
+export { canReduceToPiano, pianoReduction } from './model/piano-reduction'
 export { noteStaff, soundOfInstrument } from './model/staff-sounds'
 export {
   changedGroup,

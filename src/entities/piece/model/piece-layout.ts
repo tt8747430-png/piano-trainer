@@ -3,6 +3,7 @@ import { CAPO_FRETS } from '@piano/music/arrangement'
 import {
   isSingleStaff,
   isStaffId,
+  oneOf,
   type Cue,
   type Moves,
   type StaffId,
@@ -432,9 +433,6 @@ function inRange(value: unknown, range: Range): number | undefined {
   const stepped = Math.round(value / range.step) * range.step
   return hundredths(Math.min(range.max, Math.max(range.min, stepped)))
 }
-
-const oneOf = <T extends string | number>(choices: readonly T[], value: unknown): T | undefined =>
-  choices.find((choice) => choice === value)
 
 const STEM_WAYS = ['up', 'down'] as const
 

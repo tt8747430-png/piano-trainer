@@ -260,7 +260,7 @@ export function bracketsOf(cast: Cast): readonly StaffBracket[] {
   const players = playersOf(cast)
   return groupsOf(cast).flatMap((group) => {
     const members = players.filter((player) => group.players.includes(player.id))
-    const staves = singleOnly(members.flatMap(playerStaves))
+    const staves = singleStavesOf(members.flatMap(playerStaves))
     return staves.length > 1
       ? [{ staves, ...(group.choir ? {} : { barlinesJoined: true as const }) }]
       : []
@@ -449,7 +449,7 @@ export function withLayoutFormat(
   })
 }
 
-const singleOnly = (staves: readonly StaffId[]): SingleStaff[] => staves.filter(isSingleStaff)
+const singleStavesOf = (staves: readonly StaffId[]): SingleStaff[] => staves.filter(isSingleStaff)
 
 export interface LayoutWords {
   readonly name: (name: StaffName) => string
@@ -471,7 +471,7 @@ function switchingOf(layout: ResolvedLayout, words: LayoutWords): SwitchingPlaye
           ? layout.staffNames[staffPlace(first)]
           : undefined)
       const name = own === undefined ? words.kind(instrument.instrument) : words.name(own)
-      return { staves: singleOnly(instrument.staves), name, warning: words.to(name) }
+      return { staves: singleStavesOf(instrument.staves), name, warning: words.to(name) }
     })
     return instruments.every(
       (each, at) => each.staves.length === player.instruments[at]?.staves.length,
@@ -508,7 +508,7 @@ export const notationLayoutOf = (layout: ResolvedLayout, words?: LayoutWords): N
   ...(layout.kind === 'part' ? { evenlySpaced: true } : {}),
   chords: layout.chords,
   ...(layout.full.answers === 'hidden' ? { answersHidden: true } : {}),
-  condensed: layout.condensed.map(singleOnly),
+  condensed: layout.condensed.map(singleStavesOf),
   ...(layout.brackets.length > 0 ? { brackets: layout.brackets } : {}),
   ...(words
     ? {

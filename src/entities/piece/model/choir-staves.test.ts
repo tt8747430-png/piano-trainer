@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { closedScore, openedScore } from './choir-staves'
+import { canCloseScore, canOpenScore, choirSplit, closedScore, openedScore } from './choir-staves'
 import { readDraft, writeDraft, type Draft } from './draft'
 import { groupsOf, playersOf } from './players'
+import type { PieceStaff } from './types'
 
 const men: Draft = {
   ...readDraft({
@@ -70,8 +71,136 @@ describe('an open score merged into a closed one', () => {
     expect(texts(openedScore(shared))).toEqual(texts(sung))
   })
 
-  it('leaves a score with nothing to merge or open as it is', () => {
+  it('leaves a score with nothing to merge or open as it is, and says so', () => {
     expect(closedScore(closed)).toBe(closed)
     expect(openedScore(men)).toBe(men)
+    expect([men, closed].map(canCloseScore)).toEqual([true, false])
+    expect([men, closed].map(canOpenScore)).toEqual([false, true])
+  })
+
+  it('keeps a slur from one voice to the next', () => {
+    const across: Draft = {
+      ...men,
+      spans: [{ kind: 'slur', layer: 'staff2', from: 0, to: 2 * 10080, endsOn: 'below' }],
+    }
+    const merged = closedScore(across)
+    expect(merged.spans).toEqual([
+      { kind: 'slur', layer: 'staff1', from: 0, to: 2 * 10080, endVoice: 2 },
+    ])
+    expect(openedScore(merged).spans).toEqual(across.spans)
+  })
+})
+
+const scoreOf = (staves: readonly PieceStaff[], spans: Draft['spans'] = []): Draft => ({
+  ...readDraft({
+    key: 'C',
+    meter: '4/4',
+    tempo: 80,
+    pattern: 'r1',
+    lines: ['{verse} C C'],
+    staves,
+    leadSheet: true,
+  }),
+  spans,
+})
+const written = (draft: Draft) => writeDraft(draft).staves?.map((staff) => staff.notes)
+
+describe('a staff with more voices than names', () => {
+  const extra = 'C5/4 v2:E4/4@1 v3:G4/4@1 v3:A4/4@5'
+
+  it.each([
+    ['split', openedScore],
+    ['imported', choirSplit],
+  ])('keeps the others as a second voice when %s', (_how, split) => {
+    expect(written(split(scoreOf([{ name: 'Soprano, Alto', notes: extra }])))).toEqual([
+      'C5/4 v2:G4/4@1 v2:A4/4@5',
+      'E4/4',
+    ])
+  })
+
+  it('stays closed when its names are no pair of voices', () => {
+    const closed = scoreOf([{ name: 'Tenor 1, Tenor 2', notes: extra }])
+    const sung: Draft = {
+      ...closed,
+      staves: closed.staves.map((staff) => ({
+        ...staff,
+        notes: staff.notes.map((n) => ({ ...n, lyrics: word('la') })),
+      })),
+    }
+    expect(openedScore(sung)).toBe(sung)
+  })
+})
+
+describe('a slur when a closed staff is split', () => {
+  const choir: PieceStaff = { name: 'Soprano, Alto', notes: 'C5/4 v2:E4/4@1' }
+  const organ: PieceStaff = { name: 'Organ', notes: 'C5/4 D5/4' }
+  const viola: PieceStaff = { name: 'Viola', notes: 'C4/4 D4/4' }
+  const slur = { kind: 'slur', from: 0, to: 4 * 10080 } as const
+
+  it.each<[string, readonly PieceStaff[], Draft['spans'], Draft['spans']]>([
+    [
+      'from the organ to the soprano goes, and the next one stays the viola’s',
+      [choir, organ, viola],
+      [
+        { ...slur, layer: 'staff1', endsOn: 'above' },
+        { ...slur, layer: 'staff2' },
+      ],
+      [{ ...slur, layer: 'staff3' }],
+    ],
+    [
+      'from the organ to the alto still reaches it',
+      [choir, organ],
+      [{ ...slur, layer: 'staff1', endsOn: 'above', endVoice: 2 }],
+      [{ ...slur, layer: 'staff2', endsOn: 'above' }],
+    ],
+    [
+      'from the alto to the organ still reaches it',
+      [choir, organ],
+      [{ ...slur, layer: 'staff0', voice: 2, endsOn: 'below', endVoice: 1 }],
+      [{ ...slur, layer: 'staff1', endsOn: 'below' }],
+    ],
+  ])('%s', (_what, staves, spans, after) => {
+    expect(openedScore(scoreOf(staves, spans)).spans).toEqual(after)
+  })
+})
+
+describe('shared words under a slur', () => {
+  const sungTo = (words: readonly (readonly [string, number] | null)[], spans: Draft['spans']) => {
+    const open = scoreOf(
+      [
+        { name: 'Soprano', notes: 'C5/1 D5/1 E5/1 F5/1' },
+        { name: 'Alto', notes: 'A4/1 B4/1 C5/1 D5/1' },
+      ],
+      spans,
+    )
+    const lower = ['one', 'two', 'three', 'four']
+    return {
+      ...open,
+      staves: open.staves.map((staff, place) => ({
+        ...staff,
+        notes: staff.notes.map((n, at) => {
+          const [text, held] = (place === 0 ? words[at] : [lower[at] ?? '', 0]) ?? []
+          return text === undefined
+            ? n
+            : { ...n, lyrics: [{ text, hyphen: false, held: held ?? 0 }] }
+        }),
+      })),
+    }
+  }
+
+  it.each<[string, readonly (readonly [string, number] | null)[]]>([
+    [
+      'come back to each note of a phrase',
+      [
+        ['one', 0],
+        ['two', 0],
+        ['three', 0],
+        ['four', 0],
+      ],
+    ],
+    ['leave the notes a syllable is held over', [['one', 2], null, null, ['four', 0]]],
+  ])('%s', (_what, words) => {
+    const open = sungTo(words, [{ kind: 'slur', layer: 'staff0', from: 0, to: 3 * 10080 }])
+    expect(texts(openedScore(closedScore(open)))).toEqual(texts(open))
   })
 })

@@ -1,9 +1,9 @@
 import type { ParseKeys } from 'i18next'
 import type { PlacedNote } from '@piano/music/arrangement'
 import {
-  closedScore,
-  openedScore,
-  pianoReduction,
+  canCloseScore,
+  canOpenScore,
+  canReduceToPiano,
   type Draft,
   type HandId,
   type NoteLayer,
@@ -1819,19 +1819,19 @@ export const COMMAND_LIST = [
     'score/close-score',
     'choirStaves.close',
     { type: 'closeScore' },
-    { state: ({ draft }) => when(closedScore(draft) !== draft, 'reason.noOpenChoir') },
+    { state: ({ draft }) => when(canCloseScore(draft), 'reason.noOpenChoir') },
   ),
   edit(
     'score/open-score',
     'choirStaves.open',
     { type: 'openScore' },
-    { state: ({ draft }) => when(openedScore(draft) !== draft, 'reason.noClosedChoir') },
+    { state: ({ draft }) => when(canOpenScore(draft), 'reason.noClosedChoir') },
   ),
   edit(
     'score/reduce-to-piano',
     'choirStaves.reduce',
     { type: 'reduceToPiano' },
-    { state: ({ draft }) => when(pianoReduction(draft) !== draft, 'reason.noReduction') },
+    { state: ({ draft }) => when(canReduceToPiano(draft), 'reason.noReduction') },
   ),
   ...noteheadCommands,
   edit(

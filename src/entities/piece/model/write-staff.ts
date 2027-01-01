@@ -2,7 +2,7 @@ import type { StaffNote } from '@piano/music/arrangement'
 import { TICKS_PER_BEAT, type Clef, type RestMarks, type Tick } from '@piano/music'
 import { beatsText } from './beats'
 import { CLEF_TOKEN, voiceToken } from './parse-hands'
-import { chordsOf, heldTokens, marksText, noteText, restTokens, voiceRestText } from './write-hands'
+import { chordsOf, chordText, heldTokens, restTokens, voiceRestText } from './write-hands'
 
 interface BarSpan {
   readonly startTick: Tick
@@ -25,11 +25,6 @@ function rests(
   const cuts = bars.map((bar) => bar.startTick).filter((start) => start > from && start < to)
   return [from, ...cuts].flatMap((at, i) => restTokens(at, cuts[i] ?? to, marked))
 }
-
-const chordText = (chord: readonly StaffNote[], first: StaffNote, at: boolean): string =>
-  `${chord.map((n) => noteText(n, true)).join('+')}/${beatsText(first.durationTicks)}` +
-  (at ? `@${beatsText(first.startTick + TICKS_PER_BEAT)}` : '') +
-  marksText(first)
 
 export function writeStaff(
   notes: readonly StaffNote[],
@@ -66,7 +61,7 @@ export function writeStaff(
     placed.push({
       tick: first.startTick,
       order: 1,
-      text: chordText(chord, first, first.startTick < running),
+      text: chordText(chord, first, first.startTick < running, true),
     })
     running = first.startTick + first.durationTicks
   }
@@ -91,7 +86,7 @@ export function writeStaff(
     placed.push({
       tick: first.startTick,
       order: 2,
-      text: `${voiceToken(first.voice)}${chordText(chord, first, true)}`,
+      text: `${voiceToken(first.voice)}${chordText(chord, first, true, true)}`,
     })
   }
   const tokens: string[] = []

@@ -115,16 +115,16 @@ export function withoutGroup(music: Cast, id: string): CastEdit {
   return { players, groups: groups.filter((group) => group.id !== id) }
 }
 
-const singleOnly = (player: Player): boolean => playerStaves(player).every(isSingleStaff)
+const hasSingleStavesOnly = (player: Player): boolean => playerStaves(player).every(isSingleStaff)
 
-const placesOf = (player: Player): number[] =>
-  playerStaves(player).flatMap((staff) => (isSingleStaff(staff) ? [staffPlace(staff)] : []))
+export const staffPlacesOf = (player: Player): number[] =>
+  playerStaves(player).filter(isSingleStaff).map(staffPlace)
 
 const plainOnly = (player: Player): boolean =>
   player.instruments.length === 1 && player.instruments.every((each) => !each.divisi)
 
 export const isSplittable = (player: Player): boolean =>
-  playerStaves(player).length > 1 && singleOnly(player) && plainOnly(player)
+  playerStaves(player).length > 1 && hasSingleStavesOnly(player) && plainOnly(player)
 
 export function splitPlayer(music: Cast, id: PlayerId): CastEdit {
   const { players, groups } = castOf(music)
@@ -162,10 +162,11 @@ export function nextJoinable(music: Cast, id: PlayerId): Player | undefined {
   const at = players.findIndex((player) => player.id === id)
   const player = players[at]
   const next = players[at + 1]
-  if (!player || !next || !singleOnly(player) || !singleOnly(next)) return undefined
+  if (!player || !next || !hasSingleStavesOnly(player) || !hasSingleStavesOnly(next))
+    return undefined
   if (!plainOnly(player) || !plainOnly(next)) return undefined
-  const last = Math.max(...placesOf(player))
-  const first = Math.min(...placesOf(next))
+  const last = Math.max(...staffPlacesOf(player))
+  const first = Math.min(...staffPlacesOf(next))
   return first === last + 1 ? next : undefined
 }
 

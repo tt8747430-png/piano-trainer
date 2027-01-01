@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { closedScore } from './choir-staves'
 import { readDraft, writeDraft, type Draft } from './draft'
-import { pianoReduction } from './piano-reduction'
+import { canReduceToPiano, pianoReduction } from './piano-reduction'
 import { playersOf } from './players'
 
 const men = (tenor2: string) =>
@@ -31,8 +31,11 @@ it('gives the upper voices to the right hand and the lower ones to the left', ()
   expect(playersOf(reduced)).toHaveLength(5)
 })
 
-it('writes a unison once', () => {
-  expect(hands(pianoReduction(men('E4/2 D4/2')))[0]).toBe('E4/2 D4+F4/2')
+it.each([
+  ['of one length', 'E4/2 D4/2', 'E4/2 D4+F4/2'],
+  ['whose shorter note is written first', 'E4/4', 'r/2 F4/2 v2:E4/4@1'],
+])('writes a unison %s once', (_what, tenor2, upper) => {
+  expect(hands(pianoReduction(men(tenor2)))[0]).toBe(upper)
 })
 
 it('reads a closed score alike', () => {
@@ -40,7 +43,7 @@ it('reads a closed score alike', () => {
   expect(hands(pianoReduction(closedScore(open)))).toEqual(hands(pianoReduction(open)))
 })
 
-it('leaves a piano part that has notes, and a score with no choir', () => {
+it('leaves a piano part that has notes, and a score with no choir, and says so', () => {
   const reduced = pianoReduction(men('C4/4'))
   expect(pianoReduction(reduced)).toBe(reduced)
   const solo = readDraft({
@@ -53,6 +56,7 @@ it('leaves a piano part that has notes, and a score with no choir', () => {
     leadSheet: true,
   })
   expect(pianoReduction(solo)).toBe(solo)
+  expect([men('C4/4'), reduced, solo].map(canReduceToPiano)).toEqual([true, false, false])
 })
 
 it('drops the marks of the hidden piano part it replaces', () => {

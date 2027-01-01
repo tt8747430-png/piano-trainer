@@ -1,10 +1,10 @@
 import type { PlacedNote } from '@piano/music/arrangement'
-import { NOTE_VOICES } from '@piano/music'
+import { NOTE_VOICES, voiceField } from '@piano/music'
 import { isSingleStaff, staffPlace } from '@piano/music/notation'
+import { staffPlacesOf } from './cast'
 import { byTime, type Draft } from './draft'
 import { groupsOf, playersOf } from './players'
 import { layoutOf } from './song-layouts'
-import { playerStaves } from './types'
 
 type Line = readonly PlacedNote[]
 
@@ -14,7 +14,7 @@ function choirStaves(draft: Draft): readonly (readonly number[])[] {
   const choir = groupsOf(draft).find((group) => group.choir)
   return playersOf(draft)
     .filter((player) => choir?.players.includes(player.id))
-    .map((player) => playerStaves(player).filter(isSingleStaff).map(staffPlace))
+    .map(staffPlacesOf)
 }
 
 const linesOf = (draft: Draft, places: readonly number[]): Line[] =>
@@ -25,40 +25,79 @@ const linesOf = (draft: Draft, places: readonly number[]): Line[] =>
     )
   })
 
+interface ChoirLines {
+  readonly upper: readonly Line[]
+  readonly lower: readonly Line[]
+}
+
+function choirLines(draft: Draft): ChoirLines | undefined {
+  const written = draft.hands.rh.length > 0 || draft.hands.lh.length > 0
+  if (written && !draft.leadSheet) return undefined
+  const [upper = [], ...lower] = choirStaves(draft).map((places) => linesOf(draft, places))
+  const lines = { upper, lower: lower.flat() }
+  return lines.upper.length + lines.lower.length < 2 ? undefined : lines
+}
+
+export const canReduceToPiano = (draft: Draft): boolean => choirLines(draft) !== undefined
+
 const end = (n: PlacedNote) => n.startTick + n.durationTicks
 
-function fits(voice: Line, n: PlacedNote): boolean {
-  const together = voice.filter((other) => other.startTick < end(n) && n.startTick < end(other))
-  return together.every(
-    (other) => other.startTick === n.startTick && other.durationTicks === n.durationTicks,
-  )
+function withoutDoubled(notes: readonly PlacedNote[]): PlacedNote[] {
+  const doubled = new Set<PlacedNote>()
+  const soundsTo = new Map<number, number>()
+  for (const n of notes.toSorted(
+    (a, b) => a.startTick - b.startTick || b.durationTicks - a.durationTicks,
+  )) {
+    if ((soundsTo.get(n.midi) ?? -1) >= end(n)) doubled.add(n)
+    else soundsTo.set(n.midi, end(n))
+  }
+  return notes.filter((n) => !doubled.has(n))
+}
+
+interface HandVoice {
+  readonly notes: PlacedNote[]
+  readonly chords: PlacedNote[]
+}
+
+function firstAfter(chords: readonly PlacedNote[], tick: number): number {
+  let low = 0
+  let high = chords.length
+  while (low < high) {
+    const middle = (low + high) >> 1
+    if ((chords[middle]?.startTick ?? 0) > tick) high = middle
+    else low = middle + 1
+  }
+  return low
+}
+
+function joins({ notes, chords }: HandVoice, n: PlacedNote): boolean {
+  const at = firstAfter(chords, n.startTick)
+  const before = chords[at - 1]
+  const after = chords[at]
+  const sameChord = before?.startTick === n.startTick && before.durationTicks === n.durationTicks
+  if (!sameChord) {
+    if ((before && end(before) > n.startTick) || (after && after.startTick < end(n))) return false
+    chords.splice(at, 0, n)
+  }
+  notes.push(n)
+  return true
 }
 
 function oneHand(lines: readonly Line[]): PlacedNote[] {
-  const voices: PlacedNote[][] = [[]]
-  for (const { midi, spelled, startTick, durationTicks } of lines.flat()) {
+  const voices: HandVoice[] = [{ notes: [], chords: [] }]
+  for (const { midi, spelled, startTick, durationTicks } of withoutDoubled(lines.flat())) {
     const n: PlacedNote = { midi, spelled, startTick, durationTicks }
-    const doubled = voices
-      .flat()
-      .some((other) => other.midi === midi && other.startTick <= startTick && end(other) >= end(n))
-    if (doubled) continue
-    const voice = voices.find((each) => fits(each, n))
-    if (voice) voice.push(n)
-    else if (voices.length < NOTE_VOICES.length) voices.push([n])
+    if (voices.some((voice) => joins(voice, n))) continue
+    if (voices.length < NOTE_VOICES.length) voices.push({ notes: [n], chords: [n] })
   }
   return voices
-    .flatMap((voice, at) => {
-      const own = NOTE_VOICES[at]
-      return own === undefined || own === 1 ? voice : voice.map((n) => ({ ...n, voice: own }))
-    })
+    .flatMap(({ notes }, at) => notes.map((n) => ({ ...n, ...voiceField(NOTE_VOICES[at] ?? 1) })))
     .toSorted(byTime)
 }
 
 export function pianoReduction(draft: Draft): Draft {
-  const written = draft.hands.rh.length > 0 || draft.hands.lh.length > 0
-  if (written && !draft.leadSheet) return draft
-  const [upper = [], ...lower] = choirStaves(draft).map((places) => linesOf(draft, places))
-  if (upper.length + lower.flat().length < 2) return draft
+  const lines = choirLines(draft)
+  if (!lines) return draft
   const { ossia: _hidden, ...kept } = draft
   return {
     ...kept,
@@ -66,6 +105,6 @@ export function pianoReduction(draft: Draft): Draft {
     rests: draft.rests.filter((rest) => isSingleStaff(rest.layer)),
     pedal: [],
     leadSheet: false,
-    hands: { rh: oneHand(upper), lh: oneHand(lower.flat()) },
+    hands: { rh: oneHand(lines.upper), lh: oneHand(lines.lower) },
   }
 }

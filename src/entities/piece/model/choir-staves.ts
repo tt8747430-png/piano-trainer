@@ -1,26 +1,19 @@
 import type { PlacedNote } from '@piano/music/arrangement'
 import type { LocalText } from '@piano/ui/lib'
 import {
-  endStaffOf,
-  endVoiceOf,
   NOTE_VOICES,
   voiceField,
+  voiceOf,
   type Clef,
+  type NoteLyrics,
   type NoteVoice,
-  type OtherVoice,
-  type Span,
-  onOneStaff,
+  type Tick,
 } from '@piano/music'
-import {
-  isSingleStaff,
-  singleStaff,
-  staffPlace,
-  type SingleStaff,
-  type StaffId,
-} from '@piano/music/notation'
-import { byTime, spanOf, type Draft, type DraftSpan, type DraftStaff } from './draft'
+import { isSingleStaff, singleStaff, staffPlace, type StaffId } from '@piano/music/notation'
+import { byTime, type Draft, type DraftStaff } from './draft'
 import { choirPairOf, choirVoiceOf, groupsOf, playersOf, type ChoirVoice } from './players'
-import { restaffed } from './restaff'
+import { recastLayouts } from './recast-layouts'
+import { restaffed, sectionsRestaffed, voicesIn, type VoicePlaceOf } from './restaff'
 import { layoutOf, withLayoutFormat } from './song-layouts'
 import {
   playerStaves,
@@ -48,8 +41,6 @@ const sungApart = (staff: DraftStaff) =>
   staff.notes.some((n) => n.voice === 2 && n.lyrics !== undefined) &&
   staff.notes.some((n) => n.voice === undefined && n.lyrics !== undefined)
 
-const LOWER_VOICES: ReadonlySet<OtherVoice> = new Set([2, 4])
-
 const soundingTicks = (notes: readonly PlacedNote[]): number =>
   notes.reduce((ticks, n) => ticks + n.durationTicks, 0)
 
@@ -59,33 +50,20 @@ const singTogether = (staff: DraftStaff): boolean => {
   return lower * 2 >= upper && upper * 2 >= lower
 }
 
-function unvoiced(span: Span): Span {
-  const { voice: _was, ...own } = onOneStaff(span)
-  return own
-}
-
-function inVoice(n: PlacedNote, voice: OtherVoice | undefined): PlacedNote {
+function inVoice(n: PlacedNote, voice: NoteVoice): PlacedNote {
   const { voice: _was, ...rest } = n
-  return voice === undefined ? rest : { ...rest, voice }
-}
-
-function byVoices(notes: readonly PlacedNote[]): readonly [PlacedNote[], PlacedNote[]] {
-  const upper: PlacedNote[] = []
-  const lower: PlacedNote[] = []
-  for (const n of notes) {
-    const low = n.voice !== undefined && LOWER_VOICES.has(n.voice)
-    const extra = n.voice === 3 || n.voice === 4 ? 2 : undefined
-    if (low) lower.push(inVoice(n, extra))
-    else upper.push(inVoice(n, extra))
-  }
-  return [upper, lower]
+  return { ...rest, ...voiceField(voice) }
 }
 
 function byPitch(notes: readonly PlacedNote[]): readonly [PlacedNote[], PlacedNote[]] {
   const upper: PlacedNote[] = []
   const lower: PlacedNote[] = []
   const starts = new Map<number, PlacedNote[]>()
-  for (const n of notes) starts.set(n.startTick, [...(starts.get(n.startTick) ?? []), n])
+  for (const n of notes) {
+    const struck = starts.get(n.startTick)
+    if (struck) struck.push(n)
+    else starts.set(n.startTick, [n])
+  }
   for (const struck of starts.values()) {
     const sorted = [...struck].sort((a, b) => b.midi - a.midi)
     const [top, ...rest] = sorted
@@ -102,9 +80,15 @@ const struckTogether = (staff: DraftStaff) => {
   return new Set(starts).size < starts.length
 }
 
+const namesItsVoices = (names: readonly StaffName[]) =>
+  names.length >= 2 && names.every((name) => choirVoiceOf(name) !== undefined)
+
 const pairOf = (staff: DraftStaff, order: number): readonly [ChoirVoice, ChoirVoice] | undefined =>
   sungApart(staff)
-    ? (choirPairOf(staff.name) ?? (singTogether(staff) ? BY_ORDER[order] : undefined))
+    ? (choirPairOf(staff.name) ??
+      (!namesItsVoices(sharedNames(staff.name)) && singTogether(staff)
+        ? BY_ORDER[order]
+        : undefined))
     : staff.notes.some((n) => n.voice !== undefined) || struckTogether(staff)
       ? choirPairOf(staff.name)
       : undefined
@@ -136,123 +120,117 @@ function joinedName(names: readonly StaffName[]): StaffName {
   return { en: said('en'), ru: said('ru') }
 }
 
-const otherVoice = (at: number): OtherVoice | undefined => {
-  const voice = NOTE_VOICES[at]
-  return voice === undefined || voice === 1 ? undefined : voice
+interface VoicesStaff extends Pick<DraftStaff, 'name' | 'clef'> {
+  readonly voices: readonly NoteVoice[]
 }
 
-interface OpenedStaff extends Pick<DraftStaff, 'name' | 'clef' | 'notes'> {
-  readonly voices: readonly (OtherVoice | undefined)[]
-}
-
-function openedByName(staff: DraftStaff): readonly OpenedStaff[] | undefined {
+function stavesByName(
+  staff: DraftStaff,
+  used: readonly NoteVoice[],
+): readonly VoicesStaff[] | undefined {
   const names = sharedNames(staff.name)
-  const sung = names.map((name) => choirVoiceOf(name))
-  if (names.length < 2 || names.length > NOTE_VOICES.length) return undefined
-  if (!staff.notes.some((n) => n.voice !== undefined)) return undefined
+  if (!namesItsVoices(names) || names.length > NOTE_VOICES.length) return undefined
+  if (used.some((voice) => voice > names.length)) return undefined
   return names.flatMap((name, at) => {
-    const voice = sung[at]
-    const own = otherVoice(at)
-    return voice
-      ? [
-          {
-            name,
-            clef: CHOIR_STAFF[voice].clef,
-            voices: [own],
-            notes: staff.notes.filter((n) => n.voice === own).map((n) => inVoice(n, undefined)),
-          },
-        ]
-      : []
+    const sung = choirVoiceOf(name)
+    const voice = NOTE_VOICES[at]
+    return sung && voice ? [{ name, clef: CHOIR_STAFF[sung].clef, voices: [voice] }] : []
   })
 }
 
-function openedAsPair(staff: DraftStaff, order: number): readonly OpenedStaff[] | undefined {
+function stavesAsPair(staff: DraftStaff, order: number): readonly VoicesStaff[] | undefined {
   const pair = pairOf(staff, order)
-  if (!pair) return undefined
-  const voiced = staff.notes.some((n) => n.voice !== undefined)
-  const [upper, lower] = voiced ? byVoices(staff.notes) : byPitch(staff.notes)
-  return [
-    { ...CHOIR_STAFF[pair[0]], notes: upper, voices: [undefined, 3] },
-    { ...CHOIR_STAFF[pair[1]], notes: lower, voices: voiced ? [2, 4] : [] },
-  ]
+  return (
+    pair && [
+      { ...CHOIR_STAFF[pair[0]], voices: [1, 3] },
+      { ...CHOIR_STAFF[pair[1]], voices: [2, 4] },
+    ]
+  )
+}
+
+type Splits = ReadonlyMap<number, readonly VoicesStaff[]>
+
+function splitsOf(draft: Draft): Splits {
+  const marked = new Map<string, Set<NoteVoice>>()
+  for (const mark of [...draft.rests, ...draft.spans])
+    marked.set(mark.layer, new Set([...(marked.get(mark.layer) ?? []), voiceOf(mark)]))
+  const splits = new Map<number, readonly VoicesStaff[]>()
+  draft.staves.forEach((staff, place) => {
+    const sung = voicesIn(staff)
+    const used = new Set([...sung, ...(marked.get(singleStaff(place)) ?? [])])
+    const staves =
+      (sung.length > 1 ? stavesByName(staff, [...used]) : undefined) ??
+      stavesAsPair(staff, splits.size)
+    if (staves) splits.set(place, staves)
+  })
+  return splits
+}
+
+export const canOpenScore = (draft: Draft): boolean => splitsOf(draft).size > 0
+
+const extraVoice = (at: number): NoteVoice => (at === 1 ? 2 : 1)
+
+function notesApart(
+  { notes }: DraftStaff,
+  into: readonly VoicesStaff[],
+): readonly (readonly PlacedNote[])[] {
+  if (!notes.some((n) => n.voice !== undefined)) return byPitch(notes)
+  return into.map(({ voices }) =>
+    notes.flatMap((n) => {
+      const at = voices.indexOf(voiceOf(n))
+      return at < 0 ? [] : [inVoice(n, extraVoice(at))]
+    }),
+  )
 }
 
 interface Opened {
   readonly draft: Draft
   readonly groups: readonly (readonly number[])[]
+  readonly voicePlaceOf: VoicePlaceOf
 }
 
 function opened(draft: Draft): Opened | undefined {
-  const split = new Map<number, readonly OpenedStaff[]>()
-  draft.staves.forEach((staff, place) => {
-    const named = openedByName(staff)
-    const staves =
-      named && named.length === sharedNames(staff.name).length
-        ? named
-        : openedAsPair(staff, split.size)
-    if (staves) split.set(place, staves)
+  const splits = splitsOf(draft)
+  if (splits.size === 0) return undefined
+  let added = 0
+  const places = draft.staves.map((_staff, place) => {
+    const at = place + added
+    added += (splits.get(place)?.length ?? 1) - 1
+    return at
   })
-  if (split.size === 0) return undefined
-  const placeOf = (place: number) =>
-    draft.staves
-      .slice(0, place)
-      .reduce((at, _staff, before) => at + (split.get(before)?.length ?? 1), 0)
-  const staves = draft.staves.flatMap((staff, place): DraftStaff[] => {
-    const { name: _name, clef: _clef, notes: _notes, ...rest } = staff
-    return split.get(place)?.map(({ voices: _voices, ...own }) => ({ ...rest, ...own })) ?? [staff]
-  })
-  const moved = restaffed(draft, (place) => (split.has(place) ? null : placeOf(place)))
-  const kept = restaffed(draft, placeOf, ({ place, voice }) => {
-    const into = split.get(place)
+  const placeOf = (place: number) => places[place] ?? place + added
+  const voicePlaceOf: VoicePlaceOf = ({ place, voice }) => {
+    const into = splits.get(place)
     if (!into) return { place: placeOf(place), voice }
-    const own = otherVoice(voice - 1)
-    const at = into.findIndex(({ voices }) => voices.includes(own))
+    const at = into.findIndex(({ voices }) => voices.includes(voice))
     if (at < 0) return null
-    return { place: placeOf(place) + at, voice: into[at]?.voices.indexOf(own) === 1 ? 2 : 1 }
-  })
-  const opening = <
-    Mark extends { readonly layer: DraftSpan['layer']; readonly voice?: OtherVoice },
-  >(
-    mark: Mark,
-  ): { readonly layer: SingleStaff; readonly voice: OtherVoice | undefined } | undefined => {
-    const place = isSingleStaff(mark.layer) ? staffPlace(mark.layer) : undefined
-    const into = place === undefined ? undefined : split.get(place)
-    if (place === undefined || !into) return undefined
-    const at = Math.max(
-      0,
-      into.findIndex(({ voices }) => voices.includes(mark.voice)),
-    )
-    const extra = into[at]?.voices.indexOf(mark.voice) === 1 ? 2 : undefined
-    return { layer: singleStaff(placeOf(place) + at), voice: extra }
+    return {
+      place: placeOf(place) + at,
+      voice: extraVoice(into[at]?.voices.indexOf(voice) ?? 0),
+    }
   }
+  const staves = draft.staves.flatMap((staff, place): DraftStaff[] => {
+    const into = splits.get(place)
+    if (!into) return [staff]
+    const { name: _name, clef: _clef, notes: _notes, ...rest } = staff
+    const apart = notesApart(staff, into)
+    return into.map(({ name, clef }, at) => ({
+      ...rest,
+      ...(name === undefined ? {} : { name }),
+      clef,
+      notes: apart[at] ?? [],
+    }))
+  })
   const next: Draft = {
-    ...kept,
-    sections: moved.sections,
+    ...restaffed(draft, placeOf, voicePlaceOf),
+    sections: sectionsRestaffed(draft.sections, (place) =>
+      splits.has(place) ? null : placeOf(place),
+    ),
     staves,
-    spans: draft.spans.flatMap((span, at): DraftSpan[] => {
-      const to = opening(span)
-      if (!to) return [kept.spans[at] ?? span]
-      const end = opening({ layer: span.layer, ...voiceField(endVoiceOf(span)) }) ?? to
-      if (end.layer !== to.layer) return []
-      const own = {
-        ...unvoiced(spanOf(span)),
-        ...(to.voice === undefined ? {} : { voice: to.voice }),
-        layer: to.layer,
-      }
-      return own.kind !== 'hairpin' && end.voice !== to.voice
-        ? [{ ...own, endVoice: end.voice ?? 1 }]
-        : [own]
-    }),
-    rests: draft.rests.map((rest, at) => {
-      const to = opening(rest)
-      if (!to) return kept.rests[at] ?? rest
-      const { voice: _was, ...own } = rest
-      return { ...own, ...(to.voice === undefined ? {} : { voice: to.voice }), layer: to.layer }
-    }),
     lyricsOn: typeof draft.lyricsOn === 'number' ? placeOf(draft.lyricsOn) : draft.lyricsOn,
   }
-  const groups = [...split].map(([place, into]) => into.map((_, at) => placeOf(place) + at))
-  return { draft: next, groups }
+  const groups = [...splits].map(([place, into]) => into.map((_, at) => placeOf(place) + at))
+  return { draft: next, groups, voicePlaceOf }
 }
 
 const inBothLanguages = (staff: DraftStaff): DraftStaff => {
@@ -271,47 +249,57 @@ export function choirSplit(draft: Draft): Draft {
   }
 }
 
-const words = (n: PlacedNote) => JSON.stringify(n.lyrics ?? null)
-
 function withoutSharedWords(notes: readonly PlacedNote[]): readonly PlacedNote[] {
-  return notes.map((n) => {
-    const shared =
-      n.lyrics !== undefined &&
-      notes.some(
-        (other) =>
-          other.startTick === n.startTick &&
-          (other.voice ?? 1) > (n.voice ?? 1) &&
-          words(other) === words(n),
-      )
-    if (!shared) return n
+  const words = notes.map((n) => n.lyrics && `${n.startTick} ${JSON.stringify(n.lyrics)}`)
+  const lowest = new Map<string, NoteVoice>()
+  notes.forEach((n, at) => {
+    const sung = words[at]
+    if (sung && voiceOf(n) > (lowest.get(sung) ?? 0)) lowest.set(sung, voiceOf(n))
+  })
+  return notes.map((n, at) => {
+    const sung = words[at]
+    if (!sung || lowest.get(sung) === voiceOf(n)) return n
     const { lyrics: _shared, ...rest } = n
     return rest
   })
 }
 
-function withSharedWords({ draft, groups }: Opened): Draft {
-  const staves = draft.staves.map((staff, place): DraftStaff => {
-    const others = groups.find((group) => group.includes(place))
-    if (!others) return staff
-    const layer = singleStaff(place)
-    const slurs = draft.spans.filter((span) => span.kind === 'slur' && span.layer === layer)
-    const held = (n: PlacedNote) =>
-      slurs.some((slur) => slur.from < n.startTick && n.startTick <= slur.to)
-    const taken = new Set(staff.notes.flatMap((n) => (n.lyrics !== undefined ? [n.startTick] : [])))
-    return {
-      ...staff,
-      notes: staff.notes.map((n) => {
-        if (taken.has(n.startTick) || held(n)) return n
-        const said = others
-          .flatMap((other) => draft.staves[other]?.notes ?? [])
-          .find((other) => other.startTick === n.startTick && other.lyrics !== undefined)
-        if (!said?.lyrics) return n
-        taken.add(n.startTick)
-        return { ...n, lyrics: said.lyrics }
-      }),
-    }
+const wordsByTick = (notes: readonly PlacedNote[]): Map<Tick, NoteLyrics> =>
+  new Map(notes.flatMap((n) => (n.lyrics ? [[n.startTick, n.lyrics] as const] : [])))
+
+function withWordsOf(
+  notes: readonly PlacedNote[],
+  shared: ReadonlyMap<Tick, NoteLyrics>,
+): readonly PlacedNote[] {
+  const own = wordsByTick(notes)
+  let at: Tick = -1
+  let heldNotes = 0
+  return notes.map((n) => {
+    if (n.startTick === at) return n
+    at = n.startTick
+    const sung = own.get(at) ?? (heldNotes > 0 ? undefined : shared.get(at))
+    heldNotes = sung
+      ? Math.max(0, ...sung.map((syllable) => syllable?.held ?? 0))
+      : Math.max(0, heldNotes - 1)
+    return !sung || own.has(at) ? n : { ...n, lyrics: sung }
   })
-  return { ...draft, staves }
+}
+
+function withSharedWords({ draft, groups }: Opened): Draft {
+  const sharedAt = new Map(
+    groups.flatMap((group) => {
+      const sung = group.flatMap((place) => draft.staves[place]?.notes ?? []).toReversed()
+      const shared = wordsByTick(sung)
+      return group.map((place) => [place, shared] as const)
+    }),
+  )
+  return {
+    ...draft,
+    staves: draft.staves.map((staff, place) => {
+      const shared = sharedAt.get(place)
+      return shared ? { ...staff, notes: withWordsOf(staff.notes, shared) } : staff
+    }),
+  }
 }
 
 const withoutCondensing = (draft: Draft): Draft => {
@@ -326,7 +314,7 @@ const singer = (id: PlayerId, name: StaffName | undefined, place: number): Playe
   instruments: [{ instrument: 'voice', staves: [singleStaff(place)] }],
 })
 
-function withSingers({ draft, groups }: Opened): Draft {
+function withSingers({ draft, groups }: Pick<Opened, 'draft' | 'groups'>): Draft {
   const before = playersOf(draft)
   const joined = groupsOf(draft)
   const ids = new Set(before.map((player) => player.id))
@@ -377,7 +365,8 @@ function withSingers({ draft, groups }: Opened): Draft {
 export function openedScore(draft: Draft): Draft {
   const split = opened(draft)
   if (!split) return draft
-  return withoutCondensing(withSingers({ ...split, draft: withSharedWords(split) }))
+  const sung = withSingers({ ...split, draft: withSharedWords(split) })
+  return withoutCondensing(recastLayouts(draft, sung, split.voicePlaceOf))
 }
 
 function mergeable(draft: Draft, group: readonly number[]): boolean {
@@ -390,14 +379,19 @@ function mergeable(draft: Draft, group: readonly number[]): boolean {
   )
 }
 
-export function closedScore(draft: Draft): Draft {
-  const groups = layoutOf(draft, 'closed')
+const mergeableGroups = (draft: Draft): readonly (readonly number[])[] =>
+  layoutOf(draft, 'closed')
     .condensed.map((group) => group.filter(isSingleStaff).map(staffPlace))
     .filter((group) => mergeable(draft, group))
+
+export const canCloseScore = (draft: Draft): boolean => mergeableGroups(draft).length > 0
+
+export function closedScore(draft: Draft): Draft {
+  const groups = mergeableGroups(draft)
   if (groups.length === 0) return draft
   const into = new Map(
     groups.flatMap(([first = 0, ...others]) =>
-      others.map((place, at) => [place, { first, voice: otherVoice(at + 1) }] as const),
+      others.map((place, at) => [place, { first, voice: NOTE_VOICES[at + 1] ?? 1 }] as const),
     ),
   )
   const placeOf = (place: number) => place - [...into.keys()].filter((gone) => gone < place).length
@@ -410,33 +404,27 @@ export function closedScore(draft: Draft): Draft {
         {
           name: joinedName(staves.flatMap((staff) => staff.name ?? [])),
           clefFrom: (clefs.size > 1 ? group.at(-1) : group[0]) ?? 0,
-          notes: group.flatMap(
-            (place, at) => draft.staves[place]?.notes.map((n) => inVoice(n, otherVoice(at))) ?? [],
+          notes: staves.flatMap((staff, at) =>
+            staff.notes.map((n) => inVoice(n, NOTE_VOICES[at] ?? 1)),
           ),
         },
       ]
     }),
   )
-  const cast = { ...draft, players: playersOf(draft), groups: groupsOf(draft) }
+  const voicePlaceOf: VoicePlaceOf = ({ place, voice }) => {
+    const to = into.get(place)
+    return to ? { place: placeOf(to.first), voice: to.voice } : { place: placeOf(place), voice }
+  }
   const kept = restaffed(
-    cast,
+    { ...draft, players: playersOf(draft), groups: groupsOf(draft) },
     (place) => (into.has(place) ? null : placeOf(place)),
-    ({ place, voice }) => {
-      const to = into.get(place)
-      return to
-        ? { place: placeOf(to.first), voice: to.voice ?? 1 }
-        : { place: placeOf(place), voice }
-    },
+    voicePlaceOf,
   )
-  const clefs = restaffed(draft, (place) => {
+  const sections = sectionsRestaffed(draft.sections, (place) => {
     const [first] = [...merged].find(([, { clefFrom }]) => clefFrom === place) ?? []
     if (first !== undefined) return placeOf(first)
     return into.has(place) || merged.has(place) ? null : placeOf(place)
   })
-  const voiceAt = (layer: DraftSpan['layer']) =>
-    isSingleStaff(layer) ? into.get(staffPlace(layer)) : undefined
-  const movedLayer = (layer: DraftSpan['layer']) =>
-    isSingleStaff(layer) ? singleStaff(placeOf(staffPlace(layer))) : layer
   const named = (players: readonly Player[]) =>
     players.map((player) => {
       const place = [...merged.keys()].find((each) =>
@@ -447,10 +435,10 @@ export function closedScore(draft: Draft): Draft {
       const { short: _short, ...rest } = player
       return { ...rest, name }
     })
-  return withoutCondensing({
+  const closed: Draft = {
     ...kept,
     ...(kept.players ? { players: named(kept.players) } : {}),
-    sections: clefs.sections,
+    sections,
     staves: draft.staves.flatMap((staff, place) => {
       if (into.has(place)) return []
       const own = merged.get(place)
@@ -464,30 +452,10 @@ export function closedScore(draft: Draft): Draft {
         },
       ]
     }),
-    spans: draft.spans.flatMap((span): DraftSpan[] => {
-      const to = voiceAt(span.layer)
-      if (!to) return [{ ...span, layer: movedLayer(span.layer) }]
-      if (endStaffOf(span)) return []
-      return [
-        {
-          ...unvoiced(spanOf(span)),
-          ...(to.voice === undefined ? {} : { voice: to.voice }),
-          layer: singleStaff(placeOf(to.first)),
-        },
-      ]
-    }),
-    rests: draft.rests.map((rest) => {
-      const to = voiceAt(rest.layer)
-      if (!to) return { ...rest, layer: movedLayer(rest.layer) }
-      return {
-        ...rest,
-        ...(to.voice === undefined ? {} : { voice: to.voice }),
-        layer: singleStaff(placeOf(to.first)),
-      }
-    }),
     lyricsOn:
       typeof draft.lyricsOn === 'number'
         ? placeOf(into.get(draft.lyricsOn)?.first ?? draft.lyricsOn)
         : draft.lyricsOn,
-  })
+  }
+  return withoutCondensing(recastLayouts(draft, closed, voicePlaceOf))
 }

@@ -14,7 +14,7 @@ import { writeMarks } from './note-marks'
 import { beatsText } from './beats'
 import { pitchText } from './note-text'
 
-export const noteText = (n: PlacedNote, onStaff = false) =>
+const noteText = (n: PlacedNote, onStaff = false) =>
   `${pitchText(n)}${courtesyMark(n.courtesy)}${n.cross === undefined ? '' : onStaff && n.cross === 'above' ? CROSS_UP_MARK : CROSS_MARK}${n.finger === undefined ? '' : `^${n.finger}`}`
 
 export const marksText = (n: { readonly marks?: NoteMarks | undefined }): string => {
@@ -77,8 +77,13 @@ export function chordsOf(notes: readonly PlacedNote[]): PlacedNote[][] {
     )
 }
 
-const chordText = (chord: readonly PlacedNote[], first: PlacedNote, at: boolean): string =>
-  `${chord.map((n) => noteText(n)).join('+')}/${beatsText(first.durationTicks)}` +
+export const chordText = (
+  chord: readonly PlacedNote[],
+  first: PlacedNote,
+  at: boolean,
+  onStaff = false,
+): string =>
+  `${chord.map((n) => noteText(n, onStaff)).join('+')}/${beatsText(first.durationTicks)}` +
   (at ? `@${beatsText(first.startTick + TICKS_PER_BEAT)}` : '') +
   marksText(first)
 
