@@ -1,4 +1,8 @@
-import { DRAFTED_KINDS, type ContentEditingPort } from '@/shared/api/content-editing'
+import {
+  DRAFTED_KINDS,
+  type ContentEditingPort,
+  type PublishedSource,
+} from '@/shared/api/content-editing'
 import type { ContentSourcesPort } from '@/shared/api/content-sources'
 import type { Catalogs } from '@/shared/lib/content-source'
 import { editingThroughSources } from '../model/editing-through-sources'
@@ -18,6 +22,10 @@ export function fakeServer() {
     items.set(key(kind, id), body)
     versions.set(`${key(kind, id)} ${version}`, body)
     return version
+  }
+  const offline: 'offline'[] = []
+  const write = (kind: string, id: string, given: PublishedSource | undefined) => {
+    if (given?.text) kept.set(key(kind, id), { ...given.text, rev: (given.rev ?? 0) + 1 })
   }
   const editing: ContentEditingPort = {
     published: async (kind, id) =>
@@ -39,21 +47,25 @@ export function fakeServer() {
       ),
     draft: async (kind, id) => {
       const body = drafts.get(key(kind, id))
-      return ok(body === undefined ? null : { body, meta: {}, updatedAt: '' })
+      return ok(body === undefined ? null : { body, meta: {}, updatedAt: 'page' })
     },
     saveDraft: async (kind, id, { body }) => {
       drafts.set(key(kind, id), body)
       return ok(undefined)
     },
     discardDraft: async () => ok(undefined),
-    publish: async (kind, id) => {
+    publish: async (kind, id, { source }) => {
+      if (offline.length > 0) return { ok: false, reason: offline.pop() ?? 'offline' }
       const body = drafts.get(key(kind, id))
       if (body === undefined) return missing
       drafts.delete(key(kind, id))
+      write(kind, id, source)
       return ok(publish(kind, id, body))
     },
     versions: async () => ok([]),
-    restore: async (kind, id, version) => {
+    kept: async (kind, id, version) => ok(versions.get(`${key(kind, id)} ${version}`)),
+    restore: async (kind, id, version, source) => {
+      write(kind, id, source)
       items.set(key(kind, id), versions.get(`${key(kind, id)} ${version}`))
       return ok(undefined)
     },
@@ -81,6 +93,7 @@ export function fakeServer() {
     drafts,
     kept,
     remembered,
+    failNextPublish: () => offline.push('offline'),
     publish,
     key,
     sources,

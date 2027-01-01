@@ -9,6 +9,7 @@ export const EMPTY_CONTENT_EDITING: ContentEditingPort = {
   saveDraft: done,
   discardDraft: done,
   publish: () => Promise.resolve({ ok: true, value: '1' }),
+  kept: () => Promise.resolve({ ok: true, value: null }),
   versions: () => Promise.resolve({ ok: true, value: [] }),
   restore: done,
   unpublish: done,

@@ -2,7 +2,12 @@ import { expect, it, vi } from 'vitest'
 import { renderHook } from 'vitest-browser-react'
 import type { ReactNode } from 'react'
 import { blankProgression, catalogProgressionItems } from '@/entities/progression-library'
-import type { ContentEditingPort } from '@/shared/api/content-editing'
+import {
+  DRAFT_CHANGED,
+  type ContentDraft,
+  type ContentEditingPort,
+} from '@/shared/api/content-editing'
+import type { NetResult } from '@/shared/api/network'
 import { EMPTY_CONTENT_EDITING } from '@/shared/api/content-editing/testing/empty'
 import { ContentEditingProvider } from '@/shared/lib/content-editing'
 import { useProgressionDraft } from './use-progression-draft'
@@ -63,7 +68,7 @@ it('keeps a change that could not be sent when its page closed, and sends it lat
   await expect.poll(() => sent.mock.calls.length).toBe(2)
   window.dispatchEvent(new Event('online'))
   await expect.poll(() => sent.mock.calls.length).toBe(3)
-  expect(sent.mock.calls[2]).toEqual(sent.mock.calls[0])
+  expect(sent.mock.calls[2]?.[2].body).toEqual(sent.mock.calls[0]?.[2].body)
 })
 
 it('opens on the change that is still waiting to be sent', async () => {
@@ -159,9 +164,9 @@ it.each(['publish', 'discard'] as const)(
         order.push('saved')
         return { ok: true, value: undefined }
       },
-      publish: async (kind, id) => {
+      publish: async (...asked) => {
         order.push('publish')
-        return EMPTY_CONTENT_EDITING.publish(kind, id)
+        return EMPTY_CONTENT_EDITING.publish(...asked)
       },
       discardDraft: async (kind, id) => {
         order.push('discard')
@@ -186,3 +191,123 @@ it.each(['publish', 'discard'] as const)(
     expect(draft.result.current.drafted).toBe(false)
   },
 )
+
+function savesHeld() {
+  const answers: ((result: NetResult<void>) => void)[] = []
+  const sent: unknown[] = []
+  const published: unknown[] = []
+  const publishing: (() => void)[] = []
+  const editing: ContentEditingPort = {
+    ...EMPTY_CONTENT_EDITING,
+    saveDraft: (_, __, { body }) => {
+      sent.push(body)
+      return new Promise((answer) => answers.push(answer))
+    },
+    publish: async () => {
+      published.push(sent.at(-1))
+      await new Promise<void>((resolve) => publishing.push(resolve))
+      return { ok: true, value: '1' }
+    },
+  }
+  return {
+    editing,
+    sent,
+    published,
+    publishing,
+    answer: (result: NetResult<void>) => answers.shift()?.(result),
+  }
+}
+
+const SAVED = { ok: true, value: undefined } as const
+const OFFLINE = { ok: false, reason: 'offline' } as const
+
+async function editingWith(editing: ContentEditingPort) {
+  const progression = catalogProgressionItems()[0]
+  if (!progression) throw new Error('no progressions')
+  const draft = await renderHook(() => useProgressionDraft(progression), {
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <ContentEditingProvider editing={editing}>{children}</ContentEditingProvider>
+    ),
+  })
+  await expect.poll(() => draft.result.current.load.state).toBe('ready')
+  const type = (major: string) =>
+    draft.act(() => draft.result.current.save({ ...progression, major }))
+  return { ...draft, type }
+}
+
+const first = expect.objectContaining({ major: 'I V I' })
+const second = expect.objectContaining({ major: 'I IV I' })
+
+it('sends one save at a time, and never an older one after a newer', async () => {
+  const { editing, sent, published, publishing, answer } = savesHeld()
+  const { result, act, type } = await editingWith(editing)
+  await type('I V I')
+  await expect.poll(() => sent, { timeout: 3000 }).toEqual([first])
+  await type('I IV I')
+  await act(async () => {
+    const done = result.current.publish()
+    answer(OFFLINE)
+    await expect.poll(() => sent).toEqual([first, second])
+    answer(SAVED)
+    await expect.poll(() => published).toEqual([second])
+    publishing[0]?.()
+    await done
+  })
+  expect(sent).toHaveLength(2)
+})
+
+it('keeps what is typed while it publishes, and saves it afterwards', async () => {
+  const { editing, sent, publishing, answer } = savesHeld()
+  const { result, act, type } = await editingWith(editing)
+  await type('I V I')
+  const done = result.current.publish()
+  await expect.poll(() => sent).toEqual([first])
+  await act(async () => answer(SAVED))
+  await expect.poll(() => publishing.length).toBe(1)
+  await type('I IV I')
+  await act(() => new Promise((resolve) => window.setTimeout(resolve, 1200)))
+  expect(sent).toHaveLength(1)
+  await act(async () => {
+    publishing[0]?.()
+    await done
+  })
+  await expect.poll(() => sent).toEqual([first, second])
+  await act(async () => answer(SAVED))
+  await expect.poll(() => result.current.drafted).toBe(true)
+})
+
+it('keeps a save that was under way when its page closed, if it fails', async () => {
+  const { editing, sent, answer } = savesHeld()
+  const { unmount, type } = await editingWith(editing)
+  await type('I V I')
+  await expect.poll(() => sent, { timeout: 3000 }).toHaveLength(1)
+  await unmount()
+  answer(OFFLINE)
+  await expect.poll(() => sent).toHaveLength(2)
+  answer(OFFLINE)
+  const { result } = await editingWith(editing)
+  expect(result.current.value).toEqual(first)
+})
+
+it('says a draft was changed elsewhere, and keeps either one', async () => {
+  const theirs = { ...catalogProgressionItems()[0], major: 'I IV I' }
+  const server: { draft: ContentDraft | null } = { draft: null }
+  const editing: ContentEditingPort = {
+    ...EMPTY_CONTENT_EDITING,
+    draft: async () => ({ ok: true, value: server.draft }),
+    saveDraft: async (_, __, draft, after) => {
+      if (server.draft && !after.includes(server.draft.updatedAt))
+        return { ok: false, reason: 'refused', code: DRAFT_CHANGED }
+      server.draft = draft
+      return SAVED
+    },
+  }
+  const { result, act, type } = await editingWith(editing)
+  server.draft = { body: theirs, meta: {}, updatedAt: 'theirs' }
+  await type('I V I')
+  await expect.poll(() => result.current.saved, { timeout: 3000 }).toBe('changed')
+  expect(server.draft?.body).toEqual(theirs)
+  await act(() => result.current.keepMine())
+  expect(result.current.saved).toBe('saved')
+  expect(server.draft?.body).toEqual(first)
+})

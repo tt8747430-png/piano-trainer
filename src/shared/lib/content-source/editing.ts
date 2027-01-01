@@ -121,10 +121,12 @@ export function memoryFor(
   return [...kept.values()].slice(0, limit)
 }
 
-export const rememberedOf = (catalog: Catalog): readonly Remembered[] =>
-  Object.values(catalog).flatMap(({ src, tgt, state }) =>
+export function rememberedOf(catalog: Catalog): readonly Remembered[] {
+  const translated = Object.values(catalog).flatMap(({ src, tgt, state }) =>
     state === 'translated' && tgt.trim() !== '' ? [{ srcHash: memoryHash(src), src, tgt }] : [],
   )
+  return [...new Map(translated.map((each) => [each.srcHash, each])).values()]
+}
 
 export interface DiffPart {
   readonly text: string

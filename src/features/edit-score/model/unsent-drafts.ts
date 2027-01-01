@@ -1,13 +1,13 @@
 import type { ContentKind } from '@/shared/api/content'
-import type { ContentEditingPort } from '@/shared/api/content-editing'
-
-type Written = Parameters<ContentEditingPort['saveDraft']>[2]
+import type { ContentDraft, ContentEditingPort } from '@/shared/api/content-editing'
+import { createInTurn, type InTurn } from '@/shared/lib'
 
 interface Unsent {
   readonly editing: ContentEditingPort
   readonly kind: ContentKind
   readonly id: string
-  readonly draft: Written
+  readonly draft: ContentDraft
+  readonly after: readonly string[]
 }
 
 const waiting = new Map<string, Unsent>()
@@ -27,10 +27,25 @@ function watch() {
   }
 }
 
-async function send(unsent: Unsent) {
-  const result = await unsent.editing.saveDraft(unsent.kind, unsent.id, unsent.draft)
-  if (!result.ok && !waiting.has(keyOf(unsent.kind, unsent.id))) keepUnsent(unsent)
+const turns = new WeakMap<ContentEditingPort, Map<string, InTurn>>()
+
+export function draftTurn(editing: ContentEditingPort, kind: ContentKind, id: string): InTurn {
+  const all = turns.get(editing) ?? new Map<string, InTurn>()
+  turns.set(editing, all)
+  const turn = all.get(keyOf(kind, id)) ?? createInTurn()
+  all.set(keyOf(kind, id), turn)
+  return turn
 }
+
+const send = ({ editing, kind, id, draft, after }: Unsent) =>
+  draftTurn(
+    editing,
+    kind,
+    id,
+  )(async () => {
+    const result = await editing.saveDraft(kind, id, draft, after)
+    if (!result.ok && !waiting.has(keyOf(kind, id))) keepUnsent({ editing, kind, id, draft, after })
+  })
 
 function sendAll() {
   const all = [...waiting.values()]
@@ -48,10 +63,10 @@ export function takeUnsent(
   editing: ContentEditingPort,
   kind: ContentKind,
   id: string,
-): Written | undefined {
+): Pick<Unsent, 'draft' | 'after'> | undefined {
   const unsent = waiting.get(keyOf(kind, id))
   if (unsent?.editing !== editing) return undefined
   waiting.delete(keyOf(kind, id))
   watch()
-  return unsent.draft
+  return unsent
 }

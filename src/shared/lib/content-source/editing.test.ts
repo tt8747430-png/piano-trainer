@@ -137,6 +137,13 @@ describe('the translation memory', () => {
     }
     expect(rememberedOf(catalog).map(({ src }) => src)).toEqual([ONE])
   })
+
+  it('remembers a text that stands in two places once', () => {
+    const entry = { context: 'text', src: ONE, tgt: 'Раз.', state: 'translated' } as const
+    expect(rememberedOf({ a: entry, b: { ...entry, tgt: 'Один.' } })).toMatchObject([
+      { src: ONE, tgt: 'Один.' },
+    ])
+  })
 })
 
 describe('the fuzzy diff', () => {

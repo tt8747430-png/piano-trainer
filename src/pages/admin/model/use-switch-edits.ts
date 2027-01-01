@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { FeatureSwitch } from '@/shared/api/admin'
 import type { NetResult } from '@/shared/api/network'
 import { useAdmin } from '@/shared/lib/admin'
-import { createInTurn } from './in-turn'
+import { createInTurn } from '@/shared/lib'
 
 const NO_EDITS: ReadonlyMap<string, FeatureSwitch> = new Map()
 

@@ -42,6 +42,7 @@ export {
 export { keptText, nameWithin } from './kept-text'
 export { personalRecords } from './personal-records'
 export { lastPart } from './last-part'
+export { createInTurn, type InTurn } from './in-turn'
 export { sameValue } from './same-value'
 export { hundredths } from './hundredths'
 export { clockTime, localDay, twoDigits } from './clock-time'

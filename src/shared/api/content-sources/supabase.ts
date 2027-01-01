@@ -1,6 +1,11 @@
 import { isRecord } from '@/shared/lib'
-import { LANGUAGES, type Catalog, type CatalogEntry } from '@/shared/lib/content-source'
-import { KEY_TAKEN, serverError, statusError, type NetOptions, type ServerError } from '../network'
+import {
+  LANGUAGES,
+  type Catalog,
+  type CatalogEntry,
+  type Remembered,
+} from '@/shared/lib/content-source'
+import { serverError, statusError, type NetOptions, type ServerError } from '../network'
 import { requestsTo, toJson, type Backend, type Json } from '../supabase'
 import type { ContentSourcesPort, TextKind } from './types'
 
@@ -9,6 +14,8 @@ export const SOURCE_CHANGED = 'source-changed'
 
 const TEXT_KINDS: readonly TextKind[] = ['lesson', 'course', 'journey', 'catalog']
 const MISSING_TABLE = new Set(['PGRST205', '42P01'])
+const SAVED_ELSEWHERE = 'PT409'
+const MEMORY_PAGE = 1000
 
 export const isTextKind = (value: string): value is TextKind =>
   TEXT_KINDS.some((kind) => kind === value)
@@ -114,45 +121,32 @@ export function createSupabaseContentSources(
       }),
     save: (kind, id, { source, rev, catalogs }) =>
       ask(async (client) => {
-        const next = (rev ?? 0) + 1
-        if (rev === null) {
-          const made = await client
-            .from('content_sources')
-            .insert({ kind, id, source_md: source, rev: next })
-          if (made.error?.code === KEY_TAKEN) throw changed()
-          failed(made)
-        } else {
-          const kept = await client
-            .from('content_sources')
-            .update({ source_md: source, rev: next, updated_at: new Date().toISOString() })
-            .eq('kind', kind)
-            .eq('id', id)
-            .eq('rev', rev)
-            .select('rev')
-          failed(kept)
-          if ((kept.data ?? []).length === 0) throw changed()
-        }
-        const written = await client.from('content_catalogs').upsert(
-          LANGUAGES.map((lang) => ({
-            kind,
-            id,
-            lang,
-            entries: toJson(catalogs[lang]),
-            source_rev: next,
-            updated_at: new Date().toISOString(),
-          })),
-        )
-        failed(written)
-        return next
+        const saved = await client.rpc('save_content_source', {
+          p_kind: kind,
+          p_id: id,
+          p_source_md: source,
+          p_rev: rev,
+          p_catalogs: toJson(catalogs),
+        })
+        if (saved.error?.code === SAVED_ELSEWHERE) throw changed()
+        failed(saved)
+        return saved.data ?? 0
       }),
     memory: (lang) =>
       ask(async (client) => {
-        const read = await client
-          .from('content_memory')
-          .select('src_hash, src, tgt')
-          .eq('lang', lang)
-        failed(read)
-        return (read.data ?? []).map(({ src_hash, src, tgt }) => ({ srcHash: src_hash, src, tgt }))
+        const pages: Remembered[] = []
+        for (;;) {
+          const read = await client
+            .from('content_memory')
+            .select('src_hash, src, tgt')
+            .eq('lang', lang)
+            .order('src_hash')
+            .range(pages.length, pages.length + MEMORY_PAGE - 1)
+          failed(read)
+          const rows = read.data ?? []
+          pages.push(...rows.map(({ src_hash, src, tgt }) => ({ srcHash: src_hash, src, tgt })))
+          if (rows.length < MEMORY_PAGE) return pages
+        }
       }),
     remember: (lang, entries) =>
       ask(async (client) => {

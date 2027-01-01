@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import {
+  DRAFT_CHANGED,
   LISTED_UNPUBLISHED,
   SOURCE_UNPUBLISHED,
   SOURCE_UNWRITABLE,
@@ -12,6 +13,7 @@ export function useProblemWords(unreadable?: string): (problem: NetFailed | Unre
   return (problem) => {
     if (problem.reason === 'unreadable') return unreadable ?? t('common:actFailed')
     if (problem.reason === 'offline') return t('common:actOffline')
+    if (problem.code === DRAFT_CHANGED) return t('original.changedElsewhere')
     if (problem.code === LISTED_UNPUBLISHED) return t('original.listedUnpublished')
     if (problem.code === SOURCE_UNPUBLISHED) return t('original.sourceUnpublished')
     if (problem.code === SOURCE_UNWRITABLE) return t('original.sourceUnwritable')

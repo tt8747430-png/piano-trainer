@@ -6,7 +6,7 @@ import { useProblemWords } from '../model/use-problem-words'
 
 export type PublishedDraft = Pick<
   ContentDraft,
-  'drafted' | 'saved' | 'publish' | 'discard' | 'versions' | 'restore'
+  'drafted' | 'saved' | 'reopen' | 'keepMine' | 'publish' | 'discard' | 'versions' | 'restore'
 >
 
 export function useDraftPublishing({

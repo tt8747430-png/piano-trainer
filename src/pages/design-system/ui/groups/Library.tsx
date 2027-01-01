@@ -25,6 +25,8 @@ const DRAFT_LINE = declaration(`const done = () => Promise.resolve({ ok: true, v
 const draft = {
   drafted: true,
   saved: 'saved',
+  reopen: () => undefined,
+  keepMine: async () => undefined,
   publish: () => Promise.resolve({ ok: true, value: '1' }),
   discard: done,
   restore: done,
@@ -35,6 +37,8 @@ const DRAFT: Draft = written(
     drafted: true,
     saved: 'saved',
     publish: () => Promise.resolve({ ok: true, value: '1' }),
+    reopen: () => undefined,
+    keepMine: async () => undefined,
     discard: ok,
     restore: ok,
     versions: () => Promise.resolve({ ok: true, value: [] }),
@@ -249,11 +253,12 @@ export function Library() {
       </Specimen>
       <Specimen name="DraftStatus">
         <Show>
-          <DraftStatus draft={{ drafted: false, saved: 'saved' }} />
-          <DraftStatus draft={{ drafted: true, saved: 'saved' }} />
-          <DraftStatus draft={{ drafted: true, saved: 'saving' }} />
-          <DraftStatus draft={{ drafted: true, saved: 'offline' }} />
-          <DraftStatus draft={{ drafted: true, saved: 'failed' }} />
+          <DraftStatus draft={{ ...DRAFT, drafted: false, saved: 'saved' }} />
+          <DraftStatus draft={{ ...DRAFT, drafted: true, saved: 'saved' }} />
+          <DraftStatus draft={{ ...DRAFT, drafted: true, saved: 'saving' }} />
+          <DraftStatus draft={{ ...DRAFT, drafted: true, saved: 'offline' }} />
+          <DraftStatus draft={{ ...DRAFT, drafted: true, saved: 'failed' }} />
+          <DraftStatus draft={{ ...DRAFT, drafted: true, saved: 'changed' }} />
         </Show>
       </Specimen>
       <Specimen name="DraftScreen">

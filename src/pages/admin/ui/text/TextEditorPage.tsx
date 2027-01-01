@@ -15,7 +15,7 @@ import {
   SOURCE_TABLES_MISSING,
   type TextKind,
 } from '@/shared/api/content-sources'
-import { LISTED_UNPUBLISHED } from '@/shared/api/content-editing'
+import { DRAFT_CHANGED, LISTED_UNPUBLISHED } from '@/shared/api/content-editing'
 import { localText } from '@/shared/i18n'
 import { downloadFile, FILE_FORMATS, fileTitle } from '@/shared/lib'
 import { LAPTOP, useFileChooser, useMediaQuery, useLocale } from '@piano/ui/lib'
@@ -294,8 +294,19 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
   }
   const publish = async () => {
     setBusy(true)
-    const outcome = await editor.publish()
+    let outcome = await editor.publish()
     setBusy(false)
+    if (outcome.kind === 'failed' && outcome.code === DRAFT_CHANGED) {
+      const overDraft = await confirm({
+        title: t('texts.overDraftTitle'),
+        body: t('texts.overDraftBody'),
+        action: t('texts.overDraft'),
+      })
+      if (!overDraft) return
+      setBusy(true)
+      outcome = await editor.publish({ overDraft })
+      setBusy(false)
+    }
     say(
       outcome.kind === 'done' ? t('texts.published') : (said(outcome) ?? t('texts.publishFailed')),
     )

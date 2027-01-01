@@ -55,6 +55,7 @@ export function useTextEditor(kind: TextKind, id: string) {
     rev: null,
     catalogs: NO_CATALOGS,
     stored: false,
+    follows: [],
   })
   const [work, setWork] = useState<Work>({ source: '', catalogs: NO_CATALOGS, alignedTo: '' })
   const [memory, setMemory] = useState<readonly Remembered[]>([])
@@ -133,33 +134,49 @@ export function useTextEditor(kind: TextKind, id: string) {
       ...was.filter(({ srcHash }) => !remembered.some((each) => each.srcHash === srcHash)),
       ...remembered,
     ])
-    setKept({ source: work.source, rev: saved.value, catalogs, stored: true })
+    setKept((was) => ({
+      ...was,
+      source: work.source,
+      rev: saved.value,
+      catalogs,
+      stored: true,
+    }))
     setWork((now) => workAfterSave(now, work, catalogs))
     return { kind: 'done', value: fuzzyCounts(kept.catalogs, catalogs) }
   }, [aligned, sources, kind, id, work, kept])
 
-  const publish = useCallback(async (): Promise<Outcome<string>> => {
-    const catalogs = aligned.ok ? aligned.value : kept.catalogs
-    if (dirty || !kept.stored) {
-      const saved = await save()
-      if (saved.kind !== 'done') return saved
-    }
-    const compiled = compileText(kind, work.source, catalogs)
-    if (!compiled.ok) {
-      const problem = problemOfRefusal(compiled)
-      return problem ? { kind: 'refused', problem } : { kind: 'failed', reason: 'unreadable' }
-    }
-    const title = titleOf(compiled.value)
-    const drafted = await editing.saveDraft(kind, id, {
-      body: compiled.value,
-      meta: title === undefined ? {} : { title },
-    })
-    if (!drafted.ok) return { kind: 'failed', ...failureOf(drafted) }
-    const published = await editing.publish(kind, id)
-    return published.ok
-      ? { kind: 'done', value: published.value }
-      : { kind: 'failed', ...failureOf(published) }
-  }, [aligned, kept, dirty, save, kind, work.source, editing, id])
+  const publish = useCallback(
+    async ({ overDraft = false } = {}): Promise<Outcome<string>> => {
+      const catalogs = aligned.ok ? aligned.value : kept.catalogs
+      const compiled = compileText(kind, work.source, catalogs)
+      if (!compiled.ok) {
+        const problem = problemOfRefusal(compiled)
+        return problem ? { kind: 'refused', problem } : { kind: 'failed', reason: 'unreadable' }
+      }
+      const replaced = overDraft ? await editing.draft(kind, id) : null
+      if (replaced && !replaced.ok) return { kind: 'failed', ...failureOf(replaced) }
+      const title = titleOf(compiled.value)
+      const updatedAt = new Date().toISOString()
+      const follows = [...kept.follows, ...(replaced?.value ? [replaced.value.updatedAt] : [])]
+      setKept((was) => ({ ...was, follows: [...follows, updatedAt] }))
+      const drafted = await editing.saveDraft(
+        kind,
+        id,
+        { body: compiled.value, meta: title === undefined ? {} : { title }, updatedAt },
+        follows,
+      )
+      if (!drafted.ok) return { kind: 'failed', ...failureOf(drafted) }
+      if (dirty || !kept.stored) {
+        const saved = await save()
+        if (saved.kind !== 'done') return saved
+      }
+      const published = await editing.publish(kind, id, { after: [updatedAt] })
+      return published.ok
+        ? { kind: 'done', value: published.value }
+        : { kind: 'failed', ...failureOf(published) }
+    },
+    [aligned, kept, dirty, save, kind, work.source, editing, id],
+  )
 
   const exportPo = useCallback(
     (language: Language) => writePo(aligned.ok ? aligned.value[language] : {}, language),

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  DRAFT_CHANGED,
   LISTED_UNPUBLISHED,
   SOURCE_UNPUBLISHED,
   SOURCE_UNWRITABLE,
@@ -9,6 +10,7 @@ import { editedLesson as edited, LESSON, LESSON_ROW } from '../testing/rows'
 import { fakeServer } from '../testing/server'
 
 const ID = LESSON_ROW.id
+const AS_OPENED = { after: ['page'] }
 
 const compiledKept = (server: ReturnType<typeof fakeServer>, id = ID) => {
   const source = server.kept.get(server.key('lesson', id))
@@ -20,9 +22,9 @@ describe('editingThroughSources', () => {
     const server = fakeServer()
     server.publish('lesson', ID, LESSON)
     const body = edited('A new first sentence.')
-    await server.editing.saveDraft('lesson', ID, { body, meta: {} })
+    await server.editing.saveDraft('lesson', ID, { body, meta: {}, updatedAt: '' }, [])
 
-    expect(await server.editing.publish('lesson', ID)).toMatchObject({ ok: true })
+    expect(await server.editing.publish('lesson', ID, AS_OPENED)).toMatchObject({ ok: true })
     expect(server.items.get(server.key('lesson', ID))).toStrictEqual(body)
     expect(server.kept.get(server.key('lesson', ID))?.rev).toBe(1)
     expect(compiledKept(server)).toStrictEqual({ ok: true, value: body })
@@ -40,9 +42,9 @@ describe('editingThroughSources', () => {
       rev: 4,
       catalogs: { ru: written.catalog },
     })
-    await server.editing.saveDraft('lesson', ID, { body: LESSON, meta: {} })
+    await server.editing.saveDraft('lesson', ID, { body: LESSON, meta: {}, updatedAt: '' }, [])
 
-    expect(await server.editing.publish('lesson', ID)).toMatchObject({ ok: true })
+    expect(await server.editing.publish('lesson', ID, AS_OPENED)).toMatchObject({ ok: true })
     expect(server.kept.get(server.key('lesson', ID))).toMatchObject({
       source: handWritten,
       rev: 4,
@@ -61,9 +63,14 @@ describe('editingThroughSources', () => {
       rev: 2,
       catalogs: { ru: written.catalog },
     })
-    await server.editing.saveDraft('lesson', ID, { body: edited('From the page.'), meta: {} })
+    await server.editing.saveDraft(
+      'lesson',
+      ID,
+      { body: edited('From the page.'), meta: {}, updatedAt: '' },
+      [],
+    )
 
-    expect(await server.editing.publish('lesson', ID)).toStrictEqual({
+    expect(await server.editing.publish('lesson', ID, AS_OPENED)).toStrictEqual({
       ok: false,
       reason: 'refused',
       code: SOURCE_UNPUBLISHED,
@@ -75,9 +82,14 @@ describe('editingThroughSources', () => {
   it('refuses a draft whose source would not compile back to it', async () => {
     const server = fakeServer()
     server.publish('lesson', ID, LESSON)
-    await server.editing.saveDraft('lesson', ID, { body: edited('Spaces after.  '), meta: {} })
+    await server.editing.saveDraft(
+      'lesson',
+      ID,
+      { body: edited('Spaces after.  '), meta: {}, updatedAt: '' },
+      [],
+    )
 
-    expect(await server.editing.publish('lesson', ID)).toStrictEqual({
+    expect(await server.editing.publish('lesson', ID, AS_OPENED)).toStrictEqual({
       ok: false,
       reason: 'refused',
       code: SOURCE_UNWRITABLE,
@@ -86,12 +98,39 @@ describe('editingThroughSources', () => {
     expect(server.kept.size).toBe(0)
   })
 
+  it('leaves the source alone when the publish breaks, so the next one goes through', async () => {
+    const server = fakeServer()
+    server.publish('lesson', ID, LESSON)
+    const save = (text: string) =>
+      server.editing.saveDraft('lesson', ID, { body: edited(text), meta: {}, updatedAt: '' }, [])
+    await save('The first try.')
+    server.failNextPublish()
+    expect(await server.editing.publish('lesson', ID, AS_OPENED)).toMatchObject({ ok: false })
+    expect(server.kept.size).toBe(0)
+    await save('Edited a little more.')
+    expect(await server.editing.publish('lesson', ID, AS_OPENED)).toMatchObject({ ok: true })
+    expect(compiledKept(server)).toStrictEqual({
+      ok: true,
+      value: edited('Edited a little more.'),
+    })
+  })
+
+  it('refuses a draft saved elsewhere since this one was opened', async () => {
+    const server = fakeServer()
+    server.publish('lesson', ID, LESSON)
+    const body = edited('Theirs.')
+    await server.editing.saveDraft('lesson', ID, { body, meta: {}, updatedAt: '' }, [])
+    expect(await server.editing.publish('lesson', ID, { after: ['mine'] })).toMatchObject({
+      code: DRAFT_CHANGED,
+    })
+  })
+
   it('writes the source of a version brought back', async () => {
     const server = fakeServer()
     const first = server.publish('lesson', ID, LESSON)
     const body = edited('The second version.')
-    await server.editing.saveDraft('lesson', ID, { body, meta: {} })
-    await server.editing.publish('lesson', ID)
+    await server.editing.saveDraft('lesson', ID, { body, meta: {}, updatedAt: '' }, [])
+    await server.editing.publish('lesson', ID, AS_OPENED)
 
     expect(await server.editing.restore('lesson', ID, first)).toMatchObject({ ok: true })
     expect(server.items.get(server.key('lesson', ID))).toStrictEqual(LESSON)
@@ -114,23 +153,28 @@ describe('editingThroughSources', () => {
         },
       ],
     }
-    await server.editing.saveDraft('journey', 'basics', { body, meta: {} })
-    await server.editing.saveDraft('lesson', ID, { body: LESSON, meta: {} })
+    await server.editing.saveDraft('journey', 'basics', { body, meta: {}, updatedAt: '' }, [])
+    await server.editing.saveDraft('lesson', ID, { body: LESSON, meta: {}, updatedAt: '' }, [])
 
-    expect(await server.editing.publish('journey', 'basics')).toStrictEqual({
+    expect(await server.editing.publish('journey', 'basics', AS_OPENED)).toStrictEqual({
       ok: false,
       reason: 'refused',
       code: LISTED_UNPUBLISHED,
     })
     server.publish('lesson', ID, LESSON)
-    expect(await server.editing.publish('journey', 'basics')).toMatchObject({ ok: true })
+    expect(await server.editing.publish('journey', 'basics', AS_OPENED)).toMatchObject({ ok: true })
   })
 
   it('publishes other kinds as before, with no source', async () => {
     const server = fakeServer()
-    await server.editing.saveDraft('piece', 'song', { body: { id: 'song' }, meta: {} })
+    await server.editing.saveDraft(
+      'piece',
+      'song',
+      { body: { id: 'song' }, meta: {}, updatedAt: '' },
+      [],
+    )
 
-    expect(await server.editing.publish('piece', 'song')).toMatchObject({ ok: true })
+    expect(await server.editing.publish('piece', 'song', AS_OPENED)).toMatchObject({ ok: true })
     expect(server.kept.size).toBe(0)
   })
 })

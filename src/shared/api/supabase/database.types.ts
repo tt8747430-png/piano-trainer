@@ -583,8 +583,27 @@ export interface Database {
       is_content_editor: { Args: never; Returns: boolean }
       my_features: { Args: never; Returns: string[] }
       publish_content: {
-        Args: { p_from_version?: string; p_id: string; p_kind: string; p_version: string }
+        Args: {
+          p_catalogs?: Json
+          p_draft_at?: string
+          p_from_version?: string
+          p_id: string
+          p_kind: string
+          p_source_md?: string
+          p_source_rev?: number
+          p_version: string
+        }
         Returns: undefined
+      }
+      save_content_source: {
+        Args: {
+          p_catalogs: Json
+          p_id: string
+          p_kind: string
+          p_rev: number | null
+          p_source_md: string
+        }
+        Returns: number
       }
       is_publish_blocked: { Args: never; Returns: boolean }
       save_public_item: { Args: { p_item: string }; Returns: number }

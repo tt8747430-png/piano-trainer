@@ -53,6 +53,7 @@ export const CONTENT_EDITING: ContentEditingPort = {
   saveDraft: done,
   discardDraft: done,
   publish: () => answer('1'),
+  kept: () => answer(null),
   versions: () => answer([]),
   restore: done,
   unpublish: done,

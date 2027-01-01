@@ -1,17 +1,27 @@
-import { Check, CloudCheck, CloudOff, Trash2 } from 'lucide-react'
+import { Check, CloudCheck, CloudOff, FileDown, FileUp, Trash2 } from 'lucide-react'
 import { type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@piano/ui/lib'
-import { ActionMenu, Group, type MenuAction, Row, Button, Spinner, useFocusKept } from '@piano/ui'
+import {
+  ActionMenu,
+  confirm,
+  Group,
+  type MenuAction,
+  Row,
+  Button,
+  Spinner,
+  useFocusKept,
+} from '@piano/ui'
 import type { ContentDraft } from '../model/use-content-draft'
 import { useDraftPublishing, type PublishedDraft } from './use-draft-publishing'
 
-type DraftState = Pick<ContentDraft, 'drafted' | 'saved'>
+type DraftState = Pick<ContentDraft, 'drafted' | 'saved' | 'reopen' | 'keepMine'>
 
 function statusKey(draft: DraftState) {
   if (draft.saved === 'saving') return 'original.saving' as const
   if (draft.saved === 'offline') return 'original.notSavedOffline' as const
   if (draft.saved === 'failed') return 'original.notSaved' as const
+  if (draft.saved === 'changed') return 'original.changedElsewhere' as const
   if (!draft.drafted) return 'original.asPublished' as const
   return draft.saved === 'saved' ? ('original.saved' as const) : ('original.drafted' as const)
 }
@@ -26,7 +36,15 @@ export function DraftStatus({
   className?: string
 }) {
   const { t } = useTranslation('editor')
-  const unsaved = draft.saved === 'offline' || draft.saved === 'failed'
+  const unsaved = draft.saved === 'offline' || draft.saved === 'failed' || draft.saved === 'changed'
+  const openTheirs = async () => {
+    const agreed = await confirm({
+      title: t('original.openTheirsTitle'),
+      body: t('original.openTheirsBody'),
+      action: t('original.openTheirs'),
+    })
+    if (agreed) draft.reopen()
+  }
   const said = t(statusKey(draft))
   const Icon = unsaved
     ? CloudOff
@@ -36,18 +54,44 @@ export function DraftStatus({
         ? CloudCheck
         : Check
   return (
-    <span
-      role="status"
-      title={said}
-      className={cn(
-        'inline-flex min-w-0 shrink items-center gap-2 text-sm text-muted-foreground',
-        unsaved && 'text-destructive-text',
-        className,
-      )}
-    >
-      <Icon aria-hidden className="size-4 shrink-0" />
-      <span className={cn('truncate', compact && 'max-sm:sr-only')}>{said}</span>
-    </span>
+    <>
+      <span
+        role="status"
+        title={said}
+        className={cn(
+          'inline-flex min-w-0 shrink items-center gap-2 text-sm text-muted-foreground',
+          unsaved && 'text-destructive-text',
+          className,
+        )}
+      >
+        <Icon aria-hidden className="size-4 shrink-0" />
+        <span className={cn('truncate', compact && 'max-sm:sr-only')}>{said}</span>
+      </span>
+      {draft.saved === 'changed' ? (
+        <ActionMenu
+          label={t('original.chooseDraft')}
+          button={
+            <Button tone="outline" className="shrink-0">
+              {t('original.chooseDraft')}
+            </Button>
+          }
+          actions={[
+            {
+              key: 'theirs',
+              label: t('original.openTheirs'),
+              icon: FileDown,
+              onSelect: () => void openTheirs(),
+            },
+            {
+              key: 'mine',
+              label: t('original.keepMine'),
+              icon: FileUp,
+              onSelect: () => void draft.keepMine(),
+            },
+          ]}
+        />
+      ) : null}
+    </>
   )
 }
 
@@ -102,11 +146,12 @@ export function PublishDraftButton({
 }) {
   const { t } = useTranslation('editor')
   const { busy, publish } = useDraftPublishing({ draft, unreadable, onReset })
+  const undecided = draft.saved === 'changed'
   useFocusKept(draft.drafted)
   return (
     <>
-      <DraftStatus draft={draft} compact={compact || draft.drafted} className="me-2" />
-      {draft.drafted ? (
+      <DraftStatus draft={draft} compact={compact || draft.drafted || undecided} className="me-2" />
+      {draft.drafted && !undecided ? (
         <Button tone="primary" className="shrink-0" waiting={busy} onClick={() => void publish()}>
           {t('original.publish')}
         </Button>

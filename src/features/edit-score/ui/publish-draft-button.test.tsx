@@ -14,6 +14,8 @@ const draft = (drafted: boolean) => ({
   drafted,
   saved: 'saved' as const,
   publish: () => Promise.resolve({ ok: true, value: '1' } as const),
+  reopen: () => undefined,
+  keepMine: async () => undefined,
   discard: done,
   restore: done,
   versions: () => Promise.resolve({ ok: true, value: [] } as const),

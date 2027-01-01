@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { ContentKind } from '@/shared/api/content'
-import type { KeptVersion } from '@/shared/api/content-editing'
+import { DRAFT_CHANGED, type KeptVersion } from '@/shared/api/content-editing'
 import type { NetFailed, NetResult } from '@/shared/api/network'
 import { REST_MS, sameValue, useBackOnline, usePageLeaving } from '@/shared/lib'
 import type { Parsed } from '@/shared/lib/schema'
 import { useContentEditing } from '@/shared/lib/content-editing'
-import { keepUnsent, takeUnsent } from './unsent-drafts'
+import { draftTurn, keepUnsent, takeUnsent } from './unsent-drafts'
 
 export type DraftLoad<T> =
   | { readonly state: 'loading' }
@@ -17,7 +17,12 @@ export const openingOf = (
 ): 'loading' | 'offline' | 'failed' =>
   load.state === 'loading' ? 'loading' : load.reason === 'offline' ? 'offline' : 'failed'
 
-type DraftSaved = 'idle' | 'saving' | 'saved' | 'offline' | 'failed'
+type DraftSaved = 'idle' | 'saving' | 'saved' | 'offline' | 'failed' | 'changed'
+
+const savedAfter = ({ reason, code }: NetFailed): DraftSaved => {
+  if (code === DRAFT_CHANGED) return 'changed'
+  return reason === 'offline' ? 'offline' : 'failed'
+}
 
 export interface Unreadable {
   readonly ok: false
@@ -47,18 +52,31 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
   const [attempt, setAttempt] = useState(0)
   const pending = useRef<{ value: T; timer?: number } | null>(null)
   const last = useRef<{ value: T } | null>(null)
-  const sending = useRef(0)
-  const allSent = useRef<Promise<unknown>>(Promise.resolve())
+  const busy = useRef(0)
+  const session = useRef(0)
+  const seen = useRef<readonly string[]>([])
   const publishedBody = useRef<{ body: unknown } | null>(null)
+
+  const inTurn = useCallback(
+    async <R>(run: () => Promise<R>): Promise<R> => {
+      busy.current += 1
+      try {
+        return await draftTurn(editing, kind, id)(run)
+      } finally {
+        busy.current -= 1
+      }
+    },
+    [editing, kind, id],
+  )
 
   useEffect(() => {
     let current = true
-    void (async () => {
-      await Promise.resolve()
+    const open = async () => {
       if (!current) return
       const unsent = takeUnsent(editing, kind, id)
-      const fromUnsent = unsent ? read(unsent.body) : undefined
-      if (fromUnsent !== undefined) {
+      const fromUnsent = unsent ? read(unsent.draft.body) : undefined
+      if (unsent && fromUnsent !== undefined) {
+        seen.current = [...unsent.after, unsent.draft.updatedAt]
         pending.current = { value: fromUnsent }
         last.current = { value: fromUnsent }
         setDrafted(true)
@@ -68,6 +86,7 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
       const draft = await editing.draft(kind, id)
       if (!current) return
       if (!draft.ok) return setLoad({ state: 'failed', reason: draft.reason })
+      seen.current = draft.value ? [draft.value.updatedAt] : []
       const fromDraft = draft.value ? read(draft.value.body) : undefined
       if (fromDraft !== undefined) {
         setDrafted(true)
@@ -82,57 +101,51 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
       publishedBody.current = fromServer === undefined ? null : { body: write(fromServer).body }
       setMissing(published.ok && fromServer === undefined && blank)
       setLoad({ state: 'ready', value: fromServer ?? fallback })
-    })()
+    }
+    void draftTurn(editing, kind, id)(open)
     return () => {
       current = false
     }
   }, [editing, kind, id, read, write, fallback, publishable, attempt])
 
-  const storeNow = useCallback(
-    async (value: T, toPublish: boolean) => {
+  const storeWaiting = useCallback(
+    async (toPublish: boolean): Promise<NetResult<void> | null> => {
+      const waiting = pending.current
+      if (!waiting) return null
+      window.clearTimeout(waiting.timer)
+      pending.current = null
+      const storedIn = session.current
       setSaved('saving')
-      sending.current += 1
-      const written = write(value)
+      const written = write(waiting.value)
       const unchanged =
         !toPublish &&
         publishedBody.current !== null &&
         sameValue(written.body, publishedBody.current.body)
+      const after = seen.current
+      const updatedAt = new Date().toISOString()
+      seen.current = [...after, updatedAt]
       const result = await (unchanged
-        ? editing.discardDraft(kind, id)
-        : editing.saveDraft(kind, id, written))
-      sending.current -= 1
+        ? editing.discardDraft(kind, id, after)
+        : editing.saveDraft(kind, id, { ...written, updatedAt }, after))
+      if (session.current !== storedIn) return result
       if (result.ok) {
+        seen.current = [updatedAt]
         setDrafted(!unchanged)
         setSaved('saved')
       } else {
-        pending.current ??= { value }
-        setSaved(result.reason === 'offline' ? 'offline' : 'failed')
+        pending.current ??= { value: waiting.value }
+        setSaved(savedAfter(result))
       }
       return result
     },
     [editing, kind, id, write],
   )
 
-  const store = useCallback(
-    (value: T, toPublish: boolean) => {
-      const stored = storeNow(value, toPublish)
-      allSent.current = Promise.all([allSent.current, stored])
-      return stored
-    },
-    [storeNow],
+  const flush = useCallback(
+    async (): Promise<NetResult<void> | null> =>
+      pending.current || busy.current > 0 ? inTurn(() => storeWaiting(false)) : null,
+    [inTurn, storeWaiting],
   )
-
-  const send = useCallback(
-    async (toPublish: boolean): Promise<NetResult<void> | null> => {
-      const waiting = pending.current
-      if (!waiting) return null
-      window.clearTimeout(waiting.timer)
-      pending.current = null
-      return store(waiting.value, toPublish)
-    },
-    [store],
-  )
-  const flush = useCallback(() => send(false), [send])
 
   const sendAgain = useCallback(() => void flush(), [flush])
   useBackOnline(saved === 'offline', sendAgain)
@@ -151,54 +164,75 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
   )
 
   const leave = useEffectEvent(async () => {
-    const waiting = pending.current
-    const result = await flush()
-    if (waiting && result && !result.ok)
-      keepUnsent({ editing, kind, id, draft: write(waiting.value) })
+    if (!pending.current && busy.current === 0) return
+    await inTurn(async () => {
+      await storeWaiting(false)
+      const unsent = pending.current
+      if (!unsent) return
+      const draft = { ...write(unsent.value), updatedAt: new Date().toISOString() }
+      keepUnsent({ editing, kind, id, draft, after: seen.current })
+    })
   })
   useEffect(() => () => void leave(), [])
   usePageLeaving((event) => {
     void flush()
-    if (sending.current > 0) event.preventDefault()
+    if (busy.current > 0) event.preventDefault()
   })
 
-  const publish = useCallback(async (): Promise<NetResult<string> | Unreadable> => {
-    await allSent.current
-    const flushed = await send(true)
-    if (flushed && !flushed.ok) return flushed
-    const value = last.current?.value ?? (load.state === 'ready' ? load.value : undefined)
-    if (value !== undefined) {
-      const written = read(write(value).body)
-      if (written === undefined || (publishable && !publishable(written)))
-        return { ok: false, reason: 'unreadable' }
-    }
-    const result = await editing.publish(kind, id)
-    if (result.ok) {
-      publishedBody.current = value === undefined ? null : { body: write(value).body }
-      setDrafted(false)
-    }
-    return result
-  }, [editing, send, load, kind, id, read, write, publishable])
+  const publish = useCallback(
+    (): Promise<NetResult<string> | Unreadable> =>
+      inTurn(async () => {
+        const stored = await storeWaiting(true)
+        if (stored && !stored.ok) return stored
+        const value = last.current?.value ?? (load.state === 'ready' ? load.value : undefined)
+        if (value !== undefined) {
+          const written = read(write(value).body)
+          if (written === undefined || (publishable && !publishable(written)))
+            return { ok: false, reason: 'unreadable' }
+        }
+        const result = await editing.publish(kind, id, { after: seen.current })
+        if (result.ok) {
+          publishedBody.current = value === undefined ? null : { body: write(value).body }
+          setDrafted(pending.current !== null)
+        } else if (result.code === DRAFT_CHANGED && value !== undefined) {
+          pending.current ??= { value }
+          setSaved('changed')
+        }
+        return result
+      }),
+    [inTurn, storeWaiting, editing, load, kind, id, read, write, publishable],
+  )
 
-  const discard = useCallback(async (): Promise<NetResult<void>> => {
-    if (pending.current) window.clearTimeout(pending.current.timer)
-    await allSent.current
-    pending.current = null
-    const result = await editing.discardDraft(kind, id)
-    if (result.ok) setDrafted(false)
-    return result
-  }, [editing, kind, id])
+  const discard = useCallback(
+    (): Promise<NetResult<void>> =>
+      inTurn(async () => {
+        if (pending.current) window.clearTimeout(pending.current.timer)
+        pending.current = null
+        const result = await editing.discardDraft(kind, id)
+        if (result.ok) setDrafted(false)
+        return result
+      }),
+    [inTurn, editing, kind, id],
+  )
+
+  const keepMine = useCallback(
+    () =>
+      inTurn(async () => {
+        const theirs = await editing.draft(kind, id)
+        if (!theirs.ok) return setSaved(savedAfter(theirs))
+        if (theirs.value) seen.current = [...seen.current, theirs.value.updatedAt]
+        await storeWaiting(false)
+      }),
+    [inTurn, editing, kind, id, storeWaiting],
+  )
 
   const versions = useCallback(
     (): Promise<NetResult<readonly KeptVersion[]>> => editing.versions(kind, id),
     [editing, kind, id],
   )
   const restore = useCallback(
-    async (version: string): Promise<NetResult<void>> => {
-      await allSent.current
-      return editing.restore(kind, id, version)
-    },
-    [editing, kind, id],
+    (version: string): Promise<NetResult<void>> => inTurn(() => editing.restore(kind, id, version)),
+    [inTurn, editing, kind, id],
   )
 
   return {
@@ -211,10 +245,12 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
     flush,
     publish,
     discard,
+    keepMine,
     versions,
     restore,
     opened: attempt,
     reopen: () => {
+      session.current += 1
       setLoad({ state: 'loading' })
       setSaved('idle')
       setDrafted(false)

@@ -12,6 +12,7 @@ export interface KeptText {
   readonly rev: number | null
   readonly catalogs: Catalogs
   readonly stored: boolean
+  readonly follows: readonly string[]
 }
 
 export async function openText(
@@ -24,19 +25,23 @@ export async function openText(
   if (!found.ok) return found
   const draft = await editing.draft(kind, id)
   if (!draft.ok) return draft
+  const stamps = draft.value ? [draft.value.updatedAt] : []
   const body = draft.value
     ? ({ ok: true, value: draft.value.body } as const)
     : found.value
       ? null
       : await editing.published(kind, id)
   if (body && !body.ok) return body
-  if (found.value) {
-    const asStored = { ok: true, value: { ...found.value, stored: true } } as const
-    if (!body) return asStored
-    const compiled = compileText(kind, found.value.source, found.value.catalogs)
-    if (!compiled.ok || !firstDifference(body.value, compiled.value)) return asStored
+  const text = found.value
+  if (text) {
+    const asStored = (follows: readonly string[]) =>
+      ({ ok: true, value: { ...text, stored: true, follows } }) as const
+    if (!body) return asStored([])
+    const compiled = compileText(kind, text.source, text.catalogs)
+    if (compiled.ok && !firstDifference(body.value, compiled.value)) return asStored(stamps)
+    if (!compiled.ok) return asStored([])
     const published = await editing.published(kind, id)
-    if (!published.ok || firstDifference(published.value, compiled.value)) return asStored
+    if (!published.ok || firstDifference(published.value, compiled.value)) return asStored([])
   }
   const written = decompileText(kind, id, body?.value)
   if (!written.ok) return { ok: false, reason: 'failed', code: TEXT_UNREADABLE }
@@ -44,9 +49,10 @@ export async function openText(
     ok: true,
     value: {
       source: written.value.source,
-      rev: found.value?.rev ?? null,
+      rev: text?.rev ?? null,
       catalogs: { ru: written.value.catalog },
       stored: false,
+      follows: stamps,
     },
   }
 }
