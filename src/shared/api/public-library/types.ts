@@ -73,7 +73,7 @@ export interface Published {
   readonly version: string
 }
 
-export interface PublicItem {
+interface PublicItem {
   readonly entry: PublicEntry
   readonly body: unknown
   readonly ownSource?: string

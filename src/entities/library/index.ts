@@ -48,13 +48,7 @@ export {
   type ShelvedPlaylist,
 } from './model/arrangement'
 export { catalogSongCollections, libraryCatalog } from './model/catalog'
-export {
-  canMovePlaylist,
-  childPlaylists,
-  playlistPath,
-  subtreeIds,
-  withoutDescendants,
-} from './model/tree'
+export { canMovePlaylist, childPlaylists, subtreeIds, withoutDescendants } from './model/tree'
 export { type LibraryAct } from './model/permissions'
 export { useCan, usePermissions } from './model/use-can'
 export { LibraryStoreProvider, useLibrary, useLibraryStoreApi } from './model/context'

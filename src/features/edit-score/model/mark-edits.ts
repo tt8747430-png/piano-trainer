@@ -405,7 +405,7 @@ export function copyMark(draft: Draft, ref: MarkRef, to: Tick, layer = ref.layer
   return carried ? laid(draft, layer, to, carried, voiceOfMark(draft, ref, layer)) : draft
 }
 
-export function markPlaces(draft: Draft, layer: NoteLayer, kind: string): Tick[] {
+function markPlaces(draft: Draft, layer: NoteLayer, kind: string): Tick[] {
   const onsets = notesOf(draft, layer).map((n) => n.startTick)
   const beats = isOfTheBeat(kind)
     ? barsOf(draft).flatMap(({ start, bar }) =>

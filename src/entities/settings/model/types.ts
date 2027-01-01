@@ -204,7 +204,7 @@ export const TEXT_PERCENT: Readonly<Record<TextSize, number>> = {
 }
 
 export const NOTE_SIZES = [70, 80, 90, 100, 115, 130, 150] as const
-export type NoteSize = (typeof NOTE_SIZES)[number]
+type NoteSize = (typeof NOTE_SIZES)[number]
 
 export interface ScoreViewSettings {
   readonly layout: SheetView

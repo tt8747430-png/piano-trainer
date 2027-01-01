@@ -150,7 +150,7 @@ interface InTuplet {
   readonly tupletAt?: Tick
 }
 
-export interface BeatMarks {
+interface BeatMarks {
   readonly tick: Tick
   readonly marks: NoteMarks
 }

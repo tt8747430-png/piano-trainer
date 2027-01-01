@@ -52,7 +52,7 @@ export function repeatTimes(token: string): BarMarks | undefined {
 export const endingTokenOf = (bar: BarMarks): string =>
   `[${endingToken(bar)}${bar.endingText === undefined ? '' : wordsToken(bar.endingText)}`
 
-export function endingOfToken(token: string): BarMarks | undefined {
+function endingOfToken(token: string): BarMarks | undefined {
   const [, numbers = '', written] = /^\[(\d(?:[-,]\d)*)("(?:[^"\\]|\\.)*")?$/.exec(token) ?? []
   const ending = endingOfNumbers(numbers)
   if (!ending) return undefined

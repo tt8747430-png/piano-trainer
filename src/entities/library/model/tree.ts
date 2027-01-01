@@ -24,7 +24,7 @@ export function subtreeIds<Id extends string>(
   return ids
 }
 
-export function playlistPath<F extends TreePlaylist>(playlists: readonly F[], id: F['id']): F[] {
+function playlistPath<F extends TreePlaylist>(playlists: readonly F[], id: F['id']): F[] {
   const byId = new Map(playlists.map((playlist) => [playlist.id, playlist]))
   const path: F[] = []
   const seen = new Set<string>()

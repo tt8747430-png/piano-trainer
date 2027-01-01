@@ -9,7 +9,7 @@ export interface TypedLevel {
   readonly bracketed?: true
 }
 
-export interface TypedGradual {
+interface TypedGradual {
   readonly form: HairpinForm
   readonly words?: true
   readonly niente?: true

@@ -18,7 +18,7 @@ export const DIAGRAM_ROOM = Math.ceil(DIAGRAM_HEIGHT + 2 * DIAGRAM_GAP)
 export const DIAGRAM_WIDTH = keyDiagramSize([]).width * ABOVE_SCALE + BESIDE
 export const CHORD_LIST_GAP = 16
 
-export interface ChordOnPaper {
+interface ChordOnPaper {
   readonly symbol: string
   readonly keys: readonly Midi[]
   readonly bass: Midi | null

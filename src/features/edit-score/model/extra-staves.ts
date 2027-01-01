@@ -109,7 +109,7 @@ export function removeExtraStaves(state: EditorState): Pick<EditorState, 'draft'
     )
 }
 
-export const extraHand = (draft: Draft, layer: Layer): HandId | undefined =>
+const extraHand = (draft: Draft, layer: Layer): HandId | undefined =>
   layer === 'chords' || isHandLayer(layer)
     ? undefined
     : draft.staves[staffPlace(layer)]?.extra?.hand

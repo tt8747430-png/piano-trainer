@@ -169,17 +169,17 @@ export interface DraftStaff {
   readonly rides?: true
 }
 
-export interface Splice {
+interface Splice {
   readonly at: Tick
   readonly removed: Tick
   readonly inserted: Tick
 }
 
-export interface StavesMoved {
+interface StavesMoved {
   readonly staves: readonly (number | null)[]
 }
 
-export interface MovementSplit {
+interface MovementSplit {
   readonly from: FlowId
   readonly to: FlowId
   readonly start: Tick
