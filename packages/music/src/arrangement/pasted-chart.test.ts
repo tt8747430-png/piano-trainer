@@ -95,7 +95,14 @@ describe('readPastedChart', () => {
     ['before a silent e', 'C      G', 'coming home', ['coming', 'home']],
     ['before a silent e and a comma', 'C        G', 'coming home, now', ['coming', 'home, now']],
     ['a letter late in a Russian word', 'C     G', 'Я пою тебе', ['Я пою', 'тебе']],
-    ['both on one syllable', 'C  G', 'year', ['yea', 'r']],
+    ['both on one syllable', 'C  G', 'year', ['year', '']],
+    [
+      'both on one syllable, the words going on',
+      'C   G   D',
+      'Light the way',
+      ['Light', '', 'the way'],
+    ],
+    ['two on a word’s first syllable', 'C G   D', 'streaming', ['strea', '', 'ming']],
   ])('moves a chord to its syllable: %s', (_, chords, words, sung) => {
     const chart = readPastedChart(`${chords}\n${words}`)
     expect(chart.sections[0]?.lines[0]?.slots.map((slot) => slot.words)).toEqual(sung)
@@ -118,6 +125,27 @@ describe('readPastedChart', () => {
     const opening = readPastedChart('Hush, little baby\nD        A\nDon’t say a word')
     expect(slots(opening, 0, 0)).toEqual([['D', 'Hush, little baby']])
   })
+
+  it.each([
+    ['Evening Walk\n\nVerse\nG  D\nWalking home', 'Evening Walk', undefined, ['Verse']],
+    ['\nEvening Walk\nKey: G\n\nG  D\nWalking home', 'Evening Walk', undefined, [null]],
+    [
+      'Evening Walk\nAnn Miller\n\n[Verse]\nG  D\nWalking home',
+      'Evening Walk',
+      'Ann Miller',
+      ['Verse'],
+    ],
+    ['Evening Walk\n\n[G]Walking [D]home', 'Evening Walk', undefined, [null]],
+    ['Walking home\nat night\n\nG  D\nStars are bright', undefined, undefined, [null]],
+    ['Walking home at night', undefined, undefined, [null]],
+  ])(
+    'takes the lines standing alone at the top for the title and artist: %j',
+    (text, title, artist, names) => {
+      const titled = readPastedChart(text)
+      expect([titled.title, titled.artist]).toEqual([title, artist])
+      expect(titled.sections.map((section) => section.name)).toEqual(names)
+    },
+  )
 
   it('reads ChordPro’s braced directives and a chart with no sections', () => {
     const braced = readPastedChart('{key: Am}\nAm  E\nLa  la')

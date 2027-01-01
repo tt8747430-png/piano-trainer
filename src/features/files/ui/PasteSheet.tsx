@@ -217,7 +217,11 @@ export function PasteSheet({
             ? t('import.paste.check', { count: checks })
             : made
               ? undefined
-              : t('import.paste.empty'),
+              : t(
+                  chart.sections.length > 0 && title.trim() === ''
+                    ? 'import.paste.nameFirst'
+                    : 'import.paste.empty',
+                ),
         onSubmit: () => (made ? onCreate(made) : null),
       }}
     >

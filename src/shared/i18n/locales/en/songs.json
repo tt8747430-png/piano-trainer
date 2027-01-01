@@ -601,6 +601,7 @@
       "kinds": "Chords over lyrics, or ChordPro",
       "name": "Name",
       "namePlaceholder": "Song name",
+      "nameFirst": "Name the song first.",
       "chart": "Chord chart",
       "chartPlaceholder": "[Verse]\nG           C\nAmazing grace, how sweet",
       "preview": "Preview",

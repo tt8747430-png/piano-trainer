@@ -126,31 +126,41 @@ function opensSyllable(word: string, at: number): boolean {
   return sings(before) && !sings(first) && sings(second)
 }
 
-function syllableAt(lyric: string, column: number): number {
+interface Syllable {
+  readonly from: number
+  readonly to: number
+}
+
+function syllableAt(lyric: string, column: number): Syllable {
   const before = /\S*$/.exec(lyric.slice(0, column))?.[0] ?? ''
   const after = /^\S*/.exec(lyric.slice(column))?.[0] ?? ''
-  if (before === '' || after === '') return column
   const start = column - before.length
   const word = before + after
+  if (after === '') return { from: column, to: column }
   const starts = Array.from(word, (_, at) => at).filter(
     (at) => at === 0 || (opensSyllable(word, at) && !SILENT_END.test(word.slice(at))),
   )
   const near = starts.reduce((best, at) =>
     Math.abs(at - before.length) <= Math.abs(best - before.length) ? at : best,
   )
-  return start + near
+  const next = starts.find((at) => at > near) ?? word.length
+  return { from: start + near, to: start + next }
 }
 
 interface PlacedChord extends Token {
   readonly from: number
 }
 
-const overSyllables = (chords: readonly Token[], lyric: string): PlacedChord[] =>
-  chords.reduce<PlacedChord[]>((placed, token, index) => {
-    const sung = index === 0 ? 0 : syllableAt(lyric, token.column)
-    const from = index > 0 && sung <= (placed.at(-1)?.from ?? 0) ? token.column : sung
-    return [...placed, { ...token, from }]
-  }, [])
+const overSyllables = (chords: readonly Token[], lyric: string): PlacedChord[] => {
+  let free = 0
+  return chords.map((token, index) => {
+    const sung = syllableAt(lyric, token.column)
+    const taken = sung.from < free
+    const from = index === 0 ? 0 : taken ? Math.max(sung.to, free) : sung.from
+    free = taken ? from : Math.max(from, sung.from) + 1
+    return { ...token, from }
+  })
+}
 
 const laid = (chords: readonly PlacedChord[], lyric: string, line: number): PastedSlot[] =>
   chords.map(({ text, column, from }, index) => {
@@ -204,8 +214,48 @@ interface Pending {
   readonly line: number
 }
 
+const isBlank = (row: string): boolean => row.trim() === ''
+
+const opensPart = (row: string): boolean =>
+  BRACED.test(row) ||
+  DIRECTIVE.test(row) ||
+  HEADER.test(row) ||
+  namedSection(BARE_HEADER.exec(row)?.[1] ?? '') !== null
+
+const isPlainWords = (row: string): boolean =>
+  !isBlank(row) &&
+  !opensPart(row) &&
+  !REMARK.test(row) &&
+  !TABLATURE.test(row) &&
+  chordsInWords(row, 0) === null &&
+  !isChordLine(tokensOf(row))
+
+interface Heading {
+  readonly title: string
+  readonly artist: string | undefined
+  readonly end: number
+}
+
+function headingOf(rows: readonly string[]): Heading | null {
+  const first = rows.findIndex((row) => !isBlank(row))
+  const end = rows.findIndex((row, at) => at >= first && !isPlainWords(row))
+  const below = rows.slice(end).find((row) => !isBlank(row))
+  const after = rows[end]
+  if (first < 0 || below === undefined || after === undefined) return null
+  const alone = isBlank(after) || opensPart(after)
+  const [title, artist, ...more] = rows.slice(first, end)
+  if (!alone || title === undefined || more.length > 0) return null
+  if (artist !== undefined && !opensPart(below)) return null
+  return { title: title.trim(), artist: artist?.trim(), end }
+}
+
 export function readPastedChart(text: string): PastedChart {
-  const said: Partial<Record<Directive, string>> = {}
+  const rows = text.split(/\r?\n/)
+  const heading = headingOf(rows)
+  const said: Partial<Record<Directive, string>> = {
+    ...(heading ? { title: heading.title } : {}),
+    ...(heading?.artist ? { artist: heading.artist } : {}),
+  }
   const sections: Building[] = []
   let pending: Pending | null = null
   let chorus: Building | null = null
@@ -246,7 +296,8 @@ export function readPastedChart(text: string): PastedChart {
       ended = true
     } else if (name === 'comment' && sectionKindNamed(value)) open(value)
   }
-  text.split(/\r?\n/).forEach((raw, line) => {
+  rows.forEach((raw, line) => {
+    if (heading && line < heading.end) return
     const written = raw.replace(/\s+$/, '').replaceAll('\t', '    ')
     if (written.trim() === '' || REMARK.test(written)) return flush()
     const braced = BRACED.exec(written)
