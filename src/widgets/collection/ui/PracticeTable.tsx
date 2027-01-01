@@ -11,6 +11,7 @@ import {
   type LibraryKind,
   type PracticeLibraryView,
 } from '@/features/manage-items'
+import { useListenAction } from './use-listen-action'
 import { columnWidths, type TableColumns } from './table-columns'
 
 type PracticeSort = PracticeLibraryView['sort']
@@ -34,13 +35,17 @@ function ItemName({ item }: { item: LibraryItem }) {
 function ItemControls({ item }: { item: LibraryItem }) {
   const { t } = useTranslation('common')
   const favourite = item.actions.find((action) => action.key === 'favourite')
+  const listen = useListenAction(item)
   return (
     <>
       {item.trailing}
       {favourite ? (
         <FavouriteButton on={item.favourite} onToggle={() => favourite.onSelect()} />
       ) : null}
-      <ActionMenu label={t('library.moreOf', { name: item.name })} actions={item.actions} />
+      <ActionMenu
+        label={t('library.moreOf', { name: item.name })}
+        actions={[...listen, ...item.actions]}
+      />
     </>
   )
 }

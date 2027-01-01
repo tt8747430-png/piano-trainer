@@ -3,9 +3,11 @@ import { Link } from '@tanstack/react-router'
 import { Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
+  exerciseChoice,
   exercisesOnShelf,
   groupPaint,
   groupsOnShelf,
+  type Exercise,
   type ExerciseShelf,
 } from '@/entities/exercise'
 import { selectExercised, useProgress } from '@/entities/progress'
@@ -15,8 +17,20 @@ import {
   type LibraryGroup,
   type LibraryItem,
 } from '@/features/manage-items'
+import { arrangeExercise } from '@/features/playback'
 import { localText } from '@/shared/i18n'
+import { runSounds } from '@/shared/lib/schedule'
+import { usePlayback } from '@/shared/lib/services'
 import { useToday } from '@/widgets/practice-days'
+import { openingOf } from '@piano/music/notation'
+
+const HEARD_BARS = 4
+
+const openingSounds = (exercise: Exercise) =>
+  runSounds(
+    openingOf(arrangeExercise(exercise.drill, exerciseChoice(exercise, {})), HEARD_BARS),
+    exercise.tempo,
+  )
 
 export function useExerciseLibrary(shelf: ExerciseShelf): {
   groups: readonly LibraryGroup[]
@@ -27,6 +41,7 @@ export function useExerciseLibrary(shelf: ExerciseShelf): {
   const favourites = usePracticeFavourites('exercises')
   const exercised = useProgress(selectExercised)
   const today = useToday()
+  const { playing, toggle } = usePlayback<string>()
   const shelfGroups = groupsOnShelf(shelf)
   const groups = shelfGroups.map(({ key, name }) => ({
     id: key,
@@ -50,6 +65,10 @@ export function useExerciseLibrary(shelf: ExerciseShelf): {
       link: <Link to="/practice/exercises/$exerciseId" params={{ exerciseId: exercise.id }} />,
       favourite: favourite.on,
       actions: [favouriteAction(favourite)],
+      sample: {
+        playing: playing === exercise.id,
+        toggle: () => toggle(exercise.id, () => openingSounds(exercise)),
+      },
       ...(exercised[exercise.id] === today
         ? {
             trailing: (

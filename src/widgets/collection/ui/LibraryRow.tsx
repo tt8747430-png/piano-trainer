@@ -1,18 +1,10 @@
 import { ItemPicture } from '@piano/ui/music'
 import type { CSSProperties, ReactNode, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Square } from 'lucide-react'
 import { cn } from '@piano/ui/lib'
-import {
-  Row,
-  ROW_ACTS,
-  swipeOf,
-  ActionMenu,
-  FavouriteButton,
-  PlayButton,
-  type RowAction,
-} from '@piano/ui'
+import { Row, ROW_ACTS, swipeOf, ActionMenu, FavouriteButton, PlayButton } from '@piano/ui'
 import { type LibraryItem } from '@/features/manage-items'
+import { useListenAction } from './use-listen-action'
 
 const LEADING = ['favourite'] as const
 const TRAILING = [ROW_ACTS.play.key] as const
@@ -28,16 +20,7 @@ export function LibraryRow({ item, arrange }: { item: LibraryItem; arrange?: Row
   const { t } = useTranslation('common')
   const favourite = item.actions.find((action) => action.key === 'favourite')
   const { sample } = item
-  const listen: readonly RowAction[] = sample
-    ? [
-        {
-          ...ROW_ACTS.play,
-          ...(sample.playing ? { icon: Square } : {}),
-          label: t(sample.playing ? 'stop' : 'library.listen'),
-          onSelect: sample.toggle,
-        },
-      ]
-    : []
+  const listen = useListenAction(item)
   const face = {
     title: item.name,
     detail: [item.stage && t(`stage.${item.stage}`), item.detail].filter(Boolean).join(' · '),
@@ -68,7 +51,7 @@ export function LibraryRow({ item, arrange }: { item: LibraryItem; arrange?: Row
         render={item.link}
         swipe={{
           leading: swipeOf(item.actions, LEADING),
-          trailing: swipeOf(listen, TRAILING),
+          trailing: swipeOf(sample?.playing ? [] : listen, TRAILING),
         }}
         controls={
           <>
@@ -86,7 +69,7 @@ export function LibraryRow({ item, arrange }: { item: LibraryItem; arrange?: Row
             ) : null}
             <ActionMenu
               label={t('library.moreOf', { name: item.name })}
-              actions={item.actions}
+              actions={[...listen, ...item.actions]}
               className="pointer-coarse:hidden"
             />
           </>

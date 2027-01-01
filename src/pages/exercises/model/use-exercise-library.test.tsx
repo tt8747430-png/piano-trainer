@@ -6,10 +6,13 @@ import {
   PracticeLibraryStoreProvider,
 } from '@/entities/practice-library'
 import { createProgressStore, ProgressStoreProvider } from '@/entities/progress'
+import { createWebAudioOutput } from '@/shared/api/audio'
 import { keepContent } from '@/shared/api/content'
 import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
+import { createWebArranger } from '@/shared/api/midi'
 import { allLocalesReady } from '@/shared/i18n'
 import { createMemoryStorage } from '@/shared/lib'
+import { ServicesProvider } from '@/shared/lib/services'
 import { useExerciseLibrary } from './use-exercise-library'
 
 await allLocalesReady()
@@ -30,9 +33,13 @@ it('takes “Done today” off an exercise when midnight passes with the list op
   const library = createPracticeLibraryStore(saving())
   const { result } = await renderHook(() => useExerciseLibrary(shelf), {
     wrapper: ({ children }: { children: ReactNode }) => (
-      <ProgressStoreProvider store={progress}>
-        <PracticeLibraryStoreProvider store={library}>{children}</PracticeLibraryStoreProvider>
-      </ProgressStoreProvider>
+      <ServicesProvider
+        services={{ audio: createWebAudioOutput(), midi: null, arranger: createWebArranger() }}
+      >
+        <ProgressStoreProvider store={progress}>
+          <PracticeLibraryStoreProvider store={library}>{children}</PracticeLibraryStoreProvider>
+        </ProgressStoreProvider>
+      </ServicesProvider>
     ),
   })
   const done = () => result.current.items.filter((item) => item.trailing).map((item) => item.id)
