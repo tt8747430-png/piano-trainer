@@ -106,7 +106,7 @@ export function NoteRoll({
 }) {
   const { t } = useTranslation('music')
   const pitchName = usePitchName()
-  const { bars, notes, length } = roll
+  const { bars, notes, length, count: noteCount = notes.length } = roll
   const shown = useMemo(() => lanesOf(roll.notes, split?.key), [roll, split?.key])
   const [held, setHeld] = useState<typeof shown | null>(null)
   const lanes = {
@@ -124,7 +124,11 @@ export function NoteRoll({
   const barButtons = (from: RollPlayback) => (
     <ol
       className={cn('grid', !numbered && 'absolute inset-0')}
-      style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}
+      style={{
+        gridTemplateColumns: bars
+          .map(({ at }, bar) => `minmax(0, ${(bars[bar + 1]?.at ?? length) - at}fr)`)
+          .join(' '),
+      }}
     >
       {bars.map(({ at, number }, bar) => (
         <li key={at} className="min-w-0">
@@ -164,7 +168,7 @@ export function NoteRoll({
           <div className={cn('relative', className)}>
             <svg
               role="img"
-              aria-label={label ?? t('noteRoll.label', { notes: notes.length, bars: count })}
+              aria-label={label ?? t('noteRoll.label', { notes: noteCount, bars: count })}
               viewBox={`0 0 ${width} ${height}`}
               preserveAspectRatio="none"
               className="block size-full"
@@ -223,7 +227,7 @@ export function NoteRoll({
       {numbered ? (
         <p role="status" className="text-sm/tight text-muted-foreground tabular-nums">
           {playingBar === undefined
-            ? t('noteRoll.notes', { count: notes.length })
+            ? t('noteRoll.notes', { count: noteCount })
             : t('noteRoll.playingFrom', { n: barNumber(playingBar - 1) })}
         </p>
       ) : null}

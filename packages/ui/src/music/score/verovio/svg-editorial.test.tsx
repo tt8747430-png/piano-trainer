@@ -3,6 +3,7 @@ import { midi, printedNote, TICKS_PER_BEAT, type CurveSpan, type NoteMarks } fro
 import { notate, type TimedNote } from '@piano/music/notation'
 import { drawScore } from './draw'
 import { strokeSlurs } from './svg-editorial'
+import { glyphCode } from './svg-glyphs'
 
 const SPACE = 180
 
@@ -80,9 +81,7 @@ async function drawn(marks: NoteMarks | undefined, slurred: Partial<CurveSpan> |
 }
 
 const glyphsIn = (host: Element, part: string) =>
-  [...host.querySelectorAll(`${part} use`)].map((use) =>
-    (use.getAttribute('xlink:href') ?? use.getAttribute('href') ?? '').slice(1, 5),
-  )
+  [...host.querySelectorAll(`${part} use`)].map(glyphCode)
 
 it('engraves an accidental and a notehead in square brackets', async () => {
   const host = await drawn({ head: 'square-bracketed' }, undefined)

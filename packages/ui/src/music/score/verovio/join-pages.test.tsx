@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { joinPages, roomBelow } from './join-pages'
 import { engraveMei } from './toolkit'
+import { glyphHref } from './svg-glyphs'
 
 const bars = (count: number, pitch: string) =>
   Array.from(
@@ -39,7 +40,7 @@ describe('a movement that starts on the page where the last one ends', () => {
     expect(element.querySelectorAll('g.joined g.pgFoot')).toHaveLength(0)
     expect(element.querySelectorAll('g.joined tspan.num')).toHaveLength(0)
     for (const use of element.querySelectorAll('use')) {
-      const target = (use.getAttribute('xlink:href') ?? use.getAttribute('href') ?? '').slice(1)
+      const target = glyphHref(use).slice(1)
       expect(element.getElementById(target)).not.toBeNull()
     }
   })

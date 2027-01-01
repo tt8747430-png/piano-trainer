@@ -67,3 +67,15 @@ it.each([
     expect(tag?.paint).toBe(paint)
   },
 )
+
+it.each([
+  ['alone', {}, '✓'],
+  ['with its note', { label: { kind: 'mark', text: 'G' } }, '✓ G'],
+] as const)('ticks a right key %s', (_, named, text) => {
+  const [geometry] = PIANO_LAYOUT.keys
+  const look = { fill: 'right', down: false, ...named } as const
+  const tags = geometry
+    ? keyTags([{ geometry, look, name: 'G', description: 'G', chosen: undefined }], null)
+    : []
+  expect(tags.map((tag) => tag.text)).toEqual([text])
+})

@@ -4,6 +4,8 @@ import { usePageHeading } from '../use-page-heading'
 import { HiddenTitle } from './HiddenTitle'
 import { usePageText } from './page-text'
 
+const onOneLine = (text: string) => text.replace(/\s+/g, ' ').trim()
+
 function TypedInPlace({
   value,
   label,
@@ -24,9 +26,9 @@ function TypedInPlace({
     if (field.current) field.current.textContent = value
   }
   const commit = () => {
-    const typed = (field.current?.textContent ?? '').replace(/\s+/g, ' ').trim()
+    const typed = onOneLine(field.current?.textContent ?? '')
     const text = max === undefined ? typed : typed.slice(0, max)
-    if (text === value || (required && text === '')) restore()
+    if (typed === onOneLine(value) || (required && text === '')) restore()
     else onCommit(text)
   }
   const onKeyDown = (event: KeyboardEvent<HTMLSpanElement>) => {

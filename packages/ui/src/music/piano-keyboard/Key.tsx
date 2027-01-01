@@ -2,7 +2,7 @@ import { memo, useId, type CSSProperties } from 'react'
 import { cn } from '../../lib/cn'
 import { BLACK_WIDTH, type KeyGeometry } from '../keyboard-layout'
 import { DecorativeText } from '../../DecorativeText'
-import { isRinged, sameLook, type KeyLook } from './key-look'
+import { isRinged, RIGHT_MARK, sameLook, type KeyLook } from './key-look'
 import { inkOn, KEY_PAINT } from './key-paint'
 import { MIDI_HOOK } from '../../lib/dom-hooks'
 
@@ -107,6 +107,12 @@ function KeyButton({ geometry, name, description, look, chosen, tabStop }: KeyPr
             black ? 'size-4' : 'mb-0.5 size-5',
             FINGER[look.finger.hand],
           )}
+        />
+      ) : null}
+      {look.fill === 'right' ? (
+        <DecorativeText
+          text={RIGHT_MARK}
+          className="relative text-sm leading-tight font-semibold large-text:text-[3.6vw]"
         />
       ) : null}
       {look.label ? (

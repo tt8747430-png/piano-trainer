@@ -1,6 +1,6 @@
 import type { Midi } from '@piano/music'
 import type { PianoKey } from '../piano-keyboard/use-piano-keys'
-import { isRinged } from '../piano-keyboard/key-look'
+import { isRinged, RIGHT_MARK } from '../piano-keyboard/key-look'
 import { inkOn, KEY_PAINT, KEY_RING } from '../piano-keyboard/key-paint'
 
 interface KeyTag {
@@ -32,7 +32,9 @@ export const keyTags = (keys: readonly PianoKey[], focused: Midi | null): readon
     const key = geometry.midi
     const written = look.label?.kind === 'mark' ? look.label.text : undefined
     const said = look.finger ? String(look.finger.number) : written
-    const text = look.letter ?? said ?? (key === focused ? name : undefined)
+    const named = said ?? (key === focused ? name : undefined)
+    const ticked = look.fill === 'right' ? [RIGHT_MARK, named].filter(Boolean).join(' ') : named
+    const text = look.letter ?? ticked
     if (text === undefined) return []
     const plain = look.letter !== undefined || look.fill === 'white' || look.fill === 'black'
     return {

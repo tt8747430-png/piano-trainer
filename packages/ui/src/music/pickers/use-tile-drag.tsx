@@ -1,6 +1,6 @@
 import { createContext, useState, type PointerEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { followPointer } from '../../lib/follow-pointer'
+import { useFollowPointer } from '../../lib/use-follow-pointer'
 
 type Drop = (x: number, y: number) => boolean
 
@@ -16,6 +16,7 @@ interface Ghost {
 
 export function useTileDrag(face: ReactNode, drop: Drop | null) {
   const [ghost, setGhost] = useState<Ghost | null>(null)
+  const follow = useFollowPointer()
   const onPointerDownCapture = (event: PointerEvent<HTMLElement>) => {
     if (event.button !== 0 || ghost || !drop) return
     const tile = event.currentTarget
@@ -31,7 +32,7 @@ export function useTileDrag(face: ReactNode, drop: Drop | null) {
           window.addEventListener('touchmove', keep, { passive: false })
         }, HOLD)
       : 0
-    followPointer(
+    follow(
       event,
       (moved) => {
         if (!lifted && Math.hypot(moved.clientX - x, moved.clientY - y) < SLIP) return
@@ -43,12 +44,14 @@ export function useTileDrag(face: ReactNode, drop: Drop | null) {
         setGhost({ x: moved.clientX, y: moved.clientY })
       },
       (ended) => {
-        window.clearTimeout(timer)
-        window.removeEventListener('touchmove', keep)
-        setGhost(null)
         if (!lifted || ended.type === 'pointercancel') return
         if (!drop(ended.clientX, ended.clientY)) return
         requestAnimationFrame(() => requestAnimationFrame(() => tile.click()))
+      },
+      () => {
+        window.clearTimeout(timer)
+        window.removeEventListener('touchmove', keep)
+        setGhost(null)
       },
     )
   }

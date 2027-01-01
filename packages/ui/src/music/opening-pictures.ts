@@ -15,15 +15,24 @@ export const EMPTY_STAFF = notate({
   piano: false,
 })
 
+const addresses = new Map<string, string>()
+
+function releaseAddress(asked: string): void {
+  const address = addresses.get(asked)
+  if (address === undefined) return
+  addresses.delete(asked)
+  URL.revokeObjectURL(address)
+}
+
 const device = keptPictures(
   import.meta.env.PROD && 'caches' in globalThis ? caches : undefined,
   import.meta.url,
+  { onDropped: releaseAddress },
 )
 
 export type Opening = Score | (() => Score)
 
 const facts = new WeakMap<Opening, Map<string, string>>()
-const addresses = new Map<string, string>()
 const making = new WeakMap<Opening, Map<string, Promise<void>>>()
 
 const shapeOf = (shown: OpeningShown, aspect: number) => `${shown} ${aspect}`
@@ -40,10 +49,10 @@ function factsKept(opening: Opening, shown: OpeningShown, aspect: number): strin
 }
 
 function pictureAt(asked: string): string | undefined {
-  const known = addresses.get(asked)
-  if (known !== undefined) return known
   const picture = device.read(asked)
   if (picture === undefined) return undefined
+  const known = addresses.get(asked)
+  if (known !== undefined) return known
   const made = URL.createObjectURL(new Blob([picture], { type: 'image/svg+xml' }))
   addresses.set(asked, made)
   return made

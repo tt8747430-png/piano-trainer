@@ -5,7 +5,7 @@ import type { Column, Extent, ScoreLayout } from './layout'
 import { SPACE_PX } from './size'
 import { drawScore } from './verovio/draw'
 import { endBeamAt } from './verovio/svg-beams'
-import { numbers, staffSpace, union } from './verovio/svg-glyphs'
+import { glyphHref, numbers, staffSpace, union } from './verovio/svg-glyphs'
 import { placedIn } from './verovio/svg-layout'
 import { boxOf } from './verovio/svg-marks'
 import { svgElement } from './verovio/svg-namespace'
@@ -138,11 +138,7 @@ function dropLooseLedgers(svg: Element, space: number) {
 }
 
 function dropUnusedGlyphs(svg: Element) {
-  const used = new Set(
-    [...svg.querySelectorAll('use')].map(
-      (use) => use.getAttribute('href') ?? use.getAttribute('xlink:href'),
-    ),
-  )
+  const used = new Set([...svg.querySelectorAll('use')].map(glyphHref))
   for (const glyph of svg.querySelectorAll('defs > g'))
     if (!used.has(`#${glyph.id}`)) glyph.remove()
 }

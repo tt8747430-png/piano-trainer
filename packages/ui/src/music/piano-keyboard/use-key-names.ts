@@ -23,17 +23,13 @@ const SAID = {
   3: 'note.tripleSharp',
 } as const satisfies Record<Accidental, string>
 
-function moreFlats(marks: KeyMarks | undefined): boolean {
-  let lean = 0
-  for (const { note } of marks?.values() ?? []) lean += Math.sign(note?.accidental ?? 0)
-  return lean < 0
-}
-
-export function useKeyNames(marks: KeyMarks | undefined): ReadonlyMap<Midi, string> {
+export function useKeyNames(
+  marks: KeyMarks | undefined,
+  flats: boolean,
+): ReadonlyMap<Midi, string> {
   const { t } = useTranslation('common')
   const shift = useOctaveShift()
   const spell = useNoteSpelling()
-  const flats = moreFlats(marks)
   const { say, plain } = useMemo(() => {
     const said = (key: Midi, note: SpelledNote) =>
       t(SAID[note.accidental], {

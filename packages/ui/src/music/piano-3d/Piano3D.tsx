@@ -19,7 +19,7 @@ import { useNoteSpelling } from '../../lib/note-spelling'
 import { useReportError } from '../../lib/report-error'
 import { useElementSize } from '../../lib/use-element-size'
 import { useOctaveShift } from '../octave-shift'
-import { keyName } from '../piano-keyboard/key-look'
+import { keyName, leansFlat } from '../piano-keyboard/key-look'
 import { keyOf } from '../piano-keyboard/key-of'
 import type { KeysProps, StageView } from '../piano-keyboard/keys-props'
 import { useKeySteps, usePianoKeys } from '../piano-keyboard/use-piano-keys'
@@ -67,7 +67,9 @@ export function Piano3D({
     () => new Set([...(sounding ?? []), ...pointed.pressed]),
     [sounding, pointed.pressed],
   )
-  const keys = usePianoKeys({ marks, selected, wrong, down }, { namedKeys, letters, hands: false })
+  const states = useMemo(() => ({ marks, selected, wrong, down }), [marks, selected, wrong, down])
+  const flats = useMemo(() => leansFlat(marks), [marks])
+  const keys = usePianoKeys(states, { namedKeys, letters, hands: false, flats })
   const tags = useMemo(() => keyTags(keys, focused), [keys, focused])
   const shift = useOctaveShift()
   const spell = useNoteSpelling()
@@ -75,24 +77,18 @@ export function Piano3D({
     () =>
       new Map(
         PIANO_LAYOUT.keys.flatMap(({ midi }) => {
-          const name = keyName(midi, namedKeys, shift, spell)
+          const name = keyName(midi, namedKeys, shift, spell, flats)
           return name === undefined ? [] : [[midi, name] as const]
         }),
       ),
-    [namedKeys, shift, spell],
+    [namedKeys, shift, spell, flats],
   )
   const notes = music?.notes
   const choreography = useMemo(() => (notes ? choreograph(notes) : null), [notes])
-  const input: StageInput = {
-    states: { marks, selected, wrong, down },
-    fits,
-    focused,
-    angle,
-    hands,
-    music,
-    choreography,
-    names,
-  }
+  const input: StageInput = useMemo(
+    () => ({ states, fits, focused, angle, hands, music, choreography, names }),
+    [states, fits, focused, angle, hands, music, choreography, names],
+  )
   const current = useEffectEvent(() => input)
   const shownTags = useRef(tags)
 
@@ -149,7 +145,7 @@ export function Piano3D({
   useLayoutEffect(() => {
     shownTags.current = tags
     stage.current?.update(input)
-  })
+  }, [input, tags])
 
   const retry = () => {
     setFailed(false)
@@ -159,12 +155,15 @@ export function Piano3D({
   const pointTo = (event: PointerEvent<HTMLElement>) => {
     const { left, top, width, height } = event.currentTarget.getBoundingClientRect()
     const at = [(event.clientX - left) / width, (event.clientY - top) / height] as const
-    pointed.point(event.pointerId, stage.current?.keyAt(...at) ?? null)
+    const key = stage.current?.keyAt(...at) ?? null
+    pointed.point(event.pointerId, key)
+    return key
   }
   const onPointerDown = (event: PointerEvent<HTMLElement>) => {
     if (!isMainPress(event)) return
     event.currentTarget.setPointerCapture(event.pointerId)
-    pointTo(event)
+    const key = pointTo(event)
+    if (key !== null) steps.stopAt(key)
   }
   const onPointerEnd = (event: PointerEvent) => pointed.letGo(event.pointerId)
   const wanted = height === undefined ? OWN_HEIGHT : `${height}px`

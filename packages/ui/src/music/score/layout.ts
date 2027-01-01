@@ -160,13 +160,28 @@ export function xAtTick(layout: Pick<ScoreLayout, 'measures' | 'onsets'>, tick: 
   return xAmong([...opening, ...onsets, { tick: end, x: measure.x + measure.width }], tick)
 }
 
+type DrawnNotes = Pick<ScoreLayout, 'heads' | 'rests'>
+
+const leftEdges = new WeakMap<DrawnNotes, ReadonlyMap<Tick, number>>()
+
+function leftEdgesOf(layout: DrawnNotes): ReadonlyMap<Tick, number> {
+  const known = leftEdges.get(layout)
+  if (known) return known
+  const edges = new Map<Tick, number>()
+  for (const { tick, left } of [...(layout.heads ?? []), ...(layout.rests ?? [])])
+    edges.set(tick, Math.min(left, edges.get(tick) ?? Infinity))
+  leftEdges.set(layout, edges)
+  return edges
+}
+
 export function leftAt(
   layout: Pick<ScoreLayout, 'measures' | 'onsets' | 'heads' | 'rests'>,
   tick: Tick,
   staves?: readonly StaffId[],
 ): number {
+  if (!staves) return leftEdgesOf(layout).get(tick) ?? xAtTick(layout, tick)
   const here = (drawn: { readonly staff: StaffId; readonly tick: Tick }) =>
-    drawn.tick === tick && (!staves || staves.includes(drawn.staff))
+    drawn.tick === tick && staves.includes(drawn.staff)
   const edges = [...(layout.heads ?? []), ...(layout.rests ?? [])]
     .filter(here)
     .map((drawn) => drawn.left)

@@ -36,11 +36,14 @@ const TIME_DIGIT = [0.08, -1, 1.76, 1] as const
 const ANY = GLYPHS.E0A4 ?? [0, -0.5, 1.18, 0.5]
 const FULL = 0.72
 
+export const glyphHref = (use: Element): string => use.getAttribute('href') ?? ''
+
+export const glyphCode = (use: Element): string => glyphHref(use).slice(1, 5)
+
 export function glyphBox(use: Element | null | undefined, space: number): Extent | null {
   if (!use) return null
   const [x = 0, y = 0, scale = FULL] = numbers(use.getAttribute('transform'))
-  const href = use.getAttribute('href') ?? use.getAttribute('xlink:href') ?? ''
-  const name = href.slice(1, 5)
+  const name = glyphCode(use)
   const [left, foot, right, top] = GLYPHS[name] ?? (name.startsWith('E08') ? TIME_DIGIT : ANY)
   const k = (space * scale) / FULL
   return { left: x + left * k, right: x + right * k, top: y - top * k, bottom: y - foot * k }

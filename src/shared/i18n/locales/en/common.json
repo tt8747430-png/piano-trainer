@@ -206,6 +206,7 @@
   },
   "keyboard": "Keyboard",
   "keyState": {
+    "right": "Correct",
     "wrong": "Wrong",
     "missing": "Missing",
     "played": "Played",

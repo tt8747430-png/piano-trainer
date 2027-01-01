@@ -21,10 +21,13 @@ export function KeysRing({
   const { t } = useTranslation('common')
   const name = useKeyName()
   const keyLabel = useKeyLabel()
-  const [none, setNone] = useState(false)
-  const chosen: ReadonlySet<number> = new Set(none ? [] : value.map(keySignature))
+  const given = value.map(keySignature)
+  const [emptied, setEmptied] = useState<string | null>(null)
+  const isEmptied = emptied === given.join()
+  if (emptied !== null && !isEmptied) setEmptied(null)
+  const chosen: ReadonlySet<number> = new Set(isEmptied ? [] : given)
   const choose = (counts: ReadonlySet<number>) => {
-    setNone(counts.size === 0)
+    setEmptied(counts.size === 0 ? given.join() : null)
     if (counts.size > 0)
       onChange(
         KEY_COUNTS.filter((each) => counts.has(each)).map((each) => signatureKey(each, false)),

@@ -13,6 +13,7 @@ import { MIDI_HOOK, OWN_TIP_HOOK } from '../../lib/dom-hooks'
 import { elementsIn } from '../../lib/elements'
 import { PIANO_LAYOUT, spanOf } from '../keyboard-layout'
 import { Key } from './Key'
+import { leansFlat } from './key-look'
 import { keyOf } from './key-of'
 import type { FlatView, KeysProps } from './keys-props'
 import { useKeyboardScroll } from './use-keyboard-scroll'
@@ -60,7 +61,8 @@ export function FlatKeys({
   )
   const white = whiteWidth(span.whites, useWidestAsked(shows, fits), leastKeyPx)
   useKeyboardScroll(scroller, span, shows, white)
-  const keys = usePianoKeys({ ...states, down }, { namedKeys, letters, hands })
+  const flats = useMemo(() => leansFlat(states.marks), [states.marks])
+  const keys = usePianoKeys({ ...states, down }, { namedKeys, letters, hands, flats })
 
   const onPointerDown = (event: PointerEvent) => {
     const key = keyOf(event.target)

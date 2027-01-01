@@ -49,6 +49,22 @@ export function PlayerKeys({
     [unaided, chordKeys, playing, pedalKeys, asked],
   )
   const cursorTick = performance.beatGroups[practice.state.beatGroup]?.tick ?? 0
+  const { clock } = practice
+  const { shownTempo, practised } = player
+  const learnersNotes = player.learners.notes
+  const music = useMemo(
+    () =>
+      fromMemory
+        ? undefined
+        : {
+            notes: learnersNotes,
+            tick: () => clock?.() ?? cursorTick,
+            perSecond: (shownTempo * TICKS_PER_BEAT) / 60,
+            playing: clock !== null,
+            resting: OTHER_HAND[practised],
+          },
+    [fromMemory, learnersNotes, clock, cursorTick, shownTempo, practised],
+  )
   if (view.mode !== 'rhythm' && !player.keys) return null
   return (
     <PlayerArea area="keys" className="-mx-gutter line-t">
@@ -66,17 +82,7 @@ export function PlayerKeys({
           range={player.range}
           marks={marks}
           wrong={player.wrong}
-          music={
-            fromMemory
-              ? undefined
-              : {
-                  notes: player.learners.notes,
-                  tick: () => practice.clock?.() ?? cursorTick,
-                  perSecond: (player.shownTempo * TICKS_PER_BEAT) / 60,
-                  playing: practice.clock !== null,
-                  resting: OTHER_HAND[player.practised],
-                }
-          }
+          music={music}
           onKeyPress={player.tapKey}
           typing="keys"
         />

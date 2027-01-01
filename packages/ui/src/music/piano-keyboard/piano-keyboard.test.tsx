@@ -236,3 +236,15 @@ it('draws every Roman numeral on a black key at one size, inside the key', async
   })
   expect(new Set(drawn).size).toBe(1)
 })
+
+it('ticks a right key, with its note or without', async () => {
+  const marks: KeyMarks = new Map([
+    [midi(60), { tone: 'right' }],
+    [midi(64), { tone: 'right', note: { letter: 'E', accidental: 0 } }],
+  ])
+  await render(keyboard(700, undefined, marks))
+  for (const name of ['C4', 'E4'])
+    expect(
+      page.getByRole('button', { name }).element().querySelector('[data-glyph="✓"]'),
+    ).not.toBeNull()
+})

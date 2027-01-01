@@ -3,6 +3,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type FocusEvent,
@@ -71,6 +72,10 @@ export function PageCanvas({
   const screen = useElementSize(viewport)
   const sheet = useElementSize(content)
   const bottom = covered?.bottom ?? 0
+  const room = useMemo(
+    () => ({ width: screen.width, height: screen.height - bottom }),
+    [screen, bottom],
+  )
   const view = useRef<CanvasView>({ x: 0, y: 0, zoom: 1 })
   const [zoom, setZoom] = useState(1)
   const [fitted, setFitted] = useState(1)
@@ -111,13 +116,7 @@ export function PageCanvas({
   const panned = useLatestCallback((from: CanvasView, dx: number, dy: number) => {
     const { offsetWidth: width = 0, offsetHeight: height = 0 } = content.current ?? {}
     const across = column ?? width
-    return panBy(
-      from,
-      dx,
-      dy,
-      { left: (width - across) / 2, width: across, height },
-      { width: screen.width, height: screen.height - bottom },
-    )
+    return panBy(from, dx, dy, { left: (width - across) / 2, width: across, height }, room)
   })
 
   const bring = useCallback(
@@ -136,11 +135,11 @@ export function PageCanvas({
             left: (box.left - origin.left) / at,
             right: (box.right - origin.left) / at,
           },
-          { width: screen.width, height: screen.height - bottom },
+          room,
         ),
       )
     },
-    [show, screen.width, screen.height, bottom],
+    [show, room],
   )
   const shift = useCallback(
     (down: number) => {
@@ -188,8 +187,8 @@ export function PageCanvas({
     moved.current = true
     show(
       zoomAt(view.current, view.current.zoom * factor, {
-        x: screen.width / 2,
-        y: screen.height / 2,
+        x: room.width / 2,
+        y: room.height / 2,
       }),
     )
   }
@@ -208,7 +207,7 @@ export function PageCanvas({
     const pages = content.current
     const box = viewport.current?.getBoundingClientRect()
     if (!pages || !box) return
-    const middle = box.top + box.height / 2
+    const middle = box.top + room.height / 2
     const nearest = [
       ...elementsIn(pages, SLOT_HOOK.is('sheet-page'), HTMLElement),
     ].reduce<HTMLElement | null>((best, page) => {
@@ -231,7 +230,7 @@ export function PageCanvas({
           width: at.width / scale,
           height: at.height / scale,
         },
-        screen,
+        room,
       ),
     )
   })

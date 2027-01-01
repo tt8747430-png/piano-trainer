@@ -1,5 +1,5 @@
 import { svgElement } from './svg-namespace'
-import { numbers, staffSpace } from './svg-glyphs'
+import { glyphHref, numbers, staffSpace } from './svg-glyphs'
 
 const NOUGHT = /#E080-/
 const WIDTH = 1.7
@@ -10,8 +10,7 @@ export function drawOpenTimes(svg: SVGSVGElement): void {
   for (const sign of svg.querySelectorAll('g.meterSig')) {
     const [figure, ...others] = sign.querySelectorAll('use')
     if (!figure || others.length > 0) continue
-    const glyph = figure.getAttribute('xlink:href') ?? figure.getAttribute('href') ?? ''
-    if (!NOUGHT.test(glyph)) continue
+    if (!NOUGHT.test(glyphHref(figure))) continue
     const [x = 0, y = 0] = numbers(figure.getAttribute('transform'))
     const right = x + WIDTH * space
     figure.setAttribute('visibility', 'hidden')

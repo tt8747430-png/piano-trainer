@@ -1,6 +1,20 @@
-import { layerNumber, noteId, type Score } from '@piano/music/notation'
+import {
+  layerNumber,
+  noteId,
+  type Measure,
+  type Score,
+  type WrittenNote,
+} from '@piano/music/notation'
 
-export const writtenNotes = (score: Score) =>
+interface PlacedNote {
+  readonly id: string
+  readonly written: WrittenNote
+  readonly measure: Measure
+}
+
+const placed = new WeakMap<Score, readonly PlacedNote[]>()
+
+const placedIn = (score: Score): readonly PlacedNote[] =>
   score.measures.flatMap((measure) =>
     score.staves.flatMap((staff) =>
       (measure.staves[staff] ?? []).flatMap((voice, v) =>
@@ -16,3 +30,9 @@ export const writtenNotes = (score: Score) =>
       ),
     ),
   )
+
+export function writtenNotes(score: Score): readonly PlacedNote[] {
+  const notes = placed.get(score) ?? placedIn(score)
+  placed.set(score, notes)
+  return notes
+}

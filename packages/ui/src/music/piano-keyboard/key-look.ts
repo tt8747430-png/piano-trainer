@@ -42,6 +42,7 @@ export interface KeyText {
   readonly namedKeys: NamedKeys
   readonly shift?: number
   readonly spell?: NoteSpeller
+  readonly flats?: boolean
   readonly letters?: ReadonlyMap<Midi, string> | undefined
   readonly hands?: boolean
 }
@@ -73,11 +74,18 @@ export function keyFill(key: Midi, states: KeyStates, mark = states.marks?.get(k
   return isBlackKey(key) ? 'black' : 'white'
 }
 
+export function leansFlat(marks: KeyMarks | undefined): boolean {
+  let lean = 0
+  for (const { note } of marks?.values() ?? []) lean += Math.sign(note?.accidental ?? 0)
+  return lean < 0
+}
+
 export function keyName(
   key: Midi,
   namedKeys: NamedKeys,
   shift: number,
   spell: NoteSpeller,
+  flats: boolean,
 ): string | undefined {
   if (namedKeys === 'none') return undefined
   const pc = pitchClass(key)
@@ -85,10 +93,11 @@ export function keyName(
     const c: SpelledNote = { letter: 'C', accidental: 0 }
     return `${spell(c)}${writtenOctave(key, c) + shift}`
   }
-  return namedKeys === 'all' ? spell(plainSpelling(pc, true)) : undefined
+  return namedKeys === 'all' ? spell(plainSpelling(pc, !flats)) : undefined
 }
 
 const WRONG_MARK = VERDICT_SHAPE.wrong
+export const RIGHT_MARK = VERDICT_SHAPE.right
 
 const fingerOf = (mark: KeyMark | undefined, hands: boolean): KeyFinger | undefined =>
   !mark?.state && (hands || mark?.finger?.printed) ? mark?.finger : undefined
@@ -104,7 +113,7 @@ function labelOf(
   if (mark?.text) return { kind: 'mark', text: mark.text, ...(note ? { note } : {}) }
   if (note) return { kind: 'mark', text: note }
   if (wrong) return { kind: 'mark', text: WRONG_MARK }
-  const name = keyName(key, text.namedKeys, text.shift ?? 0, spell)
+  const name = keyName(key, text.namedKeys, text.shift ?? 0, spell, text.flats ?? false)
   return name === undefined ? undefined : { kind: 'name', text: name }
 }
 
@@ -137,7 +146,7 @@ export function keyLook(key: Midi, states: KeyStates, text: KeyText): KeyLook {
 }
 
 export interface KeyStateWords extends Readonly<
-  Record<'wrong' | 'missing' | 'pedal' | 'played' | 'tonic' | 'lower', string>
+  Record<'right' | 'wrong' | 'missing' | 'pedal' | 'played' | 'tonic' | 'lower', string>
 > {
   readonly roles: Readonly<Record<ChordRole, string>>
   readonly finger: (finger: KeyFinger) => string
@@ -156,6 +165,7 @@ export function keyDescription(look: KeyLook, words: KeyStateWords): string {
   const printed = label?.kind === 'mark' && label.text !== WRONG_MARK ? [label.text] : []
   const states = [
     ...(look.finger ? [words.finger(look.finger)] : []),
+    ...(look.fill === 'right' ? [words.right] : []),
     ...(look.fill === 'wrong' ? [words.wrong] : []),
     ...(look.fill === 'played' ? [words.played] : []),
     ...(look.state === 'missing' ? [words.missing] : []),

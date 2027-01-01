@@ -1,6 +1,7 @@
 import type { BeamletSide } from '@piano/music'
 import { layerNumber, noteId, type Score } from '@piano/music/notation'
 import { elementsIn } from '../../../lib/elements'
+import { edgesOf } from './svg-beams'
 
 function turned(score: Score): Map<string, BeamletSide> {
   const found = new Map<string, BeamletSide>()
@@ -21,15 +22,6 @@ const stemX = (note: Element): number | null => {
   return x === undefined ? null : Number(x)
 }
 
-const pointsOf = (polygon: SVGPolygonElement): (readonly [number, number])[] =>
-  (polygon.getAttribute('points') ?? '')
-    .trim()
-    .split(/\s+/)
-    .map((pair) => {
-      const [x = 0, y = 0] = pair.split(',').map(Number)
-      return [x, y] as const
-    })
-
 export function turnBeamlets(svg: SVGSVGElement, score: Score) {
   const sides = turned(score)
   if (sides.size === 0) return
@@ -46,11 +38,11 @@ export function turnBeamlets(svg: SVGSVGElement, score: Score) {
       },
     )
     for (const polygon of elementsIn(beam, ':scope > polygon', SVGPolygonElement)) {
-      const points = pointsOf(polygon)
-      const xs = points.map(([x]) => x)
+      const points = edgesOf(polygon)
+      const xs = points.map(({ x }) => x)
       const from = Math.min(...xs)
       const to = Math.max(...xs)
-      const ys = (x: number) => points.filter(([px]) => px === x).map(([, y]) => y)
+      const ys = (x: number) => points.filter((point) => point.x === x).map(({ y }) => y)
       const near = (Math.max(...ys(from)) - Math.min(...ys(from))) / 4
       const isStem = (x: number) => stems.some((s) => Math.abs(s - x) < near)
       const atLeft = Math.abs(from - stem) < near
@@ -63,7 +55,7 @@ export function turnBeamlets(svg: SVGSVGElement, score: Score) {
       const shift = side === 'right' ? length : -length
       polygon.setAttribute(
         'points',
-        points.map(([x, y]) => `${x + shift},${y + slope * shift}`).join(' '),
+        points.map(({ x, y }) => `${x + shift},${y + slope * shift}`).join(' '),
       )
     }
   }

@@ -7,7 +7,7 @@ interface Edge {
   readonly y: number
 }
 
-function edgesOf(polygon: SVGPolygonElement): readonly Edge[] {
+export function edgesOf(polygon: SVGPolygonElement): readonly Edge[] {
   return (polygon.getAttribute('points') ?? '')
     .trim()
     .split(/\s+/)

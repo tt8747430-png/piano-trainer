@@ -7,7 +7,7 @@ import {
 } from 'react'
 import type { FrameEdge, FrameMove } from '@piano/music/notation'
 import { cn } from '../lib/cn'
-import { followPointer } from '../lib/follow-pointer'
+import { useFollowPointer } from '../lib/use-follow-pointer'
 import { PX_PER_MM } from '../lib/sheet-views'
 
 const NUDGE_MM = 1
@@ -49,6 +49,8 @@ export function FrameGrip({
   children?: ReactNode
 }) {
   const [moving, setMoving] = useState<Moving | null>(null)
+  const follow = useFollowPointer()
+  const isSideways = (edge: FrameEdge | undefined) => !edge && side > 0
   const drag = (edge?: FrameEdge) => (event: PointerEvent<HTMLButtonElement>) => {
     if (event.button !== 0) return
     event.stopPropagation()
@@ -58,24 +60,22 @@ export function FrameGrip({
     const { clientX, clientY } = event
     let now: Moving | null = null
     const gesture = new AbortController()
-    const stop = () => {
-      letGo()
-      gesture.abort()
-      setMoving(null)
-    }
-    const letGo = followPointer(
+    const letGo = follow(
       event,
       (moved) => {
-        const x = edge ? 0 : (moved.clientX - clientX) / zoom
+        const x = isSideways(edge) ? (moved.clientX - clientX) / zoom : 0
         const y = (moved.clientY - clientY) / zoom
         if (!now && Math.hypot(x, y) * zoom < HELD_FROM_PX) return
         now = { edge, x, y }
         setMoving(now)
       },
       (end) => {
-        stop()
         if (now && end.type !== 'pointercancel')
           onMove({ across: now.x / PX_PER_MM, down: now.y / PX_PER_MM, edge }, height)
+      },
+      () => {
+        gesture.abort()
+        setMoving(null)
       },
     )
     window.addEventListener(
@@ -84,14 +84,14 @@ export function FrameGrip({
         if (key.key !== 'Escape') return
         key.preventDefault()
         key.stopPropagation()
-        stop()
+        letGo()
       },
       { signal: gesture.signal, capture: true },
     )
   }
   const keys = (edge?: FrameEdge) => (event: KeyboardEvent<HTMLButtonElement>) => {
     const down = { ArrowUp: -NUDGE_MM, ArrowDown: NUDGE_MM }[event.key]
-    const across = edge ? undefined : { ArrowLeft: -side, ArrowRight: side }[event.key]
+    const across = isSideways(edge) ? { ArrowLeft: -side, ArrowRight: side }[event.key] : undefined
     if (down === undefined && across === undefined) return
     event.preventDefault()
     event.stopPropagation()

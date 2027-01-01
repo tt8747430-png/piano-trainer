@@ -185,3 +185,25 @@ it('is drawn in the same frame in which it takes a new size', async () => {
   })
   expect(drawn).toBe(true)
 })
+
+it('puts the next Tab on the key that was touched on the 3D piano', async () => {
+  await render(piano('3d', LOW))
+  await drawn('3d')
+  touch(0.5, 'pointerdown', 1)
+  touch(0.5, 'pointerup', 1)
+  const [key] = pressed.mock.calls[0] ?? []
+  await userEvent.keyboard('{Tab}')
+  expect(key).not.toBe(LOW.from)
+  expect(focusedKey()).toBe(key)
+})
+
+it('does not draw the 3D piano again when nothing on it has changed', async () => {
+  const screen = await render(piano('3d', LOW))
+  await drawn('3d')
+  await new Promise((done) => setTimeout(done, 1200))
+  const frames = vi.spyOn(window, 'requestAnimationFrame')
+  await screen.rerender(piano('3d', LOW))
+  expect(frames).not.toHaveBeenCalled()
+  await screen.rerender(piano('3d', HIGH))
+  expect(frames).toHaveBeenCalled()
+})

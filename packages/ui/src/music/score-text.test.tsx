@@ -47,3 +47,11 @@ it.each([
   await expect.element(field).toHaveTextContent(shown)
   expect(onCommit.mock.calls).toEqual(committed)
 })
+
+it('leaves a title of two lines as it is when nothing was typed', async () => {
+  const onCommit = vi.fn()
+  await render(<ScoreText look="credit" text={'Sonata\nNo. 1  in C'} onCommit={onCommit} />)
+  await userEvent.click(page.getByRole('textbox'))
+  await userEvent.keyboard('{Enter}')
+  expect(onCommit).not.toHaveBeenCalled()
+})

@@ -1,5 +1,5 @@
-import { useEffect, useRef, type PointerEvent } from 'react'
-import { followPointer } from './follow-pointer'
+import { useRef, type PointerEvent } from 'react'
+import { useFollowPointer } from './use-follow-pointer'
 import { useLatestCallback } from './use-latest-callback'
 
 const MAIN_BUTTON = 0
@@ -11,13 +11,14 @@ export function useStepDrag(
   drag: { readonly from: number; readonly stepPx: number; readonly onEnd?: () => void },
 ) => void {
   const dragged = useLatestCallback(onDrag)
-  const letGo = useRef<(() => void) | null>(null)
-  useEffect(() => () => letGo.current?.(), [])
+  const follow = useFollowPointer()
+  const dragging = useRef(false)
   return (press, { from, stepPx, onEnd }) => {
-    if (press.button !== MAIN_BUTTON || letGo.current) return
+    if (press.button !== MAIN_BUTTON || dragging.current) return
     const start = press.clientY
     let steps = 0
-    letGo.current = followPointer(
+    dragging.current = true
+    follow(
       press,
       ({ clientY }) => {
         const now = Math.trunc((start - clientY) / stepPx)
@@ -25,9 +26,9 @@ export function useStepDrag(
         steps = now
         dragged(from, steps)
       },
+      () => onEnd?.(),
       () => {
-        letGo.current = null
-        onEnd?.()
+        dragging.current = false
       },
     )
   }

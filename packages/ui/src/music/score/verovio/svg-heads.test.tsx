@@ -26,7 +26,7 @@ it('measures a bracketed accidental from its first bracket to its last', () => {
 
 it('puts the tip of a chord’s stem past its last note, whichever way it goes', () => {
   const note = (index: number, y: number) =>
-    `<g class="note" id="n-treble-0-0-${index}"><g class="notehead">${glyph('E0A4', 100, y)}</g></g>`
+    `<g class="note" id="n-treble-0-1-${index}"><g class="notehead">${glyph('E0A4', 100, y)}</g></g>`
   const tipOf = (from: number, to: number) =>
     headsOf(
       drawn(

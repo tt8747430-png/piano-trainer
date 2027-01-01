@@ -8,7 +8,7 @@ const staff = (top: number) =>
 
 const page = (marks: string) => {
   const holder = document.createElement('div')
-  holder.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><g class="system"><g class="measure">${staff(1000)}${staff(3000)}${marks}</g></g></svg>`
+  holder.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg"><g class="system"><g class="measure">${staff(1000)}${staff(3000)}${marks}</g></g></svg>`
   const svg = holder.querySelector('svg')
   if (!svg) throw new Error('no svg')
   return svg
@@ -17,9 +17,9 @@ const page = (marks: string) => {
 describe('alignDynamicsLines', () => {
   it('puts p, its crescendo and f on one line between the staves', () => {
     const svg = page(
-      `<g class="dynam" id="p"><use xlink:href="#E520" transform="translate(100, 2100) scale(0.72, 0.72)"/></g>` +
+      `<g class="dynam" id="p"><use href="#E520" transform="translate(100, 2100) scale(0.72, 0.72)"/></g>` +
         `<g class="hairpin" id="h"><polyline points="2000,2400 400,2300 2000,2200"/></g>` +
-        `<g class="dynam" id="f"><use xlink:href="#E522" transform="translate(2100, 2250) scale(0.72, 0.72)"/></g>`,
+        `<g class="dynam" id="f"><use href="#E522" transform="translate(2100, 2250) scale(0.72, 0.72)"/></g>`,
     )
     alignDynamicsLines(svg)
     expect(svg.querySelector('#p')?.getAttribute('transform')).toBe('translate(0, 281)')
@@ -32,7 +32,7 @@ describe('alignDynamicsLines', () => {
       `<g class="dir" id="${id}"><text x="${x}" y="2600" font-size="0px"><tspan font-size="405px">dim.</tspan></text></g>`
     const svg = page(
       `<g class="hairpin" id="h"><polyline points="400,2200 2000,2100 400,2000"/></g>` +
-        `<g class="dynam" id="f"><use xlink:href="#E522" transform="translate(2100, 2381) scale(0.72, 0.72)"/></g>` +
+        `<g class="dynam" id="f"><use href="#E522" transform="translate(2100, 2381) scale(0.72, 0.72)"/></g>` +
         words('under', 1500) +
         words('clear', 3000),
     )
@@ -57,7 +57,7 @@ describe('alignDynamicsLines', () => {
     expect(later.querySelector('#cresc')?.getAttribute('transform')).toBe('translate(0, -419)')
     expect(start(later)).toBeGreaterThan(1900)
     const behindP = page(
-      `<g class="dynam"><use xlink:href="#E520" transform="translate(400, 2181) scale(0.72, 0.72)"/></g>` +
+      `<g class="dynam"><use href="#E520" transform="translate(400, 2181) scale(0.72, 0.72)"/></g>` +
         hairpin +
         cresc,
     )
@@ -68,7 +68,7 @@ describe('alignDynamicsLines', () => {
 
   it('leaves the word under a hairpin too short to stand behind it', () => {
     const svg = page(
-      `<g class="dynam"><use xlink:href="#E520" transform="translate(400, 2181) scale(0.72, 0.72)"/></g>` +
+      `<g class="dynam"><use href="#E520" transform="translate(400, 2181) scale(0.72, 0.72)"/></g>` +
         `<g class="hairpin" id="h"><polyline points="1600,2200 400,2100 1600,2000"/></g>` +
         `<g class="dir" id="molto"><text x="400" y="2600" font-size="0px"><tspan font-size="400px">molto</tspan></text></g>`,
     )
@@ -88,7 +88,7 @@ describe('alignDynamicsLines', () => {
   })
 
   it('moves a dynamic whose word reaches into the one before it', () => {
-    const f = `<g class="dynam"><use xlink:href="#E522" transform="translate(400, 2181) scale(0.72, 0.72)"/></g>`
+    const f = `<g class="dynam"><use href="#E522" transform="translate(400, 2181) scale(0.72, 0.72)"/></g>`
     const subito = (x: number) =>
       `<g class="dynam" id="sub"><text x="${x}" y="2181" text-anchor="middle"><tspan font-size="400px">sub. </tspan><tspan font-size="720px">p</tspan></text></g>`
     const placeOf = (x: number) => {
@@ -112,7 +112,7 @@ describe('alignDynamicsLines', () => {
   it('keeps a hairpin clear of the letters it runs into, at either end', () => {
     const svg = page(
       `<g class="hairpin" id="cresc"><polyline points="2100,2200 400,2100 2100,2000"/></g>` +
-        `<g class="dynam"><use xlink:href="#E536" transform="translate(2000, 2181) scale(0.72, 0.72)"/></g>` +
+        `<g class="dynam"><use href="#E536" transform="translate(2000, 2181) scale(0.72, 0.72)"/></g>` +
         `<g class="hairpin" id="dim"><polyline points="2150,2200 3900,2100 2150,2000"/></g>`,
     )
     alignDynamicsLines(svg)
@@ -128,7 +128,7 @@ describe('alignDynamicsLines', () => {
 
   it('sinks a dynamic under a beam it would stand on, and the words under it with it', () => {
     const beam = `<g class="beam"><polygon points="300,2000 1500,1900 1500,1990 300,2090"/><polygon points="300,2140 1500,2040 1500,2130 300,2230"/></g>`
-    const p = `<g class="dynam" id="p"><use xlink:href="#E520" transform="translate(300, 2150) scale(0.72, 0.72)"/></g>`
+    const p = `<g class="dynam" id="p"><use href="#E520" transform="translate(300, 2150) scale(0.72, 0.72)"/></g>`
     const words = `<g class="dir" id="words"><text x="400" y="2500" font-size="0px"><tspan font-size="400px">dolce</tspan></text></g>`
     const down = (svg: SVGSVGElement, id: string) =>
       Number(
@@ -149,8 +149,8 @@ describe('alignDynamicsLines', () => {
 
   it('leaves a dynamic the owner dragged where it was put', () => {
     const svg = page(
-      `<g class="dynam" id="p" data-vo="-2"><use xlink:href="#E520" transform="translate(100, 2100) scale(0.72, 0.72)"/></g>` +
-        `<g class="dynam" id="f"><use xlink:href="#E522" transform="translate(600, 2250) scale(0.72, 0.72)"/></g>`,
+      `<g class="dynam" id="p" data-vo="-2"><use href="#E520" transform="translate(100, 2100) scale(0.72, 0.72)"/></g>` +
+        `<g class="dynam" id="f"><use href="#E522" transform="translate(600, 2250) scale(0.72, 0.72)"/></g>`,
     )
     alignDynamicsLines(svg)
     expect(svg.querySelector('#p')?.getAttribute('transform')).toBeNull()
@@ -159,7 +159,7 @@ describe('alignDynamicsLines', () => {
 
   it('keeps marks more than 16 spaces apart on lines of their own, in whatever order written', () => {
     const dynamic = (id: string, x: number, y: number) =>
-      `<g class="dynam" id="${id}"><use xlink:href="#E520" transform="translate(${x}, ${y}) scale(0.72, 0.72)"/></g>`
+      `<g class="dynam" id="${id}"><use href="#E520" transform="translate(${x}, ${y}) scale(0.72, 0.72)"/></g>`
     const shiftOf = (x: number) => {
       const svg = page(dynamic('later', x, 2200) + dynamic('first', 100, 2100))
       alignDynamicsLines(svg)

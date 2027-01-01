@@ -87,9 +87,17 @@ async function embed(rule: CSSFontFaceRule): Promise<string> {
   return rule.cssText.replace(/src:[^;]+;/, `src: url("${await base64(await file.blob())}");`)
 }
 
+function rulesOf(sheet: CSSStyleSheet): readonly CSSRule[] {
+  try {
+    return [...sheet.cssRules]
+  } catch {
+    return []
+  }
+}
+
 const fontRules = (): CSSFontFaceRule[] =>
   [...document.styleSheets].flatMap((sheet) =>
-    [...sheet.cssRules].filter((rule) => rule instanceof CSSFontFaceRule),
+    rulesOf(sheet).filter((rule) => rule instanceof CSSFontFaceRule),
   )
 
 const HEX = 16
@@ -116,11 +124,7 @@ export async function pageFontFaces(svg: SVGSVGElement): Promise<string> {
   const faces = fontRules().filter((rule) => {
     const [family = ''] = familiesOf(rule.style.getPropertyValue('font-family'))
     const letters = used.get(family)
-    return (
-      letters !== undefined &&
-      rule.style.getPropertyValue('font-style') !== 'italic' &&
-      covers(rule, letters)
-    )
+    return letters !== undefined && covers(rule, letters)
   })
   const css = await Promise.all(
     faces.map((rule) => {

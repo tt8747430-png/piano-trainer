@@ -39,6 +39,7 @@ function useKeyWords(): KeyStateWords {
   return useMemo(
     () => ({
       list,
+      right: t('keyState.right'),
       wrong: t('keyState.wrong'),
       missing: t('keyState.missing'),
       pedal: t('keyState.pedal'),
@@ -66,15 +67,17 @@ export function usePianoKeys(
     namedKeys,
     letters,
     hands,
+    flats,
   }: {
     readonly namedKeys: NamedKeys
     readonly letters: ReadonlyMap<Midi, string> | undefined
     readonly hands: boolean
+    readonly flats: boolean
   },
 ): readonly PianoKey[] {
   const shift = useOctaveShift()
   const spell = useNoteSpelling()
-  const names = useKeyNames(marks)
+  const names = useKeyNames(marks, flats)
   const words = useKeyWords()
   return useMemo(
     () =>
@@ -83,7 +86,7 @@ export function usePianoKeys(
         const look = keyLook(
           key,
           { marks, selected, wrong, down },
-          { namedKeys, letters, shift, spell, hands },
+          { namedKeys, letters, shift, spell, hands, flats },
         )
         return {
           geometry,
@@ -93,7 +96,7 @@ export function usePianoKeys(
           chosen: selected?.has(key),
         }
       }),
-    [marks, selected, wrong, down, namedKeys, letters, shift, spell, hands, names, words],
+    [marks, selected, wrong, down, namedKeys, letters, shift, spell, hands, flats, names, words],
   )
 }
 

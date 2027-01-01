@@ -10,6 +10,7 @@ export interface RollNote {
 
 export interface Roll {
   readonly notes: readonly RollNote[]
+  readonly count?: number
   readonly bars: readonly { readonly at: number; readonly number: number }[]
   readonly length: number
 }
@@ -64,6 +65,7 @@ export function takeRoll(
   }
   return {
     length: take.bars.at(-1) ?? take.length,
+    count: take.notes.length,
     bars: take.bars
       .slice(0, -1)
       .map((at, i) => ({ at, number: (take.written?.[i] ?? take.fromBar - 1 + i) + 1 })),

@@ -5,6 +5,7 @@ import { render } from 'vitest-browser-react'
 import { allLocalesReady, i18n } from '@/shared/i18n'
 import { C_MAJOR, note, OPEN_KEY, signatureKey, type Key } from '@piano/music'
 import '@/styles/index.css'
+import { elementIn } from '../../lib/elements'
 import { MusicPicker } from './MusicPicker'
 import type { WrittenTime } from './time-value'
 
@@ -126,6 +127,16 @@ describe('several keys', () => {
     await button('G major / E minor').click()
     expect(onChange).toHaveBeenCalledExactlyOnceWith([signatureKey(1, false)])
   })
+
+  it('shows the keys it is given after it was emptied', async () => {
+    const ring = (value: readonly Key[]) => (
+      <MusicPicker picks="keys" look="open" label="Keys" value={value} onChange={() => {}} />
+    )
+    const screen = await render(ring([C_MAJOR]))
+    await button('C major / A minor').click()
+    await screen.rerender(ring([signatureKey(1, false)]))
+    await expect.element(button('G major / E minor')).toHaveAttribute('aria-pressed', 'true')
+  })
 })
 
 describe('a time signature', () => {
@@ -154,6 +165,37 @@ describe('a time signature', () => {
     await apply.click()
     expect(onChange).toHaveBeenCalledExactlyOnceWith({ ...WRITTEN, hidden: true })
     await expect.element(page.getByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['its sign C', { ...WRITTEN, symbol: true }],
+    ['the metre it alternates with', { ...WRITTEN, others: ['3/4'], turns: true }],
+  ] satisfies [string, WrittenTime][])(
+    'keeps %s when the wheel is turned away and back',
+    async (_, value) => {
+      await render(<MusicPicker picks="time" look="open" value={value} onChange={() => {}} />)
+      await button('Customise').click()
+      elementIn(document, '[role=spinbutton][aria-label=Beats]', HTMLElement)?.focus()
+      await userEvent.keyboard('{ArrowDown}{ArrowDown}')
+      const beats = page.getByRole('spinbutton', { name: 'Beats', exact: true })
+      await expect.element(beats).toHaveAttribute('aria-valuenow', '2')
+      await userEvent.keyboard('{ArrowUp}{ArrowUp}')
+      await expect.element(beats).toHaveAttribute('aria-valuenow', '4')
+      await expect.element(page.getByRole('button', { name: 'Apply' })).toBeDisabled()
+    },
+  )
+
+  it('applies the pickup it shows when the shorter metre has no room for the old one', async () => {
+    const onChange = vi.fn()
+    const value = { ...WRITTEN, pickup: 3 }
+    await render(<MusicPicker picks="time" look="open" value={value} onChange={onChange} />)
+    await button('Customise').click()
+    elementIn(document, '[role=spinbutton][aria-label=Beats]', HTMLElement)?.focus()
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}')
+    await page.getByRole('button', { name: 'Apply' }).click()
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ meter: '2/4', pickup: 1 }),
+    )
   })
 
   it('takes a second metre that alternates with it where the song allows one', async () => {

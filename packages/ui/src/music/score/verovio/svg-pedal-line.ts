@@ -1,6 +1,6 @@
 import { SIDE_PEDALS } from '@piano/music'
 import type { PedalLook } from '@piano/music/notation'
-import { numbers, staffSpace } from './svg-glyphs'
+import { glyphCode, numbers, staffSpace } from './svg-glyphs'
 import { svgElement } from './svg-namespace'
 import { linesOf, stavesIn } from './svg-staves'
 import { movedByHand } from './svg-dynamics-line'
@@ -30,9 +30,6 @@ interface PedalMark {
   readonly y: number
 }
 
-const nameOf = (use: Element) =>
-  (use.getAttribute('href') ?? use.getAttribute('xlink:href') ?? '').slice(1, 5)
-
 function pedalMark(element: Element, space: number): PedalMark | null {
   const signs = [...element.querySelectorAll('use, text')].flatMap((use): PedalSign[] => {
     const word = use.tagName === 'text'
@@ -42,7 +39,7 @@ function pedalMark(element: Element, space: number): PedalMark | null {
     if (x === undefined || y === undefined) return []
     const width = word
       ? use.textContent.length * LETTER_EMS * WORD_SPACES
-      : (PRESSED_WIDTHS[nameOf(use)] ?? LIFTED_WIDTH)
+      : (PRESSED_WIDTHS[glyphCode(use)] ?? LIFTED_WIDTH)
     return [{ use, x, y, right: x + (width * space * scale) / FULL_SIZE }]
   })
   const [first] = signs
@@ -100,7 +97,7 @@ function alignRow(system: Element, pedal: (typeof PEDALS)[number], least: number
 
 const actOf = (element: Element): Act => {
   const signs = [...element.querySelectorAll('use')]
-  const presses = signs.some((use) => nameOf(use) in PRESSED_WIDTHS)
+  const presses = signs.some((use) => glyphCode(use) in PRESSED_WIDTHS)
   return !presses ? 'up' : signs.length > 1 ? 'change' : 'down'
 }
 
@@ -146,7 +143,7 @@ interface PedalStep extends PedalMark {
 function pedalStep(element: Element, space: number): PedalStep | null {
   const mark = pedalMark(element, space)
   if (!mark) return null
-  const ped = mark.signs.find(({ use }) => nameOf(use) in PRESSED_WIDTHS)
+  const ped = mark.signs.find(({ use }) => glyphCode(use) in PRESSED_WIDTHS)
   const worded = element.getAttribute('data-act')
   const act = ACTS.find((each) => each === worded) ?? actOf(element)
   const level = [...element.classList].find((each) => each.startsWith('level-'))?.slice(6)

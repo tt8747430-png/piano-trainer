@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { keptPictures } from './kept-pictures'
 
 const clear = async () => {
@@ -7,8 +7,12 @@ const clear = async () => {
 beforeEach(clear)
 afterEach(clear)
 
-const opened = async (storage: CacheStorage | undefined, drawnBy: string) => {
-  const pictures = keptPictures(storage, drawnBy)
+const opened = async (
+  storage: CacheStorage | undefined,
+  drawnBy: string,
+  limit?: Parameters<typeof keptPictures>[2],
+) => {
+  const pictures = keptPictures(storage, drawnBy, limit)
   await pictures.open()
   return pictures
 }
@@ -33,4 +37,20 @@ it('keeps a picture for the visit where the browser has no store', async () => {
   const none = await opened(undefined, 'first.js')
   await none.write('two notes', '<svg/>')
   expect(none.read('two notes')).toBe('<svg/>')
+})
+
+it('keeps only so many pictures and drops the ones not read for the longest', async () => {
+  const onDropped = vi.fn()
+  const limit = { most: 2, onDropped }
+  const first = await opened(caches, 'first.js', limit)
+  await first.write('one', '<svg/>')
+  await first.write('two', '<svg/>')
+  first.read('one')
+  await first.write('three', '<svg/>')
+  expect(onDropped.mock.calls).toEqual([['two']])
+  const again = await opened(caches, 'first.js', limit)
+  expect(['one', 'two', 'three'].filter((facts) => again.read(facts) !== undefined)).toEqual([
+    'one',
+    'three',
+  ])
 })

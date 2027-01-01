@@ -69,3 +69,22 @@ it('a picker’s tile that waits for a note is written on the note it is dropped
   window.dispatchEvent(at('pointerup', 200, 120))
   await vi.waitFor(() => expect(write).toHaveBeenCalledOnce())
 })
+
+it('a picker’s tile taken away while it is dragged is dropped nowhere', async () => {
+  const drop = vi.fn(() => true)
+  const screen = await render(
+    <TileDrop value={drop}>
+      <PickerCell label="Bass clef" pressed={false} onClick={vi.fn()}>
+        F
+      </PickerCell>
+    </TileDrop>,
+  )
+  page
+    .getByRole('button', { name: 'Bass clef' })
+    .element()
+    .dispatchEvent(at('pointerdown', 10, 10))
+  window.dispatchEvent(at('pointermove', 200, 120))
+  await screen.unmount()
+  window.dispatchEvent(at('pointerup', 200, 120))
+  expect(drop).not.toHaveBeenCalled()
+})
