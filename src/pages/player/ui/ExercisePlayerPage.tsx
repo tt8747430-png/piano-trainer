@@ -1,17 +1,16 @@
 import { useUp, useKeyName, useLocale } from '@piano/ui/lib'
 import { useHandsOptions, PAGE_TILES } from '@piano/ui/music'
 import { useParams, useSearch } from '@tanstack/react-router'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isExerciseId, exerciseOf, type ExerciseChoice, type Exercise } from '@/entities/exercise'
-import { useProgressStoreApi } from '@/entities/progress'
-import { recordExercised } from '@/features/progress'
 import { localText, useScaleName } from '@/shared/i18n'
 import { useSetSearch } from '@/shared/lib'
 import { printedChord } from '@piano/music'
 import { exercisePatch, type ExerciseChange, type ExerciseSearch } from '../model/exercise-search'
 import { keyPlace, nextKey } from '../model/next-key'
 import { useExercisePlayer } from '../model/use-exercise-player'
+import { useRecordExercised } from '../model/use-record-exercised'
 import { Choice } from '@piano/ui'
 import { PlayerSettingsSheet } from '@/widgets/player-setup'
 import { PlayingSection } from '@/widgets/player'
@@ -75,10 +74,12 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
     setWasPlaying(playing)
     if (!playing) setPassed(true)
   }
-  const progress = useProgressStoreApi()
-  useEffect(() => {
-    if (passed) recordExercised(progress, exercise.id, new Date())
-  }, [passed, progress, exercise.id])
+  useRecordExercised({
+    exerciseId: exercise.id,
+    playing,
+    beatGroup: player.practice.state.beatGroup,
+    beatGroups: performance.beatGroups.length,
+  })
   const goOn =
     passed && !playing && !exercise.options.oneKey
       ? () => {
