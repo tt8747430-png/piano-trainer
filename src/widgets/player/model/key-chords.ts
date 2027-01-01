@@ -3,13 +3,11 @@ import {
   keyScale,
   likelyAfter,
   pitchClassOf,
+  sameSounding,
   scaleChordAt,
   type Chord,
   type Key,
 } from '@piano/music'
-
-const sameChord = (a: Chord, b: Chord) =>
-  pitchClassOf(a.root) === pitchClassOf(b.root) && a.quality === b.quality
 
 export function keyChords(key: Key): Chord[] {
   const kindAt = (degree: number) => (key.minor && degree === 4 ? 'harmonic' : keyScale(key))
@@ -28,12 +26,12 @@ export function borrowedTriads(key: Key): Chord[] {
   const own = keyChords(key)
   return borrowedChords(key, 'triads')
     .map(({ root, quality }) => ({ root, quality }))
-    .filter((chord) => !own.some((each) => sameChord(each, chord)))
+    .filter((chord) => !own.some((each) => sameSounding(each, chord)))
 }
 
 export function likeliestChords(key: Key, before: Chord | undefined): Chord[] {
   const chords = keyChords(key)
   const next = chordsAfter(key, before)
   const rest = [0, 3, 4, 5, 1, 7, 2].flatMap((at) => chords[at] ?? [])
-  return [...next, ...rest.filter((chord) => !next.some((each) => sameChord(each, chord)))]
+  return [...next, ...rest.filter((chord) => !next.some((each) => sameSounding(each, chord)))]
 }

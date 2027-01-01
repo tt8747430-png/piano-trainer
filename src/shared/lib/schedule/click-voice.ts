@@ -1,6 +1,6 @@
 import type { Meter, Tick } from '@piano/music'
 import { LEVEL_GAIN, parseMeter, type BeatLevel } from './meter'
-import type { MetronomeMeter, MetronomeSound } from './metronome'
+import { isAccented, pulseClick, type MetronomeMeter, type MetronomeSound } from './metronome'
 import type { ClickSound } from './schedule'
 import { barClicks, barGrid, type BarsInMeter } from './grid'
 
@@ -26,12 +26,15 @@ export function voicedClick(
   level: Exclude<BeatLevel, 'silent'>,
   sound: MetronomeSound,
 ): ClickSound[] {
-  const accent = level === 'downbeat' || level === 'accent'
-  const gain = LEVEL_GAIN[level]
-  if (sound !== 'drum')
-    return [{ kind: 'click', at, accent, gain, ...(sound === 'click' ? {} : { voice: sound }) }]
+  if (sound !== 'drum') return [pulseClick(at, level, sound)]
   return [
-    { kind: 'click', at, accent, gain, voice: level === 'downbeat' ? 'kick' : 'snare' },
+    {
+      kind: 'click',
+      at,
+      accent: isAccented(level),
+      gain: LEVEL_GAIN[level],
+      voice: level === 'downbeat' ? 'kick' : 'snare',
+    },
     { kind: 'click', at, accent: false, gain: LEVEL_GAIN.sub, voice: 'hat' },
   ]
 }

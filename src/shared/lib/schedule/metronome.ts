@@ -5,6 +5,7 @@ import {
   parseMeter,
   type BeatLevel,
   type DrumVoice,
+  type SoundedLevel,
   type Subdivision,
 } from './meter'
 import type { ClickSound, DrumSound, KitPiece } from './schedule'
@@ -54,6 +55,21 @@ const KIT_OF: Readonly<Record<DrumVoice, KitPiece>> = {
   hat: 'hatClosed',
 }
 
+export const isAccented = (level: SoundedLevel): boolean =>
+  level === 'downbeat' || level === 'accent'
+
+export const pulseClick = (
+  at: number,
+  level: SoundedLevel,
+  sound: Exclude<MetronomeSound, 'drum'>,
+): ClickSound => ({
+  kind: 'click',
+  at,
+  accent: isAccented(level),
+  gain: LEVEL_GAIN[level],
+  ...(sound === 'click' ? {} : { voice: sound }),
+})
+
 export function beatSounds(
   { meter, sound, levels, subdivision }: MetronomeVoice,
   beat: number,
@@ -68,10 +84,8 @@ export function beatSounds(
   }).filter((click) => click.beat === beat)
   return clicks.flatMap((click): (ClickSound | DrumSound)[] => {
     const at = click.at - beat * secondsPerBeat
-    const accent = click.level === 'downbeat' || click.level === 'accent'
-    const gain = LEVEL_GAIN[click.level]
-    if (sound !== 'drum')
-      return [{ kind: 'click', at, accent, gain, ...(sound === 'click' ? {} : { voice: sound }) }]
+    if (sound !== 'drum') return [pulseClick(at, click.level, sound)]
+    const accent = isAccented(click.level)
     return click.voices.map((voice) => ({
       kind: 'drum',
       at,

@@ -52,7 +52,7 @@ const QUALITIES: readonly ChordQuality[] = [
 ]
 const SUGGESTED = 8
 
-const sameChord = (a: Chord, b: Chord) =>
+const writtenAlike = (a: Chord, b: Chord) =>
   sameNote(a.root, b.root) && a.quality === b.quality && a.bass === undefined
 
 export function ChordDialog({
@@ -107,7 +107,7 @@ export function ChordDialog({
       ? QUALITIES
       : [...QUALITIES, chord.quality]
   const suggested = likeliestChords(musicKey, before)
-    .filter((each) => !sameChord(each, chord))
+    .filter((each) => !writtenAlike(each, chord))
     .slice(0, SUGGESTED)
   const take = (next: Chord) => {
     setTyped(null)

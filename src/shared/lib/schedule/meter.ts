@@ -42,6 +42,8 @@ export function meterBeats(
 
 export type BeatLevel = 'downbeat' | 'accent' | 'normal' | 'silent'
 
+export type SoundedLevel = Exclude<BeatLevel, 'silent'> | 'sub'
+
 export const nextLevel = (level: BeatLevel): BeatLevel =>
   level === 'accent'
     ? 'normal'
@@ -85,7 +87,7 @@ export type DrumVoice = 'kick' | 'snare' | 'hat'
 export interface BarClick {
   readonly at: number
   readonly beat: number
-  readonly level: Exclude<BeatLevel, 'silent'> | 'sub'
+  readonly level: SoundedLevel
   readonly voices: readonly DrumVoice[]
 }
 

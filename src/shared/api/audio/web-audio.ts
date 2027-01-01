@@ -165,29 +165,38 @@ const BOUNCE_STRETCH = 10
 const DAMPED = 0.25
 const SOFT_TONE = { over: 6, lowest: 900, highest: 4000, q: 0.5 } as const
 
-const playNote: Render<NoteSound> = (context, note, at, gain, ended) => {
-  const frequency = frequencyOf(note.midi) * 2 ** ((note.cents ?? 0) / 1200)
-  const decay = stringDecay(note.midi)
-  const end = at + note.duration
+function struckString(
+  context: AudioContext,
+  { key, cents = 0, at, peak }: { key: Midi; cents?: number; at: number; peak: number },
+  destination: AudioNode,
+): Voice {
+  const frequency = frequencyOf(key) * 2 ** (cents / 1200)
+  const decay = stringDecay(key)
   const filter = context.createBiquadFilter()
   filter.type = 'lowpass'
   filter.frequency.setValueAtTime(Math.min(7000, frequency * 9), at)
   filter.frequency.setTargetAtTime(Math.max(300, frequency * 2), at, decay)
   const envelope = context.createGain()
-  const peak = Math.max(SILENT, note.velocity * gain)
   envelope.gain.setValueAtTime(SILENT, at)
-  envelope.gain.exponentialRampToValueAtTime(peak, at + 0.008)
+  envelope.gain.exponentialRampToValueAtTime(Math.max(SILENT, peak), at + 0.008)
   envelope.gain.setTargetAtTime(SILENT, at + 0.008, decay)
-  envelope.gain.setTargetAtTime(SILENT, end, DAMPING)
-  const sources = partials(context, frequency, filter, at)
-  for (const source of sources) source.stop(end + DAMPED)
-  if (sources[0]) sources[0].onended = ended
-  filter.connect(envelope).connect(outputOf(context))
-  return { sources, output: envelope }
+  filter.connect(envelope).connect(destination)
+  return { sources: partials(context, frequency, filter, at), output: envelope }
 }
 
-function dampedAt({ sources, output }: Voice, at: number) {
+const playNote: Render<NoteSound> = (context, note, at, gain, ended) => {
+  const { midi: key, cents = 0, velocity, duration } = note
+  const voice = struckString(context, { key, cents, at, peak: velocity * gain }, outputOf(context))
+  const end = at + duration
+  voice.output.gain.setTargetAtTime(SILENT, end, DAMPING)
+  for (const source of voice.sources) source.stop(end + DAMPED)
+  if (voice.sources[0]) voice.sources[0].onended = ended
+  return voice
+}
+
+function damp({ sources, output }: Voice, at: number, level?: number) {
   output.gain.cancelScheduledValues(at)
+  if (level !== undefined) output.gain.setValueAtTime(level, at)
   output.gain.setTargetAtTime(SILENT, at, DAMPING)
   for (const source of sources) source.stop(at + DAMPED)
 }
@@ -202,32 +211,6 @@ function softTone(context: AudioContext, key: Midi): BiquadFilterNode {
   filter.Q.value = SOFT_TONE.q
   filter.connect(outputOf(context))
   return filter
-}
-
-function holdNote(context: AudioContext, key: Midi, gain: number, destination: AudioNode): Voice {
-  const at = context.currentTime
-  const frequency = frequencyOf(key)
-  const decay = stringDecay(key)
-  const filter = context.createBiquadFilter()
-  filter.type = 'lowpass'
-  filter.frequency.setValueAtTime(Math.min(7000, frequency * 9), at)
-  filter.frequency.setTargetAtTime(Math.max(300, frequency * 2), at, decay)
-  const envelope = context.createGain()
-  envelope.gain.setValueAtTime(SILENT, at)
-  envelope.gain.exponentialRampToValueAtTime(Math.max(SILENT, gain), at + 0.008)
-  envelope.gain.setTargetAtTime(SILENT, at + 0.008, decay)
-  const sources = partials(context, frequency, filter, at)
-  filter.connect(envelope).connect(destination)
-  return { sources, output: envelope }
-}
-
-function damped(context: AudioContext, { sources, output }: Voice) {
-  const at = context.currentTime
-  const level = output.gain.value
-  output.gain.cancelScheduledValues(at)
-  output.gain.setValueAtTime(level, at)
-  output.gain.setTargetAtTime(SILENT, at, DAMPING)
-  for (const source of sources) source.stop(at + DAMPED)
 }
 
 const CLICK_PEAK = { accent: 0.32, beat: 0.22 } as const
@@ -691,7 +674,7 @@ export function createWebAudioOutput({
       const instrument = sound.instrument ?? keyboard
       const string = `${instrument}:${sound.midi}`
       const ringing = strings.get(string)
-      if (ringing && ringing.end > at && voices.has(ringing.voice)) dampedAt(ringing.voice, at)
+      if (ringing && ringing.end > at && voices.has(ringing.voice)) damp(ringing.voice, at)
       const through = pannerOf(context, pan)
       const sampled =
         instruments?.note(instrument, sound.midi, sound.velocity, at, gain, through, sound.cents) ??
@@ -760,7 +743,9 @@ export function createWebAudioOutput({
         instruments?.note('piano', key, gain, audio.currentTime, level, out)
       held.set(
         key,
-        sampled ? recordedVoice(sampled, none) : holdNote(audio, key, gain * level, out),
+        sampled
+          ? recordedVoice(sampled, none)
+          : struckString(audio, { key, at: audio.currentTime, peak: gain * level }, out),
       )
       watch()
     },
@@ -768,7 +753,7 @@ export function createWebAudioOutput({
       const sound = held.get(key)
       if (!context || !sound) return
       if (sound.release) sound.release(context.currentTime)
-      else damped(context, sound)
+      else damp(sound, context.currentTime, sound.output.gain.value)
       held.delete(key)
     },
     changed: keys.setLive,

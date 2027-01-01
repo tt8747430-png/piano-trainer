@@ -34,6 +34,13 @@ export const qualitySuffix = (kind: ChordKind): string =>
 export const qualityIntervals = (kind: ChordKind): readonly LabelledInterval[] =>
   isTableQuality(kind) ? tableIntervals(kind) : builtIntervals(kind)
 
+export const sameSounding = (
+  a: Pick<Chord, 'root' | 'quality'>,
+  b: Pick<Chord, 'root' | 'quality'>,
+): boolean =>
+  pitchClassOf(a.root) === pitchClassOf(b.root) &&
+  qualitySuffix(a.quality) === qualitySuffix(b.quality)
+
 export function spellChord(root: SpelledNote, kind: ChordKind): Tone[] {
   return qualityIntervals(kind).map((interval) => toneAbove(root, interval))
 }

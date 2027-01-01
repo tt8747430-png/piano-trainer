@@ -170,6 +170,7 @@ export {
   writtenSymbol,
   qualityIntervals,
   qualitySuffix,
+  sameSounding,
   spellChord,
   isTableQuality,
   kindOfParts,

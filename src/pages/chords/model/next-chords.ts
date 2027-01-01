@@ -4,6 +4,7 @@ import {
   buildChord,
   chordInversions,
   diatonicChords,
+  kindOfParts,
   likelyAfter,
   noteFromParam,
   noteParam,
@@ -12,6 +13,7 @@ import {
   pitchClassOf,
   numeralText,
   qualityRootSpelling,
+  sameSounding,
   type ChordQuality,
   type ChordSize,
   type DiatonicChord,
@@ -44,9 +46,9 @@ export function staffKey(view: ChordView): Key {
   return { tonic: noteFromParam(first.root), minor: first.triad === 'min' || first.triad === 'dim' }
 }
 
-const sameChord = (step: ChordStep): string => {
-  const { root, quality } = buildChord(noteFromParam(step.root), partsFromParams(step))
-  return `${pitchClassOf(root)}:${quality ?? ''}`
+const chordOf = (step: ChordStep) => {
+  const parts = partsFromParams(step)
+  return { root: buildChord(noteFromParam(step.root), parts).root, quality: kindOfParts(parts) }
 }
 
 function nearest(view: ChordView, step: ChordStep): ChordStep {
@@ -70,8 +72,8 @@ const stepFor = (root: Parameters<typeof noteParam>[0], quality: ChordQuality): 
 })
 
 export function nextChords(view: ChordView, way: NextWay): NextChord[] {
-  const used = new Set(chordSteps(view).map(sameChord))
-  const fresh = ({ step }: NextChord) => !used.has(sameChord(step))
+  const used = chordSteps(view).map(chordOf)
+  const fresh = ({ step }: NextChord) => !used.some((chord) => sameSounding(chord, chordOf(step)))
   const chosen = buildChord(noteFromParam(view.root), partsFromParams(view))
   if (way === 'chromatic') {
     const quality = chosen.quality
