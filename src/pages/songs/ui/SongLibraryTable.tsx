@@ -36,7 +36,7 @@ export function SongLibraryTable({
             select.on
               ? {
                   chosen: (id) => select.chosen.has(songKey(id)),
-                  toggle: (id) => select.toggle(songKey(id)),
+                  choose: (ids, on) => select.choose(ids.map(songKey), on),
                 }
               : undefined
           }

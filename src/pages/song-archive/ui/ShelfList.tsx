@@ -25,7 +25,7 @@ import {
 } from '@/entities/library'
 import { entryTitles, PieceLink, useRepertoire, type Entry } from '@/entities/piece'
 import { cn, LAPTOP, queryMatcher, useMediaQuery, useLocale } from '@piano/ui/lib'
-import { daySaid, flipped, useNow, useSetSearch, type QueryView } from '@/shared/lib'
+import { daySaid, flipped, useNow, useSetSearch, withChosen, type QueryView } from '@/shared/lib'
 import { SongCredit, useEntryFace } from '@/widgets/collection'
 
 export interface ShelfItem {
@@ -95,13 +95,13 @@ function ShelfTable({
   when,
   rows,
   chosen,
-  onToggle,
+  onChoose,
 }: {
   title: string
   when: string
   rows: readonly ShelfRow[]
   chosen: ReadonlySet<string> | null
-  onToggle: (key: string) => void
+  onChoose: (keys: readonly string[], on: boolean) => void
 }) {
   const { t } = useTranslation(['songs', 'common'])
   const locale = useLocale()
@@ -140,7 +140,7 @@ function ShelfTable({
       groups={[{ id: 'all', rows }]}
       nameOf={({ name }) => name}
       rowLink={(item) => linkOf(item) ?? <span />}
-      {...(chosen ? { selection: { has: (id) => chosen.has(id), toggle: onToggle } } : {})}
+      {...(chosen ? { selection: { has: (id) => chosen.has(id), choose: onChoose } } : {})}
       rowActions={({ name, actions }) => (
         <ActionMenu label={t('common:library.moreOf', { name })} actions={actions} />
       )}
@@ -239,6 +239,8 @@ export function ShelfList({
   }
   useSelectMode(selecting && items.length > 0, stop)
   const toggle = (key: string) => setChosen((was) => flipped(was, key))
+  const choose = (keys: readonly string[], on: boolean) =>
+    setChosen((was) => withChosen(was, keys, on))
   const heading = selecting
     ? picked.length > 0
       ? t('select.count', { count: picked.length })
@@ -301,7 +303,7 @@ export function ShelfList({
           when={when}
           rows={rows}
           chosen={selecting ? chosen : null}
-          onToggle={toggle}
+          onChoose={choose}
         />
       ) : (
         <Group list label={title}>

@@ -89,7 +89,7 @@ export { useKeyboardHeight, useKeyboardTop } from './use-keyboard'
 export { barUnder } from './bar-under'
 export { isAt, isAtOrUnder, isUnder, pathTo, type AppPath, type AppPlace } from './app-path'
 export { useStaysPut } from './use-stays-put'
-export { flipped, toggled } from './toggled'
+export { flipped, toggled, withChosen } from './toggled'
 export { favouritesIn, withFavourites, type Favourites } from './favourites'
 export { tapTempo } from './tap-tempo'
 export {

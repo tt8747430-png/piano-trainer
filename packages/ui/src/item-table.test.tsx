@@ -11,6 +11,7 @@ await allLocalesReady()
 const SONGS = [
   { id: 'minuet', name: 'Minuet' },
   { id: 'waltz', name: 'Waltz' },
+  { id: 'gigue', name: 'Gigue' },
 ]
 
 function Songs({ picking = false }: { picking?: boolean }) {
@@ -34,7 +35,8 @@ function Songs({ picking = false }: { picking?: boolean }) {
         ? {
             selection: {
               has: (id: string) => chosen.includes(id),
-              toggle: (id: string) => setChosen([...chosen, id]),
+              choose: (ids: readonly string[], on: boolean) =>
+                setChosen([...chosen.filter((id) => !ids.includes(id)), ...(on ? ids : [])]),
             },
           }
         : {})}
@@ -65,6 +67,20 @@ it('selects whole rows while selecting', async () => {
   await page.getByRole('checkbox', { name: 'Waltz' }).click()
   await expect.element(page.getByRole('checkbox', { name: 'Waltz' })).toBeChecked()
   await expect.element(page.getByRole('link')).not.toBeInTheDocument()
+})
+
+it('selects the rows between two with Shift, and lets them go the same way', async () => {
+  await render(<Songs picking />)
+  const ticks = () =>
+    page
+      .getByRole('checkbox')
+      .elements()
+      .map((row) => row.getAttribute('aria-checked') === 'true')
+  await page.getByRole('checkbox', { name: 'Minuet' }).click()
+  await page.getByRole('checkbox', { name: 'Gigue' }).click({ modifiers: ['Shift'] })
+  await expect.poll(ticks).toEqual([true, true, true])
+  await page.getByRole('checkbox', { name: 'Waltz' }).click({ modifiers: ['Shift'] })
+  await expect.poll(ticks).toEqual([true, false, false])
 })
 
 it('gives a narrow table’s first column all the room, with a named group too', async () => {

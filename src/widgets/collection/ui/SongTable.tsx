@@ -11,7 +11,7 @@ const FACTS = { key: true, chords: false, progress: false } as const
 
 export interface TableSelect {
   readonly chosen: (id: Entry['id']) => boolean
-  readonly toggle: (id: Entry['id']) => void
+  readonly choose: (ids: readonly Entry['id'][], on: boolean) => void
 }
 
 export interface TableSorting {
@@ -122,7 +122,7 @@ export function SongTable({
             },
           }
         : {})}
-      {...(select ? { selection: { has: select.chosen, toggle: select.toggle } } : {})}
+      {...(select ? { selection: { has: select.chosen, choose: select.choose } } : {})}
       pointedAction={(entry) => {
         const play = actionsOf(entry).find(({ key }) => key === ROW_ACTS.play.key)
         return play ? (

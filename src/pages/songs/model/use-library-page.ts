@@ -1,5 +1,5 @@
 import { useKeyName, useLocale } from '@piano/ui/lib'
-import { nameOrder, OPEN_SETTINGS } from '@/shared/lib'
+import { flipped, nameOrder, OPEN_SETTINGS, withChosen } from '@/shared/lib'
 import { useNavigate } from '@tanstack/react-router'
 import { useLeavePlaylist } from './use-leave-playlist'
 import { useCallback, useMemo, useState } from 'react'
@@ -294,13 +294,9 @@ export function useLibraryPage(
         setSelecting(true)
         setChosen(new Set(first ? [first] : []))
       },
-      toggle: (key: Chosen) =>
-        setChosen((was) => {
-          const next = new Set(was)
-          if (next.has(key)) next.delete(key)
-          else next.add(key)
-          return next
-        }),
+      toggle: (key: Chosen) => setChosen((was) => flipped(was, key)),
+      choose: (keys: readonly Chosen[], on: boolean) =>
+        setChosen((was) => withChosen(was, keys, on)),
       toggleAll: () => setChosen((was) => toggledAll(rows, was)),
       exit,
       allFavourite: chosenSongs.length > 0 && chosenSongs.every((id) => favourites.includes(id)),

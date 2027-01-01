@@ -397,8 +397,12 @@ export function Rows() {
               rowLink={songLink}
               selection={{
                 has: (id) => ticked.includes(id),
-                toggle: (id) =>
-                  set(ticked.includes(id) ? ticked.filter((each) => each !== id) : [...ticked, id]),
+                choose: (ids, on) =>
+                  set(
+                    songs
+                      .map(({ id }) => id)
+                      .filter((id) => (ids.includes(id) ? on : ticked.includes(id))),
+                  ),
               }}
             />
           )}

@@ -1,6 +1,6 @@
 import { useRender } from '@base-ui/react/use-render'
 import { ArrowDown, ArrowUp } from 'lucide-react'
-import type { ReactElement, ReactNode } from 'react'
+import { useRef, type MouseEvent, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ButtonPlaceContext } from './button-place'
 import { Checkbox } from './Checkbox'
@@ -99,13 +99,25 @@ export function ItemTable<Item extends { readonly id: string }, By extends strin
   sorting?: TableSorting<By>
   selection?: {
     readonly has: (id: Item['id']) => boolean
-    readonly toggle: (id: Item['id']) => void
+    readonly choose: (ids: readonly Item['id'][], on: boolean) => void
   }
   rowActions?: (item: Item) => ReactNode
   pointedAction?: (item: Item) => ReactNode
   headAction?: ReactNode
 }) {
   const { t } = useTranslation('common')
+  const lastPicked = useRef<Item['id'] | null>(null)
+  const rowsOf = ({ fold, rows }: ItemTableGroup<Item>) => (fold && !fold.open ? [] : rows)
+  const pick = (event: MouseEvent, { id }: Item) => {
+    const ids = groups.flatMap(rowsOf).map((row) => row.id)
+    const from = event.shiftKey ? ids.findIndex((each) => each === lastPicked.current) : -1
+    const to = ids.indexOf(id)
+    lastPicked.current = id
+    selection?.choose(
+      from === -1 ? [id] : ids.slice(Math.min(from, to), Math.max(from, to) + 1),
+      !selection.has(id),
+    )
+  }
   const shown = (column: ItemColumn<Item, By>) => {
     if (column.wideOnly) return 'hidden @4xl/table:table-cell'
     return column === columns[0] ? undefined : 'hidden @xl/table:table-cell'
@@ -163,7 +175,7 @@ export function ItemTable<Item extends { readonly id: string }, By extends strin
                 </td>
               </tr>
             ) : null}
-            {(group.fold && !group.fold.open ? [] : group.rows).map((item) => (
+            {rowsOf(group).map((item) => (
               <tr key={item.id} className="group/row relative not-last:line-b reacts">
                 {columns.map((column, at) =>
                   at === 0 ? (
@@ -174,7 +186,7 @@ export function ItemTable<Item extends { readonly id: string }, By extends strin
                           role="checkbox"
                           aria-checked={selection.has(item.id)}
                           aria-label={nameOf(item)}
-                          onClick={() => selection.toggle(item.id)}
+                          onClick={(event) => pick(event, item)}
                           className={WHOLE_ROW}
                         >
                           <Checkbox picture checked={selection.has(item.id)} />
