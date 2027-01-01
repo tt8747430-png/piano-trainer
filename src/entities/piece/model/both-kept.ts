@@ -1,4 +1,4 @@
-import { isRecord, sameValue, recordOf } from '@/shared/lib'
+import { sameValue, recordOf, recordsOf } from '@/shared/lib'
 import { editsOnMusic, type PieceEdit } from './catalog-versions'
 import {
   changesBetween,
@@ -20,10 +20,8 @@ export interface Sides {
   readonly base: Body
 }
 
-const listOf = (value: unknown): readonly Body[] =>
-  Array.isArray(value) ? value.filter(isRecord) : []
 const isEmpty = (value: object) => Object.keys(value).length === 0
-const byId = (list: unknown) => Object.fromEntries(listOf(list).map((each) => [each.id, each]))
+const byId = (list: unknown) => Object.fromEntries(recordsOf(list).map((each) => [each.id, each]))
 
 function lostSide(of: (side: Body) => unknown, sides: Sides): Body | null {
   const [merged, mine, theirs, base] = [sides.merged, sides.mine, sides.theirs, sides.base].map(of)
@@ -69,7 +67,7 @@ interface Versions {
 
 const versionsOf = (value: unknown): Versions => {
   const { list, next } = recordOf(value)
-  return { list: listOf(list), next: typeof next === 'number' ? next : 1 }
+  return { list: recordsOf(list), next: typeof next === 'number' ? next : 1 }
 }
 
 const added = ({ list, next }: Versions, version: Body): Versions => ({
@@ -104,7 +102,7 @@ function oneMarkInAPlace(annotations: unknown): Body {
       const seen: Body[] = []
       return [
         id,
-        listOf(marks).filter((mark) => {
+        recordsOf(marks).filter((mark) => {
           const taken = seen.some(
             ({ at, staff, kind }) => at === mark.at && staff === mark.staff && kind === mark.kind,
           )

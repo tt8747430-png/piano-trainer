@@ -34,11 +34,12 @@ import {
   type Draft,
   type DraftBar,
   meterChangeAt,
+  keptTempo,
 } from '@/entities/piece'
 import { resizedBar, withEveryBar } from './bar-times'
 import { withoutHands } from './chart-music'
 import { timePattern } from './time-patterns'
-import { keptTempo, withTempo } from './settings'
+import { withTempo } from './settings'
 
 const sameKind = (a: Meter, b: Meter): boolean => beatIsDotted(a) === beatIsDotted(b)
 

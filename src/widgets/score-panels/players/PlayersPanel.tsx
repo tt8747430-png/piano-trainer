@@ -26,6 +26,7 @@ import {
   withoutGroup,
   type CastEdit,
   type Player,
+  soleStaff,
 } from '@/entities/piece'
 import {
   INSTRUMENT_FAMILIES,
@@ -107,8 +108,8 @@ export function PlayersPanel() {
     ].join(' · ')
   const undone = (message: string, cast: CastEdit) => undoable(() => castTo(cast), message)
   const instrumentItems = (player: Player): MenuAction[] => {
-    const [only, more] = playerStaves(player)
-    if (only !== undefined && more === undefined && isSingleStaff(only)) {
+    const only = soleStaff(player)
+    if (only) {
       const place = staffPlace(only)
       const head = draft.staves[place]
       const kind = knownInstrument(head?.name) ?? 'staff'

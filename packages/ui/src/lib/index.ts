@@ -18,6 +18,7 @@ export {
 export { followPointer } from './follow-pointer'
 export { doneTick, stepTick } from './haptics'
 export { LayerFloor } from './safe-area'
+export { landingWhere } from './landing-where'
 export { useDragSensors } from './use-drag-sensors'
 export { useHeldWhile } from './use-held-while'
 export { useListChoice } from './use-list-choice'

@@ -102,6 +102,7 @@ export {
   type LiveBeat,
   type Performance,
   type PerformanceBar,
+  barsOfChart,
   isStruck,
   playedBy,
   type PerformanceNote,

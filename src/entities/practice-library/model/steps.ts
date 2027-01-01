@@ -1,9 +1,6 @@
 import { renamePattern } from '@/entities/pattern/@x/practice-library'
 import { renameProgression } from '@/entities/progression-library/@x/practice-library'
-import { isRecord, unchangedSave, withoutFields } from '@/shared/lib'
-
-const bothLanguages = (value: unknown) =>
-  typeof value === 'string' ? { en: value, ru: value } : value
+import { isRecord, renamedEach, savedInBoth, unchangedSave, withoutFields } from '@/shared/lib'
 
 type Rename = (id: string) => string
 
@@ -19,11 +16,6 @@ const ITEM_RENAMES: Readonly<Record<string, Rename>> = {
   progressions: renameProgression,
 }
 
-const renamedList = (list: unknown, rename: Rename): unknown =>
-  Array.isArray(list)
-    ? list.map((each: unknown) => (typeof each === 'string' ? rename(each) : each))
-    : list
-
 const renamedKeys = (record: unknown, rename: Rename): unknown =>
   isRecord(record)
     ? Object.fromEntries(Object.entries(record).map(([key, value]) => [rename(key), value]))
@@ -32,7 +24,7 @@ const renamedKeys = (record: unknown, rename: Rename): unknown =>
 const renamedValues = (record: unknown, rename: Rename): unknown =>
   isRecord(record)
     ? Object.fromEntries(
-        Object.entries(record).map(([key, list]) => [key, renamedList(list, rename)]),
+        Object.entries(record).map(([key, list]) => [key, renamedEach(list, rename)]),
       )
     : record
 
@@ -43,7 +35,7 @@ function renamedArrangement(arrangement: unknown, rename: Rename): unknown {
     ...arrangement,
     ...(placed === undefined ? {} : { placed: renamedKeys(placed, rename) }),
     ...(itemNames === undefined ? {} : { itemNames: renamedKeys(itemNames, rename) }),
-    ...(hiddenItems === undefined ? {} : { hiddenItems: renamedList(hiddenItems, rename) }),
+    ...(hiddenItems === undefined ? {} : { hiddenItems: renamedEach(hiddenItems, rename) }),
     ...(sequence === undefined ? {} : { sequence: renamedValues(sequence, rename) }),
   }
 }
@@ -75,8 +67,8 @@ function personalIdsPerKind(saved: unknown): unknown {
           ),
         }
       : {}),
-    ...(favourites === undefined ? {} : { favourites: perLibrary(favourites, renamedList) }),
-    ...(recent === undefined ? {} : { recent: perLibrary(recent, renamedList) }),
+    ...(favourites === undefined ? {} : { favourites: perLibrary(favourites, renamedEach) }),
+    ...(recent === undefined ? {} : { recent: perLibrary(recent, renamedEach) }),
     ...(arrangements === undefined
       ? {}
       : { arrangements: perLibrary(arrangements, renamedArrangement) }),
@@ -164,7 +156,7 @@ export const PRACTICE_LIBRARY_STEPS = {
       progressions: Array.isArray(progressions)
         ? progressions.map((progression: unknown) =>
             isRecord(progression)
-              ? { ...progression, name: bothLanguages(progression['name']) }
+              ? { ...progression, name: savedInBoth(progression['name']) }
               : progression,
           )
         : progressions,

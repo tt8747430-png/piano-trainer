@@ -18,6 +18,15 @@ export const isText = (value: unknown): value is string => typeof value === 'str
 
 export const listOf = (value: unknown): readonly unknown[] => (Array.isArray(value) ? value : [])
 
+export const recordsOf = (value: unknown): readonly Record<string, unknown>[] =>
+  listOf(value).filter(isRecord)
+
+export const renamedEach = (list: unknown, rename: (id: string) => string): unknown =>
+  Array.isArray(list) ? list.map((each: unknown) => (isText(each) ? rename(each) : each)) : list
+
+export const savedInBoth = (words: unknown): unknown =>
+  isText(words) ? { en: words, ru: words } : words
+
 export function savedObject<T>(value: unknown): Saved<T> {
   const saved: Saved<T> = {}
   if (isRecord(value)) Object.assign(saved, value)

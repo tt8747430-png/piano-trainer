@@ -361,6 +361,11 @@ export const ownStavesOf = (player: Player): readonly StaffId[] =>
 export const playerStaves = (player: Pick<Player, 'instruments'>): readonly StaffId[] =>
   player.instruments.flatMap(instrumentStaves)
 
+export const soleStaff = (player: Pick<Player, 'instruments'>): SingleStaff | undefined => {
+  const [only, more] = playerStaves(player)
+  return only !== undefined && more === undefined && isSingleStaff(only) ? only : undefined
+}
+
 export const openingInstrument = (player: Pick<Player, 'instruments'>): Instrument =>
   player.instruments[0]?.instrument ?? 'other'
 

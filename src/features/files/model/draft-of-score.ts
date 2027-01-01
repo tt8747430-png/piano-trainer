@@ -1,6 +1,5 @@
 import { defaultPattern, type PatternId } from '@/entities/pattern'
 import {
-  PIECE_TEMPO,
   tempoUpTo,
   type HandId,
   type LyricsStaff,
@@ -17,6 +16,7 @@ import {
   instrumentNamed,
   staffName,
   choirSplit,
+  keptTempo,
 } from '@/entities/piece'
 import { SONG_SECTION_KINDS, sectionKindNamed, type PlacedNote } from '@piano/music/arrangement'
 import {
@@ -533,7 +533,7 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
   })
 
   const tempo = score.tempo ?? NEW_SONG_TEMPO
-  const kept = Math.min(PIECE_TEMPO.max, Math.max(PIECE_TEMPO.min, tempo))
+  const kept = keptTempo(tempo)
   const opening = Math.round(kept * TICKS_PER_BEAT) / TICKS_PER_BEAT
   const tempoTo = tempoUpTo(opening, score.tempoTo)
   const rhNotes = inVoices(

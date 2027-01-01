@@ -8,6 +8,7 @@ import {
   type DraftBar,
   type DraftChord,
   type SectionMark,
+  keptTempo,
 } from '@/entities/piece'
 import { quantise, soundedPresses, takeGrids, type QuantisedNote, type Take } from '@/entities/take'
 import type { MidiFile, MidiPart } from '@/shared/lib/read-midi-file'
@@ -440,7 +441,7 @@ function songOfParts(
     return lyrics ? { ...n, lyrics } : n
   }
 
-  const tempo = Math.min(PIECE_TEMPO.max, Math.max(PIECE_TEMPO.min, beats))
+  const tempo = keptTempo(beats)
   if (tempo !== beats) leave('tempo')
   const draft: Draft = {
     notation: {},

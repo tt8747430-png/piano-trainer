@@ -9,6 +9,9 @@ export const isTempo = (value: unknown): value is number =>
   value >= PIECE_TEMPO.min &&
   value <= PIECE_TEMPO.max
 
+export const keptTempo = (tempo: number): number =>
+  Math.min(PIECE_TEMPO.max, Math.max(PIECE_TEMPO.min, tempo))
+
 export function tempoUpTo(tempo: number, to: number | null | undefined): number | undefined {
   if (to === null || to === undefined || !Number.isFinite(to)) return undefined
   const kept = Math.round(to * TICKS_PER_BEAT) / TICKS_PER_BEAT

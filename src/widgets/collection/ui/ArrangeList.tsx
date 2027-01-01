@@ -1,13 +1,5 @@
 import { ItemPicture } from '@piano/ui/music'
-import {
-  closestCenter,
-  DndContext,
-  DragOverlay,
-  MeasuringStrategy,
-  pointerWithin,
-  type CollisionDetection,
-  type Modifier,
-} from '@dnd-kit/core'
+import { DndContext, DragOverlay, MeasuringStrategy, type Modifier } from '@dnd-kit/core'
 import { snapCenterToCursor } from '@dnd-kit/modifiers'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useRef, useState } from 'react'
@@ -26,7 +18,14 @@ import {
   type LibraryKind,
   type PlacedItem,
 } from '@/features/manage-items'
-import { elementIn, REDUCED_MOTION, useDragSensors, useMediaQuery, unbroken } from '@piano/ui/lib'
+import {
+  elementIn,
+  landingWhere,
+  REDUCED_MOTION,
+  useDragSensors,
+  useMediaQuery,
+  unbroken,
+} from '@piano/ui/lib'
 import { DROP_ANIMATION, mergeVisibleOrder, useStaysPut } from '@/shared/lib'
 import { ButtonPlaceContext, Group, placeIn, useDragWords } from '@piano/ui'
 import {
@@ -57,16 +56,7 @@ const lands = (active: unknown, over: unknown): boolean => {
   return from !== null && to !== null && arrangeLandsOn(from, to)
 }
 
-const scoped: CollisionDetection = (args) => {
-  const within = {
-    ...args,
-    droppableContainers: args.droppableContainers.filter((container) =>
-      lands(args.active.id, container.id),
-    ),
-  }
-  const under = pointerWithin(within)
-  return under.length > 0 ? under : closestCenter(within)
-}
+const landing = landingWhere(lands)
 
 export function ArrangeList({
   kind,
@@ -173,7 +163,7 @@ export function ArrangeList({
     <div ref={list} className="flex flex-col gap-4">
       <DndContext
         sensors={sensors}
-        collisionDetection={scoped}
+        collisionDetection={landing}
         measuring={MEASURING}
         accessibility={words}
         onDragStart={({ active }) => setInHand(String(active.id))}

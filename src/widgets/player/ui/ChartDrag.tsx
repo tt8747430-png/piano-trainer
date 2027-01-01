@@ -1,16 +1,15 @@
-import {
-  closestCenter,
-  DndContext,
-  DragOverlay,
-  pointerWithin,
-  type CollisionDetection,
-  type DragEndEvent,
-} from '@dnd-kit/core'
+import { DndContext, DragOverlay, type DragEndEvent } from '@dnd-kit/core'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDragWords } from '@piano/ui'
 import { ChordSymbol } from '@piano/ui/music'
-import { REDUCED_MOTION, useDragSensors, useLocale, useMediaQuery } from '@piano/ui/lib'
+import {
+  landingWhere,
+  REDUCED_MOTION,
+  useDragSensors,
+  useLocale,
+  useMediaQuery,
+} from '@piano/ui/lib'
 import { printedChord, type Chord } from '@piano/music'
 import {
   insertChord,
@@ -34,16 +33,7 @@ const lands = (active: unknown, over: unknown): boolean => {
   return from !== null && to !== null && landsOn(from, to)
 }
 
-const scopedCollision: CollisionDetection = (args) => {
-  const scoped = {
-    ...args,
-    droppableContainers: args.droppableContainers.filter((container) =>
-      lands(args.active.id, container.id),
-    ),
-  }
-  const under = pointerWithin(scoped)
-  return under.length > 0 ? under : closestCenter(scoped)
-}
+const landing = landingWhere(lands)
 
 export function ChartDrag({
   hand,
@@ -119,7 +109,7 @@ export function ChartDrag({
   return (
     <DndContext
       sensors={sensors}
-      collisionDetection={scopedCollision}
+      collisionDetection={landing}
       accessibility={words}
       onDragStart={({ active }) => {
         const dragged = readDragId(active.id)

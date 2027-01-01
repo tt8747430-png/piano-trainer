@@ -175,6 +175,7 @@ export {
   instrumentStaves,
   openingInstrument,
   playerStaves,
+  soleStaff,
   type CustomLayout,
   type DivisiChange,
   type Player,
@@ -213,7 +214,7 @@ export {
   withTab,
 } from './model/layout-tabs'
 export { PIECE_TEMPO } from '@piano/music'
-export { tempoUpTo, songTitle, TITLE_MAX } from './model/song-limits'
+export { keptTempo, tempoUpTo, songTitle, TITLE_MAX } from './model/song-limits'
 export {
   catalogSongSource,
   composeSongs,

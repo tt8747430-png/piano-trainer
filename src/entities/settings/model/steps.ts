@@ -1,4 +1,4 @@
-import { isRecord, unchangedSave } from '@/shared/lib'
+import { isRecord, omit, unchangedSave } from '@/shared/lib'
 
 type Saved = Record<string, unknown>
 
@@ -306,9 +306,6 @@ export const paletteNamesBecomeCommands = (saved: unknown): unknown =>
       }
     : saved
 
-const without = (group: Record<string, unknown>, gone: readonly string[]) =>
-  Object.fromEntries(Object.entries(group).filter(([key]) => !gone.includes(key)))
-
 export function pianoViewInOnePlace(saved: unknown): unknown {
   if (!isRecord(saved)) return saved
   const { scoreView, chords, keyboard } = saved
@@ -319,9 +316,9 @@ export function pianoViewInOnePlace(saved: unknown): unknown {
   return {
     ...saved,
     ...(isRecord(scoreView)
-      ? { scoreView: without(scoreView, ['hands', 'angle', 'handsOnKeys']) }
+      ? { scoreView: omit(scoreView, ['hands', 'angle', 'handsOnKeys']) }
       : {}),
-    ...(isRecord(chords) ? { chords: without(chords, ['angle', 'handsOnKeys']) } : {}),
+    ...(isRecord(chords) ? { chords: omit(chords, ['angle', 'handsOnKeys']) } : {}),
     keyboard: {
       ...(isRecord(keyboard) ? keyboard : {}),
       ...(typeof player.hands === 'boolean' ? { view: player.hands ? '3d' : '2d' } : {}),

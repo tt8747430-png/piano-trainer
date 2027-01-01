@@ -1,7 +1,7 @@
 import { playedKey } from './run-key'
 import { renameSong } from '@/entities/piece/@x/progress'
 import { renameHref, renameStepId } from '@/entities/views/@x/progress'
-import { isRecord, unchangedSave, countOf } from '@/shared/lib'
+import { isRecord, recordsOf, unchangedSave, countOf } from '@/shared/lib'
 
 const EXERCISE_TEMPO = /^[a-z][a-z0-9-]*(:[0-9]+)?$/
 const KEY_NAME = /^[A-G](#|b)?m?$/
@@ -105,7 +105,7 @@ const cleanTempoOf = (run: Record<string, unknown>): number =>
 
 export function fastestCleanFromHistory(saved: unknown): unknown {
   if (!isRecord(saved) || !isRecord(saved.trainers)) return saved
-  const history = Array.isArray(saved.history) ? saved.history.filter(isRecord) : []
+  const history = recordsOf(saved.history)
   return {
     ...saved,
     trainers: Object.fromEntries(

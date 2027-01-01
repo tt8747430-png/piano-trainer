@@ -12,7 +12,6 @@ import {
   EXTRA_SIDES,
   type BarRun,
   type ExtraStaff,
-  PIECE_TEMPO,
 } from '@piano/music'
 import { barTicksIn, chartOf, stavesOf } from './chart'
 import { ContentError } from './content-error'
@@ -27,7 +26,7 @@ import { savedNotation } from './piece-layout'
 import { savedPlayerGroups, savedPlayers } from './players'
 import { savedSongLayouts } from './song-layouts'
 import { savedHeader } from './score-header'
-import { isTempo, songTitle } from './song-limits'
+import { isTempo, keptTempo, songTitle } from './song-limits'
 import { flowMusicOf, flowTitle, isFlowId, MOST_FLOWS, musicOfFlows } from './flows'
 import {
   staffName,
@@ -47,10 +46,7 @@ const isClef = isOneOf(CLEFS)
 const isLyricsStaff = (value: unknown, staves: number): value is LyricsStaff =>
   value === 'rh' || (isCount(value) && value < staves)
 const tempoWithin = (value: number): number =>
-  Math.min(
-    PIECE_TEMPO.max,
-    Math.max(PIECE_TEMPO.min, Math.round(value * TICKS_PER_BEAT) / TICKS_PER_BEAT),
-  )
+  keptTempo(Math.round(value * TICKS_PER_BEAT) / TICKS_PER_BEAT)
 
 const isLines = (lines: unknown): lines is readonly string[] =>
   Array.isArray(lines) && lines.length > 0 && lines.every(isText)

@@ -12,6 +12,7 @@ import {
   type Numeral,
   type SpelledNote,
 } from '@piano/music'
+import { barsOfChart } from '@piano/music/arrangement'
 import { chartOf, chordsOf, patternsOfPiece } from './chart'
 import type { Piece } from './types'
 
@@ -80,7 +81,7 @@ export function factsOf(piece: Piece): PieceFacts {
   const found = known.get(piece)
   if (found) return found
   const chart = chartOf(piece)
-  const bars = chart.sections.flatMap((section) => section.systems.flat())
+  const bars = barsOfChart(chart)
   const facts: PieceFacts = {
     bars,
     chords: chordsOnce(chordsOf(chart)),

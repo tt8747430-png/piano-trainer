@@ -1,4 +1,4 @@
-import { isRecord } from '@/shared/lib'
+import { isRecord, recordsOf } from '@/shared/lib'
 import { checkedChanges, wholeChanges } from './music-changes'
 
 type Body = Record<string, unknown>
@@ -33,7 +33,7 @@ function songVersionsWithChanges(versions: unknown, song: Body | undefined): unk
 
 export function versionsShareMusic(saved: unknown): unknown {
   if (!isRecord(saved)) return saved
-  const songs = Array.isArray(saved.songs) ? saved.songs.filter(isRecord) : []
+  const songs = recordsOf(saved.songs)
   const songOf = (id: string): Body | undefined => songs.find((song) => song.id === id)
   const { versions, songVersions } = saved
   return {

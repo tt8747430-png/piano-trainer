@@ -1,4 +1,10 @@
-import type { Chart, ChartBar, PlacedNote, StaffNote } from '@piano/music/arrangement'
+import {
+  barsOfChart,
+  type Chart,
+  type ChartBar,
+  type PlacedNote,
+  type StaffNote,
+} from '@piano/music/arrangement'
 import { voiceOf, type NoteLyrics, type OtherVoice, type Syllable } from '@piano/music'
 import { ContentError } from './content-error'
 import type { ChartPiece } from './types'
@@ -129,13 +135,10 @@ export function sungLine<N extends Placed & { readonly lyrics?: NoteLyrics }>(
   })
 }
 
-const barsOf = (chart: Chart): ChartBar[] =>
-  chart.sections.flatMap((section) => section.systems.flat())
-
 type SungHand = 'rh' | 'lh'
 
 const handTune = (chart: Chart, hand: SungHand, voice?: OtherVoice): PlacedNote[][] =>
-  barsOf(chart).map((bar) => lineNotes(bar.hands?.[hand] ?? [], voice))
+  barsOfChart(chart).map((bar) => lineNotes(bar.hands?.[hand] ?? [], voice))
 
 export const handLength = (chart: Chart, hand: SungHand, voice?: OtherVoice): number =>
   handTune(chart, hand, voice).reduce((sum, bar) => sum + bar.length, 0)

@@ -13,14 +13,11 @@ import {
   type PlacedSpan,
   type Tick,
 } from '@piano/music'
-import type { Chart, ChartBar, PlacedNote } from './types'
+import { barsOfChart, type Chart, type ChartBar, type PlacedNote } from './types'
 
 interface KeptNote extends PlacedNote {
   readonly hand: Hand
 }
-
-const barsOf = (chart: Chart): readonly ChartBar[] =>
-  chart.sections.flatMap((section) => section.systems.flat())
 
 function startsOf(bars: readonly ChartBar[]): Tick[] {
   let at = 0
@@ -94,7 +91,7 @@ export function withBarsPlayed(
   chart: Chart,
   play: (bar: ChartBar, tune: readonly PlacedNote[], place: number) => ChartBar,
 ): Chart {
-  const written = barsOf(chart)
+  const written = barsOfChart(chart)
   const tune = topLine(written)
   const played = written.map((bar, place) => play(bar, tune[place] ?? [], place))
   const starts = startsOf(written)

@@ -2,7 +2,7 @@ import { Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Player } from '@/entities/piece'
-import { playerStaves } from '@/entities/piece'
+import { soleStaff } from '@/entities/piece'
 import {
   barNumber,
   chosenBars,
@@ -10,16 +10,11 @@ import {
   suggestedCues,
   useEditorState,
 } from '@/features/edit-score'
-import { isSingleStaff, type Cue, type SingleStaff } from '@piano/music/notation'
+import type { Cue } from '@piano/music/notation'
 import { Button, Group, Row, Stepper } from '@piano/ui'
 import { useLayoutEdit } from './layout-edit'
 
 const WAITS = { min: 5, max: 300, step: 5, usual: 30 } as const
-
-const ownStaff = (player: Player): SingleStaff | undefined => {
-  const [only, more] = playerStaves(player)
-  return only !== undefined && more === undefined && isSingleStaff(only) ? only : undefined
-}
 
 export function CueFields({ player }: { player: Player }) {
   const { t } = useTranslation('editor')
@@ -29,9 +24,9 @@ export function CueFields({ player }: { player: Player }) {
   const [fromRehearsal, setFromRehearsal] = useState(false)
   const first = useEditorState((state) => chosenBars(state).from)
   const last = useEditorState((state) => chosenBars(state).to)
-  const staff = ownStaff(player)
+  const staff = soleStaff(player)
   const others = everyPlayer.flatMap((each) => {
-    const from = each.id === player.id ? undefined : ownStaff(each)
+    const from = each.id === player.id ? undefined : soleStaff(each)
     return from ? [{ from, name: nameOf(each.id) }] : []
   })
   if (!staff || others.length === 0)

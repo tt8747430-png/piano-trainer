@@ -1,3 +1,5 @@
+import { editsContent } from '@/shared/lib/account'
+
 type LibraryRole = 'learner' | 'editor' | 'admin'
 
 export type LibraryAct =
@@ -39,8 +41,6 @@ const ANYONE_ON_FIXED: ReadonlySet<LibraryAct> = new Set([
 ])
 
 const EDITORS_ON_FIXED: ReadonlySet<LibraryAct> = new Set(['addSong', 'importSong', 'moveIn'])
-
-const editsContent = (actor: LibraryActor) => actor?.role === 'editor' || actor?.role === 'admin'
 
 export function can(actor: LibraryActor, act: LibraryAct, target: LibraryTarget): boolean {
   if ('curriculum' in target) return editsContent(actor)

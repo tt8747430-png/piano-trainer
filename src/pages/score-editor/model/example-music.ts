@@ -21,7 +21,7 @@ import {
   type SpelledNote,
   type Tick,
 } from '@piano/music'
-import type { ChartBar, PlacedNote } from '@piano/music/arrangement'
+import { barsOfChart, type ChartBar, type PlacedNote } from '@piano/music/arrangement'
 import { NOTE_LINE_METERS, noteLine, type NoteLineMeter } from '@/shared/lib/schedule'
 import { isOneOf } from '@piano/ui/lib'
 
@@ -209,7 +209,7 @@ export function exampleBlock(music: PieceMusic, block: NotesBlock): KeptExample 
   const read = readMusic(music)
   const { chart, staves } = read
   const { meter } = chart
-  const bars = chart.sections.flatMap((section) => section.systems.flat())
+  const bars = barsOfChart(chart)
   if (!isLineMeter(meter) || bars.some((bar) => bar.keyChange || bar.meterChange))
     return nothingKept('timeSignature')
   const [staff] = staves

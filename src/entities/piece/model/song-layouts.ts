@@ -33,6 +33,7 @@ import { castStaves, choirVoiceOf, groupsOf, playersOf, type Cast } from './play
 import {
   ownStavesOf,
   playerStaves,
+  soleStaff,
   type CustomLayout,
   type Instrument,
   type Player,
@@ -145,11 +146,6 @@ export function savedSongLayouts(saved: unknown): SongLayouts | undefined {
     ...(custom.length > 0 ? { custom } : {}),
   }
   return Object.keys(layouts).length > 0 ? layouts : undefined
-}
-
-const soleStaff = (player: Player): StaffId | undefined => {
-  const [only, more] = playerStaves(player)
-  return only !== undefined && more === undefined && isSingleStaff(only) ? only : undefined
 }
 
 const isWoman = (player: Player) => {

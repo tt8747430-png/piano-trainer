@@ -1,6 +1,6 @@
 import { renamePattern } from '@/entities/pattern/@x/course'
 import { renameSong } from '@/entities/piece/@x/course'
-import { isRecord, withoutFields } from '@/shared/lib'
+import { isRecord, renamedEach, savedInBoth, withoutFields } from '@/shared/lib'
 import { renameCourse, renameLesson } from './ids'
 
 type Rename = (id: string) => string
@@ -13,11 +13,6 @@ const renamedField = (
   const value = record[field]
   return typeof value === 'string' ? { ...record, [field]: rename(value) } : record
 }
-
-const renamedList = (list: unknown, rename: Rename): unknown =>
-  Array.isArray(list)
-    ? list.map((each: unknown) => (typeof each === 'string' ? rename(each) : each))
-    : list
 
 function renamedTarget(target: unknown): unknown {
   if (!isRecord(target)) return target
@@ -46,7 +41,7 @@ function renamedLesson(lesson: unknown): unknown {
   return {
     ...renamedField(lesson, 'id', renameLesson),
     ...(Array.isArray(sections) ? { sections: sections.map(renamedSection) } : {}),
-    ...(after === undefined ? {} : { after: renamedList(after, renameLesson) }),
+    ...(after === undefined ? {} : { after: renamedEach(after, renameLesson) }),
   }
 }
 
@@ -56,7 +51,7 @@ const renamedCourse = (course: unknown): unknown =>
         ...renamedField(course, 'id', renameCourse),
         ...(course['lessons'] === undefined
           ? {}
-          : { lessons: renamedList(course['lessons'], renameLesson) }),
+          : { lessons: renamedEach(course['lessons'], renameLesson) }),
       }
     : course
 
@@ -70,9 +65,6 @@ function personalIdsPerKind(saved: unknown): unknown {
   }
 }
 
-const bothLanguages = (value: unknown) =>
-  typeof value === 'string' ? { en: value, ru: value } : value
-
 export const PERSONAL_STEPS = {
   1: (saved: unknown): unknown => {
     if (!isRecord(saved) || !Array.isArray(saved['courses'])) return saved
@@ -82,8 +74,8 @@ export const PERSONAL_STEPS = {
         isRecord(course)
           ? {
               ...course,
-              title: bothLanguages(course['title']),
-              line: bothLanguages(course['line'] ?? ''),
+              title: savedInBoth(course['title']),
+              line: savedInBoth(course['line'] ?? ''),
             }
           : course,
       ),

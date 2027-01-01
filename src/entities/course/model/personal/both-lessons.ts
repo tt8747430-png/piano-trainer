@@ -1,11 +1,8 @@
-import { freshNumber, isRecord, sameValue } from '@/shared/lib'
+import { freshNumber, isRecord, recordsOf, sameValue } from '@/shared/lib'
 import type { MergedSides } from '@/shared/lib/sync'
 import { markedName, MOST_PERSONAL_ITEMS, personalLessonId } from './ids'
 
 type Saved = Readonly<Record<string, unknown>>
-
-const listOf = (value: unknown): readonly Saved[] =>
-  Array.isArray(value) ? value.filter(isRecord) : []
 
 const textOf = ({ title: _title, ...text }: Saved): Saved => text
 
@@ -20,9 +17,9 @@ function titled(title: unknown, mark: string): unknown {
 }
 
 export function bothLessonsKept(sides: MergedSides, mark: string): { data: Saved; kept: number } {
-  const lessons = listOf(sides.merged.lessons)
+  const lessons = recordsOf(sides.merged.lessons)
   const [mine, theirs, base] = [sides.mine, sides.theirs, sides.base].map(
-    (side) => new Map(listOf(side.lessons).map((lesson) => [lesson.id, lesson])),
+    (side) => new Map(recordsOf(side.lessons).map((lesson) => [lesson.id, lesson])),
   )
   let kept = 0
   const together = lessons.flatMap((lesson) => {

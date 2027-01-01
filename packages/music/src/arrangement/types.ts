@@ -71,6 +71,9 @@ export interface Chart extends MusicOpening {
   readonly rests?: readonly PlacedRest[]
 }
 
+export const barsOfChart = (chart: Pick<Chart, 'sections'>): readonly ChartBar[] =>
+  chart.sections.flatMap((section) => section.systems.flat())
+
 export type StaffNote = Omit<PlacedNote, 'cross'>
 export interface StaffMusic {
   readonly clef: Clef

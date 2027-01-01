@@ -58,25 +58,26 @@ import {
   tokenNotes,
   type ChordContext,
 } from './chord-context'
-import type {
-  BeatGroup,
-  Chart,
-  ChartBar,
-  ChartChord,
-  EventFigure,
-  EventPattern,
-  Figure,
-  FigureEvent,
-  TuneFigure,
-  TunePattern,
-  Pattern,
-  Performance,
-  PerformanceBar,
-  PerformanceNote,
-  PerformedChord,
-  StaffMusic,
-  StaffNote,
-  WrittenHands,
+import {
+  barsOfChart,
+  type BeatGroup,
+  type Chart,
+  type ChartBar,
+  type ChartChord,
+  type EventFigure,
+  type EventPattern,
+  type Figure,
+  type FigureEvent,
+  type TuneFigure,
+  type TunePattern,
+  type Pattern,
+  type Performance,
+  type PerformanceBar,
+  type PerformanceNote,
+  type PerformedChord,
+  type StaffMusic,
+  type StaffNote,
+  type WrittenHands,
 } from './types'
 
 export interface ArrangeOptions {
@@ -305,7 +306,7 @@ function layOut(chart: Chart, unfold = false, again = false): Layout {
   const hands: (WrittenHands | undefined)[] = []
   const ossia: (WrittenHands | undefined)[] = []
   const systemEnds = new Set<number>()
-  const written = chart.sections.flatMap((section) => section.systems.flat())
+  const written = barsOfChart(chart)
   const forces = inForce(chart)
   const counted = written.map((bar, index) => ({ ...bar, meter: forces[index]?.meter }))
   const forced: BarForce[] = []

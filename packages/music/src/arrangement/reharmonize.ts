@@ -1,6 +1,6 @@
 import { chordSymbol } from '@piano/music'
 import { withBarsPlayed } from './top-line'
-import type { Chart, ChartBar, PlacedNote } from './types'
+import { barsOfChart, type Chart, type ChartBar, type PlacedNote } from './types'
 
 const sameChords = (a: ChartBar, b: ChartBar): boolean =>
   a.chords.length === b.chords.length &&
@@ -46,7 +46,7 @@ function reharmonizedBar(
 }
 
 export function reharmonize(written: Chart, changed: Chart): Chart {
-  const twins = changed.sections.flatMap((section) => section.systems.flat())
+  const twins = barsOfChart(changed)
   return withBarsPlayed(written, (bar, tune, place) => {
     const twin = twins[place]
     return twin ? reharmonizedBar(bar, twin, tune) : bar

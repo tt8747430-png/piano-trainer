@@ -1,10 +1,10 @@
 import {
   keyText,
-  PIECE_TEMPO,
   tempoUpTo,
   withEveryStaff,
   type Draft,
   type DraftSection,
+  keptTempo,
 } from '@/entities/piece'
 import { transposeNotes, type PlacedNote } from '@piano/music/arrangement'
 import {
@@ -104,9 +104,6 @@ export function transpose(
     sections: keepingFrom(moved.sections, draft.sections, applies),
   }
 }
-
-export const keptTempo = (tempo: number): number =>
-  Math.min(PIECE_TEMPO.max, Math.max(PIECE_TEMPO.min, tempo))
 
 export function withTempo(draft: Draft, tempo: number, tempoTo: number | undefined): Draft {
   const { tempoTo: _was, ...rest } = draft
