@@ -113,6 +113,7 @@ export function useArrangerFollow(
       offStatus()
       offTransport()
       arranger.disconnect()
+      setStatus(null)
       setSection(null)
     }
   }, [on, arranger, audio, send, halt, report])

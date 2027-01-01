@@ -18,7 +18,6 @@ export type ArrangerStatus =
 export interface ArrangerPort {
   connect(): Promise<ArrangerStatus>
   disconnect(): void
-  current(): ArrangerStatus | null
   onStatus(listener: (status: ArrangerStatus) => void): () => void
   onTransport(listener: (event: ArrangerEvent) => void): () => void
   send(bytes: readonly number[], at?: number): void
@@ -51,14 +50,9 @@ export function createWebArranger(
 ): ArrangerPort {
   const statuses = createListeners<ArrangerStatus>()
   const transport = createListeners<ArrangerEvent>()
-  let current: ArrangerStatus | null = null
   let access: MIDIAccess | null = null
   let disconnects = 0
   let linked: { input: MIDIInput; output: MIDIOutput | null } | null = null
-  const report = (status: ArrangerStatus) => {
-    current = status
-    statuses.emit(status)
-  }
   const hear = (event: MIDIMessageEvent) => {
     const data = event.data
     if (!data) return
@@ -88,7 +82,7 @@ export function createWebArranger(
   const hookUp = (granted: MIDIAccess): ArrangerStatus => {
     access = granted
     try {
-      granted.onstatechange = () => report(link())
+      granted.onstatechange = () => statuses.emit(link())
       return link()
     } catch (error) {
       return { state: 'failed', error }
@@ -100,7 +94,7 @@ export function createWebArranger(
       const asked: MidiAccess = access ? { ok: true, access } : await requestAccess()
       if (before !== disconnects) return { state: 'no-device' }
       const status = asked.ok ? hookUp(asked.access) : refusedStatus(asked)
-      report(status)
+      statuses.emit(status)
       return status
     },
     disconnect() {
@@ -108,9 +102,7 @@ export function createWebArranger(
       linked?.input.removeEventListener('midimessage', hear)
       linked = null
       if (access) access.onstatechange = null
-      current = null
     },
-    current: () => current,
     onStatus: statuses.add,
     onTransport: transport.add,
     send(bytes, at) {

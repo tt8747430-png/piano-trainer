@@ -799,9 +799,7 @@ export function createWebAudioOutput({
     play(sounds, at, gain, pan) {
       const audio = openContext()
       if (!audio) return NOTHING_PLAYED
-      if (heldBack(audio)) {
-        if (!activated()) return NOTHING_PLAYED
-      }
+      if (heldBack(audio) && !activated()) return NOTHING_PLAYED
       playbackSession()
       if (heldBack(audio)) void audio.resume().catch(none)
       const start = at ?? audio.currentTime + PLAY_DELAY

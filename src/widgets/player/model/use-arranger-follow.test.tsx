@@ -10,7 +10,6 @@ const services = vi.hoisted(() => {
     arranger: {
       connect: () => Promise.resolve({ state: 'connected', device: 'Genos' }),
       disconnect: () => undefined,
-      current: () => null,
       onStatus: () => () => undefined,
       onTransport: () => () => undefined,
       send: (bytes: readonly number[]) => sent.push([...bytes]),
