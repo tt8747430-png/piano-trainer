@@ -1,9 +1,10 @@
-import { Copy, Highlighter, Link2, Mic, Printer, Upload } from 'lucide-react'
+import { Copy, Highlighter, Link2, Mic, Printer, SkipForward, Upload } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useStaffNames } from '@/entities/piece'
 import { useExportItems, type useSongExport } from '@/features/files'
 import type { SongAct, SongMenuPlace } from '@/widgets/player'
 import type { PrintedSong } from './printed-song'
+import type { NextSong } from './use-next-song'
 import { usePlayerFiles } from './use-player-files'
 
 export interface SongActions {
@@ -18,7 +19,14 @@ export interface SongActions {
 export function useSongMenu(
   { title, performance, staves, piano }: PrintedSong,
   tempo: number,
-  { files, recordings, share, duplicate, annotate }: SongActions,
+  {
+    files,
+    recordings,
+    share,
+    duplicate,
+    annotate,
+    nextSong,
+  }: SongActions & { readonly nextSong: NextSong | null },
   onPrint: () => void,
 ): { readonly bar: readonly SongAct[]; readonly phone: readonly SongMenuPlace[] } {
   const { t } = useTranslation(['player', 'songs', 'piece'])
@@ -43,8 +51,19 @@ export function useSongMenu(
     label: t('annotate.label'),
     onSelect: annotate,
   }
+  const next = nextSong
+    ? [
+        {
+          key: 'next-song',
+          icon: SkipForward,
+          label: t('nextSong.label'),
+          onSelect: nextSong.open,
+        },
+      ]
+    : []
   return {
     bar: [
+      ...next.map((each) => ({ ...each, group: 'song' })),
       { ...recorded, group: 'song' },
       ...(duplicate
         ? [
@@ -78,6 +97,10 @@ export function useSongMenu(
       { key: 'print', icon: Printer, group: 'file', label: t('print'), onSelect: onPrint },
       { ...marking, group: 'practice' },
     ],
-    phone: [{ ...recorded, opens: true }, marking],
+    phone: [
+      ...next.map((each) => ({ ...each, value: nextSong?.title })),
+      { ...recorded, opens: true },
+      marking,
+    ],
   }
 }

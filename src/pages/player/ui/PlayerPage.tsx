@@ -62,12 +62,14 @@ import { useOpenedVersion } from '../model/use-opened-version'
 import { useSongActions } from '../model/use-song-actions'
 import type { PlayerStaves } from '@/features/playback'
 import { useMyPart } from '../model/use-my-part'
+import { useNextSong } from '../model/use-next-song'
 import { usePlayer } from '../model/use-player'
 import { usePlayerRecording } from '../model/use-player-recording'
 import { useRecordedPlayer } from '../model/use-recorded-player'
 import { PlayerLayout } from './PlayerLayout'
 import { ClefChoice } from './ClefChoice'
 import { recordedMovement } from '@/entities/recording'
+import { NextSongButton } from './NextSongButton'
 import { OtherMovements } from './OtherMovements'
 import { AnnotateBar } from './AnnotateBar'
 import { useSongHistory } from '@/widgets/score-view'
@@ -156,6 +158,8 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
     recording: record.on,
   })
   const { several } = movements
+  const nextSong = useNextSong(piece.id)
+  const onLastMovement = !several || flowCasts(several).at(-1)?.id === movements.shown
   const version = useOpenedVersion(piece, search, setSearch, choice)
   const movedTo = useShallowStable({ transpose: search.transpose, tonic: search.tonic })
   const patterns = usePatternsRepository()
@@ -337,18 +341,26 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
           ) : null
         }
         after={
-          several
+          several || nextSong
             ? (view, layout) => (
-                <OtherMovements
-                  piece={several}
-                  choiceOf={inThisKey}
-                  view={view}
-                  layout={layout}
-                  onOpen={movements.open}
-                />
+                <div className="flex flex-col items-center gap-8">
+                  {several ? (
+                    <OtherMovements
+                      piece={several}
+                      choiceOf={inThisKey}
+                      view={view}
+                      layout={layout}
+                      onOpen={movements.open}
+                    />
+                  ) : null}
+                  {nextSong && (onLastMovement || view.layout === 'page') ? (
+                    <NextSongButton song={nextSong} />
+                  ) : null}
+                </div>
               )
             : undefined
         }
+        nextSong={nextSong}
         bestBefore={bestBefore}
         onClose={close}
       />

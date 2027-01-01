@@ -44,7 +44,7 @@ import {
 import { ScoreViewSettings } from '@/widgets/player-setup'
 import type { SheetViewChoice, SongHistory } from '@/widgets/score-view'
 import { beatIsDotted, opensOnPickup, printedBarNumber } from '@piano/music'
-import { Rail, RailPanel, ViewIcon } from '@piano/ui'
+import { Group, Rail, RailPanel, Row, ViewIcon } from '@piano/ui'
 import { cn, LAPTOP, useCapWords, useMediaQuery, useShortcuts } from '@piano/ui/lib'
 import { CountInBeat, RunSummary, useSongRun } from '@piano/ui/music'
 import type { PlayerPanel } from '../model/player-search'
@@ -53,6 +53,7 @@ import type { PrintedSong } from '../model/printed-song'
 import { hiddenBars } from '../model/from-memory'
 import { usePaceChoices, type MemoryChoice } from '../model/use-pace-choices'
 import { usePlayerPedals } from '../model/use-player-pedals'
+import type { NextSong } from '../model/use-next-song'
 import { usePlayedRun } from '../model/use-played-run'
 import { useSongPlaces } from '../model/use-song-places'
 import { useShownMusic } from '../model/use-shown-music'
@@ -86,6 +87,7 @@ export function PlayerLayout({
   marked,
   annotating,
   after,
+  nextSong,
   bestBefore,
   onClose,
 }: {
@@ -110,6 +112,7 @@ export function PlayerLayout({
   marked: MarkedScore
   annotating: ReactNode
   after: ((view: SheetViewChoice, layout: LayoutRef) => ReactNode) | undefined
+  nextSong: NextSong | null
   bestBefore: number | null
   onClose: () => void
 }) {
@@ -137,7 +140,7 @@ export function PlayerLayout({
   const [printing, setPrinting] = useState(false)
   const print = () => setPrinting(true)
   useShortcuts(t('rail.view'), [{ label: t('print'), combo: PLAYER_KEYS.print, run: print }])
-  const menu = useSongMenu(song, player.tempo, actions, print)
+  const menu = useSongMenu(song, player.tempo, { ...actions, nextSong }, print)
   const acts = useFoundActs(menu.bar, history)
   const paceChoices = usePaceChoices(player, view, {
     myPart,
@@ -260,7 +263,23 @@ export function PlayerLayout({
               player.listenAt(player.tempo)
             },
             done: played.dismiss,
-            foot: <StreakLink />,
+            foot: (
+              <>
+                {nextSong ? (
+                  <div className="my-4 w-full">
+                    <Group>
+                      <Row
+                        title={t('nextSong.inPlaylist', { playlist: nextSong.playlist })}
+                        detail={nextSong.title}
+                        opens
+                        onClick={nextSong.open}
+                      />
+                    </Group>
+                  </div>
+                ) : null}
+                <StreakLink />
+              </>
+            ),
           })}
           line={t('run.handsAndMode', {
             hands: t(`common:hands.${view.hands}`),

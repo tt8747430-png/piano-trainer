@@ -148,6 +148,11 @@
     }
   },
   "tools": "Tools",
+  "nextSong": {
+    "label": "Next song",
+    "named": "Next song: {{title}}",
+    "inPlaylist": "Next in {{playlist}}"
+  },
   "movement": {
     "untitled": "Movement {{n}}",
     "open": "Go to {{name}}",

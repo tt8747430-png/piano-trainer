@@ -160,6 +160,11 @@
     }
   },
   "tools": "Инструменты",
+  "nextSong": {
+    "label": "Следующая песня",
+    "named": "Следующая песня: {{title}}",
+    "inPlaylist": "Дальше в плейлисте «{{playlist}}»"
+  },
   "movement": {
     "untitled": "Часть {{n}}",
     "open": "Перейти: {{name}}",
