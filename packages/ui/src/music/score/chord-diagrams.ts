@@ -1,5 +1,5 @@
 import { diagramKeys, printedSymbol, readChordSymbol, type Midi } from '@piano/music'
-import type { Score } from '@piano/music/notation'
+import { writtenChordMark, type Score } from '@piano/music/notation'
 import { chordLabelWidth } from '../../lib/chord-label'
 import { HEIGHT, keyDiagramSize } from '../key-diagram-size'
 
@@ -64,12 +64,14 @@ export function diagramsAbove<Placed extends { readonly symbol: string; readonly
 
 export function chordsUsed(scores: readonly Score[], answersHidden: boolean): string[] {
   const used = scores.flatMap((score) =>
-    score.measures.flatMap(({ chords }) =>
-      chords.filter(
-        ({ look }) =>
-          look !== 'hidden' &&
-          !(look === 'answer' && (answersHidden || score.answersHidden === true)),
-      ),
+    score.measures.flatMap((measure) =>
+      measure.chords
+        .filter(
+          ({ look }) =>
+            look !== 'hidden' &&
+            !(look === 'answer' && (answersHidden || score.answersHidden === true)),
+        )
+        .map((mark) => writtenChordMark(score, measure, mark)),
     ),
   )
   return [...new Set(used.map(({ symbol }) => symbol))]

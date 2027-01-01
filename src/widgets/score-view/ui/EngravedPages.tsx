@@ -14,7 +14,7 @@ import { labelRow, labelScale, scoreHeight } from '@piano/ui/score'
 import { scoreSystems } from '../model/score-systems'
 import { SheetLabels } from './SheetLabels'
 import type { SheetViewChoice } from './PlayableScore'
-import { aroundChords, pageScale } from '../model/sheet-measures'
+import { aroundChords, pageScale, printsChords } from '../model/sheet-measures'
 import { useSystemRoom } from '../model/use-system-room'
 import { ScoreHead } from './ScoreHead'
 import type { PageFoot } from '../model/deal-pages'
@@ -72,7 +72,7 @@ export function EngravedPages({
     undefined,
     laidOut,
   )
-  const chordSymbols = view.chordSymbols && score.plain !== true
+  const chordSymbols = view.chordSymbols && printsChords(score, laidOut)
   const page = pageFormat(format)
   const line = pageRoom(page).width
   const scale = pageScale(format)

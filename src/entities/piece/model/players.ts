@@ -162,11 +162,11 @@ function derivedPlayers(cast: Cast, free: readonly StaffId[]): Player[] {
       id: PIANO_PLAYER,
       kind: 'solo',
       instruments: [{ instrument: 'piano', staves: PIANO_STAVES }],
-      chords: true,
     })
-  const chordsShown = players.some((player) => player.chords)
-  const [first] = players
-  return !chordsShown && first ? [{ ...first, chords: true }, ...players.slice(1)] : players
+  const top = cast.players?.length ? undefined : players[0]
+  return players.map((player) =>
+    player === top || player.id === PIANO_PLAYER ? { ...player, chords: true } : player,
+  )
 }
 
 export function castStaves(cast: Cast): readonly StaffId[] {

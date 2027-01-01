@@ -13,6 +13,7 @@ import {
   type PlayheadAt,
   type SheetMusic,
 } from '../model/played-sheet'
+import { printsChords } from '../model/sheet-measures'
 import { verdictHeads } from '../model/verdict-heads'
 import { NoteVerdicts } from './NoteVerdicts'
 import { PedalMarks } from './PedalMarks'
@@ -123,7 +124,7 @@ export function PlayableScore({
     () => (verdicts ? verdictHeads(noteIds(score), verdicts) : undefined),
     [score, verdicts],
   )
-  const chordSymbols = view.chordSymbols && score.plain !== true
+  const chordSymbols = view.chordSymbols && printsChords(score, sheet.laidOut)
   const { fingers = false, names = false, positions = false } = view
   const given = useMemo(
     (): PlayedSheet => ({

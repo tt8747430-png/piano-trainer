@@ -2,6 +2,7 @@ import { fullLayout, staffGapOf, staffScale, type LayoutFormat } from '@/entitie
 import {
   measureWidths,
   systemLead,
+  type NotationLayout,
   type Score,
   type StaffId,
   type StaffLabels,
@@ -72,6 +73,9 @@ export function systemRoom(
     widths: measureWidths({ ...score, staves }, scale, chordSymbols, labels, spreads, leastChord),
   }
 }
+
+export const printsChords = (score: Score, laidOut: NotationLayout | undefined): boolean =>
+  score.plain !== true && laidOut?.chords !== false
 
 export function listsChords(layout: LayoutFormat | undefined, chordSymbols: boolean): boolean {
   const { chordDiagrams } = fullLayout(layout)

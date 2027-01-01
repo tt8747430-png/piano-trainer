@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest'
-import { chordList, diagramsAbove } from './chord-diagrams'
+import { C_MAJOR } from '@piano/music'
+import { notate } from '@piano/music/notation'
+import { chordList, chordsUsed, diagramsAbove } from './chord-diagrams'
 
 it.each([
   ['far apart', [0, 200, 400]],
@@ -14,6 +16,21 @@ it.each([
   drawn.forEach(({ left, width }, at) => {
     expect(left + width).toBeLessThanOrEqual((drawn[at + 1]?.left ?? 500) + 0.001)
   })
+})
+
+it('lists the chords as a transposing part reads them', () => {
+  const score = notate(
+    {
+      key: C_MAJOR,
+      meter: '4/4',
+      bars: [{ startTick: 0, beats: 4 }],
+      chords: [{ startTick: 0, symbol: 'G7' }],
+      notes: [],
+      staves: [{ clef: 'treble', transposition: 2 }],
+    },
+    { staves: ['staff0'] },
+  )
+  expect(chordsUsed([score], false)).toEqual(['A7'])
 })
 
 it('leaves out a symbol that names no chord', () => {

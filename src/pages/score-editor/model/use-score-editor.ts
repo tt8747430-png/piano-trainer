@@ -61,7 +61,7 @@ export function useScoreEditor(
   const locale = useLocale()
   const editorKeys = useEditorKeys()
   const settings = useSettingsStoreApi()
-  const { chordSymbols, lyrics } = useSettings(selectScoreView)
+  const { chordSymbols: chordsInView, lyrics } = useSettings(selectScoreView)
   const { layout } = useSheetLayout('beside-notes')
   const fingers = useSettings((state) => selectPractice(state).fingerNumbers)
   const together = useSettings((state) => CHORD_WINDOW_MS[selectMidi(state).chordWindow])
@@ -82,7 +82,9 @@ export function useScoreEditor(
   const hidden = useMemo(() => [...hiddenStaves(staves), ...outside], [staves, outside])
   const words = useLayoutWords()
   const transposing = printsWritten(draftNow, tab)
-  const cues = useSameWhileEqual(notationLayoutOf(layoutOf(draftNow, tab), words).cues ?? NO_CUES)
+  const laidOut = layoutOf(draftNow, tab)
+  const chordSymbols = chordsInView && laidOut.chords
+  const cues = useSameWhileEqual(notationLayoutOf(laidOut, words).cues ?? NO_CUES)
   useLayerInSight(store, chordSymbols, hidden)
   const close = useCloseTo(target)
   const title =

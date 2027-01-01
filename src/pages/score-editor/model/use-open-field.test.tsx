@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { renderHook } from 'vitest-browser-react'
-import { readDraft } from '@/entities/piece'
+import { changedPlayer, layoutOf, partRef, readDraft } from '@/entities/piece'
 import { createSettingsStore } from '@/entities/settings'
 import { createEditorStore, type SheetField } from '@/features/edit-score'
 import { setPracticeToggle, setScoreView } from '@/features/preferences'
@@ -44,6 +44,22 @@ it.each(HIDDEN)('shows what the view hides when its field opens: $kind', async (
     lyrics: scoreView.lyrics,
     fingering: practice.fingerNumbers,
   }).toEqual({ chord: false, lyrics: false, fingering: false, [field.kind]: true })
+})
+
+it('shows the chord symbols of a part that leaves them out when one is typed there', async () => {
+  const store = written()
+  const { draft } = store.getState()
+  const [piano] = layoutOf(draft, 'score').players
+  if (!piano) throw new Error('No player')
+  const layoutRef = partRef(piano.id)
+  store.dispatch({ type: 'cast', cast: changedPlayer(draft, piano.id, { chords: false }) })
+  store.dispatch({ type: 'openLayout', layoutRef })
+  expect(layoutOf(store.getState().draft, layoutRef).chords).toBe(false)
+  const { result, act } = await renderHook(() => useOpenField(store, createSettingsStore()))
+  await act(() => {
+    result.current.openField({ kind: 'chord' })
+  })
+  expect(layoutOf(store.getState().draft, layoutRef).chords).toBe(true)
 })
 
 it('goes back to the note place that chord symbols were opened from', async () => {

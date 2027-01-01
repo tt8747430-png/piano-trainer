@@ -8,6 +8,7 @@ import { usePieceInversions } from '@/features/preferences'
 import { chordSummary } from '@/features/playback'
 import type { PerformedChord, Performance } from '@piano/music/arrangement'
 import type { NotationLayout } from '@piano/music/notation'
+import { printedChords } from '../model/printed-chords'
 import { ChordChart } from './ChordChart'
 import { PrintedDiagrams } from './PrintedDiagrams'
 import { PrintedLyrics } from './PrintedLyrics'
@@ -50,14 +51,22 @@ export function SongPrint({
   const { t } = useTranslation('music')
   const keyName = useKeyName()
   const chosen = usePieceInversions()?.chosen
-  const movements = view === 'sheet' ? sheet?.movements?.list : undefined
+  const engraved = view === 'sheet' && sheet !== undefined
+  const movements = engraved ? sheet.movements?.list : undefined
+  const laidOut = sheet?.laidOut
+  const hidden = sheet?.view.hidden
   const chords = useMemo(() => {
     const played = movements?.map((each) => each.performance) ?? [performance]
-    const used = played.flatMap((each) => chordSummary(each, chosen))
+    const used = played.flatMap((each) =>
+      chordSummary(
+        engraved ? { ...each, chords: printedChords(each, laidOut, hidden) } : each,
+        chosen,
+      ),
+    )
     return [
       ...new Map(used.toReversed().map((chord) => [chord.symbol, chord])).values(),
     ].toReversed()
-  }, [movements, performance, chosen])
+  }, [engraved, movements, performance, laidOut, hidden, chosen])
   const charted = useMemo(
     () =>
       chartName

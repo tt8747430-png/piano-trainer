@@ -49,6 +49,17 @@ describe('players', () => {
     ])
   })
 
+  it('shows chord symbols over the top player and the piano, not over the ones between', () => {
+    const song = { staves: named('Flute', 'Violin') }
+    expect(playersOf(song).map((player) => player.chords ?? false)).toEqual([true, false, true])
+  })
+
+  it('gives a staff added to saved players no chord symbols', () => {
+    const players = playersOf(choir)
+    const added = { staves: [...choir.staves, { name: 'Flute' }], leadSheet: true, players }
+    expect(playersOf(added).at(-1)).not.toHaveProperty('chords')
+  })
+
   it('makes each choir voice a section player, grouped as a choir', () => {
     expect(playersOf(choir).every((player) => player.kind === 'section')).toBe(true)
     expect(groupsOf(choir)).toEqual([
@@ -197,7 +208,7 @@ describe('layouts', () => {
       staves: ['staff0'],
       full: { pitch: 'written', multiRests: true, staffSize: 7.4 },
       condensed: [],
-      chords: false,
+      chords: true,
     })
     const score = layoutOf({ staves: named('Clarinet') })
     expect(score.full).toMatchObject({ pitch: 'concert', multiRests: false, staffSize: 7 })
