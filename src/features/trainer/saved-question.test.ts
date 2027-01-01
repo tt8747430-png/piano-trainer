@@ -48,6 +48,7 @@ function seeded(seed: number): () => number {
 
 const CUSTOM_VIEWS: readonly Partial<TrainerView>[] = [
   { chords: 'maj7,dim,sus4', roots: 'Gb,F#,Bb', inversions: true, arpeggio: true },
+  { chords: 'n9,five,add9,n13', roots: 'C', inversions: true },
   { intervals: 'm2,A4,M13', ways: 'up,down,together', roots: 'Eb,C#' },
   { kinds: 'major,harmonic,dorian', descending: true },
 ]

@@ -47,6 +47,18 @@ describe('a list of ids changed on two devices', () => {
     })
   })
 
+  it('keeps an item without an id beside items that have one', () => {
+    const playlist = { kind: 'playlist', playlist: { id: 'folder-1' } }
+    const song = (id: string) => ({ kind: 'song', id })
+    expect(merged([playlist, song('a')], [song('a'), song('b')], [song('a')])).toEqual([
+      playlist,
+      song('a'),
+      song('b'),
+    ])
+    expect(merged([playlist], [song('b')], [])).toEqual([playlist, song('b')])
+    expect(merged([song('b')], [playlist, song('c')], [playlist])).toEqual([song('b'), song('c')])
+  })
+
   it('does the same for lists kept by kind', () => {
     expect(merged({ x: ['a'], y: ['n'] }, { x: ['b'] }, { x: [] })).toEqual({
       x: ['a', 'b'],

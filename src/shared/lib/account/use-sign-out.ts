@@ -6,12 +6,12 @@ export function useSignOut(): () => Promise<void> {
   const { t } = useTranslation('settings')
   const { auth } = useAccount()
   return async () => {
-    const yes = await confirm({
+    await confirm({
       title: t('accountPage.signOutTitle'),
       body: t('accountPage.signOutInfo'),
       action: t('accountPage.signOut'),
       destructive: false,
+      act: async () => ((await auth.signOut()).ok ? null : t('accountPage.signOutFailed')),
     })
-    if (yes) void auth.signOut()
   }
 }

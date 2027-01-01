@@ -1,8 +1,7 @@
 import { expect, it, vi } from 'vitest'
-import { createPiecesStore } from '@/entities/piece'
+import { createPiecesStore, removeSong } from '@/entities/piece'
 import { createMemoryStorage } from '@/shared/lib'
 import {
-  deleteTrack,
   editTrack,
   holdTrack,
   markOpened,
@@ -45,7 +44,7 @@ it('puts a deleted sheet back among the recent ones, at the place it had', () =>
   markOpened(store, id)
   markOpened(store, 'song-2')
   const before = store.getState()
-  const undo = deleteTrack(store, id)
+  const undo = removeSong(store, id)
   expect(store.getState().chordTracks.recent).not.toContain(id)
   undo?.()
   expect(store.getState().chordTracks).toEqual(before.chordTracks)

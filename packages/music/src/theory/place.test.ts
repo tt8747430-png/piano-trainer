@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { note, writtenName } from './note'
-import { placeMinorKeyChords, placeScaleChords } from './place'
+import { spellChord } from './chord'
+import { placeChord, placeMinorKeyChords, placeScaleChords } from './place'
 import { keyNamed } from './testing'
 
 const line = (placed: readonly { readonly numeral: string; readonly symbol: string }[]) =>
@@ -35,5 +36,17 @@ describe('the chords of a scale at an inversion', () => {
     const [first] = placeScaleChords(note('C'), 'major', notes, inversion)
     expect(first && line([first])).toBe(name)
     expect(first?.tones.map((each) => writtenName(each.midi, each.tone.note)).join(' ')).toBe(keys)
+  })
+})
+
+describe('a chord in one hand', () => {
+  it.each([
+    ['add9', 2, 'G4 C5 D5 E5'],
+    ['add9', 3, 'D4 E4 G4 C5'],
+    ['add11', 3, 'F4 G4 C5 E5'],
+    ['n9', 3, 'B♭4 C5 D5 E5 G5'],
+  ] as const)('of C%s, inversion %i, has its own bass: %s', (quality, inversion, keys) => {
+    const { rh } = placeChord(spellChord(note('C'), quality), { inversion, bothHands: false })
+    expect(rh.map((each) => writtenName(each.midi, each.tone.note)).join(' ')).toBe(keys)
   })
 })

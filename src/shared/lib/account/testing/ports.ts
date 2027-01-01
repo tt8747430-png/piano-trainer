@@ -19,7 +19,7 @@ export const signedOut: AuthGateway = {
   requestDeletion: unreachable,
   pendingDeletion: unreachable,
   cancelDeletion: unreachable,
-  signOut: () => Promise.resolve(),
+  signOut: () => Promise.resolve({ ok: true, value: undefined }),
   onChange: () => () => undefined,
 }
 

@@ -130,10 +130,10 @@ const isPaint = isOneOf(COVER_PAINTS)
 const isSort = isOneOf(LIBRARY_SORTS)
 const isDirection = isOneOf(SORT_DIRECTIONS)
 
-const songsOf = (saved: unknown, taken: Set<PieceId>): PieceId[] =>
+const songsOf = (saved: unknown, taken: Set<PieceId>, most = MOST_PIECES): PieceId[] =>
   (Array.isArray(saved) ? saved : [])
     .filter((id): id is PieceId => isPieceIdText(id) && !taken.has(id) && Boolean(taken.add(id)))
-    .slice(0, MOST_PIECES)
+    .slice(0, most)
 
 const SONG_COLLECTION_RULES = {
   name: (value: unknown) => (typeof value === 'string' ? playlistName(value) : null),
@@ -252,7 +252,7 @@ function sanitize(persisted: unknown): LibraryState {
     placements,
     playlistOrder,
     home,
-    favourites: songsOf(saved.favourites, new Set()),
+    favourites: songsOf(saved.favourites, new Set(), Infinity),
     archive: archive.slice(0, MOST_PIECES),
     trash: trash.slice(0, MOST_PIECES),
     sort: isSort(saved.sort) ? saved.sort : INITIAL_LIBRARY.sort,

@@ -12,6 +12,7 @@ export interface AskingToConfirm {
   readonly mustAnswer?: boolean
   readonly signal?: AbortSignal
   readonly act?: () => Problem | Promise<Problem>
+  readonly actOnCancel?: () => Problem | Promise<Problem>
 }
 
 export interface AskingName {

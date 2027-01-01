@@ -22,18 +22,22 @@ import { SettingsDialogHost } from './SettingsDialogHost'
 
 await allLocalesReady()
 
+const network = vi.hoisted(() => ({ lost: false }))
+
 vi.mock('../routes/with-words', async () => {
   const { SettingsDialog } = await import('@/widgets/settings-screen')
   const { EditProfilePage, EmailPage } = await import('@/pages/settings')
   return {
     settingsScreens: () =>
-      Promise.resolve({
-        SettingsDialog,
-        GeneralPage: () => <p>General page</p>,
-        AboutPage: () => <p>About page</p>,
-        EmailPage,
-        EditProfilePage,
-      }),
+      network.lost
+        ? Promise.reject(new Error('Failed to fetch'))
+        : Promise.resolve({
+            SettingsDialog,
+            GeneralPage: () => <p>General page</p>,
+            AboutPage: () => <p>About page</p>,
+            EmailPage,
+            EditProfilePage,
+          }),
     adminScreens: () => Promise.resolve({}),
   }
 })
@@ -198,3 +202,12 @@ for (const path of ['email', 'profile', 'password'])
     await expect.element(page.getByRole('link', { name: 'Create account' })).toBeVisible()
     expect(page.getByRole('textbox').elements()).toHaveLength(0)
   })
+
+it('asks for its code again when opened, after the first try failed', async () => {
+  network.lost = true
+  const { router } = await open(['/songs'], 1280)
+  await expect.element(page.getByText('Behind: Songs')).toBeVisible()
+  network.lost = false
+  await router.navigate({ href: '/settings/about' })
+  await expect.element(settingsWindow).toBeVisible()
+})

@@ -146,44 +146,6 @@ export function duplicateTrack(store: PiecesStore, id: string, name: string): st
   return copy.id
 }
 
-export function deleteTrack(store: PiecesStore, id: string): (() => void) | null {
-  const state = store.getState()
-  const at = state.songs.findIndex((song) => song.id === id)
-  const gone = state.songs[at]
-  if (!gone) return null
-  const tracks = state.chordTracks
-  const opened = tracks.recent.indexOf(id)
-  store.setState({
-    songs: state.songs.filter((song) => song.id !== id),
-    chordTracks: {
-      ...tracks,
-      drafts: omit(tracks.drafts, [id]),
-      links: omit(tracks.links, [id]),
-      recent: tracks.recent.filter((each) => each !== id),
-    },
-  })
-  return () => {
-    const now = store.getState()
-    if (now.songs.some((song) => song.id === id)) return
-    store.setState({
-      songs: now.songs.toSpliced(Math.min(at, now.songs.length), 0, gone),
-      chordTracks: {
-        ...now.chordTracks,
-        drafts: tracks.drafts[id]
-          ? { ...now.chordTracks.drafts, [id]: tracks.drafts[id] }
-          : now.chordTracks.drafts,
-        links: tracks.links[id]
-          ? { ...now.chordTracks.links, [id]: tracks.links[id] }
-          : now.chordTracks.links,
-        recent:
-          opened < 0
-            ? now.chordTracks.recent
-            : now.chordTracks.recent.toSpliced(opened, 0, id).slice(0, MOST_RECENT_TRACKS),
-      },
-    })
-  }
-}
-
 export function markOpened(store: PiecesStore, id: string | undefined): void {
   const opened = id ?? IN_HAND
   const { recent } = store.getState().chordTracks

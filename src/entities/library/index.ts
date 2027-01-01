@@ -6,7 +6,6 @@ export {
   LIBRARY_SORTS,
   sortStarts,
   MOST_PLAYLISTS,
-  MOST_PIECES,
   type LibrarySort,
   type SortDirection,
   type SongCollection,

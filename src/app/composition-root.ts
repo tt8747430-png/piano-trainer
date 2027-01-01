@@ -353,7 +353,7 @@ const SYNCED_SAVES: readonly SyncedSave[] = [
     table: 'library',
     key: LIBRARY_STORAGE_KEY,
     steps: LIBRARY_STEPS,
-    joinedFields: ['collections', 'placements', 'playlistOrder', 'home', 'favourites'],
+    joinedFields: ['collections', 'placements', 'playlistOrder', 'home', 'archive', 'favourites'],
   },
   {
     table: 'progress',

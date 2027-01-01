@@ -509,6 +509,7 @@
   "linkCopied": "Link copied",
   "linkNotCopied": "The link couldn’t be copied.",
   "shareFailed": "The link couldn’t be shared.",
+  "languageFailed": "The language didn’t change. Check your connection, then try again.",
   "actFailed": "That didn’t go through. Check your connection and try again.",
   "actOffline": "You’re offline. Try again when you reconnect.",
   "removeNamed": "Remove {{title}}",

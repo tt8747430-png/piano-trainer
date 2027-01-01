@@ -10,7 +10,9 @@ export interface SongStores {
 
 export function deleteSong({ songs, takes, recordings }: SongStores, id: PieceId): void {
   if (!songs.editing(id)?.remove(id)) return
-  takes.setState((state) => ({ takes: state.takes.filter((take) => take.pieceId !== id) }))
+  takes.setState((state) => ({
+    takes: state.takes.filter((take) => !isMovementOf(take.pieceId, id)),
+  }))
   recordings.setState((state) => ({
     songs: Object.fromEntries(
       Object.entries(state.songs).filter(([key]) => !isMovementOf(key, id)),

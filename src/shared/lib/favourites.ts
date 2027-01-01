@@ -4,25 +4,19 @@ export interface Favourites<T> {
   readonly toggle: (id: T) => boolean
 }
 
-export function withFavourites<T>(
-  favourites: readonly T[],
-  ids: readonly T[],
-  on: boolean,
-  most = Infinity,
-): T[] {
+export function withFavourites<T>(favourites: readonly T[], ids: readonly T[], on: boolean): T[] {
   const rest = favourites.filter((each) => !ids.includes(each))
-  return on ? [...new Set(ids), ...rest].slice(0, most) : rest
+  return on ? [...new Set(ids), ...rest] : rest
 }
 
 export function favouritesIn<T>(
   read: () => readonly T[],
   write: (favourites: readonly T[]) => void,
-  most = Infinity,
 ): Favourites<T> {
   const has = (id: T) => read().includes(id)
   const set = (ids: readonly T[], on: boolean) => {
     const changed = ids.filter((id) => has(id) !== on)
-    write(withFavourites(read(), ids, on, most))
+    write(withFavourites(read(), ids, on))
     return changed
   }
   return {

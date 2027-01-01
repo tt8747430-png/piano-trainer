@@ -4,6 +4,7 @@ import {
   INTERVAL_GROUPS,
   isSkillId,
   keyParam,
+  lastInversion,
   midi,
   noteParam,
   parseKey,
@@ -167,7 +168,7 @@ function chordOf(read: FieldReader): ChordQuestion {
   const quality = read.take(isQuality)
   const inversion = read.take(isInversion)
   const chord = chordQuestion({ root, quality, inversion }, skill)
-  if (inversion !== null && inversion >= chord.tones.length)
+  if (inversion !== null && inversion > lastInversion(chord.tones.length))
     throw new Unreadable(`${chord.symbol} has no inversion ${inversion}`)
   return chord
 }

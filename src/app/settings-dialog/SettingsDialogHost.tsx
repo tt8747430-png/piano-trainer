@@ -1,7 +1,9 @@
 import { useNavigate, useRouter, useRouterState } from '@tanstack/react-router'
-import { useEffect, useState, type ComponentType } from 'react'
+import { useEffect, useEffectEvent, useState, type ComponentType } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAccount } from '@/shared/lib/account'
 import { type AppPath, isAt, isAtOrUnder } from '@/shared/lib'
+import { say } from '@piano/ui'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { opensInDialog, settingsPageAt } from '@/widgets/settings-screen'
 import { adminScreens, settingsScreens } from '../routes/with-words'
@@ -48,6 +50,7 @@ function pageOf(path: string, loaded: Loaded, admin: boolean): ComponentType | n
 }
 
 export function SettingsDialogHost() {
+  const { t } = useTranslation('common')
   const location = useRouterState({ select: (state) => state.location })
   const navigate = useNavigate()
   const { history } = useRouter()
@@ -75,14 +78,23 @@ export function SettingsDialogHost() {
   const [loaded, setLoaded] = useState<Loaded>({})
   const admin = useAccount().account?.role === 'admin'
   const wantsAdmin = admin && path !== null && isAtOrUnder(path, '/admin')
+  const [attempt, setAttempt] = useState(0)
+  const opening = path !== null
+  const failed = useEffectEvent(() => {
+    if (opening)
+      say(t('status.failed'), {
+        label: t('status.retry'),
+        onClick: () => setAttempt((count) => count + 1),
+      })
+  })
   useEffect(() => {
     if (wide && !loaded.screens)
-      void settingsScreens().then((chunk) => setLoaded((was) => ({ ...was, screens: chunk })))
-  }, [wide, loaded.screens])
+      settingsScreens().then((chunk) => setLoaded((was) => ({ ...was, screens: chunk })), failed)
+  }, [wide, loaded.screens, opening, attempt])
   useEffect(() => {
     if (wantsAdmin && !loaded.admin)
-      void adminScreens().then((chunk) => setLoaded((was) => ({ ...was, admin: chunk })))
-  }, [wantsAdmin, loaded.admin])
+      adminScreens().then((chunk) => setLoaded((was) => ({ ...was, admin: chunk })), failed)
+  }, [wantsAdmin, loaded.admin, attempt])
   const [shown, setShown] = useState<{ path: string; Page: ComponentType } | null>(null)
   const Page = path === null || !wide ? null : pageOf(path, loaded, admin)
   if (Page === null && shown !== null) setShown(null)

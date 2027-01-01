@@ -17,15 +17,17 @@ export interface RunState {
   readonly streak: number
   readonly bestStreak: number
   readonly over: boolean
+  readonly review: boolean
 }
 
-export const startRun = (rounds: number, now: number): RunState => ({
+export const startRun = (rounds: number, now: number, review = false): RunState => ({
   rounds,
   answered: [],
   shownAt: now,
   streak: 0,
   bestStreak: 0,
   over: false,
+  review,
 })
 
 export const runShown = (run: RunState, now: number): RunState => ({ ...run, shownAt: now })
@@ -75,6 +77,7 @@ export interface RunSummary {
   readonly bestStreak: number
   readonly missed: readonly Question[]
   readonly cards: boolean
+  readonly review: boolean
 }
 
 const shareRight = (right: number, count: number): number => {
@@ -93,5 +96,6 @@ export function runSummary(run: RunState): RunSummary {
     bestStreak: run.bestStreak,
     missed: run.answered.filter((round) => !round.correct).map((round) => round.question),
     cards: count > 0 && run.answered.every((round) => isCard(round.question)),
+    review: run.review,
   }
 }

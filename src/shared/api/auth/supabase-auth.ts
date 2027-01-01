@@ -117,11 +117,10 @@ export function createSupabaseAuth(
       askSignedIn(async (client, me) => {
         accepted(await client.from('account_deletions').delete().eq('user_id', me))
       }),
-    signOut: async () => {
-      const client = await backend()
-      const { error } = await client.auth.signOut({ scope: 'local' })
-      if (error && error.name !== 'AuthRetryableFetchError') throw error
-    },
+    signOut: () =>
+      ask(async (client) => {
+        await client.auth.signOut({ scope: 'local' })
+      }),
     onChange: (listener) => {
       let stop: (() => void) | null = null
       let stopped = false

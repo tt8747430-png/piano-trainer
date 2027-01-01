@@ -211,6 +211,7 @@
     "password": "Change password",
     "signOut": "Sign out",
     "signOutTitle": "Sign out?",
+    "signOutFailed": "You’re still signed in. Check your connection, then try again.",
     "signOutInfo": "Your songs and progress stay on this device and sync again when you sign in.",
     "signedOut": "You’re not signed in",
     "signedOutWhy": "Your songs and progress stay on this device. Sign in to sync them across your devices.",

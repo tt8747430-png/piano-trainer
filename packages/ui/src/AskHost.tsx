@@ -42,14 +42,29 @@ function ConfirmWindow({
   question,
 }: Shown<AskingToConfirm & { readonly answer: (yes: boolean) => void }>) {
   const { t } = useTranslation('common')
-  const { title, body, action, cancel, destructive = true, typed, mustAnswer, act } = question
+  const {
+    title,
+    body,
+    action,
+    cancel,
+    destructive = true,
+    typed,
+    mustAnswer,
+    act,
+    actOnCancel,
+  } = question
   const [written, setWritten] = useState('')
   const field = useRef<HTMLElement>(null)
   const stay = useRef<HTMLButtonElement>(null)
-  const { busy, problem, run } = useAct(act ?? (() => null), () => {
-    question.answer(true)
+  const closeThis = () => {
     if (confirmations.current()?.id === id) confirmations.close()
+  }
+  const accepting = useAct(act ?? (() => null), () => {
+    question.answer(true)
+    closeThis()
   })
+  const refusing = useAct(actOnCancel ?? (() => null), closeThis)
+  const busy = accepting.busy || refusing.busy
   const held = mustAnswer || busy
   useClosesOnBack(!held, confirmations.close)
   useClearsToast(open)
@@ -80,18 +95,29 @@ function ConfirmWindow({
             onChange={setWritten}
           />
         )}
-        <StatusMessage look="line" title={problem} />
+        <StatusMessage look="line" title={accepting.problem ?? refusing.problem} />
         <AlertDialogFooter>
-          <AlertDialogCancel ref={stay} disabled={busy} onClick={() => confirmations.close()}>
+          <AlertDialogCancel
+            ref={stay}
+            disabled={busy}
+            onClick={() => {
+              accepting.forget()
+              if (actOnCancel) refusing.run()
+              else confirmations.close()
+            }}
+          >
             {cancel ?? t('confirm.cancel')}
           </AlertDialogCancel>
           <Button
             tone={destructive ? 'destructive' : 'primary'}
             size="large"
-            waiting={busy}
-            disabled={typed !== undefined && written.trim() !== typed}
+            waiting={accepting.busy}
+            disabled={refusing.busy || (typed !== undefined && written.trim() !== typed)}
             className="h-auto min-h-12 max-w-full min-w-0 flex-auto py-2 whitespace-normal"
-            onClick={run}
+            onClick={() => {
+              refusing.forget()
+              accepting.run()
+            }}
           >
             {action}
           </Button>

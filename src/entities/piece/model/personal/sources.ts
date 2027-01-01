@@ -1,5 +1,6 @@
 import { freshNumber } from '@/shared/lib'
 import { withSongCredit, withSongFacts } from '../song-facts'
+import { removeSong } from '../remove-song'
 import { songTitle } from '../song-limits'
 import type { SongEditing, SongMaking, SongSource } from '../songs'
 import type { PiecesStore } from '../store'
@@ -82,19 +83,7 @@ export function personalSongSource(store: PiecesStore): SongSource {
     },
     setFacts: (id, facts, locale) => change(id, (song) => withSongFacts(song, facts, locale, true)),
     setCredit: (id, field, text) => change(id, (song) => withSongCredit(song, field, text)),
-    remove: (id) => {
-      const { songs } = store.getState()
-      const at = songs.findIndex((song) => song.id === id)
-      const song = songs[at]
-      if (!song) return null
-      store.setState((state) => ({ songs: state.songs.filter((each) => each.id !== id) }))
-      return () =>
-        store.setState((state) =>
-          state.songs.some((each) => each.id === id)
-            ? state
-            : { songs: state.songs.toSpliced(Math.min(at, state.songs.length), 0, song) },
-        )
-    },
+    remove: (id) => removeSong(store, id),
   }
   const making: SongMaking = {
     create: (title, music) => {

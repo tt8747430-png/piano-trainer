@@ -230,6 +230,7 @@ export {
   type SongMaking,
   type Songs,
 } from './model/songs'
+export { removeSong } from './model/remove-song'
 export { personalSongSource } from './model/personal/sources'
 export { isPersonalSongId, personalSongId, type PersonalSong } from './model/personal/song'
 export {

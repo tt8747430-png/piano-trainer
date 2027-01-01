@@ -69,9 +69,9 @@ function byKey(
 function byId(newer: unknown, older: unknown, base: unknown, both = takesNewer): unknown[] {
   const keyed = (list: unknown) =>
     Object.fromEntries(
-      (Array.isArray(list) ? list : []).flatMap((item: unknown) => {
-        const id = recordOf(item).id
-        return typeof id === 'string' ? [[id, item]] : []
+      (Array.isArray(list) ? list : []).map((item: unknown) => {
+        const { id } = recordOf(item)
+        return [typeof id === 'string' ? id : JSON.stringify(item), item]
       }),
     )
   const merged = byKey(keyed(newer), keyed(older), keyed(base), both)

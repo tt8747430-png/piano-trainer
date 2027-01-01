@@ -26,6 +26,14 @@ export const lastInversion = (notes: number): number =>
 export const fitInversion = (inversion: number, notes: number): number =>
   Math.min(inversion, lastInversion(notes))
 
+export const closeFrom = (tones: readonly Tone[], start: Tone, startKey: Midi): PlacedTone[] =>
+  tones
+    .map((tone) => ({
+      tone,
+      midi: midi(startKey + pitchClass(tone.pitchClass - start.pitchClass)),
+    }))
+    .sort((a, b) => a.midi - b.midi)
+
 function inverted(tones: readonly Tone[], key: Midi, inversion: number): PlacedTone[] {
   const last = lastInversion(tones.length)
   if (!Number.isInteger(inversion) || inversion < 0 || inversion > last) {
@@ -33,9 +41,13 @@ function inverted(tones: readonly Tone[], key: Midi, inversion: number): PlacedT
       `A chord of ${tones.length} notes has inversions 0–${last}, not ${inversion}`,
     )
   }
-  return tones
+  const placed = tones
     .map((tone, i) => ({ tone, midi: midi(key + tone.semitones + (i < inversion ? 12 : 0)) }))
     .sort((a, b) => a.midi - b.midi)
+  const bass = tones[inversion]
+  return !bass || placed[0]?.tone === bass
+    ? placed
+    : closeFrom(tones, bass, midi(key + (bass.semitones % 12)))
 }
 
 const HAND_KEYS = 5
@@ -64,14 +76,6 @@ function sharedOut(tones: readonly Tone[]): { lh: Tone[]; rh: Tone[] } {
 const turnTone = (rh: readonly Tone[]): Tone | undefined =>
   rh.find((tone) => tone.role === '7th') ??
   rh.find((tone) => tone.role === '13th' && tone.semitones < 12)
-
-export const closeFrom = (tones: readonly Tone[], start: Tone, startKey: Midi): PlacedTone[] =>
-  tones
-    .map((tone) => ({
-      tone,
-      midi: midi(startKey + pitchClass(tone.pitchClass - start.pitchClass)),
-    }))
-    .sort((a, b) => a.midi - b.midi)
 
 export function chordInversions(tones: readonly Tone[]): readonly number[] {
   if (tones.length < TWO_HANDS_FROM_TONES)

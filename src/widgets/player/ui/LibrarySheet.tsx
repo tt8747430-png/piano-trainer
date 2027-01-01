@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ChordSheetSong } from '@/entities/book'
 import {
+  removeSong,
   selectChordTrackSongs,
   TRACK_NAME_MAX,
   usePieces,
@@ -10,7 +11,7 @@ import {
   type PersonalSong,
 } from '@/entities/piece'
 import type { Progression } from '@/entities/progression-library'
-import { deleteTrack, duplicateTrack, renameTrack } from '@/features/manage-items'
+import { duplicateTrack, renameTrack } from '@/features/manage-items'
 import { localText } from '@/shared/i18n'
 import { useLocale } from '@piano/ui/lib'
 import {
@@ -69,7 +70,7 @@ export function LibrarySheet({
       },
     })
   const remove = (sheet: PersonalSong) => {
-    const undo = deleteTrack(store, sheet.id)
+    const undo = removeSong(store, sheet.id)
     if (undo) sayUndo(t('chordPlayer.row.deleted', { name: sheet.title }), undo)
   }
   const body = (

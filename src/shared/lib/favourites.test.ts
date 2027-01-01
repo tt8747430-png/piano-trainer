@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { favouritesIn, withFavourites } from './favourites'
 
-const kept = (start: readonly string[], most?: number) => {
+const kept = (start: readonly string[]) => {
   let list = start
   const favourites = favouritesIn(
     () => list,
     (next) => {
       list = next
     },
-    most,
   )
   return { favourites, list: () => list }
 }
@@ -20,10 +19,6 @@ describe('withFavourites', () => {
 
   it('takes ids out', () => {
     expect(withFavourites(['a', 'b', 'c'], ['a', 'c'], false)).toEqual(['b'])
-  })
-
-  it('keeps no more than the most', () => {
-    expect(withFavourites(['a', 'b'], ['c'], true, 2)).toEqual(['c', 'a'])
   })
 })
 

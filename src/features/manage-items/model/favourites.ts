@@ -1,5 +1,4 @@
 import {
-  MOST_PIECES,
   selectFavourites,
   useLibrary,
   useLibraryStoreApi,
@@ -41,7 +40,6 @@ export const songFavourites = (store: LibraryStore): Favourites<PieceId> =>
   favouritesIn(
     () => store.getState().favourites,
     (favourites) => store.setState({ favourites }),
-    MOST_PIECES,
   )
 
 const practiceFavourites = (store: PracticeLibraryStore, kind: PracticeKind): Favourites<string> =>

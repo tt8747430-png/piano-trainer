@@ -54,6 +54,34 @@ describe('the songs repository', () => {
   })
 })
 
+it('takes what was kept under a song and its movements away with it, and Undo brings it back', () => {
+  const store = createPiecesStore({ storage: createMemoryStorage(), otherTabs: new EventTarget() })
+  const songs = composeSongs([catalogSongSource, personalSongSource(store)])
+  const id = songs.making?.create('Evening', music)
+  if (!id) throw new Error('Evening is a title')
+  const comment = {
+    id: 'c1',
+    at: 0,
+    staff: 'treble',
+    text: 'Softer',
+    created: 1,
+    replies: [],
+  } as const
+  const beside = (key: string) => ({ [key]: ['a'], [`${key}/f2`]: ['b'], other: ['c'] })
+  store.setState(({ chordTracks }) => ({
+    ignoredIssues: beside(id),
+    comments: { [id]: [comment] },
+    liveTempo: { [id]: { on: true, beats: [] } },
+    chordTracks: { ...chordTracks, recent: ['other', id] },
+  }))
+  const before = store.getState()
+  const undo = songs.editing(id)?.remove(id)
+  expect(store.getState()).toMatchObject({ songs: [], ignoredIssues: { other: ['c'] } })
+  expect(JSON.stringify(store.getState())).not.toContain(id)
+  undo?.()
+  expect(store.getState()).toEqual(before)
+})
+
 describe('a learner’s own song', () => {
   it('moves the changes of its versions with the bars when the song gains bars', () => {
     const store = createPiecesStore({

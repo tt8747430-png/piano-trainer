@@ -79,7 +79,7 @@ export function useTrainer(asks: Asks, options: TrainerOptions): TrainerRun {
     const last = ended?.answered.at(-1)
     return last ? startRound(last.question) : first()
   })
-  const [run, setRun] = useState<RunState>(() => ended ?? startRun(rounds, now()))
+  const [run, setRun] = useState<RunState>(() => ended ?? startRun(rounds, now(), asked !== null))
   const [summed, setSummed] = useState(ended !== undefined)
   const current = useRef({ round, run })
   const reviewing = useRef<readonly Question[] | null>(asked)
@@ -125,7 +125,7 @@ export function useTrainer(asks: Asks, options: TrainerOptions): TrainerRun {
           answered,
           averageMs,
           answers: savedAnswers(ended),
-          whole: reviewing.current === null && isWhole(ended),
+          whole: !ended.review && isWhole(ended),
         },
         new Date(),
       )
@@ -190,7 +190,7 @@ export function useTrainer(asks: Asks, options: TrainerOptions): TrainerRun {
     again() {
       audio.stop()
       reviewing.current = asked
-      commit({ round: first(), run: startRun(rounds, now()) })
+      commit({ round: first(), run: startRun(rounds, now(), asked !== null) })
       setSummed(false)
     },
     review() {
@@ -199,7 +199,7 @@ export function useTrainer(asks: Asks, options: TrainerOptions): TrainerRun {
       if (!opening) return
       audio.stop()
       reviewing.current = missed
-      commit({ round: startRound(opening), run: startRun(missed.length, now()) })
+      commit({ round: startRound(opening), run: startRun(missed.length, now(), true) })
       setSummed(false)
     },
     hear() {

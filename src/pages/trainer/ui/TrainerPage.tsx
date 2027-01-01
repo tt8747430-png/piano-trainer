@@ -87,9 +87,7 @@ function TrainerScreenView({ id }: { id: TrainerId }) {
           onEnded={keepEnded}
           onDone={close}
           nextLevel={(summary) => {
-            const next = running.questions
-              ? undefined
-              : nextLevelAfter(summary, trainer.levels, level)
+            const next = nextLevelAfter(summary, trainer.levels, level)
             if (next === undefined) return undefined
             return {
               name: levelName(id, next),

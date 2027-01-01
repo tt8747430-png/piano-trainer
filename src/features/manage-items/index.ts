@@ -20,7 +20,6 @@ export { useMarkPracticeUsed } from './model/use-mark-used'
 
 export { toggleHidden } from './toggle-hidden'
 export {
-  deleteTrack,
   discardDraft,
   duplicateTrack,
   editTrack,

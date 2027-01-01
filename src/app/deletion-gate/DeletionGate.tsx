@@ -35,10 +35,9 @@ export function DeletionGate() {
       mustAnswer: true,
       signal: left.signal,
       act: async () => ((await auth.cancelDeletion()).ok ? null : t('deletionGate.failed')),
-    }).then((kept) => {
-      if (left.signal.aborted) return
-      if (kept) setPending(null)
-      else void auth.signOut()
+      actOnCancel: async () => ((await auth.signOut()).ok ? null : t('accountPage.signOutFailed')),
+    }).then(() => {
+      if (!left.signal.aborted) setPending(null)
     })
     return () => left.abort()
   }, [auth, locale, purgeAfter, t])

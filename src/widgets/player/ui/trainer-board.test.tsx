@@ -61,6 +61,7 @@ const boardOf = (
       streak: 0,
       bestStreak: 0,
       over: false,
+      review: false,
     },
     number: 1,
     summary: null,

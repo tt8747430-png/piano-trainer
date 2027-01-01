@@ -1,6 +1,7 @@
 import {
   CHORD_QUALITIES,
   INTERVAL_GROUPS,
+  lastInversion,
   LETTERS,
   midi,
   note,
@@ -108,9 +109,9 @@ function customChords(view: TrainerView): ChordItem[] {
   const qualities = orOwn(readList(view.chords, CUSTOM_CHOICES.chords), CUSTOM_OWN.chords)
   return qualities.flatMap((quality) =>
     customRoots(view).flatMap((root) => {
-      const size = spellChord(root, quality).length
+      const last = lastInversion(spellChord(root, quality).length)
       const inversions =
-        view.inversions === true ? Array.from({ length: size }, (_, i) => i) : [null]
+        view.inversions === true ? Array.from({ length: last + 1 }, (_, i) => i) : [null]
       return inversions.map((inversion) => ({ root, quality, inversion }))
     }),
   )

@@ -37,6 +37,33 @@ it('says so when the account could not be kept, and closes once it is', async ()
   await expect.poll(() => page.getByRole('alertdialog').elements().length).toBe(0)
 })
 
+it('stays open and says so when signing out failed', async () => {
+  let reached = false
+  const signOut = vi.fn<AuthGateway['signOut']>(() =>
+    Promise.resolve(reached ? { ok: true, value: undefined } : { ok: false, reason: 'offline' }),
+  )
+  const auth: AuthGateway = {
+    ...signedOut,
+    current: () =>
+      Promise.resolve({ id: 'learner', email: 'a@example.com', name: 'Clara', role: 'learner' }),
+    pendingDeletion: () => Promise.resolve({ ok: true, value: '2027-01-20T00:00:00Z' }),
+    signOut,
+  }
+  await render(
+    <AccountProvider auth={auth} sync={unsynced}>
+      <DeletionGate />
+      <AskHost />
+    </AccountProvider>,
+  )
+  const leave = page.getByRole('button', { name: 'Sign out' })
+  await leave.click()
+  await expect.element(page.getByText(/still signed in/)).toBeVisible()
+  reached = true
+  await leave.click()
+  await expect.poll(() => page.getByRole('alertdialog').elements().length).toBe(0)
+  expect(signOut).toHaveBeenCalledTimes(2)
+})
+
 it('asks once the network is back when the app was opened offline', async () => {
   const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
   const auth: AuthGateway = {

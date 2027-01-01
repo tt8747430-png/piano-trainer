@@ -31,6 +31,6 @@ export interface AuthGateway {
   requestDeletion(): Promise<NetResult<{ purgeAfter: string }>>
   pendingDeletion(): Promise<NetResult<string | null>>
   cancelDeletion(): Promise<NetResult<void>>
-  signOut(): Promise<void>
+  signOut(): Promise<NetResult<void>>
   onChange(listener: (account: Account | null) => void): () => void
 }
