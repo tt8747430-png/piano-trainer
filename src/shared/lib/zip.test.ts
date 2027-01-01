@@ -13,6 +13,16 @@ describe('writeZip', () => {
     expect(view.getUint16(central + 8, true) & 0x0800).toBe(0x0800)
   })
 
+  it('dates its files with the time they were packed', async () => {
+    const file = { name: 'a', data: new Uint8Array([1]) }
+    const view = new DataView((await writeZip([file], new Date(2027, 0, 2, 13, 45, 31))).buffer)
+    const central = 30 + 1 + 1
+    for (const at of [10, central + 12]) {
+      expect(view.getUint16(at, true)).toBe((13 << 11) | (45 << 5) | 15)
+      expect(view.getUint16(at + 2, true)).toBe((47 << 9) | (1 << 5) | 2)
+    }
+  })
+
   it('packs a score smaller than it is written, with its type first and unpacked', async () => {
     const xml = `<score-partwise>${'<note/>'.repeat(1000)}</score-partwise>`
     const packed = await writeMxl(xml)

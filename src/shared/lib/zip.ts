@@ -36,7 +36,17 @@ async function packed({ data, stored = false }: ZipFile) {
     : { method: STORED, bytes: data }
 }
 
-export async function writeZip(entries: readonly ZipFile[]): Promise<Uint8Array<ArrayBuffer>> {
+const FIRST_YEAR = 1980
+
+const dosTime = (at: Date) =>
+  (at.getHours() << 11) | (at.getMinutes() << 5) | Math.floor(at.getSeconds() / 2)
+const dosDate = (at: Date) =>
+  (Math.max(0, at.getFullYear() - FIRST_YEAR) << 9) | ((at.getMonth() + 1) << 5) | at.getDate()
+
+export async function writeZip(
+  entries: readonly ZipFile[],
+  packedAt: Date = new Date(),
+): Promise<Uint8Array<ArrayBuffer>> {
   const encoder = new TextEncoder()
   const files = await Promise.all(
     entries.map(async (file) => ({
@@ -58,6 +68,8 @@ export async function writeZip(entries: readonly ZipFile[]): Promise<Uint8Array<
     view.setUint16(at + 4, 20, true)
     view.setUint16(at + 6, NAMES_IN_UTF8, true)
     view.setUint16(at + 8, file.method, true)
+    view.setUint16(at + 10, dosTime(packedAt), true)
+    view.setUint16(at + 12, dosDate(packedAt), true)
     view.setUint32(at + 14, file.crc, true)
     view.setUint32(at + 18, file.bytes.length, true)
     view.setUint32(at + 22, file.size, true)
@@ -73,6 +85,8 @@ export async function writeZip(entries: readonly ZipFile[]): Promise<Uint8Array<
     view.setUint16(at + 6, 20, true)
     view.setUint16(at + 8, NAMES_IN_UTF8, true)
     view.setUint16(at + 10, file.method, true)
+    view.setUint16(at + 12, dosTime(packedAt), true)
+    view.setUint16(at + 14, dosDate(packedAt), true)
     view.setUint32(at + 16, file.crc, true)
     view.setUint32(at + 20, file.bytes.length, true)
     view.setUint32(at + 24, file.size, true)
