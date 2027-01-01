@@ -57,12 +57,12 @@ function SplitHandle({
         event.preventDefault()
         move(next)
       }}
-      className="group absolute inset-x-0 -mt-3 flex h-6 pointer-coarse:-mt-5.5 pointer-coarse:h-11 cursor-ns-resize touch-none items-center focus-visible:outline-none"
+      className="group absolute right-0 -left-14 -mt-3 flex h-6 pointer-coarse:-mt-5.5 pointer-coarse:h-11 cursor-ns-resize touch-none items-center focus-visible:outline-none"
       style={{ top: `${top * 100}%` }}
     >
       <span className="h-0.5 w-full bg-primary group-focus-visible:h-1" />
-      <span className="absolute left-2 flex h-6 items-center rounded-control bg-primary px-2 text-sm font-semibold whitespace-nowrap text-primary-foreground group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-(--focus-ring)">
-        {t('noteRoll.splitAt', { key: name })}
+      <span className="absolute left-0 flex h-6 w-12 items-center justify-center rounded-control bg-primary text-sm font-semibold whitespace-nowrap text-primary-foreground group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-(--focus-ring)">
+        {name}
       </span>
     </div>
   )
@@ -96,6 +96,7 @@ export function NoteRoll({
   className?: string
 }) {
   const { t } = useTranslation('music')
+  const pitchName = usePitchName()
   const { bars, notes, length } = roll
   const lanes = useMemo(() => lanesOf(roll.notes, split?.key), [roll, split?.key])
   const count = bars.length
@@ -143,7 +144,7 @@ export function NoteRoll({
         )}
       >
         <div
-          className="flex flex-col gap-2"
+          className={cn('flex flex-col gap-2', split && 'pl-14')}
           style={{ width: `max(100%, ${count * LEAST_BAR_PX[numbered ? 'numbered' : 'roll']}px)` }}
         >
           <div className={cn('relative', className)}>
@@ -199,6 +200,11 @@ export function NoteRoll({
           {playback && numbered ? barButtons(playback) : null}
         </div>
       </div>
+      {split ? (
+        <p className="text-sm text-muted-foreground">
+          {t('noteRoll.splitAt', { key: pitchName(split.key) })}
+        </p>
+      ) : null}
       {numbered ? (
         <p role="status" className="text-sm/tight text-muted-foreground tabular-nums">
           {playingBar === undefined

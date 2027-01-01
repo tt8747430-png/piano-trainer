@@ -69,3 +69,10 @@ it('does not move the split when its handle is pressed off its middle or with th
   await userEvent.keyboard('{ArrowUp}')
   await expect.element(line).toHaveAttribute('aria-valuenow', '61')
 })
+
+it('names the split beside the notes, never over them', async () => {
+  await render(<Take />)
+  const name = page.getByText('C4', { exact: true }).element().getBoundingClientRect()
+  const notes = page.getByRole('img').element().getBoundingClientRect()
+  expect(name.right).toBeLessThanOrEqual(notes.left)
+})

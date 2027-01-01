@@ -68,7 +68,7 @@ export function RecordingBar({
         pressed={click}
         onClick={() => setRecorderClick(settings, !click)}
       />
-      <Button icon={Square} onClick={onStop}>
+      <Button tone="quiet-yellow" icon={Square} onClick={onStop}>
         {t('recorder.stop')}
       </Button>
     </section>
