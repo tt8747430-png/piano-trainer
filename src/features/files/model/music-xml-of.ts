@@ -3,7 +3,6 @@ import {
   fullLayout,
   notationStyleOf,
   pageMm,
-  formatOf,
   groupsOf,
   layoutOf,
   notationLayoutOf,
@@ -121,7 +120,7 @@ export function musicXmlOf(
 ): string {
   const draft = readDraft(music)
   const layout = layoutOf(music, ref)
-  const format = formatOf(music.layouts, layout.ref)
+  const { format } = layout
   const placed = barsOf(draft)
   const firstBar = (section: number) => placed.findIndex((bar) => bar.section === section)
   const timed = draftMusic(draft)

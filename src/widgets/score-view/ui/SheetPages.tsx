@@ -1,4 +1,4 @@
-import type { Score } from '@piano/music/notation'
+import type { Score, StaffId } from '@piano/music/notation'
 import { ScorePaper, ScoreText } from '@piano/ui/music'
 import { pageRoom } from '@piano/ui/lib'
 import { useCallback, useEffect, useState, type ComponentProps, type ReactNode } from 'react'
@@ -49,7 +49,7 @@ export function SheetPages<System extends { readonly score: Score }>({
   height,
   row,
   scale,
-  braced,
+  staves,
   title,
   header,
   layout,
@@ -66,7 +66,7 @@ export function SheetPages<System extends { readonly score: Score }>({
   height: (system: System) => number
   row: number
   scale: number
-  braced: boolean
+  staves: readonly StaffId[]
   title: string
   header: SheetHeader | undefined
   layout: LayoutFormat | undefined
@@ -87,6 +87,7 @@ export function SheetPages<System extends { readonly score: Score }>({
     listsChords(layout, chordSymbols)
       ? chordsUsed(
           systems.map(({ score }) => score),
+          staves[0],
           answers === 'hidden',
         )
       : [],
@@ -145,7 +146,11 @@ export function SheetPages<System extends { readonly score: Score }>({
     page,
     pages,
     gap,
-    dividers: { sides: fullLayout(layout).systemDividers, space: scale * SPACE_PX, braced },
+    dividers: {
+      sides: fullLayout(layout).systemDividers,
+      space: scale * SPACE_PX,
+      braced: staves.length > 1,
+    },
   }
   return desk ? (
     <ScorePaper form="pages" {...sheets} {...desk} onFrameMoved={moveFrame ?? undefined} />

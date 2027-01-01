@@ -419,7 +419,8 @@ export function formatOf(
 export const formatShown = (
   layouts: SongLayouts | undefined,
   ref: LayoutRef,
-): LayoutFormat | undefined => formatDrawn(formatOf(layouts, ref), formatKindOf(ref))
+): LayoutFormat | undefined =>
+  formatDrawn(formatOf(layouts, ref), staffOfRef(ref) ? 'part' : formatKindOf(ref))
 
 export function withLayoutFormat(
   layouts: SongLayouts | undefined,

@@ -275,7 +275,7 @@ export function ScoreSheet({ covered }: { covered: { readonly bottom: number } |
           height={(sheet) => scoreHeight(sheet.score, drawn, gap) * sized}
           row={labelRow(chordRow, sized, true, around.inRow)}
           scale={sized}
-          braced={drawn.length > 1}
+          staves={drawn}
           title={meta.title}
           header={sheetHeader(draft, header)}
           layout={format}

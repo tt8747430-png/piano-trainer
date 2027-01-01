@@ -118,7 +118,7 @@ export function EngravedPages({
       height={(each) => scoreHeight(each.score, staves, around.gap) * scale}
       row={row}
       scale={scale}
-      braced={staves.length > 1}
+      staves={staves}
       title={title}
       header={credits}
       layout={format}

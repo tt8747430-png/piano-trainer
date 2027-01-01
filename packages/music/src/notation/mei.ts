@@ -1115,7 +1115,7 @@ class Writer {
     const over = this.options.roomOverChords
     if (this.options.chordSymbols)
       for (const mark of measure.chords) {
-        const { tick, look, ...chord } = writtenChordMark(this.score, measure, mark)
+        const { tick, look, ...chord } = writtenChordMark(this.score, measure, mark, this.staves[0])
         if (look !== 'hidden') {
           const { symbol, capo } = chordLines(chord).lower
           const text = harmText({ symbol, ...(look ? { look } : {}) }, this.options.chordPrint)

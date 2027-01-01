@@ -452,6 +452,7 @@
   "explore": {
     "search": {
       "songs": "Search songs and composers",
+      "patterns": "Search patterns",
       "people": "Search people"
     },
     "kinds": {

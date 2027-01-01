@@ -363,7 +363,7 @@ function finishPage(element: SVGSVGElement, score: Score, options: PageDrawing, 
   sizeMusicText(element, pageTextOf(page.styles))
   finishMusic(element, score, page.style, page.styles)
   markHidden(element, score, { shown: false, answers: false })
-  if (over) drawOverChords(element, score, page, over)
+  if (over) drawOverChords(element, score, options.staves[0], page, over)
   raiseTemposOverChords(element, textFamily(pageTextOf(page.styles), 'tempo'))
   markPitchClasses(element, score)
   turnBeamlets(element, score)
@@ -489,7 +489,7 @@ const listUnderTitle = (score: Score, options: PageDrawing, page: number) =>
   options.chordDiagrams?.list &&
   !options.excerpt &&
   holdsTitles(pageTemplateOf(options.pages, page))
-    ? pageChordList(chordsUsed([score], false), options.page)
+    ? pageChordList(chordsUsed([score], options.staves[0], false), options.page)
     : undefined
 
 type PageList = NonNullable<ReturnType<typeof listUnderTitle>>

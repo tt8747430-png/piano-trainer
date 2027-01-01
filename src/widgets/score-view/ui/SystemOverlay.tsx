@@ -255,6 +255,7 @@ export function SystemOverlay({
         layout={layout}
         system={system}
         music={music}
+        written={written}
         room={room}
         chordRow={chordRow}
         chosen={chosen}

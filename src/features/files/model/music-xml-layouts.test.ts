@@ -53,6 +53,15 @@ describe('MusicXML of a layout', () => {
     )
   })
 
+  it.each([
+    ['score', '7'],
+    ['part:staff0', '7.4'],
+  ] as const)('gives %s the staff size it has on screen', (ref, staff) => {
+    expect(musicXmlOf(clarinet, names(['Clarinet']), ref)).toContain(
+      `<millimeters>${staff}</millimeters>`,
+    )
+  })
+
   it('writes one player alone as its part', () => {
     const xml = musicXmlOf(choir, names(['Soprano', 'Alto', 'Tenor', 'Bass']), 'part:staff1')
     expect(count(xml, 'score-part ')).toBe(1)

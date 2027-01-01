@@ -43,7 +43,7 @@ export function writtenChordMark<Mark extends NamedChord>(
   score: Score,
   measure: Pick<Measure, 'key' | 'transpositions'>,
   mark: Mark,
-  top: StaffId | undefined = score.staves[0],
+  top: StaffId | undefined,
 ): Mark {
   if (top === undefined || writtenTransposition(score, measure, top) === 0) return mark
   const written = (symbol: string) => {

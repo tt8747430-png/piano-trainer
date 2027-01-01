@@ -18,7 +18,10 @@ it.each([
   })
 })
 
-it('lists the chords as a transposing part reads them', () => {
+it.each([
+  ['a transposing part', 'staff1', ['A7']],
+  ['the staff at concert pitch', 'staff0', ['G7']],
+] as const)('lists the chords as %s on top reads them', (_, top, symbols) => {
   const score = notate(
     {
       key: C_MAJOR,
@@ -26,11 +29,11 @@ it('lists the chords as a transposing part reads them', () => {
       bars: [{ startTick: 0, beats: 4 }],
       chords: [{ startTick: 0, symbol: 'G7' }],
       notes: [],
-      staves: [{ clef: 'treble', transposition: 2 }],
+      staves: [{ clef: 'treble' }, { clef: 'treble', transposition: 2 }],
     },
-    { staves: ['staff0'] },
+    { staves: ['staff0', 'staff1'] },
   )
-  expect(chordsUsed([score], false)).toEqual(['A7'])
+  expect(chordsUsed([score], top, false)).toEqual(symbols)
 })
 
 it('leaves out a symbol that names no chord', () => {

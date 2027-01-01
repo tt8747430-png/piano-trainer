@@ -163,7 +163,7 @@ export function SheetSystems({
       height={planned}
       row={labels}
       scale={scale}
-      braced={staves.length > 1}
+      staves={staves}
       title={title}
       header={credits}
       layout={layout}

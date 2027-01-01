@@ -18,6 +18,7 @@ export function ExploreScreen({ home }: { home: SongsHome }) {
   const show = useSetSearch<SongsHome>()
   const laptop = useMediaQuery(LAPTOP)
   const songs = home.kind !== 'people'
+  const patterns = songs && home.cat === 'patterns'
   const feed = useExploreFeed(home)
   const byName = home.by
     ? [
@@ -44,7 +45,7 @@ export function ExploreScreen({ home }: { home: SongsHome }) {
     <SearchBox
       value={home.q}
       onChange={(q) => show({ q })}
-      label={t(`explore.search.${home.kind}`)}
+      label={t(`explore.search.${patterns ? 'patterns' : home.kind}`)}
       screen={t('common:nav.explore')}
       filter={sortsBeside ? sort : undefined}
     />
@@ -77,7 +78,7 @@ export function ExploreScreen({ home }: { home: SongsHome }) {
   )
   const count =
     songs && feed.browse.kind === 'found' && feed.entries.length > 0
-      ? t(home.cat === 'patterns' ? 'explore.patternCount' : 'explore.songCount', {
+      ? t(patterns ? 'explore.patternCount' : 'explore.songCount', {
           count: feed.entries.length,
         })
       : undefined

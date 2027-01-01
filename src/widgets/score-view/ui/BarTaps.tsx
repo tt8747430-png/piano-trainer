@@ -4,7 +4,7 @@ import { lassoTarget, nearestInBar, noteDropTarget, type LassoBox } from '@/feat
 import { useBarName } from '@/shared/i18n'
 import { hasFinePointer } from '@/shared/lib'
 import { zoomOf } from '@piano/ui/lib'
-import { printedChord, type Tick } from '@piano/music'
+import { printedSymbol, type Tick } from '@piano/music'
 import { staffClefAt, type TimedMusic } from '@piano/music/notation'
 import {
   MARK,
@@ -61,6 +61,7 @@ export function BarTaps({
   layout,
   system,
   music,
+  written: chords,
   room,
   chordRow,
   chosen: { layer, selection },
@@ -73,6 +74,7 @@ export function BarTaps({
   layout: ScoreLayout
   system: SystemBars
   music: TimedMusic
+  written: TimedMusic['chords']
   room: number
   chordRow: ChordRow | null
   chosen: Chosen
@@ -276,7 +278,10 @@ export function BarTaps({
       {layout.measures.map((measure, index) => {
         const placed = system.bars[index]
         const written = placed?.index ?? 0
-        const chords = (placed?.bar.chords ?? []).map((chord) => printedChord(chord.chord))
+        const named = chords.filter(
+          ({ startTick }) =>
+            startTick >= measure.startTick && startTick < measure.startTick + measure.ticks,
+        )
         return (
           <button
             key={index}
@@ -284,7 +289,7 @@ export function BarTaps({
             tabIndex={-1}
             aria-label={barName(
               system.pickup && written === 0 ? null : (system.numbers[written] ?? null),
-              chords.join(' '),
+              named.map(({ symbol }) => printedSymbol(symbol)).join(' '),
             )}
             ref={(element) => {
               chooseDropped(measure)(element)

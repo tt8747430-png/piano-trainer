@@ -7,6 +7,7 @@ import {
   ROOM_OVER_CHORD,
   textFamily,
   textScale,
+  type StaffId,
   writtenChordMark,
   type ChordMark,
   type RoomOverChord,
@@ -115,6 +116,7 @@ function drawnDiagrams(diagrams: readonly PlacedDiagram[]): SVGSVGElement[] {
 export function drawOverChords(
   svg: SVGSVGElement,
   score: Score,
+  top: StaffId | undefined,
   page: PageSetup,
   { diagrams, line }: OverChords,
 ) {
@@ -122,7 +124,7 @@ export function drawOverChords(
     score.measures.flatMap((measure) =>
       measure.chords.map((mark): [string, ChordMark] => [
         harmId(mark.tick),
-        writtenChordMark(score, measure, mark),
+        writtenChordMark(score, measure, mark, top),
       ]),
     ),
   )
