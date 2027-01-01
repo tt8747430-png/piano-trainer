@@ -62,6 +62,7 @@ export function PieceView({ piece }: { piece: Piece }) {
       <div className="flex flex-col gap-4 landscape-phone:grid landscape-phone:grid-cols-2 landscape-phone:items-start lg:grid lg:grid-cols-[minmax(0,23.75rem)_minmax(0,1fr)] lg:items-start lg:gap-8">
         <div className="min-w-0 lg:sticky lg:top-[calc(var(--screen-bar,0px)+--spacing(2))] short-window:static">
           <SongOpening
+            pieceId={piece.id}
             song={{
               title: entryTitles(piece, locale).primary,
               music: isDegreePiece(piece) ? asChartPiece(piece) : piece,
