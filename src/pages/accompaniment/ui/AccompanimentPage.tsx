@@ -6,15 +6,27 @@ import { Button } from '@piano/ui'
 import { PatternTile } from '@/widgets/score-view'
 import { PracticeLibrary, useArrangeMode, NewInLibrary } from '@/widgets/collection'
 import { useAccompanimentLibrary, type LibraryItem } from '@/features/manage-items'
+import { patternSample } from '@/features/playback'
+import { usePatternsRepository } from '@/entities/pattern'
+import { usePlayback } from '@/shared/lib/services'
 
 export function AccompanimentPage() {
   const { t } = useTranslation('practice')
   const view = useSearch({ from: '/shell/practice/accompaniment' })
   const { groups, items: rows, patterns, personal } = useAccompanimentLibrary()
+  const repository = usePatternsRepository()
+  const { playing, toggle } = usePlayback<string>()
   const items = rows.map((item): LibraryItem => {
     const pattern = patterns.get(item.id)
     return pattern
-      ? { ...item, picture: { kind: 'drawn', node: <PatternTile pattern={pattern} /> } }
+      ? {
+          ...item,
+          picture: { kind: 'drawn', node: <PatternTile pattern={pattern} /> },
+          sample: {
+            playing: playing === item.id,
+            toggle: () => toggle(item.id, () => patternSample(pattern, repository).sounds),
+          },
+        }
       : item
   })
   const { editing, edit } = useArrangeMode()

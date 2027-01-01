@@ -107,7 +107,16 @@ export function PlayButton({
     ...(words ? { children: said, ...(render ? {} : { roomFor: [name, halt] }) } : { label: said }),
   }
   if (render) return <Button {...look} render={render} className={className} />
-  if (!menu) return <Button {...look} {...off} onClick={onPlay} className={className} />
+  if (!menu)
+    return (
+      <Button
+        {...look}
+        {...off}
+        data-playing={playing || undefined}
+        onClick={onPlay}
+        className={className}
+      />
+    )
   return (
     <div role="group" aria-label={name} className={cn('flex min-w-0', PAIR[place], className)}>
       <Button

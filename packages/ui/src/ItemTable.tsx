@@ -125,7 +125,7 @@ export function ItemTable<Item extends { readonly id: string }, By extends strin
               />
             ))}
             {rowActions ? (
-              <th scope="col" className={cn(HEAD, 'w-28 px-0')}>
+              <th scope="col" className={cn(HEAD, pointedAction ? 'w-40' : 'w-28', 'px-0')}>
                 <span className="sr-only">{t('more')}</span>
                 {headAction ? (
                   <ButtonPlaceContext value="row">
@@ -195,7 +195,7 @@ export function ItemTable<Item extends { readonly id: string }, By extends strin
                     <ButtonPlaceContext value="row">
                       <span className="flex items-center justify-end gap-1">
                         {selection || !pointedAction ? null : (
-                          <span className="opacity-0 transition-opacity duration-quick ease-out group-hover/row:opacity-100 focus-within:opacity-100 not-any-pointer-fine:hidden">
+                          <span className="opacity-0 transition-opacity duration-quick ease-out group-hover/row:opacity-100 has-data-playing:opacity-100 focus-within:opacity-100 not-any-pointer-fine:hidden">
                             {pointedAction(item)}
                           </span>
                         )}

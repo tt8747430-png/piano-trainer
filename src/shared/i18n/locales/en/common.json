@@ -60,6 +60,8 @@
     "favourites": "Favourites",
     "favourite": "Add to Favourites",
     "unfavourite": "Remove from Favourites",
+    "listen": "Listen",
+    "listenTo": "Listen to {{name}}",
     "moreOf": "More for {{name}}",
     "clearFilters": "Clear filters",
     "filtered": "{{shown}} of {{total}} shown",

@@ -1,11 +1,21 @@
 import { ItemPicture } from '@piano/ui/music'
 import type { CSSProperties, ReactNode, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Square } from 'lucide-react'
 import { cn } from '@piano/ui/lib'
-import { Row, swipeOf, ActionMenu, FavouriteButton } from '@piano/ui'
+import {
+  Row,
+  ROW_ACTS,
+  swipeOf,
+  ActionMenu,
+  FavouriteButton,
+  PlayButton,
+  type RowAction,
+} from '@piano/ui'
 import { type LibraryItem } from '@/features/manage-items'
 
 const LEADING = ['favourite'] as const
+const TRAILING = [ROW_ACTS.play.key] as const
 
 interface RowArranging {
   readonly handle: ReactNode
@@ -17,6 +27,17 @@ interface RowArranging {
 export function LibraryRow({ item, arrange }: { item: LibraryItem; arrange?: RowArranging }) {
   const { t } = useTranslation('common')
   const favourite = item.actions.find((action) => action.key === 'favourite')
+  const { sample } = item
+  const listen: readonly RowAction[] = sample
+    ? [
+        {
+          ...ROW_ACTS.play,
+          ...(sample.playing ? { icon: Square } : {}),
+          label: t(sample.playing ? 'stop' : 'library.listen'),
+          onSelect: sample.toggle,
+        },
+      ]
+    : []
   const face = {
     title: item.name,
     detail: [item.stage && t(`stage.${item.stage}`), item.detail].filter(Boolean).join(' · '),
@@ -24,7 +45,7 @@ export function LibraryRow({ item, arrange }: { item: LibraryItem; arrange?: Row
     lead: <ItemPicture picture={item.picture} size="row" />,
     trailing:
       item.trailing ??
-      (item.third && !item.stage ? (
+      (item.third && !item.stage && !sample?.playing ? (
         <span className="shrink-0 text-sm whitespace-nowrap text-muted-foreground small-phone:hidden">
           {item.third}
         </span>
@@ -45,9 +66,21 @@ export function LibraryRow({ item, arrange }: { item: LibraryItem; arrange?: Row
         {...face}
         opens={false}
         render={item.link}
-        swipe={{ leading: swipeOf(item.actions, LEADING) }}
+        swipe={{
+          leading: swipeOf(item.actions, LEADING),
+          trailing: swipeOf(listen, TRAILING),
+        }}
         controls={
           <>
+            {sample ? (
+              <span className={cn(!sample.playing && 'sr-only focus-within:not-sr-only')}>
+                <PlayButton
+                  label={t('library.listenTo', { name: item.name })}
+                  playing={sample.playing}
+                  onPlay={sample.toggle}
+                />
+              </span>
+            ) : null}
             {favourite ? (
               <FavouriteButton on={item.favourite} onToggle={() => favourite.onSelect()} />
             ) : null}

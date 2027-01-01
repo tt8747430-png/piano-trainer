@@ -64,6 +64,7 @@ export interface LibraryItem {
   readonly favourite: boolean
   readonly actions: readonly RowAction[]
   readonly trailing?: ReactNode
+  readonly sample?: { readonly playing: boolean; toggle(): void }
   readonly hiddenPlace?: LibraryGroup | null
   readonly hide?: { readonly hidden: boolean; toggle(): void }
   readonly remove?: () => (() => void) | null

@@ -16,7 +16,10 @@ import {
   type LibraryGroup,
   type LibraryItem,
 } from '@/features/manage-items'
+import { progressionRow, rowSounds } from '@/features/playback'
 import { localText } from '@/shared/i18n'
+import { usePlayback } from '@/shared/lib/services'
+import { C_MAJOR, note } from '@piano/music'
 
 export function useProgressionLibrary(mode: KeyMode | 'any'): {
   groups: readonly LibraryGroup[]
@@ -27,6 +30,7 @@ export function useProgressionLibrary(mode: KeyMode | 'any'): {
   const favourites = usePracticeFavourites('progressions')
   const progressions = useProgressions()
   const repository = useProgressionsRepository()
+  const { playing, toggle } = usePlayback<string>()
   const styles = progressionStyles().filter(({ key }) =>
     progressions.some((progression) => progression.style === key),
   )
@@ -60,6 +64,19 @@ export function useProgressionLibrary(mode: KeyMode | 'any'): {
       ),
       favourite: favourite.on,
       actions: [favouriteAction(favourite)],
+      sample: {
+        playing: playing === progression.id,
+        toggle: () =>
+          toggle(progression.id, () =>
+            rowSounds(
+              progressionRow(
+                progressionNumerals(progression, minor),
+                minor ? { tonic: note('A'), minor } : C_MAJOR,
+                'triads',
+              ),
+            ),
+          ),
+      },
       ...(editing ? { remove: () => editing.remove(progression.id) } : {}),
     }
   })

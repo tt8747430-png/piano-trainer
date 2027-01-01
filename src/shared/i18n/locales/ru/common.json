@@ -65,6 +65,8 @@
     "favourites": "Избранное",
     "favourite": "Добавить в избранное",
     "unfavourite": "Убрать из избранного",
+    "listen": "Послушать",
+    "listenTo": "Послушать: {{name}}",
     "moreOf": "Ещё: {{name}}",
     "clearFilters": "Сбросить фильтры",
     "filtered": "Показано: {{shown}} из {{total}}",

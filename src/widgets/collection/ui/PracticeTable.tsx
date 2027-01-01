@@ -1,5 +1,5 @@
 import { ItemPicture } from '@piano/ui/music'
-import { ActionMenu, ItemTable, FavouriteButton, type ItemColumn } from '@piano/ui'
+import { ActionMenu, ItemTable, FavouriteButton, PlayButton, type ItemColumn } from '@piano/ui'
 import { setSectionFolded } from '@/features/preferences'
 import { selectSectionFolded, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { useTranslation } from 'react-i18next'
@@ -123,6 +123,19 @@ export function PracticeTable({
           direction: 'ascending',
           onSort: (by) => sorting.onSort(by === sorting.sort ? 'group' : by),
         }}
+        {...(sections.some(({ items }) => items.some(({ sample }) => sample))
+          ? {
+              pointedAction: ({ name, sample }) =>
+                sample ? (
+                  <PlayButton
+                    label={t('common:library.listenTo', { name })}
+                    title={t(sample.playing ? 'common:stop' : 'common:library.listen')}
+                    playing={sample.playing}
+                    onPlay={sample.toggle}
+                  />
+                ) : null,
+            }
+          : {})}
         rowActions={(item) => <ItemControls item={item} />}
       />
     </div>
