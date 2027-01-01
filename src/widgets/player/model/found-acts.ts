@@ -1,6 +1,7 @@
 import { History } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { MenuAction, SearchedItem } from '@piano/ui'
+import type { PlayerBarChoice } from './player-bar'
 import type { SongAct, SongMenuHistory, SongMenuPlace } from '../ui/SongMenu'
 
 const found = (id: string, icon: SongAct['icon'], act: MenuAction): SearchedItem => ({
@@ -25,6 +26,20 @@ export const foundActs = (acts: readonly SongAct[]): readonly SearchedItem[] =>
             }))
         : [found(`song/${act.key}`, act.icon, act)],
     )
+
+export const foundChoices = (choices: readonly PlayerBarChoice[]): readonly SearchedItem[] =>
+  choices.flatMap((choice) =>
+    choice.options
+      .filter((option) => !option.chosen)
+      .map((option) => ({
+        id: `choice/${choice.key}/${option.value}`,
+        label: option.label,
+        icon: choice.icon,
+        detail: choice.label,
+        alsoCalled: `${choice.label} ${option.label}`,
+        run: option.pick,
+      })),
+  )
 
 export const foundPlaces = (
   places: readonly SongMenuPlace[],

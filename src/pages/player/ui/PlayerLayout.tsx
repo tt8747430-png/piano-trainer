@@ -28,6 +28,7 @@ import {
   RhythmMeter,
   SongPlayerBar,
   useSongPlayerBarForm,
+  foundChoices,
   SLOWER,
   speedTempo,
   useFoundActs,
@@ -343,7 +344,7 @@ export function PlayerLayout({
             onValue={(next) => panels.onOpen(next ?? 'none')}
             search={{
               actions: found,
-              more: () => [...acts, ...places()],
+              more: () => [...foundChoices(paceChoices), ...acts, ...places()],
               onShortcuts: openShortcuts,
             }}
             panel={
