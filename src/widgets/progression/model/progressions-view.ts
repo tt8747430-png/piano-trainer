@@ -40,15 +40,19 @@ export function playedNumerals(view: ProgressionsView): Numeral[] {
   return view.lead ? withLeadIns(numerals, view.lead, key) : numerals
 }
 
-export function chordPlayerSearch(view: ProgressionsView) {
+function grownNumerals(view: ProgressionsView): Numeral[] {
   const key = keyFromParam(view.key)
-  const numerals = playedNumerals(view).map((numeral) =>
+  return playedNumerals(view).map((numeral) =>
     numeralGrows(numeral)
-      ? { ...numeral, quality: numeralChord(numeral, key, view.size).quality }
+      ? { ...numeral, quality: numeralChord(numeral, key, view.size, view.mode).quality }
       : numeral,
   )
-  return { p: numeralsParam(numerals), key: view.key }
 }
+
+export const chordPlayerSearch = (view: ProgressionsView) => ({
+  p: numeralsParam(grownNumerals(view)),
+  key: view.key,
+})
 
 export const rowPosition = ({
   voicing,
@@ -110,9 +114,9 @@ export interface InPlayer {
 export function playerSearch(view: ProgressionsView, settings: ProgressionsSettings): InPlayer {
   const pattern = viewProgression(view)?.pattern
   return {
-    p: numeralsParam(playedNumerals(view)),
+    p: numeralsParam(view.mode ? grownNumerals(view) : playedNumerals(view)),
     key: view.key,
-    ...(view.size === 'triads' ? {} : { chordSize: view.size }),
+    ...(view.size === 'triads' || view.mode ? {} : { chordSize: view.size }),
     ...(pattern ? { pattern } : {}),
     ...rowPosition(settings),
   }

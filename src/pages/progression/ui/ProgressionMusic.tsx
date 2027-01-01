@@ -26,7 +26,7 @@ export function ProgressionMusic({
   const { t } = useTranslation(['music', 'player', 'practice'])
   const progression = useProgression({ chords, position, onShow, chooses: true })
   const { playing, looping, onPlay, onLoop } = progression
-  usePlayKey(onPlay, true)
+  usePlayKey(onPlay)
   return (
     <div className="flex flex-col gap-3">
       <ProgressionFunctions progression={progression} />

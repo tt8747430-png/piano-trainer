@@ -51,7 +51,6 @@ import {
   keyParam,
   keysAround,
   modeKey,
-  numeralChord,
   numeralGrows,
   printedSymbol,
 } from '@piano/music'
@@ -105,6 +104,7 @@ export function ProgressionScreen({
   const scaleName = useScaleName()
   const settings = useSettings(selectProgressions)
   const key = keyFromParam(view.key)
+  const rowKey = view.mode ? modeKey(key.tonic, view.mode) : key
   const played = playedNumerals(view)
   const change = (next: Partial<ProgressionsView>) => onChange(changedView(view, next))
   const row = progressionRow(played, key, view.size, { mode: view.mode, names: settings.names })
@@ -222,7 +222,7 @@ export function ProgressionScreen({
             <ProgressionMusic
               key={context}
               chords={row}
-              musicKey={view.mode ? modeKey(key.tonic, view.mode) : key}
+              musicKey={rowKey}
               position={rowPosition(settings)}
               onShow={setKeys}
               menu={{
@@ -251,8 +251,8 @@ export function ProgressionScreen({
           <div className="flex min-w-0 flex-col gap-4 lg:gap-6">
             <ProgressionPractice musicKey={key} inPlayer={playerSearch(view, settings)} />
             <ProgressionBetween
-              chords={played.map((numeral) => numeralChord(numeral, key, view.size))}
-              musicKey={key}
+              chords={row.map(({ chord }) => chord)}
+              musicKey={rowKey}
               onShow={setKeys}
             />
             <ProgressionSongs line={view.p} minor={key.minor} modal={view.mode !== undefined} />
