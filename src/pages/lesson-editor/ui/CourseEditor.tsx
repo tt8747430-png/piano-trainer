@@ -16,7 +16,7 @@ import {
 
 import { hasAbout } from '@/entities/lesson'
 import { STAGES } from '@/entities/step'
-import { useAddLesson, useCourseDraft, useUnpublishedNames } from '@/features/edit-score'
+import { useAddLesson, useCourseDraft, useUnpublishedLessons } from '@/features/edit-score'
 import { useFixedT, localText } from '@/shared/i18n'
 import { Picker, type EditAction, Group, Field, Row, type WayBack } from '@piano/ui'
 import { RichTextEditor, DraftScreen } from '@/widgets/document'
@@ -54,10 +54,10 @@ function CourseDocument({
   }
   const ids = record.lessons ?? course.lessons.map((lesson) => lesson.id)
   const lessons = new Map(course.lessons.map((lesson) => [lesson.id, lesson]))
-  const unpublishedName = useUnpublishedNames(locale, course.id)
+  const unpublished = useUnpublishedLessons(locale, course.id)
   const titleOf = (id: string) => {
     const lesson = lessons.get(id)
-    return lesson ? localText(lesson.title, locale) : unpublishedName(id)
+    return lesson ? localText(lesson.title, locale) : unpublished.nameOf(id)
   }
   return (
     <CourseParts
@@ -83,9 +83,9 @@ function CourseDocument({
           {
             title: t('learn:edit.order.addBack'),
             icon: Undo2,
-            items: course.lessons
-              .filter((lesson) => !ids.includes(lesson.id))
-              .map((lesson) => ({ key: lesson.id, title: localText(lesson.title, locale) })),
+            items: [...new Set([...lessons.keys(), ...unpublished.ids])]
+              .filter((id) => !ids.includes(id))
+              .map((id) => ({ key: id, title: titleOf(id) })),
           },
         ],
         onPick: (id) => change({ ...record, lessons: [...ids, id] }),

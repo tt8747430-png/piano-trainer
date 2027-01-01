@@ -1,5 +1,6 @@
 import type { ContentKind } from '@/shared/api/content'
 import {
+  LISTED_UNPUBLISHED,
   SOURCE_UNPUBLISHED,
   SOURCE_UNWRITABLE,
   type ContentEditingPort,
@@ -8,6 +9,7 @@ import type { ContentSourcesPort } from '@/shared/api/content-sources'
 import type { NetResult } from '@/shared/api/network'
 import { rememberedOf } from '@/shared/lib/content-source'
 import { firstDifference } from './first-difference'
+import { isList, listedItems } from './listed-items'
 import { compileText, decompileText } from './text-kinds'
 
 const THROUGH_SOURCES = ['lesson', 'course'] as const
@@ -81,9 +83,27 @@ export function editingThroughSources(
     return writeSource(kind, id, draft.value.body, rev.value)
   }
 
+  async function listsPublished(kind: ContentKind, id: string): Promise<NetResult<void>> {
+    if (!isList(kind)) return OK
+    const draft = await editing.draft(kind, id)
+    if (!draft.ok) return draft
+    const listed = draft.value === null ? [] : listedItems(kind, id, draft.value.body)
+    if (listed.length === 0) return OK
+    const drafts = await editing.drafts()
+    if (!drafts.ok) return drafts
+    const waiting = drafts.value.filter((each) => !each.published)
+    return listed.some((item) =>
+      waiting.some((each) => each.kind === item.kind && each.id === item.id),
+    )
+      ? refused(LISTED_UNPUBLISHED)
+      : OK
+  }
+
   return {
     ...editing,
     async publish(kind, id) {
+      const listed = await listsPublished(kind, id)
+      if (!listed.ok) return listed
       if (!isSourced(kind)) return editing.publish(kind, id)
       const written = await sourceFirst(kind, id)
       return written.ok ? editing.publish(kind, id, written.value) : written

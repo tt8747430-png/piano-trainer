@@ -1,4 +1,4 @@
-export { useUnpublishedNames } from './model/use-unpublished-names'
+export { useUnpublishedLessons } from './model/use-unpublished-lessons'
 export { movedLayout } from './model/moved-layout'
 export { useFramesInHand } from './model/frames-in-hand'
 export { usePageToShow } from './model/page-to-show'

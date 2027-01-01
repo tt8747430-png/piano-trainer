@@ -15,6 +15,7 @@ import {
   SOURCE_TABLES_MISSING,
   type TextKind,
 } from '@/shared/api/content-sources'
+import { LISTED_UNPUBLISHED } from '@/shared/api/content-editing'
 import { localText } from '@/shared/i18n'
 import { downloadFile, FILE_FORMATS, fileTitle } from '@/shared/lib'
 import { LAPTOP, useFileChooser, useMediaQuery, useLocale } from '@piano/ui/lib'
@@ -75,13 +76,14 @@ function useProblemWords() {
 }
 
 function useSaid() {
-  const { t } = useTranslation('admin')
+  const { t } = useTranslation(['admin', 'editor'])
   return (outcome: Outcome<unknown>): string | null => {
     if (outcome.kind === 'done') return null
     if (outcome.kind === 'refused')
       return outcome.problem.line === null
         ? t('texts.sourceBrokenAnywhere')
         : t('texts.sourceBroken', { line: outcome.problem.line })
+    if (outcome.code === LISTED_UNPUBLISHED) return t('editor:original.listedUnpublished')
     if (outcome.code === SOURCE_CHANGED) return t('texts.changedElsewhere')
     if (outcome.code === SOURCE_TABLES_MISSING) return t('texts.notSetTitle')
     return outcome.reason === 'offline' ? t('texts.saveOffline') : t('texts.saveFailed')

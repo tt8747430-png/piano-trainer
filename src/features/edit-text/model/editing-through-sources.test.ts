@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { SOURCE_UNPUBLISHED, SOURCE_UNWRITABLE } from '@/shared/api/content-editing'
+import {
+  LISTED_UNPUBLISHED,
+  SOURCE_UNPUBLISHED,
+  SOURCE_UNWRITABLE,
+} from '@/shared/api/content-editing'
 import { compileText, contentSources } from './text-kinds'
 import { editedLesson as edited, LESSON, LESSON_ROW } from '../testing/rows'
 import { fakeServer } from '../testing/server'
@@ -93,6 +97,33 @@ describe('editingThroughSources', () => {
     expect(server.items.get(server.key('lesson', ID))).toStrictEqual(LESSON)
     expect(server.kept.get(server.key('lesson', ID))?.rev).toBe(2)
     expect(compiledKept(server)).toStrictEqual({ ok: true, value: LESSON })
+  })
+
+  it('refuses a level listing a lesson not published yet, and takes it once it is', async () => {
+    const server = fakeServer()
+    const body = {
+      id: 'basics',
+      stage: 'beginner',
+      title: { en: 'Basics', ru: 'Основы' },
+      goal: { en: 'Read and play.', ru: 'Читать и играть.' },
+      chapters: [
+        {
+          id: 'keys',
+          title: { en: 'Keys', ru: 'Клавиши' },
+          steps: [{ kind: 'lesson', lessonId: ID }],
+        },
+      ],
+    }
+    await server.editing.saveDraft('journey', 'basics', { body, meta: {} })
+    await server.editing.saveDraft('lesson', ID, { body: LESSON, meta: {} })
+
+    expect(await server.editing.publish('journey', 'basics')).toStrictEqual({
+      ok: false,
+      reason: 'refused',
+      code: LISTED_UNPUBLISHED,
+    })
+    server.publish('lesson', ID, LESSON)
+    expect(await server.editing.publish('journey', 'basics')).toMatchObject({ ok: true })
   })
 
   it('publishes other kinds as before, with no source', async () => {

@@ -14,7 +14,7 @@ import {
 import {
   PublishDraftButton,
   useAddLesson,
-  useUnpublishedNames,
+  useUnpublishedLessons,
   useJourneyDraft,
 } from '@/features/edit-score'
 import { useFixedT, localText } from '@/shared/i18n'
@@ -105,7 +105,7 @@ function LevelDocument({
   const shown = useLocale()
   const stepTitle = useStepTitle()
   const words = useFixedT(locale, 'learn')
-  const unpublishedName = useUnpublishedNames(locale)
+  const unpublished = useUnpublishedLessons(locale)
   const [journey, setJourney] = useState(initial)
   const latest = useRef(initial)
   const known = useRef(stepsByRow(initial))
@@ -140,7 +140,7 @@ function LevelDocument({
     const lesson = lessonById(step.lessonId)
     return {
       key,
-      title: lesson ? localText(lesson.title, locale) : unpublishedName(step.lessonId),
+      title: lesson ? localText(lesson.title, locale) : unpublished.nameOf(step.lessonId),
       detail: lesson ? undefined : t('edit.order.unpublished'),
       link: <Link to="/lessons/$lessonId/edit" params={{ lessonId: step.lessonId }} />,
     }

@@ -59,3 +59,4 @@ export interface ContentEditingPort {
 
 export const SOURCE_UNPUBLISHED = 'source-unpublished'
 export const SOURCE_UNWRITABLE = 'source-unwritable'
+export const LISTED_UNPUBLISHED = 'listed-unpublished'

@@ -1,4 +1,4 @@
-import type { ContentEditingPort } from '@/shared/api/content-editing'
+import { DRAFTED_KINDS, type ContentEditingPort } from '@/shared/api/content-editing'
 import type { ContentSourcesPort } from '@/shared/api/content-sources'
 import type { Catalogs } from '@/shared/lib/content-source'
 import { editingThroughSources } from '../model/editing-through-sources'
@@ -23,7 +23,20 @@ export function fakeServer() {
     published: async (kind, id) =>
       items.has(key(kind, id)) ? ok(items.get(key(kind, id))) : missing,
     create: async () => ok(undefined),
-    drafts: async () => ok([]),
+    drafts: async () =>
+      ok(
+        DRAFTED_KINDS.flatMap((kind) =>
+          [...drafts.keys()]
+            .filter((each) => each.startsWith(key(kind, '')))
+            .map((each) => ({
+              kind,
+              id: each.slice(key(kind, '').length),
+              title: undefined,
+              updatedAt: '',
+              published: items.has(each),
+            })),
+        ),
+      ),
     draft: async (kind, id) => {
       const body = drafts.get(key(kind, id))
       return ok(body === undefined ? null : { body, meta: {}, updatedAt: '' })
