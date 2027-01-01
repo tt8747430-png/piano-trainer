@@ -3,6 +3,7 @@ import { partitionPoint, TICKS_PER_BEAT, type Midi, type Tick } from '@piano/mus
 import { staffOf } from '@piano/music/notation'
 import type { Take, TakeNote } from './types'
 import { takeBarCount } from './bars'
+import { onBeatMs } from './on-beat'
 
 type Played = Pick<Performance, 'notes' | 'bars'>
 
@@ -19,17 +20,12 @@ interface NoteVerdict {
 export interface Feedback {
   readonly notes: readonly NoteVerdict[]
   readonly counts: Readonly<Record<Verdict, number>>
-  readonly percent: number
+  readonly percent: number | null
 }
 
-const ON_BEAT = 0.1
-const ON_BEAT_MS = { least: 40, most: 120 } as const
 const CLOSE = 0.25
 const PENALTY = { close: 0.33, off: 0.66, wrong: 1 } as const
 const WHOLE_FROM = 96
-
-export const onBeatMs = (tempo: number): number =>
-  Math.min(ON_BEAT_MS.most, Math.max(ON_BEAT_MS.least, (ON_BEAT * 60_000) / tempo))
 
 interface Due {
   readonly tick: Tick
@@ -71,7 +67,7 @@ function dueNotes(performance: Played, take: Take): Due[] {
       return { tick: note.startTick, midi: note.midi, at: from + share * (to - from) }
     })
   })
-  return due.sort((a, b) => a.at - b.at || a.midi - b.midi)
+  return due.filter(({ at }) => at < take.length).sort((a, b) => a.at - b.at || a.midi - b.midi)
 }
 
 function nearest(
@@ -125,6 +121,7 @@ export function feedbackOf(performance: Played, take: Take): Feedback {
   for (const note of due) {
     if (verdicts.has(note)) continue
     const hit = nearest(played, taken, note.at, reach)
+    if (!hit && note.at > take.length - tolerance) continue
     if (hit) taken.add(hit)
     verdicts.set(note, {
       tick: note.tick,
@@ -145,8 +142,8 @@ export function feedbackOf(performance: Played, take: Take): Feedback {
   return { notes, counts, percent: shareOf(notes) }
 }
 
-function shareOf(notes: readonly Pick<NoteVerdict, 'penalty'>[]): number {
-  if (notes.length === 0) return 0
+function shareOf(notes: readonly Pick<NoteVerdict, 'penalty'>[]): number | null {
+  if (notes.length === 0) return null
   const lost = notes.reduce((sum, note) => sum + note.penalty, 0) / notes.length
   const percent = Math.round(100 * (1 - lost))
   return percent >= WHOLE_FROM ? 100 : percent

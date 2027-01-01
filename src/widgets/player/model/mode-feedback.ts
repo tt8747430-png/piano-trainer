@@ -7,7 +7,7 @@ import {
   type Practised,
   type PracticeState,
 } from '@/features/playback'
-import { WEAK, weakestBars, weakZones } from '@/entities/take'
+import { weakestBars, weakZones } from '@/entities/take'
 import { isAsked, playedBy, type Performance } from '@piano/music/arrangement'
 import { pitchClass, type SpelledNote, sameNote } from '@piano/music'
 
@@ -144,10 +144,9 @@ export function passReport(
   const shares = steps.map((count, bar) =>
     count === 0 ? null : 1 - Math.min(count, slips[bar] ?? 0) / count,
   )
-  const worst = weakestBars(shares, (bar) => pauses[bar] ?? 0)
   return {
     score: percent >= FULL_FROM ? 100 : percent,
-    hardest: worst && worst.share < WEAK ? worst.bars : null,
+    hardest: weakestBars(shares, (bar) => pauses[bar] ?? 0),
     weak: weakZones(shares),
   }
 }

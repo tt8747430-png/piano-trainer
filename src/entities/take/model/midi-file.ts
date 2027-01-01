@@ -7,7 +7,14 @@ import {
   localDay,
   twoDigits,
 } from '@/shared/lib'
-import { beatsPerBar, beatIsDotted, meterBeats, TICKS_PER_BEAT, timeSignature } from '@piano/music'
+import {
+  beatsPerBar,
+  beatIsDotted,
+  meterBeats,
+  meterParts,
+  TICKS_PER_BEAT,
+  timeSignature,
+} from '@piano/music'
 import type { PedalKind } from '@/shared/lib/schedule'
 import type { Take } from './types'
 
@@ -19,12 +26,12 @@ const PEDAL_CONTROLLER: Readonly<Record<PedalKind, number>> = {
 
 function barBeats(take: Take): { readonly ms: number; readonly beats: number }[] {
   const beatMs = 60_000 / take.tempo
-  const eighths = beatIsDotted(take.meter) ? 3 : 2
+  const inBeat = beatIsDotted(take.meter) ? 3 : Math.max(2, meterParts(take.meter).unit / 4)
   return take.bars
     .slice(0, -1)
     .map((ms, i) => ({
       ms,
-      beats: Math.round((((take.bars[i + 1] ?? ms) - ms) / beatMs) * eighths) / eighths,
+      beats: Math.round((((take.bars[i + 1] ?? ms) - ms) / beatMs) * inBeat) / inBeat,
     }))
     .filter((bar) => bar.beats > 0)
 }

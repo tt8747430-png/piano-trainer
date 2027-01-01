@@ -50,6 +50,38 @@ function takeOf(song: Song, from: number, keys: readonly number[]): Take {
   }
 }
 
+describe('a take stopped in the middle of a bar', () => {
+  const stopped: Take = { ...takeOf(PRINTED, 0, [60, 62, 64]), length: 4040 }
+
+  it('is judged on what was recorded', () => {
+    const take = { ...stopped, notes: stopped.notes.slice(0, 2) }
+    expect(feedbackOf(PRINTED, take)).toMatchObject({ percent: 100, counts: { missed: 0 } })
+  })
+
+  it('still counts a note struck just before the stop', () => {
+    expect(feedbackOf(PRINTED, stopped).counts.right).toBe(3)
+  })
+})
+
+it('gives no score where the bars recorded ask for nothing', () => {
+  const take = takeOf(PRINTED, 0, [60])
+  expect(feedbackOf({ ...PRINTED, notes: [] }, take).percent).toBeNull()
+})
+
+describe('some bars kept of a take', () => {
+  const take = takeOf(PRINTED, 0, [60, 62, 64])
+  const early = {
+    ...take,
+    notes: take.notes.map((note, at) => (at ? { ...note, at: at * 2000 - 30 } : note)),
+  }
+  const struck = (each: Take) => each.notes.map(({ midi: key, at }) => [key, at])
+
+  it('takes a downbeat struck early with the bar it opens', () => {
+    expect(struck(keepBars(early, 1, 1))).toEqual([[62, 0]])
+    expect(struck(keepBars(early, 0, 0))).toEqual([[60, 0]])
+  })
+})
+
 describe('a take of a song with a repeat', () => {
   it.each([
     ['played through it, judged as played', takeOf(PLAYED, 0, [60, 62, 60, 62, 64]), PLAYED],

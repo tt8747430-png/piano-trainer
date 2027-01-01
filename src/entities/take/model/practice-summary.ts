@@ -29,16 +29,19 @@ export function practiceSummary(
   takes: readonly Take[],
   tempo: number,
 ): PracticeSummary | null {
-  const ordered = [...takes].sort((a, b) => a.made - b.made)
-  const last = ordered.at(-1)
+  const judged = takes
+    .toSorted((a, b) => a.made - b.made)
+    .flatMap((take) => {
+      const { notes, percent } = feedbackOf(performance, take)
+      return percent === null ? [] : [{ take, notes, percent }]
+    })
+  const last = judged.at(-1)
   if (!last) return null
-  const judged = ordered.map((take) => feedbackOf(performance, take))
-  const lastFeedback = judged.at(-1) ?? feedbackOf(performance, last)
   return {
-    last: lastFeedback.percent,
-    best: Math.max(...judged.map((feedback) => feedback.percent)),
-    bars: barShares(lastFeedback, performance.bars),
-    speed: last.tempo / tempo,
+    last: last.percent,
+    best: Math.max(...judged.map(({ percent }) => percent)),
+    bars: barShares(last, performance.bars),
+    speed: last.take.tempo / tempo,
   }
 }
 
@@ -56,7 +59,7 @@ const LOOP_SPEED = 0.7
 
 export function nextStep(summary: Pick<PracticeSummary, 'bars' | 'speed'>): NextStep | null {
   const worst = weakestBars(summary.bars)
-  if (worst && worst.share < WEAK) return { kind: 'loop', bars: worst.bars, speed: LOOP_SPEED }
+  if (worst) return { kind: 'loop', bars: worst, speed: LOOP_SPEED }
   if (summary.speed < 0.99) return { kind: 'tempo', speed: summary.speed < 0.74 ? 0.75 : 1 }
   return null
 }
@@ -85,13 +88,14 @@ export function weakAfter(
 export function weakestBars(
   bars: readonly (number | null)[],
   pausesIn: (bar: number) => number = () => 0,
-): { bars: Bars; share: number } | null {
+): Bars | null {
   let worst: { bars: Bars; share: number } | null = null
   const paused = (range: Bars) =>
     pausesIn(range.first) + (range.last > range.first ? pausesIn(range.last) : 0)
   for (const [bar, share] of bars.entries()) {
     if (share === null) continue
     const next = bars[bar + 1]
+    if (Math.min(share, next ?? share) >= WEAK) continue
     const found =
       next === null || next === undefined
         ? { bars: { first: bar, last: bar }, share }
@@ -100,5 +104,5 @@ export function weakestBars(
       worst !== null && found.share === worst.share && paused(found.bars) > paused(worst.bars)
     if (!worst || found.share < worst.share || tied) worst = found
   }
-  return worst
+  return worst?.bars ?? null
 }

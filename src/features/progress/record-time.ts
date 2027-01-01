@@ -23,7 +23,8 @@ export function recordKeyPractised(store: ProgressStore, key: string, now: Date)
   if (next !== state) store.setState({ keys: next.keys })
 }
 
-export function recordTakeAccuracy(store: ProgressStore, percent: number): void {
+export function recordTakeAccuracy(store: ProgressStore, percent: number | null): void {
+  if (percent === null) return
   const state = store.getState()
   const next = withBestTake(state, percent)
   if (next !== state) store.setState({ bestTake: next.bestTake })
