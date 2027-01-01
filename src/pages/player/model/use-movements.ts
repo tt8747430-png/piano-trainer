@@ -1,6 +1,5 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import { flowCasts, flowOf, isDegreePiece, type FlowId, type Piece } from '@/entities/piece'
-import type { PracticePlayer } from '@/widgets/player'
 import { movementSearch } from './movement-search'
 import type { PlayerSearch } from './player-search'
 
@@ -28,7 +27,7 @@ export function useMovements(
     nextSong,
   }: {
     tempo: number | undefined
-    practice: PracticePlayer['practice']
+    practice: { readonly state: { readonly playing: boolean }; readonly play: () => void }
     playsOn: PlaysOn
     timesThrough: number
     recording: boolean
