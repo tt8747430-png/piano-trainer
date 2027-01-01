@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { expect, it, vi } from 'vitest'
 import { renderHook } from 'vitest-browser-react'
 import type { ChartPiece } from '@/entities/piece'
@@ -73,4 +74,31 @@ it.each([
     song: nextSong.mock.calls.length,
     playsOn: set.mock.calls.some(([on]) => on === true),
   }).toEqual(expected)
+})
+
+it.each([
+  ['starts the next song after the pause', [], 1],
+  ['leaves it still once the learner has played and paused it', [true, false], 0],
+])('%s', async (_, pressed, starts) => {
+  vi.useFakeTimers()
+  const play = vi.fn()
+  const { rerender, unmount } = await renderHook(
+    (playing = false) => {
+      const [on, set] = useState(true)
+      return useMovements(oneMovement, vi.fn(), {
+        tempo: undefined,
+        practice: { state: { playing }, play },
+        playsOn: { on, set },
+        timesThrough: 0,
+        recording: false,
+        nextSong: undefined,
+      })
+    },
+    { initialProps: false },
+  )
+  for (const playing of pressed) await rerender(playing)
+  vi.advanceTimersByTime(2500)
+  expect(play).toHaveBeenCalledTimes(starts)
+  await unmount()
+  vi.useRealTimers()
 })

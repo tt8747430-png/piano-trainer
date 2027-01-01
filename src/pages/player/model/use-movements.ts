@@ -42,13 +42,20 @@ export function useMovements(
   }
   const goOn = useEffectEvent(() => {
     playsOn.set(false)
-    if (!practice.state.playing) practice.play()
+    practice.play()
   })
   useEffect(() => {
     if (!playsOn.on) return
     const pause = setTimeout(goOn, PAUSE_MS)
     return () => clearTimeout(pause)
   }, [playsOn.on])
+  const startedByHand = useEffectEvent(() => {
+    if (playsOn.on) playsOn.set(false)
+  })
+  const { playing } = practice.state
+  useEffect(() => {
+    if (playing) startedByHand()
+  }, [playing])
   const playedThrough = useEffectEvent(() => {
     if (recording) return
     const casts = several ? flowCasts(several) : []
