@@ -1,12 +1,12 @@
 import { bothLanguages, inLocale } from '@/shared/i18n'
 import type { LocalText } from '@piano/ui/lib'
-import { withFavourites, freshNumber } from '@/shared/lib'
+import { withFavourites, freshNumber, keptText } from '@/shared/lib'
 import type { BookPattern } from '../book'
 import { figureBook, isLeftFigureId, isRightFigureId, type FigureBook } from '../figure-book'
 import { figurePattern } from '../figure-pattern'
 import type { PatternEditing, PatternMaking, PatternSource } from '../patterns'
 import type { LeftFigureId, RightFigureId } from '../types'
-import { keptName, keptText, personalPatternId } from './ids'
+import { keptName, personalPatternId } from './ids'
 import type { PersonalPattern, PersonalPatternsStore } from './store'
 
 export const PERSONAL_GROUP = 'personal'
@@ -64,7 +64,7 @@ export function personalPatternSource(store: PersonalPatternsStore): PatternSour
         : false
     },
     save: (id, { name, rh, lh }) => {
-      const kept = keptText(name)
+      const kept = keptText(name, keptName)
       const record = recordAt(id)
       return kept && record && isRightFigureId(rh) && isLeftFigureId(lh)
         ? write({ ...record, name: kept, rh, lh })

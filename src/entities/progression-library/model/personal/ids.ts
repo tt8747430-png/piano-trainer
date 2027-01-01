@@ -1,5 +1,5 @@
 import type { LocalText } from '@piano/ui/lib'
-import { isRecord } from '@/shared/lib'
+import { isRecord, keptText, nameWithin } from '@/shared/lib'
 import { isChurchMode, readsAsNumerals, type ChurchMode } from '@piano/music'
 
 export type PersonalProgressionId = `progression-${number}`
@@ -21,17 +21,7 @@ export function renameProgression(id: string): string {
   return number === undefined ? id : personalProgressionId(Number(number))
 }
 
-export function keptName(text: string): string | null {
-  const name = text.trim()
-  return name.length > 0 && name.length <= PROGRESSION_NAME_MAX ? name : null
-}
-
-export function keptText(value: unknown): LocalText | null {
-  if (!isRecord(value)) return null
-  const en = typeof value['en'] === 'string' ? keptName(value['en']) : null
-  const ru = typeof value['ru'] === 'string' ? keptName(value['ru']) : null
-  return en === null || ru === null ? null : { en, ru }
-}
+export const keptName = nameWithin(PROGRESSION_NAME_MAX)
 
 export interface PersonalProgression {
   readonly id: PersonalProgressionId
@@ -44,7 +34,7 @@ export interface PersonalProgression {
 export function personalProgression(saved: unknown): PersonalProgression | null {
   if (!isRecord(saved)) return null
   const { id, name, line, minor, mode } = saved
-  const kept = keptText(name)
+  const kept = keptText(name, keptName)
   if (!isPersonalProgressionId(id) || !kept || !readsAsNumerals(line) || typeof minor !== 'boolean')
     return null
   return { id, name: kept, line, minor, ...(isChurchMode(mode) ? { mode } : {}) }

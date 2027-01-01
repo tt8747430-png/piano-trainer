@@ -1,5 +1,5 @@
 import { joinMovements } from '@/entities/piece'
-import { dotExtension, FILE_FORMATS, nameOrder } from '@/shared/lib'
+import { dotExtension, FILE_FORMATS, nameOrder, lastPart } from '@/shared/lib'
 import {
   decodeXml,
   isMscx,
@@ -72,7 +72,6 @@ const PACKED_SCORE = /\.(mxl|mscz)$/i
 const inOrder = nameOrder('en')
 const byName = (a: { readonly name: string }, b: { readonly name: string }) =>
   inOrder(a.name, b.name)
-const baseName = (path: string) => path.slice(path.lastIndexOf('/') + 1)
 
 function scoreSource(name: string, text: string): ScoreSource {
   if (!looksLikeXml(text)) throw new NotAScoreError(`${name} is no XML`)
@@ -89,7 +88,7 @@ class UnreadFile extends Error {
 
 const namedSources = (file: MusicFile): Promise<ScoreSources> =>
   sourcesOf(file).catch((error: unknown) => {
-    throw error instanceof UnreadFile ? error : new UnreadFile(baseName(file.name), error)
+    throw error instanceof UnreadFile ? error : new UnreadFile(lastPart(file.name), error)
   })
 
 async function sourcesIn(files: readonly MusicFile[]): Promise<ScoreSources> {
@@ -98,7 +97,7 @@ async function sourcesIn(files: readonly MusicFile[]): Promise<ScoreSources> {
     if (!opus) continue
     const folder = file.name.slice(0, file.name.lastIndexOf('/') + 1)
     const scores = opus.files.map((path) => {
-      const score = files.find(({ name }) => name === folder + path || name === baseName(path))
+      const score = files.find(({ name }) => name === folder + path || name === lastPart(path))
       if (!score) throw new MxlError(`${path} is named in the opus and missing`)
       return score
     })
@@ -114,13 +113,13 @@ async function sourcesIn(files: readonly MusicFile[]): Promise<ScoreSources> {
 }
 
 async function sourcesOf({ name, bytes }: MusicFile): Promise<ScoreSources> {
-  if (isMidiFile(bytes)) return { sources: [{ kind: 'midi', name: baseName(name), bytes }] }
-  if (!isZip(bytes)) return { sources: [scoreSource(baseName(name), decodeXml(bytes))] }
+  if (isMidiFile(bytes)) return { sources: [{ kind: 'midi', name: lastPart(name), bytes }] }
+  if (!isZip(bytes)) return { sources: [scoreSource(lastPart(name), decodeXml(bytes))] }
   if (!isPackedScore(bytes) && !PACKED_SCORE.test(name)) return sourcesIn(await unzipMusic(bytes))
   const text = await unzipScore(bytes)
   return readOpus(text)
     ? sourcesIn(await unzipMusic(bytes))
-    : { sources: [scoreSource(baseName(name), text)] }
+    : { sources: [scoreSource(lastPart(name), text)] }
 }
 
 const songOfSource = (source: ScoreSource, concert?: ReadonlySet<number>): SongFileResult =>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseLesson } from '@/entities/lesson/@x/course'
 import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
-import { parseTemplate, parseTemplateDraft } from './template'
+import { parseTemplate } from './template'
 
 const text = (en: string, ru = en) => ({ en, ru })
 
@@ -51,12 +51,10 @@ describe('parseTemplate', () => {
     ['lessons written out in place', 'lessons.0', template({ lessons: [{ id: 'day-1' }] })],
   ])('refuses %s, naming the field', (_, field, row) => {
     expect(parseTemplate('two-weeks', row)).toMatchObject({ ok: false, field })
-    expect(parseTemplateDraft('two-weeks', row)).toMatchObject({ ok: false, field })
   })
 
-  it('takes a draft still to be translated, and refuses it for publishing', () => {
+  it('refuses a row still to be translated', () => {
     const draft = template({ line: { en: 'A lesson a day', ru: '' } })
-    expect(parseTemplateDraft('two-weeks', draft)).toStrictEqual({ ok: true, value: draft })
     expect(parseTemplate('two-weeks', draft)).toMatchObject({ ok: false, field: 'line.ru' })
   })
 })

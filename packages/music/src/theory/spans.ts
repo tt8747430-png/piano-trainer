@@ -79,10 +79,12 @@ export const hairpinWords = (span: HairpinSpan<unknown>): string =>
     .filter(Boolean)
     .join(' ')
 
+export const isCurveKind = (kind: string): kind is 'slur' | 'tie' =>
+  kind === 'slur' || kind === 'tie'
+
 export const isCurve = <S extends { readonly kind: SpanKind }>(
   span: S,
-): span is Extract<S, { readonly kind: 'slur' | 'tie' }> =>
-  span.kind === 'slur' || span.kind === 'tie'
+): span is Extract<S, { readonly kind: 'slur' | 'tie' }> => isCurveKind(span.kind)
 
 export const graceOf = (span: Span<unknown>): number | undefined =>
   isCurve(span) ? span.grace : undefined

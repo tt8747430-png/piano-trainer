@@ -1,10 +1,10 @@
 import type { LocalText } from '@piano/ui/lib'
 import type { StoreApi } from 'zustand/vanilla'
-import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
+import { createSavedStore, isRecord, savedObject, type SavingOptions, keptText } from '@/shared/lib'
 import { isLeftFigureId, isRightFigureId } from '../figure-book'
 import { isPatternId } from '../groups'
 import type { LeftFigureId, PatternId, RightFigureId } from '../types'
-import { isPersonalPatternId, keptText, type PersonalPatternId } from './ids'
+import { isPersonalPatternId, keptName, type PersonalPatternId } from './ids'
 import { PERSONAL_PATTERNS_STEPS } from './steps'
 
 export const PATTERNS_STORAGE_KEY = 'pt-patterns'
@@ -42,7 +42,7 @@ export const createPersonalPatternsStore = (saving: SavingOptions = {}): Persona
 function personalPattern(saved: unknown): PersonalPattern | null {
   if (!isRecord(saved)) return null
   const { id, name, rh, lh } = saved
-  const kept = keptText(name)
+  const kept = keptText(name, keptName)
   return isPersonalPatternId(id) && kept && isRightFigureId(rh) && isLeftFigureId(lh)
     ? { id, name: kept, rh, lh }
     : null

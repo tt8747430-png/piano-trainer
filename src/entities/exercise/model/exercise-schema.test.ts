@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
-import { parseExercise, parseExerciseDraft } from './exercise-schema'
+import { parseExercise } from './exercise-schema'
 
 const text = (en: string, ru = en) => ({ en, ru })
 
@@ -61,12 +61,10 @@ describe('parseExercise', () => {
     ['too few numbers described', 'numbers', exercise({ numbers: [text('One')] })],
   ])('refuses %s, naming the field', (_, field, row) => {
     expect(parseExercise('scale', row)).toMatchObject({ ok: false, field })
-    expect(parseExerciseDraft('scale', row)).toMatchObject({ ok: false, field })
   })
 
-  it('takes a draft still to be translated, and refuses it for publishing', () => {
+  it('refuses a row still to be translated', () => {
     const draft = exercise({ how: { en: 'Up and down', ru: '' } })
-    expect(parseExerciseDraft('scale', draft)).toStrictEqual({ ok: true, value: draft })
     expect(parseExercise('scale', draft)).toMatchObject({ ok: false, field: 'how.ru' })
   })
 })

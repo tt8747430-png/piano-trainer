@@ -1,3 +1,4 @@
+import { sameValue } from '@/shared/lib'
 import { chosenLine, lineWorded } from './line-words'
 import {
   HEADER_FIELDS,
@@ -2039,30 +2040,29 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       const of = action.of ?? 'score'
       const kind = of === 'score' ? 'score' : of.startsWith('part:') ? 'part' : 'custom'
       const layout = savedLayout(action.layout, kind)
-      if (JSON.stringify(layout ?? {}) === JSON.stringify(formatOf(draft.layouts, of) ?? {}))
-        return state
+      if (sameValue(layout ?? {}, formatOf(draft.layouts, of) ?? {})) return state
       const layouts = withLayoutFormat(draft.layouts, of, layout)
       return commit(state, { ...draft, layouts }, {}, action.joins ?? false)
     }
     case 'customLayout': {
       const layouts = withCustomLayout(draft.layouts, action.edit)
-      if (JSON.stringify(layouts) === JSON.stringify(draft.layouts ?? {})) return state
+      if (sameValue(layouts, draft.layouts ?? {})) return state
       return commit(state, { ...draft, layouts })
     }
     case 'textStyles': {
       const styles = savedTextStyles(action.styles)
-      if (JSON.stringify(styles) === JSON.stringify(draft.styles)) return state
+      if (sameValue(styles, draft.styles)) return state
       const { styles: _was, ...rest } = draft
       return commit(state, { ...rest, ...(styles ? { styles } : {}) })
     }
     case 'notation': {
       const notation = savedNotation(action.notation) ?? {}
-      if (JSON.stringify(notation) === JSON.stringify(draft.notation)) return state
+      if (sameValue(notation, draft.notation)) return state
       return commit(state, { ...draft, notation }, {}, action.joins ?? false)
     }
     case 'playback': {
       const playback = savedPlayback(action.playback)
-      if (JSON.stringify(playback) === JSON.stringify(draft.playback)) return state
+      if (sameValue(playback, draft.playback)) return state
       const { playback: _was, ...rest } = draft
       return commit(state, playback ? { ...rest, playback } : rest, {}, action.joins ?? false)
     }

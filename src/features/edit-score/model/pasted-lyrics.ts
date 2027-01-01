@@ -7,6 +7,7 @@ import {
   type Span,
   type Syllable,
   type Tick,
+  isCurve,
 } from '@piano/music'
 import type { StaffClip } from './clip'
 import { caretLine, withLyrics, withVerse } from './lyrics'
@@ -22,7 +23,7 @@ const joinedTo =
   (n: DraftNote): boolean =>
     spans.some(
       (span) =>
-        (span.kind === 'slur' || span.kind === 'tie') &&
+        isCurve(span) &&
         voiceOf(span) === voiceOf(n) &&
         span.from < n.startTick &&
         n.startTick <= span.to,

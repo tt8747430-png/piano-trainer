@@ -1,14 +1,13 @@
 import type { Lesson } from '@/entities/lesson/@x/course'
 import type { StoreApi } from 'zustand/vanilla'
 import { parseLessonDraft } from '@/entities/lesson/@x/course'
-import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
+import { createSavedStore, isRecord, savedObject, type SavingOptions, keptText } from '@/shared/lib'
 import {
   courseLook,
   isPersonalCourseId,
   isPersonalLessonId,
   keptName,
   keptSummary,
-  keptText,
   MOST_PERSONAL_ITEMS,
   type PersonalCourse,
   type PersonalLessonId,

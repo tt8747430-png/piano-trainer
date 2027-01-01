@@ -10,7 +10,7 @@ import {
   parseRow,
   scaleKind,
   spelledNote,
-  textFor,
+  writtenText,
   type Parsed,
 } from '@/shared/lib/schema'
 import { SWING_FEELS } from '@/shared/lib/schedule'
@@ -87,56 +87,45 @@ const own = v.strictObject({
   lhOctave: handOctave,
 })
 
-function exerciseSchemas(published: boolean) {
-  const text = textFor(published)
-  return v.strictObject({
-    id: filledText,
-    order: contentOrder,
-    drill: v.picklist(EXERCISE_DRILLS),
-    group: filledText,
-    stage: v.picklist(STAGES),
-    name: text,
-    mark: v.optional(filledText),
-    focus: v.optional(text),
-    trains: text,
-    how: text,
-    numbers: v.optional(
-      v.pipe(
-        v.array(text),
-        v.length(
-          HANON_NUMBERS.length,
-          `Expected what each of the ${HANON_NUMBERS.length} numbers trains`,
-        ),
-        v.readonly(),
+export const exerciseSchema = v.strictObject({
+  id: filledText,
+  order: contentOrder,
+  drill: v.picklist(EXERCISE_DRILLS),
+  group: filledText,
+  stage: v.picklist(STAGES),
+  name: writtenText,
+  mark: v.optional(filledText),
+  focus: v.optional(writtenText),
+  trains: writtenText,
+  how: writtenText,
+  numbers: v.optional(
+    v.pipe(
+      v.array(writtenText),
+      v.length(
+        HANON_NUMBERS.length,
+        `Expected what each of the ${HANON_NUMBERS.length} numbers trains`,
       ),
+      v.readonly(),
     ),
-    hanonFigures: v.optional(
-      v.pipe(
-        v.array(hanonFigure),
-        v.length(
-          HANON_NUMBERS.length,
-          `Expected the figure of each of the ${HANON_NUMBERS.length} numbers`,
-        ),
-        v.readonly(),
+  ),
+  hanonFigures: v.optional(
+    v.pipe(
+      v.array(hanonFigure),
+      v.length(
+        HANON_NUMBERS.length,
+        `Expected the figure of each of the ${HANON_NUMBERS.length} numbers`,
       ),
+      v.readonly(),
     ),
-    options: v.strictObject({ oneKey: on, bothHands: on }),
-    fields,
-    own,
-    tempo: v.pipe(v.number(), v.integer(), v.minValue(1)),
-    swing: v.picklist(SWING_FEELS),
-  })
-}
+  ),
+  options: v.strictObject({ oneKey: on, bothHands: on }),
+  fields,
+  own,
+  tempo: v.pipe(v.number(), v.integer(), v.minValue(1)),
+  swing: v.picklist(SWING_FEELS),
+})
 
-const published = exerciseSchemas(true)
-const drafted = exerciseSchemas(false)
-
-export const exerciseSchema = published
-
-export type Exercise = v.InferOutput<typeof published>
+export type Exercise = v.InferOutput<typeof exerciseSchema>
 
 export const parseExercise = (id: string, body: unknown): Parsed<Exercise> =>
-  parseRow(published, id, body)
-
-export const parseExerciseDraft = (id: string, body: unknown): Parsed<Exercise> =>
-  parseRow(drafted, id, body)
+  parseRow(exerciseSchema, id, body)

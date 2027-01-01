@@ -1,3 +1,4 @@
+import { nameWithin } from '@/shared/lib'
 import {
   collectionHolding,
   itemsMoved,
@@ -48,10 +49,7 @@ export const shelfOf = (
   collections: collections.filter((each) => each.kind === library),
 })
 
-export function arrangedName(name: string): string | null {
-  const kept = name.trim()
-  return kept.length > 0 && kept.length <= ARRANGED_NAME_MAX ? kept : null
-}
+export const arrangedName = nameWithin(ARRANGED_NAME_MAX)
 
 const without = <T>(list: readonly T[], value: T): T[] => list.filter((each) => each !== value)
 const omit = <V>(record: Readonly<Record<string, V>>, keys: readonly string[]): Record<string, V> =>

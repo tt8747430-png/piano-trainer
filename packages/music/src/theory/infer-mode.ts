@@ -1,3 +1,5 @@
+import { pitchClass } from './pitch'
+
 interface SoundedNote {
   readonly midi: number
   readonly startTick: number
@@ -8,7 +10,7 @@ const lowestIn = (notes: readonly SoundedNote[], from: number, to: number): numb
   return inside.length > 0 ? Math.min(...inside.map((note) => note.midi)) % 12 : undefined
 }
 
-const majorTonic = (fifths: number): number => (((fifths * 7) % 12) + 12) % 12
+const majorTonic = (fifths: number): number => pitchClass(fifths * 7)
 
 const NATURALS: Readonly<Record<string, number>> = {
   c: 0,
@@ -38,7 +40,7 @@ function minorNamed(title: string): number | undefined {
   const raised =
     ending === 'is' || (sign !== undefined && ['sharp', 'диез', '#', '♯'].includes(sign))
   const lowered = !raised && (sign ?? ending) !== undefined
-  return (natural + (raised ? 1 : lowered ? -1 : 0) + 12) % 12
+  return pitchClass(natural + (raised ? 1 : lowered ? -1 : 0))
 }
 
 export function minorByTitle(

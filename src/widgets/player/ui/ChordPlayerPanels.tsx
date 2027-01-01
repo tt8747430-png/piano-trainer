@@ -13,7 +13,7 @@ import { setChordPlayer } from '@/features/preferences'
 import { localText } from '@/shared/i18n'
 import { formatPercent, useLocale } from '@piano/ui/lib'
 import { relayMeter, SHEET_METERS, type SheetMeter } from '@piano/music/arrangement'
-import { KEYBOARD_SOUNDS, pitchClassOf } from '@piano/music'
+import { KEYBOARD_SOUNDS, pitchClassOf, pitchClass } from '@piano/music'
 import { CHORD_SHOWS, type ChordShow } from '../model/view'
 import { Group, Choice, Field, Listbox, Row, sayUndo, Slider, Stepper } from '@piano/ui'
 import { watchChordTracks, type ChordTrackInHand } from '../model/use-chord-track'
@@ -304,7 +304,7 @@ export function KeyBody({ hand }: { hand: ChordTrackInHand }) {
       label={t('chordPlayer.playback.key')}
       value={hand.shown.key}
       onChange={({ tonic }) => {
-        const up = (pitchClassOf(tonic) - pitchClassOf(hand.sheet.key.tonic) + 12) % 12
+        const up = pitchClass(pitchClassOf(tonic) - pitchClassOf(hand.sheet.key.tonic))
         hand.setBand({ transpose: up > TRANSPOSE_RANGE.max ? up - 12 : up })
       }}
     />

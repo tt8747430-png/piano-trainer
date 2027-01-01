@@ -42,6 +42,7 @@ import {
   SUBSTITUTION_DELAYS,
   TICKS_PER_BEAT,
   type TempoFlag,
+  BEAM_MARKS,
 } from '@piano/music'
 
 export const PROPERTY_GROUPS = [
@@ -112,7 +113,6 @@ const ON_EVERY_NOTE: readonly PropertyGroup[] = [
   'ties',
 ]
 
-const BEAMS = ['join', 'break', 'start', 'secondary'] as const
 const FEATHERS = ['featherAccel', 'featherRit'] as const
 
 const TEMPO_EXPRESSIONS: ReadonlySet<string> = new Set(expressionsIn('tempo'))
@@ -440,8 +440,8 @@ function noteProperties(
       active: beamMarked(state),
       clear: { type: 'beam', beam: null },
       pick: {
-        value: BEAMS.find((beam) => beamedAs(state, beam)) ?? null,
-        options: BEAMS.map((beam) => ({
+        value: BEAM_MARKS.find((beam) => beamedAs(state, beam)) ?? null,
+        options: BEAM_MARKS.map((beam) => ({
           value: beam,
           label: t(`properties.beams.${beam}`),
           act: { type: 'beam', beam },

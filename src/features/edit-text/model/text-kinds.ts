@@ -1,3 +1,4 @@
+import { lastPart } from '@/shared/lib'
 import {
   compileCatalog,
   compileCourse,
@@ -35,8 +36,6 @@ interface ContentSource extends Written {
   readonly body: unknown
 }
 
-const ownId = (id: string) => id.slice(id.lastIndexOf('/') + 1)
-
 function written<T>(parsed: Parsed<T>, decompile: (value: T) => Written): Parsed<Written> {
   return parsed.ok ? { ok: true, value: decompile(parsed.value) } : parsed
 }
@@ -44,7 +43,7 @@ function written<T>(parsed: Parsed<T>, decompile: (value: T) => Written): Parsed
 export function decompileText(kind: TextKind, id: string, body: unknown): Parsed<Written> {
   switch (kind) {
     case 'lesson':
-      return written(parseLesson(ownId(id), body), decompileLesson)
+      return written(parseLesson(lastPart(id), body), decompileLesson)
     case 'course':
       return written(parseCourseRecord(id, body), decompileCourse)
     case 'journey':

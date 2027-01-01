@@ -1,3 +1,4 @@
+import { isOneOf } from '@piano/ui/lib'
 import {
   BRACKET_LINES,
   NOTE_LINE_LOOKS,
@@ -8,6 +9,7 @@ import {
   type NoteMarks,
   type NoteVoice,
   type Tick,
+  OCTAVE_LINES,
 } from '@piano/music'
 import { type Draft, type DraftNote, type DraftSpan, type NoteLayer, barAt } from '@/entities/piece'
 import { hairpinOver, slurOver, spansOn, withSpans } from './spans'
@@ -55,9 +57,7 @@ export const noteLineLook = (line: Line): NoteLineLook | null =>
     ? 'solid'
     : (NOTE_LINE_LOOKS.find((look) => line === `noteLine-${look}`) ?? null)
 
-const OCTAVES = ['8va', '8vb', '15ma', '15mb', '22ma', '22mb'] as const
-type OctaveLineChoice = (typeof OCTAVES)[number]
-const isOctave = (line: Line): line is OctaveLineChoice => OCTAVES.some((octave) => octave === line)
+const isOctave = isOneOf(OCTAVE_LINES)
 const isBracket = (line: Line): line is BracketLine =>
   BRACKET_LINES.some((bracket) => bracket === line)
 

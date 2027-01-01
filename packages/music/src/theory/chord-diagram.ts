@@ -1,7 +1,7 @@
 import { spellChord, type Chord } from './chord'
 import { DIAGRAM_KEYS } from './keyboard'
 import { pitchClassOf } from './note'
-import { midi, pitchClass, type Midi, type PitchClass } from './pitch'
+import { keyFrom, type Midi, type PitchClass, pitchClass } from './pitch'
 
 interface DiagramKeys {
   readonly keys: readonly Midi[]
@@ -10,13 +10,11 @@ interface DiagramKeys {
 
 const LOWEST = DIAGRAM_KEYS.from
 
-const aboveKey = (key: number, tone: PitchClass): Midi => midi(key + pitchClass(tone - key))
-
 function stacked(from: number, tones: readonly PitchClass[]): Midi[] {
   const keys: Midi[] = []
   let least = from
   for (const tone of tones) {
-    const key = aboveKey(least, tone)
+    const key = keyFrom(least, tone)
     keys.push(key)
     least = key + 1
   }
@@ -39,6 +37,6 @@ export function diagramKeys({ root, quality, bass, bassQuality }: Chord): Diagra
   const low = stacked(LOWEST, under)
   return {
     keys: [...low, ...stacked((low.at(-1) ?? LOWEST) + 1, tones)],
-    bass: aboveKey(LOWEST, lowest),
+    bass: keyFrom(LOWEST, lowest),
   }
 }

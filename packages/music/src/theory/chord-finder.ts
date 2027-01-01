@@ -18,6 +18,7 @@ import {
   plainRoot,
   plainSpelling,
   type SpelledNote,
+  sameNote,
 } from './note'
 import { midi, pitchClass, type Midi, type PitchClass } from './pitch'
 import { MOST_INVERSIONS } from './inversion'
@@ -287,7 +288,7 @@ function impliedByDyad(keys: readonly Midi[], pcs: readonly PitchClass[]): Midi[
   const lowest = Math.min(...keys)
   const highest = Math.max(...keys)
   const [low = 0, high = 0] = [pitchClass(lowest), ...pcs.filter((pc) => pc !== pitchClass(lowest))]
-  const interval = (high - low + 12) % 12
+  const interval = pitchClass(high - low)
   if (lowest < 4 || highest > 120) return undefined
   if (interval === 3 || interval === 4) return [...keys, midi(lowest + 7)]
   if (interval === 8 || interval === 9) return [...keys, midi(highest + 7)]
@@ -354,8 +355,7 @@ function namedChords(keys: readonly Midi[], key?: Key): FoundChord[] {
   )
   const sameChord = (a: Reading, b: Reading) =>
     a.symbol === b.symbol ||
-    (a.chord.root.letter === b.chord.root.letter &&
-      a.chord.root.accidental === b.chord.root.accidental &&
+    (sameNote(a.chord.root, b.chord.root) &&
       a.bass?.letter === b.bass?.letter &&
       a.bass?.accidental === b.bass?.accidental &&
       a.parts.triad === b.parts.triad &&

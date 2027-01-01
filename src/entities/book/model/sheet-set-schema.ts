@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { contentOrder, filledText, list, textFor } from '@/shared/lib/schema'
+import { contentOrder, filledText, list, writtenText } from '@/shared/lib/schema'
 import { BAND_TEMPO } from '@/entities/piece/@x/book'
 
 const tempo = v.pipe(
@@ -9,28 +9,21 @@ const tempo = v.pipe(
   v.maxValue(BAND_TEMPO.max),
 )
 
-function sheetSetSchemas(published: boolean) {
-  const song = v.strictObject({
-    id: filledText,
-    name: filledText,
-    by: v.string(),
-    text: published ? filledText : v.string(),
-    tempo,
-    version: v.optional(textFor(published)),
-  })
-  const set = v.strictObject({
-    id: filledText,
-    order: contentOrder,
-    kind: v.literal('sheets'),
-    shelf: filledText,
-    songs: list(song),
-  })
-  return { song, set }
-}
+const song = v.strictObject({
+  id: filledText,
+  name: filledText,
+  by: v.string(),
+  text: filledText,
+  tempo,
+  version: v.optional(writtenText),
+})
 
-const published = sheetSetSchemas(true)
-const drafted = sheetSetSchemas(false)
+export const sheetSetSchema = v.strictObject({
+  id: filledText,
+  order: contentOrder,
+  kind: v.literal('sheets'),
+  shelf: filledText,
+  songs: list(song),
+})
 
-export const sheetSetSchemaFor = (publishing: boolean) => (publishing ? published : drafted).set
-
-export type ChordSheetSong = v.InferOutput<typeof published.song>
+export type ChordSheetSong = v.InferOutput<typeof song>

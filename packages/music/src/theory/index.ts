@@ -1,4 +1,4 @@
-export { midi, PITCH_CLASSES, pitchClass, type Midi, type PitchClass } from './pitch'
+export { keyFrom, midi, PITCH_CLASSES, pitchClass, type Midi, type PitchClass } from './pitch'
 export {
   barsCounted,
   barTicks,
@@ -528,6 +528,7 @@ export {
   NOTE_LINE_LOOKS,
   graceOf,
   isCurve,
+  isCurveKind,
   spanAt,
   hairpinQualifier,
   hairpinWords,

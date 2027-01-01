@@ -7,6 +7,7 @@ import {
   type ChordQuality,
   type Letter,
   type SpelledNote,
+  sameNote,
 } from '@piano/music'
 
 export const BUILDER_ACCIDENTALS = [-1, 0, 1] as const
@@ -44,10 +45,6 @@ export function builderOf(chord: Chord | null): BuilderChoice {
     quality: isTableQuality(chord.quality) ? chord.quality : simplifyChord(chord).quality,
   }
   const bass = chord.bass
-  const at = bass
-    ? bassesOf(choice).findIndex(
-        (each) => each.letter === bass.letter && each.accidental === bass.accidental,
-      )
-    : -1
+  const at = bass ? bassesOf(choice).findIndex((each) => sameNote(each, bass)) : -1
   return { ...choice, inversion: at + 1 }
 }

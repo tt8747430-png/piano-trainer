@@ -1,3 +1,4 @@
+import { isOneOf } from '@piano/ui/lib'
 import {
   bySpanStart,
   isCurve,
@@ -17,7 +18,7 @@ type HairpinFlag = (typeof HAIRPIN_FLAGS)[number]
 export const SPAN_FLAGS = [...CURVE_FLAGS, ...HAIRPIN_FLAGS] as const
 export type SpanFlag = (typeof SPAN_FLAGS)[number]
 
-const isCurveFlag = (flag: SpanFlag): flag is CurveFlag => flag === 'dashed' || flag === 'editorial'
+const isCurveFlag = isOneOf(CURVE_FLAGS)
 
 export const takesFlag = (span: DraftSpan, flag: SpanFlag): boolean =>
   isCurveFlag(flag)

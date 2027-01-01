@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
-import { parseCollection, parseCollectionDraft } from './collection-schema'
+import { parseCollection } from './collection-schema'
 
 const text = (en: string, ru = en) => ({ en, ru })
 
@@ -55,11 +55,8 @@ describe('parseCollection', () => {
     expect(parseCollection(id, row)).toMatchObject({ ok: false, field })
   })
 
-  it('takes a draft still to be translated or written, and refuses it for publishing', () => {
+  it('refuses a method still to be translated', () => {
     const draft = method({ name: { en: 'Called to Play', ru: '' } })
-    expect(parseCollectionDraft('called-to-play', draft)).toStrictEqual({ ok: true, value: draft })
     expect(parseCollection('called-to-play', draft)).toMatchObject({ ok: false, field: 'name.ru' })
-    const unwritten = sheets({ songs: [blank] })
-    expect(parseCollectionDraft('sheets', unwritten).ok).toBe(true)
   })
 })

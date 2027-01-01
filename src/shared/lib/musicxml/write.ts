@@ -72,6 +72,7 @@ import {
   NOTE_VOICES,
   type NoteLineLook,
   type Courtesy,
+  pitchClass,
 } from '@piano/music'
 import {
   instrumentTransposition,
@@ -957,7 +958,7 @@ class PartWriter {
     const shift = this.shiftOf(instrumentTransposition, measure)
     const was = before ? this.shiftOf(instrumentTransposition, before) : 0
     if (shift === was) return ''
-    const within = ((shift % 12) + 12) % 12
+    const within = pitchClass(shift)
     const octaves = (shift - within) / 12
     const steps = letterIndex(transposedKey(C_MAJOR, within).tonic.letter)
     return tag(

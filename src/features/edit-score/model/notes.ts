@@ -34,6 +34,7 @@ import {
   withoutFingerMarks,
   type WrittenFinger,
   isCurve,
+  sameNote,
 } from '@piano/music'
 import {
   HAND_IDS,
@@ -890,7 +891,7 @@ export function mapScaleNotes(
       return moved === n.midi ? n : { ...n, ...spelledIn(draft, moved, n.startTick) }
     }
     const moved = midi(n.midi - above + lift + target.semitones)
-    return moved === n.midi && sameSpelling(n.spelled, target.note)
+    return moved === n.midi && sameNote(n.spelled, target.note)
       ? n
       : { ...n, midi: moved, spelled: target.note }
   })
@@ -912,14 +913,11 @@ export function mapPitchNotes(
     if (!map) return n
     const lift = ((pitchClassOf(map.to) - pitchClass(n.midi) + 18) % 12) - 6
     const moved = midi(n.midi + lift)
-    return moved === n.midi && sameSpelling(n.spelled, map.to)
+    return moved === n.midi && sameNote(n.spelled, map.to)
       ? n
       : { ...n, midi: moved, spelled: map.to }
   })
 }
-
-const sameSpelling = (a: SpelledNote, b: SpelledNote) =>
-  a.letter === b.letter && a.accidental === b.accidental
 
 function keyClasses(key: Key): ReadonlySet<number> {
   return new Set(spellScale(key.tonic, keyScale(key)).map((tone) => tone.pitchClass))
@@ -930,9 +928,7 @@ export function notesIntoKey(draft: Draft, layer: NoteLayer, where: Where): Draf
     const inKey = keyClasses(keyAt(draft, n.startTick))
     if (inKey.has(pitchClass(n.midi))) {
       const own = spelledIn(draft, n.midi, n.startTick).spelled
-      return own.letter === n.spelled.letter && own.accidental === n.spelled.accidental
-        ? n
-        : { ...n, spelled: own }
+      return sameNote(own, n.spelled) ? n : { ...n, spelled: own }
     }
     const moved = [n.midi - 1, n.midi + 1].find((each) => inKey.has(pitchClass(midi(each))))
     return moved === undefined ? n : { ...n, ...spelledIn(draft, midi(moved), n.startTick) }

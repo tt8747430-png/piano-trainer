@@ -1,6 +1,6 @@
 import { isOneOf, type LocalText } from '@piano/ui/lib'
 import { COVER_PAINTS, type CoverLook, isCoverPicture } from '@piano/ui/music'
-import { isRecord } from '@/shared/lib'
+import { isRecord, nameWithin } from '@/shared/lib'
 
 export type PersonalLessonId = `lesson-${number}`
 export type PersonalCourseId = `course-${number}`
@@ -44,10 +44,7 @@ export function renameCourse(id: string): string {
   return number === undefined ? id : personalCourseId(Number(number))
 }
 
-export function keptName(name: string): string | null {
-  const kept = name.trim()
-  return kept.length > 0 && kept.length <= ITEM_NAME_MAX ? kept : null
-}
+export const keptName = nameWithin(ITEM_NAME_MAX)
 
 const isPaint = isOneOf(COVER_PAINTS)
 
@@ -55,13 +52,6 @@ export function courseLook(value: unknown): CoverLook {
   if (!isRecord(value)) return DEFAULT_COURSE_LOOK
   const { picture, paint } = value
   return isCoverPicture(picture) && isPaint(paint) ? { picture, paint } : DEFAULT_COURSE_LOOK
-}
-
-export function keptText(value: unknown, keep: (text: string) => string | null): LocalText | null {
-  if (!isRecord(value)) return null
-  const en = typeof value['en'] === 'string' ? keep(value['en']) : null
-  const ru = typeof value['ru'] === 'string' ? keep(value['ru']) : null
-  return en === null || ru === null ? null : { en, ru }
 }
 
 export const keptSummary = (summary: string): string => summary.trim().slice(0, COURSE_SUMMARY_MAX)

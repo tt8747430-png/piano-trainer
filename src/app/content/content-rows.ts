@@ -1,3 +1,4 @@
+import { lastPart } from '@/shared/lib'
 import { parseCollection, type CollectionRow } from '@/entities/book'
 import { parseCourseOrder, parseCourseRecord } from '@/entities/course'
 import { parseDocument } from '@/entities/document'
@@ -30,8 +31,6 @@ export interface DanglingLink {
   readonly to: string
 }
 
-const ownId = (id: string) => id.slice(id.lastIndexOf('/') + 1)
-
 function parsePieceRow(id: string, body: unknown): Parsed<PieceRecord | CollectionSong> {
   if (typeof body === 'object' && body !== null && 'collection' in body)
     return parseCollectionSong(id, body)
@@ -42,7 +41,7 @@ function parsePieceRow(id: string, body: unknown): Parsed<PieceRecord | Collecti
 
 const PARSERS: Readonly<Record<ContentKind, (id: string, body: unknown) => Parsed<unknown>>> = {
   piece: parsePieceRow,
-  lesson: (id, body) => parseLesson(ownId(id), body),
+  lesson: (id, body) => parseLesson(lastPart(id), body),
   course: parseCourseRecord,
   journey: parseJourney,
   catalog: (_, body) => parseCourseOrder(body),
@@ -145,7 +144,7 @@ function linksOf(row: ContentRow): Link[] {
   const { kind, id, body } = row
   switch (kind) {
     case 'lesson': {
-      const lesson = parseLesson(ownId(id), body)
+      const lesson = parseLesson(lastPart(id), body)
       return lesson.ok ? lessonLinks(lesson.value) : []
     }
     case 'journey': {

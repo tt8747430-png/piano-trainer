@@ -1,3 +1,4 @@
+import { lastPart } from '@/shared/lib'
 import { useRouter, useRouterState } from '@tanstack/react-router'
 import { use } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -706,7 +707,7 @@ function GroupsShape({ of }: { of: 'practice' | 'courses' }) {
 
 function TrainerShape() {
   const drilled = useRouterState({
-    select: ({ location }) => drillsOf(location.pathname.split('/').at(-1) ?? '').length > 0,
+    select: ({ location }) => drillsOf(lastPart(location.pathname)).length > 0,
   })
   return (
     <div className={cn('flex flex-col', drilled && 'pt-2.5 lg:pt-2')}>

@@ -1,8 +1,7 @@
-import { withFavourites, freshNumber } from '@/shared/lib'
+import { withFavourites, freshNumber, keptText } from '@/shared/lib'
 import { parseNumerals } from '@piano/music'
 import {
   keptName,
-  keptText,
   personalProgressionId,
   type PersonalProgression,
   type Progression,
@@ -49,7 +48,7 @@ export function personalProgressionSource(store: PracticeLibraryStore): Progress
       return kept && record ? write({ ...record, name: { ...record.name, [locale]: kept } }) : false
     },
     save: (id, { name, line, minor, mode }) => {
-      const kept = keptText(name)
+      const kept = keptText(name, keptName)
       const record = recordAt(id)
       if (!kept || !record || !readsAsLine(line)) return false
       return write({

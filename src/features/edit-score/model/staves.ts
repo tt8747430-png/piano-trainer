@@ -1,3 +1,4 @@
+import { sameValue } from '@/shared/lib'
 import {
   defaultLyricsStaff,
   instrumentNamed,
@@ -186,14 +187,14 @@ export function renamePlayer(draft: Draft, id: string, text: string): Draft {
     .reduce((kept, staff) => renameStaff(kept, staffPlace(staff), text), draft)
   const { name: _was, ...nameless } = player
   const changed = name === undefined ? nameless : { ...nameless, name }
-  if (JSON.stringify(changed) === JSON.stringify(player) && renamed === draft) return draft
+  if (sameValue(changed, player) && renamed === draft) return draft
   return { ...renamed, players: players.map((each) => (each.id === id ? changed : each)) }
 }
 
 export function withCast(draft: Draft, cast: CastEdit): Draft {
   if (
-    JSON.stringify(cast.players) === JSON.stringify(playersOf(draft)) &&
-    JSON.stringify(cast.groups) === JSON.stringify(draft.groups ?? null) &&
+    sameValue(cast.players, playersOf(draft)) &&
+    sameValue(cast.groups, draft.groups ?? null) &&
     draft.players !== undefined
   )
     return draft

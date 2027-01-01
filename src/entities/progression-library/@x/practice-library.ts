@@ -1,6 +1,5 @@
 export {
   keptName,
-  keptText,
   isPersonalProgressionId,
   personalProgression,
   personalProgressionId,

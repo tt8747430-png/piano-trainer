@@ -1,3 +1,4 @@
+import { pitchClass } from './pitch'
 import { bassSuffix, chordSuffix, type Chord } from './chord'
 import { printedSymbol, readQualitySuffix } from './chord-symbol'
 import { INTERVALS, spellAbove } from './interval'
@@ -17,7 +18,7 @@ const countedFrom = (key: Key): SpelledNote =>
 
 function degreeNumber(spelled: SpelledNote, first: SpelledNote): string {
   const step = (letterIndex(spelled.letter) - letterIndex(first.letter) + 7) % 7
-  const semitones = (pitchClassOf(spelled) - pitchClassOf(first) + 12) % 12
+  const semitones = pitchClass(pitchClassOf(spelled) - pitchClassOf(first))
   const off = ((semitones - (MAJOR[step] ?? 0) + 18) % 12) - 6
   const sign = off < 0 ? '♭'.repeat(-off) : '♯'.repeat(off)
   return sign + String(step + 1)

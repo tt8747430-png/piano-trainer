@@ -3,7 +3,7 @@ import { MOST_INVERSIONS } from './inversion'
 import type { HandKeys } from './chord-fingering'
 import { closeFrom } from './place'
 import { pitchClassOf } from './note'
-import { midi } from './pitch'
+import { midi, pitchClass, keyFrom } from './pitch'
 
 const BASS_FROM = 48
 
@@ -29,7 +29,7 @@ function movement(before: readonly number[], after: readonly number[]): number {
 }
 
 const perfect = (low: number, high: number): number | null => {
-  const interval = (((high - low) % 12) + 12) % 12
+  const interval = pitchClass(high - low)
   return interval === 0 || interval === 7 ? interval : null
 }
 
@@ -111,7 +111,7 @@ function lowerChord(chord: Chord, bass: number, under: number): number[] {
   if (!chord.bass || chord.bassQuality === undefined) return []
   return spellChord(chord.bass, chord.bassQuality)
     .filter((tone) => LOWER_ROLES.has(tone.role))
-    .map((tone) => bass + ((tone.pitchClass - (bass % 12) + 12) % 12))
+    .map((tone) => keyFrom(bass, tone.pitchClass))
     .filter((key) => key < under)
 }
 

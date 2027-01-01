@@ -1,5 +1,5 @@
 import { bothLanguages, inLocale } from '@/shared/i18n'
-import { freshNumber } from '@/shared/lib'
+import { freshNumber, keptText } from '@/shared/lib'
 import {
   blankLesson,
   type Lesson,
@@ -15,7 +15,6 @@ import {
   isPersonalLessonId,
   keptName,
   keptSummary,
-  keptText,
   personalCourseId,
   personalLessonId,
   MOST_PERSONAL_ITEMS,

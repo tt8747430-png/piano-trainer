@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useScaleNameAfterRoot } from '@/shared/i18n'
 import { type ScaleOf, useEditorState, useScoreEditorContext } from '@/features/edit-score'
 import { keyAt } from '@/entities/piece'
-import { keyScale, SCALE_KINDS, type ScaleKind } from '@piano/music'
+import { keyScale, SCALE_KINDS, type ScaleKind, sameNote } from '@piano/music'
 import { Dialog, Field, Picker } from '@piano/ui'
 
 const KINDS = SCALE_KINDS.filter((kind) => kind !== 'chromatic')
@@ -51,10 +51,7 @@ export function TransformScaleDialog({ onClose }: { onClose: () => void }) {
   const key = useEditorState((state) => keyAt(state.draft, state.caret))
   const [from, setFrom] = useState<ScaleOf>(() => ({ root: key.tonic, kind: keyScale(key) }))
   const [to, setTo] = useState<ScaleOf>(() => ({ root: key.tonic, kind: otherMode(keyScale(key)) }))
-  const same =
-    from.kind === to.kind &&
-    from.root.letter === to.root.letter &&
-    from.root.accidental === to.root.accidental
+  const same = from.kind === to.kind && sameNote(from.root, to.root)
   return (
     <Dialog
       open

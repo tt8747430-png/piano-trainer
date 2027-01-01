@@ -1,5 +1,4 @@
-import type { LocalText } from '@piano/ui/lib'
-import { isRecord } from '@/shared/lib'
+import { nameWithin } from '@/shared/lib'
 
 export type PersonalPatternId = `pattern-${number}`
 
@@ -19,14 +18,4 @@ export function renamePattern(id: string): string {
   return number === undefined ? id : personalPatternId(Number(number))
 }
 
-export function keptName(text: string): string | null {
-  const name = text.trim()
-  return name.length > 0 && name.length <= PATTERN_NAME_MAX ? name : null
-}
-
-export function keptText(value: unknown): LocalText | null {
-  if (!isRecord(value)) return null
-  const en = typeof value['en'] === 'string' ? keptName(value['en']) : null
-  const ru = typeof value['ru'] === 'string' ? keptName(value['ru']) : null
-  return en === null || ru === null ? null : { en, ru }
-}
+export const keptName = nameWithin(PATTERN_NAME_MAX)

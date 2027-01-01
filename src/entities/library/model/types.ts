@@ -1,3 +1,4 @@
+import { nameWithin } from '@/shared/lib'
 import type { CoverLook } from '@piano/ui/music'
 import type { PieceId } from '@/entities/piece/@x/library'
 import type { CollectionId, SavedCollection } from './collection'
@@ -55,10 +56,7 @@ export const MOST_PIECES = 500
 
 const PIECE_ID_MAX = 100
 
-export function playlistName(text: string): string | null {
-  const name = text.trim()
-  return name.length > 0 && name.length <= PLAYLIST_NAME_MAX ? name : null
-}
+export const playlistName = nameWithin(PLAYLIST_NAME_MAX)
 
 export const isPieceIdText = (value: unknown): value is PieceId =>
   typeof value === 'string' && value.length > 0 && value.length <= PIECE_ID_MAX

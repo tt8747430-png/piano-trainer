@@ -21,6 +21,7 @@ import {
   TICKS_PER_BEAT,
   voiceOf,
   isCurve,
+  isCurveKind,
 } from '@piano/music'
 import {
   isPedalMark,
@@ -346,8 +347,6 @@ const marksOfKind = (draft: Draft, layer: NoteLayer, kind: string): MarkRef[] =>
       )
     : startsOf(draft, layer, kind).map((tick) => ({ layer, tick, kind }))
 
-const isCurveSpan = (kind: string) => kind === 'slur' || kind === 'tie'
-
 const NOTE_MARKS = [
   ...ARTICULATIONS,
   'ornament',
@@ -563,7 +562,7 @@ function sidedCurve(draft: Draft, ref: MarkRef, side: CurveSide | null): Draft {
 
 export function markPlaced(draft: Draft, ref: MarkRef, side: CurveSide | null): Draft {
   const tie = ref.kind.startsWith('tie')
-  if (isCurveSpan(ref.kind)) return sidedCurve(draft, ref, side)
+  if (isCurveKind(ref.kind)) return sidedCurve(draft, ref, side)
   if (side !== null) return tie ? flipTie(draft, ref, side) : flipArticulations(draft, ref, side)
   const notes = notesOf(draft, ref.layer)
   const held = tie ? holding(notes, ref) : undefined
@@ -588,7 +587,7 @@ export function markPlaced(draft: Draft, ref: MarkRef, side: CurveSide | null): 
 
 export function markPlacement(draft: Draft, ref: MarkRef): CurveSide | null {
   const notes = notesOf(draft, ref.layer)
-  if (isCurveSpan(ref.kind)) {
+  if (isCurveKind(ref.kind)) {
     const span = spanStarting(draft, ref.layer, ref.kind, ref.tick, ref.to)
     return span && isCurve(span) ? (span.side ?? null) : null
   }
@@ -902,7 +901,7 @@ export function placedMark(
 
 const FILTERED: Readonly<Record<MarkFilter, (kind: string) => boolean>> = {
   dynamics: (kind) => kind === 'dynamic' || kind === 'hairpin',
-  slurs: (kind) => isCurveSpan(kind),
+  slurs: isCurveKind,
   articulations: (kind) => articulationOf(kind) !== undefined,
   words: (kind) => kind === 'text' || kind === 'expression' || kind === 'tempo',
   pedal: isPedalMark,

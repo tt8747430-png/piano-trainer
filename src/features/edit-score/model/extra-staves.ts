@@ -1,3 +1,4 @@
+import { sameValue } from '@/shared/lib'
 import type { ExtraSide, ExtraStaff } from '@piano/music'
 import {
   isHandLayer,
@@ -36,9 +37,7 @@ export function addExtraStaff(draft: Draft, range: BarRange, hand: HandId, side:
   const extra = draft.staves[place]?.extra
   if (extra) {
     const bars = runsWith(extra.bars, runOf(range))
-    return JSON.stringify(bars) === JSON.stringify(extra.bars)
-      ? draft
-      : withExtra(draft, place, bars)
+    return sameValue(bars, extra.bars) ? draft : withExtra(draft, place, bars)
   }
   const added: DraftStaff = {
     clef: clefAt(draft, range.from, hand),

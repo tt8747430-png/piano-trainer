@@ -9,7 +9,7 @@ import {
 } from '@/features/playback'
 import { WEAK, weakestBars, weakZones } from '@/entities/take'
 import { isStruck, playedBy, type Performance } from '@piano/music/arrangement'
-import { pitchClass, type SpelledNote } from '@piano/music'
+import { pitchClass, type SpelledNote, sameNote } from '@piano/music'
 
 interface HandNotes {
   readonly hand: 'lh' | 'rh' | 'both'
@@ -45,14 +45,11 @@ export type ModeFeedback =
       readonly bars: number
     }
 
-const sameName = (a: SpelledNote, b: SpelledNote) =>
-  a.letter === b.letter && a.accidental === b.accidental
-
 const namedOnce = (notes: readonly SpelledNote[]) =>
-  notes.filter((note, at) => notes.findIndex((each) => sameName(each, note)) === at)
+  notes.filter((note, at) => notes.findIndex((each) => sameNote(each, note)) === at)
 
 const sameNames = (a: readonly SpelledNote[], b: readonly SpelledNote[]) =>
-  a.length === b.length && a.every((note) => b.some((each) => sameName(each, note)))
+  a.length === b.length && a.every((note) => b.some((each) => sameNote(each, note)))
 
 interface AskedKey {
   readonly hand: 'lh' | 'rh'
@@ -66,7 +63,7 @@ function askedOf(asked: readonly AskedKey[]): AskedNotes {
   const handNotes = (hand: HandNotes['hand']): HandNotes => {
     const keys = keysOf(hand)
     const notes = namedOnce(keys.map(({ note }) => note))
-    const got = notes.filter((note) => keys.every((key) => key.got || !sameName(key.note, note)))
+    const got = notes.filter((note) => keys.every((key) => key.got || !sameNote(key.note, note)))
     return { hand, notes, got }
   }
   const left = handNotes('lh')

@@ -3,7 +3,7 @@ import type { ChordQuality } from './chord-quality'
 import { diatonicChords } from './harmony/diatonic'
 import type { Key } from './key'
 import type { SpelledNote } from './note'
-import { midi, pitchClass, PITCH_CLASSES, type Midi, type PitchClass } from './pitch'
+import { keyFrom, pitchClass, PITCH_CLASSES, type Midi } from './pitch'
 import { pitchClassOf } from './note'
 import { spellInKey } from './scale'
 import { lowestFirst } from './voicing-kind'
@@ -37,9 +37,6 @@ const OFFERED: readonly ChordQuality[] = [
   'sus7',
 ]
 
-const nextAbove = (key: Midi, pc: PitchClass): Midi =>
-  midi(key + ((pc - pitchClass(key) + 12) % 12))
-
 export function chordsHolding(keys: readonly Midi[], key: Key): ChordsHolding {
   const held = new Set(keys.map((each) => pitchClass(each)))
   const [lowest] = lowestFirst(keys)
@@ -52,7 +49,7 @@ export function chordsHolding(keys: readonly Midi[], key: Key): ChordsHolding {
       {
         root,
         quality,
-        keys: lowestFirst([...keys, ...missing.map((pc) => nextAbove(lowest, pc))]),
+        keys: lowestFirst([...keys, ...missing.map((pc) => keyFrom(lowest, pc))]),
       },
     ]
   }

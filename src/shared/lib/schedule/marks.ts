@@ -110,7 +110,7 @@ const ALTER = { sharp: 1, flat: -1, natural: 0 } as const
 function trillAbove(spelled: SpelledNote, from: Midi, accidental: TrillAccidental): Midi {
   const letter = LETTERS[(letterIndex(spelled.letter) + 1) % LETTERS.length] ?? 'C'
   const plain = pitchClassOf(note(letter))
-  const step = (plain - pitchClassOf(spelled) + 12) % 12
+  const step = pitchClass(plain - pitchClassOf(spelled))
   return midi(from + step + ALTER[accidental])
 }
 

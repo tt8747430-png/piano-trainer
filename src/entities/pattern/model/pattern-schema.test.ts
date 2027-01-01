@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
-import { parsePattern, parsePatternDraft } from './pattern-schema'
+import { parsePattern } from './pattern-schema'
 
 const text = (en: string, ru = en) => ({ en, ru })
 
@@ -40,12 +40,10 @@ describe('parsePattern', () => {
     ['a field it does not know', 'colour', pattern({ colour: 'red' })],
   ])('refuses %s, naming the field', (_, field, row) => {
     expect(parsePattern('M1', row)).toMatchObject({ ok: false, field })
-    expect(parsePatternDraft('M1', row)).toMatchObject({ ok: false, field })
   })
 
-  it('takes a draft still to be translated, and refuses it for publishing', () => {
+  it('refuses a row still to be translated', () => {
     const draft = pattern({ idea: { en: 'Chords over an octave', ru: '' } })
-    expect(parsePatternDraft('M1', draft)).toStrictEqual({ ok: true, value: draft })
     expect(parsePattern('M1', draft)).toMatchObject({ ok: false, field: 'idea.ru' })
   })
 })
