@@ -3,6 +3,7 @@ export const MIDI_DIVISION = 480
 const CLOCKS_PER_QUARTER = 24
 const THIRTY_SECONDS_PER_QUARTER = 8
 const RELEASE_VELOCITY = 64
+const LONGEST_QUARTER = 0xffffff
 const PRESSED = 64
 
 type MidiEvent =
@@ -80,7 +81,12 @@ function eventBytes(event: MidiEvent): number[] {
         ...[Math.round(CLOCKS_PER_QUARTER * event.click), THIRTY_SECONDS_PER_QUARTER],
       ]
     case 'tempo':
-      return [0xff, 0x51, 0x03, ...bigEndian(Math.round(60_000_000 / event.quarters), 3)]
+      return [
+        0xff,
+        0x51,
+        0x03,
+        ...bigEndian(Math.min(Math.round(60_000_000 / event.quarters), LONGEST_QUARTER), 3),
+      ]
     case 'key':
       return [0xff, 0x59, 0x02, event.fifths & 0xff, event.minor ? 1 : 0]
     case 'program':

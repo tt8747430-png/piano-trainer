@@ -112,6 +112,7 @@ export function readMidiFile(bytes: Uint8Array, mostNotes = Infinity): MidiFile 
   const division = view.getUint16(12)
   if (division & 0x8000)
     throw new MidiFileError(`The file counts time in SMPTE frames (${division})`)
+  if (division === 0) throw new MidiFileError('The file counts no ticks in a quarter')
   const parts: Omit<MidiPart, 'pedals'>[] = []
   const pedalTurns = new Map<number, PedalTurn[]>()
   let fileEnd = 0
@@ -124,11 +125,12 @@ export function readMidiFile(bytes: Uint8Array, mostNotes = Infinity): MidiFile 
   let struckNotes = 0
   let firstName: string | undefined
   let at = 8 + headerLength
-  for (let track = 0; track < count && at + 8 <= bytes.length; track += 1) {
-    if (String.fromCharCode(...bytes.subarray(at, at + 4)) !== 'MTrk')
-      throw new MidiFileError(`Track ${track + 1} does not start with an MTrk header at byte ${at}`)
-    const length = view.getUint32(at + 4)
-    const end = Math.min(bytes.length, at + 8 + length)
+  for (let track = 0; track < count && at + 8 <= bytes.length;) {
+    const end = Math.min(bytes.length, at + 8 + view.getUint32(at + 4))
+    if (String.fromCharCode(...bytes.subarray(at, at + 4)) !== 'MTrk') {
+      at = end
+      continue
+    }
     let p = at + 8
     let tick = 0
     let status = 0
@@ -220,6 +222,7 @@ export function readMidiFile(bytes: Uint8Array, mostNotes = Infinity): MidiFile 
         notes: played.sort((a, b) => a.on - b.on || a.key - b.key),
       })
     at = end
+    track += 1
   }
   const pedals = new Map(
     [...pedalTurns].map(([channel, turns]) => [

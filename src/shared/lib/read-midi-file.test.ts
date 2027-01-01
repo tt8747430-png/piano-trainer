@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MidiFileTooLongError, readMidiFile } from './read-midi-file'
+import { MidiFileError, MidiFileTooLongError, readMidiFile } from './read-midi-file'
 import { noteEvents, standardMidiFile, type TimedMidiEvent } from './standard-midi-file'
 
 const notes = (channel: number) => noteEvents([{ key: 60, on: 0, off: 960, velocity: 80 }], channel)
@@ -76,4 +76,25 @@ it('stops at the most notes asked for', () => {
   ])
   expect(readMidiFile(many, 6).parts[0]?.notes).toHaveLength(6)
   expect(() => readMidiFile(many, 5)).toThrow(MidiFileTooLongError)
+})
+
+describe('a file from another program', () => {
+  const file = standardMidiFile([track(notes(0))])
+
+  it('reads on past a chunk it does not know', () => {
+    const unknown = [...new TextEncoder().encode('XFIH'), 0, 0, 0, 2, 7, 7]
+    const bytes = Uint8Array.from([...file.subarray(0, 14), ...unknown, ...file.subarray(14)])
+    expect(readMidiFile(bytes).parts).toEqual(readMidiFile(file).parts)
+  })
+
+  it('is refused when it counts no ticks in a quarter', () => {
+    const bytes = file.slice()
+    bytes.set([0, 0], 12)
+    expect(() => readMidiFile(bytes)).toThrow(MidiFileError)
+  })
+})
+
+it('keeps the slowest tempo a file can hold', () => {
+  const slow = standardMidiFile([track([{ tick: 0, kind: 'tempo', quarters: 2.5 }, ...notes(0)])])
+  expect(readMidiFile(slow).tempos[0]?.quarters).toBeCloseTo(3.58, 2)
 })
