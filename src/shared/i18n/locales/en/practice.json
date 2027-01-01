@@ -1011,5 +1011,10 @@
       "follow": "Play on an arranger keyboard",
       "followAbout": "Your Yamaha arranger (Genos, Tyros, PSR) plays the style instead of the app. It starts, changes its variation and ends with the chord sheet."
     }
+  },
+  "replay": {
+    "title": "Play again",
+    "info": "Songs you have learned and not played for two weeks or more.",
+    "last": "Last played {{day}}"
   }
 }

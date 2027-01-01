@@ -18,6 +18,7 @@ import { midi } from '@piano/music'
 import { Group, Row, ScreenHeader } from '@piano/ui'
 import { PhoneSearchButton } from '@/widgets/app-nav'
 import { PageCard } from './PageCard'
+import { SongsToReplay } from './SongsToReplay'
 
 const CONCERT_A = midi(69)
 
@@ -101,6 +102,7 @@ export function PracticePage() {
     <div className="flex flex-col">
       <ScreenHeader title={t('title')} titleStyle="large" tools={<PhoneSearchButton />} />
       <div className="mt-2 flex flex-col gap-6 lg:mt-4">
+        <SongsToReplay />
         {groups.map(({ id, places }) => (
           <PracticeGroup key={id} id={id} title={t(`groups.${id}`)}>
             <Group list surface="columns" className="lg:hidden">
