@@ -46,7 +46,7 @@ import {
 import { ScoreViewSettings } from '@/widgets/player-setup'
 import type { SheetViewChoice, SongHistory } from '@/widgets/score-view'
 import { beatIsDotted, opensOnPickup, printedBarNumber } from '@piano/music'
-import { Group, Rail, RailPanel, Row, ViewIcon } from '@piano/ui'
+import { Group, PlayButton, Rail, RailPanel, Row, ViewIcon } from '@piano/ui'
 import { cn, LAPTOP, useCapWords, useMediaQuery, useShortcuts } from '@piano/ui/lib'
 import { CountInBeat, RunSummary, useSongRun } from '@piano/ui/music'
 import type { PlayerPanel } from '../model/player-search'
@@ -198,6 +198,12 @@ export function PlayerLayout({
     onLoop: player.toggleLoop,
     keys: { start: PLAYER_KEYS.start, play: PLAYER_KEYS.play, loop: PLAYER_KEYS.loop },
   }
+  const hearsBar = view.mode === 'wait' && recording === null && player.feedback !== null
+  useShortcuts(
+    t('shortcuts.group'),
+    [{ label: t('hearBar'), combo: PLAYER_KEYS.hearBar, run: practice.hearBar }],
+    { enabled: hearsBar && !played.shown },
+  )
   const word = useCapWords()
   const found = [
     {
@@ -208,6 +214,9 @@ export function PlayerLayout({
       run: togglePlay,
     },
     { id: 'loop', label: t('shortcuts.loop'), icon: Repeat, keys: 'R', run: player.toggleLoop },
+    ...(hearsBar
+      ? [{ id: 'hear-bar', label: t('hearBar'), icon: Volume2, run: practice.hearBar }]
+      : []),
     {
       id: 'transpose',
       label: t('playerBar.transpose'),
@@ -398,11 +407,28 @@ export function PlayerLayout({
                 {rhythm ? (
                   <RhythmMeter run={practice.rhythm} />
                 ) : (
-                  <ModePrompt
-                    feedback={player.feedback}
-                    unaided={unaided ? 'memory' : undefined}
-                    className={prompting ? undefined : 'min-h-0 low-phone:min-h-0'}
-                  />
+                  <div
+                    className={cn(
+                      hearsBar &&
+                        'mx-auto grid max-w-2xl px-2 grid-cols-[minmax(0,1fr)_2.75rem] items-center sm:grid-cols-[2.75rem_minmax(0,1fr)_2.75rem]',
+                    )}
+                  >
+                    <div className="sm:col-start-2">
+                      <ModePrompt
+                        feedback={player.feedback}
+                        unaided={unaided ? 'memory' : undefined}
+                        className={prompting ? undefined : 'min-h-0 low-phone:min-h-0'}
+                      />
+                    </div>
+                    {hearsBar ? (
+                      <PlayButton
+                        label={t('hearBar')}
+                        playing={practice.hearing}
+                        onPlay={practice.hearBar}
+                        icon={Volume2}
+                      />
+                    ) : null}
+                  </div>
                 )}
               </PlayerArea>
             )}

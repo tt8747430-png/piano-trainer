@@ -14,6 +14,7 @@ export const PLAYER_KEYS = {
   sectionBefore: { key: 'ArrowLeft', alt: true },
   sectionAfter: { key: 'ArrowRight', alt: true },
   randomPlace: { key: 'ArrowDown', alt: true },
+  hearBar: { key: 'ArrowUp', alt: true },
   start: { key: 'Home' },
   reachBack: { key: 'ArrowLeft', shift: true },
   reachNext: { key: 'ArrowRight', shift: true },

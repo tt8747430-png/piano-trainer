@@ -216,10 +216,11 @@ export function usePracticePlayer(
   const { connection } = useMidiConnection()
   const microphone = useMicrophoneNotes(
     (answers || rhythm) && !isMidiConnected(connection),
-    (key) =>
-      rhythm
-        ? tap(globalThis.performance.now() - MICROPHONE_LAG_MS, null)
-        : press(heardAs(key, state.expected), null),
+    (key) => {
+      if (practice.hearing) return
+      if (rhythm) tap(globalThis.performance.now() - MICROPHONE_LAG_MS, null)
+      else press(heardAs(key, state.expected), null)
+    },
   )
   const tapKey = useCallback(
     (key: Midi, typed = false) => {

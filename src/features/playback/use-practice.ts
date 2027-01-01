@@ -8,9 +8,10 @@ import {
   useReducer,
   useRef,
   useState,
+  useSyncExternalStore,
 } from 'react'
 import { flushSync } from 'react-dom'
-import { PLAY_DELAY, type SoundGain, type SoundPan } from '@/shared/api/audio'
+import { PLAY_DELAY, type PlayHandle, type SoundGain, type SoundPan } from '@/shared/api/audio'
 import { lessLatency, type Latencies } from '@/shared/lib'
 import type { Performance } from '@piano/music/arrangement'
 import type { Midi, Tick } from '@piano/music'
@@ -19,6 +20,7 @@ import {
   audibleHands,
   beatGroupSounds,
   sampledSounds,
+  schedule,
   untilNextBeatGroup,
   type ClickVoicing,
   type RecordingAlong,
@@ -28,6 +30,7 @@ import {
 } from '@/shared/lib/schedule'
 import { useServices } from '@/shared/lib/services'
 import { loopBeatGroups, loopTicks, type BarRange, type BeatGroupRange } from './loop'
+import { learnersMusic } from './marks'
 import { heardIn, mixGain, mixPan, partGain, type Mix } from './mix'
 import {
   accompanyingHands,
@@ -36,6 +39,7 @@ import {
   initialPractice,
   practiceReducer,
   practisedBy,
+  practisedHands,
   tappedBy,
   type PracticeEvent,
   type PracticeState,
@@ -107,6 +111,8 @@ export interface Practice {
   jumpToBeatGroup(beatGroup: number): void
   press(midi: Midi, device: string | null): void
   tap(pageTime: number, device: string | null): void
+  readonly hearing: boolean
+  hearBar(): void
 }
 
 const CORRECT_PAUSE_MS = 150
@@ -440,7 +446,18 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
     passRequest,
   ])
 
-  const waiting = waitsForNotes(state.mode) && state.playing
+  const [heardBar, setHeardBar] = useState<PlayHandle | null>(null)
+  const hearing = useSyncExternalStore(
+    audio.onSounding,
+    () => heardBar !== null && audio.isPlaying(heardBar),
+  )
+  const sample = useRef<PlayHandle | null>(null)
+  const endSample = useCallback(() => {
+    if (sample.current && audio.isPlaying(sample.current)) audio.stop()
+    sample.current = null
+  }, [audio])
+
+  const waiting = waitsForNotes(state.mode) && state.playing && !hearing
   const { arrival } = state
   const answered = state.outcome === 'correct'
   const rest = state.outcome === 'waiting' && state.expected.length === 0
@@ -506,13 +523,14 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
     () =>
       midi?.onNote((event) => {
         if (!event.on) return
+        endSample()
         tapAt(event.time, event.device)
         const at = lessLatency(audio.audioTimeAt(event.time), event.device, latency.current)
         playedAt.current = at
         followNote(event.midi, at)
         dispatch({ type: 'noteOn', midi: event.midi })
       }),
-    [midi, audio, tapAt, followNote],
+    [midi, audio, tapAt, followNote, endSample],
   )
 
   const src = recording?.recording.src
@@ -523,6 +541,7 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
   useEffect(() => () => audio.stop(), [audio])
 
   const move = (event: PracticeEvent) => {
+    endSample()
     const moved = practiceReducer(state, event)
     dispatch(event)
     if (moved === state) return
@@ -539,6 +558,7 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
   const asked = useRef(0)
   const actions = {
     play() {
+      endSample()
       void audio.unlock()
       setRhythmRun(null)
       const ask = ++asked.current
@@ -557,12 +577,39 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
     back: () => move({ type: 'back' }),
     jumpToBeatGroup: (beatGroup: number) => move({ type: 'jumpToBeatGroup', beatGroup }),
     press: (key: Midi, device: string | null) => {
+      endSample()
       const at = device === null ? audio.now() : lessLatency(audio.now(), device, latency.current)
       playedAt.current = at
       followNote(key, at)
       dispatch({ type: 'noteOn', midi: key })
     },
     tap: tapAt,
+    hearBar() {
+      const ask = ++asked.current
+      if (hearing) return endSample()
+      const bar = state.performance.beatGroups[state.beatGroup]?.bar ?? 0
+      const { from, to } = loopTicks(state.performance, { first: bar, last: bar })
+      const { sounds } = schedule(learnersMusic(state.performance, state.mine), {
+        tempo,
+        hands: practisedHands(state.mine ? 'both' : state.hands),
+        fromTick: from,
+        toTick: to,
+        swing,
+      })
+      void audio.unlock()
+      void Promise.all([audio.soundsReady(), audio.need(sounds)]).then(() => {
+        if (asked.current !== ask) return
+        audio.stop()
+        armed.current = null
+        sample.current = audio.play(
+          sounds,
+          audio.now() + PLAY_DELAY,
+          mixGain(() => setup.mix),
+          pan,
+        )
+        setHeardBar(sample.current)
+      })
+    },
   }
 
   const clock = useCallback(() => transport.current?.tickAt(audio.now()) ?? null, [audio])
@@ -575,6 +622,7 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
     clock: clocked || following ? clock : null,
     counting: clocked ? counting : null,
     rhythm: rhythm ? rhythmRun : null,
+    hearing,
     ...actions,
   }
 }
