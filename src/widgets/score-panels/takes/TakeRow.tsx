@@ -20,7 +20,7 @@ export function TakeRow({
   playing: boolean
   onPlay: () => void
   chosen?: boolean
-  onChoose: () => void
+  onChoose: (range: boolean) => void
   current?: boolean
   onPick?: () => void
 }) {
@@ -37,7 +37,7 @@ export function TakeRow({
           title={title}
           detail={detail}
           checked={chosen}
-          onCheckedChange={onChoose}
+          onCheckedChange={(_, range) => onChoose(range)}
         />
       </li>
     )

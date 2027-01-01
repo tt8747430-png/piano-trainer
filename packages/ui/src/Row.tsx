@@ -258,7 +258,7 @@ interface RowCheckKind extends RowFrame {
   as: 'check'
   tick?: 'first' | 'last'
   checked: boolean
-  onCheckedChange: (checked: boolean) => void
+  onCheckedChange: (checked: boolean, range: boolean) => void
 }
 
 interface RowSwitchKind extends RowFrame {
@@ -544,7 +544,7 @@ function CheckRow(props: RowText & RowTile & RowCheckKind & { room: string }) {
       aria-checked={checked}
       data-setting={setting}
       data-slot={controls ? 'row-main' : 'row'}
-      onClick={() => onCheckedChange(!checked)}
+      onClick={(event) => onCheckedChange(!checked, event.shiftKey)}
       className={cn(room, PRESS)}
     >
       <RowFace {...faceOf(props)} {...(tick === 'first' ? { mark: box } : { trailing: box })} />

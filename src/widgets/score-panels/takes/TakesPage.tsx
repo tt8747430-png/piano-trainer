@@ -3,8 +3,8 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { selectRoomLeft, selectTake, selectTakesOf, useTakes, type TakeId } from '@/entities/take'
-import { flipped } from '@/shared/lib'
-import { cn, elementIn, useMediaQuery, useShortcuts, LAPTOP } from '@piano/ui/lib'
+import { withChosen } from '@/shared/lib'
+import { cn, elementIn, useMediaQuery, useRangeChoice, useShortcuts, LAPTOP } from '@piano/ui/lib'
 import {
   sayUndo,
   ScreenHeader,
@@ -37,7 +37,13 @@ export function TakesPage() {
   const chosen = picked ? list.filter((take) => picked.has(take.id)) : []
   const acting = chosen.length > 0 ? chosen : list
   const selecting = picked !== null && (!writing || laptop) && list.length > 0
-  const choose = (id: TakeId) => setPicked((now) => flipped(now ?? new Set(), id))
+  const choose = useRangeChoice(
+    list.map((take) => take.id),
+    {
+      has: (id) => picked?.has(id) === true,
+      choose: (ids, on) => setPicked((now) => withChosen(now ?? new Set(), ids, on)),
+    },
+  )
   const download = () => {
     for (const take of acting) takes.download(take)
     setPicked(null)

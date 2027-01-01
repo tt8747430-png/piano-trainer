@@ -17,7 +17,7 @@ export function TakeList({
 }: {
   list: readonly Take[]
   picked: ReadonlySet<TakeId> | null
-  onChoose: (id: TakeId) => void
+  onChoose: (id: TakeId, range: boolean) => void
   current?: TakeId
   onPick?: (id: TakeId) => void
 }) {
@@ -51,7 +51,7 @@ export function TakeList({
       playing={play.playing?.id === take.id}
       onPlay={() => (play.playing?.id === take.id ? play.stop() : play.playFrom(take, 0))}
       {...(picked ? { chosen: picked.has(take.id) } : {})}
-      onChoose={() => onChoose(take.id)}
+      onChoose={(range) => onChoose(take.id, range)}
       {...(onPick && !picked
         ? { current: take.id === current, onPick: () => onPick(take.id) }
         : {})}

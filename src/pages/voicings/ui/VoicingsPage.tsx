@@ -22,7 +22,7 @@ import {
   useVoicingWords,
 } from '@/features/manage-voicings'
 import { NothingFound } from '@/widgets/collection'
-import { useLongPress, useSetSearch } from '@/shared/lib'
+import { useLongPress, useSetSearch, withChosen } from '@/shared/lib'
 import {
   ROW_ACTS,
   askName,
@@ -40,7 +40,7 @@ import {
   Toolbar,
   Button,
 } from '@piano/ui'
-import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { LAPTOP, useMediaQuery, useRangeChoice } from '@piano/ui/lib'
 import type { VoicingsView } from '../model/voicings-view'
 import { SortIntoSheet } from './SortIntoSheet'
 import { VoicingSheet } from './VoicingSheet'
@@ -90,13 +90,6 @@ export function VoicingsPage() {
     setChosen(new Set())
   }
   useSelectMode(selectOn, exitSelect)
-  const toggle = (id: string) =>
-    setChosen((was) => {
-      const next = new Set(was)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
   const close = () => {
     setOpen(null)
     if (selectOn) exitSelect()
@@ -187,6 +180,10 @@ export function VoicingsPage() {
     },
   ]
   const inSight = shown.flatMap((section) => section.voicings.map((voicing) => voicing.id))
+  const pick = useRangeChoice(inSight, {
+    has: (id) => chosen.has(id),
+    choose: (ids, on) => setChosen((was) => withChosen(was, ids, on)),
+  })
   const allChosen = inSight.every((id) => chosen.has(id))
   const held = t('voicings.count', { count: inSight.length })
   const selectAll =
@@ -318,7 +315,7 @@ export function VoicingsPage() {
                     actions={actionsOf(voicing)}
                     picking={selectOn}
                     picked={chosen.has(voicing.id)}
-                    onPick={() => toggle(voicing.id)}
+                    onPick={(range) => pick(voicing.id, range)}
                     onSelect={() => startSelect(voicing.id)}
                   />
                 ))}
@@ -384,7 +381,7 @@ function VoicingRow({
   actions: readonly MenuAction[]
   picking: boolean
   picked: boolean
-  onPick: () => void
+  onPick: (range: boolean) => void
   onSelect: () => void
 }) {
   const press = useLongPress({ onLongPress: onSelect })
@@ -396,7 +393,7 @@ function VoicingRow({
           as="check"
           tick="first"
           checked={picked}
-          onCheckedChange={onPick}
+          onCheckedChange={(_, range) => onPick(range)}
           lead={<KeyDiagram keys={voicing.keys} marks="filled" />}
           title={voicing.name}
           detail={detail}

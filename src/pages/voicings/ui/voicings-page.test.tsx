@@ -115,3 +115,14 @@ it('keeps a new voicing begun in a window closed by mistake, until it is saved',
   await begin()
   await expect.element(name).toHaveValue('')
 })
+
+it('chooses the voicings between two with Shift', async () => {
+  await opened()
+  await page.getByRole('button', { name: 'Select', exact: true }).click()
+  await page.getByRole('checkbox').first().click()
+  await page
+    .getByRole('checkbox')
+    .last()
+    .click({ modifiers: ['Shift'] })
+  await expect.element(page.getByRole('heading', { name: '3 selected' })).toBeVisible()
+})

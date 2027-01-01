@@ -63,6 +63,7 @@ export { useElementSize } from './use-element-size'
 export { useScrollMotion } from './use-scroll-motion'
 export { usePresses } from './use-presses'
 export { followDrag, swallowClick, zoomOf } from './pointer-drag'
+export { useRangeChoice } from './use-range-choice'
 export { useLatestCallback } from './use-latest-callback'
 export {
   PX_PER_MM,
