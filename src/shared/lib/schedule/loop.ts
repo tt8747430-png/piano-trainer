@@ -1,10 +1,13 @@
-import type { ClickVoicing } from './click-voice'
+import { countClick, type ClickVoicing } from './click-voice'
+import { countInBeats, secondsFor } from './grid'
 import type { Performance } from '@piano/music/arrangement'
-import type { Tick } from '@piano/music'
+import { barTicks, TICKS_PER_BEAT, type Tick } from '@piano/music'
 import { passTickAt } from './playhead'
 import { schedule, type Audible, type Scheduled, type Sound } from './schedule'
 import type { Espressivo, Rubato } from './feel'
 import type { SwingFeel } from './swing'
+
+export type RestBetween = number | 'bar'
 
 export interface SpeedUp {
   readonly step: number
@@ -26,7 +29,7 @@ export interface LoopOptions {
   readonly balance?: boolean
   readonly finalGap?: number
   readonly rubato?: Rubato
-  readonly rest?: number
+  readonly rest?: RestBetween
   readonly restSilent?: boolean
   readonly once?: boolean
 }
@@ -49,18 +52,44 @@ const LATE_START = 0.1
 
 const endOf = (pass: Pass): number => pass.start + pass.end
 
-function rested(pass: Scheduled, beats: number, tempo: number, clicks: boolean): Scheduled {
-  if (beats <= 0) return pass
-  const beat = 60 / tempo
-  const lead = beats * beat
-  const counts = Array.from({ length: beats }, (_, at) => at * beat)
+function restBeats(performance: Performance, from: Tick, rest: RestBetween) {
+  if (rest !== 'bar')
+    return {
+      length: rest * TICKS_PER_BEAT,
+      beats: Array.from({ length: rest }, (_, beat) => ({
+        tick: beat * TICKS_PER_BEAT,
+        accent: beat === 0,
+      })),
+    }
+  const bar = performance.bars.findLast((each) => each.startTick <= from)
+  const length = barTicks(bar?.meter ?? performance.meter)
+  return {
+    length,
+    beats: countInBeats(performance, from).map(({ tick, accent }) => ({
+      tick: tick - from + length,
+      accent,
+    })),
+  }
+}
+
+function rested(
+  pass: Scheduled,
+  performance: Performance,
+  { range, rest = 0, restSilent, clicks, voicing }: LoopOptions,
+  tempo: number,
+): Scheduled {
+  if (rest === 0) return pass
+  const { length, beats } = restBeats(performance, range.from, rest)
+  const lead = secondsFor(length, tempo)
+  const counts = beats.map(({ tick }) => secondsFor(tick, tempo))
   const later = <T extends { readonly at: number }>(timed: T): T => ({
     ...timed,
     at: timed.at + lead,
   })
-  const ticks: Sound[] = clicks
-    ? counts.map((at, index) => ({ kind: 'click', at, accent: index === 0 }))
-    : []
+  const ticks: Sound[] =
+    clicks === false || restSilent
+      ? []
+      : beats.flatMap(({ tick, accent }) => countClick(secondsFor(tick, tempo), accent, voicing))
   return {
     ...pass,
     sounds: [...ticks, ...pass.sounds.map(later)],
@@ -98,14 +127,7 @@ function passAt(
     ...(options.finalGap ? { finalGap: options.finalGap } : {}),
   })
   return {
-    ...(first
-      ? scheduled
-      : rested(
-          scheduled,
-          options.rest ?? 0,
-          tempo,
-          options.clicks !== false && options.restSilent !== true,
-        )),
+    ...(first ? scheduled : rested(scheduled, performance, options, tempo)),
     start,
     tempo,
   }

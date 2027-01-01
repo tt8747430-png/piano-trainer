@@ -22,7 +22,7 @@ import {
   type Hands,
 } from '@piano/music'
 import { barGrid, checkedTempo, countInBeats, secondsFor, type BarsInMeter } from './grid'
-import { songClicks, voicedClick, type ClickVoicing } from './click-voice'
+import { countClick, songClicks, type ClickVoicing } from './click-voice'
 import { joinedNotes } from './legato'
 import { glissandoTargets, loudness, markedSounds, rollOffsets, tremoloPartners } from './marks'
 import { pedalHeld, pedalSpans, softPedal } from './pedal-marks'
@@ -278,11 +278,7 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
   const clicked = options.clicks !== false
   const { voicing } = options
   const countIn: Sound[] = clicked
-    ? counted.flatMap(({ tick, accent }): Sound[] =>
-        voicing
-          ? voicedClick(at(tick), accent ? 'downbeat' : 'normal', voicing.sound)
-          : [{ kind: 'click', at: at(tick), accent }],
-      )
+    ? counted.flatMap(({ tick, accent }) => countClick(at(tick), accent, voicing))
     : []
   const inPass = (tick: Tick) => tick >= fromTick && tick < toTick
 

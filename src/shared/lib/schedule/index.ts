@@ -4,6 +4,7 @@ export {
   beatGroupAt,
   countAt,
   startLoop,
+  type RestBetween,
   tempoAt,
   tickAt,
   type LoopOptions,

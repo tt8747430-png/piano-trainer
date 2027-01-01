@@ -100,7 +100,7 @@ function practiceView(raw: Raw): PracticeView {
     loop: isLoopParam(raw.loop) ? raw.loop : undefined,
     click: typeof raw.click === 'boolean' ? raw.click : undefined,
     keys: typeof raw.keys === 'boolean' ? raw.keys : undefined,
-    rest: wholeIn(raw.rest, 1, MOST_REST, undefined),
+    rest: raw.rest === 'bar' ? 'bar' : wholeIn(raw.rest, 1, MOST_REST, undefined),
     restSilent: raw.restSilent === true ? true : undefined,
   }
 }

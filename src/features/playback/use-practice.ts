@@ -1,4 +1,4 @@
-import type { Hands } from '@piano/music'
+import type { Hands, Midi, Tick } from '@piano/music'
 import {
   useCallback,
   useEffect,
@@ -14,7 +14,6 @@ import { flushSync } from 'react-dom'
 import { PLAY_DELAY, type PlayHandle, type SoundGain, type SoundPan } from '@/shared/api/audio'
 import { lessLatency, type Latencies } from '@/shared/lib'
 import type { Performance } from '@piano/music/arrangement'
-import type { Midi, Tick } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import {
   audibleHands,
@@ -27,6 +26,8 @@ import {
   type Espressivo,
   type Rubato,
   type SwingFeel,
+  type RestBetween,
+  type Pass,
 } from '@/shared/lib/schedule'
 import { useServices } from '@/shared/lib/services'
 import { loopBeatGroups, loopTicks, type BarRange, type BeatGroupRange } from './loop'
@@ -64,7 +65,6 @@ import { speedUp } from './speed'
 import { startTransport, type Transport } from './transport'
 import { writtenBarOf } from './written-bar'
 import { writtenPlace } from './written-place'
-import type { Pass } from '@/shared/lib/schedule'
 
 export interface PracticeSetup {
   readonly mode: PracticeMode
@@ -85,7 +85,7 @@ export interface PracticeSetup {
   readonly countIn: boolean
   readonly voicing?: ClickVoicing
   readonly speedStep?: number
-  readonly rest: number
+  readonly rest: RestBetween
   readonly restSilent?: boolean
   readonly once?: boolean
   readonly recording: RecordingAlong | null

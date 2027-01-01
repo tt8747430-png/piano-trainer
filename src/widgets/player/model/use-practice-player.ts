@@ -42,7 +42,7 @@ import {
 } from '@/features/playback'
 import { setPracticeToggle, setScoreView } from '@/features/preferences'
 import type { Performance } from '@piano/music/arrangement'
-import { beatsPerBar, type KeyRange, type Midi, type Hands } from '@piano/music'
+import type { Hands, KeyRange, Midi } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import {
   audibleHands,
@@ -50,6 +50,7 @@ import {
   volumeGain,
   type RecordingAlong,
   type SwingFeel,
+  type RestBetween,
 } from '@/shared/lib/schedule'
 import { COMPUTER_KEYBOARD, useWakeLock } from '@/shared/lib'
 import { reachLoop, type LoopReach } from './loop-reach'
@@ -98,7 +99,7 @@ export interface PracticePlayer {
   setSpeedTraining(on: boolean): void
   setHands(hands: Hands): void
   setSwing(feel: SwingFeel): void
-  readonly rest: number
+  readonly rest: RestBetween
   setRest(beats: number): void
   readonly between: Between
   setBetween(between: Between): void
@@ -291,7 +292,7 @@ export function usePracticePlayer(
     between: view.rest === undefined ? 'none' : view.restSilent ? 'rest' : 'countIn',
     setBetween: (between) =>
       setView({
-        rest: between === 'none' ? undefined : beatsPerBar(performance.meter),
+        rest: between === 'none' ? undefined : 'bar',
         restSilent: between === 'rest' ? true : undefined,
       }),
     setTempo: (next) => setView({ tempo: next === ownTempo ? undefined : next }),

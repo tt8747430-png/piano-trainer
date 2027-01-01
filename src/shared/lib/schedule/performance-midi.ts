@@ -166,7 +166,7 @@ export function performanceMidi(
     const struck = new Map<string, MidiNote>()
     for (const i of part.notes) {
       const n = performance.notes[i]
-      if (!n || n.marks?.slash || !isStruck(n)) continue
+      if (!n || n.marks?.slash || n.marks?.mute || !isStruck(n)) continue
       const note: MidiNote = {
         key: n.midi,
         on: fileTick(placed(n.startTick)),

@@ -44,7 +44,7 @@ export function recorderClicks({
   const beats = beatsPerBar(last?.meter ?? meter)
   let end = last ? last.startTick + last.beats * TICKS_PER_BEAT : 0
   while (after(end) < longest) {
-    timeline.push({ startTick: end, beats })
+    timeline.push({ startTick: end, beats, meter: last?.meter, grouping: last?.grouping })
     end += beats * TICKS_PER_BEAT
   }
   const music = { bars: timeline, meter }

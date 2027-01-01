@@ -36,6 +36,11 @@ export function voicedClick(
   ]
 }
 
+export const countClick = (at: number, accent: boolean, voicing?: ClickVoicing): ClickSound[] =>
+  voicing
+    ? voicedClick(at, accent ? 'downbeat' : 'normal', voicing.sound)
+    : [{ kind: 'click', at, accent }]
+
 interface SongClick {
   readonly tick: Tick
   readonly soundsAt: (at: number) => ClickSound[]
