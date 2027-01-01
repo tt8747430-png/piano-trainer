@@ -39,25 +39,16 @@ const ICON = {
   scale: ScaleIcon,
 } as const
 
-interface Place {
-  reached: boolean
-  passed: boolean
-  first: boolean
-  last: boolean
-}
-
 function StepRow({
   step,
   number,
   numbers,
   next,
-  place,
 }: {
   step: JourneyStep
   number: number | undefined
   numbers: ReadonlyMap<StepId, number>
   next: boolean
-  place: Place
 }) {
   const { t } = useTranslation('learn')
   const title = useStepTitle()(step).primary
@@ -90,7 +81,7 @@ function StepRow({
         ]
   const Icon = step.kind === 'lesson' ? null : ICON[step.kind]
   return (
-    <LessonPathStep {...place}>
+    <LessonPathStep passed={done}>
       <LessonRow
         render={<StepLink step={step} />}
         mark={Icon ? <Icon strokeWidth={1.75} /> : undefined}
@@ -109,13 +100,11 @@ function ChapterGroup({
   n,
   numbers,
   next,
-  placeOf,
 }: {
   chapter: Chapter
   n: number
   numbers: ReadonlyMap<StepId, number>
   next: StepId | undefined
-  placeOf: (step: StepId) => Place
 }) {
   const { t } = useTranslation('learn')
   const locale = useLocale()
@@ -150,7 +139,6 @@ function ChapterGroup({
               number={numbers.get(stepId)}
               numbers={numbers}
               next={stepId === next}
-              place={placeOf(stepId)}
             />
           )
         })}
@@ -173,7 +161,6 @@ export function LevelLessons({ journey }: { journey: Journey }) {
       .filter((step) => step.kind === 'lesson')
       .map((step, i): [StepId, number] => [stepIdOf(step), i + 1]),
   )
-  const isDone = (id: StepId) => isLearned(learned, id)
   const next = openJourneyStep(journey, learned, read)
   const go = steps.find((step) => stepIdOf(step) === next) ?? steps[0]
   const goWord = !next
@@ -181,19 +168,6 @@ export function LevelLessons({ journey }: { journey: Journey }) {
     : progress.done === 0 && !isBegun(read, next)
       ? 'start'
       : 'continue'
-  const placeOf = (id: StepId): Place => {
-    const order = (
-      journey.chapters.find((chapter) => chapter.steps.some((step) => stepIdOf(step) === id))
-        ?.steps ?? []
-    ).map(stepIdOf)
-    const at = order.indexOf(id)
-    return {
-      reached: isDone(id) || id === next,
-      passed: isDone(id),
-      first: at === 0,
-      last: at === order.length - 1,
-    }
-  }
   return (
     <LessonsFrame
       about={
@@ -239,7 +213,6 @@ export function LevelLessons({ journey }: { journey: Journey }) {
             n={i + 1}
             numbers={numbers}
             next={next}
-            placeOf={placeOf}
           />
         ))}
       </div>

@@ -80,26 +80,11 @@ export function LessonPath({ children }: { children: ReactNode }) {
   return <ol className="flex flex-col p-1">{children}</ol>
 }
 
-export function LessonPathStep({
-  reached,
-  passed,
-  first,
-  last,
-  children,
-}: {
-  reached: boolean
-  passed: boolean
-  first: boolean
-  last: boolean
-  children: ReactNode
-}) {
+export function LessonPathStep({ passed, children }: { passed: boolean; children: ReactNode }) {
   return (
     <li
-      className={cn(
-        'relative isolate min-w-0 before:pointer-events-none before:absolute before:top-0 before:start-8.25 before:z-raised before:h-[calc(50%-1.375rem)] before:w-0.5 after:pointer-events-none after:absolute after:start-8.25 after:bottom-0 after:z-raised after:h-[calc(50%-1.375rem)] after:w-0.5',
-        first ? 'before:hidden' : reached ? 'before:bg-tint-green-solid' : 'before:bg-border',
-        last ? 'after:hidden' : passed ? 'after:bg-tint-green-solid' : 'after:bg-border',
-      )}
+      data-passed={passed || undefined}
+      className="relative isolate min-w-0 before:pointer-events-none before:absolute before:top-0 before:start-8.25 before:z-raised before:h-[calc(50%-1.375rem)] before:w-0.5 after:pointer-events-none after:absolute after:start-8.25 after:bottom-0 after:z-raised after:h-[calc(50%-1.375rem)] after:w-0.5 before:bg-border after:bg-border first:before:hidden last:after:hidden data-passed:after:bg-tint-green-solid [[data-passed]+&]:before:bg-tint-green-solid"
     >
       {children}
     </li>

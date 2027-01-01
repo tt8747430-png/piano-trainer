@@ -34,13 +34,7 @@ export function CourseLessons({ course, next }: { course: Course; next: StepId |
             i + 1,
           )
           return (
-            <LessonPathStep
-              key={lesson.id}
-              reached={done || current}
-              passed={done}
-              first={i === 0}
-              last={i === course.lessons.length - 1}
-            >
+            <LessonPathStep key={lesson.id} passed={done}>
               <LessonRow
                 render={<CourseLessonLink course={course} lessonId={lesson.id} />}
                 done={done}

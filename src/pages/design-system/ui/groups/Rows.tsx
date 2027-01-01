@@ -388,7 +388,7 @@ export function Rows() {
       <Specimen name="LessonRow">
         <Show wide>
           <LessonPath>
-            <LessonPathStep reached passed first last={false}>
+            <LessonPathStep passed>
               <LessonRow
                 render={<a href="#LessonRow" />}
                 title={t('words.lessonOne')}
@@ -396,7 +396,7 @@ export function Rows() {
                 share={1}
               />
             </LessonPathStep>
-            <LessonPathStep reached passed={false} first={false} last={false}>
+            <LessonPathStep passed={false}>
               <LessonRow
                 render={<a href="#LessonRow" />}
                 title={t('words.lessonTwo')}
@@ -405,7 +405,7 @@ export function Rows() {
                 current
               />
             </LessonPathStep>
-            <LessonPathStep reached={false} passed={false} first={false} last>
+            <LessonPathStep passed={false}>
               <LessonRow
                 render={<a href="#LessonRow" />}
                 title={t('words.lessonThree')}
