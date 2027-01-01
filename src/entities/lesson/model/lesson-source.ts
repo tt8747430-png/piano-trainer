@@ -204,12 +204,11 @@ function blockOf(block: SourceBlock): Parsed<unknown> {
 }
 
 interface Gathered {
-  readonly heading: SourceBlock
+  readonly heading: Extract<SourceBlock, { kind: 'heading' }>
   readonly rest: SourceBlock[]
 }
 
 function sectionOf({ heading, rest }: Gathered): Parsed<unknown> {
-  if (heading.kind !== 'heading') return refused('section', 'A section starts with its heading')
   const takeaway = tagsIn(rest, 'takeaway')[0]
   const blocks = everyRead(
     rest.filter((block) => block !== takeaway).map((block) => blockOf(block)),

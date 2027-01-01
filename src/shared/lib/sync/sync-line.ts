@@ -5,7 +5,7 @@ export interface Ago {
   readonly unit: 'minute' | 'hour' | 'day'
 }
 
-export type SyncLine =
+type SyncLine =
   | { readonly kind: 'offline' }
   | { readonly kind: 'failed' }
   | { readonly kind: 'syncing' }

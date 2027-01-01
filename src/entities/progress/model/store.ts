@@ -13,7 +13,7 @@ import {
   isPercent,
 } from '@/shared/lib'
 import { keptAnswers, runAnswers } from './answers'
-import { keptDays } from './days'
+import { isDay, keptDays } from './days'
 import {
   CHORD_HOLDS,
   isChordLessonKey,
@@ -138,7 +138,7 @@ const isTempoKey = (key: string): key is string =>
 const isTempo = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value > 0
 
-const isDayKey = (key: string): key is string => /^\d{4}-\d{2}-\d{2}$/.test(key)
+const dayOrNothing = (value: unknown) => (isDay(value) ? value : undefined)
 
 const isDaySeconds = (value: unknown): value is number => isCount(value) && value <= 86_400
 
@@ -177,23 +177,15 @@ export function readProgress(persisted: unknown): ProgressState {
         (value) => (isCount(value) && value > 0 && value < CHORD_HOLDS ? value : undefined),
       ),
     ),
-    seconds: kept(saved.seconds, isDayKey, (value) => (isDaySeconds(value) ? value : undefined)),
-    keys: kept(saved.keys, isKeyName, (value) =>
-      typeof value === 'string' && isDayKey(value) ? value : undefined,
-    ),
-    earned: kept(saved.earned, isEarnedKey, (value) =>
-      typeof value === 'string' && isDayKey(value) ? value : undefined,
-    ),
-    firsts: kept(saved.firsts, isFirst, (value) =>
-      typeof value === 'string' && isDayKey(value) ? value : undefined,
-    ),
+    seconds: kept(saved.seconds, isDay, (value) => (isDaySeconds(value) ? value : undefined)),
+    keys: kept(saved.keys, isKeyName, dayOrNothing),
+    earned: kept(saved.earned, isEarnedKey, dayOrNothing),
+    firsts: kept(saved.firsts, isFirst, dayOrNothing),
     bestTake:
       typeof saved.bestTake === 'number' && saved.bestTake >= 0 && saved.bestTake <= 100
         ? Math.round(saved.bestTake)
         : 0,
-    exercised: kept(saved.exercised, isExerciseKey, (value) =>
-      typeof value === 'string' && isDayKey(value) ? value : undefined,
-    ),
+    exercised: kept(saved.exercised, isExerciseKey, dayOrNothing),
     history: keptAnswers(
       (Array.isArray(saved.history) ? saved.history : [])
         .flatMap((value) => {

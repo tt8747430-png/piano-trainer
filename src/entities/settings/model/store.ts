@@ -1,9 +1,7 @@
-import { isOneOf, PHONE_SHEET_VIEWS, SHEET_VIEWS } from '@piano/ui/lib'
-import { NAMING_LEVELS, KEYBOARD_SOUNDS } from '@piano/music'
+import { isLocale, isOneOf, PHONE_SHEET_VIEWS, SHEET_VIEWS } from '@piano/ui/lib'
 import { BAR_SURFACES, DEFAULT_BARS, normaliseBar, type Bars } from './bars'
 import { SETTINGS_STEPS } from './steps'
 import type { StoreApi } from 'zustand/vanilla'
-import { isLocale } from '@piano/ui/lib'
 import { isStaffId } from '@piano/music/notation'
 import { ROOMS } from '@/shared/api/audio'
 import {
@@ -17,7 +15,15 @@ import {
   isMidiValue,
   isPercent,
 } from '@/shared/lib'
-import { isInversion, MIDDLE_C_NAMES, midi, NOTE_NAMINGS, type Midi } from '@piano/music'
+import {
+  isInversion,
+  KEYBOARD_SOUNDS,
+  MIDDLE_C_NAMES,
+  midi,
+  NAMING_LEVELS,
+  NOTE_NAMINGS,
+  type Midi,
+} from '@piano/music'
 import {
   beatsOf,
   BPM_RANGE,
@@ -168,17 +174,30 @@ export function createSettingsStore({
   )
 }
 
+const kept = <T>(reads: (value: unknown) => value is T, saved: unknown, start: T): T =>
+  reads(saved) ? saved : start
+
+const flag = (saved: unknown, start: boolean): boolean =>
+  typeof saved === 'boolean' ? saved : start
+
+interface Range {
+  readonly min: number
+  readonly max: number
+}
+
+const isWholeWithin =
+  ({ min, max }: Range) =>
+  (value: unknown): value is number =>
+    typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max
+
 function practiceToggles(value: unknown): PracticeToggles {
   const saved = savedObject<PracticeToggles>(value)
-  const kept = (toggle: PracticeToggle): boolean => {
-    const was: unknown = saved[toggle]
-    return typeof was === 'boolean' ? was : DEFAULT_PRACTICE[toggle]
-  }
+  const on = (toggle: PracticeToggle) => flag(saved[toggle], DEFAULT_PRACTICE[toggle])
   return {
-    fingerNumbers: kept('fingerNumbers'),
-    namedNotes: kept('namedNotes'),
-    positions: kept('positions'),
-    metronome: kept('metronome'),
+    fingerNumbers: on('fingerNumbers'),
+    namedNotes: on('namedNotes'),
+    positions: on('positions'),
+    metronome: on('metronome'),
   }
 }
 
@@ -187,15 +206,15 @@ const isRoom = isOneOf(ROOMS)
 const isMiddleC = isOneOf(MIDDLE_C_NAMES)
 const isNoteNaming = isOneOf(NOTE_NAMINGS)
 
-const isPan = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isInteger(value) && value >= PAN.min && value <= PAN.max
+const isPan = isWholeWithin(PAN)
+const isTuning = isWholeWithin(TUNING)
 
 function soundSettings(value: unknown): SoundSettings {
   const saved = savedObject<SoundSettings>(value)
   const staves = savedObject<Record<string, unknown>>(saved.staves)
   const pans = savedObject<Record<string, unknown>>(saved.pans)
   return {
-    master: isPercent(saved.master) ? saved.master : DEFAULT_SOUND.master,
+    master: kept(isPercent, saved.master, DEFAULT_SOUND.master),
     staves: Object.fromEntries(
       Object.entries(staves).filter(
         (entry): entry is [string, number] => isStaffId(entry[0]) && isPercent(entry[1]),
@@ -206,40 +225,34 @@ function soundSettings(value: unknown): SoundSettings {
         (entry): entry is [string, number] => isStaffId(entry[0]) && isPan(entry[1]),
       ),
     ),
-    recording: isPercent(saved.recording) ? saved.recording : DEFAULT_SOUND.recording,
-    click: isPercent(saved.click) ? saved.click : DEFAULT_SOUND.click,
+    recording: kept(isPercent, saved.recording, DEFAULT_SOUND.recording),
+    click: kept(isPercent, saved.click, DEFAULT_SOUND.click),
     keyboard: KEYBOARD_SOUNDS.find((each) => each === saved.keyboard) ?? DEFAULT_SOUND.keyboard,
-    room: isRoom(saved.room) ? saved.room : DEFAULT_SOUND.room,
-    tuning: isTuning(saved.tuning) ? saved.tuning : DEFAULT_SOUND.tuning,
+    room: kept(isRoom, saved.room, DEFAULT_SOUND.room),
+    tuning: kept(isTuning, saved.tuning, DEFAULT_SOUND.tuning),
   }
 }
-
-const isTuning = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isInteger(value) && value >= TUNING.min && value <= TUNING.max
 
 function playbackSettings(value: unknown): PlaybackSettings {
   const saved = savedObject<PlaybackSettings>(value)
   const initial = DEFAULT_PLAYBACK
   return {
-    countdown: isCountdown(saved.countdown) ? saved.countdown : initial.countdown,
-    speedStep: isSpeedStep(saved.speedStep) ? saved.speedStep : initial.speedStep,
-    repeats: typeof saved.repeats === 'boolean' ? saved.repeats : initial.repeats,
-    repeatsAfterJump:
-      typeof saved.repeatsAfterJump === 'boolean'
-        ? saved.repeatsAfterJump
-        : initial.repeatsAfterJump,
-    espressivo: isEspressivo(saved.espressivo) ? saved.espressivo : initial.espressivo,
-    rubato: isRubato(saved.rubato) ? saved.rubato : initial.rubato,
-    balance: typeof saved.balance === 'boolean' ? saved.balance : initial.balance,
-    lowCpu: typeof saved.lowCpu === 'boolean' ? saved.lowCpu : initial.lowCpu,
-    finalGap: isFinalGap(saved.finalGap) ? saved.finalGap : initial.finalGap,
+    countdown: kept(isCountdown, saved.countdown, initial.countdown),
+    speedStep: kept(isSpeedStep, saved.speedStep, initial.speedStep),
+    repeats: flag(saved.repeats, initial.repeats),
+    repeatsAfterJump: flag(saved.repeatsAfterJump, initial.repeatsAfterJump),
+    espressivo: kept(isEspressivo, saved.espressivo, initial.espressivo),
+    rubato: kept(isRubato, saved.rubato, initial.rubato),
+    balance: flag(saved.balance, initial.balance),
+    lowCpu: flag(saved.lowCpu, initial.lowCpu),
+    finalGap: kept(isFinalGap, saved.finalGap, initial.finalGap),
   }
 }
 
 function otherHandSettings(value: unknown): OtherHandSettings {
   const saved = savedObject<OtherHandSettings>(value)
   return {
-    look: isOtherHandLook(saved.look) ? saved.look : DEFAULT_OTHER_HAND.look,
+    look: kept(isOtherHandLook, saved.look, DEFAULT_OTHER_HAND.look),
   }
 }
 
@@ -262,15 +275,15 @@ const paletteCategory = (value: unknown): string | null =>
 function trainerSettings(value: unknown): TrainerSettings {
   const saved = savedObject<TrainerSettings>(value)
   return {
-    autoNext: typeof saved.autoNext === 'boolean' ? saved.autoNext : DEFAULT_TRAINER.autoNext,
+    autoNext: flag(saved.autoNext, DEFAULT_TRAINER.autoNext),
   }
 }
 
 function recorderSettings(value: unknown): RecorderSettings {
   const saved = savedObject<RecorderSettings>(value)
   return {
-    click: typeof saved.click === 'boolean' ? saved.click : DEFAULT_RECORDER.click,
-    tune: typeof saved.tune === 'boolean' ? saved.tune : DEFAULT_RECORDER.tune,
+    click: flag(saved.click, DEFAULT_RECORDER.click),
+    tune: flag(saved.tune, DEFAULT_RECORDER.tune),
     countIn: RECORDER_COUNT_INS.find((bars) => bars === saved.countIn) ?? DEFAULT_RECORDER.countIn,
   }
 }
@@ -314,32 +327,24 @@ const isRubato = isOneOf(RUBATO_LEVELS)
 const deviceName = (value: unknown): string | null =>
   typeof value === 'string' && value.length > 0 && value.length <= DEVICE_NAME_MAX ? value : null
 
+const isSoftest = isWholeWithin({ min: 0, max: SOFTEST_MAX })
+
 function midiSettings(value: unknown): MidiSettings {
   const saved = savedObject<MidiSettings>(value)
   return {
-    input: typeof saved.input === 'boolean' ? saved.input : DEFAULT_MIDI.input,
+    input: flag(saved.input, DEFAULT_MIDI.input),
     device: deviceName(saved.device),
-    sound: typeof saved.sound === 'boolean' ? saved.sound : DEFAULT_MIDI.sound,
-    suspend: typeof saved.suspend === 'boolean' ? saved.suspend : DEFAULT_MIDI.suspend,
-    filterControllers:
-      typeof saved.filterControllers === 'boolean'
-        ? saved.filterControllers
-        : DEFAULT_MIDI.filterControllers,
-    softest:
-      typeof saved.softest === 'number' &&
-      Number.isInteger(saved.softest) &&
-      saved.softest >= 0 &&
-      saved.softest <= SOFTEST_MAX
-        ? saved.softest
-        : DEFAULT_MIDI.softest,
-    chordWindow: isChordWindow(saved.chordWindow) ? saved.chordWindow : DEFAULT_MIDI.chordWindow,
+    sound: flag(saved.sound, DEFAULT_MIDI.sound),
+    suspend: flag(saved.suspend, DEFAULT_MIDI.suspend),
+    filterControllers: flag(saved.filterControllers, DEFAULT_MIDI.filterControllers),
+    softest: kept(isSoftest, saved.softest, DEFAULT_MIDI.softest),
+    chordWindow: kept(isChordWindow, saved.chordWindow, DEFAULT_MIDI.chordWindow),
     commands: midiCommands(saved.commands),
     latency: latencies(saved.latency),
   }
 }
 
-const isLatency = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isInteger(value) && Math.abs(value) <= LATENCY_MAX_MS
+const isLatency = isWholeWithin({ min: -LATENCY_MAX_MS, max: LATENCY_MAX_MS })
 
 function latencies(value: unknown): Latencies {
   if (!isRecord(value)) return DEFAULT_MIDI.latency
@@ -351,7 +356,7 @@ function latencies(value: unknown): Latencies {
 
 function midiCommands(value: unknown): MidiCommands {
   const saved = savedObject<MidiCommands>(value)
-  const learned = (controller: unknown) => (isMidiValue(controller) ? controller : null)
+  const learned = (controller: unknown) => kept(isMidiValue, controller, null)
   return {
     play: learned(saved.play),
     next: learned(saved.next),
@@ -371,9 +376,9 @@ function chordFinderSettings(value: unknown): ChordFinderSettings {
   const saved = savedObject<ChordFinderSettings>(value)
   const chords: unknown = saved.chords
   return {
-    remember: typeof saved.remember === 'boolean' ? saved.remember : DEFAULT_CHORD_FINDER.remember,
-    inKeys: typeof saved.inKeys === 'boolean' ? saved.inKeys : DEFAULT_CHORD_FINDER.inKeys,
-    slash: typeof saved.slash === 'boolean' ? saved.slash : DEFAULT_CHORD_FINDER.slash,
+    remember: flag(saved.remember, DEFAULT_CHORD_FINDER.remember),
+    inKeys: flag(saved.inKeys, DEFAULT_CHORD_FINDER.inKeys),
+    slash: flag(saved.slash, DEFAULT_CHORD_FINDER.slash),
     scale: saved.scale === true,
     naming: NAMING_LEVELS.find((level) => level === saved.naming) ?? DEFAULT_CHORD_FINDER.naming,
     chords: Array.isArray(chords)
@@ -388,41 +393,37 @@ function chordFinderSettings(value: unknown): ChordFinderSettings {
 function intervalSettings(value: unknown): IntervalSettings {
   const saved = savedObject<IntervalSettings>(value)
   return {
-    order: isIntervalOrder(saved.order) ? saved.order : DEFAULT_INTERVALS.order,
-    speed: isIntervalSpeed(saved.speed) ? saved.speed : DEFAULT_INTERVALS.speed,
+    order: kept(isIntervalOrder, saved.order, DEFAULT_INTERVALS.order),
+    speed: kept(isIntervalSpeed, saved.speed, DEFAULT_INTERVALS.speed),
   }
 }
 
 function progressionsSettings(value: unknown): ProgressionsSettings {
   const saved = savedObject<ProgressionsSettings>(value)
   return {
-    names: isProgressionNames(saved.names) ? saved.names : DEFAULT_PROGRESSIONS.names,
-    voicing: isProgressionVoicing(saved.voicing) ? saved.voicing : DEFAULT_PROGRESSIONS.voicing,
-    inversion: isInversion(saved.inversion) ? saved.inversion : DEFAULT_PROGRESSIONS.inversion,
+    names: kept(isProgressionNames, saved.names, DEFAULT_PROGRESSIONS.names),
+    voicing: kept(isProgressionVoicing, saved.voicing, DEFAULT_PROGRESSIONS.voicing),
+    inversion: kept(isInversion, saved.inversion, DEFAULT_PROGRESSIONS.inversion),
   }
 }
 
 function chordPlayerSettings(value: unknown): ChordPlayerSettings {
   const saved = savedObject<ChordPlayerSettings>(value)
   return {
-    names: isProgressionNames(saved.names) ? saved.names : DEFAULT_CHORD_PLAYER.names,
-    voicing: isProgressionVoicing(saved.voicing) ? saved.voicing : DEFAULT_CHORD_PLAYER.voicing,
-    follow: typeof saved.follow === 'boolean' ? saved.follow : DEFAULT_CHORD_PLAYER.follow,
+    names: kept(isProgressionNames, saved.names, DEFAULT_CHORD_PLAYER.names),
+    voicing: kept(isProgressionVoicing, saved.voicing, DEFAULT_CHORD_PLAYER.voicing),
+    follow: flag(saved.follow, DEFAULT_CHORD_PLAYER.follow),
   }
 }
+
+const isPianoKey = isWholeWithin({ min: 21, max: 108 })
 
 function chordsSettings(value: unknown): ChordsSettings {
   const saved = savedObject<ChordsSettings>(value)
   return {
-    labels: isChordLabels(saved.labels) ? saved.labels : DEFAULT_CHORDS.labels,
-    range: isChordRange(saved.range) ? saved.range : DEFAULT_CHORDS.range,
-    rangeFrom:
-      typeof saved.rangeFrom === 'number' &&
-      Number.isInteger(saved.rangeFrom) &&
-      saved.rangeFrom >= 21 &&
-      saved.rangeFrom <= 108
-        ? midi(saved.rangeFrom)
-        : DEFAULT_CHORDS.rangeFrom,
+    labels: kept(isChordLabels, saved.labels, DEFAULT_CHORDS.labels),
+    range: kept(isChordRange, saved.range, DEFAULT_CHORDS.range),
+    rangeFrom: isPianoKey(saved.rangeFrom) ? midi(saved.rangeFrom) : DEFAULT_CHORDS.rangeFrom,
   }
 }
 
@@ -450,23 +451,21 @@ function scoreViewSettings(value: unknown): ScoreViewSettings {
       | 'noteColours'
       | 'shapeNotes'
       | 'voiceColours',
-  ) => (typeof saved[key] === 'boolean' ? saved[key] : DEFAULT_SCORE_VIEW[key])
+  ) => flag(saved[key], DEFAULT_SCORE_VIEW[key])
   return {
-    layout: isSheetView(saved.layout) ? saved.layout : DEFAULT_SCORE_VIEW.layout,
-    phoneLayout: isPhoneSheetView(saved.phoneLayout)
-      ? saved.phoneLayout
-      : DEFAULT_SCORE_VIEW.phoneLayout,
-    noteSize: isNoteSize(saved.noteSize) ? saved.noteSize : DEFAULT_SCORE_VIEW.noteSize,
-    pageFollow: isPageFollow(saved.pageFollow) ? saved.pageFollow : DEFAULT_SCORE_VIEW.pageFollow,
+    layout: kept(isSheetView, saved.layout, DEFAULT_SCORE_VIEW.layout),
+    phoneLayout: kept(isPhoneSheetView, saved.phoneLayout, DEFAULT_SCORE_VIEW.phoneLayout),
+    noteSize: kept(isNoteSize, saved.noteSize, DEFAULT_SCORE_VIEW.noteSize),
+    pageFollow: kept(isPageFollow, saved.pageFollow, DEFAULT_SCORE_VIEW.pageFollow),
     nextLine: switched('nextLine'),
-    music: isMusicView(saved.music) ? saved.music : DEFAULT_SCORE_VIEW.music,
+    music: kept(isMusicView, saved.music, DEFAULT_SCORE_VIEW.music),
     diagramsStrip: switched('diagramsStrip'),
-    gridBars: isGridBars(saved.gridBars) ? saved.gridBars : DEFAULT_SCORE_VIEW.gridBars,
+    gridBars: kept(isGridBars, saved.gridBars, DEFAULT_SCORE_VIEW.gridBars),
     chordSymbols: switched('chordSymbols'),
     lyrics: switched('lyrics'),
     pinned: switched('pinned'),
     lyricsStrip: switched('lyricsStrip'),
-    textSize: isTextSize(saved.textSize) ? saved.textSize : DEFAULT_SCORE_VIEW.textSize,
+    textSize: kept(isTextSize, saved.textSize, DEFAULT_SCORE_VIEW.textSize),
     annotations: switched('annotations'),
     outOfRange: switched('outOfRange'),
     hearNotes: switched('hearNotes'),
@@ -477,49 +476,43 @@ function scoreViewSettings(value: unknown): ScoreViewSettings {
     shapeNotes: switched('shapeNotes'),
     voiceColours: switched('voiceColours'),
     keys: switched('keys'),
-    range: isSongRange(saved.range) ? saved.range : DEFAULT_SCORE_VIEW.range,
+    range: kept(isSongRange, saved.range, DEFAULT_SCORE_VIEW.range),
   }
 }
 
-const isBpm = (value: unknown): value is number =>
-  typeof value === 'number' &&
-  Number.isInteger(value) &&
-  value >= BPM_RANGE.min &&
-  value <= BPM_RANGE.max
+const isBpm = isWholeWithin(BPM_RANGE)
+const isCount = isWholeWithin({ min: 1, max: 32 })
 
 function metronomeSettings(value: unknown): MetronomeSettings {
   const saved = savedObject<MetronomeSettings>(value)
   const trainer = savedObject<MetronomeSettings['trainer']>(saved.trainer)
   const speed = savedObject<MetronomeSettings['speed']>(saved.speed)
   const initial = DEFAULT_METRONOME
-  const meter = isMetronomeMeter(saved.meter) ? saved.meter : initial.meter
+  const meter = kept(isMetronomeMeter, saved.meter, initial.meter)
   const levels =
     Array.isArray(saved.levels) && saved.levels.length > 0 && saved.levels.every(isBeatLevel)
       ? saved.levels
       : null
-  const tempo = (bpm: unknown, fallback: number) => (isBpm(bpm) ? bpm : fallback)
-  const count = (n: unknown, fallback: number) =>
-    typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= 32 ? n : fallback
   return {
-    bpm: tempo(saved.bpm, initial.bpm),
+    bpm: kept(isBpm, saved.bpm, initial.bpm),
     meter,
-    sound: isMetronomeSound(saved.sound) ? saved.sound : initial.sound,
+    sound: kept(isMetronomeSound, saved.sound, initial.sound),
     levels: levels && levels.length === beatsOf(meter) ? levels : null,
-    subdivision: isSubdivision(saved.subdivision) ? saved.subdivision : initial.subdivision,
+    subdivision: kept(isSubdivision, saved.subdivision, initial.subdivision),
     trainer: {
-      on: typeof trainer.on === 'boolean' ? trainer.on : initial.trainer.on,
-      play: isTrainerBars(trainer.play) ? trainer.play : initial.trainer.play,
-      mute: isTrainerBars(trainer.mute) ? trainer.mute : initial.trainer.mute,
+      on: flag(trainer.on, initial.trainer.on),
+      play: kept(isTrainerBars, trainer.play, initial.trainer.play),
+      mute: kept(isTrainerBars, trainer.mute, initial.trainer.mute),
     },
     speed: {
-      on: typeof speed.on === 'boolean' ? speed.on : initial.speed.on,
-      from: tempo(speed.from, initial.speed.from),
-      to: tempo(speed.to, initial.speed.to),
-      step: count(speed.step, initial.speed.step),
-      every: count(speed.every, initial.speed.every),
+      on: flag(speed.on, initial.speed.on),
+      from: kept(isBpm, speed.from, initial.speed.from),
+      to: kept(isBpm, speed.to, initial.speed.to),
+      step: kept(isCount, speed.step, initial.speed.step),
+      every: kept(isCount, speed.every, initial.speed.every),
     },
     volume: METRONOME_VOLUMES.find((volume) => volume === saved.volume) ?? initial.volume,
-    flash: typeof saved.flash === 'boolean' ? saved.flash : initial.flash,
+    flash: flag(saved.flash, initial.flash),
   }
 }
 
@@ -534,16 +527,15 @@ function foldedSections(value: unknown): string[] {
 function keyboardSettings(value: unknown, current: KeyboardSettings): KeyboardSettings {
   const saved = savedObject<KeyboardSettings>(value)
   return {
-    view: isPianoView(saved.view) ? saved.view : current.view,
-    hands: typeof saved.hands === 'boolean' ? saved.hands : current.hands,
-    angle: isCameraAngle(saved.angle) ? saved.angle : current.angle,
-    namedKeys: isNamedKeys(saved.namedKeys) ? saved.namedKeys : current.namedKeys,
-    typing: typeof saved.typing === 'boolean' ? saved.typing : current.typing,
-    folded: typeof saved.folded === 'boolean' ? saved.folded : current.folded,
-    foldedLandscape:
-      typeof saved.foldedLandscape === 'boolean' ? saved.foldedLandscape : current.foldedLandscape,
-    middleC: isMiddleC(saved.middleC) ? saved.middleC : current.middleC,
-    noteNaming: isNoteNaming(saved.noteNaming) ? saved.noteNaming : current.noteNaming,
+    view: kept(isPianoView, saved.view, current.view),
+    hands: flag(saved.hands, current.hands),
+    angle: kept(isCameraAngle, saved.angle, current.angle),
+    namedKeys: kept(isNamedKeys, saved.namedKeys, current.namedKeys),
+    typing: flag(saved.typing, current.typing),
+    folded: flag(saved.folded, current.folded),
+    foldedLandscape: flag(saved.foldedLandscape, current.foldedLandscape),
+    middleC: kept(isMiddleC, saved.middleC, current.middleC),
+    noteNaming: kept(isNoteNaming, saved.noteNaming, current.noteNaming),
   }
 }
 
@@ -557,25 +549,20 @@ function barsSettings(value: unknown): Bars {
 function sanitize(persisted: unknown, current: SettingsState): SettingsState {
   const saved = savedObject<SettingsState>(persisted)
   return {
-    theme: isTheme(saved.theme) ? saved.theme : current.theme,
-    systemTextSize:
-      typeof saved.systemTextSize === 'boolean' ? saved.systemTextSize : current.systemTextSize,
-    locale: isLocale(saved.locale) ? saved.locale : current.locale,
+    theme: kept(isTheme, saved.theme, current.theme),
+    systemTextSize: flag(saved.systemTextSize, current.systemTextSize),
+    locale: kept(isLocale, saved.locale, current.locale),
     practice: practiceToggles(saved.practice),
     sound: soundSettings(saved.sound),
     trainer: trainerSettings(saved.trainer),
     keyboard: keyboardSettings(saved.keyboard, current.keyboard),
     recorder: recorderSettings(saved.recorder),
-    sidebar: isSidebar(saved.sidebar) ? saved.sidebar : current.sidebar,
-    paletteFolded:
-      typeof saved.paletteFolded === 'boolean' ? saved.paletteFolded : current.paletteFolded,
+    sidebar: kept(isSidebar, saved.sidebar, current.sidebar),
+    paletteFolded: flag(saved.paletteFolded, current.paletteFolded),
     paletteCategory: paletteCategory(saved.paletteCategory),
-    paletteNames:
-      typeof saved.paletteNames === 'boolean' ? saved.paletteNames : current.paletteNames,
-    editorMode: isStartMode(saved.editorMode) ? saved.editorMode : current.editorMode,
-    editorLetters: isEditorLetters(saved.editorLetters)
-      ? saved.editorLetters
-      : current.editorLetters,
+    paletteNames: flag(saved.paletteNames, current.paletteNames),
+    editorMode: kept(isStartMode, saved.editorMode, current.editorMode),
+    editorLetters: kept(isEditorLetters, saved.editorLetters, current.editorLetters),
     chosenKeys: chosenKeysOfEach(saved.chosenKeys),
     midi: midiSettings(saved.midi),
     chordFinder: chordFinderSettings(saved.chordFinder),
@@ -596,26 +583,21 @@ function sanitize(persisted: unknown, current: SettingsState): SettingsState {
     bars: barsSettings(saved.bars),
     tuner: tunerSettings(saved.tuner),
     scaleStaff: scaleStaffSettings(saved.scaleStaff),
-    errorReports:
-      typeof saved.errorReports === 'boolean' ? saved.errorReports : current.errorReports,
+    errorReports: flag(saved.errorReports, current.errorReports),
     dailyGoal: DAILY_GOALS.find((goal) => goal === saved.dailyGoal) ?? current.dailyGoal,
   }
 }
 
-const wholeWithin = (value: unknown, { min, max }: { min: number; max: number }): number | null =>
-  typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max
-    ? value
-    : null
+const isA4 = isWholeWithin(A4_RANGE)
 
 function tunerSettings(value: unknown): TunerSettings {
   const saved = savedObject<TunerSettings>(value)
-  return { a4: wholeWithin(saved.a4, A4_RANGE) ?? DEFAULT_TUNER.a4 }
+  return { a4: kept(isA4, saved.a4, DEFAULT_TUNER.a4) }
 }
 
 function scaleStaffSettings(value: unknown): ScaleStaffSettings {
   const saved = savedObject<ScaleStaffSettings>(value)
-  const on = (key: keyof ScaleStaffSettings) =>
-    typeof saved[key] === 'boolean' ? saved[key] : DEFAULT_SCALE_STAFF[key]
+  const on = (key: keyof ScaleStaffSettings) => flag(saved[key], DEFAULT_SCALE_STAFF[key])
   return {
     tonic: on('tonic'),
     tetrachords: on('tetrachords'),

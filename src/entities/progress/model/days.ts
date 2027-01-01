@@ -8,7 +8,7 @@ export function dateOfDay(day: string, count = 0): Date {
 
 const dayAfter = (day: string, count: number): string => localDay(dateOfDay(day, count))
 
-const isDay = (value: unknown): value is string =>
+export const isDay = (value: unknown): value is string =>
   typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
 
 export const keptDays = (days: readonly unknown[]): readonly string[] =>
