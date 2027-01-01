@@ -1,9 +1,20 @@
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { createHash } from 'node:crypto'
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, parse } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-export const SAMPLES = fileURLToPath(new URL('../../public/samples/', import.meta.url))
+const SAMPLES = fileURLToPath(new URL('../../public/samples/', import.meta.url))
 
 export function sourceArgument(usage) {
   const source = process.argv[2]
@@ -16,7 +27,7 @@ export function sourceArgument(usage) {
 
 const FADE = 0.06
 
-export function duration(path) {
+function duration(path) {
   return Number(
     execFileSync('ffprobe', [
       '-v',
@@ -47,7 +58,7 @@ function graph(inputs, { seconds, rate = 1, gainDb = 0, volume = 0, fade = FADE 
 
 const inputArgs = (inputs) => inputs.flatMap((input) => ['-i', input.path])
 
-export function peakOf(inputs, options) {
+function peakOf(inputs, options) {
   const report = execFileSync(
     'sh',
     [
@@ -68,7 +79,7 @@ export function peakOf(inputs, options) {
   return Number(found[1])
 }
 
-export function encode(inputs, output, { bitrate, ...options }) {
+function encode(inputs, output, { bitrate, ...options }) {
   mkdirSync(dirname(output), { recursive: true })
   execFileSync(
     'ffmpeg',
@@ -96,17 +107,37 @@ export function encode(inputs, output, { bitrate, ...options }) {
     ],
     { stdio: 'inherit' },
   )
-  return statSync(output).size
+}
+
+function namedByContent(dir, file) {
+  const bytes = readFileSync(join(dir, file))
+  const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 8)
+  const { dir: folder, name, ext } = parse(file)
+  const named = join(folder, `${name}-${hash}${ext}`)
+  renameSync(join(dir, file), join(dir, named))
+  return { file: named, bytes: bytes.length }
+}
+
+const WRITTEN_BY_HAND = /^(SOURCES|LICENCE)\./
+
+function replaceSet(dir, made) {
+  mkdirSync(dir, { recursive: true })
+  for (const name of readdirSync(dir))
+    if (!WRITTEN_BY_HAND.test(name)) rmSync(join(dir, name), { recursive: true })
+  cpSync(made, dir, { recursive: true })
+  rmSync(made, { recursive: true })
 }
 
 export function makeSet(folder, { instrument, set, licence, layers, bitrate, entries }) {
+  if (entries.length === 0) throw new Error(`${folder}: no samples in the source folder`)
   const dir = join(SAMPLES, folder)
-  rmSync(dir, { recursive: true, force: true })
+  const made = mkdtempSync(join(tmpdir(), `${folder}-`))
   const loudest = Math.max(...entries.map((entry) => peakOf(entry.inputs, entry)))
   const gainDb = -1 - loudest
   const samples = entries.map((entry) => {
-    const bytes = encode(entry.inputs, join(dir, entry.file), { ...entry, bitrate, gainDb })
-    const { file, midi, voice, layer, tune, loop } = entry
+    encode(entry.inputs, join(made, entry.file), { ...entry, bitrate, gainDb })
+    const { file, bytes } = namedByContent(made, entry.file)
+    const { midi, voice, layer, tune, loop } = entry
     return {
       file,
       ...(midi === undefined ? {} : { midi }),
@@ -118,14 +149,14 @@ export function makeSet(folder, { instrument, set, licence, layers, bitrate, ent
     }
   })
   writeFileSync(
-    join(dir, 'manifest.json'),
+    join(made, 'manifest.json'),
     `${JSON.stringify({ instrument, set, licence, layers, samples }, null, 2)}\n`,
   )
+  replaceSet(dir, made)
   const total = samples.reduce((sum, sample) => sum + sample.bytes, 0)
   console.log(
     `${folder}: ${samples.length} files, ${(total / 1e6).toFixed(2)} MB, gain ${gainDb.toFixed(1)} dB`,
   )
-  return dir
 }
 
 const SHARPS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']

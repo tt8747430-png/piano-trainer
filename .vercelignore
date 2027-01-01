@@ -3,10 +3,11 @@
 /.claude
 /.mcp.json
 
-/scripts/*
-!/scripts/content.mjs
-!/scripts/content/
-!/scripts/kit-options.ts
+/scripts/hand
+/scripts/hand-poses.mjs
+/scripts/samples
+/scripts/text-accidentals.py
+/scripts/tokens.mjs
 /supabase
 /components.json
 /eslint.config.js
@@ -14,4 +15,6 @@
 /.prettierrc.json
 /.prettierignore
 /.env.example
-/archive
+/CLAUDE.md
+/PRODUCT.md
+/skills-lock.json

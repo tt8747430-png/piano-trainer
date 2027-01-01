@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import baseUiPackage from '@base-ui/react/package.json' with { type: 'json' }
 import tailwindcss from '@tailwindcss/vite'
@@ -15,20 +15,14 @@ import {
   SAMPLE_SETS,
   SAMPLES_BASE,
 } from './src/shared/api/audio/sample-files.ts'
-import { SETTINGS_STORAGE_KEY, SETTINGS_VERSION } from './src/entities/settings/model/saved-as.ts'
+import { SETTINGS_STORAGE_KEY } from './src/entities/settings/model/saved-as.ts'
 import { reloadOnStaleCode } from './src/app/stale-code.ts'
 import { reloadNewest } from './src/app/update-prompt/reload-newest.ts'
+import { contentSnapshot } from './scripts/content/snapshot-plugin.ts'
 import { KIT_OPTIONS_MODULE, kitOptions } from './scripts/kit-options.ts'
 import { ownFrame } from './src/shared/lib/testing/own-frame.ts'
 import { THEME_ATTRIBUTE } from './packages/tokens/theme-attribute.ts'
 import { THEME_COLORS } from './src/shared/config/theme-colors.ts'
-import {
-  CONTENT_SNAPSHOT_FILE,
-  CONTENT_SNAPSHOT_FIXTURE,
-  CONTENT_SNAPSHOT_MODULE,
-  LESSON_TEXTS_MODULE,
-} from './src/shared/api/content/snapshot-file.ts'
-import { splitSnapshot } from './src/shared/api/content/split-snapshot.ts'
 
 const fromRoot = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
@@ -55,7 +49,7 @@ const THEME_BOOT = `(function () {
   var theme = 'system'
   try {
     var saved = JSON.parse(localStorage.getItem(${JSON.stringify(SETTINGS_STORAGE_KEY)}) || 'null')
-    var chosen = saved && saved.version === ${SETTINGS_VERSION} && saved.state && saved.state.theme
+    var chosen = saved && saved.state && saved.state.theme
     if (chosen === 'light' || chosen === 'dark') theme = chosen
   } catch (_) {}
   if (theme === 'system') {
@@ -185,34 +179,6 @@ function requireBackendEnv(): Plugin {
   }
 }
 
-const CONTENT_MODULES = [CONTENT_SNAPSHOT_MODULE, LESSON_TEXTS_MODULE]
-
-function contentSnapshot(): Plugin {
-  const file = fromRoot(`./${CONTENT_SNAPSHOT_FILE}`)
-  let test = false
-  return {
-    name: 'content-snapshot',
-    configResolved({ mode }) {
-      test = mode === 'test'
-    },
-    resolveId(id) {
-      if (!CONTENT_MODULES.includes(id)) return undefined
-      return test ? fromRoot(`./${CONTENT_SNAPSHOT_FIXTURE}`) : `\0${id}`
-    },
-    load(id) {
-      if (!CONTENT_MODULES.some((name) => id === `\0${name}`)) return undefined
-      if (!existsSync(file))
-        this.error(
-          `${CONTENT_SNAPSHOT_FILE} is missing: run npm run content to pull the published content.`,
-        )
-      this.addWatchFile(file)
-      const { first, lessonTexts } = splitSnapshot(JSON.parse(readFileSync(file, 'utf8')))
-      const rows = id === `\0${LESSON_TEXTS_MODULE}` ? lessonTexts : first
-      return `export default JSON.parse(${JSON.stringify(JSON.stringify(rows))})`
-    },
-  }
-}
-
 function kitOptionsModule(): Plugin {
   return {
     name: 'kit-options',
@@ -272,7 +238,10 @@ export default defineConfig({
   plugins: [
     requireBackendEnv(),
     kitOptionsModule(),
-    contentSnapshot(),
+    contentSnapshot({
+      from: (mode) => (mode === 'test' ? 'fixture' : 'pulled'),
+      lessonTextsApart: true,
+    }),
     react(),
     tailwindcss(),
     themeColorMeta(),

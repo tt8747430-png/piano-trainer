@@ -9,12 +9,12 @@ const ENV = {
 
 const text = (en: string) => ({ en, ru: en })
 
-const answering = (rows: readonly unknown[]) => {
+const answering = (rows: readonly unknown[], most = SNAPSHOT_PAGE) => {
   const asked: string[] = []
   const fetch: SnapshotPull['fetch'] = async (url, init) => {
     asked.push(`${url} ${init.headers.apikey}`)
     const offset = Number(new URL(url).searchParams.get('offset'))
-    return { ok: true, status: 200, json: async () => rows.slice(offset, offset + SNAPSHOT_PAGE) }
+    return { ok: true, status: 200, json: async () => rows.slice(offset, offset + most) }
   }
   return { asked, fetch }
 }
@@ -67,7 +67,7 @@ describe('pullContentSnapshot', () => {
     expect(asked).toStrictEqual([
       `https://project.supabase.co/rest/v1/content_items?status=eq.published&select=kind,id,version,body&order=kind.asc,id.asc&limit=${SNAPSHOT_PAGE}&offset=0 sb_publishable_test`,
       `https://project.supabase.co/rest/v1/content_items?status=eq.published&select=kind,id,version,body&order=kind.asc,id.asc&limit=${SNAPSHOT_PAGE}&offset=${SNAPSHOT_PAGE} sb_publishable_test`,
-      `https://project.supabase.co/rest/v1/content_items?status=eq.published&select=kind,id,version,body&order=kind.asc,id.asc&limit=${SNAPSHOT_PAGE}&offset=${2 * SNAPSHOT_PAGE} sb_publishable_test`,
+      `https://project.supabase.co/rest/v1/content_items?status=eq.published&select=kind,id,version,body&order=kind.asc,id.asc&limit=${SNAPSHOT_PAGE}&offset=${SNAPSHOT_PAGE + 1} sb_publishable_test`,
     ])
     expect(written).toStrictEqual([JSON.stringify(rows)])
     expect(lines).toStrictEqual([
@@ -140,6 +140,32 @@ describe('pullContentSnapshot', () => {
     expect(written).toStrictEqual([JSON.stringify(SNAPSHOT_FIXTURE)])
     expect(lines).toStrictEqual([
       `The published content could not be read (the database answered 401): kept the published rows on disk: wrote ${SNAPSHOT_FIXTURE.length} published rows.`,
+    ])
+  })
+
+  it('reads every row when the database sends shorter pages than asked', async () => {
+    const { fetch } = answering(SNAPSHOT_FIXTURE, 2)
+    const { written, files } = disk()
+    await pull({ fetch, files }).run()
+    expect(written).toStrictEqual([JSON.stringify(SNAPSHOT_FIXTURE)])
+  })
+
+  it.each([
+    ['answers with no rows', 'the database answered with no published rows', async () => []],
+    [
+      'breaks off its answer',
+      'Unexpected end of JSON input',
+      async () => {
+        throw new SyntaxError('Unexpected end of JSON input')
+      },
+    ],
+  ])('keeps the snapshot on disk when the database %s', async (_case, why, json) => {
+    const { written, files } = disk(JSON.stringify(SNAPSHOT_FIXTURE))
+    const { lines, run } = pull({ fetch: async () => ({ ok: true, status: 200, json }), files })
+    await run()
+    expect(written).toStrictEqual([JSON.stringify(SNAPSHOT_FIXTURE)])
+    expect(lines).toStrictEqual([
+      `The published content could not be read (${why}): kept the published rows on disk: wrote ${SNAPSHOT_FIXTURE.length} published rows.`,
     ])
   })
 

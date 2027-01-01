@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest'
 import { createPianoSound } from './piano-sound'
+import { SAMPLE_SETS, SAMPLES_BASE } from './sample-files'
 
 const sample = (midi: number, bytes: number) => ({
   file: `${midi}.ogg`,
@@ -22,8 +23,11 @@ function pretendCaches() {
   const cache = {
     keys: () => Promise.resolve([...held.keys()].map((url) => ({ url: `http://x${url}` }))),
     put: (url: string, response: Response) => Promise.resolve(void held.set(url, response)),
+    delete: (url: string) => Promise.resolve(held.delete(url)),
   }
   return {
+    urls: () => [...held.keys()],
+    hold: (url: string) => void held.set(url, new Response('note')),
     refuse: (on: boolean) => void (refused = on),
     open: () => (refused ? Promise.reject(new Error('no room')) : Promise.resolve(cache)),
     delete: () => {
@@ -46,7 +50,7 @@ function pretendPiano() {
     await vi.waitFor(() => expect(answers).toHaveLength(count))
     answers[count - 1]?.()
   }
-  return { piano, fetchFile, answered, refuseStorage: storage.refuse }
+  return { piano, fetchFile, answered, storage }
 }
 
 it('downloads once, however often it is asked and measured meanwhile', async () => {
@@ -76,15 +80,25 @@ it('stops the download when the samples are removed', async () => {
 })
 
 it('says a download failed when the storage is refused, and downloads when asked again', async () => {
-  const { piano, answered, refuseStorage } = pretendPiano()
+  const { piano, answered, storage } = pretendPiano()
   await piano.measure()
-  refuseStorage(true)
+  storage.refuse(true)
   await piano.download()
   expect(piano.current()).toMatchObject({ state: 'known', downloading: false, failed: true })
-  refuseStorage(false)
+  storage.refuse(false)
   const whole = piano.download()
   await answered(1)
   await answered(2)
   await whole
   expect(piano.current()).toMatchObject({ kept: 100, failed: false })
+})
+
+it('throws away notes a newer set of samples has replaced', async () => {
+  const { piano, storage } = pretendPiano()
+  const folder = `${SAMPLES_BASE}${SAMPLE_SETS.piano}/`
+  storage.hold(`${folder}60-old.ogg`)
+  storage.hold(`${folder}60.ogg`)
+  await piano.measure()
+  expect(storage.urls()).toEqual([`${folder}60.ogg`])
+  expect(piano.current()).toMatchObject({ kept: 30, total: 100 })
 })

@@ -9,7 +9,7 @@ Deno.serve(async (request: Request) => {
 
   const service = serviceClient()
   const caller = await callerOf(request, service)
-  if (!caller) return answer({ error: 'unauthorized' }, 401)
+  if (caller instanceof Response) return caller
 
   const now = Date.now()
   const purgeAfter = new Date(now + GRACE_DAYS * 24 * 60 * 60 * 1000).toISOString()
@@ -24,7 +24,7 @@ Deno.serve(async (request: Request) => {
   if (upsertError) return answer({ error: upsertError.message }, 500)
 
   const { error: signOutError } = await service.auth.admin.signOut(caller.token, 'global')
-  if (signOutError) return answer({ error: signOutError.message }, 500)
+  if (signOutError) console.error(`the other devices stay signed in: ${signOutError.message}`)
 
   return answer({ purgeAfter })
 })

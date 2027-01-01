@@ -3,6 +3,8 @@ import { dirname } from 'node:path'
 import { root } from './server.mjs'
 import { CONTENT_SNAPSHOT_FILE } from '../../src/shared/api/content/snapshot-file.ts'
 
+export const usesSnapshot = true
+
 export async function run(vite) {
   const { contentSources } = await vite.ssrLoadModule('/src/features/edit-text/index.ts')
   const rows = JSON.parse(readFileSync(`${root}${CONTENT_SNAPSHOT_FILE}`, 'utf8'))

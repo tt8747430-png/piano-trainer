@@ -50,8 +50,11 @@ export function createPianoSound({
     const manifest = parseManifest(await fetchJson(`${folder}${SAMPLE_MANIFEST}`))
     if (!manifest) return null
     const cache = await caches.open(PIANO_SAMPLES_CACHE)
-    const held = new Set((await cache.keys()).map((request) => new URL(request.url).pathname))
     const files = manifest.samples.map(({ file, bytes }) => ({ url: `${folder}${file}`, bytes }))
+    const named = new Set(files.map(({ url }) => url))
+    const held = new Set((await cache.keys()).map((request) => new URL(request.url).pathname))
+    const replaced = [...held].filter((url) => !named.has(url))
+    await Promise.all(replaced.map((url) => cache.delete(url)))
     const bytesOf = (some: typeof files) => some.reduce((sum, { bytes }) => sum + bytes, 0)
     return {
       cache,

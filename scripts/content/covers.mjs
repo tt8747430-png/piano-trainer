@@ -1,5 +1,5 @@
 import { existsSync, writeFileSync } from 'node:fs'
-import { chromium } from 'playwright'
+import { chromium } from '@playwright/test'
 import { preview } from 'vite'
 import { root } from './server.mjs'
 
@@ -60,15 +60,18 @@ export async function run(vite) {
   const covers = new Map()
   try {
     for (const size of SIZES)
-      for (const path of PAGES)
-        for (const text of await drawnOn(ADDRESS, path, size)) {
+      for (const path of PAGES) {
+        const drawn = await drawnOn(ADDRESS, path, size)
+        if (drawn.length === 0)
+          throw new Error(`${path} drew no covers at ${size.width} × ${size.height}`)
+        for (const text of drawn) {
           const end = text.indexOf('\n')
           covers.set(contentHash(text.slice(0, end)), text.slice(end + 1))
         }
+      }
   } finally {
     await server.close()
   }
-  if (covers.size === 0) throw new Error('no covers were drawn')
   const sorted = Object.fromEntries([...covers].sort(([a], [b]) => a.localeCompare(b)))
   writeFileSync(`${root}${FILE}`, `${JSON.stringify(sorted, null, 2)}\n`)
   console.log(`${covers.size} covers in ${FILE}`)

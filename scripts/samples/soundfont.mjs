@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const GENERATOR = { instrument: 41, keyRange: 43, sampleId: 53, rootKey: 58 }
+const GENERATOR = { instrument: 41, sampleId: 53, rootKey: 58 }
 const COMPRESSED = 0x10
 
 function chunksOf(buffer, from, to) {
@@ -80,8 +80,6 @@ export function readSoundFont(path) {
           const header = headers[zone[GENERATOR.sampleId].amount]
           return {
             ...header,
-            low: zone[GENERATOR.keyRange]?.lo ?? 0,
-            high: zone[GENERATOR.keyRange]?.hi ?? 127,
             root: zone[GENERATOR.rootKey]?.amount ?? header.pitch,
           }
         })

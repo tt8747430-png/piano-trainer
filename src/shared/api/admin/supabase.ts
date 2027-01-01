@@ -49,7 +49,11 @@ export function createSupabaseAdmin(backend: Backend, options?: NetOptions): Adm
   const note = async (action: string, target: string, detail: Json = {}) => {
     const client = await backend()
     const admin = await signedInId(client)
-    if (admin) await client.from('admin_log').insert({ admin_id: admin, action, target, detail })
+    if (!admin) return
+    const { error } = await client
+      .from('admin_log')
+      .insert({ admin_id: admin, action, target, detail })
+    if (error) reportError(new Error(`${action} is not in the admin log: ${error.message}`))
   }
   return {
     accounts: (query) =>

@@ -1,10 +1,14 @@
 import { routes, type VercelConfig } from '@vercel/config/v1'
 
-export const NOT_DEPLOYED = [
+const NOT_DEPLOYED = [
   '.impeccable',
   '.claude',
   '.mcp.json',
-  'scripts',
+  'scripts/hand',
+  'scripts/hand-poses.mjs',
+  'scripts/samples',
+  'scripts/text-accidentals.py',
+  'scripts/tokens.mjs',
   'supabase',
   'components.json',
   'eslint.config.js',
@@ -12,6 +16,9 @@ export const NOT_DEPLOYED = [
   '.prettierrc.json',
   '.prettierignore',
   '.env.example',
+  'CLAUDE.md',
+  'PRODUCT.md',
+  'skills-lock.json',
 ] as const
 
 export const config: VercelConfig = {
@@ -19,7 +26,7 @@ export const config: VercelConfig = {
   git: { deploymentEnabled: { main: true, preview: true, '**': false } },
   buildCommand: 'npm run build',
   ignoreCommand: `git diff --quiet "\${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}" HEAD -- . ${NOT_DEPLOYED.map((path) => `':(exclude)${path}'`).join(' ')}`,
-  rewrites: [routes.rewrite('/((?!assets/).*)', '/index.html')],
+  rewrites: [routes.rewrite('/((?!assets/|samples/|sounds/).*)', '/index.html')],
   headers: [
     routes.header('/(.*)', [
       { key: 'X-Content-Type-Options', value: 'nosniff' },

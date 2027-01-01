@@ -165,7 +165,7 @@ const codeRules = {
 }
 
 export default defineConfig(
-  globalIgnores(['dist', 'dev-dist', 'coverage', 'public', '.claude', '.impeccable', 'archive']),
+  globalIgnores(['dist', 'coverage', 'public', '.claude', '.impeccable']),
   { linterOptions: { noInlineConfig: true, reportUnusedInlineConfigs: 'error' } },
   {
     files: ['**/*.{ts,tsx,js,mjs}'],

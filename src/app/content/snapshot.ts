@@ -35,24 +35,29 @@ const pageUrl = (base: string, offset: number) =>
   `${base.replace(/\/+$/, '')}/rest/v1/content_items?status=eq.published` +
   `&select=kind,id,version,body&order=kind.asc,id.asc&limit=${SNAPSHOT_PAGE}&offset=${offset}`
 
+async function answerOf(url: string, key: string, fetch: SnapshotPull['fetch']): Promise<unknown> {
+  try {
+    const response = await fetch(url, { headers: { apikey: key } })
+    if (response.ok) return await response.json()
+    throw new Unreachable(`the database answered ${response.status}`)
+  } catch (thrown) {
+    if (thrown instanceof Unreachable) throw thrown
+    throw new Unreachable(thrown instanceof Error ? thrown.message : String(thrown))
+  }
+}
+
 async function publishedRows(
   url: string,
   key: string,
   fetch: SnapshotPull['fetch'],
 ): Promise<readonly unknown[]> {
   const rows: unknown[] = []
-  for (let offset = 0; ; offset += SNAPSHOT_PAGE) {
-    let response: SnapshotResponse
-    try {
-      response = await fetch(pageUrl(url, offset), { headers: { apikey: key } })
-    } catch (thrown) {
-      throw new Unreachable(thrown instanceof Error ? thrown.message : String(thrown))
-    }
-    if (!response.ok) throw new Unreachable(`the database answered ${response.status}`)
-    const page = await response.json()
+  for (;;) {
+    const page = await answerOf(pageUrl(url, rows.length), key, fetch)
     if (!Array.isArray(page)) throw new Unreachable('the database answered with no list of rows')
-    rows.push(...page)
-    if (page.length === 0) return rows
+    if (page.length > 0) rows.push(...page)
+    else if (rows.length > 0) return rows
+    else throw new Unreachable('the database answered with no published rows')
   }
 }
 
