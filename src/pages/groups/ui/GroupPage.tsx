@@ -92,8 +92,10 @@ function GroupView({
   }
   const done = async () => {
     const name = editing?.trim()
-    setEditing(null)
-    if (name && name !== group.name) after((await port.rename(group.id, name)).ok)
+    if (!name || name === group.name) return setEditing(null)
+    const { ok } = await port.rename(group.id, name)
+    if (ok) setEditing(null)
+    after(ok)
   }
   const remove = async (member: GroupMember) => {
     const yes = await confirm({

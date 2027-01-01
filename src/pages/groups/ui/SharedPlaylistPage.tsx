@@ -14,15 +14,11 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { favouriteAction, MoveSheet, useSongFavourites } from '@/features/manage-items'
 import { entryTitles, type Entry, type PieceId } from '@/entities/piece'
-import {
-  readSharedEntries,
-  SharedPlaylistCover,
-  SharedPlaylistShape,
-  useGroupsData,
-} from '@/features/share'
+import { SharedPlaylistCover, SharedPlaylistShape, useGroupsData } from '@/features/share'
 import { LAPTOP, unbroken, useMediaQuery, useLocale } from '@piano/ui/lib'
-import { useSetSearch } from '@/shared/lib'
+import { pathTo, up, useLeaveDeleted, useSetSearch } from '@/shared/lib'
 import { useGroups } from '@/shared/lib/groups'
+import { useShownEntries } from '../model/use-shown-entries'
 import { useSharer } from '../model/use-sharer'
 import { GroupsState, ToYourGroups } from './GroupsState'
 import { SharedSongs } from './SharedSongs'
@@ -32,6 +28,7 @@ export function SharedPlaylistPage() {
   const sharer = useSharer()
   const locale = useLocale()
   const navigate = useNavigate()
+  const leave = useLeaveDeleted()
   const port = useGroups()
   const { sharedId } = useParams({ from: '/shell/songs/shared-playlists/$sharedId' })
   const { q } = useSearch({ from: '/shell/songs/shared-playlists/$sharedId' })
@@ -43,6 +40,7 @@ export function SharedPlaylistPage() {
   const laptop = useMediaQuery(LAPTOP)
   const playlist =
     data.kind === 'ready' ? data.shared.find((each) => each.id === sharedId) : undefined
+  const entries = useShownEntries(playlist?.songs)
   const group =
     data.kind === 'ready' ? data.groups.find((each) => each.id === playlist?.groupId) : undefined
   if (data.kind === 'loading')
@@ -76,17 +74,16 @@ export function SharedPlaylistPage() {
         </div>
       </div>
     )
-  const entries = readSharedEntries(playlist.songs)
   const groupName = group?.name ?? ''
   const stop = async () => {
+    setFailed(false)
     const done = await port.unshare(playlist.groupId, playlist.playlistKey)
     if (!done.ok) return setFailed(true)
     reload()
-    void navigate({
-      to: '/songs/groups/$groupId',
-      params: { groupId: playlist.groupId },
-      replace: true,
-    })
+    void leave(
+      [pathTo('/songs/shared-playlists/$sharedId', { sharedId })],
+      up({ to: '/songs/groups/$groupId', params: { groupId: playlist.groupId } }),
+    )
   }
   const askToStop = async () => {
     const yes = await confirm({
@@ -136,19 +133,11 @@ export function SharedPlaylistPage() {
       onQuery={(next) => setSearch({ q: next })}
     />
   )
-  const stopping = (
-    <>
-      {playlist.mine ? (
-        <Group className="mt-6" footnote={t('groups.stopBody', { group: groupName })}>
-          <Row
-            tone="destructive"
-            title={t('groups.stopSharing')}
-            onClick={() => void askToStop()}
-          />
-        </Group>
-      ) : null}
-    </>
-  )
+  const stopping = playlist.mine ? (
+    <Group className="mt-6" footnote={t('groups.stopBody', { group: groupName })}>
+      <Row tone="destructive" title={t('groups.stopSharing')} onClick={() => void askToStop()} />
+    </Group>
+  ) : null
   const adder = (
     <MoveSheet
       moving={adding ? { songs: [adding.id], playlists: [] } : null}

@@ -1,0 +1,164 @@
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  Outlet,
+  RouterProvider,
+} from '@tanstack/react-router'
+import { beforeEach, expect, it } from 'vitest'
+import { page } from 'vitest/browser'
+import { render } from 'vitest-browser-react'
+import {
+  CollectionsProvider,
+  composeCollections,
+  createLibraryStore,
+  LibraryStoreProvider,
+} from '@/entities/library'
+import {
+  catalogSongSource,
+  composeSongs,
+  createPiecesStore,
+  PiecesStoreProvider,
+  SongsProvider,
+} from '@/entities/piece'
+import { createProgressStore, ProgressStoreProvider } from '@/entities/progress'
+import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
+import type { GroupsPort, LearnerGroup, SharedPlaylist } from '@/shared/api/groups'
+import { allLocalesReady } from '@/shared/i18n'
+import { UpProvider } from '@/shared/lib'
+import { SignedIn } from '@/shared/lib/account/testing/signed-in'
+import { NoGroups } from '@/shared/lib/groups/testing/no-groups'
+import { forgetVisits } from '@/shared/lib/visit-memory'
+import { AskHost, PageToolbarHost } from '@piano/ui'
+import '@/styles/index.css'
+import { GroupPage } from './GroupPage'
+import { SharedPlaylistPage } from './SharedPlaylistPage'
+
+await allLocalesReady()
+
+const CHOIR: LearnerGroup = {
+  id: 'choir',
+  name: 'Choir',
+  picture: 'music',
+  paint: 'sky',
+  mine: true,
+  inviteCode: 'abcd',
+  inviteOpen: true,
+  members: 1,
+}
+const EVENING: SharedPlaylist = {
+  id: 'evening',
+  groupId: 'choir',
+  playlistKey: 'evening',
+  name: 'Evening',
+  picture: 'music',
+  paint: 'sky',
+  songs: [],
+  canEdit: false,
+  mine: true,
+  ownerName: 'Clara',
+  updatedAt: '2026-12-01',
+}
+const ok = <T,>(value: T) => Promise.resolve({ ok: true, value } as const)
+
+beforeEach(() => forgetVisits())
+
+async function opened(at: string, answers: Partial<GroupsPort>) {
+  const root = createRootRoute({
+    component: () => (
+      <UpProvider findUp={() => ({ to: '/songs/groups' })}>
+        <PageToolbarHost>
+          <Outlet />
+          <AskHost />
+        </PageToolbarHost>
+      </UpProvider>
+    ),
+  })
+  const shell = createRoute({ getParentRoute: () => root, id: 'shell' })
+  const router = createRouter({
+    history: createMemoryHistory({ initialEntries: [at] }),
+    routeTree: root.addChildren([
+      shell.addChildren([
+        createRoute({
+          getParentRoute: () => shell,
+          path: '/songs/groups',
+          component: () => <p>Your groups</p>,
+        }),
+        createRoute({
+          getParentRoute: () => shell,
+          path: '/songs/groups/$groupId',
+          component: GroupPage,
+        }),
+        createRoute({
+          getParentRoute: () => shell,
+          path: '/songs/shared-playlists/$sharedId',
+          validateSearch: () => ({ q: '' }),
+          component: SharedPlaylistPage,
+        }),
+      ]),
+    ]),
+  })
+  await render(
+    <SettingsStoreProvider store={createSettingsStore()}>
+      <ProgressStoreProvider store={createProgressStore()}>
+        <PiecesStoreProvider store={createPiecesStore()}>
+          <SongsProvider repository={composeSongs([catalogSongSource])}>
+            <LibraryStoreProvider store={createLibraryStore()}>
+              <CollectionsProvider
+                repositories={{
+                  songs: composeCollections([]),
+                  exercises: composeCollections([]),
+                  accompaniment: composeCollections([]),
+                  progressions: composeCollections([]),
+                  voicings: composeCollections([]),
+                }}
+              >
+                <SignedIn>
+                  <NoGroups answers={answers}>
+                    <RouterProvider router={router} />
+                  </NoGroups>
+                </SignedIn>
+              </CollectionsProvider>
+            </LibraryStoreProvider>
+          </SongsProvider>
+        </PiecesStoreProvider>
+      </ProgressStoreProvider>
+    </SettingsStoreProvider>,
+  )
+  return router
+}
+
+it('keeps the typed name and the group on screen when the new name is not saved', async () => {
+  let online = true
+  const offline = () => Promise.resolve({ ok: false, reason: 'offline' } as const)
+  await opened('/songs/groups/choir', {
+    groups: () => (online ? ok([CHOIR]) : offline()),
+    shared: () => (online ? ok([EVENING]) : offline()),
+    members: () => (online ? ok([]) : offline()),
+  })
+  await page.getByRole('button', { name: 'Edit' }).click()
+  await page.getByRole('textbox').fill('Chamber choir')
+  online = false
+  await page.getByRole('button', { name: 'Done' }).click()
+  await expect.element(page.getByText('Groups couldn’t be reached. Try again.')).toBeVisible()
+  await expect.element(page.getByRole('textbox')).toHaveValue('Chamber choir')
+  await expect.element(page.getByText('Evening')).toBeVisible()
+})
+
+it('goes back to all groups after sharing was stopped from a group', async () => {
+  const router = await opened('/songs/groups', {
+    groups: () => ok([CHOIR]),
+    shared: () => ok([EVENING]),
+    members: () => ok([]),
+    unshare: () => ok(undefined),
+  })
+  await expect.element(page.getByText('Your groups')).toBeVisible()
+  await router.navigate({ to: '/songs/groups/$groupId', params: { groupId: 'choir' } })
+  await page.getByRole('link', { name: /Evening/ }).click()
+  await page.getByRole('button', { name: 'Stop sharing' }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Stop sharing' }).click()
+  await expect.poll(() => router.state.location.pathname).toBe('/songs/groups/choir')
+  router.history.back()
+  await expect.poll(() => router.state.location.pathname).toBe('/songs/groups')
+})

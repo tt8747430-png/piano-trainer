@@ -19,25 +19,34 @@ export function useLoaded<T>(
   { memory, source, name = '' }: KeptVisit<T>,
 ): {
   loaded: Loaded<T>
+  answered: boolean
   reload: () => void
 } {
-  const [loaded, setLoaded] = useState<Loaded<T>>(() => {
+  const [held, setHeld] = useState<{ readonly name: string; readonly loaded: Loaded<T> }>(() => {
     const value = memory.read(source, name)
-    return value === undefined ? { kind: 'loading' } : { kind: 'ready', value }
+    return { name, loaded: value === undefined ? { kind: 'loading' } : { kind: 'ready', value } }
   })
+  const [missed, setMissed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     let current = true
     void load().then((result) => {
-      if (current && result.ok) memory.keep(source, name, result.value)
-      if (current)
-        setLoaded(
-          result.ok
-            ? { kind: 'ready', value: result.value }
+      if (!current) return
+      setMissed(!result.ok && result.reason === 'offline')
+      if (result.ok) {
+        memory.keep(source, name, result.value)
+        setHeld({ name, loaded: { kind: 'ready', value: result.value } })
+      } else
+        setHeld((was) =>
+          was.name === name && was.loaded.kind === 'ready'
+            ? was
             : {
-                kind: 'failed',
-                reason: result.reason,
-                ...(result.code ? { code: result.code } : {}),
+                name,
+                loaded: {
+                  kind: 'failed',
+                  reason: result.reason,
+                  ...(result.code ? { code: result.code } : {}),
+                },
               },
         )
     })
@@ -46,9 +55,11 @@ export function useLoaded<T>(
     }
   }, [load, attempt, memory, source, name])
   const reload = useCallback(() => {
-    setLoaded((was) => (was.kind === 'failed' ? { kind: 'loading' } : was))
+    setHeld((was) =>
+      was.loaded.kind === 'failed' ? { name: was.name, loaded: { kind: 'loading' } } : was,
+    )
     setAttempt((n) => n + 1)
   }, [])
-  useBackOnline(loaded.kind === 'failed' && loaded.reason === 'offline', reload)
-  return { loaded, reload }
+  useBackOnline(missed, reload)
+  return { loaded: held.loaded, answered: held.name === name, reload }
 }

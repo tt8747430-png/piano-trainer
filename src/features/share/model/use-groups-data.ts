@@ -32,24 +32,27 @@ export function useGroupsData(): { data: GroupsData; reload: () => void } {
   const port = useGroups()
   const { account, ready } = useAccount()
   const [held, setData] = useState<GroupsData>(() => VISITS.read(port, '') ?? { kind: 'loading' })
+  const [missed, setMissed] = useState(false)
   const asked = useSyncExternalStore(follow, () => round)
   useEffect(() => {
     if (!account) return
     let current = true
     void Promise.all([port.groups(), port.shared()]).then(([groups, shared]) => {
       if (!current) return
-      if (!groups.ok) setData({ kind: 'failed', reason: groups.reason })
-      else if (!shared.ok) setData({ kind: 'failed', reason: shared.reason })
-      else {
+      if (groups.ok && shared.ok) {
         const read: GroupsData = { kind: 'ready', groups: groups.value, shared: shared.value }
         VISITS.keep(port, '', read)
-        setData(read)
+        setMissed(false)
+        return setData(read)
       }
+      const reason = groups.ok ? (shared.ok ? 'failed' : shared.reason) : groups.reason
+      setMissed(reason === 'offline')
+      setData((was) => (was.kind === 'ready' ? was : { kind: 'failed', reason }))
     })
     return () => {
       current = false
     }
   }, [port, account, asked])
-  useBackOnline(held.kind === 'failed' && held.reason === 'offline', reload)
+  useBackOnline(missed, reload)
   return { data: !ready ? { kind: 'loading' } : account ? held : { kind: 'guest' }, reload }
 }

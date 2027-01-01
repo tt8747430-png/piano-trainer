@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { entryTitles, useRepertoire, type Entry, type SharedSong } from '@/entities/piece'
 import { pieceOfShared, songLinkData, type SharedEntry } from '@/features/share'
 import { LAPTOP, queryMatcher, useMediaQuery, useLocale } from '@piano/ui/lib'
-import { Button, Group, Row, type RowAction, SearchBox, StatusMessage } from '@piano/ui'
+import { Button, Group, Row, type RowAction, say, SearchBox, StatusMessage } from '@piano/ui'
 import { SongRow, SongTable, useEntryFace } from '@/widgets/collection'
 import { PieceCover } from '@/entities/library'
 
@@ -66,7 +66,7 @@ function SongRows({ label, entries, actionsOf }: SongsShown) {
   const laptop = useMediaQuery(LAPTOP)
   const pieces = entries.flatMap((entry) => {
     const found = entry.kind === 'built-in' ? repertoire.entry(entry.id) : undefined
-    return found && found.kind !== 'listing' ? [found] : []
+    return found ? [found] : []
   })
   if (laptop && entries.every((entry) => entry.kind === 'built-in'))
     return <SongTable label={label} entries={pieces} actionsOf={actionsOf} sorting={null} />
@@ -84,6 +84,7 @@ function SongRows({ label, entries, actionsOf }: SongsShown) {
 }
 
 function SharedSongRow({ song }: { song: SharedSong }) {
+  const { t } = useTranslation('piece')
   const navigate = useNavigate()
   const piece = pieceOfShared(song)
   const { face } = useEntryFace(piece)
@@ -96,6 +97,7 @@ function SharedSongRow({ song }: { song: SharedSong }) {
         onClick={() =>
           void songLinkData(song).then((data) => {
             if (data) void navigate({ to: '/songs/shared', search: { song: data } })
+            else say(t('shareTooLong'))
           })
         }
       />

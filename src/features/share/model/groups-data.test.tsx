@@ -15,21 +15,26 @@ it('reads the groups again when the network returns, and keeps them when it goes
         ? ({ ok: true, value: [] } as const)
         : ({ ok: false, reason: 'offline' } as const),
     )
-  const { result, act } = await renderHook(() => useGroupsData().data.kind, {
+  const { result, act } = await renderHook(() => useGroupsData(), {
     wrapper: ({ children }: { children: ReactNode }) => (
       <SignedIn>
         <NoGroups answers={{ groups: answer, shared: answer }}>{children}</NoGroups>
       </SignedIn>
     ),
   })
-  await expect.poll(() => result.current).toBe('failed')
+  await expect.poll(() => result.current.data.kind).toBe('failed')
   online.mockReturnValue(true)
   await act(() => void window.dispatchEvent(new Event('online')))
-  await expect.poll(() => result.current).toBe('ready')
+  await expect.poll(() => result.current.data.kind).toBe('ready')
   online.mockReturnValue(false)
   await act(async () => {
     window.dispatchEvent(new Event('offline'))
     await answer()
   })
-  expect(result.current).toBe('ready')
+  expect(result.current.data.kind).toBe('ready')
+  await act(async () => {
+    result.current.reload()
+    await answer()
+  })
+  expect(result.current.data.kind).toBe('ready')
 })
