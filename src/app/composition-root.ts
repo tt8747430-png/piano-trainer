@@ -2,6 +2,7 @@ import type { LocalText } from '@piano/ui/lib'
 import {
   createDiagramInversionsStore,
   DIAGRAM_INVERSIONS_STORAGE_KEY,
+  DIAGRAM_INVERSIONS_VERSION,
   type DiagramInversionsStore,
   DIAGRAM_INVERSIONS_STEPS,
 } from '@/entities/diagram-inversion'
@@ -11,6 +12,7 @@ import {
   composeCollections,
   createLibraryStore,
   LIBRARY_STORAGE_KEY,
+  LIBRARY_VERSION,
   type Collection,
   type CollectionKind,
   type CollectionRepositories,
@@ -21,6 +23,7 @@ import { exerciseShelves, exercisesIn, groupsOnShelf } from '@/entities/exercise
 import {
   createNotificationsStore,
   NOTIFICATIONS_STORAGE_KEY,
+  NOTIFICATIONS_VERSION,
   type NotificationsStore,
 } from '@/entities/notification'
 import {
@@ -30,6 +33,7 @@ import {
   patternShelves,
   personalPatternSource,
   PATTERNS_STORAGE_KEY,
+  PATTERNS_VERSION,
   type Patterns,
   type PersonalPatternsStore,
   PERSONAL_PATTERNS_STEPS,
@@ -42,6 +46,7 @@ import {
   personalLessonSource,
   bothLessonsKept,
   PERSONAL_STORAGE_KEY,
+  PERSONAL_VERSION,
   type Courses,
   type PersonalStore,
   PERSONAL_STEPS,
@@ -57,6 +62,7 @@ import {
 import {
   createVoicingsStore,
   VOICINGS_STORAGE_KEY,
+  VOICINGS_VERSION,
   voicingCollectionSource,
   type VoicingsStore,
   VOICINGS_STEPS,
@@ -65,6 +71,7 @@ import {
   createPracticeLibraryStore,
   practiceCollectionSource,
   PRACTICE_LIBRARY_STORAGE_KEY,
+  PRACTICE_LIBRARY_VERSION,
   type PracticeLibraryStore,
   personalProgressionSource,
   PRACTICE_LIBRARY_STEPS,
@@ -89,6 +96,7 @@ import {
 import {
   createProgressStore,
   PROGRESS_STORAGE_KEY,
+  PROGRESS_VERSION,
   progressTogether,
   type ProgressStore,
   PROGRESS_STEPS,
@@ -101,11 +109,24 @@ import {
 import {
   createSettingsStore,
   SETTINGS_STORAGE_KEY,
+  SETTINGS_VERSION,
   type SettingsStore,
   SETTINGS_STEPS,
 } from '@/entities/settings'
-import { createTakesStore, TAKES_STORAGE_KEY, type TakesStore, TAKES_STEPS } from '@/entities/take'
-import { createViewsStore, VIEWS_STORAGE_KEY, type ViewsStore, VIEWS_STEPS } from '@/entities/views'
+import {
+  createTakesStore,
+  TAKES_STORAGE_KEY,
+  TAKES_VERSION,
+  type TakesStore,
+  TAKES_STEPS,
+} from '@/entities/take'
+import {
+  createViewsStore,
+  VIEWS_STORAGE_KEY,
+  VIEWS_VERSION,
+  type ViewsStore,
+  VIEWS_STEPS,
+} from '@/entities/views'
 import {
   createSupabaseAdmin,
   createSupabaseFeatures,
@@ -319,6 +340,7 @@ const SYNCED_SAVES: readonly SyncedSave[] = [
   {
     table: 'pieces',
     key: PIECES_STORAGE_KEY,
+    version: PIECES_VERSION,
     steps: PIECES_STEPS,
     joinedFields: ['annotations', 'comments', 'recordingOffsets'],
     keepBoth: keepBothEdits,
@@ -326,19 +348,22 @@ const SYNCED_SAVES: readonly SyncedSave[] = [
   {
     table: 'patterns',
     key: PATTERNS_STORAGE_KEY,
+    version: PATTERNS_VERSION,
     steps: PERSONAL_PATTERNS_STEPS,
     joinedFields: ['favourites', 'hidden'],
   },
-  { table: 'takes', key: TAKES_STORAGE_KEY, steps: TAKES_STEPS },
+  { table: 'takes', key: TAKES_STORAGE_KEY, version: TAKES_VERSION, steps: TAKES_STEPS },
   {
     table: 'practice_library',
     key: PRACTICE_LIBRARY_STORAGE_KEY,
+    version: PRACTICE_LIBRARY_VERSION,
     steps: PRACTICE_LIBRARY_STEPS,
     joinedFields: ['favourites', 'recent', 'arrangements', 'collections'],
   },
   {
     table: 'personal_library',
     key: PERSONAL_STORAGE_KEY,
+    version: PERSONAL_VERSION,
     steps: PERSONAL_STEPS,
     joinedFields: ['courses'],
     keepBoth: keepBothLessons,
@@ -346,30 +371,39 @@ const SYNCED_SAVES: readonly SyncedSave[] = [
   {
     table: 'voicings',
     key: VOICINGS_STORAGE_KEY,
+    version: VOICINGS_VERSION,
     steps: VOICINGS_STEPS,
     joinedFields: ['collections'],
   },
   {
     table: 'library',
     key: LIBRARY_STORAGE_KEY,
+    version: LIBRARY_VERSION,
     steps: LIBRARY_STEPS,
     joinedFields: ['collections', 'placements', 'playlistOrder', 'home', 'archive', 'favourites'],
   },
   {
     table: 'progress',
     key: PROGRESS_STORAGE_KEY,
+    version: PROGRESS_VERSION,
     steps: PROGRESS_STEPS,
     joinedFields: ['days'],
     keepBoth: progressTogether,
   },
-  { table: 'settings', key: SETTINGS_STORAGE_KEY, steps: SETTINGS_STEPS },
-  { table: 'views', key: VIEWS_STORAGE_KEY, steps: VIEWS_STEPS },
+  {
+    table: 'settings',
+    key: SETTINGS_STORAGE_KEY,
+    version: SETTINGS_VERSION,
+    steps: SETTINGS_STEPS,
+  },
+  { table: 'views', key: VIEWS_STORAGE_KEY, version: VIEWS_VERSION, steps: VIEWS_STEPS },
   {
     table: 'diagram_inversions',
     key: DIAGRAM_INVERSIONS_STORAGE_KEY,
+    version: DIAGRAM_INVERSIONS_VERSION,
     steps: DIAGRAM_INVERSIONS_STEPS,
   },
-  { table: 'notifications', key: NOTIFICATIONS_STORAGE_KEY },
+  { table: 'notifications', key: NOTIFICATIONS_STORAGE_KEY, version: NOTIFICATIONS_VERSION },
 ]
 
 const DEVICE_SAVES = [HISTORY_STORAGE_KEY, RECORDINGS_STORAGE_KEY]

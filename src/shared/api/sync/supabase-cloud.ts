@@ -52,7 +52,8 @@ export function createSupabaseCloud(backend: Backend, options?: NetOptions): Clo
       ask(async (client) => {
         const row = {
           ...rowOf(document),
-          ...(base ? { base: base.updatedAt, base_deleted: base.deleted } : {}),
+          base: base?.updatedAt ?? null,
+          base_deleted: base?.deleted ?? false,
         }
         const data = answered(
           await client.rpc('push_documents', {

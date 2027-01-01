@@ -34,13 +34,21 @@ export function numbersApart(mine: Data, theirs: Data, base: Data): ReadonlyMap<
   )
 }
 
+const ID_ENDS = /([:/?&=#])/
+
+const renamedIn = (text: string, numbers: ReadonlyMap<string, string>): string =>
+  text
+    .split(ID_ENDS)
+    .map((part) => numbers.get(part) ?? part)
+    .join('')
+
 export function renumbered(value: unknown, numbers: ReadonlyMap<string, string>): unknown {
-  if (typeof value === 'string') return numbers.get(value) ?? value
+  if (typeof value === 'string') return renamedIn(value, numbers)
   if (Array.isArray(value)) return value.map((each: unknown) => renumbered(each, numbers))
   if (!isRecord(value)) return value
   return Object.fromEntries(
     Object.entries(value).map(([key, each]) => [
-      numbers.get(key) ?? key,
+      renamedIn(key, numbers),
       renumbered(each, numbers),
     ]),
   )

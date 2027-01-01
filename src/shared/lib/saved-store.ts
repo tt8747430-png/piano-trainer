@@ -1,8 +1,8 @@
 import { persist, type PersistStorage } from 'zustand/middleware'
 import { createStore, type StoreApi } from 'zustand/vanilla'
-import { followOtherTabs, versionOf } from './other-tabs'
+import { followOtherTabs } from './other-tabs'
 import { safeLocalStorage } from './safe-storage'
-import { isRecord } from './saved'
+import { isRecord, readSave, type StoredSave } from './saved'
 
 export interface SavingOptions {
   readonly storage?: Storage
@@ -62,7 +62,7 @@ export function onNewerSave(listener: () => void): () => void {
 
 function saveUnlessNewer(storage: Storage, name: string, value: unknown) {
   const json = storage.getItem(name)
-  const stored = versionOf(json)
+  const stored = readSave(json)?.version
   const own = isRecord(value) && typeof value.version === 'number' ? value.version : undefined
   if (json !== null && stored !== undefined && own !== undefined && stored > own) {
     const aside = `${name}.v${own}`
@@ -89,17 +89,7 @@ function savesIn(storage: Storage): PersistStorage<unknown> {
   return {
     getItem: (name) => {
       const queued = waiting.get(storage)
-      const json = queued?.has(name) ? JSON.stringify(queued.get(name)) : storage.getItem(name)
-      if (json === null) return null
-      let saved: unknown
-      try {
-        saved = JSON.parse(json)
-      } catch {
-        return null
-      }
-      return isRecord(saved) && typeof saved.version === 'number'
-        ? { state: saved.state, version: saved.version }
-        : { state: undefined, version: Number.NaN }
+      return readSave(queued?.has(name) ? JSON.stringify(queued.get(name)) : storage.getItem(name))
     },
     setItem: (name, value) => {
       const names = waiting.get(storage)
@@ -124,15 +114,9 @@ function savesIn(storage: Storage): PersistStorage<unknown> {
 function keepOtherVersion(storage: Storage, key: string, version: number) {
   const json = storage.getItem(key)
   if (json === null) return
-  let saved: unknown
-  try {
-    saved = JSON.parse(json)
-  } catch {
-    saved = null
-  }
-  const savedVersion = isRecord(saved) ? saved.version : undefined
+  const savedVersion = readSave(json)?.version
   if (savedVersion === version) return
-  const aside = `${key}.v${typeof savedVersion === 'number' ? savedVersion : 'unknown'}`
+  const aside = `${key}.v${savedVersion ?? 'unknown'}`
   if (storage.getItem(aside) === null) storage.setItem(aside, json)
 }
 
@@ -159,17 +143,6 @@ export interface SetAsideRecovery<State> {
 }
 
 const RECOVERED = '.recovered'
-
-function savedIn(json: string): { state: unknown; version: number } | null {
-  try {
-    const saved: unknown = JSON.parse(json)
-    return isRecord(saved) && typeof saved.version === 'number'
-      ? { state: saved.state, version: saved.version }
-      : null
-  } catch {
-    return null
-  }
-}
 
 function recoverSetAside<State>(
   storage: Storage,
@@ -198,7 +171,7 @@ function recoverSetAside<State>(
   for (let from = Math.min(discardedBelow, version) - 1; from >= 1; from -= 1) {
     const aside = `${key}.v${from}`
     const json = storage.getItem(aside)
-    const saved = json === null ? null : savedIn(json)
+    const saved = readSave(json)
     if (json === null || saved === null || saved.version !== from) continue
     const carried = carryForward(saved.state, from, version, steps)
     if (carried === DISCARDED) continue
@@ -236,7 +209,7 @@ export interface TakenSave {
   readonly at: number
 }
 
-function forwardTo(saved: { state: unknown; version: number }, to: number, steps: SaveSteps) {
+function forwardTo(saved: StoredSave, to: number, steps: SaveSteps) {
   return saved.version === to ? saved.state : carryForward(saved.state, saved.version, to, steps)
 }
 
@@ -249,9 +222,9 @@ function takeIn(
 ) {
   const json = storage.getItem(taken.key)
   const ownJson = storage.getItem(key)
-  const own = ownJson === null ? null : savedIn(ownJson)
+  const own = readSave(ownJson)
   if (json === null || (own !== null && own.version > version)) return
-  const old = savedIn(json)
+  const old = readSave(json)
   const aside = `${taken.key}.v${old?.version ?? 'unknown'}`
   if (storage.getItem(aside) === null) storage.setItem(aside, json)
   storage.removeItem(taken.key)

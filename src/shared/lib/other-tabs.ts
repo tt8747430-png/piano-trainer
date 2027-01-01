@@ -1,4 +1,4 @@
-import { isRecord } from './saved'
+import { readSave } from './saved'
 
 interface Rehydrates {
   rehydrate(): Promise<void> | void
@@ -24,7 +24,7 @@ export function followOtherTabs(
     'storage',
     (event) => {
       if (!(event instanceof StorageEvent) || event.key !== key) return
-      const version = versionOf(event.newValue)
+      const version = readSave(event.newValue)?.version
       if (version === undefined || !reads(version)) return
       void store.rehydrate()
       arrived += 1
@@ -32,14 +32,4 @@ export function followOtherTabs(
     },
     { signal },
   )
-}
-
-export function versionOf(json: string | null): number | undefined {
-  if (json === null) return undefined
-  try {
-    const saved: unknown = JSON.parse(json)
-    return isRecord(saved) && typeof saved.version === 'number' ? saved.version : undefined
-  } catch {
-    return undefined
-  }
 }

@@ -2,7 +2,8 @@ import type { NetFailure } from '@/shared/api/network'
 import type { DocumentTableName } from '@/shared/api/supabase'
 import { STATE_ID, type CloudSync } from '@/shared/api/sync'
 import { sameValue } from '../same-value'
-import { isRecord } from '../saved'
+import { isRecord, readSave, type StoredSave } from '../saved'
+import { unguarded } from '../safe-storage'
 import { carriedForward, saveNow, type SaveSteps } from '../saved-store'
 import { accountSaves, type Entered } from './account-saves'
 import { mergeDocuments, type SyncDocument } from './merge'
@@ -11,6 +12,7 @@ import { numbersApart, renumbered } from './numbers-apart'
 export interface SyncedSave {
   readonly table: DocumentTableName
   readonly key: string
+  readonly version: number
   readonly steps?: SaveSteps
   readonly joinedFields?: readonly string[]
   keepBoth?(sides: MergedSides): Readonly<Record<string, unknown>>
@@ -23,15 +25,10 @@ export interface MergedSides {
   readonly base: Readonly<Record<string, unknown>>
 }
 
-interface Versioned {
-  readonly state: unknown
-  readonly version: number
-}
-
 export interface TakenSyncSave {
   readonly table: DocumentTableName
   readonly into: string
-  take(into: Versioned | null, taken: Versioned): Versioned | null
+  take(into: StoredSave | null, taken: StoredSave): StoredSave | null
 }
 
 export type SyncOutcome = 'synced' | NetFailure
@@ -68,6 +65,7 @@ interface Entry {
 const JOURNAL_KEY = 'pt-sync'
 const VERSION_FIELD = '_version'
 const PUSHES = 3
+const NEVER_SYNCED: Entry = { base: null, changedAt: null }
 const EMPTY: SyncDocument = { id: STATE_ID, data: {}, updatedAt: '', deleted: false }
 
 interface Save {
@@ -76,15 +74,8 @@ interface Save {
 }
 
 function saveOf(json: string | null): Save | null {
-  if (json === null) return null
-  try {
-    const saved: unknown = JSON.parse(json)
-    if (!isRecord(saved)) return null
-    const { state, version } = saved
-    return isRecord(state) && typeof version === 'number' ? { state, version } : null
-  } catch {
-    return null
-  }
+  const save = readSave(json)
+  return save && isRecord(save.state) ? { state: save.state, version: save.version } : null
 }
 
 const versionOf = (document: SyncDocument): number => {
@@ -99,13 +90,18 @@ const documentOf = ({ state, version }: Save, updatedAt: string): SyncDocument =
   deleted: false,
 })
 
-function carriedTo(
-  version: number | undefined,
-  document: SyncDocument,
-  steps: SaveSteps,
-): SyncDocument {
+function stampedAfter(base: SyncDocument | null, document: SyncDocument): SyncDocument {
+  if (!base || document.updatedAt > base.updatedAt || sameValue(document.data, base.data))
+    return document
+  const before = Date.parse(base.updatedAt)
+  return Number.isNaN(before)
+    ? document
+    : { ...document, updatedAt: new Date(before + 1).toISOString() }
+}
+
+function carriedTo(version: number, document: SyncDocument, steps: SaveSteps): SyncDocument {
   const from = versionOf(document)
-  if (version === undefined || from >= version) return document
+  if (from >= version) return document
   const { [VERSION_FIELD]: _version, ...state } = document.data
   const carried = carriedForward(state, from, version, steps)
   return carried ? { ...document, data: { ...carried, [VERSION_FIELD]: version } } : document
@@ -129,6 +125,7 @@ export function createSyncRunner({
   now?: () => string
 }): SyncRunner {
   const tableOf = new Map(saves.map((save) => [save.key, save.table]))
+  const keyOf = new Map(saves.map((save) => [save.table, save.key]))
   const accounts = accountSaves(storage, [
     ...saves.map((save) => save.key),
     ...deviceSaves,
@@ -158,10 +155,33 @@ export function createSyncRunner({
       return {}
     }
   }
-  const record = (table: DocumentTableName, entry: Entry) =>
+  const aheadOfDisk = new Map<DocumentTableName, Entry>()
+  const disk = unguarded(storage)
+  const isOnDisk = (table: DocumentTableName) => {
+    const key = keyOf.get(table)
+    return key === undefined || disk.getItem(key) === storage.getItem(key)
+  }
+  const write = (table: DocumentTableName, entry: Entry) =>
     storage.setItem(JOURNAL_KEY, JSON.stringify({ ...journal(), [table]: entry }))
+  const record = (table: DocumentTableName, entry: Entry) => {
+    if (isOnDisk(table)) {
+      aheadOfDisk.delete(table)
+      write(table, entry)
+      return
+    }
+    aheadOfDisk.set(table, entry)
+    write(table, { ...(journal()[table] ?? NEVER_SYNCED), changedAt: entry.changedAt })
+  }
   const entryOf = (table: DocumentTableName): Entry =>
-    journal()[table] ?? { base: null, changedAt: null }
+    aheadOfDisk.get(table) ?? journal()[table] ?? NEVER_SYNCED
+
+  const isOwn = () => {
+    const owner = accounts.owner()
+    if (owner === null) return true
+    loadedFor ??= owner
+    return loadedFor === owner
+  }
+  const isOpen = () => access === 'open' && isOwn()
 
   const noteChange = (key: string) => {
     const table = tableOf.get(key)
@@ -178,13 +198,13 @@ export function createSyncRunner({
     key: (index) => storage.key(index),
     getItem: (key) => storage.getItem(key),
     setItem: (key, value) => {
-      if (access === 'left') return
+      if (access === 'left' || !isOwn()) return
       const was = storage.getItem(key)
       storage.setItem(key, value)
       if (value !== was) noteChange(key)
     },
     removeItem: (key) => {
-      if (access === 'left') return
+      if (access === 'left' || !isOwn()) return
       const was = storage.getItem(key)
       storage.removeItem(key)
       if (was !== null) noteChange(key)
@@ -251,26 +271,26 @@ export function createSyncRunner({
   }
 
   async function syncSave(save: SyncedSave): Promise<SyncOutcome> {
-    const { table, key, steps = {} } = save
+    const { table, key, version, steps = {} } = save
     const merged = mergedFor(save)
     const fetched = await cloud.fetch(table)
     if (!fetched.ok) return fetched.reason
-    if (access !== 'open') return 'failed'
+    if (!isOpen()) return 'failed'
     saveNow()
     const local = saveOf(storage.getItem(key))
+    const here = local?.version ?? version
     const sent = fetched.value
     const before = entryOf(table).sent
     if (before && sent && sameValue(sent.data, before.document.data))
       settle(save, {
-        document: carriedTo(local?.version, before.document, steps),
-        from: carriedTo(local?.version, before.from, steps),
+        document: carriedTo(here, before.document, steps),
+        from: carriedTo(here, before.from, steps),
       })
     const entry = entryOf(table)
     const settled = saveOf(storage.getItem(key))
-    if (sent && local && versionOf(sent) > local.version) return 'synced'
-    if (sent && local && versionOf(sent) < local.version) keepAside(key, sent)
-    const carried = (document: SyncDocument | null) =>
-      document && carriedTo(local?.version, document, steps)
+    if (sent && versionOf(sent) > here) return 'synced'
+    if (sent && versionOf(sent) < here) keepAside(key, sent)
+    const carried = (document: SyncDocument | null) => document && carriedTo(here, document, steps)
     const theirs = carried(sent)
     const known = carried(entry.base)
     const mine = settled && documentOf(settled, entry.changedAt ?? entry.base?.updatedAt ?? now())
@@ -279,7 +299,7 @@ export function createSyncRunner({
       mine !== null && (entry.changedAt !== null || entry.base === null || theirs === null)
     if (!changedHere) {
       if (theirs && changedThere) {
-        if (!local || versionOf(theirs) === local.version) apply(key, theirs)
+        if (versionOf(theirs) === here) apply(key, theirs)
         record(table, { base: theirs, changedAt: null })
       }
       return 'synced'
@@ -298,16 +318,17 @@ export function createSyncRunner({
         : mine
     let base = theirs
     for (let push = 0; push < PUSHES; push++) {
+      target = stampedAfter(base, target)
       noteSent(table, { document: target, from: mine })
       const pushed = await cloud.push(table, target, base)
       if (!pushed.ok) return pushed.reason
-      if (access !== 'open') return 'failed'
+      if (!isOpen()) return 'failed'
       if (pushed.value === null) {
         settle(save, { document: target, from: mine })
         return 'synced'
       }
       if (versionOf(pushed.value) > versionOf(target)) return 'synced'
-      const newer = carriedTo(local?.version, pushed.value, steps)
+      const newer = carriedTo(here, pushed.value, steps)
       target = merged(target, newer, base)
       base = newer
     }
@@ -317,7 +338,7 @@ export function createSyncRunner({
   async function takeSave({ table, into, take }: TakenSyncSave): Promise<SyncOutcome> {
     const fetched = await cloud.fetch(table)
     if (!fetched.ok) return fetched.reason
-    if (access !== 'open') return 'failed'
+    if (!isOpen()) return 'failed'
     saveNow()
     const theirs = fetched.value
     if (!theirs || theirs.deleted) return 'synced'
@@ -344,6 +365,7 @@ export function createSyncRunner({
   }
   async function run(): Promise<SyncOutcome> {
     state = 'syncing'
+    for (const [table, entry] of aheadOfDisk) record(table, entry)
     refresh()
     let outcome: SyncOutcome = 'synced'
     const steps = [
@@ -351,7 +373,7 @@ export function createSyncRunner({
       ...saves.map((save) => () => syncSave(save)),
     ]
     for (const step of steps) {
-      const result = access === 'open' ? await step() : 'failed'
+      const result = isOpen() ? await step() : 'failed'
       if (result === 'offline') {
         outcome = 'offline'
         break
@@ -382,6 +404,7 @@ export function createSyncRunner({
       return entered
     },
     forgetAccount: () => {
+      aheadOfDisk.clear()
       storage.removeItem(JOURNAL_KEY)
       accounts.forget()
     },

@@ -3,6 +3,23 @@ type Saved<T> = Partial<Record<keyof T, unknown>>
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
+export interface StoredSave {
+  readonly state: unknown
+  readonly version: number
+}
+
+export function readSave(json: string | null): StoredSave | null {
+  if (json === null) return null
+  try {
+    const saved: unknown = JSON.parse(json)
+    return isRecord(saved) && typeof saved.version === 'number'
+      ? { state: saved.state, version: saved.version }
+      : null
+  } catch {
+    return null
+  }
+}
+
 export const isCount = (value: unknown): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value >= 0
 

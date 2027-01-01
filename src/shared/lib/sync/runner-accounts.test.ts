@@ -42,7 +42,7 @@ function device() {
   const opened = () =>
     createSyncRunner({
       cloud,
-      saves: [{ table: 'pieces', key: KEY, steps: STEPS }],
+      saves: [{ table: 'pieces', key: KEY, version: 1, steps: STEPS }],
       deviceSaves: ['pt-voicings'],
       storage,
       announce: () => undefined,
@@ -170,4 +170,28 @@ it('never writes over what a newer app sends in the middle of a push', async () 
   await runner.syncNow()
   expect(laptop.songsOf('anna')).toEqual(['from the phone'])
   expect(runner.status().waiting).toBe(1)
+})
+
+it('leaves a newer app’s songs in the account while this device holds none of its own', async () => {
+  const laptop = device()
+  laptop.give('anna', cloudSongs(2, 'from the phone'))
+  const { runner } = laptop.signIn('anna')
+  await runner.syncNow()
+  expect(laptop.storage.getItem(KEY)).toBeNull()
+  runner.storage.setItem(KEY, save('from the laptop'))
+  await runner.syncNow()
+  expect(runner.status().waiting).toBe(1)
+  runner.storage.setItem(KEY, upgraded('from the laptop'))
+  await runner.syncNow()
+  expect(laptop.songsOf('anna').sort()).toEqual(['from the laptop', 'from the phone'])
+})
+
+it('writes nothing of one account into the next from a tab still open on it', async () => {
+  const { storage, signIn } = device()
+  const tab = signIn('anna').runner
+  tab.storage.setItem(KEY, save('waltz'))
+  signIn('boris')
+  tab.storage.setItem(KEY, save('waltz', 'written late'))
+  await tab.syncNow()
+  expect(storage.getItem(KEY)).toBeNull()
 })
