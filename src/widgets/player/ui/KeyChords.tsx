@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isMidiConnected, useMidiChord, useMidiConnection } from '@/features/playback'
 import { Group, Row } from '@piano/ui'
-import { cn, useKeyName } from '@piano/ui/lib'
+import { cn, HOLDS_HOOK, useKeyName } from '@piano/ui/lib'
 import { chordPlayed, printedChord, type Chord, type Key } from '@piano/music'
 import { keyDragId } from '../model/sheet-dnd'
 
@@ -26,6 +26,7 @@ function KeyTile({ chord, at, onAdd }: { chord: Chord; at: number; onAdd(): void
         )}
         {...attributes}
         {...listeners}
+        {...HOLDS_HOOK.on()}
         onKeyDown={(event) => {
           if (event.key !== ' ') listeners?.onKeyDown?.(event)
         }}

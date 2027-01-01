@@ -3,6 +3,7 @@ import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { chordSymbol, C_MAJOR, parseChordSymbol } from '@piano/music'
 import { allLocalesReady } from '@/shared/i18n'
+import { HoverTips } from '@piano/ui'
 import '@/styles/index.css'
 import { sheetLayout } from '../model/sheet-columns'
 import { ChordTile } from './ChordTile'
@@ -131,3 +132,46 @@ it.each([358, 620, 1000])(
     expect(outside).toEqual([])
   },
 )
+
+it('a finger that holds a chord lifts it, without the hint meant for a mouse', async () => {
+  const nothing = vi.fn()
+  await render(
+    <>
+      <HoverTips />
+      <ul style={{ width: 400 }}>
+        <ChordTile
+          id="a"
+          chord={parseChordSymbol('C')}
+          beats={4}
+          columns={4}
+          musicKey={C_MAJOR}
+          names="chords"
+          lit={false}
+          litBeat={null}
+          selected={false}
+          wrong={null}
+          wrongAt={0}
+          joinStart={false}
+          joinEnd={false}
+          section={0}
+          index={0}
+          acts={{
+            select: nothing,
+            open: nothing,
+            play: nothing,
+            move: nothing,
+            remove: nothing,
+            resize: nothing,
+          }}
+        />
+      </ul>
+    </>,
+  )
+  page
+    .getByRole('button')
+    .first()
+    .element()
+    .dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }))
+  await new Promise((resolve) => setTimeout(resolve, 600))
+  expect(page.getByRole('tooltip').query()).toBeNull()
+})

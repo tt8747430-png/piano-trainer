@@ -3,7 +3,14 @@ import { ChordSymbol, symbolLetters } from '@piano/ui/music'
 import { memo, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ProgressionNames } from '@/entities/settings'
-import { cn, followDrag, motionReduced, useSortableItem, keepInSight } from '@piano/ui/lib'
+import {
+  cn,
+  followDrag,
+  HOLDS_HOOK,
+  motionReduced,
+  useSortableItem,
+  keepInSight,
+} from '@piano/ui/lib'
 import { CHORD_BEATS } from '@piano/music/arrangement'
 import { chordSymbol, printedSymbol, type Chord, type Key } from '@piano/music'
 import { boxName } from '../model/box-name'
@@ -194,6 +201,7 @@ export const ChordTile = memo(function ChordTile({
         role="button"
         tabIndex={0}
         {...tilePlace({ section, index })}
+        {...HOLDS_HOOK.on()}
         aria-roledescription={t('chordPlayer.tile')}
         aria-label={t('chordPlayer.box', {
           chord: name === symbol ? symbol : `${name}, ${symbol}`,
