@@ -44,7 +44,7 @@ import { songPlay, SONGS_KEPT } from './songs'
 import { PROGRESS_STEPS } from './steps'
 
 export const PROGRESS_STORAGE_KEY = 'pt-progress'
-export const PROGRESS_VERSION = 19
+export const PROGRESS_VERSION = 20
 
 export type ProgressStore = StoreApi<ProgressState>
 
@@ -133,7 +133,7 @@ function evidenceOrNothing(value: unknown): readonly Answer[] | undefined {
 const isRunKey = (key: string): key is RunKey => /^[a-z][a-z0-9-]*(:[a-z0-9-]+){1,2}$/.test(key)
 
 const isTempoKey = (key: string): key is string =>
-  /^[a-z][a-z0-9-]*(:[0-9]+)?:[A-G](#|b)?m?$/.test(key)
+  /^[a-z][a-z0-9-]*(:[A-Za-z0-9]+)?:[A-G](#|b)?m?$/.test(key)
 
 const isTempo = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value > 0

@@ -186,4 +186,5 @@ export const PROGRESS_STEPS = {
   16: fastestCleanFromHistory,
   17: unchangedSave,
   18: runsKeptByMusic,
+  19: unchangedSave,
 } as const

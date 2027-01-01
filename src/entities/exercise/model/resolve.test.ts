@@ -56,4 +56,15 @@ describe('the name of an exercise’s key', () => {
     expect(tempoOf(G_FLAT)).toBe(tempoOf(F_SHARP))
     expect(tempoOf(C_SHARP)).toBe(tempoOf(D_FLAT))
   })
+
+  it('keeps a tempo of its own for each scale and chord, the usual one under the key alone', () => {
+    const tempoOf = (root: 'scale' | 'chord', params: ExerciseParams) => {
+      const exercise = exerciseIn(root)
+      return tempoKey(exercise, exerciseChoice(exercise, params))
+    }
+    const [scale, chord] = [tempoOf('scale', {}), tempoOf('chord', {})]
+    expect(scale).toMatch(/^[a-z-]+:C$/)
+    expect(tempoOf('scale', { kind: 'natural' })).toBe(scale.replace(':', ':natural:'))
+    expect(tempoOf('chord', { quality: 'hd' })).toBe(chord.replace(':', ':hd:'))
+  })
 })

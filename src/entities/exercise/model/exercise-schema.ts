@@ -1,7 +1,6 @@
 import * as v from 'valibot'
 import { STAGES } from '@/entities/step/@x/exercise'
 import { HANON_NUMBERS, HANON_RHYTHMS } from '@/shared/lib/exercise'
-import { FINGERINGS } from '@piano/music'
 import {
   contentOrder,
   filledText,
@@ -27,7 +26,6 @@ import { EXERCISE_DRILLS } from './types'
 const on = v.optional(v.literal(true))
 const octaves = v.picklist(OCTAVES)
 const figure = v.picklist(FIGURE_IDS)
-const handOctave = v.optional(v.pipe(v.number(), v.integer()))
 const fingers = v.pipe(v.string(), v.regex(/^[1-5]+$/))
 const degree = v.pipe(v.number(), v.integer())
 const held = v.strictObject({ degrees: list(degree), fingers })
@@ -74,7 +72,6 @@ const own = v.strictObject({
   kind: v.optional(scaleKind),
   octaves: v.optional(octaves),
   start: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0))),
-  fingering: v.optional(v.picklist(FINGERINGS)),
   quality: v.optional(v.picklist(ARPEGGIO_QUALITIES)),
   inversion: v.optional(inversion),
   figure: v.optional(figure),
@@ -83,8 +80,6 @@ const own = v.strictObject({
   tonality: v.optional(v.picklist(TONALITIES)),
   hanon: v.optional(v.picklist(HANON_NUMBERS)),
   rhythm: v.optional(v.picklist(HANON_RHYTHMS)),
-  rhOctave: handOctave,
-  lhOctave: handOctave,
 })
 
 export const exerciseSchema = v.strictObject({
