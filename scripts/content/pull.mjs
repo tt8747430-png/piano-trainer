@@ -1,11 +1,9 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { loadEnv } from 'vite'
 import { root } from './server.mjs'
+import { CONTENT_SNAPSHOT_FILE } from '../../src/shared/api/content/snapshot-file.ts'
 
 export async function run(vite) {
-  const { CONTENT_SNAPSHOT_FILE } = await vite.ssrLoadModule(
-    '/src/shared/api/content/snapshot-file.ts',
-  )
   const { pullContentSnapshot } = await vite.ssrLoadModule('/src/app/content/snapshot.ts')
   const file = `${root}${CONTENT_SNAPSHOT_FILE}`
   await pullContentSnapshot({

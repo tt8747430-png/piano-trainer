@@ -1,10 +1,7 @@
 import { join } from 'node:path'
-import { keyName, makeSet, sourceArgument } from './lib.mjs'
+import { flatName, keyName, makeSet, sourceArgument } from './lib.mjs'
 
 const source = sourceArgument('node scripts/samples/bass-upright.mjs <Meatbass>')
-
-const FLATS = ['c', 'db', 'd', 'eb', 'e', 'f', 'gb', 'g', 'ab', 'a', 'bb', 'b']
-const meatName = (midi) => `${FLATS[midi % 12]}${Math.floor(midi / 12) - 1}`
 
 const ROOTS = [24, 27, 30, 33, 36, 39, 42, 45, 48, 51, 54, 57]
 const LAYERS = [
@@ -23,7 +20,7 @@ makeSet('bass-upright', {
       file: `${layer.name}/${keyName(midi)}.m4a`,
       inputs: [
         {
-          path: join(source, 'Samples', 'pizz', `${meatName(midi)}_${layer.file}_rr1.wav`),
+          path: join(source, 'Samples', 'pizz', `${flatName(midi)}_${layer.file}_rr1.wav`),
           weight: 1,
         },
       ],

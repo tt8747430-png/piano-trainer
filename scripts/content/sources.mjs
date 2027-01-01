@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute } from 'node:path'
 import { root } from './server.mjs'
+import { CONTENT_SNAPSHOT_FILE } from '../../src/shared/api/content/snapshot-file.ts'
 
 const IN_SQL = ['lesson', 'course']
 
@@ -63,7 +64,6 @@ export async function run(vite, args) {
   const load = (path) => vite.ssrLoadModule(path)
   const { contentSources } = await load('/src/features/edit-text/index.ts')
   const { rememberedOf } = await load('/src/shared/lib/content-source/index.ts')
-  const { CONTENT_SNAPSHOT_FILE } = await load('/src/shared/api/content/snapshot-file.ts')
   const snapshotFile = `${root}${CONTENT_SNAPSHOT_FILE}`
   const rows = JSON.parse(readFileSync(snapshotFile, 'utf8'))
   const versions = new Map(rows.map(({ kind, id, version }) => [`${kind} ${id}`, version]))

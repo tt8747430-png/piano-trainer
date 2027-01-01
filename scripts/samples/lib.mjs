@@ -128,6 +128,15 @@ export function makeSet(folder, { instrument, set, licence, layers, bitrate, ent
   return dir
 }
 
+const SHARPS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+export const sharpName = (midi) => `${SHARPS[midi % 12]}${Math.floor(midi / 12) - 1}`
+
+const FLATS = ['c', 'db', 'd', 'eb', 'e', 'f', 'gb', 'g', 'ab', 'a', 'bb', 'b']
+export const flatName = (midi, lowest = -1) =>
+  `${FLATS[midi % 12]}${Math.floor(midi / 12) + lowest}`
+
+export const PIANO_ROOTS = Array.from({ length: 30 }, (_, index) => 21 + index * 3)
+
 export function keyName(midi) {
   const names = ['C', 'Cs', 'D', 'Ds', 'E', 'F', 'Fs', 'G', 'Gs', 'A', 'As', 'B']
   return `${names[midi % 12]}${Math.floor(midi / 12) - 1}`

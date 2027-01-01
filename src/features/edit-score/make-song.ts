@@ -13,7 +13,6 @@ import {
   beatsPerBar,
   beatsToTicks,
   CLEFS,
-  meterParts,
   type Clef,
   type Key,
   type Meter,
@@ -101,7 +100,6 @@ export interface SongStart {
   readonly tempoUnit?: TempoUnit
   readonly bars?: number
   readonly timeSymbol?: boolean
-  readonly pickup?: number
   readonly tempoText?: string | null
 }
 
@@ -123,23 +121,18 @@ export function chartStart(
     tempoUnit,
     bars: count = START_BARS,
     timeSymbol = false,
-    pickup = 0,
     tempoText,
   }: SongStart = {},
 ): PieceMusic {
   const beats = beatsPerBar(meter)
   const ticks = beatsToTicks(beats)
-  const written = meterParts(meter).count
-  const upbeat = pickup > 0 && pickup < written ? (beats * pickup) / written : 0
-  const whole = Array.from({ length: Math.max(1, Math.round(count)) }, () => ticks)
-  const bars = upbeat > 0 ? [beatsToTicks(upbeat), ...whole] : whole
+  const bars = Array.from({ length: Math.max(1, Math.round(count)) }, () => ticks)
   const silent = writeHand(
     bars.map(() => []),
     bars,
   )
   const bar = writeBar({ chords: [], beats }, meter)
   const last = writeBar({ chords: [], beats, barline: 'final' }, meter)
-  const first = upbeat > 0 ? [writeBar({ chords: [], beats: upbeat }, meter)] : []
   const rest = writeStaff([], [{ startTick: 0, ticks: bars[0] ?? ticks }])
   return {
     key: keyText(key),
@@ -149,9 +142,7 @@ export function chartStart(
     ...(tempoUnit && tempoUnit !== '4' ? { tempoUnit } : {}),
     ...(tempoText?.trim() ? { tempoText: tempoText.trim().slice(0, 40) } : {}),
     pattern: defaultPattern('song'),
-    lines: [
-      [sectionToken({ kind: 'verse' }), ...first, ...whole.slice(1).map(() => bar), last].join(' '),
-    ],
+    lines: [[sectionToken({ kind: 'verse' }), ...bars.slice(1).map(() => bar), last].join(' ')],
     ...(staves.instruments.length > 0
       ? {
           staves: [...staves.instruments]

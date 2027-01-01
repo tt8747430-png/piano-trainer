@@ -154,7 +154,7 @@ def weights_of(path, count):
     return table, arm, data['license']
 
 
-def cut_hand(vertices, uvs, faces, weights, other, joints, forward):
+def cut_hand(vertices, faces, weights, other, joints, forward):
     wrist = joints['wrist']
     hand_weight = weights.sum(1)
     near = (vertices - wrist) @ forward > -CUT
@@ -607,7 +607,7 @@ def main():
     joints = joints_of(vertices, faces)
     place, forward = frame_of(joints)
     print(f'Weights licence: {licence}')
-    cut, cut_faces, cut_weights = cut_hand(vertices, uvs, faces, table, other, joints, forward)
+    cut, cut_faces, cut_weights = cut_hand(vertices, faces, table, other, joints, forward)
     moved = place(cut)
     at = {name: place(p) for name, p in joints.items()}
     forward_here = at['middle-finger-phalanx-proximal'] - at['wrist']

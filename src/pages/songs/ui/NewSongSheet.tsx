@@ -63,7 +63,6 @@ export function NewSongSheet({
     tempoText: null,
     bars,
     timeSymbol: time.symbol,
-    pickup: 0,
   }
   const makeBuiltIn = async (collection: string) => {
     setMaking(true)

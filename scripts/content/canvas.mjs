@@ -101,7 +101,6 @@ export async function run(vite, args) {
     document: await module('/src/entities/document/index.ts'),
     playback: await module('/src/features/playback/index.ts'),
     music: (await module('/src/shared/i18n/locales/en/music.json')).default,
-    practice: (await module('/src/shared/i18n/locales/en/practice.json')).default,
   }
   const files = {
     'accompaniment.json': accompaniment(load),

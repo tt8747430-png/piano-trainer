@@ -66,7 +66,6 @@ export function RecordSheet({
         tempoText: null,
         bars: START_BARS,
         timeSymbol: false,
-        pickup: 0,
       })
     if (!id) return
     if (playlist)

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { keyName, makeSet, sfzRegions } from './lib.mjs'
+import { keyName, makeSet, PIANO_ROOTS, sfzRegions, sharpName } from './lib.mjs'
 
 const [from, source] = process.argv.slice(2)
 if (!source || !['salamander', 'splendid'].includes(from)) {
@@ -8,13 +8,10 @@ if (!source || !['salamander', 'splendid'].includes(from)) {
   process.exit(1)
 }
 
-const ROOTS = Array.from({ length: 30 }, (_, index) => 21 + index * 3)
-const SHARPS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
-
 const fromSalamander = () =>
-  ROOTS.map((midi) => ({
+  PIANO_ROOTS.map((midi) => ({
     midi,
-    path: join(source, '44.1khz16bit', `${SHARPS[midi % 12]}${Math.floor(midi / 12) - 1}v10.wav`),
+    path: join(source, '44.1khz16bit', `${sharpName(midi)}v10.wav`),
   }))
 
 function fromSplendid() {
@@ -25,7 +22,7 @@ function fromSplendid() {
     }))
     .filter((region) => Number.isFinite(region.midi))
   const chosen = new Map()
-  for (const root of ROOTS) {
+  for (const root of PIANO_ROOTS) {
     const nearest = regions.toSorted((a, b) => Math.abs(a.midi - root) - Math.abs(b.midi - root))[0]
     if (nearest) chosen.set(nearest.midi, nearest)
   }

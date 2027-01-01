@@ -1,17 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { keyName, makeSet, sourceArgument } from './lib.mjs'
+import { keyName, makeSet, PIANO_ROOTS, sharpName, sourceArgument } from './lib.mjs'
 
 const source = sourceArgument(
   'node scripts/samples/piano.mjs <SalamanderGrandPianoV3_44.1khz16bit>',
 )
 
-const SALAMANDER = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
-const salamanderName = (midi) => `${SALAMANDER[midi % 12]}${Math.floor(midi / 12) - 1}`
-
-export const ROOTS = Array.from({ length: 30 }, (_, index) => 21 + index * 3)
-
-export function tunings(folder) {
+function tunings(folder) {
   const map = readFileSync(join(folder, 'SalamanderGrandPianoV3Retuned.sfz'), 'utf8')
   const tunes = new Map()
   for (const line of map.split('\n')) {
@@ -38,18 +33,18 @@ makeSet('piano', {
   layers: LAYERS.map(({ name, upTo }) => ({ name, upTo })),
   bitrate: '96k',
   entries: LAYERS.flatMap((layer) =>
-    ROOTS.map((midi) => ({
+    PIANO_ROOTS.map((midi) => ({
       file: `${layer.name}/${keyName(midi)}.m4a`,
       inputs: [
         {
-          path: join(source, '44.1khz16bit', `${salamanderName(midi)}v${layer.velocity}.wav`),
+          path: join(source, '44.1khz16bit', `${sharpName(midi)}v${layer.velocity}.wav`),
           weight: 1,
         },
       ],
       seconds: secondsOf(midi),
       midi,
       layer: layer.name,
-      tune: tunes.get(salamanderName(midi)) ?? 0,
+      tune: tunes.get(sharpName(midi)) ?? 0,
     })),
   ),
 })

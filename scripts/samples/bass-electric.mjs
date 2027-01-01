@@ -1,10 +1,7 @@
 import { join } from 'node:path'
-import { keyName, makeSet, sourceArgument } from './lib.mjs'
+import { flatName, keyName, makeSet, sourceArgument } from './lib.mjs'
 
 const source = sourceArgument('node scripts/samples/bass-electric.mjs <Growlybass>')
-
-const FLATS = ['c', 'db', 'd', 'eb', 'e', 'f', 'gb', 'g', 'ab', 'a', 'bb', 'b']
-const growlyName = (midi) => `${FLATS[midi % 12]}${Math.floor(midi / 12)}`
 
 const ROOTS = [28, 30, 33, 36, 39, 42, 45, 48, 51, 54, 57]
 const LAYERS = [
@@ -22,7 +19,7 @@ makeSet('bass-electric', {
     ROOTS.map((midi) => ({
       file: `${layer.name}/${keyName(midi)}.m4a`,
       inputs: [
-        { path: join(source, 'sustain', `${growlyName(midi)}_${layer.file}_rr1.wav`), weight: 1 },
+        { path: join(source, 'sustain', `${flatName(midi, 0)}_${layer.file}_rr1.wav`), weight: 1 },
       ],
       seconds: 2.5,
       midi,
