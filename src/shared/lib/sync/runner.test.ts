@@ -177,3 +177,78 @@ describe('things two devices made under one old number', () => {
     expect(state('pt-pieces').songs).toEqual(songs)
   })
 })
+
+describe('a change made here while a sync runs', () => {
+  const pieces = (...songs: string[]) => ({ songs: songs.map((id) => ({ id })) })
+  const row = (...songs: string[]): SyncDocument => ({
+    ...ROW,
+    data: { ...pieces(...songs), _version: 1 },
+  })
+  const saved = (...songs: string[]) => JSON.stringify({ state: pieces(...songs), version: 1 })
+
+  const device = async () => {
+    let held = row('waltz')
+    const during: Partial<Record<'fetch' | 'push', () => void>> = {}
+    const meanwhile = (step: 'fetch' | 'push') => {
+      during[step]?.()
+      delete during[step]
+    }
+    const cloud: CloudSync = {
+      fetch: () => {
+        const value = held
+        meanwhile('fetch')
+        return Promise.resolve({ ok: true, value })
+      },
+      push: (_table, document) => {
+        meanwhile('push')
+        held = document
+        return Promise.resolve({ ok: true, value: null })
+      },
+    }
+    const storage = createMemoryStorage()
+    const runner = createSyncRunner({
+      cloud,
+      saves: [{ table: 'pieces', key: 'pt-pieces' }],
+      storage,
+      announce: () => undefined,
+    })
+    await runner.syncNow()
+    return {
+      runner,
+      during,
+      write: (...songs: string[]) => runner.storage.setItem('pt-pieces', saved(...songs)),
+      elsewhere: (...songs: string[]) => {
+        held = row(...songs)
+      },
+      here: () => JSON.parse(storage.getItem('pt-pieces') ?? 'null').state,
+      account: () => held.data,
+    }
+  }
+
+  it.each(['fetch', 'push'] as const)(
+    'stays, beside what another device added: during the %s',
+    async (step) => {
+      const { runner, during, write, elsewhere, here, account } = await device()
+      elsewhere('waltz', 'there')
+      if (step === 'push') write('waltz', 'first')
+      const mine = step === 'push' ? ['waltz', 'first', 'later'] : ['waltz', 'later']
+      during[step] = () => write(...mine)
+      await runner.syncNow()
+      await runner.syncNow()
+      const ids = (held: { songs: { id: string }[] }) => held.songs.map(({ id }) => id).sort()
+      expect(ids(here())).toEqual([...mine, 'there'].sort())
+      expect(account()).toEqual({ ...here(), _version: 1 })
+      expect(runner.status().waiting).toBe(0)
+    },
+  )
+
+  it('is sent even when it goes back to what the account gave first', async () => {
+    const { runner, write, account } = await device()
+    write('waltz', 'hymn')
+    await runner.syncNow()
+    write('waltz')
+    expect(runner.status().waiting).toBe(1)
+    await runner.syncNow()
+    expect(account()).toEqual({ ...pieces('waltz'), _version: 1 })
+  })
+})

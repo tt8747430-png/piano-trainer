@@ -86,6 +86,13 @@ const versionOf = (document: SyncDocument): number => {
   return typeof version === 'number' ? version : 0
 }
 
+const documentOf = ({ state, version }: Save, updatedAt: string): SyncDocument => ({
+  id: STATE_ID,
+  data: { ...state, [VERSION_FIELD]: version },
+  updatedAt,
+  deleted: false,
+})
+
 function carriedTo(
   version: number | undefined,
   document: SyncDocument,
@@ -136,7 +143,6 @@ export function createSyncRunner({
     status = { state, waiting, lastSynced }
     for (const listener of statusListeners) listener()
   }
-  const applied = new Map<string, string>()
 
   const journal = (): Partial<Record<DocumentTableName, Entry>> => {
     try {
@@ -151,9 +157,9 @@ export function createSyncRunner({
   const entryOf = (table: DocumentTableName): Entry =>
     journal()[table] ?? { base: null, changedAt: null }
 
-  const noteChange = (key: string, value: string | null) => {
+  const noteChange = (key: string) => {
     const table = tableOf.get(key)
-    if (!table || value === applied.get(key)) return
+    if (!table) return
     record(table, { ...entryOf(table), changedAt: now() })
     refresh()
     for (const listener of changeListeners) listener()
@@ -167,13 +173,15 @@ export function createSyncRunner({
     getItem: (key) => storage.getItem(key),
     setItem: (key, value) => {
       if (access === 'left') return
+      const was = storage.getItem(key)
       storage.setItem(key, value)
-      noteChange(key, value)
+      if (value !== was) noteChange(key)
     },
     removeItem: (key) => {
       if (access === 'left') return
+      const was = storage.getItem(key)
       storage.removeItem(key)
-      noteChange(key, null)
+      if (was !== null) noteChange(key)
     },
     clear: () => storage.clear(),
   }
@@ -183,7 +191,6 @@ export function createSyncRunner({
     const json = JSON.stringify({ state, version })
     if (storage.getItem(key) === json) return
     storage.setItem(key, json)
-    applied.set(key, json)
     announce(key)
   }
 
@@ -208,11 +215,13 @@ export function createSyncRunner({
 
   async function syncSave(save: SyncedSave): Promise<SyncOutcome> {
     const { table, key, steps = {}, joinedFields, keepBoth } = save
-    const entry = entryOf(table)
-    const local = saveOf(storage.getItem(key))
     const fetched = await cloud.fetch(table)
     if (!fetched.ok) return fetched.reason
     if (access !== 'open') return 'failed'
+    saveNow()
+    const entry = entryOf(table)
+    const held = storage.getItem(key)
+    const local = saveOf(held)
     const sent = fetched.value
     if (sent && local && versionOf(sent) > local.version) return 'synced'
     if (sent && local && versionOf(sent) < local.version) keepAside(key, sent)
@@ -220,12 +229,7 @@ export function createSyncRunner({
       document && carriedTo(local?.version, document, steps)
     const theirs = carried(sent)
     const known = carried(entry.base)
-    const mine: SyncDocument | null = local && {
-      id: STATE_ID,
-      data: { ...local.state, [VERSION_FIELD]: local.version },
-      updatedAt: entry.changedAt ?? entry.base?.updatedAt ?? now(),
-      deleted: false,
-    }
+    const mine = local && documentOf(local, entry.changedAt ?? entry.base?.updatedAt ?? now())
     const changedThere = theirs !== null && (known === null || !sameValue(theirs, known))
     const changedHere =
       mine !== null && (entry.changedAt !== null || entry.base === null || theirs === null)
@@ -261,10 +265,13 @@ export function createSyncRunner({
       if (!pushed.ok) return pushed.reason
       if (access !== 'open') return 'failed'
       if (pushed.value === null) {
-        if (!sameValue(target, mine)) apply(key, target)
-        const changedAt =
-          entryOf(table).changedAt === entry.changedAt ? null : entryOf(table).changedAt
-        record(table, { base: target, changedAt })
+        saveNow()
+        const json = storage.getItem(key)
+        const later = json === held ? null : saveOf(json)
+        const { changedAt } = entryOf(table)
+        if (!sameValue(target, mine) && (later || json === held))
+          apply(key, later ? merged(documentOf(later, changedAt ?? now()), target, mine) : target)
+        record(table, { base: target, changedAt: json === held ? null : changedAt })
         return 'synced'
       }
       if (versionOf(pushed.value) > versionOf(target)) return 'synced'
@@ -279,6 +286,7 @@ export function createSyncRunner({
     const fetched = await cloud.fetch(table)
     if (!fetched.ok) return fetched.reason
     if (access !== 'open') return 'failed'
+    saveNow()
     const theirs = fetched.value
     if (!theirs || theirs.deleted) return 'synced'
     const { [VERSION_FIELD]: _version, ...state } = theirs.data
