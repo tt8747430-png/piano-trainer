@@ -132,7 +132,6 @@ export {
   type LayoutFormat,
   type VoicesShown,
   VOICE_RESTS,
-  type LayoutKind,
   type NotationRules,
 } from './model/piece-layout'
 export {
