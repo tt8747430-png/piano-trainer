@@ -17,8 +17,9 @@ import { courseLessonStepId, lessonStepId, type StepId } from '@/entities/step'
 import { DraftHistoryRows, useContentRemoval, useLessonDraft } from '@/features/edit-score'
 import { useRenameItem } from '@/features/manage-items'
 import { ResetStepsRow } from '@/features/progress'
+import { useShareLink } from '@/features/share'
 import { localText } from '@/shared/i18n'
-import { pathTo, type SettingsWindowOpen, shareLink, up, useLeaveDeleted } from '@/shared/lib'
+import { pathTo, type SettingsWindowOpen, up, useLeaveDeleted } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { ItemPicture, PAGE_TILES } from '@piano/ui/music'
 import { Group, Row, say, sayUndo, Dialog } from '@piano/ui'
@@ -133,6 +134,7 @@ function LessonSettings({
   const leave = useLeaveDeleted()
   const deleteItems = useDeleteItems()
   const renameItem = useRenameItem()
+  const shareLink = useShareLink()
   const title = localText(lesson.title, locale)
   const removable = editsContent(account) && where.kind === 'level' && !isBundledLesson(lesson.id)
   const removal = useContentRemoval({
@@ -160,11 +162,6 @@ function LessonSettings({
       : removable
         ? removal
         : null
-  const share = async () => {
-    const shared = await shareLink({ title, path })
-    if (shared === 'copied') say(t('settings.shared'))
-    if (shared === 'failed') say(t('common:shareFailed'))
-  }
   const placeLine =
     where.kind === 'level'
       ? `${t('place', { n: where.n, total: where.total })} · ${where.level}`
@@ -232,7 +229,11 @@ function LessonSettings({
         )}
         {where.kind === 'personal' ? null : (
           <Group title={t('settings.share')}>
-            <Row tone="link" title={t('settings.shareLink')} onClick={() => void share()} />
+            <Row
+              tone="link"
+              title={t('settings.shareLink')}
+              onClick={() => void shareLink({ title, path })}
+            />
           </Group>
         )}
         {editsContent(account) && where.kind === 'level' ? (

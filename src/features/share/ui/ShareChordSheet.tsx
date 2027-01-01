@@ -67,7 +67,7 @@ function ShareForm({ sheet, onDone }: { sheet: SharedTrack; onDone: () => void }
     const id = sheet.online?.id ?? (await share(access))
     if (!id) return
     const done = await shareLink({ title: sheet.name, path: onlineSheetPath(id) })
-    if (done === 'copied') say(t('chordPlayer.shared'))
+    if (done === 'copied') say(t('common:linkCopied'))
     if (done === 'failed') return setProblem(t('common:shareFailed'))
     onDone()
   }

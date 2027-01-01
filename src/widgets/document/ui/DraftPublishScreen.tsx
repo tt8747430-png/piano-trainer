@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router'
-import { copyText } from '@/shared/lib'
 import { Copy, History } from 'lucide-react'
 import { useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -9,6 +8,7 @@ import {
   useProblemWords,
   type ContentDraft,
 } from '@/features/edit-score'
+import { useCopyLink } from '@/features/share'
 import type { ContentKind } from '@/shared/api/content'
 import { useAccount, editsContent } from '@/shared/lib/account'
 import { useContentEditing } from '@/shared/lib/content-editing'
@@ -39,6 +39,7 @@ export function DraftPublishScreen<T>({
   removable?: boolean
 }) {
   const { t } = useTranslation(['editor', 'songs', 'common'])
+  const copyLink = useCopyLink()
   const { account, ready } = useAccount()
   const editing = useContentEditing()
   const { published, unread, setPublished, standing } = useStanding(kind, id, draft)
@@ -104,11 +105,7 @@ export function DraftPublishScreen<T>({
                   tone="ghost"
                   icon={Copy}
                   label={t('songs:public.copyLink')}
-                  onClick={() =>
-                    void copyText(url).then((copied) =>
-                      say(t(copied ? 'songs:public.linkCopied' : 'songs:public.linkNotCopied')),
-                    )
-                  }
+                  onClick={() => void copyLink(url)}
                 />
               </div>
               <Button tone="outline" size="large" render={view}>

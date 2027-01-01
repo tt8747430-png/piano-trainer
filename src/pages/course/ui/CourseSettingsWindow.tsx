@@ -13,8 +13,9 @@ import {
 import { DraftHistoryRows, useContentRemoval, useCourseDraft } from '@/features/edit-score'
 import { useRenameItem } from '@/features/manage-items'
 import { ResetStepsRow } from '@/features/progress'
+import { useShareLink } from '@/features/share'
 import { localText } from '@/shared/i18n'
-import { pathTo, type SettingsWindowOpen, shareLink, up, useLeaveDeleted } from '@/shared/lib'
+import { pathTo, type SettingsWindowOpen, up, useLeaveDeleted } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { Choice, Group, Row, say, sayUndo, Dialog } from '@piano/ui'
 import { CoursePicture, useDeleteItems } from '@/widgets/collection'
@@ -35,6 +36,7 @@ export function CourseSettingsWindow({
     leave([pathTo('/courses/$courseId', { courseId })], up({ to: '/courses' }))
   const deleteItems = useDeleteItems()
   const renameItem = useRenameItem()
+  const shareLink = useShareLink()
   const course = useCourse(courseId)
   const editing = useCourseEditing(courseId)
   const edits = !editing && editsContent(account)
@@ -58,14 +60,6 @@ export function CourseSettingsWindow({
     : edits && !isBundledCourse(course.id)
       ? removal
       : null
-  const share = async () => {
-    const shared = await shareLink({
-      title,
-      path: pathTo('/courses/$courseId', { courseId: course.id }),
-    })
-    if (shared === 'copied') say(t('settings.shared'))
-    if (shared === 'failed') say(t('common:shareFailed'))
-  }
   return (
     <Dialog size="medium" open={open} onOpenChange={onOpenChange} title={t('settings.title')}>
       <div className="flex flex-col gap-6">
@@ -130,7 +124,16 @@ export function CourseSettingsWindow({
               </Group>
             ) : null}
             <Group title={t('settings.share')}>
-              <Row tone="link" title={t('settings.shareLink')} onClick={() => void share()} />
+              <Row
+                tone="link"
+                title={t('settings.shareLink')}
+                onClick={() =>
+                  void shareLink({
+                    title,
+                    path: pathTo('/courses/$courseId', { courseId: course.id }),
+                  })
+                }
+              />
             </Group>
             {edits ? <CoursePublishing course={course} title={title} /> : null}
           </>

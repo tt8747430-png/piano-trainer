@@ -434,8 +434,6 @@
     "unpublishTitle": "Unpublish it?",
     "unpublishBody": "It leaves the Public library at once. Learners who saved a copy keep theirs. You can publish it again later.",
     "copyLink": "Copy link",
-    "linkCopied": "Link copied",
-    "linkNotCopied": "The link couldn’t be copied.",
     "viewInLibrary": "View in library",
     "publishNew": "Publish new version",
     "unpublishShort": "Unpublish",

@@ -12,7 +12,7 @@ import {
 } from '@/shared/api/public-library'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { coverPaint, ItemPicture, type ItemPictureOf } from '@piano/ui/music'
-import { copyText, pathTo } from '@/shared/lib'
+import { pathTo } from '@/shared/lib'
 import {
   Choice,
   Listbox,
@@ -20,7 +20,6 @@ import {
   Group,
   ProgressBar,
   Row,
-  say,
   Sheet,
   Badge,
   Checkbox,
@@ -38,6 +37,7 @@ import {
   type PublishFace,
   type usePublish,
 } from '../model/use-publish'
+import { useCopyLink } from '../model/use-share-link'
 import { PublicEntryRow } from './PublicEntryRow'
 import { PublishSaid } from './PublishSaid'
 
@@ -109,6 +109,7 @@ function Published({
   publicId: string
 }) {
   const { t } = useTranslation('songs')
+  const copyLink = useCopyLink()
   const askToUnpublish = async () => {
     const yes = await confirm({
       title: t('public.unpublishTitle'),
@@ -130,15 +131,7 @@ function Published({
         </span>
       </div>
       <Group>
-        <Row
-          tone="link"
-          title={t('public.copyLink')}
-          onClick={() =>
-            void copyText(url).then((copied) =>
-              say(t(copied ? 'public.linkCopied' : 'public.linkNotCopied')),
-            )
-          }
-        />
+        <Row tone="link" title={t('public.copyLink')} onClick={() => void copyLink(url)} />
         <Row
           as="link"
           title={t('public.viewInLibrary')}

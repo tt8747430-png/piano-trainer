@@ -4,6 +4,7 @@ export { PublicLibraryForm } from './ui/PublicLibraryForm'
 
 export { songToShare } from './model/played-as'
 export { readSongLink, songLinkData } from './model/song-link'
+export { useCopyLink, useShareLink } from './model/use-share-link'
 export { useShareSong, type SongToShare } from './model/use-share-song'
 export { readSharedEntries, type SharedEntry } from './model/playlist-share'
 export { inviteCodeOf, invitePath } from './model/invite-code'

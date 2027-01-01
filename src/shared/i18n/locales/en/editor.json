@@ -2092,8 +2092,7 @@
     "unpublishTitle": "Unpublish “{{title}}”?",
     "unpublishBody": "Learners will no longer receive it. It remains available to you as a draft.",
     "unpublished": "Unpublished",
-    "shareLink": "Share link",
-    "shared": "Link copied"
+    "shareLink": "Share link"
   },
   "original": {
     "draft": "Publishing",

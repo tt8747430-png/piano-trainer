@@ -505,6 +505,8 @@
     "failedLine": "Check your connection, then try again.",
     "retry": "Try again"
   },
+  "linkCopied": "Link copied",
+  "linkNotCopied": "The link couldn’t be copied.",
   "shareFailed": "The link couldn’t be shared.",
   "actFailed": "That didn’t go through. Check your connection and try again.",
   "actOffline": "You’re offline. Try again when you reconnect.",

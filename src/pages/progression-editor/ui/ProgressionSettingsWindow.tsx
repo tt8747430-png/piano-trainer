@@ -11,17 +11,11 @@ import {
   type CatalogProgression,
 } from '@/entities/progression-library'
 import { useContentRemoval, type ContentDraft } from '@/features/edit-score'
+import { useShareLink } from '@/features/share'
 import { localText } from '@/shared/i18n'
-import {
-  type AppPath,
-  pathTo,
-  type SettingsWindowState,
-  shareLink,
-  up,
-  useLeaveDeleted,
-} from '@/shared/lib'
+import { type AppPath, pathTo, type SettingsWindowState, up, useLeaveDeleted } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { Group, Row, say, StatusMessage, Dialog } from '@piano/ui'
+import { Group, Row, StatusMessage, Dialog } from '@piano/ui'
 import { DraftPublishScreen, PublishRow } from '@/widgets/document'
 
 const PLAYED_PROGRESSION: AppPath = '/play/progression'
@@ -79,13 +73,9 @@ function ProgressionEditorSettings({
   const locale = useLocale()
   const { account, ready } = useAccount()
   const leave = useLeaveDeleted()
+  const shareLink = useShareLink()
   const written = draft.value ?? progression
   const title = localText(written.name, locale) || written.id
-  const share = async () => {
-    const shared = await shareLink({ title, path: progressionPath(written) })
-    if (shared === 'copied') say(t('editor:publishPage.shared'))
-    if (shared === 'failed') say(t('common:shareFailed'))
-  }
   const remove = useContentRemoval({
     kind: 'progression',
     id: progression.id,
@@ -125,7 +115,7 @@ function ProgressionEditorSettings({
             <Row
               tone="link"
               title={t('editor:publishPage.shareLink')}
-              onClick={() => void share()}
+              onClick={() => void shareLink({ title, path: progressionPath(written) })}
             />
           </Group>
           {shipsWithApp(progression.id) ? null : (
