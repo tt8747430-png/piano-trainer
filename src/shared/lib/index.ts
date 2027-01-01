@@ -40,6 +40,7 @@ export {
   unguarded,
 } from './safe-storage'
 export { keptText, nameWithin } from './kept-text'
+export { personalRecords } from './personal-records'
 export { lastPart } from './last-part'
 export { sameValue } from './same-value'
 export { hundredths } from './hundredths'

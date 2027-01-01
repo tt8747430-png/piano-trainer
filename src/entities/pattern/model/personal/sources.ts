@@ -1,8 +1,8 @@
-import { bothLanguages, inLocale } from '@/shared/i18n'
+import { bothLanguages } from '@/shared/i18n'
 import type { LocalText } from '@piano/ui/lib'
-import { withFavourites, freshNumber, keptText } from '@/shared/lib'
+import { freshNumber, keptText, personalRecords } from '@/shared/lib'
 import type { BookPattern } from '../book'
-import { figureBook, isLeftFigureId, isRightFigureId, type FigureBook } from '../figure-book'
+import { figureBook, isLeftFigureId, isRightFigureId } from '../figure-book'
 import { figurePattern } from '../figure-pattern'
 import type { PatternEditing, PatternMaking, PatternSource } from '../patterns'
 import type { LeftFigureId, RightFigureId } from '../types'
@@ -32,79 +32,38 @@ export function bookPatternOf(record: {
 }
 
 export function personalPatternSource(store: PersonalPatternsStore): PatternSource {
-  let held:
-    | {
-        patterns: readonly PersonalPattern[]
-        figures: FigureBook
-        items: readonly BookPattern[]
-      }
-    | undefined
-  const items = (): readonly BookPattern[] => {
-    const { patterns } = store.getState()
-    const figures = figureBook()
-    if (held?.patterns === patterns && held.figures === figures) return held.items
-    held = { patterns, figures, items: patterns.map(bookPatternOf) }
-    return held.items
-  }
-  const recordAt = (id: string) => store.getState().patterns.find((each) => each.id === id)
-  const write = (record: PersonalPattern): boolean => {
-    const { patterns } = store.getState()
-    if (!patterns.some((each) => each.id === record.id)) return false
-    store.setState({
-      patterns: patterns.map((each) => (each.id === record.id ? record : each)),
-    })
-    return true
-  }
-  const editing: PatternEditing = {
-    rename: (id, name, locale) => {
-      const kept = keptName(name)
-      const record = recordAt(id)
-      return kept && record
-        ? write({ ...record, name: inLocale(record.name, locale, kept) })
-        : false
+  const records = personalRecords<PersonalPattern, BookPattern>({
+    read: () => {
+      const { patterns, favourites } = store.getState()
+      return { records: patterns, favourites }
     },
+    write: ({ records, favourites }) => store.setState({ patterns: records, favourites }),
+    keptName,
+    itemOf: bookPatternOf,
+    madeFrom: figureBook,
+  })
+  const editing: PatternEditing = {
+    rename: records.rename,
+    remove: records.remove,
     save: (id, { name, rh, lh }) => {
       const kept = keptText(name, keptName)
-      const record = recordAt(id)
+      const record = records.recordAt(id)
       return kept && record && isRightFigureId(rh) && isLeftFigureId(lh)
-        ? write({ ...record, name: kept, rh, lh })
+        ? records.replace({ ...record, name: kept, rh, lh })
         : false
-    },
-    remove: (id) => {
-      const { patterns, favourites } = store.getState()
-      const at = patterns.findIndex((each) => each.id === id)
-      const record = patterns[at]
-      if (!record) return null
-      const favourite = favourites.includes(id)
-      store.setState((state) => ({
-        patterns: state.patterns.filter((each) => each.id !== id),
-        favourites: withFavourites(state.favourites, [id], false),
-      }))
-      return () =>
-        store.setState((state) =>
-          state.patterns.some((each) => each.id === id)
-            ? state
-            : {
-                patterns: state.patterns.toSpliced(Math.min(at, state.patterns.length), 0, record),
-                favourites: withFavourites(state.favourites, [id], favourite),
-              },
-        )
     },
   }
   const making: PatternMaking = {
     create: ({ name, rh, lh }) => {
       const kept = keptName(name)
       if (!kept || !isRightFigureId(rh) || !isLeftFigureId(lh)) return null
-      const { patterns } = store.getState()
       const id = personalPatternId(freshNumber())
-      store.setState({
-        patterns: [...patterns, { id, name: bothLanguages(kept), rh, lh }],
-      })
+      records.add({ id, name: bothLanguages(kept), rh, lh })
       return id
     },
   }
   return {
-    items,
+    items: records.items,
     subscribe: (listener) => store.subscribe(listener),
     editing,
     making,
