@@ -15,7 +15,7 @@ export function CoveredRest({ layout, from }: { layout: ScoreLayout; from: Tick 
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-y-0 right-0 z-raised bg-(--ground,var(--background))"
+      className="pointer-events-none absolute -top-1 right-0 -bottom-2 z-raised bg-(--ground,var(--background))"
       style={{ left }}
     >
       {STAFF_LINES.map((line) => (

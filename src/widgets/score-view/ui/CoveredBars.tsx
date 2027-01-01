@@ -1,6 +1,7 @@
 import { barsBand, type ScoreLayout } from '@piano/ui/score'
 
 const BARLINE_PX = 2
+const NUMBER_BEFORE_BAR_PX = 5
 
 export function CoveredBars({
   layout,
@@ -23,9 +24,20 @@ export function CoveredBars({
       <div
         key={measure.x}
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 z-raised bg-(--ground,var(--background))"
+        className="pointer-events-none absolute -top-1 -bottom-2 z-raised bg-(--ground,var(--background))"
         style={{ left, width: right - left }}
-      />
+      >
+        {bar === 0 ? null : (
+          <span
+            className="absolute top-0 bg-inherit"
+            style={{
+              left: -NUMBER_BEFORE_BAR_PX,
+              width: NUMBER_BEFORE_BAR_PX + 1,
+              height: layout.staffTop,
+            }}
+          />
+        )}
+      </div>
     )
   })
 }
