@@ -1,12 +1,9 @@
 import { useChordSizeOptions, MusicPicker } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
-import { WALK, type WalkChoice } from '@/features/playback'
+import type { WalkChoice } from '@/features/playback'
 import { noteParam } from '@piano/music'
 import { Choice } from '@piano/ui'
-import { PatternCard, AccompanimentSettings } from '@/widgets/player-setup'
-import { PlayingSection } from '@/widgets/player'
 import type { WalkChange } from '../model/walk-search'
-import type { SwingFeel } from '@/shared/lib/schedule'
 
 export function WalkSetup({
   choice,
@@ -33,24 +30,5 @@ export function WalkSetup({
         onChange={(chordSize) => onChange({ chordSize })}
       />
     </>
-  )
-}
-
-export function WalkSettings({
-  choice,
-  swing,
-  onChange,
-  onSwing,
-}: {
-  choice: WalkChoice
-  swing: SwingFeel
-  onChange: (change: WalkChange) => void
-  onSwing: (feel: SwingFeel) => void
-}) {
-  return (
-    <AccompanimentSettings figures={choice} fit={WALK.fit} onFigures={onChange}>
-      <PatternCard />
-      <PlayingSection swing={swing} onSwing={onSwing} />
-    </AccompanimentSettings>
   )
 }

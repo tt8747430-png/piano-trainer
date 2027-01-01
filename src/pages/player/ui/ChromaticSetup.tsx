@@ -1,12 +1,9 @@
 import { MusicPicker } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
-import { CHROMATIC, CHROMATIC_DIRECTIONS, type ChromaticChoice } from '@/features/playback'
+import { CHROMATIC_DIRECTIONS, type ChromaticChoice } from '@/features/playback'
 import { CHORD_FAMILIES, noteParam, qualitiesIn, type ChordQuality } from '@piano/music'
 import { Picker, Choice } from '@piano/ui'
-import { PatternCard, AccompanimentSettings } from '@/widgets/player-setup'
-import { PlayingSection } from '@/widgets/player'
 import type { ChromaticChange } from '../model/chromatic-search'
-import type { SwingFeel } from '@/shared/lib/schedule'
 import { useQualityOption } from './use-quality-option'
 
 export function ChromaticSetup({
@@ -49,24 +46,5 @@ export function ChromaticSetup({
         onChange={(direction) => onChange({ direction })}
       />
     </>
-  )
-}
-
-export function ChromaticSettings({
-  choice,
-  swing,
-  onChange,
-  onSwing,
-}: {
-  choice: ChromaticChoice
-  swing: SwingFeel
-  onChange: (change: ChromaticChange) => void
-  onSwing: (feel: SwingFeel) => void
-}) {
-  return (
-    <AccompanimentSettings figures={choice} fit={CHROMATIC.fit} onFigures={onChange}>
-      <PatternCard />
-      <PlayingSection swing={swing} onSwing={onSwing} />
-    </AccompanimentSettings>
   )
 }

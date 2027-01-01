@@ -9,21 +9,15 @@ import { EAR_BARS, EAR_LEVELS } from '@/shared/lib/exercise'
 import { useSetSearch } from '@/shared/lib'
 import { PlayingSection } from '@/widgets/player'
 import { PlayerSettingsSheet } from '@/widgets/player-setup'
-import { PlayableScore, type SheetViewChoice } from '@/widgets/score-view'
+import { PlayableScore } from '@/widgets/score-view'
 import { melodyMusic, type MelodySearch } from '../model/melody-search'
 import { anotherPiece } from '../model/sight-reading-search'
 import { useHeardFirst } from '../model/use-heard-first'
 import { useNextLevel } from '../model/use-next-level'
+import { RUN_SHEET } from '../model/run-sheet'
 import { RunLayout } from './RunLayout'
 
 const OWN_TEMPO = 80
-const SHEET: SheetViewChoice = {
-  layout: 'lines',
-  chordSymbols: false,
-  lyrics: false,
-  hidden: ['bass'],
-}
-
 export function MelodiesByEarPage() {
   const { t } = useTranslation(['player', 'practice'])
   const search = useSearch({ from: '/shell/practice/melodies-by-ear' })
@@ -75,7 +69,7 @@ export function MelodiesByEarPage() {
       }}
       music={
         <PlayableScore
-          view={{ ...SHEET, fingers: false, positions: player.positions }}
+          view={{ ...RUN_SHEET, hidden: ['bass'], fingers: false, positions: player.positions }}
           sheet={{ title: '', performance }}
           at={{ current: beatGroup, clock: player.practice.clock, playing: stage !== 'before' }}
           coveredFrom={performance.beatGroups[found]?.tick}

@@ -20,9 +20,8 @@ import {
 } from '@/features/playback'
 import { cn, LAPTOP, LANDSCAPE_PHONE, useMediaQuery, useShortcuts, WIDE } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
-import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import { opensOnPickup, type Midi } from '@piano/music'
-import { Button, ScreenFooter, Group, Row, Choice, Stepper, ScreenHeader, Badge } from '@piano/ui'
+import { Button, ScreenFooter, Choice, ScreenHeader, Badge } from '@piano/ui'
 import {
   PLAYER_KEYS,
   usePlayerShortcuts,
@@ -46,8 +45,8 @@ import { RunChords } from './RunChords'
 import { useRunKeys } from '../model/use-run-keys'
 import { RunStatus } from './RunStatus'
 import { RunControls } from './RunControls'
+import { RunTempo } from './RunTempo'
 
-const TEMPO_STEP = 4
 const SHOWN = 8
 const NO_KEYS: ReadonlySet<Midi> = new Set()
 
@@ -355,26 +354,7 @@ export function RunLayout({
           />
         )}
         {setup}
-        <Group>
-          <Row
-            as="static"
-            title={t('player:run.tempo')}
-            info={tempoInfo}
-            control={
-              <Stepper
-                label={t('player:run.tempo')}
-                value={player.tempo}
-                min={TEMPO_RANGE.min}
-                max={TEMPO_RANGE.max}
-                step={TEMPO_STEP}
-                format={(tempo) => t('music:bpm', { tempo })}
-                onChange={player.setTempo}
-                decrease={t('player:run.slower')}
-                increase={t('player:run.faster')}
-              />
-            }
-          />
-        </Group>
+        <RunTempo tempo={player.tempo} info={tempoInfo} onChange={player.setTempo} />
         <MidiSettings withoutKeyboard={<MicrophoneRow microphone={player.microphone} />} />
       </RunControls>
     </div>

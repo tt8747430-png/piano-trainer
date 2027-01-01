@@ -2,12 +2,14 @@ import { PAGE_TILES } from '@piano/ui/music'
 import { useUp } from '@piano/ui/lib'
 import { useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { WALK } from '@/features/playback'
 import { useScaleName } from '@/shared/i18n'
 import { useSetSearch } from '@/shared/lib'
 import { useWalkPlayer } from '../model/use-walk-player'
 import type { WalkSearch } from '../model/walk-search'
+import { PatternRunSettings } from './PatternRunSettings'
 import { RunLayout } from './RunLayout'
-import { WalkSettings, WalkSetup } from './WalkSetup'
+import { WalkSetup } from './WalkSetup'
 
 export function WalkPlayerPage() {
   const { t } = useTranslation('player')
@@ -30,10 +32,11 @@ export function WalkPlayerPage() {
       keys={1}
       setup={<WalkSetup choice={choice} onChange={changeSetup} />}
       settings={
-        <WalkSettings
-          choice={choice}
+        <PatternRunSettings
+          figures={choice}
+          fit={WALK.fit}
           swing={search.swing}
-          onChange={changeSetup}
+          onFigures={changeSetup}
           onSwing={player.setSwing}
         />
       }

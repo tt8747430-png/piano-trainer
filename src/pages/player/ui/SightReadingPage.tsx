@@ -7,24 +7,18 @@ import { useSetSearch } from '@/shared/lib'
 import { SIGHT_READING_LEVELS } from '@/shared/lib/exercise'
 import { PlayingSection, usePracticePlayer } from '@/widgets/player'
 import { PlayerSettingsSheet } from '@/widgets/player-setup'
-import { PlayableScore, type SheetViewChoice } from '@/widgets/score-view'
+import { PlayableScore } from '@/widgets/score-view'
 import {
   anotherPiece,
   sightReadingMusic,
   type SightReadingSearch,
 } from '../model/sight-reading-search'
 import { useNextLevel } from '../model/use-next-level'
+import { RUN_SHEET } from '../model/run-sheet'
 import { RunLayout } from './RunLayout'
 import { SightReadingSetup } from './SightReadingSetup'
 
 const OWN_TEMPO = 60
-const SHEET: SheetViewChoice = {
-  layout: 'lines',
-  chordSymbols: false,
-  lyrics: false,
-  hidden: [],
-}
-
 export function SightReadingPage() {
   const { t } = useTranslation(['player', 'practice'])
   const search = useSearch({ from: '/shell/practice/sight-reading' })
@@ -76,7 +70,7 @@ export function SightReadingPage() {
       }}
       music={
         <PlayableScore
-          view={{ ...SHEET, fingers: player.fingers, positions: player.positions }}
+          view={{ ...RUN_SHEET, fingers: player.fingers, positions: player.positions }}
           sheet={{ title: '', performance }}
           at={{ current: beatGroup, clock: player.practice.clock, playing }}
           loop={player.loop}

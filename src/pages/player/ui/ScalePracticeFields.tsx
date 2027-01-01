@@ -28,9 +28,8 @@ export function ScalePracticeFields({
   const { t } = useTranslation(['player', 'common', 'music'])
   const spell = useNoteSpelling()
   const paintedHands = useHandsOptions({ painted: true })
-  const run = choice
-  const own = ownHandOctaves(run)
-  const octaves = handOctaves(run)
+  const own = ownHandOctaves(choice)
+  const octaves = handOctaves(choice)
   const playing = HANDS.filter((hand) => hands === 'both' || hands === hand)
   return (
     <>

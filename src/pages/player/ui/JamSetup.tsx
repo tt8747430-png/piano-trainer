@@ -2,11 +2,9 @@ import { MusicPicker } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { JAM_FAMILIES, JAM_LENGTHS, type JamFamily, type JamSetup } from '@/features/jam'
 import { keyParam } from '@piano/music'
-import { TEMPO_RANGE } from '@/shared/lib/schedule'
-import { Group, Row, Choice, Stepper, Field } from '@piano/ui'
+import { Group, Row, Choice, Field } from '@piano/ui'
 import { familiesParam, type JamSearch } from '../model/jam-search'
-
-const TEMPO_STEP = 4
+import { RunTempo } from './RunTempo'
 
 export function JamFields({
   setup,
@@ -15,7 +13,7 @@ export function JamFields({
   setup: JamSetup
   onChange: (patch: Partial<JamSearch>) => void
 }) {
-  const { t } = useTranslation(['player', 'music'])
+  const { t } = useTranslation('player')
   const { key } = setup
   const toggle = (family: JamFamily, on: boolean) => {
     const families = on
@@ -27,21 +25,21 @@ export function JamFields({
     <>
       <MusicPicker
         picks="key"
-        label={t('player:jam.key')}
+        label={t('jam.key')}
         value={key}
         onChange={(chosen) => onChange({ key: keyParam(chosen) })}
       />
       <Choice
         field
-        label={t('player:jam.way')}
+        label={t('jam.way')}
         value={setup.own ? 'own' : 'follow'}
         options={[
-          { value: 'follow', label: t('player:jam.ways.follow') },
-          { value: 'own', label: t('player:jam.ways.own') },
+          { value: 'follow', label: t('jam.ways.follow') },
+          { value: 'own', label: t('jam.ways.own') },
         ]}
         onChange={(way) => onChange({ way: way === 'own' ? 'own' : undefined })}
       />
-      <Field label={t('player:jam.chords')}>
+      <Field label={t('jam.chords')}>
         <Group>
           {JAM_FAMILIES.map((family) => {
             const on = setup.families.includes(family)
@@ -50,9 +48,9 @@ export function JamFields({
               <Row
                 key={family}
                 as="switch"
-                title={t(`player:jam.families.${family}`)}
+                title={t(`jam.families.${family}`)}
                 checked={on}
-                reason={last ? t('player:jam.lastFamily') : undefined}
+                reason={last ? t('jam.lastFamily') : undefined}
                 onCheckedChange={(next) => toggle(family, next)}
               />
             )
@@ -61,33 +59,15 @@ export function JamFields({
       </Field>
       <Choice
         field
-        label={t('player:jam.length')}
+        label={t('jam.length')}
         value={setup.length}
         options={JAM_LENGTHS.map((length) => ({
           value: length,
-          label: t('player:jam.chordCount', { count: length }),
+          label: t('jam.chordCount', { count: length }),
         }))}
         onChange={(length) => onChange({ length })}
       />
-      <Group>
-        <Row
-          as="static"
-          title={t('player:run.tempo')}
-          control={
-            <Stepper
-              label={t('player:run.tempo')}
-              value={setup.tempo}
-              min={TEMPO_RANGE.min}
-              max={TEMPO_RANGE.max}
-              step={TEMPO_STEP}
-              format={(tempo) => t('music:bpm', { tempo })}
-              onChange={(tempo) => onChange({ tempo })}
-              decrease={t('player:run.slower')}
-              increase={t('player:run.faster')}
-            />
-          }
-        />
-      </Group>
+      <RunTempo tempo={setup.tempo} onChange={(tempo) => onChange({ tempo })} />
     </>
   )
 }

@@ -5,7 +5,7 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { createProgressStore, ProgressStoreProvider } from '@/entities/progress'
@@ -15,20 +15,21 @@ import { createWebArranger } from '@/shared/api/midi'
 import { allLocalesReady } from '@/shared/i18n'
 import { ServicesProvider } from '@/shared/lib/services'
 import { PageToolbarHost } from '@piano/ui'
-import { ShortcutsProvider } from '@piano/ui/lib'
+import { ShortcutsProvider, UpContext } from '@piano/ui/lib'
 import '@/styles/index.css'
 import { JamPlayerPage } from './JamPlayerPage'
 
 await allLocalesReady()
 
-it('starts and stops the Jam with Space', async () => {
+async function jamAt(tempo: number) {
+  const up = vi.fn()
   const root = createRootRoute()
   const shell = createRoute({ getParentRoute: () => root, id: 'shell' })
   const jam = createRoute({
     getParentRoute: () => shell,
     path: '/play/jam',
     component: JamPlayerPage,
-    validateSearch: () => ({ key: 'C', chords: 'triads', length: 8, tempo: 120 }),
+    validateSearch: () => ({ key: 'C', chords: 'triads', length: 8, tempo }),
   })
   const router = createRouter({
     routeTree: root.addChildren([shell.addChildren([jam])]),
@@ -42,7 +43,9 @@ it('starts and stops the Jam with Space', async () => {
         <ProgressStoreProvider store={createProgressStore()}>
           <ShortcutsProvider>
             <PageToolbarHost>
-              <RouterProvider router={router} />
+              <UpContext value={up}>
+                <RouterProvider router={router} />
+              </UpContext>
             </PageToolbarHost>
           </ShortcutsProvider>
         </ProgressStoreProvider>
@@ -52,8 +55,23 @@ it('starts and stops the Jam with Space', async () => {
   await expect.element(page.getByRole('dialog')).toBeVisible()
   await userEvent.keyboard('{Escape}')
   await expect.element(page.getByRole('dialog')).not.toBeInTheDocument()
+  return up
+}
+
+it('starts and stops the Jam with Space', async () => {
+  await jamAt(120)
   await userEvent.keyboard(' ')
   await expect.element(page.getByRole('button', { name: 'Stop', exact: true })).toBeVisible()
   await userEvent.keyboard(' ')
   await expect.element(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
+})
+
+it('leaves the results with Escape', async () => {
+  const up = await jamAt(400)
+  await userEvent.keyboard(' ')
+  await expect
+    .element(page.getByRole('button', { name: 'Done', exact: true }), { timeout: 12_000 })
+    .toBeVisible()
+  await userEvent.keyboard('{Escape}')
+  expect(up).toHaveBeenCalledOnce()
 })

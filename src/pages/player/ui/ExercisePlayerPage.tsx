@@ -14,9 +14,10 @@ import { useRecordExercised } from '../model/use-record-exercised'
 import { Choice } from '@piano/ui'
 import { PlayerSettingsSheet } from '@/widgets/player-setup'
 import { PlayingSection } from '@/widgets/player'
-import { PlayableScore, type SheetViewChoice } from '@/widgets/score-view'
+import { PlayableScore } from '@/widgets/score-view'
 import { ExerciseMusicFields } from './ExerciseMusicFields'
 import { ExerciseWayFields } from './ExerciseWayFields'
+import { RUN_SHEET } from '../model/run-sheet'
 import { RunLayout } from './RunLayout'
 import { ScalePracticeFields } from './ScalePracticeFields'
 
@@ -31,13 +32,6 @@ function useExerciseOf(exercise: Exercise, choice: ExerciseChoice): string {
     case 'key':
       return keyName({ tonic: choice.root, minor: choice.tonality === 'minor' })
   }
-}
-
-const RUN_SHEET: SheetViewChoice = {
-  layout: 'lines',
-  chordSymbols: false,
-  lyrics: false,
-  hidden: [],
 }
 
 export function ExercisePlayerPage() {

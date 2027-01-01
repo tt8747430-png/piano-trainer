@@ -73,19 +73,18 @@ export function JamPlayerPage() {
   }
   const toggle = () => (playing ? jam.stop() : start())
   useMidiCommands({ play: toggle })
-  useShortcuts(
-    t('player:shortcuts.group'),
-    [
-      { label: t('player:shortcuts.playStop'), combo: PLAYER_KEYS.play, run: toggle },
-      { label: t('common:close'), combo: PLAYER_KEYS.close, run: close },
-    ],
-    { enabled: shown === 'run' },
-  )
+  const onResults = shown === 'results'
+  useShortcuts(t('player:shortcuts.group'), [
+    ...(onResults
+      ? []
+      : [{ label: t('player:shortcuts.playStop'), combo: PLAYER_KEYS.play, run: toggle }]),
+    { label: t('common:close'), combo: PLAYER_KEYS.close, run: close },
+  ])
   const change = (patch: Partial<JamSearch>) => {
     if (playing) jam.stop()
     setSearch(patch)
   }
-  if (shown === 'results' && before !== null)
+  if (onResults && before !== null)
     return (
       <div className="flex min-h-screen-free flex-col">
         <JamResults
