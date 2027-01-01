@@ -86,3 +86,31 @@ it('still knows after a reload what both sides last agreed on, also when saved o
   await sendUnsent(sheet.port, reloaded, sheet.id)
   expect(sheet.lines(reloaded)).toEqual(['{verse} Am D'])
 })
+
+it('keeps a second save that fails while the first one is still on its way', async () => {
+  const sheet = await sharedSheet('C 4/4; verse: C | G')
+  let arrive = () => {}
+  const arrived = new Promise<void>((resolve) => {
+    arrive = resolve
+  })
+  const slow: ChordSharePort = {
+    ...sheet.port,
+    write: async (id, content) => {
+      await arrived
+      return sheet.port.write(id, content)
+    },
+  }
+  sheet.edit('{verse} Em G')
+  const first = saveOnline(slow, sheet.store, sheet.id)
+  sheet.edit('{verse} Am G')
+  const second = saveOnline(
+    { ...sheet.port, read: () => Promise.resolve(OFFLINE) },
+    sheet.store,
+    sheet.id,
+  )
+  arrive()
+  await Promise.all([first, second])
+  expect(sheet.lines()).toEqual(['{verse} Am G'])
+  await sendUnsent(sheet.port, sheet.store, sheet.id)
+  expect(sheet.online().body).toBe('C 4/4; verse: Am | G')
+})

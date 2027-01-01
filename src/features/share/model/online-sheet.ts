@@ -182,10 +182,14 @@ async function send(
       : mine
   const written = await port.write(link.id, contentOf(song, merged))
   if (!written.ok) return written
-  const track = trackOfText(merged)
-  const draft = songOf(store, id)?.draft ?? null
-  if (track) withSongTrack(store, id, () => track, draft)
+  const latest = songOf(store, id)
   const now = linkOf(store, id)
+  if (now && latest && textOf(latest.track) !== mine) {
+    withLink(store, id, { ...now, revision: written.value, agreed: merged, unsent: true })
+    return written
+  }
+  const track = trackOfText(merged)
+  if (track) withSongTrack(store, id, () => track, latest?.draft ?? null)
   if (now) {
     const { agreed: _sent, ...kept } = now
     withLink(store, id, { ...kept, revision: written.value, unsent: false })
