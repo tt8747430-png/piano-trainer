@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMidiCommands } from '@/features/playback'
+import { usePlayingAlong } from '@/features/progress'
 import { styleBook, styleVariations, usePatterns, type Style } from '@/entities/pattern'
 import { progressionMode, progressionParam } from '@/entities/progression-library'
 import { selectChordPlayer, useSettings } from '@/entities/settings'
@@ -127,6 +128,7 @@ export function ChordPlayer({
   const hasChords = shown.sections.some((section) => section.bars.length > 0)
   const toggle = () => band.toggle(picked && chordAt(shown, picked) ? picked : undefined)
   useMidiCommands({ play: toggle })
+  usePlayingAlong(playing)
   const toStart = () => {
     edits.pick(FIRST_CHORD)
     if (playing) band.playFrom(FIRST_CHORD)

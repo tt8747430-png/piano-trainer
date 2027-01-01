@@ -16,6 +16,7 @@ export { resetProgress } from './reset-progress'
 export { resetSteps, restoreSteps } from './reset-steps'
 export { ResetStepsRow } from './ui/ResetStepsRow'
 export { useRecordFirst } from './use-record-first'
+export { usePlayingAlong } from './use-playing-along'
 export { useAnswerRecord } from './use-answer-record'
 export {
   isBegun,

@@ -3,6 +3,7 @@ import { TempoPicker } from '@piano/ui/music'
 import { Hand } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { BeatSquares, useMetronome, useMidiCommands } from '@/features/playback'
+import { usePlayingAlong } from '@/features/progress'
 import { keyHint, useShortcuts, useShortcutsPlatform, type Combo } from '@piano/ui/lib'
 import { BPM_RANGE } from '@/shared/lib/schedule'
 import { MetronomeSettings } from './MetronomeSettings'
@@ -49,6 +50,7 @@ export function MetronomePage() {
     },
   ])
   useMidiCommands({ play: metronome.toggle })
+  usePlayingAlong(metronome.playing)
   return (
     <div className="flex min-h-screen-free flex-col">
       <ScreenHeader title={name} back />
