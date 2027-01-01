@@ -12,7 +12,6 @@ import {
   PHONE_ACTION,
   ScoreEditorContext,
   useCommentShortcuts,
-  usePalettePanel,
   useEditorActions,
   useScoreEditorContext,
   type EditorTarget,
@@ -44,7 +43,15 @@ import {
   OpenField,
 } from '@/widgets/score-view'
 import { AREA_HOOK, ButtonPlaceContext, Sheet, Toolbar } from '@piano/ui'
-import { cn, LANDSCAPE_PHONE, LAPTOP, LARGE_TEXT, LOW_WINDOW, useMediaQuery } from '@piano/ui/lib'
+import {
+  cn,
+  LANDSCAPE_PHONE,
+  LAPTOP,
+  LARGE_TEXT,
+  LOW_WINDOW,
+  PAST_PHONE,
+  useMediaQuery,
+} from '@piano/ui/lib'
 import { CanvasHand, CanvasZoomHost, FollowPlayheadContext, type CanvasZoom } from '@piano/ui/music'
 import type { EditorDraft } from '../model/editor-draft'
 import { useCommandShortcuts } from '../model/use-command-shortcuts'
@@ -138,7 +145,7 @@ const EditorScreen = memo(function EditorScreen({
   const [zoom, setZoom] = useState<CanvasZoom | null>(null)
   const [hand, setHand] = useState(false)
   useCommandShortcuts(run, { zoom, hand: () => setHand((on) => !on) })
-  const panel = usePalettePanel()
+  const panel = useMediaQuery(PAST_PHONE)
   const idle = takes.stage === 'idle'
   const settings = useSettingsStoreApi()
   const folded = useSettings(selectPaletteFolded)

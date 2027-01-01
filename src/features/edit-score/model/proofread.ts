@@ -2,7 +2,7 @@ import { barsOf, isHandLayer, layerStaff, meterAt, type Draft } from '@/entities
 import { barTicks, chordsOutOfReach } from '@piano/music'
 import { reachOf, staffPlace } from '@piano/music/notation'
 import { draftPickup } from './bars'
-import { instrumentNamed, noteRanges } from './instrument-ranges'
+import { knownInstrument, noteRanges } from './instrument-ranges'
 import { perDraft } from './per-draft'
 import { staffNotes, type ProofIssue } from './proof-issue'
 import { repeatIssues } from './proof-repeats'
@@ -58,7 +58,7 @@ function rangeIssues(draft: Draft): ProofIssue[] {
 function reachIssues(draft: Draft): ProofIssue[] {
   return staffNotes(draft).flatMap(([layer, notes]) => {
     const hand = isHandLayer(layer)
-    if (!hand && instrumentNamed(draft.staves[staffPlace(layer)]?.name)) return []
+    if (!hand && knownInstrument(draft.staves[staffPlace(layer)]?.name)) return []
     const parts = hand
       ? [notes]
       : ([1, 2, 3, 4] as const).map((voice) => notes.filter((note) => (note.voice ?? 1) === voice))

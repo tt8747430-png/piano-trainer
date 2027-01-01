@@ -42,9 +42,14 @@ export function useSongHistory(pieceId: string, title: string): SongHistory | nu
         title={title}
         moments={moments}
         onRestore={(moment) => {
-          const undo = restoreMoment({ songs, pieces, history }, pieceId, moment, Date.now())
+          const restored = restoreMoment({ songs, pieces, history }, pieceId, moment, Date.now())
           setShown(false)
-          sayUndo(t('history.said', { when: said(moment.at, true) }), undo)
+          if (!restored) return
+          sayUndo(
+            t('history.said', { when: said(moment.at, true) }),
+            restored.undo,
+            restored.changes,
+          )
         }}
       />
     ),

@@ -47,7 +47,7 @@ function sameProgress(a: RecorderProgress | null, b: RecorderProgress): boolean 
 }
 
 export function startRecorder(
-  audio: AudioOutput,
+  audio: Pick<AudioOutput, 'now' | 'audioTimeAt' | 'play' | 'stop'>,
   midi: MidiPort,
   plan: RecorderPlan,
   on: RecorderEvents,
@@ -109,7 +109,7 @@ export function startRecorder(
       kind: 'pedal',
       pedal: event.pedal,
       down: event.down,
-      at: played(event.time),
+      at: lessLatency(played(event.time), event.device, latency),
     })
   })
 

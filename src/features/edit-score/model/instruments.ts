@@ -14,12 +14,11 @@ import {
 } from '@/entities/piece'
 import type { Clef } from '@piano/music'
 import { isSingleStaff, singleStaff, staffPlace, type SingleStaff } from '@piano/music/notation'
-import { instrumentNamed as knownInstrument } from './instrument-ranges'
+import { knownInstrument } from './instrument-ranges'
 import { playersNumbered } from './player-numbers'
-import { addStaff, removeStaff, setInstrumentOf, type StaffInstrument } from './staves'
+import { addStaff, MOST_STAVES, removeStaff, setInstrumentOf, type StaffInstrument } from './staves'
 
 export const DIVISIONS_MOST = 4
-const STAVES_MOST = 8
 
 export interface NewInstrument {
   readonly name?: StaffName
@@ -96,7 +95,7 @@ export function addInstrument(draft: Draft, id: PlayerId, added: NewInstrument):
   const player = playersOf(draft).find((each) => each.id === id)
   const size = added.lower === undefined ? 1 : 2
   if (!player || player.instruments.length >= INSTRUMENTS_MAX) return draft
-  if (draft.staves.length + size > STAVES_MOST) return draft
+  if (draft.staves.length + size > MOST_STAVES) return draft
   const after = lastPlace(player)
   const { pianoAt = draft.staves.length } = draft
   const place = after === undefined ? pianoAt : after + 1
@@ -211,7 +210,7 @@ export function divide(
   if (!owned || parts < 2 || parts > DIVISIONS_MOST) return draft
   const have = owned.instrument.divisi?.staves ?? []
   const missing = parts - 1 - have.length
-  if (draft.staves.length + Math.max(0, missing) > STAVES_MOST) return draft
+  if (draft.staves.length + Math.max(0, missing) > MOST_STAVES) return draft
   const home = draft.staves[staffPlace(staff)]
   let next = withPlayers(draft)
   const added: SingleStaff[] = []
@@ -243,10 +242,12 @@ export function unison(draft: Draft, staff: SingleStaff, from: number): Draft {
   const owned = ownerOf(draft, staff)
   const divisi = owned?.instrument.divisi
   if (!owned || !divisi) return draft
-  return withDivisi(
-    withPlayers(draft),
-    owned,
-    withChange(divisi.changes, from + 1, 1, { bars: barsOf(draft).length }),
-    divisi.staves,
-  )
+  const changes = withChange(divisi.changes, from + 1, 1, { bars: barsOf(draft).length })
+  const next = withDivisi(withPlayers(draft), owned, changes, divisi.staves)
+  if (changes.length > 0) return next
+  return divisi.staves
+    .map(staffPlace)
+    .filter((place) => draft.staves[place]?.notes.length === 0)
+    .sort((a, b) => b - a)
+    .reduce(removeStaff, next)
 }

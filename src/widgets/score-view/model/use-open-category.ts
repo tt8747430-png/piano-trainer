@@ -3,19 +3,15 @@ import { useFoldKeys } from '@/features/playback'
 import { barsOf, staffLayer } from '@/entities/piece'
 import { setPaletteCategory, setPaletteFolded } from '@/features/preferences'
 import type { PrintedSign } from './printed'
-import {
-  useEditorActions,
-  useEditorStore,
-  useScoreEditorContext,
-  usePalettePanel,
-} from '@/features/edit-score'
+import { useEditorActions, useEditorStore, useScoreEditorContext } from '@/features/edit-score'
+import { PAST_PHONE, useMediaQuery } from '@piano/ui/lib'
 
 export function useOpenCategory(): (sign: PrintedSign) => void {
   const store = useEditorStore()
   const actions = useEditorActions()
   const { view } = useScoreEditorContext()
   const settings = useSettingsStoreApi()
-  const panel = usePalettePanel()
+  const panel = useMediaQuery(PAST_PHONE)
   const keys = useFoldKeys()
   return (sign) => {
     const state = store.getState()

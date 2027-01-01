@@ -1,7 +1,7 @@
 import { playersOf, ownStavesOf, type Draft, type Player, type StaffName } from '@/entities/piece'
 import { isSingleStaff, staffPlace } from '@piano/music/notation'
 import { instrumentInfo, type InstrumentId } from '../make-song'
-import { instrumentNamed, unnumbered } from './instrument-ranges'
+import { knownInstrument, unnumbered } from './instrument-ranges'
 
 const numberedName = (name: StaffName, number: number | undefined): StaffName => {
   const said = (text: string) =>
@@ -22,7 +22,7 @@ export function playersNumbered(draft: Draft, instrument: InstrumentId | undefin
   const players = playersOf(draft)
   const alike = players.flatMap((player) => {
     const name = givenName(draft, player)
-    return name !== undefined && instrumentNamed(name) === instrument
+    return name !== undefined && knownInstrument(name) === instrument
       ? [{ id: player.id, places: singlePlaces(player), name }]
       : []
   })
@@ -34,7 +34,7 @@ export function playersNumbered(draft: Draft, instrument: InstrumentId | undefin
   )
   const staves = draft.staves.map((staff, place) => {
     const given = [...names.values()].find(({ places }) => places.includes(place))
-    return given && instrumentNamed(staff.name) === instrument
+    return given && knownInstrument(staff.name) === instrument
       ? { ...staff, name: given.name }
       : staff
   })

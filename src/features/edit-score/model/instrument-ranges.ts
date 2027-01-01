@@ -7,6 +7,7 @@ import {
   type InstrumentId,
 } from '../make-song'
 import { type EditorAction } from './state'
+import { MOST_STAVES } from './staves'
 import {
   PIANO_RANGE,
   singleStaff,
@@ -15,13 +16,11 @@ import {
   type StaffId,
 } from '@piano/music/notation'
 
-const MOST_STAVES = 8
-
 export type ScoreInstrument = InstrumentId | 'staff'
 
 export const unnumbered = (name: string): string => name.replace(/\s\d+$/, '')
 
-export function instrumentNamed(name: StaffName | undefined): InstrumentId | undefined {
+export function knownInstrument(name: StaffName | undefined): InstrumentId | undefined {
   if (name === undefined) return undefined
   const said = unnumbered(typeof name === 'string' ? name : name.en)
   return INSTRUMENT_IDS.find((id) => {
@@ -37,7 +36,7 @@ interface InstrumentCount {
 }
 
 const instrumentOf = (name: StaffName | undefined): InstrumentId | 'staff' =>
-  instrumentNamed(name) ?? 'staff'
+  knownInstrument(name) ?? 'staff'
 
 export function instrumentCount(draft: Draft, instrument: ScoreInstrument): InstrumentCount {
   const { staves, leadSheet } = draft
@@ -87,7 +86,7 @@ export function noteRanges(draft: Pick<Draft, 'staves' | 'leadSheet'>): NoteRang
     ? {}
     : { treble: PIANO_RANGE, bass: PIANO_RANGE }
   draft.staves.forEach((staff, place) => {
-    const kind = instrumentNamed(staff.name)
+    const kind = knownInstrument(staff.name)
     if (kind) ranges[singleStaff(place)] = instrumentInfo(kind).range
   })
   return ranges

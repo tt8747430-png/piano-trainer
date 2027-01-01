@@ -8,6 +8,7 @@ import {
   removeInstrument,
   unison,
 } from './instruments'
+import { notesOf, withNotes } from './notes'
 
 const strings: PieceMusic = {
   key: 'C',
@@ -84,6 +85,20 @@ describe('divisi in the editor, as Dorico’s divisi change', () => {
       { bar: 2, parts: 2 },
       { bar: 3, parts: 3 },
       { bar: 4, parts: 1 },
+    ])
+  })
+
+  it('takes the empty division staff away with the last division, and keeps one that has music', () => {
+    const divided = divide(readDraft(strings), 'staff0', { from: 1, to: 2 }, 2)
+    expect(unison(divided, 'staff0', 1).staves.map((staff) => staff.name)).toEqual([
+      'Violins',
+      'Cello',
+    ])
+    const played = withNotes(divided, 'staff1', notesOf(divided, 'staff2'))
+    expect(unison(played, 'staff0', 1).staves.map((staff) => staff.name)).toEqual([
+      'Violins',
+      '2.',
+      'Cello',
     ])
   })
 

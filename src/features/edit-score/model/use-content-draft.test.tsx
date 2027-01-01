@@ -26,11 +26,11 @@ it.each([
   expect(result.current.missing).toBe(missing)
 })
 
-async function draftThatFailsOnce() {
+async function draftThatFailsOnce(answers: Partial<ContentEditingPort> = {}) {
   const sent = vi.fn<ContentEditingPort['saveDraft']>(EMPTY_CONTENT_EDITING.saveDraft)
   sent.mockResolvedValueOnce({ ok: false, reason: 'offline' })
   const publish = vi.fn<ContentEditingPort['publish']>(EMPTY_CONTENT_EDITING.publish)
-  const editing = { ...EMPTY_CONTENT_EDITING, saveDraft: sent, publish }
+  const editing = { ...EMPTY_CONTENT_EDITING, saveDraft: sent, publish, ...answers }
   const progression = catalogProgressionItems()[0]
   if (!progression) throw new Error('no progressions')
   const open = () =>
@@ -52,6 +52,16 @@ it('saves a change made offline as soon as the connection is back', async () => 
   window.dispatchEvent(new Event('online'))
   await expect.poll(() => result.current.saved).toBe('saved')
   expect(sent).toHaveBeenCalledTimes(2)
+})
+
+it('still saves what was typed when it could not be discarded offline', async () => {
+  const { result, act, sent, changed } = await draftThatFailsOnce({
+    discardDraft: () => Promise.resolve({ ok: false, reason: 'offline' }),
+  })
+  await act(async () => void (await result.current.discard()))
+  window.dispatchEvent(new Event('online'))
+  await expect.poll(() => result.current.saved).toBe('saved')
+  expect(sent.mock.lastCall?.[2].body).toEqual(changed)
 })
 
 it('sends a change that was not saved before it publishes', async () => {

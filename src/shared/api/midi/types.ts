@@ -39,10 +39,14 @@ export interface NoteEvent extends KeyMessage {
   readonly device: string
 }
 
-export interface PedalEvent {
+interface PedalMessage {
   readonly pedal: PedalKind
   readonly down: boolean
   readonly time: number
+}
+
+export interface PedalEvent extends PedalMessage {
+  readonly device: string
 }
 
 export interface ControlEvent {
@@ -53,7 +57,7 @@ export interface ControlEvent {
 
 export type MidiMessage =
   | ({ readonly kind: 'note' } & KeyMessage)
-  | ({ readonly kind: 'pedal' } & PedalEvent)
+  | ({ readonly kind: 'pedal' } & PedalMessage)
   | ({ readonly kind: 'control' } & ControlEvent)
   | { readonly kind: 'all-off'; readonly time: number }
 

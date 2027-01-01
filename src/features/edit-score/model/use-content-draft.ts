@@ -206,10 +206,15 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
   const discard = useCallback(
     (): Promise<NetResult<void>> =>
       inTurn(async () => {
-        if (pending.current) window.clearTimeout(pending.current.timer)
+        const waiting = pending.current
+        window.clearTimeout(waiting?.timer)
         pending.current = null
         const result = await editing.discardDraft(kind, id)
         if (result.ok) setDrafted(false)
+        else if (waiting) {
+          pending.current ??= { value: waiting.value }
+          setSaved(savedAfter(result))
+        }
         return result
       }),
     [inTurn, editing, kind, id],

@@ -15,6 +15,8 @@ import type { Clef } from '@piano/music'
 import { isSingleStaff, singleStaff, staffPlace, type StaffId } from '@piano/music/notation'
 import { verseCount } from './lyrics'
 
+export const MOST_STAVES = 8
+
 function withStaff(draft: Draft, place: number, change: (staff: DraftStaff) => DraftStaff): Draft {
   const staff = draft.staves[place]
   const changed = staff && change(staff)

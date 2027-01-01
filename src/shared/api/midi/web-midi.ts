@@ -78,7 +78,8 @@ export function createWebMidi(
     for (const key of [...holding.keys.keys()]) lift(holding, key, time)
   }
   const releasePedals = (holding: Holding, time: number) => {
-    for (const pedal of holding.pedals) pedals.emit({ pedal, down: false, time })
+    for (const pedal of holding.pedals)
+      pedals.emit({ pedal, device: holding.device, down: false, time })
     holding.pedals.clear()
   }
 
@@ -108,7 +109,7 @@ export function createWebMidi(
         if (pedal.down === holding.pedals.has(pedal.pedal)) return
         if (pedal.down) holding.pedals.add(pedal.pedal)
         else holding.pedals.delete(pedal.pedal)
-        pedals.emit(pedal)
+        pedals.emit({ ...pedal, device: holding.device })
         controls.emit({
           controller: event.data?.[1] ?? 0,
           value: pedal.down ? 127 : 0,

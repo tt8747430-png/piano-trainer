@@ -35,7 +35,7 @@ import {
   useEditorState,
   useEditorActions,
   instrumentCount,
-  instrumentNamed,
+  knownInstrument,
   type ScoreInstrument,
   unnumbered,
   useRemoveStaff,
@@ -111,7 +111,7 @@ export function PlayersPanel() {
     if (only !== undefined && more === undefined && isSingleStaff(only)) {
       const place = staffPlace(only)
       const head = draft.staves[place]
-      const kind = instrumentNamed(head?.name) ?? 'staff'
+      const kind = knownInstrument(head?.name) ?? 'staff'
       const choices = [
         ...families.flatMap(({ name, instruments }) =>
           instruments.map((instrument) => ({ instrument, heading: name })),

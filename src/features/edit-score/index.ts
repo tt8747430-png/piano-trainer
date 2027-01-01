@@ -249,7 +249,6 @@ export {
   type WriteChoice,
   type WrittenBars,
 } from './model/editor-takes'
-export { usePalettePanel } from './model/use-palette-panel'
 export { useWrittenPitch } from './model/use-written-pitch'
 export { printsWritten, writtenPitchAt, writtenShift } from './model/written-pitch'
 export { printedBarStart, caretSaid, barBeatOf, chosenRange } from './model/caret-said'
@@ -283,7 +282,7 @@ export { proofId, proofread } from './model/proofread'
 export {
   noteRanges,
   instrumentCount,
-  instrumentNamed,
+  knownInstrument,
   type ScoreInstrument,
   unnumbered,
 } from './model/instrument-ranges'
