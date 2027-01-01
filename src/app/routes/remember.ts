@@ -1,6 +1,6 @@
 import { defaultStringifySearch, redirect } from '@tanstack/react-router'
 import { sameView, selectView, type RememberedView, type ViewsStore } from '@/entities/views'
-import { START_PLAYING } from '@/shared/lib'
+import { OPEN_THIS_MUSIC, START_PLAYING } from '@/shared/lib'
 import type { Raw } from './read-search'
 
 const SET_BEFORE_THE_START = ['mode', 'hands', 'speedTraining']
@@ -10,24 +10,37 @@ const BOUND_TO: Readonly<Record<string, readonly string[]>> = {
   click: ['mode'],
   keys: ['mode'],
   through: [...SET_BEFORE_THE_START, 'flow'],
+  bar: ['flow'],
+  loop: ['flow'],
+  version: ['ver', 'harmony'],
+  harmony: ['ver', 'version'],
 }
+
+const VERSION = ['ver', 'version', 'harmony']
+const PLAYED_IN_A_VERSION = ['pattern', 'rh', 'lh', 'inversion', 'nearest', 'chordSize']
 
 interface OpenedBy {
   readonly plain?: true
   readonly starts?: true
+  readonly thisMusic?: true
 }
 
 function viewToOpen(
   url: Raw,
   remembered: RememberedView | undefined,
   kept: readonly string[],
-  { plain, starts }: OpenedBy,
+  { plain, starts, thisMusic }: OpenedBy,
 ): Raw {
   if (!remembered) return url
   if (plain && Object.keys(url).length === 0) return remembered
   const bound = new Set([
     ...Object.keys(url).flatMap((param) => BOUND_TO[param] ?? []),
     ...(starts ? SET_BEFORE_THE_START : []),
+    ...(thisMusic ? ['flow'] : []),
+    ...(thisMusic && url.ver === undefined ? VERSION : []),
+    ...((thisMusic || url.ver !== undefined) && url.ver !== remembered.ver
+      ? [...VERSION, ...PLAYED_IN_A_VERSION]
+      : []),
   ])
   const filled = kept.flatMap((param) => {
     if (bound.has(param)) return []
@@ -66,7 +79,10 @@ export function restoreView<S extends object>(
     throw redirect({
       href: `${location.pathname}${defaultStringifySearch(opened)}`,
       replace: true,
-      ...(location.state.starts && { state: START_PLAYING }),
+      state: {
+        ...(location.state.starts && START_PLAYING),
+        ...(location.state.thisMusic && OPEN_THIS_MUSIC),
+      },
     })
   }
 }

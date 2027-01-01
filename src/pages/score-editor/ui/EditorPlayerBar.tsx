@@ -24,6 +24,7 @@ import {
 } from '@/features/edit-score'
 import { selectTakesOf, useTakes } from '@/entities/take'
 import { useKeysPanel } from '../model/use-keys-panel'
+import { OPEN_THIS_MUSIC } from '@/shared/lib'
 import { useShownLearner } from '@/shared/lib/account'
 import { transposedKey, type Key } from '@piano/music'
 import { ActionSearch, ViewIcon, type SearchedItem } from '@piano/ui'
@@ -117,6 +118,7 @@ export function EditorPlayerBar({
         ...(movement === FIRST_FLOW ? {} : { flow: movement }),
         ...(meta.ver ? { ver: meta.ver } : {}),
       },
+      state: OPEN_THIS_MUSIC,
       replace: true,
     })
   const playback = useBarPlayback()

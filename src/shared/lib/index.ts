@@ -20,6 +20,7 @@ export {
 } from './chord-params'
 export { IN_PLACE } from './in-place'
 export { OPEN_PLAINLY } from './open-plainly'
+export { OPEN_THIS_MUSIC } from './open-this-music'
 export { RECORDINGS_ONLY } from './recordings-only'
 export { START_PLAYING } from './start-playing'
 export { titled } from './titled-link'
