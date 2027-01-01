@@ -177,7 +177,7 @@ const editRoute = createRoute({
 const takeRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/edit/$pieceId/takes/$takeId',
-  staticData: { pending: 'player' },
+  staticData: { pending: 'column' },
   notFoundComponent: TakeNotFound,
   beforeLoad: async ({ params, context }) => {
     const { editableIn, takeIn } = await playerScreens()

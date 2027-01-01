@@ -42,6 +42,11 @@ describe('searching the settings', () => {
     expect(found('тёмный режим', ru)).toEqual([['/settings/appearance', 'settings:theme.label']])
   })
 
+  it('points at the row of every setting on General and Appearance', () => {
+    const entries = [...SETTINGS_ON['/settings/general'], ...SETTINGS_ON['/settings/appearance']]
+    expect(entries.filter(({ row }) => row === undefined)).toEqual([])
+  })
+
   it('lists the switch that turns a MIDI keyboard on', () => {
     expect(SETTINGS_ON['/settings/connect-piano'].map(({ label }) => label)).toContain(
       'common:midi.listen',

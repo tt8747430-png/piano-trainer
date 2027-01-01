@@ -52,6 +52,7 @@ export const SETTINGS_ON: Readonly<
   '/settings/appearance': [
     {
       label: 'settings:theme.label',
+      row: 'theme',
       also: [
         'settings:theme.system',
         'settings:theme.light',

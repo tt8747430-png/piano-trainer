@@ -64,32 +64,32 @@ const notificationsRoute = createRoute({
 const signInRoute = createRoute({
   getParentRoute: () => fullScreenRoute,
   path: '/account/sign-in',
-  staticData: { edgeToEdge: true },
+  staticData: { pending: 'form', edgeToEdge: true },
   component: lazyRouteComponent(settingsScreens, 'SignInPage'),
 })
 const signUpRoute = createRoute({
   getParentRoute: () => fullScreenRoute,
   path: '/account/create',
-  staticData: { edgeToEdge: true },
+  staticData: { pending: 'form', edgeToEdge: true },
   component: lazyRouteComponent(settingsScreens, 'SignUpPage'),
 })
 const forgotPasswordRoute = createRoute({
   getParentRoute: () => fullScreenRoute,
   path: '/account/forgot',
-  staticData: { edgeToEdge: true },
+  staticData: { pending: 'form', edgeToEdge: true },
   component: lazyRouteComponent(settingsScreens, 'ForgotPasswordPage'),
 })
 const newPasswordRoute = createRoute({
   getParentRoute: () => fullScreenRoute,
   path: '/account/new-password',
-  staticData: { edgeToEdge: true },
+  staticData: { pending: 'form', edgeToEdge: true },
   component: lazyRouteComponent(settingsScreens, 'NewPasswordPage'),
 })
 const authCallbackRoute = createRoute({
   getParentRoute: () => fullScreenRoute,
   path: '/auth/callback',
   ...callbackSearch,
-  staticData: { edgeToEdge: true },
+  staticData: { pending: 'form', edgeToEdge: true },
   component: lazyRouteComponent(settingsScreens, 'AuthCallbackPage'),
 })
 

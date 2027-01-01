@@ -52,6 +52,7 @@ export type PendingShape =
   | 'level'
   | 'tempo'
   | 'text'
+  | 'form'
   | 'lesson'
   | 'lesson-editor'
   | 'score'
@@ -97,6 +98,7 @@ export function RoutePending() {
   })
   const inner = shape === 'explore' ? !laptop : !opening
   if (shape === 'player' || shape === 'chart') return <PlayerShape sheet={shape === 'player'} />
+  if (shape === 'form') return <FormShape />
   if (shape === 'docs' || shape === 'docs-page') return <DocsShape page={shape === 'docs-page'} />
   return (
     <div
@@ -170,6 +172,34 @@ function TextShape({ column = false }: { column?: boolean }) {
         <Skeleton key={line} className={`h-4 ${width}`} />
       ))}
       <Skeleton shape="card" className="mt-2 h-40 w-full" />
+    </div>
+  )
+}
+
+function FormShape() {
+  const { t } = useTranslation('common')
+  return (
+    <div
+      data-slot="route-pending"
+      role="status"
+      aria-label={t('loading')}
+      className="grid h-full lg:grid-cols-2"
+    >
+      <div className="bg-inverse max-lg:hidden" />
+      <div className="px-gutter">
+        <div className="shown-late mx-auto flex min-h-full w-full max-w-100 flex-col justify-center gap-6 pt-20 pb-12 lg:py-12">
+          <Skeleton shape="control" className="h-10 w-3/5" />
+          {[0, 1].map((field) => (
+            <div key={field} className="flex flex-col gap-2">
+              <span className="flex h-5 items-center">
+                <Skeleton className="h-3 w-24" />
+              </span>
+              <Skeleton shape="control" className="h-11 w-full" />
+            </div>
+          ))}
+          <Skeleton shape="control" className="h-12 w-full" />
+        </div>
+      </div>
     </div>
   )
 }
