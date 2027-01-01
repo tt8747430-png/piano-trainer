@@ -8,6 +8,7 @@ import {
   writeHand,
   writeStaff,
   type PieceMusic,
+  type PieceStaff,
 } from '@/entities/piece'
 import {
   beatsPerBar,
@@ -20,13 +21,15 @@ import {
   type SpelledNote,
   type Tick,
 } from '@piano/music'
-import type { ChartBar } from '@piano/music/arrangement'
+import type { ChartBar, PlacedNote } from '@piano/music/arrangement'
 import { NOTE_LINE_METERS, noteLine, type NoteLineMeter } from '@/shared/lib/schedule'
 import { isOneOf } from '@piano/ui/lib'
 
 export type NotesBlock = Extract<LessonBlock, { kind: 'notes' }>
 
 const isLineMeter = isOneOf(NOTE_LINE_METERS)
+
+const EXAMPLE_TEMPO = 72
 
 interface LineNote {
   readonly midi: Midi
@@ -62,7 +65,7 @@ export function exampleMusic(block: NotesBlock): PieceMusic {
   return {
     key: keyText(key),
     meter,
-    tempo: 72,
+    tempo: EXAMPLE_TEMPO,
     pattern: defaultPattern('song'),
     lines: [[sectionToken({ kind: 'verse' }), ...bars.map(() => bar)].join(' ')],
     ...(lower === null
@@ -85,8 +88,16 @@ export function exampleMusic(block: NotesBlock): PieceMusic {
   }
 }
 
-export type ExampleRefusal =
-  'marks' | 'chordSymbols' | 'chords' | 'staves' | 'rhythm' | 'timeSignature' | 'empty'
+type LeftOut = 'marks' | 'chordSymbols' | 'clef' | 'notesOnly'
+type Unwritable = 'chords' | 'staves' | 'rhythm' | 'timeSignature' | 'empty'
+export type ExampleRefusal = LeftOut | Unwritable
+
+interface KeptExample {
+  readonly block: NotesBlock | null
+  readonly refused: ExampleRefusal | null
+}
+
+const nothingKept = (refused: Unwritable): KeptExample => ({ block: null, refused })
 
 const PLAIN_BAR: ReadonlySet<string> = new Set<keyof ChartBar>([
   'chords',
@@ -94,6 +105,28 @@ const PLAIN_BAR: ReadonlySet<string> = new Set<keyof ChartBar>([
   'beatsBeforeChords',
   'hands',
 ])
+
+const PLAIN_NOTE: ReadonlySet<string> = new Set<keyof PlacedNote>([
+  'midi',
+  'spelled',
+  'startTick',
+  'durationTicks',
+])
+
+const PLAIN_MUSIC: ReadonlySet<string> = new Set<keyof PieceMusic>([
+  'key',
+  'meter',
+  'pattern',
+  'lines',
+  'staves',
+  'leadSheet',
+  'hands',
+])
+
+const PLAIN_STAFF: ReadonlySet<string> = new Set<keyof PieceStaff>(['clef', 'notes', 'spans'])
+
+const carriesMore = (each: object, plain: ReadonlySet<string>): boolean =>
+  Object.entries(each).some(([key, value]) => value !== undefined && !plain.has(key))
 
 const VALUES: readonly (readonly [number, string])[] = [
   [4, '1'],
@@ -124,93 +157,92 @@ const token = (name: string, value: string) =>
   value === '4' && name !== 'r' ? name : `${name}/${value}`
 
 function lineText(
-  notes: readonly (LineNote & { readonly marked: boolean })[],
+  notes: readonly LineNote[],
   meter: NoteLineMeter,
-): string | ExampleRefusal {
+): { readonly text: string } | { readonly refused: Unwritable } {
   const perQuarter = beatIsDotted(meter) ? (TICKS_PER_BEAT * 2) / 3 : TICKS_PER_BEAT
   const sorted = [...notes].sort((a, b) => a.startTick - b.startTick)
   const tokens: string[] = []
   let running: Tick = 0
   for (const each of sorted) {
-    if (each.marked) return 'marks'
-    if (each.startTick < running) return 'chords'
+    if (each.startTick < running) return { refused: 'chords' }
     if (each.startTick > running) {
       const rests = valuesOf(each.startTick - running, perQuarter)
-      if (!rests) return 'rhythm'
+      if (!rests) return { refused: 'rhythm' }
       tokens.push(...rests.map((value) => token('r', value)))
     }
     const parts = valuesOf(each.durationTicks, perQuarter)
-    if (!parts) return 'rhythm'
+    if (!parts) return { refused: 'rhythm' }
     const name = writtenName(each.midi, each.spelled)
     tokens.push(
       ...parts.map((value, at) => `${token(name, value)}${at < parts.length - 1 ? '~' : ''}`),
     )
     running = each.startTick + each.durationTicks
   }
-  return tokens.join(' ')
+  return { text: tokens.join(' ') }
 }
 
-export function exampleBlock(
+function leftOut(
   music: PieceMusic,
-  block: NotesBlock,
-): { ok: true; block: NotesBlock } | { ok: false; why: ExampleRefusal } {
-  const { chart, staves } = readMusic(music)
-  if (!isLineMeter(chart.meter)) return { ok: false, why: 'timeSignature' }
-  const bars = chart.sections.flatMap((section) => section.systems.flat())
-  if (bars.some((bar) => bar.keyChange || bar.meterChange))
-    return { ok: false, why: 'timeSignature' }
-  if (bars.some((bar) => bar.chords.length > 0)) return { ok: false, why: 'chordSymbols' }
+  { chart, staves }: ReturnType<typeof readMusic>,
+  bars: readonly ChartBar[],
+  notes: readonly PlacedNote[],
+): LeftOut | null {
+  if (bars.some((bar) => bar.chords.length > 0)) return 'chordSymbols'
   const marksApart = [chart.pedal, chart.spans, ...staves.map((staff) => staff.spans)]
   if (
     marksApart.some((marks) => marks && marks.length > 0) ||
-    bars.some((bar) => Object.keys(bar).some((key) => !PLAIN_BAR.has(key)))
+    bars.some((bar) => carriesMore(bar, PLAIN_BAR)) ||
+    notes.some((note) => carriesMore(note, PLAIN_NOTE))
   )
-    return { ok: false, why: 'marks' }
-  const meter = chart.meter
-  const ticks = beatsToTicks(beatsPerBar(meter))
-  const marked = (each: { marks?: unknown; finger?: unknown; lyrics?: unknown }) =>
-    each.marks !== undefined || each.finger !== undefined || each.lyrics !== undefined
-  let upper: string | ExampleRefusal
-  let lower: string | ExampleRefusal | undefined
-  let clef = block.clef
-  if (staves.length > 1) return { ok: false, why: 'staves' }
+    return 'marks'
+  if (staves.some(({ clef }) => clef !== 'treble' && clef !== 'bass')) return 'clef'
+  const { tempo, ...rest } = music
+  return tempo !== EXAMPLE_TEMPO ||
+    carriesMore(rest, PLAIN_MUSIC) ||
+    (music.staves ?? []).some((staff) => carriesMore(staff, PLAIN_STAFF))
+    ? 'notesOnly'
+    : null
+}
+
+export function exampleBlock(music: PieceMusic, block: NotesBlock): KeptExample {
+  const read = readMusic(music)
+  const { chart, staves } = read
+  const { meter } = chart
+  const bars = chart.sections.flatMap((section) => section.systems.flat())
+  if (!isLineMeter(meter) || bars.some((bar) => bar.keyChange || bar.meterChange))
+    return nothingKept('timeSignature')
   const [staff] = staves
-  if (staff) {
-    upper = lineText(
-      staff.notes.map((each) => ({ ...each, marked: marked(each) })),
-      meter,
+  if (staves.length > 1 || (staff && music.leadSheet !== true)) return nothingKept('staves')
+  const ticks = beatsToTicks(beatsPerBar(meter))
+  const hand = (side: 'rh' | 'lh') =>
+    bars.flatMap((bar, at) =>
+      (bar.hands?.[side] ?? []).map((each) => ({
+        ...each,
+        startTick: each.startTick + at * ticks,
+      })),
     )
-    clef = staff.clef === 'bass' ? 'bass' : 'treble'
-  } else {
-    const hand = (side: 'rh' | 'lh') =>
-      bars.flatMap((bar, at) =>
-        (bar.hands?.[side] ?? []).map((each) => ({
-          ...each,
-          startTick: each.startTick + at * ticks,
-          marked: marked(each),
-        })),
-      )
-    upper = lineText(hand('rh'), meter)
-    lower = lineText(hand('lh'), meter)
-  }
-  for (const line of [upper, lower]) {
-    if (line === 'marks' || line === 'chords' || line === 'rhythm') return { ok: false, why: line }
-  }
-  const line = upper || lower
-  if (!line) return { ok: false, why: 'empty' }
-  if (lower !== undefined) clef = upper ? 'treble' : 'bass'
+  const upperNotes = staff ? staff.notes : hand('rh')
+  const lowerNotes = staff ? [] : hand('lh')
+  const upper = lineText(upperNotes, meter)
+  if ('refused' in upper) return nothingKept(upper.refused)
+  const lower = lineText(lowerNotes, meter)
+  if ('refused' in lower) return nothingKept(lower.refused)
+  const line = upper.text || lower.text
+  if (!line) return nothingKept('empty')
+  const bassClef = staff ? staff.clef === 'bass' : !upper.text
   const { bass: _bass, key: _key, meter: _meter, ...rest } = block
   const sameKey = keyText(chart.key) === keyText(C_MAJOR)
   return {
-    ok: true,
     block: {
       ...rest,
-      clef,
+      clef: bassClef ? 'bass' : 'treble',
       notes: line,
-      ...(upper && lower ? { bass: lower } : {}),
+      ...(upper.text && lower.text ? { bass: lower.text } : {}),
       ...(meter === '4/4' ? {} : { meter }),
       ...(sameKey ? {} : { key: chart.key }),
     },
+    refused: leftOut(music, read, bars, [...upperNotes, ...lowerNotes]),
   }
 }
 

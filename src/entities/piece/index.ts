@@ -13,6 +13,7 @@ export {
   isPiece,
   pieceKey,
   type ChartPiece,
+  type PieceStaff,
   type Entry,
   type Source,
   type FlowCast,

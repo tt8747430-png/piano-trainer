@@ -103,14 +103,12 @@ function ExampleScore({
       exampleMusic(block),
       (music) => {
         const current = notesBlocks(latest)[at] ?? block
-        const written = exampleBlock(music, current)
-        if (!written.ok) {
-          if (refused !== written.why) say(t(`example.refused.${written.why}`))
-          refused = written.why
-          return
-        }
-        refused = null
-        latest = withNotesBlock(latest, at, written.block)
+        const kept = exampleBlock(music, current)
+        if (kept.refused !== null && (kept.block === null || kept.refused !== refused))
+          say(t(`example.refused.${kept.refused}`))
+        refused = kept.refused
+        if (kept.block === null) return
+        latest = withNotesBlock(latest, at, kept.block)
         save(latest)
       },
       back,

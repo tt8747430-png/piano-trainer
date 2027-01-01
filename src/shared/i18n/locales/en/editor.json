@@ -2046,13 +2046,15 @@
   "example": {
     "missing": "This example is no longer in the lesson",
     "refused": {
-      "empty": "An example needs a note: this change is not kept.",
-      "chordSymbols": "An example has no chord symbols: this change is not kept.",
-      "marks": "An example has no marks: this change is not kept.",
-      "chords": "An example plays one note at a time: this change is not kept.",
-      "staves": "An example has one staff, or a tune over a bass: this change is not kept.",
-      "rhythm": "An example writes notes from whole notes to sixteenths: this change is not kept.",
-      "timeSignature": "An example is in 2/4, 3/4, 4/4, 6/8 or 12/8, one time and key: this change is not kept."
+      "empty": "An example needs a note: nothing is kept until it has one.",
+      "chordSymbols": "An example has no chord symbols: only the notes are kept.",
+      "marks": "An example has no marks: only the notes are kept.",
+      "clef": "An example has a treble or a bass clef: only the notes are kept.",
+      "notesOnly": "An example keeps only its notes, clef, key and time signature.",
+      "chords": "An example plays one note at a time: nothing is kept until this is undone.",
+      "staves": "An example has one staff, or a tune over a bass: nothing is kept until this is undone.",
+      "rhythm": "An example writes notes from whole notes to sixteenths: nothing is kept until this is undone.",
+      "timeSignature": "An example is in 2/4, 3/4, 4/4, 6/8 or 12/8, one time and key: nothing is kept until this is undone."
     }
   },
   "remove": {
