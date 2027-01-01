@@ -3,6 +3,7 @@ import { RunSummary } from '@piano/ui/music'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQualityName } from '@/shared/i18n'
+import { AgainFromKeys } from '@/features/playback'
 import { jamTally, weakestOf, type JamBar, type JamCount, type JamSetup } from '@/features/jam'
 import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { printedNote } from '@piano/music'
@@ -104,6 +105,7 @@ export function JamResults({
       actions={acts}
       foot={
         <>
+          <AgainFromKeys onAgain={onRetry} />
           <div className="my-4 w-full empty:hidden">
             <NextToday />
           </div>
