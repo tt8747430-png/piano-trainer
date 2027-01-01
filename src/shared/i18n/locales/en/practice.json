@@ -172,6 +172,7 @@
   },
   "intervals": {
     "settings": "Interval settings",
+    "playIt": "Play any two keys together on your keyboard to see their interval.",
     "from": "From",
     "fromNote": "From: {{note}}",
     "soundsLike": "Sounds like",

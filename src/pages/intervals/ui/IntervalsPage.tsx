@@ -1,5 +1,13 @@
 import { ListVideo, Settings } from 'lucide-react'
-import { Piano, PianoButton, intervalExample, writesInterval } from '@/features/playback'
+import {
+  Piano,
+  PianoButton,
+  intervalExample,
+  isMidiConnected,
+  useMidiChord,
+  useMidiConnection,
+  writesInterval,
+} from '@/features/playback'
 import { Button, PlayButton, ScreenHeader, Sheet, Toolbar } from '@piano/ui'
 import { useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -20,6 +28,7 @@ import {
   type RowInterval,
 } from '../model/interval-rows'
 import { intervalMusic } from '../model/interval-music'
+import { playedInterval } from '../model/played-interval'
 import { IntervalHero } from './IntervalHero'
 import { IntervalTiles } from './IntervalTiles'
 import { useIntervalName } from './use-interval-name'
@@ -75,6 +84,11 @@ export function IntervalsPage() {
     })
   const playShown = () => (running ? playAll() : play(chosen))
   usePlayKey(playShown)
+  const connected = isMidiConnected(useMidiConnection().connection)
+  useMidiChord((keys) => {
+    const played = running ? undefined : playedInterval(keys, root)
+    if (played) onChange({ root: noteParam(played.root), iv: played.name })
+  })
   const fromName = spell(root)
   return (
     <div className="flex flex-col gap-4">
@@ -103,6 +117,9 @@ export function IntervalsPage() {
             playing={running || playback.playing === chosen}
             onPlay={playShown}
           />
+          {connected ? (
+            <p className="text-sm text-muted-foreground">{t('intervals.playIt')}</p>
+          ) : null}
           <IntervalTiles
             names={written}
             chosen={shown}
