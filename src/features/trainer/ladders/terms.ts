@@ -27,6 +27,10 @@ export function termMeaning(names: readonly string[], text: string): string {
       own.some((name) => name.startsWith(word) || word.startsWith(name.slice(0, STEM))),
     )
   const [sentence = ''] = text.split(/(?<=[.!?])\s+(?=\p{Lu})/u)
-  const [first = '', ...rest] = sentence.split(/(?<=[,;:])\s/)
-  return [first, ...rest.filter((clause) => !namesIt(clause))].join(' ').replace(/[,;:.]+$/, '')
+  const clauses = sentence.split(/(?<=[,;:])\s/)
+  const named = clauses.findIndex((clause, at) => at > 0 && namesIt(clause))
+  return clauses
+    .slice(0, named < 0 ? undefined : named)
+    .join(' ')
+    .replace(/[,;:.]+$/, '')
 }

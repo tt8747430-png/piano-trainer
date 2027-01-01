@@ -19,6 +19,11 @@ it.each([
     'A curve joining two notes of the same pitch: play once and hold for both.',
     'A curve joining two notes of the same pitch: play once and hold for both',
   ],
+  [
+    'Repeat sign',
+    'Two dots beside a double bar line: play the passage between the signs again, or from the start if there is only one.',
+    'Two dots beside a double bar line',
+  ],
 ])('asks for %s without its own name in the question', (name, text, asked) => {
   expect(termMeaning([name], text)).toBe(asked)
 })
