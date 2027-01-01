@@ -1,4 +1,4 @@
-import { MusicPicker } from '@piano/ui/music'
+import { MusicPicker, useOctaveShift, usePitchName } from '@piano/ui/music'
 import { Ear, KeyboardMusic, Layers, ListChecks, type LucideIcon } from 'lucide-react'
 import { type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -90,6 +90,8 @@ export function TrainerSetup({
   const store = useSettingsStoreApi()
   const { autoNext } = useSettings(selectTrainer)
   const drill = drillOf(trainer, view)
+  const pitchName = usePitchName()
+  const octaveShift = useOctaveShift()
   const fields = new Set(level === CUSTOM ? trainer.custom : [])
   const write = (field: ListField, chosen: readonly string[]) => {
     const choices: readonly string[] = CUSTOM_CHOICES[field]
@@ -271,8 +273,11 @@ export function TrainerSetup({
                     look="quiet"
                     value={view[end] ?? whiteKeyText(NOTE_RANGE[end])}
                     groups={WHITE_KEYS.map(({ octave, keys }) => ({
-                      label: String(octave),
-                      options: keys.map(({ text }) => ({ value: text, label: text })),
+                      label: String(octave + octaveShift),
+                      options: keys.map(({ text, key }) => ({
+                        value: text,
+                        label: pitchName(key),
+                      })),
                     }))}
                     onChange={(value) => onChange({ [end]: value })}
                   />
