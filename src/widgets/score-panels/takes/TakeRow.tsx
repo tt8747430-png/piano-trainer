@@ -5,6 +5,7 @@ import type { Take } from '@/entities/take'
 import { ActionMenu, PlayButton, sayUndo, Row } from '@piano/ui'
 import { cn, SLIDE_ROW_HOOK } from '@piano/ui/lib'
 import { useScoreEditorContext } from '@/features/edit-score'
+import { useLongPress } from '@/shared/lib'
 import { useTakeDetail, useTakeTitle } from './use-take-title'
 
 export function TakeRow({
@@ -28,6 +29,7 @@ export function TakeRow({
   const { takes } = useScoreEditorContext()
   const title = useTakeTitle(take)
   const detail = useTakeDetail(take)
+  const hold = useLongPress({ onLongPress: () => onChoose(false) })
   if (chosen !== undefined)
     return (
       <li {...SLIDE_ROW_HOOK.on(take.id)}>
@@ -75,7 +77,11 @@ export function TakeRow({
     />
   )
   return (
-    <li className={cn('flex items-center ps-3', onPick && 'card', current && 'chosen-row')}>
+    <li
+      className={cn('flex items-center ps-3', onPick && 'card', current && 'chosen-row')}
+      {...SLIDE_ROW_HOOK.on(take.id)}
+      {...hold}
+    >
       <PlayButton label={t('recorder.play')} playing={playing} onPlay={onPlay} />
       <div className="min-w-0 flex-1">
         {onPick ? (

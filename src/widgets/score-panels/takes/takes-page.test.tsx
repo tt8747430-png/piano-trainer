@@ -86,3 +86,12 @@ it('ends selecting on the first Escape and leaves on the next', async () => {
   await userEvent.keyboard('{Escape}')
   expect(leave).toHaveBeenCalledOnce()
 })
+
+it('starts selecting with the recording that is held', async () => {
+  await shown({})
+  const row = page.getByRole('listitem').getByText('First try').element()
+  row.dispatchEvent(
+    new PointerEvent('pointerdown', { bubbles: true, isPrimary: true, pointerType: 'touch' }),
+  )
+  await expect.element(page.getByRole('checkbox', { checked: true })).toBeVisible()
+})
