@@ -23,7 +23,7 @@ export function CoveredBars({
       <div
         key={measure.x}
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 z-raised bg-paper"
+        className="pointer-events-none absolute inset-y-0 z-raised bg-(--ground,var(--background))"
         style={{ left, width: right - left }}
       />
     )
