@@ -1,7 +1,5 @@
-import { pitchClass, type Midi } from '@piano/music'
+import { pitchClass, type Midi, OCTAVE } from '@piano/music'
 import { checkKeys, type Question } from './round-machine'
-
-const OCTAVE = 12
 
 interface Played {
   readonly together: readonly Midi[]

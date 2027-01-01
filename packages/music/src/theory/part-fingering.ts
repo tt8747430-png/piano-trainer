@@ -1,3 +1,4 @@
+import { OCTAVE } from './octave'
 import { HAND_SPAN, handFingers } from './chord-fingering'
 import { FINGERS, type Finger, type Hand } from './fingering'
 import { isBlackKey } from './keyboard'
@@ -20,7 +21,6 @@ const REACH: Readonly<Record<string, readonly [number, number, number, number, n
 const OUT_OF_REACH = 40
 const HOP = 6
 const HOP_WITHIN_REACH = 16
-const OCTAVE = 12
 const THUMB_PASS = 1.5
 const SWAP = 4
 const BOOK_SHAPE = -2

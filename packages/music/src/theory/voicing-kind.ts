@@ -1,3 +1,4 @@
+import { OCTAVE } from './octave'
 import type { FoundChord } from './chord-finder'
 import { noteName } from './note'
 import { pitchClass, type Midi } from './pitch'
@@ -12,8 +13,6 @@ import {
 
 const CLOSE_FOUR = 4
 export type VoicingKind = Voicing | 'open'
-
-const OCTAVE = 12
 
 export const lowestFirst = (keys: Iterable<Midi>): Midi[] =>
   [...new Set(keys)].sort((a, b) => a - b)

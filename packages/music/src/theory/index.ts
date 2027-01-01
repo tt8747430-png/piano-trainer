@@ -1,3 +1,4 @@
+export { OCTAVE } from './octave'
 export { keyFrom, midi, PITCH_CLASSES, pitchClass, type Midi, type PitchClass } from './pitch'
 export {
   barsCounted,

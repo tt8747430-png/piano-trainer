@@ -21,7 +21,7 @@ export const latestPieces = (
     MOST_PIECES,
   )
 
-export function withChosen(
+export function withChosenInversion(
   pieces: PieceInversions,
   pieceId: PieceId,
   symbol: string,

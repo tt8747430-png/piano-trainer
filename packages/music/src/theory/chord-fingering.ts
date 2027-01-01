@@ -1,3 +1,4 @@
+import { OCTAVE } from './octave'
 import type { Finger, Hand } from './fingering'
 import type { PlacedChord } from './place'
 import { MIDDLE_C } from './keyboard'
@@ -102,8 +103,6 @@ export function handFingers(keys: readonly Midi[], hand: Hand): Finger[] {
   if (sorted.length === 1) return [5]
   return fromThumb(gaps.toReversed()).toReversed()
 }
-
-const OCTAVE = 12
 
 function fingersOf({ lh, rh }: HandKeys): ChordFingers {
   const [lone, ...more] = lh

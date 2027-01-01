@@ -1,3 +1,4 @@
+import { OCTAVE } from './octave'
 import recipeRows from './data/voicings.json'
 import { INTERVALS, isIntervalName, type IntervalName } from './interval'
 import { MIDDLE_C } from './keyboard'
@@ -168,7 +169,6 @@ export function voicingRecipe(voicing: Voicing): VoicingRecipe {
 export const voicingTakesInversion = (voicing: Voicing): boolean =>
   voicingRecipe(voicing).takesInversion
 
-const OCTAVE = 12
 const FOUR = 4
 const MAJOR_THIRD = INTERVALS.M3.semitones
 const MAJOR_SIXTH = INTERVALS.M6.semitones

@@ -1,4 +1,4 @@
-import { withChosen, type DiagramInversionsStore } from '@/entities/diagram-inversion'
+import { withChosenInversion, type DiagramInversionsStore } from '@/entities/diagram-inversion'
 import type { PieceId } from '@/entities/piece'
 import type { Inversion } from '@piano/music'
 
@@ -11,6 +11,6 @@ export function chooseDiagramInversion(
   const forget = chosen === folded
   if (forget && store.getState().pieces[pieceId]?.[symbol] === undefined) return
   store.setState((state) => ({
-    pieces: withChosen(state.pieces, pieceId, symbol, forget ? null : chosen),
+    pieces: withChosenInversion(state.pieces, pieceId, symbol, forget ? null : chosen),
   }))
 }

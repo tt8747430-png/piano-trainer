@@ -1,4 +1,4 @@
-export { withChosen, type ChosenInversions } from './model/chosen'
+export { withChosenInversion, type ChosenInversions } from './model/chosen'
 export {
   createDiagramInversionsStore,
   DIAGRAM_INVERSIONS_STORAGE_KEY,

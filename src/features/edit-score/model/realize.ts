@@ -10,6 +10,7 @@ import {
   topLineStep,
   type Chord,
   type Midi,
+  OCTAVE,
 } from '@piano/music'
 import type { BarRange } from './bars'
 import { clefAt } from './clefs'
@@ -18,7 +19,6 @@ import { chosenBars } from './form-edits'
 import { notesOf, withNotes } from './notes'
 import type { EditorState } from './state'
 
-const OCTAVE = 12
 const BELOW_STAFF = 4
 
 function lowestLine(draft: Draft, layer: NoteLayer, index: number): Midi {

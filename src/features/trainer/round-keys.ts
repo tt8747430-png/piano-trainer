@@ -12,6 +12,7 @@ import {
   type Midi,
   type PlacedTone,
   type SpelledNote,
+  OCTAVE,
 } from '@piano/music'
 import { chordSounds, intervalSounds, walkSounds, type NoteSound } from '@/shared/lib/schedule'
 import type { Asks } from './draw'
@@ -253,8 +254,6 @@ function oneKey(
     wrong: new Set(selected.filter((key) => key !== wanted)),
   }
 }
-
-const OCTAVE = 12
 
 function octaveOfPlaying(keys: readonly Midi[], played: readonly Midi[]): number {
   const lowest = Math.min(...keys)
