@@ -1,5 +1,5 @@
 import { NoteSpelling } from '@piano/ui/lib'
-import { midi, note, type SpelledNote } from '@piano/music'
+import { midi, note, parseKey, type SpelledNote } from '@piano/music'
 import { I18nextProvider } from 'react-i18next'
 import { beforeAll, expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
@@ -53,6 +53,14 @@ it('names a double flat as one', async () => {
   expect(
     await said({ mode: 'build-interval', interval: 'm3', ...above(note('G', -1), note('B', -2)) }),
   ).toMatch(/вверх от соль-бемоль \| .*: соль-бемоль – си-дубль-бемоль;/)
+})
+
+it('explains a key in a mode by its own name', async () => {
+  const key = parseKey('D dorian')
+  if (!key) throw new Error('not a key')
+  expect(
+    await said({ mode: 'key-signature', key, ask: 'name', options: [], answer: 'D dorian' }),
+  ).toContain('| Ре дорийский: ни диезов')
 })
 
 function Asked({ question }: { question: Question }) {

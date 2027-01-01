@@ -2,7 +2,6 @@ import { unbroken, useKeyName, useLocale, useNoteSpelling, useNoteName } from '@
 import { INVERSION_NAMES, useOctaveShift } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import {
-  CADENCES,
   cadenceNumerals,
   signatureOption,
   termMeaning,
@@ -13,36 +12,14 @@ import {
 import { glossarySections } from '@/entities/document'
 import { localText, useScaleName, useQualityName, useScaleKindName } from '@/shared/i18n'
 import {
-  CHORD_QUALITIES,
-  INTERVAL_GROUPS,
   parseKey,
   type Key,
   type Midi,
-  parseNoteName,
   printedSymbol,
-  SCALE_KINDS,
   type SpelledNote,
   writtenOctave,
 } from '@piano/music'
 import { onOneLine, wholeName } from '../model/whole-name'
-
-const STEPS = ['1', '2', '3', '4'] as const
-const PLACES = [
-  'line',
-  'space',
-  'under',
-  'over',
-  'ledgerBelow',
-  'byLedgerBelow',
-  'ledgerAbove',
-  'byLedgerAbove',
-] as const
-const CLEFS = ['treble', 'bass'] as const
-const SIGNS = ['sharps', 'flats'] as const
-const REFERENCE_INTERVALS = [...INTERVAL_GROUPS.simple, ...INTERVAL_GROUPS.compound]
-
-const idOf = <T extends string>(values: readonly T[], raw: string, none: T): T =>
-  values.find((value) => value === raw) ?? none
 
 const COUNT = /^(\d)(♯|♭)$/
 
@@ -237,8 +214,8 @@ export function useRoundWords() {
         return pitchName(question.high, question.highNote)
       case 'build-chord':
       case 'build-scale': {
-        const said = whyAnswer(question, shift, spell).values.notes
-        return typeof said === 'string' && said !== '' ? said : answer(question)
+        const said = whyAnswer(question, shift, spell)
+        return 'notes' in said ? said.notes : answer(question)
       }
       case 'key-degrees':
         return question.notes.map((tone) => spell(tone.note)).join(' ')
@@ -265,96 +242,77 @@ export function useRoundWords() {
   }
 
   function why(question: Question, chosen?: string): string {
-    const { key: kind, values } = whyAnswer(question, shift, spell)
-    const text = (name: string) => String(values[name] ?? '')
-    const count = Number(values.count ?? 0)
-    const root = parseNoteName(text('root'))
-    const noteNamed = (name: string) => {
-      const read = parseNoteName(text(name))
-      return read ? nameNote(read) : text(name)
-    }
-    const rootName = noteNamed('root')
-    const chord = {
-      notes: text('notes'),
-      formula: text('formula'),
-      root: rootName,
-      quality: nameQuality(idOf(CHORD_QUALITIES, text('quality'), 'maj')).toLowerCase(),
-    }
-    const key = () => {
-      const read = parseKey(text('key'))
-      return read ? keyName(read) : text('key')
-    }
-    switch (kind) {
-      case 'chord':
-        return t('quiz:why.chord', chord)
-      case 'inversion':
-        return t('quiz:why.inversion', {
-          ...chord,
-          bass: noteNamed('bass'),
-          position: t(
-            `music:inversionName.${INVERSION_NAMES[Number(values.position ?? 0)] ?? 'root'}`,
-          ).toLowerCase(),
-        })
-      case 'interval':
-        if (question.mode === 'interval-card')
-          return t('quiz:why.intervalSpan', { count, number: text('number') })
-        return t('quiz:why.interval', {
-          count,
-          low: noteNamed('low'),
-          high: noteNamed('high'),
-          number: text('number'),
-          interval: t(`music:interval.${idOf(REFERENCE_INTERVALS, text('interval'), 'r')}.name`),
-        })
+    const said = whyAnswer(question, shift, spell)
+    switch (said.kind) {
+      case 'chord': {
+        const { inverted } = said
+        const chord = {
+          notes: said.notes,
+          formula: said.formula,
+          root: nameNote(said.root),
+          quality: nameQuality(said.quality).toLowerCase(),
+        }
+        return inverted
+          ? t('quiz:why.inversion', {
+              ...chord,
+              bass: nameNote(inverted.bass),
+              position: t(
+                `music:inversionName.${INVERSION_NAMES[inverted.position] ?? 'root'}`,
+              ).toLowerCase(),
+            })
+          : t('quiz:why.chord', chord)
+      }
+      case 'interval': {
+        const span = { count: said.semitones, number: said.number }
+        return question.mode === 'interval-card'
+          ? t('quiz:why.intervalSpan', span)
+          : t('quiz:why.interval', {
+              ...span,
+              low: nameNote(said.low),
+              high: nameNote(said.high),
+              interval: t(`music:interval.${said.interval}.name`),
+            })
+      }
       case 'scale':
         return t('quiz:why.scale', {
-          scale: root ? scaleName(root, idOf(SCALE_KINDS, text('kind'), 'major')) : rootName,
-          notes: text('notes'),
-          steps: text('steps')
-            .split(' ')
-            .map((step) => t(`quiz:why.step.${idOf(STEPS, step, '2')}`))
-            .join('–'),
+          scale: scaleName(said.root, said.scale),
+          notes: said.notes,
+          steps: said.steps.map((step) => t(`quiz:why.step.${step}`)).join('–'),
         })
-      case 'note': {
-        const [place = 'line', n = ''] = text('place').split(/(?<=[a-z])(?=\d)|:/)
+      case 'note':
         return t('quiz:why.note', {
-          note: text('note'),
-          clef: t(`quiz:why.clef.${idOf(CLEFS, text('clef'), 'treble')}`),
-          place: t(`quiz:why.place.${idOf(PLACES, place, 'line')}`, {
-            count: Number(n),
-            ordinal: true,
-          }),
+          note: said.note,
+          clef: t(`quiz:why.clef.${said.clef}`),
+          place: t(`quiz:why.place.${said.place.at}`, { count: said.place.count, ordinal: true }),
         })
-      }
       case 'signature':
-        return t(`quiz:why.${idOf(SIGNS, text('sign'), 'sharps')}`, {
-          key: key(),
-          count,
-          notes: text('notes'),
+        return t(`quiz:why.${said.sign}`, {
+          key: keyName(said.key),
+          count: said.count,
+          notes: said.notes,
         })
       case 'noSignature':
-        return t('quiz:why.noSignature', { key: key() })
+        return t('quiz:why.noSignature', { key: keyName(said.key) })
       case 'degrees':
-        return t('quiz:why.degrees', { key: key(), notes: text('notes') })
+        return t('quiz:why.degrees', { key: keyName(said.key), notes: said.notes })
       case 'role':
         return t('quiz:why.role', {
-          key: key(),
-          numeral: text('numeral'),
-          degree: text('degree'),
-          root: rootName,
-          notes: text('notes'),
+          key: keyName(said.key),
+          numeral: said.numeral,
+          degree: said.degree,
+          root: nameNote(said.root),
+          notes: said.notes,
         })
       case 'progression':
         return t('quiz:why.progression', {
-          key: key(),
-          numerals: onOneLine(text('numerals')),
-          chords: text('chords'),
+          key: keyName(said.key),
+          numerals: onOneLine(said.numerals),
+          chords: said.chords,
         })
       case 'cadence':
-        return t(`quiz:why.cadence.${idOf(CADENCES, text('cadence'), 'authentic')}`, {
-          numerals: text('numerals'),
-        })
+        return t(`quiz:why.cadence.${said.cadence}`, { numerals: said.numerals })
       case 'term':
-        return whyTerm(text('term'), chosen)
+        return whyTerm(said.term, chosen)
     }
   }
 

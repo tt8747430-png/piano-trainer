@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
-import { midi, note } from '@piano/music'
+import { midi, note, SCALE_KINDS } from '@piano/music'
 import { intervalQuestion } from './draw'
-import { whyAnswer } from './why'
+import { scaleSteps, whyAnswer } from './why'
 
 it.each([
   ['M3', 3],
@@ -13,5 +13,9 @@ it.each([
     mode: 'build-interval',
     ...intervalQuestion(interval, midi(60), note('C'), 'up'),
   } as const
-  expect(whyAnswer(question).values).toMatchObject({ number })
+  expect(whyAnswer(question)).toMatchObject({ number })
+})
+
+it.each(SCALE_KINDS)('the steps of %s fill an octave', (kind) => {
+  expect(scaleSteps(kind).reduce<number>((sum, step) => sum + step, 0)).toBe(12)
 })
