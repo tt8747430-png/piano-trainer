@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { type ShownKeys } from '@piano/ui/music'
-import { bothHands, type HandKeys, voiceLead, type RowPosition } from '@piano/music'
+import { bothHands, type HandKeys, voiceProgression, type RowPosition } from '@piano/music'
 import { chordSounds, walkSounds } from '@/shared/lib/schedule'
 import { usePlayback, usePlayhead } from '@/shared/lib/services'
 import type { RowChord } from '../model/chord-row'
@@ -35,7 +35,7 @@ export function useProgression({
   const nearest = position?.nearest
   const voiced = useMemo(
     () =>
-      voiceLead(
+      voiceProgression(
         chords.map(({ chord }) => chord),
         inversion === undefined || nearest === undefined ? undefined : { inversion, nearest },
       ),

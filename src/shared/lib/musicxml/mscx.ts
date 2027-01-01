@@ -2,6 +2,7 @@ import { escapeXml } from '@piano/music/notation'
 import { hundredths } from '../hundredths'
 import { isItalicLyric, lyricJoins, lyricText, syllabicOf } from './lyric-text'
 import {
+  commonDivisor,
   ELISION,
   fingeringText,
   NO_CHORD_ENTRY,
@@ -66,10 +67,9 @@ interface Frac {
   readonly d: number
 }
 
-const gcd = (a: number, b: number): number => (b === 0 ? Math.abs(a) : gcd(b, a % b))
 const frac = (n: number, d = 1): Frac => {
   if (!Number.isFinite(n) || !Number.isFinite(d)) throw new XmlError('A length is not a number')
-  const g = gcd(n, d) || 1
+  const g = commonDivisor(n, d) || 1
   return d < 0 ? { n: -n / g, d: -d / g } : { n: n / g, d: d / g }
 }
 const add = (a: Frac, b: Frac) => frac(a.n * b.d + b.n * a.d, a.d * b.d)

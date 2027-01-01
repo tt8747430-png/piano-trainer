@@ -74,13 +74,13 @@ interface TypedTempo {
 }
 
 const TEMPO = new RegExp(
-  `^(?<words>[^\\d=]*?)\\s*(?:(?<unit>${UNIT})(?<dot>${DOT})?\\s*=\\s*(?<about>c\\.?\\s*)?)?(?:(?<mark>\\d{1,3})(?:\\s*[-–]\\s*(?<to>\\d{1,3}))?)?$`,
+  `^(?<words>[^\\d=]*?)\\s*(?:(?<unit>${UNIT})(?<dot>${DOT})?\\s*=\\s*(?<about>(?:circa|ca?)\\.?\\s*)?)?(?:(?<mark>\\d{1,3})(?:\\s*[-–]\\s*(?<to>\\d{1,3}))?)?$`,
   'iu',
 )
 const HIDDEN = /^\[([^[\]]*)\]$/
 const BRACKETED_MARK = /\(([^()]*=[^()]*)\)$/
 const HIDDEN_MARK = /\[([^[\]]*=[^[\]]*)\]$/
-const ABOUT = /\bc\.\s*(?=\S+\s*=)/iu
+const ABOUT = /(?<!\p{L})(?:c\.|ca\.?|circa)\s*(?=\d|\S+\s*=)/iu
 
 export function parseTypedTempo(typed: string): TypedTempo | null {
   const whole = HIDDEN.exec(typed.trim())

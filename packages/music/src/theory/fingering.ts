@@ -16,6 +16,7 @@ import {
 
 export type Finger = 1 | 2 | 3 | 4 | 5
 export type Hand = 'rh' | 'lh'
+export const EACH_HAND: readonly Hand[] = ['rh', 'lh']
 export const HANDS = ['both', 'rh', 'lh'] as const
 export type Hands = (typeof HANDS)[number]
 

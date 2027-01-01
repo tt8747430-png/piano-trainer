@@ -110,7 +110,7 @@ export function intervalBetween(from: SpelledNote, to: SpelledNote): Interval {
 
 export type Quality = 'major' | 'minor' | 'perfect' | 'diminished' | 'augmented'
 
-const PERFECT_STEPS: ReadonlySet<number> = new Set([0, 3, 4])
+export const PERFECT_STEPS: ReadonlySet<number> = new Set([0, 3, 4])
 const FROM_PERFECT: Readonly<Partial<Record<Quality, number>>> = {
   perfect: 0,
   diminished: -1,

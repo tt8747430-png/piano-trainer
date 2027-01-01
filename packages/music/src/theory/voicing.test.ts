@@ -112,6 +112,17 @@ describe('left-hand voicings of a jazz pianist', () => {
     expect(written(symbol, 'rootlessB')).toBe(b)
   })
 
+  it.each([
+    ['C7#11', 'E3 F#3 B♭3 D4 |'],
+    ['C9#11', 'E3 F#3 B♭3 D4 |'],
+    ['C13#11', 'E3 F#3 B♭3 D4 |'],
+    ['Cmaj7#11', 'B3 D4 E4 F#4 |'],
+    ['C13', 'E3 A3 B♭3 D4 |'],
+    ['C7#5', 'E3 G#3 B♭3 D4 |'],
+  ])('a rootless chord keeps the altered note its symbol asks for: %s', (symbol, notes) => {
+    expect(written(symbol, 'rootlessB')).toBe(notes)
+  })
+
   it.each<[Voicing, string, string]>([
     ['shell', 'C', 'noSeventh'],
     ['shell', 'C7sus4', 'noThird'],
@@ -151,6 +162,17 @@ describe('quartal voicings, as Mark Levine teaches them', () => {
     expect(voicingBar(tonesOf('Csus4'), 'quartal')).toBe('noThird')
     expect(voiceChord(tonesOf('Cmaj7'), 'quartal', 0).rh).toHaveLength(3)
     expect(voicingTakesInversion('quartal')).toBe(false)
+  })
+
+  it.each(['C7b9', 'C7#9', 'C7b13', 'C7#9b13', 'C13b9', 'Cm6', 'Cm69'])(
+    'does not voice %s, whose 9th or 6th is not in the stack',
+    (symbol) => {
+      expect(voicingBar(tonesOf(symbol), 'quartal')).toBe('notQuartal')
+    },
+  )
+
+  it.each(['C9', 'C13', 'C69', 'Cm9', 'Cm11', 'Cm13'])('voices %s', (symbol) => {
+    expect(voicingBar(tonesOf(symbol), 'quartal')).toBeUndefined()
   })
 })
 

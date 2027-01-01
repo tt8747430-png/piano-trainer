@@ -1,3 +1,4 @@
+import { commonDivisor } from './common-divisor'
 import { TICKS_PER_BEAT, type Tick } from './time'
 
 const SIGNS = ['##', 'bb', '#', 'b', 'n', '+'] as const
@@ -126,8 +127,6 @@ export function resolutionAfter(text: string, lasts: Tick): Tick | null {
     ? Math.round(resolves.amount * (resolves.ofNote ? lasts : TICKS_PER_BEAT))
     : usualResolution(lasts)
 }
-
-const commonDivisor = (a: number, b: number): number => (b === 0 ? a : commonDivisor(b, a % b))
 
 function beatsText(ticks: Tick): string {
   const beats = ticks / TICKS_PER_BEAT

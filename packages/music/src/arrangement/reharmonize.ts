@@ -1,6 +1,6 @@
 import { chordSymbol } from '@piano/music'
-import { topLine } from './easy-chart'
-import type { Chart, ChartBar } from './types'
+import { withBarsPlayed } from './top-line'
+import type { Chart, ChartBar, PlacedNote } from './types'
 
 const sameChords = (a: ChartBar, b: ChartBar): boolean =>
   a.chords.length === b.chords.length &&
@@ -30,33 +30,25 @@ function withWordsOf(written: ChartBar, changed: ChartBar): ChartBar['chords'] {
   })
 }
 
-function reharmonizedBar(written: ChartBar, changed: ChartBar): ChartBar {
+function reharmonizedBar(
+  written: ChartBar,
+  changed: ChartBar,
+  tune: readonly PlacedNote[],
+): ChartBar {
   if (sameChords(written, changed)) return written
-  const { hands, beatsBeforeChords: _was, ...bar } = written
-  const rh = hands?.rh
+  const { hands, ossia: _ossia, beatsBeforeChords: _was, ...bar } = written
   return {
     ...bar,
     chords: withWordsOf(written, changed),
     ...(changed.beatsBeforeChords ? { beatsBeforeChords: changed.beatsBeforeChords } : {}),
-    ...(rh ? { hands: { rh: topLine(rh) } } : {}),
+    ...(hands?.rh ? { hands: { rh: tune } } : {}),
   }
 }
 
 export function reharmonize(written: Chart, changed: Chart): Chart {
-  return {
-    ...written,
-    sections: written.sections.map((section, place) => {
-      const other = changed.sections[place]
-      if (!other) return section
-      return {
-        ...section,
-        systems: section.systems.map((system, row) =>
-          system.map((bar, at) => {
-            const twin = other.systems[row]?.[at]
-            return twin ? reharmonizedBar(bar, twin) : bar
-          }),
-        ),
-      }
-    }),
-  }
+  const twins = changed.sections.flatMap((section) => section.systems.flat())
+  return withBarsPlayed(written, (bar, tune, place) => {
+    const twin = twins[place]
+    return twin ? reharmonizedBar(bar, twin, tune) : bar
+  })
 }

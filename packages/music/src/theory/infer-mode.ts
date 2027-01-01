@@ -63,15 +63,17 @@ export function inferMinor(
     title,
   }: { firstBarEnd: number; lastBarStart: number; title?: string | undefined },
 ): boolean {
-  const named = title?.toLowerCase() ?? ''
-  if (/\bminor\b|moll\b|минор/u.test(named)) return true
-  if (/\bmajor\b|dur\b|мажор/u.test(named)) return false
   const major = majorTonic(fifths)
   const minor = (major + 9) % 12
+  const last = lowestIn(notes, lastBarStart, Number.POSITIVE_INFINITY)
+  const named = title?.toLowerCase() ?? ''
+  const namedMinor = minorNamed(named)
+  if (namedMinor === minor) return last !== major
+  if (namedMinor === undefined && /\bminor\b|moll\b|минор/u.test(named)) return true
+  if (/\bmajor\b|dur\b|мажор/u.test(named)) return false
   const fifth = (minor + 7) % 12
   const leading = (minor + 11) % 12
   const first = lowestIn(notes, 0, firstBarEnd)
-  const last = lowestIn(notes, lastBarStart, Number.POSITIVE_INFINITY)
   if (last === major) return false
   const signs = [
     first === minor || first === fifth,

@@ -3,6 +3,7 @@ import {
   middleOf,
   midi,
   pitchClass,
+  TENSIONS,
   type Midi,
   type PitchClass,
   type Tone,
@@ -30,7 +31,7 @@ function distance(voicing: readonly number[], before: readonly number[] | null):
   return moved + TOP_WEIGHT * top + HOME_WEIGHT * Math.abs(middleOf(voicing) - HOME)
 }
 
-function nearestVoicing(
+export function nearestVoicing(
   previous: readonly Midi[] | null,
   pcs: readonly PitchClass[],
   lowest?: PitchClass,
@@ -50,9 +51,6 @@ function nearestVoicing(
   return nearest.map(midi)
 }
 
-export const voiceLead = (previous: readonly Midi[] | null, pcs: readonly PitchClass[]): Midi[] =>
-  nearestVoicing(previous, pcs)
-
 export const voiceInversion = (
   previous: readonly Midi[] | null,
   pcs: readonly PitchClass[],
@@ -69,8 +67,6 @@ function rootless(tones: readonly Tone[]): readonly Tone[] {
   const upper = tones.slice(1)
   return upper.length > 4 ? upper.filter((tone) => tone.role !== '5th').slice(0, 4) : upper
 }
-
-const TENSIONS = new Set(['9th', '11th', '13th'])
 
 export function inversionPitchClasses(tones: readonly Tone[]): PitchClass[] {
   if (tones.length <= 4) return tones.map((tone) => tone.pitchClass)

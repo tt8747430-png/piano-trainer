@@ -4,6 +4,7 @@ import type { HandKeys } from './chord-fingering'
 import { closeFrom } from './place'
 import { pitchClassOf } from './note'
 import { midi, pitchClass, keyFrom } from './pitch'
+import { TENSIONS, type Tone } from './tone'
 
 const BASS_FROM = 48
 
@@ -33,12 +34,12 @@ const perfect = (low: number, high: number): number | null => {
   return interval === 0 || interval === 7 ? interval : null
 }
 
-interface Voicing {
+interface BassAndHand {
   readonly bass: number
   readonly hand: readonly number[]
 }
 
-function cost(voicing: Voicing, before: Voicing | null): number {
+function cost(voicing: BassAndHand, before: BassAndHand | null): number {
   const home = WEIGHT.home * Math.abs(middleOf(voicing.hand) - HAND.home)
   if (!before) return home
   const top = Math.max(...voicing.hand)
@@ -57,7 +58,17 @@ function cost(voicing: Voicing, before: Voicing | null): number {
   )
 }
 
-const TENSIONS = new Set(['9th', '11th', '13th'])
+const MOST_IN_A_HAND = 5
+
+function fiveAtMost(tones: readonly Tone[]): readonly Tone[] {
+  const spare = [
+    ...tones.filter((tone) => tone.degree === '5'),
+    ...tones.filter((tone) => tone.role === '5th' && tone.degree !== '5'),
+    ...tones.filter((tone) => tone.role === 'root'),
+  ]
+  const leftOut = new Set(spare.slice(0, Math.max(0, tones.length - MOST_IN_A_HAND)))
+  return tones.filter((tone) => !leftOut.has(tone))
+}
 
 interface Hand {
   readonly keys: number[]
@@ -67,7 +78,7 @@ interface Hand {
 function handsFor(chord: Chord): { hands: Hand[]; rootPosition: Hand[] } {
   const tones = spellChord(chord.root, chord.quality)
   const rootless = tones.length >= ROOTLESS_FROM && !chord.bass
-  const held = rootless ? tones.slice(1) : tones
+  const held = fiveAtMost(rootless ? tones.slice(1) : tones)
   const tension = rootless ? held.find((tone) => TENSIONS.has(tone.role)) : undefined
   const order = tension ? [tension, ...held.filter((tone) => tone !== tension)] : held
   const hands: Hand[] = []
@@ -115,11 +126,11 @@ function lowerChord(chord: Chord, bass: number, under: number): number[] {
     .filter((key) => key < under)
 }
 
-export function voiceLead(chords: readonly Chord[], position?: RowPosition): HandKeys[] {
-  let before: Voicing | null = null
+export function voiceProgression(chords: readonly Chord[], position?: RowPosition): HandKeys[] {
+  let before: BassAndHand | null = null
   return chords.map((chord) => {
     const choices = choicesFor(chord, before === null, position)
-    let best: Voicing | null = null
+    let best: BassAndHand | null = null
     let lowest = Infinity
     for (const { keys: hand } of choices) {
       const voicing = { bass: bassUnder(chord, hand), hand }

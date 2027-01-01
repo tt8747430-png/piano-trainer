@@ -1,4 +1,4 @@
-import { bothHands, C_MAJOR, midi, MIDDLE_C, voiceLead, type Key } from '@piano/music'
+import { bothHands, C_MAJOR, midi, MIDDLE_C, voiceProgression, type Key } from '@piano/music'
 import { notate, type Score, type TimedMusic } from '@piano/music/notation'
 import { type Course, useCourses } from '@/entities/course'
 import { readProgression, type LessonBlock } from '@/entities/lesson'
@@ -17,7 +17,7 @@ const LEAST_NOTES = 4
 const TOLD_APART_BY = 4
 
 const rowMusic = (row: readonly RowChord[], key?: Key): TimedMusic => {
-  const keys = voiceLead(row.map(({ chord }) => chord)).map(bothHands)
+  const keys = voiceProgression(row.map(({ chord }) => chord)).map(bothHands)
   const lifted = Math.max(0, Math.ceil((MIDDLE_C - Math.min(...keys.flat())) / 12)) * 12
   return chordsMusic(
     row.map(({ chord }, at) => ({

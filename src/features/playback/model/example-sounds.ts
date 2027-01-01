@@ -1,7 +1,7 @@
 import {
   bothHands,
   noteFromParam,
-  voiceLead,
+  voiceProgression,
   type Key,
   type NoteParam,
   type ReferenceInterval,
@@ -54,7 +54,7 @@ export const scaleSounds = (root: NoteParam, kind: ScaleKind): NoteSound[] =>
   runSounds(scaleExample(noteFromParam(root), kind).music, RUN_TEMPO)
 
 export const rowSounds = (chords: readonly RowChord[]): NoteSound[] =>
-  walkSounds(voiceLead(chords.map(({ chord }) => chord)).map(bothHands), {
+  walkSounds(voiceProgression(chords.map(({ chord }) => chord)).map(bothHands), {
     arpeggio: false,
     tempo: ROW_TEMPO,
   })

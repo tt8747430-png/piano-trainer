@@ -5,6 +5,8 @@ import type { PitchClass } from './pitch'
 export const CHORD_ROLES = ['root', '3rd', '5th', '7th', '9th', '11th', '13th'] as const
 export type ChordRole = (typeof CHORD_ROLES)[number]
 
+export const TENSIONS: ReadonlySet<ChordRole> = new Set(['9th', '11th', '13th'])
+
 export const TWO_HANDS_FROM_TONES = 5
 
 export interface Tone {

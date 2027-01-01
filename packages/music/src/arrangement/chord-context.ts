@@ -1,33 +1,41 @@
 import {
+  keyScale,
   midi,
+  OCTAVE,
   pitchClass,
   pitchClassOf,
   scaleIntervals,
   spellAbove,
   spellChord,
   spellInKey,
+  spellScale,
+  type ChordRole,
   type ChordQuality,
   type Inversion,
   type Key,
   type Midi,
   type PitchClass,
+  type ScaleKind,
   type SpelledNote,
   type Tone,
 } from '@piano/music'
+import { aboveRoot, chordStack, type ChordStack } from './chord-stack'
 import type { FigureToken } from './types'
 import {
   inversionPitchClasses,
   rightHandPitchClasses,
   voiceInversion,
-  voiceLead,
-} from './voice-leading'
+  nearestVoicing,
+} from './nearest-voicing'
+
+interface FullStack extends ChordStack {
+  readonly seventh: number
+}
 
 export interface ChordContext {
-  readonly third: number
-  readonly fifth: number
-  readonly seventh: number
+  readonly stack: FullStack
+  readonly bassStack: FullStack
   readonly major: boolean
-  readonly minor: boolean
   readonly pitchClasses: readonly PitchClass[]
   readonly root: Midi
   readonly bass: Midi
@@ -46,13 +54,15 @@ interface ContextChord {
   readonly tones: readonly Tone[]
 }
 
-const within = (semitones: number | undefined, fallback: number) =>
-  semitones === undefined ? fallback : semitones % 12
-
-function keySeventh(rootPc: PitchClass, key: Key): number {
-  const scale = scaleIntervals(key.minor ? 'natural' : 'major').map((step) => step.semitones)
-  return scale.includes(pitchClass(rootPc + 11 - pitchClassOf(key.tonic))) ? 11 : 10
+function fullStack(tones: readonly Tone[], bass: PitchClass, key: Key): FullStack {
+  const stack = chordStack(tones, bass)
+  return { ...stack, seventh: stack.seventh ?? keySeventh(bass, key) }
 }
+
+const keySeventh = (bass: PitchClass, key: Key): number =>
+  spellScale(key.tonic, keyScale(key)).some((tone) => tone.pitchClass === pitchClass(bass + 11))
+    ? 11
+    : 10
 
 export type RightHandPosition = Inversion | 'nearest' | null
 
@@ -64,29 +74,22 @@ export function chordContext(
 ): ChordContext {
   const rootPc = pitchClassOf(chord.root)
   const bassPc = pitchClassOf(chord.bass)
-  const third = within(chord.tones[1]?.semitones, 4)
-  const fifth = within(chord.tones[2]?.semitones, 7)
-  const seventh = within(
-    chord.tones.find((tone) => tone.role === '7th')?.semitones,
-    keySeventh(rootPc, key),
-  )
+  const stack = fullStack(chord.tones, rootPc, key)
   const root = midi(55 + pitchClass(rootPc - 7))
   const voiced =
     position === null
-      ? voiceLead(previous, rightHandPitchClasses(chord.tones))
+      ? nearestVoicing(previous, rightHandPitchClasses(chord.tones))
       : position === 'nearest'
-        ? voiceLead(previous, inversionPitchClasses(chord.tones))
+        ? nearestVoicing(previous, inversionPitchClasses(chord.tones))
         : voiceInversion(previous, inversionPitchClasses(chord.tones), position)
   return {
-    third,
-    fifth,
-    seventh,
-    major: third === 4,
-    minor: third === 3,
+    stack,
+    bassStack: fullStack(chord.tones, bassPc, key),
+    major: stack.third === MAJOR_THIRD,
     pitchClasses: chord.tones.map((tone) => tone.pitchClass),
     root,
     bass: midi(bassPc + (bassPc >= 7 ? 24 : 36)),
-    triad: [root, root + third, root + fifth].map(midi),
+    triad: [...new Set([root, root + stack.third, root + stack.fifth])].map(midi),
     voiced,
     key,
     tones: chord.tones,
@@ -124,7 +127,7 @@ const KEY_TRIAD_ROOTS = {
 function keyTriad(triad: keyof typeof KEY_TRIAD_ROOTS, context: ChordContext): TokenNote[] {
   const quality: ChordQuality = triad === 'V' || !context.key.minor ? 'maj' : 'min'
   const tones = spellChord(spellAbove(context.key.tonic, KEY_TRIAD_ROOTS[triad]), quality)
-  return voiceLead(
+  return nearestVoicing(
     context.voiced,
     tones.map((tone) => tone.pitchClass),
   ).map((key) => ({
@@ -141,43 +144,68 @@ function invert(notes: readonly number[], times: number): number[] {
   return inverted
 }
 
-type Stack = Pick<ChordContext, 'third' | 'fifth' | 'seventh'>
+const ROLE_OF_STEP: readonly ChordRole[] = ['root', '9th', '3rd', '11th', '5th', '13th', '7th']
+const PLAIN_STEPS: Readonly<Record<number, number>> = { 1: 2, 3: 5, 5: 9 }
+const MAJOR_SECOND = 2
+const MAJOR_THIRD = 4
+const MINOR_THIRD = 3
+const PERFECT_FOURTH = 5
+const DIMINISHED_FIFTH = 6
+const MINOR_SEVENTH = 10
 
-function degreeAbove(degree: number, stack: Stack): number {
-  const steps = [0, 2, stack.third, 5, stack.fifth, 9, stack.seventh]
-  return (steps[(degree - 1) % 7] ?? 0) + 12 * Math.floor((degree - 1) / 7)
+interface DegreesFrom {
+  readonly key: Midi
+  readonly note: SpelledNote
+  readonly stack: FullStack
+  readonly added: readonly Tone[]
 }
 
-const STACKED = new Set(['root', '3rd', '5th', '7th'])
-
-function stackFromBass(context: ChordContext): Stack {
-  const bass = pitchClass(context.bass)
-  if (bass === pitchClass(context.root)) return context
-  const above = [
-    ...new Set(
-      context.tones
-        .filter((tone) => STACKED.has(tone.role))
-        .map((tone) => pitchClass(tone.pitchClass - bass)),
-    ),
-  ]
-    .filter((semitones) => semitones !== 0)
-    .sort((a, b) => a - b)
-  return {
-    third: above[0] ?? context.third,
-    fifth: above[1] ?? context.fifth,
-    seventh: above[2] ?? context.seventh,
-  }
+function degreeNotes(degree: number, from: DegreesFrom, context: ChordContext): TokenNote[] {
+  const step = (degree - 1) % 7
+  const octaves = 12 * Math.floor((degree - 1) / 7)
+  const { third, fifth, seventh } = from.stack
+  const stacked = new Map([
+    [2, third],
+    [4, fifth],
+    [6, seventh],
+  ]).get(step)
+  if (stacked !== undefined) return spellInChord(context, [from.key + stacked + octaves])
+  const own = aboveRoot(from.added, ROLE_OF_STEP[step] ?? 'root')
+  return [stepsFrom(from.note, step, from.key + (own ?? PLAIN_STEPS[step] ?? 0) + octaves)]
 }
 
-const semitonesOf = (kind: 'major' | 'natural') =>
+const semitonesOf = (kind: ScaleKind): number[] =>
   scaleIntervals(kind).map((interval) => interval.semitones)
-const MAJOR_SCALE = semitonesOf('major')
-const MINOR_SCALE = semitonesOf('natural')
 
-function scaleStepAbove(steps: number, context: ChordContext): number {
-  const scale = context.minor ? MINOR_SCALE : MAJOR_SCALE
-  return (scale[((steps % 7) + 7) % 7] ?? 0) + 12 * Math.floor(steps / 7)
+function keyScaleFrom(root: PitchClass, key: Key): number[] | undefined {
+  const kinds: ScaleKind[] =
+    key.minor && !key.mode ? ['natural', 'harmonic', 'melodic'] : [keyScale(key)]
+  return kinds
+    .map((kind) => spellScale(key.tonic, kind).map((tone) => tone.pitchClass))
+    .filter((scale) => scale.includes(root))
+    .map((scale) => scale.map((pc) => pitchClass(pc - root)).sort((a, b) => a - b))[0]
 }
+
+function chordScale({ tones, root, key }: ChordContext): number[] {
+  const minor = aboveRoot(tones, '3rd') === MINOR_THIRD
+  const diminished = aboveRoot(tones, '5th') === DIMINISHED_FIFTH
+  const dominant = !minor && aboveRoot(tones, '7th') === MINOR_SEVENTH
+  const plain = diminished ? 'locrian' : minor ? 'natural' : 'major'
+  const scale = keyScaleFrom(pitchClass(root), key) ?? semitonesOf(plain)
+  const own = scale.map((_, step) => aboveRoot(tones, ROLE_OF_STEP[step] ?? 'root'))
+  const chordSteps = scale.map((semitones, step) => own[step] ?? semitones)
+  const leastSecond = dominant || diminished ? 1 : MAJOR_SECOND
+  return chordSteps.map((semitones, step) => {
+    if (own[step] !== undefined || step % 2 === 0) return semitones
+    const over = step === 1 ? leastSecond : (chordSteps[step - 1] ?? 0) + 1
+    const under = (chordSteps[step + 1] ?? OCTAVE) - 1
+    const fourth = step === 3 && minor ? PERFECT_FOURTH : under
+    return Math.max(over, Math.min(semitones, under, fourth))
+  })
+}
+
+const scaleStepAbove = (steps: number, context: ChordContext): number =>
+  (chordScale(context)[steps % 7] ?? 0) + 12 * Math.floor(steps / 7)
 
 export function tokenNotes(token: FigureToken, context: ChordContext): TokenNote[] {
   switch (token.kind) {
@@ -197,13 +225,17 @@ export function tokenNotes(token: FigureToken, context: ChordContext): TokenNote
     }
     case 'key-triad':
       return keyTriad(token.triad, context)
-    case 'bass-degree': {
-      const key = context.bass + degreeAbove(token.degree, stackFromBass(context))
-      const step = (token.degree - 1) % 7
-      return step > 0 && step % 2 === 0
-        ? spellInChord(context, [key])
-        : [stepsFrom(context.bassNote, token.degree - 1, key)]
-    }
+    case 'bass-degree':
+      return degreeNotes(
+        token.degree,
+        {
+          key: context.bass,
+          note: context.bassNote,
+          stack: context.bassStack,
+          added: pitchClass(context.bass) === pitchClass(context.root) ? context.tones : [],
+        },
+        context,
+      )
     case 'scale-degree':
       return [
         stepsFrom(
@@ -222,8 +254,8 @@ export function tokenNotes(token: FigureToken, context: ChordContext): TokenNote
       ]
     case 'shell': {
       const sevenths = context.tones.some((tone) => tone.role === '7th')
-      const stack = stackFromBass(context)
-      return spellInChord(context, [context.bass + (sevenths ? stack.seventh : stack.fifth)])
+      const { fifth, seventh } = context.bassStack
+      return spellInChord(context, [context.bass + (sevenths ? seventh : fifth)])
     }
     case 'approach': {
       const under = pitchClass(context.nextBass - 1)
@@ -231,12 +263,15 @@ export function tokenNotes(token: FigureToken, context: ChordContext): TokenNote
       return [{ midi: midi(key), spelled: spellInKey(pitchClass(key), context.key) }]
     }
     case 'chord-degree':
-      return [
-        stepsFrom(
-          context.rootNote,
-          token.degree - 1,
-          context.root + degreeAbove(token.degree, context),
-        ),
-      ]
+      return degreeNotes(
+        token.degree,
+        {
+          key: context.root,
+          note: context.rootNote,
+          stack: context.stack,
+          added: context.tones,
+        },
+        context,
+      )
   }
 }

@@ -181,9 +181,11 @@ export type NoteParam = string & { readonly __brand: 'NoteParam' }
 const isNoteParam = (text: string): text is NoteParam => /^[A-G](b{0,2}|#{0,2})$/.test(text)
 
 export function noteParam(spelled: SpelledNote): NoteParam {
-  const param =
-    spelled.letter +
-    (spelled.accidental < 0 ? 'b'.repeat(-spelled.accidental) : '#'.repeat(spelled.accidental))
+  const { letter, accidental } =
+    Math.abs(spelled.accidental) > 2
+      ? plainSpelling(pitchClassOf(spelled), spelled.accidental > 0)
+      : spelled
+  const param = letter + (accidental < 0 ? 'b'.repeat(-accidental) : '#'.repeat(accidental))
   if (!isNoteParam(param)) throw new RangeError(`${param} is not a note`)
   return param
 }

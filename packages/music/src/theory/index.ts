@@ -1,4 +1,5 @@
 export { OCTAVE } from './octave'
+export { commonDivisor } from './common-divisor'
 export { keyFrom, midi, PITCH_CLASSES, pitchClass, type Midi, type PitchClass } from './pitch'
 export {
   barsCounted,
@@ -152,7 +153,7 @@ export {
   type Key,
   type KeyParam,
 } from './key'
-export { CHORD_ROLES, TWO_HANDS_FROM_TONES, type ChordRole, type Tone } from './tone'
+export { CHORD_ROLES, TENSIONS, TWO_HANDS_FROM_TONES, type ChordRole, type Tone } from './tone'
 export { ELISION, type NoteLyrics, type Syllable } from './lyrics'
 export {
   NOTE_VOICES,
@@ -266,7 +267,7 @@ export {
   type Shape,
 } from './captured-voicing'
 export { PASSING_CATEGORIES, passingChords, type PassingChords } from './passing-chords'
-export { middleOf, voiceLead, type RowPosition } from './voice-lead'
+export { middleOf, voiceProgression, type RowPosition } from './voice-progression'
 export {
   borrowedChords,
   chordRole,
@@ -342,6 +343,7 @@ export {
   type Finger,
   type Fingering,
   type Hand,
+  EACH_HAND,
   HANDS,
   type Hands,
 } from './fingering'

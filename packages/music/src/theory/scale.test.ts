@@ -66,6 +66,19 @@ describe('a note outside the key', () => {
     expect(noteName(spellInKey(pitchClass(pc), keyNamed(key)))).toBe(name)
   })
 
+  it.each([
+    ['Dm', 6, 'F#'],
+    ['Am', 1, 'C#'],
+    ['Gm', 11, 'B'],
+    ['C#m', 5, 'E#'],
+    ['G#m', 0, 'B#'],
+    ['D#m', 7, 'F𝄪'],
+    ['E♭m', 7, 'G'],
+    ['D dorian', 6, 'F#'],
+  ])('in %s, the major 3rd above the tonic is the raised third', (key, pc, name) => {
+    expect(noteName(spellInKey(pitchClass(pc), keyNamed(key)))).toBe(name)
+  })
+
   it('keeps the other flats of C major', () => {
     expect([1, 3, 8, 10].map((pc) => noteName(spellInKey(pitchClass(pc), keyNamed('C'))))).toEqual([
       'D♭',

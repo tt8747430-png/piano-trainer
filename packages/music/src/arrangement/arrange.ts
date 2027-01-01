@@ -15,12 +15,13 @@ import {
   beatsPerBar,
   beatsToTicks,
   chordSymbol,
+  EACH_HAND,
   groupTicks,
   beatIsDotted,
   keyMovedTo,
   midi,
+  onThePiano,
   pedalLine,
-  PIANO,
   partitionPoint,
   pitchClass,
   pitchClassOf,
@@ -47,6 +48,7 @@ import {
   endPartOf,
   samePart,
   tiedPitches,
+  type PartPlace,
   type PlacedSpan,
 } from '@piano/music'
 import {
@@ -258,18 +260,30 @@ function heldIntoEndings(notes: readonly StaffNote[]): StaffNote[] {
   return held
 }
 
+interface IndexedNote extends PerformanceNote {
+  readonly index: number
+}
+
 function tieNotes(notes: PerformanceNote[], spans: readonly PlacedSpan[]) {
   const ties = spans.flatMap((span) => (span.kind === 'tie' ? [span] : []))
   if (ties.length === 0) return
-  const placed = notes.map((n, index) => ({ ...n, index }))
+  const startingAt = new Map<Tick, IndexedNote[]>()
+  notes.forEach((n, index) => {
+    const placed = { ...n, index }
+    const beside = startingAt.get(n.startTick)
+    if (beside) beside.push(placed)
+    else startingAt.set(n.startTick, [placed])
+  })
+  const placedAt = (tick: Tick, part: PartPlace) =>
+    (startingAt.get(tick) ?? []).filter((n) => samePart(n, part))
   const change = (index: number, into: (note: PerformanceNote) => Partial<PerformanceNote>) => {
     const note = notes[index]
     if (note) notes[index] = { ...note, ...into(note) }
   }
   for (const span of ties.toSorted((a, b) => b.from - a.from)) {
     const { grace } = span
-    const starting = placed.filter((n) => samePart(n, span))
-    const ending = placed.filter((n) => samePart(n, endPartOf(span)))
+    const starting = placedAt(span.from, span)
+    const ending = placedAt(span.to, endPartOf(span))
     for (const { start, end } of tiedPitches(span, starting, ending)) {
       if (grace === undefined) {
         const until = notes[end.index]?.heldUntil ?? end.startTick + end.durationTicks
@@ -488,7 +502,8 @@ function playFigure(
     const played = event.tones.flatMap((tone) =>
       tokenNotes(tone.token, context).map((sounded) => ({ ...sounded, finger: tone.finger })),
     )
-    return played.map((p): PerformanceNote => {
+    const struck = played.filter((p, i) => played.findIndex((q) => q.midi === p.midi) === i)
+    return struck.map((p): PerformanceNote => {
       const { finger } = p
       return {
         midi: p.midi,
@@ -553,11 +568,6 @@ function playTune(
     ]
   })
 }
-
-const HANDS: readonly Hand[] = ['rh', 'lh']
-
-const onThePiano = (key: Midi): Midi =>
-  key < PIANO.from ? midi(key + 12) : key > PIANO.to ? midi(key - 12) : key
 
 function playWritten(
   written: readonly PlacedNote[],
@@ -626,7 +636,7 @@ function keepUnder(notes: PerformanceNote[], left: ReadonlySet<PerformanceNote>)
 
 function fingerFigures(notes: PerformanceNote[], figured: number) {
   if (figured === 0) return
-  for (const hand of HANDS) {
+  for (const hand of EACH_HAND) {
     const played = notes.flatMap((n, i) => (n.hand === hand && !n.silent ? [{ n, i }] : []))
     const fingers = fingerPart(
       played.map(({ n }) => ({
@@ -650,7 +660,7 @@ function positionOf({ inversion, nearest }: ArrangeOptions, index: number): Righ
 }
 
 function singerOf(notes: readonly PerformanceNote[], start: Tick, end: Tick): number {
-  for (const hand of HANDS) {
+  for (const hand of EACH_HAND) {
     let found = -1
     notes.forEach((n, index) => {
       if (n.hand !== hand || n.startTick < start || n.startTick >= end) return
@@ -801,7 +811,7 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
   const chordOf = (tick: Tick) => chordAt(layout.chords, chordStarts, tick)
   layout.hands.forEach((written, bar) => {
     const barStart = layout.bars[bar]?.startTick ?? 0
-    for (const hand of HANDS) {
+    for (const hand of EACH_HAND) {
       const played = written?.[hand]
       if (played)
         notes.push(...playWritten(played, hand, barStart, chordOf, chart.key.tonic, options.tonic))
@@ -810,7 +820,7 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
   const ossia: PerformanceNote[] = []
   layout.ossia.forEach((written, bar) => {
     const barStart = layout.bars[bar]?.startTick ?? 0
-    for (const hand of HANDS) {
+    for (const hand of EACH_HAND) {
       const played = written?.[hand]
       if (played)
         ossia.push(...playWritten(played, hand, barStart, chordOf, chart.key.tonic, options.tonic))

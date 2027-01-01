@@ -1,4 +1,4 @@
-import type { Interval, IntervalName } from './interval'
+import { PERFECT_STEPS, type Interval, type IntervalName } from './interval'
 import { plainSemitones } from './note'
 
 export const INTERVAL_GROUPS = {
@@ -25,7 +25,6 @@ export type ReferenceInterval = (typeof INTERVAL_GROUPS)[IntervalGroup][number]
 
 type Consonance = 'perfect' | 'imperfect' | 'dissonance'
 
-const PERFECT_STEPS = new Set([0, 3, 4])
 const IMPERFECT_STEPS = new Set([2, 5])
 
 export function consonanceOf({ steps, semitones }: Interval): Consonance {

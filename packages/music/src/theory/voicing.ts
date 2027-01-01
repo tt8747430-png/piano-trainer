@@ -3,7 +3,7 @@ import recipeRows from './data/voicings.json'
 import { INTERVALS, isIntervalName, type IntervalName } from './interval'
 import { MIDDLE_C } from './keyboard'
 import { closeFrom, placeChord, type PlacedChord, type PlacedTone } from './place'
-import { midi, pitchClass, type Midi } from './pitch'
+import { keyFrom, midi, pitchClass, type Midi } from './pitch'
 import type { InBothLanguages, Language } from './language'
 import { scaleIntervals, spellScale, type ScaleKind } from './scale'
 import { CHORD_ROLES, toneAbove, type ChordRole, type Tone } from './tone'
@@ -170,6 +170,7 @@ export const voicingTakesInversion = (voicing: Voicing): boolean =>
   voicingRecipe(voicing).takesInversion
 
 const FOUR = 4
+const MAJOR_SECOND = INTERVALS.M2.semitones
 const MAJOR_THIRD = INTERVALS.M3.semitones
 const MAJOR_SIXTH = INTERVALS.M6.semitones
 const MINOR_SEVENTH = INTERVALS.m7.semitones
@@ -183,7 +184,14 @@ function quartalClash(tones: readonly Tone[]): boolean {
   const minor = withRole(tones, '3rd')?.semitones !== MAJOR_THIRD
   const seventh = withRole(tones, '7th')
   const fifth = withRole(tones, '5th')
+  const altered = tones.some(
+    (tone) =>
+      (tone.role === '9th' && pitchClass(tone.semitones) !== MAJOR_SECOND) ||
+      (tone.role === '13th' && pitchClass(tone.semitones) !== MAJOR_SIXTH),
+  )
   return (
+    altered ||
+    (minor && seventh === undefined && withRole(tones, '13th') !== undefined) ||
     (fifth !== undefined && fifth.semitones !== PERFECT_FIFTH) ||
     (minor && seventh !== undefined && seventh.semitones !== MINOR_SEVENTH)
   )
@@ -222,8 +230,6 @@ export function voicingBar(tones: readonly Tone[], voicing: Voicing): VoicingBar
   }
   return undefined
 }
-
-const keyFrom = (lowest: number, pc: number): Midi => midi(lowest + pitchClass(pc - lowest))
 
 const closeAbove = (tones: readonly Tone[], start: Tone, lowest: number): PlacedTone[] =>
   closeFrom(tones, start, keyFrom(lowest, start.pitchClass))
@@ -286,12 +292,14 @@ function rootless(tones: readonly Tone[], recipe: VoicingRecipe): PlacedTone[] {
   const ninth = ninths.find((tone) => tone.degree.startsWith('♭')) ?? ninths[0] ?? above('M9')
   const fifths = tones.filter((tone) => tone.role === '5th')
   const dominant = third.semitones === MAJOR_THIRD && seventh.semitones === MINOR_SEVENTH
+  const sharpEleventh = tones.find((tone) => tone.degree === '#11')
   const thirteenth = withRole(tones, '13th')
   const altered =
     fifths.find((tone) => tone.degree.startsWith('#')) ??
     fifths.find((tone) => tone.semitones !== PERFECT_FIFTH)
   const fifth =
     altered ??
+    sharpEleventh ??
     thirteenth ??
     (dominant && ninth.semitones === INTERVALS.M9.semitones ? above('M13') : fifths[0]) ??
     above('P5')

@@ -66,6 +66,41 @@ describe('the band plays each bar for its own length', () => {
   })
 })
 
+describe('the bass plays the notes of the chord over the bass it names', () => {
+  const walked = (text: string, line: string) => {
+    const sheet = sheetNamed(text)
+    const bars = playedBars(sheet)
+    const plays = { ...PLAIN, parts: { ...PARTS, bass: bassLine(line) } }
+    const { bass } = arrangeStyle(
+      sheetToChart(sheet, bars),
+      bars,
+      bars.map(() => plays),
+      { swing: false },
+    )
+    return bass.map((each) => each.midi)
+  }
+
+  it.each([
+    ['C', [36, 40, 43, 48]],
+    ['C/E', [28, 31, 36, 40]],
+    ['G/B', [35, 38, 43, 47]],
+    ['Am/G', [31, 33, 36, 43]],
+    ['D/F#', [30, 33, 38, 42]],
+    ['C7/E', [28, 31, 34, 40]],
+    ['C/D', [38, 40, 43, 50]],
+    ['Csus4', [36, 41, 43, 48]],
+    ['C7sus4', [36, 41, 43, 48]],
+    ['Csus2', [36, 38, 43, 48]],
+    ['C5', [36, 43, 43, 48]],
+  ])('%s: root, third, fifth and octave', (chord, keys) => {
+    expect(walked(`C 4/4; verse: ${chord}`, 'R...3...5...8...')).toEqual(keys)
+  })
+
+  it('holds a chord note where there is no next chord to approach', () => {
+    expect(walked('C 4/4; verse: C/E', 'R.......A.......')).toEqual([28, 36])
+  })
+})
+
 describe('what the band does with a bar', () => {
   it.each<[string, Partial<BandBar>, string, number[]]>([
     ['a section opens with a crash', {}, 'crash', [0]],

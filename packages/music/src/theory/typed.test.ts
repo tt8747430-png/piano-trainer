@@ -104,10 +104,21 @@ const TYPED_TEMPOS = [
   ['Largo [q=50]', { mark: 50, to: null, unit: '4', text: 'Largo', flags: { wordOnly: true } }],
   ['q = c. 60', { mark: 60, to: null, unit: '4', text: null, flags: { approx: true } }],
   ['c. q = 60', { mark: 60, to: null, unit: '4', text: null, flags: { approx: true } }],
+  ['q = ca. 60', { mark: 60, to: null, unit: '4', text: null, flags: { approx: true } }],
   ['w=40', { mark: 40, to: null, unit: '1', text: null, flags: {} }],
   ['b=20', { mark: 20, to: null, unit: 'breve', text: null, flags: {} }],
   ['2w=20', { mark: 20, to: null, unit: 'breve', text: null, flags: {} }],
 ] as const
+
+it.each([
+  ['c. 120', { mark: 120, to: null, unit: null, text: null, flags: { approx: true } }],
+  ['ca. 120', { mark: 120, to: null, unit: null, text: null, flags: { approx: true } }],
+  ['circa 120', { mark: 120, to: null, unit: null, text: null, flags: { approx: true } }],
+  ['Largo c. 50', { mark: 50, to: null, unit: null, text: 'Largo', flags: { approx: true } }],
+  ['Musica 96', { mark: 96, to: null, unit: null, text: 'Musica', flags: {} }],
+])('reads the tempo %s, typed without its note value', (typed, tempo) => {
+  expect(parseTypedTempo(typed)).toEqual(tempo)
+})
 
 it.each(TYPED_TEMPOS)('reads the tempo %s', (typed, tempo) => {
   expect(parseTypedTempo(typed)).toEqual(tempo)

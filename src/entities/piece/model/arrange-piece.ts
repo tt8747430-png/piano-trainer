@@ -13,8 +13,17 @@ import {
   type Performance,
 } from '@piano/music/arrangement'
 import { withClef } from '@piano/music/notation'
-import { chartOf, harmonyChart, hasChartPlan, patternsOfPiece, stavesOf } from './chart'
-import { hasOwnStaves, isDegreePiece, isLeadSheet, pieceKey, type Piece } from './types'
+import { barTicksOf, chartOf, harmonyChart, hasChartPlan, patternsOfPiece, stavesOf } from './chart'
+import { parseStaff, parseStaffClefs, parseStaffRests } from './parse-staff'
+import { writeHand } from './write-hands'
+import {
+  hasOwnStaves,
+  isDegreePiece,
+  isLeadSheet,
+  pieceKey,
+  type ChartPiece,
+  type Piece,
+} from './types'
 import type { PracticeChoice } from './practice-choice'
 import { sectionMarks } from './section-mark'
 import { withStaffSounds } from './staff-sounds'
@@ -55,6 +64,35 @@ function chartOpening(chart: Chart, bars: number): Chart {
 
 const onTheRightHand = <On extends number | 'rh' | 'lh'>(on: On) => (on === 0 ? 'rh' : on)
 
+function staffBarByBar(piece: ChartPiece, place: number): string {
+  const lengths = barTicksOf(piece)
+  const ends = lengths.reduce<number[]>((all, ticks) => [...all, (all.at(-1) ?? 0) + ticks], [])
+  const end = ends.at(-1) ?? 0
+  const byBar = <At extends { readonly startTick: number; readonly durationTicks: number }>(
+    all: readonly At[],
+  ) =>
+    ends.map((to, bar) => {
+      const from = to - (lengths[bar] ?? 0)
+      return all
+        .filter(({ startTick }) => startTick >= from && startTick < to)
+        .map((each) => ({
+          ...each,
+          startTick: each.startTick - from,
+          durationTicks: Math.min(each.durationTicks, end - each.startTick),
+        }))
+    })
+  const clefs = parseStaffClefs(
+    piece,
+    lengths.map((ticks) => ({ ticks, position: {} })),
+  )
+  return writeHand(
+    byBar(parseStaff(piece, place)),
+    lengths,
+    clefs.map((clef) => clef?.[place]),
+    byBar(parseStaffRests(piece, place)),
+  )
+}
+
 export function writtenIn(piece: Piece, version: PracticeChoice['version']): Piece {
   if (version !== 'easy' || isDegreePiece(piece) || writtenPartOf(piece) !== 'melody') return piece
   const { staves = [], hands, handSpans, lyrics, words, ...rest } = piece
@@ -62,7 +100,7 @@ export function writtenIn(piece: Piece, version: PracticeChoice['version']): Pie
   if (!tune || others.length > 0 || hands?.rh !== undefined || tune.transposition) return piece
   return {
     ...rest,
-    hands: { ...hands, rh: tune.notes },
+    hands: { ...hands, rh: staffBarByBar(piece, staves.indexOf(tune)) },
     ...(tune.spans ? { handSpans: { ...handSpans, rh: tune.spans } } : {}),
     ...(lyrics ? { lyrics, lyricsOn: 'rh' } : {}),
     ...(words ? { words: words.map((line) => ({ ...line, on: onTheRightHand(line.on) })) } : {}),

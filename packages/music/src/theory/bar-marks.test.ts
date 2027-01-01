@@ -34,6 +34,31 @@ describe('endings that skip a pass', () => {
   })
 })
 
+describe('a repeat with no start sign goes back to just after the repeat before it', () => {
+  const start: BarMarks = { repeatStart: true }
+  const back: BarMarks = { barline: 'repeat' }
+  const first: BarMarks = { ending: 1, barline: 'repeat' }
+  const oneAndThree: BarMarks = { ending: 1, endingTo: 3, endingPasses: [1, 3], barline: 'repeat' }
+  const second: BarMarks = { ending: 2, barline: 'repeat' }
+  it.each<[string, BarMarks[], number[]]>([
+    ['a plain repeat', [{}, back, {}, back], [0, 1, 0, 1, 2, 3, 2, 3]],
+    ['endings 1 and 2', [start, first, second, {}, back], [0, 1, 0, 2, 3, 4, 3, 4]],
+    ['endings 1, 3 and 2', [start, oneAndThree, second, {}, back], [0, 1, 0, 2, 0, 1, 3, 4, 3, 4]],
+    [
+      'endings 1, 3 and 2, straight on',
+      [start, oneAndThree, second, back],
+      [0, 1, 0, 2, 0, 1, 3, 3],
+    ],
+    [
+      'endings 1, 3 and 2, then endings again',
+      [start, oneAndThree, second, {}, first, { ending: 2 }],
+      [0, 1, 0, 2, 0, 1, 3, 4, 3, 5],
+    ],
+  ])('after %s', (_, bars, order) => {
+    expect(playOrder(bars)).toEqual(order)
+  })
+})
+
 describe('a jump back that plays the repeats again', () => {
   const start: BarMarks = { repeatStart: true }
   const back: BarMarks = { barline: 'repeat' }

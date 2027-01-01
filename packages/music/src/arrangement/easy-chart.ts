@@ -1,20 +1,11 @@
-import type { PlacedNote } from '@piano/music/arrangement'
 import { beatsToTicks, midi, pitchClassOf } from '@piano/music'
 import { simplifiedChord } from './simplify'
-import type { Chart, ChartBar } from './types'
+import { withBarsPlayed } from './top-line'
+import type { Chart, ChartBar, PlacedNote } from './types'
 
 const ROOT_OCTAVE = 48
 
-export function topLine(notes: readonly PlacedNote[]): PlacedNote[] {
-  const highest = new Map<number, PlacedNote>()
-  for (const each of notes) {
-    const kept = highest.get(each.startTick)
-    if (!kept || each.midi > kept.midi) highest.set(each.startTick, each)
-  }
-  return [...highest.values()].sort((a, b) => a.startTick - b.startTick)
-}
-
-function easyBar(bar: ChartBar): ChartBar {
+function easyBar({ ossia: _ossia, ...bar }: ChartBar, tune: readonly PlacedNote[]): ChartBar {
   let at = bar.beatsBeforeChords ?? 0
   const roots: PlacedNote[] = bar.chords.map((chord) => {
     const root: PlacedNote = {
@@ -29,14 +20,8 @@ function easyBar(bar: ChartBar): ChartBar {
   return {
     ...bar,
     chords: bar.chords.map(simplifiedChord),
-    hands: { rh: topLine(bar.hands?.rh ?? []), lh: roots },
+    hands: { rh: tune, lh: roots },
   }
 }
 
-export const easyChart = (chart: Chart): Chart => ({
-  ...chart,
-  sections: chart.sections.map((section) => ({
-    ...section,
-    systems: section.systems.map((system) => system.map(easyBar)),
-  })),
-})
+export const easyChart = (chart: Chart): Chart => withBarsPlayed(chart, easyBar)

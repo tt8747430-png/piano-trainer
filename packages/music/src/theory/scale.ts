@@ -229,6 +229,8 @@ export function tonesInKey(tones: readonly Tone[], key: Key): boolean {
 export function spellInKey(pc: PitchClass, key: Key): SpelledNote {
   const own = keyTones(key).find((tone) => tone.pitchClass === pc)?.note
   if (own) return own
+  const raisedThird = spellAbove(key.tonic, INTERVALS.M3)
+  if (key.minor && pitchClassOf(raisedThird) === pc) return raisedThird
   const raisedFourth = spellAbove(key.tonic, INTERVALS.A4)
   return pitchClassOf(raisedFourth) === pc && Math.abs(raisedFourth.accidental) < 2
     ? raisedFourth

@@ -16,7 +16,7 @@ const soundingKey = (key: Key): Key => (key.open ? { tonic: key.tonic, minor: ke
 
 const capoKey = (key: Key, fret: number): Key => transposedKey(soundingKey(key), -fret)
 
-export const capoChord = (chord: Chord, key: Key, fret: number): Chord =>
+const capoChord = (chord: Chord, key: Key, fret: number): Chord =>
   transposeChord(chord, key.tonic, capoKey(key, fret).tonic)
 
 export interface CapoLook {

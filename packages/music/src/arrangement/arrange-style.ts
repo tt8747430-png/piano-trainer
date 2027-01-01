@@ -13,6 +13,7 @@ import {
 } from '@piano/music'
 import { arrange } from './arrange'
 import type { PlayedBar } from './chord-sheet'
+import { chordStack } from './chord-stack'
 import type { Chart, Pattern, Performance, PerformanceNote } from './types'
 
 export const DRUM_VOICES = [
@@ -121,22 +122,18 @@ const rootMidi = (chord: Chord): number =>
 
 function degreeMidi(degree: BassDegree, chord: Chord, next: Chord | undefined): number {
   const root = rootMidi(chord)
-  const own = pitchClassOf(chord.root)
-  const above = (role: string, otherwise: number) => {
-    const tone = spellChord(chord.root, chord.quality).find((each) => each.role === role)
-    return root + (tone ? pitchClass(tone.pitchClass - own) : otherwise)
-  }
+  const { third, fifth } = chordStack(spellChord(chord.root, chord.quality), pitchClass(root))
   switch (degree) {
     case 'root':
       return root
     case 'fifth':
-      return above('5th', 7)
+      return root + fifth
     case 'octave':
       return root + 12
     case 'third':
-      return above('3rd', 4)
+      return root + third
     case 'approach': {
-      if (!next || pitchClassOf(next.root) === own) return above('5th', 7)
+      if (!next || pitchClassOf(next.root) === pitchClassOf(chord.root)) return root + fifth
       const target = rootMidi(next)
       return target + (target > root ? -1 : 1)
     }

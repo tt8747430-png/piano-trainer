@@ -370,6 +370,12 @@ function repeatFrom(bars: readonly BarMarks[], at: number): number {
   return bars.slice(0, at + 1).findLastIndex(starts)
 }
 
+function afterRepeat(bars: readonly BarMarks[], at: number): number {
+  let after = at + 1
+  if (bars[at]?.ending !== undefined) while (bars[after]?.ending !== undefined) after += 1
+  return after
+}
+
 export function playOrder(bars: readonly BarMarks[], again = false): number[] {
   const order: number[] = []
   let start = 0
@@ -413,7 +419,7 @@ export function playOrder(bars: readonly BarMarks[], again = false): number[] {
         continue
       }
       pass = 1
-      start = i + 1
+      start = afterRepeat(bars, i)
     }
     if (bar.jump && !jumped) {
       jumped = bar.jump

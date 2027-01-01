@@ -3,7 +3,7 @@ import { chordSymbol, transposeChord } from './chord'
 import { parseChordSymbol, printedChord, readChordSymbol } from './chord-symbol'
 import { bothHands } from './chord-fingering'
 import { note } from './note'
-import { voiceLead } from './voice-lead'
+import { voiceProgression } from './voice-progression'
 
 it('reads a chord over another chord, and writes it back', () => {
   const chord = parseChordSymbol('D/C7')
@@ -24,7 +24,7 @@ it('moves both chords when the song changes key', () => {
 })
 
 it('plays the lower chord below and the upper chord above it', () => {
-  const [hands = { lh: [], rh: [] }] = voiceLead([parseChordSymbol('D/C7')])
+  const [hands = { lh: [], rh: [] }] = voiceProgression([parseChordSymbol('D/C7')])
   expect(hands.lh.map((key) => key % 12)).toEqual([0, 4, 10])
   expect(new Set(hands.rh.map((key) => key % 12))).toEqual(new Set([2, 6, 9]))
   const keys = bothHands(hands)

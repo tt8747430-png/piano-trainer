@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
   keySymbol,
+  midi,
   note,
+  parseChordSymbol,
   parseKey,
   TICKS_PER_BEAT,
   type Key,
   type Meter,
+  type PlacedSpan,
   type SpelledNote,
 } from '@piano/music'
 import { arrange } from './arrange'
@@ -128,4 +131,73 @@ describe('a bar longer than the pattern', () => {
   ])('is played to its end: %s, chords of %j beats', (meter, beats, played) => {
     expect(rootsPlayed(PLAIN, beats, 0, meter)).toEqual(played)
   })
+})
+
+it.each([
+  ['C5', '0/16 1+3+5+8', [60, 67, 72]],
+  ['C5', '0/16 T', [60, 67]],
+  ['C5', '0/16 T1', [67, 72]],
+  ['C', '0/16 1+3+5+8', [60, 64, 67, 72]],
+])('%s strikes each key of %s once', (symbol, figure, keys) => {
+  const chart: Chart = {
+    key: keyNamed('C'),
+    meter: '4/4',
+    sections: [
+      {
+        systems: [
+          [
+            {
+              beats: 4,
+              chords: [{ ...parseChordSymbol(symbol), beats: 4 }],
+            },
+          ],
+        ],
+      },
+    ],
+  }
+  const pattern: EventPattern = {
+    ...PLAIN,
+    rh: { kind: 'events', events: parseFigure(figure) },
+  }
+  const { notes } = arrange(chart, { tonic: note('C'), pattern })
+  expect(notes.filter((n) => n.hand === 'rh').map((n) => n.midi)).toEqual(keys)
+})
+
+it('holds every tie of a long song, and is quick about it', { timeout: 1000 }, () => {
+  const bars = 600
+  const pairs = [0, 2, 4, 6]
+  const eighth = TICKS_PER_BEAT / 2
+  const keys = [60, 64, 67].map(midi)
+  const rh = pairs.flatMap((pair) =>
+    [pair, pair + 1].flatMap((at) =>
+      keys.map((key) => ({
+        midi: key,
+        spelled: note('C'),
+        startTick: at * eighth,
+        durationTicks: eighth,
+      })),
+    ),
+  )
+  const chart: Chart = {
+    key: keyNamed('C'),
+    meter: '4/4',
+    sections: [
+      {
+        systems: [
+          Array.from({ length: bars }, () => ({ beats: 4, chords: [], hands: { rh, lh: rh } })),
+        ],
+      },
+    ],
+    spans: Array.from({ length: bars }, (_, bar) =>
+      pairs.map((pair): PlacedSpan => ({
+        kind: 'tie',
+        hand: 'rh',
+        from: (bar * 8 + pair) * eighth,
+        to: (bar * 8 + pair + 1) * eighth,
+      })),
+    ).flat(),
+  }
+  const { notes } = arrange(chart, { tonic: note('C'), pattern: PLAIN })
+  const held = notes.filter((n) => n.heldUntil === n.startTick + 2 * eighth)
+  expect(held).toHaveLength(bars * pairs.length * keys.length)
 })

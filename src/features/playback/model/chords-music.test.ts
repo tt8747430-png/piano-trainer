@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { midi, note, parseChordSymbol, voiceLead } from '@piano/music'
+import { midi, note, parseChordSymbol, voiceProgression } from '@piano/music'
 import { chordsMusic } from './chords-music'
 
 const D = [
@@ -24,7 +24,7 @@ it('writes chords of no key, or of one too far for a signature, without a signat
 it('writes every note on the staff of the hand that plays it, below middle C too', () => {
   const symbols = ['C', 'G']
   const chords = symbols.map(parseChordSymbol)
-  const hands = voiceLead(chords)
+  const hands = voiceProgression(chords)
   const { notes } = chordsMusic(
     chords.map((chord, i) => ({
       chord,

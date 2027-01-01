@@ -13,6 +13,21 @@ describe('major or minor, from a signature that does not say', () => {
     const music = notes(45, 56, 52, 45)
     expect(inferMinor(0, music, { firstBarEnd: 1, lastBarStart: 3 })).toBe(true)
   })
+
+  const inEMajor = notes(40, 64, 68, 40)
+  const inCSharpMinor = notes(37, 60, 68, 37)
+
+  it.each([
+    ['Sonata in C♯ minor, II', 4, inEMajor, false],
+    ['Sonata in C♯ minor, II', -5, notes(37, 65, 68, 37), false],
+    ['Sonata in C♯ minor, III', 4, inCSharpMinor, true],
+    ['Sonata in A minor', 4, inEMajor, false],
+    ['Sonata in A minor', 4, inCSharpMinor, true],
+    ['Minor Swing', 4, inEMajor, true],
+    ['Valse in E major', 4, inCSharpMinor, false],
+  ])('goes by the key that the title %s names, under %i signs', (title, fifths, music, minor) => {
+    expect(inferMinor(fifths, music, { firstBarEnd: 1, lastBarStart: 3, title })).toBe(minor)
+  })
 })
 
 describe('a file that says major under a title in the relative minor', () => {

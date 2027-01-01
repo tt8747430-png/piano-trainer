@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { TICKS_PER_BEAT } from '@piano/music'
 import { catalogPatterns } from '@/entities/pattern/@x/piece'
 import { audibleHands, schedule } from '@/shared/lib/schedule'
 import { arrangePiece, ownChoice, writtenPartOf } from './arrange-piece'
@@ -207,6 +208,27 @@ describe('Easy, of a tune the app accompanies', () => {
 
   it('has no melody staff of its own above the piano', () => {
     expect(easy.staves ?? []).toEqual([])
+  })
+
+  it.each([
+    ['over one barline', 'C4/1 | E4/3 G4/1 | C4/4', [60, 64, 67, 60], [1, 3, 1, 4]],
+    ['over two', 'C4/1 | E4/6 | G4/3', [60, 64, 67], [1, 6, 3]],
+    ['to the end of the last bar, past it', 'C4/1 | E4/3 | G4/9', [60, 64, 67], [1, 3, 6]],
+    ['after a rest over the barline', 'r/4 C4/2 | D4/4', [60, 62], [2, 4]],
+  ])('plays a tune note held %s', (_, notes, keys, beats) => {
+    const held: Piece = {
+      ...song('block'),
+      meter: '3/4',
+      lines: ['{verse} C@1 C G C'],
+      staves: [{ notes }],
+    }
+    const right = arrangePiece(
+      held,
+      { ...ownChoice(held), version: 'easy' },
+      catalogPatterns,
+    ).notes.filter((note) => note.hand === 'rh')
+    expect(right.map((note) => note.midi)).toEqual(keys)
+    expect(right.map((note) => note.durationTicks / TICKS_PER_BEAT)).toEqual(beats)
   })
 })
 

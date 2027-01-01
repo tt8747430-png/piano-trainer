@@ -26,7 +26,7 @@ import {
   type Midi,
   type PlacedTone,
   type RowPosition,
-  voiceLead,
+  voiceProgression,
 } from '@piano/music'
 import type { TimedMusic } from '@piano/music/notation'
 import { voicingsMusic, type WrittenVoicing } from '@/shared/lib/schedule'
@@ -118,7 +118,7 @@ export function rowRange(
   position: RowPosition,
   least: KeysAround,
 ): KeysAround {
-  const keys = voiceLead(
+  const keys = voiceProgression(
     chords.map(({ chord }) => chord),
     position,
   ).flatMap(bothHands)
@@ -128,7 +128,7 @@ export function rowRange(
 export function firstChordShown(chords: readonly RowChord[], position?: RowPosition): ShownKeys {
   const first = chords[0]
   if (!first) return NONE_SHOWN
-  const [hands] = voiceLead(
+  const [hands] = voiceProgression(
     chords.map(({ chord }) => chord),
     position,
   )
