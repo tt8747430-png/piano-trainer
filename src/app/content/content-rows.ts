@@ -15,6 +15,7 @@ import {
   type PieceRecord,
 } from '@/entities/piece'
 import { parseProgression } from '@/entities/progression-library'
+import { drillsOf, TRAINER_IDS } from '@/features/trainer'
 import type { ContentKind } from '@/shared/api/content'
 import type { Parsed } from '@/shared/lib/schema'
 
@@ -79,6 +80,13 @@ const sectionLinks = (sections: readonly LessonSection[], at: string): Link[] =>
         return [{ field: `${field}.target.lesson`, to: `lesson ${target.lesson}` }]
       if (target.opens === 'exercise')
         return [{ field: `${field}.target.exercise`, to: `exercise ${target.exercise}` }]
+      if (target.opens === 'quiz')
+        return [
+          { field: `${field}.target.trainer`, to: `trainer ${target.trainer}` },
+          ...(target.drill
+            ? [{ field: `${field}.target.drill`, to: `trainer ${target.trainer}/${target.drill}` }]
+            : []),
+        ]
       if (target.opens === 'piece')
         return [
           { field: `${field}.target.piece`, to: `piece ${target.piece}` },
@@ -232,8 +240,14 @@ function linksOf(row: ContentRow): Link[] {
   }
 }
 
+const TRAINERS = TRAINER_IDS.flatMap((id) => [
+  `trainer ${id}`,
+  ...drillsOf(id).map((drill) => `trainer ${id}/${drill}`),
+])
+
 export function danglingLinks(rows: readonly ContentRow[]): readonly DanglingLink[] {
   const present = new Set([
+    ...TRAINERS,
     ...rows.map((row) => `${row.kind} ${row.id}`),
     ...rows.flatMap(songCollectionsOf),
   ])

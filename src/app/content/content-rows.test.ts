@@ -365,6 +365,16 @@ describe('danglingLinks', () => {
     ])
   })
 
+  it.each([
+    [{ trainer: 'chords', drill: 'ear' }, []],
+    [{ trainer: 'chord' }, [['trainer', 'trainer chord']]],
+    [{ trainer: 'terms', drill: 'ear' }, [['drill', 'trainer terms/ear']]],
+  ])('knows the drills the app has: %o', (drill, missing) => {
+    expect(danglingLinks([linking({ opens: 'quiz', ...drill })])).toMatchObject(
+      missing.map(([field, to]) => ({ field: `sections.0.blocks.0.target.${field}`, to })),
+    )
+  })
+
   it('finds a course lesson under its course', () => {
     const rows: ContentRow[] = [
       { ...linking({ opens: 'chords', chord: 'C' }), id: 'basics/links' },
