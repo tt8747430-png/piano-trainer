@@ -45,3 +45,6 @@ export function readNumerals(raw: unknown, fallback: string): string {
   const numerals = typeof raw === 'string' ? parseNumerals(raw) : null
   return numerals ? numeralsParam(numerals) : fallback
 }
+
+export const when = <T>(guard: (value: unknown) => value is T, raw: unknown): T | undefined =>
+  guard(raw) ? raw : undefined

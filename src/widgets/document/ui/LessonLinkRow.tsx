@@ -35,7 +35,6 @@ function linkTo(target: LessonLink): ReactElement {
           search={{
             root: noteParam(target.root),
             kind: target.scale,
-            ...(target.show ? { show: target.show } : {}),
           }}
         />
       )

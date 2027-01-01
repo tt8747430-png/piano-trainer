@@ -73,6 +73,7 @@ import {
   readKey,
   readNumerals,
   routeSearch,
+  when,
   type Raw,
 } from './read-search'
 
@@ -97,7 +98,7 @@ function practiceView(raw: Raw): PracticeView {
     speedTraining: raw.speedTraining === true,
     hands: valueOr(isHands, raw.hands, PRACTICE_DEFAULTS.hands),
     swing: valueOr(isSwingFeel, raw.swing, PRACTICE_DEFAULTS.swing),
-    loop: isLoopParam(raw.loop) ? raw.loop : undefined,
+    loop: when(isLoopParam, raw.loop),
     click: typeof raw.click === 'boolean' ? raw.click : undefined,
     keys: typeof raw.keys === 'boolean' ? raw.keys : undefined,
     rest: raw.rest === 'bar' ? 'bar' : wholeIn(raw.rest, 1, MOST_REST, undefined),
@@ -106,15 +107,14 @@ function practiceView(raw: Raw): PracticeView {
 }
 function figures(raw: Raw): Pick<SetupParams, 'pattern' | 'rh' | 'lh' | 'inversion' | 'nearest'> {
   return {
-    pattern: isPatternChoice(raw.pattern) ? raw.pattern : undefined,
-    rh: isRightFigureId(raw.rh) ? raw.rh : undefined,
-    lh: isLeftFigureId(raw.lh) ? raw.lh : undefined,
-    inversion: isInversion(raw.inversion) ? raw.inversion : undefined,
+    pattern: when(isPatternChoice, raw.pattern),
+    rh: when(isRightFigureId, raw.rh),
+    lh: when(isLeftFigureId, raw.lh),
+    inversion: when(isInversion, raw.inversion),
     nearest: typeof raw.nearest === 'boolean' ? raw.nearest : undefined,
   }
 }
-const chordSize = (raw: Raw) => (isChordSize(raw.chordSize) ? raw.chordSize : undefined)
-const walk = (raw: Raw) => (isKeyWalk(raw.walk) ? raw.walk : undefined)
+const chordSize = (raw: Raw) => when(isChordSize, raw.chordSize)
 
 const BAR_MAX = 9999
 const bar = (raw: Raw): number | undefined => wholeIn(raw.bar, 1, BAR_MAX, undefined)
@@ -132,21 +132,21 @@ export function readPlayerSearch(raw: Raw): PlayerSearch {
     ...figures(raw),
     chordSize: chordSize(raw),
     version: valueOr(isVersion, raw.version, PLAYER_DEFAULTS.version),
-    harmony: isHarmonyId(raw.harmony) ? raw.harmony : undefined,
+    harmony: when(isHarmonyId, raw.harmony),
     app: raw.app === true ? true : undefined,
-    ver: isVersionRef(raw.ver) ? raw.ver : undefined,
+    ver: when(isVersionRef, raw.ver),
     bar: bar(raw),
-    memory: isFromMemory(raw.memory) ? raw.memory : undefined,
-    growth: isLoopGrowth(raw.growth) ? raw.growth : undefined,
-    turns: isHands(raw.turns) ? raw.turns : undefined,
+    memory: when(isFromMemory, raw.memory),
+    growth: when(isLoopGrowth, raw.growth),
+    turns: when(isHands, raw.turns),
     through: raw.through === true ? true : undefined,
-    staves: isStavesParam(raw.staves) ? raw.staves : undefined,
+    staves: when(isStavesParam, raw.staves),
     panel:
       raw.panel === 'view' || raw.panel === 'audio' || raw.panel === 'none' ? raw.panel : undefined,
     layout: isLayoutRef(raw.layout) && raw.layout !== 'score' ? raw.layout : undefined,
-    beside: isLayoutRef(raw.beside) ? raw.beside : undefined,
-    part: isPlayerId(raw.part) ? raw.part : undefined,
-    flow: isFlowId(raw.flow) ? raw.flow : undefined,
+    beside: when(isLayoutRef, raw.beside),
+    part: when(isPlayerId, raw.part),
+    flow: when(isFlowId, raw.flow),
   }
 }
 export const playerSearch = routeSearch(readPlayerSearch, PLAYER_DEFAULTS)
@@ -306,7 +306,7 @@ export function readProgressionPlayerSearch(raw: Raw): ProgressionSearch {
     ...practiceView(raw),
     ...figures(raw),
     chordSize: chordSize(raw),
-    walk: walk(raw),
+    walk: when(isKeyWalk, raw.walk),
   }
 }
 export const progressionPlayerSearch = routeSearch(
@@ -320,8 +320,6 @@ const EXERCISE_DEFAULTS: ExerciseSearch = {
   speedTraining: false,
   hands: PRACTICE_DEFAULTS.hands,
 }
-const when = <T>(guard: (value: unknown) => value is T, raw: unknown): T | undefined =>
-  guard(raw) ? raw : undefined
 export function readExerciseSearch(raw: Raw): ExerciseSearch {
   const root = readNote(raw.root)
   const { swing: _swing, ...view } = practiceView(raw)

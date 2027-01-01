@@ -187,7 +187,7 @@ const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
   '/shell/play/walk': ({ search }) =>
     up({
       to: '/practice/scales',
-      search: readScalesSearch({ root: search.root, kind: search.kind, show: 'chords' }),
+      search: readScalesSearch({ root: search.root, kind: search.kind }),
     }),
   '/shell/play/chromatic': toPractice,
   '/shell/practice/sight-reading': toPractice,

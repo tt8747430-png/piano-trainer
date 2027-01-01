@@ -1,10 +1,11 @@
 import type { VoicingView } from '@/pages/voicing'
 import type { VoicingsView } from '@/pages/voicings'
+import { readText } from '@/shared/lib'
 import { isDrillWay } from '@piano/music'
 import { routeSearch, type Raw } from './read-search'
 
 const SEARCH_MOST = 80
-const text = (raw: unknown): string => (typeof raw === 'string' ? raw.slice(0, SEARCH_MOST) : '')
+const text = (raw: unknown): string => readText(raw, '').slice(0, SEARCH_MOST)
 
 const VOICINGS_DEFAULTS: VoicingsView = { q: '', tag: '' }
 const readVoicingsSearch = (raw: Raw): VoicingsView => ({ q: text(raw.q), tag: text(raw.tag) })

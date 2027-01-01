@@ -49,6 +49,7 @@ import { isRowInterval, type IntervalView } from '@/pages/intervals'
 import type { ProgressionSearch, ProgressionsView } from '@/widgets/progression'
 import type { ScaleView } from '@/pages/scales'
 import {
+  when,
   C_MAJOR_PARAM,
   type Input,
   isChordSize,
@@ -117,7 +118,7 @@ export function readChordsSearch(raw: Raw): ChordsSearch {
     voicing: voicingBar(tones, voicing) ? CHORDS_DEFAULTS.voicing : voicing,
     hands: valueOr(isChordHands, raw.hands, CHORDS_DEFAULTS.hands),
     key: key ? keyParam(key) : undefined,
-    step: isChordsStep(raw.step) ? raw.step : undefined,
+    step: when(isChordsStep, raw.step),
     chords,
     at: chords ? wholeIn(raw.at, 0, chords.length - 1, 0) : undefined,
   }
@@ -168,7 +169,7 @@ export function readScalesSearch(raw: Raw): ScalesSearch {
     rhythm: valueOr(isRhythm, raw.rhythm, SCALES_DEFAULTS.rhythm),
     tempo: wholeIn(raw.tempo, TEMPO_RANGE.min, TEMPO_RANGE.max, SCALES_DEFAULTS.tempo),
     hands: valueOr(isHands, raw.hands, SCALES_DEFAULTS.hands),
-    step: isScaleStep(raw.step) ? raw.step : undefined,
+    step: when(isScaleStep, raw.step),
   }
 }
 export const scalesSearch = routeSearch(readScalesSearch, SCALES_DEFAULTS)
@@ -204,8 +205,8 @@ export function readProgressionsSearch(raw: Raw): ProgressionsView {
     key,
     p: readNumerals(raw.p, openingLine(key)),
     size: valueOr(isChordSize, raw.size, PROGRESSIONS_DEFAULTS.size),
-    lead: isLeadIn(raw.lead) ? raw.lead : undefined,
-    mode: isChurchMode(raw.mode) ? raw.mode : undefined,
+    lead: when(isLeadIn, raw.lead),
+    mode: when(isChurchMode, raw.mode),
   }
 }
 const stripOpeningLine: SearchMiddleware<ProgressionsView> = (context) => {
@@ -229,7 +230,7 @@ function readProgressionSearch(raw: Raw): ProgressionSearch {
   const line = readProgressionsSearch(raw)
   return {
     key: line.key,
-    size: isChordSize(raw.size) ? raw.size : undefined,
+    size: when(isChordSize, raw.size),
     lead: line.lead,
   }
 }

@@ -22,14 +22,14 @@ import { KEY_MODES, PRACTICE_SORTS, type PracticeLibraryView } from '@/features/
 import { readNote, readText, valueOr, wholeIn } from '@/shared/lib'
 import { noteParam, parseNoteInOctave, PIANO } from '@piano/music'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
-import { isHands, routeSearch, type Input, type Raw } from './read-search'
+import { isHands, routeSearch, when, type Input, type Raw } from './read-search'
 
 interface CheckSearch {
   readonly of?: StepId
 }
 export function validateCheckSearch(input: Input<CheckSearch>): CheckSearch {
   const raw: Raw = input
-  return { of: isStepId(raw.of) ? raw.of : undefined }
+  return { of: when(isStepId, raw.of) }
 }
 
 const TRAINER_DEFAULTS: TrainerView = { rounds: 10 }
@@ -38,7 +38,6 @@ const list = (raw: unknown) =>
 const notes = (raw: unknown) =>
   typeof raw === 'string' && /^[A-G](#|b)?(\.[A-G](#|b)?)*$/.test(raw) ? raw : undefined
 const on = (raw: unknown) => (raw === true ? true : undefined)
-const either = <T>(is: (value: unknown) => value is T, raw: unknown) => (is(raw) ? raw : undefined)
 const noteInOctave = (raw: unknown) => {
   if (typeof raw !== 'string') return undefined
   const key = parseNoteInOctave(raw)?.midi
@@ -46,11 +45,11 @@ const noteInOctave = (raw: unknown) => {
 }
 export function readTrainerSearch(raw: Raw): TrainerView {
   return {
-    level: isLevelParam(raw.level) ? raw.level : undefined,
+    level: when(isLevelParam, raw.level),
     rounds: valueOr(isRounds, raw.rounds, TRAINER_DEFAULTS.rounds),
-    drill: either(isDrill, raw.drill),
-    show: either(isCardSide, raw.show),
-    limit: either(isTimeLimit, raw.limit),
+    drill: when(isDrill, raw.drill),
+    show: when(isCardSide, raw.show),
+    limit: when(isTimeLimit, raw.limit),
     chords: list(raw.chords),
     roots: notes(raw.roots),
     inversions: on(raw.inversions),
@@ -72,12 +71,12 @@ function readExercisePageSearch(raw: Raw): ExercisePageSearch {
   const root = readNote(raw.root)
   return {
     root: root ? noteParam(root) : undefined,
-    tonality: isTonality(raw.tonality) ? raw.tonality : undefined,
-    hands: isHands(raw.hands) ? raw.hands : undefined,
-    octaves: isOctaves(raw.octaves) ? raw.octaves : undefined,
+    tonality: when(isTonality, raw.tonality),
+    hands: when(isHands, raw.hands),
+    octaves: when(isOctaves, raw.octaves),
     tempo: wholeIn(raw.tempo, TEMPO_RANGE.min, TEMPO_RANGE.max, undefined),
-    hanon: isHanonNumber(raw.hanon) ? raw.hanon : undefined,
-    rhythm: isHanonRhythm(raw.rhythm) ? raw.rhythm : undefined,
+    hanon: when(isHanonNumber, raw.hanon),
+    rhythm: when(isHanonRhythm, raw.rhythm),
     order: raw.order === 'chromatic' ? 'chromatic' : undefined,
     target: wholeIn(raw.target, TEMPO_RANGE.min, TEMPO_RANGE.max, undefined),
   }
