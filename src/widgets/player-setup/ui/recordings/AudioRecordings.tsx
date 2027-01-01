@@ -46,7 +46,8 @@ export function AudioRecordings({
   const played = playedOf(piece, song)
   const nameOf = ({ name }: Recording) => name ?? t('audio.recordings.untitled')
   const add = async (file: File) => {
-    if (!(await waveformOf(await file.arrayBuffer()))) {
+    const bytes = await file.arrayBuffer().catch(() => null)
+    if (!bytes || !(await waveformOf(bytes))) {
       say(t('audio.recordings.unreadable'))
       return
     }
