@@ -31,6 +31,15 @@ export function linesOfWords(system: Element): SungWord[][] {
   return [...lines.values()].map((line) => line.toSorted((a, b) => a.x - b.x))
 }
 
+const lettering = (verse: Element): Element[] => {
+  const y = attribute(verse.querySelector('text'), 'y')
+  const numbered = [...(verse.parentElement?.children ?? [])]
+    .filter((beside) => beside.matches('g.label'))
+    .flatMap((label) => [...label.querySelectorAll('text')])
+    .filter((text) => attribute(text, 'y') === y)
+  return [...numbered, ...verse.querySelectorAll('text')]
+}
+
 const headsIn = (group: Element) =>
   [...group.querySelectorAll('.notehead use')].map((head) => {
     const [x = 0, y = 0] = numbers(head.getAttribute('transform'))
@@ -58,9 +67,8 @@ export function placeWords(svg: SVGSVGElement, family: string) {
       const home = note ? Math.min(...headsIn(note).map((head) => head.x)) - BEFORE_NOTE * space : x
       const room = letters ? limit - BETWEEN_WORDS * sizeOf(syllable) - letters.right : 0
       const by = Number.isFinite(home) ? Math.max(0, Math.min(home - x, room)) : 0
-      if (by > 0)
-        for (const text of syllable.closest('g.verse')?.querySelectorAll('text') ?? [])
-          shift(text, 'x', by)
+      const verse = syllable.closest('g.verse')
+      if (by > 0 && verse) for (const text of lettering(verse)) shift(text, 'x', by)
       limit = x + by
     }
   }
@@ -73,8 +81,11 @@ export function placeWords(svg: SVGSVGElement, family: string) {
     const tops = verses.flatMap((verse) => lettersOf(verse)?.top ?? [])
     const by = UNDER_NOTES * space - (Math.min(...tops) - lowest)
     if (!Number.isFinite(by) || by <= 0) return
-    for (const verse of verses)
-      for (const mark of verse.querySelectorAll('text, rect')) shift(mark, 'y', by)
+    const marks = verses.flatMap((verse) => [
+      ...lettering(verse),
+      ...verse.querySelectorAll('rect'),
+    ])
+    for (const mark of marks) shift(mark, 'y', by)
   }
 
   for (const system of svg.querySelectorAll('g.system')) {

@@ -38,6 +38,16 @@ describe('the words under a staff', () => {
     expect(placed(sung(1000, 360, 640, 'home', line))[1]).toEqual([1700, 1300])
   })
 
+  it('take the number of their verse along', () => {
+    const numbered = sung(1000, 900, 640, 'high').replace(
+      '<g class="verse">',
+      '<g class="label"><text x="550" y="1300" text-anchor="end">1.</text></g><g class="verse">',
+    )
+    const [number = [], word = []] = placed(numbered + sung(4000, 360, 3910, 'at'))
+    expect(word[0]).toBe(910)
+    expect(number).toEqual([820, word[1]])
+  })
+
   it('keep half a space under the lowest note, all on one line', () => {
     const words = placed(sung(1000, 900, 910, 'high') + sung(4000, 360, 3910, 'at'))
     const [low = 0, other = 0] = words.map(([, y]) => y)
