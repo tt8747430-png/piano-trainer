@@ -36,6 +36,7 @@ it('moves today’s notices under Yesterday when midnight passes with the page o
     </NotificationsStoreProvider>,
   )
   await expect.element(page.getByText('Today', { exact: true })).toBeVisible()
+  await expect.element(page.getByRole('button', { name: /Unread/ })).toBeVisible()
   vi.setSystemTime(new Date(2026, 11, 31, 0, 1))
   document.dispatchEvent(new Event('visibilitychange'))
   await expect.element(page.getByText('Yesterday', { exact: true })).toBeVisible()

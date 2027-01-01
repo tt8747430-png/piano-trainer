@@ -188,7 +188,9 @@ function NoticeGroup({
               }
               trailing={
                 notice.read ? null : (
-                  <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-link" />
+                  <span className="size-2.5 shrink-0 rounded-full bg-link">
+                    <span className="sr-only">{t('profile.notifications.new')}</span>
+                  </span>
                 )
               }
               onClick={() => open(notice)}
