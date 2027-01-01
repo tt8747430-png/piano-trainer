@@ -1,10 +1,10 @@
 import type { RegisteredRouter, RouteIds } from '@tanstack/react-router'
 import { exerciseOf, isExerciseId, shelfOf } from '@/entities/exercise'
-import { stepLink, stepOf } from '@/entities/step'
+import { stepIdOf, stepLink, stepOf } from '@/entities/step'
 import { isRecord, up, type Up } from '@/shared/lib'
 import type { RouterContext } from './layout-routes'
 import { keyFromParam, keyScale, noteParam } from '@piano/music'
-import { readChordsSearch, readProgressionsSearch, readScalesSearch } from './explorer-search'
+import { readProgressionsSearch, readScalesSearch } from './explorer-search'
 import { readJamSearch } from './player-search'
 
 export interface UpFrom {
@@ -40,9 +40,9 @@ const accountUp: Parent = ({ signedIn }) =>
 
 const toPractice: Parent = () => up({ to: '/practice' })
 const toStepLevel: Parent = async (from) => {
-  const { step } = readChordsSearch({ step: from.search.step })
+  const step = stepOf(from.search.step)
   const { levelOfStep } = await import('./learn-screens')
-  const levelId = step ? levelOfStep(step)?.id : undefined
+  const levelId = step ? levelOfStep(stepIdOf(step))?.id : undefined
   return levelId ? up({ to: '/levels/$levelId', params: { levelId } }) : toPractice(from)
 }
 const toSettings: Parent = () => up({ to: '/settings' })

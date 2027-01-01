@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import { keepContent } from '@/shared/api/content'
 import { createMemoryStorage } from '@/shared/lib'
 import { signedOut } from '@/shared/lib/account/testing/ports'
 import { createContent, createRepositories, createStores } from '../composition-root'
@@ -21,11 +22,39 @@ const above = async (routeId: string, search: object, params: Record<string, str
   parentOf({ routeId, params, search }, { context, signedIn: false, wide: true })
 
 describe('Back from a lesson step', () => {
+  afterEach(() => keepContent([]))
+
   it('leads from its chords to its level', async () => {
     expect(await above('/shell/practice/chords', { step: 'chords:tri' })).toMatchObject({
       to: '/levels/$levelId',
       params: { levelId: 'foundations' },
     })
+  })
+
+  it('leads from its scale to its level', async () => {
+    keepContent([
+      {
+        kind: 'journey',
+        id: 'foundations',
+        version: 'later',
+        body: {
+          id: 'foundations',
+          stage: 'beginner',
+          title: { en: 'Scales', ru: 'Гаммы' },
+          goal: { en: 'Play scales.', ru: 'Играть гаммы.' },
+          chapters: [
+            {
+              id: 'first',
+              title: { en: 'First', ru: 'Первые' },
+              steps: [{ kind: 'scale', scale: 'major' }],
+            },
+          ],
+        },
+      },
+    ])
+    expect(
+      await above('/shell/practice/scales', { kind: 'major', step: 'scale:major' }),
+    ).toMatchObject({ to: '/levels/$levelId', params: { levelId: 'foundations' } })
   })
 
   it('leads to Practice where no step is open', async () => {
