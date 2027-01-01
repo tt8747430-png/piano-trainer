@@ -1,6 +1,13 @@
 import type { LocalText } from '@piano/ui/lib'
 import type { StoreApi } from 'zustand/vanilla'
-import { createSavedStore, isRecord, savedObject, type SavingOptions, keptText } from '@/shared/lib'
+import {
+  createSavedStore,
+  isRecord,
+  listOf,
+  savedObject,
+  type SavingOptions,
+  keptText,
+} from '@/shared/lib'
 import { isLeftFigureId, isRightFigureId } from '../figure-book'
 import { isPatternId } from '../groups'
 import type { LeftFigureId, PatternId, RightFigureId } from '../types'
@@ -48,13 +55,14 @@ function personalPattern(saved: unknown): PersonalPattern | null {
     : null
 }
 
-const listOf = <T>(saved: unknown, keeps: (value: unknown) => value is T): T[] =>
-  Array.isArray(saved) ? [...new Set(saved.filter(keeps))] : []
+const eachOnce = <T>(saved: unknown, keeps: (value: unknown) => value is T): T[] => [
+  ...new Set(listOf(saved).filter(keeps)),
+]
 
 function sanitize(persisted: unknown): PersonalPatternsState {
   const saved = savedObject<PersonalPatternsState>(persisted)
   const seen = new Set<string>()
-  const patterns = (Array.isArray(saved.patterns) ? saved.patterns : []).flatMap((value) => {
+  const patterns = listOf(saved.patterns).flatMap((value) => {
     const pattern = personalPattern(value)
     if (!pattern || seen.has(pattern.id)) return []
     seen.add(pattern.id)
@@ -63,8 +71,8 @@ function sanitize(persisted: unknown): PersonalPatternsState {
   const isThere = (value: unknown): value is string =>
     isPatternId(value) || (typeof value === 'string' && seen.has(value))
   return {
-    favourites: listOf(saved.favourites, isThere),
-    hidden: listOf(saved.hidden, isPatternId),
+    favourites: eachOnce(saved.favourites, isThere),
+    hidden: eachOnce(saved.hidden, isPatternId),
     patterns,
   }
 }

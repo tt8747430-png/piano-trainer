@@ -98,7 +98,7 @@ export function useAccompanimentLibrary(): {
     const part = partOfShelf(group)
     if (part === PERSONAL) return []
     const stage = methodBookOf(part) ? courseById(part)?.stage : undefined
-    const shelf = shelfName({ shelf: group })
+    const shelf = shelfName(group)
     return patternsIn(group).flatMap((id) => {
       const pattern = repository.item(id)
       if (!pattern) return []
@@ -108,7 +108,7 @@ export function useAccompanimentLibrary(): {
   })
   const personal = editablePatterns.map((pattern) => {
     patterns.set(patternItemId(pattern.id), pattern)
-    return patternItem(pattern, PERSONAL, shelfName({ shelf: PERSONAL }), undefined)
+    return patternItem(pattern, PERSONAL, shelfName(PERSONAL), undefined)
   })
   const byBook = parts.flatMap((part) => shelved.filter((item) => item.group === part))
   return { groups, items: [...byBook, ...personal], patterns, personal: making !== undefined }

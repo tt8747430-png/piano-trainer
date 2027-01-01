@@ -70,9 +70,7 @@ export function PatternPage({
     },
     partOf: (item) => {
       const pattern = patterns.get(item.id)
-      return pattern && methodBookOf(item.group) !== undefined
-        ? shelfName({ shelf: pattern.group })
-        : null
+      return pattern && methodBookOf(item.group) !== undefined ? shelfName(pattern.group) : null
     },
   })
   const searched = view.q.trim()

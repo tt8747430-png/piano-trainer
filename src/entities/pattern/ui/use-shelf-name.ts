@@ -2,12 +2,11 @@ import { useLocale } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import { localText } from '@/shared/i18n'
 import { shelfOf } from '../model/groups'
-import type { PatternShelf } from '../model/shelves'
 
-export function useShelfName(): (shelf: PatternShelf) => string {
+export function useShelfName(): (shelf: string) => string {
   const { t } = useTranslation('music')
   const locale = useLocale()
-  return ({ shelf }) => {
+  return (shelf) => {
     if (shelf === 'favourites' || shelf === 'personal' || shelf === 'hidden')
       return t(`patternShelf.${shelf}`)
     const found = shelfOf(shelf)

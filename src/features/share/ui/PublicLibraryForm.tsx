@@ -200,7 +200,7 @@ function PublishForm({
   const set = (next: Partial<PublishFace>) => setFace((was) => ({ ...was, ...next }))
   const addTag = (text: string) => {
     const each = tagOf(text)
-    if (!each || face.tags.length >= TAGS_MAX) return
+    if (!each) return
     if (!face.tags.some((had) => had.toLocaleLowerCase() === each.toLocaleLowerCase()))
       set({ tags: [...face.tags, each] })
     setTag('')
@@ -272,22 +272,24 @@ function PublishForm({
               <X aria-hidden />
             </Button>
           ))}
-          <Field
-            label={t('public.addTag')}
-            labelHidden
-            value={tag}
-            maxLength={TAG_MAX}
-            placeholder={t('public.addTag')}
-            enterKeyHint="done"
-            onChange={setTag}
-            onKeyDown={(event) => {
-              if (event.key !== 'Enter' && event.key !== ',') return
-              event.preventDefault()
-              addTag(tag)
-            }}
-            onBlur={() => addTag(tag)}
-            className="min-w-30 flex-1"
-          />
+          {face.tags.length < TAGS_MAX ? (
+            <Field
+              label={t('public.addTag')}
+              labelHidden
+              value={tag}
+              maxLength={TAG_MAX}
+              placeholder={t('public.addTag')}
+              enterKeyHint="done"
+              onChange={setTag}
+              onKeyDown={(event) => {
+                if (event.key !== 'Enter' && event.key !== ',') return
+                event.preventDefault()
+                addTag(tag)
+              }}
+              onBlur={() => addTag(tag)}
+              className="min-w-30 flex-1"
+            />
+          ) : null}
         </div>
         {suggested.length > 0 && face.tags.length < TAGS_MAX ? (
           <div className="flex flex-wrap gap-2">

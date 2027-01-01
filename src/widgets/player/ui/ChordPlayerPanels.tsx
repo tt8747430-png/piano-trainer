@@ -225,7 +225,7 @@ export function StyleRows({
       }}
       groups={book.families.flatMap(({ name, styles }) =>
         byShelf(styles).map((run) => ({
-          label: [localText(name, locale), run.shelf ? shelfName({ shelf: run.shelf }) : '']
+          label: [localText(name, locale), run.shelf ? shelfName(run.shelf) : '']
             .filter(Boolean)
             .join(' · '),
           options: run.styles.map((style) => ({

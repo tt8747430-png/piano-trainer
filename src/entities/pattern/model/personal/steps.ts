@@ -1,8 +1,7 @@
-import { isRecord, withoutFields } from '@/shared/lib'
+import { isRecord, isText, withoutFields } from '@/shared/lib'
 import { renamePattern } from './ids'
 
-const bothLanguages = (value: unknown) =>
-  typeof value === 'string' ? { en: value, ru: value } : value
+const bothLanguages = (value: unknown) => (isText(value) ? { en: value, ru: value } : value)
 
 export const PERSONAL_PATTERNS_STEPS = {
   1: (saved: unknown): unknown => {
@@ -12,7 +11,7 @@ export const PERSONAL_PATTERNS_STEPS = {
       ...rest,
       patterns: Array.isArray(own)
         ? own.map((pattern: unknown) =>
-            isRecord(pattern) ? { ...pattern, name: bothLanguages(pattern['name']) } : pattern,
+            isRecord(pattern) ? { ...pattern, name: bothLanguages(pattern.name) } : pattern,
           )
         : own,
       nextPattern: nextOwn,
@@ -25,13 +24,13 @@ export const PERSONAL_PATTERNS_STEPS = {
       ...saved,
       patterns: Array.isArray(patterns)
         ? patterns.map((pattern: unknown) =>
-            isRecord(pattern) && typeof pattern['id'] === 'string'
-              ? { ...pattern, id: renamePattern(pattern['id']) }
+            isRecord(pattern) && isText(pattern.id)
+              ? { ...pattern, id: renamePattern(pattern.id) }
               : pattern,
           )
         : patterns,
       favourites: Array.isArray(favourites)
-        ? favourites.map((id: unknown) => (typeof id === 'string' ? renamePattern(id) : id))
+        ? favourites.map((id: unknown) => (isText(id) ? renamePattern(id) : id))
         : favourites,
     }
   },
