@@ -164,6 +164,7 @@ export {
   type OtherVoice,
 } from './voice'
 export {
+  bassRole,
   chordBass,
   chordSymbol,
   qualityRootSpelling,
@@ -178,6 +179,7 @@ export {
   partsOfKind,
   type Chord,
   type ChordKind,
+  withQuality,
 } from './chord'
 export {
   CHORD_FAMILIES,

@@ -123,6 +123,14 @@ export function useChordPlayerPage() {
     if (held) hold(held)
   }
 
+  const openLinkId = useRef<string | undefined>(undefined)
+  useEffect(() => {
+    openLinkId.current = view.link
+    return () => {
+      openLinkId.current = undefined
+    }
+  }, [view.link])
+
   const arrived = useRef(false)
   const arrive = useEffectEvent(() => {
     if (arrived.current || (view.p === undefined && view.link === undefined)) return
@@ -132,6 +140,7 @@ export function useChordPlayerPage() {
       const linkId = view.link
       sayWhile(t('chordPlayer.online.opening'))
       void openLink(chordShare, store, linkId).then((opened) => {
+        if (openLinkId.current !== linkId) return sayDone()
         if (opened.ok && opened.value) {
           sayDone()
           return openSheet(opened.value)

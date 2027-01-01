@@ -44,7 +44,7 @@ export function dropMove(
 ):
   | { readonly kind: 'section'; readonly from: number; readonly to: number }
   | { readonly kind: 'chord'; readonly from: ChordPlace; readonly to: ChordPlace }
-  | { readonly kind: 'key'; readonly key: number; readonly to: ChordPlace }
+  | { readonly kind: 'key'; readonly to: ChordPlace }
   | null {
   const active = readDragId(activeId)
   const over = readDragId(overId)
@@ -55,7 +55,7 @@ export function dropMove(
   }
   if (over.kind !== 'chord' && over.kind !== 'end') return null
   const to = { section: over.section, index: over.kind === 'chord' ? over.index : END }
-  if (active.kind === 'key') return { kind: 'key', key: active.index, to }
+  if (active.kind === 'key') return { kind: 'key', to }
   if (active.kind !== 'chord') return null
   if (to.section === active.section && to.index === active.index) return null
   return { kind: 'chord', from: { section: active.section, index: active.index }, to }

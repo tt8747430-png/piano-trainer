@@ -17,6 +17,7 @@ import { useNoteSpelling } from '@piano/ui/lib'
 import { CHORD_BEATS } from '@piano/music/arrangement'
 import { LayerFloor } from '@piano/ui/lib'
 import {
+  bassRole,
   chordBass,
   chordPlayed,
   chordSymbol,
@@ -29,6 +30,7 @@ import {
   typedChord,
   sameNote,
   spellChord,
+  withQuality,
   type Chord,
   type ChordKind,
   type ChordQuality,
@@ -38,6 +40,7 @@ import { isMidiConnected, useMidiChord, useMidiConnection } from '@/features/pla
 import { likeliestChords } from '../model/key-chords'
 
 const BASS_ROLES = ['root', '3rd', '5th', '7th'] as const
+const OTHER_BASS = 'other'
 const QUALITIES: readonly ChordQuality[] = [
   'maj',
   'min',
@@ -98,10 +101,8 @@ export function ChordDialog({
   }
   const read = typed === null ? chord : readTyped(typed)
   const tones = spellChord(chord.root, chord.quality)
-  const bassRole =
-    chord.bass === undefined
-      ? 'root'
-      : (tones.find((tone) => tone.note.letter === chord.bass?.letter)?.role ?? 'root')
+  const role = bassRole(chord)
+  const offeredRole = BASS_ROLES.find((each) => each === role)
   const kinds: readonly ChordKind[] =
     isTableQuality(chord.quality) && QUALITIES.includes(chord.quality)
       ? QUALITIES
@@ -189,7 +190,7 @@ export function ChordDialog({
                       }))}
                       onChange={(suffix) => {
                         const quality = kinds.find((each) => qualitySuffix(each) === suffix)
-                        if (quality) take({ root: chord.root, quality })
+                        if (quality) take(withQuality(chord, quality))
                       }}
                     />
                   </>
@@ -202,21 +203,27 @@ export function ChordDialog({
                   <Picker
                     label={t('chordPlayer.chord.bass')}
                     look="quiet"
-                    value={bassRole}
-                    options={BASS_ROLES.flatMap((role) => {
-                      const tone = tones.find((each) => each.role === role)
-                      if (!tone && role !== 'root') return []
-                      return [
-                        {
-                          value: role,
-                          label:
-                            role === 'root' || !tone
-                              ? t('chordPlayer.chord.bassRoot', { note: spell(chord.root) })
-                              : spell(tone.note),
-                        },
-                      ]
-                    })}
+                    value={offeredRole ?? OTHER_BASS}
+                    options={[
+                      ...BASS_ROLES.flatMap((role) => {
+                        const tone = tones.find((each) => each.role === role)
+                        if (!tone && role !== 'root') return []
+                        return [
+                          {
+                            value: role,
+                            label:
+                              role === 'root' || !tone
+                                ? t('chordPlayer.chord.bassRoot', { note: spell(chord.root) })
+                                : spell(tone.note),
+                          },
+                        ]
+                      }),
+                      ...(offeredRole === undefined && chord.bass
+                        ? [{ value: OTHER_BASS, label: spell(chord.bass) }]
+                        : []),
+                    ]}
                     onChange={(role) => {
+                      if (role === OTHER_BASS) return
                       const tone = tones.find((each) => each.role === role)
                       const { bass: _bass, bassQuality: _lower, ...plain } = chord
                       take(

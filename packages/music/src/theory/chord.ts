@@ -8,7 +8,7 @@ import {
 } from './chord-quality'
 import type { LabelledInterval } from './interval'
 import { transposeNote } from './key'
-import { noteName, pitchClassOf, plainRoot, type SpelledNote } from './note'
+import { noteName, pitchClassOf, plainRoot, sameNote, type SpelledNote } from './note'
 import type { PitchClass } from './pitch'
 import { toneAbove, type Tone } from './tone'
 
@@ -74,6 +74,20 @@ export function chordBass(root: SpelledNote, kind: ChordKind, bass: SpelledNote)
   const pc = pitchClassOf(bass)
   const tone = spellChord(root, kind).find((each) => each.pitchClass === pc)?.note
   return tone && plainRoot(tone) === tone ? tone : bass
+}
+
+export function bassRole({ root, quality, bass }: Chord): Tone['role'] | null {
+  if (!bass) return 'root'
+  return spellChord(root, quality).find((tone) => sameNote(tone.note, bass))?.role ?? null
+}
+
+export function withQuality(chord: Chord, quality: ChordKind): Chord {
+  const role = bassRole(chord)
+  if (role === null) return { ...chord, quality }
+  const bass = spellChord(chord.root, quality).find((tone) => tone.role === role)?.note
+  return role === 'root' || !bass
+    ? { root: chord.root, quality }
+    : { root: chord.root, quality, bass: chordBass(chord.root, quality, bass) }
 }
 
 export function transposeChord(chord: Chord, from: SpelledNote, to: SpelledNote): Chord {

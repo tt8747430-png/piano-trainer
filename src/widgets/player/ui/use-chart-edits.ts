@@ -149,7 +149,7 @@ export function useChartEdits(hand: ChordTrackInHand, band: ArrangerPlay) {
   }
   const addKeyChord = (chord: Chord) => {
     hear(chord)
-    if (picked && chordAt(shown, picked)) {
+    if (!playing && picked && chordAt(shown, picked)) {
       inSection(picked.section, (each) => setChord(each, picked.index, chord))
       return
     }

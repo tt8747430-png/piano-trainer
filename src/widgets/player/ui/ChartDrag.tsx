@@ -62,6 +62,7 @@ export function ChartDrag({
   const reduced = useMediaQuery(REDUCED_MOTION)
   const sensors = useDragSensors({ lands })
   const [inHand, setInHand] = useState<string | null>(null)
+  const [keyChord, setKeyChord] = useState<Chord | undefined>()
   const { shown } = hand
   const meter = shown.meter
   const sectionName = (index: number) => {
@@ -74,7 +75,7 @@ export function ChartDrag({
       if (!dragged) return undefined
       const sections = shown.sections.length
       if (dragged.kind === 'key') {
-        const chord = tiles[dragged.index]
+        const chord = keyChord ?? tiles[dragged.index]
         return chord ? { name: printedChord(chord) } : undefined
       }
       const name = sectionName(dragged.section)
@@ -101,10 +102,9 @@ export function ChartDrag({
     else if (move?.kind === 'chord')
       hand.editShown((sheet) => moveChordAcross(sheet, move.from, move.to))
     else if (move?.kind === 'key') {
-      const chord = tiles[move.key]
-      if (chord)
+      if (keyChord)
         inSection(move.to.section, (each) =>
-          insertChord(each, Math.min(move.to.index, sectionChords(each).length), chord, meter),
+          insertChord(each, Math.min(move.to.index, sectionChords(each).length), keyChord, meter),
         )
     }
   }
@@ -114,14 +114,18 @@ export function ChartDrag({
       ? chordAt(shown, { section: held.section, index: held.index })
       : undefined
   const heldSection = held?.kind === 'section' ? shown.sections[held.section] : undefined
-  const heldKey = held?.kind === 'key' ? tiles[held.index] : undefined
+  const heldKey = held?.kind === 'key' ? keyChord : undefined
 
   return (
     <DndContext
       sensors={sensors}
       collisionDetection={scopedCollision}
       accessibility={words}
-      onDragStart={({ active }) => setInHand(String(active.id))}
+      onDragStart={({ active }) => {
+        const dragged = readDragId(active.id)
+        setInHand(String(active.id))
+        setKeyChord(dragged?.kind === 'key' ? tiles[dragged.index] : undefined)
+      }}
       onDragEnd={onDrop}
       onDragCancel={() => setInHand(null)}
     >
