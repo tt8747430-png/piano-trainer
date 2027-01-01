@@ -1,3 +1,4 @@
+import { KeptField } from '@piano/ui'
 import { useShallow } from 'zustand/react/shallow'
 import { useTranslation } from 'react-i18next'
 import { ListOrdered } from 'lucide-react'
@@ -9,7 +10,6 @@ import {
   type EndingMarks,
 } from '@piano/music'
 import { chosenBars, endingAt, useEditorState, useEditorActions } from '@/features/edit-score'
-import { KeptField } from '../layout/KeptField'
 import { PopoverKey } from './palette-keys'
 
 const NUMBERS_MOST = 20

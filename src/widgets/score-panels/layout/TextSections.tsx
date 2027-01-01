@@ -28,8 +28,7 @@ import {
   type TextStyles,
 } from '@piano/music/notation'
 import { CAPO_FRETS } from '@piano/music/arrangement'
-import { Button, Choice, Group, NumberInput, Picker, Row } from '@piano/ui'
-import { KeptField } from './KeptField'
+import { Button, Choice, Group, NumberInput, Picker, Row, KeptField } from '@piano/ui'
 import { printedChords } from './layout-choices'
 import { useLayoutEdit } from './layout-edit'
 import { LayoutChoices, LayoutMeasures, LayoutSection } from './LayoutSection'

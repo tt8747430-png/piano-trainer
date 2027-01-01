@@ -18,8 +18,17 @@ import {
   type PageFrame,
   type PageTemplate,
 } from '@piano/music/notation'
-import { ActionMenu, Button, Choice, Group, NumberInput, Picker, Row, Stepper } from '@piano/ui'
-import { KeptField } from './KeptField'
+import {
+  ActionMenu,
+  Button,
+  Choice,
+  Group,
+  NumberInput,
+  Picker,
+  Row,
+  Stepper,
+  KeptField,
+} from '@piano/ui'
 import { useLayoutEdit } from './layout-edit'
 
 const FACTS = [

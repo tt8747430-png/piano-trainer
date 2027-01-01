@@ -24,8 +24,7 @@ import {
   type PageTemplate,
 } from '@piano/music/notation'
 import { useFramesInHand, usePageToShow, useEditorStore } from '@/features/edit-score'
-import { Button, Group, Picker, Row, Stepper } from '@piano/ui'
-import { KeptField } from './KeptField'
+import { Button, Group, Picker, Row, Stepper, KeptField } from '@piano/ui'
 import { useLayoutEdit } from './layout-edit'
 import { TemplateFrames } from './TemplateFrames'
 

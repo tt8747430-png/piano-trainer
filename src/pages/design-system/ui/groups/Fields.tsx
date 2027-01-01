@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { SearchBox, Button, Field, NumberInput, RenameField } from '@piano/ui'
+import { SearchBox, Button, Field, KeptField, NumberInput, RenameField } from '@piano/ui'
 import { Switch } from '@piano/ui/primitives/switch'
 import { Live, Specimen } from '../Specimen'
 import { exampleFilter } from './example-filter'
@@ -87,6 +87,19 @@ export function Fields() {
               max={50}
               step={0.5}
               onChange={set}
+            />
+          )}
+        </Live>
+      </Specimen>
+      <Specimen name="KeptField">
+        <Live start={t('words.playlist')}>
+          {(value, set) => (
+            <KeptField
+              required
+              label={t('words.title')}
+              value={value}
+              maxLength={60}
+              onKeep={set}
             />
           )}
         </Live>

@@ -1,9 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { ListStart } from 'lucide-react'
 import { REHEARSAL_COUNTS, rehearsalPlaceOf, rehearsalText, type RehearsalMark } from '@piano/music'
-import { Picker } from '@piano/ui'
+import { Picker, KeptField } from '@piano/ui'
 import { chosenBars, rehearsalAt, useEditorState, useEditorActions } from '@/features/edit-score'
-import { KeptField } from '../layout/KeptField'
 import { PopoverKey } from './palette-keys'
 
 const PLACE_MOST = 3
