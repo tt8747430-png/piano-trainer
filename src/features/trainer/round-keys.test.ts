@@ -101,3 +101,18 @@ it('names the degrees of a scale on its keys as the language writes them', () =>
   expect(texts(keyDegrees(major))).toEqual(['I', 'II'])
   expect(texts(buildScale(note('G'), 'major', undefined)).slice(0, 2)).toEqual(['I', 'II'])
 })
+
+it.each([
+  ['an octave higher', [72, 74, 76, 79, 81, 83, 84], 77],
+  ['two octaves lower', [36, 38, 40, 43, 45, 47, 48], 41],
+  ['where the answer stands', [60, 62, 64, 67, 69, 71, 72], 65],
+  ['in two octaves at once', [67, 69, 71, 72, 62, 64], 65],
+])('names a missed note of a scale in the octave it was played in: %s', (_, played, missed) => {
+  const { marks } = answerKeys(
+    buildScale(note('C'), 'major', undefined),
+    played.map(midi),
+    inEnglish,
+  )
+  const missing = [...marks].filter(([, mark]) => mark.state === 'missing').map(([key]) => key)
+  expect(missing).toEqual([midi(missed)])
+})

@@ -4,6 +4,7 @@ import {
   keyScale,
   MIDDLE_C,
   midi,
+  PIANO,
   pitchClass,
   placeChord,
   placeScale,
@@ -251,6 +252,18 @@ function oneKey(
   }
 }
 
+const OCTAVE = 12
+
+function octaveOfPlaying(keys: readonly Midi[], played: readonly Midi[]): number {
+  const [lowest = PIANO.from, highest = PIANO.to] = [Math.min(...keys), Math.max(...keys)]
+  const shifts = [0, 1, -1, 2, -2, 3, -3, 4, -4]
+    .map((octaves) => octaves * OCTAVE)
+    .filter((shift) => lowest + shift >= PIANO.from && highest + shift <= PIANO.to)
+  const shared = (shift: number) =>
+    played.filter((key) => keys.some((own) => own + shift === key)).length
+  return shifts.reduce((best, shift) => (shared(shift) > shared(best) ? shift : best), 0)
+}
+
 export function answerKeys(
   question: Question,
   selected: readonly Midi[],
@@ -267,11 +280,13 @@ export function answerKeys(
     )
   const keys = placed(question)
   if (question.mode === 'key-degrees') return degreeKeys(keys, selected, named)
+  const answer = keys.map((key) => key.midi)
+  const shift = octaveOfPlaying(answer, selected)
   const { marks, wrong, missing } = checkedKeys(selected, {
-    keys: keys.map((key) => key.midi),
+    keys: answer.map((key) => midi(key + shift)),
     marks: new Map(
       keys.map((key) => [
-        key.midi,
+        midi(key.midi + shift),
         asksScale(question) ? degreeMark(key.tone, named) : toneMark(key.tone),
       ]),
     ),
