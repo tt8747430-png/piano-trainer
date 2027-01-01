@@ -36,7 +36,7 @@ import {
 import { versesInOrder } from './sections'
 import { nextInTurn } from './time-patterns'
 import { barsSpan } from './timeline'
-import { slotsOf, spliceAll, withSlots, type HeldAcross, type Slot } from './structure'
+import { slotsOf, spliceAll, withSlots, type Slot } from './structure'
 
 export interface BarRange {
   readonly from: number
@@ -891,11 +891,7 @@ export function lengthenBar(draft: Draft, at: Tick, ticks: Tick): Draft {
   return spliceAll(withSlots(draft, slots), at, 0, ticks, 'stretched')
 }
 
-export function removeTime(
-  draft: Draft,
-  { from, to }: { from: Tick; to: Tick },
-  across: HeldAcross = 'cut',
-): Draft {
+export function removeTime(draft: Draft, { from, to }: { from: Tick; to: Tick }): Draft {
   if (to <= from) return draft
   const touched = barsOf(draft)
     .filter(({ start, bar }) => start < to && start + bar.ticks > from)
@@ -923,7 +919,6 @@ export function removeTime(
       placed.start + a,
       cut,
       0,
-      across,
     )
   }, draft)
 }

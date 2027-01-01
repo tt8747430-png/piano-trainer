@@ -1,3 +1,4 @@
+import { cutNote } from './cut-note'
 import type { PlacedNote } from '@piano/music/arrangement'
 import {
   sameEnding,
@@ -20,7 +21,6 @@ import {
   type Key,
   type Letter,
   type Midi,
-  type NoteMarks,
   type NoteVoice,
   type QuarterAccidental,
   type Microtone,
@@ -332,7 +332,7 @@ export function closeGap(
   const { from, to } = span
   if (to <= from) return draft
   if (scope === 'bar') {
-    const shorter = fitsBarLength(to - from) ? removeTime(draft, span, 'stretched') : draft
+    const shorter = fitsBarLength(to - from) ? removeTime(draft, span) : draft
     return shorter === draft ? closeGap(draft, layer, span, { scope: 'global', stop }) : shorter
   }
   if (stop !== null && stop > from) {
@@ -1283,35 +1283,6 @@ export const canTie = (draft: Draft, layer: NoteLayer, span: Tick | TickSpan): b
   tieNotes(draft, layer, span) !== draft ||
   (typeof span === 'number' && endingAt(draft, layer, span).length > 0 && span < totalTicks(draft))
 
-const HELD_MARKS = [
-  'quarter',
-  'microtone',
-  'natural',
-  'head',
-  'cue',
-  'slash',
-  'stem',
-  'uncautioned',
-] as const satisfies readonly (keyof NoteMarks)[]
-
-function cut(n: PlacedNote, at: Tick): PlacedNote[] {
-  const end = n.startTick + n.durationTicks
-  if (at <= n.startTick || at >= end) return [n]
-  const held = Object.fromEntries(
-    HELD_MARKS.flatMap((key) => (n.marks?.[key] === undefined ? [] : [[key, n.marks[key]]])),
-  )
-  const { marks: _marks, lyrics: _lyrics, finger: _finger, ...plain } = n
-  return [
-    { ...n, durationTicks: at - n.startTick },
-    {
-      ...plain,
-      startTick: at,
-      durationTicks: end - at,
-      ...(Object.keys(held).length > 0 ? { marks: held } : {}),
-    },
-  ]
-}
-
 export const canSplit = (notes: readonly PlacedNote[], ticks: Tick): boolean =>
   ticks > 0 && notes.some((n) => n.durationTicks > ticks)
 
@@ -1325,7 +1296,7 @@ export function splitNotes(
   if (ticks <= 0) return draft
   const chosen = new Set(notesOf(draft, layer).filter(isAt(where)))
   const pieces = (n: PlacedNote): PlacedNote[] => {
-    const [first, rest] = cut(n, n.startTick + ticks)
+    const [first, rest] = cutNote(n, n.startTick + ticks)
     return first && rest ? [first, ...(every ? pieces(rest) : [rest])] : [n]
   }
   return withNotes(

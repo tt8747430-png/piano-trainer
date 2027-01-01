@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { clefsInForce, TICKS_PER_BEAT } from '@piano/music'
+import type { PlacedNote } from '@piano/music/arrangement'
 import { barsOf, forcesOf, readDraft, type Draft, type PieceMusic } from '@/entities/piece'
 import { copyBars, deleteBars, insertBarBefore, joinBars, pasteBars } from './bars'
 import { setClefIn } from './clefs'
@@ -39,6 +40,43 @@ describe('the bars after an edit keep their clef, key and time', () => {
     const joined = joinBars(changed, { from: 0, to: 1 })
     expect(forces(joined)).toEqual(['4/4', '3/4', '3/4'])
     expect(keys(joined)).toEqual([undefined, keys(changed)[1], undefined])
+  })
+})
+
+describe('a note held past a deleted bar', () => {
+  const beats = (notes: readonly PlacedNote[] = []) =>
+    notes.map((n) => [n.startTick / TICKS_PER_BEAT, n.durationTicks / TICKS_PER_BEAT])
+  const held = (from: number, length: number): Draft => {
+    const draft = tune()
+    return {
+      ...draft,
+      staves: draft.staves.map((staff) => ({
+        ...staff,
+        notes: staff.notes.slice(0, 1).map((n) => ({
+          ...n,
+          startTick: from * TICKS_PER_BEAT,
+          durationTicks: length * TICKS_PER_BEAT,
+          finger: 2,
+          lyrics: [{ text: 'la', hyphen: false, held: 0 }],
+        })),
+      })),
+    }
+  }
+
+  it.each([
+    ['begun in it, is left from the next bar on', held(7, 3), [[4, 2]]],
+    ['begun before it, loses only that bar', held(2, 8), [[2, 4]]],
+    ['ending in it, ends at its barline', held(2, 4), [[2, 2]]],
+    ['wholly inside it, goes', held(5, 3), []],
+  ])('%s', (_what, draft, expected) => {
+    expect(beats(deleteBars(draft, { from: 1, to: 1 }).staves[0]?.notes)).toEqual(expected)
+  })
+
+  it('keeps its finger and words with its beginning', () => {
+    const [left] = deleteBars(held(7, 3), { from: 1, to: 1 }).staves[0]?.notes ?? []
+    expect(left).toMatchObject({ midi: 72 })
+    expect(left).not.toHaveProperty('finger')
+    expect(left).not.toHaveProperty('lyrics')
   })
 })
 
