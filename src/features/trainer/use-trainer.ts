@@ -113,6 +113,7 @@ export function useTrainer(asks: Asks, options: TrainerOptions): TrainerRun {
   }
 
   const sumUp = (ended: RunState) => {
+    audio.stop()
     const summary = runSummary(ended)
     if (options.runKey && ended.answered.length > 0 && !summary.cards) {
       const { accuracy, bestStreak, answered, averageMs } = summary

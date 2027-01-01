@@ -86,7 +86,7 @@ export function createSampler(
     return manifest !== null
   }
   void read()
-  const ringing = new Map<SamplerKey, { voice: SamplerVoice; stops: number }>()
+  const ringing = new Map<SamplerKey, { voice: SamplerVoice; starts: number; stops: number }>()
 
   const urlOf = (sample: SampleFile) => loader.urlOf(instrument, sample.file)
   const wanted = (key: SamplerKey, velocity: number) =>
@@ -94,7 +94,7 @@ export function createSampler(
 
   const cut = (key: SamplerKey, at: number) => {
     const held = ringing.get(key)
-    if (held && held.stops > at) held.voice.release(at, CUT)
+    if (held && held.starts <= at && held.stops > at) held.voice.release(at, CUT)
   }
 
   return {
@@ -146,6 +146,7 @@ export function createSampler(
       source.connect(output).connect(destination)
       source.start(at)
       const held = {
+        starts: at,
         stops: Infinity,
         voice: {
           source,
@@ -159,7 +160,9 @@ export function createSampler(
           },
         },
       }
-      ringing.set(key, held)
+      const coming = ringing.get(key)
+      if (oneVoiceAKey && coming && coming.starts > at) held.voice.release(coming.starts, CUT)
+      else ringing.set(key, held)
       return held.voice
     },
   }

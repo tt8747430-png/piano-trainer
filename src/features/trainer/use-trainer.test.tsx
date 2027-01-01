@@ -16,7 +16,7 @@ const record = {
   ran: vi.fn<(key: string, run: { whole: boolean }) => void>(),
 }
 
-it('silences an answer when the next question comes', async () => {
+it('silences an answer when the next question comes, and when the run ends', async () => {
   const audio = createWebAudioOutput()
   const stop = vi.spyOn(audio, 'stop')
   const plan = checkPlan('chords:tri', () => [])
@@ -35,6 +35,9 @@ it('silences an answer when the next question comes', async () => {
   stop.mockClear()
   await act(() => result.current.next())
   expect(result.current.round.question).not.toBe(question)
+  expect(stop).toHaveBeenCalledOnce()
+  stop.mockClear()
+  await act(() => result.current.stop())
   expect(stop).toHaveBeenCalledOnce()
 })
 

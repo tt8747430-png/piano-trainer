@@ -684,7 +684,8 @@ export function createWebAudioOutput({
       if (sampled) {
         sampled.release(at + sound.duration)
         voice = recordedVoice(sampled, ended)
-      } else voice = playNote(context, sound, at, gain, ended)
+      } else
+        voice = playNote(context, { ...sound, cents: cents + (sound.cents ?? 0) }, at, gain, ended)
       strings.set(string, { voice, end: at + sound.duration })
     } else if (sound.kind === 'drum') {
       const sampled = instruments?.drum(
@@ -745,7 +746,7 @@ export function createWebAudioOutput({
         key,
         sampled
           ? recordedVoice(sampled, none)
-          : struckString(audio, { key, at: audio.currentTime, peak: gain * level }, out),
+          : struckString(audio, { key, cents, at: audio.currentTime, peak: gain * level }, out),
       )
       watch()
     },
@@ -891,7 +892,7 @@ export function createWebAudioOutput({
     press: voice.press,
     release: voice.release,
     pedal: voice.pedal,
-    pedals: voice.pedals,
+    letGo: voice.letGo,
     loadRecording: (src) => void fetchRecording(src),
     playRecording(src, play, volume) {
       const audio = openContext()

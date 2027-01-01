@@ -15,6 +15,7 @@ type OpenedMicrophone =
 interface MicrophoneOptions {
   readonly cancelEcho?: boolean
   readonly frames?: number
+  readonly onLost?: () => void
 }
 
 export type OpenMicrophone = (options?: MicrophoneOptions) => Promise<OpenedMicrophone>
@@ -65,6 +66,8 @@ export const openBrowserMicrophone: OpenMicrophone = async (options = {}) => {
   }
   analyser.fftSize = options.frames ?? 8192
   source.connect(analyser)
+  for (const track of stream.getTracks())
+    track.addEventListener('ended', () => options.onLost?.(), { once: true })
   let closed = false
   const microphone: Microphone = {
     sampleRate: context.sampleRate,

@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import { withPlayedRun } from './changes'
+import { readProgress } from './store'
 import { EMPTY_PROGRESS, type PlayedResult } from './types'
 
 const KEY = 'play:saints:1'
@@ -27,4 +28,11 @@ it.each<[string, Partial<PlayedResult>, number]>([
     new Date('2026-12-02T10:00:00Z'),
   )
   expect(after.trainers[KEY]?.fastestClean).toBe(fastest)
+})
+
+it.each([82.5, 8, 640])('reads back a run played at %s quarters a minute', (tempo) => {
+  const at = new Date('2026-12-01T10:00:00Z')
+  const saved = readProgress(withPlayedRun(EMPTY_PROGRESS, KEY, { ...clean, tempo }, at))
+  expect(saved.history).toHaveLength(1)
+  expect(saved.trainers[KEY]?.fastestClean).toBe(tempo)
 })

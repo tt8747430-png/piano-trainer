@@ -58,7 +58,7 @@ import { modeFeedback, type ModeFeedback } from './mode-feedback'
 import { SLOWER, speedTempo } from './speeds'
 
 const NO_CHANGE: PlayerStaves = {}
-const MICROPHONE_LAG_MS = 50
+const MICROPHONE_LAG_MS = 115
 
 const MUTED: Readonly<Record<Hands, StaffId | undefined>> = {
   both: undefined,

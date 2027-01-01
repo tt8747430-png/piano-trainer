@@ -135,7 +135,13 @@ export function RunLayout({
   )
   const keysNow = useMemo(() => [...marks.keys()], [marks])
   const extras: SettingsExtras = {
-    head: <RunHead tile={tile} title={title} detail={t('music:bpm', { tempo: player.tempo })} />,
+    head: (
+      <RunHead
+        tile={tile}
+        title={title}
+        detail={t('music:bpm', { tempo: Math.round(player.tempo) })}
+      />
+    ),
     pages: [
       {
         id: 'playback',
@@ -189,7 +195,7 @@ export function RunLayout({
     const summary = songRun({
       ...result,
       onRetry: (tempo) => again(() => player.setTempo(tempo)),
-      tempoNow: player.tempo,
+      tempoNow: Math.round(player.tempo),
       onNext: goOn,
       done: onClose,
       ...(byEar

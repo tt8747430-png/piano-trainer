@@ -43,6 +43,14 @@ export function detectPitch(samples: Float32Array, sampleRate: number): number |
   return sampleRate / (period + shift)
 }
 
+const QUICK_FRAMES = 2048
+const QUICK_LOWEST = 60
+
+export function detectPitchSoon(samples: Float32Array, sampleRate: number): number | null {
+  const quick = detectPitch(samples.subarray(-QUICK_FRAMES), sampleRate)
+  return quick !== null && quick >= QUICK_LOWEST ? quick : detectPitch(samples, sampleRate)
+}
+
 export const nearestNote = (frequency: number, a4 = 440): number =>
   Math.round(69 + 12 * Math.log2(frequency / a4))
 

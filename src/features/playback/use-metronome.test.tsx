@@ -81,3 +81,44 @@ it.each(['leaving the page', 'a second press'])(
     expect(play).not.toHaveBeenCalled()
   },
 )
+
+async function stoodAt(seconds: number) {
+  const audio = createWebAudioOutput()
+  let clock = 0
+  vi.spyOn(audio, 'now').mockImplementation(() => clock)
+  vi.spyOn(audio, 'unlock').mockResolvedValue(undefined)
+  const play = vi.spyOn(audio, 'play')
+  const stop = vi.spyOn(audio, 'stop')
+  const { result, act } = await rendered(audio)
+  await act(() => result.current.setSound('click'))
+  await act(() => result.current.setBpm(60))
+  await act(() => result.current.setSubdivision('16ths'))
+  await act(() => result.current.toggle())
+  clock = seconds
+  play.mockClear()
+  stop.mockClear()
+  const clicks = () =>
+    play.mock.calls.flatMap(([sounds, from = 0]) => sounds.map(({ at }) => from + at))
+  return { metronome: () => result.current, act, stop, clicks }
+}
+
+it('keeps the clicks it has planned when the flash or the volume changes', async () => {
+  const { metronome, act, stop } = await stoodAt(0.3)
+  await act(() => metronome().setFlash(true))
+  await act(() => metronome().setVolume(40))
+  expect(stop).not.toHaveBeenCalled()
+})
+
+it('finishes the beat it is in and meets the next one in time when its sound changes', async () => {
+  const { metronome, act, clicks } = await stoodAt(1.07)
+  await act(() => metronome().setSound('beep'))
+  expect(clicks()[0]).toBeCloseTo(1.1)
+  const middle = await stoodAt(0.5)
+  await middle.act(() => middle.metronome().setSound('beep'))
+  expect(
+    middle
+      .clicks()
+      .slice(0, 3)
+      .map((at) => Math.round(at * 100)),
+  ).toEqual([60, 85, 110])
+})

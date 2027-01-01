@@ -1,7 +1,7 @@
 import { selectTuner, useSettings } from '@/entities/settings'
 import type { OpenMicrophone } from '@/shared/api/audio'
 import {
-  detectPitch,
+  detectPitchSoon,
   hear,
   levelOf,
   midi,
@@ -12,7 +12,7 @@ import {
 } from '@piano/music'
 import { useMicrophone, type MicrophoneInput } from './use-microphone'
 
-const NOTES = { frames: 2048, everyMs: 50, nothing: NOTHING_HEARD } as const
+const NOTES = { frames: 4096, everyMs: 50, nothing: NOTHING_HEARD } as const
 
 export function useMicrophoneNotes(
   active: boolean,
@@ -24,7 +24,7 @@ export function useMicrophoneNotes(
     active,
     NOTES,
     (before, samples, sampleRate) => {
-      const frequency = detectPitch(samples, sampleRate)
+      const frequency = detectPitchSoon(samples, sampleRate)
       const { hearing, onset } = hear(
         before,
         frequency === null ? null : midi(nearestNote(frequency, a4)),

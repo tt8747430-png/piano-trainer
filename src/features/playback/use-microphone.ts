@@ -41,7 +41,10 @@ export function useMicrophone<Heard>(
     let closed = false
     let release = () => {}
     let timer: ReturnType<typeof setInterval> | undefined
-    void microphone({ cancelEcho, frames }).then((opened) => {
+    const onLost = () => {
+      if (!closed) setListening({ kind: 'refused', problem: 'missing' })
+    }
+    void microphone({ cancelEcho, frames, onLost }).then((opened) => {
       if (!opened.ok) {
         if (!closed) setListening({ kind: 'refused', problem: opened.problem })
         return

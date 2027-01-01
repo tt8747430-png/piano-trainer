@@ -23,7 +23,7 @@ export interface AudioOutput {
   press(key: Midi, velocity: number): void
   release(key: Midi): void
   pedal(pedal: PedalKind, down: boolean): void
-  pedals(): Readonly<Record<PedalKind, boolean>>
+  letGo(): void
   bounce(sounds: readonly Sound[], seconds: number, gain?: SoundGain): Promise<AudioBuffer | null>
   room(room: Room): void
   lean(on: boolean): void

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { midi, note } from '@piano/music'
 import { keySignatureQuestion } from './draw'
 import { roundReducer, startRound, type Question, type RoundEvent } from './round-machine'
-import { isWhole, runAnswered, savedAnswers, startRun, stopRun } from './run'
+import { isWhole, runAnswered, runSummary, savedAnswers, startRun, stopRun } from './run'
 import { questionOf, savedOf } from './saved-question'
 
 const READ_C: Question = {
@@ -43,6 +43,16 @@ describe('a run’s answers', () => {
     const run = startRun(10, 0)
     expect(runAnswered(run, startRound(READ_C), 10)).toBe(run)
   })
+})
+
+it('calls a long run with one mistake 99 %, never perfect', () => {
+  const right = answered(READ_C, { type: 'pressKey', midi: midi(60) })
+  const wrong = answered(READ_C, { type: 'pressKey', midi: midi(62) })
+  const run = Array.from({ length: 250 }).reduce<ReturnType<typeof startRun>>(
+    (going, _, at) => runAnswered(going, at === 3 ? wrong : right, at),
+    startRun(Infinity, 0),
+  )
+  expect(runSummary(run).accuracy).toBe(99)
 })
 
 describe('a whole run', () => {

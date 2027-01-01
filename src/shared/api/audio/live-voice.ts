@@ -12,7 +12,7 @@ interface LiveVoice {
   press(key: Midi, velocity: number): void
   release(key: Midi): void
   pedal(pedal: PedalKind, down: boolean): void
-  pedals(): Readonly<Record<PedalKind, boolean>>
+  letGo(): void
 }
 
 interface LiveRender {
@@ -58,6 +58,13 @@ export function createLiveVoice(render: LiveRender): LiveVoice {
       apply({ kind: 'pedal', pedal, down })
       render.changed(damper)
     },
-    pedals: () => damper.pedals,
+    letGo() {
+      for (const key of holds.keys()) apply({ kind: 'release', midi: key })
+      for (const [pedal, held] of pedalHolds)
+        if (held > 0) apply({ kind: 'pedal', pedal, down: false })
+      holds.clear()
+      pedalHolds.clear()
+      render.changed(damper)
+    },
   }
 }

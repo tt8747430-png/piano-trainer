@@ -12,7 +12,6 @@ import {
   type SavingOptions,
   isPercent,
 } from '@/shared/lib'
-import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import { keptAnswers, runAnswers } from './answers'
 import { keptDays } from './days'
 import {
@@ -137,7 +136,7 @@ const isTempoKey = (key: string): key is string =>
   /^[a-z][a-z0-9-]*(:[0-9]+)?:[A-G](#|b)?m?$/.test(key)
 
 const isTempo = (value: unknown): value is number =>
-  isCount(value) && value >= TEMPO_RANGE.min && value <= TEMPO_RANGE.max
+  typeof value === 'number' && Number.isFinite(value) && value > 0
 
 const isDayKey = (key: string): key is string => /^\d{4}-\d{2}-\d{2}$/.test(key)
 

@@ -31,7 +31,7 @@ export function RunControls({
         </Button>
         <PlayButton label={t('run.play')} playing={playing} onPlay={playing ? onStop : onStart} />
         <Button icon={Gauge} onClick={() => onSetupOpen(true)} label={t('run.tempo')}>
-          {t('music:bpm', { tempo })}
+          {t('music:bpm', { tempo: Math.round(tempo) })}
         </Button>
       </Toolbar>
       <Sheet

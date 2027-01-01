@@ -77,13 +77,18 @@ export interface RunSummary {
   readonly cards: boolean
 }
 
+const shareRight = (right: number, count: number): number => {
+  const percent = count === 0 ? 0 : Math.round((100 * right) / count)
+  return right < count ? Math.min(99, percent) : percent
+}
+
 export function runSummary(run: RunState): RunSummary {
   const count = run.answered.length
   const right = run.answered.filter((round) => round.correct).length
   const time = run.answered.reduce((sum, round) => sum + round.ms, 0)
   return {
     answered: count,
-    accuracy: count === 0 ? 0 : Math.round((100 * right) / count),
+    accuracy: shareRight(right, count),
     averageMs: count === 0 ? 0 : Math.round(time / count),
     bestStreak: run.bestStreak,
     missed: run.answered.filter((round) => !round.correct).map((round) => round.question),

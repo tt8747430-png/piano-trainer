@@ -7,7 +7,6 @@ import { useWakeLock } from '@/shared/lib'
 import {
   beatHeard,
   beatSounds,
-  clicksAtVolume,
   goOnFrom,
   mutedBar,
   plannedBeats,
@@ -39,6 +38,8 @@ const tempoOf = (time: MetronomeTime, bar: number) => (time.bpmAt ? time.bpmAt(b
 const tempoSet = ({ bpm, speed }: MetronomeSettings) => (speed.on ? speed.from : bpm)
 
 const trainerOf = ({ on, play, mute }: MetronomeSettings['trainer']) => (on ? { play, mute } : null)
+
+const PLANNED = ['bpm', 'meter', 'sound', 'levels', 'subdivision', 'speed', 'trainer'] as const
 
 interface Run {
   next: MetronomeBeat
@@ -79,25 +80,31 @@ export function useMetronome(): Metronome {
   const [playing, setPlaying] = useState(false)
   useWakeLock(playing)
 
+  const sound = useCallback(
+    (beat: MetronomeBeat, time: MetronomeTime, from = beat.at) => {
+      const settings = latest.current
+      if (mutedBar(beat.bar, trainerOf(settings.trainer))) return
+      audio.play(
+        beatSounds(settings, beat.beat, 60 / tempoOf(time, beat.bar)).filter(
+          ({ at }) => beat.at + at >= from,
+        ),
+        beat.at,
+        () => latest.current.volume / 100,
+      )
+    },
+    [audio],
+  )
+
   const queue = useCallback(() => {
     const current = run.current
     if (!current) return
-    const settings = latest.current
     const now = audio.now()
-    const time = timeOf(settings, current.climbFrom)
+    const time = timeOf(latest.current, current.climbFrom)
     const { beats, next } = plannedBeats(current.next, now + AHEAD, time)
-    for (const beat of beats)
-      if (!mutedBar(beat.bar, trainerOf(settings.trainer)))
-        audio.play(
-          clicksAtVolume(
-            beatSounds(settings, beat.beat, 60 / tempoOf(time, beat.bar)),
-            settings.volume,
-          ),
-          beat.at,
-        )
+    for (const beat of beats) sound(beat, time)
     current.next = next
     current.planned = [...current.planned.filter((beat) => beat.at > now - KEPT), ...beats]
-  }, [audio])
+  }, [audio, sound])
 
   const stop = useCallback(() => {
     waiting.current = null
@@ -129,18 +136,17 @@ export function useMetronome(): Metronome {
     const before = latest.current
     latest.current = settings
     const current = run.current
-    if (!current || before === settings) return
+    if (!current || PLANNED.every((name) => before[name] === settings[name])) return
     const now = audio.now()
     audio.stop()
-    current.next = goOnFrom(
-      beatHeard(current.planned, now),
-      now,
-      timeOf(settings, current.climbFrom),
-      before.meter !== settings.meter,
-    )
+    const time = timeOf(settings, current.climbFrom)
+    const sounding = beatHeard(current.planned, now)
+    const newMeter = before.meter !== settings.meter
+    if (sounding && !newMeter) sound(sounding, time, now)
+    current.next = goOnFrom(sounding, now, time, newMeter)
     current.planned = current.planned.filter((beat) => beat.at <= now)
     queue()
-  }, [audio, queue, settings])
+  }, [audio, queue, sound, settings])
 
   useEffect(() => stop, [stop])
 

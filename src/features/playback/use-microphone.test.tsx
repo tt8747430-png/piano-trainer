@@ -32,3 +32,20 @@ it('stops listening while the app is in the background and listens again when it
   await act(() => see('visible'))
   await expect.poll(() => open).toBe(1)
 })
+
+it('says the microphone is gone when it is unplugged while listening', async () => {
+  let lose = () => {}
+  const microphone: OpenMicrophone = ({ onLost } = {}) => {
+    lose = () => onLost?.()
+    return Promise.resolve({
+      ok: true,
+      microphone: { sampleRate: 48000, read: () => undefined, close: () => undefined },
+    })
+  }
+  const { result, act } = await renderHook(() =>
+    useMicrophone(true, READING, (heard) => heard, microphone),
+  )
+  await act(() => result.current.turn(true))
+  await act(() => lose())
+  expect(result.current.listening).toEqual({ kind: 'refused', problem: 'missing' })
+})

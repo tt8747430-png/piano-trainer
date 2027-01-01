@@ -41,7 +41,8 @@ export function usePlayedRun({
   performance: Performance
   chords?: readonly (readonly StaffStep[])[]
 }): PlayedRunRecord {
-  const { tempo, practice } = player
+  const { practice } = player
+  const tempo = Math.round(player.tempo)
   const { finishes, hands, mine } = practice.state
   const tapped =
     view.mode === 'rhythm' && practice.state.outcome === 'finished' ? practice.rhythm : null

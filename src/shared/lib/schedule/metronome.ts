@@ -164,7 +164,7 @@ export function goOnFrom(
   const next = after(heard, time)
   const newBar = meterChanged || heard.beat + 1 >= beatsOf(time.meter)
   return {
-    at: Math.max(next.at, now + SOON),
+    at: next.at > now ? next.at : now + SOON,
     beat: newBar ? 0 : next.beat,
     bar: heard.bar + (newBar ? 1 : 0),
   }
