@@ -90,7 +90,6 @@ const isFromMemory = isOneOf(FROM_MEMORY)
 const isLoopGrowth = isOneOf(LOOP_GROWTHS)
 const isVersion = isOneOf(SONG_VERSIONS)
 const MOST_REST = 12
-const MOST_REPEATS = 99
 function practiceView(raw: Raw): PracticeView {
   return {
     mode: valueOr(isMode, raw.mode, PRACTICE_DEFAULTS.mode),
@@ -103,7 +102,6 @@ function practiceView(raw: Raw): PracticeView {
     keys: typeof raw.keys === 'boolean' ? raw.keys : undefined,
     rest: wholeIn(raw.rest, 1, MOST_REST, undefined),
     restSilent: raw.restSilent === true ? true : undefined,
-    repeats: wholeIn(raw.repeats, 1, MOST_REPEATS, undefined),
   }
 }
 function figures(raw: Raw): Pick<SetupParams, 'pattern' | 'rh' | 'lh' | 'inversion' | 'nearest'> {

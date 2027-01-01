@@ -1,6 +1,20 @@
-import { AudioWaveform, EyeOff, Hand, Hourglass, ListEnd, ListPlus, TrendingUp } from 'lucide-react'
+import {
+  AudioWaveform,
+  EyeOff,
+  Hand,
+  Hourglass,
+  ListEnd,
+  ListPlus,
+  Repeat,
+  TrendingUp,
+} from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import type { PlayerBarChoice, PracticePlayer, PracticeView } from '@/widgets/player'
+import {
+  BETWEEN,
+  type PlayerBarChoice,
+  type PracticePlayer,
+  type PracticeView,
+} from '@/widgets/player'
 import { selectPlayback, useSettings } from '@/entities/settings'
 import { SWING_FEELS } from '@/shared/lib/schedule'
 import { HANDS } from '@piano/music'
@@ -98,6 +112,18 @@ export function usePaceChoices(
       pick: () => player.setSpeedTraining(on),
     })),
   }
+  const between: PlayerBarChoice = {
+    key: 'between',
+    icon: Repeat,
+    label: t('betweenRepeats.label'),
+    info: t('betweenRepeats.about'),
+    options: BETWEEN.map((value) => ({
+      value,
+      label: t(`betweenRepeats.${value}`),
+      chosen: player.between === value,
+      pick: () => player.setBetween(value),
+    })),
+  }
   const growing: PlayerBarChoice | null = growth && {
     key: 'growth',
     icon: ListPlus,
@@ -126,6 +152,7 @@ export function usePaceChoices(
     ...(myPart ? [myPart] : []),
     ...(twoHands ? [hands] : []),
     ...(view.mode === 'listen' || view.mode === 'wait' ? [training] : []),
+    ...(player.loop && view.mode === 'listen' ? [between] : []),
     ...(growing ? [growing] : []),
     ...(fromMemory ? [fromMemory] : []),
     ...(swings ? [swing] : []),

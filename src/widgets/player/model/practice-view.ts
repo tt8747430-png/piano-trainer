@@ -1,7 +1,8 @@
 import type { Hands } from '@piano/music'
 import type { LoopParam, PracticeMode } from '@/features/playback'
 import type { SwingFeel } from '@/shared/lib/schedule'
-export type Between = 'none' | 'countIn' | 'rest'
+export const BETWEEN = ['none', 'countIn', 'rest'] as const
+export type Between = (typeof BETWEEN)[number]
 
 export interface PracticeView {
   readonly mode: PracticeMode
@@ -15,5 +16,4 @@ export interface PracticeView {
   readonly keys?: boolean
   readonly rest?: number
   readonly restSilent?: boolean
-  readonly repeats?: number
 }

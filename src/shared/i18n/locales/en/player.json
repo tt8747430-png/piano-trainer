@@ -749,6 +749,13 @@
     "by": "{{percent}}% faster",
     "off": "Off"
   },
+  "betweenRepeats": {
+    "label": "Between repeats",
+    "about": "One bar before the loop begins again, so your hand can get back to the start.",
+    "none": "No break",
+    "countIn": "Count-in",
+    "rest": "Silent bar"
+  },
   "growingLoop": {
     "label": "Growing loop",
     "about": "Every time you play the loop with no wrong note, it takes in one more bar. Bar before learns from the end back, Bar after from the start on.",

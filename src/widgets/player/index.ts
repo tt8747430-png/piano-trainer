@@ -1,4 +1,4 @@
-export type { PracticeView } from './model/practice-view'
+export { BETWEEN, type PracticeView } from './model/practice-view'
 export { PLAYER_KEYS } from './model/player-keys'
 export { foundPlaces, useFoundActs } from './model/found-acts'
 export { usePlayerShortcuts } from './model/use-player-shortcuts'

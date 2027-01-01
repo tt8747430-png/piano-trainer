@@ -102,8 +102,6 @@ export interface PracticePlayer {
   setRest(beats: number): void
   readonly between: Between
   setBetween(between: Between): void
-  readonly repeats: number | null
-  setRepeats(times: number | null): void
   setTempo(tempo: number): void
   toggleLoop(): void
   setLoop(loop: BarRange | null): void
@@ -185,7 +183,6 @@ export function usePracticePlayer(
     voicing,
     rest: view.rest ?? 0,
     ...(view.restSilent ? { restSilent: true } : {}),
-    ...(loop && view.repeats !== undefined ? { repeats: view.repeats } : {}),
     ...(playsThrough ? { repeats: 1, onEnd: onPlayedThrough } : {}),
     recording,
     mix,
@@ -296,8 +293,6 @@ export function usePracticePlayer(
         rest: between === 'none' ? undefined : beatsPerBar(performance.meter),
         restSilent: between === 'rest' ? true : undefined,
       }),
-    repeats: view.repeats ?? null,
-    setRepeats: (times) => setView({ repeats: times ?? undefined }),
     setTempo: (next) => setView({ tempo: next === ownTempo ? undefined : next }),
     toggleLoop: () => setView({ loop: loop ? undefined : loopParam({ first: bar, last: bar }) }),
     setLoop: (next) => setView({ loop: next ? loopParam(next) : undefined }),
