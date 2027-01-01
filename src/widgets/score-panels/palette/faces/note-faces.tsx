@@ -136,66 +136,33 @@ export const NOTE_FACES = {
     <>
       <path d="M4.1 17.6c-.7-1.7 1-3.8 3.6-4.7s5.2-.4 5.9 1.3-1 3.8-3.6 4.7-5.2.4-5.9-1.3Z" />
       <rect x="12.75" y="2.5" width="1.1" height="12.7" />
-      <path
-        d="M15.5 18.8c1.6 1.2 3.6 1.2 5.5-.4"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
+      <Stroke d="M15.5 18.8c1.6 1.2 3.6 1.2 5.5-.4" width={1.5} />
     </>,
   ),
   'score/flag-forced': filled(
     <>
       <path d="M5.2 19.1c-.5-1.1.6-2.4 2.3-3s3.3-.2 3.8.9-.6 2.4-2.3 3-3.3.2-3.8-.9Z" />
       <rect x="10.5" y="5" width="1.4" height="13.6" />
-      <path
-        d="M15 4h5M15 4v16h5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <Stroke d="M15 4h5M15 4v16h5" width={1.5} />
     </>,
   ),
   'score/flag-mute': filled(
     <>
       <ellipse cx="8" cy="17" rx="2.6" ry="1.9" transform="rotate(-20 8 17)" />
       <rect x="9.7" y="5" width="1.2" height="12" />
-      <path
-        d="M14 9l6 6M20 9l-6 6"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
+      <Stroke d="M14 9l6 6M20 9l-6 6" width={1.6} />
     </>,
   ),
   'score/flag-tieDashed': filled(
     <>
       <ellipse cx="6" cy="16" rx="2.4" ry="1.8" transform="rotate(-20 6 16)" />
       <ellipse cx="18" cy="16" rx="2.4" ry="1.8" transform="rotate(-20 18 16)" />
-      <path
-        d="M7 12.5c3-2.5 7-2.5 10 0"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeDasharray="2.2 1.8"
-        strokeLinecap="round"
-      />
+      <Stroke d="M7 12.5c3-2.5 7-2.5 10 0" width={1.6} dash="2.2 1.8" />
     </>,
   ),
   'score/flag-fingerEditorial': filled(
     <>
-      <path
-        d="M8 4.5H5.5v15H8M16 4.5h2.5v15H16"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <Stroke d="M8 4.5H5.5v15H8M16 4.5h2.5v15H16" width={1.5} />
       <text x="12" y="16.5" textAnchor="middle" fontSize="11" fontWeight="600" fill="currentColor">
         3
       </text>
@@ -203,13 +170,7 @@ export const NOTE_FACES = {
   ),
   'score/flag-fingerCautionary': filled(
     <>
-      <path
-        d="M7 4c-3 4-3 12 0 16M17 4c3 4 3 12 0 16"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
+      <Stroke d="M7 4c-3 4-3 12 0 16M17 4c3 4 3 12 0 16" width={1.5} />
       <text x="12" y="16.5" textAnchor="middle" fontSize="11" fontWeight="600" fill="currentColor">
         3
       </text>
@@ -228,14 +189,7 @@ export const NOTE_FACES = {
       >
         tr
       </text>
-      <path
-        d="M13 18l3-6 3 6"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <Stroke d="M13 18l3-6 3 6" width={1.6} />
     </>,
   ),
   'score/span-flag-dashed': filled(<Stroke d="M4 15c4-6 12-6 16 0" dash="2.6 2" />),

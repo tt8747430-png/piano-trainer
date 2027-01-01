@@ -5,7 +5,7 @@ import {
   ArrowUpDown,
   Merge,
   Replace,
-  RotateCw,
+  RotateCcw,
   Shuffle,
   Split,
 } from 'lucide-react'
@@ -141,13 +141,9 @@ export const PITCH_FACES = {
   'score/courtesy-square': bracketedSharp('[', ']'),
   'score/remove-accidentals': stroked('M9 5v12M13 4v12M6 10l10-2M6 15l10-2M4 20L20 4'),
   'score/flag-uncautioned': filled(
-    <path
+    <Stroke
       d="M7 5c-3 4-3 10 0 14M17 5c3 4 3 10 0 14M10.5 7v10M13.5 6.5v10M8.5 10.5l7-1.5M8.5 14.5l7-1.5M4 20L20 4"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      width={1.5}
     />,
   ),
   'score/step-up': step(true),
@@ -210,7 +206,7 @@ export const PITCH_FACES = {
   ),
   'score/retrograde': iconed(ArrowLeftRight),
   'score/invert': iconed(ArrowUpDown),
-  'score/rotate-left': iconed(RotateCw),
+  'score/rotate-left': iconed(RotateCcw),
   'score/transform-scale': iconed(Shuffle),
   'score/map-pitches': iconed(Replace),
   'score/halve': scaled('÷2'),
