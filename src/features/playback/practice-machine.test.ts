@@ -57,6 +57,13 @@ describe('the practice machine in Wait mode', () => {
     expect(play(line, keys)).toMatchObject({ beatGroup, outcome: 'correct', slips: {} })
   })
 
+  it('counts a pause on the way, never the time taken to find the first note', () => {
+    const pausedAfter = (keys: readonly number[]) =>
+      practiceReducer(play('C4@0 D4@1', keys), { type: 'pause' }).pauses
+    expect(pausedAfter([60])).toEqual({})
+    expect(pausedAfter([60, 62])).toEqual({ 0: 1 })
+  })
+
   it('keeps every note played early while the other hand has its own', () => {
     let state = play('C5@0 C3@1/lh D5@2 E5@3 F5@4', [72, 74, 76], 'rh')
     for (const _ of [1, 2, 3])

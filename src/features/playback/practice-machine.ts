@@ -364,6 +364,7 @@ export function practiceReducer(state: PracticeState, event: PracticeEvent): Pra
       return noteOn(state, event.midi)
     case 'pause': {
       if (!waitsForNotes(state.mode) || state.outcome === 'finished') return state
+      if (state.beatGroup === state.startedAt) return state
       const bar = state.performance.beatGroups[state.beatGroup]?.bar ?? 0
       return { ...state, pauses: { ...state.pauses, [bar]: (state.pauses[bar] ?? 0) + 1 } }
     }
