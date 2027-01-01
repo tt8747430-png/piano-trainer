@@ -1,5 +1,4 @@
 import { ItemPicture } from '@piano/ui/music'
-import { Link } from '@tanstack/react-router'
 import { FolderPlus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -9,10 +8,10 @@ import {
   useLibraryLayout,
   type ShelvedPlaylist,
 } from '@/entities/library'
-import { SharedPlaylistCover, SharePlaylistSheet, usePlaylistShare } from '@/features/share'
+import { SharePlaylistSheet, usePlaylistShare } from '@/features/share'
 import type { SharedPlaylist } from '@/shared/api/groups'
 import { Group, Row, Sheet } from '@piano/ui'
-import { useSharer } from '../model/use-sharer'
+import { SharedPlaylistRow } from './SharedPlaylistRow'
 
 export function GroupShared({
   shared,
@@ -25,26 +24,16 @@ export function GroupShared({
   const [choosing, setChoosing] = useState(false)
   const [sharing, setSharing] = useState<ShelvedPlaylist | null>(null)
   const shareOf = usePlaylistShare()
-  const sharer = useSharer()
   return (
     <Group title={t('groups.sharedHere')}>
       {shared.length === 0 ? (
         <p className="px-4 py-3 text-pretty text-muted-foreground">{t('groups.nothingShared')}</p>
       ) : (
         shared.map((playlist) => (
-          <Row
+          <SharedPlaylistRow
             key={playlist.id}
-            as="link"
-            lead={<SharedPlaylistCover playlist={playlist} size="row" />}
-            title={playlist.name}
-            detail={[
-              t('playlist.songCount', { count: playlist.songs.length }),
-              sharer(playlist),
-              t(playlist.canEdit ? 'groups.mayEdit' : 'groups.viewOnly'),
-            ].join(' · ')}
-            render={
-              <Link to="/songs/shared-playlists/$sharedId" params={{ sharedId: playlist.id }} />
-            }
+            playlist={playlist}
+            note={t(playlist.canEdit ? 'groups.mayEdit' : 'groups.viewOnly')}
           />
         ))
       )}

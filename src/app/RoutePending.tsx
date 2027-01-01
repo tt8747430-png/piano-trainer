@@ -28,6 +28,7 @@ import {
   selectPropertiesPlace,
 } from '@/entities/views'
 import { useDrawnPiano } from '@/features/playback'
+import { SharedPlaylistShape } from '@/features/share'
 import { drillsOf } from '@/features/trainer'
 
 export type PendingShape =
@@ -118,7 +119,9 @@ export function RoutePending() {
       ) : shape === 'songs' || shape === 'all-songs' || shape === 'playlist' ? (
         <SongsShape of={shape} />
       ) : shape === 'shared-playlist' ? (
-        <SharedPlaylistShape />
+        <div className="pt-2">
+          <SharedPlaylistShape />
+        </div>
       ) : shape === 'group' ? (
         <GroupShape />
       ) : shape === 'profile' ? (
@@ -511,23 +514,6 @@ function SongsShape({ of }: { of: 'songs' | 'all-songs' | 'playlist' }) {
       ) : (
         <Group loading={t('loading')} loadingRows={5} />
       )}
-    </div>
-  )
-}
-
-function SharedPlaylistShape() {
-  const { t } = useTranslation('common')
-  const laptop = useMediaQuery(LAPTOP)
-  return (
-    <div className="flex flex-col gap-12 pt-2">
-      <div className="flex items-center gap-4">
-        <Skeleton shape="card" className="size-24 shrink-0 lg:size-40" />
-        <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <Skeleton className="h-4 w-3/5 max-w-64" />
-          <Skeleton className="h-4 w-24" />
-        </div>
-      </div>
-      <Group surface={laptop ? 'bare' : undefined} loading={t('loading')} loadingRows={3} />
     </div>
   )
 }

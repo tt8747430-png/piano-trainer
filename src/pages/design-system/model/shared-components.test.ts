@@ -18,6 +18,7 @@ const REASONS: Readonly<Record<string, string>> = {
   PieceCover: 'ItemPicture with a song’s own cover or first notes',
   PlaylistCover: 'ItemPicture with the first notes of a playlist’s songs',
   SharedPlaylistCover: 'ItemPicture with the first notes of a shared playlist’s songs',
+  SharedPlaylistShape: 'Skeletons of a shared playlist’s page while it loads',
   SongRow: 'Row filled from a song, with its menu',
   SongPrint: 'only on paper: what the printer gets of a song',
   PractiseMistakes: 'a Button with a run of the Player',

@@ -6,7 +6,6 @@ import {
   Row,
   type RowAction,
   ScreenHeader,
-  Skeleton,
   Button,
 } from '@piano/ui'
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
@@ -15,7 +14,12 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { favouriteAction, MoveSheet, useSongFavourites } from '@/features/manage-items'
 import { entryTitles, type Entry, type PieceId } from '@/entities/piece'
-import { readSharedEntries, SharedPlaylistCover, useGroupsData } from '@/features/share'
+import {
+  readSharedEntries,
+  SharedPlaylistCover,
+  SharedPlaylistShape,
+  useGroupsData,
+} from '@/features/share'
 import { LAPTOP, unbroken, useMediaQuery, useLocale } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
 import { useGroups } from '@/shared/lib/groups'
@@ -45,18 +49,7 @@ export function SharedPlaylistPage() {
     return (
       <div className="flex w-full flex-col gap-6 pb-8">
         <ScreenHeader title={t('groups.sharedWithMe')} titleStyle="on-page" back />
-        <div className="flex items-center gap-4">
-          <Skeleton shape="card" className="size-24 shrink-0 lg:size-40" />
-          <div className="flex min-w-0 flex-1 flex-col gap-3">
-            <Skeleton className="h-4 w-3/5 max-w-64" />
-            <Skeleton className="h-4 w-24" />
-          </div>
-        </div>
-        <Group
-          surface={laptop ? 'bare' : undefined}
-          className="mt-6 lg:mt-4"
-          loading={t('groups.loading')}
-        />
+        <SharedPlaylistShape />
       </div>
     )
   if (!playlist)

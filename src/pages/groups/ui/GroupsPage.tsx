@@ -2,18 +2,17 @@ import { ItemPicture } from '@piano/ui/music'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Link2, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { groupTile, inviteCodeOf, SharedPlaylistCover, useGroupsData } from '@/features/share'
+import { groupTile, inviteCodeOf, useGroupsData } from '@/features/share'
 import { GROUP_NAME_MAX } from '@/shared/api/groups'
 import { useGroups } from '@/shared/lib/groups'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { askName, Group, type MenuAction, Row, ScreenHeader, ActionMenu, Button } from '@piano/ui'
-import { useSharer } from '../model/use-sharer'
 import { GroupsState } from './GroupsState'
+import { SharedPlaylistRow } from './SharedPlaylistRow'
 
 export function GroupsPage() {
   const { t } = useTranslation('songs')
   const navigate = useNavigate()
-  const sharer = useSharer()
   const { data, reload } = useGroupsData()
   const port = useGroups()
   const signedIn = data.kind !== 'guest'
@@ -123,24 +122,10 @@ export function GroupsPage() {
             {sharedWithMe.length > 0 ? (
               <Group title={t('groups.sharedWithMe')}>
                 {sharedWithMe.map((playlist) => (
-                  <Row
+                  <SharedPlaylistRow
                     key={playlist.id}
-                    as="link"
-                    lead={<SharedPlaylistCover playlist={playlist} size="row" />}
-                    title={playlist.name}
-                    detail={[
-                      t('playlist.songCount', { count: playlist.songs.length }),
-                      sharer(playlist),
-                      data.groups.find((each) => each.id === playlist.groupId)?.name,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                    render={
-                      <Link
-                        to="/songs/shared-playlists/$sharedId"
-                        params={{ sharedId: playlist.id }}
-                      />
-                    }
+                    playlist={playlist}
+                    note={data.groups.find((each) => each.id === playlist.groupId)?.name}
                   />
                 ))}
               </Group>

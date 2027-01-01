@@ -13,6 +13,7 @@ export { useKeepSharesCurrent } from './model/use-keep-shares-current'
 export { SharePlaylistSheet } from './ui/SharePlaylistSheet'
 export { groupTile } from './ui/group-tile'
 export { SharedPlaylistCover } from './ui/SharedPlaylistCover'
+export { SharedPlaylistShape } from './ui/SharedPlaylistShape'
 export { pieceOfShared } from './model/shared-piece'
 export {
   openLink,
