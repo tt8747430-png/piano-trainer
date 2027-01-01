@@ -124,38 +124,54 @@ function tempoChanges(
     .sort((a, b) => a.tick - b.tick)
 }
 
-function factorAt(changes: readonly TempoChange[], tick: Tick): number {
-  let base = 1
-  let factor = 1
-  let paused = 1
-  let live: number | null = null
-  for (const change of changes) {
-    if (change.tick > tick) break
-    if (change.kind === 'live') {
-      if (tick < (change.until ?? change.tick)) live = change.target
-    } else if (change.kind === 'pause') {
-      if (tick < (change.until ?? change.tick)) paused = Math.min(paused, change.target)
-    } else if (change.kind === 'mark') {
-      base = change.target
-      factor = base
-    } else if (change.kind === 'equation') {
-      base *= change.target
-      factor = base
-    } else if (change.kind === 'back') factor = base
-    else if (change.kind === 'first') {
-      base = change.target
-      factor = base
-    } else if (change.kind === 'held') factor = base * change.target
-    else {
-      const along = Math.min(1, (tick - change.tick) / CHANGE_TICKS)
-      factor = factor + (base * change.target - factor) * along
-    }
-  }
-  return live ?? factor * paused
+interface Pace {
+  readonly base: number
+  readonly factor: number
 }
 
-const stepFactor = (changes: readonly TempoChange[], step: number): number =>
-  factorAt(changes, step * STEP + STEP / 2)
+function paceAfter({ base, factor }: Pace, change: TempoChange, tick: Tick): Pace {
+  const { kind, target } = change
+  if (kind === 'mark' || kind === 'first') return { base: target, factor: target }
+  if (kind === 'equation') return { base: base * target, factor: base * target }
+  if (kind === 'back') return { base, factor: base }
+  if (kind === 'held') return { base, factor: base * target }
+  if (kind === 'move') {
+    const along = Math.min(1, (tick - change.tick) / CHANGE_TICKS)
+    return { base, factor: factor + (base * target - factor) * along }
+  }
+  return { base, factor }
+}
+
+const settledAt = ({ kind, tick, until = tick }: TempoChange): Tick =>
+  kind === 'move' ? tick + CHANGE_TICKS : until
+
+function stepFactors(changes: readonly TempoChange[]): (step: number) => number {
+  const factors: number[] = []
+  let settled = 0
+  let pace: Pace = { base: 1, factor: 1 }
+  const factorAt = (tick: Tick): number => {
+    for (let next = changes[settled]; next && settledAt(next) <= tick; next = changes[settled]) {
+      pace = paceAfter(pace, next, tick)
+      settled += 1
+    }
+    let now = pace
+    let paused = 1
+    let live: number | null = null
+    for (let i = settled; i < changes.length; i += 1) {
+      const change = changes[i]
+      if (!change || change.tick > tick) break
+      now = paceAfter(now, change, tick)
+      if (tick >= (change.until ?? change.tick)) continue
+      if (change.kind === 'live') live = change.target
+      if (change.kind === 'pause') paused = Math.min(paused, change.target)
+    }
+    return live ?? now.factor * paused
+  }
+  return (step) => {
+    for (let i = factors.length; i <= step; i += 1) factors.push(factorAt(i * STEP + STEP / 2))
+    return factors[step] ?? 1
+  }
+}
 
 export function tempoWarp(
   notes: Marked,
@@ -165,14 +181,15 @@ export function tempoWarp(
 ): (tick: Tick) => number {
   const changes = tempoChanges(notes, bars, easings, live)
   if (changes.length === 0) return (tick) => tick
+  const factorOf = stepFactors(changes)
   const sums = [0]
   return (tick) => {
     if (tick <= 0) return tick
     const steps = Math.floor(tick / STEP)
     for (let i = sums.length; i <= steps; i += 1)
-      sums.push((sums[i - 1] ?? 0) + STEP / stepFactor(changes, i - 1))
+      sums.push((sums[i - 1] ?? 0) + STEP / factorOf(i - 1))
     const base = sums[steps] ?? 0
-    return base + (tick - steps * STEP) / stepFactor(changes, steps)
+    return base + (tick - steps * STEP) / factorOf(steps)
   }
 }
 
@@ -185,9 +202,10 @@ export function tempoSteps(notes: Marked, bars: Bars): TempoStep[] {
   const changes = tempoChanges(notes, bars)
   if (changes.length === 0) return [{ tick: 0, factor: 1 }]
   const settled = Math.max(...changes.map(({ tick, until }) => until ?? tick + CHANGE_TICKS))
+  const factorOf = stepFactors(changes)
   const steps: TempoStep[] = []
   for (let step = 0; step * STEP <= settled; step += 1) {
-    const factor = stepFactor(changes, step)
+    const factor = factorOf(step)
     if (factor !== steps.at(-1)?.factor) steps.push({ tick: step * STEP, factor })
   }
   return steps

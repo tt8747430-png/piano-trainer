@@ -21,7 +21,7 @@ import {
   type Hand,
   type Hands,
 } from '@piano/music'
-import { barGrid, checkedTempo, countInBeats, secondsFor, type BarsInMeter } from './grid'
+import { barAt, checkedTempo, gridAt, countInBeats, secondsFor, type BarsInMeter } from './grid'
 import { countClick, songClicks, type ClickVoicing } from './click-voice'
 import { joinedNotes } from './legato'
 import { glissandoTargets, loudness, markedSounds, rollOffsets, tremoloPartners } from './marks'
@@ -161,13 +161,12 @@ const JOINED = 1.03
 export const isAudible = (n: PerformanceNote, hands: Audible): boolean =>
   hands[playedBy(n)] && n.silent !== true
 
-function swungOnGrid(music: BarsInMeter, tick: Tick, share: number): number {
-  const index = Math.max(
-    0,
-    music.bars.findLastIndex((bar) => bar.startTick <= tick),
-  )
-  const origin = barGrid(music, index).start
-  return origin + swungBy(tick - origin, share)
+function swungOnGrid(music: BarsInMeter): (tick: Tick, share: number) => number {
+  const grid = gridAt(music)
+  return (tick, share) => {
+    const { start } = grid(tick)
+    return start + swungBy(tick - start, share)
+  }
 }
 
 function swungSixteenth(tick: Tick, share: number): number {
@@ -187,8 +186,8 @@ export function placement(
   const marks = (performance.timing ?? performance.notes)
     .flatMap((n) => (n.marks?.swing ? [{ tick: n.startTick, swing: n.marks.swing }] : []))
     .sort((a, b) => a.tick - b.tick)
-  if (marks.length === 0)
-    return asked ? (tick) => swungOnGrid(performance, tick, played) : (tick) => tick
+  const onGrid = swungOnGrid(performance)
+  if (marks.length === 0) return asked ? (tick) => onGrid(tick, played) : (tick) => tick
   return (tick) => {
     const region =
       marks.findLast((mark) => mark.tick <= tick)?.swing ?? (asked ? 'eighths' : 'straight')
@@ -196,9 +195,7 @@ export function placement(
     if (!written) return tick
     const share =
       written.strength === 'medium' ? played : writtenShare(written.unit, written.strength, tempo)
-    return written.unit === 'eighths'
-      ? swungOnGrid(performance, tick, share)
-      : swungSixteenth(tick, share)
+    return written.unit === 'eighths' ? onGrid(tick, share) : swungSixteenth(tick, share)
   }
 }
 
@@ -207,10 +204,10 @@ const STRONG_BEAT = 1.04
 const OFF_BEAT = 0.96
 
 function metricEmphasis(music: BarsInMeter): (tick: Tick) => number {
+  const grid = gridAt(music)
   return (tick) => {
-    const index = music.bars.findLastIndex((bar) => bar.startTick <= tick)
-    if (index < 0) return 1
-    const { start, beats } = barGrid(music, index)
+    if (barAt(music.bars, tick) < 0) return 1
+    const { start, beats } = grid(tick)
     const into = tick - start
     if (into === 0) return DOWNBEAT
     const beat = beats.find((each) => each.tick === into)
@@ -224,7 +221,7 @@ const isDotted = (ticks: Tick): boolean => {
 }
 
 const keyAt = (performance: Performance, tick: Tick) =>
-  performance.bars.findLast((bar) => bar.startTick <= tick)?.key ?? performance.key
+  performance.bars[barAt(performance.bars, tick)]?.key ?? performance.key
 
 type Placing = Pick<ScheduleOptions, 'tempo' | 'swing' | 'rubato'>
 
@@ -388,14 +385,17 @@ function oneVoiceAKey(sounds: readonly Sound[]): Sound[] {
   for (const sound of sounds) {
     if (sound.kind !== 'note') continue
     const key = `${sound.instrument ?? 'piano'}:${sound.midi}`
-    byKey.set(key, [...(byKey.get(key) ?? []), sound])
+    const struck = byKey.get(key)
+    if (struck) struck.push(sound)
+    else byKey.set(key, [sound])
   }
   for (const struck of byKey.values()) {
-    struck.sort((a, b) => a.at - b.at)
-    struck.forEach((sound, i) => {
-      const after = struck.slice(i + 1).find((later) => later.at > sound.at)
-      if (after && sound.at + sound.duration > after.at) next.set(sound, after.at)
-    })
+    let strike = Infinity
+    let after = Infinity
+    for (const sound of struck.toSorted((a, b) => b.at - a.at)) {
+      if (sound.at < strike) [strike, after] = [sound.at, strike]
+      if (sound.at + sound.duration > after) next.set(sound, after)
+    }
   }
   return sounds.map((sound) => {
     if (sound.kind !== 'note') return sound

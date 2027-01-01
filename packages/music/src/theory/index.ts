@@ -53,6 +53,7 @@ export {
   type Tick,
   type TimeSignature,
 } from './time'
+export { partitionPoint } from './partition-point'
 export { diagramKeys } from './chord-diagram'
 export {
   MIDDLE_C,

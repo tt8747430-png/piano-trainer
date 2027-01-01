@@ -1,4 +1,11 @@
-import { ofPedal, type PedalEvent, type PedalLevel, type SidePedal, type Tick } from '@piano/music'
+import {
+  ofPedal,
+  partitionPoint,
+  type PedalEvent,
+  type PedalLevel,
+  type SidePedal,
+  type Tick,
+} from '@piano/music'
 
 export interface PedalSpan {
   readonly from: Tick
@@ -30,8 +37,8 @@ export function pedalHeld(
   const spans = pedalSpans(events)
   const caught = pedalSpans(events, 'sostenuto')
   return (start, end) => {
-    const span = spans.findLast((each) => each.from < end && each.to > start)
-    const lifted = span && Math.min(span.to, last)
+    const span = spans[partitionPoint(spans, ({ from }) => from < end) - 1]
+    const lifted = span && span.to > start ? Math.min(span.to, last) : undefined
     const rings =
       lifted === undefined || lifted <= end
         ? lifted

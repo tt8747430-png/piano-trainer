@@ -21,6 +21,7 @@ import {
   midi,
   pedalLine,
   PIANO,
+  partitionPoint,
   pitchClass,
   pitchClassOf,
   sameKey,
@@ -504,20 +505,9 @@ function playFigure(
 }
 
 function tuneBetween(tune: readonly StaffNote[], start: Tick, end: Tick): StaffNote[] {
-  let low = 0
-  let high = tune.length
-  while (low < high) {
-    const middle = Math.floor((low + high) / 2)
-    if ((tune[middle]?.startTick ?? end) < start) low = middle + 1
-    else high = middle
-  }
-  const found: StaffNote[] = []
-  for (let i = low; i < tune.length; i++) {
-    const n = tune[i]
-    if (!n || n.startTick >= end) break
-    found.push(n)
-  }
-  return found
+  const first = partitionPoint(tune, (n) => n.startTick < start)
+  const after = partitionPoint(tune, (n) => n.startTick < end)
+  return tune.slice(first, after)
 }
 
 function harmonyUnder(tune: Midi, context: ChordContext): Midi[] {
@@ -612,15 +602,9 @@ interface RightHand {
 }
 
 function lowestRightBetween(right: RightHand, start: Tick, end: Tick): number {
-  let low = 0
-  let high = right.notes.length
-  while (low < high) {
-    const middle = Math.floor((low + high) / 2)
-    if ((right.notes[middle]?.startTick ?? start) + right.longest <= start) low = middle + 1
-    else high = middle
-  }
+  const first = partitionPoint(right.notes, (n) => n.startTick + right.longest <= start)
   let lowest = Infinity
-  for (let i = low; i < right.notes.length; i++) {
+  for (let i = first; i < right.notes.length; i++) {
     const n = right.notes[i]
     if (!n || n.startTick >= end) break
     if (n.startTick + n.durationTicks > start) lowest = Math.min(lowest, n.midi)

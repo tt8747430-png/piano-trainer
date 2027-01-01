@@ -1,5 +1,5 @@
 import type { PlacedNote } from '@piano/music/arrangement'
-import { NOTE_VOICES, voiceField } from '@piano/music'
+import { NOTE_VOICES, partitionPoint, voiceField } from '@piano/music'
 import { isSingleStaff, staffPlace } from '@piano/music/notation'
 import { staffPlacesOf } from './cast'
 import { byTime, type Draft } from './draft'
@@ -59,19 +59,8 @@ interface HandVoice {
   readonly chords: PlacedNote[]
 }
 
-function firstAfter(chords: readonly PlacedNote[], tick: number): number {
-  let low = 0
-  let high = chords.length
-  while (low < high) {
-    const middle = (low + high) >> 1
-    if ((chords[middle]?.startTick ?? 0) > tick) high = middle
-    else low = middle + 1
-  }
-  return low
-}
-
 function joins({ notes, chords }: HandVoice, n: PlacedNote): boolean {
-  const at = firstAfter(chords, n.startTick)
+  const at = partitionPoint(chords, ({ startTick }) => startTick <= n.startTick)
   const before = chords[at - 1]
   const after = chords[at]
   const sameChord = before?.startTick === n.startTick && before.durationTicks === n.durationTicks

@@ -2,6 +2,7 @@ import {
   barTicks,
   beatsBefore,
   beatStarts,
+  partitionPoint,
   TICKS_PER_BEAT,
   type Meter,
   type Tick,
@@ -41,10 +42,12 @@ function beatsIn(meter: Meter, ticks: Tick, grouping?: readonly number[]): GridB
   return beats
 }
 
-export function barGrid(
-  { bars, meter }: BarsInMeter,
-  index: number,
-): { start: Tick; beats: GridBeat[] } {
+interface BarGrid {
+  readonly start: Tick
+  readonly beats: readonly GridBeat[]
+}
+
+export function barGrid({ bars, meter }: BarsInMeter, index: number): BarGrid {
   const bar = bars[index]
   if (!bar) return { start: 0, beats: beatsIn(meter, barTicks(meter)) }
   const own = bar.meter ?? meter
@@ -60,8 +63,19 @@ export function barGrid(
       }
 }
 
+export const barAt = (bars: readonly GridBar[], tick: Tick): number =>
+  partitionPoint(bars, ({ startTick }) => startTick <= tick) - 1
+
+export function gridAt(music: BarsInMeter): (tick: Tick) => BarGrid {
+  const grids: BarGrid[] = []
+  return (tick) => {
+    const index = Math.max(0, barAt(music.bars, tick))
+    return (grids[index] ??= barGrid(music, index))
+  }
+}
+
 export function countInBeats(music: BarsInMeter, fromTick: Tick): GridBeat[] {
-  const index = music.bars.findLastIndex((candidate) => candidate.startTick <= fromTick)
+  const index = barAt(music.bars, fromTick)
   if (index < 0) return []
   const { start, beats } = barGrid(music, index)
   const length = music.bars[index]?.meter ?? music.meter
