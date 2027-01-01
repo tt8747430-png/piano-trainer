@@ -3,17 +3,17 @@ import { useLocation, useSearch } from '@tanstack/react-router'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { playedKey, useProgressStoreApi } from '@/entities/progress'
-import { chordOfKeys, isRight, jamPool, useJam, type JamBar, type JamChord } from '@/features/jam'
+import { chordOfKeys, jamPool, useJam, type JamBar, type JamChord } from '@/features/jam'
 import { Piano, useHeldKeys, useMidiCommands } from '@/features/playback'
 import { recordPlayedRun, useAnswerRecord } from '@/features/progress'
 import { LAPTOP, useMediaQuery, WIDE, useUp, useKeyName } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
-import { chordSkill, pitchClass, spellChord, type Midi } from '@piano/music'
+import { pitchClass, spellChord, type Midi } from '@piano/music'
 import { useShortcuts } from '@piano/ui/lib'
 import { ScreenHeader } from '@piano/ui'
 import { PLAYER_KEYS } from '@/widgets/player'
 import { jamSetupOf, type JamSearch } from '../model/jam-search'
-import { jamRun } from '../model/jam-run'
+import { chordAnswer, jamRun } from '../model/jam-run'
 import { useRunKeys } from '../model/use-run-keys'
 import { JamCard } from './JamCard'
 import { JamResults } from './JamResults'
@@ -38,13 +38,7 @@ export function JamPlayerPage() {
   const record = useAnswerRecord()
   const setup = useMemo(() => jamSetupOf(search), [search])
   const title = t('player:jam.title', { key: keyName(setup.key) })
-  const answered = (bar: JamBar) => {
-    const chord = bar.asked ?? bar.played
-    record.answered(
-      chord ? { skill: chordSkill(chord.quality), correct: isRight(bar.mark) } : null,
-      new Date(),
-    )
-  }
+  const answered = (bar: JamBar) => record.answered(chordAnswer(bar), new Date())
   const jam = useJam(setup, answered)
   const [setupOpen, setSetupOpen] = useState(wide || !laptop)
   const [shown, setShown] = useState<'run' | 'results'>('run')

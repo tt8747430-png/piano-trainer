@@ -1,7 +1,14 @@
 import type { StaffStep } from '@piano/music'
-import type { PlayedResult, RunStep } from '@/entities/progress'
+import type { PlayedResult, QuizAnswer, RunStep } from '@/entities/progress'
 import { isRight, jamTally, type JamBar, type JamChord, type JamSetup } from '@/features/jam'
-import { letterIndex, midi, pitchClassOf, spellChord, writtenOctave } from '@piano/music'
+import {
+  chordSkill,
+  letterIndex,
+  midi,
+  pitchClassOf,
+  spellChord,
+  writtenOctave,
+} from '@piano/music'
 
 const MIDDLE_C = 60
 const HIGHEST_ROOT = 67
@@ -15,6 +22,13 @@ function staffNotes(chord: JamChord): StaffStep[] {
       7 * (writtenOctave(midi(root + tone.semitones), tone.note) - 4),
     accidental: tone.note.accidental,
   }))
+}
+
+export function chordAnswer({ asked, played, mark }: JamBar): QuizAnswer | null {
+  const chord = asked ?? played
+  return chord && mark !== 'again'
+    ? { skill: chordSkill(chord.quality), correct: isRight(mark) }
+    : null
 }
 
 export function jamRun(
