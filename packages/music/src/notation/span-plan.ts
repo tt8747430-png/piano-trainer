@@ -5,6 +5,7 @@ import {
   hairpinQualifier,
   hairpinWords,
   LETTERS,
+  partitionPoint,
   voiceOf,
   topLineStep,
   voiceStem,
@@ -112,13 +113,21 @@ const endStaff = (span: ScoreSpan): StaffId => {
   return crossing ? crossedStaff(span.staff, crossing) : span.staff
 }
 
-function measureAt(measures: readonly Measure[], tick: Tick): number {
-  const found = measures.findLastIndex((measure) => measure.startTick <= tick)
-  return Math.max(0, found)
-}
+const measureAt = (measures: readonly Measure[], tick: Tick): number =>
+  Math.max(0, partitionPoint(measures, (measure) => measure.startTick <= tick) - 1)
 
-function add<K>(map: Map<K, PlannedSpan[]>, key: K, planned: PlannedSpan) {
-  map.set(key, [...(map.get(key) ?? []), planned])
+const spanPlace = (staff: StaffId, voice: number, tick: Tick): string => `${staff} ${voice} ${tick}`
+
+const struckAt = (event: ScoreEvent): ReadonlySet<Tick> =>
+  new Set([
+    event.tick,
+    ...(event.kind === 'rest' ? [] : event.notes.map((n) => event.tick - (n.into ?? 0))),
+  ])
+
+function add<K, V>(map: Map<K, V[]>, key: K, value: V) {
+  const held = map.get(key)
+  if (held) held.push(value)
+  else map.set(key, [value])
 }
 
 export const startOf = (score: Score): Tick => score.measures[0]?.startTick ?? 0
@@ -206,19 +215,22 @@ export function planSpans(
       span.from < closing &&
       (span.kind === 'hairpin' && span.from < opens ? span.to > opens : span.to >= opens),
   )
+  const beginning = new Map<string, ScoreSpan[]>()
+  const ending = new Map<string, ScoreSpan[]>()
+  for (const span of spans) {
+    add(beginning, spanPlace(span.staff, voiceOf(span), span.from), span)
+    add(ending, spanPlace(endStaff(span), endVoiceOf(span), span.to), span)
+  }
   const starts = new Map<ScoreSpan, SpanStart>()
   const ends = new Map<ScoreSpan, { readonly id: string; readonly event: string }>()
   run.measures.forEach((measure, at) => {
     for (const staff of staves) {
-      const own = spans.filter((span) => span.staff === staff || endStaff(span) === staff)
-      if (own.length === 0) continue
       ;(voicesOf(measure, staff) ?? []).forEach((voice, v) => {
         const layer = layerNumber(voice, v)
         const sings = voice.voice ?? 1
-        const begun = own.filter((span) => span.staff === staff && voiceOf(span) === sings)
-        const ended = own.filter((span) => endStaff(span) === staff && endVoiceOf(span) === sings)
         for (const event of voice.events) {
-          for (const span of begun)
+          const places = [...struckAt(event)].map((tick) => spanPlace(staff, sings, tick))
+          for (const span of places.flatMap((place) => beginning.get(place) ?? []))
             if (!starts.has(span) && begins(event, span))
               starts.set(span, {
                 id: startId(staff, event, layer, span),
@@ -226,7 +238,7 @@ export function planSpans(
                 layer,
                 measure: firstBar + at,
               })
-          for (const span of ended)
+          for (const span of places.flatMap((place) => ending.get(place) ?? []))
             if (!ends.has(span) && closes(event, span))
               ends.set(span, {
                 id: endId(staff, event, layer, span),
