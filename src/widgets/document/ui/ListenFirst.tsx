@@ -46,7 +46,7 @@ export function ListenFirst({ block, children }: { block: HeardBlock; children: 
           icon={Eye}
           disabled={!heard}
           onClick={() => {
-            if (playing) playback.toggle('heard', () => [])
+            playback.stop()
             setShown(true)
           }}
         >

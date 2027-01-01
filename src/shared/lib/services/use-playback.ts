@@ -8,6 +8,7 @@ interface Playback<Id extends string | number> {
   readonly playing: Id | null
   toggle(id: Id, sounds: () => readonly Sound[]): void
   start(id: Id, sounds: readonly Sound[]): void
+  stop(): void
   readonly handle: PlayHandle | null
 }
 
@@ -47,15 +48,15 @@ export function usePlayback<Id extends string | number>(): Playback<Id> {
     },
     [audio, begin],
   )
+  const stop = useCallback(() => {
+    asked.current++
+    if (latest.current && audio.isPlaying(latest.current)) audio.stop()
+    latest.current = null
+    setStarted(null)
+  }, [audio])
   const toggle = useCallback(
-    (id: Id, sounds: () => readonly Sound[]) => {
-      if (playing !== id) return start(id, sounds())
-      asked.current++
-      audio.stop()
-      latest.current = null
-      setStarted(null)
-    },
-    [audio, start, playing],
+    (id: Id, sounds: () => readonly Sound[]) => (playing === id ? stop() : start(id, sounds())),
+    [start, stop, playing],
   )
-  return { playing, toggle, start, handle: playing === null ? null : (started?.play ?? null) }
+  return { playing, toggle, start, stop, handle: playing === null ? null : (started?.play ?? null) }
 }

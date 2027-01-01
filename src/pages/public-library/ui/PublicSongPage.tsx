@@ -19,7 +19,6 @@ import { usePublicLibrary } from '@/shared/lib/public-library'
 import { ScreenHeader, StatusMessage, Button, StatusDot } from '@piano/ui'
 import { PatternPreview, SongPreview } from '@/widgets/score-view'
 import { LoadFailed, ReportDialog } from '@/widgets/collection'
-import { useAuthorName } from '@/features/share'
 import { About, Byline, Facts, ItemFrame, ReadingItem } from './PublicItemParts'
 import { RateStars } from './RateStars'
 
@@ -119,8 +118,12 @@ function PublicItemProblem({
 }
 
 export function PublicSongPage() {
-  const { t } = useTranslation(['songs', 'common'])
   const { itemId } = useParams({ from: '/shell/songs/public/$itemId' })
+  return <PublicItem key={itemId} itemId={itemId} />
+}
+
+function PublicItem({ itemId }: { itemId: string }) {
+  const { t } = useTranslation(['songs', 'common'])
   const titleSoFar = useLocation({ select: (location) => location.state.title })
   const library = usePublicLibrary()
   const { account } = useAccount()
@@ -134,9 +137,6 @@ export function PublicSongPage() {
   const timeLabel = tm('piece:time')
   const { reading, rated, retry } = useItem(itemId)
   const [reporting, setReporting] = useState(false)
-  const author = useAuthorName(
-    reading.kind === 'song' || reading.kind === 'pattern' ? reading.entry : { authorName: '' },
-  )
   const ownSource = reading.kind === 'song' ? reading.ownSource : undefined
   const kept = useSyncExternalStore(songs.subscribe, () =>
     ownSource && songs.item(ownSource) ? ownSource : songs.making?.copiedFrom(itemId),
@@ -150,7 +150,7 @@ export function PublicSongPage() {
       : undefined
   const add = () => {
     if (reading.kind === 'song' && !kept)
-      songs.making?.add(reading.song, { author, publicId: itemId })
+      songs.making?.add(reading.song, { author: reading.entry.authorName, publicId: itemId })
     else if (reading.kind === 'pattern' && !keptPattern && !making?.create(reading.pattern)) return
     if (account) void library.save(itemId)
   }

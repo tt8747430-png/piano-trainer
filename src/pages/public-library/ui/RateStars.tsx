@@ -2,13 +2,13 @@ import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
 import { Link } from '@tanstack/react-router'
 import { Star } from 'lucide-react'
-import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RATED_MIN, type PublicRating } from '@/shared/api/public-library'
 import { cn, formatDecimal, useLocale } from '@piano/ui/lib'
 import { useAccount, useShownLearner } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
 import { Button, say, Skeleton } from '@piano/ui'
+import { useMyRating } from '../model/use-my-rating'
 
 const STARS = [1, 2, 3, 4, 5] as const
 
@@ -25,28 +25,14 @@ export function RateStars({
   const locale = useLocale()
   const library = usePublicLibrary()
   const { account } = useAccount()
-  const [mine, setMine] = useState<number | null>(null)
   const signedIn = account !== null
   const guest = useShownLearner() === 'guest'
-  useEffect(() => {
-    if (!signedIn) return
-    let current = true
-    void library.myRating(itemId).then((result) => {
-      if (current && result.ok) setMine(result.value)
-    })
-    return () => {
-      current = false
-    }
-  }, [library, itemId, signedIn])
-  const rate = (stars: number) => {
-    const before = mine
-    setMine(stars)
-    void library.rate(itemId, stars).then((result) => {
-      if (result.ok) return onRated(result.value)
-      setMine(before)
-      say(t('explore.rateFailed'))
-    })
-  }
+  const { mine, rate } = useMyRating(library, {
+    itemId,
+    signedIn,
+    onRated,
+    onFailed: () => say(t('explore.rateFailed')),
+  })
   const count = rating?.count ?? 0
   const average = rating && count >= RATED_MIN ? formatDecimal(locale, rating.average) : null
   return (
