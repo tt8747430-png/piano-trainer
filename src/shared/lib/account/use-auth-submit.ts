@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import type { NetResult } from '@/shared/api/network'
-import { authProblem, type AuthProblem } from '@/shared/lib/account'
+import { authProblem, type AuthProblem } from './auth-problem'
 
 export function useAuthSubmit<T>({
   check = () => true,

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createVisitState, useOnline } from '@/shared/lib'
-import { authProblem, isEmail, useAccount, type AuthProblem } from '@/shared/lib/account'
+import { isEmail, useAccount, useAuthSubmit } from '@/shared/lib/account'
 import { Group, Row, Field, Button, StatusMessage } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { ForAccount } from './Guest'
@@ -23,34 +23,26 @@ function EmailForm() {
   const online = useOnline()
   const [email, setEmail] = useTyped(account?.id ?? '', '')
   const [sent, setSent] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [problem, setProblem] = useState<AuthProblem | null>(null)
   const next = email.trim()
   const [checked, setChecked] = useState(false)
   const same = next === account?.email
   const wrong = same ? t('accountPage.emailPage.same') : t('account:invalid.email')
   const fits = isEmail(next) && !same
-  const send = async () => {
-    setChecked(true)
-    if (!fits) return
-    setProblem(null)
-    setBusy(true)
-    const result = await auth.updateEmail(next)
-    setBusy(false)
-    setSent(result.ok)
-    setChecked(!result.ok)
-    if (!result.ok) setProblem(authProblem(result))
-  }
+  const { busy, problem, setProblem, submit } = useAuthSubmit({
+    check: () => {
+      setChecked(true)
+      setSent(false)
+      return fits
+    },
+    send: () => auth.updateEmail(next),
+    done: () => {
+      setSent(true)
+      setChecked(false)
+    },
+  })
   return (
     <SettingsScreen title={t('accountPage.email')}>
-      <form
-        noValidate
-        className="flex flex-col gap-4"
-        onSubmit={(event) => {
-          event.preventDefault()
-          void send()
-        }}
-      >
+      <form noValidate className="flex flex-col gap-4" onSubmit={(event) => void submit(event)}>
         <Group>
           <Row as="static" title={t('accountPage.emailPage.current')} value={account?.email} />
         </Group>

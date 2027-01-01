@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import type { NetResult } from '@/shared/api/network'
 import { useOnline } from '@/shared/lib'
+import { useAuthSubmit } from '@/shared/lib/account'
 import { Button, say } from '@piano/ui'
-import { useAuthSubmit } from '../model/use-auth-submit'
 import { OfflineLine, ProblemLine } from './AccountScreen'
 
 type Send = () => Promise<NetResult<void>>

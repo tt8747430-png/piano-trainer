@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { useReducer, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOnline } from '@/shared/lib'
 import {
@@ -13,7 +13,6 @@ import {
 } from '@/shared/lib/account'
 import { Avatar, confirm, Group, Row, say } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
-import { DELETE_CLOSED, deleteAccountMachine } from '../model/delete-account-machine'
 import { Guest } from './Guest'
 import { SyncGroup } from './SyncGroup'
 
@@ -124,21 +123,19 @@ function DeleteAccount({ onScheduled }: { onScheduled: (purgeAfter: string) => v
   const { auth } = useAccount()
   const { forgetAccount } = useSync()
   const online = useOnline()
-  const [state, send] = useReducer(deleteAccountMachine, DELETE_CLOSED)
+  const [deleting, setDeleting] = useState(false)
   const remove = async () => {
-    send({ type: 'confirm', online })
     if (!online) return say(t('account:problem.offline'))
+    setDeleting(true)
     const result = await auth.requestDeletion()
+    setDeleting(false)
     if (result.ok) {
       forgetAccount()
-      send({ type: 'deleted', purgeAfter: result.value.purgeAfter })
       return onScheduled(result.value.purgeAfter)
     }
-    send({ type: 'refused', reason: result.reason })
     say(t(`account:problem.${authProblem(result)}`))
   }
   const askToDelete = async () => {
-    send({ type: 'open' })
     const yes = await confirm({
       title: t('accountPage.delete.title'),
       body: t('accountPage.delete.body'),
@@ -147,7 +144,6 @@ function DeleteAccount({ onScheduled }: { onScheduled: (purgeAfter: string) => v
       typed: t('accountPage.delete.word'),
     })
     if (yes) await remove()
-    else send({ type: 'cancel' })
   }
   return (
     <Group className="mt-4">
@@ -155,7 +151,7 @@ function DeleteAccount({ onScheduled }: { onScheduled: (purgeAfter: string) => v
         tone="destructive"
         setting="account.delete"
         title={t('accountPage.delete.confirm')}
-        disabled={state.kind === 'deleting'}
+        disabled={deleting}
         reason={online ? undefined : t('account:problem.offline')}
         onClick={() => void askToDelete()}
       />

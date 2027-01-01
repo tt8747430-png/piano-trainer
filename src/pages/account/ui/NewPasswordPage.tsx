@@ -3,9 +3,8 @@ import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOnline } from '@/shared/lib'
-import { isLongEnough, useAccount } from '@/shared/lib/account'
+import { isLongEnough, useAccount, useAuthSubmit } from '@/shared/lib/account'
 import { Button } from '@piano/ui'
-import { useAuthSubmit } from '../model/use-auth-submit'
 import { AccountScreen, OfflineLine, ProblemLine } from './AccountScreen'
 
 export function NewPasswordPage() {

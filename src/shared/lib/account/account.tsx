@@ -3,6 +3,7 @@ import type { Account, AuthGateway } from '@/shared/api/auth'
 import { forgetVisits } from '../visit-memory'
 import type { SyncRunner } from '../sync'
 import { Context } from './context'
+import { followAccount } from './follow-account'
 
 const AUTOSYNC_DELAY_MS = 4000
 
@@ -21,27 +22,13 @@ export function AccountProvider({
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
-    let settled = false
     let known: string | undefined
-    const enter = (next: Account | null) => {
+    return followAccount(auth, (next) => {
       if (known !== next?.id) forgetVisits()
       known = next?.id
       setAccount(next)
       setReady(true)
-    }
-    void auth.current().then((found) => {
-      if (settled) return
-      settled = true
-      enter(found)
     })
-    const stop = auth.onChange((changed) => {
-      settled = true
-      enter(changed)
-    })
-    return () => {
-      settled = true
-      stop()
-    }
   }, [auth])
 
   const id = account?.id

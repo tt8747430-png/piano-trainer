@@ -254,8 +254,7 @@
     "noCurrent": "Enter your current password.",
     "mismatch": "The new passwords don’t match.",
     "wrong": "The current password is incorrect.",
-    "done": "Password changed",
-    "failed": "That didn’t go through. Try again in a moment."
+    "done": "Password changed"
   },
   "privacy": {
     "title": "Privacy",

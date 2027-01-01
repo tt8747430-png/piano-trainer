@@ -8,8 +8,15 @@ export function lazyBackend(
   after: Promise<void> = Promise.resolve(),
 ): Backend {
   let client: Promise<PianoClient> | undefined
-  return () =>
-    (client ??= after
-      .then(() => import('./client'))
-      .then(({ createSupabaseClient }) => createSupabaseClient(url, publishableKey)))
+  const load = async () => {
+    try {
+      await after
+      const { createSupabaseClient } = await import('./client')
+      return createSupabaseClient(url, publishableKey)
+    } catch (error) {
+      client = undefined
+      throw error
+    }
+  }
+  return () => (client ??= load())
 }
