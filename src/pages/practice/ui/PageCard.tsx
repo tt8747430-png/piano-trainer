@@ -1,8 +1,7 @@
-import type { Tile } from '@piano/ui/music'
+import { ItemPicture, type Tile } from '@piano/ui/music'
 import { useRender } from '@base-ui/react/use-render'
 import type { ReactElement } from 'react'
-import { cn, unbroken } from '@piano/ui/lib'
-import { PAINT } from '@piano/ui'
+import { unbroken } from '@piano/ui/lib'
 
 export function PageCard({
   title,
@@ -15,8 +14,6 @@ export function PageCard({
   tile: Tile
   link: ReactElement
 }) {
-  const Icon = tile.icon
-  const Picture = tile.picture
   return useRender({
     defaultTagName: 'a',
     render: link,
@@ -24,21 +21,7 @@ export function PageCard({
       className: 'flex min-h-44 min-w-0 flex-1 flex-col gap-3 card p-4 reacts',
       children: (
         <>
-          <span
-            aria-hidden
-            className={cn(
-              'grid size-24 place-items-center overflow-hidden rounded-window',
-              'picture-edge',
-              PAINT[tile.paint].full,
-              PAINT[tile.paint].onFull,
-            )}
-          >
-            {Picture ? (
-              <Picture className="size-full" />
-            ) : (
-              <Icon className="size-9" strokeWidth={1.75} />
-            )}
-          </span>
+          <ItemPicture picture={{ kind: 'icon', ...tile }} size="large" />
           <span className="flex flex-col gap-1">
             <span className="text-base leading-tight font-semibold wrap-break-word hyphens-long-words">
               {unbroken(title)}

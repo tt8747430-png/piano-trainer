@@ -177,6 +177,7 @@ export function Feedback() {
           <ItemPicture picture={{ kind: 'icon', icon: Music, paint: 'sky' }} size="small" />
           <ItemPicture picture={{ kind: 'icon', icon: Music, paint: 'sky' }} size="row" />
           <ItemPicture picture={{ kind: 'icon', icon: Music, paint: 'sky' }} size="card" />
+          <ItemPicture picture={{ kind: 'icon', icon: Music, paint: 'sky' }} size="large" />
         </Show>
         <Show title={t('shows.wide')} wide>
           <ItemPicture
