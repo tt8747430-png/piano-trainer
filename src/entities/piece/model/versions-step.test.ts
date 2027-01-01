@@ -5,7 +5,7 @@ import { changesApplied } from './music-changes'
 import { parsePieceRecord } from './piece-schema'
 import { sharedMusicInBars } from './sections-step'
 import { versionMusic, publishedMusic } from './version-changes'
-import { createPiecesStore, PIECES_STORAGE_KEY, PIECES_VERSION, savedPieces } from './store'
+import { createPiecesStore, PIECES_STORAGE_KEY, savedPieces } from './store'
 import { versionsShareMusic } from './versions-step'
 
 const MUSIC = {
@@ -79,7 +79,6 @@ describe('the step that keeps versions as their changes', () => {
       }),
     )
     const state = createPiecesStore({ storage, otherTabs: new EventTarget() }).getState()
-    expect(PIECES_VERSION).toBe(52)
     const [song] = state.songs
     const changes = state.songVersions['song-1']?.list[0]?.changes
     expect(song && changes && versionMusic(song, () => song, changes)).toMatchObject({

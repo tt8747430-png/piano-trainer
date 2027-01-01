@@ -1,5 +1,5 @@
 import { Volume2, VolumeX } from 'lucide-react'
-import { useId, useState, type ReactNode } from 'react'
+import { useEffect, useEffectEvent, useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TAP_POINTS } from '@/entities/piece'
 import { selectSound, TUNING, useSettings, useSettingsStoreApi } from '@/entities/settings'
@@ -78,6 +78,10 @@ export function SoundSettings({
   const { t } = useTranslation('player')
   const settings = useSettingsStoreApi()
   const sound = useSettings(selectSound)
+  const finishRecording = useEffectEvent(() => {
+    if (live?.recording) live.stop()
+  })
+  useEffect(() => () => finishRecording(), [])
   const level = (id: TrackId) =>
     id === 'recording' ? sound.recording : isStaffId(id) ? (sound.staves[id] ?? 100) : 100
   const setLevel = (id: TrackId, percent: number) => {

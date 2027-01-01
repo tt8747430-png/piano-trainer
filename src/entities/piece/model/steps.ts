@@ -17,6 +17,7 @@ import { chordSheetsBecomeSongs } from './chord-sheets-step'
 import { movesUnified } from './moves-step'
 import { bandsPlayThePiano } from './band-sound-step'
 import { basePrintsNamed } from './base-prints-step'
+import { liveBeatsNameTheirTime } from './live-time-step'
 import { lyricStarsKept } from './chorus-step'
 import { layoutsDoubled, ticksDoubled } from './ticks-doubled'
 import { layoutWordsOfMusic, newLayoutInBarsAndSystems } from './layout-words-step'
@@ -346,6 +347,7 @@ export const PIECES_STEPS = {
   49: withoutFields('nextSong'),
   50: basePrintsNamed,
   51: chorusStarsRead,
+  52: liveBeatsNameTheirTime,
 } as const
 
 export const HISTORY_STEPS = {

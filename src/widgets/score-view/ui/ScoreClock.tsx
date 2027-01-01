@@ -5,6 +5,7 @@ import { selectPlayback, useSettings } from '@/entities/settings'
 import type { Performance } from '@piano/music/arrangement'
 import { secondsAt } from '@/shared/lib/schedule'
 import { useEditorState, useScoreEditorContext } from '@/features/edit-score'
+import { withLiveTempo } from '@/features/playback'
 import { useHeardPlayhead } from '../model/use-heard-playhead'
 
 const SECOND = 1000
@@ -24,7 +25,11 @@ export function ScoreClock({
   const at = heard && playhead ? playhead.tick : caret
   const rubato = useSettings((state) => selectPlayback(state).rubato)
   const live = usePieces((state) => state.liveTempo?.[pieceId])
-  const played = live?.on ? { ...performance, liveTempo: live.beats } : performance
+  const played = withLiveTempo(
+    performance,
+    live,
+    performance.bars.map((bar) => bar.startTick),
+  )
   const time = clockTime(Math.round(secondsAt(played, at, { tempo, rubato }) * SECOND))
   return (
     <span

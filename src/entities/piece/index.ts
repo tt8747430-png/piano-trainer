@@ -343,6 +343,7 @@ export {
   TAP_POINTS,
   type LiveTempo,
   type LiveTempoOptions,
+  type WrittenLiveBeat,
 } from './model/live-tempo'
 export {
   COMMENT_TEXT_MAX,

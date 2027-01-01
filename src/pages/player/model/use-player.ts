@@ -131,7 +131,8 @@ export function usePlayer(
         : null,
     [playsRecording, played, semitones, offset, piece.tempo, inOrder.bars],
   )
-  const live = useLiveTempo(key, inOrder, search.tempo ?? piece.tempo)
+  const starts = useMemo(() => performance.bars.map((bar) => bar.startTick), [performance])
+  const live = useLiveTempo(key, inOrder, starts, search.tempo ?? piece.tempo)
   const mine = useMemo(() => {
     const shown = writtenIn(piece, choice.version)
     const part = (isDegreePiece(shown) ? [] : playersOf(shown)).find(
@@ -257,7 +258,13 @@ export function usePlayer(
     movementKey: key,
     played,
     syncBars,
-    live,
+    live: {
+      ...live,
+      record: () => {
+        player.practice.stop()
+        live.record()
+      },
+    },
     mine,
   }
 }

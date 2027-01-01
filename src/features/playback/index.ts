@@ -114,6 +114,7 @@ export { Piano } from './ui/Piano'
 export { PianoBarButton, PianoButton, PianoSettings } from './ui/PianoSettings'
 
 export { type LiveGraph } from './live-graph'
+export { withLiveTempo } from './live-places'
 
 export { useLiveTempo, type LiveTempoControls } from './use-live-tempo'
 export { keepTempo } from './keep-tempo'

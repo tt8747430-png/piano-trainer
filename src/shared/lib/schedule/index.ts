@@ -12,6 +12,7 @@ export {
   type SpeedUp,
 } from './loop'
 export { passTickAt } from './playhead'
+export { barClicks, barGrid } from './grid'
 export {
   audibleHands,
   DRUM_KITS,

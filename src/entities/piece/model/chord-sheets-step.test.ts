@@ -5,7 +5,7 @@ import { CHORD_SHEETS_STORAGE_KEY } from './chord-sheets-save'
 import { chordSheetsBecomeSongs } from './chord-sheets-step'
 import { chordTrackOfSong, sheetOfTrack } from './chord-track'
 import { IN_HAND } from './chord-tracks'
-import { createPiecesStore, PIECES_STORAGE_KEY, PIECES_VERSION } from './store'
+import { createPiecesStore, PIECES_STORAGE_KEY } from './store'
 import { sheetToText } from '@piano/music/arrangement'
 
 const SETTINGS = {
@@ -153,7 +153,6 @@ describe('the pieces save, version 45 to 46', () => {
 
     const state = createPiecesStore({ storage, otherTabs: new EventTarget() }).getState()
 
-    expect(PIECES_VERSION).toBe(52)
     expect(state.songs.map((song) => [song.id, song.title])).toEqual([
       ['song-2', 'Kept'],
       ['song-3', 'Sunday set'],

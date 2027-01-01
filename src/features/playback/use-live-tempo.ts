@@ -8,12 +8,13 @@ import {
   type PieceId,
 } from '@/entities/piece'
 import type { Performance } from '@piano/music/arrangement'
-import { barTicks, beatIsDotted, TICKS_PER_BEAT } from '@piano/music'
+import { barTicks, beatIsDotted, TICKS_PER_BEAT, type Tick } from '@piano/music'
 import { audibleHands, schedule } from '@/shared/lib/schedule'
 import { useServices } from '@/shared/lib/services'
 import { useShortcuts } from '@piano/ui/lib'
 import { say, sayUndo } from '@piano/ui'
-import { liveBeatsOf, startTapping, tapAt, type Tapping } from './live-beats'
+import { liveBeatsOf, startTapping, tapAt, tapPoints, type Tapping } from './live-beats'
+import { withLiveTempo, writtenBeats } from './live-places'
 import { liveGraphOf, type LiveGraph } from './live-graph'
 import { setLiveTempo, setLiveTempoOptions, switchLiveTempo } from './set-live-tempo'
 
@@ -40,6 +41,7 @@ export interface LiveTempoControls {
 export function useLiveTempo(
   pieceId: PieceId,
   performance: Performance,
+  starts: readonly Tick[],
   tempo: number,
 ): LiveTempoControls {
   const { t } = useTranslation(['player', 'common'])
@@ -56,6 +58,7 @@ export function useLiveTempo(
   const pointSeconds = (SECONDS_A_MINUTE / tempo) * (pointTicks / TICKS_PER_BEAT)
   const tapping = useRef<Tapping>(startTapping(pointSeconds))
   const grid = {
+    points: tapPoints(performance, options.points),
     beatTicks: pointTicks,
     countBeats: Math.max(LEAST_COUNT, Math.round(bar / pointTicks)),
     subdivision: beatIsDotted(performance.meter) ? COMPOUND_SUBDIVISION : SIMPLE_SUBDIVISION,
@@ -63,12 +66,19 @@ export function useLiveTempo(
   }
 
   const played = useMemo(
-    () => (live?.on && kept ? { ...performance, liveTempo: live.beats } : performance),
-    [live, kept, performance],
+    () => withLiveTempo(performance, live, starts),
+    [live, performance, starts],
   )
   const graph = useMemo(
-    () => (live && kept ? liveGraphOf(live.beats, tempo, performance.bars) : null),
-    [live, kept, tempo, performance.bars],
+    () =>
+      live && kept
+        ? liveGraphOf(
+            withLiveTempo(performance, { ...live, on: true }, starts).liveTempo ?? [],
+            tempo,
+            performance.bars,
+          )
+        : null,
+    [live, kept, tempo, performance, starts],
   )
 
   const stop = () => {
@@ -80,7 +90,11 @@ export function useLiveTempo(
       return
     }
     const was = live ?? null
-    setLiveTempo(store, pieceId, { ...live, on: true, beats })
+    setLiveTempo(store, pieceId, {
+      ...live,
+      on: true,
+      beats: writtenBeats(beats, performance, starts),
+    })
     const lastTick = beats.at(-2)?.until ?? beats[0]?.until ?? 0
     const bars = Math.max(1, performance.bars.findLastIndex((bar) => bar.startTick < lastTick) + 1)
     sayUndo(t('audio.live.kept', { count: bars }), () => setLiveTempo(store, pieceId, was))
@@ -104,12 +118,14 @@ export function useLiveTempo(
       hands: audibleHands('both'),
       fromTick: result.tick,
       toTick: result.until,
+      ringsOn: true,
       clicks: false,
     })
     audio.play(beat.sounds, at)
   }
 
   const record = () => {
+    audio.stop()
     tapping.current = startTapping(pointSeconds)
     setRecording(true)
     void audio.unlock()

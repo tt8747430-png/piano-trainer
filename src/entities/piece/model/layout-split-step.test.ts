@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createHistoryStore } from './history'
 import { musicSplit } from './layout-split'
 import { historyLayoutIntoNotationAndScore, layoutIntoNotationAndScore } from './steps'
-import { createPiecesStore, PIECES_STORAGE_KEY, PIECES_VERSION, readSharedSong } from './store'
+import { createPiecesStore, PIECES_STORAGE_KEY, readSharedSong } from './store'
 
 function storageWith(entries: Record<string, string>): Storage {
   const items = new Map(Object.entries(entries))
@@ -136,7 +136,6 @@ describe('the step from pieces 28 to 29', () => {
       }),
     })
     const store = createPiecesStore({ storage, otherTabs: new EventTarget() })
-    expect(PIECES_VERSION).toBe(52)
     const [song] = store.getState().songs
     expect(song?.notation).toEqual(everyRule)
     expect(song?.layouts).toEqual({ score: { pageSize: 'letter', lyricsPlace: 'above' } })

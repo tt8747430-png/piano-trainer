@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { barAt, barsOf, musicToSave, usePiecesStoreApi } from '@/entities/piece'
 import { selectPlayback, useSettings } from '@/entities/settings'
 import { arrangeDraft, type ScoreEditorValue } from '@/features/edit-score'
-import { writtenTicks, type PlayerStaves } from '@/features/playback'
+import { withLiveTempo, writtenTicks, type PlayerStaves } from '@/features/playback'
 import type { PlayHandle } from '@/shared/api/audio'
 import { audibleHands, schedule, type Scheduled } from '@/shared/lib/schedule'
 import { usePlayback, useServices } from '@/shared/lib/services'
@@ -40,7 +40,8 @@ export function useEditorPlayback(
     const unfold = repeats && !looping
     const arranged = arrangeDraft(draft, { unfold, again: repeatsAfterJump })
     const live = pieces.getState().liveTempo?.[songId]
-    const performance = live?.on ? { ...arranged, liveTempo: live.beats } : arranged
+    const starts = barsOf(draft).map((each) => each.start)
+    const performance = withLiveTempo(arranged, live, starts)
     const played = schedule(performance, {
       tempo: draft.tempo * speed,
       hands: audibleHands('both'),
@@ -59,14 +60,7 @@ export function useEditorPlayback(
       finalGap,
     })
     setPass(played)
-    setWritten(() =>
-      unfold
-        ? writtenTicks(
-            performance,
-            barsOf(draft).map((each) => each.start),
-          )
-        : null,
-    )
+    setWritten(() => (unfold ? writtenTicks(performance, starts) : null))
     return heardSounds(played.sounds, staves)
   }
   const wanted = useRef(false)

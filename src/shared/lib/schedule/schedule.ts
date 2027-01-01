@@ -118,6 +118,7 @@ interface ScheduleOptions {
   readonly hands: Audible
   readonly fromTick?: Tick
   readonly toTick?: Tick
+  readonly ringsOn?: boolean
   readonly countIn?: boolean
   readonly metronome?: boolean
   readonly clicks?: boolean
@@ -283,7 +284,8 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
   const inPass = (tick: Tick) => tick >= fromTick && tick < toTick
 
   const heard = (n: PerformanceNote) =>
-    inPass(n.startTick) || (n.startTick < fromTick && endOf(n) > fromTick)
+    inPass(n.startTick) || (!options.ringsOn && n.startTick < fromTick && endOf(n) > fromTick)
+  const lastTick = options.ringsOn ? performance.totalTicks : toTick
   const playback = fullPlayback(performance.playback)
   const levels = loudness(performance.notes, performance.spans, performance.rests).map((level) =>
     widenedLevel(level, playback),
@@ -303,8 +305,8 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
     if (inTremolo.has(i) && n.startTick >= fromTick) return []
     const start = Math.max(fromTick, n.startTick)
     const released = pedal(n.startTick, endOf(n)) ?? 0
-    const written = Math.min(endOf(n), toTick)
-    const end = Math.min(Math.max(written, released), toTick)
+    const written = Math.min(endOf(n), lastTick)
+    const end = Math.min(Math.max(written, released), lastTick)
     const full = till(end) - at(start)
     const length = (seconds: number) =>
       Math.max(SHORTEST_NOTE, seconds * (joined.has(i) ? JOINED : LEGATO))

@@ -11,9 +11,13 @@ export interface LiveTempoOptions {
   readonly sensitivity: number
 }
 
+export interface WrittenLiveBeat extends LiveBeat {
+  readonly time: number
+}
+
 export interface LiveTempo {
   readonly on: boolean
-  readonly beats: readonly LiveBeat[]
+  readonly beats: readonly WrittenLiveBeat[]
   readonly options?: LiveTempoOptions
 }
 
@@ -28,19 +32,22 @@ const FASTEST = 4
 const SLOWEST = 0.25
 const MOST_SENSITIVE = 100
 
-function liveBeatOf(value: unknown): LiveBeat | null {
+function liveBeatOf(value: unknown): WrittenLiveBeat | null {
   if (!isRecord(value)) return null
-  const { tick, until, factor } = value
+  const { tick, until, factor, time } = value
   return typeof tick === 'number' &&
     typeof until === 'number' &&
     typeof factor === 'number' &&
+    typeof time === 'number' &&
+    Number.isSafeInteger(time) &&
+    time >= 0 &&
     Number.isSafeInteger(tick) &&
     Number.isSafeInteger(until) &&
     tick >= 0 &&
     until > tick &&
     factor >= SLOWEST &&
     factor <= FASTEST
-    ? { tick, until, factor }
+    ? { tick, until, factor, time }
     : null
 }
 

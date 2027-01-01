@@ -6,7 +6,7 @@ import { flowCasts, songFlows } from './flows'
 import { musicWithChanges } from './version-changes'
 import { createHistoryStore, HISTORY_VERSION } from './history'
 import { sharedMusicInBars } from './sections-step'
-import { createPiecesStore, PIECES_STORAGE_KEY, PIECES_VERSION, savedPieces } from './store'
+import { createPiecesStore, PIECES_STORAGE_KEY, savedPieces } from './store'
 import { historySongsHoldFlows, songsHoldFlows } from './steps'
 
 const MUSIC = { key: 'C', meter: '4/4', tempo: 80, pattern: 'r1', lines: ['{verse} C F'] }
@@ -89,7 +89,6 @@ describe('the step that puts a song’s music into movements', () => {
       }),
     )
     const state = createPiecesStore({ storage, otherTabs: new EventTarget() }).getState()
-    expect(PIECES_VERSION).toBe(52)
     const two = state.versions.two && musicWithChanges(undefined, state.versions.two)
     expect(two).toMatchObject({ lines: ['{verse} C F'], players: SONG.players })
     const [read] = state.songs

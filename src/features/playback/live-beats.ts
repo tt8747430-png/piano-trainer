@@ -1,9 +1,11 @@
 import { clampedFactor, type LiveTempoOptions } from '@/entities/piece'
-import type { LiveBeat } from '@piano/music/arrangement'
-import type { Tick } from '@piano/music'
+import type { LiveBeat, Performance } from '@piano/music/arrangement'
+import { barTicks, type Tick } from '@piano/music'
+import { barClicks, barGrid } from '@/shared/lib/schedule'
 
 export interface LiveTap {
   readonly tick: Tick
+  readonly place: number
   readonly at: number
   readonly beat: number
 }
@@ -15,10 +17,32 @@ export interface Tapping {
 }
 
 interface TapGrid {
+  readonly points: readonly Tick[]
   readonly beatTicks: Tick
   readonly countBeats: number
   readonly subdivision: number
   readonly end: Tick
+}
+
+export function tapPoints(music: Performance, points: LiveTempoOptions['points']): Tick[] {
+  return music.bars.flatMap((bar, index) => {
+    const { start } = barGrid(music, index)
+    const inBar =
+      points === 'beat'
+        ? barClicks(music, index).map(({ tick }) => tick)
+        : points === 'half'
+          ? [start, start + barTicks(bar.meter ?? music.meter) / 2]
+          : [start]
+    const next = music.bars[index + 1]?.startTick ?? music.totalTicks
+    const inside = inBar.filter((tick) => tick >= bar.startTick && tick < next)
+    return index === 0 && inside[0] !== bar.startTick ? [bar.startTick, ...inside] : inside
+  })
+}
+
+function tickAtPlace({ points, end }: TapGrid, place: number): Tick {
+  const from = points[Math.floor(place)] ?? end
+  const to = points[Math.floor(place) + 1] ?? end
+  return Math.round(from + (to - from) * (place % 1))
 }
 
 type TapResult =
@@ -64,21 +88,23 @@ export function tapAt(
   }
   const last = tapping.taps.at(-1)
   if (!last) {
-    const tap = { tick: 0, at, beat: tapping.beat }
+    const tap = { tick: tickAtPlace(grid, 0), place: 0, at, beat: tapping.beat }
     return {
       tapping: { ...tapping, taps: [tap] },
-      result: { kind: 'beat', tick: 0, until: grid.beatTicks, beat: tapping.beat },
+      result: { kind: 'beat', tick: tap.tick, until: tickAtPlace(grid, 1), beat: tapping.beat },
     }
   }
   const raw = Math.min(at - last.at, tapping.beat * SLOWEST_TAP)
-  const step = stepOf(raw / tapping.beat, options, grid.subdivision)
-  const tick = last.tick + Math.round(grid.beatTicks * step)
+  const beatsTo = (place: number) => (tickAtPlace(grid, place) - last.tick) / grid.beatTicks
+  const step = stepOf(raw / (tapping.beat * beatsTo(last.place + 1)), options, grid.subdivision)
+  const place = last.place + step
+  const tick = tickAtPlace(grid, place)
   if (tick >= grid.end) return { tapping, result: { kind: 'end' } }
   const follow = Math.max(LEAST_FOLLOW, options.sensitivity / FULL)
-  const beat = tapping.beat + follow * (raw / step - tapping.beat)
+  const beat = tapping.beat + follow * (raw / beatsTo(place) - tapping.beat)
   return {
-    tapping: { ...tapping, taps: [...tapping.taps, { tick, at, beat }], beat },
-    result: { kind: 'beat', tick, until: tick + grid.beatTicks, beat },
+    tapping: { ...tapping, taps: [...tapping.taps, { tick, place, at, beat }], beat },
+    result: { kind: 'beat', tick, until: tickAtPlace(grid, place + 1), beat },
   }
 }
 

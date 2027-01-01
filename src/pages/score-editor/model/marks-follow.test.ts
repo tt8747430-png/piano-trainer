@@ -105,7 +105,7 @@ it.each([
 ])('lets the marks and tapped tempo of the Player %s', (_, shown, expected) => {
   const { does, pieces } = commented([], shown)
   setAnnotation(pieces, 'song', { at: BAR, staff: 'treble', kind: 'fingering', value: 3 })
-  const beats = [{ tick: BAR, until: 2 * BAR, factor: 2 }]
+  const beats = [{ tick: BAR, until: 2 * BAR, factor: 2, time: 0 }]
   pieces.setState({ liveTempo: { song: { on: true, beats } } })
   const found = () => {
     const { annotations, liveTempo } = pieces.getState()
