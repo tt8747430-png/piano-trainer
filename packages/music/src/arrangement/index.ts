@@ -27,6 +27,7 @@ export {
   moveSection,
   playedBars,
   relayMeter,
+  transposeSection,
   removeChord,
   removeSection,
   resizeChord,

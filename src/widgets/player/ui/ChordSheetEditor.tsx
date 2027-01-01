@@ -95,6 +95,7 @@ export function ChordSheetEditor({
             layout={layout}
             acts={edits.acts}
             onDuplicate={hasRoom ? edits.duplicateSection : null}
+            onTranspose={edits.transposeSection}
             onChange={edits.changeSection}
             onDelete={edits.deleteSection}
           />

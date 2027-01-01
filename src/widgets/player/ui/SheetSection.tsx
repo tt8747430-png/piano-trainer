@@ -1,6 +1,6 @@
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext } from '@dnd-kit/sortable'
-import { ChevronsUpDown, Copy, Plus, Trash2 } from 'lucide-react'
+import { ArrowUpDown, ChevronsUpDown, Copy, Plus, Trash2 } from 'lucide-react'
 import { memo, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ProgressionNames } from '@/entities/settings'
@@ -53,6 +53,7 @@ export const SheetSection = memo(function SheetSection({
   layout,
   acts,
   onDuplicate,
+  onTranspose,
   onChange,
   onDelete,
   tag,
@@ -70,6 +71,7 @@ export const SheetSection = memo(function SheetSection({
   layout: SheetLayout
   acts: TileActs & { add(section: number, typed?: string): void }
   onDuplicate: ((index: number) => void) | null
+  onTranspose(index: number, semitones: number): void
   onChange(index: number, change: Partial<Pick<Section, 'kind' | 'repeats' | 'variation'>>): void
   onDelete(index: number): void
   tag: string | null
@@ -133,6 +135,17 @@ export const SheetSection = memo(function SheetSection({
                   icon: Copy,
                   hidden: onDuplicate === null,
                   onSelect: () => onDuplicate?.(index),
+                },
+                {
+                  key: 'transpose',
+                  label: t('chordPlayer.transposeSection'),
+                  icon: ArrowUpDown,
+                  hidden: chords.length === 0,
+                  items: ([2, 1, -1, -2] as const).map((semitones) => ({
+                    key: String(semitones),
+                    label: t(`chordPlayer.transposeBy.${semitones}`),
+                    onSelect: () => onTranspose(index, semitones),
+                  })),
                 },
                 {
                   key: 'delete',

@@ -835,6 +835,13 @@
     "resize": "Drag to change its length",
     "duplicateSection": "Duplicate section",
     "sectionDuplicated": "Section duplicated",
+    "transposeSection": "Transpose section",
+    "transposeBy": {
+      "2": "Up a whole tone",
+      "1": "Up a semitone",
+      "-1": "Down a semitone",
+      "-2": "Down a whole tone"
+    },
     "deleteSection": "Delete section",
     "sectionDeleted": "{{name}} deleted",
     "wrongBarSheet_one": "Bar {{bar}} holds {{count}} beat, not {{beats}}",

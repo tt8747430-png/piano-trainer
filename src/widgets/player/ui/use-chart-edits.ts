@@ -13,6 +13,7 @@ import {
   sectionChords,
   sectionKindName,
   setChord,
+  transposeSection,
   withSection,
   type SheetSection,
 } from '@piano/music/arrangement'
@@ -145,6 +146,9 @@ export function useChartEdits(hand: ChordTrackInHand, band: ArrangerPlay) {
     hand.edit((sheet) => duplicateSection(sheet, index))
     say(t('chordPlayer.sectionDuplicated'))
   })
+  const transposeAt = useLatestCallback((index: number, semitones: number) =>
+    inSection(index, (each) => transposeSection(each, semitones)),
+  )
   const deleteSection = useLatestCallback((index: number) => {
     const section = shown.sections[index]
     if (!section) return
@@ -162,6 +166,7 @@ export function useChartEdits(hand: ChordTrackInHand, band: ArrangerPlay) {
     inSection,
     changeSection,
     duplicateSection: duplicateAt,
+    transposeSection: transposeAt,
     deleteSection,
     addKeyChord,
     writeChord,

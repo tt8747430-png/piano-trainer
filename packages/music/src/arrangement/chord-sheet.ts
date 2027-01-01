@@ -3,6 +3,7 @@ import {
   beatsPerBar,
   beatsToTicks,
   C_MAJOR,
+  keysOfChords,
   numeralChord,
   randomProgression,
   transposedKey,
@@ -413,6 +414,16 @@ export function relayMeter(sheet: ChordSheet, meter: SheetMeter): ChordSheet {
     meter,
     sections: sheet.sections.map((section) => ({ ...section, bars: section.bars.map(relaid) })),
   }
+}
+
+export function transposeSection(section: SheetSection, semitones: number): SheetSection {
+  const from = keysOfChords(sectionChords(section).map(({ chord }) => chord))[0]?.key
+  if (!from) return section
+  const to = transposedKey(from, semitones)
+  return eachChord(section, (each) => ({
+    ...each,
+    chord: transposeChord(each.chord, from.tonic, to.tonic),
+  }))
 }
 
 export function transposeSheet(sheet: ChordSheet, semitones: number): ChordSheet {

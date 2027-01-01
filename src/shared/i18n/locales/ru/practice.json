@@ -861,6 +861,13 @@
     "resize": "Потяните, чтобы изменить длительность",
     "duplicateSection": "Дублировать раздел",
     "sectionDuplicated": "Раздел продублирован",
+    "transposeSection": "Транспонировать раздел",
+    "transposeBy": {
+      "2": "На тон вверх",
+      "1": "На полутон вверх",
+      "-1": "На полутон вниз",
+      "-2": "На тон вниз"
+    },
     "deleteSection": "Удалить раздел",
     "sectionDeleted": "Удалено: {{name}}",
     "wrongBarSheet_one": "В такте {{bar}} {{count, decimalComma}} доля, а не {{beats, decimalComma}}",
