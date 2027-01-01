@@ -36,6 +36,7 @@ export interface RouterContext {
   readonly courses: Courses
   readonly content: ContentPort
   readonly signedIn: AuthGateway['current']
+  readonly openedPath: () => string | undefined
 }
 
 export const rootRoute = createRootRouteWithContext<RouterContext>()({

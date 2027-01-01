@@ -3,18 +3,19 @@ import { sameView, selectView, type RememberedView, type ViewsStore } from '@/en
 import { START_PLAYING } from '@/shared/lib'
 import type { Raw } from './read-search'
 
+const SET_BEFORE_THE_START = ['mode', 'hands', 'speedTraining']
+
 const BOUND_TO: Readonly<Record<string, readonly string[]>> = {
   pattern: ['rh', 'lh', 'inversion', 'nearest'],
   click: ['mode'],
   keys: ['mode'],
+  through: [...SET_BEFORE_THE_START, 'flow'],
 }
 
 interface OpenedBy {
   readonly plain?: true
   readonly starts?: true
 }
-
-const SET_BEFORE_THE_START = ['mode', 'hands', 'speedTraining']
 
 function viewToOpen(
   url: Raw,
@@ -43,7 +44,10 @@ interface RestoreContext {
     readonly search: Raw
     readonly state: OpenedBy
   }
-  readonly context: { readonly views: ViewsStore }
+  readonly context: {
+    readonly views: ViewsStore
+    readonly openedPath: () => string | undefined
+  }
   readonly search: object
 }
 
@@ -54,7 +58,8 @@ export function restoreView<S extends object>(
   return ({ cause, location, context, search }: RestoreContext): void => {
     const plain = location.state.plain === true
     const reopened = plain && Object.keys(location.search).length === 0
-    if (cause === 'preload' || (cause === 'stay' && !reopened)) return
+    const samePage = cause === 'stay' && context.openedPath() === location.pathname
+    if (cause === 'preload' || (samePage && !reopened)) return
     const remembered = selectView(context.views.getState(), location.pathname)
     const opened = viewToOpen(location.search, remembered, kept, location.state)
     if (opened === location.search || sameView(read(opened), search)) return

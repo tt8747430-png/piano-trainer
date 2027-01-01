@@ -14,6 +14,7 @@ const context = {
   ...createRepositories(stores, content),
   content,
   signedIn: signedOut.current,
+  openedPath: () => undefined,
 }
 
 const above = async (routeId: string, search: object) =>

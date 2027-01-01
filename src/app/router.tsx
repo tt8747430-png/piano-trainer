@@ -35,11 +35,12 @@ const routeTree = rootRoute.addChildren({
 export function createAppRouter({
   history,
   ...context
-}: RouterContext & { history?: RouterHistory }) {
+}: Omit<RouterContext, 'openedPath'> & { history?: RouterHistory }) {
+  let opened: string | undefined
   const router = createRouter({
     routeTree,
     history,
-    context,
+    context: { ...context, openedPath: () => opened },
     defaultPreload: 'intent',
     defaultErrorComponent: RouteError,
     defaultPendingComponent: RoutePending,
@@ -48,6 +49,7 @@ export function createAppRouter({
     scrollToTopSelectors: [FULL_SCREEN_SCROLLER],
   })
   router.subscribe('onResolved', ({ toLocation }) => {
+    opened = toLocation.pathname
     const match = router.state.matches.at(-1)
     if (!match?.staticData.remembered || match.status !== 'success') return
     const route: AnyRoute = router.routesById[match.routeId]
