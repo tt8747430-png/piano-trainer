@@ -116,12 +116,16 @@ export function sungLine<N extends Placed & { readonly lyrics?: NoteLyrics }>(
   notes: readonly N[],
   voice?: OtherVoice,
 ): N[] {
+  const place = (n: N) => `${n.startTick} ${voiceOf(n)}`
+  const words = new Map(
+    notes
+      .filter(sings)
+      .toReversed()
+      .map((n) => [place(n), n.lyrics]),
+  )
   return lineNotes(notes, voice).map((n) => {
-    if (sings(n)) return n
-    const sibling = notes.find(
-      (other) => other.startTick === n.startTick && voiceOf(other) === voiceOf(n) && sings(other),
-    )
-    return sibling?.lyrics ? { ...n, lyrics: sibling.lyrics } : n
+    const lyrics = sings(n) ? undefined : words.get(place(n))
+    return lyrics ? { ...n, lyrics } : n
   })
 }
 
