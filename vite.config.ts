@@ -299,6 +299,15 @@ export default defineConfig({
             purpose: 'maskable',
           },
         ],
+        shortcuts: [
+          { name: 'Metronome', url: '/practice/metronome' },
+          { name: 'Tuner', url: '/practice/tuner' },
+          { name: 'Sight-reading', url: '/practice/sight-reading' },
+          { name: 'Songs', url: '/songs/all' },
+        ].map((shortcut) => ({
+          ...shortcut,
+          icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+        })),
         file_handlers: [
           {
             action: '/songs/all',
