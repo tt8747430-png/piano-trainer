@@ -1,4 +1,4 @@
-import { pitchClass, spellChord, type Midi } from '@piano/music'
+import { pitchClass, pitchClassOf, spellChord, type Midi } from '@piano/music'
 import type { JamChord } from './pool'
 
 export type JamMark = 'onTime' | 'early' | 'late' | 'wrong' | 'again' | 'missed'
@@ -41,15 +41,27 @@ export function chordStruck(chord: JamChord, keys: readonly Midi[]): boolean {
   )
 }
 
-export function chordOfKeys(pool: readonly JamChord[], keys: readonly Midi[]): JamChord | null {
-  const found = pool.filter((chord) => chordStruck(chord, keys))
-  return (
-    found.toSorted(
-      (a, b) =>
-        spellChord(b.root, b.quality).length - spellChord(a.root, a.quality).length ||
-        a.degree - b.degree,
-    )[0] ?? null
-  )
+export function chordOfKeys(
+  pool: readonly JamChord[],
+  keys: readonly Midi[],
+  previous: number | null = null,
+): JamChord | null {
+  if (keys.length === 0) return null
+  const lowest = pitchClass(Math.min(...keys))
+  const unlikely = (chord: JamChord) => [
+    -spellChord(chord.root, chord.quality).length,
+    pitchClassOf(chord.root) === lowest ? 0 : 1,
+    chord.degree === previous ? 1 : 0,
+    chord.degree,
+  ]
+  const found = pool
+    .filter((chord) => chordStruck(chord, keys))
+    .map((chord) => ({ chord, order: unlikely(chord) }))
+    .toSorted((a, b) => {
+      const differs = a.order.findIndex((each, at) => each !== b.order[at])
+      return (a.order[differs] ?? 0) - (b.order[differs] ?? 0)
+    })
+  return found[0]?.chord ?? null
 }
 
 export const strikeReach = (tempo: number): number => 30 / tempo
@@ -81,7 +93,7 @@ export function judgeBar({
   if (first === null) return { asked, played: null, mark: 'missed' }
   const keys = struck.map((note) => note.midi)
   const by = Math.round((first - downbeat) * 1000)
-  const played = chordOfKeys(pool, keys)
+  const played = chordOfKeys(pool, keys, previous)
   if (asked) {
     return chordStruck(asked, keys)
       ? { asked, played: asked, mark: timingOf(by, onBeat), by }

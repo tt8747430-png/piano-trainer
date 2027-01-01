@@ -50,6 +50,16 @@ describe('chordOfKeys', () => {
     expect(chordOfKeys(POOL, keys(57, 60, 64))).toEqual(chord(5, 3))
     expect(chordOfKeys(POOL, keys(60, 61, 64))).toBeNull()
   })
+
+  it('hears two chords of the same notes by the lowest key, else as the one not just played', () => {
+    const sus = jamPool(C_MAJOR, ['sus'])
+    const heard = (played: Midi[], previous: number | null = null) =>
+      chordOfKeys(sus, played, previous)?.degree
+    expect(heard(keys(60, 65, 67))).toBe(0)
+    expect(heard(keys(53, 55, 60))).toBe(3)
+    expect(heard(keys(55, 60, 65), 0)).toBe(3)
+    expect(heard(keys(55, 60, 65), 3)).toBe(0)
+  })
 })
 
 describe('judgeBar, following the chords', () => {
