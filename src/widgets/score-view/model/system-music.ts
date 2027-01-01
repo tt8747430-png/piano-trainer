@@ -18,6 +18,7 @@ import {
   type NoteLayer,
   type PlacedBar,
   totalTicks,
+  perDraft,
   placedRest,
   placedSpan,
   startsRun,
@@ -226,11 +227,16 @@ function heldSuspensions(
     .map((each) => ({ ...each, from: each.from - from, to: each.to - from }))
 }
 
-const sungNote = (staff: StaffId, { lyrics, startTick }: PlacedNote, from: Tick) => ({
-  staff,
-  ...(lyrics ? { lyrics } : {}),
-  before: startTick < from,
-})
+const sungNotesOf = perDraft((draft) =>
+  [
+    ...draft.staves.map(({ notes }, place) => ({ staff: singleStaff(place), notes })),
+    ...(draft.leadSheet
+      ? []
+      : HAND_IDS.map((hand) => ({ staff: staffOf(playedBy(hand)), notes: draft.hands[hand] }))),
+  ].flatMap(({ staff, notes }) =>
+    notes.flatMap(({ lyrics, startTick }) => (lyrics ? [{ staff, lyrics, startTick }] : [])),
+  ),
+)
 
 export const layerOfNote = (n: Pick<TimedNote, 'hand' | 'staff'>): NoteLayer =>
   staffLayer(staffOf(n))
@@ -281,10 +287,17 @@ function systemPedal(draft: Draft, from: Tick, to: Tick): { pedal?: PedalEvent[]
   return pedal.length > 0 ? { pedal } : {}
 }
 
-function splitBarsOf(draft: Draft): (index: number) => boolean {
-  const counted = barsInTime(draft)
-  return (index) => isSplitBar(counted, index, draft.meter)
-}
+const isSplit = (draft: Draft, index: number): boolean =>
+  isSplitBar(barsInTime(draft), index, draft.meter)
+
+const clefsOf = perDraft((draft) => clefsInForce(barsOf(draft).map(({ bar }) => bar)))
+
+const rehearsalsOf = perDraft((draft) =>
+  rehearsalTexts(
+    barsOf(draft).map(({ bar }) => bar),
+    draftPickup(draft),
+  ),
+)
 
 export function systemMusic(
   draft: Draft,
@@ -323,25 +336,16 @@ export function systemMusic(
     to,
   )
   const sung = lyrics
-    ? sungLines([
-        ...draft.staves.flatMap(({ notes }, place) =>
-          notes.map((n) => sungNote(singleStaff(place), n, from)),
-        ),
-        ...(piano
-          ? HAND_IDS.flatMap((hand) =>
-              draft.hands[hand].map((n) => sungNote(staffOf(playedBy(hand)), n, from)),
-            )
-          : []),
-      ])
+    ? sungLines(
+        sungNotesOf(draft).map(({ startTick, ...note }) => ({ ...note, before: startTick < from })),
+      )
     : {}
   const ossiaSpans = systemSpans(true)
   const rests = draft.rests
     .filter((rest) => shown(rest.layer) && rest.startTick >= from && rest.startTick < to)
     .map((rest) => placedRest(rest, from))
   const [first] = system.bars
-  const inForce = first
-    ? clefsInForce(barsOf(draft).map((placed) => placed.bar))[first.index]
-    : undefined
+  const inForce = first ? clefsOf(draft)[first.index] : undefined
   const moves = layout?.moves ?? {}
   const verses = Object.entries(moves).flatMap(([ref, parts]) => {
     const verse = /^verse@(\d+)$/.exec(ref)?.[1]
@@ -354,11 +358,7 @@ export function systemMusic(
       : []
   })
   const forces = forcesOf(draft)
-  const isSplit = splitBarsOf(draft)
-  const rehearsals = rehearsalTexts(
-    barsOf(draft).map((placed) => placed.bar),
-    system.pickup,
-  )
+  const rehearsals = rehearsalsOf(draft)
   const bars = system.bars.map(({ start, bar, index: at }, index) => {
     const startTick = start - from
     const rehearsal = rehearsals.get(at)
@@ -378,7 +378,7 @@ export function systemMusic(
     return {
       startTick,
       beats: bar.ticks / TICKS_PER_BEAT,
-      ...(isSplit(at) ? { split: true as const } : {}),
+      ...(isSplit(draft, at) ? { split: true as const } : {}),
       ...(index === 0 && start === 0 ? { tempo: draft.tempo } : {}),
       ...barMarksOf(bar),
       ...(rehearsal ? { rehearsal } : {}),
@@ -458,5 +458,5 @@ export function timeBeforeSystem(draft: Draft, system: SystemBars): TimeSignatur
   const meter = barMeter(draft, before.index)
   const full = beatsPerBar(meter)
   const beats = before.bar.ticks / TICKS_PER_BEAT
-  return timeSignature(splitBarsOf(draft)(before.index) ? full : beats, meter)
+  return timeSignature(isSplit(draft, before.index) ? full : beats, meter)
 }

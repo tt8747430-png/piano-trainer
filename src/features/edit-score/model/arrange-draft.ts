@@ -1,7 +1,13 @@
 import { catalogPatterns } from '@/entities/pattern'
-import { type ChartPiece, arrangePiece, ownChoice, writeDraft, type Draft } from '@/entities/piece'
+import {
+  type ChartPiece,
+  arrangePiece,
+  ownChoice,
+  writeDraft,
+  type Draft,
+  perDraft,
+} from '@/entities/piece'
 import type { Performance } from '@piano/music/arrangement'
-import { perDraft } from './per-draft'
 
 interface Unfolding {
   readonly unfold?: boolean

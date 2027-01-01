@@ -427,6 +427,7 @@ export {
   totalTicks,
   type PlacedBar,
 } from './model/timeline'
+export { perDraft } from './model/per-draft'
 export { incipitOf } from './model/incipit'
 export { readyCovers } from './model/ready-covers'
 export { savedPlayback } from './model/playback-options'

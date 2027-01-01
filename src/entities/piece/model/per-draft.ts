@@ -1,4 +1,4 @@
-import type { Draft } from '@/entities/piece'
+import type { Draft } from './draft'
 
 export function perDraft<Result>(read: (draft: Draft) => Result): (draft: Draft) => Result {
   const kept = new WeakMap<Draft, { readonly result: Result }>()

@@ -46,7 +46,16 @@ export function ratioWindow(
   return { tuplet, ticks: ratio.numbase * ticksOf({ value: unit, dots: 0 }, meter) }
 }
 
-export function valuesOf(meter: Meter, tuplet?: Tuplet): Duration[] {
+const VALUES = new Map<string, readonly Duration[]>()
+
+export function valuesOf(meter: Meter, tuplet?: Tuplet): readonly Duration[] {
+  const key = `${eighthTicks(meter)} ${tuplet ? `${tuplet.num}:${tuplet.numbase}` : ''}`
+  const values = VALUES.get(key) ?? valuesIn(meter, tuplet)
+  VALUES.set(key, values)
+  return values
+}
+
+function valuesIn(meter: Meter, tuplet?: Tuplet): Duration[] {
   const durations: Duration[] = NOTE_VALUES.flatMap((value): Duration[] =>
     tuplet
       ? [

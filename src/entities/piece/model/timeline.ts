@@ -11,6 +11,7 @@ import {
   type Tick,
 } from '@piano/music'
 import type { Draft, DraftBar, DraftChord } from './draft'
+import { perDraft } from './per-draft'
 
 export interface PlacedBar {
   readonly index: number
@@ -20,7 +21,7 @@ export interface PlacedBar {
   readonly bar: DraftBar
 }
 
-export function barsOf(draft: Draft): PlacedBar[] {
+export const barsOf = perDraft((draft): readonly PlacedBar[] => {
   const placed: PlacedBar[] = []
   let start = 0
   draft.sections.forEach((section, s) =>
@@ -32,7 +33,7 @@ export function barsOf(draft: Draft): PlacedBar[] {
     ),
   )
   return placed
-}
+})
 
 export const startsRun = (bar: PlacedBar, before: PlacedBar, perSystem: BarsPerSystem): boolean =>
   bar.section !== before.section ||
@@ -105,13 +106,14 @@ export const meterChangeAt = (draft: Draft, index: number): MeterChange | undefi
     .slice(0, index + 1)
     .findLast(({ bar }) => bar.meterChange)?.bar.meterChange
 
-export const forcesOf = (draft: Draft): BarForce[] =>
+export const forcesOf = perDraft((draft): readonly BarForce[] =>
   forcesIn(
     draft,
     barsOf(draft).map(({ bar }) => bar),
-  )
+  ),
+)
 
-export function barsInTime(draft: Draft) {
+export const barsInTime = perDraft((draft) => {
   const forces = forcesOf(draft)
   return barsOf(draft).map(({ bar, index }) => ({
     beats: bar.ticks / TICKS_PER_BEAT,
@@ -120,7 +122,7 @@ export function barsInTime(draft: Draft) {
     barline: bar.barline,
     repeatStart: bar.repeatStart,
   }))
-}
+})
 
 export const barKey = (draft: Draft, index: number): Key => forcesOf(draft)[index]?.key ?? draft.key
 
