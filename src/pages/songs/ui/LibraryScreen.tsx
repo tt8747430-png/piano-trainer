@@ -31,6 +31,9 @@ import { PlaylistShelf } from './PlaylistShelf'
 import { SelectAll } from './SelectAll'
 import { SelectionBar } from './SelectionBar'
 import { SongSort } from './SongSort'
+import { SongOrder } from './SongOrder'
+
+const PLAYLIST_ORDER = { sort: 'playlist', direction: 'descending' } as const
 
 export function LibraryScreen({
   playlist,
@@ -55,7 +58,12 @@ export function LibraryScreen({
   const page = useLibraryPage(
     playlist,
     { ...filter, q },
-    { tree: all !== false, favouritesOnly: all === 'favourites', window },
+    {
+      tree: all !== false,
+      favouritesOnly: all === 'favourites',
+      window,
+      ...(playlist && inEdit ? { order: PLAYLIST_ORDER } : {}),
+    },
   )
   const ownImport = useImportInto(playlist?.id ?? null)
   const songImport = shared ?? ownImport
@@ -100,7 +108,7 @@ export function LibraryScreen({
     : all === 'favourites'
       ? t('places.favourites')
       : t('all.title')
-  const searches = !empty || view.filtering
+  const searches = view.filtering || (!empty && !editing)
   const search = searches ? (
     <SongLibrarySearch
       filter={filter}
@@ -111,14 +119,15 @@ export function LibraryScreen({
   ) : null
   const everything =
     searches && !empty && filter.q.trim() !== '' ? <SearchEverything query={filter.q} /> : null
-  const count = empty ? null : (
-    <div className="flex flex-wrap items-center justify-between gap-x-3">
-      <span className="section-label tabular-nums">
-        {page.select.on ? <SelectAll select={page.select} /> : holdsLine}
-      </span>
-      <SongSort page={page} named />
-    </div>
-  )
+  const count =
+    empty || editing ? null : (
+      <div className="flex flex-wrap items-center justify-between gap-x-3">
+        <span className="section-label tabular-nums">
+          {page.select.on ? <SelectAll select={page.select} /> : holdsLine}
+        </span>
+        <SongSort page={page} named />
+      </div>
+    )
   return (
     <div className={cn('flex flex-col gap-3 pb-4', laptop && 'gap-4')} {...drop.dropProps}>
       <LibraryHeader
@@ -166,6 +175,8 @@ export function LibraryScreen({
           filter={filter}
           onClear={clear}
         />
+      ) : editing && !view.filtering && view.songs.length > 1 ? (
+        <SongOrder page={page} />
       ) : laptop ? (
         <div className="flex flex-col gap-8">
           {all === 'all' && !view.filtering && !page.select.on ? (

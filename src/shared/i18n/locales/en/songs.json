@@ -22,6 +22,7 @@
     "favourites": "Favourites"
   },
   "sort": {
+    "playlist": "Playlist order",
     "label": "Sort by",
     "played": "Last played",
     "playedColumn": "Last played",

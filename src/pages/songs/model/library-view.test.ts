@@ -65,6 +65,15 @@ const view = (
 ) => libraryView(LAYOUT, place, filter, 'title', 'ascending', LOOKUPS, { tree: true, ...options })
 const ids = (shown: ReturnType<typeof view>) => shown.songs.map((entry) => entry.id)
 
+it('lists a playlist’s songs in the order they stand in it', () => {
+  const inOrder: LibraryLayout = {
+    ...LAYOUT,
+    playlists: [{ ...hymns, items: ['sketch', 'amazing-grace', 'let-it-be'] }],
+  }
+  const shown = libraryView(inOrder, 'hymns', NO_FILTER, 'playlist', 'descending', LOOKUPS)
+  expect(shown.songs.map((entry) => entry.id)).toEqual(['sketch', 'amazing-grace', 'let-it-be'])
+})
+
 describe('libraryView by key', () => {
   it('keeps only the songs in the chosen key', () => {
     const shown = view({ ...NO_FILTER, key: 'C' })

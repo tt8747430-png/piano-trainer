@@ -23,7 +23,7 @@ export function SongSort({ page, named = false }: { page: LibraryPage; named?: b
         )
       }
       actions={[
-        ...LIBRARY_SORTS.map((sort) => ({
+        ...LIBRARY_SORTS.filter((sort) => sort !== 'playlist' || !page.atHome).map((sort) => ({
           key: sort,
           label: t(`sort.${sort}`),
           chosen: sort === page.sort,

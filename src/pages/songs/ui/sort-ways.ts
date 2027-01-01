@@ -15,5 +15,12 @@ const BY_DATE: readonly SortWay[] = [
   { value: 'ascending', name: 'oldestFirst' },
 ]
 
-export const sortWays = (sort: LibrarySort) =>
-  sort === 'played' || sort === 'added' ? BY_DATE : BY_NAME
+const WAYS: Readonly<Record<LibrarySort, readonly SortWay[]>> = {
+  playlist: [],
+  played: BY_DATE,
+  title: BY_NAME,
+  composer: BY_NAME,
+  added: BY_DATE,
+}
+
+export const sortWays = (sort: LibrarySort) => WAYS[sort]

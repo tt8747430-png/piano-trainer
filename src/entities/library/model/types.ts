@@ -40,7 +40,7 @@ export interface TrashedSong {
   readonly at: number
 }
 
-export const LIBRARY_SORTS = ['played', 'title', 'composer', 'added'] as const
+export const LIBRARY_SORTS = ['playlist', 'played', 'title', 'composer', 'added'] as const
 export type LibrarySort = (typeof LIBRARY_SORTS)[number]
 
 export const SORT_DIRECTIONS = ['ascending', 'descending'] as const

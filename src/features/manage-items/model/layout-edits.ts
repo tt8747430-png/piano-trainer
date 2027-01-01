@@ -398,3 +398,13 @@ export function orderPlaylists(
   )
   return { ...layout, playlists: ids.flatMap((id) => byId.get(id) ?? []) }
 }
+
+export const orderSongs = (
+  layout: LibraryLayout,
+  playlist: CollectionId,
+  order: readonly PieceId[],
+): LibraryLayout =>
+  changePlaylist(layout, playlist, (each) => ({
+    ...each,
+    items: mergeVisibleOrder(each.items, order),
+  }))

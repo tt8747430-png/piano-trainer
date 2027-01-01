@@ -33,6 +33,7 @@ import {
 import { selectLearned, selectPractised, useProgress } from '@/entities/progress'
 import {
   orderPlaylists,
+  orderSongs,
   setSort,
   setSortDirection,
   useLibraryActs,
@@ -90,7 +91,7 @@ export function useLibraryPage(
   const favourites = useLibrary(selectFavourites)
   const savedSort = useLibrary(selectSort)
   const savedDirection = useLibrary(selectDirection)
-  const sort = order?.sort ?? savedSort
+  const sort = order?.sort ?? (savedSort === 'playlist' && !playlist ? 'played' : savedSort)
   const direction = order?.direction ?? savedDirection
   const details = useLibrary((state) => state.songDetails)
   const addedOf = useCallback((id: PieceId) => repertoire.entry(id)?.added ?? null, [repertoire])
@@ -282,6 +283,9 @@ export function useLibraryPage(
     setSort: (next: LibrarySort) => setSort(store, next),
     setDirection: (next: SortDirection) => setSortDirection(store, next),
     orderPlaylists: (order: CollectionId[]) => orderPlaylists(store, catalog(), order),
+    orderSongs: (order: readonly PieceId[]) => {
+      if (playlist) orderSongs(store, catalog(), playlist.id, order)
+    },
     moveOne: (moving: Moving, what: string) => setPending({ kind: 'move', moving, what }),
     select: {
       on: selecting,

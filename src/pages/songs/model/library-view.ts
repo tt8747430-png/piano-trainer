@@ -76,6 +76,7 @@ function sortSongs(
     addedOf,
   }: Pick<ViewLookups, 'titleOf' | 'playedOf' | 'compare' | 'addedOf'>,
 ): Entry[] {
+  if (sort === 'playlist') return [...entries]
   const way = direction === 'ascending' ? 1 : -1
   const byTitle = (a: Entry, b: Entry) => compare(titleOf(a), titleOf(b))
   if (sort === 'title') return entries.toSorted((a, b) => way * byTitle(a, b))
