@@ -36,7 +36,6 @@ export { useNewLearnItemActions } from './ui/use-new-learn-item-actions'
 export { EntryRow } from './ui/EntryRow'
 export { useEntryFace } from './ui/use-entry-face'
 
-export { usePracticeVisits } from './ui/use-practice-visits'
 export { EXPLORE_COLUMNS, EXPLORE_HEADINGS } from './model/explore-columns'
 export { ExploreFeedCard } from './ui/ExploreFeedCard'
 export { ReportDialog } from './ui/ReportDialog'

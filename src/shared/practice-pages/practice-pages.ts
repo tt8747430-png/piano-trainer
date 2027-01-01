@@ -1,5 +1,5 @@
 import { PAGE_TILES, type Tile } from '@piano/ui/music'
-import { type AppPath, isAtOrUnder } from '@/shared/lib'
+import type { AppPath } from '@/shared/lib'
 
 export const PRACTICE_PAGES = {
   chords: { to: '/practice/chords', tile: PAGE_TILES.chords },
@@ -27,11 +27,3 @@ export const PRACTICE_GROUPS = [
 export const PRACTICE_PAGE_IDS: readonly PracticePageId[] = PRACTICE_GROUPS.flatMap(
   (group) => group.pages,
 )
-
-export function practicePageAt(pathname: string): PracticePageId | null {
-  const found = PRACTICE_PAGE_IDS.find((page) => {
-    const { to } = PRACTICE_PAGES[page]
-    return isAtOrUnder(pathname, to)
-  })
-  return found ?? null
-}

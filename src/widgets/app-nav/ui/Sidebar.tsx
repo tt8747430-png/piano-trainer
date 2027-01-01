@@ -1,27 +1,16 @@
 import { Link, useLocation } from '@tanstack/react-router'
-import {
-  Maximize,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Search,
-  Settings,
-  UserRound,
-  type LucideIcon,
-} from 'lucide-react'
+import { Maximize, PanelLeftClose, PanelLeftOpen, Search, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { cn, setFocusMode } from '@piano/ui/lib'
 import { isAt, isAtOrUnder, OPEN_PLAINLY, useSearchPalette } from '@/shared/lib'
 import { useShownLearner } from '@/shared/lib/account'
-import { comboKeys, keyHint, useShortcutsPlatform } from '@piano/ui/lib'
+import { cn, comboKeys, keyHint, setFocusMode, useShortcutsPlatform } from '@piano/ui/lib'
 import { AppLogo, Button, PanelEdge, PLACE } from '@piano/ui'
 import {
-  EXPLORE_ICON,
-  EXPLORE_KEY,
-  LEARN,
-  PRACTICE,
-  PROFILE_KEY,
+  EXPLORE,
+  PLACES,
+  PROFILE,
   SEARCH_KEY,
-  SETTINGS_KEY,
+  SETTINGS,
   SIDEBAR_KEY,
   SONGS,
   type Place,
@@ -59,23 +48,25 @@ export function Sidebar({
   const toggleLabel = t(folded ? 'nav.open' : 'nav.collapse')
   const look = placeLook(folded)
 
-  const isCurrent = ({ to, also }: Place) => {
-    if (also.some((place) => isAtOrUnder(pathname, place))) return true
-    if (to === '/') return isAt(pathname, to)
-    return isAtOrUnder(pathname, to) && !(to === SONGS.to && exploring)
+  const isCurrent = (place: Place) => {
+    if (exploring && place.to === SONGS.to) return place === EXPLORE
+    if (place === EXPLORE) return false
+    const { to, also } = place
+    if (also.some((each) => isAtOrUnder(pathname, each))) return true
+    return to === '/' ? isAt(pathname, to) : isAtOrUnder(pathname, to)
   }
   const placeLink = (place: Place) => (
-    <li key={place.to}>
-      <Link
-        to={place.to}
-        activeOptions={{ exact: true, includeSearch: true }}
-        aria-current={isCurrent(place) ? 'page' : undefined}
-        state={OPEN_PLAINLY}
-        className={look}
-      >
-        <PlaceFace icon={place.icon} label={t(place.label)} />
-      </Link>
-    </li>
+    <Link
+      to={place.to}
+      search={place.search}
+      activeOptions={{ exact: true, includeSearch: true }}
+      title={keyHint(t(place.label), place.key, mac)}
+      aria-current={isCurrent(place) ? 'page' : undefined}
+      state={OPEN_PLAINLY}
+      className={look}
+    >
+      <PlaceFace icon={place.icon} label={t(place.label)} />
+    </Link>
   )
   return (
     <nav
@@ -140,36 +131,13 @@ export function Sidebar({
           </Button>
         )}
         <ul className={cn('flex shrink-0 flex-col gap-1', folded ? 'mt-1' : 'mt-4')}>
-          {placeLink(LEARN)}
-          {placeLink(SONGS)}
-          <li>
-            <Link
-              to="/songs"
-              search={{ view: 'explore' }}
-              activeOptions={{ exact: true, includeSearch: true }}
-              title={keyHint(t('nav.explore'), EXPLORE_KEY, mac)}
-              aria-current={exploring ? 'page' : undefined}
-              state={OPEN_PLAINLY}
-              className={look}
-            >
-              <PlaceFace icon={EXPLORE_ICON} label={t('nav.explore')} />
-            </Link>
-          </li>
-          {placeLink(PRACTICE)}
+          {PLACES.map((place) => (
+            <li key={place.label}>{placeLink(place)}</li>
+          ))}
         </ul>
         <div className="min-h-6 flex-1" />
         <div className={cn('flex shrink-0 flex-col gap-1 pb-4', folded && 'items-center')}>
-          {learner !== 'guest' ? null : (
-            <Link
-              to="/profile"
-              title={keyHint(t('nav.profile'), PROFILE_KEY, mac)}
-              aria-current={isAtOrUnder(pathname, '/profile') ? 'page' : undefined}
-              state={OPEN_PLAINLY}
-              className={look}
-            >
-              <PlaceFace icon={UserRound} label={t('nav.profile')} />
-            </Link>
-          )}
+          {learner === 'guest' ? placeLink(PROFILE) : null}
           <button
             type="button"
             title={t('nav.focusTip')}
@@ -178,15 +146,7 @@ export function Sidebar({
           >
             <PlaceFace icon={Maximize} label={t('nav.focus')} />
           </button>
-          <Link
-            to="/settings"
-            title={keyHint(t('nav.settings'), SETTINGS_KEY, mac)}
-            aria-current={isAtOrUnder(pathname, '/settings') ? 'page' : undefined}
-            state={OPEN_PLAINLY}
-            className={look}
-          >
-            <PlaceFace icon={Settings} label={t('nav.settings')} />
-          </Link>
+          {placeLink(SETTINGS)}
           <div className={cn('flex min-h-13 items-center', !folded && '*:w-full')}>
             <SidebarAccount collapsed={folded} />
           </div>

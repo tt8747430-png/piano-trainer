@@ -1,6 +1,5 @@
 export {
   notePaletteToolUsed,
-  notePracticeOpened,
   rememberChords,
   setAutoNext,
   setBar,

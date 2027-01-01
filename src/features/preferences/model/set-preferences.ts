@@ -40,13 +40,6 @@ export function notePaletteToolUsed(store: SettingsStore, tool: string): void {
   })
 }
 
-export function notePracticeOpened(store: SettingsStore, page: string): void {
-  const { practiceRecent } = store.getState()
-  store.setState({
-    practiceRecent: [page, ...practiceRecent.filter((id) => id !== page)].slice(0, 8),
-  })
-}
-
 export function setAutoNext(store: SettingsStore, on: boolean): void {
   store.setState((state) => ({ trainer: { ...state.trainer, autoNext: on } }))
 }

@@ -317,7 +317,6 @@ export interface SettingsState {
   playback: PlaybackSettings
   metronome: MetronomeSettings
   foldedSections: readonly string[]
-  practiceRecent: readonly string[]
   paletteRecent: readonly string[]
   progressions: ProgressionsSettings
   intervals: IntervalSettings

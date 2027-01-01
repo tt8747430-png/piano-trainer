@@ -1,11 +1,10 @@
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Account } from '@/shared/api/auth'
 import { cn, useLocale } from '@piano/ui/lib'
 import { agoSaid, useNow, useOnline } from '@/shared/lib'
 import { useAccount, useShownLearner, useSync } from '@/shared/lib/account'
-import { syncLine, type Ago, type SyncLine } from '@/shared/lib/sync'
+import { syncLine, type Ago } from '@/shared/lib/sync'
 import { Avatar, Chevron, Skeleton, StatusDot } from '@piano/ui'
 
 const JUST_NOW: Ago = { value: 0, unit: 'minute' }
@@ -23,30 +22,6 @@ export function AccountCard({
   const online = useOnline()
   const now = useNow()
   const line = syncLine(online ? status : { ...status, state: 'offline' }, now)
-  return (
-    <AccountCardFace
-      account={account}
-      learner={learner}
-      line={line}
-      current={current}
-      plain={plain}
-    />
-  )
-}
-
-function AccountCardFace({
-  account,
-  learner,
-  line,
-  current = false,
-  plain = false,
-}: {
-  account: Account | null
-  learner: ReturnType<typeof useShownLearner>
-  line: SyncLine
-  current?: boolean
-  plain?: boolean
-}) {
   const { t } = useTranslation(['settings', 'common'])
   const locale = useLocale()
   const syncedAgo = (ago: Ago) =>

@@ -422,4 +422,5 @@ export const SETTINGS_STEPS = {
   88: barsGroupFoldsRenamed,
   89: chosenKeysAdded,
   90: unchangedSave,
+  91: unchangedSave,
 } as const

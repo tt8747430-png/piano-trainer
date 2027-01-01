@@ -1,18 +1,15 @@
 import { Link, useLocation } from '@tanstack/react-router'
 import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type AppPlace, isAtOrUnder, OPEN_PLAINLY, useShownLocation } from '@/shared/lib'
+import { isAtOrUnder, OPEN_PLAINLY, useShownLocation } from '@/shared/lib'
 import { cn } from '@piano/ui/lib'
 import { useShownLearner } from '@/shared/lib/account'
 import { Avatar, PLACE } from '@piano/ui'
-import { LEARN, PRACTICE, SONGS } from './places'
+import { LEARN, PRACTICE, PROFILE, SETTINGS, SONGS, type Place } from './places'
 import { LearnTabIcon, PracticeTabIcon, ProfileTabIcon, SongsTabIcon } from './tab-icons'
 
-interface Tab {
-  readonly to: '/' | '/songs' | '/practice' | '/profile'
-  readonly label: 'nav.learn' | 'nav.songs' | 'nav.practice' | 'nav.profile'
+interface Tab extends Omit<Place, 'icon'> {
   readonly icon: ComponentType<{ className?: string }>
-  readonly also: readonly AppPlace[]
 }
 
 function ProfileTab({ className }: { className?: string }) {
@@ -27,15 +24,10 @@ function ProfileTab({ className }: { className?: string }) {
 }
 
 const TABS: readonly Tab[] = [
-  { to: LEARN.to, label: LEARN.label, icon: LearnTabIcon, also: LEARN.also },
-  { to: SONGS.to, label: SONGS.label, icon: SongsTabIcon, also: SONGS.also },
-  { to: PRACTICE.to, label: PRACTICE.label, icon: PracticeTabIcon, also: PRACTICE.also },
-  {
-    to: '/profile',
-    label: 'nav.profile',
-    icon: ProfileTab,
-    also: ['/account', '/settings', '/admin', '/legal'],
-  },
+  { ...LEARN, icon: LearnTabIcon },
+  { ...SONGS, icon: SongsTabIcon },
+  { ...PRACTICE, icon: PracticeTabIcon },
+  { ...PROFILE, icon: ProfileTab, also: ['/account', SETTINGS.to, '/admin', '/legal'] },
 ]
 
 export function TabBar({ keep }: { keep: boolean }) {

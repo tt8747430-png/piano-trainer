@@ -149,7 +149,6 @@ export function createSettingsStore({
         playback: DEFAULT_PLAYBACK,
         metronome: DEFAULT_METRONOME,
         foldedSections: [],
-        practiceRecent: [],
         paletteRecent: PALETTE_RECENT_START,
         progressions: DEFAULT_PROGRESSIONS,
         intervals: DEFAULT_INTERVALS,
@@ -585,11 +584,6 @@ function sanitize(persisted: unknown, current: SettingsState): SettingsState {
     playback: playbackSettings(saved.playback),
     metronome: metronomeSettings(saved.metronome),
     foldedSections: foldedSections(saved.foldedSections),
-    practiceRecent: Array.isArray(saved.practiceRecent)
-      ? [
-          ...new Set(saved.practiceRecent.filter((id): id is string => typeof id === 'string')),
-        ].slice(0, 8)
-      : [],
     paletteRecent: Array.isArray(saved.paletteRecent)
       ? [
           ...new Set(saved.paletteRecent.filter((id): id is string => typeof id === 'string')),
