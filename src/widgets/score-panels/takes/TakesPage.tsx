@@ -3,16 +3,7 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { selectRoomLeft, selectTake, selectTakesOf, useTakes, type TakeId } from '@/entities/take'
-import { withChosen } from '@/shared/lib'
-import {
-  cn,
-  elementIn,
-  useMediaQuery,
-  useRangeChoice,
-  useShortcuts,
-  useSlideChoice,
-  LAPTOP,
-} from '@piano/ui/lib'
+import { cn, elementIn, useMediaQuery, useListChoice, useShortcuts, LAPTOP } from '@piano/ui/lib'
 import {
   sayUndo,
   ScreenHeader,
@@ -48,14 +39,7 @@ export function TakesPage() {
   const acting = chosen.length > 0 ? chosen : list
   const selecting = picked !== null && (!writing || laptop) && list.length > 0
   const region = useRef<HTMLDivElement>(null)
-  const choose = useRangeChoice(
-    list.map((take) => take.id),
-    {
-      has: (id) => picked?.has(id) === true,
-      choose: (ids, on) => setPicked((now) => withChosen(now ?? new Set(), ids, on)),
-    },
-  )
-  useSlideChoice(region, {
+  const choose = useListChoice(region, {
     on: selecting,
     ids: list.map((take) => take.id),
     chosen: picked ?? NONE,

@@ -6,8 +6,7 @@ import { PieceCover, placeIn, usePlaylistName, type LibraryLayout } from '@/enti
 import type { Entry, PieceId } from '@/entities/piece'
 import { useLibraryActs } from '@/features/manage-items'
 import { Group, Row, ReservedHeight, SearchBox, StatusMessage, Dialog, Button } from '@piano/ui'
-import { SLIDE_ROW_HOOK, useRangeChoice, useSlideChoice } from '@piano/ui/lib'
-import { withChosen } from '@/shared/lib'
+import { SLIDE_ROW_HOOK, useListChoice } from '@piano/ui/lib'
 import { useEntryFace } from '@/widgets/collection'
 import { NO_FILTER } from '../model/songs-filter'
 import { useLibraryPage, type AddTo } from '../model/use-library-page'
@@ -80,11 +79,7 @@ function SongsToAdd({
   )
   const ids = songs.map(({ id }) => id)
   const list = useRef<HTMLDivElement>(null)
-  const choose = useRangeChoice(ids, {
-    has: (id) => chosen.has(id),
-    choose: (some, on) => onChoose(withChosen(chosen, some, on)),
-  })
-  useSlideChoice(list, { on: songs.length > 0, ids, chosen, onChoose })
+  const choose = useListChoice(list, { on: songs.length > 0, ids, chosen, onChoose })
   const whereNow = (id: PieceId) => {
     const playlist = page.layout.playlists.find((each) => each.id === heldBy(page.layout, id))
     return to === 'favourites' || !playlist ? undefined : nameOf(playlist)

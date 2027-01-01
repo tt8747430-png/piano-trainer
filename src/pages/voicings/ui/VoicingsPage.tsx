@@ -22,7 +22,7 @@ import {
   useVoicingWords,
 } from '@/features/manage-voicings'
 import { NothingFound } from '@/widgets/collection'
-import { useLongPress, useSetSearch, withChosen } from '@/shared/lib'
+import { useLongPress, useSetSearch } from '@/shared/lib'
 import {
   ROW_ACTS,
   askName,
@@ -40,13 +40,7 @@ import {
   Toolbar,
   Button,
 } from '@piano/ui'
-import {
-  LAPTOP,
-  SLIDE_ROW_HOOK,
-  useMediaQuery,
-  useRangeChoice,
-  useSlideChoice,
-} from '@piano/ui/lib'
+import { LAPTOP, SLIDE_ROW_HOOK, useMediaQuery, useListChoice } from '@piano/ui/lib'
 import type { VoicingsView } from '../model/voicings-view'
 import { SortIntoSheet } from './SortIntoSheet'
 import { VoicingSheet } from './VoicingSheet'
@@ -186,12 +180,8 @@ export function VoicingsPage() {
     },
   ]
   const inSight = shown.flatMap((section) => section.voicings.map((voicing) => voicing.id))
-  const pick = useRangeChoice(inSight, {
-    has: (id) => chosen.has(id),
-    choose: (ids, on) => setChosen((was) => withChosen(was, ids, on)),
-  })
   const list = useRef<HTMLDivElement>(null)
-  useSlideChoice(list, { on: selectOn, ids: inSight, chosen, onChoose: setChosen })
+  const pick = useListChoice(list, { on: selectOn, ids: inSight, chosen, onChoose: setChosen })
   const allChosen = inSight.every((id) => chosen.has(id))
   const held = t('voicings.count', { count: inSight.length })
   const selectAll =

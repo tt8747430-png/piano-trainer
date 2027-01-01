@@ -31,17 +31,10 @@ import {
   SLIDE_ROW_HOOK,
   useMediaQuery,
   useLocale,
-  useSlideChoice,
-} from '@piano/ui/lib'
-import {
-  daySaid,
-  flipped,
-  useLongPress,
-  useNow,
-  useSetSearch,
+  useListChoice,
   withChosen,
-  type QueryView,
-} from '@/shared/lib'
+} from '@piano/ui/lib'
+import { daySaid, useLongPress, useNow, useSetSearch, type QueryView } from '@/shared/lib'
 import { SongCredit, useEntryFace } from '@/widgets/collection'
 
 export interface ShelfItem {
@@ -172,7 +165,7 @@ function ShelfItemRow({
 }: {
   item: ShelfRow
   chosen: boolean | null
-  onToggle: () => void
+  onToggle: (range: boolean) => void
   onSelect: () => void
 }) {
   const { t } = useTranslation('common')
@@ -198,7 +191,13 @@ function ShelfItemRow({
       {...(chosen === null ? press : undefined)}
     >
       {chosen !== null ? (
-        <Row as="check" tick="first" {...face} checked={chosen} onCheckedChange={onToggle} />
+        <Row
+          as="check"
+          tick="first"
+          {...face}
+          checked={chosen}
+          onCheckedChange={(_, range) => onToggle(range)}
+        />
       ) : link ? (
         <Row as="link" {...face} opens={false} render={link} controls={controls} />
       ) : (
@@ -261,7 +260,6 @@ export function ShelfList({
     setChosen(new Set())
   }
   useSelectMode(selecting && items.length > 0, stop)
-  const toggle = (key: string) => setChosen((was) => flipped(was, key))
   const choose = (keys: readonly string[], on: boolean) =>
     setChosen((was) => withChosen(was, keys, on))
   const heading = selecting
@@ -285,7 +283,7 @@ export function ShelfList({
       : [],
   )
   const list = useRef<HTMLDivElement>(null)
-  useSlideChoice(list, {
+  const toggle = useListChoice(list, {
     on: selecting && !laptop,
     ids: rows.map((row) => row.id),
     chosen,
@@ -343,7 +341,7 @@ export function ShelfList({
                 key={item.id}
                 item={item}
                 chosen={selecting ? chosen.has(item.id) : null}
-                onToggle={() => toggle(item.id)}
+                onToggle={(range) => toggle(item.id, range)}
                 onSelect={() => {
                   setSelecting(true)
                   setChosen(new Set([item.id]))

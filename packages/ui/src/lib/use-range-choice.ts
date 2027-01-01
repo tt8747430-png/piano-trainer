@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 
 export interface RangeChoice<Id> {
   readonly has: (id: Id) => boolean
@@ -10,8 +10,14 @@ export function useRangeChoice<Id>(
   choice: RangeChoice<Id> | undefined,
 ): (id: Id, range: boolean) => void {
   const last = useRef<Id | null>(null)
+  const chosen = choice && ids.find(choice.has)
+  const none = chosen === undefined
+  useEffect(() => {
+    if (none) last.current = null
+  }, [none])
   return (id, range) => {
-    const from = range ? ids.findIndex((each) => each === last.current) : -1
+    const start = last.current ?? chosen
+    const from = range && start !== undefined ? ids.indexOf(start) : -1
     const to = ids.indexOf(id)
     last.current = id
     choice?.choose(

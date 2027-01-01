@@ -1,5 +1,5 @@
-import { useKeyName, useLocale } from '@piano/ui/lib'
-import { flipped, nameOrder, OPEN_SETTINGS, withChosen } from '@/shared/lib'
+import { useKeyName, useLocale, withChosen } from '@piano/ui/lib'
+import { flipped, nameOrder, OPEN_SETTINGS } from '@/shared/lib'
 import { useNavigate } from '@tanstack/react-router'
 import { useLeavePlaylist } from './use-leave-playlist'
 import { useCallback, useMemo, useState } from 'react'

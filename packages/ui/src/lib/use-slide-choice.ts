@@ -3,6 +3,7 @@ import { SLIDE_ROW_HOOK, SLOT_HOOK } from './dom-hooks'
 import { closestOf, elementsIn } from './elements'
 import { stepTick } from './haptics'
 import { swallowClick } from './pointer-drag'
+import { withChosen } from './with-chosen'
 
 const TICK_REACH_PX = 26
 const EDGE_PX = 48
@@ -76,12 +77,9 @@ export function useSlideChoice<Id extends string>(
   const reach = useEffectEvent((slide: Slide<Id>, id: Id) => {
     slide.reached = id
     const ends = [ids.indexOf(slide.from), ids.indexOf(id)]
-    const next = new Set(slide.before)
-    for (const each of ids.slice(Math.min(...ends), Math.max(...ends) + 1))
-      if (slide.on) next.add(each)
-      else next.delete(each)
+    const passed = ids.slice(Math.min(...ends), Math.max(...ends) + 1)
     stepTick()
-    onChoose(next)
+    onChoose(withChosen(slide.before, passed, slide.on))
   })
 
   useEffect(() => {

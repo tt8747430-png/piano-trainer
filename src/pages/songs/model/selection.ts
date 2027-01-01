@@ -1,4 +1,4 @@
-import { withChosen } from '@/shared/lib'
+import { withChosen } from '@piano/ui/lib'
 
 export function chosenAmong<Key>(place: readonly Key[], chosen: ReadonlySet<Key>): Key[] {
   return place.filter((key) => chosen.has(key))

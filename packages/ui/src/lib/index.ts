@@ -20,7 +20,8 @@ export { doneTick, stepTick } from './haptics'
 export { LayerFloor } from './safe-area'
 export { useDragSensors } from './use-drag-sensors'
 export { useHeldWhile } from './use-held-while'
-export { useSlideChoice } from './use-slide-choice'
+export { useListChoice } from './use-list-choice'
+export { withChosen } from './with-chosen'
 export { useHoldToRepeat } from './use-hold-to-repeat'
 export {
   DARK_SCHEME,
@@ -66,7 +67,6 @@ export { useElementSize } from './use-element-size'
 export { useScrollMotion } from './use-scroll-motion'
 export { usePresses } from './use-presses'
 export { followDrag, swallowClick, zoomOf } from './pointer-drag'
-export { useRangeChoice } from './use-range-choice'
 export { useLatestCallback } from './use-latest-callback'
 export {
   PX_PER_MM,

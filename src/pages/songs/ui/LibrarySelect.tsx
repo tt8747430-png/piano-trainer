@@ -1,6 +1,6 @@
 import { useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSlideChoice } from '@piano/ui/lib'
+import { useListChoice } from '@piano/ui/lib'
 import { usePlaylistName, type ShelvedPlaylist } from '@/entities/library'
 import type { PieceId } from '@/entities/piece'
 import {
@@ -28,7 +28,7 @@ export function LibrarySelect({
   const nameOf = usePlaylistName()
   const { view, select } = page
   const list = useRef<HTMLDivElement>(null)
-  useSlideChoice(list, {
+  useListChoice(list, {
     on: select.on,
     ids: select.rows,
     chosen: select.chosen,
