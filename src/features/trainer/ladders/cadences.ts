@@ -12,7 +12,7 @@ import {
 } from '@piano/music'
 import { MAJORS, MINORS, upTo } from './keys'
 
-export const CADENCES = [
+const CADENCES = [
   'authentic',
   'perfect',
   'imperfect',

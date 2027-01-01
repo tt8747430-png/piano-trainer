@@ -45,7 +45,7 @@ import {
 import type { Picked } from '@piano/ui/score'
 import { chordRef, SYMBOL, type MoveTarget, type StaffId } from '@piano/music/notation'
 
-export type PressedNote = Pick<Picked, 'voice' | 'midi' | 'grace'>
+type PressedNote = Pick<Picked, 'voice' | 'midi' | 'grace'>
 
 export interface PlaceGestures {
   readonly placesOf: (layer: Layer) => readonly Tick[]

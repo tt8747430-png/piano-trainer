@@ -294,7 +294,6 @@ export { useSignatureFrom } from './model/use-signature-from'
 export {
   lassoHits,
   type LassoBox,
-  type LassoHit,
   chooseNoteAt,
   lassoTarget,
   nearestInBar,

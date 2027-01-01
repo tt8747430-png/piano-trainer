@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs'
 import ts from 'typescript'
 
-export interface KitOption {
+interface KitOption {
   readonly name: string
   readonly type: string
   readonly required: boolean
