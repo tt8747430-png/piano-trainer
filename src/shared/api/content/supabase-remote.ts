@@ -1,5 +1,5 @@
 import { type NetOptions } from '../network'
-import { requestsTo, answered, type Backend } from '../supabase'
+import { requestsTo, answered, everyRow, type Backend } from '../supabase'
 import type { ContentItem } from './cache'
 import { isContentKind } from './content-kind'
 import type { ContentRemote } from './updates'
@@ -12,10 +12,16 @@ export function createSupabaseContentRemote(backend: Backend, options?: NetOptio
   return {
     versions: () =>
       ask(async (client) => {
-        const data = answered(
-          await client.from('content_items').select('kind, id, version').eq('status', 'published'),
+        const rows = await everyRow((from, to) =>
+          client
+            .from('content_items')
+            .select('kind, id, version')
+            .eq('status', 'published')
+            .order('kind')
+            .order('id')
+            .range(from, to),
         )
-        return data.filter(ofKnownKind)
+        return rows.filter(ofKnownKind)
       }),
     bodies: (kind, ids) =>
       ask(async (client) => {

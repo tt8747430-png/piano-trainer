@@ -31,7 +31,7 @@ const signedIn = (id: string) =>
     user: { id, app_metadata: {}, user_metadata: {}, aud: '', created_at: '' },
   })
 
-function libraryOf(reader: string | null) {
+function libraryOf(reader: string | null, asked: (address: URL) => void = () => undefined) {
   const client = createClient<Database>('http://library.test', 'key', {
     auth: {
       autoRefreshToken: false,
@@ -44,6 +44,7 @@ function libraryOf(reader: string | null) {
     global: {
       fetch: (input) => {
         const address = new URL(input instanceof Request ? input.url : input)
+        asked(address)
         return Promise.resolve(
           Response.json(address.pathname.endsWith('/public_items') ? [ITEM] : []),
         )
@@ -66,4 +67,18 @@ test.each([
 test('a public song saved in movements shows the chords of its first line', async () => {
   const found = await libraryOf(null).item(ITEM.id)
   expect(found.ok && found.value?.entry.opening).toBe('C | G')
+})
+
+const unquoted = (filter: string) =>
+  [...filter.matchAll(/"((?:\\.|[^"\\])*)"/g)].map(([, text = '']) => text.replace(/\\(.)/g, '$1'))
+
+test.each([
+  ['100%', '%100\\%%'],
+  ['a_b', '%a\\_b%'],
+  ['c\\d', '%c\\\\d%'],
+])('a search for %s looks for those very signs', async (query, pattern) => {
+  const filters: string[] = []
+  const library = libraryOf(null, (address) => filters.push(address.searchParams.get('or') ?? ''))
+  await library.browse({ kind: 'song', sort: 'new', query })
+  expect(unquoted(filters[0] ?? '')).toEqual([pattern, pattern])
 })

@@ -25,6 +25,28 @@ export function answered<R extends Response>(response: R): Extract<R, { error: n
   return response.data
 }
 
+const PAGE = 1000
+
+interface Page<Row> {
+  readonly data: readonly Row[] | null
+  readonly error: ServerError | null
+  readonly status: number
+}
+
+export async function everyRow<Row>(
+  page: (from: number, to: number) => PromiseLike<Page<Row>>,
+  check: (response: Page<Row>) => void = accepted,
+): Promise<readonly Row[]> {
+  const rows: Row[] = []
+  for (;;) {
+    const response = await page(rows.length, rows.length + PAGE - 1)
+    check(response)
+    const more = response.data ?? []
+    rows.push(...more)
+    if (more.length < PAGE) return rows
+  }
+}
+
 export function accepted(response: Response): void {
   answered(response)
 }

@@ -103,8 +103,9 @@ function entryOf(row: EntryRow, { authors, ratings }: Around): PublicEntry {
   }
 }
 
-const likeOf = (word: string) =>
-  `"%${word.replace(/[\\%_]/g, (char) => `\\${char}`).replaceAll('"', '\\"')}%"`
+const escaped = (text: string, signs: RegExp) => text.replace(signs, (sign) => `\\${sign}`)
+
+const likeOf = (word: string) => `"${escaped(`%${escaped(word, /[\\%_]/g)}%`, /[\\"]/g)}"`
 
 export function createSupabasePublicLibrary(backend: Backend, options?: NetOptions): PublicLibrary {
   const { ask, askSignedIn } = requestsTo(backend, options)

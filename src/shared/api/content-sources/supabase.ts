@@ -6,7 +6,7 @@ import {
   type Remembered,
 } from '@/shared/lib/content-source'
 import { serverError, statusError, type NetOptions, type ServerError } from '../network'
-import { requestsTo, toJson, type Backend, type Json } from '../supabase'
+import { everyRow, requestsTo, toJson, type Backend, type Json } from '../supabase'
 import type { ContentSourcesPort, TextKind } from './types'
 
 export const SOURCE_TABLES_MISSING = 'source-tables-missing'
@@ -15,7 +15,6 @@ export const SOURCE_CHANGED = 'source-changed'
 const TEXT_KINDS: readonly TextKind[] = ['lesson', 'course', 'journey', 'catalog']
 const MISSING_TABLE = new Set(['PGRST205', '42P01'])
 const SAVED_ELSEWHERE = 'PT409'
-const MEMORY_PAGE = 1000
 
 export const isTextKind = (value: string): value is TextKind =>
   TEXT_KINDS.some((kind) => kind === value)
@@ -68,19 +67,32 @@ export function createSupabaseContentSources(
   return {
     list: () =>
       ask(async (client) => {
-        const items = await client
-          .from('content_items')
-          .select('kind, id, meta')
-          .in('kind', [...TEXT_KINDS])
-          .order('kind')
-          .order('id')
-        failed(items)
-        const catalogs = await client.from('content_catalogs').select('kind, id, lang, entries')
-        failed(catalogs)
-        return (items.data ?? []).flatMap((row) => {
+        const items = await everyRow(
+          (from, to) =>
+            client
+              .from('content_items')
+              .select('kind, id, meta')
+              .in('kind', [...TEXT_KINDS])
+              .order('kind')
+              .order('id')
+              .range(from, to),
+          failed,
+        )
+        const catalogs = await everyRow(
+          (from, to) =>
+            client
+              .from('content_catalogs')
+              .select('kind, id, lang, entries')
+              .order('kind')
+              .order('id')
+              .order('lang')
+              .range(from, to),
+          failed,
+        )
+        return items.flatMap((row) => {
           const { kind } = row
           if (!isTextKind(kind)) return []
-          const own = (catalogs.data ?? []).filter((c) => c.kind === kind && c.id === row.id)
+          const own = catalogs.filter((c) => c.kind === kind && c.id === row.id)
           return [
             {
               kind,
@@ -134,19 +146,17 @@ export function createSupabaseContentSources(
       }),
     memory: (lang) =>
       ask(async (client) => {
-        const pages: Remembered[] = []
-        for (;;) {
-          const read = await client
-            .from('content_memory')
-            .select('src_hash, src, tgt')
-            .eq('lang', lang)
-            .order('src_hash')
-            .range(pages.length, pages.length + MEMORY_PAGE - 1)
-          failed(read)
-          const rows = read.data ?? []
-          pages.push(...rows.map(({ src_hash, src, tgt }) => ({ srcHash: src_hash, src, tgt })))
-          if (rows.length < MEMORY_PAGE) return pages
-        }
+        const rows = await everyRow(
+          (from, to) =>
+            client
+              .from('content_memory')
+              .select('src_hash, src, tgt')
+              .eq('lang', lang)
+              .order('src_hash')
+              .range(from, to),
+          failed,
+        )
+        return rows.map(({ src_hash, src, tgt }): Remembered => ({ srcHash: src_hash, src, tgt }))
       }),
     remember: (lang, entries) =>
       ask(async (client) => {
