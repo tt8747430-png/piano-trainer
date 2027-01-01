@@ -1,6 +1,6 @@
 import { Button } from '@piano/ui'
 import { useRouter } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { OAuthProvider } from '@/shared/api/auth'
 import { keepSignInReturn } from '@/shared/lib'
@@ -40,6 +40,13 @@ export function SocialButtons({
   const { auth } = useAccount()
   const { history } = useRouter()
   const [leaving, setLeaving] = useState(false)
+  useEffect(() => {
+    const cameBack = ({ persisted }: PageTransitionEvent) => {
+      if (persisted) setLeaving(false)
+    }
+    window.addEventListener('pageshow', cameBack)
+    return () => window.removeEventListener('pageshow', cameBack)
+  }, [])
   const signInWith = async (provider: OAuthProvider) => {
     setLeaving(true)
     keepSignInReturn(history)

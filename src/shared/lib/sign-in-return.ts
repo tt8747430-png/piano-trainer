@@ -1,24 +1,18 @@
 import type { RouterHistory } from '@tanstack/react-router'
+import { safeLocalStorage } from './safe-storage'
 import { entriesOf, screenBefore } from './up-context'
 
 const KEY = 'pt-sign-in-return'
 
 export function keepSignInReturn(history: RouterHistory): void {
   const before = screenBefore(history)
-  if (before === null) return
-  try {
-    sessionStorage.setItem(KEY, entriesOf(history).get(before) ?? '')
-  } catch {
-    return
-  }
+  const address = before === null ? null : entriesOf(history).get(before)
+  if (address) safeLocalStorage().setItem(KEY, address)
+  else safeLocalStorage().removeItem(KEY)
 }
 
 export function takeSignInReturn(): string | null {
-  try {
-    const kept = sessionStorage.getItem(KEY)
-    sessionStorage.removeItem(KEY)
-    return kept || null
-  } catch {
-    return null
-  }
+  const kept = safeLocalStorage().getItem(KEY)
+  safeLocalStorage().removeItem(KEY)
+  return kept
 }

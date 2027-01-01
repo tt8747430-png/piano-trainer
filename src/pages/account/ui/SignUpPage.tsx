@@ -1,9 +1,9 @@
 import { NewPasswordField } from './NewPasswordField'
 import { useUp } from '@piano/ui/lib'
-import { Link } from '@tanstack/react-router'
+import { Link, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { useOnline } from '@/shared/lib'
+import { createVisitState, keepSignInReturn, useOnline } from '@/shared/lib'
 import { isEmail, isLongEnough, useAccount, useAuthSubmit } from '@/shared/lib/account'
 import { Field, Button } from '@piano/ui'
 import { AccountScreen, OfflineLine, ProblemLine } from './AccountScreen'
@@ -13,13 +13,16 @@ import { SocialButtons } from './SocialButtons'
 const LEGAL_LINK =
   "relative inline-link before:absolute before:-inset-x-1 before:-inset-y-3.25 before:content-['']"
 
+const useTyped = createVisitState<string>()
+
 export function SignUpPage() {
   const { t } = useTranslation('account')
   const { auth } = useAccount()
   const online = useOnline()
   const back = useUp()
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
+  const { history } = useRouter()
+  const [name, setName] = useTyped('name', '')
+  const [email, setEmail] = useTyped('email', '')
   const [password, setPassword] = useState('')
   const [checked, setChecked] = useState(false)
   const [confirming, setConfirming] = useState<string | null>(null)
@@ -29,7 +32,10 @@ export function SignUpPage() {
       setChecked(true)
       return name.trim() !== '' && isEmail(email) && isLongEnough(password)
     },
-    send: () => auth.signUp({ name: name.trim(), email: email.trim(), password }),
+    send: () => {
+      keepSignInReturn(history)
+      return auth.signUp({ name: name.trim(), email: email.trim(), password })
+    },
     done: ({ confirm }) => (confirm ? setConfirming(email.trim()) : back()),
   })
   if (confirming !== null)

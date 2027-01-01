@@ -16,6 +16,7 @@ import { UpProvider } from '@/shared/lib'
 import { AccountProvider } from '@/shared/lib/account'
 import { signedOut, unsynced } from '@/shared/lib/account/testing/ports'
 import { AuthCallbackPage } from './AuthCallbackPage'
+import { SignUpPage } from './SignUpPage'
 import { SocialButtons } from './SocialButtons'
 
 await localeReady
@@ -44,7 +45,17 @@ async function opened(at: string, auth = google) {
       createRoute({
         getParentRoute: () => root,
         path: '/songs/groups/join',
-        component: () => <Link to="/account/sign-in">Sign in</Link>,
+        component: () => (
+          <>
+            <Link to="/account/sign-in">Sign in</Link>
+            <Link to="/account/create">Create account</Link>
+          </>
+        ),
+      }),
+      createRoute({
+        getParentRoute: () => root,
+        path: '/legal/terms',
+        component: () => <p>The terms</p>,
       }),
       createRoute({ getParentRoute: () => root, path: '/profile' }),
       createRoute({ getParentRoute: () => root, path: '/account/forgot' }),
@@ -53,6 +64,11 @@ async function opened(at: string, auth = google) {
           getParentRoute: () => full,
           path: '/account/sign-in',
           component: () => <SocialButtons online onProblem={() => undefined} />,
+        }),
+        createRoute({
+          getParentRoute: () => full,
+          path: '/account/create',
+          component: SignUpPage,
         }),
         createRoute({
           getParentRoute: () => full,
@@ -67,7 +83,7 @@ async function opened(at: string, auth = google) {
 }
 
 beforeEach(async () => {
-  sessionStorage.clear()
+  localStorage.removeItem('pt-sign-in-return')
   await page.viewport(402, 874)
 })
 
@@ -77,6 +93,44 @@ it('returns to the invite after signing in with Google', async () => {
   await page.getByRole('button', { name: /Google/ }).click()
   const back = await opened('/auth/callback?code=xyz')
   await expect.poll(() => back.state.location.href).toBe('/songs/groups/join?code=abc')
+})
+
+it('returns to the invite from the letter that confirms a new account', async () => {
+  await opened('/songs/groups/join?code=abc', {
+    ...google,
+    signUp: () => Promise.resolve({ ok: true, value: { account: singer, confirm: true } }),
+  })
+  await page.getByRole('link', { name: 'Create account' }).click()
+  await page.getByLabelText('Your name').fill('Ana')
+  await page.getByRole('textbox', { name: 'Email' }).fill('ana@example.com')
+  await page.getByLabelText('Password', { exact: true }).fill('made-up-for-this-test')
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await expect.element(page.getByText('ana@example.com', { exact: false })).toBeVisible()
+  sessionStorage.clear()
+  const back = await opened('/auth/callback?code=xyz')
+  await expect.poll(() => back.state.location.href).toBe('/songs/groups/join?code=abc')
+})
+
+it('keeps the name and the email, never the password, while the terms are read', async () => {
+  const router = await opened('/account/create')
+  await page.getByLabelText('Your name').fill('Ana')
+  await page.getByRole('textbox', { name: 'Email' }).fill('ana@example.com')
+  await page.getByLabelText('Password', { exact: true }).fill('made-up-for-this-test')
+  await page.getByRole('link', { name: /Terms/ }).click()
+  await expect.element(page.getByText('The terms')).toBeVisible()
+  router.history.back()
+  await expect.element(page.getByLabelText('Your name')).toHaveValue('Ana')
+  await expect.element(page.getByRole('textbox', { name: 'Email' })).toHaveValue('ana@example.com')
+  await expect.element(page.getByLabelText('Password', { exact: true })).toHaveValue('')
+})
+
+it('offers Google again when Back returns from it', async () => {
+  await opened('/account/sign-in')
+  const button = page.getByRole('button', { name: /Google/ })
+  await button.click()
+  await expect.element(button).toHaveAttribute('aria-busy', 'true')
+  window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))
+  await expect.element(button).not.toHaveAttribute('aria-busy', 'true')
 })
 
 it('opens Profile when there is no page to return to', async () => {
