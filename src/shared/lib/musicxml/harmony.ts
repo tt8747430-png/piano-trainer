@@ -214,6 +214,14 @@ const KINDS: Readonly<Record<string, readonly (readonly [number, number])[]>> = 
   ],
 }
 
+const READ_ONLY_KINDS: ReadonlySet<string> = new Set([
+  'Neapolitan',
+  'Italian',
+  'French',
+  'German',
+  'Tristan',
+])
+
 const ADDED_FROM: Readonly<Record<number, number>> = {
   1: 0,
   2: 2,
@@ -256,6 +264,7 @@ function kindOf(quality: ChordKind): { kind: string; changes: DegreeChange[] } {
   const tones = qualityTones(quality)
   let best: { kind: string; changes: DegreeChange[] } | undefined
   for (const kind of Object.keys(KINDS)) {
+    if (READ_ONLY_KINDS.has(kind)) continue
     const base = kindTones(kind) ?? []
     const changes: DegreeChange[] = []
     const kept = new Set<Degree>()

@@ -135,16 +135,18 @@ export function standardMidiFile(tracks: readonly MidiTrack[]): Uint8Array<Array
 export function noteEvents(notes: readonly MidiNote[], channel: number): TimedMidiEvent[] {
   const struck = new Map<MidiNote, number>()
   const next = new Map<MidiNote, number>()
+  const ends = new Map<MidiNote, number>()
   const byKey = notes.toSorted((a, b) => a.key - b.key || a.on - b.on)
   byKey.forEach((note, i) => {
     const before = byKey[i - 1]
     const again = before?.key === note.key
     struck.set(note, Math.max(note.on, again ? (struck.get(before) ?? 0) + 1 : 0))
     if (again) next.set(before, struck.get(note) ?? 0)
+    ends.set(note, Math.max(note.off, again ? (ends.get(before) ?? 0) : 0))
   })
   return notes.flatMap((note): TimedMidiEvent[] => {
     const on = struck.get(note) ?? note.on
-    const off = Math.min(Math.max(note.off, on + 1), next.get(note) ?? Infinity)
+    const off = Math.min(Math.max(ends.get(note) ?? note.off, on + 1), next.get(note) ?? Infinity)
     return [
       { tick: on, kind: 'on', channel, key: note.key, velocity: note.velocity },
       { tick: off, kind: 'off', channel, key: note.key },

@@ -9,7 +9,7 @@ export default {
         'src/app/content/snapshot.ts',
         'src/app/content/content-json-schemas.ts',
       ],
-      project: ['src/**/*.{ts,tsx,css}', 'scripts/**/*.mjs', '.claude/**/*.mjs', '*.ts'],
+      project: ['src/**/*.{ts,tsx,css}', 'scripts/**/*.{mjs,ts}', '.claude/**/*.mjs', '*.ts'],
     },
     'packages/*': { project: ['**/*.{ts,tsx,css}'] },
   },

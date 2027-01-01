@@ -165,6 +165,7 @@ import {
   childAt,
   childOf,
   childrenOf,
+  elementsOf,
   numberAt,
   parseXml,
   textAt,
@@ -711,11 +712,42 @@ interface OpenWedge {
   readonly opening: HairpinOpening
 }
 
+const dynamicMarks = (dynamics: XmlElement, above: boolean): readonly NoteMarks[] =>
+  elementsOf(dynamics).map((each) => {
+    const written = each.name === 'other-dynamics' ? textOf(each).trim() : each.name
+    const dynamic = DYNAMICS.find((name) => name === written)
+    if (dynamic) return { dynamic }
+    const qualifier = DYNAMIC_QUALIFIERS.find((word) => QUALIFIER_TEXT[word] === written)
+    if (qualifier) return { dynamicQualifier: qualifier }
+    return {
+      text: written,
+      textRuns: [{ style: 'character.bold-italic' }],
+      ...(above ? {} : { textBelow: true }),
+    }
+  })
+
 const MOST_VERSES = 12
 
 function verseNumbered(number: string): number | undefined {
   const verse = Number(number)
   return Number.isInteger(verse) && verse >= 1 && verse <= MOST_VERSES ? verse - 1 : undefined
+}
+
+function versesNumbered(measures: readonly XmlElement[]): ReadonlyMap<string, number> {
+  const names = new Set(
+    measures
+      .flatMap((measure) => childrenOf(measure, 'note'))
+      .flatMap((note) => childrenOf(note, 'lyric'))
+      .map(({ attrs }) => attrs.number ?? '1'),
+  )
+  const verses = new Map<string, number>()
+  for (const name of names) {
+    const verse = verseNumbered(name)
+    if (verse !== undefined) verses.set(name, verse)
+  }
+  for (const name of names)
+    if (!verses.has(name)) verses.set(name, Math.max(-1, ...verses.values()) + 1)
+  return verses
 }
 
 const UNTITLED: ReadonlySet<string> = new Set(['untitled score', 'unbenannte partitur'])
@@ -981,7 +1013,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
       string,
       { chord: boolean; note: GraceNote; slurs: readonly SlurFlag[]; tieStart: boolean }[]
     >()
-    const verses = new Map<string, number>()
+    const verses = versesNumbered(raw.measures)
     const last = new Map<string, Building>()
     let lastStruck: Building | undefined
     raw.measures.forEach((measure, index) => {
@@ -1344,9 +1376,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               ...(read.courtesy ? { courtesy: read.courtesy } : {}),
               marks,
               lyrics: read.lyrics.map(({ number, ...lyric }) => {
-                const verse = verses.get(number) ?? verseNumbered(number) ?? verses.size
-                verses.set(number, verse)
-                return { verse, ...lyric }
+                return { verse: verses.get(number) ?? 0, ...lyric }
               }),
               tieStart: read.tieStart,
               tieStop: read.tieStop,
@@ -1841,29 +1871,10 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
         }
       }
       switch (child.name) {
-        case 'dynamics': {
-          for (const each of child.children) {
-            if (typeof each === 'string') continue
-            const dynamic = DYNAMICS.find(
-              (name) =>
-                name === each.name ||
-                (each.name === 'other-dynamics' && name === textOf(each).trim()),
-            )
-            const qualifier =
-              each.name === 'other-dynamics'
-                ? DYNAMIC_QUALIFIERS.find((word) => QUALIFIER_TEXT[word] === textOf(each).trim())
-                : undefined
-            if (dynamic) read.mark({ dynamic, ...unseen('dynamic') })
-            else if (qualifier) read.mark({ dynamicQualifier: qualifier })
-            else
-              read.mark({
-                text: each.name === 'other-dynamics' ? textOf(each).trim() : each.name,
-                textRuns: [{ style: 'character.bold-italic' }],
-                ...(direction.attrs.placement === 'above' ? {} : { textBelow: true }),
-              })
-          }
+        case 'dynamics':
+          for (const each of dynamicMarks(child, direction.attrs.placement === 'above'))
+            read.mark(each.dynamic ? { ...each, ...unseen('dynamic') } : each)
           break
-        }
         case 'dashes': {
           if (child.attrs.type === 'stop') read.hairpin('words', child.attrs.number ?? '1', null)
           break
@@ -2345,6 +2356,9 @@ function readNote(
               marks.articulations = [...new Set([...(marks.articulations ?? []), technical])]
             else leftOut += 1
           }
+          break
+        case 'dynamics':
+          Object.assign(marks, ...dynamicMarks(child, child.attrs.placement === 'above'))
           break
         case 'non-arpeggiate':
           marks.arpeggio = 'nonarp'

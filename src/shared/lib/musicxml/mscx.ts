@@ -82,10 +82,10 @@ const VALUES: readonly (readonly [string, Frac])[] = NOTE_TYPES.filter(
 const valueLength = (type: string) => VALUES.find(([name]) => name === type)?.[1]
 const dotted = (length: Frac, dots: number) => {
   let total = length
-  let add_ = length
+  let added = length
   for (let dot = 0; dot < dots; dot += 1) {
-    add_ = mul(add_, frac(1, 2))
-    total = add(total, add_)
+    added = mul(added, frac(1, 2))
+    total = add(total, added)
   }
   return total
 }
@@ -261,7 +261,7 @@ const symbolsIn = (element: XmlElement | undefined): readonly string[] =>
 const beatUnitsOf = (symbol: string): readonly string[] =>
   Object.entries(BEAT_SYMBOLS).flatMap(([unit, each]) => (each === symbol ? [unit] : []))
 
-const beatUnitXml = (symbol: string): string =>
+const beatSymbolXml = (symbol: string): string =>
   symbol === BEAT_DOT
     ? '<beat-unit-dot/>'
     : beatUnitsOf(symbol)
@@ -450,8 +450,36 @@ const BAR_STYLES: Readonly<Record<string, string>> = {
   'light-light': 'double',
   dashed: 'dashed',
   dotted: 'dotted',
-  'heavy-heavy': 'heavy-heavy',
+  heavy: 'heavy',
+  'heavy-heavy': 'double-heavy',
   'heavy-light': 'reverse-end',
+}
+const SHORT_BAR_LINES: Readonly<Record<string, { readonly from: number; readonly to: number }>> = {
+  tick: { from: -1, to: -7 },
+  short: { from: 2, to: -2 },
+}
+const NO_BAR_LINE = 'none'
+
+function barLineMscx(style: string): string | undefined {
+  const subtype = BAR_STYLES[style]
+  if (subtype) return text('subtype', subtype)
+  if (style === NO_BAR_LINE) return text('subtype', 'normal') + text('visible', 0)
+  const span = SHORT_BAR_LINES[style]
+  return (
+    span &&
+    text('subtype', 'normal') + text('spanFromOffset', span.from) + text('spanToOffset', span.to)
+  )
+}
+
+function barStyleOf(barLine: XmlElement): string | undefined {
+  if (textAt(barLine, 'visible') === '0') return NO_BAR_LINE
+  const named = nameOf(BAR_STYLES, textAt(barLine, 'subtype') ?? '')
+  if (named) return named
+  const from = numberAt(barLine, 'spanFromOffset') ?? 0
+  const to = numberAt(barLine, 'spanToOffset') ?? 0
+  return Object.keys(SHORT_BAR_LINES).find(
+    (style) => SHORT_BAR_LINES[style]?.from === from && SHORT_BAR_LINES[style]?.to === to,
+  )
 }
 
 const MARKERS = {
@@ -625,9 +653,12 @@ const isGrace = (chord: XmlElement): boolean => GRACE.some((kind) => childOf(cho
 function writtenLength(element: XmlElement): Frac {
   if (!isNote(element) || isGrace(element)) return ZERO
   const type = textAt(element, 'durationType') ?? 'quarter'
-  return type === 'measure'
-    ? (readFrac(textAt(element, 'duration')) ?? frac(1))
-    : dotted(valueLength(type) ?? frac(1, 4), numberAt(element, 'dots') ?? 0)
+  return (
+    readFrac(textAt(element, 'duration')) ??
+    (type === 'measure'
+      ? frac(1)
+      : dotted(valueLength(type) ?? frac(1, 4), numberAt(element, 'dots') ?? 0))
+  )
 }
 
 const ratioOf = (tuplets: readonly TupletRead[]): Frac =>
@@ -879,8 +910,17 @@ const CREDITS: readonly (readonly [string, string])[] = [
 
 const APP_META = 'pianoTrainer'
 
-const measuresOf = (staff: XmlElement) =>
-  childrenOf(staff, 'Measure').filter((measure) => !childOf(measure, 'multiMeasureRest'))
+const measuresByStaff = new WeakMap<XmlElement, readonly XmlElement[]>()
+
+function measuresOf(staff: XmlElement): readonly XmlElement[] {
+  const known = measuresByStaff.get(staff)
+  if (known) return known
+  const measures = childrenOf(staff, 'Measure').filter(
+    (measure) => !childOf(measure, 'multiMeasureRest'),
+  )
+  measuresByStaff.set(staff, measures)
+  return measures
+}
 
 function multiRestsOf(staff: XmlElement): ReadonlyMap<number, number> {
   const rests = new Map<number, number>()
@@ -1078,10 +1118,12 @@ function partXml(
         }
         const keySign = signOf(staff, bar, 'KeySig')
         if (keySign) {
-          key =
-            numberAt(keySign, 'concertKey') ??
-            keyMoved(numberAt(keySign, 'accidental') ?? 0, shownFifths)
-          mode = textAt(keySign, 'mode')
+          const open = textAt(keySign, 'custom') === '1' && !childOf(keySign, 'concertKey')
+          key = open
+            ? 0
+            : (numberAt(keySign, 'concertKey') ??
+              keyMoved(numberAt(keySign, 'accidental') ?? 0, shownFifths))
+          mode = open ? 'none' : textAt(keySign, 'mode')
         }
       }
       if (staffIndex === 0) {
@@ -1113,16 +1155,14 @@ function partXml(
               tag('repeat', { direction: 'forward' }),
             ),
           )
-        const line = childrenOf(measure, 'voice')
+        const style = childrenOf(measure, 'voice')
           .flatMap((voice) =>
             voice.children.filter(
               (child, place): child is XmlElement =>
                 typeof child !== 'string' && child.name === 'BarLine' && !soundsAfter(voice, place),
             ),
           )
-          .map((element) => textAt(element, 'subtype') ?? '')
-          .find((subtype) => Object.values(BAR_STYLES).includes(subtype))
-        const style = Object.entries(BAR_STYLES).find(([, name]) => name === line)?.[0]
+          .flatMap((element) => barStyleOf(element) ?? [])[0]
         const end = childOf(measure, 'endRepeat')
         if (style && !end)
           barlines.push(tag('barline', { location: 'right' }, text('bar-style', style)))
@@ -1393,7 +1433,7 @@ function signOf(staff: XmlElement, bar: number, name: 'TimeSig' | 'KeySig') {
         const before = beforeNotes(voice)
         return (
           afterNotes ? childrenOf(voice, name).filter((child) => !before.includes(child)) : before
-        ).filter((child) => child.name === name)
+        ).filter((child) => child.name === name && textAt(child, 'isCourtesy') !== '1')
       })
       .at(-1)
   return found(measures[bar], false) ?? found(measures[bar - 1], true)
@@ -1803,9 +1843,7 @@ function voiceEvents(
         break
       case 'BarLine':
         if (soundsAfter(voice, voice.children.indexOf(element))) {
-          const style = Object.entries(BAR_STYLES).find(
-            ([, name]) => name === textAt(element, 'subtype'),
-          )?.[0]
+          const style = barStyleOf(element)
           if (style) marks.push(tag('barline', { location: 'middle' }, text('bar-style', style)))
           break
         }
@@ -1950,7 +1988,7 @@ function voiceEvents(
           marks.push(
             direction(
               'above',
-              tag('metronome', printed(element), symbols.map(beatUnitXml).join('')),
+              tag('metronome', printed(element), symbols.map(beatSymbolXml).join('')),
             ),
           )
         } else if (perSecond)
@@ -1996,7 +2034,7 @@ function voiceEvents(
         if (isGrace(element)) {
           const isAfter = GRACE_AFTER.some((kind) => childOf(element, kind))
           if (!isAfter) placeMarks()
-          const slash = !childOf(element, 'appoggiatura')
+          const slash = childOf(element, 'acciaccatura') !== undefined
           const slurs = [
             ...slurTags(element, 'stop', gracesBefore),
             ...slurTags(element, 'start', gracesBefore),
@@ -2031,9 +2069,11 @@ function voiceEvents(
         }
         gracesBefore = 0
         placeMarks()
-        const type = textAt(element, 'durationType') ?? 'quarter'
-        const dots = numberAt(element, 'dots') ?? 0
-        const measureRest = type === 'measure'
+        const measureRest = textAt(element, 'durationType') === 'measure'
+        const { type, dots } = valueOf(writtenLength(element)) ?? {
+          type: textAt(element, 'durationType') ?? 'quarter',
+          dots: numberAt(element, 'dots') ?? 0,
+        }
         const tuplet = tuplets.at(-1)
         const nested = tuplets.length > 1
         const ratio = ratioOf(tuplets)
@@ -2154,7 +2194,9 @@ function voiceEvents(
               const pitch = numberAt(note, 'pitch') ?? 60
               const { letter, alter } = spelledOf(numberAt(note, 'tpc') ?? 14)
               const ties = tiesOf(note)
-              const finger = textAt(note, 'Fingering', 'text')
+              const fingers = childrenOf(note, 'Fingering').flatMap(
+                (each) => textAt(each, 'text') ?? [],
+              )
               const bent = Number(
                 nameOf(QUARTER_TONES, textAt(note, 'Accidental', 'subtype') ?? '') ?? 0,
               )
@@ -2175,7 +2217,9 @@ function voiceEvents(
                   : '',
                 index === 0 ? chordMarks + ornamentXml : '',
                 arpeggio,
-                finger ? tag('technical', {}, text('fingering', finger)) : '',
+                fingers.length > 0
+                  ? tag('technical', {}, ...fingers.map((each) => text('fingering', each)))
+                  : '',
               ].join('')
               const octave = Math.round((sounding - alter - (STEPS[letter] ?? 0)) / 12) - 1
               return tag(
@@ -2298,10 +2342,18 @@ function lookOfMscx(element: XmlElement): ChordLook | undefined {
   return childOf(element, 'leftParen') ? 'bracketed' : undefined
 }
 
+function degreeText(degree: XmlElement): string {
+  const value = textAt(degree, 'degree-value') ?? ''
+  if (textAt(degree, 'degree-type') === 'subtract') return `no${value}`
+  const alter = numberAt(degree, 'degree-alter') ?? 0
+  if (alter === 0) return `add${value}`
+  return (alter > 0 ? '#'.repeat(alter) : 'b'.repeat(-alter)) + value
+}
+
 function harmonyOfMscx(element: XmlElement, shownFifths: number): string | undefined {
   const info = childOf(element, 'harmonyInfo') ?? element
   const root = numberAt(info, 'root')
-  const quality = textAt(info, 'name') ?? ''
+  const quality = (textAt(info, 'name') ?? '') + childrenOf(info, 'degree').map(degreeText).join('')
   if (readChordEntry(quality, undefined) === NO_CHORD_ENTRY) return NO_CHORD_XML
   if (root === undefined) return quality ? unreadHarmony(quality) : undefined
   const name = (tpc: number) => {
@@ -2355,6 +2407,8 @@ interface MscxEvent {
   arpeggio: number | undefined
 
   ornaments: string[]
+
+  inTremoloPair: boolean
 
   slurStarts: string[]
   slurStops: string[]
@@ -2870,13 +2924,13 @@ function readPart(
         case 'barline': {
           const middle =
             element.attrs.location === 'middle'
-              ? BAR_STYLES[textAt(element, 'bar-style') ?? '']
+              ? barLineMscx(textAt(element, 'bar-style') ?? '')
               : undefined
           if (middle)
             for (let staff = 0; staff < staves; staff += 1)
               bar.timed.set(staff, [
                 ...(bar.timed.get(staff) ?? []),
-                { at, xml: tag('BarLine', {}, text('subtype', middle)) },
+                { at, xml: tag('BarLine', {}, middle) },
               ])
           if (element.attrs.location === 'middle') break
           const ending = childOf(element, 'ending')
@@ -2905,8 +2959,8 @@ function readPart(
           if (repeat?.attrs.direction === 'backward')
             bar.endRepeat = Number(repeat.attrs.times ?? '2')
           else if ((element.attrs.location ?? 'right') === 'right') {
-            const style = BAR_STYLES[textAt(element, 'bar-style') ?? '']
-            if (style) bar.barLine = style
+            const barLine = barLineMscx(textAt(element, 'bar-style') ?? '')
+            if (barLine) bar.barLine = barLine
           }
           break
         }
@@ -3299,7 +3353,10 @@ function readPart(
 
 function signsOnNote(
   note: XmlElement,
-): Pick<MscxEvent, 'articulations' | 'jazz' | 'breaths' | 'ornaments' | 'fermata' | 'arpeggio'> {
+): Pick<
+  MscxEvent,
+  'articulations' | 'jazz' | 'breaths' | 'ornaments' | 'inTremoloPair' | 'fermata' | 'arpeggio'
+> {
   const notations = childrenOf(note, 'notations')
   const inside = (name: string) =>
     notations.flatMap((holder) => childrenOf(holder, name)).flatMap(elementsOf)
@@ -3315,6 +3372,9 @@ function signsOnNote(
     jazz: inside('articulations').flatMap((each) => readJazz(each) ?? []),
     breaths: inside('articulations').flatMap((each) => breathMscx(each) ?? []),
     ornaments: inside('ornaments').flatMap(ornamentsMscx),
+    inTremoloPair: inside('ornaments').some(
+      ({ name, attrs }) => name === 'tremolo' && (attrs.type === 'start' || attrs.type === 'stop'),
+    ),
     fermata: notated('fermata').map((each) => textOf(each) || 'normal')[0],
     arpeggio:
       notated('non-arpeggiate').length > 0
@@ -3349,6 +3409,7 @@ function addSigns(event: MscxEvent, signs: ReturnType<typeof signsOnNote>) {
   event.jazz.push(...signs.jazz)
   event.breaths.push(...signs.breaths)
   event.ornaments.push(...signs.ornaments)
+  event.inTremoloPair ||= signs.inTremoloPair
   event.fermata ??= signs.fermata
   event.arpeggio ??= signs.arpeggio
 }
@@ -3813,8 +3874,7 @@ function barMscx(
       }
     }
     if (open) out.push('<endTuplet/>')
-    if (voice === MARKS_BETWEEN && events.length === 0) out.push(...hiddenRests(between, length))
-    else if (voice === MARKS_BETWEEN)
+    if (voice === MARKS_BETWEEN)
       for (const mark of between) {
         move(mark.at)
         out.push(mark.xml)
@@ -3837,11 +3897,7 @@ function barMscx(
     if (voice === 0 && bar.fermata) out.push(fermataMscx(bar.fermata))
     if (voice === 0 && (bar.barLine || bar.fermata))
       out.push(
-        tag(
-          'BarLine',
-          {},
-          text('subtype', bar.barLine ?? (bar.endRepeat ? 'end-repeat' : 'normal')),
-        ),
+        tag('BarLine', {}, bar.barLine ?? text('subtype', bar.endRepeat ? 'end-repeat' : 'normal')),
       )
     return tag('voice', {}, ...out)
   })
@@ -3858,27 +3914,6 @@ function barMscx(
 }
 
 const same = (a: Frac, b: Frac) => a.n === b.n && a.d === b.d
-
-function hiddenRests(marks: readonly { at: Frac; xml: string }[], length: Frac): string[] {
-  const out: string[] = []
-  const cuts = [...new Set([ZERO, ...marks.map((mark) => mark.at), length].map(fracText))]
-    .map((value) => readFrac(value) ?? ZERO)
-    .sort((a, b) => a.n * b.d - b.n * a.d)
-  cuts.slice(0, -1).forEach((from, index) => {
-    out.push(...marks.filter((mark) => same(mark.at, from)).map((mark) => mark.xml))
-    let left = sub(cuts[index + 1] ?? length, from)
-
-    while (less(ZERO, left)) {
-      const value = VALUES.find(([, size]) => !less(left, size))
-      if (!value) break
-      out.push(tag('Rest', {}, text('visible', 0), text('durationType', value[0])))
-      left = sub(left, value[1])
-    }
-  })
-
-  out.push(...marks.filter((mark) => same(mark.at, length)).map((mark) => mark.xml))
-  return out
-}
 
 function endingEndingAt(bars: readonly MscxBar[], index: number): number | undefined {
   for (let start = index - 1; start >= 0; start -= 1) {
@@ -3902,12 +3937,20 @@ function glideOf(glides: readonly XmlElement[]): { glide?: 'solid' | 'wavy' } {
   return { glide: start.attrs['line-type'] === 'solid' ? 'solid' : 'wavy' }
 }
 
+function valueMscx({ type, dots, length, measureRest, inTremoloPair }: MscxEvent) {
+  const value = valueLength(type)
+  const drawn = inTremoloPair && value ? valueOf(mul(value, frac(2))) : undefined
+  if (drawn && value) return { type: drawn.type, duration: fracText(dotted(value, dots)) }
+  return { type, duration: measureRest ? fracText(length) : undefined }
+}
+
 function eventMscx(event: MscxEvent, voice: number, staff: number): string {
+  const { type, duration } = valueMscx(event)
   const values = [
     event.look,
     event.dots > 0 ? text('dots', event.dots) : '',
-    text('durationType', event.type),
-    event.measureRest ? text('duration', fracText(event.length)) : '',
+    text('durationType', type),
+    duration ? text('duration', duration) : '',
   ]
   const here = { bar: event.bar, at: event.at, voice, staff }
   const slurs = [

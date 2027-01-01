@@ -67,7 +67,6 @@ export {
   fingeredAt,
   heldNotes,
   shownValue,
-  spellNotes,
   spellNotesAcross,
 } from './model/chosen'
 export { canMergePedalLines, canSplitPedalLines, type MarkChoice } from './model/marks'

@@ -176,6 +176,8 @@ export const unzipMusic = (
 
 const ROOT_SCORE = fileNamed('score', FILE_FORMATS.musicXml)
 
+const ROOT_MSCX = fileNamed('score', FILE_FORMATS.mscx)
+
 const container = (path: string, type: string) => `<?xml version="1.0" encoding="UTF-8"?>
 <container><rootfiles><rootfile full-path="${path}" media-type="${type}"/></rootfiles></container>
 `
@@ -189,13 +191,13 @@ export function writeMxl(xml: string): Promise<Uint8Array<ArrayBuffer>> {
   ])
 }
 
-export function writeMscz(mscx: string, name = 'score'): Promise<Uint8Array<ArrayBuffer>> {
+export function writeMscz(mscx: string): Promise<Uint8Array<ArrayBuffer>> {
   const encoder = new TextEncoder()
   return writeZip([
     {
       name: CONTAINER,
-      data: encoder.encode(container(fileNamed(name, FILE_FORMATS.mscx), FILE_FORMATS.mscx.type)),
+      data: encoder.encode(container(ROOT_MSCX, FILE_FORMATS.mscx.type)),
     },
-    { name: fileNamed(name, FILE_FORMATS.mscx), data: encoder.encode(mscx) },
+    { name: ROOT_MSCX, data: encoder.encode(mscx) },
   ])
 }

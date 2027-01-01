@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readMusicXml } from './read'
 
-const lyric = (line: number, text: string) =>
+const lyric = (line: number | string, text: string) =>
   `<lyric number="${line}"><syllabic>single</syllabic><text>${text}</text></lyric>`
 
 const part = (id: string, lyrics: string) =>
@@ -25,4 +25,12 @@ describe('the lines words are written on', () => {
       [null, 'two'],
     ])
   })
+
+  it.each([[['chorus', 1]], [[2, 'chorus']], [[1, 'chorus']]])(
+    'keep a named line beside the numbered ones: %j',
+    (lines) => {
+      const sungLines = sung(lines.map((line) => lyric(line, String(line))).join(''))
+      expect(sungLines?.[0]?.toSorted()).toEqual(lines.map(String).toSorted())
+    },
+  )
 })
