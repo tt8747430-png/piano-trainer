@@ -108,6 +108,10 @@
   "contents": "В этом уроке",
   "lessonLearned": "Урок «{{title}}» изучен",
   "sectionOf": "Раздел {{at}} из {{of}}",
+  "shortcuts": {
+    "sectionBefore": "К предыдущему разделу",
+    "sectionAfter": "К следующему разделу"
+  },
   "lessonBar": "Урок",
   "variants": "Варианты",
   "takeaway": "Коротко",

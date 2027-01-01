@@ -15,6 +15,7 @@ import { localText } from '@/shared/i18n'
 import { useLocale, type Locale, unbroken } from '@piano/ui/lib'
 import { useReadingSection } from '@/shared/lib'
 import { sectionId } from '../model/section-id'
+import { useSectionKeys } from '../model/use-section-keys'
 import { useQuestionTurn } from '../model/use-question-turn'
 import { openQuestions, questionAnswers, sectionAnswered } from '../model/lesson-question'
 import { Glossed, glossedTexts } from './glossary-words-context'
@@ -228,6 +229,7 @@ export function LessonView({
   const scrolledTo = lesson.sections.findIndex((_, s) => sectionId(s) === scrolled)
   const read = scrolledTo < 0 ? null : scrolledTo
   const at = read ?? 0
+  useSectionKeys(lesson.sections.length)
   const seen = useRef(new Set<number>())
   const [done, setDone] = useState<ReadonlySet<string>>(new Set())
   const heard = useEffectEvent((section: number) => {

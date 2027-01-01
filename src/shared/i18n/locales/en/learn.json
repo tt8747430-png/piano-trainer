@@ -94,6 +94,10 @@
   "contents": "In this lesson",
   "lessonLearned": "“{{title}}” learned",
   "sectionOf": "Section {{at}} of {{of}}",
+  "shortcuts": {
+    "sectionBefore": "To the section before",
+    "sectionAfter": "To the next section"
+  },
   "lessonBar": "Lesson",
   "variants": "Versions",
   "takeaway": "In short",
