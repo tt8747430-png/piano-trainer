@@ -344,7 +344,7 @@ export function PlayerLayout({
             onValue={(next) => panels.onOpen(next ?? 'none')}
             search={{
               actions: found,
-              more: () => [...foundChoices(paceChoices), ...acts, ...places()],
+              more: () => [...acts, ...places(), ...foundChoices(paceChoices)],
               onShortcuts: openShortcuts,
             }}
             panel={
