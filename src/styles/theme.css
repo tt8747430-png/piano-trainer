@@ -66,10 +66,8 @@
 
   --color-hand-rh: var(--hand-rh);
   --color-hand-lh: var(--hand-lh);
-  --color-hand-staff: var(--hand-staff);
   --color-hand-rh-wash: var(--hand-rh-wash);
   --color-hand-lh-wash: var(--hand-lh-wash);
-  --color-hand-staff-wash: var(--hand-staff-wash);
 
   --color-key-white: var(--key-white);
   --color-chosen-edge: var(--chosen-edge);
@@ -82,12 +80,6 @@
   --color-key-scale: var(--key-scale);
 
   --color-role-root: var(--role-root);
-  --color-role-3rd: var(--role-3rd);
-  --color-role-5th: var(--role-5th);
-  --color-role-7th: var(--role-7th);
-  --color-role-9th: var(--role-9th);
-  --color-role-11th: var(--role-11th);
-  --color-role-13th: var(--role-13th);
 }
 
 @media (forced-colors: active) {
