@@ -133,6 +133,7 @@ export function createPageTurner(
 
   const prepare = (line: HTMLElement, next: HTMLElement) => {
     window.clearTimeout(timer)
+    opened = line
     ahead = next
     if (!nextLine) return
     const look = () => {

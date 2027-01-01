@@ -6,6 +6,8 @@ import { SLOT_HOOK } from '../lib/dom-hooks'
 import { elementIn, elementsIn } from '../lib/elements'
 import { PageFollowContext, usePageTurn, type PageTurner } from './page-turn'
 import { PageTurn } from './PageTurn'
+import type { ScoreLayout } from './score/layout'
+import { Playhead } from './score/Playhead'
 import './score/score.css'
 
 let turner: PageTurner | null = null
@@ -143,4 +145,45 @@ it('shows a small copy of the next line under the one being played, where only o
       timeout: 3000,
     })
     .toBe(12)
+})
+
+const ONE_BAR: ScoreLayout = {
+  width: 200,
+  height: 100,
+  staffTop: 20,
+  staffBottom: 80,
+  measures: [{ startTick: 0, ticks: 4, x: 0, width: 200, notes: 1 }],
+  staves: {},
+  onsets: [],
+}
+
+function PlayedLines({ playing }: { playing: boolean }) {
+  const box = useRef<HTMLDivElement>(null)
+  const next = useRef<HTMLDivElement>(null)
+  return (
+    <div ref={box} data-testid="view" style={{ height: 180, overflowY: 'auto' }}>
+      <PageTurn view={box}>
+        <div {...SLOT_HOOK.on('sheet-system')} style={{ height: 100, position: 'relative' }}>
+          {playing ? (
+            <Playhead layout={ONE_BAR} tick={0} playing nextLine={() => next.current} />
+          ) : null}
+        </div>
+        <div ref={next} {...SLOT_HOOK.on('sheet-system')} style={{ height: 100 }}>
+          Line 2
+        </div>
+      </PageTurn>
+    </div>
+  )
+}
+
+it('takes the next line away with the playhead when a recording ends', async () => {
+  const screen = await render(<PlayedLines playing />)
+  const layer = elementIn(
+    screen.getByTestId('view').element(),
+    '[data-slot="page-turn"]',
+    HTMLElement,
+  )
+  await expect.poll(() => layer?.hidden).toBe(false)
+  await screen.rerender(<PlayedLines playing={false} />)
+  await expect.poll(() => layer?.hidden).toBe(true)
 })

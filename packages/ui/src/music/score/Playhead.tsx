@@ -120,8 +120,9 @@ export function Playhead({
     if (follow && shown instanceof HTMLElement && next) turner?.prepare(shown, next)
   })
   useEffect(() => {
-    if (playing) lookAhead()
-    else turner?.clear()
+    if (!playing) return
+    lookAhead()
+    return () => turner?.clear()
   }, [playing, turner])
   const x = playheadX(layout, tick)
   useEffect(() => {
