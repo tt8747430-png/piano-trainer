@@ -9,6 +9,7 @@ const ORDINALS = [
   ['9th', 'ninth'],
   ['10th', 'tenth'],
   ['11th', 'eleventh'],
+  ['12th', 'twelfth'],
   ['13th', 'thirteenth'],
 ] as const
 

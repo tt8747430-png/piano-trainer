@@ -63,7 +63,12 @@ describe('a chord looked for by its root and its name', () => {
 
 describe('a name with a number in it', () => {
   const named = (title: string): IndexEntry => ({ ...progression(title, ''), title })
-  const entries = [named('Dominant 7th'), named('Minor seventh'), named('Major 13th')]
+  const entries = [
+    named('Dominant 7th'),
+    named('Minor seventh'),
+    named('Major 13th'),
+    named('Perfect twelfth'),
+  ]
   const titles = (query: string) =>
     searchIndex(entries, query).flatMap((group) => group.entries.map((entry) => entry.title))
 
@@ -73,6 +78,7 @@ describe('a name with a number in it', () => {
     ['dominant seventh', ['Dominant 7th']],
     ['minor 7th', ['Minor seventh']],
     ['thirteenth', ['Major 13th']],
+    ['12th', ['Perfect twelfth']],
   ])('is found by %s, as a word or as a figure', (query, expected) => {
     expect(titles(query)).toEqual(expected)
   })
