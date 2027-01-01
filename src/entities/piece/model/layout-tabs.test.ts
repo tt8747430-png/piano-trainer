@@ -1,6 +1,13 @@
 import { expect, it } from 'vitest'
-import { layoutStillThere, movedTab, openTabs, shownAfterClosing, withTab } from './layout-tabs'
-import type { LayoutRef } from './song-layouts'
+import {
+  besideStillThere,
+  layoutStillThere,
+  movedTab,
+  openTabs,
+  shownAfterClosing,
+  withTab,
+} from './layout-tabs'
+import type { LaidOut, LayoutRef } from './song-layouts'
 
 const REFS: readonly LayoutRef[] = ['score', 'closed', 'part:s', 'part:a']
 
@@ -34,9 +41,25 @@ it('moves a tab to a place among the others', () => {
   expect(movedTab(['score', 'closed'], 'score', 1)).toEqual(['closed', 'score'])
 })
 
-it('falls back to the full score when the shown layout was deleted', () => {
-  const layouts = { custom: [{ id: 'c1', name: 'Student copy', players: [] }] }
-  expect(layoutStillThere(layouts, 'custom:c1')).toBe('custom:c1')
-  expect(layoutStillThere(layouts, 'custom:c2')).toBe('score')
-  expect(layoutStillThere(undefined, 'part:piano')).toBe('part:piano')
+const MUSIC: LaidOut = {
+  staves: [{ name: 'Flute' }],
+  layouts: { custom: [{ id: 'c1', name: 'Student copy', players: [] }] },
+}
+
+it.each<[LayoutRef, LayoutRef]>([
+  ['closed', 'closed'],
+  ['custom:c1', 'custom:c1'],
+  ['custom:c2', 'score'],
+  ['part:piano', 'part:piano'],
+  ['part:violin', 'score'],
+  ['staff:treble', 'staff:treble'],
+  ['staff:staff7', 'score'],
+])('shows %s as %s', (asked, shown) => {
+  expect(layoutStillThere(MUSIC, asked)).toBe(shown)
+})
+
+it('opens nothing beside for a layout that is gone or already shown', () => {
+  expect(besideStillThere(MUSIC, 'part:piano', 'score')).toBe('part:piano')
+  expect(besideStillThere(MUSIC, 'part:violin', 'score')).toBeUndefined()
+  expect(besideStillThere(MUSIC, 'score', 'score')).toBeUndefined()
 })

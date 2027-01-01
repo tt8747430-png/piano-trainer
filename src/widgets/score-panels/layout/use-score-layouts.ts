@@ -1,5 +1,6 @@
 import { useRouter, useSearch } from '@tanstack/react-router'
 import {
+  besideStillThere,
   layoutStillThere,
   newCustomId,
   newCustomName,
@@ -19,7 +20,7 @@ export function useScoreLayouts() {
   const draft = useEditorState((state) => state.draft)
   const { views } = useRouter().options.context
   const tabs = useLayoutTabs(views, meta.id)
-  const shown = layoutStillThere(draft.layouts, layout)
+  const shown = layoutStillThere(draft, layout)
   const show = (next: LayoutRef) =>
     setSearch({
       layout: next === 'score' ? undefined : next,
@@ -49,5 +50,5 @@ export function useScoreLayouts() {
     })
     open(`custom:${newCustomId(draft.layouts)}`)
   }
-  return { shown, beside: beside === shown ? undefined : beside, tabs, show, open, add }
+  return { shown, beside: besideStillThere(draft, beside, shown), tabs, show, open, add }
 }

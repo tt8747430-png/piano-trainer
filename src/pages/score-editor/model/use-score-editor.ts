@@ -76,7 +76,7 @@ export function useScoreEditor(
   const [staves] = useEditorStaves()
   const { layout: asked = 'score' }: Partial<EditSearch> = useSearch({ strict: false })
   const draftNow = useStore(store, (state) => state.draft)
-  const tab = layoutStillThere(draftNow.layouts, asked)
+  const tab = layoutStillThere(draftNow, asked)
   useLayoutEffect(() => store.dispatch({ type: 'openLayout', layoutRef: tab }), [store, tab])
   const outside = useSameWhileEqual(stavesOutside(draftNow, tab) ?? NO_STAVES)
   const hidden = useMemo(() => [...hiddenStaves(staves), ...outside], [staves, outside])

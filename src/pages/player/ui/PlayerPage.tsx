@@ -4,7 +4,9 @@ import { Link, useParams, useRouter, useSearch } from '@tanstack/react-router'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  besideStillThere,
   entryTitles,
+  layoutStillThere,
   isDegreePiece,
   isLeadSheet,
   writtenIn,
@@ -181,17 +183,19 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
   const history = useSongHistory(piece.id, title)
   const { views } = useRouter().options.context
   const tabs = useLayoutTabs(views, piece.id)
-  const main: LayoutRef = search.layout ?? 'score'
+  const laidOut = chart ?? NO_STAVES
+  const main = layoutStillThere(laidOut, search.layout ?? 'score')
+  const beside = besideStillThere(laidOut, search.beside, main)
   const showLayout = (layout: LayoutRef) =>
     setSearch({
       layout: layout === 'score' ? undefined : layout,
       ...(search.beside === layout ? { beside: undefined } : {}),
     })
-  const onBeside = (beside: LayoutRef | undefined) => setSearch({ beside })
+  const onBeside = (next: LayoutRef | undefined) => setSearch({ beside: next })
   const onStaves = (next: PlayerStaves) => setSearch({ staves: stavesParam(next) })
   const [changedShown, setChangedShown] = useState(false)
   const home = pieceKey(piece)
-  const myPart = useMyPart(chart ?? NO_STAVES, search.part, (part) => setSearch({ part }))
+  const myPart = useMyPart(laidOut, search.part, (part) => setSearch({ part }))
   return (
     <PieceInversions pieceId={piece.id}>
       <PlayerLayout
@@ -220,7 +224,7 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
                       showLayout(shown)
                     },
                   },
-                  beside: search.beside === main ? undefined : search.beside,
+                  beside,
                   onBeside,
                 },
               }
@@ -333,7 +337,7 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
                         tabs.save(withTab(tabs.saved, main, next))
                         showLayout(next)
                       }}
-                      beside={search.beside}
+                      beside={beside}
                       onBeside={onBeside}
                     />
                   ) : undefined

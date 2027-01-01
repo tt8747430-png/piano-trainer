@@ -1,7 +1,7 @@
 import { useOpenShortcuts } from '@/features/shortcuts-help'
 import { Rail, RailPanel, usePanelWindow, type SearchedItem, Group, ViewIcon } from '@piano/ui'
 import { useMemo } from 'react'
-import { useNavigate, useSearch } from '@tanstack/react-router'
+import { useNavigate } from '@tanstack/react-router'
 import {
   Clipboard,
   Copy,
@@ -25,6 +25,7 @@ import {
   PlayersPanel,
   useEditorStaves,
   useFoundNotations,
+  useScoreLayouts,
   useSectionKeys,
 } from '@/widgets/score-panels'
 import { NotationPanel } from './NotationPanel'
@@ -224,7 +225,7 @@ export function EditorView() {
   const laptop = useMediaQuery(LAPTOP)
   const voices = useMemo(() => voicesByStaff(performance.notes), [performance.notes])
   const draft = useEditorState((state) => state.draft)
-  const { beside, layout = 'score' }: Partial<EditSearch> = useSearch({ strict: false })
+  const { shown: layout, beside } = useScoreLayouts()
   const setSearch = useSetSearch<EditSearch>()
   return (
     <EditingViewContext value>

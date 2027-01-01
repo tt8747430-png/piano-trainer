@@ -1,5 +1,5 @@
-import type { LayoutRef } from './song-layouts'
-import type { SongLayouts } from './types'
+import { castStaves, playersOf } from './players'
+import { partRef, staffOfRef, type LaidOut, type LayoutRef } from './song-layouts'
 
 export function openTabs(
   saved: readonly string[],
@@ -11,10 +11,25 @@ export function openTabs(
   return open.includes(shown) ? open : [...open, shown]
 }
 
-export const layoutStillThere = (layouts: SongLayouts | undefined, ref: LayoutRef): LayoutRef =>
-  ref.startsWith('custom:') && !layouts?.custom?.some(({ id }) => ref === `custom:${id}`)
-    ? 'score'
-    : ref
+function isThere(music: LaidOut, ref: LayoutRef): boolean {
+  if (ref === 'score' || ref === 'closed' || ref === 'open') return true
+  const only = staffOfRef(ref)
+  if (only) return castStaves(music).includes(only.staff)
+  return (
+    playersOf(music).some(({ id }) => ref === partRef(id)) ||
+    (music.layouts?.custom ?? []).some(({ id }) => ref === `custom:${id}`)
+  )
+}
+
+export const layoutStillThere = (music: LaidOut, ref: LayoutRef): LayoutRef =>
+  isThere(music, ref) ? ref : 'score'
+
+export const besideStillThere = (
+  music: LaidOut,
+  beside: LayoutRef | undefined,
+  shown: LayoutRef,
+): LayoutRef | undefined =>
+  beside !== undefined && beside !== shown && isThere(music, beside) ? beside : undefined
 
 export const withTab = (
   saved: readonly string[],

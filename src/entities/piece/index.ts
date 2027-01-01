@@ -198,6 +198,7 @@ export {
   type ResolvedLayout,
 } from './model/song-layouts'
 export {
+  besideStillThere,
   layoutStillThere,
   movedTab,
   openTabs,
