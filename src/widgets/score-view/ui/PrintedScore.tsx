@@ -103,10 +103,12 @@ export function PrintedScore({
   movements?: PrintedMovements | undefined
   onReady: () => void
 }) {
-  const page = pageFormat(open.layout)
+  const { width, height, margins } = pageFormat(open.layout)
+  const size = `size: ${width}px ${height}px`
+  const margin = `margin: ${margins.top}px ${margins.right}px ${margins.bottom}px ${margins.left}px`
   return (
     <div data-slot="printed-score" className="flex flex-col">
-      <style>{`@page score { size: ${page.width}px ${page.height}px }`}</style>
+      <style>{`@page score { ${size} } @page score-chords { ${size}; ${margin} }`}</style>
       {movements && movements.list.length > 1 ? (
         <MovementsInOrder
           movements={movements}

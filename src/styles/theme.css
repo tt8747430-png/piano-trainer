@@ -1330,6 +1330,9 @@
   [data-slot='printed-score'] {
     page: score;
   }
+  [data-slot='printed-score'] + [data-slot='printed-diagrams'] {
+    page: score-chords;
+  }
   [data-slot='printed-score'] [data-slot='sheet-page'] {
     max-height: var(--page-height);
     overflow: hidden;
