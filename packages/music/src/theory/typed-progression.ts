@@ -1,6 +1,14 @@
+import type { Chord } from './chord'
 import { chordsOfLine, rootsInCapitals } from './chord-symbol'
-import { hasMinorThird, numeralsParam, parseNumerals, type Numeral } from './numerals'
-import { keyParam, type Key, type KeyParam } from './key'
+import {
+  hasMinorThird,
+  numeralChord,
+  numeralOf,
+  numeralsParam,
+  parseNumerals,
+  type Numeral,
+} from './numerals'
+import { keyParam, type ChurchMode, type Key, type KeyParam } from './key'
 import { keysOfChords, readInKey } from './key-of-chords'
 
 interface TypedProgression {
@@ -14,7 +22,25 @@ export function readProgression(text: string, key: Key): TypedProgression | null
   const numerals = parseNumerals(text)
   if (numerals) return { numerals, key }
   const chords = chordsOfLine(rootsInCapitals(text))
-  if (!chords) return null
+  return chords && readChords(chords, key)
+}
+
+export function progressionWithChord(
+  progression: string,
+  key: Key,
+  chord: Chord,
+  mode?: ChurchMode,
+): TypedProgression | null {
+  const numerals = parseNumerals(progression) ?? []
+  if (mode) {
+    const numeral = numeralOf(chord, key)
+    return numeral && { numerals: [...numerals, numeral], key }
+  }
+  const chords = numerals.map((numeral) => numeralChord(numeral, key, 'triads'))
+  return readChords([...chords, chord], key)
+}
+
+function readChords(chords: readonly Chord[], key: Key): TypedProgression | null {
   const found = keysOfChords(chords)
   const [best] = found
   const shown = found.find((reading) => keyParam(reading.key) === keyParam(key))

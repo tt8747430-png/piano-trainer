@@ -12,7 +12,7 @@ import { PracticeLibrary, useArrangeMode, NewInLibrary } from '@/widgets/collect
 import { SaveProgressionSheet } from '@/widgets/progression'
 import { useProgressionLibrary } from '../model/use-progression-library'
 
-const NEW_LINE = { name: '', line: 'I-V-vi-IV', key: keyParam(C_MAJOR) }
+const NEW_LINE = { name: '', line: 'I-V-vi-IV', example: true, key: keyParam(C_MAJOR) } as const
 
 export function ProgressionsPage() {
   const { t } = useTranslation(['practice', 'music'])

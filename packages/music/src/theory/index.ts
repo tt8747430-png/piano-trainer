@@ -700,7 +700,13 @@ export {
   type KeyboardSound,
   type PitchedInstrument,
 } from './sounds'
-export { unreadInProgression, readProgression, typedSearch, tonicMinor } from './typed-progression'
+export {
+  progressionWithChord,
+  unreadInProgression,
+  readProgression,
+  typedSearch,
+  tonicMinor,
+} from './typed-progression'
 
 export {
   aroundTempo,

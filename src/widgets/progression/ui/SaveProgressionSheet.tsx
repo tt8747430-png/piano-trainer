@@ -3,12 +3,22 @@ import { useLocale } from '@piano/ui/lib'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PROGRESSION_NAME_MAX, useProgressionsRepository } from '@/entities/progression-library'
-import { keyFromParam, keyParam, type ChurchMode, type KeyParam } from '@piano/music'
+import { isMidiConnected, useMidiChord, useMidiConnection } from '@/features/playback'
+import {
+  chordPlayed,
+  keyFromParam,
+  keyParam,
+  numeralsParam,
+  progressionWithChord,
+  type ChurchMode,
+  type KeyParam,
+} from '@piano/music'
 import { Dialog, Field } from '@piano/ui'
 
 export interface KeepStart {
   readonly name: string
   readonly line: string
+  readonly example?: true
   readonly key: KeyParam
   readonly mode?: ChurchMode
 }
@@ -31,7 +41,18 @@ export function SaveProgressionSheet({
   const progressions = useProgressionsRepository()
   const [name, setName] = useState(start.name)
   const [line, setLine] = useState({ p: start.line, key: start.key })
-  const [unread, setUnread] = useState(false)
+  const [unread, setUnread] = useState<'empty' | 'wrong'>()
+  const [example, setExample] = useState(start.example === true)
+  const connected = isMidiConnected(useMidiConnection().connection)
+  useMidiChord((keys) => {
+    const key = keyFromParam(line.key)
+    const chord = open && unread !== 'wrong' ? chordPlayed(keys, key) : undefined
+    const read = chord && progressionWithChord(example ? '' : line.p, key, chord, start.mode)
+    if (!read) return
+    setLine({ p: numeralsParam(read.numerals), key: keyParam(read.key) })
+    setExample(false)
+    setUnread(undefined)
+  })
   const change = {
     line: line.p,
     minor: keyFromParam(line.key).minor,
@@ -74,9 +95,18 @@ export function SaveProgressionSheet({
         progression={line.p}
         musicKey={keyFromParam(line.key)}
         inMode={start.mode !== undefined}
-        onChange={(p, key) => setLine({ p, key: keyParam(key) })}
-        onUnread={setUnread}
+        onChange={(p, key) => {
+          setLine({ p, key: keyParam(key) })
+          setExample(false)
+        }}
+        onUnread={(next) => {
+          setUnread(next)
+          if (next === 'empty') setLine({ p: '', key: line.key })
+        }}
       />
+      {connected ? (
+        <p className="text-sm text-muted-foreground">{t('progressions.personal.playIt')}</p>
+      ) : null}
     </Dialog>
   )
 }

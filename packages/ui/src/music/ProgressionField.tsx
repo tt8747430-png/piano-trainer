@@ -27,7 +27,7 @@ export function ProgressionField({
   musicKey: Key
   inMode: boolean
   onChange: (progression: string, key: Key) => void
-  onUnread?: (unread: boolean) => void
+  onUnread?: (unread: 'empty' | 'wrong' | undefined) => void
 }) {
   const { t } = useTranslation('music')
   const keyName = useKeyName()
@@ -60,10 +60,10 @@ export function ProgressionField({
           const read = readProgression(next, from)
           const param = read ? numeralsParam(read.numerals) : progression
           const key = read?.key ?? musicKey
-          onUnread?.(read === null)
           setTyped({ text: next, for: `${param} ${keyParam(key)}`, from })
           if (read && (param !== progression || keyParam(key) !== keyParam(musicKey)))
             onChange(param, key)
+          onUnread?.(read ? undefined : next.trim() === '' ? 'empty' : 'wrong')
         }}
       />
       {otherKey ? (
