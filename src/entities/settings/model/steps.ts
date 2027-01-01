@@ -421,4 +421,5 @@ export const SETTINGS_STEPS = {
   87: pianoViewInOnePlace,
   88: barsGroupFoldsRenamed,
   89: chosenKeysAdded,
+  90: unchangedSave,
 } as const

@@ -1,8 +1,9 @@
 import { createRef } from 'react'
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import '@/styles/index.css'
 import { SLOT_HOOK } from '../lib/dom-hooks'
+import { elementIn } from '../lib/elements'
 import { PHONE_PAGE_INSET, ScorePaper } from './ScorePaper'
 
 const LANDSCAPE = {
@@ -78,4 +79,38 @@ it.each(['4px', '8px'])('leaves the music the width it is laid out for at %s', a
   )
   const music = document.querySelector('[data-testid=music]')
   expect(music?.clientWidth).toBe(DESK - PHONE_PAGE_INSET)
+})
+
+it.each([
+  ['apart', 60, 90, 150],
+  ['together', 90, 60, 70],
+  ['hardly', 60, 63, undefined],
+])('sizes the notes when two fingers move %s', async (_, from, to, size) => {
+  const onSize = vi.fn()
+  await render(
+    <ScorePaper
+      form="phone"
+      view={createRef()}
+      pinched={{ size: 100, sizes: [70, 100, 150], onSize }}
+    >
+      <div data-testid="music" />
+    </ScorePaper>,
+  )
+  const music = elementIn(document, '[data-testid=music]', HTMLElement)
+  if (!music) throw new Error('the music is on the page')
+  const touch = (type: string, apart: number) =>
+    music.dispatchEvent(
+      new TouchEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        touches: [0, apart].map(
+          (clientX, identifier) => new Touch({ identifier, target: music, clientX, clientY: 20 }),
+        ),
+      }),
+    )
+  touch('touchstart', from)
+  touch('touchmove', to)
+  expect(onSize).not.toHaveBeenCalled()
+  music.dispatchEvent(new TouchEvent('touchend', { bubbles: true }))
+  expect(onSize.mock.calls).toEqual(size === undefined ? [] : [[size]])
 })

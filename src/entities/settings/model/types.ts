@@ -203,9 +203,13 @@ export const TEXT_PERCENT: Readonly<Record<TextSize, number>> = {
   large: 125,
 }
 
+export const NOTE_SIZES = [70, 80, 90, 100, 115, 130, 150] as const
+export type NoteSize = (typeof NOTE_SIZES)[number]
+
 export interface ScoreViewSettings {
   readonly layout: SheetView
   readonly phoneLayout: PhoneSheetView
+  readonly noteSize: NoteSize
   readonly pageFollow: PageFollow
   readonly nextLine: boolean
   readonly music: MusicView
@@ -232,6 +236,7 @@ export interface ScoreViewSettings {
 export const DEFAULT_SCORE_VIEW: ScoreViewSettings = {
   layout: 'page',
   phoneLayout: 'reflow',
+  noteSize: 100,
   pageFollow: 'turn',
   nextLine: true,
   music: 'sheet',

@@ -260,6 +260,7 @@
       "reflow": "Lines",
       "panorama": "Panorama"
     },
+    "noteSize": "Note size",
     "loading": "Loading the score",
     "barOf": "Bar {{at}} of {{of}}",
     "error": "The score can’t be shown.",

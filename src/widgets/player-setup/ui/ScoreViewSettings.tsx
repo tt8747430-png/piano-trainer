@@ -1,4 +1,5 @@
 import {
+  AArrowUp,
   AlignJustify,
   BookOpen,
   ChevronsDown,
@@ -16,9 +17,16 @@ import {
   type MusicView,
 } from '@/entities/settings'
 import { setScoreView } from '@/features/preferences'
-import { Choice, Group, Row } from '@piano/ui'
-import { PAGE_FOLLOWS, type PageFollow, type SheetView } from '@piano/ui/lib'
+import { Choice, Group, Row, Stepper } from '@piano/ui'
+import {
+  formatPercent,
+  PAGE_FOLLOWS,
+  useLocale,
+  type PageFollow,
+  type SheetView,
+} from '@piano/ui/lib'
 import { useSheetLayout, type ScoreRoom } from '../model/use-sheet-layout'
+import { useNoteSize } from '../model/use-note-size'
 import { DiagramsFields } from './DiagramsFields'
 import { GridFields } from './GridFields'
 import { LyricsFields } from './LyricsFields'
@@ -40,7 +48,10 @@ const FOLLOW_ICONS: Readonly<Record<PageFollow, LucideIcon>> = {
 function LayoutField({ room }: { room: ScoreRoom | undefined }) {
   const { t } = useTranslation('music')
   const { layout, views, onLayout } = useSheetLayout(room)
+  const { size, sizes, onSize } = useNoteSize()
+  const locale = useLocale()
   const label = t('sheet.layout.label')
+  const noteSize = t('sheet.noteSize')
   return (
     <Group title={label} tag="h4" surface="bare">
       <Choice
@@ -56,6 +67,24 @@ function LayoutField({ room }: { room: ScoreRoom | undefined }) {
         })}
         onChange={onLayout}
       />
+      {layout === 'reflow' ? (
+        <Group>
+          <Row
+            as="static"
+            icon={AArrowUp}
+            title={noteSize}
+            control={
+              <Stepper
+                label={noteSize}
+                value={size}
+                values={sizes}
+                format={(percent) => formatPercent(locale, percent)}
+                onChange={onSize}
+              />
+            }
+          />
+        </Group>
+      ) : null}
     </Group>
   )
 }

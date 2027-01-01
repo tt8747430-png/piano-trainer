@@ -37,6 +37,7 @@ export {
   SYSTEM_GAP,
   type PrintedPage,
 } from './ScorePaper'
+export type { PinchedSize } from './use-pinch-size'
 export { HiddenTitle } from './HiddenTitle'
 export { ScoreText } from './ScoreText'
 export { useTextScale } from './page-text'

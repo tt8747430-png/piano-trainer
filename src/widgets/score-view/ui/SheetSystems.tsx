@@ -1,4 +1,10 @@
-import { PHONE_PAGE_INSET, PHONE_PAGE_MOST, ScorePaper, ScoreText } from '@piano/ui/music'
+import {
+  PHONE_PAGE_INSET,
+  PHONE_PAGE_MOST,
+  ScorePaper,
+  ScoreText,
+  type PinchedSize,
+} from '@piano/ui/music'
 import { useRef, useMemo, type ReactNode } from 'react'
 import type { Performance } from '@piano/music/arrangement'
 import {
@@ -68,12 +74,14 @@ export function SheetSystems({
   view,
   at,
   systems: shown,
+  noteSize,
   after,
 }: {
   sheet: SheetMusic
   view: Exclude<SheetLayout, 'panorama'>
   at: PlayheadAt | undefined
   systems: number | undefined
+  noteSize: PinchedSize | undefined
   after: ReactNode
 }) {
   const {
@@ -107,7 +115,11 @@ export function SheetSystems({
         most: across,
       })
     : across
-  const scale = pages ? PRINT_SCALE * staffScale(layout) : fitted
+  const scale = pages
+    ? PRINT_SCALE * staffScale(layout)
+    : reflowed && noteSize
+      ? (fitted * noteSize.size) / 100
+      : fitted
   const inner = reflowed ? seen : pages ? pageRoom(pageFormat(layout)).width : width
   const room = inner > 0 ? inner / scale - systemLead(score) : Infinity
   const most = reflowed && !onSide ? PHONE_PAGE_MOST : undefined
@@ -162,7 +174,13 @@ export function SheetSystems({
 
   if (reflowed)
     return (
-      <ScorePaper form="phone" view={box} className="-mx-gutter" foot={credits?.copyright}>
+      <ScorePaper
+        form="phone"
+        view={box}
+        className="-mx-gutter"
+        foot={credits?.copyright}
+        pinched={noteSize}
+      >
         <ScoreHead title={title} credits={credits} place="phone" />
         {systems.map(drawSystem)}
         {closing}

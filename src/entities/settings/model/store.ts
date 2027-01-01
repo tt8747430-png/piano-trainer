@@ -33,6 +33,7 @@ import {
   SOFTEST_MAX,
   DEFAULT_MIDI,
   DEFAULT_SCORE_VIEW,
+  NOTE_SIZES,
   DEFAULT_PRACTICE,
   EDITOR_START_MODES,
   EDITOR_LETTERS,
@@ -430,6 +431,7 @@ function chordsSettings(value: unknown): ChordsSettings {
 
 const isSheetView = isOneOf(SHEET_VIEWS)
 const isPhoneSheetView = isOneOf(PHONE_SHEET_VIEWS)
+const isNoteSize = isOneOf(NOTE_SIZES)
 
 function scoreViewSettings(value: unknown): ScoreViewSettings {
   const saved = savedObject<ScoreViewSettings>(value)
@@ -457,6 +459,7 @@ function scoreViewSettings(value: unknown): ScoreViewSettings {
     phoneLayout: isPhoneSheetView(saved.phoneLayout)
       ? saved.phoneLayout
       : DEFAULT_SCORE_VIEW.phoneLayout,
+    noteSize: isNoteSize(saved.noteSize) ? saved.noteSize : DEFAULT_SCORE_VIEW.noteSize,
     pageFollow: isPageFollow(saved.pageFollow) ? saved.pageFollow : DEFAULT_SCORE_VIEW.pageFollow,
     nextLine: switched('nextLine'),
     music: isMusicView(saved.music) ? saved.music : DEFAULT_SCORE_VIEW.music,

@@ -1,4 +1,11 @@
-import { Fragment, type CSSProperties, type ReactNode, type Ref, type RefObject } from 'react'
+import {
+  Fragment,
+  useRef,
+  type CSSProperties,
+  type ReactNode,
+  type Ref,
+  type RefObject,
+} from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { cn } from '../lib/cn'
@@ -8,6 +15,7 @@ import { SheetStatus } from './score/SheetStatus'
 import { FrameGrip } from './FrameGrip'
 import { PageCanvas } from './PageCanvas'
 import { PageTurn } from './PageTurn'
+import { usePinchSize, type PinchedSize } from './use-pinch-size'
 import { SystemDividers, type Dividers } from './SystemDividers'
 import { PAGE_STRETCH, PANORAMA_MARGIN, PX_PER_MM, type PageFormat } from '../lib/sheet-views'
 import {
@@ -175,6 +183,7 @@ type Paper =
   | ({
       readonly form: 'phone'
       readonly foot?: string | undefined
+      readonly pinched?: PinchedSize | undefined
       readonly className?: string
     } & Scrolled)
   | ({ readonly form: 'lines'; readonly loading?: boolean } & Scrolled)
@@ -236,20 +245,23 @@ function Panorama({ title, covered, leastZoom, children }: Of<'panorama'>) {
   )
 }
 
-function PhonePaper({ view, foot, className, children }: Of<'phone'>) {
+function PhonePaper({ view, foot, pinched, className, children }: Of<'phone'>) {
   const { t } = useTranslation('music')
+  const desk = useRef<HTMLDivElement>(null)
+  usePinchSize(view, desk, pinched)
   return (
     <section
       ref={view}
       aria-label={t('sheet.label')}
       {...SLOT_HOOK.on('score-scroller')}
       className={cn(
-        'h-full overflow-y-auto overscroll-contain focus-visible:-outline-offset-3',
+        'h-full overflow-x-clip overflow-y-auto overscroll-contain focus-visible:-outline-offset-3',
         className,
       )}
     >
       <PageTurn view={view}>
         <div
+          ref={desk}
           data-slot="phone-desk"
           className="min-h-full bg-muted pt-1 pb-4"
           style={{ paddingInline: DESK_PX }}

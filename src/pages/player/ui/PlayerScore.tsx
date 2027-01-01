@@ -3,7 +3,7 @@ import { ownChoice, useStaffNames, type LayoutRef } from '@/entities/piece'
 import { selectScoreView, useSettings } from '@/entities/settings'
 import type { BarRange } from '@/features/playback'
 import type { PracticePlayer } from '@/widgets/player'
-import { useSheetLayout } from '@/widgets/player-setup'
+import { useNoteSize, useSheetLayout } from '@/widgets/player-setup'
 import {
   PlayableScore,
   ScoreLayouts,
@@ -28,9 +28,10 @@ export interface MarkedScore {
 function useSheetView({ hidden, fingers, names, positions }: PracticePlayer) {
   const scoreView = useSettings(selectScoreView)
   const { layout } = useSheetLayout()
+  const noteSize = useNoteSize()
   return useMemo(
-    () => ({ ...scoreView, layout, hidden, fingers, names, positions }),
-    [scoreView, layout, hidden, fingers, names, positions],
+    () => ({ ...scoreView, layout, noteSize, hidden, fingers, names, positions }),
+    [scoreView, layout, noteSize, hidden, fingers, names, positions],
   )
 }
 

@@ -14,6 +14,7 @@ export {
   PROGRESSION_VOICINGS,
   TEXT_PERCENT,
   TEXT_SIZES,
+  NOTE_SIZES,
   type TextSize,
   type MusicView,
   type ScoreViewSettings,

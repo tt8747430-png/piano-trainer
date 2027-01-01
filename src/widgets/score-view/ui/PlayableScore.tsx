@@ -1,4 +1,4 @@
-import type { VerdictMark } from '@piano/ui/music'
+import type { PinchedSize, VerdictMark } from '@piano/ui/music'
 import { useMemo, useRef, type ReactNode } from 'react'
 import type { BarRange } from '@/features/playback'
 import { useLatestCallback, type SheetLayout } from '@piano/ui/lib'
@@ -26,6 +26,7 @@ function keepsLoop(loop: BarRange, bar: number | undefined): boolean {
 
 export interface SheetViewChoice {
   readonly layout: SheetLayout
+  readonly noteSize?: PinchedSize | undefined
   readonly chordSymbols: boolean
   readonly lyrics: boolean
   readonly hidden: readonly StaffId[]
@@ -191,6 +192,7 @@ export function PlayableScore({
             view={view.layout}
             at={at && played}
             systems={systems}
+            noteSize={view.noteSize}
             after={after}
           />
         )}
