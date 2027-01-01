@@ -1,6 +1,7 @@
 import { useLocation } from '@tanstack/react-router'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
+  playedKey,
   useProgress,
   useProgressStoreApi,
   type PlayedRun,
@@ -11,7 +12,7 @@ import type { PracticePlayer, PracticeView } from '@/widgets/player'
 import type { StaffStep } from '@piano/music'
 import type { Performance } from '@piano/music/arrangement'
 import { rhythmResult } from './rhythm-result'
-import { atAnyTempoOrPiece, playedKey, playedSteps, unplayedBars } from './run-music'
+import { playedSteps, unplayedBars } from './run-music'
 
 interface ShownRun {
   readonly run: PlayedRun
@@ -61,7 +62,7 @@ export function usePlayedRun({
   }, [tapped, waited, title, tempo, performance, chords, hands, mine])
   const store = useProgressStoreApi()
   const location = useLocation()
-  const key = playedKey(location.pathname, atAnyTempoOrPiece(location.searchStr))
+  const key = playedKey(location.pathname, location.searchStr)
   const [ended, setEnded] = useState<{
     readonly pass: number
     readonly before: TrainerRecord | undefined

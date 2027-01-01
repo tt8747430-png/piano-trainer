@@ -1,5 +1,5 @@
 import type { StaffStep } from '@piano/music'
-import type { RunKey as HistoryKey, RunStep } from '@/entities/progress'
+import type { RunStep } from '@/entities/progress'
 import type { Performance } from '@piano/music/arrangement'
 import {
   letterIndex,
@@ -64,33 +64,6 @@ export function runPlace(chord: number, chords: number, keys: number): RunPlace 
   const perKey = Math.round(chords / Math.max(1, keys))
   if (keys <= 1 || perKey <= 1) return { unit: 'chord', at: chord + 1, of: chords }
   return { unit: 'key', at: Math.min(keys, Math.floor(chord / perKey) + 1), of: keys }
-}
-
-function hashOf(text: string): string {
-  let hash = 0x811c9dc5
-  for (const char of text) {
-    hash ^= char.codePointAt(0) ?? 0
-    hash = Math.imul(hash, 0x01000193) >>> 0
-  }
-  return hash.toString(36)
-}
-
-export function atAnyTempoOrPiece(search: string): string {
-  const kept = search
-    .replace(/^\?/, '')
-    .split('&')
-    .filter((param) => param !== '' && !/^(tempo|piece)=/.test(param))
-  return kept.length > 0 ? `?${kept.join('&')}` : ''
-}
-
-export function playedKey(pathname: string, search: string): HistoryKey {
-  const run = pathname
-    .split('/')
-    .filter((part) => part !== '' && part !== 'play')
-    .join('-')
-    .toLowerCase()
-    .replaceAll(/[^a-z0-9-]+/g, '-')
-  return `play:${run || 'run'}:${hashOf(search)}`
 }
 
 export function unplayedBars(

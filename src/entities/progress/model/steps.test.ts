@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
 import { createProgressStore, PROGRESS_STORAGE_KEY, PROGRESS_VERSION } from './store'
+import { playedKey } from './run-key'
 import {
   fastestCleanFromHistory,
   personalIdsPerKind,
+  runsKeptByMusic,
   songBarsAsReached,
   songLastPlayedUnknown,
   songsWithoutPickup,
@@ -283,5 +285,36 @@ describe('the progress store’s steps', () => {
 
   it('leaves a progress save it cannot read as it is', () => {
     expect(personalIdsPerKind('broken')).toBe('broken')
+  })
+})
+
+it('joins the results of one run that an open panel had kept apart', () => {
+  const record = { runs: 2, last: 90, best: 90, bestStreak: 0, fastestClean: 0 }
+  const run = { kind: 'played', accuracy: 90 }
+  const key = playedKey('/play/saints', 'mode=wait')
+  const carried = runsKeptByMusic({
+    history: [
+      { ...run, key: 'play:saints:new', href: '/play/saints?mode=wait&panel=view' },
+      { ...run, key: 'play:saints:old', href: '/play/saints?mode=wait' },
+      { kind: 'quiz', key: 'intervals:1' },
+    ],
+    trainers: {
+      'play:saints:old': { ...record, runs: 3, last: 70, best: 95, fastestClean: 60 },
+      'play:saints:new': record,
+      'intervals:1': record,
+      'play:forgotten:1': record,
+    },
+  })
+  expect(carried).toEqual({
+    history: [
+      { ...run, key, href: '/play/saints?mode=wait&panel=view' },
+      { ...run, key, href: '/play/saints?mode=wait' },
+      { kind: 'quiz', key: 'intervals:1' },
+    ],
+    trainers: {
+      [key]: { ...record, runs: 5, best: 95, fastestClean: 60 },
+      'intervals:1': record,
+      'play:forgotten:1': record,
+    },
   })
 })

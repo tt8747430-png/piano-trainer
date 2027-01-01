@@ -1,3 +1,4 @@
+import { playedKey } from './run-key'
 import { renameSong } from '@/entities/piece/@x/progress'
 import { renameHref, renameStepId } from '@/entities/views/@x/progress'
 import { isRecord, unchangedSave } from '@/shared/lib'
@@ -127,6 +128,48 @@ export function fastestCleanFromHistory(saved: unknown): unknown {
   }
 }
 
+const keyOfAddress = (href: string): string => {
+  const [address = ''] = href.split('#')
+  const [pathname = '', search = ''] = address.split('?')
+  return playedKey(pathname, search)
+}
+
+const MOST_KEPT = ['best', 'bestStreak', 'fastestClean'] as const
+
+function recordsJoined(latest: unknown, older: unknown): unknown {
+  if (!isRecord(latest) || !isRecord(older)) return latest
+  const numberIn = (record: Record<string, unknown>, field: string) =>
+    typeof record[field] === 'number' ? record[field] : 0
+  return {
+    ...latest,
+    runs: numberIn(latest, 'runs') + numberIn(older, 'runs'),
+    ...Object.fromEntries(
+      MOST_KEPT.map((field) => [field, Math.max(numberIn(latest, field), numberIn(older, field))]),
+    ),
+  }
+}
+
+export function runsKeptByMusic(saved: unknown): unknown {
+  if (!isRecord(saved) || !isRecord(saved.trainers) || !Array.isArray(saved.history)) return saved
+  const moved = new Map<string, string>()
+  const history = saved.history.map((run: unknown) => {
+    if (!isRecord(run) || run.kind !== 'played') return run
+    if (typeof run.key !== 'string' || typeof run.href !== 'string') return run
+    const key = keyOfAddress(run.href)
+    if (!moved.has(run.key)) moved.set(run.key, key)
+    return { ...run, key }
+  })
+  const trainers: Record<string, unknown> = {}
+  const latestFirst = [...new Set([...moved.keys(), ...Object.keys(saved.trainers)])]
+  for (const was of latestFirst) {
+    const record = saved.trainers[was]
+    if (record === undefined) continue
+    const key = moved.get(was) ?? was
+    trainers[key] = key in trainers ? recordsJoined(trainers[key], record) : record
+  }
+  return { ...saved, history, trainers }
+}
+
 export const PROGRESS_STEPS = {
   1: unchangedSave,
   2: unchangedSave,
@@ -145,4 +188,5 @@ export const PROGRESS_STEPS = {
   15: unchangedSave,
   16: fastestCleanFromHistory,
   17: unchangedSave,
+  18: runsKeptByMusic,
 } as const

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { tappedLine } from '@/shared/lib/exercise/testing'
-import { atAnyTempoOrPiece, runPlace, shownHand, unplayedBars } from './run-music'
+import { runPlace, shownHand, unplayedBars } from './run-music'
 
 describe('the place in a run', () => {
   it('counts chords when every key holds a single chord', () => {
@@ -44,17 +44,5 @@ describe('the bars left out of a run', () => {
     expect(unplayedBars(restsFirst, { hands: 'rh', mine: null }, (bar) => bar === 2)).toEqual([
       0, 1,
     ])
-  })
-})
-
-describe('the address a run is kept under', () => {
-  it.each([
-    ['?hands=rh&tempo=60&mode=wait', '?hands=rh&mode=wait'],
-    ['?tempo=60&hands=rh', '?hands=rh'],
-    ['?tempo=60', ''],
-    ['?hands=rh', '?hands=rh'],
-    ['', ''],
-  ])('leaves the tempo out: %s', (search, kept) => {
-    expect(atAnyTempoOrPiece(search)).toBe(kept)
   })
 })
