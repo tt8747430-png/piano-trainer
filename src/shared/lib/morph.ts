@@ -1,21 +1,25 @@
 import { flushSync } from 'react-dom'
-import { dataHook } from '@piano/ui/lib'
-import { motionReduced } from '@piano/ui/lib'
+import { dataHook, motionReduced } from '@piano/ui/lib'
 
 const MORPH_HOOK = dataHook('morph')
 const MORPHING_HOOK = dataHook('morphing')
 
-export function morph(change: () => void, way?: string): void {
+let latest: ViewTransition | null = null
+
+export function morph(change: () => void, way: string): void {
   if (!('startViewTransition' in document) || motionReduced()) {
     change()
     return
   }
   const root = document.documentElement
-  if (way) root.setAttribute(MORPH_HOOK.attribute, way)
+  root.setAttribute(MORPH_HOOK.attribute, way)
   root.setAttribute(MORPHING_HOOK.attribute, '')
   const transition = document.startViewTransition(() => flushSync(change))
+  latest = transition
+  transition.ready.catch(() => undefined)
   void transition.finished.finally(() => {
+    if (latest !== transition) return
     root.removeAttribute(MORPHING_HOOK.attribute)
-    if (way && root.matches(MORPH_HOOK.is(way))) root.removeAttribute(MORPH_HOOK.attribute)
+    root.removeAttribute(MORPH_HOOK.attribute)
   })
 }

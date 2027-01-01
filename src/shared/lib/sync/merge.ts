@@ -1,5 +1,5 @@
 import { sameValue } from '../same-value'
-import { isRecord, listOf } from '../saved'
+import { isRecord, listOf, recordOf } from '../saved'
 
 export interface SyncDocument {
   readonly id: string
@@ -42,9 +42,6 @@ export function mergeDocuments(
   }
   return { id: mine.id, data, updatedAt, deleted: mine.deleted }
 }
-
-const recordOf = (value: unknown): Readonly<Record<string, unknown>> =>
-  isRecord(value) ? value : {}
 
 const takesNewer: MergeRule = (newer) => newer
 

@@ -1107,10 +1107,6 @@
   object-fit: none;
   object-position: right top;
 }
-:root[data-morph$='-top']::view-transition-old(keys),
-:root[data-morph$='-top']::view-transition-new(keys) {
-  object-position: right top;
-}
 :root[data-morph^='keys-unfold']::view-transition-old(keys) {
   animation: keys-leave var(--duration-press) var(--ease-out) both;
 }

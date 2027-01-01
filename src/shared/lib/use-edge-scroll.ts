@@ -86,12 +86,12 @@ export function useEdgeScroll(host: RefObject<HTMLElement | null>, layout: strin
       held = null
     }
     element.addEventListener('pointermove', move)
-    element.addEventListener('pointerup', stop)
-    element.addEventListener('pointercancel', stop)
+    window.addEventListener('pointerup', stop)
+    window.addEventListener('pointercancel', stop)
     return () => {
       element.removeEventListener('pointermove', move)
-      element.removeEventListener('pointerup', stop)
-      element.removeEventListener('pointercancel', stop)
+      window.removeEventListener('pointerup', stop)
+      window.removeEventListener('pointercancel', stop)
       cancelAnimationFrame(frame)
     }
   }, [host, layout])
