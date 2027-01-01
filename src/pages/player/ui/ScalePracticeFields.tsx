@@ -75,12 +75,12 @@ export function ScalePracticeFields({
         field
         info={t('player:scalePractice.rest.info')}
         label={t('player:scalePractice.rest.label')}
-        value={player.rest}
+        value={player.restBeats}
         options={RESTS.map((beats) => ({
           value: beats,
           label: beats === 0 ? t('player:scalePractice.rest.none') : String(beats),
         }))}
-        onChange={player.setRest}
+        onChange={player.setRestBeats}
       />
     </>
   )

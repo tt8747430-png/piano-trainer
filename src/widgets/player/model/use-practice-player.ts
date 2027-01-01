@@ -50,7 +50,6 @@ import {
   volumeGain,
   type RecordingAlong,
   type SwingFeel,
-  type RestBetween,
 } from '@/shared/lib/schedule'
 import { COMPUTER_KEYBOARD, useWakeLock } from '@/shared/lib'
 import { reachLoop, type LoopReach } from './loop-reach'
@@ -99,8 +98,8 @@ export interface PracticePlayer {
   setSpeedTraining(on: boolean): void
   setHands(hands: Hands): void
   setSwing(feel: SwingFeel): void
-  readonly rest: RestBetween
-  setRest(beats: number): void
+  readonly restBeats: number
+  setRestBeats(beats: number): void
   readonly between: Between
   setBetween(between: Between): void
   setTempo(tempo: number): void
@@ -287,8 +286,8 @@ export function usePracticePlayer(
       }),
     setHands: (next) => setView({ hands: next }),
     setSwing: (feel) => setView({ swing: feel }),
-    rest: view.rest ?? 0,
-    setRest: (beats) => setView({ rest: beats > 0 ? beats : undefined }),
+    restBeats: typeof view.rest === 'number' ? view.rest : 0,
+    setRestBeats: (beats) => setView({ rest: beats > 0 ? beats : undefined }),
     between: view.rest === undefined ? 'none' : view.restSilent ? 'rest' : 'countIn',
     setBetween: (between) =>
       setView({
