@@ -109,7 +109,6 @@ export function Piano3D({
       textPx: letter.offsetWidth,
     })
     let room = measured()
-    setFailed(false)
     import('./stage').then(
       ({ createStage }) => {
         if (gone) return
@@ -151,6 +150,11 @@ export function Piano3D({
     shownTags.current = tags
     stage.current?.update(input)
   })
+
+  const retry = () => {
+    setFailed(false)
+    setAttempt((n) => n + 1)
+  }
 
   const pointTo = (event: PointerEvent<HTMLElement>) => {
     const { left, top, width, height } = event.currentTarget.getBoundingClientRect()
@@ -242,7 +246,7 @@ export function Piano3D({
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background p-4 text-center">
           <p className="text-sm text-muted-foreground">{t('music:piano3d.failed')}</p>
           <div className="flex flex-wrap justify-center gap-2">
-            <Button tone="outline" onClick={() => setAttempt((n) => n + 1)}>
+            <Button tone="outline" onClick={retry}>
               {t('music:piano3d.retry')}
             </Button>
             <Button onClick={onFlat}>{t('music:piano3d.showFlat')}</Button>

@@ -187,6 +187,7 @@ function release(hand: DrawnHand) {
   hand.rig.root.traverse((node) => {
     if (node instanceof Mesh) node.geometry.dispose()
   })
+  hand.rig.mesh.skeleton.dispose()
   hand.skin.dispose()
 }
 
@@ -232,9 +233,9 @@ export function createStage(
   const scene = new Scene()
   const pmrem = new PMREMGenerator(renderer)
   const room = new RoomEnvironment()
-  const environment = pmrem.fromScene(room, 0.04).texture
+  const environment = pmrem.fromScene(room, 0.04)
   room.dispose()
-  scene.environment = environment
+  scene.environment = environment.texture
   scene.environmentIntensity = 0.45
   scene.add(new HemisphereLight(0xffffff, 0x2a2622, 0.85))
   const sun = new DirectionalLight(0xffffff, 1.7)

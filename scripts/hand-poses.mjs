@@ -15,7 +15,7 @@ const vite = await createServer({
 const load = (path) => vite.ssrLoadModule(path)
 const rig = await load('/packages/ui/src/music/piano-3d/rig.ts')
 const { KEY, KEY_TILT, PLAY_Z, handIn } = await load('/packages/ui/src/music/piano-3d/keys.ts')
-const { FINGERS, restingPlace } = await load('/packages/ui/src/music/piano-3d/fingers.ts')
+const { FINGER_NAMES, restingPlace } = await load('/packages/ui/src/music/piano-3d/fingers.ts')
 const { POSE_TABLE } = await load('/packages/ui/src/music/piano-3d/pose-table.ts')
 await vite.close()
 
@@ -291,7 +291,7 @@ for (const side of ['rh', 'lh']) {
   const gltf = await parse(side === 'rh' ? 'right.glb' : 'left.glb')
   const hand = rig.setUpHand(side, gltf.scene)
   table.hands[side] = {}
-  for (const [i, finger] of FINGERS.entries()) {
+  for (const [i, finger] of FINGER_NAMES.entries()) {
     const skin = fingerSkin(hand, finger)
     const resting = restingPlace(side, i + 1) * KEY.width
     const angles = { white: { up: [], down: [] }, black: { up: [], down: [] } }
