@@ -6,6 +6,7 @@ import {
   mscxToMusicXml,
   readMusicXml,
   unzipScore,
+  type PackedScore,
   type ReadNote,
 } from '@/shared/lib/musicxml'
 import { musicXmlOf } from '../model/music-xml-of'
@@ -59,8 +60,10 @@ const playedNotes = (draft: Draft): string[] =>
     .sort()
 
 async function scoreText(bytes: Uint8Array): Promise<string> {
-  const text = isZip(bytes) ? await unzipScore(bytes) : new TextDecoder().decode(bytes)
-  return isMscx(text) ? mscxToMusicXml(text) : text
+  const { text, style }: PackedScore = isZip(bytes)
+    ? await unzipScore(bytes)
+    : { text: new TextDecoder().decode(bytes) }
+  return isMscx(text) ? mscxToMusicXml(text, style) : text
 }
 
 const same = (a: readonly string[], b: readonly string[]) =>

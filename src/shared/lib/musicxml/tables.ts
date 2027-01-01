@@ -22,6 +22,8 @@ export const TENTHS_PER_HALF_SPACE = 5
 
 export const DAMPER_PERCENT = 100
 
+export const FORTE_VELOCITY = 90
+
 export const NOTE_TYPES: readonly (readonly [name: string, wholes: number])[] = [
   ['maxima', 8],
   ['long', 4],

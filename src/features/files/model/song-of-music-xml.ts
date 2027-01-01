@@ -11,6 +11,7 @@ import {
 import {
   MxlError,
   NotAScoreError,
+  OldMuseScoreError,
   readMusicXml,
   XmlError,
   type NamedPart,
@@ -28,7 +29,7 @@ export interface ReadSong {
 export const MOST_NOTES = 20_000
 
 export type SongFileProblem =
-  'not-read' | 'not-a-score' | 'too-large' | 'broken' | 'different-players'
+  'not-read' | 'not-a-score' | 'old-musescore' | 'too-large' | 'broken' | 'different-players'
 
 interface FailedRead {
   readonly ok: false
@@ -44,6 +45,7 @@ export type RefusedFile = Exclude<SongFileResult, { readonly ok: true }>
 
 export function refusalOf(error: unknown): RefusedFile {
   if (error instanceof NotAScoreError) return { ok: false, problem: 'not-a-score' }
+  if (error instanceof OldMuseScoreError) return { ok: false, problem: 'old-musescore' }
   if (error instanceof XmlError || error instanceof MxlError || error instanceof MidiFileError)
     return { ok: false, problem: 'broken' }
   return { ok: false, problem: 'broken', thrown: error }

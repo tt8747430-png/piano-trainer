@@ -120,6 +120,7 @@ import {
   type BarRun,
   type MusicOpening,
 } from '@piano/music'
+import { transposeChord } from '@piano/music/arrangement'
 import {
   CHARACTER_FLAGS,
   characterStyleWith,
@@ -137,6 +138,7 @@ import {
   writtenBar,
 } from '@piano/music/notation'
 import { harmonyLook, readHarmony } from './harmony'
+import { transpositionIn } from './transposition'
 import { ANY_VOICE, hiddenRests, type Silence } from './hidden-rests'
 import { readJazz } from './jazz-lines'
 import {
@@ -153,6 +155,7 @@ import {
   BREATH_OF,
   DAMPER_PERCENT,
   FERMATA_OF,
+  FORTE_VELOCITY,
   NOTEHEAD_OF,
   BAROQUE_OF,
   ORNAMENT_OF,
@@ -186,6 +189,7 @@ export const LEFT_OUT = [
   'chords',
   'endings',
   'marks',
+  'clefs',
 ] as const
 type LeftOut = (typeof LEFT_OUT)[number]
 
@@ -321,7 +325,6 @@ interface SlurFlag {
 
 const MOST_STAVES_OF_A_PART = 32
 const MOST_QUARTERS_OF_A_BAR = 4000
-const FORTE_VELOCITY = 90
 
 const halfSpaces = (tenths: string | undefined): number | undefined => {
   const value = moveStepped(Number(tenths ?? 0) / TENTHS_PER_HALF_SPACE)
@@ -476,6 +479,24 @@ const JUMP_BY_WORDS = new Map<string, Jump>(
   JUMPS.map((jump) => [normalWords(JUMP_TEXT[jump]), jump]),
 )
 
+const shortJump = (words: string): string =>
+  words.replace(/^(?:da capo|dc)\b/, 'd c').replace(/^(?:dal segno|ds)\b/, 'd s')
+
+type JumpMark = Pick<ReadBar, 'jump' | 'fine' | 'toCoda'>
+
+function jumpMarkOf(words: string, sound: XmlElement | undefined): JumpMark | undefined {
+  const jump = JUMP_BY_WORDS.get(shortJump(words))
+  if (jump) return { jump }
+  const { dacapo, dalsegno, fine, tocoda } = sound?.attrs ?? {}
+  if (words === 'fine' || fine) return { fine: true }
+  if (words === 'to coda' || tocoda) return { toCoda: true }
+  const back = dacapo === 'yes' ? 'dc' : dalsegno ? 'ds' : undefined
+  if (!back) return undefined
+  return {
+    jump: words.includes('fine') ? `${back}-fine` : words.includes('coda') ? `${back}-coda` : back,
+  }
+}
+
 interface Doubling {
   readonly ids: ReadonlyMap<string, number>
   readonly names: readonly string[]
@@ -615,19 +636,21 @@ function equationOf(metronome: XmlElement): TempoEquation | null {
     : null
 }
 
-const PER_MINUTE_RANGE = /^\s*(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*$/
+const APPROX_WORDS: ReadonlySet<string> = new Set(['c', 'ca', 'circa'])
+const PER_MINUTE = /^(\D*?)(\d+(?:\.\d+)?)(?:\s*[-–]\s*(\d+(?:\.\d+)?))?/
 
-function perMinuteOf(metronome: XmlElement): { tempo: number; to?: number } | undefined {
-  const text = textAt(metronome, 'per-minute')?.trim() ?? ''
-  const range = PER_MINUTE_RANGE.exec(text)
-  if (range) {
-    const tempo = Number(range[1])
-    const to = Number(range[2])
-    if (tempo === 0) return undefined
-    return to > tempo ? { tempo, to } : { tempo }
+function perMinuteOf(
+  metronome: XmlElement,
+): { tempo: number; to?: number; approx: boolean } | undefined {
+  const found = PER_MINUTE.exec(textAt(metronome, 'per-minute')?.trim() ?? '')
+  const tempo = Number(found?.[2] ?? 0)
+  if (!found || tempo === 0) return undefined
+  const to = Number(found[3] ?? 0)
+  return {
+    tempo,
+    ...(to > tempo ? { to } : {}),
+    approx: APPROX_WORDS.has(normalWords(found[1] ?? '')),
   }
-  const tempo = numberAt(metronome, 'per-minute')
-  return tempo && tempo > 0 ? { tempo } : undefined
 }
 
 const unitQuarters = (unit: TempoUnit) => 4 * unitLength(unit)
@@ -734,6 +757,9 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   const rawParts = partsOf(root)
   if (rawParts.length === 0 || rawParts.every((part) => part.measures.length === 0))
     throw new NotAScoreError('No measures')
+  const most = Math.max(...rawParts.map((part) => part.measures.length))
+  const leader = rawParts.findIndex((part) => part.measures.length === most)
+  const leading = rawParts[leader]?.measures ?? []
   const encoding = childAt(root, 'identification', 'encoding')
   const beamsSetByHand =
     encoding !== undefined &&
@@ -753,7 +779,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     .find((time) => time !== undefined)
   const timeHidden = firstTime !== undefined && childOf(firstTime, 'senza-misura') !== undefined
   const inBeat = metersInOneBeat(
-    (rawParts[0]?.measures ?? [])
+    leading
       .flatMap((measure) => childrenOf(measure, 'attributes'))
       .flatMap((attributes) => {
         const time = childOf(attributes, 'time')
@@ -767,7 +793,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   const meterAt: Meter[] = []
   {
     let now = meter
-    rawParts[0]?.measures.forEach((measure, index) => {
+    leading.forEach((measure, index) => {
       const time = childrenOf(measure, 'attributes')
         .map((attributes) => childOf(attributes, 'time'))
         .find(Boolean)
@@ -824,15 +850,16 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   let current: { tempo: number; to?: number; unit?: TempoUnit } | undefined
   let tempoText: string | undefined
   let tempoFlags: TempoFlags = {}
-  const firstKeyed = { done: false }
   const rehearsals = new Map<number, string>()
   const barAt = (index: number) => (bars[index] ??= {})
-  barCounts((rawParts[0]?.measures ?? []).map(numberedBar)).forEach((count, index) =>
-    Object.assign(barAt(index), count),
-  )
+  barCounts(leading.map(numberedBar)).forEach((count, index) => Object.assign(barAt(index), count))
   let rounded = 0
 
-  const measureTicks = (measure: XmlElement, divisions: { value: number }): Tick => {
+  const measureTicks = (
+    measure: XmlElement,
+    divisions: { value: number },
+    onNote: (note: XmlElement, at: number) => void = () => {},
+  ): Tick => {
     let at = 0
     let longest = 0
     const length = (child: XmlElement) => exact(numberAt(child, 'duration') ?? 0, divisions.value)
@@ -843,6 +870,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
         if (value) divisions.value = value
       } else if (child.name === 'note') {
         if (childOf(child, 'grace') || childOf(child, 'chord')) continue
+        onNote(child, at)
         at += noteTicks(child, (duration) => exact(duration, divisions.value), quarter)
       } else if (child.name === 'backup') at = backBy(at, length(child))
       else if (child.name === 'forward') at += length(child)
@@ -870,7 +898,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   const starts: Tick[] = []
   {
     let tick = 0
-    rawParts[0]?.measures.forEach((_, index) => {
+    leading.forEach((_, index) => {
       if (!lengths[index])
         lengths[index] = Math.round(barQuarters(meterAt[index] ?? meter) * quarter)
       starts[index] = tick
@@ -892,6 +920,13 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     const lineClefs = new Map<number, Clef>()
     const clefsNow = new Map<number, Clef>()
     const clefNow = (staff: number) => clefsNow.get(staff) ?? staves[staff]?.clef
+    const clefsNext = new Map<number, Clef>()
+    const changeClef = (index: number, staff: number, clef: Clef) => {
+      if (clefNow(staff) === clef) return
+      clefsNow.set(staff, clef)
+      const bar = barAt(index)
+      bar.clefs = { ...bar.clefs, [staff]: clef }
+    }
     const staffOf = (written: number, instrument = playing) => {
       const number = written <= MOST_STAVES_OF_A_PART ? written : 1
       const list = owns[instrument] ?? own
@@ -923,26 +958,34 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
         (child) =>
           typeof child !== 'string' &&
           child.name === 'attributes' &&
-          childOf(child, 'transpose') !== undefined,
+          transpositionIn(child) !== undefined,
       ),
     )
-    const byName = shifted ? null : namedTransposition(fullName)
+    const byName = shifted || atConcert ? null : namedTransposition(fullName)
     if (byName) named.push({ part: p, name: fullName, key: byName.key })
     let transpose = byName && !concert.has(p) ? byName.chromatic : 0
     let tonics: { readonly written: SpelledNote; readonly sounding: SpelledNote } | undefined
+    const tonicsApart = () =>
+      atConcert || transpose === 0
+        ? undefined
+        : (tonics ?? {
+            written: C_MAJOR.tonic,
+            sounding: transposedKey(C_MAJOR, transpose).tonic,
+          })
     const soundingSpelling = (spelled: SpelledNote): SpelledNote => {
-      const shift = atConcert ? 0 : transpose
-      if (shift === 0) return spelled
-      const written = tonics?.written ?? C_MAJOR.tonic
-      const sounding = tonics?.sounding ?? transposedKey(C_MAJOR, shift).tonic
-      return transposeNote(spelled, written, sounding, 2)
+      const apart = tonicsApart()
+      return apart ? transposeNote(spelled, apart.written, apart.sounding, 2) : spelled
+    }
+    const soundingChord = (chord: Chord): Chord => {
+      const apart = tonicsApart()
+      return apart ? transposeChord(chord, apart.written, apart.sounding) : chord
     }
     const openLines = new Map<string, LineSpan>()
     const awaiting: Pending[] = []
     const openWedges = new Map<string, OpenWedge>()
     const graces = new Map<
       string,
-      { note: GraceNote; slurs: readonly SlurFlag[]; tieStart: boolean }[]
+      { chord: boolean; note: GraceNote; slurs: readonly SlurFlag[]; tieStart: boolean }[]
     >()
     const verses = new Map<string, number>()
     const last = new Map<string, Building>()
@@ -951,6 +994,17 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
       const start = starts[index] ?? 0
       let at = 0
       const bar = barAt(index)
+      const divisionsBefore = divisions.value
+      const isStruck = (number: number, when: (onset: number) => boolean) => {
+        let found = false
+        measureTicks(measure, { value: divisionsBefore }, (note, onset) => {
+          if (!childOf(note, 'rest') && (numberAt(note, 'staff') ?? 1) === number && when(onset))
+            found = true
+        })
+        return found
+      }
+      for (const [staff, clef] of clefsNext) changeClef(index, staff, clef)
+      clefsNext.clear()
       awaiting.length = 0
       let figures: { after: number; rows: readonly FigureRow[] }[] = []
       let figured = 0
@@ -965,10 +1019,9 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             const count = numberAt(child, 'staves')
             if (count && count <= MOST_STAVES_OF_A_PART)
               for (let n = 1; n <= count; n += 1) staffOf(n)
-            const shift = childOf(child, 'transpose')
+            const shift = transpositionIn(child)
             if (shift) {
-              transpose =
-                (numberAt(shift, 'chromatic') ?? 0) + 12 * (numberAt(shift, 'octave-change') ?? 0)
+              transpose = shift.semitones
               const switched = doubling !== null && index > 0
               if (index === 0 || switched)
                 for (const place of (switched ? owns[playing] : own) ?? []) {
@@ -984,21 +1037,21 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               const read = written && transposedKey(written, atConcert ? 0 : transpose)
               if (written && read) tonics = { written: written.tonic, sounding: read.tonic }
               if (!read) leave('keys')
-              else if (!firstKeyed.done) {
-                key = read
-                firstKeyed.done = true
-                modeless = !textAt(keyElement, 'mode')
-              } else if (p === 0 && index > 0) bar.key = read
-              else if (p === 0 && index === 0) key = read
+              else if (index === 0) {
+                if (!key || p === leader) {
+                  key = read
+                  modeless = !textAt(keyElement, 'mode')
+                }
+              } else if (p === leader) bar.key = read
             }
             const time = childOf(child, 'time')
-            if (time && p === 0 && index === 0) {
+            if (time && p === leader && index === 0) {
               const others = othersOfTime(time).map(inBeat)
               if (openTimeOf(time) === 'x') bar.timeHidden = 'x'
               if (others.length > 0) bar.timeWith = others
               announced = others.length > 0 ? [meter, ...others] : []
             }
-            if (time && p === 0 && index > 0) {
+            if (time && p === leader && index > 0) {
               const changed = meterIn(time, inBeat)
               const open = openTimeOf(time)
               if (open) bar.timeHidden = open
@@ -1018,19 +1071,22 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               }
             }
             for (const clefElement of childrenOf(child, 'clef')) {
-              const staff = staffOf(Number(clefElement.attrs.number ?? 1))
+              const number = Number(clefElement.attrs.number ?? 1)
+              const staff = staffOf(number)
               const clef = clefOf(clefElement)
               const known = staves[staff]
               if (!clef || !known) {
                 leave('notes')
                 continue
               }
-              lineClefs.set(Number(clefElement.attrs.number ?? 1), clef)
-              if ((index === 0 || starting) && at === 0) known.clef = clef
-              else if (!doubling) bar.clefs = { ...bar.clefs, [staff]: clef }
-              else if (clefNow(staff) !== clef) {
-                clefsNow.set(staff, clef)
-                bar.clefs = { ...bar.clefs, [staff]: clef }
+              lineClefs.set(number, clef)
+              const here = at
+              if (!isStruck(number, (onset) => onset < here)) {
+                if (index === 0 || starting) known.clef = clef
+                else changeClef(index, staff, clef)
+              } else {
+                clefsNext.set(staff, clef)
+                if (isStruck(number, (onset) => onset >= here)) leave('clefs')
               }
             }
             for (const details of childrenOf(child, 'staff-details')) {
@@ -1066,7 +1122,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             if (child.attrs.location === 'middle') {
               const barline = midBarlineOf(textAt(child, 'bar-style'))
               const into = Math.round(at)
-              if (barline && p === 0 && into > 0)
+              if (barline && p === leader && into > 0)
                 bar.midBarlines = [
                   ...(bar.midBarlines ?? []).filter((line) => line.at !== into),
                   { at: into, barline },
@@ -1082,7 +1138,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               else if (!chords.has(tick)) chords.set(tick, null)
             } else if (!chords.has(tick)) {
               const look = harmonyLook(child)
-              chords.set(tick, { chord, ...(look ? { look } : {}) })
+              chords.set(tick, { chord: soundingChord(chord), ...(look ? { look } : {}) })
             }
             break
           }
@@ -1268,12 +1324,16 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             }
             const midi = onThePiano(read.midi + (atConcert ? 0 : transpose))
             if (read.grace) {
+              const before = graces.get(voice) ?? []
+              if (read.chord && before.at(-1)?.chord === false) leave('marks')
+              if (read.finger || read.marks.articulations) leave('marks')
               graces.set(voice, [
-                ...(graces.get(voice) ?? []),
+                ...before,
                 {
+                  chord: read.chord,
                   note: {
                     midi,
-                    spelled: read.spelled,
+                    spelled: soundingSpelling(read.spelled),
                     ...(read.appoggiatura ? { appoggiatura: true as const } : {}),
                   },
                   slurs: read.slurs,
@@ -1366,6 +1426,8 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
         }
       }
     })
+    const unled = [...graces.values()].flat().length
+    if (unled > 0) leave('marks', unled)
     if (byName && !concert.has(p))
       for (const place of own) {
         const staff = staves[place]
@@ -1771,7 +1833,6 @@ interface DirectionReader {
   readonly leave: (kind: LeftOut) => void
 }
 
-const APPROX_WORDS = 'c'
 const SYSTEM_WIDE: ReadonlySet<string> = new Set(['only-top', 'also-top'])
 
 const directionOf = (sound: XmlElement): XmlElement => ({
@@ -1958,7 +2019,7 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
             break
           }
           const expression = EXPRESSION_WORDS.get(words)
-          const jump = JUMP_BY_WORDS.get(words)
+          const jump = jumpMarkOf(words, sound)
           const swing = SWING_BY_TEXT.get(written)
           const numeral = parseNumeral(written)
           const nashville = readNashville(written)
@@ -1967,11 +2028,9 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
             said ??= term
             phrase ??= written
           } else if (expression) read.mark({ expression, ...unseen('expression') })
-          else if (jump) read.bar({ jump })
-          else if (words === 'fine') read.bar({ fine: true })
-          else if (words === 'to coda') read.bar({ toCoda: true })
+          else if (jump) read.bar(jump)
           else if (namesTempo) {
-            if (words === APPROX_WORDS) approx = true
+            if (APPROX_WORDS.has(words)) approx = true
             else if (Number(written) !== Number(sound?.attrs.tempo)) {
               phrase ??= written
             }
@@ -2005,7 +2064,7 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           read.bar({ segno: true })
           break
         case 'coda':
-          read.bar({ coda: true })
+          read.bar(sound?.attrs.tocoda ? { toCoda: true } : { coda: true })
           break
         case 'metronome': {
           const tempoEquation = equationOf(child)
@@ -2017,8 +2076,10 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           const perMinute = perMinuteOf(child)
           if (unit && perMinute) {
             tempoRead = true
+            const { approx: about, ...speed } = perMinute
+            approx ||= about
             pendingMetronome = {
-              ...perMinute,
+              ...speed,
               unit,
               hidden: child.attrs['print-object'] === 'no',
               bracketed: child.attrs.parentheses === 'yes',
@@ -2105,7 +2166,9 @@ function noteTicks(
   const actual = (modification && numberAt(modification, 'actual-notes')) || 1
   const normal = (modification && numberAt(modification, 'normal-notes')) || 1
   const written = 4 * base * (2 - 1 / 2 ** dots) * (normal / actual) * quarter
-  return Math.abs(written - given) <= toTicks(1) ? written : given
+  const division = toTicks(1)
+  const roundedInFile = Math.abs(written / division - Math.round(written / division)) > 1e-6
+  return roundedInFile && Math.abs(written - given) < division ? written : given
 }
 
 function ratioOf(note: XmlElement, meter: Meter): TupletRatio | undefined {

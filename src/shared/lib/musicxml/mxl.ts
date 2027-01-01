@@ -77,9 +77,15 @@ async function inflatedOf(bytes: Uint8Array, entry: Entry): Promise<Uint8Array> 
   return new Uint8Array(await new Response(stream).arrayBuffer())
 }
 
+const STYLE_FILE = 'score_style.mss'
 const SCORE_FILE = /\.(musicxml|xml|mscx)$/i
 
-export async function unzipScore(bytes: Uint8Array): Promise<string> {
+export interface PackedScore {
+  readonly text: string
+  readonly style?: string
+}
+
+export async function unzipScore(bytes: Uint8Array): Promise<PackedScore> {
   const entries = entriesOf(bytes)
   const byName = new Map(entries.map((entry) => [entry.name, entry]))
   const container = byName.get(CONTAINER)
@@ -100,7 +106,11 @@ export async function unzipScore(bytes: Uint8Array): Promise<string> {
     (path === undefined ? undefined : byName.get(path)) ??
     entries.find((entry) => !entry.name.startsWith('META-INF/') && SCORE_FILE.test(entry.name))
   if (!score) throw new MxlError(`No score among ${entries.length} files in the archive`)
-  return decodeXml(await contentOf(bytes, score))
+  const style = byName.get(STYLE_FILE)
+  return {
+    text: decodeXml(await contentOf(bytes, score)),
+    ...(style ? { style: decodeXml(await contentOf(bytes, style)) } : {}),
+  }
 }
 
 const MUSIC_FILE = /\.(musicxml|xml|mxl|mscz|mscx|midi?)$/i

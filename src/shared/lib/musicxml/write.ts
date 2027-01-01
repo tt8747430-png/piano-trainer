@@ -75,7 +75,9 @@ import {
   type NoteLineLook,
   type Courtesy,
   pitchClass,
+  type Chord,
 } from '@piano/music'
+import { transposeChord } from '@piano/music/arrangement'
 import {
   instrumentTransposition,
   writtenTransposition,
@@ -126,6 +128,7 @@ import {
   BREATH_XML,
   DAMPER_PERCENT,
   FERMATA_XML,
+  FORTE_VELOCITY,
   NOTEHEAD_XML,
   ORNAMENT_XML,
   TECHNICAL_XML,
@@ -945,6 +948,14 @@ class PartWriter {
     return staff === undefined || more !== undefined ? 0 : of(this.score, measure, staff)
   }
 
+  private writtenChord(chord: Chord, measure: Measure): Chord {
+    const shift = this.shiftOf(writtenTransposition, measure)
+    if (shift === 0) return chord
+    const key = measure.key ?? this.score.key
+    const from = key.open ? C_MAJOR : key
+    return transposeChord(chord, from.tonic, transposedKey(from, shift).tonic)
+  }
+
   private transposeXml(measure: Measure, before: Measure | undefined): string {
     const shift = this.shiftOf(instrumentTransposition, measure)
     const was = before ? this.shiftOf(instrumentTransposition, before) : 0
@@ -1248,7 +1259,7 @@ class PartWriter {
         if (!chord) break
         out.push(
           harmonyXml(
-            parseChordSymbol(chord.symbol),
+            this.writtenChord(parseChordSymbol(chord.symbol), measure),
             Math.max(0, chord.tick - event.tick),
             chord.look,
           ),
@@ -2028,8 +2039,6 @@ const ELEMENT_DYNAMICS: ReadonlySet<Dynamic> = new Set<Dynamic>([
   'fp',
   'pf',
 ])
-
-const FORTE_VELOCITY = 90
 
 const tenths = (halfSpaces: number | undefined): string | undefined =>
   halfSpaces ? String(halfSpaces * TENTHS_PER_HALF_SPACE) : undefined

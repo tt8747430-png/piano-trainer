@@ -1,19 +1,23 @@
+import { escapeXml } from '@piano/music/notation'
 import { hundredths } from '../hundredths'
 import { isItalicLyric, lyricJoins, lyricText, syllabicOf } from './lyric-text'
 import {
   ELISION,
   fingeringText,
-  parseChordSymbol,
+  NO_CHORD_ENTRY,
+  readChordEntry,
+  readChordSymbol,
   QUALIFIER_TEXT,
   qualitySuffix,
   type JazzMark,
+  type SpelledNote,
 } from '@piano/music'
 import { ACCIDENTAL_BRACKETS, bracketsWritten } from './accidental-brackets'
 import { readFingeringXml } from './fingering-text'
 import { numberedBar } from './bar-numbers'
 import { subtitleOf } from './credits'
 import { jazzMscx, jazzXml, readJazz, readJazzMscx } from './jazz-lines'
-import { harmonyXml, readHarmony } from './harmony'
+import { harmonyXml, NO_CHORD_XML, readHarmony } from './harmony'
 import {
   figuredBassMscx,
   figuredBassRun,
@@ -31,6 +35,13 @@ import {
   NOTE_LINE,
   WORDED_LINE,
 } from './tables'
+import {
+  fifthsMoved,
+  transpositionIn,
+  UNTRANSPOSED,
+  withinFifths,
+  type Transposition,
+} from './transposition'
 import {
   XmlError,
   childAt,
@@ -88,6 +99,12 @@ const spelledOf = (tpc: number): { letter: string; alter: number } => ({
   letter: LINE[(((tpc + 1) % 7) + 7) % 7] ?? 'C',
   alter: Math.floor((tpc + 1) / 7) - 2,
 })
+const TPC_RANGE = { least: -1, most: 33 }
+const KEY_RANGE = { least: -7, most: 7 }
+const tpcMoved = (tpc: number, fifths: number) =>
+  withinFifths(tpc + fifths, TPC_RANGE.least, TPC_RANGE.most)
+const keyMoved = (key: number, fifths: number) =>
+  withinFifths(key + fifths, KEY_RANGE.least, KEY_RANGE.most)
 const STEP: Readonly<Record<string, number>> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
 
 const CLEFS: Readonly<Record<string, readonly [string, number, number]>> = {
@@ -352,7 +369,7 @@ function dynamicTypes(element: XmlElement): readonly string[] {
       )
     return QUALIFIERS.has(words)
       ? tag('dynamics', {}, text('other-dynamics', words))
-      : tag('words', { 'font-style': 'italic' }, escapeText(words))
+      : tag('words', { 'font-style': 'italic' }, escapeXml(words))
   })
 }
 
@@ -375,7 +392,7 @@ function dynamicMscx(kinds: readonly XmlElement[], unseen: string): string {
     .map((part, at) =>
       part.level
         ? [...part.level].map((letter) => text('sym', DYNAMIC_LETTERS[letter] ?? '')).join('')
-        : tag('i', {}, escapeText(spacedWords(part.words ?? '', at === 0))),
+        : tag('i', {}, escapeXml(spacedWords(part.words ?? '', at === 0))),
     )
     .join('')
   return tag(
@@ -617,9 +634,21 @@ function beamMscx(note: XmlElement, type: string): string {
   return mode ? text('BeamMode', mode) : ''
 }
 
-export function mscxToMusicXml(source: string): string {
+const OLDEST_VERSION = 3
+
+export class OldMuseScoreError extends Error {
+  override readonly name = 'OldMuseScoreError'
+}
+
+const showsConcertPitch = (holder: XmlElement): boolean =>
+  textAt(holder, 'Style', 'concertPitch') === '1'
+
+export function mscxToMusicXml(source: string, style?: string): string {
   const root = parseXml(source)
+  if (Number.parseFloat(root.attrs.version ?? '') < OLDEST_VERSION)
+    throw new OldMuseScoreError(`MuseScore ${root.attrs.version} keeps its notes another way`)
   const score = childOf(root, 'Score') ?? root
+  const concert = showsConcertPitch(style === undefined ? score : parseXml(style))
   const meta = new Map(
     childrenOf(score, 'metaTag').map((element) => [element.attrs.name ?? '', textOf(element)]),
   )
@@ -681,7 +710,7 @@ export function mscxToMusicXml(source: string): string {
             ? tag(
                 'score-instrument',
                 { id: `P${index + 1}-I1` },
-                tag('instrument-name', {}, escapeText(sound)),
+                tag('instrument-name', {}, escapeXml(sound)),
               )
             : '',
         ),
@@ -690,12 +719,14 @@ export function mscxToMusicXml(source: string): string {
     })
     .join('')
 
-  const body = parts.map((part, index) => partXml(part, partStaves[index] ?? [], `P${index + 1}`))
+  const body = parts.map((part, index) =>
+    partXml(part, partStaves[index] ?? [], `P${index + 1}`, concert),
+  )
   const creators = [
-    composer ? tag('creator', { type: 'composer' }, escapeText(composer)) : '',
-    lyricist ? tag('creator', { type: 'lyricist' }, escapeText(lyricist)) : '',
-    ...credits.map(([type, value]) => (value ? tag('creator', { type }, escapeText(value)) : '')),
-    rights ? tag('rights', {}, escapeText(rights)) : '',
+    composer ? tag('creator', { type: 'composer' }, escapeXml(composer)) : '',
+    lyricist ? tag('creator', { type: 'lyricist' }, escapeXml(lyricist)) : '',
+    ...credits.map(([type, value]) => (value ? tag('creator', { type }, escapeXml(value)) : '')),
+    rights ? tag('rights', {}, escapeXml(rights)) : '',
   ].join('')
   const origin = meta.get('source') ?? ''
   return [
@@ -715,15 +746,16 @@ export function mscxToMusicXml(source: string): string {
       {},
       creators,
       tag('encoding', {}, tag('supports', { element: 'beam', type: 'no' })),
-      origin ? tag('source', {}, escapeText(origin)) : '',
+      origin ? tag('source', {}, escapeXml(origin)) : '',
       appData === undefined
         ? ''
         : tag(
             'miscellaneous',
             {},
-            tag('miscellaneous-field', { name: APP_FIELD }, escapeText(appData)),
+            tag('miscellaneous-field', { name: APP_FIELD }, escapeXml(appData)),
           ),
     ),
+    tag('defaults', {}, '<concert-score/>'),
     subtitle
       ? tag('credit', { page: 1 }, text('credit-type', 'subtitle'), text('credit-words', subtitle))
       : '',
@@ -733,9 +765,6 @@ export function mscxToMusicXml(source: string): string {
     '',
   ].join('\n')
 }
-
-const escapeText = (value: string) =>
-  value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 const CREDITS: readonly (readonly [string, string])[] = [
   ['arranger', 'arranger'],
@@ -764,7 +793,23 @@ function openingClef(part: XmlElement, index: number): string {
     ? childrenOf(instrument, 'clef').find((clef) => Number(clef.attrs.staff ?? '1') === index + 1)
     : undefined
   const definition = childrenOf(part, 'Staff')[index]
-  return textOf(own) || textAt(definition ?? EMPTY, 'defaultClef') || 'G'
+  return (
+    textOf(own) ||
+    (instrument && textAt(instrument, 'concertClef')) ||
+    (definition &&
+      (textAt(definition, 'defaultClef') ?? textAt(definition, 'defaultConcertClef'))) ||
+    'G'
+  )
+}
+
+const octaveOfClef = (name: string): number => CLEFS[name]?.[2] ?? 0
+
+function transpositionOf(part: XmlElement): Transposition {
+  const instrument = childOf(part, 'Instrument') ?? EMPTY
+  const steps = numberAt(instrument, 'transposeDiatonic') ?? 0
+  const semitones = numberAt(instrument, 'transposeChromatic') ?? 0
+  const setByClef = semitones % 12 === 0 && octaveOfClef(openingClef(part, 0)) !== 0
+  return setByClef ? UNTRANSPOSED : { steps, semitones }
 }
 
 function clefXml(name: string, number: number, hidden = false): string {
@@ -786,14 +831,21 @@ const soundsIn = (staff: XmlElement, bar: number): boolean =>
     (voice) => childOf(voice, 'Chord') !== undefined,
   )
 
-function partXml(part: XmlElement, staves: readonly XmlElement[], id: string): string {
+function partXml(
+  part: XmlElement,
+  staves: readonly XmlElement[],
+  id: string,
+  concert: boolean,
+): string {
   const count = staves.length
+  const transposition = transpositionOf(part)
+  const shownFifths = concert ? 0 : fifthsMoved(transposition)
   const bars = Math.max(0, ...staves.map((staff) => measuresOf(staff).length))
   const momentOf = momentsOf(staves, bars)
   const multiRests = multiRestsOf(staves[0] ?? EMPTY)
   const hiding = childrenOf(part, 'Staff').map((staff) => count > 2 && hidesWhenEmpty(staff))
   let time: Frac = frac(4, 4)
-  let timeText: [number, number] = [4, 4]
+  let timeXml = plainTimeXml(4, 4)
   let breakNext = false
   let number = 1
   const measures: string[] = []
@@ -845,14 +897,17 @@ function partXml(part: XmlElement, staves: readonly XmlElement[], id: string): s
       if (staffIndex === 0) {
         const timeSign = signOf(staff, bar, 'TimeSig')
         if (timeSign) {
-          timeText = [numberAt(timeSign, 'sigN') ?? 4, numberAt(timeSign, 'sigD') ?? 4]
-          time = frac(...timeText)
+          const { beats, unit } = readTimeSig(timeSign)
+          time = frac(beats, unit)
+          timeXml = timeSigXml(timeSign)
           symbol = { '1': 'common', '2': 'cut' }[textAt(timeSign, 'subtype') ?? '']
           attributes.push('time')
         }
         const keySign = signOf(staff, bar, 'KeySig')
         if (keySign) {
-          key = numberAt(keySign, 'concertKey') ?? numberAt(keySign, 'accidental') ?? 0
+          key =
+            numberAt(keySign, 'concertKey') ??
+            keyMoved(numberAt(keySign, 'accidental') ?? 0, shownFifths)
           mode = textAt(keySign, 'mode')
         }
       }
@@ -863,7 +918,7 @@ function partXml(part: XmlElement, staves: readonly XmlElement[], id: string): s
             tag(
               'barline',
               { location: 'left' },
-              tag('ending', { number: ending.numbers, type: 'start' }, escapeText(ending.start)),
+              tag('ending', { number: ending.numbers, type: 'start' }, escapeXml(ending.start)),
             ),
           )
         const endingStop = endingStops.get(bar)
@@ -929,6 +984,7 @@ function partXml(part: XmlElement, staves: readonly XmlElement[], id: string): s
           lineEnds,
           thickLines,
           slurNumberOf,
+          shownFifths,
           onBarFermata: (shape) => {
             if (barFermata) return
             barFermata = true
@@ -970,19 +1026,25 @@ function partXml(part: XmlElement, staves: readonly XmlElement[], id: string): s
         ? [
             text('divisions', DIVISIONS),
             tag('key', {}, text('fifths', key ?? 0), mode ? text('mode', mode) : ''),
-            tag('time', { symbol }, text('beats', timeText[0]), text('beat-type', timeText[1])),
+            tag('time', { symbol }, timeXml),
             count > 1 ? text('staves', count) : '',
             ...staves.map((_, index) => openingClefXml(index)),
             turned,
+            transposition.semitones === 0
+              ? ''
+              : tag(
+                  'transpose',
+                  {},
+                  text('diatonic', transposition.steps),
+                  text('chromatic', transposition.semitones),
+                ),
             barStyle,
           ].join('')
         : [
             key === undefined
               ? ''
               : tag('key', {}, text('fifths', key), mode ? text('mode', mode) : ''),
-            attributes.includes('time')
-              ? tag('time', { symbol }, text('beats', timeText[0]), text('beat-type', timeText[1]))
-              : '',
+            attributes.includes('time') ? tag('time', { symbol }, timeXml) : '',
             ...clefs,
             turned,
             barStyle,
@@ -1021,9 +1083,7 @@ function partXml(part: XmlElement, staves: readonly XmlElement[], id: string): s
   function openingClefXml(index: number) {
     const first = measuresOf(staves[index] ?? EMPTY)[0]
     const set = first
-      ? childrenOf(first, 'voice')[0]?.children.find(
-          (child): child is XmlElement => typeof child !== 'string' && child.name === 'Clef',
-        )
+      ? beforeNotes(childrenOf(first, 'voice')[0] ?? EMPTY).find((child) => child.name === 'Clef')
       : undefined
     const name =
       (set && (textAt(set, 'concertClefType') || textAt(set, 'subtype'))) ||
@@ -1056,7 +1116,7 @@ function signsOf(measure: XmlElement): string[] {
       )?.[0] ?? markText(childOf(jump, 'text'))
     out.push(
       direction(
-        tag('words', {}, escapeText(words)),
+        tag('words', {}, escapeXml(words)),
         to === 'start' ? { dacapo: 'yes' } : { dalsegno: 'segno' },
       ),
     )
@@ -1069,19 +1129,76 @@ const soundsAfter = (voice: XmlElement, place: number): boolean =>
     .slice(place + 1)
     .some((child) => typeof child !== 'string' && (child.name === 'Chord' || child.name === 'Rest'))
 
+function beforeNotes(voice: XmlElement): readonly XmlElement[] {
+  const inside = voice.children.filter((child): child is XmlElement => typeof child !== 'string')
+  const first = inside.findIndex((child) => child.name === 'Chord' || child.name === 'Rest')
+  return first < 0 ? inside : inside.slice(0, first)
+}
+
+const readTimeSig = (sign: XmlElement) => ({
+  beats: numberAt(sign, 'sigN') ?? 4,
+  unit: numberAt(sign, 'sigD') ?? 4,
+})
+
+const plainTimeXml = (beats: number | string, unit: number) =>
+  text('beats', beats) + text('beat-type', unit)
+
+const sumOf = (parts: readonly number[]) => parts.reduce((sum, part) => sum + part, 0)
+
+function timeSigXml(sign: XmlElement): string {
+  const { beats, unit } = readTimeSig(sign)
+  const printed = (textAt(sign, 'textN') ?? '').split('+').map(Number)
+  if (printed.length > 1 && sumOf(printed) === beats) return plainTimeXml(printed.join('+'), unit)
+  const length = BEAM_STEPS / unit
+  const starts = childrenOf(childOf(sign, 'Groups') ?? EMPTY, 'Node')
+    .filter(({ attrs }) => (Number(attrs.action) & 0xf) === 1)
+    .map(({ attrs }) => Number(attrs.pos) / length)
+  const groups = [...starts, beats].map((to, at) => to - (starts[at - 1] ?? 0))
+  const uneven = groups.some((group) => group !== groups[0])
+  return unit >= 8 && uneven && groups.every((group) => Number.isInteger(group) && group > 0)
+    ? groups.map((group) => plainTimeXml(group, unit)).join('')
+    : plainTimeXml(beats, unit)
+}
+
+const BEAM_STEPS = 32
+const NEW_BEAM = 0x111
+const NEW_16TH_BEAM = 0x110
+const NEW_32ND_BEAM = 0x200
+
+function beamGroupsMscx(groups: readonly number[], unit: number): string {
+  const length = BEAM_STEPS / unit
+  const starts = groups.slice(1).map((_, at) => length * sumOf(groups.slice(0, at + 1)))
+  const eighths = Array.from(
+    { length: Math.ceil((length * sumOf(groups)) / 4) - 1 },
+    (_, at) => 4 * (at + 1),
+  )
+  return tag(
+    'Groups',
+    {},
+    ...[...new Set([...starts, ...eighths])]
+      .toSorted((a, b) => a - b)
+      .map((pos) =>
+        tag('Node', {
+          pos,
+          action: starts.includes(pos)
+            ? NEW_BEAM
+            : unit <= 4 && pos % 8 === 0
+              ? NEW_16TH_BEAM
+              : NEW_32ND_BEAM,
+        }),
+      ),
+  )
+}
+
 function signOf(staff: XmlElement, bar: number, name: 'TimeSig' | 'KeySig') {
   const measures = measuresOf(staff)
   const found = (measure: XmlElement | undefined, afterNotes: boolean) =>
     childrenOf(measure ?? EMPTY, 'voice')
       .flatMap((voice) => {
-        const inside = voice.children.filter(
-          (child): child is XmlElement => typeof child !== 'string',
-        )
-        const first = inside.findIndex((child) => child.name === 'Chord' || child.name === 'Rest')
-        const notes = first < 0 ? inside.length : first
-        return (afterNotes ? inside.slice(notes) : inside.slice(0, notes)).filter(
-          (child) => child.name === name,
-        )
+        const before = beforeNotes(voice)
+        return (
+          afterNotes ? childrenOf(voice, name).filter((child) => !before.includes(child)) : before
+        ).filter((child) => child.name === name)
       })
       .at(-1)
   return found(measures[bar], false) ?? found(measures[bar - 1], true)
@@ -1101,7 +1218,10 @@ function momentsOf(staves: readonly XmlElement[], bars: number): MomentOf {
   for (let bar = 0; bar < bars; bar += 1) {
     const measures = staves.flatMap((staff) => measuresOf(staff)[bar] ?? [])
     const sign = signOf(staves[0] ?? EMPTY, bar, 'TimeSig')
-    if (sign) time = frac(numberAt(sign, 'sigN') ?? 4, numberAt(sign, 'sigD') ?? 4)
+    if (sign) {
+      const { beats, unit } = readTimeSig(sign)
+      time = frac(beats, unit)
+    }
     const own = measures.flatMap((measure) => readFrac(measure.attrs.len) ?? []).at(-1)
     starts.push(add(starts[bar] ?? ZERO, own ?? time))
   }
@@ -1182,6 +1302,7 @@ function voiceEvents(
     readonly lineEnds: Map<number, string>
     readonly thickLines: { count: number }
     readonly slurNumberOf: (from: string, to: string) => number
+    readonly shownFifths: number
     readonly onBarFermata: (shape: string) => void
   },
 ): VoiceEvent[] {
@@ -1197,6 +1318,7 @@ function voiceEvents(
     lineEnds,
     thickLines,
     slurNumberOf,
+    shownFifths,
     onBarFermata,
   } = where
   const held = () => holds.get(number) ?? []
@@ -1275,7 +1397,7 @@ function voiceEvents(
   const direction = (placement: 'above' | 'below', type: string) => directionOf(placement, [type])
   const wordLine = (placement: 'above' | 'below', words: string) =>
     directionOf(placement, [
-      tag('words', { 'font-style': 'italic' }, escapeText(words)),
+      tag('words', { 'font-style': 'italic' }, escapeXml(words)),
       tag('dashes', { type: 'start' }),
     ])
   for (const element of voice.children) {
@@ -1305,14 +1427,15 @@ function voiceEvents(
         tuplet = undefined
         break
       case 'Clef':
-        if (!(opening && at.n === 0) && textAt(element, 'isHeader') !== '1')
-          clefs.push(
-            clefXml(
-              textAt(element, 'concertClefType') ?? textAt(element, 'subtype') ?? 'G',
-              staff,
-              isHidden(element),
-            ),
+        if (!(opening && at.n === 0) && textAt(element, 'isHeader') !== '1') {
+          const xml = clefXml(
+            textAt(element, 'concertClefType') ?? textAt(element, 'subtype') ?? 'G',
+            staff,
+            isHidden(element),
           )
+          if (at.n === 0) clefs.push(xml)
+          else events.push({ at, xml: tag('attributes', {}, xml), length: ZERO })
+        }
         break
       case 'Fermata':
         fermata = nameOf(FERMATAS, sideless(textAt(element, 'subtype') ?? '')) ?? 'normal'
@@ -1395,7 +1518,7 @@ function voiceEvents(
                       tag(
                         'words',
                         { 'font-style': 'italic', halign: words ? undefined : 'right' },
-                        escapeText(said),
+                        escapeXml(said),
                       ),
                       tag('dashes', { type: 'start' }),
                     ]
@@ -1449,7 +1572,7 @@ function voiceEvents(
                       'font-style': italic ? 'italic' : undefined,
                       ...printed(element),
                     },
-                    escapeText(piece),
+                    escapeXml(piece),
                   ),
                 )
                 .join(''),
@@ -1462,7 +1585,7 @@ function voiceEvents(
       }
       case 'RehearsalMark': {
         const words = markText(childOf(element, 'text'))
-        if (words) marks.push(direction('above', tag('rehearsal', {}, escapeText(words))))
+        if (words) marks.push(direction('above', tag('rehearsal', {}, escapeXml(words))))
         break
       }
       case 'Tempo': {
@@ -1481,7 +1604,7 @@ function voiceEvents(
               'above',
               [
                 said
-                  ? tag('words', { 'font-weight': 'bold', ...printed(element) }, escapeText(said))
+                  ? tag('words', { 'font-weight': 'bold', ...printed(element) }, escapeXml(said))
                   : '',
                 marked && about ? tag('words', {}, 'c.') : '',
                 marked || !said
@@ -1502,7 +1625,7 @@ function voiceEvents(
         break
       }
       case 'Harmony': {
-        const xml = harmonyOfMscx(element)
+        const xml = harmonyOfMscx(element, shownFifths)
         if (xml) marks.push(xml)
         break
       }
@@ -1804,29 +1927,36 @@ function lyricXml(lyric: XmlElement): string {
   )
 }
 
-function harmonyOfMscx(element: XmlElement): string | undefined {
+const unreadHarmony = (name: string) => tag('harmony', {}, tag('kind', { text: name }, 'other'))
+
+function harmonyOfMscx(element: XmlElement, shownFifths: number): string | undefined {
   const info = childOf(element, 'harmonyInfo') ?? element
   const root = numberAt(info, 'root')
-  if (root === undefined) return undefined
-  const name = (spelling: { letter: string; alter: number }) =>
-    spelling.letter +
-    (spelling.alter > 0 ? '#'.repeat(spelling.alter) : 'b'.repeat(-spelling.alter))
-  const base = numberAt(info, 'bass') ?? numberAt(info, 'base')
-  const symbol =
-    name(spelledOf(root)) +
-    (textAt(info, 'name') ?? '') +
-    (base === undefined ? '' : `/${name(spelledOf(base))}`)
-  try {
-    return harmonyXml(parseChordSymbol(symbol))
-  } catch {
-    return undefined
+  const quality = textAt(info, 'name') ?? ''
+  if (readChordEntry(quality, undefined) === NO_CHORD_ENTRY) return NO_CHORD_XML
+  if (root === undefined) return quality ? unreadHarmony(quality) : undefined
+  const name = (tpc: number) => {
+    const { letter, alter } = spelledOf(tpcMoved(tpc, shownFifths))
+    return letter + (alter > 0 ? '#'.repeat(alter) : 'b'.repeat(-alter))
   }
+  const base = numberAt(info, 'bass') ?? numberAt(info, 'base')
+  const chord = readChordSymbol(name(root) + quality + (base === undefined ? '' : `/${name(base)}`))
+  return chord ? harmonyXml(chord) : unreadHarmony(quality)
 }
 
 interface NoteValue {
   readonly type: string
   readonly dots: number
 }
+
+interface SpelledPitch {
+  readonly pitch: number
+  readonly tpc: number
+  readonly shownTpc: number
+}
+
+const pitchMscx = ({ pitch, tpc, shownTpc }: SpelledPitch) =>
+  text('pitch', pitch) + text('tpc', tpc) + (shownTpc === tpc ? '' : text('tpc2', shownTpc))
 
 interface MscxEvent {
   at: Frac
@@ -1838,9 +1968,7 @@ interface MscxEvent {
   measureRest: boolean
   tuplet?: { actual: number; normal: number; base: NoteValue | undefined; ends: boolean }
   tupletLook: string
-  notes: {
-    pitch: number
-    tpc: number
+  notes: (SpelledPitch & {
     tieStart: boolean
     tieStop: boolean
     letRing?: true
@@ -1848,7 +1976,7 @@ interface MscxEvent {
     glide?: 'solid' | 'wavy'
     finger?: string
     bracketed?: { readonly subtype: string; readonly brackets: string }
-  }[]
+  })[]
   articulations: string[]
   jazz: JazzMark[]
   breaths: string[]
@@ -1877,7 +2005,7 @@ interface MscxEvent {
 
   graces: {
     appoggiatura: boolean
-    notes: { pitch: number; tpc: number }[]
+    notes: SpelledPitch[]
     slurStarts: string[]
     slurTo: Place[]
   }[]
@@ -1937,7 +2065,10 @@ interface Line {
 interface MscxBar {
   len?: Frac
   time?: [number, number]
+  beamGroups?: readonly number[]
+  printedBeats?: string
   key?: number
+  shownKey?: number
   mode?: string
 
   symbol?: string
@@ -1970,7 +2101,7 @@ const wordsBeside = (direction: XmlElement, words: XmlElement): readonly XmlElem
 
 const styledWords = (words: string, attrs: Readonly<Record<string, string>>): string => {
   const italic =
-    attrs['font-style'] === 'italic' ? tag('i', {}, escapeText(words)) : escapeText(words)
+    attrs['font-style'] === 'italic' ? tag('i', {}, escapeXml(words)) : escapeXml(words)
   return attrs['font-weight'] === 'bold' ? tag('b', {}, italic) : italic
 }
 
@@ -2042,8 +2173,9 @@ export function musicXmlToMscx(musicXml: string): string {
   const beamed =
     musicXml.includes('<beam') ||
     textAt(root, 'identification', 'encoding', 'software') === SOFTWARE
+  const concert = childAt(root, 'defaults', 'concert-score') !== undefined
   const parts = childrenOf(root, 'part').map((part) => ({
-    ...readPart(part, beamed),
+    ...readPart(part, beamed, concert),
     hiding: hidingStaves(part),
   }))
 
@@ -2076,6 +2208,10 @@ export function musicXmlToMscx(musicXml: string): string {
           { id: 'piano' },
           text('longName', name),
           text('trackName', name || 'Piano'),
+          part.transposition.semitones === 0
+            ? ''
+            : text('transposeDiatonic', part.transposition.steps) +
+                text('transposeChromatic', part.transposition.semitones),
           text('instrumentId', 'keyboard.piano'),
           ...part.openingClefs.map((clef, staff) =>
             clef === 'G' ? '' : tag('clef', { staff: staff + 1 }, clef),
@@ -2128,7 +2264,7 @@ export function musicXmlToMscx(musicXml: string): string {
     ['source', origin],
     ...CREDITS.map(([name, type]) => [name, creator(type)]),
   ]
-    .map(([name, value]) => tag('metaTag', { name }, escapeText(value ?? '')))
+    .map(([name, value]) => tag('metaTag', { name }, escapeXml(value ?? '')))
     .join('')
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -2138,7 +2274,7 @@ export function musicXmlToMscx(musicXml: string): string {
       {},
       text('Division', DIVISIONS),
       metas,
-      appData ? tag('metaTag', { name: APP_META }, escapeText(textOf(appData))) : '',
+      appData ? tag('metaTag', { name: APP_META }, escapeXml(textOf(appData))) : '',
       partDefs,
       ...staffXml,
     ),
@@ -2161,7 +2297,11 @@ const hidingStaves = (part: XmlElement): ReadonlySet<number> =>
 function readPart(
   part: XmlElement,
   beamed: boolean,
-): { staves: number; openingClefs: string[]; bars: MscxBar[] } {
+  concert: boolean,
+): { staves: number; openingClefs: string[]; bars: MscxBar[]; transposition: Transposition } {
+  let instrument: Transposition | undefined
+  let raised = UNTRANSPOSED
+  const shownTpc = (tpc: number) => tpcMoved(tpc, -fifthsMoved(instrument ?? UNTRANSPOSED))
   let divisions = 1
   let staves = 1
   let time: [number, number] = [4, 4]
@@ -2225,18 +2365,28 @@ function readPart(
         case 'attributes': {
           divisions = numberAt(element, 'divisions') ?? divisions
           staves = numberAt(element, 'staves') ?? staves
+          const transposition = transpositionIn(element)
+          if (transposition) {
+            instrument ??= transposition
+            if (!concert) raised = transposition
+          }
           const fifths = numberAt(element, 'key', 'fifths')
           if (fifths !== undefined) {
-            bar.key = fifths
+            bar.key = keyMoved(fifths, fifthsMoved(raised))
+            bar.shownKey = keyMoved(bar.key, -fifthsMoved(instrument ?? UNTRANSPOSED))
             const mode = textAt(element, 'key', 'mode')
             if (mode) bar.mode = mode
           }
-          const beats = numberAt(element, 'time', 'beats')
-          const beatType = numberAt(element, 'time', 'beat-type')
-          if (beats !== undefined && beatType !== undefined) {
-            time = [beats, beatType]
+          const timeElement = childOf(element, 'time')
+          const beats = timeElement ? childrenOf(timeElement, 'beats').map(textOf) : []
+          const groups = beats.flatMap((each) => each.split('+')).map(Number)
+          const beatType = timeElement && numberAt(timeElement, 'beat-type')
+          if (beatType !== undefined && groups.length > 0 && groups.every((each) => each > 0)) {
+            time = [sumOf(groups), beatType]
             bar.time = time
-            const symbol = childAt(element, 'time')?.attrs.symbol
+            if (groups.length > 1) bar.beamGroups = groups
+            if (groups.length > 1 && beats.length === 1) bar.printedBeats = groups.join('+')
+            const symbol = timeElement?.attrs.symbol
             if (symbol === 'common' || symbol === 'cut') bar.symbol = symbol
           }
           for (const clef of childrenOf(element, 'clef')) {
@@ -2455,8 +2605,8 @@ function readPart(
           const chord = readHarmony(element)
           if (!chord) break
           const staff = (numberAt(element, 'staff') ?? 1) - 1
-          const root = tpcOf(chord.root.letter, chord.root.accidental)
-          const base = chord.bass ? tpcOf(chord.bass.letter, chord.bass.accidental) : undefined
+          const shown = ({ letter, accidental }: SpelledNote) =>
+            shownTpc(tpcMoved(tpcOf(letter, accidental), fifthsMoved(raised)))
 
           const when = add(at, length(numberAt(element, 'offset') ?? 0))
           bar.timed.set(staff, [
@@ -2466,9 +2616,9 @@ function readPart(
               xml: tag(
                 'Harmony',
                 {},
-                text('root', root),
+                text('root', shown(chord.root)),
                 text('name', qualitySuffix(chord.quality)),
-                base === undefined ? '' : text('base', base),
+                chord.bass ? text('base', shown(chord.bass)) : '',
               ),
             },
           ])
@@ -2513,39 +2663,44 @@ function readPart(
           const subtype = accidental && BRACKETED_ACCIDENTALS[textOf(accidental)]
           const alter = (pitch && numberAt(pitch, 'alter')) ?? 0
           const whole = Math.trunc(alter)
-          const note = pitch
-            ? {
-                pitch:
-                  ((numberAt(pitch, 'octave') ?? 4) + 1) * 12 +
-                  (STEP[textAt(pitch, 'step') ?? 'C'] ?? 0) +
-                  whole -
-                  (octaveShift.get(staff) ?? 0),
-                tpc: tpcOf(textAt(pitch, 'step') ?? 'C', whole),
-                tieStart: ties.some((tie) => tie.attrs.type === 'start'),
-                tieStop: ties.some((tie) => tie.attrs.type === 'stop'),
-                ...(inNotations('tied').some((tied) => tied.attrs.type === 'let-ring')
-                  ? { letRing: true as const }
-                  : {}),
-                look: [
-                  QUARTER_TONES[alter]
-                    ? tag('Accidental', {}, text('subtype', QUARTER_TONES[alter] ?? ''))
-                    : '',
-                  NOTEHEADS[textAt(element, 'notehead') ?? '']
-                    ? text('head', NOTEHEADS[textAt(element, 'notehead') ?? ''] ?? '')
-                    : '',
-                  element.attrs.color ? colourMscx(element.attrs.color) : '',
-                  element.attrs.dynamics === '0' ? text('play', 0) : '',
-                ].join(''),
-                ...glideOf([
-                  ...inNotations('glissando'),
-                  ...inNotations('slide').filter(({ attrs }) => !NOTE_LINE.test(attrs.id ?? '')),
-                ]),
-                ...(fingered ? { finger: fingeringText(fingered.finger, fingered.marks) } : {}),
-                ...(brackets && subtype
-                  ? { bracketed: { subtype, brackets: brackets.museScore } }
-                  : {}),
-              }
-            : undefined
+          const tpc =
+            pitch && tpcMoved(tpcOf(textAt(pitch, 'step') ?? 'C', whole), fifthsMoved(raised))
+          const note =
+            pitch && tpc !== undefined
+              ? {
+                  pitch:
+                    raised.semitones +
+                    ((numberAt(pitch, 'octave') ?? 4) + 1) * 12 +
+                    (STEP[textAt(pitch, 'step') ?? 'C'] ?? 0) +
+                    whole -
+                    (octaveShift.get(staff) ?? 0),
+                  tpc,
+                  shownTpc: shownTpc(tpc),
+                  tieStart: ties.some((tie) => tie.attrs.type === 'start'),
+                  tieStop: ties.some((tie) => tie.attrs.type === 'stop'),
+                  ...(inNotations('tied').some((tied) => tied.attrs.type === 'let-ring')
+                    ? { letRing: true as const }
+                    : {}),
+                  look: [
+                    QUARTER_TONES[alter]
+                      ? tag('Accidental', {}, text('subtype', QUARTER_TONES[alter] ?? ''))
+                      : '',
+                    NOTEHEADS[textAt(element, 'notehead') ?? '']
+                      ? text('head', NOTEHEADS[textAt(element, 'notehead') ?? ''] ?? '')
+                      : '',
+                    element.attrs.color ? colourMscx(element.attrs.color) : '',
+                    element.attrs.dynamics === '0' ? text('play', 0) : '',
+                  ].join(''),
+                  ...glideOf([
+                    ...inNotations('glissando'),
+                    ...inNotations('slide').filter(({ attrs }) => !NOTE_LINE.test(attrs.id ?? '')),
+                  ]),
+                  ...(fingered ? { finger: fingeringText(fingered.finger, fingered.marks) } : {}),
+                  ...(brackets && subtype
+                    ? { bracketed: { subtype, brackets: brackets.museScore } }
+                    : {}),
+                }
+              : undefined
           if (childOf(element, 'grace')) {
             if (!note) break
             const graces = pendingGraces.get(key) ?? []
@@ -2698,7 +2853,7 @@ function readPart(
     }
     placeLater(bar, voiceSlots)
     const full = frac(time[0], time[1])
-    if (less(end, full) && end.n > 0) bar.len = end
+    if (!same(end, full) && end.n > 0) bar.len = end
     bars.push(bar)
   })
   linkTies(bars)
@@ -2765,6 +2920,7 @@ function readPart(
     staves,
     openingClefs: Array.from({ length: staves }, (_, staff) => openingClefs[staff] ?? 'G'),
     bars,
+    transposition: instrument ?? UNTRANSPOSED,
   }
 }
 
@@ -2989,7 +3145,15 @@ function barMscx(
     if (voice === 0) {
       if (bar.key !== undefined)
         out.push(
-          tag('KeySig', {}, text('concertKey', bar.key), bar.mode ? text('mode', bar.mode) : ''),
+          tag(
+            'KeySig',
+            {},
+            text('concertKey', bar.key),
+            bar.shownKey === undefined || bar.shownKey === bar.key
+              ? ''
+              : text('actualKey', bar.shownKey),
+            bar.mode ? text('mode', bar.mode) : '',
+          ),
         )
       if (bar.time)
         out.push(
@@ -2999,6 +3163,8 @@ function barMscx(
             bar.symbol ? text('subtype', bar.symbol === 'common' ? 1 : 2) : '',
             text('sigN', bar.time[0]),
             text('sigD', bar.time[1]),
+            bar.printedBeats ? text('textN', bar.printedBeats) : '',
+            bar.beamGroups ? beamGroupsMscx(bar.beamGroups, bar.time[1]) : '',
           ),
         )
       if (top) out.push(...bar.signs)
@@ -3086,9 +3252,7 @@ function barMscx(
                 tag('next', {}, location({ bar: event.bar, at: event.at, voice, staff }, to)),
               ),
             ),
-            ...grace.notes.map((note) =>
-              tag('Note', {}, text('pitch', note.pitch), text('tpc', note.tpc)),
-            ),
+            ...grace.notes.map((note) => tag('Note', {}, pitchMscx(note))),
           ),
         ),
         eventMscx(event, voice, staff),
@@ -3247,8 +3411,7 @@ function eventMscx(event: MscxEvent, voice: number, staff: number): string {
             )
           : '',
         note.finger ? tag('Fingering', {}, text('text', note.finger)) : '',
-        text('pitch', note.pitch),
-        text('tpc', note.tpc),
+        pitchMscx(note),
       )
     }),
     ...event.jazz.map(jazzMscx),

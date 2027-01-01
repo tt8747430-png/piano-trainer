@@ -1,6 +1,6 @@
 const ALONE = 0.05
 
-export const BARS_PER_SYSTEM = { min: 1, max: 12 } as const
+export const BARS_PER_SYSTEM = { min: 1, max: 12, standard: 4 } as const
 export type BarsPerSystem = 'fit' | 'breaks' | number
 
 export interface SystemRoom {

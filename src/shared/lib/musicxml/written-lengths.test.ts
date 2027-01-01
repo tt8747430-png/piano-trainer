@@ -46,3 +46,29 @@ describe('a note written as one value in the file', () => {
     expect(bar(2, [2, 'start'], [2, 'stop'], 2)).toEqual([false, false, false])
   })
 })
+
+const QUARTER = 10_080
+const triplet =
+  '<note><pitch><step>C</step><octave>5</octave></pitch><duration>3</duration><type>eighth</type><time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification></note>'
+
+it.each([
+  [
+    'a bar’s rest in 3/4',
+    1,
+    '<note><rest measure="yes"/><duration>3</duration><type>whole</type></note>',
+    3 * QUARTER,
+  ],
+  [
+    'a whole rest in 3/4',
+    1,
+    '<note><rest/><duration>3</duration><type>whole</type></note>',
+    3 * QUARTER,
+  ],
+  ['a triplet whose notes the file rounds', 8, triplet.repeat(3), QUARTER],
+])('makes a bar as long as %s', (_, divisions, music, ticks) => {
+  const { bars } = readMusicXml(`<score-partwise version="4.0">
+<part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>
+<part id="P1"><measure number="1"><attributes><divisions>${divisions}</divisions><time><beats>3</beats><beat-type>4</beat-type></time></attributes>${music}</measure></part></score-partwise>`)
+
+  expect(bars[0]?.ticks).toBe(ticks)
+})

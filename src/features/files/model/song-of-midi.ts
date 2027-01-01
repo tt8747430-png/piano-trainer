@@ -35,7 +35,7 @@ import {
   type TempoChange,
   type Tick,
 } from '@piano/music'
-import { ticksOf, type Duration } from '@piano/music/notation'
+import { BARS_PER_SYSTEM, ticksOf, type Duration } from '@piano/music/notation'
 import type { LeftKind } from './draft-of-score'
 import { MOST_NOTES, refusalOf, titleOf, type SongFileResult } from './song-of-music-xml'
 
@@ -52,7 +52,6 @@ export interface MidiImportChoice {
 export const MIDI_IMPORT: MidiImportChoice = { split: midi(60), quantize: 'auto', chords: false }
 const BASS_BELOW: Midi = midi(60)
 const MIDI_TEMPO = 120
-const BARS_PER_SYSTEM = 4
 
 function takeOf(parts: readonly MidiPart[], msPerTick: number, tempo: number, meter: Meter): Take {
   const notes = parts
@@ -393,8 +392,9 @@ export function songOfMidi(
       })
       return {
         mark: { kind: 'verse' },
-        systems: Array.from({ length: Math.ceil(section.bars / BARS_PER_SYSTEM) }, (_, i) =>
-          bars.slice(i * BARS_PER_SYSTEM, (i + 1) * BARS_PER_SYSTEM),
+        systems: Array.from(
+          { length: Math.ceil(section.bars / BARS_PER_SYSTEM.standard) },
+          (_, i) => bars.slice(i * BARS_PER_SYSTEM.standard, (i + 1) * BARS_PER_SYSTEM.standard),
         ),
       }
     }),

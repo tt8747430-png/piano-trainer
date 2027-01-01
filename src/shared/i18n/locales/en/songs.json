@@ -593,6 +593,7 @@
     "problem": {
       "not-read": "The file couldn’t be opened. Choose it again, or save it on this device first.",
       "not-a-score": "There’s no score in it. Import opens MusicXML (.musicxml, .mxl, .xml), MuseScore (.mscz, .mscx) and MIDI (.mid) files.",
+      "old-musescore": "It was saved in MuseScore 1 or 2. Open it in MuseScore 3 or later and save it again, or export it from there as MusicXML.",
       "too-large": "It’s too large to open as a song.",
       "broken": "The file is damaged and can’t be read.",
       "different-players": "The files are for different instruments, so they can’t be movements of one song. Import them one at a time."
@@ -641,10 +642,7 @@
       "chords": "Chord symbols the app can’t read",
       "endings": "Endings past the fourth",
       "marks": "Articulations, ornaments and technique the app doesn’t write",
-      "voices": "Second voices and chords on a single staff",
-      "clefs": "Clef changes on a single staff",
-      "lyrics": "Lyrics on other staves",
-      "staves": "A piano part’s staves past two",
+      "clefs": "Clef changes inside a bar, moved to the next bar",
       "tempo": "A tempo outside 20–300 BPM, set to the nearest"
     }
   }

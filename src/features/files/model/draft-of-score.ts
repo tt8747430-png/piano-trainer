@@ -44,17 +44,22 @@ import {
   voiceOf,
   type ExtraStaff,
 } from '@piano/music'
-import { isSingleStaff, PIANO_STAVES, singleStaff, staffPlace } from '@piano/music/notation'
+import {
+  BARS_PER_SYSTEM,
+  isSingleStaff,
+  PIANO_STAVES,
+  singleStaff,
+  staffPlace,
+} from '@piano/music/notation'
 import { readSongFileData } from './app-data'
 import { keepNeededBeams } from './imported-beams'
 import { printedName } from './part-names'
 
-export const LEFT_KINDS = [...LEFT_OUT, 'voices', 'clefs', 'lyrics', 'staves', 'tempo'] as const
+export const LEFT_KINDS = [...LEFT_OUT, 'tempo'] as const
 export type LeftKind = (typeof LEFT_KINDS)[number]
 export type LeftCounts = Readonly<Partial<Record<LeftKind, number>>>
 
 const NEW_SONG_TEMPO = 90
-const BARS_PER_SYSTEM = 4
 
 const LABEL_MAX = 12
 
@@ -101,7 +106,7 @@ function foundForm(score: ReadScore): Form {
     const systems: number[] = []
     let count = 0
     for (let index = start; index < end; index += 1) {
-      const breaks = broken ? bars[index]?.systemStart === true : count === BARS_PER_SYSTEM
+      const breaks = broken ? bars[index]?.systemStart === true : count === BARS_PER_SYSTEM.standard
       if (count > 0 && breaks) {
         systems.push(count)
         count = 0

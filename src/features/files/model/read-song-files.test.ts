@@ -85,6 +85,17 @@ describe('readSongFiles', () => {
     expect(await readSongFiles([...good, bad])).toMatchObject({ problem, file: 'bad.musicxml' })
   })
 
+  it.each([
+    ['1', '1.14', 'old-musescore'],
+    ['2', '2.06', 'old-musescore'],
+    ['3', '3.02', undefined],
+  ])('tells a MuseScore %s file by its version', async (_, version, problem) => {
+    const mscx = `<museScore version="${version}"><Score><Part><Staff id="1"/></Part><Staff id="1"><Measure><voice><Chord><durationType>whole</durationType><Note><pitch>60</pitch><tpc>14</tpc></Note></Chord></voice></Measure></Staff></Score></museScore>`
+    const read = await readSongFiles([fileOf('old.mscx', encode(mscx))])
+
+    expect('problem' in read ? read.problem : undefined).toBe(problem)
+  })
+
   it('says a file the browser cannot read was not read', async () => {
     const gone = {
       name: 'moved.musicxml',

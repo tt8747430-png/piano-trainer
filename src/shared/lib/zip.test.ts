@@ -19,6 +19,6 @@ describe('writeZip', () => {
     expect(packed.length).toBeLessThan(xml.length / 4)
     expect(new TextDecoder().decode(packed.subarray(30, 38))).toBe('mimetype')
     expect(new DataView(packed.buffer).getUint16(8, true)).toBe(STORED)
-    expect(await unzipScore(packed)).toBe(xml)
+    expect((await unzipScore(packed)).text).toBe(xml)
   })
 })

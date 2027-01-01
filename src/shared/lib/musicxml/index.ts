@@ -1,4 +1,4 @@
-export { isMscx, musicXmlToMscx, mscxToMusicXml } from './mscx'
+export { isMscx, musicXmlToMscx, mscxToMusicXml, OldMuseScoreError } from './mscx'
 export {
   isPackedScore,
   isZip,
@@ -8,6 +8,7 @@ export {
   writeMscz,
   writeMxl,
   type MusicFile,
+  type PackedScore,
 } from './mxl'
 export type { ScoreCredits } from './credits'
 export { readOpus } from './opus'
