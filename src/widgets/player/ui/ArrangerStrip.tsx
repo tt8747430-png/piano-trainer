@@ -6,8 +6,7 @@ import { cn } from '@piano/ui/lib'
 import { Toolbar, Button, PlayButton } from '@piano/ui'
 import type { ArrangerAt } from '../model/arranger-at'
 import type { ArrangerPanel } from '../model/use-arranger-play'
-
-const ROMAN = { 1: 'I', 2: 'II', 3: 'III' } as const
+import { ROMAN } from './marks-line'
 
 export type ArrangerSize = 'full' | 'compact' | 'minimized'
 

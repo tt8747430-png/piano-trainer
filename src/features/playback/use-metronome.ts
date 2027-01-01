@@ -75,7 +75,7 @@ export function useMetronome(): Metronome {
   const latest = useRef(settings)
   const run = useRef<Run | null>(null)
   const waiting = useRef<symbol | null>(null)
-  const tapper = useTapTempo()
+  const tapTempo = useTapTempo()
   const [playing, setPlaying] = useState(false)
   useWakeLock(playing)
 
@@ -209,7 +209,7 @@ export function useMetronome(): Metronome {
     setFlash: (flash) => save({ flash }),
     tempoNow,
     tap() {
-      const bpm = tapper.tap()
+      const bpm = tapTempo()
       if (bpm !== null) setTempo(bpm)
     },
   }

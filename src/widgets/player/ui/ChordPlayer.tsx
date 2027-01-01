@@ -18,15 +18,10 @@ import {
   useShortcutsPlatform,
 } from '@piano/ui/lib'
 import { CountInBeat, HiddenTitle, type TransportPlayback } from '@piano/ui/music'
-import {
-  duplicateChord,
-  relayMeter,
-  sectionBars,
-  sectionKindName,
-  setChord,
-} from '@piano/music/arrangement'
+import { duplicateChord, sectionBars, sectionKindName, setChord } from '@piano/music/arrangement'
 import { beatsPerBar, parseNumerals } from '@piano/music'
 import { PLAYER_KEYS } from '../model/player-keys'
+import { useRelayMeter } from '../model/use-relay-meter'
 import { arrangerAt } from '../model/arranger-at'
 import { chordAt, chordBefore } from '../model/chart-places'
 import type { ChordPlayerRoutes } from '../model/chord-player-routes'
@@ -165,12 +160,10 @@ export function ChordPlayer({
     next: chordsAfter(shown.key, before),
     before,
   }
+  const relay = useRelayMeter(hand)
   const chooseStyle = (chosen: Style) => {
-    hand.setBand({ style: chosen.id })
-    if (chosen.meter !== hand.sheet.meter) {
-      hand.edit((sheet) => relayMeter(sheet, chosen.meter))
-      edits.undoable(t('chordPlayer.laidOut', { meter: chosen.meter }))
-    }
+    if (chosen.meter === hand.sheet.meter) hand.setBand({ style: chosen.id })
+    else relay(chosen.meter, chosen.id)
   }
   const openedChord = opened ? chordAt(shown, opened.place) : undefined
   const wrongBar = useMemo(() => {

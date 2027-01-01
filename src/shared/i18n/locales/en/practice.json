@@ -1024,7 +1024,6 @@
         "led": "Voice-led",
         "block": "Block"
       },
-      "relaid": "Laid out in {{meter}}",
       "follow": "Play on an arranger keyboard",
       "followAbout": "Your Yamaha arranger (Genos, Tyros, PSR) plays the style instead of the app. It starts, changes its variation and ends with the chord sheet."
     }

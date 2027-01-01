@@ -12,11 +12,12 @@ import {
 import { setChordPlayer } from '@/features/preferences'
 import { localText } from '@/shared/i18n'
 import { formatPercent, useLocale } from '@piano/ui/lib'
-import { relayMeter, SHEET_METERS, type SheetMeter } from '@piano/music/arrangement'
+import { SHEET_METERS, type SheetMeter } from '@piano/music/arrangement'
 import { KEYBOARD_SOUNDS, pitchClassOf, pitchClass } from '@piano/music'
 import { CHORD_SHOWS, type ChordShow } from '../model/view'
-import { Group, Choice, Field, Listbox, Row, sayUndo, Slider, Stepper } from '@piano/ui'
-import { watchChordTracks, type ChordTrackInHand } from '../model/use-chord-track'
+import { Group, Choice, Field, Listbox, Row, Slider, Stepper } from '@piano/ui'
+import type { ChordTrackInHand } from '../model/use-chord-track'
+import { useRelayMeter } from '../model/use-relay-meter'
 
 const STEP = 5
 
@@ -128,6 +129,7 @@ export function ChartBody({
 }) {
   const { t } = useTranslation('practice')
   const prefs = useSettings(selectChordPlayer)
+  const relay = useRelayMeter(hand)
   const settingsStore = useSettingsStoreApi()
   return (
     <div className="flex flex-col gap-6">
@@ -148,8 +150,7 @@ export function ChartBody({
         options={SHEET_METERS.map((meter) => ({ value: meter, label: meter }))}
         onChange={(meter: SheetMeter) => {
           if (meter === hand.sheet.meter) return
-          hand.edit((sheet) => relayMeter(sheet, meter))
-          sayUndo(t('chordPlayer.settings.relaid', { meter }), hand.undo, watchChordTracks)
+          relay(meter)
         }}
       />
       <Choice

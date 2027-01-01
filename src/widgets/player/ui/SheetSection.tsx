@@ -12,6 +12,7 @@ import {
   sectionChords,
   SECTION_REPEATS,
   SHEET_SECTION_KINDS,
+  VARIATIONS,
   type SheetMeter,
   type SheetSection as Section,
 } from '@piano/music/arrangement'
@@ -24,7 +25,6 @@ import { ARROWS, revealChord, tileToward } from './tile-focus'
 
 const STILL = () => null
 
-const VARIATIONS = [1, 2, 3, 4] as const
 const REPEATS = Array.from(
   { length: SECTION_REPEATS.max - SECTION_REPEATS.min + 1 },
   (_, at) => SECTION_REPEATS.min + at,
