@@ -5,6 +5,7 @@ import {
   type EditSearch,
   type ScoreEditorValue,
 } from '@/features/edit-score'
+import { barsOf } from '@/entities/piece'
 import { useSetSearch } from '@/shared/lib'
 
 export type EditorOpening = Pick<EditSearch, 'bar' | 'flow' | 'credits'>
@@ -21,8 +22,10 @@ export function useEditorAddress(
     },
     [store],
   )
-  const openAt = useEffectEvent((printed: number) => {
-    goToBar(printed)
+  const openAt = useEffectEvent((position: number) => {
+    const start = barsOf(store.getState().draft)[position - 1]?.start
+    if (start !== undefined)
+      store.dispatch({ type: 'place', tick: start, layer: store.getState().layer })
     setSearch({ bar: undefined })
   })
   useEffect(() => {

@@ -20,12 +20,13 @@ import {
   type SpelledNote,
   type Tick,
 } from '@piano/music'
-import { noteLine, type NoteLineMeter } from '@/shared/lib/schedule'
+import type { ChartBar } from '@piano/music/arrangement'
+import { NOTE_LINE_METERS, noteLine, type NoteLineMeter } from '@/shared/lib/schedule'
+import { isOneOf } from '@piano/ui/lib'
 
 export type NotesBlock = Extract<LessonBlock, { kind: 'notes' }>
 
-const LINE_METERS: readonly string[] = ['2/4', '3/4', '4/4', '6/8', '12/8']
-const isLineMeter = (meter: string): meter is NoteLineMeter => LINE_METERS.includes(meter)
+const isLineMeter = isOneOf(NOTE_LINE_METERS)
 
 interface LineNote {
   readonly midi: Midi
@@ -84,7 +85,15 @@ export function exampleMusic(block: NotesBlock): PieceMusic {
   }
 }
 
-export type ExampleRefusal = 'marks' | 'chords' | 'staves' | 'rhythm' | 'timeSignature'
+export type ExampleRefusal =
+  'marks' | 'chordSymbols' | 'chords' | 'staves' | 'rhythm' | 'timeSignature' | 'empty'
+
+const PLAIN_BAR: ReadonlySet<string> = new Set<keyof ChartBar>([
+  'chords',
+  'beats',
+  'beatsBeforeChords',
+  'hands',
+])
 
 const VALUES: readonly (readonly [number, string])[] = [
   [4, '1'],
@@ -147,12 +156,16 @@ export function exampleBlock(
 ): { ok: true; block: NotesBlock } | { ok: false; why: ExampleRefusal } {
   const { chart, staves } = readMusic(music)
   if (!isLineMeter(chart.meter)) return { ok: false, why: 'timeSignature' }
-  if (
-    chart.sections.some((section) =>
-      section.systems.some((system) => system.some((bar) => bar.keyChange || bar.meterChange)),
-    )
-  )
+  const bars = chart.sections.flatMap((section) => section.systems.flat())
+  if (bars.some((bar) => bar.keyChange || bar.meterChange))
     return { ok: false, why: 'timeSignature' }
+  if (bars.some((bar) => bar.chords.length > 0)) return { ok: false, why: 'chordSymbols' }
+  const marksApart = [chart.pedal, chart.spans, ...staves.map((staff) => staff.spans)]
+  if (
+    marksApart.some((marks) => marks && marks.length > 0) ||
+    bars.some((bar) => Object.keys(bar).some((key) => !PLAIN_BAR.has(key)))
+  )
+    return { ok: false, why: 'marks' }
   const meter = chart.meter
   const ticks = beatsToTicks(beatsPerBar(meter))
   const marked = (each: { marks?: unknown; finger?: unknown; lyrics?: unknown }) =>
@@ -169,7 +182,6 @@ export function exampleBlock(
     )
     clef = staff.clef === 'bass' ? 'bass' : 'treble'
   } else {
-    const bars = chart.sections.flatMap((section) => section.systems.flat())
     const hand = (side: 'rh' | 'lh') =>
       bars.flatMap((bar, at) =>
         (bar.hands?.[side] ?? []).map((each) => ({
@@ -184,6 +196,9 @@ export function exampleBlock(
   for (const line of [upper, lower]) {
     if (line === 'marks' || line === 'chords' || line === 'rhythm') return { ok: false, why: line }
   }
+  const line = upper || lower
+  if (!line) return { ok: false, why: 'empty' }
+  if (lower !== undefined) clef = upper ? 'treble' : 'bass'
   const { bass: _bass, key: _key, meter: _meter, ...rest } = block
   const sameKey = keyText(chart.key) === keyText(C_MAJOR)
   return {
@@ -191,8 +206,8 @@ export function exampleBlock(
     block: {
       ...rest,
       clef,
-      notes: upper,
-      ...(lower !== undefined ? { bass: lower } : {}),
+      notes: line,
+      ...(upper && lower ? { bass: lower } : {}),
       ...(meter === '4/4' ? {} : { meter }),
       ...(sameKey ? {} : { key: chart.key }),
     },
