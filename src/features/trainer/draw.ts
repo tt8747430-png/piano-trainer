@@ -13,7 +13,7 @@ import {
   numeralChord,
   parseNumerals,
   PITCH_CLASSES,
-  pitchClass,
+  keyFrom,
   pitchClassOf,
   placeScale,
   qualityRootSpelling,
@@ -227,9 +227,6 @@ function chordRound(
   }
 }
 
-const keyFrom = (from: Midi, root: SpelledNote): Midi =>
-  midi(from + pitchClass(pitchClassOf(root) - from))
-
 export const intervalQuestion = (
   interval: ReferenceInterval,
   low: Midi,
@@ -249,7 +246,7 @@ function intervalRound(asks: Extract<Asks, { kind: 'intervals' }>, random: () =>
   const lowNote = asks.roots?.length
     ? pick(asks.roots, random)
     : plainestRootSpelling(pick(PITCH_CLASSES, random), [INTERVALS[interval]])
-  const low = keyFrom(asks.drill === 'ear' ? EAR_LOW : MIDDLE_C, lowNote)
+  const low = keyFrom(asks.drill === 'ear' ? EAR_LOW : MIDDLE_C, pitchClassOf(lowNote))
   const asked = intervalQuestion(
     interval,
     low,

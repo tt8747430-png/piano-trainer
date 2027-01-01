@@ -71,7 +71,7 @@ export function TrainerRunResults({
         averageMs: summary.averageMs,
         streak: summary.bestStreak,
       })
-  const reviews = !cards && missed.length > 0 ? onReview : undefined
+  const reviews = missed.length > 0 ? onReview : undefined
   return (
     <RunSummary
       title={t('summary.title')}
@@ -101,7 +101,7 @@ export function TrainerRunResults({
       }
     >
       {nextLevel ? <NextLevel {...nextLevel} /> : null}
-      {children ?? (cards || missed.length === 0 ? null : <MissedRounds missed={missed} />)}
+      {children ?? (missed.length === 0 ? null : <MissedRounds missed={missed} />)}
       {next}
     </RunSummary>
   )

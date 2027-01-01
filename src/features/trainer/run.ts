@@ -3,7 +3,7 @@ import type { Midi } from '@piano/music'
 import { givenOf, isCard, type Question, type RoundState } from './round-machine'
 import { savedOf } from './saved-question'
 
-interface AnsweredRound {
+export interface AnsweredQuestion {
   readonly question: Question
   readonly correct: boolean
   readonly ms: number
@@ -12,7 +12,7 @@ interface AnsweredRound {
 
 export interface RunState {
   readonly rounds: number
-  readonly answered: readonly AnsweredRound[]
+  readonly answered: readonly AnsweredQuestion[]
   readonly shownAt: number
   readonly streak: number
   readonly bestStreak: number

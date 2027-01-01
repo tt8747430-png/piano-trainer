@@ -178,7 +178,7 @@ type RoundResult =
   | { readonly kind: 'choice'; readonly correct: boolean; readonly chosen: string }
   | { readonly kind: 'note'; readonly correct: boolean; readonly played: Midi }
   | { readonly kind: 'degrees'; readonly correct: boolean; readonly played: readonly Midi[] }
-  | { readonly kind: 'revealed'; readonly correct: true; readonly played?: true }
+  | { readonly kind: 'revealed'; readonly correct: boolean; readonly played?: true }
   | { readonly kind: 'shown'; readonly correct: false }
 
 export interface RoundState {
@@ -196,6 +196,7 @@ export type RoundEvent =
   | { readonly type: 'check' }
   | { readonly type: 'choose'; readonly option: string }
   | { readonly type: 'reveal' }
+  | { readonly type: 'timeUp' }
 
 const LAST_KEYS = 16
 
@@ -295,10 +296,11 @@ export function roundReducer(state: RoundState, event: RoundEvent): RoundState {
           }
         : state
     case 'reveal':
+    case 'timeUp':
       return {
         ...state,
         result: isCard(question)
-          ? { kind: 'revealed', correct: true }
+          ? { kind: 'revealed', correct: event.type === 'reveal' }
           : { kind: 'shown', correct: false },
       }
   }

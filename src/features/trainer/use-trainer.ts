@@ -151,14 +151,15 @@ export function useTrainer(asks: Asks, options: TrainerOptions): TrainerRun {
   }
 
   const moveOn = useEffectEvent(next)
-  const autoNext = options.autoNext === true && result?.correct === true && !summed
+  const settled = result?.correct === true || result?.kind === 'revealed'
+  const autoNext = options.autoNext === true && settled && !summed
   useEffect(() => {
     if (!autoNext) return
     const timer = setTimeout(moveOn, AUTO_NEXT_MS)
     return () => clearTimeout(timer)
   }, [autoNext, round])
 
-  const timeUp = useEffectEvent(() => send({ type: 'reveal' }))
+  const timeUp = useEffectEvent(() => send({ type: 'timeUp' }))
   const limitMs = (options.limit ?? 0) * 1000
   const waiting = limitMs > 0 && result === null && !summed
   useEffect(() => {

@@ -48,3 +48,8 @@ describe('a card answered on the keys', () => {
     expect(played({ ...TRIAD, show: 'keys' }, [60, 64, 67])).toBeNull()
   })
 })
+
+it('counts a card as missed when its time runs out', () => {
+  const ended = roundReducer(startRound(TRIAD), { type: 'timeUp' })
+  expect(ended.result).toEqual({ kind: 'revealed', correct: false })
+})

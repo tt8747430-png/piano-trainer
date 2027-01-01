@@ -1,15 +1,9 @@
+import type { AnsweredQuestion } from './run'
 import { missedAnswers, type PracticeRun, type RunKey, type SavedAnswer } from '@/entities/progress'
 import { midi, pitchClass, plainSpelling, type Midi, type SpelledNote } from '@piano/music'
 import { spelledTargets } from './round-keys'
 import type { Question } from './round-machine'
 import { questionOf, savedOf } from './saved-question'
-
-export interface AnsweredQuestion {
-  readonly question: Question
-  readonly correct: boolean
-  readonly ms: number
-  readonly given?: string | readonly Midi[]
-}
 
 export function answeredOf(saved: SavedAnswer): AnsweredQuestion | null {
   const question = questionOf(saved.asked)

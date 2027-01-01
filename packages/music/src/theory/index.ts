@@ -105,6 +105,7 @@ export {
 } from './note'
 export {
   INTERVALS,
+  intervalNumber,
   intervalBetween,
   movedByInterval,
   qualifiedInterval,

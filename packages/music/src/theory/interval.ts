@@ -37,6 +37,9 @@ export const labelled = (steps: number, semitones: number): LabelledInterval => 
   degree: degreeLabel(steps, semitones),
 })
 
+export const intervalNumber = ({ degree }: Pick<LabelledInterval, 'degree'>): number =>
+  Number(degree.replace(/\D/g, ''))
+
 export const INTERVALS = {
   r: labelled(0, 0),
   m2: labelled(1, 1),

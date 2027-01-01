@@ -13,6 +13,7 @@ import {
   LETTERS,
   type SpelledNote,
   readChordSymbol,
+  intervalNumber,
 } from '@piano/music'
 import { childOf, childrenOf, numberAt, tag, text, textAt, textOf, type XmlElement } from './xml'
 
@@ -231,7 +232,7 @@ const kindTones = (kind: string): Degree[] | undefined =>
 
 const qualityTones = (quality: ChordKind): Degree[] =>
   qualityIntervals(quality).map((interval) => ({
-    degree: Number(interval.degree.replace(/\D/g, '')),
+    degree: intervalNumber(interval),
     semitones: interval.semitones,
   }))
 

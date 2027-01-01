@@ -13,6 +13,7 @@ import {
   type NoteSpeller,
   type SpelledNote,
   type Tone,
+  intervalNumber,
 } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import { cadenceNumerals } from './ladders/cadences'
@@ -66,16 +67,13 @@ function chordWhy(
 }
 
 function intervalWhy(question: Extract<Question, { interval: unknown; low: Midi }>): LocalizedWhy {
-  const { steps } = INTERVALS[question.interval]
-  const semitones = question.high - question.low
-  const number = steps + 1 + (semitones >= 12 ? 7 : 0)
   return {
     key: 'interval',
     values: {
       low: printedNote(question.lowNote),
       high: printedNote(question.highNote),
-      number,
-      count: semitones,
+      number: intervalNumber(INTERVALS[question.interval]),
+      count: question.high - question.low,
       interval: question.interval,
     },
   }
