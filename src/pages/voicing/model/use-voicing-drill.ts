@@ -72,7 +72,7 @@ export function useVoicingDrill(voicing: SavedVoicing, way: DrillWay): VoicingDr
       if (last) setEnded(Date.now())
       if (state.outcome === 'correct') return dispatch({ type: 'advance', arrival: state.arrival })
       setSkipped((now) => new Set([...now, at]))
-      dispatch({ type: 'next' })
+      dispatch({ type: 'skip' })
     },
   }
 }

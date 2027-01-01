@@ -56,6 +56,7 @@ export type PracticeEvent =
   | { readonly type: 'end' }
   | { readonly type: 'reach'; readonly beatGroup: number }
   | { readonly type: 'next' }
+  | { readonly type: 'skip' }
   | { readonly type: 'advance'; readonly arrival: number }
   | { readonly type: 'prev' }
   | { readonly type: 'back' }
@@ -365,6 +366,8 @@ export function practiceReducer(state: PracticeState, event: PracticeEvent): Pra
     }
     case 'next':
       return staysAtEnd(state) ? state : next({ ...state, skipped: true })
+    case 'skip':
+      return next({ ...state, skipped: true })
     case 'advance':
       return event.arrival === state.arrival ? advance(state) : state
     case 'prev':
