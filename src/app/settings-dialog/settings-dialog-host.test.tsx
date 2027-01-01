@@ -15,6 +15,7 @@ import { ChangePasswordPage, EditProfilePage, EmailPage } from '@/pages/settings
 import { allLocalesReady } from '@/shared/i18n'
 import { SignedIn } from '@/shared/lib/account/testing/signed-in'
 import { SignedOut } from '@/shared/lib/account/testing/signed-out'
+import { FullScreenLayout } from '../FullScreenLayout'
 import { opensAsDialog } from './background'
 import { SettingsDialogHost } from './SettingsDialogHost'
 
@@ -46,7 +47,10 @@ afterEach(() => page.viewport(was.width, was.height))
 
 async function open(entries: string[], width: number, Account = SignedOut) {
   await page.viewport(width, 800)
-  const root = createRootRoute({
+  const root = createRootRoute()
+  const shell = createRoute({
+    getParentRoute: () => root,
+    id: 'shell',
     component: () => (
       <>
         <Outlet />
@@ -54,11 +58,18 @@ async function open(entries: string[], width: number, Account = SignedOut) {
       </>
     ),
   })
+  const fullScreen = createRoute({
+    getParentRoute: () => root,
+    id: 'full-screen',
+    component: FullScreenLayout,
+  })
+  const onFullScreen = (path: string, name: string) =>
+    createRoute({ getParentRoute: () => fullScreen, path, component: () => <h1>{name}</h1> })
   const place = (path: string, name: string) =>
-    createRoute({ getParentRoute: () => root, path, component: () => <h1>{name}</h1> })
+    createRoute({ getParentRoute: () => shell, path, component: () => <h1>{name}</h1> })
   const settings = (path: string, name: string) =>
     createRoute({
-      getParentRoute: () => root,
+      getParentRoute: () => shell,
       path,
       ...opensAsDialog,
       component: () => <h1>{name}</h1>,
@@ -67,15 +78,23 @@ async function open(entries: string[], width: number, Account = SignedOut) {
   const make = () =>
     createRouter({
       routeTree: root.addChildren([
-        place('/', 'Behind: Learn'),
-        place('/songs', 'Behind: Songs'),
-        settings('/settings', 'Behind: Settings'),
-        settings('/settings/about', 'Behind: About'),
-        ...[
-          { path: '/settings/account/email', component: EmailPage },
-          { path: '/settings/account/profile', component: EditProfilePage },
-          { path: '/settings/account/password', component: ChangePasswordPage },
-        ].map((shown) => createRoute({ getParentRoute: () => root, ...opensAsDialog, ...shown })),
+        fullScreen.addChildren([
+          onFullScreen('/edit', 'Behind: Editor'),
+          onFullScreen('/account/sign-in', 'Behind: Sign in'),
+        ]),
+        shell.addChildren([
+          place('/', 'Behind: Learn'),
+          place('/songs', 'Behind: Songs'),
+          settings('/settings', 'Behind: Settings'),
+          settings('/settings/about', 'Behind: About'),
+          ...[
+            { path: '/settings/account/email', component: EmailPage },
+            { path: '/settings/account/profile', component: EditProfilePage },
+            { path: '/settings/account/password', component: ChangePasswordPage },
+          ].map((shown) =>
+            createRoute({ getParentRoute: () => shell, ...opensAsDialog, ...shown }),
+          ),
+        ]),
       ]),
       history,
     })
@@ -107,6 +126,23 @@ it('shows the page Settings was opened over once the window is wide', async () =
   await expect.element(settingsWindow).toBeVisible()
   await expect.poll(() => page.getByText('Behind: Songs').elements().length).toBe(1)
   expect(page.getByText('Behind: About').elements()).toHaveLength(0)
+  await settingsWindow.getByRole('button', { name: 'Close' }).click()
+  await closed()
+  expect(history.location.pathname).toBe('/songs')
+})
+
+it('opens over a full-screen page and closes back to it', async () => {
+  const { history } = await open(['/songs', '/edit?takes=true', '/settings/about'], 1280)
+  await expect.element(settingsWindow).toBeVisible()
+  await expect.poll(() => page.getByText('Behind: Editor').elements().length).toBe(1)
+  await settingsWindow.getByRole('button', { name: 'Close' }).click()
+  await closed()
+  expect(history.location.href).toBe('/edit?takes=true')
+})
+
+it('opens over the page before signing in, never over the sign-in page', async () => {
+  const { history } = await open(['/songs', '/account/sign-in', '/settings/about'], 1280)
+  await expect.element(settingsWindow).toBeVisible()
   await settingsWindow.getByRole('button', { name: 'Close' }).click()
   await closed()
   expect(history.location.pathname).toBe('/songs')

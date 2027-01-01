@@ -28,6 +28,8 @@ const PAGES: Readonly<Record<string, (loaded: Screens) => ComponentType>> = {
   '/settings/privacy': (loaded) => loaded.ProfilePrivacyPage,
 } satisfies Partial<Record<AppPath, (loaded: Screens) => ComponentType>>
 
+const isSigningIn = (path: string) => isAtOrUnder(path, '/account') || isAt(path, '/auth/callback')
+
 interface Loaded {
   readonly screens?: Screens
   readonly admin?: AdminScreens
@@ -51,7 +53,7 @@ export function SettingsDialogHost() {
   const { history } = useRouter()
   const wide = useMediaQuery(LAPTOP)
   useEffect(() => {
-    if (opensInDialog(location.pathname)) return
+    if (opensInDialog(location.pathname) || isSigningIn(location.pathname)) return
     const { settings, settingsOver, __TSR_index: index } = location.state
     rememberBackground({ href: location.href, index: settings ? settingsOver : index })
   }, [location])

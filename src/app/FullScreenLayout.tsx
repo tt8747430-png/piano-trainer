@@ -3,6 +3,7 @@ import { cn } from '@piano/ui/lib'
 import { SearchPaletteProvider } from '@/widgets/search-palette'
 import { CONTENT_ID } from './content-id'
 import { FULL_SCREEN_SCROLL_MARK } from './full-screen-scroll'
+import { SettingsDialogHost } from './settings-dialog/SettingsDialogHost'
 
 export function FullScreenLayout() {
   const edgeToEdge = useRouterState({
@@ -24,6 +25,7 @@ export function FullScreenLayout() {
     >
       <SearchPaletteProvider>
         <Outlet />
+        <SettingsDialogHost />
       </SearchPaletteProvider>
     </main>
   )
