@@ -5,11 +5,11 @@ import { tupletWord } from '@/features/edit-score'
 import type { Tick } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import type { ScoreLayout } from '@piano/ui/score'
-import type { SheetGestures } from '../model/sheet-gestures'
+import { voicePlaceOf, type SheetGestures } from '../model/sheet-gestures'
 import { barNumberAt } from '../model/system-bars'
 import type { SystemBars } from '../model/system-music'
 import { leftToScroll } from '../model/tap-through'
-import { around } from '../model/target-box'
+import { boxAround } from '../model/target-box'
 import { useScoreDrag } from '../model/use-score-drag'
 import { ScoreTarget } from './ScoreTarget'
 
@@ -36,7 +36,11 @@ export function Tuplets({
     event.stopPropagation()
     if (event.button !== 0 || leftToScroll(event, chosen)) return
     const heads = (layout.heads ?? []).filter(
-      (head) => head.staff === group.staff && head.tick >= group.from && head.tick <= group.last,
+      (head) =>
+        head.staff === group.staff &&
+        head.voice === group.voice &&
+        head.tick >= group.from &&
+        head.tick <= group.last,
     )
     if (heads.length === 0) return
     const highest = Math.min(...heads.map((head) => head.top))
@@ -46,7 +50,7 @@ export function Tuplets({
       drop: ({ dy }) => {
         const end = (group.top + group.bottom) / 2 + dy
         if (above ? end > lowest : end < highest)
-          onSide(staffLayer(group.staff), system.start + group.from, above ? 'below' : 'above')
+          onSide(voicePlaceOf(group), system.start + group.from, above ? 'below' : 'above')
       },
     })
   }
@@ -55,18 +59,18 @@ export function Tuplets({
       caret?.staff === group.staff && caret.tick >= group.from && caret.tick <= group.last
     return (
       <ScoreTarget
-        key={`${group.staff} ${group.from}`}
+        key={`${group.staff} ${group.from} ${group.voice}`}
         name={t('printed.markAt', {
           mark: t(`tuplets.${tupletWord(group.num)}`, { num: group.num }),
           bar: barNumberAt(system, system.start + group.from),
         })}
-        box={around(group, REACH)}
+        box={boxAround(group, REACH)}
         data-slot="tuplet-target"
         drags={chosen}
         onPointerDown={grab(group, chosen)}
         onClick={(event) => {
           event.stopPropagation()
-          onPlace(system.start + group.from, staffLayer(group.staff), false)
+          onPlace(system.start + group.from, staffLayer(group.staff), false, { voice: group.voice })
           onPlace(system.start + group.last, staffLayer(group.staff), true)
         }}
       />

@@ -64,6 +64,7 @@ const show = () =>
               system={SYSTEM}
               headings={['Verse']}
               chords={null}
+              diagrams={false}
               row={ROW}
               size={1}
               onSectionMove={() => false}

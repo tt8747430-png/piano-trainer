@@ -4,7 +4,7 @@ import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import { tappedLine } from '@/shared/lib/exercise/testing'
-import { TICKS_PER_BEAT, type Tick } from '@piano/music'
+import { C_MAJOR, TICKS_PER_BEAT, type Tick } from '@piano/music'
 import type { ScoreLayout } from '@piano/ui/score'
 import '@/styles/index.css'
 import { NOT_AT_CARET } from '../model/chosen'
@@ -58,12 +58,13 @@ function Bar({
         written={[]}
         room={0}
         chordRow={null}
-        chosen={{ ...NOT_AT_CARET, layer: 'rh', selection: null, marks: [] }}
+        chosen={{ ...NOT_AT_CARET, layer: 'rh', voice: 1, selection: null, marks: [] }}
         staff={{ staff: 'treble', ...TREBLE }}
         caret={{ tick: caret, onNote: false, writes }}
         gestures={{
           placesOf: () => PLACES,
           tapsOf: () => PLACES,
+          keyAt: () => C_MAJOR,
           onPlace: setCaret,
           onReach: nothing,
           onDeselect: nothing,
@@ -73,7 +74,13 @@ function Bar({
           },
           onCopyTo: nothing,
         }}
-        notes={{ onDrag: nothing, onLengthen: nothing, onSwap: nothing, onCross: nothing }}
+        notes={{
+          swapPlacesOf: () => [],
+          onDrag: () => false,
+          onLengthen: () => false,
+          onSwap: () => false,
+          onCross: nothing,
+        }}
         onOpen={nothing}
       />
     </div>

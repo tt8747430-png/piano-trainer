@@ -4,6 +4,7 @@ import { elementsIn, SLOT_HOOK } from '@piano/ui/lib'
 import { barUnderPoint } from './bar-under'
 import { BAR_ENDS_HOOK, FIRST_BAR_HOOK, LOOP_SYSTEM_HOOK } from './dom-hooks'
 import { lineOfBar } from './next-line'
+import { ownSheet } from './own-sheet'
 
 function Pane({ left, firsts }: { left: number; firsts: readonly number[] }) {
   return (
@@ -34,8 +35,8 @@ it('looks for bars and lines only in its own of two sheets side by side', async 
   )
   const lines = elementsIn(container, SLOT_HOOK.is('sheet-system'), HTMLElement)
   const [inFirst, , fourth, inSecond] = lines
-  expect(inFirst && barUnderPoint(150, 50, inFirst)).toBe(1)
-  expect(inSecond && barUnderPoint(350, 50, inSecond)).toBe(5)
+  expect(inFirst && barUnderPoint(150, 50, ownSheet(inFirst))).toBe(1)
+  expect(inSecond && barUnderPoint(350, 50, ownSheet(inSecond))).toBe(5)
   expect(inFirst && lineOfBar(5, inFirst)).toBe(fourth)
   expect(inSecond && lineOfBar(5, inSecond)).toBe(inSecond)
 })

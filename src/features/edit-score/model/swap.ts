@@ -16,7 +16,7 @@ function restsIn(from: Tick, to: Tick, starts: readonly Tick[]): Slot[] {
   return cuts.slice(1).map((end, i) => ({ start: cuts[i] ?? from, end, notes: [] }))
 }
 
-function beatsToSwap(
+export function beatsToSwap(
   draft: Draft,
   notes: readonly PlacedNote[],
   rests: readonly DraftRest[],

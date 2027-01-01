@@ -114,7 +114,7 @@ export function BarTaps({
     if (!lines) return
     if (clicked.current) clicked.current.wrote = true
     const clef = staffClefAt(music, index, lines.staff)
-    const key = music.bars[index]?.key ?? music.key
+    const key = gestures.keyAt(at.tick, at.layer)
     gestures.onWrite(at.tick, at.layer, noteAtStaffY(clef, at.y, lines, key).midi)
   }
 
@@ -147,14 +147,7 @@ export function BarTaps({
     }
     const picked = pickAt(layout, point.x, point.y)
     if (picked) {
-      const key = picked.index === undefined || picked.grace ? undefined : picked.midi
-      return onPlace(
-        system.start + picked.tick,
-        staffLayer(picked.staff),
-        extend,
-        key,
-        picked.grace,
-      )
+      return onPlace(system.start + picked.tick, staffLayer(picked.staff), extend, picked)
     }
     const sounding = music.notes.filter((n) => layerOfNote(n) === over)
     const places = tapsOf(over)
@@ -183,6 +176,7 @@ export function BarTaps({
     readonly lines: StaffBox
     readonly applied: number
     readonly lengthened: number
+    readonly stepped: boolean
     readonly takeBack: () => void
   } | null>(null)
   const grab = (point: SheetPoint) => {
@@ -198,8 +192,8 @@ export function BarTaps({
       (selection.staves ?? [layer]).includes(over) &&
       at >= selection.from &&
       at < selection.to
-    if (!inChoice) onPlace(at, over, false, picked.index === undefined ? undefined : picked.midi)
-    pulled.current = { lines, applied: 0, lengthened: 0, takeBack: fromHere() }
+    if (!inChoice) onPlace(at, over, false, picked)
+    pulled.current = { lines, applied: 0, lengthened: 0, stepped: false, takeBack: fromHere() }
     return true
   }
   const pull = (dy: number) => {
@@ -207,16 +201,16 @@ export function BarTaps({
     if (!held) return
     const steps = stepsDragged(dy, held.lines)
     if (steps === held.applied) return
-    notes.onDrag(steps - held.applied, held.applied !== 0)
-    pulled.current = { ...held, applied: steps }
+    if (!notes.onDrag(steps - held.applied, held.stepped)) return
+    pulled.current = { ...held, applied: steps, stepped: true }
   }
   const stretch = (dx: number) => {
     const held = pulled.current
     if (!held) return
     const steps = Math.trunc(dx / (LENGTH_STEP * space))
     if (steps === held.lengthened) return
-    notes.onLengthen(steps - held.lengthened, held.lengthened !== 0)
-    pulled.current = { ...held, lengthened: steps }
+    if (!notes.onLengthen(steps - held.lengthened, held.stepped)) return
+    pulled.current = { ...held, lengthened: steps, stepped: true }
   }
   const choice = useSheetChoice({
     at: (start, point, extend, held) => choose(indexOf(start), point, extend, held),
@@ -250,7 +244,9 @@ export function BarTaps({
     const point = pointOn(event.currentTarget, measure, room, event)
     const head = pickAt(layout, point.x, point.y)
     if (head && head.index !== undefined && !head.grace)
-      return onPlace(system.start + head.tick, staffLayer(head.staff), false)
+      return onPlace(system.start + head.tick, staffLayer(head.staff), false, {
+        voice: head.voice,
+      })
     const at = writtenAt(index, point)
     if (!at || at.layer === 'chords') return
     if (writes) write(index, at)
@@ -262,7 +258,10 @@ export function BarTaps({
       const picked = pickAt(layout, x, y) ?? nearestInBar(layout, measure, x, y)
       if (!picked) return false
       const at = system.start + picked.tick
-      onPlace(at, staffLayer(picked.staff), false, undefined, picked.grace)
+      onPlace(at, staffLayer(picked.staff), false, {
+        ...(picked.voice ? { voice: picked.voice } : {}),
+        ...(picked.grace ? { grace: true } : {}),
+      })
       return true
     })
   const lassoed = (measure: Measure) =>

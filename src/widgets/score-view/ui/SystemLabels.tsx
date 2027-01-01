@@ -23,7 +23,7 @@ export function SystemLabels({
   chords,
   row,
   size,
-  diagrams = false,
+  diagrams,
 }: {
   layout: ScoreLayout
   music: TimedMusic
@@ -34,7 +34,7 @@ export function SystemLabels({
   chords: TimedMusic['chords'] | null
   row: number
   size: number
-  diagrams?: boolean
+  diagrams: boolean
 }) {
   const { t } = useTranslation(['editor', 'music'])
   const unnamed = useEditorState((state) =>

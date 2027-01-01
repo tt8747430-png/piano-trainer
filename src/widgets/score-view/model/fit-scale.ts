@@ -2,7 +2,7 @@ import type { PinchedSize } from '@piano/ui/music'
 
 export const FINGERS = 36
 export const LEDGERS = 16
-const SHEET_SCALE = { min: 0.4, max: 1.6 } as const
+const LEAST_SCALE = 0.4
 const FULL_WIDTH = 760
 const PHONE_SCALE = 0.62
 const LARGE_TEXT_WIDTH = 400
@@ -25,7 +25,7 @@ export function systemFit({
   most?: number
 }): number {
   if (room <= 0 || natural <= 0) return most
-  return Math.min(most, Math.max(SHEET_SCALE.min, (room - labels) / natural))
+  return Math.min(most, Math.max(LEAST_SCALE, (room - labels) / natural))
 }
 
 export function sizesInSight(chosen: PinchedSize, most: number): PinchedSize {

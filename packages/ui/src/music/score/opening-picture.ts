@@ -47,6 +47,16 @@ interface Cut {
   readonly beamed: number
 }
 
+function beatsOf(columns: readonly Column[]): readonly Column[] {
+  const beats = new Map<string, Column>()
+  for (const column of columns) {
+    const beat = `${column.staff} ${column.tick}`
+    const held = beats.get(beat)
+    beats.set(beat, held ? { ...held, right: Math.max(held.right, column.right) } : column)
+  }
+  return [...beats.values()].toSorted((a, b) => a.tick - b.tick)
+}
+
 function cutsOf(columns: readonly Column[], left: number): readonly Cut[] {
   const [first] = columns
   if (!first) return []
@@ -183,7 +193,7 @@ export async function openingPicture(
   )
   const [engraved] = elementsIn(host, 'svg', SVGSVGElement)
   if (!engraved) return ''
-  const columns = (layout.columns ?? []).toSorted((a, b) => a.tick - b.tick)
+  const columns = beatsOf(layout.columns ?? [])
   const bars = shown === 'bars'
   for (const left of engraved.querySelectorAll(LEFT_OUT)) left.remove()
   if (!bars) for (const sign of engraved.querySelectorAll(SIGNS)) sign.remove()

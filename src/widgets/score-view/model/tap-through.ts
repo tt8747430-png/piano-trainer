@@ -60,9 +60,7 @@ export const tapThrough = (tap: Tap): void => passOn(tap, 'click')
 
 export const doubleTapThrough = (tap: Tap): void => passOn(tap, 'dblclick')
 
-const SIGNS = [
-  'mark-target',
-  'chord-target',
+export const SIGNS_BESIDE_NOTES = [
   'rest-target',
   'tuplet-target',
   'syllable-target',
@@ -71,6 +69,7 @@ const SIGNS = [
 ]
   .map((slot) => `[data-slot=${slot}]`)
   .join(',')
+const SIGNS = `[data-slot=mark-target],[data-slot=chord-target],${SIGNS_BESIDE_NOTES}`
 
 export function tapUnder(ended: PointerEvent): void {
   const sign = document

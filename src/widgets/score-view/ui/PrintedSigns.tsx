@@ -12,7 +12,7 @@ import { useSheetLayerName } from '@/features/edit-score'
 import { useDragAlong } from './use-drag-along'
 import { PrintedEdit } from './PrintedEdit'
 import { ScoreTarget } from './ScoreTarget'
-import { around } from '../model/target-box'
+import { boxAround } from '../model/target-box'
 import { useTouchTarget } from './use-touch-target'
 
 export function PrintedSigns({
@@ -57,7 +57,7 @@ export function PrintedSigns({
       trigger={
         <ScoreTarget
           name={name(printed)}
-          box={around(box)}
+          box={boxAround(box)}
           onPointerDown={
             printed.kind === 'clef' && printed.bar > 0
               ? drag({ from: printed.bar, x: barX(printed.bar), staff: printed.staff })

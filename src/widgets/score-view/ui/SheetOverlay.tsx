@@ -27,7 +27,7 @@ export function SheetOverlay({
   firstBar: number
   labelSize: number
   row?: number
-  diagrams?: boolean
+  diagrams: boolean
   playingBar: number | undefined
 }) {
   const {

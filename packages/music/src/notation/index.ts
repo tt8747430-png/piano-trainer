@@ -80,6 +80,7 @@ export {
   resolutionId,
   suspendedRow,
   markOfId,
+  voiceOfLayer,
   noteId,
   pedalId,
   pedalOfId,

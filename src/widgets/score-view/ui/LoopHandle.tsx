@@ -1,7 +1,8 @@
-import { useEffect, useRef, type CSSProperties } from 'react'
+import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, followDrag, GRIP_HOOK, swallowClick } from '@piano/ui/lib'
+import { cn, followDrag, GRIP_HOOK, swallowClick, useLatestCallback } from '@piano/ui/lib'
 import { printedBarNumber, type BarMarks } from '@piano/music'
+import { ownSheet } from '../model/own-sheet'
 
 const STEPS: Readonly<Record<string, number>> = {
   ArrowLeft: -1,
@@ -28,20 +29,14 @@ export function LoopHandle({
   pickup: boolean
   min: number
   max: number
-  barAt: (x: number, y: number, grip: HTMLElement) => number | null
+  barAt: (x: number, y: number, sheet: HTMLElement | null) => number | null
   onMove: (bar: number) => void
   style: CSSProperties
   pointerOnly?: boolean
 }) {
   const { t } = useTranslation('music')
-  const move = (to: number) => {
-    const next = Math.min(max, Math.max(min, to))
-    if (next !== bar) onMove(next)
-  }
-  const moveRef = useRef(move)
-  useEffect(() => {
-    moveRef.current = move
-  })
+  const moveNow = useLatestCallback(onMove)
+  const within = (to: number) => Math.min(max, Math.max(min, to))
   return (
     <div
       role={pointerOnly ? undefined : 'slider'}
@@ -69,17 +64,20 @@ export function LoopHandle({
                 : bar + step
         if (to === null) return
         event.preventDefault()
-        move(to)
+        if (within(to) !== bar) onMove(within(to))
       }}
       onPointerDown={(event) => {
         event.stopPropagation()
         event.preventDefault()
-        const grip = event.currentTarget
+        const sheet = ownSheet(event.currentTarget)
+        let at = bar
         followDrag(
           event,
           (moved) => {
-            const under = barAt(moved.clientX, moved.clientY, grip)
-            if (under !== null) moveRef.current(under)
+            const under = barAt(moved.clientX, moved.clientY, sheet)
+            if (under === null || within(under) === at) return
+            at = within(under)
+            moveNow(at)
           },
           swallowClick,
         )

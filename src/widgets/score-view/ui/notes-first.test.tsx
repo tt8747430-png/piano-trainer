@@ -12,7 +12,17 @@ const layout: ScoreLayout = {
   staves: { treble: { top: 40, bottom: 72 } },
   measures: [{ startTick: 0, ticks: 1, x: 0, width: 200, notes: 20 }],
   heads: [
-    { id: 'n1', staff: 'treble', tick: 0, index: 0, left: 50, right: 60, top: 50, bottom: 58 },
+    {
+      id: 'n1',
+      staff: 'treble',
+      tick: 0,
+      index: 0,
+      voice: 1,
+      left: 50,
+      right: 60,
+      top: 50,
+      bottom: 58,
+    },
   ],
   onsets: [],
 }

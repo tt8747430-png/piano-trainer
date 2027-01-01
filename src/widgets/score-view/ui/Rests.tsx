@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { staffLayer } from '@/entities/piece'
+import { staffLayer, type Layer } from '@/entities/piece'
 import type { Tick } from '@piano/music'
 import { noteRef, REST, type StaffId } from '@piano/music/notation'
 import type { ScoreLayout } from '@piano/ui/score'
@@ -7,7 +7,7 @@ import type { SheetGestures } from '../model/sheet-gestures'
 import { barNumberAt, placeXOf } from '../model/system-bars'
 import type { SystemBars } from '../model/system-music'
 import { doubleTapThrough } from '../model/tap-through'
-import { around } from '../model/target-box'
+import { boxAround } from '../model/target-box'
 import { AlongTargets } from './AlongTargets'
 import { useLift } from './use-lift'
 
@@ -17,6 +17,7 @@ export function Rests({
   layout,
   system,
   chosen,
+  staves,
   written,
   onPlace,
   onItemMove,
@@ -24,6 +25,7 @@ export function Rests({
   layout: ScoreLayout
   system: SystemBars
   chosen: Tick | null
+  staves: readonly Layer[]
   written: { readonly staff: StaffId; readonly tick: Tick } | null
   onPlace: SheetGestures['places']['onPlace']
   onItemMove: SheetGestures['onItemMove']
@@ -36,16 +38,17 @@ export function Rests({
       const from = system.start + rest.tick
       const layer = staffLayer(rest.staff)
       return {
-        key: `${rest.staff} ${from}`,
+        key: `${rest.staff} ${from} ${rest.voice}`,
         target: { ref: noteRef(layer, from), part: REST },
         from,
         x: rest.left,
-        box: around(rest, REACH),
+        box: boxAround(rest, REACH),
         name: t('printed.markAt', {
           mark: t('printed.mark.rest'),
           bar: barNumberAt(system, from),
         }),
         layer,
+        voice: rest.voice,
       }
     })
   return (
@@ -56,9 +59,9 @@ export function Rests({
       xOf={placeXOf(layout, system)}
       onMove={() => false}
       onLift={(item, by, joins) => lift(item.target, by, joins)}
-      onTap={(item) => onPlace(item.from, item.layer, false)}
+      onTap={(item) => onPlace(item.from, item.layer, false, { voice: item.voice })}
       onDoubleTap={doubleTapThrough}
-      chosen={(item) => item.from === chosen}
+      chosen={(item) => item.from === chosen && staves.includes(item.layer)}
     />
   )
 }

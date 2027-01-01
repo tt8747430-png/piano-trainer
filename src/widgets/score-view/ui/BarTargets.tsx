@@ -15,9 +15,9 @@ export function BarTargets({
   onJump,
   onPick,
   onChoose,
-  firstBar = 0,
+  firstBar,
 }: {
-  firstBar?: number
+  firstBar: number
   layout: ScoreLayout
   performance: Performance
   positions: boolean

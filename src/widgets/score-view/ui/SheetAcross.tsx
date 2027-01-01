@@ -67,6 +67,7 @@ export function SheetAcross({
                   score={score}
                   firstBar={0}
                   labelSize={scale}
+                  diagrams={around.diagrams}
                   row={row}
                   playingBar={at && performance.beatGroups[at.current]?.bar}
                 />

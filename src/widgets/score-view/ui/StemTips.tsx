@@ -6,7 +6,7 @@ import { cn, useLatestCallback, zoomOf } from '@piano/ui/lib'
 import type { Tick } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import { spaceOf, type Column, type ScoreLayout } from '@piano/ui/score'
-import type { SheetGestures, StemGestures } from '../model/sheet-gestures'
+import { voicePlaceOf, type SheetGestures, type StemGestures } from '../model/sheet-gestures'
 import type { SystemBars } from '../model/system-music'
 import { isTap, leftToScroll, tapUnder } from '../model/tap-through'
 import { useScoreDrag, type Dragged } from '../model/use-score-drag'
@@ -24,6 +24,9 @@ interface Tipped extends Column {
 }
 
 const tipped = (column: Column): column is Tipped => column.tip !== undefined
+
+const sameLine = (a: Pick<Column, 'staff' | 'voice'>, b: Pick<Column, 'staff' | 'voice'>) =>
+  a.staff === b.staff && a.voice === b.voice
 
 function StemTip({
   at,
@@ -87,7 +90,7 @@ export function StemTips({
   const tips = (layout.columns ?? []).filter(tipped)
   const baseOf = (from: Tipped) => {
     const heads = (layout.heads ?? []).filter(
-      (head) => head.staff === from.staff && head.tick === from.tick,
+      (head) => sameLine(head, from) && head.tick === from.tick,
     )
     return from.tip.up
       ? Math.min(...heads.map((head) => head.top), from.bottom) + half
@@ -106,7 +109,7 @@ export function StemTips({
     event.preventDefault()
     const at = ({ dx, dy }: Dragged) => ({ x: from.tip.x + dx, y: from.tip.y + dy })
     setHint(null)
-    const layer = staffLayer(from.staff)
+    const on = voicePlaceOf(from)
     const base = baseOf(from)
     drag(event, {
       move: (by) => setPen({ from, ...at(by) }),
@@ -114,7 +117,7 @@ export function StemTips({
         if (isTap(event, by.event)) return tapUnder(by.event)
         const end = at(by)
         const beamed = tips
-          .filter((other) => other.staff === from.staff && other.tip.beam === from.tip.beam)
+          .filter((other) => sameLine(other, from) && other.tip.beam === from.tip.beam)
           .toSorted((a, b) => a.tick - b.tick)
         const edge =
           from.tip.beam === undefined || beamed.length < 2
@@ -130,7 +133,7 @@ export function StemTips({
           Math.abs(end.y - from.tip.y) >= half / 2
         ) {
           beamEndNow(
-            layer,
+            on,
             system.start + (beamed[0]?.tick ?? from.tick),
             edge,
             Math.round(-(end.y - from.tip.y) / half),
@@ -139,27 +142,27 @@ export function StemTips({
         }
         if (along(from, end)) {
           const length = Math.max(2, Math.round(Math.abs(end.y - base) / half))
-          lengthNow(layer, system.start + from.tick, length - STEM_LENGTH)
+          lengthNow(on, system.start + from.tick, length - STEM_LENGTH)
           return
         }
         const to = tips
-          .filter((other) => other.staff === from.staff && other.tick !== from.tick)
+          .filter((other) => sameLine(other, from) && other.tick !== from.tick)
           .map((other) => ({ other, far: Math.hypot(other.tip.x - end.x, other.tip.y - end.y) }))
           .filter(({ far }) => far <= CATCH)
           .toSorted((a, b) => a.far - b.far)[0]?.other
         if (!to) {
           if (from.tip.up ? end.y > from.bottom : end.y < from.top) {
-            stemNow(layer, system.start + from.tick, from.tip.up ? 'down' : 'up')
+            stemNow(on, system.start + from.tick, from.tip.up ? 'down' : 'up')
             return
           }
           const away = Math.hypot(end.x - from.tip.x, end.y - from.tip.y) > AWAY
-          if (away && from.tip.beamed) beamNow(layer, system.start + from.tick, null)
+          if (away && from.tip.beamed) beamNow(on, system.start + from.tick, null)
           return
         }
         const [first, last] = from.tick < to.tick ? [from, to] : [to, from]
         const blocked = (layout.columns ?? []).some(
           (column) =>
-            column.staff === from.staff &&
+            sameLine(column, from) &&
             column.tick > first.tick &&
             column.tick < last.tick &&
             !column.tip?.beams,
@@ -171,13 +174,13 @@ export function StemTips({
         if (!from.tip.beams || !to.tip.beams) {
           const between = (layout.columns ?? []).some(
             (column) =>
-              column.staff === from.staff && column.tick > first.tick && column.tick < last.tick,
+              sameLine(column, from) && column.tick > first.tick && column.tick < last.tick,
           )
           if (between) setHint({ x: end.x, y: end.y, line: t('beamBlocked') })
-          else eighthsNow(layer, system.start + first.tick, system.start + last.tick)
+          else eighthsNow(on, system.start + first.tick, system.start + last.tick)
           return
         }
-        beamNow(staffLayer(from.staff), system.start + first.tick, system.start + last.tick)
+        beamNow(on, system.start + first.tick, system.start + last.tick)
       },
       finish: () => setPen(null),
     })
@@ -185,12 +188,12 @@ export function StemTips({
   const beams = new Map<string, Tipped[]>()
   for (const column of tips) {
     if (column.tip.beam === undefined) continue
-    const key = `${column.staff} ${column.tip.beam}`
+    const key = `${column.staff} ${column.voice} ${column.tip.beam}`
     beams.set(key, [...(beams.get(key) ?? []), column])
   }
   const headsOf = (columns: readonly Tipped[]) =>
     (layout.heads ?? []).filter((head) =>
-      columns.some((column) => column.staff === head.staff && column.tick === head.tick),
+      columns.some((column) => sameLine(column, head) && column.tick === head.tick),
     )
   const grabBeam =
     (key: string, columns: readonly Tipped[]) => (event: PointerEvent<HTMLSpanElement>) => {
@@ -204,7 +207,9 @@ export function StemTips({
         const [nearest = first] = columns.toSorted(
           (a, b) => Math.abs(a.tip.x - along) - Math.abs(b.tip.x - along),
         )
-        onPlace(system.start + nearest.tick, staffLayer(nearest.staff), shiftKey)
+        onPlace(system.start + nearest.tick, staffLayer(nearest.staff), shiftKey, {
+          voice: nearest.voice,
+        })
       }
       if (leftToScroll(event, columns.some(isChosen), chooseNearest)) return
       event.preventDefault()
@@ -219,7 +224,7 @@ export function StemTips({
           const end = middle + dy
           if (first.tip.up ? end <= lowest : end >= highest) return
           stemNow(
-            staffLayer(first.staff),
+            voicePlaceOf(first),
             system.start + first.tick,
             first.tip.up ? 'down' : 'up',
             system.start + last.tick,
@@ -279,7 +284,7 @@ export function StemTips({
       })}
       {tips.map((column) => (
         <StemTip
-          key={`${column.staff}-${column.tick}`}
+          key={`${column.staff}-${column.tick}-${column.voice}`}
           at={column.tip}
           chosen={chosen?.tick === column.tick && chosen.staff === column.staff}
           onGrab={grab(column)}

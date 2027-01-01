@@ -5,7 +5,7 @@ export interface TargetBox {
   readonly height: number
 }
 
-export const around = (
+export const boxAround = (
   edges: {
     readonly left: number
     readonly top: number

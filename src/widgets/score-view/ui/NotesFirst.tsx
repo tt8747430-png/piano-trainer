@@ -2,7 +2,7 @@ import { followDrag, zoomOf } from '@piano/ui/lib'
 import { useRef, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
 import { spaceOf, type Extent, type ScoreLayout } from '@piano/ui/score'
 import { distanceTo } from '../model/nearest-mark'
-import { isTap, tapThrough } from '../model/tap-through'
+import { isTap, SIGNS_BESIDE_NOTES, tapThrough } from '../model/tap-through'
 
 const COVERS = [
   'mark-target',
@@ -17,15 +17,6 @@ const COVERS = [
 
 const MARK = '[data-slot=mark-target]'
 const FREE_MARK = `${MARK}:not([aria-pressed=true])`
-const BESIDE = [
-  'rest-target',
-  'tuplet-target',
-  'syllable-target',
-  'bar-mark-target',
-  'barline-target',
-]
-  .map((slot) => `[data-slot=${slot}]`)
-  .join(',')
 const NOTE_GRIP = '[data-slot=note-grip]'
 const MARK_HANDLES = '[data-slot=mark-end], [data-slot=mark-arch]'
 
@@ -68,7 +59,7 @@ function besideMark(sheet: Element, { marks = [] }: ScoreLayout, at: Point, reac
   )
   let nearest: Element | undefined
   let least = Math.min(reach, toMark)
-  for (const target of sheet.querySelectorAll(BESIDE)) {
+  for (const target of sheet.querySelectorAll(SIGNS_BESIDE_NOTES)) {
     const away = distanceTo(target.getBoundingClientRect(), clientX, clientY) / zoom
     if (away > least || away >= toMark) continue
     nearest = target

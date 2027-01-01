@@ -21,7 +21,7 @@ import {
 import { Button } from '@piano/ui'
 import { keepFocus } from '@piano/ui/lib'
 import { useMarkDispatch } from '../model/use-mark-dispatch'
-import { placeOf, REFUSED, useFieldText, type Refusal } from '../model/use-field-text'
+import { fieldPlace, REFUSED, useFieldText, type Refusal } from '../model/use-field-text'
 import { useWriteOnLeave } from '../model/use-write-on-leave'
 import { SheetField } from './SheetField'
 
@@ -29,7 +29,7 @@ function useWritingClose(at: string, write: () => void): () => void {
   const store = useEditorStore()
   const { view } = useScoreEditorContext()
   const closing = useWriteOnLeave(() => {
-    if (placeOf(store.getState()) === at) write()
+    if (fieldPlace(store.getState()) === at) write()
   })
   return () => {
     write()
@@ -55,7 +55,7 @@ export function Field({ anchor }: { anchor: HTMLElement | null }) {
   const markDispatch = useMarkDispatch()
   const marks = useEditorState((state) => marksForField(state, 'words'))
   const styles = useEditorState((state) => state.draft.styles)
-  const at = useEditorState(placeOf)
+  const at = useEditorState(fieldPlace)
   const shown = marks?.text ?? ''
   const { text, setText } = useFieldText(shown, at)
   const [typed, setTyped] = useState<{ at: string; text: string; runs: Runs } | null>(null)
@@ -134,7 +134,7 @@ export function FiguresField({
   const { t } = useTranslation('editor')
   const markDispatch = useMarkDispatch()
   const shown = useEditorState((state) => marksForField(state, 'words')?.figures ?? '')
-  const at = useEditorState(placeOf)
+  const at = useEditorState(fieldPlace)
   const { text, setText, wrong, markWrong } = useFieldText(shown, at)
   const known = text.trim() === shown || !text.trim() || parseBassFigures(text) !== null
   const close = useWritingClose(at, () => {
@@ -164,7 +164,7 @@ export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {
   const store = useEditorStore()
   const markDispatch = useMarkDispatch()
   const shown = useEditorState(dynamicCode)
-  const at = useEditorState(placeOf)
+  const at = useEditorState(fieldPlace)
   const { text, setText, wrong, markWrong } = useFieldText(shown, at)
   const write = () => {
     const said = text.trim()

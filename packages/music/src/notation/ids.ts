@@ -22,6 +22,9 @@ export const verseId = (staff: StaffId, tick: number, layer: number, verse: numb
   `v-${staff}-${tick}-${layer}-${verse}`
 export const markId = (staff: StaffId, tick: number, layer: number, kind: string): string =>
   `k-${staff}-${tick}-${layer}-${kind}`
+export const voiceOfLayer = (layer: string | undefined): NoteVoice | undefined =>
+  NOTE_VOICES.find((each) => each === Number(layer))
+
 const MARK_ID = /^k-([^-]+)-(-?\d+)-(\d+)-(.+)$/
 export const markOfId = (
   id: string,
@@ -32,7 +35,7 @@ export const markOfId = (
   readonly kind: string
 } | null => {
   const [, staff, tick, layer, kind] = MARK_ID.exec(id) ?? []
-  const voice = NOTE_VOICES.find((each) => each === Number(layer))
+  const voice = voiceOfLayer(layer)
   return isStaffId(staff) && voice && kind !== undefined
     ? { staff, tick: Number(tick), voice, kind }
     : null
@@ -121,13 +124,23 @@ export const tupletId = (staff: StaffId, tick: number, layer: number, num: numbe
   `${TUPLET_PREFIX}-${staff}-${layer}-${tick}-${num}`
 export const tupletOfId = (
   id: string,
-): { readonly staff: StaffId; readonly tick: number; readonly num: number } | null => {
-  const [prefix, staff, , tick, count] = id.split('-')
+): {
+  readonly staff: StaffId
+  readonly tick: number
+  readonly voice: NoteVoice
+  readonly num: number
+} | null => {
+  const [prefix, staff, layer, tick, count] = id.split('-')
   const num = Number(count)
   const from = Number(tick)
-  if (prefix !== TUPLET_PREFIX || !isStaffId(staff) || !Number.isInteger(num) || Number.isNaN(from))
-    return null
-  return { staff, tick: from, num }
+  const voice = voiceOfLayer(layer)
+  return prefix === TUPLET_PREFIX &&
+    isStaffId(staff) &&
+    voice &&
+    Number.isInteger(num) &&
+    !Number.isNaN(from)
+    ? { staff, tick: from, voice, num }
+    : null
 }
 
 export const liftBeamId = (

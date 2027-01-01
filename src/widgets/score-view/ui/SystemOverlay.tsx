@@ -148,6 +148,7 @@ export function SystemOverlay({
           caret={caret}
           onHeads={note !== null}
           gestures={gestures.notes}
+          keyAt={gestures.places.keyAt}
           onWrite={gestures.places.onWrite}
         />
       ) : null}
@@ -214,6 +215,7 @@ export function SystemOverlay({
         layout={layout}
         system={system}
         chosen={chosen.caret}
+        staves={chosen.caretStaves}
         written={caret?.writes ? atCaret : null}
         onPlace={gestures.places.onPlace}
         onItemMove={gestures.onItemMove}
@@ -247,6 +249,7 @@ export function SystemOverlay({
             system={system}
             caret={note.tick}
             staff={note.staff}
+            voice={chosen.voice}
             onArc={gestures.onArc}
           />
         </>

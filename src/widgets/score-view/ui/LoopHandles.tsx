@@ -8,7 +8,7 @@ export function LoopHandles({
   layout,
   loop,
   onChange,
-  firstBar = 0,
+  firstBar,
   lastPieceBar,
   bars,
   pickup,
@@ -16,7 +16,7 @@ export function LoopHandles({
   layout: ScoreLayout
   loop: BarRange
   onChange: (loop: BarRange) => void
-  firstBar?: number
+  firstBar: number
   lastPieceBar: number
   bars: readonly BarMarks[]
   pickup: boolean

@@ -16,6 +16,7 @@ export function useChosen(): Chosen {
   const { field, transposing, hidden } = useScoreEditorContext().view
   const draft = useEditorState((state) => state.draft)
   const layer = useEditorState((state) => state.layer)
+  const voice = useEditorState((state) => state.voice)
   const caret = useEditorState((state) => state.caret)
   const reached = useEditorState(useShallow(caretStaves))
   const grace = useEditorState((state) => state.grace)
@@ -43,7 +44,18 @@ export function useChosen(): Chosen {
   )
   const marks = useMemo(() => (mark ? [mark, ...moreMarks] : []), [mark, moreMarks])
   return useMemo(
-    () => ({ layer, caret, caretStaves: reached, chordNote, grace, held, field, selection, marks }),
-    [layer, caret, reached, chordNote, grace, held, field, selection, marks],
+    () => ({
+      layer,
+      voice,
+      caret,
+      caretStaves: reached,
+      chordNote,
+      grace,
+      held,
+      field,
+      selection,
+      marks,
+    }),
+    [layer, voice, caret, reached, chordNote, grace, held, field, selection, marks],
   )
 }

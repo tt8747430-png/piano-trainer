@@ -1178,8 +1178,12 @@ function reduced(state: EditorState, action: Keyed): EditorState {
         ? { ...state, value: { value: state.value.value, dots: 0 }, struck: null }
         : state
     case 'place': {
+      const inHand =
+        action.voice === undefined || action.voice === state.voice
+          ? state
+          : { ...state, voice: action.voice, slashInput: false }
       const placed = placeCaret(
-        state,
+        inHand,
         action.tick,
         action.layer,
         action.extend ?? false,
@@ -1587,8 +1591,9 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'flip':
       return noteEdit(state, flipStems)
     case 'beamAsEighths':
-      return commit(state, beamedAsEighths(draft, action.layer, action.first, action.last), {
+      return commit(state, beamedAsEighths(draft, action, action.first, action.last), {
         layer: action.layer,
+        voice: action.voice,
         caret: action.first,
         selection: null,
         struck: null,

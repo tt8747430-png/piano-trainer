@@ -14,7 +14,7 @@ import {
 } from '@piano/ui/score'
 import { useFramesInHand } from '@/features/edit-score'
 import { listsChords } from '../model/sheet-measures'
-import { dealPages, systemRoom, type PageFoot } from '../model/deal-pages'
+import { dealPages, spaceBefore, type PageFoot } from '../model/deal-pages'
 import { systemGap } from '../model/system-gap'
 
 type OnDesk = Omit<
@@ -123,7 +123,7 @@ export function SheetPages<System extends { readonly score: Score }>({
           {titled ? head : null}
           {titled && listed ? <PrintedChordList list={list} /> : null}
           {system ? (
-            <div style={{ marginTop: systemRoom(system.score, { gap, space: scale * SPACE_PX }) }}>
+            <div style={{ marginTop: spaceBefore(system.score, { gap, space: scale * SPACE_PX }) }}>
               <DrawnSystem at={keyOf(system)} onDrawn={onDrawn}>
                 {drawSystem(system)}
               </DrawnSystem>

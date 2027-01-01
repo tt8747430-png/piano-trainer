@@ -52,7 +52,7 @@ import {
 } from '@/features/edit-score'
 import { barAt, barMeter, barsOf, meterAt, meterChangeAt } from '@/entities/piece'
 import { localText } from '@/shared/i18n'
-import { placeOf, REFUSED, useFieldText, type Refusal } from '../model/use-field-text'
+import { fieldPlace, REFUSED, useFieldText, type Refusal } from '../model/use-field-text'
 import { useWriteOnLeave } from '../model/use-write-on-leave'
 import { SheetField } from './SheetField'
 import {
@@ -95,11 +95,11 @@ function TypedField({ anchor, kind, shown, write }: Typed & { anchor: HTMLElemen
   const { t } = useTranslation('editor')
   const { view } = useScoreEditorContext()
   const store = useEditorStore()
-  const at = useEditorState(placeOf)
+  const at = useEditorState(fieldPlace)
   const { text, setText, wrong, markWrong } = useFieldText(shown, at)
   const given = (FREE_WORDS.has(kind) || text.trim() !== '') && text.trim() !== shown
   const closing = useWriteOnLeave(() => {
-    if (given && placeOf(store.getState()) === at && write(text) === true) setText(shown)
+    if (given && fieldPlace(store.getState()) === at && write(text) === true) setText(shown)
   })
   const close = () => {
     closing()

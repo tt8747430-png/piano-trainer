@@ -146,6 +146,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
     if (!shown) return
     const box = shown.getBoundingClientRect()
     setAt({ x: box.right, y: box.top })
+    setByTouch(false)
     setThing(choosesThing(store.getState()))
     setOpen(true)
   }

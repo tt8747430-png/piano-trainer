@@ -1,7 +1,7 @@
 import { use, useState, type PointerEvent as Press } from 'react'
 import { isHandLayer, staffLayer, type Layer } from '@/entities/piece'
 import { doneTick, stepTick, zoomOf } from '@piano/ui/lib'
-import type { Midi, Tick } from '@piano/music'
+import type { Midi } from '@piano/music'
 import { staffClefAt, type StaffId, type TimedMusic } from '@piano/music/notation'
 import { spaceOf, xAtTick, type ScoreLayout } from '@piano/ui/score'
 import { AddOnDragShown } from '../model/add-on-drag'
@@ -10,7 +10,7 @@ import { LongPressOver } from '../model/long-press-over'
 import { shadowAt } from '../model/shadow-note'
 import type { NoteGestures, PlaceGestures } from '../model/sheet-gestures'
 import { noteAtStaffY, stepsDragged } from '../model/staff-pitch'
-import { barHolding } from '../model/system-bars'
+import { barHolding, lineTicks } from '../model/system-bars'
 import type { StaffBox, SystemBars } from '../model/system-music'
 import { tapThrough } from '../model/tap-through'
 import { useScoreDrag } from '../model/use-score-drag'
@@ -29,17 +29,10 @@ function heightOn(sheet: HTMLElement, { clientY }: Finger): number {
   return (clientY - box.top) / zoomOf(sheet, box)
 }
 
-function columnsAway(layout: ScoreLayout, staff: StaffId, caret: Tick, dx: number): number | null {
-  const onsets = (layout.columns ?? [])
-    .filter((column) => column.staff === staff)
-    .map((column) => xAtTick(layout, column.tick))
-    .toSorted((a, b) => a - b)
-  const from = onsets.findIndex((x) => Math.abs(x - xAtTick(layout, caret)) < 1)
-  const start = onsets[from]
-  if (start === undefined) return null
-  const off = (x: number) => Math.abs(x - (start + dx))
-  const want = onsets.reduce((best, x, at) => (off(x) < off(onsets[best] ?? 0) ? at : best), from)
-  return want - from
+function placesAway(xs: readonly number[], from: number, dx: number): number {
+  const x = (xs[from] ?? 0) + dx
+  const off = (at: number) => Math.abs((xs[at] ?? Infinity) - x)
+  return xs.reduce((best, _, at) => (off(at) < off(best) ? at : best), from) - from
 }
 
 export function NoteDrag({
@@ -49,7 +42,8 @@ export function NoteDrag({
   staff,
   caret,
   onHeads,
-  gestures: { onDrag, onSwap, onCross },
+  gestures: { swapPlacesOf, onDrag, onSwap, onCross },
+  keyAt,
   onWrite,
 }: {
   layout: ScoreLayout
@@ -59,6 +53,7 @@ export function NoteDrag({
   caret: LineCaret
   onHeads: boolean
   gestures: NoteGestures
+  keyAt: PlaceGestures['keyAt']
   onWrite: PlaceGestures['onWrite']
 }) {
   const addsOnDrag = use(AddOnDragShown)
@@ -74,7 +69,7 @@ export function NoteDrag({
     const index = placed ? system.bars.indexOf(placed) : -1
     if (index < 0) return null
     const clef = staffClefAt(music, index, staff.staff)
-    return noteAtStaffY(clef, y, staff, music.bars[index]?.key ?? music.key).midi
+    return noteAtStaffY(clef, y, staff, keyAt(system.start + caret.tick, layer)).midi
   }
   const showLoupe = (sheet: HTMLElement, finger: Finger, adds: boolean) => {
     if (finger.pointerType !== 'touch') return
@@ -119,29 +114,31 @@ export function NoteDrag({
     let applied = 0
     let stepped = false
     let crossing: StaffId | null = null
+    const end = system.start + lineTicks(system)
+    const places = swapPlacesOf().filter((tick) => tick >= system.start && tick < end)
+    const from = places.indexOf(system.start + caret.tick)
+    const xs = places.map((tick) => xAtTick(layout, tick - system.start))
     const pull = (event: PointerEvent, dy: number) => {
+      showLoupe(sheet, event, false)
       crossing = staffCrossedAt(heightOn(sheet, event))
       setCrossTo(crossing)
       const steps = crossing ? 0 : stepsDragged(dy, staff)
       if (steps === applied) return
-      onDrag(steps - applied, stepped)
+      if (!onDrag(steps - applied, stepped)) return
       applied = steps
       stepped = true
-      if (crossing) return
-      stepTick()
-      showLoupe(sheet, event, false)
+      if (!crossing) stepTick()
     }
     const slide = (event: PointerEvent, dx: number) => {
-      const steps = columnsAway(layout, staff.staff, caret.tick, dx)
-      if (steps === null || steps === applied) return
+      showLoupe(sheet, event, false)
+      const steps = placesAway(xs, from, dx)
+      if (from < 0 || steps === applied) return
       const direction = steps > applied ? 1 : -1
-      while (applied !== steps) {
-        onSwap(direction, stepped)
+      while (applied !== steps && onSwap(direction, stepped)) {
         applied += direction
         stepped = true
       }
       stepTick()
-      showLoupe(sheet, event, false)
     }
     drag(press, {
       slip: AXIS_SLIP,

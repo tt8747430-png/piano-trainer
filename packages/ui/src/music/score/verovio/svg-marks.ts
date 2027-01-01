@@ -206,7 +206,7 @@ export function tupletsOf(
       return found === undefined ? [] : [Number(found)]
     })
     if (!tuplet || !box) return []
-    const { staff, tick, num } = tuplet
-    return [{ staff, from: tick, last: Math.max(tick, ...ticks), num, ...at(box) }]
+    const { staff, tick, voice, num } = tuplet
+    return [{ staff, voice, from: tick, last: Math.max(tick, ...ticks), num, ...at(box) }]
   })
 }

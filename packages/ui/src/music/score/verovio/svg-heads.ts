@@ -1,4 +1,4 @@
-import { isStaffId } from '@piano/music/notation'
+import { isStaffId, voiceOfLayer } from '@piano/music/notation'
 import type { Column, Extent, Head, HiddenRest, Rest } from '../layout'
 import { glyphBox, numbers, union } from './svg-glyphs'
 
@@ -38,8 +38,9 @@ export function headsOf(
   const groups = new Map<string, Element>()
   for (const note of svg.querySelectorAll('g.note[id^="n-"]')) {
     const [, staff, tick, layer, index] = note.id.split('-')
+    const voice = voiceOfLayer(layer)
     const head = glyphBox(note.querySelector(':scope > g.notehead > use'), space)
-    if (!isStaffId(staff) || !head || note.closest('g.layer.cue')) continue
+    if (!isStaffId(staff) || !voice || !head || note.closest('g.layer.cue')) continue
     const accid = union(
       [...note.querySelectorAll(':scope > g.accid use')].map((use) => glyphBox(use, space)),
     )
@@ -47,31 +48,31 @@ export function headsOf(
     const box = union([head, accid, dots === null ? null : { ...head, right: dots }])
     if (!box) continue
     const parent = note.parentElement
-    const key = `${staff}-${tick}`
+    const key = `${staff}-${tick}-${voice}`
     if (!groups.has(key)) groups.set(key, parent?.classList.contains('chord') ? parent : note)
     heads.push({
       id: note.id,
       staff,
       tick: Number(tick),
       index: Number(index),
-      layer: Number(layer),
+      voice,
       ...at(box),
       ...(accid ? { accid: at(accid) } : {}),
     })
   }
   const chords = new Map<string, Head[]>()
   for (const head of heads) {
-    const key = `${head.staff}-${head.tick}`
+    const key = `${head.staff}-${head.tick}-${head.voice}`
     chords.set(key, [...(chords.get(key) ?? []), head])
   }
   const columns = [...chords].flatMap(([key, chord]): Column[] => {
     const [first] = chord
     const notes = union(chord)
     if (!first || !notes) return []
-    const { staff, tick } = first
+    const { staff, tick, voice } = first
     const group = groups.get(key) ?? null
     const stem = stemBox(group)
-    if (!stem) return [{ staff, tick, ...notes }]
+    if (!stem) return [{ staff, tick, voice, ...notes }]
     const placed = at(stem)
     const beam = group?.closest('g.beam')
     const up = notes.top - placed.top > placed.bottom - notes.bottom
@@ -79,6 +80,7 @@ export function headsOf(
       {
         staff,
         tick,
+        voice,
         ...(union([notes, placed]) ?? notes),
         tip: {
           x: (placed.left + placed.right) / 2,
@@ -94,25 +96,29 @@ export function headsOf(
   const rests: Rest[] = []
   for (const rest of svg.querySelectorAll('g:is(.rest, .mRest)[id^="r-"]')) {
     const [, staff, tick, layer] = rest.id.split('-')
+    const voice = voiceOfLayer(layer)
     const box = glyphBox(rest.querySelector('use'), space)
-    if (isStaffId(staff) && box)
-      rests.push({ staff, tick: Number(tick), layer: Number(layer), ...at(box) })
+    if (isStaffId(staff) && voice && box)
+      rests.push({ staff, tick: Number(tick), voice, ...at(box) })
   }
   const hiddenRests: HiddenRest[] = []
   for (const rest of svg.querySelectorAll('g.rest[id^="h-"], g.space[id^="r-"]')) {
     const [, staff, tick, layer] = rest.id.split('-')
-    if (isStaffId(staff)) hiddenRests.push({ staff, tick: Number(tick), layer: Number(layer) })
+    const voice = voiceOfLayer(layer)
+    if (isStaffId(staff) && voice) hiddenRests.push({ staff, tick: Number(tick), voice })
   }
   const graces: Head[] = []
   for (const note of svg.querySelectorAll('g.note[id^="g-"]')) {
-    const [, staff, tick, , index] = note.id.split('-')
+    const [, staff, tick, layer, index] = note.id.split('-')
+    const voice = voiceOfLayer(layer)
     const head = glyphBox(note.querySelector(':scope > g.notehead > use'), space)
-    if (!isStaffId(staff) || !head) continue
+    if (!isStaffId(staff) || !voice || !head) continue
     graces.push({
       id: note.id,
       staff,
       tick: Number(tick),
       index: Number(index),
+      voice,
       ...at(head),
     })
   }

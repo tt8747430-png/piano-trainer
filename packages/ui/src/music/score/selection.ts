@@ -1,4 +1,4 @@
-import type { Midi, Tick } from '@piano/music'
+import type { NoteVoice, Midi, Tick } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import { leftAt, xAtTick, type Extent, type ScoreLayout } from './layout'
 
@@ -126,6 +126,7 @@ export function caretLine(
 export interface Picked {
   readonly staff: StaffId
   readonly tick: Tick
+  readonly voice?: NoteVoice
   readonly index?: number
   readonly midi?: Midi
   readonly grace?: true
@@ -151,17 +152,19 @@ export function pickAt(
   const grace = near(layout.graces ?? [])
   const note = near(heads)
   if (grace && (!note || centre(grace, x, y) < centre(note, x, y))) {
-    const { staff, tick, index } = grace
-    return { staff, tick, index, grace: true }
+    const { staff, tick, voice, index } = grace
+    return { staff, tick, voice, index, grace: true }
   }
   if (note) {
-    const { staff, tick, index, midi } = note
-    return midi === undefined ? { staff, tick, index } : { staff, tick, index, midi }
+    const { staff, tick, voice, index, midi } = note
+    return { staff, tick, voice, index, ...(midi === undefined ? {} : { midi }) }
   }
   const column = (layout.columns ?? []).find(
     (each) =>
       holds(each, x, y, grab) &&
-      heads.some((head) => head.staff === each.staff && head.tick === each.tick),
+      heads.some(
+        (head) => head.staff === each.staff && head.tick === each.tick && head.voice === each.voice,
+      ),
   )
-  return column ? { staff: column.staff, tick: column.tick } : null
+  return column ? { staff: column.staff, tick: column.tick, voice: column.voice } : null
 }

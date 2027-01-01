@@ -32,6 +32,7 @@ const LAYOUT: ScoreLayout = {
   columns: TICKS.map((tick) => ({
     staff: 'treble',
     tick,
+    voice: 1,
     left: 50 + tick * 80,
     right: 61 + tick * 80,
     top: 50,
@@ -114,6 +115,7 @@ it.each(['mouse', 'touch'])(
       columns: TICKS.map((tick) => ({
         staff: 'treble',
         tick,
+        voice: 1,
         left: 50 + tick * 80,
         right: 61 + tick * 80,
         top: 50,
@@ -144,6 +146,6 @@ it.each(['mouse', 'touch'])(
           bubbles: true,
         }),
       )
-    expect(onPlace).toHaveBeenCalledExactlyOnceWith(2, 'rh', false)
+    expect(onPlace).toHaveBeenCalledExactlyOnceWith(2, 'rh', false, { voice: 1 })
   },
 )

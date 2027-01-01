@@ -35,18 +35,26 @@ const LAYOUT: ScoreLayout = {
       staff: 'treble',
       tick: 0,
       index: 0,
+      voice: 1,
       midi: midi(66),
       ...NOTE,
       accid: { left: 88, right: 96, top: 72, bottom: 98 },
     },
   ],
-  columns: [{ staff: 'treble', tick: 0, left: 100, right: 111, top: 50, bottom: 90 }],
+  columns: [{ staff: 'treble', tick: 0, voice: 1, left: 100, right: 111, top: 50, bottom: 90 }],
 }
 
 it('leaves the notehead free for dragging the note itself', async () => {
   await render(
     <div data-testid="sheet" style={{ position: 'fixed', inset: 0 }}>
-      <ArcGrip layout={LAYOUT} system={SYSTEM} caret={0} staff="treble" onArc={() => undefined} />
+      <ArcGrip
+        layout={LAYOUT}
+        system={SYSTEM}
+        caret={0}
+        staff="treble"
+        voice={1}
+        onArc={() => undefined}
+      />
       <AccidGrips
         layout={LAYOUT}
         system={SYSTEM}

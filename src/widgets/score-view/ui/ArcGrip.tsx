@@ -3,11 +3,11 @@ import { useLatestCallback } from '@piano/ui/lib'
 import { useTouchTarget } from './use-touch-target'
 import { useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { staffLayer } from '@/entities/piece'
-import type { Tick } from '@piano/music'
+import type { NoteVoice, Tick } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
-import type { Head, ScoreLayout } from '@piano/ui/score'
-import type { SheetGestures } from '../model/sheet-gestures'
+import type { ScoreLayout } from '@piano/ui/score'
+import { distanceTo } from '../model/nearest-mark'
+import { voicePlaceOf, type SheetGestures } from '../model/sheet-gestures'
 import type { SystemBars } from '../model/system-music'
 import { isTap, tapUnder } from '../model/tap-through'
 import { useScoreDrag, type Dragged } from '../model/use-score-drag'
@@ -21,12 +21,14 @@ export function ArcGrip({
   system,
   caret,
   staff,
+  voice,
   onArc,
 }: {
   layout: ScoreLayout
   system: SystemBars
   caret: Tick
   staff: StaffId
+  voice: NoteVoice
   onArc: SheetGestures['onArc']
 }) {
   const drag = useScoreDrag()
@@ -35,9 +37,12 @@ export function ArcGrip({
   const arcNow = useLatestCallback(onArc)
   const [pen, setPen] = useState<{ x: number; y: number } | null>(null)
   const heads = (layout.heads ?? []).filter((head) => head.staff === staff)
-  const here = heads.filter((head) => head.tick === caret)
-  const low = here.toSorted((a, b) => b.bottom - a.bottom)[0]
-  const column = (layout.columns ?? []).find((each) => each.staff === staff && each.tick === caret)
+  const atCaret = heads.filter((head) => head.tick === caret)
+  const inHand = atCaret.filter((head) => head.voice === voice)
+  const low = (inHand.length > 0 ? inHand : atCaret).toSorted((a, b) => b.bottom - a.bottom)[0]
+  const column = (layout.columns ?? []).find(
+    (each) => each.staff === staff && each.tick === caret && each.voice === low?.voice,
+  )
   if (!low || !column) return null
   const up = column.tip ? column.tip.y < low.top : column.top < low.top - 1
   const side = up ? 1 : -1
@@ -47,29 +52,28 @@ export function ArcGrip({
     if (event.button !== 0) return
     event.stopPropagation()
     event.preventDefault()
-    const at = ({ dx, dy }: Dragged) => ({ x: end.x + dx, y: end.y + dy })
+    const penAt = ({ dx, dy }: Dragged) => ({ x: end.x + dx, y: end.y + dy })
     drag(event, {
-      move: (by) => setPen(at(by)),
+      move: (by) => setPen(penAt(by)),
       drop: (by) => {
         if (isTap(event, by.event)) return tapUnder(by.event)
-        const drop = at(by)
+        const drop = penAt(by)
         const onto = heads
           .filter((head) => head.tick !== caret)
-          .map((head) => ({ head, far: distance(head, drop) }))
+          .map((head) => ({ head, far: distanceTo(head, drop.x, drop.y) }))
           .filter(({ far }) => far <= CATCH)
           .toSorted((a, b) => a.far - b.far)[0]?.head
         if (!onto) return
-        const next = heads
-          .filter((head) => head.tick > caret)
-          .reduce<Tick | null>(
-            (least, head) => (least === null || head.tick < least ? head.tick : least),
-            null,
-          )
-        const tie =
-          onto.tick === next &&
-          here.some((head) => head.midi !== undefined && head.midi === onto.midi)
         const [from, to] = onto.tick > caret ? [caret, onto.tick] : [onto.tick, caret]
-        arcNow(staffLayer(staff), system.start + from, system.start + to, tie)
+        const line = heads.filter((head) => head.voice === low.voice)
+        const at = (tick: Tick) => line.filter((head) => head.tick === tick)
+        const tie =
+          onto.voice === low.voice &&
+          !line.some((head) => head.tick > from && head.tick < to) &&
+          at(from).some((head) =>
+            at(to).some(({ midi }) => midi !== undefined && midi === head.midi),
+          )
+        arcNow(voicePlaceOf(low), system.start + from, system.start + to, tie)
       },
       finish: () => setPen(null),
     })
@@ -109,12 +113,4 @@ export function ArcGrip({
       />
     </>
   )
-}
-
-function distance(head: Head, point: { x: number; y: number }): number {
-  const dx =
-    point.x < head.left ? head.left - point.x : point.x > head.right ? point.x - head.right : 0
-  const dy =
-    point.y < head.top ? head.top - point.y : point.y > head.bottom ? point.y - head.bottom : 0
-  return Math.hypot(dx, dy)
 }

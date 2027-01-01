@@ -34,7 +34,7 @@ export interface DealtPage<System> extends Omit<PrintedPage, 'blocks'> {
   readonly blocks: readonly PageBlock<System>[]
 }
 
-export const systemRoom = (score: Score, { gap, space }: { gap: number; space: number }): number =>
+export const spaceBefore = (score: Score, { gap, space }: { gap: number; space: number }): number =>
   Math.max(-gap, (score.measures[0]?.systemRoom ?? 0) * space)
 
 function blocksOf<System>(items: readonly PageItem<System>[], titled: boolean) {
@@ -82,7 +82,7 @@ export function dealPages<System extends { readonly score: Score }>({
   const spaceOf = (item: PageItem<System>) =>
     gap +
     (item.kind === 'system'
-      ? heightOf(item.system) + systemRoom(item.system.score, { gap, space: staff / 4 })
+      ? heightOf(item.system) + spaceBefore(item.system.score, { gap, space: staff / 4 })
       : item.kind === 'end'
         ? endTextHeight(item.text, room.width)
         : pageHeadRoom(header) + underTitle)

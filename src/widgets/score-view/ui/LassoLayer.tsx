@@ -3,27 +3,12 @@ import {
   noteRows,
   lassoHits,
   type LassoBox,
-  type LassoHit,
   useEditorActions,
   useEditorStore,
   useScoreEditorContext,
 } from '@/features/edit-score'
-import type { Layer } from '@/entities/piece'
 import { followDrag } from '@piano/ui/lib'
 import { lassoBox, type LassoPoint } from '../model/lasso-box'
-
-const mostOf = (hits: readonly LassoHit[]): Layer | undefined => {
-  const counts = new Map<Layer, number>()
-  for (const hit of hits) counts.set(hit.layer, (counts.get(hit.layer) ?? 0) + 1)
-  let best: Layer | undefined
-  let most = 0
-  for (const [layer, count] of counts)
-    if (count > most) {
-      best = layer
-      most = count
-    }
-  return best
-}
 
 export function LassoLayer() {
   const actions = useEditorActions()
@@ -45,19 +30,16 @@ export function LassoLayer() {
       () => {
         view.setLasso(false)
         const hits = lassoHits(lassoBox(path))
-        const rows = noteRows(store.getState().draft)
-        const staves = rows.filter((row) => hits.some((hit) => hit.layer === row))
+        const staves = noteRows(store.getState().draft).filter((row) =>
+          hits.some((hit) => hit.layer === row),
+        )
         const [top] = staves
         const bottom = staves.at(-1)
-        const layer = top ?? mostOf(hits)
-        if (layer === undefined) return
-        const ticks = (top === undefined ? hits.filter((hit) => hit.layer === layer) : hits).map(
-          (hit) => hit.tick,
-        )
-        actions.dispatch({ type: 'place', tick: Math.min(...ticks), layer, extend: false })
-        actions.dispatch({ type: 'place', tick: Math.max(...ticks), layer, extend: true })
-        if (bottom !== undefined && bottom !== layer)
-          actions.dispatch({ type: 'spanStaves', to: bottom })
+        if (top === undefined || bottom === undefined) return
+        const ticks = hits.map((hit) => hit.tick)
+        actions.dispatch({ type: 'place', tick: Math.min(...ticks), layer: top, extend: false })
+        actions.dispatch({ type: 'place', tick: Math.max(...ticks), layer: top, extend: true })
+        if (bottom !== top) actions.dispatch({ type: 'spanStaves', to: bottom })
       },
       () => setBox(null),
     )

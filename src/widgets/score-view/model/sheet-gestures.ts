@@ -1,5 +1,5 @@
 import { createContext, use } from 'react'
-import { barAt, staffLayer, type Layer, type NoteLayer } from '@/entities/piece'
+import { barAt, keyAt, staffLayer, type Layer, type NoteLayer } from '@/entities/piece'
 import {
   caretLine,
   markOffsetOf,
@@ -18,12 +18,16 @@ import {
   stemTickAt,
   stretchedEnding,
   stretchMark,
+  swapPlaces,
   tapsIn,
   tieEndKey,
+  type EditorAction,
   type MarkEnd,
   type MarkRef,
   type ScoreEditorValue,
   type SheetField,
+  type VoicePlace,
+  writtenPitchAt,
   writtenShift,
 } from '@/features/edit-score'
 import type { Sound } from '@/shared/lib/schedule'
@@ -31,17 +35,23 @@ import {
   midi,
   NO_OFFSET,
   type CurveSide,
+  type Key,
   type Midi,
+  type NoteVoice,
   type Offset,
   type StemSide,
   type Tick,
 } from '@piano/music'
+import type { Picked } from '@piano/ui/score'
 import { chordRef, SYMBOL, type MoveTarget, type StaffId } from '@piano/music/notation'
+
+export type PressedNote = Pick<Picked, 'voice' | 'midi' | 'grace'>
 
 export interface PlaceGestures {
   readonly placesOf: (layer: Layer) => readonly Tick[]
   readonly tapsOf: (layer: Layer) => readonly Tick[]
-  readonly onPlace: (tick: Tick, layer: Layer, extend: boolean, key?: Midi, grace?: boolean) => void
+  readonly keyAt: (tick: Tick, layer: Layer) => Key
+  readonly onPlace: (tick: Tick, layer: Layer, extend: boolean, pressed?: PressedNote) => void
   readonly onReach: (tick: Tick) => void
   readonly onDeselect: () => void
   readonly onWrite: (tick: Tick, layer: Layer, key: Midi) => void
@@ -54,18 +64,19 @@ export interface FieldGestures {
 }
 
 export interface NoteGestures {
-  readonly onDrag: (steps: number, joins: boolean) => void
-  readonly onLengthen: (steps: number, joins: boolean) => void
-  readonly onSwap: (direction: -1 | 1, joins: boolean) => void
+  readonly swapPlacesOf: () => readonly Tick[]
+  readonly onDrag: (steps: number, joins: boolean) => boolean
+  readonly onLengthen: (steps: number, joins: boolean) => boolean
+  readonly onSwap: (direction: -1 | 1, joins: boolean) => boolean
   readonly onCross: (to: 'above' | 'below', joins: boolean) => void
 }
 
 export interface StemGestures {
-  readonly onBeam: (layer: NoteLayer, from: Tick, to: Tick | null) => void
-  readonly onEighths: (layer: NoteLayer, first: Tick, last: Tick) => void
-  readonly onStem: (layer: NoteLayer, at: Tick, side: StemSide, last?: Tick) => void
-  readonly onStemLength: (layer: NoteLayer, at: Tick, by: number) => void
-  readonly onBeamEnd: (layer: NoteLayer, first: Tick, end: MarkEnd, by: number) => void
+  readonly onBeam: (on: VoicePlace, from: Tick, to: Tick | null) => void
+  readonly onEighths: (on: VoicePlace, first: Tick, last: Tick) => void
+  readonly onStem: (on: VoicePlace, at: Tick, side: StemSide, last?: Tick) => void
+  readonly onStemLength: (on: VoicePlace, at: Tick, by: number) => void
+  readonly onBeamEnd: (on: VoicePlace, first: Tick, end: MarkEnd, by: number) => void
 }
 
 export interface ChordGestures {
@@ -101,9 +112,9 @@ export interface SheetGestures {
   readonly stems: StemGestures
   readonly chords: ChordGestures
   readonly marks: MarkGestures
-  readonly onArc: (layer: NoteLayer, from: Tick, to: Tick, tie: boolean) => void
+  readonly onArc: (on: VoicePlace, from: Tick, to: Tick, tie: boolean) => void
   readonly onAccidOff: (layer: NoteLayer, at: Tick, key: Midi) => void
-  readonly onTupletSide: (layer: NoteLayer, at: Tick, side: CurveSide) => void
+  readonly onTupletSide: (on: VoicePlace, at: Tick, side: CurveSide) => void
   readonly onSyllableMove: (verse: number, from: Tick, to: Tick, joins: boolean) => boolean
   readonly onClefMove: (staff: StaffId, from: number, to: number, joins: boolean) => boolean
   readonly onEndingStretch: (bar: number, to: number, joins: boolean) => boolean
@@ -115,6 +126,14 @@ export interface SheetGestures {
 }
 
 const HEARD = { duration: 0.35, velocity: 0.15 } as const
+
+export const voicePlaceOf = ({
+  staff,
+  voice,
+}: {
+  readonly staff: StaffId
+  readonly voice: NoteVoice
+}): VoicePlace => ({ layer: staffLayer(staff), voice })
 
 export function sheetGestures({
   store,
@@ -136,6 +155,15 @@ export function sheetGestures({
     midi(shown - writtenShift(drafted(), layer, { transposing, hidden }))
   const place = (tick: Tick, layer: Layer, extend = false) =>
     dispatch({ type: 'place', tick, layer, extend })
+  const placeIn = ({ layer, voice }: VoicePlace, from: Tick, to = from) => {
+    dispatch({ type: 'place', tick: from, layer, voice })
+    if (to !== from) place(to, layer, true)
+  }
+  const changes = (edit: EditorAction): boolean => {
+    const was = drafted()
+    dispatch(edit)
+    return drafted() !== was
+  }
   const placeOver = (layer: Layer, from: Tick, to: Tick) => {
     place(from, layer)
     place(to, layer, true)
@@ -156,7 +184,11 @@ export function sheetGestures({
     places: {
       placesOf: (layer) => placesIn(store.getState(), layer),
       tapsOf: (layer) => tapsIn(store.getState(), layer),
-      onPlace: (tick, layer, extend, key, grace) =>
+      keyAt: (tick, layer) =>
+        writtenPitchAt(drafted(), tick, layer, { transposing, hidden }).keyOf(
+          keyAt(drafted(), tick),
+        ),
+      onPlace: (tick, layer, extend, { voice, midi: key, grace } = {}) =>
         dispatch({
           type: 'place',
           tick,
@@ -164,6 +196,7 @@ export function sheetGestures({
           extend,
           ...(key === undefined ? {} : { key: soundingKey(layer, key) }),
           ...(grace ? { grace: true } : {}),
+          ...(voice === undefined || extend ? {} : { voice }),
         }),
       onReach: (start) => {
         const state = store.getState()
@@ -183,43 +216,45 @@ export function sheetGestures({
     },
     fields: { onAnchor, onOpen },
     notes: {
+      swapPlacesOf: () => swapPlaces(store.getState()),
       onDrag: (steps, joins) => {
-        dispatch({ type: 'step', steps, joins })
+        if (!changes({ type: 'step', steps, joins })) return false
         const state = store.getState()
-        if (state.layer === 'chords') return
+        if (state.layer === 'chords') return true
         const here = notesAt(state.draft, state.layer, state.caret)
         const moved = state.grace ? here.flatMap((n) => n.marks?.grace ?? []) : here
         play(moved.map((n) => ({ kind: 'note' as const, midi: n.midi, at: 0, ...HEARD })))
+        return true
       },
-      onLengthen: (steps, joins) => dispatch({ type: 'lengthen', steps, joins }),
-      onSwap: (direction, joins) => dispatch({ type: 'swap', direction, joins }),
+      onLengthen: (steps, joins) => changes({ type: 'lengthen', steps, joins }),
+      onSwap: (direction, joins) => changes({ type: 'swap', direction, joins }),
       onCross: (to, joins) => dispatch({ type: 'cross', to, joins }),
     },
     stems: {
-      onBeam: (layer, from, last) => {
-        const first = stemTickAt(drafted(), layer, from)
-        const second = last === null ? first : stemTickAt(drafted(), layer, last)
-        place(first, layer)
-        if (second !== first) place(second, layer, true)
+      onBeam: (on, from, last) => {
+        const first = stemTickAt(drafted(), on, from)
+        placeIn(on, first, last === null ? first : stemTickAt(drafted(), on, last))
         dispatch({ type: 'beam', beam: last === null ? 'break' : 'join' })
       },
-      onEighths: (layer, first, last) => dispatch({ type: 'beamAsEighths', layer, first, last }),
-      onStem: (layer, at, side, last) => {
-        place(at, layer)
-        if (last !== undefined) place(last, layer, true)
+      onEighths: ({ layer, voice }, first, last) =>
+        dispatch({ type: 'beamAsEighths', layer, voice, first, last }),
+      onStem: (on, at, side, last) => {
+        placeIn(on, at, last)
         dispatch({ type: 'stem', side })
       },
-      onStemLength: (layer, at, by) => {
-        place(at, layer)
+      onStemLength: (on, at, by) => {
+        placeIn(on, at)
         dispatch({ type: 'stemLength', by })
       },
-      onBeamEnd: (layer, first, end, by) => {
+      onBeamEnd: (on, first, end, by) => {
+        const { layer, voice } = on
         const kind = end === 'start' ? 'beamHead' : 'beamTail'
         const was = markOffsetOf(
           drafted(),
-          { layer, tick: first, kind },
+          { layer, tick: first, kind, voice },
           store.getState().layoutRef,
         ).y
+        placeIn(on, first)
         dispatch({ type: 'beamEnd', layer, tick: first, end, by: was + by })
       },
     },
@@ -242,13 +277,13 @@ export function sheetGestures({
       },
     },
     marks: markGestures({ store, dispatch, run, onOpen, onCopy: onCopyTo, placeOver }),
-    onArc: (layer, from, last, tie) => {
+    onArc: (on, from, last, tie) => {
       if (tie) {
-        place(from, layer)
+        placeIn(on, from)
         dispatch({ type: 'tie' })
         return
       }
-      placeOver(layer, from, last)
+      placeIn(on, from, last)
       dispatch({ type: 'line', line: 'slur' })
     },
     onAccidOff: (layer, at, shown) => {
@@ -262,8 +297,8 @@ export function sheetGestures({
           : { type: 'accidental', accidental: held.spelled.accidental },
       )
     },
-    onTupletSide: (layer, at, side) => {
-      place(at, layer)
+    onTupletSide: (on, at, side) => {
+      placeIn(on, at)
       dispatch({ type: 'tupletSide', side })
     },
     onSyllableMove: (verse, from, to, joins) => {

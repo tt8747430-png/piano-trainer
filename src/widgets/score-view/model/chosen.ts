@@ -1,6 +1,6 @@
 import type { Layer, NoteLayer } from '@/entities/piece'
 import type { MarkRef, SheetField } from '@/features/edit-score'
-import type { Midi, Tick } from '@piano/music'
+import type { Midi, NoteVoice, Tick } from '@piano/music'
 import type { HeldNote } from '@piano/ui/score'
 
 interface ChosenSpan {
@@ -11,6 +11,7 @@ interface ChosenSpan {
 
 export interface Chosen {
   readonly layer: Layer
+  readonly voice: NoteVoice
   readonly caret: Tick | null
   readonly caretStaves: readonly NoteLayer[]
   readonly chordNote: Midi | null

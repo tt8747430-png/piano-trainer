@@ -2,7 +2,6 @@ import type { PlacedNote } from '@piano/music/arrangement'
 import {
   barTicks,
   LETTERS,
-  NOTE_VOICES,
   ON_THE_NOTE,
   TICKS_PER_BEAT,
   topLineStep,
@@ -31,6 +30,7 @@ import { type Draft, type NoteLayer, barAt, forcesOf, meterAt } from '@/entities
 import { tiedMidi } from './mark-edits'
 import { remarked, withNoteMark } from './note-marks'
 import { isAt, notesOf, withNotes, type Where } from './notes'
+import type { VoicePlace } from './spans'
 import type { EditorState } from './state'
 
 const stepOnStaff = (n: PlacedNote): number => {
@@ -188,20 +188,21 @@ export function beamNotes(
   )
 }
 
-export function stemTickAt(draft: Draft, layer: NoteLayer, tick: Tick): Tick {
-  const notes = notesOf(draft, layer)
+export function stemTickAt(draft: Draft, { layer, voice }: VoicePlace, tick: Tick): Tick {
+  const notes = notesOf(draft, layer).filter((n) => voiceOf(n) === voice)
   const sounding = notes.filter((n) => n.startTick <= tick && tick < n.startTick + n.durationTicks)
   return sounding.length > 0 ? Math.max(...sounding.map((n) => n.startTick)) : tick
 }
 
 const EIGHTH = TICKS_PER_BEAT / 2
 
-export function beamedAsEighths(draft: Draft, layer: NoteLayer, first: Tick, last: Tick): Draft {
+export function beamedAsEighths(
+  draft: Draft,
+  { layer, voice }: VoicePlace,
+  first: Tick,
+  last: Tick,
+): Draft {
   const notes = notesOf(draft, layer)
-  const voice = NOTE_VOICES.find((each) =>
-    [first, last].every((tick) => notes.some((n) => n.startTick === tick && voiceOf(n) === each)),
-  )
-  if (voice === undefined) return draft
   const second = first + EIGHTH
   const alone = withNotes(
     draft,

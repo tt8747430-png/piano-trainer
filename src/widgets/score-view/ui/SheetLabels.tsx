@@ -27,16 +27,16 @@ export const SheetLabels = memo(function SheetLabels({
   positions,
   chordSymbols = true,
   tempos = [],
-  firstBar = 0,
+  firstBar,
   size = 1,
   row = labelRow(chordSymbols && performance.chords.length > 0, size),
-  diagrams = false,
+  diagrams,
   loop = null,
   onLoop,
 }: {
   size?: number
   row?: number | undefined
-  diagrams?: boolean | undefined
+  diagrams: boolean
   tempos?: readonly (number | undefined)[]
   layout: ScoreLayout
   score: Score
@@ -45,7 +45,7 @@ export const SheetLabels = memo(function SheetLabels({
   headings: readonly string[]
   positions: boolean
   chordSymbols?: boolean
-  firstBar?: number
+  firstBar: number
   loop?: BarRange | null
   onLoop?: ((loop: BarRange | null) => void) | undefined
 }) {

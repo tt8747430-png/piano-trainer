@@ -20,7 +20,7 @@ const layoutOf = (head: typeof HEAD): ScoreLayout => ({
   staves: { treble: { top: 60, bottom: 100 } },
   measures: [{ startTick: 0, ticks: 1, x: 0, width: 400, notes: 100 }],
   onsets: [{ tick: 0, x: 100 }],
-  heads: [{ id: 'n1', staff: 'treble', tick: 0, index: 0, ...head }],
+  heads: [{ id: 'n1', staff: 'treble', tick: 0, index: 0, voice: 1, ...head }],
 })
 
 const slotOn = (head: typeof HEAD) => {

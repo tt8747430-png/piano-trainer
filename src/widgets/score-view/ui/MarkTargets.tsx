@@ -13,7 +13,7 @@ import { nearestMark, overlapsAny } from '../model/nearest-mark'
 import type { MarkGestures } from '../model/sheet-gestures'
 import { barNumberAt } from '../model/system-bars'
 import type { SystemBars } from '../model/system-music'
-import { around, reaching } from '../model/target-box'
+import { boxAround, reaching } from '../model/target-box'
 import { ChosenFrame, GuideLine } from './DragGuides'
 import { DragReadout } from './DragReadout'
 import { HairpinGrip } from './HairpinGrip'
@@ -66,7 +66,7 @@ export function MarkTargets({
       bar: barNumberAt(system, system.start + mark.tick),
     })
     const reach = touch && mark.arc ? TOUCH_REACH : REACH
-    const box = around(mark, reach)
+    const box = boxAround(mark, reach)
     const area = touch && !isCurve(mark.kind) ? reaching(box, least) : box
     const under = (event: MouseEvent<HTMLButtonElement>) => {
       const at = event.currentTarget.getBoundingClientRect()

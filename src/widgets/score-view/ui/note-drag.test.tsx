@@ -3,7 +3,7 @@ import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import { tappedLine } from '@/shared/lib/exercise/testing'
 import { elementIn } from '@piano/ui/lib'
-import { TICKS_PER_BEAT } from '@piano/music'
+import { C_MAJOR, TICKS_PER_BEAT } from '@piano/music'
 import type { ScoreLayout } from '@piano/ui/score'
 import '@/styles/index.css'
 import { NoteDrag } from './NoteDrag'
@@ -23,25 +23,42 @@ const LAYOUT: ScoreLayout = {
   columns: PLACES.map(({ tick, x }) => ({
     staff: 'treble',
     tick,
+    voice: 1,
     left: x,
     right: x + 10,
     top: 70,
     bottom: 80,
   })),
 }
-const SYSTEM = { section: 0, system: 0, bars: [], start: 0, labels: [], pickup: false, numbers: [] }
+const BAR = {
+  index: 0,
+  section: 0,
+  system: 0,
+  start: 0,
+  bar: { ticks: 4 * TICKS_PER_BEAT, chords: [] },
+}
+const SYSTEM = {
+  section: 0,
+  system: 0,
+  bars: [BAR],
+  start: 0,
+  labels: [],
+  pickup: false,
+  numbers: [],
+}
 const START = { x: 115, y: 80 }
 
 async function dragged(
   path: readonly (readonly [number, number])[],
   end = 'pointerup',
   button = 0,
+  { places = PLACES.map(({ tick }) => tick), swaps = true } = {},
 ) {
   const did: unknown[][] = []
   const told =
     (name: string) =>
     (...about: unknown[]) =>
-      void did.push([name, ...about])
+      did.push([name, ...about]) > 0
   const chosen = vi.fn()
   const { container } = await render(
     <div style={{ position: 'fixed', inset: 0 }}>
@@ -53,11 +70,13 @@ async function dragged(
         caret={{ tick: TICKS_PER_BEAT, onNote: true, writes: false }}
         onHeads={false}
         gestures={{
+          swapPlacesOf: () => places,
           onDrag: told('drag'),
-          onSwap: told('swap'),
+          onSwap: (...about) => told('swap')(...about) && swaps,
           onCross: told('cross'),
           onLengthen: told('lengthen'),
         }}
+        keyAt={() => C_MAJOR}
         onWrite={chosen}
       />
     </div>,
@@ -134,6 +153,19 @@ it.each([
   },
 ] as const)('a dragged note $what', async ({ path, did }) => {
   expect(await dragged(path)).toEqual(did)
+})
+
+it('counts the places of its own voice, not every note of the staff', async () => {
+  const places = [0, TICKS_PER_BEAT, 3 * TICKS_PER_BEAT]
+  expect(await dragged([[120, 5]], 'pointerup', 0, { places })).toEqual([['swap', 1, false]])
+})
+
+it('takes no step back for a place it could not change with', async () => {
+  const path = [
+    [120, 5],
+    [0, 5],
+  ] as const
+  expect(await dragged(path, 'pointerup', 0, { swaps: false })).toEqual([['swap', 1, false]])
 })
 
 it('does not cross when the drag is broken off', async () => {

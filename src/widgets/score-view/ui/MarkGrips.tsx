@@ -7,6 +7,7 @@ import { moveStepped } from '@piano/music/notation'
 import { arcPoint, spaceOf, type Marked, type ScoreLayout } from '@piano/ui/score'
 import { centreOf, isCurve, markRef, tickNear } from '../model/mark-ref'
 import type { MarkGestures } from '../model/sheet-gestures'
+import { lineTicks } from '../model/system-bars'
 import type { SystemBars } from '../model/system-music'
 import { useHeldStaff } from '../model/use-held-staff'
 import { useScoreDrag } from '../model/use-score-drag'
@@ -15,9 +16,11 @@ import { ScoreEditHandle } from './ScoreEditHandle'
 const GRIP = 44
 const ENDS = ['start', 'end'] as const
 
-function endsOnLine({ kind, tick }: Marked, { bars }: SystemBars): readonly MarkEnd[] {
+function endsOnLine({ kind, tick, to }: Marked, system: SystemBars): readonly MarkEnd[] {
+  const length = lineTicks(system)
+  if (kind === 'slur')
+    return ENDS.filter((end) => (end === 'start' ? tick >= 0 : (to ?? tick) < length))
   if (!kind.startsWith('tie')) return ENDS
-  const length = bars.reduce((sum, { bar }) => sum + bar.ticks, 0)
   return tick === 0 ? ['end'] : tick >= length ? ['start'] : ENDS
 }
 

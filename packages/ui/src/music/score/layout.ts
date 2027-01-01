@@ -30,6 +30,7 @@ export interface ScoreLayout {
 
 export interface Tupleted extends Extent {
   readonly staff: StaffId
+  readonly voice: NoteVoice
   readonly from: Tick
   readonly last: Tick
   readonly num: number
@@ -47,7 +48,7 @@ export interface Head extends Extent {
   readonly staff: StaffId
   readonly tick: Tick
   readonly index: number
-  readonly layer?: number
+  readonly voice: NoteVoice
   readonly midi?: Midi
   readonly accid?: Extent
 }
@@ -55,14 +56,15 @@ export interface Head extends Extent {
 export interface Rest extends Extent {
   readonly staff: StaffId
   readonly tick: Tick
-  readonly layer?: number
+  readonly voice: NoteVoice
 }
 
-export type HiddenRest = Pick<Rest, 'staff' | 'tick' | 'layer'>
+export type HiddenRest = Pick<Rest, 'staff' | 'tick' | 'voice'>
 
 export interface Column extends Extent {
   readonly staff: StaffId
   readonly tick: Tick
+  readonly voice: NoteVoice
   readonly tip?: {
     readonly x: number
     readonly y: number

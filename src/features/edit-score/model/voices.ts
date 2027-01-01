@@ -27,6 +27,7 @@ import { chosenNotes, spellNotes } from './chosen'
 import { pasteVoiceOf } from './clip-edits'
 import type { EditorAction, EditorState, Selection } from './state'
 import { commit } from './history'
+import { beatsToSwap } from './swap'
 import { barsSpan } from './timeline'
 
 const IN_A_VOICE: ReadonlySet<EditorAction['type']> = new Set([
@@ -51,6 +52,7 @@ const IN_A_VOICE: ReadonlySet<EditorAction['type']> = new Set([
   'value',
   'dot',
   'tuplet',
+  'tupletSide',
   'lengthen',
   'scale',
   'scissors',
@@ -66,6 +68,9 @@ const IN_A_VOICE: ReadonlySet<EditorAction['type']> = new Set([
   'rotate',
   'notehead',
   'stem',
+  'stemLength',
+  'beam',
+  'beamEnd',
 ])
 
 const INSERTING: ReadonlySet<EditorAction['type']> = new Set([
@@ -116,14 +121,27 @@ function keptAsFirst(selection: Selection | null, voice: NoteVoice): Selection |
 const voiceKept = (selection: Selection | null): NoteVoice | undefined =>
   NOTE_VOICES.find((voice) => KEEP_VOICE[voice] === selection?.keep)
 
+const voiceInHand = (state: EditorState): NoteVoice => voiceKept(state.selection) ?? state.voice
+
 export function voiceAlone(state: EditorState): EditorState {
   const { draft, layer } = state
   if (layer === 'chords') return state
-  const voice = voiceKept(state.selection) ?? state.voice
+  const voice = voiceInHand(state)
   const own = notesOf(draft, layer).filter(inVoice(voice))
   return own.length === notesOf(draft, layer).length
     ? state
     : { ...state, draft: withNotes(draft, layer, own) }
+}
+
+export function swapPlaces(state: EditorState): readonly Tick[] {
+  const { draft, layer } = state
+  if (layer === 'chords') return []
+  const inHand = inVoice(voiceInHand(state))
+  return beatsToSwap(
+    draft,
+    notesOf(draft, layer).filter(inHand),
+    draft.rests.filter((rest) => rest.layer === layer && voiceOf(rest) === voiceInHand(state)),
+  ).map(({ start }) => start)
 }
 
 export const notesEdited = (state: EditorState): PlacedNote[] => spellNotes(voiceAlone(state))
@@ -135,7 +153,7 @@ export function editedInVoice(
 ): EditorState {
   const { draft, layer } = state
   if (layer === 'chords') return edit(state)
-  const voice = voiceKept(state.selection) ?? state.voice
+  const voice = voiceInHand(state)
   const layers: readonly NoteLayer[] = isHandLayer(layer) ? HAND_IDS : [layer]
   const others = layers.map((each) => notesOf(draft, each).filter((n) => !inVoice(voice)(n)))
   const asFirst = (each: EditorState): EditorState => ({

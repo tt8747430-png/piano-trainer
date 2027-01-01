@@ -292,6 +292,7 @@ export type EditorAction =
       readonly extend?: boolean
       readonly key?: Midi
       readonly grace?: boolean
+      readonly voice?: NoteVoice
     }
   | { readonly type: 'deselect' }
   | { readonly type: 'selectAll' }
@@ -467,6 +468,7 @@ export type EditorAction =
   | {
       readonly type: 'beamAsEighths'
       readonly layer: NoteLayer
+      readonly voice: NoteVoice
       readonly first: Tick
       readonly last: Tick
     }

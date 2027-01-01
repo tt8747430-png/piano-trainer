@@ -1,9 +1,8 @@
 import { elementsIn } from '@piano/ui/lib'
 import { BAR_ENDS_HOOK, FIRST_BAR_HOOK, LOOP_SYSTEM_HOOK } from './dom-hooks'
-import { ownSheet } from './own-sheet'
 
-export function barUnderPoint(x: number, y: number, grip: Element): number | null {
-  const lines = elementsIn(ownSheet(grip), LOOP_SYSTEM_HOOK.any, HTMLElement)
+export function barUnderPoint(x: number, y: number, sheet: Element | null): number | null {
+  const lines = elementsIn(sheet, LOOP_SYSTEM_HOOK.any, HTMLElement)
   let best: HTMLElement | undefined
   let distance = Number.POSITIVE_INFINITY
   for (const line of lines) {

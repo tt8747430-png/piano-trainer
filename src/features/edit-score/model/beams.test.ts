@@ -16,7 +16,13 @@ const MUSIC: PieceMusic = {
 it('turns two quarters into beamed eighths in one step, and one undo brings them back', () => {
   const store = createEditorStore(readDraft(MUSIC), () => undefined)
   const before = writeDraft(store.getState().draft).staves
-  store.dispatch({ type: 'beamAsEighths', layer: 'staff0', first: 0, last: TICKS_PER_BEAT })
+  store.dispatch({
+    type: 'beamAsEighths',
+    layer: 'staff0',
+    voice: 1,
+    first: 0,
+    last: TICKS_PER_BEAT,
+  })
   const notes = store.getState().draft.staves[0]?.notes ?? []
   expect(notes.map((n) => [n.startTick, n.durationTicks, n.marks?.beam])).toEqual([
     [0, TICKS_PER_BEAT / 2, undefined],
@@ -26,6 +32,8 @@ it('turns two quarters into beamed eighths in one step, and one undo brings them
   store.dispatch({ type: 'undo' })
   expect(writeDraft(store.getState().draft).staves).toEqual(before)
 })
+
+const UPPER = { layer: 'staff0', voice: 1 } as const
 
 const twoVoices = (upper: string, lower: string) =>
   readDraft({ ...MUSIC, staves: [{ notes: `${upper} v2:${lower}` }] })
@@ -38,7 +46,13 @@ it('beams the dragged voice alone and leaves the other voice as it was', () => {
   const lower = () => (store.getState().draft.staves[0]?.notes ?? []).filter((n) => n.voice === 2)
   const before = lower()
   expect(before.length).toBeGreaterThan(0)
-  store.dispatch({ type: 'beamAsEighths', layer: 'staff0', first: 0, last: TICKS_PER_BEAT })
+  store.dispatch({
+    type: 'beamAsEighths',
+    layer: 'staff0',
+    voice: 1,
+    first: 0,
+    last: TICKS_PER_BEAT,
+  })
   expect(lower()).toEqual(before)
   const upper = (store.getState().draft.staves[0]?.notes ?? []).filter((n) => n.voice !== 2)
   expect(upper.slice(0, 2).map((n) => [n.startTick, n.durationTicks, n.marks?.beam])).toEqual([
@@ -49,13 +63,13 @@ it('beams the dragged voice alone and leaves the other voice as it was', () => {
 
 it('takes the stem that starts at the beat, not a note held in another voice', () => {
   const draft = twoVoices('E5/1 D5/1 C5/.5 D5/.5 E5/.5 F5/.5', 'C4/4@1')
-  expect(stemTickAt(draft, 'staff0', 2.5 * TICKS_PER_BEAT)).toBe(2.5 * TICKS_PER_BEAT)
+  expect(stemTickAt(draft, UPPER, 2.5 * TICKS_PER_BEAT)).toBe(2.5 * TICKS_PER_BEAT)
 })
 
 it('takes the start of the note whose tied half stands at the beat', () => {
   const draft = readDraft({ ...MUSIC, staves: [{ notes: 'E5/1.5 D5/2.5' }] })
-  expect(stemTickAt(draft, 'staff0', TICKS_PER_BEAT)).toBe(0)
-  expect(stemTickAt(draft, 'staff0', 2 * TICKS_PER_BEAT)).toBe(1.5 * TICKS_PER_BEAT)
+  expect(stemTickAt(draft, UPPER, TICKS_PER_BEAT)).toBe(0)
+  expect(stemTickAt(draft, UPPER, 2 * TICKS_PER_BEAT)).toBe(1.5 * TICKS_PER_BEAT)
 })
 
 describe('a beam slant and a beamlet side are one of two', () => {

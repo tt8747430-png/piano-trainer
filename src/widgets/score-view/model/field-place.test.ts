@@ -9,7 +9,7 @@ const layout = {
     { tick: 960, x: 90 },
   ],
   staves: { treble: { top: 90, bottom: 122 }, bass: { top: 190, bottom: 222 } },
-  columns: [{ ...column, staff: 'bass', tick: 0 }],
+  columns: [{ ...column, staff: 'bass', tick: 0, voice: 1 }],
 } satisfies Parameters<typeof attachmentBox>[0]
 
 it('ties a mark to the note at its beat, on another staff when its own has none', () => {

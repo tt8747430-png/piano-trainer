@@ -13,13 +13,13 @@ const LAYOUT: ScoreLayout = {
   staves: { treble: { top: 0, bottom: 40 }, bass: { top: 100, bottom: 140 } },
   onsets: [],
   heads: [
-    { id: 'a', staff: 'treble', tick: 0, index: 0, ...box(110, 10) },
-    { id: 'b', staff: 'treble', tick: 1, index: 1, ...box(150, 55) },
-    { id: 'c', staff: 'bass', tick: 0, index: 2, ...box(110, 190) },
+    { id: 'a', staff: 'treble', tick: 0, index: 0, voice: 1, ...box(110, 10) },
+    { id: 'b', staff: 'treble', tick: 1, index: 1, voice: 1, ...box(150, 55) },
+    { id: 'c', staff: 'bass', tick: 0, index: 2, voice: 1, ...box(110, 190) },
   ],
   rests: [
-    { staff: 'bass', tick: 2, ...box(180, 115) },
-    { staff: 'treble', tick: 3, ...box(245, 15) },
+    { staff: 'bass', tick: 2, voice: 1, ...box(180, 115) },
+    { staff: 'treble', tick: 3, voice: 1, ...box(245, 15) },
   ],
 }
 

@@ -67,10 +67,10 @@ export function ScoreSheet({ covered }: { covered: { readonly bottom: number } |
   const names = useSettings((state) => selectPractice(state).namedNotes)
   const playhead = useEditorPlayhead()
   const chosen = useChosen()
-  const { layer, caret } = chosen
+  const { layer, voice, caret } = chosen
   const elsewhere = useMemo(
-    () => ({ ...NOT_AT_CARET, layer, selection: chosen.selection, marks: chosen.marks }),
-    [layer, chosen.selection, chosen.marks],
+    () => ({ ...NOT_AT_CARET, layer, voice, selection: chosen.selection, marks: chosen.marks }),
+    [layer, voice, chosen.selection, chosen.marks],
   )
   const heldElsewhere = useMemo(
     () => ({ ...elsewhere, held: chosen.held }),

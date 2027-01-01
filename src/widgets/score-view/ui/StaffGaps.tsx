@@ -29,7 +29,7 @@ export function StaffGaps({
     return (words + lower.top - GRIP) / 2
   })
   const grab = (press: Press<HTMLDivElement>) => {
-    if (press.pointerType === 'touch') return
+    if (press.button !== 0 || press.pointerType === 'touch') return
     let shown = gap
     let joins = false
     drag(press, {

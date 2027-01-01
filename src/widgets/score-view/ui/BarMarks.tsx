@@ -7,7 +7,7 @@ import type { Printed } from '../model/printed'
 import type { SheetGestures } from '../model/sheet-gestures'
 import { barNumberOf } from '../model/system-bars'
 import type { SystemBars } from '../model/system-music'
-import { around } from '../model/target-box'
+import { boxAround } from '../model/target-box'
 import { PrintedEdit } from './PrintedEdit'
 import { ScoreTarget } from './ScoreTarget'
 import { useDragAlong } from './use-drag-along'
@@ -79,7 +79,7 @@ export function BarMarks({
                 mark: t(`printed.barMark.${sign.kind}`),
                 bar: barNumberOf(system, bar),
               })}
-              box={around(sign, REACH)}
+              box={boxAround(sign, REACH)}
               data-slot="bar-mark-target"
               drags={placeable && chosen}
               onPointerDown={
