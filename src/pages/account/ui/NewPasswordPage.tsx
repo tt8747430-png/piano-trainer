@@ -1,4 +1,5 @@
 import { NewPasswordField } from './NewPasswordField'
+import { useUp } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -8,9 +9,10 @@ import { Button } from '@piano/ui'
 import { AccountScreen, OfflineLine, ProblemLine } from './AccountScreen'
 
 export function NewPasswordPage() {
-  const { t } = useTranslation('account')
+  const { t } = useTranslation(['account', 'common'])
   const { account, auth, ready } = useAccount()
   const online = useOnline()
+  const goOn = useUp()
   const [password, setPassword] = useState('')
   const [checked, setChecked] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -35,9 +37,14 @@ export function NewPasswordPage() {
   return (
     <AccountScreen title={t('newPassword.title')}>
       {saved ? (
-        <p role="status" className="card p-4">
-          {t('newPassword.saved')}
-        </p>
+        <>
+          <p role="status" className="card p-4">
+            {t('newPassword.saved')}
+          </p>
+          <Button size="large" onClick={goOn}>
+            {t('common:done')}
+          </Button>
+        </>
       ) : (
         <>
           <OfflineLine online={online} />

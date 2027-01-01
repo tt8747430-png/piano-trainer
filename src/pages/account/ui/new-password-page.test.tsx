@@ -11,6 +11,8 @@ import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import { UpProvider } from '@/shared/lib'
+import { AccountProvider } from '@/shared/lib/account'
+import { signedOut, unsynced } from '@/shared/lib/account/testing/ports'
 import { SignedIn } from '@/shared/lib/account/testing/signed-in'
 import { SignedOut } from '@/shared/lib/account/testing/signed-out'
 import { NewPasswordPage } from './NewPasswordPage'
@@ -50,4 +52,26 @@ it('takes the new password once the link has signed the learner in', async () =>
   await open(SignedIn)
   await expect.element(page.getByLabelText('Password')).toBeVisible()
   expect(page.getByRole('link', { name: 'Get a link' }).elements()).toHaveLength(0)
+})
+
+it('leads on once the new password is saved', async () => {
+  const auth = {
+    ...signedOut,
+    current: () =>
+      Promise.resolve({
+        id: 'learner',
+        email: 'a@example.com',
+        name: 'A',
+        role: 'learner',
+      } as const),
+    updatePassword: () => Promise.resolve({ ok: true, value: undefined } as const),
+  }
+  await open(({ children }) => (
+    <AccountProvider auth={auth} sync={unsynced}>
+      {children}
+    </AccountProvider>
+  ))
+  await page.getByLabelText('Password').fill('a-long-enough-one')
+  await page.getByRole('button', { name: 'Save password' }).click()
+  await expect.element(page.getByRole('button', { name: 'Done' })).toBeVisible()
 })
