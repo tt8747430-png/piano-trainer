@@ -1,4 +1,3 @@
-import { hasFinePointer } from '@/shared/lib/pointers'
 import type { KeyboardSound, Midi } from '@piano/music'
 import { pageTicker, steadyTicker, type Ticker } from '@/shared/lib/ticker'
 import {
@@ -13,11 +12,11 @@ import {
 import { createInstruments, type Instruments } from './instruments'
 import { createLiveVoice } from './live-voice'
 import { createLookahead } from './lookahead'
-import { recordingBytes } from './recording-files'
-import { createRecordingPlayer, type RecordingVoice } from './recording-player'
+import { createRecordingPlayer } from './recording-player'
 import { createSampleLoader, type SampleLoader } from './sample-loader'
 import type { SamplerVoice } from './sampler'
 import { createSoundingKeys, NOTHING_PLAYED } from './sounding'
+import { prefetchRecording, stretchVoice } from './stretch-voice'
 import { PLAY_DELAY, type AudioOutput, type Room } from './types'
 import {
   createRecordedSounds,
@@ -458,56 +457,8 @@ function within(promise: Promise<void>, ms: number): Promise<void> {
 const heldBack = (context: AudioContext) =>
   context.state === 'suspended' || context.state === 'interrupted'
 
-const recordingFiles = new Map<string, Promise<ArrayBuffer | null>>()
-const fetchRecording = (src: string): Promise<ArrayBuffer | null> => {
-  const known = recordingFiles.get(src)
-  if (known) return known
-  const fetched = recordingBytes(src)
-    .catch(() => null)
-    .then((bytes) => {
-      if (!bytes) recordingFiles.delete(src)
-      return bytes
-    })
-  recordingFiles.set(src, fetched)
-  return fetched
-}
-
-const onPhone = () => !hasFinePointer()
-
-async function stretchVoice(context: AudioContext, src: string): Promise<RecordingVoice | null> {
-  const [{ default: SignalsmithStretch }, bytes] = await Promise.all([
-    import('signalsmith-stretch'),
-    fetchRecording(src),
-  ])
-  if (!bytes) return null
-  const file = await context.decodeAudioData(bytes.slice(0)).catch(() => null)
-  if (!file) return null
-  const node = await SignalsmithStretch(context, {
-    numberOfInputs: 0,
-    numberOfOutputs: 1,
-    outputChannelCount: [file.numberOfChannels],
-  }).catch(() => null)
-  if (!node) return null
-  if (onPhone()) await node.configure({ blockMs: null, preset: 'cheaper' })
-  await node.addBuffers(
-    Array.from({ length: file.numberOfChannels }, (_, channel) => file.getChannelData(channel)),
-  )
-  const gain = context.createGain()
-  node.connect(gain).connect(outputOf(context))
-  return {
-    play: ({ output, input, rate, semitones }) =>
-      void node.schedule({ output, input, rate, semitones, active: true }),
-    pause: (output) => void node.schedule({ output, active: false }),
-    volume: (level) => {
-      gain.gain.value = level
-    },
-  }
-}
-
 export function createWebAudioOutput({
   createContext = browserContext,
-  frame = animationFrame,
-  makeVoice = stretchVoice,
   pageNow = () => performance.now(),
   activated = browserActivated,
   loadSound = fetchSound,
@@ -517,8 +468,6 @@ export function createWebAudioOutput({
   onStuck = () => undefined,
 }: {
   createContext?: () => AudioContext | null
-  frame?: (look: () => void) => void
-  makeVoice?: (context: AudioContext, src: string) => Promise<RecordingVoice | null>
   pageNow?: () => number
   activated?: () => boolean
   loadSound?: LoadSound
@@ -721,13 +670,13 @@ export function createWebAudioOutput({
     return { audio: heard(), page: pageNow() }
   }
   const lookahead = createLookahead({ now, render, ticker: steadyTicker(25) })
-  const keys = createSoundingKeys({ now, frame })
+  const keys = createSoundingKeys({ now, frame: animationFrame })
   const makeRecordings = () =>
     createRecordingPlayer({
       now,
       voiceFor: (src) => {
         const audio = openContext()
-        return audio ? makeVoice(audio, src) : Promise.resolve(null)
+        return audio ? stretchVoice(audio, src, outputOf(audio)) : Promise.resolve(null)
       },
     })
   let recordings = makeRecordings()
@@ -893,7 +842,7 @@ export function createWebAudioOutput({
     release: voice.release,
     pedal: voice.pedal,
     letGo: voice.letGo,
-    loadRecording: (src) => void fetchRecording(src),
+    loadRecording: prefetchRecording,
     playRecording(src, play, volume) {
       const audio = openContext()
       playbackSession()

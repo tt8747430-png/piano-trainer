@@ -7,6 +7,7 @@ function heard(now: number) {
     play: (change) => void changes.push(change),
     pause: () => undefined,
     volume: () => undefined,
+    close: () => undefined,
   }
   const player = createRecordingPlayer({ now: () => now, voiceFor: async () => voice })
   return { player, changes }
@@ -59,6 +60,7 @@ describe('a recording that did not load', () => {
         play: ({ output }) => void changes.push(output),
         pause: () => undefined,
         volume: () => undefined,
+        close: () => undefined,
       }
       const player = createRecordingPlayer({
         now: () => now,
@@ -76,4 +78,23 @@ describe('a recording that did not load', () => {
       vi.useRealTimers()
     },
   )
+})
+
+it('keeps only the recording that plays and the one before it', async () => {
+  const closed: string[] = []
+  const player = createRecordingPlayer({
+    now: () => 9,
+    voiceFor: async (src) => ({
+      play: () => undefined,
+      pause: () => undefined,
+      volume: () => undefined,
+      close: () => void closed.push(src),
+    }),
+  })
+  for (const src of ['a.m4a', 'b.m4a', 'c.m4a']) {
+    player.play(src, PLAY)
+    await new Promise((done) => setTimeout(done))
+  }
+  expect(closed).toEqual(['a.m4a'])
+  player.stop()
 })

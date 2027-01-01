@@ -9,10 +9,10 @@ export interface RecordingVoice {
   }): void
   pause(output: number): void
   volume(level: number): void
+  close(): void
 }
 
 interface RecordingPlayer {
-  load(src: string): void
   play(src: string, play: RecordingPlay, volume?: () => number): void
   stop(): void
   readonly playing: boolean
@@ -25,6 +25,11 @@ interface Queued extends RecordingPlay {
   readonly volume: (() => number) | undefined
 }
 
+interface Kept {
+  readonly loading: Promise<RecordingVoice | null>
+  voice: RecordingVoice | null
+}
+
 const volumeOf = (play: Queued): number => Math.min(1, Math.max(0, play.volume?.() ?? 1))
 
 export function createRecordingPlayer({
@@ -34,22 +39,29 @@ export function createRecordingPlayer({
   now: () => number
   voiceFor: (src: string) => Promise<RecordingVoice | null>
 }): RecordingPlayer {
-  const voices = new Map<string, Promise<RecordingVoice | null>>()
-  const ready = new Map<string, RecordingVoice>()
+  const voices = new Map<string, Kept>()
   let latest: Queued | null = null
   let timer: ReturnType<typeof setInterval> | null = null
 
-  const voice = (src: string) => {
+  const voice = (src: string): Promise<RecordingVoice | null> => {
     const known = voices.get(src)
-    if (known) return known
-    const settle = (each: RecordingVoice | null) => {
-      if (each) ready.set(src, each)
+    if (known) return known.loading
+    const loading = voiceFor(src).catch(() => null)
+    const kept: Kept = { loading, voice: null }
+    voices.set(src, kept)
+    void loading.then((made) => {
+      if (voices.get(src) !== kept) made?.close()
+      else if (made) kept.voice = made
       else voices.delete(src)
-      return each
+    })
+    return loading
+  }
+  const closeAllBut = (...wanted: readonly (string | undefined)[]) => {
+    for (const [src, kept] of voices) {
+      if (wanted.includes(src)) continue
+      voices.delete(src)
+      kept.voice?.close()
     }
-    const made = voiceFor(src).then(settle, () => settle(null))
-    voices.set(src, made)
-    return made
   }
   const schedule = (target: RecordingVoice, play: Queued) => {
     const [first] = play.legs
@@ -69,7 +81,7 @@ export function createRecordingPlayer({
   const tick = () => {
     const play = latest
     if (!play) return
-    const target = ready.get(play.src)
+    const target = voices.get(play.src)?.voice
     if (now() >= play.until) {
       target?.pause(play.until)
       latest = null
@@ -81,12 +93,13 @@ export function createRecordingPlayer({
   }
 
   return {
-    load: (src) => void voice(src),
     play(src, play, volume) {
       const queued: Queued = { ...play, src, volume }
       const before = latest
       latest = queued
-      if (before && before.src !== src) ready.get(before.src)?.pause(play.legs[0]?.at ?? now())
+      if (before && before.src !== src)
+        voices.get(before.src)?.voice?.pause(play.legs[0]?.at ?? now())
+      closeAllBut(src, before?.src)
       void voice(src).then((target) => {
         if (target && latest === queued) schedule(target, queued)
       })
@@ -95,7 +108,7 @@ export function createRecordingPlayer({
     stop() {
       latest = null
       const time = now()
-      for (const target of ready.values()) target.pause(time)
+      for (const { voice } of voices.values()) voice?.pause(time)
       if (timer !== null) clearInterval(timer)
       timer = null
     },

@@ -10,6 +10,7 @@ declare module 'signalsmith-stretch' {
   export interface StretchNode extends AudioNode {
     schedule(change: StretchChange): Promise<void>
     addBuffers(channels: readonly Float32Array[]): Promise<number>
+    dropBuffers(): Promise<unknown>
     configure(options: {
       readonly blockMs: null
       readonly preset: 'default' | 'cheaper'
