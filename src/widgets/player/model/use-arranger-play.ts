@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import type { SongBand } from '@/entities/piece'
 import type { Style } from '@/entities/pattern'
 import { imitatedPlay, isIntro, SECTION } from '@piano/music/arrangement'
 import type { ArrangerStatus } from '@/shared/api/midi'
 import type { ArrangerTake, BoxPlace } from './engine'
 import { useArrangerFollow } from './use-arranger-follow'
-import { useSectionMoves } from './section-moves'
+import { isAnotherSheet, useSectionMoves, type HeldSheet } from './section-moves'
 import type { ChordTrackInHand } from './use-chord-track'
 import { useChordTransport } from './use-chord-transport'
 
@@ -49,7 +49,7 @@ export function useArrangerPlay({
   follow: boolean
   styleName: string
 }): ArrangerPlay {
-  const { shown: sheet, tempo } = hand
+  const { shown: sheet, tempo, sheet: own, history } = hand
   const [looped, setLoop] = useState<number | null>(null)
   useSectionMoves(hand, (place) => setLoop(looped === null ? null : place(looped)))
   const link = useArrangerFollow(sheet, follow, tempo)
@@ -126,6 +126,12 @@ export function useArrangerPlay({
     transport.stop()
     link.stop()
   }
+  const held = useRef<HeldSheet>({ sheet: own, history })
+  const sheetChanged = useEffectEvent((now: HeldSheet) => {
+    if (isAnotherSheet(held.current, now)) stop()
+    held.current = now
+  })
+  useEffect(() => sheetChanged({ sheet: own, history }), [own, history])
 
   const stoppedLamp = useMemo(() => {
     const opening = imitatedPlay(sheet, take.start)

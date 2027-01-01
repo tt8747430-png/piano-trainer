@@ -20,12 +20,18 @@ export function sectionNow(was: ChordSheet, now: ChordSheet, index: number): num
   return before.length === after.length ? index : null
 }
 
+export type HeldSheet = Pick<ChordTrackInHand, 'sheet' | 'history'>
+
+export const isAnotherSheet = (was: HeldSheet, now: HeldSheet): boolean =>
+  was.history !== now.history && sheetToText(was.sheet) !== sheetToText(now.sheet)
+
 export function useSectionMoves(
-  { sheet, history }: Pick<ChordTrackInHand, 'sheet' | 'history'>,
+  { sheet, history }: HeldSheet,
   follow: (place: (section: number) => number | null) => void,
 ) {
   const [seen, setSeen] = useState({ sheet, history })
   if (seen.sheet === sheet && seen.history === history) return
   setSeen({ sheet, history })
-  follow((section) => (seen.history === history ? sectionNow(seen.sheet, sheet, section) : null))
+  const another = isAnotherSheet(seen, { sheet, history })
+  follow((section) => (another ? null : sectionNow(seen.sheet, sheet, section)))
 }
