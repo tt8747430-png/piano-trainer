@@ -152,8 +152,8 @@ function modalKey(chords: readonly Chord[]): Key | null {
   return mode ? modeKey(first.root, mode) : null
 }
 
-export function keysOfChords(chords: readonly Chord[]): KeyReading[] {
-  const readings = majorMinorReadings(chords)
+export function keysOfChords(chords: readonly Chord[], whole = true): KeyReading[] {
+  const readings = majorMinorReadings(chords, whole)
   const modal = modalKey(chords)
   const [best] = readings
   return modal && best
@@ -161,7 +161,7 @@ export function keysOfChords(chords: readonly Chord[]): KeyReading[] {
     : readings
 }
 
-function majorMinorReadings(chords: readonly Chord[]): KeyReading[] {
+function majorMinorReadings(chords: readonly Chord[], whole: boolean): KeyReading[] {
   return CIRCLE_KEYS.flatMap((circleKey) => {
     const key = spelledAsTyped(circleKey, chords)
     const read = readInKey(chords, key)
@@ -171,7 +171,7 @@ function majorMinorReadings(chords: readonly Chord[]): KeyReading[] {
     const score =
       2 * held +
       (isTonic(chords[0], key) ? 1 : 0) +
-      (isTonic(chords.at(-1), key) ? 2 : 0) +
+      (whole && isTonic(chords.at(-1), key) ? 2 : 0) +
       applied +
       2 * cadences(chords, key)
     return [{ key, held, score }]

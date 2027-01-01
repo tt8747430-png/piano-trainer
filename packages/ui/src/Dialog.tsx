@@ -28,6 +28,7 @@ interface DialogSubmit {
   readonly reason?: string | undefined
   readonly busy?: boolean
   readonly error?: string | null | undefined
+  readonly another?: { readonly label: string; readonly onSubmit: () => void }
 }
 
 interface DialogProps {
@@ -78,6 +79,19 @@ function useSubmitForm(submit: DialogSubmit | undefined) {
           {submit.label}
         </Button>
       ) : null,
+    another: (className?: string) =>
+      submit?.another ? (
+        <Button
+          tone="outline"
+          size="large"
+          disabled={submit.disabled === true || submit.busy === true}
+          {...(submit.reason ? { reason: submit.reason } : {})}
+          className={className}
+          onClick={submit.another.onSubmit}
+        >
+          {submit.another.label}
+        </Button>
+      ) : null,
   }
 }
 
@@ -121,6 +135,7 @@ export function Dialog({
             <>
               {form.problem}
               {form.button('w-full')}
+              {form.another('w-full')}
             </>
           ) : null
         }
@@ -186,6 +201,7 @@ export function Dialog({
                 }
               />
             ) : null}
+            {form.another()}
             {form.button()}
           </footer>
         ) : null}

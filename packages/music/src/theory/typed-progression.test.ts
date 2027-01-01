@@ -2,11 +2,13 @@ import { expect, it } from 'vitest'
 import {
   C_MAJOR,
   chordPlayed,
+  chordsOfLine,
   keyParam,
   midi,
   numeralsParam,
   progressionWithChord,
   unreadInProgression,
+  type Key,
 } from '.'
 
 it.each([
@@ -55,10 +57,31 @@ it.each([
   const line = played.reduce(
     (now, keys) => {
       const chord = chordPlayed(keys.map(midi), now.key)
-      const read = chord && progressionWithChord(now.p, now.key, chord)
+      const read = chord && progressionWithChord(now.p, now.key, chord, { from: C_MAJOR })
       return read ? { p: numeralsParam(read.numerals), key: read.key } : now
     },
     { p: '', key: C_MAJOR },
   )
   expect(`${line.p} in ${keyParam(line.key)}`).toBe(written)
+})
+
+it.each([
+  ['G D Em C', 'G', 'I-V-vi-IV in G'],
+  ['D A Bm G', 'D', 'I-V-vi-IV in D'],
+  ['Bb F Gm Eb', 'Bb', 'I-V-vi-IV in Bb'],
+  ['F C Dm Bb', 'C', 'I-V-vi-IV in F'],
+  ['C G Am F', 'C', 'I-V-vi-IV in C'],
+  ['G C D G', 'G', 'I-IV-V-I in G'],
+  ['Am Dm E Am', 'Am', 'i-iv-V-i in Am'],
+  ['Em C G D', 'C', 'i-VI-III-VII in Em'],
+  ['Dm7 G7 Cmaj7', 'C', 'ii7-V7-Imaj7 in C'],
+])('reads %s, played chord by chord, in its key', (line, afterThree, written) => {
+  const steps = (chordsOfLine(line) ?? []).reduce<{ p: string; key: Key }[]>((done, chord) => {
+    const now = done.at(-1) ?? { p: '', key: C_MAJOR }
+    const read = progressionWithChord(now.p, now.key, chord, { from: C_MAJOR })
+    return [...done, read ? { p: numeralsParam(read.numerals), key: read.key } : now]
+  }, [])
+  const last = steps.at(-1)
+  expect(steps[2] && keyParam(steps[2].key)).toBe(afterThree)
+  expect(last && `${last.p} in ${keyParam(last.key)}`).toBe(written)
 })

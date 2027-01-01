@@ -288,6 +288,16 @@
     "listen": "Listen to a MIDI keyboard",
     "soundDetail": "The app plays the notes you press. Turn it off if your keyboard makes its own sound."
   },
+  "playIn": {
+    "title": "Play the chords",
+    "chords": "Chords",
+    "how": "Play them one after another on your keyboard: each is written when you let go. To take the last one back, press a handful of neighbouring keys, or the pedal set to Undo.",
+    "first": "Play a chord",
+    "next": "Next chord",
+    "missed": "Not a chord, play it again",
+    "takeBack": "Take back the last chord",
+    "connect": "Play it on a MIDI keyboard"
+  },
   "microphone": {
     "label": "Microphone",
     "singleNotes": "It hears one note at a time.",

@@ -27,6 +27,7 @@ export {
 } from './piano-keyboard'
 export { draws3D, type PlayedMusic } from './piano-3d'
 export { ChordSymbol } from './ChordSymbol'
+export { PlayedChords } from './PlayedChords'
 export { symbolLetters } from './symbol-letters'
 export { CanvasHand, CanvasScale, CanvasZoomHost, type CanvasZoom } from './canvas-zoom'
 export type { Dividers } from './SystemDividers'

@@ -29,7 +29,7 @@ export function progressionWithChord(
   progression: string,
   key: Key,
   chord: Chord,
-  mode?: ChurchMode,
+  { from, mode }: { readonly from: Key; readonly mode?: ChurchMode | undefined },
 ): TypedProgression | null {
   const numerals = parseNumerals(progression) ?? []
   if (mode) {
@@ -37,11 +37,11 @@ export function progressionWithChord(
     return numeral && { numerals: [...numerals, numeral], key }
   }
   const chords = numerals.map((numeral) => numeralChord(numeral, key, 'triads'))
-  return readChords([...chords, chord], key)
+  return readChords([...chords, chord], from, false)
 }
 
-function readChords(chords: readonly Chord[], key: Key): TypedProgression | null {
-  const found = keysOfChords(chords)
+function readChords(chords: readonly Chord[], key: Key, whole = true): TypedProgression | null {
+  const found = keysOfChords(chords, whole)
   const [best] = found
   const shown = found.find((reading) => keyParam(reading.key) === keyParam(key))
   const moves =

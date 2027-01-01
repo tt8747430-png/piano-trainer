@@ -32,6 +32,7 @@ const REASONS: Readonly<Record<string, string>> = {
   LoadFailed: 'StatusMessage for a page that needs the internet, with the way on to Songs',
   NothingFound: 'StatusMessage with the way on to the search',
   SkillDrillLink: 'a Row that opens the drill of a skill',
+  VoicingSheet: 'a Dialog that saves a voicing',
   LatestRuns: 'a Group of RunRow with the learner’s last runs',
   NextToday: 'a Row with the next part of today’s practice',
 }

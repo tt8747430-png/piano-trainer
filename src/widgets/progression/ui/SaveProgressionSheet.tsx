@@ -1,19 +1,22 @@
 import { ProgressionField } from '@piano/ui/music'
 import { useLocale } from '@piano/ui/lib'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PROGRESSION_NAME_MAX, useProgressionsRepository } from '@/entities/progression-library'
-import { isMidiConnected, useMidiChord, useMidiConnection } from '@/features/playback'
+import { ChordsPlayedIn, progressionRow } from '@/features/playback'
 import {
   chordPlayed,
   keyFromParam,
   keyParam,
   numeralsParam,
+  parseNumerals,
   progressionWithChord,
   type ChurchMode,
   type KeyParam,
+  type Midi,
 } from '@piano/music'
 import { Dialog, Field } from '@piano/ui'
+import { suggestedName } from '../model/suggested-name'
 
 export interface KeepStart {
   readonly name: string
@@ -39,20 +42,42 @@ export function SaveProgressionSheet({
   const { t } = useTranslation(['practice', 'common'])
   const locale = useLocale()
   const progressions = useProgressionsRepository()
-  const [name, setName] = useState(start.name)
-  const [line, setLine] = useState({ p: start.line, key: start.key })
+  const [typedName, setTypedName] = useState(start.name === '' ? null : start.name)
+  const [line, setLine] = useState({ p: start.line, key: start.key, from: start.key })
   const [unread, setUnread] = useState<'empty' | 'wrong'>()
   const [example, setExample] = useState(start.example === true)
-  const connected = isMidiConnected(useMidiConnection().connection)
-  useMidiChord((keys) => {
+  const { mode } = start
+  const name =
+    typedName ??
+    (example || unread ? '' : suggestedName(line.p, keyFromParam(line.key).minor, locale))
+  const chords = useMemo(
+    () =>
+      example
+        ? []
+        : progressionRow(parseNumerals(line.p) ?? [], keyFromParam(line.key), 'triads', { mode }),
+    [example, line, mode],
+  )
+  const write = (keys: readonly Midi[]): boolean => {
+    if (unread === 'wrong') return true
     const key = keyFromParam(line.key)
-    const chord = open && unread !== 'wrong' ? chordPlayed(keys, key) : undefined
-    const read = chord && progressionWithChord(example ? '' : line.p, key, chord, start.mode)
-    if (!read) return
-    setLine({ p: numeralsParam(read.numerals), key: keyParam(read.key) })
+    const chord = chordPlayed(keys, key)
+    const read =
+      chord &&
+      progressionWithChord(example ? '' : line.p, key, chord, {
+        from: keyFromParam(line.from),
+        mode,
+      })
+    if (!read) return false
+    setLine({ ...line, p: numeralsParam(read.numerals), key: keyParam(read.key) })
     setExample(false)
     setUnread(undefined)
-  })
+    return true
+  }
+  const takeBack = () => {
+    const left = (parseNumerals(line.p) ?? []).slice(0, -1)
+    setLine({ ...line, p: numeralsParam(left) })
+    setUnread(left.length > 0 ? undefined : 'empty')
+  }
   const change = {
     line: line.p,
     minor: keyFromParam(line.key).minor,
@@ -89,24 +114,28 @@ export function SaveProgressionSheet({
         label={t('progressions.personal.name')}
         value={name}
         maxLength={PROGRESSION_NAME_MAX}
-        onChange={setName}
+        onChange={setTypedName}
+      />
+      <ChordsPlayedIn
+        on={open}
+        chords={chords}
+        musicKey={keyFromParam(line.key)}
+        onChord={write}
+        onTakeBack={takeBack}
       />
       <ProgressionField
         progression={line.p}
         musicKey={keyFromParam(line.key)}
         inMode={start.mode !== undefined}
         onChange={(p, key) => {
-          setLine({ p, key: keyParam(key) })
+          setLine({ p, key: keyParam(key), from: keyParam(key) })
           setExample(false)
         }}
         onUnread={(next) => {
           setUnread(next)
-          if (next === 'empty') setLine({ p: '', key: line.key })
+          if (next === 'empty') setLine({ ...line, p: '' })
         }}
       />
-      {connected ? (
-        <p className="text-sm text-muted-foreground">{t('progressions.personal.playIt')}</p>
-      ) : null}
     </Dialog>
   )
 }

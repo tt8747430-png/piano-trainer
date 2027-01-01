@@ -274,7 +274,6 @@
     "inChordPlayer": "Open in the Chord player",
     "personal": {
       "new": "New progression",
-      "playIt": "Or play the chords on your keyboard, one after another.",
       "keep": "Keep in Mine",
       "edit": "Edit progression",
       "name": "Name",
@@ -391,6 +390,9 @@
     },
     "capture": {
       "notes": "Its notes",
+      "how": "A chord you play becomes the shape, and a single key joins it. To take the last change back, press a handful of neighbouring keys, or the pedal set to Undo.",
+      "takeBack": "Take back the last change",
+      "another": "Add another",
       "empty": "Play the shape, or tap the keys",
       "name": "Name",
       "root": "Root",
@@ -476,6 +478,12 @@
     "clear": "Clear the keys",
     "clearShort": "Clear",
     "openShort": "Chords",
+    "save": {
+      "short": "Save",
+      "label": "Save what you played",
+      "voicing": "As a voicing",
+      "progression": "As a progression"
+    },
     "notes": "The chord’s notes",
     "tone": {
       "2": "2nd",

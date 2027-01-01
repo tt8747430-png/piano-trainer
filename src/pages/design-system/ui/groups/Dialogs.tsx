@@ -136,7 +136,11 @@ export function Dialogs() {
                 open={now.open}
                 onOpenChange={(open) => set({ ...now, open })}
                 title={t('words.rename')}
-                submit={{ label: t('words.save'), onSubmit: () => set({ ...now, open: false }) }}
+                submit={{
+                  label: t('words.save'),
+                  onSubmit: () => set({ ...now, open: false }),
+                  another: { label: t('words.addAnother'), onSubmit: nothing },
+                }}
               >
                 <Field
                   label={t('words.title')}

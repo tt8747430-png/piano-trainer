@@ -2,6 +2,7 @@ import { midi, note } from '@piano/music'
 import {
   ProgressionField,
   ChordFunctionTiles,
+  PlayedChords,
   SongChordList,
   type DrawnChord,
 } from '@piano/ui/music'
@@ -18,6 +19,11 @@ const FUNCTIONS = [
   { numeral: 'IV', chord: 'F', role: { role: 'away' } },
   { numeral: 'V', chord: 'G', role: { role: 'tension' } },
 ] as const
+
+const PLAYED = [
+  { symbol: 'C', caption: 'I' },
+  { symbol: 'Am', caption: 'vi' },
+]
 
 const SOUNDING = 'C'
 const SONG_CHORDS: readonly DrawnChord[] = [
@@ -87,6 +93,19 @@ export function Chords() {
         <Show title={t('shows.stillTiles')}>
           <ChordFunctionTiles label={t('words.chords')} chords={FUNCTIONS} />
         </Show>
+      </Specimen>
+      <Specimen name="PlayedChords">
+        <Live start={SILENT} wide>
+          {(sounding, set) => (
+            <PlayedChords
+              label={t('words.chords')}
+              chords={PLAYED}
+              sounding={sounding}
+              onChord={set}
+              next={{ held: 'G7', prompt: '' }}
+            />
+          )}
+        </Live>
       </Specimen>
       <Specimen name="ProgressionField">
         <Live start={TYPED} wide>
