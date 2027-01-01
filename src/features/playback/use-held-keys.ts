@@ -27,7 +27,7 @@ function useMidiKeys(underPedal: boolean): ReadonlySet<Midi> {
     })
     const stopPedal = midi.onPedal((event) => {
       if (!underPedal || event.pedal !== 'sustain') return
-      sustain = event.down
+      sustain = midi.pedalsDown().has('sustain')
       if (sustain) return
       for (const key of sustained) release(key)
       sustained.clear()

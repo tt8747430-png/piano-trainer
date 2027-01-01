@@ -16,7 +16,7 @@ const silent: Pick<AudioOutput, 'now' | 'audioTimeAt' | 'play' | 'stop'> = {
   stop: () => undefined,
 }
 
-it('takes a late keyboard’s delay off its pedal as off its keys', () => {
+function recording() {
   const keyboard = pretendKeyboard()
   let played: Played | null = null
   const session = startRecorder(
@@ -35,15 +35,36 @@ it('takes a late keyboard’s delay off its pedal as off its keys', () => {
     { progress: () => undefined, ended: (take) => (played = take) },
     { 'Pretend keyboard': 100 },
   )
+  const end = () => {
+    session.stop()
+    return played
+  }
+  return { keyboard, end }
+}
+
+it('takes a late keyboard’s delay off its pedal as off its keys', () => {
+  const { keyboard, end } = recording()
   vi.advanceTimersByTime(1000)
   keyboard.press(midi(60))
   keyboard.pedal('sustain', true)
   vi.advanceTimersByTime(1000)
   keyboard.pedal('sustain', false)
   keyboard.lift(midi(60))
-  session.stop()
-  expect(played).toMatchObject({
+  expect(end()).toMatchObject({
     notes: [{ at: 0, held: 1000 }],
     pedals: [{ pedal: 'sustain', down: 0, up: 1000 }],
   })
+})
+
+it('records one pedal until the last of two keyboards lets it go', () => {
+  const { keyboard, end } = recording()
+  keyboard.press(midi(60))
+  keyboard.pedal('sustain', true)
+  vi.advanceTimersByTime(1000)
+  keyboard.pedal('sustain', true, 'Lower')
+  keyboard.pedal('sustain', false, 'Lower')
+  vi.advanceTimersByTime(1000)
+  keyboard.pedal('sustain', false)
+  keyboard.lift(midi(60))
+  expect(end()).toMatchObject({ pedals: [{ pedal: 'sustain', down: 0, up: 2000 }] })
 })

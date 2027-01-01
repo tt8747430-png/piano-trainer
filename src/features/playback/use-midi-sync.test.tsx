@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { Toaster } from '@piano/ui'
@@ -21,8 +21,10 @@ async function appWithKeyboard() {
   await allLocalesReady()
   const listeners = new Set<(status: MidiStatus) => void>()
   const tell = (status: MidiStatus) => listeners.forEach((listener) => listener(status))
+  const keyboard = pretendKeyboard()
+  const audio = createWebAudioOutput()
   const midi: MidiPort = {
-    ...pretendKeyboard().port,
+    ...keyboard.port,
     onStatus: (listener) => {
       listeners.add(listener)
       return () => listeners.delete(listener)
@@ -30,19 +32,28 @@ async function appWithKeyboard() {
   }
   await render(
     <SettingsStoreProvider store={createSettingsStore()}>
-      <ServicesProvider
-        services={{ audio: createWebAudioOutput(), midi, arranger: createWebArranger() }}
-      >
+      <ServicesProvider services={{ audio, midi, arranger: createWebArranger() }}>
         <Sync />
       </ServicesProvider>
     </SettingsStoreProvider>,
   )
   tell({ state: 'connected', devices: [ROLAND] })
-  return tell
+  return { tell, keyboard, audio }
 }
 
+it('keeps the dampers up until the last keyboard’s pedal is let go', async () => {
+  const { keyboard, audio } = await appWithKeyboard()
+  const pedal = vi.spyOn(audio, 'pedal')
+  keyboard.pedal('sustain', true, 'Upper')
+  keyboard.pedal('sustain', true, 'Lower')
+  keyboard.pedal('sustain', false, 'Lower')
+  expect(pedal).toHaveBeenLastCalledWith('sustain', true)
+  keyboard.pedal('sustain', false, 'Upper')
+  expect(pedal).toHaveBeenLastCalledWith('sustain', false)
+})
+
 it('says when a keyboard goes by itself and when it is back', async () => {
-  const tell = await appWithKeyboard()
+  const { tell } = await appWithKeyboard()
   tell({ state: 'no-device' })
   await expect.element(page.getByText(`${ROLAND} was disconnected`)).toBeVisible()
   tell({ state: 'connected', devices: [ROLAND] })
@@ -50,7 +61,7 @@ it('says when a keyboard goes by itself and when it is back', async () => {
 })
 
 it('says nothing when the learner switches the keyboard off', async () => {
-  const tell = await appWithKeyboard()
+  const { tell } = await appWithKeyboard()
   tell({ state: 'off' })
   tell({ state: 'connected', devices: [ROLAND] })
   await new Promise((done) => setTimeout(done, 300))

@@ -108,7 +108,7 @@ export function startRecorder(
     heard.push({
       kind: 'pedal',
       pedal: event.pedal,
-      down: event.down,
+      down: midi.pedalsDown().has(event.pedal),
       at: lessLatency(played(event.time), event.device, latency),
     })
   })

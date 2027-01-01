@@ -7,7 +7,7 @@ export interface PretendKeyboard {
   readonly port: MidiPort
   press(key: Midi): void
   lift(key: Midi): void
-  pedal(pedal: PedalKind, down: boolean): void
+  pedal(pedal: PedalKind, down: boolean, device?: string): void
   step(controller: number): void
 }
 
@@ -20,13 +20,17 @@ export function pretendKeyboard(): PretendKeyboard {
   }
   const pedals = new Set<(event: PedalEvent) => void>()
   const controls = new Set<(event: ControlEvent) => void>()
+  const held = new Map<string, Set<PedalKind>>()
   const deaf = () => () => undefined
   return {
     press: (key) => send(key, true),
     lift: (key) => send(key, false),
-    pedal: (pedal, down) => {
-      for (const listener of pedals)
-        listener({ pedal, down, time: performance.now(), device: DEVICE })
+    pedal: (pedal, down, device = DEVICE) => {
+      const own = held.get(device) ?? new Set()
+      held.set(device, own)
+      if (down) own.add(pedal)
+      else own.delete(pedal)
+      for (const listener of pedals) listener({ pedal, down, time: performance.now(), device })
     },
     step: (controller) => {
       for (const value of [127, 0])
@@ -45,7 +49,7 @@ export function pretendKeyboard(): PretendKeyboard {
         controls.add(listener)
         return () => controls.delete(listener)
       },
-      pedalsDown: () => new Set(),
+      pedalsDown: () => new Set([...held.values()].flatMap((own) => [...own])),
       onStatus: deaf,
       current: () => null,
       configure: () => undefined,

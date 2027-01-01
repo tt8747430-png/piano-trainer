@@ -51,7 +51,7 @@ export function startRecall(audio: AudioOutput, midi: MidiPort): Recall {
     kept({
       kind: 'pedal',
       pedal: event.pedal,
-      down: event.down,
+      down: midi.pedalsDown().has(event.pedal),
       at: audio.audioTimeAt(event.time),
     }),
   )

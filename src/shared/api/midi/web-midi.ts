@@ -78,9 +78,9 @@ export function createWebMidi(
     for (const key of [...holding.keys.keys()]) lift(holding, key, time)
   }
   const releasePedals = (holding: Holding, time: number) => {
-    for (const pedal of holding.pedals)
-      pedals.emit({ pedal, device: holding.device, down: false, time })
+    const released = [...holding.pedals]
     holding.pedals.clear()
+    for (const pedal of released) pedals.emit({ pedal, device: holding.device, down: false, time })
   }
 
   const listenTo = (input: MIDIInput) => {
@@ -196,21 +196,32 @@ export function createWebMidi(
     }
   }
 
+  const ask = async (): Promise<MidiStatus> => {
+    const before = disconnects
+    const asked: MidiAccess = granted ? { ok: true, access: granted } : await requestAccess()
+    if (before !== disconnects) return current ?? { state: 'off' }
+    const status = asked.ok ? hookUp(asked.access) : refusedStatus(asked)
+    report(status)
+    return status
+  }
+  let asking: Promise<MidiStatus> | null = null
+
   const input: MidiPort = {
     async reconnect() {
       const state = await permission().catch(() => null)
       return state === 'granted' ? input.connect() : null
     },
-    async connect() {
-      const before = disconnects
-      const asked: MidiAccess = granted ? { ok: true, access: granted } : await requestAccess()
-      if (before !== disconnects) return current ?? { state: 'off' }
-      const status = asked.ok ? hookUp(asked.access) : refusedStatus(asked)
-      report(status)
-      return status
+    connect() {
+      if (asking) return asking
+      const request = ask().finally(() => {
+        if (asking === request) asking = null
+      })
+      asking = request
+      return request
     },
     disconnect() {
       disconnects += 1
+      asking = null
       off = true
       for (const id of [...held.keys()]) letGo(id)
       if (granted) for (const each of granted.inputs.values()) each.onmidimessage = null

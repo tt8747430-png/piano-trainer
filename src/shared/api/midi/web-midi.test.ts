@@ -12,7 +12,7 @@ interface PretendInput {
   onmidimessage: ((event: Heard) => void) | null
 }
 
-async function piano() {
+const pluggedIn = () => {
   const input: PretendInput = {
     id: 'in',
     name: 'Stage piano',
@@ -20,6 +20,11 @@ async function piano() {
     onmidimessage: null,
   }
   const access = { inputs: new Map([['in', input]]), outputs: new Map(), onstatechange: null }
+  return { input, access }
+}
+
+async function piano() {
+  const { input, access } = pluggedIn()
   vi.stubGlobal('navigator', { requestMIDIAccess: () => Promise.resolve(access) })
   const port = createWebMidi()
   await port.connect()
@@ -89,5 +94,35 @@ describe('a keyboard heard over Web MIDI', () => {
     expect(await answer).toEqual({ state: 'off' })
     expect(late.current()).toEqual({ state: 'off' })
     expect(port.current()).toMatchObject({ state: 'connected' })
+  })
+
+  it('asks the browser once however often it is connected meanwhile, and hooks no access turned off', async () => {
+    const asked: { readonly input: PretendInput; readonly grant: () => void }[] = []
+    vi.stubGlobal('navigator', {
+      requestMIDIAccess: () =>
+        new Promise((resolve) => {
+          const { input, access } = pluggedIn()
+          asked.push({ input, grant: () => resolve(access) })
+        }),
+    })
+    const port = createWebMidi()
+    const early = [port.connect(), port.connect()]
+    expect(asked).toHaveLength(1)
+    port.disconnect()
+    const late = port.connect()
+    expect(asked).toHaveLength(2)
+    asked.forEach(({ grant }) => grant())
+    await Promise.all([...early, late])
+    expect(asked.map(({ input }) => input.onmidimessage !== null)).toEqual([false, true])
+    expect(port.current()).toMatchObject({ state: 'connected' })
+  })
+
+  it('has let its pedals go by the time it says so', async () => {
+    const { port, send } = await piano()
+    const down: number[] = []
+    port.onPedal(() => down.push(port.pedalsDown().size))
+    send([0xb0, 64, 127])
+    port.configure({ device: null, filterControllers: true })
+    expect(down).toEqual([1, 0])
   })
 })

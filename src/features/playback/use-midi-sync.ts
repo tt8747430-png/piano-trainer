@@ -52,7 +52,10 @@ export function useMidiSync(): void {
     [midi, report],
   )
 
-  useEffect(() => midi?.onPedal((event) => audio.pedal(event.pedal, event.down)), [midi, audio])
+  useEffect(
+    () => midi?.onPedal(({ pedal }) => audio.pedal(pedal, midi.pedalsDown().has(pedal))),
+    [midi, audio],
+  )
 
   useEffect(() => {
     if (!midi || !sound) return
