@@ -8,6 +8,8 @@ import {
   type Tick,
 } from '@piano/music'
 import { type Draft, type DraftChord, barAt, barsOf, keyAt } from '@/entities/piece'
+import { chordRef } from '@piano/music/notation'
+import { placesCarried } from './layout-places'
 import { withBar } from './notes'
 import { CONCERT_PITCH, type WrittenPitch } from './written-pitch'
 
@@ -49,7 +51,8 @@ export function movedChord(draft: Draft, from: Tick, to: Tick): Draft | null {
   const lifted = deleteChord(draft, source.index, moving.at)
   const target = barAt(lifted, to)
   const placed = setChord(lifted, target.index, to - target.start, moving.chord)
-  return lookedAs(placed, target.index, to - target.start, moving.look)
+  const looked = lookedAs(placed, target.index, to - target.start, moving.look)
+  return placesCarried(looked, chordRef(from), chordRef(to))
 }
 
 const lookedAs = (draft: Draft, index: number, at: Tick, look: ChordLook | undefined): Draft =>

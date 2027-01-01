@@ -10,7 +10,7 @@ type Counted = 'bar' | 'section' | 'tick'
 
 const COUNTED = /^([a-z]+\d*)@(\d+)$/
 
-function countedBy(ref: string): { name: string; by: Counted; at: number } | null {
+export function countedRef(ref: string): { name: string; by: Counted; at: number } | null {
   const [, name, at] = COUNTED.exec(ref) ?? []
   if (name === undefined || name === 'verse') return null
   return { name, by: name === 'bar' || name === 'section' ? name : 'tick', at: Number(at) }
@@ -23,7 +23,7 @@ function movesAgain(
 ): Moves {
   const again: Record<string, PartOffsets> = {}
   for (const [ref, parts] of Object.entries(moves)) {
-    const counted = countedBy(ref)
+    const counted = countedRef(ref)
     if (counted?.by !== by) again[ref] = parts
     else
       for (const [at, kept] of places(counted.at, parts)) {
@@ -40,6 +40,24 @@ function withMoves(draft: Draft, change: (moves: Moves) => Moves): Draft {
     return Object.keys(again).length > 0 ? { ...format, moves: again } : format
   })
   return { ...draft, layouts }
+}
+
+export function movesCarried(
+  draft: Draft,
+  refOf: (ref: string, part: string) => string | null,
+): Draft {
+  let changed = false
+  const carried = withMoves(draft, (moves) => {
+    const again: Record<string, PartOffsets> = {}
+    for (const [ref, parts] of Object.entries(moves))
+      for (const [part, offset] of Object.entries(parts)) {
+        const to = refOf(ref, part)
+        if (to !== ref) changed = true
+        if (to !== null) again[to] = { ...again[to], [part]: offset }
+      }
+    return again
+  })
+  return changed ? carried : draft
 }
 
 export const retimed = (draft: Draft, ticks: (at: Tick) => readonly Tick[]): Draft =>

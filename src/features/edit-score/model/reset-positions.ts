@@ -3,6 +3,7 @@ import { barRef } from '@piano/music/notation'
 import type { BarRange } from './bars'
 import {
   barsOf,
+  countedRef,
   formatOf,
   withLayoutFormat,
   type Draft,
@@ -47,16 +48,8 @@ export function positionsReset(draft: Draft, range: BarRange, layout: LayoutRef)
   const { moves = {}, ...format }: LayoutFormat = formatOf(draft.layouts, layout) ?? {}
   const kept = Object.fromEntries(
     Object.entries(moves).filter(([ref]) => {
-      const [, kind, tick] = /^([a-z]+\d*)@(\d+)$/.exec(ref) ?? []
-      if (bars.has(ref)) return false
-      return (
-        kind === undefined ||
-        tick === undefined ||
-        kind === 'bar' ||
-        kind === 'section' ||
-        kind === 'verse' ||
-        !inside(Number(tick))
-      )
+      const counted = countedRef(ref)
+      return !bars.has(ref) && !(counted?.by === 'tick' && inside(counted.at))
     }),
   )
   const changed =

@@ -44,6 +44,7 @@ import {
   type LayoutRef,
   type NoteLayer,
 } from '@/entities/piece'
+import { placesCarried } from './layout-places'
 import { endPlaceOf } from './moved-spans'
 import { changedSpan, spanKindOf, spanStarting, spansOn } from './spans'
 import type { MarkFilter, TickSpan } from './state'
@@ -310,13 +311,23 @@ export function marksLike(draft: Draft, ref: MarkRef): MarkRef[] {
   return found.length === 0 ? [ref] : found
 }
 
+function withPlaces(draft: Draft, was: MarkRef, now: MarkRef): Draft {
+  const line = spanKindOf(was.kind)
+  return placesCarried(draft, localRef(was), localRef(now), (part) =>
+    line ? spanKindOf(part) === line : part === was.kind,
+  )
+}
+
 export function moveMark(draft: Draft, ref: MarkRef, to: Tick, layer = ref.layer): Draft {
   if (!movesAlong(ref.kind)) return draft
-  if (isPedalMark(ref.kind)) return to === ref.tick ? draft : repedal(draft, ref, to)
+  if (isPedalMark(ref.kind)) {
+    const moved = to === ref.tick ? draft : repedal(draft, ref, to)
+    return moved === draft ? draft : withPlaces(moved, ref, { ...ref, tick: to })
+  }
   const carried = carriedTo(draft, ref, to, layer)
-  return carried
-    ? laid(unmark(draft, ref), ref, to, layer, carried, voiceOfMark(draft, ref, layer))
-    : draft
+  if (!carried) return draft
+  const moved = laid(unmark(draft, ref), ref, to, layer, carried, voiceOfMark(draft, ref, layer))
+  return withPlaces(moved, ref, { ...ref, tick: to, layer })
 }
 
 export function copyMark(draft: Draft, ref: MarkRef, to: Tick, layer = ref.layer): Draft {
@@ -397,7 +408,14 @@ export function stretchMark(
   if (isSpanKind(ref.kind)) {
     const span = spanStarting(draft, ref.layer, ref.kind, ref.tick, ref.to)
     return span
-      ? { draft: changedSpan(draft, span, (was) => ({ ...was, from, to: until })), tick: from }
+      ? {
+          draft: withPlaces(
+            changedSpan(draft, span, (was) => ({ ...was, from, to: until })),
+            ref,
+            { ...ref, tick: from },
+          ),
+          tick: from,
+        }
       : same
   }
   const notes = notesOf(draft, ref.layer)
@@ -406,18 +424,16 @@ export function stretchMark(
   const start = notes.find((n) => n.startTick === ref.tick)
   const draw = drawn(start?.marks, field, from)
   const lifted = unmark(draft, ref)
-  return {
-    draft: withNotes(
-      lifted,
-      ref.layer,
-      notesOf(lifted, ref.layer).map((n) =>
-        n.startTick >= from && n.startTick <= until
-          ? remarked(n, (marks) => draw(n.startTick, marks))
-          : n,
-      ),
+  const drawnAgain = withNotes(
+    lifted,
+    ref.layer,
+    notesOf(lifted, ref.layer).map((n) =>
+      n.startTick >= from && n.startTick <= until
+        ? remarked(n, (marks) => draw(n.startTick, marks))
+        : n,
     ),
-    tick: from,
-  }
+  )
+  return { draft: withPlaces(drawnAgain, ref, { ...ref, tick: from }), tick: from }
 }
 
 function flipTie(draft: Draft, ref: MarkRef, side: CurveSide): Draft {

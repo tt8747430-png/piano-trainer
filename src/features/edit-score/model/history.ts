@@ -4,6 +4,7 @@ import { type Draft, type Layer } from '@/entities/piece'
 import { draftChanges, type DraftChanges } from './moments'
 import { notesAt, restsBesideNotes } from './notes'
 import type { CommandId } from './commands'
+import { placesOfMarksLeft } from './layout-places'
 import { marksAt, sameMark } from './mark-edits'
 import type { EditorState, Snapshot } from './state'
 
@@ -37,7 +38,7 @@ export function commit(
 ): EditorState {
   const next = { ...state, ...patch }
   if (edited === state.draft) return next
-  const draft = restsBesideNotes(edited)
+  const draft = placesOfMarksLeft(state.draft, restsBesideNotes(edited))
   const caret = placed(draft, next.layer, next.caret)
   return {
     ...next,
