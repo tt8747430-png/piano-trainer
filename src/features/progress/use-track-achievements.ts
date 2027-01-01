@@ -1,4 +1,4 @@
-import { localDay } from '@/shared/lib'
+import { localDay, useSavesArrived } from '@/shared/lib'
 import { useEffect, useRef } from 'react'
 import { useNotificationsStoreApi, withNotices } from '@/entities/notification'
 import {
@@ -13,17 +13,18 @@ export function useTrackAchievements(): void {
   const figures = useProfileFigures()
   const progress = useProgressStoreApi()
   const notifications = useNotificationsStoreApi()
-  const seen = useRef<ProfileFigures | null>(null)
+  const arrived = useSavesArrived()
+  const seen = useRef<{ readonly figures: ProfileFigures; readonly arrived: number } | null>(null)
   useEffect(() => {
     const at = new Date()
     const before = seen.current
-    seen.current = figures
+    seen.current = { figures, arrived }
     const state = progress.getState()
     const earned = withEarned(state, figures, localDay(at))
     if (earned !== state) progress.setState({ earned: earned.earned })
-    if (!before) return
-    const added = noticesOf(before, figures, at.toISOString())
+    if (!before || before.arrived !== arrived) return
+    const added = noticesOf(before.figures, figures, at.toISOString())
     if (added.length > 0)
       notifications.setState((held) => ({ notices: withNotices(held.notices, added) }))
-  }, [figures, progress, notifications])
+  }, [figures, arrived, progress, notifications])
 }

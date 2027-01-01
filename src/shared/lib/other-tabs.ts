@@ -4,6 +4,16 @@ interface Rehydrates {
   rehydrate(): Promise<void> | void
 }
 
+let arrived = 0
+const arrivals = new Set<() => void>()
+
+export const savesArrived = (): number => arrived
+
+export function onSaveArrived(listener: () => void): () => void {
+  arrivals.add(listener)
+  return () => arrivals.delete(listener)
+}
+
 export function followOtherTabs(
   store: Rehydrates,
   { key, reads }: { key: string; reads: (version: number) => boolean },
@@ -15,7 +25,10 @@ export function followOtherTabs(
     (event) => {
       if (!(event instanceof StorageEvent) || event.key !== key) return
       const version = versionOf(event.newValue)
-      if (version !== undefined && reads(version)) void store.rehydrate()
+      if (version === undefined || !reads(version)) return
+      void store.rehydrate()
+      arrived += 1
+      for (const listener of arrivals) listener()
     },
     { signal },
   )
