@@ -17,6 +17,7 @@ import {
   setDefaultSongVersion,
 } from '@/features/edit-score'
 import { useFileImport } from '@/features/files'
+import { nextName } from '@/shared/lib'
 import { say, sayUndo } from '@piano/ui'
 import { VersionsPanel, type ChangedMarking, type HandReachSaid } from './VersionsPanel'
 import { useSongVersions, type OpenedVersion } from './use-song-versions'
@@ -70,20 +71,15 @@ export function SongVersions({
         onImport={fromFile.choose}
         onNew={() => {
           const base = nameOf(current)
-          const taken = new Set(rows.map((row) => row.name))
-          let n = 2
-          while (taken.has(t('versions.copyName', { name: base, n }))) n += 1
-          const id = addSongVersion(
-            pieces,
-            piece.id,
-            t('versions.copyName', { name: base, n }),
-            kept,
-            current,
+          const name = nextName(
+            base,
+            rows.map((row) => row.name),
           )
+          const id = addSongVersion(pieces, piece.id, name, kept, current)
           if (!id) return
           onOpen({
             id,
-            saved: { id, name: t('versions.copyName', { name: base, n }), params: kept },
+            saved: { id, name, params: kept },
             harmony: null,
           })
           say(t('versions.made', { name: base }))

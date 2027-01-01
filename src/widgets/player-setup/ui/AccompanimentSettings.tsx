@@ -59,45 +59,26 @@ export function AccompanimentSettings({
             />
           ),
         }
-      : page === 'rh'
+      : page === 'rh' || page === 'lh'
         ? {
-            title: t('rh'),
+            title: t(page),
             onBack: toMain,
             content: (
               <FigurePage
-                hand="rh"
-                label={t('rh')}
-                sections={figureBook().rh.groups.map((group) => ({
+                hand={page}
+                label={t(page)}
+                sections={figureBook()[page].groups.map((group) => ({
                   label: localText(group.name, locale),
                   ids: group.figures,
                 }))}
-                figures={figureBook().rh}
-                value={figures.rh}
+                figures={figureBook()[page]}
+                value={figures[page]}
                 fit={fit}
-                onChoose={(rh) => choose({ rh })}
+                onChoose={(figure) => choose({ [page]: figure })}
               />
             ),
           }
-        : page === 'lh'
-          ? {
-              title: t('lh'),
-              onBack: toMain,
-              content: (
-                <FigurePage
-                  hand="lh"
-                  label={t('lh')}
-                  sections={figureBook().lh.groups.map((group) => ({
-                    label: localText(group.name, locale),
-                    ids: group.figures,
-                  }))}
-                  figures={figureBook().lh}
-                  value={figures.lh}
-                  fit={fit}
-                  onChoose={(lh) => choose({ lh })}
-                />
-              ),
-            }
-          : null
+        : null
   return (
     <PlayerSettingsSheet
       page={page}

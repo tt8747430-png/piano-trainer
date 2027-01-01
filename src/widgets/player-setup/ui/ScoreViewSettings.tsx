@@ -1,14 +1,4 @@
-import {
-  AArrowUp,
-  AlignJustify,
-  BookOpen,
-  ChevronsDown,
-  FileText,
-  MoveHorizontal,
-  PanelBottom,
-  Pin,
-  type LucideIcon,
-} from 'lucide-react'
+import { AArrowUp, BookOpen, ChevronsDown, PanelBottom, Pin, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   selectScoreView,
@@ -18,25 +8,14 @@ import {
 } from '@/entities/settings'
 import { setScoreView, useNoteSize } from '@/features/preferences'
 import { Choice, Group, Row, Stepper } from '@piano/ui'
-import {
-  formatPercent,
-  PAGE_FOLLOWS,
-  useLocale,
-  type PageFollow,
-  type SheetView,
-} from '@piano/ui/lib'
+import { formatPercent, PAGE_FOLLOWS, useLocale, type PageFollow } from '@piano/ui/lib'
 import { useSheetLayout, type ScoreRoom } from '../model/use-sheet-layout'
 import { DiagramsFields } from './DiagramsFields'
 import { GridFields } from './GridFields'
+import { LAYOUT_ICONS } from './layout-icons'
 import { LyricsFields } from './LyricsFields'
 import { SheetViewFields } from './SheetViewFields'
 import { ViewCards } from './ViewCards'
-
-const LAYOUT_ICONS: Readonly<Record<SheetView | 'reflow', LucideIcon>> = {
-  page: FileText,
-  reflow: AlignJustify,
-  panorama: MoveHorizontal,
-}
 
 const FOLLOW_ICONS: Readonly<Record<PageFollow, LucideIcon>> = {
   turn: BookOpen,

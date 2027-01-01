@@ -21,55 +21,11 @@ import {
 import { deviceRecording, keepRecordingFile, waveformOf } from '@/shared/api/audio'
 import type { Recording } from '@/shared/lib/schedule'
 import { useFileChooser } from '@piano/ui/lib'
-import { Group, Row, say, sayUndo, Dialog, Field, ActionMenu } from '@piano/ui'
+import { Group, Row, say, sayUndo, askName, ActionMenu } from '@piano/ui'
 import { SyncDialog } from './SyncDialog'
 
 const nameOfFile = (file: File): string =>
   file.name.replace(/\.[^.]+$/, '').slice(0, RECORDING_NAME_MAX)
-
-function RenameDialog({
-  name,
-  onSave,
-  onClose,
-}: {
-  name: string
-  onSave: (name: string) => void
-  onClose: () => void
-}) {
-  const { t } = useTranslation(['player', 'common'])
-  const [typed, setTyped] = useState(name)
-  const missing =
-    typed.trim() === ''
-      ? t('common:notYet.name')
-      : typed === name
-        ? t('common:notYet.change')
-        : undefined
-  return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose()
-      }}
-      title={t('audio.recordings.rename')}
-      submit={{
-        label: t('audio.recordings.save'),
-        reason: missing,
-        onSubmit: () => {
-          onSave(typed)
-          onClose()
-        },
-      }}
-    >
-      <Field
-        label={t('audio.recordings.name')}
-        value={typed}
-        onChange={setTyped}
-        maxLength={RECORDING_NAME_MAX}
-        autoFocus
-      />
-    </Dialog>
-  )
-}
 
 export function AudioRecordings({
   songId,
@@ -84,10 +40,7 @@ export function AudioRecordings({
   const store = useRecordingsStoreApi()
   const song = useRecordings((state) => recordingsOfSong(state, songId))
   const [reading, setReading] = useState(false)
-  const [open, setOpen] = useState<{
-    readonly kind: 'sync' | 'rename'
-    readonly recording: Recording
-  } | null>(null)
+  const [syncing, setSyncing] = useState<Recording | null>(null)
   const edit = (change: (song: SongRecordings) => SongRecordings) =>
     editRecordings(store, songId, change)
   const played = playedOf(piece, song)
@@ -106,7 +59,7 @@ export function AudioRecordings({
     }
     const recording = { id, name: nameOfFile(file), src: deviceRecording(id), sync: UNSYNCED }
     edit((now) => withRecording(now, recording))
-    setOpen({ kind: 'sync', recording })
+    setSyncing(recording)
   }
   const picker = useFileChooser({
     accept: 'audio/*',
@@ -115,6 +68,18 @@ export function AudioRecordings({
       void add(file).finally(() => setReading(false))
     },
   })
+  const rename = (recording: Recording) =>
+    askName({
+      title: t('audio.recordings.rename'),
+      label: t('audio.recordings.name'),
+      action: t('audio.recordings.save'),
+      maxLength: RECORDING_NAME_MAX,
+      start: nameOf(recording),
+      save: (name) => {
+        edit((now) => renamedRecording(now, recording.id, name))
+        return null
+      },
+    })
   const remove = (recording: Recording) => {
     const before = song
     edit((now) => withoutRecording(now, recording.id))
@@ -141,13 +106,13 @@ export function AudioRecordings({
                       key: 'sync',
                       label: t('audio.recordings.sync'),
                       icon: AudioLines,
-                      onSelect: () => setOpen({ kind: 'sync', recording }),
+                      onSelect: () => setSyncing(recording),
                     },
                     {
                       key: 'rename',
                       label: t('audio.recordings.rename'),
                       icon: TextCursorInput,
-                      onSelect: () => setOpen({ kind: 'rename', recording }),
+                      onSelect: () => rename(recording),
                     },
                     {
                       key: 'delete',
@@ -172,19 +137,12 @@ export function AudioRecordings({
         />
       </Group>
       {picker.input}
-      {open?.kind === 'sync' ? (
+      {syncing ? (
         <SyncDialog
-          recording={open.recording}
+          recording={syncing}
           bars={bars}
-          onSave={(sync) => edit((now) => syncedRecording(now, open.recording.id, sync))}
-          onClose={() => setOpen(null)}
-        />
-      ) : null}
-      {open?.kind === 'rename' ? (
-        <RenameDialog
-          name={nameOf(open.recording)}
-          onSave={(name) => edit((now) => renamedRecording(now, open.recording.id, name))}
-          onClose={() => setOpen(null)}
+          onSave={(sync) => edit((now) => syncedRecording(now, syncing.id, sync))}
+          onClose={() => setSyncing(null)}
         />
       ) : null}
     </>

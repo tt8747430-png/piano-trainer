@@ -103,10 +103,10 @@ export function SoundSettings({
   const solo = (id: TrackId) => onStaves(withSolo(staves, group(id), ids))
   return (
     <>
-      <PanelSection title={t('audio.keyboard')}>
+      <Group surface="bare" title={t('audio.keyboard')}>
         <KeyboardCards />
-      </PanelSection>
-      <PanelSection title={t('audio.volume')}>
+      </Group>
+      <Group surface="bare" title={t('audio.volume')}>
         <Group>
           <Field label={t('audio.master')}>
             <Volume
@@ -158,8 +158,8 @@ export function SoundSettings({
             </Channel>
           ))}
         </Group>
-      </PanelSection>
-      <PanelSection title={t('audio.sound')}>
+      </Group>
+      <Group surface="bare" title={t('audio.sound')}>
         <Group>
           <Row
             as="static"
@@ -192,12 +192,14 @@ export function SoundSettings({
             }
           />
         </Group>
-      </PanelSection>
+      </Group>
       {recordings ? (
-        <PanelSection title={t('audio.recordings.title')}>{recordings}</PanelSection>
+        <Group surface="bare" title={t('audio.recordings.title')}>
+          {recordings}
+        </Group>
       ) : null}
       {live && (
-        <PanelSection title={t('audio.live.title')} info={t('audio.live.info')}>
+        <Group surface="bare" title={t('audio.live.title')} info={t('audio.live.info')}>
           <div className="flex gap-2">
             <Button
               tone="quiet"
@@ -270,25 +272,9 @@ export function SoundSettings({
               />
             </Field>
           </Group>
-        </PanelSection>
+        </Group>
       )}
     </>
-  )
-}
-
-function PanelSection({
-  title,
-  info,
-  children,
-}: {
-  title: string
-  info?: string
-  children: ReactNode
-}) {
-  return (
-    <Group surface="bare" title={title} info={info}>
-      {children}
-    </Group>
   )
 }
 

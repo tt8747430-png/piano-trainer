@@ -82,7 +82,6 @@
     },
     "withAccompaniment": "С аккомпанементом",
     "newChords": "Новые аккорды",
-    "copyName": "{{name}} {{n}}",
     "made": "Новая версия из «{{name}}»",
     "opensFirst": "«{{name}}» теперь основная версия",
     "deleted": "«{{name}}» удалена",

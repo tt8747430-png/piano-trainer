@@ -72,16 +72,6 @@ export function PatternCard() {
     reset.current = row
     onFigures(change)
   }
-  const left = figures.lh
-    ? figureBook().lh.get(figures.lh)
-    : pattern
-      ? figureBook().lh.get(pattern.lh)
-      : null
-  const right = figures.rh
-    ? figureBook().rh.get(figures.rh)
-    : pattern
-      ? figureBook().rh.get(pattern.rh)
-      : null
   return (
     <Group surface="bare" label={t('accompaniment')}>
       <div className="flex flex-col gap-6">
@@ -102,22 +92,21 @@ export function PatternCard() {
                 opens
                 onClick={() => openPage('pattern')}
               />
-              <HandFigure
-                page="lh"
-                label={t('lh')}
-                name={left ? localText(left.name, locale) : t('fromChart')}
-                figure={left?.figure ?? null}
-                changed={figures.lh !== null}
-                onReset={() => resetTo('lh', { lh: undefined })}
-              />
-              <HandFigure
-                page="rh"
-                label={t('rh')}
-                name={right ? localText(right.name, locale) : t('fromChart')}
-                figure={right?.figure ?? null}
-                changed={figures.rh !== null}
-                onReset={() => resetTo('rh', { rh: undefined })}
-              />
+              {(['lh', 'rh'] as const).map((hand) => {
+                const id = figures[hand] ?? pattern?.[hand]
+                const played = id === undefined ? null : figureBook()[hand].get(id)
+                return (
+                  <HandFigure
+                    key={hand}
+                    page={hand}
+                    label={t(hand)}
+                    name={played ? localText(played.name, locale) : t('fromChart')}
+                    figure={played?.figure ?? null}
+                    changed={figures[hand] !== null}
+                    onReset={() => resetTo(hand, { [hand]: undefined })}
+                  />
+                )
+              })}
             </Group>
             {changed ? (
               <Button
