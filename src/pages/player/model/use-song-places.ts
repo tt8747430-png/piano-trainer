@@ -8,13 +8,19 @@ import { opensOnPickup, printedBarNumber } from '@piano/music'
 import type { SearchedItem } from '@piano/ui'
 import { useShortcuts } from '@piano/ui/lib'
 import type { PrintedSong } from './printed-song'
-import { sectionStarts, startAfter, startBefore, type SectionStart } from './section-starts'
+import {
+  phraseStarts,
+  sectionStarts,
+  startAfter,
+  startBefore,
+  type SectionStart,
+} from './section-starts'
 
 export function useSongPlaces(
   { performance, headings }: Pick<PrintedSong, 'performance' | 'headings'>,
   player: PracticePlayer,
   enabled: boolean,
-): () => readonly SearchedItem[] {
+): { readonly found: () => readonly SearchedItem[]; readonly toRandom: (() => void) | null } {
   const { t } = useTranslation(['player', 'music'])
   const { practice, loop } = player
   const starts = useMemo(
@@ -31,30 +37,44 @@ export function useSongPlaces(
     else toBar(start.bar)
   }
   const here = writtenBarAt(performance, practice.state.beatGroup)
+  const pickup = opensOnPickup(performance.bars, performance.meter)
+  const phrases = phraseStarts(performance.bars.length, starts, pickup)
+  const inHand = phrases.findLast((bar) => bar <= here)
+  const elsewhere = phrases.filter(
+    (bar) => bar !== inHand && (!loop || (bar >= loop.first && bar <= loop.last)),
+  )
+  const toRandom =
+    elsewhere.length > 0
+      ? () => toBar(elsewhere[Math.floor(Math.random() * elsewhere.length)] ?? 0)
+      : null
   useShortcuts(
     t('shortcuts.group'),
-    starts.length > 1
-      ? [
-          {
-            label: t('shortcuts.sectionBefore'),
-            combo: PLAYER_KEYS.sectionBefore,
-            run: () => toSection(startBefore(starts, here)),
-          },
-          {
-            label: t('shortcuts.sectionAfter'),
-            combo: PLAYER_KEYS.sectionAfter,
-            run: () => toSection(startAfter(starts, here)),
-          },
-        ]
-      : [],
+    [
+      ...(starts.length > 1
+        ? [
+            {
+              label: t('shortcuts.sectionBefore'),
+              combo: PLAYER_KEYS.sectionBefore,
+              run: () => toSection(startBefore(starts, here)),
+            },
+            {
+              label: t('shortcuts.sectionAfter'),
+              combo: PLAYER_KEYS.sectionAfter,
+              run: () => toSection(startAfter(starts, here)),
+            },
+          ]
+        : []),
+      ...(toRandom
+        ? [{ label: t('randomPlace'), combo: PLAYER_KEYS.randomPlace, run: toRandom }]
+        : []),
+    ],
     { enabled },
   )
-  const pickup = opensOnPickup(performance.bars, performance.meter)
   const numbered = (bar: number) =>
     pickup && bar === 0
       ? t('music:sheet.pickup')
       : t('line.one', { n: printedBarNumber(performance.bars, bar, pickup) })
-  return () => [
+  const found = () => [
     ...starts.map((start) => ({
       id: `section/${start.bar}`,
       label: start.name,
@@ -70,4 +90,5 @@ export function useSongPlaces(
       run: () => toBar(bar),
     })),
   ]
+  return { found, toRandom }
 }

@@ -163,6 +163,7 @@
     "shown": "{{movement}} · {{version}}"
   },
   "outsideLoop": "Outside the loop",
+  "randomPlace": "Go to a random place",
   "diagramsRow": "Chords, one at a time",
   "noChordShort": "N.C.",
   "line": {

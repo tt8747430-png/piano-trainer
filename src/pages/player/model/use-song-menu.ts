@@ -1,4 +1,4 @@
-import { Copy, Highlighter, Link2, Mic, Printer, SkipForward, Upload } from 'lucide-react'
+import { Copy, Highlighter, Link2, Mic, Printer, Shuffle, SkipForward, Upload } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useStaffNames } from '@/entities/piece'
 import { useExportItems, type useSongExport } from '@/features/files'
@@ -26,7 +26,11 @@ export function useSongMenu(
     duplicate,
     annotate,
     nextSong,
-  }: SongActions & { readonly nextSong: NextSong | null },
+    toRandom,
+  }: SongActions & {
+    readonly nextSong: NextSong | null
+    readonly toRandom: (() => void) | null
+  },
   onPrint: () => void,
 ): { readonly bar: readonly SongAct[]; readonly phone: readonly SongMenuPlace[] } {
   const { t } = useTranslation(['player', 'songs', 'piece'])
@@ -51,6 +55,9 @@ export function useSongMenu(
     label: t('annotate.label'),
     onSelect: annotate,
   }
+  const random = toRandom
+    ? [{ key: 'random-place', icon: Shuffle, label: t('randomPlace'), onSelect: toRandom }]
+    : []
   const next = nextSong
     ? [
         {
@@ -96,11 +103,13 @@ export function useSongMenu(
       },
       { key: 'print', icon: Printer, group: 'file', label: t('print'), onSelect: onPrint },
       { ...marking, group: 'practice' },
+      ...random.map((each) => ({ ...each, group: 'practice' })),
     ],
     phone: [
       ...next.map((each) => ({ ...each, value: nextSong?.title })),
       { ...recorded, opens: true },
       marking,
+      ...random,
     ],
   }
 }

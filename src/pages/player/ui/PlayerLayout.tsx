@@ -148,7 +148,14 @@ export function PlayerLayout({
   const [printing, setPrinting] = useState(false)
   const print = () => setPrinting(true)
   useShortcuts(t('rail.view'), [{ label: t('print'), combo: PLAYER_KEYS.print, run: print }])
-  const menu = useSongMenu(song, player.tempo, { ...actions, nextSong }, print)
+  const played = usePlayedRun({ title, view, player, performance })
+  const places = useSongPlaces(song, player, !played.shown)
+  const menu = useSongMenu(
+    song,
+    player.tempo,
+    { ...actions, nextSong, toRandom: places.toRandom },
+    print,
+  )
   const acts = useFoundActs(menu.bar, history)
   const paceChoices = usePaceChoices(player, view, {
     myPart,
@@ -228,9 +235,7 @@ export function PlayerLayout({
   const panelBody = { versions: panels.versions, view: viewSettings, audio: panels.audio }
   const rhythm = view.mode === 'rhythm'
   const prompting = player.feedback !== null || view.mode === 'wait'
-  const played = usePlayedRun({ title, view, player, performance })
   usePlayerShortcuts(player, view, onClose, played.shown ? played.dismiss : null)
-  const places = useSongPlaces(song, player, !played.shown)
   const songRun = useSongRun()
   const hardest = player.feedback?.kind === 'finished' ? player.feedback.hardest : null
   const listensNext = useRef(false)
@@ -348,7 +353,7 @@ export function PlayerLayout({
             onValue={(next) => panels.onOpen(next ?? 'none')}
             search={{
               actions: found,
-              more: () => [...acts, ...places(), ...foundChoices(paceChoices)],
+              more: () => [...acts, ...places.found(), ...foundChoices(paceChoices)],
               onShortcuts: openShortcuts,
             }}
             panel={

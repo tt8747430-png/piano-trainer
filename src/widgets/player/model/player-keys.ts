@@ -13,6 +13,7 @@ export const PLAYER_KEYS = {
   nextPiece: { code: 'KeyN' },
   sectionBefore: { key: 'ArrowLeft', alt: true },
   sectionAfter: { key: 'ArrowRight', alt: true },
+  randomPlace: { key: 'ArrowDown', alt: true },
   start: { key: 'Home' },
   reachBack: { key: 'ArrowLeft', shift: true },
   reachNext: { key: 'ArrowRight', shift: true },

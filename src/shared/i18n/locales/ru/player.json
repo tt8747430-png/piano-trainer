@@ -175,6 +175,7 @@
     "shown": "{{movement}} · {{version}}"
   },
   "outsideLoop": "Вне цикла",
+  "randomPlace": "Перейти в случайное место",
   "diagramsRow": "Аккорды по одному",
   "noChordShort": "N.C.",
   "line": {
