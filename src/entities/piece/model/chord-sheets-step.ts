@@ -1,5 +1,5 @@
 import { defaultPattern, isPatternId } from '@/entities/pattern/@x/piece'
-import { isRecord } from '@/shared/lib'
+import { isRecord, isText } from '@/shared/lib'
 import { textToSheet } from '@piano/music/arrangement'
 import { chordTrackOf, type ChordTrack } from './chord-track'
 import { FIRST_FLOW } from './flows'
@@ -9,8 +9,6 @@ import { bandOf, bandTempo } from './song-band'
 
 const ADDED_AS_A_SHEET = new Date(0).toISOString()
 const PATTERN_STYLE = 'pattern:'
-
-const isText = (value: unknown): value is string => typeof value === 'string'
 
 const trackOfText = (text: unknown): ChordTrack | null => {
   const sheet = isText(text) ? textToSheet(text) : null

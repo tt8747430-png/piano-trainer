@@ -1,5 +1,5 @@
 import { movesUnified } from './moves-step'
-import { isRecord } from '@/shared/lib'
+import { isRecord, isText } from '@/shared/lib'
 import { isSectionKind } from '@piano/music/arrangement'
 import { isMeter } from '@piano/music'
 import { isKeyText } from './key-text'
@@ -17,8 +17,6 @@ import { textStylesOfFlags } from './text-styles-step'
 import { sectionToken, wordsToken, type SectionMark } from './section-mark'
 
 type Body = Record<string, unknown>
-
-const isText = (value: unknown): value is string => typeof value === 'string'
 
 const chordCount = (bar: string): number =>
   bar.split('-').some((chord) => chord.split(':')[0]?.split('@')[0] === NO_CHORD)

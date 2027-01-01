@@ -1,4 +1,4 @@
-import { isRecord } from '@/shared/lib'
+import { isRecord, isText } from '@/shared/lib'
 import { DEFAULT_TEMPLATE, templateById } from '@piano/music/notation'
 import { END_TOKENS, FRAME_BREAK_TOKEN, repeatTimes } from './bar-tokens'
 import { isBarToken } from './change-marks'
@@ -49,8 +49,6 @@ function lineCut(line: string, most: number | undefined): string[] {
   }
   return cuts.map((from, at) => written.slice(from, cuts[at + 1] ?? written.length).join(' '))
 }
-
-const isText = (value: unknown): value is string => typeof value === 'string'
 
 function linesCut(lines: unknown, most: number | undefined): readonly number[] | null {
   if (!Array.isArray(lines)) return null

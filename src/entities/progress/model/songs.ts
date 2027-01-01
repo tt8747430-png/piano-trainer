@@ -1,5 +1,5 @@
 import { HANDS, type Hands } from '@piano/music'
-import { isCount, isRecord } from '@/shared/lib'
+import { isCount, isRecord, isPercent } from '@/shared/lib'
 import type { PieceId } from '@/entities/piece/@x/progress'
 
 export interface SongPlay {
@@ -15,15 +15,13 @@ export interface SongPlay {
 
 export const SONGS_KEPT = 100
 
-const isScore = (value: unknown): value is number => isCount(value) && value <= 100
-
 function bestOf(value: unknown): SongPlay['best'] {
   if (!isRecord(value)) return {}
   const saved = value
   return Object.fromEntries(
     HANDS.flatMap((hands) => {
       const score = saved[hands]
-      return isScore(score) ? [[hands, score]] : []
+      return isPercent(score) ? [[hands, score]] : []
     }),
   )
 }

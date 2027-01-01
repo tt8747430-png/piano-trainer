@@ -1,4 +1,4 @@
-import { isOneOf, type Locale, type LocalText } from '@piano/ui/lib'
+import { isOneOf, type LocalText } from '@piano/ui/lib'
 import { COVER_PAINTS, type CoverLook, isCoverPicture } from '@piano/ui/music'
 import { isRecord } from '@/shared/lib'
 
@@ -56,13 +56,6 @@ export function courseLook(value: unknown): CoverLook {
   const { picture, paint } = value
   return isCoverPicture(picture) && isPaint(paint) ? { picture, paint } : DEFAULT_COURSE_LOOK
 }
-
-export const bothLanguages = (name: string): LocalText => ({ en: name, ru: name })
-
-export const inLocale = (text: LocalText, locale: Locale, words: string): LocalText => ({
-  ...text,
-  [locale]: words,
-})
 
 export function keptText(value: unknown, keep: (text: string) => string | null): LocalText | null {
   if (!isRecord(value)) return null

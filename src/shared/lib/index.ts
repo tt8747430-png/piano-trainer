@@ -40,7 +40,18 @@ export {
   unguarded,
 } from './safe-storage'
 export { sameValue } from './same-value'
-export { isCount, isRecord, savedObject, unchangedSave, withoutFields, unionById } from './saved'
+export {
+  isCount,
+  isMidiValue,
+  isPercent,
+  isRecord,
+  isText,
+  listOf,
+  savedObject,
+  unchangedSave,
+  withoutFields,
+  unionById,
+} from './saved'
 export { createSavedStore, onNewerSave, type SavingOptions } from './saved-store'
 export { downloadFile, fileTitle } from './download-file'
 export { dotExtension, FILE_FORMATS, fileNamed, mediaType, type FileFormat } from './file-format'

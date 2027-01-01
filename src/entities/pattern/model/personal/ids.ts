@@ -1,4 +1,4 @@
-import type { Locale, LocalText } from '@piano/ui/lib'
+import type { LocalText } from '@piano/ui/lib'
 import { isRecord } from '@/shared/lib'
 
 export type PersonalPatternId = `pattern-${number}`
@@ -23,13 +23,6 @@ export function keptName(text: string): string | null {
   const name = text.trim()
   return name.length > 0 && name.length <= PATTERN_NAME_MAX ? name : null
 }
-
-export const bothLanguages = (name: string): LocalText => ({ en: name, ru: name })
-
-export const inLocale = (text: LocalText, locale: Locale, words: string): LocalText => ({
-  ...text,
-  [locale]: words,
-})
 
 export function keptText(value: unknown): LocalText | null {
   if (!isRecord(value)) return null

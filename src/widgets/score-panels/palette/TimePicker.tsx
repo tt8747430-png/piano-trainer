@@ -7,13 +7,19 @@ import {
   useSignatureFrom,
 } from '@/features/edit-score'
 import { barMeter, barsOf, forcesOf, meterChangeAt } from '@/entities/piece'
-import { barTicks, meterParts, meterSymbol, plainMeter, type Meter, type Tick } from '@piano/music'
-
-const unitTicks = (meter: Meter): Tick => barTicks(meter) / meterParts(meter).count
+import {
+  barTicks,
+  meterParts,
+  meterSymbol,
+  plainMeter,
+  type Meter,
+  type Tick,
+  countTicks,
+} from '@piano/music'
 
 function pickupBeats(ticks: Tick, meter: Meter): number {
   if (ticks >= barTicks(meter)) return 0
-  return Math.max(0, Math.round(ticks / unitTicks(meter)))
+  return Math.max(0, Math.round(ticks / countTicks(meter)))
 }
 
 function useTimeAt() {
@@ -49,7 +55,7 @@ function useTimeAt() {
         timeHidden: time.hidden ?? false,
         ...(time.others?.length ? { others: time.others, turns: time.turns !== false } : {}),
         ...(song
-          ? { pickup: pickup === 0 ? barTicks(time.meter) : pickup * unitTicks(time.meter) }
+          ? { pickup: pickup === 0 ? barTicks(time.meter) : pickup * countTicks(time.meter) }
           : {}),
       },
     })

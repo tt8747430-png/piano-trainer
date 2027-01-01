@@ -1,4 +1,4 @@
-import { isRecord } from '@/shared/lib'
+import { isRecord, isText } from '@/shared/lib'
 import {
   characterStyleWith,
   PART_STYLES,
@@ -36,8 +36,6 @@ const notesStyled = (notes: string): string =>
   FLAGGED.test(notes)
     ? notes.replace(/\[([^\]]*)\]/g, (_, marks: string) => `[${marksStyled(marks)}]`)
     : notes
-
-const isText = (value: unknown): value is string => typeof value === 'string'
 
 function handsStyled(hands: unknown): unknown {
   if (!isRecord(hands)) return hands

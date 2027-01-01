@@ -1,5 +1,5 @@
 import { sameValue } from '../same-value'
-import { isRecord } from '../saved'
+import { isRecord, listOf } from '../saved'
 
 export interface SyncDocument {
   readonly id: string
@@ -86,8 +86,6 @@ const hasIds = (value: unknown): boolean =>
   Array.isArray(value) &&
   value.length > 0 &&
   value.every((item) => isRecord(item) && typeof item.id === 'string')
-
-const listOf = (value: unknown): readonly unknown[] => (Array.isArray(value) ? value : [])
 
 function joined(newer: unknown, older: unknown, base: unknown): unknown {
   if (isRecord(newer) && isRecord(older)) return byKey(newer, older, base, joined)

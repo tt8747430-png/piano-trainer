@@ -10,13 +10,13 @@ export interface SungWord {
   readonly x: number
 }
 
-const attribute = (element: Element | null | undefined, name: string) =>
+export const attribute = (element: Element | null | undefined, name: string) =>
   numbers(element?.getAttribute(name) ?? null)[0] ?? 0
 
 const shift = (element: Element, name: 'x' | 'y', by: number) =>
   element.setAttribute(name, String(Math.round(attribute(element, name) + by)))
 
-const sizeOf = (syllable: Element) =>
+export const sizeOf = (syllable: Element) =>
   attribute([...syllable.querySelectorAll('tspan[font-size]')].at(-1), 'font-size')
 
 export function linesOfWords(system: Element): SungWord[][] {

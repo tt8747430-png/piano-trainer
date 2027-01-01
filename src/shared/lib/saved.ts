@@ -6,6 +6,14 @@ export const isRecord = (value: unknown): value is Record<string, unknown> =>
 export const isCount = (value: unknown): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value >= 0
 
+export const isPercent = (value: unknown): value is number => isCount(value) && value <= 100
+
+export const isMidiValue = (value: unknown): value is number => isCount(value) && value <= 127
+
+export const isText = (value: unknown): value is string => typeof value === 'string'
+
+export const listOf = (value: unknown): readonly unknown[] => (Array.isArray(value) ? value : [])
+
 export function savedObject<T>(value: unknown): Saved<T> {
   const saved: Saved<T> = {}
   if (isRecord(value)) Object.assign(saved, value)

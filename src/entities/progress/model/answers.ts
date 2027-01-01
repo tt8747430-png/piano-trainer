@@ -1,4 +1,4 @@
-import { isCount, isRecord } from '@/shared/lib'
+import { isCount, isRecord, isMidiValue } from '@/shared/lib'
 import type { PracticeRun, QuizRun, RunKey, SavedAnswer } from './types'
 
 export const ANSWERS_KEPT_PER_RUN = 200
@@ -7,11 +7,9 @@ const ASKED_LENGTH = 1000
 const GIVEN_LENGTH = 100
 const KEYS_GIVEN = 88
 
-const isKey = (value: unknown): value is number => isCount(value) && value <= 127
-
 function given(value: unknown): SavedAnswer['given'] | null {
   if (typeof value === 'string' && value.length <= GIVEN_LENGTH) return value
-  if (Array.isArray(value) && value.length <= KEYS_GIVEN && value.every(isKey)) return value
+  if (Array.isArray(value) && value.length <= KEYS_GIVEN && value.every(isMidiValue)) return value
   return null
 }
 

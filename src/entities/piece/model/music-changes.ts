@@ -1,4 +1,4 @@
-import { isRecord } from '@/shared/lib'
+import { isRecord, isText, isCount, listOf } from '@/shared/lib'
 import {
   FLOW_FIELDS,
   type FieldChanges,
@@ -54,7 +54,6 @@ const canonical = (value: unknown): string =>
 const same = (a: unknown, b: unknown): boolean => canonical(a) === canonical(b)
 
 const bodyOf = (value: unknown): Body => (isRecord(value) ? value : {})
-const listOf = (value: unknown): readonly unknown[] => (Array.isArray(value) ? value : [])
 const barsOf = (text: unknown): readonly string[] =>
   typeof text === 'string' ? text.split(BAR) : []
 const linesOf = (lines: unknown): readonly string[] =>
@@ -554,10 +553,7 @@ export function changesRenumbered(
   return { ...changes, flows }
 }
 
-const isText = (value: unknown): value is string => typeof value === 'string'
 const BAR_KEY = /^\d+$/
-const isCount = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isInteger(value) && value >= 0
 
 function fieldsOf(value: Body): FieldChanges | null {
   const { set, cleared } = value

@@ -10,6 +10,7 @@ import {
   savedObject,
   unionById,
   type SavingOptions,
+  isPercent,
 } from '@/shared/lib'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import { keptAnswers, runAnswers } from './answers'
@@ -137,8 +138,6 @@ const isTempoKey = (key: string): key is string =>
 
 const isTempo = (value: unknown): value is number =>
   isCount(value) && value >= TEMPO_RANGE.min && value <= TEMPO_RANGE.max
-
-const isPercent = (value: unknown): value is number => isCount(value) && value <= 100
 
 const isDayKey = (key: string): key is string => /^\d{4}-\d{2}-\d{2}$/.test(key)
 

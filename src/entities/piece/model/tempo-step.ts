@@ -1,4 +1,4 @@
-import { isRecord } from '@/shared/lib'
+import { isRecord, isText } from '@/shared/lib'
 import {
   beatsPerBar,
   beatsToTicks,
@@ -119,8 +119,6 @@ function handMoved(text: string, starts: readonly Tick[]): Moved {
   })
   return { text: bars.join('|'), marked }
 }
-
-const isText = (value: unknown): value is string => typeof value === 'string'
 
 const atOf = (change: TempoChange): Tick => change.at ?? 0
 

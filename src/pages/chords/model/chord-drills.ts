@@ -2,13 +2,11 @@ import {
   C_MAJOR,
   isTableQuality,
   LETTERS,
-  chordSymbol,
   keyParam,
   numeralOf,
   numeralsParam,
   pitchClass,
   pitchClassOf,
-  printedSymbol,
   qualityRootSpelling,
   sameNote,
   scaleChordAt,
@@ -22,6 +20,7 @@ import {
   type ScaleKind,
   type SpelledNote,
   upAndBack,
+  printedChord,
 } from '@piano/music'
 
 export interface ChordDrill {
@@ -45,7 +44,6 @@ function homeOf(quality: ChordQuality, size: 3 | 4): readonly [ScaleKind, number
 const SHUFFLE = [2, 0, 3, 1, 4, 6, 5, 7]
 const ACCIDENTALS = [0, -1, 1] as const
 
-const symbolOf = (chord: Chord): string => printedSymbol(chordSymbol(chord))
 const inKey = (chords: readonly Chord[], key: Key): ChordDrill | null => {
   const numerals = chords.map((chord) => numeralOf(chord, key))
   if (numerals.some((numeral) => numeral === null)) return null
@@ -85,7 +83,7 @@ export function diatonically(chord: Chord): (ChordDrill & { readonly home: Key }
   const chords = UP_AND_BACK.map((step) => scaleChordAt(tonic, kind, (degree + step) % 7, size))
   const drill = inKey(chords, key)
   if (!drill) return null
-  return { ...drill, home: key, line: `${chords.slice(0, 4).map(symbolOf).join(' · ')} …` }
+  return { ...drill, home: key, line: `${chords.slice(0, 4).map(printedChord).join(' · ')} …` }
 }
 
 export function overTheRootDrill(
@@ -103,7 +101,7 @@ export function overTheRootDrill(
 
 export function shuffled(chords: readonly Chord[], key: Key): ChordDrill | null {
   const order = SHUFFLE.filter((at) => at < chords.length).flatMap((at) => chords[at] ?? [])
-  return lined(inKey(order, key), `${order.map(symbolOf).join(' · ')} …`)
+  return lined(inKey(order, key), `${order.map(printedChord).join(' · ')} …`)
 }
 
 export function walkedLine(chords: readonly Chord[], semitones: number): string {
@@ -111,11 +109,11 @@ export function walkedLine(chords: readonly Chord[], semitones: number): string 
     root: qualityRootSpelling(pitchClass(pitchClassOf(chord.root) + semitones), chord.quality),
     quality: chord.quality,
   }))
-  return `${chords.map(symbolOf).join(' ')} · ${moved.map(symbolOf).join(' ')} …`
+  return `${chords.map(printedChord).join(' ')} · ${moved.map(printedChord).join(' ')} …`
 }
 
 export function chordChanges(chords: readonly Chord[], key: Key): ChordDrill | null {
   const [first] = chords
   if (!first) return null
-  return lined(inKey(chords, key), `${[...chords, first].map(symbolOf).join(' · ')} …`)
+  return lined(inKey(chords, key), `${[...chords, first].map(printedChord).join(' · ')} …`)
 }

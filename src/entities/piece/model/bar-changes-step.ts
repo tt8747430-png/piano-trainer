@@ -1,4 +1,4 @@
-import { isRecord } from '@/shared/lib'
+import { isRecord, isText } from '@/shared/lib'
 import { isSectionKind } from '@piano/music/arrangement'
 import { fieldsOf, isSectionToken, lineTokens, valueText } from './section-mark'
 
@@ -27,8 +27,6 @@ function openedSection(token: string): Opened | null {
     ...(typeof meter === 'string' ? { meter } : {}),
   }
 }
-
-const isText = (value: unknown): value is string => typeof value === 'string'
 
 const SYMBOLS: Readonly<Record<string, string>> = { '4/4': 'common', '2/2': 'cut' }
 

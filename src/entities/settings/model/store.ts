@@ -8,13 +8,14 @@ import { isStaffId } from '@piano/music/notation'
 import { ROOMS } from '@/shared/api/audio'
 import {
   createSavedStore,
-  isCount,
   isRecord,
   LATENCY_MAX_MS,
   readKeyList,
   savedObject,
   type Latencies,
   type SavingOptions,
+  isMidiValue,
+  isPercent,
 } from '@/shared/lib'
 import { isInversion, MIDDLE_C_NAMES, midi, NOTE_NAMINGS, type Midi } from '@piano/music'
 import {
@@ -187,8 +188,6 @@ const isRoom = isOneOf(ROOMS)
 const isMiddleC = isOneOf(MIDDLE_C_NAMES)
 const isNoteNaming = isOneOf(NOTE_NAMINGS)
 
-const isVolume = (value: unknown): value is number => isCount(value) && value <= 100
-
 const isPan = (value: unknown): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value >= PAN.min && value <= PAN.max
 
@@ -197,10 +196,10 @@ function soundSettings(value: unknown): SoundSettings {
   const staves = savedObject<Record<string, unknown>>(saved.staves)
   const pans = savedObject<Record<string, unknown>>(saved.pans)
   return {
-    master: isVolume(saved.master) ? saved.master : DEFAULT_SOUND.master,
+    master: isPercent(saved.master) ? saved.master : DEFAULT_SOUND.master,
     staves: Object.fromEntries(
       Object.entries(staves).filter(
-        (entry): entry is [string, number] => isStaffId(entry[0]) && isVolume(entry[1]),
+        (entry): entry is [string, number] => isStaffId(entry[0]) && isPercent(entry[1]),
       ),
     ),
     pans: Object.fromEntries(
@@ -208,8 +207,8 @@ function soundSettings(value: unknown): SoundSettings {
         (entry): entry is [string, number] => isStaffId(entry[0]) && isPan(entry[1]),
       ),
     ),
-    recording: isVolume(saved.recording) ? saved.recording : DEFAULT_SOUND.recording,
-    click: isVolume(saved.click) ? saved.click : DEFAULT_SOUND.click,
+    recording: isPercent(saved.recording) ? saved.recording : DEFAULT_SOUND.recording,
+    click: isPercent(saved.click) ? saved.click : DEFAULT_SOUND.click,
     keyboard: KEYBOARD_SOUNDS.find((each) => each === saved.keyboard) ?? DEFAULT_SOUND.keyboard,
     room: isRoom(saved.room) ? saved.room : DEFAULT_SOUND.room,
     tuning: isTuning(saved.tuning) ? saved.tuning : DEFAULT_SOUND.tuning,
@@ -351,12 +350,9 @@ function latencies(value: unknown): Latencies {
   return kept
 }
 
-const isController = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 127
-
 function midiCommands(value: unknown): MidiCommands {
   const saved = savedObject<MidiCommands>(value)
-  const learned = (controller: unknown) => (isController(controller) ? controller : null)
+  const learned = (controller: unknown) => (isMidiValue(controller) ? controller : null)
   return {
     play: learned(saved.play),
     next: learned(saved.next),

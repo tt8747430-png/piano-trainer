@@ -1,6 +1,12 @@
 import type { StoreApi } from 'zustand/vanilla'
 import { readCollection } from '@/entities/library/@x/voicing-library'
-import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
+import {
+  createSavedStore,
+  isRecord,
+  savedObject,
+  type SavingOptions,
+  isMidiValue,
+} from '@/shared/lib'
 import { canKeep, midi, pitchClass, type Midi } from '@piano/music'
 import type { VoicingLibrary } from './library'
 import { VOICINGS_STEPS } from './steps'
@@ -27,12 +33,9 @@ export const createVoicingsStore = (saving: SavingOptions = {}): VoicingsStore =
     saving,
   )
 
-const isKey = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 127
-
 const keysOf = (value: unknown): Midi[] =>
   Array.isArray(value)
-    ? [...new Set(value.filter(isKey))]
+    ? [...new Set(value.filter(isMidiValue))]
         .sort((a, b) => a - b)
         .slice(0, MOST_KEYS)
         .map((key) => midi(key))

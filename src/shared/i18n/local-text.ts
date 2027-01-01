@@ -10,3 +10,10 @@ export const inEveryLocale = (say: (locale: Locale) => string): LocalText => ({
   en: say('en'),
   ru: say('ru'),
 })
+
+export const bothLanguages = (words: string): LocalText => inEveryLocale(() => words)
+
+export const inLocale = (text: LocalText, locale: Locale, words: string): LocalText => ({
+  ...text,
+  [locale]: words,
+})

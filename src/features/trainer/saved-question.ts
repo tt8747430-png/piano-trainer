@@ -25,6 +25,7 @@ import {
 import { CADENCES, voiceCadence } from './ladders/cadences'
 import type { ChordQuestion, IntervalQuestion, Question } from './round-machine'
 import { isCardSide } from './trainer-view'
+import { isText, isMidiValue, isCount } from '@/shared/lib'
 
 type Field = string | number | boolean | null | readonly Field[]
 
@@ -115,13 +116,9 @@ export const savedOf = (question: Question): string => JSON.stringify(fieldsOf(q
 
 class Unreadable extends Error {}
 
-const isString = (value: unknown): value is string => typeof value === 'string'
 const isList = (value: unknown): value is readonly unknown[] => Array.isArray(value)
 const isBoolean = (value: unknown): value is boolean => typeof value === 'boolean'
-const isKey = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 127
-const isInversion = (value: unknown): value is number | null =>
-  value === null || (typeof value === 'number' && Number.isInteger(value) && value >= 0)
+const isInversion = (value: unknown): value is number | null => value === null || isCount(value)
 const isQuality = isOneOf(CHORD_QUALITIES)
 const isScaleKind = isOneOf(SCALE_KINDS)
 const isInterval = isOneOf([...INTERVAL_GROUPS.simple, ...INTERVAL_GROUPS.compound])
@@ -144,12 +141,12 @@ function fieldReader(values: readonly unknown[]) {
     return value
   }
   const note = (): SpelledNote => {
-    const spelled = parseNoteName(take(isString))
+    const spelled = parseNoteName(take(isText))
     if (!spelled) throw new Unreadable(`Field ${at - 1} is no note`)
     return spelled
   }
   const key = (): Key => {
-    const read = parseKey(take(isString))
+    const read = parseKey(take(isText))
     if (!read || read.open) throw new Unreadable(`Field ${at - 1} is no key`)
     return read
   }
@@ -181,7 +178,7 @@ function chordOf(read: FieldReader): ChordQuestion {
 
 function intervalOf(read: FieldReader): IntervalQuestion {
   const interval = read.take(isInterval)
-  const low = midi(read.take(isKey))
+  const low = midi(read.take(isMidiValue))
   return intervalQuestion(interval, low, read.note(), read.take(isWay))
 }
 
@@ -197,7 +194,7 @@ function cadenceChordOf(value: unknown) {
 
 function questionFrom(values: readonly unknown[]): Question {
   const read = fieldReader(values)
-  const mode = read.take(isString)
+  const mode = read.take(isText)
   switch (mode) {
     case 'build-chord': {
       const chord = chordOf(read)
@@ -205,7 +202,7 @@ function questionFrom(values: readonly unknown[]): Question {
     }
     case 'name-chord': {
       const chord = chordOf(read)
-      const options = read.list(isString)
+      const options = read.list(isText)
       const heard = read.take(isBoolean)
       return read.ended({ mode, ...chord, options, heard, arpeggio: read.take(isBoolean) })
     }
@@ -232,21 +229,21 @@ function questionFrom(values: readonly unknown[]): Question {
       return read.ended(nameScale(root, kind, descending, read.list(isScaleKind)))
     }
     case 'read-note': {
-      const key = midi(read.take(isKey))
+      const key = midi(read.take(isMidiValue))
       const spelled = read.note()
       return read.ended({ mode, key, spelled, clef: read.take(isStaffId) })
     }
     case 'key-signature': {
       const key = read.key()
       const ask = read.take(isAsk)
-      return read.ended(keySignatureQuestion(key, ask, read.list(isString)))
+      return read.ended(keySignatureQuestion(key, ask, read.list(isText)))
     }
     case 'key-degrees':
       return read.ended(keyDegrees(read.key()))
     case 'name-progression': {
       const key = read.key()
-      const line = read.take(isString)
-      return read.ended(nameProgression(key, line, read.list(isString)))
+      const line = read.take(isText)
+      return read.ended(nameProgression(key, line, read.list(isText)))
     }
     case 'name-cadence': {
       const key = read.key()
@@ -263,12 +260,12 @@ function questionFrom(values: readonly unknown[]): Question {
     }
     case 'chord-role': {
       const key = read.key()
-      const numeral = read.take(isString)
-      return read.ended(chordRole(key, numeral, read.list(isString)))
+      const numeral = read.take(isText)
+      return read.ended(chordRole(key, numeral, read.list(isText)))
     }
     case 'name-term': {
-      const term = read.take(isString)
-      return read.ended({ mode, term, options: read.list(isString) })
+      const term = read.take(isText)
+      return read.ended({ mode, term, options: read.list(isText) })
     }
   }
   throw new Unreadable(`No question asks ${mode}`)

@@ -20,6 +20,7 @@ import {
   savedObject,
   type SavingOptions,
   freshNumber,
+  isText,
 } from '@/shared/lib'
 import { sharedMusicInBars } from './sections-step'
 import { readNote } from './song-facts'
@@ -150,8 +151,6 @@ const offsetOf = (ms: number): number =>
         ),
       ) || 0
     : 0
-
-const isText = (value: unknown): value is string => typeof value === 'string'
 
 function savedSong({
   id,

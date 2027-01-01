@@ -1,4 +1,4 @@
-import { isRecord } from '@/shared/lib'
+import { isRecord, isText } from '@/shared/lib'
 import {
   bySpanStart,
   isMeter,
@@ -269,8 +269,6 @@ function handUnflagged(text: string, bars: readonly SpanBar[]): Unflagged {
   })
   return { text: written.join('|'), spans: paired(flagged, onsets) }
 }
-
-const isText = (value: unknown): value is string => typeof value === 'string'
 
 const saved = (spans: readonly Span[], bars: readonly SpanBar[]): SavedSpan[] =>
   spans.map((span) => savedSpan(span, bars))

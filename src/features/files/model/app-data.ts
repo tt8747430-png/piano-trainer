@@ -1,7 +1,7 @@
 import { isPatternId, type PatternId } from '@/entities/pattern'
 import { HAND_IDS, type HandId, barsOf, type Draft, type SectionMark } from '@/entities/piece'
 import { isSectionKind } from '@piano/music/arrangement'
-import { isRecord } from '@/shared/lib'
+import { isRecord, isCount } from '@/shared/lib'
 
 const VERSION = 1
 
@@ -50,16 +50,14 @@ export function songFileData(draft: Draft): SongFileData {
 export const writeSongFileData = (data: SongFileData): string =>
   JSON.stringify({ version: VERSION, ...data })
 
-const isCount = (value: unknown): value is number =>
+const isPositive = (value: unknown): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value > 0
-const isIndex = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isInteger(value) && value >= 0
 
 function voicedOf(saved: unknown): Record<HandId, number[]> | null {
   if (!isRecord(saved)) return null
   const hands = HAND_IDS.map((hand) => {
     const bars = saved[hand]
-    return Array.isArray(bars) && bars.every(isIndex) ? bars.filter(isIndex) : null
+    return Array.isArray(bars) && bars.every(isCount) ? bars.filter(isCount) : null
   })
   const [rh, lh] = hands
   return rh && lh ? { rh, lh } : null
@@ -72,7 +70,7 @@ function headingOf(saved: unknown): SectionMark | null {
   const ru = isRecord(detail) ? detail.ru : undefined
   return {
     kind,
-    ...(isCount(n) ? { n } : {}),
+    ...(isPositive(n) ? { n } : {}),
     ...(typeof label === 'string' && label !== '' ? { label } : {}),
     ...(last === true ? { last } : {}),
     ...(unnamed === true ? { unnamed } : {}),
@@ -91,10 +89,10 @@ export function readSongFileData(text: string | undefined): SongFileData | undef
   if (!isRecord(saved) || saved.version !== VERSION || !isPatternId(saved.pattern)) return undefined
   if (!Array.isArray(saved.sections) || !Array.isArray(saved.methods)) return undefined
   const sections = saved.sections.map((section: unknown) => {
-    if (!isRecord(section) || !Array.isArray(section.lines) || !section.lines.every(isCount))
+    if (!isRecord(section) || !Array.isArray(section.lines) || !section.lines.every(isPositive))
       return null
     const heading = headingOf(section.heading)
-    return heading ? { heading, lines: section.lines.filter(isCount) } : null
+    return heading ? { heading, lines: section.lines.filter(isPositive) } : null
   })
   if (sections.length === 0 || !sections.every((section) => section !== null)) return undefined
   const methods = saved.methods.filter(

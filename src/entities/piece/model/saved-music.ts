@@ -2,7 +2,7 @@ import { isOneOf } from '@piano/ui/lib'
 import { savedPlayback } from './playback-options'
 import { savedTextStyles } from '@piano/music/notation'
 import { defaultPattern, isPatternId } from '@/entities/pattern/@x/piece'
-import { isCount, isRecord } from '@/shared/lib'
+import { isCount, isRecord, isText } from '@/shared/lib'
 import {
   CLEFS,
   isMeter,
@@ -43,7 +43,6 @@ import {
 import { savedSpans, type HandSpans } from './spans'
 
 const isClef = isOneOf(CLEFS)
-const isText = (value: unknown): value is string => typeof value === 'string'
 const isLyricsStaff = (value: unknown, staves: number): value is LyricsStaff =>
   value === 'rh' || (isCount(value) && value < staves)
 const tempoWithin = (value: number): number =>

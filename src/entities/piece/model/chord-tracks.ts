@@ -1,4 +1,4 @@
-import { isRecord } from '@/shared/lib'
+import { isRecord, isText } from '@/shared/lib'
 import { isSheetMeter } from '@piano/music/arrangement'
 import { sheetOfTrack, type ChordTrack } from './chord-track'
 import { isKeyText } from './key-text'
@@ -51,8 +51,6 @@ export const newChordTracks = (): ChordTracks => ({
   links: {},
   recent: [],
 })
-
-const isText = (value: unknown): value is string => typeof value === 'string'
 
 function trackOfSaved(saved: unknown): ChordTrack | null {
   if (!isRecord(saved)) return null

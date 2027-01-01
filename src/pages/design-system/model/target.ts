@@ -1,11 +1,9 @@
 import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react'
 import { isRecord } from '@/shared/lib'
-import { nameOf } from './code-of'
+import { nameOf, propsOf } from './code-of'
 
 type Props = Readonly<Record<string, unknown>>
 type Change = (element: ReactElement, props: Props) => ReactElement
-
-const propsOf = (element: ReactElement): Props => (isRecord(element.props) ? element.props : {})
 
 export function changeTarget(
   element: ReactElement,

@@ -1,3 +1,4 @@
+import { bothLanguages, inLocale } from '@/shared/i18n'
 import type { LocalText } from '@piano/ui/lib'
 import { withFavourites, freshNumber } from '@/shared/lib'
 import type { BookPattern } from '../book'
@@ -5,7 +6,7 @@ import { figureBook, isLeftFigureId, isRightFigureId, type FigureBook } from '..
 import { figurePattern } from '../figure-pattern'
 import type { PatternEditing, PatternMaking, PatternSource } from '../patterns'
 import type { LeftFigureId, RightFigureId } from '../types'
-import { bothLanguages, inLocale, keptName, keptText, personalPatternId } from './ids'
+import { keptName, keptText, personalPatternId } from './ids'
 import type { PersonalPattern, PersonalPatternsStore } from './store'
 
 export const PERSONAL_GROUP = 'personal'

@@ -1,6 +1,7 @@
 import type { Locale, LocalText } from '@piano/ui/lib'
 import { saidHeader, withHeaderLine, type ScoreHeader } from './score-header'
 import type { Credit } from './types'
+import { isText, isRecord } from '@/shared/lib'
 
 export interface SongFacts {
   readonly title: string
@@ -101,10 +102,6 @@ export function withSongCredit<T extends FactsOf>(piece: T, field: SongCredit, t
   if (field !== 'arranger') gone.add('words-and-music')
   return { ...piece, header, credits: credits.filter((credit) => !gone.has(credit.role)) }
 }
-
-const isText = (value: unknown): value is string => typeof value === 'string'
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null
 
 export function readNote(value: unknown): LocalText | undefined {
   return isRecord(value) && isText(value.en) && isText(value.ru)

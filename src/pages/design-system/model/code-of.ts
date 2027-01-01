@@ -159,7 +159,8 @@ const typeOfValue = (component: string, { picks }: Props) =>
 
 type Written = Readonly<Record<string, string>>
 
-const propsOf = (element: ReactElement): Props => (isRecord(element.props) ? element.props : {})
+export const propsOf = (element: ReactElement): Props =>
+  isRecord(element.props) ? element.props : {}
 const indented = (text: string) => text.replace(/^(?=.)/gm, '  ')
 const quoted = (text: string) =>
   `'${text.replaceAll('\\', '\\\\').replaceAll("'", "\\'").replaceAll('\n', '\\n')}'`

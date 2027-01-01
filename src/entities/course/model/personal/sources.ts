@@ -1,3 +1,4 @@
+import { bothLanguages, inLocale } from '@/shared/i18n'
 import { freshNumber } from '@/shared/lib'
 import {
   blankLesson,
@@ -9,9 +10,7 @@ import {
 import type { CourseEditing, CourseMaking, CourseSource } from '../courses'
 import type { Course } from '../types'
 import {
-  bothLanguages,
   courseLook,
-  inLocale,
   isPersonalCourseId,
   isPersonalLessonId,
   keptName,

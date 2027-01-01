@@ -1,4 +1,4 @@
-import { isRecord } from '@/shared/lib'
+import { isRecord, isText } from '@/shared/lib'
 import { textToSheet } from '@piano/music/arrangement'
 import { CHORD_SHEETS_STEPS, CHORD_SHEETS_VERSION } from './chord-sheets-save'
 import { chordSheetsBecomeSongs } from './chord-sheets-step'
@@ -21,8 +21,6 @@ function forward(save: VersionedSave, to: number, steps: Steps): unknown {
   }
   return save.version > to ? undefined : state
 }
-
-const isText = (value: unknown): value is string => typeof value === 'string'
 
 function heldTracks(pieces: Record<string, unknown>): Set<string> {
   const songs: unknown[] = Array.isArray(pieces.songs) ? pieces.songs : []

@@ -1,18 +1,11 @@
-import { numbers } from './svg-glyphs'
 import { lettersIn } from './svg-letters'
-import { linesOfWords } from './svg-words'
+import { attribute, linesOfWords, sizeOf } from './svg-words'
 
 const ABOVE_BASELINE = 0.1
 const BESIDE = 0.03
 const SHORTEST = 0.6
 const HYPHEN = { width: 0.25, height: 0.055, rise: 0.25 }
 const EXTENDER = { gap: 0.05, shortest: 0.25 }
-
-const attribute = (element: Element | null | undefined, name: string) =>
-  numbers(element?.getAttribute(name) ?? null)[0] ?? 0
-
-const sizeOf = (syllable: Element) =>
-  attribute([...syllable.querySelectorAll('tspan[font-size]')].at(-1), 'font-size')
 
 function marksOf(syllable: Element): { hyphens: Element[]; extenders: Element[] } {
   const baseline = attribute(syllable.querySelector('text'), 'y')
