@@ -19,6 +19,7 @@ import {
 } from '@piano/music/arrangement'
 import { chordAt, nextPlace } from '../model/chart-places'
 import type { BoxPlace } from '../model/engine'
+import { useSectionMoves } from '../model/section-moves'
 import { litKeys } from '../model/lit-keys'
 import type { ArrangerPlay } from '../model/use-arranger-play'
 import { watchChordTracks, type ChordTrackInHand } from '../model/use-chord-track'
@@ -52,6 +53,18 @@ export function useChartEdits(hand: ChordTrackInHand, band: ArrangerPlay) {
   const [opened, setOpened] = useState<OpenChord | null>(null)
   const [picked, setPicked] = useState<BoxPlace | null>(null)
   const [added, setAdded] = useState<BoxPlace | null>(null)
+  useSectionMoves(hand, (place) => {
+    const followed = <Place extends BoxPlace>(each: Place | null): Place | null => {
+      const section = each && place(each.section)
+      return each && section !== null ? { ...each, section } : null
+    }
+    setPicked(followed(picked))
+    setAdded(followed(added))
+    setOpened((each) => {
+      const at = each && followed(each.place)
+      return each && at ? { ...each, place: at } : null
+    })
+  })
   if (playing && lit && (lit.section !== picked?.section || lit.index !== picked.index))
     setPicked(lit)
 

@@ -10,6 +10,7 @@ import {
   usePieces,
   usePiecesStoreApi,
   type ChordTrack,
+  type SongBand,
   type TrackInHand,
 } from '@/entities/piece'
 import { holdTrack, markOpened, saveInHandAs, startNew, watchInHand } from '@/features/manage-items'
@@ -35,6 +36,8 @@ import {
   type ChordPlayerRoutes,
   type ChordPlayerView,
 } from '@/widgets/player'
+
+const untransposed = (band: SongBand): SongBand => ({ ...band, transpose: 0 })
 
 export function useChordPlayerPage() {
   const { t } = useTranslation('practice')
@@ -109,7 +112,7 @@ export function useChordPlayerPage() {
     from: Omit<TrackInHand, keyof ChordTrack | 'name'>,
   ): TrackInHand | null => {
     const track = chordTrackOf(sheet)
-    return track ? { name: named, ...track, tempo: from.tempo, band: from.band } : null
+    return track ? { name: named, ...track, ...from } : null
   }
   const holdSheet = (
     sheet: ChordSheet | null,
@@ -145,7 +148,10 @@ export function useChordPlayerPage() {
       key,
       '4/4',
     )
-    holdSheet(sheet, numeralsLine(numerals), current)
+    holdSheet(sheet, numeralsLine(numerals), {
+      tempo: current.tempo,
+      band: untransposed(current.band),
+    })
   })
   useEffect(() => arrive(), [view.p, view.link])
 
@@ -170,12 +176,12 @@ export function useChordPlayerPage() {
         key,
         hand.sheet.meter,
       )
-      holdSheet(sheet, said, hand)
+      holdSheet(sheet, said, { tempo: hand.tempo, band: hand.band })
     },
     openChart(chart, named) {
       if (!hand) return
       holdSheet(chart.sheet, named, {
-        band: hand.band,
+        band: untransposed(hand.band),
         tempo: Math.min(BAND_TEMPO.max, Math.max(BAND_TEMPO.min, chart.tempo ?? hand.tempo)),
       })
     },
@@ -184,7 +190,7 @@ export function useChordPlayerPage() {
       holdSheet(
         textToSheet(song.text),
         song.version ? `${song.name} · ${localText(song.version, locale)}` : song.name,
-        { band: hand.band, tempo: song.tempo },
+        { band: untransposed(hand.band), tempo: song.tempo },
       )
     },
   }

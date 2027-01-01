@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { SongBand } from '@/entities/piece'
 import type { Style } from '@/entities/pattern'
-import { imitatedPlay, isIntro, SECTION, type ChordSheet } from '@piano/music/arrangement'
+import { imitatedPlay, isIntro, SECTION } from '@piano/music/arrangement'
 import type { ArrangerStatus } from '@/shared/api/midi'
 import type { ArrangerTake, BoxPlace } from './engine'
 import { useArrangerFollow } from './use-arranger-follow'
+import { useSectionMoves } from './section-moves'
+import type { ChordTrackInHand } from './use-chord-track'
 import { useChordTransport } from './use-chord-transport'
 
 export interface ArrangerPanel {
@@ -33,22 +35,23 @@ export interface ArrangerPlay {
 }
 
 export function useArrangerPlay({
-  sheet,
+  hand,
   style,
-  tempo,
   settings,
   block,
   follow,
   styleName,
 }: {
-  sheet: ChordSheet
+  hand: Pick<ChordTrackInHand, 'sheet' | 'shown' | 'history' | 'tempo'>
   style: Style
-  tempo: number
   settings: SongBand
   block: boolean
   follow: boolean
   styleName: string
 }): ArrangerPlay {
+  const { shown: sheet, tempo } = hand
+  const [looped, setLoop] = useState<number | null>(null)
+  useSectionMoves(hand, (place) => setLoop(looped === null ? null : place(looped)))
   const link = useArrangerFollow(sheet, follow, tempo)
   const connected = follow && link.status?.state === 'connected'
   const standIn = follow && !connected
@@ -63,6 +66,7 @@ export function useArrangerPlay({
       tempo,
       settings: arrangerIntro ? { ...settings, countIn: 0 } : settings,
       block,
+      loop: looped,
       ...(connected ? { silent: true } : {}),
       ...(standIn ? { arranger: take } : {}),
     },
@@ -101,7 +105,7 @@ export function useArrangerPlay({
     if (!connected) {
       const ask = ++asked.current
       void transport.ready().then(() => {
-        if (asked.current === ask) transport.play(transport.looped, from)
+        if (asked.current === ask) transport.play(from)
       })
       return
     }
@@ -111,11 +115,11 @@ export function useArrangerPlay({
       early.current.forEach((each) => link.bar(each.bar, each.at))
       early.current = []
     }
-    if (arrangerIntro && !from && transport.looped === null) {
-      startLink(link.soon(), (at) => transport.play(transport.looped, undefined, at))
+    if (arrangerIntro && !from && looped === null) {
+      startLink(link.soon(), (at) => transport.play(undefined, at))
       return
     }
-    startLink(transport.play(transport.looped, from), () => undefined)
+    startLink(transport.play(from), () => undefined)
   }
   const stop = () => {
     asked.current++
@@ -167,8 +171,8 @@ export function useArrangerPlay({
       if (playing) stop()
       start(place)
     },
-    looped: transport.looped,
-    setLoop: transport.setLoop,
+    looped,
+    setLoop,
     panel,
     device: link.status?.state === 'connected' ? link.status.device : styleName,
   }

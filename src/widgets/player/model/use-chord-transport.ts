@@ -5,10 +5,8 @@ import { createChordEngine, type BoxPlace, type PlayPlan, type TransportState } 
 
 interface ChordTransport extends TransportState {
   ready(): Promise<void>
-  play(loop?: number | null, from?: BoxPlace, at?: number): number
+  play(from?: BoxPlace, at?: number): number
   stop(): void
-  readonly looped: number | null
-  setLoop(section: number | null): void
   nextBar(): number
 }
 
@@ -38,7 +36,6 @@ export function useChordTransport(
     }
   })
   useLayoutEffect(() => setPlan(plan, onBar))
-  const [looped, setLooped] = useState<number | null>(null)
   useEffect(() => () => engine.dispose(), [engine])
   const state = useSyncExternalStore((onChange) => {
     listeners.add(onChange)
@@ -47,14 +44,9 @@ export function useChordTransport(
   return {
     ...state,
     ready: engine.ready,
-    play: (loop = looped, from, at) =>
-      engine.play({ loop, ...(from ? { from } : {}), ...(at === undefined ? {} : { at }) }),
+    play: (from, at) =>
+      engine.play({ ...(from ? { from } : {}), ...(at === undefined ? {} : { at }) }),
     stop: engine.stop,
     nextBar: engine.nextBar,
-    looped,
-    setLoop: (section) => {
-      setLooped(section)
-      engine.loop(section)
-    },
   }
 }

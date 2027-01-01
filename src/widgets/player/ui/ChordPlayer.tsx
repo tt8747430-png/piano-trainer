@@ -100,9 +100,8 @@ export function ChordPlayer({
   const style = book.get(setup.style)
   const styleName = localText(style.name, locale)
   const band = useArrangerPlay({
-    sheet: shown,
+    hand,
     style,
-    tempo,
     settings: setup,
     block: prefs.voicing === 'block',
     follow: prefs.follow,

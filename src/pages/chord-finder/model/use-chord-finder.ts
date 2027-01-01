@@ -10,6 +10,7 @@ import {
   pitchClassOf,
   type Key,
   type Midi,
+  type NamingLevel,
 } from '@piano/music'
 import { EMPTY_LOG, logKeys, type ChordLog } from './chord-log'
 import { findChord, namesChord, readingAt, type Finding } from './finding'
@@ -25,6 +26,7 @@ interface ChordFinder {
   readonly played: readonly (readonly Midi[])[]
   readonly inKeys: boolean
   readonly slash: boolean
+  readonly naming: NamingLevel
   readonly scale: boolean
   readonly reading: number
   setReading(at: number): void
@@ -97,6 +99,7 @@ export function useChordFinder(view: ChordFinderView): ChordFinder {
     played: log.chords,
     inKeys: settings.inKeys,
     slash: settings.slash,
+    naming: settings.naming,
     scale: settings.scale,
     reading: at,
     setReading: (next) => setReading({ keys: shownKey, at: next }),

@@ -71,6 +71,7 @@ export function ChordFinderPage() {
       chords={finder.played}
       musicKey={finder.musicKey}
       slash={finder.slash}
+      naming={finder.naming}
       chosen={{ keys, at: finder.reading }}
       onRecall={(chord) => {
         finder.recall(chord)

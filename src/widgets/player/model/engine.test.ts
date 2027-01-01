@@ -140,24 +140,20 @@ describe('the band before its first beat', () => {
 })
 
 describe('the band playing in time', () => {
-  function performed(change: Partial<PlayPlan>) {
+  const performed = ({ plays = 1, silent = false }: { plays?: number; silent?: boolean }) => {
     let now = 0
     let tick = () => {}
     const bars: number[] = []
-    const played: { readonly sounds: readonly Sound[]; readonly at: number }[] = []
-    const plan: PlayPlan = {
+    let plan: PlayPlan = {
       sheet: sheetNamed('C 4/4; verse: C | F; chorus: G | C'),
       style,
       tempo: 120,
-      settings: { ...defaultBand(), countIn: 0, plays: 1 },
-      ...change,
+      settings: { ...defaultBand(), countIn: 0, plays },
+      silent,
     }
     const engine = createChordEngine({
       audio: {
-        play: (sounds, at) => {
-          played.push({ sounds, at })
-          return { from: at, until: at }
-        },
+        play: (_sounds, at = 0) => ({ from: at, until: at }),
         stop: () => undefined,
         now: () => now,
         isPlaying: () => true,
@@ -175,7 +171,9 @@ describe('the band playing in time', () => {
     return {
       engine,
       bars,
-      played,
+      loop(section: number | null) {
+        plan = { ...plan, loop: section }
+      },
       run(seconds: number) {
         for (const until = now + seconds; now < until && engine.state().playing;) {
           now += 0.05
@@ -198,12 +196,11 @@ describe('the band playing in time', () => {
   })
 
   it('counts only whole songs as plays, never the passes of a loop', () => {
-    const { engine, bars, run } = performed({
-      settings: { ...defaultBand(), countIn: 0, plays: 2 },
-    })
-    engine.play({ loop: 1 })
+    const { engine, bars, loop, run } = performed({ plays: 2 })
+    loop(1)
+    engine.play()
     run(11)
-    engine.loop(null)
+    loop(null)
     run(30)
     expect(bars.join('')).toBe('23232323' + '0123')
   })

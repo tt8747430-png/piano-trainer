@@ -55,6 +55,7 @@ export function setHistoryAside(): () => void {
 }
 
 export interface ChordTrackInHand {
+  readonly history: History
   readonly sheet: ChordSheet
   readonly shown: ChordSheet
   readonly band: SongBand
@@ -103,11 +104,9 @@ export function useChordTrack(id: string | undefined): ChordTrackInHand | null {
   const store = usePiecesStoreApi()
   const held = useHeld(id)
   const key = id ?? UNSAVED
+  const history = useSyncExternalStore(watchChordTracks, () => historyOf(key))
   const version = useSyncExternalStore(
-    (onChange) => {
-      listeners.add(onChange)
-      return () => listeners.delete(onChange)
-    },
+    watchChordTracks,
     () => `${historyOf(key).undo.length}/${historyOf(key).redo.length}`,
   )
   const track = held?.track
@@ -162,6 +161,7 @@ export function useChordTrack(id: string | undefined): ChordTrackInHand | null {
   if (!held) return null
   const [undos = 0, redos = 0] = version.split('/').map(Number)
   return {
+    history,
     sheet,
     shown,
     band: held.band,

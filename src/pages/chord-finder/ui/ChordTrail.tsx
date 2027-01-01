@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { keyParam, printedSymbol, type Key, type Midi } from '@piano/music'
+import { keyParam, printedSymbol, type Key, type Midi, type NamingLevel } from '@piano/music'
 import { keyListParam } from '@/shared/lib'
 import { Button, Group } from '@piano/ui'
 import { findChord, namesChord, readingAt } from '../model/finding'
@@ -12,12 +12,14 @@ export function ChordTrail({
   chords,
   musicKey,
   slash,
+  naming,
   chosen,
   onRecall,
 }: {
   chords: readonly (readonly Midi[])[]
   musicKey: Key
   slash: boolean
+  naming: NamingLevel
   chosen: { readonly keys: readonly Midi[]; readonly at: number }
   onRecall: (keys: readonly Midi[]) => void
 }) {
@@ -27,7 +29,7 @@ export function ChordTrail({
   const named = useMemo(
     () =>
       chords.filter(namesChord).flatMap((keys) => {
-        const finding = findChord(keys, musicKey)
+        const finding = findChord(keys, musicKey, naming)
         const shown = keyListParam(keys) === chosenKeys
         if (finding.kind === 'interval' && finding.power) {
           const symbol = printedSymbol(finding.power)
@@ -38,7 +40,7 @@ export function ChordTrail({
         const symbol = printedSymbol(chordLabel(best, slash))
         return [{ keys, shown, symbol, heard: `${symbol} ${about(best, { slash }).join(' · ')}` }]
       }),
-    [chords, musicKey, slash, chosenKeys, chosen.at, about],
+    [chords, musicKey, slash, naming, chosenKeys, chosen.at, about],
   )
   const line = useMemo(() => chordSheetLine(chords, musicKey), [chords, musicKey])
   if (named.length < 2) return null

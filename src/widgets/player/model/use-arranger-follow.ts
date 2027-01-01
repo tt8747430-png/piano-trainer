@@ -159,7 +159,7 @@ export function useArrangerFollow(sheet: ChordSheet, on: boolean, tempo: number)
         if (clock.current.timer) send(plan.current.bars[bar] ?? [], toPage(at))
       },
       stop(ending = false) {
-        if (!clock.current.timer) return
+        if (!clock.current.timer || clock.current.until !== null) return
         if (ending) {
           clock.current.until =
             performance.now() + clock.current.gap * CLOCKS_PER_BEAT * 4 * ENDING_BARS

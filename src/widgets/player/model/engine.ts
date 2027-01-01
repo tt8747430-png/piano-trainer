@@ -59,6 +59,7 @@ export interface PlayPlan {
   readonly block?: boolean
   readonly silent?: boolean
   readonly arranger?: ArrangerTake
+  readonly loop?: number | null
 }
 
 export interface ArrangerTake {
@@ -422,7 +423,6 @@ export function createChordEngine({
   let nextAt = 0
   let count: { readonly from: number; readonly perBeat: number; readonly beats: number } | null =
     null
-  let loop: number | null = null
   let queued: {
     at: number
     box: BoxPlace
@@ -466,7 +466,7 @@ export function createChordEngine({
     set({ playing: false, lit: null, beat: null, lamp: null, counting: null })
   }
 
-  const range = ({ band, intro }: Arranged) => {
+  const range = ({ band, intro }: Arranged, loop: number | null) => {
     const whole = { first: intro, last: band.bars.length - 1 }
     if (loop === null) return whole
     const first = band.bars.findIndex((bar, at) => at >= intro && bar.section === loop)
@@ -479,7 +479,8 @@ export function createChordEngine({
       const current = plan()
       cache = arranged(current, cache)
       const { band, windows, marks } = cache
-      const { first, last } = range(cache)
+      const loop = current.loop ?? null
+      const { first, last } = range(cache, loop)
       if (band.bars.length === 0) return finish()
       const at = next
       const inIntro = at.bar < cache.intro && loop === null
@@ -582,18 +583,14 @@ export function createChordEngine({
       const { sounds } = bandSounds(plan())
       await Promise.all([audio.soundsReady(), audio.need(recordedSounds(sounds))])
     },
-    play({
-      loop: section = null,
-      from,
-      at: given,
-    }: { loop?: number | null; from?: BoxPlace; at?: number } = {}): number {
+    play({ from, at: given }: { from?: BoxPlace; at?: number } = {}): number {
       if (stopTicker) finish()
       void audio.unlock()
       audio.stop()
-      loop = section
       const current = plan()
+      const loop = current.loop ?? null
       cache = arranged(current, cache)
-      const { first } = range(cache)
+      const { first } = range(cache, loop)
       const { intro, windows } = cache
       const start = from
         ? windows.find((each) => each.bar >= intro && sameBox(each.box, from))
@@ -645,9 +642,6 @@ export function createChordEngine({
     nextBar(): number {
       if (!next || !cache) return 0
       return Math.max(0, next.bar + (next.beat > 0 ? 1 : 0) - cache.intro)
-    },
-    loop(section: number | null) {
-      loop = section
     },
     state: () => state,
     dispose() {
