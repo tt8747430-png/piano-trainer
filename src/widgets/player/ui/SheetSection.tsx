@@ -5,7 +5,7 @@ import { memo, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ProgressionNames } from '@/entities/settings'
 import { cn, elementsIn, useMediaQuery, useSortableItem, useLocale } from '@piano/ui/lib'
-import { ActionMenu, standAt, Button } from '@piano/ui'
+import { ActionMenu, Button } from '@piano/ui'
 import {
   sectionKindName,
   sectionBars,
@@ -99,7 +99,6 @@ export const SheetSection = memo(function SheetSection({
       const added = elementsIn(list.current, '[aria-roledescription]', HTMLElement)
       const tile = added.at(-1)
       if (!tile) return
-      standAt(tile)
       revealChord(tile)
       acts.open({ section: index, index: at }, typed)
     })

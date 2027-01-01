@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { say, sayUndo } from '@piano/ui'
+import { say, sayUndo, standAt } from '@piano/ui'
 import { elementIn, useLatestCallback, useLocale } from '@piano/ui/lib'
 import { NO_CHORD_ENTRY, printedChord, readChordEntry, typedChord, type Chord } from '@piano/music'
 import {
@@ -77,7 +77,9 @@ export function useChartEdits(hand: ChordTrackInHand, band: ArrangerPlay) {
   const undoable = (message: string) => sayUndo(message, hand.undo, watchChordTracks)
   const openAt = useLatestCallback((place: BoxPlace, typed?: string) => {
     setPicked(place)
-    const box = document.querySelector(tileAt(place))?.getBoundingClientRect()
+    const tile = document.querySelector(tileAt(place))
+    if (tile) standAt(tile)
+    const box = tile?.getBoundingClientRect()
     const aside = box && box.left + box.width / 2 < window.innerWidth / 2 ? 'end' : 'start'
     setOpened(typed === undefined ? { place, aside } : { place, aside, typed })
     const held = shown.sections[place.section]
