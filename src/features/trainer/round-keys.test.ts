@@ -61,7 +61,7 @@ it('keeps the starting note of an interval and names the note above it that was 
     [midi(61)],
     inEnglish,
   )
-  expect(marks.get(midi(68))).toEqual({ tone: 'tonic', note: note('A', -1) })
+  expect(marks.get(midi(68))).toEqual({ tone: 'lower', note: note('A', -1) })
   expect(marks.get(midi(72))).toEqual({ tone: 'scale', note: note('C'), state: 'missing' })
   expect([...wrong]).toEqual([midi(61)])
 })

@@ -104,7 +104,7 @@ export function answerMarks(question: Question): Map<Midi, KeyMark> {
     question.mode === 'interval-card'
   ) {
     return new Map<Midi, KeyMark>([
-      [question.low, { tone: 'tonic', note: question.lowNote }],
+      [question.low, { tone: 'lower', note: question.lowNote }],
       [question.high, { tone: 'scale', note: question.highNote }],
     ])
   }
@@ -278,7 +278,7 @@ export function answerKeys(
       selected,
       question.high,
       question.highNote,
-      new Map([[question.low, { tone: 'tonic', note: question.lowNote }]]),
+      new Map([[question.low, { tone: 'lower', note: question.lowNote }]]),
     )
   const keys = placed(question)
   if (question.mode === 'key-degrees') return degreeKeys(keys, selected, named)

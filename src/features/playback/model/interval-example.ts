@@ -24,7 +24,7 @@ interface IntervalExample {
   readonly music: TimedMusic
 }
 
-const lowerMark = (root: SpelledNote): KeyMark => ({ tone: 'tonic', note: root })
+const lowerMark = (root: SpelledNote): KeyMark => ({ tone: 'lower', note: root })
 
 export const writesInterval = (root: SpelledNote, name: IntervalName): boolean =>
   spellsAbove(root, INTERVALS[name])

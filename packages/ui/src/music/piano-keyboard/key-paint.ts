@@ -46,6 +46,7 @@ export const KEY_PAINT: Readonly<Record<KeyFill, KeyPaint>> = {
   lh: washed('var(--hand-lh-wash)', 'var(--hand-lh)'),
   staff: washed('var(--hand-staff-wash)', 'var(--hand-staff)'),
   tonic: CHOSEN,
+  lower: CHOSEN,
   scale: sounds('var(--key-scale)'),
 }
 

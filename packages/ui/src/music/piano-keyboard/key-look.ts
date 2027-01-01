@@ -15,7 +15,7 @@ import {
   type Tone,
 } from '@piano/music'
 
-type KeyTone = ChordRole | 'rh' | 'lh' | 'staff' | 'tonic' | 'scale' | 'played' | 'right'
+type KeyTone = ChordRole | 'rh' | 'lh' | 'staff' | 'tonic' | 'lower' | 'scale' | 'played' | 'right'
 
 interface MarkFinger extends KeyFinger {
   readonly printed?: boolean
@@ -137,7 +137,7 @@ export function keyLook(key: Midi, states: KeyStates, text: KeyText): KeyLook {
 }
 
 export interface KeyStateWords extends Readonly<
-  Record<'wrong' | 'missing' | 'pedal' | 'played' | 'tonic', string>
+  Record<'wrong' | 'missing' | 'pedal' | 'played' | 'tonic' | 'lower', string>
 > {
   readonly roles: Readonly<Record<ChordRole, string>>
   readonly finger: (finger: KeyFinger) => string
@@ -150,8 +150,8 @@ export function keyDescription(look: KeyLook, words: KeyStateWords): string {
   const { label } = look
   const role = isChordRole(look.fill)
     ? [words.roles[look.fill]]
-    : look.fill === 'tonic'
-      ? [words.tonic]
+    : look.fill === 'tonic' || look.fill === 'lower'
+      ? [words[look.fill]]
       : []
   const printed = label?.kind === 'mark' && label.text !== WRONG_MARK ? [label.text] : []
   const states = [
