@@ -1,3 +1,4 @@
+import { useEffect, useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { dateOfDay, localDay, selectHistory, useProgress } from '@/entities/progress'
 import { cn, useLocale } from '@piano/ui/lib'
@@ -19,6 +20,13 @@ function MonthChart() {
   const seconds = useProgress((state) => state.seconds)
   const today = useToday()
   const time = usePracticeTime()
+  const [pointed, setPointed] = useState<number | null>(null)
+  useEffect(() => {
+    if (pointed === null) return
+    const letGo = () => setPointed(null)
+    document.addEventListener('pointerdown', letGo, true)
+    return () => document.removeEventListener('pointerdown', letGo, true)
+  }, [pointed])
   const dayOf = (back: number) => localDay(dateOfDay(today, -back))
   const month = Array.from({ length: DAYS }, (_, i) => {
     const day = dayOf(DAYS - 1 - i)
@@ -32,15 +40,25 @@ function MonthChart() {
   const change = wholeMinutes(total) - wholeMinutes(before)
   const most = Math.max(...month.map((day) => day.seconds))
   const top = Math.max(30, Math.ceil(most / MINUTE / 30) * 30)
+  const shown = pointed === null ? undefined : month[pointed]
+  const pointAt = ({ clientX, currentTarget }: PointerEvent) => {
+    const { left, width } = currentTarget.getBoundingClientRect()
+    const at = Math.floor(((clientX - left) / width) * DAYS)
+    setPointed(Math.min(DAYS - 1, Math.max(0, at)))
+  }
   return (
     <div className="flex flex-col gap-4 card p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <p className="flex flex-col gap-1">
-          <span className="text-2xl leading-tight font-semibold">{time(total)}</span>
-          <span className="text-sm text-muted-foreground">{t('profile.history.month')}</span>
+          <span className="text-2xl leading-tight font-semibold">
+            {time(shown ? shown.seconds : total)}
+          </span>
+          <span className="text-sm text-muted-foreground">
+            {shown ? weekdaySaid(dateOfDay(shown.day), locale) : t('profile.history.month')}
+          </span>
         </p>
         {before >= MINUTE ? (
-          <p className="section-label">
+          <p className={cn('section-label', shown && 'invisible')}>
             {change === 0
               ? t('profile.history.same')
               : t(change > 0 ? 'profile.history.more' : 'profile.history.less', {
@@ -61,23 +79,29 @@ function MonthChart() {
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <ol
             aria-label={t('profile.history.chart')}
-            className="relative flex h-30 items-end gap-0.5 line-b"
+            className="relative flex h-30 touch-pan-y items-end gap-0.5 line-b"
+            onPointerDown={pointAt}
+            onPointerMove={pointAt}
+            onPointerLeave={({ pointerType }) => {
+              if (pointerType === 'mouse') setPointed(null)
+            }}
           >
             <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-muted" />
             <span aria-hidden className="absolute inset-x-0 top-1/2 h-px bg-muted" />
-            {month.map(({ day, seconds: played }) => (
+            {month.map(({ day, seconds: played }, at) => (
               <li
                 key={day}
                 aria-label={t('profile.week.day', {
                   day: weekdaySaid(dateOfDay(day), locale),
                   time: time(played),
                 })}
-                title={`${shortDateSaid(dateOfDay(day), locale)} · ${time(played)}`}
                 className={cn(
                   'relative min-h-1 min-w-0 flex-1 rounded-t-[2px]',
                   played === 0
-                    ? 'bg-border'
-                    : day === today
+                    ? at === pointed
+                      ? 'bg-muted-foreground'
+                      : 'bg-border'
+                    : at === (pointed ?? DAYS - 1)
                       ? 'bg-tint-orange-solid'
                       : 'bg-tint-orange-solid/60',
                 )}
