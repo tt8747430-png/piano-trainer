@@ -62,6 +62,7 @@ export function ChordDialog({
   beats,
   wrong,
   musicKey,
+  before,
   typed: started,
   onChord,
   onBeats,
@@ -77,6 +78,7 @@ export function ChordDialog({
   beats: number
   wrong: string | null
   musicKey: Key
+  before: Chord | undefined
   typed?: string | undefined
   onChord(chord: Chord, played?: 'played'): void
   onBeats(beats: number): void
@@ -104,7 +106,7 @@ export function ChordDialog({
     isTableQuality(chord.quality) && QUALITIES.includes(chord.quality)
       ? QUALITIES
       : [...QUALITIES, chord.quality]
-  const suggested = likeliestChords(musicKey)
+  const suggested = likeliestChords(musicKey, before)
     .filter((each) => !sameChord(each, chord))
     .slice(0, SUGGESTED)
   const take = (next: Chord) => {

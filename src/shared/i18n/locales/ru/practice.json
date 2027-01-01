@@ -901,6 +901,7 @@
     "keyChords": "Аккорды: {{key, midSentence}}",
     "keyChord": "{{chord}}: нажмите или перетащите в такт",
     "keyChordTip": "Нажмите или перетащите в такт",
+    "oftenAfter": "Часто после {{chord}}",
     "arranger": {
       "title": "{{name}} на синтезаторе",
       "tag": "{{marks}}, {{name}} на синтезаторе",

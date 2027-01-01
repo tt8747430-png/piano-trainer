@@ -873,6 +873,7 @@
     "keyChords": "{{key}} chords",
     "keyChord": "{{chord}}: tap or drag into a bar",
     "keyChordTip": "Tap or drag into a bar",
+    "oftenAfter": "Often after {{chord}}",
     "arranger": {
       "title": "{{name}} on the arranger",
       "tag": "{{marks}}, {{name}} on the arranger",

@@ -6,6 +6,17 @@ export function chordAt(sheet: ChordSheet, place: BoxPlace) {
   return section ? sectionChords(section)[place.index] : undefined
 }
 
+export function chordBefore(sheet: ChordSheet, place: BoxPlace | null) {
+  const until = place && chordAt(sheet, place) ? place : null
+  return sheet.sections
+    .flatMap((section, at) =>
+      sectionChords(section).filter(
+        (_, index) => !until || at < until.section || (at === until.section && index < until.index),
+      ),
+    )
+    .at(-1)?.chord
+}
+
 export function nextPlace(sheet: ChordSheet, place: BoxPlace, step: -1 | 1): BoxPlace | null {
   const count = (at: number) => {
     const section = sheet.sections[at]

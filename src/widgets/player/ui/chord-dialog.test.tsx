@@ -31,6 +31,7 @@ it('takes the chord played on a MIDI keyboard once every key is up', async () =>
         beats={4}
         wrong={null}
         musicKey={C_MAJOR}
+        before={undefined}
         onChord={onChord}
         onBeats={nothing}
         onPlayFrom={nothing}

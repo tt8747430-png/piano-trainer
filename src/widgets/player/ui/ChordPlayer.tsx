@@ -26,10 +26,10 @@ import {
 import { beatsPerBar, parseNumerals } from '@piano/music'
 import { PLAYER_KEYS } from '../model/player-keys'
 import { arrangerAt } from '../model/arranger-at'
-import { chordAt } from '../model/chart-places'
+import { chordAt, chordBefore } from '../model/chart-places'
 import type { ChordPlayerRoutes } from '../model/chord-player-routes'
 import type { BoxPlace } from '../model/engine'
-import { keyChords } from '../model/key-chords'
+import { borrowedTriads, chordsAfter, keyChords } from '../model/key-chords'
 import { KEYS_PX } from '../model/keys-px'
 import { useArrangerPlay } from '../model/use-arranger-play'
 import type { ChordTrackInHand } from '../model/use-chord-track'
@@ -155,7 +155,13 @@ export function ChordPlayer({
     { label: t('chordPlayer.shortcuts.remove'), shown: ['Backspace'] },
   ])
 
-  const tiles = keyChords(shown.key)
+  const before = chordBefore(shown, picked)
+  const offered = {
+    inKey: keyChords(shown.key),
+    borrowed: borrowedTriads(shown.key),
+    next: chordsAfter(shown.key, before),
+    before,
+  }
   const chooseStyle = (chosen: Style) => {
     hand.setBand({ style: chosen.id })
     if (chosen.meter !== hand.sheet.meter) {
@@ -267,7 +273,11 @@ export function ChordPlayer({
       >
         {place === 'header' ? arranger : null}
       </ChordPlayerBar>
-      <ChartDrag hand={hand} inSection={edits.inSection} tiles={tiles}>
+      <ChartDrag
+        hand={hand}
+        inSection={edits.inSection}
+        tiles={[...offered.inKey, ...offered.borrowed, ...offered.next]}
+      >
         <div
           data-toast-over={laptop ? (panel === 'none' ? 'rail' : 'panel') : undefined}
           className="flex min-h-0 flex-1 flex-col lg:flex-row"
@@ -278,7 +288,7 @@ export function ChordPlayer({
               hand={hand}
               panel={panel}
               onPanel={onPanel}
-              keyChords={{ chords: tiles, onAdd: edits.addKeyChord }}
+              keyChords={{ offered, onAdd: edits.addKeyChord }}
               styles={{ book, value: style.id, onChoose: chooseStyle }}
               arranger={place === 'panel' ? arranger : null}
               chart={{ show, onShow }}
@@ -374,6 +384,7 @@ export function ChordPlayer({
           beats={openedChord.beats}
           wrong={wrongBar}
           musicKey={shown.key}
+          before={chordBefore(shown, opened.place)}
           typed={opened.typed}
           onChord={(chord, played) => {
             edits.inSection(opened.place.section, (each) =>

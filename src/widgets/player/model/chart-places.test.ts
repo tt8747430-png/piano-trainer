@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { lineSheet, type ChordSheet } from '@piano/music/arrangement'
-import { note } from '@piano/music'
-import { nextPlace } from './chart-places'
+import { note, type Letter } from '@piano/music'
+import { chordBefore, nextPlace } from './chart-places'
 
 const C = { root: note('C'), quality: 'maj' } as const
 const section = (chords: number) =>
@@ -23,4 +23,17 @@ it.each([
   ['nowhere after the last chord', { section: 2, index: 2 }, 1, null],
 ] as const)('a chord moves %s', (_, from, step, to) => {
   expect(nextPlace(sheet, from, step)).toEqual(to)
+})
+
+it('the chord before is the one a new or chosen chord follows, across sections', () => {
+  const named = (root: Letter) => ({ root: note(root), quality: 'maj' }) as const
+  const line = (...roots: Letter[]) =>
+    lineSheet(roots.map(named), { tonic: note('C'), minor: false }, '4/4')
+  const song: ChordSheet = {
+    ...line('C'),
+    sections: [line('C', 'F'), line('G')].flatMap((each) => each.sections),
+  }
+  expect(chordBefore(song, null)?.root).toEqual(note('G'))
+  expect(chordBefore(song, { section: 1, index: 0 })?.root).toEqual(note('F'))
+  expect(chordBefore(song, { section: 0, index: 0 })).toBeUndefined()
 })

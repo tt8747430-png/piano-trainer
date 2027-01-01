@@ -10,7 +10,7 @@ import { useSearchPalette } from '@/shared/lib'
 import type { ChordTrackInHand } from '../model/use-chord-track'
 import type { ChordPanel, ChordShow } from '../model/view'
 import { ChartBody, FollowRow, StyleRows } from './ChordPlayerPanels'
-import { KeyChords } from './KeyChords'
+import { KeyChords, type OfferedChords } from './KeyChords'
 
 const RAIL: readonly {
   readonly panel: Exclude<ChordPanel, 'none'>
@@ -34,7 +34,7 @@ export function ChordPlayerRail({
   hand: ChordTrackInHand
   panel: ChordPanel
   onPanel(panel: ChordPanel): void
-  keyChords: { readonly chords: readonly Chord[]; onAdd(chord: Chord): void }
+  keyChords: { readonly offered: OfferedChords; onAdd(chord: Chord): void }
   styles: { readonly book: StyleBook; readonly value: string; onChoose(style: Style): void }
   arranger: ReactNode
   chart: { readonly show: ChordShow; onShow(show: ChordShow): void }
@@ -62,7 +62,7 @@ export function ChordPlayerRail({
         panel === 'none' ? null : (
           <RailPanel title={title(panel)}>
             {panel === 'chords' ? (
-              <KeyChords {...keyChords} />
+              <KeyChords musicKey={hand.shown.key} {...keyChords} />
             ) : panel === 'styles' ? (
               <StyleRows {...styles} />
             ) : panel === 'arranger' ? (
