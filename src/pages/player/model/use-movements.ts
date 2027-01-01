@@ -25,12 +25,14 @@ export function useMovements(
     playsOn,
     timesThrough,
     recording,
+    nextSong,
   }: {
     tempo: number | undefined
     practice: PracticePlayer['practice']
     playsOn: PlaysOn
     timesThrough: number
     recording: boolean
+    nextSong: (() => void) | undefined
   },
 ) {
   const several = !isDegreePiece(piece) && flowCasts(piece).length > 1 ? piece : null
@@ -49,12 +51,16 @@ export function useMovements(
     return () => clearTimeout(pause)
   }, [playsOn.on])
   const playedThrough = useEffectEvent(() => {
-    if (recording || !several) return
-    const casts = flowCasts(several)
+    if (recording) return
+    const casts = several ? flowCasts(several) : []
     const next = casts[casts.findIndex(({ id }) => id === shown) + 1]
-    if (!next) return
-    playsOn.set(true)
-    setSearch(movementSearch(several, tempo, next.id))
+    if (several && next) {
+      playsOn.set(true)
+      setSearch(movementSearch(several, tempo, next.id))
+    } else if (nextSong) {
+      playsOn.set(true)
+      nextSong()
+    }
   })
   useEffect(() => {
     if (timesThrough > 0) playedThrough()

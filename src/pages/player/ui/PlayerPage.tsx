@@ -150,15 +150,17 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
   if (record.on !== recording) setRecording(record.on)
   const shownPlayer = useRecordedPlayer(player, run, record.on, performance, live.performance)
   const pickup = opensOnPickup(performance.bars, performance.meter)
+  const through = search.through === true
+  const nextSong = useNextSong(piece.id, through)
   const movements = useMovements(piece, setSearch, {
     tempo: search.tempo,
     practice: player.practice,
     playsOn,
     timesThrough: timesThrough.times,
     recording: record.on,
+    nextSong: through ? nextSong?.open : undefined,
   })
   const { several } = movements
-  const nextSong = useNextSong(piece.id)
   const onLastMovement = !several || flowCasts(several).at(-1)?.id === movements.shown
   const version = useOpenedVersion(piece, search, setSearch, choice)
   const movedTo = useShallowStable({ transpose: search.transpose, tonic: search.tonic })
@@ -241,6 +243,7 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
         history={history}
         view={search}
         myPart={myPart}
+        through={{ on: through, set: (on) => setSearch({ through: on ? true : undefined }) }}
         memory={{ hidden: search.memory, onHidden: (memory) => setSearch({ memory }) }}
         player={shownPlayer}
         record={record}

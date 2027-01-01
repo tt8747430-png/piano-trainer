@@ -1,8 +1,9 @@
-import { AudioWaveform, EyeOff, Hand, Hourglass } from 'lucide-react'
+import { AudioWaveform, EyeOff, Hand, Hourglass, ListEnd } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { PlayerBarChoice, PracticePlayer, PracticeView } from '@/widgets/player'
 import { SWING_FEELS } from '@/shared/lib/schedule'
 import { HANDS } from '@piano/music'
+import type { PlaysOn } from './use-movements'
 import { FROM_MEMORY, type FromMemory } from './from-memory'
 
 export interface MemoryChoice {
@@ -18,11 +19,13 @@ export function usePaceChoices(
     twoHands,
     swings,
     memory,
+    atTheEnd,
   }: {
     myPart: PlayerBarChoice | null
     twoHands: boolean
     swings: boolean
     memory: MemoryChoice | null
+    atTheEnd: PlaysOn | null
   },
 ): readonly PlayerBarChoice[] {
   const { t } = useTranslation(['player', 'common'])
@@ -73,11 +76,23 @@ export function usePaceChoices(
       pick: () => memory.onHidden(value),
     })),
   }
+  const ending: PlayerBarChoice | null = atTheEnd && {
+    key: 'at-the-end',
+    icon: ListEnd,
+    label: t('atTheEnd.label'),
+    options: [false, true].map((on) => ({
+      value: on ? 'next' : 'stop',
+      label: t(on ? 'nextSong.label' : 'atTheEnd.stop'),
+      chosen: atTheEnd.on === on,
+      pick: () => atTheEnd.set(on),
+    })),
+  }
   return [
     mode,
     ...(myPart ? [myPart] : []),
     ...(twoHands ? [hands] : []),
     ...(fromMemory ? [fromMemory] : []),
     ...(swings ? [swing] : []),
+    ...(ending ? [ending] : []),
   ]
 }

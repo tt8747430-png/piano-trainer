@@ -32,6 +32,7 @@ export interface PlayerSearch extends PracticeView, SetupParams {
   readonly ver?: string
   readonly bar?: number
   readonly memory?: FromMemory
+  readonly through?: boolean
   readonly staves?: string
   readonly panel?: Exclude<PlayerPanel, 'versions'>
   readonly layout?: LayoutRef

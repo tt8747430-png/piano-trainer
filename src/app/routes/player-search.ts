@@ -137,6 +137,7 @@ export function readPlayerSearch(raw: Raw): PlayerSearch {
     ver: isVersionRef(raw.ver) ? raw.ver : undefined,
     bar: bar(raw),
     memory: isFromMemory(raw.memory) ? raw.memory : undefined,
+    through: raw.through === true ? true : undefined,
     staves: isStavesParam(raw.staves) ? raw.staves : undefined,
     panel:
       raw.panel === 'view' || raw.panel === 'audio' || raw.panel === 'none' ? raw.panel : undefined,

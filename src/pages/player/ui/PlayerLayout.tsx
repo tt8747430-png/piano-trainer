@@ -53,6 +53,7 @@ import type { PrintedSong } from '../model/printed-song'
 import { hiddenBars } from '../model/from-memory'
 import { usePaceChoices, type MemoryChoice } from '../model/use-pace-choices'
 import { usePlayerPedals } from '../model/use-player-pedals'
+import type { PlaysOn } from '../model/use-movements'
 import type { NextSong } from '../model/use-next-song'
 import { usePlayedRun } from '../model/use-played-run'
 import { useSongPlaces } from '../model/use-song-places'
@@ -78,6 +79,7 @@ export function PlayerLayout({
   history,
   view,
   myPart,
+  through,
   memory,
   player,
   record,
@@ -97,6 +99,7 @@ export function PlayerLayout({
   history: SongHistory | null
   view: PracticeView
   myPart: PlayerBarChoice | null
+  through: PlaysOn
   memory: MemoryChoice
   player: PracticePlayer
   record: PlayerBarRecord
@@ -147,6 +150,7 @@ export function PlayerLayout({
     twoHands,
     swings: !beatIsDotted(performance.meter),
     memory: shown === 'sheet' ? memory : null,
+    atTheEnd: nextSong && view.mode === 'listen' ? through : null,
   })
   const { hidden } = memory
   const at = player.performance.beatGroups[practice.state.beatGroup]?.bar ?? 0

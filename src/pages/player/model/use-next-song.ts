@@ -10,7 +10,7 @@ export interface NextSong {
   readonly open: () => void
 }
 
-export function useNextSong(song: PieceId): NextSong | null {
+export function useNextSong(song: PieceId, through: boolean): NextSong | null {
   const navigate = useNavigate()
   const layout = useLibraryLayout()
   const repertoire = useRepertoire()
@@ -23,6 +23,11 @@ export function useNextSong(song: PieceId): NextSong | null {
     title: entryTitles(entry, locale).primary,
     playlist: playlistName(next.playlist),
     open: () =>
-      void navigate({ to: '/play/$pieceId', params: { pieceId: entry.id }, replace: true }),
+      void navigate({
+        to: '/play/$pieceId',
+        params: { pieceId: entry.id },
+        search: through ? { through } : {},
+        replace: true,
+      }),
   }
 }

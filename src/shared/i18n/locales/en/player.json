@@ -148,6 +148,10 @@
     }
   },
   "tools": "Tools",
+  "atTheEnd": {
+    "label": "At the end",
+    "stop": "Stop"
+  },
   "nextSong": {
     "label": "Next song",
     "named": "Next song: {{title}}",
