@@ -142,3 +142,47 @@ it('holds what was written last until the draft is opened again', async () => {
   await act(() => result.current.reopen())
   await expect.poll(() => result.current.value).toEqual(catalogProgressionItems()[0])
 })
+
+it.each(['publish', 'discard'] as const)(
+  'waits for a change that is being sent before it goes on to %s',
+  async (act) => {
+    const progression = catalogProgressionItems()[0]
+    if (!progression) throw new Error('no progressions')
+    let arrived = () => {}
+    const arriving = new Promise<void>((resolve) => (arrived = resolve))
+    const order: string[] = []
+    const editing: ContentEditingPort = {
+      ...EMPTY_CONTENT_EDITING,
+      saveDraft: async () => {
+        order.push('sending')
+        await arriving
+        order.push('saved')
+        return { ok: true, value: undefined }
+      },
+      publish: async (kind, id) => {
+        order.push('publish')
+        return EMPTY_CONTENT_EDITING.publish(kind, id)
+      },
+      discardDraft: async (kind, id) => {
+        order.push('discard')
+        return EMPTY_CONTENT_EDITING.discardDraft(kind, id)
+      },
+    }
+    const draft = await renderHook(() => useProgressionDraft(progression), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <ContentEditingProvider editing={editing}>{children}</ContentEditingProvider>
+      ),
+    })
+    await expect.poll(() => draft.result.current.load.state).toBe('ready')
+    await draft.act(() => draft.result.current.save({ ...progression, major: 'I V I' }))
+    await expect.poll(() => order, { timeout: 3000 }).toEqual(['sending'])
+    await draft.act(async () => {
+      const done = draft.result.current[act]()
+      await new Promise((resolve) => window.setTimeout(resolve, 50))
+      arrived()
+      await done
+    })
+    expect(order).toEqual(['sending', 'saved', act])
+    expect(draft.result.current.drafted).toBe(false)
+  },
+)

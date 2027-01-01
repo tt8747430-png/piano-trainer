@@ -48,6 +48,7 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
   const pending = useRef<{ value: T; timer?: number } | null>(null)
   const last = useRef<{ value: T } | null>(null)
   const sending = useRef(0)
+  const allSent = useRef<Promise<unknown>>(Promise.resolve())
   const publishedBody = useRef<{ body: unknown } | null>(null)
 
   useEffect(() => {
@@ -87,7 +88,7 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
     }
   }, [editing, kind, id, read, write, fallback, publishable, attempt])
 
-  const store = useCallback(
+  const storeNow = useCallback(
     async (value: T, toPublish: boolean) => {
       setSaved('saving')
       sending.current += 1
@@ -110,6 +111,15 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
       return result
     },
     [editing, kind, id, write],
+  )
+
+  const store = useCallback(
+    (value: T, toPublish: boolean) => {
+      const stored = storeNow(value, toPublish)
+      allSent.current = Promise.all([allSent.current, stored])
+      return stored
+    },
+    [storeNow],
   )
 
   const send = useCallback(
@@ -153,6 +163,7 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
   })
 
   const publish = useCallback(async (): Promise<NetResult<string> | Unreadable> => {
+    await allSent.current
     const flushed = await send(true)
     if (flushed && !flushed.ok) return flushed
     const value = last.current?.value ?? (load.state === 'ready' ? load.value : undefined)
@@ -171,6 +182,7 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
 
   const discard = useCallback(async (): Promise<NetResult<void>> => {
     if (pending.current) window.clearTimeout(pending.current.timer)
+    await allSent.current
     pending.current = null
     const result = await editing.discardDraft(kind, id)
     if (result.ok) setDrafted(false)
@@ -182,7 +194,10 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
     [editing, kind, id],
   )
   const restore = useCallback(
-    (version: string): Promise<NetResult<void>> => editing.restore(kind, id, version),
+    async (version: string): Promise<NetResult<void>> => {
+      await allSent.current
+      return editing.restore(kind, id, version)
+    },
     [editing, kind, id],
   )
 
