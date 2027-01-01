@@ -10,6 +10,7 @@ export {
   NOTATIONS_PANEL,
   notationsStartOpen,
   notesStepAside,
+  EDITOR_KEYS_PANEL,
   NOTES_PANEL,
   PROPERTIES_PLACES,
   withHidden,

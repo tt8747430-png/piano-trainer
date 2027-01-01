@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next'
 import type { Midi } from '@piano/music'
 import { Button } from '../../Button'
 import { DecorativeText } from '../../DecorativeText'
+import { handOnFocus } from '../../hand-on-focus'
 import { cn } from '../../lib/cn'
 import { MIDI_HOOK, OWN_TIP_HOOK } from '../../lib/dom-hooks'
 import { elementIn } from '../../lib/elements'
@@ -157,6 +158,12 @@ export function Piano3D({
     elementIn(list.current, MIDI_HOOK.is(steps.tabStop), HTMLButtonElement)?.focus()
   }
 
+  const showFlat = () => {
+    const place = box.current?.parentElement
+    onFlat()
+    handOnFocus(() => elementIn(place, MIDI_HOOK.is(steps.tabStop), HTMLButtonElement))
+  }
+
   const pointTo = (event: PointerEvent<HTMLElement>) => {
     const { left, top, width, height } = event.currentTarget.getBoundingClientRect()
     const at = [(event.clientX - left) / width, (event.clientY - top) / height] as const
@@ -254,7 +261,7 @@ export function Piano3D({
             <Button tone="outline" onClick={retry}>
               {t('music:piano3d.retry')}
             </Button>
-            <Button onClick={onFlat}>{t('music:piano3d.showFlat')}</Button>
+            <Button onClick={showFlat}>{t('music:piano3d.showFlat')}</Button>
           </div>
         </div>
       ) : null}

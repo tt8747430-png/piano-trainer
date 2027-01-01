@@ -35,6 +35,7 @@ export const withHidden = (
   ...(next ? panels.filter((panel) => !hidden.includes(panel)) : []),
 ]
 
+export const EDITOR_KEYS_PANEL = { panel: 'editor-keys', start: 150, least: 96, most: 260 } as const
 export const NOTES_PANEL = { panel: 'notes', start: 288, least: 240, most: 440 } as const
 export const NOTATIONS_PANEL = { panel: 'notations', start: 320, least: 264, most: 480 } as const
 

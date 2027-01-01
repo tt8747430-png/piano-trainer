@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { midi, type Hand } from '@piano/music'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
@@ -5,10 +6,11 @@ import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
 import { MIDI_HOOK } from '../../lib/dom-hooks'
-import { elementIn } from '../../lib/elements'
+import { elementIn, elementsIn } from '../../lib/elements'
 import type { KeyMarks } from '../piano-keyboard/key-look'
 import { roomAbove } from './camera'
 import { standsApart, standsOf } from './choreography'
+import { PianoKeyboard } from '../piano-keyboard/PianoKeyboard'
 import { Piano3D } from './Piano3D'
 
 await allLocalesReady()
@@ -48,6 +50,23 @@ const roomOver = (marks: KeyMarks) =>
     'seat',
   )
 
+function Switching() {
+  const [flat, setFlat] = useState(false)
+  return (
+    <PianoKeyboard
+      view={
+        flat
+          ? { kind: '2d', shows: undefined, leastKeyPx: 26 }
+          : { kind: '3d', angle: 'seat', music: undefined, onFlat: () => setFlat(true) }
+      }
+      fits={FITS}
+      namedKeys="c"
+      hands={false}
+      onKeyPress={vi.fn()}
+    />
+  )
+}
+
 describe('the height of the 3D piano under two hands on a still chord', () => {
   it('leaves room for the keys’ names and no more', async () => {
     await render(piano(WIDE))
@@ -75,4 +94,16 @@ it('says that it did not load, and takes the focus to its keys when it is tried 
   expect(document.activeElement).toBe(
     elementIn(document, `${MIDI_HOOK.is(FITS.from)}`, HTMLButtonElement),
   )
+})
+
+it('takes the focus to the flat piano’s keys when it is shown instead', async () => {
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+  vi.spyOn(console, 'error').mockReturnValue(undefined)
+  await render(<Switching />)
+  const flat = page.getByRole('button', { name: 'Show the 2D piano' })
+  await expect.element(flat).toBeVisible()
+  elementsIn(document, 'button:not([data-midi])', HTMLButtonElement).at(-1)?.focus()
+  await expect.element(flat).toHaveFocus()
+  await userEvent.keyboard('{Enter}')
+  await expect.poll(() => MIDI_HOOK.read(document.activeElement)).toBe(String(FITS.from))
 })

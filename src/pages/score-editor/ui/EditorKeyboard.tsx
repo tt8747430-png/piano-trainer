@@ -10,6 +10,7 @@ import {
   useEditorKeys,
 } from '@/features/edit-score'
 import { selectKeyboard, useSettings } from '@/entities/settings'
+import { EDITOR_KEYS_PANEL } from '@/entities/views'
 import { cn } from '@piano/ui/lib'
 import { hasFinePointer } from '@/shared/lib'
 import { keyboardRange, midi, type KeyRange, type Midi } from '@piano/music'
@@ -77,12 +78,9 @@ export function EditorKeyboard({
     >
       {edge === 'inside' ? (
         <PanelEdge
-          panel="editor-keys"
+          {...EDITOR_KEYS_PANEL}
           side="top"
           label={t('resize.keys')}
-          start={150}
-          least={96}
-          most={260}
           onSize={setHeight}
           onFold={(folded) => panel.show(!folded)}
         />

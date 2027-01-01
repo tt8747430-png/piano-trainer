@@ -22,6 +22,7 @@ import {
   usePanelRoom,
 } from '@piano/ui'
 import {
+  EDITOR_KEYS_PANEL,
   NOTATIONS_PANEL,
   notationsStartOpen,
   NOTES_PANEL,
@@ -230,6 +231,7 @@ function PlayerShape({ sheet }: { sheet: boolean }) {
   const { folded } = useFoldKeys()
   const { keys } = useSettings(selectScoreView)
   const keysPx = useLoadingKeysPx()
+  const editorKeysPx = usePanelRoom(EDITOR_KEYS_PANEL)
   useStatusBar(useMediaQuery(LAPTOP) ? null : 'bar')
   const { t } = useTranslation('common')
   const place = useRouterState({
@@ -270,7 +272,12 @@ function PlayerShape({ sheet }: { sheet: boolean }) {
               <SheetShape tall />
             </div>
             {(editing ? folded : !keys) ? null : editing ? (
-              <Skeleton shape="square" className="h-33 shrink-0 lg:h-37.5" />
+              <div
+                className="h-33 shrink-0 lg:h-(--keys)"
+                style={{ '--keys': `${editorKeysPx}px` }}
+              >
+                <Skeleton shape="square" className="h-full" />
+              </div>
             ) : (
               <div className="shrink-0" style={{ height: keysPx }}>
                 <Skeleton shape="square" className="h-full" />
