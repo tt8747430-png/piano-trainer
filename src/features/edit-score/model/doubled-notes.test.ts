@@ -60,7 +60,7 @@ it('keeps the words, the finger and the articulations of both notes it joins', (
       durationTicks: 10080,
       finger: 3,
       courtesy: true,
-      lyrics: [{ text: 'la', hyphen: false, held: false }],
+      lyrics: [{ text: 'la', hyphen: false, held: 0 }],
       marks: { articulations: ['staccato', 'accent'], dynamic: 'p' },
     },
   ])
@@ -69,7 +69,7 @@ it('keeps the words, the finger and the articulations of both notes it joins', (
       ...long,
       finger: 3,
       courtesy: true,
-      lyrics: [{ text: 'la', hyphen: false, held: false }],
+      lyrics: [{ text: 'la', hyphen: false, held: 0 }],
       marks: { articulations: ['accent', 'staccato'], dynamic: 'p' },
     },
   ])

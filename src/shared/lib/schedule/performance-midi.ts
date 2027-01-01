@@ -1,4 +1,5 @@
 import {
+  playedBy,
   fullPlayback,
   widenedLevel,
   type Performance,
@@ -73,22 +74,28 @@ function partsOf(performance: Performance, names: PartNames): Part[] {
     performance.staves?.length ?? 0,
   )
   return [
-    ...Array.from({ length: staves }, (_, place) => ({
-      name: names.staff(place),
-      channel: staffChannel(place),
-      notes: playing((n) => n.hand === 'staff' && (n.staff ?? 0) === place),
-      pedal: false,
-    })),
+    ...Array.from({ length: staves }, (_, place) => place).flatMap((place) =>
+      performance.staves?.[place]?.extra
+        ? []
+        : [
+            {
+              name: names.staff(place),
+              channel: staffChannel(place),
+              notes: playing((n) => playedBy(n) === 'staff' && (n.staff ?? 0) === place),
+              pedal: false,
+            },
+          ],
+    ),
     {
       name: names.rh,
       channel: RIGHT_CHANNEL,
-      notes: playing((n) => n.hand === 'rh'),
+      notes: playing((n) => playedBy(n) === 'rh'),
       pedal: true,
     },
     {
       name: names.lh,
       channel: LEFT_CHANNEL,
-      notes: playing((n) => n.hand === 'lh'),
+      notes: playing((n) => playedBy(n) === 'lh'),
       pedal: true,
     },
   ]

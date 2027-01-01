@@ -17,7 +17,7 @@ export interface SongActions {
 }
 
 export function useSongMenu(
-  { title, performance, staves, piano }: PrintedSong,
+  { title, performance, staves }: PrintedSong,
   tempo: number,
   {
     files,
@@ -38,7 +38,6 @@ export function useSongMenu(
     usePlayerFiles({
       music: { performance, title, tempo },
       staves: useStaffNames(staves),
-      piano,
       song: files,
     }),
   )

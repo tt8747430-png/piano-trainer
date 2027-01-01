@@ -18,6 +18,7 @@ import {
   ofPedal,
   type OtherVoice,
   type PitchedInstrument,
+  type Hand,
   type Hands,
 } from '@piano/music'
 import { barGrid, checkedTempo, countInBeats, secondsFor, type BarsInMeter } from './grid'
@@ -56,11 +57,22 @@ export interface NoteSound {
   readonly velocity: number
   readonly held?: number
   readonly part?: NoteHand
+  readonly plays?: Hand
   readonly staff?: number
   readonly voice?: OtherVoice
   readonly instrument?: PitchedInstrument
   readonly cents?: number
 }
+
+const playerOf = (n: PerformanceNote) => ({
+  part: n.hand,
+  ...(n.plays ? { plays: n.plays } : {}),
+  ...(n.staff === undefined ? {} : { staff: n.staff }),
+  ...(n.instrument ? { instrument: n.instrument } : {}),
+  ...(n.voice ? { voice: n.voice } : {}),
+  ...(n.marks?.quarter ? { cents: n.marks.quarter * QUARTER_TONE_CENTS } : {}),
+  ...(n.marks?.microtone ? { cents: MICROTONE_CENTS[n.marks.microtone] } : {}),
+})
 
 export const DRUM_KITS = ['sticks', 'brushes'] as const
 export type DrumKit = (typeof DRUM_KITS)[number]
@@ -313,12 +325,7 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
         emphasis(n.startTick) *
         (shaped[i] ?? 1) *
         (balanced[i] ?? 1),
-      part: n.hand,
-      ...(n.staff === undefined ? {} : { staff: n.staff }),
-      ...(n.instrument ? { instrument: n.instrument } : {}),
-      ...(n.voice ? { voice: n.voice } : {}),
-      ...(n.marks?.quarter ? { cents: n.marks.quarter * QUARTER_TONE_CENTS } : {}),
-      ...(n.marks?.microtone ? { cents: MICROTONE_CENTS[n.marks.microtone] } : {}),
+      ...playerOf(n),
     }
     const marks = n.startTick >= fromTick ? n.marks : undefined
     const to = glissTo[i]
@@ -441,12 +448,7 @@ export function beatGroupSounds(
         at: 0,
         duration: Math.max(SHORTEST_ALONE, secondsFor(n.durationTicks, tempo)),
         velocity: n.velocity,
-        part: n.hand,
-        ...(n.staff === undefined ? {} : { staff: n.staff }),
-        ...(n.instrument ? { instrument: n.instrument } : {}),
-        ...(n.voice ? { voice: n.voice } : {}),
-        ...(n.marks?.quarter ? { cents: n.marks.quarter * QUARTER_TONE_CENTS } : {}),
-        ...(n.marks?.microtone ? { cents: MICROTONE_CENTS[n.marks.microtone] } : {}),
+        ...playerOf(n),
       },
     ]
   })

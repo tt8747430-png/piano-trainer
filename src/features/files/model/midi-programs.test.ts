@@ -41,4 +41,16 @@ describe('programs in MIDI', () => {
   it('leaves the piano’s tracks on the default program', () => {
     expect(programs(midiOf(song('Flute')))).toEqual([])
   })
+
+  it('writes an extra piano staff into the track of its hand', () => {
+    const extra = { hand: 'rh', side: 'above', bars: [{ first: 0, last: 1 }] } as const
+    const bytes = midiOf({
+      ...song('Flute'),
+      hands: { rh: 'C5/4 | C5/4', lh: 'C3/4 | C3/4' },
+      staves: [{ extra, notes: 'E6/4 | F6/4 |' }],
+    })
+    const words = new TextDecoder('latin1').decode(bytes)
+    expect(words).not.toContain('Staff')
+    expect(words.match(/MTrk/g)).toHaveLength(3)
+  })
 })

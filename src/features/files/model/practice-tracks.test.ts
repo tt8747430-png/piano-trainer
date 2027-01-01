@@ -33,6 +33,14 @@ describe('practiceParts', () => {
     ])
   })
 
+  it('counts an extra piano staff as the piano', () => {
+    const extra = { ...staff(1), plays: 'rh' as const }
+    expect(practiceParts([staff(0), extra, { hand: 'lh' }], [{ name: 'Flute' }, {}])).toEqual([
+      { kind: 'staff', place: 0 },
+      { kind: 'piano' },
+    ])
+  })
+
   it('keeps a named voice that divides for a moment on one track', () => {
     expect(practiceParts([staff(0), staff(0, 2)], [{ name: 'Soprano' }])).toEqual([
       { kind: 'staff', place: 0 },
@@ -48,6 +56,12 @@ describe('practiceGain', () => {
     duration: 1,
     velocity: 0.5,
     ...over,
+  })
+
+  it('plays an extra piano staff with the piano', () => {
+    const extra = sound({ part: 'staff', plays: 'rh', staff: 1 })
+    expect(practiceGain({ kind: 'piano' })(extra)).toBe(1)
+    expect(practiceGain({ kind: 'staff', place: 1 })(extra)).toBeLessThan(1)
   })
 
   it('keeps the learner’s voice at full strength and the rest soft', () => {

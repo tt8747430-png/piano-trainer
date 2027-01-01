@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next'
 import { useStaffTitle } from '@/entities/piece'
 import {
   exportMidi,
-  instrumentCount,
   useAudioExport,
   usePracticeTracksExport,
   type ExportFiles,
@@ -13,11 +12,10 @@ import {
 interface PlayerMusic {
   readonly music: Omit<PlayedMusic, 'names' | 'lead'>
   readonly staves: readonly (string | undefined)[]
-  readonly piano: boolean
   readonly song: ReturnType<typeof useSongExport>
 }
 
-export function usePlayerFiles({ music, staves, piano, song }: PlayerMusic): ExportFiles {
+export function usePlayerFiles({ music, staves, song }: PlayerMusic): ExportFiles {
   const { t } = useTranslation(['common', 'songs'])
   const staffTitle = useStaffTitle()
   const audioOf = useAudioExport()
@@ -36,6 +34,5 @@ export function usePlayerFiles({ music, staves, piano, song }: PlayerMusic): Exp
       ),
     audio: audioOf(music),
     practice: practiceOf(music, staves),
-    parts: instrumentCount(staves, piano) > 1,
   }
 }

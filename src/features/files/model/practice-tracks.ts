@@ -11,7 +11,7 @@ import type { Sound } from '@/shared/lib/schedule'
 import { wavFile } from '@/shared/lib/wav'
 import { writeZip } from '@/shared/lib/zip'
 import { NOTE_VOICES, type NoteVoice } from '@piano/music'
-import type { PerformanceNote } from '@piano/music/arrangement'
+import { playedBy, type PerformanceNote } from '@piano/music/arrangement'
 import { singleStaff, type StaffId } from '@piano/music/notation'
 import { bounced, heardInOrder, type AudioExport, type HeardMusic } from './export-audio'
 
@@ -28,7 +28,7 @@ export type PracticePart =
       readonly sings?: ChoirVoice
     }
 
-type HeardNote = Pick<PerformanceNote, 'hand' | 'staff' | 'voice'>
+type HeardNote = Pick<PerformanceNote, 'hand' | 'plays' | 'staff' | 'voice'>
 
 export function practiceParts(
   notes: readonly HeardNote[],
@@ -36,7 +36,7 @@ export function practiceParts(
 ): readonly PracticePart[] {
   const voices = new Map<StaffId, Set<NoteVoice>>()
   for (const n of notes) {
-    const staff = noteStaff(n)
+    const staff = noteStaff({ ...n, hand: playedBy(n) })
     voices.set(staff, (voices.get(staff) ?? new Set()).add(n.voice ?? 1))
   }
   const sung = staves.flatMap(({ name }, place): PracticePart[] => {
@@ -55,8 +55,9 @@ export function practiceParts(
 
 export function practiceGain(part: PracticePart): SoundGain {
   const isOwn = (sound: Extract<Sound, { readonly kind: 'note' }>) => {
-    if (part.kind === 'piano') return sound.part !== 'staff'
-    if (sound.part !== 'staff' || (sound.staff ?? 0) !== part.place) return false
+    const sung = sound.part === 'staff' && sound.plays === undefined
+    if (part.kind === 'piano') return !sung
+    if (!sung || (sound.staff ?? 0) !== part.place) return false
     return part.kind === 'staff' || (sound.voice ?? 1) === part.voice
   }
   return (sound) => (sound.kind === 'note' && isOwn(sound) ? 1 : OTHERS)

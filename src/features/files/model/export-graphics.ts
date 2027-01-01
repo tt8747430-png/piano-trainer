@@ -235,10 +235,6 @@ async function sheetsOf(pages: readonly string[], booklet: boolean): Promise<Pdf
   return sheets
 }
 
-export const instrumentCount = (names: readonly (string | undefined)[], piano: boolean): number =>
-  names.filter((name, at) => at === 0 || name === undefined || name !== names[at - 1]).length +
-  (piano ? 1 : 0)
-
 function labelsOf(
   score: Score,
   names: GraphicsNames,

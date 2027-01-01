@@ -2,7 +2,7 @@ import { useLocale } from '@piano/ui/lib'
 import { printedPart, useCreditLinePartsOf } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import {
-  isLeadSheet,
+  playersOf,
   asChartPiece,
   entryTitles,
   isDegreePiece,
@@ -26,7 +26,7 @@ import { movementFileTitle } from '../model/movement-titles'
 import { songMovements } from '../model/song-movements'
 import { useAudioExport, usePracticeTracksExport } from './use-audio-export'
 import { useGraphicsExport } from './use-graphics-export'
-import { instrumentCount, type GraphicsFormat } from '../model/export-graphics'
+import type { GraphicsFormat } from '../model/export-graphics'
 import { exportMusicXml, type MusicXmlFormat } from '../model/export-music-xml'
 
 type Credit = NonNullable<Piece['credits']>[number]
@@ -98,7 +98,7 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
           },
           format,
         ),
-      parts: instrumentCount(staffNames, !isLeadSheet(chart)) > 1,
+      parts: playersOf(chart).length > 1,
       layouts: [
         ...viewRefs(chart).flatMap((ref) =>
           ref === 'closed' || ref === 'open'
