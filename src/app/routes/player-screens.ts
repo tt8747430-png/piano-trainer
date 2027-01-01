@@ -17,6 +17,7 @@ export {
   JamPlayerPage,
   PlayerPage,
   ProgressionPlayerPage,
+  MelodiesByEarPage,
   SightReadingPage,
   WalkPlayerPage,
 } from '@/pages/player'

@@ -2,6 +2,7 @@ import type { VerdictMark } from '@piano/ui/music'
 import { useMemo, useRef, type ReactNode } from 'react'
 import type { BarRange } from '@/features/playback'
 import { useLatestCallback, type SheetLayout } from '@piano/ui/lib'
+import type { Tick } from '@piano/music'
 import { noteIds, type ScoreAnnotation, type StaffId } from '@piano/music/notation'
 import { ScoreLookShown, type Picked } from '@piano/ui/score'
 import { groupOfTick } from '../model/group-of-tick'
@@ -54,6 +55,7 @@ export function PlayableScore({
   onLoopChange = NO_CHANGE,
   washed,
   covered,
+  coveredFrom,
   weak,
   muted,
   verdicts,
@@ -70,6 +72,7 @@ export function PlayableScore({
   onLoopChange?: (loop: BarRange | null) => void
   washed?: readonly number[] | undefined
   covered?: ReadonlySet<number> | undefined
+  coveredFrom?: Tick | undefined
   weak?: readonly BarRange[] | undefined
   muted?: StaffId | undefined
   verdicts?: ReadonlyMap<string, VerdictMark> | undefined
@@ -139,6 +142,7 @@ export function PlayableScore({
       loop,
       washed,
       covered,
+      coveredFrom,
       weak,
       onJump: jump,
       onPick: pick,
@@ -163,6 +167,7 @@ export function PlayableScore({
       loop,
       washed,
       covered,
+      coveredFrom,
       weak,
       jump,
       pick,

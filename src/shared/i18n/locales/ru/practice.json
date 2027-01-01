@@ -18,7 +18,8 @@
     "circleOfFifths": "Квинтовый круг",
     "tuner": "Тюнер",
     "exercises": "Упражнения",
-    "sightReading": "Чтение с листа"
+    "sightReading": "Чтение с листа",
+    "melodiesByEar": "Мелодии на слух"
   },
   "settings": {
     "open": "{{page}}: настройки"
@@ -35,7 +36,8 @@
     "metronome": "Темп, размер и деление доли",
     "circleOfFifths": "Все тональности и их знаки",
     "tuner": "Высота звука относительно ля первой октавы",
-    "sightReading": "Каждый раз новая музыка"
+    "sightReading": "Каждый раз новая музыка",
+    "melodiesByEar": "Услышать мелодию и сыграть её"
   },
   "toolValue": {
     "metronome": "{{bpm}} уд/мин · {{meter}}",

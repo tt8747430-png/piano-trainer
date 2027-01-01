@@ -55,6 +55,7 @@ export interface PlayedSheet {
   readonly loop: BarRange | null
   readonly washed: readonly number[] | undefined
   readonly covered: ReadonlySet<number> | undefined
+  readonly coveredFrom: Tick | undefined
   readonly weak: readonly BarRange[] | undefined
   readonly onJump: (beatGroup: number) => void
   readonly onPick: (picked: Picked) => void

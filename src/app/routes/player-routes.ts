@@ -29,6 +29,9 @@ import {
   readJamSearch,
   readPlayerSearch,
   readProgressionPlayerSearch,
+  readMelodySearch,
+  MELODY_KEPT,
+  melodySearch,
   readSightReadingSearch,
   readWalkSearch,
   SIGHT_READING_KEPT,
@@ -41,6 +44,7 @@ import { playerScreens } from './screens'
 
 const restorePiece = restoreView(readPlayerSearch, PLAYER_KEPT)
 const restoreWalk = restoreView(readWalkSearch, WALK_KEPT)
+const restoreMelody = restoreView(readMelodySearch, MELODY_KEPT)
 const restoreSightReading = restoreView(readSightReadingSearch, SIGHT_READING_KEPT)
 const restoreExercise = restoreView(readExerciseSearch, EXERCISE_KEPT)
 const playerRoute = createRoute({
@@ -93,6 +97,22 @@ const sightReadingRoute = createRoute({
     })
   },
   component: lazyRouteComponent(playerScreens, 'SightReadingPage'),
+})
+const melodiesByEarRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/practice/melodies-by-ear',
+  ...melodySearch,
+  staticData: { pending: 'run', remembered: MELODY_KEPT },
+  beforeLoad: (context) => {
+    restoreMelody(context)
+    const { cause, location, search } = context
+    if (cause === 'preload' || search.piece !== undefined) return
+    throw redirect({
+      href: `${location.pathname}${defaultStringifySearch({ ...location.search, piece: anotherPiece() })}`,
+      replace: true,
+    })
+  },
+  component: lazyRouteComponent(playerScreens, 'MelodiesByEarPage'),
 })
 const jamRoute = createRoute({
   getParentRoute: () => shellRoute,
@@ -168,6 +188,7 @@ export const playerRoutes = {
     walkRoute,
     chromaticRoute,
     sightReadingRoute,
+    melodiesByEarRoute,
     jamRoute,
     exerciseRoute,
     progressionPlayerRoute,

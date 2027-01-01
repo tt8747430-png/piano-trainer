@@ -14,6 +14,8 @@ export {
   SIGHT_READING_PIECES,
   type SightReadingSearch,
 } from './model/sight-reading-search'
+export type { MelodySearch } from './model/melody-search'
+export { MelodiesByEarPage } from './ui/MelodiesByEarPage'
 export { SightReadingPage } from './ui/SightReadingPage'
 export { WalkPlayerPage } from './ui/WalkPlayerPage'
 export { FROM_MEMORY } from './model/from-memory'

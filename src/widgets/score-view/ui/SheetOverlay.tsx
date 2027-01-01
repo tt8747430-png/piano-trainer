@@ -3,6 +3,7 @@ import type { ScoreLayout } from '@piano/ui/score'
 import { BarTargets } from './BarTargets'
 import { CircledNotes } from './CircledNotes'
 import { CoveredBars } from './CoveredBars'
+import { CoveredRest } from './CoveredRest'
 import { LoopWeakBars } from './LoopWeakBars'
 import { LoopHandles } from './LoopHandles'
 import { SheetLabels } from './SheetLabels'
@@ -34,6 +35,7 @@ export function SheetOverlay({
     tempos,
     loop,
     covered,
+    coveredFrom,
     weak,
     verdicts,
     annotations,
@@ -78,6 +80,7 @@ export function SheetOverlay({
         />
       ))}
       {covered ? <CoveredBars layout={layout} firstBar={firstBar} covered={covered} /> : null}
+      {coveredFrom === undefined ? null : <CoveredRest layout={layout} from={coveredFrom} />}
       {loop ? (
         <LoopHandles
           layout={layout}

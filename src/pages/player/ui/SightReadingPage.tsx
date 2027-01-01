@@ -59,7 +59,7 @@ export function SightReadingPage() {
       performance={performance}
       keys={1}
       place={null}
-      unaided={!search.hints}
+      unaided={search.hints ? undefined : 'read'}
       onNext={{
         label: t('player:sightReading.newPiece'),
         go: () => change({ piece: anotherPiece(piece) }),

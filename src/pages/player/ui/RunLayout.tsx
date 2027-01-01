@@ -23,6 +23,7 @@ import {
   ModePrompt,
   type PracticePlayer,
   type PracticeView,
+  type Unaided,
   AllPractice,
   RhythmMeter,
   TapPad,
@@ -38,6 +39,7 @@ import { RunControls } from './RunControls'
 
 const TEMPO_STEP = 4
 const SHOWN = 8
+const NO_KEYS: ReadonlySet<Midi> = new Set()
 
 export function RunLayout({
   tile,
@@ -54,7 +56,7 @@ export function RunLayout({
   place: placed,
   scale,
   onNext,
-  unaided = false,
+  unaided,
   tempoInfo,
 }: {
   tile: Tile
@@ -71,7 +73,7 @@ export function RunLayout({
   place?: RunPlace | null
   scale?: string
   onNext?: RunNext | undefined
-  unaided?: boolean
+  unaided?: Unaided | undefined
   tempoInfo?: string
 }) {
   const { t } = useTranslation(['player', 'music', 'common'])
@@ -105,14 +107,18 @@ export function RunLayout({
   const allNotes = useMemo(() => chords.map((each) => each.notes), [chords])
   const shown = useMemo(() => chords.slice(first, first + SHOWN), [chords, first])
   const chord = chords[current]
+  const byEar = unaided === 'hear' || unaided === 'ear'
+  const hidesKeys = byEar
+    ? practice.state.beatGroup > 0
+    : unaided !== undefined && view.mode !== 'listen'
   const marks = useMemo(
     () =>
       music === undefined && view.mode === 'listen'
         ? new Map<Midi, KeyMark>((chord?.keys ?? []).map((key) => [key.midi, nameMark(key)]))
-        : unaided && view.mode !== 'listen'
+        : hidesKeys
           ? new Map<Midi, KeyMark>()
           : player.marks,
-    [music, view.mode, chord, player.marks, unaided],
+    [music, view.mode, chord, player.marks, hidesKeys],
   )
   const keysNow = useMemo(() => [...marks.keys()], [marks])
   const extras: SettingsExtras = {
@@ -163,15 +169,19 @@ export function RunLayout({
         <RunSummary
           {...songRun({
             ...result,
-            onMistakes: (bars) => again(() => player.setLoop(bars)),
             onRetry: (tempo) => again(() => player.setTempo(tempo)),
             tempoNow: player.tempo,
             onNext: goOn,
             done: onClose,
-            bars: {
-              pickup: opensOnPickup(performance.bars, performance.meter),
-              onLoop: (bars) => again(() => player.setLoop(bars)),
-            },
+            ...(byEar
+              ? {}
+              : {
+                  onMistakes: (bars) => again(() => player.setLoop(bars)),
+                  bars: {
+                    pickup: opensOnPickup(performance.bars, performance.meter),
+                    onLoop: (bars) => again(() => player.setLoop(bars)),
+                  },
+                }),
             foot: <AllPractice />,
           })}
         />
@@ -184,7 +194,7 @@ export function RunLayout({
         back={{ close: true, onClick: onClose }}
         settings={
           <div className="flex items-center gap-2">
-            {view.mode === 'listen' ? null : (
+            {byEar || view.mode === 'listen' ? null : (
               <span className="flex narrow-phone:sr-only">
                 <Badge size="medium">{t(`player:modes.${view.mode}.name`)}</Badge>
               </span>
@@ -197,13 +207,9 @@ export function RunLayout({
         place={place === null ? null : { done: place.at - 1, of: place.of }}
         where={where}
         prompt={
-          waits || player.feedback ? (
+          waits || byEar || player.feedback ? (
             <div className="min-w-0 flex-1 large-text:basis-auto">
-              <ModePrompt
-                feedback={player.feedback}
-                unaided={unaided ? 'read' : undefined}
-                className="justify-start"
-              />
+              <ModePrompt feedback={player.feedback} unaided={unaided} className="justify-start" />
             </div>
           ) : rhythm && onSide ? (
             <RhythmMeter
@@ -252,6 +258,7 @@ export function RunLayout({
           place="dock"
           keys={keysNow}
           marks={marks}
+          sounding={unaided === 'hear' ? NO_KEYS : undefined}
           onKeyPress={player.tapKey}
           typing="keys"
           wrong={player.wrong}
@@ -268,30 +275,32 @@ export function RunLayout({
         setupOpen={setupOpen}
         onSetupOpen={setSetupOpen}
       >
-        <Choice
-          field
-          label={t('player:playerBar.mode')}
-          info={
-            <dl className="flex flex-col gap-2">
-              {(['listen', 'wait', 'follow', 'rhythm'] as const).map((mode) => (
-                <div key={mode}>
-                  <dt className="font-semibold">{t(`player:playerBar.${mode}`)}</dt>
-                  <dd>{t(`player:playerBar.does.${mode}`)}</dd>
-                </div>
-              ))}
-            </dl>
-          }
-          value={view.mode}
-          options={[
-            { value: 'listen', label: t('player:playerBar.listen') },
-            { value: 'wait', label: t('player:playerBar.wait') },
-            { value: 'follow', label: t('player:playerBar.follow') },
-            { value: 'rhythm', label: t('player:modes.rhythm.name') },
-          ]}
-          onChange={(mode) =>
-            mode === 'listen' ? player.listenAt(player.tempo) : player.setMode(mode)
-          }
-        />
+        {byEar ? null : (
+          <Choice
+            field
+            label={t('player:playerBar.mode')}
+            info={
+              <dl className="flex flex-col gap-2">
+                {(['listen', 'wait', 'follow', 'rhythm'] as const).map((mode) => (
+                  <div key={mode}>
+                    <dt className="font-semibold">{t(`player:playerBar.${mode}`)}</dt>
+                    <dd>{t(`player:playerBar.does.${mode}`)}</dd>
+                  </div>
+                ))}
+              </dl>
+            }
+            value={view.mode}
+            options={[
+              { value: 'listen', label: t('player:playerBar.listen') },
+              { value: 'wait', label: t('player:playerBar.wait') },
+              { value: 'follow', label: t('player:playerBar.follow') },
+              { value: 'rhythm', label: t('player:modes.rhythm.name') },
+            ]}
+            onChange={(mode) =>
+              mode === 'listen' ? player.listenAt(player.tempo) : player.setMode(mode)
+            }
+          />
+        )}
         {setup}
         <Group>
           <Row

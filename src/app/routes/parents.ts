@@ -182,6 +182,7 @@ const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
     }),
   '/shell/play/chromatic': toPractice,
   '/shell/practice/sight-reading': toPractice,
+  '/shell/practice/melodies-by-ear': toPractice,
   '/shell/play/jam': ({ search }) => {
     const key = keyFromParam(readJamSearch(search).key)
     return up({

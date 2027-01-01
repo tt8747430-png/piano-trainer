@@ -11,6 +11,7 @@ export const PRACTICE_PAGES = {
   chordFinder: { to: '/practice/chord-finder', tile: PAGE_TILES.chordFinder },
   exercises: { to: '/practice/exercises', tile: PAGE_TILES.exercises },
   sightReading: { to: '/practice/sight-reading', tile: PAGE_TILES.sightReading },
+  melodiesByEar: { to: '/practice/melodies-by-ear', tile: PAGE_TILES.melodiesByEar },
   metronome: { to: '/practice/metronome', tile: PAGE_TILES.metronome },
   circleOfFifths: { to: '/practice/circle-of-fifths', tile: PAGE_TILES.circleOfFifths },
   tuner: { to: '/practice/tuner', tile: PAGE_TILES.tuner },
@@ -19,7 +20,7 @@ export type PracticePageId = keyof typeof PRACTICE_PAGES
 
 export const PRACTICE_GROUPS = [
   { id: 'theory', pages: ['chords', 'scales', 'intervals', 'progressions', 'accompaniment'] },
-  { id: 'exercises', pages: ['sightReading', 'exercises'] },
+  { id: 'exercises', pages: ['sightReading', 'melodiesByEar', 'exercises'] },
   { id: 'tools', pages: ['chordPlayer', 'metronome', 'tuner', 'chordFinder', 'circleOfFifths'] },
 ] as const satisfies readonly { id: string; pages: readonly PracticePageId[] }[]
 

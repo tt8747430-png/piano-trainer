@@ -25,6 +25,10 @@ export {
   type HanonRhythm,
 } from './hanon'
 export {
+  EAR_BARS,
+  EAR_LEVELS,
+  type EarBars,
+  type EarLevel,
   SIGHT_READING_BARS,
   SIGHT_READING_BEATS,
   SIGHT_READING_LEVELS,

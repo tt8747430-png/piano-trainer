@@ -619,7 +619,10 @@
     "comesIn": "Press Play. The music waits where your hand comes in",
     "read": "Read and play",
     "memory": "Play from memory",
-    "again": "Not that note. Look again"
+    "again": "Not that note. Look again",
+    "hear": "Press Play and listen",
+    "ear": "Play back what you heard",
+    "listenAgain": "Not that note. Try again"
   },
   "playThese": "Play {{notes}}",
   "eachHand": "left {{left}}, right {{right}}",
@@ -730,5 +733,14 @@
     "some": "Half the bars",
     "most": "Most bars",
     "all": "All bars"
+  },
+  "melody": {
+    "another": "New melody",
+    "levels": {
+      "1": "Five notes, in steps and skips",
+      "2": "Five notes, with eighth notes",
+      "3": "A wider melody, dotted rhythms",
+      "4": "Leaps and rests"
+    }
   }
 }

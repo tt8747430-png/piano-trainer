@@ -23,11 +23,16 @@ export type SightReadingBeats = (typeof SIGHT_READING_BEATS)[number]
 export const SIGHT_READING_BARS = [4, 8, 16] as const
 export type SightReadingBars = (typeof SIGHT_READING_BARS)[number]
 
+export const EAR_LEVELS = [1, 2, 3, 4] as const
+export type EarLevel = (typeof EAR_LEVELS)[number]
+export const EAR_BARS = [2, 4, 8] as const
+export type EarBars = (typeof EAR_BARS)[number]
+
 export interface SightReadingChoice {
   readonly level: SightReadingLevel
   readonly key: Key
   readonly beats: SightReadingBeats
-  readonly bars: SightReadingBars
+  readonly bars: SightReadingBars | EarBars
   readonly hands: Hands
   readonly piece: number
 }
@@ -119,6 +124,8 @@ const inChord = (chord: DiatonicChord, degree: number) =>
 
 function harmonyOf(key: Key, bars: number, random: Random): readonly DiatonicChord[] {
   const chords = diatonicChords(key, 'triads')
+  const tonic = chords.find((chord) => chord.degree === 0)
+  if (bars < PHRASE && tonic) return Array.from({ length: bars }, () => tonic)
   const line = Array.from({ length: bars / PHRASE }, (_, phrase) => {
     const closes = bars === PHRASE || phrase % 2 === 1
     return randomProgression(key, closes ? PHRASE : PHRASE + 1, random).slice(0, PHRASE)

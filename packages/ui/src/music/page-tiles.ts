@@ -4,6 +4,7 @@ import {
   Gauge,
   BookA,
   BookOpenText,
+  Ear,
   Glasses,
   CircleDot,
   Dumbbell,
@@ -22,7 +23,7 @@ import {
 } from 'lucide-react'
 import { ScaleIcon } from '../icons'
 import { PAGE_PICTURES } from './page-pictures'
-import { ReadingPicture } from './PagePictures'
+import { MelodyPicture, ReadingPicture } from './PagePictures'
 import type { TilePicture } from '../IconTile'
 import type { Paint } from '../paint'
 
@@ -46,6 +47,7 @@ export const PAGE_TILES = {
   chordFinder: { icon: ScanSearch, paint: 'sky', picture: PAGE_PICTURES.lens },
   exercises: { icon: Dumbbell, paint: 'grass', picture: PAGE_PICTURES.drill },
   sightReading: { icon: Glasses, paint: 'sky', picture: ReadingPicture },
+  melodiesByEar: { icon: Ear, paint: 'sand', picture: MelodyPicture },
   quiz: { icon: ListChecks, paint: 'lilac' },
   metronome: { icon: Metronome, paint: 'sand', picture: PAGE_PICTURES.metro },
   circleOfFifths: { icon: Disc3, paint: 'lilac', picture: PAGE_PICTURES.circle },

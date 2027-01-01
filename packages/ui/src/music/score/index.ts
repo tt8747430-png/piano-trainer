@@ -34,7 +34,7 @@ export {
 } from './chord-diagrams'
 export { rowChords, type PrintedChord } from './row-chords'
 export type { ScorePlayhead } from './Playhead'
-export { marginOf, turnedTo } from './playhead-place'
+export { marginOf, playheadX, turnedTo } from './playhead-place'
 export type { PageSetup } from './verovio/toolkit'
 export { pageGraphics } from './verovio/draw'
 export { HEAD_STEP, scoreHeight, SPACE_PX, TOP_LINE, VERSE } from './size'

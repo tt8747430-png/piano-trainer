@@ -46,7 +46,7 @@ interface SongRun {
   readonly jam?: boolean
   readonly best: number | null
   readonly attempt: number
-  readonly onMistakes: (bars: { first: number; last: number }) => void
+  readonly onMistakes?: (bars: { first: number; last: number }) => void
   readonly onRetry: (tempo: number) => void
   readonly onNext?: RunNext | undefined
   readonly onListen?: () => void
@@ -102,7 +102,7 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
     const right = played.filter((step) => !isMistake(step)).length
     const pauses = played.filter((step) => step === 'pause').length
     const perfect = run.accuracy === 100
-    const mistakes = jam ? null : mistakeBars(steps)
+    const mistakes = jam || !onMistakes ? null : mistakeBars(steps)
     const chords = run.chords.length === steps.length ? run.chords : NO_CHORDS
     const drawn =
       strip && chords.length === 0
@@ -128,7 +128,7 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
     const acts = (
       <>
         {nextFirst ? next : null}
-        {mistakes ? (
+        {mistakes && onMistakes ? (
           <PlayButton size="large" playing={false} onPlay={() => onMistakes(mistakes)}>
             {t(`${r}.mistakes`)}
           </PlayButton>

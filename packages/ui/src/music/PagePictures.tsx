@@ -233,3 +233,28 @@ export const ReadingPicture: TilePicture = ({ className }) => (
     <path d="M21 26q1-1.6 2 0" fill="none" strokeWidth={2} className={LINE} />
   </Frame>
 )
+
+export const MelodyPicture: TilePicture = ({ className }) => (
+  <Frame className={className}>
+    {[
+      [9, 26],
+      [18, 21],
+      [27, 24],
+    ].map(([x = 0, y = 0]) => (
+      <g key={x}>
+        <ellipse cx={x} cy={y} rx={3.2} ry={2.5} className={INK} />
+        <path d={`M${x + 2.9} ${y}V${y - 13}`} strokeWidth={1.3} className={LINE} />
+      </g>
+    ))}
+    <ellipse
+      cx={36}
+      cy={19}
+      rx={3.2}
+      ry={2.5}
+      strokeWidth={1.2}
+      strokeDasharray="2 1.6"
+      className="fill-key-white stroke-ink"
+    />
+    <path d="M6 34q4-5 8 0t8 0 8 0 8 0" fill="none" strokeWidth={2} className={LINE} />
+  </Frame>
+)

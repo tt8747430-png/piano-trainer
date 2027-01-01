@@ -80,6 +80,7 @@ function useGroups(): readonly {
       id: 'exercises',
       places: [
         page('sightReading'),
+        page('melodiesByEar'),
         ...exerciseShelves().map((shelf) => ({
           key: shelf.key,
           title: localText(shelf.name, locale),

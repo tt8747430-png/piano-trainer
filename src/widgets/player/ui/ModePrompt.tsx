@@ -6,7 +6,7 @@ import { cn, formatPercent, useLocale, useNoteSpelling } from '@piano/ui/lib'
 import type { NoteSpeller, SpelledNote } from '@piano/music'
 import type { AskedNotes, ModeFeedback } from '../model/mode-feedback'
 
-type Unaided = 'read' | 'memory'
+export type Unaided = 'read' | 'memory' | 'hear' | 'ear'
 
 function unaidedSentence(
   feedback: ModeFeedback,
@@ -17,7 +17,7 @@ function unaidedSentence(
     case 'play':
       return t(`prompt.${how}`)
     case 'not':
-      return t('prompt.again')
+      return t(how === 'ear' ? 'prompt.listenAgain' : 'prompt.again')
     case 'octave':
       return t(`prompt.${feedback.way}`)
     default:

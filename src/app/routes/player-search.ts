@@ -38,12 +38,15 @@ import {
   type ChromaticSearch,
   type ExerciseSearch,
   type JamSearch,
+  type MelodySearch,
   type PlayerSearch,
   type ProgressionSearch,
   type SightReadingSearch,
   type WalkSearch,
 } from '@/pages/player'
 import {
+  EAR_BARS,
+  EAR_LEVELS,
   SIGHT_READING_BARS,
   SIGHT_READING_BEATS,
   SIGHT_READING_LEVELS,
@@ -252,6 +255,38 @@ export const SIGHT_READING_KEPT: readonly (keyof SightReadingSearch & string)[] 
   'tempo',
   'hands',
   'mode',
+]
+
+const MELODY_DEFAULTS: MelodySearch = {
+  ...PRACTICE_DEFAULTS,
+  mode: 'wait',
+  level: 1,
+  key: C_MAJOR_PARAM,
+  bars: 2,
+}
+export function readMelodySearch(raw: Raw): MelodySearch {
+  const key = readKey(raw.key)
+  return {
+    ...practiceView(raw),
+    mode: MELODY_DEFAULTS.mode,
+    hands: MELODY_DEFAULTS.hands,
+    level: valueOr(isOneOf(EAR_LEVELS), raw.level, MELODY_DEFAULTS.level),
+    key: key ? keyParam(key) : MELODY_DEFAULTS.key,
+    bars: valueOr(isOneOf(EAR_BARS), raw.bars, MELODY_DEFAULTS.bars),
+    piece: wholeIn(raw.piece, 1, SIGHT_READING_PIECES, undefined),
+  }
+}
+export const melodySearch = routeSearch(readMelodySearch, {
+  mode: MELODY_DEFAULTS.mode,
+  hands: MELODY_DEFAULTS.hands,
+  speedTraining: MELODY_DEFAULTS.speedTraining,
+  swing: MELODY_DEFAULTS.swing,
+})
+export const MELODY_KEPT: readonly (keyof MelodySearch & string)[] = [
+  'level',
+  'key',
+  'bars',
+  'tempo',
 ]
 
 const PROGRESSION_PLAYER_DEFAULTS: ProgressionSearch = {
