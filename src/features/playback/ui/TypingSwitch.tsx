@@ -10,7 +10,6 @@ export function TypingSwitch() {
   return (
     <Row
       as="switch"
-      setting="keyboard.typing"
       title={t('keyboardSettings.typing')}
       note={t('keyboardSettings.typingNote')}
       checked={typing}

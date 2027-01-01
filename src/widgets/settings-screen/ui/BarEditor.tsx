@@ -142,7 +142,7 @@ export function BarEditor({
     return action ? { name: name(action), ...placeIn(sortable.items, action) } : undefined
   })
   return (
-    <div data-setting={`bars.${surface}`} className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <DndContext {...sortable.dnd} accessibility={words} modifiers={[restrictToVerticalAxis]}>
         <SortableContext items={[...sortable.items]} strategy={verticalListSortingStrategy}>
           <Group list title={title}>

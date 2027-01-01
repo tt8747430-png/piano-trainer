@@ -110,7 +110,6 @@ export function AudioBody({ hand, style }: { hand: ChordTrackInHand; style: Styl
       </Field>
       <Choice
         field
-        setting="chordPlayer.voicing"
         label={t('chordPlayer.settings.voicing')}
         value={prefs.voicing}
         options={PROGRESSION_VOICINGS.map((value) => ({
@@ -160,7 +159,6 @@ export function ChartBody({
       />
       <Choice
         field
-        setting="chordPlayer.names"
         label={t('chordPlayer.settings.writtenAs')}
         value={prefs.names}
         options={PROGRESSION_NAMES.map((value) => ({
@@ -182,7 +180,6 @@ export function FollowRow() {
       <Row
         as="switch"
         title={t('chordPlayer.settings.follow')}
-        setting="chordPlayer.follow"
         checked={prefs.follow}
         onCheckedChange={(follow) => setChordPlayer(settingsStore, { follow })}
       />

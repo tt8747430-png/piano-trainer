@@ -341,7 +341,6 @@ export function TrainerSetup({
         />
         <Row
           as="switch"
-          setting="trainer.autoNext"
           title={t('quiz:autoNext')}
           info={t('quiz:timing.autoNextInfo')}
           checked={autoNext}

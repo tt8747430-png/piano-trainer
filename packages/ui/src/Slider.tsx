@@ -34,7 +34,6 @@ type SliderProps = Layout &
     min?: number
     max?: number
     step?: number
-    setting?: string
     className?: string
   }
 
@@ -52,7 +51,6 @@ export function Slider({
   end,
   onChange,
   onCommit,
-  setting,
   className,
 }: SliderProps) {
   const [held, setHeld] = useState<number | null>(null)
@@ -62,7 +60,6 @@ export function Slider({
   const last = end ?? words
   return (
     <SliderPrimitive
-      data-setting={setting}
       min={min}
       max={max}
       step={step}

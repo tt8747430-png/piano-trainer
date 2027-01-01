@@ -23,14 +23,12 @@ export function ChordFinderSettings({
       <Group label={t('practice:chordFinder.settings')}>
         <Row
           as="switch"
-          setting="chordFinder.slash"
           title={t('practice:chordFinder.slash')}
           checked={finder.slash}
           onCheckedChange={(slash) => setChordFinder(store, { slash })}
         />
         <Row
           as="switch"
-          setting="chordFinder.naming"
           title={t('practice:chordFinder.simpleNames')}
           description={t('practice:chordFinder.simpleNamesHow')}
           checked={finder.naming === 'beginner'}
@@ -40,21 +38,18 @@ export function ChordFinderSettings({
         />
         <Row
           as="switch"
-          setting="chordFinder.inKeys"
           title={t('practice:chordFinder.inKeysShown')}
           checked={finder.inKeys}
           onCheckedChange={(inKeys) => setChordFinder(store, { inKeys })}
         />
         <Row
           as="switch"
-          setting="chordFinder.scale"
           title={t('practice:chordFinder.scaleShown')}
           checked={finder.scale}
           onCheckedChange={(scale) => setChordFinder(store, { scale })}
         />
         <Row
           as="switch"
-          setting="chordFinder.remember"
           title={t('practice:chordFinder.remember')}
           checked={finder.remember}
           onCheckedChange={(remember) => setChordFinder(store, { remember })}

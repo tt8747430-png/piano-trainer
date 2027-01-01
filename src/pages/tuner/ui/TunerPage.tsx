@@ -21,7 +21,6 @@ export function TunerPage() {
             <Row
               as="static"
               title={label}
-              setting="tuner.a4"
               control={
                 <Stepper
                   label={label}

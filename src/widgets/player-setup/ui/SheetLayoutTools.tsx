@@ -10,7 +10,6 @@ export function SheetLayoutTools() {
     <Choice
       className="w-auto shrink-0"
       label={t('sheet.layout.label')}
-      setting="scoreView.layout"
       value={layout}
       options={views.map((each) => ({ value: each, label: t(`sheet.layout.${each}`) }))}
       onChange={onLayout}

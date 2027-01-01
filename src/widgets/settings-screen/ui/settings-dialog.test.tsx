@@ -44,3 +44,13 @@ it('shows the open page in the list even when the list is longer than the window
   await openAt('/settings/about')
   await expect.element(page.getByRole('link', { name: 'About' })).toBeInViewport({ ratio: 1 })
 })
+
+it.each([
+  ['/settings/account', 'Account'],
+  ['/settings/about', 'About'],
+])('marks the open page %s among the settings found', async (path, name) => {
+  await page.viewport(1440, 900)
+  await openAt(path)
+  await page.getByRole('searchbox').fill(name)
+  await expect.element(page.getByRole('link', { name, exact: true })).toHaveAttribute('data-active')
+})

@@ -37,7 +37,6 @@ export function RecordRow({ record }: { record: PlayerBarRecord }) {
       />
       <Choice
         field
-        setting="recorder.countIn"
         label={t('common:recorderSettings.countIn')}
         value={countIn}
         options={RECORDER_COUNT_INS.map((bars) => ({

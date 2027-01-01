@@ -38,7 +38,6 @@ export function PlayerPlayback({ children }: { children?: ReactNode }) {
             step={VOLUME_STEP}
             said={(percent) => formatPercent(locale, percent)}
             label={t('sound.click')}
-            setting="sound.click"
             value={click}
             onChange={(percent) => setSound(settings, { click: percent })}
           />
@@ -47,7 +46,6 @@ export function PlayerPlayback({ children }: { children?: ReactNode }) {
       <Group
         title={t('settingsPage.speedStep')}
         info={settingTip(t('settingsPage.speedStepDetail'), t('settingsPage.speedStepInfo'))}
-        setting="playback.speedStep"
       >
         <Choice
           look="rows"

@@ -16,7 +16,6 @@ export function LetterKeys() {
     <Choice
       field
       label={t('view.letters.label')}
-      setting="editorLetters"
       value={letters}
       options={EDITOR_LETTERS.map((each) => ({ value: each, label: t(`view.letters.${each}`) }))}
       onChange={(next) => setEditorLetters(store, next)}

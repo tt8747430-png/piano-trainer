@@ -45,7 +45,6 @@ export function MetronomeSettings({ metronome }: { metronome: Metronome }) {
         <Row
           as="static"
           title={t('metronome.timeSignature')}
-          setting="metronome.meter"
           control={
             <Stepper
               label={t('metronome.timeSignature')}
@@ -59,20 +58,17 @@ export function MetronomeSettings({ metronome }: { metronome: Metronome }) {
           as="select"
           title={t('metronome.subdivision')}
           value={t(`metronome.subdivisions.${metronome.subdivision}`)}
-          setting="metronome.subdivision"
           onClick={() => setOpened('subdivision')}
         />
         <Row
           as="select"
           title={t('metronome.sound')}
           value={t(`metronome.sounds.${metronome.sound}`)}
-          setting="metronome.sound"
           onClick={() => setOpened('sound')}
         />
         <Row
           as="static"
           title={t('metronome.volume')}
-          setting="metronome.volume"
           control={
             <Stepper
               label={t('metronome.volume')}
@@ -86,7 +82,6 @@ export function MetronomeSettings({ metronome }: { metronome: Metronome }) {
         <Row
           as="switch"
           title={t('metronome.flash')}
-          setting="metronome.flash"
           checked={metronome.flash}
           onCheckedChange={metronome.setFlash}
         />
@@ -104,7 +99,6 @@ export function MetronomeSettings({ metronome }: { metronome: Metronome }) {
                   })
               : t('metronome.off')
           }
-          setting="metronome.speed"
           onClick={() => setOpened('speed')}
         />
         <Row
@@ -115,7 +109,6 @@ export function MetronomeSettings({ metronome }: { metronome: Metronome }) {
               ? t('metronome.trainerValue', { play: trainer.play, count: trainer.mute })
               : t('metronome.off')
           }
-          setting="metronome.trainer"
           onClick={() => setOpened('trainer')}
         />
       </Group>

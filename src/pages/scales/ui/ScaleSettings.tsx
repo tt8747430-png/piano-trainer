@@ -35,14 +35,12 @@ export function ScaleSettings({
         <Group>
           <Row
             as="switch"
-            setting="scaleStaff.tonic"
             title={t('scaleStaff.tonic')}
             checked={staff.tonic}
             onCheckedChange={(tonic) => setScaleStaff(store, { tonic })}
           />
           <Row
             as="switch"
-            setting="scaleStaff.tetrachords"
             title={t('scaleStaff.tetrachords')}
             info={t('scaleStaff.tetrachordsDetail')}
             checked={staff.tetrachords}

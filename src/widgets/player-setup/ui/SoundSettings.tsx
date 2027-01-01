@@ -111,7 +111,6 @@ export function SoundSettings({
           <Field label={t('audio.master')}>
             <Volume
               label={t('audio.master')}
-              setting="sound.master"
               value={sound.master}
               onChange={(percent) => setSound(settings, { master: percent })}
             />
@@ -332,12 +331,7 @@ function Channel({
           />
         ) : null}
       </div>
-      <Volume
-        label={t('audio.level', { part: track.label })}
-        setting={track.id === 'recording' ? 'sound.recording' : 'sound.staves'}
-        value={level}
-        onChange={onLevel}
-      />
+      <Volume label={t('audio.level', { part: track.label })} value={level} onChange={onLevel} />
       {staff && open ? (
         <div id={more} className="pb-1">
           <div className="flex items-center gap-1">
@@ -353,12 +347,7 @@ function Channel({
   )
 }
 
-function Volume(props: {
-  label: string
-  setting: string
-  value: number
-  onChange: (percent: number) => void
-}) {
+function Volume(props: { label: string; value: number; onChange: (percent: number) => void }) {
   const locale = useLocale()
   return (
     <Slider
@@ -385,7 +374,6 @@ function StaffPan({ staff }: { staff: StaffId }) {
           ? t('pan.centre')
           : t(amount < 0 ? 'pan.left' : 'pan.right', { amount: Math.abs(amount) })
       }
-      setting="sound.pans"
       value={pan}
       onChange={(next) => setStaffPan(settings, staff, next)}
     />

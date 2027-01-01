@@ -23,11 +23,13 @@ function NavFound({ query, place }: { query: string; place: SettingsPlace | null
         {t('dialog.none', { query: query.trim() })}
       </p>
     )
+  const current =
+    place?.kind === 'account' ? '/settings/account' : place?.kind === 'page' && place.to
   return found.map((page) => {
     const Icon = page.icon
     return (
       <section key={page.to} aria-label={t(page.title)} className="flex flex-col gap-1">
-        <Link to={page.to} {...navPage(place?.kind === 'page' && place.to === page.to)}>
+        <Link to={page.to} {...navPage(current === page.to)}>
           <Icon aria-hidden className="size-4.5 shrink-0 text-muted-foreground" />
           <span className="min-w-0 flex-1 truncate">{t(page.title)}</span>
         </Link>

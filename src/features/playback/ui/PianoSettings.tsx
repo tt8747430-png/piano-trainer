@@ -65,7 +65,6 @@ export function PianoSettings<R extends string>({
       <Choice
         field
         label={t('pianoSheet.piano')}
-        setting="keyboard.view"
         value={shown ? view : 'off'}
         options={views}
         onChange={(next) => {
@@ -78,7 +77,6 @@ export function PianoSettings<R extends string>({
           as="switch"
           title={t('pianoSheet.hands')}
           note={t(`pianoSheet.handsNote.${view}`)}
-          setting="keyboard.hands"
           checked={hands}
           onCheckedChange={(on) => setKeyboard(store, { hands: on })}
         />
@@ -87,7 +85,6 @@ export function PianoSettings<R extends string>({
         <Choice
           field
           label={t('pianoSheet.angle')}
-          setting="keyboard.angle"
           value={angle}
           options={CAMERA_ANGLES.map((each) => ({
             value: each,
@@ -111,7 +108,6 @@ export function PianoSettings<R extends string>({
         <Choice
           field
           label={t('pianoSheet.labels')}
-          setting="keyboard.namedKeys"
           value={namedKeys}
           options={NAMED_KEYS.map((each) => ({
             value: each,

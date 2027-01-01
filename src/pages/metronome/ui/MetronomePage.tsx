@@ -55,7 +55,7 @@ export function MetronomePage() {
     <div className="flex min-h-screen-free flex-col">
       <ScreenHeader title={name} back />
       <div className="mx-auto flex w-full flex-1 flex-col items-center gap-4 pt-2 pb-8 text-center lg:max-w-190 lg:pt-4">
-        <div className="w-full" data-setting="metronome.bpm">
+        <div className="w-full">
           <TempoPicker
             size="large"
             value={{ mark: metronome.tempoNow }}

@@ -86,7 +86,6 @@ function FeelRows() {
       <Row
         as="static"
         title={t('playerBar.espressivo.label')}
-        setting="playback.espressivo"
         control={
           <Picker
             look="quiet"
@@ -104,7 +103,6 @@ function FeelRows() {
       <Row
         as="static"
         title={t('playerBar.rubato.label')}
-        setting="playback.rubato"
         control={
           <Picker
             look="quiet"
@@ -130,7 +128,6 @@ function BalanceRow() {
   return (
     <Row
       as="switch"
-      setting="playback.balance"
       title={t('playerBar.balance')}
       checked={balance}
       onCheckedChange={(next) => setPlayback(store, { balance: next })}
@@ -145,7 +142,6 @@ function CountInRow() {
   return (
     <Row
       as="switch"
-      setting="playback.countdown"
       title={t('playerBar.countIn')}
       checked={countdown !== 'none'}
       onCheckedChange={(next) => setPlayback(store, { countdown: next ? 'audible' : 'none' })}
@@ -160,7 +156,6 @@ function RepeatsRow() {
   return (
     <Row
       as="switch"
-      setting="playback.repeats"
       title={t('playerBar.repeats')}
       checked={repeats}
       onCheckedChange={(next) => setPlayback(store, { repeats: next })}
@@ -175,7 +170,6 @@ function RepeatsAfterJumpRow() {
   return (
     <Row
       as="switch"
-      setting="playback.repeatsAfterJump"
       title={t('playerBar.repeatsAfterJump')}
       checked={again}
       onCheckedChange={(next) => setPlayback(store, { repeatsAfterJump: next })}
@@ -209,7 +203,6 @@ function LowCpuRow() {
   return (
     <Row
       as="switch"
-      setting="playback.lowCpu"
       title={t('playerBar.lowCpu')}
       checked={lean}
       onCheckedChange={(next) => setPlayback(store, { lowCpu: next })}

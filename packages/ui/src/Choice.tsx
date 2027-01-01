@@ -21,10 +21,9 @@ type ChoiceBase<V extends OptionValue> = {
   readonly options: readonly Option<V>[]
   readonly reason?: string | undefined
   readonly className?: string
-  readonly setting?: string
 } & (
-  | { readonly field: true; readonly info?: ReactNode }
-  | { readonly field?: false; readonly info?: undefined }
+  | { readonly field: true; readonly info?: ReactNode; readonly setting?: string }
+  | { readonly field?: false; readonly info?: undefined; readonly setting?: undefined }
 )
 
 interface TileLook<V extends OptionValue> {
@@ -322,7 +321,6 @@ function OneOf<V extends OptionValue>(props: OneChoice<V>) {
   return (
     <RadioGroup
       aria-label={props.label}
-      data-setting={props.field ? undefined : props.setting}
       value={props.value}
       onValueChange={(next) => {
         const picked = props.options.find((option) => option.value === next)
@@ -368,12 +366,7 @@ function ManyOf<V extends OptionValue>(props: ManyChoice<V>) {
   const id = useId()
   const ground = useChoiceSurface()
   return (
-    <div
-      role="group"
-      aria-label={props.label}
-      data-setting={props.field ? undefined : props.setting}
-      className={groupClass(props, ground)}
-    >
+    <div role="group" aria-label={props.label} className={groupClass(props, ground)}>
       {props.options.map((option, index) => {
         const on = props.value.includes(option.value)
         const off = whyOff(props, option) !== undefined

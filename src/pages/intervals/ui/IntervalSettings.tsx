@@ -17,7 +17,6 @@ export function IntervalSettings() {
     <Group label={t('intervals.settings')}>
       <Choice
         field
-        setting="intervals.order"
         label={t('intervals.order.label')}
         value={intervals.order}
         options={INTERVAL_ORDERS.map((order) => ({
@@ -28,7 +27,6 @@ export function IntervalSettings() {
       />
       <Choice
         field
-        setting="intervals.speed"
         label={t('intervals.speed.label')}
         value={intervals.speed}
         options={INTERVAL_SPEEDS.map((speed) => ({
