@@ -1,5 +1,5 @@
 import { ChevronDown, ChevronUp, Minus } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ARRANGER_NUMBERS, MAINS, mainOf, SECTION } from '@piano/music/arrangement'
 import { cn } from '@piano/ui/lib'
@@ -95,6 +95,17 @@ export function ArrangerStrip({
   onSize(size: ArrangerSize): void
 }) {
   const { t } = useTranslation(['practice', 'common', 'music'])
+  const sizeButton = useRef<HTMLButtonElement>(null)
+  const resized = useRef(false)
+  const resize = (next: ArrangerSize) => {
+    resized.current = true
+    onSize(next)
+  }
+  useEffect(() => {
+    if (!resized.current) return
+    resized.current = false
+    sizeButton.current?.focus()
+  }, [size])
   const wide = place === 'dock' || place === 'float'
   const section = panel.section
   const main = section === null ? null : mainOf(section)
@@ -138,7 +149,7 @@ export function ArrangerStrip({
       tone="ghost"
       label={t('chordPlayer.arranger.minimize')}
       icon={Minus}
-      onClick={() => onSize('minimized')}
+      onClick={() => resize('minimized')}
     />
   )
   const mainLamps = MAINS.map((each) => (
@@ -159,10 +170,11 @@ export function ArrangerStrip({
     return (
       <div className="relative w-fit">
         <Button
+          ref={sizeButton}
           tone="outline"
           label={t('chordPlayer.arranger.pillLabel', { name: named })}
           icon={dot}
-          onClick={() => onSize('full')}
+          onClick={() => resize('full')}
         >
           {named}
           <ChevronUp aria-hidden />
@@ -200,10 +212,11 @@ export function ArrangerStrip({
         </div>
         <div className="ml-auto flex shrink-0">
           <Button
+            ref={sizeButton}
             tone="ghost"
             label={t('chordPlayer.arranger.full')}
             icon={ChevronUp}
-            onClick={() => onSize('full')}
+            onClick={() => resize('full')}
           />
           {wide ? null : minimize}
         </div>
@@ -257,10 +270,11 @@ export function ArrangerStrip({
         {place === 'panel' ? null : (
           <>
             <Button
+              ref={sizeButton}
               tone="ghost"
               label={t('chordPlayer.arranger.compact')}
               icon={ChevronDown}
-              onClick={() => onSize('compact')}
+              onClick={() => resize('compact')}
             />
             {minimize}
           </>

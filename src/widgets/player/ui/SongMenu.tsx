@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { ExportRows } from '@/features/files'
 import { useMidiSummary } from '@/features/playback'
 import { Button, Dialog, Group, Row, Sheet, type MenuItem } from '@piano/ui'
-import { useKeyName } from '@piano/ui/lib'
+import { useHeldWhile, useKeyName } from '@piano/ui/lib'
 import { ModeChoice, type ScoreModes } from './ModeChoice'
 import type { PlayerBarTranspose } from './PlaybackSettings'
 
@@ -68,6 +68,8 @@ export function SongMenu({
   const [own, setOwn] = useState(false)
   const [pressed, setPressed] = useState<string | null>(null)
   const page = pressed ?? menu?.place ?? null
+  const shownPage = useHeldWhile(page === null, page)
+  const fromMenu = useHeldWhile(page === null, pressed !== null)
   const open = menu ? menu.open : own
   const setOpen = menu ? menu.onOpenChange : setOwn
   const leave = (then: (() => void) | undefined) => {
@@ -85,7 +87,7 @@ export function SongMenu({
       onClick={() => leave(place.page === undefined ? place.onSelect : () => setPressed(place.key))}
     />
   )
-  const shown = [...places, ...more].find((place) => place.key === page)
+  const shown = [...places, ...more].find((place) => place.key === shownPage)
   const files = acts.filter((act) => act.group === 'file')
   const exports = files.find((act) => 'items' in act)
   return (
@@ -164,19 +166,19 @@ export function SongMenu({
           else setPressed(null)
         }}
         back={
-          pressed === null
-            ? undefined
-            : {
+          fromMenu
+            ? {
                 onClick: () => {
                   setPressed(null)
                   setOpen(true)
                 },
               }
+            : undefined
         }
-        title={shown ? shown.label : t('songs:export.title')}
+        title={shownPage === EXPORT ? t('songs:export.title') : (shown?.label ?? title)}
       >
         {shown ? shown.page : null}
-        {page === EXPORT && exports && 'items' in exports ? (
+        {shownPage === EXPORT && exports && 'items' in exports ? (
           <ExportRows items={exports.items} onDone={() => setPressed(null)} />
         ) : null}
       </Dialog>

@@ -9,7 +9,7 @@ import {
   useSettings,
   useSettingsStoreApi,
 } from '@/entities/settings'
-import { ALL_NOTES_OFF_KEYS, useAllNotesOff } from '@/features/playback'
+import { ALL_NOTES_OFF_KEYS } from '@/features/playback'
 import { setPlayback } from '@/features/preferences'
 import { ESPRESSIVO_LEVELS, RUBATO_LEVELS } from '@/shared/lib/schedule'
 import { transposition, TRANSPOSITION_RANGE, type Key, type SpelledNote } from '@piano/music'
@@ -302,19 +302,18 @@ export function PlaybackSettings({
   practice,
   metronome,
   onAudio,
+  onNotesOff,
 }: {
   playback: PlayerBarPlayback
   practice: readonly PlayerBarChoice[]
   metronome: boolean
   onAudio?: (() => void) | undefined
+  onNotesOff: () => void
 }) {
   const { t } = useTranslation(['player', 'common'])
   const locale = useLocale()
   const { master } = useSettings(selectSound)
   const [details, setDetails] = useState(practice.length === 0)
-  const notesOff = useAllNotesOff(() => {
-    if (playback.playing) playback.onPlay()
-  })
   return (
     <>
       <Group label={t('common:playbackOptions')}>
@@ -342,7 +341,7 @@ export function PlaybackSettings({
         <RepeatsAfterJumpRow />
         <FinalGapRow />
         <LowCpuRow />
-        <NotesOffRow onRun={notesOff} />
+        <NotesOffRow onRun={onNotesOff} />
       </Group>
       {onAudio ? (
         <Group label={t('rail.audio')}>

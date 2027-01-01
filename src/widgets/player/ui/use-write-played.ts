@@ -10,6 +10,7 @@ export interface WritePlayed {
   readonly on: boolean
   readonly missed: boolean
   readonly canTakeBack: boolean
+  readonly rests: boolean
   turn(on: boolean): void
   takeBack(): void
 }
@@ -26,12 +27,13 @@ export function useWritePlayed({
   const [on, setOn] = useState(false)
   const [missed, setMissed] = useState(false)
   const [written, setWritten] = useState<readonly Step[]>([])
-  const last = written.at(-1)
-  const canTakeBack = last !== undefined && hand.history.undo.at(-1) === last
+  const last = hand.history.undo.at(-1)
+  const place = last ? written.lastIndexOf(last) : -1
+  const canTakeBack = place >= 0
   const takeBack = () => {
     setMissed(false)
     if (!canTakeBack) return
-    setWritten(written.slice(0, -1))
+    setWritten(written.slice(0, place))
     hand.undo()
   }
   useChordsPlayedIn({
@@ -50,6 +52,7 @@ export function useWritePlayed({
     on,
     missed,
     canTakeBack,
+    rests,
     turn: (next) => {
       setMissed(false)
       setOn(next)

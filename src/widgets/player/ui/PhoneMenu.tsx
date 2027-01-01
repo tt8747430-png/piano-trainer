@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMidiSummary } from '@/features/playback'
 import { Sheet, Row, Button, Group } from '@piano/ui'
-
+import { useHeldWhile } from '@piano/ui/lib'
 import type { SongAct } from './SongMenu'
 
 export type PhoneMenuPage =
@@ -44,7 +44,8 @@ export function PhoneMenu({
   }
   const open = page !== null && page !== 'repeats'
   const go = (next: Exclude<PhoneMenuPage, 'menu'>) => () => onPage(next)
-  const inPage = page !== null && page !== 'menu' ? page : null
+  const shown = useHeldWhile(page === null, page)
+  const inPage = shown !== null && shown !== 'menu' ? shown : null
   const back = inPage && inPage !== 'repeats' ? { onClick: () => onPage('menu') } : undefined
   return (
     <>
@@ -60,7 +61,7 @@ export function PhoneMenu({
         onOpenChange={(next) => (next ? null : onPage(null))}
         title={inPage ? titles[inPage] : name}
         back={back}
-        aside={page === 'repeats' ? 'start' : 'end'}
+        aside={shown === 'repeats' ? 'start' : 'end'}
       >
         {inPage ? (
           bodies[inPage]

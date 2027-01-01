@@ -6,6 +6,7 @@ import {
   MicrophoneRow,
   MidiSettings,
   PianoBarButton,
+  useAllNotesOff,
   type MicrophoneInput,
 } from '@/features/playback'
 import { selectScoreView, useSettings, useSettingsStoreApi } from '@/entities/settings'
@@ -83,6 +84,9 @@ export function SongPlayerBar({
   const settings = useSettingsStoreApi()
   const { range } = useSettings(selectScoreView)
   const phone = form !== 'laptop'
+  const notesOff = useAllNotesOff(() => {
+    if (playback.playing) playback.onPlay()
+  })
   const tablet = form === 'tablet'
   const shownSpeed = speedShown(playback.speed)
   const ownSpeed = shownSpeed === 1
@@ -133,6 +137,7 @@ export function SongPlayerBar({
         playback={playback}
         practice={practice}
         metronome={phone}
+        onNotesOff={notesOff}
         onAudio={phone && audio ? () => onPopped('audio') : undefined}
       />
     </Sheet>

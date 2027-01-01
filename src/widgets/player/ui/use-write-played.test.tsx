@@ -35,6 +35,7 @@ function Writer({ hand }: { hand: ChordTrackInHand }) {
     <>
       <button onClick={() => writing.turn(!writing.on)}>{writing.on ? 'on' : 'off'}</button>
       <button onClick={() => hand.edit((sheet) => ({ ...sheet, meter: '3/4' }))}>change</button>
+      <button onClick={hand.undo}>undo</button>
       <output>{sheetToText(hand.sheet)}</output>
     </>
   )
@@ -75,6 +76,14 @@ it('writes what is played once it is on, and a handful takes back only what was 
   strike(A_MINOR)
   await expect.poll(sheet).toBe('C 4/4; verse: C | Am')
   strike(HANDFUL)
+  await expect.poll(sheet).toBe('C 4/4; verse: C')
+  strike(A_MINOR)
+  await expect.poll(sheet).toBe('C 4/4; verse: C | Am')
+  await page.getByText('undo').click()
+  strike(HANDFUL)
+  await expect.poll(sheet).not.toContain('C | ')
+  await expect.poll(sheet).not.toContain('verse: C')
+  strike(C)
   await expect.poll(sheet).toBe('C 4/4; verse: C')
   await page.getByText('change').click()
   await expect.poll(sheet).toMatch(/^C 3\/4/)
