@@ -1,4 +1,4 @@
-import { isRecord } from '@/shared/lib'
+import { isRecord, recordOf } from '@/shared/lib'
 import type { SyncDocument } from '@/shared/lib/sync'
 import { type NetOptions } from '../network'
 import {
@@ -19,8 +19,7 @@ interface Row {
 }
 
 function documentOf({ id, data, deleted }: Row): SyncDocument {
-  const fields = typeof data === 'object' && data !== null && !Array.isArray(data) ? data : {}
-  const { updatedAt, ...rest } = fields
+  const { updatedAt, ...rest } = recordOf(data)
   return { id, data: rest, updatedAt: typeof updatedAt === 'string' ? updatedAt : '', deleted }
 }
 

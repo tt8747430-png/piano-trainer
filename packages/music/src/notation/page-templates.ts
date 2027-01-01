@@ -1,5 +1,5 @@
 import templateRows from './data/page-templates.json'
-import { isRecordLike, oneOf } from './saved'
+import { isRecord, oneOf } from './saved'
 import {
   DEFAULT_TEXT,
   isParagraphId,
@@ -91,7 +91,7 @@ export const TEMPLATES_MOST = 16
 export const PAGES_MOST = 999
 
 function savedBox(saved: unknown): FrameBox | undefined {
-  if (!isRecordLike(saved)) return undefined
+  if (!isRecord(saved)) return undefined
   const box: Partial<Record<BoxSide, number>> = {}
   for (const side of BOX_SIDES) {
     const value = saved[side]
@@ -107,7 +107,7 @@ const isStaffCount = (value: unknown): value is number =>
   value <= BLANK_STAVES.max
 
 function savedFrame(saved: unknown): PageFrame | undefined {
-  if (!isRecordLike(saved) || !isTemplateId(saved.id)) return undefined
+  if (!isRecord(saved) || !isTemplateId(saved.id)) return undefined
   const kind = oneOf(FRAME_KINDS, saved.kind)
   const box = savedBox(saved.box)
   if (!kind || !box) return undefined
@@ -129,8 +129,7 @@ function savedFrame(saved: unknown): PageFrame | undefined {
 }
 
 function savedTemplate(saved: unknown): PageTemplate | undefined {
-  if (!isRecordLike(saved) || !isTemplateId(saved.id) || !Array.isArray(saved.frames))
-    return undefined
+  if (!isRecord(saved) || !isTemplateId(saved.id) || !Array.isArray(saved.frames)) return undefined
   const kind = oneOf(TEMPLATE_KINDS, saved.kind)
   if (!kind) return undefined
   const seen = new Set<string>()
@@ -151,7 +150,7 @@ const isPageNumber = (key: string): boolean => {
 }
 
 export function savedLayoutPages(saved: unknown): LayoutPages | undefined {
-  if (!isRecordLike(saved)) return undefined
+  if (!isRecord(saved)) return undefined
   const seen = new Set<string>()
   const templates = (Array.isArray(saved.templates) ? saved.templates : [])
     .slice(0, TEMPLATES_MOST)
@@ -159,9 +158,9 @@ export function savedLayoutPages(saved: unknown): LayoutPages | undefined {
     .filter((template) => !seen.has(template.id) && Boolean(seen.add(template.id)))
   const known = new Set<string>([...BUILT_IN_TEMPLATE_IDS, ...seen])
   const overrides: Record<string, PageOverride> = {}
-  if (isRecordLike(saved.overrides))
+  if (isRecord(saved.overrides))
     for (const [page, override] of Object.entries(saved.overrides))
-      if (isPageNumber(page) && isRecordLike(override) && isTemplateId(override.template))
+      if (isPageNumber(page) && isRecord(override) && isTemplateId(override.template))
         if (known.has(override.template)) overrides[page] = { template: override.template }
   const kept = {
     ...(templates.length > 0 ? { templates } : {}),

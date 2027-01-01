@@ -1,15 +1,13 @@
+import { isRecord } from '../../lib/saved.ts'
 import { openingExample } from './opening-example.ts'
 
 type Fields = Readonly<Record<string, unknown>>
 
-const isFields = (value: unknown): value is Fields =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
-
 const isBlock = (value: unknown): value is Fields & { readonly kind: string } =>
-  isFields(value) && typeof value.kind === 'string'
+  isRecord(value) && typeof value.kind === 'string'
 
 const blocksOf = (section: unknown) =>
-  isFields(section) && Array.isArray(section.blocks) ? section.blocks.filter(isBlock) : []
+  isRecord(section) && Array.isArray(section.blocks) ? section.blocks.filter(isBlock) : []
 
 function outline(row: Fields, body: Fields, sections: readonly unknown[], keeps: boolean): Fields {
   const read = sections.map((section) => ({ section, blocks: blocksOf(section) }))
@@ -19,7 +17,7 @@ function outline(row: Fields, body: Fields, sections: readonly unknown[], keeps:
     body: {
       ...body,
       sections: read.map(({ section, blocks }) => ({
-        heading: isFields(section) ? section.heading : undefined,
+        heading: isRecord(section) ? section.heading : undefined,
         blocks: blocks.filter((block) => block === opening),
       })),
     },
@@ -32,14 +30,14 @@ export interface SplitSnapshot {
 }
 
 const foldersOf = (rows: readonly unknown[], kind: string): readonly string[] =>
-  rows.flatMap((row) => (isFields(row) && row.kind === kind ? [`${String(row.id)}/`] : []))
+  rows.flatMap((row) => (isRecord(row) && row.kind === kind ? [`${String(row.id)}/`] : []))
 
 export function splitSnapshot(rows: readonly unknown[]): SplitSnapshot {
   const templates = foldersOf(rows, 'template')
   const courses = foldersOf(rows, 'course')
   const lessonTexts: unknown[] = []
   const first = rows.map((row) => {
-    if (!isFields(row) || row.kind !== 'lesson' || !isFields(row.body)) return row
+    if (!isRecord(row) || row.kind !== 'lesson' || !isRecord(row.body)) return row
     const { sections } = row.body
     if (!Array.isArray(sections)) return row
     const inOneOf = (folders: readonly string[]) =>

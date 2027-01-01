@@ -1,5 +1,5 @@
 import type { TextRun } from '@piano/music'
-import { isRecordLike, oneOf } from './saved'
+import { isRecord, oneOf } from './saved'
 import paragraphRows from './data/paragraph-styles.json'
 import characterRows from './data/character-styles.json'
 
@@ -117,7 +117,7 @@ function characterFields(saved: Readonly<Record<string, unknown>>) {
 }
 
 function savedParagraphStyle(saved: unknown): ParagraphStyle | undefined {
-  if (!isRecordLike(saved) || !isParagraphId(saved.id)) return undefined
+  if (!isRecord(saved) || !isParagraphId(saved.id)) return undefined
   return {
     id: saved.id,
     ...defined({
@@ -132,7 +132,7 @@ function savedParagraphStyle(saved: unknown): ParagraphStyle | undefined {
 }
 
 function savedCharacterStyle(saved: unknown): CharacterStyle | undefined {
-  if (!isRecordLike(saved) || !isCharacterId(saved.id)) return undefined
+  if (!isRecord(saved) || !isCharacterId(saved.id)) return undefined
   return { id: saved.id, ...defined({ name: named(saved.name), ...characterFields(saved) }) }
 }
 
@@ -153,7 +153,7 @@ function savedList<T extends { readonly id: string }>(
 }
 
 export function savedTextStyles(saved: unknown): TextStyles | undefined {
-  if (!isRecordLike(saved)) return undefined
+  if (!isRecord(saved)) return undefined
   const paragraph = savedList(saved.paragraph, savedParagraphStyle)
   const character = savedList(saved.character, savedCharacterStyle)
   return paragraph.length > 0 || character.length > 0
