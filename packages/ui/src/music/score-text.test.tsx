@@ -34,3 +34,16 @@ it('keeps the focus on the heading, not in the title to type in, when a window c
   await expect.element(page.getByRole('dialog')).not.toBeInTheDocument()
   await expect.element(heading).toHaveFocus()
 })
+
+it.each([
+  ['a title that is needed', true, 'Arabesque', []],
+  ['a credit that may go', false, '', [['']]],
+])('leaves %s as it should when its text is cleared', async (_, required, shown, committed) => {
+  const onCommit = vi.fn()
+  await render(<ScoreText look="credit" text="Arabesque" required={required} onCommit={onCommit} />)
+  const field = page.getByRole('textbox')
+  await userEvent.clear(field)
+  await userEvent.keyboard('{Enter}')
+  await expect.element(field).toHaveTextContent(shown)
+  expect(onCommit.mock.calls).toEqual(committed)
+})

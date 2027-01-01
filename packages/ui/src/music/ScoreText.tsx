@@ -9,12 +9,14 @@ function TypedInPlace({
   label,
   onCommit,
   max,
+  required,
   placeholder,
 }: {
   value: string
   label: string
   onCommit: (text: string) => void
   max?: number | undefined
+  required: boolean
   placeholder?: string | undefined
 }) {
   const field = useRef<HTMLSpanElement>(null)
@@ -24,7 +26,7 @@ function TypedInPlace({
   const commit = () => {
     const typed = (field.current?.textContent ?? '').replace(/\s+/g, ' ').trim()
     const text = max === undefined ? typed : typed.slice(0, max)
-    if (text === value) restore()
+    if (text === value || (required && text === '')) restore()
     else onCommit(text)
   }
   const onKeyDown = (event: KeyboardEvent<HTMLSpanElement>) => {
@@ -43,6 +45,7 @@ function TypedInPlace({
       ref={field}
       role="textbox"
       aria-label={label}
+      aria-required={required || undefined}
       data-placeholder={placeholder}
       contentEditable="plaintext-only"
       suppressContentEditableWarning
@@ -105,6 +108,7 @@ export function ScoreText({
   label = `${before ?? ''}${text}${after ?? ''}`,
   placeholder,
   max,
+  required = false,
   onCommit,
 }: {
   look: keyof typeof LOOKS
@@ -117,6 +121,7 @@ export function ScoreText({
   label?: string
   placeholder?: string
   max?: number
+  required?: boolean
   onCommit?: ((text: string) => void) | undefined
 }) {
   const style = usePageText()
@@ -135,6 +140,7 @@ export function ScoreText({
           label={label}
           placeholder={placeholder}
           max={max}
+          required={required}
           onCommit={onCommit}
         />
       ) : (

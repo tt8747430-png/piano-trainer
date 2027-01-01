@@ -53,10 +53,7 @@ export function EditorHead({ place, listed = false }: { place: HeadPlace; listed
   const credits = sheetHeader(draft, useSaidHeader(draft.header))
   const onGrab = useHeadGrab()
   const onCommit = (field: HeadField, text: string) => {
-    if (field === 'title') {
-      if (text) actions.dispatch({ type: 'credits', title: text, header: {} })
-      return
-    }
+    if (field === 'title') return actions.dispatch({ type: 'credits', title: text, header: {} })
     if (field === 'movement')
       return actions.dispatch({
         type: 'movement',

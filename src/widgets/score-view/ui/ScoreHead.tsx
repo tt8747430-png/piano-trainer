@@ -160,6 +160,7 @@ export function ScoreHead({
           look="title"
           size={movement ? 'phone' : place}
           movement={movement}
+          required={!movement}
           text={title}
           onCommit={edit && ((text) => edit.onCommit('title', text))}
           {...(edit ? { label: edit.titleLabel, max: edit.titleMax } : {})}
