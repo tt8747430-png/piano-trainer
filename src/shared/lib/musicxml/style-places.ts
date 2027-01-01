@@ -1,9 +1,6 @@
-import { childOf, childrenOf, textOf, type XmlElement } from './xml'
+import { childOf, childrenOf, elementsOf, textOf, type XmlElement } from './xml'
 
 const LEAST_MARKS = 3
-
-const elementsOf = (element: XmlElement): readonly XmlElement[] =>
-  element.children.flatMap((child) => (typeof child === 'string' ? [] : [child]))
 
 const directionMarks = (root: XmlElement): readonly XmlElement[] => {
   if (root.name === 'direction') return childrenOf(root, 'direction-type').flatMap(elementsOf)

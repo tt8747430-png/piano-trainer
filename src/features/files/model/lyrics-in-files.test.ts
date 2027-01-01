@@ -49,3 +49,18 @@ it('writes above the staff only the lyrics of the voice that stands there', () =
     ['low', false],
   ])
 })
+
+it('holds the syllables of each hand apart where both hands sing', () => {
+  const both: PieceMusic = {
+    ...HYMN,
+    staves: undefined,
+    hands: { rh: 'C5/4 | D5/1 E5/1 F5/2', lh: 'C3/2 D3/2 | E3/2 F3/2' },
+    lyrics: ['Ah_ la_'],
+    lyricsOn: 'rh',
+    words: [{ on: 'lh', verses: ['Glo- ri- a_'] }],
+    leadSheet: false,
+  }
+  const names = { title: 'Duet', headings: [], staffNames: [], piano: 'Piano' }
+  const again = writeDraft(draftOfScore(readMusicXml(musicXmlOf(both, names))).draft)
+  expect([again.lyrics, again.words]).toEqual([both.lyrics, both.words])
+})

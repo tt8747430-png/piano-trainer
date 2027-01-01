@@ -664,3 +664,310 @@ it('keeps a double barline inside a bar, and doesn’t take it for the bar’s e
     expect(bars[0]?.barline).toBeUndefined()
   }
 })
+
+const inMusicXml = (inside: string) =>
+  `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>2</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>${inside}</measure></part></score-partwise>`
+const written = (step: string, beats: number, voice = 1, notations = '', before = '') =>
+  `<note>${before}<pitch><step>${step}</step><octave>5</octave></pitch><duration>${beats * 2}</duration><voice>${voice}</voice>${notations ? `<notations>${notations}</notations>` : ''}</note>`
+const rested = (beats: number, notations = '') =>
+  `<note><rest/><duration>${beats * 2}</duration><voice>1</voice>${notations ? `<notations>${notations}</notations>` : ''}</note>`
+const directed = (mark: string, voice = 1, offset = 0) =>
+  `<direction><direction-type>${mark}</direction-type>${offset ? `<offset>${offset * 2}</offset>` : ''}<voice>${voice}</voice></direction>`
+const BACK = '<backup><duration>8</duration></backup>'
+const NEXT_WRITTEN_BAR = '</measure><measure number="2">'
+const BAR_LINE = '</voice></Measure><Measure><voice>'
+const placed = ({ notes }: ReturnType<typeof readMusicXml>) =>
+  notes.map((n) => [n.startTick / QUARTER, n.durationTicks / QUARTER, n.midi])
+const voiced = ({ notes }: ReturnType<typeof readMusicXml>) =>
+  notes.map((n) => [n.voice, n.startTick / QUARTER, n.midi])
+
+describe('notes that keep their pitch, place and voice through MuseScore', () => {
+  const line = (type: string) => directed(`<octave-shift type="${type}" size="8"/>`)
+
+  it.each([
+    [
+      'from the bar’s start',
+      `${line('down')}${written('C', 2)}${line('stop')}${written('D', 2)}${BACK}${written('E', 2, 2)}${written('F', 2, 2)}`,
+    ],
+    [
+      'over the bar line',
+      `${written('C', 2)}${line('down')}${written('D', 2)}${BACK}${written('E', 2, 2)}${written('F', 2, 2)}${NEXT_WRITTEN_BAR}${written('C', 2)}${line('stop')}${written('D', 2)}${BACK}${written('E', 2, 2)}${written('F', 2, 2)}`,
+    ],
+  ])('sounds both voices as they were under an octave line %s', (_, inside) => {
+    const { first, again } = throughMuseScore(inMusicXml(inside))
+    expect(placed(again)).toEqual(placed(first))
+  })
+
+  it('draws one octave line where both voices have it', () => {
+    const both = [1, 2].map(
+      (voice) =>
+        `${directed('<octave-shift type="down" size="8"/>', voice)}${written('C', 4, voice)}${directed('<octave-shift type="stop" size="8"/>', voice)}`,
+    )
+    const mscx = musicXmlToMscx(inMusicXml(both.join(BACK)))
+    expect(mscx.match(/<Ottava>/g)).toHaveLength(1)
+    expect([...mscx.matchAll(/<pitch>(\d+)/g)].map(([, pitch]) => pitch)).toEqual(['60', '60'])
+  })
+
+  it('keeps a lower voice that sounds alone at first in its own voice', () => {
+    const { first, again } = throughMuseScore(
+      inMusicXml(
+        `${written('E', 4, 2)}${NEXT_WRITTEN_BAR}${written('C', 4)}${BACK}${written('E', 4, 2)}`,
+      ),
+    )
+    expect(voiced(again)).toEqual(voiced(first))
+  })
+
+  it('keeps the bar its length where four voices sound under a chord symbol inside a note', () => {
+    const voices = [1, 2, 3, 4].map((voice) => written('CEGB'.charAt(voice - 1), 4, voice))
+    const { first, again } = throughMuseScore(
+      inMusicXml(
+        `<harmony><root><root-step>C</root-step></root><kind>major</kind><offset>4</offset></harmony>${voices.join(BACK)}`,
+      ),
+    )
+    expect(again.bars).toEqual(first.bars)
+    expect(again.chords).toEqual(first.chords)
+    expect(voiced(again)).toEqual(voiced(first))
+  })
+
+  it.each(['MeasureRepeat', 'RepeatMeasure'])('plays the bar before at a %s', (sign) => {
+    const score = inMuseScore(
+      `${chordOf('half', '<Lyrics><text>la</text></Lyrics>')}${chordOf('half')}${BAR_LINE}<${sign}><durationType>measure</durationType></${sign}>${BAR_LINE}<${sign}><durationType>measure</durationType></${sign}>`,
+    )
+    expect(placed(score)).toEqual([0, 2, 4, 6, 8, 10].map((at) => [at, 2, 72]))
+    expect(score.notes.map(({ lyrics }) => lyrics !== undefined)).toEqual([
+      true,
+      ...Array.from({ length: 5 }, () => false),
+    ])
+    expect(score.bars.map(({ barRepeat }) => barRepeat)).toEqual([undefined, 1, 1])
+  })
+
+  it('plays the two bars before at a sign for two bars', () => {
+    const bar = (count: number, inside: string) =>
+      `</voice></Measure><Measure><measureRepeatCount>${count}</measureRepeatCount><voice>${inside}`
+    const score = inMuseScore(
+      `${chordOf('whole')}${BAR_LINE}${chordOf('half')}${chordOf('half')}${bar(1, '<MeasureRepeat><subtype>2</subtype><durationType>measure</durationType></MeasureRepeat>')}${bar(2, '<Rest><durationType>measure</durationType><duration>4/4</duration></Rest>')}`,
+    )
+    expect(placed(score).map(([at]) => at)).toEqual([0, 4, 6, 8, 12, 14])
+    expect(score.bars.map(({ barRepeat }) => barRepeat)).toEqual([
+      undefined,
+      undefined,
+      2,
+      undefined,
+    ])
+  })
+
+  it('times a triplet inside a triplet, and the notes after it', () => {
+    const three = (base: string, inside: string) =>
+      `<Tuplet><normalNotes>2</normalNotes><actualNotes>3</actualNotes><baseNote>${base}</baseNote></Tuplet>${inside}<endTuplet/>`
+    const score = inMuseScore(
+      `${three('quarter', `${chordOf('quarter')}${three('eighth', chordOf('eighth').repeat(3))}${chordOf('quarter')}`)}${chordOf('half')}`,
+    )
+    expect(score.notes.map((n) => [n.startTick, n.durationTicks])).toEqual([
+      [0, 6720],
+      [6720, 2240],
+      [8960, 2240],
+      [11_200, 2240],
+      [13_440, 6720],
+      [20_160, 20_160],
+    ])
+  })
+
+  it.each([
+    ['first', ['eighth', 'quarter', 'quarter']],
+    ['last', ['quarter', 'quarter', 'eighth']],
+  ])('opens and closes a triplet whose %s beat is a triplet', (_, beats) => {
+    const three = (base: string, inside: string) =>
+      `<Tuplet><normalNotes>2</normalNotes><actualNotes>3</actualNotes><baseNote>${base}</baseNote></Tuplet>${inside}<endTuplet/>`
+    const inside = beats.map((beat) =>
+      beat === 'eighth' ? three(beat, chordOf(beat).repeat(3)) : chordOf(beat),
+    )
+    const xml = mscxToMusicXml(museScore(three('quarter', inside.join('')) + chordOf('half')))
+    const marks = xml
+      .split('<note')
+      .slice(1)
+      .map((note) => [...note.matchAll(/<tuplet type="(\w+)"/g)].map(([, type]) => type))
+    expect(marks).toEqual([['start'], [], [], [], ['stop'], []])
+  })
+
+  it.each([
+    ['another note follows', chordOf('half'), [undefined, 1]],
+    ['the next bar opens', BAR_LINE + chordOf('whole'), [undefined, 1]],
+  ])('puts a grace note played after its note before what follows: %s', (_, after, graces) => {
+    const first = after.startsWith('<Chord') ? 'half' : 'whole'
+    const { notes } = inMuseScore(
+      `${chordOf('eighth', '<grace16after/>')}${chordOf(first)}${after}`,
+    )
+    expect(notes.map(({ marks }) => marks?.grace?.length)).toEqual(graces)
+  })
+})
+
+describe('marks that stay where they were through MuseScore', () => {
+  it('changes the tempo inside a bar on its beat', () => {
+    const allegro =
+      '<direction><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>120</per-minute></metronome></direction-type><sound tempo="120"/></direction>'
+    const adagio =
+      '<direction placement="above"><direction-type><words>Adagio</words></direction-type><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>50</per-minute></metronome></direction-type><offset>4</offset><sound tempo="50"/></direction>'
+    const { first, again } = throughMuseScore(inMusicXml(allegro + adagio + written('C', 4)))
+    expect(first.bars[0]?.tempoChanges).toHaveLength(1)
+    expect(again.bars).toEqual(first.bars)
+  })
+
+  it('holds a syllable over every note MuseScore draws its line to', () => {
+    const { notes } = inMuseScore(
+      `${chordOf('quarter', '<Lyrics><ticks_f>3/4</ticks_f><text>Ah</text></Lyrics><Lyrics><no>1</no><ticks_f>1/2</ticks_f><text>Oh</text></Lyrics>')}${chordOf('quarter')}${chordOf('quarter')}${chordOf('quarter')}`,
+    )
+    expect(notes[0]?.lyrics?.map((syllable) => syllable?.held)).toEqual([3, 2])
+  })
+
+  it('keeps a syllable held in one verse while the other sings on', () => {
+    const { notes } = inMuseScore(
+      `${chordOf('half', '<Lyrics><ticks_f>1/2</ticks_f><text>Ah</text></Lyrics><Lyrics><no>1</no><text>Oh</text></Lyrics>')}${chordOf('half', '<Lyrics><no>1</no><text>la</text></Lyrics>')}`,
+    )
+    expect(notes[0]?.lyrics?.map((syllable) => syllable?.held)).toEqual([1, 0])
+  })
+
+  const wedge = (type: string, voice: number, more = '') =>
+    directed(`<wedge type="${type}" number="${voice}"${more}/>`, voice)
+
+  it('keeps a hairpin in each of two voices over the bar line', () => {
+    const bars = [1, 2].map((voice) => wedge('crescendo', voice) + written('C', 4, voice))
+    const ends = [1, 2].map(
+      (voice) => written('D', 2, voice) + wedge('stop', voice) + written('E', 2, voice),
+    )
+    const { first, again } = throughMuseScore(
+      inMusicXml(`${bars.join(BACK)}${NEXT_WRITTEN_BAR}${ends.join(BACK)}`),
+    )
+    expect(first.spans).toHaveLength(2)
+    expect(again.spans).toEqual(first.spans)
+  })
+
+  it('keeps the words cresc. and dim. of two voices apart', () => {
+    const said = (words: string, voice: number) =>
+      `<direction placement="below"><direction-type><words>${words}</words></direction-type><direction-type><dashes type="start" number="${voice}"/></direction-type><voice>${voice}</voice></direction>${written('C', 2, voice)}${directed(`<dashes type="stop" number="${voice}"/>`, voice)}${written('D', 2, voice)}`
+    const { first, again } = throughMuseScore(
+      inMusicXml(`${said('cresc.', 1)}${BACK}${said('dim.', 2)}`),
+    )
+    expect(first.spans.map(({ voice }) => voice)).toHaveLength(2)
+    expect(again.spans).toEqual(first.spans)
+  })
+
+  it.each([' print-object="no"', ' niente="yes"'])('keeps a hairpin with%s', (look) => {
+    const { first, again } = throughMuseScore(
+      inMusicXml(
+        `${wedge('diminuendo', 1, look)}${written('C', 2)}${wedge('stop', 1)}${written('D', 2)}`,
+      ),
+    )
+    expect(again.spans).toEqual(first.spans)
+  })
+
+  it('keeps the signs on the struck note of a chord with a held one', () => {
+    const held = written('C', 2, 1, '<tied type="start"/>').replace(
+      '<voice>',
+      '<tie type="start"/><voice>',
+    )
+    const chord = `${written('C', 2, 1, '<tied type="stop"/>').replace('<voice>', '<tie type="stop"/><voice>')}${written('E', 2, 1, '<ornaments><trill-mark/></ornaments><technical><up-bow/></technical><articulations><accent/></articulations>', '<chord/>')}`
+    const { first, again } = throughMuseScore(inMusicXml(held + chord))
+    const marks = first.notes.at(-1)?.marks
+    expect(marks).toMatchObject({ ornament: 'trill' })
+    expect(again.notes.at(-1)?.marks?.ornament).toBe('trill')
+    expect(new Set(again.notes.at(-1)?.marks?.articulations)).toEqual(new Set(marks?.articulations))
+  })
+
+  it.each([
+    ['3.6.2', 'ornamentTrill', 'trill'],
+    ['3.6.2', 'ornamentTurn', 'turn'],
+    ['3.6.2', 'ornamentMordent', 'lower-mordent'],
+    ['3.5.2', 'ornamentMordent', 'mordent'],
+    ['3.5.2', 'ornamentMordentInverted', 'lower-mordent'],
+  ])(
+    'reads an ornament MuseScore %s keeps as an articulation: %s',
+    (version, subtype, ornament) => {
+      const inside = `<Articulation><subtype>${subtype}</subtype></Articulation>`
+      const source = museScore(chordOf('whole', inside)).replace(
+        '<Score>',
+        `<programVersion>${version}</programVersion><Score>`,
+      )
+      const { notes } = readMusicXml(mscxToMusicXml(source))
+      expect(notes[0]?.marks?.ornament).toBe(ornament)
+    },
+  )
+
+  it('writes N.C. where the harmony stops', () => {
+    const mscx = musicXmlToMscx(
+      inMusicXml(
+        `<harmony><root><root-step>C</root-step></root><kind text="N.C.">none</kind></harmony>${written('C', 4)}`,
+      ),
+    )
+    expect(mscx).toContain('<Harmony><name>N.C.</name></Harmony>')
+  })
+
+  it('keeps a slur that ends on a rest', () => {
+    const { first, again } = throughMuseScore(
+      inMusicXml(
+        `${written('C', 2, 1, '<slur type="start" number="1"/>')}${rested(2, '<slur type="stop" number="1"/>')}`,
+      ),
+    )
+    expect(first.spans).toHaveLength(1)
+    expect(again.spans).toEqual(first.spans)
+  })
+
+  it('keeps a tie from a grace note to its note', () => {
+    const grace =
+      '<note><grace slash="yes"/><pitch><step>C</step><octave>5</octave></pitch><tie type="start"/><voice>1</voice><type>eighth</type><notations><tied type="start"/></notations></note>'
+    const { first, again } = throughMuseScore(
+      inMusicXml(
+        `${grace}${written('C', 4, 1, '<tied type="stop"/>').replace('<voice>', '<tie type="stop"/><voice>')}`,
+      ),
+    )
+    expect(first.spans).toHaveLength(1)
+    expect(again.spans).toEqual(first.spans)
+  })
+
+  it('keeps a note value set equal to another, and its speed for MuseScore', () => {
+    const equation =
+      '<metronome><beat-unit>quarter</beat-unit><beat-unit-dot/><beat-unit>half</beat-unit></metronome>'
+    const source = inMusicXml(
+      `<direction><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>90</per-minute></metronome></direction-type><sound tempo="90"/></direction>${written('C', 2)}${directed(equation)}${written('D', 2)}`,
+    )
+    const { first, again } = throughMuseScore(source)
+    expect(first.notes[1]?.marks?.tempoEquation).toEqual({ from: '4.', to: '2' })
+    expect(again.notes).toEqual(first.notes)
+    expect(musicXmlToMscx(source)).toContain('<tempo>2</tempo>')
+  })
+
+  it('ends a hairpin where its end stands, as MuseScore does, whatever length the file gives', () => {
+    const { spans } = inMuseScore(
+      `<Spanner type="HairPin"><HairPin><subtype>1</subtype></HairPin><next><location><fractions>3/8</fractions></location></next></Spanner>${chordOf('half')}<Spanner type="HairPin"><prev><location><fractions>-3/8</fractions></location></prev></Spanner>${chordOf('half')}`,
+    )
+    expect(spans.map(({ span }) => [span.from, span.to])).toEqual([[0, 2 * QUARTER]])
+  })
+
+  it('keeps the hyphen MuseScore sets as a symbol inside a word', () => {
+    const { notes } = inMuseScore(
+      chordOf('whole', '<Lyrics><text>Nu<sym>functionMinus</sym>i</text></Lyrics>'),
+    )
+    expect(notes[0]?.lyrics?.[0]?.text).toBe('Nu-i')
+  })
+
+  it.each([
+    ['<sym>coda</sym> Coda', 'Coda'],
+    ['B<sym>accidentalFlat</sym> clarinet', 'B♭ clarinet'],
+  ])('reads the words of %s', (words, text) => {
+    const { notes } = inMuseScore(`<StaffText><text>${words}</text></StaffText>${WHOLE}`)
+    expect(notes[0]?.marks?.text).toBe(text)
+  })
+
+  it('reads the beat of a metronome mark in bold', () => {
+    const score = inMuseScore(
+      `<Tempo><tempo>2</tempo><text><b><sym>metNoteHalfUp</sym> = 60</b></text></Tempo>${WHOLE}`,
+    )
+    expect(score).toMatchObject({ tempoUnit: '2', tempo: 120 })
+  })
+
+  it('counts the bars from one again after a section break', () => {
+    const { bars } = inMuseScore(
+      `${WHOLE}${BAR_LINE}${WHOLE}</voice><LayoutBreak><subtype>section</subtype></LayoutBreak></Measure><Measure><voice>${WHOLE}${BAR_LINE}${WHOLE}`,
+    )
+    expect(bars.map(({ numberFrom }) => numberFrom)).toEqual([undefined, undefined, 1, undefined])
+  })
+})

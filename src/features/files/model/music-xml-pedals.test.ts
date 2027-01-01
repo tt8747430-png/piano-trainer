@@ -23,3 +23,12 @@ it('writes the sostenuto and una corda pedals to MusicXML and reads each back as
   const again = writeDraft(draftOfScore(readMusicXml(xml)).draft)
   expect(again.pedal).toBe(PEDALLED.pedal)
 })
+
+it('writes the piano’s pedal under the piano, not under the instrument below it', () => {
+  const xml = musicXmlOf(
+    { ...PEDALLED, pianoAt: 1, staves: [{ notes: 'E5/4 | E5/4' }, { notes: 'C3/4 | C3/4' }] },
+    { ...NAMES, staffNames: ['Flute', 'Cello'] },
+  )
+  const parts = xml.split('<part id=').slice(1)
+  expect(parts.map((part) => part.includes('<pedal '))).toEqual([false, true, false])
+})

@@ -314,11 +314,13 @@ const stepAndAlter = (
   return step + text(`${prefix}-alter`, note.accidental, signed ? { 'print-object': 'no' } : {})
 }
 
+export const NO_CHORD_TEXT = 'N.C.'
+
 export const NO_CHORD_XML = tag(
   'harmony',
   {},
   tag('root', {}, text('root-step', 'C')),
-  tag('kind', { text: 'N.C.' }, 'none'),
+  tag('kind', { text: NO_CHORD_TEXT }, 'none'),
 )
 
 export function harmonyXml(chord: Chord, offset = 0, look?: ChordLook): string {

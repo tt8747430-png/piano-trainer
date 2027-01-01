@@ -154,6 +154,9 @@ export function parseXml(text: string): XmlElement {
   return element()
 }
 
+export const elementsOf = (element: XmlElement): readonly XmlElement[] =>
+  element.children.filter((child) => typeof child !== 'string')
+
 export const childrenOf = (element: XmlElement, name: string): XmlElement[] =>
   element.children.filter(
     (child): child is XmlElement => typeof child !== 'string' && child.name === name,

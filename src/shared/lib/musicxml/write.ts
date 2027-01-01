@@ -92,6 +92,7 @@ import {
   needsRatio,
   layerNumber,
   NOTE_VALUES,
+  PIANO_STAVES,
   ticksOf,
   type Measure,
   type Score,
@@ -115,6 +116,7 @@ import {
   spanOpens,
 } from '@piano/music/notation'
 import { harmonyXml, NO_CHORD_XML } from './harmony'
+import { instrumentId } from './instrument-ids'
 import { jazzOf, jazzXml } from './jazz-lines'
 import {
   SOFTWARE,
@@ -307,15 +309,13 @@ const ossiaPart = (part: Part, staff: StaffId): Part => ({
   ossia: true,
 })
 
-const instrumentId = (part: Pick<Part, 'id'>, at: number) => `${part.id}-I${at + 1}`
-
 function scoreInstruments(part: Part): string {
   if (part.doubling)
     return part.doubling.instruments
       .map((instrument, at) =>
         tag(
           'score-instrument',
-          { id: instrumentId(part, at) },
+          { id: instrumentId(part.id, at) },
           text('instrument-name', instrument.name),
         ),
       )
@@ -323,7 +323,7 @@ function scoreInstruments(part: Part): string {
         part.doubling.instruments.map((instrument, at) =>
           tag(
             'midi-instrument',
-            { id: instrumentId(part, at) },
+            { id: instrumentId(part.id, at) },
             text('midi-channel', at + 1),
             instrument.program === undefined ? '' : text('midi-program', instrument.program),
           ),
@@ -332,10 +332,10 @@ function scoreInstruments(part: Part): string {
       .join('')
   if (part.staves.length < 2) return ''
   return (
-    tag('score-instrument', { id: instrumentId(part, 0) }, text('instrument-name', part.name)) +
+    tag('score-instrument', { id: instrumentId(part.id, 0) }, text('instrument-name', part.name)) +
     tag(
       'midi-instrument',
-      { id: instrumentId(part, 0) },
+      { id: instrumentId(part.id, 0) },
       text('midi-channel', 1),
       text('midi-program', 1),
     )
@@ -476,9 +476,11 @@ export function scoreToMusicXml(written: Score, options: MusicXmlOptions = {}): 
     ossiaBeside(part, side).map((ossia) =>
       new PartWriter(ossia.staves.reduce(ossiaScore, score), ossia, false, false, options).write(),
     )
+  const isPianoStaff = (staff: StaffId) => PIANO_STAVES.some((each) => each === staff)
+  const pedalled = parts.find((part) => part.staves.some(isPianoStaff)) ?? parts.at(-1)
   const body = parts.flatMap((part, index) => [
     ...ossias(part, 'above'),
-    new PartWriter(score, part, index === 0, index === parts.length - 1, options).write(),
+    new PartWriter(score, part, index === 0, part === pedalled, options).write(),
     ...ossias(part, 'below'),
   ])
   return [
@@ -545,6 +547,11 @@ const NOTE_LINE_XML: Readonly<Record<NoteLineLook, string>> = {
 const octaveSize = (line: OctaveLine): 8 | 15 | 22 =>
   line.startsWith('22') ? 22 : line.startsWith('15') ? 15 : 8
 
+interface Sung {
+  readonly hyphen: boolean
+  readonly held: number
+}
+
 interface Open {
   readonly staff: StaffId
   readonly voice: number
@@ -588,27 +595,42 @@ const tieCloses = (event: ScoreEvent, { to, pitch }: ScoreTie): boolean =>
   event.notes.some((n) => n.midi === pitch && !n.into)
 
 function addEdge(edges: Map<string, SpanEdge[]>, key: string, edge: SpanEdge) {
-  edges.set(key, [...(edges.get(key) ?? []), edge])
+  const there = edges.get(key)
+  if (there) there.push(edge)
+  else edges.set(key, [edge])
+}
+
+function eventsByVoice(
+  score: Score,
+  staves: readonly StaffId[],
+): ReadonlyMap<StaffId, ReadonlyMap<number, readonly Layered[]>> {
+  const indexed = new Map<StaffId, Map<number, Layered[]>>(
+    staves.map((staff) => [staff, new Map()]),
+  )
+  for (const measure of score.measures)
+    staves.forEach((staff, s) => {
+      const voices = indexed.get(staff)
+      measure.staves[staff]?.forEach((voice, v) => {
+        const sings = voice.voice ?? 1
+        const events = voices?.get(sings) ?? []
+        voices?.set(sings, events)
+        for (const event of voice.events)
+          events.push({
+            number: s * 4 + layerNumber(voice, v),
+            event,
+            length: ticksOf(event.duration, score.meter),
+          })
+      })
+    })
+  return indexed
 }
 
 function spanEdges(score: Score, staves: readonly StaffId[]): Map<string, SpanEdge[]> {
   const edges = new Map<string, SpanEdge[]>()
+  const voices = eventsByVoice(score, staves)
   for (const span of score.spans ?? []) {
-    const s = staves.indexOf(span.staff)
-    if (s < 0) continue
-    const layered = (own: boolean, staff = span.staff, sings = voiceOf(span)): Layered[] =>
-      score.measures.flatMap((measure) =>
-        (measure.staves[staff] ?? []).flatMap((voice, v) =>
-          ((voice.voice ?? 1) === sings) === own
-            ? voice.events.map((event) => ({
-                number: staves.indexOf(staff) * 4 + layerNumber(voice, v),
-                event,
-                length: ticksOf(event.duration, score.meter),
-              }))
-            : [],
-        ),
-      )
-    const events = layered(true)
+    if (!staves.includes(span.staff)) continue
+    const events = voices.get(span.staff)?.get(voiceOf(span)) ?? []
     const around = (at: Tick) =>
       events.find(({ event, length }) => event.tick <= at && at < event.tick + length) ??
       events.findLast(({ event }) => event.tick <= at)
@@ -628,7 +650,8 @@ function spanEdges(score: Score, staves: readonly StaffId[]): Map<string, SpanEd
     const crossing = endStaffOf(span)
     const endStaff = crossing ? crossedStaff(span.staff, crossing) : span.staff
     if (!staves.includes(endStaff)) continue
-    const closing = layered(true, endStaff, endVoiceOf(span))
+    const endVoices = voices.get(endStaff)
+    const closing = endVoices?.get(endVoiceOf(span)) ?? []
     if (span.kind === 'tie') {
       const opened = events.find(({ event }) => tieOpens(event, span))
       const closed = closing.find(({ event }) => tieCloses(event, span))
@@ -642,9 +665,9 @@ function spanEdges(score: Score, staves: readonly StaffId[]): Map<string, SpanEd
       events.find(({ event }) => event.tick >= span.from)
     const end =
       closing.find(({ event }) => slurCloses(event, span.to)) ??
-      layered(false, endStaff, endVoiceOf(span)).find(
-        ({ event }) => event.kind !== 'rest' && slurCloses(event, span.to),
-      ) ??
+      [...(endVoices ?? [])]
+        .flatMap(([voice, others]) => (voice === endVoiceOf(span) ? [] : others))
+        .find(({ event }) => event.kind !== 'rest' && slurCloses(event, span.to)) ??
       closing.findLast(({ event }) => event.tick <= span.to)
     if (!start || !end || !spanReaches(span, start.event.tick, end.event.tick)) continue
     addEdge(edges, edgeKey(start.number, start.event.tick), { span, stop: false, offset: 0 })
@@ -693,10 +716,10 @@ function lowestFree(used: ReadonlyMap<ScoreSpan, number>): number {
 }
 
 const writtenTimes = (measures: readonly Measure[]): readonly TimeSignature[] =>
-  measures.reduce<TimeSignature[]>(
-    (times, measure) => [...times, (measure.irregular && times.at(-1)) || measure.time],
-    [],
-  )
+  measures.reduce<TimeSignature[]>((times, measure) => {
+    times.push((measure.irregular && times.at(-1)) || measure.time)
+    return times
+  }, [])
 
 const BAR_STYLE: Readonly<Record<Barline, string>> = {
   repeat: 'light-heavy',
@@ -720,6 +743,43 @@ const silentBar = (ticks: Tick): string =>
     text('voice', 1),
   )
 
+function lyricsXml(
+  lyrics: NoteLyrics,
+  sung: Map<number, Sung>,
+  place: LyricsPlace | undefined,
+): string {
+  const verses = Math.max(lyrics.length, ...[...sung.keys()].map((verse) => verse + 1))
+  return Array.from({ length: verses }, (_, verse) => {
+    const syllable = lyrics[verse]
+    if (!syllable) return heldXml(verse, sung)
+    const open = sung.get(verse)?.hyphen ?? false
+    sung.set(verse, { hyphen: syllable.hyphen, held: syllable.held })
+    return tag(
+      'lyric',
+      {
+        number: verse + 1,
+        ...(place === 'above' ? { placement: 'above' } : {}),
+      },
+      syllableXml(syllable, open),
+      syllable.held > 0 ? tag('extend', { type: 'start' }) : '',
+    )
+  }).join('')
+}
+
+const heldOn = (sung: Map<number, Sung>): string =>
+  [...sung.keys()].map((verse) => heldXml(verse, sung)).join('')
+
+function heldXml(verse: number, sung: Map<number, Sung>): string {
+  const last = sung.get(verse)
+  if (!last || last.held <= 0) return ''
+  sung.set(verse, { ...last, held: last.held - 1 })
+  return tag(
+    'lyric',
+    { number: verse + 1 },
+    tag('extend', { type: last.held === 1 ? 'stop' : 'continue' }),
+  )
+}
+
 class PartWriter {
   private readonly tied = new Map<StaffId, Map<number, Set<number>>>()
   private readonly carried = new Map<StaffId, Map<number, Set<number>>>()
@@ -729,9 +789,7 @@ class PartWriter {
   private readonly slurNumbers = new Map<ScoreSpan, number>()
   private readonly slurred = new Set<ScoreSpan>()
   private readonly wedgeNumbers = new Map<ScoreSpan, number>()
-  private readonly held = new Map<number, number>()
-  private readonly words = new Map<number, boolean>()
-  private sung: string | undefined
+  private readonly sung = new Map<string, Map<number, Sung>>()
   private readonly divisions: number
   private readonly passages: ReadonlyMap<number, number>
   private readonly times: readonly TimeSignature[]
@@ -740,14 +798,14 @@ class PartWriter {
   private readonly score: Score
   private readonly part: Part
   private readonly top: boolean
-  private readonly bottom: boolean
+  private readonly pedalled: boolean
   private readonly options: MusicXmlOptions
 
-  constructor(score: Score, part: Part, top: boolean, bottom: boolean, options: MusicXmlOptions) {
+  constructor(score: Score, part: Part, top: boolean, pedalled: boolean, options: MusicXmlOptions) {
     this.score = score
     this.part = part
     this.top = top
-    this.bottom = bottom
+    this.pedalled = pedalled
     this.options = options
     this.divisions = ticksOf({ value: 4, dots: 0 }, score.meter)
     this.passages = passageNumbers(score.measures)
@@ -788,7 +846,7 @@ class PartWriter {
         'above',
         text('words', doubling.instruments[now]?.change ?? ''),
         offset > 0 ? text('offset', offset) : '',
-        tag('sound', {}, tag('instrument-change', { id: instrumentId(this.part, now) })),
+        tag('sound', {}, tag('instrument-change', { id: instrumentId(this.part.id, now) })),
       ),
     ]
   }
@@ -804,7 +862,7 @@ class PartWriter {
 
   private instrumentOf(measure: Measure): string {
     const now = this.part.doubling?.playing[this.score.measures.indexOf(measure)]
-    return now === undefined ? '' : tag('instrument', { id: instrumentId(this.part, now) })
+    return now === undefined ? '' : tag('instrument', { id: instrumentId(this.part.id, now) })
   }
 
   private staffNumber(staff: StaffId) {
@@ -856,7 +914,7 @@ class PartWriter {
     this.ending = this.tiesEnding(voices, measure)
     const lowest = staves.at(-1)
     voices.forEach(({ staff, voice, number, first }, at) => {
-      const pedal = this.bottom && staff === lowest && first
+      const pedal = this.pedalled && staff === lowest && first
       out.push(...this.voice(voice.events, measure, staff, number, at === 0 && this.top, pedal))
       if (at < voices.length - 1) {
         const length = voice.events.reduce(
@@ -1415,12 +1473,12 @@ class PartWriter {
       event.notes.findIndex((written) => tied.has(written.midi) || carried.has(written.midi)),
       0,
     )
-    if (event.lyrics) this.sung ??= key
+    const sung = this.sungBy(key)
     const lyrics = event.lyrics
-      ? this.lyrics(event.lyrics, this.lyricsPlace(staff, voice))
-      : this.sung === key && !continued
-        ? this.heldOn()
-        : ''
+      ? lyricsXml(event.lyrics, sung, this.lyricsPlace(staff, voice))
+      : continued
+        ? ''
+        : heldOn(sung)
     event.notes.forEach((written, i) => {
       const ends =
         [tied.delete(written.midi), carried.delete(written.midi)].includes(true) ||
@@ -1829,39 +1887,10 @@ class PartWriter {
     return ownLyricsPlace(lyricsPlaces, this.score, staff, voice) ?? lyricsPlace
   }
 
-  private lyrics(lyrics: NoteLyrics, place: LyricsPlace | undefined): string {
-    const verses = Math.max(lyrics.length, ...[...this.held.keys()].map((verse) => verse + 1))
-    return Array.from({ length: verses }, (_, verse) => {
-      const syllable = lyrics[verse] ?? null
-      if (!syllable) return this.extended(verse)
-      const open = this.words.get(verse) ?? false
-      this.words.set(verse, syllable.hyphen)
-      this.held.set(verse, syllable.held)
-      return tag(
-        'lyric',
-        {
-          number: verse + 1,
-          ...(place === 'above' ? { placement: 'above' } : {}),
-        },
-        syllableXml(syllable, open),
-        syllable.held > 0 ? tag('extend', { type: 'start' }) : '',
-      )
-    }).join('')
-  }
-
-  private heldOn(): string {
-    return [...this.held.keys()].map((verse) => this.extended(verse)).join('')
-  }
-
-  private extended(verse: number): string {
-    const left = this.held.get(verse) ?? 0
-    if (left <= 0) return ''
-    this.held.set(verse, left - 1)
-    return tag(
-      'lyric',
-      { number: verse + 1 },
-      tag('extend', { type: left === 1 ? 'stop' : 'continue' }),
-    )
+  private sungBy(key: string): Map<number, Sung> {
+    const sung = this.sung.get(key) ?? new Map<number, Sung>()
+    this.sung.set(key, sung)
+    return sung
   }
 }
 

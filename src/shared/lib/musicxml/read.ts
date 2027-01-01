@@ -1184,18 +1184,13 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             }
             readDirection(child, {
               mark: later,
-              wedge: (number, opening) => {
-                const kind = `wedge ${number} `
+              hairpin: (line, number, opening) => {
+                const kind = `${line} ${number} `
                 const own = `${kind}${staff}`
                 const elsewhere = [...openWedges.keys()].find((each) => each.startsWith(kind))
                 closeWedge(opening || openWedges.has(own) ? own : (elsewhere ?? own))
                 if (opening) openWedges.set(own, { staff, voice, from: tick, opening })
               },
-              gradual: (opening) => {
-                closeWedge(`words ${staff}`)
-                openWedges.set(`words ${staff}`, { staff, voice, from: tick, opening })
-              },
-              gradualEnd: () => closeWedge(`words ${staff}`),
               pedal: (kind, level, side) =>
                 pedal.push({
                   tick,
@@ -1758,9 +1753,11 @@ function bracketOf({ id, form, start, stop }: WrittenLine): BracketLine {
 
 interface DirectionReader {
   readonly mark: (marks: NoteMarks) => void
-  readonly wedge: (number: string, opening: HairpinOpening | null) => void
-  readonly gradual: (opening: HairpinOpening) => void
-  readonly gradualEnd: () => void
+  readonly hairpin: (
+    line: 'wedge' | 'words',
+    number: string,
+    opening: HairpinOpening | null,
+  ) => void
   readonly pedal: (kind: Pedal, level?: PedalLevel, side?: SidePedal) => void
   readonly sostenuto: Set<string>
   readonly octave: (line: OctaveLine | undefined) => void
@@ -1859,14 +1856,15 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           break
         }
         case 'dashes': {
-          if (child.attrs.type === 'stop') read.gradualEnd()
+          if (child.attrs.type === 'stop') read.hairpin('words', child.attrs.number ?? '1', null)
           break
         }
         case 'wedge': {
           const kind = child.attrs.type
           const form = kind === 'crescendo' ? 'cresc' : kind === 'diminuendo' ? 'dim' : null
           if (kind === 'continue') break
-          read.wedge(
+          read.hairpin(
+            'wedge',
             child.attrs.number ?? '1',
             form && {
               kind: 'hairpin',
@@ -1939,7 +1937,7 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           }
           const gradual = dashes?.attrs.type === 'start' ? hairpinWordsOf(words) : null
           if (gradual) {
-            read.gradual(gradual)
+            read.hairpin('words', dashes?.attrs.number ?? '1', gradual)
             break
           }
           if (withDynamic) {

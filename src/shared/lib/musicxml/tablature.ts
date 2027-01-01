@@ -1,5 +1,5 @@
 import { STEPS } from './tables'
-import { childOf, childrenOf, numberAt, textAt, textOf, type XmlElement } from './xml'
+import { childOf, childrenOf, elementsOf, numberAt, textAt, textOf, type XmlElement } from './xml'
 
 const STAFF_SIGNS: readonly string[] = ['clef', 'staff-details', 'key', 'time', 'transpose']
 
@@ -9,9 +9,6 @@ interface Untabbed {
 }
 
 const staffNumber = (element: XmlElement): number => numberAt(element, 'staff') ?? 1
-
-const elementsOf = (element: XmlElement): XmlElement[] =>
-  element.children.filter((child) => typeof child !== 'string')
 
 function tabStaves(measures: readonly XmlElement[]): number[] {
   const signs = new Map<number, Set<string>>()
