@@ -6,7 +6,7 @@ import parts from 'virtual:kit-options'
 import { useTranslation } from 'react-i18next'
 import { Switch } from '@piano/ui/primitives/switch'
 import { codeOf } from '../model/code-of'
-import { controlsOf, isPlain, presetValue, type Value } from '../model/controls'
+import { controlsOf, isPlain, presetValue, type Control, type Value } from '../model/controls'
 import type { ComponentName } from '../model/pages'
 import { HIDDEN, ONLY_WITH, rangeOf } from '../model/playable'
 import { changeTarget, targetProps } from '../model/target'
@@ -18,18 +18,10 @@ const REACHED = 'button, a[href], input, textarea, [role=slider], [tabindex="0"]
 
 type Changes = Readonly<Record<string, Value>>
 
-const optionsOf = (name: string) => parts[name]?.options ?? []
-const keyOf = (of: string, prop: string) => `${of}.${prop}`
-
-function changed(element: ReactElement, of: string, changes: Changes, icon: boolean): ReactElement {
-  const shown = changeTarget(element, of, (target) => {
-    const own = Object.fromEntries(
-      Object.entries(changes)
-        .filter(([key]) => key.startsWith(`${of}.`))
-        .map(([key, value]) => [key.slice(of.length + 1), value]),
-    )
-    return cloneElement(target, { ...own, ...(icon ? { icon: Plus } : {}) })
-  })
+function changed(element: ReactElement, name: string, changes: Changes, icon: boolean) {
+  const shown = changeTarget(element, name, (target) =>
+    cloneElement(target, { ...changes, ...(icon ? { icon: Plus } : {}) }),
+  )
   return shown ?? element
 }
 
@@ -46,7 +38,7 @@ export function Playground({
   element: ReactElement
   opened?: ReactElement | undefined
   mounted?: ReactElement
-  reach: (of: string, prop: string, wanted: Value) => boolean
+  reach: (prop: string, wanted: Value) => boolean
   onReset: () => void
   wide: boolean
 }) {
@@ -60,47 +52,38 @@ export function Playground({
   const stage = useRef<HTMLDivElement>(null)
   const shown = changed(element, name, changes, icon)
 
-  const sections = [name].map((of) => {
-    const props = targetProps(shown, of) ?? {}
-    const given = targetProps(element, of) ?? {}
-    const unmet = Object.entries(ONLY_WITH[of] ?? {})
-      .filter(([, [prop, value]]) => props[prop] !== value)
-      .map(([prop]) => prop)
-    const words = changes[keyOf(of, 'children')] ?? given.children
-    return {
-      of,
-      controls: controlsOf(optionsOf(of), { ...props, children: words }, [
-        ...(HIDDEN[of] ?? []),
-        ...unmet,
-      ]),
-    }
-  })
-  const opens = optionsOf(name).some((option) => option.name === 'open')
+  const options = parts[name]?.options ?? []
+  const given = targetProps(element, name) ?? {}
+  const props = targetProps(shown, name) ?? {}
+  const unmet = Object.entries(ONLY_WITH[name] ?? {})
+    .filter(([, [prop, value]]) => props[prop] !== value)
+    .map(([prop]) => prop)
+  const controls = controlsOf(options, { ...props, children: changes.children ?? given.children }, [
+    ...(HIDDEN[name] ?? []),
+    ...unmet,
+  ])
+  const opens = options.some((option) => option.name === 'open')
   const takesIcon =
-    typeof targetProps(element, name)?.children === 'string' &&
-    optionsOf(name).some((option) => option.name === ICON)
+    typeof given.children === 'string' && options.some((option) => option.name === ICON)
 
-  const reached = () => (opens ? null : stage.current?.querySelector(REACHED))
   useLayoutEffect(() => {
-    const element = opens ? null : stage.current?.querySelector(REACHED)
-    setStates(element ? statesShownBy(element) : [])
+    const reached = opens ? null : stage.current?.querySelector(REACHED)
+    setStates(reached ? statesShownBy(reached) : [])
   }, [opens, changes, icon, round])
   useLayoutEffect(() => {
-    const element = reached()
-    if (!element || forced === 'rest') return
-    element.setAttribute(FORCED, forced)
-    return () => element.removeAttribute(FORCED)
+    const reached = opens ? null : stage.current?.querySelector(REACHED)
+    if (!reached || forced === 'rest') return
+    reached.setAttribute(FORCED, forced)
+    return () => reached.removeAttribute(FORCED)
   })
 
-  const change = (of: string, prop: string, value: Value) => {
-    const key = keyOf(of, prop)
-    const given = targetProps(element, of)?.[prop]
-    const preset = presetValue(optionsOf(of).find((option) => option.name === prop)?.preset)
+  const change = (prop: string, value: Value) => {
+    const preset = presetValue(options.find((option) => option.name === prop)?.preset)
     const plain =
-      given === undefined && (value === (preset ?? false) || value === '' || isPlain(value))
-    const kept = Object.fromEntries(Object.entries(changes).filter(([each]) => each !== key))
-    const settled = value === given || plain || reach(of, prop, value)
-    setChanges(settled ? kept : { ...kept, [key]: value })
+      given[prop] === undefined && (value === (preset ?? false) || value === '' || isPlain(value))
+    const kept = Object.fromEntries(Object.entries(changes).filter(([each]) => each !== prop))
+    const settled = value === given[prop] || plain || reach(prop, value)
+    setChanges(settled ? kept : { ...kept, [prop]: value })
   }
   const reset = () => {
     setChanges({})
@@ -110,21 +93,18 @@ export function Playground({
     onReset()
   }
 
-  const fields = sections.flatMap(({ of, controls }) =>
-    controls.map((control) => ({ key: keyOf(of, control.name), of, control })),
-  )
-  const rare = fields.filter(
-    ({ key, control }) =>
-      !Object.hasOwn(changes, key) &&
+  const rare = controls.filter(
+    (control) =>
+      !Object.hasOwn(changes, control.name) &&
       (control.kind === 'text' ? control.value === '' : control.kind === 'number') &&
-      targetProps(element, name)?.[control.name] === undefined,
+      given[control.name] === undefined,
   )
-  const fieldOf = ({ key, of, control }: (typeof fields)[number]) => (
+  const fieldOf = (control: Control) => (
     <ControlField
-      key={key}
+      key={control.name}
       control={control}
-      range={rangeOf(of, control.name, targetProps(shown, of) ?? {})}
-      onChange={(value) => change(of, control.name, value)}
+      range={rangeOf(name, control.name, props)}
+      onChange={(value) => change(control.name, value)}
     />
   )
 
@@ -163,20 +143,20 @@ export function Playground({
             </div>
           </div>
         </div>
-        {fields.length > 0 || takesIcon ? (
+        {controls.length > 0 || takesIcon ? (
           <div
             role="group"
             aria-label={t('play.controls')}
             className="grid grid-cols-1 gap-x-8 px-4 py-2 @2xl:grid-cols-2"
           >
-            {fields.filter(({ control }) => control.kind === 'choice').map(fieldOf)}
+            {controls.filter(({ kind }) => kind === 'choice').map(fieldOf)}
             {takesIcon ? (
               <ControlRow label={ICON}>
                 {(id) => <Switch id={id} checked={icon} onCheckedChange={setIcon} />}
               </ControlRow>
             ) : null}
-            {fields
-              .filter((field) => field.control.kind !== 'choice' && (more || !rare.includes(field)))
+            {controls
+              .filter((control) => control.kind !== 'choice' && (more || !rare.includes(control)))
               .map(fieldOf)}
             <div className="col-span-full flex items-center justify-between">
               {rare.length > 0 || more ? (

@@ -113,9 +113,9 @@ export function Live<T>({
         name={playing}
         element={element}
         opened={opened}
-        reach={(of, prop, wanted) => {
+        reach={(prop, wanted) => {
           const next = statesWith(value, wanted).filter(
-            (state) => targetProps(children(state, setValue), of)?.[prop] === wanted,
+            (state) => targetProps(children(state, setValue), playing)?.[prop] === wanted,
           )
           for (const state of next.slice(0, 1)) setValue(state)
           return next.length > 0

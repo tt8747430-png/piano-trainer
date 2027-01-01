@@ -91,7 +91,7 @@ const markOf = (kind: ScoreMark['kind']) =>
     box: {
       left: measures[0]?.x ?? 0,
       top: staffTop,
-      height: staffBottom - staffTop,${kind === 'caret' ? '' : '\n      width: measures[0]?.width ?? 0,'}
+      height: staffBottom - staffTop,${kind === 'caret' || kind === 'stop' ? '' : '\n      width: measures[0]?.width ?? 0,'}
     },
   },
 ]`,
