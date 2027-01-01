@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import { readDraft, writeDraft } from '@/entities/piece'
 import { barsChosen } from './form-edits'
+import { doublesJoined } from './notes'
 import { createEditorStore } from './store'
 
 const opened = (rh: string, lh: string) =>
@@ -46,5 +47,30 @@ it('ends a held note where its own voice strikes the same key again', () => {
     [72, 1, 1],
     [79, 1, 1],
     [76, 2, 2],
+  ])
+})
+
+it('keeps the words, the finger and the articulations of both notes it joins', () => {
+  const [long] = opened('C5/4', 'r/4').getState().draft.hands.rh
+  if (!long) throw new Error('a note was written')
+  const joined = doublesJoined([
+    { ...long, marks: { articulations: ['accent'] } },
+    {
+      ...long,
+      durationTicks: 10080,
+      finger: 3,
+      courtesy: true,
+      lyrics: [{ text: 'la', hyphen: false, held: false }],
+      marks: { articulations: ['staccato', 'accent'], dynamic: 'p' },
+    },
+  ])
+  expect(joined).toEqual([
+    {
+      ...long,
+      finger: 3,
+      courtesy: true,
+      lyrics: [{ text: 'la', hyphen: false, held: false }],
+      marks: { articulations: ['accent', 'staccato'], dynamic: 'p' },
+    },
   ])
 })

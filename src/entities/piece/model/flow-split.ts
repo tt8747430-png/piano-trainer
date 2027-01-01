@@ -5,6 +5,7 @@ import {
   spanAt,
   voiceOf,
   type RehearsalMark,
+  type Span,
   type Tick,
 } from '@piano/music'
 import { staffPlace } from '@piano/music/notation'
@@ -58,12 +59,22 @@ function endIn(draft: Draft, span: DraftSpan, { end }: Window): Tick | undefined
   return starts.length > 0 ? Math.max(...starts) : undefined
 }
 
+function onOneStaff(span: Span): Span {
+  if (span.kind === 'hairpin') return span
+  const { endsOn: _staff, endVoice: _voice, ...own } = span
+  return own
+}
+
 function spanIn(draft: Draft, span: DraftSpan, window: Window): DraftSpan[] {
   const to = within(span.from, window) ? endIn(draft, span, window) : undefined
   if (to === undefined) return []
   return [
     {
-      ...spanAt(spanOf(span), span.from - window.start, to - window.start),
+      ...spanAt(
+        to === span.to ? spanOf(span) : onOneStaff(spanOf(span)),
+        span.from - window.start,
+        to - window.start,
+      ),
       layer: span.layer,
       ...(span.ossia ? { ossia: true } : {}),
     },

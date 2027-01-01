@@ -13,6 +13,7 @@ import {
   setFlowPlayers,
   songFlows,
 } from './flows'
+import { readDraft, writeDraft } from './draft'
 import { splitFlow } from './flow-edits'
 import type { PieceMusic } from './music'
 import { musicOfSaved } from './saved-music'
@@ -150,4 +151,27 @@ it.each([
   }
   const [first] = songFlows(splitFlow(song, 2))
   expect(first?.music.staves?.[0]?.spans).toEqual(to && [{ kind, from, to }])
+})
+
+it('ends a slur that crossed to the other staff on its own staff when it is split', () => {
+  const draft = readDraft({
+    key: 'C',
+    meter: '4/4',
+    tempo: 80,
+    pattern: 'r1',
+    lines: ['{verse} C C'],
+    hands: { rh: 'C5/2 D5/2 | r/4', lh: 'C3/4 | G3/4' },
+  })
+  const crossing = {
+    kind: 'slur',
+    layer: 'rh',
+    from: 0,
+    to: 40320,
+    endsOn: 'below',
+    endVoice: 2,
+  } as const
+  const [first] = songFlows(splitFlow(writeDraft({ ...draft, spans: [crossing] }), 1))
+  expect(first && readDraft(first.music).spans).toEqual([
+    { kind: 'slur', layer: 'rh', from: 0, to: 20160 },
+  ])
 })

@@ -187,6 +187,7 @@ import {
   GRACE_EDITS,
   graceNotes,
   type GraceEdit,
+  insertionAt,
   makeRoom,
   notesAt,
   respellNotes,
@@ -240,7 +241,7 @@ import {
 } from './instruments'
 import { playersNumbered } from './player-numbers'
 import { editMovements, movesCaret } from './movements'
-import { roomBefore, stopCarried } from './insert-stop'
+import { stopCarried } from './insert-stop'
 import {
   INSERT_SCOPES,
   insertReach,
@@ -1279,8 +1280,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       const ticks = stepOf(enters)
       const reach = insertReach(state)
       const room = state.insert ? makeRoom(draft, layer, caret, ticks, reach) : draft
-      const lasts =
-        state.insert && reach.scope !== 'bar' ? roomBefore(reach.stop, caret, ticks) : ticks
+      const lasts = state.insert ? insertionAt(draft, caret, ticks, reach).ticks : ticks
       const result = writeRest(room, layer, caret, lasts)
       return stillEntering(
         enters,

@@ -866,6 +866,16 @@ const SHORTEST = TICKS_PER_BEAT / 32
 
 export const fitsBarLength = (ticks: Tick): boolean => ticks % SHORTEST === 0
 
+export function canLengthenBar(draft: Draft, at: Tick, ticks: Tick): boolean {
+  const index = barsOf(draft).findIndex(({ start, bar }) => at >= start && at < start + bar.ticks)
+  const bar = barsOf(draft)[index]?.bar
+  return (
+    bar !== undefined &&
+    fitsBarLength(ticks) &&
+    bar.ticks + ticks <= longestBar(barMeter(draft, index))
+  )
+}
+
 export function lengthenBar(draft: Draft, at: Tick, ticks: Tick): Draft {
   const placed = barsOf(draft).find(({ start, bar }) => at >= start && at < start + bar.ticks)
   if (!placed) return draft

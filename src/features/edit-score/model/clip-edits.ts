@@ -5,6 +5,7 @@ import { selectionSpan, startOf } from './caret-moves'
 import { chosenNotes, chosenSpan, spellSpan, takenAway } from './chosen'
 import {
   clipFits,
+  clipWithin,
   copyNotes,
   pasteArticulations,
   pasteAsOssia,
@@ -18,7 +19,7 @@ import { noteRows, selectedStaves } from './chord-note'
 import { isHandLayer, type Draft, type Layer, type NoteLayer } from '@/entities/piece'
 import { barsChosen, chosenBars } from './form-edits'
 import { commit } from './history'
-import { deleteNotes, notesAt } from './notes'
+import { deleteNotes, insertionAt, notesAt } from './notes'
 import { hasLyrics, pasteLyrics } from './pasted-lyrics'
 import { insertReach, type ClipEdit, type EditorState } from './state'
 
@@ -71,18 +72,21 @@ interface Pasted {
   readonly lowest?: NoteLayer
 }
 
-function pastedAcross(state: EditorState, draft: Draft, at: Tick, clip: NotesClip): Pasted {
-  const { layer, insert, insertScope, insertStop: stop } = state
+function pastedAcross(state: EditorState, draft: Draft, at: Tick, copied: NotesClip): Pasted {
+  const { layer, insert } = state
   if (layer === 'chords') return { draft, end: at }
+  const { reach, ticks } = insertionAt(draft, at, copied.ticks, insertReach(state))
+  const { scope, stop } = reach
+  const clip = insert ? clipWithin(copied, ticks) : copied
   const rows = noteRows(draft, { from: at, to: at + clip.ticks })
   const from = rows.indexOf(layer)
-  const pianoRoomy = insertScope === 'player' && isHandLayer(layer)
+  const pianoRoomy = scope === 'player' && isHandLayer(layer)
   return (clip.below ?? []).reduce<Pasted & { readonly handsRoomy: boolean }>(
     (done, staff, i) => {
       const target = rows[from + i + 1]
       if (target === undefined) return done
-      const hand = insertScope === 'player' && isHandLayer(target)
-      const roomy = insertScope === 'global' || insertScope === 'bar' || (hand && done.handsRoomy)
+      const hand = scope === 'player' && isHandLayer(target)
+      const roomy = scope === 'global' || scope === 'bar' || (hand && done.handsRoomy)
       const below = pasteNotes(
         done.draft,
         target,
@@ -98,7 +102,7 @@ function pastedAcross(state: EditorState, draft: Draft, at: Tick, clip: NotesCli
         handsRoomy: done.handsRoomy || hand,
       }
     },
-    { ...pasteNotes(draft, layer, at, clip, insert, insertReach(state)), handsRoomy: pianoRoomy },
+    { ...pasteNotes(draft, layer, at, clip, insert, reach), handsRoomy: pianoRoomy },
   )
 }
 

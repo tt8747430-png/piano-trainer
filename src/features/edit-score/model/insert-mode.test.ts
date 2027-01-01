@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
-import { barsOf, readDraft, writeDraft } from '@/entities/piece'
+import { barsOf, musicToSave, readDraft, writeDraft } from '@/entities/piece'
 import { midi, TICKS_PER_BEAT } from '@piano/music'
+import { clipEdited } from './clip-edits'
 import { reduce } from './editor'
 import { initialEditor, type EditorAction, type EditorState, type InsertScope } from './state'
 
@@ -84,4 +85,32 @@ it('sets the stop at the caret, takes it off, and carries it with its bar', () =
     { type: 'bars', edit: 'insertBefore' },
   )
   expect(barMore.insertStop).toBe(beat(8))
+})
+
+it('moves the music on into the next bars once the bar is as long as a bar may be', () => {
+  const after = Array.from({ length: 14 }).reduce<EditorState>(
+    (state, _, nth) => reduce(state, { ...KEY, time: nth * 1000 }),
+    inserting('bar', 1),
+  )
+  expect(lengths(after)[0]).toBe(16)
+  expect(notes(after, 'rh').slice(-1)).toEqual(['84@21/1'])
+  expect(musicToSave(after.draft)).not.toBeNull()
+})
+
+it('cuts what is pasted on every staff at the stop', () => {
+  const start = {
+    ...inserting('global', 0),
+    draft: readDraft(song(RH, 'C3/1 D3/1 E3/2 | G3/1 A3/1 B3/2')),
+  }
+  const half = { from: 0, to: beat(2) }
+  const copied = clipEdited(
+    { ...start, selection: { anchor: half, head: half, staffHead: 'lh' } },
+    'copy',
+  )
+  const pasted = clipEdited(
+    { ...copied, selection: null, caret: beat(4), insert: true, insertStop: beat(5) },
+    'paste',
+  )
+  expect(notes(pasted, 'rh').slice(4)).toEqual(['72@4/1', '81@5/1', '83@6/1', '84@7/1'])
+  expect(notes(pasted, 'lh').slice(3)).toEqual(['48@4/1', '57@5/1', '59@6/2'])
 })

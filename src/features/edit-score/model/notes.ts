@@ -53,7 +53,7 @@ import {
   playersOf,
 } from '@/entities/piece'
 import { isSingleStaff, staffPlace } from '@piano/music/notation'
-import { fitsBarLength, insertBar, lengthenBar, removeTime } from './bars'
+import { canLengthenBar, fitsBarLength, insertBar, lengthenBar, removeTime } from './bars'
 import { roomBefore } from './insert-stop'
 import { closedOver, pushedFrom, timeMoved, withSpans } from './spans'
 import { ratiosCarried, remarked, withNoteMark } from './note-marks'
@@ -104,8 +104,22 @@ export function doublesJoined(notes: readonly DraftNote[]): DraftNote[] {
       continue
     }
     const [longer, shorter] = n.durationTicks > other.durationTicks ? [n, other] : [other, n]
-    const marks = { ...shorter.marks, ...longer.marks }
-    joined.set(same, Object.keys(marks).length > 0 ? { ...longer, marks } : longer)
+    const articulations = [
+      ...new Set([...(longer.marks?.articulations ?? []), ...(shorter.marks?.articulations ?? [])]),
+    ]
+    const marks = {
+      ...shorter.marks,
+      ...longer.marks,
+      ...(articulations.length > 0 ? { articulations } : {}),
+    }
+    const { finger, lyrics, courtesy } = { ...shorter, ...longer }
+    joined.set(same, {
+      ...longer,
+      ...(finger === undefined ? {} : { finger }),
+      ...(lyrics === undefined ? {} : { lyrics }),
+      ...(courtesy === undefined ? {} : { courtesy }),
+      ...(Object.keys(marks).length > 0 ? { marks } : {}),
+    })
   }
   return endedWhenStruckAgain([...joined.values()])
 }
@@ -262,19 +276,30 @@ function endedBy(
   )
 }
 
+export function insertionAt(
+  draft: Draft,
+  at: Tick,
+  ticks: Tick,
+  reach: InsertReach,
+): { readonly reach: InsertReach; readonly ticks: Tick } {
+  if (reach.scope === 'bar' && canLengthenBar(draft, at, ticks)) return { reach, ticks }
+  const scope = reach.scope === 'bar' ? 'global' : reach.scope
+  return { reach: { ...reach, scope }, ticks: roomBefore(reach.stop, at, ticks) }
+}
+
 export function makeRoom(
   draft: Draft,
   layer: NoteLayer,
   at: Tick,
   ticks: Tick,
-  { scope, stop }: InsertReach = VOICE_ONLY,
+  asked: InsertReach = VOICE_ONLY,
 ): Draft {
-  if (scope === 'bar')
-    return fitsBarLength(ticks)
-      ? lengthenBar(draft, at, ticks)
-      : makeRoom(draft, layer, at, ticks, { scope: 'global', stop })
+  const {
+    reach: { scope, stop },
+    ticks: room,
+  } = insertionAt(draft, at, ticks, asked)
+  if (scope === 'bar') return lengthenBar(draft, at, ticks)
   if (stop !== null && stop > at) {
-    const room = roomBefore(stop, at, ticks)
     const lost = { from: stop - room, to: stop }
     const within = { scope, stop: null }
     const kept = closeGap(
@@ -421,7 +446,7 @@ export const insertNotes = (
     layer,
     at,
     keys,
-    reach.scope === 'bar' ? ticks : roomBefore(reach.stop, at, ticks),
+    insertionAt(draft, at, ticks, reach).ticks,
   )
 
 export function writeRest(draft: Draft, layer: NoteLayer, at: Tick, ticks: Tick): Written {
