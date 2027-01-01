@@ -93,7 +93,7 @@ export function SortableRow({ id, item }: { id: string; item: LibraryItem }) {
   const handle = <Button label={t('library.edit.moveRow', { name: item.name })} {...grip} />
   const arrange = {
     node: setNodeRef,
-    style: style,
+    style,
     lifted: isDragging,
   }
   if (table)

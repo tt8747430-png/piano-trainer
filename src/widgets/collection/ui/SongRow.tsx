@@ -8,7 +8,7 @@ import { PieceCover } from '@/entities/library'
 import { useEntryFace } from './use-entry-face'
 import { useSongStatus } from './use-song-status'
 
-const SONG_SHOWS = { key: true, chords: false, progress: false } as const
+const SONG_SHOWS = { progress: false } as const
 
 function useSongFace(entry: Entry, place: string | undefined): RowFaceProps & { title: string } {
   const { face } = useEntryFace(entry, SONG_SHOWS)
@@ -18,15 +18,12 @@ function useSongFace(entry: Entry, place: string | undefined): RowFaceProps & { 
     size: 'place',
     lead: <PieceCover entry={entry} size="card" />,
     children: (
-      <>
-        {face.children}
-        <span
-          data-slot="row-status"
-          className="mt-1 block truncate text-sm leading-tight text-muted-foreground tabular-nums"
-        >
-          {place ? `${status} · ${place}` : status}
-        </span>
-      </>
+      <span
+        data-slot="row-status"
+        className="mt-1 block truncate text-sm leading-tight text-muted-foreground tabular-nums"
+      >
+        {place ? `${status} · ${place}` : status}
+      </span>
     ),
   }
 }

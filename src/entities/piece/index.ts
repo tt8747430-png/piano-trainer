@@ -268,7 +268,6 @@ export { gatherLyrics, lineNotes, readLyrics, sungLine, writeLyrics } from './mo
 export { fourToASystem as fourToALine, wholeBar } from './model/chart-layout'
 
 export { factsOf } from './model/facts'
-export { pieceChords } from './model/piece-chords'
 export {
   choosableChordSize,
   entryById,

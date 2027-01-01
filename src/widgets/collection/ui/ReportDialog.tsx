@@ -44,7 +44,12 @@ export function ReportDialog({
       open={open}
       onOpenChange={(next) => {
         onOpenChange(next)
-        if (!next) setState('idle')
+        if (next) return
+        if (state === 'sent') {
+          setReason('not-theirs')
+          setNote('')
+        }
+        setState('idle')
       }}
       title={t(kind === 'song' ? 'public.reportTitle' : 'public.reportPatternTitle')}
       dismiss={state === 'sent' ? 'done' : 'cancel'}

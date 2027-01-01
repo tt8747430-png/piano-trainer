@@ -24,8 +24,8 @@ export function PlaceMenu({
   const editing = useCollectionEditing(kind, place.id)
   const naming = useNamePlaces(kind)
   const shelf = usePracticeShelf(kind)
-  const removeWith = (remove: (id: string) => boolean) => {
-    remove(place.id)
+  const remove = () => {
+    if (!editing?.remove(place.id)) return
     sayUndo(t('library.edit.folderDeleted', { name: place.name }), () =>
       change((each) => withFolderAgain(each, shelf, place.id)),
     )
@@ -60,7 +60,7 @@ export function PlaceMenu({
                 label: t('library.edit.deleteFolder'),
                 icon: Trash2,
                 destructive: true,
-                onSelect: () => removeWith(editing.remove),
+                onSelect: remove,
               },
             ]
           : []),

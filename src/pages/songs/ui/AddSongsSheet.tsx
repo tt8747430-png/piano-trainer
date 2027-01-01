@@ -18,7 +18,7 @@ import type { AddTo } from '../model/use-library-page'
 import { useLibraryView } from '../model/use-library-view'
 
 const BY_TITLE = { sort: 'title', direction: 'ascending' } as const
-const SONG_SHOWS = { key: false, chords: false, progress: false } as const
+const SONG_SHOWS = { key: false, progress: false } as const
 
 const heldBy = (layout: LibraryLayout, id: PieceId) => {
   const place = placeIn(layout, id)

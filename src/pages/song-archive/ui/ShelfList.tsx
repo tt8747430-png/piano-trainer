@@ -63,7 +63,7 @@ function ShelfPicture({ entry }: { entry: ShelvedEntry }) {
 }
 
 function SongLine({ song }: { song: Entry }) {
-  const { face } = useEntryFace(song, { key: true, chords: false, progress: false })
+  const { face } = useEntryFace(song, { progress: false })
   return <span className="block truncate">{face.detail}</span>
 }
 

@@ -7,7 +7,7 @@ import { unbroken, useLocale } from '@piano/ui/lib'
 import { useEntryFace } from './use-entry-face'
 import { useSongStanding } from './use-song-status'
 
-const FACTS = { key: true, chords: false, progress: false } as const
+const FACTS = { progress: false } as const
 
 export interface TableSelect {
   readonly chosen: (id: Entry['id']) => boolean
