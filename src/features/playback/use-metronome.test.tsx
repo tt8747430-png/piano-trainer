@@ -2,19 +2,15 @@ import type { ReactNode } from 'react'
 import { expect, it, vi } from 'vitest'
 import { renderHook } from 'vitest-browser-react'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
-import { createWebAudioOutput } from '@/shared/api/audio'
+import { createWebAudioOutput, type AudioOutput } from '@/shared/api/audio'
 import { createWebArranger } from '@/shared/api/midi'
 import { ServicesProvider } from '@/shared/lib/services'
 import { useMetronome } from './use-metronome'
 
 const CLIMB = { on: true, from: 80, to: 120, step: 5, every: 1 } as const
 
-async function playing() {
-  const audio = createWebAudioOutput()
-  let clock = 0
-  vi.spyOn(audio, 'now').mockImplementation(() => clock)
-  vi.spyOn(audio, 'unlock').mockResolvedValue(undefined)
-  const { result, act } = await renderHook(() => useMetronome(), {
+const rendered = (audio: AudioOutput) =>
+  renderHook(() => useMetronome(), {
     wrapper: ({ children }: { children: ReactNode }) => (
       <SettingsStoreProvider store={createSettingsStore()}>
         <ServicesProvider services={{ audio, midi: null, arranger: createWebArranger() }}>
@@ -23,6 +19,13 @@ async function playing() {
       </SettingsStoreProvider>
     ),
   })
+
+async function playing() {
+  const audio = createWebAudioOutput()
+  let clock = 0
+  vi.spyOn(audio, 'now').mockImplementation(() => clock)
+  vi.spyOn(audio, 'unlock').mockResolvedValue(undefined)
+  const { result, act } = await rendered(audio)
   const playTo = async (bar: number) => {
     await expect
       .poll(
@@ -56,3 +59,25 @@ it('climbs on from a tempo set while the speed trainer plays, also once it has a
   await act(() => metronome().nudge(-1))
   expect(metronome().tempoNow).toBe(69)
 })
+
+it.each(['leaving the page', 'a second press'])(
+  'never starts after %s while the sound is still unlocking',
+  async (way) => {
+    const audio = createWebAudioOutput()
+    let unlocked = () => {}
+    const unlocking = new Promise<void>((resolve) => {
+      unlocked = resolve
+    })
+    vi.spyOn(audio, 'unlock').mockReturnValue(unlocking)
+    const play = vi.spyOn(audio, 'play')
+    const { result, act, unmount } = await rendered(audio)
+    await act(() => result.current.toggle())
+    if (way === 'a second press') await act(() => result.current.toggle())
+    else await unmount()
+    await act(async () => {
+      unlocked()
+      await unlocking
+    })
+    expect(play).not.toHaveBeenCalled()
+  },
+)

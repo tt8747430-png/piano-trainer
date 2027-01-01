@@ -74,6 +74,7 @@ export function useMetronome(): Metronome {
   const settings = useSettings(selectMetronome)
   const latest = useRef(settings)
   const run = useRef<Run | null>(null)
+  const waiting = useRef<symbol | null>(null)
   const tapper = useTapTempo()
   const [playing, setPlaying] = useState(false)
   useWakeLock(playing)
@@ -99,6 +100,7 @@ export function useMetronome(): Metronome {
   }, [audio])
 
   const stop = useCallback(() => {
+    waiting.current = null
     const current = run.current
     if (!current) return
     current.stopTicking()
@@ -108,9 +110,11 @@ export function useMetronome(): Metronome {
   }, [audio])
 
   const start = useCallback(async () => {
-    if (run.current) return
+    const ask = Symbol('start')
+    waiting.current = ask
     await audio.unlock()
-    if (run.current) return
+    if (waiting.current !== ask) return
+    waiting.current = null
     run.current = {
       next: { at: audio.now() + PLAY_DELAY, beat: 0, bar: 0 },
       planned: [],
@@ -180,7 +184,7 @@ export function useMetronome(): Metronome {
     beat: playing ? beat : null,
     bar: playing && bar !== null ? bar + 1 : null,
     muted: playing && bar !== null && mutedBar(bar, trainerOf(settings.trainer)),
-    toggle: () => (run.current ? stop() : void start()),
+    toggle: () => (run.current || waiting.current ? stop() : void start()),
     nudge: (step) => setTempo(readTempo() + step),
     setBpm: (bpm) => setTempo(bpm),
     setMeter: (meter) => save({ meter, levels: null }),
