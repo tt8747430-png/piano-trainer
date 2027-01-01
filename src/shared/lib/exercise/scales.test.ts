@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { note, PIANO, signatureKey, type SpelledNote } from '@piano/music'
-import { handOctaves, scaleExercise } from './scales'
+import { handOctaves, scaleExercise, ownHandOctaves } from './scales'
 
 const EVERY_MAJOR = Array.from({ length: 15 }, (_, i) => signatureKey(i - 7, false).tonic)
 
@@ -28,4 +28,9 @@ describe('the octaves a hand can start a scale in', () => {
       }
     }
   })
+})
+
+it.each([1, 2, 3, 4])('the hands start one octave apart over %i octaves', (octaves) => {
+  const own = ownHandOctaves({ root: note('E'), kind: 'major', octaves, start: 0 })
+  expect(own.rh - own.lh).toBe(1)
 })

@@ -21,7 +21,7 @@ import {
   fingered,
   inEighths,
   handBelow,
-  leftHandBelow,
+  LEFT_HAND_BELOW,
   range,
   scaleDegrees,
   semitonesUp,
@@ -67,7 +67,7 @@ function ownTonics(run: StartedRun): HandOctaves {
     run.octaves,
     spellScale(run.root, run.kind)[run.start]?.semitones,
   )
-  return { rh: tonic, lh: tonic - leftHandBelow(run.octaves) }
+  return { rh: tonic, lh: tonic - LEFT_HAND_BELOW }
 }
 
 export function ownHandOctaves(run: StartedRun): HandOctaves {
@@ -156,7 +156,7 @@ export function sequenceExercise(
   const degrees = [...up, ...down]
   if (degrees.at(-1) !== 0) degrees.push(0)
   const keys = degrees.map(scaleDegrees(root, kind, tonicKey(root, octaves)))
-  return overTonic(run, inEighths({ rh: keys, lh: handBelow(keys, leftHandBelow(octaves)) }))
+  return overTonic(run, inEighths({ rh: keys, lh: handBelow(keys, LEFT_HAND_BELOW) }))
 }
 
 export function contraryExercise(run: ScaleRun): Performance {

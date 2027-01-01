@@ -13,7 +13,7 @@ import {
   type SpelledNote,
   upAndBack,
 } from '@piano/music'
-import { fingered, inEighths, leftHandBelow, type Played } from './line'
+import { fingered, inEighths, LEFT_HAND_BELOW, type Played } from './line'
 import { exercisePerformance } from './performance'
 
 export function arpeggioExercise(choice: {
@@ -38,7 +38,7 @@ export function arpeggioExercise(choice: {
         rootKey +
         tone.semitones +
         12 * Math.floor(at / count) -
-        (hand === 'lh' ? leftHandBelow(octaves) : 0)
+        (hand === 'lh' ? LEFT_HAND_BELOW : 0)
       return { midi: midi(key), spelled: tone.note }
     })
     const up = fingered(

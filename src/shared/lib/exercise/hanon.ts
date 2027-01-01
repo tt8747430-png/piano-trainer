@@ -8,7 +8,15 @@ import {
   type Midi,
   type SpelledNote,
 } from '@piano/music'
-import { fingered, inBeats, inEighths, scaleDegrees, tonicChord, type Played } from './line'
+import {
+  fingered,
+  inBeats,
+  inEighths,
+  LEFT_HAND_BELOW,
+  scaleDegrees,
+  tonicChord,
+  type Played,
+} from './line'
 import { exercisePerformance } from './performance'
 
 export const HANON_NUMBERS = [
@@ -76,7 +84,7 @@ export function hanon(choice: {
   const tonic = nearestToMiddleC(choice.root)
   const end = exercise.end ?? HOME
   const placeOf = (side: 'rh' | 'lh') =>
-    scaleDegrees(choice.root, 'major', side === 'rh' ? tonic : midi(tonic - 12))
+    scaleDegrees(choice.root, 'major', side === 'rh' ? tonic : midi(tonic - LEFT_HAND_BELOW))
   const figures = (side: 'rh' | 'lh'): Played[] => {
     const place = placeOf(side)
     return exercise.runs.flatMap((each) => {

@@ -40,7 +40,7 @@ export function tonicKey(root: SpelledNote, octaves = 1, highest = 11): Midi {
   return midi(tonic)
 }
 
-export const leftHandBelow = (octaves: number): number => (octaves >= 2 ? 24 : 12)
+export const LEFT_HAND_BELOW = 12
 
 export const scaleDegrees = (root: SpelledNote, kind: ScaleKind, tonic: Midi) =>
   toneDegrees(spellScale(root, kind), tonic)

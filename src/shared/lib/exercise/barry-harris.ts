@@ -18,7 +18,7 @@ import {
 import {
   inBeats,
   inEighths,
-  leftHandBelow,
+  LEFT_HAND_BELOW,
   range,
   scaleDegrees,
   shell,
@@ -50,7 +50,7 @@ export function sixthDiminishedScale(choice: {
   const hand = (side: Hand): Played[] =>
     upAndBack(
       range(0, 8 * octaves).map(
-        toneDegrees(tones, side === 'rh' ? tonic : midi(tonic - leftHandBelow(octaves))),
+        toneDegrees(tones, side === 'rh' ? tonic : midi(tonic - LEFT_HAND_BELOW)),
       ),
     )
   return exercisePerformance({
