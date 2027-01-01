@@ -22,4 +22,17 @@ describe('createAppUpdate', () => {
     await update.check()
     expect(update.status()).toBe('offline')
   })
+
+  it('shows an update lost while the look is still shown as failed', async () => {
+    const update = createAppUpdate({ online: () => true, least: 0 })
+    update.connect({
+      look: () => {
+        update.lost()
+        return Promise.resolve('downloading')
+      },
+      install: () => {},
+    })
+    await update.check()
+    expect(update.status()).toBe('failed')
+  })
 })

@@ -49,7 +49,7 @@ export function createAppUpdate({
       if (status !== 'installing') set('ready')
     },
     lost: () => {
-      if (status === 'downloading') set('failed')
+      if (status === 'downloading' || status === 'checking') set('failed')
     },
     async check() {
       if (BUSY.has(status)) return
