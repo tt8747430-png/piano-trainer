@@ -159,3 +159,20 @@ it.each<[string, readonly EditorAction[], 'rh' | 'lh', string]>([
   expect(draft.hands[hand].map((n) => n.cross ?? 'none')).toEqual([side])
   expect(readDraft(writeDraft(draft)).hands[hand].map((n) => n.cross ?? 'none')).toEqual([side])
 })
+
+it.each<[string, string, readonly EditorAction[], string]>([
+  [
+    'time taken out',
+    'C5/1 D5/1 r/1[p] E5/1 | r/4',
+    [...over(2, 3), { type: 'removeTime' }],
+    'C5/1 D5/1 E5/1[p] | r/4',
+  ],
+  [
+    'notes turned around',
+    'C5/2 r/1[p] D5/1 | r/4',
+    [...over(0, 4), { type: 'retrograde' }],
+    'D5/1 r/1 C5/2[p] | r/4',
+  ],
+])('gives a rest’s dynamic to the note that lands on it: %s', (_how, rh, actions, now) => {
+  expect(after({ hands: { rh, lh: 'r/4 | r/4' } }, actions).hands?.rh).toBe(now)
+})
