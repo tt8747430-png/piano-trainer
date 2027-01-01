@@ -1,27 +1,10 @@
-import { Row, Group } from '@piano/ui'
-import { Link } from '@tanstack/react-router'
+import { Group } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import { selectHistory, useProgress } from '@/entities/progress'
-import { useHistoryDay, useRunLines, type RunLine } from '../model/runs'
-import { useToday } from '@/widgets/practice-days'
+import { useHistoryDay, useRunLines } from '../model/runs'
+import { RunRow, useToday } from '@/widgets/practice-days'
 import { ProfileEmpty } from './ProfileEmpty'
 import { ProfileSection } from './ProfileSection'
-
-export function RunRow({ id, name, detail, accuracy }: RunLine) {
-  return (
-    <Row
-      as="link"
-      mark={
-        <span className="grid h-11 w-13 shrink-0 place-items-center rounded-control bg-muted text-sm font-semibold tabular-nums">
-          {accuracy}
-        </span>
-      }
-      title={name}
-      detail={detail}
-      render={<Link to="/profile/history/$runId" params={{ runId: id }} />}
-    />
-  )
-}
 
 export function NoHistory() {
   const { t } = useTranslation('account')

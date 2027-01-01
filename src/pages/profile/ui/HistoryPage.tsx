@@ -5,10 +5,10 @@ import { cn, useLocale } from '@piano/ui/lib'
 import { shortDateSaid, weekdaySaid } from '@/shared/lib'
 import { useShownLearner } from '@/shared/lib/account'
 import { Group, ScreenHeader } from '@piano/ui'
-import { historyDayId, useToday } from '@/widgets/practice-days'
+import { historyDayId, RunRow, useToday } from '@/widgets/practice-days'
 import { usePracticeTime } from '../model/format'
 import { byDay, useHistoryDay, useRunLines } from '../model/runs'
-import { NoHistory, RunRow } from './HistoryPreview'
+import { NoHistory } from './HistoryPreview'
 
 const DAYS = 30
 const MINUTE = 60
