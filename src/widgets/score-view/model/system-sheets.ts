@@ -2,6 +2,7 @@ import { bracketsOf, type Draft } from '@/entities/piece'
 import type { TimeSignature } from '@piano/music'
 import {
   drawnAs,
+  type Measure,
   notate,
   type NamedCue,
   type NextSystem,
@@ -32,6 +33,11 @@ export const untimed = (music: TimedMusic): TimedMusic => ({
 
 const cuesFrom = (cues: readonly NamedCue[], opening: number): NamedCue[] =>
   cues.map((cue) => ({ ...cue, first: cue.first - opening, last: cue.last - opening }))
+
+const opensInLine = ({ staves }: Measure): boolean =>
+  Object.values(staves).some((voices) =>
+    voices?.some(({ events: [first] }) => first?.kind === 'notes' && first.marks?.bracket),
+  )
 
 const KEPT = 400
 
@@ -90,6 +96,7 @@ export function createSystemSheets(): (
             clefs: start.clefs,
             meterChange: start.meterChange,
             timeAnnounced: start.timeAnnounced,
+            ...(opensInLine(start) ? { staves: start.staves } : {}),
           }
         : undefined
       const key = `${JSON.stringify(system)} ${text} ${JSON.stringify(timeBefore)} ${JSON.stringify(next)}`
