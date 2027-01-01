@@ -22,7 +22,7 @@ import {
   nameProgression,
   nameScale,
 } from './draw'
-import { CADENCES, voiceCadence } from './ladders/cadences'
+import { isCadence, voiceCadence } from './ladders/cadences'
 import type { ChordQuestion, IntervalQuestion, Question } from './round-machine'
 import { isCardSide } from './trainer-view'
 import { isText, isMidiValue, isCount } from '@/shared/lib'
@@ -123,7 +123,6 @@ const isQuality = isOneOf(CHORD_QUALITIES)
 const isScaleKind = isOneOf(SCALE_KINDS)
 const isInterval = isOneOf([...INTERVAL_GROUPS.simple, ...INTERVAL_GROUPS.compound])
 const isWay = isOneOf(INTERVAL_WAYS)
-const isCadence = isOneOf(CADENCES)
 const isAsk = isOneOf(['count', 'name'] as const)
 const isCadenceSide = isOneOf(['name', 'staff'] as const)
 const isAt = isOneOf([0, 1] as const)

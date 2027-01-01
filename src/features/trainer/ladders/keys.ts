@@ -7,9 +7,9 @@ import {
   type Key,
 } from '@piano/music'
 
-const MAJORS = CIRCLE_OF_FIFTHS.map((place) => place.major)
-const MINORS = CIRCLE_OF_FIFTHS.map((place) => place.minor)
-const upTo = (keys: readonly Key[], count: number) =>
+export const MAJORS = CIRCLE_OF_FIFTHS.map((place) => place.major)
+export const MINORS = CIRCLE_OF_FIFTHS.map((place) => place.minor)
+export const upTo = (keys: readonly Key[], count: number) =>
   keys.filter((key) => Math.abs(keySignature(key)) <= count)
 
 export const SIGNATURE_LEVELS = ['up-to-two', 'up-to-four', 'majors', 'minors', 'all'] as const
@@ -38,13 +38,13 @@ export const ROLE_LEVELS = ['primary', 'with-vi', 'with-ii-iii', 'all-major', 'm
 type RoleLevel = (typeof ROLE_LEVELS)[number]
 
 const ROLE_MAJORS = upTo(MAJORS, 3)
+const ROLE_MINORS = upTo(MINORS, 3)
 const ALL_DEGREES = [0, 1, 2, 3, 4, 5, 6]
 
 const numeralsOn = (minor: boolean, degrees: readonly number[]): readonly string[] =>
   diatonicChords({ ...C_MAJOR, minor }, 'triads')
     .filter((chord) => degrees.includes(chord.degree))
     .map((chord) => numeralText(chord.numeral))
-const ROLE_MINORS = upTo(MINORS, 3)
 
 export const ROLE_LEVEL: Readonly<
   Record<RoleLevel, { readonly keys: readonly Key[]; readonly numerals: readonly string[] }>

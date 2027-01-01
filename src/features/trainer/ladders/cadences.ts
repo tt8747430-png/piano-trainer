@@ -1,7 +1,6 @@
+import { isOneOf } from '@piano/ui/lib'
 import cadenceRows from '../data/cadences.json'
 import {
-  CIRCLE_OF_FIFTHS,
-  keySignature,
   midi,
   numeralChord,
   parseNumerals,
@@ -11,6 +10,7 @@ import {
   type Midi,
   type SpelledNote,
 } from '@piano/music'
+import { MAJORS, MINORS, upTo } from './keys'
 
 export const CADENCES = [
   'authentic',
@@ -42,7 +42,7 @@ interface CadenceShape {
 
 type Mode = 'major' | 'minor'
 
-const isCadence = (value: string): value is Cadence => CADENCES.some((each) => each === value)
+export const isCadence = isOneOf(CADENCES)
 
 function writtenOf(row: { numeral: string; voices: readonly (readonly number[])[] }): WrittenChord {
   if (!parseNumerals(row.numeral)?.length)
@@ -145,27 +145,23 @@ const figured = (chord: VoicedChord): string =>
 export const cadenceNumerals = (voicing: CadenceVoicing): string =>
   voicing.chords.map(figured).join('–')
 
-const MAJORS = CIRCLE_OF_FIFTHS.map((place) => place.major)
-const MINORS = CIRCLE_OF_FIFTHS.map((place) => place.minor)
-const upToThree = (keys: readonly Key[]) => keys.filter((key) => Math.abs(keySignature(key)) <= 3)
-
 export const CADENCE_LEVELS = ['four', 'perfect-imperfect', 'minor', 'all'] as const
 type CadenceLevel = (typeof CADENCE_LEVELS)[number]
 
 export const CADENCE_LEVEL: Readonly<
   Record<CadenceLevel, { readonly keys: readonly Key[]; readonly cadences: readonly Cadence[] }>
 > = {
-  four: { keys: upToThree(MAJORS), cadences: ['authentic', 'plagal', 'half', 'deceptive'] },
+  four: { keys: upTo(MAJORS, 3), cadences: ['authentic', 'plagal', 'half', 'deceptive'] },
   'perfect-imperfect': {
-    keys: upToThree(MAJORS),
+    keys: upTo(MAJORS, 3),
     cadences: ['perfect', 'imperfect', 'plagal', 'half', 'deceptive'],
   },
   minor: {
-    keys: upToThree(MINORS),
+    keys: upTo(MINORS, 3),
     cadences: ['authentic', 'plagal', 'half', 'deceptive', 'phrygian'],
   },
   all: {
-    keys: [...upToThree(MAJORS), ...upToThree(MINORS)],
+    keys: [...upTo(MAJORS, 3), ...upTo(MINORS, 3)],
     cadences: ['perfect', 'imperfect', 'plagal', 'half', 'deceptive', 'phrygian'],
   },
 }

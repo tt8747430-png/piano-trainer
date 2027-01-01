@@ -29,7 +29,6 @@ import {
   type ReferenceInterval,
   type Key,
   type Midi,
-  type PitchClass,
   type ScaleKind,
   type SkillId,
   type SpelledNote,
@@ -59,14 +58,12 @@ export type Asks =
   | {
       readonly kind: 'skills'
       readonly skills: readonly SkillId[]
-      readonly roots?: readonly PitchClass[]
       readonly ordered?: boolean
     }
   | {
       readonly kind: 'chords'
       readonly drill: Drill
       readonly chords: readonly ChordItem[]
-      readonly ordered?: boolean
       readonly show?: CardSide
       readonly arpeggio?: boolean
     }
@@ -290,7 +287,7 @@ function skillRound(asks: Extract<Asks, { kind: 'skills' }>, index: number, rand
   const skill = asks.ordered
     ? itemAt(asks.skills, index % asks.skills.length)
     : pick(asks.skills, random)
-  const pc = pick(asks.roots?.length ? asks.roots : PITCH_CLASSES, random)
+  const pc = pick(PITCH_CLASSES, random)
   const target = skillOf(skill)
   if (target.kind === 'scale')
     return buildScale(scaleRootSpelling(pc, target.scale), target.scale, skill)
@@ -413,11 +410,7 @@ function draw(asks: Asks, { index, random, before = [] }: RoundContext): Questio
     case 'skills':
       return skillRound(asks, index, random)
     case 'chords':
-      return chordRound(
-        asks,
-        asks.ordered ? itemAt(asks.chords, index % asks.chords.length) : pick(asks.chords, random),
-        random,
-      )
+      return chordRound(asks, pick(asks.chords, random), random)
     case 'intervals':
       return intervalRound(asks, random)
     case 'scales': {
