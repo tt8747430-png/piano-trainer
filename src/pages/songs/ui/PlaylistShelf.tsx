@@ -24,7 +24,13 @@ const OWN_ORDER = { sort: 'played', direction: 'descending' } as const
 const ROWS = 2
 const ALWAYS_SHOWN = ['favourites', 'groups'].length
 
-function PlaylistOrder({ playlists, look }: { playlists: LibraryView['playlists']; look: PlaylistLook }) {
+function PlaylistOrder({
+  playlists,
+  look,
+}: {
+  playlists: LibraryView['playlists']
+  look: PlaylistLook
+}) {
   const nameOf = usePlaylistName()
   const views = new Map(playlists.map((each) => [each.playlist.id, each]))
   const list = useSortableList({
