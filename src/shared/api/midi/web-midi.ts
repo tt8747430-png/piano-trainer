@@ -2,7 +2,7 @@ import { PIANO, type Midi } from '@piano/music'
 import type { PedalKind } from '@/shared/lib/schedule'
 import { createListeners } from './listeners'
 import { parseMidiMessage } from './parse-message'
-import { requestMidiAccess, type MidiAccess } from './request-access'
+import { refusedStatus, requestMidiAccess, type MidiAccess } from './request-access'
 import {
   ANY_KEYBOARD,
   DEVICE_NAME_MAX,
@@ -13,11 +13,6 @@ import {
   type ControlEvent,
   type PedalEvent,
 } from './types'
-
-const refusal = (refused: Exclude<MidiAccess, { readonly ok: true }>): MidiStatus =>
-  refused.problem === 'failed'
-    ? { state: 'failed', error: refused.error }
-    : { state: refused.problem }
 
 export const hasWebMidi = (navigator: Navigator | undefined = globalThis.navigator): boolean =>
   typeof navigator.requestMIDIAccess === 'function'
@@ -185,6 +180,7 @@ export function createWebMidi(
   let off = false
 
   let granted: MIDIAccess | null = null
+  let disconnects = 0
 
   const hookUp = (access: MIDIAccess): MidiStatus => {
     granted = access
@@ -205,12 +201,15 @@ export function createWebMidi(
       return state === 'granted' ? input.connect() : null
     },
     async connect() {
+      const before = disconnects
       const asked: MidiAccess = granted ? { ok: true, access: granted } : await requestAccess()
-      const status = asked.ok ? hookUp(asked.access) : refusal(asked)
+      if (before !== disconnects) return current ?? { state: 'off' }
+      const status = asked.ok ? hookUp(asked.access) : refusedStatus(asked)
       report(status)
       return status
     },
     disconnect() {
+      disconnects += 1
       off = true
       for (const id of [...held.keys()]) letGo(id)
       if (granted) for (const each of granted.inputs.values()) each.onmidimessage = null

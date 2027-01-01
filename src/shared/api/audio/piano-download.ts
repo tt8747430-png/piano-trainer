@@ -1,5 +1,5 @@
 import { PIANO_SAMPLES_CACHE, SAMPLE_MANIFEST, SAMPLE_SETS, SAMPLES_BASE } from './sample-files'
-import type { FetchJson } from './sample-loader'
+import { fetchParsed, type FetchJson } from './sample-loader'
 import { parseManifest } from './sample-manifest'
 
 interface PianoKept {
@@ -16,20 +16,11 @@ export interface PianoDownload {
 const browserCaches = (): CacheStorage | undefined =>
   typeof caches === 'undefined' ? undefined : caches
 
-const fetchManifest: FetchJson = async (url) => {
-  try {
-    const response = await fetch(url)
-    return response.ok ? await response.json() : null
-  } catch {
-    return null
-  }
-}
-
 const fetchWhole = (url: string) => fetch(url)
 
 export function createPianoDownload({
   caches = browserCaches(),
-  fetchJson = fetchManifest,
+  fetchJson = fetchParsed,
   fetchFile = fetchWhole,
 }: {
   caches?: CacheStorage | undefined

@@ -81,10 +81,11 @@ export function createSampler(
   } = {},
 ): Sampler {
   let manifest: SampleManifest | null = null
-  const read = loader.manifest(instrument).then((found) => {
-    manifest = found
-    return found !== null
-  })
+  const read = async () => {
+    manifest ??= await loader.manifest(instrument)
+    return manifest !== null
+  }
+  void read()
   const ringing = new Map<SamplerKey, { voice: SamplerVoice; stops: number }>()
 
   const urlOf = (sample: SampleFile) => loader.urlOf(instrument, sample.file)
@@ -97,18 +98,21 @@ export function createSampler(
   }
 
   return {
-    loaded: () => read,
+    loaded: read,
     ready(key, velocity) {
       const sample = wanted(key, velocity)
       return sample !== undefined && loader.buffer(urlOf(sample)) !== null
     },
     async need(key, velocity) {
-      if (!(await read)) return
+      if (!(await read())) return
       const sample = wanted(key, velocity)
       if (sample) await loader.load(urlOf(sample))
     },
     start(key, velocity, at, gain, destination, cents = 0) {
-      if (!manifest) return null
+      if (!manifest) {
+        void read()
+        return null
+      }
       const own = layerFor(manifest.layers, velocity)
       const ownFile = fileFor(manifest.samples, own.name, key)
       if (ownFile && !loader.buffer(urlOf(ownFile))) void loader.load(urlOf(ownFile))

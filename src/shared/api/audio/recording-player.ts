@@ -42,10 +42,12 @@ export function createRecordingPlayer({
   const voice = (src: string) => {
     const known = voices.get(src)
     if (known) return known
-    const made = voiceFor(src).then((each) => {
+    const settle = (each: RecordingVoice | null) => {
       if (each) ready.set(src, each)
+      else voices.delete(src)
       return each
-    })
+    }
+    const made = voiceFor(src).then(settle, () => settle(null))
     voices.set(src, made)
     return made
   }
@@ -68,8 +70,8 @@ export function createRecordingPlayer({
     const play = latest
     if (!play) return
     const target = ready.get(play.src)
-    if (target && now() >= play.until) {
-      target.pause(play.until)
+    if (now() >= play.until) {
+      target?.pause(play.until)
       latest = null
     } else target?.volume(volumeOf(play))
     if (!latest && timer !== null) {

@@ -1,12 +1,17 @@
+import { wasRefused } from '@/shared/lib/was-refused'
+
 export type MidiAccess =
   | { readonly ok: true; readonly access: MIDIAccess }
   | { readonly ok: false; readonly problem: 'unsupported' | 'denied' }
   | { readonly ok: false; readonly problem: 'failed'; readonly error: unknown }
 
-const DENIED: ReadonlySet<string> = new Set(['NotAllowedError', 'SecurityError'])
-
 export const midiProblem = (refused: unknown): 'denied' | 'failed' =>
-  refused instanceof DOMException && DENIED.has(refused.name) ? 'denied' : 'failed'
+  wasRefused(refused) ? 'denied' : 'failed'
+
+export const refusedStatus = (refused: Exclude<MidiAccess, { readonly ok: true }>) =>
+  refused.problem === 'failed'
+    ? ({ state: 'failed', error: refused.error } as const)
+    : ({ state: refused.problem } as const)
 
 export async function requestMidiAccess(options?: MIDIOptions): Promise<MidiAccess> {
   if (typeof globalThis.navigator?.requestMIDIAccess !== 'function')

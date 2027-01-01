@@ -1,3 +1,5 @@
+import { wasRefused } from '@/shared/lib/was-refused'
+
 interface Microphone {
   readonly sampleRate: number
   read(into: Float32Array<ArrayBuffer>): void
@@ -17,13 +19,11 @@ interface MicrophoneOptions {
 
 export type OpenMicrophone = (options?: MicrophoneOptions) => Promise<OpenedMicrophone>
 
-const DENIED: ReadonlySet<string> = new Set(['NotAllowedError', 'SecurityError'])
 const MISSING: ReadonlySet<string> = new Set(['NotFoundError', 'OverconstrainedError'])
 
 export function microphoneProblem(refused: unknown): MicrophoneProblem {
-  if (!(refused instanceof DOMException)) return 'failed'
-  if (DENIED.has(refused.name)) return 'denied'
-  return MISSING.has(refused.name) ? 'missing' : 'failed'
+  if (wasRefused(refused)) return 'denied'
+  return refused instanceof DOMException && MISSING.has(refused.name) ? 'missing' : 'failed'
 }
 
 let listening = 0

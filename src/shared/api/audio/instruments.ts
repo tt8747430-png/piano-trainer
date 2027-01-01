@@ -111,7 +111,7 @@ export function createInstruments(
       await Promise.all(loads)
     },
     warmLight,
-    warm: () => (warmed ??= warmUp()),
+    warm,
     warmKeyboard,
   }
 
@@ -127,8 +127,9 @@ export function createInstruments(
   }
 
   function warmLight() {
-    lightWarmed ??= loadLight()
-    return lightWarmed
+    return (lightWarmed ??= loadLight().then((found) => {
+      if (!found) lightWarmed = undefined
+    }))
   }
 
   async function loadLight() {
@@ -138,12 +139,19 @@ export function createInstruments(
         loader.load(loader.urlOf(SAMPLE_SETS.pianoLight, sample.file)),
       ),
     )
+    return manifest !== null
+  }
+
+  function warm() {
+    return (warmed ??= warmUp().then((found) => {
+      if (!found) warmed = undefined
+    }))
   }
 
   async function warmUp() {
     await warmLight()
     const grandSet = await loader.manifest(SAMPLE_SETS.piano)
-    if (!grandSet) return
+    if (!grandSet) return false
     const fromMiddle = grandSet.samples.toSorted(
       (a, b) => Math.abs((a.midi ?? 0) - MIDDLE_C) - Math.abs((b.midi ?? 0) - MIDDLE_C),
     )
@@ -153,5 +161,6 @@ export function createInstruments(
         await loader.load(loader.urlOf(SAMPLE_SETS.piano, sample.file))
     }
     await loader.prefetch(fromMiddle.map((sample) => loader.urlOf(SAMPLE_SETS.piano, sample.file)))
+    return true
   }
 }

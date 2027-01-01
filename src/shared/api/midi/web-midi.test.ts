@@ -80,4 +80,14 @@ describe('a keyboard heard over Web MIDI', () => {
     expect(heard).toEqual(['sustain down', 'sustain up'])
     expect(port.pedalsDown().size).toBe(0)
   })
+
+  it('stays off when it is turned off before the browser has answered', async () => {
+    const { port } = await piano()
+    const late = createWebMidi()
+    const answer = late.connect()
+    late.disconnect()
+    expect(await answer).toEqual({ state: 'off' })
+    expect(late.current()).toEqual({ state: 'off' })
+    expect(port.current()).toMatchObject({ state: 'connected' })
+  })
 })

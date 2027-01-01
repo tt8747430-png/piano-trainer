@@ -1,5 +1,5 @@
 import { createListeners } from './listeners'
-import { requestMidiAccess, type MidiAccess } from './request-access'
+import { refusedStatus, requestMidiAccess, type MidiAccess } from './request-access'
 
 type ArrangerEvent =
   | {
@@ -30,10 +30,6 @@ const REALTIME: Readonly<Record<number, 'start' | 'continue' | 'stop' | 'clock'>
   0xfb: 'continue',
   0xfc: 'stop',
 }
-const refusal = (refused: Exclude<MidiAccess, { readonly ok: true }>): ArrangerStatus =>
-  refused.problem === 'failed'
-    ? { state: 'failed', error: refused.error }
-    : { state: refused.problem }
 
 const ARRANGER = /genos|tyros|psr|yamaha|digital workstation/i
 
@@ -57,6 +53,7 @@ export function createWebArranger(
   const transport = createListeners<ArrangerEvent>()
   let current: ArrangerStatus | null = null
   let access: MIDIAccess | null = null
+  let disconnects = 0
   let linked: { input: MIDIInput; output: MIDIOutput | null } | null = null
   const report = (status: ArrangerStatus) => {
     current = status
@@ -99,12 +96,15 @@ export function createWebArranger(
   }
   return {
     async connect() {
+      const before = disconnects
       const asked: MidiAccess = access ? { ok: true, access } : await requestAccess()
-      const status = asked.ok ? hookUp(asked.access) : refusal(asked)
+      if (before !== disconnects) return { state: 'no-device' }
+      const status = asked.ok ? hookUp(asked.access) : refusedStatus(asked)
       report(status)
       return status
     },
     disconnect() {
+      disconnects += 1
       linked?.input.removeEventListener('midimessage', hear)
       linked = null
       if (access) access.onstatechange = null

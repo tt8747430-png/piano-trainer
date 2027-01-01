@@ -14,7 +14,7 @@ const fetchArrayBuffer: FetchBytes = async (url) => {
   }
 }
 
-const fetchParsed: FetchJson = async (url) => {
+export const fetchParsed: FetchJson = async (url) => {
   if (typeof fetch !== 'function') return null
   try {
     const response = await fetch(url)

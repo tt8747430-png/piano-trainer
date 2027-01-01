@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createRecordingPlayer, type RecordingVoice } from './recording-player'
 
 function heard(now: number) {
@@ -42,4 +42,38 @@ describe('the recording player', () => {
     expect(changes).toEqual([{ output: 16, input: 6, rate: 0.5, semitones: 0 }])
     player.stop()
   })
+})
+
+describe('a recording that did not load', () => {
+  it.each<[string, () => Promise<RecordingVoice | null>]>([
+    ['is missing', () => Promise.resolve(null)],
+    ['failed', () => Promise.reject(new Error('offline'))],
+  ])(
+    'is asked for again on the next play when it %s, and its play ends in time',
+    async (_, first) => {
+      vi.useFakeTimers()
+      let now = 9
+      let asked = 0
+      const changes: number[] = []
+      const voice: RecordingVoice = {
+        play: ({ output }) => void changes.push(output),
+        pause: () => undefined,
+        volume: () => undefined,
+      }
+      const player = createRecordingPlayer({
+        now: () => now,
+        voiceFor: () => (asked++ === 0 ? first() : Promise.resolve(voice)),
+      })
+      player.play('a.m4a', PLAY)
+      now = 31
+      await vi.advanceTimersByTimeAsync(100)
+      expect(player.playing).toBe(false)
+      now = 9
+      player.play('a.m4a', PLAY)
+      await vi.advanceTimersByTimeAsync(0)
+      expect(changes).toEqual([10, 14])
+      player.stop()
+      vi.useRealTimers()
+    },
+  )
 })
