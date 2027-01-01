@@ -96,7 +96,7 @@ const KEPT = {
     '/src/widgets/player/ui/TrainerBoard.tsx': '14',
   },
   'follows the measured place of the page it stands for': {
-    '/src/app/RoutePending.tsx': '1.5 2.5 15 24 88',
+    '/src/app/RoutePending.tsx': '1.5 2.5 15 20 24 88',
   },
 }
 

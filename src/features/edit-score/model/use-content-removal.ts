@@ -21,12 +21,12 @@ export function useContentRemoval({
   const { t } = useTranslation('editor')
   const editing = useContentEditing()
   const wordsOf = useProblemWords()
-  const [published, setPublished] = useState(false)
+  const [neverPublished, setNeverPublished] = useState(false)
   useEffect(() => {
     if (!enabled) return
     let current = true
     void editing.published(kind, id).then((result) => {
-      if (current) setPublished(result.ok)
+      if (current) setNeverPublished(!result.ok && result.reason === 'refused')
     })
     return () => {
       current = false
@@ -37,7 +37,7 @@ export function useContentRemoval({
       title: t('remove.deleteTitle', { title }),
       body: t('remove.deleteBody'),
       action: t('remove.delete'),
-      ...(published ? { typed: title } : {}),
+      ...(neverPublished ? {} : { typed: title }),
     })
     if (!yes) return
     const result = await editing.remove(kind, id)

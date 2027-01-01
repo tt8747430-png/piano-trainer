@@ -1,7 +1,7 @@
 import { preloadWords } from '@/shared/i18n'
-import type { Namespace } from 'i18next'
+import type { FlatNamespace } from 'i18next'
 
-export function withWords<M>(code: Promise<M>, namespaces: readonly Namespace[]): Promise<M> {
+export function withWords<M>(code: Promise<M>, namespaces: readonly FlatNamespace[]): Promise<M> {
   return Promise.all([code, preloadWords(namespaces).catch(() => undefined)]).then(
     ([module]) => module,
   )

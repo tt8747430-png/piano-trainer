@@ -125,13 +125,16 @@ export function createSupabaseAuth(
     onChange: (listener) => {
       let stop: (() => void) | null = null
       let stopped = false
-      void backend().then((client) => {
-        if (stopped) return
-        const { data } = client.auth.onAuthStateChange((_event, session) =>
-          listener(session ? accountOf(session.user) : null),
-        )
-        stop = () => data.subscription.unsubscribe()
-      })
+      void backend().then(
+        (client) => {
+          if (stopped) return
+          const { data } = client.auth.onAuthStateChange((_event, session) =>
+            listener(session ? accountOf(session.user) : null),
+          )
+          stop = () => data.subscription.unsubscribe()
+        },
+        () => undefined,
+      )
       return () => {
         stopped = true
         stop?.()

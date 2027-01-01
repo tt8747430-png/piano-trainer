@@ -1,4 +1,4 @@
-import i18n, { type BackendModule, type Namespace, type TFunction } from 'i18next'
+import i18n, { type BackendModule, type FlatNamespace, type TFunction } from 'i18next'
 import { createElement, use, useCallback, useMemo, type ReactNode } from 'react'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import common from './locales/en/common.json'
@@ -23,9 +23,13 @@ export const NAMESPACES = [
   'admin',
   'design',
   'legal',
-] as const satisfies readonly Namespace[]
+] as const satisfies readonly FlatNamespace[]
 
-const SHELL_NAMESPACES = ['common', 'settings', 'search'] as const satisfies readonly Namespace[]
+const SHELL_NAMESPACES = [
+  'common',
+  'settings',
+  'search',
+] as const satisfies readonly FlatNamespace[]
 
 const SOURCES = import.meta.glob<{ readonly default: object }>('./locales/*/*.json')
 
@@ -68,31 +72,51 @@ i18n.services.formatter?.add('decimalComma', (value: string | number) =>
 )
 
 const loading = new Map<string, Promise<void>>()
+const failed = new Set<string>()
 
-function wordsReady(locales: readonly Locale[], namespaces: readonly Namespace[]): Promise<void> {
+function wordsReady(
+  locales: readonly Locale[],
+  namespaces: readonly FlatNamespace[],
+): Promise<void> {
   const key = `${locales.join()}|${namespaces.join()}`
   const known = loading.get(key)
   if (known) return known
-  const loaded = new Promise<void>((resolve, reject) => {
-    i18n.services.backendConnector.load([...locales], [...namespaces], (failed: unknown) => {
-      if (failed) reject(failed instanceof Error ? failed : new Error(String(failed)))
-      else resolve()
-    })
-  })
+  const missing = namespaces.filter((namespace) =>
+    locales.some((locale) => !i18n.hasResourceBundle(locale, namespace)),
+  )
+  const loaded =
+    missing.length === 0
+      ? Promise.resolve()
+      : new Promise<void>((resolve, reject) => {
+          i18n.services.backendConnector.reload([...locales], missing, (problem: unknown) => {
+            if (problem) reject(problem instanceof Error ? problem : new Error(String(problem)))
+            else resolve()
+          })
+        })
   loading.set(key, loaded)
+  loaded.catch(() => failed.add(key))
   return loaded
 }
 
+function askForWords(
+  locales: readonly Locale[],
+  namespaces: readonly FlatNamespace[],
+): Promise<void> {
+  failed.forEach((key) => loading.delete(key))
+  failed.clear()
+  return wordsReady(locales, namespaces)
+}
+
 export function localeReady(locale: Locale): Promise<void> {
-  return wordsReady([locale], SHELL_NAMESPACES)
+  return askForWords([locale], SHELL_NAMESPACES)
 }
 
-export function preloadWords(namespaces: readonly Namespace[]): Promise<void> {
+export function preloadWords(namespaces: readonly FlatNamespace[]): Promise<void> {
   const locale = i18n.language
-  return isLocale(locale) ? wordsReady([locale], namespaces) : Promise.resolve()
+  return isLocale(locale) ? askForWords([locale], namespaces) : Promise.resolve()
 }
 
-export function everyLocaleReady(namespaces: readonly Namespace[]): Promise<void> {
+export function everyLocaleReady(namespaces: readonly FlatNamespace[]): Promise<void> {
   return wordsReady(LOCALES, namespaces)
 }
 
@@ -100,12 +124,12 @@ export function allLocalesReady(): Promise<void> {
   return everyLocaleReady(NAMESPACES)
 }
 
-export function useFixedT<N extends Namespace>(locale: Locale, namespace: N): TFunction<N> {
+export function useFixedT<N extends FlatNamespace>(locale: Locale, namespace: N): TFunction<N> {
   use(wordsReady([locale], [namespace]))
   return i18n.getFixedT(locale, namespace)
 }
 
-export function useEveryLocale<N extends Namespace>(
+export function useEveryLocale<N extends FlatNamespace>(
   namespace: N,
 ): (say: (t: TFunction<N>) => string) => LocalText {
   use(wordsReady(LOCALES, [namespace]))
@@ -116,7 +140,7 @@ export function useEveryLocale<N extends Namespace>(
 }
 
 export function InLocale({ locale, children }: { locale: Locale; children: ReactNode }) {
-  use(localeReady(locale))
+  use(wordsReady([locale], SHELL_NAMESPACES))
   const scoped = useMemo(() => {
     const clone = i18n.cloneInstance({ lng: locale })
     void clone.changeLanguage(locale)

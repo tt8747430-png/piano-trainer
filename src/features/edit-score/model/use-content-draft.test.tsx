@@ -3,25 +3,12 @@ import { renderHook } from 'vitest-browser-react'
 import type { ReactNode } from 'react'
 import { blankProgression, catalogProgressionItems } from '@/entities/progression-library'
 import type { ContentEditingPort } from '@/shared/api/content-editing'
+import { EMPTY_CONTENT_EDITING } from '@/shared/api/content-editing/testing/empty'
 import { ContentEditingProvider } from '@/shared/lib/content-editing'
 import { useProgressionDraft } from './use-progression-draft'
 
-const done = () => Promise.resolve({ ok: true, value: undefined } as const)
-const EMPTY: ContentEditingPort = {
-  published: () => Promise.resolve({ ok: true, value: null }),
-  create: done,
-  drafts: () => Promise.resolve({ ok: true, value: [] }),
-  draft: () => Promise.resolve({ ok: true, value: null }),
-  saveDraft: done,
-  discardDraft: done,
-  publish: () => Promise.resolve({ ok: true, value: '1' }),
-  versions: () => Promise.resolve({ ok: true, value: [] }),
-  restore: done,
-  unpublish: done,
-  remove: done,
-}
 const wrapper = ({ children }: { children: ReactNode }) => (
-  <ContentEditingProvider editing={EMPTY}>{children}</ContentEditingProvider>
+  <ContentEditingProvider editing={EMPTY_CONTENT_EDITING}>{children}</ContentEditingProvider>
 )
 
 it.each([
@@ -35,10 +22,10 @@ it.each([
 })
 
 async function draftThatFailsOnce() {
-  const sent = vi.fn<ContentEditingPort['saveDraft']>(done)
+  const sent = vi.fn<ContentEditingPort['saveDraft']>(EMPTY_CONTENT_EDITING.saveDraft)
   sent.mockResolvedValueOnce({ ok: false, reason: 'offline' })
-  const publish = vi.fn<ContentEditingPort['publish']>(EMPTY.publish)
-  const editing = { ...EMPTY, saveDraft: sent, publish }
+  const publish = vi.fn<ContentEditingPort['publish']>(EMPTY_CONTENT_EDITING.publish)
+  const editing = { ...EMPTY_CONTENT_EDITING, saveDraft: sent, publish }
   const progression = catalogProgressionItems()[0]
   if (!progression) throw new Error('no progressions')
   const open = () =>
@@ -113,9 +100,9 @@ it('sends a change at once when the page is left, and asks to stay until it is s
 it('has nothing to publish once a change is taken back to what is published', async () => {
   const progression = catalogProgressionItems()[0]
   if (!progression) throw new Error('no progressions')
-  const discardDraft = vi.fn<ContentEditingPort['discardDraft']>(done)
+  const discardDraft = vi.fn<ContentEditingPort['discardDraft']>(EMPTY_CONTENT_EDITING.discardDraft)
   const editing = {
-    ...EMPTY,
+    ...EMPTY_CONTENT_EDITING,
     published: () => Promise.resolve({ ok: true, value: progression } as const),
     discardDraft,
   }
