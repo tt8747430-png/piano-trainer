@@ -11,5 +11,11 @@ export function suggestedName(
   locale: keyof Progression['name'],
 ): string {
   const known = catalogProgressionOfLine(line, minor)?.name[locale]
-  return (known ?? numeralsLine(parseNumerals(line) ?? [])).slice(0, PROGRESSION_NAME_MAX)
+  if (known !== undefined) return known.slice(0, PROGRESSION_NAME_MAX)
+  const numerals = parseNumerals(line) ?? []
+  return numeralsLine(
+    numerals.filter(
+      (_, at) => numeralsLine(numerals.slice(0, at + 1)).length <= PROGRESSION_NAME_MAX,
+    ),
+  )
 }

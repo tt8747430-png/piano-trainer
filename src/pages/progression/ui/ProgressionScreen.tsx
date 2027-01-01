@@ -40,6 +40,7 @@ import {
   chordPlayerSearch,
   playedNumerals,
   playerSearch,
+  progressionSearch,
   rowPosition,
 } from '@/widgets/progression'
 import { ProgressionDisplaySettings } from './ProgressionDisplaySettings'
@@ -291,7 +292,7 @@ export function ProgressionScreen({
             void navigate({
               to: '/practice/progressions/$progressionId',
               params: { progressionId },
-              search: { key },
+              search: { ...progressionSearch(view), key },
               replace: editing !== undefined,
             })
           }

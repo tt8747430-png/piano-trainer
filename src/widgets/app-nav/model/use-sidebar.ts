@@ -17,10 +17,10 @@ export function useSidebar(): SidebarState {
   const [openedBeside, setOpenedBeside] = useState(false)
   if (!tight && openedBeside) setOpenedBeside(false)
   return {
-    folded: chosen === 'collapsed' || (tight && !openedBeside),
+    folded: tight ? !openedBeside : chosen === 'collapsed',
     onFold: (folded) => {
       if (tight) setOpenedBeside(!folded)
-      if (!tight || chosen === 'collapsed') setSidebar(store, folded ? 'collapsed' : 'open')
+      else setSidebar(store, folded ? 'collapsed' : 'open')
     },
   }
 }

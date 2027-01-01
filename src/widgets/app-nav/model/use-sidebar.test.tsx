@@ -24,9 +24,10 @@ function Shown() {
   )
 }
 
-const opened = async (width: number) => {
+const opened = async (width: number, sidebar: 'open' | 'collapsed' = 'open') => {
   await page.viewport(width, 800)
   const store = createSettingsStore()
+  store.setState({ sidebar })
   await render(
     <SettingsStoreProvider store={store}>
       <Shown />
@@ -46,6 +47,15 @@ it('folds beside a panel on a narrow laptop, opens when asked, and comes back as
   expect(store.getState().sidebar).toBe('open')
   await page.getByRole('button', { name: 'Close' }).click()
   await expect.element(page.getByRole('button', { name: 'Open', exact: true })).toBeVisible()
+})
+
+it('stays folded after the panel when it was folded before, though it was opened beside it', async () => {
+  const store = await opened(1100, 'collapsed')
+  await page.getByRole('button', { name: 'Folded' }).click()
+  await expect.element(page.getByRole('button', { name: 'Open', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Close' }).click()
+  await expect.element(page.getByRole('button', { name: 'Folded' })).toBeVisible()
+  expect(store.getState().sidebar).toBe('collapsed')
 })
 
 it('stays open beside a panel where there is room for both', async () => {
