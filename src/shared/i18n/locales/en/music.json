@@ -417,6 +417,8 @@
     "pause": "Paused",
     "bestAt": "Personal best {{percent}}% · Attempt {{attempt}}",
     "attempt": "Attempt {{attempt}}",
+    "fastestClean": "Fastest clean run {{tempo}} BPM",
+    "newFastestClean": "New fastest clean run {{tempo}} BPM",
     "newBestAt": "New personal best · Attempt {{attempt}}",
     "nextKey": "Next key",
     "allPractice": "All practice in Profile",

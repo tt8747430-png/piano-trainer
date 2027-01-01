@@ -78,6 +78,7 @@ export interface TrainerRecord {
   readonly last: number
   readonly best: number
   readonly bestStreak: number
+  readonly fastestClean: number
 }
 
 export type RunKey = `${string}:${string}`

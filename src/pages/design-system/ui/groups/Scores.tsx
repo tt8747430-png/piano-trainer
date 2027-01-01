@@ -229,6 +229,7 @@ export function Scores() {
           {songRunShown({
             run: { ...RUN, chords: [], title: t('words.song') },
             best: 88,
+            fastestClean: 84,
             attempt: 3,
             ownTempo: 92,
             bars: { pickup: false, onLoop: nothing },

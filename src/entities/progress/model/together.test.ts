@@ -18,7 +18,9 @@ const song = (times: number, seconds: number, played: number[], both: number, la
   },
 })
 const trainer = (runs: number, best: number) => ({
-  trainers: { 'intervals:all': { runs, last: 50, best, bestStreak: 3 } },
+  trainers: {
+    'intervals:all': { runs, last: 50, best, bestStreak: 3, fastestClean: best },
+  },
 })
 
 const base = { seconds: { [DAY]: 600 }, ...song(4, 600, [1], 70, '08:00'), ...trainer(5, 60) }
@@ -46,7 +48,11 @@ describe('practice done on two devices between two syncs', () => {
       best: { both: 80 },
       last: `${DAY}T10:00:00.000Z`,
     })
-    expect(together.trainers['intervals:all']).toMatchObject({ runs: 8, best: 90 })
+    expect(together.trainers['intervals:all']).toMatchObject({
+      runs: 8,
+      best: 90,
+      fastestClean: 90,
+    })
     expect(together.bestTake).toBe(88)
   })
 

@@ -47,6 +47,7 @@ interface SongRun {
   readonly run: RunShown
   readonly jam?: boolean
   readonly best: number | null
+  readonly fastestClean?: number
   readonly attempt: number
   readonly onMistakes?: (bars: { first: number; last: number }) => void
   readonly onRetry: (tempo: number) => void
@@ -87,6 +88,7 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
     run,
     jam = false,
     best,
+    fastestClean = 0,
     attempt,
     onMistakes,
     onRetry,
@@ -104,6 +106,8 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
     const right = played.filter((step) => !isMistake(step)).length
     const pauses = played.filter((step) => step === 'pause').length
     const perfect = run.accuracy === 100
+    const clean = perfect && steps.every((step) => step === 'clean')
+    const fastest = Math.max(fastestClean, clean ? run.tempo : 0)
     const mistakes = jam || !onMistakes ? null : mistakeBars(steps)
     const chords = run.chords.length === steps.length ? run.chords : NO_CHORDS
     const drawn =
@@ -201,7 +205,20 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
       title: run.title,
       accuracy: run.accuracy,
       figures,
-      record: { best, attempt, part: bars < steps.length },
+      record: {
+        best,
+        attempt,
+        part: bars < steps.length,
+        fastest:
+          jam || fastest === 0
+            ? undefined
+            : t(
+                fastestClean > 0 && fastest > fastestClean
+                  ? `${r}.newFastestClean`
+                  : `${r}.fastestClean`,
+                { tempo: fastest },
+              ),
+      },
       actions: acts,
       foot,
       legend:

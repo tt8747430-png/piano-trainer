@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
 import { createProgressStore, PROGRESS_STORAGE_KEY, PROGRESS_VERSION } from './store'
 import {
+  fastestCleanFromHistory,
   personalIdsPerKind,
   songBarsAsReached,
   songLastPlayedUnknown,
@@ -195,6 +196,25 @@ describe('the progress store’s steps', () => {
 
     store.setState({ practised: {} })
     expect(opened(storage).getState().practised).toEqual({})
+  })
+
+  it('finds the fastest clean run of each setup in the history', () => {
+    const run = { kind: 'played', key: 'play:a:1', accuracy: 100, steps: ['clean', 'clean'] }
+    const record = { runs: 4, last: 100, best: 100, bestStreak: 0 }
+    expect(
+      fastestCleanFromHistory({
+        trainers: { 'play:a:1': record, 'intervals:all': record },
+        history: [
+          { ...run, tempo: 72 },
+          { ...run, tempo: 84 },
+          { ...run, tempo: 96, steps: ['clean', 'pause'] },
+          { ...run, tempo: 100, accuracy: 90 },
+          { ...run, tempo: 120, key: 'play:b:1' },
+        ],
+      }),
+    ).toMatchObject({
+      trainers: { 'play:a:1': { fastestClean: 84 }, 'intervals:all': { fastestClean: 0 } },
+    })
   })
 
   it('renames the learner’s own items by the field that holds each, a run’s hash kept', () => {

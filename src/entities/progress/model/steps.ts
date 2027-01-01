@@ -95,6 +95,38 @@ export function personalIdsPerKind(saved: unknown): unknown {
   return renamed
 }
 
+const cleanTempoOf = (run: Record<string, unknown>): number =>
+  run.kind === 'played' &&
+  run.accuracy === 100 &&
+  !(Array.isArray(run.unplayed) && run.unplayed.length > 0) &&
+  Array.isArray(run.steps) &&
+  run.steps.every((step) => step === 'clean') &&
+  typeof run.tempo === 'number'
+    ? run.tempo
+    : 0
+
+export function fastestCleanFromHistory(saved: unknown): unknown {
+  if (!isRecord(saved) || !isRecord(saved.trainers)) return saved
+  const history = Array.isArray(saved.history) ? saved.history.filter(isRecord) : []
+  return {
+    ...saved,
+    trainers: Object.fromEntries(
+      Object.entries(saved.trainers).map(([key, record]) => [
+        key,
+        isRecord(record)
+          ? {
+              ...record,
+              fastestClean: Math.max(
+                0,
+                ...history.filter((run) => run.key === key).map(cleanTempoOf),
+              ),
+            }
+          : record,
+      ]),
+    ),
+  }
+}
+
 export const PROGRESS_STEPS = {
   1: unchangedSave,
   2: unchangedSave,
@@ -111,4 +143,5 @@ export const PROGRESS_STEPS = {
   13: personalIdsPerKind,
   14: unchangedSave,
   15: unchangedSave,
+  16: fastestCleanFromHistory,
 } as const

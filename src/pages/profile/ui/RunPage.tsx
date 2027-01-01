@@ -98,6 +98,7 @@ function PlayedResult({ run }: { run: PlayedRun }) {
         run: { ...run, title: titleOf(run) },
         jam: run.key.startsWith(JAM_KEY),
         best: record ? record.best : null,
+        fastestClean: record?.fastestClean ?? 0,
         attempt: Math.max(1, (record?.runs ?? 1) - later),
         onMistakes: (bars) => again({ bars }),
         onRetry: (tempo) => again({ tempo }),

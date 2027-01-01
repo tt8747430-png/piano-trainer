@@ -1,6 +1,11 @@
 import { useLocation } from '@tanstack/react-router'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useProgress, useProgressStoreApi, type PlayedRun } from '@/entities/progress'
+import {
+  useProgress,
+  useProgressStoreApi,
+  type PlayedRun,
+  type TrainerRecord,
+} from '@/entities/progress'
 import { recordPlayedRun } from '@/features/progress'
 import type { PracticePlayer, PracticeView } from '@/widgets/player'
 import type { StaffStep } from '@piano/music'
@@ -11,6 +16,7 @@ import { atAnyTempoOrPiece, playedKey, playedSteps, unplayedBars } from './run-m
 interface ShownRun {
   readonly run: PlayedRun
   readonly best: number | null
+  readonly fastestClean: number
   readonly attempt: number
 }
 
@@ -57,7 +63,7 @@ export function usePlayedRun({
   const key = playedKey(location.pathname, atAnyTempoOrPiece(location.searchStr))
   const [ended, setEnded] = useState<{
     readonly pass: number
-    readonly before: { readonly best: number; readonly runs: number } | undefined
+    readonly before: TrainerRecord | undefined
   } | null>(null)
   if (played !== null && ended?.pass !== pass)
     setEnded({ pass, before: store.getState().trainers[key] })
@@ -75,7 +81,12 @@ export function usePlayedRun({
     left !== ended.pass &&
     latest?.kind === 'played' &&
     runs === (ended.before?.runs ?? 0) + 1
-      ? { run: latest, best: ended.before ? ended.before.best : null, attempt: runs }
+      ? {
+          run: latest,
+          best: ended.before ? ended.before.best : null,
+          fastestClean: ended.before?.fastestClean ?? 0,
+          attempt: runs,
+        }
       : null
   return {
     shown,

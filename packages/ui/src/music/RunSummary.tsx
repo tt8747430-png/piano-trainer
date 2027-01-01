@@ -29,6 +29,7 @@ interface RunBest {
   readonly best: number | null
   readonly attempt?: number
   readonly part?: boolean
+  readonly fastest?: string | undefined
 }
 
 function Figure({ figure, unit, sub, label }: RunFigure) {
@@ -154,12 +155,14 @@ export function RunSummary({
   children?: ReactNode
 }) {
   const laptop = useMediaQuery(LAPTOP)
-  const said = useBestSaid(accuracy, record)
+  const said = [useBestSaid(accuracy, record), record.fastest].filter(Boolean).join(' · ')
   const closing =
     said || foot ? (
       <div className="flex flex-col items-center">
         {said ? (
-          <p className="text-center text-sm text-muted-foreground tabular-nums">{said}</p>
+          <p className="text-center text-sm text-balance text-muted-foreground tabular-nums">
+            {said}
+          </p>
         ) : null}
         {foot}
       </div>

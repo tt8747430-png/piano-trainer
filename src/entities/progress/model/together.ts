@@ -70,6 +70,7 @@ export function progressTogether(sides: MergedSides): MergedSides['merged'] {
         last: kept.last,
         best: Math.max(one.best, other.best),
         bestStreak: Math.max(one.bestStreak, other.bestStreak),
+        fastestClean: Math.max(one.fastestClean, other.fastestClean),
       }),
     ),
     songs: both(

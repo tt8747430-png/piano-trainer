@@ -43,7 +43,7 @@ import { songPlay, SONGS_KEPT } from './songs'
 import { PROGRESS_STEPS } from './steps'
 
 export const PROGRESS_STORAGE_KEY = 'pt-progress'
-export const PROGRESS_VERSION = 16
+export const PROGRESS_VERSION = 17
 
 export type ProgressStore = StoreApi<ProgressState>
 
@@ -155,10 +155,10 @@ function latestDays<V>(record: Partial<Record<string, V>>): Partial<Record<strin
 }
 
 function trainerRecord(value: unknown): TrainerRecord | undefined {
-  const { runs, last, best, bestStreak } = savedObject<TrainerRecord>(value)
+  const { runs, last, best, bestStreak, fastestClean } = savedObject<TrainerRecord>(value)
   if (!isCount(runs) || runs < 1 || !isPercent(last) || !isPercent(best) || !isCount(bestStreak))
     return undefined
-  return { runs, last, best, bestStreak }
+  return { runs, last, best, bestStreak, fastestClean: isTempo(fastestClean) ? fastestClean : 0 }
 }
 
 export function readProgress(persisted: unknown): ProgressState {

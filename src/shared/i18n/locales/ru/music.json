@@ -425,6 +425,8 @@
     "pause": "Пауза",
     "bestAt": "Личный рекорд {{percent}} % · попытка {{attempt}}",
     "attempt": "Попытка {{attempt}}",
+    "fastestClean": "лучший темп без ошибок {{tempo}}",
+    "newFastestClean": "новый лучший темп без ошибок {{tempo}}",
     "newBestAt": "Новый личный рекорд · попытка {{attempt}}",
     "nextKey": "Следующая тональность",
     "allPractice": "Все занятия в профиле",

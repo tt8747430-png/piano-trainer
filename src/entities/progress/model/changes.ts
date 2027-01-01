@@ -59,10 +59,14 @@ export function withRun(
         last: run.accuracy,
         best: Math.max(before?.best ?? 0, run.whole ? run.accuracy : 0),
         bestStreak: Math.max(before?.bestStreak ?? 0, run.streak),
+        fastestClean: before?.fastestClean ?? 0,
       },
     },
   }
 }
+
+const cleanTempo = ({ tempo, accuracy, steps, unplayed }: PlayedResult): number =>
+  accuracy === 100 && !unplayed?.length && steps.every((step) => step === 'clean') ? tempo : 0
 
 export function withPlayedRun(
   state: ProgressState,
@@ -83,6 +87,7 @@ export function withPlayedRun(
         last: run.accuracy,
         best: Math.max(before?.best ?? 0, run.unplayed?.length ? 0 : run.accuracy),
         bestStreak: before?.bestStreak ?? 0,
+        fastestClean: Math.max(before?.fastestClean ?? 0, cleanTempo(run)),
       },
     },
   }
