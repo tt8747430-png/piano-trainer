@@ -171,7 +171,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
           editorMarks(layout, {
             start,
             layer,
-            row,
+            row: { height: row, size: labelSize },
             beats: beatGrid(score.measures, score.meter),
             selection,
             caret: caretDrawn ? caret : null,

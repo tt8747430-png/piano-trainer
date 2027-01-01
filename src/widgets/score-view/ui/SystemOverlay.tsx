@@ -103,7 +103,11 @@ export function SystemOverlay({
     <>
       {caret ? (
         <CaretInSight
-          box={caretBox(layout, { staves: chosen.caretStaves, tick: caret.tick, row: room })}
+          box={caretBox(layout, {
+            staves: chosen.caretStaves,
+            tick: caret.tick,
+            row: { height: room, size: labelSize },
+          })}
           left={caretLeft}
         />
       ) : null}

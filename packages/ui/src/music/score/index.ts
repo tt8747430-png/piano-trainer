@@ -18,6 +18,7 @@ export {
   type BarNumbering,
   type LabelledBar,
 } from './bar-labels'
+export { chordNamesTop } from './chord-lift'
 export { capoLine, capoRoom, chordNamePx, labelRow, labelScale, type AddedToRow } from './label-row'
 export { ScoreLookShown } from './ScoreLookShown'
 export { useScoreLook, type ScoreLook } from './score-look'

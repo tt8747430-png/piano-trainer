@@ -2,7 +2,7 @@ import type { Tick } from '@piano/music'
 import type { BeatMark } from '@piano/music/notation'
 import type { Layer, NoteLayer } from '@/entities/piece'
 import { caretLine, type MarkBox, type ScoreLayout, type ScoreMark } from '@piano/ui/score'
-import { chordRow, chosenBand } from './chosen-band'
+import { chordRow, chosenBand, type NameRow } from './chosen-band'
 import { staffOfLayer, stavesSpan } from './system-music'
 
 export function caretBox(
@@ -11,7 +11,7 @@ export function caretBox(
     staves,
     tick,
     row,
-  }: { readonly staves: readonly NoteLayer[]; readonly tick: Tick; readonly row: number },
+  }: { readonly staves: readonly NoteLayer[]; readonly tick: Tick; readonly row: NameRow },
 ): MarkBox {
   const boxes = staves.flatMap((layer) => staffOfLayer(layout.staves, layer) ?? [])
   return caretLine(
@@ -36,7 +36,7 @@ export function editorMarks(
   }: {
     readonly start: Tick
     readonly layer: Layer
-    readonly row: number
+    readonly row: NameRow
     readonly beats: readonly BeatMark[]
     readonly selection: {
       readonly from: Tick

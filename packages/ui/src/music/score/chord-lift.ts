@@ -1,5 +1,6 @@
 import { PHONE_UPRIGHT, useMediaQuery } from '../../lib/use-media-query'
 import type { ScoreLayout } from './layout'
+import { CHORD_PX } from './row-chords'
 import { spaceOf } from './selection'
 
 const PHONE_LABEL_REM = 0.75
@@ -19,6 +20,9 @@ export function useLabelSize(size: number, room: number): string {
   const rem = labelRemAt(useLabelRem(), size)
   return `min(${rem}rem, ${Math.max(rem * REM_PX, room / LABEL_LEADING)}px)`
 }
+
+export const chordNamesTop = (layout: Pick<ScoreLayout, 'staves'>, size: number): number =>
+  CHORD_CLEARANCE * spaceOf(layout) + CHORD_PX * size
 
 export function useChordLift(
   layout: Pick<ScoreLayout, 'staves'>,
