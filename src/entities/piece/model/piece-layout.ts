@@ -376,7 +376,7 @@ export type FullLayout = Required<
 
 const SYSTEM_RULES = ['fit', 'breaks'] as const
 const CAPO: Range = { min: CAPO_FRETS.from, max: CAPO_FRETS.to, step: 1, standard: 0 }
-const BAR_COUNT: Range = { ...BARS_PER_SYSTEM, step: 1, standard: 4 }
+const BAR_COUNT: Range = { ...BARS_PER_SYSTEM, step: 1 }
 
 const STANDARD_MARGINS: PageMargins = { top: 1.5, bottom: 1.5, left: 1.5, right: 1.5 }
 

@@ -3,19 +3,18 @@ import { MusicPicker, type WrittenTime } from '@piano/ui/music'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { libraryCatalog, useLibraryStoreApi, type CollectionId } from '@/entities/library'
-import { editableSongs, TITLE_MAX, useSongsRepository } from '@/entities/piece'
+import type { CollectionId } from '@/entities/library'
+import { TITLE_MAX } from '@/entities/piece'
 import {
-  makeSong,
   PIANO_ONLY,
   START_BARS,
   START_TEMPO,
   useCreateBuiltInSong,
   type ScoreStaves,
 } from '@/features/edit-score'
-import { moveTo } from '@/features/manage-items'
 import { beatUnit, C_MAJOR, keySignature, type Key } from '@piano/music'
 import { Choice, Group, Row, Stepper, Dialog, Field } from '@piano/ui'
+import { useOpenNewSong } from '../model/use-open-new-song'
 import { TempoRow } from './TempoRow'
 
 const STAVES = [
@@ -40,8 +39,6 @@ export function NewSongSheet({
 }) {
   const { t } = useTranslation(['songs', 'common'])
   const keyName = useKeyName()
-  const songs = useSongsRepository()
-  const library = useLibraryStoreApi()
   const navigate = useNavigate()
   const [title, setTitle] = useState('')
   const [stavesId, setStavesId] = useState<StavesId>('piano')
@@ -51,6 +48,7 @@ export function NewSongSheet({
   const [time, setTime] = useState(FOUR_FOUR)
   const [making, setMaking] = useState(false)
   const [failed, setFailed] = useState(false)
+  const openNewSong = useOpenNewSong(playlist)
   const createBuiltIn = useCreateBuiltInSong()
   const { meter } = time
   const named = title.trim() !== ''
@@ -72,18 +70,6 @@ export function NewSongSheet({
     if (!made.ok) return setFailed(true)
     await navigate({ to: '/edit/$pieceId', params: { pieceId: made.value } })
   }
-  const make = () => {
-    const id = songs.making && makeSong(songs.making, { title, key, meter, ...start })
-    if (!id) return
-    if (playlist)
-      moveTo(
-        library,
-        libraryCatalog(editableSongs(songs)),
-        { songs: [id], playlists: [] },
-        playlist,
-      )
-    void navigate({ to: '/edit/$pieceId', params: { pieceId: id }, search: { record: false } })
-  }
   return (
     <Dialog
       open={open}
@@ -97,7 +83,7 @@ export function NewSongSheet({
         error: failed ? t('making.failed') : null,
         onSubmit: () => {
           if (collection) void makeBuiltIn(collection)
-          else make()
+          else openNewSong({ title, key, meter, ...start }, false)
         },
       }}
     >

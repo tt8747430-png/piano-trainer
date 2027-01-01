@@ -30,11 +30,11 @@ export {
   setSystemTextSize,
   setTheme,
   setTunerA4,
-} from './set-preferences'
-export { forgetSearches, rememberSearch, rememberView } from './remember-views'
+} from './model/set-preferences'
+export { forgetSearches, rememberSearch, rememberView } from './model/remember-views'
 
-export { useLayoutTabs } from './use-layout-tabs'
-export { useFold } from './use-fold'
+export { useLayoutTabs } from './model/use-layout-tabs'
+export { useFold } from './model/use-fold'
 export { usePieceInversions, type PieceInversionChoice } from './model/use-piece-inversions'
 export { PieceInversions } from './ui/PieceInversions'
-export { useNoteSize } from './use-note-size'
+export { useNoteSize } from './model/use-note-size'

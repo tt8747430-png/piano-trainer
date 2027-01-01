@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { libraryCatalog, useLibraryStoreApi, type CollectionId } from '@/entities/library'
+import type { CollectionId } from '@/entities/library'
 import { editableSongs, useSongsRepository } from '@/entities/piece'
 import {
   RECORDER_COUNT_INS,
@@ -16,17 +16,16 @@ import {
   useMidiDevices,
 } from '@/features/playback'
 import {
-  makeSong,
   PIANO_ONLY,
   START_BARS,
   START_TEMPO,
   setRecorderClick,
   setRecorderCountIn,
 } from '@/features/edit-score'
-import { moveTo } from '@/features/manage-items'
 import { nextName } from '@/shared/lib'
 import { C_MAJOR } from '@piano/music'
 import { Group, Choice, Row, Dialog } from '@piano/ui'
+import { useOpenNewSong } from '../model/use-open-new-song'
 import { TempoRow } from './TempoRow'
 
 export function RecordSheet({
@@ -41,7 +40,7 @@ export function RecordSheet({
   const { t } = useTranslation('songs')
   const { t: common } = useTranslation('common')
   const songs = useSongsRepository()
-  const library = useLibraryStoreApi()
+  const openNewSong = useOpenNewSong(playlist)
   const settings = useSettingsStoreApi()
   const navigate = useNavigate()
   const devices = useMidiDevices()
@@ -54,9 +53,8 @@ export function RecordSheet({
       t('recording.name'),
       editableSongs(songs).map((song) => song.title),
     )
-    const id =
-      songs.making &&
-      makeSong(songs.making, {
+    openNewSong(
+      {
         title,
         key: C_MAJOR,
         meter: '4/4',
@@ -66,16 +64,9 @@ export function RecordSheet({
         tempoText: null,
         bars: START_BARS,
         timeSymbol: false,
-      })
-    if (!id) return
-    if (playlist)
-      moveTo(
-        library,
-        libraryCatalog(editableSongs(songs)),
-        { songs: [id], playlists: [] },
-        playlist,
-      )
-    void navigate({ to: '/edit/$pieceId', params: { pieceId: id }, search: { record: true } })
+      },
+      true,
+    )
   }
   return (
     <Dialog
