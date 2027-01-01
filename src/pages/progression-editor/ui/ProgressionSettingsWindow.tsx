@@ -79,7 +79,7 @@ function ProgressionEditorSettings({
   const locale = useLocale()
   const { account, ready } = useAccount()
   const leave = useLeaveDeleted()
-  const written = draft.load.state === 'ready' ? draft.load.value : progression
+  const written = draft.value ?? progression
   const title = localText(written.name, locale) || written.id
   const share = async () => {
     const shared = await shareLink({ title, path: progressionPath(written) })
@@ -160,7 +160,7 @@ function ProgressionPublish({
 }) {
   const { t } = useTranslation('practice')
   const locale = useLocale()
-  const written = draft.load.state === 'ready' ? draft.load.value : progression
+  const written = draft.value ?? progression
   const title = localText(written.name, locale) || written.id
   const path = progressionPath(written)
   const minor = progressionMode(written, false)

@@ -118,7 +118,6 @@ export function ProgressionEditor({
   const draft = useProgressionDraft(progression)
   const settingsWindow = useSettingsWindow()
   const openPublish = () => void draft.flush().then(() => settingsWindow.openAt('publish'))
-  const opened = draft.load.state === 'ready' ? draft.load.value : progression
   return (
     <>
       <DraftScreen
@@ -150,7 +149,7 @@ export function ProgressionEditor({
           />
         )}
       </DraftScreen>
-      <ProgressionSettingsWindow progression={opened} draft={draft} {...settingsWindow} />
+      <ProgressionSettingsWindow progression={progression} draft={draft} {...settingsWindow} />
     </>
   )
 }

@@ -43,7 +43,7 @@ export function DraftScreen<T>({
 }) {
   const { t: words } = useTranslation(['learn', 'common'])
   const { account, ready } = useAccount()
-  const { load } = draft
+  const { load, value } = draft
   const editor = editsContent(account)
   const form = layout === 'form'
   const open = editor && load.state === 'ready' && !draft.missing
@@ -110,7 +110,7 @@ export function DraftScreen<T>({
       />
       {gate ? (
         <div className="-mt-2 lg:-mt-4">{gate}</div>
-      ) : load.state === 'ready' ? (
+      ) : value !== undefined ? (
         <div
           key={draft.opened}
           className={cn(
@@ -118,7 +118,7 @@ export function DraftScreen<T>({
             layout === 'column' && 'mx-auto w-full lg:max-w-3xl',
           )}
         >
-          {children(load.value)}
+          {children(value)}
         </div>
       ) : null}
     </div>

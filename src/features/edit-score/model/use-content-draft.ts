@@ -40,6 +40,7 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
   const { kind, id, read, write, fallback, publishable } = spec
   const editing = useContentEditing()
   const [load, setLoad] = useState<DraftLoad<T>>({ state: 'loading' })
+  const [written, setWritten] = useState<{ readonly value: T } | null>(null)
   const [saved, setSaved] = useState<DraftSaved>('idle')
   const [drafted, setDrafted] = useState(false)
   const [missing, setMissing] = useState(false)
@@ -73,6 +74,8 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
       }
       const published = await editing.published(kind, id)
       if (!current) return
+      if (!published.ok && published.reason !== 'refused')
+        return setLoad({ state: 'failed', reason: published.reason })
       const fromServer = published.ok ? read(published.value) : undefined
       const blank = publishable !== undefined && !publishable(fallback)
       publishedBody.current = fromServer === undefined ? null : { body: write(fromServer).body }
@@ -127,6 +130,7 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
   const save = useCallback(
     (value: T) => {
       last.current = { value }
+      setWritten({ value })
       if (pending.current) window.clearTimeout(pending.current.timer)
       pending.current = {
         value,
@@ -184,6 +188,7 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
 
   return {
     load,
+    value: written ? written.value : load.state === 'ready' ? load.value : undefined,
     missing,
     saved,
     drafted,
@@ -202,6 +207,7 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
       if (pending.current) window.clearTimeout(pending.current.timer)
       pending.current = null
       last.current = null
+      setWritten(null)
       publishedBody.current = null
       setAttempt((count) => count + 1)
     },

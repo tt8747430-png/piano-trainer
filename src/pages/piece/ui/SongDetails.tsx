@@ -1,5 +1,5 @@
 import { useLocale, useListFormat } from '@piano/ui/lib'
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { pieceStage } from '@/entities/course'
 import {
@@ -82,12 +82,7 @@ function OriginalSongDetails({
   draft: ContentDraft<ChartPiece>
 }) {
   const locale = useLocale()
-  const [edited, setEdited] = useState<ChartPiece | null>(null)
-  const song = edited ?? (draft.load.state === 'ready' ? draft.load.value : null)
-  const keep = (next: ChartPiece) => {
-    setEdited(next)
-    draft.save(next)
-  }
+  const song = draft.value
   return (
     <DetailsCard
       piece={piece}
@@ -96,8 +91,8 @@ function OriginalSongDetails({
           ? {
               song,
               facts: (patch) =>
-                keep(withSongFacts(song, { ...songFacts(song, locale), ...patch }, locale)),
-              credit: (field, text) => keep(withSongCredit(song, field, text)),
+                draft.save(withSongFacts(song, { ...songFacts(song, locale), ...patch }, locale)),
+              credit: (field, text) => draft.save(withSongCredit(song, field, text)),
             }
           : null
       }

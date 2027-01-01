@@ -249,16 +249,11 @@ export function LevelEditor({
   const draft = useJourneyDraft(journey)
   const addLesson = useAddLesson()
   const navigate = useNavigate()
-  const [written, setWritten] = useState<{ opened: number; journey: Journey } | null>(null)
   const { load } = draft
-  const save = (next: Journey) => {
-    setWritten({ opened: draft.opened, journey: next })
-    draft.save(next)
-  }
   const add = async (current: Journey, chapterId: string, name: string) => {
     const made = await addLesson(name, lessonIds())
     if (!made.ok) return false
-    save({
+    draft.save({
       ...current,
       chapters: current.chapters.map((chapter) =>
         chapter.id === chapterId
@@ -287,8 +282,8 @@ export function LevelEditor({
         <LevelDocument
           key={`${draft.opened}-${locale}`}
           locale={locale}
-          initial={written?.opened === draft.opened ? written.journey : load.value}
-          onChange={save}
+          initial={draft.value ?? load.value}
+          onChange={draft.save}
           onAddLesson={add}
         />
       )}

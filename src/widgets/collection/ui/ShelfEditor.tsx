@@ -115,12 +115,7 @@ export function ShelfEditor({
   const locale = useLocale()
   const draft = useCourseOrderDraft()
   const [making, setMaking] = useState<string | null>(null)
-  const [written, setWritten] = useState<{ opened: number; order: CourseOrder } | null>(null)
   const { load } = draft
-  const save = (next: CourseOrder) => {
-    setWritten({ opened: draft.opened, order: next })
-    draft.save(next)
-  }
   return (
     <>
       {bar(
@@ -139,9 +134,9 @@ export function ShelfEditor({
         ) : (
           <Fragment key={draft.opened}>
             <ShelvesDocument
-              initial={written?.opened === draft.opened ? written.order : load.value}
+              initial={draft.value ?? load.value}
               locale={locale}
-              onChange={save}
+              onChange={draft.save}
               onNew={setMaking}
               AboutEditor={AboutEditor}
             />

@@ -120,3 +120,25 @@ it('has nothing to publish once a change is taken back to what is published', as
   await expect.poll(() => result.current.drafted, { timeout: 3000 }).toBe(false)
   expect(discardDraft).toHaveBeenCalledOnce()
 })
+
+it('says the published text could not be read instead of opening what came with the app', async () => {
+  const progression = catalogProgressionItems()[0]
+  if (!progression) throw new Error('no progressions')
+  const editing: ContentEditingPort = {
+    ...EMPTY_CONTENT_EDITING,
+    published: () => Promise.resolve({ ok: false, reason: 'offline' }),
+  }
+  const { result } = await renderHook(() => useProgressionDraft(progression), {
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <ContentEditingProvider editing={editing}>{children}</ContentEditingProvider>
+    ),
+  })
+  await expect.poll(() => result.current.load).toEqual({ state: 'failed', reason: 'offline' })
+})
+
+it('holds what was written last until the draft is opened again', async () => {
+  const { result, act, changed } = await draftThatFailsOnce()
+  expect(result.current.value).toEqual(changed)
+  await act(() => result.current.reopen())
+  await expect.poll(() => result.current.value).toEqual(catalogProgressionItems()[0])
+})
