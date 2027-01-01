@@ -36,6 +36,7 @@ const Panorama = ({
   onLoopChange,
   view,
   music = performance,
+  coveredFrom,
 }: {
   current: number
   annotations?: readonly ScoreAnnotation[]
@@ -45,6 +46,7 @@ const Panorama = ({
   onLoopChange?: (loop: BarRange | null) => void
   view?: SheetViewChoice
   music?: typeof performance
+  coveredFrom?: number
 }) => (
   <SettingsStoreProvider store={createSettingsStore()}>
     <div style={{ position: 'fixed', inset: '0 0 auto', height: 200 }}>
@@ -57,6 +59,7 @@ const Panorama = ({
         annotations={annotations}
         onStaff={onStaff}
         view={view}
+        coveredFrom={coveredFrom}
       />
     </div>
   </SettingsStoreProvider>
@@ -322,4 +325,27 @@ it('leaves the page alone while it only shows the music', async () => {
   await settled()
   await settled()
   expect(window.scrollY).toBe(0)
+})
+
+it('keeps the staff unbroken where its notes are still to be found', async () => {
+  await page.viewport(1280, 800)
+  await render(
+    <Panorama
+      current={0}
+      view={{ layout: 'lines', chordSymbols: false, lyrics: false, hidden: ['bass'] }}
+      coveredFrom={performance.beatGroups[1]?.tick ?? 0}
+    />,
+  )
+  const middles = (selector: string) =>
+    [...document.querySelectorAll(selector)]
+      .map((line) => line.getBoundingClientRect())
+      .map((box) => (box.top + box.bottom) / 2)
+      .slice(0, 5)
+  const printed = () => middles('[data-slot="sheet-system"] svg g.staff > path')
+  await expect.poll(() => printed().length, { timeout: 10_000 }).toBe(5)
+  await expect.poll(() => middles('[data-slot="empty-staff"] > *').length).toBe(5)
+  const drawn = middles('[data-slot="empty-staff"] > *')
+  printed().forEach((at, line) => {
+    expect(Math.abs(at - (drawn[line] ?? Number.NaN)), `line ${line + 1}`).toBeLessThan(1)
+  })
 })
