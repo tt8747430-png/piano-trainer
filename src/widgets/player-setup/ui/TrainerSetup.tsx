@@ -60,10 +60,6 @@ const WHITE_KEYS = Array.from({ length: 9 }, (_, octave) => ({
 const whiteKeyText = (key: Midi): string =>
   WHITE_KEYS.flatMap((group) => group.keys).find((white) => white.key === key)?.text ?? ''
 
-function SetupGroup({ title, children }: { title: string; children: ReactNode }) {
-  return <Group title={title}>{children}</Group>
-}
-
 export function TrainerSetup({
   trainer,
   view,
@@ -127,7 +123,7 @@ export function TrainerSetup({
         />
       ) : null}
 
-      <SetupGroup title={t('quiz:setup.options')}>
+      <Group title={t('quiz:setup.options')}>
         {drill === 'flashcards' ? (
           <Choice
             field
@@ -320,9 +316,9 @@ export function TrainerSetup({
           )}
           onChange={(rounds) => onChange({ rounds })}
         />
-      </SetupGroup>
+      </Group>
 
-      <SetupGroup title={t('quiz:setup.timing')}>
+      <Group title={t('quiz:setup.timing')}>
         <Row
           as="static"
           title={t('quiz:timing.limit')}
@@ -351,7 +347,7 @@ export function TrainerSetup({
           checked={autoNext}
           onCheckedChange={(on) => setAutoNext(store, on)}
         />
-      </SetupGroup>
+      </Group>
 
       {footer}
 

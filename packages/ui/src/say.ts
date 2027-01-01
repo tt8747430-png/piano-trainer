@@ -36,9 +36,12 @@ export function say(
             settle()
             const before = said
             acting = id
-            action.onClick()
-            acting = undefined
-            if (said === before) toast.close(id)
+            try {
+              action.onClick()
+            } finally {
+              acting = undefined
+              if (said === before) toast.close(id)
+            }
           },
         }
       : undefined,

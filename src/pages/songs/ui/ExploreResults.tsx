@@ -1,7 +1,13 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { Button, Group, StatusMessage } from '@piano/ui'
-import { EXPLORE_COLUMNS, EXPLORE_HEADINGS, ExploreFeedCard } from '@/widgets/collection'
+import {
+  EXPLORE_COLUMNS,
+  EXPLORE_HEADINGS,
+  ExploreFeedCard,
+  ReportDialog,
+} from '@/widgets/collection'
 import type { SongsHome } from '../model/explore-view'
 import { ExplorePeople } from './ExplorePeople'
 import { ExploreEmpty, ExploreLoading, ExploreFailed } from './ExploreStates'
@@ -20,6 +26,12 @@ export function ExploreResults({
 }) {
   const { t } = useTranslation(['songs', 'common'])
   const laptop = useMediaQuery(LAPTOP)
+  const [reported, setReported] = useState('')
+  const [reporting, setReporting] = useState(false)
+  const report = (id: string) => {
+    setReported(id)
+    setReporting(true)
+  }
   const { browse, retry, entries } = feed
   const patterns = home.kind !== 'people' && home.cat === 'patterns'
   const kind = patterns ? 'pattern' : 'song'
@@ -65,16 +77,17 @@ export function ExploreResults({
         >
           {head}
           {entries.map((entry) => (
-            <ExploreFeedCard key={entry.id} entry={entry} table />
+            <ExploreFeedCard key={entry.id} entry={entry} table onReport={() => report(entry.id)} />
           ))}
         </div>
       ) : (
         <Group list label={t('common:nav.explore')}>
           {entries.map((entry) => (
-            <ExploreFeedCard key={entry.id} entry={entry} />
+            <ExploreFeedCard key={entry.id} entry={entry} onReport={() => report(entry.id)} />
           ))}
         </Group>
       )}
+      <ReportDialog itemId={reported} kind={kind} open={reporting} onOpenChange={setReporting} />
     </section>
   )
 }

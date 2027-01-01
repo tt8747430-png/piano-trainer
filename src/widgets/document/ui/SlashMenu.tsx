@@ -53,6 +53,7 @@ export function SlashMenu({
   const open = useEditorState({ editor, selector: ({ editor: each }) => slashQuery(each) })
   const [active, setActive] = useState<{ query: string; at: number } | null>(null)
   const [closedAt, setClosedAt] = useState<number | null>(null)
+  if (open === null && closedAt !== null) setClosedAt(null)
   const query = open?.query.toLowerCase() ?? ''
   const shown = open !== null && closedAt !== open.from
   const clear = () => {

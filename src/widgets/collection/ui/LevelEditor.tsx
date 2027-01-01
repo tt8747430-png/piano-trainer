@@ -23,7 +23,6 @@ import { slug } from '@/shared/lib'
 import {
   Button,
   Row,
-  ActionMenu,
   say,
   sayUndo,
   AddItemDialog,
@@ -32,6 +31,7 @@ import {
   Field,
   StatusMessage,
   ScaleIcon,
+  useUntilLeft,
 } from '@piano/ui'
 import { rowKey, stepsByRow, withOrder } from '../model/journey-order'
 import { LessonsFrame } from './LessonsFrame'
@@ -39,24 +39,23 @@ import { useStepTitle } from '@/entities/course'
 
 function ChapterHead({
   chapter,
+  name,
   at,
-  count,
+  removable,
   locale,
   onRename,
   onRemove,
 }: {
   chapter: Chapter
+  name: string
   at: number
-  count: number
+  removable: boolean
   locale: Locale
   onRename: (title: Chapter['title']) => void
   onRemove: () => void
 }) {
-  const { t } = useTranslation('learn')
-  const shown = useLocale()
+  const { t } = useTranslation(['learn', 'common'])
   const words = useFixedT(locale, 'learn')
-  const name = localText(chapter.title, shown) || chapter.id
-  const menu = t('edit.doc.chapterMenu', { title: name })
   return (
     <div className="flex items-center gap-3">
       <div className="flex min-w-0 flex-1 flex-col pt-2">
@@ -72,20 +71,14 @@ function ChapterHead({
           onChange={(typed) => onRename({ ...chapter.title, [locale]: typed })}
         />
       </div>
-      <ActionMenu
-        tone="ghost"
-        label={menu}
-        actions={[
-          {
-            key: 'remove',
-            label: t('edit.journey.removeChapter'),
-            icon: Trash2,
-            destructive: true,
-            hidden: count === 1,
-            onSelect: onRemove,
-          },
-        ]}
-      />
+      {removable ? (
+        <Button
+          tone="destructive-ghost"
+          icon={Trash2}
+          label={t('common:removeNamed', { title: name })}
+          onClick={onRemove}
+        />
+      ) : null}
     </div>
   )
 }
@@ -108,6 +101,7 @@ function LevelDocument({
   const unpublished = useUnpublishedLessons(locale)
   const [journey, setJourney] = useState(initial)
   const latest = useRef(initial)
+  const untilLeft = useUntilLeft()
   const known = useRef(stepsByRow(initial))
   const change = (next: Journey) => {
     latest.current = next
@@ -148,10 +142,14 @@ function LevelDocument({
   const removeChapter = (chapter: Chapter, name: string) => {
     const at = journey.chapters.indexOf(chapter)
     chapters(journey.chapters.filter((each) => each !== chapter))
-    sayUndo(t('common:removed', { title: name }), () => {
-      const now = latest.current
-      change({ ...now, chapters: now.chapters.toSpliced(at, 0, chapter) })
-    })
+    sayUndo(
+      t('common:removed', { title: name }),
+      () => {
+        const now = latest.current
+        change({ ...now, chapters: now.chapters.toSpliced(at, 0, chapter) })
+      },
+      untilLeft,
+    )
   }
   return (
     <LessonsFrame
@@ -189,8 +187,9 @@ function LevelDocument({
             head: (
               <ChapterHead
                 chapter={chapter}
+                name={name}
                 at={c}
-                count={journey.chapters.length}
+                removable={journey.chapters.length > 1}
                 locale={locale}
                 onRename={(title) =>
                   chapters(
@@ -216,6 +215,7 @@ function LevelDocument({
           }
         })}
         onChange={reorder}
+        undoUntil={untilLeft}
       />
       <div className="mt-6 flex">
         <AddItemDialog

@@ -18,7 +18,7 @@ import { hasAbout } from '@/entities/lesson'
 import { STAGES } from '@/entities/step'
 import { useAddLesson, useCourseDraft, useUnpublishedLessons } from '@/features/edit-score'
 import { useFixedT, localText } from '@/shared/i18n'
-import { Picker, type EditAction, Group, Field, Row, type WayBack } from '@piano/ui'
+import { Picker, type EditAction, Group, Field, Row, useUntilLeft, type WayBack } from '@piano/ui'
 import { RichTextEditor, DraftScreen } from '@/widgets/document'
 import { CourseParts } from './CourseParts'
 import { PersonalCourseEditor } from './PersonalCourseEditor'
@@ -52,6 +52,7 @@ function CourseDocument({
     setRecord(next)
     onChange(next)
   }
+  const untilLeft = useUntilLeft()
   const ids = record.lessons ?? course.lessons.map((lesson) => lesson.id)
   const lessons = new Map(course.lessons.map((lesson) => [lesson.id, lesson]))
   const unpublished = useUnpublishedLessons(locale, course.id)
@@ -92,6 +93,7 @@ function CourseDocument({
       }}
       onAddLesson={(name) => onAdd(name, ids, () => latest.current)}
       onOrder={(order) => change({ ...record, lessons: order })}
+      undoUntil={untilLeft}
     >
       <Group label={t('learn:edit.doc.properties')}>
         <Row as="static" title={t('learn:edit.course.line')}>

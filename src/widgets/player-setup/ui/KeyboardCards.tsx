@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectSound, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setSound } from '@/features/preferences'
@@ -41,13 +41,21 @@ export function KeyboardCards() {
   const { audio } = useServices()
   const settings = useSettingsStoreApi()
   const value = useSettings((state) => selectSound(state).keyboard)
+  const asked = useRef(0)
+  useEffect(
+    () => () => {
+      asked.current++
+    },
+    [],
+  )
   const pick = async (keyboard: KeyboardSound) => {
+    const ask = ++asked.current
     setSound(settings, { keyboard })
     audio.keyboard(keyboard)
     if (audio.sounding().size > 0) return
     await audio.unlock()
     await audio.need(SAMPLE)
-    if (audio.sounding().size === 0) audio.play(SAMPLE)
+    if (asked.current === ask && audio.sounding().size === 0) audio.play(SAMPLE)
   }
   return (
     <Choice

@@ -43,7 +43,7 @@ export function VersionsPanel({
   onPick: (id: string) => void
   onNew: () => void
   onImport: () => void
-  onRename: (id: string, name: string) => boolean
+  onRename: (id: string, name: string) => void
   onSetDefault: (id: string) => void
   onDelete: (id: string) => void
   onRestore: (id: string) => void

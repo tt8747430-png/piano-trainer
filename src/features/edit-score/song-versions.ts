@@ -119,10 +119,11 @@ export function deleteSongVersion(
   const at = versions.list.findIndex((each) => each.id === id)
   const gone = versions.list[at]
   if (!gone) return null
+  const openedFirst = versions.opens === id && publishedOfVersion(id) === null
   write(store, song, {
     ...versions,
     list: versions.list.filter((each) => each.id !== id),
-    opens: versions.opens === id ? 'original' : versions.opens,
+    opens: openedFirst ? 'original' : versions.opens,
   })
   return () => {
     const now = selectSongVersions(store.getState(), song)
@@ -130,7 +131,7 @@ export function deleteSongVersion(
     write(store, song, {
       ...now,
       list: [...now.list.slice(0, at), gone, ...now.list.slice(at)],
-      opens: versions.opens === id ? id : now.opens,
+      opens: openedFirst ? id : now.opens,
     })
   }
 }

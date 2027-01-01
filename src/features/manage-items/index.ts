@@ -56,6 +56,7 @@ export {
   HIDDEN,
   placeChoices,
   KEY_MODES,
+  isLibraryFiltered,
   LIBRARY_FILTERS_OFF,
   PERSONAL,
   PRACTICE_SORTS,

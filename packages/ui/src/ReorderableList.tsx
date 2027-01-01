@@ -20,7 +20,7 @@ import { unbroken } from './lib/unbroken'
 import { useSortableItem } from './lib/use-sortable-item'
 import { placeIn, useDragWords } from './use-drag-words'
 import { useRowFocus } from './use-row-focus'
-import { sayUndo } from './say'
+import { sayUndo, type WatchChanges } from './say'
 import { Button } from './Button'
 import { rowPlace, withGroupAt, withRowAt, withRowRemoved, type RowOrder } from './row-order'
 
@@ -183,10 +183,12 @@ export function ReorderableList({
   groups,
   onChange,
   ordersOnly = false,
+  undoUntil,
 }: {
   groups: readonly ReorderableGroup[]
   onChange: (order: RowOrder) => void
   ordersOnly?: boolean
+  undoUntil?: WatchChanges | undefined
 }) {
   const { t } = useTranslation('common')
   const sensors = useDragSensors({ lands })
@@ -254,11 +256,15 @@ export function ReorderableList({
     const place = rowPlace(given, row.key)
     const group = place && given[place.group]?.key
     onChange(withRowRemoved(given, row.key))
-    sayUndo(t('removed', { title: row.title }), () => {
-      if (!place) return
-      const to = latest.current.given.findIndex((each) => each.key === group)
-      latest.current.onChange(withRowAt(latest.current.given, row.key, to, place.at))
-    })
+    sayUndo(
+      t('removed', { title: row.title }),
+      () => {
+        if (!place) return
+        const to = latest.current.given.findIndex((each) => each.key === group)
+        latest.current.onChange(withRowAt(latest.current.given, row.key, to, place.at))
+      },
+      undoUntil,
+    )
   }
   const numbers = new Map(
     order

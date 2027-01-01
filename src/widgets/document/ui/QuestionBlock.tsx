@@ -23,6 +23,7 @@ import {
   questionKeys,
   questionReducer,
   questionRoom,
+  waitsForKeys,
   whyWrong,
   type QuestionAnswer,
 } from '../model/lesson-question'
@@ -58,7 +59,7 @@ export function QuestionBlock({
   const keys = questionKeys(state, answer)
   const count = chosenOf(state.chosen, answer)
   const choose = (key: Midi) => {
-    if (state.stage === 'answer') return
+    if (!waitsForKeys(state)) return
     const event = { type: 'toggle', key, answer } as const
     const next = questionReducer(state, event)
     dispatch(event)
@@ -78,7 +79,7 @@ export function QuestionBlock({
   }, [choosing, state.stage])
   useImperativeHandle(ref, () => {
     if (!figure.current) throw new Error('A question is asked before it is drawn')
-    return { figure: figure.current, waiting: choosing || state.stage === 'wrong', play }
+    return { figure: figure.current, waiting: waitsForKeys(state), play }
   })
   const microphone = useMicrophoneNotes(listening && choosing, play)
   const hearing = choosing && microphone.listening.kind === 'on'

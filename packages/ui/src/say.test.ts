@@ -55,6 +55,21 @@ describe('sayUndo', () => {
     expect(close).toHaveBeenCalledOnce()
   })
 
+  it('leaves when its undo fails, and gives its place to no later line', () => {
+    const add = vi.spyOn(toast, 'add')
+    const close = vi.spyOn(toast, 'close')
+    sayUndo('Deleted', () => {
+      throw new Error('Gone')
+    })
+    const failed: unknown = add.mock.results.at(-1)?.value
+    const onClick = add.mock.calls.at(-1)?.[0].actionProps?.onClick
+    close.mockClear()
+    expect(() => onClick && Reflect.apply(onClick, undefined, [])).toThrow('Gone')
+    expect(close).toHaveBeenCalledExactlyOnceWith(failed)
+    sayWhile('Exporting…')
+    expect(add.mock.calls.at(-1)?.[0].id).toBeUndefined()
+  })
+
   it('says nothing when nothing was removed', () => {
     const add = vi.spyOn(toast, 'add')
     sayUndo('Deleted', null)

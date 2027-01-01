@@ -19,9 +19,11 @@ export {
   coursesAbout,
   isBundledCourse,
   nextCourseLesson,
+  onShelves,
   pieceStage,
+  type ShelvedCourses,
 } from './model/selectors'
-export { COURSE_ORDER_ID } from './model/order'
+export { COURSE_ORDER_ID, inCourseOrder } from './model/order'
 export {
   courseOrderSchema,
   courseRecordSchema,

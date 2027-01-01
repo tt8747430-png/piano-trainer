@@ -3,12 +3,13 @@ import { Link } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
 import { type ComponentType, Fragment, type ReactNode, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { courseById, courseShelves, type CourseOrder } from '@/entities/course'
+import type { CourseOrder } from '@/entities/course'
 import { hasAbout, type About } from '@/entities/lesson'
 import { PublishDraftButton, useCourseOrderDraft, NewCourseSheet } from '@/features/edit-score'
 import { localText } from '@/shared/i18n'
 import { useLocale, type Locale } from '@piano/ui/lib'
-import { ReorderableList, Row, type RowOrder, StatusMessage } from '@piano/ui'
+import { ReorderableList, Row, StatusMessage } from '@piano/ui'
+import { shelvesOf, withShelves } from '../model/shelf-order'
 import { CoursePicture } from './CoursePicture'
 
 export interface AboutEditing {
@@ -16,22 +17,6 @@ export interface AboutEditing {
   readonly locale: Locale
   readonly label: string
   readonly onChange: (about: About) => void
-}
-
-function withShelves(order: CourseOrder, shelves: RowOrder): CourseOrder {
-  const dragged = shelves.flatMap((shelf) => shelf.rows)
-  const known = new Set(dragged)
-  return { ...order, courses: [...dragged, ...order.courses.filter((id) => !known.has(id))] }
-}
-
-function shelvesOf(order: CourseOrder) {
-  return courseShelves().map((shelf) => ({
-    shelf,
-    courses: order.courses.flatMap((id) => {
-      const course = courseById(id)
-      return course && course.shelf === shelf.key ? [course] : []
-    }),
-  }))
 }
 
 function ShelvesDocument({

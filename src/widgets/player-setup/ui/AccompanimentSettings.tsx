@@ -32,17 +32,15 @@ export function AccompanimentSettings({
     if (page !== 'main' || opened === null) return
     elementIn(main.current, SETUP_PAGE_HOOK.is(opened), HTMLElement)?.focus()
   }, [page, opened])
-  const [from, setFrom] = useState('main')
   const openPage = (next: SetupPage) => {
     setOpened(next)
-    setFrom(page)
     setPage(next)
   }
+  const toMain = () => setPage('main')
   const choose = (change: FigureChange) => {
     onFigures(change)
-    setPage(from)
+    toMain()
   }
-  const toMain = () => setPage(from)
   const [patternView, setPatternView] = useState<PracticeLibraryView>(PATTERN_VIEW)
   const onPatternView = (change: Partial<PracticeLibraryView>) =>
     setPatternView((now) => ({ ...now, ...change }))
@@ -69,7 +67,6 @@ export function AccompanimentSettings({
               <FigurePage
                 hand="rh"
                 label={t('rh')}
-                ids={figureBook().rh.ids}
                 sections={figureBook().rh.groups.map((group) => ({
                   label: localText(group.name, locale),
                   ids: group.figures,
@@ -89,7 +86,6 @@ export function AccompanimentSettings({
                 <FigurePage
                   hand="lh"
                   label={t('lh')}
-                  ids={figureBook().lh.ids}
                   sections={figureBook().lh.groups.map((group) => ({
                     label: localText(group.name, locale),
                     ids: group.figures,
@@ -108,7 +104,6 @@ export function AccompanimentSettings({
       onPage={(next) => {
         setPage(next)
         setOpened(null)
-        setFrom('main')
       }}
       inner={inner}
     >

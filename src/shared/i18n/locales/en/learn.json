@@ -228,7 +228,6 @@
         "takeaway": "The section in one sentence"
       },
       "properties": "Properties",
-      "chapterMenu": "Chapter: {{title}}",
       "courseTitle": "Course title",
       "courseSummary": "What the course teaches",
       "journeyTitle": "Level name",
@@ -327,7 +326,6 @@
       "empty": "No courses on this shelf. A course’s Shelf puts it here."
     },
     "journey": {
-      "removeChapter": "Remove chapter",
       "chapterAdded": "Chapter added: {{title}}",
       "chapterN": "Chapter {{n}}",
       "goal": "Goal",

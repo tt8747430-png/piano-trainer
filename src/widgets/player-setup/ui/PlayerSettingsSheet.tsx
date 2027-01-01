@@ -58,7 +58,7 @@ export function PlayerSettingsSheet({
       open={open}
       onOpenChange={(next) => {
         setOpen(next)
-        if (!next) onPage('main')
+        if (next) onPage('main')
       }}
       title={title}
       back={back}

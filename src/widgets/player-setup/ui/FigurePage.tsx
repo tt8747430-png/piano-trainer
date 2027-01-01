@@ -9,7 +9,6 @@ import { ListPage } from './ListPage'
 export function FigurePage({
   hand,
   label,
-  ids,
   sections,
   figures,
   value,
@@ -18,8 +17,7 @@ export function FigurePage({
 }: {
   hand: 'rh' | 'lh'
   label: string
-  ids: readonly string[]
-  sections?: readonly { readonly label: string; readonly ids: readonly string[] }[]
+  sections: readonly { readonly label: string; readonly ids: readonly string[] }[]
   figures: HandFigures<Figure>
   value: string | null
   fit: PatternFit
@@ -48,17 +46,13 @@ export function FigurePage({
   return (
     <ListPage
       label={label}
-      groups={
-        sections
-          ? [
-              { choices: [own] },
-              ...sections.map((section) => ({
-                label: section.label,
-                choices: section.ids.map(choice),
-              })),
-            ]
-          : [{ choices: [own, ...ids.map(choice)] }]
-      }
+      groups={[
+        { choices: [own] },
+        ...sections.map((section) => ({
+          label: section.label,
+          choices: section.ids.map(choice),
+        })),
+      ]}
     />
   )
 }

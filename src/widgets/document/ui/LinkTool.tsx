@@ -7,7 +7,7 @@ import { isSafeHref } from '@/shared/lib/inline-markup'
 import { Button, Field } from '@piano/ui'
 import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
 
-const SITE = /^[^\s/:]+\.[^\s/:.]{2,}([/?#]\S*)?$/
+const SITE = /^[^\s/:@]+\.[^\s/:.@]{2,}([/?#]\S*)?$/
 
 const hrefOf = (typed: string): string => (SITE.test(typed) ? `https://${typed}` : typed)
 

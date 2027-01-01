@@ -32,7 +32,11 @@ it.each(['{Delete}', '{Backspace}'])('takes the marker in focus away with %s', a
   expect(removed).toEqual([{ bar: 2, at: 3 }])
 })
 
-function Marked({ onPlace }: { onPlace: (points: readonly SyncPoint[]) => void }) {
+function Marked({
+  onPlace = () => undefined,
+}: {
+  onPlace?: (points: readonly SyncPoint[]) => void
+}) {
   const [points, setPoints] = useState<readonly SyncPoint[]>([
     { bar: 1, at: 1 },
     { bar: 2, at: 3 },
@@ -52,7 +56,7 @@ function Marked({ onPlace }: { onPlace: (points: readonly SyncPoint[]) => void }
         setPoints(placed)
         onPlace(placed)
       }}
-      onRemove={() => undefined}
+      onRemove={(point) => setPoints(points.filter((each) => each !== point))}
     />
   )
 }
@@ -88,4 +92,15 @@ it('moves a marker as far as the finger, and gives back the ones it passed on th
       ],
     ],
   )
+})
+
+it('hands the focus to the next marker when one is taken away, then to the one before', async () => {
+  const screen = await render(<Marked />)
+  const marker = (bar: number) => screen.getByRole('slider', { name: `Bar ${bar}` })
+  await expect.element(marker(2)).toBeInTheDocument()
+  marker(2).element().focus()
+  await userEvent.keyboard('{Delete}')
+  await expect.element(marker(3)).toHaveFocus()
+  await userEvent.keyboard('{Delete}')
+  await expect.element(marker(1)).toHaveFocus()
 })

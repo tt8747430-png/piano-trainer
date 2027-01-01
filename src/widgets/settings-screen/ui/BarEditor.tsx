@@ -14,7 +14,7 @@ import {
 import { cn, useSortableItem } from '@piano/ui/lib'
 import { useSortableList } from '@/shared/lib'
 import { barWord } from '../model/bar-words'
-import { ROW_ACTS, Button, Group, placeIn, Row, useDragWords } from '@piano/ui'
+import { ROW_ACTS, Button, Group, placeIn, Row, useDragWords, useRowFocus } from '@piano/ui'
 
 function EditMark({
   kind,
@@ -31,8 +31,10 @@ function EditMark({
 }) {
   const Icon = kind === 'remove' ? Minus : Plus
   const off = disabled || reason !== undefined
+  const rowFocus = useRowFocus()
   return (
     <Button
+      {...rowFocus}
       tone="ghost"
       label={label}
       disabled={disabled}

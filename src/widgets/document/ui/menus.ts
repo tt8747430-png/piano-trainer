@@ -154,7 +154,11 @@ function removeBlockWithUndo(editor: Editor, index: number, t: TFunction<'learn'
     () => editor.commands.undo(),
     (changed) => {
       editor.on('update', changed)
-      return () => editor.off('update', changed)
+      editor.on('destroy', changed)
+      return () => {
+        editor.off('update', changed)
+        editor.off('destroy', changed)
+      }
     },
   )
 }

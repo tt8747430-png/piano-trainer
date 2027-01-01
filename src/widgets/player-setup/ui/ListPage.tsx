@@ -19,11 +19,9 @@ interface SheetChoiceGroup {
 export function ListPage({
   label,
   groups,
-  children,
 }: {
   label: string
   groups: readonly SheetChoiceGroup[]
-  children?: ReactNode
 }) {
   const list = useRef<HTMLDivElement>(null)
   const choices = groups.flatMap((group) => group.choices)
@@ -33,7 +31,7 @@ export function ListPage({
     chosen?.scrollIntoView({ block: 'center' })
   }, [])
   return (
-    <div ref={list} className="flex flex-col gap-4">
+    <div ref={list} className="flex flex-col">
       <Listbox
         searched
         label={label}
@@ -49,7 +47,6 @@ export function ListPage({
         }))}
         onChange={(key) => choices.find((choice) => choice.key === key)?.onChoose()}
       />
-      {children}
     </div>
   )
 }

@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { withSyncPoint } from '@/entities/recording'
 
 import type { RecordingWaveform } from '@/shared/api/audio'
-import { cn } from '@piano/ui/lib'
+import { handOnFocus } from '@piano/ui'
+import { cn, elementsIn } from '@piano/ui/lib'
 import type { SyncPoint } from '@/shared/lib/schedule'
 
 const PX_PER_SECOND = 40
@@ -92,9 +93,17 @@ export function Waveform({
     if (!box) return 0
     return within((clientX - box.getBoundingClientRect().left + box.scrollLeft) / PX_PER_SECOND)
   }
+  const removeMarker = (point: SyncPoint) => {
+    const markers = elementsIn(scroller.current, '[role=slider]', HTMLElement)
+    const at = points.indexOf(point)
+    const heir = markers[at + 1] ?? markers[at - 1] ?? scroller.current
+    onRemove(point)
+    handOnFocus(() => heir)
+  }
   return (
     <div
       ref={scroller}
+      tabIndex={-1}
       className="relative h-36 overflow-x-auto overscroll-x-contain rounded-control bg-card scrollbar-none"
     >
       <canvas
@@ -136,7 +145,7 @@ export function Waveform({
               onKeyDown={(event) => {
                 if (event.key === 'Delete' || event.key === 'Backspace') {
                   event.preventDefault()
-                  return onRemove(point)
+                  return removeMarker(point)
                 }
                 const way = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0
                 if (way === 0) return

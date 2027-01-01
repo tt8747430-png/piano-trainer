@@ -1,3 +1,4 @@
+import type { WatchChanges } from '@piano/ui'
 import type {
   LiveTempo,
   LiveTempoOptions,
@@ -16,6 +17,15 @@ function withLive(state: PiecesState, pieceId: PieceId, live: LiveTempo | null):
 export function setLiveTempo(store: PiecesStore, pieceId: PieceId, live: LiveTempo | null): void {
   store.setState((state) => withLive(state, pieceId, live), true)
 }
+
+export const watchLiveTempo =
+  (store: PiecesStore, pieceId: PieceId): WatchChanges =>
+  (changed) => {
+    const live = store.getState().liveTempo?.[pieceId]
+    return store.subscribe((state) => {
+      if (state.liveTempo?.[pieceId] !== live) changed()
+    })
+  }
 
 export function switchLiveTempo(store: PiecesStore, pieceId: PieceId, on: boolean): void {
   const live = store.getState().liveTempo?.[pieceId]

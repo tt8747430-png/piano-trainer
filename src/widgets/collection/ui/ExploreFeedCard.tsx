@@ -1,6 +1,5 @@
 import { Link } from '@tanstack/react-router'
 import { Bookmark, Flag } from 'lucide-react'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFigureNames } from '@/entities/pattern'
 import type { PublicEntry } from '@/shared/api/public-library'
@@ -10,35 +9,33 @@ import { parseKey } from '@piano/music'
 import { Avatar, Badge, Button } from '@piano/ui'
 import { PublicCover, PublicEntryRow, useAuthorName } from '@/features/share'
 import { EXPLORE_COLUMNS } from '../model/explore-columns'
-import { ReportDialog } from './ReportDialog'
 
 const TYPE_TONE = { original: 'sky', arrangement: 'violet' } as const
 
-export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; table?: boolean }) {
+export function ExploreFeedCard({
+  entry,
+  table = false,
+  onReport,
+}: {
+  entry: PublicEntry
+  table?: boolean
+  onReport: () => void
+}) {
   const { t } = useTranslation('songs')
   const author = useAuthorName(entry)
   const keyName = useKeyName()
   const key = entry.meta.key ? parseKey(entry.meta.key) : null
   const hands = useFigureNames()(entry.meta)
-  const [reporting, setReporting] = useState(false)
   const type = entry.meta.type === 'other' ? undefined : entry.meta.type
   const report = (
-    <>
-      <Button
-        tone="ghost"
-        icon={Flag}
-        label={t('explore.report', { title: entry.title })}
-        title={t('public.report')}
-        onClick={() => setReporting(true)}
-        className="text-muted-foreground"
-      />
-      <ReportDialog
-        itemId={entry.id}
-        kind={entry.kind}
-        open={reporting}
-        onOpenChange={setReporting}
-      />
-    </>
+    <Button
+      tone="ghost"
+      icon={Flag}
+      label={t('explore.report', { title: entry.title })}
+      title={t('public.report')}
+      onClick={onReport}
+      className="text-muted-foreground"
+    />
   )
   if (table)
     return (

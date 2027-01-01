@@ -16,7 +16,12 @@ import { say, sayUndo } from '@piano/ui'
 import { liveBeatsOf, startTapping, tapAt, tapPoints, type Tapping } from './live-beats'
 import { withLiveTempo, writtenBeats } from './live-places'
 import { liveGraphOf, type LiveGraph } from './live-graph'
-import { setLiveTempo, setLiveTempoOptions, switchLiveTempo } from './set-live-tempo'
+import {
+  setLiveTempo,
+  setLiveTempoOptions,
+  switchLiveTempo,
+  watchLiveTempo,
+} from './set-live-tempo'
 
 const SECONDS_A_MINUTE = 60
 const LEAST_COUNT = 2
@@ -97,7 +102,11 @@ export function useLiveTempo(
     })
     const lastTick = beats.at(-2)?.until ?? beats[0]?.until ?? 0
     const bars = Math.max(1, performance.bars.findLastIndex((bar) => bar.startTick < lastTick) + 1)
-    sayUndo(t('audio.live.kept', { count: bars }), () => setLiveTempo(store, pieceId, was))
+    sayUndo(
+      t('audio.live.kept', { count: bars }),
+      () => setLiveTempo(store, pieceId, was),
+      watchLiveTempo(store, pieceId),
+    )
   }
 
   const tap = () => {
@@ -158,7 +167,11 @@ export function useLiveTempo(
         pieceId,
         live?.options ? { on: false, beats: [], options: live.options } : null,
       )
-      sayUndo(t('audio.live.cleared'), () => setLiveTempo(store, pieceId, was))
+      sayUndo(
+        t('audio.live.cleared'),
+        () => setLiveTempo(store, pieceId, was),
+        watchLiveTempo(store, pieceId),
+      )
     },
     switchOn: (on) => switchLiveTempo(store, pieceId, on),
   }

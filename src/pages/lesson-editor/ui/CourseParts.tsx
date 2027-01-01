@@ -9,6 +9,7 @@ import {
   ReorderableList,
   type Findable,
   type ReorderableRow,
+  type WatchChanges,
   Field,
   Group,
 } from '@piano/ui'
@@ -24,6 +25,7 @@ export function CourseParts({
   found,
   onAddLesson,
   onOrder,
+  undoUntil,
   children,
 }: {
   locale: Locale
@@ -36,6 +38,7 @@ export function CourseParts({
   found: Findable
   onAddLesson: (name: string) => Promise<boolean>
   onOrder: (ids: readonly string[]) => void
+  undoUntil?: WatchChanges
   children: ReactNode
 }) {
   const { t } = useTranslation('learn')
@@ -83,6 +86,7 @@ export function CourseParts({
             },
           ]}
           onChange={([group]) => onOrder(group?.rows ?? [])}
+          undoUntil={undoUntil}
         />
       </Group>
     </div>

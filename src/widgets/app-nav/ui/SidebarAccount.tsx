@@ -52,41 +52,37 @@ export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
   const { name, picture } = learner
   const current = ACCOUNT_PLACES.some((place) => isAtOrUnder(pathname, place))
   return (
-    <>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          aria-label={collapsed ? name : undefined}
-          title={collapsed ? name : undefined}
-          aria-current={current ? 'page' : undefined}
-          className={cn(
-            'reacts flex min-h-13 min-w-0 items-center gap-3 rounded-inner text-foreground focus-visible:-outline-offset-3 aria-[current=page]:chosen-row',
-            collapsed ? 'size-11 justify-center' : 'w-full px-3',
-          )}
-        >
-          <Avatar name={name} picture={picture} size="small" />
-          {collapsed ? null : (
-            <>
-              <span className="min-w-0 flex-1 truncate text-left text-sm font-semibold">
-                {name}
-              </span>
-              <ChevronsUpDown aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-            </>
-          )}
-        </DropdownMenuTrigger>
-        <DropdownMenuContent side="top" align="start">
-          {account ? (
-            <div className="truncate px-3 py-3 text-sm text-muted-foreground">{account.email}</div>
-          ) : null}
-          <DropdownMenuItem render={<Link to="/profile" state={OPEN_PLAINLY} />}>
-            <UserRound aria-hidden />
-            {t('nav.profile')}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => void askToSignOut()}>
-            <LogOut aria-hidden />
-            {t('settings:accountPage.signOut')}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </>
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label={collapsed ? name : undefined}
+        title={collapsed ? name : undefined}
+        aria-current={current ? 'page' : undefined}
+        className={cn(
+          'reacts flex min-h-13 min-w-0 items-center gap-3 rounded-inner text-foreground focus-visible:-outline-offset-3 aria-[current=page]:chosen-row',
+          collapsed ? 'size-11 justify-center' : 'w-full px-3',
+        )}
+      >
+        <Avatar name={name} picture={picture} size="small" />
+        {collapsed ? null : (
+          <>
+            <span className="min-w-0 flex-1 truncate text-left text-sm font-semibold">{name}</span>
+            <ChevronsUpDown aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+          </>
+        )}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="top" align="start">
+        {account ? (
+          <div className="truncate px-3 py-3 text-sm text-muted-foreground">{account.email}</div>
+        ) : null}
+        <DropdownMenuItem render={<Link to="/profile" state={OPEN_PLAINLY} />}>
+          <UserRound aria-hidden />
+          {t('nav.profile')}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => void askToSignOut()}>
+          <LogOut aria-hidden />
+          {t('settings:accountPage.signOut')}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }

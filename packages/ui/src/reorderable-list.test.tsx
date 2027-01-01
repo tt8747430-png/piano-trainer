@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { allLocalesReady } from '@/shared/i18n'
 import { ReorderableList } from './ReorderableList'
 import { Toaster } from './Toaster'
+import { useUntilLeft } from './use-until-left'
 
 await allLocalesReady()
 
@@ -84,4 +85,24 @@ it('hands the focus to the next row when one is removed, then to the one before'
   await expect.element(remove('Triads')).toHaveFocus()
   await userEvent.keyboard('{Enter}')
   await expect.element(remove('Scales')).toHaveFocus()
+})
+
+function LeftWithItsDraft() {
+  return (
+    <ReorderableList
+      groups={[{ key: 'all', label: 'Lessons', rows: [{ key: 'a', title: 'Scales' }] }]}
+      onChange={() => undefined}
+      undoUntil={useUntilLeft()}
+    />
+  )
+}
+
+it('takes the Undo of a removed row away with a list whose draft is left', async () => {
+  await render(<Toaster />)
+  const { unmount } = await render(<LeftWithItsDraft />)
+  await page.getByRole('button', { name: 'Remove Scales' }).click()
+  const undo = page.getByRole('button', { name: 'Undo' })
+  await expect.element(undo).toBeVisible()
+  await unmount()
+  await expect.element(undo).not.toBeInTheDocument()
 })

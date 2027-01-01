@@ -89,9 +89,8 @@ export function SongVersions({
           say(t('versions.made', { name: base }))
         }}
         onRename={(id, name) => {
-          if (!renameSongVersion(pieces, piece.id, id, name)) return false
+          if (!renameSongVersion(pieces, piece.id, id, name)) return
           say(t('versions.renamed', { name: name.trim() }))
-          return true
         }}
         onSetDefault={(id) => {
           setDefaultSongVersion(pieces, piece.id, id)

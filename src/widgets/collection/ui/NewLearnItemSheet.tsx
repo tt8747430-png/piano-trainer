@@ -1,5 +1,5 @@
 import { useCoverColours } from '@piano/ui/music'
-import { useLocale } from '@piano/ui/lib'
+import { useHeldWhile, useLocale } from '@piano/ui/lib'
 import type { CoverLook } from '@piano/ui/music'
 import { Choice, Dialog, Field, Picker } from '@piano/ui'
 import { useNavigate } from '@tanstack/react-router'
@@ -22,6 +22,24 @@ export type LearnItemKind = 'lesson' | 'course'
 const NO_COURSE = 'none'
 const EMPTY = 'empty'
 
+interface LearnItemDraft {
+  readonly name: string
+  readonly into: string
+  readonly look: CoverLook
+  readonly from: string
+  readonly shelf: string | null
+  readonly failed: boolean
+}
+
+const NEW_DRAFT: LearnItemDraft = {
+  name: '',
+  into: NO_COURSE,
+  look: DEFAULT_COURSE_LOOK,
+  from: EMPTY,
+  shelf: null,
+  failed: false,
+}
+
 export function NewLearnItemSheet({
   kind,
   onClose,
@@ -37,12 +55,12 @@ export function NewLearnItemSheet({
   const coursesRepository = useCoursesRepository()
   const locale = useLocale()
   const courses = useEditableCourses()
-  const [name, setName] = useState('')
-  const [into, setInto] = useState<string>(NO_COURSE)
-  const [look, setLook] = useState<CoverLook>(DEFAULT_COURSE_LOOK)
-  const [from, setFrom] = useState<string>(EMPTY)
+  const [draft, setDraft] = useState(NEW_DRAFT)
+  const change = (next: Partial<LearnItemDraft>) => setDraft((now) => ({ ...now, ...next }))
+  const fail = () => change({ failed: true })
+  const shownKind = useHeldWhile(kind === null, kind)
+  const { name, into, look, from, shelf, failed } = useHeldWhile(kind === null, draft)
   const shelves = courseShelves()
-  const [shelf, setShelf] = useState<string | null>(null)
   const shelfKey = shelf ?? shelves[0]?.key
   const templates = courseTemplates()
   const template = templates.find((each) => each.id === from)
@@ -53,29 +71,24 @@ export function NewLearnItemSheet({
   const startFrom = (id: string) => {
     const was = givenBy(template)
     const next = givenBy(templates.find((each) => each.id === id))
-    setFrom(id)
-    if (name.trim() === was.name) setName(next.name)
-    if (look.paint === was.look.paint) setLook(next.look)
-    setFailed(false)
+    change({
+      from: id,
+      failed: false,
+      ...(name.trim() === was.name ? { name: next.name } : {}),
+      ...(look.paint === was.look.paint ? { look: next.look } : {}),
+    })
   }
-  const [failed, setFailed] = useState(false)
-  const close = (next: boolean) => {
-    if (next) return
+  const close = () => {
     onClose()
-    setName('')
-    setInto(NO_COURSE)
-    setLook(DEFAULT_COURSE_LOOK)
-    setFrom(EMPTY)
-    setShelf(null)
-    setFailed(false)
+    setDraft(NEW_DRAFT)
   }
   const create = () => {
     if (kind === 'lesson') {
       const created = lessonMaking?.create(name)
-      if (!created) return setFailed(true)
+      if (!created) return fail()
       const course = courses.find((each) => each.id === into)
       if (course) coursesRepository.editing(course.id)?.holdLesson(course.id, created, true)
-      close(false)
+      close()
       void navigate({
         to: '/lessons/$lessonId/edit',
         params: { lessonId: created },
@@ -83,19 +96,21 @@ export function NewLearnItemSheet({
       })
       return
     }
-    if (shelfKey === undefined) return setFailed(true)
+    if (shelfKey === undefined) return fail()
     const created = template
       ? courseMaking?.createFrom(template, name, look, shelfKey)
       : courseMaking?.create(name, look, shelfKey)
-    if (!created) return setFailed(true)
-    close(false)
+    if (!created) return fail()
+    close()
     void navigate({ to: '/courses/$courseId/edit', params: { courseId: created } })
   }
   return (
     <Dialog
       open={kind !== null}
-      onOpenChange={close}
-      title={kind === 'course' ? t('personal.newCourse') : t('personal.newLesson')}
+      onOpenChange={(open) => {
+        if (!open) close()
+      }}
+      title={shownKind === 'course' ? t('personal.newCourse') : t('personal.newLesson')}
       submit={{
         label: t('personal.create'),
         onSubmit: create,
@@ -108,9 +123,9 @@ export function NewLearnItemSheet({
         label={t('common:item.name')}
         value={name}
         maxLength={ITEM_NAME_MAX}
-        onChange={setName}
+        onChange={(typed) => change({ name: typed })}
       />
-      {kind === 'lesson' && courses.length > 0 ? (
+      {shownKind === 'lesson' && courses.length > 0 ? (
         <Field label={t('personal.inCourse')}>
           <Choice<string>
             look="chips"
@@ -123,11 +138,11 @@ export function NewLearnItemSheet({
                 label: localText(course.title, locale),
               })),
             ]}
-            onChange={setInto}
+            onChange={(id) => change({ into: id })}
           />
         </Field>
       ) : null}
-      {kind === 'course' ? (
+      {shownKind === 'course' ? (
         <Field label={t('personal.startFrom')}>
           <Choice<string>
             look="chips"
@@ -144,7 +159,7 @@ export function NewLearnItemSheet({
           />
         </Field>
       ) : null}
-      {kind === 'course' && shelfKey !== undefined ? (
+      {shownKind === 'course' && shelfKey !== undefined ? (
         <Field label={t('personal.shelf')}>
           <Picker<string>
             look="bare"
@@ -154,16 +169,16 @@ export function NewLearnItemSheet({
               value: each.key,
               label: localText(each.name, locale),
             }))}
-            onChange={setShelf}
+            onChange={(key) => change({ shelf: key })}
           />
         </Field>
       ) : null}
-      {kind === 'course' ? (
+      {shownKind === 'course' ? (
         <Field label={t('personal.cover')}>
           <Choice
             {...coverColours}
             value={look.paint}
-            onChange={(paint) => setLook({ ...look, paint })}
+            onChange={(paint) => change({ look: { ...look, paint } })}
           />
         </Field>
       ) : null}

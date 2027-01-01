@@ -248,7 +248,6 @@
         "takeaway": "Раздел одной фразой"
       },
       "properties": "Свойства",
-      "chapterMenu": "Глава: {{title}}",
       "courseTitle": "Название курса",
       "courseSummary": "Чему учит курс",
       "journeyTitle": "Название уровня",
@@ -347,7 +346,6 @@
       "empty": "На этой полке нет курсов. Курс попадает сюда по своему свойству «Полка»."
     },
     "journey": {
-      "removeChapter": "Удалить главу",
       "chapterAdded": "Глава добавлена: {{title}}",
       "chapterN": "Глава {{n}}",
       "goal": "Цель",

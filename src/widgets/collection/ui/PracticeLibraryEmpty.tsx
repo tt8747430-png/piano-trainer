@@ -5,6 +5,7 @@ import { useSetSearch } from '@/shared/lib'
 import { Button, StatusMessage } from '@piano/ui'
 import {
   ALL,
+  isLibraryFiltered,
   LIBRARY_FILTERS_OFF,
   FAVOURITES,
   PERSONAL,
@@ -39,6 +40,7 @@ export function PracticeLibraryEmpty({
             : t('library.noneFiltered')
         }
         query={searched}
+        filtered={isLibraryFiltered(view)}
         onClear={() => set({ q: '', ...LIBRARY_FILTERS_OFF })}
       />
     )

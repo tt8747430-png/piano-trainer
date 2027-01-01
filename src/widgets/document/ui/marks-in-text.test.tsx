@@ -89,4 +89,13 @@ describe('marking words in a lesson’s text', () => {
       expect(saved()).toMatchObject({ text: { en: 'Play the [root](/glossary#root) low' } }),
     )
   })
+  it('takes no e-mail address for a website', async () => {
+    const saved = await opened()
+    choose('root')
+    await page.getByRole('button', { name: 'Link' }).click()
+    await page.getByRole('textbox', { name: 'Link to' }).fill('me@site.com')
+    await userEvent.keyboard('{Enter}')
+    await expect.element(page.getByRole('alert')).toBeVisible()
+    expect(saved()).toBeUndefined()
+  })
 })

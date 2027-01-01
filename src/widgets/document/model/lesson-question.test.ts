@@ -48,6 +48,13 @@ describe('correcting a wrong answer', () => {
   })
 })
 
+it('keeps a right answer right, whatever key is touched next', () => {
+  expect(tap('E', [E4, G_SHARP_4, B4, G4])).toEqual({
+    stage: 'right',
+    chosen: [E4, G_SHARP_4, B4],
+  })
+})
+
 describe('what a checked answer shows', () => {
   const answer = questionAnswer({ notes: ['C'] })
   const chose = (keys: readonly Midi[]): QuestionState => ({ stage: 'wrong', chosen: keys })

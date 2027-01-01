@@ -168,6 +168,9 @@ export interface QuestionState {
 
 export const FRESH_QUESTION: QuestionState = { chosen: [], stage: 'choosing' }
 
+export const waitsForKeys = ({ stage }: QuestionState): boolean =>
+  stage === 'choosing' || stage === 'wrong'
+
 type QuestionEvent =
   | { readonly type: 'toggle'; readonly key: Midi; readonly answer: QuestionAnswer }
   | { readonly type: 'reveal' }
@@ -182,7 +185,7 @@ function corrected(chosen: readonly Midi[], key: Midi, answer: QuestionAnswer): 
 export function questionReducer(state: QuestionState, event: QuestionEvent): QuestionState {
   switch (event.type) {
     case 'toggle': {
-      if (state.stage === 'answer') return state
+      if (!waitsForKeys(state)) return state
       const chosen =
         state.stage === 'choosing'
           ? toggled(state.chosen, event.key)

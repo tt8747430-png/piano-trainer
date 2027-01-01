@@ -10,7 +10,7 @@ import type { Lesson } from '@/entities/lesson'
 import { localText } from '@/shared/i18n'
 import { inlineParts } from '@/shared/lib/inline-markup'
 
-export type GlossedTexts = ReadonlyMap<string, readonly (readonly TextPart[])[]>
+export type GlossedTexts = ReadonlyMap<LocalText, readonly (readonly TextPart[])[]>
 
 export const Glossed = createContext<GlossedTexts>(new Map())
 
@@ -33,14 +33,11 @@ export function glossedTexts(lesson: Lesson, locale: Locale): GlossedTexts {
   const entries = glossaryEntries(glossarySections(), locale)
   const told = new Set<string>()
   return new Map(
-    textsOf(lesson).map((text) => {
-      const words = localText(text, locale)
-      return [
-        words,
-        inlineParts(words).map(({ text: part, href }) =>
-          href === undefined ? withGlossaryWords(part, entries, locale, told) : [part],
-        ),
-      ]
-    }),
+    textsOf(lesson).map((text) => [
+      text,
+      inlineParts(localText(text, locale)).map(({ text: part, href }) =>
+        href === undefined ? withGlossaryWords(part, entries, locale, told) : [part],
+      ),
+    ]),
   )
 }

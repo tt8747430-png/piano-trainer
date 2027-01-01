@@ -1,6 +1,6 @@
 import { ActionMenu, ItemTable, FavouriteButton, PlayButton, type ItemColumn } from '@piano/ui'
 import { setSectionFolded } from '@/features/preferences'
-import { selectSectionFolded, useSettings, useSettingsStoreApi } from '@/entities/settings'
+import { useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { useTranslation } from 'react-i18next'
 import {
   type LibraryItem,
@@ -53,7 +53,7 @@ export function PracticeTable({
 }) {
   const { t } = useTranslation(['practice', 'common'])
   const store = useSettingsStoreApi()
-  const settings = useSettings((state) => state)
+  const foldedSections = useSettings((state) => state.foldedSections)
   const third: readonly ItemColumn<LibraryItem, PracticeSort>[] = levels
     ? [
         {
@@ -95,7 +95,7 @@ export function PracticeTable({
         ]}
         groups={sections.map((section) => {
           const id = libraryFoldId(kind, section.id)
-          const folded = selectSectionFolded(id)(settings)
+          const folded = foldedSections.includes(id)
           return {
             id: section.id,
             name: section.name,

@@ -1,11 +1,13 @@
 import { PAGE_TILES } from '@piano/ui/music'
 import { Hand, RotateCcw } from 'lucide-react'
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { figureBook, usePatternsRepository, requirePattern } from '@/entities/pattern'
 import { localText } from '@/shared/i18n'
 import type { Figure } from '@piano/music/arrangement'
-import { cn, useLocale } from '@piano/ui/lib'
-import { Group, Field, Button, Row } from '@piano/ui'
+import { cn, elementIn, useLocale } from '@piano/ui/lib'
+import { Group, Field, Button, Row, useFocusKept } from '@piano/ui'
+import type { FigureChange } from '../model/setup-params'
 import { FigureRoll } from './FigureRoll'
 import { InversionField } from './InversionField'
 import { useSetup, type SetupPage } from './setup-context'
@@ -64,6 +66,12 @@ export function PatternCard() {
   const pattern = figures.pattern === 'chart' ? null : requirePattern(patterns, figures.pattern)
   const name = pattern ? localText(pattern.name, locale) : t('fromChart')
   const changed = changedHands(figures)
+  const reset = useRef<SetupPage>('pattern')
+  useFocusKept(changed, () => elementIn(document, SETUP_PAGE_HOOK.is(reset.current), HTMLElement))
+  const resetTo = (row: SetupPage, change: FigureChange) => {
+    reset.current = row
+    onFigures(change)
+  }
   const left = figures.lh
     ? figureBook().lh.get(figures.lh)
     : pattern
@@ -100,7 +108,7 @@ export function PatternCard() {
                 name={left ? localText(left.name, locale) : t('fromChart')}
                 figure={left?.figure ?? null}
                 changed={figures.lh !== null}
-                onReset={() => onFigures({ lh: undefined })}
+                onReset={() => resetTo('lh', { lh: undefined })}
               />
               <HandFigure
                 page="rh"
@@ -108,7 +116,7 @@ export function PatternCard() {
                 name={right ? localText(right.name, locale) : t('fromChart')}
                 figure={right?.figure ?? null}
                 changed={figures.rh !== null}
-                onReset={() => onFigures({ rh: undefined })}
+                onReset={() => resetTo('rh', { rh: undefined })}
               />
             </Group>
             {changed ? (
@@ -116,7 +124,7 @@ export function PatternCard() {
                 tone="outline"
                 icon={RotateCcw}
                 className="self-start"
-                onClick={() => onFigures({ lh: undefined, rh: undefined })}
+                onClick={() => resetTo('pattern', { lh: undefined, rh: undefined })}
               >
                 {t('backToPattern')}
               </Button>

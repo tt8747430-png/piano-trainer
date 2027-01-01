@@ -58,7 +58,7 @@ function Marked({ part, children }: { part: InlinePart; children: ReactNode }) {
 
 export function LessonText({ text }: { text: LocalText }) {
   const words = localText(text, useLocale())
-  const glossed = use(Glossed).get(words)
+  const glossed = use(Glossed).get(text)
   return inlineParts(words).map((part, at) => (
     <Marked key={at} part={part}>
       {(glossed?.[at] ?? [part.text]).map((each, n) =>

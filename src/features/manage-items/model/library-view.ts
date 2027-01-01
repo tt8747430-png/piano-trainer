@@ -32,6 +32,9 @@ export const LIBRARY_FILTERS_OFF = {
   feel: 'any',
 } as const satisfies Partial<PracticeLibraryView>
 
+export const isLibraryFiltered = ({ stage, mode, texture, feel }: PracticeLibraryView): boolean =>
+  [stage, mode, texture, feel].some((each) => each !== 'any')
+
 export const KEY_MODES = ['major', 'minor'] as const
 export type KeyMode = (typeof KEY_MODES)[number]
 
@@ -167,12 +170,7 @@ export function libraryShown(
     ),
   )
   const shown = place === RECENT && view.sort === 'group' ? byRecent(kept) : sorted(kept)
-  const filtering =
-    view.q.trim() !== '' ||
-    view.stage !== 'any' ||
-    view.mode !== 'any' ||
-    view.texture !== 'any' ||
-    view.feel !== 'any'
+  const filtering = view.q.trim() !== '' || isLibraryFiltered(view)
   const counts: Record<string, number> = {
     [ALL]: items.filter((item) => item.group !== HIDDEN).length,
     [FAVOURITES]: items.filter((item) => item.favourite).length,

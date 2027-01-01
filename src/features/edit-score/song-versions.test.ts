@@ -11,6 +11,7 @@ import {
   addSongVersion,
   deleteSongVersion,
   saveVersionMusic,
+  setDefaultSongVersion,
 } from './song-versions'
 
 const music: PieceMusic = {
@@ -33,6 +34,17 @@ describe('editing a published version', () => {
     expect(selectVersionMusic(store.getState(), 'silent', 'built:choir')?.meter).toBe('6/8')
     deleteSongVersion(store, 'silent', 'built:choir')
     expect(selectSongVersions(store.getState(), 'silent').list).toEqual([])
+  })
+
+  it('still opens first after Restore when it was the one that did', () => {
+    const store = createPiecesStore({
+      storage: createMemoryStorage(),
+      otherTabs: new EventTarget(),
+    })
+    setDefaultSongVersion(store, 'silent', 'built:choir')
+    saveVersionMusic(store, 'silent', 'built:choir', music)
+    deleteSongVersion(store, 'silent', 'built:choir')
+    expect(selectSongVersions(store.getState(), 'silent').opens).toBe('built:choir')
   })
 
   it('never makes a copy of your own version that is gone', () => {

@@ -33,6 +33,12 @@ export function ReportDialog({
   const [reason, setReason] = useState<ReportReason>('not-theirs')
   const [note, setNote] = useState('')
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle')
+  const [item, setItem] = useState(itemId)
+  if (item !== itemId) {
+    setItem(itemId)
+    setReason('not-theirs')
+    setNote('')
+  }
   const send = async () => {
     setState('sending')
     const result = await library.report(itemId, reason, note.trim())
