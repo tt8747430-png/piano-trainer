@@ -179,6 +179,7 @@
   },
   "practice": {
     "title": "Your practice",
+    "loops": "Your loops",
     "runs": "Latest runs",
     "last": "Played last",
     "wait": "Wait mode",

@@ -31,6 +31,7 @@ import { SongMore } from './SongMore'
 import { SongSettingsWindow } from './SongSettingsWindow'
 import { SongPlace } from './SongPlace'
 import { LatestRuns } from '@/widgets/practice-days'
+import { PlayedLoops } from './PlayedLoops'
 import { YourPractice } from './YourPractice'
 
 export function PieceView({ piece }: { piece: Piece }) {
@@ -105,6 +106,7 @@ export function PieceView({ piece }: { piece: Piece }) {
             <PieceAbout entry={piece} />
           </section>
           <YourPractice piece={piece} step={step} performance={performance} />
+          <PlayedLoops piece={piece} performance={performance} />
           <LatestRuns path={`/play/${piece.id}`} level="section" />
           <PieceChords performance={performance}>
             <PieceProgressions piece={piece} />
