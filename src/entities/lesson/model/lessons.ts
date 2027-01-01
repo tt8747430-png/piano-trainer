@@ -14,6 +14,7 @@ export interface LessonEditing {
   readonly rename: (id: string, name: string, locale: Locale) => boolean
   readonly duplicate: (id: string, name: string, locale: Locale) => string | null
   readonly save: (lesson: Lesson) => boolean
+  readonly keepBeside: (lesson: Lesson, mark: string) => boolean
   readonly remove: (id: string) => (() => void) | null
 }
 

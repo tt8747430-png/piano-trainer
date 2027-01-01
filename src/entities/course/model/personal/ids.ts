@@ -46,6 +46,9 @@ export function renameCourse(id: string): string {
 
 export const keptName = nameWithin(ITEM_NAME_MAX)
 
+export const markedName = (name: string, mark: string): string =>
+  `${name.slice(0, ITEM_NAME_MAX - mark.length - 3).trimEnd()} (${mark})`
+
 const isPaint = isOneOf(COVER_PAINTS)
 
 export function courseLook(value: unknown): CoverLook {

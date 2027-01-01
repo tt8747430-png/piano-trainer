@@ -1,6 +1,6 @@
 import { freshNumber, isRecord, sameValue } from '@/shared/lib'
 import type { MergedSides } from '@/shared/lib/sync'
-import { ITEM_NAME_MAX, MOST_PERSONAL_ITEMS, personalLessonId } from './ids'
+import { markedName, MOST_PERSONAL_ITEMS, personalLessonId } from './ids'
 
 type Saved = Readonly<Record<string, unknown>>
 
@@ -14,9 +14,7 @@ function titled(title: unknown, mark: string): unknown {
   return Object.fromEntries(
     Object.entries(title).map(([locale, name]) => [
       locale,
-      typeof name === 'string'
-        ? `${name.slice(0, ITEM_NAME_MAX - mark.length - 3).trimEnd()} (${mark})`
-        : name,
+      typeof name === 'string' ? markedName(name, mark) : name,
     ]),
   )
 }

@@ -68,3 +68,15 @@ it('keeps the name when its field is emptied, and saves the rest of the change',
     lessons: [],
   })
 })
+
+it("keeps another device's text of a lesson beside it, under a marked name", () => {
+  const { store, lesson } = personalCourse()
+  const { editing } = personalLessonSource(store)
+  const [theirs] = store.getState().lessons
+  if (!theirs || !editing) throw new Error('nothing was made')
+  expect(editing.keepBeside(theirs, 'From another device')).toBe(true)
+  const [first, beside] = store.getState().lessons
+  expect(first?.id).toBe(lesson)
+  expect(beside?.id).not.toBe(lesson)
+  expect(beside?.title.en).toBe('Left hand alone (From another device)')
+})

@@ -17,9 +17,9 @@ import { ChevronDown, Book } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { allJourneys, lessonById, useEditableLessons, useLessonMaking } from '@/entities/lesson'
-import type { Course, CourseEditing } from '@/entities/course'
+import { useCoursesRepository, type Course, type CourseEditing } from '@/entities/course'
 import { useFixedT, localText } from '@/shared/i18n'
-import { useRestingSave } from '@/shared/lib'
+import { sameValue, useEditedItem, type ChangedElsewhere } from '@/shared/lib'
 import { CourseParts } from './CourseParts'
 import { SavedAtOnceScreen } from './SavedAtOnceScreen'
 import { ShelfRow } from './ShelfRow'
@@ -48,6 +48,30 @@ interface Written {
   readonly look: CoverLook
   readonly shelf: string | undefined
   readonly lessons: readonly string[]
+}
+
+const writtenOf = (course: Course, editing: CourseEditing): Written => ({
+  title: course.title,
+  summary: course.summary,
+  look: course.look,
+  shelf: course.shelf,
+  lessons: editing.lessonIds(course.id),
+})
+
+function withTheirs(mine: Written, { theirs, before }: ChangedElsewhere<Written>): Written {
+  const of = <K extends keyof Written>(field: K): Written[K] =>
+    sameValue(mine[field], before[field]) ? theirs[field] : mine[field]
+  const removed = before.lessons.filter((id) => !theirs.lessons.includes(id))
+  const added = theirs.lessons.filter((id) => !before.lessons.includes(id))
+  return {
+    title: of('title'),
+    summary: of('summary'),
+    look: of('look'),
+    shelf: of('shelf'),
+    lessons: sameValue(mine.lessons, before.lessons)
+      ? theirs.lessons
+      : [...new Set([...mine.lessons.filter((id) => !removed.includes(id)), ...added])],
+  }
 }
 
 function CoverChoice({ course, onChange }: { course: Written; onChange: (next: Written) => void }) {
@@ -98,17 +122,22 @@ export function PersonalCourseEditor({
   const navigate = useNavigate()
   const personal = useEditableLessons()
   const making = useLessonMaking()
-  const [value, setValue] = useState<Written>({
-    title: course.title,
-    summary: course.summary,
-    look: course.look,
-    shelf: course.shelf,
-    lessons: editing.lessonIds(course.id),
-  })
-  const saving = useRestingSave((next: Written) => {
-    editing.setLook(course.id, next.look)
-    if (next.shelf !== undefined) editing.setShelf(course.id, next.shelf)
-    return editing.save(course.id, next)
+  const courses = useCoursesRepository()
+  const [value, setValue] = useState(() => writtenOf(course, editing))
+  const saving = useEditedItem<Written>({
+    stored: () => {
+      const now = courses.item(course.id)
+      return now && writtenOf(now, editing)
+    },
+    subscribe: courses.subscribe,
+    write: (mine, elsewhere) => {
+      const next = elsewhere ? withTheirs(mine, elsewhere) : mine
+      editing.setLook(course.id, next.look)
+      if (next.shelf !== undefined) editing.setShelf(course.id, next.shelf)
+      editing.save(course.id, next)
+      if (elsewhere) setValue(next)
+    },
+    reopen: setValue,
   })
   const change = (next: Written) => {
     setValue(next)

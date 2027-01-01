@@ -15,6 +15,7 @@ import {
   isPersonalLessonId,
   keptName,
   keptSummary,
+  markedName,
   personalCourseId,
   personalLessonId,
   MOST_PERSONAL_ITEMS,
@@ -30,8 +31,24 @@ export function personalLessonSource(store: PersonalStore): LessonSource {
     store.setState({ lessons: lessons.map((each) => (each.id === lesson.id ? lesson : each)) })
     return true
   }
+  const putAfter = (id: string, lesson: Lesson): boolean => {
+    const { lessons } = store.getState()
+    const at = lessons.findIndex((each) => each.id === id)
+    if (at < 0 || lessons.length >= MOST_PERSONAL_ITEMS) return false
+    store.setState({ lessons: lessons.toSpliced(at + 1, 0, lesson) })
+    return true
+  }
   const editing: LessonEditing = {
     save,
+    keepBeside: (lesson, mark) =>
+      putAfter(lesson.id, {
+        ...lesson,
+        id: personalLessonId(freshNumber()),
+        title: {
+          en: markedName(lesson.title.en, mark),
+          ru: markedName(lesson.title.ru, mark),
+        },
+      }),
     rename: (id, name, locale) => {
       const kept = keptName(name)
       const lesson = lessonAt(id)
@@ -41,17 +58,14 @@ export function personalLessonSource(store: PersonalStore): LessonSource {
     },
     duplicate: (id, name, locale) => {
       const kept = keptName(name)
-      const { lessons } = store.getState()
-      const at = lessons.findIndex((each) => each.id === id)
-      const lesson = lessons[at]
-      if (!kept || !lesson || lessons.length >= MOST_PERSONAL_ITEMS) return null
+      const lesson = lessonAt(id)
+      if (!kept || !lesson) return null
       const copy: Lesson = {
         ...lesson,
         id: personalLessonId(freshNumber()),
         title: inLocale(lesson.title, locale, kept),
       }
-      store.setState({ lessons: lessons.toSpliced(at + 1, 0, copy) })
-      return copy.id
+      return putAfter(id, copy) ? copy.id : null
     },
     remove: (id) => {
       const before = store.getState()

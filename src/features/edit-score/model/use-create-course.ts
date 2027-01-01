@@ -30,6 +30,7 @@ export function useCreateCourse(locale: Locale) {
           const record: CourseRecord = {
             id,
             title: inLocale({ en: '', ru: '' }, locale, name.trim()),
+            line: { en: '', ru: '' },
             summary: { en: '', ru: '' },
             lessons: [],
             shelf,

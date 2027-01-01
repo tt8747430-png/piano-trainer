@@ -1,6 +1,6 @@
 import { lastPart } from '@/shared/lib'
 import { parseCollection, type CollectionRow } from '@/entities/book'
-import { parseCourseOrder, parseCourseRecord } from '@/entities/course'
+import { isWholeCourse, parseCourseOrder, parseCourseRecord } from '@/entities/course'
 import { parseDocument } from '@/entities/document'
 import { parseExercise } from '@/entities/exercise'
 import { parseGroup } from '@/entities/group'
@@ -249,8 +249,14 @@ export function contentProblems(rows: readonly ContentRow[]): readonly string[] 
     const parsed = parseContentRow(row)
     return parsed.ok ? [] : [`${row.kind} ${row.id}: ${parsed.field} ${parsed.problem}`]
   })
+  const unlisted = rows.flatMap(({ kind, id, body }) => {
+    const course = kind === 'course' ? parseCourseRecord(id, body) : undefined
+    return course?.ok && !isWholeCourse(course.value)
+      ? [`course ${id}: needs its lessons, short description, shelf, stage and weeks to be listed`]
+      : []
+  })
   const dangling = danglingLinks(rows).map(
     ({ kind, id, field, to }) => `${kind} ${id}: ${field} links to ${to}, which is not there`,
   )
-  return [...refused, ...dangling]
+  return [...refused, ...unlisted, ...dangling]
 }

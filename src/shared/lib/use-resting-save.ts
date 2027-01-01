@@ -23,7 +23,8 @@ export function useRestingSave<T>(write: (value: T) => void) {
     },
     [flush],
   )
+  const waiting = useCallback(() => pending.current !== null, [])
   useEffect(() => flush, [flush])
   usePageLeaving(flush)
-  return { save, flush }
+  return { save, flush, waiting }
 }

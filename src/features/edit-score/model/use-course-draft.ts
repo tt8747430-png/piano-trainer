@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import {
   courseRecord,
+  isWholeCourse,
   parseCourseRecord,
   parseCourseRecordDraft,
   type Course,
@@ -13,8 +14,14 @@ export function useCourseDraft(course: Course) {
     () => ({
       kind: 'course',
       id: course.id,
-      read: (body) => readParsed(parseCourseRecordDraft(course.id, body)),
-      publishable: (value) => parseCourseRecord(course.id, value).ok,
+      read: (body) => {
+        const record = readParsed(parseCourseRecordDraft(course.id, body))
+        return record && { ...record, line: record.line ?? course.line }
+      },
+      publishable: (value) => {
+        const record = parseCourseRecord(course.id, value)
+        return record.ok && isWholeCourse(record.value)
+      },
       write: (value) => ({ body: value, meta: { title: value.title } }),
       fallback: courseRecord(course),
     }),

@@ -132,7 +132,7 @@ export function ShelfEditor({
         {load.state !== 'ready' ? (
           <StatusMessage kind={openingOf(load)} onRetry={draft.reopen} />
         ) : (
-          <Fragment key={draft.opened}>
+          <Fragment key={`${draft.opened}-${locale}`}>
             <ShelvesDocument
               initial={draft.value ?? load.value}
               locale={locale}

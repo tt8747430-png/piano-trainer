@@ -28,6 +28,13 @@ describe('the test snapshot', () => {
   it('has every row read and every link landing', () => {
     expect(contentProblems(SNAPSHOT_FIXTURE)).toStrictEqual([])
   })
+
+  it('names a course that would never be listed', () => {
+    const body = { id: 'scales', title: text('Scales'), summary: text('Every key') }
+    expect(contentProblems([{ kind: 'course', id: 'scales', body }])).toStrictEqual([
+      'course scales: needs its lessons, short description, shelf, stage and weeks to be listed',
+    ])
+  })
 })
 
 describe('parseContentRow', () => {

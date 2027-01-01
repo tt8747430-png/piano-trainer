@@ -1,13 +1,13 @@
-import type { WayBack } from '@piano/ui'
+import { say, type WayBack } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
 import type { EditAction } from '@piano/ui'
 import { useNavigate } from '@tanstack/react-router'
 import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Lesson, LessonEditing } from '@/entities/lesson'
+import { useLessonsRepository, type Lesson, type LessonEditing } from '@/entities/lesson'
 import { useLessonDraft } from '@/features/edit-score'
 import { localText } from '@/shared/i18n'
-import { useRestingSave } from '@/shared/lib'
+import { useEditedItem } from '@/shared/lib'
 import { DraftScreen, inBothLanguages, LessonTextEditor, OpenScore } from '@/widgets/document'
 import { SavedAtOnceScreen } from './SavedAtOnceScreen'
 
@@ -39,11 +39,20 @@ function PersonalLessonEditor({
   back,
   edit,
 }: EditorProps & { editing: LessonEditing }) {
+  const { t } = useTranslation('common')
   const locale = useLocale()
-  const [initial] = useState(lesson)
-  const saving = useRestingSave((next: Lesson) =>
-    editing.save({ ...inBothLanguages(next, locale), id: lesson.id }),
-  )
+  const lessons = useLessonsRepository()
+  const [opened, setOpened] = useState(0)
+  const saving = useEditedItem<Lesson>({
+    stored: () => lessons.item(lesson.id),
+    subscribe: lessons.subscribe,
+    write: (next, elsewhere) => {
+      if (elsewhere && editing.keepBeside(elsewhere.theirs, t('otherDevice.version')))
+        say(t('otherDevice.lesson', { count: 1 }))
+      editing.save({ ...inBothLanguages(next, locale), id: lesson.id })
+    },
+    reopen: () => setOpened((times) => times + 1),
+  })
   return (
     <SavedAtOnceScreen
       title={localText(lesson.title, locale)}
@@ -51,7 +60,12 @@ function PersonalLessonEditor({
       edit={edit}
       flush={saving.flush}
     >
-      <LessonTextEditor locale={locale} initial={initial} onChange={saving.save} />
+      <LessonTextEditor
+        key={`${opened}-${locale}`}
+        locale={locale}
+        initial={lesson}
+        onChange={saving.save}
+      />
     </SavedAtOnceScreen>
   )
 }

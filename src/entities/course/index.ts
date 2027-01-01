@@ -3,6 +3,7 @@ export {
   COURSE_WEEKS,
   courseLessonStep,
   courseRecord,
+  isWholeCourse,
   type Course,
   type CourseRecord,
   type CourseShelf,
