@@ -7,7 +7,7 @@ import {
   type Tick,
 } from '@piano/music'
 
-export const sideOf = ({ pedal }: PedalEvent): Pick<PedalEvent, 'pedal'> => (pedal ? { pedal } : {})
+const sideOf = ({ pedal }: PedalEvent): Pick<PedalEvent, 'pedal'> => (pedal ? { pedal } : {})
 
 export const pedalIn = (events: readonly PedalEvent[], start: Tick, end: Tick): PedalEvent[] =>
   eachPedal(events, (own) => onePedalIn(own, start, end))

@@ -15,7 +15,7 @@ import {
   type LibraryLayout,
 } from '@/entities/library'
 import { elementsIn, queryMatcher, useHeldWhile } from '@piano/ui/lib'
-import { hasFinePointer } from '@/shared/lib'
+import { flipped, hasFinePointer } from '@/shared/lib'
 import { ReservedHeight, SearchBox, Sheet, Row } from '@piano/ui'
 import type { Moving } from '../move-to'
 import { useNewPlaylist } from '../model/use-new-playlist'
@@ -40,15 +40,21 @@ export function MoveSheet({
   moving,
   what,
   onOpenChange,
+  onMoved,
 }: {
   moving: Moving | null
   what: string
   onOpenChange: (open: boolean) => void
+  onMoved?: () => void
 }) {
   const { t } = useTranslation('songs')
   const newPlaylist = useNewPlaylist()
   const acts = useLibraryActs()
   const shown = useHeldWhile(moving === null, moving)
+  const move = (what: Moving, to: Place) => {
+    acts.move(what, to)
+    onMoved?.()
+  }
   return (
     <Sheet
       laptop="popover"
@@ -62,11 +68,11 @@ export function MoveSheet({
           moving={shown}
           onPick={(to) => {
             onOpenChange(false)
-            acts.move(shown, to)
+            move(shown, to)
           }}
           onNewPlaylist={() => {
             onOpenChange(false)
-            newPlaylist(null, (id) => acts.move(shown, id))
+            newPlaylist(null, (id) => move(shown, id))
           }}
         />
       ) : null}
@@ -143,13 +149,7 @@ function MovePicker({
   const found = wanted
     ? places.filter(queryMatcher(places, (playlist) => [nameOf(playlist)], wanted))
     : []
-  const toggle = (id: CollectionId) =>
-    setShut((was) => {
-      const next = new Set(was)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
+  const toggle = (id: CollectionId) => setShut((was) => flipped(was, id))
 
   const playlistRows = (parent: Place, depth: number): ReactNode[] =>
     childPlaylists(places, parent).map((playlist) => {

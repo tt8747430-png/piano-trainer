@@ -1,5 +1,5 @@
-import { expect, it } from 'vitest'
-import { page } from 'vitest/browser'
+import { expect, it, vi } from 'vitest'
+import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import {
   CollectionsProvider,
@@ -31,7 +31,7 @@ const MUSIC = {
   lines: ['{verse} C F G C'],
 } as const
 
-async function openSheet(moves: 'song' | 'Evening') {
+async function openSheet(moves: 'song' | 'Evening', onMoved = () => {}) {
   const library = createLibraryStore()
   const pieces = createPiecesStore()
   const songs = composeSongs([catalogSongSource, personalSongSource(pieces)])
@@ -67,6 +67,7 @@ async function openSheet(moves: 'song' | 'Evening') {
                 }
                 what="Jingle Bells"
                 onOpenChange={() => {}}
+                onMoved={onMoved}
               />
             </CollectionsProvider>
           </LibraryStoreProvider>
@@ -87,4 +88,14 @@ it('leaves a playlist out of the places it can move to', async () => {
   await openSheet('Evening')
   await expect.element(page.getByRole('button', { name: 'New playlist' })).toBeVisible()
   expect(page.getByRole('button', { name: /Evening/ }).elements()).toHaveLength(0)
+})
+
+it('says a song moved only once a playlist is chosen', async () => {
+  const onMoved = vi.fn()
+  await openSheet('song', onMoved)
+  await expect.element(page.getByRole('button', { name: 'Evening' })).toBeVisible()
+  await userEvent.keyboard('{Escape}')
+  expect(onMoved).not.toHaveBeenCalled()
+  await page.getByRole('button', { name: 'Evening' }).click()
+  expect(onMoved).toHaveBeenCalledOnce()
 })

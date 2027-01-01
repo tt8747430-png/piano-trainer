@@ -61,100 +61,98 @@ export function LibrarySelect({
   }
   const placeName = playlist?.parent ? anyPlaylistName(playlist.parent) : t('library.noPlaylist')
   return (
-    <>
-      <LibraryDnd
-        carried={(key) => (isChosen(key) ? select.carried(key) : [])}
-        nameOf={keyName}
-        targetName={(target) =>
-          'into' in target
-            ? anyPlaylistName(target.into)
-            : target.zone === 'out'
-              ? placeName
-              : t('drag.archive')
-        }
-        inHand={(keys) => {
-          const [first] = keys
-          return first ? (
-            <RowInHand
-              checked={isChosen(first) && select.chosen.has(first)}
-              count={keys.length}
-              carried
-            >
-              {face(first)}
-            </RowInHand>
-          ) : null
-        }}
-        onCarry={(keys, target) => select.carry(keys.filter(isChosen), target)}
-        accepts={(keys, target) => select.accepts(keys.filter(isChosen), target)}
-      >
-        <div ref={list} className="flex flex-col gap-6">
-          {view.playlists.length > 0 ? (
-            <SortableRows
-              label={t('playlist.list')}
-              ids={view.playlists.map((each) => each.playlist.id)}
-              nameOf={playlistName}
-              onMove={page.acts.orderPlaylists}
-              row={(id) => {
-                const each = playlists.get(id)
-                return each ? (
-                  <SelectRow
-                    key={id}
-                    id={id}
-                    name={playlistName(id)}
-                    checked={select.chosen.has(playlistKey(id))}
-                    onToggle={() => select.toggle(playlistKey(id))}
-                    sortable={view.playlistsMove}
-                    carry={playlistKey(id)}
-                    into={id}
-                  >
-                    <PlaylistFace playlist={each.playlist} holds={each} />
-                  </SelectRow>
-                ) : null
-              }}
-              inHand={(id) => {
-                const each = playlists.get(id)
-                return each ? (
-                  <RowInHand checked={select.chosen.has(playlistKey(id))}>
-                    <PlaylistFace playlist={each.playlist} holds={each} />
-                  </RowInHand>
-                ) : null
-              }}
-            />
-          ) : null}
-          {playlistsOnly || view.songs.length === 0 ? null : (
-            <SortableRows
-              label={t('title')}
-              ids={view.songs.map((entry) => entry.id)}
-              nameOf={songName}
-              row={(id) => {
-                const entry = entries.get(id)
-                return entry ? (
-                  <SelectRow
-                    key={id}
-                    id={id}
-                    name={songName(id)}
-                    checked={select.chosen.has(songKey(id))}
-                    onToggle={() => select.toggle(songKey(id))}
-                    sortable={false}
-                    carry={songKey(id)}
-                  >
-                    <SongCardFace entry={entry} place={page.placeOf(id)} />
-                  </SelectRow>
-                ) : null
-              }}
-              inHand={(id) => {
-                const entry = entries.get(id)
-                return entry ? (
-                  <RowInHand checked={select.chosen.has(songKey(id))}>
-                    <SongCardFace entry={entry} />
-                  </RowInHand>
-                ) : null
-              }}
-            />
-          )}
-        </div>
-        {children}
-      </LibraryDnd>
-    </>
+    <LibraryDnd
+      carried={(key) => (isChosen(key) ? select.carried(key) : [])}
+      nameOf={keyName}
+      targetName={(target) =>
+        'into' in target
+          ? anyPlaylistName(target.into)
+          : target.zone === 'out'
+            ? placeName
+            : t('drag.archive')
+      }
+      inHand={(keys) => {
+        const [first] = keys
+        return first ? (
+          <RowInHand
+            checked={isChosen(first) && select.chosen.has(first)}
+            count={keys.length}
+            carried
+          >
+            {face(first)}
+          </RowInHand>
+        ) : null
+      }}
+      onCarry={(keys, target) => select.carry(keys.filter(isChosen), target)}
+      accepts={(keys, target) => select.accepts(keys.filter(isChosen), target)}
+    >
+      <div ref={list} className="flex flex-col gap-6">
+        {view.playlists.length > 0 ? (
+          <SortableRows
+            label={t('playlist.list')}
+            ids={view.playlists.map((each) => each.playlist.id)}
+            nameOf={playlistName}
+            onMove={page.acts.orderPlaylists}
+            row={(id) => {
+              const each = playlists.get(id)
+              return each ? (
+                <SelectRow
+                  key={id}
+                  id={id}
+                  name={playlistName(id)}
+                  checked={select.chosen.has(playlistKey(id))}
+                  onToggle={() => select.toggle(playlistKey(id))}
+                  sortable={view.playlistsMove}
+                  carry={playlistKey(id)}
+                  into={id}
+                >
+                  <PlaylistFace playlist={each.playlist} holds={each} />
+                </SelectRow>
+              ) : null
+            }}
+            inHand={(id) => {
+              const each = playlists.get(id)
+              return each ? (
+                <RowInHand checked={select.chosen.has(playlistKey(id))}>
+                  <PlaylistFace playlist={each.playlist} holds={each} />
+                </RowInHand>
+              ) : null
+            }}
+          />
+        ) : null}
+        {playlistsOnly || view.songs.length === 0 ? null : (
+          <SortableRows
+            label={t('title')}
+            ids={view.songs.map((entry) => entry.id)}
+            nameOf={songName}
+            row={(id) => {
+              const entry = entries.get(id)
+              return entry ? (
+                <SelectRow
+                  key={id}
+                  id={id}
+                  name={songName(id)}
+                  checked={select.chosen.has(songKey(id))}
+                  onToggle={() => select.toggle(songKey(id))}
+                  sortable={false}
+                  carry={songKey(id)}
+                >
+                  <SongCardFace entry={entry} place={page.placeOf(id)} />
+                </SelectRow>
+              ) : null
+            }}
+            inHand={(id) => {
+              const entry = entries.get(id)
+              return entry ? (
+                <RowInHand checked={select.chosen.has(songKey(id))}>
+                  <SongCardFace entry={entry} />
+                </RowInHand>
+              ) : null
+            }}
+          />
+        )}
+      </div>
+      {children}
+    </LibraryDnd>
   )
 }

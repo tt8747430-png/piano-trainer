@@ -26,7 +26,7 @@ import { restaffedPlayers } from './players'
 
 export type PlaceOf = (place: number) => number | null
 
-export interface VoicePlace {
+interface VoicePlace {
   readonly place: number
   readonly voice: NoteVoice
 }

@@ -49,11 +49,8 @@ export function LibraryDialogs({
       <MoveSheet
         moving={pending?.kind === 'move' ? pending.moving : null}
         what={pending?.kind === 'move' ? pending.what : ''}
-        onOpenChange={(open) => {
-          if (open) return
-          page.close()
-          if (page.select.on) page.select.exit()
-        }}
+        onOpenChange={shut}
+        onMoved={page.select.exit}
       />
       <AddSongsSheet to={pending?.kind === 'add-songs' ? pending.to : null} onClose={page.close} />
       <NewSongSheet

@@ -81,12 +81,18 @@ export function useLibraryPage(
   const { layout, view, favourites, titleOf, playlistName } = shown
   const unfiltered = selecting && view.filtering ? shown.viewOf(NO_FILTER) : view
 
+  const rowsOf = (keys: readonly Chosen[]) => {
+    const songs = keys.flatMap((key) =>
+      key.startsWith('song:') ? [key.slice('song:'.length)] : [],
+    )
+    const playlistIds = new Set(
+      keys.flatMap((key) => (key.startsWith('playlist:') ? [key.slice('playlist:'.length)] : [])),
+    )
+    return { songs, playlists: layout.playlists.filter((each) => playlistIds.has(each.id)) }
+  }
   const rows = rowsIn(view)
   const inHand = chosenAmong(rowsIn(unfiltered), chosen)
-  const chosenSongs = inHand.flatMap((key) =>
-    key.startsWith('song:') ? [key.slice('song:'.length)] : [],
-  )
-  const chosenPlaylists = layout.playlists.filter((each) => inHand.includes(playlistKey(each.id)))
+  const { songs: chosenSongs, playlists: chosenPlaylists } = rowsOf(inHand)
   const editable = (id: CollectionId) => collections.editing(id) !== undefined
   const may = (act: LibraryAct) =>
     permits(act, { editable: playlist === null || editable(playlist.id) })
@@ -110,15 +116,6 @@ export function useLibraryPage(
       (songs.length === 0 || may('archiveSong')) &&
       playlists.every((each) => mayOnPlaylist('archivePlaylist', each))
     )
-  }
-  const rowsOf = (keys: readonly Chosen[]) => {
-    const songs = keys.flatMap((key) =>
-      key.startsWith('song:') ? [key.slice('song:'.length)] : [],
-    )
-    const playlistIds = new Set(
-      keys.flatMap((key) => (key.startsWith('playlist:') ? [key.slice('playlist:'.length)] : [])),
-    )
-    return { songs, playlists: layout.playlists.filter((each) => playlistIds.has(each.id)) }
   }
   const exit = () => {
     setSelecting(false)

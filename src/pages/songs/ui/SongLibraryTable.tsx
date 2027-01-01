@@ -25,7 +25,7 @@ export function SongLibraryTable({
       {noPlaylists || view.playlists.length === 0 ? null : select.on ? (
         <LibrarySelect page={page} playlist={playlist} playlistsOnly />
       ) : (
-        <LibraryBrowse page={page} morePlaylists={null} playlistsOnly />
+        <LibraryBrowse page={page} playlistsOnly />
       )}
       {view.songs.length > 0 ? (
         <SongTable

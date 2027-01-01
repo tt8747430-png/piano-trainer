@@ -17,7 +17,7 @@ import { pitchText } from './note-text'
 const noteText = (n: PlacedNote, onStaff = false) =>
   `${pitchText(n)}${courtesyMark(n.courtesy)}${n.cross === undefined ? '' : onStaff && n.cross === 'above' ? CROSS_UP_MARK : CROSS_MARK}${n.finger === undefined ? '' : `^${n.finger}`}`
 
-export const marksText = (n: { readonly marks?: NoteMarks | undefined }): string => {
+const marksText = (n: { readonly marks?: NoteMarks | undefined }): string => {
   const written = n.marks ? writeMarks(n.marks) : ''
   return written === '' ? '' : `[${written}]`
 }

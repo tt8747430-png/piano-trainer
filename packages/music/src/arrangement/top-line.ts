@@ -33,7 +33,7 @@ function startsOf(bars: readonly ChartBar[]): Tick[] {
 
 const endOf = (each: PlacedNote): Tick => each.startTick + each.durationTicks
 
-export function topLine(bars: readonly ChartBar[]): PlacedNote[][] {
+function topLine(bars: readonly ChartBar[]): PlacedNote[][] {
   const starts = startsOf(bars)
   let sounding: PlacedNote[] = []
   return bars.map((bar, place) => {

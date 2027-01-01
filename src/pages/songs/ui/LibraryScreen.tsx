@@ -195,7 +195,7 @@ export function LibraryScreen({
           <SelectionBar page={page} playlist={playlist} />
         </LibrarySelect>
       ) : (
-        <LibraryBrowse page={page} noPlaylists={all !== false} morePlaylists={null} />
+        <LibraryBrowse page={page} noPlaylists={all !== false} />
       )}
       {playlist && archived > 0 && !page.select.on ? (
         <div className="card">
