@@ -1,7 +1,7 @@
 import { isOneOf } from '@piano/ui/lib'
 import { COVER_PAINTS, COVER_PICTURES, type CoverLook } from '@piano/ui/music'
 import type { StoreApi } from 'zustand/vanilla'
-import { isSongCollectionId, type PieceId } from '@/entities/piece/@x/library'
+import type { PieceId } from '@/entities/piece/@x/library'
 import {
   createSavedStore,
   isRecord,
@@ -9,7 +9,7 @@ import {
   unionById,
   type SavingOptions,
 } from '@/shared/lib'
-import { isFolderId, readCollection, type CollectionId } from './collection'
+import { isBuiltInPlaylistId, isFolderId, readCollection, type CollectionId } from './collection'
 import { LIBRARY_STEPS } from './steps'
 import {
   playlistName,
@@ -124,7 +124,7 @@ function mergeLibrary(recovered: LibraryState, current: LibraryState): LibrarySt
 }
 
 const isShelfId = (value: unknown): value is CollectionId =>
-  isFolderId(value) || isSongCollectionId(value)
+  isFolderId(value) || isBuiltInPlaylistId(value)
 const isPicture = isOneOf(COVER_PICTURES)
 const isPaint = isOneOf(COVER_PAINTS)
 const isSort = isOneOf(LIBRARY_SORTS)
@@ -156,13 +156,13 @@ function collectionOf(saved: unknown, taken: Set<PieceId>): SongCollection | nul
 }
 
 function placementOf(saved: unknown, taken: Set<PieceId>): Placement | null {
-  if (!isRecord(saved) || !isSongCollectionId(saved.id)) return null
+  if (!isRecord(saved) || !isBuiltInPlaylistId(saved.id)) return null
   const parent = isShelfId(saved.parent) && saved.parent !== saved.id ? saved.parent : null
   return { id: saved.id, parent, items: songsOf(saved.items, taken) }
 }
 
 const recordOf = (saved: unknown, taken: Set<PieceId>): ShelfRecord | null =>
-  isRecord(saved) && isSongCollectionId(saved.id)
+  isRecord(saved) && isBuiltInPlaylistId(saved.id)
     ? placementOf(saved, taken)
     : collectionOf(saved, taken)
 

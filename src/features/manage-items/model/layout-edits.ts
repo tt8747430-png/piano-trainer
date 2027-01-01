@@ -1,9 +1,10 @@
 import {
-  arrangeLibrary,
   canMovePlaylist,
   childPlaylists,
+  isFolderId,
   savedLayout,
   subtreeIds,
+  wholeLibrary,
   withoutDescendants,
   type CollectionId,
   type LibraryCatalog,
@@ -13,7 +14,7 @@ import {
   type ShelvedPlaylist,
   type SongPlace,
 } from '@/entities/library'
-import type { PieceId } from '@/entities/piece'
+import { isPersonalSongId, type PieceId } from '@/entities/piece'
 import { mergeVisibleOrder } from '@/shared/lib'
 
 const LAST = Number.MAX_SAFE_INTEGER
@@ -34,8 +35,7 @@ export function editLibrary(
   catalog: LibraryCatalog,
   change: (layout: LibraryLayout) => LibraryLayout,
 ): void {
-  const layout = arrangeLibrary(store.getState(), catalog)
-  store.setState(savedLayout(change(layout), catalog))
+  store.setState(savedLayout(change(wholeLibrary(store.getState(), catalog))))
 }
 
 const insert = <T>(list: readonly T[], at: number, items: readonly T[]): T[] => [
@@ -325,13 +325,14 @@ export function dropPlaylist(
   catalog: LibraryCatalog,
   at: number,
 ): LibraryLayout {
-  const personal = new Set(catalog.keptSongs)
-  const fromCatalog = new Set(catalog.collections.map((collection) => collection.id))
+  const kept = new Set(catalog.keptSongs)
   const collectionOf = new Map(
     catalog.collections.flatMap((collection) =>
       collection.items.map((song) => [song, collection.id] as const),
     ),
   )
+  const isPersonal = (song: PieceId) =>
+    kept.has(song) || (isPersonalSongId(song) && !collectionOf.has(song))
   const archivedAt = layout.archive.findIndex(
     (entry) => entry.kind === 'playlist' && entry.playlist.id === id,
   )
@@ -342,12 +343,10 @@ export function dropPlaylist(
       ? [entry.playlist, ...entry.subplaylists]
       : layout.playlists.filter((playlist) => under.has(playlist.id))
   if (dropping.length === 0) return layout
-  const personalSongs = dropping.flatMap((playlist) =>
-    playlist.items.filter((song) => personal.has(song)),
-  )
-  const kept = dropping.flatMap((playlist): ShelvedEntry[] => {
-    const songs = playlist.items.filter((song) => !personal.has(song))
-    if (fromCatalog.has(playlist.id))
+  const personalSongs = dropping.flatMap((playlist) => playlist.items.filter(isPersonal))
+  const archived = dropping.flatMap((playlist): ShelvedEntry[] => {
+    const songs = playlist.items.filter((song) => !isPersonal(song))
+    if (!isFolderId(playlist.id))
       return [
         {
           kind: 'playlist',
@@ -377,7 +376,7 @@ export function dropPlaylist(
   return {
     ...rest,
     playlists: rest.playlists.filter((playlist) => !gone.has(playlist.id)),
-    archive: insert(archive, entry ? archivedAt : 0, kept),
+    archive: insert(archive, entry ? archivedAt : 0, archived),
     trash: [...trashed, ...rest.trash],
   }
 }

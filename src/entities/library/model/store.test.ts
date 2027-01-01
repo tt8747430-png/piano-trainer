@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
-import { arrangeLibrary, savedLayout } from './arrangement'
+import { savedLayout, wholeLibrary } from './arrangement'
 import { libraryCatalog } from './catalog'
 import { createLibraryStore, type LibraryState } from './store'
 import { DEFAULT_PLAYLIST_LOOK, MOST_PLAYLISTS, type SongCollection } from './types'
@@ -25,7 +25,7 @@ it('keeps the places in the app’s own playlists and an archived playlist besid
   const [first] = catalog.collections
   if (!first) throw new Error('The app has no playlists')
   const collections = Array.from({ length: MOST_PLAYLISTS - 1 }, (_, at) => own(at + 1))
-  const layout = arrangeLibrary(
+  const layout = wholeLibrary(
     {
       collections,
       placements: [{ id: first.id, parent: 'folder-1', items: first.items.slice(0, 1) }],
@@ -38,7 +38,7 @@ it('keeps the places in the app’s own playlists and an archived playlist besid
     },
     catalog,
   )
-  const back = readBack(savedLayout(layout, catalog))
+  const back = readBack(savedLayout(layout))
   expect(back.collections).toHaveLength(MOST_PLAYLISTS - 1)
   expect(back.placements.find(({ id }) => id === first.id)).toMatchObject({ parent: 'folder-1' })
   expect(back.archive).toHaveLength(1)

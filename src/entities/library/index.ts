@@ -13,6 +13,7 @@ export {
 } from './model/types'
 export {
   folderId,
+  isFolderId,
   type Collection,
   type CollectionId,
   type CollectionKind,
@@ -41,6 +42,7 @@ export {
   playlistArchive,
   placeIn,
   savedLayout,
+  wholeLibrary,
   type LibraryCatalog,
   type LibraryLayout,
   type ShelfState,

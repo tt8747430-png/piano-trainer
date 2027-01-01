@@ -1,10 +1,11 @@
 import type { CoverLook } from '@piano/ui/music'
 import type { PieceId } from '@/entities/piece/@x/library'
 import type { CatalogSongCollection } from './catalog'
-import type { CollectionId } from './collection'
+import { isBuiltInPlaylistId, isFolderId, type CollectionId } from './collection'
 import type { LibraryState } from './store'
 import { reachablePlaylists } from './tree'
 import {
+  DEFAULT_PLAYLIST_LOOK,
   isOwnPlaylist,
   type ArchiveEntry,
   type ShelfRecord,
@@ -51,7 +52,45 @@ export type ShelfState = Pick<
   'collections' | 'placements' | 'playlistOrder' | 'home' | 'archive' | 'trash'
 >
 
-export function arrangeLibrary(state: ShelfState, catalog: LibraryCatalog): LibraryLayout {
+const AT_THE_END: SongPlace = { playlist: null, index: Number.MAX_SAFE_INTEGER }
+
+export const arrangeLibrary = (state: ShelfState, catalog: LibraryCatalog): LibraryLayout =>
+  arranged(state, catalog, 'shown')
+
+export const wholeLibrary = (state: ShelfState, catalog: LibraryCatalog): LibraryLayout =>
+  arranged(withMissingParents(state, catalog), catalog, 'whole')
+
+function withMissingParents(state: ShelfState, catalog: LibraryCatalog): ShelfState {
+  const live = [...state.collections, ...state.placements]
+  const held = new Set([
+    ...live.map((record) => record.id),
+    ...state.archive.flatMap((entry) =>
+      entry.kind === 'playlist'
+        ? [entry.playlist.id, ...entry.subplaylists.map((each) => each.id)]
+        : [],
+    ),
+    ...catalog.collections.map((collection) => collection.id),
+  ])
+  const missing = new Set(
+    live.flatMap(({ parent }) =>
+      isBuiltInPlaylistId(parent) && !held.has(parent) ? [parent] : [],
+    ),
+  )
+  return {
+    ...state,
+    placements: [
+      ...state.placements,
+      ...[...missing].map((id) => ({ id, parent: null, items: [] })),
+    ],
+  }
+}
+
+function arranged(
+  state: ShelfState,
+  catalog: LibraryCatalog,
+  holding: 'shown' | 'whole',
+): LibraryLayout {
+  const whole = holding === 'whole'
   const collectionOf = new Map<PieceId, CollectionId>()
   const catalogLook = new Map<CollectionId, CoverLook>()
   for (const collection of catalog.collections) {
@@ -62,7 +101,10 @@ export function arrangeLibrary(state: ShelfState, catalog: LibraryCatalog): Libr
   const placed = new Set<PieceId>()
   const take = (songs: readonly PieceId[]): PieceId[] =>
     songs.filter(
-      (id) => (collectionOf.has(id) || kept.has(id)) && !placed.has(id) && Boolean(placed.add(id)),
+      (id) =>
+        (whole || collectionOf.has(id) || kept.has(id)) &&
+        !placed.has(id) &&
+        Boolean(placed.add(id)),
     )
   const shelve = (record: ShelfRecord): Shelving[] => {
     if (isOwnPlaylist(record))
@@ -75,13 +117,14 @@ export function arrangeLibrary(state: ShelfState, catalog: LibraryCatalog): Libr
           items: take(record.items),
         },
       ]
-    const look = catalogLook.get(record.id)
+    const look = catalogLook.get(record.id) ?? (whole ? DEFAULT_PLAYLIST_LOOK : undefined)
     return look
       ? [{ id: record.id, name: '', look, parent: record.parent, items: take(record.items) }]
       : []
   }
 
-  const trash = state.trash.filter((entry) => kept.has(entry.id) && take([entry.id]).length > 0)
+  const inTrash = (id: PieceId) => (whole ? !collectionOf.has(id) : kept.has(id))
+  const trash = state.trash.filter((entry) => inTrash(entry.id) && take([entry.id]).length > 0)
   const rank = (id: CollectionId) => {
     const at = state.playlistOrder.indexOf(id)
     return at < 0 ? state.playlistOrder.length : at
@@ -96,7 +139,11 @@ export function arrangeLibrary(state: ShelfState, catalog: LibraryCatalog): Libr
   const archive = state.archive.flatMap((entry): ShelvedEntry[] => {
     if (entry.kind === 'song') return take([entry.id]).length > 0 ? [entry] : []
     const [playlist] = shelve(entry.playlist)
-    if (!playlist) return []
+    if (!playlist) {
+      const songs = [entry.playlist, ...entry.subplaylists].flatMap((record) => take(record.items))
+      archived.push(...entry.subplaylists.flatMap(shelve))
+      return songs.map((id) => ({ kind: 'song', id, from: AT_THE_END, at: entry.at }))
+    }
     const subplaylists = reachablePlaylists([
       { ...playlist, parent: null },
       ...entry.subplaylists.flatMap(shelve),
@@ -128,10 +175,9 @@ export function arrangeLibrary(state: ShelfState, catalog: LibraryCatalog): Libr
   return { playlists, home, archive, trash }
 }
 
-export function savedLayout(layout: LibraryLayout, catalog: LibraryCatalog): ShelfState {
-  const fromCatalog = new Set(catalog.collections.map((collection) => collection.id))
+export function savedLayout(layout: LibraryLayout): ShelfState {
   const recordOf = ({ id, name, look, parent, items }: ShelvedPlaylist): ShelfRecord =>
-    fromCatalog.has(id) ? { id, parent, items } : { id, kind: 'songs', name, look, parent, items }
+    isFolderId(id) ? { id, kind: 'songs', name, look, parent, items } : { id, parent, items }
   const records = layout.playlists.map(recordOf)
   return {
     collections: records.filter(isOwnPlaylist),

@@ -103,6 +103,19 @@ describe('a practice library’s folders and places', () => {
     ])
   })
 
+  it('keeps the place of what this device does not have yet when the rest is ordered', () => {
+    const items = orderItems(EMPTY, 'warm-up', ['hanon-9', 'hanon-1', 'hanon-2'])
+    expect(orderItems(items, 'warm-up', ['hanon-2', 'hanon-1']).arrangement.sequence).toEqual({
+      'warm-up': ['hanon-9', 'hanon-2', 'hanon-1'],
+    })
+    const places = orderPlaces(EMPTY, ['new-place', 'scales'])
+    expect(orderPlaces(places, ['warm-up', 'scales']).arrangement.order).toEqual([
+      'new-place',
+      'warm-up',
+      'scales',
+    ])
+  })
+
   it('renames a folder in its collection and a catalog place in the arrangement', () => {
     const renamed = renamePlace(renameFolder(mornings, 'folder-1', 'Evenings'), 'scales', 'Runs')
     expect(renamed.collections[0]?.name).toBe('Evenings')

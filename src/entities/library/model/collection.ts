@@ -30,6 +30,11 @@ const FOLDER_ID = /^folder-[1-9]\d*$/
 export const isFolderId = (value: unknown): value is FolderId =>
   typeof value === 'string' && FOLDER_ID.test(value)
 
+const BUILT_IN_ID = /^[a-z0-9][a-z0-9-]{0,99}$/
+
+export const isBuiltInPlaylistId = (value: unknown): value is CollectionId =>
+  typeof value === 'string' && BUILT_IN_ID.test(value) && !isFolderId(value)
+
 export const folderId = (number: number): FolderId => `folder-${number}`
 
 export interface CollectionRules {

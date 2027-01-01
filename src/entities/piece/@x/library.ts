@@ -1,4 +1,4 @@
-export { isSongCollectionId, songCollections } from '../model/selectors'
+export { songCollections } from '../model/selectors'
 export type { Entry, PieceId } from '../model/types'
 export { useEditableSongs } from '../model/songs'
 export { renameSong } from '../model/personal/song'

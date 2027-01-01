@@ -83,8 +83,14 @@ export const setPlaceHidden = (
       : without(arrangement.hiddenPlaces, place),
   }))
 
+const orderedAgain = (saved: readonly string[], order: readonly string[]): string[] =>
+  mergeVisibleOrder([...new Set([...saved, ...order])], [...new Set(order)])
+
 export const orderPlaces = (shelf: PracticeShelf, order: readonly string[]): PracticeShelf =>
-  arranged(shelf, (arrangement) => ({ ...arrangement, order: [...new Set(order)] }))
+  arranged(shelf, (arrangement) => ({
+    ...arrangement,
+    order: orderedAgain(arrangement.order, order),
+  }))
 
 export function withFolder(
   shelf: PracticeShelf,
@@ -216,7 +222,10 @@ export const orderItems = (
       }
     : arranged(shelf, (arrangement) => ({
         ...arrangement,
-        sequence: { ...arrangement.sequence, [place]: [...new Set(order)] },
+        sequence: {
+          ...arrangement.sequence,
+          [place]: orderedAgain(arrangement.sequence[place] ?? [], order),
+        },
       }))
 
 export interface CatalogPlace {
