@@ -1,30 +1,15 @@
-import type { PlacedNote } from '@piano/music/arrangement'
 import type { Draft, NoteLayer } from '@/entities/piece'
 import { spellNotes } from './chosen'
-import { isAt, notesOf, withNotes, type Where } from './notes'
+import type { Where } from './notes'
+import { markedWhere } from './stems'
 import type { EditorState } from './state'
 
-export function velocityNotes(
+export const velocityNotes = (
   draft: Draft,
   layer: NoteLayer,
   where: Where,
   velocity: number | null,
-): Draft {
-  const notes = notesOf(draft, layer)
-  const taken = new Set(notes.filter(isAt(where)))
-  if (taken.size === 0) return draft
-  const set = (n: PlacedNote): PlacedNote => {
-    const { velocity: _was, ...rest } = n.marks ?? {}
-    const marks = velocity === null ? rest : { ...rest, velocity }
-    const { marks: _old, ...plain } = n
-    return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
-  }
-  return withNotes(
-    draft,
-    layer,
-    notes.map((n) => (taken.has(n) ? set(n) : n)),
-  )
-}
+): Draft => markedWhere(draft, layer, where, 'velocity', velocity)
 
 export const chosenVelocity = (state: EditorState): number | null => {
   const chosen = spellNotes(state)

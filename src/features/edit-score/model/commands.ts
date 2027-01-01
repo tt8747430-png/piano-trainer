@@ -1,6 +1,7 @@
 import type { ParseKeys } from 'i18next'
 import type { PlacedNote } from '@piano/music/arrangement'
 import {
+  barAt,
   canCloseScore,
   canOpenScore,
   canReduceToPiano,
@@ -23,7 +24,14 @@ import { isSingleStaff, ticksOf, type CharacterFlag, type TupletCount } from '@p
 import type { ShortcutScope } from '@piano/ui/lib'
 import { selectionSpan, insertPlace } from './caret-moves'
 import { caretReached } from './caret-staves'
-import { chosenNotes, shownValue, spellNotes, spellNotesAcross, spellSpan } from './chosen'
+import {
+  chosenNotes,
+  chosenSpan,
+  shownValue,
+  spellNotes,
+  spellNotesAcross,
+  spellSpan,
+} from './chosen'
 import { selectedStaves } from './chord-note'
 import {
   canPasteArticulations,
@@ -44,7 +52,7 @@ import {
 } from './bars'
 import { hasFixedBars } from './open-layout'
 import { chosenMarks } from './chosen-marks'
-import { canExplode, canImplode, chordSpan, movedToStaff } from './explode'
+import { canExplode, canImplode, movedToStaff } from './explode'
 import { canNameChords } from './named-chords'
 import { addExtraStaff, extraStavesIn } from './extra-staves'
 import { canEditOssia, type OssiaEdit } from './ossia'
@@ -98,7 +106,14 @@ import {
   type NoteFlag,
 } from './stems'
 import { takesDot, takesTuplet, TUPLET_WORDS } from './values'
-import { exchangeVoices, swapHands, VOICE_PAIRS, type VoicePair } from './voices'
+import {
+  exchangeVoices,
+  notesEdited,
+  swapHands,
+  VOICE_PAIRS,
+  voiceAlone,
+  type VoicePair,
+} from './voices'
 
 export type EditorText = ParseKeys<['editor', 'music']>
 
@@ -198,6 +213,8 @@ const onStaff = (editor: EditorState) => editor.layer !== 'chords'
 const chosenValue = (editor: EditorState) => (shownValue(editor) ?? editor.value).value
 
 const needsNote = (editor: EditorState) => when(spelt(editor), 'reason.chooseNote')
+const needsNoteInVoice = (editor: EditorState) =>
+  when(notesEdited(editor).length > 0, 'reason.chooseNote')
 const needsNotes = (editor: EditorState) =>
   when(spellNotes(editor).length > 1, 'reason.chooseNotes')
 const caretReaches = (direction: -1 | 1) => (editor: EditorState) =>
@@ -207,9 +224,12 @@ const chosenOnStaves = (editor: EditorState): readonly PlacedNote[] =>
     chosenNotes({ ...editor, layer }),
   )
 const whyNoNote = (editor: EditorState) => (onStaff(editor) ? 'reason.chooseNote' : 'reason.staff')
-const shifts = (editor: EditorState) =>
+const shifts = (editor: EditorState): CommandState =>
   when(
-    editor.mark !== null || chosenOnStaves(editor).some((n) => voiceOf(n) === editor.voice),
+    editor.mark !== null ||
+      selectedStaves(editor.draft, editor.layer, editor.selection).some(
+        (layer) => chosenNotes(voiceAlone({ ...editor, layer })).length > 0,
+      ),
     whyNoNote(editor),
   )
 const steps = (editor: EditorState) =>
@@ -227,7 +247,7 @@ const crosses = (side: Crossing) =>
   reachesStaff(side, (editor, layer) => crossNotes(editor.draft, layer, spellSpan(editor), side))
 const movesToStaff = (side: Crossing) =>
   reachesStaff(side, (editor, layer) =>
-    movedToStaff(editor.draft, layer, chordSpan(editor), side === 'above' ? -1 : 1),
+    movedToStaff(editor.draft, layer, chosenSpan(editor), side === 'above' ? -1 : 1),
   )
 const swapsStaves = (editor: EditorState) =>
   when(
@@ -324,9 +344,9 @@ const accidentalCommands = ACCIDENTALS.map((each) =>
         : {}),
       state: (editor) =>
         when(
-          spelt(editor),
+          notesEdited(editor).length > 0,
           'reason.chooseNote',
-          carriesAccidental(spellNotes(editor), each.accidental),
+          carriesAccidental(notesEdited(editor), each.accidental),
         ),
     },
   ),
@@ -691,6 +711,12 @@ const DIVISIONS = Array.from({ length: DIVISIONS_MOST - 1 }, (_, at) => at + 2)
 const divides = (editor: EditorState) =>
   editor.layer !== 'chords' && isSingleStaff(editor.layer) && canDivide(editor.draft, editor.layer)
 
+const sings = (editor: EditorState) =>
+  when(
+    spellNotes(editor).some((n) => n.lyrics?.some(Boolean)),
+    'reason.chooseSung',
+  )
+
 const respellable = (editor: EditorState) =>
   when(spelt(editor) || chordToRespell(editor) !== undefined, 'reason.chooseNote')
 
@@ -708,9 +734,24 @@ const tieable = (editor: EditorState) => {
   )
 }
 
+const graces = (editor: EditorState) => {
+  const notes = chosenNotes(voiceAlone(editor))
+  return when(
+    notes.length > 0,
+    whyNoNote(editor),
+    notes.some((n) => (n.marks?.grace?.length ?? 0) > 0),
+  )
+}
+
+const splits = (editor: EditorState) =>
+  when(
+    canSplit(notesEdited(editor), ticksOf(editor.value, editor.draft.meter)),
+    'reason.nothingToSplit',
+  )
+
 const meets = (fit: 'extend' | 'shorten') => (editor: EditorState) =>
   when(
-    editor.layer !== 'chords' && canMeetNext(editor.draft, editor.layer, spellNotes(editor), fit),
+    editor.layer !== 'chords' && canMeetNext(editor.draft, editor.layer, notesEdited(editor), fit),
     'reason.nothingToMeet',
   )
 
@@ -813,12 +854,7 @@ export const COMMAND_LIST = [
       description: 'shortcuts.grace',
       keys: key('Slash', '/'),
       also: [{ code: 'NumpadDivide', cap: '/' }],
-      state: (editor) =>
-        when(
-          onStaff(editor),
-          'reason.staff',
-          chosenNotes(editor).some((n) => (n.marks?.grace?.length ?? 0) > 0),
-        ),
+      state: graces,
     },
   ),
   edit(
@@ -828,6 +864,7 @@ export const COMMAND_LIST = [
     {
       keys: key('Slash', '/', { alt: true }),
       also: [{ code: 'NumpadDivide', cap: '/', alt: true }],
+      state: graces,
     },
   ),
   ...accidentalCommands,
@@ -900,7 +937,7 @@ export const COMMAND_LIST = [
     {
       description: 'shortcuts.repeat',
       keys: key('KeyR', 'R', { piano: key('KeyR', 'R', { shift: true, alt: true }) }),
-      state: needsNote,
+      state: needsNoteInVoice,
     },
   ),
   edit(
@@ -909,11 +946,7 @@ export const COMMAND_LIST = [
     { type: 'scissors' },
     {
       keys: key('KeyU', 'U', { piano: key('KeyU', 'U', { shift: true }) }),
-      state: (editor) =>
-        when(
-          canSplit(spellNotes(editor), ticksOf(editor.value, editor.draft.meter)),
-          'reason.nothingToSplit',
-        ),
+      state: splits,
     },
   ),
   edit(
@@ -922,6 +955,7 @@ export const COMMAND_LIST = [
     { type: 'scissors', every: true },
     {
       keys: key('KeyU', 'U', { alt: true }),
+      state: splits,
     },
   ),
   edit(
@@ -985,7 +1019,7 @@ export const COMMAND_LIST = [
     'score/lyrics-answer',
     'properties.lyricsAnswer',
     { type: 'answer', of: 'lyrics' },
-    { state: (editor) => when(spelt(editor), 'reason.chooseNote') },
+    { state: sings },
   ),
   edit(
     'score/reset-position',
@@ -1064,7 +1098,14 @@ export const COMMAND_LIST = [
       keys: key('Backspace', 'Backspace', { mod: true }),
     },
   ),
-  edit('score/bar-split', 'bars.split', { type: 'bars', edit: 'split' }),
+  edit(
+    'score/bar-split',
+    'bars.split',
+    { type: 'bars', edit: 'split' },
+    {
+      state: ({ draft, caret }) => when(barAt(draft, caret).start !== caret, 'reason.barStart'),
+    },
+  ),
   edit(
     'score/bar-join',
     'bars.join',
@@ -1557,10 +1598,30 @@ export const COMMAND_LIST = [
   edit('score/staff-above', 'select.staffAbove', { type: 'reachStaff', direction: 1, far: false }),
   edit('score/staff-below', 'select.staffBelow', { type: 'reachStaff', direction: -1, far: false }),
   ...SELECT_FILTERS.map((keep) =>
-    edit(`score/filter-${keep}`, `select.${keep}`, { type: 'filter', keep }),
+    edit(
+      `score/filter-${keep}`,
+      `select.${keep}`,
+      { type: 'filter', keep },
+      {
+        state: (editor) =>
+          when(
+            onStaff(editor) &&
+              (editor.selection !== null ||
+                ((keep === 'top' || keep === 'bottom') && spelt(editor))),
+            'reason.chooseMusic',
+          ),
+      },
+    ),
   ),
   ...MARK_FILTERS.map((kind) =>
-    edit(`score/only-${kind}`, `select.${kind}`, { type: 'marksOnly', kind }),
+    edit(
+      `score/only-${kind}`,
+      `select.${kind}`,
+      { type: 'marksOnly', kind },
+      {
+        state: needsStaff,
+      },
+    ),
   ),
   ...LEFT_OUT_FILTERS.map((kind) =>
     edit(
@@ -1584,7 +1645,7 @@ export const COMMAND_LIST = [
   edit(
     'score/grid-coarser',
     'grid.coarser',
-    { type: 'grid', direction: -1 },
+    { type: 'grid', direction: 1 },
     {
       keys: key('BracketLeft', '[', { alt: true }),
     },
@@ -1592,7 +1653,7 @@ export const COMMAND_LIST = [
   edit(
     'score/grid-finer',
     'grid.finer',
-    { type: 'grid', direction: 1 },
+    { type: 'grid', direction: -1 },
     {
       keys: key('BracketRight', ']', { alt: true }),
     },
@@ -1692,7 +1753,7 @@ export const COMMAND_LIST = [
       state: steps,
     },
   ),
-  edit('score/into-key', 'intoKey', { type: 'intoKey' }),
+  edit('score/into-key', 'intoKey', { type: 'intoKey' }, { state: needsNote }),
   ...flagCommands,
   ...spanFlagCommands,
   edit(
@@ -1701,7 +1762,7 @@ export const COMMAND_LIST = [
     { type: 'removeAccidentals' },
     {
       state: (editor) =>
-        when(carriesAccidentals(editor.draft, spellNotes(editor)), 'reason.noAccidentals'),
+        when(carriesAccidentals(editor.draft, notesEdited(editor)), 'reason.noAccidentals'),
     },
   ),
   edit(
@@ -1740,7 +1801,7 @@ export const COMMAND_LIST = [
         when(beamMarked(editor), spelt(editor) ? 'reason.grouped' : 'reason.chooseNote'),
     },
   ),
-  edit('score/requantize', 'requantize', { type: 'requantize' }),
+  edit('score/requantize', 'requantize', { type: 'requantize' }, { state: needsStaff }),
   edit(
     'score/extend-to-next',
     'extendToNext',
@@ -1779,7 +1840,7 @@ export const COMMAND_LIST = [
     'rotateLeft',
     { type: 'rotate', by: 1 },
     {
-      state: (editor) => when(rotatable(spellNotes(editor)), 'reason.chooseNotes'),
+      state: (editor) => when(rotatable(notesEdited(editor)), 'reason.chooseNotes'),
     },
   ),
   edit(
@@ -1787,7 +1848,7 @@ export const COMMAND_LIST = [
     'rotateRight',
     { type: 'rotate', by: -1 },
     {
-      state: (editor) => when(rotatable(spellNotes(editor)), 'reason.chooseNotes'),
+      state: (editor) => when(rotatable(notesEdited(editor)), 'reason.chooseNotes'),
     },
   ),
   page(
@@ -1876,7 +1937,12 @@ export const COMMAND_LIST = [
       state: (editor) => when(canNameChords(editor), 'reason.noChordToName'),
     },
   ),
-  edit('score/name-chords-every-bar', 'nameChordsEveryBar', { type: 'nameChords', everyBar: true }),
+  edit(
+    'score/name-chords-every-bar',
+    'nameChordsEveryBar',
+    { type: 'nameChords', everyBar: true },
+    { state: (editor) => when(canNameChords(editor), 'reason.noChordToName') },
+  ),
   edit(
     'score/fill-slashes',
     'fillSlashes',
@@ -1974,8 +2040,8 @@ export const COMMAND_LIST = [
   ),
   page('score/properties', 'properties.label', { type: 'properties' }),
   edit('score/chorus', 'lyrics.chorus', { type: 'chorus' }, { state: singingChorus }),
-  edit('score/verse-down', 'lyrics.verseDown', { type: 'lyricVerse', by: 1 }),
-  edit('score/verse-up', 'lyrics.verseUp', { type: 'lyricVerse', by: -1 }),
+  edit('score/verse-down', 'lyrics.verseDown', { type: 'lyricVerse', by: 1 }, { state: sings }),
+  edit('score/verse-up', 'lyrics.verseUp', { type: 'lyricVerse', by: -1 }, { state: sings }),
   page(
     'score/lasso',
     'lasso.label',

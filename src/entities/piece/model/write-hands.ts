@@ -45,8 +45,14 @@ export const voiceRestText = (rest: RestMarks, voice: OtherVoice): string =>
 export function heldTokens(
   notes: readonly PlacedNote[],
   marked: readonly RestMarks[],
+  written: ReadonlySet<Tick>,
 ): { readonly at: Tick; readonly text: string }[] {
-  return marked.flatMap((rest) => {
+  const unwritten = marked.filter(
+    (rest, i) =>
+      !written.has(rest.startTick) &&
+      marked.findIndex((each) => each.startTick === rest.startTick) === i,
+  )
+  return unwritten.flatMap((rest) => {
     const marks = beatMarks([rest.marks])
     const held =
       notes.some(
@@ -113,17 +119,23 @@ function firstVoiceText(
 ): string {
   if (notes.length === 0 && marked.length === 0) return `r/${beatsText(barTicks)}`
   const tokens: string[] = []
+  const rested = new Set<Tick>()
+  const rest = (from: Tick, to: Tick) => {
+    for (const { at, text } of restTokens(from, to, marked)) {
+      tokens.push(text)
+      rested.add(at)
+    }
+  }
   let running: Tick = 0
   for (const chord of chordsOf(notes)) {
     const [first] = chord
     if (!first) continue
-    tokens.push(...restTokens(running, first.startTick, marked).map((rest) => rest.text))
+    rest(running, first.startTick)
     tokens.push(chordText(chord, first, first.startTick < running))
     running = first.startTick + first.durationTicks
   }
-  if (marked.some((rest) => rest.startTick >= running))
-    tokens.push(...restTokens(running, barTicks, marked).map((rest) => rest.text))
-  tokens.push(...heldTokens(notes, marked).map((held) => held.text))
+  if (marked.some(({ startTick }) => startTick >= running)) rest(running, barTicks)
+  tokens.push(...heldTokens(notes, marked, rested).map((held) => held.text))
   return tokens.join(' ')
 }
 

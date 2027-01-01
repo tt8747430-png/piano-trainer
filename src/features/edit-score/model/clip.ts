@@ -14,6 +14,7 @@ import {
   type NoteMarks,
   type NoteVoice,
   type PedalEvent,
+  type RestMarks,
   type Span,
   type Tick,
   DYNAMIC_MARKS,
@@ -50,6 +51,7 @@ export interface StaffClip {
   readonly notes: readonly PlacedNote[]
   readonly spans?: readonly Span[]
   readonly pedal?: readonly PedalEvent[]
+  readonly rests?: readonly RestMarks[]
 }
 
 export interface NotesClip extends StaffClip {
@@ -76,12 +78,19 @@ const LEFT_OUT_SPANS: Readonly<Record<MarkFilter, readonly Span['kind'][]>> = {
   pedal: [],
 }
 
-function leftOut(n: PlacedNote, without: readonly MarkFilter[]): PlacedNote {
-  if (!n.marks || without.length === 0) return n
+function marksLeft(
+  marks: NoteMarks | undefined,
+  without: readonly MarkFilter[],
+): NoteMarks | undefined {
+  if (!marks || without.length === 0) return marks
   const gone = new Set<string>(without.flatMap((filter) => LEFT_OUT_MARKS[filter]))
-  const marks = Object.fromEntries(Object.entries(n.marks).filter(([key]) => !gone.has(key)))
-  const { marks: _marks, ...plain } = n
-  return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
+  const left = Object.fromEntries(Object.entries(marks).filter(([key]) => !gone.has(key)))
+  return Object.keys(left).length > 0 ? left : undefined
+}
+
+function leftOut({ marks, ...plain }: PlacedNote, without: readonly MarkFilter[]): PlacedNote {
+  const left = marksLeft(marks, without)
+  return left ? { ...plain, marks: left } : plain
 }
 
 export type Clip = BarsClip | NotesClip
@@ -89,15 +98,20 @@ export type Clip = BarsClip | NotesClip
 export const clipFits = (clip: Clip, layer: Layer): boolean =>
   (clip.kind === 'bars') === (layer === 'chords')
 
+interface CopyOptions {
+  readonly without?: readonly MarkFilter[] | undefined
+  readonly staves?: readonly NoteLayer[]
+  readonly chosen?: (n: PlacedNote) => boolean
+}
+
 export function copyNotes(
   draft: Draft,
   layer: NoteLayer,
   { from, to }: TickSpan,
-  without: readonly MarkFilter[] = [],
-  staves: readonly NoteLayer[] = [layer],
+  { without = [], staves = [layer], chosen = () => true }: CopyOptions = {},
 ): NotesClip {
   const notes = notesOf(draft, layer)
-    .filter((n) => n.startTick >= from && n.startTick < to)
+    .filter((n) => n.startTick >= from && n.startTick < to && chosen(n))
     .map((n) => leftOut({ ...n, startTick: n.startTick - from }, without))
   const kinds = new Set(without.flatMap((filter) => LEFT_OUT_SPANS[filter]))
   const spans = spansOn(draft, layer)
@@ -109,6 +123,12 @@ export function copyNotes(
         staves.includes(endPlaceOf(span).layer),
     )
     .map(({ layer: _layer, ...span }) => spanAt(span, span.from - from, span.to - from))
+  const rests = draft.rests.flatMap(({ layer: on, ...rest }) => {
+    const marks = marksLeft(rest.marks, without)
+    return on === layer && rest.startTick >= from && rest.startTick < to && marks
+      ? [{ ...rest, startTick: rest.startTick - from, marks }]
+      : []
+  })
   const pedal = layer === 'lh' && !without.includes('pedal') ? pedalIn(draft.pedal, from, to) : []
   return {
     kind: 'notes',
@@ -116,14 +136,18 @@ export function copyNotes(
     notes,
     ...(spans.length > 0 ? { spans } : {}),
     ...(pedal.length > 0 ? { pedal } : {}),
+    ...(rests.length > 0 ? { rests } : {}),
     ticks: to - from,
   }
 }
 
 export function withoutLines(draft: Draft, layer: NoteLayer, at: Tick, clip: NotesClip): Draft {
+  const stands = (span: Draft['spans'][number]) =>
+    notesOf(draft, layer).some((n) => n.startTick === span.from && voiceOf(n) === voiceOf(span))
   const taken = (span: Draft['spans'][number]) =>
     span.layer === layer &&
     !span.ossia &&
+    !stands(span) &&
     (clip.spans ?? []).some(
       (each) =>
         each.kind === span.kind &&
@@ -131,9 +155,16 @@ export function withoutLines(draft: Draft, layer: NoteLayer, at: Tick, clip: Not
         each.from + at === span.from &&
         each.to + at === span.to,
     )
+  const lifted = (rest: Draft['rests'][number]) =>
+    rest.layer === layer &&
+    (clip.rests ?? []).some(
+      (each) => each.startTick + at === rest.startTick && voiceOf(each) === voiceOf(rest),
+    )
   const pedal = clip.pedal ? pedalOutside(draft.pedal, at, at + clip.ticks) : draft.pedal
+  const rests =
+    (clip.rests ?? []).length > 0 ? draft.rests.filter((rest) => !lifted(rest)) : draft.rests
   return withSpans(
-    { ...draft, pedal: [...pedal] },
+    { ...draft, pedal: [...pedal], rests },
     draft.spans.filter((span) => !taken(span)),
   )
 }
@@ -170,6 +201,30 @@ function withClipSpans(
     : withSpans(draft, [...kept, ...placed])
 }
 
+function withClipRests(
+  draft: Draft,
+  layer: NoteLayer,
+  at: Tick,
+  { rests = [] }: NotesClip,
+  voice?: NoteVoice,
+): Draft {
+  if (rests.length === 0) return draft
+  const pasted = rests.map(({ voice: own, ...rest }) => ({
+    ...rest,
+    layer,
+    startTick: rest.startTick + at,
+    ...voiceField(voice ?? own ?? 1),
+  }))
+  const replaced = (rest: Draft['rests'][number]) =>
+    pasted.some(
+      (each) =>
+        each.layer === rest.layer &&
+        each.startTick === rest.startTick &&
+        voiceOf(each) === voiceOf(rest),
+    )
+  return { ...draft, rests: [...draft.rests.filter((rest) => !replaced(rest)), ...pasted] }
+}
+
 function withClipPedal(draft: Draft, layer: NoteLayer, at: Tick, clip: NotesClip): Draft {
   if (layer !== 'lh' || !clip.pedal) return draft
   return { ...draft, pedal: pedalPasted(draft.pedal, clip.pedal, at, at + clip.ticks) }
@@ -178,7 +233,7 @@ function withClipPedal(draft: Draft, layer: NoteLayer, at: Tick, clip: NotesClip
 const fitTo = ({ notes, layer: from }: NotesClip, layer: NoteLayer): PlacedNote[] =>
   notes.map((n) => changedHand(n, from, layer))
 
-const staffWithin = ({ notes, spans, pedal }: StaffClip, room: Tick): StaffClip => ({
+const staffWithin = ({ notes, spans, pedal, rests }: StaffClip, room: Tick): StaffClip => ({
   notes: notes.flatMap((n) =>
     n.startTick < room
       ? [{ ...n, durationTicks: Math.min(n.durationTicks, room - n.startTick) }]
@@ -186,6 +241,7 @@ const staffWithin = ({ notes, spans, pedal }: StaffClip, room: Tick): StaffClip 
   ),
   ...(spans ? { spans: spans.filter((span) => span.to <= room) } : {}),
   ...(pedal ? { pedal: pedal.filter((event) => event.tick <= room) } : {}),
+  ...(rests ? { rests: rests.filter((rest) => rest.startTick < room) } : {}),
 })
 
 export function clipWithin(clip: NotesClip, room: Tick): NotesClip {
@@ -214,7 +270,8 @@ export function pasteNotes(
   const last = Math.max(end, ...placed.map((n) => n.startTick + n.durationTicks))
   const roomy = insert ? makeRoom(draft, layer, at, copied.ticks, reach) : draft
   const grown = last > totalTicks(roomy) ? reaching(roomy, last - 1) : roomy
-  const notes = writtenOver(grown, layer, { from: at, to: end }, placed)
+  const written = writtenOver(grown, layer, { from: at, to: end }, placed)
+  const notes = withClipRests(written, layer, at, clip)
   return { draft: withClipPedal(withClipSpans(notes, layer, at, clip), layer, at, clip), end }
 }
 
@@ -251,7 +308,8 @@ export function pasteIntoVoice(
   }))
   const last = Math.max(end, ...placed.map((n) => n.startTick + n.durationTicks))
   const grown = last > totalTicks(draft) ? reaching(draft, last - 1) : draft
-  const voiced = writtenOver(grown, layer, { from: at, to: end }, placed, voice)
+  const written = writtenOver(grown, layer, { from: at, to: end }, placed, voice)
+  const voiced = withClipRests(written, layer, at, clip, voice)
   return { draft: withClipSpans(voiced, layer, at, clip, { voice }), end }
 }
 

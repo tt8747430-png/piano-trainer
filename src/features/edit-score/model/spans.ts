@@ -4,12 +4,23 @@ import {
   isCurve,
   voiceOf,
   type HairpinForm,
+  type NoteVoice,
   type OtherVoice,
   type SpanKind,
   type Tick,
   spanReaches,
 } from '@piano/music'
-import type { Draft, DraftSpan, NoteLayer } from '@/entities/piece'
+import type { Draft, DraftRest, DraftSpan, NoteLayer } from '@/entities/piece'
+
+export interface VoicePlace {
+  readonly layer: NoteLayer
+  readonly voice: NoteVoice
+}
+
+export const placeOf = (sign: DraftSpan | DraftRest): VoicePlace => ({
+  layer: sign.layer,
+  voice: voiceOf(sign),
+})
 
 const CURVE_FLAGS = ['dashed', 'editorial'] as const
 type CurveFlag = (typeof CURVE_FLAGS)[number]
@@ -134,10 +145,10 @@ type TickMove = (tick: Tick) => Tick | null
 export function timeMoved(
   draft: Draft,
   move: TickMove,
-  on: (layer: NoteLayer) => boolean = () => true,
+  on: (place: VoicePlace) => boolean = () => true,
 ): Draft {
   const spans = draft.spans.flatMap((span) => {
-    if (!on(span.layer)) return [span]
+    if (!on(placeOf(span))) return [span]
     const from = move(span.from)
     const to = move(span.to)
     if (from === span.from && to === span.to) return [span]
@@ -146,7 +157,7 @@ export function timeMoved(
       : [{ ...span, from, to }]
   })
   const rests = draft.rests.flatMap((rest) => {
-    if (!on(rest.layer)) return [rest]
+    if (!on(placeOf(rest))) return [rest]
     const startTick = move(rest.startTick)
     if (startTick === rest.startTick) return [rest]
     return startTick === null ? [] : [{ ...rest, startTick }]

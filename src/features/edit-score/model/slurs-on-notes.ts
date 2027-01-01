@@ -1,8 +1,8 @@
 import { voiceOf, type Tick } from '@piano/music'
 import type { Draft, DraftSpan } from '@/entities/piece'
 import { notesOf } from './notes'
-import { endPlaceOf, endsElsewhere, placeOf, type VoicePlace } from './moved-spans'
-import { withSpans } from './spans'
+import { endPlaceOf, endsElsewhere } from './moved-spans'
+import { placeOf, withSpans, type VoicePlace } from './spans'
 import { tiesIn } from './ties-across'
 
 const under = (draft: Draft, slur: DraftSpan) =>

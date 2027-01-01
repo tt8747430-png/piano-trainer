@@ -172,6 +172,8 @@ function lineMarks(
   return Object.keys(next).length > 0 ? next : undefined
 }
 
+const isSwell = (line: Line): line is keyof typeof SWELLS => line in SWELLS
+
 const SWELLS = { messa: ['cresc', 'dim'], messaDown: ['dim', 'cresc'] } as const
 
 function swellOver(
@@ -205,7 +207,7 @@ export function lineOver(
   set?: boolean,
 ): Draft {
   if (noteLineLook(line)) return draft
-  if (line === 'messa' || line === 'messaDown') return swellOver(draft, layer, span, line, set)
+  if (isSwell(line)) return swellOver(draft, layer, span, line, set)
   const notes = notesOf(draft, layer)
   const ends = reach(notes, span)
   if (!ends) return draft
@@ -286,5 +288,9 @@ export function lineDrawn(state: EditorState, line: Line): boolean | null {
   const ends = reach(notes, lineSpan(state))
   if (!ends) return GROWING_LINES.includes(line) && growFrom(state) !== null ? false : null
   if (ends.first === ends.last && !isOctave(line) && !isBracket(line)) return null
+  if (isSwell(line)) {
+    const inside = notes.filter((n) => n.startTick >= ends.first && n.startTick <= ends.last)
+    if (new Set(inside.map((n) => n.startTick)).size < 3) return null
+  }
   return drawn(state.draft, state.layer, ends.first, ends.last, line, state.voice)
 }

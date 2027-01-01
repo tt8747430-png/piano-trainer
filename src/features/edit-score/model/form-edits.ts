@@ -1,4 +1,4 @@
-import { equivalentChord, otherSpelling, type Chord, type ChordLook } from '@piano/music'
+import { equivalentChord, otherSpelling, voiceOf, type Chord, type ChordLook } from '@piano/music'
 import {
   deleteBars,
   insertBar,
@@ -18,6 +18,7 @@ import { snapToChord } from './caret'
 import { selectionSpan, startOf } from './caret-moves'
 import {
   type Draft,
+  type DraftSpan,
   type NoteLayer,
   barAt,
   barsOf,
@@ -28,6 +29,7 @@ import { chordLookToggled, setChord } from './chords'
 import { commit } from './history'
 import { notesOf, writeRest } from './notes'
 import { newSection } from './sections'
+import { withSpans } from './spans'
 import type { BarEdit, EditorState, InsertPlace, Selection } from './state'
 import { barsSpan } from './timeline'
 import type { SingleStaff } from '@piano/music/notation'
@@ -51,9 +53,20 @@ export function chosenBars(state: EditorState): BarRange {
 export function barsRested(state: EditorState, layer: NoteLayer): EditorState {
   const { from, to } = chosenBars(state)
   const bars = barsOf(state.draft).slice(from, to + 1)
-  const draft = bars.reduce(
+  const end = (bars.at(-1)?.start ?? 0) + (bars.at(-1)?.bar.ticks ?? 0)
+  const inside = (span: DraftSpan) =>
+    span.layer === layer &&
+    !span.ossia &&
+    voiceOf(span) === 1 &&
+    span.from >= (bars[0]?.start ?? 0) &&
+    span.to <= end
+  const silent = bars.reduce(
     (rested, { start, bar }) => writeRest(rested, layer, start, bar.ticks).draft,
     state.draft,
+  )
+  const draft = withSpans(
+    silent,
+    silent.spans.filter((span) => !inside(span)),
   )
   return commit(state, draft, {
     caret: bars[0]?.start ?? state.caret,

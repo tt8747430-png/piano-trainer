@@ -2,7 +2,7 @@ import type { PlacedNote } from '@piano/music/arrangement'
 import type { Draft, DraftSpan, NoteLayer } from '@/entities/piece'
 import { NOTE_VOICES, voiceOf, type NoteVoice, type Tick } from '@piano/music'
 import { carried, voiceTaken, spanIn, spansFollowing } from './moved-spans'
-import { changedHand, doublesJoined, isAt, notesOf, withNotes } from './notes'
+import { changedHand, doublesJoined, isAt, notesOf, withNotes, type Where } from './notes'
 import { writtenIn } from './voices'
 import { noteRows } from './chord-note'
 import type { Stretch } from './rows'
@@ -93,6 +93,17 @@ export function explodeNotes(draft: Draft, layer: NoteLayer, where: Stretch): Dr
   return withPartSpans(exploded, draft, { from, to, on: over }, parts)
 }
 
+const fitsIn = (notes: readonly PlacedNote[], note: PlacedNote, voice: NoteVoice): boolean =>
+  notes.every(
+    (n) =>
+      voiceOf(n) !== voice ||
+      n.startTick >= note.startTick + note.durationTicks ||
+      n.startTick + n.durationTicks <= note.startTick ||
+      (n.startTick === note.startTick &&
+        n.durationTicks === note.durationTicks &&
+        n.midi !== note.midi),
+  )
+
 export function implodeNotes(draft: Draft, layer: NoteLayer, where: Stretch): Draft {
   const [, ...others] = stavesFrom(draft, layer, where)
   const base = notesOf(draft, layer)
@@ -102,16 +113,7 @@ export function implodeNotes(draft: Draft, layer: NoteLayer, where: Stretch): Dr
     added.push(writtenIn(changedHand(note, staff, layer), voice))
     written.set(note, voice)
   }
-  const fits = (note: PlacedNote, voice: NoteVoice) =>
-    [...base, ...added].every(
-      (n) =>
-        voiceOf(n) !== voice ||
-        n.startTick >= note.startTick + note.durationTicks ||
-        n.startTick + n.durationTicks <= note.startTick ||
-        (n.startTick === note.startTick &&
-          n.durationTicks === note.durationTicks &&
-          n.midi !== note.midi),
-    )
+  const fits = (note: PlacedNote, voice: NoteVoice) => fitsIn([...base, ...added], note, voice)
   others.forEach((staff, place) => {
     const own = NOTE_VOICES[place + 1]
     const voices = [1, ...(own === undefined ? [] : [own]), ...NOTE_VOICES] as const
@@ -149,15 +151,23 @@ export function staffBeside(
   return rows[rows.indexOf(layer) + by]
 }
 
-export function movedToStaff(draft: Draft, layer: NoteLayer, where: Stretch, by: 1 | -1): Draft {
-  const target = staffBeside(draft, layer, where, by)
-  if (target === undefined) return draft
+export function movedToStaff(draft: Draft, layer: NoteLayer, where: Where, by: 1 | -1): Draft {
   const notes = notesOf(draft, layer)
   const moving = notes.filter(isAt(where))
-  if (moving.length === 0) return draft
+  const target = moving[0] && staffBeside(draft, layer, moving[0].startTick, by)
+  if (target === undefined) return draft
   const there = notesOf(draft, target).filter(
     (n) => !moving.some((m) => m.startTick === n.startTick && m.midi === n.midi),
   )
+  const landed = [...there]
+  const voices = new Map<NoteVoice, NoteVoice>()
+  for (const voice of NOTE_VOICES) {
+    const own = moving.filter((n) => voiceOf(n) === voice)
+    if (own.length === 0) continue
+    const free = NOTE_VOICES.find((each) => own.every((n) => fitsIn(landed, n, each))) ?? voice
+    voices.set(voice, free)
+    landed.push(...own.map(({ cross: _crossed, ...n }) => writtenIn(n, free)))
+  }
   return {
     ...withNotes(
       withNotes(
@@ -166,11 +176,11 @@ export function movedToStaff(draft: Draft, layer: NoteLayer, where: Stretch, by:
         notes.filter((n) => !moving.includes(n)),
       ),
       target,
-      [...there, ...moving.map(({ cross: _crossed, ...n }) => writtenIn(n, 1))],
+      landed,
     ),
     spans: spansFollowing(draft, {
       takes: (n) => moving.includes(n),
-      to: () => ({ layer: target, voice: 1 }),
+      to: ({ voice }) => ({ layer: target, voice: voices.get(voice) ?? voice }),
     }),
   }
 }
@@ -188,5 +198,10 @@ export const canExplode = (state: EditorState): boolean => {
 
 export const canImplode = (state: EditorState): boolean => {
   const layer = noteLayer(state)
-  return layer !== null && implodeNotes(state.draft, layer, chordSpan(state)) !== state.draft
+  return (
+    layer !== null &&
+    stavesFrom(state.draft, layer, chordSpan(state))
+      .slice(1)
+      .some((staff) => notesOf(state.draft, staff).some(isAt(chordSpan(state))))
+  )
 }

@@ -14,10 +14,10 @@ import {
   type DraftSpan,
   type NoteLayer,
 } from '@/entities/piece'
-import { endPlaceOf, placeOf, samePlace, spanBetween, type VoicePlace } from './moved-spans'
+import { endPlaceOf, samePlace, spanBetween } from './moved-spans'
 import { selectionSpan } from './caret-moves'
 import { notesOf } from './notes'
-import { withSpans } from './spans'
+import { placeOf, withSpans, type VoicePlace } from './spans'
 import type { EditorState, TickSpan } from './state'
 
 interface ChosenEnd {

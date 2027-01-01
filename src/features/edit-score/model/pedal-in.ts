@@ -6,6 +6,7 @@ import {
   type PedalEvent,
   type Tick,
 } from '@piano/music'
+import type { TickSpan } from './state'
 
 const sideOf = ({ pedal }: PedalEvent): Pick<PedalEvent, 'pedal'> => (pedal ? { pedal } : {})
 
@@ -35,6 +36,41 @@ function onePedalOutside(
   const inside = pedal.filter(({ tick }) => tick >= start && tick <= end)
   const whole = inside[0]?.kind === 'down' && inside.at(-1)?.kind === 'up'
   return whole ? pedal.filter((event) => !inside.includes(event)) : pedal
+}
+
+export const pedalTakenOut = (
+  events: readonly PedalEvent[],
+  { from, to }: TickSpan,
+  inserted: Tick = 0,
+): PedalEvent[] => eachPedal(events, (own) => onePedalTakenOut(own, from, to, from + inserted - to))
+
+function onePedalTakenOut(
+  pedal: readonly PedalEvent[],
+  from: Tick,
+  to: Tick,
+  shift: Tick,
+): PedalEvent[] {
+  const before = pedal.filter(({ tick }) => tick < from)
+  const taken = pedal.filter(({ tick }) => tick >= from && tick < to)
+  const after = pedal
+    .filter(({ tick }) => tick >= to)
+    .map((event) => ({ ...event, tick: event.tick + shift }))
+  if (taken.length === 0) return [...before, ...after]
+  const meeting = [...taken, ...after.filter(({ tick }) => tick === from)]
+  const last = meeting.at(-1)
+  const wasHeld = (before.at(-1)?.kind ?? 'up') !== 'up'
+  const staysHeld = last !== undefined && last.kind !== 'up'
+  const met: PedalEvent[] =
+    !last || (!wasHeld && !staysHeld)
+      ? []
+      : [
+          {
+            ...last,
+            tick: from,
+            kind: !wasHeld ? 'down' : last.kind === 'down' ? 'change' : last.kind,
+          },
+        ]
+  return [...before, ...met, ...after.filter(({ tick }) => tick !== from)]
 }
 
 export function pedalPasted(

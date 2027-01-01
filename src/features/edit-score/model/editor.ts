@@ -446,6 +446,7 @@ const ENDS_GROWING: ReadonlySet<EditorAction['type']> = new Set([
   'layer',
   'voice',
   'undo',
+  'undoTo',
   'redo',
   'delete',
 ])
@@ -1705,7 +1706,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return changedVoice(state, action.to)
     case 'moveToStaff': {
       if (layer === 'chords') return state
-      const next = movedToStaff(draft, layer, chordSpan(state), action.by)
+      const next = movedToStaff(draft, layer, chosenSpan(state), action.by)
       if (next === draft) return state
       return commit(state, next, {
         struck: null,
@@ -1948,7 +1949,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       const from = Math.min(...chosen.map((n) => n.startTick))
       const to = Math.max(...chosen.map((n) => n.startTick + n.durationTicks))
       const by = (action.ticks ?? state.grid) * action.direction
-      const moved = movedByGrid(draft, layer, { from, to }, by)
+      const moved = movedByGrid(draft, layer, { from, to }, by, (n) => chosen.includes(n))
       if (!moved) return state
       const shift = (span: TickSpan): TickSpan => ({ from: span.from + by, to: span.to + by })
       return commit(state, moved, {

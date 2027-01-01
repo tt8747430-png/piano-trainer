@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readDraft, writeDraft, type PieceMusic } from '@/entities/piece'
+import type { MarkFilter } from './state'
 import { TICKS_PER_BEAT } from '@piano/music'
 import { copyNotes, pasteNotes } from './clip'
 
@@ -23,9 +24,9 @@ const MUSIC: PieceMusic = {
   leadSheet: true,
 }
 
-const pasted = (without: Parameters<typeof copyNotes>[3]) => {
+const pasted = (without: readonly MarkFilter[]) => {
   const draft = readDraft(MUSIC)
-  const clip = copyNotes(draft, 'staff0', { from: 0, to: BAR }, without)
+  const clip = copyNotes(draft, 'staff0', { from: 0, to: BAR }, { without })
   return writeDraft(pasteNotes(draft, 'staff0', BAR, clip, false).draft).staves?.[0]
 }
 

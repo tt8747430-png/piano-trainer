@@ -1,4 +1,3 @@
-import type { PlacedNote } from '@piano/music/arrangement'
 import {
   chordSymbol,
   harmonyIn,
@@ -9,7 +8,7 @@ import {
 } from '@piano/music'
 import type { BarRange } from './bars'
 import { setChord } from './chords'
-import { type Draft, barsOf, keyAt } from '@/entities/piece'
+import { type Draft, barsOf, everyNote, keyAt } from '@/entities/piece'
 import { chosenBars } from './form-edits'
 import { withBar } from './notes'
 import type { EditorState } from './state'
@@ -20,23 +19,23 @@ interface Named {
   readonly chord: Chord
 }
 
-const everyNote = (draft: Draft): PlacedNote[] => [
-  ...draft.staves.flatMap((staff) => staff.notes),
-  ...draft.hands.rh,
-  ...draft.hands.lh,
-]
-
-function namedIn(draft: Draft, { from, to }: BarRange, everyBar = false): Named[] {
-  const notes = everyNote(draft)
-  const named: Named[] = []
+function* namedIn(draft: Draft, { from, to }: BarRange, everyBar = false): Generator<Named> {
+  const notes = everyNote(draft).map((n) => ({
+    midi: n.midi,
+    start: n.startTick,
+    duration: n.durationTicks,
+  }))
   let last: string | null = null
   for (const { index, start, bar } of barsOf(draft)) {
     if (index < from || index > to) continue
     if (everyBar) last = null
+    const sounding = notes.filter(
+      (n) => n.start < start + bar.ticks && n.start + n.duration > start,
+    )
     for (let at = 0; at < bar.ticks; at += TICKS_PER_BEAT) {
       const tick = start + at
       const found = harmonyIn(
-        notes.map((n) => ({ midi: n.midi, start: n.startTick, duration: n.durationTicks })),
+        sounding,
         { from: tick, to: Math.min(tick + TICKS_PER_BEAT, start + bar.ticks) },
         keyAt(draft, tick),
       )
@@ -45,17 +44,16 @@ function namedIn(draft: Draft, { from, to }: BarRange, everyBar = false): Named[
       const symbol = chordSymbol(chord)
       if (symbol === last) continue
       last = symbol
-      named.push({ index, at, chord })
+      yield { index, at, chord }
     }
   }
-  return named
 }
 
 export const canNameChords = (state: EditorState): boolean =>
-  namedIn(state.draft, chosenBars(state)).length > 0
+  namedIn(state.draft, chosenBars(state)).next().done === false
 
 export function nameChords(draft: Draft, range: BarRange, everyBar = false): Draft {
-  const named = namedIn(draft, range, everyBar)
+  const named = [...namedIn(draft, range, everyBar)]
   if (named.length === 0) return draft
   const cleared = new Set(named.map(({ index }) => index))
   const emptied = [...cleared].reduce(

@@ -40,11 +40,19 @@ export function editOssia(draft: Draft, hand: HandId, range: BarRange, edit: Oss
     ...keptOver,
     ...playedIn.map(({ lyrics: _lyrics, ...n }) => n),
   ])
+  const sung = new Map(
+    playedIn.flatMap((n) => (n.lyrics ? [[n.startTick, n.lyrics] as const] : [])),
+  )
+  const worded = overIn.map((n) => {
+    const lyrics = sung.get(n.startTick)
+    sung.delete(n.startTick)
+    return lyrics ? { ...n, lyrics } : n
+  })
   return {
     ...swapped,
     hands: {
       ...swapped.hands,
-      [hand]: [...played.filter((n) => !within(n)), ...overIn].sort(byTime),
+      [hand]: [...played.filter((n) => !within(n)), ...worded].sort(byTime),
     },
   }
 }

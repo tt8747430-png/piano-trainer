@@ -33,7 +33,7 @@ import { remarked, withNoteMark } from './note-marks'
 import { isAt, notesOf, withNotes, type Where } from './notes'
 import type { EditorState } from './state'
 
-const staffStep = (n: PlacedNote): number => {
+const stepOnStaff = (n: PlacedNote): number => {
   const midi = n.midi + writtenShift(n.marks)
   const octave = Math.floor((midi - n.spelled.accidental) / 12) - 1
   return octave * 7 + LETTERS.indexOf(n.spelled.letter)
@@ -52,7 +52,7 @@ function drawnStem(draft: Draft, layer: NoteLayer, group: readonly PlacedNote[])
   )
     return 'up'
   const middle = topLineStep(clefAt(draft, bar.index, layer)) - 4
-  const steps = group.map(staffStep)
+  const steps = group.map(stepOnStaff)
   return Math.max(...steps) - middle >= middle - Math.min(...steps) ? 'down' : 'up'
 }
 
@@ -143,7 +143,7 @@ export function flippable(state: EditorState): boolean {
   return spellNotes(state).length > 0
 }
 
-function markedWhere<K extends keyof NoteMarks>(
+export function markedWhere<K extends keyof NoteMarks>(
   draft: Draft,
   layer: NoteLayer,
   where: Where,

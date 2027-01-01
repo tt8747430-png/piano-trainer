@@ -46,18 +46,19 @@ export function writeStaff(
         ]
       : []
   })
+  const rested = (from: Tick, to: Tick) => {
+    for (const { at, text } of rests(from, to, bars, marked))
+      placed.push({ tick: at, order: 1, text })
+  }
   const end = bars.reduce((most, bar) => Math.max(most, bar.startTick + bar.ticks), 0)
   if (notes.length === 0 && marked.length === 0)
     placed.push({ tick: 0, order: 1, text: `r/${beatsText(bars[0]?.ticks ?? 0)}` })
-  else if (marked.length > 0 && notes.every((n) => n.voice !== undefined))
-    for (const rest of rests(0, end, bars, marked))
-      placed.push({ tick: rest.at, order: 1, text: rest.text })
+  else if (marked.length > 0 && notes.every((n) => n.voice !== undefined)) rested(0, end)
   let running: Tick = 0
   for (const chord of chordsOf(notes.filter((n) => n.voice === undefined))) {
     const [first] = chord
     if (!first) continue
-    for (const rest of rests(running, first.startTick, bars, marked))
-      placed.push({ tick: rest.at, order: 1, text: rest.text })
+    rested(running, first.startTick)
     placed.push({
       tick: first.startTick,
       order: 1,
@@ -65,12 +66,11 @@ export function writeStaff(
     })
     running = first.startTick + first.durationTicks
   }
-  if (running > 0 && marked.some((rest) => rest.startTick >= running))
-    for (const rest of rests(running, end, bars, marked))
-      placed.push({ tick: rest.at, order: 1, text: rest.text })
+  if (running > 0 && marked.some((rest) => rest.startTick >= running)) rested(running, end)
   for (const held of heldTokens(
     notes.filter((n) => n.voice === undefined),
     marked,
+    new Set(placed.filter(({ order }) => order === 1).map(({ tick }) => tick)),
   ))
     placed.push({ tick: held.at, order: 2, text: held.text })
   for (const rest of allMarked)

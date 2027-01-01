@@ -34,14 +34,14 @@ export function movedByGrid(
   layer: NoteLayer,
   span: TickSpan,
   by: Tick,
+  chosen: (n: PlacedNote) => boolean = ({ startTick }) =>
+    startTick >= span.from && startTick < span.to,
 ): Draft | null {
   const to = span.from + by
   if (to < 0 || by === 0) return null
-  const clip = copyNotes(draft, layer, span)
+  const clip = copyNotes(draft, layer, span, { chosen })
   if (clip.notes.length === 0) return null
-  const kept = notesOf(draft, layer).filter(
-    (n) => n.startTick < span.from || n.startTick >= span.to,
-  )
+  const kept = notesOf(draft, layer).filter((n) => !chosen(n))
   const lifted = withoutLines(withNotes(draft, layer, kept), layer, span.from, clip)
   return placesShifted(pasteNotes(lifted, layer, to, clip, false).draft, layer, span, by)
 }

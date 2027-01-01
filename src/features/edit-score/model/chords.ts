@@ -51,8 +51,13 @@ export function movedChord(draft: Draft, from: Tick, to: Tick): Draft | null {
   const lifted = deleteChord(draft, source.index, moving.at)
   const target = barAt(lifted, to)
   const placed = setChord(lifted, target.index, to - target.start, moving.chord)
-  const looked = lookedAs(placed, target.index, to - target.start, moving.look)
-  return placesCarried(looked, chordRef(from), chordRef(to))
+  const landed = withBar(placed, target.index, (bar) => ({
+    ...bar,
+    chords: bar.chords.map((each) =>
+      each.at === to - target.start ? { ...moving, at: each.at } : each,
+    ),
+  }))
+  return placesCarried(landed, chordRef(from), chordRef(to))
 }
 
 const lookedAs = (draft: Draft, index: number, at: Tick, look: ChordLook | undefined): Draft =>

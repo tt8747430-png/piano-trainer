@@ -19,14 +19,17 @@ import { noteRows, selectedStaves } from './chord-note'
 import { isHandLayer, type Draft, type Layer, type NoteLayer } from '@/entities/piece'
 import { barsChosen, chosenBars } from './form-edits'
 import { commit } from './history'
-import { deleteNotes, insertionAt, notesAt } from './notes'
+import { deleteNotes, insertionAt, isAt, notesAt } from './notes'
 import { hasLyrics, pasteLyrics } from './pasted-lyrics'
 import { insertReach, type ClipEdit, type EditorState } from './state'
 
 function copied(state: EditorState, layer: NoteLayer): NotesClip | null {
   const { draft, caret } = state
   if (state.selection) {
-    const clip = copyNotes(draft, layer, selectionSpan(state.selection), state.selection.without)
+    const clip = copyNotes(draft, layer, selectionSpan(state.selection), {
+      without: state.selection.without,
+      chosen: isAt(chosenSpan({ ...state, layer })),
+    })
     return clip.notes.length > 0 ? clip : null
   }
   const chord = notesAt(draft, layer, caret)
@@ -47,7 +50,11 @@ function copiedAcross(state: EditorState, layer: NoteLayer): NotesClip | null {
   const span = selectionSpan(state.selection)
   const staves = [top, ...rest]
   const clips = staves.map((each) =>
-    copyNotes(state.draft, each, span, state.selection?.without, staves),
+    copyNotes(state.draft, each, span, {
+      without: state.selection?.without,
+      staves,
+      chosen: isAt(chosenSpan({ ...state, layer: each })),
+    }),
   )
   if (clips.every((clip) => clip.notes.length === 0)) return null
   const [first] = clips
@@ -209,19 +216,31 @@ function barsClipped(state: EditorState, edit: ClipEdit): EditorState {
 const SCALES = { pasteHalf: 0.5, pasteDouble: 2 } as const
 
 function scaled(clip: NotesClip, by: number): NotesClip | null {
-  const ticks = [clip, ...(clip.below ?? [])].flatMap(({ notes, spans = [], pedal = [] }) => [
-    ...notes.flatMap((n) => [n.startTick, n.durationTicks]),
-    ...spans.flatMap((span) => [span.from, span.to]),
-    ...pedal.map((event) => event.tick),
-  ])
+  const ticks = [clip, ...(clip.below ?? [])].flatMap(
+    ({ notes, spans = [], pedal = [], rests = [] }) => [
+      ...rests.flatMap((rest) => [rest.startTick, rest.durationTicks]),
+      ...notes.flatMap((n) => [n.startTick, n.durationTicks]),
+      ...spans.flatMap((span) => [span.from, span.to]),
+      ...pedal.map((event) => event.tick),
+    ],
+  )
   if (![clip.ticks, ...ticks].every((tick) => Number.isInteger(tick * by))) return null
-  const staff = ({ notes, spans, pedal }: StaffClip): StaffClip => ({
+  const staff = ({ notes, spans, pedal, rests }: StaffClip): StaffClip => ({
     notes: notes.map((n) => ({
       ...n,
       startTick: n.startTick * by,
       durationTicks: n.durationTicks * by,
     })),
     ...(spans ? { spans: spans.map((span) => spanAt(span, span.from * by, span.to * by)) } : {}),
+    ...(rests
+      ? {
+          rests: rests.map((rest) => ({
+            ...rest,
+            startTick: rest.startTick * by,
+            durationTicks: rest.durationTicks * by,
+          })),
+        }
+      : {}),
     ...(pedal ? { pedal: pedal.map((event) => ({ ...event, tick: event.tick * by })) } : {}),
   })
   return {
@@ -386,7 +405,7 @@ export function repeated(state: EditorState): EditorState {
   const tick = typeof where === 'number' ? where : state.caret
   const span = state.selection && selectionSpan(state.selection)
   const clip = span
-    ? copyNotes(draft, layer, span, state.selection?.without)
+    ? copied(state, layer)
     : copied(typeof where === 'number' ? { ...state, caret: tick, chordNote: null } : state, layer)
   if (!clip || clip.notes.length === 0) return state
   const at = span ? span.to : tick + clip.ticks

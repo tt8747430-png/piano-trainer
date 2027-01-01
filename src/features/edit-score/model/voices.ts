@@ -13,18 +13,17 @@ import {
 import { NOTE_VOICES, voiceField, voiceOf, type NoteVoice, type Tick } from '@piano/music'
 import {
   endPlaceOf,
-  placeOf,
   restIn,
   restsFollowing,
   spanBetween,
   spansFollowing,
   type Move,
-  type VoicePlace,
 } from './moved-spans'
+import { placeOf, type VoicePlace } from './spans'
 import { changedHand, doublesJoined, notesOf, withNotes } from './notes'
 import type { BarRange } from './bars'
 import { selectedStaves } from './chord-note'
-import { chosenNotes } from './chosen'
+import { chosenNotes, spellNotes } from './chosen'
 import { pasteVoiceOf } from './clip-edits'
 import type { EditorAction, EditorState, Selection } from './state'
 import { commit } from './history'
@@ -33,6 +32,7 @@ import { barsSpan } from './timeline'
 const IN_A_VOICE: ReadonlySet<EditorAction['type']> = new Set([
   'key',
   'rest',
+  'barRest',
   'delete',
   'repeat',
   'swap',
@@ -113,16 +113,37 @@ function keptAsFirst(selection: Selection | null, voice: NoteVoice): Selection |
   return swapped === keep ? selection : { ...selection, keep: swapped }
 }
 
+const voiceKept = (selection: Selection | null): NoteVoice | undefined =>
+  NOTE_VOICES.find((voice) => KEEP_VOICE[voice] === selection?.keep)
+
+export function voiceAlone(state: EditorState): EditorState {
+  const { draft, layer } = state
+  if (layer === 'chords') return state
+  const voice = voiceKept(state.selection) ?? state.voice
+  const own = notesOf(draft, layer).filter(inVoice(voice))
+  return own.length === notesOf(draft, layer).length
+    ? state
+    : { ...state, draft: withNotes(draft, layer, own) }
+}
+
+export const notesEdited = (state: EditorState): PlacedNote[] => spellNotes(voiceAlone(state))
+
 export function editedInVoice(
   state: EditorState,
   action: EditorAction,
   edit: (state: EditorState) => EditorState,
 ): EditorState {
-  const { draft, layer, voice } = state
+  const { draft, layer } = state
   if (layer === 'chords') return edit(state)
+  const voice = voiceKept(state.selection) ?? state.voice
   const layers: readonly NoteLayer[] = isHandLayer(layer) ? HAND_IDS : [layer]
   const others = layers.map((each) => notesOf(draft, each).filter((n) => !inVoice(voice)(n)))
-  if (voice === 1 && others.every((notes) => notes.length === 0)) return edit(state)
+  const asFirst = (each: EditorState): EditorState => ({
+    ...edit({ ...each, voice: 1 }),
+    voice: state.voice,
+  })
+  if (voice === 1 && others.every((notes) => notes.length === 0))
+    return state.voice === 1 ? edit(state) : asFirst(state)
   const everywhere = state.insert && state.insertScope !== 'voice' && INSERTING.has(action.type)
   const riding: DraftStaff[] = everywhere
     ? others.map((notes) => ({ clef: 'treble', notes, rides: true }))
@@ -139,7 +160,11 @@ export function editedInVoice(
       ),
     { ...draft, ...exchanged, staves: [...draft.staves, ...riding] },
   )
-  const next = edit({ ...state, draft: alone, selection: keptAsFirst(state.selection, voice) })
+  const next = asFirst({
+    ...state,
+    draft: alone,
+    selection: keptAsFirst(state.selection, voice),
+  })
   const selection = keptAsFirst(next.selection, voice)
   if (next.draft === alone) return { ...next, draft, selection }
   const signs = signsExchanged(next.draft, layers, voice)

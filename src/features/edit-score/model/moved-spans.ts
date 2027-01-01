@@ -16,21 +16,12 @@ import {
   type NoteLayer,
 } from '@/entities/piece'
 import { notesOf } from './notes'
-
-export interface VoicePlace {
-  readonly layer: NoteLayer
-  readonly voice: NoteVoice
-}
+import { placeOf, type VoicePlace } from './spans'
 
 export interface Move {
   readonly takes: (note: PlacedNote, layer: NoteLayer) => boolean
   readonly to: (from: VoicePlace) => VoicePlace
 }
-
-export const placeOf = (sign: DraftSpan | DraftRest): VoicePlace => ({
-  layer: sign.layer,
-  voice: voiceOf(sign),
-})
 
 export const endPlaceOf = (span: DraftSpan): VoicePlace => ({
   layer: layerAcross(span.layer, endStaffOf(span)),
