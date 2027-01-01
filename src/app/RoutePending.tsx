@@ -28,9 +28,11 @@ import {
   notesStepAside,
   selectPropertiesPlace,
 } from '@/entities/views'
-import { useDrawnPiano } from '@/features/playback'
+import { selectScoreView, useSettings } from '@/entities/settings'
+import { useDrawnPiano, useFoldKeys } from '@/features/playback'
 import { SharedPlaylistShape } from '@/features/share'
 import { drillsOf } from '@/features/trainer'
+import { useLoadingKeysPx } from '@/pages/player'
 
 export type PendingShape =
   | 'rows'
@@ -103,63 +105,66 @@ export function RoutePending() {
   return (
     <div
       data-slot="route-pending"
+      role="status"
+      aria-label={t('loading')}
       className={cn(
         'shown-late flex flex-col gap-4 [&:not(main_*)]:px-(--gutter) [&:not(main_*)]:pt-safe lg:[&:not(main_*)]:pr-page-toolbar lg:[&:not(main_*)]:pl-sidebar',
         (shape === 'column' || shape === 'trainer') && 'page-column',
       )}
     >
-      <div
-        aria-hidden
-        className={cn('flex min-h-15 items-center lg:min-h-14', inner && '-ms-1 gap-2 lg:gap-0')}
-      >
-        {inner ? <Skeleton shape="control" className="m-1 size-9 shrink-0" /> : null}
-        {TITLED_ON_THE_PAGE.includes(shape) ? null : (
-          <Skeleton shape="control" className={inner ? 'h-5 w-40' : 'h-8 w-36'} />
-        )}
-      </div>
-      {shape === 'rows' || shape === 'column' ? (
-        <Group loading={t('loading')} loadingRows={5} />
-      ) : shape === 'songs' || shape === 'all-songs' || shape === 'playlist' ? (
-        <SongsShape of={shape} />
-      ) : shape === 'shared-playlist' ? (
-        <div className="pt-2">
-          <SharedPlaylistShape />
-        </div>
-      ) : shape === 'group' ? (
-        <GroupShape />
-      ) : shape === 'profile' ? (
-        <ProfileShape />
-      ) : shape === 'learn' ? (
-        <LearnShape />
-      ) : shape === 'explore' ? (
-        <ExploreShape />
-      ) : shape === 'practice' || shape === 'courses' ? (
-        <GroupsShape of={shape} />
-      ) : shape === 'library' || shape === 'terms' ? (
-        <LibraryShape terms={shape === 'terms'} />
-      ) : shape === 'course' || shape === 'level' ? (
-        <LessonsShape cover={shape === 'course'} />
-      ) : (
-        <div role="status" aria-label={t('loading')}>
-          {shape === 'text' || shape === 'lesson' ? (
-            <TextShape column={shape === 'lesson'} />
-          ) : shape === 'lesson-editor' ? (
-            <LessonEditorShape />
-          ) : shape === 'song' ? (
-            <SongShape />
-          ) : shape === 'tempo' ? (
-            <TempoShape />
-          ) : shape === 'trainer' ? (
-            <TrainerShape />
-          ) : shape === 'run' ? (
-            <RunShape />
-          ) : shape === 'keys' || shape === 'high-keys' ? (
-            <KeysShape high={shape === 'high-keys'} />
-          ) : (
-            <SheetShape tall />
+      <div aria-hidden className="contents">
+        <div
+          className={cn('flex min-h-15 items-center lg:min-h-14', inner && '-ms-1 gap-2 lg:gap-0')}
+        >
+          {inner ? <Skeleton shape="control" className="m-1 size-9 shrink-0" /> : null}
+          {TITLED_ON_THE_PAGE.includes(shape) ? null : (
+            <Skeleton shape="control" className={inner ? 'h-5 w-40' : 'h-8 w-36'} />
           )}
         </div>
-      )}
+        {shape === 'rows' || shape === 'column' ? (
+          <Group loading={t('loading')} loadingRows={5} />
+        ) : shape === 'songs' || shape === 'all-songs' || shape === 'playlist' ? (
+          <SongsShape of={shape} />
+        ) : shape === 'shared-playlist' ? (
+          <div className="pt-2">
+            <SharedPlaylistShape />
+          </div>
+        ) : shape === 'group' ? (
+          <GroupShape />
+        ) : shape === 'profile' ? (
+          <ProfileShape />
+        ) : shape === 'learn' ? (
+          <LearnShape />
+        ) : shape === 'explore' ? (
+          <ExploreShape />
+        ) : shape === 'practice' || shape === 'courses' ? (
+          <GroupsShape of={shape} />
+        ) : shape === 'library' || shape === 'terms' ? (
+          <LibraryShape terms={shape === 'terms'} />
+        ) : shape === 'course' || shape === 'level' ? (
+          <LessonsShape cover={shape === 'course'} />
+        ) : (
+          <div>
+            {shape === 'text' || shape === 'lesson' ? (
+              <TextShape column={shape === 'lesson'} />
+            ) : shape === 'lesson-editor' ? (
+              <LessonEditorShape />
+            ) : shape === 'song' ? (
+              <SongShape />
+            ) : shape === 'tempo' ? (
+              <TempoShape />
+            ) : shape === 'trainer' ? (
+              <TrainerShape />
+            ) : shape === 'run' ? (
+              <RunShape />
+            ) : shape === 'keys' || shape === 'high-keys' ? (
+              <KeysShape high={shape === 'high-keys'} />
+            ) : (
+              <SheetShape tall />
+            )}
+          </div>
+        )}
+      </div>
     </div>
   )
 }
@@ -222,7 +227,9 @@ function LessonEditorShape() {
 const RAILS = { play: 'player-panels', edit: 'score-settings', practice: 'chord-player-panels' }
 
 function PlayerShape({ sheet }: { sheet: boolean }) {
-  const { folded } = useDrawnPiano()
+  const { folded } = useFoldKeys()
+  const { keys } = useSettings(selectScoreView)
+  const keysPx = useLoadingKeysPx()
   useStatusBar(useMediaQuery(LAPTOP) ? null : 'bar')
   const { t } = useTranslation('common')
   const place = useRouterState({
@@ -262,11 +269,12 @@ function PlayerShape({ sheet }: { sheet: boolean }) {
             >
               <SheetShape tall />
             </div>
-            {folded ? null : (
-              <Skeleton
-                shape="square"
-                className={cn('h-33 shrink-0', editing ? 'lg:h-37.5' : 'lg:h-52')}
-              />
+            {(editing ? folded : !keys) ? null : editing ? (
+              <Skeleton shape="square" className="h-33 shrink-0 lg:h-37.5" />
+            ) : (
+              <div className="shrink-0" style={{ height: keysPx }}>
+                <Skeleton shape="square" className="h-full" />
+              </div>
             )}
           </div>
         ) : (
@@ -651,7 +659,7 @@ function ExploreShape() {
   const laptop = useMediaQuery(LAPTOP)
   if (laptop)
     return (
-      <div role="status" aria-label={t('loading')} className="relative flex flex-col gap-4">
+      <div className="relative flex flex-col gap-4">
         <div className="absolute inset-e-0 -top-18 flex h-14 items-center gap-2">
           <Skeleton shape="control" className="h-11 w-75" />
           <Skeleton shape="control" className="h-11 w-26" />

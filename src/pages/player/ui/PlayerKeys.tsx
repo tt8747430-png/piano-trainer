@@ -3,12 +3,11 @@ import { Piano } from '@/features/playback'
 import { PlayerArea, TapPad, type PracticePlayer, type PracticeView } from '@/widgets/player'
 import { TICKS_PER_BEAT, type Midi } from '@piano/music'
 import type { Performance } from '@piano/music/arrangement'
-import { LANDSCAPE_PHONE, LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import type { KeyMark } from '@piano/ui/music'
 import { useChordKeys } from '../model/use-chord-keys'
+import { useKeysPx } from '../model/use-keys-px'
 import { useShownMusic } from '../model/use-shown-music'
-
-const KEYS_PX = { phone: 164, side: 96, laptop: 217 } as const
 
 const NO_MARKS: ReadonlyMap<Midi, KeyMark> = new Map()
 const OTHER_HAND = { both: undefined, rh: 'lh', lh: 'rh' } as const
@@ -29,8 +28,7 @@ export function PlayerKeys({
   const { practice, marks: asked, pedalKeys } = player
   const { playing } = practice.state
   const laptop = useMediaQuery(LAPTOP)
-  const side = useMediaQuery(LANDSCAPE_PHONE)
-  const height = KEYS_PX[laptop ? 'laptop' : side ? 'side' : 'phone']
+  const height = useKeysPx()
   const { shown } = useShownMusic(performance)
   const chordKeys = useChordKeys(
     performance,
