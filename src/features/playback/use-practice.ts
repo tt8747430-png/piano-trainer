@@ -395,7 +395,7 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
         ? state.mine
           ? audibleHands('both')
           : accompanyingHands(state.hands)
-        : { rh: false, lh: false, staff: accompanyingHands(state.hands).staff },
+        : { rh: false, lh: false, staff: true },
       mixed.current,
     ),
   )
@@ -468,12 +468,12 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
   const due = useRef<number | null>(null)
   const accompany = useEffectEvent((): number => {
     const at = due.current ?? audio.now() + PLAY_DELAY
-    const along = state.mine ? audibleHands('both') : accompanyingHands(state.hands)
-    const hands = heardIn(
-      accompanyAll.current ? along : { rh: false, lh: false, staff: along.staff },
-      mixed.current,
+    audio.play(
+      beatGroupSounds(state.performance, state.beatGroup, { tempo, hands: alongside() }),
+      at,
+      gain,
+      pan,
     )
-    audio.play(beatGroupSounds(state.performance, state.beatGroup, { tempo, hands }), at, gain, pan)
     if (answered) {
       due.current = null
       return CORRECT_PAUSE_MS

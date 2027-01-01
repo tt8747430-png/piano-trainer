@@ -19,6 +19,7 @@ import {
   type Subdivision,
   type MetronomeTime,
 } from '@/shared/lib/schedule'
+import { everyFrame } from '@piano/ui/lib'
 import { useServices } from '@/shared/lib/services'
 import { steadyTicker } from '@/shared/lib/ticker'
 import { useTapTempo } from './use-tap-tempo'
@@ -150,20 +151,13 @@ export function useMetronome(): Metronome {
 
   useEffect(() => stop, [stop])
 
-  const everyFrame = useCallback(
-    (look: () => void) => {
-      if (!playing) return () => {}
-      let frame = requestAnimationFrame(function follow() {
-        look()
-        frame = requestAnimationFrame(follow)
-      })
-      return () => cancelAnimationFrame(frame)
-    },
+  const whilePlaying = useCallback(
+    (look: () => void) => (playing ? everyFrame(look) : () => {}),
     [playing],
   )
   const heard = () => (run.current ? beatHeard(run.current.planned, audio.now()) : undefined)
-  const beat = useSyncExternalStore(everyFrame, () => heard()?.beat ?? null)
-  const bar = useSyncExternalStore(everyFrame, () => heard()?.bar ?? null)
+  const beat = useSyncExternalStore(whilePlaying, () => heard()?.beat ?? null)
+  const bar = useSyncExternalStore(whilePlaying, () => heard()?.bar ?? null)
 
   const levels = beatLevels(meterOf(settings.meter), settings.levels)
   const save = useCallback(
@@ -178,7 +172,7 @@ export function useMetronome(): Metronome {
     const at = heard()
     return run.current && at ? tempoOf(timeOf(now, run.current.climbFrom), at.bar) : tempoSet(now)
   }
-  const tempoNow = useSyncExternalStore(everyFrame, readTempo)
+  const tempoNow = useSyncExternalStore(whilePlaying, readTempo)
   const setTempo = (bpm: number) => {
     const now = store.getState().metronome
     climbAgain()

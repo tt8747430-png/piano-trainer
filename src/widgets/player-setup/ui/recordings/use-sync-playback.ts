@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { recordingFile, waveformOf, type RecordingWaveform } from '@/shared/api/audio'
+import { everyFrame } from '@piano/ui/lib'
 
 type Loaded = RecordingWaveform | 'loading' | 'missing'
 
@@ -46,11 +47,7 @@ export function useSyncPlayback(src: string): SyncPlayback {
 
   useEffect(() => {
     if (!playing) return
-    let frame = requestAnimationFrame(function step() {
-      setTime(element.current?.currentTime ?? 0)
-      frame = requestAnimationFrame(step)
-    })
-    return () => cancelAnimationFrame(frame)
+    return everyFrame(() => setTime(element.current?.currentTime ?? 0))
   }, [playing])
 
   return {

@@ -3,7 +3,9 @@ import {
   CHORD_QUALITIES,
   INTERVAL_GROUPS,
   isSkillId,
+  keyParam,
   midi,
+  noteParam,
   parseKey,
   parseNoteName,
   SCALE_KINDS,
@@ -29,14 +31,9 @@ import { isText, isMidiValue, isCount } from '@/shared/lib'
 
 type Field = string | number | boolean | null | readonly Field[]
 
-const noteText = (spelled: SpelledNote): string =>
-  spelled.letter + (spelled.accidental < 0 ? 'b' : '#').repeat(Math.abs(spelled.accidental))
-
-const keyText = (key: Key): string => noteText(key.tonic) + (key.minor ? 'm' : '')
-
 const chordFields = (question: ChordQuestion): Field[] => [
   question.skill ?? null,
-  noteText(question.root),
+  noteParam(question.root),
   question.quality,
   question.inversion,
 ]
@@ -44,7 +41,7 @@ const chordFields = (question: ChordQuestion): Field[] => [
 const intervalFields = (question: IntervalQuestion): Field[] => [
   question.interval,
   question.low,
-  noteText(question.lowNote),
+  noteParam(question.lowNote),
   question.way,
 ]
 
@@ -58,7 +55,7 @@ function fieldsOf(question: Question): Field[] {
       return [
         question.mode,
         ...chordFields(question),
-        cadence ? [cadence.cadence, keyText(cadence.key), cadence.at] : null,
+        cadence ? [cadence.cadence, keyParam(cadence.key), cadence.at] : null,
       ]
     }
     case 'name-chord':
@@ -72,7 +69,7 @@ function fieldsOf(question: Question): Field[] {
     case 'chord-card':
       return [question.mode, ...chordFields(question), question.show]
     case 'build-scale':
-      return [question.mode, question.skill ?? null, noteText(question.root), question.kind]
+      return [question.mode, question.skill ?? null, noteParam(question.root), question.kind]
     case 'name-interval':
       return [question.mode, ...intervalFields(question), question.heard, question.options]
     case 'build-interval':
@@ -82,31 +79,31 @@ function fieldsOf(question: Question): Field[] {
     case 'name-scale':
       return [
         question.mode,
-        noteText(question.root),
+        noteParam(question.root),
         question.kind,
         descends(question.keys),
         question.options,
       ]
     case 'read-note':
-      return [question.mode, question.key, noteText(question.spelled), question.clef]
+      return [question.mode, question.key, noteParam(question.spelled), question.clef]
     case 'key-signature':
-      return [question.mode, keyText(question.key), question.ask, question.options]
+      return [question.mode, keyParam(question.key), question.ask, question.options]
     case 'key-degrees':
-      return [question.mode, keyText(question.key)]
+      return [question.mode, keyParam(question.key)]
     case 'name-progression':
-      return [question.mode, keyText(question.key), question.line, question.options]
+      return [question.mode, keyParam(question.key), question.line, question.options]
     case 'name-cadence':
       return [
         question.mode,
-        keyText(question.key),
+        keyParam(question.key),
         question.cadence,
         question.heard,
         question.options,
       ]
     case 'cadence-card':
-      return [question.mode, keyText(question.key), question.cadence, question.show]
+      return [question.mode, keyParam(question.key), question.cadence, question.show]
     case 'chord-role':
-      return [question.mode, keyText(question.key), question.numeral, question.options]
+      return [question.mode, keyParam(question.key), question.numeral, question.options]
     case 'name-term':
       return [question.mode, question.term, question.options]
   }

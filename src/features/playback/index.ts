@@ -27,6 +27,7 @@ export {
   readStaves,
   stavesParam,
   trackOf,
+  voiceTrack,
   withShown,
   withSolo,
   withTrack,
@@ -144,4 +145,3 @@ export { setLatency, setMidi } from './set-midi'
 export { patternSample, type PatternSample } from './model/pattern-sample'
 export { usePatternSample, useSampleNote, useUnkeptPatternSample } from './model/use-pattern-sample'
 export { useScoreTracks, voicesByStaff, type ScoreTrack } from './model/score-tracks'
-export { voiceTrack } from './staves'

@@ -6,7 +6,15 @@ import {
   type Performance,
   type PerformanceNote,
 } from '@piano/music/arrangement'
-import { keyboardRange, midi, type Hand, type KeyRange, type Midi, type Tick } from '@piano/music'
+import {
+  keyboardRange,
+  midi,
+  PIANO,
+  type Hand,
+  type KeyRange,
+  type Midi,
+  type Tick,
+} from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import { noteStaff } from '@/entities/piece'
 import { isAudible, pedalSpanAt, type Audible } from '@/shared/lib/schedule'
@@ -91,7 +99,7 @@ const playerRange = (performance: Performance): KeyRange =>
 const SPANS: Readonly<Record<Exclude<SongRange, 'song'>, KeyRange>> = {
   '61': { from: midi(36), to: midi(96) },
   '76': { from: midi(28), to: midi(103) },
-  '88': { from: midi(21), to: midi(108) },
+  '88': PIANO,
 }
 
 export const songRange = (performance: Performance, range: SongRange): KeyRange =>

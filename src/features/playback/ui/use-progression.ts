@@ -1,8 +1,9 @@
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { type ShownKeys } from '@piano/ui/music'
 import { bothHands, type HandKeys, voiceProgression, type RowPosition } from '@piano/music'
 import { chordSounds, walkSounds } from '@/shared/lib/schedule'
-import { usePlayback, usePlayhead } from '@/shared/lib/services'
+import { usePlayback, usePlayhead, useServices } from '@/shared/lib/services'
+import type { PlayHandle } from '@/shared/api/audio'
 import type { RowChord } from '../model/chord-row'
 import { ROW_TEMPO, rowOnsets } from '../model/example-sounds'
 import { voicedShown } from '../model/marks'
@@ -30,6 +31,7 @@ export function useProgression({
   onShow: (shown: ShownKeys) => void
   chooses?: boolean
 }): ProgressionPlayback {
+  const { audio } = useServices()
   const playback = usePlayback<'row' | number>()
   const inversion = position?.inversion
   const nearest = position?.nearest
@@ -45,16 +47,22 @@ export function useProgression({
   const walking = usePlayhead(playback.playing === 'row' ? playback.handle : null, onsets)
   const [looping, setLooping] = useState(false)
   const [chosen, setChosen] = useState(0)
-  const ended = useRef({ row: false, stopped: false })
-  const rowSounds = () => walkSounds(voiced.map(bothHands), { arpeggio: false, tempo: ROW_TEMPO })
-  const { playing, start } = playback
+  const rowSounds = useCallback(
+    () => walkSounds(voiced.map(bothHands), { arpeggio: false, tempo: ROW_TEMPO }),
+    [voiced],
+  )
+  const { playing, start, handle } = playback
+  const row = useRef<PlayHandle | null>(null)
   useEffect(() => {
-    const was = ended.current
-    if (playing === 'row') was.row = true
-    else if (playing === null && was.row && looping && !was.stopped)
-      start('row', walkSounds(voiced.map(bothHands), { arpeggio: false, tempo: ROW_TEMPO }))
-    else was.row = false
-  }, [playing, looping, start, voiced])
+    if (playing === 'row') {
+      row.current = handle
+      return
+    }
+    const last = row.current
+    row.current = null
+    const playedOut = last !== null && audio.now() >= last.until
+    if (looping && playing === null && playedOut) start('row', rowSounds())
+  }, [audio, playing, handle, looping, start, rowSounds])
   const showChord = useEffectEvent((place: number) => {
     const chord = chords[place]?.chord
     const hands = voiced[place]
@@ -77,10 +85,7 @@ export function useProgression({
         : (walking ?? (chooses && playback.playing === null ? chosen : null)),
     looping,
     onLoop: () => setLooping((was) => !was),
-    onPlay: () => {
-      ended.current.stopped = playback.playing === 'row'
-      playback.toggle('row', rowSounds)
-    },
+    onPlay: () => playback.toggle('row', rowSounds),
     onPlayChord: (place) => {
       setChosen(place)
       const chord = chords[place]?.chord

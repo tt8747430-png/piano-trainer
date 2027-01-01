@@ -138,7 +138,6 @@ export function whyAnswer(
     case 'interval-card':
       return intervalWhy(question)
     case 'build-scale':
-      return scaleWhy(question.root, question.kind, spell)
     case 'name-scale':
       return scaleWhy(question.root, question.kind, spell)
     case 'read-note':

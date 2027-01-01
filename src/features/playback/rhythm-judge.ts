@@ -1,3 +1,5 @@
+import { partitionPoint } from '@piano/music'
+
 export const TAP_ON_TIME = 0.04
 export const TAP_CLOSE = 0.1
 export const TAP_REACH = 0.25
@@ -42,8 +44,11 @@ export function judgeTaps(onsets: readonly number[], taps: readonly number[]): R
   const judged = onsets.map((at, index): JudgedOnset => {
     const reach = reachOf(onsets, index)
     let best: number | null = null
-    for (const [t, tap] of sorted.entries()) {
-      if (used.has(t) || Math.abs(tap - at) > reach) continue
+    const first = partitionPoint(sorted, (tap) => tap < at - reach)
+    for (let t = first; t < sorted.length; t++) {
+      const tap = sorted[t]
+      if (tap === undefined || tap > at + reach) break
+      if (used.has(t)) continue
       if (best === null || Math.abs(tap - at) < Math.abs((sorted[best] ?? 0) - at)) best = t
     }
     if (best === null) return { at, verdict: 'missed', offset: null }

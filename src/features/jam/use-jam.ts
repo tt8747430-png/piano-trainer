@@ -3,6 +3,7 @@ import { selectMetronome, selectMidi, useSettingsStoreApi } from '@/entities/set
 import { onBeatMs } from '@/entities/take'
 import { PLAY_DELAY } from '@/shared/api/audio'
 import { lessLatency, useWakeLock } from '@/shared/lib'
+import { everyFrame } from '@piano/ui/lib'
 import type { Key, Midi } from '@piano/music'
 import { beatSounds, clicksAtVolume } from '@/shared/lib/schedule'
 import { useServices } from '@/shared/lib/services'
@@ -120,7 +121,7 @@ export function useJam(
 
   useEffect(() => {
     if (phase !== 'playing') return
-    let frame = requestAnimationFrame(function follow() {
+    return everyFrame(() => {
       const current = session.current
       if (!current) return
       const now = audio.now()
@@ -147,9 +148,7 @@ export function useJam(
       }
       const at = jamPlace(now, current.start, tempo)
       setPlace((shown) => (shown.chord === at.chord && shown.beat === at.beat ? shown : at))
-      frame = requestAnimationFrame(follow)
     })
-    return () => cancelAnimationFrame(frame)
   }, [phase, audio])
 
   useEffect(() => () => audio.stop(), [audio])
