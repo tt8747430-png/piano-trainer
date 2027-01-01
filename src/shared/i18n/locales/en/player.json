@@ -666,6 +666,10 @@
     }
   },
   "tempoInfo": "In Wait mode the tempo goes up a step after four clean passes in a row, and down a step after a slip. The exercise opens at the tempo you last played it at.",
+  "exerciseTempo": {
+    "raised": "Four clean runs in a row. Now {{tempo}} BPM.",
+    "lowered": "There were wrong notes. Now {{tempo}} BPM."
+  },
   "exercise": {
     "title": "{{name}}: {{of}}",
     "rhythm": {

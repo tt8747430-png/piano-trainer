@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
+import { say } from '@piano/ui'
 import {
   CLEAN_TO_CLIMB,
   exerciseChoice,
@@ -9,7 +11,7 @@ import {
   type Exercise,
 } from '@/entities/exercise'
 import { selectTempo, useProgress, useProgressStoreApi } from '@/entities/progress'
-import { keepTempo, arrangeExercise } from '@/features/playback'
+import { keepTempo, arrangeExercise, isCleanPass } from '@/features/playback'
 import { useShallowStable } from '@/shared/lib'
 import { usePracticePlayer, type PracticeView } from '@/widgets/player'
 import {
@@ -47,23 +49,23 @@ export function useExercisePlayer(
     ownTempo,
   )
   const { passes, lastPassSlips } = player.practice.state
-  const lastPassClean =
-    lastPassSlips === null ? null : Object.values(lastPassSlips).every((count) => !count)
-  const cleanRun = useRef(0)
-  const counted = useRef(passes)
+  const { t } = useTranslation('player')
+  const cleanInARow = useRef(0)
+  const step = (tempo: number, way: 'raised' | 'lowered') => {
+    cleanInARow.current = 0
+    if (tempo === player.tempo) return
+    player.setTempo(tempo)
+    say(t(`exerciseTempo.${way}`, { tempo }))
+  }
+  const countPass = useEffectEvent(() => {
+    if (lastPassSlips === null) return
+    if (!isCleanPass(lastPassSlips)) return step(rungBelow(player.tempo), 'lowered')
+    cleanInARow.current += 1
+    if (cleanInARow.current >= CLEAN_TO_CLIMB) step(rungAbove(player.tempo), 'raised')
+  })
   useEffect(() => {
-    if (passes === counted.current) return
-    counted.current = passes
-    if (lastPassClean === false) {
-      cleanRun.current = 0
-      player.setTempo(rungBelow(player.tempo))
-      return
-    }
-    cleanRun.current += 1
-    if (cleanRun.current < CLEAN_TO_CLIMB) return
-    cleanRun.current = 0
-    player.setTempo(rungAbove(player.tempo))
-  }, [passes, lastPassClean, player])
+    if (passes > 0) countPass()
+  }, [passes])
   return {
     choice,
     performance,
