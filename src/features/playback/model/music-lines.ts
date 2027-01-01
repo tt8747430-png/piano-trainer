@@ -1,6 +1,7 @@
 import { HOME_CLEF, LETTERS, topLineStep, type TimeSignature } from '@piano/music'
 import { SPACE_PX, TOP_LINE } from '@piano/ui/score'
 import {
+  systemScore,
   breakSystems,
   measureWidths,
   systemLead,
@@ -64,7 +65,7 @@ export function musicLines(
         to === score.measures.length && natural * scale <= width * LAST_LINE_STRETCH
           ? natural * scale
           : width,
-      score: { ...score, measures: score.measures.slice(from, to) },
+      score: systemScore(score, from, to),
       timeBefore: score.measures[from - 1]?.time,
       next: score.measures[to],
     })),

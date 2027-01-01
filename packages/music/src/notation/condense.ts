@@ -34,25 +34,20 @@ const lyricsKey = (n: TimedNote): string =>
 
 const withoutLyrics = ({ lyrics: _gone, ...rest }: TimedNote): TimedNote => rest
 
-function sungBelow(
+const wordsPlace = (n: TimedNote): string => `${n.staff} ${n.startTick} ${lyricsKey(n)}`
+
+function lowestVoicesSinging(
   notes: readonly TimedNote[],
-  n: TimedNote,
-  at: number,
   into: ReadonlyMap<number, Into>,
-): boolean {
-  const first = n.hand === 'staff' ? n.staff : undefined
-  if (first === undefined || !into.has(first)) return false
-  const voice = n.voice ?? 1
-  const words = lyricsKey(n)
-  return notes.some(
-    (other, place) =>
-      place !== at &&
-      other.hand === 'staff' &&
-      other.staff === first &&
-      other.startTick === n.startTick &&
-      (other.voice ?? 1) > voice &&
-      lyricsKey(other) === words,
-  )
+): ReadonlyMap<string, NoteVoice> {
+  const lowest = new Map<string, NoteVoice>()
+  for (const n of notes) {
+    if (n.hand !== 'staff' || n.staff === undefined || !into.has(n.staff)) continue
+    const place = wordsPlace(n)
+    const voice = n.voice ?? 1
+    if (voice > (lowest.get(place) ?? 0)) lowest.set(place, voice)
+  }
+  return lowest
 }
 
 function stavesRepeatingWords(notes: readonly TimedNote[], groups: Condensed): ReadonlySet<number> {
@@ -110,9 +105,11 @@ export function condensedMusic(
     return { ...rest, staff: to.first, ...(to.voice === 1 ? {} : { voice: to.voice }) }
   })
   const repeated = stavesRepeatingWords(moved, used)
-  const notes = moved.map((n, at) =>
+  const lowest = lowestVoicesSinging(moved, into)
+  const notes = moved.map((n) =>
     n.lyrics &&
-    ((n.hand === 'staff' && repeated.has(n.staff ?? 0)) || sungBelow(moved, n, at, into))
+    n.hand === 'staff' &&
+    (repeated.has(n.staff ?? 0) || (lowest.get(wordsPlace(n)) ?? 0) > (n.voice ?? 1))
       ? withoutLyrics(n)
       : n,
   )

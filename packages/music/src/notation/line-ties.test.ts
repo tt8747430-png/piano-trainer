@@ -36,6 +36,16 @@ it('ties a note to the next line, out of the last bar and into the first', () =>
   expect(ties(1, 3)).toEqual([`<tie tstamp="0" endid="#${end}"/>`])
 })
 
+it('ties each of two voices that hold one note over the barline', () => {
+  const [first] = held
+  const both = first ? [first, { ...first, voice: 2 as const }] : []
+  const ends = ties(0, 3, written(both)).map((tie) => tie.match(/\d+-\d(?=-0")/g))
+  expect(ends).toEqual([
+    [`${BAR - TICKS_PER_BEAT}-1`, `${BAR}-1`],
+    [`${BAR - TICKS_PER_BEAT}-2`, `${BAR}-2`],
+  ])
+})
+
 it('gives both halves of a tie over a line end one name, so they are chosen together', () => {
   const nameOf = (from: number, to: number) =>
     /<tie xml:id="([^"]*)"/.exec(

@@ -45,3 +45,11 @@ it.each([
   )
   expect(found).toEqual([[voice, mark.at]])
 })
+
+it('writes its words after the ones already there', () => {
+  const text = (value: string) => ({ at: 0, staff: 'treble', kind: 'text', value }) as const
+  const marked = annotate(TWO_VOICES, [text('dolce'), text('slower')])
+  expect(marked.measures[0]?.staves.treble?.[0]?.events[0]).toMatchObject({
+    marks: { text: 'dolce, slower' },
+  })
+})

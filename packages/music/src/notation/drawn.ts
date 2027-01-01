@@ -27,8 +27,12 @@ const same = (a: Measure | undefined, b: Measure | undefined) =>
 
 const isEmpty = (measure: Measure) =>
   measure.ossia === undefined &&
+  measure.midBarlines === undefined &&
+  measure.tempoChanges === undefined &&
   Object.values(measure.staves).every((voices) =>
-    (voices ?? []).every((voice) => voice.events.every((event) => event.kind === 'rest')),
+    (voices ?? []).every((voice) =>
+      voice.events.every((event) => event.kind === 'rest' && event.marks === undefined),
+    ),
   )
 
 const inOneKey = (a: Key | undefined, b: Key | undefined) =>
@@ -46,6 +50,7 @@ const startsAnew = (measure: Measure, before: Measure) =>
   measure.barRepeat !== undefined ||
   measure.multiRest !== undefined ||
   measure.counted !== undefined ||
+  measure.numberFrom !== undefined ||
   !inOneKey(measure.key, before.key) ||
   JSON.stringify(measure.clefs) !== JSON.stringify(before.clefs) ||
   JSON.stringify(measure.transpositions) !== JSON.stringify(before.transpositions) ||

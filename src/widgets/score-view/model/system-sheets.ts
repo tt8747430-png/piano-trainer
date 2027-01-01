@@ -1,6 +1,7 @@
 import { bracketsOf, type Draft, type LayoutFormat } from '@/entities/piece'
 import type { TimeSignature } from '@piano/music'
 import {
+  alteredBefore,
   drawnAs,
   type Measure,
   notate,
@@ -92,6 +93,8 @@ export function createSystemSheets(): (
     return written.map(({ system, music, text, score }, index) => {
       const timeBefore = timeBeforeSystem(draft, system)
       const start = written[index + 1]?.score.measures[0]
+      const before = written[index - 1]?.score
+      const altered = before && alteredBefore(before, before.measures.length)
       const next: NextSystem | undefined = start
         ? {
             key: start.key,
@@ -102,8 +105,14 @@ export function createSystemSheets(): (
             ...(opensInLine(start) ? { staves: start.staves } : {}),
           }
         : undefined
-      const key = `${JSON.stringify(system)} ${text} ${JSON.stringify(timeBefore)} ${JSON.stringify(next)}`
-      return sheets(key, () => ({ system: system, music, score, timeBefore, next }))
+      const key = `${JSON.stringify(system)} ${text} ${JSON.stringify(timeBefore)} ${JSON.stringify(next)} ${JSON.stringify(altered)}`
+      return sheets(key, () => ({
+        system,
+        music,
+        score: altered ? { ...score, altered } : score,
+        timeBefore,
+        next,
+      }))
     })
   }
 }

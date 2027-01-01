@@ -36,11 +36,9 @@ export function breakSystems(
   const set = setSystems(n, perSystem, run)
   if (set) return set
   if (!Number.isFinite(room) && n <= most) return [n]
-  const sum = (from: number, to: number) => {
-    let total = 0
-    for (let i = from; i < to; i++) total += widths[i] ?? 0
-    return total
-  }
+  const before = [0]
+  for (const width of widths) before.push((before.at(-1) ?? 0) + width)
+  const sum = (from: number, to: number) => (before[to] ?? 0) - (before[from] ?? 0)
   const fits = (from: number, to: number) =>
     to - from === 1 || (to - from <= most && sum(from, to) <= room)
   let count = 0
@@ -56,13 +54,13 @@ export function breakSystems(
   const cut = Array.from({ length: count + 1 }, () => new Array<number>(n + 1).fill(0))
   for (let j = 1; j <= count; j++) {
     const row = best[j]
-    const before = best[j - 1]
+    const last = best[j - 1]
     const cuts = cut[j]
-    if (!row || !before || !cuts) continue
+    if (!row || !last || !cuts) continue
     for (let i = 1; i <= n; i++) {
       for (let from = i - 1; from >= j - 1; from--) {
-        if (!fits(from, i)) continue
-        const uneven = (before[from] ?? Infinity) + sum(from, i) ** 2 + (i - from === 1 ? alone : 0)
+        if (!fits(from, i)) break
+        const uneven = (last[from] ?? Infinity) + sum(from, i) ** 2 + (i - from === 1 ? alone : 0)
         if (uneven < (row[i] ?? Infinity)) {
           row[i] = uneven
           cuts[i] = from

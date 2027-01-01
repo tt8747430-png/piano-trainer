@@ -22,7 +22,10 @@ function marked(event: NotesEvent, mark: ScoreAnnotation): NotesEvent {
   const marks: NoteMarks = event.marks ?? {}
   switch (mark.kind) {
     case 'text':
-      return { ...event, marks: { ...marks, text: mark.value } }
+      return {
+        ...event,
+        marks: { ...marks, text: marks.text ? `${marks.text}, ${mark.value}` : mark.value },
+      }
     case 'dynamic':
       return { ...event, marks: { ...marks, dynamic: mark.value } }
     case 'breath':

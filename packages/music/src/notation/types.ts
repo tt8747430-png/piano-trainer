@@ -13,6 +13,7 @@ import {
   type Hand,
   type BarClefs,
   type Key,
+  type Letter,
   type Meter,
   type Midi,
   type NoteLyrics,
@@ -334,6 +335,19 @@ export type VoiceStems = Readonly<Partial<Record<NoteVoice, 'up' | 'down'>>>
 
 export const WHOLE_SCORE: NotationLayout = {}
 
+export interface AlteredNote {
+  readonly letter: Letter
+  readonly octave: number
+  readonly alteration: number
+}
+
+export interface AlteredBar {
+  readonly signature: number
+  readonly notes: readonly AlteredNote[]
+}
+
+export type AlteredStaves = Readonly<Partial<Record<StaffId, AlteredBar>>>
+
 export interface Score extends MusicOpening {
   readonly plain?: true
   readonly staves: readonly StaffId[]
@@ -350,4 +364,5 @@ export interface Score extends MusicOpening {
   readonly suspensions?: readonly ScoreSuspension[]
   readonly answersHidden?: true
   readonly sungLines?: StaffSungLines
+  readonly altered?: AlteredStaves
 }

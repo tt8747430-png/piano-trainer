@@ -1,4 +1,5 @@
 import {
+  MICROTONE_CENTS,
   keyScale,
   keySignature,
   spellScale,
@@ -7,9 +8,19 @@ import {
   type Courtesy,
   type Key,
   type Letter,
+  type NoteMarks,
   type SpelledNote,
 } from '@piano/music'
-import { type Score, type ScoreVoice, type StaffId, type WrittenNote } from './types'
+import type {
+  AlteredBar,
+  AlteredNote,
+  AlteredStaves,
+  Measure,
+  Score,
+  ScoreVoice,
+  StaffId,
+  WrittenNote,
+} from './types'
 import { writtenTransposition } from './written-pitch'
 
 function keyAccidentals(key: Key): ReadonlyMap<Letter, Accidental> {
@@ -18,23 +29,35 @@ function keyAccidentals(key: Key): ReadonlyMap<Letter, Accidental> {
   )
 }
 
+export const isMicrotonal = (marks: NoteMarks | undefined): boolean =>
+  marks?.quarter !== undefined || marks?.microtone !== undefined
+
+const SEMITONE_CENTS = 100
+
+const alterationOf = (accidental: Accidental, marks: NoteMarks | undefined): number =>
+  accidental +
+  (marks?.quarter ?? 0) / 2 +
+  (marks?.microtone ? MICROTONE_CENTS[marks.microtone] / SEMITONE_CENTS : 0)
+
 export function printedAccidentals(
   notes: readonly {
     spelled: SpelledNote
     octave: number
     continued: boolean
     courtesy?: Courtesy
+    marks?: NoteMarks | undefined
   }[],
   key: Key,
 ): (Accidental | null)[] {
   const signature = keyAccidentals(key)
-  const inBar = new Map<string, Accidental>()
-  return notes.map(({ spelled, octave, continued, courtesy }) => {
+  const inBar = new Map<string, number>()
+  return notes.map(({ spelled, octave, continued, courtesy, marks }) => {
     if (continued) return null
     const place = `${spelled.letter}${octave}`
     const current = inBar.get(place) ?? signature.get(spelled.letter) ?? 0
-    if (spelled.accidental === current && !courtesy) return null
-    inBar.set(place, spelled.accidental)
+    const alteration = alterationOf(spelled.accidental, marks)
+    if (alteration === current && !courtesy) return null
+    inBar.set(place, alteration)
     return spelled.accidental
   })
 }
@@ -57,118 +80,115 @@ interface Placed {
   i: number
   tick: number
   note: WrittenNote
+  marks: NoteMarks | undefined
 }
 
-function respelledBar(
-  voices: readonly ScoreVoice[],
-  key: Key,
-  before: ReadonlyMap<Letter, ReadonlyMap<number, Accidental>>,
-  tiedInto: Map<number, Set<number>>,
-  spelling: Spelling,
-): { voices: ScoreVoice[]; altered: Map<Letter, Map<number, Accidental>> } {
-  const signature = keyAccidentals(key)
-  const continued = new Set<string>()
-  voices.forEach((voice, v) => {
-    let held = tiedInto.get(v) ?? new Set<number>()
-    voice.events.forEach((event, e) => {
-      if (event.kind !== 'notes') {
-        held = new Set()
-        return
-      }
-      event.notes.forEach((note, i) => {
-        if (held.has(note.midi)) continued.add(`${v} ${e} ${i}`)
-      })
-      held = new Set(event.notes.filter((note) => note.tie).map((note) => note.midi))
-    })
-    tiedInto.set(v, held)
-  })
-  const placed: Placed[] = voices
+const placedNotes = (voices: readonly ScoreVoice[]): Placed[] =>
+  voices
     .flatMap((voice, v) =>
       voice.events.flatMap((event, e) =>
         event.kind === 'notes'
-          ? event.notes.map((note, i) => ({ v, e, i, tick: event.tick, note }))
+          ? event.notes.map((note, i) => ({ v, e, i, tick: event.tick, note, marks: event.marks }))
           : [],
       ),
     )
     .sort((a, b) => a.tick - b.tick)
-  const stated = new Map<Letter, Map<number, Accidental>>()
-  const changed = new Map<string, WrittenNote>()
-  for (const { v, e, i, note } of placed) {
+
+function alteredIn(voices: readonly ScoreVoice[], key: Key): AlteredBar {
+  const signature = keyAccidentals(key)
+  const last = new Map<string, AlteredNote>()
+  for (const { note, marks } of placedNotes(voices)) {
     const { letter, accidental } = note.spelled
-    const octaves = stated.get(letter) ?? new Map<number, Accidental>()
+    if (!note.continues)
+      last.set(`${letter}${note.octave}`, {
+        letter,
+        octave: note.octave,
+        alteration: alterationOf(accidental, marks),
+      })
+  }
+  return {
+    signature: keySignature(key),
+    notes: [...last.values()].filter(
+      ({ letter, alteration }) => alteration !== (signature.get(letter) ?? 0),
+    ),
+  }
+}
+
+const writtenKey = (score: Score, measure: Measure, staff: StaffId): Key =>
+  transposedKey(measure.key ?? score.key, writtenTransposition(score, measure, staff))
+
+export function alteredBefore(score: Score, bar: number): AlteredStaves | undefined {
+  const before = score.measures[bar - 1]
+  if (!before) return score.altered
+  const staves = score.staves.flatMap((staff) => {
+    const altered = alteredIn(before.staves[staff] ?? [], writtenKey(score, before, staff))
+    return altered.notes.length > 0 ? [[staff, altered] as const] : []
+  })
+  return staves.length > 0 ? Object.fromEntries(staves) : undefined
+}
+
+function respelledBar(
+  voices: readonly ScoreVoice[],
+  before: readonly AlteredNote[],
+  spelling: Spelling,
+): ScoreVoice[] {
+  const stated = new Map<Letter, Map<number, number>>()
+  const changed = new Map<string, WrittenNote>()
+  for (const { v, e, i, note, marks } of placedNotes(voices)) {
+    const { letter, accidental } = note.spelled
+    const octaves = stated.get(letter) ?? new Map<number, number>()
     stated.set(letter, octaves)
-    if (continued.has(`${v} ${e} ${i}`)) {
+    if (note.continues) {
       if (note.accidental !== null) changed.set(`${v} ${e} ${i}`, { ...note, accidental: null })
       continue
     }
+    const alteration = alterationOf(accidental, marks)
     if (spelling.accidentals === 'every') {
       if (note.accidental !== accidental || note.courtesy) {
         const { courtesy: _was, reminder: _reminded, ...plain } = note
         changed.set(`${v} ${e} ${i}`, { ...plain, accidental })
       }
-      octaves.set(note.octave, accidental)
       continue
     }
     if (note.accidental !== null) {
-      octaves.set(note.octave, note.accidental)
+      octaves.set(note.octave, alteration)
       continue
     }
     if (octaves.has(note.octave)) continue
-    const otherOctave = [...octaves].some(([, was]) => was !== accidental)
-    const lastBar = [...(before.get(letter) ?? new Map<number, Accidental>())].some(
-      ([, was]) => was !== accidental,
-    )
+    const otherOctave = [...octaves.values()].some((was) => was !== alteration)
+    const lastBar = before.some((was) => was.letter === letter && was.alteration !== alteration)
     if (spelling.courtesy === 'show' && (otherOctave || lastBar)) {
       if (!note.uncautioned)
         changed.set(`${v} ${e} ${i}`, { ...note, accidental, courtesy: true, reminder: true })
-      octaves.set(note.octave, accidental)
+      octaves.set(note.octave, alteration)
     }
   }
-  const altered = new Map<Letter, Map<number, Accidental>>()
-  for (const [letter, octaves] of stated) {
-    const home = signature.get(letter) ?? 0
-    const off = new Map([...octaves].filter(([, accidental]) => accidental !== home))
-    if (off.size > 0) altered.set(letter, off)
-  }
-  return {
-    voices: voices.map((voice, v) => ({
-      ...voice,
-      events: voice.events.map((event, e) =>
-        event.kind === 'notes'
-          ? {
-              ...event,
-              notes: event.notes.map((note, i) => changed.get(`${v} ${e} ${i}`) ?? note),
-            }
-          : event,
-      ),
-    })),
-    altered,
-  }
+  return voices.map((voice, v) => ({
+    ...voice,
+    events: voice.events.map((event, e) =>
+      event.kind === 'notes'
+        ? {
+            ...event,
+            notes: event.notes.map((note, i) => changed.get(`${v} ${e} ${i}`) ?? note),
+          }
+        : event,
+    ),
+  }))
 }
 
 export function respelledAccidentals(score: Score, spelling: Spelling): Score {
   if (spelling.accidentals === 'common' && spelling.courtesy === 'hide') return score
   const staves = new Map<StaffId, readonly ScoreVoice[][]>()
   for (const staff of score.staves) {
-    let signature: number | undefined
-    let before = new Map<Letter, Map<number, Accidental>>()
-    const tiedInto = new Map<number, Set<number>>()
+    let before = score.altered?.[staff]
     staves.set(
       staff,
       score.measures.map((measure) => {
-        const shift = writtenTransposition(score, measure, staff)
-        const key = transposedKey(measure.key ?? score.key, shift)
-        const changed = keySignature(key) !== signature
-        signature = keySignature(key)
-        const { voices, altered } = respelledBar(
-          measure.staves[staff] ?? [],
-          key,
-          changed ? new Map() : before,
-          tiedInto,
-          spelling,
-        )
-        before = altered
-        return voices
+        const voices = measure.staves[staff] ?? []
+        const here = alteredIn(voices, writtenKey(score, measure, staff))
+        const reminding = before?.signature === here.signature ? before.notes : []
+        before = here
+        return respelledBar(voices, reminding, spelling)
       }),
     )
   }

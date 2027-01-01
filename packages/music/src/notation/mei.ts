@@ -99,7 +99,7 @@ import {
   type NotesEvent,
   type WrittenNote,
 } from './types'
-import { respelledAccidentals, type QuarterToneSigns } from './accidentals'
+import { isMicrotonal, respelledAccidentals, type QuarterToneSigns } from './accidentals'
 import { meterOfTime } from './beats'
 import {
   beamedStems,
@@ -925,9 +925,15 @@ function liftOf(marks: NoteMarks | undefined, midi: number, into: number): TieLo
   return { head: raised('h'), tail: raised('t') }
 }
 
+interface CarriedTie {
+  readonly layer: string
+  readonly midi: number
+  readonly id: string
+}
+
 class Writer {
   private readonly tied = new Map<string, Map<number, string>>()
-  private readonly carried = new Map<StaffId, Map<number, string>>()
+  private readonly carried = new Map<StaffId, CarriedTie[]>()
   private readonly open = new Map<string, Open>()
   private readonly words = new Map<string, boolean>()
   private readonly numbered = new Set<string>()
@@ -1349,14 +1355,21 @@ class Writer {
 
   private carryTies() {
     for (const staff of this.staves) {
-      const open = new Map<number, string>()
+      const open: CarriedTie[] = []
       for (const [layer, tied] of this.tied) {
         if (!layer.startsWith(`${staff} `)) continue
-        for (const [midi, id] of tied) open.set(midi, id)
+        for (const [midi, id] of tied) open.push({ layer, midi, id })
         tied.clear()
       }
       this.carried.set(staff, open)
     }
+  }
+
+  private carriedInto({ staff, key }: Layer, { midi, continues }: WrittenNote): string | undefined {
+    const open = this.carried.get(staff) ?? []
+    const own = open.findIndex((tie) => tie.midi === midi && tie.layer === key)
+    const at = own < 0 && continues ? open.findIndex((tie) => tie.midi === midi) : own
+    return at < 0 ? undefined : open.splice(at, 1)[0]?.id
   }
 
   private get firstBar() {
@@ -1376,7 +1389,7 @@ class Writer {
     const arrives = measure.startTick + measure.ticks
     const end = this.stamp(arrives)
     for (const [staff, open] of this.carried)
-      for (const [midi, from] of open) {
+      for (const { midi, id: from } of open) {
         const start = this.tieStarts.get(from)
         if (!start) continue
         const { head, tail } = liftOf(start.marks, midi, arrives - start.tick)
@@ -1440,7 +1453,6 @@ class Writer {
     const { staff, n: inLayer } = layer
     const tied = this.tied.get(layer.key) ?? new Map<number, string>()
     this.tied.set(layer.key, tied)
-    const carried = this.carried.get(staff) ?? new Map<number, string>()
     const marks = event.marks
     const stemmed = `${marks?.stem ? ` stem.dir="${marks.stem}"` : stem}${marks?.offset?.stem?.y ? ` stem.len="${STEM_LENGTH + marks.offset.stem.y}"` : ''}${marks?.noStem && marks.slash !== 'beat' ? ' stem.visible="false"' : ''}`
     const sounded = `${durationAttrs(event.duration)}${stemmed}${tremolo(marks?.ornament)}${splitsBeam ? ' breaksec="1"' : ''}`
@@ -1465,9 +1477,8 @@ class Writer {
     )
     const notes = event.notes.map((written, i) => {
       const headId = noteId(staff, event.tick, inLayer, i)
-      const from = tied.get(written.midi) ?? carried.get(written.midi)
+      const from = tied.get(written.midi) ?? this.carriedInto(layer, written)
       tied.delete(written.midi)
-      carried.delete(written.midi)
       const into = written.into ?? 0
       const start = from === undefined ? undefined : this.tieStarts.get(from)
       const side = marks?.tieSide ?? start?.side
@@ -1497,7 +1508,8 @@ class Writer {
           dashed,
         })
       }
-      const bracketedAccid = written.courtesy && written.accidental !== null && !marks?.noAccid
+      const bracketedAccid =
+        written.courtesy && written.accidental !== null && !marks?.noAccid && !isMicrotonal(marks)
       const types = [
         written.role && `role-${written.role}`,
         marks?.ink && `ink-${marks.ink}`,

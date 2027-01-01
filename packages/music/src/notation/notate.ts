@@ -375,6 +375,7 @@ function crossedAccidentals(staves: StaffVoices, keyOf: (staff: StaffId) => Key)
               drawnOn: note.cross ? crossedStaff(id, note.cross) : id,
               tick: event.tick,
               note,
+              marks: event.marks,
             }))
           : [],
       ),
@@ -384,7 +385,8 @@ function crossedAccidentals(staves: StaffVoices, keyOf: (staff: StaffId) => Key)
   for (const target of ids) {
     const drawn = placed.filter((each) => each.drawnOn === target).sort((a, b) => a.tick - b.tick)
     const printed = printedAccidentals(
-      drawn.map(({ note }) => ({
+      drawn.map(({ note, marks }) => ({
+        marks,
         spelled: note.spelled,
         octave: note.octave,
         continued: note.continues === true,
@@ -421,7 +423,13 @@ function withAccidentals(voices: readonly DraftVoice[], key: Key): ScoreVoice[] 
     .flatMap((voice, v) =>
       voice.events.flatMap((event, e) =>
         event.kind === 'notes'
-          ? event.notes.map((draft, i) => ({ v, e, i, tick: event.tick, draft }))
+          ? event.notes.map((draft, i) => ({
+              v,
+              e,
+              i,
+              tick: event.tick,
+              draft: { ...draft, marks: event.marks },
+            }))
           : [],
       ),
     )

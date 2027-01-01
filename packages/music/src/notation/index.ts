@@ -5,9 +5,11 @@ export {
   type AccidentalRule,
   type CourtesyRule,
   type QuarterToneSigns,
+  alteredBefore,
   respelledAccidentals,
 } from './accidentals'
 export { withClef } from './clef'
+export { oneOf } from './saved'
 export { drawnAs } from './drawn'
 export { extraShownIn, namedStaves } from './extra-staves'
 export { systemScore } from './system-score'

@@ -1,3 +1,4 @@
+import { alteredBefore } from './accidentals'
 import { presentStaves } from './extra-staves'
 import { brokenSlursOneSided, endOf, startOf } from './span-plan'
 import type { Score } from './types'
@@ -7,8 +8,10 @@ export function systemScore(score: Score, from: number, to: number): Score {
   const system = { ...score, measures, staves: presentStaves(score.staves, measures) }
   const line = { from: startOf(system), to: endOf(system) }
   const { spans, ossiaSpans } = score
+  const altered = alteredBefore(score, from)
   return {
     ...system,
+    ...(altered && { altered }),
     ...(spans && {
       spans: brokenSlursOneSided(score, spans, line, (measure, staff) => measure.staves[staff]),
     }),
