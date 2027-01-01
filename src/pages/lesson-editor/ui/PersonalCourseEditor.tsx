@@ -175,6 +175,9 @@ export function PersonalCourseEditor({
         ]
       : []
   })
+  const seen = new Set(rows.map((row) => row.key))
+  const withUnseen = (order: readonly string[]) =>
+    value.lessons.reduce((ids, id, at) => (seen.has(id) ? ids : ids.toSpliced(at, 0, id)), order)
   const groups: AddGroup[] = [
     {
       title: t('personal.lessons'),
@@ -225,7 +228,7 @@ export function PersonalCourseEditor({
             onPick: (id) => change({ ...value, lessons: [...value.lessons, id] }),
           }}
           onAddLesson={create}
-          onOrder={(order) => change({ ...value, lessons: order })}
+          onOrder={(order) => change({ ...value, lessons: withUnseen(order) })}
         >
           <Group label={t('edit.doc.properties')}>
             <Row

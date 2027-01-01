@@ -23,6 +23,17 @@ import {
 } from './ids'
 import type { PersonalState, PersonalStore } from './store'
 
+const lessonsHeld = ({ lessons, unread }: PersonalState): readonly string[] =>
+  [...lessons, ...unread].map(({ id }) => id)
+
+function withLessonsHeld(course: PersonalCourse, state: PersonalState): PersonalCourse {
+  const held = new Set(lessonsHeld(state))
+  return {
+    ...course,
+    lessons: [...new Set(course.lessons)].filter((id) => !isPersonalLessonId(id) || held.has(id)),
+  }
+}
+
 export function personalLessonSource(store: PersonalStore): LessonSource {
   const lessonAt = (id: string) => store.getState().lessons.find((each) => each.id === id)
   const save = (lesson: Lesson): boolean => {
@@ -34,7 +45,7 @@ export function personalLessonSource(store: PersonalStore): LessonSource {
   const putAfter = (id: string, lesson: Lesson): boolean => {
     const { lessons } = store.getState()
     const at = lessons.findIndex((each) => each.id === id)
-    if (at < 0 || lessons.length >= MOST_PERSONAL_ITEMS) return false
+    if (at < 0 || lessonsHeld(store.getState()).length >= MOST_PERSONAL_ITEMS) return false
     store.setState({ lessons: lessons.toSpliced(at + 1, 0, lesson) })
     return true
   }
@@ -91,7 +102,7 @@ export function personalLessonSource(store: PersonalStore): LessonSource {
       create: (name) => {
         const kept = keptName(name)
         const { lessons } = store.getState()
-        if (!kept || lessons.length >= MOST_PERSONAL_ITEMS) return null
+        if (!kept || lessonsHeld(store.getState()).length >= MOST_PERSONAL_ITEMS) return null
         const id = personalLessonId(freshNumber())
         const lesson: Lesson = { ...blankLesson(id), title: bothLanguages(kept) }
         store.setState({ lessons: [...lessons, lesson] })
@@ -106,7 +117,7 @@ function putLessonBack(store: PersonalStore, before: PersonalState, lesson: Less
   if (lessons.some((each) => each.id === lesson.id)) return
   const at = before.lessons.findIndex((each) => each.id === lesson.id)
   store.setState({
-    lessons: lessons.toSpliced(Math.min(at, lessons.length), 0, lesson),
+    lessons: lessons.toSpliced(at, 0, lesson),
     courses: courses.map((course) => {
       const was = before.courses.find((each) => each.id === course.id)
       const index = was ? was.lessons.indexOf(lesson.id) : -1
@@ -114,7 +125,7 @@ function putLessonBack(store: PersonalStore, before: PersonalState, lesson: Less
         ? course
         : {
             ...course,
-            lessons: course.lessons.toSpliced(Math.min(index, course.lessons.length), 0, lesson.id),
+            lessons: course.lessons.toSpliced(index, 0, lesson.id),
           }
     }),
   })
@@ -145,17 +156,10 @@ export function personalCourseSource(store: PersonalStore, lessons: Lessons): Co
   }
   const recordAt = (id: string) => store.getState().courses.find((each) => each.id === id)
   const write = (record: PersonalCourse): boolean => {
-    const { courses, lessons } = store.getState()
+    const { courses } = store.getState()
     if (!courses.some((each) => each.id === record.id)) return false
-    const kept = new Set<string>(lessons.map((lesson) => lesson.id))
-    const lessonIds = [...new Set(record.lessons)].filter(
-      (id) => !isPersonalLessonId(id) || kept.has(id),
-    )
-    store.setState({
-      courses: courses.map((each) =>
-        each.id === record.id ? { ...record, lessons: lessonIds } : each,
-      ),
-    })
+    const kept = withLessonsHeld(record, store.getState())
+    store.setState({ courses: courses.map((each) => (each.id === record.id ? kept : each)) })
     return true
   }
   const editing: CourseEditing = {
@@ -211,14 +215,7 @@ export function personalCourseSource(store: PersonalStore, lessons: Lessons): Co
       return () => {
         const now = store.getState()
         if (now.courses.some((each) => each.id === id)) return
-        const kept = new Set<string>(now.lessons.map((lesson) => lesson.id))
-        const back = {
-          ...record,
-          lessons: record.lessons.filter((each) => !isPersonalLessonId(each) || kept.has(each)),
-        }
-        store.setState({
-          courses: now.courses.toSpliced(Math.min(at, now.courses.length), 0, back),
-        })
+        store.setState({ courses: now.courses.toSpliced(at, 0, withLessonsHeld(record, now)) })
       }
     },
   }
@@ -245,7 +242,7 @@ export function personalCourseSource(store: PersonalStore, lessons: Lessons): Co
       if (
         !kept ||
         courses.length >= MOST_PERSONAL_ITEMS ||
-        personal.length + template.lessons.length > MOST_PERSONAL_ITEMS
+        lessonsHeld(store.getState()).length + template.lessons.length > MOST_PERSONAL_ITEMS
       )
         return null
       const copies: Lesson[] = template.lessons.map(({ after: _after, ...lesson }) => ({

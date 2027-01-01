@@ -2,6 +2,7 @@ import { COVER_PAINTS, COVER_PICTURES } from '@piano/ui/music'
 import { describe, expect, it } from 'vitest'
 import { composeSources, createMemoryStorage } from '@/shared/lib'
 
+import { personalLessonId } from './ids'
 import { personalCourseSource, personalLessonSource } from './sources'
 import { createPersonalStore } from './store'
 
@@ -79,4 +80,20 @@ it("keeps another device's text of a lesson beside it, under a marked name", () 
   expect(first?.id).toBe(lesson)
   expect(beside?.id).not.toBe(lesson)
   expect(beside?.title.en).toBe('Left hand alone (From another device)')
+})
+
+it('keeps a lesson this version of the app cannot read in its course', () => {
+  const { store, courses, course, lesson } = personalCourse()
+  const unread = {
+    id: personalLessonId(7),
+    saved: { id: 'lesson-7', blocks: 'from a later version' },
+  }
+  store.setState(({ courses: [held] }) => ({
+    unread: [unread],
+    courses: held ? [{ ...held, lessons: ['scales-in-c', unread.id, lesson] }] : [],
+  }))
+  courses.rename(course, 'Morning practice', 'en')
+  expect(courses.lessonIds(course)).toStrictEqual(['scales-in-c', unread.id, lesson])
+  courses.remove(course)?.()
+  expect(courses.lessonIds(course)).toStrictEqual(['scales-in-c', unread.id, lesson])
 })
