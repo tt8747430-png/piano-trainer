@@ -1,11 +1,10 @@
 import { Link2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { LearnerGroup } from '@/shared/api/groups'
-import { type AppPath, shareLink } from '@/shared/lib'
+import { invitePath } from '@/features/share'
+import { shareLink } from '@/shared/lib'
 import { useGroups } from '@/shared/lib/groups'
 import { Group, Row } from '@piano/ui'
-
-const JOIN_PATH: AppPath = '/songs/groups/join'
 
 export function InviteCard({
   group,
@@ -21,7 +20,7 @@ export function InviteCard({
   const invite = async () => {
     const shared = await shareLink({
       title: t('groups.joinTitle', { name: group.name }),
-      path: `${JOIN_PATH}?code=${group.inviteCode}`,
+      path: invitePath(group.inviteCode),
     })
     onSaid(
       shared === 'copied' ? t('groups.copied') : shared === 'failed' ? t('groups.failed') : null,
