@@ -7,7 +7,7 @@ export interface StatedKey {
   readonly transposed: boolean
 }
 
-const signs = ({ key }: StatedKey): number | 'open' =>
+export const signs = ({ key }: Pick<StatedKey, 'key'>): number | 'open' =>
   key.open ? 'open' : ((keySignature(key) % 12) + 12) % 12
 
 function agreed(stated: readonly StatedKey[], leader: number): StatedKey | undefined {

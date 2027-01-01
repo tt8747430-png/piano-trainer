@@ -94,3 +94,31 @@ it('keeps both hands in their place beside an empty extra staff in a MuseScore f
   const again = read(mscxToMusicXml(musicXmlToMscx(musicXmlOf(empty, NAMES))))
   expect(again.hands).toEqual(kept.hands)
 })
+
+const detailed = (shown: 'yes' | 'no') =>
+  `<attributes>${[1, 2].map((number) => `<staff-details number="${number}" print-object="${shown}"/>`).join('')}</attributes>`
+const wholes = (...staves: readonly number[]) =>
+  staves
+    .map(
+      (staff) =>
+        `<note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>${staff}</voice><staff>${staff}</staff></note>`,
+    )
+    .join('<backup><duration>4</duration></backup>')
+const measured = (...bars: readonly string[]) =>
+  bars
+    .map(
+      (bar, index) =>
+        `<measure number="${index + 1}">${index === 0 ? '<attributes><divisions>1</divisions></attributes>' : ''}${bar}</measure>`,
+    )
+    .join('')
+
+it.each([
+  ['a song whose piano hides for its first bar', detailed('yes'), false],
+  ['a lead sheet whose piano hides throughout', '', true],
+])('reads %s', (_, later, leadSheet) => {
+  const xml = `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Voice</part-name></score-part><score-part id="P2"><part-name>Piano</part-name></score-part></part-list>
+<part id="P1">${measured(wholes(1), wholes(1))}</part>
+<part id="P2">${measured('<attributes><staves>2</staves></attributes>' + detailed('no') + wholes(1, 2), later + wholes(1, 2))}</part></score-partwise>`
+
+  expect(read(xml).leadSheet).toBe(leadSheet)
+})

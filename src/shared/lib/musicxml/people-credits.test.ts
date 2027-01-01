@@ -35,3 +35,19 @@ it('keeps the arranger the file names, and leaves out a copyright line with noth
     rights: undefined,
   })
 })
+
+it('names everyone a file names for one thing', () => {
+  const more = `<creator type="composer">Ivan Petrov</creator><creator type="lyricist">Eva Moss</creator><creator type="poet">Olga Lind</creator><rights>© 2020 Ann Lee</rights>`
+
+  expect(readMusicXml(file('Ann Lee', '© 2021 Ivan Petrov', more))).toMatchObject({
+    composer: 'Ann Lee, Ivan Petrov',
+    lyricist: 'Eva Moss, Olga Lind',
+    rights: '© 2020 Ann Lee, © 2021 Ivan Petrov',
+  })
+})
+
+it('reads the words of a poet as the lyricist’s', () => {
+  const poet = '<creator type="poet">Olga Lind</creator>'
+
+  expect(readMusicXml(file('Ann Lee', '', poet)).lyricist).toBe('Olga Lind')
+})

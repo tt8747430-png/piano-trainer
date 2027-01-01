@@ -588,7 +588,7 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
     ...(pianoAt < plain.length ? { pianoAt } : {}),
     leadSheet:
       staves.length > 0 &&
-      (!pianoPart || pianoPart.staves.every((staff) => score.staves[staff]?.hidden)),
+      (!pianoPart || pianoPart.staves.every((staff) => score.staves[staff]?.shown?.length === 0)),
     lyricsOn,
     hands: { rh: rhNotes, lh: lhNotes },
     ...(ossias.length > 0

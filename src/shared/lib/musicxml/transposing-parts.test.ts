@@ -131,3 +131,116 @@ it('reads a double bass in a concert score an octave below its written notes', (
   )
   expect(heard(bass)).toEqual({ ...CLARINET, midi: [58], staff: 12 })
 })
+
+const printedFor = (name: string, clef: string) => {
+  const score =
+    readMusicXml(`<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>${name}</part-name></score-part></part-list>
+<part id="P1"><measure number="1"><attributes><divisions>1</divisions><clef><sign>${clef}</sign></clef></attributes>
+<note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure></part></score-partwise>`)
+  return [(score.notes[0]?.midi ?? 0) - 72, score.named[0]?.key]
+}
+
+it.each([
+  ['Horn', 'G', -7, 'F'],
+  ['Horn in F', 'G', -7, 'F'],
+  ['Horn in E♭', 'G', -9, 'E♭'],
+  ['Horn in D', 'G', -10, 'D'],
+  ['Horn in C', 'G', -12, 'C'],
+  ['Horns in A♭', 'G', -4, 'A♭'],
+  ['Horn in B♭ alto', 'G', -2, 'B♭'],
+  ['Horn in B♭ basso', 'G', -14, 'B♭'],
+  ['Cor Anglais', 'G', -7, 'F'],
+  ['Tenor Horn', 'G', -9, 'E♭'],
+  ['Trumpet', 'G', -2, 'B♭'],
+  ['Trumpet in F', 'G', 5, 'F'],
+  ['E Trumpet', 'G', 4, 'E'],
+  ['Trumpet in C', 'G', 0, undefined],
+  ['Piccolo Trumpet in A', 'G', 9, 'A'],
+  ['Piccolo Trumpet', 'G', 10, 'B♭'],
+  ['Bass Trumpet', 'G', -14, 'B♭'],
+  ['Bass Trumpet in E♭', 'G', -9, 'E♭'],
+  ['Cornet in E♭', 'G', 3, 'E♭'],
+  ['Flugelhorn', 'G', -2, 'B♭'],
+  ['B-flat Clarinet', 'G', -2, 'B♭'],
+  ['Clarinet in A♭', 'G', 8, 'A♭'],
+  ['E♭ Clarinet', 'G', 3, 'E♭'],
+  ['Alto Clarinet', 'G', -9, 'E♭'],
+  ['E♭ Alto Clarinet', 'G', -9, 'E♭'],
+  ['Bass Clarinet', 'G', -14, 'B♭'],
+  ['Bass Clarinet in B♭', 'F', -2, 'B♭'],
+  ['Bass Clarinet in A', 'G', -15, 'A'],
+  ['Contra-alto Clarinet', 'G', -21, 'E♭'],
+  ['Contrabass Clarinet', 'G', -26, 'B♭'],
+  ['Euphonium', 'G', -14, 'B♭'],
+  ['Euphonium in B♭', 'F', 0, undefined],
+  ['Baritone Horn', 'G', -14, 'B♭'],
+  ['Baritone', 'G', 0, undefined],
+  ['Alto Flute', 'G', -5, 'G'],
+  ['Alto Sax', 'G', -9, 'E♭'],
+  ['Saxophone in E♭', 'G', -9, 'E♭'],
+  ['Baritone Saxophone', 'G', -21, 'E♭'],
+  ['Bass Saxophone', 'G', -26, 'B♭'],
+])(
+  'sounds a part named %s, in the %s clef, %i semitones from its notes',
+  (name, clef, ...heard) => {
+    expect(printedFor(name, clef)).toEqual(heard)
+  },
+)
+
+const onTwoStaves = (attributes: string, upper: string, lower: string) => {
+  const note = (pitch: string, staff: number) =>
+    `<note><pitch>${pitch}<octave>5</octave></pitch><duration>4</duration><voice>${staff}</voice><type>whole</type><staff>${staff}</staff></note>`
+  return `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Duo</part-name></score-part></part-list>
+<part id="P1"><measure number="1"><attributes><divisions>1</divisions>${attributes}</attributes>
+${note(upper, 1)}<backup><duration>4</duration></backup>${note(lower, 2)}</measure></part></score-partwise>`
+}
+const D5 = '<step>D</step>'
+const E_FLAT_5 = '<step>E</step><alter>-1</alter>'
+const keyed = (fifths: number, staff: number) =>
+  `<key number="${staff}"><fifths>${fifths}</fifths></key>`
+const transposed = (chromatic: number, staff: number) =>
+  `<transpose number="${staff}"><chromatic>${chromatic}</chromatic></transpose>`
+
+it.each([
+  [
+    'each transposing its own way',
+    onTwoStaves(
+      `${keyed(2, 1)}${keyed(-3, 2)}<staves>2</staves>${transposed(-2, 1)}${transposed(-3, 2)}`,
+      D5,
+      E_FLAT_5,
+    ),
+    { fifths: 0, staves: [2, 3], leftOut: {} },
+  ],
+  [
+    'only the lower transposing',
+    onTwoStaves(
+      `${keyed(0, 1)}${keyed(2, 2)}<staves>2</staves>${transposed(-2, 2)}`,
+      '<step>C</step>',
+      D5,
+    ),
+    { fifths: 0, staves: [undefined, 2], leftOut: {} },
+  ],
+  [
+    'in two keys',
+    onTwoStaves(
+      `${keyed(0, 1)}${keyed(4, 2)}<staves>2</staves>`,
+      '<step>C</step>',
+      '<step>C</step>',
+    ),
+    { fifths: 0, staves: [undefined, undefined], leftOut: { keys: 1 } },
+  ],
+])('reads two staves of one part, %s', (_, source, expected) => {
+  const score = readMusicXml(source)
+  expect(score.notes.map(({ midi, spelled }) => [midi, spelled.letter])).toEqual([
+    [72, 'C'],
+    [72, 'C'],
+  ])
+  expect({
+    fifths: keySignature(score.key),
+    staves: score.staves.map((staff) => staff.transposition),
+    leftOut: score.leftOut,
+  }).toEqual(expected)
+  expect(
+    readMusicXml(mscxToMusicXml(musicXmlToMscx(source))).notes.map(({ midi }) => midi),
+  ).toEqual([72, 72])
+})

@@ -64,3 +64,16 @@ it('reads tempi repeated in every part once', () => {
   const bars = [OPENING, '', direction(metronome(80), 80)]
   expect(changesIn(bars, bars)).toEqual([undefined, undefined, [{ tempo: 80 }]])
 })
+
+it.each([
+  ['a metronome mark', OPENING, [{ tempo: 120 }]],
+  ['a speed only played', sound(120), undefined],
+])('opens at the first speed, unprinted, when it is %s in a later bar', (_, mark, change) => {
+  const read = scoreOf(['', mark, sound(90)])
+  expect(read).toMatchObject({ tempo: 120, tempoLook: 'hidden' })
+  expect(read.bars.map((bar) => bar.tempoChanges)).toEqual([
+    undefined,
+    change,
+    [{ tempo: 90, hidden: true }],
+  ])
+})

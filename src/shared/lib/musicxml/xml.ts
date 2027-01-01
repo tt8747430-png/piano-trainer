@@ -117,6 +117,7 @@ export function parseXml(text: string): XmlElement {
       at = ATTR.lastIndex
     }
     const children: (XmlElement | string)[] = []
+    let blank = ''
     for (;;) {
       if (at >= text.length) return fail(`Unclosed <${tag}>`)
       if (text.startsWith('</', at)) {
@@ -126,6 +127,7 @@ export function parseXml(text: string): XmlElement {
         space()
         if (text[at] !== '>') fail(`Broken </${tag}>`)
         at += 1
+        if (children.length === 0 && blank) children.push(blank)
         return { name: tag, attrs, children }
       }
       if (text.startsWith('<![CDATA[', at)) {
@@ -140,7 +142,8 @@ export function parseXml(text: string): XmlElement {
       } else {
         const end = text.indexOf('<', at)
         const run = text.slice(at, end < 0 ? text.length : end)
-        if (run.trim() !== '') children.push(unescape(run))
+        if (run.trim() === '') blank = run
+        else children.push(unescape(run))
         at = end < 0 ? text.length : end
       }
     }

@@ -43,3 +43,25 @@ describe('a score’s subtitle', () => {
     })
   })
 })
+
+describe('the title of a score that only prints it', () => {
+  const printed = (credits: string) =>
+    readMusicXml(
+      file(credits).replace(/<work>.*<\/work>|<movement-title>.*<\/movement-title>/g, ''),
+    ).title
+  const untyped = (words: string, page = 1) =>
+    `<credit page="${page}"><credit-words>${words}</credit-words></credit>`
+
+  it.each([
+    ['its words of no stated type', untyped('Moonlight'), 'Moonlight'],
+    [
+      'not its composer or page number',
+      credit('composer', 'Anna Berg') + credit('page number', '1') + untyped('Moonlight'),
+      'Moonlight',
+    ],
+    ['nothing when only the composer is printed', credit('composer', 'Anna Berg'), undefined],
+    ['nothing from a later page', untyped('Coda', 2), undefined],
+  ])('is %s', (_, credits, title) => {
+    expect(printed(credits)).toBe(title)
+  })
+})

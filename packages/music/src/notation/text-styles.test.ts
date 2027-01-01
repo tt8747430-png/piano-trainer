@@ -57,6 +57,16 @@ describe('the text style library', () => {
     expect(paragraphLook('paragraph.gone', [])).toEqual(paragraphLook(undefined, []))
   })
 
+  it('keeps the look of a default text whose parent is gone', () => {
+    const song = {
+      paragraph: [{ id: 'paragraph.defaulttext', parent: 'paragraph.gone', size: 14 }],
+    }
+    expect(paragraphLook('paragraph.defaulttext', [song])).toMatchObject({
+      size: 14,
+      font: 'serif',
+    })
+  })
+
   it('lays a character style over the paragraph look', () => {
     const look = paragraphLook('paragraph.tempo', [])
     expect(runLook(look, 'character.italic', [])).toMatchObject({ bold: true, italic: true })

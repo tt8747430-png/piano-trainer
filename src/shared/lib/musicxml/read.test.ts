@@ -146,6 +146,26 @@ describe('a key in a church mode', () => {
   })
 })
 
+describe('a key of one sharp over E, B and E in the bass', () => {
+  it.each([
+    ['aeolian', 'E', true],
+    ['ionian', 'G', false],
+    ['major', 'G', false],
+    ['none', 'E', true],
+    ['hypodorian', 'E', true],
+  ])('in the mode %s has the tonic %s', (mode, letter, minor) => {
+    const key = `<attributes><divisions>1</divisions><key><fifths>1</fifths><mode>${mode}</mode></key></attributes>`
+    const bars = ['E', 'B', 'E'].map(
+      (step, index) =>
+        `<measure number="${index + 1}">${index === 0 ? key : ''}${note(step, 3, '')}${note(step, 3, '')}</measure>`,
+    )
+    const read = readMusicXml(
+      `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1">${bars.join('')}</part></score-partwise>`,
+    )
+    expect(read.key).toMatchObject({ tonic: { letter }, minor })
+  })
+})
+
 describe('senza misura', () => {
   it('reads an unmeasured passage as a hidden time signature with bars as long as their notes', () => {
     const free = `<?xml version="1.0" encoding="UTF-8"?>
@@ -235,6 +255,21 @@ describe('readMusicXml instrument changes', () => {
       [1, 76],
     ])
     expect(JSON.stringify(score)).not.toContain('To Piccolo')
+  })
+
+  it('leaves out only the words that name the new instrument', () => {
+    const beside =
+      '<direction-type><dynamics><p/></dynamics></direction-type><direction-type><words>1. solo</words></direction-type>'
+    const score = readMusicXml(
+      FLUTE_TO_PICCOLO.replace(
+        '<direction-type><words>To Piccolo</words></direction-type>',
+        `$&${beside}`,
+      ).replace('<sound><instrument-change', '<sound tempo="90"><instrument-change'),
+    )
+    expect(score.notes[1]?.marks).toMatchObject({ dynamic: 'p' })
+    expect(JSON.stringify(score)).toContain('1. solo')
+    expect(JSON.stringify(score)).not.toContain('To Piccolo')
+    expect(score.tempo).toBe(90)
   })
 
   it('keeps a drum kit, whose instruments sound together, as one instrument', () => {

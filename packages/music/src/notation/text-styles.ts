@@ -205,12 +205,11 @@ const characterOf = (id: string, layers: StyleLayers): CharacterStyle | undefine
   )
 
 function lookOf(id: string, layers: StyleLayers, seen: ReadonlySet<string>): TextLook {
+  if (seen.has(id)) return ROOT_LOOK
   const own = paragraphOf(id, layers)
-  if (!own) return id === DEFAULT_TEXT ? ROOT_LOOK : lookOf(DEFAULT_TEXT, layers, seen)
-  const parent =
-    own.parent !== undefined && !seen.has(own.parent)
-      ? lookOf(own.parent, layers, new Set([...seen, id]))
-      : ROOT_LOOK
+  const from = new Set([...seen, id])
+  if (!own) return lookOf(DEFAULT_TEXT, layers, from)
+  const parent = own.parent === undefined ? ROOT_LOOK : lookOf(own.parent, layers, from)
   const { id: _id, name: _name, parent: _parent, ...fields } = own
   return { ...parent, ...defined(fields) }
 }

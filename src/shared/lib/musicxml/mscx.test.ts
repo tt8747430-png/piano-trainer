@@ -860,6 +860,23 @@ describe('marks that stay where they were through MuseScore', () => {
     expect(again.spans).toEqual(first.spans)
   })
 
+  it.each([
+    ['crescendo', 'start'],
+    ['diminuendo', 'start'],
+    ['diminuendo', 'stop'],
+  ])('keeps the niente of a %s written at its %s, and writes it where it stands', (type, end) => {
+    const niente = (at: string) => (at === end ? ' niente="yes"' : '')
+    const source = inMusicXml(
+      `${wedge(type, 1, niente('start'))}${written('C', 2)}${wedge('stop', 1, niente('stop'))}${written('D', 2)}`,
+    )
+    const { first, again } = throughMuseScore(source)
+    expect(first.spans.map(({ span }) => span.kind === 'hairpin' && span.niente)).toEqual([true])
+    expect(again.spans).toEqual(first.spans)
+    expect(mscxToMusicXml(musicXmlToMscx(source)).match(/<wedge [^>]*niente="yes"[^>]*>/g)).toEqual(
+      [expect.stringContaining(`type="${type === 'crescendo' ? type : 'stop'}"`)],
+    )
+  })
+
   it('keeps the signs on the struck note of a chord with a held one', () => {
     const held = written('C', 2, 1, '<tied type="start"/>').replace(
       '<voice>',

@@ -111,3 +111,59 @@ it.each([
   ])
   expect(read.notes.map(({ voice }) => voice).toSorted()).toEqual([...voices].toSorted())
 })
+
+const styled = (style: string, number?: number) =>
+  attributes(`<measure-style${number ? ` number="${number}"` : ''}>${style}</measure-style>`)
+const RESTS = '<multiple-rest>2</multiple-rest>'
+const REPEAT = '<measure-repeat type="start">1</measure-repeat>'
+const twoStaves = attributes('<staves>2</staves>')
+
+it.each([
+  ['in every part', [styled(RESTS), styled(REPEAT)], [styled(RESTS), styled(REPEAT)], [2, 1]],
+  ['in one part only', [styled(RESTS), styled(REPEAT)], ['', ''], [undefined, undefined]],
+  [
+    'on both staves of a part',
+    [styled(RESTS), styled(REPEAT)],
+    [twoStaves + styled(RESTS, 1) + styled(RESTS, 2), styled(REPEAT)],
+    [2, 1],
+  ],
+  [
+    'on one staff of a part',
+    [styled(RESTS), styled(REPEAT)],
+    [twoStaves + styled(RESTS, 1), styled(REPEAT, 2)],
+    [undefined, undefined],
+  ],
+])(
+  'takes a multi-bar rest and a bar repeat for the score when stated %s',
+  (_, upper, lower, kept) => {
+    const read = score(
+      ...[upper, lower].map(([first = '', second = '']) => [
+        opening + first + whole(5),
+        second + whole(5),
+      ]),
+    )
+    expect([read.bars[0]?.multiRest, read.bars[1]?.barRepeat]).toEqual(kept)
+  },
+)
+
+const rehearsed = (text: string) =>
+  `<direction><direction-type><rehearsal>${text}</rehearsal></direction-type></direction>`
+
+it('takes the rehearsal marks written only in a later part, and each of them once', () => {
+  const upper = [opening + rehearsed('A') + whole(5), whole(5)]
+  const lower = [opening + rehearsed('A') + whole(3), rehearsed('B') + whole(3)]
+  const read = score(upper, lower)
+
+  expect(read.bars.map((bar) => bar.rehearsalMark)).toEqual([
+    { count: 'letters' },
+    { count: 'letters' },
+  ])
+  expect(read.leftOut).toEqual({})
+})
+
+it('closes the bar before with the double bar line written at the left of the next', () => {
+  const left = '<barline location="left"><bar-style>light-light</bar-style></barline>'
+  const read = score([opening + whole(5), left + whole(5)])
+
+  expect(read.bars.map((bar) => bar.barline)).toEqual(['double', undefined])
+})

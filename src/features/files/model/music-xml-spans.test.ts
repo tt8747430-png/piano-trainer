@@ -187,6 +187,35 @@ describe('slurs and hairpins in MusicXML', () => {
     ).toEqual([[1, 3]])
   })
 
+  it.each([
+    ['cresc', 'crescendo'],
+    ['dim', 'stop'],
+  ] as const)('writes the niente of a %s on its %s', (form, type) => {
+    const xml = musicXmlOf(
+      {
+        ...SPANNED,
+        staves: [
+          {
+            notes: 'C5/2 D5/2',
+            spans: [
+              {
+                kind: 'hairpin',
+                from: { bar: 1, beat: '0' },
+                to: { bar: 1, beat: '2' },
+                form,
+                niente: true,
+              },
+            ],
+          },
+        ],
+      },
+      NAMES,
+    )
+    expect(xml.match(/<wedge [^>]*niente="yes"[^>]*>/g)).toEqual([
+      expect.stringContaining(`type="${type}"`),
+    ])
+  })
+
   it('keeps a hairpin that ends where no note starts', () => {
     const xml = musicXmlOf(
       {

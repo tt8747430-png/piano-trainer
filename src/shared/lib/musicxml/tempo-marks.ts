@@ -110,6 +110,8 @@ const bendsTempo = ({ expression, tempoEquation }: NoteMarks) =>
 const restoresTempo = ({ expression }: NoteMarks) =>
   expression === 'a-tempo' || expression === 'tempo-i' || expression === 'tempo-primo'
 
+export const movesTempo = (marks: NoteMarks): boolean => bendsTempo(marks) || restoresTempo(marks)
+
 function isBent(marked: readonly MarkedTick[], from: Tick, to: Tick): boolean {
   const last = marked
     .filter(
@@ -139,6 +141,13 @@ function openingOf({ tempo, to, unit, text, flags }: PlacedTempo, meter: Meter):
   }
 }
 
+const unprintedOpening = ({ tempo, unit }: PlacedTempo): PlacedTempo => ({
+  bar: 0,
+  tick: 0,
+  tempo: tempo * unitQuarters(unit ?? '4'),
+  flags: { hidden: true },
+})
+
 function changeOf(read: PlacedTempo, at: Tick, meter: Meter): TempoChange {
   const { tempo, to, unit, text, word } = read
   return {
@@ -158,10 +167,13 @@ export function readTempos(
   { meterIn, starts, leave }: TempoBars,
 ): { readonly opening: OpeningTempo; readonly changes: ReadonlyMap<number, TempoChange[]> } {
   const changes = new Map<number, TempoChange[]>()
-  const [opening, ...later] = oneAtEachPlace(tempos)
-  if (!opening) return { opening: {}, changes }
+  const placed = oneAtEachPlace(tempos)
+  const [first] = placed
+  if (!first) return { opening: {}, changes }
+  const opening = first.tick === 0 ? first : unprintedOpening(first)
   let current = opening
-  for (const read of later) {
+  for (const read of placed) {
+    if (read === opening) continue
     const says = !read.flags.hidden || read.text !== undefined
     const moves = quartersOf(read) !== quartersOf(current)
     if (!says && !moves && !isBent(marked, current.tick, read.tick)) continue

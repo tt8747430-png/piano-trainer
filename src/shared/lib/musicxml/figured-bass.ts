@@ -18,6 +18,11 @@ const SIGN_READ: ReadonlyMap<string, FigureSign> = new Map<string, FigureSign>([
   ['flat', 'b'],
   ['natural', 'n'],
   ['plus', '+'],
+  ['cross', '+'],
+  ['vertical', '+'],
+  ['slash', '+'],
+  ['back-slash', '+'],
+  ['backslash', '+'],
 ])
 
 export interface FigureRow extends PlainFigure {
@@ -109,7 +114,9 @@ interface JoinedFigures {
   readonly resolvesAfter?: number
 }
 
-export function joinSuspensions(run: readonly FiguresRead[]): readonly (JoinedFigures | null)[] {
+export function joinSuspensions(
+  run: readonly FiguresRead[],
+): readonly (JoinedFigures | 'resolved' | 'unreadable')[] {
   const open: { readonly entry: number; readonly row: number }[] = []
   const resolved = new Map<string, { readonly resolution: FigureRow; readonly after: number }>()
   const own = run.map(({ at, rows }, entry) => {
@@ -129,6 +136,7 @@ export function joinSuspensions(run: readonly FiguresRead[]): readonly (JoinedFi
     return kept
   })
   return own.map((rows, entry) => {
+    if (rows.length === 0) return 'resolved'
     const met = rows.map((_, row) => resolved.get(`${entry} ${row}`))
     const figures = bassFiguresText(
       rows.map((figure, row) => {
@@ -136,7 +144,7 @@ export function joinSuspensions(run: readonly FiguresRead[]): readonly (JoinedFi
         return resolution ? { ...figure, resolution } : figure
       }),
     )
-    if (!parseBassFigures(figures)) return null
+    if (!parseBassFigures(figures)) return 'unreadable'
     const resolvesAfter = met.find((each) => each !== undefined)?.after
     return { figures, ...(resolvesAfter === undefined ? {} : { resolvesAfter }) }
   })
@@ -212,6 +220,11 @@ function figuredBassXml(rows: readonly FigureRow[], duration: number | undefined
     duration === undefined ? '' : text('duration', duration),
   )
 }
+
+export const unreadSigns = (element: XmlElement): number =>
+  childrenOf(element, 'figure')
+    .flatMap((figure) => [textAt(figure, 'prefix'), textAt(figure, 'suffix')])
+    .filter((sign) => sign && !SIGN_READ.has(sign)).length
 
 export function readFiguredBass(element: XmlElement): FigureRow[] {
   const bracketed = element.attrs.parentheses === 'yes'

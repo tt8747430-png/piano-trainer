@@ -3,45 +3,81 @@ interface NamedTransposition {
   readonly key: string
 }
 
-const WIND =
-  /clarinet|\bcl\b|trumpet|\btpt\b|\btp\b|cornet|flugel|horn|\bhn\b|sax|cor anglais|english horn|euphonium|baritone|tenor horn|alto flute|bass flute/i
+type ByKey = Readonly<Record<string, number>>
 
-const IN_KEY: Readonly<Record<string, number>> = {
-  'B♭': -2,
-  A: -3,
-  G: -5,
-  F: -7,
-  E: -8,
-  'E♭': 3,
-  D: 2,
-  C: 0,
+interface Wind {
+  readonly name: RegExp
+  readonly usual?: string
+  readonly inKey: ByKey
+  readonly inBassClef?: ByKey
 }
 
-const SAXES: readonly (readonly [RegExp, number, string])[] = [
-  [/soprano sax/i, -2, 'B♭'],
-  [/alto sax/i, -9, 'E♭'],
-  [/tenor sax/i, -14, 'B♭'],
-  [/baritone sax|bari sax/i, -21, 'E♭'],
+const HORN: ByKey = {
+  'C alto': 0,
+  C: -12,
+  D: -10,
+  'E♭': -9,
+  E: -8,
+  F: -7,
+  G: -5,
+  'A♭': -4,
+  A: -3,
+  'B♭': -2,
+  'B♭ basso': -14,
+}
+const TRUMPET: ByKey = { F: 5, E: 4, 'E♭': 3, D: 2, C: 0, 'B♭': -2, A: -3 }
+const CLARINET: ByKey = { 'A♭': 8, 'E♭': 3, D: 2, C: 0, 'B♭': -2, A: -3, G: -5 }
+const EUPHONIUM = { inKey: { 'B♭': -14 }, inBassClef: { 'B♭': 0 } } as const
+
+const WINDS: readonly Wind[] = [
+  { name: /(?<!mezzo-? ?)soprano sax/i, usual: 'B♭', inKey: { 'B♭': -2 } },
+  { name: /alto sax/i, usual: 'E♭', inKey: { 'E♭': -9 } },
+  { name: /tenor sax/i, usual: 'B♭', inKey: { 'B♭': -14 } },
+  { name: /bari(?:tone)? sax/i, usual: 'E♭', inKey: { 'E♭': -21 } },
+  { name: /\bbass sax/i, usual: 'B♭', inKey: { 'B♭': -26 } },
+  { name: /\bsax/i, inKey: { 'B♭': -14, 'E♭': -9 } },
+  { name: /english horn|cor anglais|basset horn/i, usual: 'F', inKey: { F: -7 } },
+  { name: /\b(?:tenor|alto) horn/i, usual: 'E♭', inKey: { 'E♭': -9, F: -7 } },
+  { name: /euphonium|baritone horn/i, usual: 'B♭', ...EUPHONIUM },
+  { name: /\bbaritone\b/i, ...EUPHONIUM },
+  { name: /fl[uü]gel/i, usual: 'B♭', inKey: { 'B♭': -2 } },
+  { name: /\b(?:horn|hn)\b/i, usual: 'F', inKey: HORN },
+  { name: /\bhorns\b/i, inKey: HORN },
+  {
+    name: /bass trumpet/i,
+    usual: 'B♭',
+    inKey: { 'E♭': -9, D: -10, C: -12, 'B♭': -14 },
+  },
+  { name: /piccolo trumpet/i, usual: 'B♭', inKey: { 'B♭': 10, A: 9 } },
+  { name: /trumpet/i, usual: 'B♭', inKey: TRUMPET },
+  { name: /\b(?:tpt|tp)\b/i, inKey: TRUMPET },
+  { name: /\bcornet/i, usual: 'B♭', inKey: { 'E♭': 3, C: 0, 'B♭': -2, A: -3 } },
+  { name: /basset clarinet/i, usual: 'A', inKey: { A: -3 } },
+  { name: /contra-? ?alto clarinet/i, usual: 'E♭', inKey: { 'E♭': -21 } },
+  { name: /contra-? ?bass clarinet/i, usual: 'B♭', inKey: { 'B♭': -26 } },
+  { name: /alto clarinet/i, usual: 'E♭', inKey: { 'E♭': -9 } },
+  {
+    name: /bass cl(?:arinet)?\b/i,
+    usual: 'B♭',
+    inKey: { 'B♭': -14, A: -15 },
+    inBassClef: { 'B♭': -2, A: -3 },
+  },
+  { name: /clarinet/i, usual: 'B♭', inKey: CLARINET },
+  { name: /\bcl\b/i, inKey: CLARINET },
+  { name: /alto flute/i, usual: 'G', inKey: { G: -5 } },
 ]
 
-const spelled = (letter: string, flat: string | undefined) =>
-  `${letter.toUpperCase()}${flat ? '♭' : ''}`
+const KEY_AFTER = /\bin\s+([A-G])\s*(♭|b|-?flat)?(?![a-z])(?:\s+(alto|basso)\b)?/i
+const KEY_BEFORE =
+  /(?:^|\s)([A-G])\s*(♭|b|-?flat)?\s+(?:[a-z-]+\s+)?(?:clarinet|trumpet|cornet|horn|flugelhorn|sax|flute|euphonium|baritone|cl\b|tpt\b)/i
 
-export function namedTransposition(name: string): NamedTransposition | null {
-  if (!WIND.test(name)) return null
-  for (const [pattern, chromatic, key] of SAXES) if (pattern.test(name)) return { chromatic, key }
-  const named =
-    /\bin\s+([A-G])\s*(♭|b|flat|-flat)?(?![a-z])/i.exec(name) ??
-    /(?:^|\s)([A-G])\s*(♭|b|flat)?\s+(?:clarinet|trumpet|cornet|horn|cl\b|tpt\b)/i.exec(name)
-  if (named?.[1]) {
-    const key = spelled(named[1], named[2])
-    const chromatic = IN_KEY[key]
-    return chromatic === undefined || chromatic === 0 ? null : { chromatic, key }
-  }
-  if (/english horn|cor anglais/i.test(name)) return { chromatic: -7, key: 'F' }
-  if (/\bhorn\b|\bhn\b/i.test(name) && !/tenor horn|english/i.test(name))
-    return { chromatic: -7, key: 'F' }
-  if (/clarinet|trumpet|cornet|flugel/i.test(name) && !/bass clarinet/i.test(name))
-    return { chromatic: -2, key: 'B♭' }
-  return null
+export function namedTransposition(name: string, inBassClef: boolean): NamedTransposition | null {
+  const wind = WINDS.find((each) => each.name.test(name))
+  if (!wind) return null
+  const [, letter, flat, register = ''] = KEY_AFTER.exec(name) ?? KEY_BEFORE.exec(name) ?? []
+  const key = letter ? `${letter.toUpperCase()}${flat ? '♭' : ''}` : wind.usual
+  if (key === undefined) return null
+  const inKey = (inBassClef && wind.inBassClef) || wind.inKey
+  const chromatic = inKey[`${key} ${register.toLowerCase()}`] ?? inKey[key]
+  return chromatic ? { chromatic, key } : null
 }

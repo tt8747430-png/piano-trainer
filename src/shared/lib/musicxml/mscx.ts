@@ -32,11 +32,13 @@ import {
 import { APP_FIELD, NO_BEAM, NOTE_TYPES, SOFTWARE, STEPS, BAROQUE_OF, WORDED_LINE } from './tables'
 import {
   fifthsMoved,
-  transpositionIn,
+  shiftOn,
+  shiftsAfter,
+  shiftsIn,
   transpositionXml,
   UNTRANSPOSED,
-  writtenShift,
   withinFifths,
+  type StaffShifts,
   type Transposition,
 } from './transposition'
 import {
@@ -1565,18 +1567,24 @@ function hairpinsIn(
     const place = { staff, number: voiceNumber(staff, voice) }
     const subtype = textAt(line, 'subtype') ?? '0'
     const words = HAIRPIN_WORDS[subtype]
+    const fades = subtype === '1'
+    const niente = textAt(line, 'hairpinCircledTip') === '1' ? 'yes' : undefined
     const opens = words
       ? wordLineXml(place, 'below', markText(childOf(line, 'beginText')) || words, number)
       : directionXml(place, 'below', [
           tag('wedge', {
-            type: subtype === '1' ? 'diminuendo' : 'crescendo',
+            type: fades ? 'diminuendo' : 'crescendo',
             number,
-            niente: textAt(line, 'hairpinCircledTip') === '1' ? 'yes' : undefined,
+            niente: fades ? undefined : niente,
             ...printed(line),
           }),
         ])
     const closes = directionXml(place, 'below', [
-      tag(words ? 'dashes' : 'wedge', { type: 'stop', number }),
+      tag(words ? 'dashes' : 'wedge', {
+        type: 'stop',
+        number,
+        niente: fades ? niente : undefined,
+      }),
     ])
     return [
       ...(less(start, to) && !less(end, to) ? [{ moment: to, xml: closes, opening: false }] : []),
@@ -2802,7 +2810,8 @@ function readPart(
   let instrument: Transposition | undefined
   let opening: Transposition | undefined
   let key = 0
-  let raised = UNTRANSPOSED
+  let shifts: StaffShifts = new Map()
+  const raisedOn = (staff: number) => shiftOn(shifts, staff + 1).written
   const shownTpc = (tpc: number) => tpcMoved(tpc, -fifthsMoved(instrument ?? UNTRANSPOSED))
   let divisions = 1
   let staves = 1
@@ -2822,11 +2831,11 @@ function readPart(
     line: Pick<Line, 'staff' | 'type' | 'voice'>,
     to: Place,
     name?: string,
-    hook?: number,
+    end: Pick<Line, 'hook' | 'niente'> = {},
   ) => {
     const key = lineKey(line, name)
     const open = openLines.get(key)
-    if (open) lines.push({ ...open, to, ...(hook === undefined ? {} : { hook }) })
+    if (open) lines.push({ ...open, to, ...end })
     openLines.delete(key)
   }
   let perMinute = DEFAULT_TEMPO
@@ -2873,15 +2882,16 @@ function readPart(
         case 'attributes': {
           divisions = numberAt(element, 'divisions') ?? divisions
           staves = numberAt(element, 'staves') ?? staves
-          const transposition = transpositionIn(element)
-          if (transposition) {
-            instrument = transposition
-            opening ??= transposition
-            raised = writtenShift(element, concert)
+          const stated = shiftsIn(element, concert)
+          const transposes = stated.size > 0
+          if (transposes) {
+            shifts = shiftsAfter(shifts, stated)
+            instrument = shiftOn(shifts, 1).instrument
+            opening ??= instrument
           }
           const fifths = numberAt(element, 'key', 'fifths')
-          if (fifths !== undefined) key = keyMoved(fifths, fifthsMoved(raised))
-          if (fifths !== undefined || (transposition && barIndex > 0)) {
+          if (fifths !== undefined) key = keyMoved(fifths, fifthsMoved(raisedOn(0)))
+          if (fifths !== undefined || (transposes && barIndex > 0)) {
             bar.key = key
             bar.shownKey = keyMoved(bar.key, -fifthsMoved(instrument ?? UNTRANSPOSED))
             const mode = textAt(element, 'key', 'mode')
@@ -3079,7 +3089,9 @@ function readPart(
             } else if (kind.name === 'wedge') {
               const type = kind.attrs.type ?? ''
               const kindOf = type === 'crescendo' ? 0 : type === 'diminuendo' ? 1 : undefined
-              endLine({ ...from, type: 'HairPin' }, here, kind.attrs.number)
+              const niente = kind.attrs.niente === 'yes' ? { niente: true } : {}
+              const closing = kindOf === undefined ? niente : {}
+              endLine({ ...from, type: 'HairPin' }, here, kind.attrs.number, closing)
               if (kindOf !== undefined)
                 startLine(
                   {
@@ -3087,13 +3099,13 @@ function readPart(
                     type: 'HairPin',
                     kind: kindOf,
                     hidden: isUnseen(kind),
-                    niente: kind.attrs.niente === 'yes',
+                    ...niente,
                   },
                   kind.attrs.number,
                 )
             } else if (kind.name === 'bracket') {
               const hook = kind.attrs['line-end'] === 'down' ? 1 : 0
-              endLine({ ...from, type: 'TextLine' }, here, undefined, hook)
+              endLine({ ...from, type: 'TextLine' }, here, undefined, { hook })
               if (kind.attrs.type === 'start')
                 startLine({
                   ...from,
@@ -3135,7 +3147,7 @@ function readPart(
             break
           }
           const shown = ({ letter, accidental }: SpelledNote) =>
-            shownTpc(tpcMoved(tpcOf(letter, accidental), fifthsMoved(raised)))
+            shownTpc(tpcMoved(tpcOf(letter, accidental), fifthsMoved(raisedOn(staff))))
 
           const look = harmonyLook(element)
           stand(
@@ -3186,6 +3198,7 @@ function readPart(
           const subtype = accidental && BRACKETED_ACCIDENTALS[textOf(accidental)]
           const alter = (pitch && numberAt(pitch, 'alter')) ?? 0
           const whole = Math.trunc(alter)
+          const raised = raisedOn(staff)
           const tpc =
             pitch && tpcMoved(tpcOf(textAt(pitch, 'step') ?? 'C', whole), fifthsMoved(raised))
           const note =

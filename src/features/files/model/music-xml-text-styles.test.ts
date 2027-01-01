@@ -33,6 +33,15 @@ describe('text styles in MusicXML', () => {
     expect(notes).toContain('txt:a,tchar:character.underline-strikethrough')
   })
 
+  it('keeps the box a text’s style draws', () => {
+    const boxed = 'txt:Tacet,tpara:paragraph.tacet'
+    const xml = musicXmlOf({ ...STYLED, staves: [{ notes: `C5/4[${boxed}] | E5/4` }] }, NAMES)
+    expect(xml).toMatch(/<words[^>]*enclosure="rectangle"[^>]*>Tacet</)
+    expect(writeDraft(draftOfScore(readMusicXml(xml)).draft).staves?.[0]?.notes).toContain(
+      `C5/4[${boxed}]`,
+    )
+  })
+
   it('keeps the style of some letters of a text, in MuseScore’s files too', () => {
     const word = 'txt:with%20joy%20now,tchar:character.bold@5-8'
     const xml = musicXmlOf({ ...STYLED, staves: [{ notes: `C5/2[${word}] D5/2 | E5/4` }] }, NAMES)

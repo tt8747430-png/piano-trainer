@@ -58,3 +58,26 @@ it.each([
     ),
   ).toEqual(curves)
 })
+
+const placed = (step: string, staff: number, inside = '', beats = 4) =>
+  `<note>${inside}<pitch><step>${step}</step><octave>5</octave></pitch><duration>${beats}</duration><voice>1</voice><staff>${staff}</staff></note>`
+
+it('strikes a chord written across two staves together, each note on its own staff', () => {
+  const chord = placed('E', 1, '', 2) + placed('C', 2, '<chord/>', 2)
+  const { notes } = scoreOf(`<attributes><staves>2</staves></attributes>${chord}${chord}`)
+  expect(
+    notes.map((n) => [n.staff, n.startTick / TICKS_PER_BEAT, n.durationTicks / TICKS_PER_BEAT]),
+  ).toEqual([
+    [0, 0, 2],
+    [1, 0, 2],
+    [0, 2, 2],
+    [1, 2, 2],
+  ])
+})
+
+it('plays the grace notes before a chord across two staves once', () => {
+  const { notes } = scoreOf(
+    `<attributes><staves>2</staves></attributes>${grace('D')}${placed('E', 1)}${placed('C', 2, '<chord/>')}`,
+  )
+  expect(notes.map((n) => n.marks?.grace?.length)).toEqual([1, undefined])
+})

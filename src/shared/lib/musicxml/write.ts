@@ -1135,7 +1135,7 @@ class PartWriter {
     const heading = this.options.headings?.find((each) => each.measure === index)
     if (heading) out.push(direction('above', text('rehearsal', heading.text)))
     if (measure.rehearsal)
-      out.push(direction('above', tag('rehearsal', { enclosure: 'square' }, measure.rehearsal)))
+      out.push(direction('above', text('rehearsal', measure.rehearsal, { enclosure: 'square' })))
     const passage = this.passages.get(index)
     if (passage !== undefined)
       out.push(direction('above', text('other-direction', `${COUNTED_BAR}${passage}`)))
@@ -1681,7 +1681,9 @@ class PartWriter {
             {},
             this.styledWords(marks.text, marks, {
               ...shown('text'),
-              ...(marks.textBox ? { enclosure: 'rectangle' } : {}),
+              ...(marks.textBox || paragraphLook(marks.textStyle, this.options.styles ?? []).border
+                ? { enclosure: 'rectangle' }
+                : {}),
             }),
           ),
           place,
@@ -1837,6 +1839,7 @@ class PartWriter {
             tag(span.words ? 'dashes' : 'wedge', {
               type: 'stop',
               number,
+              niente: span.niente && !span.words && span.form === 'dim' ? 'yes' : undefined,
               'relative-y': tenths(span.offset?.hairpin?.y),
               'relative-x': tenths(span.offset?.hairpin?.x),
             }),
@@ -1852,7 +1855,7 @@ class PartWriter {
         out.push(
           direction(
             'below',
-            tag('words', { 'font-style': 'italic' }, hairpinWords(span)),
+            text('words', hairpinWords(span), { 'font-style': 'italic' }),
             tag('direction-type', {}, tag('dashes', { type: 'start', number })),
             placed(offset),
           ),
@@ -1860,7 +1863,11 @@ class PartWriter {
       else {
         if (qualifier)
           out.push(
-            direction('below', tag('words', { 'font-style': 'italic' }, qualifier), placed(offset)),
+            direction(
+              'below',
+              text('words', qualifier, { 'font-style': 'italic' }),
+              placed(offset),
+            ),
           )
         out.push(
           direction(
@@ -1868,7 +1875,7 @@ class PartWriter {
             tag('wedge', {
               type: span.form === 'cresc' ? 'crescendo' : 'diminuendo',
               number,
-              niente: span.niente && 'yes',
+              niente: span.niente && span.form === 'cresc' ? 'yes' : undefined,
               'print-object': span.hidden && 'no',
               'relative-y': tenths(span.offset?.hairpin?.y),
               'relative-x': tenths(span.offset?.hairpin?.x),

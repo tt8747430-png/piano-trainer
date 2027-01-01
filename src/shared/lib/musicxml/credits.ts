@@ -12,17 +12,31 @@ const ARRANGED_BY =
 
 const BARE_COPYRIGHT = /^(?:copyright|©|\(c\)|\s)*$/i
 
-export function musicBy(credit: string | undefined): { composer?: string; arranger?: string } {
-  const lines = (credit ?? '').split('\n').map(oneLine).filter(Boolean)
-  const composer = lines.filter((line) => !ARRANGED_BY.test(line)).join(', ')
-  const arranger = lines.find((line) => ARRANGED_BY.test(line))?.replace(ARRANGED_BY, '')
-  return { ...(composer ? { composer } : {}), ...(arranger ? { arranger } : {}) }
+export const together = (named: readonly string[]): string | undefined =>
+  [...new Set(named.filter(Boolean))].join(', ') || undefined
+
+export function musicBy(credits: readonly string[]): {
+  readonly composer?: string | undefined
+  readonly arranger?: string | undefined
+} {
+  const lines = credits.flatMap((credit) => credit.split('\n')).map(oneLine)
+  return {
+    composer: together(lines.filter((line) => !ARRANGED_BY.test(line))),
+    arranger: together(
+      lines.filter((line) => ARRANGED_BY.test(line)).map((line) => line.replace(ARRANGED_BY, '')),
+    ),
+  }
 }
 
-export const copyrightOf = (rights: string | undefined): string | undefined =>
-  rights === undefined || BARE_COPYRIGHT.test(rights) ? undefined : rights
+export const copyrightOf = (rights: readonly string[]): string | undefined =>
+  together(rights.filter((each) => !BARE_COPYRIGHT.test(each)))
 
-export function creditOf(root: XmlElement, type: 'title' | 'subtitle'): string | undefined {
+export const UNTYPED = ''
+
+export function creditOf(
+  root: XmlElement,
+  type: 'title' | 'subtitle' | typeof UNTYPED,
+): string | undefined {
   const credits = childrenOf(root, 'credit').filter(
     (each) => (each.attrs.page ?? '1') === '1' && typeOf(each) === type,
   )
