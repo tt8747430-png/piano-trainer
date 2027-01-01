@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { defaultBand } from '@/entities/piece'
 import { catalogPatterns, styleBook } from '@/entities/pattern'
-import { textToSheet, type ChordSheet } from '@piano/music/arrangement'
+import { SECTION, textToSheet, type ChordSheet } from '@piano/music/arrangement'
 import { readMidiFile } from '@/shared/lib/read-midi-file'
 import type { Sound } from '@/shared/lib/schedule'
 import { bandMidi, bandSounds, createChordEngine, writtenPiano, type PlayPlan } from './engine'
@@ -149,7 +149,7 @@ describe('the band playing in time', () => {
       style,
       tempo: 120,
       settings: { ...defaultBand(), countIn: 0, plays },
-      silent,
+      silent: () => silent,
     }
     const engine = createChordEngine({
       audio: {
@@ -171,6 +171,9 @@ describe('the band playing in time', () => {
     return {
       engine,
       bars,
+      change(next: Partial<PlayPlan>) {
+        plan = { ...plan, ...next }
+      },
       loop(section: number | null) {
         plan = { ...plan, loop: section }
       },
@@ -203,6 +206,33 @@ describe('the band playing in time', () => {
     loop(null)
     run(30)
     expect(bars.join('')).toBe('23232323' + '0123')
+  })
+
+  it.each<[string, string, Partial<PlayPlan>, string]>([
+    [
+      'a section is added above',
+      'C 4/4; intro: Am | Dm; verse: C | F; chorus: G | C',
+      {},
+      '014' + '5',
+    ],
+    ['a repeat is added above', 'C 4/4; verse x2: C | F; chorus: G | C', {}, '012' + '3' + '45'],
+    ['the section it is in gets shorter', 'C 4/4; verse: C; chorus: G | C', {}, '0' + '12'],
+  ])('plays on from the same bar when %s', (_, text, rest, heard) => {
+    const { engine, bars, change, run } = performed({})
+    engine.play()
+    run(heard.startsWith('014') ? 3 : 1)
+    change({ sheet: sheetNamed(text), ...rest })
+    run(30)
+    expect(bars.join('')).toBe(heard)
+  })
+
+  it('goes on with the song when an arranger’s own introduction is put before it', () => {
+    const { engine, bars, change, run } = performed({})
+    engine.play()
+    run(1)
+    change({ arranger: { start: [SECTION.intro[1]], presses: [] } })
+    run(30)
+    expect(bars.join('')).toBe('0123')
   })
 })
 

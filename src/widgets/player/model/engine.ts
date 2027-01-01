@@ -15,6 +15,7 @@ import {
   imitatedPlay,
   MAINS,
   playedBars,
+  quartersPerBeat,
   sheetToChart,
   type ArrangerPress,
   type Band,
@@ -33,7 +34,6 @@ import {
   beatsToTicks,
   GM_PROGRAMS,
   isBassSound,
-  beatIsDotted,
   meterParts,
   TICKS_PER_BEAT,
   type BassSound,
@@ -50,6 +50,7 @@ import {
   type Sound,
 } from '@/shared/lib/schedule'
 import type { Ticker } from '@/shared/lib/ticker'
+import { sectionNow } from './section-moves'
 
 export interface PlayPlan {
   readonly sheet: ChordSheet
@@ -57,7 +58,7 @@ export interface PlayPlan {
   readonly tempo: number
   readonly settings: SongBand
   readonly block?: boolean
-  readonly silent?: boolean
+  readonly silent?: () => boolean
   readonly arranger?: ArrangerTake
   readonly loop?: number | null
 }
@@ -307,8 +308,7 @@ interface BandNames {
 
 export function bandMidi(plan: PlayPlan, title: string, names: BandNames): Uint8Array<ArrayBuffer> {
   const { band, style } = arranged(plan, null)
-  const compound = beatIsDotted(plan.sheet.meter)
-  const click = compound ? 1.5 : 1
+  const click = quartersPerBeat(plan.sheet.meter)
   const fileTick = (tick: number) => Math.round((tick * MIDI_DIVISION * click) / TICKS_PER_BEAT)
   const end = fileTick(band.totalTicks)
   const { count, unit } = meterParts(plan.sheet.meter)
@@ -400,6 +400,30 @@ const recordedSounds = (sounds: readonly Sound[]): Sound[] => [
   ...sounds.filter((sound) => sound.kind === 'drum'),
 ]
 
+interface Cursor {
+  readonly bar: number
+  readonly beat: number
+}
+
+function placeIn(was: Arranged, now: Arranged, place: Cursor): Cursor {
+  const held = was.band.bars[place.bar]
+  const { bars } = now.band
+  if (!held || place.bar < was.intro) {
+    const still = place.bar < now.intro && was.intro === now.intro
+    return still ? place : { bar: now.intro, beat: 0 }
+  }
+  const section = sectionNow(was.sheet, now.sheet, held.section)
+  const inSection = bars.flatMap((bar, at) =>
+    at >= now.intro && bar.section === section ? [{ bar, at }] : [],
+  )
+  const through = Math.min(held.repeat, inSection.at(-1)?.bar.repeat ?? 0)
+  const pass = inSection.filter(({ bar }) => bar.repeat === through)
+  const same = pass.find(({ bar }) => bar.bar === held.bar)
+  if (same) return { bar: same.at, beat: place.beat }
+  const last = pass.at(-1)
+  return { bar: last ? last.at + 1 : now.intro + place.bar - was.intro, beat: 0 }
+}
+
 export function createChordEngine({
   audio,
   ticker,
@@ -419,7 +443,7 @@ export function createChordEngine({
   let state: TransportState = { playing: false, lit: null, beat: null, lamp: null, counting: null }
   let cache: Arranged | null = null
   let stopTicker: (() => void) | null = null
-  let next: { bar: number; beat: number } | null = null
+  let next: Cursor | null = null
   let nextAt = 0
   let count: { readonly from: number; readonly perBeat: number; readonly beats: number } | null =
     null
@@ -454,7 +478,7 @@ export function createChordEngine({
     return Math.max(0, 1 - into / fading.seconds)
   }
   const gain = (sound: Sound) =>
-    (plan().silent && sound.kind !== 'click' ? 0 : mixGain(plan().settings, sound)) * fade()
+    (plan().silent?.() && sound.kind !== 'click' ? 0 : mixGain(plan().settings, sound)) * fade()
 
   const finish = () => {
     stopTicker?.()
@@ -477,7 +501,9 @@ export function createChordEngine({
   const queue = () => {
     while (next && nextAt <= audio.now() + LOOKAHEAD) {
       const current = plan()
-      cache = arranged(current, cache)
+      const was = cache
+      cache = arranged(current, was)
+      if (was && was !== cache) next = placeIn(was, cache, next)
       const { band, windows, marks } = cache
       const loop = current.loop ?? null
       const { first, last } = range(cache, loop)
@@ -516,8 +542,8 @@ export function createChordEngine({
             seconds,
           ),
         )
+      if (window.from === band.bars[window.bar]?.startTick) onBar(window.bar - cache.intro, nextAt)
       const handle = audio.play(sounds, nextAt, gain)
-      if (window.from === band.bars[window.bar]?.startTick) onBar(window.bar, nextAt)
       queued = [
         ...queued.filter((each) => each.at > audio.now() - 10),
         {
@@ -532,7 +558,7 @@ export function createChordEngine({
       const length = seconds(window.to - window.from)
       nextAt += length
       if (ringing) {
-        ending = nextAt + (current.silent ? 0 : TAIL)
+        ending = nextAt + (current.silent?.() ? 0 : TAIL)
         next = null
       } else if (following && following.bar <= last) {
         const barStart = band.bars[following.bar]?.startTick ?? 0
@@ -583,7 +609,7 @@ export function createChordEngine({
       const { sounds } = bandSounds(plan())
       await Promise.all([audio.soundsReady(), audio.need(recordedSounds(sounds))])
     },
-    play({ from, at: given }: { from?: BoxPlace; at?: number } = {}): number {
+    play({ from, at: given }: { from?: BoxPlace; at?: number } = {}): void {
       if (stopTicker) finish()
       void audio.unlock()
       audio.stop()
@@ -604,7 +630,7 @@ export function createChordEngine({
       const at = Math.max(given ?? 0, audio.now() + PLAY_DELAY)
       nextAt = at
       count = null
-      if (current.settings.countIn) {
+      if (given === undefined && current.settings.countIn) {
         const beats = beatsPerBar(current.sheet.meter)
         const bar = (barTicks(current.sheet.meter) * 60) / (current.tempo * TICKS_PER_BEAT)
         const clicks: Sound[] = Array.from(
@@ -630,7 +656,6 @@ export function createChordEngine({
       }
       onChange()
       stopTicker = ticker(tick)
-      return queued[0]?.at ?? nextAt
     },
     stop() {
       if (!stopTicker || fading) return

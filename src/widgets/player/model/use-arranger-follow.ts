@@ -1,14 +1,16 @@
 import { useReportError } from '@piano/ui/lib'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ArrangerStatus } from '@/shared/api/midi'
 import {
   arrangerCues,
-  CLOCKS_PER_BEAT,
+  clocksPerBeat,
   isIntro,
   mainOf,
+  SECTION,
   sectionControl,
   type ChordSheet,
 } from '@piano/music/arrangement'
+import { beatsPerBar, type Meter } from '@piano/music'
 import { PLAY_DELAY } from '@/shared/api/audio'
 import { useServices } from '@/shared/lib/services'
 
@@ -23,8 +25,10 @@ interface ArrangerLink {
   readonly status: ArrangerStatus | null
   readonly section: number | null
   readonly waiting: boolean
-  start(at: number, tempo: number, pressed: readonly number[], main: (at: number) => void): void
-  soon(): number
+  readonly reports: boolean
+  running(): boolean
+  start(at: number, bar: number, pressed: readonly number[]): void
+  startWithIntro(pressed: readonly number[], main: (at: number) => void): void
   bar(bar: number, at: number): void
   stop(ending?: boolean): void
   press(section: number): void
@@ -38,19 +42,28 @@ interface Clock {
   until: number | null
 }
 
-export function useArrangerFollow(sheet: ChordSheet, on: boolean, tempo: number): ArrangerLink {
+const clockGap = (tempo: number, meter: Meter): number => 60_000 / (tempo * clocksPerBeat(meter))
+
+export function useArrangerFollow(
+  sheet: ChordSheet,
+  on: boolean,
+  tempo: number,
+  loop: number | null,
+): ArrangerLink {
   const { arranger, audio } = useServices()
   const report = useReportError()
-  const cues = useMemo(() => arrangerCues(sheet), [sheet])
+  const cues = useMemo(() => arrangerCues(sheet, loop), [sheet, loop])
+  const { meter } = sheet
   const [status, setStatus] = useState<ArrangerStatus | null>(null)
   const [section, setSection] = useState<number | null>(null)
   const [waiting, setWaiting] = useState(false)
-  const plan = useRef(cues)
-  useEffect(() => {
-    plan.current = cues
-  }, [cues])
   const clock = useRef<Clock>({ next: 0, gap: 0, timer: null, until: null })
-  const reports = useRef(false)
+  const plan = useRef({ cues, tempo, meter })
+  useLayoutEffect(() => {
+    plan.current = { cues, tempo, meter }
+    clock.current.gap = clockGap(tempo, meter)
+  }, [cues, tempo, meter])
+  const [reports, setReports] = useState(false)
   const onMain = useRef<((at: number) => void) | null>(null)
   const connect = useRef<() => void>(() => undefined)
 
@@ -74,11 +87,12 @@ export function useArrangerFollow(sheet: ChordSheet, on: boolean, tempo: number)
     if (!on) return
     const offStatus = arranger.onStatus((linked) => {
       setStatus(linked)
+      if (linked.state !== 'connected') halt()
       if (linked.state === 'failed') report(linked.error, window.location.pathname)
     })
     const offTransport = arranger.onTransport((event) => {
       if (event.kind === 'section') {
-        reports.current = true
+        setReports(true)
         setSection(event.section)
         const main = onMain.current
         if (main && mainOf(event.section) !== null && !isIntro(event.section)) {
@@ -90,7 +104,7 @@ export function useArrangerFollow(sheet: ChordSheet, on: boolean, tempo: number)
     })
     connect.current = () =>
       void arranger.connect().then((linked) => {
-        if (linked.state === 'connected') send(plan.current.start)
+        if (linked.state === 'connected') send(plan.current.cues.start)
       })
     connect.current()
     return () => {
@@ -112,62 +126,61 @@ export function useArrangerFollow(sheet: ChordSheet, on: boolean, tempo: number)
         .forEach((ss) => arranger.send(sectionControl(Number(ss))))
   }, [on, status, opening, arranger])
 
-  useEffect(() => {
-    clock.current.gap = 60_000 / (tempo * CLOCKS_PER_BEAT)
-  }, [tempo])
-
   const acts = useMemo(() => {
     const toPage = (at: number) => {
       const now = performance.now()
       return now + (at - audio.audioTimeAt(now)) * 1000
     }
-    return {
-      start(begin: number, pace: number, pressed: readonly number[], main: (at: number) => void) {
-        halt()
-        const at = toPage(begin)
-        const opening = [...plan.current.start, ...pressed]
-        send(opening)
-        if (opening.some(isIntro) && reports.current) {
-          onMain.current = main
-          setWaiting(true)
-        }
-        arranger.send(MIDI_START, at)
-        const each: Clock = {
-          next: at,
-          gap: 60_000 / (pace * CLOCKS_PER_BEAT),
-          timer: null,
-          until: null,
-        }
-        const pump = () => {
-          const horizon = performance.now() + CLOCK_AHEAD_MS
-          while (each.next <= horizon) {
-            if (each.until !== null && each.next >= each.until) {
-              halt()
-              arranger.send(MIDI_STOP)
-              return
-            }
-            arranger.send(MIDI_CLOCK, each.next)
-            each.next += each.gap
+    const run = (at: number, opening: readonly number[]) => {
+      halt()
+      send(opening)
+      arranger.send(MIDI_START, at)
+      const { tempo, meter } = plan.current
+      const each: Clock = { next: at, gap: clockGap(tempo, meter), timer: null, until: null }
+      const pump = () => {
+        const horizon = performance.now() + CLOCK_AHEAD_MS
+        while (each.next <= horizon) {
+          if (each.until !== null && each.next >= each.until) {
+            halt()
+            arranger.send(MIDI_STOP)
+            return
           }
+          arranger.send(MIDI_CLOCK, each.next)
+          each.next += each.gap
         }
-        clock.current = each
-        pump()
-        each.timer = setInterval(pump, CLOCK_EVERY_MS)
+      }
+      clock.current = each
+      pump()
+      each.timer = setInterval(pump, CLOCK_EVERY_MS)
+    }
+    return {
+      running: () => clock.current.timer !== null && clock.current.until === null,
+      start(begin: number, bar: number, pressed: readonly number[]) {
+        const main = plan.current.cues.mains[bar]
+        run(toPage(begin), [
+          ...(main ? [SECTION.main[main]] : []),
+          ...pressed.filter((ss) => !isIntro(ss)),
+        ])
       },
-      soon: () => audio.now() + PLAY_DELAY,
+      startWithIntro(pressed: readonly number[], main: (at: number) => void) {
+        run(toPage(audio.now() + PLAY_DELAY), [...plan.current.cues.start, ...pressed])
+        onMain.current = main
+        setWaiting(true)
+      },
       bar(bar: number, at: number) {
-        if (clock.current.timer) send(plan.current.bars[bar] ?? [], toPage(at))
+        if (clock.current.timer) send(plan.current.cues.bars[bar] ?? [], toPage(at))
       },
       stop(ending = false) {
         if (!clock.current.timer || clock.current.until !== null) return
         if (ending) {
+          const { tempo, meter } = plan.current
           clock.current.until =
-            performance.now() + clock.current.gap * CLOCKS_PER_BEAT * 4 * ENDING_BARS
+            performance.now() + (60_000 / tempo) * beatsPerBar(meter) * ENDING_BARS
           return
         }
         halt()
         arranger.send(MIDI_STOP)
-        send(plan.current.start)
+        send(plan.current.cues.start)
       },
       press(ss: number) {
         send([ss])
@@ -176,5 +189,5 @@ export function useArrangerFollow(sheet: ChordSheet, on: boolean, tempo: number)
     }
   }, [arranger, audio, send, halt])
 
-  return { status, section, waiting, ...acts }
+  return { status, section, waiting, reports, ...acts }
 }

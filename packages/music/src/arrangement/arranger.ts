@@ -1,4 +1,4 @@
-import { beatsToTicks } from '@piano/music'
+import { beatIsDotted, beatsToTicks, type Meter } from '@piano/music'
 import {
   MAINS,
   playedBars,
@@ -24,11 +24,14 @@ export const isIntro = (ss: number): boolean =>
 
 interface ArrangerCues {
   readonly start: readonly number[]
+  readonly mains: readonly (Main | null)[]
   readonly bars: readonly (readonly number[])[]
 }
 
-export function arrangerCues(sheet: ChordSheet): ArrangerCues {
+export function arrangerCues(sheet: ChordSheet, loop: number | null = null): ArrangerCues {
   const order = playedBars(sheet)
+  const loopStart = order.find((bar) => bar.section === loop)
+  const loopEnd = order.findLast((bar) => bar.section === loop)
   const mainOn = (bar: PlayedBar | undefined): Main | null =>
     bar ? (sheet.sections[bar.section]?.marks.mains[bar.repeat] ?? null) : null
   const first = order[0]
@@ -39,9 +42,12 @@ export function arrangerCues(sheet: ChordSheet): ArrangerCues {
     ...(intro ? [SECTION.intro[intro]] : []),
   ]
   let playing = opening
+  const mains: (Main | null)[] = []
   const bars = order.map((bar, at): number[] => {
-    const next = order[at + 1]
-    const passEnds = !next || next.section !== bar.section || next.repeat !== bar.repeat
+    mains.push(playing)
+    const next = bar === loopEnd ? loopStart : order[at + 1]
+    const passEnds =
+      bar === loopEnd || !next || next.section !== bar.section || next.repeat !== bar.repeat
     if (!passEnds) return []
     const marks = sheet.sections[bar.section]?.marks
     if (!next && marks?.ending) return [SECTION.ending[marks.ending]]
@@ -63,10 +69,13 @@ export function arrangerCues(sheet: ChordSheet): ArrangerCues {
     playing = main
     return [SECTION.main[main]]
   })
-  return { start, bars }
+  return { start, mains, bars }
 }
 
-export const CLOCKS_PER_BEAT = 24
+const CLOCKS_PER_QUARTER = 24
+
+export const quartersPerBeat = (meter: Meter): number => (beatIsDotted(meter) ? 1.5 : 1)
+export const clocksPerBeat = (meter: Meter): number => CLOCKS_PER_QUARTER * quartersPerBeat(meter)
 
 const INTRO_OF = new Map<number, ArrangerNumber>([
   [SECTION.intro[1], 1],

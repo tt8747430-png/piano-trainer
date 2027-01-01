@@ -5,7 +5,7 @@ import { createChordEngine, type BoxPlace, type PlayPlan, type TransportState } 
 
 interface ChordTransport extends TransportState {
   ready(): Promise<void>
-  play(from?: BoxPlace, at?: number): number
+  play(from?: BoxPlace, at?: number): void
   stop(): void
   nextBar(): number
 }

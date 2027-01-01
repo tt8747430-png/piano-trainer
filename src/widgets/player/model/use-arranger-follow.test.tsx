@@ -25,9 +25,9 @@ it('lets an ending pressed on the arranger play on when the band has stopped', a
   const sheet = textToSheet('C 4/4; verse: C | G')
   if (!sheet) throw new Error('not a chord sheet')
   vi.useFakeTimers()
-  const { result } = await renderHook(() => useArrangerFollow(sheet, true, 120))
+  const { result } = await renderHook(() => useArrangerFollow(sheet, true, 120, null))
   const stops = () => services.sent.filter(([byte]) => byte === 0xfc).length
-  result.current.start(performance.now() / 1000, 120, [], () => undefined)
+  result.current.start(performance.now() / 1000, 0, [])
   result.current.press(SECTION.ending[1])
   result.current.stop(true)
   result.current.stop(false)
@@ -35,4 +35,21 @@ it('lets an ending pressed on the arranger play on when the band has stopped', a
   expect(stops()).toBe(0)
   vi.advanceTimersByTime(8000)
   expect(stops()).toBe(1)
+})
+
+it.each([
+  ['C 4/4; verse: C | G', 24],
+  ['C 6/8; verse: C | G', 36],
+])('sends the clocks of one beat of %s in its time', async (text, clocks) => {
+  const sheet = textToSheet(text)
+  if (!sheet) throw new Error('not a chord sheet')
+  vi.useFakeTimers()
+  const { result } = await renderHook(() => useArrangerFollow(sheet, true, 60, null))
+  services.sent.length = 0
+  const count = () => services.sent.filter(([byte]) => byte === 0xf8).length
+  result.current.start(performance.now() / 1000, 0, [])
+  vi.advanceTimersByTime(1000)
+  const first = count()
+  vi.advanceTimersByTime(1000)
+  expect(Math.abs(count() - first - clocks)).toBeLessThanOrEqual(1)
 })

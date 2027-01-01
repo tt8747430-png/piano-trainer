@@ -112,11 +112,12 @@ export {
 } from './types'
 export {
   arrangerCues,
-  CLOCKS_PER_BEAT,
+  clocksPerBeat,
   imitatedOrder,
   imitatedPlay,
   isIntro,
   mainOf,
+  quartersPerBeat,
   SECTION,
   sectionControl,
   type ArrangerPress,

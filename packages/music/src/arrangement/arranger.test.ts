@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { arrangerCues, SECTION } from './arranger'
+import { arrangerCues, clocksPerBeat, SECTION } from './arranger'
 import { sheetNamed } from './testing'
 
 const { main, fill, intro, ending } = SECTION
@@ -50,6 +50,26 @@ describe('the section buttons a sheet presses on an arranger keyboard', () => {
     ],
     ['the ending in the last bar', 'C 4/4; verse mA: C; chorus e3: G', [main.A], [[], [ending[3]]]],
   ])('%s', (_, text, start, bars) => {
-    expect(cuesOf(text)).toEqual({ start, bars })
+    expect(cuesOf(text)).toMatchObject({ start, bars })
   })
+})
+
+it('knows the main that plays as each bar begins', () => {
+  expect(cuesOf('C 4/4; verse mA: C | F; chorus: G; bridge mB: C').mains).toEqual([
+    'A',
+    'A',
+    'A',
+    'B',
+  ])
+})
+
+it('stays in a looped section: no fill or ending out of it, and its first main comes back', () => {
+  const looped = (text: string) => arrangerCues(sheetNamed(text), 0).bars
+  expect(looped('C 4/4; verse mA fill: C; chorus mB: G')[0]).toEqual([])
+  expect(looped('C 4/4; verse x2 mAB: C; chorus mC: G').slice(0, 2)).toEqual([[main.B], [main.A]])
+  expect(looped('C 4/4; verse mA e2: C | G')).toEqual([[], []])
+})
+
+it.each(['4/4', '3/4', '6/8', '12/8'] as const)('gives a beat of %s its clocks', (meter) => {
+  expect(clocksPerBeat(meter)).toBe(meter.endsWith('/8') ? 36 : 24)
 })

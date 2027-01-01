@@ -52,28 +52,29 @@ export function useArrangerPlay({
   const { shown: sheet, tempo, sheet: own, history } = hand
   const [looped, setLoop] = useState<number | null>(null)
   useSectionMoves(hand, (place) => setLoop(looped === null ? null : place(looped)))
-  const link = useArrangerFollow(sheet, follow, tempo)
+  const link = useArrangerFollow(sheet, follow, tempo, looped)
   const connected = follow && link.status?.state === 'connected'
   const standIn = follow && !connected
   const [take, setTake] = useState<ArrangerTake>(NO_TAKE)
-  const arrangerIntro = connected && sheet.sections[0]?.marks.intro != null
-  const started = useRef(false)
-  const early = useRef<{ bar: number; at: number }[]>([])
+  const arrangerIntro =
+    connected &&
+    link.reports &&
+    (sheet.sections[0]?.marks.intro != null || take.start.some(isIntro))
   const transport = useChordTransport(
     {
       sheet,
       style,
       tempo,
-      settings: arrangerIntro ? { ...settings, countIn: 0 } : settings,
+      settings,
       block,
       loop: looped,
-      ...(connected ? { silent: true } : {}),
+      ...(connected ? { silent: link.running } : {}),
       ...(standIn ? { arranger: take } : {}),
     },
     (bar, at) => {
-      if (!connected) return
-      if (started.current) link.bar(bar, at)
-      else early.current.push({ bar, at })
+      if (!connected || bar < 0) return
+      if (!link.running()) link.start(at, bar, take.start)
+      link.bar(bar, at)
     },
   )
   const playing = transport.playing || link.waiting
@@ -85,7 +86,6 @@ export function useArrangerPlay({
   useEffect(() => {
     if (ran.current && !transport.playing) {
       stopLink(endsOnEnding)
-      started.current = false
       setTake((each) => ({ start: each.start.filter((ss) => !isIntro(ss)), presses: [] }))
     }
     ran.current = transport.playing
@@ -100,8 +100,6 @@ export function useArrangerPlay({
   )
   const start = (from?: BoxPlace) => {
     if (!playable) return
-    early.current = []
-    started.current = false
     if (!connected) {
       const ask = ++asked.current
       void transport.ready().then(() => {
@@ -109,17 +107,9 @@ export function useArrangerPlay({
       })
       return
     }
-    const startLink = (at: number, main: (at: number) => void) => {
-      link.start(at, tempo, take.start, main)
-      started.current = true
-      early.current.forEach((each) => link.bar(each.bar, each.at))
-      early.current = []
-    }
-    if (arrangerIntro && !from && looped === null) {
-      startLink(link.soon(), (at) => transport.play(undefined, at))
-      return
-    }
-    startLink(transport.play(from), () => undefined)
+    if (arrangerIntro && !from && looped === null)
+      link.startWithIntro(take.start, (at) => transport.play(undefined, at))
+    else transport.play(from)
   }
   const stop = () => {
     asked.current++
