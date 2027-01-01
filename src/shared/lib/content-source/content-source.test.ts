@@ -110,6 +110,29 @@ describe('alignCatalogs', () => {
     })
   })
 
+  describe('a guess nobody has checked', () => {
+    const edited = 'A major triad has a major third under a minor third.'
+    const once = lesson(`## Triads\n\n${ONE}\n\n${edited}\n\n${THREE}`)
+    const guessed = aligned(before, once, catalog)
+
+    it('is still a guess when its English goes and comes back', () => {
+      const without = lesson(`## Triads\n\n${ONE}\n\n${THREE}`)
+      const result = aligned(without, once, aligned(once, without, guessed))
+      expect(entryFor(result, 'text', edited)).toMatchObject({ state: 'fuzzy', prev_src: TWO })
+    })
+
+    it('keeps the English it was translated from through a second edit', () => {
+      const again = 'A major triad has a major third under one minor third.'
+      const twice = lesson(`## Triads\n\n${ONE}\n\n${again}\n\n${THREE}`)
+      const result = aligned(once, twice, guessed)
+      expect(entryFor(result, 'text', again)).toMatchObject({
+        tgt: `ru: ${TWO}`,
+        state: 'fuzzy',
+        prev_src: TWO,
+      })
+    })
+  })
+
   it('keeps what is gone as obsolete and leaves new text untranslated', () => {
     const fresh = 'Inversions come next.'
     const result = aligned(before, lesson(`## Triads\n\n${ONE}\n\n${fresh}`), catalog)

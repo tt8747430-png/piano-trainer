@@ -72,8 +72,9 @@ function closest(src: string, at: number, candidates: readonly Candidate[]): Cat
 
 const kept = (entry: CatalogEntry, src: string): CatalogEntry => {
   if (entry.state !== 'obsolete') return { ...entry, src }
-  const { prev_src: _, ...rest } = entry
-  return { ...rest, src, state: entry.tgt ? 'translated' : 'untranslated' }
+  const state =
+    entry.tgt === '' ? 'untranslated' : entry.prev_src === undefined ? 'translated' : 'fuzzy'
+  return { ...entry, src, state }
 }
 
 export function alignSegments(
@@ -104,7 +105,7 @@ export function alignSegments(
     aligned.set(
       hash,
       near
-        ? { context, src, tgt: near.tgt, state: 'fuzzy', prev_src: near.src }
+        ? { context, src, tgt: near.tgt, state: 'fuzzy', prev_src: near.prev_src ?? near.src }
         : { context, src, tgt: '', state: 'untranslated' },
     )
   })
