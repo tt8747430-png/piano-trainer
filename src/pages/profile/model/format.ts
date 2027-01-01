@@ -1,7 +1,6 @@
-import { useLocale } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import { dateOfDay } from '@/entities/progress'
-import { formatLocale } from '@piano/ui/lib'
+import { formatLocale, useLocale } from '@piano/ui/lib'
 
 const WHOLE_HOURS = 10
 

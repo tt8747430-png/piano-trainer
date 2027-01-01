@@ -21,7 +21,6 @@ import { LessonView, type UpLink } from '@/widgets/document'
 interface WayLink {
   readonly link: ReactElement
   readonly label: string
-  readonly title?: string
   readonly ahead?: boolean
 }
 
@@ -84,7 +83,7 @@ export function LessonLayout({
         titleStyle="on-page"
       />
       <LessonView
-        key={lesson.id}
+        key={step}
         lesson={lesson}
         up={track.up}
         onward={{

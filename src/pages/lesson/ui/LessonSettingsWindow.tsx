@@ -18,7 +18,7 @@ import { DraftHistoryRows, useContentRemoval, useLessonDraft } from '@/features/
 import { useRenameItem } from '@/features/manage-items'
 import { ResetStepsRow } from '@/features/progress'
 import { localText } from '@/shared/i18n'
-import { pathTo, type SettingsWindowOpen, shareLink } from '@/shared/lib'
+import { pathTo, type SettingsWindowOpen, shareLink, up, useLeaveDeleted } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { ItemPicture, PAGE_TILES } from '@piano/ui/music'
 import { Group, Row, say, sayUndo, Dialog } from '@piano/ui'
@@ -130,6 +130,7 @@ function LessonSettings({
   const locale = useLocale()
   const { account } = useAccount()
   const navigate = useNavigate()
+  const leave = useLeaveDeleted()
   const deleteItems = useDeleteItems()
   const renameItem = useRenameItem()
   const title = localText(lesson.title, locale)
@@ -141,23 +142,20 @@ function LessonSettings({
     enabled: removable,
     onDeleted: () =>
       where.kind === 'level'
-        ? void navigate({
-            to: '/levels/$levelId',
-            params: { levelId: where.levelId },
-            replace: true,
-          })
+        ? void leave([path], up({ to: '/levels/$levelId', params: { levelId: where.levelId } }))
         : undefined,
   })
   const remove =
     where.kind === 'personal'
       ? () => {
-          void navigate(
+          const home =
             where.courseId === undefined
-              ? { to: '/', replace: true }
-              : { to: '/courses/$courseId', params: { courseId: where.courseId }, replace: true },
-          )
-          const deleted = deleteItems({ lessons: [lesson.id] })
-          sayUndo(t('common:item.deleted', { title }), deleted?.undo)
+              ? up({ to: '/' })
+              : up({ to: '/courses/$courseId', params: { courseId: where.courseId } })
+          void leave([path], home).then(() => {
+            const deleted = deleteItems({ lessons: [lesson.id] })
+            sayUndo(t('common:item.deleted', { title }), deleted?.undo)
+          })
         }
       : removable
         ? removal
@@ -207,7 +205,7 @@ function LessonSettings({
                   t('common:item.copyName', { name: title }),
                   locale,
                 )
-                if (!copy) return
+                if (!copy) return say(t('personal.lessonsFull'))
                 say(t('common:item.duplicated'))
                 void navigate({ to: '/lessons/$lessonId', params: { lessonId: copy } })
               }}

@@ -25,19 +25,14 @@ export function CourseLessonPage() {
   )
   return (
     <LessonLayout
-      key={lessonId}
+      key={`${courseId}/${lessonId}`}
       lesson={place.lesson}
       step={courseLessonStepId(courseId, lessonId)}
       edit={
         editsContent(account)
           ? {
               editing: false,
-              onDone: () =>
-                void navigate({
-                  to: '/courses/$courseId/$lessonId',
-                  params: { courseId, lessonId },
-                  replace: true,
-                }),
+              onDone: () => undefined,
               onEdit: () =>
                 void navigate({
                   to: '/courses/$courseId/$lessonId/edit',
@@ -80,15 +75,13 @@ export function CourseLessonPage() {
               link: lessonLink(next.id),
               label: t('track.next'),
               ahead: true,
-              title: localText(next.title, locale),
             }
           : place.course.songs.length > 0
             ? {
                 link: <Link {...course} hash={COURSE_SONGS} />,
                 label: t('track.toCourseSongs'),
-                title: courseTitle,
               }
-            : { link: <Link {...course} />, label: t('track.courseDone'), title: courseTitle },
+            : { link: <Link {...course} />, label: t('track.courseDone') },
       }}
     />
   )

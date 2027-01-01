@@ -135,7 +135,7 @@ function stemsDown(event: ScoreEvent, middle: number): boolean {
   return Math.max(...steps) + Math.min(...steps) >= 2 * middle
 }
 
-export function phraseSide(score: Score, span: ScoreSpan, voicesOf: VoicesOf): CurveSide {
+function phraseSide(score: Score, span: ScoreSpan, voicesOf: VoicesOf): CurveSide {
   const under = score.measures
     .slice(measureAt(score.measures, span.from), measureAt(score.measures, span.to) + 1)
     .map((measure) => ({

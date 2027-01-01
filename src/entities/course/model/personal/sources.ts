@@ -148,9 +148,8 @@ export function personalCourseSource(store: PersonalStore, lessons: Lessons): Co
     save: (id, change) => {
       const record = recordAt(id)
       if (!record) return false
-      const title = change.title ? keptText(change.title, keptName) : record.title
-      const summary = change.summary ? keptText(change.summary, keptSummary) : record.summary
-      if (!title || !summary) return false
+      const title = keptText(change.title, keptName) ?? record.title
+      const summary = keptText(change.summary, keptSummary) ?? record.summary
       return write({ ...record, title, summary, lessons: change.lessons ?? record.lessons })
     },
     lessonIds: (id) => recordAt(id)?.lessons ?? [],

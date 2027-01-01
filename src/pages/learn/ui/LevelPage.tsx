@@ -2,11 +2,9 @@ import { useLocale } from '@piano/ui/lib'
 import { ScreenHeader } from '@piano/ui'
 import { useParams, useSearch } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
-import { useCan } from '@/entities/library'
 import { journeyById, type Journey } from '@/entities/lesson'
 import { localText } from '@/shared/i18n'
-import { useSetSearch } from '@/shared/lib'
-import { LevelEditor, LevelLessons, type LearnEdit } from '@/widgets/collection'
+import { LevelEditor, LevelLessons, useLearnEdit } from '@/widgets/collection'
 
 export function LevelPage() {
   const { levelId } = useParams({ from: '/shell/levels/$levelId' })
@@ -16,29 +14,13 @@ export function LevelPage() {
 
 function Level({ journey }: { journey: Journey }) {
   const locale = useLocale()
-  const { edit } = useSearch({ from: '/shell/levels/$levelId' })
-  const show = useSetSearch<LearnEdit>()
-  const editable = useCan('reorder', { curriculum: 'level' })
-  const editing = edit && editable
+  const search = useSearch({ from: '/shell/levels/$levelId' })
+  const learnEdit = useLearnEdit(search, { curriculum: 'level' })
   const title = localText(journey.title, locale)
   const bar = (actions: ReactNode) => (
-    <ScreenHeader
-      title={title}
-      titleStyle="on-page"
-      back
-      edit={
-        editable
-          ? {
-              editing,
-              onEdit: () => show({ edit: true }),
-              onDone: () => show({ edit: false }),
-              publish: actions,
-            }
-          : undefined
-      }
-    />
+    <ScreenHeader title={title} titleStyle="on-page" back edit={learnEdit.action(actions)} />
   )
-  if (editing)
+  if (learnEdit.editing)
     return (
       <div className="flex flex-col pb-8">
         <LevelEditor journey={journey} bar={bar} />

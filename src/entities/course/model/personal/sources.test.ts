@@ -54,3 +54,17 @@ describe('a personal course on a shelf', () => {
     })
   })
 })
+
+it('keeps the name when its field is emptied, and saves the rest of the change', () => {
+  const { store, courses, course } = personalCourse()
+  courses.save(course, {
+    title: { en: ' ', ru: 'Вечер' },
+    summary: { en: 'Ten minutes', ru: '' },
+    lessons: [],
+  })
+  expect(store.getState().courses[0]).toMatchObject({
+    title: { en: 'Evening practice' },
+    summary: { en: 'Ten minutes' },
+    lessons: [],
+  })
+})

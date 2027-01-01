@@ -3,14 +3,12 @@ import { useSearch } from '@tanstack/react-router'
 import { lazy, Suspense, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { About } from '@/entities/lesson'
-import { useCan } from '@/entities/library'
-import { useSetSearch } from '@/shared/lib'
 import {
   CourseShelves,
   CoursesAbout,
   ShelfEditor,
   type AboutEditing,
-  type LearnEdit,
+  useLearnEdit,
 } from '@/widgets/collection'
 
 const RichText = lazy(() => import('./about-text').then((module) => ({ default: module.RichText })))
@@ -37,31 +35,20 @@ function AboutEditor(editing: AboutEditing) {
 
 export function CoursesPage() {
   const { t } = useTranslation('learn')
-  const { edit } = useSearch({ from: '/shell/courses' })
-  const show = useSetSearch<LearnEdit>()
-  const editable = useCan('reorder', { curriculum: 'shelf' })
-  const editing = edit && editable
+  const search = useSearch({ from: '/shell/courses' })
+  const learnEdit = useLearnEdit(search, { curriculum: 'shelf' })
   const bar = (actions: ReactNode) => (
     <ScreenHeader
       title={t('courses')}
       titleStyle="large"
       back
       info={<CoursesAbout aboutView={aboutView} />}
-      edit={
-        editable
-          ? {
-              editing,
-              onEdit: () => show({ edit: true }),
-              onDone: () => show({ edit: false }),
-              publish: actions,
-            }
-          : undefined
-      }
+      edit={learnEdit.action(actions)}
     />
   )
   return (
     <div className="flex flex-col pb-8">
-      {editing ? (
+      {learnEdit.editing ? (
         <ShelfEditor bar={bar} AboutEditor={AboutEditor} />
       ) : (
         <>

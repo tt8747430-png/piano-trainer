@@ -48,7 +48,6 @@ export function BadgeMark({
   return (
     <span
       aria-hidden
-      data-tier={tier ?? undefined}
       className={cn(
         'grid shrink-0 place-items-center',
         SIZE[size],

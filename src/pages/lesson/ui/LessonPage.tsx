@@ -123,9 +123,8 @@ function LevelLesson({ lesson }: { lesson: Lesson }) {
               link: <Link to="/lessons/$lessonId" params={{ lessonId: next.id }} />,
               label: t('track.next'),
               ahead: true,
-              title: localText(next.title, locale),
             }
-          : { link: <Link {...journey} />, label: t('track.toJourney'), title: journeyTitle },
+          : { link: <Link {...journey} />, label: t('track.toJourney') },
       }}
     />
   )
@@ -136,13 +135,16 @@ function PersonalLesson({ lesson }: { lesson: Lesson }) {
   const edit = useEdit(lesson.id)
   const library = { to: '/' } as const
   const title = t('title')
-  const back = { link: <Link {...library} />, label: t('personal.back'), title }
+  const link = <Link {...library} />
   return (
     <LessonScreen
       lesson={lesson}
       edit={edit}
       place={<PlaceLink {...library}>{title}</PlaceLink>}
-      track={{ up: back, next: { ...back, label: t('track.toLearn') } }}
+      track={{
+        up: { link, label: t('personal.back'), title },
+        next: { link, label: t('track.toLearn') },
+      }}
     />
   )
 }
@@ -160,7 +162,6 @@ function InCourse({ lesson, course }: { lesson: Lesson; course: Course }) {
   const back = {
     link: <Link {...home} />,
     label: t('track.courseDone'),
-    title: localText(course.title, locale),
   }
   return (
     <LessonScreen
@@ -184,7 +185,6 @@ function InCourse({ lesson, course }: { lesson: Lesson; course: Course }) {
               link: <CourseLessonLink course={course} lessonId={next.id} />,
               label: t('track.next'),
               ahead: true,
-              title: localText(next.title, locale),
             }
           : back,
       }}

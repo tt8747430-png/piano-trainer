@@ -30,6 +30,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from './primitives/dropdown-menu'
+import { useFocusAfterMenu } from './use-focus-after-menu'
 import { useRowFocus } from './use-row-focus'
 import { useRowRightClick, type Point } from './use-row-right-click'
 
@@ -133,7 +134,8 @@ function MoreMenu({
   const inRow = use(ButtonPlaceContext) === 'row'
   const name = label ?? t('more')
   const only = onlyAction(menu.actions)
-  const look = { tone, className, ...(inRow ? rowFocus : {}) }
+  const alone = useFocusAfterMenu(only?.icon !== undefined)
+  const look = { tone, className, ...(inRow ? rowFocus : { ref: alone }) }
   if (only?.icon)
     return (
       <Button
@@ -166,12 +168,14 @@ function NamedMenu({
 }: MenuOptions & OwnButton & { icon: LucideIcon; label: string }) {
   const laptop = useMediaQuery(LAPTOP)
   const only = onlyAction(menu.actions)
+  const alone = useFocusAfterMenu(only !== undefined)
   const name = only?.label ?? label
   const look = {
     tone: toneOf(only, tone),
     className,
     ...(only
       ? {
+          ref: alone,
           onClick: only.onSelect,
           disabled: only.disabled,
           ...(only.unavailable ? { reason: only.unavailable } : {}),

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import { Archive, Pencil } from 'lucide-react'
+import { Archive, CheckCheck, Pencil, Trash2 } from 'lucide-react'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
 import { confirm } from './ask'
@@ -211,4 +211,32 @@ it('says why its only action is off', async () => {
   await expect
     .element(page.getByRole('button', { name: 'Select' }))
     .toHaveAccessibleDescription('No song found')
+})
+
+function Notices() {
+  const [read, setRead] = useState(false)
+  return (
+    <ActionMenu
+      label="Notices"
+      actions={[
+        {
+          key: 'read',
+          label: 'Mark all as read',
+          icon: CheckCheck,
+          hidden: read,
+          onSelect: () => setRead(true),
+        },
+        { key: 'delete', label: 'Delete all', icon: Trash2, onSelect: () => undefined },
+      ]}
+    />
+  )
+}
+
+it('keeps the keyboard at the button when a choice leaves one action', async () => {
+  await render(<Notices />)
+  await userEvent.tab()
+  await userEvent.keyboard('{Enter}')
+  await expect.element(page.getByRole('menuitem', { name: 'Mark all as read' })).toHaveFocus()
+  await userEvent.keyboard('{Enter}')
+  await expect.element(page.getByRole('button', { name: 'Delete all' })).toHaveFocus()
 })

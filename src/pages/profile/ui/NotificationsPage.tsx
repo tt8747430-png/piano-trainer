@@ -7,7 +7,7 @@ import {
   withNoticesBack,
   type Notice,
 } from '@/entities/notification'
-import { dateOfDay, isBadgeId, isMilestoneId } from '@/entities/progress'
+import { dateOfDay, isBadgeId, isMilestoneId, TIERS } from '@/entities/progress'
 import { clockSaid, daySaid, useNow, localDay } from '@/shared/lib'
 import { useLocale } from '@piano/ui/lib'
 import {
@@ -26,7 +26,6 @@ import { useToday } from '@/widgets/practice-days'
 import { MILESTONE_SIGN } from '../model/icons'
 
 const GROUPS = ['today', 'yesterday', 'earlier'] as const
-const TIERS = ['bronze', 'silver', 'gold', 'platinum'] as const
 
 function groupOf(notice: Notice, today: string): (typeof GROUPS)[number] {
   const day = localDay(new Date(notice.at))
