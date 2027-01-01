@@ -1,81 +1,70 @@
-import { useNoteSpelling } from '@piano/ui/lib'
+import { Link } from '@tanstack/react-router'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { pitchClass, printedSymbol, spellInKey, type Key, type Midi } from '@piano/music'
+import { keyParam, printedSymbol, type Key, type Midi } from '@piano/music'
 import { keyListParam } from '@/shared/lib'
-import { Group } from '@piano/ui'
-import { findChord, readingAt, type Finding } from '../model/finding'
+import { Button, Group } from '@piano/ui'
+import { findChord, namesChord, readingAt } from '../model/finding'
+import { chordSheetLine } from '../model/played-chords'
 import { chordLabel, useChordAbout } from './use-chord-about'
-
-interface Said {
-  readonly symbol: string
-  readonly detail: string
-  readonly heard: string
-}
 
 export function ChordTrail({
   chords,
   musicKey,
   slash,
   chosen,
+  onRecall,
 }: {
   chords: readonly (readonly Midi[])[]
   musicKey: Key
   slash: boolean
-  chosen?: { readonly keys: readonly Midi[]; readonly at: number }
+  chosen: { readonly keys: readonly Midi[]; readonly at: number }
+  onRecall: (keys: readonly Midi[]) => void
 }) {
-  const chosenKeys = chosen ? keyListParam(chosen.keys) : undefined
-  const chosenAt = chosen?.at ?? 0
-  const { t } = useTranslation(['practice', 'music'])
+  const { t } = useTranslation('practice')
   const about = useChordAbout()
-  const spell = useNoteSpelling()
-  const shown = chords
-  const names = useMemo(
+  const chosenKeys = keyListParam(chosen.keys)
+  const named = useMemo(
     () =>
-      shown.map((keys, i): Said => {
-        const finding: Finding = findChord(keys, musicKey)
-        switch (finding.kind) {
-          case 'chord': {
-            const newest = i === shown.length - 1 && keyListParam(keys) === chosenKeys
-            const best = readingAt(finding.readings, newest ? chosenAt : 0)
-            const detail = about(best, { slash }).join(' · ')
-            const symbol = printedSymbol(chordLabel(best, slash))
-            return { symbol, detail, heard: `${symbol} ${detail}`.trim() }
-          }
-          case 'interval':
-            return {
-              symbol: finding.power
-                ? printedSymbol(finding.power)
-                : t(`music:interval.${finding.interval}.short`),
-              detail: '',
-              heard: t(`music:interval.${finding.interval}.name`),
-            }
-          case 'note': {
-            const symbol = spell(finding.note)
-            return { symbol, detail: '', heard: symbol }
-          }
-          default:
-            return {
-              symbol: '',
-              detail: '',
-              heard: keys.map((each) => spell(spellInKey(pitchClass(each), musicKey))).join(' '),
-            }
+      chords.filter(namesChord).flatMap((keys) => {
+        const finding = findChord(keys, musicKey)
+        const shown = keyListParam(keys) === chosenKeys
+        if (finding.kind === 'interval' && finding.power) {
+          const symbol = printedSymbol(finding.power)
+          return [{ keys, shown, symbol, heard: symbol }]
         }
+        if (finding.kind !== 'chord') return []
+        const best = readingAt(finding.readings, shown ? chosen.at : 0)
+        const symbol = printedSymbol(chordLabel(best, slash))
+        return [{ keys, shown, symbol, heard: `${symbol} ${about(best, { slash }).join(' · ')}` }]
       }),
-    [shown, musicKey, t, about, slash, chosenKeys, chosenAt, spell],
+    [chords, musicKey, slash, chosenKeys, chosen.at, about],
   )
-  const before = names.slice(0, -1).filter((name) => name.symbol !== '')
-  if (before.length === 0) return null
+  const line = useMemo(() => chordSheetLine(chords, musicKey), [chords, musicKey])
+  if (named.length < 2) return null
   return (
-    <Group title={t('practice:chordFinder.played')} tag="h3" surface="bare" className="px-4 py-3">
+    <Group
+      title={t('chordFinder.played')}
+      tag="h3"
+      surface="bare"
+      className="px-4 py-3"
+      action={
+        line
+          ? {
+              label: t('progressions.inChordPlayer'),
+              render: (
+                <Link to="/practice/chord-player" search={{ p: line, key: keyParam(musicKey) }} />
+              ),
+            }
+          : undefined
+      }
+    >
       <ul className="flex flex-wrap gap-2">
-        {before.map((name, i) => (
-          <li
-            key={i}
-            aria-label={name.heard}
-            className="flex h-9 items-center rounded-control bg-muted px-3 text-sm font-semibold"
-          >
-            {name.symbol}
+        {named.map(({ keys, shown, symbol, heard }, i) => (
+          <li key={i}>
+            <Button tone="outline" pressed={shown} label={heard} onClick={() => onRecall(keys)}>
+              {symbol}
+            </Button>
           </li>
         ))}
       </ul>

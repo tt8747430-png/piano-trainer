@@ -22,14 +22,14 @@ interface ChordFinder {
   readonly source: ChordSource
   readonly musicKey: Key
   readonly finding: Finding
-  readonly staff: readonly (readonly Midi[])[]
-  readonly remember: boolean
+  readonly played: readonly (readonly Midi[])[]
   readonly inKeys: boolean
   readonly slash: boolean
   readonly scale: boolean
   readonly reading: number
   setReading(at: number): void
   tap(key: Midi): void
+  recall(keys: readonly Midi[]): void
   readonly canClear: boolean
   clear(): void
   readonly canForget: boolean
@@ -58,9 +58,13 @@ export function useChordFinder(view: ChordFinderView): ChordFinder {
   )
   const [heard, setHeard] = useState(opened ? downKey : '')
   const [cleared, setCleared] = useState(false)
+  const [recalled, setRecalled] = useState<string | null>(null)
   if (downKey !== heard) {
     setHeard(downKey)
-    setLog((current) => logKeys(current, down))
+    setLog((current) =>
+      downKey === recalled ? { ...current, held: down, letGo: true } : logKeys(current, down),
+    )
+    setRecalled(null)
     if (down.length > 0) setCleared(false)
   }
 
@@ -81,7 +85,6 @@ export function useChordFinder(view: ChordFinderView): ChordFinder {
   const finding = findChord(keys, musicKey, settings.naming)
   const root =
     finding.kind === 'chord' ? pitchClassOf(readingAt(finding.readings, at).chord.root) : null
-  const now = held.size > 0 ? [last] : tapped.length > 0 ? [tapped] : []
 
   const write = (keysParam: string) => setSearch({ keys: keysParam })
 
@@ -91,8 +94,7 @@ export function useChordFinder(view: ChordFinderView): ChordFinder {
     source,
     musicKey,
     finding,
-    staff: remember ? log.chords : now,
-    remember,
+    played: log.chords,
     inKeys: settings.inKeys,
     slash: settings.slash,
     scale: settings.scale,
@@ -104,12 +106,17 @@ export function useChordFinder(view: ChordFinderView): ChordFinder {
           ? ''
           : keyListParam(toggled(tapped, key)),
       ),
+    recall: (chord) => {
+      const param = keyListParam(chord)
+      if (param !== downKey) setRecalled(param)
+      write(param)
+    },
     canClear: tapped.length > 0,
     clear: () => {
       setCleared(true)
       write('')
     },
-    canForget: remember && log.chords.length > 0,
+    canForget: log.chords.length > 0,
     forget: () => {
       const kept = log
       setLog(EMPTY_LOG)

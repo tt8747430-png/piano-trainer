@@ -54,14 +54,18 @@ export function ChordFinderPage() {
   const { listening } = microphone
   const listens = listening.kind === 'on'
   const { folded } = useFoldKeys('playing')
-  const trail = finder.remember ? (
+  const trail = (
     <ChordTrail
-      chords={finder.staff}
+      chords={finder.played}
       musicKey={finder.musicKey}
       slash={finder.slash}
       chosen={{ keys, at: finder.reading }}
+      onRecall={(chord) => {
+        finder.recall(chord)
+        playback.start('chord', chordSounds(chord, { arpeggio: false }))
+      }}
     />
-  ) : null
+  )
   const rows =
     (finding.kind === 'chord' && finding.readings.length > 1) ||
     holding.length > 0 ||
