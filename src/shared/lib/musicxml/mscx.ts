@@ -699,7 +699,10 @@ export function mscxToMusicXml(source: string, style?: string): string {
   const partList = parts
     .map((part, index) => {
       const name = plainText(childAt(part, 'Instrument', 'longName'))
-      const sound = textAt(part, 'Instrument', 'trackName') ?? textAt(part, 'trackName')
+      const switches = instrumentSwitches(part, partStaves[index] ?? [])
+      const sound =
+        (switches.length > 0 ? name : undefined) ||
+        (textAt(part, 'Instrument', 'trackName') ?? textAt(part, 'trackName') ?? name)
       return [
         bracesNext(index)
           ? tag('part-group', { type: 'start', number: 1 }, text('group-symbol', 'brace'))
@@ -708,13 +711,15 @@ export function mscxToMusicXml(source: string, style?: string): string {
           'score-part',
           { id: `P${index + 1}` },
           name ? text('part-name', name) : tag('part-name', { 'print-object': 'no' }),
-          sound
-            ? tag(
-                'score-instrument',
-                { id: `P${index + 1}-I1` },
-                tag('instrument-name', {}, escapeXml(sound)),
-              )
-            : '',
+          ...[sound, ...switches.map((each) => each.name)].map((each, place) =>
+            each
+              ? tag(
+                  'score-instrument',
+                  { id: instrumentId(`P${index + 1}`, place) },
+                  text('instrument-name', each),
+                )
+              : '',
+          ),
         ),
         bracesNext(index - 1) ? tag('part-group', { type: 'stop', number: 1 }) : '',
       ].join('')
@@ -806,13 +811,51 @@ function openingClef(part: XmlElement, index: number): string {
 
 const octaveOfClef = (name: string): number => CLEFS[name]?.[2] ?? 0
 
-function transpositionOf(part: XmlElement): Transposition {
-  const instrument = childOf(part, 'Instrument') ?? EMPTY
+interface Doubled {
+  readonly name: string
+  readonly transposition: Transposition
+}
+
+interface InstrumentSwitch extends Doubled {
+  readonly bar: number
+  readonly element: XmlElement
+}
+
+function instrumentSwitches(part: XmlElement, staves: readonly XmlElement[]): InstrumentSwitch[] {
+  const [staff = EMPTY] = staves
+  return measuresOf(staff).flatMap((measure, bar) =>
+    childrenOf(measure, 'voice')
+      .flatMap((voice) => childrenOf(voice, 'InstrumentChange'))
+      .flatMap((element) => {
+        const instrument = childOf(element, 'Instrument')
+        const name = instrument && instrumentName(instrument)
+        return name
+          ? [{ bar, element, name, transposition: transpositionOf(part, instrument) }]
+          : []
+      }),
+  )
+}
+
+const instrumentName = (instrument: XmlElement): string | undefined =>
+  plainText(childOf(instrument, 'longName')) || textAt(instrument, 'trackName')
+
+function transpositionOf(
+  part: XmlElement,
+  instrument = childOf(part, 'Instrument') ?? EMPTY,
+): Transposition {
   const steps = numberAt(instrument, 'transposeDiatonic') ?? 0
   const semitones = numberAt(instrument, 'transposeChromatic') ?? 0
   const setByClef = semitones % 12 === 0 && octaveOfClef(openingClef(part, 0)) !== 0
   return setByClef ? UNTRANSPOSED : { steps, semitones }
 }
+
+const sameTransposition = (one: Transposition, other: Transposition): boolean =>
+  one.steps === other.steps && one.semitones === other.semitones
+
+const concertTransposition = ({ steps, semitones }: Transposition): string =>
+  transpositionXml(text('diatonic', steps) + text('chromatic', semitones), true)
+
+const instrumentId = (part: string, place: number): string => `${part}-I${place + 1}`
 
 function clefXml(name: string, number: number, hidden = false): string {
   const [sign, line, octave] = CLEFS[name] ?? CLEFS.G ?? ['G', 2, 0]
@@ -841,7 +884,11 @@ function partXml(
 ): string {
   const count = staves.length
   const transposition = transpositionOf(part)
-  const shownFifths = concert ? 0 : fifthsMoved(transposition)
+  const switches = instrumentSwitches(part, staves)
+  const switchIds = new Map(
+    switches.map(({ element }, place) => [element, instrumentId(id, place + 1)]),
+  )
+  let playing = transposition
   const bars = Math.max(0, ...staves.map((staff) => measuresOf(staff).length))
   const momentOf = momentsOf(staves, bars)
   const multiRests = multiRestsOf(staves[0] ?? EMPTY)
@@ -891,6 +938,9 @@ function partXml(
     let symbol: string | undefined
     let barLength: Frac | undefined
     const clefs: string[] = []
+    const before = playing
+    playing = switches.findLast((each) => each.bar === bar)?.transposition ?? playing
+    const shownFifths = concert ? 0 : fifthsMoved(playing)
     staves.forEach((staff, staffIndex) => {
       const measure = measuresOf(staff)[bar]
       if (!measure) return
@@ -987,6 +1037,7 @@ function partXml(
           thickLines,
           slurNumberOf,
           shownFifths,
+          switchIds,
           onBarFermata: (shape) => {
             if (barFermata) return
             barFermata = true
@@ -1032,13 +1083,7 @@ function partXml(
             count > 1 ? text('staves', count) : '',
             ...staves.map((_, index) => openingClefXml(index)),
             turned,
-            transposition.semitones === 0
-              ? ''
-              : transpositionXml(
-                  text('diatonic', transposition.steps) +
-                    text('chromatic', transposition.semitones),
-                  true,
-                ),
+            playing.semitones === 0 ? '' : concertTransposition(playing),
             barStyle,
           ].join('')
         : [
@@ -1048,6 +1093,7 @@ function partXml(
             attributes.includes('time') ? tag('time', { symbol }, timeXml) : '',
             ...clefs,
             turned,
+            sameTransposition(before, playing) ? '' : concertTransposition(playing),
             barStyle,
           ].join('')
     const print = breakNext ? tag('print', { 'new-system': 'yes' }) : ''
@@ -1304,6 +1350,7 @@ function voiceEvents(
     readonly thickLines: { count: number }
     readonly slurNumberOf: (from: string, to: string) => number
     readonly shownFifths: number
+    readonly switchIds: ReadonlyMap<XmlElement, string>
     readonly onBarFermata: (shape: string) => void
   },
 ): VoiceEvent[] {
@@ -1320,6 +1367,7 @@ function voiceEvents(
     thickLines,
     slurNumberOf,
     shownFifths,
+    switchIds,
     onBarFermata,
   } = where
   const held = () => holds.get(number) ?? []
@@ -1555,8 +1603,8 @@ function voiceEvents(
       case 'PlayTechAnnotation':
       case 'InstrumentChange':
       case 'Expression': {
-        const words = markText(childOf(element, 'text'))
-        if (!words) break
+        const switched = switchIds.get(element)
+        if (!markText(childOf(element, 'text')) && switched === undefined) break
         const expression = element.name === 'Expression'
         const placement = textAt(element, 'placement') ?? (expression ? 'below' : 'above')
         marks.push(
@@ -1578,7 +1626,9 @@ function voiceEvents(
                 )
                 .join(''),
             ],
-            '',
+            switched === undefined
+              ? ''
+              : tag('sound', {}, tag('instrument-change', { id: switched })),
             element.name === 'SystemText' ? 'only-top' : undefined,
           ),
         )
@@ -2175,8 +2225,13 @@ export function musicXmlToMscx(musicXml: string): string {
     musicXml.includes('<beam') ||
     textAt(root, 'identification', 'encoding', 'software') === SOFTWARE
   const concert = childAt(root, 'defaults', 'concert-score') !== undefined
+  const instruments = new Map(
+    childrenOf(childOf(root, 'part-list') ?? EMPTY, 'score-part')
+      .flatMap((part) => childrenOf(part, 'score-instrument'))
+      .map((each) => [each.attrs.id ?? '', textAt(each, 'instrument-name') ?? '']),
+  )
   const parts = childrenOf(root, 'part').map((part) => ({
-    ...readPart(part, beamed, concert),
+    ...readPart(part, instruments, beamed, concert),
     hiding: hidingStaves(part),
   }))
 
@@ -2209,15 +2264,12 @@ export function musicXmlToMscx(musicXml: string): string {
           { id: 'piano' },
           text('longName', name),
           text('trackName', name || 'Piano'),
-          part.transposition.semitones === 0
-            ? ''
-            : text('transposeDiatonic', part.transposition.steps) +
-                text('transposeChromatic', part.transposition.semitones),
+          transposesMscx(part.transposition),
           text('instrumentId', 'keyboard.piano'),
           ...part.openingClefs.map((clef, staff) =>
             clef === 'G' ? '' : tag('clef', { staff: staff + 1 }, clef),
           ),
-          tag('Channel', {}, tag('program', { value: 0 })),
+          PIANO_SOUND,
         ),
       )
     })
@@ -2295,12 +2347,31 @@ const hidingStaves = (part: XmlElement): ReadonlySet<number> =>
     ),
   )
 
+const PIANO_SOUND = tag('Channel', {}, tag('program', { value: 0 }))
+
+const transposesMscx = ({ steps, semitones }: Transposition): string =>
+  semitones === 0 ? '' : text('transposeDiatonic', steps) + text('transposeChromatic', semitones)
+
+const instrumentMscx = (name: string, transposition: Transposition): string =>
+  tag(
+    'Instrument',
+    { id: 'piano' },
+    text('longName', name),
+    text('trackName', name),
+    transposesMscx(transposition),
+    text('instrumentId', 'keyboard.piano'),
+    PIANO_SOUND,
+  )
+
 function readPart(
   part: XmlElement,
+  instruments: ReadonlyMap<string, string>,
   beamed: boolean,
   concert: boolean,
 ): { staves: number; openingClefs: string[]; bars: MscxBar[]; transposition: Transposition } {
   let instrument: Transposition | undefined
+  let opening: Transposition | undefined
+  let key = 0
   let raised = UNTRANSPOSED
   const shownTpc = (tpc: number) => tpcMoved(tpc, -fifthsMoved(instrument ?? UNTRANSPOSED))
   let divisions = 1
@@ -2368,12 +2439,14 @@ function readPart(
           staves = numberAt(element, 'staves') ?? staves
           const transposition = transpositionIn(element)
           if (transposition) {
-            instrument ??= transposition
+            instrument = transposition
+            opening ??= transposition
             raised = writtenShift(element, concert)
           }
           const fifths = numberAt(element, 'key', 'fifths')
-          if (fifths !== undefined) {
-            bar.key = keyMoved(fifths, fifthsMoved(raised))
+          if (fifths !== undefined) key = keyMoved(fifths, fifthsMoved(raised))
+          if (fifths !== undefined || (transposition && barIndex > 0)) {
+            bar.key = key
             bar.shownKey = keyMoved(bar.key, -fifthsMoved(instrument ?? UNTRANSPOSED))
             const mode = textAt(element, 'key', 'mode')
             if (mode) bar.mode = mode
@@ -2488,6 +2561,9 @@ function readPart(
           const tempo = tempoMscx(kinds, childOf(element, 'sound'))
           if (tempo) marks.push(tempo)
           const loud = kinds.find((kind) => kind.name === 'dynamics')
+          const changed = instruments.get(
+            childAt(element, 'sound', 'instrument-change')?.attrs.id ?? '',
+          )
           const said = (xml: string) => {
             if (tempo || !less(ZERO, offset)) marks.push(xml)
             else bar.later.push({ staff, voice: textAt(element, 'voice') ?? '1', at: when, xml })
@@ -2523,6 +2599,16 @@ function readPart(
                     text('jumpTo', jump[0]),
                     text('playUntil', jump[1]),
                     text('continueAt', jump[2]),
+                  ),
+                )
+              else if (changed)
+                said(
+                  tag(
+                    'InstrumentChange',
+                    {},
+                    instrumentMscx(changed, instrument ?? UNTRANSPOSED),
+                    text('init', 1),
+                    text('text', words),
                   ),
                 )
               else
@@ -2921,7 +3007,7 @@ function readPart(
     staves,
     openingClefs: Array.from({ length: staves }, (_, staff) => openingClefs[staff] ?? 'G'),
     bars,
-    transposition: instrument ?? UNTRANSPOSED,
+    transposition: opening ?? UNTRANSPOSED,
   }
 }
 

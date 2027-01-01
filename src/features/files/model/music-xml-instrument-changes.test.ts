@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { playersOf, readDraft, type LayoutWords, type PieceMusic } from '@/entities/piece'
 import { readSong } from '../testing/read-song'
 import { musicXmlOf, type SongFileNames } from './music-xml-of'
+import { mscxToMusicXml, musicXmlToMscx } from '@/shared/lib/musicxml/mscx'
 import { songOfMusicXml } from './song-of-music-xml'
 
 const WORDS: LayoutWords = {
@@ -137,4 +138,31 @@ describe('MusicXML instrument changes', () => {
     const draft = readBack(twoInOneBar('<backup><duration>2</duration></backup>'))
     expect(draft.staves).toHaveLength(1)
   })
+})
+
+it('keeps a change of instrument and its transposition in a MuseScore file', () => {
+  const clarinets: PieceMusic = {
+    ...flutes,
+    staves: [
+      { name: 'Clarinet in B♭', transposition: 2, notes: 'C5/4 | D5/4 | r/4 | r/4 |' },
+      { name: 'Clarinet in A', transposition: 3, notes: 'r/4 | r/4 | G5/4 | A5/4 |' },
+    ],
+  }
+  const mscx = musicXmlToMscx(
+    musicXmlOf(clarinets, { ...names, staffNames: ['Clarinet in B♭', 'Clarinet in A'] }),
+  )
+  expect(mscx).toMatch(
+    /<InstrumentChange><Instrument id="piano"><longName>Clarinet in A<\/longName>.*?<transposeDiatonic>-2<\/transposeDiatonic><transposeChromatic>-3<\/transposeChromatic>/,
+  )
+  const back = readBack(mscxToMusicXml(mscx))
+  expect(
+    back.staves.map(({ name, transposition, notes }) => [
+      name,
+      transposition,
+      notes.map(({ midi }) => midi),
+    ]),
+  ).toEqual([
+    ['Clarinet in B♭', 2, [72, 74]],
+    ['Clarinet in A', 3, [79, 81]],
+  ])
 })

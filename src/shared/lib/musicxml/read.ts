@@ -506,6 +506,7 @@ interface Doubling {
 interface MeasureInstruments {
   readonly first: number
   readonly last: number
+  readonly sounded: boolean
 }
 
 interface Sounding {
@@ -552,7 +553,7 @@ function measureInstruments(
     until.set(instrument, Math.max(until.get(instrument) ?? 0, to))
     last = instrument
   }
-  return { first, last }
+  return { first, last, sounded: inTime.length > 0 }
 }
 
 function doublingOf(
@@ -569,13 +570,14 @@ function doublingOf(
   )
   const each = measures.map((measure) => measureInstruments(measure, ids))
   if (each.includes(null)) return null
-  let now = each.find((used) => used)?.first ?? 0
+  const opening = each.find((used) => used)
+  let now = opening?.sounded ? opening.first : 0
   const heard = new Set([now])
   const playing = each.map((used) => {
-    const opening = used?.first ?? now
+    const first = used?.first ?? now
     now = used?.last ?? now
-    heard.add(opening).add(now)
-    return opening
+    heard.add(first).add(now)
+    return first
   })
   if (heard.size < 2) return null
   return {
