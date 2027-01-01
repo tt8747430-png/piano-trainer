@@ -23,6 +23,16 @@ describe('an interval round', () => {
   })
 })
 
+it('asks every term once before any comes again', () => {
+  const terms = ['accent', 'legato', 'rubato', 'staccato', 'tenuto']
+  const before: ReturnType<typeof drawRound>[] = []
+  for (let index = 0; index < 10; index++)
+    before.push(drawRound({ kind: 'terms', terms }, { index, random: Math.random, before }))
+  const asked = before.map((question) => ('term' in question ? question.term : ''))
+  expect(asked.slice(0, 5).toSorted()).toEqual(terms)
+  expect(asked.slice(5).toSorted()).toEqual(terms)
+})
+
 describe('the answers to choose from', () => {
   const turn = (seed: number) => {
     let at = seed

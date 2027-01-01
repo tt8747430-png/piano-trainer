@@ -142,7 +142,11 @@ export function useTrainer(asks: Asks, options: TrainerOptions): TrainerRun {
     audio.stop()
     const question =
       reviewing.current?.[going.answered.length] ??
-      drawRound(asks, { index: going.answered.length, random, previous: shown.question })
+      drawRound(asks, {
+        index: going.answered.length,
+        random,
+        before: going.answered.map((answered) => answered.question),
+      })
     commit({ round: startRound(question), run: runShown(going, now()) })
   }
 

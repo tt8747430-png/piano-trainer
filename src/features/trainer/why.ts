@@ -31,6 +31,7 @@ type WhyKey =
   | 'role'
   | 'progression'
   | 'cadence'
+  | 'term'
 
 export interface LocalizedWhy {
   readonly key: WhyKey
@@ -209,5 +210,7 @@ export function whyAnswer(
           key: keyParam(question.key),
         },
       }
+    case 'name-term':
+      return { key: 'term', values: { term: question.term } }
   }
 }

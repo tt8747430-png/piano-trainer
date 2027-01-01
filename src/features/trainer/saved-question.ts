@@ -106,6 +106,8 @@ function fieldsOf(question: Question): Field[] {
       return [question.mode, keyText(question.key), question.cadence, question.show]
     case 'chord-role':
       return [question.mode, keyText(question.key), question.numeral, question.options]
+    case 'name-term':
+      return [question.mode, question.term, question.options]
   }
 }
 
@@ -263,6 +265,10 @@ function questionFrom(values: readonly unknown[]): Question {
       const key = read.key()
       const numeral = read.take(isString)
       return read.ended(chordRole(key, numeral, read.list(isString)))
+    }
+    case 'name-term': {
+      const term = read.take(isString)
+      return read.ended({ mode, term, options: read.list(isString) })
     }
   }
   throw new Unreadable(`No question asks ${mode}`)

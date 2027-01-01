@@ -1,6 +1,6 @@
 import type { Question } from '@/features/trainer'
 
-type ReviewPage = 'chords' | 'intervals' | 'scales' | 'progressions'
+type ReviewPage = 'chords' | 'intervals' | 'scales' | 'progressions' | 'glossary'
 
 export function reviewPage(question: Question): ReviewPage | null {
   switch (question.mode) {
@@ -23,6 +23,8 @@ export function reviewPage(question: Question): ReviewPage | null {
     case 'name-cadence':
     case 'cadence-card':
       return 'progressions'
+    case 'name-term':
+      return 'glossary'
     case 'read-note':
       return null
   }

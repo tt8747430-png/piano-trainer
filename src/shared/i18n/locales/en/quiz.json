@@ -11,7 +11,8 @@
     "reading-notes": "Note reading",
     "key-signatures": "Key signatures",
     "key-degrees": "Scale degrees",
-    "chord-role": "Chord roles"
+    "chord-role": "Chord roles",
+    "terms": "Musical terms"
   },
   "how": {
     "chords": {
@@ -39,7 +40,8 @@
     "reading-notes": "A note is shown on the staff. Play it on the keys.",
     "key-signatures": "Name the key from its signature, or count the sharps or flats of a key.",
     "key-degrees": "A key is named. Play its scale degrees, 1 to 7.",
-    "chord-role": "A key’s tonic and then a chord are played. Choose the chord’s numeral."
+    "chord-role": "A key’s tonic and then a chord are played. Choose the chord’s numeral.",
+    "terms": "A term’s meaning is shown. Choose the term."
   },
   "drill": {
     "label": "Drill",
@@ -77,7 +79,8 @@
     "reading-notes": "Read a note on the staff, play it",
     "key-signatures": "Name the key from its key signature",
     "key-degrees": "Play a key’s scale degrees, 1 to 7",
-    "chord-role": "Say what a chord does in its key"
+    "chord-role": "Say what a chord does in its key",
+    "terms": "Read the meaning, choose the term"
   },
   "prompt": {
     "buildChord": "Build {{symbol}}",
@@ -102,6 +105,7 @@
     "chordRole": "In {{key}}: which chord is this?",
     "nameProgression": "In {{key}}: which progression is this?",
     "cadenceCard": "{{cadence}} cadence in {{key}}: {{numerals}}",
+    "nameTerm": "Which term is this?",
     "nameCadence": "In {{key}}: which cadence is this?",
     "hearCadence": "In {{key}}: which cadence do you hear?",
     "playCadenceBefore": "{{cadence}} cadence in {{key}}: play the chord before the last",
@@ -179,6 +183,7 @@
       "chords": "Each one opens in Chords.",
       "intervals": "Each one opens in Intervals.",
       "scales": "Each one opens in Scales.",
+      "glossary": "Each one opens in the Glossary.",
       "progressions": "Each one opens in Progressions."
     }
   },
@@ -223,6 +228,12 @@
     "compound": "Past the octave"
   },
   "levels": {
+    "terms": {
+      "expression": "Tempo and expression",
+      "notation": "Notation",
+      "harmony": "Scales and harmony",
+      "all": "Every term"
+    },
     "chords": {
       "c-main": "The main chords of C",
       "c-all": "All chords of C",
@@ -330,6 +341,7 @@
     "run": "{{count}} in a row"
   },
   "why": {
+    "term": "{{term}}: {{meaning}}",
     "chord": "{{notes}} is the {{quality}} on {{root}}: {{formula}}",
     "inversion": "{{notes}} is the {{quality}} on {{root}}; in {{position}}, {{bass}} is lowest",
     "interval_one": "{{interval}}: {{low}} up to {{high}} spans {{number}} letter names and {{count}} semitone",

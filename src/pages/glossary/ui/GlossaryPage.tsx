@@ -1,12 +1,12 @@
 import { ItemPicture } from '@piano/ui/music'
-import { useLocation, useSearch } from '@tanstack/react-router'
+import { Link, useLocation, useSearch } from '@tanstack/react-router'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { documentOf } from '@/entities/document'
 import { cn, LAPTOP, unbroken, useLocale, useMediaQuery } from '@piano/ui/lib'
 import { useReadingSection, useSetSearch, type QueryView } from '@/shared/lib'
 import { NothingFound } from '@/widgets/collection'
-import { PAINT, ScreenHeader, SearchBox, type Paint } from '@piano/ui'
+import { Button, PAINT, ScreenHeader, SearchBox, type Paint } from '@piano/ui'
 import { glossaryLetters } from '../model/glossary'
 
 const LETTER_PAINTS = [
@@ -83,6 +83,14 @@ export function GlossaryPage() {
         titleStyle="large"
         back
         search={laptop ? search : undefined}
+        tools={
+          <Button
+            tone="outline"
+            render={<Link to="/practice/trainer/$trainerId" params={{ trainerId: 'terms' }} />}
+          >
+            {t('glossary.practise')}
+          </Button>
+        }
       />
       {laptop ? null : search}
       {letters.length === 0 ? (

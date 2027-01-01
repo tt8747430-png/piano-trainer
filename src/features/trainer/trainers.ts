@@ -38,6 +38,7 @@ import {
 } from './ladders/keys'
 import { NOTE_LEVELS, NOTE_RANGE, noteLevel, rangeNotes } from './ladders/notes'
 import { SCALE_LEVEL_KINDS, SCALE_LEVELS } from './ladders/scales'
+import { TERM_LEVELS, termsOf } from './ladders/terms'
 import {
   CARD_SIDES,
   CUSTOM,
@@ -263,6 +264,13 @@ const TRAINERS: Readonly<Record<TrainerId, Trainer>> = {
       show: view.show === 'staff' ? 'staff' : 'name',
     }),
   },
+  terms: {
+    id: 'terms',
+    levels: TERM_LEVELS,
+    custom: [],
+    sides: [],
+    asks: (level) => ({ kind: 'terms', terms: termsOf(levelIn(TERM_LEVELS, level)) }),
+  },
 }
 
 export const trainerOf = (id: TrainerId): Trainer => TRAINERS[id]
@@ -293,6 +301,7 @@ export const LADDERS = {
   roles: ROLE_LEVELS,
   progressions: PROGRESSION_LEVELS,
   cadences: CADENCE_LEVELS,
+  terms: TERM_LEVELS,
 } as const
 type Ladder = keyof typeof LADDERS
 
@@ -307,6 +316,7 @@ const LADDER_OF: Readonly<Record<TrainerId, Ladder>> = {
   'chord-role': 'roles',
   'progressions-by-ear': 'progressions',
   cadences: 'cadences',
+  terms: 'terms',
 }
 
 export const ladderOf = (id: TrainerId): Ladder => LADDER_OF[id]

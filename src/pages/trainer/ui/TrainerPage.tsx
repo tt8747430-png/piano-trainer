@@ -73,7 +73,7 @@ function TrainerScreenView({ id }: { id: TrainerId }) {
         title={title}
         info={running ? undefined : how}
         back={running ? { close: true, onClick: close } : true}
-        tools={<MidiButton />}
+        tools={id === 'terms' ? undefined : <MidiButton />}
       />
       {running ? (
         <TrainerRunView

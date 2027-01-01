@@ -17,6 +17,7 @@ const isLevelOf = {
   roles: isOneOf(LADDERS.roles),
   progressions: isOneOf(LADDERS.progressions),
   cadences: isOneOf(LADDERS.cadences),
+  terms: isOneOf(LADDERS.terms),
 }
 
 const NAMES: Readonly<Record<Ladder, (level: string, t: TFunction<'quiz'>) => string | null>> = {
@@ -32,6 +33,7 @@ const NAMES: Readonly<Record<Ladder, (level: string, t: TFunction<'quiz'>) => st
   progressions: (level, t) =>
     isLevelOf.progressions(level) ? t(`levels.progressions.${level}`) : null,
   cadences: (level, t) => (isLevelOf.cadences(level) ? t(`levels.cadences.${level}`) : null),
+  terms: (level, t) => (isLevelOf.terms(level) ? t(`levels.terms.${level}`) : null),
 }
 
 export function useLevelName(): (id: TrainerId, level: string) => string {

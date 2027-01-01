@@ -60,6 +60,7 @@ export function targetKeys(question: Question): Midi[] {
     case 'read-note':
       return [question.key]
     case 'key-signature':
+    case 'name-term':
       return []
     default:
       return placed(question).map((tone) => tone.midi)
@@ -178,6 +179,7 @@ export function roundSounds(question: Question): NoteSound[] {
     case 'key-degrees':
       return line(targetKeys(question))
     case 'key-signature':
+    case 'name-term':
       return []
     default:
       return chordSounds(targetKeys(question), { arpeggio: question.mode === 'build-scale' })

@@ -118,6 +118,7 @@ export type Question =
       readonly chordKeys: readonly Midi[]
       readonly options: readonly string[]
     }
+  | { readonly mode: 'name-term'; readonly term: string; readonly options: readonly string[] }
 
 export type CardQuestion = Extract<
   Question,
@@ -161,6 +162,8 @@ export function choiceAnswer(question: ChoiceQuestion): string {
       return question.line
     case 'name-cadence':
       return question.cadence
+    case 'name-term':
+      return question.term
   }
 }
 

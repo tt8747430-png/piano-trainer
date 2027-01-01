@@ -95,6 +95,7 @@ export type Asks =
       readonly cadences: readonly Cadence[]
       readonly show?: 'name' | 'staff'
     }
+  | { readonly kind: 'terms'; readonly terms: readonly string[] }
 
 const numeralKeys = (numeral: string, key: Key): Midi[] =>
   placedTriad(numeral, key).map((tone) => tone.midi)
@@ -389,7 +390,23 @@ export const nameProgression = (key: Key, line: string, options: readonly string
   options,
 })
 
-function draw(asks: Asks, index: number, random: () => number): Question {
+function termRound(
+  terms: readonly string[],
+  before: readonly Question[],
+  random: () => number,
+): Question {
+  const sinceAllAsked = before.slice(before.length - (before.length % terms.length))
+  const asked = new Set(
+    sinceAllAsked.map((question) => (question.mode === 'name-term' ? question.term : null)),
+  )
+  const term = pick(
+    terms.filter((each) => !asked.has(each)),
+    random,
+  )
+  return { mode: 'name-term', term, options: withOthers(term, shuffled(terms, random), terms) }
+}
+
+function draw(asks: Asks, { index, random, before = [] }: RoundContext): Question {
   switch (asks.kind) {
     case 'skills':
       return skillRound(asks, index, random)
@@ -451,10 +468,12 @@ function draw(asks: Asks, index: number, random: () => number): Question {
     }
     case 'cadences':
       return cadenceRound(asks, random)
+    case 'terms':
+      return termRound(asks.terms, before, random)
   }
 }
 
-function sameQuestion(a: Question, b: Question | null | undefined): boolean {
+function sameQuestion(a: Question, b: Question | undefined): boolean {
   if (!b) return false
   switch (a.mode) {
     case 'read-note':
@@ -480,16 +499,22 @@ function sameQuestion(a: Question, b: Question | null | undefined): boolean {
     case 'name-chord':
     case 'chord-card':
       return b.mode === a.mode && a.quality === b.quality && sameNote(a.root, b.root)
+    case 'name-term':
+      return b.mode === a.mode && a.term === b.term
   }
 }
 
-export function drawRound(
-  asks: Asks,
-  context: { index: number; random: () => number; previous?: Question | null },
-): Question {
-  let question = draw(asks, context.index, context.random)
-  for (let draws = 1; draws < DRAWS && sameQuestion(question, context.previous); draws++) {
-    question = draw(asks, context.index, context.random)
+interface RoundContext {
+  readonly index: number
+  readonly random: () => number
+  readonly before?: readonly Question[]
+}
+
+export function drawRound(asks: Asks, context: RoundContext): Question {
+  const previous = context.before?.at(-1)
+  let question = draw(asks, context)
+  for (let draws = 1; draws < DRAWS && sameQuestion(question, previous); draws++) {
+    question = draw(asks, context)
   }
   return question
 }

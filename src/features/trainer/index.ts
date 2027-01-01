@@ -60,4 +60,5 @@ export {
 export { useTrainer, type TrainerRun } from './use-trainer'
 export { useLevelName, useRunName } from './use-level-name'
 export { NOTE_RANGE } from './ladders/notes'
+export { termMeaning } from './ladders/terms'
 export { whyAnswer } from './why'

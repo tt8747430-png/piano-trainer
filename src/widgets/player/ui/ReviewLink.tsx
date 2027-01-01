@@ -50,6 +50,8 @@ export function ReviewLink({ question, ...props }: LinkProps & { question: Quest
     case 'name-cadence':
     case 'cadence-card':
       return cadenceLink(question, props)
+    case 'name-term':
+      return <Link to="/glossary" hash={question.term} {...props} />
     case 'read-note':
       return null
   }

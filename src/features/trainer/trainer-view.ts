@@ -11,6 +11,7 @@ export const TRAINER_IDS = [
   'key-signatures',
   'key-degrees',
   'chord-role',
+  'terms',
 ] as const
 export type TrainerId = (typeof TRAINER_IDS)[number]
 export const isTrainerId = isOneOf(TRAINER_IDS)

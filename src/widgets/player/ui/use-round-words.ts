@@ -1,15 +1,17 @@
-import { unbroken, useKeyName, useNoteSpelling, useNoteName } from '@piano/ui/lib'
+import { unbroken, useKeyName, useLocale, useNoteSpelling, useNoteName } from '@piano/ui/lib'
 import { INVERSION_NAMES, useOctaveShift } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import {
   CADENCES,
   cadenceNumerals,
   signatureOption,
+  termMeaning,
   whyAnswer,
   type ChoiceQuestion,
   type Question,
 } from '@/features/trainer'
-import { useScaleName, useQualityName, useScaleKindName } from '@/shared/i18n'
+import { glossarySections } from '@/entities/document'
+import { localText, useScaleName, useQualityName, useScaleKindName } from '@/shared/i18n'
 import {
   CHORD_QUALITIES,
   INTERVAL_GROUPS,
@@ -57,6 +59,17 @@ export function useRoundWords() {
   const nameNote = useNoteName()
   const shift = useOctaveShift()
   const spell = useNoteSpelling()
+  const locale = useLocale()
+  const termIn = (id: string) => {
+    const written = glossarySections().find((section) => section.id === id)
+    if (!written) return { name: id, text: '', asked: '' }
+    const text = written.text ? localText(written.text, locale) : ''
+    return {
+      name: localText(written.heading, locale),
+      text: unbroken(text),
+      asked: unbroken(termMeaning([written.heading.en, written.heading.ru], text)),
+    }
+  }
   const pitchName = (key: Midi, note: SpelledNote) =>
     `${spell(note)}${writtenOctave(key, note) + shift}`
 
@@ -139,6 +152,8 @@ export function useRoundWords() {
         return question.show === 'name'
           ? answer(question)
           : t('quiz:prompt.nameCadence', { key: onOneLine(keyName(question.key)) })
+      case 'name-term':
+        return termIn(question.term).asked
     }
   }
 
@@ -164,6 +179,8 @@ export function useRoundWords() {
         return question.options.map((value) => ({ value, label: progressionLine(value) }))
       case 'name-cadence':
         return question.options.map((value) => ({ value, label: t(`quiz:cadence.${value}`) }))
+      case 'name-term':
+        return question.options.map((value) => ({ value, label: termIn(value).name }))
     }
   }
 
@@ -207,6 +224,8 @@ export function useRoundWords() {
           low: nameNote(question.lowNote),
           high: nameNote(question.highNote),
         })
+      case 'name-term':
+        return termIn(question.term).name
     }
   }
 
@@ -236,7 +255,16 @@ export function useRoundWords() {
     }
   }
 
-  function why(question: Question): string {
+  function whyTerm(id: string, chosen: string | undefined): string {
+    if (chosen !== undefined && chosen !== id) {
+      const { name, text } = termIn(chosen)
+      return t('quiz:why.term', { term: name, meaning: text })
+    }
+    const { text, asked } = termIn(id)
+    return text.length > asked.length + 1 ? text : ''
+  }
+
+  function why(question: Question, chosen?: string): string {
     const { key: kind, values } = whyAnswer(question, shift, spell)
     const text = (name: string) => String(values[name] ?? '')
     const count = Number(values.count ?? 0)
@@ -325,6 +353,8 @@ export function useRoundWords() {
         return t(`quiz:why.cadence.${idOf(CADENCES, text('cadence'), 'authentic')}`, {
           numerals: text('numerals'),
         })
+      case 'term':
+        return whyTerm(text('term'), chosen)
     }
   }
 
@@ -333,7 +363,7 @@ export function useRoundWords() {
     options,
     answer: (question: Question) => unbroken(answer(question)),
     correction: (question: Question) => unbroken(correction(question)),
-    why: (question: Question) => unbroken(why(question)),
+    why: (question: Question, chosen?: string) => unbroken(why(question, chosen)),
     pitchName,
   }
 }

@@ -107,7 +107,10 @@ export function TrainerBoard({
   const hears =
     heard ||
     (seenFirst && result !== null) ||
-    (isChoice(question) && !seenFirst && question.mode !== 'key-signature')
+    (isChoice(question) &&
+      !seenFirst &&
+      question.mode !== 'key-signature' &&
+      question.mode !== 'name-term')
   const degreeName = useDegreeName()
   const board = useRef<HTMLElement>(null)
   const outcome = useRef<HTMLDivElement>(null)
@@ -255,6 +258,9 @@ export function TrainerBoard({
                 >
                   {heading}
                 </h2>
+                {question.mode === 'name-term' ? (
+                  <p className="text-muted-foreground">{t('quiz:prompt.nameTerm')}</p>
+                ) : null}
                 {building ? (
                   <div
                     className={cn(result && 'invisible')}
@@ -358,7 +364,7 @@ export function TrainerBoard({
                     verdictAtop && 'landscape-phone:col-span-2',
                   )}
                 >
-                  {words.why(question)}
+                  {words.why(question, result.kind === 'choice' ? result.chosen : undefined)}
                 </p>
               ) : null}
               {goesOn ? (
@@ -374,31 +380,38 @@ export function TrainerBoard({
           </span>
         ) : null}
 
-        <div className="sticky bottom-0 z-dock mt-auto flex flex-col gap-3 bg-background max-lg:pb-3 short-window:gap-2 lg:static lg:flex-col-reverse landscape-phone:contents">
-          <div className="-mx-gutter landscape-phone:col-span-2 landscape-phone:row-start-2">
-            <Piano
-              range={round}
-              keys={result ? targetKeys(question) : undefined}
-              height={laptopKeysPx}
-              selected={
-                choosing || (pressing && question.mode === 'key-degrees')
-                  ? new Set(selected)
-                  : undefined
-              }
-              marks={marks}
-              wrong={checked?.wrong}
-              onKeyPress={
-                choosing
-                  ? trainer.toggleKey
-                  : pressing || (card && !result)
-                    ? trainer.pressKey
+        <div
+          className={cn(
+            'sticky bottom-0 z-dock mt-auto flex flex-col gap-3 bg-background max-lg:pb-3 short-window:gap-2 lg:static lg:flex-col-reverse landscape-phone:contents',
+            question.mode === 'name-term' && 'lg:pb-8',
+          )}
+        >
+          {question.mode === 'name-term' ? null : (
+            <div className="-mx-gutter landscape-phone:col-span-2 landscape-phone:row-start-2">
+              <Piano
+                range={round}
+                keys={result ? targetKeys(question) : undefined}
+                height={laptopKeysPx}
+                selected={
+                  choosing || (pressing && question.mode === 'key-degrees')
+                    ? new Set(selected)
                     : undefined
-              }
-              names={choosesKeys(question) || pressesKeys(question) ? 'c' : 'chosen'}
-              sounding={heard && result === null ? NO_SOUND : undefined}
-              typing={card ? 'keys' : 'keys-and-pedal'}
-            />
-          </div>
+                }
+                marks={marks}
+                wrong={checked?.wrong}
+                onKeyPress={
+                  choosing
+                    ? trainer.toggleKey
+                    : pressing || (card && !result)
+                      ? trainer.pressKey
+                      : undefined
+                }
+                names={choosesKeys(question) || pressesKeys(question) ? 'c' : 'chosen'}
+                sounding={heard && result === null ? NO_SOUND : undefined}
+                typing={card ? 'keys' : 'keys-and-pedal'}
+              />
+            </div>
+          )}
           <div className="mx-auto flex min-h-12.5 w-full max-w-190 justify-center gap-2 large-text:flex-wrap landscape-phone:col-start-2 landscape-phone:row-start-1 landscape-phone:flex-col landscape-phone:justify-center">
             {choosing && selected.length > 0 ? (
               <Button tone="outline" className={FOOT} onClick={trainer.clear}>
