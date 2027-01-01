@@ -1022,15 +1022,13 @@
   }
 }
 @utility toast-foot {
-  bottom: calc(
-    --spacing(3) + var(--nav-bar) + var(--screen-footer, 0px) + var(--over-screen-footer, 0px) +
-      var(--page-toolbar-foot)
+  --under-toast: calc(
+    var(--screen-footer, 0px) + var(--over-screen-footer, 0px) + var(--page-toolbar-foot) +
+      var(--player-keys, 0px) + var(--player-status, 0px)
   );
+  bottom: calc(--spacing(3) + var(--nav-bar) + var(--under-toast));
   @variant lg {
-    bottom: calc(
-      --spacing(7) + var(--screen-footer, 0px) + var(--over-screen-footer, 0px) +
-        var(--page-toolbar-foot)
-    );
+    bottom: calc(--spacing(7) + var(--under-toast));
   }
 }
 @utility chord-fit {

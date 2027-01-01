@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { say } from '@piano/ui'
 import { usePatternsRepository } from '@/entities/pattern'
 import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import {
@@ -73,6 +75,7 @@ export function usePlayer(
   setSearch: (patch: Partial<PlayerSearch>) => void,
   onPlayedThrough: () => void,
 ): PiecePlayerOf {
+  const { t } = useTranslation('player')
   const fit = useMemo(() => pieceFit(piece), [piece])
   const staves = useMemo(() => readStaves(search.staves), [search.staves])
   const progress = useProgressStoreApi()
@@ -198,9 +201,17 @@ export function usePlayer(
     const faster = search.speedTraining
       ? speedUp(player.tempo, player.ownTempo, speedStep)
       : undefined
-    if (faster) player.setTempo(Math.min(faster.until, player.tempo + faster.step))
-    else if (player.loop && search.growth)
-      player.setLoop(grownLoop(player.loop, search.growth, performance.bars.length))
+    if (faster) {
+      const next = Math.min(faster.until, player.tempo + faster.step)
+      player.setTempo(next)
+      say(t('speedTraining.raised', { tempo: next }))
+    } else if (player.loop && search.growth) {
+      const { first, last } = grownLoop(player.loop, search.growth, performance.bars.length)
+      if (first === player.loop.first && last === player.loop.last) return
+      player.setLoop({ first, last })
+      const numbers = printedBars(performance)
+      say(t('growingLoop.grown', { first: numbers[first], last: numbers[last] }))
+    }
   }
   const recordFinished = useEffectEvent(() => {
     const { lastPassSlips, loop, hands } = state

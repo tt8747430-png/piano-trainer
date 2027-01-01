@@ -747,6 +747,7 @@
   "speedTraining": {
     "about": "Each time round is a little faster, up to the song’s own tempo. In Wait mode only after a loop with no wrong note. At the song’s tempo it begins slower.",
     "by": "{{percent}}% faster",
+    "raised": "No wrong notes. Now {{tempo}} BPM.",
     "off": "Off"
   },
   "betweenRepeats": {
@@ -761,7 +762,8 @@
     "about": "Every time you play the loop with no wrong note, it takes in one more bar. Bar before learns from the end back, Bar after from the start on.",
     "off": "Off",
     "before": "Bar before",
-    "after": "Bar after"
+    "after": "Bar after",
+    "grown": "No wrong notes. Now bars {{first}}–{{last}}."
   },
   "memory": {
     "label": "From memory",
