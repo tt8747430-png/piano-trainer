@@ -26,7 +26,7 @@ import {
 } from '@piano/music/notation'
 import { labelRow, labelScale, scoreHeight } from '@piano/ui/score'
 import { aroundChords } from '../model/around-chords'
-import { FINGERS, LEDGERS, systemFit, widthScale } from '../model/fit-scale'
+import { FINGERS, LEDGERS, sizesInSight, systemFit, widthScale } from '../model/fit-scale'
 import { usePlayedSheet, type PlayheadAt, type SheetMusic } from '../model/played-sheet'
 import { scoreSystems, type ScoreSystem } from '../model/score-systems'
 import { SheetSystem } from './SheetSystem'
@@ -107,19 +107,18 @@ export function SheetSystems({
   const gap = staffGapOf(layout, chordSymbols) + around.gap
   const seen = reflowed ? width - PHONE_PAGE_INSET : width
   const across = widthScale(seen) * staffScale(layout)
-  const fitted = onSide
+  const chosen = reflowed ? noteSize : undefined
+  const sized = (across * (chosen?.size ?? 100)) / 100
+  const highest = onSide
     ? systemFit({
         room: height - LEDGERS - (fingers ? FINGERS : 0),
         natural: scoreHeight(score, staves, gap),
         labels,
-        most: across,
+        most: (across * Math.max(100, ...(chosen?.sizes ?? []))) / 100,
       })
-    : across
-  const scale = pages
-    ? PRINT_SCALE * staffScale(layout)
-    : reflowed && noteSize
-      ? (fitted * noteSize.size) / 100
-      : fitted
+    : Infinity
+  const scale = pages ? PRINT_SCALE * staffScale(layout) : Math.min(sized, highest)
+  const pinched = chosen && sizesInSight(chosen, (highest / across) * 100)
   const inner = reflowed ? seen : pages ? pageRoom(pageFormat(layout)).width : width
   const room = inner > 0 ? inner / scale - systemLead(score) : Infinity
   const most = reflowed && !onSide ? PHONE_PAGE_MOST : undefined
@@ -179,7 +178,7 @@ export function SheetSystems({
         view={box}
         className="-mx-gutter"
         foot={credits?.copyright}
-        pinched={noteSize}
+        pinched={pinched}
       >
         <ScoreHead title={title} credits={credits} place="phone" />
         {systems.map(drawSystem)}

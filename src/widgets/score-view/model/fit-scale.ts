@@ -1,3 +1,5 @@
+import type { PinchedSize } from '@piano/ui/music'
+
 export const FINGERS = 36
 export const LEDGERS = 16
 const SHEET_SCALE = { min: 0.4, max: 1.6 } as const
@@ -24,4 +26,11 @@ export function systemFit({
 }): number {
   if (room <= 0 || natural <= 0) return most
   return Math.min(most, Math.max(SHEET_SCALE.min, (room - labels) / natural))
+}
+
+export function sizesInSight(chosen: PinchedSize, most: number): PinchedSize {
+  const inSight = chosen.sizes.filter((each) => each <= most)
+  if (chosen.size > most) return { ...chosen, size: most, sizes: [...inSight, most] }
+  const next = chosen.sizes.find((each) => each > most)
+  return next === undefined ? chosen : { ...chosen, sizes: [...inSight, next] }
 }
