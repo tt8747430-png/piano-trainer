@@ -1,3 +1,4 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import { isOneOf } from '@piano/ui/lib'
 import {
   BRACKET_LINES,
@@ -11,7 +12,7 @@ import {
   type Tick,
   OCTAVE_LINES,
 } from '@piano/music'
-import { type Draft, type DraftNote, type DraftSpan, type NoteLayer, barAt } from '@/entities/piece'
+import { type Draft, type DraftSpan, type NoteLayer, barAt } from '@/entities/piece'
 import { hairpinOver, slurOver, spansOn, withSpans } from './spans'
 import { selectionSpan } from './caret-moves'
 import { backFrom, notesOf, withNotes } from './notes'
@@ -67,7 +68,7 @@ export function lineSpan(state: EditorState): TickSpan {
   return { from: state.caret, to: bar.start + bar.bar.ticks }
 }
 
-function reach(notes: readonly DraftNote[], { from, to }: TickSpan) {
+function reach(notes: readonly PlacedNote[], { from, to }: TickSpan) {
   const onsets = notes.map((n) => n.startTick).filter((at) => at >= from && at < to)
   if (onsets.length === 0) return null
   const first = Math.min(...onsets)

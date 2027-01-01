@@ -1,5 +1,6 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import { spellNotes } from './chosen'
-import { type Draft, type DraftNote, type NoteLayer, totalTicks } from '@/entities/piece'
+import { type Draft, type NoteLayer, totalTicks } from '@/entities/piece'
 import { voiceOf, type Tick } from '@piano/music'
 import { carried } from './moved-spans'
 import { ratiosCarried } from './note-marks'
@@ -9,9 +10,9 @@ import type { EditorState } from './state'
 export type DurationScale = 0.5 | 2
 
 function scaledFrom(
-  taken: readonly DraftNote[],
+  taken: readonly PlacedNote[],
   by: DurationScale,
-): ReadonlyMap<DraftNote, DraftNote> | null {
+): ReadonlyMap<PlacedNote, PlacedNote> | null {
   if (taken.length === 0) return null
   const start = Math.min(...taken.map((n) => n.startTick))
   const scaled = new Map(
@@ -39,7 +40,7 @@ export function scaleNotes(draft: Draft, layer: NoteLayer, where: Where, by: Dur
   const scaled = [...moved.values()]
   const start = Math.min(...scaled.map((n) => n.startTick))
   const end = Math.max(...scaled.map((n) => n.startTick + n.durationTicks))
-  const covered = (n: DraftNote) =>
+  const covered = (n: PlacedNote) =>
     by === 2 && !moved.has(n) && n.startTick >= start && n.startTick < end
   const grown = end > totalTicks(draft) ? reaching(draft, end - 1) : draft
   const sounded = Math.max(...taken.map((n) => n.startTick + n.durationTicks))

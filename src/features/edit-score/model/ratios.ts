@@ -1,14 +1,15 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import { voiceOf, type Tick } from '@piano/music'
 import { needsRatio, ratioWindow, type Tuplet } from '@piano/music/notation'
-import { type Draft, type DraftNote, type NoteLayer } from '@/entities/piece'
+import { type Draft, type NoteLayer } from '@/entities/piece'
 import { withNoteMark } from './note-marks'
 import { notesOf, withNotes } from './notes'
 import type { ChosenValue } from './values'
 
-const windowOf = (n: DraftNote, draft: Draft) =>
+const windowOf = (n: PlacedNote, draft: Draft) =>
   n.marks?.ratio ? ratioWindow(n.marks.ratio, draft.meter) : null
 
-const holdsOpen = (owner: DraftNote, n: DraftNote, draft: Draft, tuplet?: Tuplet): boolean => {
+const holdsOpen = (owner: PlacedNote, n: PlacedNote, draft: Draft, tuplet?: Tuplet): boolean => {
   const window = windowOf(owner, draft)
   return (
     window !== null &&
@@ -19,7 +20,7 @@ const holdsOpen = (owner: DraftNote, n: DraftNote, draft: Draft, tuplet?: Tuplet
   )
 }
 
-export function ratioAt(draft: Draft, layer: NoteLayer, anchor: DraftNote): Tuplet | null {
+export function ratioAt(draft: Draft, layer: NoteLayer, anchor: PlacedNote): Tuplet | null {
   const owner = notesOf(draft, layer).find((n) => holdsOpen(n, anchor, draft))
   return owner ? (windowOf(owner, draft)?.tuplet ?? null) : null
 }
@@ -41,7 +42,7 @@ export function withRatio(
   const ratio = { num: tuplet.num, numbase: tuplet.numbase, unit: value.value }
   const marked = [...taken]
     .sort((a, b) => a - b)
-    .reduce<readonly DraftNote[]>(
+    .reduce<readonly PlacedNote[]>(
       (notes, at) =>
         notes.map((n) =>
           n.startTick !== at ||

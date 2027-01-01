@@ -2,8 +2,7 @@ import type { StaffNote } from '@piano/music/arrangement'
 import { CLEFS, type Clef, type RestMarks, type Span, type Tick } from '@piano/music'
 import { readBeats, ticksIn } from './beats'
 import { ContentError } from './content-error'
-import { readMarks } from './note-marks'
-import { CLEF_TOKEN, NOTE_TOKEN, readPitches, splitVoice, type HandBar } from './parse-hands'
+import { CLEF_TOKEN, readNoteToken, type HandBar } from './parse-hands'
 import { readSpans, type SpanBar } from './spans'
 import type { ChartPiece } from './types'
 
@@ -55,33 +54,15 @@ function readStaff(
       clefs.push({ tick: atTicks ?? unreadable(), clef })
       return
     }
-    const { voice, token } = splitVoice(written)
-    const [, pitches = '', beatsText = '', atText, marksText] =
-      NOTE_TOKEN.exec(token) ?? unreadable()
-    const marks = marksText === undefined ? undefined : (readMarks(marksText) ?? unreadable())
-    if (voice !== undefined && (atText === undefined || (pitches === 'r' && !marks))) unreadable()
-    const beats = readBeats(beatsText, Infinity)
-    const durationTicks = (beats === null ? null : ticksIn(beats)) ?? unreadable()
-    const at = atText === undefined ? null : readBeats(atText, Infinity)
-    const atTicks = at === null || at < 1 ? null : ticksIn(at - 1)
-    if (atText !== undefined && atTicks === null) unreadable()
-    const startTick = atTicks ?? running
-    if (pitches === 'r' && marks)
-      rests.push({ startTick, durationTicks, marks, ...(voice === undefined ? {} : { voice }) })
-    if (pitches !== 'r') {
-      const played = readPitches(pitches, 'below', true) ?? unreadable()
-      notes.push(
-        ...played.map((pitch) => ({
-          ...pitch,
-          startTick,
-          durationTicks,
-          ...(marks ? { marks } : {}),
-          ...(voice === undefined ? {} : { voice }),
-        })),
-      )
-    }
-    const held = pitches === 'r' && marks !== undefined && atText !== undefined
-    if (voice === undefined && !held) running = startTick + durationTicks
+    const read = readNoteToken(written, running, {
+      crossing: 'below',
+      upward: true,
+      latest: Infinity,
+      unreadable,
+    })
+    notes.push(...read.notes)
+    if (read.rest) rests.push(read.rest)
+    running = read.next
   })
   return {
     notes: notes.sort((a, b) => a.startTick - b.startTick || a.midi - b.midi),

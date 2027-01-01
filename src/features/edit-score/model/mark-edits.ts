@@ -1,3 +1,4 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import {
   ARTICULATIONS,
   FERMATAS,
@@ -38,7 +39,6 @@ import {
   formatOf,
   withLayoutFormat,
   type Draft,
-  type DraftNote,
   type DraftRest,
   type DraftSpan,
   type LayoutRef,
@@ -102,7 +102,7 @@ export const movesAlong = (kind: string): boolean => MOVABLE.has(kind)
 const restsOf = (draft: Draft, layer: NoteLayer): DraftRest[] =>
   draft.rests.filter((rest) => rest.layer === layer)
 
-const markedOf = (draft: Draft, layer: NoteLayer): (DraftNote | DraftRest)[] => [
+const markedOf = (draft: Draft, layer: NoteLayer): (PlacedNote | DraftRest)[] => [
   ...notesOf(draft, layer),
   ...restsOf(draft, layer),
 ]
@@ -158,7 +158,7 @@ const spanFieldOf = (kind: string): SpanField | undefined =>
   kind === 'octave' || kind === 'bracket' ? kind : undefined
 
 export function spanRun(
-  notes: readonly DraftNote[],
+  notes: readonly PlacedNote[],
   tick: Tick,
   field: SpanField,
 ): ReadonlySet<Tick> {
@@ -193,7 +193,7 @@ export const tiedMidi = (kind: string): number | null => {
   return midi === undefined ? null : Number(midi)
 }
 
-const holding = (notes: readonly DraftNote[], { tick, kind }: MarkRef): DraftNote | undefined => {
+const holding = (notes: readonly PlacedNote[], { tick, kind }: MarkRef): PlacedNote | undefined => {
   const midi = tiedMidi(kind)
   return notes.find(
     (n) => n.midi === midi && n.startTick < tick && tick < n.startTick + n.durationTicks,
@@ -239,7 +239,7 @@ function holdsKind(marks: NoteMarks, kind: string): boolean {
 }
 
 function markOf(
-  marked: readonly (DraftNote | DraftRest)[],
+  marked: readonly (PlacedNote | DraftRest)[],
   tick: Tick,
   kind: string,
 ): Partial<WritableMarks> {

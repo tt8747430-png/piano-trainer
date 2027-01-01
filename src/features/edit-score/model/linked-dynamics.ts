@@ -1,6 +1,7 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import type { NoteMarks, Tick } from '@piano/music'
 import { noteRows } from './chord-note'
-import { type Draft, type DraftNote, type NoteLayer } from '@/entities/piece'
+import { type Draft, type NoteLayer } from '@/entities/piece'
 import { notesOf, withNotes } from './notes'
 
 interface DynamicParts {
@@ -26,7 +27,7 @@ const sameDynamic = (a: DynamicParts, b: DynamicParts): boolean =>
   a.dynamicWordsFirst === b.dynamicWordsFirst &&
   a.dynamicEditorial === b.dynamicEditorial
 
-function linkedDynamics(notes: readonly DraftNote[]): Map<Tick, DynamicParts> {
+function linkedDynamics(notes: readonly PlacedNote[]): Map<Tick, DynamicParts> {
   const at = new Map<Tick, DynamicParts>()
   for (const n of notes) {
     if (!n.marks?.dynamicLinked) continue
@@ -36,7 +37,7 @@ function linkedDynamics(notes: readonly DraftNote[]): Map<Tick, DynamicParts> {
   return at
 }
 
-function given(n: DraftNote, parts: DynamicParts): DraftNote {
+function given(n: PlacedNote, parts: DynamicParts): PlacedNote {
   const {
     dynamic: _d,
     dynamicQualifier: _q,
@@ -48,7 +49,7 @@ function given(n: DraftNote, parts: DynamicParts): DraftNote {
   return { ...n, marks: { ...rest, ...parts } }
 }
 
-const startsOf = (notes: readonly DraftNote[]): string =>
+const startsOf = (notes: readonly PlacedNote[]): string =>
   [...new Set(notes.map((n) => n.startTick))].join(' ')
 
 export function withLinkedDynamics(before: Draft, after: Draft): Draft {

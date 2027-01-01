@@ -1,11 +1,12 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import { NOTE_VOICES } from '@piano/music'
 import { isSingleStaff, staffPlace } from '@piano/music/notation'
-import { byTime, type Draft, type DraftNote } from './draft'
+import { byTime, type Draft } from './draft'
 import { groupsOf, playersOf } from './players'
 import { layoutOf } from './song-layouts'
 import { playerStaves } from './types'
 
-type Line = readonly DraftNote[]
+type Line = readonly PlacedNote[]
 
 function choirStaves(draft: Draft): readonly (readonly number[])[] {
   const closed = layoutOf(draft, 'closed').condensed
@@ -24,19 +25,19 @@ const linesOf = (draft: Draft, places: readonly number[]): Line[] =>
     )
   })
 
-const end = (n: DraftNote) => n.startTick + n.durationTicks
+const end = (n: PlacedNote) => n.startTick + n.durationTicks
 
-function fits(voice: Line, n: DraftNote): boolean {
+function fits(voice: Line, n: PlacedNote): boolean {
   const together = voice.filter((other) => other.startTick < end(n) && n.startTick < end(other))
   return together.every(
     (other) => other.startTick === n.startTick && other.durationTicks === n.durationTicks,
   )
 }
 
-function oneHand(lines: readonly Line[]): DraftNote[] {
-  const voices: DraftNote[][] = [[]]
+function oneHand(lines: readonly Line[]): PlacedNote[] {
+  const voices: PlacedNote[][] = [[]]
   for (const { midi, spelled, startTick, durationTicks } of lines.flat()) {
-    const n: DraftNote = { midi, spelled, startTick, durationTicks }
+    const n: PlacedNote = { midi, spelled, startTick, durationTicks }
     const doubled = voices
       .flat()
       .some((other) => other.midi === midi && other.startTick <= startTick && end(other) >= end(n))

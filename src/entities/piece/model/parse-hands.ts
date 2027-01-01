@@ -1,4 +1,4 @@
-import type { HandNote } from '@piano/music/arrangement'
+import type { PlacedNote } from '@piano/music/arrangement'
 import {
   CLEFS,
   PIANO,
@@ -27,7 +27,7 @@ export interface HandBar {
   readonly position: ContentPosition
 }
 
-export type ReadHands = Partial<Record<HandId, readonly (readonly HandNote[] | null)[]>>
+export type ReadHands = Partial<Record<HandId, readonly (readonly PlacedNote[] | null)[]>>
 
 const HAND_NAMES: Readonly<Record<HandId, string>> = {
   rh: 'the right hand',
@@ -79,11 +79,11 @@ function splitClef(entry: string): { readonly clef: string | null; readonly rest
     : { clef: null, rest: entry }
 }
 
-export function readPitches(
+function readPitches(
   text: string,
   crossing: Crossing,
   upward = false,
-): Omit<HandNote, 'startTick' | 'durationTicks'>[] | null {
+): Omit<PlacedNote, 'startTick' | 'durationTicks'>[] | null {
   const pitches = text.split('+').map((written) => {
     const [marked = '', finger, ...extra] = written.split('^')
     const up = upward && marked.endsWith(CROSS_UP_MARK)
@@ -108,55 +108,76 @@ export function readPitches(
   return pitches.every((pitch) => pitch !== null) ? pitches : null
 }
 
+interface TokenReading {
+  readonly crossing: Crossing
+  readonly upward?: boolean
+  readonly latest?: number
+  readonly unreadable: () => never
+}
+
+interface NoteToken {
+  readonly token: string
+  readonly startTick: Tick
+  readonly next: Tick
+  readonly notes: readonly PlacedNote[]
+  readonly rest?: RestMarks
+}
+
+export function readNoteToken(
+  written: string,
+  running: Tick,
+  { crossing, upward, latest, unreadable }: TokenReading,
+): NoteToken {
+  const { voice, token } = splitVoice(written)
+  const [, pitches = '', beatsText = '', atText, marksText] = NOTE_TOKEN.exec(token) ?? unreadable()
+  const marks = marksText === undefined ? undefined : (readMarks(marksText) ?? unreadable())
+  const isRest = pitches === 'r'
+  if (voice !== undefined && (atText === undefined || (isRest && !marks))) unreadable()
+  const beats = readBeats(beatsText, Infinity)
+  const durationTicks = (beats === null ? null : ticksIn(beats)) ?? unreadable()
+  const at = atText === undefined ? null : readBeats(atText, latest)
+  const atTicks = at === null || at < 1 ? null : ticksIn(at - 1)
+  if (atText !== undefined && atTicks === null) unreadable()
+  const startTick = atTicks ?? running
+  const placed = { startTick, durationTicks, ...(voice === undefined ? {} : { voice }) }
+  const stays = voice !== undefined || (isRest && marks !== undefined && atText !== undefined)
+  const played = isRest ? [] : (readPitches(pitches, crossing, upward) ?? unreadable())
+  return {
+    token,
+    startTick,
+    next: stays ? running : startTick + durationTicks,
+    notes: played.map((pitch) => ({ ...pitch, ...placed, ...(marks ? { marks } : {}) })),
+    ...(isRest && marks ? { rest: { ...placed, marks } } : {}),
+  }
+}
+
 function readBar(
   entry: string,
   bar: HandBar,
   hand: HandId,
   fail: Fail,
   rests: RestMarks[],
-): HandNote[] {
+): PlacedNote[] {
   const tokens = entry.split(/\s+/).filter(Boolean)
   if (tokens.length === 0) fail(`${HAND_NAMES[hand]} has an empty bar: write - for the pattern`)
-  const notes: HandNote[] = []
+  const reads = { crossing: hand === 'rh' ? 'below' : 'above' } as const
+  const notes: PlacedNote[] = []
   let running: Tick = 0
   for (const written of tokens) {
     const unreadable: () => never = () => fail(`${HAND_NAMES[hand]} cannot read "${written}"`)
-    const { voice, token } = splitVoice(written)
-    const second = voice !== undefined
-    const [, pitches = '', beatsText = '', atText, marksText] =
-      NOTE_TOKEN.exec(token) ?? unreadable()
-    const marks = marksText === undefined ? undefined : (readMarks(marksText) ?? unreadable())
-    if (second && (atText === undefined || (pitches === 'r' && !marks))) unreadable()
-    const beats = readBeats(beatsText, Infinity)
-    const durationTicks = beats === null ? null : ticksIn(beats)
-    const at = atText === undefined ? null : readBeats(atText)
-    const atTicks = at === null || at < 1 ? null : ticksIn(at - 1)
-    if (durationTicks === null || (atText !== undefined && atTicks === null)) unreadable()
-    const startTick = atTicks ?? running
-    if (startTick >= bar.ticks) fail(`${HAND_NAMES[hand]}'s "${token}" starts past its bar's end`)
-    if (pitches === 'r' && marks)
-      rests.push({ startTick, durationTicks, marks, ...(voice === undefined ? {} : { voice }) })
-    if (pitches !== 'r') {
-      const played = readPitches(pitches, hand === 'rh' ? 'below' : 'above') ?? unreadable()
-      notes.push(
-        ...played.map((pitch) => ({
-          ...pitch,
-          startTick,
-          durationTicks,
-          ...(marks ? { marks } : {}),
-          ...(voice === undefined ? {} : { voice }),
-        })),
-      )
-    }
-    const held = pitches === 'r' && marks !== undefined && atText !== undefined
-    if (!second && !held) running = startTick + durationTicks
+    const read = readNoteToken(written, running, { ...reads, unreadable })
+    if (read.startTick >= bar.ticks)
+      fail(`${HAND_NAMES[hand]}'s "${read.token}" starts past its bar's end`)
+    notes.push(...read.notes)
+    if (read.rest) rests.push(read.rest)
+    running = read.next
   }
   return notes
 }
 
 function checkHeld(
   bars: readonly HandBar[],
-  read: readonly (readonly HandNote[] | null)[],
+  read: readonly (readonly PlacedNote[] | null)[],
   hand: HandId,
   failAt: (position: ContentPosition) => Fail,
 ) {
@@ -239,7 +260,7 @@ export function parseHands(
 export interface OpeningHand {
   readonly clef: Clef | null
   readonly bars: readonly { readonly startTick: Tick }[]
-  readonly notes: readonly HandNote[]
+  readonly notes: readonly PlacedNote[]
 }
 
 export function readOpeningHand(text: string, barTicks: Tick): OpeningHand | null {

@@ -614,7 +614,8 @@ export {
   type Barline,
   type Ending,
   type Jump,
-  alreadyAnnounced,
+  forcesIn,
+  type BarForce,
   announcedMeters,
   type OpenTime,
   type MeterChange,
@@ -717,3 +718,4 @@ export {
   type CapoPlace,
   type ChordLine,
 } from './capo-chord'
+export type { MusicOpening, TimeAndTempo } from './music-opening'

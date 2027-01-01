@@ -1,3 +1,4 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import {
   LETTERS,
   midi,
@@ -8,13 +9,13 @@ import {
   type Midi,
 } from '@piano/music'
 import { clefAt } from './clefs'
-import { type DraftNote, type NoteLayer, barAt, keyAt } from '@/entities/piece'
+import { type NoteLayer, barAt, keyAt } from '@/entities/piece'
 import { letterInKey, notesOf, writtenStep } from './notes'
 import type { EditorState } from './state'
 
 export type PitchFrom = 'near' | 'above' | 'below'
 
-function lastWritten(state: EditorState, layer: NoteLayer): DraftNote | undefined {
+function lastWritten(state: EditorState, layer: NoteLayer): PlacedNote | undefined {
   const notes = notesOf(state.draft, layer)
   const { struck } = state
   if (struck !== null && struck.layer === layer && struck.written) {
@@ -22,7 +23,7 @@ function lastWritten(state: EditorState, layer: NoteLayer): DraftNote | undefine
     const played = notes.find((n) => n.startTick === struck.at && n.midi === key)
     if (played) return played
   }
-  return notes.reduce<DraftNote | undefined>(
+  return notes.reduce<PlacedNote | undefined>(
     (last, n) =>
       n.startTick < state.caret && (last === undefined || n.startTick >= last.startTick) ? n : last,
     undefined,

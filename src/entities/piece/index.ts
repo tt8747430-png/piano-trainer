@@ -333,12 +333,7 @@ export { unnamedStaff } from './model/unnamed-staff'
 export { TempoText } from './ui/TempoText'
 export { useBarRangeText } from './ui/use-bar-range-text'
 export { useTempoText } from './ui/use-tempo-text'
-export {
-  ANNOTATION_TEXT_MAX,
-  samePlace,
-  type Annotation,
-  type AnnotationKind,
-} from './model/annotations'
+export { ANNOTATION_TEXT_MAX, samePlace, type AnnotationKind } from './model/annotations'
 export {
   clampedFactor,
   LIVE_TEMPO_OPTIONS,
@@ -391,7 +386,6 @@ export {
   type MusicMoved,
   type DraftBar,
   type DraftChord,
-  type DraftNote,
   type DraftSpan,
   type DraftRest,
   placedSpan,

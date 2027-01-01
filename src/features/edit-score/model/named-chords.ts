@@ -1,3 +1,4 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import {
   chordSymbol,
   harmonyIn,
@@ -8,7 +9,7 @@ import {
 } from '@piano/music'
 import type { BarRange } from './bars'
 import { setChord } from './chords'
-import { type Draft, type DraftNote, barsOf, keyAt } from '@/entities/piece'
+import { type Draft, barsOf, keyAt } from '@/entities/piece'
 import { chosenBars } from './form-edits'
 import { withBar } from './notes'
 import type { EditorState } from './state'
@@ -19,7 +20,7 @@ interface Named {
   readonly chord: Chord
 }
 
-const everyNote = (draft: Draft): DraftNote[] => [
+const everyNote = (draft: Draft): PlacedNote[] => [
   ...draft.staves.flatMap((staff) => staff.notes),
   ...draft.hands.rh,
   ...draft.hands.lh,

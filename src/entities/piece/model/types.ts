@@ -10,8 +10,8 @@ import {
   type Key,
   type Meter,
   type OtherVoice,
-  type TempoUnit,
   type ExtraStaff,
+  type TimeAndTempo,
 } from '@piano/music'
 import type { Recording } from '@/shared/lib/schedule'
 import {
@@ -89,14 +89,9 @@ interface EntryCommon {
   readonly added?: string
 }
 
-interface PieceCommon extends EntryCommon {
-  readonly timeSymbol?: true
-  readonly timeHidden?: true
+interface PieceCommon extends EntryCommon, TimeAndTempo {
   readonly grouping?: readonly number[]
-  readonly tempoUnit?: TempoUnit
-  readonly tempoText?: string
   readonly tempo: number
-  readonly tempoTo?: number
   readonly pattern: PatternId
   readonly recordings?: readonly Recording[]
   readonly defaultRecording?: string

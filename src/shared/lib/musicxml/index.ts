@@ -9,6 +9,7 @@ export {
   writeMxl,
   type MusicFile,
 } from './mxl'
+export type { ScoreCredits } from './credits'
 export { readOpus } from './opus'
 export {
   LEFT_OUT,

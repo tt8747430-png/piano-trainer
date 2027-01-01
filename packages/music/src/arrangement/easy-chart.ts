@@ -1,11 +1,12 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import { beatsToTicks, midi, pitchClassOf } from '@piano/music'
 import { simplifiedChord } from './simplify'
-import type { Chart, ChartBar, HandNote } from './types'
+import type { Chart, ChartBar } from './types'
 
 const ROOT_OCTAVE = 48
 
-export function topLine(notes: readonly HandNote[]): HandNote[] {
-  const highest = new Map<number, HandNote>()
+export function topLine(notes: readonly PlacedNote[]): PlacedNote[] {
+  const highest = new Map<number, PlacedNote>()
   for (const each of notes) {
     const kept = highest.get(each.startTick)
     if (!kept || each.midi > kept.midi) highest.set(each.startTick, each)
@@ -15,8 +16,8 @@ export function topLine(notes: readonly HandNote[]): HandNote[] {
 
 function easyBar(bar: ChartBar): ChartBar {
   let at = bar.beatsBeforeChords ?? 0
-  const roots: HandNote[] = bar.chords.map((chord) => {
-    const root: HandNote = {
+  const roots: PlacedNote[] = bar.chords.map((chord) => {
+    const root: PlacedNote = {
       midi: midi(ROOT_OCTAVE + pitchClassOf(chord.root)),
       spelled: chord.root,
       startTick: beatsToTicks(at),

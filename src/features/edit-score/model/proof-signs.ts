@@ -1,3 +1,4 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import {
   barTicks,
   beatUnit,
@@ -22,7 +23,6 @@ import {
   meterAt,
   playersOf,
   type Draft,
-  type DraftNote,
   type NoteLayer,
   type PlacedBar,
 } from '@/entities/piece'
@@ -86,7 +86,7 @@ interface Marked {
   readonly marks: NoteMarks
 }
 
-const isOwn = (n: DraftNote): boolean => !n.marks?.cue
+const isOwn = (n: PlacedNote): boolean => !n.marks?.cue
 
 const markedOn = (draft: Draft, staves: readonly StaffNotes[]): Marked[] => [
   ...staves.flatMap(([layer, notes]) =>
@@ -168,7 +168,7 @@ const isPlainLevel = (marks: NoteMarks): boolean =>
   !marks.hidden?.includes('dynamic') &&
   LEVELS.some((level) => level === dynamicText(marks))
 
-function restsABar(draft: Draft, notes: readonly DraftNote[], from: Tick, to: Tick): boolean {
+function restsABar(draft: Draft, notes: readonly PlacedNote[], from: Tick, to: Tick): boolean {
   const bar = barTicks(meterAt(draft, to))
   let end = from
   for (const n of notes) {

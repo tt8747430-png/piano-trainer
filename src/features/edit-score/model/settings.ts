@@ -4,10 +4,9 @@ import {
   tempoUpTo,
   withEveryStaff,
   type Draft,
-  type DraftNote,
   type DraftSection,
 } from '@/entities/piece'
-import { transposeChord, transposeNotes } from '@piano/music/arrangement'
+import { transposeChord, transposeNotes, type PlacedNote } from '@piano/music/arrangement'
 import {
   beatUnit,
   keyMovedTo,
@@ -24,7 +23,7 @@ import {
 } from '@piano/music'
 import { doublesJoined } from './notes'
 
-function moved(notes: readonly DraftNote[], from: Key, to: Key): DraftNote[] {
+function moved(notes: readonly PlacedNote[], from: Key, to: Key): PlacedNote[] {
   const inRange = transposeNotes(notes, from.tonic, to.tonic).map((n) => {
     const kept = n.midi < PIANO.from ? n.midi + 12 : n.midi > PIANO.to ? n.midi - 12 : n.midi
     return kept === n.midi ? n : { ...n, midi: midi(kept) }

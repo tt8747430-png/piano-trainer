@@ -1,24 +1,14 @@
 import { isOneOf } from '@piano/ui/lib'
 import { isRecord } from '@/shared/lib'
 import { DYNAMICS, type Dynamic } from '@piano/music'
-import { isStaffId, type StaffId } from '@piano/music/notation'
+import { isStaffId, type ScoreAnnotation } from '@piano/music/notation'
 
 const isDynamic: (value: unknown) => value is Dynamic = isOneOf(DYNAMICS)
 export type AnnotationKind = 'text' | 'fingering' | 'dynamic' | 'breath' | 'pause' | 'circle'
 
 export const ANNOTATION_TEXT_MAX = 40
 
-export type Annotation = {
-  readonly at: number
-  readonly staff: StaffId
-} & (
-  | { readonly kind: 'text'; readonly value: string }
-  | { readonly kind: 'fingering'; readonly value: 1 | 2 | 3 | 4 | 5 }
-  | { readonly kind: 'dynamic'; readonly value: Dynamic }
-  | { readonly kind: 'breath' | 'pause' | 'circle' }
-)
-
-export function annotationOf(saved: unknown): Annotation | null {
+export function annotationOf(saved: unknown): ScoreAnnotation | null {
   if (!isRecord(saved)) return null
   const { at, staff, kind, value } = saved
   if (typeof at !== 'number' || !Number.isSafeInteger(at) || at < 0 || !isStaffId(staff))
@@ -43,5 +33,5 @@ export function annotationOf(saved: unknown): Annotation | null {
   }
 }
 
-export const samePlace = (a: Annotation, b: Annotation): boolean =>
+export const samePlace = (a: ScoreAnnotation, b: ScoreAnnotation): boolean =>
   a.at === b.at && a.staff === b.staff && a.kind === b.kind

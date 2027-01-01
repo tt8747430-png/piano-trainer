@@ -1,3 +1,4 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import {
   HAND_IDS,
   MOMENT_SPAN_MS,
@@ -6,7 +7,6 @@ import {
   type PieceMusic,
   readDraft,
   type Draft,
-  type DraftNote,
 } from '@/entities/piece'
 import { isRecord, sameValue } from '@/shared/lib'
 import type { Tick } from '@piano/music'
@@ -37,7 +37,7 @@ const barOf = (starts: readonly Tick[], tick: Tick): number => {
 
 function noteWords(draft: Draft): Map<string, Tick> {
   const words = new Map<string, Tick>()
-  const add = (place: string, notes: readonly DraftNote[]) => {
+  const add = (place: string, notes: readonly PlacedNote[]) => {
     for (const note of notes) {
       const word = `${place} ${note.startTick} ${note.midi} ${note.durationTicks}`
       let same = 1

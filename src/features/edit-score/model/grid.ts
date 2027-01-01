@@ -1,6 +1,7 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import { TICKS_PER_BEAT, voiceOf, type NoteVoice, type Tick } from '@piano/music'
 import { copyNotes, pasteNotes } from './clip'
-import { type Draft, type DraftNote, type NoteLayer } from '@/entities/piece'
+import { type Draft, type NoteLayer } from '@/entities/piece'
 import { doublesJoined, notesOf, withNotes } from './notes'
 import type { TickSpan } from './state'
 
@@ -46,9 +47,9 @@ export function movedByGrid(
 export function requantized(draft: Draft, layer: NoteLayer, span: TickSpan, step: Tick): Draft {
   const snap = (tick: Tick) => Math.round(tick / step) * step
   const notes = notesOf(draft, layer)
-  const chosen = (n: DraftNote) => n.startTick >= span.from && n.startTick < span.to
+  const chosen = (n: PlacedNote) => n.startTick >= span.from && n.startTick < span.to
   const chords = new Map<string, { voice: NoteVoice; at: Tick; end: Tick; fixed: boolean }>()
-  const chordKey = (n: DraftNote, at: Tick) => `${voiceOf(n)} ${at}`
+  const chordKey = (n: PlacedNote, at: Tick) => `${voiceOf(n)} ${at}`
   for (const n of notes) {
     const own = n.startTick + n.durationTicks
     const at = chosen(n) ? snap(n.startTick) : n.startTick

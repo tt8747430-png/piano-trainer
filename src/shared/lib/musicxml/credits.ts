@@ -46,3 +46,15 @@ export function subtitleOf(
     ? subtitle
     : undefined
 }
+
+export interface ScoreCredits {
+  readonly movement?: string
+  readonly subtitle?: string
+  readonly opus?: string
+  readonly composer?: string
+  readonly lyricist?: string
+  readonly arranger?: string
+  readonly translator?: string
+  readonly rights?: string
+  readonly source?: string
+}

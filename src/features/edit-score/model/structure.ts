@@ -1,3 +1,4 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import { timeMoved } from './spans'
 import type { Tick } from '@piano/music'
 import {
@@ -7,7 +8,6 @@ import {
   type Draft,
   type DraftBar,
   type SectionMark,
-  type DraftNote,
   type DraftSection,
 } from '@/entities/piece'
 
@@ -53,12 +53,12 @@ export function withSlots(draft: Draft, slots: readonly Slot[]): Draft {
 export type HeldAcross = 'cut' | 'stretched'
 
 function spliceNotes(
-  notes: readonly DraftNote[],
+  notes: readonly PlacedNote[],
   at: Tick,
   removed: Tick,
   inserted: Tick,
   held: HeldAcross,
-): DraftNote[] {
+): PlacedNote[] {
   return notes.flatMap((n) => {
     if (n.startTick >= at + removed) return [{ ...n, startTick: n.startTick + inserted - removed }]
     if (n.startTick >= at) return []

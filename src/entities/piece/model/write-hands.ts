@@ -1,4 +1,4 @@
-import type { HandNote } from '@piano/music/arrangement'
+import type { PlacedNote } from '@piano/music/arrangement'
 import {
   OTHER_VOICES,
   TICKS_PER_BEAT,
@@ -14,7 +14,7 @@ import { writeMarks } from './note-marks'
 import { beatsText } from './beats'
 import { pitchText } from './note-text'
 
-export const noteText = (n: HandNote, onStaff = false) =>
+export const noteText = (n: PlacedNote, onStaff = false) =>
   `${pitchText(n)}${courtesyMark(n.courtesy)}${n.cross === undefined ? '' : onStaff && n.cross === 'above' ? CROSS_UP_MARK : CROSS_MARK}${n.finger === undefined ? '' : `^${n.finger}`}`
 
 export const marksText = (n: { readonly marks?: NoteMarks | undefined }): string => {
@@ -43,7 +43,7 @@ export const voiceRestText = (rest: RestMarks, voice: OtherVoice): string =>
   `${voiceToken(voice)}r/${beatsText(rest.durationTicks)}@${beatsText(rest.startTick + TICKS_PER_BEAT)}${marksText(rest)}`
 
 export function heldTokens(
-  notes: readonly HandNote[],
+  notes: readonly PlacedNote[],
   marked: readonly RestMarks[],
 ): { readonly at: Tick; readonly text: string }[] {
   return marked.flatMap((rest) => {
@@ -62,8 +62,8 @@ export function heldTokens(
   })
 }
 
-export function chordsOf(notes: readonly HandNote[]): HandNote[][] {
-  const chords = new Map<string, HandNote[]>()
+export function chordsOf(notes: readonly PlacedNote[]): PlacedNote[][] {
+  const chords = new Map<string, PlacedNote[]>()
   for (const n of notes) {
     const id = `${n.startTick} ${n.durationTicks} ${marksText(n)} ${n.voice ?? 1}`
     chords.set(id, [...(chords.get(id) ?? []), n])
@@ -77,13 +77,13 @@ export function chordsOf(notes: readonly HandNote[]): HandNote[][] {
     )
 }
 
-const chordText = (chord: readonly HandNote[], first: HandNote, at: boolean): string =>
+const chordText = (chord: readonly PlacedNote[], first: PlacedNote, at: boolean): string =>
   `${chord.map((n) => noteText(n)).join('+')}/${beatsText(first.durationTicks)}` +
   (at ? `@${beatsText(first.startTick + TICKS_PER_BEAT)}` : '') +
   marksText(first)
 
 function barText(
-  notes: readonly HandNote[],
+  notes: readonly PlacedNote[],
   barTicks: Tick,
   marked: readonly RestMarks[] = [],
 ): string {
@@ -102,7 +102,7 @@ function barText(
 }
 
 function firstVoiceText(
-  notes: readonly HandNote[],
+  notes: readonly PlacedNote[],
   barTicks: Tick,
   marked: readonly RestMarks[],
 ): string {
@@ -123,7 +123,7 @@ function firstVoiceText(
 }
 
 export function writeOssia(
-  bars: readonly (readonly HandNote[])[],
+  bars: readonly (readonly PlacedNote[])[],
   barTicks: readonly Tick[],
 ): string {
   let heldTo: Tick = 0
@@ -140,7 +140,7 @@ export function writeOssia(
 }
 
 export function writeHand(
-  bars: readonly (readonly HandNote[])[],
+  bars: readonly (readonly PlacedNote[])[],
   barTicks: readonly Tick[],
   clefs: readonly (Clef | undefined)[] = [],
   rests: readonly (readonly RestMarks[])[] = [],

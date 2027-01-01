@@ -1,4 +1,5 @@
-import type { Draft, DraftNote, NoteLayer } from '@/entities/piece'
+import type { PlacedNote } from '@piano/music/arrangement'
+import type { Draft, NoteLayer } from '@/entities/piece'
 import type { Tick } from '@piano/music'
 import { singleStaff } from '@piano/music/notation'
 
@@ -28,7 +29,7 @@ export interface ProofIssue {
   readonly by?: Tick
 }
 
-export type StaffNotes = readonly [NoteLayer, readonly DraftNote[]]
+export type StaffNotes = readonly [NoteLayer, readonly PlacedNote[]]
 
 export function staffNotes(draft: Draft): StaffNotes[] {
   return [

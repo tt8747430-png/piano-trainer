@@ -1,4 +1,5 @@
-import type { Draft, DraftNote, DraftSpan, NoteLayer } from '@/entities/piece'
+import type { PlacedNote } from '@piano/music/arrangement'
+import type { Draft, DraftSpan, NoteLayer } from '@/entities/piece'
 import { NOTE_VOICES, voiceOf, type NoteVoice, type Tick } from '@piano/music'
 import { carried, voiceTaken, spanIn, spansFollowing } from './moved-spans'
 import { doublesJoined, isAt, notesOf, withNotes } from './notes'
@@ -14,8 +15,8 @@ const stavesFrom = (draft: Draft, layer: NoteLayer, where: Stretch): NoteLayer[]
   return at < 0 ? [] : rows.slice(at)
 }
 
-function chordsOf(notes: readonly DraftNote[]): DraftNote[][] {
-  const byStart = new Map<number, DraftNote[]>()
+function chordsOf(notes: readonly PlacedNote[]): PlacedNote[][] {
+  const byStart = new Map<number, PlacedNote[]>()
   for (const note of notes)
     byStart.set(note.startTick, [...(byStart.get(note.startTick) ?? []), note])
   return [...byStart.values()].map((chord) => chord.toSorted((a, b) => b.midi - a.midi))
@@ -95,13 +96,13 @@ export function explodeNotes(draft: Draft, layer: NoteLayer, where: Stretch): Dr
 export function implodeNotes(draft: Draft, layer: NoteLayer, where: Stretch): Draft {
   const [, ...others] = stavesFrom(draft, layer, where)
   const base = notesOf(draft, layer)
-  const added: DraftNote[] = []
-  const written = new Map<DraftNote, NoteVoice>()
-  const add = (note: DraftNote, voice: NoteVoice) => {
+  const added: PlacedNote[] = []
+  const written = new Map<PlacedNote, NoteVoice>()
+  const add = (note: PlacedNote, voice: NoteVoice) => {
     added.push(writtenIn(note, voice))
     written.set(note, voice)
   }
-  const fits = (note: DraftNote, voice: NoteVoice) =>
+  const fits = (note: PlacedNote, voice: NoteVoice) =>
     [...base, ...added].every(
       (n) =>
         voiceOf(n) !== voice ||

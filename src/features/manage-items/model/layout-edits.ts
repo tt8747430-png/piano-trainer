@@ -210,9 +210,9 @@ export function archiveSongs(
   return { ...rest, archive: [...entries, ...rest.archive] }
 }
 
-export function restoreSongs(layout: LibraryLayout, ids: readonly PieceId[]): LibraryLayout {
+function archivedPlaces(layout: LibraryLayout, ids: readonly PieceId[]): Moved[] {
   const wanted = new Set(ids)
-  const moved = layout.archive.flatMap((entry): Moved[] =>
+  return layout.archive.flatMap((entry): Moved[] =>
     entry.kind === 'song'
       ? wanted.has(entry.id)
         ? [{ id: entry.id, from: entry.from }]
@@ -223,7 +223,10 @@ export function restoreSongs(layout: LibraryLayout, ids: readonly PieceId[]): Li
             .map((id) => ({ id, from: { playlist: playlist.id, index: LAST } })),
         ),
   )
-  return putBack(layout, moved)
+}
+
+export function restoreSongs(layout: LibraryLayout, ids: readonly PieceId[]): LibraryLayout {
+  return putBack(layout, archivedPlaces(layout, ids))
 }
 
 export function trashSongs(
@@ -231,19 +234,7 @@ export function trashSongs(
   ids: readonly PieceId[],
   at: number,
 ): LibraryLayout {
-  const wanted = new Set(ids)
-  const archived = layout.archive.flatMap((entry): Moved[] =>
-    entry.kind === 'song'
-      ? wanted.has(entry.id)
-        ? [{ id: entry.id, from: entry.from }]
-        : []
-      : [entry.playlist, ...entry.subplaylists].flatMap((playlist) =>
-          playlist.items
-            .filter((id) => wanted.has(id))
-            .map((id) => ({ id, from: { playlist: playlist.id, index: LAST } })),
-        ),
-  )
-  const moved = [...placesOf(layout, ids), ...archived]
+  const moved = [...placesOf(layout, ids), ...archivedPlaces(layout, ids)]
   const rest = without(layout, new Set(moved.map((each) => each.id)))
   return { ...rest, trash: [...moved.map((each) => ({ ...each, at })), ...rest.trash] }
 }

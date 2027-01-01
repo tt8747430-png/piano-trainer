@@ -1,5 +1,7 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import {
-  alreadyAnnounced,
+  forcesIn,
+  type BarForce,
   barMarksOf,
   clefsInForce,
   HOME_CLEF,
@@ -63,7 +65,6 @@ import type {
   EventPattern,
   Figure,
   FigureEvent,
-  HandNote,
   TuneFigure,
   TunePattern,
   Pattern,
@@ -124,7 +125,7 @@ interface Layout {
   readonly systemEnds: ReadonlySet<number>
   readonly totalTicks: Tick
   readonly pickup: Tick
-  readonly forced: readonly InForce[]
+  readonly forced: readonly BarForce[]
 }
 
 interface WrittenBar {
@@ -146,33 +147,11 @@ const writtenBars = (chart: Chart): WrittenBar[] =>
     ),
   )
 
-interface InForce {
-  readonly key: Key
-  readonly meter: Meter
-  readonly grouping?: readonly number[]
-  readonly timeAnnounced?: true
-}
-
-export function inForce(chart: Chart): InForce[] {
-  let now: InForce = {
-    key: chart.key,
-    meter: chart.meter,
-    ...(chart.grouping ? { grouping: chart.grouping } : {}),
-  }
-  const bars = writtenBars(chart)
-  const announced = alreadyAnnounced(bars.map(({ bar }) => bar.meterChange))
-  return bars.map(({ bar }, at) => {
-    const { meterChange, keyChange } = bar
-    if (meterChange)
-      now = {
-        key: now.key,
-        meter: meterChange.meter,
-        ...(meterChange.grouping ? { grouping: meterChange.grouping } : {}),
-      }
-    if (keyChange) now = { ...now, key: keyChange }
-    return announced[at] ? { ...now, timeAnnounced: true } : now
-  })
-}
+export const inForce = (chart: Chart): BarForce[] =>
+  forcesIn(
+    chart,
+    writtenBars(chart).map(({ bar }) => bar),
+  )
 
 function chartInOrder(
   chart: Chart,
@@ -315,7 +294,7 @@ function layOut(chart: Chart, unfold = false, again = false): Layout {
   const written = chart.sections.flatMap((section) => section.systems.flat())
   const forces = inForce(chart)
   const counted = written.map((bar, index) => ({ ...bar, meter: forces[index]?.meter }))
-  const forced: InForce[] = []
+  const forced: BarForce[] = []
   const pickup = beatsToTicks(beatsBefore(written, 0, forces[0]?.meter ?? chart.meter))
   let tick = 0
   const clefs = clefsInForce(written)
@@ -604,7 +583,7 @@ const onThePiano = (key: Midi): Midi =>
   key < PIANO.from ? midi(key + 12) : key > PIANO.to ? midi(key - 12) : key
 
 function playWritten(
-  written: readonly HandNote[],
+  written: readonly PlacedNote[],
   hand: Hand,
   barStart: Tick,
   chordOf: (tick: Tick) => number | undefined,

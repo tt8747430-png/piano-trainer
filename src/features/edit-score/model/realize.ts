@@ -1,3 +1,4 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import {
   LETTERS,
   midi,
@@ -12,7 +13,7 @@ import {
 } from '@piano/music'
 import type { BarRange } from './bars'
 import { clefAt } from './clefs'
-import { type Draft, type DraftNote, type NoteLayer, barsOf, chordsAt } from '@/entities/piece'
+import { type Draft, type NoteLayer, barsOf, chordsAt } from '@/entities/piece'
 import { chosenBars } from './form-edits'
 import { notesOf, withNotes } from './notes'
 import type { EditorState } from './state'
@@ -25,7 +26,7 @@ function lowestLine(draft: Draft, layer: NoteLayer, index: number): Midi {
   return midiOf(note(LETTERS[((step % 7) + 7) % 7] ?? 'E', 0), Math.floor(step / 7))
 }
 
-function chordKeys(chord: Chord, floor: number): { midi: Midi; spelled: DraftNote['spelled'] }[] {
+function chordKeys(chord: Chord, floor: number): { midi: Midi; spelled: PlacedNote['spelled'] }[] {
   const tones = spellChord(chord.root, chord.quality)
   const placed = placeChord(tones, { inversion: 0, bothHands: false }).rh
   const lowest = Math.min(...placed.map((key) => key.midi))
@@ -45,7 +46,7 @@ const chordedBars = (draft: Draft, { from, to }: BarRange) =>
 export function realizeChords(draft: Draft, layer: NoteLayer, range: BarRange): Draft {
   const bars = chordedBars(draft, range)
   if (bars.length === 0) return draft
-  const inside = (n: DraftNote) =>
+  const inside = (n: PlacedNote) =>
     n.voice === undefined &&
     bars.some(({ start, bar }) => n.startTick >= start && n.startTick < start + bar.ticks)
   const written = bars.flatMap(({ index, start, bar }) => {

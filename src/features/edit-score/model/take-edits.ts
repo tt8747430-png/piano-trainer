@@ -1,3 +1,4 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import { handsOf, type HandSplit, type QuantisedNote } from '@/entities/take'
 import {
   pedalLine,
@@ -9,7 +10,7 @@ import {
   type PedalEvent,
   type Tick,
 } from '@piano/music'
-import { isHandLayer, type Draft, type DraftNote, type NoteLayer, barAt } from '@/entities/piece'
+import { isHandLayer, type Draft, type NoteLayer, barAt } from '@/entities/piece'
 import { clearedIn, notesOf, reaching, spelledIn, withNotes } from './notes'
 import type { TickSpan } from './state'
 
@@ -37,7 +38,7 @@ export function takeParts(
 
 export const overdubVoice = (chosen: NoteVoice): OtherVoice => (chosen === 1 ? 2 : chosen)
 
-function keptUnder(notes: readonly DraftNote[], span: TickSpan, voice: NoteVoice): DraftNote[] {
+function keptUnder(notes: readonly PlacedNote[], span: TickSpan, voice: NoteVoice): PlacedNote[] {
   const under = notes.filter((n) => voiceOf(n) === voice)
   return [...notes.filter((n) => voiceOf(n) !== voice), ...clearedIn(under, span, true)]
 }

@@ -1,33 +1,33 @@
-import type { PlaybackOptions } from './playback-options'
-import type {
-  BarMarks,
-  Chord,
-  ChordLook,
-  Courtesy,
-  Clef,
-  Finger,
-  Hand,
-  BarClefs,
-  Key,
-  Meter,
-  Midi,
-  NoteLyrics,
-  NoteMarks,
-  PedalEvent,
-  SpelledNote,
-  Tick,
-  Tone,
-  TempoUnit,
-  OtherVoice,
-  PitchedInstrument,
-  Syllable,
-  Span,
-  PlacedSpan,
-  PlacedRest,
-  RestMarks,
-  Crossing,
-  ExtraStaff,
+import {
+  type MusicOpening,
+  type BarMarks,
+  type Chord,
+  type ChordLook,
+  type Courtesy,
+  type Clef,
+  type Finger,
+  type Hand,
+  type BarClefs,
+  type Key,
+  type Meter,
+  type Midi,
+  type NoteLyrics,
+  type NoteMarks,
+  type PedalEvent,
+  type SpelledNote,
+  type Tick,
+  type Tone,
+  type OtherVoice,
+  type PitchedInstrument,
+  type Syllable,
+  type Span,
+  type PlacedSpan,
+  type PlacedRest,
+  type RestMarks,
+  type Crossing,
+  type ExtraStaff,
 } from '@piano/music'
+import type { PlaybackOptions } from './playback-options'
 
 export interface ChartChord extends Chord {
   readonly beats: number
@@ -35,7 +35,7 @@ export interface ChartChord extends Chord {
   readonly look?: ChordLook
   readonly words?: Syllable
 }
-export interface HandNote {
+export interface PlacedNote {
   readonly midi: Midi
   readonly spelled: SpelledNote
   readonly startTick: Tick
@@ -48,8 +48,8 @@ export interface HandNote {
   readonly courtesy?: Courtesy
 }
 export interface WrittenHands {
-  readonly rh?: readonly HandNote[]
-  readonly lh?: readonly HandNote[]
+  readonly rh?: readonly PlacedNote[]
+  readonly lh?: readonly PlacedNote[]
 }
 export interface ChartBar extends BarMarks {
   readonly chords: readonly ChartChord[]
@@ -62,15 +62,8 @@ export interface ChartBar extends BarMarks {
 export interface ChartSection {
   readonly systems: readonly (readonly ChartBar[])[]
 }
-export interface Chart {
-  readonly key: Key
-  readonly meter: Meter
-  readonly timeSymbol?: true
-  readonly timeHidden?: true
+export interface Chart extends MusicOpening {
   readonly grouping?: readonly number[]
-  readonly tempoUnit?: TempoUnit
-  readonly tempoText?: string
-  readonly tempoTo?: number
   readonly sections: readonly ChartSection[]
   readonly pedal?: readonly PedalEvent[]
   readonly spans?: readonly PlacedSpan[]
@@ -78,7 +71,7 @@ export interface Chart {
   readonly rests?: readonly PlacedRest[]
 }
 
-export type StaffNote = Omit<HandNote, 'cross'>
+export type StaffNote = Omit<PlacedNote, 'cross'>
 export interface StaffMusic {
   readonly clef: Clef
   readonly transposition?: number
@@ -212,15 +205,8 @@ export interface LiveBeat {
   readonly until: Tick
   readonly factor: number
 }
-export interface Performance {
-  readonly key: Key
-  readonly meter: Meter
-  readonly timeSymbol?: true
-  readonly timeHidden?: true
+export interface Performance extends MusicOpening {
   readonly plain?: true
-  readonly tempoUnit?: TempoUnit
-  readonly tempoText?: string
-  readonly tempoTo?: number
   readonly totalTicks: Tick
   readonly staves?: readonly Pick<StaffMusic, 'clef' | 'transposition' | 'extra'>[]
   readonly pianoAt?: number

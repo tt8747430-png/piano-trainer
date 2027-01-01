@@ -1,3 +1,4 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import {
   sameEnding,
   isAccidental,
@@ -44,7 +45,6 @@ import {
   withEveryStaff,
   type Draft,
   type DraftBar,
-  type DraftNote,
   type NoteLayer,
   barAt,
   barsOf,
@@ -65,10 +65,10 @@ interface Written {
   readonly end: Tick
 }
 
-export const notesOf = (draft: Draft, layer: NoteLayer): readonly DraftNote[] =>
+export const notesOf = (draft: Draft, layer: NoteLayer): readonly PlacedNote[] =>
   isHandLayer(layer) ? draft.hands[layer] : (draft.staves[staffPlace(layer)]?.notes ?? [])
 
-export function withNotes(draft: Draft, layer: NoteLayer, notes: readonly DraftNote[]): Draft {
+export function withNotes(draft: Draft, layer: NoteLayer, notes: readonly PlacedNote[]): Draft {
   const sorted = [...notes].sort(byTime)
   const now = notesOf(draft, layer)
   if (sorted.length === now.length && sorted.every((n, i) => n === now[i])) return draft
@@ -81,11 +81,11 @@ export function withNotes(draft: Draft, layer: NoteLayer, notes: readonly DraftN
   }
 }
 
-function endedWhenStruckAgain(notes: readonly DraftNote[]): DraftNote[] {
+function endedWhenStruckAgain(notes: readonly PlacedNote[]): PlacedNote[] {
   const next = new Map<string, Tick>()
   const ended = notes
     .toSorted((a, b) => b.startTick - a.startTick)
-    .map((n): readonly [DraftNote, DraftNote] => {
+    .map((n): readonly [PlacedNote, PlacedNote] => {
       const key = `${voiceOf(n)} ${n.midi}`
       const room = (next.get(key) ?? Infinity) - n.startTick
       next.set(key, n.startTick)
@@ -95,8 +95,8 @@ function endedWhenStruckAgain(notes: readonly DraftNote[]): DraftNote[] {
   return notes.map((n) => last.get(n) ?? n)
 }
 
-export function doublesJoined(notes: readonly DraftNote[]): DraftNote[] {
-  const joined = new Map<string, DraftNote>()
+export function doublesJoined(notes: readonly PlacedNote[]): PlacedNote[] {
+  const joined = new Map<string, PlacedNote>()
   for (const n of notes) {
     const same = `${voiceOf(n)} ${n.startTick} ${n.midi}`
     const other = joined.get(same)
@@ -150,7 +150,7 @@ export function reaching(draft: Draft, at: Tick): Draft {
   return grown
 }
 
-const shifted = (notes: readonly DraftNote[], from: Tick, by: Tick): DraftNote[] =>
+const shifted = (notes: readonly PlacedNote[], from: Tick, by: Tick): PlacedNote[] =>
   notes.map((n) => (n.startTick >= from ? { ...n, startTick: n.startTick + by } : n))
 
 function chordsMoved(draft: Draft, move: (tick: Tick) => Tick | null): Draft {
@@ -195,7 +195,7 @@ const pedalClosed = (draft: Draft, span: TickSpan): Draft['pedal'] =>
     return tick === null ? [] : [{ ...event, tick }]
   })
 
-const notesClosed = (notes: readonly DraftNote[], span: TickSpan): DraftNote[] =>
+const notesClosed = (notes: readonly PlacedNote[], span: TickSpan): PlacedNote[] =>
   shifted(clearedIn(notes, span, false), span.to, span.from - span.to)
 
 const chordTicks = (draft: Draft): Tick[] =>
@@ -381,10 +381,10 @@ export const spelledIn = (draft: Draft, key: Midi, at: Tick) => ({
 })
 
 export const clearedIn = (
-  notes: readonly DraftNote[],
+  notes: readonly PlacedNote[],
   { from, to }: TickSpan,
   cutsHeld: boolean,
-): DraftNote[] =>
+): PlacedNote[] =>
   notes.flatMap((n) => {
     if (n.startTick >= from && n.startTick < to) return []
     return cutsHeld && n.startTick < from && n.startTick + n.durationTicks > from
@@ -392,7 +392,7 @@ export const clearedIn = (
       : [n]
   })
 
-export const clearUnder = (draft: Draft, layer: NoteLayer, at: Tick, to: Tick): DraftNote[] =>
+export const clearUnder = (draft: Draft, layer: NoteLayer, at: Tick, to: Tick): PlacedNote[] =>
   clearedIn(notesOf(draft, layer), { from: at, to }, !isHandLayer(layer))
 
 function cleared(draft: Draft, layer: NoteLayer, at: Tick, end: Tick) {
@@ -424,7 +424,7 @@ export function writeNotes(
   const played = [...new Set(keys)]
   const lyrics = notesAt(grown, layer, at).find((n) => n.lyrics)?.lyrics
   const { draft: room, marks } = cleared(grown, layer, at, end)
-  const written: DraftNote[] = played.map((key, place) => ({
+  const written: PlacedNote[] = played.map((key, place) => ({
     ...spelledIn(grown, key, at),
     startTick: at,
     durationTicks: end - at,
@@ -458,7 +458,7 @@ export function writeRest(draft: Draft, layer: NoteLayer, at: Tick, ticks: Tick)
   return { draft: marks ? { ...room, rests: [...room.rests, { ...rest, marks }] } : room, end }
 }
 
-export const notesAt = (draft: Draft, layer: NoteLayer, at: Tick): DraftNote[] =>
+export const notesAt = (draft: Draft, layer: NoteLayer, at: Tick): PlacedNote[] =>
   notesOf(draft, layer).filter((n) => n.startTick === at)
 
 export function repitchNotes(
@@ -509,7 +509,7 @@ interface NotePlace {
 
 export type Where = Tick | TickSpan | NotePlace | { readonly picked: readonly NotePlace[] }
 
-export const isAt = (where: Where) => (n: DraftNote) =>
+export const isAt = (where: Where) => (n: PlacedNote) =>
   typeof where === 'number'
     ? n.startTick === where
     : 'picked' in where
@@ -519,7 +519,7 @@ export const isAt = (where: Where) => (n: DraftNote) =>
         : n.startTick >= where.from && n.startTick < where.to
 
 export function filteredNotes(
-  notes: readonly DraftNote[],
+  notes: readonly PlacedNote[],
   keep: 'top' | 'bottom' | `voice${NoteVoice}`,
 ): { readonly picked: readonly NotePlace[] } {
   if (keep !== 'top' && keep !== 'bottom')
@@ -538,7 +538,7 @@ export function filteredNotes(
   return { picked: [...ends].map(([at, key]) => ({ at, key })) }
 }
 
-function stillSinging(kept: readonly DraftNote[], taken: readonly DraftNote[]): DraftNote[] {
+function stillSinging(kept: readonly PlacedNote[], taken: readonly PlacedNote[]): PlacedNote[] {
   let notes = [...kept]
   for (const { startTick, lyrics } of taken) {
     if (!lyrics) continue
@@ -569,7 +569,7 @@ function changeAt(
   draft: Draft,
   layer: NoteLayer,
   where: Where,
-  change: (n: DraftNote) => DraftNote | null,
+  change: (n: PlacedNote) => PlacedNote | null,
 ): Draft {
   const notes = notesOf(draft, layer)
   const taken = isAt(where)
@@ -623,7 +623,7 @@ export function lengthenNotes(
   )
   const end = totalTicks(draft)
   const spans: TickSpan[] = []
-  const placed: DraftNote[] = []
+  const placed: PlacedNote[] = []
   let shift = 0
   let moved = false
   for (const at of onsets) {
@@ -647,7 +647,7 @@ export function lengthenNotes(
   return { draft: withNotes(cleared, layer, [...notesOf(cleared, layer), ...placed]), end: last.to }
 }
 
-export const carriesAccidental = (notes: readonly DraftNote[], accidental: Accidental): boolean =>
+export const carriesAccidental = (notes: readonly PlacedNote[], accidental: Accidental): boolean =>
   notes.length > 0 && notes.every((n) => n.spelled.accidental === accidental && !n.marks?.quarter)
 
 export const letterInKey = (letter: Letter, key: Key): SpelledNote =>
@@ -695,7 +695,10 @@ export function toggleQuarterTone(
   })
 }
 
-export const carriesQuarterTone = (notes: readonly DraftNote[], kind: QuarterAccidental): boolean =>
+export const carriesQuarterTone = (
+  notes: readonly PlacedNote[],
+  kind: QuarterAccidental,
+): boolean =>
   notes.length > 0 &&
   notes.every(
     (n) =>
@@ -725,12 +728,12 @@ export function toggleMicrotone(
   })
 }
 
-export const carriesMicrotone = (notes: readonly DraftNote[], microtone: Microtone): boolean =>
+export const carriesMicrotone = (notes: readonly PlacedNote[], microtone: Microtone): boolean =>
   notes.length > 0 && notes.every((n) => n.marks?.microtone === microtone)
 
 export type NaturalSign = 1 | -1
 
-export const carriesNaturalSign = (notes: readonly DraftNote[], sign: NaturalSign): boolean =>
+export const carriesNaturalSign = (notes: readonly PlacedNote[], sign: NaturalSign): boolean =>
   notes.length > 0 && notes.every((n) => n.marks?.natural && n.spelled.accidental === sign)
 
 export function toggleNaturalSign(
@@ -751,10 +754,10 @@ export function toggleNaturalSign(
   })
 }
 
-const accidentalless = (draft: Draft, n: DraftNote): SpelledNote =>
+const accidentalless = (draft: Draft, n: PlacedNote): SpelledNote =>
   letterInKey(n.spelled.letter, keyAt(draft, n.startTick))
 
-export const carriesAccidentals = (draft: Draft, notes: readonly DraftNote[]): boolean =>
+export const carriesAccidentals = (draft: Draft, notes: readonly PlacedNote[]): boolean =>
   notes.some(
     (n) =>
       n.courtesy ||
@@ -774,7 +777,7 @@ export function removeAccidentals(draft: Draft, layer: NoteLayer, where: Where):
   })
 }
 
-const withQuarter = (n: DraftNote, quarter: QuarterTone | undefined): DraftNote =>
+const withQuarter = (n: PlacedNote, quarter: QuarterTone | undefined): PlacedNote =>
   remarked(n, (marks) => {
     delete marks.microtone
     delete marks.natural
@@ -849,7 +852,7 @@ export const stepNotes = (draft: Draft, layer: NoteLayer, where: Where, steps: n
     return moved === n.midi ? n : { ...n, ...spelledIn(draft, moved, n.startTick) }
   })
 
-export const writtenStep = (n: DraftNote): number =>
+export const writtenStep = (n: PlacedNote): number =>
   (Math.floor((n.midi - n.spelled.accidental) / 12) - 1) * 7 + LETTERS.indexOf(n.spelled.letter)
 
 export function invertNotes(draft: Draft, layer: NoteLayer, where: Where): Draft {
@@ -857,7 +860,7 @@ export function invertNotes(draft: Draft, layer: NoteLayer, where: Where): Draft
   const first = Math.min(...taken.map((n) => n.startTick))
   const pivot = taken
     .filter((n) => n.startTick === first)
-    .reduce<DraftNote | undefined>((low, n) => (low && low.midi <= n.midi ? low : n), undefined)
+    .reduce<PlacedNote | undefined>((low, n) => (low && low.midi <= n.midi ? low : n), undefined)
   if (!pivot) return draft
   const at = writtenStep(pivot)
   return changeAt(draft, layer, where, (n) => {
@@ -957,7 +960,7 @@ export function retrogradeNotes(draft: Draft, layer: NoteLayer, where: Where): D
   return withSpans(withNotes(draft, layer, ratiosCarried(draft.meter, notes, moved)), spans)
 }
 
-export const rotatable = (notes: readonly DraftNote[]): boolean =>
+export const rotatable = (notes: readonly PlacedNote[]): boolean =>
   new Set(notes.map((n) => n.startTick)).size > 1
 
 export function rotateNotes(draft: Draft, layer: NoteLayer, where: Where, by: 1 | -1): Draft {
@@ -988,7 +991,7 @@ export function onsetBefore(draft: Draft, layer: NoteLayer, at: Tick): Tick | nu
 export const backFrom = (draft: Draft, layer: NoteLayer, at: Tick): Tick | null =>
   notesAt(draft, layer, at).length > 0 ? at : onsetBefore(draft, layer, at)
 
-const withGrace = (n: DraftNote, grace: readonly GraceNote[]): DraftNote =>
+const withGrace = (n: PlacedNote, grace: readonly GraceNote[]): PlacedNote =>
   withNoteMark(n, 'grace', grace.length > 0 ? grace : null)
 
 const ofKind = (grace: GraceNote, kind: GraceKind): GraceNote => {
@@ -1120,7 +1123,8 @@ export function courtesyNotes(
 
 export type AnswerPart = 'notes' | 'lyrics'
 
-const answers = (n: DraftNote, part: AnswerPart): boolean => (n.marks?.answers ?? []).includes(part)
+const answers = (n: PlacedNote, part: AnswerPart): boolean =>
+  (n.marks?.answers ?? []).includes(part)
 
 export function answerNotes(draft: Draft, layer: NoteLayer, where: Where, part: AnswerPart): Draft {
   const notes = notesOf(draft, layer)
@@ -1165,7 +1169,11 @@ export function crossNotes(draft: Draft, layer: NoteLayer, where: Where, to: Cro
   })
 }
 
-export function startNear(notes: readonly DraftNote[], tick: Tick, direction: -1 | 1): Tick | null {
+export function startNear(
+  notes: readonly PlacedNote[],
+  tick: Tick,
+  direction: -1 | 1,
+): Tick | null {
   const next =
     direction > 0
       ? notes.find((n) => n.startTick > tick)
@@ -1173,7 +1181,7 @@ export function startNear(notes: readonly DraftNote[], tick: Tick, direction: -1
   return next?.startTick ?? null
 }
 
-export const fingeredNotes = (draft: Draft, layer: NoteLayer, where: Where): DraftNote[] =>
+export const fingeredNotes = (draft: Draft, layer: NoteLayer, where: Where): PlacedNote[] =>
   notesOf(draft, layer)
     .filter(isAt(where))
     .toSorted((a, b) => a.midi - b.midi)
@@ -1230,7 +1238,7 @@ export function tieNotes(draft: Draft, layer: NoteLayer, span: Tick | TickSpan):
   return changed ? withNotes(draft, layer, notes) : draft
 }
 
-function absorbed(first: DraftNote, second: DraftNote): DraftNote {
+function absorbed(first: PlacedNote, second: PlacedNote): PlacedNote {
   const held = remarked(first, (marks) => {
     const after = second.marks
     if (!after) return
@@ -1258,7 +1266,7 @@ function laterEndings(draft: Draft, at: Tick): Tick[] {
   return starts
 }
 
-const endingAt = (draft: Draft, layer: NoteLayer, at: Tick): DraftNote[] =>
+const endingAt = (draft: Draft, layer: NoteLayer, at: Tick): PlacedNote[] =>
   notesOf(draft, layer).filter((n) => n.startTick + n.durationTicks === at)
 
 export function tieOn(draft: Draft, layer: NoteLayer, at: Tick, ticks: Tick): Written {
@@ -1286,7 +1294,7 @@ const HELD_MARKS = [
   'uncautioned',
 ] as const satisfies readonly (keyof NoteMarks)[]
 
-function cut(n: DraftNote, at: Tick): DraftNote[] {
+function cut(n: PlacedNote, at: Tick): PlacedNote[] {
   const end = n.startTick + n.durationTicks
   if (at <= n.startTick || at >= end) return [n]
   const held = Object.fromEntries(
@@ -1304,7 +1312,7 @@ function cut(n: DraftNote, at: Tick): DraftNote[] {
   ]
 }
 
-export const canSplit = (notes: readonly DraftNote[], ticks: Tick): boolean =>
+export const canSplit = (notes: readonly PlacedNote[], ticks: Tick): boolean =>
   ticks > 0 && notes.some((n) => n.durationTicks > ticks)
 
 export function splitNotes(
@@ -1316,7 +1324,7 @@ export function splitNotes(
 ): Draft {
   if (ticks <= 0) return draft
   const chosen = new Set(notesOf(draft, layer).filter(isAt(where)))
-  const pieces = (n: DraftNote): DraftNote[] => {
+  const pieces = (n: PlacedNote): PlacedNote[] => {
     const [first, rest] = cut(n, n.startTick + ticks)
     return first && rest ? [first, ...(every ? pieces(rest) : [rest])] : [n]
   }
@@ -1329,7 +1337,7 @@ export function splitNotes(
 
 export type NextNoteFit = 'extend' | 'shorten'
 
-function metEnd(draft: Draft, notes: readonly DraftNote[], n: DraftNote, fit: NextNoteFit): Tick {
+function metEnd(draft: Draft, notes: readonly PlacedNote[], n: PlacedNote, fit: NextNoteFit): Tick {
   const end = n.startTick + n.durationTicks
   const next = notes
     .filter((other) => other.voice === n.voice && other.startTick > n.startTick)
@@ -1346,7 +1354,7 @@ function metEnd(draft: Draft, notes: readonly DraftNote[], n: DraftNote, fit: Ne
 export const canMeetNext = (
   draft: Draft,
   layer: NoteLayer,
-  chosen: readonly DraftNote[],
+  chosen: readonly PlacedNote[],
   fit: NextNoteFit,
 ): boolean => {
   const notes = notesOf(draft, layer)

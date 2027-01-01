@@ -1,3 +1,4 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import type { AccompanimentChoice, Patterns } from '@/entities/pattern'
 import {
   type ChartPiece,
@@ -7,7 +8,6 @@ import {
   playedNote,
   writeDraft,
   type Draft,
-  type DraftNote,
   barsOf,
 } from '@/entities/piece'
 import type { Tick } from '@piano/music'
@@ -46,7 +46,7 @@ export function accompany(
   const piece: ChartPiece = { id: 'draft', kind: 'song', title: '', ...music }
   const played = arrangePiece(piece, { ...ownChoice(piece), ...choice }, patterns)
   const inSpan = (start: Tick) => start >= from && start < to
-  const hand = (id: 'rh' | 'lh', kept: readonly DraftNote[]) =>
+  const hand = (id: 'rh' | 'lh', kept: readonly PlacedNote[]) =>
     [
       ...kept.filter((n) => !inSpan(n.startTick)),
       ...played.notes

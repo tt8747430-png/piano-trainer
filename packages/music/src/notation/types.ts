@@ -1,38 +1,38 @@
+import {
+  type MusicOpening,
+  type Accidental,
+  type NoteVoice,
+  type BarMarks,
+  type CapoChord,
+  type ChordLook,
+  type Courtesy,
+  type ChordRole,
+  type Clef,
+  type Finger,
+  type FingerMarks,
+  type Hand,
+  type BarClefs,
+  type Key,
+  type Meter,
+  type Midi,
+  type NoteLyrics,
+  type NoteMarks,
+  type PedalEvent,
+  type SpelledNote,
+  type Tick,
+  type TimeSignature,
+  type OtherVoice,
+  type PartOffsets,
+  type PartPlace,
+  type PlacedRest,
+  type PlacedSpan,
+  type Span,
+  type Crossing,
+  type ExtraSide,
+  type ExtraStaff,
+} from '@piano/music'
 import type { StaffSungLines } from './sung-lines'
 import type { MarkPlaces, Moves } from './moves'
-import type {
-  Accidental,
-  NoteVoice,
-  BarMarks,
-  CapoChord,
-  ChordLook,
-  Courtesy,
-  ChordRole,
-  Clef,
-  Finger,
-  FingerMarks,
-  Hand,
-  BarClefs,
-  Key,
-  Meter,
-  Midi,
-  NoteLyrics,
-  NoteMarks,
-  PedalEvent,
-  SpelledNote,
-  Tick,
-  TimeSignature,
-  TempoUnit,
-  OtherVoice,
-  PartOffsets,
-  PartPlace,
-  PlacedRest,
-  PlacedSpan,
-  Span,
-  Crossing,
-  ExtraSide,
-  ExtraStaff,
-} from '@piano/music'
 
 export type NoteValue = 0.5 | 1 | 2 | 4 | 8 | 16 | 32 | 64 | 128
 
@@ -75,15 +75,8 @@ interface Suspension {
 
 export type PlacedSuspension = Suspension & PartPlace
 
-export interface TimedMusic {
-  readonly key: Key
-  readonly meter: Meter
-  readonly timeSymbol?: true
-  readonly timeHidden?: true
+export interface TimedMusic extends MusicOpening {
   readonly plain?: true
-  readonly tempoUnit?: TempoUnit
-  readonly tempoText?: string
-  readonly tempoTo?: number
   readonly bars: readonly (BarMarks & {
     readonly tempo?: number
     readonly startTick: Tick
@@ -356,15 +349,8 @@ export const writtenTransposition = (
 
 export const WHOLE_SCORE: NotationLayout = {}
 
-export interface Score {
-  readonly key: Key
-  readonly meter: Meter
-  readonly timeSymbol?: true
-  readonly timeHidden?: true
+export interface Score extends MusicOpening {
   readonly plain?: true
-  readonly tempoUnit?: TempoUnit
-  readonly tempoText?: string
-  readonly tempoTo?: number
   readonly staves: readonly StaffId[]
   readonly extras?: readonly StaffId[]
   readonly transposed?: Transpositions

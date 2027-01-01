@@ -1,8 +1,8 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import {
   type HandId,
   isHandLayer,
   type DraftBar,
-  type DraftNote,
   type Draft,
   type Layer,
   type NoteLayer,
@@ -34,16 +34,16 @@ import { withOssia } from './ossia'
 export interface BarsClip {
   readonly kind: 'bars'
   readonly bars: readonly DraftBar[]
-  readonly staves: readonly (readonly DraftNote[])[]
-  readonly hands: Readonly<Record<HandId, readonly DraftNote[]>>
-  readonly ossia: Readonly<Partial<Record<HandId, readonly DraftNote[]>>>
+  readonly staves: readonly (readonly PlacedNote[])[]
+  readonly hands: Readonly<Record<HandId, readonly PlacedNote[]>>
+  readonly ossia: Readonly<Partial<Record<HandId, readonly PlacedNote[]>>>
   readonly spans: Draft['spans']
   readonly rests: Draft['rests']
   readonly pedal: Draft['pedal']
 }
 
 export interface StaffClip {
-  readonly notes: readonly DraftNote[]
+  readonly notes: readonly PlacedNote[]
   readonly spans?: readonly Span[]
   readonly pedal?: readonly PedalEvent[]
 }
@@ -72,7 +72,7 @@ const LEFT_OUT_SPANS: Readonly<Record<MarkFilter, readonly Span['kind'][]>> = {
   pedal: [],
 }
 
-function leftOut(n: DraftNote, without: readonly MarkFilter[]): DraftNote {
+function leftOut(n: PlacedNote, without: readonly MarkFilter[]): PlacedNote {
   if (!n.marks || without.length === 0) return n
   const gone = new Set<string>(without.flatMap((filter) => LEFT_OUT_MARKS[filter]))
   const marks = Object.fromEntries(Object.entries(n.marks).filter(([key]) => !gone.has(key)))
@@ -204,7 +204,7 @@ function onePedalPasted(
   ]
 }
 
-function fitTo({ notes }: NotesClip, layer: NoteLayer): DraftNote[] {
+function fitTo({ notes }: NotesClip, layer: NoteLayer): PlacedNote[] {
   return isHandLayer(layer) ? [...notes] : notes.map(({ cross: _cross, ...n }) => n)
 }
 

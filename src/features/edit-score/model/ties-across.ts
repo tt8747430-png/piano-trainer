@@ -1,5 +1,6 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import { isCurve, tiedPitches, voiceOf } from '@piano/music'
-import type { Draft, DraftNote, DraftSpan, NoteLayer } from '@/entities/piece'
+import type { Draft, DraftSpan, NoteLayer } from '@/entities/piece'
 import { chosenNotes, heldNotes } from './chosen'
 import { selectedStaves } from './chord-note'
 import { selectionSpan } from './caret-moves'
@@ -10,7 +11,7 @@ import type { EditorState } from './state'
 
 interface Placed {
   readonly layer: NoteLayer
-  readonly note: DraftNote
+  readonly note: PlacedNote
 }
 
 interface Pair {
@@ -23,7 +24,7 @@ export const tiesIn = (draft: Draft, span: DraftSpan): readonly unknown[] =>
     ? tiedPitches(span, notesOf(draft, span.layer), notesOf(draft, endPlaceOf(span).layer))
     : []
 
-const placed = (layer: NoteLayer, notes: readonly DraftNote[]): Placed[] =>
+const placed = (layer: NoteLayer, notes: readonly PlacedNote[]): Placed[] =>
   notes.map((note) => ({ layer, note }))
 
 const nextOf = (draft: Draft, start: Placed, among: readonly Placed[]): Placed | undefined =>

@@ -1,9 +1,7 @@
-import type { PlaybackOptions } from '@piano/music/arrangement'
-import { singsInAnyFlow } from './flows'
-import { catalogPatterns, type PatternId } from '@/entities/pattern/@x/piece'
-import type { HandNote, Performance } from '@piano/music/arrangement'
-import type { Syllable, ExtraStaff } from '@piano/music'
 import {
+  type MusicOpening,
+  type Syllable,
+  type ExtraStaff,
   NOTE_VOICES,
   OTHER_VOICES,
   voiceOf,
@@ -18,27 +16,19 @@ import {
   type BarMarks,
   type Chord,
   type ChordLook,
-  type Finger,
-  type Key,
-  type Meter,
-  type TempoUnit,
-  type Midi,
-  type NoteLyrics,
-  type NoteMarks,
   type PedalEvent,
-  type SpelledNote,
   type Tick,
   type NoteVoice,
-  type OtherVoice,
   type PartPlace,
   type PlacedRest,
   type PlacedSpan,
   type RestMarks,
   type Span,
   spanAt,
-  type Courtesy,
-  type Crossing,
 } from '@piano/music'
+import type { PlaybackOptions, PlacedNote, Performance } from '@piano/music/arrangement'
+import { singsInAnyFlow } from './flows'
+import { catalogPatterns, type PatternId } from '@/entities/pattern/@x/piece'
 import { singleStaff, staffPlace, type StaffId, type TextStyles } from '@piano/music/notation'
 import {
   defaultLyricsStaff,
@@ -72,19 +62,6 @@ import { type ScoreHeader } from './score-header'
 import { arrangePiece, ownChoice } from './arrange-piece'
 import { clefFor } from './clef-for'
 import { barsOf, chordsAt, forcesOf, startsIn, type PlacedBar } from './timeline'
-
-export interface DraftNote {
-  readonly midi: Midi
-  readonly spelled: SpelledNote
-  readonly startTick: Tick
-  readonly durationTicks: Tick
-  readonly finger?: Finger
-  readonly marks?: NoteMarks
-  readonly lyrics?: NoteLyrics
-  readonly voice?: OtherVoice
-  readonly cross?: Crossing
-  readonly courtesy?: Courtesy
-}
 
 export type DraftSpan = Span & { readonly layer: NoteLayer; readonly ossia?: true }
 
@@ -165,7 +142,7 @@ export interface DraftStaff {
   readonly clef: Clef
   readonly transposition?: number
   readonly extra?: ExtraStaff
-  readonly notes: readonly DraftNote[]
+  readonly notes: readonly PlacedNote[]
   readonly rides?: true
 }
 
@@ -187,7 +164,7 @@ interface MovementSplit {
 
 export type MusicMoved = Splice | StavesMoved | MovementSplit
 
-export interface Draft {
+export interface Draft extends MusicOpening {
   readonly title?: string
   readonly header?: ScoreHeader
   readonly notation: NotationRules
@@ -196,23 +173,16 @@ export interface Draft {
   readonly groups?: readonly PlayerGroup[]
   readonly layouts: SongLayouts
   readonly styles?: TextStyles
-  readonly key: Key
-  readonly meter: Meter
-  readonly timeSymbol?: true
-  readonly timeHidden?: true
   readonly grouping?: readonly number[]
-  readonly tempoUnit?: TempoUnit
-  readonly tempoText?: string
   readonly tempo: number
-  readonly tempoTo?: number
   readonly pattern: PatternId
   readonly sections: readonly DraftSection[]
   readonly staves: readonly DraftStaff[]
   readonly leadSheet: boolean
   readonly pianoAt?: number
   readonly lyricsOn: LyricsStaff
-  readonly hands: Readonly<Record<HandId, readonly DraftNote[]>>
-  readonly ossia?: Readonly<Partial<Record<HandId, readonly DraftNote[]>>>
+  readonly hands: Readonly<Record<HandId, readonly PlacedNote[]>>
+  readonly ossia?: Readonly<Partial<Record<HandId, readonly PlacedNote[]>>>
   readonly spans: readonly DraftSpan[]
   readonly rests: readonly DraftRest[]
   readonly pedal: readonly PedalEvent[]
@@ -220,7 +190,7 @@ export interface Draft {
   readonly moved?: readonly MusicMoved[]
 }
 
-export const playedNote = (n: Performance['notes'][number], end: Tick): DraftNote => ({
+export const playedNote = (n: Performance['notes'][number], end: Tick): PlacedNote => ({
   midi: n.midi,
   spelled: n.spelled,
   startTick: n.startTick,
@@ -238,17 +208,17 @@ function performed(music: PieceMusic): Performance {
   return arrangePiece(piece, { ...ownChoice(piece), tune: true }, catalogPatterns)
 }
 
-export const byTime = (a: DraftNote, b: DraftNote): number =>
+export const byTime = (a: PlacedNote, b: PlacedNote): number =>
   a.startTick - b.startTick || a.midi - b.midi
 
-const inOrder = (notes: DraftNote[]): DraftNote[] => notes.sort(byTime)
+const inOrder = (notes: PlacedNote[]): PlacedNote[] => notes.sort(byTime)
 
 export function readDraft(music: PieceMusic): Draft {
   const key = parseKey(music.key)
   if (!key) throw new RangeError(`The music is in no key: "${music.key}"`)
   const { chart, staves } = readMusic(music)
-  const hands: Record<HandId, DraftNote[]> = { rh: [], lh: [] }
-  const ossia: Record<HandId, DraftNote[]> = { rh: [], lh: [] }
+  const hands: Record<HandId, PlacedNote[]> = { rh: [], lh: [] }
+  const ossia: Record<HandId, PlacedNote[]> = { rh: [], lh: [] }
   const left: { readonly hand: HandId; readonly start: Tick; readonly end: Tick }[] = []
   let tick = 0
   const sections = markedSections(music.lines).map(({ mark }, s) => {
@@ -392,7 +362,7 @@ function chartBar(bar: DraftBar) {
   }
 }
 
-function handBars(notes: readonly DraftNote[], bars: readonly PlacedBar[]): HandNote[][] {
+function handBars(notes: readonly PlacedNote[], bars: readonly PlacedBar[]): PlacedNote[][] {
   return bars.map((placed) =>
     notes
       .filter((n) => startsIn(n.startTick, placed))
@@ -414,16 +384,16 @@ export function singingVoices(
   )
 }
 
-const tuneNotes = (draft: Draft): DraftNote[] =>
+const tuneNotes = (draft: Draft): PlacedNote[] =>
   draft.lyricsOn === 'rh'
     ? sungLine(draft.hands.rh)
     : sungLine(draft.staves[draft.lyricsOn]?.notes ?? [])
 
-const versesOf = (line: readonly DraftNote[]): string[] => gatherLyrics(line).map(writeLyrics)
+const versesOf = (line: readonly PlacedNote[]): string[] => gatherLyrics(line).map(writeLyrics)
 
 function wordsOf(draft: Draft): Words[] {
-  const places: [WordsOn, readonly DraftNote[]][] = [
-    ...draft.staves.map(({ notes }, place): [WordsOn, readonly DraftNote[]] => [place, notes]),
+  const places: [WordsOn, readonly PlacedNote[]][] = [
+    ...draft.staves.map(({ notes }, place): [WordsOn, readonly PlacedNote[]] => [place, notes]),
     ['rh', draft.hands.rh],
     ['lh', draft.hands.lh],
   ]
@@ -560,14 +530,14 @@ export function musicToSave(draft: Draft): PieceMusic | null {
   }
 }
 
-export const everyNote = (draft: Draft): readonly DraftNote[] => [
+export const everyNote = (draft: Draft): readonly PlacedNote[] => [
   ...draft.hands.rh,
   ...draft.hands.lh,
   ...draft.staves.flatMap((staff) => staff.notes),
   ...HAND_IDS.flatMap((hand) => draft.ossia?.[hand] ?? []),
 ]
 
-type StaffChange = (notes: readonly DraftNote[], layer: NoteLayer, ossia: boolean) => DraftNote[]
+type StaffChange = (notes: readonly PlacedNote[], layer: NoteLayer, ossia: boolean) => PlacedNote[]
 
 function ossiaChanged(draft: Draft, change: StaffChange): Pick<Draft, 'ossia'> {
   const ossia = Object.fromEntries(

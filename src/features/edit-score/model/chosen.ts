@@ -1,7 +1,8 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import type { Tick } from '@piano/music'
 import { itemAt } from './caret'
 import { selectionSpan } from './caret-moves'
-import { type Draft, type DraftNote, type NoteLayer } from '@/entities/piece'
+import { type Draft, type NoteLayer } from '@/entities/piece'
 import {
   filteredNotes,
   closeGap,
@@ -50,10 +51,10 @@ function isWritingInside({ draft, layer, caret, caretShown, selection }: EditorS
 export const beatSpan = (state: EditorState): Where =>
   isWritingInside(state) ? state.caret : chosenSpan(state)
 
-export const chosenNotes = (state: EditorState): DraftNote[] =>
+export const chosenNotes = (state: EditorState): PlacedNote[] =>
   state.layer === 'chords' ? [] : notesOf(state.draft, state.layer).filter(isAt(chosenSpan(state)))
 
-export const heldNotes = (state: EditorState): DraftNote[] =>
+export const heldNotes = (state: EditorState): PlacedNote[] =>
   state.selection || state.grace || isEntering(state) ? [] : chosenNotes(state)
 
 export function chosenTick(state: EditorState): Tick {
@@ -76,7 +77,7 @@ export function spellSpan(state: EditorState): Where {
   return Math.max(...before.map((n) => n.startTick))
 }
 
-export const spellNotes = (state: EditorState): DraftNote[] =>
+export const spellNotes = (state: EditorState): PlacedNote[] =>
   state.layer === 'chords' ? [] : notesOf(state.draft, state.layer).filter(isAt(spellSpan(state)))
 
 export const markSpan = (state: EditorState, { kind }: Pick<MarkChoice, 'kind'>): Where =>
@@ -86,7 +87,7 @@ export const markSpan = (state: EditorState, { kind }: Pick<MarkChoice, 'kind'>)
       ? beatSpan(state)
       : chosenSpan(state)
 
-export const spellNotesAcross = (state: EditorState): DraftNote[] =>
+export const spellNotesAcross = (state: EditorState): PlacedNote[] =>
   selectedStaves(state.draft, state.layer, state.selection).flatMap((layer) =>
     spellNotes({ ...state, layer }),
   )
@@ -99,7 +100,7 @@ export const fingerPlace = ({
 
 export const fingeredAt = (
   state: Pick<EditorState, 'draft' | 'layer' | 'caret' | 'chordNote'>,
-): DraftNote[] =>
+): PlacedNote[] =>
   state.layer === 'chords' ? [] : fingeredNotes(state.draft, state.layer, fingerPlace(state))
 
 export function takenAway(state: EditorState, layer: NoteLayer, where: Tick | TickSpan): Draft {

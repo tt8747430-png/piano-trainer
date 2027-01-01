@@ -1,9 +1,9 @@
-import type { Annotation, LiveTempo, PieceId, PiecesState, ScoreComment } from '@/entities/piece'
-import type { StaffId } from '@piano/music/notation'
+import type { LiveTempo, PieceId, PiecesState, ScoreComment } from '@/entities/piece'
+import type { StaffId, ScoreAnnotation } from '@piano/music/notation'
 
 interface MarksBeside {
   readonly comments?: readonly ScoreComment[] | undefined
-  readonly annotations?: readonly Annotation[] | undefined
+  readonly annotations?: readonly ScoreAnnotation[] | undefined
   readonly live?: LiveTempo | undefined
 }
 export type Beside = ReadonlyMap<PieceId, MarksBeside>

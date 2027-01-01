@@ -1,4 +1,5 @@
-import { type HandId, byTime, isHandLayer, type Draft, type DraftNote } from '@/entities/piece'
+import type { PlacedNote } from '@piano/music/arrangement'
+import { type HandId, byTime, isHandLayer, type Draft } from '@/entities/piece'
 import type { Tick } from '@piano/music'
 import type { BarRange } from './bars'
 import { chosenBars } from './form-edits'
@@ -7,12 +8,12 @@ import { barsSpan } from './timeline'
 
 export type OssiaEdit = 'add' | 'swap' | 'remove'
 
-const copied = ({ lyrics: _lyrics, ...n }: DraftNote, end: Tick): DraftNote => ({
+const copied = ({ lyrics: _lyrics, ...n }: PlacedNote, end: Tick): PlacedNote => ({
   ...n,
   durationTicks: Math.min(n.durationTicks, end - n.startTick),
 })
 
-export function withOssia(draft: Draft, hand: HandId, notes: readonly DraftNote[]): Draft {
+export function withOssia(draft: Draft, hand: HandId, notes: readonly PlacedNote[]): Draft {
   const { [hand]: _was, ...other } = draft.ossia ?? {}
   const ossia = notes.length > 0 ? { ...other, [hand]: [...notes].sort(byTime) } : other
   const { ossia: _old, ...rest } = draft
@@ -22,8 +23,8 @@ export function withOssia(draft: Draft, hand: HandId, notes: readonly DraftNote[
 export function editOssia(draft: Draft, hand: HandId, range: BarRange, edit: OssiaEdit): Draft {
   const bounds = barsSpan(draft, range)
   if (bounds === null) return draft
-  const within = (n: DraftNote) => n.startTick >= bounds.from && n.startTick < bounds.to
-  const copy = (n: DraftNote) => copied(n, bounds.to)
+  const within = (n: PlacedNote) => n.startTick >= bounds.from && n.startTick < bounds.to
+  const copy = (n: PlacedNote) => copied(n, bounds.to)
   const played = draft.hands[hand]
   const over = draft.ossia?.[hand] ?? []
   const keptOver = over.filter((n) => !within(n))

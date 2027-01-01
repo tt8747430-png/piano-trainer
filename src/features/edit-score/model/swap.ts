@@ -1,19 +1,13 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import type { Tick } from '@piano/music'
-import {
-  type Draft,
-  type DraftNote,
-  type DraftRest,
-  type NoteLayer,
-  barsOf,
-  totalTicks,
-} from '@/entities/piece'
+import { type Draft, type DraftRest, type NoteLayer, barsOf, totalTicks } from '@/entities/piece'
 import { ratiosCarried } from './note-marks'
 import { notesOf, withNotes } from './notes'
 
 interface Slot {
   readonly start: Tick
   readonly end: Tick
-  readonly notes: readonly DraftNote[]
+  readonly notes: readonly PlacedNote[]
 }
 
 function restsIn(from: Tick, to: Tick, starts: readonly Tick[]): Slot[] {
@@ -22,7 +16,7 @@ function restsIn(from: Tick, to: Tick, starts: readonly Tick[]): Slot[] {
   return cuts.slice(1).map((end, i) => ({ start: cuts[i] ?? from, end, notes: [] }))
 }
 
-function slotsOf(draft: Draft, notes: readonly DraftNote[], rests: readonly DraftRest[]): Slot[] {
+function slotsOf(draft: Draft, notes: readonly PlacedNote[], rests: readonly DraftRest[]): Slot[] {
   const starts = [
     ...new Set([
       ...barsOf(draft).map((bar) => bar.start),
@@ -68,9 +62,9 @@ export function swapped(
   if (!chosen || !other || (chosen.notes.length === 0 && other.notes.length === 0)) return null
   const [first, second] = direction > 0 ? [chosen, other] : [other, chosen]
   const later = first.start + second.end - second.start
-  const moved = new Map<DraftNote, DraftNote>([
-    ...second.notes.map((n): [DraftNote, DraftNote] => [n, { ...n, startTick: first.start }]),
-    ...first.notes.map((n): [DraftNote, DraftNote] => [n, { ...n, startTick: later }]),
+  const moved = new Map<PlacedNote, PlacedNote>([
+    ...second.notes.map((n): [PlacedNote, PlacedNote] => [n, { ...n, startTick: first.start }]),
+    ...first.notes.map((n): [PlacedNote, PlacedNote] => [n, { ...n, startTick: later }]),
   ])
   const movedBy = ({ startTick }: DraftRest): Tick => {
     if (startTick >= first.start && startTick < first.end) return later - first.start

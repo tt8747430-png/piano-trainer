@@ -1,3 +1,4 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import {
   numeralOf,
   nashvilleNumber,
@@ -44,7 +45,6 @@ import {
 import { pedalSpanAt } from '@/shared/lib/schedule'
 import {
   type Draft,
-  type DraftNote,
   type DraftRest,
   type NoteLayer,
   barsOf,
@@ -125,7 +125,7 @@ export function hasMark(marks: NoteMarks | undefined, mark: MarkChoice): boolean
   }
 }
 
-export const chordsHave = (notes: readonly DraftNote[], mark: MarkChoice): boolean =>
+export const chordsHave = (notes: readonly PlacedNote[], mark: MarkChoice): boolean =>
   notes.every((n) =>
     notes.some(
       (other) =>
@@ -214,7 +214,7 @@ function withMark(
   return Object.keys(next).length > 0 ? next : undefined
 }
 
-const marked = (n: DraftNote, mark: MarkChoice, on: boolean): DraftNote => {
+const marked = (n: PlacedNote, mark: MarkChoice, on: boolean): PlacedNote => {
   const { marks: _old, ...note } = n
   const marks = withMark(n.marks, mark, on)
   return marks ? { ...note, marks } : note
@@ -225,7 +225,7 @@ function endOf(mark: MarkChoice): MarkChoice | null {
   return null
 }
 
-function markTargets(notes: readonly DraftNote[], span: Where, mark: MarkChoice) {
+function markTargets(notes: readonly PlacedNote[], span: Where, mark: MarkChoice) {
   const inSpan = notes.filter(isAt(span))
   const first = Math.min(...inSpan.map((n) => n.startTick))
   const last = Math.max(...inSpan.map((n) => n.startTick))
@@ -421,7 +421,7 @@ export function clearArticulations(draft: Draft, layer: NoteLayer, span: Where):
 
 export function hasPedal(
   draft: Pick<Draft, 'pedal'>,
-  notes: readonly Pick<DraftNote, 'startTick'>[],
+  notes: readonly Pick<PlacedNote, 'startTick'>[],
   pedal: Pedal,
   side?: SidePedal,
 ): boolean {
@@ -432,7 +432,7 @@ export function hasPedal(
 
 export function hasPedalLevel(
   draft: Pick<Draft, 'pedal'>,
-  notes: readonly Pick<DraftNote, 'startTick'>[],
+  notes: readonly Pick<PlacedNote, 'startTick'>[],
   level: PedalLevel | 'full',
 ): boolean {
   if (notes.length === 0) return false
@@ -447,7 +447,7 @@ export function hasPedalLevel(
 
 function pedalOn(
   draft: Draft,
-  inSpan: readonly DraftNote[],
+  inSpan: readonly PlacedNote[],
   span: Where,
   pedal: Pedal,
   turnsOn?: boolean,
@@ -472,7 +472,7 @@ function pedalOn(
 
 function pedalLevelOn(
   draft: Draft,
-  inSpan: readonly DraftNote[],
+  inSpan: readonly PlacedNote[],
   span: Where,
   level: PedalLevel | 'full',
   turnsOn?: boolean,

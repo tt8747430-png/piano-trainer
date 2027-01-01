@@ -96,7 +96,7 @@ export {
   type Figure,
   type FigureEvent,
   type FigureToken,
-  type HandNote,
+  type PlacedNote,
   type NoteHand,
   type Pattern,
   type LiveBeat,

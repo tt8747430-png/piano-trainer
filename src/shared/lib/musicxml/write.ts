@@ -1,3 +1,4 @@
+import type { ScoreCredits } from './credits'
 import { syllableXml } from './lyric-text'
 import { bracketsOf } from './accidental-brackets'
 import { fingeringXml } from './fingering-text'
@@ -155,17 +156,8 @@ interface MusicXmlGroup {
   readonly to: number
 }
 
-export interface MusicXmlOptions {
+export interface MusicXmlOptions extends ScoreCredits {
   readonly title?: string
-  readonly movement?: string
-  readonly subtitle?: string
-  readonly opus?: string
-  readonly composer?: string
-  readonly lyricist?: string
-  readonly arranger?: string
-  readonly translator?: string
-  readonly rights?: string
-  readonly source?: string
   readonly staffNames?: readonly (string | undefined)[]
   readonly pianoName?: string
   readonly pianoHidden?: boolean

@@ -1,3 +1,4 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import {
   endStaffOf,
   endVoiceOf,
@@ -10,7 +11,6 @@ import {
   crossingTo,
   layerAcross,
   type Draft,
-  type DraftNote,
   type DraftRest,
   type DraftSpan,
   type NoteLayer,
@@ -23,7 +23,7 @@ export interface VoicePlace {
 }
 
 export interface Move {
-  readonly takes: (note: DraftNote, layer: NoteLayer) => boolean
+  readonly takes: (note: PlacedNote, layer: NoteLayer) => boolean
   readonly to: (from: VoicePlace) => VoicePlace
 }
 
@@ -55,7 +55,7 @@ export function spanBetween(span: DraftSpan, start: VoicePlace, end: VoicePlace)
   }
 }
 
-const under = (draft: Draft, span: DraftSpan): DraftNote[] =>
+const under = (draft: Draft, span: DraftSpan): PlacedNote[] =>
   notesOf(draft, span.layer).filter(
     (n) =>
       voiceOf(n) === voiceOf(span) &&
@@ -78,7 +78,7 @@ export function spanIn(span: DraftSpan, { layer, voice }: VoicePlace): DraftSpan
   return { ...rest, layer, ...voiceField(voice) }
 }
 
-const standing = (draft: Draft, { layer, voice }: VoicePlace, tick: Tick): DraftNote[] =>
+const standing = (draft: Draft, { layer, voice }: VoicePlace, tick: Tick): PlacedNote[] =>
   notesOf(draft, layer).filter((n) => voiceOf(n) === voice && n.startTick === tick)
 
 export const spansFollowing = (draft: Draft, { takes, to }: Move): DraftSpan[] =>
@@ -95,7 +95,7 @@ export const spansFollowing = (draft: Draft, { takes, to }: Move): DraftSpan[] =
 export function voiceTaken(
   draft: Draft,
   span: DraftSpan,
-  written: ReadonlyMap<DraftNote, NoteVoice>,
+  written: ReadonlyMap<PlacedNote, NoteVoice>,
 ): NoteVoice | null {
   if (!carried(draft, span, (n) => written.has(n))) return null
   const [voice, ...others] = new Set(under(draft, span).map((n) => written.get(n)))

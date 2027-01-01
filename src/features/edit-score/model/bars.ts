@@ -1,3 +1,4 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import {
   barTicks,
   beatsPerBar,
@@ -23,7 +24,6 @@ import {
   withEveryStaff,
   type Draft,
   type DraftBar,
-  type DraftNote,
   type NoteLayer,
   barMeter,
   longestBar,
@@ -193,7 +193,7 @@ export function copyBars(draft: Draft, range: BarRange): BarsClip {
   const span = barsSpan(draft, range)
   const start = span?.from ?? 0
   const end = span?.to ?? start
-  const inside = (notes: readonly DraftNote[]) =>
+  const inside = (notes: readonly PlacedNote[]) =>
     notes
       .filter((n) => n.startTick >= start && n.startTick < end)
       .map((n) => ({
@@ -226,9 +226,9 @@ export function copyBars(draft: Draft, range: BarRange): BarsClip {
 export function pasteBars(draft: Draft, after: number, clip: BarsClip): Draft {
   if (clip.bars.length === 0) return draft
   const at = endOf(draft, after)
-  const copied = (layer: NoteLayer): readonly DraftNote[] =>
+  const copied = (layer: NoteLayer): readonly PlacedNote[] =>
     isHandLayer(layer) ? clip.hands[layer] : (clip.staves[staffPlace(layer)] ?? [])
-  const placed = (notes: readonly DraftNote[]) =>
+  const placed = (notes: readonly PlacedNote[]) =>
     notes.map((n) => ({ ...n, startTick: n.startTick + at }))
   const written = withEveryStaff(insertSlots(draft, after, clip.bars), (notes, layer, ossia) =>
     ossia ? [...notes] : [...notes, ...placed(copied(layer))].sort(byTime),
@@ -724,7 +724,7 @@ function playedBar(bar: DraftBar, pass: number): DraftBar {
   }
 }
 
-function passLyrics(n: DraftNote, pass: number): DraftNote {
+function passLyrics(n: PlacedNote, pass: number): PlacedNote {
   if (!n.lyrics || n.lyrics.length < 2) return n
   const { lyrics, ...rest } = n
   const verse = lyrics[pass - 1] ?? null
@@ -779,7 +779,7 @@ export function unrollRepeats(draft: Draft): Draft {
           startTick: item.startTick - each.from + at,
         }))
     })
-  const notes = (from: readonly DraftNote[]) =>
+  const notes = (from: readonly PlacedNote[]) =>
     moved(from, (n, pass, end) => ({
       ...passLyrics(n, pass),
       durationTicks: Math.min(n.durationTicks, end - n.startTick),

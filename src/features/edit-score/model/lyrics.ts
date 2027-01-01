@@ -1,3 +1,4 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import {
   gatherLyrics,
   lineNotes,
@@ -8,7 +9,6 @@ import {
   lyricsLayer,
   singleStaffOf,
   type Draft,
-  type DraftNote,
   type Layer,
   type NoteLayer,
 } from '@/entities/piece'
@@ -42,7 +42,7 @@ export const singsHere = (draft: Draft, layer: Layer): boolean =>
   layer !== 'chords' &&
   (isHandLayer(layer) ? !draft.leadSheet : singleStaffOf(draft, layer) !== undefined)
 
-const sungOf = (draft: Draft, line: WordLine): DraftNote[] =>
+const sungOf = (draft: Draft, line: WordLine): PlacedNote[] =>
   sungLine(notesOf(draft, line.layer), line.voice)
 
 export function sungFrom(draft: Draft, tick: Tick, line: WordLine = tuneLine(draft)): Tick | null {
@@ -58,7 +58,7 @@ export const sungAt = (
   draft: Draft,
   tick: Tick,
   line: WordLine = tuneLine(draft),
-): DraftNote | null => sungOf(draft, line).find((n) => n.startTick === tick) ?? null
+): PlacedNote | null => sungOf(draft, line).find((n) => n.startTick === tick) ?? null
 
 export const sungNear = (
   draft: Draft,
@@ -67,7 +67,7 @@ export const sungNear = (
   line: WordLine = tuneLine(draft),
 ): Tick | null => startNear(sungOf(draft, line), tick, direction)
 
-function heldOver(sung: readonly DraftNote[], from: number, verse: number, most: number): number {
+function heldOver(sung: readonly PlacedNote[], from: number, verse: number, most: number): number {
   let held = 0
   while (
     held < most &&
@@ -104,7 +104,7 @@ export function withVerse(
   return next.length > 0 ? next : undefined
 }
 
-function singing(n: DraftNote, lyrics: NoteLyrics | undefined): DraftNote {
+function singing(n: PlacedNote, lyrics: NoteLyrics | undefined): PlacedNote {
   const { lyrics: _was, ...silent } = n
   return lyrics ? { ...silent, lyrics } : silent
 }
@@ -116,7 +116,7 @@ export function withLyrics(
 ): Draft {
   const notes = notesOf(draft, line.layer)
   const leads = lineNotes(notes, line.voice)
-  const changed = new Map<DraftNote, DraftNote>()
+  const changed = new Map<PlacedNote, PlacedNote>()
   lyricsAt.forEach((lyrics, index) => {
     const lead = leads[index]
     if (!lead) return
@@ -161,7 +161,7 @@ const chorusSet = (lyrics: NoteLyrics, on: boolean, verse?: number): NoteLyrics 
 
 export function chorusToggled(draft: Draft, layer: NoteLayer, where: Where): Draft {
   const notes = notesOf(draft, layer)
-  const sings = (n: DraftNote) => isAt(where)(n) && n.lyrics?.some(Boolean) === true
+  const sings = (n: PlacedNote) => isAt(where)(n) && n.lyrics?.some(Boolean) === true
   const chosen = notes.filter(sings)
   if (chosen.length === 0) return draft
   const on = !chosen.every((n) => isChorus(n.lyrics))
@@ -185,7 +185,7 @@ export function chorusAt(draft: Draft, tick: Tick, verse: number, line: WordLine
 }
 
 function heldTo(
-  sung: readonly DraftNote[],
+  sung: readonly PlacedNote[],
   verse: number,
   index: number,
   notes: number,
@@ -258,7 +258,7 @@ export function movedSyllable(
   )
 }
 
-const verseStart = (sung: readonly DraftNote[], verse: number): number =>
+const verseStart = (sung: readonly PlacedNote[], verse: number): number =>
   Math.max(
     0,
     sung.findIndex((n) => (n.lyrics?.[verse] ?? null) !== null),

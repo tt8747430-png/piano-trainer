@@ -1,3 +1,4 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import type { LocalText } from '@piano/ui/lib'
 import {
   endStaffOf,
@@ -16,14 +17,7 @@ import {
   type SingleStaff,
   type StaffId,
 } from '@piano/music/notation'
-import {
-  byTime,
-  spanOf,
-  type Draft,
-  type DraftNote,
-  type DraftSpan,
-  type DraftStaff,
-} from './draft'
+import { byTime, spanOf, type Draft, type DraftSpan, type DraftStaff } from './draft'
 import { choirPairOf, choirVoiceOf, groupsOf, playersOf, type ChoirVoice } from './players'
 import { restaffed } from './restaff'
 import { layoutOf, withLayoutFormat } from './song-layouts'
@@ -55,7 +49,7 @@ const sungApart = (staff: DraftStaff) =>
 
 const LOWER_VOICES: ReadonlySet<OtherVoice> = new Set([2, 4])
 
-const soundingTicks = (notes: readonly DraftNote[]): number =>
+const soundingTicks = (notes: readonly PlacedNote[]): number =>
   notes.reduce((ticks, n) => ticks + n.durationTicks, 0)
 
 const singTogether = (staff: DraftStaff): boolean => {
@@ -73,14 +67,14 @@ function unvoiced(span: Span): Span {
   return own
 }
 
-function inVoice(n: DraftNote, voice: OtherVoice | undefined): DraftNote {
+function inVoice(n: PlacedNote, voice: OtherVoice | undefined): PlacedNote {
   const { voice: _was, ...rest } = n
   return voice === undefined ? rest : { ...rest, voice }
 }
 
-function byVoices(notes: readonly DraftNote[]): readonly [DraftNote[], DraftNote[]] {
-  const upper: DraftNote[] = []
-  const lower: DraftNote[] = []
+function byVoices(notes: readonly PlacedNote[]): readonly [PlacedNote[], PlacedNote[]] {
+  const upper: PlacedNote[] = []
+  const lower: PlacedNote[] = []
   for (const n of notes) {
     const low = n.voice !== undefined && LOWER_VOICES.has(n.voice)
     const extra = n.voice === 3 || n.voice === 4 ? 2 : undefined
@@ -90,10 +84,10 @@ function byVoices(notes: readonly DraftNote[]): readonly [DraftNote[], DraftNote
   return [upper, lower]
 }
 
-function byPitch(notes: readonly DraftNote[]): readonly [DraftNote[], DraftNote[]] {
-  const upper: DraftNote[] = []
-  const lower: DraftNote[] = []
-  const starts = new Map<number, DraftNote[]>()
+function byPitch(notes: readonly PlacedNote[]): readonly [PlacedNote[], PlacedNote[]] {
+  const upper: PlacedNote[] = []
+  const lower: PlacedNote[] = []
+  const starts = new Map<number, PlacedNote[]>()
   for (const n of notes) starts.set(n.startTick, [...(starts.get(n.startTick) ?? []), n])
   for (const struck of starts.values()) {
     const sorted = [...struck].sort((a, b) => b.midi - a.midi)
@@ -280,9 +274,9 @@ export function choirSplit(draft: Draft): Draft {
   }
 }
 
-const words = (n: DraftNote) => JSON.stringify(n.lyrics ?? null)
+const words = (n: PlacedNote) => JSON.stringify(n.lyrics ?? null)
 
-function withoutSharedWords(notes: readonly DraftNote[]): readonly DraftNote[] {
+function withoutSharedWords(notes: readonly PlacedNote[]): readonly PlacedNote[] {
   return notes.map((n) => {
     const shared =
       n.lyrics !== undefined &&
@@ -304,7 +298,7 @@ function withSharedWords({ draft, groups }: Opened): Draft {
     if (!others) return staff
     const layer = singleStaff(place)
     const slurs = draft.spans.filter((span) => span.kind === 'slur' && span.layer === layer)
-    const held = (n: DraftNote) =>
+    const held = (n: PlacedNote) =>
       slurs.some((slur) => slur.from < n.startTick && n.startTick <= slur.to)
     const taken = new Set(staff.notes.flatMap((n) => (n.lyrics !== undefined ? [n.startTick] : [])))
     return {

@@ -1,3 +1,4 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import {
   endingMarksOf,
   endingOfNumbers,
@@ -16,14 +17,7 @@ import {
   type RehearsalMark,
 } from '@piano/music'
 import { draftPickup, withSystemBreak, type BarRange } from './bars'
-import {
-  barsOf,
-  byTime,
-  withEveryStaff,
-  type Draft,
-  type DraftBar,
-  type DraftNote,
-} from '@/entities/piece'
+import { barsOf, byTime, withEveryStaff, type Draft, type DraftBar } from '@/entities/piece'
 import { withBar } from './notes'
 import { editMovements } from './movements'
 
@@ -275,7 +269,7 @@ function barMarkOn(draft: Draft, index: number, key: keyof BarMarks): boolean {
   return barsOf(draft)[index]?.bar[key] !== undefined
 }
 
-const movedNote = (n: DraftNote, by: number, end: number): DraftNote => ({
+const movedNote = (n: PlacedNote, by: number, end: number): PlacedNote => ({
   ...n,
   startTick: n.startTick + by,
   durationTicks: Math.min(n.durationTicks, end - n.startTick - by),
@@ -288,7 +282,7 @@ function copiedBar(draft: Draft, from: number, to: number): Draft {
   if (!source || !target || source.bar.ticks !== target.bar.ticks) return draft
   const by = target.start - source.start
   const end = target.start + target.bar.ticks
-  const inBar = (n: DraftNote, { start, bar }: typeof source) =>
+  const inBar = (n: PlacedNote, { start, bar }: typeof source) =>
     n.startTick >= start && n.startTick < start + bar.ticks
   const copied = withEveryStaff(draft, (notes) =>
     [

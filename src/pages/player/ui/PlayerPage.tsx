@@ -18,7 +18,6 @@ import {
   usePieces,
   usePiecesStoreApi,
   useRepertoire,
-  type Annotation,
   type ChartPiece,
   type Piece,
   pieceKey,
@@ -40,9 +39,11 @@ import {
   voicesByStaff,
   writtenBarAt,
   writtenBarOf,
+  loopParam,
+  type PlayerStaves,
 } from '@/features/playback'
 import { PieceInversions, useLayoutTabs } from '@/features/preferences'
-import { isStaffId, type StaffId } from '@piano/music/notation'
+import { isStaffId, type StaffId, type ScoreAnnotation } from '@piano/music/notation'
 import { useSetSearch, useShallowStable } from '@/shared/lib'
 import { noteParam, opensOnPickup, printedBarNumber, transposition } from '@piano/music'
 import {
@@ -62,7 +63,6 @@ import { movementName } from '../model/movement-name'
 import { useMovements, useTimesThrough, type PlaysOn } from '../model/use-movements'
 import { useOpenedVersion } from '../model/use-opened-version'
 import { useSongActions } from '../model/use-song-actions'
-import { loopParam, type PlayerStaves } from '@/features/playback'
 import { useMyPart } from '../model/use-my-part'
 import { useNextSong } from '../model/use-next-song'
 import { usePlayer } from '../model/use-player'
@@ -77,7 +77,7 @@ import { AnnotateBar } from './AnnotateBar'
 import { useSongHistory } from '@/widgets/score-view'
 
 const NO_STAVES: LaidOut = {}
-const NO_MARKS: readonly Annotation[] = []
+const NO_MARKS: readonly ScoreAnnotation[] = []
 
 function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
   const { t } = useTranslation('player')

@@ -1,3 +1,4 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import { defaultPattern } from '@/entities/pattern'
 import {
   PIECE_TEMPO,
@@ -6,7 +7,6 @@ import {
   writeDraft,
   type Draft,
   type DraftChord,
-  type DraftNote,
 } from '@/entities/piece'
 import { quantise, soundedPresses, takeGrids, type QuantisedNote, type Take } from '@/entities/take'
 import { readMidiFile, type MidiFile, type MidiPart } from '@/shared/lib/read-midi-file'
@@ -321,7 +321,7 @@ export function songOfMidi(
   }
   const keyAt = (tick: Tick): Key =>
     barKeys[barStarts.findLastIndex((start) => start <= tick)] ?? key
-  const spelled = (n: QuantisedNote): DraftNote => ({
+  const spelled = (n: QuantisedNote): PlacedNote => ({
     midi: n.midi,
     spelled: spellInKey(pitchClass(n.midi), keyAt(n.startTick)),
     startTick: n.startTick,

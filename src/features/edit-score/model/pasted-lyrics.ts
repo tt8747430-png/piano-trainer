@@ -1,4 +1,5 @@
-import { sungLine, type Draft, type DraftNote, type NoteLayer } from '@/entities/piece'
+import type { PlacedNote } from '@piano/music/arrangement'
+import { sungLine, type Draft, type NoteLayer } from '@/entities/piece'
 import {
   NOTE_VOICES,
   voiceOf,
@@ -14,13 +15,13 @@ import { caretLine, withLyrics, withVerse } from './lyrics'
 import { notesOf } from './notes'
 import { spansOn } from './spans'
 
-const sings = (n: DraftNote): boolean => n.lyrics?.some(Boolean) === true
+const sings = (n: PlacedNote): boolean => n.lyrics?.some(Boolean) === true
 
 export const hasLyrics = ({ notes }: StaffClip): boolean => notes.some(sings)
 
 const joinedTo =
   (spans: readonly Span[]) =>
-  (n: DraftNote): boolean =>
+  (n: PlacedNote): boolean =>
     spans.some(
       (span) =>
         isCurve(span) &&
@@ -32,7 +33,7 @@ const joinedTo =
 const longestHeld = (lyrics: NoteLyrics | undefined): number =>
   Math.max(0, ...(lyrics ?? []).map((syllable) => syllable?.held ?? 0))
 
-function copiedLine({ notes, spans = [] }: StaffClip, singer: NoteVoice): DraftNote[] {
+function copiedLine({ notes, spans = [] }: StaffClip, singer: NoteVoice): PlacedNote[] {
   const singers = NOTE_VOICES.filter((voice) => notes.some((n) => voiceOf(n) === voice && sings(n)))
   const voice = singers.includes(singer) ? singer : singers[0]
   const isJoined = joinedTo(spans)
@@ -55,7 +56,7 @@ interface CopiedSyllable {
   readonly heldTo: Tick
 }
 
-function syllablesOf(line: readonly DraftNote[], verse: number): CopiedSyllable[] {
+function syllablesOf(line: readonly PlacedNote[], verse: number): CopiedSyllable[] {
   return line.flatMap((n, i) => {
     const syllable = n.lyrics?.[verse]
     if (!syllable) return []
@@ -74,18 +75,18 @@ function syllablesOf(line: readonly DraftNote[], verse: number): CopiedSyllable[
 
 function placedVerse(
   syllables: readonly CopiedSyllable[],
-  line: readonly DraftNote[],
+  line: readonly PlacedNote[],
   at: Tick,
-  isJoined: (n: DraftNote) => boolean,
-): Map<DraftNote, Syllable | null> {
-  const placed = new Map<DraftNote, Syllable | null>()
+  isJoined: (n: PlacedNote) => boolean,
+): Map<PlacedNote, Syllable | null> {
+  const placed = new Map<PlacedNote, Syllable | null>()
   let notes = line.filter((n) => n.startTick >= at + (syllables[0]?.from ?? 0))
   for (const { syllable, from, heldTo } of syllables) {
     const first = notes.findIndex((n) => !isJoined(n))
     const lead = notes[first]
     if (!lead) break
     const later = notes.slice(first + 1)
-    const isHeld = (n: DraftNote) =>
+    const isHeld = (n: PlacedNote) =>
       isJoined(n) || (lead.startTick === at + from && n.startTick < at + heldTo)
     const next = later.findIndex((n) => !isHeld(n))
     const held = next < 0 ? later : later.slice(0, next)

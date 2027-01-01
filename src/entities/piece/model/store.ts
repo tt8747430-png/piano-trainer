@@ -1,4 +1,5 @@
-import { annotationOf, type Annotation } from './annotations'
+import type { ScoreAnnotation } from '@piano/music/notation'
+import { annotationOf } from './annotations'
 import { liveTempoOf, type LiveTempo } from './live-tempo'
 import { scoreCommentOf, type ScoreComment } from './score-comments'
 import { musicSplit } from './layout-split'
@@ -48,7 +49,7 @@ export interface PiecesState {
   readonly versions: Readonly<Record<PieceId, MusicChanges>>
   readonly versionBasePrints?: Readonly<Record<PieceId, MusicPrints>>
   readonly songs: readonly PersonalSong[]
-  readonly annotations: Readonly<Record<string, readonly Annotation[]>>
+  readonly annotations: Readonly<Record<string, readonly ScoreAnnotation[]>>
   readonly recordingOffsets: Readonly<Record<string, Readonly<Record<string, number>>>>
   readonly songVersions: Readonly<Record<string, SongVersions>>
   readonly chordTracks: ChordTracks
@@ -282,7 +283,7 @@ function sanitize(persisted: unknown, current: PiecesState, setAside: SetAside):
       ),
     ]
   })
-  const annotations: Record<string, readonly Annotation[]> = {}
+  const annotations: Record<string, readonly ScoreAnnotation[]> = {}
   if (isRecord(saved.annotations)) {
     for (const [id, marks] of Object.entries(saved.annotations)) {
       const read = (Array.isArray(marks) ? marks : []).flatMap((mark) => annotationOf(mark) ?? [])

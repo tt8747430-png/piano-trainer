@@ -1,3 +1,4 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import type { ParseKeys, TFunction } from 'i18next'
 import {
   beamedAs,
@@ -24,7 +25,7 @@ import {
   type SpanFlag,
   isChorus,
 } from '@/features/edit-score'
-import type { DraftNote } from '@/entities/piece'
+
 import { movesTempo } from '@/shared/lib/schedule'
 import {
   expressionsIn,
@@ -141,10 +142,10 @@ function sharedGroups(state: EditorState): ReadonlySet<PropertyGroup> {
 
 const answered =
   (part: AnswerPart) =>
-  (n: DraftNote): boolean =>
+  (n: PlacedNote): boolean =>
     (n.marks?.answers ?? []).includes(part)
 
-const sung = (n: DraftNote): boolean => (n.lyrics ?? []).some(Boolean)
+const sung = (n: PlacedNote): boolean => (n.lyrics ?? []).some(Boolean)
 
 const inSpaces = (value: number) => String(Math.round(value * 100) / 100)
 

@@ -1,3 +1,4 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import {
   HAND_IDS,
   barsOf,
@@ -5,7 +6,6 @@ import {
   placedRest,
   placedSpan,
   type Draft,
-  type DraftNote,
   type NoteLayer,
 } from '@/entities/piece'
 import { barMarksOf, chordSymbol, keySignature, TICKS_PER_BEAT } from '@piano/music'
@@ -14,7 +14,7 @@ import { singleStaff, staffPlace, type TimedMusic, type TimedNote } from '@piano
 const playedBy = (layer: NoteLayer): Pick<TimedNote, 'hand' | 'staff'> =>
   layer === 'rh' || layer === 'lh' ? { hand: layer } : { hand: 'staff', staff: staffPlace(layer) }
 
-const timed = (notes: readonly DraftNote[], layer: NoteLayer): TimedNote[] =>
+const timed = (notes: readonly PlacedNote[], layer: NoteLayer): TimedNote[] =>
   notes.map((n) => ({
     midi: n.midi,
     spelled: n.spelled,

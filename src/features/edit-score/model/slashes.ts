@@ -1,3 +1,4 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import {
   beatIsDotted,
   keyScale,
@@ -12,21 +13,14 @@ import {
 } from '@piano/music'
 import type { BarRange } from './bars'
 import { clefAt } from './clefs'
-import {
-  type Draft,
-  type DraftNote,
-  type NoteLayer,
-  barsOf,
-  barMeter,
-  keyAt,
-} from '@/entities/piece'
+import { type Draft, type NoteLayer, barsOf, barMeter, keyAt } from '@/entities/piece'
 import { notesOf, withNotes } from './notes'
 import { chosenBars } from './form-edits'
 import type { EditorState } from './state'
 
 const beatTicks = (meter: Meter): Tick => countTicks(meter) * (beatIsDotted(meter) ? 3 : 1)
 
-function slashesIn(draft: Draft, layer: NoteLayer, index: number): DraftNote[] {
+function slashesIn(draft: Draft, layer: NoteLayer, index: number): PlacedNote[] {
   const placed = barsOf(draft)[index]
   if (!placed) return []
   const step = topLineStep(clefAt(draft, index, layer)) - 4
@@ -38,7 +32,7 @@ function slashesIn(draft: Draft, layer: NoteLayer, index: number): DraftNote[] {
   const spelled = note(letter, accidental)
   const midi = midiOf(spelled, Math.floor(step / 7))
   const beat = beatTicks(barMeter(draft, placed.index))
-  const slashes: DraftNote[] = []
+  const slashes: PlacedNote[] = []
   for (let at = 0; at < placed.bar.ticks; at += beat)
     slashes.push({
       midi,

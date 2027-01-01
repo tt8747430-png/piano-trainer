@@ -1,6 +1,7 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import { sameNote, spellPassage, voiceOf, type PassageNote } from '@piano/music'
 import { singleStaff } from '@piano/music/notation'
-import { barsOf, forcesOf, HAND_IDS, type DraftNote, type NoteLayer } from '@/entities/piece'
+import { barsOf, forcesOf, HAND_IDS, type NoteLayer } from '@/entities/piece'
 import { selectedStaves } from './chord-note'
 import { spellSpan } from './chosen'
 import { commit } from './history'
@@ -10,16 +11,16 @@ import type { EditorState } from './state'
 
 interface Head {
   readonly passage: PassageNote
-  readonly of: DraftNote
+  readonly of: PlacedNote
   readonly grace?: number
 }
 
-const hasOwnSign = ({ marks }: DraftNote): boolean =>
+const hasOwnSign = ({ marks }: PlacedNote): boolean =>
   marks?.quarter !== undefined || marks?.microtone !== undefined || marks?.natural === true
 
 function headsIn(
   { draft }: EditorState,
-  isChosen: (n: DraftNote, layer: NoteLayer) => boolean,
+  isChosen: (n: PlacedNote, layer: NoteLayer) => boolean,
 ): Head[] {
   const forces = forcesOf(draft)
   const bars = barsOf(draft)
@@ -28,7 +29,7 @@ function headsIn(
     ...draft.staves.map((_, place) => singleStaff(place)),
   ]
   const chosen = layers.flatMap((layer) => notesOf(draft, layer).filter((n) => isChosen(n, layer)))
-  const placeOf = (n: DraftNote) => bars.findLastIndex((bar) => bar.start <= n.startTick)
+  const placeOf = (n: PlacedNote) => bars.findLastIndex((bar) => bar.start <= n.startTick)
   const first = Math.min(...chosen.map(placeOf)) - 1
   const last = Math.max(...chosen.map(placeOf)) + 1
   return layers.flatMap((layer) =>
@@ -77,7 +78,7 @@ export function accidentalsSimplified(state: EditorState): EditorState {
   const taken = new Map(staves.map((layer) => [layer, isAt(spellSpan({ ...state, layer }))]))
   const heads = headsIn(state, (n, layer) => taken.get(layer)?.(n) === true)
   const spelled = spellPassage(heads.map((head) => head.passage))
-  const changed = new Map<DraftNote, DraftNote>()
+  const changed = new Map<PlacedNote, PlacedNote>()
   heads.forEach(({ passage, of, grace }, index) => {
     const next = spelled[index]
     if (!next || sameNote(next, passage.spelled)) return

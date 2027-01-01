@@ -1,8 +1,8 @@
+import { type ScoreCredits, copyrightOf, creditOf, musicBy, oneLine, subtitleOf } from './credits'
 import { readFingeringXml } from './fingering-text'
 import { isItalicLyric, lyricJoins, lyricText } from './lyric-text'
 import { bracketsWritten } from './accidental-brackets'
 import { bracedPairs } from './braced-parts'
-import { copyrightOf, creditOf, musicBy, oneLine, subtitleOf } from './credits'
 import { namedTransposition } from './named-transposition'
 import {
   UPRIGHT_LINES,
@@ -117,6 +117,7 @@ import {
   type NoteLineLook,
   type Courtesy,
   type BarRun,
+  type MusicOpening,
 } from '@piano/music'
 import {
   CHARACTER_FLAGS,
@@ -263,26 +264,10 @@ export interface ReadSpan {
   readonly end?: { readonly staff: number; readonly voice: string }
 }
 
-export interface ReadScore {
+export interface ReadScore extends MusicOpening, ScoreCredits {
   readonly title?: string
-  readonly movement?: string
-  readonly subtitle?: string
-  readonly opus?: string
-  readonly composer?: string
-  readonly lyricist?: string
-  readonly arranger?: string
-  readonly translator?: string
-  readonly rights?: string
-  readonly source?: string
-  readonly key: Key
-  readonly meter: Meter
-  readonly timeSymbol?: true
-  readonly timeHidden?: true
   readonly grouping?: readonly number[]
   readonly tempo?: number
-  readonly tempoTo?: number
-  readonly tempoUnit?: TempoUnit
-  readonly tempoText?: string
   readonly tempoLook?: TempoLook
   readonly parts: readonly ReadPart[]
   readonly staves: readonly ReadStaff[]

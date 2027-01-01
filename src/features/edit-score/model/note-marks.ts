@@ -1,6 +1,6 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import { voiceOf, type Meter, type NoteMarks, type TupletRatio } from '@piano/music'
 import { ratioWindow } from '@piano/music/notation'
-import { type DraftNote } from '@/entities/piece'
 
 export type WritableMarks = { -readonly [K in keyof NoteMarks]: NoteMarks[K] }
 
@@ -13,17 +13,17 @@ export function changedMarks(
   return Object.keys(marks).length > 0 ? marks : undefined
 }
 
-export function remarked(n: DraftNote, change: (marks: WritableMarks) => void): DraftNote {
+export function remarked(n: PlacedNote, change: (marks: WritableMarks) => void): PlacedNote {
   const marks = changedMarks(n.marks, change)
   const { marks: _old, ...note } = n
   return marks ? { ...note, marks } : note
 }
 
 export const withNoteMark = <K extends keyof NoteMarks>(
-  n: DraftNote,
+  n: PlacedNote,
   key: K,
   value: NoteMarks[K] | null,
-): DraftNote =>
+): PlacedNote =>
   remarked(n, (marks) => {
     if (value === null || value === undefined) delete marks[key]
     else marks[key] = value
@@ -31,12 +31,12 @@ export const withNoteMark = <K extends keyof NoteMarks>(
 
 export function ratiosCarried(
   meter: Meter,
-  notes: readonly DraftNote[],
-  moved: ReadonlyMap<DraftNote, DraftNote>,
+  notes: readonly PlacedNote[],
+  moved: ReadonlyMap<PlacedNote, PlacedNote>,
   by = 1,
-): DraftNote[] {
-  const placed = (n: DraftNote) => moved.get(n) ?? n
-  const anchors = new Map<DraftNote, TupletRatio | null>()
+): PlacedNote[] {
+  const placed = (n: PlacedNote) => moved.get(n) ?? n
+  const anchors = new Map<PlacedNote, TupletRatio | null>()
   for (const owner of notes) {
     const ratio = owner.marks?.ratio
     if (!ratio) continue

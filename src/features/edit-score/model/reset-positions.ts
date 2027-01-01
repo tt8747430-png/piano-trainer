@@ -1,11 +1,12 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import { barRef, type Moves } from '@piano/music/notation'
 import type { BarRange } from './bars'
-import { type Draft, type DraftNote, barsOf, withLayoutFormat } from '@/entities/piece'
+import { type Draft, barsOf, withLayoutFormat } from '@/entities/piece'
 import { chosenBars } from './form-edits'
 import type { EditorState } from './state'
 import { barsSpan } from './timeline'
 
-function placedBack(n: DraftNote): DraftNote {
+function placedBack(n: PlacedNote): PlacedNote {
   if (n.marks?.offset === undefined) return n
   const { offset: _offset, ...marks } = n.marks
   const { marks: _marks, ...plain } = n
@@ -16,7 +17,7 @@ export function positionsReset(draft: Draft, range: BarRange): Draft {
   const span = barsSpan(draft, range)
   if (span === null) return draft
   const inside = (tick: number) => tick >= span.from && tick < span.to
-  const back = (notes: readonly DraftNote[]) => {
+  const back = (notes: readonly PlacedNote[]) => {
     const next = notes.map((n) => (inside(n.startTick) ? placedBack(n) : n))
     return next.some((n, i) => n !== notes[i]) ? next : notes
   }

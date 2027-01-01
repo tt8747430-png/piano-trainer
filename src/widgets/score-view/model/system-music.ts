@@ -1,3 +1,4 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import {
   HAND_IDS,
   isHandLayer,
@@ -12,7 +13,6 @@ import {
   staffLayer,
   type Draft,
   type DraftSection,
-  type DraftNote,
   type Layer,
   type NoteLayer,
   type PlacedBar,
@@ -182,7 +182,7 @@ const playedBy = (layer: NoteLayer): Pick<TimedNote, 'hand' | 'staff'> =>
   isSingleStaff(layer) ? { hand: 'staff', staff: staffPlace(layer) } : { hand: layer }
 
 function sounding(
-  notes: readonly DraftNote[],
+  notes: readonly PlacedNote[],
   layer: NoteLayer,
   from: number,
   to: number,
@@ -224,7 +224,7 @@ function heldSuspensions(
     .map((each) => ({ ...each, from: each.from - from, to: each.to - from }))
 }
 
-const sungNote = (staff: StaffId, { lyrics, startTick }: DraftNote, from: Tick) => ({
+const sungNote = (staff: StaffId, { lyrics, startTick }: PlacedNote, from: Tick) => ({
   staff,
   ...(lyrics ? { lyrics } : {}),
   before: startTick < from,

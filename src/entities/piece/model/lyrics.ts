@@ -1,4 +1,4 @@
-import type { Chart, ChartBar, HandNote, StaffNote } from '@piano/music/arrangement'
+import type { Chart, ChartBar, PlacedNote, StaffNote } from '@piano/music/arrangement'
 import { voiceOf, type NoteLyrics, type OtherVoice, type Syllable } from '@piano/music'
 import { ContentError } from './content-error'
 import type { ChartPiece } from './types'
@@ -130,7 +130,7 @@ const barsOf = (chart: Chart): ChartBar[] =>
 
 type SungHand = 'rh' | 'lh'
 
-const handTune = (chart: Chart, hand: SungHand, voice?: OtherVoice): HandNote[][] =>
+const handTune = (chart: Chart, hand: SungHand, voice?: OtherVoice): PlacedNote[][] =>
   barsOf(chart).map((bar) => lineNotes(bar.hands?.[hand] ?? [], voice))
 
 export const handLength = (chart: Chart, hand: SungHand, voice?: OtherVoice): number =>

@@ -1,3 +1,4 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import { type BeamMark, type NoteMarks } from '@piano/music'
 import {
   beamPlan,
@@ -6,7 +7,7 @@ import {
   type BeamGrouping,
   type ScoreEvent,
 } from '@piano/music/notation'
-import type { Draft, DraftNote } from '@/entities/piece'
+import type { Draft } from '@/entities/piece'
 import { draftMusic } from './draft-music'
 
 type Beams = readonly (readonly number[])[]
@@ -54,7 +55,7 @@ export function keepNeededBeams(draft: Draft): Draft {
   const byBeat = usual.size > 0 ? neededBeams(draft, 'beat') : usual
   const grouped = byBeat.size * 2 < usual.size
   const needed = grouped ? byBeat : usual
-  const kept = (staff: string, on: readonly DraftNote[]): readonly DraftNote[] =>
+  const kept = (staff: string, on: readonly PlacedNote[]): readonly PlacedNote[] =>
     on.map((n) => {
       if (!n.marks?.beam || needed.has(placeOf(staff, n.voice, n.startTick))) return n
       const { marks, ...rest } = n

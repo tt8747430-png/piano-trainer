@@ -58,9 +58,7 @@ export function announcedMeters(
   })
 }
 
-export const alreadyAnnounced = (
-  changes: readonly (MeterChange | undefined)[],
-): readonly boolean[] =>
+const alreadyAnnounced = (changes: readonly (MeterChange | undefined)[]): readonly boolean[] =>
   announcedMeters(changes).map(
     (announced, at) => announced.length > 0 && changes[at]?.with === undefined,
   )
@@ -465,3 +463,28 @@ export const shownBarNumber = (
   index: number,
   pickup: boolean,
 ): number | null => (pickup && index === 0 ? null : printedBarNumber(bars, index, pickup))
+
+export interface BarForce {
+  readonly key: Key
+  readonly meter: Meter
+  readonly grouping?: readonly number[]
+  readonly timeAnnounced?: true
+}
+
+export function forcesIn(
+  { key, meter, grouping }: Pick<BarForce, 'key' | 'meter' | 'grouping'>,
+  bars: readonly Pick<BarMarks, 'keyChange' | 'meterChange'>[],
+): BarForce[] {
+  let now: BarForce = { key, meter, ...(grouping ? { grouping } : {}) }
+  const announced = alreadyAnnounced(bars.map(({ meterChange }) => meterChange))
+  return bars.map(({ meterChange, keyChange }, at) => {
+    if (meterChange)
+      now = {
+        key: now.key,
+        meter: meterChange.meter,
+        ...(meterChange.grouping ? { grouping: meterChange.grouping } : {}),
+      }
+    if (keyChange) now = { ...now, key: keyChange }
+    return announced[at] ? { ...now, timeAnnounced: true } : now
+  })
+}

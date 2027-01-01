@@ -1,10 +1,10 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import {
   HAND_IDS,
   type HandId,
   byTime,
   isHandLayer,
   type Draft,
-  type DraftNote,
   type DraftStaff,
   type NoteLayer,
   barsOf,
@@ -79,25 +79,25 @@ export const editsAVoice = (action: EditorAction): boolean =>
   IN_A_VOICE.has(action.type) &&
   !(action.type === 'clip' && pasteVoiceOf(action.edit) !== undefined)
 
-export function nextVoice(notes: readonly DraftNote[], voice: NoteVoice): NoteVoice {
+export function nextVoice(notes: readonly PlacedNote[], voice: NoteVoice): NoteVoice {
   const written = Math.max(...notes.map(voiceOf), 1)
   return NOTE_VOICES.find((v) => v > voice && v <= written + 1) ?? 1
 }
 
-export function createdVoice(notes: readonly DraftNote[]): NoteVoice | null {
+export function createdVoice(notes: readonly PlacedNote[]): NoteVoice | null {
   const written = Math.max(...notes.map(voiceOf), 1)
   return NOTE_VOICES.find((v) => v === written + 1) ?? null
 }
 
-const inVoice = (voice: NoteVoice) => (n: DraftNote) => voiceOf(n) === voice
+const inVoice = (voice: NoteVoice) => (n: PlacedNote) => voiceOf(n) === voice
 
-export function writtenIn(n: DraftNote, voice: NoteVoice): DraftNote {
+export function writtenIn(n: PlacedNote, voice: NoteVoice): PlacedNote {
   if (voiceOf(n) === voice) return n
   const { voice: _was, ...first } = n
   return { ...first, ...voiceField(voice) }
 }
 
-const withHand = (draft: Draft, hand: HandId, notes: readonly DraftNote[]): Draft => ({
+const withHand = (draft: Draft, hand: HandId, notes: readonly PlacedNote[]): Draft => ({
   ...draft,
   hands: { ...draft.hands, [hand]: notes },
 })
@@ -237,12 +237,12 @@ export function exchangeVoices(
   [one, two]: VoicePair,
 ): Draft {
   const notes = notesOf(draft, layer)
-  const paired = (n: DraftNote) => voiceOf(n) === one || voiceOf(n) === two
+  const paired = (n: PlacedNote) => voiceOf(n) === one || voiceOf(n) === two
   const voiced = barsOf(draft)
     .slice(from, to + 1)
     .filter((placed) => notes.some((n) => paired(n) && startsIn(n.startTick, placed)))
   if (voiced.length === 0) return draft
-  const inside = (n: DraftNote) =>
+  const inside = (n: PlacedNote) =>
     paired(n) && voiced.some((placed) => startsIn(n.startTick, placed))
   const other = (voice: NoteVoice) => (voice === one ? two : voice === two ? one : voice)
   const exchanged: Move['to'] = (place) =>
@@ -295,7 +295,7 @@ export function changedVoice(state: EditorState, to: NoteVoice): EditorState {
 
 export function swapHands(draft: Draft, range: BarRange): Draft {
   const inBar = inBars(draft, range)
-  const inside = (n: DraftNote) => inBar(n.startTick)
+  const inside = (n: PlacedNote) => inBar(n.startTick)
   const moved = (hand: HandId) => draft.hands[hand].filter(inside)
   const kept = (hand: HandId) => draft.hands[hand].filter((n) => !inside(n))
   if (moved('rh').length === 0 && moved('lh').length === 0) return draft

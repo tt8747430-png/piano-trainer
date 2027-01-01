@@ -1,5 +1,6 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import type { LineWordsPlace, Tick } from '@piano/music'
-import type { Draft, DraftNote, NoteLayer } from '@/entities/piece'
+import type { Draft, NoteLayer } from '@/entities/piece'
 import { lineSpan } from './lines'
 import { spanRun } from './mark-edits'
 import { notesOf, withNotes } from './notes'
@@ -13,10 +14,10 @@ interface WordedLine {
   readonly at?: LineWordsPlace
 }
 
-const drawsLine = (n: DraftNote) =>
+const drawsLine = (n: PlacedNote) =>
   n.marks?.bracket !== undefined && n.marks.bracket !== 'trill-line'
 
-function startOfLine(notes: readonly DraftNote[], tick: Tick): Tick | null {
+function startOfLine(notes: readonly PlacedNote[], tick: Tick): Tick | null {
   if (!notes.some((n) => n.startTick === tick && drawsLine(n))) return null
   const before = [...new Set(notes.map((n) => n.startTick))]
     .filter((at) => at < tick)

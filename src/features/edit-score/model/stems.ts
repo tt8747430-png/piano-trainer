@@ -1,3 +1,4 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import {
   barTicks,
   LETTERS,
@@ -26,26 +27,19 @@ import { beamPlaceAt } from '@piano/music/notation'
 import { spellNotes, spellNotesAcross } from './chosen'
 import { clefAt } from './clefs'
 import { movedByGrid } from './grid'
-import {
-  type Draft,
-  type DraftNote,
-  type NoteLayer,
-  barAt,
-  forcesOf,
-  meterAt,
-} from '@/entities/piece'
+import { type Draft, type NoteLayer, barAt, forcesOf, meterAt } from '@/entities/piece'
 import { tiedMidi } from './mark-edits'
 import { remarked, withNoteMark } from './note-marks'
 import { isAt, notesOf, withNotes, type Where } from './notes'
 import type { EditorState } from './state'
 
-const staffStep = (n: DraftNote): number => {
+const staffStep = (n: PlacedNote): number => {
   const midi = n.midi + writtenShift(n.marks)
   const octave = Math.floor((midi - n.spelled.accidental) / 12) - 1
   return octave * 7 + LETTERS.indexOf(n.spelled.letter)
 }
 
-function drawnStem(draft: Draft, layer: NoteLayer, group: readonly DraftNote[]): StemSide {
+function drawnStem(draft: Draft, layer: NoteLayer, group: readonly PlacedNote[]): StemSide {
   const first = group[0]
   if (!first) return 'up'
   if (first.voice !== undefined) return voiceStem(first.voice)
@@ -62,7 +56,7 @@ function drawnStem(draft: Draft, layer: NoteLayer, group: readonly DraftNote[]):
   return Math.max(...steps) - middle >= middle - Math.min(...steps) ? 'down' : 'up'
 }
 
-function beamOf(draft: Draft, layer: NoteLayer, group: readonly DraftNote[]): DraftNote[] {
+function beamOf(draft: Draft, layer: NoteLayer, group: readonly PlacedNote[]): PlacedNote[] {
   const first = group[0]
   if (!first || first.durationTicks >= TICKS_PER_BEAT) return [...group]
   const bar = barAt(draft, first.startTick)
@@ -103,7 +97,7 @@ export function stemsTo(
   const notes = notesOf(draft, layer)
   const taken = notes.filter(isAt(where))
   if (taken.length === 0) return draft
-  const set = new Set<DraftNote>()
+  const set = new Set<PlacedNote>()
   for (const n of taken) for (const each of beamOf(draft, layer, [n])) set.add(each)
   if ([...set].every((n) => (n.marks?.stem ?? null) === side)) return draft
   return withNotes(
@@ -117,7 +111,7 @@ export function flipStems(draft: Draft, layer: NoteLayer, where: Where): Draft {
   const notes = notesOf(draft, layer)
   const taken = notes.filter(isAt(where))
   if (taken.length === 0) return draft
-  const flipped = new Map<DraftNote, StemSide | null>()
+  const flipped = new Map<PlacedNote, StemSide | null>()
   for (const place of new Set(taken.map((n) => `${n.startTick} ${voiceOf(n)}`))) {
     const group = taken.filter((n) => `${n.startTick} ${voiceOf(n)}` === place)
     if (group.some((n) => flipped.has(n))) continue
@@ -155,7 +149,7 @@ function markedWhere<K extends keyof NoteMarks>(
   where: Where,
   key: K,
   value: NoteMarks[K] | null,
-  carries: (n: DraftNote) => boolean = () => true,
+  carries: (n: PlacedNote) => boolean = () => true,
 ): Draft {
   const notes = notesOf(draft, layer)
   const taken = new Set(notes.filter((n) => isAt(where)(n) && carries(n)))
@@ -167,7 +161,7 @@ function markedWhere<K extends keyof NoteMarks>(
   )
 }
 
-function beamTargets(notes: readonly DraftNote[], beam: BeamMark): readonly DraftNote[] {
+function beamTargets(notes: readonly PlacedNote[], beam: BeamMark): readonly PlacedNote[] {
   const first = Math.min(...notes.map((n) => n.startTick))
   return beam === 'join' && notes.some((n) => n.startTick !== first)
     ? notes.filter((n) => n.startTick !== first)
@@ -230,7 +224,7 @@ export function slashNotes(draft: Draft, layer: NoteLayer, where: Where): Draft 
   const taken = notes.filter(isAt(where))
   if (taken.length === 0) return draft
   const off = taken.every((n) => n.marks?.slash === 'rhythm')
-  const slashed = (n: DraftNote): DraftNote =>
+  const slashed = (n: PlacedNote): PlacedNote =>
     remarked(n, (marks) => {
       delete marks.head
       if (off) delete marks.slash
@@ -337,7 +331,7 @@ export function flagNotes(
   const taken = new Set(notes.filter(isAt(where)))
   if (taken.size === 0) return draft
   const all = turnsOn === undefined ? [...taken].every((n) => hasFlag(n.marks, flag)) : !turnsOn
-  const flagged = (n: DraftNote): DraftNote => {
+  const flagged = (n: PlacedNote): PlacedNote => {
     const marks = withFlag(n.marks ?? {}, flag, !all)
     const { marks: _old, ...kept } = n
     const { courtesy: _bracketed, ...unbracketed } = kept
@@ -367,11 +361,11 @@ export function inputMarked(
     : forcedDraft
 }
 
-const isFingered = (n: DraftNote) => n.finger !== undefined
-const hasDynamic = (n: DraftNote) => n.marks?.dynamic !== undefined
-const inTuplet = (n: DraftNote) => n.marks?.ratio !== undefined
+const isFingered = (n: PlacedNote) => n.finger !== undefined
+const hasDynamic = (n: PlacedNote) => n.marks?.dynamic !== undefined
+const inTuplet = (n: PlacedNote) => n.marks?.ratio !== undefined
 
-const FLAG_NEEDS: Partial<Readonly<Record<NoteFlag, (n: DraftNote) => boolean>>> = {
+const FLAG_NEEDS: Partial<Readonly<Record<NoteFlag, (n: PlacedNote) => boolean>>> = {
   dynamicEditorial: hasDynamic,
   dynamicLinked: hasDynamic,
   dynamicVoice: hasDynamic,

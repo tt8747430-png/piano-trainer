@@ -7,7 +7,6 @@ import {
   type Draft,
   type DraftBar,
   type SectionMark,
-  type DraftNote,
   type DraftSection,
   type DraftStaff,
   type DraftRest,
@@ -19,7 +18,7 @@ import {
   staffName,
   choirSplit,
 } from '@/entities/piece'
-import { SONG_SECTION_KINDS, sectionKindNamed } from '@piano/music/arrangement'
+import { SONG_SECTION_KINDS, sectionKindNamed, type PlacedNote } from '@piano/music/arrangement'
 import {
   LEFT_OUT,
   type ReadBar,
@@ -151,7 +150,7 @@ function barChords(
   })
 }
 
-const draftNote = (n: ReadNote, end: Tick): DraftNote => ({
+const draftNote = (n: ReadNote, end: Tick): PlacedNote => ({
   midi: n.midi,
   spelled: n.spelled,
   startTick: n.startTick,
@@ -190,12 +189,12 @@ function handVoices(read: readonly ReadNote[]): ReadonlyMap<number, NoteVoice> {
 }
 
 function inVoices(
-  notes: readonly DraftNote[],
+  notes: readonly PlacedNote[],
   read: readonly ReadNote[],
   voicedIn: ((tick: Tick) => boolean) | null,
-): DraftNote[] {
+): PlacedNote[] {
   const voices = handVoices(read)
-  return notes.map((n, i): DraftNote => {
+  return notes.map((n, i): PlacedNote => {
     const at = read[i]
     if (voicedIn && !voicedIn(n.startTick)) return n
     const voice = at && voices.get(voiceNumber(at))
@@ -203,7 +202,7 @@ function inVoices(
   })
 }
 
-function staffVoices(notes: readonly DraftNote[], read: readonly ReadNote[]): DraftNote[] {
+function staffVoices(notes: readonly PlacedNote[], read: readonly ReadNote[]): PlacedNote[] {
   const numbers = [...new Set(read.map(voiceNumber))].sort((a, b) => a - b)
   return notes.map((n, i) => {
     const at = read[i]
@@ -217,7 +216,7 @@ interface PlacedLayer {
   readonly staff: number | undefined
   readonly layer: NoteLayer
   readonly read: readonly ReadNote[]
-  readonly notes: readonly DraftNote[]
+  readonly notes: readonly PlacedNote[]
   readonly ossia?: true
 }
 

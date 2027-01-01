@@ -1,8 +1,9 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import type { ReactNode } from 'react'
 import { MusicSign } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
-import type { DraftNote } from '@/entities/piece'
+
 import {
   carriesQuarterTone,
   carriesMicrotone,
@@ -45,7 +46,7 @@ interface AccidentalFace {
   readonly name: QuarterAccidental | Microtone | (typeof NATURAL_SIGNS)[number]['label']
   readonly picture: ReactNode
   readonly action: EditorAction
-  readonly carriedBy: (notes: readonly DraftNote[]) => boolean
+  readonly carriedBy: (notes: readonly PlacedNote[]) => boolean
 }
 
 const NATURAL_FACES: readonly AccidentalFace[] = NATURAL_SIGNS.map(({ sign, label, drawn }) => ({

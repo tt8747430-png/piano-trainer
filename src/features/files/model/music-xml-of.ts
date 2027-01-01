@@ -1,3 +1,4 @@
+import { type ScoreCredits, scoreToMusicXml } from '@/shared/lib/musicxml'
 import {
   fullLayout,
   notationStyleOf,
@@ -21,7 +22,6 @@ import {
   type LayoutWords,
   type Player,
 } from '@/entities/piece'
-import { scoreToMusicXml } from '@/shared/lib/musicxml'
 import {
   instrumentsPlaying,
   isSingleStaff,
@@ -34,17 +34,8 @@ import {
 import { songFileData, writeSongFileData } from './app-data'
 import { draftMusic } from './draft-music'
 
-export interface SongFileNames {
+export interface SongFileNames extends ScoreCredits {
   readonly title: string
-  readonly movement?: string
-  readonly subtitle?: string
-  readonly opus?: string
-  readonly composer?: string
-  readonly lyricist?: string
-  readonly arranger?: string
-  readonly translator?: string
-  readonly rights?: string
-  readonly source?: string
   readonly headings: readonly string[]
   readonly staffNames: readonly (string | undefined)[]
   readonly piano: string

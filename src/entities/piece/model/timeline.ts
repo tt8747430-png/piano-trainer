@@ -1,7 +1,8 @@
 import { breakSystems, type BarsPerSystem } from '@piano/music/notation'
 import {
   type MeterChange,
-  alreadyAnnounced,
+  forcesIn,
+  type BarForce,
   opensOnPickup,
   TICKS_PER_BEAT,
   type Chord,
@@ -104,33 +105,11 @@ export const meterChangeAt = (draft: Draft, index: number): MeterChange | undefi
     .slice(0, index + 1)
     .findLast(({ bar }) => bar.meterChange)?.bar.meterChange
 
-export interface BarForce {
-  readonly key: Key
-  readonly meter: Meter
-  readonly grouping?: readonly number[]
-  readonly timeAnnounced?: true
-}
-
-export function forcesOf(draft: Draft): BarForce[] {
-  let now: BarForce = {
-    key: draft.key,
-    meter: draft.meter,
-    ...(draft.grouping ? { grouping: draft.grouping } : {}),
-  }
-  const bars = barsOf(draft)
-  const announced = alreadyAnnounced(bars.map(({ bar }) => bar.meterChange))
-  return bars.map(({ bar }, at) => {
-    const { meterChange, keyChange } = bar
-    if (meterChange)
-      now = {
-        key: now.key,
-        meter: meterChange.meter,
-        ...(meterChange.grouping ? { grouping: meterChange.grouping } : {}),
-      }
-    if (keyChange) now = { ...now, key: keyChange }
-    return announced[at] ? { ...now, timeAnnounced: true } : now
-  })
-}
+export const forcesOf = (draft: Draft): BarForce[] =>
+  forcesIn(
+    draft,
+    barsOf(draft).map(({ bar }) => bar),
+  )
 
 export function barsInTime(draft: Draft) {
   const forces = forcesOf(draft)

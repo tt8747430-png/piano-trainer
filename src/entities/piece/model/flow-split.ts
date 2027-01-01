@@ -1,3 +1,4 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import { runsWithin } from './extra-staves'
 import {
   numberFromPickup,
@@ -16,7 +17,6 @@ import {
   writeDraft,
   type Draft,
   type DraftBar,
-  type DraftNote,
   type DraftSection,
   type DraftSpan,
 } from './draft'
@@ -31,7 +31,7 @@ interface Window {
 
 const within = (tick: Tick, { start, end }: Window): boolean => tick >= start && tick < end
 
-const notesIn = (notes: readonly DraftNote[], window: Window): DraftNote[] =>
+const notesIn = (notes: readonly PlacedNote[], window: Window): PlacedNote[] =>
   notes.flatMap((note) => {
     const end = Math.min(note.startTick + note.durationTicks, window.end)
     if (within(note.startTick, window))
@@ -176,7 +176,7 @@ function barsBetween(draft: Draft, from: number, to: number): Draft {
 }
 
 function cut(draft: Draft, window: Window, sections: DraftSection[]): Draft {
-  const handNotes = (hands: Readonly<Partial<Record<HandId, readonly DraftNote[]>>>) => ({
+  const handNotes = (hands: Readonly<Partial<Record<HandId, readonly PlacedNote[]>>>) => ({
     ...(hands.rh ? { rh: notesIn(hands.rh, window) } : {}),
     ...(hands.lh ? { lh: notesIn(hands.lh, window) } : {}),
   })
