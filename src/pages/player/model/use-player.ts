@@ -140,17 +140,13 @@ export function usePlayer(
     )
     return part ? playerStaves(part) : null
   }, [piece, choice.version, search.part])
-  const player = usePracticePlayer(
-    performance,
-    search,
-    setSearch,
-    piece.tempo,
+  const player = usePracticePlayer(performance, search, setSearch, piece.tempo, {
     recording,
     staves,
     mine,
+    played: live.performance,
     onPlayedThrough,
-    live.performance,
-  )
+  })
   const { passes } = player.practice.state
   const { state } = player.practice
   const waiting = state.playing && waitsForNotes(state.mode)

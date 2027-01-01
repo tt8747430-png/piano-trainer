@@ -27,16 +27,9 @@ export function useHeardFirst(
     speedTraining: false,
   }
   const answer = () => setStage('answering')
-  const player = usePracticePlayer(
-    performance,
-    view,
-    setView,
-    ownTempo,
-    null,
-    undefined,
-    null,
-    answer,
-  )
+  const player = usePracticePlayer(performance, view, setView, ownTempo, {
+    onPlayedThrough: answer,
+  })
   const { practice } = player
   const { playing } = practice.state
   const begin = useEffectEvent(practice.playFromStart)

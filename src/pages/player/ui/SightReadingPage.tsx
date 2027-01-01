@@ -31,7 +31,7 @@ export function SightReadingPage() {
     () => sightReadingMusic({ level, key, beats, bars, hands, piece }),
     [level, key, beats, bars, hands, piece],
   )
-  const player = usePracticePlayer(performance, search, setSearch, OWN_TEMPO)
+  const player = usePracticePlayer(performance, search, setSearch, OWN_TEMPO, { once: true })
   const { playing, beatGroup } = player.practice.state
   const title = t('practice:pages.sightReading')
   const change = (next: Partial<SightReadingSearch>) => {

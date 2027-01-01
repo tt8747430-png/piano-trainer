@@ -109,16 +109,28 @@ export interface PracticePlayer {
   tapKey(key: Midi, typed?: boolean): void
 }
 
+interface PlayedWith {
+  readonly recording?: RecordingAlong | null
+  readonly staves?: PlayerStaves
+  readonly mine?: readonly StaffId[] | null
+  readonly played?: Performance
+  readonly once?: boolean
+  readonly onPlayedThrough?: () => void
+}
+
 export function usePracticePlayer(
   performance: Performance,
   view: PracticeView,
   setView: (patch: Partial<PracticeView>) => void,
   ownTempo: number,
-  recording: RecordingAlong | null = null,
-  staves: PlayerStaves = NO_CHANGE,
-  mine: readonly StaffId[] | null = null,
-  onPlayedThrough?: () => void,
-  played: Performance = performance,
+  {
+    recording = null,
+    staves = NO_CHANGE,
+    mine = null,
+    played = performance,
+    onPlayedThrough,
+    once = onPlayedThrough !== undefined,
+  }: PlayedWith = {},
 ): PracticePlayer {
   useWakeLock()
   const settings = useSettingsStoreApi()
@@ -156,12 +168,8 @@ export function usePracticePlayer(
     [view.loop, performance.bars.length],
   )
   const practisedHand = view.hands
-  const playsThrough =
-    onPlayedThrough !== undefined &&
-    view.mode === 'listen' &&
-    !loop &&
-    !view.speedTraining &&
-    view.rest === undefined
+  const playsOnce =
+    once && view.mode === 'listen' && !loop && !view.speedTraining && view.rest === undefined
   const practice = usePractice(performance, {
     mode: view.mode,
     hands: practisedHand,
@@ -183,7 +191,7 @@ export function usePracticePlayer(
     voicing,
     rest: view.rest ?? 0,
     ...(view.restSilent ? { restSilent: true } : {}),
-    ...(playsThrough ? { once: true, onEnd: onPlayedThrough } : {}),
+    ...(playsOnce ? { once: true, ...(onPlayedThrough ? { onEnd: onPlayedThrough } : {}) } : {}),
     recording,
     mix,
     latency,
