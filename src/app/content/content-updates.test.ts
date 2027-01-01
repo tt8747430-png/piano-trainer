@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   createBrowserContentCache,
+  fetchContentUpdates,
   type ContentKind,
   type ContentRemote,
 } from '@/shared/api/content'
@@ -35,5 +36,30 @@ describe('startContentUpdates', () => {
     run()
     await expect.poll(() => asked).toStrictEqual(['piece house'])
     stop()
+  })
+
+  it('keeps what it had when the connection is lost halfway, never half of a release', async () => {
+    const cache = createBrowserContentCache(undefined)
+    const old = { kind: 'piece', id: 'withdrawn', version: '1', body: {} } as const
+    await cache.change({ put: [old], remove: [] })
+    let asked = 0
+    const remote: ContentRemote = {
+      versions: async () => ({
+        ok: true,
+        value: [
+          { kind: 'course', id: 'new-course', version: '1' },
+          { kind: 'lesson', id: 'its-lesson', version: '1' },
+        ],
+      }),
+      bodies: async (kind, ids) => {
+        asked += 1
+        return asked === 1
+          ? { ok: true, value: ids.map((id) => ({ kind, id, version: '1', body: {} })) }
+          : { ok: false, reason: 'offline' }
+      },
+    }
+    const answer = await fetchContentUpdates({ remote, cache, bundled: () => undefined })
+    expect(answer.ok).toBe(false)
+    expect(await cache.all()).toEqual([old])
   })
 })

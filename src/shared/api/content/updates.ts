@@ -8,6 +8,7 @@ export interface ContentRemote {
 }
 
 const BATCH = 50
+
 export async function fetchContentUpdates({
   remote,
   cache,
@@ -16,7 +17,7 @@ export async function fetchContentUpdates({
   remote: ContentRemote
   cache: ContentCache
   bundled: (kind: ContentKind, id: string) => string | undefined
-}): Promise<NetResult<number>> {
+}): Promise<NetResult<void>> {
   const published = await remote.versions()
   if (!published.ok) return published
   const kept = new Map((await cache.all()).map((item) => [contentKey(item.kind, item.id), item]))
@@ -26,21 +27,20 @@ export async function fetchContentUpdates({
     const now = listed.get(contentKey(item.kind, item.id))
     return !now || now.version === bundled(item.kind, item.id)
   })
-  if (stale.length > 0) await cache.remove(stale.map((item) => [item.kind, item.id] as const))
 
   const wanted = published.value.filter(
     ({ kind, id, version }) =>
       version !== bundled(kind, id) && version !== kept.get(contentKey(kind, id))?.version,
   )
-  let brought = 0
+  const brought: ContentItem[] = []
   for (const kind of new Set(wanted.map((item) => item.kind))) {
     const ids = wanted.filter((item) => item.kind === kind).map((item) => item.id)
     for (let i = 0; i < ids.length; i += BATCH) {
       const bodies = await remote.bodies(kind, ids.slice(i, i + BATCH))
       if (!bodies.ok) return bodies
-      await cache.put(bodies.value)
-      brought += bodies.value.length
+      brought.push(...bodies.value)
     }
   }
-  return { ok: true, value: brought }
+  if (stale.length > 0 || brought.length > 0) await cache.change({ put: brought, remove: stale })
+  return { ok: true, value: undefined }
 }

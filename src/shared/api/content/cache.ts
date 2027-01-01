@@ -1,6 +1,6 @@
 import { isRecord } from '@/shared/lib'
 import { answered, committed } from '@/shared/lib/indexed-db'
-import { isContentKind, type ContentKind } from './content-kind'
+import { contentKey, isContentKind, type ContentKind } from './content-kind'
 
 export interface ContentItem {
   readonly kind: ContentKind
@@ -9,10 +9,14 @@ export interface ContentItem {
   readonly body: unknown
 }
 
+interface ContentChange {
+  readonly put: readonly ContentItem[]
+  readonly remove: readonly Omit<ContentItem, 'version' | 'body'>[]
+}
+
 export interface ContentCache {
   all(): Promise<readonly ContentItem[]>
-  put(items: readonly ContentItem[]): Promise<void>
-  remove(keys: readonly (readonly [ContentKind, string])[]): Promise<void>
+  change(change: ContentChange): Promise<void>
 }
 
 export const isContentItem = (value: unknown): value is ContentItem =>
@@ -27,14 +31,12 @@ const DATABASE = 'pt-content'
 const STORE = 'items'
 
 function createMemoryContentCache(items: readonly ContentItem[] = []): ContentCache {
-  const held = new Map(items.map((item) => [`${item.kind} ${item.id}`, item]))
+  const held = new Map(items.map((item) => [contentKey(item.kind, item.id), item]))
   return {
     all: async () => [...held.values()],
-    put: async (more) => {
-      for (const item of more) held.set(`${item.kind} ${item.id}`, item)
-    },
-    remove: async (keys) => {
-      for (const [kind, id] of keys) held.delete(`${kind} ${id}`)
+    change: async ({ put, remove }) => {
+      for (const { kind, id } of remove) held.delete(contentKey(kind, id))
+      for (const item of put) held.set(contentKey(item.kind, item.id), item)
     },
   }
 }
@@ -67,16 +69,12 @@ export function createBrowserContentCache(
         const kept: unknown[] = await answered(store.getAll())
         return kept.filter(isContentItem)
       }, []),
-    put: (items) =>
+    change: ({ put, remove }) =>
       settle(async () => {
         const transaction = (await database()).transaction(STORE, 'readwrite')
-        for (const item of items) transaction.objectStore(STORE).put(item)
-        await committed(transaction)
-      }, undefined),
-    remove: (keys) =>
-      settle(async () => {
-        const transaction = (await database()).transaction(STORE, 'readwrite')
-        for (const [kind, id] of keys) transaction.objectStore(STORE).delete([kind, id])
+        const store = transaction.objectStore(STORE)
+        for (const { kind, id } of remove) store.delete([kind, id])
+        for (const item of put) store.put(item)
         await committed(transaction)
       }, undefined),
   }
