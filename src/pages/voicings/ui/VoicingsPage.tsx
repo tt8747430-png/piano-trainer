@@ -1,3 +1,5 @@
+import { chordSounds } from '@/shared/lib/schedule'
+import { usePlay } from '@/shared/lib/services'
 import { KeyDiagram } from '@piano/ui/music'
 import { Link, useSearch } from '@tanstack/react-router'
 import { Copy, FolderInput, Pencil, Piano, Plus, Tag, TextCursorInput, Trash2 } from 'lucide-react'
@@ -22,6 +24,7 @@ import {
 import { NothingFound } from '@/widgets/collection'
 import { useLongPress, useSetSearch } from '@/shared/lib'
 import {
+  ROW_ACTS,
   askName,
   Choice,
   Group,
@@ -62,6 +65,7 @@ export function VoicingsPage() {
   const voicings = useVoicings(selectVoicings)
   const collections = useVoicings(selectVoicingCollections)
   const words = useVoicingWords()
+  const sound = usePlay()
   const [open, setOpen] = useState<Open | null>(null)
   const [round, setRound] = useState(0)
   const show = (next: Open) => {
@@ -134,6 +138,12 @@ export function VoicingsPage() {
       },
     })
   const actionsOf = (voicing: SavedVoicing) => [
+    {
+      key: ROW_ACTS.play.key,
+      label: t('common:library.listen'),
+      icon: ROW_ACTS.play.icon,
+      onSelect: () => sound(chordSounds(voicing.keys, { arpeggio: false })),
+    },
     {
       key: 'edit',
       label: t('voicings.menu.edit'),
