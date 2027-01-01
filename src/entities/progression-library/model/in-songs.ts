@@ -26,7 +26,7 @@ function found(piece: Piece, numerals: readonly Numeral[], minor: boolean): Foun
   return stretches.flatMap((stretch, at) =>
     stretch.key.minor !== minor
       ? []
-      : findNumerals(stretch.readings, numerals).map((span) => {
+      : findNumerals(stretch.readings, numerals, stretch.key).map((span) => {
           const bars = { first: stretch.bars[span.first] ?? 0, last: stretch.bars[span.last] ?? 0 }
           return {
             stretch: at,

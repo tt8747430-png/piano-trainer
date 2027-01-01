@@ -387,6 +387,7 @@ export {
 export { CHORD_SIZES, SIZE_NOTES, scaleChordAt, scaleChords, type ChordSize } from './scale-chord'
 export { chordSkill, isSkillId, scaleSkill, skillOf, type SkillId } from './skill'
 export { CIRCLE_OF_FIFTHS, circleKey, sameKey, type CircleRing } from './circle'
+export { keyInForce, type KeyedBars } from './key-in-force'
 export { keysHolding } from './keys-holding'
 export { scalesHolding, type ScaleHolding } from './scales-holding'
 export { chordsHolding } from './chords-holding'

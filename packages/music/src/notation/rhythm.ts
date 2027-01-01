@@ -291,7 +291,8 @@ function allowed(
   if (syncopations === 'simple' && simpleSyncopation(span, duration, pulse, bar, meter)) return true
   if (span.end <= pulse.end) {
     const undotted = ticksOf({ ...duration, dots: 0 }, meter)
-    return (at - pulse.start) % (undotted / 2) === 0
+    const mayBeDottedTwice = at === pulse.start || span.end === end
+    return (duration.dots <= 1 || mayBeDottedTwice) && (at - pulse.start) % (undotted / 2) === 0
   }
   return (
     at === pulse.start &&

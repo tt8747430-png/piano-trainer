@@ -37,7 +37,12 @@ const REASONS: Readonly<Record<string, string>> = {
 }
 
 const FILES: Readonly<Record<string, string>> = import.meta.glob(
-  ['/src/*/**/*.{ts,tsx}', '!/src/**/*.test.{ts,tsx}', '!/src/pages/design-system/**'],
+  [
+    '/src/*/**/*.{ts,tsx}',
+    '!/src/**/*.test.{ts,tsx}',
+    '!/src/**/testing/**',
+    '!/src/pages/design-system/**',
+  ],
   { query: '?raw', import: 'default', eager: true },
 )
 

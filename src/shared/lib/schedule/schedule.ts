@@ -9,6 +9,7 @@ import {
 } from '@piano/music/arrangement'
 import {
   beatIsDotted,
+  keyInForce,
   QUARTER_TONE_CENTS,
   MICROTONE_CENTS,
   swingOf,
@@ -220,9 +221,6 @@ const isDotted = (ticks: Tick): boolean => {
   return Number.isInteger(Math.log2(plain / (TICKS_PER_BEAT / 16)))
 }
 
-const keyAt = (performance: Performance, tick: Tick) =>
-  performance.bars[barAt(performance.bars, tick)]?.key ?? performance.key
-
 type Placing = Pick<ScheduleOptions, 'tempo' | 'swing' | 'rubato'>
 
 export function placer(performance: Performance, { tempo, swing, rubato = 'meccanico' }: Placing) {
@@ -326,7 +324,7 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
     const to = glissTo[i]
     return markedSounds(sound, marks, {
       playback,
-      key: keyAt(performance, n.startTick),
+      key: keyInForce(performance, n.startTick),
       spelled: n.spelled,
       thirtySecond,
       full,

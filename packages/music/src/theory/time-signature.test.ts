@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { timeSignature } from './time'
+import { timeSignature, timeSignatureText } from './time'
 
 describe('the time signature that writes an irregular bar', () => {
   it('writes a bar of 31 thirty-second notes as 31/32, as Dorico does', () => {
@@ -15,4 +15,8 @@ describe('the time signature that writes an irregular bar', () => {
     expect(timeSignature(3.96875, '3/4')).toEqual({ count: 4, unit: 4 })
     expect(timeSignature(1 / 7, '4/4')).toEqual({ count: 1, unit: 32 })
   })
+})
+
+it('names a bar that fits no value by the nearest, in dotted beats too', () => {
+  expect(timeSignatureText(timeSignature(3.1 / 3, '6/8'))).toBe('3/8')
 })

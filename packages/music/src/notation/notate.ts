@@ -22,6 +22,7 @@ import {
   writtenShift,
   type NoteLyrics,
   type NoteMarks,
+  keyInForce,
   type Key,
   type Meter,
   type PedalEvent,
@@ -655,15 +656,6 @@ function pedalIn(
   }
 }
 
-function keyAt(music: TimedMusic, tick: Tick): Key {
-  let key = music.key
-  for (const bar of music.bars) {
-    if (bar.startTick > tick) break
-    if (bar.key) key = bar.key
-  }
-  return key
-}
-
 function writtenNotes(
   music: TimedMusic,
   shiftAt: (place: number, tick: Tick) => number,
@@ -671,7 +663,7 @@ function writtenNotes(
   return music.notes.map((n) => {
     const shift = n.hand === 'staff' ? shiftAt(n.staff ?? 0, n.startTick) : 0
     if (shift === 0) return n
-    const key = keyAt(music, n.startTick)
+    const key = keyInForce(music, n.startTick)
     return {
       ...n,
       midi: midi(n.midi + shift),

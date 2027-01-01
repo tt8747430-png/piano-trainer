@@ -65,6 +65,7 @@ function fiveAtMost(tones: readonly Tone[]): readonly Tone[] {
     ...tones.filter((tone) => tone.degree === '5'),
     ...tones.filter((tone) => tone.role === '5th' && tone.degree !== '5'),
     ...tones.filter((tone) => tone.role === 'root'),
+    ...tones.filter((tone) => tone.role === '11th'),
   ]
   const leftOut = new Set(spare.slice(0, Math.max(0, tones.length - MOST_IN_A_HAND)))
   return tones.filter((tone) => !leftOut.has(tone))

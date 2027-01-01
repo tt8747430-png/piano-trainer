@@ -119,12 +119,16 @@ const flatFiveOverTensions = (parts: ChordParts): boolean =>
 
 const addsOverSeventh = (parts: ChordParts): boolean => parts.size >= 7 && parts.added.length > 0
 
+const isNinth = (tone: AddedTone): boolean => tone === 'add9' || tone === 'add2'
+
 const standsOn = (bass: Tone): boolean =>
   bass.role === '3rd' || bass.role === '5th' || bass.role === '7th' || bass.degree === '6'
 
 function plainInversion({ parts, leftOut }: Shape, bass: Tone): boolean {
   const triadic = parts.triad === 'maj' || parts.triad === 'min'
-  const added = parts.added.every((tone) => tone === 'add6' && triadic)
+  const added = parts.added.every(
+    (tone) => triadic && (tone === 'add6' || (parts.size === 5 && isNinth(tone))),
+  )
   const whole =
     leftOut.length === 0 ||
     (leftOut.length === 1 &&
@@ -207,7 +211,7 @@ const overForeignBass = (parts: ChordParts): boolean =>
     ? parts.added.length === 0
     : parts.size === 5 &&
       parts.added.length <= 1 &&
-      parts.added.every((tone) => tone === 'add6' || tone === 'add9' || tone === 'add2'))
+      parts.added.every((tone) => tone === 'add6' || isNinth(tone)))
 
 const foreignBassSpelling = (pc: PitchClass, chord: BuiltChord, parts: ChordParts): SpelledNote =>
   plainSpelling(pc, keySignature({ tonic: chord.root, minor: parts.triad === 'min' }) >= 0)
@@ -243,6 +247,12 @@ const isWeak = ({ parts, leftOut }: Reading): boolean => {
   const sevenSus = parts.triad === 'sus4' && parts.size >= 7 && parts.seventh === 'minor'
   return noThird && !(sevenSus && leftOut.length === 0)
 }
+
+const invertsAddedNinth = ({ parts, bass, foreign }: Reading): boolean =>
+  bass !== undefined && !foreign && parts.added.some(isNinth)
+
+const isStretched = (reading: Reading): boolean =>
+  reading.leftOut.length > 0 || (isWeak(reading) && reading.parts.added.length > 0)
 
 const alterationCount = (parts: ChordParts): number =>
   parts.alterations.length + (parts.triad === 'aug' && parts.size > 5 ? 1 : 0)
@@ -346,8 +356,19 @@ function namedChords(keys: readonly Midi[], key?: Key): FoundChord[] {
   })
   const best = ranked.find((each) => !each.bass && !each.rootless)
   const foreignFirst = best !== undefined && isWeak(best)
+  const ninthFirst = best !== undefined && isStretched(best)
   const group = (each: Reading) =>
-    each.rootless ? 4 : each.foreign ? (foreignFirst ? 0 : 3) : each.bass ? 2 : 1
+    ninthFirst && invertsAddedNinth(each)
+      ? 0
+      : each.rootless
+        ? 4
+        : each.foreign
+          ? foreignFirst
+            ? 0
+            : 3
+          : each.bass
+            ? 2
+            : 1
   const placed = ranked.toSorted(
     (a, b) =>
       group(a) - group(b) ||

@@ -12,6 +12,7 @@ import {
   parseNumeral,
   parseNumerals,
 } from './numerals'
+import { findNumerals, numeralReadings } from './numeral-find'
 import { CHORD_SIZES } from './scale-chord'
 import { chordsNamed, keyNamed } from './testing'
 
@@ -196,4 +197,19 @@ describe('augmented sixths written by name', () => {
       'It+6',
     ])
   })
+})
+
+it.each([
+  ['Am', 'F E', '♭VI V'],
+  ['Am', 'F E', 'VI V'],
+  ['Am', 'F G Am', '♭VI ♭VII i'],
+  ['Am', 'F7 E', 'Ger+6 V'],
+  ['C', 'A♭ B♭ C', '♭VI ♭VII I'],
+])('finds in %s the chords %s by %s', (key, chords, line) => {
+  const inKey = keyNamed(key)
+  const wanted = parseNumerals(line) ?? []
+  const played = chordsNamed(chords)
+  expect(findNumerals(numeralReadings(played, inKey), wanted, inKey)).toEqual([
+    { first: 0, last: played.length - 1 },
+  ])
 })

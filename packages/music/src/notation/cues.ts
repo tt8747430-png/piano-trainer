@@ -14,14 +14,23 @@ const sungOn = (music: TimedMusic, staff: SingleStaff): readonly TimedNote[] =>
 function cueNotes(music: TimedMusic, { staff, from, first, last }: Cue): TimedNote[] {
   const own = sungOn(music, staff)
   const other = sungOn(music, from)
+  const endOf = (bar: number) => music.bars[bar + 1]?.startTick ?? Infinity
+  const isCued = music.bars.map(
+    ({ startTick: start }, bar) =>
+      bar >= first &&
+      bar <= last &&
+      !own.some((n) => n.startTick < endOf(bar) && n.startTick + n.durationTicks > start),
+  )
   return music.bars.flatMap(({ startTick: start }, bar) => {
-    if (bar < first || bar > last) return []
-    const end = music.bars[bar + 1]?.startTick ?? Infinity
-    if (own.some((n) => n.startTick < end && n.startTick + n.durationTicks > start)) return []
+    if (!isCued[bar]) return []
+    const end = endOf(bar)
+    const playedAgain = isCued.indexOf(false, bar)
+    const cueEnd = playedAgain < 0 ? Infinity : endOf(playedAgain - 1)
     return other
       .filter((n) => n.startTick >= start && n.startTick < end)
       .map(({ lyrics: _words, finger: _finger, ...n }) => ({
         ...n,
+        durationTicks: Math.min(n.durationTicks, cueEnd - n.startTick),
         staff: staffPlace(staff),
         voice: 2 as const,
         marks: { ...n.marks, cue: true as const, mute: true as const },

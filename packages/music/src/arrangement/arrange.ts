@@ -118,6 +118,7 @@ interface PlacedChord {
   readonly durationTicks: Tick
   readonly bar: number
   readonly offsetInBar: Tick
+  readonly inPickup: boolean
 }
 
 interface Layout {
@@ -127,7 +128,7 @@ interface Layout {
   readonly ossia: readonly (WrittenHands | undefined)[]
   readonly systemEnds: ReadonlySet<number>
   readonly totalTicks: Tick
-  readonly pickup: Tick
+  readonly passes: readonly number[]
   readonly forced: readonly BarForce[]
 }
 
@@ -160,15 +161,18 @@ function chartInOrder(
   chart: Chart,
   unfold: boolean,
   again: boolean,
-): { written: number; bar: WrittenBar }[] {
+): { written: number; pass: number; bar: WrittenBar }[] {
   const all = writtenBars(chart)
   const marks = all.map(({ bar }) => bar)
   const order = unfold ? playOrder(marks, again) : all.map((_, i) => i)
   const closes = writtenOutCloses(marks, order)
+  const passes = new Map<number, number>()
   return order.flatMap((written, i) => {
     const place = all[written]
     if (!place) return []
-    if (!unfold) return [{ written, bar: place }]
+    if (!unfold) return [{ written, pass: 1, bar: place }]
+    const pass = (passes.get(written) ?? 0) + 1
+    passes.set(written, pass)
     const { barline } = place.bar
     const plain = withoutBarMarks(place.bar)
     const kept =
@@ -177,58 +181,58 @@ function chartInOrder(
         : barline === 'repeat' || barline === undefined
           ? plain
           : { ...plain, barline }
-    return [{ written, bar: { ...place, bar: kept } }]
+    return [{ written, pass, bar: { ...place, bar: kept } }]
   })
 }
 
 interface PlayedFrom {
-  readonly written: number
+  readonly pass: number
   readonly from: Tick
   readonly to: Tick
   readonly startTick: Tick
 }
 
-function unrolledFrom(chart: Chart, bars: readonly PerformanceBar[]): PlayedFrom[] {
+function unrolledFrom(chart: Chart, { bars, passes }: Layout): PlayedFrom[] {
   const starts: Tick[] = []
   let tick = 0
   for (const { bar } of writtenBars(chart)) {
     starts.push(tick)
     tick += beatsToTicks(bar.beats)
   }
-  return bars.flatMap(({ written, startTick }) =>
+  return bars.flatMap(({ written, startTick }, index) =>
     written === undefined
       ? []
-      : [{ written, from: starts[written] ?? 0, to: starts[written + 1] ?? Infinity, startTick }],
+      : [
+          {
+            pass: passes[index] ?? 1,
+            from: starts[written] ?? 0,
+            to: starts[written + 1] ?? Infinity,
+            startTick,
+          },
+        ],
   )
 }
 
 function unrolled<N extends { readonly startTick: Tick; readonly marks?: NoteMarks | undefined }>(
   notes: readonly N[],
   chart: Chart,
-  bars: readonly PerformanceBar[],
+  layout: Layout,
   endsABar: (n: N) => boolean = () => false,
 ): N[] {
-  const passes = new Map<number, number>()
-  return unrolledFrom(chart, bars).flatMap(({ written, from, to, startTick }) => {
-    const pass = (passes.get(written) ?? 0) + 1
-    passes.set(written, pass)
-    return notes
+  return unrolledFrom(chart, layout).flatMap(({ pass, from, to, startTick }) =>
+    notes
       .filter((n) =>
         endsABar(n)
           ? n.startTick > from && n.startTick <= to
           : n.startTick >= from && n.startTick < to,
       )
       .filter((n) => playsOnPass(n.marks, pass))
-      .map((n) => ({ ...n, startTick: n.startTick - from + startTick }))
-  })
+      .map((n) => ({ ...n, startTick: n.startTick - from + startTick })),
+  )
 }
 
-const unrolledSpans = (
-  spans: readonly PlacedSpan[],
-  chart: Chart,
-  bars: readonly PerformanceBar[],
-): PlacedSpan[] =>
-  unrolledFrom(chart, bars).flatMap(({ from, to, startTick }) =>
+const unrolledSpans = (spans: readonly PlacedSpan[], chart: Chart, layout: Layout): PlacedSpan[] =>
+  unrolledFrom(chart, layout).flatMap(({ from, to, startTick }) =>
     spans
       .filter((span) => span.from >= from && span.from < to)
       .map((span) => {
@@ -306,6 +310,7 @@ function layOut(chart: Chart, unfold = false, again = false): Layout {
   const hands: (WrittenHands | undefined)[] = []
   const ossia: (WrittenHands | undefined)[] = []
   const systemEnds = new Set<number>()
+  const passes: number[] = []
   const written = barsOfChart(chart)
   const forces = inForce(chart)
   const counted = written.map((bar, index) => ({ ...bar, meter: forces[index]?.meter }))
@@ -320,7 +325,9 @@ function layOut(chart: Chart, unfold = false, again = false): Layout {
     const { bar, section: sectionIndex, system: systemIndex, systemEnd: systemEnd } = played.bar
     const index = bars.length
     const barStart = tick
-    const gridStart = tick - (index === 0 ? pickup : 0)
+    const inPickup = played.written === 0 && pickup > 0
+    const gridStart = tick - (inPickup ? pickup : 0)
+    passes.push(played.pass)
     if (systemEnd) systemEnds.add(index)
     tick += beatsToTicks(bar.beatsBeforeChords ?? 0)
     const chordIndexes = bar.chords.map((chord) => {
@@ -331,6 +338,7 @@ function layOut(chart: Chart, unfold = false, again = false): Layout {
         durationTicks,
         bar: index,
         offsetInBar: tick - gridStart,
+        inPickup,
       })
       tick += durationTicks
       return chords.length - 1
@@ -360,7 +368,7 @@ function layOut(chart: Chart, unfold = false, again = false): Layout {
       ...(unfold ? { written: played.written } : {}),
     })
   }
-  return { chords, bars, hands, ossia, systemEnds, totalTicks: tick, pickup, forced }
+  return { chords, bars, hands, ossia, systemEnds, totalTicks: tick, passes, forced }
 }
 
 function sounding(starts: readonly Tick[], tick: Tick): number {
@@ -536,11 +544,14 @@ function harmonyUnder(tune: Midi, context: ChordContext): Midi[] {
     .map(midi)
 }
 
+type HeardMarks = (marks: NoteMarks | undefined) => boolean
+
 function playTune(
   figure: TuneFigure,
   tune: readonly StaffNote[],
   context: ChordContext,
   window: Window,
+  heard: HeardMarks,
 ): PerformanceNote[] {
   const end = window.at + window.to - window.from
   return tuneBetween(tune, window.at, end).flatMap((n) => {
@@ -549,12 +560,15 @@ function playTune(
       midi: n.midi,
       spelled: n.spelled,
       hand: 'rh',
+      ...(n.voice ? { voice: n.voice } : {}),
+      ...(heard(n.marks) ? {} : { silent: true }),
       velocity: VELOCITY.tune,
       ...at,
       ...(n.marks ? { marks: n.marks } : {}),
       ...(n.lyrics ? { lyrics: n.lyrics } : {}),
     }
-    if (figure.use !== 'harmony' || n.durationTicks < TICKS_PER_BEAT) return [played]
+    if (figure.use !== 'harmony' || n.durationTicks < TICKS_PER_BEAT || played.silent)
+      return [played]
     return [
       played,
       ...spellInChord(context, harmonyUnder(n.midi, context)).map(
@@ -577,6 +591,7 @@ function playWritten(
   chordOf: (tick: Tick) => number | undefined,
   from: SpelledNote,
   to: SpelledNote,
+  heard: HeardMarks,
 ): PerformanceNote[] {
   return transposeNotes(written, from, to).map((n): PerformanceNote => {
     const startTick = barStart + n.startTick
@@ -590,7 +605,7 @@ function playWritten(
     const chord = chordOf(startTick)
     return {
       ...(marks ? { marks } : {}),
-      ...(marks?.slash || marks?.mute ? { silent: true } : {}),
+      ...(marks?.slash || marks?.mute || !heard(marks) ? { silent: true } : {}),
       midi: onThePiano(n.midi),
       spelled: n.spelled,
       hand,
@@ -701,15 +716,15 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
   )
   const staves = (options.staves ?? []).map(({ notes }) => {
     const moved = transposeNotes(notes, chart.key.tonic, options.tonic)
-    return (
-      options.unfold
-        ? heldIntoEndings(unrolled(moved, chart, layout.bars))
-        : moved.filter((n) => playsOnPass(n.marks, 1))
-    ).sort((a, b) => a.startTick - b.startTick)
+    return (options.unfold ? heldIntoEndings(unrolled(moved, chart, layout)) : moved).sort(
+      (a, b) => a.startTick - b.startTick,
+    )
   })
   const tuneStaff = (options.staves ?? []).findIndex(({ extra }) => !extra)
   const melody = staves[tuneStaff]
-  const tune = melody?.length ? melody : null
+  const sung = melody?.filter(({ marks }) => !marks?.slash && !marks?.mute)
+  const tune = sung?.length ? sung : null
+  const heard: HeardMarks = (marks) => options.unfold === true || playsOnPass(marks, 1)
   const writtenSpans: PlacedSpan[] = [
     ...(chart.spans ?? []),
     ...(options.staves ?? []).flatMap(({ spans }, staff) =>
@@ -722,11 +737,11 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
       (rests ?? []).map((rest) => ({ ...rest, hand: 'staff' as const, staff })),
     ),
   ]
-  const spans = options.unfold ? unrolledSpans(writtenSpans, chart, layout.bars) : writtenSpans
+  const spans = options.unfold ? unrolledSpans(writtenSpans, chart, layout) : writtenSpans
   const ossiaSpans = options.unfold
-    ? unrolledSpans(chart.ossiaSpans ?? [], chart, layout.bars)
+    ? unrolledSpans(chart.ossiaSpans ?? [], chart, layout)
     : (chart.ossiaSpans ?? [])
-  const rests = options.unfold ? unrolled(writtenRests, chart, layout.bars) : writtenRests
+  const rests = options.unfold ? unrolled(writtenRests, chart, layout) : writtenRests
   const barMeters = layout.forced.map((force) => barMeterOf(force.meter))
   const chords: PerformedChord[] = []
   const notes: PerformanceNote[] = []
@@ -780,7 +795,7 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
     const barMeter = barMeters[placed.bar] ?? barMeterOf(chart.meter)
     const meterTicks = barMeter.beats * TICKS_PER_BEAT
     const end = placed.startTick + placed.durationTicks
-    const pickup = placed.bar === 0 && layout.pickup > 0
+    const pickup = placed.inPickup
     const picksUp = placed.chord.beats < 2 || pickup
     let at = placed.startTick
     while (at < end) {
@@ -796,7 +811,7 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
       const stretch = ahead === undefined ? context : { ...context, nextBass: ahead }
       if (!written?.rh) {
         if (rh.kind === 'events') notes.push(...playFigure(rh, stretch, 'rh', window, played))
-        else if (tune) notes.push(...playTune(rh, tune, stretch, window))
+        else if (tune) notes.push(...playTune(rh, tune, stretch, window, heard))
       }
       if (!written?.lh) {
         const left = playFigure(lh, stretch, 'lh', window, played)
@@ -810,23 +825,18 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
   const figured = notes.length
   const chordStarts = layout.chords.map((placed) => placed.startTick)
   const chordOf = (tick: Tick) => chordAt(layout.chords, chordStarts, tick)
-  layout.hands.forEach((written, bar) => {
-    const barStart = layout.bars[bar]?.startTick ?? 0
-    for (const hand of EACH_HAND) {
-      const played = written?.[hand]
-      if (played)
-        notes.push(...playWritten(played, hand, barStart, chordOf, chart.key.tonic, options.tonic))
-    }
-  })
-  const ossia: PerformanceNote[] = []
-  layout.ossia.forEach((written, bar) => {
-    const barStart = layout.bars[bar]?.startTick ?? 0
-    for (const hand of EACH_HAND) {
-      const played = written?.[hand]
-      if (played)
-        ossia.push(...playWritten(played, hand, barStart, chordOf, chart.key.tonic, options.tonic))
-    }
-  })
+  const handsPlayed = (bars: readonly (WrittenHands | undefined)[]): PerformanceNote[] =>
+    bars.flatMap((written, bar) => {
+      const barStart = layout.bars[bar]?.startTick ?? 0
+      const pass = layout.passes[bar] ?? 1
+      return EACH_HAND.flatMap((hand) => {
+        const own = written?.[hand] ?? []
+        const played = options.unfold ? own.filter((n) => playsOnPass(n.marks, pass)) : own
+        return playWritten(played, hand, barStart, chordOf, chart.key.tonic, options.tonic, heard)
+      })
+    })
+  notes.push(...handsPlayed(layout.hands))
+  const ossia = handsPlayed(layout.ossia)
   staves.forEach((written, staff) => {
     const extra = options.staves?.[staff]?.extra
     for (const n of written) {
@@ -834,6 +844,7 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
       const silent =
         n.marks?.slash !== undefined ||
         n.marks?.mute === true ||
+        !heard(n.marks) ||
         (staff === tuneStaff && (!options.hearTune || (chord !== undefined && playsTune[chord])))
       notes.push({
         midi: onThePiano(n.midi),
@@ -896,7 +907,7 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
   const written = (chart.pedal ?? []).map(({ tick, ...rest }) => ({ startTick: tick, ...rest }))
   const pedal = pedalLine(
     (options.unfold
-      ? unrolled(written, chart, layout.bars, (event) => event.kind === 'up' && event.startTick > 0)
+      ? unrolled(written, chart, layout, (event) => event.kind === 'up' && event.startTick > 0)
       : written
     ).map(({ startTick, ...rest }) => ({ tick: startTick, ...rest })),
   )

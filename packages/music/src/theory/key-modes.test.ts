@@ -71,6 +71,6 @@ it('finds a Mixolydian line in a song written in that mode, as in one written in
   for (const text of ['G mixolydian', 'G']) {
     const key = parseKey(text)
     if (!key) throw new Error(text)
-    expect(findNumerals(numeralReadings(chords, key), line)).toEqual([{ first: 0, last: 2 }])
+    expect(findNumerals(numeralReadings(chords, key), line, key)).toEqual([{ first: 0, last: 2 }])
   }
 })

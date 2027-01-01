@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { TICKS_PER_BEAT, type Meter } from '@piano/music'
+import { barTicks, TICKS_PER_BEAT, type Meter } from '@piano/music'
 import { writtenBar } from './beats'
 import { spellSpan, syncopatesBar, voiceGrid } from './rhythm'
 
@@ -75,3 +75,18 @@ describe('how a span of time is written as note values', () => {
     expect(pieces).toHaveLength(1)
   })
 })
+
+it.each([
+  ['6/8', BEAT / 6, BEAT, ['8.', '8']],
+  ['4/4', BEAT / 8, BEAT, ['16.', '8']],
+  ['6/8', BEAT / 4, BEAT, ['16.', '8.']],
+] as const)(
+  'in %s writes what is left of a beat after %i ticks plainly',
+  (meter, start, end, values) => {
+    const rest = { start, end }
+    const ticks = barTicks(meter)
+    const grid = voiceGrid([{ start: 0, end: start }, rest], meter, ticks)
+    const pieces = spellSpan(rest, { meter, bar: barOf(meter, ticks), grid })
+    expect(pieces.map(({ duration }) => duration.value + '.'.repeat(duration.dots))).toEqual(values)
+  },
+)

@@ -34,3 +34,12 @@ it('writes the capo chord of the key in force, and none for words it cannot read
   expect(written.map(({ capo }) => capo?.symbol)).toEqual(['E♭', undefined, 'Em'])
   expect(withCapo(chords, music, undefined)).toBe(chords)
 })
+
+it('goes back to the song’s own key when a bar names no other', () => {
+  const [C, D] = ['C', 'D'].map((key) => parseKey(key))
+  if (!C || !D) throw new Error('unreadable')
+  const music = { key: C, bars: [{ startTick: 0 }, { startTick: 10, key: D }, { startTick: 20 }] }
+  const chords = [0, 10, 20].map((startTick) => ({ startTick, symbol: 'G' }))
+  const written = withCapo(chords, music, { fret: 1, place: 'below' })
+  expect(written[2]?.capo?.symbol).toBe(written[0]?.capo?.symbol)
+})

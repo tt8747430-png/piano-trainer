@@ -294,6 +294,20 @@ function isLowered(degree: number, key: Key): boolean {
 const isRaised = (degree: number, quality: ChordKind, key: Key): boolean =>
   key.minor && isLowered(degree, key) && onRaisedDegree(degree, quality)
 
+const inOwnKey = <P extends Placement>(placement: P, quality: ChordKind, key: Key): P =>
+  placement.shift < 0 &&
+  isLowered(placement.degree, key) &&
+  !isRaised(placement.degree, quality, key)
+    ? { ...placement, shift: 0 }
+    : placement
+
+export function placedInKey(numeral: Numeral, key: Key): Numeral {
+  const { of } = numeral
+  return of
+    ? { ...numeral, of: inOwnKey(of, of.minor ? 'dim' : 'maj', key) }
+    : inOwnKey(numeral, numeral.quality, key)
+}
+
 export function numeralChord(
   numeral: Numeral,
   key: Key,

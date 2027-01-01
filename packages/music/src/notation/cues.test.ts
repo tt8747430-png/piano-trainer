@@ -68,3 +68,11 @@ it('keeps the part’s own bar rest under the cue, whose stems point up', () => 
   expect(voices?.map((voice) => voice.stem)).toEqual(['up', 'down'])
   expect(voices?.map((voice) => voice.cue)).toEqual([true, undefined])
 })
+
+it('ends a cue’s long note where the part plays again', () => {
+  const long = { ...sung(0, 1, 62), durationTicks: 2 * BAR }
+  const notes = [long, sung(1, 2, 48)]
+  const cue = { staff: 'staff1', from: 'staff0', first: 0, last: 1 } as const
+  const [, , small] = cuedMusic({ ...music, notes }, [cue]).notes
+  expect(small?.durationTicks).toBe(BAR)
+})

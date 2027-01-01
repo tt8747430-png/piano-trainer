@@ -13,7 +13,7 @@ import {
 } from '@piano/music'
 import { arrange } from './arrange'
 import { parseFigure } from './figure'
-import type { Chart, EventPattern } from './types'
+import type { Chart, EventPattern, TunePattern } from './types'
 
 const PLAIN: EventPattern = {
   id: 'plain',
@@ -200,4 +200,101 @@ it('holds every tie of a long song, and is quick about it', { timeout: 1000 }, (
   const { notes } = arrange(chart, { tonic: note('C'), pattern: PLAIN })
   const held = notes.filter((n) => n.heldUntil === n.startTick + 2 * eighth)
   expect(held).toHaveLength(bars * pairs.length * keys.length)
+})
+
+describe('what a repeat plays', () => {
+  const C = note('C')
+  const SILENT: EventPattern = {
+    id: 'silent',
+    rh: { kind: 'events', events: [] },
+    lh: { kind: 'events', events: [] },
+  }
+  const WALK: EventPattern = {
+    ...SILENT,
+    lh: { kind: 'events', events: parseFigure('0/4 1, 4/4 5, 8/4 8, 12/4 3') },
+  }
+  const melody = [72, 74, 76, 77].map((key, beat) => ({
+    midi: midi(key),
+    spelled: C,
+    startTick: beat * TICKS_PER_BEAT,
+    durationTicks: TICKS_PER_BEAT,
+    ...(beat === 3 ? { marks: { passes: [2] as const } } : {}),
+  }))
+  const chordFor = (beats: number) => ({ root: C, quality: 'maj', beats }) as const
+  const repeated = (hands?: { rh: typeof melody; lh: [] }): Chart => ({
+    key: keyNamed('C'),
+    meter: '4/4',
+    sections: [
+      {
+        systems: [
+          [
+            {
+              beats: 4,
+              chords: [chordFor(4)],
+              repeatStart: true,
+              barline: 'repeat',
+              ...(hands ? { hands } : {}),
+            },
+          ],
+        ],
+      },
+    ],
+  })
+  const onStaff = { staves: [{ clef: 'treble' as const, notes: melody }], hearTune: true }
+
+  it.each([
+    ['the piano', repeated({ rh: melody, lh: [] }), {}],
+    ['a staff', repeated(), onStaff],
+  ])('a note of %s kept for the second time is drawn, and heard only then', (_, chart, more) => {
+    const plays = { tonic: C, pattern: SILENT, ...more }
+    const written = arrange(chart, plays).notes.filter((n) => n.midi === 77)
+    expect(written.map((n) => n.silent)).toEqual([true])
+    const played = arrange(chart, { ...plays, unfold: true }).notes.filter((n) => n.midi === 77)
+    expect(played.map((n) => [n.startTick / TICKS_PER_BEAT, n.silent])).toEqual([[7, undefined]])
+  })
+
+  it('a pickup keeps its own beat of the accompaniment every time', () => {
+    const chart: Chart = {
+      key: keyNamed('C'),
+      meter: '4/4',
+      sections: [
+        {
+          systems: [
+            [
+              { beats: 1, chords: [chordFor(1)], repeatStart: true },
+              { beats: 4, chords: [chordFor(4)] },
+              { beats: 3, chords: [chordFor(3)], barline: 'repeat' },
+            ],
+          ],
+        },
+      ],
+    }
+    const { notes } = arrange(chart, { tonic: C, pattern: WALK, unfold: true })
+    const at = (beat: number) => notes.find((n) => n.startTick === beat * TICKS_PER_BEAT)?.midi
+    expect(at(8)).toBe(at(0))
+    expect(at(8)).not.toBe(at(9))
+  })
+
+  it('a hand that plays the tune leaves rhythm slashes and muted notes out', () => {
+    const TUNE: TunePattern = {
+      id: 'tune',
+      rh: { kind: 'tune', use: 'double', withoutTune: { kind: 'events', events: [] } },
+      lh: { kind: 'events', events: [] },
+      withoutTune: SILENT,
+    }
+    const notes = melody.map((n, at) => ({
+      ...n,
+      marks: at === 0 ? { slash: 'rhythm' as const } : at === 1 ? { mute: true as const } : {},
+      ...(at === 2 ? { voice: 2 as const } : {}),
+    }))
+    const played = arrange(repeated(), {
+      tonic: C,
+      pattern: TUNE,
+      staves: [{ clef: 'treble', notes }],
+    }).notes.filter((n) => n.hand === 'rh')
+    expect(played.map((n) => [n.midi, n.voice])).toEqual([
+      [76, 2],
+      [77, undefined],
+    ])
+  })
 })

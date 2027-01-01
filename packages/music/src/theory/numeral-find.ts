@@ -1,7 +1,7 @@
 import { qualityIntervals, type Chord, type ChordKind } from './chord'
 import { withoutMode, type Key } from './key'
 import { readInKey } from './key-of-chords'
-import { numeralOf, numeralText, type Numeral } from './numerals'
+import { numeralOf, numeralText, placedInKey, type Numeral } from './numerals'
 import { pitchClass } from './pitch'
 
 interface FoundSpan {
@@ -40,7 +40,7 @@ export function numeralReadings(chords: readonly Chord[], key: Key): Numeral[][]
   const plainKey = withoutMode(key)
   return readInKey(chords, plainKey).map(({ chord, numeral }) => {
     const plain = numeral?.of ? numeralOf(chord, plainKey) : null
-    return [numeral, plain].filter((each) => each !== null)
+    return [numeral, plain].flatMap((each) => (each ? [placedInKey(each, plainKey)] : []))
   })
 }
 
@@ -53,8 +53,10 @@ const heldOnce = (numerals: readonly Numeral[]): Numeral[] =>
 export function findNumerals(
   readings: readonly (readonly Numeral[])[],
   wanted: readonly Numeral[],
+  key: Key,
 ): FoundSpan[] {
-  const line = heldOnce(wanted)
+  const plainKey = withoutMode(key)
+  const line = heldOnce(wanted.map((numeral) => placedInKey(numeral, plainKey)))
   if (line.length < 2) return []
   const heardAs = (at: number, step: number): boolean => {
     const want = line[step]

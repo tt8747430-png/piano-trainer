@@ -1,4 +1,11 @@
-import { beatsPerBar, chordSymbol, keySymbol, parseKey, readChordSymbol } from '@piano/music'
+import {
+  beatsPerBar,
+  chordSymbol,
+  keySymbol,
+  parseKey,
+  readChordSymbol,
+  type Meter,
+} from '@piano/music'
 import {
   CHORD_BEATS,
   isSheetMeter,
@@ -16,8 +23,16 @@ import {
 } from './chord-sheet'
 import { DIRECTIVE, HEADER, keyOfChart, NO_CHORD, readPastedChart } from './pasted-chart'
 
+function barsText({ bars }: SheetSection, meter: Meter): string[] {
+  const whole = beatsPerBar(meter)
+  return bars.map((bar) =>
+    bar.chords
+      .map(({ chord, beats }) => chordSymbol(chord) + (beats === whole ? '' : `:${beats}`))
+      .join(' '),
+  )
+}
+
 export function sheetToText(sheet: ChordSheet): string {
-  const bar = beatsPerBar(sheet.meter)
   const sections = sheet.sections.map((section) => {
     const head = [
       section.kind,
@@ -25,11 +40,7 @@ export function sheetToText(sheet: ChordSheet): string {
       ...(section.variation === 1 ? [] : [`v${section.variation}`]),
       ...marksText(section.marks),
     ].join(' ')
-    const bars = section.bars.map((each) =>
-      each.chords
-        .map(({ chord, beats }) => chordSymbol(chord) + (beats === bar ? '' : `:${beats}`))
-        .join(' '),
-    )
+    const bars = barsText(section, sheet.meter)
     return `${head}: ${bars.join(' | ')}`.trimEnd()
   })
   return [`${keySymbol(sheet.key)} ${sheet.meter}`, ...sections].join('; ')
@@ -42,13 +53,8 @@ export function sheetChart(
   heading: { readonly title: string; readonly tempo: number },
   sectionName: (kind: SectionKind) => string,
 ): string {
-  const bar = beatsPerBar(sheet.meter)
   const sections = sheet.sections.map((section) => {
-    const bars = section.bars.map((each) =>
-      each.chords
-        .map(({ chord, beats }) => chordSymbol(chord) + (beats === bar ? '' : `:${beats}`))
-        .join(' '),
-    )
+    const bars = barsText(section, sheet.meter)
     const lines = Array.from(
       { length: Math.ceil(bars.length / CHART_BARS) },
       (_, line) => `| ${bars.slice(line * CHART_BARS, (line + 1) * CHART_BARS).join(' | ')} |`,

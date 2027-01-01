@@ -42,3 +42,9 @@ it.each(['C7alt', 'C13', 'C13/E', 'Cmaj13', 'G7b9#9', 'F#m13/B'])(
       if (tone.role === '3rd' || tone.role === '7th') expect(keys).toContain(tone.pitchClass)
   },
 )
+
+it('gives the right hand no sixth key when every tone is altered', () => {
+  const [chord] = chordsNamed('C7(b9,#9,#11,b13)')
+  if (!chord) throw new Error('unreadable')
+  expect(voiceProgression([chord])[0]?.rh).toHaveLength(5)
+})

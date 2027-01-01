@@ -359,7 +359,7 @@ export function timeSignature(
   if (isWhole(eighths)) return { count: Math.round(eighths), unit: 8 }
   if (isWhole(eighths * 2)) return { count: Math.round(eighths * 2), unit: 16 }
   if (isWhole(eighths * 4)) return { count: Math.round(eighths * 4), unit: 32 }
-  const thirtySeconds = Math.max(1, Math.round(beats * 8))
+  const thirtySeconds = Math.max(1, Math.round(eighths * 4))
   const unit = ROUNDED_UNITS.find((each) => isWhole((thirtySeconds * each) / 32)) ?? 32
   return { count: (thirtySeconds * unit) / 32, unit }
 }
