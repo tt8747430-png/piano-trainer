@@ -1,6 +1,6 @@
 import { movedByHand } from './svg-dynamics-line'
 import { numbers, staffSpace } from './svg-glyphs'
-import { SVG } from './svg-namespace'
+import { svgElement } from './svg-namespace'
 
 const LATER = '-later'
 const LETTER_EMS = 0.62
@@ -51,12 +51,14 @@ function joinSubstitution(from: FingerNumber, to: FingerNumber, y: number, space
   const left = from.x + from.half + gap
   const right = to.x - to.half - gap
   if (right <= left) return
-  const line = to.element.ownerDocument.createElementNS(SVG, 'path')
   const height = Math.round(y - to.middle)
-  line.setAttribute('d', `M${Math.round(left)} ${height} L${Math.round(right)} ${height}`)
-  line.setAttribute('stroke', 'currentColor')
-  line.setAttribute('stroke-width', String(Math.round(LINE_WIDTH_SPACES * space)))
-  to.element.append(line)
+  to.element.append(
+    svgElement(to.element.ownerDocument, 'path', {
+      d: `M${Math.round(left)} ${height} L${Math.round(right)} ${height}`,
+      stroke: 'currentColor',
+      'stroke-width': Math.round(LINE_WIDTH_SPACES * space),
+    }),
+  )
 }
 
 function levelSubstitutions(system: Element, space: number) {

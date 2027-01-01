@@ -1,4 +1,4 @@
-import { SVG } from './svg-namespace'
+import { svgElement } from './svg-namespace'
 import { isSmuflName, SMUFL } from '../../smufl'
 import { staffSpace } from './svg-glyphs'
 
@@ -15,10 +15,12 @@ export function drawSmuflDirs(svg: SVGSVGElement) {
     const x = Number(text.getAttribute('x'))
     const y = Number(text.getAttribute('y'))
     if (!Number.isFinite(x) || !Number.isFinite(y)) continue
-    const path = svg.ownerDocument.createElementNS(SVG, 'path')
-    path.setAttribute('d', SMUFL[name].d)
-    path.setAttribute('fill', 'currentColor')
-    path.setAttribute('transform', `translate(${x} ${y}) scale(${scale} ${-scale})`)
-    text.replaceWith(path)
+    text.replaceWith(
+      svgElement(svg.ownerDocument, 'path', {
+        d: SMUFL[name].d,
+        fill: 'currentColor',
+        transform: `translate(${x} ${y}) scale(${scale} ${-scale})`,
+      }),
+    )
   }
 }

@@ -133,6 +133,7 @@ import {
   markId,
   RESOLUTION,
   resolutionId,
+  staffClass,
   suspendedRow,
   noteId,
   pedalId,
@@ -144,11 +145,12 @@ import {
   type BarMarkKind,
 } from './ids'
 import {
+  type BarRange,
   looseEnds,
   planSpans,
   qualifierElement,
   spanElement,
-  stampIn,
+  startsBefore,
   type PlannedSpan,
   type SpanPlan,
 } from './span-plan'
@@ -164,6 +166,9 @@ const HEAD_ATTRIBUTE: Readonly<Record<Notehead, string>> = {
 }
 
 const STEM_LENGTH = 7
+
+const staffOpen = (n: number, staff: StaffId): string =>
+  `<staff n="${n}" type="${staffClass(staff)}">`
 
 function layerOpen(n: number, cue = false): string {
   const type = [n > 1 && `voice-${n}`, cue && 'cue'].filter(Boolean).join(' ')
@@ -203,7 +208,7 @@ interface MeiOptions {
   readonly next?: NextSystem | undefined
   readonly labels?: StaffLabels | undefined
   readonly systemStarts?: readonly number[] | undefined
-  readonly bars?: { readonly from: number; readonly to: number } | undefined
+  readonly bars?: BarRange | undefined
   readonly heads?: PageHeads | undefined
   readonly chordPrint?: ChordPrint | undefined
   readonly tempoLook?: TempoLook | undefined
@@ -244,7 +249,8 @@ const typed = (...kinds: readonly (string | false | undefined)[]): string => {
 export type NextSystem = Pick<
   Measure,
   'key' | 'time' | 'clefs' | 'meterChange' | 'timeAnnounced' | 'transpositions'
->
+> &
+  Partial<Pick<Measure, 'staves'>>
 
 function tupletLook(
   style: NotationStyle | undefined,
@@ -674,7 +680,7 @@ function courtesy(
   const unprinted = next.meterChange ? next.meterChange.hidden !== undefined : hidden
   const def = changedDef(attrs, unprinted ? '' : timeGroup(next), keys)
   const empty = staves
-    .map((_, index) => `<staff n="${index + 1}"><layer n="1"><mSpace/></layer></staff>`)
+    .map((staff, index) => `${staffOpen(index + 1, staff)}<layer n="1"><mSpace/></layer></staff>`)
     .join('')
   return `<pb/>${def}<measure xml:id="m-next" n="${score.measures.length + 1}">${empty}</measure>`
 }
@@ -745,6 +751,7 @@ interface Open {
     readonly vo?: number
     readonly ho?: number
     last: string
+    goesOn?: boolean
   }
   gliss?: Opened & {
     readonly measure: number
@@ -774,11 +781,11 @@ const BRACKET_FORMS: Readonly<Record<BracketLine, string>> = {
 const bracketLine = (
   staff: number,
   xmlId: string,
-  { id, line, last, vo, ho, words, wordsAt }: Omit<NonNullable<Open['bracket']>, 'measure'>,
+  { id, line, last, vo, ho, words, wordsAt, goesOn }: Omit<NonNullable<Open['bracket']>, 'measure'>,
 ) =>
   line === 'trill-line'
     ? `<trill xml:id="${xmlId}" staff="${staff}" startid="#${id}" endid="#${last}" extender="true"${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''}/>`
-    : `<bracketSpan xml:id="${xmlId}" staff="${staff}" startid="#${id}" endid="#${last}"${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''} func="analytical" lform="${BRACKET_FORMS[line]}"${BRACKET_FORMS[line] === 'solid' && line !== 'bracket' ? ` type="${line}"` : ''}${words ? ` label="${wordsAt ?? 'start'}:${escapeXml(words)}"` : ''}/>`
+    : `<bracketSpan xml:id="${xmlId}" staff="${staff}" startid="#${id}" endid="#${last}"${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''} func="analytical" lform="${BRACKET_FORMS[line]}"${typed(BRACKET_FORMS[line] === 'solid' && line !== 'bracket' && line, goesOn && 'goes-on')}${words ? ` label="${wordsAt ?? 'start'}:${escapeXml(words)}"` : ''}/>`
 
 const octaveLine = (
   staff: number,
@@ -973,8 +980,20 @@ class Writer {
       chords: paragraphLook('paragraph.chordsymbols', layers),
     }
     this.spanned = ossia
-      ? planSpans(score, score.ossiaSpans ?? [], staves, (measure, staff) => measure.ossia?.[staff])
-      : planSpans(score, score.spans ?? [], staves, (measure, staff) => measure.staves[staff])
+      ? planSpans(
+          score,
+          score.ossiaSpans ?? [],
+          staves,
+          (measure, staff) => measure.ossia?.[staff],
+          options.bars,
+        )
+      : planSpans(
+          score,
+          score.spans ?? [],
+          staves,
+          (measure, staff) => measure.staves[staff],
+          options.bars,
+        )
     this.sung = this.sungBars()
     this.lines = score.sungLines ?? sungLinesOf(score.measures, options.bars?.from ?? 0, staves)
   }
@@ -1070,7 +1089,7 @@ class Writer {
           sign.element && !measure.absent?.includes(staff)
             ? `<${sign.element} xml:id="${barMarkId(index, sign.kind)}-${n}"/>`
             : ''
-        return `<staff n="${n}"><layer n="1">${drawn}${this.keeper(measure, staff)}${clef}</layer></staff>`
+        return `${staffOpen(n, staff)}<layer n="1">${drawn}${this.keeper(measure, staff)}${clef}</layer></staff>`
       }
       const voices = measure.staves[staff] ?? []
       const verses = this.versesOf(voices, staff)
@@ -1083,13 +1102,14 @@ class Writer {
           : this.layer(voice.events, measure, layer, stem, controls)
         return `${layerOpen(layer.n, voice.cue)}${events}${v === 0 ? `${this.keeper(measure, staff)}${clef}` : ''}</layer>`
       })
-      const written = `<staff n="${n}">${layers.join('') || `<layer n="1">${clef}</layer>`}</staff>`
+      const written = `${staffOpen(n, staff)}${layers.join('') || `<layer n="1">${clef}</layer>`}</staff>`
       const over = ossia.get(staff)
       return over ? `<ossia>${over}${written}</ossia>` : written
     })
     if (!sign) controls.push(...this.resolutions(measure))
     this.carryTies()
-    if (index + Math.max(resting, 1) >= this.barsEnd) this.tiesToNextLine(measure, controls)
+    const ends = index + Math.max(resting, 1) >= this.barsEnd
+    if (ends) this.tiesToNextLine(measure, controls)
     const top = this.number(this.staves[0] ?? 'treble')
     const end = 1 + measure.ticks / unitTicks
     const over = this.options.roomOverChords
@@ -1192,8 +1212,9 @@ class Writer {
     if (last.toCoda) controls.push(ending('toCoda', 'To Coda 𝄌'))
     if (last.jump) controls.push(ending('jump', JUMP_TEXT[last.jump]))
     if (!sign) controls.push(...this.looseSpans(index))
-    if (index + Math.max(resting, 1) - 1 === this.score.measures.length - 1)
+    if (ends)
       for (const open of this.open.values()) {
+        if (open.bracket) open.bracket.goesOn = this.bracketAfter(open.layer) === open.bracket.line
         this.closeLines(open)
       }
     return () =>
@@ -1239,6 +1260,13 @@ class Writer {
       this.closeLine(layer, bracket, 'bracket', bracketLine)
       open.bracket = undefined
     }
+  }
+
+  private bracketAfter({ staff, n }: Layer): BracketLine | undefined {
+    const after = this.score.measures[this.barsEnd] ?? this.options.next
+    const voice = after?.staves?.[staff]?.find((each, v) => layerNumber(each, v) === n)
+    const [first] = voice?.events ?? []
+    return first?.kind === 'notes' ? first.marks?.bracket : undefined
   }
 
   private closeLine<Line extends Opened & { readonly measure: number }>(
@@ -1741,15 +1769,16 @@ class Writer {
   private looseSpans(index: number): string[] {
     return (this.spanned.loose.get(index) ?? []).flatMap((planned) => {
       const n = this.number(planned.span.staff)
-      const ends = looseEnds(this.score, planned)
-      const qualifier = planned.start
-        ? null
-        : qualifierElement(
-            planned,
-            n,
-            `tstamp="${stampIn(this.score, index, planned.span.from)}"`,
-            this.overWords(planned.span.staff, planned.first, planned.last),
-          )
+      const ends = looseEnds(planned)
+      const qualifier =
+        planned.start || startsBefore(planned)
+          ? null
+          : qualifierElement(
+              planned,
+              n,
+              `tstamp="${planned.stamps.from}"`,
+              this.overWords(planned.span.staff, planned.first, planned.last),
+            )
       return [
         spanElement(
           planned,

@@ -27,21 +27,21 @@
 [data-slot='score'] g.rest.hidden {
   visibility: hidden;
 }
-[data-slot='score'][data-muted='treble'] g.staff[data-staff='treble'],
-[data-slot='score'][data-muted='bass'] g.staff[data-staff='bass'] {
+[data-slot='score'][data-muted='treble'] g.staff.of-treble,
+[data-slot='score'][data-muted='bass'] g.staff.of-bass {
   color: var(--muted-foreground);
 }
-[data-slot='score'] g.staff[data-staff='treble'] .note-sounding {
+[data-slot='score'] g.staff.of-treble .note-sounding {
   color: var(--tint-orange-text);
 }
-[data-slot='score'] g.staff[data-staff='bass'] .note-sounding {
+[data-slot='score'] g.staff.of-bass .note-sounding {
   color: var(--tint-violet-text);
 }
-[data-slot='score'] g.staff:not([data-staff='treble'], [data-staff='bass']) .note-sounding {
+[data-slot='score'] g.staff:not(.of-treble, .of-bass) .note-sounding {
   color: var(--tint-sky-text);
 }
-[data-slot='score'][data-muted='treble'] g.staff[data-staff='treble'] .note-sounding,
-[data-slot='score'][data-muted='bass'] g.staff[data-staff='bass'] .note-sounding {
+[data-slot='score'][data-muted='treble'] g.staff.of-treble .note-sounding,
+[data-slot='score'][data-muted='bass'] g.staff.of-bass .note-sounding {
   color: inherit;
 }
 [data-slot='score'] .note-chosen,
@@ -156,7 +156,7 @@
 [data-slot='score'] g.note-chosen g.verse {
   color: var(--foreground);
 }
-[data-slot='score'][data-muted='treble'] g.staff[data-staff='treble'] g.note-chosen g.verse {
+[data-slot='score'][data-muted='treble'] g.staff.of-treble g.note-chosen g.verse {
   color: var(--muted-foreground);
 }
 [data-slot='score'] g.fing :is(text, tspan) {

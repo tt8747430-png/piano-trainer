@@ -77,7 +77,7 @@ describe('an extra piano staff', () => {
   it('on a whole page is hidden by the engraver, and a resting hand is not', () => {
     const score = notate(music([extra('lh', 'below', [{ first: 2, last: 2 }])], [note(0, 'rh')]))
     const kept = (mei: string) =>
-      [...mei.matchAll(/<staff n="(\d)">(.*?)<\/staff>/g)]
+      [...mei.matchAll(/<staff n="(\d)"[^>]*>(.*?)<\/staff>/g)]
         .slice(0, 9)
         .map(([, , inside]) => inside?.includes('<clef visible="false"'))
     const page = scoreToMei(score, { hides: 'absent' })

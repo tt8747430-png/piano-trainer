@@ -8,7 +8,7 @@ const WHITE = 'rgb(255, 255, 255)'
 
 const drawn = (
   <svg>
-    <g className="staff" data-staff="treble">
+    <g className="staff of-treble">
       <g className="layer">
         <path data-testid="note" d="M0 0h9v9z" />
       </g>

@@ -39,6 +39,7 @@ export interface PlannedSpan {
   readonly end?: string
   readonly first: number
   readonly last: number
+  readonly stamps: { readonly from: number; readonly to: number }
   readonly side?: CurveSide
 }
 
@@ -163,23 +164,51 @@ const gracedPhraseSide = (
     ? phraseSide(score, span, voicesOf)
     : undefined
 
+export const brokenSlursOneSided = (
+  score: Score,
+  written: readonly ScoreSpan[],
+  { from, to }: { readonly from: Tick; readonly to: Tick },
+  voicesOf: VoicesOf,
+): readonly ScoreSpan[] =>
+  written.map((span) =>
+    span.kind === 'slur' &&
+    span.side === undefined &&
+    endStaffOf(span) === undefined &&
+    span.from < to &&
+    span.to >= from &&
+    (span.from < from || span.to >= to)
+      ? { ...span, side: phraseSide(score, span, voicesOf) }
+      : span,
+  )
+
+export interface BarRange {
+  readonly from: number
+  readonly to: number
+}
+
 export function planSpans(
   score: Score,
   written: readonly ScoreSpan[],
   staves: readonly StaffId[],
   voicesOf: VoicesOf,
+  bars?: BarRange,
 ): SpanPlan {
-  const spans = written.filter(
+  const firstBar = bars?.from ?? 0
+  const run = { ...score, measures: score.measures.slice(firstBar, bars?.to) }
+  const opens = startOf(run)
+  const closing = endOf(run)
+  const sided = bars
+    ? brokenSlursOneSided(score, written, { from: opens, to: closing }, voicesOf)
+    : written
+  const spans = sided.filter(
     (span) =>
       staves.includes(span.staff) &&
-      span.from < endOf(score) &&
-      (span.kind === 'hairpin' && span.from < startOf(score)
-        ? span.to > startOf(score)
-        : span.to >= startOf(score)),
+      span.from < closing &&
+      (span.kind === 'hairpin' && span.from < opens ? span.to > opens : span.to >= opens),
   )
   const starts = new Map<ScoreSpan, SpanStart>()
   const ends = new Map<ScoreSpan, { readonly id: string; readonly event: string }>()
-  score.measures.forEach((measure, index) => {
+  run.measures.forEach((measure, at) => {
     for (const staff of staves) {
       const own = spans.filter((span) => span.staff === staff || endStaff(span) === staff)
       if (own.length === 0) continue
@@ -195,7 +224,7 @@ export function planSpans(
                 id: startId(staff, event, layer, span),
                 event: eventId(staff, event, layer),
                 layer,
-                measure: index,
+                measure: firstBar + at,
               })
           for (const span of ended)
             if (!ends.has(span) && closes(event, span))
@@ -216,13 +245,19 @@ export function planSpans(
     if (start && start.id === end?.id) continue
     if (span.kind === 'noteLine' && !start && !end) continue
     const side = gracedPhraseSide(score, span, voicesOf)
+    const first = start?.measure ?? firstBar + measureAt(run.measures, span.from)
+    const last = firstBar + measureAt(run.measures, span.to)
     const planned: PlannedSpan = {
       span,
       ...(side ? { side } : {}),
       ...(start ? { start } : {}),
       ...(end ? { end: end.id } : {}),
-      first: start?.measure ?? measureAt(score.measures, span.from),
-      last: measureAt(score.measures, span.to),
+      first,
+      last,
+      stamps: {
+        from: span.from < opens ? 0 : stampIn(score, first, span.from),
+        to: stampIn(score, last, Math.min(span.to, closing)),
+      },
     }
     if (start) add(byStart, start.event, planned)
     if (start && end) add(byEnd, end.event, planned)
@@ -231,7 +266,7 @@ export function planSpans(
   return { byEnd, byStart, loose }
 }
 
-export function stampIn(score: Score, index: number, tick: Tick): number {
+function stampIn(score: Score, index: number, tick: Tick): number {
   const measure = score.measures[index]
   if (!measure) return 1
   const unit = ticksOf({ value: measure.time.unit, dots: 0 }, score.meter)
@@ -307,11 +342,10 @@ export function qualifierElement(
   return `<dir xml:id="${spanXmlId(planned, 'hairpinQualifier')}"${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''} staff="${staff}" ${ref} place="${above ? 'above' : 'below'}"><rend fontstyle="italic">${hairpinQualifier(span)}</rend></dir>`
 }
 
-export function looseEnds(score: Score, planned: PlannedSpan): string {
-  const { span, start, end, first, last } = planned
-  const opened = span.from < startOf(score) ? 0 : stampIn(score, first, span.from)
-  const from = start ? `startid="#${start.id}"` : `tstamp="${opened}"`
-  const until = Math.min(span.to, endOf(score))
-  const to = end ? `endid="#${end}"` : `tstamp2="${last - first}m+${stampIn(score, last, until)}"`
+export const startsBefore = ({ stamps }: PlannedSpan): boolean => stamps.from === 0
+
+export function looseEnds({ start, end, first, last, stamps }: PlannedSpan): string {
+  const from = start ? `startid="#${start.id}"` : `tstamp="${stamps.from}"`
+  const to = end ? `endid="#${end}"` : `tstamp2="${last - first}m+${stamps.to}"`
   return `${from} ${to}`
 }

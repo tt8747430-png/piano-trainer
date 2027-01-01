@@ -84,6 +84,7 @@ export {
   pedalOfId,
   pedalMarkOf,
   sideOfMark,
+  staffOfClass,
   isPedalMark,
   type PedalMark,
   verseId,

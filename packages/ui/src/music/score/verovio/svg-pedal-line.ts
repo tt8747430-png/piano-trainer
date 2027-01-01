@@ -1,7 +1,8 @@
 import { SIDE_PEDALS } from '@piano/music'
 import type { PedalLook } from '@piano/music/notation'
 import { numbers, staffSpace } from './svg-glyphs'
-import { SVG } from './svg-namespace'
+import { svgElement } from './svg-namespace'
+import { linesOf, stavesIn } from './svg-staves'
 import { movedByHand } from './svg-dynamics-line'
 
 const PRESSED_WIDTHS: Readonly<Record<string, number>> = { E650: 4.1, E659: 5.4 }
@@ -69,18 +70,13 @@ function place({ signs }: PedalMark, right: number, y: number) {
   }
 }
 
-const staffBottom = (system: Element): number =>
-  Math.max(
-    ...[...system.querySelectorAll('g.staff > path')].flatMap((line) =>
-      numbers(line.getAttribute('d')).filter((_, at) => at % 2 === 1),
-    ),
-  )
-
 function alignPedalMarks(svg: SVGSVGElement) {
   const space = staffSpace(svg)
   if (space <= 0) return
   for (const system of svg.querySelectorAll('g.system')) {
-    let row = staffBottom(system) + (UNDER_STAFF_SPACES - ROW_SPACES) * space
+    const lines = linesOf(...stavesIn(system))
+    if (!lines) continue
+    let row = lines.bottom + (UNDER_STAFF_SPACES - ROW_SPACES) * space
     for (const pedal of PEDALS) row = alignRow(system, pedal, row + ROW_SPACES * space, space)
   }
 }
@@ -116,12 +112,10 @@ function wordSoftPedal(svg: SVGSVGElement) {
     const act = actOf(element)
     element.setAttribute('data-act', act)
     const [x = 0, y = 0] = numbers(first.getAttribute('transform'))
-    const text = svg.ownerDocument.createElementNS(SVG, 'text')
-    text.setAttribute('x', String(x))
-    text.setAttribute('y', String(y))
-    text.setAttribute('font-style', 'italic')
-    const word = svg.ownerDocument.createElementNS(SVG, 'tspan')
-    word.setAttribute('font-size', `${WORD_SPACES * space}px`)
+    const text = svgElement(svg.ownerDocument, 'text', { x, y, 'font-style': 'italic' })
+    const word = svgElement(svg.ownerDocument, 'tspan', {
+      'font-size': `${WORD_SPACES * space}px`,
+    })
     word.textContent = SOFT_WORDS[act]
     text.append(word)
     first.replaceWith(text)
@@ -166,20 +160,14 @@ function pedalStep(element: Element, space: number): PedalStep | null {
   }
 }
 
-function staffEnds(system: Element): readonly [number, number] | null {
-  const xs = [...system.querySelectorAll('g.staff > path')].flatMap((line) =>
-    numbers(line.getAttribute('d')).filter((_, at) => at % 2 === 0),
-  )
-  return xs.length > 0 ? [Math.min(...xs), Math.max(...xs)] : null
-}
-
 function stroke(element: Element, points: readonly (readonly [number, number])[], space: number) {
-  const path = element.ownerDocument.createElementNS(SVG, 'path')
-  path.setAttribute('d', points.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' '))
-  path.setAttribute('fill', 'none')
-  path.setAttribute('stroke', 'currentColor')
-  path.setAttribute('stroke-width', String(Math.round(LINE_SPACES * space)))
-  path.setAttribute('stroke-linejoin', 'miter')
+  const path = svgElement(element.ownerDocument, 'path', {
+    d: points.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' '),
+    fill: 'none',
+    stroke: 'currentColor',
+    'stroke-width': Math.round(LINE_SPACES * space),
+    'stroke-linejoin': 'miter',
+  })
   element.append(path)
   return path
 }
@@ -205,7 +193,7 @@ function drawPedalLine(
   look: 'line' | 'dashed',
   space: number,
 ) {
-  const staff = staffEnds(system)
+  const staff = linesOf(...stavesIn(system))
   const steps = [...system.querySelectorAll(`g.pedal.${pedal}`)]
     .flatMap((element) => pedalStep(element, space) ?? [])
     .toSorted((a, b) => a.at - b.at)
@@ -221,7 +209,7 @@ function drawPedalLine(
     if (look === 'dashed') path.setAttribute('stroke-dasharray', String(DASH_SPACES * space))
   }
   if (first.act !== 'down') {
-    const from = Math.max(staff[0], first.at - LEAD_IN_SPACES * space)
+    const from = Math.max(staff.left, first.at - LEAD_IN_SPACES * space)
     const to = first.act === 'change' && look === 'line' ? first.at - notch : first.left
     draw(first.element, [
       [from, first.y],
@@ -264,7 +252,7 @@ function drawPedalLine(
         ? step.at + notch
         : (step.held ? inParentheses(step, space) : step.right) + clear
     const ends = !next
-      ? staff[1]
+      ? staff.right
       : look === 'line'
         ? next.act === 'change'
           ? next.at - notch

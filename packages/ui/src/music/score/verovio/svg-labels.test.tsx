@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { nameSystemsByInstrument } from './svg-labels'
 
 const staff = (top: number) =>
-  `<g class="staff">${[0, 1, 2, 3, 4]
+  `<g class="staff of-treble">${[0, 1, 2, 3, 4]
     .map((line) => `<path d="M0 ${top + line * 180} L4000 ${top + line * 180}"/>`)
     .join('')}</g>`
 
@@ -16,7 +16,6 @@ describe('nameSystemsByInstrument', () => {
     const svg = holder.querySelector('svg')
     if (!svg) throw new Error('no svg')
     nameSystemsByInstrument(svg, {
-      staves: ['treble'],
       measures: [0, 1, 2, 3, 4].map((bar) => ({
         startTick: bar * 1920,
         ...(bar === 2

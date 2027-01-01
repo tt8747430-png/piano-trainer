@@ -5,7 +5,8 @@ import {
   type StaffId,
 } from '@piano/music/notation'
 import type { Extent, ScoreLayout, StaffLabel } from '../layout'
-import { numbers, textBox } from './svg-glyphs'
+import { textBox } from './svg-glyphs'
+import { linesOf, staffOf, stavesIn } from './svg-staves'
 
 function middleOf(boxes: readonly ({ top: number; bottom: number } | undefined)[]): number | null {
   const drawn = boxes.filter((box) => box !== undefined)
@@ -44,19 +45,9 @@ export function labelsOf(
   })
 }
 
-const staffMiddle = (staff: Element): number => {
-  const ys = [...staff.children]
-    .filter((child) => child.tagName === 'path')
-    .flatMap((line) => numbers(line.getAttribute('d')).filter((_, at) => at % 2 === 1))
-  return ys.length === 0 ? NaN : (Math.min(...ys) + Math.max(...ys)) / 2
-}
-
 export function nameSystemsByInstrument(
   svg: SVGSVGElement,
-  score: {
-    readonly measures: readonly Pick<Measure, 'startTick' | 'labels'>[]
-    readonly staves: readonly StaffId[]
-  },
+  score: { readonly measures: readonly Pick<Measure, 'startTick' | 'labels'>[] },
 ) {
   if (!score.measures.some((measure) => measure.labels?.some((each) => each.kind === 'instrument')))
     return
@@ -66,16 +57,14 @@ export function nameSystemsByInstrument(
     if (!measure || !Number.isInteger(at)) continue
     const named = instrumentsInForce(score.measures, at)
     if (named.size === 0) continue
-    const middles = [...measure.querySelectorAll(':scope > g.staff')].map(staffMiddle)
+    const staves = stavesIn(measure).flatMap((group) => {
+      const lines = linesOf(group)
+      return lines ? [{ staff: staffOf(group), middle: (lines.top + lines.bottom) / 2 }] : []
+    })
     for (const text of system.querySelectorAll('g.label text, g.labelAbbr text')) {
       const y = Number(text.getAttribute('y'))
-      const nearest = middles.reduce(
-        (best, middle, index) =>
-          Math.abs(middle - y) < Math.abs((middles[best] ?? Infinity) - y) ? index : best,
-        0,
-      )
-      const staff = score.staves[nearest]
-      const name = staff === undefined ? undefined : named.get(staff)
+      const [nearest] = staves.toSorted((a, b) => Math.abs(a.middle - y) - Math.abs(b.middle - y))
+      const name = nearest?.staff ? named.get(nearest.staff) : undefined
       const shown = text.querySelector('tspan.text > tspan') ?? text.querySelector('tspan')
       if (name && shown) shown.textContent = name
     }

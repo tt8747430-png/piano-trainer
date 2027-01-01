@@ -39,7 +39,7 @@ const FOUR = music([
 
 const layers = (mei: string) =>
   [
-    ...(/<staff n="1">(.*?)<\/staff>/.exec(mei)?.[1] ?? '').matchAll(
+    ...(/<staff n="1"[^>]*>(.*?)<\/staff>/.exec(mei)?.[1] ?? '').matchAll(
       /<layer n="(\d)"[^>]*>(.*?)<\/layer>/g,
     ),
   ].map(([, n, body]) => ({

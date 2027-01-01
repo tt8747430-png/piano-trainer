@@ -1,4 +1,4 @@
-import { SVG } from './svg-namespace'
+import { svgElement } from './svg-namespace'
 import { offsetOfPart, UPRIGHT_LOOKS, type Offset, type UprightLine } from '@piano/music'
 import {
   bracePath,
@@ -123,17 +123,16 @@ export function drawUprightLines(svg: SVGSVGElement, score: Score) {
       const inward = side === 'left' ? 1 : -1
       const near = side === 'left' ? each.left - CLEAR * space : each.right + CLEAR * space
       const [top, bottom] = [each.top - OVER * space, each.bottom + OVER * space]
-      const group = svg.ownerDocument.createElementNS(SVG, 'g')
-      group.id = each.id
-      group.setAttribute('class', 'upright')
-      group.setAttribute(
-        'transform',
-        `translate(${(each.offset.x * space) / 2}, ${(-each.offset.y * space) / 2})`,
-      )
+      const group = svgElement(svg.ownerDocument, 'g', {
+        id: each.id,
+        class: 'upright',
+        transform: `translate(${(each.offset.x * space) / 2}, ${(-each.offset.y * space) / 2})`,
+      })
       const draw = (d: string, filled: boolean) => {
-        const path = svg.ownerDocument.createElementNS(SVG, 'path')
-        path.setAttribute('d', d)
-        path.setAttribute('fill', filled ? 'currentColor' : 'none')
+        const path = svgElement(svg.ownerDocument, 'path', {
+          d,
+          fill: filled ? 'currentColor' : 'none',
+        })
         if (!filled) {
           path.setAttribute('stroke', 'currentColor')
           path.setAttribute('stroke-width', String(STROKE * space))

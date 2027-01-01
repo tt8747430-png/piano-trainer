@@ -1,4 +1,4 @@
-import { SVG } from './svg-namespace'
+import { svgElement } from './svg-namespace'
 import { JAZZ_LOOKS, JAZZ_MARKS, offsetOfPart, type JazzLook } from '@piano/music'
 import { layerNumber, markId, noteId, type Score } from '@piano/music/notation'
 import { numbers, staffSpace } from './svg-glyphs'
@@ -55,12 +55,7 @@ const headsRightOf = (head: Element, x: number): number => {
 
 export function drawJazzMarks(svg: SVGSVGElement, score: Score) {
   const space = staffSpace(svg)
-  const made = (tag: string, attributes: Record<string, string | number>) => {
-    const element = svg.ownerDocument.createElementNS(SVG, tag)
-    for (const [name, value] of Object.entries(attributes))
-      element.setAttribute(name, String(value))
-    return element
-  }
+  const { ownerDocument } = svg
   for (const measure of score.measures)
     for (const staff of score.staves)
       for (const [v, voice] of (measure.staves[staff] ?? []).entries())
@@ -79,7 +74,7 @@ export function drawJazzMarks(svg: SVGSVGElement, score: Score) {
             const first = heads[0]?.head.closest('g.note')
             if (!first) continue
             const { x: along, y: up } = offsetOfPart(event.marks.offset, mark)
-            const group = made('g', {
+            const group = svgElement(ownerDocument, 'g', {
               id: markId(staff, event.tick, layer, mark),
               class: 'jazz',
               transform: `translate(${(along * space) / 2}, ${(-up * space) / 2})`,
@@ -87,7 +82,7 @@ export function drawJazzMarks(svg: SVGSVGElement, score: Score) {
             const next = headsRightOf(first, Math.max(...heads.map(({ x }) => x + HEAD * space)))
             for (const { x, y } of heads)
               group.append(
-                made('path', {
+                svgElement(ownerDocument, 'path', {
                   d: jazzLine(JAZZ_LOOKS[mark], { x, y, next }, space),
                   fill: 'none',
                   stroke: 'currentColor',

@@ -1,5 +1,6 @@
 import { glyphBox, numbers, staffSpace } from './svg-glyphs'
-import { SVG } from './svg-namespace'
+import { lineIdOf } from './svg-line-pieces'
+import { svgElement } from './svg-namespace'
 
 const LINE = 0.13
 const STROKE = 1
@@ -16,13 +17,13 @@ const between = (a: Point, b: Point): Point => ({ x: (a.x + b.x) / 2, y: (a.y + 
 const distance = (a: Point, b: Point): number => Math.hypot(b.x - a.x, b.y - a.y)
 
 function line(svg: SVGSVGElement, name: string, d: string, space: number): SVGPathElement {
-  const path = svg.ownerDocument.createElementNS(SVG, 'path')
-  path.setAttribute('class', name)
-  path.setAttribute('d', d)
-  path.setAttribute('fill', 'none')
-  path.setAttribute('stroke', 'currentColor')
-  path.setAttribute('stroke-width', String(LINE * space))
-  return path
+  return svgElement(svg.ownerDocument, 'path', {
+    class: name,
+    d,
+    fill: 'none',
+    stroke: 'currentColor',
+    'stroke-width': LINE * space,
+  })
 }
 
 function centreLine(slur: Element): readonly Point[] {
@@ -67,9 +68,6 @@ function middleOf(points: readonly Point[]) {
   return null
 }
 
-const slurId = (slur: Element): string =>
-  slur.id || ([...slur.classList].find((name) => name.startsWith('id-'))?.slice(3) ?? '')
-
 interface SlurPart {
   readonly svg: SVGSVGElement
   readonly slur: Element
@@ -83,7 +81,7 @@ export function strokeSlurs(svgs: readonly SVGSVGElement[]) {
     for (const slur of svg.querySelectorAll('g.slur.editorial')) {
       const points = centreLine(slur)
       const part = { svg, slur, points, length: lengthOf(points) }
-      const id = slurId(slur)
+      const id = lineIdOf(slur)
       if (part.length > (longest.get(id)?.length ?? 0)) longest.set(id, part)
     }
   for (const { svg, slur, points } of longest.values()) {

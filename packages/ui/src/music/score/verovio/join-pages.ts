@@ -1,5 +1,5 @@
-import { SVG } from './svg-namespace'
-import { lowestStaffLine } from './balance'
+import { svgElement } from './svg-namespace'
+import { lowestStaffLine, MOVED_BY } from './balance'
 
 const parsed = (svg: string): Document => new DOMParser().parseFromString(svg, 'image/svg+xml')
 
@@ -26,11 +26,14 @@ export function joinPages(above: string, below: string, offset: number): string 
   const known = new Set([...page.querySelectorAll('[id]')].map((each) => each.id))
   for (const symbol of joined.querySelectorAll('defs > *'))
     if (defs && !known.has(symbol.id)) defs.append(page.importNode(symbol, true))
-  const moved = page.createElementNS(SVG, 'g')
-  moved.setAttribute('class', 'joined')
-  moved.setAttribute('transform', `translate(0, ${offset})`)
+  const moved = svgElement(page, 'g', {
+    class: 'joined',
+    transform: `translate(0, ${offset})`,
+  })
   for (const child of marginOf(joined).children)
     if (!child.classList.contains('pgFoot')) moved.append(page.importNode(child, true))
+  for (const system of moved.querySelectorAll('g.system'))
+    system.setAttribute(MOVED_BY, String(Number(system.getAttribute(MOVED_BY)) + offset))
   for (const number of moved.querySelectorAll('tspan.num')) number.remove()
   marginOf(page).append(moved)
   return new XMLSerializer().serializeToString(page)

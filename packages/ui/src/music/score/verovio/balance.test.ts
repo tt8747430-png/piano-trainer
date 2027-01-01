@@ -3,7 +3,7 @@ import { firstBarOver, lowestStaffLine } from './balance'
 
 const line = (y: number) => `<path d="M0 ${y} L900 ${y}"/>`
 const system = (bar: number, y: number, attributes = '') =>
-  `<g id="s${bar}" class="system"${attributes}><g id="m-${bar}" class="measure">${line(y)}<g class="barLine"><path d="M900 0"/></g></g></g>`
+  `<g id="s${bar}" class="system"${attributes}><g id="m-${bar}" class="measure"><g class="staff">${line(y)}</g></g></g>`
 const page = [system(0, 1000), system(1, 2000), system(2, 3000)].join('')
 const bars = (systemRoom: number) => [{}, { systemRoom }, {}]
 

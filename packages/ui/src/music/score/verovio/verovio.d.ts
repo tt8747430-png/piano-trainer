@@ -7,6 +7,7 @@ declare module 'verovio/esm' {
   export class VerovioToolkit {
     static readonly instances: readonly VerovioToolkit[]
     constructor(module: unknown)
+    resetOptions(): void
     setOptions(options: Record<string, unknown>): void
     loadData(data: string): boolean
     getPageCount(): number

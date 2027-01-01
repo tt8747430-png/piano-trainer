@@ -1,5 +1,6 @@
 import { glyphBox, numbers, staffSpace } from './svg-glyphs'
-import { SVG } from './svg-namespace'
+import { lineIdOf } from './svg-line-pieces'
+import { svgElement } from './svg-namespace'
 
 interface Edge {
   readonly x: number
@@ -53,9 +54,8 @@ export function drawStemlets(svg: SVGSVGElement) {
       const from = down ? Math.max(...edges) : Math.min(...edges)
       const reach = down ? box.top - space / 2 : box.bottom + space / 2
       const to = down ? Math.max(reach, from + space / 2) : Math.min(reach, from - space / 2)
-      const group = svg.ownerDocument.createElementNS(SVG, 'g')
-      group.setAttribute('class', 'stem stemlet')
-      const path = svg.ownerDocument.createElementNS(SVG, 'path')
+      const group = svgElement(svg.ownerDocument, 'g', { class: 'stem stemlet' })
+      const path = svgElement(svg.ownerDocument, 'path')
       for (const { name, value } of stem.attributes) path.setAttribute(name, value)
       path.setAttribute('d', `M${x} ${from} L${x} ${to}`)
       group.append(path)
@@ -101,8 +101,7 @@ export function liftBeams(svg: SVGSVGElement) {
     const tail = Number(lift[2])
     const shift = (x: number) => -(head + ((tail - head) * (x - left)) / width) * half
     for (const path of beam.querySelectorAll('g.stem path')) {
-      const [x = 0, from = 0, , to = 0] =
-        (path.getAttribute('d') ?? '').match(/-?\d+(\.\d+)?/g)?.map(Number) ?? []
+      const [x = 0, from = 0, , to = 0] = numbers(path.getAttribute('d'))
       const beamY = along(a, b, x)
       const moved = Math.abs(from - beamY) < Math.abs(to - beamY)
       path.setAttribute(
@@ -130,7 +129,10 @@ const CROSSES_STAVES = /\bfrom-(\S+) to-(\S+)/
 export function liftTies(svg: SVGSVGElement) {
   const half = staffSpace(svg) / 2
   if (!(half > 0)) return
-  for (const tie of svg.querySelectorAll('g.tie[class*="lift-"], g.tie[class*="from-"]')) {
+  const ties = [...svg.querySelectorAll('g.tie[class*="lift-"], g.tie[class*="from-"]')]
+  for (const tie of ties) {
+    const halves = ties.filter((each) => lineIdOf(each) === lineIdOf(tie))
+    const broken = halves.length > 1
     const classes = tie.getAttribute('class') ?? ''
     const lift = TIE_LIFT.exec(classes)
     const [, from, to] = CROSSES_STAVES.exec(classes) ?? []
@@ -139,8 +141,11 @@ export function liftTies(svg: SVGSVGElement) {
     const curve = numbers(path?.getAttribute('d') ?? null)
     if ((!lift && !to) || !path || curve.length < 14) continue
     const [left = 0, , , , , , right = 0] = curve
-    const head = Number(lift?.[1] ?? 0)
-    const tail = lift ? Number(lift[2]) : fall / half
+    const start = Number(lift?.[1] ?? 0)
+    const end = lift ? Number(lift[2]) : broken ? 0 : fall / half
+    const middle = (start + end) / 2
+    const head = broken && tie !== halves[0] ? middle : start
+    const tail = broken && tie === halves[0] ? middle : end
     const shift = (x: number) => -(head + ((tail - head) * (x - left)) / (right - left || 1)) * half
     const points: number[] = []
     for (let at = 0; at + 1 < curve.length; at += 2) {

@@ -1,6 +1,8 @@
-import { SVG } from './svg-namespace'
+import { svgElement } from './svg-namespace'
 import { glyphBox, numbers, staffSpace } from './svg-glyphs'
 import { namedFamily } from './svg-letters'
+import { lineIdOf } from './svg-line-pieces'
+import { linesOf, stavesIn } from './svg-staves'
 
 const MOVED_ALONG = ['hairpin', 'octave', 'bracketSpan', 'lv', 'gliss']
   .map((line) => `g.${line}[data-ho]`)
@@ -21,11 +23,7 @@ const WEDGES = ['line-widening', 'line-narrowing'] as const
 const THICK = 5
 
 const turnsRight = (hook: Element) => {
-  const [first, , , , last] =
-    hook
-      .getAttribute('points')
-      ?.match(/-?\d+(?:\.\d+)?/g)
-      ?.map(Number) ?? []
+  const [first, , , , last] = numbers(hook.getAttribute('points'))
   return first !== undefined && last !== undefined && last > first
 }
 
@@ -65,9 +63,6 @@ const STUB_SPACES = 1
 const LEAST_LINE_SPACES = 1
 const HALF_X_HEIGHT = 0.22
 
-const lineIdOf = (group: Element) =>
-  group.id || [...group.classList].find((each) => each.startsWith('id-'))?.slice(3)
-
 interface LinePiece {
   readonly group: Element
   readonly path: Element
@@ -102,10 +97,8 @@ function drawWords(
 ) {
   const document = group.ownerDocument
   const size = WORDS_SPACES * space
-  const text = document.createElementNS(SVG, 'text')
-  text.setAttribute('font-style', 'italic')
-  const word = document.createElementNS(SVG, 'tspan')
-  word.setAttribute('font-size', `${size}px`)
+  const text = svgElement(document, 'text', { 'font-style': 'italic' })
+  const word = svgElement(document, 'tspan', { 'font-size': `${size}px` })
   word.textContent = words
   text.append(word)
   group.append(text)
@@ -146,7 +139,7 @@ function wordLines(svg: SVGSVGElement) {
 }
 
 const endsOf = (d: string | null) => {
-  const [x1, y, x2] = (d ?? '').match(/-?\d+(?:\.\d+)?/g)?.map(Number) ?? []
+  const [x1, y, x2] = numbers(d)
   return x1 === undefined || y === undefined || x2 === undefined ? null : { x1, y, x2 }
 }
 
@@ -169,10 +162,7 @@ export function wave({ from: [x1, y1], to: [x2, y2] }: Stroke, size: number): st
 }
 
 function arrowHead(svg: SVGSVGElement, points: string): Element {
-  const arrow = svg.ownerDocument.createElementNS(SVG, 'polygon')
-  arrow.setAttribute('points', points)
-  arrow.setAttribute('fill', 'currentColor')
-  return arrow
+  return svgElement(svg.ownerDocument, 'polygon', { points, fill: 'currentColor' })
 }
 
 const GLISSANDO_WAVE = 14
@@ -206,19 +196,18 @@ function openNoteLines(svg: SVGSVGElement) {
       NOTE_LINE.lean *
       space *
       (group.classList.contains('rising') ? -1 : group.classList.contains('falling') ? 1 : 0)
-    const staves = (group.closest('g.system') ?? svg).querySelectorAll('g.staff > path')
-    const right = Math.max(...[...staves].map((line) => numbers(line.getAttribute('d'))[2] ?? 0))
+    const right = linesOf(...stavesIn(group.closest('g.system') ?? svg))?.right ?? 0
     const from = head.right + NOTE_LINE.gap * space
     const to = head.left - NOTE_LINE.gap * space
-    const path = svg.ownerDocument.createElementNS(SVG, 'path')
-    path.setAttribute(
-      'd',
-      end === 'from'
-        ? `M${from} ${y} L${right} ${y + lean}`
-        : `M${to - NOTE_LINE.before * space} ${y - lean} L${to} ${y}`,
+    group.append(
+      svgElement(svg.ownerDocument, 'path', {
+        d:
+          end === 'from'
+            ? `M${from} ${y} L${right} ${y + lean}`
+            : `M${to - NOTE_LINE.before * space} ${y - lean} L${to} ${y}`,
+        'stroke-width': NOTE_LINE.width * space,
+      }),
     )
-    path.setAttribute('stroke-width', String(NOTE_LINE.width * space))
-    group.append(path)
   }
 }
 
@@ -273,16 +262,15 @@ function curveArpeggios(svg: SVGSVGElement) {
     const bottom = Math.max(...boxes.map((box) => box.bottom))
     const bow = 2 * left - right
     const third = (bottom - top) / 3
-    const arc = svg.ownerDocument.createElementNS(SVG, 'path')
-    arc.setAttribute(
-      'd',
-      `M${right} ${top} C${bow} ${top + third} ${bow} ${bottom - third} ${right} ${bottom}`,
+    rects[0]?.before(
+      svgElement(svg.ownerDocument, 'path', {
+        d: `M${right} ${top} C${bow} ${top + third} ${bow} ${bottom - third} ${right} ${bottom}`,
+        fill: 'none',
+        stroke: 'currentColor',
+        'stroke-width': thin,
+        'stroke-linecap': 'round',
+      }),
     )
-    arc.setAttribute('fill', 'none')
-    arc.setAttribute('stroke', 'currentColor')
-    arc.setAttribute('stroke-width', String(thin))
-    arc.setAttribute('stroke-linecap', 'round')
-    rects[0]?.before(arc)
     for (const rect of rects) rect.remove()
   }
 }
@@ -296,6 +284,8 @@ export function shiftLines(svg: SVGSVGElement, space = staffSpace(svg)) {
   }
 }
 
+const GOES_ON = 'goes-on'
+
 export function restyleLines(svg: SVGSVGElement) {
   openBrackets(svg)
   wordLines(svg)
@@ -304,11 +294,15 @@ export function restyleLines(svg: SVGSVGElement) {
   waveGlissandos(svg)
   noteLines(svg)
   curveArpeggios(svg)
-  for (const group of svg.querySelectorAll('g.bracketSpan')) {
+  const lines = [...svg.querySelectorAll('g.bracketSpan')]
+  for (const group of lines) {
     const style = LINE_STYLES.find((each) => group.classList.contains(each))
     if (!style) continue
     for (const hook of group.querySelectorAll('polyline')) hook.remove()
     const paths = [...group.querySelectorAll('path')]
+    const arrives =
+      !group.classList.contains(GOES_ON) &&
+      lines.findLast((each) => lineIdOf(each) === lineIdOf(group)) === group
     for (const path of paths) {
       const ends = endsOf(path.getAttribute('d'))
       if (!ends) continue
@@ -321,7 +315,11 @@ export function restyleLines(svg: SVGSVGElement) {
       }
       if (style === 'line-dashed' || style === 'line-dashed-arrow')
         path.setAttribute('stroke-dasharray', `${size * 4} ${size * 3}`)
-      if ((style === 'line-arrow' || style === 'line-dashed-arrow') && path === paths.at(-1)) {
+      if (
+        (style === 'line-arrow' || style === 'line-dashed-arrow') &&
+        arrives &&
+        path === paths.at(-1)
+      ) {
         const head = size * 6
         path.setAttribute('d', `M${x1} ${y} L${x2 - head} ${y}`)
         group.append(

@@ -18,9 +18,7 @@ export function drawnSystems(svgs: readonly string[]): DrawnSystem[] {
         const rights: number[] = []
         for (const part of system.split('<g id="m-').slice(1)) {
           const index = /^(\d+)" class="measure/.exec(part)
-          const right = /<g(?! id="mb-)[^>]*class="barLine"[^>]*>\s*<path d="M(\d+(?:\.\d+)?)/.exec(
-            part,
-          )
+          const right = /class="staff[ "][^>]*>\s*<path d="M\S+ \S+ L(\d+(?:\.\d+)?)/.exec(part)
           if (!index?.[1] || !right?.[1]) continue
           bars.push(Number(index[1]))
           rights.push(Number(right[1]))
@@ -120,14 +118,10 @@ export function setStarts(
     .slice(1)
 }
 
-export function balancedStarts(
-  svgs: readonly string[],
-  available: number,
-): readonly number[] | null {
+export function balancedStarts(svgs: readonly string[], available: number): readonly number[] {
   const systems = drawnSystems(svgs)
   const widths = systems.map(barWidths)
-  const counts = balancedSystems(widths, available)
-  if (!counts) return null
+  const counts = balancedSystems(widths, available) ?? systems.map(({ bars }) => bars.length)
   const bars = systems.flatMap((system) => system.bars)
   const starts: number[] = []
   let at = 0

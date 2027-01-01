@@ -1,5 +1,5 @@
 import { isStaffId } from '@piano/music/notation'
-import type { Column, Extent, Head, Rest } from '../layout'
+import type { Column, Extent, Head, HiddenRest, Rest } from '../layout'
 import { glyphBox, numbers, union } from './svg-glyphs'
 
 function dotsRight(note: Element): number | null {
@@ -27,7 +27,13 @@ export function headsOf(
   svg: SVGSVGElement,
   space: number,
   at: (box: Extent) => Extent,
-): { heads: Head[]; columns: Column[]; rests: Rest[]; graces: Head[] } {
+): {
+  heads: Head[]
+  columns: Column[]
+  rests: Rest[]
+  hiddenRests: HiddenRest[]
+  graces: Head[]
+} {
   const heads: Head[] = []
   const groups = new Map<string, Element>()
   for (const note of svg.querySelectorAll('g.note[id^="n-"]')) {
@@ -92,6 +98,11 @@ export function headsOf(
     if (isStaffId(staff) && box)
       rests.push({ staff, tick: Number(tick), layer: Number(layer), ...at(box) })
   }
+  const hiddenRests: HiddenRest[] = []
+  for (const rest of svg.querySelectorAll('g.rest[id^="h-"], g.space[id^="r-"]')) {
+    const [, staff, tick, layer] = rest.id.split('-')
+    if (isStaffId(staff)) hiddenRests.push({ staff, tick: Number(tick), layer: Number(layer) })
+  }
   const graces: Head[] = []
   for (const note of svg.querySelectorAll('g.note[id^="g-"]')) {
     const [, staff, tick, , index] = note.id.split('-')
@@ -105,5 +116,5 @@ export function headsOf(
       ...at(head),
     })
   }
-  return { heads, columns, rests, graces }
+  return { heads, columns, rests, hiddenRests, graces }
 }

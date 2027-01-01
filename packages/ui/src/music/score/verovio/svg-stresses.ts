@@ -1,4 +1,4 @@
-import { SVG } from './svg-namespace'
+import { svgElement } from './svg-namespace'
 import { SMUFL, type SmuflName } from '../../smufl'
 import { numbers } from './svg-glyphs'
 
@@ -20,10 +20,12 @@ export function drawStresses(svg: SVGSVGElement) {
       const [above, below] = GLYPHS[kind]
       const glyph = SMUFL[href.includes(ACCENT_ABOVE) ? above : below]
       const left = x + (scale * (ACCENT_WIDTH - glyph.advance)) / 2
-      const path = svg.ownerDocument.createElementNS(SVG, 'path')
-      path.setAttribute('d', glyph.d)
-      path.setAttribute('fill', 'currentColor')
-      path.setAttribute('transform', `translate(${left} ${y}) scale(${scale} ${-scale})`)
-      use.replaceWith(path)
+      use.replaceWith(
+        svgElement(svg.ownerDocument, 'path', {
+          d: glyph.d,
+          fill: 'currentColor',
+          transform: `translate(${left} ${y}) scale(${scale} ${-scale})`,
+        }),
+      )
     }
 }

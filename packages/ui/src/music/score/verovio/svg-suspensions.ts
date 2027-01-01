@@ -1,8 +1,8 @@
 import { RESOLUTION, suspendedRow } from '@piano/music/notation'
 import { numbers, staffSpace } from './svg-glyphs'
 import { firstEvent } from './svg-hairpin-ends'
-import { SVG } from './svg-namespace'
-import { lineEdges } from './svg-words-end'
+import { svgElement } from './svg-namespace'
+import { linesOf, stavesIn } from './svg-staves'
 
 const TEXT_EMS = 0.5
 const SIGN_EMS = 0.26
@@ -45,15 +45,14 @@ const rowsOf = (harm: Element): Row[] => [...harm.querySelectorAll('g.fb > text'
 
 function joined(harm: Element, space: number, middle: number, from: number, to: number) {
   if (to - from < SHORTEST_SPACES * space) return
-  const line = harm.ownerDocument.createElementNS(SVG, 'path')
-  line.setAttribute('class', 'suspension')
-  line.setAttribute(
-    'd',
-    `M${Math.round(from)} ${Math.round(middle)} L${Math.round(to)} ${Math.round(middle)}`,
+  harm.append(
+    svgElement(harm.ownerDocument, 'path', {
+      class: 'suspension',
+      d: `M${Math.round(from)} ${Math.round(middle)} L${Math.round(to)} ${Math.round(middle)}`,
+      stroke: 'currentColor',
+      'stroke-width': Math.round(THICK_SPACES * space),
+    }),
   )
-  line.setAttribute('stroke', 'currentColor')
-  line.setAttribute('stroke-width', String(Math.round(THICK_SPACES * space)))
-  harm.append(line)
 }
 
 export function drawSuspensions(svg: SVGSVGElement, space = staffSpace(svg)): void {
@@ -70,7 +69,7 @@ export function drawSuspensions(svg: SVGSVGElement, space = staffSpace(svg)): vo
       if (suspended.length === 0) continue
       const end = resolutions.find((each) => each.id.startsWith(`${harm.id}_`))
       const ends = end ? rowsOf(end) : []
-      const edge = lineEdges(system)?.end ?? 0
+      const edge = linesOf(...stavesIn(system))?.right ?? 0
       for (const { row, at } of suspended)
         joined(harm, space, row.middle, row.right + gap, end ? (ends[at]?.left ?? 0) - gap : edge)
       if (!end) continue

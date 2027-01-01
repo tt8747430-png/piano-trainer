@@ -1,6 +1,7 @@
-import { clefBarOf, type StaffId } from '@piano/music/notation'
+import { clefBarOf } from '@piano/music/notation'
 import type { Extent, Sign, SignKind } from '../layout'
 import { glyphBox, union } from './svg-glyphs'
+import { staffOf, stavesIn } from './svg-staves'
 
 const KINDS: readonly (readonly [SignKind, string])[] = [
   ['clef', 'clef'],
@@ -12,17 +13,15 @@ export function signsOf(
   svg: SVGSVGElement,
   space: number,
   at: (box: Extent) => Extent,
-  staves: readonly StaffId[],
   notesAt: (measure: number) => number,
 ): Sign[] {
   const signs: Sign[] = []
   for (const measure of svg.querySelectorAll('g.measure[id^="m-"]')) {
     const index = Number(measure.id.slice(2))
     if (Number.isNaN(index)) continue
-    const groups = [...measure.children].filter((child) => child.classList.contains('staff'))
-    groups.forEach((group, number) => {
-      const staff = staves[number]
-      if (!staff) return
+    for (const group of stavesIn(measure)) {
+      const staff = staffOf(group)
+      if (!staff) continue
       const found = KINDS.flatMap(([kind, name]) =>
         [...group.querySelectorAll(`g.${name}`)].flatMap((sign) => {
           const box = union([...sign.querySelectorAll('use')].map((use) => glyphBox(use, space)))
@@ -37,7 +36,7 @@ export function signsOf(
           .sort((a, b) => a.left - b.left)
           .map(({ change: _, ...sign }) => sign),
       )
-    })
+    }
   }
   return signs
 }

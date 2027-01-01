@@ -8,7 +8,7 @@ import { endBeamAt } from './verovio/svg-beams'
 import { numbers, staffSpace, union } from './verovio/svg-glyphs'
 import { placedIn } from './verovio/svg-layout'
 import { boxOf } from './verovio/svg-marks'
-import { SVG } from './verovio/svg-namespace'
+import { svgElement } from './verovio/svg-namespace'
 
 export type OpeningShown = 'notes' | 'bars'
 
@@ -153,16 +153,10 @@ function windowOf(music: Extent, shown: OpeningShown, aspect: number) {
   }
 }
 
-function part(name: string, attributes: Readonly<Record<string, string | number>>) {
-  const element = document.createElementNS(SVG, name)
-  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, String(value))
-  return element
-}
-
 function musicBox(svg: SVGSVGElement, { staffTop, staffBottom }: ScoreLayout, space: number) {
-  const drawn = [...svg.querySelectorAll('g.layer, g.staff ~ g:not(.barLine)')].map((group) =>
-    boxOf(group, space),
-  )
+  const drawn = [
+    ...svg.querySelectorAll('g.layer, g.measure > g:not(.staff, .ossia, .barLine)'),
+  ].map((group) => boxOf(group, space))
   const box = union(drawn)
   const inPx = box
     ? placedIn(svg).inPx(box)
@@ -212,19 +206,19 @@ export async function openingPicture(
     inner.setAttribute('overflow', 'visible')
   }
   const box = windowOf(musicBox(engraved, layout, space), shown, aspect)
-  const picture = part('svg', {
+  const picture = svgElement(document, 'svg', {
     viewBox: `${box.x} ${box.y} ${box.width} ${box.height}`,
     preserveAspectRatio: 'xMidYMid meet',
   })
   const between = (layout.staffBottom - layout.staffTop) / 4
-  const staff = part('path', {
+  const staff = svgElement(document, 'path', {
     d: [0, 1, 2, 3, 4]
       .map((line) => `M${-LINES_REACH} ${layout.staffTop + line * between}H${LINES_REACH}`)
       .join(''),
     stroke: 'black',
     'stroke-width': LINE_THICKNESS,
   })
-  const music = part('g', { id: engraved.id, color: 'black' })
+  const music = svgElement(document, 'g', { id: engraved.id, color: 'black' })
   music.append(...engraved.childNodes)
   picture.append(staff, music)
   return new XMLSerializer().serializeToString(picture)

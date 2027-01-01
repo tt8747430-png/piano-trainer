@@ -1,5 +1,6 @@
 import { beamAcross } from './svg-beams'
 import { glyphBox, numbers, staffSpace, textBox } from './svg-glyphs'
+import { linesOf, stavesIn } from './svg-staves'
 
 const GROUP_GAP_SPACES = 16
 const HAIRPIN_TO_BASELINE_SPACES = 0.45
@@ -18,10 +19,7 @@ interface DynamicMark {
   readonly baseline: number
 }
 
-export function dynamicsLineShifts(
-  marks: readonly DynamicMark[],
-  space: number,
-): readonly number[] {
+function dynamicsLineShifts(marks: readonly DynamicMark[], space: number): readonly number[] {
   const order = marks
     .map((_, at) => at)
     .sort((a, b) => (marks[a]?.left ?? 0) - (marks[b]?.left ?? 0))
@@ -70,18 +68,6 @@ function placedHairpin(element: Element, space: number): Placed | null {
     right: Math.max(...xs),
     baseline: mid + HAIRPIN_TO_BASELINE_SPACES * space,
   }
-}
-
-function staffBottoms(system: Element): readonly number[] {
-  const measure = system.querySelector('g.measure')
-  if (!measure) return []
-  return [...measure.querySelectorAll(':scope > g.staff')].map((staff) =>
-    Math.max(
-      ...[...staff.children]
-        .filter((child) => child.tagName === 'path')
-        .flatMap((line) => numbers(line.getAttribute('d')).filter((_, at) => at % 2 === 1)),
-    ),
-  )
 }
 
 export const movedByHand = (element: Element) =>
@@ -204,7 +190,9 @@ export function alignDynamicsLines(svg: SVGSVGElement) {
   const space = staffSpace(svg)
   if (space <= 0) return
   for (const system of svg.querySelectorAll('g.system')) {
-    const bottoms = staffBottoms(system)
+    const bottoms = stavesIn(system.querySelector('g.measure')).flatMap(
+      (staff) => linesOf(staff)?.bottom ?? [],
+    )
     if (bottoms.length === 0) continue
     const bands = new Map<number, Placed[]>()
     const marks = [

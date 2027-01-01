@@ -24,10 +24,10 @@ import {
 } from '../chord-diagrams'
 import { capoLine, chordNamePx } from '../label-row'
 import { numbers } from './svg-glyphs'
-import { SVG } from './svg-namespace'
-import { LYRIC_SIZE, type PageSetup } from './toolkit'
+import { BEFORE_ANCHOR } from './svg-letters'
+import { svgElement } from './svg-namespace'
+import { LYRIC_SIZE, PER_MM, type PageSetup } from './toolkit'
 
-const PER_MM = 100
 const PER_PX = PER_MM / PX_PER_MM
 const UNITS_PER_STAFF = 8
 const TEXT_LINE = 0.878
@@ -36,7 +36,6 @@ const SYMBOL_HEIGHT = 0.95
 const NAME_LIFT = 0.5
 const RAISED = 0.7
 const RAISE = 0.35
-const BEFORE_ANCHOR: Readonly<Record<string, number>> = { start: 0, middle: 0.5, end: 1 }
 
 export const DRAWN_LINE = '[data-slot="chord-line"]'
 export const DRAWN_DIAGRAM = 'svg[data-slot="key-diagram"]'
@@ -196,10 +195,11 @@ function nameText(
   { styles, chordPrint }: { readonly styles: PageSetup['styles']; readonly chordPrint: ChordPrint },
 ): SVGTextElement {
   const { root, letters, raised, bass } = printedParts(symbol, chordPrint)
-  const text = document.createElementNS(SVG, 'text')
-  text.setAttribute('x', String(Math.round(at.x)))
-  text.setAttribute('y', String(Math.round(at.y)))
-  text.setAttribute('text-anchor', at.anchor ?? 'middle')
+  const text = svgElement(document, 'text', {
+    x: Math.round(at.x),
+    y: Math.round(at.y),
+    'text-anchor': at.anchor ?? 'middle',
+  })
   if (at.italic) text.style.fontStyle = 'italic'
   text.style.fontFamily = textFamily(pageTextOf(styles), 'chords')
   text.style.fontWeight = '600'
@@ -210,9 +210,10 @@ function nameText(
     { words: bass, size: at.size, down: raised ? lift : 0 },
   ].filter(({ words }) => words)
   for (const { words, size, down } of runs) {
-    const run = document.createElementNS(SVG, 'tspan')
-    run.setAttribute('font-size', `${Math.round(size)}px`)
-    if (down !== 0) run.setAttribute('dy', String(down))
+    const run = svgElement(document, 'tspan', {
+      'font-size': `${Math.round(size)}px`,
+      ...(down === 0 ? {} : { dy: down }),
+    })
     run.textContent = words
     text.append(run)
   }
@@ -253,9 +254,10 @@ export function drawChordList(svg: SVGSVGElement, { list, room }: PageList, page
   const [left = 0, top = 0] = numbers(margin.getAttribute('transform'))
   margin.setAttribute('transform', `translate(${left}, ${top + down})`)
   const under = headBottom(svg) + CHORD_LIST_GAP * PER_PX
-  const group = document.createElementNS(SVG, 'g')
-  group.setAttribute('class', 'chord-list')
-  group.setAttribute('transform', `translate(0, ${Math.round(under - down)})`)
+  const group = svgElement(document, 'g', {
+    class: 'chord-list',
+    transform: `translate(0, ${Math.round(under - down)})`,
+  })
   const names = list.chords.map((chord) =>
     nameText(
       chord.symbol,

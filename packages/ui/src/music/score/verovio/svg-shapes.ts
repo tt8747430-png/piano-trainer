@@ -1,6 +1,6 @@
 import { writtenNotes } from './written-notes'
 import { HALF_HEAD, noteheadOf } from './svg-notehead'
-import { SVG } from './svg-namespace'
+import { svgElement } from './svg-namespace'
 import { keySignature, letterIndex, signatureKey, type Key } from '@piano/music'
 import type { Score } from '@piano/music/notation'
 import { elementsIn } from '../../../lib/elements'
@@ -75,16 +75,13 @@ export function shapeHeads(svg: SVGSVGElement, score: Score) {
     const found = noteheadOf(note)
     if (degree === undefined || degree === SOL || !found) continue
     const { head, x: centre, y, open } = found
-    const path = svg.ownerDocument.createElementNS(SVG, 'path')
-    path.setAttribute('class', 'note-shape')
-    path.setAttribute('fill-rule', 'evenodd')
-    path.setAttribute(
-      'd',
-      open
-        ? outline(degree, centre, y, 1) + outline(degree, centre, y, HOLLOW)
-        : outline(degree, centre, y, 1),
+    head.after(
+      svgElement(svg.ownerDocument, 'path', {
+        class: 'note-shape',
+        'fill-rule': 'evenodd',
+        d: outline(degree, centre, y, 1) + (open ? outline(degree, centre, y, HOLLOW) : ''),
+      }),
     )
-    head.after(path)
     head.parentElement?.classList.add('has-shape')
   }
 }

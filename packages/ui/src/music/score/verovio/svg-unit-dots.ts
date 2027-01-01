@@ -1,13 +1,11 @@
-import { SVG } from './svg-namespace'
+import { svgElement } from './svg-namespace'
 import { UNIT_DOT } from '@piano/music'
 
 const LIFT = 0.05
 
 function part(words: string, dy: number, bold: boolean): SVGTSpanElement {
-  const span = document.createElementNS(SVG, 'tspan')
+  const span = svgElement(document, 'tspan', { dy, ...(bold ? { 'font-weight': 'bold' } : {}) })
   span.textContent = words
-  span.setAttribute('dy', String(dy))
-  if (bold) span.setAttribute('font-weight', 'bold')
   return span
 }
 

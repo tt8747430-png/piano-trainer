@@ -66,10 +66,10 @@ import { drawFrames } from './svg-frames'
 import { joinPages, roomBelow } from './join-pages'
 import { engrave } from './engine'
 import { pageFontFaces, setPageText } from './page-fonts'
-import type { EngraveOptions, PageSetup } from './toolkit'
+import { PER_MM, type EngraveOptions, type PageSetup } from './toolkit'
 import { layoutOf, placeBarMarks } from './svg-layout'
 import { numbers } from './svg-glyphs'
-import { SVG } from './svg-namespace'
+import { SVG, svgElement } from './svg-namespace'
 import { drawSmuflDirs } from './svg-smufl-dirs'
 import { drawOpenTimes } from './svg-open-time'
 import { drawUnitDots } from './svg-unit-dots'
@@ -198,10 +198,6 @@ export async function drawScore(
   const { sheet, element, layout } = page
   element.setAttribute('width', String(layout.width))
   element.setAttribute('height', String(layout.height))
-  for (const measure of element.querySelectorAll('g.measure'))
-    [...measure.children]
-      .filter((child) => child.classList.contains('staff'))
-      .forEach((group, index) => group.setAttribute('data-staff', options.staves[index] ?? ''))
   markPitchClasses(element, score)
   shapeHeads(element, score)
   turnBeamlets(element, score)
@@ -364,13 +360,12 @@ function finishPage(element: SVGSVGElement, score: Score, options: PageDrawing, 
   numberPage(element, number)
   const over = overChords(score, options)
   if (over) clearRoomOverChords(element, page)
-  markHidden(element, score, { shown: false, answers: false })
   sizeMusicText(element, pageTextOf(page.styles))
   finishMusic(element, score, page.style, page.styles)
+  markHidden(element, score, { shown: false, answers: false })
   if (over) drawOverChords(element, score, page, over)
   raiseTemposOverChords(element, textFamily(pageTextOf(page.styles), 'tempo'))
   markPitchClasses(element, score)
-  shapeHeads(element, score)
   turnBeamlets(element, score)
   drawStresses(element)
   giveMarkLooks(element)
@@ -389,7 +384,6 @@ function pageElement(svg: string, document: Document): SVGSVGElement {
   return element
 }
 
-const PER_MM = 100
 const lineWidth = ({ width, margins }: PageSetup) => (width - margins.left - margins.right) * PER_MM
 
 function respacedWidths(score: Score, options: PageDrawing, { from, to }: Run['bars']) {
@@ -415,7 +409,6 @@ function respacedWidths(score: Score, options: PageDrawing, { from, to }: Run['b
 }
 
 async function engraveBalanced(score: Score, options: PageDrawing, run: Run): Promise<string[]> {
-  const mei = pageMei(score, options, run)
   const { page } = options
   const { from, to } = run.bars
   const breaks = options.systemBreaks.filter((at) => at > from && at < to)
@@ -424,7 +417,9 @@ async function engraveBalanced(score: Score, options: PageDrawing, run: Run): Pr
     last: to === score.measures.length,
   }
   const respaced = respacedWidths(score, options, run.bars)
-  const natural = respaced ? [] : await engrave(mei, { scale: 1, page, natural: true })
+  const natural = respaced
+    ? []
+    : await engrave(pageMei(score, options, run), { scale: 1, page, natural: true })
   const perSystem = page.barsPerSystem
   const starts = respaced
     ? setStarts(respaced.widths, breaks, { room: respaced.room, perSystem }, edges)
@@ -433,9 +428,7 @@ async function engraveBalanced(score: Score, options: PageDrawing, run: Run): Pr
       : balancedStarts(natural, lineWidth(page))
   const moved = (svg: string) =>
     drawnSystems([svg]).some(({ bars }) => score.measures[bars[0] ?? 0]?.systemRoom !== undefined)
-  return starts
-    ? engraveFilled(pageMei(score, options, run, starts), { scale: 1, page, lines: true }, moved)
-    : engraveFilled(mei, { scale: 1, page }, moved)
+  return engraveFilled(pageMei(score, options, run, starts), { scale: 1, page, lines: true }, moved)
 }
 
 async function engraveFilled(
@@ -475,7 +468,7 @@ const pageTexts = (options: PageDrawing, template: PageTemplate): FrameText[] =>
     options.page.styles,
   )
 
-const headsOf =
+const pageHeadsOf =
   (options: PageDrawing) =>
   (page: number): PageHeads => {
     const running = (template: PageTemplate) =>
@@ -538,7 +531,7 @@ async function openingBelow(
   const [first, second] = await engraveBalanced(
     score,
     { ...options, page: short },
-    { bars: { from: 0, to }, heads: headsOf(options)(1) },
+    { bars: { from: 0, to }, heads: pageHeadsOf(options)(1) },
   )
   if (first === undefined || (pageFills([first], room.free)[0] ?? 0) > 1) return undefined
   const next = second === undefined ? undefined : firstBar(second)
@@ -586,7 +579,7 @@ async function engravedPages(
   start: { readonly from: number; readonly before: number },
 ): Promise<string[]> {
   const total = score.measures.length
-  const heads = headsOf(options)
+  const heads = pageHeadsOf(options)
   const breaks = frameBreaksOf(score, options)
   const pages: string[] = []
   let { from } = start
@@ -659,10 +652,9 @@ export async function pageGraphics(
         number,
         page: options.page,
       })
-    for (const mark of element.querySelectorAll('.mark-not-printed, .note-shape, g.rest.hidden'))
-      mark.remove()
+    for (const mark of element.querySelectorAll('.mark-not-printed, g.rest.hidden')) mark.remove()
     await setPageText(element, { styles: options.page.styles, width: lineWidth(options.page) })
-    const faces = document.createElementNS(SVG, 'style')
+    const faces = svgElement(document, 'style')
     faces.textContent = await pageFontFaces(element)
     element.prepend(faces)
     element.setAttribute('xmlns', SVG)

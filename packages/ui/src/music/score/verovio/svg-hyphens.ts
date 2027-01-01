@@ -1,4 +1,5 @@
 import { lettersIn } from './svg-letters'
+import { svgElement } from './svg-namespace'
 import { attribute, linesOfWords, sizeOf } from './svg-words'
 
 const ABOVE_BASELINE = 0.1
@@ -22,17 +23,15 @@ const span = (mark: Element, x: number, width: number) => {
 
 function hyphenAfter(syllable: Element, right: number) {
   const size = sizeOf(syllable)
-  const mark = syllable.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'rect')
-  const box = {
-    x: right + 2 * BESIDE * size,
-    y: attribute(syllable.querySelector('text'), 'y') - HYPHEN.rise * size,
-    width: HYPHEN.width * size,
-    height: HYPHEN.height * size,
-  }
-  for (const [name, value] of Object.entries(box))
-    mark.setAttribute(name, String(Math.round(value)))
-  mark.setAttribute('class', 'mark')
-  syllable.append(mark)
+  syllable.append(
+    svgElement(syllable.ownerDocument, 'rect', {
+      x: Math.round(right + 2 * BESIDE * size),
+      y: Math.round(attribute(syllable.querySelector('text'), 'y') - HYPHEN.rise * size),
+      width: Math.round(HYPHEN.width * size),
+      height: Math.round(HYPHEN.height * size),
+      class: 'mark',
+    }),
+  )
 }
 
 function startAfter(extender: Element, letters: number, size: number) {

@@ -7,31 +7,21 @@ import { glyphBox, numbers, staffSpace, union } from './svg-glyphs'
 import { labelsOf } from './svg-labels'
 import { barMarksOf, marksOf, tupletsOf } from './svg-marks'
 import { signsOf } from './svg-signs'
+import { linesOf, staffOf, stavesIn } from './svg-staves'
 import { syllablesOf } from './svg-syllables'
 
-const linesOf = (staff: Element | undefined) => {
-  const paths = [...(staff?.children ?? [])].filter((child) => child.tagName === 'path')
-  const first = numbers(paths[0]?.getAttribute('d') ?? null)
-  const last = numbers(paths.at(-1)?.getAttribute('d') ?? null)
-  return {
-    from: first[0] ?? 0,
-    to: first[2] ?? 0,
-    top: first[1] ?? 0,
-    bottom: last[1] ?? 0,
-  }
-}
-const staffGroups = (measure: Element | null) =>
-  [...(measure?.children ?? [])].filter((child) => child.classList.contains('staff'))
-
 const SIGN_GAP = 200
+const USUAL_SPACE = 180
+const NO_LINES = { left: 0, right: 0, top: 0, bottom: 0 } as const
 
 function afterSigns(staff: Element): number {
   const lines = linesOf(staff)
+  if (!lines) return 0
   const space = (lines.bottom - lines.top) / 4
   const signs = [
     ...staff.querySelectorAll('g.clef:not([id^="clef-"]) use, g.keySig use, g.meterSig use'),
   ]
-  return Math.max(lines.from, union(signs.map((sign) => glyphBox(sign, space)))?.right ?? 0)
+  return Math.max(lines.left, union(signs.map((sign) => glyphBox(sign, space)))?.right ?? 0)
 }
 
 export function placedIn(svg: SVGSVGElement) {
@@ -86,9 +76,9 @@ export function layoutOf(
   }
   const laid = measures.map((measure, index) => {
     const { first, part, count } = shareOf(index)
-    const lines = linesOf(staffGroups(drawnAt[first] ?? null)[0])
-    const width = (x(lines.to) - x(lines.from)) / count
-    const left = x(lines.from) + part * width
+    const { left: from, right: to } = linesOf(...stavesIn(drawnAt[first] ?? null)) ?? NO_LINES
+    const width = (x(to) - x(from)) / count
+    const left = x(from) + part * width
     const end = measure.startTick + measure.ticks
     const own = [...onsets].filter(([tick]) => tick >= measure.startTick && tick < end)
     return {
@@ -102,18 +92,19 @@ export function layoutOf(
 
   const placed: Partial<Record<StaffId, { top: number; bottom: number }>> = {}
   const boxes: { top: number; bottom: number }[] = []
-  staffGroups(svg.querySelector('#m-0')).forEach((group, index) => {
-    const staff = staves[index]
-    if (!staff) return
+  const opening = stavesIn(svg.querySelector('#m-0'))
+  for (const group of opening) {
+    const staff = staffOf(group)
     const lines = linesOf(group)
+    if (!staff || !lines) continue
     const box = { top: y(lines.top), bottom: y(lines.bottom) }
     placed[staff] = box
     boxes.push(box)
-  })
-  const firstLines = linesOf(staffGroups(svg.querySelector('#m-0'))[0])
-  const space = (firstLines.bottom - firstLines.top) / 4 || 180
-  const { heads, columns, rests, graces } = headsOf(svg, space, inPx)
-  const signs = signsOf(svg, space, inPx, staves, (index) => laid[index]?.notes ?? Infinity)
+  }
+  const firstLines = linesOf(...opening.slice(0, 1)) ?? NO_LINES
+  const space = (firstLines.bottom - firstLines.top) / 4 || USUAL_SPACE
+  const { heads, columns, rests, hiddenRests, graces } = headsOf(svg, space, inPx)
+  const signs = signsOf(svg, space, inPx, (index) => laid[index]?.notes ?? Infinity)
   const labels = labelsOf(svg, inPx, placed, extras)
   const syllables = syllablesOf(svg, inPx)
   const marks = marksOf(svg, space, inPx, staves.at(-1))
@@ -131,6 +122,7 @@ export function layoutOf(
     graces,
     columns,
     rests,
+    hiddenRests,
     signs,
     labels,
     syllables,

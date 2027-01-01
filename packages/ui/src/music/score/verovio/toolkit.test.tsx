@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import { midi, TICKS_PER_BEAT } from '@piano/music'
 import { notate, scoreToMei } from '@piano/music/notation'
+import { asDocument, crotchets, leftHand, music, PAGE } from './testing/sample-score'
 import { engraveMei } from './toolkit'
 
 const line = scoreToMei(
@@ -37,3 +38,19 @@ it.each([342, 343, 779, 780])('keeps the last barline inside a line %i px wide',
   expect(Math.max(...bars) - left).toBeGreaterThan(width - 4)
   expect(Math.max(...bars) - left).toBeLessThan(width - 0.5)
 })
+
+it.each([{ tall: true }, { natural: true }])(
+  'engraves a line the same after a page drawn with %o',
+  async (pass) => {
+    const system = scoreToMei(music(3, [...crotchets(3), ...leftHand(3)]))
+    const linesOf = async () => {
+      const [svg = ''] = await engraveMei(system, { width: 1500, scale: 1 })
+      return [...asDocument(svg).querySelectorAll('g.staff > path')].map((line) =>
+        line.getAttribute('d'),
+      )
+    }
+    const fresh = await linesOf()
+    await engraveMei(system, { scale: 1, page: PAGE, ...pass })
+    expect(await linesOf()).toEqual(fresh)
+  },
+)

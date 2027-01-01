@@ -42,7 +42,8 @@ export interface PageSetup {
 
 const DIVIDERS = { none: 'none', left: 'left', both: 'left-right' } as const
 
-const PER_MM = 10
+export const PER_MM = 100
+const OPTION_PER_MM = 10
 export const LYRIC_SIZE = 4.5
 
 const HALF_SPACES = 2
@@ -143,8 +144,8 @@ const UNDER_HEAD = 6
 const OVER_CHORDS = 2
 
 function pageOptions(page: PageSetup): Record<string, unknown> {
-  const mm = (value: number) => Math.round(value * PER_MM)
-  const unit = (page.staffMm * PER_MM) / 8
+  const mm = (value: number) => Math.round(value * OPTION_PER_MM)
+  const unit = (page.staffMm * OPTION_PER_MM) / 8
   return {
     scale: 100,
     pageWidth: mm(page.width),
@@ -256,6 +257,7 @@ export function loadToolkit(): Promise<VerovioToolkit> {
 
 export async function engraveMei(mei: string, options: EngraveOptions): Promise<string[]> {
   const verovio = await loadToolkit()
+  verovio.resetOptions()
   verovio.setOptions(
     options.page
       ? {

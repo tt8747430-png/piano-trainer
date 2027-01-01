@@ -1,13 +1,13 @@
 import { barMarkId, MID_BARLINE_PREFIX } from '@piano/music/notation'
 import { elementsIn } from '../../../lib/elements'
 import { numbers } from './svg-glyphs'
+import { svgElement } from './svg-namespace'
+import { linesOf, stavesIn } from './svg-staves'
 
 interface Stretch {
   readonly top: number
   readonly bottom: number
 }
-
-const SVG = 'http://www.w3.org/2000/svg'
 
 const stretchesOf = (line: Element | null): readonly Stretch[] => {
   const paths = [...(line?.querySelectorAll('path') ?? [])].map((path) =>
@@ -38,28 +38,22 @@ function joined(stretches: readonly Stretch[]): readonly Stretch[] {
     }, [])
 }
 
-const staffStretches = (measure: Element): readonly Stretch[] =>
-  [...measure.querySelectorAll(':scope > g.staff')].flatMap((staff) => {
-    const lines = [...staff.querySelectorAll(':scope > path')].flatMap(
-      (path) => numbers(path.getAttribute('d'))[1] ?? [],
-    )
-    return lines.length > 0 ? [{ top: Math.min(...lines), bottom: Math.max(...lines) }] : []
-  })
-
 function strokesOf(line: Element): readonly SVGPathElement[] {
   const dot = line.querySelector('ellipse')
   const paths = [...line.querySelectorAll('path')]
   if (!dot) return paths
-  const path = line.ownerDocument.createElementNS(SVG, 'path')
   const [first, second] = [...line.querySelectorAll('ellipse')].map((each) =>
     Number(each.getAttribute('cy')),
   )
   const x = Number(dot.getAttribute('cx'))
-  path.setAttribute('d', `M${x} ${first ?? 0} L${x} ${first ?? 0}`)
-  path.setAttribute('stroke-width', `${2 * Number(dot.getAttribute('rx'))}`)
-  path.setAttribute('stroke-linecap', 'round')
-  path.setAttribute('stroke-dasharray', `0 ${(second ?? 0) - (first ?? 0)}`)
-  return [path]
+  return [
+    svgElement(line.ownerDocument, 'path', {
+      d: `M${x} ${first ?? 0} L${x} ${first ?? 0}`,
+      'stroke-width': 2 * Number(dot.getAttribute('rx')),
+      'stroke-linecap': 'round',
+      'stroke-dasharray': `0 ${(second ?? 0) - (first ?? 0)}`,
+    }),
+  ]
 }
 
 export function drawMidBarlines(svg: SVGSVGElement) {
@@ -67,7 +61,7 @@ export function drawMidBarlines(svg: SVGSVGElement) {
     const lines = elementsIn(measure, `g.barLine[id^="${MID_BARLINE_PREFIX}-"]`, SVGGElement)
     const placesDrawn = new Set(lines.map(nthOf))
     if (lines.length === 0) continue
-    const staves = staffStretches(measure)
+    const staves = stavesIn(measure).flatMap((staff) => linesOf(staff) ?? [])
     const system = measure.closest('g.system') ?? svg
     const whole = [...system.querySelectorAll('g.measure')]
       .map((each) => stretchesOf(endBarline(each)))

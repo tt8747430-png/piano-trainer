@@ -1,16 +1,10 @@
 import type { Chosen } from '../selection'
 import { glyphBox, numbers } from './svg-glyphs'
+import { linesOf } from './svg-staves'
 
 const placeOf = (element: Element) => {
   const [, staff = '', tick = ''] = element.id.split('-')
   return { staff, tick: Number(tick) }
-}
-
-function linesOf(staff: Element) {
-  const paths = [...staff.children].filter((child) => child.tagName === 'path')
-  const top = numbers(paths[0]?.getAttribute('d') ?? null)[1] ?? 0
-  const bottom = numbers(paths.at(-1)?.getAttribute('d') ?? null)[1] ?? 0
-  return { top, bottom, space: (bottom - top) / 4 || 180 }
 }
 
 const headY = (note: Element) =>
@@ -21,10 +15,12 @@ function ledgersOf(note: Element): Element[] {
   const staff = note.closest('g.staff')
   if (!staff) return []
   const lines = linesOf(staff)
-  const box = glyphBox(note.querySelector(':scope > g.notehead > use'), lines.space)
+  if (!lines) return []
+  const space = (lines.bottom - lines.top) / 4
+  const box = glyphBox(note.querySelector(':scope > g.notehead > use'), space)
   if (!box) return []
   const y = headY(note)
-  const near = lines.space / 4
+  const near = space / 4
   return [...staff.querySelectorAll(':scope > g.ledgerLines > path')].filter((dash) => {
     const [x1 = 0, at = 0, x2 = 0] = numbers(dash.getAttribute('d'))
     const under = Math.min(x1, x2) < box.right && Math.max(x1, x2) > box.left

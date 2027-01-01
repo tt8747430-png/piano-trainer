@@ -1,6 +1,13 @@
 import { NOTE_VOICES, SIDE_PEDALS, type NoteVoice, type SidePedal } from '@piano/music'
 import { isStaffId, type ScoreVoice, type StaffId } from './types'
 
+const STAFF_CLASS = 'of-'
+export const staffClass = (staff: StaffId): string => `${STAFF_CLASS}${staff}`
+export const staffOfClass = (name: string): StaffId | null => {
+  const staff = name.startsWith(STAFF_CLASS) ? name.slice(STAFF_CLASS.length) : undefined
+  return isStaffId(staff) ? staff : null
+}
+
 export const layerNumber = (voice: ScoreVoice, index: number): number => voice.voice ?? index + 1
 
 export const noteId = (staff: StaffId, tick: number, layer: number, index: number): string =>

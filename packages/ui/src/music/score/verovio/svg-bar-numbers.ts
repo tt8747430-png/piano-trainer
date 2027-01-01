@@ -1,8 +1,9 @@
-import { SVG } from './svg-namespace'
+import { svgElement } from './svg-namespace'
 import type { BarNumberLook } from '../bar-labels'
 import { clearAbove } from '../clear-above'
 import { arcOf, boxOf } from './svg-marks'
-import { numbers, staffSpace } from './svg-glyphs'
+import { staffSpace } from './svg-glyphs'
+import { linesOf } from './svg-staves'
 
 const DIGIT = 0.52
 const RISE = 0.7
@@ -59,8 +60,9 @@ export function placePassageNumbers(element: SVGSVGElement) {
     const number = printedNumber(group)
     const measure = group.closest('g.measure')
     const staff = measure?.querySelector('g.staff')
-    const [left, , right] = numbers(staff?.querySelector('path')?.getAttribute('d') ?? null)
-    if (!number || !measure || !staff || left === undefined || right === undefined) continue
+    const lines = staff && linesOf(staff)
+    if (!number || !measure || !staff || !lines) continue
+    const { left, right } = lines
     const signs = [...staff.querySelectorAll('g.clef, g.keySig, g.meterSig')].flatMap(
       (sign) => boxOf(sign, space)?.right ?? [],
     )
@@ -100,7 +102,6 @@ export function frameBarNumbers(element: SVGSVGElement, frame: BarNumberLook['fr
   for (const { group, size, left, width, base } of printedNumbers(element)) {
     const pad = PAD * size
     const height = RISE * size
-    const shape = element.ownerDocument.createElementNS(SVG, frame === 'box' ? 'rect' : 'circle')
     const sides =
       frame === 'box'
         ? {
@@ -114,10 +115,12 @@ export function frameBarNumbers(element: SVGSVGElement, frame: BarNumberLook['fr
             cy: base - height / 2,
             r: Math.hypot(width, height) / 2 + pad / 2,
           }
+    const shape = svgElement(element.ownerDocument, frame === 'box' ? 'rect' : 'circle', {
+      style: 'fill: none',
+      stroke: 'currentColor',
+      'stroke-width': (LINE * size).toFixed(1),
+    })
     for (const [name, value] of Object.entries(sides)) shape.setAttribute(name, value.toFixed(1))
-    shape.setAttribute('style', 'fill: none')
-    shape.setAttribute('stroke', 'currentColor')
-    shape.setAttribute('stroke-width', (LINE * size).toFixed(1))
     group.append(shape)
   }
 }

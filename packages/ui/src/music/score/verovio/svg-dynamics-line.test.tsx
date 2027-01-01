@@ -156,4 +156,16 @@ describe('alignDynamicsLines', () => {
     expect(svg.querySelector('#p')?.getAttribute('transform')).toBeNull()
     expect(svg.querySelector('#f')?.getAttribute('transform')).toBeNull()
   })
+
+  it('keeps marks more than 16 spaces apart on lines of their own, in whatever order written', () => {
+    const dynamic = (id: string, x: number, y: number) =>
+      `<g class="dynam" id="${id}"><use xlink:href="#E520" transform="translate(${x}, ${y}) scale(0.72, 0.72)"/></g>`
+    const shiftOf = (x: number) => {
+      const svg = page(dynamic('later', x, 2200) + dynamic('first', 100, 2100))
+      alignDynamicsLines(svg)
+      return svg.querySelector('#first')?.getAttribute('transform')
+    }
+    expect(shiftOf(100 + 16 * 180)).toBe('translate(0, 100)')
+    expect(shiftOf(101 + 16 * 180)).toBeNull()
+  })
 })

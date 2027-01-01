@@ -1,7 +1,7 @@
 import type { NoteSpeller } from '@piano/music'
 import type { Score } from '@piano/music/notation'
 import { elementsIn } from '../../../lib/elements'
-import { SVG } from './svg-namespace'
+import { svgElement } from './svg-namespace'
 import { noteheadOf } from './svg-notehead'
 import { writtenNotes } from './written-notes'
 
@@ -20,22 +20,21 @@ export function markPitchClasses(svg: SVGSVGElement, score: Score) {
 
 export function nameHeads(svg: SVGSVGElement, score: Score, spell: NoteSpeller) {
   const names = new Map(writtenNotes(score).map(({ id, written }) => [id, spell(written.spelled)]))
-  const made = (tag: string, attributes: Record<string, string | number>) => {
-    const element = svg.ownerDocument.createElementNS(SVG, tag)
-    for (const [name, value] of Object.entries(attributes))
-      element.setAttribute(name, String(value))
-    return element
-  }
+  const { ownerDocument } = svg
   for (const note of elementsIn(svg, 'g.note[id^="n-"]', SVGGElement)) {
     const name = names.get(note.id)
     const found = noteheadOf(note)
     if (!name || !found) continue
     const { head, x, y, open } = found
     head.setAttribute('visibility', 'hidden')
-    const text = made('text', { x, y: y + SPACE * 0.04, 'font-size': sizeOf(name) })
+    const text = svgElement(ownerDocument, 'text', {
+      x,
+      y: y + SPACE * 0.04,
+      'font-size': sizeOf(name),
+    })
     text.textContent = name
-    const named = made('g', { class: open ? 'note-name open' : 'note-name' })
-    named.append(made('circle', { cx: x, cy: y, r: RADIUS }), text)
+    const named = svgElement(ownerDocument, 'g', { class: open ? 'note-name open' : 'note-name' })
+    named.append(svgElement(ownerDocument, 'circle', { cx: x, cy: y, r: RADIUS }), text)
     head.after(named)
     head.parentElement?.classList.add('has-name')
   }

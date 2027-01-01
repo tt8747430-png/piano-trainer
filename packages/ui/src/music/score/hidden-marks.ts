@@ -12,6 +12,7 @@ import {
   type Score,
   type StaffId,
 } from '@piano/music/notation'
+import { piecesById } from './verovio/svg-line-pieces'
 
 const NOTES = 'notes'
 const LYRICS = 'lyrics'
@@ -33,18 +34,21 @@ function answerIds(staff: StaffId, event: NotesEvent, layer: number): Unprinted 
         markId(staff, event.tick, layer, `finger${i}`),
       ])
     : []
+  const articulated = notes
+    ? (event.marks?.articulations ?? []).map((kind) => markId(staff, event.tick, layer, kind))
+    : []
   const sung = answers.includes(LYRICS)
     ? (event.lyrics ?? []).flatMap((syllable, verse) =>
         syllable ? [verseId(staff, event.tick, layer, verse)] : [],
       )
     : []
   return {
-    ids: [...marks, ...held, ...sung],
+    ids: [...marks, ...held, ...articulated, ...sung],
     events: notes ? [eventId(staff, event, layer)] : [],
   }
 }
 
-export function unprintedIds(score: Score, answersHidden: boolean): Unprinted {
+function unprintedIds(score: Score, answersHidden: boolean): Unprinted {
   const answering = answersHidden || score.answersHidden === true
   const found = score.measures.flatMap((measure) =>
     score.staves.flatMap((staff) =>
@@ -121,11 +125,6 @@ function beamParts(svg: Element, blank: ReadonlySet<Element>): Element[] {
   })
 }
 
-const found = (svg: Element, id: string): Element[] => {
-  const element = svg.querySelector(`[id="${id}"]`)
-  return element ? [element] : []
-}
-
 interface Unprinting {
   readonly shown: boolean
   readonly answers: boolean
@@ -133,9 +132,10 @@ interface Unprinting {
 
 export function markHidden(svg: Element, score: Score, { shown, answers }: Unprinting): () => void {
   const { ids, events } = unprintedIds(score, answers)
-  const blank = new Set(events.flatMap((id) => found(svg, id)))
+  const pieces = piecesById(svg)
+  const blank = new Set(events.flatMap((id) => pieces.get(id) ?? []))
   const marked = [
-    ...ids.flatMap((id) => found(svg, id)),
+    ...ids.flatMap((id) => pieces.get(id) ?? []),
     ...[...blank].flatMap(drawnParts),
     ...beamParts(svg, blank),
   ]

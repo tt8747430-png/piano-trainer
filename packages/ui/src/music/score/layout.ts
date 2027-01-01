@@ -19,6 +19,7 @@ export interface ScoreLayout {
   readonly graces?: readonly Head[]
   readonly columns?: readonly Column[]
   readonly rests?: readonly Rest[]
+  readonly hiddenRests?: readonly HiddenRest[]
   readonly signs?: readonly Sign[]
   readonly labels?: readonly StaffLabel[]
   readonly syllables?: readonly Lyric[]
@@ -56,6 +57,8 @@ export interface Rest extends Extent {
   readonly tick: Tick
   readonly layer?: number
 }
+
+export type HiddenRest = Pick<Rest, 'staff' | 'tick' | 'layer'>
 
 export interface Column extends Extent {
   readonly staff: StaffId
