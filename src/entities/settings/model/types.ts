@@ -148,7 +148,7 @@ export const SOFTEST_MAX = 64
 export const CHORD_WINDOWS = ['tight', 'normal', 'loose'] as const
 export type ChordWindow = (typeof CHORD_WINDOWS)[number]
 
-export const MIDI_COMMANDS = ['play', 'next', 'previous', 'undo'] as const
+export const MIDI_COMMANDS = ['play', 'next', 'previous', 'loop', 'hearBar', 'undo'] as const
 export type MidiCommand = (typeof MIDI_COMMANDS)[number]
 export type MidiCommands = Readonly<Record<MidiCommand, number | null>>
 
@@ -379,7 +379,7 @@ export const DEFAULT_MIDI: MidiSettings = {
   filterControllers: false,
   softest: 0,
   chordWindow: 'normal',
-  commands: { play: null, next: null, previous: null, undo: null },
+  commands: { play: null, next: null, previous: null, loop: null, hearBar: null, undo: null },
   latency: {},
 }
 

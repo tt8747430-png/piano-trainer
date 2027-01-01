@@ -35,6 +35,8 @@ const withPedal = (
     play: free('play'),
     next: free('next'),
     previous: free('previous'),
+    loop: free('loop'),
+    hearBar: free('hearBar'),
     undo: free('undo'),
     [command]: controller,
   }

@@ -344,6 +344,8 @@
       "play": "Play or stop",
       "next": "Next bar",
       "previous": "Previous bar",
+      "loop": "Loop the bar, or stop the loop",
+      "hearBar": "Hear the bar in Wait mode",
       "undo": "Undo",
       "listening": "Press a pedal or pad…",
       "set": "Set",

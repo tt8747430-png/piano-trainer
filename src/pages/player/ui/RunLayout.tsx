@@ -178,6 +178,7 @@ export function RunLayout({
     performance,
     practice,
     play: result ? () => again(() => undefined) : start,
+    loop: player.toggleLoop,
     playsOnly: result !== null || byEar,
   })
   if (result) {

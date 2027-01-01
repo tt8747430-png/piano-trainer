@@ -8,6 +8,8 @@ export function usePlayerPedals({
   performance,
   practice,
   play,
+  loop,
+  hearBar,
   playsOnly = false,
 }: {
   performance: Performance
@@ -15,6 +17,8 @@ export function usePlayerPedals({
     readonly state: Pick<Practice['state'], 'playing' | 'beatGroup'>
   }
   play: () => void
+  loop: () => void
+  hearBar?: (() => void) | undefined
   playsOnly?: boolean
 }): void {
   const turn = (by: -1 | 1) => {
@@ -29,5 +33,6 @@ export function usePlayerPedals({
     play: practice.state.playing ? practice.stop : play,
     next: () => turn(1),
     previous: () => turn(-1),
+    ...(playsOnly ? {} : { loop, ...(hearBar ? { hearBar } : {}) }),
   })
 }

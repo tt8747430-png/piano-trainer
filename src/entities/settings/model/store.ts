@@ -361,6 +361,8 @@ function midiCommands(value: unknown): MidiCommands {
     play: learned(saved.play),
     next: learned(saved.next),
     previous: learned(saved.previous),
+    loop: learned(saved.loop),
+    hearBar: learned(saved.hearBar),
     undo: learned(saved.undo),
   }
 }

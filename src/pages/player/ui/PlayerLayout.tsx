@@ -266,6 +266,8 @@ export function PlayerLayout({
     performance,
     practice,
     play: played.shown ? () => again(() => undefined) : practice.play,
+    loop: player.toggleLoop,
+    hearBar: hearsBar ? practice.hearBar : undefined,
     playsOnly: played.shown !== null,
   })
   if (played.shown)
