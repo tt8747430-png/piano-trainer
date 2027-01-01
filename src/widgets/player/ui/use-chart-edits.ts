@@ -126,16 +126,20 @@ export function useChartEdits(hand: ChordTrackInHand, band: ArrangerPlay) {
     (index: number, change: Partial<Pick<SheetSection, 'kind' | 'repeats' | 'variation'>>) =>
       inSection(index, (each) => ({ ...each, ...change })),
   )
-  const addKeyChord = (chord: Chord) => {
-    if (picked && chordAt(shown, picked)) {
-      inSection(picked.section, (each) => setChord(each, picked.index, chord))
-      return
-    }
+  const writeChord = (chord: Chord) => {
     const last = shown.sections.length - 1
     const section = shown.sections[last]
     if (!section) return
     setAdded({ section: last, index: sectionChords(section).length })
     inSection(last, (each) => insertChord(each, sectionChords(each).length, chord, meter))
+  }
+  const addKeyChord = (chord: Chord) => {
+    hear(chord)
+    if (picked && chordAt(shown, picked)) {
+      inSection(picked.section, (each) => setChord(each, picked.index, chord))
+      return
+    }
+    writeChord(chord)
   }
   const duplicateAt = useLatestCallback((index: number) => {
     hand.edit((sheet) => duplicateSection(sheet, index))
@@ -160,6 +164,7 @@ export function useChartEdits(hand: ChordTrackInHand, band: ArrangerPlay) {
     duplicateSection: duplicateAt,
     deleteSection,
     addKeyChord,
+    writeChord,
     hear,
     undoable,
   }

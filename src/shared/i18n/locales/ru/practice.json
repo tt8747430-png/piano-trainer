@@ -910,6 +910,8 @@
     "keyChords": "Аккорды: {{key, midSentence}}",
     "keyChord": "{{chord}}: нажмите или перетащите в такт",
     "keyChordTip": "Нажмите или перетащите в такт",
+    "writePlayed": "Записывать сыгранные аккорды",
+    "writePlayedHow": "Каждый аккорд с клавиатуры добавляется в конец",
     "oftenAfter": "Часто после {{chord}}",
     "arranger": {
       "title": "{{name}} на синтезаторе",

@@ -288,7 +288,13 @@ export function ChordPlayer({
               hand={hand}
               panel={panel}
               onPanel={onPanel}
-              keyChords={{ offered, onAdd: edits.addKeyChord }}
+              keyChords={{
+                offered,
+                onAdd: edits.addKeyChord,
+                onPlayed: (chord) => {
+                  if (!playing && opened === null) edits.writeChord(chord)
+                },
+              }}
               styles={{ book, value: style.id, onChoose: chooseStyle }}
               arranger={place === 'panel' ? arranger : null}
               chart={{ show, onShow }}

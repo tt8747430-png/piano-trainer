@@ -1,16 +1,15 @@
 import { Drum, FileText, KeyboardMusic, Music } from 'lucide-react'
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Rail, RailPanel } from '@piano/ui'
 import { useKeyName } from '@piano/ui/lib'
-import type { Chord } from '@piano/music'
 import type { Style, StyleBook } from '@/entities/pattern'
 import { useOpenShortcuts } from '@/features/shortcuts-help'
 import { useSearchPalette } from '@/shared/lib'
 import type { ChordTrackInHand } from '../model/use-chord-track'
 import type { ChordPanel, ChordShow } from '../model/view'
 import { ChartBody, FollowRow, StyleRows } from './ChordPlayerPanels'
-import { KeyChords, type OfferedChords } from './KeyChords'
+import { KeyChords } from './KeyChords'
 
 const RAIL: readonly {
   readonly panel: Exclude<ChordPanel, 'none'>
@@ -34,7 +33,7 @@ export function ChordPlayerRail({
   hand: ChordTrackInHand
   panel: ChordPanel
   onPanel(panel: ChordPanel): void
-  keyChords: { readonly offered: OfferedChords; onAdd(chord: Chord): void }
+  keyChords: Omit<ComponentProps<typeof KeyChords>, 'musicKey'>
   styles: { readonly book: StyleBook; readonly value: string; onChoose(style: Style): void }
   arranger: ReactNode
   chart: { readonly show: ChordShow; onShow(show: ChordShow): void }
