@@ -15,6 +15,7 @@ import { ChangePasswordPage, EditProfilePage, EmailPage } from '@/pages/settings
 import { allLocalesReady } from '@/shared/i18n'
 import { SignedIn } from '@/shared/lib/account/testing/signed-in'
 import { SignedOut } from '@/shared/lib/account/testing/signed-out'
+import { IN_PLACE } from '@/shared/lib'
 import { FullScreenLayout } from '../FullScreenLayout'
 import { opensAsDialog } from './background'
 import { SettingsDialogHost } from './SettingsDialogHost'
@@ -113,7 +114,7 @@ async function open(entries: string[], width: number, Account = SignedOut) {
     await screen.unmount()
     await show(make())
   }
-  return { history, reload }
+  return { history, router, reload }
 }
 
 const settingsWindow = page.getByRole('dialog')
@@ -138,6 +139,19 @@ it('opens over a full-screen page and closes back to it', async () => {
   await settingsWindow.getByRole('button', { name: 'Close' }).click()
   await closed()
   expect(history.location.href).toBe('/edit?takes=true')
+})
+
+it('stays open while the page under it changes, and closes to the page as it is now', async () => {
+  const { history, router } = await open(['/songs', '/edit?tempo=60', '/settings/about'], 1280)
+  await expect.element(settingsWindow).toBeVisible()
+  await router.navigate({ href: '/edit?tempo=66', ...IN_PLACE })
+  await expect.poll(() => history.location.href).toBe('/edit?tempo=66')
+  await expect.element(settingsWindow).toBeVisible()
+  await settingsWindow.getByRole('button', { name: 'Close' }).click()
+  await closed()
+  await expect.poll(() => history.location.href).toBe('/edit?tempo=66')
+  history.back()
+  await expect.poll(() => history.location.href).toBe('/songs')
 })
 
 it('opens over the page before signing in, never over the sign-in page', async () => {

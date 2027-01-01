@@ -97,8 +97,13 @@ export function SettingsDialogHost() {
       onClose={() => {
         const { href, index } = backgroundBehind()
         const steps = index === undefined ? 0 : history.location.state.__TSR_index - index
-        if (steps > 0) history.go(-steps)
-        else void navigate({ href, replace: true })
+        const show = () => void navigate({ href, replace: true })
+        if (steps <= 0) return show()
+        const returned = history.subscribe(() => {
+          returned()
+          if (history.location.href !== href) show()
+        })
+        history.go(-steps)
       }}
     >
       <Pane />
