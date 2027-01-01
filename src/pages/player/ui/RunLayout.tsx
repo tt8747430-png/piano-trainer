@@ -2,6 +2,7 @@ import {
   CountInBeat,
   type KeyMark,
   nameMark,
+  type RunNext,
   RunSummary,
   type Tile,
   useSongRun,
@@ -51,7 +52,8 @@ export function RunLayout({
   music,
   place: placed,
   scale,
-  onNextKey,
+  onNext,
+  unaided = false,
   tempoInfo,
 }: {
   tile: Tile
@@ -67,7 +69,8 @@ export function RunLayout({
   music?: ReactNode
   place?: RunPlace | null
   scale?: string
-  onNextKey?: (() => void) | undefined
+  onNext?: RunNext | undefined
+  unaided?: boolean
   tempoInfo?: string
 }) {
   const { t } = useTranslation(['player', 'music', 'common'])
@@ -105,8 +108,10 @@ export function RunLayout({
     () =>
       music === undefined && view.mode === 'listen'
         ? new Map<Midi, KeyMark>((chord?.keys ?? []).map((key) => [key.midi, nameMark(key)]))
-        : player.marks,
-    [music, view.mode, chord, player.marks],
+        : unaided && view.mode !== 'listen'
+          ? new Map<Midi, KeyMark>()
+          : player.marks,
+    [music, view.mode, chord, player.marks, unaided],
   )
   const keysNow = useMemo(() => [...marks.keys()], [marks])
   const extras: SettingsExtras = {
@@ -149,12 +154,13 @@ export function RunLayout({
             onMistakes: (bars) => again(() => player.setLoop(bars)),
             onRetry: (tempo) => again(() => player.setTempo(tempo)),
             tempoNow: player.tempo,
-            onNextKey: onNextKey
-              ? () => {
-                  dismiss()
-                  onNextKey()
-                }
-              : undefined,
+            onNext: onNext && {
+              label: onNext.label,
+              go: () => {
+                dismiss()
+                onNext.go()
+              },
+            },
             done: onClose,
             bars: {
               pickup: opensOnPickup(performance.bars, performance.meter),
@@ -187,7 +193,7 @@ export function RunLayout({
         prompt={
           waits || player.feedback ? (
             <div className="min-w-0 flex-1 large-text:basis-auto">
-              <ModePrompt feedback={player.feedback} className="justify-start" />
+              <ModePrompt feedback={player.feedback} answers={!unaided} className="justify-start" />
             </div>
           ) : rhythm && onSide ? (
             <RhythmMeter
@@ -197,13 +203,13 @@ export function RunLayout({
           ) : null
         }
         next={
-          onNextKey ? (
+          onNext ? (
             <Button
               tone="link"
               className="-my-1 shrink-0 large-text:my-0 large-text:min-w-0 large-text:shrink large-text:text-end large-text:button-wraps"
-              onClick={onNextKey}
+              onClick={onNext.go}
             >
-              {t('music:run.nextKey')}
+              {onNext.label}
               <ChevronRight data-icon="inline-end" aria-hidden />
             </Button>
           ) : null

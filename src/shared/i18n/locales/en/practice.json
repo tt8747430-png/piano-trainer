@@ -17,7 +17,8 @@
     "metronome": "Metronome",
     "circleOfFifths": "Circle of fifths",
     "tuner": "Tuner",
-    "exercises": "Exercises"
+    "exercises": "Exercises",
+    "sightReading": "Sight-reading"
   },
   "about": {
     "chords": "Chord types, voicings, inversions",
@@ -30,7 +31,8 @@
     "exercises": "Technique, book by book",
     "metronome": "Tempo, time signature and subdivision",
     "circleOfFifths": "Every key and its signature",
-    "tuner": "Pitch measured against concert A"
+    "tuner": "Pitch measured against concert A",
+    "sightReading": "New music to read every time"
   },
   "toolValue": {
     "metronome": "{{bpm}} BPM · {{meter}}",

@@ -181,6 +181,7 @@ const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
       search: readScalesSearch({ root: search.root, kind: search.kind, show: 'chords' }),
     }),
   '/shell/play/chromatic': toPractice,
+  '/shell/practice/sight-reading': toPractice,
   '/shell/play/jam': ({ search }) => {
     const key = keyFromParam(readJamSearch(search).key)
     return up({

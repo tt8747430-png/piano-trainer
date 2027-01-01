@@ -33,13 +33,20 @@ import {
   familiesOf,
   familiesParam,
   JAM_CHORDS,
+  SIGHT_READING_PIECES,
   type ChromaticSearch,
   type ExerciseSearch,
   type JamSearch,
   type PlayerSearch,
   type ProgressionSearch,
+  type SightReadingSearch,
   type WalkSearch,
 } from '@/pages/player'
+import {
+  SIGHT_READING_BARS,
+  SIGHT_READING_BEATS,
+  SIGHT_READING_LEVELS,
+} from '@/shared/lib/exercise'
 import { JAM_LENGTHS } from '@/features/jam'
 import {
   EDITOR_PANELS,
@@ -205,6 +212,44 @@ export function readChromaticSearch(raw: Raw): ChromaticSearch {
 }
 export const chromaticSearch = routeSearch(readChromaticSearch, CHROMATIC_DEFAULTS)
 export const CHROMATIC_KEPT: readonly (keyof ChromaticSearch & string)[] = ['direction', ...PLAYING]
+
+const SIGHT_READING_DEFAULTS: SightReadingSearch = {
+  ...PRACTICE_DEFAULTS,
+  mode: 'wait',
+  level: 1,
+  key: C_MAJOR_PARAM,
+  beats: 4,
+  bars: 8,
+}
+export function readSightReadingSearch(raw: Raw): SightReadingSearch {
+  const key = readKey(raw.key)
+  return {
+    ...practiceView(raw),
+    mode: valueOr(isMode, raw.mode, SIGHT_READING_DEFAULTS.mode),
+    level: valueOr(isOneOf(SIGHT_READING_LEVELS), raw.level, SIGHT_READING_DEFAULTS.level),
+    key: key ? keyParam(key) : SIGHT_READING_DEFAULTS.key,
+    beats: valueOr(isOneOf(SIGHT_READING_BEATS), raw.beats, SIGHT_READING_DEFAULTS.beats),
+    bars: valueOr(isOneOf(SIGHT_READING_BARS), raw.bars, SIGHT_READING_DEFAULTS.bars),
+    piece: wholeIn(raw.piece, 1, SIGHT_READING_PIECES, undefined),
+    cover: raw.cover === true ? true : undefined,
+    hints: raw.hints === true ? true : undefined,
+  }
+}
+export const sightReadingSearch = routeSearch(readSightReadingSearch, {
+  speedTraining: PRACTICE_DEFAULTS.speedTraining,
+  swing: PRACTICE_DEFAULTS.swing,
+})
+export const SIGHT_READING_KEPT: readonly (keyof SightReadingSearch & string)[] = [
+  'level',
+  'key',
+  'beats',
+  'bars',
+  'cover',
+  'hints',
+  'tempo',
+  'hands',
+  'mode',
+]
 
 const PROGRESSION_PLAYER_DEFAULTS: ProgressionSearch = {
   ...PRACTICE_DEFAULTS,

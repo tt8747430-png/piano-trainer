@@ -1,6 +1,14 @@
 import { TakeNotFound } from '@/pages/not-found'
+import { anotherPiece } from '@/pages/player'
 import { scaleHasChords } from '@piano/music'
-import { createRoute, lazyRouteComponent, notFound, rootRouteId } from '@tanstack/react-router'
+import {
+  createRoute,
+  defaultStringifySearch,
+  lazyRouteComponent,
+  notFound,
+  redirect,
+  rootRouteId,
+} from '@tanstack/react-router'
 import { ensureContent } from './content'
 import { notFoundIn, shellRoute, fullScreenRoute } from './layout-routes'
 import {
@@ -21,7 +29,10 @@ import {
   readJamSearch,
   readPlayerSearch,
   readProgressionPlayerSearch,
+  readSightReadingSearch,
   readWalkSearch,
+  SIGHT_READING_KEPT,
+  sightReadingSearch,
   WALK_KEPT,
   walkSearch,
 } from './player-search'
@@ -30,6 +41,7 @@ import { playerScreens } from './screens'
 
 const restorePiece = restoreView(readPlayerSearch, PLAYER_KEPT)
 const restoreWalk = restoreView(readWalkSearch, WALK_KEPT)
+const restoreSightReading = restoreView(readSightReadingSearch, SIGHT_READING_KEPT)
 const restoreExercise = restoreView(readExerciseSearch, EXERCISE_KEPT)
 const playerRoute = createRoute({
   getParentRoute: () => fullScreenRoute,
@@ -65,6 +77,22 @@ const chromaticRoute = createRoute({
   ...remembered(readChromaticSearch, CHROMATIC_KEPT),
   staticData: { pending: 'run', remembered: true },
   component: lazyRouteComponent(playerScreens, 'ChromaticPlayerPage'),
+})
+const sightReadingRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/practice/sight-reading',
+  ...sightReadingSearch,
+  staticData: { pending: 'run', remembered: SIGHT_READING_KEPT },
+  beforeLoad: (context) => {
+    restoreSightReading(context)
+    const { cause, location, search } = context
+    if (cause === 'preload' || search.piece !== undefined) return
+    throw redirect({
+      href: `${location.pathname}${defaultStringifySearch({ ...location.search, piece: anotherPiece() })}`,
+      replace: true,
+    })
+  },
+  component: lazyRouteComponent(playerScreens, 'SightReadingPage'),
 })
 const jamRoute = createRoute({
   getParentRoute: () => shellRoute,
@@ -136,6 +164,14 @@ const takeRoute = createRoute({
 })
 
 export const playerRoutes = {
-  shell: { walkRoute, chromaticRoute, jamRoute, exerciseRoute, progressionPlayerRoute, takeRoute },
+  shell: {
+    walkRoute,
+    chromaticRoute,
+    sightReadingRoute,
+    jamRoute,
+    exerciseRoute,
+    progressionPlayerRoute,
+    takeRoute,
+  },
   fullScreen: { playerRoute, exampleEditRoute, editRoute },
 }

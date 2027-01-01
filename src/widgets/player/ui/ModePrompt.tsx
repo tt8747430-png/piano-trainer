@@ -6,6 +6,19 @@ import { cn, formatPercent, useLocale, useNoteSpelling } from '@piano/ui/lib'
 import type { NoteSpeller, SpelledNote } from '@piano/music'
 import type { AskedNotes, ModeFeedback } from '../model/mode-feedback'
 
+function unaidedSentence(feedback: ModeFeedback, t: TFunction<'player'>): string | null {
+  switch (feedback.kind) {
+    case 'play':
+      return t('prompt.read')
+    case 'not':
+      return t('prompt.again')
+    case 'octave':
+      return t(`prompt.${feedback.way}`)
+    default:
+      return null
+  }
+}
+
 function sentenceOf(feedback: ModeFeedback, t: TFunction<'player'>, spell: NoteSpeller): string {
   const names = (notes: readonly SpelledNote[] = []) => notes.map(spell).join(' ')
   const asked = ([first, second]: AskedNotes) =>
@@ -150,14 +163,17 @@ function Shown({ feedback, sentence }: { feedback: ModeFeedback; sentence: strin
 
 export function ModePrompt({
   feedback,
+  answers = true,
   className,
 }: {
   feedback: ModeFeedback | null
+  answers?: boolean
   className?: string
 }) {
   const { t } = useTranslation('player')
   const spell = useNoteSpelling()
-  const sentence = feedback ? sentenceOf(feedback, t, spell) : ''
+  const unaided = feedback && !answers ? unaidedSentence(feedback, t) : null
+  const sentence = unaided ?? (feedback ? sentenceOf(feedback, t, spell) : '')
   return (
     <div className="@container">
       <p aria-live="polite" className="sr-only">
@@ -170,7 +186,17 @@ export function ModePrompt({
           className,
         )}
       >
-        {feedback ? <Shown feedback={feedback} sentence={sentence} /> : null}
+        {unaided ? (
+          <span
+            className={cn(
+              feedback?.kind === 'play' ? 'text-muted-foreground' : 'text-destructive-text',
+            )}
+          >
+            {unaided}
+          </span>
+        ) : feedback ? (
+          <Shown feedback={feedback} sentence={sentence} />
+        ) : null}
       </div>
     </div>
   )

@@ -2,6 +2,7 @@ import { opensOnPickup } from '@piano/music'
 import type { ScoreLayout } from '@piano/ui/score'
 import { BarTargets } from './BarTargets'
 import { CircledNotes } from './CircledNotes'
+import { CoveredBars } from './CoveredBars'
 import { LoopWeakBars } from './LoopWeakBars'
 import { LoopHandles } from './LoopHandles'
 import { SheetLabels } from './SheetLabels'
@@ -32,6 +33,7 @@ export function SheetOverlay({
     chordSymbols,
     tempos,
     loop,
+    coveredBefore,
     weak,
     verdicts,
     annotations,
@@ -75,6 +77,7 @@ export function SheetOverlay({
           onLoop={onLoopChange}
         />
       ))}
+      <CoveredBars layout={layout} count={coveredBefore - firstBar} />
       {loop ? (
         <LoopHandles
           layout={layout}

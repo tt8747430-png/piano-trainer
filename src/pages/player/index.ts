@@ -9,4 +9,10 @@ export { ExercisePlayerPage } from './ui/ExercisePlayerPage'
 export { JamPlayerPage } from './ui/JamPlayerPage'
 export { PlayerPage } from './ui/PlayerPage'
 export { ProgressionPlayerPage } from './ui/ProgressionPlayerPage'
+export {
+  anotherPiece,
+  SIGHT_READING_PIECES,
+  type SightReadingSearch,
+} from './model/sight-reading-search'
+export { SightReadingPage } from './ui/SightReadingPage'
 export { WalkPlayerPage } from './ui/WalkPlayerPage'

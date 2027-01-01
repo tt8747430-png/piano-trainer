@@ -49,7 +49,7 @@ export function ExercisePlayerPage() {
 }
 
 function ExerciseScreen({ exercise }: { exercise: Exercise }) {
-  const { t } = useTranslation('player')
+  const { t } = useTranslation(['player', 'music'])
   const { t: tp } = useTranslation('practice')
   const paintedHands = useHandsOptions({ painted: true })
   const [page, setPage] = useState('main')
@@ -129,7 +129,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
           onLoopChange={player.setLoop}
         />
       }
-      onNextKey={goOn}
+      onNext={goOn && { label: t('music:run.nextKey'), go: goOn }}
       setup={
         <>
           <ExerciseMusicFields exercise={exercise} choice={choice} onChange={changeMusic} />

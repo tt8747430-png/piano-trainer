@@ -37,6 +37,10 @@ interface RunShown {
 
 const FASTER = 8
 const NO_CHORDS: RunShown['chords'] = []
+export interface RunNext {
+  readonly label: string
+  readonly go: () => void
+}
 interface SongRun {
   readonly run: RunShown
   readonly jam?: boolean
@@ -44,7 +48,7 @@ interface SongRun {
   readonly attempt: number
   readonly onMistakes: (bars: { first: number; last: number }) => void
   readonly onRetry: (tempo: number) => void
-  readonly onNextKey?: (() => void) | undefined
+  readonly onNext?: RunNext | undefined
   readonly onListen?: () => void
   readonly done?: () => void
   readonly bars?: {
@@ -84,7 +88,7 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
     attempt,
     onMistakes,
     onRetry,
-    onNextKey,
+    onNext,
     onListen,
     done,
     bars: strip,
@@ -115,10 +119,10 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
       tempoNow === run.tempo && !mistakes && perfect ? run.tempo + FASTER : tempoNow
     const retry =
       retryTempo === run.tempo ? t(`${r}.retry`) : t(`${r}.retryAt`, { tempo: retryTempo })
-    const nextFirst = onNextKey !== undefined && perfect
-    const next = onNextKey ? (
-      <Button tone={nextFirst ? 'primary' : 'outline'} size="large" onClick={onNextKey}>
-        {t(`${r}.nextKey`)}
+    const nextFirst = onNext !== undefined && perfect
+    const next = onNext ? (
+      <Button tone={nextFirst ? 'primary' : 'outline'} size="large" onClick={onNext.go}>
+        {onNext.label}
       </Button>
     ) : null
     const acts = (

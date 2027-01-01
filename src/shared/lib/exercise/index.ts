@@ -24,6 +24,16 @@ export {
   type HanonNumber,
   type HanonRhythm,
 } from './hanon'
+export {
+  SIGHT_READING_BARS,
+  SIGHT_READING_BEATS,
+  SIGHT_READING_LEVELS,
+  sightReading,
+  type SightReadingBars,
+  type SightReadingBeats,
+  type SightReadingChoice,
+  type SightReadingLevel,
+} from './sight-reading'
 export { fiveFinger } from './technique'
 export { scaleRoutine } from './routine'
 export { voicingDrill } from './voicing-drill'

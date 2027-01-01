@@ -75,11 +75,11 @@ function hashOf(text: string): string {
   return hash.toString(36)
 }
 
-export function atAnyTempo(search: string): string {
+export function atAnyTempoOrPiece(search: string): string {
   const kept = search
     .replace(/^\?/, '')
     .split('&')
-    .filter((param) => param !== '' && !param.startsWith('tempo='))
+    .filter((param) => param !== '' && !/^(tempo|piece)=/.test(param))
   return kept.length > 0 ? `?${kept.join('&')}` : ''
 }
 

@@ -608,7 +608,9 @@
     "lower": "An octave lower",
     "higher": "An octave higher",
     "follow": "Play, and the music follows you",
-    "comesIn": "Press Play. The music waits where your hand comes in"
+    "comesIn": "Press Play. The music waits where your hand comes in",
+    "read": "Read and play",
+    "again": "Not that note. Look again"
   },
   "playThese": "Play {{notes}}",
   "eachHand": "left {{left}}, right {{right}}",
@@ -676,6 +678,26 @@
       "major": "Major",
       "minor": "Minor"
     }
+  },
+  "sightReading": {
+    "level": "Level",
+    "numbered": "Level {{level}}",
+    "levels": {
+      "1": "One hand at a time, five notes each",
+      "2": "Hands together, the left hand holds",
+      "3": "A wider melody, dotted rhythms",
+      "4": "Leaps, rests, bass and chords",
+      "5": "Sixteenths, double notes, Alberti bass"
+    },
+    "time": "Time signature",
+    "length": "Length",
+    "bars_one": "{{count}} bar",
+    "bars_other": "{{count}} bars",
+    "cover": "No looking back",
+    "coverHow": "Each bar is hidden once it is played.",
+    "hints": "Show the keys",
+    "hintsHow": "In Wait mode the next notes are named and marked on the keyboard.",
+    "newPiece": "New piece"
   },
   "rhythm": {
     "verdict": {

@@ -220,3 +220,16 @@ export const CirclePicture: TilePicture = ({ className }) => (
     <path d="M22 8 29 9.9 22 15z" strokeWidth={0.6} className={cn(INK, LINE)} />
   </Frame>
 )
+
+export const ReadingPicture: TilePicture = ({ className }) => (
+  <Frame className={className}>
+    {[0, 1, 2, 3, 4].map((i) => (
+      <path key={i} d={`M5 ${10 + i * 4}H39`} strokeWidth={0.7} className={LINE} />
+    ))}
+    <ellipse cx={33} cy={18} rx={2.6} ry={2} className={INK} />
+    <path d="M35.4 18V7" strokeWidth={1.1} className={LINE} />
+    <circle cx={14} cy={27} r={7} strokeWidth={2} className="fill-tint-yellow-solid stroke-ink" />
+    <circle cx={30} cy={27} r={7} strokeWidth={2} className="fill-tint-yellow-solid stroke-ink" />
+    <path d="M21 26q1-1.6 2 0" fill="none" strokeWidth={2} className={LINE} />
+  </Frame>
+)

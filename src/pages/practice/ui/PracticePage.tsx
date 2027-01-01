@@ -78,13 +78,16 @@ function useGroups(): readonly {
     { id: 'theory', places: pagesOf('theory') },
     {
       id: 'exercises',
-      places: exerciseShelves().map((shelf) => ({
-        key: shelf.key,
-        title: localText(shelf.name, locale),
-        detail: t('exercises.count', { count: exercisesOnShelf(shelf.key).length }),
-        tile: shelfTile(shelf),
-        link: <Link to="/practice/exercises" search={{ book: shelf.key }} state={OPEN_PLAINLY} />,
-      })),
+      places: [
+        page('sightReading'),
+        ...exerciseShelves().map((shelf) => ({
+          key: shelf.key,
+          title: localText(shelf.name, locale),
+          detail: t('exercises.count', { count: exercisesOnShelf(shelf.key).length }),
+          tile: shelfTile(shelf),
+          link: <Link to="/practice/exercises" search={{ book: shelf.key }} state={OPEN_PLAINLY} />,
+        })),
+      ],
     },
     { id: 'tools', places: pagesOf('tools') },
   ]

@@ -43,7 +43,7 @@ it('offers the next key first after a clean run, and says the tempo a slip lower
       tempoNow,
       onMistakes: () => undefined,
       onRetry: () => undefined,
-      onNextKey: () => undefined,
+      onNext: { label: 'Next key', go: () => undefined },
     })
     const screen = await render(<div>{actions}</div>)
     const said = screen

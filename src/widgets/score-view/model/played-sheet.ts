@@ -54,6 +54,7 @@ export interface PlayedSheet {
   readonly annotations: readonly ScoreAnnotation[] | undefined
   readonly loop: BarRange | null
   readonly washed: readonly number[] | undefined
+  readonly coveredBefore: number
   readonly weak: readonly BarRange[] | undefined
   readonly onJump: (beatGroup: number) => void
   readonly onPick: (picked: Picked) => void
