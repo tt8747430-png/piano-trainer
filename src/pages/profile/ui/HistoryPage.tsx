@@ -5,7 +5,7 @@ import { cn, useLocale } from '@piano/ui/lib'
 import { shortDateSaid, weekdaySaid } from '@/shared/lib'
 import { useShownLearner } from '@/shared/lib/account'
 import { Group, ScreenHeader } from '@piano/ui'
-import { useToday } from '@/widgets/practice-days'
+import { historyDayId, useToday } from '@/widgets/practice-days'
 import { usePracticeTime } from '../model/format'
 import { byDay, useHistoryDay, useRunLines } from '../model/runs'
 import { NoHistory, RunRow } from './HistoryPreview'
@@ -140,7 +140,7 @@ export function HistoryPage() {
           </Group>
         ) : (
           days.map(({ day, lines: shown }) => (
-            <Group key={day} title={dayName(day)}>
+            <Group key={day} id={historyDayId(day)} title={dayName(day)}>
               {shown.map((line) => (
                 <RunRow key={line.id} {...line} />
               ))}

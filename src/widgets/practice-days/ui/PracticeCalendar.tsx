@@ -1,17 +1,21 @@
-import { useId, useState } from 'react'
+import { Link } from '@tanstack/react-router'
+import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import {
   dateOfDay,
   lastWeek,
+  localDay,
   monthOf,
   selectDays,
+  selectHistory,
   useProgress,
   type CalendarDay,
 } from '@/entities/progress'
 import { Button } from '@piano/ui'
 import { formatLocale, cn, useLocale } from '@piano/ui/lib'
 import { weekdayMark } from '@/shared/lib'
+import { historyDayId } from '../model/history-day-id'
 import { useToday } from '../model/use-today'
 
 export function PracticeCalendar({
@@ -42,7 +46,15 @@ function Week({ title }: { title: string }) {
   )
 }
 
-function Day({ cell, today }: { cell: CalendarDay; today: string }) {
+function Day({
+  cell,
+  today,
+  opens = false,
+}: {
+  cell: CalendarDay
+  today: string
+  opens?: boolean
+}) {
   const { t } = useTranslation('learn')
   const locale = useLocale()
   const long = new Intl.DateTimeFormat(formatLocale(locale), {
@@ -50,16 +62,15 @@ function Day({ cell, today }: { cell: CalendarDay; today: string }) {
     day: 'numeric',
     month: 'long',
   })
-  return (
-    <span
-      className={cn(
-        'mx-auto grid aspect-square w-full max-w-13 place-items-center rounded-control text-sm tabular-nums',
-        cell.practised && 'bg-tint-orange-solid/50',
-        cell.rested && 'bg-tint-orange',
-        cell.today && ['font-semibold', !cell.practised && !cell.rested && 'bg-muted'],
-        cell.day > today && 'text-muted-foreground',
-      )}
-    >
+  const look = cn(
+    'mx-auto grid aspect-square w-full max-w-13 place-items-center rounded-control text-sm tabular-nums',
+    cell.practised && 'bg-tint-orange-solid/50',
+    cell.rested && 'bg-tint-orange',
+    cell.today && ['font-semibold', !cell.practised && !cell.rested && 'bg-muted'],
+    cell.day > today && 'text-muted-foreground',
+  )
+  const said = (
+    <>
       <span aria-hidden>{dateOfDay(cell.day).getDate()}</span>
       <span className="sr-only">
         {t(
@@ -73,7 +84,14 @@ function Day({ cell, today }: { cell: CalendarDay; today: string }) {
           { day: long.format(dateOfDay(cell.day)) },
         )}
       </span>
-    </span>
+    </>
+  )
+  return opens ? (
+    <Link to="/profile/history" hash={historyDayId(cell.day)} className={cn(look, 'reacts')}>
+      {said}
+    </Link>
+  ) : (
+    <span className={look}>{said}</span>
   )
 }
 
@@ -83,6 +101,8 @@ function Month({ title }: { title: string }) {
   const headingId = useId()
   const days = useProgress(selectDays)
   const today = useToday()
+  const history = useProgress(selectHistory)
+  const played = useMemo(() => new Set(history.map((run) => localDay(new Date(run.at)))), [history])
   const [shift, setShift] = useState(0)
   const weeks = monthOf(days, today, shift)
   const shown = dateOfDay(today)
@@ -141,7 +161,7 @@ function Month({ title }: { title: string }) {
             <tr key={w}>
               {week.map((cell, d) => (
                 <td key={d} className="p-0">
-                  {cell ? <Day cell={cell} today={today} /> : null}
+                  {cell ? <Day cell={cell} today={today} opens={played.has(cell.day)} /> : null}
                 </td>
               ))}
             </tr>
