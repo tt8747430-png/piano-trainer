@@ -599,6 +599,13 @@
     "reachEnd": "Loop to the last bar",
     "close": "Remove the loop, or close"
   },
+  "onScore": {
+    "group": "On the score",
+    "loopBar": "Loop or free a bar",
+    "doubleClick": "Double-click",
+    "loopBars": "Loop several bars",
+    "dragAcross": "Drag across them"
+  },
   "loop": "Loop",
   "back": "Back",
   "play": "Play",

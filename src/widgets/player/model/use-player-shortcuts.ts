@@ -113,4 +113,13 @@ export function usePlayerShortcuts(
       ? [{ label: t('shortcuts.close'), combo: PLAYER_KEYS.close, run: leaveResult }]
       : whilePlaying,
   )
+  useShortcuts(
+    t('onScore.group'),
+    leaveResult
+      ? []
+      : [
+          { label: t('onScore.loopBar'), shown: [], drag: t('onScore.doubleClick') },
+          { label: t('onScore.loopBars'), shown: [], drag: t('onScore.dragAcross') },
+        ],
+  )
 }
