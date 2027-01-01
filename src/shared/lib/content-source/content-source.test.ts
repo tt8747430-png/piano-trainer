@@ -236,6 +236,14 @@ describe('PO', () => {
     expect(po).toContain('#~ msgid "Old link"')
   })
 
+  it('reads a file saved by another editor: a mark at its start, other line ends, wrapped old text', () => {
+    const po = writePo(catalog, 'ru')
+      .replace('#| msgid "Play <1/> now."', '#| msgid ""\n#| "Play <1/> "\n#| "now."')
+      .replace('#~ msgid "Old link"', '#~ msgid ""\n#~ "Old "\n#~ "link"')
+      .replaceAll('\n', '\r\n')
+    expect(readPo(`\uFEFF${po}`)).toEqual({ ok: true, value: catalog })
+  })
+
   it('refuses an entry whose English was edited in the file', () => {
     const po = writePo(catalog, 'ru').replace('msgid "Triads"', 'msgid "Chords"')
     expect(readPo(po)).toMatchObject({ ok: false, field: segmentHash('heading', 'Triads') })

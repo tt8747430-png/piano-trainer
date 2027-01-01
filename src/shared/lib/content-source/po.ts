@@ -56,7 +56,7 @@ interface Draft {
   msgstr?: string
 }
 
-type Field = 'msgctxt' | 'msgid' | 'msgstr'
+type Field = 'msgctxt' | 'msgid' | 'msgstr' | 'prev_src'
 
 const FIELD_LINE = /^(msgctxt|msgid|msgstr)\s+(".*")$/
 
@@ -80,6 +80,14 @@ function readDraft(lines: readonly string[]): Parsed<Draft> {
       const text = unquoted(previous[1] ?? '')
       if (text === null) return refused(line, 'A string in quotes')
       draft.prev_src = text
+      last = 'prev_src'
+      continue
+    }
+    const wrapped = /^#~?\|\s*(".*")$/.exec(line)
+    if (wrapped && last === 'prev_src') {
+      const text = unquoted(wrapped[1] ?? '')
+      if (text === null) return refused(line, 'A string in quotes')
+      draft.prev_src = (draft.prev_src ?? '') + text
       continue
     }
     const body = line.startsWith('#~') ? line.slice(2).trim() : line
@@ -107,7 +115,8 @@ const stateOf = ({ obsolete, fuzzy, msgstr }: Draft): EntryState =>
 
 export function readPo(text: string): Parsed<Catalog> {
   const catalog: Record<string, CatalogEntry> = {}
-  const blocks = text.split(/\n\s*\n/).map((block) => block.split('\n').filter(Boolean))
+  const unmarked = text.replace(/^\uFEFF/, '').replaceAll('\r\n', '\n')
+  const blocks = unmarked.split(/\n\s*\n/).map((block) => block.split('\n').filter(Boolean))
   for (const lines of blocks) {
     if (lines.length === 0) continue
     const read = readDraft(lines)
