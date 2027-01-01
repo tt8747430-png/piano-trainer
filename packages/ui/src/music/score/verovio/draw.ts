@@ -92,6 +92,7 @@ import { chordsUsed, DIAGRAM_WIDTH } from '../chord-diagrams'
 import { squareHeadBrackets, strokeSlurs } from './svg-editorial'
 import { restyleLines, shiftLines } from './svg-lines'
 import { fitHyphens } from './svg-hyphens'
+import { placeWords } from './svg-words'
 import { drawSuspensions } from './svg-suspensions'
 import { turnBeamlets } from './svg-beamlets'
 import { drawStresses } from './svg-stresses'
@@ -329,7 +330,9 @@ function finishMusic(
   const wordsFamily = textFamily(pageTextOf(styles), 'text')
   keepWordsInLine(element, wordsFamily)
   keepWordsOffFingers(element, wordsFamily)
-  fitHyphens(element, textFamily(pageTextOf(styles), 'words'))
+  const sungFamily = textFamily(pageTextOf(styles), 'words')
+  placeWords(element, sungFamily)
+  fitHyphens(element, sungFamily)
   nameSystemsByInstrument(element, score)
 }
 

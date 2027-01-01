@@ -1,0 +1,84 @@
+import { numbers, staffSpace } from './svg-glyphs'
+import { lettersIn } from './svg-letters'
+
+const BEFORE_NOTE = 0.5
+const UNDER_NOTES = 0.5
+const BETWEEN_WORDS = 0.35
+
+export interface SungWord {
+  readonly syllable: Element
+  readonly x: number
+}
+
+const attribute = (element: Element | null | undefined, name: string) =>
+  numbers(element?.getAttribute(name) ?? null)[0] ?? 0
+
+const shift = (element: Element, name: 'x' | 'y', by: number) =>
+  element.setAttribute(name, String(Math.round(attribute(element, name) + by)))
+
+const sizeOf = (syllable: Element) =>
+  attribute([...syllable.querySelectorAll('tspan[font-size]')].at(-1), 'font-size')
+
+export function linesOfWords(system: Element): SungWord[][] {
+  const lines = new Map<number, SungWord[]>()
+  for (const syllable of system.querySelectorAll('g.syl')) {
+    const text = syllable.querySelector('text')
+    const y = attribute(text, 'y')
+    const line = lines.get(y) ?? []
+    line.push({ syllable, x: attribute(text, 'x') })
+    lines.set(y, line)
+  }
+  return [...lines.values()].map((line) => line.toSorted((a, b) => a.x - b.x))
+}
+
+const headsIn = (group: Element) =>
+  [...group.querySelectorAll('.notehead use')].map((head) => {
+    const [x = 0, y = 0] = numbers(head.getAttribute('transform'))
+    return { x, y }
+  })
+
+function stavesOf(system: Element): Element[][] {
+  const staves: Element[][] = []
+  for (const measure of system.querySelectorAll('g.measure'))
+    for (const [at, staff] of [...measure.querySelectorAll('g.staff')].entries())
+      (staves[at] ??= []).push(staff)
+  return staves
+}
+
+export function placeWords(svg: SVGSVGElement, family: string) {
+  const lettersOf = lettersIn(svg, family)
+  const space = staffSpace(svg)
+  if (!lettersOf || !space) return
+
+  const backToNotes = (line: readonly SungWord[]) => {
+    let limit = Infinity
+    for (const { syllable, x } of line.toReversed()) {
+      const letters = lettersOf(syllable)
+      const note = syllable.closest('g.chord') ?? syllable.closest('g.note')
+      const home = note ? Math.min(...headsIn(note).map((head) => head.x)) - BEFORE_NOTE * space : x
+      const room = letters ? limit - BETWEEN_WORDS * sizeOf(syllable) - letters.right : 0
+      const by = Number.isFinite(home) ? Math.max(0, Math.min(home - x, room)) : 0
+      if (by > 0)
+        for (const mark of syllable.querySelectorAll(':scope > :is(text, rect)'))
+          shift(mark, 'x', by)
+      limit = x + by
+    }
+  }
+
+  const clearOfNotes = (staff: readonly Element[]) => {
+    const lowest = Math.max(...staff.flatMap(headsIn).map((head) => head.y)) + space / 2
+    const verses = staff
+      .flatMap((part) => [...part.querySelectorAll('g.verse')])
+      .filter((verse) => attribute(verse.querySelector('g.syl text'), 'y') > lowest)
+    const tops = verses.flatMap((verse) => lettersOf(verse)?.top ?? [])
+    const by = UNDER_NOTES * space - (Math.min(...tops) - lowest)
+    if (!Number.isFinite(by) || by <= 0) return
+    for (const verse of verses)
+      for (const mark of verse.querySelectorAll('text, rect')) shift(mark, 'y', by)
+  }
+
+  for (const system of svg.querySelectorAll('g.system')) {
+    for (const line of linesOfWords(system)) backToNotes(line)
+    for (const staff of stavesOf(system)) clearOfNotes(staff)
+  }
+}

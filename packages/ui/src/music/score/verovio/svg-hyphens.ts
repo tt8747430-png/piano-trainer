@@ -1,5 +1,6 @@
 import { numbers } from './svg-glyphs'
 import { lettersIn } from './svg-letters'
+import { linesOfWords } from './svg-words'
 
 const ABOVE_BASELINE = 0.1
 const BESIDE = 0.03
@@ -39,16 +40,7 @@ export function fitHyphens(svg: SVGSVGElement, family: string) {
   const lettersOf = lettersIn(svg, family)
   if (!lettersOf) return
   for (const system of svg.querySelectorAll('g.system')) {
-    const lines = new Map<number, { syllable: Element; x: number }[]>()
-    for (const syllable of system.querySelectorAll('g.syl')) {
-      const text = syllable.querySelector('text')
-      const y = attribute(text, 'y')
-      const line = lines.get(y) ?? []
-      line.push({ syllable, x: attribute(text, 'x') })
-      lines.set(y, line)
-    }
-    for (const line of lines.values()) {
-      const inOrder = line.toSorted((a, b) => a.x - b.x)
+    for (const inOrder of linesOfWords(system)) {
       for (const [at, { syllable }] of inOrder.entries()) {
         const next = inOrder[at + 1]
         const [hyphen, ...more] = hyphensOf(syllable)
