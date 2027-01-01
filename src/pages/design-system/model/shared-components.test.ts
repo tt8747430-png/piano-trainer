@@ -30,6 +30,9 @@ const REASONS: Readonly<Record<string, string>> = {
   PhoneSearchButton: 'a Button that opens the search',
   LoadFailed: 'StatusMessage for a page that needs the internet, with the way on to Songs',
   NothingFound: 'StatusMessage with the way on to the search',
+  SkillDrillLink: 'a Row that opens the drill of a skill',
+  LatestRuns: 'a Group of RunRow with the learner’s last runs',
+  NextToday: 'a Row with the next part of today’s practice',
 }
 
 const FILES: Readonly<Record<string, string>> = import.meta.glob(
