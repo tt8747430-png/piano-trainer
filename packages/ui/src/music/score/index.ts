@@ -50,6 +50,7 @@ export {
   type BandBox,
   type Picked,
   type MarkBox,
+  MARK_CLASS,
   type ScoreMark,
   type Span,
 } from './selection'

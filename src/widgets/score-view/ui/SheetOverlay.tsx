@@ -82,7 +82,9 @@ export function SheetOverlay({
           onLoop={onLoopChange}
         />
       ))}
-      {covered ? <CoveredBars layout={layout} firstBar={firstBar} covered={covered} /> : null}
+      {covered ? (
+        <CoveredBars layout={layout} firstBar={firstBar} covered={covered} loop={loop} />
+      ) : null}
       {coveredFrom === undefined ? null : <CoveredRest layout={layout} from={coveredFrom} />}
       {loop ? (
         <LoopHandles
