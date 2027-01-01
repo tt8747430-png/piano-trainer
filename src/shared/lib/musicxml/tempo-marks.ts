@@ -27,6 +27,7 @@ interface Speed {
 export interface WrittenTempo extends Speed {
   readonly word?: TempoWord
   readonly text?: string
+  readonly sounds?: number
   readonly flags: TempoFlags
 }
 
@@ -54,7 +55,7 @@ interface OpeningTempo {
   readonly tempoLook?: TempoLook
 }
 
-const unitQuarters = (unit: TempoUnit) => 4 * unitLength(unit)
+export const unitQuarters = (unit: TempoUnit) => 4 * unitLength(unit)
 const quartersOf = ({ tempo, unit = '4' }: Speed) => tempo * unitQuarters(unit)
 
 function flagsTogether(one: TempoFlags, other: TempoFlags): TempoFlags {
@@ -130,10 +131,13 @@ const inBeats = (mark: number, unit: TempoUnit | undefined, meter: Meter) =>
 
 const withoutApprox = ({ approx: _, ...flags }: TempoFlags): TempoFlags => flags
 
-function openingOf({ tempo, to, unit, text, flags }: PlacedTempo, meter: Meter): OpeningTempo {
+function openingOf(
+  { tempo, sounds, to, unit, text, flags }: PlacedTempo,
+  meter: Meter,
+): OpeningTempo {
   const look = tempoLookOf(flags) ?? tempoLookOf(withoutApprox(flags))
   return {
-    tempo: inBeats(tempo, unit, meter),
+    tempo: inBeats(sounds ?? tempo, unit, meter),
     ...(to === undefined ? {} : { tempoTo: inBeats(to, unit, meter) }),
     ...(unit && unit !== beatOf(meter) ? { tempoUnit: unit } : {}),
     ...(text ? { tempoText: text } : {}),

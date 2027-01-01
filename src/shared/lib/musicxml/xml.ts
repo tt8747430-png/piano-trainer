@@ -50,6 +50,8 @@ function unescape(text: string): string {
   })
 }
 
+const STYLED_TEXT: ReadonlySet<string> = new Set(['text', 'b', 'i', 'u', 's', 'sub', 'sup', 'font'])
+
 const NAME = /[A-Za-z_:][-\w.:]*/y
 const SPACE = /\s*/y
 const ATTR = /([A-Za-z_:][-\w.:]*)\s*=\s*("([^"]*)"|'([^']*)')/y
@@ -142,7 +144,7 @@ export function parseXml(text: string): XmlElement {
       } else {
         const end = text.indexOf('<', at)
         const run = text.slice(at, end < 0 ? text.length : end)
-        if (run.trim() === '') blank = run
+        if (run.trim() === '' && !STYLED_TEXT.has(tag)) blank = run
         else children.push(unescape(run))
         at = end < 0 ? text.length : end
       }

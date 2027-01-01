@@ -55,7 +55,7 @@ import { readSongFileData } from './app-data'
 import { keepNeededBeams } from './imported-beams'
 import { printedName } from './part-names'
 
-export const LEFT_KINDS = [...LEFT_OUT, 'tempo', 'words'] as const
+export const LEFT_KINDS = [...LEFT_OUT, 'tempo'] as const
 export type LeftKind = (typeof LEFT_KINDS)[number]
 export type LeftCounts = Readonly<Partial<Record<LeftKind, number>>>
 
@@ -392,6 +392,9 @@ const hasPianoClefs = (score: ReadScore, { staves: [upper, lower] }: ReadPart): 
   score.staves[upper]?.clef === 'treble' &&
   score.staves[lower]?.clef === 'bass'
 
+const isVoicePart = (score: ReadScore, part: ReadPart): boolean =>
+  instrumentNamed(part.name) === 'voice' && !hasPianoClefs(score, part)
+
 function pianoPartOf(score: ReadScore): ReadPart | undefined {
   const several = score.parts.filter(
     (part) => part.staves.length >= 2 && part.instruments === undefined,
@@ -402,7 +405,7 @@ function pianoPartOf(score: ReadScore): ReadPart | undefined {
     named('piano') ??
     named('organ') ??
     several.findLast((part) => hasPianoClefs(score, part)) ??
-    several.at(-1)
+    several.findLast((part) => instrumentNamed(part.name) !== 'voice')
   )
 }
 
@@ -453,7 +456,9 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
       ? held.staves.length === 1
         ? held.name
         : undefined
-      : part && (part.staves.length === 1 || (part !== pianoPart && isKeyboardPart(score, part)))
+      : part &&
+          (part.staves.length === 1 ||
+            (part !== pianoPart && (isKeyboardPart(score, part) || isVoicePart(score, part))))
         ? printedName(part)
         : undefined
     return {

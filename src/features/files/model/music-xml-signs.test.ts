@@ -106,8 +106,11 @@ it.each([
   expect(throughMuseScore(notes)).toBe(notes)
 })
 
-it('writes a notehead in square brackets with the round ones MusicXML has', () => {
-  expect(readBack(xmlOf('C5/2[head:square-bracketed] D5/2'))).toBe('C5/2[head:bracketed] D5/2')
+it('writes a notehead in square brackets with the round ones MusicXML has, and reads it back square', () => {
+  const notes = 'C5/2[head:square-bracketed] D5/2'
+  const xml = xmlOf(notes)
+  expect(xml).toContain('<notehead parentheses="yes">normal</notehead>')
+  expect(readBack(xml)).toBe(notes)
 })
 
 it('writes a turned stem for MuseScore', () => {

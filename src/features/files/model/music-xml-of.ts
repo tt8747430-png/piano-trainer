@@ -146,8 +146,6 @@ export function musicXmlOf(
     ...(names.translator ? { translator: names.translator } : {}),
     ...(names.rights ? { rights: names.rights } : {}),
     ...(names.source ? { source: names.source } : {}),
-    staffNames: names.staffNames,
-    pianoName: piano,
     pianoHidden: draft.leadSheet,
     tempoLook: fullLayout(format).tempoLook,
     style: notationStyleOf(music.notation, format),

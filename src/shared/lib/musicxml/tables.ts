@@ -85,6 +85,16 @@ export const WEIGHTED_LINES = ['line-thick', 'line-widening', 'line-narrowing'] 
 export const COUNTED_BAR = 'counted bar '
 
 export const CURVED_ARPEGGIO = 'curved arpeggio'
+export const SQUARE_BRACKETS = 'notehead in square brackets'
+export const FRAME_TEXT = 'frame text'
+
+export const isDashed = (line: string | undefined): boolean =>
+  line === 'dashed' || line === 'dotted'
+
+export const UNSEEN_COLOUR = '#00000000'
+
+export const isUnseen = (attrs: Readonly<Record<string, string>>): boolean =>
+  attrs['print-object'] === 'no' || attrs.color === UNSEEN_COLOUR
 
 export const TECHNICAL_XML: Readonly<Partial<Record<Articulation, string>>> = {
   upbow: 'up-bow',

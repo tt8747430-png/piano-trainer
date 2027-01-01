@@ -300,3 +300,15 @@ describe('a piece whose file says major and whose title says minor', () => {
     expect(readMusicXml(piece('Waltz')).key).toMatchObject({ tonic: { letter: 'C' }, minor: false })
   })
 })
+
+it.each([
+  ['-600', -80],
+  ['600', 80],
+  ['6.25', 1.25],
+])('keeps a mark placed at %s tenths within reach', (tenths, y) => {
+  const score = readMusicXml(
+    `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions></attributes><direction><direction-type><dynamics relative-y="${tenths}"><p/></dynamics></direction-type></direction><note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><voice>1</voice><type>whole</type></note></measure></part></score-partwise>`,
+  )
+
+  expect(score.notes[0]?.marks?.offset).toEqual({ dynamic: { x: 0, y } })
+})

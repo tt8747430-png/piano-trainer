@@ -137,6 +137,7 @@ import {
   STAFF_TEXT_POINTS,
   type CharacterFlag,
   type TextAlign,
+  MOVE_REACH,
   moveStepped,
   splitAtBeats,
   type WrittenBar,
@@ -152,6 +153,10 @@ import {
   APP_FIELD,
   ARTICULATION_OF,
   CURVED_ARPEGGIO,
+  FRAME_TEXT,
+  isDashed,
+  isUnseen,
+  SQUARE_BRACKETS,
   COUNTED_BAR,
   LINE_WORDS_HALIGN,
   WEIGHTED_LINES,
@@ -195,7 +200,7 @@ import { barCounts, numberedBar } from './bar-numbers'
 import { withoutStylePlaces } from './style-places'
 import { withNumberedVoices } from './named-voices'
 import { withoutTablature } from './tablature'
-import { readTempos, type PlacedTempo, type WrittenTempo } from './tempo-marks'
+import { readTempos, unitQuarters, type PlacedTempo, type WrittenTempo } from './tempo-marks'
 import { marksTogether } from './marks-together'
 
 export const LEFT_OUT = [
@@ -209,6 +214,7 @@ export const LEFT_OUT = [
   'endings',
   'marks',
   'clefs',
+  'words',
 ] as const
 type LeftOut = (typeof LEFT_OUT)[number]
 
@@ -344,7 +350,9 @@ const MOST_QUARTERS_OF_A_BAR = 4000
 
 const halfSpaces = (tenths: string | undefined): number | undefined => {
   const value = moveStepped(Number(tenths ?? 0) / TENTHS_PER_HALF_SPACE)
-  return value === 0 || !Number.isFinite(value) ? undefined : value
+  return value === 0 || !Number.isFinite(value)
+    ? undefined
+    : Math.max(-MOVE_REACH, Math.min(MOVE_REACH, value))
 }
 
 function noteLineFlagOf(attrs: Readonly<Record<string, string>>): SlurFlag | null {
@@ -355,7 +363,7 @@ function noteLineFlagOf(attrs: Readonly<Record<string, string>>): SlurFlag | nul
     type,
     number: `line ${number}`,
     noteLine,
-    ...(attrs['print-object'] === 'no' ? { hidden: true } : {}),
+    ...(isUnseen(attrs) ? { hidden: true } : {}),
   }
 }
 
@@ -367,8 +375,8 @@ function slurFlagOf(attrs: Readonly<Record<string, string>>): SlurFlag | null {
     type,
     number: attrs.number ?? '1',
     ...(type === 'start' && side ? { side } : {}),
-    ...(type === 'start' && attrs['line-type'] === 'dashed' ? { dashed: true } : {}),
-    ...(type === 'start' && attrs['print-object'] === 'no' ? { hidden: true } : {}),
+    ...(type === 'start' && isDashed(attrs['line-type']) ? { dashed: true } : {}),
+    ...(type === 'start' && isUnseen(attrs) ? { hidden: true } : {}),
     ...placedAt(attrs),
     ...(type === 'start' && halfSpaces(attrs['bezier-y'])
       ? { arch: halfSpaces(attrs['bezier-y']) }
@@ -832,6 +840,10 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   const ours = textAt(root, 'identification', 'encoding', 'software') === SOFTWARE
   const defaults = childOf(root, 'defaults')
   const atConcert = defaults !== undefined && childOf(defaults, 'concert-score') !== undefined
+  leave(
+    'words',
+    childrenOf(root, 'credit').filter((each) => textAt(each, 'credit-type') === FRAME_TEXT).length,
+  )
   let tabStaves = 0
   const rawParts = partsOf(root).map(({ id, measures }) => {
     const notated = withoutTablature(measures)
@@ -1997,7 +2009,7 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
       const unseen = (kind: string): NoteMarks => {
         const { x = 0, y = 0 } = placedAt(child.attrs)
         return {
-          ...(child.attrs['print-object'] === 'no' ? { hidden: [kind] } : {}),
+          ...(isUnseen(child.attrs) ? { hidden: [kind] } : {}),
           ...(x !== 0 || y !== 0 ? { offset: { [kind]: { x, y } } } : {}),
         }
       }
@@ -2022,7 +2034,7 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
               kind: 'hairpin',
               form,
               ...(niente ? { niente: true } : {}),
-              ...(child.attrs['print-object'] === 'no' ? { hidden: true } : {}),
+              ...(isUnseen(child.attrs) ? { hidden: true } : {}),
               ...wedgePlace(child.attrs),
             },
             niente && form === null,
@@ -2080,7 +2092,7 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
             phrase += typesSaid.has(type) ? rawText(child) : ` ${rawText(child)}`
             typesSaid.add(type)
           }
-          if (namesTempo && child.attrs['print-object'] === 'no') wordsHidden = true
+          if (namesTempo && isUnseen(child.attrs)) wordsHidden = true
           const lineWords = {
             lineWords: written,
             ...(LINE_WORDS_PLACES.flatMap((at) =>
@@ -2210,7 +2222,13 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
   if (pendingMetronome) {
     const { hidden, bracketed, ...mark } = pendingMetronome
     const inBrackets = bracketed || EMPTY_BRACKETS.test(phrase)
-    read.tempo({ ...mark, ...word, flags: flagsOf(!hidden, inBrackets) })
+    const sounds = quarters / unitQuarters(mark.unit)
+    read.tempo({
+      ...mark,
+      ...word,
+      ...(Math.round(sounds) === mark.tempo ? { sounds } : {}),
+      flags: flagsOf(!hidden, inBrackets),
+    })
   }
   if (tempoRead) return
   if (Number.isFinite(quarters) && quarters > 0)
@@ -2412,7 +2430,7 @@ function readNote(
       switch (child.name) {
         case 'tied':
           if (child.attrs.type === 'start') tieStart = true
-          if (child.attrs.type === 'start' && child.attrs['line-type'] === 'dashed')
+          if (child.attrs.type === 'start' && isDashed(child.attrs['line-type']))
             marks.tieDashed = true
           if (child.attrs.type === 'stop') tieStop = true
           if (child.attrs.type === 'stop' && child.attrs.number) tieNumbered = true
@@ -2525,6 +2543,7 @@ function readNote(
         }
         case 'other-notation':
           if (textOf(child) === CURVED_ARPEGGIO) marks.arpeggio = 'curved'
+          if (textOf(child) === SQUARE_BRACKETS) marks.head = 'square-bracketed'
           marks.upright = UPRIGHT_LINES.find((line) => line === textOf(child)) ?? marks.upright
           break
         default:
@@ -2700,7 +2719,10 @@ function partArticulations(notes: readonly Building[], ours: boolean): void {
     if (held.length === 0 || struck.length === 0) continue
     const marking = (ours ? struck : event).filter((n) => n.articulated)
     const shared = [...new Set(marking.flatMap((n) => n.marks.articulations ?? []))]
-    for (const n of held) if (!ours || !n.articulated) delete n.marks.articulations
+    const ended = ours ? held.find((n) => n.articulated)?.marks.articulations : undefined
+    for (const n of held)
+      if (ended && (n.articulated || !n.tieStart)) n.marks.articulations = ended
+      else delete n.marks.articulations
     for (const n of struck) {
       if (shared.length > 0) n.marks.articulations = shared
       else delete n.marks.articulations

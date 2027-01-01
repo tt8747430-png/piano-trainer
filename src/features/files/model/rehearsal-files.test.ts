@@ -1,13 +1,6 @@
 import { expect, it } from 'vitest'
-import { notate } from '@piano/music/notation'
-import { readDraft, writeDraft, type PieceMusic } from '@/entities/piece'
-import {
-  mscxToMusicXml,
-  musicXmlToMscx,
-  readMusicXml,
-  scoreToMusicXml,
-} from '@/shared/lib/musicxml'
-import { draftMusic } from './draft-music'
+import { writeDraft, type PieceMusic } from '@/entities/piece'
+import { mscxToMusicXml, musicXmlToMscx, readMusicXml } from '@/shared/lib/musicxml'
 import { draftOfScore } from './draft-of-score'
 import { musicXmlOf } from './music-xml-of'
 
@@ -34,18 +27,10 @@ it.each([
   expect(marksIn(linesBack(again(xmlOf([lines]))))).toEqual(marksIn(lines))
 })
 
-it('writes a rehearsal mark of any characters and reads it back unchanged', () => {
-  const song: PieceMusic = {
-    key: 'C',
-    meter: '4/4',
-    tempo: 80,
-    pattern: 'r1',
-    lines: ['{verse} C'],
-  }
-  const score = notate(draftMusic(readDraft(song)), {})
-  const marked = score.measures.map((measure) => ({ ...measure, rehearsal: 'A & B <C>' }))
-  const { bars } = readMusicXml(scoreToMusicXml({ ...score, measures: marked }))
-  expect(bars.map((bar) => bar.rehearsal)).toEqual(['A & B <C>'])
+it('writes a section’s heading of any characters and reads it back unchanged', () => {
+  const headings = ['A & B <C>', 'D']
+  const { bars } = readMusicXml(xmlOf(['{part label=1} C', '{part label=2} D'], headings))
+  expect(bars.flatMap((bar) => bar.rehearsal ?? [])).toEqual(headings)
 })
 
 it('keeps a section named by a number a section', () => {

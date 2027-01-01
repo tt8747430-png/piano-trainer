@@ -123,6 +123,8 @@ import {
   APP_FIELD,
   ARTICULATION_XML,
   CURVED_ARPEGGIO,
+  SQUARE_BRACKETS,
+  UNSEEN_COLOUR,
   COUNTED_BAR,
   LINE_WORDS_HALIGN,
   WEIGHTED_LINES,
@@ -159,15 +161,12 @@ interface MusicXmlPart {
 }
 
 interface MusicXmlGroup {
-  readonly name?: string
   readonly from: number
   readonly to: number
 }
 
 export interface MusicXmlOptions extends ScoreCredits {
   readonly title?: string
-  readonly staffNames?: readonly (string | undefined)[]
-  readonly pianoName?: string
   readonly pianoHidden?: boolean
   readonly headings?: readonly { readonly measure: number; readonly text: string }[]
   readonly systemStarts?: readonly number[]
@@ -175,7 +174,7 @@ export interface MusicXmlOptions extends ScoreCredits {
   readonly style?: NotationStyle
   readonly styles?: StyleLayers
   readonly appData?: string
-  readonly parts?: readonly MusicXmlPart[]
+  readonly parts: readonly MusicXmlPart[]
   readonly groups?: readonly MusicXmlGroup[]
   readonly page?: {
     readonly width: number
@@ -252,13 +251,13 @@ function tempoXml(
   { approx, bracketed, wordOnly, hidden }: TempoFlags,
 ): string {
   const type = (inside: string) => tag('direction-type', {}, inside)
-  const seen: Attributes = hidden ? { 'print-object': 'no' } : {}
+  const seen: Attributes = hidden ? { color: UNSEEN_COLOUR } : {}
   const said = words ? type(text('words', words, { 'font-weight': 'bold', ...seen })) : ''
   if (said && wordOnly) return said
   const about = approx ? type(text('words', 'c.', seen)) : ''
   const metronome = tag(
     'metronome',
-    { ...seen, ...(bracketed ? { parentheses: 'yes' } : {}) },
+    { 'print-object': hidden ? 'no' : undefined, ...(bracketed ? { parentheses: 'yes' } : {}) },
     beatUnitXml(unit),
     text('per-minute', marks.replace('–', '-')),
   )
@@ -351,78 +350,30 @@ const stemsSet = (score: Score): boolean =>
     ),
   )
 
-export function scoreToMusicXml(written: Score, options: MusicXmlOptions = {}): string {
+export function scoreToMusicXml(written: Score, options: MusicXmlOptions): string {
   const score = options.style ? respelledAccidentals(written, options.style) : written
-  const single = score.staves.filter(isSingleStaff)
-  const piano = score.staves.filter((staff) => !isSingleStaff(staff))
-  const first = score.measures[0] ?? {}
-  const bassShaped = (staff: StaffId) => CLEF_FORMS[clefIn(first, staff)].shape === 'F'
-  const nameAt = (place: number) => options.staffNames?.[place]
-  const pairs = (place: number) => {
-    const upper = single[place]
-    const lower = single[place + 1]
-    const name = nameAt(place)
-    return (
-      upper !== undefined &&
-      lower !== undefined &&
-      name !== undefined &&
-      name !== '' &&
-      nameAt(place + 1) === name &&
-      !bassShaped(upper) &&
-      bassShaped(lower)
-    )
-  }
-  const singleParts = single.flatMap((staff, place) => {
-    if (place > 0 && pairs(place - 1)) return []
-    const lower = single[place + 1]
-    const name = nameAt(place)
-    return [
-      {
-        staves: pairs(place) && lower !== undefined ? [staff, lower] : [staff],
-        name: name ?? '',
-        printed: name !== undefined,
-      },
-    ]
-  })
-  const given = options.parts?.flatMap((part) => {
-    const staves = score.staves.filter((staff) => part.staves.includes(staff))
-    return staves.length > 0
-      ? [
-          {
-            staves,
-            name: part.name,
-            printed: part.name !== '',
-            ...(part.doubling ? { doubling: part.doubling } : {}),
-          },
-        ]
-      : []
-  })
-  const parts: Part[] = given
-    ? given.map((part, i) => ({ id: `P${i + 1}`, ...part }))
-    : [
-        ...singleParts.map((part, i) => ({ id: `P${i + 1}`, ...part })),
-        ...(piano.length > 0
-          ? [
-              {
-                id: `P${singleParts.length + 1}`,
-                staves: piano,
-                name: options.pianoName ?? '',
-                printed: options.pianoName !== undefined && options.pianoName !== '',
-              },
-            ]
-          : []),
-      ]
-  const groupTag = (number: number, type: 'start' | 'stop', name?: string) =>
+  const parts: Part[] = options.parts
+    .flatMap((part) => {
+      const staves = score.staves.filter((staff) => part.staves.includes(staff))
+      return staves.length > 0
+        ? [
+            {
+              staves,
+              name: part.name,
+              printed: part.name !== '',
+              ...(part.doubling ? { doubling: part.doubling } : {}),
+            },
+          ]
+        : []
+    })
+    .map((part, i) => ({ id: `P${i + 1}`, ...part }))
+  const groupTag = (number: number, type: 'start' | 'stop') =>
     tag(
       'part-group',
       { type, number },
-      type === 'start'
-        ? (name ? text('group-name', name) : '') +
-            text('group-symbol', 'bracket') +
-            text('group-barline', 'yes')
-        : '',
+      type === 'start' ? text('group-symbol', 'bracket') + text('group-barline', 'yes') : '',
     )
-  const groups = given ? (options.groups ?? []) : []
+  const groups = options.groups ?? []
   const ossiaBeside = (part: Part, side: 'above' | 'below'): Part[] =>
     part.staves.flatMap((staff, at) =>
       (at === 0) === (side === 'above') && hasOssia(score, staff) ? [ossiaPart(part, staff)] : [],
@@ -434,7 +385,7 @@ export function scoreToMusicXml(written: Score, options: MusicXmlOptions = {}): 
       (part, at) =>
         ossiaBeside(part, 'above').map(listed).join('') +
         groups
-          .flatMap((group, n) => (group.from === at ? [groupTag(n + 1, 'start', group.name)] : []))
+          .flatMap((group, n) => (group.from === at ? [groupTag(n + 1, 'start')] : []))
           .join('') +
         tag(
           'score-part',
@@ -1515,6 +1466,9 @@ class PartWriter {
                 ? `<arpeggiate/>${text('other-notation', CURVED_ARPEGGIO, { type: 'single' })}`
                 : `<arpeggiate direction="${marks.arpeggio}"/>`
           : '',
+        marks?.head === 'square-bracketed' && !marks.slash && !marks.noHead
+          ? text('other-notation', SQUARE_BRACKETS, { type: 'single' })
+          : '',
         first && marks?.upright ? text('other-notation', marks.upright, { type: 'single' }) : '',
       ].join('')
       out.push(
@@ -1627,7 +1581,7 @@ class PartWriter {
       const along = marks.offset?.[kind]?.x
       return {
         ...(along ? { 'relative-x': String(along * TENTHS_PER_HALF_SPACE) } : {}),
-        ...(marks.hidden?.includes(kind) ? { 'print-object': 'no' } : {}),
+        ...(marks.hidden?.includes(kind) ? { color: UNSEEN_COLOUR } : {}),
         ...(by ? { 'relative-y': String(by * TENTHS_PER_HALF_SPACE) } : {}),
       }
     }
@@ -1770,7 +1724,7 @@ class PartWriter {
           number,
           id: `${id}${stop ? '-end' : ''}`,
           'line-type': stop ? undefined : NOTE_LINE_XML[span.look],
-          'print-object': !stop && span.hidden ? 'no' : undefined,
+          color: !stop && span.hidden ? UNSEEN_COLOUR : undefined,
         })
       })
       .join('')
@@ -1811,7 +1765,7 @@ class PartWriter {
           number,
           placement: span.side,
           'line-type': span.dashed && 'dashed',
-          'print-object': span.hidden && 'no',
+          color: span.hidden && UNSEEN_COLOUR,
           'relative-y': tenths((span.offset?.slur?.y ?? 0) + (span.offset?.slurHead?.y ?? 0)),
           'relative-x': tenths((span.offset?.slur?.x ?? 0) + (span.offset?.slurHead?.x ?? 0)),
           'bezier-y': tenths(span.offset?.arch?.y),
@@ -1876,7 +1830,7 @@ class PartWriter {
               type: span.form === 'cresc' ? 'crescendo' : 'diminuendo',
               number,
               niente: span.niente && span.form === 'cresc' ? 'yes' : undefined,
-              'print-object': span.hidden && 'no',
+              color: span.hidden && UNSEEN_COLOUR,
               'relative-y': tenths(span.offset?.hairpin?.y),
               'relative-x': tenths(span.offset?.hairpin?.x),
             }),
