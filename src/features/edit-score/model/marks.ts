@@ -51,7 +51,7 @@ import {
   chordAt,
   keyAt,
 } from '@/entities/piece'
-import type { WritableMarks } from './note-marks'
+import { dropMark, remarked, type WritableMarks } from './note-marks'
 import { isAt, notesOf, withNotes, type Where } from './notes'
 
 export type MarkChoice =
@@ -141,23 +141,25 @@ function withMark(
   const next: WritableMarks = { ...marks }
   switch (mark.kind) {
     case 'articulation': {
-      const rivals = on ? rivalsOf(mark.articulation) : [mark.articulation]
-      const kept = (marks?.articulations ?? []).filter((a) => !rivals.includes(a))
-      const articulations = on ? [...kept, mark.articulation] : kept
-      if (articulations.length > 0) next.articulations = articulations
-      else {
-        delete next.articulations
-        delete next.articSide
-      }
+      if (on) {
+        const rivals = rivalsOf(mark.articulation)
+        const kept = (marks?.articulations ?? []).filter((a) => !rivals.includes(a))
+        next.articulations = [...kept, mark.articulation]
+      } else dropMark(next, mark.articulation)
       break
     }
     case 'ornament':
-      if (on) next.ornament = mark.ornament
-      else if (next.ornament === mark.ornament) delete next.ornament
+      if (on) {
+        next.ornament = mark.ornament
+        if (mark.ornament !== 'trill') {
+          delete next.trillAccidental
+          delete next.trillUpper
+        }
+      } else if (next.ornament === mark.ornament) dropMark(next, 'ornament')
       break
     case 'octave':
       if (on) next.octave = mark.octave
-      else if (next.octave === mark.octave) delete next.octave
+      else if (next.octave === mark.octave) dropMark(next, 'octave')
       break
     case 'dynamic':
       if (on) {
@@ -170,17 +172,11 @@ function withMark(
         else delete next.dynamicWordsFirst
         if (mark.bracketed) next.dynamicEditorial = true
         else if (mark.bracketed === false) delete next.dynamicEditorial
-      } else if (next.dynamic === mark.dynamic) {
-        delete next.dynamic
-        delete next.dynamicQualifier
-        delete next.dynamicWords
-        delete next.dynamicWordsFirst
-        delete next.dynamicEditorial
-      }
+      } else if (next.dynamic === mark.dynamic) dropMark(next, 'dynamic')
       break
     case 'expression':
       if (on) next.expression = mark.expression
-      else if (next.expression === mark.expression) delete next.expression
+      else if (next.expression === mark.expression) dropMark(next, 'expression')
       if (!isRelativeTempo(next.expression)) delete next.tempoQualifier
       else if (on && mark.qualifier) next.tempoQualifier = mark.qualifier
       break
@@ -196,7 +192,7 @@ function withMark(
       break
     case 'swing':
       if (on) next.swing = mark.swing
-      else if (next.swing === mark.swing) delete next.swing
+      else if (next.swing === mark.swing) dropMark(next, 'swing')
       break
     case 'twoNoteTremolo':
       if (on) next.twoNoteTremolo = mark.strokes
@@ -204,11 +200,11 @@ function withMark(
       break
     case 'arpeggio':
       if (on) next.arpeggio = mark.arpeggio
-      else if (next.arpeggio === mark.arpeggio) delete next.arpeggio
+      else if (next.arpeggio === mark.arpeggio) dropMark(next, 'arpeggio')
       break
     case 'upright':
       if (on) next.upright = mark.upright
-      else if (next.upright === mark.upright) delete next.upright
+      else if (next.upright === mark.upright) dropMark(next, 'upright')
       break
   }
   return Object.keys(next).length > 0 ? next : undefined
@@ -410,12 +406,13 @@ export function clearArticulations(draft: Draft, layer: NoteLayer, span: Where):
   return withNotes(
     draft,
     layer,
-    notes.map((n) => {
-      if (!isAt(span)(n) || !n.marks?.articulations) return n
-      const { articulations: _gone, articSide: _side, ...kept } = n.marks
-      const { marks: _old, ...note } = n
-      return Object.keys(kept).length > 0 ? { ...note, marks: kept } : note
-    }),
+    notes.map((n) =>
+      isAt(span)(n)
+        ? remarked(n, (marks) => {
+            for (const each of n.marks?.articulations ?? []) dropMark(marks, each)
+          })
+        : n,
+    ),
   )
 }
 
@@ -605,8 +602,11 @@ function withWords(was: NoteMarks | undefined, change: WordsChange): NoteMarks |
   for (const field of WORD_FIELDS) {
     if (!(field in change)) continue
     const value = change[field]
-    if (value === undefined) delete next[field]
-    else Object.assign(next, { [field]: value })
+    if (value !== undefined) Object.assign(next, { [field]: value })
+    else {
+      dropMark(next, field)
+      delete next[field]
+    }
   }
   return Object.keys(next).length > 0 ? next : undefined
 }

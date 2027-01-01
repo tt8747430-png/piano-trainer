@@ -48,7 +48,16 @@ import { endPlaceOf } from './moved-spans'
 import { changedSpan, spanKindOf, spanStarting, spansOn } from './spans'
 import type { MarkFilter, TickSpan } from './state'
 import { restAt, restMarked } from './marks'
-import { changedMarks, remarked, type WritableMarks } from './note-marks'
+import {
+  changedMarks,
+  copyField,
+  copyMarkTo,
+  dropMark,
+  holdsMark,
+  MARK_FIELDS,
+  remarked,
+  type WritableMarks,
+} from './note-marks'
 import { notesOf, withNotes } from './notes'
 import { shownRows } from './rows'
 
@@ -59,26 +68,6 @@ export interface MarkRef {
   readonly to?: Tick
   readonly curve?: CurveSide
 }
-
-const FIELDS = [
-  'dynamic',
-  'expression',
-  'swing',
-  'numeral',
-  'nashville',
-  'text',
-  'figures',
-  'ornament',
-  'arpeggio',
-  'glissando',
-  'octave',
-  'bracket',
-  'upright',
-] as const satisfies readonly (keyof NoteMarks)[]
-type Field = (typeof FIELDS)[number]
-
-const fieldOf = (kind: string): Field | undefined => FIELDS.find((field) => field === kind)
-const articulationOf = (kind: string) => ARTICULATIONS.find((each) => each === kind)
 
 const MOVABLE = new Set<string>([
   'dynamic',
@@ -126,30 +115,6 @@ function remarkedAt(
       const marks = changedMarks(rest.marks, change)
       return marks ? [{ ...rest, marks }] : []
     }),
-  }
-}
-
-function without(marks: WritableMarks, kind: string) {
-  const articulation = articulationOf(kind)
-  if (articulation) {
-    const kept = (marks.articulations ?? []).filter((each) => each !== articulation)
-    if (kept.length > 0) marks.articulations = kept
-    else delete marks.articulations
-    return
-  }
-  const field = fieldOf(kind)
-  if (field) delete marks[field]
-  if (field === 'bracket') {
-    delete marks.lineWords
-    delete marks.lineWordsAt
-  }
-  if (field === 'text') {
-    delete marks.textStyle
-    delete marks.textRuns
-    delete marks.textBox
-    delete marks.textErase
-    delete marks.textBelow
-    delete marks.textSystem
   }
 }
 
@@ -228,39 +193,7 @@ export function unmark(draft: Draft, { layer, tick, kind, to }: MarkRef): Draft 
   }
   const span = spanFieldOf(kind)
   const run = span ? spanRun(notes, tick, span) : new Set([tick])
-  return remarkedAt(draft, layer, run, (marks) => without(marks, kind))
-}
-
-function holdsKind(marks: NoteMarks, kind: string): boolean {
-  const articulation = articulationOf(kind)
-  if (articulation) return marks.articulations?.includes(articulation) === true
-  const field = fieldOf(kind)
-  return field !== undefined && marks[field] !== undefined
-}
-
-function markOf(
-  marked: readonly (PlacedNote | DraftRest)[],
-  tick: Tick,
-  kind: string,
-): Partial<WritableMarks> {
-  const marks = marked.find(
-    (n) => n.startTick === tick && n.marks !== undefined && holdsKind(n.marks, kind),
-  )?.marks
-  const articulation = articulationOf(kind)
-  if (articulation)
-    return marks?.articulations?.includes(articulation) ? { articulations: [articulation] } : {}
-  const field = fieldOf(kind)
-  if (field === 'text' && marks?.text !== undefined)
-    return {
-      text: marks.text,
-      ...(marks.textStyle ? { textStyle: marks.textStyle } : {}),
-      ...(marks.textRuns ? { textRuns: marks.textRuns } : {}),
-      ...(marks.textBox ? { textBox: true } : {}),
-      ...(marks.textErase ? { textErase: true } : {}),
-      ...(marks.textBelow ? { textBelow: true } : {}),
-      ...(marks.textSystem ? { textSystem: true } : {}),
-    }
-  return field && marks?.[field] !== undefined ? { [field]: marks[field] } : {}
+  return remarkedAt(draft, layer, run, (marks) => dropMark(marks, kind))
 }
 
 function repedal(draft: Draft, ref: MarkRef, to: Tick): Draft {
@@ -278,46 +211,33 @@ const isStruck = (draft: Draft, layer: NoteLayer, tick: Tick): boolean =>
   notesOf(draft, layer).some((n) => n.startTick === tick)
 
 function voiceOfMark(draft: Draft, ref: MarkRef, layer: NoteLayer): NoteVoice {
-  const from = markedOf(draft, ref.layer).find(
-    (each) => each.startTick === ref.tick && each.marks && holdsKind(each.marks, ref.kind),
-  )
-  return layer === ref.layer ? voiceOf(from ?? {}) : 1
+  return layer === ref.layer ? voiceOf(markedAt(draft, ref) ?? {}) : 1
 }
 
 function laid(
   draft: Draft,
-  layer: NoteLayer,
+  ref: MarkRef,
   to: Tick,
-  carried: Partial<WritableMarks>,
+  layer: NoteLayer,
+  from: NoteMarks,
   voice: NoteVoice,
 ): Draft {
-  const { articulations, ...rest } = carried
-  const lay = (marks: WritableMarks) => {
-    Object.assign(marks, rest)
-    if (articulations)
-      marks.articulations = [
-        ...(marks.articulations ?? []).filter((each) => !articulations.includes(each)),
-        ...articulations,
-      ]
-  }
+  const lay = (marks: WritableMarks) => copyMarkTo(marks, from, ref.kind)
   if (isStruck(draft, layer, to)) return remarkedAt(draft, layer, new Set([to]), lay)
   return restMarked(draft, layer, to, voice, (was) => changedMarks(was, lay)) ?? draft
 }
 
-function carriedTo(
-  draft: Draft,
-  ref: MarkRef,
-  to: Tick,
-  layer: NoteLayer,
-): Partial<WritableMarks> | null {
+const markedAt = (draft: Draft, { layer, tick, kind }: MarkRef) =>
+  markedOf(draft, layer).find((each) => each.startTick === tick && holdsMark(each.marks, kind))
+
+function carriedTo(draft: Draft, ref: MarkRef, to: Tick, layer: NoteLayer): NoteMarks | null {
   if (to === ref.tick && layer === ref.layer) return null
   if (
     !isStruck(draft, layer, to) &&
     !(isOfTheBeat(ref.kind) && restAt(draft, layer, to, voiceOfMark(draft, ref, layer)))
   )
     return null
-  const carried = markOf(markedOf(draft, ref.layer), ref.tick, ref.kind)
-  return Object.keys(carried).length === 0 ? null : carried
+  return markedAt(draft, ref)?.marks ?? null
 }
 
 export const sameMark = (a: MarkRef, b: MarkRef): boolean =>
@@ -331,7 +251,7 @@ function startsOf(draft: Draft, layer: NoteLayer, kind: string): Tick[] {
   const notes = notesOf(draft, layer)
   const marked = span ? notes : markedOf(draft, layer)
   const onsets = [...new Set(marked.map((each) => each.startTick))].sort((a, b) => a - b)
-  const holds = (marks: NoteMarks) => (span ? marks[span] !== undefined : holdsKind(marks, kind))
+  const holds = (marks: NoteMarks) => (span ? marks[span] !== undefined : holdsMark(marks, kind))
   const carrying = new Set(
     marked.flatMap((each) => (each.marks && holds(each.marks) ? [each.startTick] : [])),
   )
@@ -395,13 +315,13 @@ export function moveMark(draft: Draft, ref: MarkRef, to: Tick, layer = ref.layer
   if (isPedalMark(ref.kind)) return to === ref.tick ? draft : repedal(draft, ref, to)
   const carried = carriedTo(draft, ref, to, layer)
   return carried
-    ? laid(unmark(draft, ref), layer, to, carried, voiceOfMark(draft, ref, layer))
+    ? laid(unmark(draft, ref), ref, to, layer, carried, voiceOfMark(draft, ref, layer))
     : draft
 }
 
 export function copyMark(draft: Draft, ref: MarkRef, to: Tick, layer = ref.layer): Draft {
   const carried = carriedTo(draft, ref, to, layer)
-  return carried ? laid(draft, layer, to, carried, voiceOfMark(draft, ref, layer)) : draft
+  return carried ? laid(draft, ref, to, layer, carried, voiceOfMark(draft, ref, layer)) : draft
 }
 
 function markPlaces(draft: Draft, layer: NoteLayer, kind: string): Tick[] {
@@ -453,15 +373,11 @@ export function lineEndLayer(draft: Draft, ref: MarkRef): NoteLayer {
   return span ? endPlaceOf(span).layer : ref.layer
 }
 
-function drawn(start: NoteMarks | undefined, kind: string, from: Tick, to: Tick) {
+function drawn(start: NoteMarks | undefined, field: SpanField, from: Tick) {
   return (at: Tick, marks: WritableMarks) => {
-    if (kind === 'octave' && start?.octave && at >= from && at <= to) marks.octave = start.octave
-    if (kind === 'bracket' && start?.bracket && at >= from && at <= to)
-      marks.bracket = start.bracket
-    if (kind === 'bracket' && at === from) {
-      if (start?.lineWords) marks.lineWords = start.lineWords
-      if (start?.lineWordsAt) marks.lineWordsAt = start.lineWordsAt
-    }
+    if (!start) return
+    if (at === from) copyMarkTo(marks, start, field)
+    else copyField(start, marks, field)
   }
 }
 
@@ -485,9 +401,10 @@ export function stretchMark(
       : same
   }
   const notes = notesOf(draft, ref.layer)
-  if (!notes.some((n) => n.startTick === to)) return same
+  const field = spanFieldOf(ref.kind)
+  if (!field || !notes.some((n) => n.startTick === to)) return same
   const start = notes.find((n) => n.startTick === ref.tick)
-  const draw = drawn(start?.marks, ref.kind, from, until)
+  const draw = drawn(start?.marks, field, from)
   const lifted = unmark(draft, ref)
   return {
     draft: withNotes(
@@ -597,7 +514,7 @@ export function markPlacement(draft: Draft, ref: MarkRef): CurveSide | null {
   )
 }
 
-const FLAGGABLE = new Set<string>([...FIELDS, ...ARTICULATIONS, ...SPAN_KINDS, 'lv'])
+const FLAGGABLE = new Set<string>([...MARK_FIELDS, ...ARTICULATIONS, ...SPAN_KINDS, 'lv'])
 
 export type MarkSet = 'hidden' | 'answers'
 
@@ -650,7 +567,7 @@ export function intensityStepped(draft: Draft, ref: MarkRef, direction: -1 | 1):
 }
 
 const NUDGEABLE = new Set<string>([
-  ...FIELDS,
+  ...MARK_FIELDS,
   ...FERMATAS,
   ...ARTICULATIONS,
   'hairpin',
@@ -911,7 +828,7 @@ export function placedMark(
 const FILTERED: Readonly<Record<MarkFilter, (kind: string) => boolean>> = {
   dynamics: (kind) => kind === 'dynamic' || kind === 'hairpin',
   slurs: isCurveKind,
-  articulations: (kind) => articulationOf(kind) !== undefined,
+  articulations: (kind) => ARTICULATIONS.some((each) => each === kind),
   words: (kind) => kind === 'text' || kind === 'expression' || kind === 'tempo',
   pedal: isPedalMark,
 }

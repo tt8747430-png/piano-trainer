@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readDraft, writeDraft, type Draft, type PieceMusic } from '@/entities/piece'
-import { midi, TICKS_PER_BEAT } from '@piano/music'
+import { midi, TICKS_PER_BEAT, type NoteMarks } from '@piano/music'
 import {
   copyMark,
   isMarkIn,
@@ -12,7 +12,7 @@ import {
 } from './mark-edits'
 import { markNotes, setFigures, setText, type MarkChoice } from './marks'
 import { markPlaced } from './mark-place'
-import { writeNotes } from './notes'
+import { notesOf, withNotes, writeNotes } from './notes'
 import { createEditorStore } from './store'
 
 const music = (notes: string): PieceMusic => ({
@@ -134,5 +134,74 @@ describe('the place a mark goes to in a held note', () => {
     store.dispatch({ type: 'advance' })
     store.dispatch({ type: 'advance' })
     expect(store.getState().caret).toBe(beat(3))
+  })
+})
+
+describe('what belongs to a mark', () => {
+  const marked = (marks: NoteMarks): Draft => {
+    const draft = draftOf('C5/1 D5/1 E5/2 | E5/4')
+    const notes = notesOf(draft, 'staff0')
+    return withNotes(
+      draft,
+      'staff0',
+      notes.map((n) => (n.startTick === 0 ? { ...n, marks } : n)),
+    )
+  }
+  const marksOn = (draft: Draft, n: number) =>
+    notesOf(draft, 'staff0').find((note) => note.startTick === beat(n))?.marks
+
+  it.each<[string, NoteMarks]>([
+    [
+      'dynamic',
+      {
+        dynamic: 'f',
+        dynamicQualifier: 'subito',
+        dynamicWords: 'dolce',
+        dynamicWordsFirst: true,
+        dynamicEditorial: true,
+        dynamicVoice: true,
+      },
+    ],
+    ['expression', { expression: 'rit', tempoQualifier: 'poco' }],
+    ['ornament', { ornament: 'trill', trillAccidental: 'flat', trillUpper: true }],
+    ['fermata', { articulations: ['fermata'], fermataHold: 2 }],
+    [
+      'dynamic',
+      {
+        dynamic: 'p',
+        hidden: ['dynamic'],
+        answers: ['dynamic'],
+        offset: { dynamic: { x: 3, y: 4 } },
+      },
+    ],
+  ])('is moved, copied and deleted with the %s: %o', (kind, marks) => {
+    const draft = marked(marks)
+    const ref = { layer: 'staff0', tick: 0, kind } as const
+    const moved = moveMark(draft, ref, beat(2))
+    expect([marksOn(moved, 1), marksOn(moved, 2)]).toEqual([undefined, marks])
+    const copied = copyMark(draft, ref, beat(2))
+    expect([marksOn(copied, 1), marksOn(copied, 2)]).toEqual([marks, marks])
+    expect(marksOn(unmark(draft, ref), 1)).toBeUndefined()
+  })
+
+  it('leaves the beat’s other marks where they are', () => {
+    const draft = marked({
+      dynamic: 'p',
+      dynamicWords: 'dolce',
+      articulations: ['staccato'],
+      hidden: ['staccato', 'dynamic'],
+    })
+    const moved = moveMark(draft, { layer: 'staff0', tick: 0, kind: 'dynamic' }, beat(2))
+    expect(marksOn(moved, 1)).toEqual({ articulations: ['staccato'], hidden: ['staccato'] })
+  })
+
+  it('gives way to the mark that is laid over it', () => {
+    const subito = markNotes(marked({ dynamic: 'p' }), 'staff0', beat(2), {
+      kind: 'dynamic',
+      dynamic: 'f',
+      qualifier: 'subito',
+    })
+    const moved = moveMark(subito, { layer: 'staff0', tick: 0, kind: 'dynamic' }, beat(2))
+    expect(marksOn(moved, 2)).toEqual({ dynamic: 'p' })
   })
 })
