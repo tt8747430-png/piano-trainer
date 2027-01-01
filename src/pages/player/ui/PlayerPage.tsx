@@ -38,6 +38,7 @@ import {
   stavesParam,
   useScoreTracks,
   voicesByStaff,
+  writtenBarAt,
   writtenBarOf,
 } from '@/features/playback'
 import { PieceInversions, useLayoutTabs } from '@/features/preferences'
@@ -54,7 +55,7 @@ import {
 import { resolveChoice, type PlayerSearch } from '../model/player-search'
 import { versionParams } from '../model/song-version-search'
 import { handReach } from '../model/hand-reach'
-import { useBarSteps } from '../model/use-bar-steps'
+import { useOpeningBar } from '../model/use-opening-bar'
 import { movementName } from '../model/movement-name'
 import { useMovements, useTimesThrough, type PlaysOn } from '../model/use-movements'
 import { useOpenedVersion } from '../model/use-opened-version'
@@ -134,9 +135,8 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
     markedStaves.find(({ value }) => noteStarts(value)) ??
     markedStaves[0]
   )?.value
-  const bar = useBarSteps(performance, player.practice, search.bar, () =>
-    setSearch({ bar: undefined }),
-  )
+  const bar = writtenBarAt(performance, player.practice.state.beatGroup)
+  useOpeningBar(performance, player.practice, search.bar, () => setSearch({ bar: undefined }))
   const { record, run } = usePlayerRecording(
     piece.id,
     live.performance,

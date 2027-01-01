@@ -2,7 +2,7 @@ import { Button, PlayButton, ScreenHeader, Toolbar } from '@piano/ui'
 import { TempoPicker } from '@piano/ui/music'
 import { Hand } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { BeatSquares, useMetronome } from '@/features/playback'
+import { BeatSquares, useMetronome, useMidiCommands } from '@/features/playback'
 import { keyHint, useShortcuts, useShortcutsPlatform, type Combo } from '@piano/ui/lib'
 import { BPM_RANGE } from '@/shared/lib/schedule'
 import { MetronomeSettings } from './MetronomeSettings'
@@ -48,6 +48,7 @@ export function MetronomePage() {
       run: () => metronome.nudge(-10),
     },
   ])
+  useMidiCommands({ play: metronome.toggle })
   return (
     <div className="flex min-h-screen-free flex-col">
       <ScreenHeader title={name} back />

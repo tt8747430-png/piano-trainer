@@ -1,10 +1,11 @@
 import type { Midi } from '@piano/music'
-import type { MidiPort, NoteEvent } from '../types'
+import type { ControlEvent, MidiPort, NoteEvent } from '../types'
 
 export interface PretendKeyboard {
   readonly port: MidiPort
   press(key: Midi): void
   lift(key: Midi): void
+  step(controller: number): void
 }
 
 export function pretendKeyboard(): PretendKeyboard {
@@ -13,10 +14,15 @@ export function pretendKeyboard(): PretendKeyboard {
     for (const listener of listeners)
       listener({ midi, on, velocity: 80, time: performance.now(), device: 'Pretend keyboard' })
   }
+  const controls = new Set<(event: ControlEvent) => void>()
   const deaf = () => () => undefined
   return {
     press: (key) => send(key, true),
     lift: (key) => send(key, false),
+    step: (controller) => {
+      for (const value of [127, 0])
+        for (const listener of controls) listener({ controller, value, time: performance.now() })
+    },
     port: {
       connect: () => Promise.resolve({ state: 'connected', devices: ['Pretend keyboard'] }),
       disconnect: () => undefined,
@@ -26,7 +32,10 @@ export function pretendKeyboard(): PretendKeyboard {
         return () => listeners.delete(listener)
       },
       onPedal: deaf,
-      onControl: deaf,
+      onControl: (listener) => {
+        controls.add(listener)
+        return () => controls.delete(listener)
+      },
       pedalsDown: () => new Set(),
       onStatus: deaf,
       current: () => null,

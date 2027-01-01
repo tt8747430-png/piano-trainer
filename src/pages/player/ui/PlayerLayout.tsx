@@ -52,6 +52,7 @@ import type { LayoutRef } from '@/entities/piece'
 import type { PrintedSong } from '../model/printed-song'
 import { hiddenBars } from '../model/from-memory'
 import { usePaceChoices, type MemoryChoice } from '../model/use-pace-choices'
+import { usePlayerPedals } from '../model/use-player-pedals'
 import { usePlayedRun } from '../model/use-played-run'
 import { useSongPlaces } from '../model/use-song-places'
 import { useShownMusic } from '../model/use-shown-music'
@@ -233,6 +234,12 @@ export function PlayerLayout({
     then()
     practice.play()
   }
+  usePlayerPedals({
+    performance,
+    practice,
+    play: played.shown ? () => again(() => undefined) : practice.play,
+    playsOnly: played.shown !== null,
+  })
   if (played.shown)
     return (
       <div className="flex min-h-screen-free flex-col">

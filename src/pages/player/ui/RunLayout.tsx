@@ -32,6 +32,7 @@ import {
 } from '@/widgets/player'
 import { PlayerPlayback, SettingsExtrasContext, type SettingsExtras } from '@/widgets/player-setup'
 import { runChords, runPlace, type RunPlace } from '../model/run-music'
+import { usePlayerPedals } from '../model/use-player-pedals'
 import { usePlayedRun } from '../model/use-played-run'
 import { RunHead } from './RunHead'
 import { RunChords } from './RunChords'
@@ -172,6 +173,12 @@ export function RunLayout({
     then()
     practice.play()
   }
+  usePlayerPedals({
+    performance,
+    practice,
+    play: result ? () => again(() => undefined) : start,
+    playsOnly: result !== null || byEar,
+  })
   if (result) {
     const summary = songRun({
       ...result,
