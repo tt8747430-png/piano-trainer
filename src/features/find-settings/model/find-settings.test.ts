@@ -42,6 +42,10 @@ describe('searching the settings', () => {
     expect(found('тёмный режим', ru)).toEqual([['/settings/appearance', 'settings:theme.label']])
   })
 
+  it('forgives one slip when nothing matches exactly', () => {
+    expect(found('langauge')).toEqual([['/settings/general', 'settings:language.label']])
+  })
+
   it('points at the row of every setting on General and Appearance', () => {
     const entries = [...SETTINGS_ON['/settings/general'], ...SETTINGS_ON['/settings/appearance']]
     expect(entries.filter(({ row }) => row === undefined)).toEqual([])

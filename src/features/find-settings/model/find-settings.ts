@@ -1,6 +1,6 @@
 import type { ParseKeys } from 'i18next'
 import { UserRound, type LucideIcon } from 'lucide-react'
-import { matchesQuery } from '@piano/ui/lib'
+import { queryMatcher } from '@piano/ui/lib'
 import type { Paint } from '@piano/ui'
 import { settingsGroupsFor, type SettingsPageEntry } from './settings-pages'
 
@@ -160,13 +160,19 @@ export function findSettings(
   reader: SettingsReader,
   read: (text: SettingText) => string,
 ): readonly SearchedPage[] {
-  return settingsOpenTo(reader).flatMap((page) => {
-    const settings = page.settings.filter(({ label, also = [] }) =>
-      matchesQuery([label, ...also].map(read), query),
-    )
-    return settings.length > 0 || matchesQuery([read(page.title)], query)
-      ? [{ ...page, settings }]
-      : []
+  const pages = settingsOpenTo(reader)
+  const wordsOf = (searched: SearchedPage | SettingEntry) =>
+    'title' in searched
+      ? [read(searched.title)]
+      : [searched.label, ...(searched.also ?? [])].map(read)
+  const matches = queryMatcher<SearchedPage | SettingEntry>(
+    [...pages, ...pages.flatMap((page) => page.settings)],
+    wordsOf,
+    query,
+  )
+  return pages.flatMap((page) => {
+    const settings = page.settings.filter(matches)
+    return settings.length > 0 || matches(page) ? [{ ...page, settings }] : []
   })
 }
 
