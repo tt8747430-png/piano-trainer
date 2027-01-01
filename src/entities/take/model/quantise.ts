@@ -4,6 +4,7 @@ import {
   TICKS_PER_BEAT,
   type Meter,
   type Midi,
+  partitionPoint,
   type PedalEvent,
   type Tick,
 } from '@piano/music'
@@ -74,18 +75,22 @@ function gracesOf(played: readonly Played[], tempo: number, step: number): Grace
   const byTime = played.toSorted((a, b) => a.at - b.at)
   const leadsTo = new Map<Played, Played>()
   byTime.forEach((note, i) => {
-    const next = byTime.slice(i + 1).find((other) => other.at > note.at)
+    const next = byTime[partitionPoint(byTime, (other) => other.at <= note.at)]
     if (!next || next.midi === note.midi) return
     const quick =
       ticksAt(note.held, tempo) < step / 2 && ticksAt(next.at - note.at, tempo) < step / 2
-    const alone = byTime.every((other) => other === note || other.at !== note.at)
+    const alone = byTime[i - 1]?.at !== note.at && byTime[i + 1]?.at !== note.at
     if (quick && alone) leadsTo.set(note, next)
   })
+  const mainOf = new Map<Played, Played>()
+  for (const [grace, next] of [...leadsTo].reverse()) mainOf.set(grace, mainOf.get(next) ?? next)
   const before = new Map<Played, Midi[]>()
-  for (const [grace, next] of leadsTo) {
-    let main = next
-    while (leadsTo.has(main)) main = leadsTo.get(main) ?? main
-    before.set(main, [...(before.get(main) ?? []), grace.midi])
+  for (const grace of leadsTo.keys()) {
+    const main = mainOf.get(grace)
+    if (!main) continue
+    const graces = before.get(main) ?? []
+    graces.push(grace.midi)
+    before.set(main, graces)
   }
   return { leading: new Set(leadsTo.keys()), before }
 }
@@ -173,7 +178,7 @@ export function quantise(
       .filter((strike, i, sorted) => strike.startTick !== sorted[i - 1]?.startTick)
     kept.forEach(({ startTick, end, held, grace }, i) => {
       const next = kept[i + 1]?.startTick ?? Infinity
-      const following = onsets.find((onset) => onset > startTick)
+      const following = onsets[partitionPoint(onsets, (onset) => onset <= startTick)]
       const gap = following === undefined ? 0 : following - startTick
       const short = staccato && gap > step && held < gap * STACCATO_SHARE
       const long = tenuto && gap > 0 && held > gap * TENUTO_SHARE

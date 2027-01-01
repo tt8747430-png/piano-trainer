@@ -49,10 +49,7 @@ export function usePlayerRecording(
     }
     const take = takeOf({ pieceId, played, plan, performance, staves: mine ?? undefined })
     const saved = saveTake(takes, take)
-    recordTakeAccuracy(
-      progress,
-      feedbackOf(performance, { id: saved, ...take }, { staves: take.staves }).percent,
-    )
+    recordTakeAccuracy(progress, feedbackOf(performance, { id: saved, ...take }).percent)
     if (ending === 'stopped')
       say(t('playerBar.recordingKept'), {
         label: t('playerBar.openRecording'),

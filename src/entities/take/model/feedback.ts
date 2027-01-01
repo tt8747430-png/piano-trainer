@@ -1,6 +1,6 @@
 import { isStruck, type Performance } from '@piano/music/arrangement'
-import { TICKS_PER_BEAT, type Midi, type Tick } from '@piano/music'
-import { staffOf, type StaffId } from '@piano/music/notation'
+import { partitionPoint, TICKS_PER_BEAT, type Midi, type Tick } from '@piano/music'
+import { staffOf } from '@piano/music/notation'
 import type { Take, TakeNote } from './types'
 import { takeBarCount } from './bars'
 
@@ -49,7 +49,8 @@ function barsRecorded(bars: Played['bars'], take: Take): number[] {
   })
 }
 
-function dueNotes(performance: Played, take: Take, staves?: readonly StaffId[]): Due[] {
+function dueNotes(performance: Played, take: Take): Due[] {
+  const { staves } = take
   const barOf = (note: Played['notes'][number]) =>
     performance.bars.findLastIndex((bar) => bar.startTick <= note.startTick)
   const asked = performance.notes.filter(
@@ -78,18 +79,22 @@ function dueNotes(performance: Played, take: Take, staves?: readonly StaffId[]):
 
 function nearest(
   played: readonly TakeNote[],
-  taken: ReadonlySet<number>,
+  taken: ReadonlySet<TakeNote>,
   at: number,
   reach: number,
   midi?: Midi,
-): number | null {
-  let best: number | null = null
-  played.forEach((note, index) => {
-    if (taken.has(index) || (midi !== undefined && note.midi !== midi)) return
-    const off = Math.abs(note.at - at)
-    if (off > reach) return
-    if (best === null || off < Math.abs((played[best]?.at ?? 0) - at)) best = index
-  })
+): TakeNote | null {
+  let best: TakeNote | null = null
+  for (
+    let index = partitionPoint(played, (note) => note.at < at - reach);
+    index < played.length;
+    index++
+  ) {
+    const note = played[index]
+    if (!note || note.at > at + reach) break
+    if (taken.has(note) || (midi !== undefined && note.midi !== midi)) continue
+    if (best === null || Math.abs(note.at - at) < Math.abs(best.at - at)) best = note
+  }
   return best
 }
 
@@ -105,56 +110,31 @@ function timed(
   }
 }
 
-interface FeedbackOptions {
-  readonly tolerance?: number
-  readonly rhythm?: boolean
-  readonly staves?: readonly StaffId[] | undefined
-}
-
-export function feedbackOf(
-  performance: Played,
-  take: Take,
-  { tolerance = onBeatMs(take.tempo), rhythm = false, staves }: FeedbackOptions = {},
-): Feedback {
-  const due = dueNotes(performance, take, staves)
+export function feedbackOf(performance: Played, take: Take): Feedback {
+  const due = dueNotes(performance, take)
+  const played = take.notes.toSorted((a, b) => a.at - b.at)
+  const tolerance = onBeatMs(take.tempo)
   const beat = 60_000 / take.tempo
   const reach = beat / 2
-  const taken = new Set<number>()
+  const taken = new Set<TakeNote>()
   const verdicts = new Map<Due, NoteVerdict>()
-  if (rhythm) {
-    const onsets = [...new Set(due.map((note) => note.at))]
-    for (const at of onsets) {
-      const hit = nearest(take.notes, taken, at, reach)
-      if (hit !== null) taken.add(hit)
-      const by = hit === null ? undefined : (take.notes[hit]?.at ?? at) - at
-      for (const note of due.filter((each) => each.at === at))
-        verdicts.set(note, {
-          tick: note.tick,
-          midi: note.midi,
-          ...(by === undefined
-            ? { verdict: 'missed', penalty: PENALTY.wrong }
-            : { ...timed(by, tolerance, beat), by }),
-        })
-    }
-  } else {
-    for (const note of due) {
-      const hit = nearest(take.notes, taken, note.at, reach, note.midi)
-      if (hit === null) continue
-      taken.add(hit)
-      const by = (take.notes[hit]?.at ?? note.at) - note.at
-      verdicts.set(note, { tick: note.tick, midi: note.midi, ...timed(by, tolerance, beat), by })
-    }
-    for (const note of due) {
-      if (verdicts.has(note)) continue
-      const hit = nearest(take.notes, taken, note.at, reach)
-      if (hit !== null) taken.add(hit)
-      verdicts.set(note, {
-        tick: note.tick,
-        midi: note.midi,
-        verdict: hit === null ? 'missed' : 'wrong',
-        penalty: PENALTY.wrong,
-      })
-    }
+  for (const note of due) {
+    const hit = nearest(played, taken, note.at, reach, note.midi)
+    if (!hit) continue
+    taken.add(hit)
+    const by = hit.at - note.at
+    verdicts.set(note, { tick: note.tick, midi: note.midi, ...timed(by, tolerance, beat), by })
+  }
+  for (const note of due) {
+    if (verdicts.has(note)) continue
+    const hit = nearest(played, taken, note.at, reach)
+    if (hit) taken.add(hit)
+    verdicts.set(note, {
+      tick: note.tick,
+      midi: note.midi,
+      verdict: hit ? 'wrong' : 'missed',
+      penalty: PENALTY.wrong,
+    })
   }
   const notes = due.flatMap((note) => verdicts.get(note) ?? [])
   const counted = (verdict: Verdict) => notes.filter((note) => note.verdict === verdict).length
