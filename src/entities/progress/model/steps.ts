@@ -144,4 +144,5 @@ export const PROGRESS_STEPS = {
   14: unchangedSave,
   15: unchangedSave,
   16: fastestCleanFromHistory,
+  17: unchangedSave,
 } as const

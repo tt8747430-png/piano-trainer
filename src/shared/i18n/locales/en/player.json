@@ -761,6 +761,10 @@
     "countIn": "Count-in",
     "rest": "Silent bar"
   },
+  "playedLoops": {
+    "about": "The bars you looped in this song, kept for next time.",
+    "off": "Off"
+  },
   "growingLoop": {
     "label": "Growing loop",
     "about": "Every time you play the loop with no wrong note, it takes in one more bar. Bar before learns from the end back, Bar after from the start on.",

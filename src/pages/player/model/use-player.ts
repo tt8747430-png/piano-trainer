@@ -53,6 +53,7 @@ import { passReport, usePracticePlayer } from '@/widgets/player'
 import { grownLoop } from './growing-loop'
 import { resolveChoice, searchPatch, type PlayerSearch } from './player-search'
 import type { WalkingPlayerOf } from './player-of'
+import { usePlayedLoops, type NamedLoop } from './use-played-loops'
 
 const NO_ZONES: readonly BarRange[] = []
 
@@ -65,6 +66,7 @@ interface PiecePlayerOf extends WalkingPlayerOf<PracticeChoice, SetupChange> {
   readonly mine: readonly StaffId[] | null
   readonly bestBefore: number | null
   readonly weak: readonly BarRange[]
+  readonly loops: readonly NamedLoop[]
 }
 
 const GOOD_PASS = WEAK * 100
@@ -197,6 +199,7 @@ export function usePlayer(
             ),
     })
   }
+  const loops = usePlayedLoops(key, performance, player, search.growth !== undefined)
   const harderLoop = () => {
     const faster = search.speedTraining
       ? speedUp(player.tempo, player.ownTempo, speedStep)
@@ -235,6 +238,7 @@ export function usePlayer(
     performance,
     player,
     bestBefore,
+    loops,
     weak: marked.zones,
     fit,
     headings,

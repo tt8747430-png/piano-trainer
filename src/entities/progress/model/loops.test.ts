@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest'
+import { LOOPS_KEPT, playedLoops, withLoop, type PlayedLoop, type PlayedLoops } from './loops'
+
+const SONG = 'bz1'
+const loop = (first: number, last = first): PlayedLoop => ({ first, last })
+const played = (loops: readonly PlayedLoop[], grows = false) =>
+  loops.reduce<PlayedLoops>((kept, each) => withLoop(kept, SONG, each, grows), {})[SONG]
+
+describe('the loops a song remembers', () => {
+  it.each([
+    ['the latest first', [loop(4, 7), loop(1)], false, [loop(1), loop(4, 7)]],
+    ['one played again once', [loop(4, 7), loop(1), loop(4, 7)], false, [loop(4, 7), loop(1)]],
+    ['a loop inside another', [loop(4, 7), loop(5)], false, [loop(5), loop(4, 7)]],
+    [
+      'a growing loop at its last size',
+      [loop(1), loop(7), loop(6, 7)],
+      true,
+      [loop(6, 7), loop(1)],
+    ],
+  ])('keeps %s', (_, loops, grows, kept) => {
+    expect(played(loops, grows)).toEqual(kept)
+  })
+
+  it('forgets the oldest past its limit', () => {
+    const many = Array.from({ length: LOOPS_KEPT + 2 }, (_, bar) => loop(bar))
+    expect(played(many)).toEqual(many.toReversed().slice(0, LOOPS_KEPT))
+  })
+
+  it('reads only loops that can be played', () => {
+    expect(playedLoops([loop(2, 3), loop(3, 2), { first: -1, last: 1 }, 'x'])).toEqual([loop(2, 3)])
+    expect(playedLoops([])).toBeUndefined()
+  })
+})

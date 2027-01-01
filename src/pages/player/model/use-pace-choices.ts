@@ -5,6 +5,7 @@ import {
   Hourglass,
   ListEnd,
   ListPlus,
+  ListRestart,
   Repeat,
   TrendingUp,
 } from 'lucide-react'
@@ -15,11 +16,13 @@ import {
   type PracticePlayer,
   type PracticeView,
 } from '@/widgets/player'
+import { loopParam } from '@/features/playback'
 import { selectPlayback, useSettings } from '@/entities/settings'
 import { SWING_FEELS } from '@/shared/lib/schedule'
 import { HANDS } from '@piano/music'
 import type { PlaysOn } from './use-movements'
 import { FROM_MEMORY, type FromMemory } from './from-memory'
+import type { NamedLoop } from './use-played-loops'
 import { LOOP_GROWTHS, type LoopGrowth } from './growing-loop'
 
 export interface MemoryChoice {
@@ -40,6 +43,7 @@ export function usePaceChoices(
     twoHands,
     swings,
     memory,
+    loops,
     growth,
     atTheEnd,
   }: {
@@ -47,6 +51,7 @@ export function usePaceChoices(
     twoHands: boolean
     swings: boolean
     memory: MemoryChoice | null
+    loops: readonly NamedLoop[]
     growth: GrowthChoice | null
     atTheEnd: PlaysOn | null
   },
@@ -124,6 +129,29 @@ export function usePaceChoices(
       pick: () => player.setBetween(value),
     })),
   }
+  const looped: PlayerBarChoice | null =
+    loops.length > 0
+      ? {
+          key: 'loop',
+          icon: ListRestart,
+          label: t('loop'),
+          info: t('playedLoops.about'),
+          options: [
+            {
+              value: 'off',
+              label: t('playedLoops.off'),
+              chosen: !player.loop,
+              pick: () => player.setLoop(null),
+            },
+            ...loops.map((loop) => ({
+              value: loopParam(loop),
+              label: loop.name,
+              chosen: player.loop?.first === loop.first && player.loop.last === loop.last,
+              pick: () => player.setLoop(loop),
+            })),
+          ],
+        }
+      : null
   const growing: PlayerBarChoice | null = growth && {
     key: 'growth',
     icon: ListPlus,
@@ -152,6 +180,7 @@ export function usePaceChoices(
     ...(myPart ? [myPart] : []),
     ...(twoHands ? [hands] : []),
     ...(view.mode === 'listen' || view.mode === 'wait' ? [training] : []),
+    ...(looped ? [looped] : []),
     ...(player.loop && view.mode === 'listen' ? [between] : []),
     ...(growing ? [growing] : []),
     ...(fromMemory ? [fromMemory] : []),

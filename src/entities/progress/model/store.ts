@@ -39,11 +39,12 @@ import {
   type RunKey,
   type TrainerRecord,
 } from './types'
+import { LOOPED_SONGS_KEPT, playedLoops } from './loops'
 import { songPlay, SONGS_KEPT } from './songs'
 import { PROGRESS_STEPS } from './steps'
 
 export const PROGRESS_STORAGE_KEY = 'pt-progress'
-export const PROGRESS_VERSION = 17
+export const PROGRESS_VERSION = 18
 
 export type ProgressStore = StoreApi<ProgressState>
 
@@ -78,6 +79,7 @@ function mergeProgress(recovered: ProgressState, current: ProgressState): Progre
         'firsts',
         'exercised',
         'songs',
+        'loops',
       ] as const
     ).map((field) => [field, { ...recovered[field], ...current[field] }]),
   )
@@ -210,6 +212,9 @@ export function readProgress(persisted: unknown): ProgressState {
     ),
     songs: Object.fromEntries(
       Object.entries(kept(saved.songs, isPieceKey, songPlay)).slice(-SONGS_KEPT),
+    ),
+    loops: Object.fromEntries(
+      Object.entries(kept(saved.loops, isPieceKey, playedLoops)).slice(-LOOPED_SONGS_KEPT),
     ),
   }
 }

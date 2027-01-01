@@ -102,6 +102,7 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
     played,
     syncBars,
     bestBefore,
+    loops,
     weak,
     live,
     mine,
@@ -246,6 +247,7 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
         myPart={myPart}
         through={{ on: through, set: (on) => setSearch({ through: on ? true : undefined }) }}
         memory={{ hidden: search.memory, onHidden: (memory) => setSearch({ memory }) }}
+        loops={loops}
         growth={{
           way: player.loop ? search.growth : undefined,
           onWay: (growth) =>

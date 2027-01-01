@@ -1,6 +1,7 @@
 import type { StaffStep } from '@piano/music'
 import type { StepId } from '@/entities/step/@x/progress'
 import type { PieceId } from '@/entities/piece/@x/progress'
+import type { PlayedLoops } from './loops'
 import type { SongPlay } from './songs'
 import type { SkillId } from '@piano/music'
 import type { ChordLessonKey, LessonKey } from './lessons'
@@ -101,6 +102,7 @@ export interface ProgressState {
   readonly exercised: Readonly<Partial<Record<string, string>>>
   readonly history: readonly PracticeRun[]
   readonly songs: Readonly<Partial<Record<PieceId, SongPlay>>>
+  readonly loops: PlayedLoops
 }
 
 export const FIRSTS = ['published', 'midi'] as const
@@ -124,4 +126,5 @@ export const EMPTY_PROGRESS: ProgressState = {
   exercised: {},
   history: [],
   songs: {},
+  loops: {},
 }
