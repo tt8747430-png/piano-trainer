@@ -1,7 +1,7 @@
 import { type StaffName, type Draft } from '@/entities/piece'
 import {
   lowerClefOf,
-  transpositionOf,
+  instrumentStaff,
   INSTRUMENT_IDS,
   instrumentInfo,
   type InstrumentId,
@@ -76,10 +76,8 @@ export function instrumentCount(draft: Draft, instrument: ScoreInstrument): Inst
       type: 'addStaff',
       place,
       ...(belowPiano ? { belowPiano } : {}),
-      name: instrumentInfo(instrument).name,
-      clef: instrumentInfo(instrument).clef,
+      ...instrumentStaff(instrument),
       ...(lowerClef === undefined ? {} : { lower: lowerClef }),
-      ...(transpositionOf(instrument) ? { transposition: transpositionOf(instrument) } : {}),
     },
   }
 }

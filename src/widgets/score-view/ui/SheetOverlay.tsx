@@ -1,4 +1,5 @@
 import { opensOnPickup } from '@piano/music'
+import type { Score } from '@piano/music/notation'
 import type { ScoreLayout } from '@piano/ui/score'
 import { BarTargets } from './BarTargets'
 import { CircledNotes } from './CircledNotes'
@@ -14,6 +15,7 @@ import { BAR_ENDS_HOOK, FIRST_BAR_HOOK, LOOP_SYSTEM_HOOK } from '../model/dom-ho
 
 export function SheetOverlay({
   layout,
+  score,
   firstBar,
   labelSize,
   row,
@@ -21,6 +23,7 @@ export function SheetOverlay({
   playingBar,
 }: {
   layout: ScoreLayout
+  score: Score
   firstBar: number
   labelSize: number
   row?: number
@@ -29,6 +32,7 @@ export function SheetOverlay({
 }) {
   const {
     performance,
+    staves,
     headings,
     positions,
     chordSymbols,
@@ -50,6 +54,8 @@ export function SheetOverlay({
     <>
       <SheetLabels
         layout={layout}
+        score={score}
+        staves={staves}
         performance={performance}
         headings={headings}
         positions={positions}

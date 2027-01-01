@@ -307,7 +307,12 @@ export type EditorAction =
       readonly time: number
       readonly together?: number
     }
-  | { readonly type: 'pitch'; readonly letter: Letter; readonly toward: PitchFrom }
+  | {
+      readonly type: 'pitch'
+      readonly letter: Letter
+      readonly toward: PitchFrom
+      readonly shift?: number
+    }
   | { readonly type: 'rest' }
   | { readonly type: 'delete'; readonly back?: boolean }
   | { readonly type: 'step'; readonly steps: number; readonly joins?: boolean }
@@ -338,6 +343,7 @@ export type EditorAction =
       readonly place: number
       readonly name?: StaffName
       readonly clef: Clef
+      readonly transposition?: number
     }
   | { readonly type: 'piano'; readonly hidden: boolean }
   | { readonly type: 'shift'; readonly semitones: number; readonly steps?: number }

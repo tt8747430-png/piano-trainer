@@ -58,6 +58,7 @@ export interface ScoreEditorValue {
     readonly setCredits: (from: CreditsFrom | null) => void
     readonly layout: PhoneSheetView
     readonly hidden: readonly StaffId[]
+    readonly transposing: boolean
     readonly cues: readonly NamedCue[] | undefined
     readonly field: SheetField | null
     readonly goingTo: boolean

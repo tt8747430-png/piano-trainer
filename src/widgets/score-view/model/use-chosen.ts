@@ -7,13 +7,13 @@ import {
   selectionSpan,
   useEditorState,
   useScoreEditorContext,
+  writtenShift,
 } from '@/features/edit-score'
 import { midi } from '@piano/music'
 import type { Chosen } from './chosen'
-import { writtenShift } from './sheet-gestures'
 
 export function useChosen(): Chosen {
-  const { field } = useScoreEditorContext().view
+  const { field, transposing, hidden } = useScoreEditorContext().view
   const draft = useEditorState((state) => state.draft)
   const layer = useEditorState((state) => state.layer)
   const caret = useEditorState((state) => state.caret)
@@ -23,17 +23,19 @@ export function useChosen(): Chosen {
   const mark = useEditorState((state) => state.mark)
   const moreMarks = useEditorState((state) => state.moreMarks)
   const chordNote = useEditorState(({ draft, layer, chordNote }) =>
-    chordNote === null ? null : midi(chordNote + writtenShift(draft, layer)),
+    chordNote === null
+      ? null
+      : midi(chordNote + writtenShift(draft, layer, { transposing, hidden })),
   )
   const notes = useEditorState(useShallow(heldNotes))
   const held = useMemo(
     () =>
       notes.map((note) => ({
-        midi: midi(note.midi + writtenShift(draft, layer)),
+        midi: midi(note.midi + writtenShift(draft, layer, { transposing, hidden })),
         from: note.startTick,
         to: note.startTick + note.durationTicks,
       })),
-    [notes, draft, layer],
+    [notes, draft, layer, transposing, hidden],
   )
   const selection = useMemo(
     () => (range ? { ...selectionSpan(range), staves: selectedStaves(draft, layer, range) } : null),

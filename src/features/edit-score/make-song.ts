@@ -82,8 +82,12 @@ export function instrumentInfo(instrument: InstrumentId): Instrument {
   return found
 }
 
-export const transpositionOf = (instrument: InstrumentId): number =>
-  instrumentInfo(instrument).transposition ?? 0
+export function instrumentStaff(
+  instrument: InstrumentId,
+): Pick<Instrument, 'name' | 'clef' | 'transposition'> {
+  const { name, clef, transposition } = instrumentInfo(instrument)
+  return { name, clef, ...(transposition ? { transposition } : {}) }
+}
 export const lowerClefOf = (instrument: InstrumentId): Clef | undefined =>
   instrumentInfo(instrument).lower
 
@@ -148,12 +152,10 @@ export function chartStart(
           staves: [...staves.instruments]
             .sort((a, b) => INSTRUMENT_IDS.indexOf(a) - INSTRUMENT_IDS.indexOf(b))
             .map((instrument) => {
-              const { clef, name } = instrumentInfo(instrument)
-              const shift = transpositionOf(instrument)
+              const { clef, ...staff } = instrumentStaff(instrument)
               return {
-                name,
+                ...staff,
                 ...(clef === 'treble' ? {} : { clef }),
-                ...(shift ? { transposition: shift } : {}),
                 notes: rest,
               }
             }),

@@ -5,7 +5,6 @@ import type { TimedMusic } from '@piano/music/notation'
 import { cn } from '@piano/ui/lib'
 import { useEditorState } from '@/features/edit-score'
 import { LabelRow, type PrintLabel, type ScoreLayout } from '@piano/ui/score'
-import { useCapoChords } from '../model/use-capo-chords'
 import { PRINTED_PART } from '../model/printed'
 import type { SheetGestures } from '../model/sheet-gestures'
 import type { SystemBars } from '../model/system-music'
@@ -21,7 +20,7 @@ export function SystemLabels({
   onSectionMove,
   onItemMove,
   headings,
-  chordSymbols,
+  chords,
   row,
   size,
   diagrams = false,
@@ -32,7 +31,7 @@ export function SystemLabels({
   onSectionMove: SheetGestures['onSectionMove']
   onItemMove: SheetGestures['onItemMove']
   headings: readonly string[]
-  chordSymbols: boolean
+  chords: TimedMusic['chords'] | null
   row: number
   size: number
   diagrams?: boolean
@@ -52,7 +51,6 @@ export function SystemLabels({
     onMove: (item, to, joins) => onSectionMove(item.section, to, joins),
     chosen: () => false,
   })
-  const chords = useCapoChords(music)
   const grab = useMoveGrab(layout, onItemMove)
   const printed: PrintLabel = (part, content) => {
     if (part.kind === 'section') {
@@ -118,7 +116,7 @@ export function SystemLabels({
       layout={layout}
       labels={labels}
       headings={headings}
-      chords={chordSymbols ? chords : []}
+      chords={chords ?? []}
       meter={music.meter}
       tempoUnit={music.tempoUnit}
       tempoText={music.tempoText}

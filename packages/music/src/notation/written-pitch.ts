@@ -5,6 +5,7 @@ import {
   transposeChord,
   transposedKey,
   type Chord,
+  type Tick,
 } from '@piano/music'
 import { isSingleStaff, type ChordMark, type Measure, type Score, type StaffId } from './types'
 
@@ -36,12 +37,14 @@ export function writtenChord(
   return transposeChord(chord, from.tonic, transposedKey(from, shift).tonic)
 }
 
-export function writtenChordMark(
+type NamedChord = Pick<ChordMark, 'symbol' | 'capo'>
+
+export function writtenChordMark<Mark extends NamedChord>(
   score: Score,
   measure: Pick<Measure, 'key' | 'transpositions'>,
-  mark: ChordMark,
-): ChordMark {
-  const [top] = score.staves
+  mark: Mark,
+  top: StaffId | undefined = score.staves[0],
+): Mark {
   if (top === undefined || writtenTransposition(score, measure, top) === 0) return mark
   const written = (symbol: string) => {
     const chord = readChordSymbol(symbol)
@@ -53,3 +56,15 @@ export function writtenChordMark(
     ...(mark.capo ? { capo: { ...mark.capo, symbol: written(mark.capo.symbol) } } : {}),
   }
 }
+
+export const writtenChords = <Mark extends NamedChord & { readonly startTick: Tick }>(
+  score: Score,
+  chords: readonly Mark[],
+  top: StaffId | undefined,
+): readonly Mark[] =>
+  chords.map((chord) => {
+    const measure = score.measures.find(
+      ({ startTick, ticks }) => startTick <= chord.startTick && chord.startTick < startTick + ticks,
+    )
+    return measure ? writtenChordMark(score, measure, chord, top) : chord
+  })

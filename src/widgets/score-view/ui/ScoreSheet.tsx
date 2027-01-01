@@ -36,7 +36,6 @@ import { createSystemSheets, untimed, type SystemSheet } from '../model/system-s
 import { aroundChords, listsChords, pageScale, systemRoom } from '../model/sheet-measures'
 import { useSystemRoom } from '../model/use-system-room'
 import { NOT_AT_CARET } from '../model/chosen'
-import { printsWritten } from '../model/sheet-gestures'
 import { systemEnd, systemMusic, systemsOf, oneSystem } from '../model/system-music'
 import { useChosen } from '../model/use-chosen'
 import { useEditorPlayhead } from '../model/use-editor-playhead'
@@ -57,11 +56,20 @@ const systemKey = ({ system }: SystemSheet) => `${system.section} ${system.syste
 
 export function ScoreSheet({ covered }: { covered: { readonly bottom: number } | undefined }) {
   const { meta, view: shown } = useScoreEditorContext()
-  const { layout: view, chordSymbols, lyrics, fingers, hidden, cues, field, onPage } = shown
+  const {
+    layout: view,
+    chordSymbols,
+    lyrics,
+    fingers,
+    hidden,
+    transposing,
+    cues,
+    field,
+    onPage,
+  } = shown
   const draft = useEditorState((state) => state.draft)
   const touchRoom = useEditorState((state) => state.addOnDrag)
   const names = useSettings((state) => selectPractice(state).namedNotes)
-  const transposing = printsWritten(draft)
   const playhead = useEditorPlayhead()
   const chosen = useChosen()
   const { layer, caret } = chosen

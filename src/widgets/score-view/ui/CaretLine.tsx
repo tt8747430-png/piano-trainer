@@ -15,10 +15,11 @@ import {
   useEditorState,
   useScoreEditorContext,
   useStaffHeads,
+  useWrittenPitch,
 } from '@/features/edit-score'
 import { useValueWord } from '@/features/edit-score'
 import { useChordRoots } from '../model/use-chord-roots'
-import { namedRoots } from '@piano/music'
+import { midi, namedRoots } from '@piano/music'
 
 const BETWEEN = ' · '
 
@@ -45,7 +46,8 @@ export function CaretLine({ shown = false }: { shown?: boolean }) {
   const rangePlace = useRangePlace()
   const nameOf = usePitchName()
   const roots = useChordRoots()
-  const said = caretSaid({ draft, caret, layer, chordNote, mode, grace, nameOf })
+  const written = useWrittenPitch()
+  const said = caretSaid({ draft, caret, layer, chordNote, mode, grace, nameOf, written })
   const valueWord = useValueWord()
   const layerName = useLayerName(useStaffHeads())
   const where = (() => {
@@ -101,7 +103,7 @@ export function CaretLine({ shown = false }: { shown?: boolean }) {
   const text =
     waiting.length === 0
       ? added
-      : `${added} · ${t('toolbox.waiting', { pitch: waiting.map((key) => nameOf(key)).join(' ') })}`
+      : `${added} · ${t('toolbox.waiting', { pitch: waiting.map((key) => nameOf(midi(key + written.shift))).join(' ') })}`
   return (
     <p
       role="status"

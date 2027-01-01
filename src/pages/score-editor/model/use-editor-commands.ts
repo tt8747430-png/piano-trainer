@@ -21,6 +21,7 @@ import {
   type ScoreEditorValue,
   type FieldKind,
   type SheetField,
+  writtenShift,
 } from '@/features/edit-score'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
@@ -77,7 +78,7 @@ export function useEditorCommands(
     >
     page: Pick<
       ScoreEditorValue['view'],
-      'lasso' | 'setLasso' | 'setGoingTo' | 'setDialog' | 'openField'
+      'lasso' | 'setLasso' | 'setGoingTo' | 'setDialog' | 'openField' | 'transposing' | 'hidden'
     >
     pageStarts: RefObject<() => readonly number[]>
     exportBars: () => void
@@ -169,7 +170,11 @@ export function useEditorCommands(
       const { selection, chordNote, grace } = store.getState()
       if (selection === null && chordNote === null && !grace) return false
     }
-    dispatch(action, command)
+    const { draft, layer } = store.getState()
+    dispatch(
+      action.type === 'pitch' ? { ...action, shift: writtenShift(draft, layer, page) } : action,
+      command,
+    )
     return true
   }
   const run = (id: CommandId, via: CommandVia = 'keys'): boolean => {

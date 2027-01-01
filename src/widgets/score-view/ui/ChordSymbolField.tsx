@@ -2,8 +2,13 @@ import { Button } from '@piano/ui'
 import { List, WandSparkles } from 'lucide-react'
 import { useId, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { chordSuggestions, useEditorState, useScoreEditorContext } from '@/features/edit-score'
-import { chordAt, chordWrittenAt } from '@/entities/piece'
+import {
+  chordSuggestions,
+  useEditorState,
+  useScoreEditorContext,
+  writtenPitchAt,
+} from '@/features/edit-score'
+import { chordAt, chordWrittenAt, type Draft } from '@/entities/piece'
 import {
   chordSymbol,
   NO_CHORD_ENTRY,
@@ -14,6 +19,7 @@ import {
   namedRoots,
   typedChord,
   type Chord,
+  type Tick,
 } from '@piano/music'
 import { keepFocus, cn, useNoteSpelling } from '@piano/ui/lib'
 import { builderOf } from '../model/chord-builder'
@@ -39,17 +45,20 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
   const caret = useEditorState((state) => state.caret)
   const roots = useChordRoots()
   const nameOf = (chord: Chord | undefined) => (chord ? namedRoots(chordSymbol(chord), roots) : '')
+  const pitchAt = (music: Draft, tick: Tick) => writtenPitchAt(music, tick, 'chords', view)
+  const readAt = (music: Draft, tick: Tick, chord: Chord | undefined) =>
+    chord && pitchAt(music, tick).chordOf(chord)
   const at = String(caret)
-  const written = chordWrittenAt(draft, caret)
+  const written = readAt(draft, caret, chordWrittenAt(draft, caret))
   const shown = nameOf(written)
   const { text, setText, wrong, markWrong } = useFieldText(shown, at)
   const typed = text.trim()
 
   const write = (symbol = typed): boolean => {
     const { draft: music, caret: tick } = store.getState()
-    const before = chordWrittenAt(music, tick)
+    const before = readAt(music, tick, chordWrittenAt(music, tick))
     if (symbol === nameOf(before)) return true
-    const previous = tick > 0 ? chordAt(music, tick - 1) : undefined
+    const previous = tick > 0 ? readAt(music, tick, chordAt(music, tick - 1)) : undefined
     const chord =
       symbol === '' ? NO_CHORD_ENTRY : readChordEntry(typedChord(symbol, roots), previous)
     if (chord === NO_CHORD_ENTRY) {
@@ -57,7 +66,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
       return true
     }
     if (!chord) return false
-    dispatch({ type: 'chord', chord })
+    dispatch({ type: 'chord', chord: pitchAt(music, tick).soundingChord(chord) })
     return true
   }
   const go = (direction: -1 | 1, by: 'step' | 'bar' = 'step') => {
@@ -70,13 +79,14 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
     if (layer === 'chords' && String(tick) === at) write()
   })
   const choose = (chord: Chord) => {
-    dispatch({ type: 'chord', chord })
+    dispatch({ type: 'chord', chord: pitchAt(draft, caret).soundingChord(chord) })
     dispatch({ type: 'move', by: 'step', direction: 1 })
   }
   const offered = chordSuggestions(
     draft,
     caret,
     text === shown ? '' : typedChord(text, roots),
+    pitchAt(draft, caret),
   ).slice(0, SHOWN)
   const [builder, setBuilder] = useState(false)
   const inRow = useFieldDocked() && !builder
@@ -103,7 +113,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
   }
   const placeNow = () => {
     const { draft: music, caret: tick } = store.getState()
-    return { at: String(tick), shown: nameOf(chordWrittenAt(music, tick)) }
+    return { at: String(tick), shown: nameOf(readAt(music, tick, chordWrittenAt(music, tick))) }
   }
   const typeText = (next: string) => {
     setActive(null)

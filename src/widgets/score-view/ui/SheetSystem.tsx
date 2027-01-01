@@ -67,6 +67,7 @@ export const SheetSystem = memo(function SheetLine({
         {(layout) => (
           <SheetOverlay
             layout={layout}
+            score={system.score}
             firstBar={system.first}
             labelSize={labelSize}
             row={labels}

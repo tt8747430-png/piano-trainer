@@ -118,7 +118,7 @@ export {
   PIANO_ONLY,
   START_BARS,
   START_TEMPO,
-  transpositionOf,
+  instrumentStaff,
   INSTRUMENT_FAMILIES,
   lowerClefOf,
   instrumentInfo,
@@ -244,6 +244,8 @@ export {
   type WrittenBars,
 } from './model/editor-takes'
 export { usePalettePanel } from './model/use-palette-panel'
+export { useWrittenPitch } from './model/use-written-pitch'
+export { printsWritten, writtenPitchAt, writtenShift } from './model/written-pitch'
 export { printedBarStart, caretSaid, barBeatOf, chosenRange } from './model/caret-said'
 export { layerInSight, rowsInSight, EVERY_STAFF } from './model/rows-in-sight'
 export { useLayerName, useSheetLayerName, LayerNames } from './model/use-layer-name'

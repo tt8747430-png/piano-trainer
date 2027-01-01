@@ -14,7 +14,7 @@ import { usePlay } from '@/shared/lib/services'
 import { AddOnDragShown } from '../model/add-on-drag'
 import { CaretShown } from '../model/caret-shown'
 import { SheetCommentsShown, type SheetComments } from '../model/sheet-comments'
-import { printsWritten, sheetGestures, SheetGesturesGiven } from '../model/sheet-gestures'
+import { sheetGestures, SheetGesturesGiven } from '../model/sheet-gestures'
 import { useGestureList } from '../model/use-gesture-list'
 import { ScoreLayoutShown } from './ScoreLayoutShown'
 import { ScoreMenu } from './ScoreMenu'
@@ -56,13 +56,12 @@ export function EditorSheet({
   const {
     store,
     actions: { dispatch, run },
-    view: { openField },
+    view: { openField, transposing, hidden },
   } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
   const addOnDrag = useEditorState((state) => state.addOnDrag)
   const caretShown = useEditorState((state) => state.caretShown)
   const rangesShown = useSettings((state) => selectScoreView(state).outOfRange)
-  const transposing = printsWritten(draft)
   const ranges = useMemo(
     () =>
       rangesShown
@@ -75,8 +74,8 @@ export function EditorSheet({
   )
   const play = usePlay()
   const gestures = useMemo(
-    () => sheetGestures({ store, dispatch, run, openField, onAnchor, play }),
-    [store, dispatch, run, openField, onAnchor, play],
+    () => sheetGestures({ store, dispatch, run, openField, onAnchor, play, transposing, hidden }),
+    [store, dispatch, run, openField, onAnchor, play, transposing, hidden],
   )
   const comments = useComments()
   const chosenComment = useCommentForm((state) => state.chosen)

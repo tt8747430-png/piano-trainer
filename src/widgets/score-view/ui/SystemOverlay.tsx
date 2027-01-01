@@ -2,7 +2,7 @@ import { use } from 'react'
 import { usePageToShow } from '@/features/edit-score'
 import { hasFinePointer } from '@/shared/lib'
 import { keySignature } from '@piano/music'
-import type { TimedMusic } from '@piano/music/notation'
+import type { Score, StaffId, TimedMusic } from '@piano/music/notation'
 import type { ScoreLayout } from '@piano/ui/score'
 import { AddOnDragShown } from '../model/add-on-drag'
 import { CaretShown } from '../model/caret-shown'
@@ -14,7 +14,7 @@ import { SheetCommentsShown } from '../model/sheet-comments'
 import { useSheetGestures } from '../model/sheet-gestures'
 import { barHolding } from '../model/system-bars'
 import { layerOfNote, staffOfLayer, type SystemBars } from '../model/system-music'
-import { useCapoChords } from '../model/use-capo-chords'
+import { useWrittenChords } from '../model/use-written-chords'
 import { useChordRow } from '../model/use-chord-row'
 import { AccidGrips } from './AccidGrips'
 import { ArcGrip } from './ArcGrip'
@@ -40,6 +40,8 @@ import { Tuplets } from './Tuplets'
 
 export function SystemOverlay({
   layout,
+  score,
+  staves,
   music,
   system,
   chosen,
@@ -52,6 +54,8 @@ export function SystemOverlay({
   onPages,
 }: {
   layout: ScoreLayout
+  score: Score
+  staves: readonly StaffId[]
   music: TimedMusic
   system: SystemBars
   chosen: Chosen
@@ -67,8 +71,9 @@ export function SystemOverlay({
   const comments = use(SheetCommentsShown)
   const addsOnDrag = use(AddOnDragShown)
   const writes = use(CaretShown)
-  const chords = useCapoChords(music)
-  const chordRow = useChordRow(layout, chordSymbols ? chords : null, {
+  const written = useWrittenChords(music, score, staves)
+  const chords = chordSymbols ? written : null
+  const chordRow = useChordRow(layout, chords, {
     room,
     labelSize,
     around,
@@ -116,7 +121,7 @@ export function SystemOverlay({
         music={music}
         system={system}
         headings={headings}
-        chordSymbols={chordSymbols}
+        chords={chords}
         row={room}
         size={labelSize}
         diagrams={around.diagrams}

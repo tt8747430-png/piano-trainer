@@ -16,7 +16,7 @@ import type { Clef } from '@piano/music'
 import { isSingleStaff, singleStaff, staffPlace, type SingleStaff } from '@piano/music/notation'
 import { instrumentNamed as knownInstrument } from './instrument-ranges'
 import { playersNumbered } from './player-numbers'
-import { addStaff, removeStaff, setInstrumentOf } from './staves'
+import { addStaff, removeStaff, setInstrumentOf, type StaffInstrument } from './staves'
 
 export const DIVISIONS_MOST = 4
 const STAVES_MOST = 8
@@ -84,11 +84,7 @@ export function removeStaves(draft: Draft, place: number, count: number): Draft 
   return next === before ? draft : playersNumbered(next, instrument)
 }
 
-export function changeInstrument(
-  draft: Draft,
-  place: number,
-  instrument: { readonly name?: StaffName; readonly clef: Clef },
-): Draft {
+export function changeInstrument(draft: Draft, place: number, instrument: StaffInstrument): Draft {
   const before = withPlayers(draft)
   const next = setInstrumentOf(before, place, instrument)
   if (next === before) return draft

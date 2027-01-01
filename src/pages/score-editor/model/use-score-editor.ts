@@ -24,6 +24,7 @@ import {
   type EditorTarget,
   type EditSearch,
   type ScoreEditorValue,
+  printsWritten,
 } from '@/features/edit-score'
 import { useWakeLock } from '@/shared/lib'
 import { useSheetLayout } from '@/widgets/player-setup'
@@ -77,6 +78,7 @@ export function useScoreEditor(
   const outside = useSameWhileEqual(stavesOutside(draftNow, tab) ?? NO_STAVES)
   const hidden = useMemo(() => [...hiddenStaves(staves), ...outside], [staves, outside])
   const words = useLayoutWords()
+  const transposing = printsWritten(draftNow, tab)
   const cues = useSameWhileEqual(notationLayoutOf(layoutOf(draftNow, tab), words).cues ?? NO_CUES)
   useLayerInSight(store, chordSymbols, hidden)
   const close = useCloseTo(target)
@@ -116,7 +118,7 @@ export function useScoreEditor(
   const run = useEditorCommands(store, {
     edits,
     playback,
-    page: { lasso, setLasso, setGoingTo, setDialog, openField },
+    page: { lasso, setLasso, setGoingTo, setDialog, openField, transposing, hidden },
     pageStarts,
     exportBars,
     letters,
@@ -152,6 +154,7 @@ export function useScoreEditor(
       setCredits,
       layout,
       hidden,
+      transposing,
       cues,
       field,
       openField,

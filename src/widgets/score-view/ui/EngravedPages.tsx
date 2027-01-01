@@ -153,6 +153,8 @@ export function EngravedPages({
                 <SheetLabels
                   size={labelScale(scale, true)}
                   layout={layout}
+                  score={each.score}
+                  staves={staves}
                   performance={performance}
                   headings={headings}
                   positions={view.positions === true}

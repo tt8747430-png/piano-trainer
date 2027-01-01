@@ -9,6 +9,7 @@ import {
 } from '@piano/music'
 import { type Draft, type DraftChord, barAt, barsOf, keyAt } from '@/entities/piece'
 import { withBar } from './notes'
+import { CONCERT_PITCH, type WrittenPitch } from './written-pitch'
 
 export const setChord = (draft: Draft, index: number, at: Tick, chord: Chord): Draft =>
   withBar(draft, index, (bar) => {
@@ -78,10 +79,15 @@ function keyChords(key: Key): Chord[] {
 const comparable = (symbol: string) =>
   symbol.trim().replaceAll('♯', '#').replaceAll('♭', 'b').toLowerCase()
 
-export function chordSuggestions(draft: Draft, tick: Tick, typed: string): Chord[] {
+export function chordSuggestions(
+  draft: Draft,
+  tick: Tick,
+  typed: string,
+  { chordOf }: Pick<WrittenPitch, 'chordOf'> = CONCERT_PITCH,
+): Chord[] {
   const song = barsOf(draft).flatMap(({ bar }) => bar.chords.map((placed) => placed.chord))
   const offered = new Map<string, Chord>()
-  for (const chord of [...keyChords(keyAt(draft, tick)), ...song])
+  for (const chord of [...keyChords(keyAt(draft, tick)), ...song].map(chordOf))
     if (!offered.has(chordSymbol(chord))) offered.set(chordSymbol(chord), chord)
   const start = comparable(typed)
   return [...offered].filter(([symbol]) => comparable(symbol).startsWith(start)).map(([, c]) => c)

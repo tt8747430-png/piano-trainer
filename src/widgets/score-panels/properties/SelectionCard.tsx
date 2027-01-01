@@ -16,6 +16,7 @@ import {
   useValueWord,
   VALUE_GLYPHS,
   valueOf,
+  useWrittenPitch,
 } from '@/features/edit-score'
 
 const MOST_NAMED = 4
@@ -46,13 +47,17 @@ export function SelectionCard() {
   const markName = useMarkName()
   const valueWord = useValueWord()
   const nameOf = usePitchName()
+  const written = useWrittenPitch()
   const layerName = useLayerName(useStaffHeads())
   const { draft, mark } = state
   const notes = spellNotesAcross(state)
   const [first] = notes
   const same = notes.every((note) => note.durationTicks === first?.durationTicks)
   const value = first && same ? valueOf(first.durationTicks, draft.meter) : null
-  const names = notes.map((note) => nameOf(note.midi, note.spelled)).join(' ')
+  const names = notes
+    .map(written.noteOf)
+    .map((note) => nameOf(note.midi, note.spelled))
+    .join(' ')
   const atRest = mark ? undefined : restForField(state, 'words')?.marks
   const title = mark
     ? markName(mark.kind)

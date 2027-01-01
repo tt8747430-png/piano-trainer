@@ -62,6 +62,7 @@ export function stillEditor(
       setCredits: nothing,
       layout: 'panorama',
       hidden: [],
+      transposing: false,
       cues: undefined,
       goingTo: false,
       setGoingTo: nothing,

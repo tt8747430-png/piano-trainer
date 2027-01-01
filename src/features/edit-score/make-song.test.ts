@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { instrumentNamed, soundOfInstrument } from '@/entities/piece'
-import { lowerClefOf, transpositionOf, INSTRUMENT_IDS, instrumentInfo } from './make-song'
+import { lowerClefOf, INSTRUMENT_IDS, instrumentInfo, instrumentStaff } from './make-song'
 
 describe('the instruments a new song offers', () => {
   it('reads each from the data, named in both languages', () => {
@@ -13,7 +13,7 @@ describe('the instruments a new song offers', () => {
   })
 
   it('knows the clarinet sounds a tone lower and the organ has a bass staff', () => {
-    expect(transpositionOf('clarinet')).toBe(2)
+    expect(instrumentStaff('clarinet').transposition).toBe(2)
     expect(lowerClefOf('organ')).toBe('bass')
     expect(lowerClefOf('flute')).toBeUndefined()
   })

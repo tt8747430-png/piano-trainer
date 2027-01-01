@@ -141,6 +141,7 @@ export {
   instrumentNamed,
   INSTRUMENTS_MAX,
   pianoNameOf,
+  castStaves,
   playersOf,
 } from './model/players'
 export { choirSplit, closedScore, openedScore, sungName } from './model/choir-staves'

@@ -6,6 +6,7 @@ import { spellNotesAcross } from './chosen'
 import { notesAt, notesOf } from './notes'
 import { valueOf } from './values'
 import { type EditMode, type EditorState } from './state'
+import { CONCERT_PITCH, type WrittenPitch } from './written-pitch'
 import { barAt, barsOf, chordAt, keyAt, meterAt, totalTicks } from '@/entities/piece'
 import {
   barTicks,
@@ -38,8 +39,15 @@ type CaretSaid = CaretPlace & { readonly mode?: Exclude<EditMode, 'replace'> }
 
 const beatOf = (ticks: number) => String(hundredths(ticks / TICKS_PER_BEAT + 1))
 
-const names = (notes: readonly PlacedNote[], nameOf: PitchNamer) =>
-  notes.map((n) => nameOf(n.midi, n.spelled)).join(' ')
+const names = (
+  notes: readonly Pick<PlacedNote, 'midi' | 'spelled'>[],
+  nameOf: PitchNamer,
+  written: WrittenPitch,
+) =>
+  notes
+    .map(written.noteOf)
+    .map((n) => nameOf(n.midi, n.spelled))
+    .join(' ')
 
 export function caretSaid({
   draft,
@@ -49,16 +57,18 @@ export function caretSaid({
   mode = 'replace',
   grace = false,
   nameOf,
+  written = CONCERT_PITCH,
 }: Pick<EditorState, 'draft' | 'caret' | 'layer'> &
   Partial<Pick<EditorState, 'chordNote' | 'mode' | 'grace'>> & {
     readonly nameOf: PitchNamer
+    readonly written?: WrittenPitch
   }): CaretSaid {
   const said = mode === 'replace' || layer === 'chords' ? {} : { mode }
-  const place = placeSaid(draft, caret, layer, chordNote, nameOf)
+  const place = placeSaid(draft, caret, layer, chordNote, nameOf, written)
   if (grace && place.kind === 'notes' && layer !== 'chords') {
     const graces = notesAt(draft, layer, caret).flatMap((n) => n.marks?.grace ?? [])
     if (graces.length > 0) {
-      const what = graces.map((g) => nameOf(g.midi, g.spelled)).join(' ')
+      const what = names(graces, nameOf, written)
       return { kind: 'grace', bar: place.bar, beat: place.beat, what, ...said }
     }
   }
@@ -106,12 +116,15 @@ function placeSaid(
   layer: EditorState['layer'],
   chordNote: EditorState['chordNote'],
   nameOf: PitchNamer,
+  written: WrittenPitch,
 ): CaretPlace {
   if (caret >= totalTicks(draft)) return { kind: 'end' }
   const at = barBeatOf(draft, caret)
   if (layer === 'chords') {
     const chord = chordAt(draft, caret)
-    return chord ? { kind: 'at', ...at, what: printedChord(chord) } : { kind: 'noChord', ...at }
+    return chord
+      ? { kind: 'at', ...at, what: printedChord(written.chordOf(chord)) }
+      : { kind: 'noChord', ...at }
   }
   const all = notesAt(draft, layer, caret)
   const one = all.filter((n) => n.midi === chordNote)
@@ -123,17 +136,17 @@ function placeSaid(
     const found =
       notes === all
         ? nameChords(
-            all.map((n) => n.midi).sort((a, b) => a - b),
-            keyAt(draft, caret),
+            all.map((n) => written.noteOf(n).midi).sort((a, b) => a - b),
+            written.keyOf(keyAt(draft, caret)),
           )[0]
         : undefined
     const harmony = found ? { harmony: printedSymbol(found.symbol) } : {}
-    return { kind: 'notes', ...at, what: names(notes, nameOf), value, ...harmony }
+    return { kind: 'notes', ...at, what: names(notes, nameOf, written), value, ...harmony }
   }
   const held = notesOf(draft, layer).filter(
     (n) => n.startTick < caret && n.startTick + n.durationTicks > caret,
   )
   return held.length > 0
-    ? { kind: 'held', ...at, what: names(held, nameOf) }
+    ? { kind: 'held', ...at, what: names(held, nameOf, written) }
     : { kind: 'rest', ...at, what: '' }
 }

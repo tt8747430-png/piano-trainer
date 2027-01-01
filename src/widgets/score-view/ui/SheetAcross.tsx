@@ -64,6 +64,7 @@ export function SheetAcross({
               <NumbersAcross>
                 <SheetOverlay
                   layout={engraved}
+                  score={score}
                   firstBar={0}
                   labelSize={scale}
                   row={row}

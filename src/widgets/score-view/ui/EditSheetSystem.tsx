@@ -185,6 +185,8 @@ export const EditSheetSystem = memo(function EditSheetLine({
           <NotesFirst layout={layout}>
             <SystemOverlay
               layout={layout}
+              score={score}
+              staves={staves}
               music={music}
               system={system}
               chosen={chosen}

@@ -3,6 +3,7 @@ import { memo, useMemo } from 'react'
 import type { BarRange } from '@/features/playback'
 import type { Performance } from '@piano/music/arrangement'
 import { opensOnPickup } from '@piano/music'
+import type { Score, StaffId } from '@piano/music/notation'
 import {
   barLabels,
   LabelRow,
@@ -12,13 +13,15 @@ import {
   type PrintLabel,
   type ScoreLayout,
 } from '@piano/ui/score'
-import { useCapoChords } from '../model/use-capo-chords'
+import { useWrittenChords } from '../model/use-written-chords'
 import { sectionRange } from '../model/section-loop'
 import { SectionLoopButton } from './SectionLoopButton'
 import { chordPositions } from '../model/chord-positions'
 
 export const SheetLabels = memo(function SheetLabels({
   layout,
+  score,
+  staves,
   performance,
   headings,
   positions,
@@ -36,6 +39,8 @@ export const SheetLabels = memo(function SheetLabels({
   diagrams?: boolean | undefined
   tempos?: readonly (number | undefined)[]
   layout: ScoreLayout
+  score: Score
+  staves: readonly StaffId[]
   performance: Performance
   headings: readonly string[]
   positions: boolean
@@ -67,7 +72,7 @@ export const SheetLabels = memo(function SheetLabels({
       ),
     [performance, tempos, firstBar, layout, headings, numbering],
   )
-  const written = useCapoChords(performance)
+  const written = useWrittenChords(performance, score, staves)
   const chords = chordSymbols
     ? written.map((chord, index) => {
         const position = placed[index]

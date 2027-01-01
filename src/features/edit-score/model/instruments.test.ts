@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { playerStaves, playersOf, readDraft, type PieceMusic } from '@/entities/piece'
-import { addInstrument, divide, moveInstrumentUp, removeInstrument, unison } from './instruments'
+import {
+  addInstrument,
+  changeInstrument,
+  divide,
+  moveInstrumentUp,
+  removeInstrument,
+  unison,
+} from './instruments'
 
 const strings: PieceMusic = {
   key: 'C',
@@ -37,6 +44,20 @@ describe('a player’s instruments in the editor', () => {
       { instrument: 'other', staves: ['staff0'] },
     ])
     expect(removeInstrument(removed, 'vn', 0)).toBe(removed)
+  })
+})
+
+describe('another instrument chosen for a staff', () => {
+  it('brings its own transposition and leaves the one before behind', () => {
+    const violins = readDraft(strings)
+    const clarinet = changeInstrument(violins, 0, {
+      name: 'Clarinet in B♭',
+      clef: 'treble',
+      transposition: 2,
+    })
+    expect(clarinet.staves[0]?.transposition).toBe(2)
+    const flute = changeInstrument(clarinet, 0, { name: 'Flute', clef: 'treble' })
+    expect(flute.staves[0]).not.toHaveProperty('transposition')
   })
 })
 

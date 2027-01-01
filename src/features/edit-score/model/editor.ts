@@ -487,7 +487,7 @@ const turnsOnOf = (action: Keyed): boolean | undefined =>
 
 export function reduce(state: EditorState, action: EditorAction): EditorState {
   if (action.type === 'pitch') {
-    const key = letterKey(state, action.letter, action.toward)
+    const key = letterKey(state, action.letter, action.toward, action.shift)
     return key === null
       ? state
       : reduce(state, { type: 'key', key, time: 0, together: Number.NEGATIVE_INFINITY })
@@ -1463,6 +1463,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
         changeInstrument(draft, action.place, {
           ...(action.name === undefined ? {} : { name: action.name }),
           clef: action.clef,
+          ...(action.transposition ? { transposition: action.transposition } : {}),
         }),
       )
     case 'piano': {

@@ -299,5 +299,6 @@ export {
   instrumentTransposition,
   writtenChord,
   writtenChordMark,
+  writtenChords,
   writtenTransposition,
 } from './written-pitch'

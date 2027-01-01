@@ -119,19 +119,22 @@ export function orderStaves(draft: Draft, staves: readonly StaffId[]): Draft {
   }
 }
 
-function setStaffInstrument(
-  draft: Draft,
-  place: number,
-  instrument: { readonly name?: StaffName; readonly clef: Clef },
-): Draft {
+export interface StaffInstrument {
+  readonly name?: StaffName
+  readonly clef: Clef
+  readonly transposition?: number
+}
+
+function setStaffInstrument(draft: Draft, place: number, instrument: StaffInstrument): Draft {
   return withStaff(draft, place, (staff) => {
-    const { name: _was, ...nameless } = staff
+    const { name: _name, transposition: _shift, ...kept } = staff
     const changed: DraftStaff = {
-      ...nameless,
+      ...kept,
       ...(instrument.name === undefined ? {} : { name: instrument.name }),
       clef: instrument.clef,
+      ...(instrument.transposition ? { transposition: instrument.transposition } : {}),
     }
-    return changed.clef === staff.clef && changed.name === staff.name ? staff : changed
+    return sameValue(changed, staff) ? staff : changed
   })
 }
 
@@ -165,7 +168,7 @@ function withOwnerOf(
 export const setInstrumentOf = (
   draft: Draft,
   place: number,
-  instrument: { readonly name?: StaffName; readonly clef: Clef },
+  instrument: StaffInstrument,
 ): Draft => {
   const next = setStaffInstrument(draft, place, instrument)
   return next === draft ? draft : withOwnerOf(next, place, next.staves[place]?.name, true)

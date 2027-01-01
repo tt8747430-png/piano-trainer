@@ -1,13 +1,5 @@
 import { createContext, use } from 'react'
-import {
-  barAt,
-  fullLayout,
-  isHandLayer,
-  staffLayer,
-  type Draft,
-  type Layer,
-  type NoteLayer,
-} from '@/entities/piece'
+import { barAt, staffLayer, type Layer, type NoteLayer } from '@/entities/piece'
 import {
   caretLine,
   markOffsetOf,
@@ -31,6 +23,7 @@ import {
   type MarkRef,
   type ScoreEditorValue,
   type SheetField,
+  writtenShift,
 } from '@/features/edit-score'
 import type { Sound } from '@/shared/lib/schedule'
 import {
@@ -42,7 +35,7 @@ import {
   type StemSide,
   type Tick,
 } from '@piano/music'
-import { chordRef, staffPlace, SYMBOL, type MoveTarget, type StaffId } from '@piano/music/notation'
+import { chordRef, SYMBOL, type MoveTarget, type StaffId } from '@piano/music/notation'
 
 export interface PlaceGestures {
   readonly placesOf: (layer: Layer) => readonly Tick[]
@@ -122,14 +115,6 @@ export interface SheetGestures {
 
 const HEARD = { duration: 0.35, velocity: 0.15 } as const
 
-export const printsWritten = (draft: Draft): boolean =>
-  fullLayout(draft.layouts.score).pitch === 'written'
-
-export function writtenShift(draft: Draft, layer: Layer): number {
-  if (layer === 'chords' || isHandLayer(layer) || !printsWritten(draft)) return 0
-  return draft.staves[staffPlace(layer)]?.transposition ?? 0
-}
-
 export function sheetGestures({
   store,
   dispatch,
@@ -137,14 +122,17 @@ export function sheetGestures({
   openField,
   onAnchor,
   play,
+  transposing,
+  hidden,
 }: Pick<ScoreEditorValue, 'store'> &
   Pick<ScoreEditorValue['actions'], 'dispatch' | 'run'> &
-  Pick<ScoreEditorValue['view'], 'openField'> & {
+  Pick<ScoreEditorValue['view'], 'openField' | 'transposing' | 'hidden'> & {
     readonly onAnchor: FieldGestures['onAnchor']
     readonly play: (sounds: readonly Sound[]) => unknown
   }): SheetGestures {
   const drafted = () => store.getState().draft
-  const soundingKey = (layer: Layer, shown: Midi) => midi(shown - writtenShift(drafted(), layer))
+  const soundingKey = (layer: Layer, shown: Midi) =>
+    midi(shown - writtenShift(drafted(), layer, { transposing, hidden }))
   const place = (tick: Tick, layer: Layer, extend = false) =>
     dispatch({ type: 'place', tick, layer, extend })
   const placeOver = (layer: Layer, from: Tick, to: Tick) => {

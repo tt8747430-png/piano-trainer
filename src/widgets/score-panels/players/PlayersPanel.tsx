@@ -31,7 +31,7 @@ import {
   INSTRUMENT_FAMILIES,
   instrumentInfo,
   lowerClefOf,
-  transpositionOf,
+  instrumentStaff,
   useEditorState,
   useScoreEditorContext,
   instrumentCount,
@@ -127,12 +127,7 @@ export function PlayersPanel() {
           actions.dispatch(
             instrument === 'staff'
               ? { type: 'staffInstrument', place, clef: head?.clef ?? 'treble' }
-              : {
-                  type: 'staffInstrument',
-                  place,
-                  name: instrumentInfo(instrument).name,
-                  clef: instrumentInfo(instrument).clef,
-                },
+              : { type: 'staffInstrument', place, ...instrumentStaff(instrument) },
           ),
       }))
     }
@@ -155,9 +150,7 @@ export function PlayersPanel() {
   const addItems = (player: Player): MenuAction[] =>
     families.flatMap(({ name, instruments }) =>
       instruments.map((instrument) => {
-        const info = instrumentInfo(instrument)
         const lower = lowerClefOf(instrument)
-        const shift = transpositionOf(instrument)
         return {
           key: `add-${instrument}`,
           label: instrumentName(instrument),
@@ -166,10 +159,8 @@ export function PlayersPanel() {
             actions.dispatch({
               type: 'addInstrument',
               player: player.id,
-              name: info.name,
-              clef: info.clef,
+              ...instrumentStaff(instrument),
               ...(lower === undefined ? {} : { lower }),
-              ...(shift ? { transposition: shift } : {}),
             }),
         }
       }),

@@ -5,6 +5,7 @@ import {
   naturalPitch,
   PIANO,
   topLineStep,
+  transposedKey,
   type Letter,
   type Midi,
 } from '@piano/music'
@@ -12,6 +13,7 @@ import { clefAt } from './clefs'
 import { type NoteLayer, barAt, keyAt } from '@/entities/piece'
 import { letterInKey, notesOf, writtenStep } from './notes'
 import type { EditorState } from './state'
+import { pitchWritten } from './written-pitch'
 
 export type PitchFrom = 'near' | 'above' | 'below'
 
@@ -30,9 +32,9 @@ function lastWritten(state: EditorState, layer: NoteLayer): PlacedNote | undefin
   )
 }
 
-function referenceStep(state: EditorState, layer: NoteLayer): number {
+function referenceStep(state: EditorState, layer: NoteLayer, shift: number): number {
   const last = lastWritten(state, layer)
-  if (last) return writtenStep(last)
+  if (last) return writtenStep(pitchWritten(keyAt(state.draft, last.startTick), shift).noteOf(last))
   return topLineStep(clefAt(state.draft, barAt(state.draft, state.caret).index, layer)) - 4
 }
 
@@ -48,11 +50,17 @@ function chosenStep(from: number, letter: Letter, toward: PitchFrom): number {
   }
 }
 
-export function letterKey(state: EditorState, letter: Letter, toward: PitchFrom): Midi | null {
+export function letterKey(
+  state: EditorState,
+  letter: Letter,
+  toward: PitchFrom,
+  shift = 0,
+): Midi | null {
   const { layer } = state
   if (layer === 'chords') return null
-  const step = chosenStep(referenceStep(state, layer), letter, toward)
-  const { accidental } = letterInKey(letter, keyAt(state.draft, state.caret))
-  const value = 12 * (Math.floor(step / 7) + 1) + naturalPitch(letter) + accidental
+  const step = chosenStep(referenceStep(state, layer, shift), letter, toward)
+  const key = transposedKey(keyAt(state.draft, state.caret), shift)
+  const { accidental } = letterInKey(letter, key)
+  const value = 12 * (Math.floor(step / 7) + 1) + naturalPitch(letter) + accidental - shift
   return value < PIANO.from || value > PIANO.to ? null : midi(value)
 }
