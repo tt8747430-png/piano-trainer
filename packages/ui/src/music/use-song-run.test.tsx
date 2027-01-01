@@ -56,3 +56,22 @@ it('offers the next key first after a clean run, and says the tempo a slip lower
   expect(await buttons(100, 80)).toEqual(['Next key', 'Retry at 88 BPM'])
   expect(await buttons(90, 60)).toEqual(['Practise mistakes', 'Retry at 60 BPM', 'Next key'])
 })
+
+it.each([
+  [72, 'Retry at 80 BPM'],
+  [96, 'Retry at 100 BPM'],
+  [100, 'Retry'],
+  [110, 'Retry at 118 BPM'],
+])('climbs from %i BPM no further than the score’s own tempo of 100', async (tempo, said) => {
+  await allLocalesReady()
+  const { result } = await renderHook(() => useSongRun())
+  const { actions } = result.current({
+    run: { title: 'Minuet', tempo, accuracy: 100, steps: ['clean'], chords: [] },
+    best: null,
+    attempt: 1,
+    ownTempo: 100,
+    onRetry: () => undefined,
+  })
+  const screen = await render(<div>{actions}</div>)
+  expect(screen.getByRole('button').element().textContent).toBe(said)
+})

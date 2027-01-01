@@ -36,6 +36,8 @@ interface RunShown {
 }
 
 const FASTER = 8
+const fasterThan = (tempo: number, ownTempo = Infinity): number =>
+  tempo > ownTempo ? tempo + FASTER : Math.min(tempo + FASTER, ownTempo)
 const NO_CHORDS: RunShown['chords'] = []
 export interface RunNext {
   readonly label: string
@@ -116,7 +118,7 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
       ['unplayed', 'unplayed'],
     ] as const
     const retryTempo =
-      tempoNow === run.tempo && !mistakes && perfect ? run.tempo + FASTER : tempoNow
+      tempoNow === run.tempo && !mistakes && perfect ? fasterThan(run.tempo, ownTempo) : tempoNow
     const retry =
       retryTempo === run.tempo ? t(`${r}.retry`) : t(`${r}.retryAt`, { tempo: retryTempo })
     const nextFirst = onNext !== undefined && perfect
