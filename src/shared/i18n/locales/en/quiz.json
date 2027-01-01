@@ -15,19 +15,19 @@
   },
   "how": {
     "chords": {
-      "flashcards": "A chord is shown by its name, keys or staff. Reveal it to see the rest.",
+      "flashcards": "A chord is shown by its name, keys or staff. Play a named chord on the keys, or reveal the card to see the rest.",
       "quiz": "A chord is shown on the keys and the staff. Choose its name from four on the same root.",
       "entry": "A chord is named. Play it on the keys or a MIDI keyboard, then Check.",
       "ear": "A chord is played. Choose what you hear from four on the same root."
     },
     "intervals": {
-      "flashcards": "An interval is shown by its name, keys or staff. Reveal it to see the rest.",
+      "flashcards": "An interval is shown by its name, keys or staff. Play a named interval on the keys, or reveal the card to see the rest.",
       "quiz": "An interval is shown on the keys and the staff. Choose its name from four.",
       "entry": "An interval and its lower note are named. Play the upper note.",
       "ear": "An interval is played. Choose what you hear from four."
     },
     "cadences": {
-      "flashcards": "A cadence is shown by its name or its staff. Reveal it to see and hear the rest.",
+      "flashcards": "A cadence is shown by its name or its staff. Play a named cadence on the keys, or reveal the card to see and hear the rest.",
       "quiz": "A cadence’s two chords are shown on the staff. Choose which cadence they make.",
       "entry": "A cadence and its key are named. Play the chord that makes it, then Check.",
       "ear": "A key’s tonic, then a cadence, is played. Choose which cadence you hear."

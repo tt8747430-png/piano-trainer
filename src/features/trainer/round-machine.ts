@@ -15,6 +15,7 @@ import type { StaffId } from '@piano/music/notation'
 import type { IntervalWay } from '@/shared/lib/schedule'
 import type { Cadence, CadenceVoicing } from './ladders/cadences'
 import type { CardSide } from './trainer-view'
+import { cardPlayed } from './card-played'
 
 export interface ChordQuestion {
   readonly skill?: SkillId
@@ -118,6 +119,11 @@ export type Question =
       readonly options: readonly string[]
     }
 
+export type CardQuestion = Extract<
+  Question,
+  { mode: 'chord-card' | 'interval-card' | 'cadence-card' }
+>
+
 export type ChoiceQuestion = Extract<Question, { readonly options: readonly unknown[] }>
 
 export const choosesKeys = (
@@ -132,9 +138,7 @@ export const pressesKeys = (
   question.mode === 'key-degrees' ||
   question.mode === 'build-interval'
 
-export const isCard = (
-  question: Question,
-): question is Extract<Question, { mode: 'chord-card' | 'interval-card' | 'cadence-card' }> =>
+export const isCard = (question: Question): question is CardQuestion =>
   question.mode === 'chord-card' ||
   question.mode === 'interval-card' ||
   question.mode === 'cadence-card'
@@ -171,7 +175,7 @@ type RoundResult =
   | { readonly kind: 'choice'; readonly correct: boolean; readonly chosen: string }
   | { readonly kind: 'note'; readonly correct: boolean; readonly played: Midi }
   | { readonly kind: 'degrees'; readonly correct: boolean; readonly played: readonly Midi[] }
-  | { readonly kind: 'revealed'; readonly correct: true }
+  | { readonly kind: 'revealed'; readonly correct: true; readonly played?: true }
   | { readonly kind: 'shown'; readonly correct: false }
 
 export interface RoundState {
@@ -188,6 +192,8 @@ export type RoundEvent =
   | { readonly type: 'check' }
   | { readonly type: 'choose'; readonly option: string }
   | { readonly type: 'reveal' }
+
+const LAST_KEYS = 16
 
 export const startRound = (question: Question): RoundState => ({
   question,
@@ -245,6 +251,12 @@ export function roundReducer(state: RoundState, event: RoundEvent): RoundState {
           : [...state.selected, event.midi],
       }
     case 'pressKey':
+      if (isCard(question)) {
+        const selected = [...state.selected, event.midi].slice(-LAST_KEYS)
+        return cardPlayed(question, selected)
+          ? { ...state, selected, result: { kind: 'revealed', correct: true, played: true } }
+          : { ...state, selected }
+      }
       if (question.mode === 'read-note' || question.mode === 'build-interval') {
         const wanted = question.mode === 'read-note' ? question.key : question.high
         const correct = event.midi === wanted

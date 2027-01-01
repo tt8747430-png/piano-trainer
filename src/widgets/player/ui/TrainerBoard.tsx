@@ -92,7 +92,7 @@ export function TrainerBoard({
   useMidiKeyDown((key) => {
     if (choosing) {
       if (!selected.includes(key)) trainer.toggleKey(key)
-    } else if (pressing) trainer.pressKey(key)
+    } else if (pressing || (card && !result)) trainer.pressKey(key)
   })
   const choices = isChoice(question) ? words.options(question) : null
   const heard = heardFirst(question)
@@ -172,7 +172,9 @@ export function TrainerBoard({
   const verdict = !result
     ? null
     : result.kind === 'revealed'
-      ? null
+      ? result.played
+        ? t('quiz:right')
+        : null
       : result.correct
         ? t('quiz:right')
         : result.kind === 'shown'
@@ -380,7 +382,13 @@ export function TrainerBoard({
               }
               marks={marks}
               wrong={checked?.wrong}
-              onKeyPress={choosing ? trainer.toggleKey : pressing ? trainer.pressKey : undefined}
+              onKeyPress={
+                choosing
+                  ? trainer.toggleKey
+                  : pressing || (card && !result)
+                    ? trainer.pressKey
+                    : undefined
+              }
               names={choosesKeys(question) || pressesKeys(question) ? 'c' : 'chosen'}
               sounding={heard && result === null ? NO_SOUND : undefined}
               typing={card ? 'keys' : 'keys-and-pedal'}
