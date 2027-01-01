@@ -7,19 +7,28 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Piano, useFoldKeys, useMicrophoneChords, PianoButton } from '@/features/playback'
 import { keyListParam, partsParams, useSetSearch } from '@/shared/lib'
-import { keyFromParam, keyParam, keysAround, noteParam, scalesHolding } from '@piano/music'
+import {
+  chordsHolding,
+  keyFromParam,
+  keyParam,
+  keysAround,
+  noteParam,
+  scalesHolding,
+  type Midi,
+} from '@piano/music'
 import { chordSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
 import { scaleOverlay } from '../model/scale-overlay'
 import { ChordKeys } from './ChordKeys'
 import { FoundChordName, ChordNotes, ChordReadings } from './FoundChordName'
 import { ChordTrail } from './ChordTrail'
-import { readingAt, readingMarks } from '../model/finding'
+import { namesChord, readingAt, readingMarks } from '../model/finding'
 import { useChordNumeral } from './use-chord-about'
 import { useKeysHolding } from './use-keys-holding'
 import type { ChordFinderView } from '../model/chord-finder-view'
 import { useChordFinder } from '../model/use-chord-finder'
 import { ChordFinderSettings } from './ChordFinderSettings'
+import { FinderChords } from './FinderChords'
 import { FinderScales } from './FinderScales'
 
 const FINDER_KEYS = keysAround(60, [12, 12], [24, 24])
@@ -40,10 +49,13 @@ export function ChordFinderPage() {
   const keyName = useKeyName()
   const [keysOpen, setKeysOpen] = useState(false)
   const [scalesOpen, setScalesOpen] = useState(false)
+  const [completing, setCompleting] = useState<readonly Midi[] | null>(null)
   const { keys, finding } = finder
   const reading = finding.kind === 'chord' ? readingAt(finding.readings, finder.reading) : undefined
   const holding = useKeysHolding(finder.inKeys ? reading : undefined)
   const scales = finder.inKeys ? scalesHolding(keys) : []
+  const completed = chordsHolding(keys, finder.musicKey)
+  const chordCount = finder.inKeys ? completed.inKey.length + completed.others.length : 0
   const numeral = useChordNumeral(reading, finder.musicKey)
   const opensInChords = reading !== undefined && (!reading.bass || reading.inversion !== undefined)
   const play = () => playback.toggle('chord', () => chordSounds(keys, { arpeggio: false }))
@@ -68,6 +80,8 @@ export function ChordFinderPage() {
   )
   const rows =
     (finding.kind === 'chord' && finding.readings.length > 1) ||
+    finder.played.filter(namesChord).length > 1 ||
+    chordCount > 0 ||
     holding.length > 0 ||
     scales.length > 0
   return (
@@ -169,6 +183,14 @@ export function ChordFinderPage() {
               />
             ) : null}
             {trail}
+            {chordCount > 0 ? (
+              <Row
+                as="select"
+                title={t('practice:chordFinder.inChords')}
+                value={t('practice:chordFinder.chordCount', { count: chordCount })}
+                onClick={() => setCompleting(keys)}
+              />
+            ) : null}
             {holding.length > 0 ? (
               <Row
                 as="select"
@@ -198,6 +220,22 @@ export function ChordFinderPage() {
           <ChordKeys found={reading} />
         </Sheet>
       ) : null}
+      <Sheet
+        laptop="popover"
+        open={completing !== null}
+        onOpenChange={(open) => setCompleting(open ? keys : null)}
+        title={t('practice:chordFinder.inChords')}
+      >
+        <FinderChords
+          notes={completing ?? []}
+          musicKey={finder.musicKey}
+          chosen={keys}
+          onPick={(chord) => {
+            change({ keys: keyListParam(chord) })
+            playback.start('chord', chordSounds(chord, { arpeggio: false }))
+          }}
+        />
+      </Sheet>
       <Sheet
         laptop="popover"
         open={scalesOpen}

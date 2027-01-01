@@ -387,6 +387,7 @@ export { chordSkill, isSkillId, scaleSkill, skillOf, type SkillId } from './skil
 export { CIRCLE_OF_FIFTHS, circleKey, sameKey, type CircleRing } from './circle'
 export { keysHolding } from './keys-holding'
 export { scalesHolding, type ScaleHolding } from './scales-holding'
+export { chordsHolding, type ChordHolding } from './chords-holding'
 export { keysOfChords, readInKey } from './key-of-chords'
 export { inferMinor, minorByTitle } from './infer-mode'
 export { keyOfNotes, keysOverTime } from './key-of-notes'
