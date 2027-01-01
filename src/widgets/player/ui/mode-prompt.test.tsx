@@ -62,7 +62,7 @@ it('names both hands’ keys in one row where there is little room', async () =>
   expect(heightOf()).toBe(44)
 })
 
-it('stands in a row of its own above the keys, never over the bar, on a phone held sideways', async () => {
+it('stands in a row of its own above the keys, never over the bar, in the page’s own colours, on a phone held sideways', async () => {
   await page.viewport(844, 390)
   await render(
     <div style={{ height: 390, paddingTop: 64 }}>
@@ -81,4 +81,6 @@ it('stands in a row of its own above the keys, never over the bar, on a phone he
   const { top } = page.getByTestId('prompt').element().getBoundingClientRect()
   expect(top).toBeGreaterThanOrEqual(264)
   expect(heightOf()).toBeLessThanOrEqual(44)
+  const text = (at: Element) => getComputedStyle(at).getPropertyValue('--foreground')
+  expect(text(page.getByTestId('prompt').element())).toBe(text(document.documentElement))
 })
