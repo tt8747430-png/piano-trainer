@@ -8,6 +8,7 @@ import {
   type TimedMidiEvent,
 } from '@/shared/lib/standard-midi-file'
 import { readSong } from '../testing/read-song'
+import { readMidiFile } from '@/shared/lib/read-midi-file'
 import { songOfMidi } from './song-of-midi'
 
 const MIDI_QUARTER = MIDI_DIVISION
@@ -32,7 +33,7 @@ function track(
 
 function imported(tracks: ReturnType<typeof track>[], split = 60, chords = false) {
   const read = readSong(
-    songOfMidi(standardMidiFile(tracks), 'song.mid', {
+    songOfMidi(readMidiFile(standardMidiFile(tracks)), 'song.mid', {
       split: midi(split),
       quantize: 'auto',
       chords,
@@ -117,16 +118,18 @@ describe('a MIDI import', () => {
   it('keeps a note far shorter and softer than the rest', () => {
     const read = readSong(
       songOfMidi(
-        standardMidiFile([
-          {
-            events: [
-              { kind: 'name', text: 'Melody', tick: 0 },
-              ...noteEvents([{ key: 72, on: 0, off: at(1), velocity: 90 }], 0),
-              ...noteEvents([{ key: 76, on: at(1), off: at(1) + 8, velocity: 4 }], 0),
-            ],
-            end: at(2),
-          },
-        ]),
+        readMidiFile(
+          standardMidiFile([
+            {
+              events: [
+                { kind: 'name', text: 'Melody', tick: 0 },
+                ...noteEvents([{ key: 72, on: 0, off: at(1), velocity: 90 }], 0),
+                ...noteEvents([{ key: 76, on: at(1), off: at(1) + 8, velocity: 4 }], 0),
+              ],
+              end: at(2),
+            },
+          ]),
+        ),
         'song.mid',
       ),
     )
@@ -619,6 +622,9 @@ describe('a MIDI import', () => {
   it('refuses a file with no notes as not a score', () => {
     const empty = standardMidiFile([track('Nothing', [])])
 
-    expect(songOfMidi(empty, 'empty.mid')).toEqual({ ok: false, problem: 'not-a-score' })
+    expect(songOfMidi(readMidiFile(empty), 'empty.mid')).toEqual({
+      ok: false,
+      problem: 'not-a-score',
+    })
   })
 })

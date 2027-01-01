@@ -1,5 +1,7 @@
 import { tempoMark, type Meter, type TempoUnit } from './time'
 
+export const PIECE_TEMPO = { min: 5, max: 999 } as const
+
 export const TEMPO_LOOKS = ['mark', 'approx', 'bracketed', 'words', 'hidden'] as const
 export type TempoLook = (typeof TEMPO_LOOKS)[number]
 

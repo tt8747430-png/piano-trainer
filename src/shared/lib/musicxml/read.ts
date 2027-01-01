@@ -1,4 +1,3 @@
-import { hundredths } from '../hundredths'
 import { type ScoreCredits, copyrightOf, creditOf, musicBy, oneLine, subtitleOf } from './credits'
 import { readFingeringXml } from './fingering-text'
 import { isItalicLyric, lyricJoins, lyricText } from './lyric-text'
@@ -7,7 +6,6 @@ import { bracedPairs } from './braced-parts'
 import { namedTransposition } from './named-transposition'
 import {
   UPRIGHT_LINES,
-  tempoTermOf,
   tempoTermWritten,
   type TempoWord,
   CLEF_FORMS,
@@ -32,7 +30,6 @@ import {
   LETTERS,
   TREMOLO_STROKES,
   MULTI_REST,
-  beatUnit,
   meterOf,
   meterSymbol,
   type MeterSymbol,
@@ -88,9 +85,6 @@ import {
   type Span,
   type SpelledNote,
   type Syllable,
-  tempoLookOf,
-  unitLength,
-  type TempoChange,
   type TempoFlags,
   type TempoLook,
   type TempoUnit,
@@ -163,6 +157,7 @@ import {
   TECHNICAL_OF,
   TENTHS_PER_HALF_SPACE,
   typeWholes,
+  STEPS,
 } from './tables'
 import {
   XmlError,
@@ -179,10 +174,13 @@ import {
 import { joinSuspensions, readFiguredBass, type FigureRow, type FiguresRead } from './figured-bass'
 import { barCounts, numberedBar } from './bar-numbers'
 import { withoutStylePlaces } from './style-places'
+import { withoutTablature } from './tablature'
+import { readTempos, type PlacedTempo, type WrittenTempo } from './tempo-marks'
 
 export const LEFT_OUT = [
   'rhythms',
   'notes',
+  'tablature',
   'timeSignatures',
   'keys',
   'tempos',
@@ -300,8 +298,6 @@ export interface NamedPart {
 export class NotAScoreError extends Error {
   override readonly name = 'NotAScoreError'
 }
-
-const STEPS: Readonly<Record<string, number>> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
 
 const beatValue = (type: string) => {
   const wholes = typeWholes.get(type)
@@ -443,16 +439,6 @@ const EXPRESSION_WORDS = new Map<string, Expression>([
 ])
 
 const SWING_BY_TEXT = new Map(SWING_MARKS.map((swing) => [SWING_TEXT[swing], swing] as const))
-
-const TEMPO_CHANGE = { from: 5, to: 999 } as const
-
-const withTempoChange = (
-  changes: readonly TempoChange[] | undefined,
-  change: TempoChange,
-): readonly TempoChange[] =>
-  (changes ?? []).some((each) => (each.at ?? 0) === (change.at ?? 0))
-    ? (changes ?? [])
-    : [...(changes ?? []), change].toSorted((a, b) => (a.at ?? 0) - (b.at ?? 0))
 
 function relativeTempoOf(words: string): Pick<NoteMarks, 'expression' | 'tempoQualifier'> | null {
   for (const tempoQualifier of TEMPO_QUALIFIERS) {
@@ -602,11 +588,14 @@ function partsOf(root: XmlElement): { id: string; measures: XmlElement[] }[] {
   return [...parts].map(([id, measures]) => ({ id, measures }))
 }
 
+const BASS_TAB_LINE = 4
+
 function clefOf(element: XmlElement): Clef | undefined {
   const sign = textAt(element, 'sign')
   const line = numberAt(element, 'line')
   const octaves = numberAt(element, 'clef-octave-change') ?? 0
   if (sign === 'percussion') return 'percussion'
+  if (sign === 'TAB') return line === BASS_TAB_LINE ? 'bass-8vb' : 'treble-8vb'
   if (element.attrs['print-object'] === 'no' && sign === 'G' && octaves === 0) return 'invisible'
   return CLEFS.find((clef) => {
     const form = CLEF_FORMS[clef]
@@ -654,8 +643,6 @@ function perMinuteOf(
     approx: APPROX_WORDS.has(normalWords(found[1] ?? '')),
   }
 }
-
-const unitQuarters = (unit: TempoUnit) => 4 * unitLength(unit)
 
 interface Pending {
   readonly staff: number
@@ -756,7 +743,13 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   const ours = textAt(root, 'identification', 'encoding', 'software') === SOFTWARE
   const defaults = childOf(root, 'defaults')
   const atConcert = defaults !== undefined && childOf(defaults, 'concert-score') !== undefined
-  const rawParts = partsOf(root)
+  let tabStaves = 0
+  const rawParts = partsOf(root).map(({ id, measures }) => {
+    const notated = withoutTablature(measures)
+    tabStaves += notated.dropped
+    return { id, measures: notated.measures }
+  })
+  if (tabStaves > 0) leave('tablature', tabStaves)
   if (rawParts.length === 0 || rawParts.every((part) => part.measures.length === 0))
     throw new NotAScoreError('No measures')
   const most = Math.max(...rawParts.map((part) => part.measures.length))
@@ -847,11 +840,8 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   const bars: { -readonly [K in keyof ReadBar]?: ReadBar[K] }[] = []
   let key: Key | undefined
   let modeless = false
-  let tempo: { tempo: number; to?: number; unit?: TempoUnit } | undefined
   let announced: readonly Meter[] = []
-  let current: { tempo: number; to?: number; unit?: TempoUnit } | undefined
-  let tempoText: string | undefined
-  let tempoFlags: TempoFlags = {}
+  const tempos: PlacedTempo[] = []
   const rehearsals = new Map<number, string>()
   const barAt = (index: number) => (bars[index] ??= {})
   barCounts(leading.map(numberedBar)).forEach((count, index) => Object.assign(barAt(index), count))
@@ -1243,38 +1233,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
                   if (!rehearsals.has(index)) rehearsals.set(index, words)
                 } else bar.rehearsal ??= text
               },
-              tempo: (read) => {
-                const quarters = (each: { tempo: number; unit?: TempoUnit }) =>
-                  each.tempo * unitQuarters(each.unit ?? '4')
-                if (!tempo || !current) {
-                  tempo = read
-                  current = read
-                  tempoText = read.text
-                  tempoFlags = read.flags
-                } else if (quarters(current) === quarters(read)) {
-                  if (current === tempo && read.unit) tempo = current = read
-                } else {
-                  current = read
-                  const inForce = meterAt[index] ?? meter
-                  const unit = read.unit && read.unit !== beatUnit(inForce) ? read.unit : undefined
-                  const mark = read.unit
-                    ? read.tempo
-                    : Math.round(tempoOf(read, inForce).tempo ?? 0)
-                  if (mark < TEMPO_CHANGE.from || mark > TEMPO_CHANGE.to) leave('tempos')
-                  else
-                    bar.tempoChanges = withTempoChange(bar.tempoChanges, {
-                      tempo: mark,
-                      ...(read.to === undefined ? {} : { to: Math.round(read.to) }),
-                      ...(tick > start ? { at: tick - start } : {}),
-                      ...(unit ? { unit } : {}),
-                      ...(read.text && !(read.word && tempoTermOf(read.word)?.text === read.text)
-                        ? { text: read.text }
-                        : {}),
-                      ...(read.word ? { word: read.word } : {}),
-                      ...read.flags,
-                    })
-                }
-              },
+              tempo: (read) => tempos.push({ ...read, bar: index, tick }),
               leave,
             })
             break
@@ -1368,7 +1327,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
                   staff,
                   voice,
                   tick: onset,
-                  slurs: slurs.filter((slur) => slur.type === 'start'),
+                  slurs,
                   grace: at,
                 })
               })
@@ -1585,6 +1544,12 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   )
   for (const [index, rehearsalMark] of readRehearsals(rehearsals, bars, pickup))
     barAt(index).rehearsalMark = rehearsalMark
+  const { opening: openingTempo, changes: tempoChanges } = readTempos(tempos, pending, {
+    meterIn: (bar) => meterAt[bar] ?? meter,
+    starts,
+    leave: () => leave('tempos'),
+  })
+  for (const [index, changes] of tempoChanges) barAt(index).tempoChanges = changes
   const rights = copyrightOf(identified('rights'))
   const sourceLine = identified('source')
 
@@ -1617,9 +1582,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     ...(timeSymbol ? { timeSymbol: true } : {}),
     ...(timeHidden ? { timeHidden: true } : {}),
     ...(grouping ? { grouping } : {}),
-    ...tempoOf(tempo, meter),
-    ...(tempoText ? { tempoText } : {}),
-    ...openingLook(tempoFlags),
+    ...openingTempo,
     parts,
     staves: staves.map(({ turns, ...staff }) =>
       turns ? { ...staff, shown: shownRuns(turns, lengths.length) } : staff,
@@ -1645,28 +1608,6 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     ...(appData ? { appData: textOf(appData) } : {}),
     leftOut,
     named,
-  }
-}
-
-const withoutApprox = ({ approx: _, ...flags }: TempoFlags): TempoFlags => flags
-
-function openingLook(flags: TempoFlags): Pick<ReadScore, 'tempoLook'> {
-  const look = tempoLookOf(flags) ?? tempoLookOf(withoutApprox(flags))
-  return look === 'mark' || look === null ? {} : { tempoLook: look }
-}
-
-function tempoOf(
-  tempo: { tempo: number; to?: number; unit?: TempoUnit } | undefined,
-  meter: Meter,
-): { tempo?: number; tempoTo?: number; tempoUnit?: TempoUnit } {
-  if (!tempo) return {}
-  const beat: TempoUnit = beatIsDotted(meter) ? '4.' : '4'
-  const unit = tempo.unit ?? '4'
-  const inBeats = (mark: number) => hundredths((mark * unitQuarters(unit)) / unitQuarters(beat))
-  return {
-    tempo: inBeats(tempo.tempo),
-    ...(tempo.to === undefined ? {} : { tempoTo: inBeats(tempo.to) }),
-    ...(tempo.unit && tempo.unit !== beat ? { tempoUnit: tempo.unit } : {}),
   }
 }
 
@@ -1826,14 +1767,7 @@ interface DirectionReader {
   readonly bracket: (line: WrittenLine | undefined, stop?: string) => void
   readonly bar: (marks: BarMarks) => void
   readonly rehearsal: (text: string, enclosed: boolean) => void
-  readonly tempo: (tempo: {
-    tempo: number
-    to?: number
-    unit?: TempoUnit
-    word?: TempoWord
-    text?: string
-    flags: TempoFlags
-  }) => void
+  readonly tempo: (tempo: WrittenTempo) => void
   readonly leave: (kind: LeftOut) => void
 }
 
@@ -2622,13 +2556,14 @@ function joinTies(
     const from = fromId === undefined ? undefined : open.get(fromId)?.note
     if (n.tieStop && fromId !== undefined && from) {
       from.durationTicks += n.durationTicks
-      const { articulations, articSide } = n.marks
+      const { articulations, articSide, glissando } = n.marks
       if (articulations) {
         from.marks.articulations = [
           ...new Set([...(from.marks.articulations ?? []), ...articulations]),
         ]
         if (articSide) from.marks.articSide ??= articSide
       }
+      if (glissando) from.marks.glissando = glissando
       const doubles = (one: SlurFlag, other: SlurFlag) =>
         one.type === 'start' && other.type === 'stop' && one.number === other.number
       const begun = from.slurs

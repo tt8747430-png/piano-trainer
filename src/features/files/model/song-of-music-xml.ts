@@ -17,7 +17,7 @@ import {
   type NamedPart,
   type ReadScore,
 } from '@/shared/lib/musicxml'
-import { MidiFileError } from '@/shared/lib/read-midi-file'
+import { MidiFileError, MidiFileTooLongError } from '@/shared/lib/read-midi-file'
 import { draftOfScore, type LeftCounts } from './draft-of-score'
 
 export interface ReadSong {
@@ -46,9 +46,18 @@ export type RefusedFile = Exclude<SongFileResult, { readonly ok: true }>
 export function refusalOf(error: unknown): RefusedFile {
   if (error instanceof NotAScoreError) return { ok: false, problem: 'not-a-score' }
   if (error instanceof OldMuseScoreError) return { ok: false, problem: 'old-musescore' }
+  if (error instanceof MidiFileTooLongError) return { ok: false, problem: 'too-large' }
   if (error instanceof XmlError || error instanceof MxlError || error instanceof MidiFileError)
     return { ok: false, problem: 'broken' }
   return { ok: false, problem: 'broken', thrown: error }
+}
+
+export function readSafely(read: () => SongFileResult): SongFileResult {
+  try {
+    return read()
+  } catch (error) {
+    return refusalOf(error)
+  }
 }
 
 const wordsOfFile = (fileName: string): string => {
@@ -62,17 +71,13 @@ export const titleOf = (title: string | undefined, fileName: string): string =>
   songTitle((title?.trim() || wordsOfFile(fileName)).slice(0, TITLE_MAX)) ??
   fileName.slice(0, TITLE_MAX)
 
-export function songOfMusicXml(
+export const songOfMusicXml = (
   text: string,
   fileName: string,
   concert: ReadonlySet<number> = new Set(),
-): SongFileResult {
-  let score: ReadScore
-  try {
-    score = readMusicXml(text, concert)
-  } catch (error) {
-    return refusalOf(error)
-  }
+): SongFileResult => readSafely(() => songOfScore(readMusicXml(text, concert), fileName))
+
+function songOfScore(score: ReadScore, fileName: string): SongFileResult {
   if (score.notes.length > MOST_NOTES) return { ok: false, problem: 'too-large' }
   const { draft, leftOut } = draftOfScore(score)
   const title = titleOf(score.title, fileName)
@@ -86,12 +91,7 @@ export function songOfMusicXml(
     copyright: score.rights,
     source: score.source,
   })
-  let song: SharedSong | null
-  try {
-    song = readSharedSong({ ...writeDraft(header ? { ...draft, header } : draft), title })
-  } catch (thrown) {
-    return { ok: false, problem: 'broken', thrown }
-  }
+  const song = readSharedSong({ ...writeDraft(header ? { ...draft, header } : draft), title })
   if (!song) return { ok: false, problem: 'broken' }
   const music = score.movement
     ? renameFlow(song.music, flowOf(song.music).id, score.movement)

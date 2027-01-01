@@ -19,14 +19,7 @@ import { PROGRESSION_NAME_MAX, useProgressionMaking } from '@/entities/progressi
 import { selectChordPlayer, useSettings } from '@/entities/settings'
 import { discardDraft, restoreDraft, saveDraft } from '@/features/manage-items'
 import { saveOnline } from '@/features/share'
-import {
-  dotExtension,
-  downloadFile,
-  FILE_FORMATS,
-  fileTitle,
-  mediaType,
-  midiFileTitle,
-} from '@/shared/lib'
+import { dotExtension, downloadFile, FILE_FORMATS, fileTitle, mediaType } from '@/shared/lib'
 import {
   useLatestCallback,
   useKeyName,
@@ -119,7 +112,7 @@ export function useChordSheetMenu({
         bass: t('chordPlayer.settings.bass'),
         drums: t('chordPlayer.settings.drums'),
       }),
-      midiFileTitle(t('songs:export.files.midi', { title: name, tempo })),
+      fileTitle(t('songs:export.files.midi', { title: name, tempo })),
       FILE_FORMATS.midi,
     )
   const exportAudio = useLatestCallback(async function makeAudio(): Promise<void> {

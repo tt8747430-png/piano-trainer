@@ -45,12 +45,12 @@ function creditNames(
 const chartOf = (piece: Piece): ChartPiece => (isDegreePiece(piece) ? asChartPiece(piece) : piece)
 
 export interface SongFiles {
-  readonly musicXml: (format?: MusicXmlFormat) => void
-  readonly midi: () => void
+  readonly musicXml: (format?: MusicXmlFormat) => Promise<void>
+  readonly midi: () => void | Promise<void>
   readonly lyrics: (() => void) | undefined
   readonly audio: (click?: boolean) => void
   readonly practice: (() => void) | undefined
-  readonly graphics: (format: GraphicsFormat, ref?: LayoutRef) => void
+  readonly graphics: (format: GraphicsFormat, ref?: LayoutRef) => Promise<void>
   readonly parts: boolean
   readonly layouts: readonly ExportLayout[]
 }
@@ -86,7 +86,7 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
     const header = printedHeader(chart, said)
     return {
       musicXml: (format) =>
-        void exportMusicXml(
+        exportMusicXml(
           musicOf(chart),
           {
             title,
@@ -160,9 +160,9 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
             { ...heard(only.chart), title: titled(only.title), names },
             fileName(title, only.chart.tempo),
           )
-          return
+          return undefined
         }
-        void exportMovementsMidi(
+        return exportMovementsMidi(
           movements.map((movement, at) => ({
             ...heard(movement.chart),
             title: titled(movement.title),

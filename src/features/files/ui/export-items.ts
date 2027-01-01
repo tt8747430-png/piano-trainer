@@ -1,5 +1,7 @@
+import { useReportError } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import { say, type MenuAction } from '@piano/ui'
+import { writeFile } from '../model/write-file'
 import type { ExportFiles } from './ExportSheet'
 import {
   GRAPHICS_FORMATS,
@@ -9,16 +11,23 @@ import {
 } from '../model/export-graphics'
 
 export function useExportItems(): (files: ExportFiles) => MenuAction[] {
-  const { t } = useTranslation('songs')
-  const done = (written: () => void, said: string) => () => {
-    written()
-    say(said)
-  }
+  const { t } = useTranslation(['songs', 'common'])
+  const report = useReportError()
+  const done = (write: () => void | Promise<void>, said: string) =>
+    function make() {
+      void writeFile(write, {
+        written: () => say(said),
+        failed: (error) => {
+          report(error, window.location.pathname)
+          say(t('export.fileFailed'), { label: t('common:errors.retry'), onClick: make })
+        },
+      })
+    }
   const graphicsItem =
     (graphics: NonNullable<ExportFiles['graphics']>) => (format: GraphicsFormat) => ({
       key: format,
       label: t(`export.${GRAPHICS_WORDS[format]}`),
-      onSelect: () => graphics(format),
+      onSelect: () => void graphics(format),
     })
   return ({ musicXml, midi, lyrics, audio, practice, graphics, parts, layouts }) => [
     ...(graphics
@@ -28,7 +37,7 @@ export function useExportItems(): (files: ExportFiles) => MenuAction[] {
       ? (layouts ?? []).map(({ ref, name }) => ({
           key: ref,
           label: t('export.layoutPdf', { name }),
-          onSelect: () => graphics('pdf', ref),
+          onSelect: () => void graphics('pdf', ref),
         }))
       : []),
     ...(musicXml

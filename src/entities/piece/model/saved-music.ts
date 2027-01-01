@@ -12,6 +12,7 @@ import {
   EXTRA_SIDES,
   type BarRun,
   type ExtraStaff,
+  PIECE_TEMPO,
 } from '@piano/music'
 import { barTicksIn, chartOf, stavesOf } from './chart'
 import { ContentError } from './content-error'
@@ -26,7 +27,7 @@ import { savedNotation } from './piece-layout'
 import { savedPlayerGroups, savedPlayers } from './players'
 import { savedSongLayouts } from './song-layouts'
 import { savedHeader } from './score-header'
-import { isTempo, PIECE_TEMPO, songTitle } from './song-limits'
+import { isTempo, songTitle } from './song-limits'
 import { flowMusicOf, flowTitle, isFlowId, MOST_FLOWS, musicOfFlows } from './flows'
 import {
   staffName,

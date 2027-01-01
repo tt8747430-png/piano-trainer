@@ -65,7 +65,6 @@ export { downloadFile, fileTitle } from './download-file'
 export { dotExtension, FILE_FORMATS, fileNamed, mediaType, type FileFormat } from './file-format'
 export {
   MIDI_DIVISION,
-  midiFileTitle,
   noteEvents,
   standardMidiFile,
   type MidiNote,

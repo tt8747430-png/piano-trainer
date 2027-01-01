@@ -1,3 +1,5 @@
+import { readMidiFile } from '@/shared/lib/read-midi-file'
+import { writeZip } from '@/shared/lib/zip'
 import { describe, expect, it } from 'vitest'
 import { readDraft } from '@/entities/piece'
 import { musicXmlToMscx, writeMscz, writeMxl } from '@/shared/lib/musicxml'
@@ -124,7 +126,23 @@ describe('readSongFiles', () => {
       { events: noteEvents([{ key: 60, on: 0, off: 480, velocity: 80 }], 0), end: 480 },
     ])
 
-    expect(await readSongFiles([fileOf('song.txt', bytes)])).toEqual({ ok: 'midi', bytes })
+    expect(await readSongFiles([fileOf('song.txt', bytes)])).toEqual({
+      ok: 'midi',
+      name: 'song.txt',
+      file: readMidiFile(bytes),
+    })
+  })
+
+  it('calls a MIDI file in a .zip by its own name', async () => {
+    const data = standardMidiFile([
+      { events: noteEvents([{ key: 60, on: 0, off: 480, velocity: 80 }], 0), end: 480 },
+    ])
+    const zip = await writeZip([{ name: 'songs/nocturne.mid', data }])
+
+    expect(await readSongFiles([fileOf('download.zip', zip)])).toMatchObject({
+      ok: 'midi',
+      name: 'nocturne.mid',
+    })
   })
 
   it('names a MIDI file that holds no notes before asking how to import it', async () => {

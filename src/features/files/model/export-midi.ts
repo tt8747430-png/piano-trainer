@@ -1,4 +1,4 @@
-import { downloadFile, FILE_FORMATS, fileNamed, fileTitle, midiFileTitle } from '@/shared/lib'
+import { downloadFile, FILE_FORMATS, fileNamed, fileTitle } from '@/shared/lib'
 import type { Performance } from '@piano/music/arrangement'
 import { performanceMidi, type PartNames } from '@/shared/lib/schedule'
 import { writeZip } from '@/shared/lib/zip'
@@ -15,7 +15,7 @@ const midiOf = ({ performance, title, tempo, names, lead }: PlayedMusic) =>
   performanceMidi(performance, { title, tempo, names, ...(lead === undefined ? {} : { lead }) })
 
 export function exportMidi(music: PlayedMusic, fileName: string): void {
-  downloadFile(midiOf(music), midiFileTitle(fileName), FILE_FORMATS.midi)
+  downloadFile(midiOf(music), fileTitle(fileName), FILE_FORMATS.midi)
 }
 
 export interface PlayedMovement extends PlayedMusic {

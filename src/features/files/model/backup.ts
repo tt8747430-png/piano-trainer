@@ -18,7 +18,7 @@ import { SETTINGS_STORAGE_KEY, SETTINGS_VERSION } from '@/entities/settings'
 import { TAKES_STORAGE_KEY, TAKES_VERSION } from '@/entities/take'
 import { VIEWS_STORAGE_KEY, VIEWS_VERSION } from '@/entities/views'
 import { VOICINGS_STORAGE_KEY, VOICINGS_VERSION } from '@/entities/voicing-library'
-import { isRecord, unguarded } from '@/shared/lib'
+import { isRecord, localDay, unguarded } from '@/shared/lib'
 
 const STORES = {
   [SETTINGS_STORAGE_KEY]: SETTINGS_VERSION,
@@ -71,7 +71,7 @@ export function writeBackup(storage: Storage, now: Date): string {
 }
 
 export const backupTitle = (now: Date, named: (date: string) => string): string =>
-  named(now.toISOString().slice(0, 10))
+  named(localDay(now))
 
 function readBackup(text: string): Backup | null {
   let file: unknown

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readMidiFile } from './read-midi-file'
+import { MidiFileTooLongError, readMidiFile } from './read-midi-file'
 import { noteEvents, standardMidiFile, type TimedMidiEvent } from './standard-midi-file'
 
 const notes = (channel: number) => noteEvents([{ key: 60, on: 0, off: 960, velocity: 80 }], channel)
@@ -63,4 +63,17 @@ it.each([
   plain.set(name, from)
 
   expect(readMidiFile(plain).title).toBe(expected)
+})
+
+it('stops at the most notes asked for', () => {
+  const many = standardMidiFile([
+    track(
+      noteEvents(
+        Array.from({ length: 6 }, (_, i) => ({ key: 60 + i, on: 0, off: 960, velocity: 80 })),
+        0,
+      ),
+    ),
+  ])
+  expect(readMidiFile(many, 6).parts[0]?.notes).toHaveLength(6)
+  expect(() => readMidiFile(many, 5)).toThrow(MidiFileTooLongError)
 })

@@ -229,7 +229,8 @@ function pieceMarks(notes: readonly BarNote[], first: boolean, last: boolean): N
   const marks: { -readonly [K in keyof NoteMarks]: NoteMarks[K] } = {}
   for (const n of notes) {
     if (!n.marks) continue
-    const { octave, bracket, articulations, hidden, answers, offset, ...rest } = n.marks
+    const { octave, bracket, articulations, glissando, hidden, answers, offset, ...rest } = n.marks
+    const ends = last && !n.tiedTo
     if (octave) marks.octave ??= octave
     if (bracket) marks.bracket ??= bracket
     if (first && !n.tiedFrom) {
@@ -237,9 +238,10 @@ function pieceMarks(notes: readonly BarNote[], first: boolean, last: boolean): N
       for (const [key, value] of Object.entries(rest)) {
         if (had.get(key) === undefined) Object.assign(marks, { [key]: value })
       }
-      const here = articulations?.filter((each) => (last && !n.tiedTo) || !isAtTheEnd(each)) ?? []
+      const here = articulations?.filter((each) => ends || !isAtTheEnd(each)) ?? []
       if (here.length > 0)
         marks.articulations = [...new Set([...(marks.articulations ?? []), ...here])]
+      if (glissando && ends) marks.glissando ??= glissando
     } else
       for (const key of LOOK_KEYS)
         if (marks[key] === undefined && rest[key] !== undefined)
@@ -253,7 +255,10 @@ function pieceMarks(notes: readonly BarNote[], first: boolean, last: boolean): N
 
 function endedBy(notes: readonly BarNote[], first: boolean): NotesEvent['ends'] | null {
   const held = notes.find(
-    (n) => (!first || n.tiedFrom) && !n.tiedTo && n.marks?.articulations?.some(isAtTheEnd),
+    (n) =>
+      (!first || n.tiedFrom) &&
+      !n.tiedTo &&
+      (n.marks?.glissando !== undefined || n.marks?.articulations?.some(isAtTheEnd)),
   )
   return held?.marks
     ? {

@@ -5,15 +5,29 @@ export class MidiFileError extends Error {
   override readonly name = 'MidiFileError'
 }
 
+export class MidiFileTooLongError extends Error {
+  override readonly name = 'MidiFileTooLongError'
+}
+
 const DRUMS = 9
 const SUSTAIN = 64
 const PRESSED = 64
 
 export interface MidiPart {
   readonly name?: string
+  readonly track: number
   readonly channel: number
   readonly notes: readonly MidiNote[]
   readonly pedals: readonly { readonly down: number; readonly up: number }[]
+}
+
+interface MidiText {
+  readonly tick: number
+  readonly text: string
+}
+
+export interface MidiLyric extends MidiText {
+  readonly track: number
 }
 
 export interface MidiFile {
@@ -31,6 +45,8 @@ export interface MidiFile {
     readonly fifths: number
     readonly minor: boolean
   }[]
+  readonly lyrics: readonly MidiLyric[]
+  readonly markers: readonly MidiText[]
   readonly drums: number
 }
 
@@ -61,20 +77,32 @@ interface PedalTurn {
 }
 
 function pressesOf(turns: readonly PedalTurn[], end: number): { down: number; up: number }[] {
+  const byTick = new Map<number, { readonly lifted: boolean; readonly held: boolean }>()
+  for (const turn of turns)
+    byTick.set(turn.tick, {
+      lifted: !turn.down || byTick.get(turn.tick)?.lifted === true,
+      held: turn.down,
+    })
   const presses: { down: number; up: number }[] = []
   let down: number | undefined
-  for (const tick of new Set(turns.map((turn) => turn.tick))) {
-    const turned = turns.filter((turn) => turn.tick === tick)
-    if (down !== undefined && turned.some((turn) => !turn.down)) {
+  for (const [tick, { lifted, held }] of byTick) {
+    if (down !== undefined && lifted) {
       presses.push({ down, up: tick })
       down = undefined
     }
-    if (turned.at(-1)?.down) down ??= tick
+    if (held) down ??= tick
   }
-  return down !== undefined && end > down ? [...presses, { down, up: end }] : presses
+  if (down !== undefined && end > down) presses.push({ down, up: end })
+  return presses
 }
 
-export function readMidiFile(bytes: Uint8Array): MidiFile {
+function listAt<K, V>(lists: Map<K, V[]>, key: K): V[] {
+  const list = lists.get(key) ?? []
+  lists.set(key, list)
+  return list
+}
+
+export function readMidiFile(bytes: Uint8Array, mostNotes = Infinity): MidiFile {
   if (!isMidiFile(bytes)) throw new MidiFileError('The file does not start with an MThd header')
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   const headerLength = view.getUint32(4)
@@ -90,8 +118,11 @@ export function readMidiFile(bytes: Uint8Array): MidiFile {
   const tempos: { tick: number; quarters: number }[] = []
   const times: { tick: number; count: number; unit: number }[] = []
   const keys: { tick: number; fifths: number; minor: boolean }[] = []
+  const lyrics: MidiLyric[] = []
+  const markers: MidiText[] = []
   let drums = 0
-  let title: string | undefined
+  let struckNotes = 0
+  let firstName: string | undefined
   let at = 8 + headerLength
   for (let track = 0; track < count && at + 8 <= bytes.length; track += 1) {
     if (String.fromCharCode(...bytes.subarray(at, at + 4)) !== 'MTrk')
@@ -118,10 +149,12 @@ export function readMidiFile(bytes: Uint8Array): MidiFile {
       const struck = held.get(id)
       if (!struck) return
       held.delete(id)
-      notes.set(channel, [
-        ...(notes.get(channel) ?? []),
-        { key, on: struck.on, off: Math.max(tick, struck.on + 1), velocity: struck.velocity },
-      ])
+      listAt(notes, channel).push({
+        key,
+        on: struck.on,
+        off: Math.max(tick, struck.on + 1),
+        velocity: struck.velocity,
+      })
     }
     while (p < end) {
       tick += variable()
@@ -137,6 +170,8 @@ export function readMidiFile(bytes: Uint8Array): MidiFile {
         p += size
         if (type === 0x2f) break
         if (type === 0x03) name = plainText(textOfBytes(data)) || undefined
+        if (type === 0x05) lyrics.push({ tick, track, text: textOfBytes(data) })
+        if (type === 0x06) markers.push({ tick, text: plainText(textOfBytes(data)) })
         if (type === 0x51 && size === 3) {
           const micros = ((data[0] ?? 0) << 16) | ((data[1] ?? 0) << 8) | (data[2] ?? 0)
           if (micros > 0) tempos.push({ tick, quarters: 60_000_000 / micros })
@@ -162,24 +197,25 @@ export function readMidiFile(bytes: Uint8Array): MidiFile {
           drums += 1
           continue
         }
+        struckNotes += 1
+        if (struckNotes > mostNotes)
+          throw new MidiFileTooLongError(`The file has more than ${mostNotes} notes`)
         release(channel, first)
         held.set(`${channel} ${first}`, { on: tick, velocity: second })
       } else if (kind === 0x80 || kind === 0x90) release(channel, first)
       else if (kind === 0xb0 && first === SUSTAIN)
-        pedalTurns.set(channel, [
-          ...(pedalTurns.get(channel) ?? []),
-          { tick, down: second >= PRESSED },
-        ])
+        listAt(pedalTurns, channel).push({ tick, down: second >= PRESSED })
     }
     for (const id of [...held.keys()]) {
       const [channel = 0, key = 0] = id.split(' ').map(Number)
       release(channel, key)
     }
     fileEnd = Math.max(fileEnd, tick)
-    if (track === 0 && name) title = name
+    if (track === 0) firstName = name
     for (const [channel, played] of notes)
       parts.push({
         ...(name ? { name } : {}),
+        track,
         channel,
         notes: played.sort((a, b) => a.on - b.on || a.key - b.key),
       })
@@ -194,6 +230,8 @@ export function readMidiFile(bytes: Uint8Array): MidiFile {
       ),
     ]),
   )
+  const onFirst = parts.filter((part) => part.track === 0).length
+  const title = onFirst === 0 || onFirst === parts.length ? firstName : undefined
   return {
     division,
     ...(title ? { title } : {}),
@@ -201,6 +239,8 @@ export function readMidiFile(bytes: Uint8Array): MidiFile {
     tempos: tempos.sort((a, b) => a.tick - b.tick),
     times: times.sort((a, b) => a.tick - b.tick),
     keys: keys.sort((a, b) => a.tick - b.tick),
+    lyrics: lyrics.sort((a, b) => a.tick - b.tick),
+    markers: markers.sort((a, b) => a.tick - b.tick),
     drums,
   }
 }

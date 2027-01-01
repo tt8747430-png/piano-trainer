@@ -1,9 +1,7 @@
 import { plainText } from '@/shared/lib'
-import { TICKS_PER_BEAT } from '@piano/music'
+import { PIECE_TEMPO, TICKS_PER_BEAT } from '@piano/music'
 
 export const TITLE_MAX = 80
-
-export const PIECE_TEMPO = { min: 5, max: 999 } as const
 
 export const isTempo = (value: unknown): value is number =>
   typeof value === 'number' &&

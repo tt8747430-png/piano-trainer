@@ -55,13 +55,11 @@ import { readSongFileData } from './app-data'
 import { keepNeededBeams } from './imported-beams'
 import { printedName } from './part-names'
 
-export const LEFT_KINDS = [...LEFT_OUT, 'tempo'] as const
+export const LEFT_KINDS = [...LEFT_OUT, 'tempo', 'words'] as const
 export type LeftKind = (typeof LEFT_KINDS)[number]
 export type LeftCounts = Readonly<Partial<Record<LeftKind, number>>>
 
 const NEW_SONG_TEMPO = 90
-
-const LABEL_MAX = 12
 
 interface Form {
   readonly sections: readonly { readonly start: number; readonly systems: readonly number[] }[]
@@ -95,6 +93,13 @@ function formOf(score: ReadScore): {
   return { form: foundForm(score), pattern: defaultPattern('song'), methods: new Map() }
 }
 
+export function sectionMarkOf(name: string): SectionMark {
+  const label = name.trim()
+  const kind = sectionKindNamed(label, SONG_SECTION_KINDS)
+  if (kind) return { kind }
+  return label === '' ? { kind: 'part', unnamed: true } : { kind: 'part', label }
+}
+
 function foundForm(score: ReadScore): Form {
   const { bars } = score
   const starts = bars.flatMap(({ rehearsal }, start) =>
@@ -116,17 +121,9 @@ function foundForm(score: ReadScore): Form {
     systems.push(count)
     return { start, systems }
   })
-  let letter = 0
-  const marks = starts.map(({ rehearsal }): SectionMark => {
-    const words = rehearsal?.trim() ?? ''
-    const kind = sectionKindNamed(words, SONG_SECTION_KINDS)
-    if (kind) return { kind }
-    if (starts.length === 1) return { kind: 'verse' }
-    if (words === '') return { kind: 'part', unnamed: true }
-    const label = words.length <= LABEL_MAX ? words : String.fromCharCode(65 + letter)
-    letter += 1
-    return { kind: 'part', label }
-  })
+  const marks = starts.map(({ rehearsal = '' }): SectionMark =>
+    starts.length === 1 && rehearsal.trim() === '' ? { kind: 'verse' } : sectionMarkOf(rehearsal),
+  )
   return { sections, marks }
 }
 
@@ -390,6 +387,26 @@ function playersOfParts(score: ReadScore, single: readonly number[]): Player[] {
   })
 }
 
+const hasPianoClefs = (score: ReadScore, { staves: [upper, lower] }: ReadPart): boolean =>
+  upper !== undefined &&
+  lower !== undefined &&
+  score.staves[upper]?.clef === 'treble' &&
+  score.staves[lower]?.clef === 'bass'
+
+function pianoPartOf(score: ReadScore): ReadPart | undefined {
+  const several = score.parts.filter(
+    (part) => part.staves.length >= 2 && part.instruments === undefined,
+  )
+  const named = (instrument: 'piano' | 'organ') =>
+    several.findLast((part) => instrumentNamed(part.name) === instrument)
+  return (
+    named('piano') ??
+    named('organ') ??
+    several.findLast((part) => hasPianoClefs(score, part)) ??
+    several.at(-1)
+  )
+}
+
 export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCounts } {
   const leftOut: Partial<Record<LeftKind, number>> = { ...score.leftOut }
   const { form, pattern, methods, voiced } = formOf(score)
@@ -399,9 +416,7 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
     const bars = voiced?.[hand]
     return bars ? (tick: Tick) => bars.has(barAt(tick)) : null
   }
-  const pianoPart = score.parts.findLast(
-    (part) => part.staves.length >= 2 && part.instruments === undefined,
-  )
+  const pianoPart = pianoPartOf(score)
   const { rhStaff, lhStaff, more, extras } = pianoStaves(score, pianoPart)
   const ossiaBeside = (side: -1 | 1): number | undefined => {
     if (!pianoPart) return undefined

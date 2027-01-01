@@ -1,5 +1,3 @@
-import { fileTitle } from './download-file'
-
 export const MIDI_DIVISION = 480
 
 const CLOCKS_PER_QUARTER = 24
@@ -147,5 +145,3 @@ export function noteEvents(notes: readonly MidiNote[], channel: number): TimedMi
     ]
   })
 }
-
-export const midiFileTitle = (title: string): string => fileTitle(title)

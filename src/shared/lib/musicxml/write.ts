@@ -1442,7 +1442,7 @@ class PartWriter {
               ...tupletShown(this.options.style, marks, usual),
             })
           : '',
-        first ? this.glissando(marks, open, voice) : '',
+        first ? this.glissando(marks?.glissando ?? ending?.glissando, open, voice) : '',
         i === marked ? this.ornaments(marks, open, trillEnds) : '',
         technicalXml(written, i === marked ? marks : undefined),
         i === marked ? articulationsXml(marks) : '',
@@ -1678,14 +1678,14 @@ class PartWriter {
 
   private namedLines = 0
 
-  private glissando(marks: NoteMarks | undefined, open: Open, voice: number) {
+  private glissando(look: NoteMarks['glissando'], open: Open, voice: number) {
     const stop = open.gliss ? tag('glissando', { type: 'stop', number: voice }) : ''
-    open.gliss = marks?.glissando !== undefined
-    const start = marks?.glissando
+    open.gliss = look !== undefined
+    const start = look
       ? tag('glissando', {
           type: 'start',
           number: voice,
-          'line-type': marks.glissando === 'wavy' ? 'wavy' : 'solid',
+          'line-type': look === 'wavy' ? 'wavy' : 'solid',
         })
       : ''
     return stop + start

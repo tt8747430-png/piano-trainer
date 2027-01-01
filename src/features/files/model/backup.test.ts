@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
-import { isFromNewerApp, openBackup, restoreBackup, writeBackup } from './backup'
+import { backupTitle, isFromNewerApp, openBackup, restoreBackup, writeBackup } from './backup'
 
 const fileOf = (text: string, size = text.length) => ({ size, text: () => Promise.resolve(text) })
 
@@ -85,4 +85,11 @@ describe('voicings and the change history', () => {
     restoreBackup(storage, await opened({ 'pt-voicings': null }))
     expect(storage.getItem('pt-voicings')).toBeNull()
   })
+})
+
+it.each([
+  ['just after midnight', new Date(2026, 2, 9, 0, 5)],
+  ['just before midnight', new Date(2026, 2, 9, 23, 55)],
+])('names a backup by the day on the clock: %s', (_, now) => {
+  expect(backupTitle(now, (date) => date)).toBe('2026-03-09')
 })

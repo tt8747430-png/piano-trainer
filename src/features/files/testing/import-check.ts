@@ -73,7 +73,7 @@ async function importedSong(bytes: Uint8Array, name: string) {
   const file = { name, size: bytes.length, arrayBuffer: async () => bytes.slice().buffer }
   const first = await readSongFiles([file])
   if (first.ok === 'printed') return songOfSources(first, new Set())
-  return first.ok === 'midi' ? songOfMidi(first.bytes, name) : first
+  return first.ok === 'midi' ? songOfMidi(first.file, name) : first
 }
 
 const isMidi = (bytes: Uint8Array) => new TextDecoder().decode(bytes.slice(0, 4)) === 'MThd'

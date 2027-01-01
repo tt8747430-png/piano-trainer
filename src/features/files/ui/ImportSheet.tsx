@@ -10,6 +10,7 @@ import { Spinner } from '@piano/ui/primitives/spinner'
 import { LEFT_KINDS, type LeftCounts } from '../model/draft-of-score'
 import type { ScoreSources } from '../model/read-song-files'
 import type { SongFileProblem } from '../model/song-of-music-xml'
+import type { MidiFile } from '@/shared/lib/read-midi-file'
 import { MIDI_QUANTIZE, type MidiImportChoice } from '../model/song-of-midi'
 
 export type ImportState =
@@ -19,7 +20,8 @@ export type ImportState =
   | {
       readonly kind: 'midi'
       readonly name: string
-      readonly bytes: Uint8Array
+      readonly source: string
+      readonly file: MidiFile
       readonly choice: MidiImportChoice
     }
   | ({

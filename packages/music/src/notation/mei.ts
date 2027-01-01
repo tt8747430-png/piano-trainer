@@ -1545,8 +1545,11 @@ class Writer {
     const length = ticksOf(event.duration, this.score.meter)
     const after = this.stamp(event.tick + length)
     this.marks(marks, { id, tick: event.tick }, layer, controls, after)
-    if (event.ends)
-      this.holds(event.ends.marks, { id, tick: event.ends.tick }, layer, controls, after)
+    if (event.ends) {
+      const held = { id, tick: event.ends.tick }
+      this.holds(event.ends.marks, held, layer, controls, after)
+      this.slide(event.ends.marks, held, this.openIn(layer))
+    }
     for (const { tick, marks: held } of event.within ?? []) {
       const ref = `tstamp="${this.stamp(tick)}"`
       this.beatSigns(held, tick, ref, layer, controls)
@@ -1684,6 +1687,18 @@ class Writer {
     return `<tempo ${placed} mm="${change.tempo}" mm.unit="${unit.replace('.', '')}"${dots} place="above" vo="${TEMPO_LIFT}vu">${inside}</tempo>`
   }
 
+  private openIn(layer: Layer): Open {
+    const open = this.open.get(layer.key) ?? { layer }
+    this.open.set(layer.key, open)
+    return open
+  }
+
+  private slide({ glissando, offset }: NoteMarks, at: Opened, open: Open) {
+    if (!glissando) return
+    const { x: ho, y: vo } = offsetOfPart(offset, 'glissando')
+    open.gliss = { ...at, measure: this.index, ho, vo, wavy: glissando === 'wavy' }
+  }
+
   private marks(
     marks: NoteMarks | undefined,
     at: Opened,
@@ -1691,8 +1706,7 @@ class Writer {
     controls: string[],
     after: number,
   ) {
-    const open = this.open.get(layer.key) ?? { layer }
-    this.open.set(layer.key, open)
+    const open = this.openIn(layer)
     const { staff } = layer
     const { id } = at
     const n = this.number(staff)
@@ -1704,10 +1718,7 @@ class Writer {
       )
       open.gliss = undefined
     }
-    if (marks?.glissando) {
-      const { x: ho, y: vo } = offsetOfPart(marks.offset, 'glissando')
-      open.gliss = { ...at, measure: this.index, ho, vo, wavy: marks.glissando === 'wavy' }
-    }
+    if (marks) this.slide(marks, at, open)
     if (marks?.octave) {
       if (open.octave) open.octave.last = id
       else

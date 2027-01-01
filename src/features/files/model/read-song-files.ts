@@ -15,11 +15,13 @@ import {
   type NamedPart,
   type PackedScore,
 } from '@/shared/lib/musicxml'
-import { isMidiFile } from '@/shared/lib/read-midi-file'
+import { isMidiFile, readMidiFile, type MidiFile } from '@/shared/lib/read-midi-file'
 import { LEFT_KINDS, type LeftKind } from './draft-of-score'
 import { movementTitles } from './movement-titles'
 import { songOfMidi } from './song-of-midi'
 import {
+  MOST_NOTES,
+  readSafely,
   refusalOf,
   songOfMusicXml,
   titleOf,
@@ -50,7 +52,7 @@ export const SONG_FILE_TYPES = [
 
 type ScoreSource =
   | { readonly kind: 'score'; readonly name: string; readonly text: string }
-  | { readonly kind: 'midi'; readonly name: string; readonly bytes: Uint8Array }
+  | { readonly kind: 'midi'; readonly name: string; readonly file: MidiFile }
 
 export interface ScoreSources {
   readonly title?: string
@@ -59,10 +61,10 @@ export interface ScoreSources {
 
 type ReadFilesResult =
   | SongFileResult
-  | { readonly ok: 'midi'; readonly bytes: Uint8Array }
+  | { readonly ok: 'midi'; readonly name: string; readonly file: MidiFile }
   | ({ readonly ok: 'printed'; readonly named: readonly NamedPart[] } & ScoreSources)
 
-interface SongFile {
+export interface SongFile {
   readonly name: string
   readonly size: number
   arrayBuffer(): Promise<ArrayBuffer>
@@ -114,7 +116,10 @@ async function sourcesIn(files: readonly MusicFile[]): Promise<ScoreSources> {
 }
 
 async function sourcesOf({ name, bytes }: MusicFile): Promise<ScoreSources> {
-  if (isMidiFile(bytes)) return { sources: [{ kind: 'midi', name: lastPart(name), bytes }] }
+  if (isMidiFile(bytes)) {
+    const file = readMidiFile(bytes, MOST_NOTES)
+    return { sources: [{ kind: 'midi', name: lastPart(name), file }] }
+  }
   if (!isZip(bytes)) return { sources: [scoreSource(lastPart(name), { text: decodeXml(bytes) })] }
   if (!isPackedScore(bytes) && !PACKED_SCORE.test(name)) return sourcesIn(await unzipMusic(bytes))
   const packed = await unzipScore(bytes)
@@ -125,10 +130,15 @@ async function sourcesOf({ name, bytes }: MusicFile): Promise<ScoreSources> {
 
 const songOfSource = (source: ScoreSource, concert?: ReadonlySet<number>): SongFileResult =>
   source.kind === 'midi'
-    ? songOfMidi(source.bytes, source.name)
+    ? songOfMidi(source.file, source.name)
     : songOfMusicXml(source.text, source.name, concert)
 
-export function songOfSources(
+export const songOfSources = (
+  sources: ScoreSources,
+  concert?: ReadonlySet<number>,
+): SongFileResult => readSafely(() => songOfMovements(sources, concert))
+
+function songOfMovements(
   { title, sources }: ScoreSources,
   concert?: ReadonlySet<number>,
 ): SongFileResult {
@@ -189,8 +199,8 @@ export async function readSongFiles(files: readonly SongFile[]): Promise<ReadFil
   }
   const [first, ...more] = found.sources
   if (first?.kind === 'midi' && more.length === 0) {
-    const song = songOfMidi(first.bytes, first.name)
-    return song.ok ? { ok: 'midi', bytes: first.bytes } : song
+    const song = songOfMidi(first.file, first.name)
+    return song.ok ? { ok: 'midi', name: first.name, file: first.file } : song
   }
   const song = songOfSources(found)
   if (song.ok && song.named && song.named.length > 0)

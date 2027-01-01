@@ -710,6 +710,7 @@ export {
 export {
   aroundTempo,
   marksRange,
+  PIECE_TEMPO,
   TEMPO_LOOKS,
   tempoFlagsOf,
   tempoLookOf,

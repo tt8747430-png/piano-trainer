@@ -5,6 +5,7 @@ import { keySymbol } from '@piano/music'
 import { performanceMidi } from '@/shared/lib/schedule'
 import { MIDI_DIVISION, noteEvents, standardMidiFile } from '@/shared/lib/standard-midi-file'
 import { readSong } from '../testing/read-song'
+import { readMidiFile } from '@/shared/lib/read-midi-file'
 import { songOfMidi } from './song-of-midi'
 
 const PIECE: Piece = {
@@ -26,7 +27,7 @@ describe('key signatures in MIDI', () => {
       title: 'Keys',
       names: { staff: () => 'Staff', rh: 'Right hand', lh: 'Left hand' },
     })
-    const draft = readDraft(readSong(songOfMidi(midi, 'keys.mid')).song.music)
+    const draft = readDraft(readSong(songOfMidi(readMidiFile(midi), 'keys.mid')).song.music)
     const bars = draft.sections.flatMap((section) => section.systems.flat())
     expect(keySymbol(draft.key)).toBe('E♭')
     expect(
@@ -39,7 +40,7 @@ describe('key signatures in MIDI', () => {
     const notes = keys.map((key, at) => ({ key, on: at * bar, off: (at + 1) * bar, velocity: 80 }))
     const events = [{ kind: 'key' as const, fifths: 4, minor, tick: 0 }, ...noteEvents(notes, 0)]
     const file = standardMidiFile([{ events, end: keys.length * bar }])
-    return keySymbol(readDraft(readSong(songOfMidi(file, name)).song.music).key)
+    return keySymbol(readDraft(readSong(songOfMidi(readMidiFile(file), name)).song.music).key)
   }
 
   it('reads a minor piece as minor when the file calls every key major', () => {

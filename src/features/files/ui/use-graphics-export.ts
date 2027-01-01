@@ -18,6 +18,7 @@ import {
   type GraphicsFormat,
   type GraphicsNames,
 } from '../model/export-graphics'
+import { writeFile } from '../model/write-file'
 
 const SAID = {
   pdf: {
@@ -63,7 +64,7 @@ export function useGraphicsExport(): (
   format: GraphicsFormat,
   ref?: LayoutRef,
   bars?: BarSpan,
-) => () => void {
+) => () => Promise<void> {
   const { t } = useTranslation(['songs', 'music', 'common'])
   const report = useReportError()
   const making = useRef(false)
@@ -72,7 +73,7 @@ export function useGraphicsExport(): (
   const headingsOf = useSheetHeadingsOf()
   const settings = useSettingsStoreApi()
   return (music, names, format, ref, bars) =>
-    function make() {
+    async function make() {
       if (making.current) return
       making.current = true
       const said = SAID[format]
@@ -98,20 +99,19 @@ export function useGraphicsExport(): (
           twoUp: (title) => t('songs:export.files.twoUp', { title }),
         },
       }
-      const made = bars
-        ? exportBars(music, pageNames, bars, ref)
-        : exportGraphics(music, pageNames, format, ref)
-      made
-        .then(() => say(t(said.done)))
-        .catch((error: unknown) => {
-          report(error, window.location.pathname)
-          say(t(said.failed), {
-            label: t('common:errors.retry'),
-            onClick: make,
-          })
-        })
-        .finally(() => {
-          making.current = false
-        })
+      await writeFile(
+        () =>
+          bars
+            ? exportBars(music, pageNames, bars, ref)
+            : exportGraphics(music, pageNames, format, ref),
+        {
+          written: () => say(t(said.done)),
+          failed: (error) => {
+            report(error, window.location.pathname)
+            say(t(said.failed), { label: t('common:errors.retry'), onClick: () => void make() })
+          },
+        },
+      )
+      making.current = false
     }
 }

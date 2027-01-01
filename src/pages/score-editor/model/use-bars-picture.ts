@@ -31,7 +31,7 @@ export function useBarsPicture(
       startsOnPickup(draft),
       barsOf(draft).map(({ bar }) => bar),
     )
-    graphicsOf(
+    void graphicsOf(
       writeDraft(draft),
       {
         title: t('export.files.bars', { title, bars: range }),

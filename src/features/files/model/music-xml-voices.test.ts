@@ -12,6 +12,7 @@ import { TICKS_PER_BEAT } from '@piano/music'
 import { performanceMidi } from '@/shared/lib/schedule'
 import { readSong } from '../testing/read-song'
 import { musicXmlOf, type SongFileNames } from './music-xml-of'
+import { readMidiFile } from '@/shared/lib/read-midi-file'
 import { songOfMidi } from './song-of-midi'
 import { songOfMusicXml } from './song-of-music-xml'
 
@@ -51,7 +52,7 @@ describe('voices 3 and 4', () => {
       title: 'Four',
       names: { staff: () => 'Staff', rh: 'Right hand', lh: 'Left hand' },
     })
-    const heard = readSong(songOfMidi(midi, 'four.mid')).song.music
+    const heard = readSong(songOfMidi(readMidiFile(midi), 'four.mid')).song.music
     const draft = readDraft(heard)
     expect(keys([...draft.hands.rh, ...draft.hands.lh])).toEqual([48, 67, 72, 76, 79, 81])
   })

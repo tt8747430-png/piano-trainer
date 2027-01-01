@@ -4,6 +4,7 @@ import { readDraft } from '@/entities/piece'
 import { midi } from '@piano/music'
 import { MIDI_DIVISION, noteEvents, standardMidiFile } from '@/shared/lib/standard-midi-file'
 import { readSong } from '../testing/read-song'
+import { readMidiFile } from '@/shared/lib/read-midi-file'
 import { MIDI_QUANTIZE, songOfMidi } from './song-of-midi'
 
 const RUNS = Number(import.meta.env.RUNS ?? 150)
@@ -85,7 +86,7 @@ const expected = (parts: readonly (readonly Played[])[], meter: Meter) => {
 
 const imported = (bytes: Uint8Array, quantize: (typeof MIDI_QUANTIZE)[number]) => {
   const read = readSong(
-    songOfMidi(bytes, 'random.mid', { split: midi(60), quantize, chords: false }),
+    songOfMidi(readMidiFile(bytes), 'random.mid', { split: midi(60), quantize, chords: false }),
   )
   const draft = readDraft(read.song.music)
   return {

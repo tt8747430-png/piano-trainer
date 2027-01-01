@@ -1,7 +1,13 @@
 import type { ShelvedPlaylist } from '@/entities/library'
 import { isSongCollectionId, useRepertoire } from '@/entities/piece'
 import { MoveSheet } from '@/features/manage-items'
-import { ExportSheet, useSongFiles, type ExportFiles } from '@/features/files'
+import {
+  ExportSheet,
+  inTurn,
+  useSongFiles,
+  type ExportFiles,
+  type SongFiles,
+} from '@/features/files'
 import type { LibraryPage } from '../model/use-library-page'
 import { AddSongsSheet } from './AddSongsSheet'
 import { NewSongSheet } from './NewSongSheet'
@@ -24,10 +30,13 @@ export function LibraryDialogs({
           return piece ? [filesOf(piece)] : []
         })
       : []
+  const forEachSong = async (write: (files: SongFiles) => void | Promise<void>) => {
+    await inTurn(chosen, async (files) => write(files))
+  }
   const chosenFiles: ExportFiles = {
-    musicXml: (format) => chosen.forEach((files) => files.musicXml(format)),
-    midi: () => chosen.forEach((files) => files.midi()),
-    graphics: (format) => chosen.forEach((files) => files.graphics(format)),
+    musicXml: (format) => forEachSong((files) => files.musicXml(format)),
+    midi: () => forEachSong((files) => files.midi()),
+    graphics: (format) => forEachSong((files) => files.graphics(format)),
     parts: chosen.some((files) => files.parts),
   }
   const collection =

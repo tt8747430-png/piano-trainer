@@ -41,7 +41,9 @@ import { writeZip } from '@/shared/lib/zip'
 import type { ScoreCreditLines } from '@piano/ui/music'
 import { pageGraphics } from '@piano/ui/score'
 import { draftMusic } from './draft-music'
+import { inTurn } from './in-turn'
 import { pageSetup } from './page-setup'
+import { fitted, pagesOnSheets, sheetFor } from './sheet-layout'
 
 const DOTS_PER_MM = 300 / 25.4
 const POINTS_PER_MM = 72 / 25.4
@@ -89,37 +91,72 @@ interface GraphicsFileNames {
 const millimetres = (svg: string, side: 'width' | 'height') =>
   Number.parseFloat(svg.match(new RegExp(`\\s${side}="([\\d.]+)mm"`))?.[1] ?? '0')
 
-async function pageCanvas(svg: string): Promise<HTMLCanvasElement> {
+interface PageSize {
+  readonly width: number
+  readonly height: number
+}
+
+const sizeOf = (svg: string): PageSize => ({
+  width: millimetres(svg, 'width'),
+  height: millimetres(svg, 'height'),
+})
+
+interface Paper {
+  readonly canvas: HTMLCanvasElement
+  readonly paint: CanvasRenderingContext2D
+}
+
+function blankPaper({ width, height }: PageSize): Paper {
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(width)
+  canvas.height = Math.round(height)
+  const paint = canvas.getContext('2d')
+  if (!paint) throw new Error('No canvas to draw the page on')
+  paint.fillStyle = '#ffffff'
+  paint.fillRect(0, 0, canvas.width, canvas.height)
+  return { canvas, paint }
+}
+
+function emptied(canvas: HTMLCanvasElement): void {
+  canvas.width = 0
+  canvas.height = 0
+}
+
+async function pageImage(svg: string): Promise<HTMLImageElement> {
   const page = new Image()
   const url = URL.createObjectURL(new Blob([svg], { type: FILE_FORMATS.svg.type }))
   try {
     page.src = url
     await page.decode()
-    const canvas = document.createElement('canvas')
-    canvas.width = Math.round(millimetres(svg, 'width') * DOTS_PER_MM) || page.naturalWidth
-    canvas.height = Math.round(millimetres(svg, 'height') * DOTS_PER_MM) || page.naturalHeight
-    const paint = canvas.getContext('2d')
-    if (!paint) throw new Error('No canvas to draw the page on')
-    paint.fillStyle = '#ffffff'
-    paint.fillRect(0, 0, canvas.width, canvas.height)
-    paint.drawImage(page, 0, 0, canvas.width, canvas.height)
-    return canvas
+    return page
   } finally {
     URL.revokeObjectURL(url)
   }
 }
 
-async function canvasBytes(
+async function pageCanvas(svg: string): Promise<HTMLCanvasElement> {
+  const page = await pageImage(svg)
+  const { width, height } = sizeOf(svg)
+  const { canvas, paint } = blankPaper({
+    width: width * DOTS_PER_MM || page.naturalWidth,
+    height: height * DOTS_PER_MM || page.naturalHeight,
+  })
+  paint.drawImage(page, 0, 0, canvas.width, canvas.height)
+  return canvas
+}
+
+async function imageOf(
   canvas: HTMLCanvasElement,
   type: string,
   quality?: number,
 ): Promise<Uint8Array<ArrayBuffer>> {
   const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, type, quality))
+  emptied(canvas)
   if (!blob) throw new Error('The page could not be made an image')
   return new Uint8Array(await blob.arrayBuffer())
 }
 
-const pagePng = async (svg: string) => canvasBytes(await pageCanvas(svg), FILE_FORMATS.png.type)
+const pagePng = async (svg: string) => imageOf(await pageCanvas(svg), FILE_FORMATS.png.type)
 
 const TRIM_MARGIN_MM = 3
 const WHITE = 255
@@ -146,93 +183,52 @@ function trimmed(page: HTMLCanvasElement): HTMLCanvasElement {
     : { left: 0, top: 0, right: -1, bottom: -1 }
   if (right < left) return page
   const margin = Math.round(TRIM_MARGIN_MM * DOTS_PER_MM)
-  const canvas = document.createElement('canvas')
-  canvas.width = right - left + 1 + margin * 2
-  canvas.height = bottom - top + 1 + margin * 2
-  const paint = canvas.getContext('2d')
-  if (!paint) throw new Error('No canvas to draw the bars on')
-  paint.fillStyle = '#ffffff'
-  paint.fillRect(0, 0, canvas.width, canvas.height)
+  const { canvas, paint } = blankPaper({
+    width: right - left + 1 + margin * 2,
+    height: bottom - top + 1 + margin * 2,
+  })
   paint.drawImage(page, margin - left, margin - top)
+  emptied(page)
   return canvas
 }
 
 const barsPng = async (svg: string) =>
-  canvasBytes(trimmed(await pageCanvas(svg)), FILE_FORMATS.png.type)
+  imageOf(trimmed(await pageCanvas(svg)), FILE_FORMATS.png.type)
 
-async function pdfPage(svg: string): Promise<PdfPage> {
-  const canvas = await pageCanvas(svg)
+async function pdfPage(canvas: HTMLCanvasElement, { width, height }: PageSize): Promise<PdfPage> {
+  const pixels = { width: canvas.width, height: canvas.height }
   return {
-    jpeg: await canvasBytes(canvas, FILE_FORMATS.jpeg.type, JPEG_QUALITY),
-    pixels: { width: canvas.width, height: canvas.height },
-    points: {
-      width: millimetres(svg, 'width') * POINTS_PER_MM,
-      height: millimetres(svg, 'height') * POINTS_PER_MM,
-    },
+    jpeg: await imageOf(canvas, FILE_FORMATS.jpeg.type, JPEG_QUALITY),
+    pixels,
+    points: { width: width * POINTS_PER_MM, height: height * POINTS_PER_MM },
   }
 }
 
-const SIDES = 2
-const BOOKLET_SHEET = 4
+const pdfOf = async (pages: readonly string[]) =>
+  writePdf(await inTurn(pages, async (svg) => pdfPage(await pageCanvas(svg), sizeOf(svg))))
 
-function bookletOrder(count: number): (number | null)[] {
-  const pages = Math.ceil(count / BOOKLET_SHEET) * BOOKLET_SHEET
-  const at = (page: number) => (page < count ? page : null)
-  return Array.from({ length: pages / BOOKLET_SHEET }, (_, sheet) => [
-    at(pages - 1 - sheet * SIDES),
-    at(sheet * SIDES),
-    at(sheet * SIDES + 1),
-    at(pages - SIDES - sheet * SIDES),
-  ]).flat()
-}
-
-async function sheetPage(
-  pages: readonly (HTMLCanvasElement | null)[],
-  svg: string,
-): Promise<PdfPage> {
-  const wide = millimetres(svg, 'width')
-  const high = millimetres(svg, 'height')
-  const canvas = document.createElement('canvas')
-  canvas.width = Math.round(high * DOTS_PER_MM)
-  canvas.height = Math.round(wide * DOTS_PER_MM)
-  const paint = canvas.getContext('2d')
-  if (!paint) throw new Error('No canvas to draw the sheet on')
-  paint.fillStyle = '#ffffff'
-  paint.fillRect(0, 0, canvas.width, canvas.height)
-  const half = canvas.width / SIDES
-  pages.forEach((page, side) => {
-    if (!page) return
-    const scale = Math.min(half / page.width, canvas.height / page.height)
-    const width = page.width * scale
-    const height = page.height * scale
-    paint.drawImage(
-      page,
-      side * half + (half - width) / SIDES,
-      (canvas.height - height) / SIDES,
-      width,
-      height,
-    )
+async function pdfOfSheets(pages: readonly string[], booklet: boolean) {
+  const sheet = sheetFor(sizeOf(pages[0] ?? ''), booklet)
+  const sheets = await inTurn(pagesOnSheets(pages.length, booklet), async (pair) => {
+    const { canvas, paint } = blankPaper({
+      width: sheet.width * DOTS_PER_MM,
+      height: sheet.height * DOTS_PER_MM,
+    })
+    for (const [side, half] of sheet.halves.entries()) {
+      const svg = pages[pair[side] ?? -1]
+      if (svg === undefined) continue
+      const { x, y, width, height } = fitted(sizeOf(svg), half)
+      paint.drawImage(
+        await pageImage(svg),
+        x * DOTS_PER_MM,
+        y * DOTS_PER_MM,
+        width * DOTS_PER_MM,
+        height * DOTS_PER_MM,
+      )
+    }
+    return pdfPage(canvas, sheet)
   })
-  return {
-    jpeg: await canvasBytes(canvas, FILE_FORMATS.jpeg.type, JPEG_QUALITY),
-    pixels: { width: canvas.width, height: canvas.height },
-    points: { width: high * POINTS_PER_MM, height: wide * POINTS_PER_MM },
-  }
-}
-
-async function sheetsOf(pages: readonly string[], booklet: boolean): Promise<PdfPage[]> {
-  const [first] = pages
-  if (first === undefined) return []
-  const canvases = await Promise.all(pages.map(pageCanvas))
-  const order = booklet ? bookletOrder(pages.length) : canvases.map((_, at) => at)
-  const sheets: PdfPage[] = []
-  for (let at = 0; at < order.length; at += SIDES) {
-    const pair = order
-      .slice(at, at + SIDES)
-      .map((page) => (page === null ? null : (canvases[page] ?? null)))
-    sheets.push(await sheetPage(pair, first))
-  }
-  return sheets
+  return writePdf(sheets)
 }
 
 function labelsOf(
@@ -472,18 +468,13 @@ export async function exportGraphics(
   const file = fileTitle(names.title)
   if (format === 'parts') {
     const titles = partTitles(music, names)
-    const parts = await Promise.all(
-      playersOf(music).map(async (player, at) => {
-        const pages = await laidOutPages(music, names, partRef(player.id))
-        return {
-          name: fileNamed(
-            fileTitle(names.files.part(names.title, titles[at] ?? names.piano)),
-            FILE_FORMATS.pdf,
-          ),
-          data: writePdf(await Promise.all(pages.map(pdfPage))),
-        }
-      }),
-    )
+    const parts = await inTurn(playersOf(music), async (player, at) => ({
+      name: fileNamed(
+        fileTitle(names.files.part(names.title, titles[at] ?? names.piano)),
+        FILE_FORMATS.pdf,
+      ),
+      data: await pdfOf(await laidOutPages(music, names, partRef(player.id))),
+    }))
     downloadFile(await writeZip(parts), fileTitle(names.files.parts(names.title)), FILE_FORMATS.zip)
     return
   }
@@ -492,18 +483,16 @@ export async function exportGraphics(
     const name = fileTitle(
       (format === 'booklet' ? names.files.booklet : names.files.twoUp)(names.title),
     )
-    downloadFile(writePdf(await sheetsOf(pages, format === 'booklet')), name, FILE_FORMATS.pdf)
+    downloadFile(await pdfOfSheets(pages, format === 'booklet'), name, FILE_FORMATS.pdf)
     return
   }
   if (format === 'pdf') {
-    downloadFile(writePdf(await Promise.all(pages.map(pdfPage))), file, FILE_FORMATS.pdf)
+    downloadFile(await pdfOf(pages), file, FILE_FORMATS.pdf)
     return
   }
   const encoder = new TextEncoder()
   await downloadPictures(
-    format === 'svg'
-      ? pages.map((svg) => encoder.encode(svg))
-      : await Promise.all(pages.map(pagePng)),
+    format === 'svg' ? pages.map((svg) => encoder.encode(svg)) : await inTurn(pages, pagePng),
     file,
     FILE_FORMATS[format],
   )
@@ -516,11 +505,7 @@ export async function exportBars(
   ref: LayoutRef = 'score',
 ): Promise<void> {
   const pages = await barPages(music, names, ref, bars)
-  await downloadPictures(
-    await Promise.all(pages.map(barsPng)),
-    fileTitle(names.title),
-    FILE_FORMATS.png,
-  )
+  await downloadPictures(await inTurn(pages, barsPng), fileTitle(names.title), FILE_FORMATS.png)
 }
 
 async function downloadPictures(

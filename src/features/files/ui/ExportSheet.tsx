@@ -19,12 +19,12 @@ import type { GraphicsFormat } from '../model/export-graphics'
 import { useExportItems } from './export-items'
 
 export interface ExportFiles {
-  readonly musicXml?: ((format?: MusicXmlFormat) => void) | undefined
-  readonly midi: () => void
+  readonly musicXml?: ((format?: MusicXmlFormat) => void | Promise<void>) | undefined
+  readonly midi: () => void | Promise<void>
   readonly lyrics?: (() => void) | undefined
   readonly audio?: ((click?: boolean) => void) | undefined
   readonly practice?: (() => void) | undefined
-  readonly graphics?: ((format: GraphicsFormat, ref?: LayoutRef) => void) | undefined
+  readonly graphics?: ((format: GraphicsFormat, ref?: LayoutRef) => Promise<void>) | undefined
   readonly parts?: boolean | undefined
   readonly layouts?: readonly ExportLayout[] | undefined
 }

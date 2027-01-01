@@ -579,7 +579,8 @@
     "saidMxl": "Exported as compressed MusicXML",
     "saidMscz": "Exported as MuseScore",
     "saidLyrics": "Exported as text",
-    "saidMidi": "Exported as MIDI"
+    "saidMidi": "Exported as MIDI",
+    "fileFailed": "Couldn’t make the file. Try again."
   },
   "import": {
     "action": "Import",
@@ -642,12 +643,14 @@
       "notes": "Notes outside the piano’s range, drums and unpitched notes",
       "timeSignatures": "Time signatures the app doesn’t write",
       "keys": "Key signatures the app doesn’t write",
-      "tempos": "Tempo changes outside 20–400 BPM",
+      "tablature": "Tablature, already written on its notation staff",
+      "tempos": "Tempo changes outside 5–999 BPM",
       "chords": "Chord symbols the app can’t read",
-      "endings": "Endings past the fourth",
+      "endings": "Endings past the ninth",
       "marks": "Articulations, ornaments and technique the app doesn’t write",
       "clefs": "Clef changes inside a bar, moved to the next bar",
-      "tempo": "A tempo outside 20–300 BPM, set to the nearest"
+      "tempo": "A tempo outside 5–999 BPM, set to the nearest",
+      "words": "Lyrics and markers that meet no note or bar line"
     }
   }
 }

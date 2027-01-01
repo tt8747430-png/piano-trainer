@@ -9,7 +9,12 @@ import {
 } from '@/entities/piece'
 import { createVisitState } from '@/shared/lib'
 import { LAPTOP, useFileChooser, useHeldWhile, useMediaQuery, useReportError } from '@piano/ui/lib'
-import { readSongFiles, songOfSources, SONG_FILE_TYPES } from '../model/read-song-files'
+import {
+  readSongFiles,
+  songOfSources,
+  SONG_FILE_TYPES,
+  type SongFile,
+} from '../model/read-song-files'
 import { MIDI_IMPORT, songOfMidi, type MidiImportChoice } from '../model/song-of-midi'
 import type { SongFileResult } from '../model/song-of-music-xml'
 import { ImportSheet, type ImportState } from './ImportSheet'
@@ -27,7 +32,7 @@ const usePasting = createVisitState<Pasting>()
 
 interface FileImport {
   readonly choose: () => void
-  readonly importFiles: (files: readonly File[]) => void
+  readonly importFiles: (files: readonly SongFile[]) => void
   readonly view: ReactNode
 }
 
@@ -60,7 +65,7 @@ export function useFileImport(
   const [pasting, setPasting] = usePasting(into, NOT_PASTING)
   const laptop = useHeldWhile(pasting.open, useMediaQuery(LAPTOP))
   const reading = useRef(0)
-  const importFiles = (files: readonly File[]) => {
+  const importFiles = (files: readonly SongFile[]) => {
     if (files.length === 0) return
     const name = files.map((file) => file.name).join(', ')
     const ticket = (reading.current += 1)
@@ -68,7 +73,7 @@ export function useFileImport(
     void readSongFiles(files).then((read) => {
       if (ticket !== reading.current) return
       if (read.ok === 'midi') {
-        setState({ kind: 'midi', name, bytes: read.bytes, choice: MIDI_IMPORT })
+        setState({ kind: 'midi', name, source: read.name, file: read.file, choice: MIDI_IMPORT })
         return
       }
       if (read.ok === 'printed') {
@@ -105,7 +110,7 @@ export function useFileImport(
     setState((now) => (now.kind === 'midi' ? { ...now, choice } : now))
   const importMidi = () => {
     if (state.kind !== 'midi') return
-    finish(state.name, songOfMidi(state.bytes, state.name, state.choice))
+    finish(state.name, songOfMidi(state.file, state.source, state.choice))
   }
   const choosePrinted = (part: number, concert: boolean) =>
     setState((now) => {

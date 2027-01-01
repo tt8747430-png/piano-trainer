@@ -86,6 +86,18 @@ const ROOT_H = /(^\(?|\/)H/g
 const ROOT_B = /(^\(?|\/)B(?![b♭])/g
 const BETWEEN_CHORDS = /^[|/–—-]+$/
 
+const TAB_STOP = 4
+
+const onTabStops = (row: string): string =>
+  row
+    .split('\t')
+    .reduce(
+      (before, after) =>
+        `${before.padEnd((Math.floor(before.length / TAB_STOP) + 1) * TAB_STOP)}${after}`,
+    )
+
+const rowsOf = (text: string): string[] => text.split(/\r?\n/).map(onTabStops)
+
 interface Token {
   readonly text: string
   readonly column: number
@@ -250,7 +262,7 @@ function headingOf(rows: readonly string[]): Heading | null {
 }
 
 export function readPastedChart(text: string): PastedChart {
-  const rows = text.split(/\r?\n/)
+  const rows = rowsOf(text)
   const heading = headingOf(rows)
   const said: Partial<Record<Directive, string>> = {
     ...(heading ? { title: heading.title } : {}),
@@ -298,7 +310,7 @@ export function readPastedChart(text: string): PastedChart {
   }
   rows.forEach((raw, line) => {
     if (heading && line < heading.end) return
-    const written = raw.replace(/\s+$/, '').replaceAll('\t', '    ')
+    const written = raw.replace(/\s+$/, '')
     if (written.trim() === '' || REMARK.test(written)) return flush()
     const braced = BRACED.exec(written)
     if (braced) {
@@ -426,7 +438,7 @@ export function withSlotWritten(text: string, slot: PastedSlot, typed: string): 
   const symbol = typed.trim()
   if (!slot.at || symbol === '' || /\s/.test(symbol)) return text
   const { line, column } = slot.at
-  const lines = text.split(/\r?\n/)
+  const lines = rowsOf(text)
   const row = lines[line]
   if (row === undefined || row.slice(column, column + slot.written.length) !== slot.written)
     return text

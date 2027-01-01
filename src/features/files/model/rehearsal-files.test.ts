@@ -32,3 +32,23 @@ it('keeps a section named by a number a section', () => {
   expect(bars.map((bar) => bar.rehearsal)).toEqual(['1', undefined, '2', undefined, undefined])
   expect(bars.some((bar) => bar.rehearsalMark)).toBe(false)
 })
+
+const barUnder = (mark: string | undefined) =>
+  `<measure>${mark === undefined ? '' : `<direction><direction-type><rehearsal>${mark}</rehearsal></direction-type></direction>`}<note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><type>whole</type></note></measure>`
+
+it.each([
+  [
+    'words longer than a letter',
+    ['Andante cantabile', 'Più mosso'],
+    ['Andante cantabile', 'Più mosso'],
+  ],
+  ['words over the only section', ['Andante cantabile'], ['Andante cantabile']],
+  ['a verse where nothing is written', [undefined], ['verse']],
+])('keeps %s of another app’s score', (_, marks, sections) => {
+  const score = readMusicXml(
+    `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1">${marks.map(barUnder).join('')}</part></score-partwise>`,
+  )
+  expect(draftOfScore(score).draft.sections.map(({ mark }) => mark.label ?? mark.kind)).toEqual(
+    sections,
+  )
+})

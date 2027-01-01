@@ -1,6 +1,6 @@
 import {
+  fileTitle,
   MIDI_DIVISION,
-  midiFileTitle,
   noteEvents,
   standardMidiFile,
   type TimedMidiEvent,
@@ -77,5 +77,5 @@ export function midiFile(take: Take): Uint8Array<ArrayBuffer> {
 export function takeFileTitle(title: string, made: number): string {
   const at = new Date(made)
   const time = `${twoDigits(at.getHours())}.${twoDigits(at.getMinutes())}`
-  return midiFileTitle(`${title} ${localDay(at)} ${time}`)
+  return fileTitle(`${title} ${localDay(at)} ${time}`)
 }

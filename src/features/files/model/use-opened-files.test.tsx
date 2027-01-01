@@ -12,7 +12,7 @@ it('reads the files the installed app was opened with, and nothing for a plain l
   const minuet = new File(['<score-partwise/>'], 'minuet.musicxml')
   const launches: Parameters<Consumer>[0][] = [
     {},
-    { files: [{ getFile: () => Promise.resolve(minuet) }] },
+    { files: [{ name: 'minuet.musicxml', getFile: () => Promise.resolve(minuet) }] },
   ]
   vi.stubGlobal('launchQueue', {
     setConsumer: (consumer: Consumer) => launches.splice(0).forEach(consumer),

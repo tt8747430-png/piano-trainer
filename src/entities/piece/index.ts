@@ -205,7 +205,8 @@ export {
   shownAfterClosing,
   withTab,
 } from './model/layout-tabs'
-export { PIECE_TEMPO, tempoUpTo, songTitle, TITLE_MAX } from './model/song-limits'
+export { PIECE_TEMPO } from '@piano/music'
+export { tempoUpTo, songTitle, TITLE_MAX } from './model/song-limits'
 export {
   catalogSongSource,
   composeSongs,

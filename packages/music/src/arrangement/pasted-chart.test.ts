@@ -337,3 +337,23 @@ describe('withSlotWritten', () => {
     expect(withSlotWritten(text, slot, 'Am7').split('\n')[0]).toBe('G Am7 C')
   })
 })
+
+describe('a chart laid out with tabs', () => {
+  const text = 'C\tF\tH7\tAm\tG\nSee\tthe\tsun\tand\tme'
+  const [line] = readPastedChart(text).sections[0]?.lines ?? []
+
+  it('puts each chord over the word it stands above', () => {
+    expect(line?.slots.map(({ written, words }) => [written, words])).toEqual([
+      ['C', 'See'],
+      ['F', 'the'],
+      ['H7', 'sun'],
+      ['Am', 'and'],
+      ['G', 'me'],
+    ])
+  })
+
+  it('corrects the chord that was tapped', () => {
+    const slot = line?.slots[2]
+    expect(slot && withSlotWritten(text, slot, 'E7')).toBe('C   F   E7  Am  G\nSee the sun and me')
+  })
+})

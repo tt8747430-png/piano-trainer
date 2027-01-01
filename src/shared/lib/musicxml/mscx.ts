@@ -9,6 +9,7 @@ import {
   readChordSymbol,
   QUALIFIER_TEXT,
   qualitySuffix,
+  type ChordLook,
   type JazzMark,
   type SpelledNote,
 } from '@piano/music'
@@ -17,7 +18,7 @@ import { readFingeringXml } from './fingering-text'
 import { numberedBar } from './bar-numbers'
 import { subtitleOf } from './credits'
 import { jazzMscx, jazzXml, readJazz, readJazzMscx } from './jazz-lines'
-import { harmonyXml, NO_CHORD_XML, readHarmony } from './harmony'
+import { harmonyLook, harmonyXml, NO_CHORD_XML, readHarmony } from './harmony'
 import {
   figuredBassMscx,
   figuredBassRun,
@@ -31,6 +32,7 @@ import {
   NO_BEAM,
   NOTE_TYPES,
   SOFTWARE,
+  STEPS,
   BAROQUE_OF,
   NOTE_LINE,
   WORDED_LINE,
@@ -107,7 +109,6 @@ const tpcMoved = (tpc: number, fifths: number) =>
   withinFifths(tpc + fifths, TPC_RANGE.least, TPC_RANGE.most)
 const keyMoved = (key: number, fifths: number) =>
   withinFifths(key + fifths, KEY_RANGE.least, KEY_RANGE.most)
-const STEP: Readonly<Record<string, number>> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
 
 const CLEFS: Readonly<Record<string, readonly [string, number, number]>> = {
   G: ['G', 2, 0],
@@ -131,6 +132,10 @@ const CLEFS: Readonly<Record<string, readonly [string, number, number]>> = {
   C4_8VB: ['C', 4, -1],
   C5: ['C', 5, 0],
   PERC: ['percussion', 2, 0],
+  TAB: ['TAB', 5, 0],
+  TAB_SERIF: ['TAB', 5, 0],
+  TAB4: ['TAB', 4, 0],
+  TAB4_SERIF: ['TAB', 4, 0],
 }
 const clefName = (sign: string, line: number, octave: number): string => {
   if (sign === 'percussion') return 'PERC'
@@ -794,17 +799,27 @@ function multiRestsOf(staff: XmlElement): ReadonlyMap<number, number> {
   return rests
 }
 
+const staffGroup = (definition: XmlElement | undefined): string | undefined =>
+  definition && childOf(definition, 'StaffType')?.attrs.group
+
+const isDrumStaff = (part: XmlElement, index: number): boolean =>
+  textAt(part, 'Instrument', 'useDrumset') === '1' ||
+  staffGroup(childrenOf(part, 'Staff')[index]) === 'percussion'
+
 function openingClef(part: XmlElement, index: number): string {
   const instrument = childOf(part, 'Instrument')
   const own = instrument
     ? childrenOf(instrument, 'clef').find((clef) => Number(clef.attrs.staff ?? '1') === index + 1)
     : undefined
   const definition = childrenOf(part, 'Staff')[index]
+  const byStaff = definition && textAt(definition, 'defaultClef')
+  if (byStaff?.startsWith('TAB')) return byStaff
+  if (staffGroup(definition) === 'tablature') return 'TAB'
   return (
     textOf(own) ||
     (instrument && textAt(instrument, 'concertClef')) ||
-    (definition &&
-      (textAt(definition, 'defaultClef') ?? textAt(definition, 'defaultConcertClef'))) ||
+    byStaff ||
+    (definition && textAt(definition, 'defaultConcertClef')) ||
     'G'
   )
 }
@@ -1027,6 +1042,7 @@ function partXml(
         const events = voiceEvents(voice, {
           staff: staffIndex + 1,
           number: staffIndex * 4 + voiceIndex + 1,
+          drums: isDrumStaff(part, staffIndex),
           bar,
           clefs,
           ottavas: ottavas[staffIndex] ?? [],
@@ -1340,6 +1356,7 @@ function voiceEvents(
   where: {
     readonly staff: number
     readonly number: number
+    readonly drums: boolean
     readonly bar: number
     readonly clefs: string[]
     readonly ottavas: readonly OctaveShift[]
@@ -1357,6 +1374,7 @@ function voiceEvents(
   const {
     staff,
     number,
+    drums,
     bar,
     clefs,
     ottavas,
@@ -1702,19 +1720,13 @@ function voiceEvents(
               const pitch = numberAt(note, 'pitch') ?? 60
               const { letter, alter } = spelledOf(numberAt(note, 'tpc') ?? 14)
               const octave =
-                Math.round((pitch + shiftAt(at) - alter - (STEP[letter] ?? 0)) / 12) - 1
+                Math.round((pitch + shiftAt(at) - alter - (STEPS[letter] ?? 0)) / 12) - 1
               return tag(
                 'note',
                 {},
                 tag('grace', slash ? { slash: 'yes' } : {}),
                 index > 0 ? '<chord/>' : '',
-                tag(
-                  'pitch',
-                  {},
-                  text('step', letter),
-                  alter === 0 ? '' : text('alter', alter),
-                  text('octave', octave),
-                ),
+                heardXml({ letter, alter, octave }, drums),
                 text('voice', number),
                 text('type', 'eighth'),
                 text('staff', shownOn),
@@ -1876,7 +1888,7 @@ function voiceEvents(
                 arpeggio,
                 finger ? tag('technical', {}, text('fingering', finger)) : '',
               ].join('')
-              const octave = Math.round((sounding - alter - (STEP[letter] ?? 0)) / 12) - 1
+              const octave = Math.round((sounding - alter - (STEPS[letter] ?? 0)) / 12) - 1
               return tag(
                 'note',
                 {
@@ -1884,13 +1896,7 @@ function voiceEvents(
                   dynamics: textAt(note, 'play') === '0' ? 0 : undefined,
                 },
                 index > 0 ? '<chord/>' : '',
-                tag(
-                  'pitch',
-                  {},
-                  text('step', letter),
-                  alter + bent === 0 ? '' : text('alter', alter + bent),
-                  text('octave', octave),
-                ),
+                heardXml({ letter, alter: alter + bent, octave }, drums),
                 text('duration', divisionsOf(length)),
                 ties.stop ? tag('tie', { type: 'stop' }) : '',
                 ties.start ? tag('tie', { type: 'start' }) : '',
@@ -1928,6 +1934,23 @@ function voiceEvents(
       : event
   })
 }
+
+interface Heard {
+  readonly letter: string
+  readonly alter: number
+  readonly octave: number
+}
+
+const heardXml = ({ letter, alter, octave }: Heard, drums: boolean): string =>
+  drums
+    ? tag('unpitched', {}, text('display-step', letter), text('display-octave', octave))
+    : tag(
+        'pitch',
+        {},
+        text('step', letter),
+        alter === 0 ? '' : text('alter', alter),
+        text('octave', octave),
+      )
 
 function tiesOf(note: XmlElement): { start: boolean; stop: boolean } {
   const spanners = childrenOf(note, 'Spanner').filter((spanner) => spanner.attrs.type === 'Tie')
@@ -1980,6 +2003,11 @@ function lyricXml(lyric: XmlElement): string {
 
 const unreadHarmony = (name: string) => tag('harmony', {}, tag('kind', { text: name }, 'other'))
 
+function lookOfMscx(element: XmlElement): ChordLook | undefined {
+  if (textAt(element, 'visible') === '0') return 'hidden'
+  return childOf(element, 'leftParen') ? 'bracketed' : undefined
+}
+
 function harmonyOfMscx(element: XmlElement, shownFifths: number): string | undefined {
   const info = childOf(element, 'harmonyInfo') ?? element
   const root = numberAt(info, 'root')
@@ -1992,7 +2020,7 @@ function harmonyOfMscx(element: XmlElement, shownFifths: number): string | undef
   }
   const base = numberAt(info, 'bass') ?? numberAt(info, 'base')
   const chord = readChordSymbol(name(root) + quality + (base === undefined ? '' : `/${name(base)}`))
-  return chord ? harmonyXml(chord) : unreadHarmony(quality)
+  return chord ? harmonyXml(chord, 0, lookOfMscx(element)) : unreadHarmony(quality)
 }
 
 interface NoteValue {
@@ -2696,6 +2724,7 @@ function readPart(
             shownTpc(tpcMoved(tpcOf(letter, accidental), fifthsMoved(raised)))
 
           const when = add(at, length(numberAt(element, 'offset') ?? 0))
+          const look = harmonyLook(element)
           bar.timed.set(staff, [
             ...(bar.timed.get(staff) ?? []),
             {
@@ -2703,9 +2732,12 @@ function readPart(
               xml: tag(
                 'Harmony',
                 {},
+                look === 'hidden' ? text('visible', 0) : '',
+                look === 'bracketed' ? '<leftParen/>' : '',
                 text('root', shown(chord.root)),
                 text('name', qualitySuffix(chord.quality)),
                 chord.bass ? text('base', shown(chord.bass)) : '',
+                look === 'bracketed' ? '<rightParen/>' : '',
               ),
             },
           ])
@@ -2758,7 +2790,7 @@ function readPart(
                   pitch:
                     raised.semitones +
                     ((numberAt(pitch, 'octave') ?? 4) + 1) * 12 +
-                    (STEP[textAt(pitch, 'step') ?? 'C'] ?? 0) +
+                    (STEPS[textAt(pitch, 'step') ?? 'C'] ?? 0) +
                     whole -
                     (octaveShift.get(staff) ?? 0),
                   tpc,

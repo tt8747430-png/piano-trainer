@@ -3,13 +3,14 @@ import { defaultPattern } from '@/entities/pattern'
 import {
   PIECE_TEMPO,
   readSharedSong,
-  type SharedSong,
   writeDraft,
   type Draft,
+  type DraftBar,
   type DraftChord,
+  type SectionMark,
 } from '@/entities/piece'
 import { quantise, soundedPresses, takeGrids, type QuantisedNote, type Take } from '@/entities/take'
-import { readMidiFile, type MidiFile, type MidiPart } from '@/shared/lib/read-midi-file'
+import type { MidiFile, MidiPart } from '@/shared/lib/read-midi-file'
 import {
   barTicks,
   harmonyIn,
@@ -35,11 +36,18 @@ import {
   type TempoChange,
   type Tick,
 } from '@piano/music'
-import { BARS_PER_SYSTEM, ticksOf, type Duration } from '@piano/music/notation'
-import type { LeftKind } from './draft-of-score'
-import { MOST_NOTES, refusalOf, titleOf, type SongFileResult } from './song-of-music-xml'
+import { BARS_PER_SYSTEM, shortStaffName, ticksOf, type Duration } from '@piano/music/notation'
+import { sectionMarkOf, type LeftKind } from './draft-of-score'
+import { isNear, wordsOnNotes } from './midi-words'
+import { readSafely, titleOf, type SongFileResult } from './song-of-music-xml'
 
 const PIANO_NAME = /piano|pno|klav|keyboard|right hand|left hand|фортеп|рояль|пианино|правая|левая/i
+const INSTRUMENT_TITLE =
+  /^(?:(?:acoustic|bright|digital|electric|grand|upright)\s+)*(?:piano|pianoforte|keyboard|klavier|клавир|пианино|рояль)(?:\s+(?:left|right|lh|rh|\d+))?$|^(?:left|right) hand$|^(?:левая|правая) рука$/i
+
+const namesInstrument = (name: string): boolean =>
+  INSTRUMENT_TITLE.test(name) || shortStaffName(name) !== undefined
+
 export const MIDI_QUANTIZE = ['auto', '8', '16', '8t'] as const
 type MidiQuantize = (typeof MIDI_QUANTIZE)[number]
 
@@ -102,7 +110,7 @@ function snapped(take: Take, quantize: MidiQuantize): QuantisedNote[] {
 }
 
 const NOTE_PLACES = [1, 2, 4, 3, 8, 6, 16, 12, 5, 7] as const
-const NARROWEST_PLACE = 16
+const NARROWEST_PLACE = 12
 
 type Places = (typeof NOTE_PLACES)[number]
 
@@ -190,17 +198,30 @@ function placeParts(parts: readonly MidiPart[]): {
   }
 }
 
-export function songOfMidi(
-  bytes: Uint8Array,
+const OPENING_SHARE = 1 / 4
+
+interface Tempos {
+  readonly opening: number
+  readonly later: MidiFile['tempos']
+}
+
+function temposFromStart({ tempos, division }: MidiFile): Tempos {
+  const atStart = tempos.filter(({ tick }) => tick <= division * OPENING_SHARE)
+  const opening = atStart.at(-1)?.quarters ?? MIDI_TEMPO
+  return { opening, later: tempos.slice(atStart.length) }
+}
+
+export const songOfMidi = (
+  file: MidiFile,
   fileName: string,
-  { split: at, quantize, chords: withChords }: MidiImportChoice = MIDI_IMPORT,
+  choice: MidiImportChoice = MIDI_IMPORT,
+): SongFileResult => readSafely(() => songOfParts(file, fileName, choice))
+
+function songOfParts(
+  file: MidiFile,
+  fileName: string,
+  { split: at, quantize, chords: withChords }: MidiImportChoice,
 ): SongFileResult {
-  let file: MidiFile
-  try {
-    file = readMidiFile(bytes)
-  } catch (error) {
-    return refusalOf(error)
-  }
   const leftOut: Partial<Record<LeftKind, number>> = {}
   const leave = (kind: LeftKind, count = 1) => {
     if (count > 0) leftOut[kind] = (leftOut[kind] ?? 0) + count
@@ -213,8 +234,10 @@ export function songOfMidi(
     })
     .filter((part) => part.notes.length > 0)
   if (played.length === 0) return { ok: false, problem: 'not-a-score' }
-  if (played.reduce((sum, part) => sum + part.notes.length, 0) > MOST_NOTES)
-    return { ok: false, problem: 'too-large' }
+  const title = titleOf(
+    file.title && !namesInstrument(file.title) ? file.title : undefined,
+    fileName,
+  )
 
   const upbeat = upbeatOf(file.times, file.division)
   const written = upbeat === undefined ? file.times : withBarsJoined(file.times, file.division)
@@ -226,8 +249,7 @@ export function songOfMidi(
   )
   const meter = inBeat((time && meterOf(time.count, time.unit)) ?? '4/4')
   if (time && !meterOf(time.count, time.unit)) leave('timeSignatures')
-  const [first, ...tempos] = file.tempos
-  const quarters = first?.quarters ?? MIDI_TEMPO
+  const { opening: quarters, later: tempos } = temposFromStart(file)
   const perBeat = beatIsDotted(meter) ? 1.5 : 1
   const beats = quarters / perBeat
   const {
@@ -295,7 +317,7 @@ export function songOfMidi(
     inferMinor(opening.fifths, everyNote, {
       firstBarEnd: barStarts[1] ?? length,
       lastBarStart: barStarts.at(-1) ?? 0,
-      title: titleOf(file.title, fileName),
+      title,
     })
   const barKeys: readonly Key[] =
     signed.length > 0
@@ -360,11 +382,64 @@ export function songOfMidi(
     const mark = Math.round(change.quarters / perBeat)
     const bar = barStarts.findLastIndex((start) => start <= at)
     const into = at - (barStarts[bar] ?? 0)
-    if (at > 0 && bar >= 0 && mark >= MARK_TEMPO.min && mark <= MARK_TEMPO.max) {
+    if (at > 0 && bar >= 0 && mark >= PIECE_TEMPO.min && mark <= PIECE_TEMPO.max) {
       const kept = (barTempos.get(bar) ?? []).filter((each) => (each.at ?? 0) !== into)
       barTempos.set(bar, [...kept, { tempo: mark, ...(into > 0 ? { at: into } : {}) }])
     } else leave('tempos')
   }
+  const meterStarts = sections.map((_, i) =>
+    sections.slice(0, i).reduce((sum, each) => sum + each.bars, 0),
+  )
+  const bars = sections.flatMap((section, i) => {
+    const changed = section.meter !== (sections[i - 1]?.meter ?? meter)
+    const first = meterStarts[i] ?? 0
+    return Array.from({ length: section.bars }, (_, at): DraftBar => {
+      const tempoChanges = barTempos.get(first + at)
+      return {
+        ticks: barTicksIn(section, at),
+        chords: chordsOf(barStarts[first + at] ?? 0, barTicksIn(section, at)),
+        ...keyChangeAt(first + at),
+        ...(at === 0 && changed ? { meterChange: { meter: section.meter } } : {}),
+        ...(tempoChanges ? { tempoChanges } : {}),
+        ...(i === sections.length - 1 && at === section.bars - 1
+          ? { barline: 'final' as const }
+          : {}),
+      }
+    })
+  })
+  const named = new Map<number, string>()
+  for (const { tick, text } of file.markers) {
+    if (text === '') continue
+    const bar = barStarts.findIndex((start) => isNear(start, tickOf(tick)))
+    if (bar < 0 || named.has(bar)) leave('words')
+    else named.set(bar, text)
+  }
+  const sectionStarts = [...new Set([...meterStarts, ...named.keys()])].sort((a, b) => a - b)
+  const markAt = (bar: number): SectionMark =>
+    named.size === 0
+      ? { kind: 'verse' }
+      : sectionMarkOf(
+          [...named].filter(([at]) => at <= bar).sort(([a], [b]) => b - a)[0]?.[1] ?? '',
+        )
+
+  const words = wordsOnNotes(
+    file.lyrics,
+    [
+      { place: 'rh', tracks: [...rh, ...split].map(({ track }) => track), notes: handNotes.rh },
+      ...single.map(({ part }, place) => ({
+        place,
+        tracks: [part.track],
+        notes: staffNotes[place] ?? [],
+      })),
+    ],
+    tickOf,
+  )
+  leave('words', words.missed)
+  const sung = (n: PlacedNote): PlacedNote => {
+    const lyrics = words.on.get(n)
+    return lyrics ? { ...n, lyrics } : n
+  }
+
   const tempo = Math.min(PIECE_TEMPO.max, Math.max(PIECE_TEMPO.min, beats))
   if (tempo !== beats) leave('tempo')
   const draft: Draft = {
@@ -374,27 +449,14 @@ export function songOfMidi(
     meter,
     tempo: Math.round(tempo * TICKS_PER_BEAT) / TICKS_PER_BEAT,
     pattern: defaultPattern('song'),
-    sections: sections.map((section, i) => {
-      const changed = section.meter !== (sections[i - 1]?.meter ?? meter)
-      const first = sections.slice(0, i).reduce((sum, each) => sum + each.bars, 0)
-      const bars = Array.from({ length: section.bars }, (_, at) => {
-        const tempoChanges = barTempos.get(first + at)
-        return {
-          ticks: barTicksIn(section, at),
-          chords: chordsOf(barStarts[first + at] ?? 0, barTicksIn(section, at)),
-          ...keyChangeAt(first + at),
-          ...(at === 0 && changed ? { meterChange: { meter: section.meter } } : {}),
-          ...(tempoChanges ? { tempoChanges } : {}),
-          ...(i === sections.length - 1 && at === section.bars - 1
-            ? { barline: 'final' as const }
-            : {}),
-        }
-      })
+    sections: sectionStarts.map((start, i) => {
+      const inSection = bars.slice(start, sectionStarts[i + 1])
       return {
-        mark: { kind: 'verse' },
+        mark: markAt(start),
         systems: Array.from(
-          { length: Math.ceil(section.bars / BARS_PER_SYSTEM.standard) },
-          (_, i) => bars.slice(i * BARS_PER_SYSTEM.standard, (i + 1) * BARS_PER_SYSTEM.standard),
+          { length: Math.ceil(inSection.length / BARS_PER_SYSTEM.standard) },
+          (_, i) =>
+            inSection.slice(i * BARS_PER_SYSTEM.standard, (i + 1) * BARS_PER_SYSTEM.standard),
         ),
       }
     }),
@@ -404,28 +466,21 @@ export function songOfMidi(
         notes.length > 0 && notes.reduce((s, n) => s + n.midi, 0) / notes.length < BASS_BELOW
           ? 'bass'
           : 'treble',
-      notes: staffNotes[i] ?? [],
+      notes: (staffNotes[i] ?? []).map(sung),
     })),
     leadSheet: rh.length + lh.length + split.length === 0 && single.length > 0,
-    lyricsOn: 'rh',
-    hands: handNotes,
+    lyricsOn: words.place ?? 'rh',
+    hands: { rh: handNotes.rh.map(sung), lh: handNotes.lh },
     spans: [],
     rests: [],
     pedal: pedalOf([...rh, ...lh, ...split], msPerTick, beats, meter, (tick) =>
       Math.min(length, place(tick)),
     ),
   }
-  let song: SharedSong | null
-  try {
-    song = readSharedSong({ ...writeDraft(draft), title: titleOf(file.title, fileName) })
-  } catch (thrown) {
-    return { ok: false, problem: 'broken', thrown }
-  }
+  const song = readSharedSong({ ...writeDraft(draft), title })
   if (!song) return { ok: false, problem: 'broken' }
   return { ok: true, song, leftOut }
 }
-
-const MARK_TEMPO = { min: 5, max: 999 } as const
 
 interface Section {
   readonly meter: Meter
