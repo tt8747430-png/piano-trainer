@@ -1,19 +1,10 @@
-import { createClient } from 'jsr:@supabase/supabase-js@2'
-import { secretKey } from '../_shared/secret-keys.ts'
+import type { SupabaseClient, User } from 'jsr:@supabase/supabase-js@2'
+import { answer, notPosted } from '../_shared/answer.ts'
+import { callerOf, serviceClient } from '../_shared/service.ts'
 
 const ROLES = ['admin', 'editor', 'learner'] as const
 type Role = (typeof ROLES)[number]
-const PAGE = 50
-
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      'Content-Type': 'application/json',
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
-    },
-  })
+const PAGE = 1000
 
 interface Account {
   id: string
@@ -29,34 +20,39 @@ const roleOf = (meta: Record<string, unknown> | undefined): Role => {
   return role === 'admin' || role === 'editor' ? role : 'learner'
 }
 
-Deno.serve(async (request: Request) => {
-  if (request.method === 'OPTIONS') return json({})
-  if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405)
+async function everyUser(service: SupabaseClient): Promise<User[]> {
+  const users: User[] = []
+  for (let page = 1; ; page++) {
+    const { data, error } = await service.auth.admin.listUsers({ page, perPage: PAGE })
+    if (error) throw new Error(error.message)
+    users.push(...data.users)
+    if (data.users.length < PAGE) return users
+  }
+}
 
-  const token = (request.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
-  if (!token) return json({ error: 'unauthorized' }, 401)
-  const admin = createClient(Deno.env.get('SUPABASE_URL') ?? '', secretKey(), {
-    auth: { persistSession: false },
-  })
-  const { data: caller, error: callerError } = await admin.auth.getUser(token)
-  if (callerError || !caller.user) return json({ error: 'unauthorized' }, 401)
-  if (roleOf(caller.user.app_metadata) !== 'admin') return json({ error: 'forbidden' }, 403)
+Deno.serve(async (request: Request) => {
+  const refused = notPosted(request)
+  if (refused) return refused
+
+  const service = serviceClient()
+  const caller = await callerOf(request, service)
+  if (!caller) return answer({ error: 'unauthorized' }, 401)
+  if (roleOf(caller.user.app_metadata) !== 'admin') return answer({ error: 'forbidden' }, 403)
 
   let body: Record<string, unknown>
   try {
     body = await request.json()
   } catch {
-    return json({ error: 'bad_request' }, 400)
+    return answer({ error: 'bad_request' }, 400)
   }
   const log = (action: string, target: string, detail: Record<string, unknown> = {}) =>
-    admin.from('admin_log').insert({ admin_id: caller.user.id, action, target, detail })
+    service.from('admin_log').insert({ admin_id: caller.user.id, action, target, detail })
 
   if (body.action === 'list-accounts') {
-    const page = typeof body.page === 'number' && body.page >= 1 ? Math.floor(body.page) : 1
     const query = typeof body.query === 'string' ? body.query.trim().toLowerCase() : ''
-    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: PAGE })
-    if (error) return json({ error: error.message }, 500)
-    const accounts: Account[] = data.users
+    const users = await everyUser(service).catch((cause: unknown) => String(cause))
+    if (typeof users === 'string') return answer({ error: users }, 500)
+    const accounts: Account[] = users
       .map((user) => ({
         id: user.id,
         email: user.email ?? '',
@@ -68,24 +64,24 @@ Deno.serve(async (request: Request) => {
       .filter((account) =>
         query ? `${account.email} ${account.name}`.toLowerCase().includes(query) : true,
       )
-    return json({ accounts, more: data.users.length === PAGE })
+    return answer({ accounts })
   }
 
   if (body.action === 'set-role') {
     const userId = typeof body.userId === 'string' ? body.userId : ''
     const role = ROLES.find((each) => each === body.role)
-    if (!userId || !role) return json({ error: 'bad_request' }, 400)
+    if (!userId || !role) return answer({ error: 'bad_request' }, 400)
     if (userId === caller.user.id && role !== 'admin')
-      return json({ error: 'An admin cannot take away their own role' }, 400)
-    const { data: found, error: findError } = await admin.auth.admin.getUserById(userId)
-    if (findError || !found.user) return json({ error: 'not_found' }, 404)
-    const { error } = await admin.auth.admin.updateUserById(userId, {
+      return answer({ error: 'An admin cannot take away their own role' }, 400)
+    const { data: found, error: findError } = await service.auth.admin.getUserById(userId)
+    if (findError || !found.user) return answer({ error: 'not_found' }, 404)
+    const { error } = await service.auth.admin.updateUserById(userId, {
       app_metadata: { ...found.user.app_metadata, role: role === 'learner' ? null : role },
     })
-    if (error) return json({ error: error.message }, 500)
+    if (error) return answer({ error: error.message }, 500)
     await log('set-role', userId, { role })
-    return json({ ok: true })
+    return answer({ ok: true })
   }
 
-  return json({ error: 'unknown_action' }, 400)
+  return answer({ error: 'unknown_action' }, 400)
 })
