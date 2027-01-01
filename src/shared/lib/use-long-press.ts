@@ -5,7 +5,7 @@ import {
   useEffect,
   useRef,
 } from 'react'
-import { HOLDS_HOOK, swallowLift } from '@piano/ui/lib'
+import { HOLDS_HOOK, holdPageStill, keepTouchesCancelable, swallowLift } from '@piano/ui/lib'
 
 interface LongPressOptions {
   delay?: number
@@ -39,14 +39,17 @@ export function useLongPress(
   }, [])
 
   useEffect(() => clear, [clear])
+  useEffect(keepTouchesCancelable, [])
 
   const onPointerDown = useCallback(
     (event: ReactPointerEvent) => {
       fired.current = false
       origin.current = { x: event.clientX, y: event.clientY }
+      const { target } = event
       timer.current = window.setTimeout(() => {
         fired.current = true
         swallowLift()
+        holdPageStill(target)
         onLongPress()
       }, delay)
     },

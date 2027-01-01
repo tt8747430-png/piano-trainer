@@ -290,6 +290,8 @@ export function useLibraryPage(
     select: {
       on: selecting,
       chosen,
+      rows,
+      replace: setChosen,
       count: inHand.length,
       all: rows.length > 0 && rows.every((key) => chosen.has(key)),
       songs: chosenSongs,

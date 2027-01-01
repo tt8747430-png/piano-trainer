@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSlideChoice } from '@piano/ui/lib'
 import { usePlaylistName, type ShelvedPlaylist } from '@/entities/library'
 import type { PieceId } from '@/entities/piece'
 import {
@@ -26,6 +27,13 @@ export function LibrarySelect({
   const { t } = useTranslation('songs')
   const nameOf = usePlaylistName()
   const { view, select } = page
+  const list = useRef<HTMLDivElement>(null)
+  useSlideChoice(list, {
+    on: select.on,
+    ids: select.rows,
+    chosen: select.chosen,
+    onChoose: select.replace,
+  })
   const playlists = new Map<string, (typeof view.playlists)[number]>(
     view.playlists.map((each) => [each.playlist.id, each]),
   )
@@ -79,7 +87,7 @@ export function LibrarySelect({
         onCarry={(keys, target) => select.carry(keys.filter(isChosen), target)}
         accepts={(keys, target) => select.accepts(keys.filter(isChosen), target)}
       >
-        <div className="flex flex-col gap-6">
+        <div ref={list} className="flex flex-col gap-6">
           {view.playlists.length > 0 ? (
             <SortableRows
               label={t('playlist.list')}

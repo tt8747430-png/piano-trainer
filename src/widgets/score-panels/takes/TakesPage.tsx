@@ -4,7 +4,15 @@ import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { selectRoomLeft, selectTake, selectTakesOf, useTakes, type TakeId } from '@/entities/take'
 import { withChosen } from '@/shared/lib'
-import { cn, elementIn, useMediaQuery, useRangeChoice, useShortcuts, LAPTOP } from '@piano/ui/lib'
+import {
+  cn,
+  elementIn,
+  useMediaQuery,
+  useRangeChoice,
+  useShortcuts,
+  useSlideChoice,
+  LAPTOP,
+} from '@piano/ui/lib'
 import {
   sayUndo,
   ScreenHeader,
@@ -17,6 +25,8 @@ import {
 import { useScoreEditorContext, TAKES_PAGE } from '@/features/edit-score'
 import { TakeList } from './TakeList'
 import { RecordReview } from './RecordReview'
+
+const NONE: ReadonlySet<TakeId> = new Set()
 
 export function TakesPage() {
   const { t } = useTranslation('editor')
@@ -37,6 +47,7 @@ export function TakesPage() {
   const chosen = picked ? list.filter((take) => picked.has(take.id)) : []
   const acting = chosen.length > 0 ? chosen : list
   const selecting = picked !== null && (!writing || laptop) && list.length > 0
+  const region = useRef<HTMLDivElement>(null)
   const choose = useRangeChoice(
     list.map((take) => take.id),
     {
@@ -44,6 +55,12 @@ export function TakesPage() {
       choose: (ids, on) => setPicked((now) => withChosen(now ?? new Set(), ids, on)),
     },
   )
+  useSlideChoice(region, {
+    on: selecting,
+    ids: list.map((take) => take.id),
+    chosen: picked ?? NONE,
+    onChoose: setPicked,
+  })
   const download = () => {
     for (const take of acting) takes.download(take)
     setPicked(null)
@@ -67,7 +84,6 @@ export function TakesPage() {
     setPicked(null)
     takes.leave()
   }
-  const region = useRef<HTMLDivElement>(null)
   useFocusKept(takes.open, () => elementIn(region.current, 'h1', HTMLElement))
   const back = writing && !laptop ? () => takes.show(TAKES_PAGE) : close
   useSelectMode(takes.open && selecting, () => setPicked(null))

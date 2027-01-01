@@ -3,7 +3,7 @@ import { usePlay } from '@/shared/lib/services'
 import { KeyDiagram } from '@piano/ui/music'
 import { Link, useSearch } from '@tanstack/react-router'
 import { Copy, FolderInput, Pencil, Piano, Plus, Tag, TextCursorInput, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   sections,
@@ -40,7 +40,13 @@ import {
   Toolbar,
   Button,
 } from '@piano/ui'
-import { LAPTOP, useMediaQuery, useRangeChoice } from '@piano/ui/lib'
+import {
+  LAPTOP,
+  SLIDE_ROW_HOOK,
+  useMediaQuery,
+  useRangeChoice,
+  useSlideChoice,
+} from '@piano/ui/lib'
 import type { VoicingsView } from '../model/voicings-view'
 import { SortIntoSheet } from './SortIntoSheet'
 import { VoicingSheet } from './VoicingSheet'
@@ -184,6 +190,8 @@ export function VoicingsPage() {
     has: (id) => chosen.has(id),
     choose: (ids, on) => setChosen((was) => withChosen(was, ids, on)),
   })
+  const list = useRef<HTMLDivElement>(null)
+  useSlideChoice(list, { on: selectOn, ids: inSight, chosen, onChoose: setChosen })
   const allChosen = inSight.every((id) => chosen.has(id))
   const held = t('voicings.count', { count: inSight.length })
   const selectAll =
@@ -296,7 +304,7 @@ export function VoicingsPage() {
             onClear={() => setView({ q: '', tag: ALL })}
           />
         ) : (
-          <div className="flex flex-col gap-6">
+          <div ref={list} className="flex flex-col gap-6">
             {shown.map((section) => (
               <Group
                 key={section.collection?.id ?? ''}
@@ -386,7 +394,7 @@ function VoicingRow({
 }) {
   const press = useLongPress({ onLongPress: onSelect })
   return (
-    <li>
+    <li {...SLIDE_ROW_HOOK.on(voicing.id)}>
       {picking ? (
         <Row
           size="place"

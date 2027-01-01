@@ -1,7 +1,7 @@
 import { useDraggable, useDroppable } from '@dnd-kit/core'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, useSortableItem } from '@piano/ui/lib'
+import { cn, SLIDE_ROW_HOOK, useSortableItem } from '@piano/ui/lib'
 import { CARRY, INTO, useLibraryDnd } from '../model/library-dnd'
 import { Checkbox, Button } from '@piano/ui'
 
@@ -48,6 +48,7 @@ export function SelectRow({
         setNodeRef(node)
         target.setNodeRef(node)
       }}
+      {...SLIDE_ROW_HOOK.on(carry)}
       style={style}
       data-dragging={isDragging ? '' : undefined}
       data-carried={carried ? '' : undefined}

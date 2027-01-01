@@ -3,7 +3,7 @@ import { Download, NotebookPen, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { Take } from '@/entities/take'
 import { ActionMenu, PlayButton, sayUndo, Row } from '@piano/ui'
-import { cn } from '@piano/ui/lib'
+import { cn, SLIDE_ROW_HOOK } from '@piano/ui/lib'
 import { useScoreEditorContext } from '@/features/edit-score'
 import { useTakeDetail, useTakeTitle } from './use-take-title'
 
@@ -30,7 +30,7 @@ export function TakeRow({
   const detail = useTakeDetail(take)
   if (chosen !== undefined)
     return (
-      <li>
+      <li {...SLIDE_ROW_HOOK.on(take.id)}>
         <Row
           as="check"
           tick="first"

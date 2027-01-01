@@ -14,7 +14,7 @@ import {
 } from '@piano/ui'
 import { useSearch } from '@tanstack/react-router'
 import { type LucideIcon } from 'lucide-react'
-import { useState, type ReactElement, type ReactNode } from 'react'
+import { useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   usePlaylistName,
@@ -24,8 +24,24 @@ import {
   PlaylistCover,
 } from '@/entities/library'
 import { entryTitles, PieceLink, useRepertoire, type Entry } from '@/entities/piece'
-import { cn, LAPTOP, queryMatcher, useMediaQuery, useLocale } from '@piano/ui/lib'
-import { daySaid, flipped, useNow, useSetSearch, withChosen, type QueryView } from '@/shared/lib'
+import {
+  cn,
+  LAPTOP,
+  queryMatcher,
+  SLIDE_ROW_HOOK,
+  useMediaQuery,
+  useLocale,
+  useSlideChoice,
+} from '@piano/ui/lib'
+import {
+  daySaid,
+  flipped,
+  useLongPress,
+  useNow,
+  useSetSearch,
+  withChosen,
+  type QueryView,
+} from '@/shared/lib'
 import { SongCredit, useEntryFace } from '@/widgets/collection'
 
 export interface ShelfItem {
@@ -152,12 +168,15 @@ function ShelfItemRow({
   item,
   chosen,
   onToggle,
+  onSelect,
 }: {
   item: ShelfRow
   chosen: boolean | null
   onToggle: () => void
+  onSelect: () => void
 }) {
   const { t } = useTranslation('common')
+  const press = useLongPress({ onLongPress: onSelect })
   const link = useShelfLink()(item)
   const face = {
     size: 'place',
@@ -173,7 +192,11 @@ function ShelfItemRow({
     <ActionMenu label={t('library.moreOf', { name: item.name })} actions={item.actions} />
   )
   return (
-    <li className="min-w-0">
+    <li
+      className="min-w-0"
+      {...SLIDE_ROW_HOOK.on(item.id)}
+      {...(chosen === null ? press : undefined)}
+    >
       {chosen !== null ? (
         <Row as="check" tick="first" {...face} checked={chosen} onCheckedChange={onToggle} />
       ) : link ? (
@@ -261,6 +284,13 @@ export function ShelfList({
       ? [{ ...item, id: item.key, name: nameOfEntry(item.entry) }]
       : [],
   )
+  const list = useRef<HTMLDivElement>(null)
+  useSlideChoice(list, {
+    on: selecting && !laptop,
+    ids: rows.map((row) => row.id),
+    chosen,
+    onChoose: setChosen,
+  })
   const Restore = acts.restoreIcon
   const few = picked.length > 0
   const nothing = target.length === 0 ? t('select.noneFound') : undefined
@@ -306,16 +336,22 @@ export function ShelfList({
           onChoose={choose}
         />
       ) : (
-        <Group list label={title}>
-          {rows.map((item) => (
-            <ShelfItemRow
-              key={item.id}
-              item={item}
-              chosen={selecting ? chosen.has(item.id) : null}
-              onToggle={() => toggle(item.id)}
-            />
-          ))}
-        </Group>
+        <div ref={list}>
+          <Group list label={title}>
+            {rows.map((item) => (
+              <ShelfItemRow
+                key={item.id}
+                item={item}
+                chosen={selecting ? chosen.has(item.id) : null}
+                onToggle={() => toggle(item.id)}
+                onSelect={() => {
+                  setSelecting(true)
+                  setChosen(new Set([item.id]))
+                }}
+              />
+            ))}
+          </Group>
+        </div>
       )}
       {selecting && items.length > 0 ? (
         <Toolbar at="selection" label={t('select.actions')}>
