@@ -65,9 +65,22 @@ import { shownRows } from './rows'
 export interface MarkRef {
   readonly layer: NoteLayer
   readonly tick: Tick
+  readonly voice?: NoteVoice
   readonly kind: string
   readonly to?: Tick
   readonly curve?: CurveSide
+}
+
+export const ofOneVoice = (kind: string): boolean => ON_THE_NOTE.some((each) => each === kind)
+
+const inVoiceOf =
+  ({ voice }: Pick<MarkRef, 'voice'>) =>
+  (each: PlacedNote | DraftRest): boolean =>
+    voice === undefined || voiceOf(each) === voice
+
+const bears = (ref: MarkRef) => {
+  const inVoice = inVoiceOf(ref)
+  return (each: PlacedNote | DraftRest): boolean => each.startTick === ref.tick && inVoice(each)
 }
 
 const MOVABLE = new Set<string>([
@@ -99,20 +112,23 @@ const markedOf = (draft: Draft, layer: NoteLayer): (PlacedNote | DraftRest)[] =>
 
 function remarkedAt(
   draft: Draft,
-  layer: NoteLayer,
+  ref: Pick<MarkRef, 'layer' | 'voice'>,
   at: ReadonlySet<Tick>,
   change: (marks: WritableMarks) => void,
 ): Draft {
+  const { layer } = ref
+  const inVoice = inVoiceOf(ref)
+  const changes = (each: PlacedNote | DraftRest) => at.has(each.startTick) && inVoice(each)
   const next = withNotes(
     draft,
     layer,
-    notesOf(draft, layer).map((n) => (at.has(n.startTick) ? remarked(n, change) : n)),
+    notesOf(draft, layer).map((n) => (changes(n) ? remarked(n, change) : n)),
   )
-  if (!restsOf(draft, layer).some((rest) => at.has(rest.startTick))) return next
+  if (!restsOf(draft, layer).some(changes)) return next
   return {
     ...next,
     rests: next.rests.flatMap((rest) => {
-      if (rest.layer !== layer || !at.has(rest.startTick)) return [rest]
+      if (rest.layer !== layer || !changes(rest)) return [rest]
       const marks = changedMarks(rest.marks, change)
       return marks ? [{ ...rest, marks }] : []
     }),
@@ -184,7 +200,7 @@ export const markAnchor = (draft: Draft, ref: MarkRef): Tick =>
     ? ref.tick
     : (holding(notesOf(draft, ref.layer), ref)?.startTick ?? ref.tick)
 
-export function unmark(draft: Draft, { layer, tick, kind, to }: MarkRef): Draft {
+export function unmark(draft: Draft, { layer, tick, voice, kind, to }: MarkRef): Draft {
   if (isPedalMark(kind)) return unpedal(draft, { layer, tick, kind })
   if (tiedMidi(kind) !== null) return untie(draft, { layer, tick, kind })
   const notes = notesOf(draft, layer)
@@ -194,7 +210,9 @@ export function unmark(draft: Draft, { layer, tick, kind, to }: MarkRef): Draft 
   }
   const span = spanFieldOf(kind)
   const run = span ? spanRun(notes, tick, span) : new Set([tick])
-  return remarkedAt(draft, layer, run, (marks) => dropMark(marks, kind))
+  return remarkedAt(draft, { layer, ...(voice ? { voice } : {}) }, run, (marks) =>
+    dropMark(marks, kind),
+  )
 }
 
 function repedal(draft: Draft, ref: MarkRef, to: Tick): Draft {
@@ -224,12 +242,14 @@ function laid(
   voice: NoteVoice,
 ): Draft {
   const lay = (marks: WritableMarks) => copyMarkTo(marks, from, ref.kind)
-  if (isStruck(draft, layer, to)) return remarkedAt(draft, layer, new Set([to]), lay)
+  if (isStruck(draft, layer, to)) return remarkedAt(draft, { layer }, new Set([to]), lay)
   return restMarked(draft, layer, to, voice, (was) => changedMarks(was, lay)) ?? draft
 }
 
-const markedAt = (draft: Draft, { layer, tick, kind }: MarkRef) =>
-  markedOf(draft, layer).find((each) => each.startTick === tick && holdsMark(each.marks, kind))
+const markedAt = (draft: Draft, ref: MarkRef) => {
+  const bearer = bears(ref)
+  return markedOf(draft, ref.layer).find((each) => bearer(each) && holdsMark(each.marks, ref.kind))
+}
 
 function carriedTo(draft: Draft, ref: MarkRef, to: Tick, layer: NoteLayer): NoteMarks | null {
   if (to === ref.tick && layer === ref.layer) return null
@@ -244,6 +264,7 @@ function carriedTo(draft: Draft, ref: MarkRef, to: Tick, layer: NoteLayer): Note
 export const sameMark = (a: MarkRef, b: MarkRef): boolean =>
   a.kind === b.kind &&
   a.tick === b.tick &&
+  a.voice === b.voice &&
   a.to === b.to &&
   (isPedalMark(a.kind) || a.layer === b.layer)
 
@@ -261,12 +282,23 @@ function startsOf(draft: Draft, layer: NoteLayer, kind: string): Tick[] {
   )
 }
 
+function marksOnNotes(draft: Draft, layer: NoteLayer, kind: string): MarkRef[] {
+  const found = new Map<string, MarkRef>()
+  for (const { startTick: tick, marks, ...note } of notesOf(draft, layer)) {
+    const voice = voiceOf(note)
+    if (holdsMark(marks, kind)) found.set(`${tick} ${voice}`, { layer, tick, voice, kind })
+  }
+  return [...found.values()].sort((a, b) => a.tick - b.tick)
+}
+
 const marksOfKind = (draft: Draft, layer: NoteLayer, kind: string): MarkRef[] =>
   isSpanKind(kind)
     ? spansOn(draft, layer).flatMap((span) =>
         span.kind === kind ? [{ layer, tick: span.from, kind, to: span.to }] : [],
       )
-    : startsOf(draft, layer, kind).map((tick) => ({ layer, tick, kind }))
+    : ofOneVoice(kind)
+      ? marksOnNotes(draft, layer, kind)
+      : startsOf(draft, layer, kind).map((tick) => ({ layer, tick, kind }))
 
 const NOTE_MARKS = [
   ...ARTICULATIONS,
@@ -470,12 +502,13 @@ export function tupletSided(draft: Draft, layer: NoteLayer, tick: Tick, side: Cu
 }
 
 function flipArticulations(draft: Draft, ref: MarkRef, side: CurveSide): Draft {
-  if (!ON_THE_NOTE.some((each) => each === ref.kind)) return draft
+  if (!ofOneVoice(ref.kind)) return draft
+  const bearer = bears(ref)
   return withNotes(
     draft,
     ref.layer,
     notesOf(draft, ref.layer).map((n) =>
-      n.startTick === ref.tick && n.marks?.articulations
+      bearer(n) && n.marks?.articulations
         ? remarked(n, (marks) => {
             marks.articSide = side
           })
@@ -498,6 +531,7 @@ export function markSided(draft: Draft, ref: MarkRef, side: CurveSide | null): D
   if (isCurveKind(ref.kind)) return sidedCurve(draft, ref, side)
   if (side !== null) return tie ? flipTie(draft, ref, side) : flipArticulations(draft, ref, side)
   const notes = notesOf(draft, ref.layer)
+  const bearer = bears(ref)
   const held = tie ? holding(notes, ref) : undefined
   return withNotes(
     draft,
@@ -509,7 +543,7 @@ export function markSided(draft: Draft, ref: MarkRef, side: CurveSide | null): D
               delete marks.tieSide
             })
           : n
-      return n.startTick === ref.tick && n.marks?.articSide
+      return bearer(n) && n.marks?.articSide
         ? remarked(n, (marks) => {
             delete marks.articSide
           })
@@ -525,9 +559,8 @@ export function markPlacement(draft: Draft, ref: MarkRef): CurveSide | null {
     return span && isCurve(span) ? (span.side ?? null) : null
   }
   if (ref.kind.startsWith('tie')) return holding(notes, ref)?.marks?.tieSide ?? null
-  return (
-    notes.find((n) => n.startTick === ref.tick && n.marks?.articulations)?.marks?.articSide ?? null
-  )
+  const bearer = bears(ref)
+  return notes.find((n) => bearer(n) && n.marks?.articulations)?.marks?.articSide ?? null
 }
 
 const FLAGGABLE = new Set<string>([...MARK_FIELDS, ...ARTICULATIONS, ...SPAN_KINDS, 'lv'])
@@ -542,8 +575,9 @@ export const markFlaggable = (ref: MarkRef | null): boolean =>
 export function isMarkIn(draft: Draft, ref: MarkRef, set: MarkSet): boolean {
   if (isSpanKind(ref.kind))
     return spanStarting(draft, ref.layer, ref.kind, ref.tick, ref.to)?.[SPAN_FLAGS[set]] === true
+  const bearer = bears(ref)
   return markedOf(draft, ref.layer).some(
-    (each) => each.startTick === ref.tick && (each.marks?.[set] ?? []).includes(ref.kind),
+    (each) => bearer(each) && (each.marks?.[set] ?? []).includes(ref.kind),
   )
 }
 
@@ -558,7 +592,7 @@ export function markSetToggled(draft: Draft, ref: MarkRef, set: MarkSet): Draft 
       const { [SPAN_FLAGS[set]]: _was, ...rest } = span
       return on ? { ...rest, [SPAN_FLAGS[set]]: true } : rest
     })
-  return remarkedAt(draft, ref.layer, new Set([ref.tick]), (marks) => {
+  return remarkedAt(draft, ref, new Set([ref.tick]), (marks) => {
     const kept = (marks[set] ?? []).filter((kind) => kind !== ref.kind)
     const next = on ? [...kept, ref.kind] : kept
     if (next.length > 0) marks[set] = next
@@ -572,7 +606,7 @@ const isLevel = (value: unknown): value is (typeof LEVELS)[number] =>
 export function intensityStepped(draft: Draft, ref: MarkRef, direction: -1 | 1): Draft {
   if (ref.kind !== 'dynamic') return draft
   let changed = false
-  const next = remarkedAt(draft, ref.layer, new Set([ref.tick]), (marks) => {
+  const next = remarkedAt(draft, ref, new Set([ref.tick]), (marks) => {
     const now = marks.dynamic
     const level = isLevel(now) ? LEVELS[LEVELS.indexOf(now) + direction] : undefined
     if (!level) return
@@ -623,8 +657,9 @@ function globalOffsetOf(draft: Draft, ref: MarkRef): Offset {
   if (isPedalMark(ref.kind)) return pedalAt(draft, ref)?.offset ?? NO_OFFSET
   const span = spanOfRef(draft, ref)
   if (span) return offsetOfPart(span.offset, ref.kind)
+  const bearer = bears(ref)
   const placed = markedOf(draft, ref.layer).find(
-    (each) => each.startTick === ref.tick && each.marks?.offset?.[ref.kind] !== undefined,
+    (each) => bearer(each) && each.marks?.offset?.[ref.kind] !== undefined,
   )
   return offsetOfPart(placed?.marks?.offset, ref.kind)
 }
@@ -659,7 +694,7 @@ function withGlobalOffset(draft: Draft, ref: MarkRef, offset: Offset | null): Dr
       const parts = offsetsWith(span.offset, ref.kind, own)
       return parts ? { ...rest, offset: parts } : rest
     })
-  return remarkedAt(draft, ref.layer, new Set([ref.tick]), (marks) => {
+  return remarkedAt(draft, ref, new Set([ref.tick]), (marks) => {
     const parts = offsetsWith(marks.offset, ref.kind, own)
     if (parts) marks.offset = parts
     else delete marks.offset

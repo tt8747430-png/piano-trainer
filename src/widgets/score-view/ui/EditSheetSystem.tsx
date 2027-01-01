@@ -37,12 +37,10 @@ function chosenOnLine(
   const chosenMarks = marks.flatMap((mark) =>
     isPedalMark(mark.kind)
       ? [pedalId(mark.tick - start, mark.kind)]
-      : markIdsAt(
-          layerStaff(mark.layer),
-          mark.tick - start,
-          mark.kind,
-          mark.to === undefined ? undefined : mark.to - start,
-        ),
+      : markIdsAt(layerStaff(mark.layer), mark.tick - start, mark.kind, {
+          to: mark.to === undefined ? undefined : mark.to - start,
+          voice: mark.voice,
+        }),
   )
   if (chosenMarks.length > 0) return { from: 0, to: 0, marks: chosenMarks }
   if (layer === 'chords') return undefined

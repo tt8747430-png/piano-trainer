@@ -25,9 +25,17 @@ export const markId = (staff: StaffId, tick: number, layer: number, kind: string
 const MARK_ID = /^k-([^-]+)-(-?\d+)-(\d+)-(.+)$/
 export const markOfId = (
   id: string,
-): { readonly staff: StaffId; readonly tick: number; readonly kind: string } | null => {
-  const [, staff, tick, , kind] = MARK_ID.exec(id) ?? []
-  return isStaffId(staff) && kind !== undefined ? { staff, tick: Number(tick), kind } : null
+): {
+  readonly staff: StaffId
+  readonly tick: number
+  readonly voice: NoteVoice
+  readonly kind: string
+} | null => {
+  const [, staff, tick, layer, kind] = MARK_ID.exec(id) ?? []
+  const voice = NOTE_VOICES.find((each) => each === Number(layer))
+  return isStaffId(staff) && voice && kind !== undefined
+    ? { staff, tick: Number(tick), voice, kind }
+    : null
 }
 export const spanKindId = (kind: string, to: number): string => `${kind}_${to}`
 
@@ -48,8 +56,13 @@ export const resolutionId = (
   alone: boolean,
 ): string => markId(staff, from, voice, alone ? 'figures' : spanKindId('figures', to))
 
-export const markIdsAt = (staff: StaffId, tick: number, kind: string, to?: number): string[] =>
-  NOTE_VOICES.map((layer) =>
+export const markIdsAt = (
+  staff: StaffId,
+  tick: number,
+  kind: string,
+  { to, voice }: { readonly to?: number | undefined; readonly voice?: NoteVoice | undefined } = {},
+): string[] =>
+  (voice ? [voice] : NOTE_VOICES).map((layer) =>
     markId(staff, tick, layer, to === undefined ? kind : spanKindId(kind, to)),
   )
 

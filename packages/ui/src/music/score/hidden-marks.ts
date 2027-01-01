@@ -77,7 +77,7 @@ function unprintedIds(score: Score, answersHidden: boolean): Unprinted {
   )
   const spanned = (score.spans ?? []).flatMap((span) =>
     span.hidden || (answering && span.answer)
-      ? markIdsAt(span.staff, span.from, span.kind, span.to)
+      ? markIdsAt(span.staff, span.from, span.kind, { to: span.to })
       : [],
   )
   const opens = score.measures[0]?.startTick ?? 0

@@ -135,10 +135,11 @@ export function marksOf(
 ): Marked[] {
   return [...svg.querySelectorAll('g[id^="k-"], g[id^="ped-"]')].flatMap((group): Marked[] => {
     const pedal = pedalOfId(group.id)
-    const mark = pedal === null ? markOfId(group.id) : lowest && { staff: lowest, ...pedal }
+    const mark =
+      pedal === null ? markOfId(group.id) : lowest && { staff: lowest, voice: undefined, ...pedal }
     const box = boxOf(group, space)
     if (!mark || !box) return []
-    const { staff, tick } = mark
+    const { staff, tick, voice } = mark
     const [kind = '', to] = mark.kind.split('_')
     const drawnAt = drawnWith(group, at)
     const placed = drawnAt(box)
@@ -157,6 +158,7 @@ export function marksOf(
         id: group.id,
         staff,
         tick,
+        ...(voice ? { voice } : {}),
         kind,
         ...(to === undefined ? {} : { to: Number(to) }),
         ...placed,

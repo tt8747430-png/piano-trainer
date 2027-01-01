@@ -82,6 +82,7 @@ export {
   tieEndKey,
   moveMark,
   movesAlong,
+  ofOneVoice,
   sameMark,
   stretches,
   stretchMark,

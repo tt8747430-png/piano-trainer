@@ -83,6 +83,13 @@ describe('an edit reaches the voice in hand', () => {
     expect(rh).toBe('C5/1[txt:cantabile] D5/1 E5/2 v2:C4/1@1 v2:F4/1@2 | r/4')
   })
 
+  it('deletes the pressed staccato, not the one of the other voice', () => {
+    const dots = { rh: 'C5/1[stacc] D5/1 E5/2 v2:C4/1@1[stacc] v2:F4/1@2 | r/4' }
+    const mark = { layer: 'rh', tick: 0, voice: 2, kind: 'staccato' } as const
+    const { rh } = after(dots, { type: 'chooseMark', mark }, { type: 'delete' })
+    expect(rh).toBe('C5/1[stacc] D5/1 E5/2 v2:C4/1@1 v2:F4/1@2 | r/4')
+  })
+
   it('rests the bar in that voice only', () => {
     const { rh } = after({ rh: TWO_VOICES }, at(0), VOICE, { type: 'barRest' })
     expect(rh).toBe('C5/1 D5/1 E5/2 | r/4')

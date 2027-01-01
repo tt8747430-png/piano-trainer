@@ -1,4 +1,4 @@
-import type { CurveSide, Midi, Tick } from '@piano/music'
+import type { CurveSide, Midi, NoteVoice, Tick } from '@piano/music'
 import type { BarMarkKind, SingleStaff, StaffId } from '@piano/music/notation'
 
 export interface ScoreLayout {
@@ -117,6 +117,7 @@ export interface Marked extends Extent {
   readonly id: string
   readonly staff: StaffId
   readonly tick: Tick
+  readonly voice?: NoteVoice
   readonly kind: string
   readonly to?: Tick
   readonly ends?: { readonly start: number; readonly end: number }

@@ -1,4 +1,4 @@
-import type { MarkRef } from '@/features/edit-score'
+import { ofOneVoice, type MarkRef } from '@/features/edit-score'
 import { staffLayer } from '@/entities/piece'
 import type { Tick } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
@@ -14,6 +14,7 @@ export const markRef = (system: SystemBars, mark: Marked): MarkRef => ({
   layer: staffLayer(mark.staff),
   tick: system.start + mark.tick,
   kind: mark.kind,
+  ...(mark.voice && ofOneVoice(mark.kind) ? { voice: mark.voice } : {}),
   ...(mark.to === undefined ? {} : { to: system.start + mark.to }),
   ...(mark.curve ? { curve: mark.curve } : {}),
 })
