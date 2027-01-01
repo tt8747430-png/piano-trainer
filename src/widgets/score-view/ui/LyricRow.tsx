@@ -48,10 +48,10 @@ export function LyricRow({
         tabIndex={-1}
         aria-label={
           first === last
-            ? t('line.one', { n: printedBarNumber([], first, pickup) })
+            ? t('line.one', { n: printedBarNumber(performance.bars, first, pickup) })
             : t('line.many', {
-                first: printedBarNumber([], first, pickup),
-                last: printedBarNumber([], last, pickup),
+                first: printedBarNumber(performance.bars, first, pickup),
+                last: printedBarNumber(performance.bars, last, pickup),
               })
         }
         aria-current={playing ? 'step' : undefined}

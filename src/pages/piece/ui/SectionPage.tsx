@@ -6,7 +6,7 @@ import { loopParam } from '@/features/playback'
 import { OPEN_PLAINLY } from '@/shared/lib'
 import { opensOnPickup } from '@piano/music'
 import { ScreenHeader, Toolbar, StatusMessage, Button, PlayButton } from '@piano/ui'
-import { sectionIndex } from '../model/song-progress'
+import { sectionIndex } from '../model/section-index'
 import { useSongLessons } from '../model/use-song-lessons'
 import { SectionCard } from './SectionCard'
 import { SectionLessonGroups } from './SectionLessonGroups'
@@ -27,7 +27,7 @@ function SectionView({ piece, section }: { piece: Piece; section: number }) {
         back
       />
       <div className="page-column flex flex-col gap-4 lg:mx-0 lg:max-w-none lg:gap-6">
-        <SectionCard lessons={lessons} pickup={pickup} />
+        <SectionCard lessons={lessons} pickup={pickup} marks={performance.bars} />
         <SectionLessonGroups piece={piece} performance={performance} lessons={lessons} />
       </div>
       <Toolbar at="page" label={t('practise')}>

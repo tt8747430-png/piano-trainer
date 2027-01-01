@@ -1,10 +1,8 @@
 import type { PatternId } from '@/entities/pattern/@x/piece'
-import type { ChartBar } from '@piano/music/arrangement'
 import {
   noteName,
   numeralReadings,
   opensOnPickup,
-  playOrder,
   qualitySuffix,
   sameKey,
   type BarMarks,
@@ -28,7 +26,6 @@ export interface PieceFacts {
   readonly chords: readonly { readonly root: SpelledNote; readonly quality: ChordKind }[]
   readonly patterns: readonly PatternId[]
   readonly stretches: readonly ChordStretch[]
-  readonly order: readonly number[]
   readonly pickup: boolean
   readonly bars: readonly BarMarks[]
 }
@@ -44,7 +41,7 @@ function chordsOnce(chords: readonly Chord[]): PieceFacts['chords'] {
 
 function stretchesOf(sections: ReturnType<typeof chartOf>['sections'], key: Key) {
   const stretches: ChordStretch[] = []
-  const all: ChartBar[] = []
+  let at = -1
   let open: { key: Key; chords: Chord[]; bars: number[] } | null = null
   const close = () => {
     if (open && open.chords.length > 0)
@@ -61,8 +58,7 @@ function stretchesOf(sections: ReturnType<typeof chartOf>['sections'], key: Key)
     for (const bar of section.systems.flat()) {
       if (bar.keyChange) inKey = bar.keyChange
       if (open && !sameKey(open.key, inKey)) close()
-      const at = all.length
-      all.push(bar)
+      at += 1
       if (bar.chords.length === 0) {
         close()
         continue
@@ -75,7 +71,7 @@ function stretchesOf(sections: ReturnType<typeof chartOf>['sections'], key: Key)
     }
   }
   close()
-  return { stretches, order: playOrder(all) }
+  return stretches
 }
 
 const known = new WeakMap<Piece, PieceFacts>()
@@ -89,7 +85,7 @@ export function factsOf(piece: Piece): PieceFacts {
     bars,
     chords: chordsOnce(chordsOf(chart)),
     patterns: [...patternsOfPiece(piece)],
-    ...stretchesOf(chart.sections, chart.key),
+    stretches: stretchesOf(chart.sections, chart.key),
     pickup: opensOnPickup(bars, bars[0]?.meterChange?.meter ?? chart.meter),
   }
   known.set(piece, facts)

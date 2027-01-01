@@ -276,7 +276,11 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
             ? {
                 progress: run.progress,
                 barNumber: (into) =>
-                  printedBarNumber([], writtenBarOf(live.performance, run.from + into), pickup),
+                  printedBarNumber(
+                    performance.bars,
+                    writtenBarOf(live.performance, run.from + into),
+                    pickup,
+                  ),
                 onStop: run.stop,
               }
             : null

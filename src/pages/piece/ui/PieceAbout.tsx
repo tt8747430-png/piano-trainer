@@ -1,25 +1,14 @@
 import { Button } from '@piano/ui'
-import { SourceLine } from './SourceLine'
 import { Link } from '@tanstack/react-router'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Credits, pieceKey, type Entry, shownCredits } from '@/entities/piece'
+import { pieceKey, type Entry } from '@/entities/piece'
 import { localText, useScaleName } from '@/shared/i18n'
 import { cn, unbroken, useElementSize, useLocale } from '@piano/ui/lib'
 import { createVisitState } from '@/shared/lib'
 import { keyScale, noteParam } from '@piano/music'
 
 const useOpened = createVisitState<boolean>()
-
-export function PieceCredits({ entry }: { entry: Entry }) {
-  if (!entry.credits && !entry.source) return null
-  return (
-    <div className="-mt-3 flex flex-col gap-1 text-muted-foreground">
-      {shownCredits(entry).length > 0 ? <Credits credits={shownCredits(entry)} /> : null}
-      {entry.source ? <SourceLine source={entry.source} /> : null}
-    </div>
-  )
-}
 
 export function PieceAbout({ entry }: { entry: Entry }) {
   const locale = useLocale()

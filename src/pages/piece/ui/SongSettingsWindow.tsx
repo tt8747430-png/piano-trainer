@@ -2,7 +2,6 @@ import { useRouter } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { placeIn, usePlaylistName, useLibraryLayout } from '@/entities/library'
 import {
-  hasEditableOriginal,
   isDegreePiece,
   selectHasVersion,
   usePieces,
@@ -14,7 +13,7 @@ import {
   type PieceId,
 } from '@/entities/piece'
 import { selectView } from '@/entities/views'
-import { resetVersion, useOriginalDraft } from '@/features/edit-score'
+import { resetVersion, type ContentDraft } from '@/features/edit-score'
 import {
   MovePlaces,
   useNewPlaylist,
@@ -31,7 +30,6 @@ import {
   up,
   useLeaveDeleted,
 } from '@/shared/lib'
-import { editsContent, useAccount } from '@/shared/lib/account'
 import { Dialog, Group, Row, sayUndo } from '@piano/ui'
 import { PublishRow } from '@/widgets/document'
 import { useSongByline } from '../model/use-song-byline'
@@ -41,13 +39,13 @@ import { SongCoverPicker } from './SongCover'
 
 export function SongSettingsWindow({
   piece,
+  draft,
   open,
   onOpenChange,
   page,
   onPage,
-}: { piece: Piece } & SettingsWindowState) {
+}: { piece: Piece; draft: ContentDraft<ChartPiece> | null } & SettingsWindowState) {
   const { t } = useTranslation(['piece', 'songs', 'editor', 'player', 'common'])
-  const { account } = useAccount()
   const editing = useSongEditing(piece.id)
   const songs = useSongsRepository()
   const hasVersion = usePieces((state) => selectHasVersion(state, piece.id))
@@ -107,9 +105,7 @@ export function SongSettingsWindow({
       ? ({ kind: 'version', id: piece.id, title } as const)
       : null
   const archived = place === 'archived'
-  const original =
-    editsContent(account) && hasEditableOriginal(piece.id) && !isDegreePiece(piece) ? piece : null
-  const shown = page === 'publish' && !item && !original ? 'settings' : page
+  const shown = page === 'publish' && !item && !draft ? 'settings' : page
   return (
     <Dialog
       size="tall"
@@ -125,8 +121,8 @@ export function SongSettingsWindow({
       {shown === 'publish' ? (
         item ? (
           <SongPublish piece={piece} item={item} publishing={publishing} />
-        ) : original ? (
-          <OriginalPublish piece={original} title={title} />
+        ) : draft ? (
+          <OriginalPublish piece={piece} draft={draft} title={title} />
         ) : null
       ) : shown === 'export' ? (
         <SongExportRows piece={piece} onDone={() => onPage('settings')} />
@@ -188,8 +184,8 @@ export function SongSettingsWindow({
                 opens
                 onClick={toPublish}
               />
-            ) : original ? (
-              <OriginalPublishRow piece={original} onOpen={toPublish} />
+            ) : draft ? (
+              <PublishRow kind="piece" id={piece.id} draft={draft} onOpen={toPublish} />
             ) : null}
             {shareable ? <Row tone="link" title={t('settings.shareLink')} onClick={share} /> : null}
             <Row
@@ -222,8 +218,3 @@ const TITLES = {
   export: 'songs:export.title',
   playlist: 'songs:library.addToPlaylist',
 } as const satisfies Record<SettingsWindowPage, string>
-
-function OriginalPublishRow({ piece, onOpen }: { piece: ChartPiece; onOpen: () => void }) {
-  const draft = useOriginalDraft(piece)
-  return <PublishRow kind="piece" id={piece.id} draft={draft} onOpen={onOpen} />
-}

@@ -95,7 +95,7 @@ export function SongPlace({
           ))}
         </div>
         <p className="flex justify-between gap-2 text-sm text-muted-foreground tabular-nums">
-          <span>{t('place.first')}</span>
+          <span>{t('place.bar', { bar: printedBarNumber(marks, first, pickup) })}</span>
           <span className="truncate">
             {[
               t('place.played', { count: play.times }),
@@ -104,7 +104,7 @@ export function SongPlace({
               .filter(Boolean)
               .join(' · ')}
           </span>
-          <span>{t('place.last', { bar: bars })}</span>
+          <span>{t('place.bar', { bar: printedBarNumber(marks, bars - 1, pickup) })}</span>
         </p>
       </div>
     </div>

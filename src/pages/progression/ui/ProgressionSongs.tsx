@@ -2,7 +2,14 @@ import { useLocale } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { entryTitles, isPiece, useBarRangeText, useRepertoire, type Piece } from '@/entities/piece'
+import {
+  entryTitles,
+  factsOf,
+  isPiece,
+  useBarRangeText,
+  useRepertoire,
+  type Piece,
+} from '@/entities/piece'
 import { heardLine, songsWith, type SongPlace } from '@/entities/progression-library'
 import { loopParam } from '@/features/playback'
 import { createVisitState, OPEN_PLAINLY } from '@/shared/lib'
@@ -63,12 +70,12 @@ function SongRow({ piece, place }: { piece: Piece; place: SongPlace }) {
     <Row
       as="select"
       title={title}
-      value={barsText(place.bars, place.pickup)}
+      value={barsText(place.bars, place.pickup, factsOf(piece).bars)}
       render={
         <Link
           to="/play/$pieceId"
           params={{ pieceId: piece.id }}
-          search={{ bar: first + 1, loop: loopParam(place.played) }}
+          search={{ bar: first + 1, loop: loopParam(place.bars) }}
           state={OPEN_PLAINLY}
         />
       }

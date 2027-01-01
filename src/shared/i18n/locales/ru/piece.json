@@ -172,8 +172,7 @@
   "place": {
     "continue": "Продолжить с такта {{bar}}",
     "start": "С начала",
-    "first": "Такт 1",
-    "last": "Такт {{bar}}",
+    "bar": "Такт {{bar}}",
     "played_one": "Сыграно {{count}} раз",
     "played_few": "Сыграно {{count}} раза",
     "played_many": "Сыграно {{count}} раз",

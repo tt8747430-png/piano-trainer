@@ -1,3 +1,3 @@
 export { PiecePage } from './ui/PiecePage'
 export { SectionPage } from './ui/SectionPage'
-export { sectionIndex } from './model/song-progress'
+export { sectionIndex } from './model/section-index'

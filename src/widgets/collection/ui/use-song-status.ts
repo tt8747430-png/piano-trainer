@@ -1,6 +1,6 @@
 import { useLocale } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
-import type { Entry } from '@/entities/piece'
+import { factsOf, isPiece, type Entry } from '@/entities/piece'
 import { selectIsLearned, selectPractised, selectSongPlay, useProgress } from '@/entities/progress'
 import { pieceStepId } from '@/entities/step'
 import { daySaid, useNow } from '@/shared/lib'
@@ -19,7 +19,11 @@ export function useSongStanding(entry: Entry): { status: string; when: string | 
     ? t('common:learned.done')
     : stopped
       ? t('continue.bar', {
-          bar: printedBarNumber([], stopped.at, stopped.pickup),
+          bar: printedBarNumber(
+            isPiece(entry) ? factsOf(entry).bars : [],
+            stopped.at,
+            stopped.pickup,
+          ),
           total: barsCounted(stopped.bars, stopped.pickup),
         })
       : at

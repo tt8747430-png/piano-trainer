@@ -17,25 +17,9 @@ interface Bars {
 
 export interface SongPlace {
   readonly bars: Bars
-  readonly played: Bars
   readonly key: Key
   readonly chords: readonly string[]
   readonly pickup: boolean
-}
-
-function playedBars(order: readonly number[], bars: Bars): Bars {
-  const length = bars.last - bars.first
-  const together = order.findIndex(
-    (written, at) =>
-      written === bars.first &&
-      Array.from({ length }, (_, i) => order[at + i + 1]).every(
-        (next, i) => next === bars.first + i + 1,
-      ),
-  )
-  if (together >= 0) return { first: together, last: together + length }
-  const first = Math.max(0, order.indexOf(bars.first))
-  const last = order.findIndex((written, at) => at >= first && written === bars.last)
-  return { first, last: Math.max(first, last) }
 }
 
 interface Found extends SongPlace {
@@ -46,16 +30,15 @@ interface Found extends SongPlace {
 const heldOnce = (chords: readonly Chord[]): string[] =>
   chords.map(chordSymbol).filter((symbol, i, all) => i === 0 || symbol !== all[i - 1])
 
-const placeOf = ({ bars, played, key, chords, pickup }: Found): SongPlace => ({
+const placeOf = ({ bars, key, chords, pickup }: Found): SongPlace => ({
   bars,
-  played,
   key,
   chords,
   pickup,
 })
 
 function found(piece: Piece, numerals: readonly Numeral[], minor: boolean): Found[] {
-  const { stretches, order, pickup } = factsOf(piece)
+  const { stretches, pickup } = factsOf(piece)
   return stretches.flatMap((stretch, at) =>
     stretch.key.minor !== minor
       ? []
@@ -65,7 +48,6 @@ function found(piece: Piece, numerals: readonly Numeral[], minor: boolean): Foun
             stretch: at,
             span,
             bars,
-            played: playedBars(order, bars),
             key: stretch.key,
             chords: heldOnce(stretch.chords.slice(span.first, span.last + 1)),
             pickup,

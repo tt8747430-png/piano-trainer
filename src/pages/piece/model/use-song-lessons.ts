@@ -4,10 +4,7 @@ import { usePieceHeadings, type Piece, arrangePiece, ownChoice } from '@/entitie
 import { sectionLessons } from './section-lessons'
 
 export function useSongLessons(piece: Piece) {
-  const performance = useMemo(
-    () => arrangePiece(piece, ownChoice(piece), catalogPatterns, { unfold: true }),
-    [piece],
-  )
+  const performance = useMemo(() => arrangePiece(piece, ownChoice(piece), catalogPatterns), [piece])
   const headings = usePieceHeadings(piece)
   const count = headings.length
   const sections = useMemo(

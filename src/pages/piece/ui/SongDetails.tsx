@@ -15,7 +15,9 @@ import {
   SONG_CREDITS,
   songCredit,
   songFacts,
+  isDegreePiece,
   useCreditNames,
+  useSongEditing,
   withSongCredit,
   withSongFacts,
   type ChartPiece,
@@ -25,7 +27,7 @@ import {
   type SongFacts,
 } from '@/entities/piece'
 import { STAGES, StageMark, type Stage } from '@/entities/step'
-import { useOriginalDraft } from '@/features/edit-score'
+import type { ContentDraft } from '@/features/edit-score'
 import { setSongDetails } from '@/features/manage-items'
 import { Group, Row, Sheet } from '@piano/ui'
 import { useSongDetails } from '../model/use-song-details'
@@ -42,16 +44,19 @@ interface SongWrites {
 
 export function SongDetails({
   piece,
-  editable,
-  original,
+  draft,
 }: {
   piece: Piece
-  editable: { readonly piece: ChartPiece; readonly editing: SongEditing } | null
-  original: ChartPiece | null
+  draft: ContentDraft<ChartPiece> | null
 }) {
-  if (editable) return <EditableSongDetails piece={editable.piece} editing={editable.editing} />
-  if (original) return <OriginalSongDetails piece={original} />
-  return <DetailsCard piece={piece} writes={null} />
+  const editing = useSongEditing(piece.id)
+  if (isDegreePiece(piece)) return <DetailsCard piece={piece} writes={null} />
+  if (editing) return <EditableSongDetails piece={piece} editing={editing} />
+  return draft ? (
+    <OriginalSongDetails key={draft.opened} piece={piece} draft={draft} />
+  ) : (
+    <DetailsCard piece={piece} writes={null} />
+  )
 }
 
 function EditableSongDetails({ piece, editing }: { piece: ChartPiece; editing: SongEditing }) {
@@ -69,9 +74,14 @@ function EditableSongDetails({ piece, editing }: { piece: ChartPiece; editing: S
   )
 }
 
-function OriginalSongDetails({ piece }: { piece: ChartPiece }) {
+function OriginalSongDetails({
+  piece,
+  draft,
+}: {
+  piece: ChartPiece
+  draft: ContentDraft<ChartPiece>
+}) {
   const locale = useLocale()
-  const draft = useOriginalDraft(piece)
   const [edited, setEdited] = useState<ChartPiece | null>(null)
   const song = edited ?? (draft.load.state === 'ready' ? draft.load.value : null)
   const keep = (next: ChartPiece) => {
@@ -138,23 +148,22 @@ function DetailsCard({ piece, writes }: { piece: Piece; writes: SongWrites | nul
               onSave={(about) => writes.facts({ about })}
             />
           </EditRow>
+          {SONG_CREDITS.map((field) => {
+            const name = t(CREDIT_NAME[field])
+            const value = songCredit(shown, field)
+            return (
+              <EditRow key={field} title={name} value={said(value)} empty={empty}>
+                <TextEditor
+                  label={name}
+                  initial={value}
+                  maxLength={HEADER_MAX}
+                  onSave={(text) => writes.credit(field, text)}
+                />
+              </EditRow>
+            )
+          })}
         </>
       ) : null}
-      {SONG_CREDITS.map((field) => {
-        const name = t(CREDIT_NAME[field])
-        const value = songCredit(shown, field)
-        if (!writes) return null
-        return (
-          <EditRow key={field} title={name} value={said(value)} empty={empty}>
-            <TextEditor
-              label={name}
-              initial={value}
-              maxLength={HEADER_MAX}
-              onSave={(text) => writes.credit(field, text)}
-            />
-          </EditRow>
-        )
-      })}
       {opus ? <ReadRow title={t('piece:details.opus')} value={opus} /> : null}
       {piece.era ? (
         <ReadRow title={t('piece:details.era')} value={t(`piece:details.eras.${piece.era}`)} />

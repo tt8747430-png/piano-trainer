@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { isCollectionPiece, type ChartPiece, type Piece } from '@/entities/piece'
-import { useOriginalDraft } from '@/features/edit-score'
+import type { ContentDraft } from '@/features/edit-score'
 import { DraftPublishScreen } from '@/widgets/document'
 import { PublicLibraryForm, type PublishItem, type usePublish } from '@/features/share'
 import { PieceCover } from '@/entities/library'
@@ -35,9 +35,16 @@ export function SongPublish({
   )
 }
 
-export function OriginalPublish({ piece, title }: { piece: ChartPiece; title: string }) {
+export function OriginalPublish({
+  piece,
+  draft,
+  title,
+}: {
+  piece: Piece
+  draft: ContentDraft<ChartPiece>
+  title: string
+}) {
   const { t } = useTranslation('editor')
-  const draft = useOriginalDraft(piece)
   return (
     <DraftPublishScreen
       kind="piece"

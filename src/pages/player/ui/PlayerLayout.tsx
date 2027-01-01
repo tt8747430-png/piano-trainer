@@ -194,7 +194,9 @@ export function PlayerLayout({
     startLabel:
       practice.backBar === null
         ? t('common:goToStart')
-        : t('playerBar.backToBar', { bar: printedBarNumber([], practice.backBar, pickup) }),
+        : t('playerBar.backToBar', {
+            bar: printedBarNumber(player.performance.bars, practice.backBar, pickup),
+          }),
     onStart: practice.back,
     onPlay: togglePlay,
     speed: player.tempo / player.ownTempo,

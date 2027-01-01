@@ -9,21 +9,21 @@ import {
   isDegreePiece,
   PieceFactLine,
   useSongEditing,
+  type ChartPiece,
   type Piece,
 } from '@/entities/piece'
+import { useOriginalDraft, type ContentDraft } from '@/features/edit-score'
 import { pieceStepId } from '@/entities/step'
 import { useSongFavourites } from '@/features/manage-items'
-import { writtenBarMarks } from '@/features/playback'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { useSettingsWindow } from '@/shared/lib'
 import { opensOnPickup } from '@piano/music'
-import { FavouriteButton, Button } from '@piano/ui'
+import { FavouriteButton, Button, ScreenHeader } from '@piano/ui'
 import { SongOpening } from '@/widgets/score-view'
 import { useSongLessons } from '../model/use-song-lessons'
 import { PieceAbout, ScaleLink } from './PieceAbout'
 import { PieceByline } from './PieceByline'
 import { PieceChords } from './PieceChords'
-import { PieceHeader } from './PieceHeader'
 import { PieceProgressions } from './PieceProgressions'
 import { SongSections } from './SongSections'
 import { SongDetails } from './SongDetails'
@@ -35,30 +35,41 @@ import { PlayedLoops } from './PlayedLoops'
 import { YourPractice } from './YourPractice'
 
 export function PieceView({ piece }: { piece: Piece }) {
+  const { account } = useAccount()
+  const editing = useSongEditing(piece.id)
+  return !isDegreePiece(piece) &&
+    !editing &&
+    editsContent(account) &&
+    hasEditableOriginal(piece.id) ? (
+    <OriginalView piece={piece} />
+  ) : (
+    <SongView piece={piece} draft={null} />
+  )
+}
+
+function OriginalView({ piece }: { piece: ChartPiece }) {
+  return <SongView piece={piece} draft={useOriginalDraft(piece)} />
+}
+
+function SongView({ piece, draft }: { piece: Piece; draft: ContentDraft<ChartPiece> | null }) {
   const { t } = useTranslation(['piece', 'songs'])
   const { performance, headings, sections } = useSongLessons(piece)
-  const { account } = useAccount()
   const locale = useLocale()
   const step = pieceStepId(piece.id)
-  const chart = isDegreePiece(piece) ? null : piece
-  const editing = useSongEditing(piece.id)
-  const editable = chart && editing ? { piece: chart, editing } : null
-  const original =
-    chart && !editable && editsContent(account) && hasEditableOriginal(piece.id) ? chart : null
-  const details = <SongDetails piece={piece} editable={editable} original={original} />
-  const marks = writtenBarMarks(performance)
+  const marks = performance.bars
   const pickup = opensOnPickup(performance.bars, performance.meter)
   const settings = useSettingsWindow()
   const favourites = useSongFavourites()
   return (
     <div className="flex flex-col gap-1 pb-24 print:pb-0 lg:mx-auto lg:w-full lg:max-w-[55rem]">
-      <PieceHeader
-        entry={piece}
+      <ScreenHeader
+        title={entryTitles(piece, locale).primary}
+        back
         column="of-page"
         tools={
           piece.kind === 'study' ? undefined : <FavouriteButton {...favourites.of(piece.id)} />
         }
-        titleOnPage
+        titleStyle="on-page"
         settings={<SongMore piece={piece} onSettings={() => settings.onOpenChange(true)} />}
       />
       <div className="flex flex-col gap-4 landscape-phone:grid landscape-phone:grid-cols-2 landscape-phone:items-start lg:grid lg:grid-cols-[minmax(0,23.75rem)_minmax(0,1fr)] lg:items-start lg:gap-8">
@@ -116,14 +127,14 @@ export function PieceView({ piece }: { piece: Piece }) {
               piece={piece}
               headings={headings}
               sections={sections}
-              marks={performance.bars}
+              marks={marks}
               pickup={pickup}
             />
           ) : null}
-          {details}
+          <SongDetails piece={piece} draft={draft} />
         </div>
       </div>
-      <SongSettingsWindow piece={piece} {...settings} />
+      <SongSettingsWindow piece={piece} draft={draft} {...settings} />
     </div>
   )
 }

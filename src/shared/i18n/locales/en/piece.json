@@ -168,8 +168,7 @@
   "place": {
     "continue": "Continue from bar {{bar}}",
     "start": "From the start",
-    "first": "Bar 1",
-    "last": "Bar {{bar}}",
+    "bar": "Bar {{bar}}",
     "played_one": "Played {{count}} time",
     "played_other": "Played {{count}} times",
     "minutes_one": "{{count}} minute",

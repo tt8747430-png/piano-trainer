@@ -9,10 +9,10 @@ interface BarRange {
 export function useBarRangeText(): (
   bars: BarRange,
   pickup: boolean,
-  marks?: readonly BarMarks[],
+  marks: readonly BarMarks[],
 ) => string {
   const { t } = useTranslation('piece')
-  return (bars, pickup, marks = []) => {
+  return (bars, pickup, marks) => {
     const first = printedBarNumber(marks, bars.first, pickup)
     const last = printedBarNumber(marks, bars.last, pickup)
     return first === last ? t('barOne', { n: first }) : t('barsFromTo', { first, last })
