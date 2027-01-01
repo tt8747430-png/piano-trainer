@@ -28,6 +28,24 @@ it('keeps a typed or stepped tempo between its ends', async () => {
   await expect.element(number).toHaveValue('20')
 })
 
+it('runs on while a step is held, stops when let go, and steps once for a press', async () => {
+  function Held() {
+    const [value, setValue] = useState({ mark: 120 })
+    return <TempoPicker value={value} low={20} high={300} onChange={setValue} />
+  }
+  await render(<Held />)
+  const number = page.getByRole('textbox', { name: 'Tempo' })
+  const faster = page.getByRole('button', { name: 'Faster by 1', exact: true })
+  const shown = () => Number(number.element().getAttribute('value'))
+  await faster.click()
+  await expect.element(number).toHaveValue('121')
+  await faster.click({ delay: 900 })
+  await expect.poll(shown).toBeGreaterThan(123)
+  const letGoAt = shown()
+  await new Promise((resolve) => setTimeout(resolve, 300))
+  expect(shown()).toBe(letGoAt)
+})
+
 it('keeps the end of a range above the tempo, and drops it at the top', async () => {
   const onChange = vi.fn<(value: TempoValue) => void>()
   function Held() {

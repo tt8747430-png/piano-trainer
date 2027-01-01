@@ -18,6 +18,7 @@ export { doneTick, stepTick } from './haptics'
 export { LayerFloor } from './safe-area'
 export { useDragSensors } from './use-drag-sensors'
 export { useHeldWhile } from './use-held-while'
+export { useHoldToRepeat } from './use-hold-to-repeat'
 export {
   DARK_SCHEME,
   LANDSCAPE_PHONE,

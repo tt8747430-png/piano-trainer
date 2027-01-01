@@ -5,6 +5,7 @@ import { TEMPO_TERMS, tempoWord, tempoWordText, type TempoUnit } from '@piano/mu
 import { Button } from '../../Button'
 import { Choice } from '../../Choice'
 import { cn } from '../../lib/cn'
+import { useHoldToRepeat } from '../../lib/use-hold-to-repeat'
 import { Picker } from '../../Picker'
 import { PlayButton } from '../../PlayButton'
 import {
@@ -193,6 +194,25 @@ function Beat({
   )
 }
 
+const HELD_EVERY_MS = { ones: 80, tens: 200 } as const
+
+function TempoStep({ by, ended, onStep }: { by: number; ended: boolean; onStep: () => void }) {
+  const { t } = useTranslation('music')
+  const size = Math.abs(by)
+  const press = useHoldToRepeat(onStep, size > 1 ? HELD_EVERY_MS.tens : HELD_EVERY_MS.ones, ended)
+  return (
+    <Button
+      {...press}
+      tone="quiet"
+      label={t(by < 0 ? 'tempoPicker.slowerBy' : 'tempoPicker.fasterBy', { step: size })}
+      disabled={ended}
+      className="w-13 min-w-9 shrink px-0 tabular-nums large-text:w-auto large-text:flex-1"
+    >
+      {by < 0 ? `−${size}` : `+${size}`}
+    </Button>
+  )
+}
+
 function Mark({
   mark,
   low,
@@ -209,18 +229,12 @@ function Mark({
   const { t } = useTranslation('music')
   const { field, input, keep } = useTypedNumber({ value: mark, min: low, max: high, onChange })
   const step = (by: number) => (
-    <Button
+    <TempoStep
       key={by}
-      tone="quiet"
-      label={
-        by < 0 ? t('tempoPicker.slowerBy', { step: -by }) : t('tempoPicker.fasterBy', { step: by })
-      }
-      disabled={by < 0 ? mark <= low : mark >= high}
-      onClick={() => keep(mark + by)}
-      className="w-13 min-w-9 shrink px-0 tabular-nums large-text:w-auto large-text:flex-1"
-    >
-      {by < 0 ? `−${-by}` : `+${by}`}
-    </Button>
+      by={by}
+      ended={by < 0 ? mark <= low : mark >= high}
+      onStep={() => keep(mark + by)}
+    />
   )
   return (
     <NumberField.Root {...field}>
