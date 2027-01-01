@@ -110,12 +110,15 @@ const NUMBERED_WORD = /^([\p{L}-]+)(?:\s*(\d+))?$/u
 const NUMBER_FIRST = /^(\d+)(?:-?\p{L}{1,2})?\s+([\p{L}-]+)$/u
 const TABLATURE = /^\s*[A-Ga-g]?[#b]?\s*\|(?=.*--)[-\d\s|hpbrsxX/\\~()<>.:=*^v]*$/
 export const NO_CHORD = /^\(?N\.?C\.?\)?$/
-const TIMES = /^[xX×](\d+)$/
+const SAME_BAR = '%'
+const TIMES = /^\(?(?:[xX×](\d+)|(\d+)[xX×])\)?$/
+const BARLINE = /:?[|‖]+:?/g
+const REPEATED_LINE = /^\s*[|‖]+:.*:[|‖]+\s*$/
 const SUNG_WORD = /^[A-H][ho]$/
 const ROOT_WITH_FIGURE = /^\(?[A-H].*\d/
 const ROOT_H = /(^\(?|\/)H/g
 const ROOT_B = /(^\(?|\/)B(?![b♭])/g
-const BETWEEN_CHORDS = /^[|/–—-]+$/
+const BETWEEN_CHORDS = /^[/.–—-]+$/
 
 const TAB_STOP = 4
 
@@ -131,11 +134,30 @@ const rowsOf = (text: string): string[] => text.split(/\r?\n/).map(onTabStops)
 
 interface Token {
   readonly text: string
+  readonly again?: true
   readonly column: number
 }
 
 const tokensOf = (line: string): Token[] =>
   [...line.matchAll(/\S+/g)].map((match) => ({ text: match[0], column: match.index }))
+
+const withoutBarlines = (row: string): string =>
+  row.replaceAll(BARLINE, (line) => ' '.repeat(line.length))
+
+const timesIn = (text: string): number | null => {
+  const [, after, before] = TIMES.exec(text) ?? []
+  const times = after ?? before
+  return times === undefined ? null : Number(times)
+}
+
+function withBarsAgain<Each extends Token>(tokens: readonly Each[], before: string): Each[] {
+  let last = before
+  return tokens.map((token) => {
+    if (token.text === SAME_BAR && last !== '') return { ...token, text: last, again: true }
+    last = token.text
+    return token
+  })
+}
 
 const readSymbol = (text: string): Chord | null =>
   readChordSymbol(
@@ -150,10 +172,10 @@ const readSymbol = (text: string): Chord | null =>
 const isMeantAsChord = ({ text }: Token): boolean =>
   !SUNG_WORD.test(text) && (readSymbol(text) !== null || ROOT_WITH_FIGURE.test(text))
 
-const isSilence = ({ text }: Token): boolean => NO_CHORD.test(text)
+const standsForBar = ({ text }: Token): boolean => NO_CHORD.test(text) || text === SAME_BAR
 
 function isChordLine(tokens: readonly Token[]): boolean {
-  const others = tokens.filter((token) => !isSilence(token))
+  const others = tokens.filter((token) => !standsForBar(token))
   if (others.length === 0) return tokens.length > 0
   return others.filter(isMeantAsChord).length * 2 > others.length
 }
@@ -244,7 +266,7 @@ const laid = (chords: readonly PlacedChord[], lyric: string, line: number): Past
   wordsOffSilence(slotsOver(chords, lyric, line))
 
 const slotsOver = (chords: readonly PlacedChord[], lyric: string, line: number): PastedSlot[] =>
-  chords.map(({ text, column, from }, index) => {
+  chords.map(({ text, again, column, from }, index) => {
     const next = chords[index + 1]?.from ?? Math.max(lyric.length, from)
     const { words, hyphen } = cut(lyric, from, next)
     return {
@@ -253,7 +275,7 @@ const slotsOver = (chords: readonly PlacedChord[], lyric: string, line: number):
       ...(NO_CHORD.test(text) ? { silent: true as const } : {}),
       words,
       hyphen: next < lyric.length && hyphen,
-      at: { line, column },
+      at: again ? null : { line, column },
     }
   })
 
@@ -265,9 +287,10 @@ function namedSection(name: string): string | null {
   return NUMBERED_WORD.test(said) && sectionKindNamed(said) ? said : null
 }
 
-function chordsInWords(written: string, line: number): PastedLine | null {
+function chordsInWords(written: string, line: number, before = ''): PastedLine | null {
   const brackets = [...written.matchAll(BRACKETED)]
-  const isPlayed = (text: string) => NO_CHORD.test(text) || isMeantAsChord({ text, column: 0 })
+  const isPlayed = (text: string) =>
+    standsForBar({ text, column: 0 }) || isMeantAsChord({ text, column: 0 })
   if (!brackets.some(([, text = '']) => isPlayed(text))) return null
   const chords: PlacedChord[] = []
   let words = ''
@@ -280,9 +303,9 @@ function chordsInWords(written: string, line: number): PastedLine | null {
       chords.push({ text, column: match.index + 1, from: chords.length === 0 ? 0 : words.length })
   }
   words += written.slice(read)
-  const times = TIMES.exec(words.replaceAll(/[\s|/]/g, ''))
+  const times = timesIn(words.replaceAll(/[\s|/]/g, ''))
   const lyric = times || ONLY_BARLINES.test(words) ? '' : words
-  return { slots: laid(chords, lyric, line), times: Number(times?.[1] ?? 1) }
+  return { slots: laid(withBarsAgain(chords, before), lyric, line), times: times ?? 1 }
 }
 
 interface Building {
@@ -349,6 +372,7 @@ export function readPastedChart(text: string): PastedChart {
   let chorus: Building | null = null
   let ended = false
   let skipping = false
+  let lastBar = ''
   const open = (name: string | null, times = 1): Building => {
     const opened = { name, times, lines: [] }
     sections.push(opened)
@@ -416,8 +440,9 @@ export function readPastedChart(text: string): PastedChart {
       open(named, Number(bare?.[2] ?? bare?.[3] ?? 1))
       return
     }
-    const inWords = chordsInWords(written, line)
+    const inWords = chordsInWords(written, line, lastBar)
     if (inWords) {
+      lastBar = inWords.slots.findLast((slot) => slot.written !== '')?.written ?? lastBar
       flush()
       current().lines.push(inWords)
       return
@@ -426,14 +451,18 @@ export function readPastedChart(text: string): PastedChart {
     const opened = opening && namedSection(opening[2] ?? '')
     const beside = opened ? ' '.repeat(opening[1]?.length ?? 0) : ''
     const row = opened ? beside + written.slice(beside.length) : written
-    const tokens = tokensOf(row).filter(({ text: each }) => !BETWEEN_CHORDS.test(each))
+    const tokens = tokensOf(withoutBarlines(row)).filter(
+      ({ text: each }) => !BETWEEN_CHORDS.test(each),
+    )
     if (tokens.length === 0) return flush()
-    const times = tokens.length > 1 ? TIMES.exec(tokens.at(-1)?.text ?? '') : null
-    const chords = times ? tokens.slice(0, -1) : tokens
+    const signed = tokens.length > 1 ? timesIn(tokens.at(-1)?.text ?? '') : null
+    const chords = signed === null ? tokens : tokens.slice(0, -1)
     if (isChordLine(chords)) {
       flush()
       if (opened) open(opened)
-      pending = { tokens: chords, times: Number(times?.[1] ?? 1), line }
+      const bars = withBarsAgain(chords, lastBar)
+      lastBar = bars.at(-1)?.text ?? lastBar
+      pending = { tokens: bars, times: signed ?? (REPEATED_LINE.test(row) ? 2 : 1), line }
       return
     }
     const over: Pending | null = pending
@@ -492,7 +521,8 @@ function withHeldChords(sections: readonly Building[]): PastedSection[] {
     lines: section.lines.map((line) => ({
       ...line,
       slots: line.slots.map((slot) => {
-        if (slot.at === null && held) return { ...slot, written: held.written, chord: held.chord }
+        if (slot.written === '' && held)
+          return { ...slot, written: held.written, chord: held.chord }
         if (slot.chord) held = slot
         return slot
       }),

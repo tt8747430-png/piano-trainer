@@ -287,6 +287,38 @@ describe('a chart in the German and Russian way', () => {
   })
 })
 
+describe('bars written as bars', () => {
+  it.each([
+    ['|C |G |Am |F |', ['C', 'G', 'Am', 'F'], 1],
+    ['|C|G|', ['C', 'G'], 1],
+    ['|| C . . . | G . . . ||', ['C', 'G'], 1],
+    ['|: C | G :|', ['C', 'G'], 2],
+    ['C  G  (x3)', ['C', 'G'], 3],
+    ['C  G  2x', ['C', 'G'], 2],
+    ['| C | % | G | % |', ['C', 'C', 'G', 'G'], 1],
+    ['C  N.C.  %', ['C', 'N.C.', 'N.C.'], 1],
+    ['[C]la [%]la', ['C', 'C'], 1],
+  ])('%j has the bars %j, %i times', (text, written, times) => {
+    const chart = readPastedChart(text)
+    expect(slots(chart, 0, 0)?.map(([each]) => each)).toEqual(written)
+    expect(chart.sections[0]?.lines[0]?.times).toBe(times)
+    expect(slotsToCheck(chart)).toEqual([])
+  })
+
+  it('repeats the last bar of the line above', () => {
+    const chart = readPastedChart('C  G\nla la\n%  Am\nlo lo')
+    expect(slots(chart, 0, 1)).toEqual([
+      ['G', 'lo'],
+      ['Am', 'lo'],
+    ])
+  })
+
+  it('asks once about a chord it cannot read, and not about the bar that repeats it', () => {
+    const chart = readPastedChart('C  G  Xq7  %')
+    expect(slotsToCheck(chart).map((slot) => slot.written)).toEqual(['Xq7'])
+  })
+})
+
 describe('what stands between the chords', () => {
   it.each([
     ['C - G - Am – F', ['C', 'G', 'Am', 'F']],
