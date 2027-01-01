@@ -25,10 +25,19 @@ import type { BarRange } from './bars'
 import { selectedStaves } from './chord-note'
 import { chosenNotes, spellNotes } from './chosen'
 import { pasteVoiceOf } from './clip-edits'
-import type { EditorAction, EditorState, Selection } from './state'
-import { commit } from './history'
+import type { MarkChoice } from './marks'
+import type { ClipEdit, EditorAction, EditorState, Selection } from './state'
+import { asOneStep, commit } from './history'
 import { beatsToSwap } from './swap'
 import { barsSpan } from './timeline'
+
+const MARKS_ON_NOTES: ReadonlySet<MarkChoice['kind']> = new Set([
+  'articulation',
+  'ornament',
+  'arpeggio',
+  'upright',
+  'twoNoteTremolo',
+])
 
 const IN_A_VOICE: ReadonlySet<EditorAction['type']> = new Set([
   'key',
@@ -81,6 +90,16 @@ const INSERTING: ReadonlySet<EditorAction['type']> = new Set([
   'delete',
 ])
 
+const TOGETHER: ReadonlySet<EditorAction['type']> = new Set(['delete', 'rest', 'repeat'])
+
+const CHOSEN_CLIPS: ReadonlySet<ClipEdit> = new Set(['copy', 'cut', 'swap'])
+
+const PASTED_CLIPS: ReadonlySet<ClipEdit> = new Set(['paste', 'pasteHalf', 'pasteDouble', 'swap'])
+
+const WRITTEN_AT_CARET: ReadonlySet<EditorAction['type']> = new Set(['key', 'barRest', 'swap'])
+
+const ON_ONE_VOICE: ReadonlySet<EditorAction['type']> = new Set(['grace', 'fingers'])
+
 export const editsAVoice = (action: EditorAction): boolean =>
   IN_A_VOICE.has(action.type) &&
   !(action.type === 'clip' && pasteVoiceOf(action.edit) !== undefined)
@@ -123,14 +142,78 @@ const voiceKept = (selection: Selection | null): NoteVoice | undefined =>
 
 const voiceInHand = (state: EditorState): NoteVoice => voiceKept(state.selection) ?? state.voice
 
-export function voiceAlone(state: EditorState): EditorState {
+const voicesIn = (notes: readonly PlacedNote[]): readonly NoteVoice[] =>
+  NOTE_VOICES.filter((voice) => notes.some(inVoice(voice)))
+
+export function voicesReached(
+  state: EditorState,
+  reach: 'each' | 'one' = 'each',
+): readonly NoteVoice[] {
+  const inHand = voiceInHand(state)
+  if (!state.selection || voiceKept(state.selection) !== undefined) return [inHand]
+  const chosen = voicesIn(chosenNotes(state))
+  const [first] = chosen
+  if (first === undefined) return [inHand]
+  if (reach === 'each' && state.selection.keep === undefined) return chosen
+  return [chosen.includes(inHand) ? inHand : first]
+}
+
+export const marksOneVoice = ({ kind }: Pick<MarkChoice, 'kind'>): boolean =>
+  !MARKS_ON_NOTES.has(kind)
+
+function voicesEdited(state: EditorState, action: EditorAction): readonly NoteVoice[] {
+  if (
+    WRITTEN_AT_CARET.has(action.type) ||
+    (action.type === 'clip' && !CHOSEN_CLIPS.has(action.edit))
+  )
+    return [voiceInHand(state)]
+  const one =
+    ON_ONE_VOICE.has(action.type) ||
+    (action.type === 'line' && action.line !== 'slur') ||
+    (action.type === 'mark' && marksOneVoice(action.mark))
+  return voicesReached(state, one ? 'one' : 'each')
+}
+
+export function voicesAlone(state: EditorState, voices = voicesReached(state)): EditorState {
   const { draft, layer } = state
   if (layer === 'chords') return state
-  const voice = voiceInHand(state)
-  const own = notesOf(draft, layer).filter(inVoice(voice))
-  return own.length === notesOf(draft, layer).length
-    ? state
-    : { ...state, draft: withNotes(draft, layer, own) }
+  const notes = notesOf(draft, layer)
+  const own = notes.filter((n) => voices.includes(voiceOf(n)))
+  return own.length === notes.length ? state : { ...state, draft: withNotes(draft, layer, own) }
+}
+
+export const eachVoiceEdited = (state: EditorState, action: EditorAction): EditorState[] =>
+  editsAVoice(action)
+    ? voicesEdited(state, action).map((voice) => voicesAlone({ ...state, voice }, [voice]))
+    : [state]
+
+const pastesVoices = ({ clip }: EditorState, action: EditorAction): boolean =>
+  action.type === 'clip' &&
+  PASTED_CLIPS.has(action.edit) &&
+  clip?.kind === 'notes' &&
+  [clip, ...(clip.below ?? [])].some(({ notes }) => voicesIn(notes).length > 1)
+
+export function editedInVoices(
+  state: EditorState,
+  action: EditorAction,
+  edit: (state: EditorState) => EditorState,
+): EditorState {
+  if (state.layer === 'chords') return edit(state)
+  const voices = voicesEdited(state, action)
+  const together = TOGETHER.has(action.type) || action.type === 'clip'
+  if (pastesVoices(state, action) || (voices.length > 1 && together)) return edit(state)
+  const done = voices.reduce(
+    (now, voice) =>
+      editedInVoice(
+        { ...now, voice, selection: state.selection, caret: state.caret },
+        action,
+        edit,
+      ),
+    state,
+  )
+  return voices.length === 1
+    ? { ...done, voice: state.voice }
+    : asOneStep(state, { ...done, voice: state.voice }, 'joins' in action && action.joins === true)
 }
 
 export function swapPlaces(state: EditorState): readonly Tick[] {
@@ -144,9 +227,9 @@ export function swapPlaces(state: EditorState): readonly Tick[] {
   ).map(({ start }) => start)
 }
 
-export const notesEdited = (state: EditorState): PlacedNote[] => spellNotes(voiceAlone(state))
+export const notesEdited = (state: EditorState): PlacedNote[] => spellNotes(voicesAlone(state))
 
-export function editedInVoice(
+function editedInVoice(
   state: EditorState,
   action: EditorAction,
   edit: (state: EditorState) => EditorState,

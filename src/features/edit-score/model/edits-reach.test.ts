@@ -120,6 +120,41 @@ describe('an edit reaches the voice in hand', () => {
   })
 })
 
+describe('an edit reaches every voice that is chosen', () => {
+  const STACCATO: EditorAction = {
+    type: 'mark',
+    mark: { kind: 'articulation', articulation: 'staccato' },
+  }
+  const DYNAMIC: EditorAction = { type: 'mark', mark: { kind: 'dynamic', dynamic: 'p' } }
+  const BOTH_BAR = 'C5/2 D5/2 v2:E4/2@1 v2:F4/2@3'
+  const both = { rh: `${BOTH_BAR} | r/4` }
+
+  it.each<[string, readonly EditorAction[], string]>([
+    ['a staccato', [STACCATO], 'C5/2[stacc] D5/2[stacc] v2:E4/2@1[stacc] v2:F4/2@3[stacc]'],
+    ['a staccato taken off again', [STACCATO, STACCATO], 'C5/2 D5/2 v2:E4/2@1 v2:F4/2@3'],
+    ['a step', [{ type: 'step', steps: 1 }], 'D5/2 E5/2 v2:F4/2@1 v2:G4/2@3'],
+    ['one dynamic for the staff', [DYNAMIC], 'C5/2[p] D5/2 v2:E4/2@1 v2:F4/2@3'],
+    ['a deletion', [{ type: 'delete' }], 'r/4'],
+    ['a deletion undone in one step', [{ type: 'delete' }, { type: 'undo' }], BOTH_BAR],
+    ['a staccato undone in one step', [STACCATO, { type: 'undo' }], BOTH_BAR],
+  ])('%s', (_what, actions, bar) => {
+    expect(after(both, at(0), to(3), ...actions).rh?.split(' | ')[0]).toBe(bar)
+  })
+
+  it('a copy, with the voices it had', () => {
+    const copied = after(both, at(0), to(3), { type: 'clip', edit: 'copy' }, at(4), {
+      type: 'clip',
+      edit: 'paste',
+    })
+    expect(copied.rh?.split(' | ')[1]).toBe(BOTH_BAR)
+  })
+
+  it('the second voice alone when only its notes are chosen', () => {
+    const held = { rh: 'C5/4 v2:E4/2@1 v2:F4/2@3 | r/4' }
+    expect(after(held, at(2), to(2), STACCATO).rh).toBe('C5/4 v2:E4/2@1 v2:F4/2@3[stacc] | r/4')
+  })
+})
+
 describe('an edit reaches the chosen notes of a chord', () => {
   const CHORDS = { rh: 'C5+E5/1 D5+F5/1 r/2 | r/4' }
   const TOP: EditorAction = { type: 'filter', keep: 'top' }

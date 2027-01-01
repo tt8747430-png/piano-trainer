@@ -112,7 +112,8 @@ import { caretReached, caretStaves, makesOwnRoom, sharedOut } from './caret-stav
 import { keyPlayed, keyWaiting, STRUCK_TOGETHER_MS } from './keys-played'
 import {
   createdVoice,
-  editedInVoice,
+  eachVoiceEdited,
+  editedInVoices,
   editsAVoice,
   changedVoice,
   exchangeVoices,
@@ -727,7 +728,9 @@ function turnsOnAt(state: EditorState, layer: NoteLayer, action: Toggle): boolea
 function decidedOnce(state: EditorState, staves: readonly NoteLayer[], action: Keyed): Keyed {
   if (action.type === 'scale') return { about: scaledAbout(state), ...action }
   if (!isToggle(action)) return action
-  const turns = staves.map((layer) => turnsOnAt(state, layer, action))
+  const turns = staves.flatMap((layer) =>
+    eachVoiceEdited({ ...state, layer }, action).map((alone) => turnsOnAt(alone, layer, action)),
+  )
   return turns.every((turn) => turn === null)
     ? action
     : { turnsOn: turns.some((turn) => turn === true), ...action }
@@ -1027,9 +1030,12 @@ function noted(state: EditorState, action: Keyed): EditorState {
 }
 
 const voiced = (state: EditorState, action: Keyed): EditorState =>
-  editsAVoice(action)
-    ? editedInVoice(state, action, (alone) => reduced(alone, action))
+  editsAVoice(action) && state.layer !== 'chords'
+    ? inEachVoice(state, decidedOnce(state, [state.layer], action))
     : reduced(state, action)
+
+const inEachVoice = (state: EditorState, action: Keyed): EditorState =>
+  editedInVoices(state, action, (alone) => reduced(alone, action))
 
 const enteringAsShown = (state: EditorState): EditorState => {
   const enters =

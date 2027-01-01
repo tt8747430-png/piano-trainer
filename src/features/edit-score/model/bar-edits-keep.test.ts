@@ -126,3 +126,16 @@ describe('pasted bars bring everything written in them', () => {
     expect(pasted.ossia?.rh?.map((n) => n.startTick / BAR)).toEqual([1, 4])
   })
 })
+
+it.each([
+  [{ from: 3, to: 3 }, []],
+  [{ from: 1, to: 1 }, [0, 8]],
+  [{ from: 0, to: 0 }, [0, 8]],
+])('bars %o deleted take the signs on their own rests and no others', (bars, left) => {
+  const draft = readDraft({
+    ...TUNE,
+    staves: [{ notes: 'r/4[p] | r/4[f] | C5/4 | r/2[mf] G5/2' }],
+  })
+  const rests = bars.from === 3 ? { ...draft, rests: draft.rests.slice(2) } : draft
+  expect(deleteBars(rests, bars).rests.map((rest) => rest.startTick / TICKS_PER_BEAT)).toEqual(left)
+})

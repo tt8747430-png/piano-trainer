@@ -219,8 +219,11 @@ export function deleteBars(draft: Draft, { from, to }: BarRange): Draft {
   )
   const kept = after.length === 0 && isFinal(removed.at(-1)?.bar) ? lastBar(before, closed) : before
   const held = [...numbered(before), ...numbered(after, to + 1)]
+  const rests = draft.rests.filter(
+    ({ startTick }) => startTick < start || startTick >= start + ticks,
+  )
   return versesInOrder(
-    spliceAll(withSlots(rebarred(draft, held), [...kept, ...after]), start, ticks, 0),
+    spliceAll(withSlots(rebarred({ ...draft, rests }, held), [...kept, ...after]), start, ticks, 0),
   )
 }
 

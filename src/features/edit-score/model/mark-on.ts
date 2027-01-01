@@ -1,3 +1,4 @@
+import { NOTE_VOICES } from '@piano/music'
 import { beatSpan, chosenSpan, markSpan } from './chosen'
 import { isAt, notesOf } from './notes'
 import {
@@ -10,11 +11,17 @@ import {
   type RestSign,
 } from './marks'
 import type { EditorState } from './state'
+import { marksOneVoice, voicesAlone, voicesReached } from './voices'
+
+const voicesMarked = (state: EditorState, mark: Pick<MarkChoice, 'kind'>) =>
+  state.selection ? voicesReached(state, marksOneVoice(mark) ? 'one' : 'each') : NOTE_VOICES
 
 export const notesMarked = (state: EditorState, mark: Pick<MarkChoice, 'kind'>) =>
   state.layer === 'chords'
     ? []
-    : notesOf(state.draft, state.layer).filter(isAt(markSpan(state, mark)))
+    : notesOf(voicesAlone(state, voicesMarked(state, mark)).draft, state.layer).filter(
+        isAt(markSpan(state, mark)),
+      )
 
 export function markOn(state: EditorState, mark: MarkChoice): boolean {
   const notes = notesMarked(state, mark)

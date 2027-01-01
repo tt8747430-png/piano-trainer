@@ -105,7 +105,9 @@ import {
   notesEdited,
   swapHands,
   VOICE_PAIRS,
-  voiceAlone,
+  eachVoiceEdited,
+  voicesAlone,
+  voicesReached,
   type VoicePair,
 } from './voices'
 
@@ -209,6 +211,12 @@ const chosenValue = (editor: EditorState) => (shownValue(editor) ?? editor.value
 const needsNote = (editor: EditorState) => when(spelt(editor), 'reason.chooseNote')
 const needsNoteInVoice = (editor: EditorState) =>
   when(notesEdited(editor).length > 0, 'reason.chooseNote')
+function lineDrawnInAll(editor: EditorState, line: Line): boolean | null {
+  const drawn = eachVoiceEdited(editor, { type: 'line', line })
+    .map((alone) => lineDrawn(alone, line))
+    .filter((each) => each !== null)
+  return drawn.length === 0 ? null : drawn.every(Boolean)
+}
 const needsNotes = (editor: EditorState) =>
   when(spellNotesAcross(editor).length > 1, 'reason.chooseNotes')
 const caretReaches = (direction: -1 | 1) => (editor: EditorState) =>
@@ -222,7 +230,7 @@ const shifts = (editor: EditorState): CommandState =>
   when(
     editor.mark !== null ||
       selectedStaves(editor.draft, editor.layer, editor.selection).some(
-        (layer) => chosenNotes(voiceAlone({ ...editor, layer })).length > 0,
+        (layer) => chosenNotes(voicesAlone({ ...editor, layer })).length > 0,
       ),
     whyNoNote(editor),
   )
@@ -443,7 +451,7 @@ const lineCommands = LINES.map((each) =>
           ? areDrawn(editor.draft, [across])
           : look
             ? null
-            : lineDrawn(editor, each.line)
+            : lineDrawnInAll(editor, each.line)
         return when(drawn !== null, 'reason.noLine', drawn === true)
       },
     },
@@ -729,7 +737,7 @@ const tieable = (editor: EditorState) => {
 }
 
 const graces = (editor: EditorState) => {
-  const notes = chosenNotes(voiceAlone(editor))
+  const notes = chosenNotes(voicesAlone(editor, voicesReached(editor, 'one')))
   return when(
     notes.length > 0,
     whyNoNote(editor),
