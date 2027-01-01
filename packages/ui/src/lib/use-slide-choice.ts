@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, type RefObject } from 'react'
 import { SLIDE_ROW_HOOK, SLOT_HOOK } from './dom-hooks'
 import { closestOf, elementsIn } from './elements'
 import { stepTick } from './haptics'
-import { scrollerOf } from './keep-in-sight'
+import { overflows, scrollerOf } from './keep-in-sight'
 import { swallowClick } from './pointer-drag'
 import { withChosen } from './with-chosen'
 
@@ -18,8 +18,6 @@ interface Slide<Id> {
   readonly before: ReadonlySet<Id>
   reached: Id
 }
-
-const overflows = (box: Element): boolean => box.scrollHeight > box.clientHeight
 
 const scrolledWith = (list: HTMLElement): Element =>
   scrollerOf(list, overflows) ?? document.scrollingElement ?? document.documentElement

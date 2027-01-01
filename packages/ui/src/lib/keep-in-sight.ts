@@ -1,3 +1,5 @@
+export const overflows = (box: Element): boolean => box.scrollHeight > box.clientHeight
+
 export function scrollerOf(
   element: Element,
   counts: (box: Element) => boolean = () => true,

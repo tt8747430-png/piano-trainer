@@ -62,7 +62,7 @@ export {
 export { setFocusMode, useFocusMode } from './use-focus-mode'
 export { keepFocus } from './keep-focus'
 export { readyPicture, takeReadyPicturesFrom } from './ready-pictures'
-export { keepInSight } from './keep-in-sight'
+export { keepInSight, overflows, scrollerOf } from './keep-in-sight'
 export { useElementSize } from './use-element-size'
 export { useScrollMotion } from './use-scroll-motion'
 export { usePresses } from './use-presses'
