@@ -9,10 +9,13 @@ import { useServices } from '@/shared/lib/services'
 
 const PRESSED = 64
 
+const learners = new Set<MidiCommand>()
+
 export function useMidiCommands(handlers: Partial<Record<MidiCommand, () => void>>): void {
   const { midi } = useServices()
   const settings = useSettingsStoreApi()
   const run = useEffectEvent((controller: number) => {
+    if (learners.size > 0) return
     const { commands } = selectMidi(settings.getState())
     for (const command of MIDI_COMMANDS) if (commands[command] === controller) handlers[command]?.()
   })
@@ -39,11 +42,16 @@ export function useMidiLearn(onLearn: (command: MidiCommand, controller: number)
   const learn = useEffectEvent(onLearn)
   useEffect(() => {
     if (!learning) return
-    return midi?.onControl(({ controller, value }) => {
+    learners.add(learning)
+    const quiet = midi?.onControl(({ controller, value }) => {
       if (value < PRESSED) return
       learn(learning, controller)
       setLearning(null)
     })
+    return () => {
+      learners.delete(learning)
+      quiet?.()
+    }
   }, [midi, learning])
   return { learning, setLearning }
 }
