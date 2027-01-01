@@ -13,6 +13,7 @@ import { PlayableScore, type SheetViewChoice } from '@/widgets/score-view'
 import { melodyMusic, type MelodySearch } from '../model/melody-search'
 import { anotherPiece } from '../model/sight-reading-search'
 import { useHeardFirst } from '../model/use-heard-first'
+import { useNextLevel } from '../model/use-next-level'
 import { RunLayout } from './RunLayout'
 
 const OWN_TEMPO = 80
@@ -28,6 +29,7 @@ export function MelodiesByEarPage() {
   const search = useSearch({ from: '/shell/practice/melodies-by-ear' })
   const setSearch = useSetSearch<MelodySearch>()
   const close = useUp()
+  const harder = useNextLevel(EAR_LEVELS, search.level)
   const [page, setPage] = useState('main')
   const { level, key, bars, piece } = search
   const performance = useMemo(
@@ -58,6 +60,13 @@ export function MelodiesByEarPage() {
       place={null}
       unaided={stage === 'answering' ? 'ear' : 'hear'}
       tapsBack={search.mode === 'rhythm'}
+      nextLevel={
+        harder && {
+          level: harder,
+          brings: t(`player:melody.levels.${harder}`),
+          go: () => change({ level: harder, piece: anotherPiece(piece) }),
+        }
+      }
       onNext={{
         label: t('player:melody.another'),
         go: () => change({ piece: anotherPiece(piece) }),

@@ -41,6 +41,12 @@ const TEMPO_STEP = 4
 const SHOWN = 8
 const NO_KEYS: ReadonlySet<Midi> = new Set()
 
+export interface NextLevel {
+  readonly level: number
+  readonly brings: string
+  readonly go: () => void
+}
+
 export function RunLayout({
   tile,
   title,
@@ -56,6 +62,7 @@ export function RunLayout({
   place: placed,
   scale,
   onNext,
+  nextLevel,
   unaided,
   tapsBack = false,
   tempoInfo,
@@ -74,6 +81,7 @@ export function RunLayout({
   place?: RunPlace | null
   scale?: string
   onNext?: RunNext | undefined
+  nextLevel?: NextLevel | undefined
   unaided?: Unaided | undefined
   tapsBack?: boolean
   tempoInfo?: string
@@ -199,6 +207,19 @@ export function RunLayout({
                 tempo={player.tempo}
               />
             </section>
+          ) : null}
+          {nextLevel ? (
+            <Group>
+              <Row
+                title={t('player:run.tryLevel', { level: nextLevel.level })}
+                detail={nextLevel.brings}
+                opens
+                onClick={() => {
+                  dismiss()
+                  nextLevel.go()
+                }}
+              />
+            </Group>
           ) : null}
           {summary.children}
         </RunSummary>

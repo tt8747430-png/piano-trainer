@@ -5,6 +5,7 @@
     "keyNamed": "{{name}} · {{at}} of {{of}}",
     "key": "Key {{at}} of {{of}}",
     "transport": "Setup, play and tempo",
+    "tryLevel": "Try level {{level}}",
     "tempo": "Tempo",
     "play": "Play",
     "start": "Start",

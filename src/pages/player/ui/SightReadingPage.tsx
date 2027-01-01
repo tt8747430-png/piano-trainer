@@ -4,6 +4,7 @@ import { useSearch } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
+import { SIGHT_READING_LEVELS } from '@/shared/lib/exercise'
 import { PlayingSection, usePracticePlayer } from '@/widgets/player'
 import { PlayerSettingsSheet } from '@/widgets/player-setup'
 import { PlayableScore, type SheetViewChoice } from '@/widgets/score-view'
@@ -13,6 +14,7 @@ import {
   sightReadingMusic,
   type SightReadingSearch,
 } from '../model/sight-reading-search'
+import { useNextLevel } from '../model/use-next-level'
 import { RunLayout } from './RunLayout'
 import { SightReadingSetup } from './SightReadingSetup'
 
@@ -29,6 +31,7 @@ export function SightReadingPage() {
   const search = useSearch({ from: '/shell/practice/sight-reading' })
   const setSearch = useSetSearch<SightReadingSearch>()
   const close = useUp()
+  const harder = useNextLevel(SIGHT_READING_LEVELS, search.level)
   const [page, setPage] = useState('main')
   const { level, key, beats, bars, hands, piece } = search
   const performance = useMemo(
@@ -60,6 +63,13 @@ export function SightReadingPage() {
       keys={1}
       place={null}
       unaided={search.hints ? undefined : 'read'}
+      nextLevel={
+        harder && {
+          level: harder,
+          brings: t(`player:sightReading.levels.${harder}`),
+          go: () => change({ level: harder, piece: anotherPiece(piece) }),
+        }
+      }
       onNext={{
         label: t('player:sightReading.newPiece'),
         go: () => change({ piece: anotherPiece(piece) }),
