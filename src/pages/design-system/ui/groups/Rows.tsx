@@ -161,6 +161,18 @@ export function Rows() {
             />
           </Group>
         </Show>
+        <Show wide title={t('shows.done')}>
+          <Group>
+            <Row
+              title={t('words.song')}
+              detail={t('words.completedToday')}
+              done
+              icon={Music}
+              paint="grass"
+              onClick={nothing}
+            />
+          </Group>
+        </Show>
         <Live start={true} wide title={t('shows.withSwitch')}>
           {(on, set) => (
             <Group>

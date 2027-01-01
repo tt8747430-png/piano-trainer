@@ -1,7 +1,7 @@
 import { Group, Row } from '@piano/ui'
 import { ItemPicture, PAGE_TILES } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
-import { useMemo, type ComponentProps } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQualityName, useScaleKindName } from '@/shared/i18n'
 import {
@@ -12,7 +12,7 @@ import {
   weakestSkills,
   type WeakSkill,
 } from '@/entities/progress'
-import { CUSTOM } from '@/features/trainer'
+import { SkillDrillLink } from '@/features/trainer'
 import { cn } from '@piano/ui/lib'
 import { skillOf } from '@piano/music'
 import { ProfileSection } from './ProfileSection'
@@ -47,29 +47,6 @@ function Answers({ latest }: { latest: readonly boolean[] }) {
   )
 }
 
-interface DrillLinkProps extends ComponentProps<'a'> {
-  readonly weak: WeakSkill
-}
-
-function DrillLink({ weak, ...props }: DrillLinkProps) {
-  const skill = skillOf(weak.skill)
-  return skill.kind === 'chord' ? (
-    <Link
-      to="/practice/trainer/$trainerId"
-      params={{ trainerId: 'chords' }}
-      search={{ level: CUSTOM, chords: skill.quality, drill: 'entry' }}
-      {...props}
-    />
-  ) : (
-    <Link
-      to="/practice/trainer/$trainerId"
-      params={{ trainerId: 'build-scale' }}
-      search={{ level: CUSTOM, scales: skill.scale }}
-      {...props}
-    />
-  )
-}
-
 function WeakRow({ weak }: { weak: WeakSkill }) {
   const { t } = useTranslation(['account', 'music'])
   const nameScale = useScaleKindName()
@@ -85,7 +62,7 @@ function WeakRow({ weak }: { weak: WeakSkill }) {
           total: weak.latest.length,
         })}
         trailing={<Answers latest={weak.latest} />}
-        render={<DrillLink weak={weak} />}
+        render={<SkillDrillLink skill={weak.skill} />}
       />
     </li>
   )

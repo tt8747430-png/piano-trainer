@@ -11,6 +11,7 @@ export {
   targetKeys,
 } from './round-keys'
 export { playsAnswer, wholeAnswer } from './answer-played'
+export { SkillDrillLink } from './SkillDrillLink'
 export { useDegreeName } from './use-degree-name'
 export {
   choiceAnswer,

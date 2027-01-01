@@ -1023,6 +1023,13 @@
       "followAbout": "Your Yamaha arranger (Genos, Tyros, PSR) plays the style instead of the app. It starts, changes its variation and ends with the chord sheet."
     }
   },
+  "today": {
+    "title": "Today",
+    "info": "A new scale each day, the chord or scale you miss most, and a piece to read at sight.",
+    "scale": "Scale of the day",
+    "weak": "Missed most often",
+    "reading": "One new piece"
+  },
   "replay": {
     "title": "Play again",
     "info": "Songs you have learned and not played for two weeks or more.",

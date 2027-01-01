@@ -1,6 +1,6 @@
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
-import { Play, Square, type LucideIcon } from 'lucide-react'
+import { Check, Play, Square, type LucideIcon } from 'lucide-react'
 import { useId, type ComponentProps, type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from './lib/cn'
 import { unbroken, unbrokenWords } from './lib/unbroken'
@@ -41,6 +41,7 @@ type RowSize = 'row' | 'place' | 'head'
 interface RowText {
   title: ReactNode
   detail?: string | undefined
+  done?: boolean | undefined
   note?: string | undefined
   count?: string | undefined
   trailing?: ReactNode
@@ -87,6 +88,7 @@ export function RowFace({
   title,
   info,
   detail,
+  done = false,
   note,
   count,
   icon: Icon,
@@ -185,9 +187,17 @@ export function RowFace({
               data-slot="row-detail"
               className={cn(
                 'max-w-reading text-sm text-pretty wrap-break-word hyphens-longest-words text-muted-foreground large-text:line-clamp-6',
+                done && 'font-semibold text-success',
                 place ? 'mt-1 line-clamp-5' : 'line-clamp-2 narrow-phone:line-clamp-4',
               )}
             >
+              {done ? (
+                <Check
+                  aria-hidden
+                  className="me-1 inline size-4 align-text-bottom"
+                  strokeWidth={3}
+                />
+              ) : null}
               {unbrokenWords(detail)}
             </span>
           </>
@@ -398,6 +408,7 @@ function faceOf({
   title,
   info,
   detail,
+  done,
   note,
   count,
   icon,
@@ -427,6 +438,7 @@ function faceOf({
     title,
     info,
     detail,
+    done,
     note,
     count,
     trailing,
@@ -457,6 +469,7 @@ function ButtonRow(props: RowText & RowTile & RowButtonKind & { room: string }) 
     swipe: _swipe,
     title: _title,
     detail: _detail,
+    done: _done,
     note: _note,
     count: _count,
     trailing: _trailing,
