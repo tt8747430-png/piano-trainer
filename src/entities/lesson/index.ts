@@ -35,7 +35,7 @@ export {
   lessonById,
   lessonPlace,
   levelOfStep,
-  nextLessonId,
+  stepAfter,
 } from './model/selectors'
 export { hasAbout, imageSource, type About } from './model/about'
 export { blankBlock, type InsertableBlock } from './model/structure'

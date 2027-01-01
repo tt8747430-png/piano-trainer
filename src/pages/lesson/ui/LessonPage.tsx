@@ -6,15 +6,15 @@ import { useTranslation } from 'react-i18next'
 import {
   lessonById,
   lessonPlace,
-  nextLessonId,
+  stepAfter,
   useLesson,
   useLessonEditing,
   writtenLesson,
   type Lesson,
 } from '@/entities/lesson'
-import { useCourse, type Course } from '@/entities/course'
+import { useCourse, useStepTitle, type Course } from '@/entities/course'
 import { CourseLessonLink } from '@/widgets/collection'
-import { lessonStepId } from '@/entities/step'
+import { lessonStepId, StepLink } from '@/entities/step'
 import { localText } from '@/shared/i18n'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { LessonLayout, PlaceLink, type LessonTrack } from './LessonLayout'
@@ -100,11 +100,11 @@ function LevelLesson({ lesson }: { lesson: Lesson }) {
   const locale = useLocale()
   const { account } = useAccount()
   const edit = useEdit(lesson.id)
+  const stepTitle = useStepTitle()
   const place = lessonPlace(lesson.id)
   if (!place) return null
   const journey = { to: '/levels/$levelId', params: { levelId: place.journey.id } } as const
-  const lessonAt = (id: string | undefined) => (id === undefined ? undefined : lessonById(id))
-  const next = lessonAt(nextLessonId(lesson.id))
+  const next = stepAfter(lessonStepId(lesson.id))
   const journeyTitle = localText(place.journey.title, locale)
   return (
     <LessonScreen
@@ -120,8 +120,11 @@ function LevelLesson({ lesson }: { lesson: Lesson }) {
         up: { link: <Link {...journey} />, label: t('track.toJourney'), title: journeyTitle },
         next: next
           ? {
-              link: <Link to="/lessons/$lessonId" params={{ lessonId: next.id }} />,
-              label: t('track.next'),
+              link: <StepLink step={next} />,
+              label:
+                next.kind === 'lesson'
+                  ? t('track.next')
+                  : t('journey.continue', { title: stepTitle(next).primary }),
               ahead: true,
             }
           : { link: <Link {...journey} />, label: t('track.toJourney') },

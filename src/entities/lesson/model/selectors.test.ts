@@ -1,7 +1,14 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { keepContent } from '@/shared/api/content'
 import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
-import { allJourneys, isBundledLesson, lessonById, lessonPlace, levelOfStep } from './selectors'
+import {
+  allJourneys,
+  isBundledLesson,
+  lessonById,
+  lessonPlace,
+  levelOfStep,
+  stepAfter,
+} from './selectors'
 
 const bodyOf = (kind: string, id: string) =>
   SNAPSHOT_FIXTURE.find((row) => row.kind === kind && row.id === id)?.body
@@ -35,5 +42,16 @@ describe('levelOfStep', () => {
 
   it('knows no level for a step outside every level', () => {
     expect(levelOfStep('lesson:no-such-lesson')).toBeUndefined()
+  })
+})
+
+describe('stepAfter', () => {
+  it('leads a lesson on to the chord step that follows it', () => {
+    expect(stepAfter('lesson:first-sounds')).toStrictEqual({ kind: 'chords', family: 'tri' })
+  })
+
+  it('is nothing after the last step of a level, or for a step outside every level', () => {
+    expect(stepAfter('chords:tri')).toBeUndefined()
+    expect(stepAfter('lesson:no-such-lesson')).toBeUndefined()
   })
 })
