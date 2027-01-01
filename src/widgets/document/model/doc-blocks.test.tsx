@@ -10,7 +10,8 @@ const both = (en: string) => ({ en, ru: `ru ${en}` })
 
 function turned(block: LessonBlock, ...into: readonly TurnInto[]) {
   const lesson = {
-    ...blankLesson('x', 'A lesson'),
+    ...blankLesson('x'),
+    title: { en: 'A lesson', ru: '' },
     sections: [{ heading: both('First'), blocks: [block] }],
   }
   const editor = new Editor({

@@ -9,7 +9,8 @@ const words = (en: string) => ({ en, ru: `ru ${en}` })
 const blank = (kind: Parameters<typeof blankBlock>[0]) => blankBlock(kind, (n) => words(String(n)))
 
 const lessonOf = (...sections: Lesson['sections']): Lesson => ({
-  ...blankLesson('x', 'Scales'),
+  ...blankLesson('x'),
+  title: { en: 'Scales', ru: '' },
   sections,
 })
 

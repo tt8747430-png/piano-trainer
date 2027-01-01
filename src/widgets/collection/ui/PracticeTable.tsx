@@ -1,9 +1,7 @@
-import { ItemPicture } from '@piano/ui/music'
 import { ActionMenu, ItemTable, FavouriteButton, PlayButton, type ItemColumn } from '@piano/ui'
 import { setSectionFolded } from '@/features/preferences'
 import { selectSectionFolded, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { useTranslation } from 'react-i18next'
-import { unbroken } from '@piano/ui/lib'
 import {
   type LibraryItem,
   type ShownSection,
@@ -12,6 +10,7 @@ import {
   type PracticeLibraryView,
 } from '@/features/manage-items'
 import { useListenAction } from './use-listen-action'
+import { ItemName, ItemSecond } from './item-cells'
 import { columnWidths, type TableColumns } from './table-columns'
 
 type PracticeSort = PracticeLibraryView['sort']
@@ -19,17 +18,6 @@ type PracticeSort = PracticeLibraryView['sort']
 export interface PracticeSorting {
   readonly sort: PracticeSort
   readonly onSort: (sort: PracticeSort) => void
-}
-
-function ItemName({ item }: { item: LibraryItem }) {
-  return (
-    <>
-      <ItemPicture picture={item.picture} size="row" />
-      <span className="line-clamp-3 min-w-0 text-sm/tight font-semibold wrap-break-word">
-        {unbroken(item.name)}
-      </span>
-    </>
-  )
 }
 
 function ItemControls({ item }: { item: LibraryItem }) {
@@ -101,11 +89,7 @@ export function PracticeTable({
           {
             id: 'second',
             label: columns.second,
-            cell: (item) => (
-              <span className="line-clamp-2 wrap-break-word">
-                {unbroken(item.extra ?? item.detail ?? '')}
-              </span>
-            ),
+            cell: (item) => <ItemSecond item={item} />,
           },
           ...third,
         ]}

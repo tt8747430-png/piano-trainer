@@ -10,7 +10,8 @@ await allLocalesReady()
 
 const TEXT = 'Play the root low'
 const LESSON: Lesson = {
-  ...blankLesson('x', 'Chords'),
+  ...blankLesson('x'),
+  title: { en: 'Chords', ru: '' },
   sections: [
     {
       heading: { en: 'First', ru: 'Первый' },

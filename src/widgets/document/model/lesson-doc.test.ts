@@ -4,7 +4,8 @@ import { aboutToDoc, docToAbout, docToLesson, lessonToDoc, type DocNode } from '
 
 const both = (en: string) => ({ en, ru: 'По-русски' })
 const lesson = (...blocks: LessonBlock[]): Lesson => ({
-  ...blankLesson('x', 'A lesson'),
+  ...blankLesson('x'),
+  title: { en: 'A lesson', ru: '' },
   sections: [{ heading: both('First'), blocks }],
 })
 const kept = (each: Lesson) => docToLesson(lessonToDoc(each, 'en'), each, 'en')

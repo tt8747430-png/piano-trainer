@@ -22,7 +22,8 @@ await allLocalesReady()
 
 const ASK = 'Which chord is this?'
 const LESSON: Lesson = {
-  ...blankLesson('x', 'Chords'),
+  ...blankLesson('x'),
+  title: { en: 'Chords', ru: '' },
   sections: [
     {
       heading: { en: 'First', ru: 'Первый' },

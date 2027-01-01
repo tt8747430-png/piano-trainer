@@ -16,9 +16,9 @@ export type LessonProgression = Pick<
   'numerals' | 'key' | 'size'
 >
 
-export const blankLesson = (id: string, name = ''): Lesson => ({
+export const blankLesson = (id: string): Lesson => ({
   id,
-  title: { en: name, ru: '' },
+  title: { en: '', ru: '' },
   summary: { en: '', ru: '' },
   sections: [{ heading: { en: '', ru: '' }, blocks: [] }],
 })

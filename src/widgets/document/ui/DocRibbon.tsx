@@ -1,7 +1,7 @@
 import { Button, Ribbon, type MenuAction } from '@piano/ui'
 import type { Editor } from '@tiptap/core'
 import { useEditorState } from '@tiptap/react'
-import { ArrowDown, ArrowUp, Copy, SlidersHorizontal, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, SlidersHorizontal } from 'lucide-react'
 import { useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Locale } from '@piano/ui/lib'
@@ -10,7 +10,7 @@ import { BlockGrip } from './BlockTools'
 import { nodeName } from './block-names'
 import { actOnBlock } from './commands'
 import { HistoryTools, MarkTools } from './MarkTools'
-import { insertActions, insertGroups, removeBlockWithUndo, turnActions } from './menus'
+import { editActions, insertActions, insertGroups, turnActions } from './menus'
 import { useVersionName } from './use-version-name'
 
 type DocTab = 'home' | 'insert'
@@ -46,18 +46,7 @@ function useBlock(editor: Editor) {
       disabled: index >= blocks - 1,
       onSelect: () => actOnBlock(editor, index, 'down'),
     },
-    {
-      key: 'duplicate',
-      label: t('edit.doc.duplicate'),
-      icon: Copy,
-      onSelect: () => actOnBlock(editor, index, 'duplicate'),
-    },
-    {
-      key: 'remove',
-      label: t('edit.doc.remove'),
-      icon: Trash2,
-      onSelect: () => removeBlockWithUndo(editor, index, t),
-    },
+    ...editActions(editor, index, t),
   ]
   return { name, off, moves, turns: turnActions(editor, index, t) }
 }

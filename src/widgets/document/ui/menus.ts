@@ -145,7 +145,7 @@ export function turnActions(editor: Editor, index: number, t: TFunction<'learn'>
   }))
 }
 
-export function removeBlockWithUndo(editor: Editor, index: number, t: TFunction<'learn'>): void {
+function removeBlockWithUndo(editor: Editor, index: number, t: TFunction<'learn'>): void {
   const node = editor.state.doc.maybeChild(index)
   const name = node ? nodeName(node, t) : ''
   if (!actOnBlock(editor, index, 'remove')) return
@@ -159,26 +159,24 @@ export function removeBlockWithUndo(editor: Editor, index: number, t: TFunction<
   )
 }
 
+export const editActions = (editor: Editor, index: number, t: TFunction<'learn'>): MenuAction[] => [
+  {
+    key: 'duplicate',
+    label: t('edit.doc.duplicate'),
+    icon: Copy,
+    onSelect: () => actOnBlock(editor, index, 'duplicate'),
+  },
+  {
+    key: 'remove',
+    label: t('edit.doc.remove'),
+    icon: Trash2,
+    destructive: true,
+    onSelect: () => removeBlockWithUndo(editor, index, t),
+  },
+]
+
 export function blockActions(editor: Editor, index: number, t: TFunction<'learn'>): MenuAction[] {
   const { doc } = editor.state
-  const node = doc.maybeChild(index)
-  const fixed = index < fixedBlocks(doc) || !node
-  return [
-    ...turnActions(editor, index, t),
-    {
-      key: 'duplicate',
-      label: t('edit.doc.duplicate'),
-      icon: Copy,
-      hidden: fixed,
-      onSelect: () => actOnBlock(editor, index, 'duplicate'),
-    },
-    {
-      key: 'remove',
-      label: t('edit.doc.remove'),
-      icon: Trash2,
-      destructive: true,
-      hidden: fixed,
-      onSelect: () => removeBlockWithUndo(editor, index, t),
-    },
-  ]
+  const fixed = index < fixedBlocks(doc) || !doc.maybeChild(index)
+  return fixed ? [] : [...turnActions(editor, index, t), ...editActions(editor, index, t)]
 }

@@ -1,9 +1,9 @@
-import { ItemPicture } from '@piano/ui/music'
 import type { CSSProperties, ReactNode, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, unbroken } from '@piano/ui/lib'
+import { cn } from '@piano/ui/lib'
 import { Button, Chevron } from '@piano/ui'
 import { type LibraryItem } from '@/features/manage-items'
+import { ItemName, ItemSecond } from './item-cells'
 import { columnWidths, type TableColumns } from './table-columns'
 
 const CELL = 'px-3 text-start align-middle'
@@ -69,16 +69,11 @@ export function ArrangedRow({
     >
       <th scope="row" className={cn(CELL, 'font-normal')}>
         <div className="flex min-h-11 min-w-0 items-center gap-3">
-          <ItemPicture picture={item.picture} size="row" />
-          <span className="line-clamp-3 min-w-0 text-sm/tight font-semibold wrap-break-word text-foreground">
-            {unbroken(item.name)}
-          </span>
+          <ItemName item={item} />
         </div>
       </th>
       <td className={cn(CELL, 'text-sm/tight text-muted-foreground')}>
-        <span className="line-clamp-2 wrap-break-word">
-          {unbroken(item.extra ?? item.detail ?? '')}
-        </span>
+        <ItemSecond item={item} />
       </td>
       {levels ? (
         <td className={cn(CELL, 'truncate text-sm text-muted-foreground')}>
