@@ -146,14 +146,7 @@ export const emptySheet = (): ChordSheet => ({
 })
 
 export function lineSheet(chords: readonly Chord[], key: Key, meter: SheetMeter): ChordSheet {
-  const beats = beatsPerBar(meter)
-  return {
-    key,
-    meter,
-    sections: [
-      { ...emptySection(), bars: chords.map((chord) => ({ chords: [{ chord, beats }] })) },
-    ],
-  }
+  return addSection({ key, meter, sections: [] }, chords)
 }
 
 function placeOf(section: SheetSection, index: number): { bar: number; at: number } | null {
@@ -333,10 +326,17 @@ export const randomSheet = (sheet: ChordSheet, random: () => number): ChordSheet
   })),
 })
 
-export function addSection(sheet: ChordSheet): ChordSheet {
+const barsOf = (chords: readonly Chord[], meter: SheetMeter): readonly WrittenBar[] =>
+  chords.map((chord) => ({ chords: [{ chord, beats: beatsPerBar(meter) }] }))
+
+export function addSection(sheet: ChordSheet, chords: readonly Chord[] = []): ChordSheet {
+  const last = sheet.sections.at(-1)
+  const bars = barsOf(chords, sheet.meter)
+  if (last && bars.length > 0 && last.bars.length === 0)
+    return { ...sheet, sections: [...sheet.sections.slice(0, -1), { ...last, bars }] }
   if (sheet.sections.length >= MOST_SECTIONS) return sheet
-  const next = sheet.sections.at(-1)?.kind === 'verse' ? 'chorus' : 'verse'
-  return { ...sheet, sections: [...sheet.sections, emptySection(next)] }
+  const next = last?.kind === 'verse' ? 'chorus' : 'verse'
+  return { ...sheet, sections: [...sheet.sections, { ...emptySection(next), bars }] }
 }
 
 export function duplicateSection(sheet: ChordSheet, index: number): ChordSheet {

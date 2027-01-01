@@ -1,11 +1,12 @@
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { Plus } from 'lucide-react'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Group, Row } from '@piano/ui'
+import { Group, Row, Sheet } from '@piano/ui'
 import { useListFormat, useMediaQuery } from '@piano/ui/lib'
-import { beatsPerBar } from '@piano/music'
+import { beatsPerBar, numeralChord, parseNumerals } from '@piano/music'
 import { addSection, MOST_SECTIONS, sectionChords } from '@piano/music/arrangement'
+import { progressionParam, type Progression } from '@/entities/progression-library'
 import { selectChordPlayer, useSettings } from '@/entities/settings'
 import { boxName } from '../model/box-name'
 import type { BoxPlace } from '../model/engine'
@@ -14,6 +15,7 @@ import { sheetLayout } from '../model/sheet-columns'
 import { sectionDragId } from '../model/sheet-dnd'
 import type { ChordTrackInHand } from '../model/use-chord-track'
 import { marksLine } from './marks-line'
+import { ProgressionPick } from './ProgressionPick'
 import { SheetSection } from './SheetSection'
 import type { ChartEdits } from './use-chart-edits'
 
@@ -58,6 +60,17 @@ export function ChordSheetEditor({
       ),
     [shown.sections, shown.key, names, meter, widerThanPhone, width],
   )
+  const [choosing, setChoosing] = useState(false)
+  const addProgression = (progression: Progression) => {
+    const numerals = parseNumerals(progressionParam(progression, shown.key.minor)) ?? []
+    hand.editShown((sheet) =>
+      addSection(
+        sheet,
+        numerals.map((numeral) => numeralChord(numeral, sheet.key, 'triads')),
+      ),
+    )
+    setChoosing(false)
+  }
   const sectionIds = useMemo(
     () => Array.from({ length: shown.sections.length }, (_, i) => sectionDragId(i)),
     [shown.sections.length],
@@ -95,8 +108,28 @@ export function ChordSheetEditor({
             title={t('chordPlayer.addSection')}
             onClick={() => hand.edit((sheet) => addSection(sheet))}
           />
+          <Row
+            icon={Plus}
+            tone="link"
+            title={t('chordPlayer.addProgression')}
+            onClick={() => setChoosing(true)}
+          />
         </Group>
       ) : null}
+      <Sheet
+        laptop="popover"
+        align="start"
+        width="w-80"
+        height={120}
+        open={choosing}
+        onOpenChange={setChoosing}
+        title={t('chordPlayer.addProgression')}
+        size="tall"
+      >
+        <div className="flex flex-col gap-4">
+          <ProgressionPick minor={shown.key.minor} sameModeOnly onPick={addProgression} />
+        </div>
+      </Sheet>
     </>
   )
 }

@@ -9,14 +9,7 @@ import {
   usePiecesStoreApi,
   type PersonalSong,
 } from '@/entities/piece'
-import {
-  progressionLine,
-  progressionMode,
-  progressionsByStyle,
-  useProgressions,
-  type Progression,
-  type ProgressionStyle,
-} from '@/entities/progression-library'
+import type { Progression } from '@/entities/progression-library'
 import { deleteTrack, duplicateTrack, renameTrack } from '@/features/manage-items'
 import { localText } from '@/shared/i18n'
 import { useLocale } from '@piano/ui/lib'
@@ -33,6 +26,7 @@ import {
   Dialog,
 } from '@piano/ui'
 import { songShelves } from '../model/app-songs'
+import { ProgressionPick } from './ProgressionPick'
 
 export function LibrarySheet({
   open,
@@ -59,11 +53,6 @@ export function LibrarySheet({
   const locale = useLocale()
   const store = usePiecesStoreApi()
   const sheets = usePieces(selectChordTrackSongs)
-  const groups = progressionsByStyle(useProgressions()).filter(
-    (group) => group.progressions.length > 0,
-  )
-  const [style, setStyle] = useState<ProgressionStyle>(groups[0]?.style ?? '')
-  const shown = groups.find((group) => group.style === style)?.progressions ?? []
   const songs = useMemo(() => songShelves(), [])
   const [shelf, setShelf] = useState(songs[0]?.id ?? '')
   const shelfSongs = songs.find((each) => each.id === shelf)?.songs ?? []
@@ -172,30 +161,7 @@ export function LibrarySheet({
         </Group>
       </Group>
       <Group surface="bare" title={t('chordPlayer.progressions')}>
-        <Choice
-          look="chips"
-          label={t('chordPlayer.progressions')}
-          value={style}
-          options={groups.map((group) => ({
-            value: group.style,
-            label: localText(group.name, locale),
-          }))}
-          onChange={setStyle}
-        />
-        <Group list label={t('chordPlayer.progressions')}>
-          {shown.map((progression) => {
-            const inMinor = progressionMode(progression, minor)
-            return (
-              <li key={progression.id}>
-                <Row
-                  title={localText(progression.name, locale)}
-                  detail={progressionLine(progression, inMinor)}
-                  onClick={() => onOpenProgression(progression)}
-                />
-              </li>
-            )
-          })}
-        </Group>
+        <ProgressionPick minor={minor} onPick={onOpenProgression} />
       </Group>
     </div>
   )

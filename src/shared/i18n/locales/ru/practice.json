@@ -950,6 +950,7 @@
       "endingRit": "Ending/rit."
     },
     "addSection": "Добавить раздел",
+    "addProgression": "Добавить последовательность",
     "drag": "Переместить «{{name}}»",
     "bars_one": "{{count}} такт",
     "bars_few": "{{count}} такта",

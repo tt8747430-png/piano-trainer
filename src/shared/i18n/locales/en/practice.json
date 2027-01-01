@@ -923,6 +923,7 @@
       "endingRit": "Ending/rit."
     },
     "addSection": "Add section",
+    "addProgression": "Add progression",
     "drag": "Move {{name}}",
     "bars_one": "{{count}} bar",
     "bars_other": "{{count}} bars",
