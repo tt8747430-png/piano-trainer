@@ -375,20 +375,13 @@ export {
   voicingTakesInversion,
   type Voicing,
 } from './voicing'
-export {
-  CHORD_SIZES,
-  ROMAN_NUMERALS,
-  SIZE_NOTES,
-  scaleChordAt,
-  scaleChords,
-  type ChordSize,
-} from './scale-chord'
+export { CHORD_SIZES, SIZE_NOTES, scaleChordAt, scaleChords, type ChordSize } from './scale-chord'
 export { chordSkill, isSkillId, scaleSkill, skillOf, type SkillId } from './skill'
 export { CIRCLE_OF_FIFTHS, circleKey, sameKey, type CircleRing } from './circle'
 export { keysHolding } from './keys-holding'
 export { scalesHolding, type ScaleHolding } from './scales-holding'
-export { chordsHolding, type ChordHolding } from './chords-holding'
-export { keysOfChords, readInKey } from './key-of-chords'
+export { chordsHolding } from './chords-holding'
+export { keysOfChords } from './key-of-chords'
 export { inferMinor, minorByTitle } from './infer-mode'
 export { keyOfNotes, keysOverTime } from './key-of-notes'
 export { keyRegions } from './key-of-chords'
@@ -406,7 +399,6 @@ export {
   tremoloStrokes,
   rollStrokes,
   TREMOLO_STROKES,
-  EXPRESSION_GROUP_IDS,
   expressionsIn,
   isUprightExpression,
   expressionGlyph,
@@ -554,8 +546,6 @@ export {
   tiedPitches,
   type CurveSpan,
   type NoteLineLook,
-  type NoteLineSpan,
-  type TiedPitch,
   type HairpinSpan,
   type Span,
 } from './spans'
@@ -683,7 +673,6 @@ export {
   parseBassFigures,
   printedFigures,
   resolutionAfter,
-  type BassFigure,
   type FigureSign,
   type PlainFigure,
   type PrintedFigure,

@@ -193,7 +193,6 @@ export { spellRests, splitAtBeats, voiceGrid } from './rhythm'
 export { SYNCOPATIONS, type Syncopations } from './types'
 export {
   CHARACTER_FLAGS,
-  characterFlags,
   characterStyleWith,
   DEFAULT_TEXT,
   fontFamily,
@@ -219,7 +218,6 @@ export {
   TEXT_SIZINGS,
   textFamily,
   textScale,
-  wholeRun,
   textSegments,
   flagsOfLetters,
   withLetterFlag,
@@ -295,4 +293,4 @@ export {
 } from './page-templates'
 export { OUTSIDE_FRAME, type PageHeads } from './running-heads'
 export { ownLyricsPlace } from './lyrics-place'
-export { sungLines, sungLinesOf, type StaffSungLines } from './sung-lines'
+export { sungLines, sungLinesOf } from './sung-lines'

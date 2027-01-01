@@ -1,14 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { keepContent } from '@/shared/api/content'
 import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
-import {
-  allJourneys,
-  bundledLessons,
-  isBundledLesson,
-  lessonById,
-  lessonPlace,
-  levelOfStep,
-} from './selectors'
+import { allJourneys, isBundledLesson, lessonById, lessonPlace, levelOfStep } from './selectors'
 
 const bodyOf = (kind: string, id: string) =>
   SNAPSHOT_FIXTURE.find((row) => row.kind === kind && row.id === id)?.body
@@ -18,7 +11,6 @@ describe('the lessons', () => {
 
   it('read each lesson of the snapshot through its parser', () => {
     expect(lessonById('first-sounds')).toStrictEqual(bodyOf('lesson', 'first-sounds'))
-    expect(bundledLessons().map((lesson) => lesson.id)).toStrictEqual(['first-sounds'])
     expect(isBundledLesson('first-sounds')).toBe(true)
     expect(isBundledLesson('daily-plan')).toBe(false)
   })

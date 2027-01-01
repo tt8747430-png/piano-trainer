@@ -172,11 +172,6 @@ export const savedMusic = (music: PieceMusic): SavedMusic => ({
   })),
 })
 
-export const readSavedMusic = (saved: SavedMusic): PieceMusic => {
-  const { flows, ...song } = saved
-  return musicOfFlows(song, flows)
-}
-
 export function nextFlowId(flows: readonly Flow[]): FlowId {
   const taken = new Set(flows.map((flow) => flow.id))
   let n = flows.length + 1

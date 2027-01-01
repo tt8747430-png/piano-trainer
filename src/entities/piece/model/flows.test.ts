@@ -6,7 +6,6 @@ import {
   flowOf,
   focusFlow,
   moveFlow,
-  readSavedMusic,
   renameFlow,
   savedMusic,
   savedPiece,
@@ -36,7 +35,7 @@ describe('a song’s movements', () => {
     const { title: _title, ...music } = ONE
     expect(songFlows(ONE)).toEqual([{ id: 'f1', music }])
     expect(ONE.flow).toBeUndefined()
-    expect(readSavedMusic(savedMusic(ONE))).toEqual(ONE)
+    expect(musicOfSaved(savedMusic(ONE))).toEqual(ONE)
   })
 
   it('splits the movement at a bar, showing the new one, its key and meter in force there', () => {
@@ -56,7 +55,7 @@ describe('a song’s movements', () => {
     const saved = savedMusic(TWO)
     expect(saved.flows.map((flow) => flow.id)).toEqual(['f1', 'f2'])
     expect(saved).not.toHaveProperty('lines')
-    expect(readSavedMusic(saved)).toEqual(focusFlow(TWO, 'f1'))
+    expect(musicOfSaved(saved)).toEqual(focusFlow(TWO, 'f1'))
   })
 
   it('adds, renames, moves and deletes movements', () => {

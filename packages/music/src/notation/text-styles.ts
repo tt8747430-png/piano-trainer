@@ -345,13 +345,6 @@ export function runsAfterTyping(
   return next.length > 0 ? next : undefined
 }
 
-export function wholeRun(runs: readonly TextRun[] | undefined): string | undefined {
-  const [only, ...rest] = runs ?? []
-  return only && rest.length === 0 && only.from === undefined && only.to === undefined
-    ? only.style
-    : undefined
-}
-
 export function withParagraphChange(
   styles: TextStyles | undefined,
   id: string,

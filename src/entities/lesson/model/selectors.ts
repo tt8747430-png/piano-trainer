@@ -117,9 +117,6 @@ export const lessonIds = (): readonly string[] => [...catalog().lessons.keys()]
 
 export const catalogLessons = (): readonly Lesson[] => catalog().list
 
-export const bundledLessons = (): readonly Lesson[] =>
-  BUNDLED_LESSON_IDS.flatMap((id) => lessonById(id) ?? [])
-
 export const lessonPlace = (lessonId: string): LessonPlace | undefined =>
   catalog().places.get(lessonId)
 

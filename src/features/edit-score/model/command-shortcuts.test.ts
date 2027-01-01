@@ -3,11 +3,17 @@ import { COMMAND_LIST, type CommandId } from './commands'
 import { commandCaps } from './command-keys'
 import { i18n } from '@/shared/i18n'
 import { boundShortcuts, commandLabel, helpShortcuts } from './command-shortcuts'
-import { CHOSEN_MENU, menuCommands, PLACE_MENU } from './score-menu'
+import { CHOSEN_MENU, PLACE_MENU, type MenuEntry, type MenuGroups } from './score-menu'
 
 const NAMESPACES: ['editor', 'music'] = ['editor', 'music']
 const t = i18n.getFixedT('en', NAMESPACES)
 const DORICO_MAC = { letters: 'dorico', mac: true } as const
+
+const menuCommands = (groups: MenuGroups): readonly CommandId[] => {
+  const of = (entry: MenuEntry): readonly CommandId[] =>
+    'command' in entry ? [entry.command] : 'sub' in entry ? entry.entries.flatMap(of) : []
+  return groups.flat().flatMap(of)
+}
 
 describe('the shortcuts help and the action search', () => {
   it('list each command under its registry words and keys, and run it by id', () => {

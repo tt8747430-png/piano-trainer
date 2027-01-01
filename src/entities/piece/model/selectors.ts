@@ -159,9 +159,6 @@ export const songCollections = (): readonly SongCollectionSource[] => catalog().
 export const plannedSongCollections = (): readonly SongCollectionSource[] =>
   catalog().plannedSongCollections
 
-export const collectionPieces = (): readonly Piece[] =>
-  [...catalog().plannedPieceIds].flatMap((id) => pieceById(id) ?? [])
-
 export const entryById = (id: string): Entry | undefined => entryIndex().get(id)
 
 export function pieceById(id: string): Piece | undefined {

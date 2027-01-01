@@ -8,7 +8,7 @@ export type MenuEntry =
   | { readonly sub: EditorText; readonly entries: readonly MenuEntry[] }
   | { readonly list: 'paragraphStyles' }
 
-type MenuGroups = readonly (readonly MenuEntry[])[]
+export type MenuGroups = readonly (readonly MenuEntry[])[]
 
 const run = (...ids: readonly CommandId[]): readonly MenuEntry[] =>
   ids.map((command) => ({ command }))
@@ -269,12 +269,6 @@ export const PLACE_MENU: MenuGroups = [
     NOTE_INPUT,
   ],
 ]
-
-export const menuCommands = (groups: MenuGroups): readonly CommandId[] => {
-  const of = (entry: MenuEntry): readonly CommandId[] =>
-    'command' in entry ? [entry.command] : 'sub' in entry ? entry.entries.flatMap(of) : []
-  return groups.flat().flatMap(of)
-}
 
 export const choosesThing = (state: EditorState): boolean =>
   state.selection !== null ||
