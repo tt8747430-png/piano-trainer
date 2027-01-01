@@ -6,6 +6,7 @@ import { SLOT_HOOK } from '../lib/dom-hooks'
 import { elementIn, elementsIn } from '../lib/elements'
 import { PageFollowContext, usePageTurn, type PageTurner } from './page-turn'
 import { PageTurn } from './PageTurn'
+import './score/score.css'
 
 let turner: PageTurner | null = null
 
@@ -72,6 +73,24 @@ it('adds no styles to the page with the picture of the next line, which would re
   if (!sign) throw new Error('no picture')
   expect(document.styleSheets.length).toBe(styles)
   expect(getComputedStyle(sign).fill).toBe('rgb(1, 2, 3)')
+})
+
+it('draws the staff lines of the small copy a whole number of screen pixels wide', async () => {
+  const screen = await render(<Sheet height={180} />)
+  const view = screen.getByTestId('view').element()
+  const [first, second] = [...elementsIn(view, SLOT_HOOK.is('sheet-system'), HTMLElement)]
+  if (!first || !second) throw new Error('no lines')
+  await expect.poll(() => turner).not.toBeNull()
+  second.insertAdjacentHTML(
+    'beforeend',
+    '<div data-slot="score"><svg width="100" height="50"><svg class="definition-scale" viewBox="0 0 1000 500"><g class="staff"><path d="M0 100 L900 100" stroke-width="13" /></g></svg></svg></div>',
+  )
+  turner?.prepare(first, second)
+  const line = elementIn(view, '[data-slot="page-turn"] g.staff > path', SVGPathElement)
+  const scale = line?.getScreenCTM()?.d
+  if (!line || scale === undefined) throw new Error('no picture')
+  expect(scale).toBeLessThan(0.1)
+  expect(line.getBBox().height * scale * window.devicePixelRatio).toBeCloseTo(1, 2)
 })
 
 it('scrolls the line being played to the top, with no page turn, when that is chosen', async () => {

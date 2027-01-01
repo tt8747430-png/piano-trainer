@@ -1,6 +1,7 @@
 import { SLOT_HOOK } from '../lib/dom-hooks'
 import { REDUCED_MOTION } from '../lib/use-media-query'
 import { aheadOf, STRIP_PAD, TURN_ROOM, type PageFollowing, type PageTurner } from './page-turn'
+import { fitLinesToPixels } from './score/fit-lines'
 
 const SCROLL_MS = 450
 const KEPT_UNTIL = 1 / 3
@@ -126,6 +127,7 @@ export function createPageTurner(
     })
     stage.replaceChildren(picture)
     layer.hidden = false
+    fitLinesToPixels([picture])
     strip.animate([{ translate: '0 100%' }, { translate: '0 0' }], timing(strip))
   }
 
