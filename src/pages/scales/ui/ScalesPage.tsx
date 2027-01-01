@@ -50,6 +50,7 @@ import { runShown, scaleRunOf } from '../model/scale-run'
 import { KeyFifths } from './KeyFifths'
 import { ScaleExercises } from './ScaleExercises'
 import { ScaleSettings } from './ScaleSettings'
+import { usePlayedStep } from '../model/use-played-step'
 import { useWrittenScale } from '../model/use-written-scale'
 
 const TEMPO_STEPS = { min: 40, max: 240 } as const
@@ -96,7 +97,9 @@ export function ScalesPage() {
   const playback = usePlayback<'up-down'>()
   const play = () => playback.toggle('up-down', () => runSounds(run.music, scale.tempo))
   usePlayKey(play)
-  const sounding = useStruckTick(written, playback.playing !== null)
+  const playing = playback.playing !== null
+  const struck = useStruckTick(written, playing)
+  const playedStep = usePlayedStep(written)
   const [tempoOpen, setTempoOpen] = useState(false)
   const standard = hasStandardFingering(kind)
   const keyName = useKeyName()
@@ -146,7 +149,7 @@ export function ScalesPage() {
               tempo={RUN_TEMPO}
               shows="fingers"
               muted={MUTED[hands]}
-              sounding={sounding}
+              sounding={playing ? struck : playedStep}
             />
             {standard ? null : (
               <p className="text-center text-sm text-muted-foreground">
