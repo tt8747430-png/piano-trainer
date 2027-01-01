@@ -98,13 +98,13 @@ export function SongTable({
         {
           id: 'progress',
           label: t('songs:table.progress'),
-          width: 'w-36',
+          width: 'w-32 @5xl/table:w-36',
           cell: (entry) => <SongProgress entry={entry} />,
         },
         {
           id: 'played',
           label: t('songs:sort.playedColumn'),
-          width: 'w-40',
+          width: 'w-32 @5xl/table:w-40',
           sort: 'played',
           cell: (entry) => <SongPlayed entry={entry} />,
         },
