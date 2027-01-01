@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { pageRoom, PANORAMA_STAFF_SPACE, PRINT_SCALE, useElementSize } from '@piano/ui/lib'
+import { pageRoom, PANORAMA_STAFF_SPACE, useElementSize } from '@piano/ui/lib'
 import { useSameWhileEqual } from '@piano/ui'
 import { PHONE_PAGE_INSET, PHONE_PAGE_MOST, ScorePaper, ScoreText } from '@piano/ui/music'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -9,7 +9,6 @@ import {
   pianoNameOf,
   usePrintedNames,
   useStaffNames,
-  staffGapOf,
   stretchLastPast,
   sheetHeader,
   useSaidHeader,
@@ -17,14 +16,7 @@ import {
   barsOf,
   pageFormat,
 } from '@/entities/piece'
-import {
-  systemLead,
-  measureWidths,
-  namedStaves,
-  noteSpreads,
-  notate,
-  type StaffId,
-} from '@piano/music/notation'
+import { namedStaves, noteSpreads, notate, type StaffId } from '@piano/music/notation'
 import {
   labelRow,
   scoreHeight,
@@ -41,7 +33,8 @@ import {
   useScoreEditorContext,
 } from '@/features/edit-score'
 import { createSystemSheets, untimed, type SystemSheet } from '../model/system-sheets'
-import { aroundChords, listsChords } from '../model/around-chords'
+import { aroundChords, listsChords, pageScale, systemRoom } from '../model/sheet-measures'
+import { useSystemRoom } from '../model/use-system-room'
 import { NOT_AT_CARET } from '../model/chosen'
 import { printsWritten } from '../model/sheet-gestures'
 import { systemEnd, systemMusic, systemsOf, oneSystem } from '../model/system-music'
@@ -120,7 +113,7 @@ export function ScoreSheet({
   const noteSize = useNoteSize()
   const fitted = reflowed
     ? (widthScale(paper) * staffScale(draft.layouts.score) * noteSize.size) / 100
-    : PRINT_SCALE * staffScale(draft.layouts.score)
+    : pageScale(draft.layouts.score)
   const sized =
     reflowed && touchRoom
       ? fitted * Math.min(MOST_TOUCH_ZOOM, Math.max(1, TOUCH_SPACE / (fitted * SPACE_PX)))
@@ -134,35 +127,27 @@ export function ScoreSheet({
     [whole, noteSpacing],
   )
   const drawnSpreads = view === 'page' ? spreads : undefined
-  const pageScale = PRINT_SCALE * staffScale(draft.layouts.score)
-  const onPages = aroundChords(draft.layouts.score, pageScale, {
+  const onPages = aroundChords(draft.layouts.score, {
     chordSymbols,
     staves: drawn.length,
   })
-  const around = aroundChords(draft.layouts.score, pageScale, {
+  const around = aroundChords(draft.layouts.score, {
     chordSymbols,
     staves: drawn.length,
     onPages: view === 'page',
   })
-  const gap = staffGapOf(draft.layouts.score, chordSymbols) + around.gap
-  const widths = useMemo(
-    () =>
-      whole
-        ? measureWidths(
-            { ...whole, staves: drawn },
-            sized,
-            chordSymbols,
-            labels,
-            drawnSpreads,
-            around.leastChord,
-          )
-        : [],
-    [whole, drawn, sized, chordSymbols, labels, drawnSpreads, around.leastChord],
-  )
-  const lead = whole ? systemLead(whole) : 0
+  const { gap } = around
   const { barsPerSystem: perSystem } = fullLayout(draft.layouts.score)
-  const roomAcross =
-    (reflowed ? paper : pageRoom(pageFormat(draft.layouts.score)).width) / sized - lead
+  const { width: pageWidth } = pageRoom(pageFormat(draft.layouts.score))
+  const fit = useSystemRoom(whole, {
+    staves: drawn,
+    width: reflowed ? paper : pageWidth,
+    scale: sized,
+    chordSymbols,
+    labels,
+    spreads: drawnSpreads,
+    leastChord: around.leastChord,
+  })
   const sheets = useMemo(
     () =>
       sheetsOf(
@@ -170,33 +155,43 @@ export function ScoreSheet({
         across
           ? { across: true }
           : reflowed
-            ? { room: roomAcross, widths, most: PHONE_PAGE_MOST }
-            : { room: roomAcross, widths, perSystem },
+            ? { ...fit, most: PHONE_PAGE_MOST }
+            : { ...fit, perSystem },
         lyrics,
         transposing,
         cues,
       ),
-    [sheetsOf, draft, across, reflowed, roomAcross, widths, perSystem, lyrics, transposing, cues],
+    [sheetsOf, draft, across, reflowed, fit, perSystem, lyrics, transposing, cues],
   )
   useEffect(() => {
     onPage(() => {
       if (!whole) return []
-      const scale = PRINT_SCALE * staffScale(draft.layouts.score)
       const lines = systemsOf(draft, {
-        room: pageRoom(pageFormat(draft.layouts.score)).width / scale - systemLead(whole),
-        widths: measureWidths(
-          { ...whole, staves: drawn },
-          scale,
+        ...systemRoom(whole, {
+          staves: drawn,
+          width: pageWidth,
+          scale: pageScale(draft.layouts.score),
           chordSymbols,
           labels,
           spreads,
-          onPages.leastChord,
-        ),
+          leastChord: onPages.leastChord,
+        }),
         perSystem,
       })
       return lines.flatMap(({ bars }) => bars[0]?.index ?? [])
     })
-  }, [onPage, whole, draft, drawn, chordSymbols, labels, perSystem, spreads, onPages.leastChord])
+  }, [
+    onPage,
+    whole,
+    draft,
+    drawn,
+    pageWidth,
+    chordSymbols,
+    labels,
+    perSystem,
+    spreads,
+    onPages.leastChord,
+  ])
   const chordRow =
     chordSymbols &&
     (field?.kind === 'chord' ||

@@ -1,22 +1,21 @@
-import { pageRoom, PRINT_SCALE } from '@piano/ui/lib'
+import { pageRoom } from '@piano/ui/lib'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import {
   fullLayout,
   pageFormat,
-  staffGapOf,
-  staffScale,
   stretchLastPast,
   type LayoutFormat,
   type SheetHeader,
 } from '@/entities/piece'
 import type { Performance } from '@piano/music/arrangement'
-import { systemLead, measureWidths, noteSpreads, type NotationLayout } from '@piano/music/notation'
+import { noteSpreads, type NotationLayout } from '@piano/music/notation'
 import { ScoreView } from '@piano/ui/music'
 import { labelRow, labelScale, scoreHeight } from '@piano/ui/score'
 import { scoreSystems } from '../model/score-systems'
 import { SheetLabels } from './SheetLabels'
 import type { SheetViewChoice } from './PlayableScore'
-import { aroundChords } from '../model/around-chords'
+import { aroundChords, pageScale } from '../model/sheet-measures'
+import { useSystemRoom } from '../model/use-system-room'
 import { ScoreHead } from './ScoreHead'
 import type { PageFoot } from '../model/deal-pages'
 import { SheetPages, type LaidSheets } from './SheetPages'
@@ -76,20 +75,24 @@ export function EngravedPages({
   const chordSymbols = view.chordSymbols && score.plain !== true
   const page = pageFormat(format)
   const line = pageRoom(page).width
-  const scale = PRINT_SCALE * staffScale(format)
+  const scale = pageScale(format)
   const { barsPerSystem: perSystem, noteSpacing } = fullLayout(format)
   const spreads = useMemo(() => noteSpreads(score.measures, noteSpacing), [score, noteSpacing])
-  const around = aroundChords(format, scale, { chordSymbols, staves: staves.length })
-  const gap = staffGapOf(format, chordSymbols) + around.gap
+  const around = aroundChords(format, { chordSymbols, staves: staves.length })
   const row = labelRow(chordSymbols && performance.chords.length > 0, scale, true, around.inRow)
-  const systems = useMemo(() => {
-    const widths = measureWidths(score, scale, chordSymbols, labels, spreads, around.leastChord)
-    return scoreSystems(score, performance, {
-      room: line / scale - systemLead(score),
-      widths,
-      perSystem,
-    })
-  }, [score, performance, line, scale, chordSymbols, labels, perSystem, spreads, around.leastChord])
+  const fit = useSystemRoom(score, {
+    staves,
+    width: line,
+    scale,
+    chordSymbols,
+    labels,
+    spreads,
+    leastChord: around.leastChord,
+  })
+  const systems = useMemo(
+    () => scoreSystems(score, performance, { ...fit, perSystem }),
+    [score, performance, fit, perSystem],
+  )
   const engraved = useRef(new Set<number>())
   const told = useRef(false)
   const onEngraved = useCallback(
@@ -112,7 +115,7 @@ export function EngravedPages({
     <SheetPages
       systems={systems}
       keyOf={(each) => String(each.first)}
-      height={(each) => scoreHeight(each.score, staves, gap) * scale}
+      height={(each) => scoreHeight(each.score, staves, around.gap) * scale}
       row={row}
       scale={scale}
       braced={staves.length > 1}
@@ -133,7 +136,7 @@ export function EngravedPages({
             draw={onReady ? 'now' : 'near'}
             score={each.score}
             scale={scale}
-            gap={gap}
+            gap={around.gap}
             spread={spreads[each.first]}
             fingers={view.fingers === true}
             names={view.names === true}

@@ -13,7 +13,7 @@ import {
   useScoreLook,
 } from '@piano/ui/score'
 import { useFramesInHand } from '@/features/edit-score'
-import { listsChords } from '../model/around-chords'
+import { listsChords } from '../model/sheet-measures'
 import { dealPages, systemRoom, type PageFoot } from '../model/deal-pages'
 import { systemGap } from '../model/system-gap'
 

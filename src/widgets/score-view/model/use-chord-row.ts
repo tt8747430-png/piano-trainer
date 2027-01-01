@@ -20,7 +20,7 @@ import {
   type PrintedChord,
   type ScoreLayout,
 } from '@piano/ui/score'
-import type { AroundChords } from './around-chords'
+import type { AroundChords } from './sheet-measures'
 
 export interface ChordRow {
   readonly room: number

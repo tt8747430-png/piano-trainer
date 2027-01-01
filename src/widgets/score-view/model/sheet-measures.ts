@@ -1,4 +1,13 @@
-import { fullLayout, type LayoutFormat } from '@/entities/piece'
+import { fullLayout, staffGapOf, staffScale, type LayoutFormat } from '@/entities/piece'
+import {
+  measureWidths,
+  systemLead,
+  type Score,
+  type StaffId,
+  type StaffLabels,
+  type SystemRoom,
+} from '@piano/music/notation'
+import { PRINT_SCALE } from '@piano/ui/lib'
 import {
   capoRoom,
   DIAGRAM_ROOM,
@@ -15,9 +24,11 @@ export interface AroundChords {
   readonly leastChord: number
 }
 
+export const pageScale = (layout: LayoutFormat | undefined): number =>
+  PRINT_SCALE * staffScale(layout)
+
 export function aroundChords(
   layout: LayoutFormat | undefined,
-  scale: number,
   {
     chordSymbols,
     staves,
@@ -33,8 +44,32 @@ export function aroundChords(
   return {
     diagrams,
     inRow: { diagrams: diagrams && inRow, capo: line && inRow },
-    gap: inRow ? 0 : between / (SPACE_PX * scale),
+    gap: staffGapOf(layout, chordSymbols) + (inRow ? 0 : between / (SPACE_PX * pageScale(layout))),
     leastChord: diagrams ? DIAGRAM_WIDTH : 0,
+  }
+}
+
+export interface MeasuredBy {
+  readonly staves: readonly StaffId[]
+  readonly width: number
+  readonly scale: number
+  readonly chordSymbols: boolean
+  readonly labels: StaffLabels
+  readonly spreads: readonly number[] | undefined
+  readonly leastChord: number
+}
+
+export interface MeasuredBars extends Pick<SystemRoom, 'room'> {
+  readonly widths: readonly number[]
+}
+
+export function systemRoom(
+  score: Score,
+  { staves, width, scale, chordSymbols, labels, spreads, leastChord }: MeasuredBy,
+): MeasuredBars {
+  return {
+    room: width / scale - systemLead(score),
+    widths: measureWidths({ ...score, staves }, scale, chordSymbols, labels, spreads, leastChord),
   }
 }
 

@@ -6,68 +6,24 @@ import {
   type PinchedSize,
 } from '@piano/ui/music'
 import { useRef, useMemo, type ReactNode } from 'react'
-import type { Performance } from '@piano/music/arrangement'
 import {
   LANDSCAPE_PHONE,
   useMediaQuery,
   pageRoom,
-  PRINT_SCALE,
   useElementSize,
   type SheetLayout,
 } from '@piano/ui/lib'
-import { fullLayout, staffScale, staffGapOf, stretchLastPast, pageFormat } from '@/entities/piece'
-import {
-  systemLead,
-  measureWidths,
-  noteSpreads,
-  type BarsPerSystem,
-  type Score,
-  type StaffLabels,
-} from '@piano/music/notation'
+import { fullLayout, staffScale, stretchLastPast, pageFormat } from '@/entities/piece'
+import { noteSpreads } from '@piano/music/notation'
 import { labelRow, labelScale, scoreHeight } from '@piano/ui/score'
-import { aroundChords } from '../model/around-chords'
+import { aroundChords, pageScale } from '../model/sheet-measures'
+import { useSystemRoom } from '../model/use-system-room'
 import { FINGERS, LEDGERS, sizesInSight, systemFit, widthScale } from '../model/fit-scale'
 import { usePlayedSheet, type PlayheadAt, type SheetMusic } from '../model/played-sheet'
 import { scoreSystems, type ScoreSystem } from '../model/score-systems'
 import { SheetSystem } from './SheetSystem'
 import { ScoreHead } from './ScoreHead'
 import { SheetPages } from './SheetPages'
-
-function useSystems({
-  score,
-  performance,
-  scale,
-  chordSymbols,
-  staffNames,
-  room,
-  most,
-  perSystem,
-  spreads,
-  leastChord,
-}: {
-  readonly score: Score
-  readonly performance: Performance
-  readonly scale: number
-  readonly chordSymbols: boolean
-  readonly staffNames: StaffLabels
-  readonly room: number
-  readonly most: number | undefined
-  readonly perSystem: BarsPerSystem | undefined
-  readonly spreads: readonly number[] | undefined
-  readonly leastChord: number
-}): readonly ScoreSystem[] {
-  const widths = useMemo(
-    () => measureWidths(score, scale, chordSymbols, staffNames, spreads, leastChord),
-    [score, scale, chordSymbols, staffNames, spreads, leastChord],
-  )
-  return useMemo(
-    () =>
-      Number.isFinite(room)
-        ? scoreSystems(score, performance, { room, widths, most, perSystem })
-        : [],
-    [score, performance, room, widths, most, perSystem],
-  )
-}
 
 export function SheetSystems({
   sheet: { title, credits, layout },
@@ -98,13 +54,13 @@ export function SheetSystems({
   const onSide = useMediaQuery(LANDSCAPE_PHONE)
   const pages = view === 'page'
   const reflowed = view === 'reflow'
-  const around = aroundChords(layout, PRINT_SCALE * staffScale(layout), {
+  const around = aroundChords(layout, {
     chordSymbols,
     staves: staves.length,
     onPages: pages,
   })
   const labels = labelRow(chordSymbols && performance.chords.length > 0, 1, pages, around.inRow)
-  const gap = staffGapOf(layout, chordSymbols) + around.gap
+  const { gap } = around
   const seen = reflowed ? width - PHONE_PAGE_INSET : width
   const across = widthScale(seen) * staffScale(layout)
   const chosen = reflowed ? noteSize : undefined
@@ -117,28 +73,31 @@ export function SheetSystems({
         most: (across * Math.max(100, ...(chosen?.sizes ?? []))) / 100,
       })
     : Infinity
-  const scale = pages ? PRINT_SCALE * staffScale(layout) : Math.min(sized, highest)
+  const scale = pages ? pageScale(layout) : Math.min(sized, highest)
   const pinched = chosen && sizesInSight(chosen, (highest / across) * 100)
   const inner = reflowed ? seen : pages ? pageRoom(pageFormat(layout)).width : width
-  const room = inner > 0 ? inner / scale - systemLead(score) : Infinity
   const most = reflowed && !onSide ? PHONE_PAGE_MOST : undefined
   const pageSpread = useMemo(
     () => noteSpreads(score.measures, fullLayout(layout).noteSpacing),
     [score, layout],
   )
   const spreads = pages ? pageSpread : undefined
-  const systems = useSystems({
-    score,
-    performance,
+  const perSystem = reflowed || onSide ? undefined : fullLayout(layout).barsPerSystem
+  const measured = inner > 0
+  const fit = useSystemRoom(score, {
+    staves,
+    width: inner,
     scale,
     chordSymbols,
-    staffNames,
-    room,
-    most,
-    perSystem: reflowed || onSide ? undefined : fullLayout(layout).barsPerSystem,
+    labels: staffNames,
     spreads,
     leastChord: around.leastChord,
-  }).slice(0, shown)
+  })
+  const broken = useMemo(
+    () => (measured ? scoreSystems(score, performance, { ...fit, most, perSystem }) : []),
+    [measured, score, performance, fit, most, perSystem],
+  )
+  const systems = broken.slice(0, shown)
 
   const playingBar = performance.beatGroups[at?.current ?? 0]?.bar
   const holds = (each: ScoreSystem | undefined, bar: number | undefined) =>

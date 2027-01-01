@@ -13,7 +13,7 @@ import {
 } from '@piano/music/notation'
 import { labelRow, labelScale, type ScorePlayhead } from '@piano/ui/score'
 import { CaretShown } from '../model/caret-shown'
-import type { AroundChords } from '../model/around-chords'
+import type { AroundChords } from '../model/sheet-measures'
 import type { Chosen } from '../model/chosen'
 import { FIRST_BAR_HOOK } from '../model/dom-hooks'
 import { editorMarks } from '../model/editor-marks'

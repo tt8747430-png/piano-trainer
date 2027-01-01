@@ -1,6 +1,6 @@
 import { useRef, type ReactNode } from 'react'
 import { StickyClefMargin, ScorePaper, ScoreView } from '@piano/ui/music'
-import { PANORAMA_STAFF_SPACE, PRINT_SCALE, SLOT_HOOK } from '@piano/ui/lib'
+import { PANORAMA_STAFF_SPACE, SLOT_HOOK } from '@piano/ui/lib'
 import {
   acrossOneSystem,
   labelRow,
@@ -8,8 +8,7 @@ import {
   ScoreLookShown,
   useScoreLook,
 } from '@piano/ui/score'
-import { staffGapOf, staffScale } from '@/entities/piece'
-import { aroundChords } from '../model/around-chords'
+import { aroundChords, pageScale } from '../model/sheet-measures'
 import { usePlayedSheet, type PlayheadAt, type SheetMusic } from '../model/played-sheet'
 import { sheetMarks } from '../model/sheet-marks'
 import { sheetPlayhead } from '../model/sheet-playhead'
@@ -27,8 +26,8 @@ export function SheetAcross({
   const sheet = usePlayedSheet()
   const { score, performance, chordSymbols, loop, washed, weak } = sheet
   const line = useRef<HTMLDivElement>(null)
-  const scale = PRINT_SCALE * staffScale(layout)
-  const around = aroundChords(layout, scale, {
+  const scale = pageScale(layout)
+  const around = aroundChords(layout, {
     chordSymbols,
     staves: sheet.staves.length,
     onPages: false,
@@ -52,7 +51,7 @@ export function SheetAcross({
             muted={sheet.muted}
             staves={sheet.staves}
             labels={sheet.systemNames.first}
-            gap={(staffGapOf(layout, chordSymbols) + around.gap) * PANORAMA_STAFF_SPACE}
+            gap={around.gap * PANORAMA_STAFF_SPACE}
             labelRow={row}
             labelSize={labelScale(scale)}
             marks={(engraved) => sheetMarks(engraved, 0, { loop, washed, weak })}
