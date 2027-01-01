@@ -167,7 +167,7 @@ interface Sheets {
 }
 
 interface OnDesk {
-  readonly covered?: { readonly right?: number; readonly bottom?: number } | undefined
+  readonly covered?: { readonly bottom: number } | undefined
   readonly leastZoom?: number | undefined
 }
 

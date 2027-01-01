@@ -55,11 +55,7 @@ const MOST_TOUCH_ZOOM = 3
 
 const systemKey = ({ system }: SystemSheet) => `${system.section} ${system.system} ${system.start}`
 
-export function ScoreSheet({
-  covered,
-}: {
-  covered: { readonly right?: number; readonly bottom?: number } | undefined
-}) {
+export function ScoreSheet({ covered }: { covered: { readonly bottom: number } | undefined }) {
   const { meta, view: shown } = useScoreEditorContext()
   const { layout: view, chordSymbols, lyrics, fingers, hidden, cues, field, onPage } = shown
   const draft = useEditorState((state) => state.draft)

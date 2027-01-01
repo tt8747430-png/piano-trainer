@@ -46,19 +46,18 @@ export function fitWidth(
   content: Size,
   column: number | undefined,
   viewport: Size,
-  { right = 0, line }: { right?: number; line?: number | undefined } = {},
+  line?: number,
 ): CanvasView {
-  const room = viewport.width - right
   const zoom = clampZoom(
     Math.min(
       FIT_MOST,
-      column === undefined ? Infinity : (room - 2 * FIT_MARGIN) / column,
+      column === undefined ? Infinity : (viewport.width - 2 * FIT_MARGIN) / column,
       line && line > 0 ? (viewport.height - 2 * FIT_MARGIN) / line : Infinity,
     ),
   )
   const wide = content.width * zoom
   return {
-    x: column === undefined && wide > room ? FIT_MARGIN : (room - wide) / 2,
+    x: column === undefined && wide > viewport.width ? FIT_MARGIN : (viewport.width - wide) / 2,
     y: FIT_MARGIN,
     zoom,
   }
@@ -72,17 +71,15 @@ export function fitPage(
     readonly height: number
   },
   viewport: Size,
-  right = 0,
 ): CanvasView {
-  const room = viewport.width - right
   const zoom = clampZoom(
     Math.min(
-      (room - 2 * FIT_MARGIN) / page.width,
+      (viewport.width - 2 * FIT_MARGIN) / page.width,
       (viewport.height - 2 * FIT_MARGIN) / page.height,
     ),
   )
   return {
-    x: (room - page.width * zoom) / 2 - page.left * zoom,
+    x: (viewport.width - page.width * zoom) / 2 - page.left * zoom,
     y: FIT_MARGIN - page.top * zoom,
     zoom,
   }
@@ -112,12 +109,6 @@ export function panBy(
     y: keep(view.y, dy, pages.height * view.zoom, viewport.height),
   }
 }
-
-const GLIDE_MS = 325
-export const GLIDE_REST_MS = GLIDE_MS * 6
-
-export const glideAfter = (speed: number, ms: number): number =>
-  speed * GLIDE_MS * (1 - Math.exp(-ms / GLIDE_MS))
 
 export function reveal(
   view: CanvasView,

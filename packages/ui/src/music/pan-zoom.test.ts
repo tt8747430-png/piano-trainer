@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fitWidth, glideAfter, panBy } from './pan-zoom'
+import { fitWidth, panBy } from './pan-zoom'
 
 const PAGE = 794
 const DESK = 24
@@ -51,15 +51,5 @@ describe('panBy', () => {
     const past = { ...view, y: -5000 }
     expect(panBy(past, 0, -10, pages, phone).y).toBe(-5000)
     expect(panBy(past, 0, 10, pages, phone).y).toBe(-4990)
-  })
-})
-
-describe('glideAfter', () => {
-  it('goes on the way the finger went, slower and slower, and comes to rest', () => {
-    const steps = [0, 100, 200, 400].map((ms) => glideAfter(1, ms))
-    expect(steps[0]).toBe(0)
-    expect((steps[1] ?? 0) - (steps[0] ?? 0)).toBeGreaterThan((steps[2] ?? 0) - (steps[1] ?? 0))
-    expect(glideAfter(-1, 200)).toBeCloseTo(-(steps[2] ?? 0))
-    expect(glideAfter(1, 5000)).toBeCloseTo(glideAfter(1, 6000), 0)
   })
 })

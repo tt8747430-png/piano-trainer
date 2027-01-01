@@ -49,7 +49,7 @@ export function EditorSheet({
   onAnchor,
   covered,
 }: {
-  covered?: { readonly right?: number; readonly bottom?: number } | undefined
+  covered?: { readonly bottom: number } | undefined
   onAnchor: (anchor: HTMLDivElement | null) => void
 }) {
   useGestureList()

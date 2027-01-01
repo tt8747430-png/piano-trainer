@@ -13,13 +13,11 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '../lib/cn'
 import { elementsIn } from '../lib/elements'
 import { GRIP_HOOK, SLOT_HOOK } from '../lib/dom-hooks'
-import { REDUCED_MOTION } from '../lib/use-media-query'
+import { createGlide, type PathPoint } from './glide'
 import {
   type CanvasView,
   fitPage,
   fitWidth,
-  glideAfter,
-  GLIDE_REST_MS,
   panBy,
   reveal,
   zoomAt,
@@ -39,8 +37,6 @@ const RING_REACH = 5
 const DRAG_START = 6
 const WHEEL_ZOOM = Math.log(2) / 6 / 100
 const SETTLE_MS = 160
-const FLICK_MS = 80
-const FLICK_LEAST = 0.15
 
 function keepsFinger(target: Element, canvas: Element): boolean {
   if (target === canvas) return false
@@ -66,7 +62,7 @@ export function PageCanvas({
 }: {
   column?: number | undefined
   leastZoom?: number | undefined
-  covered?: { readonly right?: number; readonly bottom?: number } | undefined
+  covered?: { readonly bottom: number } | undefined
   children: ReactNode
 }) {
   const { t } = useTranslation('music')
@@ -74,7 +70,6 @@ export function PageCanvas({
   const content = useRef<HTMLDivElement>(null)
   const screen = useElementSize(viewport)
   const sheet = useElementSize(content)
-  const right = covered?.right ?? 0
   const bottom = covered?.bottom ?? 0
   const view = useRef<CanvasView>({ x: 0, y: 0, zoom: 1 })
   const [zoom, setZoom] = useState(1)
@@ -104,20 +99,14 @@ export function PageCanvas({
     }
     setZoom(next.zoom)
   }, [])
-  const gliding = useRef(0)
-  const stopGlide = useCallback((): boolean => {
-    const was = gliding.current !== 0
-    cancelAnimationFrame(gliding.current)
-    gliding.current = 0
-    return was
-  }, [])
-  useEffect(() => () => void stopGlide(), [stopGlide])
+  const [glide] = useState(createGlide)
+  useEffect(() => () => void glide.stop(), [glide])
   const show = useCallback(
     (next: CanvasView) => {
-      stopGlide()
+      glide.stop()
       place(next)
     },
-    [place, stopGlide],
+    [place, glide],
   )
   const panned = useLatestCallback((from: CanvasView, dx: number, dy: number) => {
     const { offsetWidth: width = 0, offsetHeight: height = 0 } = content.current ?? {}
@@ -127,7 +116,7 @@ export function PageCanvas({
       dx,
       dy,
       { left: (width - across) / 2, width: across, height },
-      { width: screen.width - right, height: screen.height - bottom },
+      { width: screen.width, height: screen.height - bottom },
     )
   })
 
@@ -147,11 +136,11 @@ export function PageCanvas({
             left: (box.left - origin.left) / at,
             right: (box.right - origin.left) / at,
           },
-          { width: screen.width - right, height: screen.height - bottom },
+          { width: screen.width, height: screen.height - bottom },
         ),
       )
     },
-    [show, screen.width, screen.height, right, bottom],
+    [show, screen.width, screen.height, bottom],
   )
   const shift = useCallback(
     (down: number) => {
@@ -178,7 +167,7 @@ export function PageCanvas({
 
   const fit = useCallback(() => {
     if (screen.width <= 0 || sheet.width <= 0) return
-    const whole = fitWidth(sheet, column, screen, { right, line: tallestLine(content.current) })
+    const whole = fitWidth(sheet, column, screen, tallestLine(content.current))
     setFitted(whole.zoom)
     const next = { ...whole, zoom: Math.max(leastZoom ?? 0, whole.zoom) }
     const held = revealed.current?.isConnected ? revealed.current : null
@@ -186,7 +175,7 @@ export function PageCanvas({
     show(held && column === undefined ? { ...next, x: (x * next.zoom) / was } : next)
     const line = held ?? content.current?.querySelector(SLOT_HOOK.is('sheet-system'))
     if (line) bring(line)
-  }, [show, sheet, column, screen, right, bring, leastZoom])
+  }, [show, sheet, column, screen, bring, leastZoom])
 
   useLayoutEffect(() => {
     moved.current = false
@@ -243,7 +232,6 @@ export function PageCanvas({
           height: at.height / scale,
         },
         screen,
-        right,
       ),
     )
   })
@@ -322,31 +310,11 @@ export function PageCanvas({
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
     return true
   }
-  const path = useRef<{ x: number; y: number; at: number }[]>([])
+  const path = useRef<PathPoint[]>([])
   const caught = useRef(false)
-  const glide = () => {
-    const now = performance.now()
-    const recent = path.current.filter(({ at }) => now - at <= FLICK_MS)
-    path.current = []
-    const [first] = recent
-    const last = recent.at(-1)
-    if (!first || !last || last.at === first.at) return
-    if (window.matchMedia(REDUCED_MOTION).matches) return
-    const x = (last.x - first.x) / (last.at - first.at)
-    const y = (last.y - first.y) / (last.at - first.at)
-    if (Math.hypot(x, y) < FLICK_LEAST) return
-    const from = view.current
-    const step = () => {
-      const ms = performance.now() - now
-      const next = panned(from, glideAfter(x, ms), glideAfter(y, ms))
-      place(next)
-      gliding.current = ms < GLIDE_REST_MS ? requestAnimationFrame(step) : 0
-    }
-    gliding.current = requestAnimationFrame(step)
-  }
   const onHandDown = (event: PointerEvent<HTMLDivElement>) => {
     path.current = []
-    caught.current = stopGlide()
+    caught.current = glide.stop()
     if (event.isPrimary) pointers.current.clear()
     if (onSecondFinger(event)) return
     const pressed = event.target
@@ -424,7 +392,8 @@ export function PageCanvas({
     if (pointers.current.size > 0 || !dragging.current) return
     if (event.type !== 'pointercancel') {
       swallowClick()
-      glide()
+      const from = view.current
+      glide.start(path.current, (x, y) => place(panned(from, x, y)))
     }
     dragging.current = false
   }
