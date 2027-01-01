@@ -453,9 +453,15 @@ export function partTitles(
     const place = staffPlace(first)
     return names.staffTitle(names.staffNames[place], place)
   })
+  const inFile = (title: string) => fileTitle(title).toLowerCase()
+  const taken = new Set(titles.map(inFile))
   return titles.map((title, at) => {
-    const before = titles.slice(0, at).filter((each) => each === title).length
-    return before === 0 ? title : `${title} ${before + 1}`
+    if (titles.findIndex((each) => inFile(each) === inFile(title)) === at) return title
+    let number = 2
+    while (taken.has(inFile(`${title} ${number}`))) number += 1
+    const own = `${title} ${number}`
+    taken.add(inFile(own))
+    return own
   })
 }
 

@@ -61,3 +61,53 @@ it.each([
   expect(keySignature(read.key)).toBe(first)
   expect(read.bars.map((bar) => bar.key && keySignature(bar.key))).toEqual(changes)
 })
+
+const turned = (fifths: number, chromatic: number) =>
+  attributes(
+    `<key><fifths>${fifths}</fifths></key><transpose><chromatic>${chromatic}</chromatic></transpose>`,
+  )
+const two = (first: string, second: string) => [opening + first + whole(5), second + whole(5)]
+
+it.each([
+  ['the first part states none', [two('', ''), two(key(2), key(3)), two(key(2), key(3))], 2, 3],
+  ['one part keeps its own', [two(key(0), ''), two(key(2), key(3)), two(key(2), key(3))], 2, 3],
+  [
+    'a part apart restates its own',
+    [two(key(0), key(0)), two(key(2), ''), two(key(2), '')],
+    2,
+    undefined,
+  ],
+  ['the parts transpose', [two(turned(4, -2), turned(5, -2)), two(key(2), key(3))], 2, 3],
+  ['two parts disagree', [two(key(1), key(2)), two(key(0), key(0))], 1, 2],
+])('takes the key most parts agree on at sounding pitch when %s', (_, parts, first, later) => {
+  const read = score(...parts)
+  expect(keySignature(read.key)).toBe(first)
+  expect(read.bars.map((bar) => bar.key && keySignature(bar.key))).toEqual([undefined, later])
+})
+
+const voiced = (voice: string, staff: number, step: string) =>
+  `<note><pitch><step>${step}</step><octave>4</octave></pitch><duration>4</duration><voice>${voice}</voice><type>whole</type><staff>${staff}</staff></note>`
+const back = '<backup><duration>4</duration></backup>'
+
+it.each([
+  [
+    ['RH', 'alto', 'LH'],
+    ['0:1', '0:2', '1:5'],
+  ],
+  [
+    ['1', 'alto', '5'],
+    ['0:1', '0:2', '1:5'],
+  ],
+  [
+    ['2', 'RH', 'LH'],
+    ['0:2', '0:1', '1:5'],
+  ],
+])('numbers the voices named %j', (names, voices) => {
+  const [first = '', second = '', third = ''] = names
+  const read = score([
+    opening +
+      attributes('<staves>2</staves>') +
+      [voiced(first, 1, 'E'), voiced(second, 1, 'C'), voiced(third, 2, 'G')].join(back),
+  ])
+  expect(read.notes.map(({ voice }) => voice).toSorted()).toEqual([...voices].toSorted())
+})

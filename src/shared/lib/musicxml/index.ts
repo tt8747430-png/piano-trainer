@@ -3,12 +3,15 @@ export {
   isPackedScore,
   isZip,
   MxlError,
+  MxlTooLargeError,
+  unpackingRoom,
   unzipMusic,
   unzipScore,
   writeMscz,
   writeMxl,
   type MusicFile,
   type PackedScore,
+  type UnpackingRoom,
 } from './mxl'
 export type { ScoreCredits } from './credits'
 export { readOpus } from './opus'

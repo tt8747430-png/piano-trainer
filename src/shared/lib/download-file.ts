@@ -19,5 +19,7 @@ export function downloadFile(
 
 const UNSAFE = /[/\\:*?"<>|]/g
 
+const NAMELESS = 'Piano Trainer'
+
 export const fileTitle = (title: string): string =>
-  title.replace(UNSAFE, '-').replace(/^[-\s]+|[-\s]+$/g, '')
+  title.replace(UNSAFE, '-').replace(/^[-.\s]+|[-\s]+$/g, '') || NAMELESS

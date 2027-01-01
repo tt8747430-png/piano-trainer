@@ -57,6 +57,9 @@ describe('songOfPastedChart', () => {
     ['{time: 3/4}\n{tempo: 96}\n[C]La', '3/4', 96],
     ['time: 6/8\ntempo: 72 bpm\nC\nla', '6/8', 72],
     ['{time: slow}\n{tempo: 9000}\n[C]La', '4/4', 80],
+    ['Tempo: ♩ = 96\n[C]La', '4/4', 96],
+    ['Tempo: 1/4 = 60\n[C]La', '4/4', 60],
+    ['BPM: 72\n[C]La', '4/4', 72],
     ['[C]La', '4/4', 80],
   ])('%j is in %s at %d', (text, meter, tempo) => {
     expect(made(text).song.music).toMatchObject({ meter, tempo })
@@ -102,10 +105,28 @@ describe('songOfPastedChart', () => {
     expect(header).toEqual({ composer: 'John Newton', subtitle: 'Written for capo 2' })
   })
 
-  it('reads a tuning a half or a whole step down', () => {
-    expect(soundingShift({ capo: '3', tuning: 'Eb Ab Db Gb Bb Eb' })).toBe(2)
-    expect(soundingShift({ tuning: 'whole step down' })).toBe(-2)
-    expect(soundingShift({ tuning: 'standard' })).toBe(0)
+  it.each([
+    [{ capo: '3', tuning: 'Eb Ab Db Gb Bb Eb' }, 2],
+    [{ capo: 'on 3rd fret' }, 3],
+    [{ capo: 'no capo' }, 0],
+    [{ tuning: 'whole step down' }, -2],
+    [{ tuning: 'Full step down' }, -2],
+    [{ tuning: 'D G C F A D' }, -2],
+    [{ tuning: '1/2 step down' }, -1],
+    [{ tuning: 'tuned down a half-step' }, -1],
+    [{ tuning: 'half step up' }, 1],
+    [{ tuning: '1 1/2 steps down' }, -3],
+    [{ tuning: '2 steps down' }, -4],
+    [{ tuning: '-1' }, -1],
+    [{ tuning: 'standard' }, 0],
+    [{ tuning: 'D A D G B E' }, 0],
+  ])('hears a chart written for %j moved by %d half steps', (chart, shift) => {
+    expect(soundingShift(chart)).toBe(shift)
+  })
+
+  it('keeps the bar of a N.C.', () => {
+    expect(sectionsOf('C | G | N.C. | F')[0]?.lines).toEqual(['{verse} C G _ F'])
+    expect(sectionsOf('N.C. C x2')[0]?.lines).toEqual(['{verse} |: _ C :|'])
   })
 
   it('makes no song while a chord cannot be read', () => {

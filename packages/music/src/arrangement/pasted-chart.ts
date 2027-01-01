@@ -17,6 +17,7 @@ interface SlotPlace {
 export interface PastedSlot {
   readonly written: string
   readonly chord: Chord | null
+  readonly silent?: true
   readonly words: string
   readonly hyphen: boolean
   readonly at: SlotPlace | null
@@ -43,6 +44,36 @@ export interface PastedChart extends Readonly<Partial<Record<Directive, string>>
 }
 
 export const DIRECTIVE = new RegExp(`^\\s*(${CHART_DIRECTIVES.join('|')})\\s*:\\s*(.*?)\\s*$`, 'i')
+const BARE_DIRECTIVES: readonly (readonly [Directive, RegExp])[] = [
+  ['tempo', /^\s*bpm\s*[:=]?\s*(\d+)\s*$/i],
+  ['tempo', /^\s*(\d+)\s*bpm\s*$/i],
+  ['tempo', /^[^\p{L}\d=]+=\s*(\d+)(?:\s*bpm)?\s*$/iu],
+  [
+    'capo',
+    /^\s*capo(?:\s+(?:on|at|in))?(?:\s+the)?(?:\s+fret)?\s+(\d+(?:st|nd|rd|th)?(?:\s+fret)?)\s*$/i,
+  ],
+  [
+    'tuning',
+    /^\s*\(?(?:tun(?:ed|ing)\s+)?((?:½|1\/2|half|full|whole)[\s-]*step\s+(?:down|up))\)?\s*$/i,
+  ],
+]
+
+interface Said {
+  readonly name: Directive
+  readonly value: string
+}
+
+function directiveIn(row: string): Said | null {
+  const written = DIRECTIVE.exec(row)
+  const named = written?.[1]?.toLowerCase()
+  if (isDirective(named)) return { name: named, value: written?.[2] ?? '' }
+  for (const [name, pattern] of BARE_DIRECTIVES) {
+    const value = pattern.exec(row)?.[1]
+    if (value !== undefined) return { name, value }
+  }
+  return null
+}
+
 const BRACED = /^\s*\{\s*([a-z_]+)(?:-[\w!]+)?(?:\s*:\s*|\s+|(?=\}))(.*?)\s*\}\s*$/i
 const SHORT_NAMES: Readonly<Record<string, string>> = {
   t: 'title',
@@ -119,8 +150,13 @@ const readSymbol = (text: string): Chord | null =>
 const isMeantAsChord = ({ text }: Token): boolean =>
   !SUNG_WORD.test(text) && (readSymbol(text) !== null || ROOT_WITH_FIGURE.test(text))
 
-const isChordLine = (tokens: readonly Token[]): boolean =>
-  tokens.filter(isMeantAsChord).length * 2 > tokens.length
+const isSilence = ({ text }: Token): boolean => NO_CHORD.test(text)
+
+function isChordLine(tokens: readonly Token[]): boolean {
+  const others = tokens.filter((token) => !isSilence(token))
+  if (others.length === 0) return tokens.length > 0
+  return others.filter(isMeantAsChord).length * 2 > others.length
+}
 
 const cut = (lyric: string, from: number, to: number) => {
   const words = lyric.slice(from, to)
@@ -174,13 +210,47 @@ const overSyllables = (chords: readonly Token[], lyric: string): PlacedChord[] =
   })
 }
 
+const joined = (
+  before: Pick<PastedSlot, 'words' | 'hyphen'>,
+  after: Pick<PastedSlot, 'words'>,
+): string => [before.words, after.words].filter(Boolean).join(before.hyphen ? '' : ' ')
+
+function wordsOffSilence(slots: readonly PastedSlot[]): PastedSlot[] {
+  const sounding = slots.some(({ silent }) => !silent)
+  const sungInSilence = slots.some(({ silent, words }) => silent && words !== '')
+  if (!sungInSilence) return [...slots]
+  if (!sounding) {
+    const words = slots.reduce((sung, slot) => ({ ...slot, words: joined(sung, slot) }))
+    return [{ written: '', chord: null, words: words.words, hyphen: false, at: null }]
+  }
+  const placed: PastedSlot[] = []
+  let waiting: Pick<PastedSlot, 'words' | 'hyphen'> = { words: '', hyphen: false }
+  for (const slot of slots) {
+    if (!slot.silent) {
+      placed.push({ ...slot, words: joined(waiting, slot) })
+      waiting = { words: '', hyphen: false }
+      continue
+    }
+    placed.push({ ...slot, words: '', hyphen: false })
+    const last = placed.findLastIndex(({ silent }) => !silent)
+    const before = placed[last]
+    if (before) placed[last] = { ...before, words: joined(before, slot), hyphen: slot.hyphen }
+    else waiting = { words: joined(waiting, slot), hyphen: slot.hyphen }
+  }
+  return placed
+}
+
 const laid = (chords: readonly PlacedChord[], lyric: string, line: number): PastedSlot[] =>
+  wordsOffSilence(slotsOver(chords, lyric, line))
+
+const slotsOver = (chords: readonly PlacedChord[], lyric: string, line: number): PastedSlot[] =>
   chords.map(({ text, column, from }, index) => {
     const next = chords[index + 1]?.from ?? Math.max(lyric.length, from)
     const { words, hyphen } = cut(lyric, from, next)
     return {
       written: text,
       chord: readSymbol(text),
+      ...(NO_CHORD.test(text) ? { silent: true as const } : {}),
       words,
       hyphen: next < lyric.length && hyphen,
       at: { line, column },
@@ -197,7 +267,8 @@ function namedSection(name: string): string | null {
 
 function chordsInWords(written: string, line: number): PastedLine | null {
   const brackets = [...written.matchAll(BRACKETED)]
-  if (!brackets.some(([, text = '']) => isMeantAsChord({ text, column: 0 }))) return null
+  const isPlayed = (text: string) => NO_CHORD.test(text) || isMeantAsChord({ text, column: 0 })
+  if (!brackets.some(([, text = '']) => isPlayed(text))) return null
   const chords: PlacedChord[] = []
   let words = ''
   let read = 0
@@ -205,7 +276,7 @@ function chordsInWords(written: string, line: number): PastedLine | null {
     const [whole, text = ''] = match
     words += written.slice(read, match.index)
     read = match.index + whole.length
-    if (!text.startsWith('*') && text.trim() !== '' && !NO_CHORD.test(text))
+    if (!text.startsWith('*') && text.trim() !== '')
       chords.push({ text, column: match.index + 1, from: chords.length === 0 ? 0 : words.length })
   }
   words += written.slice(read)
@@ -228,10 +299,15 @@ interface Pending {
 
 const isBlank = (row: string): boolean => row.trim() === ''
 
+function headerIn(row: string): RegExpExecArray | null {
+  const header = HEADER.exec(row)
+  return header && !NO_CHORD.test(header[1] ?? '') ? header : null
+}
+
 const opensPart = (row: string): boolean =>
   BRACED.test(row) ||
-  DIRECTIVE.test(row) ||
-  HEADER.test(row) ||
+  directiveIn(row) !== null ||
+  headerIn(row) !== null ||
   namedSection(BARE_HEADER.exec(row)?.[1] ?? '') !== null
 
 const isPlainWords = (row: string): boolean =>
@@ -320,14 +396,13 @@ export function readPastedChart(text: string): PastedChart {
       return
     }
     if (skipping) return
-    const directive = DIRECTIVE.exec(written)
-    const name = directive?.[1]?.toLowerCase()
-    if (directive && isDirective(name)) {
+    const directive = directiveIn(written)
+    if (directive) {
       flush()
-      obey(name, directive[2] ?? '')
+      obey(directive.name, directive.value)
       return
     }
-    const header = HEADER.exec(written)
+    const header = headerIn(written)
     if (header) {
       flush()
       open(numberLast(header[1] ?? ''), Number(header[2] ?? 1))
@@ -351,9 +426,7 @@ export function readPastedChart(text: string): PastedChart {
     const opened = opening && namedSection(opening[2] ?? '')
     const beside = opened ? ' '.repeat(opening[1]?.length ?? 0) : ''
     const row = opened ? beside + written.slice(beside.length) : written
-    const tokens = tokensOf(row).filter(
-      ({ text: each }) => !BETWEEN_CHORDS.test(each) && !NO_CHORD.test(each),
-    )
+    const tokens = tokensOf(row).filter(({ text: each }) => !BETWEEN_CHORDS.test(each))
     if (tokens.length === 0) return flush()
     const times = tokens.length > 1 ? TIMES.exec(tokens.at(-1)?.text ?? '') : null
     const chords = times ? tokens.slice(0, -1) : tokens
@@ -430,7 +503,7 @@ function withHeldChords(sections: readonly Building[]): PastedSection[] {
 export const slotsToCheck = (chart: PastedChart): PastedSlot[] =>
   chart.sections.flatMap((section) =>
     section.lines.flatMap((line) =>
-      line.slots.filter((slot) => slot.at !== null && slot.chord === null),
+      line.slots.filter((slot) => slot.at !== null && slot.chord === null && !slot.silent),
     ),
   )
 

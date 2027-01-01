@@ -70,7 +70,7 @@ function formOf(score: ReadScore): {
   form: Form
   pattern: PatternId
   methods: Map<string, string>
-  voiced?: Readonly<Record<HandId, ReadonlySet<number>>>
+  drawnApart?: Readonly<Record<HandId, readonly number[]>>
 } {
   const data = readSongFileData(score.appData)
   const total = data?.sections.reduce((sum, s) => sum + s.lines.reduce((a, b) => a + b, 0), 0)
@@ -85,9 +85,7 @@ function formOf(score: ReadScore): {
       form: { sections, marks: data.sections.map((section) => section.heading) },
       pattern: data.pattern,
       methods: new Map(data.methods.map(([bar, chord, method]) => [`${bar} ${chord}`, method])),
-      ...(data.voiced
-        ? { voiced: { rh: new Set(data.voiced.rh), lh: new Set(data.voiced.lh) } }
-        : {}),
+      ...(data.drawnApart ? { drawnApart: data.drawnApart } : {}),
     }
   }
   return { form: foundForm(score), pattern: defaultPattern('song'), methods: new Map() }
@@ -137,15 +135,14 @@ function barChords(
   const inBar = score.chords.filter(
     (chord) => chord.startTick >= bar.startTick && chord.startTick < bar.startTick + bar.ticks,
   )
-  if (inBar.some(({ chord }) => chord === null)) sounding.chord = undefined
-  const placed: { at: Tick; chord: Chord; look?: ChordLook }[] = inBar.flatMap(
-    ({ startTick, chord, look }) =>
-      chord ? [{ at: startTick - bar.startTick, chord, ...(look ? { look } : {}) }] : [],
-  )
-  const [first] = placed
-  if (first && first.at > 0 && sounding.chord) placed.unshift({ at: 0, chord: sounding.chord })
-  if (!first && sounding.chord) placed.push({ at: 0, chord: sounding.chord })
-  sounding.chord = placed.at(-1)?.chord ?? sounding.chord
+  const placed: { at: Tick; chord: Chord; look?: ChordLook }[] = []
+  const [first] = inBar
+  if (sounding.chord && (!first || first.startTick > bar.startTick))
+    placed.push({ at: 0, chord: sounding.chord })
+  for (const { startTick, chord, look } of inBar) {
+    sounding.chord = chord ?? undefined
+    if (chord) placed.push({ at: startTick - bar.startTick, chord, ...(look ? { look } : {}) })
+  }
   return placed.map(({ at, chord, look }, place) => {
     const method = methods.get(`${index} ${place}`)
     return { at, chord, ...(method ? { method } : {}), ...(look ? { look } : {}) }
@@ -190,15 +187,17 @@ function handVoices(read: readonly ReadNote[]): ReadonlyMap<number, NoteVoice> {
   return voices
 }
 
+const APP_VOICES = 2
+
 function inVoices(
   notes: readonly PlacedNote[],
   read: readonly ReadNote[],
-  voicedIn: ((tick: Tick) => boolean) | null,
+  isDrawnApart: (tick: Tick) => boolean,
 ): PlacedNote[] {
   const voices = handVoices(read)
   return notes.map((n, i): PlacedNote => {
     const at = read[i]
-    if (voicedIn && !voicedIn(n.startTick)) return n
+    if (isDrawnApart(n.startTick)) return n
     const voice = at && voices.get(voiceNumber(at))
     return voice === undefined ? n : { ...n, ...voiceField(voice) }
   })
@@ -409,13 +408,9 @@ function pianoPartOf(score: ReadScore): ReadPart | undefined {
 
 export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCounts } {
   const leftOut: Partial<Record<LeftKind, number>> = { ...score.leftOut }
-  const { form, pattern, methods, voiced } = formOf(score)
+  const { form, pattern, methods, drawnApart } = formOf(score)
   const barAt = (tick: Tick) =>
     score.bars.findIndex((bar) => tick >= bar.startTick && tick < bar.startTick + bar.ticks)
-  const voicedIn = (hand: HandId) => {
-    const bars = voiced?.[hand]
-    return bars ? (tick: Tick) => bars.has(barAt(tick)) : null
-  }
   const pianoPart = pianoPartOf(score)
   const { rhStaff, lhStaff, more, extras } = pianoStaves(score, pianoPart)
   const ossiaBeside = (side: -1 | 1): number | undefined => {
@@ -536,15 +531,24 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
   const kept = keptTempo(tempo)
   const opening = Math.round(kept * TICKS_PER_BEAT) / TICKS_PER_BEAT
   const tempoTo = tempoUpTo(opening, score.tempoTo)
+  const stillDrawnApart = (hand: HandId, read: readonly ReadNote[]) => {
+    const bars = new Set(
+      drawnApart?.[hand].filter((bar) => {
+        const inBar = read.filter((n) => barAt(n.startTick) === bar)
+        return new Set(inBar.map(voiceNumber)).size <= APP_VOICES
+      }),
+    )
+    return (tick: Tick) => bars.has(barAt(tick))
+  }
   const rhNotes = inVoices(
     notesOn(rhStaff).map((n) => draftNote(n, end)),
     notesOn(rhStaff),
-    voicedIn('rh'),
+    stillDrawnApart('rh', notesOn(rhStaff)),
   )
   const lhNotes = inVoices(
     notesOn(lhStaff).map((n) => draftNote(n, end)),
     notesOn(lhStaff),
-    voicedIn('lh'),
+    stillDrawnApart('lh', notesOn(lhStaff)),
   )
   const placed: PlacedLayer[] = [
     { staff: rhStaff, layer: 'rh', read: notesOn(rhStaff), notes: rhNotes },

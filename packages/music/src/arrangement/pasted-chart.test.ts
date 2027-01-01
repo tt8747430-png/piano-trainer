@@ -42,6 +42,21 @@ describe('readPastedChart', () => {
     })
   })
 
+  it.each([
+    ['BPM: 72', { tempo: '72' }],
+    ['72 bpm', { tempo: '72' }],
+    ['♩ = 96', { tempo: '96' }],
+    ['Capo on 3rd fret', { capo: '3rd fret' }],
+    ['Capo 2', { capo: '2' }],
+    ['(Tuned 1/2 step down)', { tuning: '1/2 step down' }],
+    ['Full step down', { tuning: 'Full step down' }],
+  ])('takes the line %j for what it says, not for words', (line, said) => {
+    const bare = readPastedChart(`${line}\nC\nla`)
+    expect(bare).toMatchObject(said)
+    expect(bare.title).toBeUndefined()
+    expect(slots(bare, 0, 0)).toEqual([['C', 'la']])
+  })
+
   it('reads each [section] with its repeats', () => {
     expect(chart.sections.map((section) => [section.name, section.times])).toEqual([
       ['Intro', 1],
@@ -276,15 +291,49 @@ describe('what stands between the chords', () => {
   it.each([
     ['C - G - Am – F', ['C', 'G', 'Am', 'F']],
     ['C  G*  Am**', ['C', 'G', 'Am']],
-    ['C  N.C.  G', ['C', 'G']],
+    ['C  N.C.  G', ['C', 'N.C.', 'G']],
   ])('%j has the chords %j, none to check', (text, written) => {
     const chart = readPastedChart(text)
     expect(slots(chart, 0, 0)?.map(([each]) => each)).toEqual(written)
     expect(slotsToCheck(chart)).toEqual([])
   })
 
-  it('is left out when it is tablature or a line without a chord', () => {
-    const chart = readPastedChart('e|--0--2--|\nB|-1h3--3b-|\nN.C.\nC  G\nla la')
+  it.each([
+    [
+      'C  N.C.  G\nla la   lo',
+      [
+        ['C', 'la la'],
+        ['N.C.', ''],
+        ['G', 'lo'],
+      ],
+    ],
+    [
+      'N.C.  C\nOh    my',
+      [
+        ['N.C.', ''],
+        ['C', 'Oh my'],
+      ],
+    ],
+    [
+      '[C]La [N.C.]la [G]lo',
+      [
+        ['C', 'La la'],
+        ['N.C.', ''],
+        ['G', 'lo'],
+      ],
+    ],
+    ['C\nla\nN.C.\nlo', [['C', 'lo']]],
+    ['C\nla\n\nN.C.', [['N.C.', '']]],
+    ['C\nla\n[N.C.]', [['N.C.', '']]],
+  ])('keeps the bar without a chord in %j, its words on a chord', (text, last) => {
+    const chart = readPastedChart(text)
+    expect(chart.sections).toHaveLength(1)
+    expect(slots(chart, 0, (chart.sections[0]?.lines.length ?? 0) - 1)).toEqual(last)
+    expect(slotsToCheck(chart)).toEqual([])
+  })
+
+  it('is left out when it is tablature', () => {
+    const chart = readPastedChart('e|--0--2--|\nB|-1h3--3b-|\nC  G\nla la')
     expect(chart.sections.flatMap((section) => section.lines)).toHaveLength(1)
   })
 })

@@ -1,3 +1,4 @@
+import { agreedKeys, type StatedKey } from './agreed-keys'
 import { type ScoreCredits, copyrightOf, creditOf, musicBy, oneLine, subtitleOf } from './credits'
 import { readFingeringXml } from './fingering-text'
 import { isItalicLyric, lyricJoins, lyricText } from './lyric-text'
@@ -174,6 +175,7 @@ import {
 import { joinSuspensions, readFiguredBass, type FigureRow, type FiguresRead } from './figured-bass'
 import { barCounts, numberedBar } from './bar-numbers'
 import { withoutStylePlaces } from './style-places'
+import { withNumberedVoices } from './named-voices'
 import { withoutTablature } from './tablature'
 import { readTempos, type PlacedTempo, type WrittenTempo } from './tempo-marks'
 
@@ -747,7 +749,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   const rawParts = partsOf(root).map(({ id, measures }) => {
     const notated = withoutTablature(measures)
     tabStaves += notated.dropped
-    return { id, measures: notated.measures }
+    return { id, measures: withNumberedVoices(notated.measures) }
   })
   if (tabStaves > 0) leave('tablature', tabStaves)
   if (rawParts.length === 0 || rawParts.every((part) => part.measures.length === 0))
@@ -838,8 +840,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   const sostenuto = new Set<string>()
   const chords = new Map<Tick, { readonly chord: Chord; readonly look?: ChordLook } | null>()
   const bars: { -readonly [K in keyof ReadBar]?: ReadBar[K] }[] = []
-  let key: Key | undefined
-  let modeless = false
+  const statedKeys = new Map<number, Map<number, StatedKey>>()
   let announced: readonly Meter[] = []
   const tempos: PlacedTempo[] = []
   const rehearsals = new Map<number, string>()
@@ -1031,12 +1032,16 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               const read = written && transposedKey(written, atConcert ? 0 : transpose)
               if (written && read) tonics = { written: written.tonic, sounding: read.tonic }
               if (!read) leave('keys')
-              else if (index === 0) {
-                if (!key || p === leader) {
-                  key = read
-                  modeless = !textAt(keyElement, 'mode')
-                }
-              } else if (p === leader) bar.key = read
+              else {
+                const inBar = statedKeys.get(index) ?? new Map<number, StatedKey>()
+                statedKeys.set(index, inBar)
+                inBar.set(p, {
+                  part: p,
+                  key: read,
+                  modeless: !textAt(keyElement, 'mode'),
+                  transposed: !atConcert && transpose !== 0,
+                })
+              }
             }
             const time = childOf(child, 'time')
             if (time && p === leader && index === 0) {
@@ -1550,10 +1555,14 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
 
   const firstBarEnd = (starts[0] ?? 0) + (lengths[0] ?? 0)
   const lastBarStart = starts.at(-1) ?? 0
+  const keys = agreedKeys(statedKeys, leader)
+  for (const [index, stated] of keys) if (index > 0) barAt(index).key = stated.key
+  const opening = keys.get(0)
+  const key = opening?.key
   const plainMajor = key && !key.minor && !key.mode && !key.open ? keySignature(key) : undefined
   const opensMinor =
     plainMajor !== undefined &&
-    (modeless
+    (opening?.modeless
       ? inferMinor(plainMajor, read, { firstBarEnd, lastBarStart, title: title?.trim() })
       : minorByTitle(plainMajor, title?.trim() ?? '', { notes: read, lastBarStart }))
   const keyRead = opensMinor ? signatureKey(plainMajor, true) : key

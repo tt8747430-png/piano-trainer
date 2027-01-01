@@ -1,4 +1,5 @@
 import {
+  type PieceStaff,
   choirPairOf,
   choirVoiceOf,
   noteStaff,
@@ -13,7 +14,7 @@ import { writeZip } from '@/shared/lib/zip'
 import { NOTE_VOICES, type NoteVoice } from '@piano/music'
 import { playedBy, type PerformanceNote } from '@piano/music/arrangement'
 import { singleStaff, type StaffId } from '@piano/music/notation'
-import { bounced, heardInOrder, type AudioExport, type HeardMusic } from './export-audio'
+import { bounced, heardInOrder, type HeardMusic } from './export-audio'
 
 const OTHERS = 0.3
 const PEAK = 0.9
@@ -29,6 +30,9 @@ export type PracticePart =
     }
 
 type HeardNote = Pick<PerformanceNote, 'hand' | 'plays' | 'staff' | 'voice'>
+
+export const hasPracticeTracks = (staves: readonly Pick<PieceStaff, 'extra'>[]): boolean =>
+  staves.some(({ extra }) => extra === undefined)
 
 export function practiceParts(
   notes: readonly HeardNote[],
@@ -77,17 +81,15 @@ export interface PracticeMusic extends HeardMusic {
 export async function exportPracticeTracks(
   audio: AudioOutput,
   { performance, tempo, followedBy = [], title, tracks }: PracticeMusic,
-): Promise<AudioExport> {
+): Promise<void> {
   const heard = heardInOrder([{ performance, tempo }, ...followedBy])
   const files: { readonly name: string; readonly data: Uint8Array<ArrayBuffer> }[] = []
   for (const [at, { part, name }] of tracks.entries()) {
-    const made = await bounced(audio, heard, practiceGain(part))
-    if (!made.ok) return made
+    const made = await bounced(audio, { ...heard, gain: practiceGain(part) })
     files.push({
       name: fileNamed(fileTitle(`${at + 1} ${name}`), FILE_FORMATS.wav),
       data: wavFile([monoAtFullLevel(made.channels)], made.sampleRate),
     })
   }
   downloadFile(await writeZip(files), fileTitle(title), FILE_FORMATS.zip)
-  return { ok: true }
 }

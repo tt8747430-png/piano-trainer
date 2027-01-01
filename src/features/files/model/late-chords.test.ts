@@ -24,3 +24,24 @@ it('writes a bar whose first chord comes later to MusicXML and reads it back as 
   const again = readSong(songOfMusicXml(xml, 'late.musicxml')).song.music
   expect(chordsOf(again)).toEqual([['G7 on 3'], ['F on 2', 'C on 3'], [], ['G on 4'], ['C on 1']])
 })
+
+const C_CHORD = '<harmony><root><root-step>C</root-step></root><kind>major</kind></harmony>'
+const SILENT = '<harmony><kind text="N.C.">none</kind></harmony>'
+const quarter =
+  '<note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><type>quarter</type></note>'
+const measure = (...before: readonly string[]) =>
+  Array.from({ length: 4 }, (_, beat) => `${before[beat] ?? ''}${quarter}`).join('')
+
+it.each([
+  ['after a chord in its bar', [[C_CHORD, '', SILENT], [], []], [['C on 1'], [], []]],
+  ['under a held chord', [[C_CHORD], ['', '', SILENT], []], [['C on 1'], ['C on 1'], []]],
+  [
+    'before a chord in its bar',
+    [[C_CHORD], [SILENT, '', C_CHORD], []],
+    [['C on 1'], ['C on 3'], ['C on 1']],
+  ],
+])('ends the chord where N.C. stands: %s', (_, bars, chords) => {
+  const measures = bars.map((bar, i) => `<measure number="${i + 1}">${measure(...bar)}</measure>`)
+  const xml = `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Voice</part-name></score-part></part-list><part id="P1">${measures.join('').replace('<measure number="1">', '<measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>')}</part></score-partwise>`
+  expect(chordsOf(readSong(songOfMusicXml(xml, 'silent.musicxml')).song.music)).toEqual(chords)
+})

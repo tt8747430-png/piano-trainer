@@ -96,6 +96,13 @@ function pressesOf(turns: readonly PedalTurn[], end: number): { down: number; up
   return presses
 }
 
+interface StruckKey {
+  readonly on: number
+  velocity: number
+  strikes: number
+  note?: { -readonly [K in keyof MidiNote]: MidiNote[K] }
+}
+
 function listAt<K, V>(lists: Map<K, V[]>, key: K): V[] {
   const list = lists.get(key) ?? []
   lists.set(key, list)
@@ -135,7 +142,7 @@ export function readMidiFile(bytes: Uint8Array, mostNotes = Infinity): MidiFile 
     let tick = 0
     let status = 0
     let name: string | undefined
-    const held = new Map<string, { on: number; velocity: number }>()
+    const held = new Map<string, StruckKey>()
     const notes = new Map<number, MidiNote[]>()
     const variable = () => {
       let value = 0
@@ -150,13 +157,25 @@ export function readMidiFile(bytes: Uint8Array, mostNotes = Infinity): MidiFile 
       const id = `${channel} ${key}`
       const struck = held.get(id)
       if (!struck) return
-      held.delete(id)
-      listAt(notes, channel).push({
-        key,
-        on: struck.on,
-        off: Math.max(tick, struck.on + 1),
-        velocity: struck.velocity,
-      })
+      const off = Math.max(tick, struck.on + 1)
+      if (struck.note) struck.note.off = off
+      else {
+        struck.note = { key, on: struck.on, off, velocity: struck.velocity }
+        listAt(notes, channel).push(struck.note)
+      }
+      struck.strikes -= 1
+      if (struck.strikes === 0) held.delete(id)
+    }
+    const strike = (channel: number, key: number, velocity: number) => {
+      const id = `${channel} ${key}`
+      const ringing = held.get(id)
+      if (ringing?.on === tick && !ringing.note) {
+        ringing.strikes += 1
+        ringing.velocity = Math.max(ringing.velocity, velocity)
+        return
+      }
+      if (ringing && !ringing.note) release(channel, key)
+      held.set(id, { on: tick, velocity, strikes: 1 })
     }
     while (p < end) {
       tick += variable()
@@ -202,13 +221,13 @@ export function readMidiFile(bytes: Uint8Array, mostNotes = Infinity): MidiFile 
         struckNotes += 1
         if (struckNotes > mostNotes)
           throw new MidiFileTooLongError(`The file has more than ${mostNotes} notes`)
-        release(channel, first)
-        held.set(`${channel} ${first}`, { on: tick, velocity: second })
+        strike(channel, first, second)
       } else if (kind === 0x80 || kind === 0x90) release(channel, first)
       else if (kind === 0xb0 && first === SUSTAIN)
         listAt(pedalTurns, channel).push({ tick, down: second >= PRESSED })
     }
-    for (const id of [...held.keys()]) {
+    for (const [id, { note }] of [...held]) {
+      if (note) continue
       const [channel = 0, key = 0] = id.split(' ').map(Number)
       release(channel, key)
     }

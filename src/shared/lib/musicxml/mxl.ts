@@ -1,11 +1,29 @@
 import { CENTRAL_FILE, DEFLATED, END_OF_DIRECTORY, LOCAL_FILE, STORED, writeZip } from '../zip'
 import { decodeXml, childAt, childrenOf, parseXml, XmlError } from './xml'
 
-const CONTAINER = 'META-INF/container.xml'
 import { FILE_FORMATS, fileNamed } from '../file-format'
+
+const CONTAINER = 'META-INF/container.xml'
 
 export class MxlError extends Error {
   override readonly name = 'MxlError'
+}
+
+export class MxlTooLargeError extends Error {
+  override readonly name = 'MxlTooLargeError'
+}
+
+const MOST_UNPACKED_BYTES = 200 * 1024 * 1024
+
+export interface UnpackingRoom {
+  left: number
+}
+
+export const unpackingRoom = (left = MOST_UNPACKED_BYTES): UnpackingRoom => ({ left })
+
+const take = (room: UnpackingRoom, bytes: number) => {
+  room.left -= bytes
+  if (room.left < 0) throw new MxlTooLargeError('The archive unpacks to more than a song holds')
 }
 
 export const isZip = (bytes: Uint8Array): boolean =>
@@ -50,17 +68,24 @@ function entriesOf(bytes: Uint8Array): Entry[] {
   return entries
 }
 
-async function contentOf(bytes: Uint8Array, entry: Entry): Promise<Uint8Array> {
+async function contentOf(
+  bytes: Uint8Array,
+  entry: Entry,
+  room: UnpackingRoom,
+): Promise<Uint8Array> {
   try {
-    return await inflatedOf(bytes, entry)
+    return await inflatedOf(bytes, entry, room)
   } catch (error) {
-    if (error instanceof MxlError) throw error
-
+    if (error instanceof MxlError || error instanceof MxlTooLargeError) throw error
     throw new MxlError(`${entry.name} in the archive does not inflate`, { cause: error })
   }
 }
 
-async function inflatedOf(bytes: Uint8Array, entry: Entry): Promise<Uint8Array> {
+async function inflatedOf(
+  bytes: Uint8Array,
+  entry: Entry,
+  room: UnpackingRoom,
+): Promise<Uint8Array> {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   if (view.getUint32(entry.local, true) !== LOCAL_FILE)
     throw new MxlError(`${entry.name} has no local header at byte ${entry.local}`)
@@ -70,10 +95,22 @@ async function inflatedOf(bytes: Uint8Array, entry: Entry): Promise<Uint8Array> 
     view.getUint16(entry.local + 26, true) +
     view.getUint16(entry.local + 28, true)
   const data = bytes.slice(start, start + entry.size)
-  if (entry.method === STORED) return data
+  if (entry.method === STORED) {
+    take(room, data.length)
+    return data
+  }
   if (entry.method !== DEFLATED)
     throw new MxlError(`${entry.name} is packed with ZIP method ${entry.method}`)
-  const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))
+  const counted = new TransformStream<Uint8Array<ArrayBuffer>, Uint8Array<ArrayBuffer>>({
+    transform(chunk, through) {
+      take(room, chunk.length)
+      through.enqueue(chunk)
+    },
+  })
+  const stream = new Blob([data])
+    .stream()
+    .pipeThrough(new DecompressionStream('deflate-raw'))
+    .pipeThrough(counted)
   return new Uint8Array(await new Response(stream).arrayBuffer())
 }
 
@@ -85,14 +122,17 @@ export interface PackedScore {
   readonly style?: string
 }
 
-export async function unzipScore(bytes: Uint8Array): Promise<PackedScore> {
+export async function unzipScore(
+  bytes: Uint8Array,
+  room: UnpackingRoom = unpackingRoom(),
+): Promise<PackedScore> {
   const entries = entriesOf(bytes)
   const byName = new Map(entries.map((entry) => [entry.name, entry]))
   const container = byName.get(CONTAINER)
   let path: string | undefined
   if (container) {
     try {
-      const root = parseXml(decodeXml(await contentOf(bytes, container)))
+      const root = parseXml(decodeXml(await contentOf(bytes, container, room)))
       const rootfiles = childAt(root, 'rootfiles')
 
       path = (rootfiles ? childrenOf(rootfiles, 'rootfile') : [])
@@ -108,8 +148,8 @@ export async function unzipScore(bytes: Uint8Array): Promise<PackedScore> {
   if (!score) throw new MxlError(`No score among ${entries.length} files in the archive`)
   const style = byName.get(STYLE_FILE)
   return {
-    text: decodeXml(await contentOf(bytes, score)),
-    ...(style ? { style: decodeXml(await contentOf(bytes, style)) } : {}),
+    text: decodeXml(await contentOf(bytes, score, room)),
+    ...(style ? { style: decodeXml(await contentOf(bytes, style, room)) } : {}),
   }
 }
 
@@ -124,11 +164,14 @@ export interface MusicFile {
   readonly bytes: Uint8Array
 }
 
-export const unzipMusic = (bytes: Uint8Array): Promise<MusicFile[]> =>
+export const unzipMusic = (
+  bytes: Uint8Array,
+  room: UnpackingRoom = unpackingRoom(),
+): Promise<MusicFile[]> =>
   Promise.all(
     entriesOf(bytes)
       .filter(({ name }) => MUSIC_FILE.test(name) && !HIDDEN.test(name))
-      .map(async (entry) => ({ name: entry.name, bytes: await contentOf(bytes, entry) })),
+      .map(async (entry) => ({ name: entry.name, bytes: await contentOf(bytes, entry, room) })),
   )
 
 const ROOT_SCORE = fileNamed('score', FILE_FORMATS.musicXml)

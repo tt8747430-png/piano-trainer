@@ -9,11 +9,13 @@ import {
   MxlError,
   NotAScoreError,
   readOpus,
+  unpackingRoom,
   unzipMusic,
   unzipScore,
   type MusicFile,
   type NamedPart,
   type PackedScore,
+  type UnpackingRoom,
 } from '@/shared/lib/musicxml'
 import { isMidiFile, readMidiFile, type MidiFile } from '@/shared/lib/read-midi-file'
 import { LEFT_KINDS, type LeftKind } from './draft-of-score'
@@ -89,12 +91,14 @@ class UnreadFile extends Error {
   }
 }
 
-const namedSources = (file: MusicFile): Promise<ScoreSources> =>
-  sourcesOf(file).catch((error: unknown) => {
+const namedSources = (file: MusicFile, room: UnpackingRoom): Promise<ScoreSources> =>
+  sourcesOf(file, room).catch((error: unknown) => {
     throw error instanceof UnreadFile ? error : new UnreadFile(lastPart(file.name), error)
   })
 
-async function sourcesIn(files: readonly MusicFile[]): Promise<ScoreSources> {
+async function sourcesIn(files: readonly MusicFile[], room: UnpackingRoom): Promise<ScoreSources> {
+  const read = (some: readonly MusicFile[]) =>
+    Promise.all(some.map((file) => namedSources(file, room)))
   for (const file of files) {
     const opus = /xml$/i.test(file.name) ? readOpus(decodeXml(file.bytes)) : null
     if (!opus) continue
@@ -104,27 +108,28 @@ async function sourcesIn(files: readonly MusicFile[]): Promise<ScoreSources> {
       if (!score) throw new MxlError(`${path} is named in the opus and missing`)
       return score
     })
-    const read = await Promise.all(scores.map(namedSources))
+    const named = await read(scores)
     return {
       ...(opus.title ? { title: opus.title } : {}),
-      sources: read.flatMap(({ sources }) => sources),
+      sources: named.flatMap(({ sources }) => sources),
     }
   }
-  const read = await Promise.all(files.toSorted(byName).map(namedSources))
-  const [only] = read
-  return read.length === 1 && only ? only : { sources: read.flatMap(({ sources }) => sources) }
+  const all = await read(files.toSorted(byName))
+  const [only] = all
+  return all.length === 1 && only ? only : { sources: all.flatMap(({ sources }) => sources) }
 }
 
-async function sourcesOf({ name, bytes }: MusicFile): Promise<ScoreSources> {
+async function sourcesOf({ name, bytes }: MusicFile, room: UnpackingRoom): Promise<ScoreSources> {
   if (isMidiFile(bytes)) {
     const file = readMidiFile(bytes, MOST_NOTES)
     return { sources: [{ kind: 'midi', name: lastPart(name), file }] }
   }
   if (!isZip(bytes)) return { sources: [scoreSource(lastPart(name), { text: decodeXml(bytes) })] }
-  if (!isPackedScore(bytes) && !PACKED_SCORE.test(name)) return sourcesIn(await unzipMusic(bytes))
-  const packed = await unzipScore(bytes)
+  if (!isPackedScore(bytes) && !PACKED_SCORE.test(name))
+    return sourcesIn(await unzipMusic(bytes, room), room)
+  const packed = await unzipScore(bytes, room)
   return readOpus(packed.text)
-    ? sourcesIn(await unzipMusic(bytes))
+    ? sourcesIn(await unzipMusic(bytes, room), room)
     : { sources: [scoreSource(lastPart(name), packed)] }
 }
 
@@ -191,7 +196,7 @@ export async function readSongFiles(files: readonly SongFile[]): Promise<ReadFil
   if (read.length < files.length) return refused('not-read', files[opened.indexOf(null)]?.name)
   let found: ScoreSources
   try {
-    found = await sourcesIn(read)
+    found = await sourcesIn(read, unpackingRoom())
   } catch (error) {
     if (!(error instanceof UnreadFile)) return refusalOf(error)
     const refusal = refusalOf(error.cause)

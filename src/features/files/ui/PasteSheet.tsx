@@ -13,6 +13,7 @@ import { cn, useKeyName } from '@piano/ui/lib'
 import { printedSymbol, transposedKey, pitchClass } from '@piano/music'
 import { Dialog, Field } from '@piano/ui'
 import {
+  capoOf,
   sectionHead,
   songOfPastedChart,
   soundingShift,
@@ -36,7 +37,7 @@ function Slot({
   const { t } = useTranslation('songs')
   const [typed, setTyped] = useState(slot.written)
   const head =
-    slot.chord === null && slot.at ? (
+    slot.chord === null && slot.at && !slot.silent ? (
       <Field
         holds="code"
         label={t('import.paste.checkLabel')}
@@ -129,7 +130,7 @@ export function PasteSheet({
   const chart = useMemo(() => readPastedChart(text), [text])
   const checks = slotsToCheck(chart).length
   const title = name ?? chart.title ?? ''
-  const capo = Number.parseInt(chart.capo ?? '', 10)
+  const capo = capoOf(chart)
   const subtitle =
     [
       capo > 0 ? t('import.paste.writtenFor', { n: capo }) : null,
@@ -143,8 +144,10 @@ export function PasteSheet({
   )
   const written = useMemo(() => keyOfPastedChart(chart), [chart])
   const sounding = written ? transposedKey(written, pitchClass(soundingShift(chart))) : null
-  const symbol = (slot: PastedSlot) =>
-    slot.chord && written && sounding ? soundingSymbol(slot.chord, written, sounding) : ''
+  const symbol = (slot: PastedSlot) => {
+    if (slot.silent) return slot.written
+    return slot.chord && written && sounding ? soundingSymbol(slot.chord, written, sounding) : ''
+  }
   const facts = sounding
     ? capo > 0
       ? t('import.paste.capo', { key: keyName(sounding), n: capo })

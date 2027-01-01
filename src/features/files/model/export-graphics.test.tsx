@@ -290,6 +290,23 @@ describe('the parts of a song', () => {
   })
 })
 
+it.each([
+  [
+    ['Violin', 'Violin 2', 'Violin'],
+    ['Violin', 'Violin 2', 'Violin 3'],
+  ],
+  [
+    ['Horn: F', 'Flute', 'Horn- F'],
+    ['Horn: F', 'Flute', 'Horn- F 2'],
+  ],
+])('the parts %j are saved as %j, each in its own file', (staffNames, titles) => {
+  const music: PieceMusic = {
+    ...SUITE,
+    staves: staffNames.map((name) => ({ name, notes: 'C5/4 | G4/4 | E5/4 | D5/4' })),
+  }
+  expect(partTitles(music, { ...NAMES, staffNames })).toEqual([...titles, 'Piano'])
+})
+
 describe('a title page in a file', () => {
   it('stands at the height the page shows it, with the bare names', async () => {
     const music: PieceMusic = {

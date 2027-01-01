@@ -44,22 +44,55 @@ export function sectionHead(name: string | null): SectionMark {
 
 const MOST_SIGNED_REPEATS = 9
 const USUAL_TEMPO = 80
+const SILENT_BAR = '_'
 
 function tempoOf(chart: Pick<PastedChart, 'tempo'>): number {
-  const given = Number.parseInt(chart.tempo ?? '', 10)
+  const said = chart.tempo ?? ''
+  const given = Number(/\d+/.exec(said.slice(said.lastIndexOf('=') + 1))?.[0])
   return given >= PIECE_TEMPO.min && given <= PIECE_TEMPO.max ? given : USUAL_TEMPO
 }
 
-export function soundingShift(chart: Pick<PastedChart, 'capo' | 'tuning'>): number {
-  const capo = Number.parseInt(chart.capo ?? '', 10)
-  const tuning = chart.tuning ?? ''
-  const down = /whole\s*step\s*down|D\s+G\s+C\s+F\s+A\s+D|-\s*2\b/i.test(tuning)
-    ? 2
-    : /half\s*step\s*down|E[b♭]\s+A[b♭]|D#\s+G#|-\s*1\b/i.test(tuning)
-      ? 1
-      : 0
-  return (Number.isInteger(capo) && capo > 0 && capo < 12 ? capo : 0) - down
+const MOST_FRETS = 11
+
+export function capoOf(chart: Pick<PastedChart, 'capo'>): number {
+  const fret = Number(/\d+/.exec(chart.capo ?? '')?.[0] ?? 0)
+  return fret <= MOST_FRETS ? fret : 0
 }
+
+const STEP_SIZES: Readonly<Record<string, number>> = {
+  half: 1,
+  '½': 1,
+  '1/2': 1,
+  whole: 2,
+  full: 2,
+  '1': 2,
+  '1½': 3,
+  '1 1/2': 3,
+  '2': 4,
+}
+const SIZE = '1\\s*½|1\\s+1/2|1/2|½|half|whole|full|1|2'
+const STEPS = new RegExp(`(?<![\\d/])(${SIZE})[\\s-]*(?:a\\s+)?steps?\\s*(down|up)`, 'i')
+const STEPS_AFTER = new RegExp(`(down|up)\\s+(?:by\\s+)?(?:a\\s+)?(${SIZE})[\\s-]*steps?`, 'i')
+const WHOLE_STEP_DOWN = /D\s+G\s+C\s+F\s+A\s+D|-\s*2\b/i
+const HALF_STEP_DOWN = /E[b♭]\s+A[b♭]|D#\s+G#|-\s*1\b/i
+
+function tuningShift(tuning: string): number {
+  const [, size, way] = STEPS.exec(tuning) ?? []
+  const [, wayFirst, sizeAfter] = STEPS_AFTER.exec(tuning) ?? []
+  const said = (size ?? sizeAfter)
+    ?.toLowerCase()
+    .replace(/^1\s*½$/, '1½')
+    .replace(/\s+/, ' ')
+  if (said !== undefined) {
+    const semitones = STEP_SIZES[said] ?? 0
+    return (way ?? wayFirst)?.toLowerCase() === 'up' ? semitones : -semitones
+  }
+  if (WHOLE_STEP_DOWN.test(tuning)) return -2
+  return HALF_STEP_DOWN.test(tuning) ? -1 : 0
+}
+
+export const soundingShift = (chart: Pick<PastedChart, 'capo' | 'tuning'>): number =>
+  capoOf(chart) + tuningShift(chart.tuning ?? '')
 
 export const soundingSymbol = (chord: Chord, written: Key, sounding: Key): string =>
   chordSymbol(transposeChord(chord, written.tonic, sounding.tonic))
@@ -112,6 +145,7 @@ export function songOfPastedChart(
   }
   const lineOf = (line: PastedLine): WrittenLine | null => {
     const bars = line.slots.flatMap((slot) => {
+      if (slot.silent) return [SILENT_BAR]
       if (!slot.chord) return []
       const words = slot.hyphen ? `${slot.words}-` : slot.words
       const change = changes.get(slot) ?? ''

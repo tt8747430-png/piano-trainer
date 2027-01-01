@@ -63,7 +63,7 @@ export function createPianoSound({
 
   const measure = async () => {
     if (running) return
-    const found = await read()
+    const found = await read().catch(() => null)
     if (running) return
     show(
       found
@@ -100,7 +100,9 @@ export function createPianoSound({
       if (running) return
       const run = new AbortController()
       running = run
-      const found = await read()
+      const found = await read().catch(() => null)
+      if (!found && !run.signal.aborted && state.state === 'known')
+        show({ ...state, downloading: false, failed: true })
       if (found && !run.signal.aborted) {
         const { cache, left, total } = found
         let { kept } = found

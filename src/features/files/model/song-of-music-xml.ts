@@ -10,6 +10,7 @@ import {
 } from '@/entities/piece'
 import {
   MxlError,
+  MxlTooLargeError,
   NotAScoreError,
   OldMuseScoreError,
   readMusicXml,
@@ -46,7 +47,8 @@ export type RefusedFile = Exclude<SongFileResult, { readonly ok: true }>
 export function refusalOf(error: unknown): RefusedFile {
   if (error instanceof NotAScoreError) return { ok: false, problem: 'not-a-score' }
   if (error instanceof OldMuseScoreError) return { ok: false, problem: 'old-musescore' }
-  if (error instanceof MidiFileTooLongError) return { ok: false, problem: 'too-large' }
+  if (error instanceof MidiFileTooLongError || error instanceof MxlTooLargeError)
+    return { ok: false, problem: 'too-large' }
   if (error instanceof XmlError || error instanceof MxlError || error instanceof MidiFileError)
     return { ok: false, problem: 'broken' }
   return { ok: false, problem: 'broken', thrown: error }

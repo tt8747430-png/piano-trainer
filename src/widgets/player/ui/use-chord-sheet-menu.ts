@@ -11,22 +11,16 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react'
-import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePieces, usePiecesStoreApi } from '@/entities/piece'
 import type { Style } from '@/entities/pattern'
 import { PROGRESSION_NAME_MAX, useProgressionMaking } from '@/entities/progression-library'
 import { selectChordPlayer, useSettings } from '@/entities/settings'
+import { useWavExport } from '@/features/files'
 import { discardDraft, restoreDraft, saveDraft } from '@/features/manage-items'
 import { saveOnline } from '@/features/share'
 import { dotExtension, downloadFile, FILE_FORMATS, fileTitle, mediaType } from '@/shared/lib'
-import {
-  useLatestCallback,
-  useKeyName,
-  useLocale,
-  useReportError,
-  useFileChooser,
-} from '@piano/ui/lib'
+import { useLatestCallback, useKeyName, useLocale, useFileChooser } from '@piano/ui/lib'
 import {
   sectionKindName,
   randomSheet,
@@ -38,9 +32,7 @@ import {
 } from '@piano/music/arrangement'
 import { useChordShare } from '@/shared/lib/chord-share'
 import { keyAndMode, numeralOf, numeralsParam, withoutMode, type Numeral } from '@piano/music'
-import { useServices } from '@/shared/lib/services'
-import { type MenuAction, say, sayUndo, sayWhile } from '@piano/ui'
-import { wavFile } from '@/shared/lib/wav'
+import { type MenuAction, say, sayUndo } from '@piano/ui'
 import { bandMidi, bandSounds } from '../model/engine'
 import { watchChordTracks, type ChordTrackInHand } from '../model/use-chord-track'
 import { useRecentSheets } from './use-recent-sheets'
@@ -85,9 +77,7 @@ export function useChordSheetMenu({
   const navigate = useNavigate()
   const locale = useLocale()
   const keyName = useKeyName()
-  const { audio } = useServices()
-  const report = useReportError()
-  const making = useRef(false)
+  const exportWav = useWavExport()
   const sheets = usePiecesStoreApi()
   const chordShare = useChordShare()
   const progressionMaking = useProgressionMaking()
@@ -115,31 +105,6 @@ export function useChordSheetMenu({
       fileTitle(t('songs:export.files.midi', { title: name, tempo })),
       FILE_FORMATS.midi,
     )
-  const exportAudio = useLatestCallback(async function makeAudio(): Promise<void> {
-    if (making.current) return
-    making.current = true
-    sayWhile(t('chordPlayer.exportMenu.making'))
-    const { sounds, seconds, gain } = bandSounds(playPlan())
-    const rendered = await audio
-      .bounce(sounds, seconds, gain)
-      .catch((error: unknown) => {
-        report(error, window.location.pathname)
-        return null
-      })
-      .finally(() => {
-        making.current = false
-      })
-    if (!rendered)
-      return say(t('chordPlayer.exportMenu.failed'), {
-        label: t('common:errors.retry'),
-        onClick: () => void makeAudio(),
-      })
-    const channels = Array.from({ length: rendered.numberOfChannels }, (_, at) =>
-      rendered.getChannelData(at),
-    )
-    downloadFile(wavFile(channels, rendered.sampleRate), fileTitle(name), FILE_FORMATS.wav)
-    say(t('chordPlayer.exportMenu.made'))
-  })
   const exportChart = () =>
     downloadFile(
       new TextEncoder().encode(
@@ -154,7 +119,7 @@ export function useChordSheetMenu({
     {
       key: 'audio',
       label: t('chordPlayer.exportMenu.audio'),
-      onSelect: () => void exportAudio(),
+      onSelect: () => exportWav(() => bandSounds(playPlan()), name),
     },
   ]
   const toProgressions = () => {

@@ -17,13 +17,15 @@ const MANIFEST = {
 }
 
 function pretendCaches() {
+  let refused = false
   let held = new Map<string, Response>()
   const cache = {
     keys: () => Promise.resolve([...held.keys()].map((url) => ({ url: `http://x${url}` }))),
     put: (url: string, response: Response) => Promise.resolve(void held.set(url, response)),
   }
   return {
-    open: () => Promise.resolve(cache),
+    refuse: (on: boolean) => void (refused = on),
+    open: () => (refused ? Promise.reject(new Error('no room')) : Promise.resolve(cache)),
     delete: () => {
       held = new Map()
       return Promise.resolve(true)
@@ -36,14 +38,15 @@ function pretendPiano() {
   const fetchFile = vi.fn(
     () => new Promise<Response>((answer) => answers.push(() => answer(new Response('note')))),
   )
-  vi.stubGlobal('caches', pretendCaches())
+  const storage = pretendCaches()
+  vi.stubGlobal('caches', storage)
   const piano = createPianoSound({ fetchJson: () => Promise.resolve(MANIFEST), fetchFile })
   vi.unstubAllGlobals()
   const answered = async (count: number) => {
     await vi.waitFor(() => expect(answers).toHaveLength(count))
     answers[count - 1]?.()
   }
-  return { piano, fetchFile, answered }
+  return { piano, fetchFile, answered, refuseStorage: storage.refuse }
 }
 
 it('downloads once, however often it is asked and measured meanwhile', async () => {
@@ -70,4 +73,18 @@ it('stops the download when the samples are removed', async () => {
   await stopped
   await piano.measure()
   expect(piano.current()).toMatchObject({ kept: 0, downloading: false, failed: false })
+})
+
+it('says a download failed when the storage is refused, and downloads when asked again', async () => {
+  const { piano, answered, refuseStorage } = pretendPiano()
+  await piano.measure()
+  refuseStorage(true)
+  await piano.download()
+  expect(piano.current()).toMatchObject({ state: 'known', downloading: false, failed: true })
+  refuseStorage(false)
+  const whole = piano.download()
+  await answered(1)
+  await answered(2)
+  await whole
+  expect(piano.current()).toMatchObject({ kept: 100, failed: false })
 })

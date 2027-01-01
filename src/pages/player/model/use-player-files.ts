@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useStaffTitle } from '@/entities/piece'
 import {
   exportMidi,
+  hasPracticeTracks,
   useAudioExport,
   usePracticeTracksExport,
   type ExportFiles,
@@ -19,7 +20,7 @@ export function usePlayerFiles({ music, staves, song }: PlayerMusic): ExportFile
   const { t } = useTranslation(['common', 'songs'])
   const staffTitle = useStaffTitle()
   const audioOf = useAudioExport()
-  const practiceOf = usePracticeTracksExport()
+  const exportTracks = usePracticeTracksExport()
   const names = {
     staff: (place: number) => staffTitle(staves[place], place),
     rh: t('common:hands.rh'),
@@ -33,6 +34,8 @@ export function usePlayerFiles({ music, staves, song }: PlayerMusic): ExportFile
         t('songs:export.files.midi', { title: music.title, tempo: music.tempo }),
       ),
     audio: audioOf(music),
-    practice: practiceOf(music, staves),
+    practice: hasPracticeTracks(music.performance.staves ?? [])
+      ? () => exportTracks(() => music, staves)
+      : undefined,
   }
 }

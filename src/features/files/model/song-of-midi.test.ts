@@ -228,6 +228,58 @@ describe('a MIDI import', () => {
     expect(draft.leadSheet).toBe(true)
   })
 
+  it.each([
+    [['Violin I', 'Violoncello'], 2],
+    [['Soprano', 'Bass'], 2],
+    [['Флейта'], 1],
+    [['Alto Sax 1', ''], 2],
+    [['Melody', 'Bass'], 0],
+    [['', ''], 0],
+    [['Organ'], 0],
+    [['Trumpet Voluntary'], 0],
+  ])('gives the tracks %j %d staves of their own beside the piano', (names, staves) => {
+    const { draft } = imported(names.map((name, i) => track(name, [[72 - i * 12, 0, at(1)]])))
+    expect(draft.staves).toHaveLength(staves)
+  })
+
+  it.each([
+    ['ten', 10],
+    ['nine', 9],
+    ['eleven', 11],
+  ])('keeps the thirty-seconds beside %s notes in a quarter', (_, count) => {
+    const even = (from: number, many: number) =>
+      Array.from({ length: many }, (_, i): Played => [
+        72 + i,
+        at(from + i / many),
+        at(from + (i + 1) / many),
+      ])
+    const { played } = imported([track('Piano', [...even(0, 8), ...even(1, 8), ...even(2, count)])])
+    expect(played.slice(0, 16)).toEqual(
+      [...even(0, 8), ...even(1, 8)].map(([key, on]) => [
+        key,
+        (on / MIDI_QUARTER) * QUARTER,
+        QUARTER / 8,
+      ]),
+    )
+    expect(new Set(played.slice(16).map(([, start]) => start)).size).toBe(count)
+  })
+
+  it('keeps the longer of two notes struck together on one key', () => {
+    const { played } = imported([
+      track('Piano right', [[72, 0, at(1)]]),
+      track('Piano left', [[72, 0, at(2)]], { channel: 1 }),
+      track('Piano more', [
+        [72, 0, at(1)],
+        [72, 0, at(4)],
+      ]),
+    ])
+    expect(played.map(([, , length]) => length).toSorted((a = 0, b = 0) => a - b)).toEqual([
+      QUARTER,
+      2 * QUARTER,
+      4 * QUARTER,
+    ])
+  })
+
   it('keeps the time signature, and a change of it on a bar line as a new section', () => {
     const { draft } = imported([
       track('Melody', [[72, 0, at(10)]], {

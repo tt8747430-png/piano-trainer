@@ -46,8 +46,24 @@ const PIANO_NAME = /piano|pno|klav|keyboard|right hand|left hand|фортеп|р
 const INSTRUMENT_TITLE =
   /^(?:(?:acoustic|bright|digital|electric|grand|upright)\s+)*(?:piano|pianoforte|keyboard|klavier|клавир|пианино|рояль)(?:\s+(?:left|right|lh|rh|\d+))?$|^(?:left|right) hand$|^(?:левая|правая) рука$/i
 
+const QUALITIES =
+  'solo|first|second|1st|2nd|soprano|alto|tenor|baritone|bass|electric|acoustic|classical|nylon|steel|french|english|double|первая|вторая|первый|второй|альт|тенор|сопрано'
+const PLAYERS = [
+  'violin|viola|cello|violoncello|contrabass|double bass|strings?|vln|vla|vc',
+  'flute|piccolo|recorder|oboe|clarinet|bassoon|saxophone|sax|fl|ob|cl',
+  'trumpet|trombone|horn|tuba|cornet|tpt|tbn',
+  'guitar|ukulele|banjo|mandolin|accordion|harmonica',
+  'soprano|alto|tenor|baritone|voice|vocal|choir',
+  'скрипка|альт|виолончель|контрабас|флейта|гобой|кларнет|фагот|саксофон|труба|тромбон|валторна|туба',
+  'гитара|баян|аккордеон|балалайка|домра|сопрано|тенор|баритон|голос|вокал|хор',
+].join('|')
+const OTHER_INSTRUMENT = new RegExp(
+  `^(?:(?:${QUALITIES})\\s+)*(?:${PLAYERS})s?\\.?(?:\\s+(?:in\\s+\\S+|\\d+|[ivx]+|solo))*$`,
+  'iu',
+)
+
 const namesInstrument = (name: string): boolean =>
-  INSTRUMENT_TITLE.test(name) || shortStaffName(name) !== undefined
+  INSTRUMENT_TITLE.test(name) || OTHER_INSTRUMENT.test(name) || shortStaffName(name) !== undefined
 
 export const MIDI_QUANTIZE = ['auto', '8', '16', '8t'] as const
 type MidiQuantize = (typeof MIDI_QUANTIZE)[number]
@@ -71,7 +87,7 @@ function takeOf(parts: readonly MidiPart[], msPerTick: number, tempo: number, me
       held: (n.off - n.on) * msPerTick,
       velocity: n.velocity,
     }))
-    .sort((a, b) => a.at - b.at)
+    .sort((a, b) => a.at - b.at || b.held - a.held)
   return {
     id: 'take-1',
     pieceId: 'import',
@@ -110,7 +126,7 @@ function snapped(take: Take, quantize: MidiQuantize): QuantisedNote[] {
   return quantise(take, three < plain / 2 ? (triplet ?? sixteenth) : sixteenth, AS_WRITTEN, true)
 }
 
-const NOTE_PLACES = [1, 2, 4, 3, 8, 6, 16, 12, 5, 7] as const
+const NOTE_PLACES = [1, 2, 4, 3, 8, 6, 16, 12, 5, 7, 9, 10] as const
 const NARROWEST_PLACE = 12
 
 type Places = (typeof NOTE_PLACES)[number]
@@ -133,6 +149,16 @@ function placeWritten(fileTick: number, division: number): WrittenPlace | undefi
 }
 
 const SIXTEENTHS: Places = 4
+const SIXTY_FOURTHS: Places = 16
+const WRITTEN_SHARE = 1 / 2
+
+function nearestPlace(fileTick: number, division: number, used: ReadonlySet<Places>): WrittenPlace {
+  const quarter = fileTick / division
+  const [nearest = { quarters: quarter, places: SIXTY_FOURTHS }] = [...used, SIXTY_FOURTHS]
+    .map((places) => ({ quarters: Math.round(quarter * places) / places, places }))
+    .sort((a, b) => Math.abs(a.quarters - quarter) - Math.abs(b.quarters - quarter))
+  return nearest
+}
 
 function endWritten(
   off: number,
@@ -153,17 +179,19 @@ function asWritten(
 ): QuantisedNote[] | undefined {
   const tickAt = (quarters: number): Tick => Math.round((quarters / perBeat) * TICKS_PER_BEAT)
   const struck = parts.flatMap((part) => part.notes)
-  const starts = struck.flatMap(({ on }) => placeWritten(on, division) ?? [])
-  if (starts.length < struck.length) return undefined
-  const used = new Set<Places>([1, 2, SIXTEENTHS, ...starts.map(({ places }) => places)])
-  const notes = struck.flatMap(({ key, off }, i): QuantisedNote[] => {
-    const start = starts[i]
-    if (!start) return []
+  const exact = struck.map(({ on }) => placeWritten(on, division))
+  const fitting = exact.filter((place) => place !== undefined)
+  if (fitting.length < struck.length * WRITTEN_SHARE) return undefined
+  const used = new Set<Places>([1, 2, SIXTEENTHS, ...fitting.map(({ places }) => places)])
+  const notes = struck.map(({ key, on, off }, i): QuantisedNote => {
+    const start = exact[i] ?? nearestPlace(on, division, used)
     const startTick = tickAt(start.quarters)
     const endTick = tickAt(endWritten(off, start, division, used))
-    return [{ midi: midi(key), startTick, durationTicks: endTick - startTick }]
+    return { midi: midi(key), startTick, durationTicks: endTick - startTick }
   })
-  const inOrder = notes.toSorted((a, b) => a.startTick - b.startTick || a.midi - b.midi)
+  const inOrder = notes.toSorted(
+    (a, b) => a.startTick - b.startTick || a.midi - b.midi || b.durationTicks - a.durationTicks,
+  )
   const last = new Map<Midi, number>()
   const kept: QuantisedNote[] = []
   for (const n of inOrder) {
@@ -187,7 +215,9 @@ function placeParts(parts: readonly MidiPart[]): {
   const mean = (part: MidiPart) =>
     part.notes.reduce((sum, n) => sum + n.key, 0) / Math.max(1, part.notes.length)
   const named = parts.filter((part) => PIANO_NAME.test(part.name ?? ''))
-  const piano = named.length > 0 ? named : parts.length <= 2 ? parts : []
+  const playsOther = parts.some((part) => OTHER_INSTRUMENT.test(part.name ?? ''))
+  const unnamed = parts.length <= 2 && !playsOther ? parts : []
+  const piano = named.length > 0 ? named : unnamed
   const others = parts.filter((part) => !piano.includes(part))
   if (piano.length === 1) return { rh: [], lh: [], split: [...piano], staves: others }
   const [high, low] = piano.toSorted((a, b) => mean(b) - mean(a))

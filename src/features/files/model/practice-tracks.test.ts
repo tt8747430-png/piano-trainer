@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { midi } from '@piano/music'
 import type { NoteSound } from '@/shared/lib/schedule'
-import { monoAtFullLevel, practiceGain, practiceParts } from './practice-tracks'
+import { hasPracticeTracks, monoAtFullLevel, practiceGain, practiceParts } from './practice-tracks'
 
 const staff = (place: number, voice?: 2) => ({
   hand: 'staff' as const,
@@ -46,6 +46,14 @@ describe('practiceParts', () => {
       { kind: 'staff', place: 0 },
     ])
   })
+})
+
+it.each([
+  ['a melody over the piano', [{}], true],
+  ['the piano alone', [], false],
+  ['a third staff of the piano', [{ extra: { hand: 'rh', side: 'above', bars: [] } }], false],
+] as const)('offers practice tracks or not by the staves: %s', (_, staves, offered) => {
+  expect(hasPracticeTracks(staves)).toBe(offered)
 })
 
 describe('practiceGain', () => {

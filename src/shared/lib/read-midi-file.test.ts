@@ -98,3 +98,17 @@ it('keeps the slowest tempo a file can hold', () => {
   const slow = standardMidiFile([track([{ tick: 0, kind: 'tempo', quarters: 2.5 }, ...notes(0)])])
   expect(readMidiFile(slow).tempos[0]?.quarters).toBeCloseTo(3.58, 2)
 })
+
+it.each([
+  ['both ended', [480, 960], 960],
+  ['one end for the two', [480], 480],
+])('gives a unison of two voices the length of its longer note: %s', (_, ends, off) => {
+  const key = { channel: 0, key: 60 }
+  const unison: TimedMidiEvent[] = [
+    { ...key, kind: 'on', tick: 0, velocity: 60 },
+    { ...key, kind: 'on', tick: 0, velocity: 80 },
+    ...ends.map((tick): TimedMidiEvent => ({ ...key, kind: 'off', tick })),
+  ]
+  const [part] = readMidiFile(standardMidiFile([track(unison)])).parts
+  expect(part?.notes).toEqual([{ key: 60, on: 0, off, velocity: 80 }])
+})

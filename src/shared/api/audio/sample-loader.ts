@@ -37,6 +37,19 @@ export interface SampleLoader {
   decoded(): number
 }
 
+export function holdingSamples(loader: SampleLoader): SampleLoader {
+  const held = new Map<string, AudioBuffer>()
+  return {
+    ...loader,
+    buffer: (url) => held.get(url) ?? loader.buffer(url),
+    async load(url) {
+      const buffer = held.get(url) ?? (await loader.load(url))
+      if (buffer) held.set(url, buffer)
+      return buffer
+    },
+  }
+}
+
 export function createSampleLoader({
   context,
   fetchBytes = fetchArrayBuffer,

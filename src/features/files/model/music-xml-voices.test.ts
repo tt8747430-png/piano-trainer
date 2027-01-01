@@ -109,3 +109,29 @@ describe('tuplets whose durations the file rounds', () => {
     expect(barsOf(draft).map(({ bar }) => bar.ticks)).toEqual([4 * TICKS_PER_BEAT])
   })
 })
+
+describe('a second voice and our own saved data', () => {
+  const PLAIN: PieceMusic = {
+    key: 'C',
+    meter: '4/4',
+    tempo: 80,
+    pattern: 'r1',
+    lines: ['{verse} _ _'],
+    hands: { rh: 'C5/1 D5/1 E5/1 F5/1 | C5/1 D5/1 E5/1 F5/1', lh: 'C3/4 | C3/4' },
+  }
+  const readAgain = (xml: string) => readSong(songOfMusicXml(xml, 'again.musicxml')).song.music
+
+  it('keeps a voice another program added to our file', () => {
+    const xml = musicXmlOf(PLAIN, NAMES)
+    const whole = Number(/<divisions>(\d+)/.exec(xml)?.[1]) * 4
+    const added = `<backup><duration>${whole}</duration></backup><note><pitch><step>A</step><octave>4</octave></pitch><duration>${whole}</duration><voice>2</voice><type>whole</type><staff>1</staff></note>`
+    const at = xml.lastIndexOf('<backup>')
+    const voices = voicesOf(readAgain(xml.slice(0, at) + added + xml.slice(at)))
+    expect(voices.filter((voice) => voice.startsWith('69'))).toEqual([`69 ${4 * TICKS_PER_BEAT} 2`])
+  })
+
+  it('gives no voice to notes that only ring over each other', () => {
+    const ringing = { ...PLAIN, hands: { rh: 'C5/4 E5/1@2 G5/2@3 | C5/1', lh: 'C3/4 | C3/4' } }
+    expect(voicesOf(readAgain(musicXmlOf(ringing, NAMES)))).toEqual(voicesOf(ringing))
+  })
+})

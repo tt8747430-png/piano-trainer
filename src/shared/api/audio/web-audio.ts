@@ -13,7 +13,7 @@ import { createInstruments, type Instruments } from './instruments'
 import { createLiveVoice } from './live-voice'
 import { createLookahead } from './lookahead'
 import { createRecordingPlayer } from './recording-player'
-import { createSampleLoader, type SampleLoader } from './sample-loader'
+import { createSampleLoader, holdingSamples, type SampleLoader } from './sample-loader'
 import type { SamplerVoice } from './sampler'
 import { createSoundingKeys, NOTHING_PLAYED } from './sounding'
 import { prefetchRecording, stretchVoice } from './stretch-voice'
@@ -137,14 +137,14 @@ function recordedVoice(sampled: SamplerVoice, ended: () => void): Voice {
 }
 
 type Render<S> = (
-  context: AudioContext,
+  context: BaseAudioContext,
   sound: S,
   at: number,
   gain: number,
   ended: () => void,
 ) => Voice
 
-function partials(context: AudioContext, frequency: number, filter: AudioNode, at: number) {
+function partials(context: BaseAudioContext, frequency: number, filter: AudioNode, at: number) {
   return PARTIALS.map(({ multiple, type, level }) => {
     const oscillator = context.createOscillator()
     const gain = context.createGain()
@@ -165,7 +165,7 @@ const DAMPED = 0.25
 const SOFT_TONE = { over: 6, lowest: 900, highest: 4000, q: 0.5 } as const
 
 function struckString(
-  context: AudioContext,
+  context: BaseAudioContext,
   { key, cents = 0, at, peak }: { key: Midi; cents?: number; at: number; peak: number },
   destination: AudioNode,
 ): Voice {
@@ -215,7 +215,7 @@ function softTone(context: AudioContext, key: Midi): BiquadFilterNode {
 const CLICK_PEAK = { accent: 0.32, beat: 0.22 } as const
 
 function tone(
-  context: AudioContext,
+  context: BaseAudioContext,
   {
     hz,
     peak,
@@ -241,8 +241,8 @@ function tone(
   return { sources: [oscillator], output: envelope }
 }
 
-const noises = new WeakMap<AudioContext, AudioBuffer>()
-function noiseOf(context: AudioContext): AudioBuffer {
+const noises = new WeakMap<BaseAudioContext, AudioBuffer>()
+function noiseOf(context: BaseAudioContext): AudioBuffer {
   const made = noises.get(context)
   if (made) return made
   const buffer = context.createBuffer(1, context.sampleRate, context.sampleRate)
@@ -253,7 +253,7 @@ function noiseOf(context: AudioContext): AudioBuffer {
 }
 
 function noise(
-  context: AudioContext,
+  context: BaseAudioContext,
   {
     hz,
     peak,
@@ -347,7 +347,7 @@ const RECORDED_PEAK: Readonly<
 }
 
 function playRecorded(
-  context: AudioContext,
+  context: BaseAudioContext,
   buffer: AudioBuffer,
   sound: RecordedSound,
   click: ClickSound,
@@ -396,6 +396,17 @@ const CLICK_VOICES: Readonly<Record<ClickVoice, Render<ClickSound>>> = {
   snare: playSnare,
   hat: playHat,
 }
+
+const clickWith =
+  (bufferOf: (sound: RecordedSound) => AudioBuffer | null): Render<ClickSound> =>
+  (context, click, at, gain, ended) => {
+    const name = click.voice ?? 'click'
+    const level = gain * (click.gain ?? 1)
+    const buffer = isRecordedSound(name) ? bufferOf(name) : null
+    return buffer && isRecordedSound(name)
+      ? playRecorded(context, buffer, name, click, at, level, ended)
+      : CLICK_VOICES[name](context, click, at, level, ended)
+  }
 
 const browserContext = (): AudioContext | null =>
   typeof AudioContext === 'function' ? new AudioContext() : null
@@ -616,7 +627,8 @@ export function createWebAudioOutput({
   const render = (sound: Sound, at: number, gain: number, pan: number) => {
     if (gain <= 0) return
     if (sound.kind === 'pedal') return
-    if (!context) return
+    const audio = context
+    if (!audio) return
     const ended = () => voices.delete(voice)
     let voice: Voice
     if (sound.kind === 'note') {
@@ -624,7 +636,7 @@ export function createWebAudioOutput({
       const string = `${instrument}:${sound.midi}`
       const ringing = strings.get(string)
       if (ringing && ringing.end > at && voices.has(ringing.voice)) damp(ringing.voice, at)
-      const through = pannerOf(context, pan)
+      const through = pannerOf(audio, pan)
       const sampled =
         instruments?.note(instrument, sound.midi, sound.velocity, at, gain, through, sound.cents) ??
         (instrument === 'piano'
@@ -634,7 +646,7 @@ export function createWebAudioOutput({
         sampled.release(at + sound.duration)
         voice = recordedVoice(sampled, ended)
       } else
-        voice = playNote(context, { ...sound, cents: cents + (sound.cents ?? 0) }, at, gain, ended)
+        voice = playNote(audio, { ...sound, cents: cents + (sound.cents ?? 0) }, at, gain, ended)
       strings.set(string, { voice, end: at + sound.duration })
     } else if (sound.kind === 'drum') {
       const sampled = instruments?.drum(
@@ -647,16 +659,9 @@ export function createWebAudioOutput({
       if (sampled) voice = recordedVoice(sampled, ended)
       else {
         const click = drumStandIn(sound)
-        voice = CLICK_VOICES[click.voice](context, click, at, gain * sound.velocity, ended)
+        voice = CLICK_VOICES[click.voice](audio, click, at, gain * sound.velocity, ended)
       }
-    } else {
-      const name = sound.voice ?? 'click'
-      const buffer = isRecordedSound(name) ? recorded.buffer(context, name) : null
-      voice =
-        buffer && isRecordedSound(name)
-          ? playRecorded(context, buffer, name, sound, at, gain * (sound.gain ?? 1), ended)
-          : CLICK_VOICES[name](context, sound, at, gain * (sound.gain ?? 1), ended)
-    }
+    } else voice = clickWith((name) => recorded.buffer(audio, name))(audio, sound, at, gain, ended)
     voices.add(voice)
     watch()
   }
@@ -737,12 +742,14 @@ export function createWebAudioOutput({
       setRoom(offline, room)
       const band = createInstruments(
         offline,
-        loader,
+        holdingSamples(loader),
         outputOf(offline),
         () => cents,
         () => keyboard,
       )
       await band.need(sounds)
+      if (sounds.some((sound) => sound.kind === 'click')) await recorded.ready(live)
+      const playClicks = clickWith((name) => recorded.buffer(live, name))
       let missed = 0
       const strike = (sound: Sound) => {
         const level = gain(sound)
@@ -764,6 +771,7 @@ export function createWebAudioOutput({
           !band.drum(sound.kit ?? 'sticks', sound.piece, sound.velocity, sound.at, level)
         )
           missed++
+        else if (sound.kind === 'click') playClicks(offline, sound, sound.at, level, none)
       }
       const byTime = [...sounds].sort((a, b) => a.at - b.at)
       let next = 0
