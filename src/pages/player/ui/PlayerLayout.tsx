@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useMemo, useState, type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { AgainFromKeys } from '@/features/playback'
 import { useSettingsStoreApi } from '@/entities/settings'
 import { setScoreView } from '@/features/preferences'
 import { useOpenShortcuts } from '@/features/shortcuts-help'
@@ -279,6 +280,7 @@ export function PlayerLayout({
             done: played.dismiss,
             foot: (
               <>
+                <AgainFromKeys onAgain={() => played.again()} />
                 {nextSong ? (
                   <div className="my-4 w-full">
                     <Group>

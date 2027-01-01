@@ -296,6 +296,7 @@
     "next": "Next chord",
     "missed": "Not a chord, play it again",
     "takeBack": "Take back the last chord",
+    "again": "Press a handful of neighbouring keys to play again.",
     "connect": "Play it on a MIDI keyboard"
   },
   "microphone": {

@@ -12,6 +12,7 @@ import { ChevronRight, SlidersHorizontal } from 'lucide-react'
 import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  AgainFromKeys,
   MicrophoneRow,
   MidiSettings,
   Piano,
@@ -209,6 +210,7 @@ export function RunLayout({
           }),
       foot: (
         <>
+          <AgainFromKeys onAgain={() => again()} />
           <div className="my-4 w-full empty:hidden">
             <NextToday />
           </div>

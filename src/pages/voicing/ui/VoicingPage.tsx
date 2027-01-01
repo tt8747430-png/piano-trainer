@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectVoicing, useVoicings, type SavedVoicing } from '@/entities/voicing-library'
 import { shapeMarks, useVoicingWords } from '@/features/manage-voicings'
-import { Piano } from '@/features/playback'
+import { AgainFromKeys, Piano } from '@/features/playback'
 import { cn, useNoteSpelling } from '@piano/ui/lib'
 import { useSetSearch, clockTime } from '@/shared/lib'
 import {
@@ -152,6 +152,7 @@ function Drill({
             },
             { figure: clockTime(drill.seconds * 1000), label: t('voicings.drill.time') },
           ]}
+          foot={<AgainFromKeys onAgain={onAgain} />}
           actions={
             <>
               <PlayButton size="large" playing={false} onPlay={onAgain}>

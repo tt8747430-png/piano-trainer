@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { AgainFromKeys } from '@/features/playback'
 import type { RunKey } from '@/entities/progress'
 import { selectTrainer, useSettings } from '@/entities/settings'
 import { useAnswerRecord } from '@/features/progress'
@@ -55,7 +56,12 @@ export function TrainerRunView({
         onReview={trainer.review}
         onDone={onDone}
         nextLevel={nextLevel?.(trainer.summary)}
-        next={<NextToday />}
+        next={
+          <>
+            <AgainFromKeys onAgain={trainer.again} />
+            <NextToday />
+          </>
+        }
       />
     )
   }
