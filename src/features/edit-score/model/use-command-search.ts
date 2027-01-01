@@ -3,7 +3,7 @@ import { keysSaid, useShortcutsPlatform } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import { sayText } from './command-shortcuts'
 import { COMMAND_LIST, type CommandId, type EditorText } from './commands'
-import { useScoreEditorContext } from './editor-context'
+import { useEditorStore } from './editor-context'
 import { CHOSEN_MENU, type MenuEntry } from './score-menu'
 import { useCommandView } from './use-command'
 
@@ -22,7 +22,7 @@ const groupOf = (id: CommandId): EditorText | undefined =>
 
 export function useCommandSearch(): () => readonly SearchedItem[] {
   const { t } = useTranslation(['editor', 'music'])
-  const { store } = useScoreEditorContext()
+  const store = useEditorStore()
   const viewOf = useCommandView()
   const mac = useShortcutsPlatform()
   return () => {

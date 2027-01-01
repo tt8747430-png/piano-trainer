@@ -53,4 +53,29 @@ describe('the engraved systems cache', () => {
     await expect(cache('a', failing)).rejects.toThrow('no')
     expect(runs).toBe(2)
   })
+
+  it('gives up a drawing only once everyone who asked for it has left', async () => {
+    const cache = engravedCache(1000)
+    const [first, second] = [new AbortController(), new AbortController()]
+    let wanted = () => false
+    let finish: (pages: string[]) => void = () => undefined
+    const draw = (still: () => boolean) => {
+      wanted = still
+      return new Promise<string[]>((done) => {
+        finish = done
+      })
+    }
+    void cache('mei-a', draw, first.signal)
+    const shared = cache('mei-a', draw, second.signal)
+    first.abort()
+    expect(wanted()).toBe(true)
+    finish(['<svg/>'])
+    expect(await shared).toEqual(['<svg/>'])
+    const left = new AbortController()
+    void cache('mei-b', draw, left.signal)
+    left.abort()
+    expect(wanted()).toBe(false)
+    const again = cache('mei-b', () => Promise.resolve(['<svg id="again"/>']))
+    expect(await again).toEqual(['<svg id="again"/>'])
+  })
 })

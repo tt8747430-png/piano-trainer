@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   flowOf,
   focusFlow,
@@ -69,5 +69,6 @@ export function useOpenedDraft(target: EditorTarget, flow: string | undefined) {
       }),
     [pieces, songs, store, target, saved],
   )
-  return { store, unsaved, dismissUnsaved: () => setUnsaved(false) }
+  const dismissUnsaved = useCallback(() => setUnsaved(false), [])
+  return { store, unsaved, dismissUnsaved }
 }

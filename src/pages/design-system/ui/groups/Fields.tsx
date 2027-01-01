@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { SearchBox, Field, NumberInput } from '@piano/ui'
+import { SearchBox, Button, Field, NumberInput, RenameField } from '@piano/ui'
 import { Switch } from '@piano/ui/primitives/switch'
 import { Live, Specimen } from '../Specimen'
 import { exampleFilter } from './example-filter'
@@ -88,6 +88,23 @@ export function Fields() {
               step={0.5}
               onChange={set}
             />
+          )}
+        </Live>
+      </Specimen>
+      <Specimen name="RenameField">
+        <Live start={{ name: t('words.playlist'), renaming: false }} wide>
+          {(value, set) => (
+            <>
+              {value.renaming ? (
+                <RenameField
+                  label={t('words.title')}
+                  name={value.name}
+                  onDone={(name) => set({ name: name ?? value.name, renaming: false })}
+                />
+              ) : (
+                <Button onClick={() => set({ ...value, renaming: true })}>{value.name}</Button>
+              )}
+            </>
           )}
         </Live>
       </Specimen>

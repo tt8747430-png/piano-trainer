@@ -7,7 +7,12 @@ import {
   type LayoutFormat,
   type NotationRules,
 } from '@/entities/piece'
-import { setNewLayout, useScoreEditorContext, useUndoableEdit } from '@/features/edit-score'
+import {
+  setNewLayout,
+  useEditorActions,
+  useEditorStore,
+  useUndoableEdit,
+} from '@/features/edit-score'
 import { sameValue } from '@/shared/lib'
 import { Button, Listbox, sayUndo, Sheet, useSheetDraft } from '@piano/ui'
 import { useLayoutEdit } from './layout-edit'
@@ -37,7 +42,8 @@ function SongList({
 
 export function HouseStyle() {
   const { t } = useTranslation('editor')
-  const { actions, store } = useScoreEditorContext()
+  const actions = useEditorActions()
+  const store = useEditorStore()
   const undoable = useUndoableEdit()
   const pieces = usePiecesStoreApi()
   const songs = usePieces((state) => state.songs)

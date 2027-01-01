@@ -9,6 +9,8 @@ import {
   notesOf,
   startNear,
   useEditorState,
+  useEditorActions,
+  useEditorStore,
   useScoreEditorContext,
 } from '@/features/edit-score'
 import { fingeringText, readFingerings } from '@piano/music'
@@ -22,11 +24,9 @@ const typedFingers = (text: string) => text.replace(/[^1-5 ,()[\]-]/g, '')
 
 export function FingeringField({ anchor }: { anchor: HTMLElement | null }) {
   const { t } = useTranslation('editor')
-  const {
-    store,
-    actions: { dispatch },
-    view,
-  } = useScoreEditorContext()
+  const store = useEditorStore()
+  const { dispatch } = useEditorActions()
+  const { view } = useScoreEditorContext()
   const docked = useFieldDocked()
   const notes = useEditorState(useShallow(fingeredAt))
   const at = useEditorState((state) => `${state.layer} ${state.caret} ${state.chordNote}`)

@@ -11,6 +11,8 @@ import {
   sayText,
   useEditorKeys,
   useEditorState,
+  useEditorActions,
+  useEditorStore,
   useScoreEditorContext,
   useCommandView,
   useParagraphName,
@@ -66,7 +68,9 @@ const UNDO_SHOWN = 12
 export function ScoreMenu({ children }: { children: ReactNode }) {
   const { t } = useTranslation(['editor', 'music'])
   const list = useListFormat()
-  const { store, actions, view, takes } = useScoreEditorContext()
+  const store = useEditorStore()
+  const actions = useEditorActions()
+  const { view, takes } = useScoreEditorContext()
   const [open, setOpen] = useState(false)
   const [byTouch, setByTouch] = useState(false)
   const [at, setAt] = useState<Point>({ x: 0, y: 0 })

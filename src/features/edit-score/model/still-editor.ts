@@ -20,8 +20,6 @@ export function stillEditor(
       page: TAKES_PAGE,
       show: nothing,
       leave: nothing,
-      asked: false,
-      answered: nothing,
       record: nothing,
       recall: nothing,
       stop: nothing,

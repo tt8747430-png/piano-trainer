@@ -144,16 +144,20 @@ export async function drawScore(
   const natural = options.next ? meiOf(undefined) : justified
   const drawn = async (scale: number, width: number | undefined) => {
     const mei = width === undefined ? natural : justified
-    const [svg = ''] = await engrave(mei, {
-      width,
-      scale,
-      braced: options.staves.length > 1,
-      gap: options.gap,
-      spread: options.spread,
-      font: options.font,
-      words: options.styles && textScale(pageTextOf(options.styles), 'words'),
-      style: options.style,
-    })
+    const [svg = ''] = await engrave(
+      mei,
+      {
+        width,
+        scale,
+        braced: options.staves.length > 1,
+        gap: options.gap,
+        spread: options.spread,
+        font: options.font,
+        words: options.styles && textScale(pageTextOf(options.styles), 'words'),
+        style: options.style,
+      },
+      signal,
+    )
     signal.throwIfAborted()
     const sheet = host.ownerDocument.createElement('div')
     sheet.innerHTML = svg

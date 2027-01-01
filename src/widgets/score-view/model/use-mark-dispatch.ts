@@ -1,4 +1,9 @@
-import { type EditorAction, markPlaced, useScoreEditorContext } from '@/features/edit-score'
+import {
+  type EditorAction,
+  markPlaced,
+  useEditorActions,
+  useEditorStore,
+} from '@/features/edit-score'
 
 export const added = (action: EditorAction): EditorAction =>
   action.type === 'mark' || action.type === 'line' || action.type === 'barMarks'
@@ -6,7 +11,8 @@ export const added = (action: EditorAction): EditorAction =>
     : action
 
 export function useMarkDispatch() {
-  const { actions, store } = useScoreEditorContext()
+  const actions = useEditorActions()
+  const store = useEditorStore()
   return (...each: readonly EditorAction[]) => {
     for (const action of each) {
       const placed = markPlaced(store.getState(), action)

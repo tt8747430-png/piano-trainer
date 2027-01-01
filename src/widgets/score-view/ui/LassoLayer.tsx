@@ -4,6 +4,8 @@ import {
   lassoHits,
   type LassoBox,
   type LassoHit,
+  useEditorActions,
+  useEditorStore,
   useScoreEditorContext,
 } from '@/features/edit-score'
 import type { Layer } from '@/entities/piece'
@@ -24,7 +26,9 @@ const mostOf = (hits: readonly LassoHit[]): Layer | undefined => {
 }
 
 export function LassoLayer() {
-  const { view, actions, store } = useScoreEditorContext()
+  const actions = useEditorActions()
+  const store = useEditorStore()
+  const { view } = useScoreEditorContext()
   const [box, setBox] = useState<LassoBox | null>(null)
   if (!view.lasso) return null
   const down = (event: PointerEvent<HTMLDivElement>) => {

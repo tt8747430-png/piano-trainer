@@ -7,7 +7,7 @@ import {
   useCommand,
   useCommandLabel,
   useEditorState,
-  useScoreEditorContext,
+  useEditorActions,
 } from '@/features/edit-score'
 import { cn } from '@piano/ui/lib'
 import { hasFinePointer } from '@/shared/lib'
@@ -75,7 +75,7 @@ const VOICES = ['score/new-voice', 'score/new-slash-voice'] as const satisfies r
 
 function EntryOptions() {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const labelOf = useCommandLabel()
   const scope = useEditorState((state) => state.insertScope)
   const chords = useCommand('score/chord-input')

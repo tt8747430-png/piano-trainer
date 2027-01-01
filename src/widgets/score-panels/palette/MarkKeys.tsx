@@ -11,7 +11,7 @@ import {
   takesMark,
   selectionSpan,
   useEditorState,
-  useScoreEditorContext,
+  useEditorActions,
 } from '@/features/edit-score'
 import {
   COMBINED,
@@ -70,7 +70,7 @@ import { VelocityField } from './VelocityField'
 
 export function MarkKey({ face, remembered = true }: Remembered & { face: MarkFace }) {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const { mark, label, picture, span } = face
   const locale = useLocale()
   const on = useEditorState((state) => markOn(state, mark))
@@ -212,7 +212,7 @@ export function SwingKeys() {
 
 function MergePedalsKey() {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const can = useEditorState((state) => {
     const span = state.selection ? selectionSpan(state.selection) : { from: 0, to: Infinity }
     return canMergePedalLines(state.draft, span.from, span.to)
@@ -250,7 +250,7 @@ function PedalPair({ joined = false }: { joined?: boolean }) {
 
 function SplitPedalsKey() {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const can = useEditorState((state) => {
     const span = state.selection
       ? selectionSpan(state.selection)
@@ -294,7 +294,7 @@ function QualifierKeys({
   onChange: (next: DynamicQualifier | null) => void
 }) {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const chosen = useChosenDynamic()
   return QUALIFIERS.map((qualifier) => (
     <TermKey
@@ -426,7 +426,7 @@ export function DynamicKeys() {
 
 function BarFermataKey() {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   return (
     <PaletteKey
       label={t('barline.barFermata')}

@@ -1,3 +1,5 @@
+import { isTyping } from './lib/shortcuts'
+
 const followsSheetAbove = (popup: HTMLElement): boolean =>
   popup.hasAttribute('data-nested-drawer-open') ||
   popup
@@ -5,9 +7,6 @@ const followsSheetAbove = (popup: HTMLElement): boolean =>
     .some((each) => each instanceof CSSTransition && each.transitionProperty === 'height')
 
 const shrinksInPlace = (popup: HTMLElement): boolean => popup.dataset.side === 'bottom'
-
-const isTyping = ({ target }: Event): boolean =>
-  target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement
 
 export const holdTallestUnder =
   (cap: string) =>
@@ -20,7 +19,7 @@ export const holdTallestUnder =
       popup.style.setProperty('--held-height', `min(${tallest}px, ${cap})`)
     }
     const letGo = (press: Event) => {
-      if (!shrinksInPlace(popup) || isTyping(press)) return
+      if (!shrinksInPlace(popup) || isTyping(press.target)) return
       requestAnimationFrame(() => {
         tallest = 0
         popup.style.removeProperty('--held-height')

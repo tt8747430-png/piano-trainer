@@ -4,6 +4,8 @@ import type { EngraveOptions } from './toolkit'
 type OpenWorker = () => Pick<Worker, 'postMessage' | 'terminate' | 'onmessage' | 'onerror'>
 
 interface Waiting {
+  readonly request: Extract<EngraverRequest, { readonly id: number }>
+  readonly wanted: () => boolean
   readonly resolve: (pages: string[]) => void
   readonly reject: (error: Error) => void
 }
@@ -11,12 +13,14 @@ interface Waiting {
 export function engraverWorker(open: OpenWorker) {
   let worker: ReturnType<OpenWorker> | undefined
   let nextId = 0
-  const waiting = new Map<number, Waiting>()
+  let engraving: Waiting | undefined
+  let queue: readonly Waiting[] = []
   const fail = (reason: string) => {
     worker?.terminate()
     worker = undefined
-    const left = [...waiting.values()]
-    waiting.clear()
+    const left = [...(engraving ? [engraving] : []), ...queue]
+    engraving = undefined
+    queue = []
     for (const { reject } of left) reject(new Error(reason))
   }
   const opened = () => {
@@ -24,23 +28,35 @@ export function engraverWorker(open: OpenWorker) {
     worker = open()
     worker.onmessage = (event: MessageEvent<EngraverReply>) => {
       const reply = event.data
-      const asked = waiting.get(reply.id)
-      waiting.delete(reply.id)
-      if ('error' in reply) asked?.reject(new Error(reply.error))
-      else asked?.resolve(reply.pages)
+      const asked = engraving
+      if (asked?.request.id !== reply.id) return
+      engraving = undefined
+      if ('error' in reply) asked.reject(new Error(reply.error))
+      else asked.resolve(reply.pages)
+      next()
     }
     worker.onerror = (event) =>
       fail((event instanceof ErrorEvent && event.message) || 'The engraver could not start')
     return worker
   }
   const post = (request: EngraverRequest) => opened().postMessage(request)
+  const next = () => {
+    while (!engraving) {
+      const [first, ...others] = queue
+      if (!first) return
+      queue = others
+      if (first.wanted()) {
+        engraving = first
+        post(first.request)
+      } else first.reject(new Error('Nobody waits for this drawing'))
+    }
+  }
   return {
     warm: () => post({ warm: true }),
-    engrave: (mei: string, options: EngraveOptions) =>
+    engrave: (mei: string, options: EngraveOptions, wanted: () => boolean) =>
       new Promise<string[]>((resolve, reject) => {
-        const id = nextId++
-        waiting.set(id, { resolve, reject })
-        post({ id, mei, options })
+        queue = [...queue, { request: { id: nextId++, mei, options }, wanted, resolve, reject }]
+        next()
       }),
   }
 }

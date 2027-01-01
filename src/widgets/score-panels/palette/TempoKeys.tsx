@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { meterAt } from '@/entities/piece'
 import {
   useEditorState,
-  useScoreEditorContext,
+  useEditorActions,
   TempoChangePopover,
   tempoHere,
   chosenTick,
@@ -76,7 +76,7 @@ const UNTAPPED = { taps: [], bpm: null }
 
 function TapTempoKeys() {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const [{ taps, bpm: tapped }, setTapped] = useState<ReturnType<typeof tapTempo>>(UNTAPPED)
   const named = usePalettePlace().written === 'named-tile'
   const unit = useEditorState((state) => tempoHere(state).unit)
@@ -201,7 +201,7 @@ function TempoUnitKeys({
 
 function TempoEquationKeys() {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const [from, setFrom] = useState<TempoUnit>('4')
   const [to, setTo] = useState<TempoUnit>('4.')
   const equation = { from, to }
@@ -233,7 +233,7 @@ function TempoEquationKeys() {
 
 function TempoQualifierKeys() {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const relative = useEditorState((state) => isRelativeTempo(chosenMarks(state)?.expression))
   const qualifier = useEditorState((state) => chosenMarks(state)?.tempoQualifier)
   return TEMPO_QUALIFIERS.map((each: TempoQualifier) => (
@@ -254,7 +254,7 @@ function TempoQualifierKeys() {
 
 function TempoWordKeys() {
   const locale = useLocale()
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const unit = useEditorState((state) => beatUnit(meterAt(state.draft, chosenTick(state))))
   return TEMPO_TERMS.map((term) => (
     <TermKey

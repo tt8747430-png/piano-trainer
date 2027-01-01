@@ -3,6 +3,7 @@ import { barTicks, chordsOutOfReach } from '@piano/music'
 import { reachOf, staffPlace } from '@piano/music/notation'
 import { draftPickup } from './bars'
 import { instrumentNamed, noteRanges } from './instrument-ranges'
+import { perDraft } from './per-draft'
 import { staffNotes, type ProofIssue } from './proof-issue'
 import { repeatIssues } from './proof-repeats'
 import { signIssues } from './proof-signs'
@@ -69,7 +70,9 @@ function reachIssues(draft: Draft): ProofIssue[] {
   })
 }
 
-export function proofread(draft: Draft): ProofIssue[] {
+export const proofId = ({ kind, at, layer }: ProofIssue): string => `${kind}:${layer ?? ''}:${at}`
+
+export const proofread = perDraft((draft): readonly ProofIssue[] => {
   const seen = new Set<string>()
   return [
     ...barIssues(draft),
@@ -85,6 +88,4 @@ export function proofread(draft: Draft): ProofIssue[] {
       return true
     })
     .sort((a, b) => a.at - b.at)
-}
-
-export const proofId = ({ kind, at, layer }: ProofIssue): string => `${kind}:${layer ?? ''}:${at}`
+})

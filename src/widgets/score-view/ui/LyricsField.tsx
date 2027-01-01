@@ -13,6 +13,8 @@ import {
   openFormat,
   openLook,
   useEditorState,
+  useEditorActions,
+  useEditorStore,
   useScoreEditorContext,
 } from '@/features/edit-score'
 import { ELISION } from '@piano/music'
@@ -26,11 +28,9 @@ const STOPS = ' -_'
 
 export function LyricsField({ anchor, verse }: { anchor: HTMLElement | null; verse: number }) {
   const { t } = useTranslation('editor')
-  const {
-    actions: { dispatch },
-    store,
-    view,
-  } = useScoreEditorContext()
+  const { dispatch } = useEditorActions()
+  const store = useEditorStore()
+  const { view } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
   const caret = useEditorState((state) => state.caret)
   const layer = useEditorState((state) => state.layer)

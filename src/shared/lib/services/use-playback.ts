@@ -23,6 +23,13 @@ export function usePlayback<Id extends string | number>(): Playback<Id> {
   )
   const latest = useRef<PlayHandle | null>(null)
   const asked = useRef(0)
+  const left = useRef(false)
+  useEffect(() => {
+    left.current = false
+    return () => {
+      left.current = true
+    }
+  }, [])
   useEffect(
     () => () => {
       asked.current++
@@ -40,6 +47,7 @@ export function usePlayback<Id extends string | number>(): Playback<Id> {
   )
   const start = useCallback(
     (id: Id, sounds: readonly Sound[]) => {
+      if (left.current) return
       const ask = ++asked.current
       if (!sounds.some((sound) => sound.kind === 'note')) return begin(id, sounds)
       void Promise.all([audio.soundsReady(), audio.need(sampledNotes(sounds))]).then(() => {

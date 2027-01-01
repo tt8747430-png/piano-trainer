@@ -3,12 +3,7 @@ import { MusicPicker } from '@piano/ui/music'
 import { ArrowRight, Plus, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  spellNotes,
-  type PitchMap,
-  useEditorState,
-  useScoreEditorContext,
-} from '@/features/edit-score'
+import { spellNotes, type PitchMap, useEditorState, useEditorActions } from '@/features/edit-score'
 import { note } from '@piano/music'
 import { Dialog, Button } from '@piano/ui'
 
@@ -20,7 +15,7 @@ const changes = ({ from, to }: PitchMap) =>
 export function MapPitchesDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation(['editor', 'common'])
   const spell = useNoteSpelling()
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const chosen = useEditorState((state) => spellNotes(state)[0]?.spelled ?? null)
   const [maps, setMaps] = useState<readonly PitchMap[]>(() => {
     const first = chosen ?? note('C')

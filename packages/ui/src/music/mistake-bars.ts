@@ -11,7 +11,7 @@ export const STEP_VERDICT = {
   unplayed: 'unplayed',
 } as const satisfies Record<ShownStep, VerdictMark>
 
-export interface BarsWithoutNotes {
+interface BarsWithoutNotes {
   readonly unplayed?: readonly number[]
   readonly missed?: readonly number[]
 }
@@ -35,7 +35,7 @@ export function mistakeBars(steps: readonly ShownStep[]): { first: number; last:
 
 const GROUP = 4
 
-export interface RunBarGroup {
+interface RunBarGroup {
   readonly first: number
   readonly steps: readonly ShownStep[]
 }

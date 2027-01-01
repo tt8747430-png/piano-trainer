@@ -8,11 +8,13 @@ import {
   numberChanged,
   chosenBars,
   MOST_BARS,
+  INSERT_PLACES,
   REPEAT_BAR_CHOICES,
   type BarMarkChoice,
+  type InsertPlace,
   useCommand,
   useEditorState,
-  useScoreEditorContext,
+  useEditorActions,
 } from '@/features/edit-score'
 import { barsOf } from '@/entities/piece'
 import { hasFinePointer } from '@/shared/lib'
@@ -28,28 +30,17 @@ import {
 import { RehearsalKey } from './RehearsalKey'
 import { BAR_NUMBERS } from '@piano/music'
 
-const INSERT_PLACES = ['end', 'start', 'before', 'after'] as const
-type InsertPlace = (typeof INSERT_PLACES)[number]
 const MOST_INSERTED = 100
 
 function InsertBarsForm() {
   const { t } = useTranslation('editor')
-  const { actions, store } = useScoreEditorContext()
+  const actions = useEditorActions()
   const total = useEditorState((state) => barsOf(state.draft).length)
   const room = Math.max(1, Math.min(MOST_INSERTED, MOST_BARS - total))
   const [place, setPlace] = useState<InsertPlace>('end')
   const [count, setCount] = useState(1)
   const wanted = Math.min(count, room)
-  const insertBefore = (atStart: boolean) => {
-    if (atStart) actions.dispatch({ type: 'place', tick: 0, layer: store.getState().layer })
-    actions.dispatch({ type: 'bars', edit: 'insertBefore' })
-    if (wanted > 1) actions.dispatch({ type: 'barsBy', count: wanted - 1 })
-  }
-  const insert = () => {
-    if (place === 'end') actions.dispatch({ type: 'barCount', count: total + wanted })
-    else if (place === 'after') actions.dispatch({ type: 'barsBy', count: wanted })
-    else insertBefore(place === 'start')
-  }
+  const insert = () => actions.dispatch({ type: 'insertBars', place, count: wanted })
   return (
     <div className="flex flex-col gap-2">
       <Picker
@@ -122,7 +113,7 @@ export function BarSections() {
 
 function BarKeys() {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   return (
     <>
       <CommandKeys
@@ -220,7 +211,7 @@ function StepperKey({
 
 function BarLengthKey() {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const length = useEditorState(
     useShallow((state) => barLength(state.draft, chosenBars(state).from)),
   )
@@ -241,7 +232,7 @@ function BarLengthKey() {
 
 function BarNumberKey() {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const number = useEditorState((state) => barNumber(state.draft, chosenBars(state).from))
   const changed = useEditorState((state) => numberChanged(state.draft, chosenBars(state).from))
   return (

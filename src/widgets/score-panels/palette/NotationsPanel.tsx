@@ -4,6 +4,7 @@ import { Keyboard, PanelRightClose, X } from 'lucide-react'
 import { NOTATIONS_PANEL } from '@/entities/views'
 import {
   type SheetField,
+  useEditorActions,
   useScoreEditorContext,
   useCommand,
   isNotationCategory,
@@ -119,7 +120,8 @@ export function NotationsPanel({
   onOpen: (open: boolean) => void
 }) {
   const { t } = useTranslation(['editor', 'common'])
-  const { takes, actions } = useScoreEditorContext()
+  const actions = useEditorActions()
+  const { takes } = useScoreEditorContext()
   const [popovers, setPopovers] = useState(false)
   const settings = useSettingsStoreApi()
   const saved = useSettings(selectPaletteCategory)

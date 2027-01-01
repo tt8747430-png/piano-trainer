@@ -4,7 +4,12 @@ import { beatGroupFrom } from '@/features/playback'
 import type { Performance } from '@piano/music/arrangement'
 import { SongChartView } from './SongChartView'
 import { useHeadings } from './use-headings'
-import { useEditorState, useScoreEditorContext } from '@/features/edit-score'
+import {
+  useEditorState,
+  useEditorActions,
+  useEditorStore,
+  useScoreEditorContext,
+} from '@/features/edit-score'
 import { useEditorPlayhead } from '../model/use-editor-playhead'
 
 export function EditorSongChartView({
@@ -14,7 +19,9 @@ export function EditorSongChartView({
   view: Exclude<MusicView, 'sheet'>
   performance: Performance
 }) {
-  const { actions, meta, store } = useScoreEditorContext()
+  const actions = useEditorActions()
+  const store = useEditorStore()
+  const { meta } = useScoreEditorContext()
   const scoreView = useSettings(selectScoreView)
   const draft = useEditorState((state) => state.draft)
   const caret = useEditorState((state) => state.caret)

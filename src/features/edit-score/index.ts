@@ -28,9 +28,11 @@ export { chosenBars, MOST_BARS, restsInSomeBar } from './model/form-edits'
 export { suggestedCues } from './model/suggested-cues'
 export { barLength, draftPickup } from './model/bars'
 export {
+  INSERT_PLACES,
   INSERT_SCOPES,
   type CaretMove,
   type GraceKind,
+  type InsertPlace,
   type EditorAction,
   type EditorState,
 } from './model/state'
@@ -236,8 +238,10 @@ export {
   type EditorDialog,
   type ScoreEditorValue,
   type CreditsFrom,
-  ScoreEditorContext,
+  useEditorActions,
+  useEditorStore,
 } from './model/editor-context'
+export { ScoreEditorContext } from './ui/ScoreEditorContext'
 export {
   TAKES_PAGE,
   type EditorTakes,

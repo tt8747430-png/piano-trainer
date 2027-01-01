@@ -17,6 +17,8 @@ import {
   useCommandSearch,
   openLook,
   useEditorState,
+  useEditorActions,
+  useEditorStore,
   useScoreEditorContext,
   TAKES_PAGE,
 } from '@/features/edit-score'
@@ -25,7 +27,7 @@ import { useKeysPanel } from '../model/use-keys-panel'
 import { useShownLearner } from '@/shared/lib/account'
 import { transposedKey, type Key } from '@piano/music'
 import { ActionSearch, ViewIcon, type SearchedItem } from '@piano/ui'
-import { playersOf, type Piece, barAt, type Draft, FIRST_FLOW, flowOf } from '@/entities/piece'
+import { playersOf, barAt, type Draft, FIRST_FLOW, flowOf } from '@/entities/piece'
 import {
   foundPlaces,
   RECALL_COMBO,
@@ -37,9 +39,8 @@ import {
 import { useShortcuts } from '@piano/ui/lib'
 import { useVersionName } from '@/widgets/player-setup'
 import type { EditorDraft } from '../model/editor-draft'
-import { DRAFT_ICONS, type EditorSong } from '../model/use-editor-song'
+import { DRAFT_ICONS, useEditorSong } from '../model/use-editor-song'
 import { useBarPlayback } from '../model/use-bar-playback'
-import { useRecordTake } from '../model/use-record-take'
 import { EditorAudio, EditorVersions, EditorView } from './EditorRail'
 import {
   LayoutPanel,
@@ -49,32 +50,30 @@ import {
 } from '@/widgets/score-panels'
 
 export function EditorPlayerBar({
-  played,
-  own,
   draft,
-  song,
   tools,
 }: {
-  played: Piece | undefined
-  own: boolean
   draft?: EditorDraft | undefined
-  song: EditorSong
   tools: ReactNode
 }) {
   const { t } = useTranslation(['player', 'songs', 'editor', 'common', 'piece'])
   const barForm = useSongPlayerBarForm()
   const learner = useShownLearner()
-  const { actions, meta, store, takes, view } = useScoreEditorContext()
+  const actions = useEditorActions()
+  const store = useEditorStore()
+  const { meta, takes, view } = useScoreEditorContext()
+  const song = useEditorSong()
+  const { piece } = song
+  const own = piece !== undefined && (meta.kind === 'song' || meta.kind === 'version')
   const version = useVersionName(meta.id, meta.ver)
-  const { record, recall } = useRecordTake()
   useShortcuts(t('player:shortcuts.recording'), [
-    { label: t('player:playerBar.recall'), combo: RECALL_COMBO, run: recall },
+    { label: t('player:playerBar.recall'), combo: RECALL_COMBO, run: takes.recall },
   ])
   const recording = takes.stage !== 'idle'
   const recordControl = {
     on: recording,
-    onToggle: recording ? takes.stop : record,
-    onRecall: recall,
+    onToggle: recording ? takes.stop : takes.record,
+    onRecall: takes.recall,
   }
   const keys = useKeysPanel()
   const navigate = useNavigate()
@@ -129,14 +128,14 @@ export function EditorPlayerBar({
   }
   const waiting = takes.stage === 'idle' ? undefined : t('editor:recordingBar.label')
   const places: SongMenuPlace[] = [
-    ...(played
+    ...(piece
       ? [
           {
             key: 'versions',
             icon: Layers,
             label: t('rail.versions'),
             value: version,
-            page: <EditorVersions piece={played} />,
+            page: <EditorVersions piece={piece} />,
           },
         ]
       : []),
@@ -236,7 +235,7 @@ export function EditorPlayerBar({
       <SongPlayerBar
         form={barForm}
         title={meta.title}
-        version={played ? version : undefined}
+        version={piece ? version : undefined}
         acts={song.acts}
         playback={playback}
         transpose={transpose}

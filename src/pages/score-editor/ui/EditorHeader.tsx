@@ -1,15 +1,16 @@
 import { PlayButton, Button, useWayBack } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
-import { useScoreEditorContext } from '@/features/edit-score'
+import { useEditorActions, useScoreEditorContext } from '@/features/edit-score'
 
 export function EditorLead() {
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   return <Button {...useWayBack({ close: true, onClick: actions.close })} />
 }
 
 export function EditorPlay() {
   const { t } = useTranslation('editor')
-  const { actions, meta, takes } = useScoreEditorContext()
+  const actions = useEditorActions()
+  const { meta, takes } = useScoreEditorContext()
   const recording = takes.stage !== 'idle'
   return (
     <PlayButton

@@ -4,7 +4,7 @@ import {
   passesLimited,
   playedOnPass,
   useEditorState,
-  useScoreEditorContext,
+  useEditorActions,
 } from '@/features/edit-score'
 import { PLAY_PASSES, type PlayPass } from '@piano/music'
 import { KeyGrid, PaletteKey, PopoverKey } from './palette-keys'
@@ -12,7 +12,7 @@ import { useNotesToSpell } from './use-notes-chosen'
 
 function PassKey({ pass }: { pass: PlayPass }) {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const chosen = useNotesToSpell()
   const plays = useEditorState(playedOnPass(pass))
   return (

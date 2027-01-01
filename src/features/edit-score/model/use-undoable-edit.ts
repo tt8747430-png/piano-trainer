@@ -1,5 +1,5 @@
 import { sayUndo } from '@piano/ui'
-import { useScoreEditorContext } from './editor-context'
+import { useEditorActions, useEditorStore } from './editor-context'
 import type { EditorAction } from './state'
 import type { EditorStore } from './store'
 
@@ -44,6 +44,7 @@ export function undoableEditOf(
 }
 
 export function useUndoableEdit(): UndoableEdit {
-  const { actions, store } = useScoreEditorContext()
+  const actions = useEditorActions()
+  const store = useEditorStore()
   return undoableEditOf(store, actions.dispatch)
 }

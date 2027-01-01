@@ -17,8 +17,8 @@ const TAKE: Roll = {
   ],
 }
 
-function Take() {
-  const [split, setSplit] = useState(midi(60))
+function Take({ from = 60 }: { from?: number }) {
+  const [split, setSplit] = useState(midi(from))
   return <NoteRoll roll={TAKE} split={{ key: split, onChange: setSplit }} className="h-60" />
 }
 
@@ -75,4 +75,22 @@ it('names the split beside the notes, never over them', async () => {
   const name = page.getByText('C4', { exact: true }).element().getBoundingClientRect()
   const notes = page.getByRole('img').element().getBoundingClientRect()
   expect(name.right).toBeLessThanOrEqual(notes.left)
+})
+
+it('keeps the line under the finger when it starts outside the notes', async () => {
+  await render(<Take from={95} />)
+  const line = page.getByRole('slider')
+  const middle = () => {
+    const box = line.element().getBoundingClientRect()
+    return box.top + box.height / 2
+  }
+  const from = middle()
+  const to = from + 120
+  for (const [type, clientY] of [
+    ['pointerdown', from],
+    ['pointermove', to],
+  ] as const)
+    line.element().dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, clientY }))
+  await expect.element(line).not.toHaveAttribute('aria-valuenow', '95')
+  expect(Math.abs(middle() - to)).toBeLessThan(LANE_PX)
 })

@@ -3,7 +3,7 @@ import { moveTypingOctave, OCTAVE_DOWN, OCTAVE_UP, TYPING_START, typedKey } from
 import type { Midi } from '@piano/music'
 import { useLiveVoice } from '@/shared/lib/services'
 
-export interface PianoLetters {
+interface PianoLetters {
   readonly typed: (event: KeyboardEvent) => boolean
   readonly keysType: () => () => void
 }

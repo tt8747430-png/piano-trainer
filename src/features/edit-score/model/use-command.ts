@@ -10,7 +10,7 @@ import {
 } from './commands'
 import { type EditorState } from './state'
 import { commandDescription, commandLabel, sayText } from './command-shortcuts'
-import { useEditorState, useScoreEditorContext } from './editor-context'
+import { useEditorState, useEditorActions, useScoreEditorContext } from './editor-context'
 import { useCommandCaps } from './use-editor-keys'
 
 export interface CommandView {
@@ -32,7 +32,7 @@ function usePageState(): PageState {
 
 function useViewOf(): (id: CommandId, state: CommandState) => CommandView {
   const { t } = useTranslation(['editor', 'music'])
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const capsOf = useCommandCaps()
   return (id, state) => ({
     label: commandLabel(t, commandOf(id)),

@@ -1,8 +1,15 @@
-type EngravedCache = (key: string, draw: () => Promise<string[]>) => Promise<string[]>
+type Draw = (wanted: () => boolean) => Promise<string[]>
+
+type EngravedCache = (key: string, draw: Draw, signal?: AbortSignal) => Promise<string[]>
+
+interface Drawing {
+  readonly made: Promise<string[]>
+  readonly askers: (AbortSignal | undefined)[]
+}
 
 export function engravedCache(most: number): EngravedCache {
   const kept = new Map<string, readonly string[]>()
-  const drawing = new Map<string, Promise<string[]>>()
+  const drawing = new Map<string, Drawing>()
   let held = 0
   const sizeOf = (pages: readonly string[]) => pages.reduce((sum, page) => sum + page.length, 0)
   const keep = (key: string, pages: readonly string[]) => {
@@ -14,7 +21,7 @@ export function engravedCache(most: number): EngravedCache {
       held -= sizeOf(old)
     }
   }
-  return (key, draw) => {
+  return (key, draw, signal) => {
     const found = kept.get(key)
     if (found) {
       kept.delete(key)
@@ -22,19 +29,31 @@ export function engravedCache(most: number): EngravedCache {
       return Promise.resolve([...found])
     }
     const pending = drawing.get(key)
-    if (pending) return pending.then((pages) => [...pages])
-    const made = draw().then(
+    if (pending) {
+      pending.askers.push(signal)
+      return pending.made.then((pages) => [...pages])
+    }
+    const askers = [signal]
+    const settle = () => {
+      if (drawing.get(key)?.askers === askers) drawing.delete(key)
+    }
+    const wanted = () => {
+      const still = askers.some((asker) => !asker?.aborted)
+      if (!still) settle()
+      return still
+    }
+    const made = draw(wanted).then(
       (pages) => {
-        drawing.delete(key)
+        settle()
         keep(key, pages)
         return pages
       },
       (error: unknown) => {
-        drawing.delete(key)
+        settle()
         throw error
       },
     )
-    drawing.set(key, made)
+    drawing.set(key, { made, askers })
     return made.then((pages) => [...pages])
   }
 }

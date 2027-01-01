@@ -5,7 +5,7 @@ import {
   GRID_VALUES,
   useCommandCaps,
   useEditorState,
-  useScoreEditorContext,
+  useEditorActions,
   useValueWord,
   VALUE_GLYPHS,
 } from '@/features/edit-score'
@@ -18,7 +18,7 @@ const GRID_COMMANDS = ['score/grid-coarser', 'score/grid-finer'] as const
 
 export function GridMenu({ className }: { className?: string | undefined }) {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const grid = useEditorState((state) => state.grid)
   const valueWord = useValueWord()
   const locale = useLocale()

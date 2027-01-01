@@ -7,6 +7,7 @@ import type { PlayHandle } from '@/shared/api/audio'
 import { audibleHands, schedule, type Scheduled } from '@/shared/lib/schedule'
 import { usePlayback, useServices } from '@/shared/lib/services'
 import type { Tick } from '@piano/music'
+import { useLatestCallback } from '@piano/ui/lib'
 import { heardSounds } from './heard-staves'
 import { playedFrom, soundingFrom } from './played-from'
 
@@ -86,11 +87,11 @@ export function useEditorPlayback(
     if (handle) lastPass.current = handle
   }, [handle])
   const onSounding = useEffectEvent(() => {
-    const ended = lastPass.current !== null && !audio.isPlaying(lastPass.current)
-    if (!ended || !wanted.current) return
+    const stopped = lastPass.current
+    if (stopped === null || audio.isPlaying(stopped)) return
     lastPass.current = null
-    if (looping) playback.start('piece', sounds())
-    else wanted.current = false
+    const ranOut = audio.now() >= stopped.until
+    if (ranOut && looping && wanted.current) playback.start('piece', sounds())
   })
   useEffect(() => audio.onSounding(onSounding), [audio])
   const heard = useMemo(
@@ -98,20 +99,25 @@ export function useEditorPlayback(
     [handle, pass, written],
   )
 
-  return {
-    heard,
-    playing: playback.playing === 'piece',
-    sounding: playback.playing !== null,
-    togglePlay,
-    replay,
-    playFromStart,
-    transport: {
+  const transport = useMemo(
+    () => ({
       speed,
       setSpeed,
       click,
       setClick,
       looping,
       toggleLoop: () => setLooping((on) => !on),
-    },
+    }),
+    [speed, click, looping],
+  )
+
+  return {
+    heard,
+    playing: playback.playing === 'piece',
+    sounding: playback.playing !== null,
+    togglePlay: useLatestCallback(togglePlay),
+    replay: useLatestCallback(replay),
+    playFromStart: useLatestCallback(playFromStart),
+    transport,
   }
 }

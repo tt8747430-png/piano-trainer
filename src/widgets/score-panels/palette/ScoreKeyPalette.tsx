@@ -1,9 +1,9 @@
 import { sameKey, type Key } from '@piano/music'
 import { MusicPicker } from '@piano/ui/music'
-import { useScoreEditorContext, useKeyAt, useSignatureFrom } from '@/features/edit-score'
+import { useEditorActions, useKeyAt, useSignatureFrom } from '@/features/edit-score'
 
 export function ScoreKeyPalette() {
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const { from } = useSignatureFrom()
   const key = useKeyAt()
   const choose = (next: Key) =>

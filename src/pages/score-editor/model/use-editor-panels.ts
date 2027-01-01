@@ -6,7 +6,7 @@ import { useSetSearch } from '@/shared/lib'
 import { useKeysPanel } from './use-keys-panel'
 
 export const EDITOR_PANELS = ['score-settings', 'notes', 'notations', 'properties', 'keys'] as const
-export type EditorPanelId = (typeof EDITOR_PANELS)[number]
+type EditorPanelId = (typeof EDITOR_PANELS)[number]
 
 const USUAL = EDITOR_PANELS.filter((id) => id !== 'properties')
 

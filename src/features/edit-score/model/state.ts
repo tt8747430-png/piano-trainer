@@ -207,6 +207,9 @@ export type BarEdit =
   | 'resetSystems'
   | 'newSection'
 
+export const INSERT_PLACES = ['end', 'start', 'before', 'after'] as const
+export type InsertPlace = (typeof INSERT_PLACES)[number]
+
 export type ClipEdit =
   | 'copy'
   | 'cut'
@@ -540,7 +543,7 @@ export type EditorAction =
       readonly next: number
     }
   | { readonly type: 'lockSystems'; readonly starts: readonly number[] }
-  | { readonly type: 'barCount'; readonly count: number }
+  | { readonly type: 'insertBars'; readonly place: InsertPlace; readonly count: number }
   | { readonly type: 'clip'; readonly edit: ClipEdit }
   | { readonly type: 'ending'; readonly ending: EndingMarks }
   | { readonly type: 'addEndings' }

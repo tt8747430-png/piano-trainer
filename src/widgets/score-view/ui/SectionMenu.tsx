@@ -5,7 +5,7 @@ import type { ComponentProps, ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { sectionKindName, SONG_SECTION_KINDS } from '@piano/music/arrangement'
 import { ActionMenu } from '@piano/ui'
-import { useEditorState, useScoreEditorContext } from '@/features/edit-score'
+import { useEditorState, useEditorActions, useScoreEditorContext } from '@/features/edit-score'
 
 export function SectionMenu({
   section,
@@ -16,7 +16,8 @@ export function SectionMenu({
 }) {
   const { t } = useTranslation(['editor', 'piece'])
   const locale = useLocale()
-  const { actions, view } = useScoreEditorContext()
+  const actions = useEditorActions()
+  const { view } = useScoreEditorContext()
   const mark = useEditorState((state) => state.draft.sections[section]?.mark)
   const start = useEditorState(
     (state) => barsOf(state.draft).find((bar) => bar.section === section)?.start ?? 0,

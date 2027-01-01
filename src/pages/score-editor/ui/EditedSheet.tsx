@@ -1,5 +1,5 @@
 import type { RefObject } from 'react'
-import { useScoreEditorContext } from '@/features/edit-score'
+import { useEditorActions, useScoreEditorContext } from '@/features/edit-score'
 import { useEdgeScroll } from '@/shared/lib'
 import { useFingerTaps } from '@/shared/lib/finger-taps'
 import { EditorSheet, LassoLayer } from '@/widgets/score-view'
@@ -14,7 +14,8 @@ export function EditedSheet({
   covered: number
   onAnchor: (anchor: HTMLDivElement | null) => void
 }) {
-  const { view, takes, actions } = useScoreEditorContext()
+  const actions = useEditorActions()
+  const { view, takes } = useScoreEditorContext()
   useEdgeScroll(ref, view.layout)
   useFingerTaps(ref, (fingers) => {
     if (takes.stage === 'idle') actions.dispatch({ type: fingers === 2 ? 'undo' : 'redo' })

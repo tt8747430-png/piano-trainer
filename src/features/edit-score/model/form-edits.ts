@@ -28,7 +28,7 @@ import { chordLookToggled, setChord } from './chords'
 import { commit } from './history'
 import { notesOf, writeRest } from './notes'
 import { newSection } from './sections'
-import type { BarEdit, EditorState, Selection } from './state'
+import type { BarEdit, EditorState, InsertPlace, Selection } from './state'
 import { barsSpan } from './timeline'
 import type { SingleStaff } from '@piano/music/notation'
 
@@ -125,14 +125,10 @@ export function barsEdited(state: EditorState, edit: BarEdit): EditorState {
   const { draft } = state
   const range = chosenBars(state)
   switch (edit) {
-    case 'insert': {
-      const next = insertBar(draft, range.to)
-      return commit(state, next, { caret: startOf(next, range.to + 1), selection: null })
-    }
-    case 'insertBefore': {
-      const next = insertBarBefore(draft, range.from)
-      return commit(state, next, { caret: startOf(next, range.from), selection: null })
-    }
+    case 'insert':
+      return barsInserted(state, 'after', 1)
+    case 'insertBefore':
+      return barsInserted(state, 'before', 1)
     case 'delete': {
       const next = deleteBars(draft, range)
       return commit(state, next, { caret: startOf(next, range.from), selection: null })
@@ -175,28 +171,23 @@ export function barsEdited(state: EditorState, edit: BarEdit): EditorState {
 
 export const MOST_BARS = 500
 
-export function barsCounted(state: EditorState, count: number): EditorState {
+export function barsInserted(state: EditorState, place: InsertPlace, count: number): EditorState {
   const { draft } = state
-  const total = barsOf(draft).length
-  const wanted = Math.max(1, Math.min(MOST_BARS, Math.round(count)))
-  if (wanted === total) return state
-  let next = draft
-  if (wanted > total) {
-    for (let at = total; at < wanted; at++) next = insertBar(next, at - 1)
-  } else next = deleteBars(draft, { from: wanted, to: total - 1 })
-  const last = barsOf(next).at(-1)
-  const caret = last && state.caret >= last.start + last.bar.ticks ? last.start : state.caret
-  return commit(state, next, { caret, selection: null })
+  const range = chosenBars(state)
+  const at = { start: 0, before: range.from, after: range.to + 1, end: barsOf(draft).length }[place]
+  const pushes = place === 'start' || place === 'before'
+  let next = pushes ? insertBarBefore(draft, at) : insertBar(draft, at - 1)
+  for (let added = 1; added < count; added++) next = insertBar(next, at + added - 1)
+  return commit(state, next, {
+    caret: place === 'end' ? state.caret : startOf(next, at),
+    selection: null,
+  })
 }
 
 export function barsBy(state: EditorState, count: number): EditorState {
+  if (count > 0) return barsInserted(state, 'after', count)
   const { draft } = state
   const range = chosenBars(state)
-  if (count > 0) {
-    let next = draft
-    for (let added = 0; added < count; added++) next = insertBar(next, range.to + added)
-    return commit(state, next, { caret: startOf(next, range.to + 1), selection: null })
-  }
   const to = Math.min(barsOf(draft).length - 1, range.from - count - 1)
   const next = deleteBars(draft, { from: range.from, to })
   if (next === draft) return state

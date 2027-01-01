@@ -33,8 +33,6 @@ export interface EditorTakes {
   readonly page: TakesPage
   readonly show: (page: TakesPage | null) => void
   readonly leave: () => void
-  readonly asked: boolean
-  readonly answered: () => void
   readonly record: () => void
   readonly recall: () => void
   readonly stop: () => void

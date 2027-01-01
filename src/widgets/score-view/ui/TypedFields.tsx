@@ -40,6 +40,8 @@ import {
   tempoChangeAt,
   openLook,
   useEditorState,
+  useEditorActions,
+  useEditorStore,
   useScoreEditorContext,
   useClefAt,
   useKeyAt,
@@ -116,7 +118,8 @@ function TypedField({ anchor, kind, shown, write }: Typed & { anchor: HTMLElemen
 }
 
 export function TempoField({ anchor }: { anchor: HTMLElement | null }) {
-  const { actions, store } = useScoreEditorContext()
+  const actions = useEditorActions()
+  const store = useEditorStore()
   const markDispatch = useMarkDispatch()
   const shown = useEditorState((state) => {
     const { draft } = state
@@ -185,7 +188,7 @@ export function TempoField({ anchor }: { anchor: HTMLElement | null }) {
 }
 
 export function KeyField({ anchor }: { anchor: HTMLElement | null }) {
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const { from } = useSignatureFrom()
   const key = useKeyAt()
   const shown = keySymbol(key)
@@ -201,7 +204,7 @@ export function KeyField({ anchor }: { anchor: HTMLElement | null }) {
 const beatTicks = (meter: Meter) => barTicks(meter) / meterParts(meter).count
 
 export function TimeField({ anchor }: { anchor: HTMLElement | null }) {
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const { from, song } = useSignatureFrom()
   const shown = useEditorState(({ draft }) => {
     const bar = barsOf(draft)[from]
@@ -242,7 +245,7 @@ export function TimeField({ anchor }: { anchor: HTMLElement | null }) {
 }
 
 export function SectionWordsField({ anchor }: { anchor: HTMLElement | null }) {
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const locale = useLocale()
   const section = useEditorState(({ draft, caret }) => barAt(draft, caret).section)
   const detail = useEditorState(({ draft }) => draft.sections[section]?.mark.detail)
@@ -255,7 +258,7 @@ export function SectionWordsField({ anchor }: { anchor: HTMLElement | null }) {
 }
 
 export function IntervalField({ anchor }: { anchor: HTMLElement | null }) {
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const write = (text: string) => {
     const action = typedInterval(text)
     if (action) actions.dispatch(action)
@@ -265,7 +268,8 @@ export function IntervalField({ anchor }: { anchor: HTMLElement | null }) {
 }
 
 export function TupletField({ anchor }: { anchor: HTMLElement | null }) {
-  const { actions, store } = useScoreEditorContext()
+  const actions = useEditorActions()
+  const store = useEditorStore()
   const shown = useEditorState((state) => {
     const tuplet = shownValue(state)?.tuplet
     return tuplet ? `${tuplet.num}:${tuplet.numbase}` : ''
@@ -295,7 +299,7 @@ export function TupletField({ anchor }: { anchor: HTMLElement | null }) {
 }
 
 export function MoveByField({ anchor }: { anchor: HTMLElement | null }) {
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const write = (text: string) => {
     const ticks = typedMove(text)
     if (ticks === null) return false
@@ -306,7 +310,8 @@ export function MoveByField({ anchor }: { anchor: HTMLElement | null }) {
 }
 
 export function BarsField({ anchor }: { anchor: HTMLElement | null }) {
-  const { actions, store } = useScoreEditorContext()
+  const actions = useEditorActions()
+  const store = useEditorStore()
   const write = (text: string): boolean | Refusal => {
     const action = typedBars(text)
     if (!action) return false
@@ -321,7 +326,7 @@ export function BarsField({ anchor }: { anchor: HTMLElement | null }) {
 }
 
 export function HoldsField({ anchor }: { anchor: HTMLElement | null }) {
-  const { store } = useScoreEditorContext()
+  const store = useEditorStore()
   const markDispatch = useMarkDispatch()
   const shown = useEditorState(holdsCode)
   const write = (text: string): boolean | Refusal => {
@@ -337,7 +342,7 @@ export function HoldsField({ anchor }: { anchor: HTMLElement | null }) {
 }
 
 export function LineWordsField({ anchor }: { anchor: HTMLElement | null }) {
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const shown = useEditorState((state) => chosenLine(state)?.words ?? '')
   const write = (text: string) => {
     if (text.trim() !== shown) actions.dispatch({ type: 'lineWords', words: text.trim() })
@@ -347,7 +352,7 @@ export function LineWordsField({ anchor }: { anchor: HTMLElement | null }) {
 }
 
 export function ClefField({ anchor }: { anchor: HTMLElement | null }) {
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const { staff, bar, to, current } = useClefAt()
   const shown = useEditorState(octaveCode)
   const write = (text: string) => {
@@ -374,7 +379,7 @@ export function ClefField({ anchor }: { anchor: HTMLElement | null }) {
 }
 
 export function RepeatsField({ anchor }: { anchor: HTMLElement | null }) {
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const shown = useEditorState((state) =>
     endingToken(endingAt(state.draft, chosenBars(state).from)),
   )
@@ -401,7 +406,7 @@ export function OrnamentsField({ anchor }: { anchor: HTMLElement | null }) {
 }
 
 export function TechniquesField({ anchor }: { anchor: HTMLElement | null }) {
-  const { store } = useScoreEditorContext()
+  const store = useEditorStore()
   const markDispatch = useMarkDispatch()
   const shown = useEditorState(techniquesCode)
   const write = (text: string): boolean | Refusal => {

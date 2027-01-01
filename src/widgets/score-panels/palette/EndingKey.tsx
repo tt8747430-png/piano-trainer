@@ -8,7 +8,7 @@ import {
   endingToken,
   type EndingMarks,
 } from '@piano/music'
-import { chosenBars, endingAt, useEditorState, useScoreEditorContext } from '@/features/edit-score'
+import { chosenBars, endingAt, useEditorState, useEditorActions } from '@/features/edit-score'
 import { KeptField } from '../layout/KeptField'
 import { PopoverKey } from './palette-keys'
 
@@ -16,7 +16,7 @@ const NUMBERS_MOST = 20
 
 function EndingFields({ ending }: { ending: EndingMarks }) {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const { endingText, ...numbers } = ending
   const keep = (next: EndingMarks, text: string | undefined) =>
     actions.dispatch({

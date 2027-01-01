@@ -1,5 +1,5 @@
 import { useRouter, useSearch } from '@tanstack/react-router'
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { useSongsRepository, barAt, barsOf, forcesOf, type Draft } from '@/entities/piece'
 import { useProgressStoreApi } from '@/entities/progress'
 import {
@@ -36,8 +36,10 @@ import {
 } from '@/features/edit-score'
 import { useSetSearch } from '@/shared/lib'
 import { TICKS_PER_BEAT } from '@piano/music'
+import { useLatestCallback } from '@piano/ui/lib'
 import type { GridBar } from '@/shared/lib/schedule'
 import { hasTune, tuneOf } from './tune'
+import { useRecordTake } from './use-record-take'
 import { downloadTake } from './use-take-download'
 
 const gridBars = (draft: Draft): GridBar[] => {
@@ -58,6 +60,7 @@ export function useEditorTakes(
   target: EditorTarget,
   store: EditorStore,
   title: string,
+  onStart: () => void,
 ): EditorTakes {
   const pieceId = target.id
   const takes = useTakesStoreApi()
@@ -73,15 +76,15 @@ export function useEditorTakes(
   const [fromBar, setFromBar] = useState(1)
   const [fromPlayer, setFromPlayer] = useState(router.state.location.state.recordings === true)
 
-  const show = (page: TakesPage | null) => {
+  const show = useLatestCallback((page: TakesPage | null) => {
     if (page) setShown(page)
     if (open !== (page !== null)) changeView({ takes: page !== null })
-  }
+  })
 
-  const leave = () => {
+  const leave = useLatestCallback(() => {
     if (fromPlayer) router.history.back()
     else show(null)
-  }
+  })
 
   const recorder = useRecorder((played, plan, ending) => {
     const nothingPlayed = played.notes.length === 0
@@ -116,47 +119,71 @@ export function useEditorTakes(
       countIn,
     }
   }
-  const start = (countIn: RecorderCountIn) => recorder.start(planOf(countIn))
-  const recall = () => recorder.recall(planOf(0))
-  const record = () => {
-    show(null)
-    start(settings.getState().recorder.countIn)
-  }
-  const write = (
-    take: Take,
-    { into, split, grid, notate, overdub }: WriteChoice,
-  ): WrittenBars | null => {
-    const parts = takeParts(quantise(take, grid, notate), into, split)
-    const before = store.getState()
-    const first = barAt(before.draft, before.caret)
-    const end = parts
-      .flatMap((part) => part.notes)
-      .reduce((latest, n) => Math.max(latest, n.startTick + n.durationTicks), 0)
-    store.dispatch({ type: 'take', parts, pedal: quantisePedal(take, grid), overdub })
-    setFromPlayer(false)
-    show(null)
-    if (end === 0) return null
-    const last = barAt(store.getState().draft, first.start + end - 1)
-    return { first: first.index, last: last.index }
-  }
-
-  return {
-    pieceId,
-    stage: recorder.stage,
-    progress: recorder.progress,
-    elapsed: recorder.elapsed,
-    fromBar,
-    open,
-    page: shown,
-    show,
-    leave,
+  const stop = useLatestCallback(() => recorder.stop())
+  const { record, recall } = useRecordTake({
     asked,
-    answered: () => changeView({ record: false }),
-    record,
-    recall,
-    stop: recorder.stop,
-    write,
-    download: (take) => downloadTake(take, title),
-    remove: (id) => deleteTake(takes, id),
-  }
+    onAnswered: () => changeView({ record: false }),
+    onStart,
+    record: () => {
+      show(null)
+      recorder.start(planOf(settings.getState().recorder.countIn))
+    },
+    recall: () => recorder.recall(planOf(0)),
+  })
+  const write = useLatestCallback(
+    (take: Take, { into, split, grid, notate, overdub }: WriteChoice): WrittenBars | null => {
+      const parts = takeParts(quantise(take, grid, notate), into, split)
+      const before = store.getState()
+      const first = barAt(before.draft, before.caret)
+      const end = parts
+        .flatMap((part) => part.notes)
+        .reduce((latest, n) => Math.max(latest, n.startTick + n.durationTicks), 0)
+      store.dispatch({ type: 'take', parts, pedal: quantisePedal(take, grid), overdub })
+      setFromPlayer(false)
+      show(null)
+      if (end === 0) return null
+      const last = barAt(store.getState().draft, first.start + end - 1)
+      return { first: first.index, last: last.index }
+    },
+  )
+  const download = useLatestCallback((take: Take) => downloadTake(take, title))
+  const remove = useCallback((id: TakeId) => deleteTake(takes, id), [takes])
+
+  const { stage, progress: recorded, elapsed } = recorder
+  return useMemo(
+    () => ({
+      pieceId,
+      stage,
+      progress: recorded,
+      elapsed,
+      fromBar,
+      open,
+      page: shown,
+      show,
+      leave,
+      record,
+      recall,
+      stop,
+      write,
+      download,
+      remove,
+    }),
+    [
+      pieceId,
+      stage,
+      recorded,
+      elapsed,
+      fromBar,
+      open,
+      shown,
+      show,
+      leave,
+      record,
+      recall,
+      stop,
+      write,
+      download,
+      remove,
+    ],
+  )
 }

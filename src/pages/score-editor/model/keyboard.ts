@@ -14,7 +14,7 @@ import { modHeld, type KeyPress } from '@piano/ui/lib'
 export type KeyHit =
   { readonly command: CommandId } | { readonly edit: EditorAction } | { readonly page: PageAct }
 
-export interface EditorAt {
+interface EditorAt {
   readonly layer: Layer
   readonly caretShown: boolean
   readonly selecting?: boolean

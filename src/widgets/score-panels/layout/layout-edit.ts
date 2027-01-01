@@ -12,7 +12,7 @@ import {
   type LayoutRef,
   type NotationRules,
 } from '@/entities/piece'
-import { useEditorState, useScoreEditorContext } from '@/features/edit-score'
+import { useEditorState, useEditorActions } from '@/features/edit-score'
 import { flipped } from '@/shared/lib'
 import { useLocale } from '@piano/ui/lib'
 import { layoutChoices, type LayoutChoice, type ShownLayout } from './layout-choices'
@@ -24,7 +24,7 @@ export type SectionId =
 
 export function useLayoutEditOf(of: LayoutRef) {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const draft = useEditorState((state) => state.draft)
   const [open, setOpen] = useState<ReadonlySet<SectionId>>(new Set(['pages']))
   const names = usePlayerNames(draft)

@@ -7,6 +7,8 @@ import {
   dynamicsRefused,
   marksForField,
   useEditorState,
+  useEditorActions,
+  useEditorStore,
   useScoreEditorContext,
 } from '@/features/edit-score'
 import { parseBassFigures, readTypedDynamics, type TextRun, type Tick } from '@piano/music'
@@ -27,7 +29,8 @@ import { SheetField } from './SheetField'
 const placeOf = (state: EditorState) => `${state.layer} ${state.caret}`
 
 function useWritingClose(at: string, write: () => void): () => void {
-  const { store, view } = useScoreEditorContext()
+  const store = useEditorStore()
+  const { view } = useScoreEditorContext()
   const closing = useWriteOnLeave(() => {
     if (placeOf(store.getState()) === at) write()
   })
@@ -160,10 +163,8 @@ export function FiguresField({
 
 export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {
   const { t } = useTranslation('editor')
-  const {
-    actions: { dispatch },
-    store,
-  } = useScoreEditorContext()
+  const { dispatch } = useEditorActions()
+  const store = useEditorStore()
   const markDispatch = useMarkDispatch()
   const shown = useEditorState(dynamicCode)
   const at = useEditorState(placeOf)

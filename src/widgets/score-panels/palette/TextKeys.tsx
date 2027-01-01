@@ -1,7 +1,7 @@
 import { PaletteAt } from './PaletteAt'
 import { MusicSign } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
-import { takesMark, useEditorState, useScoreEditorContext } from '@/features/edit-score'
+import { takesMark, useEditorState, useEditorActions } from '@/features/edit-score'
 import {
   expressionsIn,
   isUprightExpression,
@@ -22,7 +22,7 @@ export function ExpressionKeys({ expressions }: { expressions: readonly Expressi
     expressions.every((expression) => takesMark(state, { kind: 'expression', expression })),
   )
   const reason = taken ? undefined : t('reason.chooseNote')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   return expressions.map((expression) => {
     const glyph = expressionGlyph(expression)
     const add = () => actions.dispatch({ type: 'mark', mark: { kind: 'expression', expression } })

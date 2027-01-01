@@ -1,9 +1,7 @@
-import { useMemo, useState } from 'react'
-import { selectScoreView, useSettings, type MusicView } from '@/entities/settings'
-import { musicToSave } from '@/entities/piece'
+import { createContext, use } from 'react'
+import type { MusicView } from '@/entities/settings'
+import type { ViewNeeds } from '@/widgets/score-view'
 import type { Performance } from '@piano/music/arrangement'
-import { shownView, viewNeeds, type ViewNeeds } from '@/widgets/score-view'
-import { arrangeDraft, useEditorState } from '@/features/edit-score'
 
 interface EditorMusicView {
   readonly shown: MusicView
@@ -11,13 +9,13 @@ interface EditorMusicView {
   readonly performance: Performance
 }
 
+export const EditorMusicViewContext = createContext<EditorMusicView | null>(null)
+export const ShownMusicContext = createContext<MusicView>('sheet')
+
 export function useEditorMusicView(): EditorMusicView {
-  const saved = useSettings((state) => selectScoreView(state).music)
-  const draft = useEditorState((state) => state.draft)
-  const savable = useMemo(() => musicToSave(draft) !== null, [draft])
-  const [arranged, setArranged] = useState(() => ({ draft, performance: arrangeDraft(draft) }))
-  if (savable && arranged.draft !== draft) setArranged({ draft, performance: arrangeDraft(draft) })
-  const { performance } = arranged
-  const needs = useMemo(() => viewNeeds(performance), [performance])
-  return { shown: shownView(saved, needs), needs, performance }
+  const view = use(EditorMusicViewContext)
+  if (!view) throw new Error('useEditorMusicView was called outside <EditorMusicViewProvider>')
+  return view
 }
+
+export const useShownMusic = (): MusicView => use(ShownMusicContext)

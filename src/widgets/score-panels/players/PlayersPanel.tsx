@@ -4,9 +4,9 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   changedGroup,
-  closedScore,
-  pianoReduction,
-  openedScore,
+  canCloseScore,
+  canReduceToPiano,
+  canOpenScore,
   changedPlayer,
   groupsOf,
   hasOwnStaves,
@@ -33,7 +33,7 @@ import {
   lowerClefOf,
   instrumentStaff,
   useEditorState,
-  useScoreEditorContext,
+  useEditorActions,
   instrumentCount,
   instrumentNamed,
   type ScoreInstrument,
@@ -62,11 +62,11 @@ export function PlayersPanel() {
   const { t } = useTranslation(['editor', 'songs', 'player'])
   const locale = useLocale()
   const inRail = useInRail()
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const draft = useEditorState((state) => state.draft)
-  const merges = useMemo(() => closedScore(draft) !== draft, [draft])
-  const opens = useMemo(() => openedScore(draft) !== draft, [draft])
-  const reduces = useMemo(() => pianoReduction(draft) !== draft, [draft])
+  const merges = useMemo(() => canCloseScore(draft), [draft])
+  const opens = useMemo(() => canOpenScore(draft), [draft])
+  const reduces = useMemo(() => canReduceToPiano(draft), [draft])
   const players = playersOf(draft)
   const groups = groupsOf(draft)
   const groupNames = useStaffNames(groups)

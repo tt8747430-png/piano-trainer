@@ -6,7 +6,7 @@ import { PAINT } from '../paint'
 import { PlayButton } from '../PlayButton'
 import { ROLE_PAINT } from './role-paint'
 
-export interface FunctionChord {
+interface FunctionChord {
   readonly numeral?: string | undefined
   readonly chord?: string | undefined
   readonly role: RoleOf

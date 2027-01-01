@@ -1,6 +1,6 @@
 import { Button, Slider } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
-import { chosenVelocity, useEditorState, useScoreEditorContext } from '@/features/edit-score'
+import { chosenVelocity, useEditorState, useEditorActions } from '@/features/edit-score'
 import { NOTE_VELOCITY } from '@piano/music'
 import { useNotesToSpell } from './use-notes-chosen'
 
@@ -8,7 +8,7 @@ const STAFF_VELOCITY = 64
 
 export function VelocityField() {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const chosen = useNotesToSpell()
   const velocity = useEditorState(chosenVelocity)
   if (!chosen) return <p className="text-sm text-muted-foreground">{t('reason.chooseNote')}</p>

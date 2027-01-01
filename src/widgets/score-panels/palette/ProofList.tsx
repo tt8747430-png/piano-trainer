@@ -6,14 +6,14 @@ import {
   proofId,
   useEditorState,
   useMovementKey,
-  useScoreEditorContext,
+  useEditorActions,
   type ProofIssue,
 } from '@/features/edit-score'
 import { setIssueIgnored } from '@/features/manage-items'
 import { meterAt, usePiecesStoreApi } from '@/entities/piece'
 import { beatUnit, TICKS_PER_BEAT } from '@piano/music'
 import { Check, Eye, EyeOff } from 'lucide-react'
-import { Button, Group, Listbox, Picker, Row, say } from '@piano/ui'
+import { Button, Group, Listbox, Picker, Row, sayUndo } from '@piano/ui'
 import { cn } from '@piano/ui/lib'
 import { MusicSign } from '@piano/ui/music'
 import { useProofIssues } from './use-proof-issues'
@@ -66,7 +66,7 @@ const isOf = (shown: Shown | 'all', { kind }: ProofIssue): boolean =>
 
 export function ProofList() {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const store = usePiecesStoreApi()
   const movement = useMovementKey()
   const { open, ignored } = useProofIssues()
@@ -84,10 +84,7 @@ export function ProofList() {
   const setIgnored = (issue: ProofIssue, on: boolean) => {
     setIssueIgnored(store, movement, proofId(issue), on)
     if (on)
-      say(t('proof.ignored'), {
-        label: t('undo'),
-        onClick: () => setIssueIgnored(store, movement, proofId(issue), false),
-      })
+      sayUndo(t('proof.ignored'), () => setIssueIgnored(store, movement, proofId(issue), false))
   }
   const found = open.length + ignored.length > 0
   return (

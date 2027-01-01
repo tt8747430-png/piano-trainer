@@ -17,7 +17,7 @@ import {
   type MenuAction,
   type MenuItem,
   Button,
-  Field,
+  RenameField,
   SoloIcon,
 } from '@piano/ui'
 
@@ -63,7 +63,6 @@ function RowName({
   onDone: () => void
 }) {
   const { t } = useTranslation('editor')
-  const [text, setText] = useState(name)
   if (!renaming || !onRename)
     return (
       <span className="flex min-w-0 flex-1 flex-col large-text:basis-[calc(100%-(--spacing(10)))] @max-[17rem]/player:basis-[calc(100%-(--spacing(10)))]">
@@ -73,23 +72,14 @@ function RowName({
         {detail ? <span className="truncate text-sm text-muted-foreground">{detail}</span> : null}
       </span>
     )
-  const keep = () => {
-    if (text.trim() !== name) onRename(text)
-    onDone()
-  }
   return (
-    <Field
-      autoFocus
+    <RenameField
       label={t('instruments.name')}
-      labelHidden
-      value={text}
-      onChange={setText}
-      onBlur={keep}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter') keep()
-        if (event.key === 'Escape') onDone()
+      name={name}
+      onDone={(typed) => {
+        if (typed !== null) onRename(typed)
+        onDone()
       }}
-      className="flex-1"
     />
   )
 }
@@ -114,7 +104,6 @@ function RowCard({
     <div className="flex min-w-0 flex-1 items-center gap-x-3 py-1 pe-1 large-text:flex-wrap large-text:justify-end large-text:gap-y-0 @max-[17rem]/player:flex-wrap @max-[17rem]/player:justify-end @max-[17rem]/player:gap-y-0 @max-[17rem]/player:pt-2">
       <Glyph aria-hidden className="size-5 shrink-0 text-foreground" />
       <RowName
-        key={renaming ? 'renaming' : 'name'}
         name={row.name}
         detail={row.detail}
         renaming={renaming}

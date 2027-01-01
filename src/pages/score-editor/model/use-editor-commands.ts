@@ -1,11 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useLayoutEffect,
-  useRef,
-  type RefObject,
-} from 'react'
+import { useEffect, useEffectEvent, type RefObject } from 'react'
 import {
   commandDoes,
   commandOf,
@@ -25,7 +18,14 @@ import {
 } from '@/features/edit-score'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
-import { inPopUp, isTyping, SLOT_HOOK, takesArrows, takesKey } from '@piano/ui/lib'
+import {
+  inPopUp,
+  isTyping,
+  SLOT_HOOK,
+  takesArrows,
+  takesKey,
+  useLatestCallback,
+} from '@piano/ui/lib'
 import { alignDynamics } from './align-dynamics'
 import { keyHitOf, type KeyHit } from './keyboard'
 import type { useEditorPlayback } from './use-editor-playback'
@@ -189,14 +189,6 @@ export function useEditorCommands(
     const does = commandDoes(command, via)
     return 'edit' in does ? edit(does.edit, id) : act(does.page)
   }
-  const latestRun = useRef(run)
-  useLayoutEffect(() => {
-    latestRun.current = run
-  })
-  const runCommand = useCallback(
-    (id: CommandId, via?: CommandVia) => latestRun.current(id, via),
-    [],
-  )
   const perform = (hit: KeyHit): boolean =>
     'command' in hit ? run(hit.command) : 'edit' in hit ? edit(hit.edit) : act(hit.page)
   const typeOf = (hit: KeyHit): EditorAction['type'] | PageAct['type'] => {
@@ -239,5 +231,5 @@ export function useEditorCommands(
     return () => window.removeEventListener('keydown', listener)
   }, [])
 
-  return runCommand
+  return useLatestCallback(run)
 }

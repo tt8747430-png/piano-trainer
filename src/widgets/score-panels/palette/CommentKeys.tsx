@@ -17,6 +17,8 @@ import {
   useMovementKey,
   useCurrentComment,
   useEditorState,
+  useEditorActions,
+  useEditorStore,
   useScoreEditorContext,
 } from '@/features/edit-score'
 import {
@@ -28,7 +30,7 @@ import {
   staffLayer,
 } from '@/entities/piece'
 import { downloadFile, FILE_FORMATS, fileTitle, momentSaid } from '@/shared/lib'
-import { Dialog, Listbox, say, Field } from '@piano/ui'
+import { Dialog, Listbox, sayUndo, Field } from '@piano/ui'
 import { cn } from '@piano/ui/lib'
 import { PaletteKey, WrittenKeys } from './palette-keys'
 
@@ -43,7 +45,8 @@ function useWhere() {
 
 export function CommentKeys() {
   const { t, i18n } = useTranslation('editor')
-  const { meta, actions } = useScoreEditorContext()
+  const actions = useEditorActions()
+  const { meta } = useScoreEditorContext()
   const movement = useMovementKey()
   const store = usePiecesStoreApi()
   const comments = useComments()
@@ -56,10 +59,7 @@ export function CommentKeys() {
     if (!current) return
     deleteComments(store, movement, [current.id])
     choose(null)
-    say(t('comments.deleted'), {
-      label: t('undo'),
-      onClick: () => restoreComments(store, movement, [current]),
-    })
+    sayUndo(t('comments.deleted'), () => restoreComments(store, movement, [current]))
   }
   const exportAll = () => {
     const text = ordered
@@ -182,7 +182,7 @@ function placeOf(state: Pick<EditorState, 'caret' | 'layer' | 'draft'>) {
 
 function CommentLayer() {
   const { t } = useTranslation('editor')
-  const { store: editor } = useScoreEditorContext()
+  const editor = useEditorStore()
   const movement = useMovementKey()
   const store = usePiecesStoreApi()
   const comments = useComments()

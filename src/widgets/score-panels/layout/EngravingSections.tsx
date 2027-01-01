@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { useScoreEditorContext } from '@/features/edit-score'
+import { useEditorActions } from '@/features/edit-score'
 import { fullPlayback, PLAYBACK_MEASURES, PLAYBACK_RANGE } from '@piano/music/arrangement'
 import { Slider } from '@piano/ui'
 import { useLayoutEdit, useRounded } from './layout-edit'
@@ -53,7 +53,7 @@ export function MarkPlacementSection() {
 
 export function PlaybackSection() {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const { playback } = useLayoutEdit().draft
   const rounded = useRounded()
   const heard = fullPlayback(playback)

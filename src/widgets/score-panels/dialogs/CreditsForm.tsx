@@ -9,7 +9,7 @@ import {
   type HeaderField,
 } from '@/entities/piece'
 import { Dialog, Field } from '@piano/ui'
-import { useEditorState, useScoreEditorContext } from '@/features/edit-score'
+import { useEditorState, useEditorActions, useScoreEditorContext } from '@/features/edit-score'
 
 const FIELDS = ['subtitle', 'lyricist', 'composer', 'opus', 'arranger', 'copyright'] as const
 type Typed = Readonly<Record<'title' | 'endText' | (typeof FIELDS)[number], string>>
@@ -22,7 +22,8 @@ export function CreditsForm() {
 
 function CreditsLayer() {
   const { t } = useTranslation(['editor', 'common'])
-  const { actions, meta, view } = useScoreEditorContext()
+  const actions = useEditorActions()
+  const { meta, view } = useScoreEditorContext()
   const header = useEditorState((state) => state.draft.header)
   const shown = useSaidHeader(header)
   const [written] = useState<Typed>(() => ({

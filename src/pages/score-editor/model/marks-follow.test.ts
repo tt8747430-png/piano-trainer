@@ -39,6 +39,7 @@ it('keeps a comment on its music when bars are inserted or deleted before it', (
   expect(does(at(1), bars('insert'))).toEqual([1, 4])
   expect(does(at(1), bars('insertBefore'))).toEqual([2, 5])
   expect(does(at(3), bars('delete'))).toEqual([2, 4])
+  expect(does({ type: 'insertBars', place: 'start', count: 3 })).toEqual([5, 7])
 })
 
 it('takes comments back and forth with Undo and Redo', () => {

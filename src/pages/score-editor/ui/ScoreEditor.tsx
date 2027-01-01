@@ -1,7 +1,6 @@
 import { useSearch } from '@tanstack/react-router'
-import { useState, type ReactNode, type Ref } from 'react'
+import { memo, useState, type ComponentProps, type ReactNode, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useRepertoire, type Piece } from '@/entities/piece'
 import {
   selectPaletteFolded,
   selectScoreView,
@@ -14,6 +13,7 @@ import {
   ScoreEditorContext,
   useCommentShortcuts,
   usePalettePanel,
+  useEditorActions,
   useScoreEditorContext,
   type EditorTarget,
   type EditSearch,
@@ -49,18 +49,19 @@ import { CanvasHand, CanvasZoomHost, FollowPlayheadContext, type CanvasZoom } fr
 import type { EditorDraft } from '../model/editor-draft'
 import { useCommandShortcuts } from '../model/use-command-shortcuts'
 import type { EditorOpening } from '../model/use-editor-address'
-import { useEditorMusicView } from '../model/use-editor-music-view'
+import { useEditorMusicView, useShownMusic } from '../model/use-editor-music-view'
 import { useOpenPanels, type OpenPanels } from '../model/use-open-panels'
-import { useAnswerRecord } from '../model/use-record-take'
 import { useScoreEditor } from '../model/use-score-editor'
 import { useSheetCovered } from '../model/use-sheet-covered'
 import { EditedSheet } from './EditedSheet'
 import { EditorKeyboard } from './EditorKeyboard'
 import { EditorLayouts } from './EditorLayouts'
+import { EditorMusicViewProvider } from './EditorMusicViewProvider'
 import { useEditorSong } from '../model/use-editor-song'
 import { EditorPlayerBar } from './EditorPlayerBar'
 import { EditorRecordingBar } from './EditorRecordingBar'
 import { EditorRail } from './EditorRail'
+import { EditorSongProvider } from './EditorSongProvider'
 import { EditorStatusBar } from './EditorStatusBar'
 import { EditorToolbar } from './EditorToolbar'
 import { KeyChooser } from './KeyChooser'
@@ -89,36 +90,35 @@ export function ScoreEditor({
     setPaletteFolded(settings, false)
   }
   const editor = useScoreEditor(target, openNotations, opening)
-  const repertoire = useRepertoire()
-  const own =
-    target.kind === 'song' || target.kind === 'version' ? repertoire.piece(target.id) : undefined
-  const played = own ?? repertoire.piece(editor.meta.id)
   return (
     <ScoreEditorContext value={editor}>
-      <EditorScreen draft={draft} bar={bar} own={own} played={played} panels={panels} />
+      <EditorMusicViewProvider>
+        <EditorFollowers />
+        <EditorScreen draft={draft} bar={bar} panels={panels} />
+      </EditorMusicViewProvider>
     </ScoreEditorContext>
   )
 }
 
-function EditorScreen({
+function EditorFollowers() {
+  useCommentShortcuts()
+  useStavesFollowDraft()
+  return null
+}
+
+const EditorScreen = memo(function EditorScreen({
   draft,
   bar,
-  own,
-  played,
   panels,
 }: {
   draft?: EditorDraft | undefined
   bar?: ((tools: ReactNode) => ReactNode) | undefined
-  own: Piece | undefined
-  played: Piece | undefined
   panels: OpenPanels
 }) {
   const { t } = useTranslation(['player', 'editor'])
-  const editor = useScoreEditorContext()
+  const { takes, view } = useScoreEditorContext()
+  const { run } = useEditorActions()
   useKeyChooser(KEY_CHOOSER)
-  useCommentShortcuts()
-  useAnswerRecord()
-  useStavesFollowDraft()
   const laptop = useMediaQuery(LAPTOP)
   const sideways = useMediaQuery(LANDSCAPE_PHONE)
   const largeText = useMediaQuery(LARGE_TEXT)
@@ -135,42 +135,31 @@ function EditorScreen({
   )
   const [exporting, setExporting] = useState(false)
   const [printing, setPrinting] = useState(false)
-  const song = useEditorSong({ played, draft, onPrint: () => setPrinting(true) })
   const [zoom, setZoom] = useState<CanvasZoom | null>(null)
   const [hand, setHand] = useState(false)
-  useCommandShortcuts(editor.actions.run, { zoom, hand: () => setHand((on) => !on) })
+  useCommandShortcuts(run, { zoom, hand: () => setHand((on) => !on) })
   const panel = usePalettePanel()
-  const idle = editor.takes.stage === 'idle'
+  const idle = takes.stage === 'idle'
   const settings = useSettingsStoreApi()
   const folded = useSettings(selectPaletteFolded)
   const fold = (next: boolean) => setPaletteFolded(settings, next)
   const [anchor, setAnchor] = useState<HTMLDivElement | null>(null)
   const [docked, setDocked] = useState<HTMLDivElement | null>(null)
-  const typing = !panel && editor.view.field !== null
+  const typing = !panel && view.field !== null
   const { sheet, covered } = useSheetCovered(typing ? docked : null)
-  const viewed = useEditorMusicView()
+  const shown = useShownMusic()
   const following = useSettings((state) => selectScoreView(state).followPlayhead)
-  const chords = viewed.shown !== 'sheet'
+  const chords = shown !== 'sheet'
   const barTools = sideways ? <PhoneEditBar place="inBar" /> : null
   return (
-    <>
+    <EditorSongProvider draft={draft} onPrint={() => setPrinting(true)}>
       <CanvasZoomHost value={laptop ? setZoom : null}>
-        <div inert={editor.takes.open} className={cn(SCORE_SCREEN, SCORE_FOOT)}>
+        <div inert={takes.open} className={cn(SCORE_SCREEN, SCORE_FOOT)}>
           <div {...AREA_HOOK.on('bar')} className="z-dock">
-            {bar ? (
-              bar(barTools)
-            ) : (
-              <EditorPlayerBar
-                played={played}
-                own={own !== undefined}
-                draft={draft}
-                song={song}
-                tools={barTools}
-              />
-            )}
+            {bar ? bar(barTools) : <EditorPlayerBar draft={draft} tools={barTools} />}
             {laptop ? (
               <EditorToolbar
-                onExport={played ? () => setExporting(true) : undefined}
+                onExport={() => setExporting(true)}
                 onPrint={() => setPrinting(true)}
               />
             ) : sideways ? null : (
@@ -181,7 +170,6 @@ function EditorScreen({
             {laptop ? (
               <EditorStatusBar
                 sheet={!chords}
-                performance={viewed.performance}
                 properties={properties}
                 zoom={zoom}
                 hand={hand}
@@ -203,11 +191,9 @@ function EditorScreen({
           >
             {laptop ? (
               <EditorRail
-                piece={played}
                 panel={panels.rail.open}
                 onPanel={panels.rail.setOpen}
                 onNotes={panels.notes.show}
-                found={bar ? [] : song.found}
               />
             ) : panel && !chords ? (
               <aside
@@ -224,15 +210,15 @@ function EditorScreen({
               <div className="relative flex min-h-0 flex-1 flex-col">
                 <div className="min-h-0 flex-1">
                   <FollowPlayheadContext value={following}>
-                    {viewed.shown !== 'sheet' ? (
+                    {shown !== 'sheet' ? (
                       <div
                         {...AREA_HOOK.on('sheet')}
                         className="h-full min-h-0 overflow-y-auto overscroll-contain"
                       >
-                        <EditorSongChartView view={viewed.shown} performance={viewed.performance} />
+                        <EditorChart view={shown} />
                       </div>
                     ) : (
-                      <EditorLayouts performance={viewed.performance}>
+                      <EditorLayouts>
                         <CanvasHand value={hand}>
                           <EditedSheet ref={sheet} covered={covered} onAnchor={setAnchor} />
                         </CanvasHand>
@@ -287,10 +273,26 @@ function EditorScreen({
         </Sheet>
       )}
       {draft?.versions}
-      <SongExportSheet piece={exporting ? (played ?? null) : null} onOpenChange={setExporting} />
+      <EditorExport open={exporting} onOpenChange={setExporting} />
       {printing ? <EditorPrint layout={layout} onDone={() => setPrinting(false)} /> : null}
-    </>
+    </EditorSongProvider>
   )
+})
+
+function EditorChart({ view }: { view: ComponentProps<typeof EditorSongChartView>['view'] }) {
+  const { performance } = useEditorMusicView()
+  return <EditorSongChartView view={view} performance={performance} />
+}
+
+function EditorExport({
+  open,
+  onOpenChange,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}) {
+  const { piece } = useEditorSong()
+  return <SongExportSheet piece={open ? (piece ?? null) : null} onOpenChange={onOpenChange} />
 }
 
 function KeyboardAnchor({ ref }: { ref: Ref<HTMLDivElement> }) {

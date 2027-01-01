@@ -3,10 +3,17 @@ import { useFoldKeys } from '@/features/playback'
 import { barsOf, staffLayer } from '@/entities/piece'
 import { setPaletteCategory, setPaletteFolded } from '@/features/preferences'
 import type { PrintedSign } from './printed'
-import { useScoreEditorContext, usePalettePanel } from '@/features/edit-score'
+import {
+  useEditorActions,
+  useEditorStore,
+  useScoreEditorContext,
+  usePalettePanel,
+} from '@/features/edit-score'
 
 export function useOpenCategory(): (sign: PrintedSign) => void {
-  const { store, actions, view } = useScoreEditorContext()
+  const store = useEditorStore()
+  const actions = useEditorActions()
+  const { view } = useScoreEditorContext()
   const settings = useSettingsStoreApi()
   const panel = usePalettePanel()
   const keys = useFoldKeys()

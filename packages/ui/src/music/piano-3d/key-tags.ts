@@ -3,7 +3,7 @@ import type { PianoKey } from '../piano-keyboard/use-piano-keys'
 import { isRinged } from '../piano-keyboard/key-look'
 import { inkOn, KEY_PAINT, KEY_RING } from '../piano-keyboard/key-paint'
 
-export interface KeyTag {
+interface KeyTag {
   readonly key: Midi
   readonly black: boolean
   readonly text: string
@@ -88,7 +88,7 @@ export function tagBottoms(
   return tags.map(({ y, raised }) => Math.max(least * scale, y) - (raised ? ROW * scale : 0))
 }
 
-export interface TagRoom {
+interface TagRoom {
   readonly width: number
   readonly height: number
   readonly textPx: number

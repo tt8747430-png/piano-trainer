@@ -9,7 +9,7 @@ export const ARROWS: ReadonlySet<string> = new Set([
   'End',
 ])
 
-export interface PageKeys {
+interface PageKeys {
   reachedByKeyboard(): boolean
   stop(): void
 }

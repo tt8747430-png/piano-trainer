@@ -6,7 +6,7 @@ import { PLACE } from './place-look'
 
 const LINK = `${PLACE} flex min-h-11 scroll-my-16 items-center px-3 text-sm lg:min-h-10`
 
-export interface SideNavPart<Id extends string> {
+interface SideNavPart<Id extends string> {
   readonly title?: string
   readonly startsOpen?: boolean
   readonly items: readonly { readonly id: Id; readonly label: string }[]

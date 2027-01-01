@@ -2,19 +2,29 @@ import { Maximize, Minimize, Printer, Upload } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useFullScreen } from '@/shared/lib'
 import { modifierCaps, tipWithKeys, useShortcuts, useShortcutsPlatform } from '@piano/ui/lib'
-import { Button, Toolbar, ToolSeparator, type ButtonIcon } from '@piano/ui'
+import { Button, Toolbar, ToolSeparator } from '@piano/ui'
+import { useEditorSong } from '../model/use-editor-song'
 import { PanelsMenu } from './PanelsMenu'
 import { EditActions } from '@/features/edit-score'
 import { PLAYER_KEYS } from '@/widgets/player'
+
+function ExportKey({ onExport }: { onExport: () => void }) {
+  const { t } = useTranslation('songs')
+  const { piece } = useEditorSong()
+  const label = t('export.title')
+  return piece ? (
+    <Button tone="ghost" icon={Upload} label={label} title={label} onClick={onExport} />
+  ) : null
+}
 
 export function EditorToolbar({
   onExport,
   onPrint,
 }: {
-  onExport?: (() => void) | undefined
+  onExport: () => void
   onPrint: () => void
 }) {
-  const { t } = useTranslation(['editor', 'songs', 'player'])
+  const { t } = useTranslation(['editor', 'player'])
   const mac = useShortcutsPlatform()
   const { mod, shift } = modifierCaps(mac)
   const full = useFullScreen()
@@ -30,15 +40,6 @@ export function EditorToolbar({
         ]
       : []),
   ])
-  const act = (label: string, icon: ButtonIcon, onClick: () => void, key?: readonly string[]) => (
-    <Button
-      tone="ghost"
-      icon={icon}
-      label={label}
-      title={key ? tipWithKeys(label, key, mac) : label}
-      onClick={onClick}
-    />
-  )
   return (
     <Toolbar
       label={t('editActions')}
@@ -61,8 +62,14 @@ export function EditorToolbar({
       ) : null}
       <PanelsMenu />
       <ToolSeparator />
-      {onExport ? act(t('songs:export.title'), Upload, onExport) : null}
-      {act(t('player:print'), Printer, onPrint, [mod, 'P'])}
+      <ExportKey onExport={onExport} />
+      <Button
+        tone="ghost"
+        icon={Printer}
+        label={t('player:print')}
+        title={tipWithKeys(t('player:print'), [mod, 'P'], mac)}
+        onClick={onPrint}
+      />
     </Toolbar>
   )
 }

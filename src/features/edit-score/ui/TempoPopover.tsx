@@ -18,7 +18,7 @@ import {
 } from '@piano/music'
 import { Button, Choice, Sheet } from '@piano/ui'
 import { tempoHere, tempoMarkedAt } from '../model/caret-marks'
-import { useEditorState, useScoreEditorContext } from '../model/editor-context'
+import { useEditorState, useEditorActions } from '../model/editor-context'
 import { openLook } from '../model/open-layout'
 import { useHearTempo } from './use-hear-tempo'
 
@@ -60,7 +60,7 @@ function Printed({ tempo: { mark, unit, upTo, look } }: { tempo: SongTempo }) {
 
 export function TempoPopover({ trigger }: { trigger: ReactElement }) {
   const { t } = useTranslation(['editor', 'common'])
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const meter = useEditorState((state) => state.draft.meter)
   const unit = useEditorState((state) => state.draft.tempoUnit ?? beatUnit(state.draft.meter))
   const mark = useEditorState((state) => tempoMark(state.draft.tempo, unit, state.draft.meter))
@@ -139,7 +139,7 @@ export function TempoChangePopover({
   at?: Tick | undefined
 }) {
   const { t } = useTranslation(['editor', 'common'])
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const unit = useEditorState((state) => tempoHere(state, at).unit)
   const here = useEditorState((state) => tempoHere(state, at).mark)
   const marked = useEditorState((state) => tempoMarkedAt(state, at)?.tempo)

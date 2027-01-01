@@ -11,5 +11,13 @@ export const warmEngraver = (): void => inWorker.warm()
 const ENGRAVED_MOST = 8_000_000
 const engraved = engravedCache(ENGRAVED_MOST)
 
-export const engrave = (mei: string, options: EngraveOptions): Promise<string[]> =>
-  engraved(`${JSON.stringify(options)}\n${mei}`, () => inWorker.engrave(mei, options))
+export const engrave = (
+  mei: string,
+  options: EngraveOptions,
+  signal?: AbortSignal,
+): Promise<string[]> =>
+  engraved(
+    `${JSON.stringify(options)}\n${mei}`,
+    (wanted) => inWorker.engrave(mei, options, wanted),
+    signal,
+  )

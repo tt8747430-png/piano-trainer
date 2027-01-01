@@ -9,33 +9,12 @@ import {
   usePlayerNames,
   type FlowId,
 } from '@/entities/piece'
-import { type MovementEdit, useEditorState, useScoreEditorContext } from '@/features/edit-score'
-import { Group, Row, type MenuAction, ActionMenu, Field } from '@piano/ui'
-
-function TitleField({ title, onDone }: { title: string; onDone: (title: string | null) => void }) {
-  const { t } = useTranslation('editor')
-  const [text, setText] = useState(title)
-  return (
-    <Field
-      autoFocus
-      label={t('movements.name')}
-      labelHidden
-      value={text}
-      maxLength={FLOW_TITLE_MAX}
-      onChange={setText}
-      onBlur={() => onDone(text)}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter') onDone(text)
-        if (event.key === 'Escape') onDone(null)
-      }}
-      className="flex-1"
-    />
-  )
-}
+import { type MovementEdit, useEditorState, useEditorActions } from '@/features/edit-score'
+import { Group, Row, type MenuAction, ActionMenu, RenameField } from '@piano/ui'
 
 function MovementPlayers() {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const draft = useEditorState((state) => state.draft)
   const names = usePlayerNames(draft)
   const players = playersOf(draft)
@@ -67,7 +46,7 @@ function MovementPlayers() {
 
 export function MovementsList() {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const flow = useEditorState((state) => state.draft.flow)
   const [renaming, setRenaming] = useState<FlowId | null>(null)
   const focus = flow ? { flow } : {}
@@ -85,11 +64,12 @@ export function MovementsList() {
                 key={cast.id}
                 as="static"
                 title={
-                  <TitleField
-                    title={cast.title ?? ''}
+                  <RenameField
+                    label={t('movements.name')}
+                    name={cast.title ?? ''}
+                    maxLength={FLOW_TITLE_MAX}
                     onDone={(title) => {
-                      if (title !== null && title.trim() !== (cast.title ?? ''))
-                        edit({ kind: 'rename', id: cast.id, title })
+                      if (title !== null) edit({ kind: 'rename', id: cast.id, title })
                       setRenaming(null)
                     }}
                   />

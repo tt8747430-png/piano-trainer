@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { useScoreEditorContext } from './editor-context'
+import { useEditorActions } from './editor-context'
 import { useUndoableEdit } from './use-undoable-edit'
 
 export type StaffRemoval =
@@ -7,7 +7,7 @@ export type StaffRemoval =
 
 export function useRemoveStaff(): (target: StaffRemoval) => void {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const undoable = useUndoableEdit()
   return (target) => {
     if ('piano' in target)

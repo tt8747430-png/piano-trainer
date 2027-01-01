@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { type NoteLayer } from '@/entities/piece'
 import { CLEF_FORMS, CLEFS, type Clef } from '@piano/music'
-import { useScoreEditorContext } from '@/features/edit-score'
+import { useEditorActions } from '@/features/edit-score'
 import { PickerCell, PickerGrid, MusicSign } from '@piano/ui/music'
 
 const FAMILIES = ['G', 'C', 'F', 'other'] as const
@@ -24,7 +24,7 @@ export function ClefPicker({
   current: Clef | null
 }) {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const cell = (clef: Clef) => (
     <PickerCell
       key={clef}

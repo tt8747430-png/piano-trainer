@@ -2,12 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { ListStart } from 'lucide-react'
 import { REHEARSAL_COUNTS, rehearsalPlaceOf, rehearsalText, type RehearsalMark } from '@piano/music'
 import { Picker } from '@piano/ui'
-import {
-  chosenBars,
-  rehearsalAt,
-  useEditorState,
-  useScoreEditorContext,
-} from '@/features/edit-score'
+import { chosenBars, rehearsalAt, useEditorState, useEditorActions } from '@/features/edit-score'
 import { KeptField } from '../layout/KeptField'
 import { PopoverKey } from './palette-keys'
 
@@ -15,7 +10,7 @@ const PLACE_MOST = 3
 
 function RehearsalFields({ mark: { count, from } }: { mark: RehearsalMark }) {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const keep = (mark: RehearsalMark) => actions.dispatch({ type: 'rehearsalMark', mark })
   const placeIn = (typed: string) => {
     const place = rehearsalPlaceOf(typed)

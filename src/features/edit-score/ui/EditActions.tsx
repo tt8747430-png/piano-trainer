@@ -15,7 +15,7 @@ import { LEFT_OUT_FILTERS, MARK_FILTERS, SELECT_FILTERS } from '../model/state'
 import { type CommandId } from '../model/commands'
 import { LAPTOP, tipWithKeys, useMediaQuery, useShortcutsPlatform } from '@piano/ui/lib'
 import { ActionMenu, ToolSeparator, Button } from '@piano/ui'
-import { useScoreEditorContext } from '../model/editor-context'
+import { useEditorActions } from '../model/editor-context'
 import { useCommand, useCommandLabel } from '../model/use-command'
 
 export const PHONE_ACTION = 'max-lg:min-w-6 max-lg:shrink'
@@ -71,7 +71,7 @@ const SELECT_COMMANDS: readonly SelectCommand[] = [
 
 export function EditActions() {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const labelOf = useCommandLabel()
   const action = (command: CommandId, icon: LucideIcon) => (
     <ActKey key={command} command={command} icon={icon} />

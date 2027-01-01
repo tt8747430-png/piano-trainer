@@ -88,7 +88,7 @@ import { withFermatasEverywhere } from './fermatas'
 import { printedRestAt } from './printed-rest'
 import { movedLayout } from './moved-layout'
 import {
-  barsCounted,
+  barsInserted,
   barsBy,
   barsEdited,
   barsRested,
@@ -1931,8 +1931,8 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'lockSystems': {
       return commit(state, lockedSystems(draft, action.starts, state.layoutRef))
     }
-    case 'barCount':
-      return barsCounted(state, action.count)
+    case 'insertBars':
+      return barsInserted(state, action.place, action.count)
     case 'clip':
       return clipEdited(state, action.edit)
     case 'repeat':

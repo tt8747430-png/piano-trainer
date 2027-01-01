@@ -7,7 +7,7 @@ import { ActionMenu, KeysIcon } from '@piano/ui'
 import {
   useLayerName,
   useEditorState,
-  useScoreEditorContext,
+  useEditorActions,
   EVERY_STAFF,
   rowsInSight,
   useStaffHeads,
@@ -24,7 +24,7 @@ export function StaffMenu({
   trigger: ReactElement<ComponentProps<'button'>>
 }) {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const heads = useStaffHeads()
   const layerName = useLayerName(heads)
   const leadSheet = useEditorState((state) => state.draft.leadSheet)

@@ -8,7 +8,7 @@ import {
   INSERT_SCOPES,
   type GraceKind,
   useEditorState,
-  useScoreEditorContext,
+  useEditorActions,
   useCommand,
   useCommandLabel,
 } from '@/features/edit-score'
@@ -115,7 +115,7 @@ function ChoicesKey<K extends string>({
 
 export function InsertKey(props: Remembered) {
   const { t } = useTranslation(['editor', 'common'])
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const { label } = useCommand('score/insert')
   const scope = useEditorState((state) => state.insertScope)
   return (
@@ -140,7 +140,7 @@ type VoiceCommand = (typeof VOICE_COMMANDS)[number]
 export function CreateVoiceKey(props: Remembered) {
   const [command, setCommand] = useState<VoiceCommand>('score/new-voice')
   const labelOf = useCommandLabel()
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   return (
     <ChoicesKey
       command={command}
@@ -158,7 +158,7 @@ export function CreateVoiceKey(props: Remembered) {
 
 export function DotKey(props: Remembered) {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const dotting = useEditorState((state) => state.dotting)
   return (
     <ChoicesKey
@@ -185,7 +185,7 @@ const GRACE_KINDS = ['acciaccatura', 'appoggiatura'] as const satisfies readonly
 
 export function GraceKey(props: Remembered) {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const kind = useEditorState((state) => state.graceKind)
   return (
     <ChoicesKey

@@ -7,27 +7,31 @@ import { GridMenu } from '@/widgets/score-panels'
 import { ScoreClock, CaretLine } from '@/widgets/score-view'
 import { Button, Toolbar, ToolSeparator, useFocusKept } from '@piano/ui'
 import type { CanvasZoom } from '@piano/ui/music'
-import type { Performance } from '@piano/music/arrangement'
 import type { OpenPanels } from '../model/use-open-panels'
+import { useEditorMusicView } from '../model/use-editor-music-view'
 import { ZoomKeys } from './ZoomKeys'
+
+function EditorClock() {
+  const { meta } = useScoreEditorContext()
+  const { performance } = useEditorMusicView()
+  return <ScoreClock performance={performance} pieceId={meta.id} />
+}
 
 export function EditorStatusBar({
   sheet,
-  performance,
   properties,
   zoom,
   hand,
   onHand,
 }: {
   sheet: boolean
-  performance: Performance
   properties: OpenPanels['properties']
   zoom: CanvasZoom | null
   hand: boolean
   onHand: (on: boolean) => void
 }) {
   const { t } = useTranslation('editor')
-  const { takes, meta } = useScoreEditorContext()
+  const { takes } = useScoreEditorContext()
   const idle = takes.stage === 'idle'
   const button = useRef<HTMLButtonElement>(null)
   useFocusKept(properties.open ? properties.place : null, () => button.current)
@@ -48,7 +52,7 @@ export function EditorStatusBar({
         {t('properties.label')}
       </Button>
       <span className="flex-1" />
-      {idle ? <ScoreClock performance={performance} pieceId={meta.id} /> : null}
+      {idle ? <EditorClock /> : null}
       {sheet ? (
         <>
           <ToolSeparator />

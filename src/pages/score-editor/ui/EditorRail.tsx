@@ -68,6 +68,7 @@ import {
   isNotationCategory,
 } from '@/features/edit-score'
 import { useEditorMusicView } from '../model/use-editor-music-view'
+import { useEditorSong } from '../model/use-editor-song'
 
 const PLACES: readonly {
   readonly panel: Exclude<EditorPanel, 'none'>
@@ -102,21 +103,18 @@ function useRailEdits(): readonly SearchedItem[] {
 const DOCKED = { mode: 'left', at: { right: 32, top: 152 } } as const
 
 export function EditorRail({
-  piece,
   panel,
   onPanel,
   onNotes,
-  found,
 }: {
-  piece: Piece | undefined
   panel: EditorPanel
   onPanel: (panel: EditorPanel) => void
   onNotes: () => void
-  found: readonly SearchedItem[]
 }) {
   const { t } = useTranslation(['player', 'editor', 'common'])
   const openShortcuts = useOpenShortcuts()
-  const { takes, view } = useScoreEditorContext()
+  const { takes, view, meta } = useScoreEditorContext()
+  const { piece, found } = useEditorSong()
   const recording = takes.stage !== 'idle'
   const places = PLACES.filter((place) => place.panel !== 'versions' || piece)
   useSectionKeys((category) => {
@@ -161,7 +159,15 @@ export function EditorRail({
       onValue={(next) => onPanel(next ?? 'none')}
       search={{
         actions: acts,
-        ...(recording ? {} : { more: () => [...notations, ...commandsNow(), ...found] }),
+        ...(recording
+          ? {}
+          : {
+              more: () => [
+                ...notations,
+                ...commandsNow(),
+                ...(meta.kind === 'example' ? [] : found),
+              ],
+            }),
         onShortcuts: openShortcuts,
         slash: false,
       }}

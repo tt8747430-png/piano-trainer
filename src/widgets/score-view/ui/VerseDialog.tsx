@@ -1,11 +1,11 @@
 import { Dialog, Field } from '@piano/ui'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { caretLine, verseText, useEditorState, useScoreEditorContext } from '@/features/edit-score'
+import { caretLine, verseText, useEditorState, useEditorActions } from '@/features/edit-score'
 
 export function VerseDialog({ verse, onClose }: { verse: number; onClose: () => void }) {
   const { t } = useTranslation(['editor', 'common'])
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const written = useEditorState((state) =>
     verseText(state.draft, verse, caretLine(state.draft, state.layer, state.voice)),
   )

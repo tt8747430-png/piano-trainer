@@ -3,7 +3,7 @@ import {
   takesMeter,
   timePattern,
   useEditorState,
-  useScoreEditorContext,
+  useEditorActions,
   useSignatureFrom,
 } from '@/features/edit-score'
 import { barMeter, barsOf, forcesOf, meterChangeAt } from '@/entities/piece'
@@ -11,7 +11,7 @@ import { barTicks, meterSymbol, plainMeter, type Meter } from '@piano/music'
 import { pickupBeats, timeChoice } from './time-choice'
 
 function useTimeAt() {
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const { from, song } = useSignatureFrom()
   const draft = useEditorState((state) => state.draft)
   const meter = barMeter(draft, from)

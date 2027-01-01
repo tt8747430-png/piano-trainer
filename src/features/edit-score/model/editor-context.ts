@@ -22,8 +22,7 @@ export interface Heard {
   readonly written?: (tick: Tick) => Tick
 }
 
-export interface ScoreEditorValue {
-  readonly store: EditorStore
+interface EditorScreenState {
   readonly takes: EditorTakes
   readonly heard: Heard | null
   readonly transport: {
@@ -33,18 +32,6 @@ export interface ScoreEditorValue {
     readonly setClick: (on: boolean) => void
     readonly looping: boolean
     readonly toggleLoop: () => void
-  }
-  readonly actions: {
-    readonly dispatch: (action: EditorAction) => void
-    readonly play: (key: Midi) => void
-    readonly togglePlay: () => void
-    readonly replay: () => void
-    readonly goToStart: () => void
-    readonly close: () => void
-    readonly dismissUnsaved: () => void
-    readonly goToBar: (printed: number) => void
-    readonly run: (command: CommandId, via?: CommandVia) => boolean
-    readonly keysType: () => () => void
   }
   readonly view: {
     readonly chordSymbols: boolean
@@ -81,14 +68,39 @@ export interface ScoreEditorValue {
   }
 }
 
-export const ScoreEditorContext = createContext<ScoreEditorValue | null>(null)
+interface EditorControls {
+  readonly store: EditorStore
+  readonly actions: {
+    readonly dispatch: (action: EditorAction) => void
+    readonly play: (key: Midi) => void
+    readonly togglePlay: () => void
+    readonly replay: () => void
+    readonly goToStart: () => void
+    readonly close: () => void
+    readonly dismissUnsaved: () => void
+    readonly goToBar: (printed: number) => void
+    readonly run: (command: CommandId, via?: CommandVia) => boolean
+    readonly keysType: () => () => void
+  }
+}
 
-export function useScoreEditorContext(): ScoreEditorValue {
-  const value = use(ScoreEditorContext)
-  if (!value) throw new Error('useScoreEditorContext was called outside <ScoreEditor>')
+export interface ScoreEditorValue extends EditorControls, EditorScreenState {}
+
+export const EditorControlsContext = createContext<EditorControls | null>(null)
+export const EditorScreenContext = createContext<EditorScreenState | null>(null)
+
+function inEditor<T>(value: T | null): T {
+  if (value === null) throw new Error('The score editor was read outside <ScoreEditor>')
   return value
 }
 
+export const useEditorStore = (): EditorStore => inEditor(use(EditorControlsContext)).store
+
+export const useEditorActions = (): EditorControls['actions'] =>
+  inEditor(use(EditorControlsContext)).actions
+
+export const useScoreEditorContext = (): EditorScreenState => inEditor(use(EditorScreenContext))
+
 export function useEditorState<Selected>(selector: (state: EditorState) => Selected): Selected {
-  return useStore(useScoreEditorContext().store, selector)
+  return useStore(useEditorStore(), selector)
 }

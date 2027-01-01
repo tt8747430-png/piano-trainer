@@ -13,7 +13,7 @@ import {
   scopeSpan,
   type AccompanyScope,
   useEditorState,
-  useScoreEditorContext,
+  useEditorActions,
   useUndoableEdit,
 } from '@/features/edit-score'
 import { barAt, barsOf, hasOwnStaves } from '@/entities/piece'
@@ -29,7 +29,7 @@ import {
 
 export function NotationPanel({ title }: { title: string }) {
   const { t } = useTranslation(['editor', 'player'])
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const undoable = useUndoableEdit()
   const patterns = usePatternsRepository()
   const locale = useLocale()

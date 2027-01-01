@@ -1,12 +1,18 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { barNumber, useEditorState, useScoreEditorContext } from '@/features/edit-score'
+import {
+  barNumber,
+  useEditorState,
+  useEditorActions,
+  useScoreEditorContext,
+} from '@/features/edit-score'
 import { barAt, barsOf } from '@/entities/piece'
 import { Sheet, Field } from '@piano/ui'
 
 export function GoToBar() {
   const { t } = useTranslation('editor')
-  const { view, actions } = useScoreEditorContext()
+  const actions = useEditorActions()
+  const { view } = useScoreEditorContext()
   const first = useEditorState((state) => barNumber(state.draft, 0))
   const last = useEditorState((state) => barNumber(state.draft, barsOf(state.draft).length - 1))
   const here = useEditorState((state) =>

@@ -207,3 +207,35 @@ it('keeps only its tabs when unpinned, and drops the tools over the page', async
   await expect.element(tool).toBeVisible()
   expect(text.element().getBoundingClientRect().top).toBeGreaterThan(top)
 })
+
+it('says why a tool is off where it stands, as the folded menu does', async () => {
+  await render(
+    <Ribbon
+      label="Lesson"
+      value="insert"
+      onChange={nothing}
+      tabs={[
+        {
+          key: 'insert',
+          label: 'Insert',
+          groups: [
+            {
+              label: 'Paragraph',
+              actions: [
+                {
+                  key: 'steps',
+                  label: 'Steps',
+                  unavailable: 'Select a block first',
+                  onSelect: nothing,
+                },
+              ],
+            },
+          ],
+        },
+      ]}
+    />,
+  )
+  await expect
+    .element(page.getByRole('button', { name: 'Steps' }))
+    .toHaveAccessibleDescription('Select a block first')
+})

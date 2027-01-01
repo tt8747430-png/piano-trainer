@@ -6,11 +6,14 @@ const MAIN_BUTTON = 0
 
 export function useStepDrag(
   onDrag: (from: number, stepsUp: number) => void,
-): (press: PointerEvent, drag: { readonly from: number; readonly stepPx: number }) => void {
+): (
+  press: PointerEvent,
+  drag: { readonly from: number; readonly stepPx: number; readonly onEnd?: () => void },
+) => void {
   const dragged = useLatestCallback(onDrag)
   const letGo = useRef<(() => void) | null>(null)
   useEffect(() => () => letGo.current?.(), [])
-  return (press, { from, stepPx }) => {
+  return (press, { from, stepPx, onEnd }) => {
     if (press.button !== MAIN_BUTTON || letGo.current) return
     const start = press.clientY
     let steps = 0
@@ -22,7 +25,10 @@ export function useStepDrag(
         steps = now
         dragged(from, steps)
       },
-      () => (letGo.current = null),
+      () => {
+        letGo.current = null
+        onEnd?.()
+      },
     )
   }
 }

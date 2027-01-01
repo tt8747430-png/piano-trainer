@@ -1,6 +1,9 @@
-export function scrollerOf(element: Element): Element | null {
+export function scrollerOf(
+  element: Element,
+  counts: (box: Element) => boolean = () => true,
+): Element | null {
   for (let box = element.parentElement; box; box = box.parentElement)
-    if (/auto|scroll/.test(getComputedStyle(box).overflowY)) return box
+    if (/auto|scroll/.test(getComputedStyle(box).overflowY) && counts(box)) return box
   return null
 }
 

@@ -8,7 +8,7 @@ import {
   JUMP_CHOICES,
   JUMP_PLACE_CHOICES,
   type BarMarkChoice,
-  useScoreEditorContext,
+  useEditorActions,
   isJumpWords,
   JUMP_WORDS,
   useClefAt,
@@ -24,7 +24,7 @@ import { BarlinePicture } from './sign-pictures'
 
 export function RepeatKeys() {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const mark = (choice: BarMarkChoice) => () => actions.dispatch({ type: 'barMarks', choice })
   const lineKey = (choice: (typeof BARLINE_CHOICES | typeof ENDING_CHOICES)[number]) => (
     <PaletteKey
@@ -79,7 +79,7 @@ export function RepeatKeys() {
 
 function MidBarlineKeys() {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const here = useEditorState(midBarlineHere)
   const refused = useEditorState(midBarlineRefusal)
   return (

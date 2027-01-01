@@ -1,7 +1,7 @@
-import { useSameWhileEqual } from '@piano/ui'
 import { useSearch } from '@tanstack/react-router'
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from 'zustand'
+import { useShallow } from 'zustand/react/shallow'
 import {
   entryTitles,
   layoutOf,
@@ -32,12 +32,13 @@ import { useSheetLayout } from '@/widgets/player-setup'
 import { useEditorStaves } from '@/widgets/score-panels'
 import type { Midi } from '@piano/music'
 import type { NamedCue, StaffId } from '@piano/music/notation'
-import { useLocale, useUp } from '@piano/ui/lib'
+import { useLatestCallback, useLocale, useUp } from '@piano/ui/lib'
 import { useBarsPicture } from './use-bars-picture'
 import { useEditorAddress, type EditorOpening } from './use-editor-address'
 import { ownsKeys, useEditorCommands } from './use-editor-commands'
 import { useEditorPlayback } from './use-editor-playback'
 import { useEditorTakes } from './use-editor-takes'
+import { useEqualSelection } from './use-equal-selection'
 import { useHeardEdits } from './use-heard-edits'
 import { useLayerInSight } from './use-layer-in-sight'
 import { useOpenedDraft } from './use-opened-draft'
@@ -75,37 +76,40 @@ export function useScoreEditor(
   const { field, openField } = useOpenField(store, settings)
   const [staves] = useEditorStaves()
   const { layout: asked = 'score' }: Partial<EditSearch> = useSearch({ strict: false })
-  const draftNow = useStore(store, (state) => state.draft)
-  const tab = layoutStillThere(draftNow, asked)
+  const tab = useStore(store, (state) => layoutStillThere(state.draft, asked))
   useLayoutEffect(() => store.dispatch({ type: 'openLayout', layoutRef: tab }), [store, tab])
-  const outside = useSameWhileEqual(stavesOutside(draftNow, tab) ?? NO_STAVES)
+  const outside = useStore(
+    store,
+    useShallow((state) => stavesOutside(state.draft, tab) ?? NO_STAVES),
+  )
   const hidden = useMemo(() => [...hiddenStaves(staves), ...outside], [staves, outside])
   const words = useLayoutWords()
-  const transposing = printsWritten(draftNow, tab)
-  const laidOut = layoutOf(draftNow, tab)
-  const chordSymbols = chordsInView && laidOut.chords
-  const cues = useSameWhileEqual(notationLayoutOf(laidOut, words).cues ?? NO_CUES)
+  const transposing = useStore(store, (state) => printsWritten(state.draft, tab))
+  const chordsLaidOut = useStore(store, (state) => layoutOf(state.draft, tab).chords)
+  const chordSymbols = chordsInView && chordsLaidOut
+  const cues = useStore(
+    store,
+    useEqualSelection(
+      (state) => notationLayoutOf(layoutOf(state.draft, tab), words).cues ?? NO_CUES,
+    ),
+  )
   useLayerInSight(store, chordSymbols, hidden)
-  const close = useCloseTo(target)
+  const close = useLatestCallback(useCloseTo(target))
   const title =
     useStore(store, (state) => state.draft.title) ??
     (target.kind === 'song' ? target.music.title : entryTitles(target.entry, locale).primary)
 
-  const takes = useEditorTakes(target, store, title)
+  const takes = useEditorTakes(target, store, title, () => setMenu(false))
   const recording = takes.stage !== 'idle'
 
   const away = menu || creditsFrom !== null || (takes.open && !recording)
   const playback = useEditorPlayback(store, target.id, staves)
   const edits = useHeardEdits(store, playback.sounding)
   const { dispatch } = edits
-  const play = useCallback(
-    (key: Midi) => {
-      const focus = document.activeElement
-      if (away || recording || ownsKeys(focus)) return
-      store.dispatch({ type: 'key', key, time: performance.now(), together })
-    },
-    [store, recording, away, together],
-  )
+  const play = useLatestCallback((key: Midi) => {
+    if (away || recording || ownsKeys(document.activeElement)) return
+    store.dispatch({ type: 'key', key, time: performance.now(), together })
+  })
   useMidiKeyDown(play)
   const letters = usePianoLetters(editorKeys.letters === 'piano', play)
 
@@ -130,24 +134,26 @@ export function useScoreEditor(
     away,
     stopTake: recording ? takes.stop : null,
   })
-  return {
-    store,
-    takes,
-    heard: playback.heard,
-    transport: playback.transport,
-    actions: {
+  const { heard, transport, playing, togglePlay, replay } = playback
+  const { keysType } = letters
+  const actions = useMemo(
+    () => ({
       dispatch,
       play,
-      togglePlay: playback.togglePlay,
-      replay: playback.replay,
+      togglePlay,
+      replay,
       goToStart: () => store.dispatch({ type: 'place', tick: 0, layer: store.getState().layer }),
       close,
       dismissUnsaved,
       goToBar,
       run,
-      keysType: letters.keysType,
-    },
-    view: {
+      keysType,
+    }),
+    [store, dispatch, play, togglePlay, replay, close, dismissUnsaved, goToBar, run, keysType],
+  )
+  const notationsShown = useLatestCallback(openNotations)
+  const view = useMemo(
+    () => ({
       chordSymbols,
       lyrics,
       fingers,
@@ -163,7 +169,7 @@ export function useScoreEditor(
       cues,
       field,
       openField,
-      openNotations,
+      openNotations: notationsShown,
       onPage,
       goingTo,
       setGoingTo,
@@ -171,14 +177,33 @@ export function useScoreEditor(
       setLasso,
       dialog,
       setDialog,
-    },
-    meta: {
-      id: target.id,
-      title,
-      playing: playback.playing,
-      kind: target.kind,
-      ...('ver' in target && target.ver ? { ver: target.ver } : {}),
-      unsaved,
-    },
-  }
+    }),
+    [
+      chordSymbols,
+      lyrics,
+      fingers,
+      menu,
+      menuPlace,
+      creditsFrom,
+      setCredits,
+      layout,
+      hidden,
+      transposing,
+      cues,
+      field,
+      openField,
+      notationsShown,
+      onPage,
+      goingTo,
+      lasso,
+      dialog,
+    ],
+  )
+  const ver = 'ver' in target ? target.ver : undefined
+  const { id, kind } = target
+  const meta = useMemo(
+    () => ({ id, title, playing, kind, ...(ver ? { ver } : {}), unsaved }),
+    [id, title, playing, kind, ver, unsaved],
+  )
+  return { store, takes, heard, transport, actions, view, meta }
 }

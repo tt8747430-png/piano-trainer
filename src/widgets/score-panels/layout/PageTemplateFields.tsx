@@ -23,7 +23,7 @@ import {
   type FrameMoved,
   type PageTemplate,
 } from '@piano/music/notation'
-import { useFramesInHand, usePageToShow, useScoreEditorContext } from '@/features/edit-score'
+import { useFramesInHand, usePageToShow, useEditorStore } from '@/features/edit-score'
 import { Button, Group, Picker, Row, Stepper } from '@piano/ui'
 import { KeptField } from './KeptField'
 import { useLayoutEdit } from './layout-edit'
@@ -34,7 +34,7 @@ export function PageTemplateFields() {
   const { format, change } = useLayoutEdit()
   const pages = format?.pages
   const [page, setPage] = useState(1)
-  const { store } = useScoreEditorContext()
+  const store = useEditorStore()
   const showPage = usePageToShow((state) => state.show)
   const caretAt = usePageToShow((state) => state.caretAt)
   useEffect(() => {

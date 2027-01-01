@@ -12,7 +12,7 @@ import {
   type NaturalSign,
   spellNotes,
   useEditorState,
-  useScoreEditorContext,
+  useEditorActions,
 } from '@/features/edit-score'
 import {
   QUARTER_ACCIDENTALS,
@@ -78,7 +78,7 @@ const FACES = [...NATURAL_FACES, ...QUARTER_FACES, ...MICROTONE_FACES]
 
 export function KeyAccidentalKeys() {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const toSpell = useNotesToSpell()
   const carried = useEditorState(
     useShallow((state) => {

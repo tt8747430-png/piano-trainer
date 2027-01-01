@@ -10,19 +10,21 @@ import {
   Upload,
   type LucideIcon,
 } from 'lucide-react'
+import { createContext, use } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SearchedItem } from '@piano/ui'
 import { TAKES_PAGE, useScoreEditorContext, type DraftAct } from '@/features/edit-score'
 import { useExportItems, useSongFiles } from '@/features/files'
 import { useDuplicateSong } from '@/features/manage-items'
 import { songToShare, useShareSong } from '@/features/share'
-import { useSongsRepository, type Piece } from '@/entities/piece'
+import { useRepertoire, useSongsRepository, type Piece } from '@/entities/piece'
 import { selectTakesOf, useTakes } from '@/entities/take'
 import { useFoundActs, type SongAct } from '@/widgets/player'
 import { useSongHistory } from '@/widgets/score-view'
 import type { EditorDraft } from './editor-draft'
 
 export interface EditorSong {
+  readonly piece: Piece | undefined
   readonly acts: readonly SongAct[]
   readonly history: ReturnType<typeof useSongHistory>
   readonly found: readonly SearchedItem[]
@@ -34,25 +36,32 @@ export const DRAFT_ICONS: Readonly<Record<DraftAct['key'], LucideIcon>> = {
   discard: Trash2,
 }
 
-export function useEditorSong({
-  played,
+export const EditorSongContext = createContext<EditorSong | null>(null)
+
+export function useEditorSong(): EditorSong {
+  const song = use(EditorSongContext)
+  if (!song) throw new Error('useEditorSong was called outside <EditorSongProvider>')
+  return song
+}
+
+export function useSongActs({
   draft,
   onPrint,
 }: {
-  played: Piece | undefined
   draft: EditorDraft | undefined
   onPrint: () => void
 }): EditorSong {
   const { t } = useTranslation(['player', 'songs', 'piece'])
   const { meta, takes, view } = useScoreEditorContext()
+  const piece = useRepertoire().piece(meta.id)
   const history = useSongHistory(meta.id, meta.title)
   const count = useTakes((state) => selectTakesOf(state, takes.pieceId).length)
   const shareSong = useShareSong()
   const songs = useSongsRepository()
   const songFiles = useSongFiles()
   const exportItemsOf = useExportItems()
-  const sharing = played ? songToShare(songs, played, meta.title, undefined) : null
-  const duplicate = useDuplicateSong(played, meta.title)
+  const sharing = piece ? songToShare(songs, piece, meta.title, undefined) : null
+  const duplicate = useDuplicateSong(piece, meta.title)
   const acts: SongAct[] = [
     {
       key: 'credits',
@@ -91,14 +100,14 @@ export function useEditorSong({
           },
         ]
       : []),
-    ...(played
+    ...(piece
       ? [
           {
             key: 'export',
             icon: Upload,
             group: 'file',
             label: t('songs:export.title'),
-            items: exportItemsOf(songFiles(played)),
+            items: exportItemsOf(songFiles(piece)),
           },
         ]
       : []),
@@ -113,6 +122,7 @@ export function useEditorSong({
     })),
   ]
   return {
+    piece,
     acts,
     history,
     found: useFoundActs(acts, history),

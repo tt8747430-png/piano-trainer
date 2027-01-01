@@ -7,6 +7,8 @@ import {
   useComments,
   useEditorState,
   useOpenFormatShown,
+  useEditorActions,
+  useEditorStore,
   useScoreEditorContext,
 } from '@/features/edit-score'
 import { staffLayer } from '@/entities/piece'
@@ -54,9 +56,9 @@ export function EditorSheet({
   onAnchor: (anchor: HTMLDivElement | null) => void
 }) {
   useGestureList()
+  const store = useEditorStore()
+  const { dispatch, run } = useEditorActions()
   const {
-    store,
-    actions: { dispatch, run },
     view: { openField, transposing, hidden },
   } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)

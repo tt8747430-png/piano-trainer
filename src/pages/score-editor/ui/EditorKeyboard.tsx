@@ -6,7 +6,7 @@ import {
   notesAt,
   type EditorState,
   useEditorState,
-  useScoreEditorContext,
+  useEditorActions,
   useEditorKeys,
 } from '@/features/edit-score'
 import { selectKeyboard, useSettings } from '@/entities/settings'
@@ -42,7 +42,7 @@ export function EditorKeyboard({
   stepAside?: boolean
   edge?: 'right' | 'inside'
 }) {
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const here = useEditorState(useShallow(caretKeys))
   const range = useEditorState(useShallow(scoreSpan))
   const hands = useEditorState(useShallow(handsHere))

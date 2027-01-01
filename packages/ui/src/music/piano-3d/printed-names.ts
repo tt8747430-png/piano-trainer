@@ -30,7 +30,7 @@ const SPOT = {
   },
 } as const
 
-export interface PrintedNames {
+interface PrintedNames {
   readonly mesh: Mesh
   print(names: ReadonlyMap<Midi, string>, font: string): void
   set(key: Midi, press: number, ink: Color): void

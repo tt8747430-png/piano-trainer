@@ -2,7 +2,7 @@ import { Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { barsOf, NOTE_SPACING, SYSTEM_ROOM } from '@/entities/piece'
-import { barNumber, chosenBars, useEditorState, useScoreEditorContext } from '@/features/edit-score'
+import { barNumber, chosenBars, useEditorState, useEditorActions } from '@/features/edit-score'
 import { Button, Group, Slider } from '@piano/ui'
 import { useLayoutEdit, useRounded } from './layout-edit'
 import { LineButton } from './LineButton'
@@ -26,7 +26,7 @@ function Removable({
 
 export function SpacingChanges() {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const { draft, layout } = useLayoutEdit()
   const rounded = useRounded()
   const chosen = useEditorState((state) => chosenBars(state).from)
@@ -83,7 +83,7 @@ export function SpacingChanges() {
 
 export function MovedSystems() {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const { draft } = useLayoutEdit()
   const move = (bar: number, room: number) => actions.dispatch({ type: 'moveSystem', bar, room })
   return (

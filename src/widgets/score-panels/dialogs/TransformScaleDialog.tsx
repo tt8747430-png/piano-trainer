@@ -2,7 +2,7 @@ import { MusicPicker } from '@piano/ui/music'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useScaleNameAfterRoot } from '@/shared/i18n'
-import { type ScaleOf, useEditorState, useScoreEditorContext } from '@/features/edit-score'
+import { type ScaleOf, useEditorState, useEditorActions } from '@/features/edit-score'
 import { keyAt } from '@/entities/piece'
 import { keyScale, SCALE_KINDS, type ScaleKind, sameNote } from '@piano/music'
 import { Dialog, Field, Picker } from '@piano/ui'
@@ -47,7 +47,7 @@ function ScaleRow({
 
 export function TransformScaleDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const key = useEditorState((state) => keyAt(state.draft, state.caret))
   const [from, setFrom] = useState<ScaleOf>(() => ({ root: key.tonic, kind: keyScale(key) }))
   const [to, setTo] = useState<ScaleOf>(() => ({ root: key.tonic, kind: otherMode(keyScale(key)) }))

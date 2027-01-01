@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { STAFF_NAME_MAX, useStaffNames } from '@/entities/piece'
-import { useScoreEditorContext, useStaffHeads } from '@/features/edit-score'
+import { useEditorActions, useStaffHeads } from '@/features/edit-score'
 import { SheetField } from './SheetField'
 
 export function StaffNameField({
@@ -14,7 +14,7 @@ export function StaffNameField({
   onClose: () => void
 }) {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const names = useStaffNames(useStaffHeads())
   const shown = names[place] ?? ''
   const [text, setText] = useState(shown)

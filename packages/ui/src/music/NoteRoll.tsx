@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '../lib/cn'
 import { useStepDrag } from '../lib/use-step-drag'
@@ -15,10 +15,12 @@ function SplitHandle({
   split,
   top,
   lanes,
+  onHold,
 }: {
   split: { readonly key: Midi; readonly onChange: (key: Midi) => void }
   top: number
   lanes: number
+  onHold: (held: boolean) => void
 }) {
   const { t } = useTranslation('music')
   const name = usePitchName()(split.key)
@@ -26,7 +28,10 @@ function SplitHandle({
     const kept = Math.min(PIANO.to, Math.max(PIANO.from + 1, key))
     if (kept !== split.key) split.onChange(midi(kept))
   }
-  const drag = useStepDrag((from, up) => move(from + up))
+  const drag = useStepDrag((from, up) => {
+    onHold(true)
+    move(from + up)
+  })
   return (
     <div
       role="slider"
@@ -40,7 +45,11 @@ function SplitHandle({
       onPointerDown={(event) => {
         const roll = event.currentTarget.parentElement
         if (!roll) return
-        drag(event, { from: split.key, stepPx: roll.getBoundingClientRect().height / lanes })
+        drag(event, {
+          from: split.key,
+          stepPx: roll.getBoundingClientRect().height / lanes,
+          onEnd: () => onHold(false),
+        })
       }}
       onKeyDown={(event) => {
         const octave = event.shiftKey ? 12 : 1
@@ -98,7 +107,12 @@ export function NoteRoll({
   const { t } = useTranslation('music')
   const pitchName = usePitchName()
   const { bars, notes, length } = roll
-  const lanes = useMemo(() => lanesOf(roll.notes, split?.key), [roll, split?.key])
+  const shown = useMemo(() => lanesOf(roll.notes, split?.key), [roll, split?.key])
+  const [held, setHeld] = useState<typeof shown | null>(null)
+  const lanes = {
+    lowest: Math.min(shown.lowest, held?.lowest ?? shown.lowest),
+    highest: Math.max(shown.highest, held?.highest ?? shown.highest),
+  }
   const count = bars.length
   const width = count * BAR
   const laneCount = lanes.highest - lanes.lowest + 1
@@ -194,6 +208,7 @@ export function NoteRoll({
                 split={split}
                 top={(laneY(split.key) + LANE) / height}
                 lanes={laneCount}
+                onHold={(on) => setHeld((was) => (on ? (was ?? shown) : null))}
               />
             ) : null}
           </div>

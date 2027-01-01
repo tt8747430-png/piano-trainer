@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next'
-import { useScoreEditorContext } from '@/features/edit-score'
+import { useEditorActions, useScoreEditorContext } from '@/features/edit-score'
 
 export function useBarPlayback() {
   const { t } = useTranslation('player')
-  const { actions, meta, takes, transport } = useScoreEditorContext()
+  const actions = useEditorActions()
+  const { meta, takes, transport } = useScoreEditorContext()
   const recording = takes.stage !== 'idle'
   return {
     playing: meta.playing || recording,

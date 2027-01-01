@@ -8,6 +8,7 @@ import { NO_OFFSET } from '@piano/music'
 import {
   openFormat,
   useEditorState,
+  useEditorActions,
   useScoreEditorContext,
   movedLayout,
 } from '@/features/edit-score'
@@ -19,7 +20,7 @@ const DRAG_FROM = 8
 
 function useHeadGrab(): (ref: string) => (event: PointerEvent<HTMLElement>) => void {
   const drag = useScoreDrag()
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const layout = useEditorState(openFormat)
   return (ref) => (event) => {
     if (event.button !== 0) return
@@ -53,7 +54,8 @@ function useHeadGrab(): (ref: string) => (event: PointerEvent<HTMLElement>) => v
 
 export function EditorHead({ place, listed = false }: { place: HeadPlace; listed?: boolean }) {
   const { t } = useTranslation('editor')
-  const { meta, actions } = useScoreEditorContext()
+  const actions = useEditorActions()
+  const { meta } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
   const credits = sheetHeader(draft, useSaidHeader(draft.header))
   const onGrab = useHeadGrab()

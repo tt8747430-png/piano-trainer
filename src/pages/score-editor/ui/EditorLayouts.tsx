@@ -2,29 +2,32 @@ import { useTranslation } from 'react-i18next'
 import { useEffect, useEffectEvent, useMemo, type ReactNode } from 'react'
 import { stavesOutside, useSaidHeader, useStaffNames } from '@/entities/piece'
 import { voicesByStaff } from '@/features/playback'
-import type { Performance } from '@piano/music/arrangement'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
 import { useScoreLayouts } from '@/widgets/score-panels'
 import { ScoreLayouts, PlayableScore } from '@/widgets/score-view'
-import { type EditSearch, useEditorState, useScoreEditorContext } from '@/features/edit-score'
+import {
+  type EditSearch,
+  useEditorState,
+  useEditorActions,
+  useEditorStore,
+  useScoreEditorContext,
+} from '@/features/edit-score'
+import { useEditorMusicView } from '../model/use-editor-music-view'
 
 const PART_VIEW = { chordSymbols: true, lyrics: true, hidden: [] } as const
 
 const EDITED_OPEN = { condense: false } as const
 
-export function EditorLayouts({
-  performance,
-  children,
-}: {
-  performance: Performance
-  children: ReactNode
-}) {
+export function EditorLayouts({ children }: { children: ReactNode }) {
+  const { performance } = useEditorMusicView()
   const { shown: main, beside, tabs, show, add } = useScoreLayouts()
   const { t } = useTranslation('editor')
   const setSearch = useSetSearch<EditSearch>()
   const laptop = useMediaQuery(LAPTOP)
-  const { meta, actions, store, view: shown } = useScoreEditorContext()
+  const actions = useEditorActions()
+  const store = useEditorStore()
+  const { meta, view: shown } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
   const layer = useEditorState((state) => state.layer)
   const names = useStaffNames(draft.staves)

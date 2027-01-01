@@ -5,7 +5,7 @@ import {
   restForField,
   spellNotesAcross,
   useEditorState,
-  useScoreEditorContext,
+  useEditorActions,
   type EditorAction,
 } from '@/features/edit-score'
 import { Button, Choice, Group, Picker, Row, SearchBox } from '@piano/ui'
@@ -17,7 +17,7 @@ const SEARCH_FROM = 8
 
 export function PropertiesPanel({ acts }: { acts?: ReactNode }) {
   const { t, i18n } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const state = useEditorState((now) => now)
   const { mark } = state
   const chosen = mark !== null || spellNotesAcross(state).length > 0

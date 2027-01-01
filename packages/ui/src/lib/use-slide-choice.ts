@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, type RefObject } from 'react'
 import { SLIDE_ROW_HOOK, SLOT_HOOK } from './dom-hooks'
 import { closestOf, elementsIn } from './elements'
 import { stepTick } from './haptics'
+import { scrollerOf } from './keep-in-sight'
 import { swallowClick } from './pointer-drag'
 import { withChosen } from './with-chosen'
 
@@ -18,12 +19,10 @@ interface Slide<Id> {
   reached: Id
 }
 
-function scrollerOf(list: HTMLElement): Element {
-  for (let at = list.parentElement; at; at = at.parentElement)
-    if (at.scrollHeight > at.clientHeight && /auto|scroll/.test(getComputedStyle(at).overflowY))
-      return at
-  return document.scrollingElement ?? document.documentElement
-}
+const overflows = (box: Element): boolean => box.scrollHeight > box.clientHeight
+
+const scrolledWith = (list: HTMLElement): Element =>
+  scrollerOf(list, overflows) ?? document.scrollingElement ?? document.documentElement
 
 function atTick(row: HTMLElement, x: number): boolean {
   const tick = row.querySelector(SLOT_HOOK.is('checkbox-picture'))
@@ -101,7 +100,7 @@ export function useSlideChoice<Id extends string>(
       }
       const speed = speedAt(y, y > (origin ?? y), element)
       if (speed === 0) return
-      scrollerOf(element).scrollBy({ top: speed, behavior: 'instant' })
+      scrolledWith(element).scrollBy({ top: speed, behavior: 'instant' })
       frame = requestAnimationFrame(follow)
     }
     const down = ({ target, button, clientX, clientY }: PointerEvent) => {

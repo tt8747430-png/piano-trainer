@@ -1,7 +1,7 @@
 import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { singingVoices, sungName } from '@/entities/piece'
-import { useScoreEditorContext } from '@/features/edit-score'
+import { useEditorActions } from '@/features/edit-score'
 import { useListFormat } from '@piano/ui/lib'
 import type { NoteVoice } from '@piano/music'
 import {
@@ -214,7 +214,7 @@ export function TextSection() {
 
 function OwnStyles() {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const { draft } = useLayoutEdit()
   const { styles } = draft
   const own = (styles?.paragraph ?? []).filter(isOwnStyle)

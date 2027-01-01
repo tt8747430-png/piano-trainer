@@ -9,14 +9,20 @@ import {
   type LayoutFormat,
   type LayoutRef,
 } from '@/entities/piece'
-import { useEditorState, useScoreEditorContext, type EditSearch } from '@/features/edit-score'
+import {
+  useEditorState,
+  useEditorActions,
+  useScoreEditorContext,
+  type EditSearch,
+} from '@/features/edit-score'
 import { useLayoutTabs } from '@/features/preferences'
 import { useSetSearch } from '@/shared/lib'
 
 export function useScoreLayouts() {
   const { layout = 'score', beside }: Partial<EditSearch> = useSearch({ strict: false })
   const setSearch = useSetSearch<EditSearch>()
-  const { meta, actions } = useScoreEditorContext()
+  const actions = useEditorActions()
+  const { meta } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
   const { views } = useRouter().options.context
   const tabs = useLayoutTabs(views, meta.id)

@@ -10,6 +10,7 @@ import {
   type TakeInto,
   useLayerName,
   useEditorState,
+  useEditorStore,
   useScoreEditorContext,
   TAKES_PAGE,
   useStaffHeads,
@@ -38,7 +39,8 @@ const NOTATE_SWITCHES = [
 export function RecordReview({ take }: { take: Take }) {
   const { t } = useTranslation('editor')
   const { audio } = useServices()
-  const { store, takes } = useScoreEditorContext()
+  const store = useEditorStore()
+  const { takes } = useScoreEditorContext()
   const undoable = useUndoableEdit()
   const key = useEditorState((state) => state.draft.key)
   const draft = useEditorState((state) => state.draft)

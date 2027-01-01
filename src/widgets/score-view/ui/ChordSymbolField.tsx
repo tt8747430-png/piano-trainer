@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next'
 import {
   chordSuggestions,
   useEditorState,
+  useEditorActions,
+  useEditorStore,
   useScoreEditorContext,
   writtenPitchAt,
 } from '@/features/edit-score'
@@ -36,11 +38,9 @@ const SHOWN = 6
 export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
   const { t } = useTranslation('editor')
   const spell = useNoteSpelling()
-  const {
-    actions: { dispatch },
-    store,
-    view,
-  } = useScoreEditorContext()
+  const { dispatch } = useEditorActions()
+  const store = useEditorStore()
+  const { view } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
   const caret = useEditorState((state) => state.caret)
   const roots = useChordRoots()

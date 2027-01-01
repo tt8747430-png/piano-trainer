@@ -1,41 +1,56 @@
 import { useEffect, useEffectEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { selectRoomLeft, useTakes } from '@/entities/take'
-import { isMidiConnected, useMidiConnection } from '@/features/playback'
+import { selectMidi, useSettingsStoreApi } from '@/entities/settings'
+import { selectRoomLeft, useTakesStoreApi } from '@/entities/take'
+import { useServices } from '@/shared/lib/services'
 import { say } from '@piano/ui'
-import { useScoreEditorContext } from '@/features/edit-score'
+import { useLatestCallback } from '@piano/ui/lib'
 
 interface RecordTake {
-  readonly connected: boolean
-  readonly room: boolean
   readonly record: () => void
   readonly recall: () => void
 }
 
-export function useRecordTake(): RecordTake {
+export function useRecordTake({
+  asked,
+  onAnswered,
+  onStart,
+  record,
+  recall,
+}: RecordTake & {
+  readonly asked: boolean
+  readonly onAnswered: () => void
+  readonly onStart: () => void
+}): RecordTake {
   const { t } = useTranslation('editor')
-  const { takes, view } = useScoreEditorContext()
-  const room = useTakes(selectRoomLeft) > 0
-  const connected = isMidiConnected(useMidiConnection().connection)
-  const starting = (start: () => void) => () => {
-    if (!room) return say(t('recorder.full'))
-    if (!connected) return say(t('recorder.needsMidi'))
-    view.setMenu(false)
+  const { midi } = useServices()
+  const takes = useTakesStoreApi()
+  const settings = useSettingsStoreApi()
+  const begin = (start: () => void) => {
+    if (selectRoomLeft(takes.getState()) === 0) return say(t('recorder.full'))
+    if (midi?.current()?.state !== 'connected') return say(t('recorder.needsMidi'))
+    onStart()
     start()
   }
-  const record = starting(takes.record)
-  const recall = starting(takes.recall)
-  return { connected, room, record, recall }
-}
-
-export function useAnswerRecord(): void {
-  const { takes } = useScoreEditorContext()
-  const { record } = useRecordTake()
+  const connected = useEffectEvent(async () => {
+    if (midi?.current() === null && selectMidi(settings.getState()).input) await midi.reconnect()
+  })
   const answer = useEffectEvent(() => {
-    takes.answered()
-    record()
+    onAnswered()
+    begin(record)
   })
   useEffect(() => {
-    if (takes.asked) answer()
-  }, [takes.asked])
+    if (!asked) return
+    let left = false
+    void connected().then(() => {
+      if (!left) answer()
+    })
+    return () => {
+      left = true
+    }
+  }, [asked])
+  return {
+    record: useLatestCallback(() => begin(record)),
+    recall: useLatestCallback(() => begin(recall)),
+  }
 }

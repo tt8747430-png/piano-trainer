@@ -1,7 +1,7 @@
 import { GraduationCap, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { newCustomName, staffNamesOf, type CustomLayout } from '@/entities/piece'
-import { useScoreEditorContext, useUndoableEdit } from '@/features/edit-score'
+import { useEditorActions, useUndoableEdit } from '@/features/edit-score'
 import { Button, Group, Row } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
 import { KeptField } from './KeptField'
@@ -46,7 +46,7 @@ export function NewLayoutRows() {
 
 export function CustomLayoutFields({ custom }: { custom: CustomLayout }) {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
+  const actions = useEditorActions()
   const undoable = useUndoableEdit()
   const { everyPlayer, nameOf } = useLayoutEdit()
   const name = staffNamesOf([custom], useLocale())[0] ?? ''
