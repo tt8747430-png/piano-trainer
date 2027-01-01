@@ -26,7 +26,7 @@ import { savedNotation } from './piece-layout'
 import { savedPlayerGroups, savedPlayers } from './players'
 import { savedSongLayouts } from './song-layouts'
 import { savedHeader } from './score-header'
-import { PIECE_TEMPO, songTitle } from './song-limits'
+import { isTempo, PIECE_TEMPO, songTitle } from './song-limits'
 import { flowMusicOf, flowTitle, isFlowId, MOST_FLOWS, musicOfFlows } from './flows'
 import {
   staffName,
@@ -50,11 +50,6 @@ const tempoWithin = (value: number): number =>
     PIECE_TEMPO.max,
     Math.max(PIECE_TEMPO.min, Math.round(value * TICKS_PER_BEAT) / TICKS_PER_BEAT),
   )
-const isTempo = (value: unknown): value is number =>
-  typeof value === 'number' &&
-  Math.abs(value * TICKS_PER_BEAT - Math.round(value * TICKS_PER_BEAT)) < 1e-6 &&
-  value >= PIECE_TEMPO.min &&
-  value <= PIECE_TEMPO.max
 
 const isLines = (lines: unknown): lines is readonly string[] =>
   Array.isArray(lines) && lines.length > 0 && lines.every(isText)

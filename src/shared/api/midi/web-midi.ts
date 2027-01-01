@@ -27,7 +27,7 @@ const midiPermission = async (): Promise<PermissionState> =>
 
 interface Holding {
   readonly device: string
-  readonly keys: Set<Midi>
+  readonly keys: Map<Midi, Set<number>>
   readonly pedals: Set<PedalKind>
   readonly timers: Map<Midi, ReturnType<typeof setTimeout>>
 }
@@ -73,10 +73,24 @@ export function createWebMidi(
 
   const held = new Map<string, Holding>()
 
+  const lift = (holding: Holding, key: Midi, time: number) => {
+    clearTimeout(holding.timers.get(key))
+    holding.timers.delete(key)
+    if (holding.keys.delete(key))
+      notes.emit({ midi: key, device: holding.device, on: false, velocity: 0, time })
+  }
+  const liftAll = (holding: Holding, time: number) => {
+    for (const key of [...holding.keys.keys()]) lift(holding, key, time)
+  }
+  const releasePedals = (holding: Holding, time: number) => {
+    for (const pedal of holding.pedals) pedals.emit({ pedal, down: false, time })
+    holding.pedals.clear()
+  }
+
   const listenTo = (input: MIDIInput) => {
     const holding = held.get(input.id) ?? {
       device: nameOf(input),
-      keys: new Set<Midi>(),
+      keys: new Map<Midi, Set<number>>(),
       pedals: new Set<PedalKind>(),
       timers: new Map<Midi, ReturnType<typeof setTimeout>>(),
     }
@@ -113,17 +127,7 @@ export function createWebMidi(
         return
       }
       if (message.kind === 'all-off') {
-        for (const timer of holding.timers.values()) clearTimeout(timer)
-        holding.timers.clear()
-        for (const key of holding.keys)
-          notes.emit({
-            midi: key,
-            device: holding.device,
-            on: false,
-            velocity: 0,
-            time: message.time,
-          })
-        holding.keys.clear()
+        liftAll(holding, message.time)
         return
       }
       const { kind: _kind, ...note } = message
@@ -131,26 +135,25 @@ export function createWebMidi(
       if (note.on && choice.suspend && document.hidden) return
       if (note.on && note.velocity < (choice.softest ?? 0)) return
       const key = note.midi
-      clearTimeout(holding.timers.get(key))
-      holding.timers.delete(key)
-      if (note.on) {
-        holding.keys.add(key)
-        holding.timers.set(
-          key,
-          setTimeout(() => {
-            holding.timers.delete(key)
-            if (holding.keys.delete(key))
-              notes.emit({
-                midi: key,
-                device: holding.device,
-                on: false,
-                velocity: 0,
-                time: performance.now(),
-              })
-          }, STUCK_AFTER_MS),
-        )
-      } else if (!holding.keys.delete(key)) return
-      notes.emit({ ...note, midi: key, device: holding.device })
+      const channel = (event.data?.[0] ?? 0) & 0x0f
+      if (!note.on) {
+        const channels = holding.keys.get(key)
+        channels?.delete(channel)
+        if (channels?.size === 0) lift(holding, key, note.time)
+        return
+      }
+      if (holding.keys.get(key)?.has(channel)) lift(holding, key, note.time)
+      const layered = holding.keys.get(key)
+      if (layered) {
+        layered.add(channel)
+        return
+      }
+      holding.keys.set(key, new Set([channel]))
+      holding.timers.set(
+        key,
+        setTimeout(() => lift(holding, key, performance.now()), STUCK_AFTER_MS),
+      )
+      notes.emit({ ...note, device: holding.device })
     }
   }
 
@@ -158,11 +161,9 @@ export function createWebMidi(
     const holding = held.get(id)
     if (!holding) return
     held.delete(id)
-    for (const timer of holding.timers.values()) clearTimeout(timer)
     const time = performance.now()
-    for (const key of holding.keys)
-      notes.emit({ midi: key, device: holding.device, on: false, velocity: 0, time })
-    for (const pedal of holding.pedals) pedals.emit({ pedal, down: false, time })
+    liftAll(holding, time)
+    releasePedals(holding, time)
   }
 
   const hook = (access: MIDIAccess): MidiStatus => {
@@ -219,6 +220,8 @@ export function createWebMidi(
     devices: () => devices,
     configure(next) {
       if (next.device === choice.device) {
+        if (next.filterControllers)
+          for (const holding of held.values()) releasePedals(holding, performance.now())
         choice = next
         return
       }

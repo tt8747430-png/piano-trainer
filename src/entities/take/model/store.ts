@@ -1,5 +1,5 @@
 import type { StoreApi } from 'zustand/vanilla'
-import { PIECE_TEMPO } from '@/entities/piece/@x/take'
+import { isTempo } from '@/entities/piece/@x/take'
 import {
   createSavedStore,
   isRecord,
@@ -141,18 +141,13 @@ function takeOf(saved: unknown): Take | null {
   const { id, pieceId, fromBar, name, made, tempo, meter, length, notes, pedals, staves } = saved
   const lasting = msWithin(length, LONGEST_TAKE_MS)
   const bars = lasting === null ? null : barsOf(saved.bars, lasting)
-  const tempoRead =
-    typeof tempo === 'number' &&
-    Number.isInteger(tempo) &&
-    tempo >= PIECE_TEMPO.min &&
-    tempo <= PIECE_TEMPO.max
   if (
     !isTakeId(id) ||
     typeof pieceId !== 'string' ||
     pieceId === '' ||
     typeof made !== 'number' ||
     !Number.isFinite(made) ||
-    !tempoRead ||
+    !isTempo(tempo) ||
     !isMeter(meter) ||
     lasting === null ||
     !Array.isArray(notes) ||
