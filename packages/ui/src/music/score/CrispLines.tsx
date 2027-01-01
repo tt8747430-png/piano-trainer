@@ -19,20 +19,41 @@ function boxOf(path: SVGPathElement, width: number): string | null {
   return `path("M${left} ${top}H${right}V${bottom}H${left}Z")`
 }
 
-function fitToPixels(host: HTMLElement) {
-  for (const drawing of elementsIn(host, 'svg.definition-scale', SVGSVGElement)) {
-    const shown = drawing.ownerSVGElement?.getBoundingClientRect().width ?? 0
-    const pixels = (shown / drawing.viewBox.baseVal.width) * window.devicePixelRatio
-    if (!Number.isFinite(pixels) || pixels <= 0) continue
-    for (const path of elementsIn(drawing, LINES, SVGPathElement)) {
-      const width = Number(path.getAttribute('stroke-width'))
-      if (!(width > 0)) continue
-      const box = boxOf(path, Math.max(1, Math.round(width * pixels)) / pixels)
-      if (box === null) continue
-      path.classList.add('crisp-line')
-      path.style.setProperty('--line-box', box)
-    }
+function screenPixelsIn(drawing: SVGSVGElement): number {
+  const shown = drawing.ownerSVGElement?.getBoundingClientRect().width ?? 0
+  return (shown / drawing.viewBox.baseVal.width) * window.devicePixelRatio
+}
+
+function fitLines(drawing: SVGSVGElement, pixels: number) {
+  for (const path of elementsIn(drawing, LINES, SVGPathElement)) {
+    const width = Number(path.getAttribute('stroke-width'))
+    if (!(width > 0)) continue
+    const box = boxOf(path, Math.max(1, Math.round(width * pixels)) / pixels)
+    if (box === null) continue
+    path.classList.add('crisp-line')
+    path.style.setProperty('--line-box', box)
   }
+}
+
+const fitted = new WeakMap<SVGSVGElement, number>()
+const waiting = new Set<HTMLElement>()
+
+function fitWaiting() {
+  const drawings = [...waiting]
+    .flatMap((host) => elementsIn(host, 'svg.definition-scale', SVGSVGElement))
+    .map((drawing) => ({ drawing, pixels: screenPixelsIn(drawing) }))
+  waiting.clear()
+  for (const { drawing, pixels } of drawings) {
+    if (!Number.isFinite(pixels) || pixels <= 0 || fitted.get(drawing) === pixels) continue
+    fitted.set(drawing, pixels)
+    fitLines(drawing, pixels)
+  }
+}
+
+function fitBeforePaint(host: HTMLElement | null) {
+  if (!host) return
+  if (waiting.size === 0) queueMicrotask(fitWaiting)
+  waiting.add(host)
 }
 
 export function CrispLines({
@@ -44,15 +65,13 @@ export function CrispLines({
 }) {
   const zoom = use(CanvasScale)
   useLayoutEffect(() => {
-    if (host.current) fitToPixels(host.current)
+    fitBeforePaint(host.current)
   }, [host, drawn])
   useEffect(() => {
     let rest = 0
     const fitAtRest = () => {
       window.clearTimeout(rest)
-      rest = window.setTimeout(() => {
-        if (host.current) fitToPixels(host.current)
-      }, ZOOM_REST_MS)
+      rest = window.setTimeout(() => fitBeforePaint(host.current), ZOOM_REST_MS)
     }
     fitAtRest()
     window.addEventListener('resize', fitAtRest)
