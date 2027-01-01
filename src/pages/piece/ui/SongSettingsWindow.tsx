@@ -174,13 +174,13 @@ export function SongSettingsWindow({
             {item ? (
               <Row
                 title={t('editor:publishPage.title')}
-                value={t(
-                  publishing.state === 'published'
-                    ? 'editor:publishPage.standing.published'
-                    : publishing.state === 'changed'
-                      ? 'editor:publishPage.standing.changed'
-                      : 'editor:publishPage.standing.unpublished',
-                )}
+                value={
+                  publishing.state === 'loading' ||
+                  publishing.state === 'offline' ||
+                  publishing.state === 'failed'
+                    ? undefined
+                    : t(`editor:publishPage.standing.${publishing.state}`)
+                }
                 opens
                 onClick={toPublish}
               />

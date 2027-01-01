@@ -20,7 +20,7 @@ import { usePublicLibrary } from '@/shared/lib/public-library'
 export type PublishSaid =
   'published' | 'updated' | 'unpublished' | 'offline' | 'limit' | 'failed' | null
 
-type PublishState = 'unknown' | 'unpublished' | 'published' | 'changed'
+type PublishState = 'loading' | 'offline' | 'failed' | 'unpublished' | 'published' | 'changed'
 
 export const publishSaidOf = (failed: NetFailed): PublishSaid =>
   failed.reason === 'offline' ? 'offline' : failed.code === PUBLISH_LIMIT_CODE ? 'limit' : 'failed'
@@ -103,6 +103,7 @@ export function usePublish(item: PublishItem | null, onPublished: () => void) {
   const { state: profile } = useLearnerProfile()
   const online = useOnline()
   const [published, setPublished] = useState<Published | null | undefined>(undefined)
+  const [unread, setUnread] = useState(false)
   const [said, setSaid] = useState<PublishSaid>(null)
   const [busy, setBusy] = useState(false)
   const [details, setDetails] = useState<Details | null>(null)
@@ -115,13 +116,14 @@ export function usePublish(item: PublishItem | null, onPublished: () => void) {
     if (!accountId || !online || !id) return
     let current = true
     void library.mine().then((result) => {
-      if (current && result.ok)
-        setPublished(result.value.find((each) => each.sourceId === id) ?? null)
+      if (!current) return
+      setUnread(!result.ok)
+      if (result.ok) setPublished(result.value.find((each) => each.sourceId === id) ?? null)
     })
     return () => {
       current = false
     }
-  }, [library, accountId, online, id])
+  }, [library, accountId, online, id, attempt])
 
   const publicId = published?.id ?? null
   useEffect(() => {
@@ -137,20 +139,17 @@ export function usePublish(item: PublishItem | null, onPublished: () => void) {
   const known = details?.id === publicId ? details : null
   const shown = known?.read ? known : null
   const readAgain = () => {
+    setUnread(false)
     setDetails(null)
     setAttempt((was) => was + 1)
   }
 
-  const state: PublishState =
-    !account || published === undefined
-      ? account
-        ? 'unknown'
-        : 'unpublished'
-      : published === null
-        ? 'unpublished'
-        : published.version === version
-          ? 'published'
-          : 'changed'
+  const state = ((): PublishState => {
+    if (!account || published === null) return 'unpublished'
+    if (published) return published.version === version ? 'published' : 'changed'
+    if (!online) return 'offline'
+    return unread ? 'failed' : 'loading'
+  })()
 
   const authorName = publicNameOf(
     profile.kind === 'ready' ? profile.profile : null,

@@ -68,7 +68,7 @@ export function PublicLibraryForm({
   publishing: ReturnType<typeof usePublish>
 }) {
   const { t } = useTranslation(['songs', 'editor'])
-  const live = publishing.state === 'published' || publishing.state === 'changed'
+  const { state } = publishing
   return (
     <div className="flex flex-col gap-2 lg:gap-6">
       <PublishSaid said={publishing.said} />
@@ -89,8 +89,10 @@ export function PublicLibraryForm({
               {t('public.signIn')}
             </Button>
           </div>
-        ) : live && publishing.publicId ? (
+        ) : publishing.publicId ? (
           <Published publishing={publishing} publicId={publishing.publicId} />
+        ) : state === 'loading' || state === 'offline' || state === 'failed' ? (
+          <StatusMessage kind={state} onRetry={publishing.readAgain} />
         ) : (
           <PublishForm key={JSON.stringify(publishing.face)} item={item} publishing={publishing} />
         )}
