@@ -1,4 +1,5 @@
 export { createSupabaseAdmin, createSupabaseFeatures } from './supabase'
+export { NEWEST_KEPT } from './types'
 export type {
   AdminAccount,
   AdminPort,

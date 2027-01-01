@@ -3,10 +3,10 @@ import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAdmin } from '@/shared/lib/admin'
 import { feedbackOf } from '../model/group-errors'
-import { createVisitMemory, useLoaded } from '@/shared/lib'
+import { NEWEST_KEPT } from '@/shared/api/admin'
+import { createVisitMemory, daySaid, useLoaded, useNow } from '@/shared/lib'
 import { ADMIN_PICTURES } from '@/widgets/settings-screen'
 import { LoadedState } from './LoadedState'
-import { daySaid, useNow } from '@/shared/lib'
 import { Group, StatusMessage } from '@piano/ui'
 
 const VISITS = createVisitMemory<ReturnType<typeof feedbackOf>>()
@@ -41,7 +41,10 @@ export function FeedbackTab() {
                 </div>
               ))}
             </Group>
-            <p className="mx-1 text-sm text-muted-foreground">{t('feedback.footnote')}</p>
+            <p className="mx-1 text-sm text-muted-foreground">
+              {t('feedback.footnote')}
+              {feedback.length < NEWEST_KEPT ? '' : ` ${t('newestOnly', { count: NEWEST_KEPT })}`}
+            </p>
           </section>
         )
       }

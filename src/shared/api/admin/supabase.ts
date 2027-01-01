@@ -2,8 +2,22 @@ import { isRecord } from '@/shared/lib'
 import { FEEDBACK_PREFIX } from '@/shared/lib/error-reports/feedback'
 import type { AccountRole } from '../auth'
 import { type NetOptions, serverError } from '../network'
-import { requestsTo, answered, accepted, signedInId, type Json, type Backend } from '../supabase'
-import type { AdminAccount, AdminPort, FeaturesPort, Report } from './types'
+import {
+  requestsTo,
+  answered,
+  accepted,
+  everyRow,
+  signedInId,
+  type Json,
+  type Backend,
+} from '../supabase'
+import {
+  NEWEST_KEPT,
+  type AdminAccount,
+  type AdminPort,
+  type FeaturesPort,
+  type Report,
+} from './types'
 
 async function functionError(error: unknown): Promise<Error> {
   const context = error instanceof Object && 'context' in error ? error.context : undefined
@@ -173,7 +187,7 @@ export function createSupabaseAdmin(backend: Backend, options?: NetOptions): Adm
             .from('admin_log')
             .select('at, admin_id, action, target, detail')
             .order('at', { ascending: false })
-            .limit(100),
+            .limit(NEWEST_KEPT),
         )
         const songs = data.flatMap(({ action, target }) => (SONG_ACTS.has(action) ? [target] : []))
         const { data: found } =
@@ -201,10 +215,23 @@ export function createSupabaseAdmin(backend: Backend, options?: NetOptions): Adm
             .select('at, message, stack, path, build')
             .not('message', 'like', `${FEEDBACK_PREFIX}%`)
             .order('at', { ascending: false })
-            .limit(100),
+            .limit(NEWEST_KEPT),
         )
         return data
       }),
+    errorsSince: (since) =>
+      ask(async (client) =>
+        everyRow((from, to) =>
+          client
+            .from('error_reports')
+            .select('message')
+            .not('message', 'like', `${FEEDBACK_PREFIX}%`)
+            .gte('at', since)
+            .order('at')
+            .order('id')
+            .range(from, to),
+        ),
+      ),
     feedback: () =>
       ask(async (client) =>
         answered(
@@ -213,7 +240,7 @@ export function createSupabaseAdmin(backend: Backend, options?: NetOptions): Adm
             .select('at, message, stack, path, build')
             .like('message', `${FEEDBACK_PREFIX}%`)
             .order('at', { ascending: false })
-            .limit(100),
+            .limit(NEWEST_KEPT),
         ),
       ),
   }

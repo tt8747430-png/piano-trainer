@@ -10,13 +10,12 @@ import {
   Button,
 } from '@piano/ui'
 import { useListFormat } from '@piano/ui/lib'
-import type { Group as AdminGroup, AdminAccount } from '@/shared/api/admin'
-import { Link, useNavigate } from '@tanstack/react-router'
+import { Link } from '@tanstack/react-router'
 import { Plus, Users } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { FeatureSwitch, Group as LearnerGroup } from '@/shared/api/admin'
-import { createVisitMemory, useLoaded } from '@/shared/lib'
+import type { AdminAccount, FeatureSwitch, Group as AdminGroup } from '@/shared/api/admin'
+import { createVisitMemory, pathTo, up, useLeaveDeleted, useLoaded } from '@/shared/lib'
 import { useAdmin } from '@/shared/lib/admin'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { useChangeProblem } from '../model/use-change-problem'
@@ -98,10 +97,7 @@ export function GroupsTab() {
           ) : (
             <Group>
               {groups.map((group) => {
-                const faces = group.members
-                  .map((id) => accounts.find((account) => account.id === id))
-                  .filter((account) => account !== undefined)
-                  .slice(0, 3)
+                const faces = accounts.filter(({ id }) => group.members.includes(id)).slice(0, 3)
                 return (
                   <Row
                     key={group.id}
@@ -133,7 +129,7 @@ export function GroupsTab() {
   )
 }
 
-const flagsOf = (group: LearnerGroup, switches: readonly FeatureSwitch[]) =>
+const flagsOf = (group: AdminGroup, switches: readonly FeatureSwitch[]) =>
   switches.filter((each) => each.state === 'groups' && each.groups.includes(group.id))
 
 export function AdminGroupPage({ id }: { id: string }) {
@@ -142,27 +138,23 @@ export function AdminGroupPage({ id }: { id: string }) {
   const admin = useAdmin()
   const { loaded, reload } = useGroupsData()
   const { problem, after } = useChangeProblem(reload)
+  const leave = useLeaveDeleted()
   const askToDelete = async () => {
     const yes = await confirm({
       title: t('groups.deleteTitle', { name: group?.name ?? '' }),
       body: t('groups.deleteBody'),
       action: t('groups.confirm'),
     })
-    if (yes) {
-      if (group)
-        void admin.deleteGroup(group.id).then((result) => {
-          after(result)
-          if (result.ok)
-            void navigate({
-              to: '/admin/$section',
-              params: { section: 'groups' },
-              replace: true,
-            })
-        })
-    }
+    if (!yes) return
+    const result = await admin.deleteGroup(id)
+    after(result)
+    if (result.ok)
+      void leave(
+        [pathTo('/admin/groups/$group', { group: id })],
+        up({ to: '/admin/$section', params: { section: 'groups' } }),
+      )
   }
   const [all, setAll] = useState(false)
-  const navigate = useNavigate()
   const group =
     loaded.kind === 'ready' ? loaded.value.groups.find((each) => each.id === id) : undefined
   return (

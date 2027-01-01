@@ -1,5 +1,5 @@
 import { isOneOf, useLocale } from '@piano/ui/lib'
-import type { LogEntry } from '@/shared/api/admin'
+import { NEWEST_KEPT, type LogEntry } from '@/shared/api/admin'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { clockSaid, daySaid, createVisitMemory, useLoaded, useNow } from '@/shared/lib'
@@ -63,7 +63,11 @@ export function ActivityTab() {
         entries.length === 0 ? (
           <StatusMessage icon={ADMIN_PICTURES.activity.icon} title={t('activity.none')} />
         ) : (
-          <Group>
+          <Group
+            footnote={
+              entries.length < NEWEST_KEPT ? undefined : t('newestOnly', { count: NEWEST_KEPT })
+            }
+          >
             {entries.map((entry, i) => (
               <div key={i} className="flex min-h-15 items-center gap-3 px-4 py-2 leading-tight">
                 <span className="flex min-w-0 flex-1 flex-col gap-1">

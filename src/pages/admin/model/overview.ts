@@ -1,6 +1,5 @@
 import type { AdminAccount, ErrorEntry } from '@/shared/api/admin'
 import type { Counts } from '@/shared/lib/content-source'
-import { groupErrors } from './group-errors'
 
 export interface Overview {
   readonly accounts: string
@@ -16,18 +15,18 @@ export interface Overview {
   readonly textsLeft: number
 }
 
-const WEEK = 7 * 24 * 60 * 60 * 1000
+export const WEEK = 7 * 24 * 60 * 60 * 1000
 
 export function overviewOf(
   {
     accounts,
-    errors,
+    weekErrors,
     reports,
     drafts,
     texts,
   }: {
     accounts: readonly AdminAccount[]
-    errors: readonly ErrorEntry[]
+    weekErrors: readonly Pick<ErrorEntry, 'message'>[]
     reports: readonly { readonly reportedAt: string }[]
     drafts: readonly unknown[]
     texts: readonly Pick<Counts, 'untranslated' | 'fuzzy'>[]
@@ -38,7 +37,6 @@ export function overviewOf(
   const inWeek = (at: string | null) => at !== null && Date.parse(at) >= since
   const inWeekBefore = (at: string) => Date.parse(at) >= since - WEEK && Date.parse(at) < since
   const active = accounts.filter((each) => inWeek(each.lastSignInAt)).length
-  const weekErrors = errors.filter((each) => inWeek(each.at))
   return {
     accounts: String(accounts.length),
     newThisWeek: accounts.filter((each) => inWeek(each.joinedAt)).length,
@@ -51,7 +49,7 @@ export function overviewOf(
       null,
     ),
     errorsThisWeek: weekErrors.length,
-    errorKinds: groupErrors(weekErrors).length,
+    errorKinds: new Set(weekErrors.map(({ message }) => message)).size,
     unpublished: drafts.length,
     textsLeft: texts.reduce((sum, { untranslated, fuzzy }) => sum + untranslated + fuzzy, 0),
   }

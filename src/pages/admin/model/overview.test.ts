@@ -5,7 +5,7 @@ it('counts a draft of something already published as unpublished work', () => {
   const overview = overviewOf(
     {
       accounts: [],
-      errors: [],
+      weekErrors: [],
       reports: [],
       texts: [],
       drafts: [{ published: true }, { published: false }],
@@ -26,6 +26,6 @@ it('counts every account, past the first fifty too', () => {
     joinedAt: seen,
     lastSignInAt: n < 30 ? seen : null,
   }))
-  const overview = overviewOf({ accounts, errors: [], reports: [], texts: [], drafts: [] }, now)
+  const overview = overviewOf({ accounts, weekErrors: [], reports: [], texts: [], drafts: [] }, now)
   expect(overview).toMatchObject({ accounts: '60', activeShare: 50 })
 })

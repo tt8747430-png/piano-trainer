@@ -31,7 +31,7 @@ import { GFM, parser, type BlockContext, type Line, type MarkdownConfig } from '
 import { useEffect, useEffectEvent, useRef } from 'react'
 import { TAG_SCHEMAS } from '@/shared/lib/content-source'
 
-export interface EditorProblem {
+interface EditorProblem {
   readonly line: number
   readonly message: string
 }
@@ -251,6 +251,7 @@ export function SourceEditor({
 }) {
   const host = useRef<HTMLDivElement>(null)
   const view = useRef<EditorView | null>(null)
+  const unanswered = useRef<readonly string[]>([])
   const changed = useEffectEvent((text: string) => onChange(text))
   const first = useEffectEvent(() => ({ value, words, label }))
 
@@ -280,7 +281,10 @@ export function SourceEditor({
           ]),
           EditorView.contentAttributes.of({ 'aria-label': start.label }),
           EditorView.updateListener.of((update) => {
-            if (update.docChanged) changed(update.state.doc.toString())
+            if (!update.docChanged) return
+            const text = update.state.doc.toString()
+            unanswered.current = [...unanswered.current, text]
+            changed(text)
           }),
           THEME,
         ],
@@ -295,8 +299,12 @@ export function SourceEditor({
 
   useEffect(() => {
     const editor = view.current
-    if (!editor || editor.state.doc.toString() === value) return
+    if (!editor) return
+    const answered = unanswered.current.lastIndexOf(value)
+    unanswered.current = unanswered.current.slice(answered + 1)
+    if (answered >= 0 || editor.state.doc.toString() === value) return
     editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: value } })
+    unanswered.current = []
   }, [value])
 
   useEffect(() => {

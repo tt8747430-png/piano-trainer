@@ -79,7 +79,8 @@ interface PublicItem {
   readonly ownSource?: string
 }
 
-export type ReportReason = 'not-theirs' | 'offensive' | 'spam' | 'broken'
+export const REPORT_REASONS = ['not-theirs', 'offensive', 'spam', 'broken'] as const
+export type ReportReason = (typeof REPORT_REASONS)[number]
 
 export interface PublicLibrary {
   browse(options: {

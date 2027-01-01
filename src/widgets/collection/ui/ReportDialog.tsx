@@ -1,18 +1,12 @@
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { PublicKind, ReportReason } from '@/shared/api/public-library'
+import { REPORT_REASONS, type PublicKind, type ReportReason } from '@/shared/api/public-library'
 import { useOnline } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
 import { Dialog, Button, Choice, Field } from '@piano/ui'
 
-const REASONS = [
-  'not-theirs',
-  'offensive',
-  'spam',
-  'broken',
-] as const satisfies readonly ReportReason[]
 const NOTE_MAX = 1000
 
 export function ReportDialog({
@@ -88,7 +82,10 @@ export function ReportDialog({
             look="chips"
             label={t('public.reasons.label')}
             value={reason}
-            options={REASONS.map((value) => ({ value, label: t(`public.reasons.${value}`) }))}
+            options={REPORT_REASONS.map((value) => ({
+              value,
+              label: t(`public.reasons.${value}`),
+            }))}
             onChange={setReason}
           />
           <Field

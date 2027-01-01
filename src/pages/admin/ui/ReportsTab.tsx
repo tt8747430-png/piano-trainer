@@ -2,6 +2,7 @@ import { Check } from 'lucide-react'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Report } from '@/shared/api/admin'
+import { REPORT_REASONS, type ReportReason } from '@/shared/api/public-library'
 import { useAdmin } from '@/shared/lib/admin'
 import { Badge, Button, confirm, Group, say, StatusMessage } from '@piano/ui'
 import { createVisitMemory, useLoaded } from '@/shared/lib'
@@ -11,8 +12,7 @@ import { isOneOf } from '@piano/ui/lib'
 
 const VISITS = createVisitMemory<readonly Report[]>()
 
-const REASONS = ['not-theirs', 'offensive', 'spam', 'broken'] as const
-const isReason = isOneOf<(typeof REASONS)[number]>(REASONS)
+const isReason = isOneOf<ReportReason>(REPORT_REASONS)
 
 export function ReportsTab() {
   const { t } = useTranslation(['admin', 'songs'])

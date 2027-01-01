@@ -54,6 +54,8 @@ export interface ErrorEntry {
   readonly build: string
 }
 
+export const NEWEST_KEPT = 100
+
 export interface AdminPort {
   accounts(query: string): Promise<NetResult<readonly AdminAccount[]>>
   setRole(userId: string, role: AccountRole): Promise<NetResult<void>>
@@ -70,6 +72,7 @@ export interface AdminPort {
   dismiss(itemId: string, reporterId: string): Promise<NetResult<void>>
   activity(): Promise<NetResult<readonly LogEntry[]>>
   errors(): Promise<NetResult<readonly ErrorEntry[]>>
+  errorsSince(at: string): Promise<NetResult<readonly Pick<ErrorEntry, 'message'>[]>>
   feedback(): Promise<NetResult<readonly ErrorEntry[]>>
 }
 

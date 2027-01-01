@@ -8,7 +8,7 @@ import type { AccountRole } from '@/shared/api/auth'
 import { useAdmin } from '@/shared/lib/admin'
 import { useChangeProblem } from '../model/use-change-problem'
 import { FailureLine, LoadedState } from './LoadedState'
-import { dateSaid, daySaid, createVisitMemory, useLoaded, useNow } from '@/shared/lib'
+import { createInTurn, createVisitMemory, dateSaid, daySaid, useLoaded, useNow } from '@/shared/lib'
 import { nameOf } from '../model/name-of'
 
 const VISITS = createVisitMemory<readonly AdminAccount[]>()
@@ -27,10 +27,17 @@ export function AccountsTab() {
     return () => clearTimeout(timer)
   }, [query])
   const load = useCallback(() => admin.accounts(asked), [admin, asked])
-  const { loaded, reload } = useLoaded(load, { memory: VISITS, source: admin, name: asked })
+  const { loaded, answered, reload } = useLoaded(load, {
+    memory: VISITS,
+    source: admin,
+    name: asked,
+  })
   const { problem, after } = useChangeProblem(reload)
+  const [inTurn] = useState(createInTurn)
+  const searching = query !== asked || !answered
+  const noneYet = searching && loaded.kind === 'ready' && loaded.value.length === 0
   const setRole = (account: AdminAccount, role: AccountRole) =>
-    void admin.setRole(account.id, role).then(after)
+    void inTurn(() => admin.setRole(account.id, role)).then(after)
   const choose = async (account: AdminAccount, role: AccountRole) => {
     const demotes = account.role === 'admin' && role !== 'admin'
     const yes =
@@ -49,13 +56,13 @@ export function AccountsTab() {
     <div className="flex flex-col gap-3">
       <SearchBox value={query} onChange={setQuery} label={t('accounts.search')} />
       {problem ? <FailureLine reason={problem} /> : null}
-      <LoadedState loaded={loaded} reload={reload}>
+      <LoadedState loaded={noneYet ? { kind: 'loading' } : loaded} reload={reload}>
         {(accounts) =>
           accounts.length === 0 ? (
-            query.trim() ? (
+            asked.trim() ? (
               <StatusMessage
                 kind="no-match"
-                title={t('accounts.noneFor', { query: query.trim() })}
+                title={t('accounts.noneFor', { query: asked.trim() })}
                 description={t('accounts.noneLine')}
                 action={
                   <Button tone="outline" onClick={() => setQuery('')} size="large">

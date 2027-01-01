@@ -14,6 +14,7 @@
   },
   "loading": "Loading…",
   "offline": "You’re offline. Administration needs a connection.",
+  "newestOnly": "Only the newest {{count}} are shown.",
   "failed": "Couldn’t load. Try again in a moment.",
   "refused": "The server declined the request.",
   "offlineTitle": "You’re offline",

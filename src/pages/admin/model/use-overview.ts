@@ -4,7 +4,7 @@ import { useAdmin } from '@/shared/lib/admin'
 import { catalogCounts } from '@/shared/lib/content-source'
 import { useContentEditing } from '@/shared/lib/content-editing'
 import { useContentSources } from '@/shared/lib/content-sources'
-import { overviewOf, type Overview } from './overview'
+import { overviewOf, WEEK, type Overview } from './overview'
 import { createVisitMemory, useLoaded } from '@/shared/lib'
 
 const VISITS = createVisitMemory<Overview>()
@@ -14,15 +14,16 @@ export function useOverview() {
   const editing = useContentEditing()
   const sources = useContentSources()
   const load = useCallback(async (): Promise<NetResult<Overview>> => {
-    const [accounts, errors, reports, drafts, texts] = await Promise.all([
+    const now = new Date()
+    const [accounts, weekErrors, reports, drafts, texts] = await Promise.all([
       admin.accounts(''),
-      admin.errors(),
+      admin.errorsSince(new Date(now.getTime() - WEEK).toISOString()),
       admin.reports(),
       editing.drafts(),
       sources.list(),
     ])
     if (!accounts.ok) return accounts
-    if (!errors.ok) return errors
+    if (!weekErrors.ok) return weekErrors
     if (!reports.ok) return reports
     if (!drafts.ok) return drafts
     return {
@@ -30,7 +31,7 @@ export function useOverview() {
       value: overviewOf(
         {
           accounts: accounts.value,
-          errors: errors.value,
+          weekErrors: weekErrors.value,
           reports: reports.value,
           drafts: drafts.value,
           texts: texts.ok
@@ -39,7 +40,7 @@ export function useOverview() {
               )
             : [],
         },
-        new Date(),
+        now,
       ),
     }
   }, [admin, editing, sources])
