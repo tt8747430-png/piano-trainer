@@ -1,20 +1,13 @@
 import { MusicPicker } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
-import { useQualityName } from '@/shared/i18n'
 import { CHROMATIC, CHROMATIC_DIRECTIONS, type ChromaticChoice } from '@/features/playback'
-import {
-  CHORD_FAMILIES,
-  noteParam,
-  printedSymbol,
-  qualitiesIn,
-  qualitySuffix,
-  type ChordQuality,
-} from '@piano/music'
+import { CHORD_FAMILIES, noteParam, qualitiesIn, type ChordQuality } from '@piano/music'
 import { Picker, Choice } from '@piano/ui'
 import { PatternCard, AccompanimentSettings } from '@/widgets/player-setup'
 import { PlayingSection } from '@/widgets/player'
 import type { ChromaticChange } from '../model/chromatic-search'
 import type { SwingFeel } from '@/shared/lib/schedule'
+import { useQualityOption } from './use-quality-option'
 
 export function ChromaticSetup({
   choice,
@@ -24,7 +17,7 @@ export function ChromaticSetup({
   onChange: (change: ChromaticChange) => void
 }) {
   const { t } = useTranslation(['player', 'music'])
-  const nameQuality = useQualityName()
+  const optionOf = useQualityOption()
   return (
     <>
       <Picker<ChordQuality>
@@ -33,12 +26,7 @@ export function ChromaticSetup({
         value={choice.chords}
         groups={CHORD_FAMILIES.map((family) => ({
           label: t(`music:family.${family}`),
-          options: qualitiesIn(family).map((quality) => ({
-            value: quality,
-            label: printedSymbol(qualitySuffix(quality)) || t('music:major'),
-            title: nameQuality(quality),
-            detail: nameQuality(quality),
-          })),
+          options: qualitiesIn(family).map(optionOf),
         }))}
         onChange={([checked, ...others]) => {
           if (checked) onChange({ chords: [checked, ...others] })

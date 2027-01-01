@@ -1,5 +1,4 @@
 {
-  "major": "M",
   "bpm": "{{tempo}} BPM",
   "inversion": {
     "label": "Inversion",

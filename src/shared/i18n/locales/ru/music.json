@@ -1,5 +1,4 @@
 {
-  "major": "M",
   "bpm": "{{tempo}} уд/мин",
   "inversion": {
     "label": "Обращение",

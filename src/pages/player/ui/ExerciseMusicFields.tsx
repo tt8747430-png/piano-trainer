@@ -1,7 +1,7 @@
 import { useLocale, useNoteSpelling } from '@piano/ui/lib'
 import { MusicPicker } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
-import { localText, useQualityName, useScaleKindName } from '@/shared/i18n'
+import { localText, useScaleKindName } from '@/shared/i18n'
 import { HANON_NUMBERS } from '@/shared/lib/exercise'
 import {
   ARPEGGIO_QUALITIES,
@@ -9,16 +9,10 @@ import {
   type ExerciseChoice,
   type Exercise,
 } from '@/entities/exercise'
-import {
-  chordFamily,
-  printedSymbol,
-  qualitySuffix,
-  SCALE_FAMILIES,
-  scaleKindsIn,
-  spellScale,
-} from '@piano/music'
+import { chordFamily, SCALE_FAMILIES, scaleKindsIn, spellScale } from '@piano/music'
 import { Picker, Choice } from '@piano/ui'
 import type { ExerciseChange } from '../model/exercise-search'
+import { useQualityOption } from './use-quality-option'
 
 const ARPEGGIO_GROUPS = [
   { family: 'tri', qualities: ARPEGGIO_QUALITIES.filter((q) => chordFamily(q) === 'tri') },
@@ -37,7 +31,7 @@ export function ExerciseMusicFields({
   const { t } = useTranslation(['player', 'music'])
   const spell = useNoteSpelling()
   const nameScale = useScaleKindName()
-  const nameQuality = useQualityName()
+  const optionOf = useQualityOption()
   const locale = useLocale()
   const { fields, numbers } = exercise
   const asksKey = fields.root === 'key'
@@ -87,12 +81,7 @@ export function ExerciseMusicFields({
             value={choice.quality}
             groups={ARPEGGIO_GROUPS.map(({ family, qualities }) => ({
               label: t(`music:family.${family}`),
-              options: qualities.map((quality) => ({
-                value: quality,
-                label: printedSymbol(qualitySuffix(quality)) || t('music:major'),
-                title: nameQuality(quality),
-                detail: nameQuality(quality),
-              })),
+              options: qualities.map(optionOf),
             }))}
             onChange={(quality) => onChange({ quality })}
           />
