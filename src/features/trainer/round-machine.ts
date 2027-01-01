@@ -188,6 +188,7 @@ export type RoundEvent =
   | { readonly type: 'ask'; readonly question: Question }
   | { readonly type: 'toggleKey'; readonly midi: Midi }
   | { readonly type: 'pressKey'; readonly midi: Midi }
+  | { readonly type: 'playChord'; readonly keys: readonly Midi[] }
   | { readonly type: 'clear' }
   | { readonly type: 'check' }
   | { readonly type: 'choose'; readonly option: string }
@@ -204,10 +205,10 @@ export const startRound = (question: Question): RoundState => ({
 const tonesOf = (question: Extract<Question, { mode: 'build-chord' | 'build-scale' }>) =>
   question.mode === 'build-scale' ? question.notes : question.tones
 
-function checkKeys(
+export function checkKeys(
   question: Extract<Question, { mode: 'build-chord' | 'build-scale' }>,
   selected: readonly Midi[],
-): RoundResult {
+): Extract<RoundResult, { kind: 'keys' }> {
   const played = new Set(selected.map((key) => pitchClass(key)))
   const target = tonesOf(question)
   const wanted = new Set(target.map((tone) => tone.pitchClass))
@@ -268,6 +269,10 @@ export function roundReducer(state: RoundState, event: RoundEvent): RoundState {
       }
       return question.mode === 'key-degrees'
         ? pressDegree(state, question.notes, event.midi)
+        : state
+    case 'playChord':
+      return choosesKeys(question)
+        ? { ...state, selected: event.keys, result: checkKeys(question, event.keys) }
         : state
     case 'clear':
       return choosesKeys(question) && state.selected.length > 0 ? { ...state, selected: [] } : state

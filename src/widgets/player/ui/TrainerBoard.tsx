@@ -30,6 +30,7 @@ import { DegreeSlots } from './DegreeSlots'
 import { RoundStaff } from './RoundStaff'
 import { showsStaff } from './staff-question'
 import { TrainerProgress } from './TrainerProgress'
+import { usePlayedAnswers } from './use-played-answers'
 import { useRoundShortcuts } from './use-round-shortcuts'
 import { useRoundWords } from './use-round-words'
 
@@ -94,6 +95,7 @@ export function TrainerBoard({
       if (!selected.includes(key)) trainer.toggleKey(key)
     } else if (pressing || (card && !result)) trainer.pressKey(key)
   })
+  const { goesOn } = usePlayedAnswers(trainer)
   const choices = isChoice(question) ? words.options(question) : null
   const heard = heardFirst(question)
   const seenFirst =
@@ -358,6 +360,9 @@ export function TrainerBoard({
                 >
                   {words.why(question)}
                 </p>
+              ) : null}
+              {goesOn ? (
+                <p className="text-balance text-sm text-muted-foreground">{t('quiz:playToGoOn')}</p>
               ) : null}
             </div>
           </div>

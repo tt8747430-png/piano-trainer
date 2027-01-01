@@ -33,6 +33,7 @@ export interface TrainerRun {
   readonly summary: RunSummary | null
   toggleKey(key: Midi): void
   pressKey(key: Midi): void
+  playChord(keys: readonly Midi[]): void
   clear(): void
   check(): void
   choose(option: string): void
@@ -169,6 +170,7 @@ export function useTrainer(asks: Asks, options: TrainerOptions): TrainerRun {
     summary: summed ? runSummary(run) : null,
     toggleKey: (key) => send({ type: 'toggleKey', midi: key }),
     pressKey: (key) => send({ type: 'pressKey', midi: key }),
+    playChord: (keys) => send({ type: 'playChord', keys }),
     clear: () => send({ type: 'clear' }),
     check: () => send({ type: 'check' }),
     choose: (option) => send({ type: 'choose', option }),
