@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { isCollectionPiece, type ChartPiece, type Piece } from '@/entities/piece'
+import { useLocale } from '@piano/ui/lib'
+import { entryTitles, isCollectionPiece, type ChartPiece, type Piece } from '@/entities/piece'
 import type { ContentDraft } from '@/features/edit-score'
 import { DraftPublishScreen } from '@/widgets/document'
 import { PublicLibraryForm, type PublishItem, type usePublish } from '@/features/share'
@@ -38,13 +39,13 @@ export function SongPublish({
 export function OriginalPublish({
   piece,
   draft,
-  title,
 }: {
   piece: Piece
   draft: ContentDraft<ChartPiece>
-  title: string
 }) {
   const { t } = useTranslation('editor')
+  const toPublish = draft.value ?? piece
+  const title = entryTitles(toPublish, useLocale()).primary
   return (
     <DraftPublishScreen
       kind="piece"
@@ -57,7 +58,7 @@ export function OriginalPublish({
       removable={!isCollectionPiece(piece.id)}
       preview={
         <div className="card flex min-h-16 items-center gap-3 p-2">
-          <PieceCover entry={piece} size="small" />
+          <PieceCover entry={toPublish} size="small" />
           <span className="text-lg font-semibold text-balance">{title}</span>
         </div>
       }

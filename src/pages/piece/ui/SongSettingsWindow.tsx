@@ -122,7 +122,7 @@ export function SongSettingsWindow({
         item ? (
           <SongPublish piece={piece} item={item} publishing={publishing} />
         ) : draft ? (
-          <OriginalPublish piece={piece} draft={draft} title={title} />
+          <OriginalPublish piece={piece} draft={draft} />
         ) : null
       ) : shown === 'export' ? (
         <SongExportRows piece={piece} onDone={() => onPage('settings')} />
