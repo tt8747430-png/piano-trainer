@@ -12,12 +12,13 @@ import { ChevronRight, SlidersHorizontal } from 'lucide-react'
 import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MicrophoneRow, MidiSettings, Piano } from '@/features/playback'
-import { cn, LAPTOP, LANDSCAPE_PHONE, useMediaQuery, WIDE } from '@piano/ui/lib'
+import { cn, LAPTOP, LANDSCAPE_PHONE, useMediaQuery, useShortcuts, WIDE } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import { opensOnPickup, type Midi } from '@piano/music'
 import { Button, ScreenFooter, Group, Row, Choice, Stepper, ScreenHeader, Badge } from '@piano/ui'
 import {
+  PLAYER_KEYS,
   usePlayerShortcuts,
   ModePrompt,
   type PracticePlayer,
@@ -134,6 +135,17 @@ export function RunLayout({
     ...(music === undefined ? { chords: allNotes } : {}),
   })
   usePlayerShortcuts(player, view, onClose, result ? onClose : null)
+  const goOn = onNext && {
+    label: onNext.label,
+    go: () => {
+      dismiss()
+      onNext.go()
+    },
+  }
+  useShortcuts(
+    t('player:shortcuts.group'),
+    goOn ? [{ label: goOn.label, combo: PLAYER_KEYS.nextPiece, run: goOn.go }] : [],
+  )
   const songRun = useSongRun()
   const waits = view.mode === 'wait'
   const start = () => {
@@ -154,13 +166,7 @@ export function RunLayout({
             onMistakes: (bars) => again(() => player.setLoop(bars)),
             onRetry: (tempo) => again(() => player.setTempo(tempo)),
             tempoNow: player.tempo,
-            onNext: onNext && {
-              label: onNext.label,
-              go: () => {
-                dismiss()
-                onNext.go()
-              },
-            },
+            onNext: goOn,
             done: onClose,
             bars: {
               pickup: opensOnPickup(performance.bars, performance.meter),

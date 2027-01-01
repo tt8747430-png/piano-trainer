@@ -13,7 +13,7 @@ const KEPT = {
     '/packages/ui/src/Field.tsx': '2.5',
     '/packages/ui/src/Group.tsx': '2.5',
     '/packages/ui/src/Picker.tsx': '1.5',
-    '/packages/ui/src/music/NoteRoll.tsx': '5.5',
+    '/packages/ui/src/music/NoteRoll.tsx': '5.5 14',
     '/src/pages/public-library/ui/RateStars.tsx': '2.5',
     '/src/widgets/collection/ui/SortableParts.tsx': '2.5',
     '/src/widgets/document/ui/LessonTable.tsx': '2.5',

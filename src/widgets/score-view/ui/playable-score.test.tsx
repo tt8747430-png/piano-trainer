@@ -6,6 +6,7 @@ import { catalogPatterns } from '@/entities/pattern'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
 import { allLocalesReady } from '@/shared/i18n'
 import { elementIn, elementsIn } from '@piano/ui/lib'
+import type { BarRange } from '@/features/playback'
 import type { ScoreAnnotation, StaffId } from '@piano/music/notation'
 import '@/styles/index.css'
 import { PlayableScore, type SheetViewChoice } from './PlayableScore'
@@ -31,6 +32,8 @@ const Panorama = ({
   annotations,
   onStaff,
   onJump = () => {},
+  loop = null,
+  onLoopChange,
   view,
   music = performance,
 }: {
@@ -38,6 +41,8 @@ const Panorama = ({
   annotations?: readonly ScoreAnnotation[]
   onStaff?: (staff: StaffId) => void
   onJump?: (beatGroup: number) => void
+  loop?: BarRange | null
+  onLoopChange?: (loop: BarRange | null) => void
   view?: SheetViewChoice
   music?: typeof performance
 }) => (
@@ -47,6 +52,8 @@ const Panorama = ({
         sheet={{ title: 'Song', performance: music }}
         at={{ current, playing: true }}
         onJump={onJump}
+        loop={loop}
+        {...(onLoopChange ? { onLoopChange } : {})}
         annotations={annotations}
         onStaff={onStaff}
         view={view}
@@ -152,6 +159,17 @@ it('moves the playhead to the bar pressed, though no note is under the finger', 
   await bar.click({ position: { x: width * 0.85, y: height * 0.5 } })
   const last = performance.beatGroups.findLastIndex((group) => group.bar === 1)
   expect(onJump).toHaveBeenCalledExactlyOnceWith(last)
+})
+
+it('loops a bar pressed twice, and frees it when it is pressed twice again', async () => {
+  const onLoopChange = vi.fn()
+  const { rerender } = await render(<Panorama current={0} onLoopChange={onLoopChange} />)
+  const second = page.getByRole('button', { name: /^Bar 2/ }).first()
+  await second.dblClick()
+  expect(onLoopChange).toHaveBeenLastCalledWith({ first: 1, last: 1 })
+  await rerender(<Panorama current={0} loop={{ first: 1, last: 1 }} onLoopChange={onLoopChange} />)
+  await second.dblClick()
+  expect(onLoopChange).toHaveBeenLastCalledWith(null)
 })
 
 it('keeps its lines still from side to side as it follows the music', async () => {

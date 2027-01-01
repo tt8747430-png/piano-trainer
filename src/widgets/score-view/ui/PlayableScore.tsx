@@ -95,6 +95,10 @@ export function PlayableScore({
   const anchor = useRef<number | null>(null)
   const choose = useLatestCallback((bar: number, extend: boolean) => {
     if (!extend) anchor.current = bar
+    if (!extend && loop?.first === bar && loop.last === bar) {
+      onLoopChange(null)
+      return
+    }
     const from = extend
       ? (anchor.current ?? loop?.first ?? performance.beatGroups[current]?.bar ?? bar)
       : bar

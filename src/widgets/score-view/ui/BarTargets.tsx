@@ -47,6 +47,7 @@ export function BarTargets({
       if (first >= 0) onJump(first)
     },
     reach: (bar) => onChoose(bar, true),
+    twice: (bar) => onChoose(bar, false),
   })
   const names = useMemo(() => {
     const placed = positions ? chordPositions(performance) : []

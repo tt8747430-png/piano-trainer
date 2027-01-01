@@ -591,6 +591,7 @@
     "faster": "Play 5% faster",
     "slower": "Play 5% slower",
     "loop": "Loop",
+    "metronome": "Metronome on or off",
     "start": "Back to where you began, then the start",
     "reachBack": "Loop a bar further back, or one less",
     "reachNext": "Loop a bar further forward, or one less",

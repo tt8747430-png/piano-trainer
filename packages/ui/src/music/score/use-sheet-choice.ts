@@ -15,6 +15,7 @@ export interface SheetPoint {
 export interface SheetChoice {
   readonly at: (bar: number, point: SheetPoint | null, extend: boolean, held: boolean) => void
   readonly reach: (bar: number) => void
+  readonly twice?: ((bar: number) => void) | undefined
   readonly copy?: ((bar: number, point: SheetPoint) => boolean) | undefined
   readonly grab?: ((bar: number, point: SheetPoint) => boolean) | undefined
   readonly pull?: ((dy: number) => void) | undefined
@@ -81,6 +82,9 @@ export function useSheetChoice(choice: SheetChoice) {
           : pointIn(event.currentTarget, origin, event.clientX, event.clientY)
       if (event.altKey && point && latest.current.copy?.(bar, point)) return
       latest.current.at(bar, point, event.shiftKey, false)
+    },
+    onDoubleClick(event: MouseEvent<HTMLElement>) {
+      if (!event.shiftKey && !event.altKey) latest.current.twice?.(bar)
     },
     onPointerDown(event: PointerEvent<HTMLElement>) {
       if (event.pointerType === 'mouse') {

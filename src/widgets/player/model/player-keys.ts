@@ -9,6 +9,8 @@ export const PLAYER_KEYS = {
   faster: { key: 'ArrowUp' },
   slower: { key: 'ArrowDown' },
   loop: { code: 'KeyR' },
+  metronome: { code: 'KeyM' },
+  nextPiece: { code: 'KeyN' },
   start: { key: 'Home' },
   reachBack: { key: 'ArrowLeft', shift: true },
   reachNext: { key: 'ArrowRight', shift: true },

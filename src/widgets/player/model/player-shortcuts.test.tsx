@@ -18,6 +18,8 @@ function Player({ result }: { result: (() => void) | null }) {
       ownTempo: 90,
       shownTempo: 90,
       loop: null,
+      click: false,
+      setClick: nothing,
       listenAt: nothing,
       setLoop: nothing,
       toggleLoop: nothing,

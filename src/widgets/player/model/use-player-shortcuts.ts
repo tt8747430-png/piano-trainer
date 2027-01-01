@@ -12,7 +12,15 @@ type Practice = PracticePlayer['practice']
 
 type ShortcutPlayer = Pick<
   PracticePlayer,
-  'ownTempo' | 'shownTempo' | 'loop' | 'listenAt' | 'setLoop' | 'toggleLoop' | 'reachLoop'
+  | 'ownTempo'
+  | 'shownTempo'
+  | 'loop'
+  | 'click'
+  | 'setClick'
+  | 'listenAt'
+  | 'setLoop'
+  | 'toggleLoop'
+  | 'reachLoop'
 > & {
   readonly practice: Pick<
     Practice,
@@ -61,6 +69,11 @@ export function usePlayerShortcuts(
     { label: t('shortcuts.next'), combo: PLAYER_KEYS.next, run: practice.next },
     ...(view.mode === 'listen' ? [pace(1), pace(-1)] : []),
     { label: t('shortcuts.loop'), combo: PLAYER_KEYS.loop, run: player.toggleLoop },
+    {
+      label: t('shortcuts.metronome'),
+      combo: PLAYER_KEYS.metronome,
+      run: () => player.setClick(!player.click),
+    },
     {
       label: t('shortcuts.start'),
       combo: PLAYER_KEYS.start,
