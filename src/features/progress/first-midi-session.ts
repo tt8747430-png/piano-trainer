@@ -20,6 +20,6 @@ export function useFirstMidiSession(now: () => number = Date.now): void {
       if (started === null || at - last > SESSION_BREAK_MS) started = at
       last = at
       if (at - started >= MIDI_SESSION_MS) recordFirst(progress, 'midi', new Date(at))
-    })
+    }, 'always')
   }, [midi, progress, now])
 }

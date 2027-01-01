@@ -78,7 +78,8 @@ export function SearchWindow({
   title,
   placeholder,
   groups,
-  start = '',
+  query: given,
+  onQuery,
   recent,
   empty,
 }: {
@@ -87,13 +88,16 @@ export function SearchWindow({
   title: string
   placeholder: string
   groups: readonly SearchedGroup[] | ((query: string) => readonly SearchedGroup[])
-  start?: string
+  query?: string
+  onQuery?: (query: string) => void
   recent?: RecentSearches
   empty: (query: string) => ReactNode
 }) {
   const laptop = useHeldWhile(open, useMediaQuery(LAPTOP))
   const field = useRef<HTMLInputElement>(null)
-  const [query, setQuery] = useState(start)
+  const [own, setOwn] = useState('')
+  const query = given ?? own
+  const setQuery = onQuery ?? setOwn
   useClearsToast(open)
   const show = (next: boolean) => {
     if (!next) setQuery('')

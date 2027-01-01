@@ -68,7 +68,7 @@ export function useMidiSync(): void {
       if (held === 1) sounded.delete(event.midi)
       else sounded.set(event.midi, held - 1)
       audio.release(event.midi)
-    })
+    }, 'always')
     return () => {
       stop()
       for (const [key, held] of sounded) for (let i = 0; i < held; i++) audio.release(key)

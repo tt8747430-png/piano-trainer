@@ -48,7 +48,12 @@ import {
 } from '@/entities/progression-library'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
 import { createViewsStore, selectRecentSearches, type ViewsStore } from '@/entities/views'
+import { createWebAudioOutput } from '@/shared/api/audio'
+import { createWebArranger } from '@/shared/api/midi'
+import { pretendKeyboard } from '@/shared/api/midi/testing/port'
 import { allLocalesReady } from '@/shared/i18n'
+import { ServicesProvider } from '@/shared/lib/services'
+import { midi } from '@piano/music'
 import { SignedOut } from '@/shared/lib/account/testing/signed-out'
 import '@/styles/index.css'
 import { SearchPalette } from './SearchPalette'
@@ -67,36 +72,45 @@ async function shownInItsOwnRouter(onClose = () => {}) {
     history: createMemoryHistory({ initialEntries: ['/'] }),
     context: { views },
   })
+  const keyboard = pretendKeyboard()
   await render(
-    <SignedOut>
-      <SettingsStoreProvider store={createSettingsStore()}>
-        <ProgressStoreProvider store={createProgressStore()}>
-          <PatternsStateProvider store={personalPatterns}>
-            <PatternsProvider repository={patterns}>
-              <PracticeLibraryStoreProvider store={practiceLibrary}>
-                <ProgressionsProvider repository={progressions}>
-                  <LessonsProvider repository={lessons}>
-                    <CoursesProvider repository={courses}>
-                      <PiecesStoreProvider store={pieces}>
-                        <SongsProvider repository={songs}>
-                          <LibraryStoreProvider store={createLibraryStore()}>
-                            <RouterProvider router={router} />
-                          </LibraryStoreProvider>
-                        </SongsProvider>
-                      </PiecesStoreProvider>
-                    </CoursesProvider>
-                  </LessonsProvider>
-                </ProgressionsProvider>
-              </PracticeLibraryStoreProvider>
-            </PatternsProvider>
-          </PatternsStateProvider>
-        </ProgressStoreProvider>
-      </SettingsStoreProvider>
-    </SignedOut>,
+    <ServicesProvider
+      services={{
+        audio: createWebAudioOutput(),
+        midi: keyboard.port,
+        arranger: createWebArranger(),
+      }}
+    >
+      <SignedOut>
+        <SettingsStoreProvider store={createSettingsStore()}>
+          <ProgressStoreProvider store={createProgressStore()}>
+            <PatternsStateProvider store={personalPatterns}>
+              <PatternsProvider repository={patterns}>
+                <PracticeLibraryStoreProvider store={practiceLibrary}>
+                  <ProgressionsProvider repository={progressions}>
+                    <LessonsProvider repository={lessons}>
+                      <CoursesProvider repository={courses}>
+                        <PiecesStoreProvider store={pieces}>
+                          <SongsProvider repository={songs}>
+                            <LibraryStoreProvider store={createLibraryStore()}>
+                              <RouterProvider router={router} />
+                            </LibraryStoreProvider>
+                          </SongsProvider>
+                        </PiecesStoreProvider>
+                      </CoursesProvider>
+                    </LessonsProvider>
+                  </ProgressionsProvider>
+                </PracticeLibraryStoreProvider>
+              </PatternsProvider>
+            </PatternsStateProvider>
+          </ProgressStoreProvider>
+        </SettingsStoreProvider>
+      </SignedOut>
+    </ServicesProvider>,
   )
   const field = page.getByRole('combobox')
   await expect.element(field).toHaveFocus()
-  return { router, views, field }
+  return { router, views, field, keyboard }
 }
 
 const personal = createPersonalStore()
@@ -114,6 +128,18 @@ const progressions = composeProgressions([
 ])
 
 describe('the search palette', () => {
+  it('writes the chords played on the keyboard after one another', async () => {
+    const { field, keyboard } = await shownInItsOwnRouter()
+    for (const chord of [
+      [55, 59, 62],
+      [52, 55, 59],
+    ]) {
+      for (const key of chord) keyboard.press(midi(key))
+      for (const key of chord) keyboard.lift(midi(key))
+    }
+    await expect.element(field).toHaveValue('G Em')
+  })
+
   it('is a named combobox whose Escape closes the palette', async () => {
     const onClose = vi.fn()
     const { field } = await shownInItsOwnRouter(onClose)

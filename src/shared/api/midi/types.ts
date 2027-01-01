@@ -61,11 +61,13 @@ export type MidiMessage =
   | ({ readonly kind: 'control' } & ControlEvent)
   | { readonly kind: 'all-off'; readonly time: number }
 
+export type NoteHearing = 'in-turn' | 'alone' | 'always'
+
 export interface MidiPort {
   connect(): Promise<MidiStatus>
   disconnect(): void
   reconnect(): Promise<MidiStatus | null>
-  onNote(listener: (event: NoteEvent) => void): () => void
+  onNote(listener: (event: NoteEvent) => void, hears?: NoteHearing): () => void
   onPedal(listener: (event: PedalEvent) => void): () => void
   onControl(listener: (event: ControlEvent) => void): () => void
   pedalsDown(): ReadonlySet<PedalKind>

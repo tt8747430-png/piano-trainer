@@ -1,6 +1,7 @@
 import type { Midi } from '@piano/music'
 import type { PedalKind } from '@/shared/lib/schedule'
-import type { ControlEvent, MidiPort, NoteEvent, PedalEvent } from '../types'
+import { createNoteListeners } from '../note-listeners'
+import type { ControlEvent, MidiPort, PedalEvent } from '../types'
 
 export interface PretendKeyboard {
   readonly port: MidiPort
@@ -13,10 +14,9 @@ export interface PretendKeyboard {
 const DEVICE = 'Pretend keyboard'
 
 export function pretendKeyboard(): PretendKeyboard {
-  const listeners = new Set<(event: NoteEvent) => void>()
+  const notes = createNoteListeners()
   const send = (midi: Midi, on: boolean) => {
-    for (const listener of listeners)
-      listener({ midi, on, velocity: 80, time: performance.now(), device: DEVICE })
+    notes.emit({ midi, on, velocity: 80, time: performance.now(), device: DEVICE })
   }
   const pedals = new Set<(event: PedalEvent) => void>()
   const controls = new Set<(event: ControlEvent) => void>()
@@ -36,10 +36,7 @@ export function pretendKeyboard(): PretendKeyboard {
       connect: () => Promise.resolve({ state: 'connected', devices: [DEVICE] }),
       disconnect: () => undefined,
       reconnect: () => Promise.resolve(null),
-      onNote: (listener) => {
-        listeners.add(listener)
-        return () => listeners.delete(listener)
-      },
+      onNote: notes.add,
       onPedal: (listener) => {
         pedals.add(listener)
         return () => pedals.delete(listener)

@@ -1,6 +1,7 @@
 import { PIANO, type Midi } from '@piano/music'
 import type { PedalKind } from '@/shared/lib/schedule'
 import { createListeners } from './listeners'
+import { createNoteListeners } from './note-listeners'
 import { parseMidiMessage } from './parse-message'
 import { refusedStatus, requestMidiAccess, type MidiAccess } from './request-access'
 import {
@@ -9,7 +10,6 @@ import {
   type MidiDevice,
   type MidiPort,
   type MidiStatus,
-  type NoteEvent,
   type ControlEvent,
   type PedalEvent,
 } from './types'
@@ -54,7 +54,7 @@ export function createWebMidi(
   requestAccess: () => Promise<MidiAccess> = () => requestMidiAccess(),
   permission: () => Promise<PermissionState> = midiPermission,
 ): MidiPort {
-  const notes = createListeners<NoteEvent>()
+  const notes = createNoteListeners()
   const pedals = createListeners<PedalEvent>()
   const controls = createListeners<ControlEvent>()
   const statuses = createListeners<MidiStatus>()
