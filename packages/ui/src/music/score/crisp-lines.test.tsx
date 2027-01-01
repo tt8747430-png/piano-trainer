@@ -57,3 +57,14 @@ it('draws straight lines a whole number of screen pixels wide at every zoom', as
   }
   expect(styleOf('slur').shapeRendering).toBe('auto')
 })
+
+it('never rests a line’s edge on the middle of a pixel, where the browser may leave the line out', async () => {
+  await render(<Drawing zoom={1} />)
+  const line = page.getByTestId('line').element()
+  await expect.poll(() => styleOf('line').stroke).toBe('none')
+  const box = line instanceof SVGGraphicsElement ? line.getBBox() : { y: Number.NaN, height: 0 }
+  for (const edge of [box.y, box.y + box.height]) {
+    const at = edge * (WIDTH / UNITS) * window.devicePixelRatio
+    expect(Math.abs((((at % 1) + 1) % 1) - 0.5)).toBeGreaterThan(0.01)
+  }
+})
