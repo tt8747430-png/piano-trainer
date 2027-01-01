@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { LearnerProfile, ProfilePort } from '@/shared/api/profile'
 import type { NetResult } from '@/shared/api/network'
 import { ProfileContextOf, type ProfileContext, type ProfileState } from './profile-context'
@@ -7,21 +7,23 @@ import { useAccountContext } from './context'
 import { keepGuest, keepIdentity, lastIdentity } from './last-identity'
 
 export function ProfileProvider({ port, children }: { port: ProfilePort; children: ReactNode }) {
-  const { account, ready } = useAccountContext()
+  const { account, ready, unreadable } = useAccountContext()
   const online = useOnline()
   const id = account?.id ?? null
   const [held, setHeld] = useState<{ id: string; state: ProfileState } | null>(null)
   const [attempt, setAttempt] = useState(0)
+  const saves = useRef(0)
   useEffect(() => {
     if (!id || !online) return
     let current = true
+    const before = saves.current
     void port.read().then((result) => {
-      if (!current) return
-      setHeld((before) =>
+      if (!current || saves.current !== before) return
+      setHeld((was) =>
         result.ok
           ? { id, state: { kind: 'ready', profile: result.value } }
-          : before?.id === id && before.state.kind === 'ready'
-            ? before
+          : was?.id === id && was.state.kind === 'ready'
+            ? was
             : { id, state: { kind: 'failed' } },
       )
     })
@@ -29,10 +31,11 @@ export function ProfileProvider({ port, children }: { port: ProfilePort; childre
       current = false
     }
   }, [port, id, online, attempt])
-  const state = useMemo<ProfileState>(
-    () => (!id ? { kind: 'guest' } : held?.id === id ? held.state : { kind: 'loading' }),
-    [id, held],
-  )
+  const state = useMemo<ProfileState>(() => {
+    if (!id) return { kind: 'guest' }
+    if (held?.id === id) return held.state
+    return { kind: online ? 'loading' : 'failed' }
+  }, [id, held, online])
   const last = useMemo(() => (id ? lastIdentity(id) : null), [id])
   useEffect(() => {
     if (account && state.kind === 'ready')
@@ -40,12 +43,15 @@ export function ProfileProvider({ port, children }: { port: ProfilePort; childre
         name: state.profile.name || account.name || account.email,
         avatar: state.profile.avatar,
       })
-    else if (ready && !account) keepGuest()
-  }, [account, ready, state])
+    else if (ready && !unreadable && !account) keepGuest()
+  }, [account, ready, unreadable, state])
   const kept = useCallback(
     async (asked: Promise<NetResult<LearnerProfile>>) => {
       const result = await asked
-      if (result.ok && id) setHeld({ id, state: { kind: 'ready', profile: result.value } })
+      if (result.ok && id) {
+        saves.current += 1
+        setHeld({ id, state: { kind: 'ready', profile: result.value } })
+      }
       return result
     },
     [id],

@@ -7,6 +7,7 @@ export interface AccountContext {
   readonly sync: SyncRunner
   readonly account: Account | null
   readonly ready: boolean
+  readonly unreadable: boolean
   readonly learnerView: boolean
   readonly setLearnerView: (on: boolean) => void
   readonly realRole: Account['role'] | null

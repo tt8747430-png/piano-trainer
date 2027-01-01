@@ -5,7 +5,10 @@ import { useLearnerIdentity, useShownLearner } from './learner-identity'
 import { useAccount } from './hooks'
 import { useLearnerProfile } from './profile-context'
 import { SignedIn } from './testing/signed-in'
-import { clara } from './testing/ports'
+import { clara, signedOut, unsynced } from './testing/ports'
+import { AccountProvider } from './account'
+import { keepIdentity, lastHere } from './last-identity'
+import { ProfileProvider } from './profile'
 
 function Probe() {
   const { state, retry } = useLearnerProfile()
@@ -77,4 +80,48 @@ it('never shows the email in place of a name that is still being read', async ()
     </SignedIn>,
   )
   await expect.element(getByText('shown: unknown')).toBeVisible()
+})
+
+it('goes on showing who was here while the account cannot be read', async () => {
+  keepIdentity('clara', { name: 'Clara Wieck', avatar: null })
+  const unreadable = { ...signedOut, current: () => Promise.reject(new Error('offline')) }
+  const { getByText } = await render(
+    <AccountProvider auth={unreadable} sync={unsynced}>
+      <ProfileProvider port={clara}>
+        <Shown />
+      </ProfileProvider>
+    </AccountProvider>,
+  )
+  await expect.element(getByText('shown: Clara Wieck')).toBeVisible()
+  expect(lastHere()).toMatchObject({ name: 'Clara Wieck' })
+})
+
+it('keeps the name just saved when an older read answers after it', async () => {
+  const read = await clara.read()
+  if (!read.ok) throw new Error('Clara is read')
+  let answer: (result: Awaited<ReturnType<ProfilePort['read']>>) => void = () => undefined
+  const port: ProfilePort = {
+    ...clara,
+    read: () => new Promise((resolve) => (answer = resolve)),
+    save: () => Promise.resolve({ ok: true, value: { ...read.value, name: 'Clara Schumann' } }),
+  }
+  function Rename() {
+    const { save } = useLearnerProfile()
+    return (
+      <button type="button" onClick={() => void save({ name: 'Clara Schumann' })}>
+        rename
+      </button>
+    )
+  }
+  const { getByRole, getByText } = await render(
+    <SignedIn profile={port}>
+      <Name />
+      <Rename />
+    </SignedIn>,
+  )
+  await getByRole('button').click()
+  await expect.element(getByText('Clara Schumann')).toBeVisible()
+  answer(read)
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  await expect.element(getByText('Clara Schumann')).toBeVisible()
 })

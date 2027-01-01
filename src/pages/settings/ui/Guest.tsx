@@ -44,10 +44,18 @@ export function ForAccount({
   form: FormShape
   children: ReactNode
 }) {
-  const { account } = useAccount()
+  const { account, unreadable } = useAccount()
   const guest = useShownLearner() === 'guest'
   if (account) return children
   return (
-    <SettingsScreen title={title}>{guest ? <Guest /> : <LoadingFields {...form} />}</SettingsScreen>
+    <SettingsScreen title={title}>
+      {guest ? (
+        <Guest />
+      ) : unreadable ? (
+        <StatusMessage kind="offline" />
+      ) : (
+        <LoadingFields {...form} />
+      )}
+    </SettingsScreen>
   )
 }

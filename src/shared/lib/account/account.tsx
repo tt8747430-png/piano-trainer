@@ -3,7 +3,7 @@ import type { Account, AuthGateway } from '@/shared/api/auth'
 import { forgetVisits } from '../visit-memory'
 import type { SyncRunner } from '../sync'
 import { Context } from './context'
-import { followAccount } from './follow-account'
+import { followAccount, type AccountReading } from './follow-account'
 
 const AUTOSYNC_DELAY_MS = 4000
 const RETRY_DELAY_MS = 60_000
@@ -20,15 +20,15 @@ export function AccountProvider({
   children: ReactNode
 }) {
   const [account, setAccount] = useState<Account | null>(null)
-  const [ready, setReady] = useState(false)
+  const [reading, setReading] = useState<AccountReading | null>(null)
 
   useEffect(() => {
     let known: string | undefined
-    return followAccount(auth, (next) => {
+    return followAccount(auth, (next, found) => {
       if (known !== next?.id) forgetVisits()
       known = next?.id
       setAccount(next)
-      setReady(true)
+      setReading(found)
     })
   }, [auth])
 
@@ -45,14 +45,17 @@ export function AccountProvider({
     const sendAndRetry = async () => {
       const outcome = await sync.syncNow()
       if (outcome !== 'failed' || !signedIn) return
-      clearTimeout(settle)
-      settle = setTimeout(run, RETRY_DELAY_MS)
+      settle ??= setTimeout(runLater, RETRY_DELAY_MS)
     }
     const run = () => void sendAndRetry()
+    const runLater = () => {
+      settle = undefined
+      run()
+    }
     run()
     const stopChanges = sync.onChange(() => {
       clearTimeout(settle)
-      settle = setTimeout(run, AUTOSYNC_DELAY_MS)
+      settle = setTimeout(runLater, AUTOSYNC_DELAY_MS)
     })
     const onVisible = () => {
       if (document.visibilityState === 'visible') run()
@@ -80,12 +83,13 @@ export function AccountProvider({
       auth,
       sync,
       account: shown,
-      ready,
+      ready: reading !== null,
+      unreadable: reading === 'unreadable',
       learnerView: viewing,
       setLearnerView,
       realRole,
     }),
-    [auth, sync, shown, ready, viewing, realRole],
+    [auth, sync, shown, reading, viewing, realRole],
   )
   return <Context value={value}>{children}</Context>
 }

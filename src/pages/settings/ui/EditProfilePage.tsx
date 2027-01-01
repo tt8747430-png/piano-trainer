@@ -46,7 +46,7 @@ function Profile() {
     return <ProfileForm key={state.profile.joined} profile={state.profile} />
   return (
     <SettingsScreen title={t('editProfile.title')}>
-      {state.kind === 'loading' && online ? (
+      {state.kind === 'loading' ? (
         <LoadingFields {...PROFILE} />
       ) : (
         <StatusMessage kind={online ? 'failed' : 'offline'} onRetry={retry} />

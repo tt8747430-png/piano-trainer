@@ -2,9 +2,9 @@ import { useCallback, useSyncExternalStore } from 'react'
 import type { SyncOutcome, SyncStatus } from '../sync'
 import { useAccountContext, type AccountContext } from './context'
 
-export function useAccount(): Pick<AccountContext, 'account' | 'ready' | 'auth'> {
-  const { account, ready, auth } = useAccountContext()
-  return { account, ready, auth }
+export function useAccount(): Pick<AccountContext, 'account' | 'ready' | 'unreadable' | 'auth'> {
+  const { account, ready, unreadable, auth } = useAccountContext()
+  return { account, ready, unreadable, auth }
 }
 
 export function useLearnerView(): {

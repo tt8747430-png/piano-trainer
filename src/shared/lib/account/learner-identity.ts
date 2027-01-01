@@ -22,12 +22,13 @@ export function useLearnerIdentity(): LearnerIdentity | null {
 
 export function useShownLearner(): LearnerIdentity | 'guest' | 'unknown' {
   const learner = useLearnerIdentity()
-  const { account, ready } = useAccount()
+  const { account, ready, unreadable } = useAccount()
   const { state, last: known } = useLearnerProfile()
   const [last] = useState(lastHere)
-  if (ready) {
+  if (ready && !unreadable) {
     const nameless = account && !account.name && !known && state.kind === 'loading'
     return nameless ? 'unknown' : (learner ?? 'guest')
   }
+  if (unreadable && last === 'unknown') return 'guest'
   return typeof last === 'string' ? last : { name: last.name, picture: last.avatar }
 }

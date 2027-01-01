@@ -43,7 +43,8 @@ export function createSupabaseAuth(
   return {
     current: async () => {
       const client = await backend()
-      const { data } = await client.auth.getSession()
+      const { data, error } = await client.auth.getSession()
+      if (error?.name === 'AuthRetryableFetchError') throw error
       return data.session ? accountOf(data.session.user) : null
     },
     signUp: ({ email, name, password }) =>
@@ -127,9 +128,10 @@ export function createSupabaseAuth(
       void backend().then(
         (client) => {
           if (stopped) return
-          const { data } = client.auth.onAuthStateChange((_event, session) =>
-            listener(session ? accountOf(session.user) : null),
-          )
+          const { data } = client.auth.onAuthStateChange((event, session) => {
+            if (session) listener(accountOf(session.user))
+            else if (event !== 'INITIAL_SESSION') listener(null)
+          })
           stop = () => data.subscription.unsubscribe()
         },
         () => undefined,

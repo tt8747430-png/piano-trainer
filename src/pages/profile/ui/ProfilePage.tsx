@@ -94,13 +94,13 @@ function Cell({ className, children }: { className?: string; children: ReactNode
 
 function Hero() {
   const { t } = useTranslation('account')
-  const { account } = useAccount()
+  const { account, ready } = useAccount()
   const { state } = useLearnerProfile()
   const profile = state.kind === 'ready' ? state.profile : null
   const learner = useShownLearner()
   const guest = learner === 'guest'
   const name = typeof learner === 'string' ? null : learner.name
-  const waiting = !account || state.kind === 'loading'
+  const waiting = !ready || state.kind === 'loading'
   const year = profile ? new Date(profile.joined).getFullYear() : null
   return (
     <section
