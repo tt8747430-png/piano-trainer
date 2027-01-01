@@ -27,6 +27,7 @@ import {
   Button,
   Field,
   StatusDot,
+  StatusMessage,
 } from '@piano/ui'
 import {
   DESCRIPTION_MIN,
@@ -141,14 +142,19 @@ function Published({
           title={t('public.viewInLibrary')}
           render={<Link to="/songs/public/$itemId" params={{ itemId: publicId }} />}
         />
-        {publishing.state === 'changed' ? (
+        {publishing.state === 'changed' && publishing.details !== 'failed' ? (
           <Row
             tone="link"
             title={t('public.publishNew')}
+            disabled={publishing.busy || publishing.details === 'reading'}
+            reason={publishing.details === 'offline' ? t('public.offline') : undefined}
             onClick={() => void publishing.publish(publishing.face)}
           />
         ) : null}
       </Group>
+      {publishing.state === 'changed' && publishing.details === 'failed' ? (
+        <StatusMessage kind="failed" onRetry={publishing.readAgain} />
+      ) : null}
       <Group>
         <Row
           tone="destructive"

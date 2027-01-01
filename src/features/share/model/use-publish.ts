@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { NetFailed } from '@/shared/api/network'
+import type { NetFailed, NetResult } from '@/shared/api/network'
 import type { LearnerProfile } from '@/shared/api/profile'
 import {
   DESCRIPTION_MAX,
@@ -57,11 +57,16 @@ export function findability(face: PublishFace, kind: PublicKind) {
   return { filled: parts.filter(Boolean).length, of: parts.length }
 }
 
-interface Shown {
-  readonly id: string
-  readonly face: Partial<PublishFace>
-  readonly saves: number
-}
+type Details =
+  | { readonly id: string; readonly read: false }
+  | {
+      readonly id: string
+      readonly read: true
+      readonly face: Partial<PublishFace>
+      readonly saves: number
+    }
+
+type PublicFace = Pick<PublicEntry, 'title' | 'meta' | 'saves'>
 
 export interface PublishItem extends Pick<PublicEntry, 'opening' | 'openingHand'> {
   readonly kind: PublicKind
@@ -73,7 +78,7 @@ export interface PublishItem extends Pick<PublicEntry, 'opening' | 'openingHand'
   readonly body: unknown
 }
 
-const faceOf = ({ title, meta }: PublicEntry): Partial<PublishFace> => ({
+const faceOf = ({ title, meta }: PublicFace): Partial<PublishFace> => ({
   title,
   description: meta.description ?? '',
   ...(meta.composer ? { composer: meta.composer } : {}),
@@ -81,6 +86,14 @@ const faceOf = ({ title, meta }: PublicEntry): Partial<PublishFace> => ({
   ...(meta.tags ? { tags: meta.tags } : {}),
   ...(meta.licence ? { licence: meta.licence } : {}),
 })
+
+export const detailsRead = (
+  id: string,
+  answer: NetResult<{ readonly entry: PublicFace } | null>,
+): Details =>
+  answer.ok && answer.value
+    ? { id, read: true, face: faceOf(answer.value.entry), saves: answer.value.entry.saves }
+    : { id, read: false }
 
 export function usePublish(item: PublishItem | null, onPublished: () => void) {
   const id = item?.sourceId ?? null
@@ -92,7 +105,8 @@ export function usePublish(item: PublishItem | null, onPublished: () => void) {
   const [published, setPublished] = useState<Published | null | undefined>(undefined)
   const [said, setSaid] = useState<PublishSaid>(null)
   const [busy, setBusy] = useState(false)
-  const [details, setDetails] = useState<Shown | null>(null)
+  const [details, setDetails] = useState<Details | null>(null)
+  const [attempt, setAttempt] = useState(0)
   const body = item?.body ?? null
   const version = useMemo(() => (body ? contentHash(JSON.stringify(body)) : ''), [body])
   const accountId = account?.id
@@ -114,18 +128,18 @@ export function usePublish(item: PublishItem | null, onPublished: () => void) {
     if (!publicId || !online) return
     let current = true
     void library.item(publicId).then((result) => {
-      if (current && result.ok && result.value)
-        setDetails({
-          id: publicId,
-          face: faceOf(result.value.entry),
-          saves: result.value.entry.saves,
-        })
+      if (current) setDetails(detailsRead(publicId, result))
     })
     return () => {
       current = false
     }
-  }, [library, publicId, online])
-  const shown = details && details.id === publicId ? details : null
+  }, [library, publicId, online, attempt])
+  const known = details?.id === publicId ? details : null
+  const shown = known?.read ? known : null
+  const readAgain = () => {
+    setDetails(null)
+    setAttempt((was) => was + 1)
+  }
 
   const state: PublishState =
     !account || published === undefined
@@ -185,6 +199,7 @@ export function usePublish(item: PublishItem | null, onPublished: () => void) {
       setPublished(result.value)
       setDetails({
         id: result.value.id,
+        read: true,
         face: { ...next, description: said, composer, tags },
         saves: shown?.saves ?? 0,
       })
@@ -211,6 +226,8 @@ export function usePublish(item: PublishItem | null, onPublished: () => void) {
     authorPicture,
     publicId,
     face,
+    details: shown ? 'read' : !online ? 'offline' : known ? 'failed' : 'reading',
+    readAgain,
     saves: shown?.saves ?? 0,
     publish,
     unpublish,

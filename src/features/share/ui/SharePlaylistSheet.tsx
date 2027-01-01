@@ -119,6 +119,7 @@ export function SharePlaylistSheet({
       ),
     )
     setBusy(false)
+    reload()
     const failed = results.find((result) => !result.ok)
     if (failed && !failed.ok) setProblem(said(failed.reason))
     else change(false)

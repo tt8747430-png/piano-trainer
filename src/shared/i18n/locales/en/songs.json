@@ -57,6 +57,7 @@
     "namePlaceholder": "Sunday choir, Piano class 3B…",
     "offline": "You’re offline. Groups will be available once you reconnect.",
     "failed": "Groups couldn’t be reached. Try again.",
+    "notUpdated": "The group still has the old version of “{{name}}”.",
     "retry": "Try again",
     "offlineLine": "Groups need the internet. Your own songs are all here.",
     "failedTitle": "Groups didn’t load",

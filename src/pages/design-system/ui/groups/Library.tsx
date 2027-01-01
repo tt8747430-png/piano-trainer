@@ -130,6 +130,8 @@ export function Library() {
       description: '',
       licence: 'all-rights-reserved',
     },
+    details: 'read',
+    readAgain: nothing,
     saves: 0,
     publish: () => Promise.resolve(),
     unpublish: () => Promise.resolve(),

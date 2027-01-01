@@ -9,12 +9,12 @@ import {
 } from '@/entities/piece'
 import type { RememberedView } from '@/entities/views'
 import { noteParam, parseNoteName, TRANSPOSITION_RANGE } from '@piano/music'
-
-const isSongVersion: (value: unknown) => value is SongVersion = isOneOf(SONG_VERSIONS)
 import type { PlayedAs } from './piece-link'
 import type { SongToShare } from './use-share-song'
 
-function playedAs(_piece: Piece, remembered: RememberedView | undefined): PlayedAs {
+const isSongVersion: (value: unknown) => value is SongVersion = isOneOf(SONG_VERSIONS)
+
+function playedAs(remembered: RememberedView | undefined): PlayedAs {
   const transpose = remembered?.transpose
   const read =
     typeof transpose === 'number' &&
@@ -36,6 +36,6 @@ export function songToShare(
   remembered: RememberedView | undefined,
 ): SongToShare | null {
   if (!songs.editing(piece.id))
-    return { kind: 'piece', id: piece.id, title, played: playedAs(piece, remembered) }
+    return { kind: 'piece', id: piece.id, title, played: playedAs(remembered) }
   return isDegreePiece(piece) ? null : { kind: 'music', song: { title, music: musicOf(piece) } }
 }

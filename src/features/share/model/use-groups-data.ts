@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { LearnerGroup, SharedPlaylist } from '@/shared/api/groups'
 import type { NetFailure } from '@/shared/api/network'
 import { useAccount } from '@/shared/lib/account'
@@ -17,11 +17,22 @@ export type GroupsData =
 
 const VISITS = createVisitMemory<GroupsData>()
 
+let round = 0
+const readers = new Set<() => void>()
+const follow = (reader: () => void) => {
+  readers.add(reader)
+  return () => void readers.delete(reader)
+}
+const reload = () => {
+  round += 1
+  for (const reader of readers) reader()
+}
+
 export function useGroupsData(): { data: GroupsData; reload: () => void } {
   const port = useGroups()
   const { account, ready } = useAccount()
   const [held, setData] = useState<GroupsData>(() => VISITS.read(port, '') ?? { kind: 'loading' })
-  const [round, setRound] = useState(0)
+  const asked = useSyncExternalStore(follow, () => round)
   useEffect(() => {
     if (!account) return
     let current = true
@@ -38,8 +49,7 @@ export function useGroupsData(): { data: GroupsData; reload: () => void } {
     return () => {
       current = false
     }
-  }, [port, account, round])
-  const reload = useCallback(() => setRound((was) => was + 1), [])
+  }, [port, account, asked])
   useBackOnline(held.kind === 'failed' && held.reason === 'offline', reload)
   return { data: !ready ? { kind: 'loading' } : account ? held : { kind: 'guest' }, reload }
 }
