@@ -2,6 +2,7 @@ import { useKeyName } from '@piano/ui/lib'
 import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { isMidiConnected, useMidiChord, useMidiConnection } from '@/features/playback'
 import { partsFromParams, qualityParams } from '@/shared/lib'
 import {
   buildChord,
@@ -13,6 +14,7 @@ import {
 import { Button, Choice, Group, Listbox, Row, Sheet } from '@piano/ui'
 import { chordSteps, stepOf, type ChordStep, type ChordView } from '../model/chord-view'
 import { NEXT_WAYS, nextChords, staffKey, type NextChord, type NextWay } from '../model/next-chords'
+import { playedStep } from '../model/played-step'
 import { useChordTypes } from './use-chord-types'
 
 const symbolOf = (step: ChordStep): string =>
@@ -30,7 +32,7 @@ export function NextChordSheet({
   onOpenChange: (open: boolean) => void
   view: ChordView
   editing: number | null
-  onPick: (step: ChordStep) => void
+  onPick: (step: ChordStep, played?: 'played') => void
   onRemove: () => void
 }) {
   const { t } = useTranslation('practice')
@@ -49,6 +51,13 @@ export function NextChordSheet({
   const heading = changing
     ? t('chords.next.change', { chord: symbolOf(changing) })
     : t('chords.next.title')
+  const connected = isMidiConnected(useMidiConnection().connection)
+  useMidiChord((keys) => {
+    const played = open ? playedStep(keys, home) : undefined
+    if (!played) return
+    setAll(false)
+    onPick(played, 'played')
+  })
   const close = (next: boolean) => {
     if (!next) setAll(false)
     onOpenChange(next)
@@ -138,6 +147,9 @@ export function NextChordSheet({
               })}
             </div>
           )}
+          {connected ? (
+            <p className="text-sm text-muted-foreground">{t('chordPlayer.chord.playIt')}</p>
+          ) : null}
           <Group>
             <Row title={t('chords.next.all')} opens onClick={() => setAll(true)} />
             {changing && steps.length > 1 ? (

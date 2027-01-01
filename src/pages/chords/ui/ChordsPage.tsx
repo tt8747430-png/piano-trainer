@@ -85,11 +85,12 @@ export function ChordsPage() {
     play(chordSounds(chordKeys(view), { arpeggio: false }))
     practised(view)
   }
-  const nextPicked = (step: ChordStep) => {
+  const nextPicked = (step: ChordStep, played?: 'played') => {
     const view =
       next?.editing == null ? addedChord(chord, step) : changedChord(chord, next.editing, step)
     onChange(view)
-    sounded(view)
+    if (played) practised(view)
+    else sounded(view)
   }
   const removed = () => {
     if (next?.editing == null) return
