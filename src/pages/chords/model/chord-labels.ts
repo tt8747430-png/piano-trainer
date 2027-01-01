@@ -1,24 +1,41 @@
 import type { ChordLabels } from '@piano/ui/lib'
 import type { KeyMark, KeyMarks } from '@piano/ui/music'
 import {
-  INTERVALS,
+  intervalBetween,
+  qualifiedInterval,
   type ChordFingers,
   type Midi,
   type PlacedChord,
   type PlacedTone,
+  type Quality,
 } from '@piano/music'
 
-const LETTERS = 'CDEFGAB'
+interface Abbreviation {
+  readonly letters: string
+  readonly quality: Quality
+  readonly beyond: number
+}
+const ABBREVIATIONS: readonly Abbreviation[] = [
+  { letters: 'P', quality: 'perfect', beyond: 0 },
+  { letters: 'm', quality: 'minor', beyond: 0 },
+  { letters: 'M', quality: 'major', beyond: 0 },
+  { letters: 'd', quality: 'diminished', beyond: 0 },
+  { letters: 'A', quality: 'augmented', beyond: 0 },
+  { letters: 'dd', quality: 'diminished', beyond: -1 },
+  { letters: 'AA', quality: 'augmented', beyond: 1 },
+]
+const OCTAVES = [0, 1, 2, 3] as const
 
 function intervalUp(from: PlacedTone, to: PlacedTone): string {
-  const steps =
-    (((LETTERS.indexOf(to.tone.note.letter) - LETTERS.indexOf(from.tone.note.letter)) % 7) + 7) % 7
+  const { steps } = intervalBetween(from.tone.note, to.tone.note)
   const semitones = to.midi - from.midi
-  const named = Object.entries(INTERVALS).find(
-    ([name, interval]) =>
-      name !== 'r' && interval.steps === steps && interval.semitones === semitones,
-  )
-  return named?.[0] ?? ''
+  const [name = ''] = OCTAVES.flatMap((octave) => {
+    const degree = steps + 1 + 7 * octave
+    return ABBREVIATIONS.filter(
+      ({ quality, beyond }) => qualifiedInterval(degree, quality)?.semitones === semitones - beyond,
+    ).map(({ letters }) => `${letters}${degree}`)
+  })
+  return name
 }
 
 function printedOn(

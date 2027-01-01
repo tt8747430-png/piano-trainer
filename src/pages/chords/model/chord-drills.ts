@@ -100,7 +100,10 @@ export function overTheRootDrill(
 }
 
 export function shuffled(chords: readonly Chord[], key: Key): ChordDrill | null {
-  const order = SHUFFLE.filter((at) => at < chords.length).flatMap((at) => chords[at] ?? [])
+  const order =
+    chords.length === 2
+      ? chords.toReversed()
+      : SHUFFLE.filter((at) => at < chords.length).flatMap((at) => chords[at] ?? [])
   return lined(inKey(order, key), `${order.map(printedChord).join(' · ')} …`)
 }
 

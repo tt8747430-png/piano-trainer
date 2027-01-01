@@ -9,7 +9,7 @@ import {
   type ChordQuality,
   type Letter,
 } from '@piano/music'
-import type { ChordView } from './chord-view'
+import { addedChord, stepOf, type ChordView } from './chord-view'
 import { nextChords, type NextWay } from './next-chords'
 
 const view = (letter: Letter, accidental: Accidental, quality: ChordQuality): ChordView => ({
@@ -20,8 +20,8 @@ const view = (letter: Letter, accidental: Accidental, quality: ChordQuality): Ch
   hands: 'rh',
 })
 
-const offered = (from: ChordView, way: NextWay): string =>
-  nextChords(from, way)
+const offered = (from: ChordView, way: NextWay, editing: number | null = null): string =>
+  nextChords(from, way, editing)
     .map(({ step, numeral }) => {
       const chord = buildChord(noteFromParam(step.root), partsFromParams(step))
       return `${numeral ?? ''}=${chord.root.letter}${'♯'.repeat(Math.max(0, chord.root.accidental))}${'♭'.repeat(Math.max(0, -chord.root.accidental))}${chord.suffix}/${step.inversion}`
@@ -145,4 +145,14 @@ describe('the chords offered next, each with its numeral and nearest inversion',
   it.each(OFFERED)('after %s, %s', (_, way, from, chords) => {
     expect(offered(from, way)).toBe(chords)
   })
+})
+
+it('places a change nearest to the chord before it, not to the last of the line', () => {
+  const start = view('C', 0, 'maj')
+  const line = [
+    { ...view('F', 0, 'maj'), inversion: 2 },
+    { ...view('A', 0, 'min'), inversion: 2 },
+  ].reduce((all, next) => addedChord(all, stepOf(next)), start)
+  expect(offered(line, 'borrowed', 1)).toBe(offered(start, 'borrowed'))
+  expect(offered(line, 'borrowed', null)).not.toBe(offered(start, 'borrowed'))
 })

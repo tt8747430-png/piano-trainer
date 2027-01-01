@@ -1,11 +1,11 @@
 import { CHORD_RANGES } from '@piano/ui/lib'
-import { Link, useSearch } from '@tanstack/react-router'
+import { Link, useRouter, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { selectChords, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { selectVoicings, useVoicings } from '@/entities/voicing-library'
 import { PianoButton } from '@/features/playback'
 import { setChords } from '@/features/preferences'
-import { useSetSearch } from '@/shared/lib'
+import { IN_PLACE, isAt, useSetSearch } from '@/shared/lib'
 import {
   Button,
   Group,
@@ -55,6 +55,7 @@ export function ChordsPage() {
   const { t } = useTranslation(['practice', 'player', 'music', 'common'])
   const chord = useSearch({ from: '/shell/practice/chords' })
   const onChange = useSetSearch<ChordView>()
+  const router = useRouter()
   const { labels, range, rangeFrom } = useSettings(selectChords)
   const framed = framedChord(chord, range, rangeFrom)
   const settings = useSettingsStoreApi()
@@ -99,7 +100,11 @@ export function ChordsPage() {
     setNext(null)
     onChange(removedChord(chord, next.editing))
     sayUndo(t('practice:chords.next.removed', { chord: printedSymbol(gone) }), () =>
-      onChange(before),
+      router.navigate({
+        to: '/practice/chords',
+        search: before,
+        ...(isAt(router.state.location.pathname, '/practice/chords') ? IN_PLACE : {}),
+      }),
     )
   }
   const pick = (i: number) => {

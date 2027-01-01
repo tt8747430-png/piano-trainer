@@ -42,11 +42,12 @@ export function NextChordSheet({
   const steps = chordSteps(view)
   const changing = editing === null ? undefined : steps[editing]
   const chosen = symbolOf(stepOf(view))
-  const offered = nextChords(view, way)
+  const offered = nextChords(view, way, editing)
   const home = staffKey(view)
   const key = keyName(home)
   const parallel = keyName({ ...home, minor: !home.minor })
-  const types = useChordTypes(noteFromParam(view.root))
+  const allOn = changing?.root ?? view.root
+  const types = useChordTypes(noteFromParam(allOn))
   const what = (each: NextChord) => each.numeral ?? t(`chords.next.moves.${each.move ?? 1}`)
   const heading = changing
     ? t('chords.next.change', { chord: symbolOf(changing) })
@@ -79,7 +80,7 @@ export function NextChordSheet({
           groups={types}
           onChange={(quality) => {
             setAll(false)
-            onPick({ root: view.root, ...qualityParams(quality), inversion: 0 })
+            onPick({ root: allOn, ...qualityParams(quality), inversion: 0 })
           }}
         />
       ) : (

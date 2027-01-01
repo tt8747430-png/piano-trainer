@@ -51,10 +51,10 @@ const chordOf = (step: ChordStep) => {
   return { root: buildChord(noteFromParam(step.root), parts).root, quality: kindOfParts(parts) }
 }
 
-function nearest(view: ChordView, step: ChordStep): ChordStep {
+function nearest(view: ChordView, step: ChordStep, editing: number | null): ChordStep {
   const steps = chordSteps(view)
-  const last = steps[steps.length - 1] ?? stepOf(view)
-  const before = chordKeys(changedView(view, last))
+  const previous = steps[Math.max(0, (editing ?? steps.length) - 1)] ?? stepOf(view)
+  const before = chordKeys(changedView(view, previous))
   const { tones } = buildChord(noteFromParam(step.root), partsFromParams(step))
   const moved = (inversion: number) =>
     chordKeys(changedView(view, { ...step, inversion })).reduce(
@@ -71,7 +71,7 @@ const stepFor = (root: Parameters<typeof noteParam>[0], quality: ChordQuality): 
   inversion: 0,
 })
 
-export function nextChords(view: ChordView, way: NextWay): NextChord[] {
+export function nextChords(view: ChordView, way: NextWay, editing: number | null): NextChord[] {
   const used = chordSteps(view).map(chordOf)
   const fresh = ({ step }: NextChord) => !used.some((chord) => sameSounding(chord, chordOf(step)))
   const chosen = buildChord(noteFromParam(view.root), partsFromParams(view))
@@ -84,7 +84,7 @@ export function nextChords(view: ChordView, way: NextWay): NextChord[] {
       move,
     }))
       .filter(fresh)
-      .map((each) => ({ ...each, step: nearest(view, each.step) }))
+      .map((each) => ({ ...each, step: nearest(view, each.step, editing) }))
   }
   const key = staffKey(view)
   const size: ChordSize = view.size >= 7 ? 'sevenths' : 'triads'
@@ -96,7 +96,7 @@ export function nextChords(view: ChordView, way: NextWay): NextChord[] {
     return borrowedChords(key, size)
       .map(offer)
       .filter(fresh)
-      .map((each) => ({ ...each, step: nearest(view, each.step) }))
+      .map((each) => ({ ...each, step: nearest(view, each.step, editing) }))
   const chords = diatonicChords(key, size)
   const degree =
     chords.find((chord) => pitchClassOf(chord.root) === pitchClassOf(chosen.root))?.degree ?? -1
@@ -107,5 +107,5 @@ export function nextChords(view: ChordView, way: NextWay): NextChord[] {
     .filter(({ next }) => fresh(next))
     .slice(0, OFFERED)
     .toSorted((a, b) => a.degree - b.degree)
-    .map(({ next }) => ({ ...next, step: nearest(view, next.step) }))
+    .map(({ next }) => ({ ...next, step: nearest(view, next.step, editing) }))
 }

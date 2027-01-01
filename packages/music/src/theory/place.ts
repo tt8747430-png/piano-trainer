@@ -94,7 +94,9 @@ function twoHands(tones: readonly Tone[], key: Midi, inversion: number): PlacedC
   if (!start) throw new RangeError('A chord in two hands has a note for the right hand')
   const startKey = midi(key + (start.semitones % 12) - (turn ? 12 : 0))
   return {
-    lh: lh.map((tone) => ({ tone, midi: midi(key - 12 + tone.semitones) })),
+    lh: lh
+      .map((tone) => ({ tone, midi: midi(key - 12 + tone.semitones) }))
+      .toSorted((a, b) => a.midi - b.midi),
     rh: closeFrom(rh, start, startKey),
   }
 }
