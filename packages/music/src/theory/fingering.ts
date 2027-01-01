@@ -182,7 +182,10 @@ function thumbFingering(keys: readonly Midi[], hand: Hand): Finger[] {
   return fromTheThumb([...keys].reverse()).reverse()
 }
 
-const reach = (gap: number, span = 0): Finger => (gap >= 5 || span >= 9 ? 4 : 3)
+const rightReach = (gap: number, span: number): Finger => (gap >= 5 || span >= 9 ? 4 : 3)
+
+const leftReach = (key: Midi, below: number, above: number): Finger =>
+  below >= 5 || (below === 4 && above < 5 && isBlackKey(key)) ? 3 : 4
 
 export function arpeggioFingering(keys: readonly Midi[], hand: Hand): Finger[] {
   const pitches = [...new Set(keys.map((key) => key % 12))]
@@ -203,6 +206,10 @@ export function arpeggioFingering(keys: readonly Midi[], hand: Hand): Finger[] {
     const under = keys[i + tones - 1]
     return above !== undefined && under !== undefined ? above - under : 0
   }
+  const gapAbove = (i: number) => {
+    const at = i + 1 < keys.length ? i : i - tones
+    return (keys[at + 1] ?? 0) - (keys[at] ?? 0)
+  }
   const fingerAt = (i: number): Finger => {
     if (hand === 'rh' && i < first)
       return keys[i + tones] !== undefined ? fingerAt(i + tones) : toFinger(i + 2)
@@ -220,10 +227,8 @@ export function arpeggioFingering(keys: readonly Midi[], hand: Hand): Finger[] {
     if (place === 3) return 4
     if (tones > 3) return 3
     return hand === 'rh'
-      ? reach(gapBelow(i), (keys[i] ?? 0) - (keys[i - 2] ?? keys[i] ?? 0))
-      : reach(gapBelow(i)) === 4
-        ? 3
-        : 4
+      ? rightReach(gapBelow(i), (keys[i] ?? 0) - (keys[i - 2] ?? keys[i] ?? 0))
+      : leftReach(keys[i] ?? bottom, gapBelow(i), gapAbove(i))
   }
   return keys.map((_, i) => fingerAt(i))
 }
