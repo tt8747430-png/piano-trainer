@@ -42,6 +42,7 @@ import {
   UNSEEN_COLOUR,
   WORDED_LINE,
 } from './tables'
+import { signOfSymbol } from './signs-in-words'
 import {
   fifthsMoved,
   shiftOn,
@@ -830,7 +831,7 @@ function styledPieces(element: XmlElement, expression: boolean): StyledPiece[] {
   const walk = (node: XmlElement | string, look: Omit<StyledPiece, 'text'>) => {
     if (typeof node === 'string') add(node, look)
     else if (node.name === 'br') add('\n', look)
-    else if (node.name === 'sym') add(symbolText(node), look)
+    else if (node.name === 'sym') add(symbolText(node) || signOfSymbol(textOf(node)), look)
     else
       for (const child of node.children)
         walk(child, {

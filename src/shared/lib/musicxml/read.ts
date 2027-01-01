@@ -197,6 +197,7 @@ import {
   type FiguresRead,
 } from './figured-bass'
 import { barCounts, numberedBar } from './bar-numbers'
+import { withSignsNamed } from './signs-in-words'
 import { withoutStylePlaces } from './style-places'
 import { withNumberedVoices } from './named-voices'
 import { withoutTablature } from './tablature'
@@ -524,6 +525,11 @@ function jumpMarkOf(words: string, sound: XmlElement | undefined): JumpMark | un
   }
 }
 
+const saysJump = (written: string, direction: XmlElement): boolean => {
+  const words = normalWords(written)
+  return words !== '' && jumpMarkOf(words, childOf(direction, 'sound')) !== undefined
+}
+
 interface Doubling {
   readonly ids: ReadonlyMap<string, number>
   readonly names: readonly string[]
@@ -830,7 +836,7 @@ const namesOnlyRoles = (credit: string): boolean =>
   credit.split('/').every((part) => ROLE_WORDS.has(part.trim().toLowerCase()))
 
 export function readMusicXml(source: string, concert: ReadonlySet<number> = new Set()): ReadScore {
-  const root = withoutStylePlaces(parseXml(source))
+  const root = withSignsNamed(withoutStylePlaces(parseXml(source)), saysJump)
   if (root.name !== 'score-partwise' && root.name !== 'score-timewise')
     throw new NotAScoreError(`<${root.name}> is no score`)
   const leftOut: Partial<Record<LeftOut, number>> = {}

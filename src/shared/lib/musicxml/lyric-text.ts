@@ -1,4 +1,5 @@
 import { ELISION, type Syllable } from '@piano/music'
+import { syllableInLetters } from './signs-in-words'
 import { childrenOf, text, textOf, type XmlElement } from './xml'
 
 type Syllabic = 'single' | 'begin' | 'middle' | 'end'
@@ -7,12 +8,14 @@ export const syllabicOf = (open: boolean, hyphen: boolean): Syllabic =>
   open ? (hyphen ? 'middle' : 'end') : hyphen ? 'begin' : 'single'
 
 export const lyricText = (lyric: XmlElement): string =>
-  lyric.children
-    .flatMap((child) => {
-      if (typeof child === 'string') return []
-      return child.name === 'text' ? [textOf(child)] : child.name === 'elision' ? [ELISION] : []
-    })
-    .join('')
+  syllableInLetters(
+    lyric.children
+      .flatMap((child) => {
+        if (typeof child === 'string') return []
+        return child.name === 'text' ? [textOf(child)] : child.name === 'elision' ? [ELISION] : []
+      })
+      .join(''),
+  )
 
 export function lyricJoins(lyric: XmlElement): {
   readonly open: boolean
