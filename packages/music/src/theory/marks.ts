@@ -615,7 +615,7 @@ export const MICROTONE_CENTS: Readonly<Record<Microtone, number>> = {
   koron: -PERSIAN_STEP,
 }
 
-export const MICROTONE_SMUFL: Readonly<Record<Microtone, string>> = {
+export const MICROTONE_SMUFL = {
   'koma-sharp': 'accidentalKomaSharp',
   'bakiye-sharp': 'accidentalBakiyeSharp',
   'kucuk-mucenneb-sharp': 'accidentalKucukMucennebSharp',
@@ -626,7 +626,8 @@ export const MICROTONE_SMUFL: Readonly<Record<Microtone, string>> = {
   'buyuk-mucenneb-flat': 'accidentalBuyukMucennebFlat',
   sori: 'accidentalSori',
   koron: 'accidentalKoron',
-}
+} as const satisfies Readonly<Record<Microtone, string>>
+
 type SlashKind = 'beat' | 'rhythm'
 
 export const NOTEHEADS = [

@@ -25,7 +25,6 @@ export { useHoldToRepeat } from './use-hold-to-repeat'
 export {
   DARK_SCHEME,
   LANDSCAPE_PHONE,
-  LOW_PHONE,
   PAST_PHONE,
   PHONE_UPRIGHT,
   LAPTOP,

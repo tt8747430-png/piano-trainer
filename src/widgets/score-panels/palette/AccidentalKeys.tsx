@@ -15,6 +15,7 @@ import {
 } from '@/features/edit-score'
 import {
   QUARTER_ACCIDENTALS,
+  MICROTONE_SMUFL,
   MICROTONES,
   type QuarterAccidental,
   type Microtone,
@@ -39,19 +40,6 @@ const NATURAL_SIGNS = [
   label: string
   drawn: readonly SmuflName[]
 }[]
-
-const MICROTONE_GLYPHS: Readonly<Record<Microtone, SmuflName>> = {
-  'koma-sharp': 'accidentalKomaSharp',
-  'bakiye-sharp': 'accidentalBakiyeSharp',
-  'kucuk-mucenneb-sharp': 'accidentalKucukMucennebSharp',
-  'buyuk-mucenneb-sharp': 'accidentalBuyukMucennebSharp',
-  'koma-flat': 'accidentalKomaFlat',
-  'bakiye-flat': 'accidentalBakiyeFlat',
-  'kucuk-mucenneb-flat': 'accidentalKucukMucennebFlat',
-  'buyuk-mucenneb-flat': 'accidentalBuyukMucennebFlat',
-  sori: 'accidentalSori',
-  koron: 'accidentalKoron',
-}
 
 interface AccidentalFace {
   readonly name: QuarterAccidental | Microtone | (typeof NATURAL_SIGNS)[number]['label']
@@ -80,7 +68,7 @@ const QUARTER_FACES: readonly AccidentalFace[] = QUARTER_ACCIDENTALS.map((accide
 
 const MICROTONE_FACES: readonly AccidentalFace[] = MICROTONES.map((accidental) => ({
   name: accidental,
-  picture: <MusicSign sign={MICROTONE_GLYPHS[accidental]} em={ACCIDENTAL_EM} />,
+  picture: <MusicSign sign={MICROTONE_SMUFL[accidental]} em={ACCIDENTAL_EM} />,
   action: { type: 'microtone', accidental },
   carriedBy: (notes) => carriesMicrotone(notes, accidental),
 }))

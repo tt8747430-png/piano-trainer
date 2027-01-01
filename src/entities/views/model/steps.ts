@@ -58,7 +58,7 @@ const PLAYLIST_PATHS: readonly (readonly [string, string])[] = [
   ['/songs/shared-folders/', '/songs/shared-playlists/'],
 ]
 
-export function playlistPathMoved(path: string): string {
+function playlistPathMoved(path: string): string {
   const moved = PLAYLIST_PATHS.find(([from]) => path.startsWith(from))
   return moved ? `${moved[1]}${path.slice(moved[0].length)}` : path
 }

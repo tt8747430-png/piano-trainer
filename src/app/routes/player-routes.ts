@@ -39,7 +39,8 @@ import {
   WALK_KEPT,
   walkSearch,
 } from './player-search'
-import { remembered, restoreView } from './remember'
+import type { Raw } from './read-search'
+import { restoreView } from './remember'
 import { playerScreens } from './screens'
 
 const restorePiece = restoreView(readPlayerSearch, PLAYER_KEPT)
@@ -47,6 +48,22 @@ const restoreWalk = restoreView(readWalkSearch, WALK_KEPT)
 const restoreMelody = restoreView(readMelodySearch, MELODY_KEPT)
 const restoreSightReading = restoreView(readSightReadingSearch, SIGHT_READING_KEPT)
 const restoreExercise = restoreView(readExerciseSearch, EXERCISE_KEPT)
+
+function dealPiece({
+  cause,
+  location,
+  search,
+}: {
+  readonly cause: 'preload' | 'enter' | 'stay'
+  readonly location: { readonly pathname: string; readonly search: Raw }
+  readonly search: { readonly piece?: number | undefined }
+}): void {
+  if (cause === 'preload' || search.piece !== undefined) return
+  throw redirect({
+    href: `${location.pathname}${defaultStringifySearch({ ...location.search, piece: anotherPiece() })}`,
+    replace: true,
+  })
+}
 const playerRoute = createRoute({
   getParentRoute: () => fullScreenRoute,
   path: '/play/$pieceId',
@@ -78,7 +95,7 @@ const chromaticRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/play/chromatic',
   ...chromaticSearch,
-  ...remembered(readChromaticSearch, CHROMATIC_KEPT),
+  beforeLoad: restoreView(readChromaticSearch, CHROMATIC_KEPT),
   staticData: { pending: 'run', remembered: true },
   component: lazyRouteComponent(playerScreens, 'ChromaticPlayerPage'),
 })
@@ -89,12 +106,7 @@ const sightReadingRoute = createRoute({
   staticData: { pending: 'run', remembered: SIGHT_READING_KEPT },
   beforeLoad: (context) => {
     restoreSightReading(context)
-    const { cause, location, search } = context
-    if (cause === 'preload' || search.piece !== undefined) return
-    throw redirect({
-      href: `${location.pathname}${defaultStringifySearch({ ...location.search, piece: anotherPiece() })}`,
-      replace: true,
-    })
+    dealPiece(context)
   },
   component: lazyRouteComponent(playerScreens, 'SightReadingPage'),
 })
@@ -105,12 +117,7 @@ const melodiesByEarRoute = createRoute({
   staticData: { pending: 'run', remembered: MELODY_KEPT },
   beforeLoad: (context) => {
     restoreMelody(context)
-    const { cause, location, search } = context
-    if (cause === 'preload' || search.piece !== undefined) return
-    throw redirect({
-      href: `${location.pathname}${defaultStringifySearch({ ...location.search, piece: anotherPiece() })}`,
-      replace: true,
-    })
+    dealPiece(context)
   },
   component: lazyRouteComponent(playerScreens, 'MelodiesByEarPage'),
 })
@@ -118,7 +125,7 @@ const jamRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/play/jam',
   ...jamSearch,
-  ...remembered(readJamSearch, JAM_KEPT),
+  beforeLoad: restoreView(readJamSearch, JAM_KEPT),
   staticData: { pending: 'run', remembered: true },
   component: lazyRouteComponent(playerScreens, 'JamPlayerPage'),
 })
@@ -126,7 +133,7 @@ const progressionPlayerRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/play/progression',
   ...progressionPlayerSearch,
-  ...remembered(readProgressionPlayerSearch, PROGRESSION_KEPT),
+  beforeLoad: restoreView(readProgressionPlayerSearch, PROGRESSION_KEPT),
   staticData: { pending: 'run', remembered: true },
   component: lazyRouteComponent(playerScreens, 'ProgressionPlayerPage'),
 })

@@ -257,7 +257,8 @@ function oneKey(
 const OCTAVE = 12
 
 function octaveOfPlaying(keys: readonly Midi[], played: readonly Midi[]): number {
-  const [lowest = PIANO.from, highest = PIANO.to] = [Math.min(...keys), Math.max(...keys)]
+  const lowest = Math.min(...keys)
+  const highest = Math.max(...keys)
   const shifts = [0, 1, -1, 2, -2, 3, -3, 4, -4]
     .map((octaves) => octaves * OCTAVE)
     .filter((shift) => lowest + shift >= PIANO.from && highest + shift <= PIANO.to)

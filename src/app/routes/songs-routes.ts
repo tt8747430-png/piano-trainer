@@ -1,7 +1,6 @@
 import { createRoute, lazyRouteComponent, notFound } from '@tanstack/react-router'
 import { ensureContent } from './content'
 import { notFoundIn, shellRoute } from './layout-routes'
-import { toPlaylistPath } from './moved-paths'
 import { querySearch } from './query-search'
 import { songsScreens, groupsScreens } from './screens'
 import {
@@ -68,16 +67,6 @@ const pieceRoute = createRoute({
     await ensureContent(context.content, 'piece', params.pieceId)
   },
   component: lazyRouteComponent(songsScreens, 'PiecePage'),
-})
-const movedPlaylistRoute = createRoute({
-  getParentRoute: () => shellRoute,
-  path: '/songs/folders/$',
-  beforeLoad: toPlaylistPath,
-})
-const movedSharedPlaylistRoute = createRoute({
-  getParentRoute: () => shellRoute,
-  path: '/songs/shared-folders/$',
-  beforeLoad: toPlaylistPath,
 })
 const playlistRoute = createRoute({
   getParentRoute: () => shellRoute,
@@ -147,8 +136,6 @@ export const songsRoutes = {
     sharedPlaylistRoute,
     sharedSongRoute,
     pieceRoute,
-    movedPlaylistRoute,
-    movedSharedPlaylistRoute,
     playlistRoute,
     playlistArchivedRoute,
     allSongsRoute,

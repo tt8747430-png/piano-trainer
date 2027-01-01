@@ -159,8 +159,6 @@ const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
   },
   '/shell/songs/playlists/$playlistId/archived': (from) =>
     up({ to: '/songs/playlists/$playlistId', params: { playlistId: param(from, 'playlistId') } }),
-  '/shell/songs/folders/$': toSongs,
-  '/shell/songs/shared-folders/$': toSongs,
   '/shell/songs/all': toSongs,
   '/shell/songs/archive': toSongs,
   '/shell/songs/trash': toSongs,

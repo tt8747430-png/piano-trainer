@@ -46,11 +46,6 @@ function read(text: string, marks: Marks): InlinePart[] {
 
 export const inlineParts = (text: string): readonly InlinePart[] => joined(read(text, {}))
 
-export const plainInline = (text: string): string =>
-  inlineParts(text)
-    .map((part) => part.text)
-    .join('')
-
 export const literalInline = (text: string): string => text.replace(SIGNS, '\\$&')
 
 function grouped<K>(

@@ -70,12 +70,3 @@ export function restoreView<S extends object>(
     })
   }
 }
-
-export const remembered = <S extends object>(
-  read: (raw: Raw) => S,
-  kept: readonly (keyof S & string)[],
-  only?: readonly (keyof S & string)[],
-) => ({
-  staticData: { remembered: only ?? (true as const) },
-  beforeLoad: restoreView(read, kept),
-})

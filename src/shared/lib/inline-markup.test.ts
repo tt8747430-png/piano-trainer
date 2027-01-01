@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { inlineParts, inlineText, isSafeHref, plainInline, type InlinePart } from './inline-markup'
+import { inlineParts, inlineText, isSafeHref, type InlinePart } from './inline-markup'
 
 describe('inline markup in a text', () => {
   it('reads bold, italic, both at once and links', () => {
@@ -50,7 +50,7 @@ describe('inline markup in a text', () => {
   })
 
   it('leaves a sign without its pair as it is', () => {
-    expect(plainInline('4 * 4 and [a]')).toBe('4 * 4 and [a]')
+    expect(inlineParts('4 * 4 and [a]')).toEqual([{ text: '4 * 4 and [a]' }])
   })
 
   it('opens only the app’s own pages and https links', () => {

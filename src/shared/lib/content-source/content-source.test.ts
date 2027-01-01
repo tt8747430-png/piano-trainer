@@ -1,8 +1,8 @@
 import Markdoc from '@markdoc/markdoc'
 import { describe, expect, it } from 'vitest'
 import { inlineText } from '@/shared/lib/inline-markup'
-import { alignCatalog } from './align-catalog'
 import type { Catalog } from './catalog'
+import { alignCatalogs } from './editing'
 import { readPo, writePo } from './po'
 import { extractSegments, readSource } from './read-source'
 import { segmentHash, type Segment } from './segment'
@@ -25,9 +25,9 @@ function segmentsOf(source: string): readonly Segment[] {
 }
 
 function aligned(previous: string, next: string, catalog: Catalog): Catalog {
-  const read = alignCatalog(previous, next, catalog)
+  const read = alignCatalogs(previous, next, { ru: catalog })
   if (!read.ok) throw new Error(read.problem)
-  return read.value
+  return read.value.ru
 }
 
 const translatedFrom = (source: string, tgt: (src: string) => string): Catalog =>
@@ -82,7 +82,7 @@ Play {% ref kind="lesson" id="intervals" %}this {% chord "Dm7" /%} chord{% /ref 
   })
 })
 
-describe('alignCatalog', () => {
+describe('alignCatalogs', () => {
   const before = lesson(`## Triads\n\n${ONE}\n\n${TWO}\n\n${THREE}`)
   const catalog = translatedFrom(before, (src) => `ru: ${src}`)
   const entryFor = (result: Catalog, context: string, src: string) =>

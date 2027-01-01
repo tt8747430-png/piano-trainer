@@ -25,7 +25,7 @@ import {
   readTrainerSearch,
   trainerSearch,
 } from './practice-search'
-import { remembered, restoreView } from './remember'
+import { restoreView } from './remember'
 import {
   songsScreens,
   explorerScreens,
@@ -52,7 +52,7 @@ const exercisesRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/practice/exercises',
   ...exercisesSearch,
-  ...remembered(readExercisesSearch, PRACTICE_LIBRARY_KEPT, PRACTICE_LIBRARY_KEPT),
+  beforeLoad: restoreView(readExercisesSearch, PRACTICE_LIBRARY_KEPT),
   staticData: { pending: 'library', remembered: PRACTICE_LIBRARY_KEPT },
   component: lazyRouteComponent(practiceScreens, 'ExercisesPage'),
 })
@@ -122,7 +122,7 @@ const chordsRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/practice/chords',
   ...chordsSearch,
-  ...remembered(readChordsSearch, CHORDS_KEPT),
+  beforeLoad: restoreView(readChordsSearch, CHORDS_KEPT),
   staticData: { pending: 'high-keys', remembered: true },
   component: lazyRouteComponent(explorerScreens, 'ChordsPage'),
 })
@@ -143,7 +143,7 @@ const scalesRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/practice/scales',
   ...scalesSearch,
-  ...remembered(readScalesSearch, SCALES_KEPT),
+  beforeLoad: restoreView(readScalesSearch, SCALES_KEPT),
   staticData: { pending: 'keys', remembered: true },
   component: lazyRouteComponent(explorerScreens, 'ScalesPage'),
 })
@@ -151,7 +151,7 @@ const intervalsRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/practice/intervals',
   ...intervalsSearch,
-  ...remembered(readIntervalsSearch, []),
+  beforeLoad: restoreView(readIntervalsSearch, []),
   staticData: { pending: 'keys', remembered: true },
   component: lazyRouteComponent(explorerScreens, 'IntervalsPage'),
 })
@@ -159,7 +159,7 @@ const progressionsRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/practice/progressions',
   ...practiceLibrarySearch,
-  ...remembered(readPracticeLibrarySearch, PRACTICE_LIBRARY_KEPT, PRACTICE_LIBRARY_KEPT),
+  beforeLoad: restoreView(readPracticeLibrarySearch, PRACTICE_LIBRARY_KEPT),
   staticData: { pending: 'library', remembered: PRACTICE_LIBRARY_KEPT },
   component: lazyRouteComponent(explorerScreens, 'ProgressionsPage'),
 })
@@ -189,7 +189,7 @@ const chordFinderRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/practice/chord-finder',
   ...chordFinderSearch,
-  ...remembered(readChordFinderSearch, CHORD_FINDER_KEPT),
+  beforeLoad: restoreView(readChordFinderSearch, CHORD_FINDER_KEPT),
   staticData: { pending: 'keys', remembered: true },
   component: lazyRouteComponent(toolScreens, 'ChordFinderPage'),
 })
@@ -197,7 +197,7 @@ const chordPlayerRoute = createRoute({
   getParentRoute: () => fullScreenRoute,
   path: '/practice/chord-player',
   ...chordPlayerSearch,
-  ...remembered(readChordPlayerSearch, [], ['sheet', 'panel', 'keys', 'show']),
+  beforeLoad: restoreView(readChordPlayerSearch, []),
   staticData: {
     pending: 'chart',
     remembered: ['sheet', 'panel', 'keys', 'show'],
@@ -225,7 +225,7 @@ const accompanimentRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/practice/accompaniment',
   ...practiceLibrarySearch,
-  ...remembered(readPracticeLibrarySearch, PRACTICE_LIBRARY_KEPT, PRACTICE_LIBRARY_KEPT),
+  beforeLoad: restoreView(readPracticeLibrarySearch, PRACTICE_LIBRARY_KEPT),
   staticData: { pending: 'library', remembered: PRACTICE_LIBRARY_KEPT },
   component: lazyRouteComponent(accompanimentScreens, 'AccompanimentPage'),
 })

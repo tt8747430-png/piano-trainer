@@ -99,7 +99,7 @@ export function PrintedScore({
   movements,
   onReady,
   ...open
-}: Omit<EngravedPagesProps, 'heads' | 'firstPage' | 'onPages' | 'onReady'> & {
+}: Omit<EngravedPagesProps, 'heads' | 'firstPage' | 'above' | 'onLaid' | 'onReady'> & {
   movements?: PrintedMovements | undefined
   onReady: () => void
 }) {
