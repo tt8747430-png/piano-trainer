@@ -83,6 +83,7 @@ const LOWER_TAILS: ReadonlyMap<ChordQuality, string> = new Map<ChordQuality, str
   ['m69', '6/9'],
   ['madd9', 'add9'],
   ['m7', '7'],
+  ['m7b9', '7♭9'],
   ['mM7', 'maj7'],
   ['m9', '9'],
   ['mM9', 'maj9'],
@@ -140,7 +141,7 @@ function grownNinth(seventh: ChordQuality, ninth: number): ChordQuality {
 }
 
 function lowerQuality(tail: string): ChordKind | null {
-  const short = LOWER_QUALITIES.get(TAIL_ALIASES.get(tail) ?? tail)
+  const short = LOWER_QUALITIES.get(TAIL_ALIASES.get(tail) ?? tail.replaceAll('b', '♭'))
   if (short) return short
   const full = readQualitySuffix(tail)
   return full && hasMinorThird(full) ? full : null

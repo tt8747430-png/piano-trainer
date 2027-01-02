@@ -1,11 +1,11 @@
 import {
   fingeringsOf,
+  hasMinorThird,
   isWrittenKey,
   note,
   noteFromParam,
   ownFingering,
   pitchClassOf,
-  qualityIntervals,
   qualityRootSpelling,
   scaleIntervals,
   scaleRootSpelling,
@@ -43,13 +43,6 @@ const allowed = <T>(value: T | undefined, allows: readonly T[] | true | undefine
   value !== undefined && (allows === true || allows?.includes(value)) ? value : own
 
 type Sound = Pick<ExerciseChoice, 'kind' | 'quality' | 'tonality'>
-
-const MINOR_THIRD = { steps: 2, semitones: 3 }
-
-const hasMinorThird = (quality: ExerciseChoice['quality']): boolean =>
-  qualityIntervals(quality).some(
-    ({ steps, semitones }) => steps === MINOR_THIRD.steps && semitones === MINOR_THIRD.semitones,
-  )
 
 export function usualRoot(exercise: Exercise, pc: PitchClass, sound: Sound): SpelledNote {
   switch (exercise.fields.root) {

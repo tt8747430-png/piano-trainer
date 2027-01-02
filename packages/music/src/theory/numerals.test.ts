@@ -1,16 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import { readInKey } from './key-of-chords'
-import { chordSymbol } from './chord'
+import { chordSymbol, qualityIntervals } from './chord'
+import { CHORD_QUALITIES } from './chord-quality'
 import { CIRCLE_OF_FIFTHS } from './circle'
 import { keySymbol } from './key'
 import { LETTERS, note, pitchClassOf } from './note'
 import {
+  hasMinorThird,
   numeralChord,
   numeralGrows,
   numeralOf,
   numeralText,
   parseNumeral,
   parseNumerals,
+  type Numeral,
 } from './numerals'
 import { findNumerals, numeralReadings } from './numeral-find'
 import { CHORD_SIZES } from './scale-chord'
@@ -212,4 +215,20 @@ it.each([
   expect(findNumerals(numeralReadings(played, inKey), wanted, inKey)).toEqual([
     { first: 0, last: played.length - 1 },
   ])
+})
+
+it('counts every chord over a minor 3rd as minor', () => {
+  for (const quality of CHORD_QUALITIES)
+    expect([quality, hasMinorThird(quality)]).toEqual([
+      quality,
+      qualityIntervals(quality).some(({ steps, semitones }) => steps === 2 && semitones === 3),
+    ])
+})
+
+it('writes a minor 7th with a lowered 9th in small numerals', () => {
+  const phrygian: Numeral = { degree: 2, shift: 0, quality: 'm7b9' }
+  expect(numeralText(phrygian)).toBe('iii7♭9')
+  expect(['iii7♭9', 'iii7b9', 'IIIm7♭9', 'IIIm7b9'].map(parseNumeral)).toEqual(
+    Array.from({ length: 4 }, () => phrygian),
+  )
 })
