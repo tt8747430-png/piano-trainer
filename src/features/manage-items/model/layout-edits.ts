@@ -206,6 +206,26 @@ export function putPlaylistsBack(
   return { ...layout, playlists }
 }
 
+export function stillAt(
+  { home, playlists }: LibraryLayout,
+  {
+    to,
+    songs,
+    playlists: moved,
+  }: {
+    readonly to: CollectionId | null
+    readonly songs: readonly Moved[]
+    readonly playlists: readonly PlaylistMoved[]
+  },
+) {
+  const there = to === null ? home : (playlists.find(({ id }) => id === to)?.items ?? [])
+  const inside = childPlaylists(playlists, to).map(({ id }) => id)
+  return {
+    songs: songs.filter(({ id }) => there.includes(id)),
+    playlists: moved.filter(({ id }) => inside.includes(id)),
+  }
+}
+
 export function archiveSongs(
   layout: LibraryLayout,
   ids: readonly PieceId[],

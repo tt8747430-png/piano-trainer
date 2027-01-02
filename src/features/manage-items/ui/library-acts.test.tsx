@@ -126,3 +126,28 @@ it('forgets the tags and the picture of a song deleted for good', async () => {
   )
   expect(store.getState()).toMatchObject({ songDetails: {}, songLooks: {} })
 })
+
+it('leaves a song where it went since, when its move is undone', async () => {
+  const { acts, layout, made, playlist, store } = await library('Silent Night', 'Joy to the World')
+  const [silent = '', joy = ''] = made
+  const hymns = playlist('Hymns')
+  acts.move({ songs: made, playlists: [] }, hymns.id)
+  const undoMove = said.mock.lastCall?.[1]
+  store.setState(({ collections }) => ({
+    collections: collections.map((each) => ({ ...each, items: [joy] })),
+    archive: [{ kind: 'song', id: silent, from: { playlist: hymns.id, index: 0 }, at: 1 }],
+  }))
+  undoMove?.()
+  expect(placeIn(layout(), silent)).toBe('archived')
+  expect(placeIn(layout(), joy)).toMatchObject({ playlist: null })
+})
+
+it('leaves a playlist where it went since, when its move is undone', async () => {
+  const { acts, layout, playlist } = await library()
+  const [morning, evening, night] = [playlist('Morning'), playlist('Evening'), playlist('Night')]
+  acts.move({ songs: [], playlists: [night.id] }, morning.id)
+  const undoMove = said.mock.lastCall?.[1]
+  acts.move({ songs: [], playlists: [night.id] }, evening.id)
+  undoMove?.()
+  expect(layout().playlists.find(({ id }) => id === night.id)?.parent).toBe(evening.id)
+})

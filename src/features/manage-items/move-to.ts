@@ -7,7 +7,8 @@ export interface Moving {
   readonly playlists: readonly CollectionId[]
 }
 
-export interface Moves {
+interface Moves {
+  readonly to: CollectionId | null
   readonly songs: readonly edit.Moved[]
   readonly playlists: readonly edit.PlaylistMoved[]
 }
@@ -18,9 +19,10 @@ export function moveTo(
   { songs, playlists }: Moving,
   to: CollectionId | null,
 ): Moves {
-  let moves: Moves = { songs: [], playlists: [] }
+  let moves: Moves = { to, songs: [], playlists: [] }
   edit.editLibrary(store, catalog, (layout) => {
     moves = {
+      to,
       songs: edit.songPlacesOf(layout, songs, to),
       playlists: edit.playlistPlacesOf(layout, playlists, to),
     }
@@ -39,7 +41,8 @@ export function moveTo(
 }
 
 export function undoMove(store: LibraryStore, catalog: LibraryCatalog, moves: Moves): void {
-  edit.editLibrary(store, catalog, (layout) =>
-    edit.putBack(edit.putPlaylistsBack(layout, moves.playlists), moves.songs),
-  )
+  edit.editLibrary(store, catalog, (layout) => {
+    const still = edit.stillAt(layout, moves)
+    return edit.putBack(edit.putPlaylistsBack(layout, still.playlists), still.songs)
+  })
 }
