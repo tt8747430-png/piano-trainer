@@ -42,8 +42,8 @@ export function Feedback() {
           {(shown, set) =>
             shown ? (
               <Notice
-                line={t('words.offline')}
-                detail={t('words.offlineDetail')}
+                line={t('words.noSpace')}
+                detail={t('words.noSpaceDetail')}
                 onClose={() => set(false)}
               />
             ) : (
