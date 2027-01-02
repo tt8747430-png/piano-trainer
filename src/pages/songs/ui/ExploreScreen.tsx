@@ -27,8 +27,8 @@ export function ExploreScreen({ home }: { home: SongsHome }) {
           title: t('explore.people'),
           value: home.by,
           any: '',
-          options: [{ value: home.by, label: home.by }],
-          onChange: (by) => show({ by }),
+          options: [{ value: home.by, label: home.byName }],
+          onChange: () => show({ by: '', byName: '' }),
           chip: (name) => t('explore.by', { name }),
         }),
       ]
@@ -60,7 +60,7 @@ export function ExploreScreen({ home }: { home: SongsHome }) {
         value: kind,
         label: t(`explore.kinds.${kind}`),
       }))}
-      onChange={(kind) => show({ kind, by: '' })}
+      onChange={(kind) => show({ kind, by: '', byName: '' })}
     />
   )
   const categories = (

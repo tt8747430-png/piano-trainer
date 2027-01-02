@@ -9,7 +9,7 @@ import {
   PUBLIC_LICENCES,
   PUBLIC_TYPES,
   TAGS_MAX,
-  type PublicEntry,
+  type PublicEntryFace,
 } from '@/shared/api/public-library'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { coverPaint, ItemPicture, type ItemPictureOf } from '@piano/ui/music'
@@ -42,7 +42,7 @@ import { PublicEntryRow } from './PublicEntryRow'
 import { PublishSaid } from './PublishSaid'
 
 interface PublishPreview extends Pick<
-  PublicEntry,
+  PublicEntryFace,
   'kind' | 'title' | 'meta' | 'opening' | 'openingHand'
 > {
   readonly id: string
@@ -185,7 +185,7 @@ function PublishForm({
   const description = descriptionOf(face.description)
   const { length } = description
   const composer = face.composer.trim()
-  const shown: PublicEntry = {
+  const shown: PublicEntryFace = {
     ...item,
     title: face.title.trim() || item.title,
     authorName: publishing.authorName,

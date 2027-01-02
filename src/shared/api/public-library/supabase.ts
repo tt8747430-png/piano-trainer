@@ -77,6 +77,7 @@ function entryOf(row: EntryRow, { authors, ratings }: Around): PublicEntry {
     id: row.id,
     kind: row.kind === 'pattern' ? 'pattern' : 'song',
     title: row.title,
+    authorId: row.author_id,
     authorName: author?.name ?? '',
     authorAvatar: builtInAvatar(author?.avatar ?? null),
     saves: row.saves,
@@ -142,10 +143,11 @@ export function createSupabasePublicLibrary(backend: Backend, options?: NetOptio
     }
   }
   return {
-    browse: ({ kind, sort, query, tag }) =>
+    browse: ({ kind, sort, query, tag, author }) =>
       ask(async (client) => {
         const filtered = () => {
           let request = client.from('public_items').select(ENTRY).eq('kind', kind)
+          if (author) request = request.eq('author_id', author)
           if (tag) request = request.contains('meta', { tags: [tag] })
           for (const word of query.split(WORD_BREAK).filter(Boolean))
             request = request.or(

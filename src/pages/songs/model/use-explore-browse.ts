@@ -13,6 +13,7 @@ type Browse =
 
 interface BrowseAsk {
   readonly cat: ExploreCategory
+  readonly by?: string
   readonly sort: PublicSort
   readonly q: string
 }
@@ -26,7 +27,7 @@ function askOf(cat: ExploreCategory): { kind: PublicKind; tag?: string } {
   return { kind: 'song', tag: EXPLORE_TAGS[cat] }
 }
 
-export function useExploreBrowse({ cat, sort, q }: BrowseAsk): {
+export function useExploreBrowse({ cat, by = '', sort, q }: BrowseAsk): {
   browse: Browse
   retry: () => void
 } {
@@ -36,27 +37,29 @@ export function useExploreBrowse({ cat, sort, q }: BrowseAsk): {
     null,
   )
   const typed = useRef(q)
-  const list = `${cat} ${sort} ${attempt}`
+  const list = `${cat} ${by} ${sort} ${attempt}`
   useEffect(() => {
     let current = true
     const settle = typed.current === q ? 0 : SETTLE_MS
     typed.current = q
     const timer = setTimeout(() => {
-      void browseForgiving(library, { ...askOf(cat), sort, query: q }).then((result) => {
-        if (!current) return
-        setAnswer({
-          list,
-          browse: result.ok
-            ? { kind: 'found', entries: result.value }
-            : { kind: 'failed', reason: result.reason },
-        })
-      })
+      void browseForgiving(library, { ...askOf(cat), author: by, sort, query: q }).then(
+        (result) => {
+          if (!current) return
+          setAnswer({
+            list,
+            browse: result.ok
+              ? { kind: 'found', entries: result.value }
+              : { kind: 'failed', reason: result.reason },
+          })
+        },
+      )
     }, settle)
     return () => {
       current = false
       clearTimeout(timer)
     }
-  }, [library, cat, sort, q, list])
+  }, [library, cat, by, sort, q, list])
   const browse = answer?.list === list ? answer.browse : LOADING
   const retry = () => setAttempt((n) => n + 1)
   useBackOnline(browse.kind === 'failed' && browse.reason === 'offline', retry)

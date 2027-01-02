@@ -10,6 +10,7 @@ export {
 } from './types'
 export type {
   PublicEntry,
+  PublicEntryFace,
   PublicKind,
   PublicLicence,
   PublicType,

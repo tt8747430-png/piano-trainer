@@ -48,6 +48,7 @@ const PUBLIC_MOON: PublicEntry = {
   id: 'moon',
   kind: 'song',
   title: 'Moon',
+  authorId: 'author',
   authorName: 'Ana',
   authorAvatar: null,
   saves: 0,

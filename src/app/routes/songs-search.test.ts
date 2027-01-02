@@ -24,3 +24,21 @@ describe('readSongsSearch key', () => {
     expect(songsHomeSearch.validateSearch(raw).key).toBe('Am')
   })
 })
+
+describe('the person whose songs Explore lists', () => {
+  const search = { __TSearchSchemaInput__: 'TSearchSchemaInput' } as const
+  const by = '0f8fad5b-d9cb-469f-a165-70867728950e'
+
+  it('is read by their account, with the name beside it', () => {
+    expect(songsHomeSearch.validateSearch({ ...search, by, byName: 'Clara' })).toMatchObject({
+      by,
+      byName: 'Clara',
+    })
+  })
+
+  it('is no one when the address holds anything but an account', () => {
+    expect(
+      songsHomeSearch.validateSearch({ ...search, by: 'Clara', byName: 'Clara' }),
+    ).toMatchObject({ by: '', byName: '' })
+  })
+})

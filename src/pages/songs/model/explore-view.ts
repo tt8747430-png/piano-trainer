@@ -31,6 +31,7 @@ interface ExploreView {
   readonly kind: ExploreKind
   readonly cat: ExploreCategory
   readonly by: string
+  readonly byName: string
   readonly shelf: PublicSort | ''
 }
 

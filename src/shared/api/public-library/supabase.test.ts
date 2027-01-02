@@ -102,3 +102,14 @@ test('publishes a title cut in the middle of an emoji without its half', async (
   })
   expect(sent).toContainEqual(expect.objectContaining({ title: 'River ' }))
 })
+
+test('lists the songs of one author by their account, not their name', async () => {
+  const asked: (string | null)[] = []
+  const library = libraryOf(null, (address) => {
+    if (address.pathname.endsWith('/public_items'))
+      asked.push(address.searchParams.get('author_id'))
+  })
+  const found = await library.browse({ kind: 'song', sort: 'new', query: '', author: AUTHOR })
+  expect(asked).toEqual([`eq.${AUTHOR}`])
+  expect(found.ok && found.value.map((entry) => entry.authorId)).toEqual([AUTHOR])
+})

@@ -34,7 +34,7 @@ export interface PublicRating {
 
 export type PublicKind = 'song' | 'pattern'
 
-export interface PublicEntry {
+export interface PublicEntryFace {
   readonly id: string
   readonly kind: PublicKind
   readonly title: string
@@ -56,6 +56,10 @@ export interface PublicEntry {
     readonly tags?: readonly string[]
     readonly licence?: PublicLicence
   }
+}
+
+export interface PublicEntry extends PublicEntryFace {
+  readonly authorId: string
 }
 
 interface Publication {
@@ -90,6 +94,7 @@ export interface PublicLibrary {
     sort: PublicSort
     query: string
     tag?: string
+    author?: string
   }): Promise<NetResult<readonly PublicEntry[]>>
   item(id: string): Promise<NetResult<PublicItem | null>>
   publish(publication: Publication): Promise<NetResult<Published>>

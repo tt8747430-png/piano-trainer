@@ -17,6 +17,7 @@ it('says what the right hand plays in a shared pattern', async () => {
     id: 'p',
     kind: 'pattern',
     title: 'Slow blues',
+    authorId: 'author',
     authorName: 'Clara',
     authorAvatar: null,
     saves: 0,

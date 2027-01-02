@@ -2,7 +2,7 @@ import { Bookmark } from 'lucide-react'
 import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFigureNames } from '@/entities/pattern'
-import type { PublicEntry } from '@/shared/api/public-library'
+import type { PublicEntryFace } from '@/shared/api/public-library'
 import { parseKey } from '@piano/music'
 import { Avatar, Badge, Row } from '@piano/ui'
 import { useKeyName } from '@piano/ui/lib'
@@ -14,7 +14,7 @@ export function PublicEntryRow({
   link,
   controls,
 }: {
-  entry: PublicEntry
+  entry: PublicEntryFace
   link?: ReactElement
   controls?: ReactNode
 }) {

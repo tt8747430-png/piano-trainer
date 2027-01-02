@@ -6,6 +6,7 @@ const song = (title: string, composer: string): PublicEntry => ({
   id: title,
   kind: 'song',
   title,
+  authorId: 'author',
   authorName: 'A learner',
   authorAvatar: null,
   saves: 0,

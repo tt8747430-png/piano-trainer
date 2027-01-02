@@ -6,5 +6,6 @@ export const FRESH: Omit<SongsHome, 'view'> = {
   kind: 'songs',
   cat: 'all',
   by: '',
+  byName: '',
   shelf: '',
 }

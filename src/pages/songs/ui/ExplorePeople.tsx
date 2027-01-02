@@ -7,6 +7,7 @@ import { queryMatcher, useLocale } from '@piano/ui/lib'
 import { Avatar, Button, Row, StatusMessage } from '@piano/ui'
 
 interface Person {
+  readonly id: string
   readonly name: string
   readonly picture: string | null
   readonly songs: number
@@ -19,8 +20,9 @@ function peopleOf(
   const people = new Map<string, Person>()
   for (const entry of entries) {
     if (!entry.authorName) continue
-    const had = people.get(entry.authorName)
-    people.set(entry.authorName, {
+    const had = people.get(entry.authorId)
+    people.set(entry.authorId, {
+      id: entry.authorId,
       name: entry.authorName,
       picture: had?.picture ?? entry.authorAvatar,
       songs: (had?.songs ?? 0) + 1,
@@ -61,7 +63,7 @@ export function ExplorePeople({
   return (
     <ul aria-label={t('explore.people')} className="grid items-start gap-3 lg:grid-cols-2">
       {people.map((person) => (
-        <li key={person.name} className="card min-w-0">
+        <li key={person.id} className="card min-w-0">
           <Row
             as="link"
             size="place"
@@ -77,7 +79,8 @@ export function ExplorePeople({
                   cat: 'all',
                   q: '',
                   key: 'any',
-                  by: person.name,
+                  by: person.id,
+                  byName: person.name,
                 })}
                 replace
               />
