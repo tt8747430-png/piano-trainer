@@ -1,8 +1,9 @@
-import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react'
+import { Suspense, useMemo, useState, type ReactNode } from 'react'
 import { SearchPaletteContext, type SearchPaletteControl } from '@/shared/lib'
+import { loadedPart } from '@piano/ui/lib'
 
-const SearchPalette = lazy(() =>
-  import('./SearchPalette').then(({ SearchPalette: palette }) => ({ default: palette })),
+const LoadedPalette = loadedPart(() =>
+  import('./ready-palette').then((module) => module.readyPalette()),
 )
 
 export function SearchPaletteProvider({ children }: { children: ReactNode }) {
@@ -16,7 +17,10 @@ export function SearchPaletteProvider({ children }: { children: ReactNode }) {
       {children}
       {shown ? (
         <Suspense fallback={null}>
-          <SearchPalette key={shown.n} initial={shown.query} onClose={() => setShown(null)} />
+          <LoadedPalette
+            key={shown.n}
+            props={{ initial: shown.query, onClose: () => setShown(null) }}
+          />
         </Suspense>
       ) : null}
     </SearchPaletteContext>

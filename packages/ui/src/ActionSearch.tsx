@@ -1,11 +1,11 @@
 import { Keyboard } from 'lucide-react'
-import { lazy, Suspense, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { keysSaid, useRunnableShortcuts, useShortcutsPlatform } from './lib'
+import { keysSaid, loadedPart, useRunnableShortcuts, useShortcutsPlatform } from './lib'
 import type { SearchedItem } from './SearchWindow'
 
-const SearchWindow = lazy(() =>
-  import('./SearchWindow').then((module) => ({ default: module.SearchWindow })),
+const LoadedWindow = loadedPart(() =>
+  import('./SearchWindow').then((module) => module.SearchWindow),
 )
 
 export function ActionSearch({
@@ -54,22 +54,22 @@ export function ActionSearch({
     }))
   if (!used) return null
   return (
-    <Suspense>
-      <SearchWindow
-        open={open}
-        onOpenChange={onOpenChange}
-        title={t('actionSearch.title')}
-        placeholder={t('actionSearch.placeholder')}
-        groups={[
+    <LoadedWindow
+      props={{
+        open,
+        onOpenChange,
+        title: t('actionSearch.title'),
+        placeholder: t('actionSearch.placeholder'),
+        groups: [
           { title: t('actionSearch.actions'), items: all },
           { title: t('actionSearch.shortcuts'), items: shortcuts },
-        ]}
-        empty={(query) => (
+        ],
+        empty: (query) => (
           <p className="px-3 py-4 text-sm text-muted-foreground">
             {t('actionSearch.none', { query })}
           </p>
-        )}
-      />
-    </Suspense>
+        ),
+      }}
+    />
   )
 }

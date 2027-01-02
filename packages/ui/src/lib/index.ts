@@ -1,4 +1,5 @@
 export { cn } from './cn'
+export { loadedPart } from './loaded-part'
 export { MENU_LABEL, MENU_ROW } from './menu-look'
 export { dataHook, type DataHook } from './data-hook'
 export {

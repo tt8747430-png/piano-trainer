@@ -1,6 +1,7 @@
 import { ScreenHeader } from '@piano/ui'
+import { loadedPart } from '@piano/ui/lib'
 import { useSearch } from '@tanstack/react-router'
-import { lazy, Suspense, type ReactNode } from 'react'
+import { Suspense, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { About } from '@/entities/lesson'
 import {
@@ -11,16 +12,16 @@ import {
   useLearnEdit,
 } from '@/widgets/collection'
 
-const RichText = lazy(() => import('./about-text').then((module) => ({ default: module.RichText })))
+const LoadedText = loadedPart(() => import('./about-text').then((module) => module.RichText))
 
-const RichTextEditor = lazy(() =>
-  import('./about-text').then((module) => ({ default: module.RichTextEditor })),
+const LoadedEditor = loadedPart(() =>
+  import('./about-text').then((module) => module.RichTextEditor),
 )
 
 const aboutView = (about: About, label: string) => (
   <Suspense fallback={null}>
     <section aria-label={label} className="flex flex-col gap-6">
-      <RichText sections={about} />
+      <LoadedText props={{ sections: about }} />
     </section>
   </Suspense>
 )
@@ -28,7 +29,7 @@ const aboutView = (about: About, label: string) => (
 function AboutEditor(editing: AboutEditing) {
   return (
     <Suspense fallback={null}>
-      <RichTextEditor {...editing} />
+      <LoadedEditor props={editing} />
     </Suspense>
   )
 }

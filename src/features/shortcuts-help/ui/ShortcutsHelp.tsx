@@ -1,11 +1,11 @@
-import { lazy, Suspense, useCallback, useState, type ReactNode } from 'react'
+import { Suspense, useCallback, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useShortcuts } from '@piano/ui/lib'
+import { loadedPart, useShortcuts } from '@piano/ui/lib'
 import { OfferKeyChooserContext } from './key-chooser-context'
 import { OpenShortcutsContext } from './open-shortcuts'
 
-const ShortcutsPanel = lazy(() =>
-  import('./ShortcutsPanel').then((loaded) => ({ default: loaded.ShortcutsPanel })),
+const LoadedPanel = loadedPart(() =>
+  import('./ShortcutsPanel').then((module) => module.ShortcutsPanel),
 )
 
 export function ShortcutsHelp({ children }: { children: ReactNode }) {
@@ -29,12 +29,8 @@ export function ShortcutsHelp({ children }: { children: ReactNode }) {
       <OfferKeyChooserContext value={setKeyChooser}>{children}</OfferKeyChooserContext>
       {wanted ? (
         <Suspense fallback={null}>
-          <ShortcutsPanel
-            open={open}
-            onOpenChange={setOpen}
-            keyChooser={keyChooser}
-            choosing={choosing}
-            onChoosing={setChoosing}
+          <LoadedPanel
+            props={{ open, onOpenChange: setOpen, keyChooser, choosing, onChoosing: setChoosing }}
           />
         </Suspense>
       ) : null}

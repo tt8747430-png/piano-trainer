@@ -1,7 +1,7 @@
 import { LOCALES, useKeyName, useLocale, useNoteSpelling } from '@piano/ui/lib'
 import { usePageWords } from '@/shared/practice-pages'
 import { hasFinePointer, hasTouch } from '@/shared/lib'
-import { use, useMemo } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { archivedSongs, playlistNames, usePlaylistName, useLibraryLayout } from '@/entities/library'
 import { useCourses } from '@/entities/course'
@@ -32,13 +32,14 @@ const SET_IN_METRONOME = [
   'metronome.trainer',
 ] as const
 
+export const indexWordsReady = () => everyLocaleReady(INDEXED_WORDS)
+
 export function useIndexNames(): IndexNames {
   const { t, i18n } = useTranslation(['music', 'songs', 'practice'])
   const { t: settingText } = useTranslation(['settings', 'common', 'account'])
   const { t: drillText } = useTranslation('quiz')
   const nameScale = useScaleKindName()
   const nameQuality = useQualityName()
-  use(everyLocaleReady(INDEXED_WORDS))
   const page = usePageWords()
   const key = useKeyName()
   const scaleOn = useScaleName()
