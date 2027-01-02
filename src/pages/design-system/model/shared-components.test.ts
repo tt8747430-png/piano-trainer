@@ -34,6 +34,7 @@ const REASONS: Readonly<Record<string, string>> = {
   SkillDrillLink: 'a Row that opens the drill of a skill',
   VoicingSheet: 'a Dialog that saves a voicing',
   LatestRuns: 'a Group of RunRow with the learner’s last runs',
+  AgainFromKeys: 'one line of text beside a run’s result, once a MIDI piano is connected',
   NextToday: 'a Row with the next part of today’s practice',
 }
 

@@ -1,4 +1,4 @@
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, beforeEach, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { useState } from 'react'
@@ -14,7 +14,12 @@ import { KeyChooser } from './KeyChooser'
 
 await allLocalesReady()
 
-afterEach(() => i18n.changeLanguage('en'))
+const { innerWidth, innerHeight } = window
+beforeEach(() => page.viewport(1440, 900))
+afterEach(async () => {
+  await page.viewport(innerWidth, innerHeight)
+  await i18n.changeLanguage('en')
+})
 
 const CHOOSER = <KeyChooser />
 
