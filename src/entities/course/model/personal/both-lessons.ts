@@ -4,7 +4,11 @@ import { markedName, MOST_PERSONAL_ITEMS, personalLessonId } from './ids'
 
 type Saved = Readonly<Record<string, unknown>>
 
-const textOf = ({ title: _title, ...text }: Saved): Saved => text
+function textOf(lesson: Saved | undefined): Saved | undefined {
+  if (!lesson) return undefined
+  const { title: _title, ...text } = lesson
+  return text
+}
 
 function titled(title: unknown, mark: string): unknown {
   if (!isRecord(title)) return title
@@ -24,9 +28,10 @@ export function bothLessonsKept(sides: MergedSides, mark: string): { data: Saved
   let kept = 0
   const together = lessons.flatMap((lesson) => {
     const [one, other, before] = [mine, theirs, base].map((side) => side?.get(lesson.id))
-    if (!one || !other || sameValue(one, before) || sameValue(other, before)) return [lesson]
-    const lost = sameValue(lesson, one) ? other : one
-    if (sameValue(textOf(lesson), textOf(lost))) return [lesson]
+    const [text, others, was] = [one, other, before].map(textOf)
+    if (!one || !other || sameValue(text, others)) return [lesson]
+    if (sameValue(text, was) || sameValue(others, was)) return [lesson]
+    const lost = sameValue(textOf(lesson), text) ? other : one
     if (lessons.length + kept >= MOST_PERSONAL_ITEMS) return [lesson]
     kept += 1
     return [
