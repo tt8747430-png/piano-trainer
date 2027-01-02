@@ -9,6 +9,7 @@ export {
   respelledAccidentals,
 } from './accidentals'
 export { withClef } from './clef'
+export { lastUsed } from './last-used'
 export { oneOf } from './saved'
 export { drawnAs } from './drawn'
 export { extraShownIn, namedStaves } from './extra-staves'

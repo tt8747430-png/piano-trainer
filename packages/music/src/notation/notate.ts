@@ -85,6 +85,7 @@ import { extraShownIn, presentStaves } from './extra-staves'
 import { dividedStaves, switchedMusic } from './instrument-changes'
 import { suspensionsOf } from './suspensions'
 import { separateVoices, type BarChord, type BarNote, type VoiceChords } from './voices'
+import { lastUsed } from './last-used'
 import { musicMoved } from './music-moved'
 
 interface Bar {
@@ -473,6 +474,16 @@ function withAccidentals(voices: readonly DraftVoice[], key: Key): ScoreVoice[] 
     ),
   }))
 }
+
+const STAVES_KEPT = 2000
+const keptStaves = lastUsed<ScoreVoice[]>(STAVES_KEPT)
+
+const staffWritten = (
+  chords: readonly BarChord[],
+  bar: Bar,
+  marked: readonly RestMarks[],
+): ScoreVoice[] =>
+  keptStaves(JSON.stringify([chords, bar, marked]), () => writeStaff(chords, bar, marked))
 
 function writeStaff(
   chords: readonly BarChord[],
@@ -865,7 +876,7 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
       const keyed = { ...bar, key: transposedKey(bar.key, shiftOf(id)) }
       const marked = markedRests(id)
       const cued = cues.some((cue) => cue.staff === id && index >= cue.first && index <= cue.last)
-      const voices = restUnderCue(writeStaff(chords.get(id) ?? [], keyed, marked), keyed, cued)
+      const voices = restUnderCue(staffWritten(chords.get(id) ?? [], keyed, marked), keyed, cued)
       const others = isSingleStaff(id) ? condensed.get(id) : undefined
       return restsOfOthers(
         stemmed(

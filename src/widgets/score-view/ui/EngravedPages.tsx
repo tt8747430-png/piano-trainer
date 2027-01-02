@@ -114,7 +114,7 @@ export function EngravedPages({
   return (
     <SheetPages
       systems={systems}
-      keyOf={(each) => String(each.first)}
+      nameOf={(each) => String(each.first)}
       height={(each) => scoreHeight(each.score, staves, around.gap) * scale}
       row={row}
       scale={scale}
@@ -133,6 +133,7 @@ export function EngravedPages({
       {(each) => (
         <div className="relative" style={{ paddingTop: row }}>
           <ScoreView
+            key={each.first}
             draw={onReady ? 'now' : 'near'}
             score={each.score}
             scale={scale}

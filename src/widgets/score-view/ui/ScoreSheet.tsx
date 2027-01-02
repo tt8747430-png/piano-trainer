@@ -47,7 +47,7 @@ const NO_STAVES: readonly StaffId[] = []
 const TOUCH_SPACE = 12
 const MOST_TOUCH_ZOOM = 3
 
-const systemKey = ({ system }: SystemSheet) => `${system.section} ${system.system} ${system.start}`
+const systemName = ({ system }: SystemSheet) => `${system.section} ${system.system} ${system.start}`
 
 export function ScoreSheet({ covered }: { covered: { readonly bottom: number } | undefined }) {
   const { meta, view: shown } = useScoreEditorContext()
@@ -228,14 +228,14 @@ export function ScoreSheet({ covered }: { covered: { readonly bottom: number } |
       },
     }
   }
-  const drawSystem = (sheet: SystemSheet) => (
+  const drawSystem = (sheet: SystemSheet, line: number) => (
     <EditSheetSystem
-      key={systemKey(sheet)}
+      key={line}
       sheet={sheet}
       view={view}
       chosen={chosenOn(sheet)}
       playhead={holds(sheet) ? playheadOn(sheet) : undefined}
-      draw={holds(sheets[sheets.indexOf(sheet) - 1]) ? 'now' : 'near'}
+      draw={holds(sheets[line - 1]) ? 'now' : 'near'}
       scale={sized}
       gap={across ? gap * PANORAMA_STAFF_SPACE : gap}
       spread={drawnSpreads?.[sheet.system.bars[0]?.index ?? 0]}
@@ -259,7 +259,7 @@ export function ScoreSheet({ covered }: { covered: { readonly bottom: number } |
       <LayerNames value={layerName}>
         <ScorePaper form="phone" view={desk} foot={draft.header?.copyright} pinched={noteSize}>
           <EditorHead place="phone" />
-          {deskWidth > 0 ? sheets.map((sheet) => drawSystem(sheet)) : null}
+          {deskWidth > 0 ? sheets.map(drawSystem) : null}
           {closing}
         </ScorePaper>
       </LayerNames>
@@ -270,7 +270,7 @@ export function ScoreSheet({ covered }: { covered: { readonly bottom: number } |
       <LayerNames value={layerName}>
         <SheetPages
           systems={sheets}
-          keyOf={systemKey}
+          nameOf={systemName}
           height={(sheet) => scoreHeight(sheet.score, drawn, gap) * sized}
           row={labelRow(chordRow, sized, true, around.inRow)}
           scale={sized}
@@ -295,7 +295,7 @@ export function ScoreSheet({ covered }: { covered: { readonly bottom: number } |
   return (
     <LayerNames value={layerName}>
       <ScorePaper form="panorama" title={meta.title} covered={covered} leastZoom={leastZoom}>
-        {sheets.map((sheet) => drawSystem(sheet))}
+        {sheets.map(drawSystem)}
       </ScorePaper>
     </LayerNames>
   )

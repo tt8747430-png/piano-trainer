@@ -45,7 +45,7 @@ function DrawnSystem({
 
 export function SheetPages<System extends { readonly score: Score }>({
   systems,
-  keyOf,
+  nameOf,
   height,
   row,
   scale,
@@ -62,7 +62,7 @@ export function SheetPages<System extends { readonly score: Score }>({
   children: drawSystem,
 }: {
   systems: readonly System[]
-  keyOf: (system: System) => string
+  nameOf: (system: System) => string
   height: (system: System) => number
   row: number
   scale: number
@@ -76,7 +76,7 @@ export function SheetPages<System extends { readonly score: Score }>({
   firstPage?: number | undefined
   above?: PageFoot | undefined
   onLaid?: ((laid: LaidSheets) => void) | undefined
-  children: (system: System) => ReactNode
+  children: (system: System, line: number) => ReactNode
 }) {
   const page = pageFormat(layout)
   const moveFrame = useFramesInHand((state) => state.move)
@@ -102,7 +102,7 @@ export function SheetPages<System extends { readonly score: Score }>({
   )
   const pages = dealPages({
     systems,
-    heightOf: (system) => row + (heights.get(keyOf(system)) ?? height(system)),
+    heightOf: (system) => row + (heights.get(nameOf(system)) ?? height(system)),
     title,
     header,
     page,
@@ -116,7 +116,7 @@ export function SheetPages<System extends { readonly score: Score }>({
   }).map((dealt) => ({
     ...dealt,
     blocks: dealt.blocks.map(({ titled, system, end }) => ({
-      key: system ? keyOf(system) : 'end',
+      key: system ? `line ${systems.indexOf(system)}` : 'end',
       system: system !== undefined,
       content: (
         <div className="flex flex-col" style={{ gap }}>
@@ -124,8 +124,8 @@ export function SheetPages<System extends { readonly score: Score }>({
           {titled && listed ? <PrintedChordList list={list} /> : null}
           {system ? (
             <div style={{ marginTop: spaceBefore(system.score, { gap, space: scale * SPACE_PX }) }}>
-              <DrawnSystem at={keyOf(system)} onDrawn={onDrawn}>
-                {drawSystem(system)}
+              <DrawnSystem at={nameOf(system)} onDrawn={onDrawn}>
+                {drawSystem(system, systems.indexOf(system))}
               </DrawnSystem>
             </div>
           ) : null}

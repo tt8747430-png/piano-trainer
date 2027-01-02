@@ -3,6 +3,7 @@ import type { TimeSignature } from '@piano/music'
 import {
   alteredBefore,
   drawnAs,
+  lastUsed,
   type Measure,
   notate,
   type NamedCue,
@@ -42,18 +43,6 @@ const opensInLine = ({ staves }: Measure): boolean =>
 
 const KEPT = 400
 
-function lastUsed<T>(): (key: string, make: () => T) => T {
-  const kept = new Map<string, T>()
-  return (key, make) => {
-    const value = kept.get(key) ?? make()
-    kept.delete(key)
-    kept.set(key, value)
-    const [oldest] = kept.keys()
-    if (kept.size > KEPT && oldest !== undefined) kept.delete(oldest)
-    return value
-  }
-}
-
 type SystemCut =
   | { readonly across: true }
   | (SystemRoom & { readonly across?: false; readonly widths: readonly number[] })
@@ -66,8 +55,8 @@ export function createSystemSheets(): (
   transposing?: boolean,
   cues?: readonly NamedCue[],
 ) => SystemSheet[] {
-  const scores = lastUsed<Score>()
-  const sheets = lastUsed<SystemSheet>()
+  const scores = lastUsed<Score>(KEPT)
+  const sheets = lastUsed<SystemSheet>(KEPT)
   return (draft, layout, cut, lyrics = true, transposing = false, cues = []) => {
     const brackets = bracketsOf(draft)
     const notated = (cut?.across ? oneSystem(draft, layout) : systemsOf(draft, layout, cut)).map(
