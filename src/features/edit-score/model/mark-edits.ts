@@ -640,7 +640,10 @@ const spanOfRef = (draft: Draft, ref: MarkRef): DraftSpan | undefined => {
 
 export type MoveScope = 'global' | 'local'
 
-type MoveIn = 'global' | LayoutRef
+interface MoveIn {
+  readonly scope: MoveScope
+  readonly layout: LayoutRef
+}
 
 export const moveIn = ({
   moveScope,
@@ -648,7 +651,7 @@ export const moveIn = ({
 }: {
   readonly moveScope: MoveScope
   readonly layoutRef: LayoutRef
-}): MoveIn => (moveScope === 'local' ? layoutRef : 'global')
+}): MoveIn => ({ scope: moveScope, layout: layoutRef })
 
 const localRef = (ref: MarkRef): string =>
   isPedalMark(ref.kind) ? pedalRef(ref.tick) : noteRef(ref.layer, ref.tick)
@@ -719,26 +722,18 @@ function withLocalOffset(
   }
 }
 
-const withOffset = (draft: Draft, ref: MarkRef, offset: Offset, where: MoveIn): Draft =>
-  where === 'global'
-    ? withGlobalOffset(draft, ref, offset)
-    : withLocalOffset(draft, ref, offset, where)
-
 const sameOffset = (a: Offset, b: Offset): boolean => a.x === b.x && a.y === b.y
 
-export function offsetIn(draft: Draft, ref: MarkRef, where: MoveIn): Offset {
-  return where === 'global' ? globalOffsetOf(draft, ref) : markOffsetOf(draft, ref, where)
-}
-
-function setOffset(draft: Draft, ref: MarkRef, offset: Offset, where: MoveIn): Draft {
-  const was = where === 'global' ? globalOffsetOf(draft, ref) : localOffsetOf(draft, ref, where)
-  const same = was !== undefined && sameOffset(was, offset)
-  return same ? draft : withOffset(draft, ref, offset, where)
+function setOffset(draft: Draft, ref: MarkRef, offset: Offset, { scope, layout }: MoveIn): Draft {
+  if (sameOffset(markOffsetOf(draft, ref, layout), offset)) return draft
+  return scope === 'local'
+    ? withLocalOffset(draft, ref, offset, layout)
+    : withLocalOffset(withGlobalOffset(draft, ref, offset), ref, null, layout)
 }
 
 export function nudged(draft: Draft, ref: MarkRef, by: number, where: MoveIn): Draft {
   if (!nudgeable(ref)) return draft
-  const was = offsetIn(draft, ref, where)
+  const was = markOffsetOf(draft, ref, where.layout)
   const y = Math.max(-FARTHEST, Math.min(FARTHEST, was.y + by))
   return y === was.y ? draft : setOffset(draft, ref, { x: was.x, y }, where)
 }
@@ -748,16 +743,16 @@ const partsOf = (ref: MarkRef): readonly MarkRef[] =>
     ? [ref, slurEndKey(ref, 'start'), slurEndKey(ref, 'end'), { ...ref, kind: 'arch' }]
     : [ref]
 
-function partReset(draft: Draft, ref: MarkRef, where: MoveIn): Draft {
-  if (where !== 'global')
-    return localOffsetOf(draft, ref, where) === undefined
-      ? draft
-      : withLocalOffset(draft, ref, null, where)
-  return isNoOffset(globalOffsetOf(draft, ref)) ? draft : withGlobalOffset(draft, ref, null)
+export function positionReset(draft: Draft, ref: MarkRef, where: MoveIn): Draft {
+  const local = movedLocally(draft, ref, where.layout)
+  return partsOf(ref).reduce(
+    (each, part) =>
+      local
+        ? withLocalOffset(each, part, null, where.layout)
+        : setOffset(each, part, NO_OFFSET, where),
+    draft,
+  )
 }
-
-export const positionReset = (draft: Draft, ref: MarkRef, where: MoveIn): Draft =>
-  partsOf(ref).reduce((each, part) => partReset(each, part, where), draft)
 
 const layoutsOf = (draft: Draft): readonly LayoutRef[] => [
   'score',
@@ -771,7 +766,7 @@ const partResetEverywhere = (draft: Draft, ref: MarkRef): Draft =>
       localOffsetOf(each, ref, layout) === undefined
         ? each
         : withLocalOffset(each, ref, null, layout),
-    partReset(draft, ref, 'global'),
+    isNoOffset(globalOffsetOf(draft, ref)) ? draft : withGlobalOffset(draft, ref, null),
   )
 
 export const positionResetEverywhere = (draft: Draft, ref: MarkRef): Draft =>
@@ -793,7 +788,7 @@ const STEM_REACH = 20
 const LEAN = 40
 
 const heightSet = (draft: Draft, ref: MarkRef, y: number, where: MoveIn): Draft =>
-  setOffset(draft, ref, { x: offsetIn(draft, ref, where).x, y }, where)
+  setOffset(draft, ref, { x: markOffsetOf(draft, ref, where.layout).x, y }, where)
 
 const within = (by: number, least: number, most: number): number =>
   moveStepped(Math.max(least, Math.min(most, by)))

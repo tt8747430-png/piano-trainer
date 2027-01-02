@@ -6,6 +6,7 @@ import {
   markOffsetOf,
   movedInAllLayouts,
   movedLocally,
+  nudged,
   placedMark,
   positionReset,
   positionResetEverywhere,
@@ -34,6 +35,9 @@ const BAR = 4 * TICKS_PER_BEAT
 const DYNAMIC: MarkRef = { layer: 'staff0', tick: 0, kind: 'dynamic' }
 const SLUR: MarkRef = { layer: 'staff0', tick: 0, kind: 'slur' }
 
+const ALL = { scope: 'global', layout: 'score' } as const
+const HERE = { scope: 'local', layout: 'score' } as const
+
 const withPart = (draft: Draft): Draft => ({
   ...draft,
   layouts: withLayoutFormat(draft.layouts, 'part:p1', {
@@ -44,47 +48,35 @@ const withPart = (draft: Draft): Draft => ({
 describe('moves in one layout or in all', () => {
   it('keeps a global move on the mark and a local one on the score layout', () => {
     const draft = readDraft(MUSIC)
-    const global = placedMark(draft, DYNAMIC, 2, -3, 'global')
+    const global = placedMark(draft, DYNAMIC, 2, -3, ALL)
     expect(global.staves[0]?.notes[0]?.marks?.offset).toEqual({ dynamic: { x: 2, y: -3 } })
     expect(global.layouts.score?.moves).toBeUndefined()
-    const local = placedMark(global, DYNAMIC, 0, 4, 'score')
+    const local = placedMark(global, DYNAMIC, 0, 4, HERE)
     expect(local.staves[0]?.notes[0]?.marks?.offset).toEqual({ dynamic: { x: 2, y: -3 } })
     expect(local.layouts.score?.moves).toEqual({ 'staff0@0': { dynamic: { x: 0, y: 4 } } })
     expect(movedLocally(local, DYNAMIC, 'score')).toBe(true)
   })
 
   it('shows the local move over the global one', () => {
-    const draft = placedMark(
-      placedMark(readDraft(MUSIC), DYNAMIC, 2, -3, 'global'),
-      DYNAMIC,
-      0,
-      4,
-      'score',
-    )
+    const draft = placedMark(placedMark(readDraft(MUSIC), DYNAMIC, 2, -3, ALL), DYNAMIC, 0, 4, HERE)
     expect(markOffsetOf(draft, DYNAMIC, 'score')).toEqual({ x: 0, y: 4 })
   })
 
   it('keeps a local move back at the default even when the mark has a global one', () => {
-    const draft = placedMark(
-      placedMark(readDraft(MUSIC), DYNAMIC, 0, 5, 'global'),
-      DYNAMIC,
-      0,
-      0,
-      'score',
-    )
+    const draft = placedMark(placedMark(readDraft(MUSIC), DYNAMIC, 0, 5, ALL), DYNAMIC, 0, 0, HERE)
     expect(draft.layouts.score?.moves).toEqual({ 'staff0@0': { dynamic: { x: 0, y: 0 } } })
     expect(markOffsetOf(draft, DYNAMIC, 'score')).toEqual({ x: 0, y: 0 })
   })
 
   it('moves a span’s parts locally too', () => {
-    const draft = placedMark(readDraft(MUSIC), SLUR, 1, 2, 'score')
+    const draft = placedMark(readDraft(MUSIC), SLUR, 1, 2, HERE)
     expect(draft.spans[0]?.offset).toBeUndefined()
     expect(draft.layouts.score?.moves).toEqual({ 'staff0@0': { slur: { x: 1, y: 2 } } })
     expect(markOffsetOf(draft, SLUR, 'score')).toEqual({ x: 1, y: 2 })
   })
 
   it('applies a local move to all layouts', () => {
-    const local = placedMark(readDraft(MUSIC), DYNAMIC, 1, 6, 'score')
+    const local = placedMark(readDraft(MUSIC), DYNAMIC, 1, 6, HERE)
     const all = movedInAllLayouts(local, DYNAMIC, 'score')
     expect(all.staves[0]?.notes[0]?.marks?.offset).toEqual({ dynamic: { x: 1, y: 6 } })
     expect(all.layouts.score?.moves).toBeUndefined()
@@ -93,18 +85,33 @@ describe('moves in one layout or in all', () => {
 
   it('resets the position in this layout or in all of them', () => {
     const both = withPart(
-      placedMark(placedMark(readDraft(MUSIC), DYNAMIC, 0, -2, 'global'), DYNAMIC, 0, 4, 'score'),
+      placedMark(placedMark(readDraft(MUSIC), DYNAMIC, 0, -2, ALL), DYNAMIC, 0, 4, HERE),
     )
-    const local = positionReset(both, DYNAMIC, 'score')
+    const local = positionReset(both, DYNAMIC, HERE)
     expect(markOffsetOf(local, DYNAMIC, 'score')).toEqual({ x: 0, y: -2 })
     expect(local.layouts.parts?.p1?.moves).toEqual({ 'staff0@0': { dynamic: { x: 0, y: 7 } } })
-    const global = positionReset(both, DYNAMIC, 'global')
+    expect(positionReset(both, DYNAMIC, ALL)).toEqual(local)
+    const global = positionReset(local, DYNAMIC, ALL)
     expect(global.staves[0]?.notes[0]?.marks?.offset).toBeUndefined()
-    expect(markOffsetOf(global, DYNAMIC, 'score')).toEqual({ x: 0, y: 4 })
     const everywhere = positionResetEverywhere(both, DYNAMIC)
     expect(everywhere.staves[0]?.notes[0]?.marks?.offset).toBeUndefined()
     expect(everywhere.layouts.score?.moves).toBeUndefined()
     expect(everywhere.layouts.parts?.p1?.moves).toBeUndefined()
+  })
+
+  it('moves in all layouts from the place seen here, and is seen to move', () => {
+    const here = placedMark(readDraft(MUSIC), DYNAMIC, 0, 4, HERE)
+    const moved = nudged(withPart(here), DYNAMIC, 1, ALL)
+    expect(markOffsetOf(moved, DYNAMIC, 'score')).toEqual({ x: 0, y: 5 })
+    expect(moved.staves[0]?.notes[0]?.marks?.offset).toEqual({ dynamic: { x: 0, y: 5 } })
+    expect(markOffsetOf(moved, DYNAMIC, 'part:p1')).toEqual({ x: 0, y: 7 })
+  })
+
+  it('resets in this layout a mark that was moved in all of them', () => {
+    const everywhere = placedMark(readDraft(MUSIC), DYNAMIC, 0, 5, ALL)
+    const reset = positionReset(everywhere, DYNAMIC, HERE)
+    expect(markOffsetOf(reset, DYNAMIC, 'score')).toEqual({ x: 0, y: 0 })
+    expect(markOffsetOf(reset, DYNAMIC, 'part:p1')).toEqual({ x: 0, y: 5 })
   })
 
   it('switches the editor’s scope and edits in it, keeping the chosen mark', () => {
@@ -112,9 +119,9 @@ describe('moves in one layout or in all', () => {
     const local = reduce(start, { type: 'moveScope' })
     expect(local.moveScope).toBe('local')
     expect(local.mark).toEqual(DYNAMIC)
-    const nudged = reduce(local, { type: 'nudge', by: 2 })
-    expect(nudged.draft.layouts.score?.moves).toEqual({ 'staff0@0': { dynamic: { x: 0, y: 2 } } })
-    const applied = reduce(nudged, { type: 'moveToAllLayouts' })
+    const raised = reduce(local, { type: 'nudge', by: 2 })
+    expect(raised.draft.layouts.score?.moves).toEqual({ 'staff0@0': { dynamic: { x: 0, y: 2 } } })
+    const applied = reduce(raised, { type: 'moveToAllLayouts' })
     expect(applied.draft.staves[0]?.notes[0]?.marks?.offset).toEqual({ dynamic: { x: 0, y: 2 } })
     const reset = reduce(applied, { type: 'resetPosition', everywhere: true })
     expect(reset.draft.staves[0]?.notes[0]?.marks?.offset).toBeUndefined()

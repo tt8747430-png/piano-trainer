@@ -176,9 +176,8 @@ import {
   positionReset,
   positionResetEverywhere,
   movedInAllLayouts,
-  movedLocally,
   moveIn,
-  offsetIn,
+  markOffsetOf,
   placedMark,
   arched,
   slurEndMoved,
@@ -413,11 +412,7 @@ function markNudged(
   if (!nudgeable(mark)) return noted({ ...state, mark: null }, action)
   const moved =
     by === null
-      ? positionReset(
-          state.draft,
-          mark,
-          movedLocally(state.draft, mark, state.layoutRef) ? state.layoutRef : moveIn(state),
-        )
+      ? positionReset(state.draft, mark, moveIn(state))
       : nudged(state.draft, mark, by, moveIn(state))
   return moved === state.draft ? state : commit(state, moved, { mark, struck: null })
 }
@@ -984,10 +979,10 @@ function reduceChosen(state: EditorState, action: Keyed): EditorState {
       const joins = action.joins ?? false
       const before = dragBase(state, joins)
       const where = moveIn(state)
-      const was = offsetIn(before, mark, where)
+      const was = markOffsetOf(before, mark, where.layout)
       const moved = state.moreMarks.reduce(
         (draft, each) => {
-          const own = offsetIn(before, each, where)
+          const own = markOffsetOf(before, each, where.layout)
           return placedMark(
             draft,
             each,
