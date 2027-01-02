@@ -52,9 +52,10 @@ import {
   PAST_PHONE,
   useMediaQuery,
 } from '@piano/ui/lib'
-import { CanvasHand, CanvasZoomHost, FollowPlayheadContext, type CanvasZoom } from '@piano/ui/music'
+import { CanvasHand, CanvasZoomHost, FollowPlayheadContext } from '@piano/ui/music'
 import type { EditorDraft } from '../model/editor-draft'
 import { useCommandShortcuts } from '../model/use-command-shortcuts'
+import { createZoomStore } from '../model/zoom-store'
 import type { EditorOpening } from '../model/use-editor-address'
 import { useEditorMusicView, useShownMusic } from '../model/use-editor-music-view'
 import { useOpenPanels, type OpenPanels } from '../model/use-open-panels'
@@ -142,7 +143,7 @@ const EditorScreen = memo(function EditorScreen({
   )
   const [exporting, setExporting] = useState(false)
   const [printing, setPrinting] = useState(false)
-  const [zoom, setZoom] = useState<CanvasZoom | null>(null)
+  const [zoom] = useState(createZoomStore)
   const [hand, setHand] = useState(false)
   useCommandShortcuts(run, { zoom, hand: () => setHand((on) => !on) })
   const panel = useMediaQuery(PAST_PHONE)
@@ -160,7 +161,7 @@ const EditorScreen = memo(function EditorScreen({
   const barTools = sideways ? <PhoneEditBar place="inBar" /> : null
   return (
     <EditorSongProvider draft={draft} onPrint={() => setPrinting(true)}>
-      <CanvasZoomHost value={laptop ? setZoom : null}>
+      <CanvasZoomHost value={laptop ? zoom.show : null}>
         <div inert={takes.open} className={cn(SCORE_SCREEN, SCORE_FOOT)}>
           <div {...AREA_HOOK.on('bar')} className="z-dock">
             {bar ? bar(barTools) : <EditorPlayerBar draft={draft} tools={barTools} />}

@@ -1,13 +1,16 @@
-import { ZOOM_STOPS, type CanvasZoom } from '@piano/ui/music'
+import { ZOOM_STOPS } from '@piano/ui/music'
 import { Minus, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { ActionMenu, Button, type ButtonIcon } from '@piano/ui'
+import { ActionMenu, Button, ToolSeparator, type ButtonIcon } from '@piano/ui'
 import { keysSaid, modifierCaps, tipWithKeys, useShortcutsPlatform } from '@piano/ui/lib'
+import type { ZoomStore } from '../model/zoom-store'
 
-export function ZoomKeys({ zoom }: { zoom: CanvasZoom }) {
+export function ZoomKeys({ store }: { store: ZoomStore }) {
   const { t } = useTranslation(['editor', 'music'])
   const mac = useShortcutsPlatform()
   const { mod } = modifierCaps(mac)
+  const zoom = store.use()
+  if (!zoom) return null
   const act = (
     label: string,
     icon: ButtonIcon,
@@ -26,6 +29,7 @@ export function ZoomKeys({ zoom }: { zoom: CanvasZoom }) {
   )
   return (
     <>
+      <ToolSeparator />
       {act(t('music:sheet.canvas.zoomOut'), Minus, zoom.zoomOut, [mod, '−'], {
         when: zoom.least,
         reason: t('reason.leastZoom'),

@@ -6,8 +6,8 @@ import { SheetLayoutTools } from '@/widgets/player-setup'
 import { GridMenu } from '@/widgets/score-panels'
 import { ScoreClock, CaretLine } from '@/widgets/score-view'
 import { Button, Toolbar, ToolSeparator, useFocusKept } from '@piano/ui'
-import type { CanvasZoom } from '@piano/ui/music'
 import type { OpenPanels } from '../model/use-open-panels'
+import type { ZoomStore } from '../model/zoom-store'
 import { useEditorMusicView } from '../model/use-editor-music-view'
 import { ZoomKeys } from './ZoomKeys'
 
@@ -26,7 +26,7 @@ export function EditorStatusBar({
 }: {
   sheet: boolean
   properties: OpenPanels['properties']
-  zoom: CanvasZoom | null
+  zoom: ZoomStore
   hand: boolean
   onHand: (on: boolean) => void
 }) {
@@ -66,12 +66,7 @@ export function EditorStatusBar({
           <SheetLayoutTools />
         </>
       ) : null}
-      {zoom ? (
-        <>
-          <ToolSeparator />
-          <ZoomKeys zoom={zoom} />
-        </>
-      ) : null}
+      <ZoomKeys store={zoom} />
     </Toolbar>
   )
 }

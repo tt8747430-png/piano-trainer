@@ -2,7 +2,7 @@ import { use, useEffect, useLayoutEffect, type RefObject } from 'react'
 import { CanvasScale } from '../canvas-zoom'
 import { fitLinesToPixels } from './fit-lines'
 
-const ZOOM_REST_MS = 160
+const REST_MS = 160
 
 const waiting = new Set<HTMLElement>()
 
@@ -28,12 +28,12 @@ export function CrispLines({
   const zoom = use(CanvasScale)
   useLayoutEffect(() => {
     fitBeforePaint(host.current)
-  }, [host, drawn])
+  }, [host, drawn, zoom])
   useEffect(() => {
     let rest = 0
     const fitAtRest = () => {
       window.clearTimeout(rest)
-      rest = window.setTimeout(() => fitBeforePaint(host.current), ZOOM_REST_MS)
+      rest = window.setTimeout(() => fitBeforePaint(host.current), REST_MS)
     }
     fitAtRest()
     window.addEventListener('resize', fitAtRest)
@@ -41,6 +41,6 @@ export function CrispLines({
       window.clearTimeout(rest)
       window.removeEventListener('resize', fitAtRest)
     }
-  }, [host, drawn, zoom])
+  }, [host, drawn])
   return null
 }

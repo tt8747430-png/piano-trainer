@@ -78,6 +78,7 @@ export function PageCanvas({
   )
   const view = useRef<CanvasView>({ x: 0, y: 0, zoom: 1 })
   const [zoom, setZoom] = useState(1)
+  const [restingZoom, setRestingZoom] = useState<number | null>(null)
   const [fitted, setFitted] = useState(1)
   const moved = useRef(false)
   const host = use(CanvasZoomHost)
@@ -100,9 +101,11 @@ export function PageCanvas({
       window.clearTimeout(settle.current)
       settle.current = window.setTimeout(() => {
         element.style.willChange = ''
+        setRestingZoom(next.zoom)
       }, SETTLE_MS)
     }
     setZoom(next.zoom)
+    setRestingZoom((resting) => resting ?? next.zoom)
   }, [])
   const [glide] = useState(createGlide)
   useEffect(() => () => void glide.stop(), [glide])
@@ -419,7 +422,7 @@ export function PageCanvas({
           <RevealContext value={revealElement}>
             <ShiftContext value={shift}>
               <PinContext value={pin}>
-                <CanvasScale value={zoom}>{children}</CanvasScale>
+                <CanvasScale value={restingZoom ?? zoom}>{children}</CanvasScale>
               </PinContext>
             </ShiftContext>
           </RevealContext>
