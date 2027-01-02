@@ -50,6 +50,7 @@ import {
   barsOf,
   chordAt,
   keyAt,
+  perDraft,
 } from '@/entities/piece'
 import { dropMark, remarked, type WritableMarks } from './note-marks'
 import { isAt, notesOf, withNotes, type Where } from './notes'
@@ -344,12 +345,24 @@ interface RestPlace {
   readonly others: readonly DraftRest[]
 }
 
+const restsSought = perDraft(() => new Map<string, RestPlace | null>())
+
 export function restAt(
   draft: Draft,
   layer: NoteLayer,
   tick: Tick,
   voice: NoteVoice,
 ): RestPlace | null {
+  const sought = restsSought(draft)
+  const place = `${layer} ${tick} ${voice}`
+  const known = sought.get(place)
+  if (known !== undefined) return known
+  const rest = findRest(draft, layer, tick, voice)
+  sought.set(place, rest)
+  return rest
+}
+
+function findRest(draft: Draft, layer: NoteLayer, tick: Tick, voice: NoteVoice): RestPlace | null {
   const notes = notesOf(draft, layer).filter((n) => (n.voice ?? 1) === voice)
   if (notes.some((n) => n.startTick === tick)) return null
   const holding = notes.filter((n) => n.startTick < tick && tick < n.startTick + n.durationTicks)
