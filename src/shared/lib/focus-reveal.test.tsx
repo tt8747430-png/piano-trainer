@@ -37,4 +37,19 @@ describe('revealing what takes the focus', () => {
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
     expect(window.scrollY).toBe(1500)
   })
+
+  it('stays at the section a link opened when the page’s title is given the focus', async () => {
+    await render(
+      <div style={{ height: 4000 }}>
+        <h1 tabIndex={-1}>Songs</h1>
+      </div>,
+    )
+    await userEvent.tab()
+    window.scrollTo({ top: 1500, behavior: 'instant' })
+    const title = page.getByRole('heading', { name: 'Songs' }).element()
+    if (title instanceof HTMLElement) title.focus({ preventScroll: true })
+    await expect.element(title).toHaveFocus()
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+    expect(window.scrollY).toBe(1500)
+  })
 })

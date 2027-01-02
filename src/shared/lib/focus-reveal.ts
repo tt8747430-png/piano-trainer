@@ -6,6 +6,8 @@ const ALIGNS: Partial<Record<string, ScrollLogicalPosition>> = {
   end: 'end',
 }
 
+const PAGE_TITLE = 'h1[tabindex="-1"]'
+
 function snapOf(target: Element): { area: Element; inline: ScrollLogicalPosition } {
   for (let node: Element | null = target; node; node = node.parentElement) {
     const inline = ALIGNS[getComputedStyle(node).scrollSnapAlign.split(' ').at(-1) ?? 'none']
@@ -17,8 +19,8 @@ function snapOf(target: Element): { area: Element; inline: ScrollLogicalPosition
 export function startFocusReveal(): () => void {
   const onFocusIn = (event: FocusEvent) => {
     const target = event.target
-    if (!(target instanceof Element) || isTextField(target) || !target.matches(':focus-visible'))
-      return
+    if (!(target instanceof Element) || isTextField(target)) return
+    if (target.matches(PAGE_TITLE) || !target.matches(':focus-visible')) return
     const { area, inline } = snapOf(target)
     area.scrollIntoView({ block: 'nearest', inline })
   }
