@@ -29,6 +29,7 @@
     "noneFor": "No account matches “{{query}}”",
     "noneLine": "Search by another name or email.",
     "role": "Role for {{name}}",
+    "ownRole": "Only another administrator can change your role.",
     "roles": {
       "learner": "Learner",
       "editor": "Editor",

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AdminAccount } from '@/shared/api/admin'
 import type { AccountRole } from '@/shared/api/auth'
+import { useAccount } from '@/shared/lib/account'
 import { useAdmin } from '@/shared/lib/admin'
 import { useChangeProblem } from '../model/use-change-problem'
 import { FailureLine, LoadedState } from './LoadedState'
@@ -20,6 +21,7 @@ export function AccountsTab() {
   const locale = useLocale()
   const now = useNow()
   const admin = useAdmin()
+  const { account: me } = useAccount()
   const [query, setQuery] = useState('')
   const [asked, setAsked] = useState('')
   useEffect(() => {
@@ -99,6 +101,7 @@ export function AccountsTab() {
                   <Choice
                     label={t('accounts.role', { name: nameOf(account) })}
                     value={account.role}
+                    reason={account.id === me?.id ? t('accounts.ownRole') : undefined}
                     options={ROLES.map((role) => ({
                       value: role,
                       label: t(`accounts.roles.${role}`),
