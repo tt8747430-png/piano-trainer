@@ -27,7 +27,6 @@ export interface LibraryView {
   readonly playlists: readonly PlaylistView[]
   readonly playlistsMove: boolean
   readonly songs: readonly Entry[]
-  readonly whole: boolean
   readonly scope: readonly Entry[]
   readonly filtering: boolean
   readonly keys: readonly KeyCount[]
@@ -98,7 +97,7 @@ function sortSongs(
   })
 }
 
-export type Listed = 'songs' | 'everything' | 'level'
+export type Listed = 'songs' | 'level'
 
 export function libraryView(
   layout: LibraryLayout,
@@ -154,8 +153,7 @@ export function libraryView(
     (words) => words,
     filter.q,
   )
-  const whole = lists === 'everything' && place === null && !filtering
-  const everywhere = filtering || (place === null && lists !== 'level')
+  const everywhere = filtering || (place === null && lists === 'songs')
   const listed = everywhere ? scope : entries(heldHere).filter(inPlace)
   const songs = sortSongs(
     listed.filter((entry) => keeps(entry) && said(wordsOf(entry))),
@@ -181,7 +179,6 @@ export function libraryView(
     ).map(playlistView),
     playlistsMove: !filtering && sort !== 'title',
     songs,
-    whole,
     scope,
     filtering,
     keys: keyCounts(scope, lookups),

@@ -76,7 +76,7 @@ export function useLibraryPage(
   const [chosen, setChosen] = useState<ReadonlySet<Chosen>>(new Set())
   const shown = useLibraryView(playlist, filter, {
     ...options,
-    lists: songsOnly ? 'songs' : selecting ? 'level' : 'everything',
+    lists: songsOnly ? 'songs' : 'level',
   })
   const { layout, view, favourites, titleOf, playlistName } = shown
   const unfiltered = selecting && view.filtering ? shown.viewOf(NO_FILTER) : view

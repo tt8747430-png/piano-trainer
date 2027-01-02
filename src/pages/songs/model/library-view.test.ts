@@ -131,10 +131,8 @@ describe('libraryView by search', () => {
       'title',
       'ascending',
       LOOKUPS,
-      { lists: 'everything' },
     )
     expect(ids(shown)).toEqual(['jingle-bells', 'let-it-be', 'twinkle'])
-    expect(shown.whole).toBe(false)
   })
 })
 
@@ -156,7 +154,7 @@ describe('libraryView by last played', () => {
         playedOf: (id) => played.get(id) ?? null,
         addedOf: (id) => added.get(id) ?? null,
       },
-      { lists: 'everything' },
+      { lists: 'songs' },
     )
     expect(ids(shown).slice(0, 3)).toEqual(['fur-elise', 'jingle-bells', 'twinkle'])
   })
