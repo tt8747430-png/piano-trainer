@@ -159,11 +159,6 @@ export function Listbox<V extends OptionValue>(props: ListboxProps<V>) {
                 aria-selected={selected}
                 aria-disabled={reason === undefined ? undefined : true}
                 onClick={() => choose(option)}
-                onKeyDown={(event) => {
-                  if (event.key !== 'Enter' && event.key !== ' ') return
-                  event.preventDefault()
-                  choose(option)
-                }}
                 className={cn(MENU_ROW, 'aria-selected:chosen-row aria-disabled:opacity-100')}
               >
                 <span className="flex min-w-0 flex-1 flex-col">

@@ -50,14 +50,27 @@ export function useListboxKeys(list: RefObject<HTMLElement | null>) {
       all[move]?.focus()
       return
     }
-    if (event.key.length !== 1 || event.key === ' ') return
     const fresh = event.timeStamp - typed.current.at > ONE_SEARCH_WITHIN_MS
-    const text = (fresh ? '' : typed.current.text) + event.key.toLocaleLowerCase()
+    const before = fresh ? '' : typed.current.text
+    const letter = event.key.toLocaleLowerCase()
+    const named = (text: string, searchFrom: number) =>
+      [...all.slice(searchFrom), ...all.slice(0, searchFrom)].find((option) =>
+        option.textContent.trim().toLocaleLowerCase().startsWith(text),
+      )
+    const spaceInName = letter === ' ' && before !== '' && named(before + letter, from)
+    if (event.key === 'Enter' || (letter === ' ' && !spaceInName)) {
+      event.preventDefault()
+      all.find((option) => option === document.activeElement)?.click()
+      return
+    }
+    if (event.key.length !== 1) return
+    event.preventDefault()
+    const text = before + letter
     typed.current = { text, at: event.timeStamp }
-    const searchFrom = fresh ? from + 1 : from
-    const order = [...all.slice(searchFrom), ...all.slice(0, searchFrom)]
-    const name = (option: HTMLElement) => option.textContent.trim().toLocaleLowerCase()
-    order.find((option) => name(option).startsWith(text))?.focus()
+    const sameAgain = [...text].every((each) => each === letter)
+    const next = sameAgain ? named(letter, from + 1) : undefined
+    const found = named(text, fresh ? from + 1 : from) ?? next
+    found?.focus()
   }
 
   return { onFocus, onKeyDown }

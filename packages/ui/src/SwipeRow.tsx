@@ -99,7 +99,10 @@ export function SwipeRow({
   useDrag(
     (state) => {
       const [ox] = state.offset
-      if (state.first) hold()
+      if (state.first) {
+        hold()
+        x.stop()
+      }
 
       switch (dragFrame(state)) {
         case 'tap':
@@ -181,7 +184,6 @@ export function SwipeRow({
   return (
     <div
       {...surface}
-
       className={cn('relative isolate overflow-x-clip [overflow-clip-margin:24px]', className)}
     >
       {revealed && hasLeading ? (

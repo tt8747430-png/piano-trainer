@@ -106,3 +106,54 @@ it('takes the Undo of a removed row away with a list whose draft is left', async
   await unmount()
   await expect.element(undo).not.toBeInTheDocument()
 })
+
+function Course() {
+  const [parts, setParts] = useState<readonly { key: string; rows: readonly string[] }[]>([
+    { key: 'one', rows: ['Scales'] },
+    { key: 'two', rows: ['Chords', 'Triads'] },
+    { key: 'three', rows: [] },
+  ])
+  return (
+    <ReorderableList
+      groups={parts.map(({ key, rows }) => ({
+        key,
+        region: key,
+        title: key,
+        label: `Lessons: ${key}`,
+        rows: rows.map((id) => ({ key: id, title: id })),
+      }))}
+      onChange={setParts}
+    />
+  )
+}
+
+const settled = () => new Promise((done) => setTimeout(done, 300))
+
+it.each([
+  ['Chords', '{ArrowUp}', ['Scales', 'Chords'], 'one', 'Chords is at place 1 of 2.'],
+  ['Triads', '{ArrowDown}', ['Triads'], 'three', 'Triads is at place 1 of 1.'],
+])(
+  'takes %s to the next part with one press of %s, and says its place there',
+  async (title, key, rows, part, said) => {
+    await render(<Course />)
+    page
+      .getByRole('button', { name: `Move: ${title}` })
+      .element()
+      .focus()
+    await userEvent.keyboard(' ')
+    await settled()
+    await userEvent.keyboard(key)
+    await settled()
+    await expect.element(page.getByText(said)).toBeInTheDocument()
+    await userEvent.keyboard(' ')
+    const inPart = page.getByRole('region', { name: part }).getByRole('listitem')
+    await expect
+      .poll(() =>
+        inPart
+          .elements()
+          .map((row) => row.textContent.replace(/\d/, ''))
+          .sort(),
+      )
+      .toEqual([...rows].sort())
+  },
+)

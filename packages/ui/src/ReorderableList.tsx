@@ -177,7 +177,7 @@ const groupKeyOf = (id: UniqueIdentifier) =>
   String(id).startsWith('group:') ? String(id).slice('group:'.length) : null
 
 const lands = (active: UniqueIdentifier, over: UniqueIdentifier): boolean =>
-  groupKeyOf(active) === null || groupKeyOf(over) !== null
+  (groupKeyOf(active) === null) === (groupKeyOf(over) === null)
 
 export function ReorderableList({
   groups,
@@ -205,20 +205,22 @@ export function ReorderableList({
   const sortsGroups = groups.length > 1 && !ordersOnly
   const rows = new Map(groups.flatMap((group) => group.rows.map((row) => [row.key, row])))
   const byKey = new Map(groups.map((group) => [group.key, group]))
-  const words = useDragWords(
-    (id) => {
-      const moving = groupKeyOf(id)
-      if (moving !== null) {
-        const group = byKey.get(moving)
-        const keys = order.map((each) => each.key)
-        return group ? { name: group.region ?? group.label, ...placeIn(keys, moving) } : undefined
-      }
-      const row = rows.get(id)
-      const within = order.find((each) => each.rows.includes(id))
-      return row && within ? { name: row.title, ...placeIn(within.rows, id) } : undefined
-    },
-    (active, over) => (groupKeyOf(active) === null) === (groupKeyOf(over) === null),
-  )
+  const words = useDragWords((id, carried) => {
+    const moving = groupKeyOf(id)
+    if (moving !== null) {
+      const group = byKey.get(moving)
+      const keys = order.map((each) => each.key)
+      return group ? { name: group.region ?? group.label, ...placeIn(keys, moving) } : undefined
+    }
+    const list = byKey.get(id)
+    if (list && carried !== undefined) {
+      const others = order.find((each) => each.key === id)?.rows.filter((key) => key !== carried)
+      return { name: list.label, ...placeIn([...(others ?? []), carried], carried) }
+    }
+    const row = rows.get(id)
+    const within = order.find((each) => each.rows.includes(id))
+    return row && within ? { name: row.title, ...placeIn(within.rows, id) } : undefined
+  }, lands)
   const groupOf = (id: UniqueIdentifier): number => {
     const key = groupKeyOf(id) ?? String(id)
     const byGroup = order.findIndex((group) => group.key === key)
