@@ -2,41 +2,37 @@ import { Link2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { LearnerGroup } from '@/shared/api/groups'
-import { invitePath } from '@/features/share'
-import { createInTurn, shareLink } from '@/shared/lib'
+import { invitePath, useShareLink } from '@/features/share'
+import type { NetResult } from '@/shared/api/network'
+import { createInTurn } from '@/shared/lib'
 import { useGroups } from '@/shared/lib/groups'
 import { Group, Row } from '@piano/ui'
 
 export function InviteCard({
   group,
-  onSaid,
   onChanged,
 }: {
   group: LearnerGroup
-  onSaid: (said: string | null) => void
-  onChanged: (ok: boolean) => void
+  onChanged: (result: NetResult<void>) => void
 }) {
   const { t } = useTranslation('songs')
   const port = useGroups()
+  const shareLink = useShareLink()
   const [inTurn] = useState(createInTurn)
   const [asked, setAsked] = useState<boolean | null>(null)
   const open = asked ?? group.inviteOpen
   const canInvite = open && group.inviteOpen
   const turn = async (next: boolean) => {
     setAsked(next)
-    const { ok } = await inTurn(() => port.setInviteOpen(group.id, next))
-    if (!ok) setAsked((was) => (was === next ? null : was))
-    onChanged(ok)
+    const turned = await inTurn(() => port.setInviteOpen(group.id, next))
+    if (!turned.ok) setAsked((was) => (was === next ? null : was))
+    onChanged(turned)
   }
-  const invite = async () => {
-    const shared = await shareLink({
+  const invite = () =>
+    shareLink({
       title: t('groups.joinTitle', { name: group.name }),
       path: invitePath(group.inviteCode),
     })
-    onSaid(
-      shared === 'copied' ? t('groups.copied') : shared === 'failed' ? t('groups.failed') : null,
-    )
-  }
   return (
     <Group title={t('groups.inviteTitle')}>
       <Row

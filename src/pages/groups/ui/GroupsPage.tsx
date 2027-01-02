@@ -2,7 +2,7 @@ import { ItemPicture } from '@piano/ui/music'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Link2, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { groupTile, inviteCodeOf, useGroupsData } from '@/features/share'
+import { groupsFailure, groupTile, inviteCodeOf, useGroupsData } from '@/features/share'
 import { GROUP_NAME_MAX } from '@/shared/api/groups'
 import { useGroups } from '@/shared/lib/groups'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
@@ -26,7 +26,7 @@ export function GroupsPage() {
       maxLength: GROUP_NAME_MAX,
       save: async (name) => {
         const made = await port.create(name)
-        if (!made.ok) return t(made.reason === 'offline' ? 'groups.offline' : 'groups.failed')
+        if (!made.ok) return t(groupsFailure(made.reason))
         void navigate({ to: '/songs/groups/$groupId', params: { groupId: made.value.id } })
         return null
       },

@@ -4,13 +4,14 @@ import { useParams } from '@tanstack/react-router'
 import { pathTo, up, useLeaveDeleted } from '@/shared/lib'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { groupTile, useGroupsData } from '@/features/share'
+import { groupsFailure, groupTile, useGroupsData } from '@/features/share'
 import {
   GROUP_NAME_MAX,
   type GroupMember,
   type LearnerGroup,
   type SharedPlaylist,
 } from '@/shared/api/groups'
+import type { NetResult } from '@/shared/api/network'
 import { useGroups } from '@/shared/lib/groups'
 import { confirm, Group, ScreenHeader, Field, ActionMenu, Skeleton, StatusMessage } from '@piano/ui'
 import { GroupMembers } from './GroupMembers'
@@ -90,17 +91,17 @@ function GroupView({
   const [editing, setEditing] = useState<string | null>(null)
   const [said, setSaid] = useState<string | null>(null)
   const [round, setRound] = useState(0)
-  const after = (ok: boolean) => {
-    setSaid(ok ? null : t('groups.failed'))
+  const after = (result: NetResult<unknown>) => {
+    setSaid(result.ok ? null : t(groupsFailure(result.reason)))
     onChanged()
     setRound((was) => was + 1)
   }
   const done = async () => {
     const name = editing?.trim()
     if (!name || name === group.name) return setEditing(null)
-    const { ok } = await port.rename(group.id, name)
-    if (ok) setEditing(null)
-    after(ok)
+    const renamed = await port.rename(group.id, name)
+    if (renamed.ok) setEditing(null)
+    after(renamed)
   }
   const remove = async (member: GroupMember) => {
     const yes = await confirm({
@@ -108,7 +109,7 @@ function GroupView({
       body: t('groups.removeBody'),
       action: t('groups.remove'),
     })
-    if (yes) after((await port.removeMember(group.id, member.userId)).ok)
+    if (yes) after(await port.removeMember(group.id, member.userId))
   }
   const goFrom = async (way: 'delete' | 'leave') => {
     const yes = await confirm({
@@ -121,7 +122,7 @@ function GroupView({
     })
     if (!yes) return
     const gone = await (way === 'delete' ? port.remove(group.id) : port.leave(group.id))
-    if (!gone.ok) return after(false)
+    if (!gone.ok) return after(gone)
     onGone()
     void leave(
       [pathTo('/songs/groups/$groupId', { groupId: group.id })],
@@ -194,7 +195,7 @@ function GroupView({
               {group.mine ? ` · ${t('groups.owner')}` : ''}
             </p>
           </div>
-          <InviteCard group={group} onSaid={setSaid} onChanged={after} />
+          <InviteCard group={group} onChanged={after} />
         </div>
         <div className="flex flex-col gap-6">
           <GroupShared shared={shared} onChanged={onChanged} />

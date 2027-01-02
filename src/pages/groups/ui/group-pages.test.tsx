@@ -6,7 +6,7 @@ import {
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router'
-import { beforeEach, expect, it } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import {
@@ -30,7 +30,7 @@ import { UpProvider } from '@/shared/lib'
 import { SignedIn } from '@/shared/lib/account/testing/signed-in'
 import { NoGroups } from '@/shared/lib/groups/testing/no-groups'
 import { forgetVisits } from '@/shared/lib/visit-memory'
-import { AskHost, PageToolbarHost } from '@piano/ui'
+import { AskHost, PageToolbarHost, Toaster } from '@piano/ui'
 import '@/styles/index.css'
 import { GroupPage } from './GroupPage'
 import { JoinGroupPage } from './JoinGroupPage'
@@ -64,6 +64,7 @@ const EVENING: SharedPlaylist = {
 const ok = <T,>(value: T) => Promise.resolve({ ok: true, value } as const)
 
 beforeEach(() => forgetVisits())
+afterEach(() => vi.restoreAllMocks())
 
 async function opened(at: string, answers: Partial<GroupsPort>) {
   const root = createRootRoute({
@@ -72,6 +73,7 @@ async function opened(at: string, answers: Partial<GroupsPort>) {
         <PageToolbarHost>
           <Outlet />
           <AskHost />
+          <Toaster />
         </PageToolbarHost>
       </UpProvider>
     ),
@@ -148,7 +150,9 @@ it('keeps the typed name and the group on screen when the new name is not saved'
   await page.getByRole('textbox').fill('Chamber choir')
   online = false
   await page.getByRole('button', { name: 'Done' }).click()
-  await expect.element(page.getByText('Groups couldn’t be reached. Try again.')).toBeVisible()
+  await expect
+    .element(page.getByText('You’re offline. Groups will be available once you reconnect.'))
+    .toBeVisible()
   await expect.element(page.getByRole('textbox')).toHaveValue('Chamber choir')
   await expect.element(page.getByText('Evening')).toBeVisible()
 })
@@ -246,4 +250,28 @@ it('turns Join by link at once, and back when it could not be saved', async () =
   await expect.element(join).not.toBeChecked()
   answer()
   await expect.element(join).toBeChecked()
+})
+
+it('says the learner is offline when sharing could not be stopped for that', async () => {
+  await opened('/songs/shared-playlists/evening', {
+    groups: () => ok([CHOIR]),
+    shared: () => ok([EVENING]),
+  })
+  await page.getByRole('button', { name: 'Stop sharing' }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Stop sharing' }).click()
+  await expect
+    .element(page.getByText('You’re offline. Groups will be available once you reconnect.'))
+    .toBeVisible()
+})
+
+it('says the invite link could not be shared, not that groups are out of reach', async () => {
+  vi.spyOn(navigator, 'share').mockRejectedValue(new Error('No way to share'))
+  vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('Not allowed'))
+  await opened('/songs/groups/choir', {
+    groups: () => ok([CHOIR]),
+    shared: () => ok([]),
+    members: () => ok([]),
+  })
+  await page.getByRole('button', { name: /Share invite link/ }).click()
+  await expect.element(page.getByText('The link couldn’t be shared.')).toBeVisible()
 })

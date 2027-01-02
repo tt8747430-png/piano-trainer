@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next'
 import { favouriteAction, MoveSheet, useSongFavourites } from '@/features/manage-items'
 import { entryTitles, type Entry, type PieceId } from '@/entities/piece'
 import {
+  groupsFailure,
   SharedPlaylistCover,
   SharedPlaylistShape,
   useGroupsData,
@@ -23,6 +24,7 @@ import {
 } from '@/features/share'
 import { LAPTOP, unbroken, useMediaQuery, useLocale } from '@piano/ui/lib'
 import { pathTo, up, useLeaveDeleted, useSetSearch } from '@/shared/lib'
+import type { NetFailure } from '@/shared/api/network'
 import { useGroups } from '@/shared/lib/groups'
 import { GroupsState, ToYourGroups } from './GroupsState'
 import { SharedSongs } from './SharedSongs'
@@ -40,7 +42,7 @@ export function SharedPlaylistPage() {
   const { data, reload, forget } = useGroupsData(({ shared }) =>
     shared.some((each) => each.id === sharedId),
   )
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState<NetFailure | null>(null)
   const [adding, setAdding] = useState<{ id: PieceId; title: string } | null>(null)
   const favourites = useSongFavourites()
   const laptop = useMediaQuery(LAPTOP)
@@ -82,9 +84,9 @@ export function SharedPlaylistPage() {
     )
   const groupName = group?.name ?? ''
   const stop = async () => {
-    setFailed(false)
+    setFailed(null)
     const done = await port.unshare(playlist.groupId, playlist.playlistKey)
-    if (!done.ok) return setFailed(true)
+    if (!done.ok) return setFailed(done.reason)
     forget()
     void leave(
       [pathTo('/songs/shared-playlists/$sharedId', { sharedId })],
@@ -159,7 +161,7 @@ export function SharedPlaylistPage() {
         count={t('playlist.songCount', { count: entries.length })}
       />
       {head}
-      {failed ? <StatusMessage look="line" title={t('groups.failed')} /> : null}
+      {failed ? <StatusMessage look="line" title={t(groupsFailure(failed))} /> : null}
       {songs}
       {stopping}
       {adder}
@@ -168,7 +170,7 @@ export function SharedPlaylistPage() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-8">
       <ScreenHeader title={playlist.name} titleStyle="large" back />
       {head}
-      {failed ? <StatusMessage look="line" title={t('groups.failed')} /> : null}
+      {failed ? <StatusMessage look="line" title={t(groupsFailure(failed))} /> : null}
       {songs}
       {stopping}
       {adder}

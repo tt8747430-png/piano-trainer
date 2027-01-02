@@ -129,10 +129,10 @@ export function createSupabaseGroups(backend: Backend, options?: NetOptions): Gr
             : answered(
                 await client
                   .from('learner_group_members')
-                  .select('user_id, name')
+                  .select('group_id, user_id, name')
                   .in('user_id', owners),
               )
-        const nameOf = new Map(named.map((row) => [row.user_id, row.name]))
+        const nameOf = new Map(named.map((row) => [`${row.group_id} ${row.user_id}`, row.name]))
         return rows.map((row): SharedPlaylist => ({
           id: row.id,
           groupId: row.group_id,
@@ -143,7 +143,7 @@ export function createSupabaseGroups(backend: Backend, options?: NetOptions): Gr
           songs: Array.isArray(row.songs) ? row.songs : [],
           canEdit: row.can_edit,
           mine: row.owner === me,
-          ownerName: nameOf.get(row.owner) ?? '',
+          ownerName: nameOf.get(`${row.group_id} ${row.owner}`) ?? '',
           updatedAt: row.updated_at,
         }))
       }),

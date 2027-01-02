@@ -6,6 +6,7 @@ import { GROUP_NAME_MAX, type LearnerGroup } from '@/shared/api/groups'
 import type { NetFailure } from '@/shared/api/network'
 import { useGroups } from '@/shared/lib/groups'
 import { Field, Picker, Group, Row, Sheet, StatusMessage, Button } from '@piano/ui'
+import { groupsFailure } from '../model/groups-failure'
 import { songsKeptFor, type PlaylistNow } from '../model/playlist-share'
 import { useGroupsData } from '../model/use-groups-data'
 
@@ -53,7 +54,7 @@ export function SharePlaylistSheet({
   const changes = Object.entries(changed).filter(
     ([groupId, choice]) => choice !== (shared[groupId] ?? null),
   )
-  const said = (reason: NetFailure) => t(reason === 'offline' ? 'groups.offline' : 'groups.failed')
+  const said = (reason: NetFailure) => t(groupsFailure(reason))
   const naming = (next: string | null) => {
     setProblem(null)
     setName(next)
