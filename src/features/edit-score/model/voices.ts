@@ -1,3 +1,4 @@
+import { oncePer } from '@/shared/lib'
 import type { PlacedNote } from '@piano/music/arrangement'
 import {
   HAND_IDS,
@@ -174,12 +175,19 @@ function voicesEdited(state: EditorState, action: EditorAction): readonly NoteVo
   return voicesReached(state, one ? 'one' : 'each')
 }
 
+const alone = oncePer((_state: EditorState) => new Map<string, EditorState>())
+
 export function voicesAlone(state: EditorState, voices = voicesReached(state)): EditorState {
   const { draft, layer } = state
   if (layer === 'chords') return state
   const notes = notesOf(draft, layer)
+  const known = alone(state).get(voices.join())
+  if (known) return known
   const own = notes.filter((n) => voices.includes(voiceOf(n)))
-  return own.length === notes.length ? state : { ...state, draft: withNotes(draft, layer, own) }
+  const shown =
+    own.length === notes.length ? state : { ...state, draft: withNotes(draft, layer, own) }
+  alone(state).set(voices.join(), shown)
+  return shown
 }
 
 export const eachVoiceEdited = (state: EditorState, action: EditorAction): EditorState[] =>
@@ -227,7 +235,8 @@ export function swapPlaces(state: EditorState): readonly Tick[] {
   ).map(({ start }) => start)
 }
 
-export const notesEdited = (state: EditorState): PlacedNote[] => spellNotes(voicesAlone(state))
+export const notesEdited = (state: EditorState): readonly PlacedNote[] =>
+  spellNotes(voicesAlone(state))
 
 function editedInVoice(
   state: EditorState,

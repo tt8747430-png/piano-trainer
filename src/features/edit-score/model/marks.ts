@@ -1,3 +1,4 @@
+import { oncePer } from '@/shared/lib'
 import type { PlacedNote } from '@piano/music/arrangement'
 import {
   numeralOf,
@@ -50,7 +51,6 @@ import {
   barsOf,
   chordAt,
   keyAt,
-  perDraft,
 } from '@/entities/piece'
 import { dropMark, remarked, type WritableMarks } from './note-marks'
 import { isAt, notesOf, withNotes, type Where } from './notes'
@@ -345,7 +345,7 @@ interface RestPlace {
   readonly others: readonly DraftRest[]
 }
 
-const restsSought = perDraft(() => new Map<string, RestPlace | null>())
+const restsSought = oncePer((_draft: Draft) => new Map<string, RestPlace | null>())
 
 export function restAt(
   draft: Draft,

@@ -1,3 +1,4 @@
+import { oncePer } from '@/shared/lib'
 import type { PlacedNote } from '@piano/music/arrangement'
 import {
   HAND_IDS,
@@ -18,7 +19,6 @@ import {
   type NoteLayer,
   type PlacedBar,
   totalTicks,
-  perDraft,
   placedRest,
   placedSpan,
   startsRun,
@@ -227,7 +227,7 @@ function heldSuspensions(
     .map((each) => ({ ...each, from: each.from - from, to: each.to - from }))
 }
 
-const sungNotesOf = perDraft((draft) =>
+const sungNotesOf = oncePer((draft: Draft) =>
   [
     ...draft.staves.map(({ notes }, place) => ({ staff: singleStaff(place), notes })),
     ...(draft.leadSheet
@@ -290,9 +290,9 @@ function systemPedal(draft: Draft, from: Tick, to: Tick): { pedal?: PedalEvent[]
 const isSplit = (draft: Draft, index: number): boolean =>
   isSplitBar(barsInTime(draft), index, draft.meter)
 
-const clefsOf = perDraft((draft) => clefsInForce(barsOf(draft).map(({ bar }) => bar)))
+const clefsOf = oncePer((draft: Draft) => clefsInForce(barsOf(draft).map(({ bar }) => bar)))
 
-const rehearsalsOf = perDraft((draft) =>
+const rehearsalsOf = oncePer((draft: Draft) =>
   rehearsalTexts(
     barsOf(draft).map(({ bar }) => bar),
     draftPickup(draft),

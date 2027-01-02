@@ -1,12 +1,5 @@
-import {
-  barsInTime,
-  barsOf,
-  isHandLayer,
-  layerStaff,
-  meterAt,
-  type Draft,
-  perDraft,
-} from '@/entities/piece'
+import { oncePer } from '@/shared/lib'
+import { barsInTime, barsOf, isHandLayer, layerStaff, meterAt, type Draft } from '@/entities/piece'
 import { barTicks, chordsOutOfReach, isSplitBar } from '@piano/music'
 import { reachOf, staffPlace } from '@piano/music/notation'
 import { draftPickup } from './bars'
@@ -87,7 +80,7 @@ function reachIssues(draft: Draft): ProofIssue[] {
 
 export const proofId = ({ kind, at, layer }: ProofIssue): string => `${kind}:${layer ?? ''}:${at}`
 
-export const proofread = perDraft((draft): readonly ProofIssue[] => {
+export const proofread = oncePer((draft: Draft): readonly ProofIssue[] => {
   const seen = new Set<string>()
   return [
     ...barIssues(draft),

@@ -42,6 +42,7 @@ export {
 } from './safe-storage'
 export { keptText, nameWithin } from './kept-text'
 export { omit } from './omit'
+export { oncePer } from './once-per'
 export { personalRecords } from './personal-records'
 export { lastPart } from './last-part'
 export { createInTurn, type InTurn } from './in-turn'

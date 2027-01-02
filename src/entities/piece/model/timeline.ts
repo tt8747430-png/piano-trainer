@@ -1,3 +1,4 @@
+import { oncePer } from '@/shared/lib'
 import { breakSystems, type BarsPerSystem } from '@piano/music/notation'
 import {
   type MeterChange,
@@ -11,7 +12,6 @@ import {
   type Tick,
 } from '@piano/music'
 import type { Draft, DraftBar, DraftChord } from './draft'
-import { perDraft } from './per-draft'
 
 export interface PlacedBar {
   readonly index: number
@@ -21,7 +21,7 @@ export interface PlacedBar {
   readonly bar: DraftBar
 }
 
-export const barsOf = perDraft((draft): readonly PlacedBar[] => {
+export const barsOf = oncePer((draft: Draft): readonly PlacedBar[] => {
   const placed: PlacedBar[] = []
   let start = 0
   draft.sections.forEach((section, s) =>
@@ -106,14 +106,14 @@ export const meterChangeAt = (draft: Draft, index: number): MeterChange | undefi
     .slice(0, index + 1)
     .findLast(({ bar }) => bar.meterChange)?.bar.meterChange
 
-export const forcesOf = perDraft((draft): readonly BarForce[] =>
+export const forcesOf = oncePer((draft: Draft): readonly BarForce[] =>
   forcesIn(
     draft,
     barsOf(draft).map(({ bar }) => bar),
   ),
 )
 
-export const barsInTime = perDraft((draft) => {
+export const barsInTime = oncePer((draft: Draft) => {
   const forces = forcesOf(draft)
   return barsOf(draft).map(({ bar, index }) => ({
     beats: bar.ticks / TICKS_PER_BEAT,

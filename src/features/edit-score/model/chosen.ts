@@ -1,5 +1,6 @@
 import type { PlacedNote } from '@piano/music/arrangement'
 import type { Tick } from '@piano/music'
+import { oncePer } from '@/shared/lib'
 import { itemAt } from './caret'
 import { selectionSpan } from './caret-moves'
 import { type Draft, type NoteLayer } from '@/entities/piece'
@@ -18,7 +19,7 @@ import { insertReach, type EditorState, type TickSpan } from './state'
 import { selectedStaves } from './chord-note'
 import { valueOf, type ChosenValue } from './values'
 
-export function chosenSpan(state: EditorState): Where {
+export const chosenSpan = oncePer((state: EditorState): Where => {
   if (state.selection?.keep && state.layer !== 'chords')
     return filteredNotes(
       notesOf(state.draft, state.layer).filter(isAt(selectionSpan(state.selection))),
@@ -27,7 +28,7 @@ export function chosenSpan(state: EditorState): Where {
   if (state.selection) return selectionSpan(state.selection)
   const at = noteTick(state)
   return state.chordNote === null ? at : { at, key: state.chordNote }
-}
+})
 
 function noteTick(state: EditorState): Tick {
   const { layer, caret } = state
@@ -51,10 +52,11 @@ function isWritingInside({ draft, layer, caret, caretShown, selection }: EditorS
 export const beatSpan = (state: EditorState): Where =>
   isWritingInside(state) ? state.caret : chosenSpan(state)
 
-export const chosenNotes = (state: EditorState): PlacedNote[] =>
-  state.layer === 'chords' ? [] : notesOf(state.draft, state.layer).filter(isAt(chosenSpan(state)))
+export const chosenNotes = oncePer((state: EditorState): readonly PlacedNote[] =>
+  state.layer === 'chords' ? [] : notesOf(state.draft, state.layer).filter(isAt(chosenSpan(state))),
+)
 
-export const heldNotes = (state: EditorState): PlacedNote[] =>
+export const heldNotes = (state: EditorState): readonly PlacedNote[] =>
   state.selection || state.grace || isEntering(state) ? [] : chosenNotes(state)
 
 export function chosenTick(state: EditorState): Tick {
@@ -77,8 +79,9 @@ export function spellSpan(state: EditorState): Where {
   return Math.max(...before.map((n) => n.startTick))
 }
 
-export const spellNotes = (state: EditorState): PlacedNote[] =>
-  state.layer === 'chords' ? [] : notesOf(state.draft, state.layer).filter(isAt(spellSpan(state)))
+export const spellNotes = oncePer((state: EditorState): readonly PlacedNote[] =>
+  state.layer === 'chords' ? [] : notesOf(state.draft, state.layer).filter(isAt(spellSpan(state))),
+)
 
 export const markSpan = (state: EditorState, { kind }: Pick<MarkChoice, 'kind'>): Where =>
   kind === 'articulation' && isEntering(state)
@@ -87,17 +90,11 @@ export const markSpan = (state: EditorState, { kind }: Pick<MarkChoice, 'kind'>)
       ? beatSpan(state)
       : chosenSpan(state)
 
-const notesByState = new WeakMap<EditorState, readonly PlacedNote[]>()
-
-export function spellNotesAcross(state: EditorState): readonly PlacedNote[] {
-  const known = notesByState.get(state)
-  if (known) return known
-  const notes = selectedStaves(state.draft, state.layer, state.selection).flatMap((layer) =>
+export const spellNotesAcross = oncePer((state: EditorState): readonly PlacedNote[] =>
+  selectedStaves(state.draft, state.layer, state.selection).flatMap((layer) =>
     spellNotes({ ...state, layer }),
-  )
-  notesByState.set(state, notes)
-  return notes
-}
+  ),
+)
 
 export const fingerPlace = ({
   caret,
