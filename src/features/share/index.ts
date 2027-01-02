@@ -2,6 +2,7 @@ export { usePublish, type PublishItem } from './model/use-publish'
 
 export { PublicLibraryForm } from './ui/PublicLibraryForm'
 
+export { publicSongBody, readPublicSong } from './model/public-song'
 export { songToShare } from './model/played-as'
 export { readSongLink, songLinkData } from './model/song-link'
 export { useCopyLink, useShareLink } from './model/use-share-link'

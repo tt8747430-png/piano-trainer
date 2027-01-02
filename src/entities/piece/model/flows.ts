@@ -3,6 +3,7 @@ import { playersOf } from './players'
 
 import { freshNumber } from '@/shared/lib'
 import { everyFormat } from './every-format'
+import { placesKept, placesReplaced, placesShown, type PlacedSong } from './movement-places'
 import { FLOW_ID } from './piece-layout'
 import { NO_CHORD } from './bar-tokens'
 import { sectionToken } from './section-mark'
@@ -89,8 +90,9 @@ export const singsInAnyFlow = (
     ...[...(flow?.before ?? []), ...(flow?.after ?? [])].map(({ music }) => music.lyrics),
   ].some((verses) => verses !== undefined && verses.length > 0)
 
-export function songMusicOf(music: SongMusic): SongMusic {
-  const { title, leadSheet, pianoAt, lyricsOn, players, groups, layouts, styles, playback } = music
+export function songMusicOf(music: SongMusic & Pick<PieceMusic, 'flow'>): SongMusic {
+  const { title, leadSheet, pianoAt, lyricsOn, groups, styles, playback } = music
+  const { players, layouts } = placesShown(music, flowOf(music).id, FIRST_FLOW)
   return {
     ...(title === undefined ? {} : { title }),
     ...(leadSheet ? { leadSheet } : {}),
@@ -153,8 +155,9 @@ export function musicOfFlows(song: SongMusic, flows: readonly Flow[], id?: FlowI
   const flow = flows[at]
   if (!flow) throw new RangeError('A song holds at least one movement')
   const focus = focusOf(flows, at)
+  const shown = placesShown(songMusicOf(song), FIRST_FLOW, flow.id)
   return {
-    ...songMusicOf(song),
+    ...placesKept(shown, new Set(flows.map((each) => each.id))),
     ...flowMusicOf(flow.music),
     ...(focus ? { flow: focus } : {}),
   }
@@ -172,6 +175,9 @@ export const savedMusic = (music: PieceMusic): SavedMusic => ({
     music: flowMusicOf(flow),
   })),
 })
+
+export const withMovementPlaces = (song: SongMusic, id: FlowId, own: PlacedSong): SongMusic =>
+  placesShown(placesReplaced(placesShown(song, FIRST_FLOW, id), own), id, FIRST_FLOW)
 
 export const newFlowId = (): FlowId => `f${freshNumber()}`
 
@@ -292,7 +298,7 @@ const isSongField = (field: string): boolean =>
 
 export function savedPiece(piece: ChartPiece): Readonly<Record<string, unknown>> {
   const song = Object.fromEntries(Object.entries(piece).filter(([field]) => isSongField(field)))
-  return { ...song, flows: savedMusic(piece).flows }
+  return { ...song, ...savedMusic(piece) }
 }
 
 export const flowCasts = (music: Pick<PieceMusic, 'flow'>): readonly FlowCast[] => [

@@ -10,6 +10,7 @@ import {
   songFlows,
   songMusicOf,
   withFlowsListed,
+  withMovementPlaces,
 } from './flows'
 import type { ChartPiece, Flow, FlowId } from './types'
 
@@ -33,7 +34,15 @@ export function splitFlow(music: PieceMusic, bar: number): PieceMusic {
     added,
     ...flows.slice(at + 1),
   ]
-  const song = withFlowsListed(songMusicOf(music), (listed) =>
+  const placed = [
+    [current.id, head],
+    [added.id, tail],
+  ] as const
+  const own = placed.reduce(
+    (song, [id, part]) => withMovementPlaces(song, id, part),
+    songMusicOf(music),
+  )
+  const song = withFlowsListed(own, (listed) =>
     listed.flatMap((id) => (id === current.id ? [id, added.id] : [id])),
   )
   return musicOfFlows(song, next, added.id)

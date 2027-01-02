@@ -160,6 +160,13 @@ function recordedOnce({
   )
 }
 
+const divisiChanges = list(
+  v.strictObject({
+    bar: v.pipe(v.number(), v.integer(), v.minValue(1)),
+    parts: v.pipe(v.number(), v.integer(), v.minValue(1)),
+  }),
+)
+
 function pieceSchemas(published: boolean) {
   const text = textFor(published)
   const entry = entryFields(published)
@@ -266,11 +273,9 @@ function pieceSchemas(published: boolean) {
                 divisi: v.optional(
                   v.strictObject({
                     staves: list(v.pipe(v.string(), v.guard(isSingleStaff))),
-                    changes: list(
-                      v.strictObject({
-                        bar: v.pipe(v.number(), v.integer(), v.minValue(1)),
-                        parts: v.pipe(v.number(), v.integer(), v.minValue(1)),
-                      }),
+                    changes: divisiChanges,
+                    movements: v.optional(
+                      v.record(v.pipe(v.string(), v.regex(FLOW_ID)), divisiChanges),
                     ),
                   }),
                 ),

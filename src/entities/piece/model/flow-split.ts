@@ -1,5 +1,4 @@
 import type { PlacedNote } from '@piano/music/arrangement'
-import { runsWithin } from './extra-staves'
 import { rebarred, resectioned, retimed } from './rebar'
 import {
   eachPedal,
@@ -141,18 +140,6 @@ function openingTempo(draft: Draft, tick: Tick): Pick<Draft, 'tempo' | 'tempoUni
   return { tempo, ...(unit ? { tempoUnit: unit } : {}), ...(text ? { tempoText: text } : {}) }
 }
 
-const extrasWithin = (draft: Draft, first: number, last: number): Draft => ({
-  ...draft,
-  staves: draft.staves.map((staff) =>
-    staff.extra
-      ? {
-          ...staff,
-          extra: { ...staff.extra, bars: runsWithin(staff.extra.bars, { first, last }) },
-        }
-      : staff,
-  ),
-})
-
 function placesWithin(draft: Draft, { from, to }: BarSpan): Draft {
   const placed = barsOf(draft).slice(from, to + 1)
   const [first] = placed
@@ -234,7 +221,7 @@ export function musicSplitAt(music: PieceMusic, starts: readonly number[]): Piec
   const firsts = [0, ...starts.filter((bar) => bar > 0 && bar < count)]
   return firsts.map((from, i) => {
     const to = (firsts[i + 1] ?? count) - 1
-    return writeDraft(barsBetween(extrasWithin(draft, from, to), from, to))
+    return writeDraft(barsBetween(placesWithin(draft, { from, to }), from, to))
   })
 }
 

@@ -3,6 +3,8 @@ import { isCount, isRecord, listOf, recordOf } from '@/shared/lib'
 import { barPrint, barsOf, barsOfLine, linesOf, textOfBars } from './bar-prints'
 import { NO_CHORD } from './bar-tokens'
 import { runsHeld, type BarsHeld } from './extra-staves'
+import { FIRST_FLOW } from './flows'
+import { placesShown, type PlacedSong } from './movement-places'
 import { savedPlayers } from './players'
 import { layoutsRebarred, playersRebarred } from './rebar'
 import { savedSongLayouts } from './song-layouts'
@@ -22,6 +24,7 @@ import type {
   FieldChanges,
   FlowCast,
   FlowChanges,
+  FlowId,
   FlowPrints,
   Hand,
   HandsChanges,
@@ -539,14 +542,27 @@ const isInPlace = (bars: BarsHeld): boolean => bars.every(([bar], at) => bar ===
 const hasDivisi = (players: readonly Player[]): boolean =>
   players.some(({ instruments }) => instruments.some(({ divisi }) => divisi !== undefined))
 
-function songRebarred(song: Body, bars: BarsHeld): Body {
-  if (isInPlace(bars)) return song
+type BarsByFlow = readonly (readonly [FlowId, BarsHeld])[]
+
+function songRebarred(song: Body, flows: BarsByFlow): Body {
+  const moved = flows.filter(([, bars]) => !isInPlace(bars))
+  if (moved.length === 0) return song
   const layouts = savedSongLayouts(song.layouts)
   const players = savedPlayers(song.players)
+  const placed = moved.reduce<PlacedSong>(
+    (was, [id, bars]) => {
+      const shown = placesShown(was, FIRST_FLOW, id)
+      const rebarred = {
+        ...(shown.layouts ? { layouts: layoutsRebarred(shown.layouts, bars) } : {}),
+        ...(shown.players ? { players: playersRebarred(shown.players, bars) } : {}),
+      }
+      return placesShown(rebarred, id, FIRST_FLOW)
+    },
+    { ...(layouts ? { layouts } : {}), ...(players && hasDivisi(players) ? { players } : {}) },
+  )
   return {
     ...song,
-    ...(layouts ? { layouts: layoutsRebarred(layouts, bars) } : {}),
-    ...(players && hasDivisi(players) ? { players: playersRebarred(players, bars) } : {}),
+    ...placed,
   }
 }
 
@@ -588,13 +604,13 @@ export function changesRenumbered(
     const merged = flowMerged(change ?? {}, was, music)
     return change ? { cast, ...merged } : { cast, ...merged, music }
   })
-  const [only] = flows.length === 1 ? flows : []
-  const bars = only && 'mine' in only ? only : undefined
+  const barsOfFlows = (side: 'mine' | 'now'): BarsByFlow =>
+    flows.flatMap((flow) => ('mine' in flow ? [[flow.cast.id, flow[side]] as const] : []))
   return changesBetween(source, {
     ...fieldsWith(
-      bars ? songRebarred(source, bars.now) : source,
+      songRebarred(source, barsOfFlows('now')),
       SONG_FIELDS,
-      bars && changes.set ? { ...changes, set: songRebarred(changes.set, bars.mine) } : changes,
+      changes.set ? { ...changes, set: songRebarred(changes.set, barsOfFlows('mine')) } : changes,
     ),
     flows: flows.map(({ cast, music }) => ({ ...cast, music })),
   })

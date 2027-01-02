@@ -154,7 +154,7 @@ export {
   sungName,
 } from './model/choir-staves'
 export { runsWith, runsWithin, runsWithout } from './model/extra-staves'
-export { countedRef, movesCarried, rebarred, resectioned, retimed } from './model/rebar'
+export { countedRef, movesCarried, rebarred, resectioned, retimed, UNDIVIDED } from './model/rebar'
 export { inItsStaff, restaffed, withPianoAt } from './model/restaff'
 export { isUsedElsewhere, movementsRestaffed } from './model/movement-staves'
 export { canReduceToPiano, pianoReduction } from './model/piano-reduction'

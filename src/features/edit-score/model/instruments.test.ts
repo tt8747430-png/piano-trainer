@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   addFlow,
+  flowOf,
   focusFlow,
   playerStaves,
   playersOf,
@@ -94,6 +95,22 @@ describe('divisi in the editor, as Dorico’s divisi change', () => {
       { bar: 3, parts: 3 },
       { bar: 4, parts: 1 },
     ])
+  })
+
+  it('divides in the movement in view alone, and keeps the divisi of the others', () => {
+    const divided = writeDraft(divide(readDraft(strings), 'staff0', { from: 1, to: 2 }, 2))
+    const changesIn = (music: PieceMusic) =>
+      readDraft(music).players?.[0]?.instruments[0]?.divisi?.changes
+    const second = addFlow(divided)
+    const unisonThere = writeDraft(unison(readDraft(second), 'staff0', 0))
+    expect(changesIn(focusFlow(unisonThere, 'f1'))).toEqual(changesIn(divided))
+    const dividedThere = writeDraft(divide(readDraft(second), 'staff0', { from: 0, to: 0 }, 2))
+    expect(changesIn(focusFlow(dividedThere, 'f1'))).toEqual(changesIn(divided))
+    const unisonHere = unison(readDraft(focusFlow(dividedThere, 'f1')), 'staff0', 1)
+    expect(unisonHere.staves).toHaveLength(3)
+    expect(changesIn(focusFlow(writeDraft(unisonHere), flowOf(second).id))).toEqual(
+      changesIn(dividedThere),
+    )
   })
 
   it('takes the empty division staff away with the last division, and keeps one that has music', () => {

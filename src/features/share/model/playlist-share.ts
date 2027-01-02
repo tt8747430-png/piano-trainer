@@ -15,6 +15,8 @@ import type { Json } from '@/shared/api/supabase'
 import { isRecord } from '@/shared/lib'
 import { songToShare } from './played-as'
 
+const PLACES_SHARED_LAYOUTS = 2
+
 export type SharedEntry =
   | { readonly kind: 'built-in'; readonly id: PieceId }
   | { readonly kind: 'own'; readonly song: SharedSong }
@@ -72,7 +74,8 @@ export function readSharedEntries(songs: readonly Json[]): SharedEntry[] {
     const { kind: _kind, grid, format, ...rest } = song
     const read = readSharedSong(rest, {
       halfGrid: grid !== SHARED_GRID,
-      oneLayout: format !== SHARED_LAYOUTS,
+      oneLayout: format !== SHARED_LAYOUTS && format !== PLACES_SHARED_LAYOUTS,
+      placesShared: format !== SHARED_LAYOUTS,
     })
     return read ? [{ kind: 'own', song: read }] : []
   })

@@ -6,6 +6,7 @@ import {
   isUsedElsewhere,
   ownStavesOf,
   playersOf,
+  UNDIVIDED,
   type DivisiChange,
   type Draft,
   type Player,
@@ -193,9 +194,13 @@ function withDivisi(
     ...player,
     instruments: player.instruments.map((instrument, at) => {
       if (at !== owned.at) return instrument
-      const { divisi: _was, ...rest } = instrument
-      return changes.length > 0 && staves.length > 0
-        ? { ...rest, divisi: { staves, changes } }
+      const { divisi: was, ...rest } = instrument
+      const divided = changes.length > 0 || was?.movements !== undefined
+      return divided && staves.length > 0
+        ? {
+            ...rest,
+            divisi: { ...was, staves, changes: changes.length > 0 ? changes : UNDIVIDED },
+          }
         : rest
     }),
   }))
@@ -245,7 +250,7 @@ export function unison(draft: Draft, staff: SingleStaff, from: number): Draft {
   if (!owned || !divisi) return draft
   const changes = withChange(divisi.changes, from + 1, 1, { bars: barsOf(draft).length })
   const next = withDivisi(withPlayers(draft), owned, changes, divisi.staves)
-  if (changes.length > 0) return next
+  if (changes.length > 0 || divisi.movements) return next
   return divisi.staves
     .map(staffPlace)
     .filter((place) => draft.staves[place]?.notes.length === 0 && !isUsedElsewhere(draft, place))

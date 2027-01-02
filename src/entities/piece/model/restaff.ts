@@ -21,7 +21,7 @@ import {
 import type { Draft, DraftRest, DraftSection, DraftSpan, DraftStaff } from './draft'
 import { everyFormat } from './every-format'
 import { crossingTo, layerAcross, type NoteLayer } from './layers'
-import type { LayoutFormat, VoicesShown } from './piece-layout'
+import type { LayoutFormat, LayoutPlaces, VoicesShown } from './piece-layout'
 import { restaffedPlayers } from './players'
 
 type PlaceOf = (place: number) => number | null
@@ -142,6 +142,15 @@ export function voicesMoved(
   ])
 }
 
+export const placesRestaffed = (
+  { moves, cues }: LayoutPlaces,
+  placeOf: PlaceOf,
+  voicePlaceOf: VoicePlaceOf = inItsStaff(placeOf),
+): LayoutPlaces => ({
+  ...(moves ? { moves: movesMoved(moves, voicePlaceOf) } : {}),
+  ...(cues ? { cues: cuesMoved(cues, placeOf) } : {}),
+})
+
 const formatMoved = (
   format: LayoutFormat,
   staves: Draft['staves'],
@@ -149,11 +158,20 @@ const formatMoved = (
   voicePlaceOf: VoicePlaceOf,
 ): LayoutFormat => ({
   ...format,
-  ...(format.moves ? { moves: movesMoved(format.moves, voicePlaceOf) } : {}),
+  ...placesRestaffed(format, placeOf, voicePlaceOf),
+  ...(format.movements
+    ? {
+        movements: Object.fromEntries(
+          Object.entries(format.movements).map(([id, places]) => [
+            id,
+            placesRestaffed(places, placeOf, voicePlaceOf),
+          ]),
+        ),
+      }
+    : {}),
   ...(format.voices ? { voices: voicesMoved(format.voices, staves, voicePlaceOf) } : {}),
   ...(format.lyricsPlaces ? { lyricsPlaces: lyricsMoved(format.lyricsPlaces, voicePlaceOf) } : {}),
   ...(format.staffScales ? { staffScales: byStaffMoved(format.staffScales, placeOf) } : {}),
-  ...(format.cues ? { cues: cuesMoved(format.cues, placeOf) } : {}),
   ...(format.staffRooms ? { staffRooms: byStaffMoved(format.staffRooms, placeOf) } : {}),
 })
 

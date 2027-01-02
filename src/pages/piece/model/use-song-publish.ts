@@ -6,12 +6,11 @@ import {
   isDegreePiece,
   musicOf,
   openingOf,
-  savedMusic,
   useSongEditing,
   type Piece,
 } from '@/entities/piece'
 import { useRecordFirst } from '@/features/progress'
-import { usePublish, type PublishItem } from '@/features/share'
+import { publicSongBody, usePublish, type PublishItem } from '@/features/share'
 import { useSongDetails } from './use-song-details'
 
 const GENRE_TAG = {
@@ -41,7 +40,7 @@ export function useSongPublish(piece: Piece) {
       title,
       meta: { key: music.key, meter: music.meter },
       ...openingOf(music),
-      body: { ...savedMusic(music), title },
+      body: publicSongBody(music, title),
       ...(music.header?.composer ? { composer: music.header.composer } : {}),
       tags: genre
         ? [genre, ...details.tags.filter((tag) => foldText(tag) !== foldText(genre))]

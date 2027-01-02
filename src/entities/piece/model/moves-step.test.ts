@@ -188,7 +188,7 @@ describe('the step that makes every move one offset', () => {
   })
 
   it('moves the history’s moments and keeps the old history', () => {
-    expect(HISTORY_VERSION).toBe(16)
+    expect(HISTORY_VERSION).toBe(17)
     const music = { flows: [{ id: 'f1', music: { ...MUSIC, staves: [{ notes: OLD_NOTES }] } }] }
     expect(historyMovesBecomeOneOffset({ moments: { two: [{ at: 1, music }] } })).toEqual({
       moments: {

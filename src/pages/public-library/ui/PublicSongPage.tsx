@@ -9,11 +9,12 @@ import {
   usePatternMaking,
   type SharedPattern,
 } from '@/entities/pattern'
-import { pieceKey, readSharedSong, useSongsRepository, type SharedSong } from '@/entities/piece'
+import { pieceKey, useSongsRepository, type SharedSong } from '@/entities/piece'
 import { useLibraryLayout } from '@/entities/library'
 import { useLibraryActs } from '@/features/manage-items'
+import { readPublicSong } from '@/features/share'
 import type { NetFailure } from '@/shared/api/network'
-import type { PublicEntry, PublicRating } from '@/shared/api/public-library'
+import type { PublicEntry } from '@/shared/api/public-library'
 import { dateSaid, useBackOnline } from '@/shared/lib'
 import { useKeyName } from '@piano/ui/lib'
 import { useAccount } from '@/shared/lib/account'
@@ -61,7 +62,7 @@ function useItem(itemId: string) {
             : { kind: 'unreadable', entry: found.entry },
         )
       }
-      const song = readSharedSong(found.body)
+      const song = readPublicSong(found.body)
       setReading(
         song
           ? { kind: 'song', entry: found.entry, song, ownSource: found.ownSource }
@@ -77,13 +78,13 @@ function useItem(itemId: string) {
     setAttempt((count) => count + 1)
   }
   useBackOnline(reading.kind === 'failed' && reading.reason === 'offline', retry)
-  const rated = (rating: PublicRating) =>
+  const updated = (change: Partial<Pick<PublicEntry, 'rating' | 'saves'>>) =>
     setReading((now) =>
       now.kind === 'song' || now.kind === 'pattern'
-        ? { ...now, entry: { ...now.entry, rating } }
+        ? { ...now, entry: { ...now.entry, ...change } }
         : now,
     )
-  return { reading, rated, retry }
+  return { reading, updated, retry }
 }
 
 function PublicItemProblem({
@@ -137,7 +138,7 @@ function PublicItem({ itemId }: { itemId: string }) {
   const keyName = useKeyName()
   const keyLabel = tm('music:key.label')
   const timeLabel = tm('piece:time')
-  const { reading, rated, retry } = useItem(itemId)
+  const { reading, updated, retry } = useItem(itemId)
   const [reporting, setReporting] = useState(false)
   const ownSource = reading.kind === 'song' ? reading.ownSource : undefined
   const copy = useSyncExternalStore(songs.subscribe, () =>
@@ -160,7 +161,10 @@ function PublicItem({ itemId }: { itemId: string }) {
       songs.making?.add(reading.song, { author: reading.entry.authorName, publicId: itemId })
     else if (reading.kind === 'pattern' && !keptPattern && !making?.create(reading.pattern))
       return say(t('public.notAdded'))
-    if (account) void library.save(itemId)
+    if (account)
+      void library.save(itemId).then((saved) => {
+        if (saved.ok) updated({ saves: saved.value })
+      })
   }
   const open = () => {
     if (kept) void navigate({ to: '/songs/$pieceId', params: { pieceId: kept } })
@@ -239,7 +243,7 @@ function PublicItem({ itemId }: { itemId: string }) {
   const rule = <hr className="border-border" />
   const about = (
     <>
-      <RateStars itemId={itemId} rating={entry.rating} onRated={rated} />
+      <RateStars itemId={itemId} rating={entry.rating} onRated={(rating) => updated({ rating })} />
       <About entry={entry} />
       <div className="flex flex-col gap-4">
         <Facts facts={facts} tags={entry.meta.tags ?? []} />

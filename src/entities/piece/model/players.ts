@@ -1,6 +1,6 @@
 import type { ExtraStaff } from '@piano/music'
 import { isOneOf } from '@piano/ui/lib'
-import { isRecord } from '@/shared/lib'
+import { isRecord, recordOf } from '@/shared/lib'
 import {
   isSingleStaff,
   isStaffId,
@@ -11,7 +11,7 @@ import {
   type SingleStaff,
   type StaffId,
 } from '@piano/music/notation'
-import { isPlayerId } from './piece-layout'
+import { FLOW_ID, isPlayerId } from './piece-layout'
 import {
   INSTRUMENTS,
   PLAYER_KINDS,
@@ -298,7 +298,16 @@ function savedDivisi(saved: unknown, taken: Set<StaffId>): Divisi | undefined {
     .slice(0, DIVISIONS_MAX - 1)
   for (const staff of staves) taken.add(staff)
   const changes = savedChanges(saved.changes, staves.length + 1)
-  return staves.length > 0 && changes.length > 0 ? { staves, changes } : undefined
+  if (staves.length === 0 || changes.length === 0) return undefined
+  const movements = Object.entries(recordOf(saved.movements)).flatMap(([id, own]) => {
+    const read = FLOW_ID.test(id) ? savedChanges(own, staves.length + 1) : []
+    return read.length > 0 ? [[id, read] as const] : []
+  })
+  return {
+    staves,
+    changes,
+    ...(movements.length > 0 ? { movements: Object.fromEntries(movements) } : {}),
+  }
 }
 
 function savedInstrument(

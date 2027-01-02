@@ -32,6 +32,7 @@ import { songTitle, TITLE_MAX } from './song-limits'
 import { mendedMusic, musicOfSaved, optional } from './saved-music'
 import { savedMusic } from './flows'
 import { movementsSplit } from './movements-step'
+import { songPlacesPerMovement } from './places-step'
 import {
   isPersonalSongId,
   personalSongId,
@@ -43,7 +44,7 @@ import { musicPrintsOf } from './bar-prints'
 import { changesOf } from './music-changes'
 
 export const PIECES_STORAGE_KEY = 'pt-pieces'
-export const PIECES_VERSION = 55
+export const PIECES_VERSION = 56
 const CHORD_SHEETS_TAKEN_AT = 45
 
 export interface PiecesState {
@@ -195,17 +196,18 @@ export interface SharedSong {
 }
 
 export const SHARED_GRID = 2
-export const SHARED_LAYOUTS = 2
+export const SHARED_LAYOUTS = 3
 
 export function readSharedSong(
   saved: unknown,
-  { halfGrid = false, oneLayout = false } = {},
+  { halfGrid = false, oneLayout = false, placesShared = false } = {},
 ): SharedSong | null {
   if (!isRecord(saved) || !isText(saved.title)) return null
   const title = songTitle(saved.title)
   const gridded = halfGrid ? layoutsDoubled(saved) : saved
   const carried = sharedMusicInBars(oneLayout ? musicSplit(gridded) : gridded)
-  const read = musicOfSaved(isRecord(carried) ? movementsSplit(carried) : carried)
+  const song = isRecord(carried) ? movementsSplit(carried) : {}
+  const read = musicOfSaved(placesShared ? songPlacesPerMovement(song) : song)
   if (!title || !read) return null
   const { title: _title, ...music } = read
   return { title, music }

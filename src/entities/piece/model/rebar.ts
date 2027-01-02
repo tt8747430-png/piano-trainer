@@ -6,6 +6,8 @@ import { runsHeld, type BarsHeld } from './extra-staves'
 import type { LayoutFormat } from './piece-layout'
 import type { Divisi, DivisiChange, Player, SongLayouts } from './types'
 
+export const UNDIVIDED: readonly DivisiChange[] = [{ bar: 1, parts: 1 }]
+
 type Counted = 'bar' | 'section' | 'tick'
 
 const COUNTED = /^([a-z]+\d*)@(\d+)$/
@@ -101,7 +103,7 @@ function divisiAgain(divisi: Divisi, bars: BarsHeld): Divisi {
     parts = now
     changes.push({ bar: at + 1, parts })
   }
-  return { ...divisi, changes: changes.length > 0 ? changes : [{ bar: 1, parts: 1 }] }
+  return { ...divisi, changes: changes.length > 0 ? changes : UNDIVIDED }
 }
 
 export const layoutsRebarred = (layouts: SongLayouts, bars: BarsHeld): SongLayouts =>

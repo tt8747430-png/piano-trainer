@@ -20,6 +20,7 @@ import { bandsPlayThePiano } from './band-sound-step'
 import { basePrintsNamed, linePrintsListBars } from './base-prints-step'
 import { liveBeatsNameTheirTime } from './live-time-step'
 import { lyricStarsKept } from './chorus-step'
+import { historyPlacesPerMovement, placesPerMovement } from './places-step'
 import { layoutsDoubled, ticksDoubled } from './ticks-doubled'
 import { layoutWordsOfMusic, newLayoutInBarsAndSystems } from './layout-words-step'
 
@@ -355,6 +356,7 @@ export const PIECES_STEPS = {
   52: liveBeatsNameTheirTime,
   53: agreedSheetsNameTheirTempo,
   54: linePrintsListBars,
+  55: placesPerMovement,
 } as const
 
 export const HISTORY_STEPS = {
@@ -373,4 +375,5 @@ export const HISTORY_STEPS = {
   13: historySongsHoldFlows,
   14: historyMovesBecomeOneOffset,
   15: historyChorusStarsRead,
+  16: historyPlacesPerMovement,
 } as const

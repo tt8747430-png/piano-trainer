@@ -7,9 +7,13 @@ import {
   musicOfFlows,
   songFlows,
   songMusicOf,
+  withMovementPlaces,
 } from './flows'
+import type { PlacedSong } from './movement-places'
 import type { PieceMusic } from './music'
+import type { LayoutFormat } from './piece-layout'
 import { playersOf } from './players'
+import { placesRestaffed } from './restaff'
 import {
   lyricsStaff,
   ownStaves,
@@ -27,6 +31,9 @@ const shapeOf = (player: Player): string =>
     .join('|')
 
 const nameOf = (player: Player): string => JSON.stringify(player.name ?? '').toLowerCase()
+
+const divisionsOf = (player: Player) =>
+  player.instruments.flatMap(({ divisi }) => divisi?.staves ?? [])
 
 type Matches = ReadonlyMap<Player, Player>
 
@@ -67,20 +74,49 @@ function withEveryExtra(whole: PieceMusic, movements: readonly PieceMusic[]): Pi
   return staves.length > 0 ? { ...whole, staves } : whole
 }
 
-function seatedMusic(music: PieceMusic, whole: PieceMusic, matches: Matches): FlowMusic {
-  const flow = flowMusicOf(music)
-  if (!whole.staves) return flow
+function placesSeated(music: PieceMusic, whole: PieceMusic, matches: Matches): readonly number[] {
   const from = new Map(
-    [...matches].flatMap(([seat, player]) => {
-      const own = ownStavesOf(player)
-      return ownStavesOf(seat).map((staff, at) => [staff, own[at]] as const)
-    }),
+    [...matches].flatMap(([seat, player]) =>
+      [ownStavesOf, divisionsOf].flatMap((stavesOf) => {
+        const own = stavesOf(player)
+        return stavesOf(seat).map((staff, at) => [staff, own[at]] as const)
+      }),
+    ),
   )
-  const seated = whole.staves.map((staff, place) => {
+  return (whole.staves ?? []).map((staff, place) => {
     if (staff.extra) return extraPlaceLike(music.staves, staff)
     const own = from.get(singleStaff(place))
     return own && isSingleStaff(own) ? staffPlace(own) : -1
   })
+}
+
+function seatedPlaces(
+  { layouts }: PieceMusic,
+  matches: Matches,
+  seated: readonly number[],
+): PlacedSong {
+  const moved = (format: LayoutFormat) =>
+    placesRestaffed(format, (place) => {
+      const to = seated.indexOf(place)
+      return to < 0 ? null : to
+    })
+  return {
+    layouts: {
+      ...(layouts?.score ? { score: moved(layouts.score) } : {}),
+      parts: Object.fromEntries(
+        [...matches].flatMap(([seat, player]) => {
+          const part = layouts?.parts?.[player.id]
+          return part ? [[seat.id, moved(part)] as const] : []
+        }),
+      ),
+    },
+    players: [...matches].map(([seat, player]) => ({ ...player, id: seat.id })),
+  }
+}
+
+function seatedMusic(music: PieceMusic, whole: PieceMusic, seated: readonly number[]): FlowMusic {
+  const flow = flowMusicOf(music)
+  if (!whole.staves) return flow
   const staves = whole.staves.map(
     (staff, place) => music.staves?.[seated[place] ?? -1] ?? silent(staff),
   )
@@ -112,19 +148,28 @@ export function joinMovements(
   )
   const cast = playersOf(whole)
   const flows: Flow[] = []
+  let song = songMusicOf(whole)
   for (const { title, music } of movements) {
     const matches = matched(cast, playersOf(music))
     if (!matches) return null
     const playing = cast.filter((player) => matches.has(player)).map((player) => player.id)
     const named = flowTitle(flowOf(music).title ?? title ?? '')
+    const id = `f${flows.length + 1}`
+    const seated = placesSeated(music, whole, matches)
+    const own = seatedPlaces(music, matches, seated)
+    const custom = music === fullest.music ? whole.layouts?.custom : undefined
+    song = withMovementPlaces(song, id, {
+      ...own,
+      layouts: { ...own.layouts, ...(custom ? { custom } : {}) },
+    })
     flows.push({
-      id: `f${flows.length + 1}`,
+      id,
       ...(named ? { title: named } : {}),
       ...(playing.length < cast.length ? { players: playing } : {}),
-      music: seatedMusic(music, whole, matches),
+      music: seatedMusic(music, whole, seated),
     })
   }
   return flows.length > MOST_FLOWS || movements.some(({ music }) => songFlows(music).length > 1)
     ? null
-    : musicOfFlows(songMusicOf(whole), flows)
+    : musicOfFlows(song, flows)
 }

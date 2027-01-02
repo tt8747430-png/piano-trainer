@@ -329,6 +329,7 @@ export interface DivisiChange {
 export interface Divisi {
   readonly staves: readonly SingleStaff[]
   readonly changes: readonly DivisiChange[]
+  readonly movements?: Readonly<Record<FlowId, readonly DivisiChange[]>>
 }
 
 export interface PlayerInstrument {

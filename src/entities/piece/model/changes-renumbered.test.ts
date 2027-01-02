@@ -162,6 +162,31 @@ describe('a version whose original gained or lost bars', () => {
     })
   })
 
+  it('moves the labels of each movement with the bars of that movement alone', () => {
+    const suite = (first: string, second: string, at?: number) => ({
+      flows: [
+        ...song({ chords: '{verse} C C C', tune: first }).flows,
+        ...song({ chords: '{verse} C C C', tune: second }, 'f2').flows,
+      ],
+      ...(at === undefined
+        ? {}
+        : {
+            layouts: {
+              score: {
+                moves: { 'bar@1': LATER },
+                movements: { f2: { moves: { [`bar@${at}`]: LATER } } },
+              },
+            },
+          }),
+    })
+    const original = suite('C4 D4 E4', 'F4 G4 A4')
+    const edited = suite('C4 D4 E4', 'B3 F4 G4 A4')
+    const { changes } = followed(original, suite('C4 D4 E4', 'F4 G4 A4', 1), edited)
+    expect(changesApplied(edited, changes)).toMatchObject({
+      layouts: suite('', '', 2).layouts,
+    })
+  })
+
   it('stays readable when a movement it renamed is gone, and gains a new one', () => {
     const movements = (...casts: { id: string; title?: string }[]) => ({
       flows: casts.map((cast) => ({ ...cast, music: flowsOf(ORIGINAL)[0]?.music ?? {} })),
