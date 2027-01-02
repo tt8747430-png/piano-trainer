@@ -1,11 +1,13 @@
 import { NOTE_VOICES } from '@piano/music'
 import { beatSpan, chosenSpan, markSpan } from './chosen'
+import { selectedStaves } from './chord-note'
 import { isAt, notesOf } from './notes'
 import {
   chordsHave,
   hasMark,
   hasPedal,
   hasPedalLevel,
+  markTargets,
   restTaking,
   type MarkChoice,
   type RestSign,
@@ -16,15 +18,33 @@ import { marksOneVoice, voicesAlone, voicesReached } from './voices'
 const voicesMarked = (state: EditorState, mark: Pick<MarkChoice, 'kind'>) =>
   state.selection ? voicesReached(state, marksOneVoice(mark) ? 'one' : 'each') : NOTE_VOICES
 
-export const notesMarked = (state: EditorState, mark: Pick<MarkChoice, 'kind'>) =>
+const notesHere = (state: EditorState, mark: Pick<MarkChoice, 'kind'>) =>
   state.layer === 'chords'
     ? []
-    : notesOf(voicesAlone(state, voicesMarked(state, mark)).draft, state.layer).filter(
-        isAt(markSpan(state, mark)),
-      )
+    : markTargets(
+        notesOf(voicesAlone(state, voicesMarked(state, mark)).draft, state.layer),
+        markSpan(state, mark),
+        mark,
+      ).targets
+
+const onEachStaff = (state: EditorState): readonly EditorState[] =>
+  state.selection?.staffHead === undefined
+    ? [state]
+    : selectedStaves(state.draft, state.layer, state.selection).map((layer) => ({
+        ...state,
+        layer,
+      }))
+
+export const notesMarked = (state: EditorState, mark: Pick<MarkChoice, 'kind'>) =>
+  onEachStaff(state).flatMap((each) => notesHere(each, mark))
 
 export function markOn(state: EditorState, mark: MarkChoice): boolean {
-  const notes = notesMarked(state, mark)
+  const staves = onEachStaff(state).filter((each) => takenHere(each, mark))
+  return staves.length > 0 && staves.every((each) => onHere(each, mark))
+}
+
+function onHere(state: EditorState, mark: MarkChoice): boolean {
+  const notes = notesHere(state, mark)
   if (mark.kind === 'pedal')
     return mark.level === undefined
       ? hasPedal(state.draft, notes, mark.pedal, mark.side)
@@ -42,4 +62,7 @@ export function chosenRest(state: EditorState, mark: RestSign) {
 }
 
 export const takesMark = (state: EditorState, mark: MarkChoice): boolean =>
-  notesMarked(state, mark).length > 0 || chosenRest(state, mark) !== null
+  onEachStaff(state).some((each) => takenHere(each, mark))
+
+const takenHere = (state: EditorState, mark: MarkChoice): boolean =>
+  notesHere(state, mark).length > 0 || chosenRest(state, mark) !== null

@@ -671,7 +671,7 @@ export const markOffsetOf = (draft: Draft, ref: MarkRef, layout: LayoutRef): Off
   localOffsetOf(draft, ref, layout) ?? globalOffsetOf(draft, ref)
 
 export const movedLocally = (draft: Draft, ref: MarkRef, layout: LayoutRef): boolean =>
-  localOffsetOf(draft, ref, layout) !== undefined
+  partsOf(ref).some((part) => localOffsetOf(draft, part, layout) !== undefined)
 
 const ACROSS = 80
 
@@ -781,9 +781,12 @@ export const markMoved = (draft: Draft, ref: MarkRef, layout: LayoutRef): boolea
   partsOf(ref).some((part) => !isNoOffset(markOffsetOf(draft, part, layout)))
 
 export function movedInAllLayouts(draft: Draft, ref: MarkRef, layout: LayoutRef): Draft {
-  const local = localOffsetOf(draft, ref, layout)
-  if (local === undefined) return draft
-  return withLocalOffset(withGlobalOffset(draft, ref, local), ref, null, layout)
+  return partsOf(ref).reduce((each, part) => {
+    const local = localOffsetOf(each, part, layout)
+    return local === undefined
+      ? each
+      : withLocalOffset(withGlobalOffset(each, part, local), part, null, layout)
+  }, draft)
 }
 
 const STEM_REACH = 20

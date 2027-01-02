@@ -11,14 +11,14 @@ import {
   TempoChangePopover,
   tempoHere,
   chosenTick,
-  chosenMarks,
+  markOn,
+  takesMark,
 } from '@/features/edit-score'
 import {
   type Expression,
   TEMPO_TERMS,
   TEMPO_QUALIFIERS,
   TEMPO_QUALIFIER_TEXT,
-  isRelativeTempo,
   type TempoQualifier,
   beatUnit,
   tempoEquationSaid,
@@ -141,11 +141,7 @@ export function TempoKeys() {
       </KeyGroup>
       {sections.map(([fold, title, expressions]) => (
         <KeyGroup key={fold} fold={fold} title={t(`palette.groups.${title}`)}>
-          {fold === 'tempo/relative' ? (
-            <ToolsPaused value={waits}>
-              <TempoQualifierKeys />
-            </ToolsPaused>
-          ) : null}
+          {fold === 'tempo/relative' ? <TempoQualifierKeys /> : null}
           <ExpressionKeys expressions={expressions} />
         </KeyGroup>
       ))}
@@ -231,11 +227,18 @@ function TempoEquationKeys() {
   )
 }
 
+const tempoQualifierMark = (qualifier: TempoQualifier) =>
+  ({ kind: 'tempoQualifier', qualifier }) as const
+
 function TempoQualifierKeys() {
   const { t } = useTranslation('editor')
   const actions = useEditorActions()
-  const relative = useEditorState((state) => isRelativeTempo(chosenMarks(state)?.expression))
-  const qualifier = useEditorState((state) => chosenMarks(state)?.tempoQualifier)
+  const relative = useEditorState((state) =>
+    TEMPO_QUALIFIERS.some((each) => takesMark(state, tempoQualifierMark(each))),
+  )
+  const qualifier = useEditorState((state) =>
+    TEMPO_QUALIFIERS.find((each) => markOn(state, tempoQualifierMark(each))),
+  )
   return TEMPO_QUALIFIERS.map((each: TempoQualifier) => (
     <TermKey
       key={each}
@@ -245,9 +248,7 @@ function TempoQualifierKeys() {
       short={!each.startsWith('non-')}
       pressed={qualifier === each}
       reason={relative ? undefined : t('reason.noRelativeTempo')}
-      onClick={() =>
-        actions.dispatch({ type: 'mark', mark: { kind: 'tempoQualifier', qualifier: each } })
-      }
+      onClick={() => actions.dispatch({ type: 'mark', mark: tempoQualifierMark(each) })}
     />
   ))
 }

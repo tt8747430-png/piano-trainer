@@ -3,11 +3,9 @@ import { cn, useLocale } from '@piano/ui/lib'
 import { MusicSign } from '@piano/ui/music'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useShallow } from 'zustand/react/shallow'
 import {
   canMergePedalLines,
   canSplitPedalLines,
-  chosenNotes,
   markOn,
   takesMark,
   selectionSpan,
@@ -26,8 +24,6 @@ import {
   QUALIFIER_TEXT,
   SWING_STRENGTHS,
   SWING_UNITS,
-  swingOf,
-  type Dynamic,
   type DynamicQualifier,
   type SwingUnit,
 } from '@piano/music'
@@ -181,13 +177,9 @@ export function UprightKeys() {
 
 function SwingUnitKey({ unit }: { unit: SwingUnit }) {
   const { t } = useTranslation('editor')
-  const on = useEditorState((state) => {
-    const notes = chosenNotes(state)
-    return (
-      notes.length > 0 &&
-      notes.every((n) => n.marks?.swing && swingOf(n.marks.swing)?.unit === unit)
-    )
-  })
+  const on = useEditorState((state) =>
+    SWING_STRENGTHS.some((strength) => markOn(state, swingFace(unit, strength).mark)),
+  )
   const label = t(SWING_WORDS[unit])
   return (
     <PopoverKey label={label} pressed={on} span="wide" face={<SwingSign unit={unit} />}>
@@ -279,28 +271,15 @@ const QUALIFIERS = [
   'meno',
 ] as const satisfies readonly DynamicQualifier[]
 
-interface ChosenDynamic {
-  readonly dynamic: Dynamic | null
-  readonly qualifier: DynamicQualifier | null
-}
-
-function useChosenDynamic(): ChosenDynamic {
-  return useEditorState(
-    useShallow((state) => {
-      const marks = chosenNotes(state).map((n) => n.marks)
-      const only = <K extends 'dynamic' | 'dynamicQualifier'>(key: K) =>
-        new Set(marks.map((each) => each?.[key])).size === 1 ? (marks[0]?.[key] ?? null) : null
-      return { dynamic: only('dynamic'), qualifier: only('dynamicQualifier') }
-    }),
-  )
-}
+const qualifierMark = (qualifier: DynamicQualifier) =>
+  ({ kind: 'dynamicQualifier', qualifier }) as const
 
 function QualifierKeys({
-  dynamic,
+  written,
   value,
   onChange,
 }: {
-  dynamic: Dynamic | null
+  written: boolean
   value: DynamicQualifier | null
   onChange: (next: DynamicQualifier | null) => void
 }) {
@@ -315,9 +294,8 @@ function QualifierKeys({
       short
       pressed={value === qualifier}
       onClick={() => {
-        const next = value === qualifier ? null : qualifier
-        onChange(next)
-        if (dynamic) actions.dispatch({ type: 'mark', mark: dynamicFace(dynamic, next).mark })
+        if (written) actions.dispatch({ type: 'mark', mark: qualifierMark(qualifier) })
+        else onChange(value === qualifier ? null : qualifier)
       }}
     />
   ))
@@ -388,9 +366,14 @@ function PairBuilder({ qualifier }: { qualifier: DynamicQualifier | null }) {
 
 export function DynamicKeys() {
   const { t } = useTranslation('editor')
-  const chosen = useChosenDynamic()
+  const written = useEditorState((state) =>
+    QUALIFIERS.some((each) => takesMark(state, qualifierMark(each))),
+  )
+  const chosen = useEditorState(
+    (state) => QUALIFIERS.find((each) => markOn(state, qualifierMark(each))) ?? null,
+  )
   const [ahead, setAhead] = useState<DynamicQualifier | null>(null)
-  const qualifier = chosen.dynamic ? chosen.qualifier : ahead
+  const qualifier = written ? chosen : ahead
   const immediate = t('palette.groups.immediateDynamics')
   const gradual = t('palette.groups.gradualDynamics')
   const force = t('palette.groups.forceDynamics')
@@ -399,7 +382,7 @@ export function DynamicKeys() {
     <>
       <FoldingPaletteGroup fold="dynamics/immediate" title={immediate}>
         <KeyGrid label={t('palette.groups.qualifiers')} fit>
-          <QualifierKeys dynamic={chosen.dynamic} value={qualifier} onChange={setAhead} />
+          <QualifierKeys written={written} value={qualifier} onChange={setAhead} />
         </KeyGrid>
         <KeyGrid label={immediate}>
           <MarkKeys faces={LEVELS.map((dynamic) => dynamicFace(dynamic, qualifier))} />

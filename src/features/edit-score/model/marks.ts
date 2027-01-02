@@ -74,6 +74,7 @@ export type MarkChoice =
       readonly expression: Expression
       readonly qualifier?: TempoQualifier
     }
+  | { readonly kind: 'dynamicQualifier'; readonly qualifier: DynamicQualifier }
   | { readonly kind: 'tempoQualifier'; readonly qualifier: TempoQualifier }
   | { readonly kind: 'tempoEquation'; readonly equation: TempoEquation }
   | {
@@ -106,6 +107,8 @@ export function hasMark(marks: NoteMarks | undefined, mark: MarkChoice): boolean
         marks?.expression === mark.expression &&
         (mark.qualifier === undefined || marks.tempoQualifier === mark.qualifier)
       )
+    case 'dynamicQualifier':
+      return marks?.dynamicQualifier === mark.qualifier
     case 'tempoQualifier':
       return marks?.tempoQualifier === mark.qualifier
     case 'tempoEquation':
@@ -185,6 +188,10 @@ function withMark(
       if (on) next.tempoEquation = mark.equation
       else if (hasMark(next, mark)) delete next.tempoEquation
       break
+    case 'dynamicQualifier':
+      if (on && next.dynamic !== undefined) next.dynamicQualifier = mark.qualifier
+      else if (next.dynamicQualifier === mark.qualifier) delete next.dynamicQualifier
+      break
     case 'tempoQualifier':
       if (on && isRelativeTempo(next.expression)) next.tempoQualifier = mark.qualifier
       else if (next.tempoQualifier === mark.qualifier) delete next.tempoQualifier
@@ -217,7 +224,16 @@ const marked = (n: PlacedNote, mark: MarkChoice, on: boolean): PlacedNote => {
   return marks ? { ...note, marks } : note
 }
 
-function markTargets(notes: readonly PlacedNote[], span: Where, mark: MarkChoice) {
+const isQualified = (marks: NoteMarks | undefined, { kind }: Pick<MarkChoice, 'kind'>): boolean =>
+  kind === 'dynamicQualifier'
+    ? marks?.dynamic !== undefined
+    : kind !== 'tempoQualifier' || isRelativeTempo(marks?.expression)
+
+export function markTargets(
+  notes: readonly PlacedNote[],
+  span: Where,
+  mark: Pick<MarkChoice, 'kind'>,
+) {
   const inSpan = notes.filter(isAt(span))
   const first = Math.min(...inSpan.map((n) => n.startTick))
   const startsOnFirst =
@@ -227,7 +243,9 @@ function markTargets(notes: readonly PlacedNote[], span: Where, mark: MarkChoice
       mark.kind === 'expression' ||
       mark.kind === 'swing' ||
       mark.kind === 'tempoEquation')
-  const targets = startsOnFirst ? inSpan.filter((n) => n.startTick === first) : inSpan
+  const targets = inSpan.filter(
+    (n) => isQualified(n.marks, mark) && (!startsOnFirst || n.startTick === first),
+  )
   return { inSpan, targets }
 }
 
@@ -238,8 +256,8 @@ export function markTurnsOn(
   mark: MarkChoice,
 ): boolean | null {
   if (mark.kind === 'pedal') return null
-  const { inSpan, targets } = markTargets(notesOf(draft, layer), span, mark)
-  return inSpan.length === 0 ? null : !chordsHave(targets, mark)
+  const { targets } = markTargets(notesOf(draft, layer), span, mark)
+  return targets.length === 0 ? null : !chordsHave(targets, mark)
 }
 
 export function markNotes(
@@ -277,6 +295,8 @@ const onRests = (mark: RestSign): boolean =>
   mark === 'words' ||
   mark.kind === 'dynamic' ||
   mark.kind === 'expression' ||
+  mark.kind === 'dynamicQualifier' ||
+  mark.kind === 'tempoQualifier' ||
   (mark.kind === 'articulation' && FERMATAS.some((each) => each === mark.articulation))
 
 function markRest(
@@ -306,7 +326,11 @@ export function restTaking(
 ): { readonly marks: NoteMarks | undefined } | null {
   const tick = tickOf(span)
   const rest = tick === null || !onRests(mark) ? null : restAt(draft, layer, tick, voice)
-  return rest && !(rest.held && isOfTheNote(mark)) ? { marks: rest.marks } : null
+  return rest &&
+    !(rest.held && isOfTheNote(mark)) &&
+    (mark === 'words' || isQualified(rest.marks, mark))
+    ? { marks: rest.marks }
+    : null
 }
 
 export function hideRest(draft: Draft, layer: NoteLayer, tick: Tick, voice: NoteVoice): Draft {

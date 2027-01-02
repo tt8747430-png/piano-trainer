@@ -782,8 +782,9 @@ export function toggleAccidental(
   layer: NoteLayer,
   where: Where,
   accidental: Accidental,
+  turnsOn = !carriesAccidental(notesOf(draft, layer).filter(isAt(where)), accidental),
 ): Draft {
-  const off = carriesAccidental(notesOf(draft, layer).filter(isAt(where)), accidental)
+  const off = !turnsOn
   return changeAt(draft, layer, where, (n) => {
     const spelled = off
       ? letterInKey(n.spelled.letter, keyAt(draft, n.startTick))
@@ -1241,17 +1242,18 @@ export const respellNotes = (
   direction: -1 | 1,
 ): Draft => changeAt(draft, layer, where, (n) => ({ ...n, spelled: respelt(n.spelled, direction) }))
 
+export const carriesCourtesy = (notes: readonly PlacedNote[], look: Courtesy = true): boolean =>
+  notes.length > 0 && notes.every((n) => n.courtesy === look)
+
 export function courtesyNotes(
   draft: Draft,
   layer: NoteLayer,
   where: Where,
   look: Courtesy = true,
+  turnsOn = !carriesCourtesy(notesOf(draft, layer).filter(isAt(where)), look),
 ): Draft {
-  const bracket = !notesOf(draft, layer)
-    .filter(isAt(where))
-    .every((n) => n.courtesy === look)
   return changeAt(draft, layer, where, (n) => {
-    if (bracket) {
+    if (turnsOn) {
       const { uncautioned: _suppressed, ...marks } = n.marks ?? {}
       const { marks: _marks, ...bare } = n
       return { ...bare, courtesy: look, ...(Object.keys(marks).length > 0 ? { marks } : {}) }
@@ -1266,13 +1268,26 @@ export type AnswerPart = 'notes' | 'lyrics'
 const answers = (n: PlacedNote, part: AnswerPart): boolean =>
   (n.marks?.answers ?? []).includes(part)
 
-export function answerNotes(draft: Draft, layer: NoteLayer, where: Where, part: AnswerPart): Draft {
+const answering = (notes: readonly PlacedNote[], part: AnswerPart): readonly PlacedNote[] =>
+  part === 'notes' ? notes : notes.filter((n) => (n.lyrics ?? []).some(Boolean))
+
+export function answerTurnsOn(notes: readonly PlacedNote[], part: AnswerPart): boolean | null {
+  const chosen = answering(notes, part)
+  return chosen.length === 0 ? null : !chosen.every((n) => answers(n, part))
+}
+
+export function answerNotes(
+  draft: Draft,
+  layer: NoteLayer,
+  where: Where,
+  part: AnswerPart,
+  turnsOn?: boolean,
+): Draft {
   const notes = notesOf(draft, layer)
-  const chosen = notes.filter(
-    (n) => isAt(where)(n) && (part === 'notes' || (n.lyrics ?? []).some(Boolean)),
-  )
-  if (chosen.length === 0) return draft
-  const on = !chosen.every((n) => answers(n, part))
+  const taken = notes.filter(isAt(where))
+  const on = turnsOn ?? answerTurnsOn(taken, part)
+  const chosen = answering(taken, part)
+  if (on === null || chosen.length === 0) return draft
   const events = new Set(chosen.map((n) => `${n.startTick} ${n.voice ?? 1}`))
   return withNotes(
     draft,

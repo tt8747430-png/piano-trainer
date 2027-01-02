@@ -1,17 +1,21 @@
 import { useTranslation } from 'react-i18next'
 import {
   categoryWait,
-  chosenNotes,
+  chosenNotesAcross,
+  spellNotesAcross,
   marksNotesInPart,
   useEditorState,
   type PaletteCategory,
 } from '@/features/edit-score'
 import { useNotesChosen } from './use-notes-chosen'
 
+const ON_THE_NOTE_WRITTEN: ReadonlySet<PaletteCategory> = new Set(['pitch', 'articulations'])
+
 export function useCategoryWait(category: PaletteCategory): string | null {
   const { t } = useTranslation('editor')
+  const notesFor = ON_THE_NOTE_WRITTEN.has(category) ? spellNotesAcross : chosenNotesAcross
   const waits = useEditorState((state) =>
-    categoryWait(category, state.layer, chosenNotes(state).length > 0),
+    categoryWait(category, state.layer, notesFor(state).length > 0),
   )
   return waits ? t(`reason.${waits}`) : null
 }

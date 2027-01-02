@@ -17,6 +17,7 @@ import type { OctaveLine } from '@piano/music'
 import { Head, SmallSign, Stroke } from './face-parts'
 import {
   ACCIDENTAL_EM,
+  engraved,
   filled,
   iconed,
   SERIF_SIGN,
@@ -25,9 +26,7 @@ import {
   type KeyFace,
 } from './key-face'
 
-const accidentals = (...sign: readonly SmuflName[]): KeyFace => ({
-  picture: <MusicSign sign={sign} em={ACCIDENTAL_EM} />,
-})
+const accidentals = (...signs: readonly SmuflName[]): KeyFace => engraved(signs, ACCIDENTAL_EM)
 
 const octave = (line: OctaveLine): KeyFace =>
   signed(<MusicSign sign={{ octave: line }} />, 'size-7')

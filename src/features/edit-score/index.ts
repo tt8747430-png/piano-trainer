@@ -67,6 +67,8 @@ export {
   fingeredAt,
   heldNotes,
   shownValue,
+  chosenNotesAcross,
+  spellNotes,
   spellNotesAcross,
 } from './model/chosen'
 export { canMergePedalLines, canSplitPedalLines, type MarkChoice } from './model/marks'
@@ -75,6 +77,7 @@ export {
   isMarkIn,
   markPlacement,
   nudgeable,
+  markMoved,
   markOffsetOf,
   slurEndKey,
   movedLocally,
@@ -109,7 +112,7 @@ export {
   type NoteFlag,
 } from './model/stems'
 export { chosenSpans, spanFlagApplies, spanFlaggedAs } from './model/span-flags'
-export type { SpanFlag } from './model/spans'
+export { SPAN_FLAGS, type SpanFlag } from './model/spans'
 export { passesLimited, playedOnPass } from './model/passes'
 
 export { transposedMusic } from './model/transposed-music'
@@ -202,7 +205,6 @@ export { holderOf, withKeys } from './model/chosen-keys'
 export { fieldClosedBy, type FieldKind } from './model/fields'
 export { chosenLine } from './model/line-words'
 export { markOn, takesMark } from './model/mark-on'
-export { chosenMarks } from './model/chosen-marks'
 export type { SheetField } from './model/sheet-field'
 export {
   editorTarget,
@@ -309,3 +311,4 @@ export { BEAMINGS, choosesThing, CHOSEN_MENU, PLACE_MENU, type MenuEntry } from 
 
 export { useMarkName } from './model/use-mark-name'
 export { dynamicCode, dynamicsRefused } from './model/typed-dynamics'
+export { ratioAt } from './model/ratios'

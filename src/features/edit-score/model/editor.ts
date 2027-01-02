@@ -126,7 +126,7 @@ import { growFrom, GROWING_LINES, lineDrawn, lineOver, lineSpan, noteLineLook } 
 import { curvesToggled, noteLineAcross, slurAcross } from './slurs-across'
 import { tiesAcross } from './ties-across'
 import { dynamicsWritten } from './typed-dynamics'
-import { spansFlagged } from './span-flags'
+import { spanFlagApplies, spanFlaggedAs, spansFlagged } from './span-flags'
 import {
   caretLine,
   chorusAt,
@@ -174,6 +174,7 @@ import {
   positionReset,
   positionResetEverywhere,
   movedInAllLayouts,
+  movedLocally,
   moveIn,
   placedMark,
   arched,
@@ -186,6 +187,7 @@ import {
   unmark,
   type MarkRef,
   tiedMidi,
+  isMarkIn,
 } from './mark-edits'
 import {
   backFrom,
@@ -200,7 +202,10 @@ import {
   notesAt,
   respellNotes,
   courtesyNotes,
+  carriesAccidental,
+  carriesCourtesy,
   answerNotes,
+  answerTurnsOn,
   removeAccidentals,
   splitNotes,
   meetNext,
@@ -263,6 +268,7 @@ import {
 import {
   beamedAsEighths,
   beamNotes,
+  carriesBeam,
   flagNotes,
   flagTurnsOn,
   flipStems,
@@ -404,7 +410,11 @@ function markNudged(
   if (!nudgeable(mark)) return noted({ ...state, mark: null }, action)
   const moved =
     by === null
-      ? positionReset(state.draft, mark, moveIn(state))
+      ? positionReset(
+          state.draft,
+          mark,
+          movedLocally(state.draft, mark, state.layoutRef) ? state.layoutRef : moveIn(state),
+        )
       : nudged(state.draft, mark, by, moveIn(state))
   return moved === state.draft ? state : commit(state, moved, { mark, struck: null })
 }
@@ -689,9 +699,82 @@ const TOGGLES = [
   'rhythmSlash',
   'pass',
   'chorus',
+  'accidental',
+  'courtesy',
+  'answer',
+  'beam',
 ] as const satisfies readonly Keyed['type'][]
 
 type Toggle = Extract<Keyed, { readonly type: (typeof TOGGLES)[number] }>
+
+const ON_EVERY_MARK = new Set<EditorAction['type']>([
+  'answer',
+  'fermataHold',
+  'finalSpeed',
+  'flag',
+  'flip',
+  'hide',
+  'intensity',
+  'markSize',
+  'moveToAllLayouts',
+  'nudge',
+  'placement',
+  'resetPosition',
+  'shift',
+  'spanFlag',
+  'step',
+  'tempoFlag',
+  'trillAccidental',
+])
+
+const markAlone = (state: EditorState, mark: MarkRef): EditorState => ({
+  ...state,
+  mark,
+  moreMarks: [],
+  layer: mark.layer,
+  caret: markAnchor(state.draft, mark),
+})
+
+function markCarries(state: EditorState, mark: MarkRef, action: Keyed): boolean | null {
+  const alone = markAlone(state, mark)
+  switch (action.type) {
+    case 'hide':
+      return isMarkIn(state.draft, mark, 'hidden')
+    case 'answer':
+      return isMarkIn(state.draft, mark, 'answers')
+    case 'spanFlag':
+      return spanFlagApplies(action.flag)(alone) ? spanFlaggedAs(action.flag)(alone) : null
+    case 'tempoFlag':
+      return mark.kind === 'tempo'
+        ? tempoChangeAt(state.draft, mark.tick)?.[action.flag] === true
+        : null
+    default:
+      return true
+  }
+}
+
+function everyMark(state: EditorState, shown: MarkRef, action: Keyed): EditorState {
+  const marks = [shown, ...state.moreMarks]
+  const on = markCarries(state, shown, action)
+  const decided =
+    action.type === 'flag' ? decidedOnce(markAlone(state, shown), [shown.layer], action) : action
+  const edited = marks.reduce<{ readonly now: EditorState; readonly done: readonly MarkRef[] }>(
+    ({ now, done }, mark) => {
+      if (markCarries(state, mark, action) !== on) return { now, done: [...done, mark] }
+      const next = reduceChosen(markAlone(now, mark), decided)
+      return { now: next, done: [...done, next.mark ?? mark] }
+    },
+    { now: state, done: [] },
+  )
+  const [mark = shown, ...moreMarks] = edited.done
+  return asOneStep(state, {
+    ...edited.now,
+    mark,
+    moreMarks,
+    layer: state.layer,
+    caret: state.caret,
+  })
+}
 
 const isToggle = (action: Keyed): action is Toggle => TOGGLES.some((type) => type === action.type)
 
@@ -722,6 +805,16 @@ function turnsOnAt(state: EditorState, layer: NoteLayer, action: Toggle): boolea
       return unlessAll((notes) => playOnPass(notes, action.pass))
     case 'chorus':
       return chorusTurnsOn(state.draft, layer, spellSpan(here))
+    case 'accidental':
+      return unlessAll((notes) => carriesAccidental(notes, action.accidental))
+    case 'courtesy':
+      return unlessAll((notes) => carriesCourtesy(notes, action.look))
+    case 'answer':
+      return answerTurnsOn(spellNotes(here), action.of ?? 'notes')
+    case 'beam': {
+      const { beam } = action
+      return beam === null ? null : unlessAll((notes) => carriesBeam(notes, beam))
+    }
   }
 }
 
@@ -792,6 +885,8 @@ function reduceChosen(state: EditorState, action: Keyed): EditorState {
     return { ...placed, mark: action.mark, moreMarks: [] }
   }
   const mark = state.mark
+  if (mark && state.moreMarks.length > 0 && ON_EVERY_MARK.has(action.type))
+    return everyMark(state, mark, action)
   if (
     mark &&
     state.moreMarks.length > 0 &&
@@ -1505,7 +1600,9 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return commit(
         state,
         next,
-        movesCaret(action.edit) ? { caret: 0, selection: null, chordNote: null, struck: null } : {},
+        movesCaret(draft, action.edit)
+          ? { caret: 0, selection: null, chordNote: null, struck: null }
+          : {},
       )
     }
     case 'addExtraStaff': {
@@ -1580,7 +1677,9 @@ function reduced(state: EditorState, action: Keyed): EditorState {
             },
           )
     case 'accidental':
-      return accidentalEdit(state, (d, l, w) => toggleAccidental(d, l, w, action.accidental))
+      return accidentalEdit(state, (d, l, w) =>
+        toggleAccidental(d, l, w, action.accidental, action.turnsOn),
+      )
     case 'quarterTone':
       return accidentalEdit(state, (d, l, w) =>
         toggleQuarterTone(d, l, w, action.accidental, action.turnsOn),
@@ -1621,7 +1720,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'removeAccidentals':
       return accidentalEdit(state, removeAccidentals)
     case 'courtesy':
-      return noteEdit(state, (d, l, w) => courtesyNotes(d, l, w, action.look))
+      return noteEdit(state, (d, l, w) => courtesyNotes(d, l, w, action.look, action.turnsOn))
     case 'hide':
       return layer === 'chords'
         ? chordLooked(state, 'hidden')
@@ -1636,7 +1735,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'answer':
       return layer === 'chords'
         ? chordLooked(state, 'answer')
-        : noteEdit(state, (d, l, w) => answerNotes(d, l, w, action.of ?? 'notes'))
+        : noteEdit(state, (d, l, w) => answerNotes(d, l, w, action.of ?? 'notes', action.turnsOn))
     case 'lineWords':
     case 'lineWordsAt':
       return wordedLine(state, action)
@@ -1687,7 +1786,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
         struck: null,
       })
     case 'beam':
-      return noteEdit(state, (d, l, w) => beamNotes(d, l, w, action.beam))
+      return noteEdit(state, (d, l, w) => beamNotes(d, l, w, action.beam, action.turnsOn))
     case 'intoKey':
       return noteEdit(state, notesIntoKey)
     case 'invert':

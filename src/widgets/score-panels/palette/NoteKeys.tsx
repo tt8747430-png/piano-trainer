@@ -1,7 +1,15 @@
 import { MusicSign } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { hasFinePointer } from '@/shared/lib'
-import { headOf, shownValue, useEditorState, VALUE_WORDS, BEAMINGS } from '@/features/edit-score'
+import {
+  chosenTick,
+  headOf,
+  shownValue,
+  useEditorState,
+  VALUE_WORDS,
+  BEAMINGS,
+} from '@/features/edit-score'
+import { meterAt } from '@/entities/piece'
 import { beatIsDotted, NOTEHEADS } from '@piano/music'
 import { NOTE_VALUES, TUPLET_COUNTS, type NoteValue } from '@piano/music/notation'
 import { faceOf, type PaletteCommand } from './faces/command-faces'
@@ -60,7 +68,7 @@ export function NoteKeys() {
 
 export function TupletsKey({ upright = false }: { upright?: boolean }) {
   const { t } = useTranslation('editor')
-  const compound = useEditorState((state) => beatIsDotted(state.draft.meter))
+  const compound = useEditorState((state) => beatIsDotted(meterAt(state.draft, chosenTick(state))))
   const on = useEditorState((state) => shownValue(state)?.tuplet !== undefined)
   const label = t('palette.groups.tuplets')
   return (

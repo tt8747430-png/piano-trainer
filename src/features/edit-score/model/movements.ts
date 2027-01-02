@@ -48,8 +48,10 @@ function edited(music: PieceMusic, edit: MovementEdit): PieceMusic {
   }
 }
 
-export const movesCaret = (edit: MovementEdit): boolean =>
-  edit.kind !== 'rename' && edit.kind !== 'move' && edit.kind !== 'players'
+export const movesCaret = (draft: Draft, edit: MovementEdit): boolean =>
+  edit.kind === 'delete'
+    ? edit.id === flowOf(draft).id
+    : edit.kind !== 'rename' && edit.kind !== 'move' && edit.kind !== 'players'
 
 export function editMovements(draft: Draft, edit: MovementEdit): Draft {
   const music = writeDraft(draft)

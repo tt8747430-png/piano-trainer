@@ -56,6 +56,14 @@ export const chosenNotes = oncePer((state: EditorState): readonly PlacedNote[] =
   state.layer === 'chords' ? [] : notesOf(state.draft, state.layer).filter(isAt(chosenSpan(state))),
 )
 
+export const chosenNotesAcross = oncePer((state: EditorState): readonly PlacedNote[] =>
+  state.selection?.staffHead === undefined
+    ? chosenNotes(state)
+    : selectedStaves(state.draft, state.layer, state.selection).flatMap((layer) =>
+        chosenNotes({ ...state, layer }),
+      ),
+)
+
 export const heldNotes = (state: EditorState): readonly PlacedNote[] =>
   state.selection || state.grace || isEntering(state) ? [] : chosenNotes(state)
 
@@ -71,7 +79,7 @@ export function spellSpan(state: EditorState): Where {
   const span = chosenSpan(state)
   if (typeof span !== 'number' || state.layer === 'chords') return span
   const writing = isEntering(state)
-  if (!writing && chosenNotes(state).length > 0) return span
+  if (state.mark !== null || (!writing && chosenNotes(state).length > 0)) return span
   const before = notesOf(state.draft, state.layer).filter(
     (n) => n.startTick + n.durationTicks === state.caret,
   )
@@ -83,10 +91,17 @@ export const spellNotes = oncePer((state: EditorState): readonly PlacedNote[] =>
   state.layer === 'chords' ? [] : notesOf(state.draft, state.layer).filter(isAt(spellSpan(state))),
 )
 
+const ON_THE_BEAT: ReadonlySet<MarkChoice['kind']> = new Set([
+  'dynamic',
+  'dynamicQualifier',
+  'expression',
+  'tempoQualifier',
+])
+
 export const markSpan = (state: EditorState, { kind }: Pick<MarkChoice, 'kind'>): Where =>
   kind === 'articulation' && isEntering(state)
     ? spellSpan(state)
-    : kind === 'dynamic' || kind === 'expression'
+    : ON_THE_BEAT.has(kind)
       ? beatSpan(state)
       : chosenSpan(state)
 

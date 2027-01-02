@@ -5,7 +5,10 @@ import {
   barBeatOf,
   chosenRange,
   chosenTick,
+  ratioAt,
   restForField,
+  selectedStaves,
+  spellNotes,
   restWords,
   useEditorState,
   useLayerName,
@@ -51,9 +54,16 @@ export function SelectionCard() {
   const layerName = useLayerName(useStaffHeads())
   const { draft, mark } = state
   const notes = writtenAcross(state, view)
+  const staves = selectedStaves(draft, state.layer, state.selection).filter(
+    (layer) => spellNotes({ ...state, layer }).length > 0,
+  )
+  const [firstLayer] = staves
   const [first] = notes
   const same = notes.every((note) => note.durationTicks === first?.durationTicks)
-  const value = first && same ? valueOf(first.durationTicks, draft.meter) : null
+  const value =
+    first && firstLayer && same
+      ? valueOf(first.durationTicks, draft.meter, ratioAt(draft, firstLayer, first))
+      : null
   const names = notes.map((note) => nameOf(note.midi, note.spelled)).join(' ')
   const atRest = mark ? undefined : restForField(state, 'words')?.marks
   const title = mark
@@ -68,7 +78,7 @@ export function SelectionCard() {
         ? t('music:noteRoll.notes', { count: notes.length })
         : names
   const tick = mark?.tick ?? first?.startTick ?? chosenTick(state)
-  const layer = mark?.layer ?? state.layer
+  const layers = mark ? [mark.layer] : staves.length > 0 ? staves : [state.layer]
   const range = mark ? null : chosenRange(state)
   const rangePlace = useRangePlace()
   const place = range ? rangePlace(range) : t('printed.placeAt', { ...barBeatOf(draft, tick) })
@@ -97,7 +107,7 @@ export function SelectionCard() {
           {!mark && value ? `, ${valueWord(value)}` : null}
         </span>
         <span className="line-clamp-2 text-sm leading-tight text-balance text-muted-foreground tabular-nums">
-          {layerName(layer)} · {place}
+          {layers.map(layerName).join(', ')} · {place}
         </span>
       </span>
     </div>

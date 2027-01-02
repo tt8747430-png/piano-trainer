@@ -169,23 +169,29 @@ function beamTargets(notes: readonly PlacedNote[], beam: BeamMark): readonly Pla
     : notes
 }
 
+export function carriesBeam(notes: readonly PlacedNote[], beam: BeamMark): boolean {
+  const marked = beamTargets(notes, beam)
+  return marked.length > 0 && marked.every((n) => n.marks?.beam === beam)
+}
+
 export function beamNotes(
   draft: Draft,
   layer: NoteLayer,
   where: Where,
   beam: BeamMark | null,
+  turnsOn?: boolean,
 ): Draft {
   if (beam === null) return regroupNotes(draft, layer, where)
   const notes = notesOf(draft, layer)
   const taken = notes.filter(isAt(where))
   if (taken.length === 0) return draft
   const marked = beamTargets(taken, beam)
-  const on = marked.every((n) => n.marks?.beam === beam)
+  const on = turnsOn ?? !carriesBeam(taken, beam)
   const chosen = new Set(marked)
   return withNotes(
     draft,
     layer,
-    notes.map((n) => (chosen.has(n) ? withNoteMark(n, 'beam', on ? null : beam) : n)),
+    notes.map((n) => (chosen.has(n) ? withNoteMark(n, 'beam', on ? beam : null) : n)),
   )
 }
 
@@ -307,7 +313,6 @@ function hasFlag(marks: NoteMarks | undefined, flag: NoteFlag): boolean {
 }
 
 function withFlag(marks: NoteMarks, flag: NoteFlag, on: boolean): NoteMarks {
-  if (hasFlag(marks, flag) === on) return marks
   if (on) return { ...marks, ...(isPaired(flag) ? PAIRED[flag] : { [flag]: true }) }
   const kept: { -readonly [K in keyof NoteMarks]: NoteMarks[K] } = { ...marks }
   if (!isPaired(flag)) delete kept[flag]
@@ -322,7 +327,7 @@ export const flagTurnsOn = (
   where: Where,
   flag: NoteFlag,
 ): boolean | null => {
-  const taken = notesOf(draft, layer).filter(isAt(where))
+  const taken = takingFlag(notesOf(draft, layer).filter(isAt(where)), flag)
   return taken.length === 0 ? null : !taken.every((n) => hasFlag(n.marks, flag))
 }
 
@@ -334,7 +339,7 @@ export function flagNotes(
   turnsOn?: boolean,
 ): Draft {
   const notes = notesOf(draft, layer)
-  const taken = new Set(notes.filter(isAt(where)))
+  const taken = new Set(takingFlag(notes.filter(isAt(where)), flag))
   if (taken.size === 0) return draft
   const all = turnsOn === undefined ? [...taken].every((n) => hasFlag(n.marks, flag)) : !turnsOn
   const flagged = (n: PlacedNote): PlacedNote => {
@@ -369,6 +374,7 @@ export function inputMarked(
 
 const isFingered = (n: PlacedNote) => n.finger !== undefined
 const hasDynamic = (n: PlacedNote) => n.marks?.dynamic !== undefined
+const isTrilled = (n: PlacedNote) => n.marks?.ornament === 'trill'
 const inTuplet = (n: PlacedNote) => n.marks?.ratio !== undefined
 
 const FLAG_NEEDS: Partial<Readonly<Record<NoteFlag, (n: PlacedNote) => boolean>>> = {
@@ -379,21 +385,22 @@ const FLAG_NEEDS: Partial<Readonly<Record<NoteFlag, (n: PlacedNote) => boolean>>
   fingerEditorial: isFingered,
   tupletNoNumber: inTuplet,
   tupletNoBracket: inTuplet,
-  trillUpper: (n) => n.marks?.ornament === 'trill',
+  trillUpper: isTrilled,
 }
+
+const takingFlag = (notes: readonly PlacedNote[], flag: NoteFlag): readonly PlacedNote[] =>
+  notes.filter(FLAG_NEEDS[flag] ?? (() => true))
 
 export const flagApplies =
   (flag: NoteFlag) =>
   (state: EditorState): boolean => {
-    const notes = spellNotesAcross(state)
-    const needs = FLAG_NEEDS[flag]
-    return notes.length > 0 && (needs === undefined || notes.some(needs))
+    return takingFlag(spellNotesAcross(state), flag).length > 0
   }
 
 export const flaggedAs =
   (flag: NoteFlag) =>
   (state: EditorState): boolean => {
-    const notes = spellNotesAcross(state)
+    const notes = takingFlag(spellNotesAcross(state), flag)
     return notes.length > 0 && notes.every((n) => hasFlag(n.marks, flag))
   }
 
@@ -412,15 +419,7 @@ export const trillNotes = (
   layer: NoteLayer,
   where: Where,
   accidental: TrillAccidental | null,
-): Draft =>
-  markedWhere(
-    draft,
-    layer,
-    where,
-    'trillAccidental',
-    accidental,
-    (n) => n.marks?.ornament === 'trill',
-  )
+): Draft => markedWhere(draft, layer, where, 'trillAccidental', accidental, isTrilled)
 
 export const speedNotes = (
   draft: Draft,

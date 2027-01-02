@@ -1,4 +1,5 @@
 import { hundredths } from '@/shared/lib'
+import { isOneOf } from '@piano/ui/lib'
 import type { PlacedNote } from '@piano/music/arrangement'
 import type { ParseKeys, TFunction } from 'i18next'
 import {
@@ -11,10 +12,12 @@ import {
   flaggedAs,
   isMarkIn,
   markFlaggable,
+  markMoved,
   markOffsetOf,
   markPlacement,
   movedLocally,
   nudgeable,
+  SPAN_FLAGS,
   spanFlagApplies,
   spanFlaggedAs,
   spellNotesAcross,
@@ -45,6 +48,7 @@ import {
   TICKS_PER_BEAT,
   type TempoFlag,
   BEAM_MARKS,
+  isSpanKind,
 } from '@piano/music'
 
 export const PROPERTY_GROUPS = [
@@ -127,6 +131,8 @@ const groupsOf = (marks: NoteMarks | undefined): ReadonlySet<PropertyGroup> =>
     ...(marks?.expression && TEMPO_EXPRESSIONS.has(marks.expression) ? (['tempo'] as const) : []),
     ...(fermataOf(marks?.articulations) ? (['pause'] as const) : []),
   ])
+
+const ofSpans = isOneOf(SPAN_FLAGS)
 
 const tempoHere = (state: EditorState) => tempoChangeAt(state.draft, chosenTick(state))
 
@@ -212,7 +218,7 @@ function markProperties(state: EditorState, t: TFunction<'editor'>): readonly Pr
       group: common,
       shown: nudgeable(mark),
       label: t('properties.offset'),
-      active: x !== 0 || y !== 0 || local,
+      active: local || markMoved(draft, mark, layoutRef),
       clear: { type: 'resetPosition' },
       offset: {
         said: t(local ? 'properties.offsetLocal' : 'properties.offsetValue', {
@@ -332,6 +338,7 @@ function noteProperties(
       FERMATA_HOLDS,
       (hold) => t('fermataHold.times', { times: hold.toLocaleString(language) }),
       (hold) => ({ type: 'fermataHold', hold }),
+      notes.some((n) => fermataOf(n.marks?.articulations)),
     ),
     valued(
       'trillAccidental',
@@ -340,6 +347,7 @@ function noteProperties(
       TRILL_ACCIDENTALS,
       (accidental) => t(`trillAccidental.${accidental}`),
       (accidental) => ({ type: 'trillAccidental', accidental }),
+      notes.some((n) => n.marks?.ornament === 'trill'),
     ),
     flag('trillUpper', 'trills', 'trillUpper'),
     valued(
@@ -385,7 +393,9 @@ function noteProperties(
     flag('noHead', 'notes', 'hideNotehead'),
     flag('uncautioned', 'accidentals', 'suppressCourtesy'),
     flag('noAccid', 'accidentals', 'hideAccidental'),
-    spanFlag('dashed', 'slurs', 'dashedSlur'),
+    state.mark?.kind === 'tie'
+      ? spanFlag('dashed', 'ties', 'dashedTie')
+      : spanFlag('dashed', 'slurs', 'dashedSlur'),
     spanFlag('editorial', 'slurs', 'editorialSlur'),
     flag('tieDashed', 'ties', 'dashedTie'),
     valued(
@@ -454,8 +464,8 @@ function noteProperties(
       id: 'feather',
       group: 'beams',
       label: t('properties.feathered'),
-      active: feather !== null,
-      clear: { type: 'flag', flag: feather ?? 'featherAccel' },
+      active: notes.some((n) => n.marks?.feather !== undefined),
+      clear: { type: 'flag', flag: 'featherAccel', turnsOn: false },
       pick: {
         value: feather,
         options: FEATHERS.map((each) => ({
@@ -485,7 +495,9 @@ export function propertiesOf(
       ...markProperties(state, t),
       ...ofNotes.filter(
         (each) =>
-          (each.group === group && !(isTie(mark.kind) && each.id === 'laissezVibrer')) ||
+          (each.group === group &&
+            ofSpans(each.id) === isSpanKind(mark.kind) &&
+            !(isTie(mark.kind) && each.id === 'laissezVibrer')) ||
           (each.id === 'markSize' && WORDED.has(mark.kind)),
       ),
     ].filter((each) => each.shown !== false)

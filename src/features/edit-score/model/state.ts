@@ -353,9 +353,9 @@ export type EditorAction =
   | { readonly type: 'simplifyAccidentals' }
   | { readonly type: 'renameChord' }
   | { readonly type: 'chordLook'; readonly look: ChordLook }
-  | { readonly type: 'courtesy'; readonly look?: Courtesy }
+  | { readonly type: 'courtesy'; readonly look?: Courtesy; readonly turnsOn?: boolean }
   | { readonly type: 'grace'; readonly kind?: GraceKind }
-  | { readonly type: 'accidental'; readonly accidental: Accidental }
+  | { readonly type: 'accidental'; readonly accidental: Accidental; readonly turnsOn?: boolean }
   | {
       readonly type: 'quarterTone'
       readonly accidental: QuarterAccidental
@@ -394,7 +394,7 @@ export type EditorAction =
   | { readonly type: 'stemLength'; readonly by: number; readonly joins?: boolean }
   | { readonly type: 'tupletSide'; readonly side: CurveSide }
   | { readonly type: 'hide' }
-  | { readonly type: 'answer'; readonly of?: AnswerPart }
+  | { readonly type: 'answer'; readonly of?: AnswerPart; readonly turnsOn?: boolean }
   | { readonly type: 'nudge'; readonly by: number }
   | {
       readonly type: 'placeMark'
@@ -465,7 +465,7 @@ export type EditorAction =
       readonly intervals: readonly AddedInterval[]
       readonly base?: IntervalBase
     }
-  | { readonly type: 'beam'; readonly beam: BeamMark | null }
+  | { readonly type: 'beam'; readonly beam: BeamMark | null; readonly turnsOn?: boolean }
   | {
       readonly type: 'beamAsEighths'
       readonly layer: NoteLayer
