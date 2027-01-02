@@ -52,6 +52,28 @@ it('drops what was typed on Escape', async () => {
   await expect.element(page.getByText('A slow waltz')).toBeVisible()
 })
 
+it('leaves words that arrived from another device alone when nothing was typed', async () => {
+  const saved: string[] = []
+  const editor = (about: string) => (
+    <Sheet title="About" laptop="popover" button={<Row opens title="About" value={about} />}>
+      <TextEditor
+        label="About"
+        initial={about}
+        maxLength={200}
+        multiline
+        onSave={(text) => saved.push(text)}
+      />
+    </Sheet>
+  )
+  const { rerender } = await render(editor('A slow waltz'))
+  await page.getByRole('button', { name: /About/ }).click()
+  await expect.element(field).toHaveValue('A slow waltz')
+  await rerender(editor('A waltz in G'))
+  await page.getByRole('button', { name: 'Done' }).click()
+  await expect.poll(() => field.elements().length).toBe(0)
+  expect(saved).toEqual([])
+})
+
 it('keeps the editor and its words when a tablet turns', async () => {
   await page.viewport(820, 1180)
   await typed()

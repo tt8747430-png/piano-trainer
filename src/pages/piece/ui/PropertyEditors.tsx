@@ -22,7 +22,8 @@ export function TextEditor({
 }) {
   const { t } = useTranslation('common')
   const laptop = useMediaQuery(LAPTOP)
-  const [text, setText] = useState(initial)
+  const [typed, setTyped] = useState<string | null>(null)
+  const text = typed ?? initial
   const keep = () => {
     if (text !== initial) onSave(text)
   }
@@ -46,7 +47,7 @@ export function TextEditor({
         value={text}
         maxLength={maxLength}
         placeholder={placeholder}
-        onChange={setText}
+        onChange={setTyped}
       />
       {laptop ? (
         <Button type="submit" className="self-end" size="large">
