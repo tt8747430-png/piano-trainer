@@ -1,11 +1,21 @@
 import type { ReactNode } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { renderHook } from 'vitest-browser-react'
+import type { Account, AuthGateway } from '@/shared/api/auth'
+import { AccountProvider } from '@/shared/lib/account'
+import { signedOut, unsynced } from '@/shared/lib/account/testing/ports'
 import { NoGroups } from '@/shared/lib/groups/testing/no-groups'
 import { SignedIn } from '@/shared/lib/account/testing/signed-in'
 import { useGroupsData } from './use-groups-data'
 
 afterEach(() => vi.restoreAllMocks())
+
+const learner = (id: string): Account => ({
+  id,
+  email: `${id}@example.com`,
+  name: id,
+  role: 'learner',
+})
 
 it('reads the groups again when the network returns, and keeps them when it goes', async () => {
   const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
@@ -37,4 +47,43 @@ it('reads the groups again when the network returns, and keeps them when it goes
     await answer()
   })
   expect(result.current.data.kind).toBe('ready')
+})
+
+it('never shows one account the groups of the account before it', async () => {
+  const group = {
+    id: 'g1',
+    name: 'Choir',
+    picture: '',
+    paint: '',
+    mine: true,
+    inviteCode: '',
+    inviteOpen: false,
+    members: 1,
+  }
+  let answering = true
+  const groups = () =>
+    answering
+      ? Promise.resolve({ ok: true, value: [group] } as const)
+      : Promise.resolve({ ok: false, reason: 'offline' } as const)
+  const shared = () => Promise.resolve({ ok: true, value: [] } as const)
+  const signIn: ((account: Account | null) => void)[] = []
+  const auth: AuthGateway = {
+    ...signedOut,
+    current: () => Promise.resolve(learner('one')),
+    onChange: (listener) => {
+      signIn.push(listener)
+      return () => undefined
+    },
+  }
+  const { result, act } = await renderHook(() => useGroupsData(), {
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <AccountProvider auth={auth} sync={unsynced} onSwitched={() => undefined}>
+        <NoGroups answers={{ groups, shared }}>{children}</NoGroups>
+      </AccountProvider>
+    ),
+  })
+  await expect.poll(() => result.current.data.kind).toBe('ready')
+  answering = false
+  await act(() => signIn.forEach((tell) => tell(learner('two'))))
+  await expect.poll(() => result.current.data.kind).toBe('failed')
 })
