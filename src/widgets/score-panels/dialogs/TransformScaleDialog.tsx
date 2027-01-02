@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useScaleNameAfterRoot } from '@/shared/i18n'
 import {
   type ScaleOf,
+  chosenTick,
   useEditorState,
   useEditorActions,
   useWrittenPitch,
@@ -54,7 +55,7 @@ export function TransformScaleDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation('editor')
   const actions = useEditorActions()
   const written = useWrittenPitch()
-  const sounding = useEditorState((state) => keyAt(state.draft, state.caret))
+  const sounding = useEditorState((state) => keyAt(state.draft, chosenTick(state)))
   const key = written.keyOf(sounding)
   const sounded = (scale: ScaleOf): ScaleOf => ({
     ...scale,

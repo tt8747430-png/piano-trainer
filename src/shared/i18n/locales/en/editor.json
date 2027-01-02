@@ -499,7 +499,8 @@
     "later": "Move later",
     "delete": "Delete movement",
     "more": "More for {{name}}",
-    "players": "Players in this movement"
+    "players": "Players in this movement",
+    "onePlayer": "A movement needs at least one player."
   },
   "instruments": {
     "solo": "Solo {{staff}}",

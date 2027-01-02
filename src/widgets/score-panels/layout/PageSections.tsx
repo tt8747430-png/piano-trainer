@@ -23,7 +23,7 @@ import { useNamedStaves } from './use-named-staves'
 
 export function PagesSection() {
   const { t } = useTranslation('editor')
-  const { draft, format, layout, change } = useLayoutEdit()
+  const { draft, ref, format, layout, change } = useLayoutEdit()
   return (
     <LayoutSection id="pages" value={t(`layout.pageSizes.${layout.pageSize}`)}>
       <Choice
@@ -62,7 +62,7 @@ export function PagesSection() {
           ))}
         </div>
       </Group>
-      <PageTemplateFields />
+      <PageTemplateFields key={ref} />
       {hasFlows(draft) ? (
         <Group>
           <Row

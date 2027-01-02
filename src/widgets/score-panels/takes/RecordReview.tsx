@@ -16,7 +16,7 @@ import {
   useStaffHeads,
   useUndoableEdit,
 } from '@/features/edit-score'
-import { barAt } from '@/entities/piece'
+import { barAt, keyAt } from '@/entities/piece'
 import { MIDDLE_C, type Midi, HANDS } from '@piano/music'
 import { notate, singleStaff } from '@piano/music/notation'
 import { Picker, Group, Row, sayUndo, Choice, Button, Toolbar } from '@piano/ui'
@@ -42,7 +42,7 @@ export function RecordReview({ take }: { take: Take }) {
   const store = useEditorStore()
   const { takes } = useScoreEditorContext()
   const undoable = useUndoableEdit()
-  const key = useEditorState((state) => state.draft.key)
+  const key = useEditorState((state) => keyAt(state.draft, state.caret))
   const draft = useEditorState((state) => state.draft)
   const fromBar = useEditorState((state) =>
     barNumber(state.draft, barAt(state.draft, state.caret).index),

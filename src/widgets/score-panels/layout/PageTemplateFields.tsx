@@ -25,6 +25,7 @@ import {
 } from '@piano/music/notation'
 import { useFramesInHand, usePageToShow, useEditorStore } from '@/features/edit-score'
 import { Button, Group, Picker, Row, Stepper, KeptField } from '@piano/ui'
+import { freeName } from './free-name'
 import { useLayoutEdit } from './layout-edit'
 import { TemplateFrames } from './TemplateFrames'
 
@@ -62,10 +63,7 @@ export function PageTemplateFields() {
   const builtIn = isBuiltInTemplate(template.id)
   const templates = knownTemplates(pages)
   const addTemplate = () => {
-    const taken = new Set(templates.map(nameOf))
-    const [name = ''] = Array.from({ length: templates.length + 1 }, (_, at) =>
-      t('layout.templateName', { n: at + 1 }),
-    ).filter((each) => !taken.has(each))
+    const name = freeName(templates.map(nameOf), (n) => t('layout.templateName', { n }))
     const added = copiedTemplate(pages, template, name)
     change({ pages: withOverride(withTemplate(pages, added), page, added.id) ?? {} })
   }

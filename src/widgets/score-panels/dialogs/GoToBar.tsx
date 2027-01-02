@@ -9,12 +9,15 @@ import {
 import { barAt, barsOf } from '@/entities/piece'
 import { Sheet, Field } from '@piano/ui'
 
+const nearest = (numbers: readonly number[], asked: number): number =>
+  numbers.reduce((best, each) => (Math.abs(each - asked) < Math.abs(best - asked) ? each : best))
+
 export function GoToBar() {
   const { t } = useTranslation('editor')
   const actions = useEditorActions()
   const { view } = useScoreEditorContext()
-  const first = useEditorState((state) => barNumber(state.draft, 0))
-  const last = useEditorState((state) => barNumber(state.draft, barsOf(state.draft).length - 1))
+  const draft = useEditorState((state) => state.draft)
+  const numbers = barsOf(draft).map((_, index) => barNumber(draft, index))
   const here = useEditorState((state) =>
     barNumber(state.draft, barAt(state.draft, state.caret).index),
   )
@@ -28,7 +31,7 @@ export function GoToBar() {
   const go = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const bar = Number.parseInt(typed ?? String(here), 10)
-    if (Number.isFinite(bar)) actions.goToBar(Math.min(Math.max(bar, first), last))
+    if (Number.isFinite(bar)) actions.goToBar(nearest(numbers, bar))
     show(false)
   }
   return (
@@ -58,7 +61,7 @@ export function GoToBar() {
             className="w-24 tabular-nums"
           />
           <span className="text-sm text-muted-foreground tabular-nums">
-            {t('goToBar.of', { count: last })}
+            {t('goToBar.of', { count: Math.max(...numbers) })}
           </span>
         </form>
       </Sheet>

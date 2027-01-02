@@ -30,6 +30,7 @@ import {
 } from '@piano/music/notation'
 import { CAPO_FRETS } from '@piano/music/arrangement'
 import { Button, Choice, Group, NumberInput, Picker, Row, KeptField } from '@piano/ui'
+import { freeName } from './free-name'
 import { printedChords } from './layout-choices'
 import { useLayoutEdit } from './layout-edit'
 import { LayoutChoices, LayoutMeasures, LayoutSection } from './LayoutSection'
@@ -270,7 +271,17 @@ function OwnStyles() {
       <Button
         tone="quiet"
         icon={Plus}
-        onClick={() => keep(withNewStyle(styles, t('layout.ownStyles.new', { n: own.length + 1 })))}
+        onClick={() =>
+          keep(
+            withNewStyle(
+              styles,
+              freeName(
+                own.map((style) => style.name ?? ''),
+                (n) => t('layout.ownStyles.new', { n }),
+              ),
+            ),
+          )
+        }
       >
         {t('layout.ownStyles.add')}
       </Button>

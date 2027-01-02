@@ -10,7 +10,7 @@ import {
   type FlowId,
 } from '@/entities/piece'
 import { type MovementEdit, useEditorState, useEditorActions } from '@/features/edit-score'
-import { Group, Row, type MenuAction, ActionMenu, RenameField } from '@piano/ui'
+import { Group, Row, type MenuAction, ActionMenu, RenameField, say } from '@piano/ui'
 
 function MovementPlayers() {
   const { t } = useTranslation('editor')
@@ -23,7 +23,10 @@ function MovementPlayers() {
   const playing = flow.players ?? players.map((player) => player.id)
   const choose = (id: string, on: boolean) => {
     const next = on ? [...playing, id] : playing.filter((each) => each !== id)
-    if (next.length === 0) return
+    if (next.length === 0) {
+      say(t('movements.onePlayer'))
+      return
+    }
     actions.dispatch({
       type: 'movement',
       edit: { kind: 'players', id: flow.id, players: next },
