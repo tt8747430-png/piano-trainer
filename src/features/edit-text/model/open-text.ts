@@ -12,6 +12,7 @@ export interface KeptText {
   readonly rev: number | null
   readonly catalogs: Catalogs
   readonly stored: boolean
+  readonly published: boolean
   readonly follows: readonly string[]
 }
 
@@ -25,25 +26,23 @@ export async function openText(
   if (!found.ok) return found
   const draft = await editing.draft(kind, id)
   if (!draft.ok) return draft
+  const live = await editing.published(kind, id)
+  if (!live.ok && (live.reason !== 'refused' || (!found.value && !draft.value))) return live
   const stamps = draft.value ? [draft.value.updatedAt] : []
-  const body = draft.value
-    ? ({ ok: true, value: draft.value.body } as const)
-    : found.value
-      ? null
-      : await editing.published(kind, id)
-  if (body && !body.ok) return body
   const text = found.value
   if (text) {
-    const asStored = (follows: readonly string[]) =>
-      ({ ok: true, value: { ...text, stored: true, follows } }) as const
-    if (!body) return asStored([])
     const compiled = compileText(kind, text.source, text.catalogs)
-    if (compiled.ok && !firstDifference(body.value, compiled.value)) return asStored(stamps)
-    if (!compiled.ok) return asStored([])
-    const published = await editing.published(kind, id)
-    if (!published.ok || firstDifference(published.value, compiled.value)) return asStored([])
+    const holds = (body: unknown) => compiled.ok && !firstDifference(body, compiled.value)
+    const published = live.ok && holds(live.value)
+    const followed = !draft.value || holds(draft.value.body)
+    if (followed || !published)
+      return {
+        ok: true,
+        value: { ...text, stored: true, published, follows: followed ? stamps : [] },
+      }
   }
-  const written = decompileText(kind, id, body?.value)
+  const body = draft.value ? draft.value.body : live.ok ? live.value : undefined
+  const written = decompileText(kind, id, body)
   if (!written.ok) return { ok: false, reason: 'failed', code: TEXT_UNREADABLE }
   return {
     ok: true,
@@ -52,6 +51,7 @@ export async function openText(
       rev: text?.rev ?? null,
       catalogs: { ru: written.value.catalog },
       stored: false,
+      published: !draft.value,
       follows: stamps,
     },
   }

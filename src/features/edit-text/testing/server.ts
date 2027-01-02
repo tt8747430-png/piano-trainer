@@ -13,6 +13,7 @@ const missing = { ok: false as const, reason: 'refused' as const }
 export function fakeServer() {
   const items = new Map<string, unknown>()
   const drafts = new Map<string, unknown>()
+  const stamps = new Map<string, string>()
   const versions = new Map<string, unknown>()
   const kept = new Map<string, { source: string; rev: number; catalogs: Catalogs }>()
   const remembered: string[] = []
@@ -48,9 +49,14 @@ export function fakeServer() {
       ),
     draft: async (kind, id) => {
       const body = drafts.get(key(kind, id))
-      return ok(body === undefined ? null : { body, meta: {}, updatedAt: 'page' })
+      return ok(
+        body === undefined
+          ? null
+          : { body, meta: {}, updatedAt: stamps.get(key(kind, id)) || 'page' },
+      )
     },
-    saveDraft: async (kind, id, { body }) => {
+    saveDraft: async (kind, id, { body, updatedAt }) => {
+      stamps.set(key(kind, id), updatedAt)
       drafts.set(key(kind, id), body)
       return ok(undefined)
     },

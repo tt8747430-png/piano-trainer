@@ -18,7 +18,14 @@ import {
 import { DRAFT_CHANGED, LISTED_UNPUBLISHED } from '@/shared/api/content-editing'
 import { localText } from '@/shared/i18n'
 import { downloadFile, FILE_FORMATS, fileTitle } from '@/shared/lib'
-import { LAPTOP, loadedPart, useFileChooser, useMediaQuery, useLocale } from '@piano/ui/lib'
+import {
+  LAPTOP,
+  loadedPart,
+  useFileChooser,
+  useMediaQuery,
+  useLocale,
+  type Locale,
+} from '@piano/ui/lib'
 import {
   catalogCounts,
   problemOfRefusal,
@@ -48,8 +55,9 @@ const LoadedEditor = loadedPart(() =>
   import('./SourceEditor').then((module) => module.SourceEditor),
 )
 
-type Language = 'en' | 'ru'
 type View = 'write' | 'preview'
+
+const LINE_SHOWN = 60
 
 const ROUTE = '/shell/admin/texts/$kind/$textId'
 
@@ -76,9 +84,8 @@ function useProblemWords() {
 }
 
 function useSaid() {
-  const { t } = useTranslation(['admin', 'editor'])
-  return (outcome: Outcome<unknown>): string | null => {
-    if (outcome.kind === 'done') return null
+  const { t } = useTranslation(['admin', 'editor', 'common'])
+  return (outcome: Exclude<Outcome<unknown>, { kind: 'done' }>, act: 'save' | 'publish') => {
     if (outcome.kind === 'refused')
       return outcome.problem.line === null
         ? t('texts.sourceBrokenAnywhere')
@@ -86,6 +93,8 @@ function useSaid() {
     if (outcome.code === LISTED_UNPUBLISHED) return t('editor:original.listedUnpublished')
     if (outcome.code === SOURCE_CHANGED) return t('texts.changedElsewhere')
     if (outcome.code === SOURCE_TABLES_MISSING) return t('texts.notSetTitle')
+    if (act === 'publish')
+      return outcome.reason === 'offline' ? t('common:actOffline') : t('texts.publishFailed')
     return outcome.reason === 'offline' ? t('texts.saveOffline') : t('texts.saveFailed')
   }
 }
@@ -207,7 +216,7 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
     },
   })
   const said = useSaid()
-  const [language, setLanguage] = useState<Language>('en')
+  const [language, setLanguage] = useState<Locale>('en')
   const [view, setView] = useState<View>('write')
   const [busy, setBusy] = useState(false)
   const askToPublish = async () => {
@@ -240,10 +249,13 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
   const title = useTitle(kind, compiled)
 
   const importPo = async (picked: File) => {
-    const outcome = editor.importPo('ru', await picked.text())
-    if (outcome.kind !== 'done') return say(t('texts.importFailed'))
-    setRefused(new Map())
-    say(t('texts.imported', { count: outcome.value }))
+    const read = editor.importPo('ru', await picked.text())
+    if (read.kind === 'broken')
+      return say(t('texts.importBroken', { at: read.at.slice(0, LINE_SHOWN) }))
+    if (read.kind === 'foreign') return say(t('texts.importFailed'))
+    const taken = new Set(read.taken)
+    setRefused((was) => new Map([...was].filter(([hash]) => !taken.has(hash))))
+    say(t('texts.imported', { count: taken.size }))
   }
   const file = useFileChooser({
     accept: '.po,text/x-gettext-translation',
@@ -287,7 +299,7 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
     setBusy(true)
     const outcome = await editor.save()
     setBusy(false)
-    if (outcome.kind !== 'done') return say(said(outcome) ?? t('texts.saveFailed'))
+    if (outcome.kind !== 'done') return say(said(outcome, 'save'))
     const fuzzy = outcome.value.ru
     say(fuzzy > 0 ? t('texts.savedFuzzy', { count: fuzzy }) : t('texts.savedNone'))
   }
@@ -306,9 +318,7 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
       outcome = await editor.publish({ overDraft })
       setBusy(false)
     }
-    say(
-      outcome.kind === 'done' ? t('texts.published') : (said(outcome) ?? t('texts.publishFailed')),
-    )
+    say(outcome.kind === 'done' ? t('texts.published') : said(outcome, 'publish'))
   }
   const exportPo = () => {
     const name = `${fileTitle(id.replace(/\//g, '-'))}.ru`
@@ -334,7 +344,7 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
   const preview = (
     <TextPreview
       compiled={compiled.ok ? compiled.value : null}
-      russian={language === 'ru'}
+      locale={language}
       problem={
         <StatusMessage
           look="line"
@@ -400,7 +410,13 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
         {wide ? null : <h2 className="section-title">{title}</h2>}
         <span className="text-sm text-muted-foreground lg:-mt-1">
           {t(`drafts.kinds.${kind}`)} ·{' '}
-          {busy ? t('texts.saving') : unsaved ? t('texts.notSaved') : t('texts.savedState')}
+          {busy
+            ? t('texts.saving')
+            : unsaved
+              ? t('texts.notSaved')
+              : editor.kept.published
+                ? t('texts.published')
+                : t('texts.savedState')}
         </span>
         {wide ? null : (
           <>

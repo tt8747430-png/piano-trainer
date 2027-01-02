@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { isRecord } from '@/shared/lib'
-import type { TextKind } from '@/shared/api/content-sources'
+import { SOURCE_CHANGED, type TextKind } from '@/shared/api/content-sources'
 import type { NetFailure } from '@/shared/api/network'
 import {
   alignCatalogs,
@@ -32,6 +32,11 @@ export type Outcome<T> =
   | { readonly kind: 'refused'; readonly problem: SourceProblem }
   | { readonly kind: 'failed'; readonly reason: NetFailure | 'unreadable'; readonly code?: string }
 
+type Imported =
+  | { readonly kind: 'done'; readonly taken: readonly string[] }
+  | { readonly kind: 'broken'; readonly at: string }
+  | { readonly kind: 'foreign' }
+
 const NO_CATALOGS: Catalogs = { ru: {} }
 
 function entryWith(entry: CatalogEntry, tgt: string): CatalogEntry {
@@ -55,6 +60,7 @@ export function useTextEditor(kind: TextKind, id: string) {
     rev: null,
     catalogs: NO_CATALOGS,
     stored: false,
+    published: false,
     follows: [],
   })
   const [work, setWork] = useState<Work>({ source: '', catalogs: NO_CATALOGS, alignedTo: '' })
@@ -140,6 +146,7 @@ export function useTextEditor(kind: TextKind, id: string) {
       rev: saved.value,
       catalogs,
       stored: true,
+      published: false,
     }))
     setWork((now) => workAfterSave(now, work, catalogs))
     return { kind: 'done', value: fuzzyCounts(kept.catalogs, catalogs) }
@@ -153,6 +160,10 @@ export function useTextEditor(kind: TextKind, id: string) {
         const problem = problemOfRefusal(compiled)
         return problem ? { kind: 'refused', problem } : { kind: 'failed', reason: 'unreadable' }
       }
+      const now = await sources.open(kind, id)
+      if (!now.ok) return { kind: 'failed', ...failureOf(now) }
+      if ((now.value?.rev ?? null) !== kept.rev)
+        return { kind: 'failed', reason: 'refused', code: SOURCE_CHANGED }
       const replaced = overDraft ? await editing.draft(kind, id) : null
       if (replaced && !replaced.ok) return { kind: 'failed', ...failureOf(replaced) }
       const title = titleOf(compiled.value)
@@ -171,11 +182,11 @@ export function useTextEditor(kind: TextKind, id: string) {
         if (saved.kind !== 'done') return saved
       }
       const published = await editing.publish(kind, id, { after: [updatedAt] })
-      return published.ok
-        ? { kind: 'done', value: published.value }
-        : { kind: 'failed', ...failureOf(published) }
+      if (!published.ok) return { kind: 'failed', ...failureOf(published) }
+      setKept((was) => ({ ...was, published: true }))
+      return { kind: 'done', value: published.value }
     },
-    [aligned, kept, dirty, save, kind, work.source, editing, id],
+    [aligned, kept, dirty, save, kind, work.source, editing, sources, id],
   )
 
   const exportPo = useCallback(
@@ -184,20 +195,21 @@ export function useTextEditor(kind: TextKind, id: string) {
   )
 
   const importPo = useCallback(
-    (language: Language, text: string): Outcome<number> => {
-      if (!aligned.ok) return { kind: 'failed', reason: 'unreadable' }
+    (language: Language, text: string): Imported => {
+      if (!aligned.ok) return { kind: 'foreign' }
       const read = readPo(text)
-      const merged = read.ok ? mergedCatalog(aligned.value[language], read.value) : read
-      if (!merged.ok) return { kind: 'failed', reason: 'unreadable' }
-      const taken = Object.entries(merged.value).filter(
-        ([hash, entry]) => aligned.value[language][hash] !== entry,
-      ).length
+      if (!read.ok) return { kind: 'broken', at: read.field }
+      const merged = mergedCatalog(aligned.value[language], read.value)
+      if (!merged.ok) return { kind: 'foreign' }
+      const taken = Object.entries(merged.value).flatMap(([hash, entry]) =>
+        aligned.value[language][hash] === entry ? [] : [hash],
+      )
       setWork((was) => ({
         source: was.source,
         alignedTo: was.source,
         catalogs: { ...aligned.value, [language]: merged.value },
       }))
-      return { kind: 'done', value: taken }
+      return { kind: 'done', taken }
     },
     [aligned],
   )

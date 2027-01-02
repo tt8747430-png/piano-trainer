@@ -232,6 +232,7 @@
     "imported_one": "Imported {{count}} translation",
     "imported_other": "Imported {{count}} translations",
     "importFailed": "This file holds none of these texts.",
+    "importBroken": "The file can’t be read here: {{at}}. Correct it, then import again.",
     "notSetTitle": "The source tables are not set up yet",
     "notSetLine": "Lessons can still be edited in place. Writing them as Markdown opens once the tables are set up.",
     "unreadableTitle": "This can’t be read as Markdown",

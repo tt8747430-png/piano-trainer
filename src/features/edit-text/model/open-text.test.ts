@@ -19,33 +19,43 @@ function storedAs(server: ReturnType<typeof fakeServer>, body: unknown) {
 async function opened(server: ReturnType<typeof fakeServer>) {
   const text = await openText(server.editing, server.sources, 'lesson', ID)
   if (!text.ok) throw new Error('The text opens')
-  const { source, catalogs, rev, stored, follows } = text.value
-  return { body: compileText('lesson', source, catalogs), rev, stored, follows }
+  const { source, catalogs, ...rest } = text.value
+  return { body: compileText('lesson', source, catalogs), ...rest }
 }
 
 const PAGE = editedLesson('Written on the page.')
 const TEXT = editedLesson('Saved as text.')
 
 it.each([
-  ['the saved text', LESSON, undefined, { body: LESSON, rev: 3, stored: true, follows: [] }],
+  [
+    'the saved text',
+    LESSON,
+    undefined,
+    { body: LESSON, rev: 3, stored: true, published: true, follows: [] },
+  ],
   [
     'a newer draft from the page',
     LESSON,
     PAGE,
-    { body: PAGE, rev: 3, stored: false, follows: ['page'] },
+    { body: PAGE, rev: 3, stored: false, published: false, follows: ['page'] },
   ],
-  ['saved text not yet published', TEXT, PAGE, { body: TEXT, rev: 3, stored: true, follows: [] }],
+  [
+    'saved text not yet published',
+    TEXT,
+    PAGE,
+    { body: TEXT, rev: 3, stored: true, published: false, follows: [] },
+  ],
   [
     'a draft with no text yet',
     undefined,
     PAGE,
-    { body: PAGE, rev: null, stored: false, follows: ['page'] },
+    { body: PAGE, rev: null, stored: false, published: false, follows: ['page'] },
   ],
   [
     'the published lesson',
     undefined,
     undefined,
-    { body: LESSON, rev: null, stored: false, follows: [] },
+    { body: LESSON, rev: null, stored: false, published: true, follows: [] },
   ],
 ])('opens %s', async (_, text, draft, { body, ...rest }) => {
   const server = fakeServer()

@@ -1,4 +1,4 @@
-import { useLocale, type LocalText } from '@piano/ui/lib'
+import { useLocale, type Locale, type LocalText } from '@piano/ui/lib'
 import { Suspense, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { courseById } from '@/entities/course'
@@ -65,11 +65,11 @@ function Title({ compiled }: { compiled: Compiled }) {
 
 export function TextPreview({
   compiled,
-  russian,
+  locale,
   problem,
 }: {
   compiled: Compiled | null
-  russian: boolean
+  locale: Locale
   problem: ReactNode
 }) {
   const { t } = useTranslation('admin')
@@ -83,19 +83,16 @@ export function TextPreview({
   ) : (
     problem
   )
+  const title = locale === 'ru' ? t('texts.previewRu') : t('texts.preview')
   return (
     <section
-      aria-label={russian ? t('texts.previewRu') : t('texts.preview')}
+      aria-label={title}
       className="flex min-w-0 flex-col gap-4 card px-4 py-4 lg:max-h-full lg:overflow-y-auto lg:p-6"
     >
-      <h2 className="section-label">{russian ? t('texts.previewRu') : t('texts.preview')}</h2>
-      {russian ? (
-        <Suspense fallback={null}>
-          <InLocale locale="ru">{shown}</InLocale>
-        </Suspense>
-      ) : (
-        shown
-      )}
+      <h2 className="section-label">{title}</h2>
+      <Suspense fallback={null}>
+        <InLocale locale={locale}>{shown}</InLocale>
+      </Suspense>
     </section>
   )
 }
