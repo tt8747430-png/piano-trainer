@@ -1,10 +1,15 @@
 import { useMemo } from 'react'
-import { examplesRead, lessonTexts, parseLessonDraft, type Lesson } from '@/entities/lesson'
+import {
+  cellsTranslated,
+  examplesRead,
+  parseLesson,
+  parseLessonDraft,
+  type Lesson,
+} from '@/entities/lesson'
 import { readParsed, useContentDraft, type DraftSpec } from './use-content-draft'
 
 const filled = (lesson: Lesson) =>
-  lessonTexts(lesson).every(({ text }) => text.en.trim() !== '' && text.ru.trim() !== '') &&
-  examplesRead(lesson)
+  parseLesson(lesson.id, lesson).ok && cellsTranslated(lesson.sections) && examplesRead(lesson)
 
 export function useLessonDraft(lesson: Lesson, id: string) {
   const spec = useMemo<DraftSpec<Lesson>>(

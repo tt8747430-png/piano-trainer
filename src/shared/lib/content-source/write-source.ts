@@ -7,6 +7,7 @@ import {
   type InlinePart,
 } from '@/shared/lib/inline-markup'
 import { parseNoteName, readChordSymbol } from '@piano/music'
+import { SIGN_PLACES, withMarkdownSigns } from './markdown-signs'
 import { segmentsInOrder, type Catalog, type CatalogEntry } from './catalog'
 import {
   isDataHash,
@@ -130,7 +131,7 @@ class Writer {
     const runs = (words: string) => runsOf(words, wrapped ? chordWords(words) : [])
     const numbers = new Map<string, number[]>()
     let n = 0
-    const markdown = writtenInline(en, (words) =>
+    const tagged = (words: string) =>
       runs(words)
         .map(({ text: run, chord }) => {
           if (chord === null) return escaped(run)
@@ -138,8 +139,8 @@ class Writer {
           numbers.set(chord, [...(numbers.get(chord) ?? []), n])
           return `{% ${tagFor(chord)} ${stringValue(chord)} /%}`
         })
-        .join(''),
-    )
+        .join('')
+    const markdown = withMarkdownSigns(writtenInline(en, tagged, SIGN_PLACES))
     const written = (each: readonly InlinePart[]) => {
       const left = new Map([...numbers].map(([chord, places]) => [chord, [...places]]))
       const literal = (run: Run): Run =>

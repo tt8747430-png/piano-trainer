@@ -74,26 +74,37 @@ const writtenAddress = (href: string): string =>
 
 type Words = (text: string) => string
 
-const italicWritten = (parts: readonly InlinePart[], wordsOf: Words): string =>
+interface Signs {
+  readonly bold: string
+  readonly italic: string
+}
+
+const OWN_SIGNS: Signs = { bold: '**', italic: '*' }
+
+const italicWritten = (parts: readonly InlinePart[], wordsOf: Words, sign: string): string =>
   grouped(parts, (part) => part.italic === true)
     .map(([italic, run]) => {
       const words = run.map((part) => wordsOf(part.text)).join('')
-      return italic ? around('*', words) : words
+      return italic ? around(sign, words) : words
     })
     .join('')
 
-const boldWritten = (parts: readonly InlinePart[], wordsOf: Words): string =>
+const boldWritten = (parts: readonly InlinePart[], wordsOf: Words, signs: Signs): string =>
   grouped(parts, (part) => part.bold === true)
     .map(([bold, run]) => {
-      const words = italicWritten(run, wordsOf)
-      return bold ? around('**', words) : words
+      const words = italicWritten(run, wordsOf, signs.italic)
+      return bold ? around(signs.bold, words) : words
     })
     .join('')
 
-export const writtenInline = (parts: readonly InlinePart[], wordsOf: Words): string =>
+export const writtenInline = (
+  parts: readonly InlinePart[],
+  wordsOf: Words,
+  signs: Signs = OWN_SIGNS,
+): string =>
   grouped(joined(parts), (part) => part.href)
     .map(([href, run]) => {
-      const words = boldWritten(run, wordsOf)
+      const words = boldWritten(run, wordsOf, signs)
       return href === undefined ? words : `[${words}](${writtenAddress(href)})`
     })
     .join('')

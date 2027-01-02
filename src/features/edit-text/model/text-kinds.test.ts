@@ -69,6 +69,17 @@ describe('contentSources', () => {
     })
   })
 
+  it.each([
+    ['a bold sign inside a word', 'Play C**♯**m and **-**C.'],
+    ['bold ending on a sign before a letter', 'x**–F4**x'],
+    ['italic inside bold inside a word', 'major*C♯m7***^♯**m'],
+    ['a letter between two bold signs', '**♯**x**♭**'],
+    ['an exclamation mark before a link', 'Listen![Triads](/lessons/triads)'],
+  ])('carries %s through the source and back', (_, line) => {
+    const read = contentSources([{ kind: 'lesson', id: 'every-block', body: editedLesson(line) }])
+    expect(read.refused).toStrictEqual([])
+  })
+
   it.each(['Am7', 'C4'])('carries a text that is only %s through the source and back', (word) => {
     const [section, ...sections] = LESSON_READ.sections
     const text = { en: word, ru: word }

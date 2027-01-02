@@ -7,7 +7,7 @@ import {
   type Course,
   type CourseRecord,
 } from '@/entities/course'
-import { examplesRead } from '@/entities/lesson'
+import { cellsTranslated, examplesRead } from '@/entities/lesson'
 import { readParsed, useContentDraft, type DraftSpec } from './use-content-draft'
 
 export function useCourseDraft(course: Course) {
@@ -24,6 +24,7 @@ export function useCourseDraft(course: Course) {
         return (
           record.ok &&
           isWholeCourse(record.value) &&
+          cellsTranslated(record.value.about ?? []) &&
           examplesRead({ sections: record.value.about ?? [] })
         )
       },

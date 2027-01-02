@@ -18,7 +18,7 @@ function writtenBlock(block: LessonBlock): LessonBlock | null {
     }
     default: {
       const texts = blockTexts(block)
-      return texts.length === 0 || texts.some(([, , text]) => hasWords(text)) ? block : null
+      return texts.length === 0 || texts.some(hasWords) ? block : null
     }
   }
 }
