@@ -1,5 +1,5 @@
 import type { GroupsPort, PlaylistShare, SharedPlaylist } from '@/shared/api/groups'
-import { sameValue } from '@/shared/lib'
+import { createInTurn, sameValue, type InTurn } from '@/shared/lib'
 import { songsKeptFor, type PlaylistNow } from './playlist-share'
 
 interface ShareWrite {
@@ -29,6 +29,14 @@ export function sharesBehind(
       sameValue(playlist.songs, share.songs)
     return same ? [] : [{ groupId: share.groupId, playlist, canEdit: share.canEdit }]
   })
+}
+
+const turns = new WeakMap<GroupsPort, InTurn>()
+
+export function sharesInTurn(port: GroupsPort): InTurn {
+  const inTurn = turns.get(port) ?? createInTurn()
+  turns.set(port, inTurn)
+  return inTurn
 }
 
 const keyOf = ({ groupId, playlist }: ShareWrite) => `${groupId} ${playlist.playlistKey}`

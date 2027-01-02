@@ -4,7 +4,8 @@ import { useLibraryLayout } from '@/entities/library'
 import { useBackOnline } from '@/shared/lib'
 import { useGroups } from '@/shared/lib/groups'
 import { say } from '@piano/ui'
-import { createShareSender, sharesBehind } from './share-writes'
+import type { SharedPlaylist } from '@/shared/api/groups'
+import { createShareSender, sharesBehind, sharesInTurn } from './share-writes'
 import type { GroupsData } from './use-groups-data'
 import { usePlaylistShare } from './use-playlist-share'
 
@@ -19,15 +20,21 @@ export function useKeepSharesCurrent(data: GroupsData, reload: () => void): void
   const [offline, setOffline] = useState(false)
   const keep = useEffectEvent(async () => {
     if (data.kind !== 'ready') return
-    const behind = sharesBehind(data.shared, (key) => {
-      const playlist = layout.playlists.find((each) => each.id === key)
-      return playlist && shareOf(playlist)
+    const behind = (shared: readonly SharedPlaylist[]) =>
+      sharesBehind(shared, (key) => {
+        const playlist = layout.playlists.find((each) => each.id === key)
+        return playlist && shareOf(playlist)
+      })
+    if (behind(data.shared).length === 0) return
+    await sharesInTurn(port)(async () => {
+      const now = await port.shared()
+      if (!now.ok) return setOffline(now.reason === 'offline')
+      const writes = behind(now.value)
+      const outcome = await send(writes)
+      setOffline(outcome.offline)
+      for (const name of outcome.refused) say(t('groups.notUpdated', { name }))
+      if (outcome.sent || writes.length === 0) reload()
     })
-    if (behind.length === 0) return
-    const outcome = await send(behind)
-    setOffline(outcome.offline)
-    for (const name of outcome.refused) say(t('groups.notUpdated', { name }))
-    if (outcome.sent) reload()
   })
   useEffect(() => {
     if (data.kind !== 'ready' || !data.shared.some((share) => share.mine)) return

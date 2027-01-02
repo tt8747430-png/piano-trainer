@@ -8,6 +8,7 @@ import { useGroups } from '@/shared/lib/groups'
 import { Field, Picker, Group, Row, Sheet, StatusMessage, Button } from '@piano/ui'
 import { groupsFailure } from '../model/groups-failure'
 import { songsKeptFor, type PlaylistNow } from '../model/playlist-share'
+import { sharesInTurn } from '../model/share-writes'
 import { useGroupsData } from '../model/use-groups-data'
 
 type Choice = Readonly<Record<string, 'view' | 'edit' | null>>
@@ -113,18 +114,20 @@ export function SharePlaylistSheet({
     )
   const save = async () => {
     setBusy(true)
-    const results = await Promise.all(
-      changes.map(([groupId, choice]) =>
-        choice
-          ? port.share(
-              groupId,
-              songsKeptFor(
-                playlist,
-                online.find((each) => each.groupId === groupId),
-              ),
-              choice === 'edit',
-            )
-          : port.unshare(groupId, playlist.playlistKey),
+    const results = await sharesInTurn(port)(() =>
+      Promise.all(
+        changes.map(([groupId, choice]) =>
+          choice
+            ? port.share(
+                groupId,
+                songsKeptFor(
+                  playlist,
+                  online.find((each) => each.groupId === groupId),
+                ),
+                choice === 'edit',
+              )
+            : port.unshare(groupId, playlist.playlistKey),
+        ),
       ),
     )
     setBusy(false)
