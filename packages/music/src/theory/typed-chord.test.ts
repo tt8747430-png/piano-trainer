@@ -5,6 +5,7 @@ import {
   namedRoots,
   printedParts,
   readChordEntry,
+  rootsInCapitals,
   typedChord,
   type ChordRoots,
 } from './chord-symbol'
@@ -55,6 +56,25 @@ describe('a chord typed as Dorico reads it', () => {
   ])('reads a chord over a chord, a bass after a comma and no chord: %s is %s', (typed, symbol) => {
     expect(read(typed)).toBe(symbol)
   })
+})
+
+it.each([
+  ['C add9', 'Cadd9'],
+  ['eb dim', 'E♭°'],
+  ['c aug', 'C+'],
+  ['c7 b9', 'C7♭9'],
+  ['C dom7', 'C7'],
+  ['am7 / g', 'Am7/G'],
+])('reads the quality typed after a space: %s is %s', (typed, symbol) => {
+  expect(read(typed)).toBe(symbol)
+})
+
+it.each([
+  ['c dim', 'C dim'],
+  ['c b9', 'C B9'],
+  ['d a g', 'D A G'],
+])('capitalises the roots of a line and not its words: %s', (typed, capitals) => {
+  expect(rootsInCapitals(typed)).toBe(capitals)
 })
 
 it('leaves a comma inside brackets alone', () => {

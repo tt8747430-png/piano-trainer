@@ -179,12 +179,16 @@ export function parseChordSymbol(symbol: string): Chord {
   throw new ChordSymbolError(symbol)
 }
 
-export function rootsInCapitals(typed: string): string {
-  return typed.replace(
-    /(^|[\s,;|/])([a-h])(?![^(]*\))/g,
-    (_, before: string, letter: string) => before + letter.toUpperCase(),
-  )
-}
+const capital = (_: string, before: string, letter: string) => before + letter.toUpperCase()
+
+export const rootsInCapitals = (typed: string): string =>
+  typed.replace(/(^|[\s,;|/])([a-h])(?!dd|im|lt|om|ug|alf)(?![^(]*\))/g, capital)
+
+const rootsOfChord = (typed: string): string =>
+  typed
+    .trim()
+    .replace(/\s*([,;|/])\s*/g, '$1')
+    .replace(/(^|[,;|/])([a-h])(?![^(]*\))/g, capital)
 
 const GERMAN_FLATS = ['eses', 'ses']
 const GERMAN_ROOT = /(^|\/)([A-H])(isis|eses|ses|is|es|s(?!us))?(?![♭b])/g
@@ -210,7 +214,7 @@ function slashesOf(typed: string): string {
 }
 
 export const typedChord = (typed: string, roots: ChordRoots = 'letters'): string =>
-  slashesOf(rootsInCapitals(typed.trim())).replace(GERMAN_ROOT, lettersOfGerman(roots))
+  slashesOf(rootsOfChord(typed)).replace(GERMAN_ROOT, lettersOfGerman(roots))
 
 export function readChordSymbol(typed: string): Chord | null {
   try {
