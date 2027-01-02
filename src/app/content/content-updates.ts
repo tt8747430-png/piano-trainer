@@ -1,6 +1,7 @@
 import {
   bundledContent,
   fetchContentUpdates,
+  fetchedOver,
   keepContent,
   type ContentCache,
   type ContentRemote,
@@ -10,7 +11,7 @@ export async function applyKeptContent(
   cache: ContentCache,
   report: (thrown: unknown, path: string) => void = () => undefined,
 ): Promise<number> {
-  const items = await cache.all()
+  const items = (await cache.all()).filter(fetchedOver(bundledContent().version))
   keepContent(items, ({ kind, id, field, problem }) =>
     report(
       new Error(`Content ${kind} ${id} is refused at ${field || 'the row'}: ${problem}`),

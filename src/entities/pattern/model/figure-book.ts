@@ -39,10 +39,13 @@ const GROUP_LIST = { rh: 'rh-figure-group', lh: 'lh-figure-group' } as const
 function handFigures<F extends Figure>(
   hand: FigureHand,
   rows: readonly FigureRow[],
-  read: (row: FigureRow) => F,
+  read: (row: FigureRow) => F | undefined,
 ): HandFigures<F> {
   const entries = new Map(
-    rows.map((row) => [figureCode(row), { name: row.name, figure: read(row) }] as const),
+    rows.flatMap((row) => {
+      const figure = read(row)
+      return figure ? [[figureCode(row), { name: row.name, figure }] as const] : []
+    }),
   )
   const ids = [...entries.keys()]
   return {
@@ -51,7 +54,10 @@ function handFigures<F extends Figure>(
       .map(({ key: id, name }) => ({
         id,
         name,
-        figures: rows.filter((row) => row.group === id).map(figureCode),
+        figures: rows
+          .filter((row) => row.group === id)
+          .map(figureCode)
+          .filter((code) => entries.has(code)),
       }))
       .filter((group) => group.figures.length > 0),
     has: (id): id is string => typeof id === 'string' && entries.has(id),
@@ -71,22 +77,17 @@ const book = perContentRevision((): FigureBook => {
       row.figure.kind === 'events' ? [[figureCode(row), readEvents(row.figure)] as const] : [],
     ),
   )
-  const named = (id: string): EventFigure => {
-    const figure = events.get(id)
-    if (!figure) throw new RangeError(`Figure rh-${id} is not an events figure in the content`)
-    return figure
-  }
-  const rh = handFigures('rh', ofHand('rh'), ({ figure }): Figure => {
+  const rh = handFigures('rh', ofHand('rh'), ({ figure }): Figure | undefined => {
     if (figure.kind === 'events') return readEvents(figure)
-    const withoutTune = named(figure.withoutTune)
-    return figure.use === 'ends'
-      ? { kind: 'tune', use: 'ends', between: named(figure.between), withoutTune }
-      : { kind: 'tune', use: figure.use, withoutTune }
+    const withoutTune = events.get(figure.withoutTune)
+    if (!withoutTune) return undefined
+    if (figure.use !== 'ends') return { kind: 'tune', use: figure.use, withoutTune }
+    const between = events.get(figure.between)
+    return between && { kind: 'tune', use: 'ends', between, withoutTune }
   })
-  const lh = handFigures('lh', ofHand('lh'), ({ id, figure }) => {
-    if (figure.kind !== 'events') throw new RangeError(`Figure ${id} is no events figure`)
-    return readEvents(figure)
-  })
+  const lh = handFigures('lh', ofHand('lh'), ({ figure }) =>
+    figure.kind === 'events' ? readEvents(figure) : undefined,
+  )
   const defaultOf = (hand: FigureHand) => {
     const chosen = ofHand(hand).find((row) => row.defaultFor === 'withoutTune')
     if (!chosen) throw new Error(`figureBook: no ${hand} figure is the default without a tune`)
@@ -105,6 +106,9 @@ const book = perContentRevision((): FigureBook => {
 })
 
 export const figureBook = (): FigureBook => book()
+
+export const hasFigures = ({ rh, lh }: { readonly rh: string; readonly lh: string }): boolean =>
+  book().rh.has(rh) && book().lh.has(lh)
 
 export const isRightFigureId = (value: unknown): value is RightFigureId => book().rh.has(value)
 

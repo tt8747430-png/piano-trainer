@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { keepContent } from '@/shared/api/content'
 import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
 import { isRecord } from '@/shared/lib'
@@ -84,5 +84,22 @@ describe('the song collections', () => {
     expect(isSongCollectionId('carols')).toBe(false)
     expect(inMethodBook('called-to-play', 'house')).toBe(true)
     expect(inMethodBook('seven-types', 'house')).toBe(false)
+  })
+})
+
+describe('a song the songs row does not list', () => {
+  afterEach(() => keepContent([]))
+
+  it('is left out, and the others stay', () => {
+    const row = SNAPSHOT_FIXTURE.find(({ kind, id }) => kind === 'collection' && id === 'songs')
+    if (!row || !isRecord(row.body) || !Array.isArray(row.body.collections))
+      throw new Error('no songs row')
+    const collections = row.body.collections.filter(isRecord).map((each) => ({
+      ...each,
+      entries: Array.isArray(each.entries) ? each.entries.filter((entry) => entry !== 'house') : [],
+    }))
+    keepContent([{ ...row, version: 'later', body: { ...row.body, collections } }])
+    expect(entryById('house')).toBeUndefined()
+    expect(songCollections().length).toBeGreaterThan(0)
   })
 })

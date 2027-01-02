@@ -9,7 +9,7 @@ function rowsOf(view: {
   open: string | null
   refused: ReadonlyMap<string, string>
 }) {
-  const segments = extractSegments(SOURCE)
+  const segments = extractSegments(SOURCE, { ru: {} })
   const catalogs = alignCatalogs('', SOURCE, { ru: {} })
   if (!segments.ok || !catalogs.ok) throw new Error('the source does not read')
   const [first, second] = segments.value

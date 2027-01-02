@@ -27,7 +27,7 @@ const ONE = 'Stack two thirds on a root and you have a triad.'
 const TWO = 'A triad turned upside down is an inversion.'
 
 function translated(source: string): Catalog {
-  const read = extractSegments(source)
+  const read = extractSegments(source, { ru: {} })
   if (!read.ok) throw new Error(read.problem)
   return Object.fromEntries(
     read.value.map(({ hash, context, src }) => [

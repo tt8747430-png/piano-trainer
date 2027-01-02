@@ -1,4 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import { keepContent } from '@/shared/api/content'
+import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
+import { isRecord } from '@/shared/lib'
 import { catalogPatternItems } from './book'
 import { defaultStyleId, styleBook, styleVariations, variationParts } from './styles'
 
@@ -45,5 +48,17 @@ describe('styleBook', () => {
 
   it('takes the style of the lowest order as the default', () => {
     expect(defaultStyleId()).toBe('pop-1')
+  })
+})
+
+describe('a style whose figure this version cannot read', () => {
+  afterEach(() => keepContent([]))
+
+  it('is left out, and the others stay', () => {
+    const row = SNAPSHOT_FIXTURE.find(({ kind, id }) => kind === 'style' && id === 'waltz')
+    if (!row || !isRecord(row.body)) throw new Error('no style')
+    const body = { ...row.body, variations: [{ rh: 'not-yet', lh: 'not-yet' }] }
+    keepContent([{ ...row, version: 'later', body }])
+    expect(styleBook([]).styles.map(({ id }) => id)).toStrictEqual(['pop-1', 'slow-blues'])
   })
 })

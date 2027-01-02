@@ -4,7 +4,7 @@ import { contentSnapshot } from './snapshot-plugin.ts'
 
 export const root = fileURLToPath(new URL('../..', import.meta.url))
 
-export const contentServer = (from = 'none') =>
+export const contentServer = (from) =>
   createServer({
     root,
     configFile: false,

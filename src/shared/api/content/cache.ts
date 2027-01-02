@@ -9,13 +9,17 @@ export interface ContentItem {
   readonly body: unknown
 }
 
+export interface CachedContent extends ContentItem {
+  readonly over?: string | undefined
+}
+
 interface ContentChange {
-  readonly put: readonly ContentItem[]
+  readonly put: readonly CachedContent[]
   readonly remove: readonly Omit<ContentItem, 'version' | 'body'>[]
 }
 
 export interface ContentCache {
-  all(): Promise<readonly ContentItem[]>
+  all(): Promise<readonly CachedContent[]>
   change(change: ContentChange): Promise<void>
 }
 
@@ -27,11 +31,15 @@ export const isContentItem = (value: unknown): value is ContentItem =>
   typeof value.version === 'string' &&
   'body' in value
 
+const isCachedContent = (value: unknown): value is CachedContent =>
+  isContentItem(value) &&
+  (!('over' in value) || value.over === undefined || typeof value.over === 'string')
+
 const DATABASE = 'pt-content'
 const STORE = 'items'
 
-function createMemoryContentCache(items: readonly ContentItem[] = []): ContentCache {
-  const held = new Map(items.map((item) => [contentKey(item.kind, item.id), item]))
+function createMemoryContentCache(): ContentCache {
+  const held = new Map<string, CachedContent>()
   return {
     all: async () => [...held.values()],
     change: async ({ put, remove }) => {
@@ -67,7 +75,7 @@ export function createBrowserContentCache(
       settle(async () => {
         const store = (await database()).transaction(STORE).objectStore(STORE)
         const kept: unknown[] = await answered(store.getAll())
-        return kept.filter(isContentItem)
+        return kept.filter(isCachedContent)
       }, []),
     change: ({ put, remove }) =>
       settle(async () => {

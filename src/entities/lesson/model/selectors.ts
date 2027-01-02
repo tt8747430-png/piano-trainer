@@ -1,5 +1,5 @@
 import { STAGES, stepIdOf, type StepId } from '@/entities/step/@x/lesson'
-import { bundledContent, keptContent } from '@/shared/api/content'
+import { bundledContent, contentRow, keptContent } from '@/shared/api/content'
 import { journeySteps, parseJourney, type Chapter, type Journey, type JourneyStep } from './journey'
 import { parseLesson } from './lesson-schema'
 import type { Lesson } from './types'
@@ -52,13 +52,10 @@ interface Catalog {
 let built: Catalog | undefined
 
 function catalog(): Catalog {
-  const kept = keptContent()
+  const { revision } = keptContent()
   const bundled = bundledContent()
-  if (built?.revision === kept.revision && built.bundled === bundled) return built
-  const read = (id: string) => {
-    const parse = (body: unknown) => parseLesson(id, body)
-    return kept.read('lesson', id, parse) ?? bundled.read('lesson', id, parse)
-  }
+  if (built?.revision === revision && built.bundled === bundled) return built
+  const read = (id: string) => contentRow('lesson', id, (body) => parseLesson(id, body))
   const lessons = new Map<string, Lesson>()
   for (const id of BUNDLED_LESSON_IDS) {
     const lesson = read(id)
@@ -74,8 +71,7 @@ function catalog(): Catalog {
   const journeys = bundled
     .ids('journey')
     .flatMap((id): Journey[] => {
-      const parse = (body: unknown) => parseJourney(id, body)
-      const journey = kept.read('journey', id, parse) ?? bundled.read('journey', id, parse)
+      const journey = contentRow('journey', id, (body) => parseJourney(id, body))
       if (!journey) return []
       return [
         {
@@ -91,7 +87,7 @@ function catalog(): Catalog {
     })
     .sort(byStage)
   built = {
-    revision: kept.revision,
+    revision,
     bundled,
     lessons,
     list: [...lessons.values()],

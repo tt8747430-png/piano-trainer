@@ -1,11 +1,21 @@
 import { lastPart } from '@/shared/lib'
 import { parseCollection, type CollectionRow } from '@/entities/book'
-import { isWholeCourse, parseCourseOrder, parseCourseRecord } from '@/entities/course'
+import {
+  isWholeCourse,
+  parseCourseOrder,
+  parseCourseRecord,
+  parseTemplate,
+} from '@/entities/course'
 import { parseDocument } from '@/entities/document'
 import { parseExercise } from '@/entities/exercise'
 import { parseGroup } from '@/entities/group'
-import { parseJourney, parseLesson, type Lesson, type LessonSection } from '@/entities/lesson'
-import { parseTemplate } from '@/entities/course'
+import {
+  parseJourney,
+  parseLesson,
+  unreadExample,
+  type Lesson,
+  type LessonSection,
+} from '@/entities/lesson'
 import { parseFigureRow, parsePattern, parseStyle } from '@/entities/pattern'
 import {
   lineMark,
@@ -240,6 +250,29 @@ function linksOf(row: ContentRow): Link[] {
   }
 }
 
+function sectionsOf({ kind, id, body }: ContentRow): readonly LessonSection[] {
+  if (kind === 'lesson') {
+    const lesson = parseLesson(lastPart(id), body)
+    return lesson.ok ? lesson.value.sections : []
+  }
+  if (kind !== 'course' && kind !== 'catalog') return []
+  const parsed = kind === 'course' ? parseCourseRecord(id, body) : parseCourseOrder(body)
+  return (parsed.ok && parsed.value.about) || []
+}
+
+function unlistedPieces(rows: readonly ContentRow[]): string[] {
+  const listed = new Set(
+    rows.flatMap((row) => (row.kind === 'collection' ? linksOf(row).map(({ to }) => to) : [])),
+  )
+  return rows.flatMap((row) => {
+    if (row.kind !== 'piece' || listed.has(`piece ${row.id}`)) return []
+    const piece = parsePieceRow(row.id, row.body)
+    return piece.ok && !('collection' in piece.value)
+      ? [`piece ${row.id}: is in no song collection`]
+      : []
+  })
+}
+
 const TRAINERS = TRAINER_IDS.flatMap((id) => [
   `trainer ${id}`,
   ...drillsOf(id).map((drill) => `trainer ${id}/${drill}`),
@@ -272,5 +305,9 @@ export function contentProblems(rows: readonly ContentRow[]): readonly string[] 
   const dangling = danglingLinks(rows).map(
     ({ kind, id, field, to }) => `${kind} ${id}: ${field} links to ${to}, which is not there`,
   )
-  return [...refused, ...unlisted, ...dangling]
+  const unread = rows.flatMap((row) => {
+    const problem = unreadExample({ sections: sectionsOf(row) })
+    return problem === null ? [] : [`${row.kind} ${row.id}: "${problem}" cannot be read as music`]
+  })
+  return [...refused, ...unlisted, ...unlistedPieces(rows), ...unread, ...dangling]
 }

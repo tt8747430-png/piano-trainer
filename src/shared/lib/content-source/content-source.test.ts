@@ -19,7 +19,7 @@ ${body}
 `
 
 function segmentsOf(source: string): readonly Segment[] {
-  const read = extractSegments(source)
+  const read = extractSegments(source, { ru: {} })
   if (!read.ok) throw new Error(read.problem)
   return read.value
 }
@@ -347,5 +347,15 @@ describe('writeSource', () => {
     const { source, catalog } = writeSource({ front: { id: 'x' }, texts: {}, body })
     const read = readSource(source, { ru: catalog })
     expect(read.ok && read.value.body).toEqual(body)
+  })
+
+  it('keeps two translations of the same words apart, through an edit elsewhere too', () => {
+    const said = (en: string, ru: string) =>
+      ({ kind: 'paragraph', text: { en, ru }, data: {} }) as const
+    const body = [said('Third', 'Третий'), said('Third', 'Терция'), said('Third', 'Третий')]
+    const { source, catalog } = writeSource({ front: { id: 'x' }, texts: {}, body })
+    const read = readSource(source, { ru: catalog })
+    expect(read.ok && read.value.body).toEqual(body)
+    expect(aligned(source, `${source}\nPlay it.\n`, catalog)).toMatchObject(catalog)
   })
 })

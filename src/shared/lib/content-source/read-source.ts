@@ -2,8 +2,8 @@ import type { LocalText } from '@piano/ui/lib'
 import Markdoc, { type Node } from '@markdoc/markdoc'
 import { inlineText, isSafeHref, type InlinePart } from '@/shared/lib/inline-markup'
 import { refused, type Parsed } from '@/shared/lib/schema'
-import type { Catalog, Catalogs } from './catalog'
-import { filled, hasPlaceholder, placeholderProblem, segment, type ShownSegment } from './segment'
+import { segmentsIn, type Catalog, type Catalogs } from './catalog'
+import { filled, hasPlaceholder, placeholderProblem, type ShownSegment } from './segment'
 import {
   isDataValue,
   type DataHash,
@@ -262,9 +262,10 @@ function readWith(source: string, translate: Translate): Parsed<SourceDocument> 
 }
 
 function translated(catalog: Catalog): Translate {
+  const next = segmentsIn(catalog)
   return (context, { src, shown }) => {
     const en = filled(src, shown)
-    const entry = catalog[segment(context, src).hash]
+    const entry = catalog[next(context, src).hash]
     if (!entry || entry.state !== 'translated' || entry.tgt === '')
       return { ok: true, value: { en, ru: en } }
     const problem = placeholderProblem(src, entry.tgt)
@@ -276,10 +277,14 @@ function translated(catalog: Catalog): Translate {
 export const readSource = (source: string, catalogs: Catalogs): Parsed<SourceDocument> =>
   readWith(source, translated(catalogs.ru))
 
-export function extractSegments(source: string): Parsed<readonly ShownSegment[]> {
+export function extractSegments(
+  source: string,
+  catalogs: Catalogs,
+): Parsed<readonly ShownSegment[]> {
+  const next = segmentsIn(catalogs.ru)
   const segments: ShownSegment[] = []
   const read = readWith(source, (context, { src, shown }) => {
-    segments.push({ ...segment(context, src), shown })
+    segments.push({ ...next(context, src), shown })
     const en = filled(src, shown)
     return { ok: true, value: { en, ru: en } }
   })

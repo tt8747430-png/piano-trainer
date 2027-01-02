@@ -5,6 +5,7 @@ import {
   parseCourseOrderDraft,
   type CourseOrder,
 } from '@/entities/course'
+import { examplesRead } from '@/entities/lesson'
 import { readParsed, useContentDraft, type DraftSpec } from './use-content-draft'
 
 export function useCourseOrderDraft() {
@@ -13,6 +14,7 @@ export function useCourseOrderDraft() {
       kind: 'catalog',
       id: COURSE_ORDER_ID,
       read: (body) => readParsed(parseCourseOrderDraft(body)),
+      publishable: ({ about = [] }) => examplesRead({ sections: about }),
       write: (value) => ({ body: value, meta: {} }),
       fallback: { courses: allCourses().map((course) => course.id) },
     }),

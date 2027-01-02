@@ -24,9 +24,9 @@ export function alignCatalogs(
   next: string,
   catalogs: Catalogs,
 ): Parsed<Catalogs> {
-  const after = extractSegments(next)
+  const after = extractSegments(next, catalogs)
   if (!after.ok) return after
-  const before = extractSegments(previous)
+  const before = extractSegments(previous, catalogs)
   return {
     ok: true,
     value: { ru: alignSegments(before.ok ? before.value : [], after.value, catalogs.ru) },

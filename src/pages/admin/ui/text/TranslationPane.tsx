@@ -20,9 +20,12 @@ export function TranslationPane({
   const { t } = useTranslation('admin')
   const [filter, setFilter] = useState<TranslationFilter>('all')
   const [open, setOpen] = useState<string | null>(null)
-  const segments = useMemo(() => extractSegments(editor.source), [editor.source])
-  const { catalogs } = editor
-  if (!segments.ok || !catalogs.ok)
+  const { source, catalogs } = editor
+  const segments = useMemo(
+    () => catalogs.ok && extractSegments(source, catalogs.value),
+    [source, catalogs],
+  )
+  if (!catalogs.ok || !segments || !segments.ok)
     return <StatusMessage look="line" title={t('texts.sourceBrokenAnywhere')} />
   const catalog = catalogs.value.ru
   const counts = catalogCounts(catalog)

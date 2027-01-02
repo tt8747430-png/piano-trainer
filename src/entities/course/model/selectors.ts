@@ -1,4 +1,10 @@
-import { bundledContent, keptContent, perContentRevision } from '@/shared/api/content'
+import {
+  bundledContent,
+  contentIds,
+  contentRow,
+  keptContent,
+  perContentRevision,
+} from '@/shared/api/content'
 import { pieceById, type PieceId } from '@/entities/piece/@x/course'
 import type { Stage, StepId } from '@/entities/step/@x/course'
 import { parseLesson, type About, type Lesson } from '@/entities/lesson/@x/course'
@@ -6,14 +12,7 @@ import { groupsOf } from '@/entities/group/@x/course'
 
 import { parseCourseOrder, parseCourseRecord, type CourseOrder } from './course-schema'
 import { COURSE_ORDER_ID, inCourseOrder } from './order'
-import {
-  courseLessonStep,
-  isWholeCourse,
-  levelLook,
-  type Course,
-  type CourseRecord,
-  type CourseShelf,
-} from './types'
+import { courseLessonStep, isWholeCourse, levelLook, type Course, type CourseShelf } from './types'
 
 export const courseShelves = perContentRevision((): readonly CourseShelf[] =>
   groupsOf('course-shelf').map(({ key, name }) => ({ key, name })),
@@ -37,27 +36,16 @@ interface Catalog {
 let built: Catalog | undefined
 
 const readOrder = (): CourseOrder | undefined =>
-  keptContent().read('catalog', COURSE_ORDER_ID, parseCourseOrder) ??
-  bundledContent().read('catalog', COURSE_ORDER_ID, parseCourseOrder)
+  contentRow('catalog', COURSE_ORDER_ID, parseCourseOrder)
 
 function catalog(): Catalog {
-  const kept = keptContent()
+  const { revision } = keptContent()
   const bundled = bundledContent()
-  if (built?.revision === kept.revision && built.bundled === bundled) return built
-  const lessonOf = (courseId: string, id: string): Lesson | undefined => {
-    const parse = (body: unknown) => parseLesson(id, body)
-    const rowId = `${courseId}/${id}`
-    return kept.read('lesson', rowId, parse) ?? bundled.read('lesson', rowId, parse)
-  }
-  const recordOf = (id: string): CourseRecord | undefined => {
-    const parse = (body: unknown) => parseCourseRecord(id, body)
-    const update = kept.read('course', id, parse)
-    const base = bundled.read('course', id, parse)
-    return base && update ? { ...base, ...update } : (update ?? base)
-  }
-  const ids = [...new Set([...BUNDLED_COURSE_IDS, ...kept.ids('course')])]
-  const listed = ids.flatMap((id): Course[] => {
-    const record = recordOf(id)
+  if (built?.revision === revision && built.bundled === bundled) return built
+  const lessonOf = (courseId: string, id: string): Lesson | undefined =>
+    contentRow('lesson', `${courseId}/${id}`, (body) => parseLesson(id, body))
+  const listed = contentIds('course').flatMap((id): Course[] => {
+    const record = contentRow('course', id, (body) => parseCourseRecord(id, body))
     if (!record || !isWholeCourse(record)) return []
     const { title, line, summary, shelf, stage, weeks, songs = [], about } = record
     if (!courseShelf(shelf)) return []
@@ -81,7 +69,7 @@ function catalog(): Catalog {
   })
   const courses = inCourseOrder(listed, readOrder())
   built = {
-    revision: kept.revision,
+    revision,
     bundled,
     courses,
     index: new Map(courses.map((course) => [course.id, course])),

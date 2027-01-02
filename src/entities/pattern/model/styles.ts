@@ -13,6 +13,7 @@ import {
 import type { BassSound } from '@piano/music'
 import type { DrumKit } from '@/shared/lib/schedule'
 import type { BookPattern } from './book'
+import { hasFigures } from './figure-book'
 import { figurePattern } from './figure-pattern'
 import {
   parseStyle,
@@ -84,7 +85,9 @@ const readStyle = (written: StyleEntry): Style => {
 }
 
 const builtInStyles = perContentRevision((): readonly Style[] =>
-  inContentOrder(contentOfKind('style', parseStyle)).map(readStyle),
+  inContentOrder(contentOfKind('style', parseStyle))
+    .filter(({ variations }) => variations.every(hasFigures))
+    .map(readStyle),
 )
 
 const patternStyle = (pattern: BookPattern): Style => ({

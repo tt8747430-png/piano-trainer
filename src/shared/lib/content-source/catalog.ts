@@ -1,4 +1,4 @@
-import type { Segment } from './segment'
+import { segment, type Segment } from './segment'
 
 export type EntryState = 'translated' | 'fuzzy' | 'untranslated' | 'obsolete'
 
@@ -11,6 +11,31 @@ export interface CatalogEntry {
 }
 
 export type Catalog = Readonly<Record<string, CatalogEntry>>
+
+export function segmentsInOrder() {
+  const met = new Map<string, number>()
+  return (
+    context: string,
+    src: string,
+    apart: (first: Segment, again: Segment) => boolean,
+  ): Segment => {
+    const first = segment(context, src)
+    const nth = (met.get(first.hash) ?? 0) + 1
+    met.set(first.hash, nth)
+    if (nth === 1) return first
+    const again = segment(`${context} ${nth}`, src)
+    return apart(first, again) ? again : first
+  }
+}
+
+export function segmentsIn(catalog: Catalog): (context: string, src: string) => Segment {
+  const next = segmentsInOrder()
+  const isHeld = (_: Segment, { hash }: Segment) => {
+    const entry = catalog[hash]
+    return entry !== undefined && entry.state !== 'obsolete'
+  }
+  return (context, src) => next(context, src, isHeld)
+}
 
 export interface Catalogs {
   readonly ru: Catalog

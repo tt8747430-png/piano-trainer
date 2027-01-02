@@ -10,6 +10,10 @@ const lessonOf = (block: LessonBlock): Lesson => ({
   sections: [{ heading: text, blocks: [block] }],
 })
 const link = (target: LessonLink): LessonBlock => ({ kind: 'link', title: text, target })
+const voiced = (hands: string): LessonBlock => ({
+  kind: 'voicings',
+  voicings: [{ symbol: 'G7', hands }],
+})
 const versions = (...symbols: string[]): LessonBlock => ({
   kind: 'variants',
   variants: symbols.map((symbol) => ({
@@ -45,6 +49,8 @@ it.each([
     false,
   ],
   ['a link to a song’s mistyped chords', link({ opens: 'song-chords', chords: 'C H#' }), false],
+  ['two hands of a voicing', voiced('G2 | D4 F4 B4'), true],
+  ['a voicing with a mistyped key', voiced('G2 | zzz'), false],
   ['versions', versions('C', 'Am'), true],
   ['versions with a mistyped chord in the second', versions('C', 'H#'), false],
 ])('says whether a learner can read %s', (_, block, reads) => {

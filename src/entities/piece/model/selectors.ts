@@ -1,5 +1,6 @@
-import { bundledContent, keptContent } from '@/shared/api/content'
+import { contentIds, contentRow, keptContent } from '@/shared/api/content'
 import { transposition, type ChordSize, type SpelledNote } from '@piano/music'
+import { isRecord } from '@/shared/lib'
 import type { Parsed } from '@/shared/lib/schema'
 import type { PatternId } from '@/entities/pattern/@x/piece'
 import { parseCollectionSong, parsePieceRecord, type CollectionSong } from './piece-schema'
@@ -45,17 +46,15 @@ function parseCollectionPiece(id: string, body: unknown): Parsed<Piece> {
   return { ok: true, value: { ...record, recordings: played, ...chosen } }
 }
 
+const UNLISTED = { ok: true, value: undefined } as const
+
 function parseCollectionSongIn(
   collections: ReadonlySet<string>,
-): (id: string, body: unknown) => Parsed<CollectionSong> {
+): (id: string, body: unknown) => Parsed<CollectionSong | undefined> {
   return (id, body) => {
+    if (!isRecord(body) || !('collection' in body)) return UNLISTED
     const parsed = parseCollectionSong(id, body)
-    if (!parsed.ok || collections.has(parsed.value.collection)) return parsed
-    return {
-      ok: false,
-      field: 'collection',
-      problem: `Expected a song collection but received "${parsed.value.collection}"`,
-    }
+    return !parsed.ok || collections.has(parsed.value.collection) ? parsed : UNLISTED
   }
 }
 
@@ -73,13 +72,11 @@ interface Catalog {
 let built: Catalog | undefined
 
 function catalog(): Catalog {
-  const kept = keptContent()
-  if (built?.revision === kept.revision) return built
-  const bundled = bundledContent()
-  const parseSongs = (body: unknown) => parseSongCollections(SONG_COLLECTIONS_ID, body)
-  const songs =
-    kept.read('collection', SONG_COLLECTIONS_ID, parseSongs) ??
-    bundled.read('collection', SONG_COLLECTIONS_ID, parseSongs)
+  const { revision } = keptContent()
+  if (built?.revision === revision) return built
+  const songs = contentRow('collection', SONG_COLLECTIONS_ID, (body) =>
+    parseSongCollections(SONG_COLLECTIONS_ID, body),
+  )
   const plans = songs?.collections ?? []
   const plannedPieceIds: ReadonlySet<string> = new Set(
     plans.flatMap((plan) =>
@@ -87,19 +84,15 @@ function catalog(): Catalog {
     ),
   )
   const songPlans = plans.filter((plan) => plan.studies !== true)
-  const read = <T>(id: string, parse: (body: unknown) => Parsed<T>): T | undefined =>
-    kept.read('piece', id, parse) ?? bundled.read('piece', id, parse)
   const index = new Map<string, Entry>()
   for (const id of plannedPieceIds) {
-    const piece = read(id, (body) => parseCollectionPiece(id, body))
+    const piece = contentRow('piece', id, (body) => parseCollectionPiece(id, body))
     if (piece) index.set(id, piece)
   }
-  const addedIds = [...new Set([...bundled.ids('piece'), ...kept.ids('piece')])].filter(
-    (id) => !plannedPieceIds.has(id),
-  )
+  const addedIds = contentIds('piece').filter((id) => !plannedPieceIds.has(id))
   const parseAdded = parseCollectionSongIn(new Set(songPlans.map((plan) => plan.id)))
   const added = addedIds.flatMap((id): CollectionSong[] => {
-    const song = read(id, (body) => parseAdded(id, body))
+    const song = contentRow('piece', id, (body) => parseAdded(id, body))
     return song ? [song] : []
   })
   const resolve = ({ id, name, look, entries }: SongCollectionPlan): SongCollectionSource => ({
@@ -117,7 +110,7 @@ function catalog(): Catalog {
   for (const song of added) index.set(song.id, song)
   const plannedSongCollections = songPlans.map(resolve)
   built = {
-    revision: kept.revision,
+    revision,
     plans,
     plannedPieceIds,
     index,

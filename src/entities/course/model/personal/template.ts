@@ -2,12 +2,7 @@ import { COVER_PAINTS, COVER_PICTURES } from '@piano/ui/music'
 import * as v from 'valibot'
 
 import { parseLesson, type Lesson } from '@/entities/lesson/@x/course'
-import {
-  bundledContent,
-  contentOfKind,
-  keptContent,
-  perContentRevision,
-} from '@/shared/api/content'
+import { contentOfKind, contentRow, perContentRevision } from '@/shared/api/content'
 import { filledText, list, parseRow, writtenText, type Parsed } from '@/shared/lib/schema'
 
 export const templateSchema = v.strictObject({
@@ -30,11 +25,8 @@ export interface CourseTemplate extends Omit<TemplateRecord, 'lessons'> {
 export const parseTemplate = (id: string, body: unknown): Parsed<TemplateRecord> =>
   parseRow(templateSchema, id, body)
 
-const templateLesson = (templateId: string, id: string): Lesson | undefined => {
-  const parse = (body: unknown) => parseLesson(id, body)
-  const rowId = `${templateId}/${id}`
-  return keptContent().read('lesson', rowId, parse) ?? bundledContent().read('lesson', rowId, parse)
-}
+const templateLesson = (templateId: string, id: string): Lesson | undefined =>
+  contentRow('lesson', `${templateId}/${id}`, (body) => parseLesson(id, body))
 
 export const courseTemplates = perContentRevision((): readonly CourseTemplate[] =>
   contentOfKind('template', parseTemplate).map((template) => ({

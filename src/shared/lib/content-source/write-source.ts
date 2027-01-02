@@ -7,8 +7,7 @@ import {
   type InlinePart,
 } from '@/shared/lib/inline-markup'
 import { parseNoteName, readChordSymbol } from '@piano/music'
-import type { Catalog, CatalogEntry } from './catalog'
-import { segment } from './segment'
+import { segmentsInOrder, type Catalog, type CatalogEntry } from './catalog'
 import {
   isDataHash,
   type DataHash,
@@ -111,9 +110,14 @@ const DASHED: ReadonlySet<string> = new Set(['bullets', 'row'])
 
 class Writer {
   readonly entries = new Map<string, CatalogEntry>()
+  private readonly next = segmentsInOrder()
 
-  private add(context: string, src: string, tgt: string) {
-    const { hash } = segment(context, src)
+  private add(at: string, src: string, tgt: string) {
+    const { hash, context } = this.next(
+      at,
+      src,
+      (first) => this.entries.get(first.hash)?.tgt !== tgt,
+    )
     this.entries.set(hash, { context, src, tgt, state: 'translated' })
   }
 

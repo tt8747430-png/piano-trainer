@@ -36,6 +36,14 @@ describe('the courses', () => {
     expect(courseById('how-to-practise')?.songs).toStrictEqual(['house'])
   })
 
+  it('drop what an updated course no longer has', () => {
+    const body = bodyOf('course', 'how-to-practise')
+    if (!isRecord(body)) throw new Error('no course')
+    const { songs: _songs, ...rest } = body
+    keepContent([{ kind: 'course', id: 'how-to-practise', version: 'later', body: rest }])
+    expect(courseById('how-to-practise')?.songs).toStrictEqual([])
+  })
+
   it('read the shelf order from the catalog row, which has no about', () => {
     expect(
       SNAPSHOT_FIXTURE.filter(({ kind }) => kind === 'course').map(({ id }) => id),

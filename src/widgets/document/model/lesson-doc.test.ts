@@ -124,3 +124,9 @@ it('writes an own lesson in both languages, its questions, tables and links too'
 it('counts an empty line as nothing written', () => {
   expect(hasAbout(docToAbout(aboutToDoc([], 'en'), 'en'))).toBe(false)
 })
+
+it('counts a takeaway alone as something written', () => {
+  const blank = { en: '', ru: '' }
+  const takeaway = { en: 'Play slowly.', ru: 'Играйте медленно.' }
+  expect(hasAbout([{ heading: blank, blocks: [], takeaway }])).toBe(true)
+})

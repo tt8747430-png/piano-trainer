@@ -3,8 +3,6 @@ import { chromium } from '@playwright/test'
 import { preview } from 'vite'
 import { root } from './server.mjs'
 
-export const usesSnapshot = false
-
 const FILE = 'src/app/content/covers.json'
 const PAGES = ['/', '/songs', '/courses']
 const SIZES = [

@@ -1,13 +1,14 @@
+import type { LocalText } from '@piano/ui/lib'
 import type { About } from './types'
 
 export type { About } from './types'
 
+const isSaid = (text: LocalText | undefined): boolean =>
+  text !== undefined && (text.en.trim() !== '' || text.ru.trim() !== '')
+
 export const hasAbout = (about: About | undefined): about is About =>
   !!about?.some(
-    (section) =>
-      section.blocks.length > 0 ||
-      section.heading.en.trim() !== '' ||
-      section.heading.ru.trim() !== '',
+    ({ heading, blocks, takeaway }) => blocks.length > 0 || isSaid(heading) || isSaid(takeaway),
   )
 
 export function imageSource(src: string): string | null {

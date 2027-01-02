@@ -1,6 +1,7 @@
 import type { LocalText } from '@piano/ui/lib'
 import type { Pattern } from '@piano/music/arrangement'
 import { perContentRevision } from '@/shared/api/content'
+import { hasFigures } from './figure-book'
 import { figurePattern } from './figure-pattern'
 import { patternEntries } from './groups'
 import type { PatternEntry } from './pattern-schema'
@@ -37,5 +38,5 @@ const catalogEntry = ({
 })
 
 export const catalogPatternItems = perContentRevision((): readonly BookPattern[] =>
-  patternEntries().map(catalogEntry),
+  patternEntries().filter(hasFigures).map(catalogEntry),
 )

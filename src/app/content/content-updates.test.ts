@@ -5,7 +5,7 @@ import {
   type ContentKind,
   type ContentRemote,
 } from '@/shared/api/content'
-import { startContentUpdates } from './content-updates'
+import { applyKeptContent, startContentUpdates } from './content-updates'
 
 describe('startContentUpdates', () => {
   it('brings only the rows whose published version differs from the one the app ships', async () => {
@@ -61,5 +61,30 @@ describe('startContentUpdates', () => {
     const answer = await fetchContentUpdates({ remote, cache, bundled: () => undefined })
     expect(answer.ok).toBe(false)
     expect(await cache.all()).toEqual([old])
+  })
+})
+
+describe('a row kept from before a new release', () => {
+  const kept = { kind: 'piece', id: 'house', version: 'older', over: 'before', body: {} } as const
+
+  it('gives way to the newer one the app ships', async () => {
+    const cache = createBrowserContentCache(undefined)
+    await cache.change({ put: [kept], remove: [] })
+    expect(await applyKeptContent(cache)).toBe(0)
+  })
+
+  it('is fetched again if it is still the published one', async () => {
+    const cache = createBrowserContentCache(undefined)
+    await cache.change({ put: [kept], remove: [] })
+    const row = { kind: 'piece', id: 'house', version: 'older' } as const
+    await fetchContentUpdates({
+      remote: {
+        versions: async () => ({ ok: true, value: [row] }),
+        bodies: async () => ({ ok: true, value: [{ ...row, body: { now: true } }] }),
+      },
+      cache,
+      bundled: () => 'now',
+    })
+    expect(await cache.all()).toEqual([{ ...row, over: 'now', body: { now: true } }])
   })
 })

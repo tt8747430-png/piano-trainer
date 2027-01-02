@@ -3,16 +3,24 @@ import { bundledContent } from './bundled'
 import { keptContent } from './kept'
 import type { ContentKind } from './content-kind'
 
+export function contentRow<T>(
+  kind: ContentKind,
+  id: string,
+  parse: (body: unknown) => Parsed<T>,
+): T | undefined {
+  return keptContent().read(kind, id, parse) ?? bundledContent().read(kind, id, parse)
+}
+
+export const contentIds = (kind: ContentKind): readonly string[] => [
+  ...new Set([...bundledContent().ids(kind), ...keptContent().ids(kind)]),
+]
+
 export function contentOfKind<T>(
   kind: ContentKind,
   parse: (id: string, body: unknown) => Parsed<T>,
 ): readonly T[] {
-  const kept = keptContent()
-  const bundled = bundledContent()
-  const ids = [...new Set([...bundled.ids(kind), ...kept.ids(kind)])]
-  return ids.flatMap((id) => {
-    const read = (body: unknown) => parse(id, body)
-    const value = kept.read(kind, id, read) ?? bundled.read(kind, id, read)
+  return contentIds(kind).flatMap((id) => {
+    const value = contentRow(kind, id, (body) => parse(id, body))
     return value === undefined ? [] : [value]
   })
 }

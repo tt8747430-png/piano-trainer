@@ -20,7 +20,6 @@ export const createRecordingsStore = (saving: SavingOptions = {}): RecordingsSto
       initial: { songs: {} },
       read: sanitize,
       write: ({ songs }) => ({ songs }),
-      steps: {},
     },
     saving,
   )

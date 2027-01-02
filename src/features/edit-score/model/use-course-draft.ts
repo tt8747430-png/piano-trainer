@@ -7,6 +7,7 @@ import {
   type Course,
   type CourseRecord,
 } from '@/entities/course'
+import { examplesRead } from '@/entities/lesson'
 import { readParsed, useContentDraft, type DraftSpec } from './use-content-draft'
 
 export function useCourseDraft(course: Course) {
@@ -20,7 +21,11 @@ export function useCourseDraft(course: Course) {
       },
       publishable: (value) => {
         const record = parseCourseRecord(course.id, value)
-        return record.ok && isWholeCourse(record.value)
+        return (
+          record.ok &&
+          isWholeCourse(record.value) &&
+          examplesRead({ sections: record.value.about ?? [] })
+        )
       },
       write: (value) => ({ body: value, meta: { title: value.title } }),
       fallback: courseRecord(course),

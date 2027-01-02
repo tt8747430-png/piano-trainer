@@ -34,7 +34,8 @@ const KNOWN_CONTEXTS = [
 
 function useContextName() {
   const { t } = useTranslation('admin')
-  return (context: string): string => {
+  return (placed: string): string => {
+    const context = placed.replace(/ \d+$/, '')
     const known = KNOWN_CONTEXTS.find((each) => each === context)
     if (known) return t(`texts.contexts.${known}`)
     const [tag = context, attribute = ''] = context.split('.')

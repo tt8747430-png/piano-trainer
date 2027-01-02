@@ -116,8 +116,11 @@ function compiledAs<K extends TextKind, T>(
   return read.ok ? { ok: true, value: { kind, value: read.value } } : read
 }
 
-function readable(read: Parsed<Lesson>): Parsed<Lesson> {
-  const unread = read.ok ? unreadExample(read.value) : null
+function readable<T>(
+  read: Parsed<T>,
+  sectionsOf: (value: T) => Lesson['sections'] | undefined,
+): Parsed<T> {
+  const unread = read.ok ? unreadExample({ sections: sectionsOf(read.value) ?? [] }) : null
   if (unread === null) return read
   return refusedAt('example', unread === '' ? 'It is empty' : `"${unread}" cannot be read`)
 }
@@ -125,13 +128,22 @@ function readable(read: Parsed<Lesson>): Parsed<Lesson> {
 export function compiledText(kind: TextKind, source: string, catalogs: Catalogs): Parsed<Compiled> {
   switch (kind) {
     case 'lesson':
-      return compiledAs(kind, readable(compileLesson(source, catalogs)))
+      return compiledAs(
+        kind,
+        readable(compileLesson(source, catalogs), ({ sections }) => sections),
+      )
     case 'course':
-      return compiledAs(kind, compileCourse(source, catalogs))
+      return compiledAs(
+        kind,
+        readable(compileCourse(source, catalogs), ({ about }) => about),
+      )
     case 'journey':
       return compiledAs(kind, compileJourney(source, catalogs))
     case 'catalog':
-      return compiledAs(kind, compileCatalog(source, catalogs))
+      return compiledAs(
+        kind,
+        readable(compileCatalog(source, catalogs), ({ about }) => about),
+      )
   }
 }
 

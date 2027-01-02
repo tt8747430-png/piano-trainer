@@ -35,6 +35,19 @@ describe('the test snapshot', () => {
       'course scales: needs its lessons, short description, shelf, stage and weeks to be listed',
     ])
   })
+  it('names a song in no collection, and music in an about that cannot be read', () => {
+    const house = SNAPSHOT_FIXTURE.find(({ kind, id }) => kind === 'piece' && id === 'house')
+    if (!house) throw new Error('no song')
+    const about = [{ heading: text('Play'), blocks: [{ kind: 'chords', symbols: ['H#'] }] }]
+    expect(
+      contentProblems([house, { kind: 'catalog', id: 'courses', body: { courses: [], about } }]),
+    ).toEqual(
+      expect.arrayContaining([
+        'piece house: is in no song collection',
+        'catalog courses: "H#" cannot be read as music',
+      ]),
+    )
+  })
 })
 
 describe('parseContentRow', () => {
