@@ -229,3 +229,21 @@ it('looks for a group just joined before it says the group is gone', async () =>
   await expect.element(page.getByText('Invite link')).toBeVisible()
   await expect.element(gone).not.toBeInTheDocument()
 })
+
+it('turns Join by link at once, and back when it could not be saved', async () => {
+  let answer: () => void = () => undefined
+  await opened('/songs/groups/choir', {
+    groups: () => ok([CHOIR]),
+    shared: () => ok([]),
+    members: () => ok([]),
+    setInviteOpen: () =>
+      new Promise((resolve) => {
+        answer = () => resolve({ ok: false, reason: 'failed' })
+      }),
+  })
+  const join = page.getByRole('switch', { name: 'Join by link' })
+  await join.click()
+  await expect.element(join).not.toBeChecked()
+  answer()
+  await expect.element(join).toBeChecked()
+})
