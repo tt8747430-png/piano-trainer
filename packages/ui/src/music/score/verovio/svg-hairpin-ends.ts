@@ -2,6 +2,9 @@ import { numbers } from './svg-glyphs'
 import { staffSpace } from './svg-staves'
 
 const LEAST_SPACES = 4
+const EVENTS = ['notehead', 'rest', 'mRest', 'mRpt', 'mRpt2', 'multiRpt', 'multiRest']
+  .map((sign) => `g.${sign} use`)
+  .join()
 
 const pointsAcross = (hairpin: Element): readonly number[] =>
   [...hairpin.querySelectorAll('polyline')].flatMap((line) =>
@@ -10,7 +13,7 @@ const pointsAcross = (hairpin: Element): readonly number[] =>
 
 export const firstEvent = (system: Element): number =>
   Math.min(
-    ...[...system.querySelectorAll('g.notehead use, g.rest use, g.mRest use')].flatMap((use) =>
+    ...[...system.querySelectorAll(EVENTS)].flatMap((use) =>
       numbers(use.getAttribute('transform')).slice(0, 1),
     ),
   )

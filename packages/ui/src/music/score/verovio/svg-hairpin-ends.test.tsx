@@ -1,11 +1,14 @@
 import { expect, it } from 'vitest'
 import { dropHairpinStubs } from './svg-hairpin-ends'
 
-const drawn = (hairpins: string) => {
+const NOTE =
+  '<g class="note"><g class="notehead"><use transform="translate(1000, 200) scale(1, 1)"></use></g></g>'
+
+const drawn = (hairpins: string, events = NOTE) => {
   const host = document.createElement('div')
   host.innerHTML = `<svg><g class="system"><g class="measure">
     <g class="staff"><path d="M0 0 L3000 0"/><path d="M0 100 L3000 100"/></g>
-    <g class="note"><g class="notehead"><use transform="translate(1000, 200) scale(1, 1)"></use></g></g>
+    ${events}
     ${hairpins}
   </g></g></svg>`
   const svg = host.querySelector('svg')
@@ -25,4 +28,9 @@ it('keeps a hairpin that goes on into the line, and a short one of its own', () 
     'goes-on',
     'short',
   ])
+})
+
+it('keeps a short hairpin in a line of repeated bars', () => {
+  const repeat = '<g class="mRpt"><use transform="translate(1000, 200) scale(1, 1)"></use></g>'
+  expect(drawn(hairpin('short', 1000, 1300), repeat)).toEqual(['short'])
 })
