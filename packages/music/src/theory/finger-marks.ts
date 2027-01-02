@@ -24,7 +24,7 @@ export interface WrittenFinger {
 }
 
 const WRITTEN = /^(\[?)(\(?)([1-5]+)(?:[-–]([1-5])?)?(?:\(([1-5])?\)?)?(\)?)(\]?)$/
-const NEXT_NOTE = /(?<=[1-5)\]])(?=[1-5[])/
+const NEXT_NOTE = /(?<=[1-5)\]])(?=[1-5[])|(?<=[)\]])(?=\()/
 
 export const fingersIn = (digits: string): Finger[] =>
   [...digits].flatMap((digit) => FINGERS.find((finger) => String(finger) === digit) ?? [])
