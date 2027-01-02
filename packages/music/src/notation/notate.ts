@@ -1,4 +1,4 @@
-import { drawnAs } from './drawn'
+import { drawnAs, isBareRest } from './drawn'
 import { writtenBar, type BarBeats } from './beats'
 import {
   type OtherVoice,
@@ -56,6 +56,7 @@ import {
   syncopatesBar,
 } from './rhythm'
 import {
+  type BeatMarks,
   type Condensed,
   type LaterFinger,
   type Measure,
@@ -197,18 +198,35 @@ const hides = (rest: RestMarks, tick: Tick) => isHidden(rest) && covers(rest, ti
 const covers = ({ startTick, durationTicks }: RestMarks, tick: Tick) =>
   startTick <= tick && tick < startTick + durationTicks
 
+interface MarkedRests {
+  readonly own: readonly RestMarks[]
+  readonly silent: readonly BeatMarks[]
+}
+
+const NO_MARKED_RESTS: MarkedRests = { own: [], silent: [] }
+
+const signsOfSilent = (rests: readonly RestMarks[]): BeatMarks[] =>
+  rests.flatMap((rest) => {
+    const { articulations } = rest.marks
+    const marks = { ...beatMarks([rest.marks]), ...(articulations ? { articulations } : {}) }
+    return Object.keys(marks).length > 0
+      ? [{ tick: rest.startTick, marks, voice: voiceOf(rest) }]
+      : []
+  })
+
 function rests(
   span: Span,
   bar: Bar,
   grid: VoiceGrid,
   hidden: boolean,
-  marked: readonly RestMarks[] = [],
+  { own: marked, silent }: MarkedRests = NO_MARKED_RESTS,
 ): RestEvent[] {
   const cuts = marked
     .flatMap((rest) => [
       rest.startTick,
       ...(isHidden(rest) ? [rest.startTick + rest.durationTicks] : []),
     ])
+    .concat(silent.map(({ tick }) => tick))
     .map((tick) => tick - bar.start)
     .concat(bar.lines)
     .filter((tick) => tick > span.start && tick < span.end)
@@ -220,6 +238,7 @@ function rests(
     ).map((piece): RestEvent => {
       const tick = bar.start + piece.tick
       const marks = marked.find((rest) => rest.startTick === tick)?.marks
+      const within = silent.filter((each) => each.tick === tick)
       return {
         kind: 'rest',
         tick,
@@ -227,6 +246,7 @@ function rests(
         ...inTuplet(grid, bar, piece.tick),
         hidden: hidden || marked.some((rest) => hides(rest, tick)),
         ...(marks ? { marks } : {}),
+        ...(within.length > 0 ? { within } : {}),
       }
     }),
   )
@@ -280,13 +300,14 @@ function endedBy(notes: readonly BarNote[], first: boolean): NotesEvent['ends'] 
 function heldThrough(
   notes: readonly BarNote[],
   { from, to }: { readonly from: Tick; readonly to: Tick },
-  marked: readonly RestMarks[],
+  { own, silent }: MarkedRests,
 ): NotesEvent['within'] | null {
-  const within = marked.flatMap(({ startTick, marks }) => {
-    const own = beatMarks([marks])
-    return own && startTick >= from && startTick < to && !notes.some((n) => n.start === startTick)
-      ? [{ tick: startTick, marks: own }]
-      : []
+  const held = own
+    .filter(({ startTick }) => !notes.some((n) => n.start === startTick))
+    .map(({ startTick, marks }): BeatMarks => ({ tick: startTick, marks }))
+  const within = [...held, ...silent].flatMap((each) => {
+    const marks = each.tick >= from && each.tick < to ? beatMarks([each.marks]) : undefined
+    return marks ? [{ ...each, marks }] : []
   })
   return within.length > 0 ? within : null
 }
@@ -298,9 +319,18 @@ function writeVoice(
   voice: VoiceChords,
   bar: Bar,
   second: boolean,
-  marked: readonly RestMarks[],
+  marked: MarkedRests,
 ): DraftVoice {
-  const grid = voiceGrid(voice.chords, bar.meter, bar.ticks)
+  const grid = voiceGrid(
+    voice.chords,
+    bar.meter,
+    bar.ticks,
+    marked.own.map(({ startTick, durationTicks, marks }) => ({
+      start: startTick - bar.start,
+      end: startTick - bar.start + durationTicks,
+      notes: [{ marks }],
+    })),
+  )
   const events: (DraftEvent | RestEvent)[] = []
   let at = bar.from
   for (const chord of voice.chords) {
@@ -526,12 +556,15 @@ function writeStaff(
 ): ScoreVoice[] {
   const voices = separateVoices(chords)
   const written = voices.some((voice) => voice.voice !== undefined)
-  const own = (voice: VoiceChords, index: number) =>
-    marked.filter((rest) =>
-      written
-        ? rest.voice === voice.voice
-        : index === 0 && (rest.voice === undefined || !isHidden(rest)),
-    )
+  const sounds = (rest: RestMarks) =>
+    written ? voices.some(({ voice }) => voice === rest.voice) : rest.voice === undefined
+  const silent = signsOfSilent(marked.filter((rest) => !sounds(rest)))
+  const restsOf = (voice: VoiceChords, index: number): MarkedRests => ({
+    own: marked.filter(
+      (rest) => (written ? rest.voice === voice.voice : index === 0) && sounds(rest),
+    ),
+    silent: index === 0 ? silent : [],
+  })
   const drafts: DraftVoice[] =
     voices.length === 0
       ? [
@@ -541,19 +574,18 @@ function writeStaff(
               bar,
               voiceGrid([], bar.meter, bar.ticks),
               false,
-              marked.filter((rest) => rest.voice === undefined),
+              { own: marked.filter(sounds), silent },
             ),
             stem: 'auto',
           },
         ]
       : voices.map((voice, index) =>
-          writeVoice(voice, bar, index > 0 && !written, own(voice, index)),
+          writeVoice(voice, bar, index > 0 && !written, restsOf(voice, index)),
         )
   return consolidatedRests(withAccidentals(drafts, bar.keys))
 }
 
-const isPlainRest = (event: ScoreEvent): event is RestEvent =>
-  event.kind === 'rest' && !event.hidden && event.marks === undefined
+const isPlainRest = (event: ScoreEvent): event is RestEvent => isBareRest(event) && !event.hidden
 
 function consolidatedRests(voices: ScoreVoice[]): ScoreVoice[] {
   const [first, ...others] = voices
@@ -600,13 +632,10 @@ function condensedStaff(
   const grid = voiceGrid([], bar.meter, bar.ticks)
   const all = NOTE_VOICES.slice(0, players).map((voice): ScoreVoice => {
     const found = voices.find((each) => voiceOf(each) === voice) ?? {
-      events: rests(
-        { start: bar.from, end: bar.ticks },
-        bar,
-        grid,
-        false,
-        marked.filter((rest) => voiceOf(rest) === voice),
-      ),
+      events: rests({ start: bar.from, end: bar.ticks }, bar, grid, false, {
+        own: marked.filter((rest) => voiceOf(rest) === voice),
+        silent: [],
+      }),
       stem: voiceStem(voice),
       ...voiceField(voice),
     }
@@ -807,9 +836,7 @@ function restsOfOthers(voices: ScoreVoice[], shown: NotationLayout['voiceRests']
     first,
     ...others.map((voice) => ({
       ...voice,
-      events: voice.events.map((event) =>
-        event.kind === 'rest' && event.marks === undefined ? { ...event, hidden: true } : event,
-      ),
+      events: voice.events.map((event) => (isBareRest(event) ? { ...event, hidden: true } : event)),
     })),
   ]
 }

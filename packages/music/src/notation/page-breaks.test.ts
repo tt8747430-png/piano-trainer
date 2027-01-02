@@ -79,3 +79,23 @@ it.each(['octave', 'bracketSpan'])('draws an %s over a page break on both pages'
   expect(pages.map((lines) => lines.length)).toEqual([1, 1])
   pages.forEach(([drawn], bar) => expect(drawn).toContain(ends(bar)))
 })
+
+it.each(['line', 'trill-line'] as const)('draws a %s over one note to its end', (bracket) => {
+  const alone = notate({
+    key: C_MAJOR,
+    meter: '4/4',
+    bars: [{ startTick: 0, beats: 4 }],
+    notes: [
+      {
+        midi: midi(81),
+        spelled: { letter: 'A', accidental: 0 },
+        hand: 'rh',
+        startTick: 0,
+        durationTicks: 2 * BEAT,
+        marks: { bracket },
+      },
+    ],
+    chords: [],
+  })
+  expect(scoreToMei(alone)).toContain('startid="#n-treble-0-1-0" tstamp2="0m+3"')
+})

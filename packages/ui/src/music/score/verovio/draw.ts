@@ -98,7 +98,7 @@ import { fitHyphens } from './svg-hyphens'
 import { placeWords } from './svg-words'
 import { drawSuspensions } from './svg-suspensions'
 import { turnBeamlets } from './svg-beamlets'
-import { drawStresses } from './svg-stresses'
+import { drawArticulations } from './svg-articulations'
 import { giveMarkLooks } from './svg-mark-looks'
 import { shapeHeads } from './svg-shapes'
 import { centreFourBarRepeats } from './svg-bar-repeats'
@@ -210,7 +210,7 @@ export async function drawScore(
   markPitchClasses(element, score)
   shapeHeads(element, score)
   turnBeamlets(element, score)
-  drawStresses(element)
+  drawArticulations(element)
   giveMarkLooks(element)
   if (options.names) nameHeads(element, score, options.spell)
   options.beforeShown?.(element)
@@ -381,7 +381,7 @@ function finishPage(element: SVGSVGElement, score: Score, options: PageDrawing, 
   raiseTemposOverChords(element, textFamily(pageTextOf(page.styles), 'tempo'))
   markPitchClasses(element, score)
   turnBeamlets(element, score)
-  drawStresses(element)
+  drawArticulations(element)
   giveMarkLooks(element)
   liftBarNumbers(element, page.barNumberFrame)
   frameBarNumbers(element, page.barNumberFrame)

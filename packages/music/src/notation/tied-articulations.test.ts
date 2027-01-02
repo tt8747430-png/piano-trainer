@@ -75,3 +75,7 @@ it.each([
   expect(line).toContain(`endid="#n-treble-${LAST_BEAT + beats * TICKS_PER_BEAT}-1-0"`)
   expect(line).toContain(`-${LAST_BEAT}-`)
 })
+
+it('stands an accent where the sign of a portato is drawn, in one piece', () => {
+  expect(drawn(1, ['portato'])).toEqual([[3, ['acc true']]])
+})

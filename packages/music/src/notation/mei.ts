@@ -1,4 +1,5 @@
 import { ownLyricsPlace } from './lyrics-place'
+import { barRestOf } from './drawn'
 import { verseLines } from './verse-lines'
 import { heldWordsAt, isStruck } from './held-words'
 import { sungLinesOf, verseNumber, type StaffSungLines } from './sung-lines'
@@ -436,6 +437,7 @@ const ACCID: Readonly<Record<Accidental, string>> = {
 }
 type QuarterSigns = Readonly<Record<Accidental, Readonly<Record<QuarterTone, string>>>>
 
+const SOUNDING_ACCID: Readonly<Record<Accidental, string>> = { ...ACCID, 2: 'ss' }
 const STEIN_ACCID: QuarterSigns = {
   [-3]: { 1: 'tf', [-1]: 'tf' },
   [-2]: { 1: 'ffu', [-1]: 'ffd' },
@@ -473,7 +475,7 @@ const ARTIC: Readonly<Partial<Record<Articulation, string>>> = {
   staccatissimo: 'stacciss',
   accent: 'acc',
   tenuto: 'ten',
-  portato: 'ten-stacc',
+  portato: 'acc',
   marcato: 'marc',
   stress: 'acc',
   unstress: 'acc',
@@ -713,7 +715,8 @@ function courtesy(
 const boxed = (text: string, box?: true): string => (box ? `<rend rend="box">${text}</rend>` : text)
 
 function accidOf(spelled: SpelledNote, { accidental, courtesy }: PrintedSign) {
-  const altered = spelled.accidental !== 0 ? `accid.ges="${ACCID[spelled.accidental]}"` : ''
+  const altered =
+    spelled.accidental !== 0 ? `accid.ges="${SOUNDING_ACCID[spelled.accidental]}"` : ''
   if (accidental === null) return { attr: altered, element: '' }
   const printed = `accid="${ACCID[accidental]}"`
   if (!courtesy) return { attr: printed, element: '' }
@@ -785,6 +788,7 @@ interface Open {
     readonly vo?: number
     readonly ho?: number
     last: string
+    readonly until: number
     goesOn?: boolean
   }
   gliss?: Opened & {
@@ -815,11 +819,23 @@ const BRACKET_FORMS: Readonly<Record<BracketLine, string>> = {
 const bracketLine = (
   staff: number,
   xmlId: string,
-  { id, line, last, vo, ho, words, wordsAt, goesOn }: Omit<NonNullable<Open['bracket']>, 'measure'>,
-) =>
-  line === 'trill-line'
-    ? `<trill xml:id="${xmlId}" staff="${staff}" startid="#${id}" endid="#${last}" extender="true"${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''}/>`
-    : `<bracketSpan xml:id="${xmlId}" staff="${staff}" startid="#${id}" endid="#${last}"${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''} func="analytical" lform="${BRACKET_FORMS[line]}"${typed(BRACKET_FORMS[line] === 'solid' && line !== 'bracket' && line, goesOn && 'goes-on')}${words ? ` label="${wordsAt ?? 'start'}:${escapeXml(words)}"` : ''}/>`
+  {
+    id,
+    line,
+    last,
+    until,
+    vo,
+    ho,
+    words,
+    wordsAt,
+    goesOn,
+  }: Omit<NonNullable<Open['bracket']>, 'measure'>,
+) => {
+  const end = last === id ? `tstamp2="0m+${until}"` : `endid="#${last}"`
+  return line === 'trill-line'
+    ? `<trill xml:id="${xmlId}" staff="${staff}" startid="#${id}" ${end} extender="true"${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''}/>`
+    : `<bracketSpan xml:id="${xmlId}" staff="${staff}" startid="#${id}" ${end}${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''} func="analytical" lform="${BRACKET_FORMS[line]}"${typed(BRACKET_FORMS[line] === 'solid' && line !== 'bracket' && line, goesOn && 'goes-on')}${words ? ` label="${wordsAt ?? 'start'}:${escapeXml(words)}"` : ''}/>`
+}
 
 const octaveLine = (
   staff: number,
@@ -878,25 +894,6 @@ const CHANGE_LABEL_STYLE: Readonly<Record<ChangeLabelKind, string | undefined>> 
   divisi: undefined,
   unison: undefined,
   cue: undefined,
-}
-
-function barRestOf(
-  events: readonly ScoreEvent[],
-  measure: Measure,
-  meter: Score['meter'],
-): RestEvent | undefined {
-  const [first] = events
-  if (first?.kind !== 'rest' || first.tick !== measure.startTick) return undefined
-  const full = measure.time.count * ticksOf({ value: measure.time.unit, dots: 0 }, meter)
-  const silent = events.every(
-    (event) =>
-      event.kind === 'rest' &&
-      !event.hidden &&
-      !event.consolidated &&
-      event.tupletAt === undefined &&
-      (event === first || !event.marks),
-  )
-  return measure.ticks === full && silent && !measure.midBarlines ? first : undefined
 }
 
 const NO_BREAK_SPACE = '\u00a0'
@@ -1495,14 +1492,10 @@ class Writer {
     this.tied.get(layer.key)?.clear()
     const id = restId(staff, event.tick, n, event.hidden)
     this.spanEnds(id, controls)
-    if (event.marks)
-      this.drawn(
-        event.marks,
-        { id, tick: event.tick },
-        layer,
-        controls,
-        this.stamp(event.tick + ticksOf(event.duration, this.score.meter)),
-      )
+    const after = this.stamp(event.tick + ticksOf(event.duration, this.score.meter))
+    if (event.marks) this.drawn(event.marks, { id, tick: event.tick }, layer, controls, after)
+    for (const { marks, voice = n } of event.within ?? [])
+      this.drawn(marks, { id, tick: event.tick }, { ...layer, n: voice }, controls, after)
     if (bar) return `<mRest xml:id="${id}"${bar.place}/>`
     if (event.consolidated) return `<space xml:id="${id}" ${durationAttrs(event.duration)}/>`
     return `<rest xml:id="${id}" ${durationAttrs(event.duration)}${event.hidden ? ' type="hidden"' : ''}/>`
@@ -1664,10 +1657,11 @@ class Writer {
       this.holds(event.ends.marks, held, layer, controls, after)
       this.slide(event.ends.marks, held, this.openIn(layer))
     }
-    for (const { tick, marks: held } of event.within ?? []) {
+    for (const { tick, marks: held, voice = inLayer } of event.within ?? []) {
       const ref = `tstamp="${this.stamp(tick)}"`
-      this.beatSigns(held, tick, ref, layer, controls)
-      this.beatWords(held, tick, ref, layer, controls)
+      const own = { ...layer, n: voice }
+      this.beatSigns(held, tick, ref, own, controls)
+      this.beatWords(held, tick, ref, own, controls)
     }
     const graces = (marks?.grace ?? [])
       .map((grace, i) => {
@@ -1918,6 +1912,7 @@ class Writer {
         open.bracket = {
           ...at,
           line: marks.bracket,
+          until: after,
           ...(marks.lineWords ? { words: marks.lineWords } : {}),
           ...(marks.lineWordsAt ? { wordsAt: marks.lineWordsAt } : {}),
           measure: this.index,

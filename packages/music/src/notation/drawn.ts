@@ -1,5 +1,6 @@
 import { sameKey, sameTime, type Key } from '@piano/music'
-import type { DrawnAs, Measure, ScoreEvent } from './types'
+import type { DrawnAs, Measure, RestEvent, Score, ScoreEvent } from './types'
+import { ticksOf } from './values'
 
 function musicOf(measure: Measure): string {
   const from = (event: ScoreEvent) => ({
@@ -26,14 +27,34 @@ function musicOf(measure: Measure): string {
 const same = (a: Measure | undefined, b: Measure | undefined) =>
   a !== undefined && b !== undefined && musicOf(a) === musicOf(b)
 
+export const isBareRest = (event: ScoreEvent): event is RestEvent =>
+  event.kind === 'rest' && event.marks === undefined && event.within === undefined
+
+export function barRestOf(
+  events: readonly ScoreEvent[],
+  measure: Measure,
+  meter: Score['meter'],
+): RestEvent | undefined {
+  const [first] = events
+  if (first?.kind !== 'rest' || first.tick !== measure.startTick) return undefined
+  const full = measure.time.count * ticksOf({ value: measure.time.unit, dots: 0 }, meter)
+  const silent = events.every(
+    (event) =>
+      event.kind === 'rest' &&
+      !event.hidden &&
+      !event.consolidated &&
+      event.tupletAt === undefined &&
+      (event === first || isBareRest(event)),
+  )
+  return measure.ticks === full && silent && !measure.midBarlines ? first : undefined
+}
+
 const isEmpty = (measure: Measure) =>
   measure.ossia === undefined &&
   measure.midBarlines === undefined &&
   measure.tempoChanges === undefined &&
   Object.values(measure.staves).every((voices) =>
-    (voices ?? []).every((voice) =>
-      voice.events.every((event) => event.kind === 'rest' && event.marks === undefined),
-    ),
+    (voices ?? []).every((voice) => voice.events.every(isBareRest)),
   )
 
 const inOneKey = (a: Key | undefined, b: Key | undefined) =>

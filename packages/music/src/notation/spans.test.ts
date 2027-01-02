@@ -293,3 +293,14 @@ describe('slurs and hairpins at their positions', () => {
     expect(drawn).toContain(`tstamp="3" endid="#r-treble-${13 * BEAT}-1"`)
   })
 })
+
+it('a hairpin inside a silent bar ends at its beat, not at a rest the bar rest stands for', () => {
+  const silent: TimedMusic = {
+    ...music([], [{ kind: 'hairpin', form: 'dim', hand: 'rh', from: BEAT / 2, to: BEAT }]),
+    meter: '3/4',
+    bars: [{ startTick: 0, beats: 3 }],
+  }
+  const [hairpin] = elements(scoreToMei(notate(silent)), 'hairpin')
+  expect(hairpin).toContain('tstamp="1.5" tstamp2="0m+2"')
+  expect(hairpin).not.toContain('endid')
+})

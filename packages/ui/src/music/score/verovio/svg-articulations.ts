@@ -5,13 +5,15 @@ import { glyphCode, numbers } from './svg-glyphs'
 const ACCENT_ABOVE = 'E4A0'
 const ACCENT_WIDTH = 347
 
-const GLYPHS: Readonly<Record<'stress' | 'unstress', readonly [SmuflName, SmuflName]>> = {
-  stress: ['articStressAbove', 'articStressBelow'],
-  unstress: ['articUnstressAbove', 'articUnstressBelow'],
-}
+const GLYPHS: Readonly<Record<'stress' | 'unstress' | 'portato', readonly [SmuflName, SmuflName]>> =
+  {
+    stress: ['articStressAbove', 'articStressBelow'],
+    unstress: ['articUnstressAbove', 'articUnstressBelow'],
+    portato: ['articTenutoStaccatoAbove', 'articTenutoStaccatoBelow'],
+  }
 
-export function drawStresses(svg: SVGSVGElement) {
-  for (const kind of ['stress', 'unstress'] as const)
+export function drawArticulations(svg: SVGSVGElement) {
+  for (const kind of ['stress', 'unstress', 'portato'] as const)
     for (const artic of svg.querySelectorAll(`g.artic[id$="-${kind}"]`)) {
       const use = artic.querySelector('use')
       if (!use) continue

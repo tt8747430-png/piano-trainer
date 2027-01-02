@@ -38,3 +38,10 @@ it('ends the beam before it', () => {
 it('says that it is a tick, for the drawing to shorten', () => {
   expect(printed(2, 'tick', 1)).toMatch(/<barLine[^>]+form="single" type="tick"/)
 })
+
+it('ends the tuplet before it, and the next notes open one of their own', () => {
+  const mei = printed(1 / 3, 'dashed', 1 / 3)
+  expect(mei.match(/<barLine[^>]+form="dashed"/g)).toHaveLength(2)
+  for (const [tuplet] of mei.matchAll(/<tuplet .*?<\/tuplet>/g))
+    expect(tuplet).not.toContain('barLine')
+})

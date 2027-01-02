@@ -65,15 +65,16 @@ function unprintedIds(score: Score, answersHidden: boolean): Unprinted {
           const hidden = (event.marks?.hidden ?? []).map((kind) =>
             markId(staff, event.tick, layer, kind),
           )
-          const ends = event.kind === 'notes' ? event.ends : undefined
-          const ending = ends
-            ? [
-                ...(ends.marks.hidden ?? []),
+          const ends = event.kind === 'notes' && event.ends ? [event.ends] : []
+          const ending = [...ends, ...(event.within ?? [])].flatMap(
+            ({ tick, marks, voice = layer }) =>
+              [
+                ...(marks.hidden ?? []),
                 ...(answering
-                  ? (ends.marks.answers ?? []).filter((kind) => kind !== NOTES && kind !== LYRICS)
+                  ? (marks.answers ?? []).filter((kind) => kind !== NOTES && kind !== LYRICS)
                   : []),
-              ].map((kind) => markId(staff, ends.tick, layer, kind))
-            : []
+              ].map((kind) => markId(staff, tick, voice, kind)),
+          )
           return [
             { ids: [...hidden, ...ending], events: [] },
             ...(answering && event.kind === 'notes' ? [answerIds(staff, event, layer)] : []),

@@ -148,9 +148,10 @@ interface InTuplet {
   readonly tupletAt?: Tick
 }
 
-interface BeatMarks {
+export interface BeatMarks {
   readonly tick: Tick
   readonly marks: NoteMarks
+  readonly voice?: NoteVoice
 }
 
 export interface NotesEvent extends InTuplet {
@@ -172,6 +173,7 @@ export interface RestEvent extends InTuplet {
   readonly hidden: boolean
   readonly consolidated?: true
   readonly marks?: NoteMarks
+  readonly within?: readonly BeatMarks[]
 }
 
 export type ScoreEvent = NotesEvent | RestEvent

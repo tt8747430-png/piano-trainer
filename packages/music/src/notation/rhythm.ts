@@ -166,12 +166,17 @@ function signsIn(spans: readonly Span[], window: TupletSpan, meter: Meter): numb
   }, 0)
 }
 
-export function voiceGrid(spans: readonly MarkedSpan[], meter: Meter, barTicks: Tick): VoiceGrid {
+export function voiceGrid(
+  spans: readonly MarkedSpan[],
+  meter: Meter,
+  barTicks: Tick,
+  rests: readonly MarkedSpan[] = [],
+): VoiceGrid {
   const grid = finestValue(meter)
   const boundaries = [...new Set(spans.flatMap(({ start, end }) => [start, end]))].sort(
     (a, b) => a - b,
   )
-  const marked = markedWindows(spans, meter, barTicks, boundaries)
+  const marked = markedWindows([...spans, ...rests], meter, barTicks, boundaries)
   const tuplets: TupletSpan[] = [
     ...marked,
     ...duplets(spans, meter, barTicks).filter((each) => !overlapping(marked, each)),

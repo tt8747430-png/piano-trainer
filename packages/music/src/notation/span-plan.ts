@@ -25,6 +25,7 @@ import {
   type ScoreVoice,
   type StaffId,
 } from './types'
+import { barRestOf } from './drawn'
 import { ticksOf } from './values'
 import type { DrawnBar } from './written-bars'
 
@@ -233,7 +234,8 @@ export function planSpans(
       ;(voicesOf(measure, staff) ?? []).forEach((voice, v) => {
         const layer = layerNumber(voice, v)
         const sings = voice.voice ?? 1
-        for (const event of voice.events) {
+        const barRest = barRestOf(voice.events, measure, score.meter)
+        for (const event of barRest ? [barRest] : voice.events) {
           const places = [...struckAt(event)].map((tick) => spanPlace(staff, sings, tick))
           for (const span of places.flatMap((place) => beginning.get(place) ?? []))
             if (!starts.has(span) && begins(event, span))

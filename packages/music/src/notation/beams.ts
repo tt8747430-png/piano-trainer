@@ -231,6 +231,15 @@ function runsBy(indices: readonly number[], key: (index: number) => number): num
   return runs
 }
 
+function partedAt(run: readonly number[], starts: (index: number) => boolean): number[][] {
+  return run.reduce<number[][]>((parts, index) => {
+    const last = parts.at(-1)
+    if (!last || starts(index)) parts.push([index])
+    else last.push(index)
+    return parts
+  }, [])
+}
+
 export function beamPlan(
   events: readonly ScoreEvent[],
   bar: PlacedBar & Pick<BarMarks, 'midBarlines'>,
@@ -294,25 +303,20 @@ export function beamPlan(
   const afterBarline = (index: number) =>
     bar.midBarlines?.some((line) => bar.startTick + line.at === events[index]?.tick) ?? false
   const atBreak = (index: number) => breaksAt.some((tick) => tick === events[index]?.tick)
-  const started = (run: readonly number[]): number[][] =>
-    run.reduce<number[][]>((parts, index, at) => {
-      const event = events[index]
-      const starts =
-        at > 0 &&
-        (afterBarline(index) ||
-          atBreak(index) ||
-          (event?.kind === 'notes' && event.marks?.beam === 'start'))
-      const last = parts.at(-1)
-      if (!last || starts) parts.push([index])
-      else last.push(index)
-      return parts
-    }, [])
+  const startsBeam = (index: number) => {
+    const event = events[index]
+    return (
+      afterBarline(index) ||
+      atBreak(index) ||
+      (event?.kind === 'notes' && event.marks?.beam === 'start')
+    )
+  }
   return {
     beams: [...beams, ...tupletBeams]
-      .flatMap(started)
+      .flatMap((run) => partedAt(run, startsBeam))
       .filter((beam) => beam.length > 1)
       .sort(order),
-    tuplets,
+    tuplets: tuplets.flatMap((run) => partedAt(run, afterBarline)),
   }
 }
 

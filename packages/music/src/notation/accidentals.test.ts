@@ -201,3 +201,26 @@ describe('grace notes', () => {
     expect(written('A>Bb', { transposition: 2 })).toBe('B>C♮')
   })
 })
+
+it('says a double sharp still in force the way the engraver reads it', () => {
+  const twice = [0, 1].map((beat): TimedNote => ({
+    midi: midi(67),
+    spelled: { letter: 'F', accidental: 2 },
+    hand: 'rh',
+    startTick: beat * TICKS_PER_BEAT,
+    durationTicks: TICKS_PER_BEAT,
+  }))
+  const mei = scoreToMei(
+    notate({
+      key: keyNamed('C'),
+      meter: '4/4',
+      bars: [{ startTick: 0, beats: 4 }],
+      notes: twice,
+      chords: [],
+    }),
+  )
+  expect([...mei.matchAll(/ (accid(?:\.ges)?="\w+")/g)].map(([, sign]) => sign)).toEqual([
+    'accid="x"',
+    'accid.ges="ss"',
+  ])
+})
