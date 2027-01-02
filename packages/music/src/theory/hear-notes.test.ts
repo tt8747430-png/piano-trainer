@@ -62,6 +62,21 @@ describe('hear', () => {
     ).toEqual([A4, A4])
   })
 
+  it('counts a louder strike once while its sound still fills the window', () => {
+    for (const first of [A4, null])
+      expect(
+        onsets([
+          [A4, 0.2],
+          [A4, 0.2],
+          [A4, 0.05],
+          [A4, 0.16],
+          [first, 0.42],
+          [A4, 0.5],
+          [A4, 0.45],
+        ]),
+      ).toEqual([A4, A4])
+  })
+
   it('keeps a sounding note through a loud reading it cannot name', () => {
     expect(
       onsets([

@@ -9,9 +9,16 @@ export interface Hearing {
   readonly held: number
   readonly sounding: Midi | null
   readonly floor: number
+  readonly rising: boolean
 }
 
-export const NOTHING_HEARD: Hearing = { key: null, held: 0, sounding: null, floor: 0 }
+export const NOTHING_HEARD: Hearing = {
+  key: null,
+  held: 0,
+  sounding: null,
+  floor: 0,
+  rising: false,
+}
 
 export function levelOf(samples: Float32Array): number {
   if (samples.length === 0) return 0
@@ -26,24 +33,27 @@ export function hear(
   level: number,
 ): { readonly hearing: Hearing; readonly onset: Midi | null } {
   if (level < QUIET) return { hearing: NOTHING_HEARD, onset: null }
+  const rising = before.rising && level > before.floor
+  const floor = rising ? level : Math.min(before.floor, level)
   if (reading === null)
-    return {
-      hearing: { ...before, key: null, held: 0, floor: Math.min(before.floor, level) },
-      onset: null,
-    }
+    return { hearing: { ...before, key: null, held: 0, floor, rising }, onset: null }
   const held = reading === before.key ? before.held + 1 : 1
   if (reading === before.sounding) {
-    const struck = level >= before.floor * ATTACK
+    const struck = !rising && level >= before.floor * ATTACK
     return {
       hearing: {
         key: reading,
         held,
         sounding: reading,
-        floor: struck ? level : Math.min(before.floor, level),
+        floor: struck ? level : floor,
+        rising: struck || rising,
       },
       onset: struck ? reading : null,
     }
   }
   if (held < STEADY) return { hearing: { ...before, key: reading, held }, onset: null }
-  return { hearing: { key: reading, held, sounding: reading, floor: level }, onset: reading }
+  return {
+    hearing: { key: reading, held, sounding: reading, floor: level, rising: true },
+    onset: reading,
+  }
 }
