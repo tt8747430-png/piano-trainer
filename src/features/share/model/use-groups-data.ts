@@ -5,17 +5,27 @@ import { useAccount } from '@/shared/lib/account'
 import { useGroups } from '@/shared/lib/groups'
 import { createVisitMemory, useBackOnline } from '@/shared/lib'
 
+interface GroupsRead {
+  readonly kind: 'ready'
+  readonly groups: readonly LearnerGroup[]
+  readonly shared: readonly SharedPlaylist[]
+}
+
 export type GroupsData =
   | { readonly kind: 'guest' }
   | { readonly kind: 'loading' }
   | { readonly kind: 'failed'; readonly reason: NetFailure }
-  | {
-      readonly kind: 'ready'
-      readonly groups: readonly LearnerGroup[]
-      readonly shared: readonly SharedPlaylist[]
-    }
+  | GroupsRead
 
-const VISITS = createVisitMemory<GroupsData>()
+interface Answer {
+  readonly of: string
+  readonly read?: GroupsRead
+  readonly failed?: NetFailure
+}
+
+const VISITS = createVisitMemory<GroupsRead>()
+
+const anything = () => true
 
 let round = 0
 const readers = new Set<() => void>()
@@ -28,12 +38,15 @@ const reload = () => {
   for (const reader of readers) reader()
 }
 
-export function useGroupsData(): { data: GroupsData; reload: () => void } {
+export function useGroupsData(holds: (read: GroupsRead) => boolean = anything): {
+  data: GroupsData
+  reload: () => void
+  forget: () => void
+} {
   const port = useGroups()
   const { account, ready } = useAccount()
   const id = account?.id
-  const [held, setHeld] = useState<{ readonly of: string; readonly data: GroupsData } | null>(null)
-  const [missed, setMissed] = useState(false)
+  const [answer, setAnswer] = useState<Answer | null>(null)
   const asked = useSyncExternalStore(follow, () => round)
   useEffect(() => {
     if (id === undefined) return
@@ -41,25 +54,25 @@ export function useGroupsData(): { data: GroupsData; reload: () => void } {
     void Promise.all([port.groups(), port.shared()]).then(([groups, shared]) => {
       if (!current) return
       if (groups.ok && shared.ok) {
-        const read: GroupsData = { kind: 'ready', groups: groups.value, shared: shared.value }
+        const read: GroupsRead = { kind: 'ready', groups: groups.value, shared: shared.value }
         VISITS.keep(port, id, read)
-        setMissed(false)
-        return setHeld({ of: id, data: read })
+        return setAnswer({ of: id, read })
       }
-      const reason = groups.ok ? (shared.ok ? 'failed' : shared.reason) : groups.reason
-      setMissed(reason === 'offline')
-      setHeld((was) => {
-        const known = was?.of === id ? was.data : VISITS.read(port, id)
-        return { of: id, data: known?.kind === 'ready' ? known : { kind: 'failed', reason } }
-      })
+      const failed = groups.ok ? (shared.ok ? 'failed' : shared.reason) : groups.reason
+      setAnswer((was) => ({ ...(was?.of === id ? was : { of: id }), failed }))
     })
     return () => {
       current = false
     }
   }, [port, id, asked])
-  useBackOnline(missed, reload)
-  const known = id === undefined ? undefined : held?.of === id ? held.data : VISITS.read(port, id)
-  const data: GroupsData =
-    ready && id === undefined ? { kind: 'guest' } : (known ?? { kind: 'loading' })
-  return { data, reload }
+  useBackOnline(answer?.failed === 'offline', reload)
+  const dataOf = (): GroupsData => {
+    if (id === undefined) return { kind: ready ? 'guest' : 'loading' }
+    const { read, failed } = answer?.of === id ? answer : {}
+    if (read && !failed) return read
+    const known = read ?? VISITS.read(port, id)
+    if (known && holds(known)) return known
+    return failed ? { kind: 'failed', reason: failed } : { kind: 'loading' }
+  }
+  return { data: dataOf(), reload, forget: () => VISITS.forget(port) }
 }

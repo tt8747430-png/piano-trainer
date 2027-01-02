@@ -37,7 +37,9 @@ export function SharedPlaylistPage() {
   const { sharedId } = useParams({ from: '/shell/songs/shared-playlists/$sharedId' })
   const { q } = useSearch({ from: '/shell/songs/shared-playlists/$sharedId' })
   const setSearch = useSetSearch<{ readonly q: string }>()
-  const { data, reload } = useGroupsData()
+  const { data, reload, forget } = useGroupsData(({ shared }) =>
+    shared.some((each) => each.id === sharedId),
+  )
   const [failed, setFailed] = useState(false)
   const [adding, setAdding] = useState<{ id: PieceId; title: string } | null>(null)
   const favourites = useSongFavourites()
@@ -83,7 +85,7 @@ export function SharedPlaylistPage() {
     setFailed(false)
     const done = await port.unshare(playlist.groupId, playlist.playlistKey)
     if (!done.ok) return setFailed(true)
-    reload()
+    forget()
     void leave(
       [pathTo('/songs/shared-playlists/$sharedId', { sharedId })],
       up({ to: '/songs/groups/$groupId', params: { groupId: playlist.groupId } }),

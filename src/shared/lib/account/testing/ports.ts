@@ -47,9 +47,12 @@ export const clara: ProfilePort = {
     }),
 }
 
-export const unsynced = createSyncRunner({
-  cloud: { fetch: unreachable, push: unreachable },
-  saves: [],
-  storage: createMemoryStorage(),
-  announce: () => undefined,
-})
+export const createUnsynced = () =>
+  createSyncRunner({
+    cloud: { fetch: unreachable, push: unreachable },
+    saves: [],
+    storage: createMemoryStorage(),
+    announce: () => undefined,
+  })
+
+export const unsynced = createUnsynced()

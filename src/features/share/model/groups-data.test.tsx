@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { renderHook } from 'vitest-browser-react'
 import type { Account, AuthGateway } from '@/shared/api/auth'
 import { AccountProvider } from '@/shared/lib/account'
-import { signedOut, unsynced } from '@/shared/lib/account/testing/ports'
+import { createUnsynced, signedOut } from '@/shared/lib/account/testing/ports'
 import { NoGroups } from '@/shared/lib/groups/testing/no-groups'
 import { SignedIn } from '@/shared/lib/account/testing/signed-in'
 import { useGroupsData } from './use-groups-data'
@@ -66,6 +66,7 @@ it('never shows one account the groups of the account before it', async () => {
       ? Promise.resolve({ ok: true, value: [group] } as const)
       : Promise.resolve({ ok: false, reason: 'offline' } as const)
   const shared = () => Promise.resolve({ ok: true, value: [] } as const)
+  const sync = createUnsynced()
   const signIn: ((account: Account | null) => void)[] = []
   const auth: AuthGateway = {
     ...signedOut,
@@ -77,7 +78,7 @@ it('never shows one account the groups of the account before it', async () => {
   }
   const { result, act } = await renderHook(() => useGroupsData(), {
     wrapper: ({ children }: { children: ReactNode }) => (
-      <AccountProvider auth={auth} sync={unsynced} onSwitched={() => undefined}>
+      <AccountProvider auth={auth} sync={sync} onSwitched={() => undefined}>
         <NoGroups answers={{ groups, shared }}>{children}</NoGroups>
       </AccountProvider>
     ),

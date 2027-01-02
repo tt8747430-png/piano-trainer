@@ -214,3 +214,18 @@ it('says an invite link was turned off when that happened before Join was presse
   await page.getByRole('button', { name: 'Join group' }).click()
   await expect.element(page.getByText('This invite link doesn’t work')).toBeVisible()
 })
+
+it('looks for a group just joined before it says the group is gone', async () => {
+  const lists = [() => ok([]), () => new Promise<never>(() => undefined)]
+  const router = await opened('/songs/groups/gone', {
+    groups: () => lists.shift()?.() ?? ok([CHOIR]),
+    shared: () => ok([]),
+    members: () => ok([]),
+  })
+  const gone = page.getByText(/This group no longer exists/)
+  await expect.element(gone).toBeVisible()
+  await router.navigate({ to: '/songs/groups' })
+  await router.navigate({ to: '/songs/groups/$groupId', params: { groupId: 'choir' } })
+  await expect.element(page.getByText('Invite link')).toBeVisible()
+  await expect.element(gone).not.toBeInTheDocument()
+})

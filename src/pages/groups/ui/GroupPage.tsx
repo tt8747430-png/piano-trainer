@@ -21,7 +21,9 @@ import { InviteCard } from './InviteCard'
 export function GroupPage() {
   const { t } = useTranslation('songs')
   const { groupId } = useParams({ from: '/shell/songs/groups/$groupId' })
-  const { data, reload } = useGroupsData()
+  const { data, reload, forget } = useGroupsData(({ groups }) =>
+    groups.some((each) => each.id === groupId),
+  )
   const group = data.kind === 'ready' ? data.groups.find((each) => each.id === groupId) : undefined
   if (data.kind === 'loading') return <GroupLoading />
   if (!group)
@@ -40,6 +42,7 @@ export function GroupPage() {
       group={group}
       shared={data.kind === 'ready' ? data.shared.filter((each) => each.groupId === group.id) : []}
       onChanged={reload}
+      onGone={forget}
     />
   )
 }
@@ -74,10 +77,12 @@ function GroupView({
   group,
   shared,
   onChanged,
+  onGone,
 }: {
   group: LearnerGroup
   shared: readonly SharedPlaylist[]
   onChanged: () => void
+  onGone: () => void
 }) {
   const { t } = useTranslation('songs')
   const port = useGroups()
@@ -116,12 +121,12 @@ function GroupView({
     })
     if (!yes) return
     const gone = await (way === 'delete' ? port.remove(group.id) : port.leave(group.id))
-    if (gone.ok)
-      void leave(
-        [pathTo('/songs/groups/$groupId', { groupId: group.id })],
-        up({ to: '/songs/groups' }),
-      )
-    else after(false)
+    if (!gone.ok) return after(false)
+    onGone()
+    void leave(
+      [pathTo('/songs/groups/$groupId', { groupId: group.id })],
+      up({ to: '/songs/groups' }),
+    )
   }
   return (
     <div className="flex flex-col gap-6 pb-8">
