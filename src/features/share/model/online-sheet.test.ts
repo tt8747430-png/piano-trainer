@@ -3,7 +3,14 @@ import { createPiecesStore } from '@/entities/piece'
 import type { ChordSharePort, OnlineSheet } from '@/shared/api/chord-share'
 import { saveNow } from '@/shared/lib/saved-store'
 import { createMemoryStorage } from '@/shared/lib/safe-storage'
-import { openLink, saveOnline, sendUnsent, takeOnline } from './online-sheet'
+import {
+  openLink,
+  saveOnline,
+  sendUnsent,
+  setSheetAccess,
+  shareSheet,
+  takeOnline,
+} from './online-sheet'
 
 const LINK = '00000000-0000-4000-8000-000000000001'
 const OFFLINE = { ok: false, reason: 'offline' } as const
@@ -138,4 +145,84 @@ it('keeps a tempo chosen here when someone else changes only chords', async () =
   sheet.elsewhere('C 4/4; verse: C | D')
   takeOnline(sheet.store, sheet.id, sheet.online())
   expect(sheet.song()).toMatchObject({ tempo: 70, lines: ['{verse} C D'] })
+})
+
+it('joins a second save that fails with what someone else had saved before the first one', async () => {
+  const sheet = await sharedSheet('C 4/4; verse: C | G')
+  sheet.elsewhere('C 4/4; verse: C | D')
+  let arrive = () => {}
+  const arrived = new Promise<void>((resolve) => {
+    arrive = resolve
+  })
+  const slow: ChordSharePort = {
+    ...sheet.port,
+    write: async (id, content) => {
+      await arrived
+      return sheet.port.write(id, content)
+    },
+  }
+  sheet.edit('{verse} Em G')
+  const first = saveOnline(slow, sheet.store, sheet.id)
+  sheet.edit('{verse} Am G')
+  const second = saveOnline(
+    { ...sheet.port, read: () => Promise.resolve(OFFLINE) },
+    sheet.store,
+    sheet.id,
+  )
+  arrive()
+  await Promise.all([first, second])
+  await sendUnsent(sheet.port, sheet.store, sheet.id)
+  expect(sheet.online().body).toBe('C 4/4; verse: Am | D')
+})
+
+it('sends what was saved while the link was still being made', async () => {
+  const sheet = await sharedSheet('C 4/4; verse: C | G')
+  sheet.store.setState(({ chordTracks }) => ({ chordTracks: { ...chordTracks, links: {} } }))
+  let arrive = () => {}
+  const arrived = new Promise<void>((resolve) => {
+    arrive = resolve
+  })
+  const slow: ChordSharePort = {
+    ...sheet.port,
+    share: async (...asked) => {
+      await arrived
+      return sheet.port.share(...asked)
+    },
+  }
+  const sharing = shareSheet(slow, sheet.store, sheet.id, true)
+  sheet.store.setState(({ songs }) => ({
+    songs: songs.map((song) =>
+      song.id === sheet.id ? { ...song, lines: ['{verse} Am F'] } : song,
+    ),
+  }))
+  arrive()
+  await sharing
+  await sendUnsent(sheet.port, sheet.store, sheet.id)
+  expect(sheet.online().body).toBe('C 4/4; verse: Am | F')
+})
+
+it('sends what was saved while who may edit was being changed', async () => {
+  const sheet = await sharedSheet('C 4/4; verse: C | G')
+  sheet.store.setState(({ chordTracks }) => ({ chordTracks: { ...chordTracks, links: {} } }))
+  await shareSheet(sheet.port, sheet.store, sheet.id, true)
+  let arrive = () => {}
+  const arrived = new Promise<void>((resolve) => {
+    arrive = resolve
+  })
+  const slow: ChordSharePort = {
+    ...sheet.port,
+    setAccess: async (...asked) => {
+      await arrived
+      return sheet.port.setAccess(...asked)
+    },
+  }
+  const changing = setSheetAccess(slow, sheet.store, sheet.id, false)
+  sheet.connect(false)
+  sheet.edit('{verse} Am F')
+  await saveOnline(sheet.port, sheet.store, sheet.id)
+  sheet.connect(true)
+  arrive()
+  await changing
+  await sendUnsent(sheet.port, sheet.store, sheet.id)
+  expect(sheet.online().body).toBe('C 4/4; verse: Am | F')
 })

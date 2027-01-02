@@ -101,7 +101,9 @@ export async function shareSheet(
   if (!shared.ok) return shared
   const read = await port.read(shared.value)
   const revision = read.ok && read.value ? read.value.revision : 0
-  withLink(store, id, { id: shared.value, canEdit, mine: true, revision, unsent: false, agreed })
+  const now = songOf(store, id)
+  const unsent = now !== undefined && textOf(now.track) !== agreed.body
+  withLink(store, id, { id: shared.value, canEdit, mine: true, revision, unsent, agreed })
   return shared
 }
 
@@ -115,7 +117,7 @@ export async function setSheetAccess(
   if (!link?.mine) return { ok: false, reason: 'refused' }
   const set = await port.setAccess(link.id, canEdit)
   if (!set.ok) return set
-  withLink(store, id, { ...link, canEdit })
+  withLink(store, id, { ...(linkOf(store, id) ?? link), canEdit })
   return { ok: true, value: link.id }
 }
 
@@ -191,26 +193,18 @@ async function send(
   if (!written.ok) return written
   const latest = songOf(store, id)
   const now = linkOf(store, id)
-  if (now && latest && textOf(latest.track) !== mine.body) {
-    withLink(store, id, { ...now, revision: written.value, agreed: merged, unsent: true })
-    return written
-  }
-  const track = trackOfText(merged.body)
-  if (track && latest)
+  if (!latest || !now) return written
+  const kept = merge(mine, contentOf(latest, textOf(latest.track)), merged)
+  const track = trackOfText(kept.body)
+  if (track)
     withSongTrack(
       store,
       id,
-      (song) => ({
-        ...track,
-        tempo: pick(mine.tempo, song.tempo, merged.tempo),
-        band: {
-          ...latest.band,
-          style: pick(mine.style, latest.band.style, merged.style),
-        },
-      }),
+      () => ({ ...track, tempo: kept.tempo, band: { ...latest.band, style: kept.style } }),
       latest.draft,
     )
-  if (now) withLink(store, id, { ...now, revision: written.value, agreed: merged, unsent: false })
+  const unsent = kept.body !== merged.body
+  withLink(store, id, { ...now, revision: written.value, agreed: merged, unsent })
   return written
 }
 
