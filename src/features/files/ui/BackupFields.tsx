@@ -9,6 +9,7 @@ import {
   keepsSaves,
   mediaType,
   safeLocalStorage,
+  saveNow,
 } from '@/shared/lib'
 import { confirm, Row, StatusMessage } from '@piano/ui'
 import {
@@ -39,6 +40,7 @@ export function BackupFields({
   const [failed, setFailed] = useState<BackupFileProblem | 'noRoom' | 'notKept' | null>(null)
 
   const save = () => {
+    saveNow()
     const now = new Date()
     downloadFile(
       new TextEncoder().encode(writeBackup(storage, now)),
@@ -52,6 +54,7 @@ export function BackupFields({
       setFailed('notKept')
       return
     }
+    saveNow()
     if (!restoreBackup(storage, found)) {
       setFailed('noRoom')
       return

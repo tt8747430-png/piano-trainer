@@ -1,10 +1,10 @@
 import '@/styles/index.css'
 import type { ReactNode } from 'react'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
-import { createMemoryStorage } from '@/shared/lib'
+import { createMemoryStorage, createSavedStore } from '@/shared/lib'
 import { SignedIn } from '@/shared/lib/account/testing/signed-in'
 import { SignedOut } from '@/shared/lib/account/testing/signed-out'
 import { AskHost } from '@piano/ui'
@@ -34,4 +34,37 @@ it.each([
   await expect.element(page.getByText(/Everything on this device/)).toBeVisible()
   expect(EVERYWHERE.elements()).toHaveLength(times)
   await page.getByRole('button', { name: 'Cancel' }).click()
+})
+
+it('puts the backup in place of a change made just before, which is saved a moment later', async () => {
+  const storage = createMemoryStorage()
+  const progress = (learned: string) => JSON.stringify({ state: { learned }, version: 1 })
+  storage.setItem('pt-progress', progress('in the backup'))
+  const backup = writeBackup(storage, new Date('2026-12-01T12:00:00Z'))
+  const store = createSavedStore(
+    {
+      key: 'pt-progress',
+      version: 1,
+      initial: { learned: '' },
+      read: () => ({ learned: '' }),
+    },
+    { storage, otherTabs: new EventTarget() },
+  )
+  const restored = vi.fn<() => void>()
+  await render(
+    <Guest>
+      <BackupFields storage={storage} onRestored={restored} />
+      <AskHost />
+    </Guest>,
+  )
+  await page
+    .elementLocator(document.querySelector('input[type=file]') ?? document.body)
+    .upload(new File([backup], 'backup.json', { type: 'application/json' }))
+  const confirm = page.getByRole('button', { name: 'Restore' }).last()
+  await expect.element(confirm).toBeVisible()
+  confirm.element().addEventListener('pointerdown', () => store.setState({ learned: 'just now' }))
+  await confirm.click()
+  await expect.poll(() => restored.mock.calls.length).toBe(1)
+  await new Promise((resolve) => setTimeout(resolve, 400))
+  expect(storage.getItem('pt-progress')).toBe(progress('in the backup'))
 })

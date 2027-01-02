@@ -67,7 +67,7 @@ export {
   withoutFields,
   unionById,
 } from './saved'
-export { createSavedStore, onNewerSave, type SavingOptions } from './saved-store'
+export { createSavedStore, onNewerSave, saveNow, type SavingOptions } from './saved-store'
 export { downloadFile, fileTitle } from './download-file'
 export { dotExtension, FILE_FORMATS, fileNamed, mediaType, type FileFormat } from './file-format'
 export {
