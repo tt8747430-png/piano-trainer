@@ -503,7 +503,12 @@ const MARK_ROWS: readonly MarkRow[] = [
   ),
   spelledBy('swing', SWING_WORDS, keysOf(SWING_WORDS)),
   prefixed('numeral', NUMERAL, readNumeral),
-  prefixed('nashville', NASHVILLE, readNashville),
+  prefixed(
+    'nashville',
+    NASHVILLE,
+    (text) => readNashville(readText(text) ?? ''),
+    (number) => `${NASHVILLE}${number.replaceAll(',', '%2C')}`,
+  ),
   prefixed('text', TEXT, readText, (text) => `${TEXT}${encodeURIComponent(text)}`),
   prefixed('textStyle', PARAGRAPH, readParagraph),
   prefixed('textRuns', CHARACTER, readRuns, runsText),

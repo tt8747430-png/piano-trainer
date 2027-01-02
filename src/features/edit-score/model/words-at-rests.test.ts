@@ -6,13 +6,13 @@ import { markPlaced, marksForField } from './mark-place'
 import type { EditorAction } from './state'
 import { createEditorStore } from './store'
 
-const atRest = (rh = 'C5/2 r/2 | C5/4') => {
+const atRest = (rh = 'C5/2 r/2 | C5/4', line = '{verse} C C') => {
   const draft = readDraft({
     key: 'C',
     meter: '4/4',
     tempo: 80,
     pattern: 'r1',
-    lines: ['{verse} C C'],
+    lines: [line],
     hands: { rh, lh: 'C3/4 | C3/4' },
   })
   const store = createEditorStore(draft, () => undefined)
@@ -60,4 +60,12 @@ it('a suspension goes to the last chosen note, and moves and leaves as one mark'
   expect(written()).toBe('C5/1 D5/1[fb:4-3%20r%3D2] E5/2 | C5/4')
   store.dispatch({ type: 'delete' })
   expect(written()).toBe('C5/1 D5/1 E5/2 | C5/4')
+})
+
+it('a Nashville number with a comma in it is saved and opened again', () => {
+  const store = atRest('C5/2 r/2 | C5/4', '{verse} Am(add4,add9) C')
+  store.dispatch({ type: 'nashville' })
+  const { draft } = store.getState()
+  expect(draft.rests[0]?.marks.nashville).toBe('6m(add4,add9)')
+  expect(readDraft(writeDraft(draft)).rests).toEqual(draft.rests)
 })
