@@ -222,4 +222,47 @@ describe('slurs and hairpins at their positions', () => {
     const [slur] = elements(mei, 'slur')
     expect(slur).toContain(`endid="#n-treble-${4 * BEAT}-1-0"`)
   })
+
+  it.each([
+    ['a repeated bar', { barRepeat: 1 }, '1m+2', '1m+4'],
+    ['a multi-bar rest', { multiRest: 2 }, '1m+1.5', '1m+2.5'],
+  ] as const)('ends a slur and a hairpin inside %s', (_, drawn, slurTo, hairpinTo) => {
+    const sung = [note(0), note(1), note(2), note(3)]
+    const again = 'barRepeat' in drawn ? sung.map((_, beat) => note(beat + 4)) : []
+    const written = {
+      ...music(
+        [...sung, ...again],
+        [
+          { kind: 'slur', hand: 'rh', from: 0, to: 5 * BEAT },
+          { kind: 'hairpin', form: 'cresc', hand: 'rh', from: 2 * BEAT, to: 7 * BEAT },
+        ],
+      ),
+      bars: [0, 1, 2].map((bar) => ({
+        startTick: bar * 4 * BEAT,
+        beats: 4,
+        ...(bar === 1 ? drawn : {}),
+      })),
+    }
+    const mei = scoreToMei(notate(written))
+    expect(elements(mei, 'slur')[0]).toContain(`startid="#n-treble-0-1-0" tstamp2="${slurTo}"`)
+    expect(elements(mei, 'hairpin')[0]).toContain(
+      `startid="#n-treble-${2 * BEAT}-1-0" tstamp2="${hairpinTo}"`,
+    )
+  })
+
+  it('starts a hairpin inside a multi-bar rest and counts the rest as one bar', () => {
+    const written = {
+      ...music(
+        [note(0), note(12)],
+        [{ kind: 'hairpin', form: 'dim', hand: 'rh', from: 8 * BEAT, to: 13 * BEAT }],
+      ),
+      bars: [0, 1, 2, 3].map((bar) => ({
+        startTick: bar * 4 * BEAT,
+        beats: 4,
+        ...(bar === 1 ? { multiRest: 2 } : {}),
+      })),
+    }
+    const [drawn] = elements(scoreToMei(notate(written)), 'hairpin')
+    expect(drawn).toContain(`tstamp="3" endid="#r-treble-${13 * BEAT}-1"`)
+  })
 })

@@ -26,6 +26,7 @@ import {
   type StaffId,
 } from './types'
 import { ticksOf } from './values'
+import type { WrittenBar } from './written-bars'
 
 interface SpanStart {
   readonly id: string
@@ -40,6 +41,7 @@ export interface PlannedSpan {
   readonly end?: string
   readonly first: number
   readonly last: number
+  readonly barsOn: number
   readonly stamps: { readonly from: number; readonly to: number }
   readonly side?: CurveSide
 }
@@ -200,6 +202,7 @@ export function planSpans(
   written: readonly ScoreSpan[],
   staves: readonly StaffId[],
   voicesOf: VoicesOf,
+  drawn: readonly WrittenBar[],
   bars?: BarRange,
 ): SpanPlan {
   const firstBar = bars?.from ?? 0
@@ -223,7 +226,9 @@ export function planSpans(
   }
   const starts = new Map<ScoreSpan, SpanStart>()
   const ends = new Map<ScoreSpan, { readonly id: string; readonly event: string }>()
-  run.measures.forEach((measure, at) => {
+  for (const { first: index, sign } of drawn) {
+    const measure = score.measures[index]
+    if (!measure || sign) continue
     for (const staff of staves) {
       ;(voicesOf(measure, staff) ?? []).forEach((voice, v) => {
         const layer = layerNumber(voice, v)
@@ -236,7 +241,7 @@ export function planSpans(
                 id: startId(staff, event, layer, span),
                 event: eventId(staff, event, layer),
                 layer,
-                measure: firstBar + at,
+                measure: index,
               })
           for (const span of places.flatMap((place) => ending.get(place) ?? []))
             if (!ends.has(span) && closes(event, span))
@@ -247,7 +252,12 @@ export function planSpans(
         }
       })
     }
-  })
+  }
+  const placeOf = (tick: Tick) =>
+    Math.max(
+      0,
+      partitionPoint(drawn, ({ first }) => (score.measures[first]?.startTick ?? 0) <= tick) - 1,
+    )
   const byEnd = new Map<string, PlannedSpan[]>()
   const byStart = new Map<string, PlannedSpan[]>()
   const loose = new Map<number, PlannedSpan[]>()
@@ -257,18 +267,19 @@ export function planSpans(
     if (start && start.id === end?.id) continue
     if (span.kind === 'noteLine' && !start && !end) continue
     const side = gracedPhraseSide(score, span, voicesOf)
-    const first = start?.measure ?? firstBar + measureAt(run.measures, span.from)
-    const last = firstBar + measureAt(run.measures, span.to)
+    const from = placeOf(start ? (score.measures[start.measure]?.startTick ?? 0) : span.from)
+    const to = placeOf(span.to)
     const planned: PlannedSpan = {
       span,
       ...(side ? { side } : {}),
       ...(start ? { start } : {}),
       ...(end ? { end: end.id } : {}),
-      first,
-      last,
+      first: drawn[from]?.first ?? firstBar,
+      last: drawn[to]?.first ?? firstBar,
+      barsOn: to - from,
       stamps: {
-        from: span.from < opens ? 0 : stampIn(score, first, span.from),
-        to: stampIn(score, last, Math.min(span.to, closing)),
+        from: span.from < opens ? 0 : stampIn(score, drawn[from], span.from),
+        to: stampIn(score, drawn[to], Math.min(span.to, closing)),
       },
     }
     if (start) add(byStart, start.event, planned)
@@ -278,11 +289,13 @@ export function planSpans(
   return { byEnd, byStart, loose }
 }
 
-function stampIn(score: Score, index: number, tick: Tick): number {
-  const measure = score.measures[index]
-  if (!measure) return 1
+function stampIn(score: Score, bar: WrittenBar | undefined, tick: Tick): number {
+  const measure = bar && score.measures[bar.first]
+  const last = bar && score.measures[bar.first + bar.count - 1]
+  if (!measure || !last) return 1
   const unit = ticksOf({ value: measure.time.unit, dots: 0 }, score.meter)
-  return 1 + (tick - measure.startTick) / unit
+  const covered = last.startTick + last.ticks - measure.startTick
+  return 1 + ((tick - measure.startTick) * measure.ticks) / covered / unit
 }
 
 const spanXmlId = (planned: PlannedSpan, kind: string = planned.span.kind): string =>
@@ -356,8 +369,8 @@ export function qualifierElement(
 
 export const startsBefore = ({ stamps }: PlannedSpan): boolean => stamps.from === 0
 
-export function looseEnds({ start, end, first, last, stamps }: PlannedSpan): string {
+export function looseEnds({ start, end, barsOn, stamps }: PlannedSpan): string {
   const from = start ? `startid="#${start.id}"` : `tstamp="${stamps.from}"`
-  const to = end ? `endid="#${end}"` : `tstamp2="${last - first}m+${stamps.to}"`
+  const to = end ? `endid="#${end}"` : `tstamp2="${barsOn}m+${stamps.to}"`
   return `${from} ${to}`
 }

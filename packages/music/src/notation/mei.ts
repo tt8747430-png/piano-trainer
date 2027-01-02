@@ -126,10 +126,8 @@ import {
   clefId,
   changeLabelId,
   chordId,
-  featherBeamId,
   graceId,
   layerNumber,
-  liftBeamId,
   markId,
   RESOLUTION,
   resolutionId,
@@ -154,6 +152,7 @@ import {
   type PlannedSpan,
   type SpanPlan,
 } from './span-plan'
+import { writtenBars, type WrittenBar } from './written-bars'
 
 const HEAD_ATTRIBUTE: Readonly<Record<Notehead, string>> = {
   cross: 'head.shape="x"',
@@ -359,11 +358,13 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
     keySignature(first?.key ?? score.key),
   )}">${timeUnprinted ? '' : timeGroup(first)}${runningHeads(options.heads, options.styles ?? [])}<staffGrp>${defs.map(({ xml }) => xml).join('')}</staffGrp></scoreDef>`
 
-  const writer = new Writer(score, staves, options, optimized && options.hides === 'absent')
+  const bars = writtenBars(score.measures, from, to)
+  const writer = new Writer(score, staves, options, bars, optimized && options.hides === 'absent')
   const hiddenAt = timeHiddenFrom(score)
   const body: (string | (() => string))[] = []
   let ending: Measure | undefined
-  for (let index = from; index < to; index += 1) {
+  for (const bar of bars) {
+    const index = bar.first
     const measure = score.measures[index]
     if (!measure) continue
     if (!sameEnding(measure, ending)) {
@@ -383,10 +384,8 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
       : ''
     if (changes || keys)
       body.push(changedDef(changes, before && !hiddenAt[index] ? timeGroup(measure) : '', keys))
-    const resting = restRun(score.measures, index)
     if (index > from && options.systemStarts?.includes(index)) body.push('<sb/>')
-    body.push(writer.measure(measure, index, resting))
-    index += Math.max(resting - 1, 0)
+    body.push(writer.measure(measure, bar))
   }
   if (ending !== undefined) body.push('</ending>')
   const last = score.measures[to - 1]
@@ -794,36 +793,6 @@ const octaveLine = (
 ) =>
   `<octave xml:id="${xmlId}" staff="${staff}" startid="#${id}" endid="#${last}"${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''} dis="${line.slice(0, -2)}" dis.place="${line.endsWith('a') ? 'above' : 'below'}"/>`
 
-function restRun(measures: readonly Measure[], index: number): number {
-  const drawn = measures[index]?.drawn
-  const starts =
-    drawn === 'rest' || (drawn === 'restOn' && measures[index - 1]?.drawn === undefined)
-  if (!starts) return 0
-  let end = index + 1
-  while (measures[end]?.drawn === 'restOn') end += 1
-  return end - index > 1 ? end - index : 0
-}
-
-interface BarSign {
-  readonly kind: 'barRepeat' | 'multiRest'
-  readonly element: string | null
-}
-
-function repeatSign(measures: readonly Measure[], index: number): BarSign | null {
-  const measure = measures[index]
-  if (measure?.drawn === 'repeat') return { kind: 'barRepeat', element: 'mRpt num.visible="false"' }
-  if (measure?.drawn === 'repeat4') {
-    const start = [0, 1, 2, 3].find((back) => measures[index - back]?.barRepeat === 4) ?? 0
-    return { kind: 'barRepeat', element: start === 0 ? 'multiRpt num="4"' : null }
-  }
-  if (measure?.drawn !== 'repeat2') return null
-  const pair = measure.barRepeat === 2 ? measures[index + 1] : measures[index - 1]
-  const first = measure.barRepeat === 2 ? measure : pair
-  return pair?.drawn === 'repeat2' && first?.barRepeat === 2
-    ? { kind: 'barRepeat', element: 'mRpt2' }
-    : null
-}
-
 function tremoloPairs(
   events: readonly ScoreEvent[],
 ): Map<number, { readonly duration: Duration; readonly unit: number }> {
@@ -844,7 +813,6 @@ function beamOpen(
   events: readonly ScoreEvent[],
   beams: readonly (readonly number[])[],
   index: number,
-  layer: Layer,
 ): string {
   const group = beams.find((each) => each[0] === index) ?? []
   const centred = group.some((at) => {
@@ -856,16 +824,16 @@ function beamOpen(
     .map((at) => events[at])
     .find((event) => event?.kind === 'notes' && event.marks?.feather)
   const first = events[index]
-  const tick = first?.tick ?? 0
   const lift = first?.kind === 'notes' ? first.marks?.offset : undefined
   const head = lift?.beamHead?.y ?? 0
   const tail = lift?.beamTail?.y ?? 0
-  if (marked?.kind !== 'notes')
-    return head || tail
-      ? `<beam xml:id="${liftBeamId(layer.staff, tick, layer.n, head, tail)}"${place}>`
-      : `<beam${place}>`
-  const form = marked.marks?.feather === 'accel' ? 'acc' : 'rit'
-  return `<beam xml:id="${featherBeamId(layer.staff, tick, layer.n, form)}" form="${form}"${place}>`
+  const feather = marked?.kind === 'notes' ? marked.marks?.feather : undefined
+  const form = feather && (feather === 'accel' ? 'acc' : 'rit')
+  const looks = typed(
+    form && `feather-${form}`,
+    (head !== 0 || tail !== 0) && `lift-${head}_${tail}`,
+  )
+  return `<beam${looks}${form ? ` form="${form}"` : ''}${place}>`
 }
 
 const CHANGE_LABEL_STYLE: Readonly<Record<ChangeLabelKind, string | undefined>> = {
@@ -903,7 +871,9 @@ interface TempoSaid {
   readonly flags: TempoFlags
 }
 
-const OSSIA_CONTROLS = /^<(tie|slur|fing)\s/
+const HANGS_ON_NOTE = /^<[^>]* (?:startid|endid|plist)="/
+
+const onOssia = (xml: string) => xml.replace(/xml:id="/g, 'xml:id="o-').replace(/"#/g, '"#o-')
 
 const AFTER_BARLINE = 0.01
 
@@ -940,7 +910,6 @@ class Writer {
   private readonly lines: StaffSungLines
   private readonly spans = new Map<number, string[]>()
   private readonly tieStarts = new Map<string, TieStart>()
-  private ossiaOnly = false
   private readonly passages: ReadonlyMap<number, number>
   private index = 0
   private stamp: (tick: number) => number = () => 1
@@ -950,6 +919,7 @@ class Writer {
   private readonly staves: readonly StaffId[]
   private readonly keepsResting: boolean
   private readonly options: MeiOptions
+  private readonly bars: readonly WrittenBar[]
 
   private readonly spanned: SpanPlan
   private readonly sung: ReadonlyMap<StaffId, ReadonlySet<number>>
@@ -967,10 +937,12 @@ class Writer {
     score: Score,
     staves: readonly StaffId[],
     options: MeiOptions,
+    bars: readonly WrittenBar[],
     keepsResting: boolean,
     ossia = false,
   ) {
     this.score = score
+    this.bars = bars
     this.pedalRows = [undefined, ...SIDE_PEDALS].filter((row) =>
       score.measures.some((measure) => measure.pedal?.some(({ pedal }) => pedal === row)),
     )
@@ -985,21 +957,14 @@ class Writer {
       lyrics: paragraphLook('paragraph.lyrics', layers),
       chords: paragraphLook('paragraph.chordsymbols', layers),
     }
-    this.spanned = ossia
-      ? planSpans(
-          score,
-          score.ossiaSpans ?? [],
-          staves,
-          (measure, staff) => measure.ossia?.[staff],
-          options.bars,
-        )
-      : planSpans(
-          score,
-          score.spans ?? [],
-          staves,
-          (measure, staff) => measure.staves[staff],
-          options.bars,
-        )
+    this.spanned = planSpans(
+      score,
+      (ossia ? score.ossiaSpans : score.spans) ?? [],
+      staves,
+      (measure, staff) => (ossia ? measure.ossia?.[staff] : measure.staves[staff]),
+      bars,
+      options.bars,
+    )
     this.sung = this.sungBars()
     this.lines = score.sungLines ?? sungLinesOf(score.measures, options.bars?.from ?? 0, staves)
   }
@@ -1062,17 +1027,13 @@ class Writer {
     return this.staves.indexOf(staff) + 1
   }
 
-  measure(measure: Measure, index: number, resting = 0): () => string {
+  measure(measure: Measure, { first: index, count, sign }: WrittenBar): () => string {
     this.index = index
     if (this.options.style?.verseNumbers === 'system' && this.options.systemStarts?.includes(index))
       this.numbered.clear()
-    const next = index + Math.max(resting, 1)
+    const next = index + count
     const after = next < this.barsEnd ? this.score.measures[next] : this.options.next
-    const last = (resting > 1 && this.score.measures[index + resting - 1]) || measure
-    const sign: BarSign | null =
-      resting > 1
-        ? { kind: 'multiRest', element: `multiRest num="${resting}"` }
-        : repeatSign(this.score.measures, index)
+    const last = this.score.measures[next - 1] ?? measure
     const attrs = [
       `xml:id="m-${index}"`,
       `n="${printedBarNumber(this.score.measures, index, this.score.pickup === true)}"`,
@@ -1083,7 +1044,7 @@ class Writer {
     const unitTicks = ticksOf({ value: measure.time.unit, dots: 0 }, this.score.meter)
     const at = (tick: number) => 1 + (tick - measure.startTick) / unitTicks
     this.stamp = at
-    const ossia = sign ? new Map<StaffId, string>() : this.ossia(measure, index, controls)
+    const ossia = sign ? new Map<StaffId, string>() : this.ossia(measure, index)
     const staves = this.staves.map((staff) => {
       const n = this.number(staff)
       const clef =
@@ -1114,7 +1075,7 @@ class Writer {
     })
     if (!sign) controls.push(...this.resolutions(measure))
     this.carryTies()
-    const ends = index + Math.max(resting, 1) >= this.barsEnd
+    const ends = next >= this.barsEnd
     if (ends) this.tiesToNextLine(measure, controls)
     const top = this.number(this.staves[0] ?? 'treble')
     const end = 1 + measure.ticks / unitTicks
@@ -1219,28 +1180,44 @@ class Writer {
     if (last.fine) controls.push(ending('fine', 'Fine'))
     if (last.toCoda) controls.push(ending('toCoda', 'To Coda 𝄌'))
     if (last.jump) controls.push(ending('jump', JUMP_TEXT[last.jump]))
-    if (!sign) controls.push(...this.looseSpans(index))
-    if (ends)
-      for (const open of this.open.values()) {
-        if (open.bracket) open.bracket.goesOn = this.bracketAfter(open.layer) === open.bracket.line
-        this.closeLines(open)
-      }
+    controls.push(...this.looseSpans(index))
+    if (ends) {
+      this.closeOpenLines()
+      this.ossiaWriter?.closeOpenLines()
+    }
     return () =>
-      `<measure ${attrs.join(' ')}>${staves.join('')}${joinArpeggios(controls).join('')}${(this.spans.get(index) ?? []).join('')}</measure>`
+      `<measure ${attrs.join(' ')}>${staves.join('')}${joinArpeggios(controls).join('')}${this.spansFrom(index).join('')}${this.ossiaWriter?.ossiaMarks(index).join('') ?? ''}</measure>`
   }
 
-  private ossia(measure: Measure, index: number, controls: string[]): Map<StaffId, string> {
-    this.ossiaWriter ??= new Writer(this.score, this.staves, this.options, false, true)
-    return this.ossiaWriter.ossiaStaves(measure, index, controls)
+  private spansFrom(index: number): string[] {
+    const spans = this.spans.get(index) ?? []
+    this.spans.set(index, spans)
+    return spans
   }
 
-  ossiaStaves(measure: Measure, index: number, controls: string[]): Map<StaffId, string> {
-    this.ossiaOnly = true
+  closeOpenLines() {
+    for (const open of this.open.values()) {
+      if (open.bracket) open.bracket.goesOn = this.bracketAfter(open.layer) === open.bracket.line
+      this.closeLines(open)
+    }
+  }
+
+  private ossia(measure: Measure, index: number): Map<StaffId, string> {
+    this.ossiaWriter ??= new Writer(this.score, this.staves, this.options, this.bars, false, true)
+    return this.ossiaWriter.ossiaStaves(measure, index)
+  }
+
+  ossiaMarks(index: number): string[] {
+    return joinArpeggios(this.spansFrom(index)).flatMap((mark) =>
+      HANGS_ON_NOTE.test(mark) ? [onOssia(mark.replace(/ staff="\d+"/, ''))] : [],
+    )
+  }
+
+  ossiaStaves(measure: Measure, index: number): Map<StaffId, string> {
     this.index = index
     const unitTicks = ticksOf({ value: measure.time.unit, dots: 0 }, this.score.meter)
     this.stamp = (tick: number) => 1 + (tick - measure.startTick) / unitTicks
-    const own: string[] = []
-    const prefixed = (xml: string) => xml.replace(/xml:id="/g, 'xml:id="o-').replace(/"#/g, '"#o-')
+    const own = this.spansFrom(index)
     const written = new Map<StaffId, string>()
     for (const staff of this.staves) {
       const voices = measure.ossia?.[staff]
@@ -1251,10 +1228,11 @@ class Writer {
         const layer = { ...layerOf(staff, voice, v), verses: verses[v] }
         return `${layerOpen(layer.n, voice.cue)}${this.layer(voice.events, measure, layer, stem, own)}</layer>`
       })
-      written.set(staff, `<oStaff n="${this.number(staff)}">${prefixed(layers.join(''))}</oStaff>`)
+      written.set(staff, `<oStaff n="${this.number(staff)}">${onOssia(layers.join(''))}</oStaff>`)
     }
     this.carryTies()
-    controls.push(...own.filter((control) => OSSIA_CONTROLS.test(control)).map(prefixed))
+    own.push(...this.looseSpans(index))
+    if (index + 1 >= this.barsEnd) this.tiesToNextLine(measure, own)
     return written
   }
 
@@ -1283,9 +1261,9 @@ class Writer {
     kind: string,
     written: (staff: number, xmlId: string, line: Line) => string,
   ) {
-    const lines = this.spans.get(line.measure) ?? []
-    lines.push(written(this.number(staff), markId(staff, line.tick, n, kind), line))
-    this.spans.set(line.measure, lines)
+    this.spansFrom(line.measure).push(
+      written(this.number(staff), markId(staff, line.tick, n, kind), line),
+    )
   }
 
   private layer(
@@ -1326,7 +1304,7 @@ class Writer {
           opens(tuplets, index) && tuplet
             ? `<tuplet xml:id="${tupletId(layer.staff, event.tick, layer.n, tuplet.num)}" num="${tuplet.num}" numbase="${tuplet.numbase}"${tupletLook(this.options.style, tupletMarks, isUsualTuplet(tuplet, this.score.meter))}${placed}>`
             : '',
-          opens(beams, index) ? beamOpen(events, beams, index, layer) : '',
+          opens(beams, index) ? beamOpen(events, beams, index) : '',
           paired.has(index) ? `<fTrem unitdur="${paired.get(index)?.unit}">` : '',
           written,
           paired.has(index - 1) ? '</fTrem>' : '',
@@ -1347,10 +1325,7 @@ class Writer {
   }
 
   private controlsOf(at: number | undefined, controls: string[]): string[] {
-    if (this.ossiaOnly || at === undefined || at === this.index) return controls
-    const spans = this.spans.get(at) ?? []
-    this.spans.set(at, spans)
-    return spans
+    return at === undefined || at === this.index ? controls : this.spansFrom(at)
   }
 
   private carryTies() {

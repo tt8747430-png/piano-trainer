@@ -142,17 +142,3 @@ export const tupletOfId = (
     ? { staff, tick: from, voice, num }
     : null
 }
-
-export const liftBeamId = (
-  staff: StaffId,
-  tick: number,
-  layer: number,
-  head: number,
-  tail: number,
-): string => `lift-${head}_${tail}-${staff}-${layer}-${tick}`
-export const featherBeamId = (
-  staff: StaffId,
-  tick: number,
-  layer: number,
-  form: 'acc' | 'rit',
-): string => `feather-${form}-${staff}-${layer}-${tick}`

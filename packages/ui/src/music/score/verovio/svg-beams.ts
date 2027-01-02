@@ -83,11 +83,11 @@ export function endBeamAt(beam: Element, end: number) {
   }
 }
 
-const LIFT = /^lift-(-?\d+)_(-?\d+)-/
+const LIFT = /\blift-(-?[\d.]+)_(-?[\d.]+)/
 
 export function liftBeams(svg: SVGSVGElement) {
-  for (const beam of svg.querySelectorAll('g.beam[id^="lift-"]')) {
-    const lift = LIFT.exec(beam.id)
+  for (const beam of svg.querySelectorAll('g.beam[class*="lift-"]')) {
+    const lift = LIFT.exec(beam.getAttribute('class') ?? '')
     const polygons = [...beam.children].filter(
       (child): child is SVGPolygonElement => child.tagName.toLowerCase() === 'polygon',
     )
@@ -119,8 +119,6 @@ export function liftBeams(svg: SVGSVGElement) {
   }
 }
 
-const TIE_LIFT = /\blift-(-?[\d.]+)_(-?[\d.]+)/
-
 const headHeight = (svg: SVGSVGElement, id: string | undefined): number | undefined =>
   numbers(svg.querySelector(`[id="${id}"] .notehead use`)?.getAttribute('transform') ?? null)[1]
 
@@ -134,7 +132,7 @@ export function liftTies(svg: SVGSVGElement) {
     const halves = ties.filter((each) => lineIdOf(each) === lineIdOf(tie))
     const broken = halves.length > 1
     const classes = tie.getAttribute('class') ?? ''
-    const lift = TIE_LIFT.exec(classes)
+    const lift = LIFT.exec(classes)
     const [, from, to] = CROSSES_STAVES.exec(classes) ?? []
     const fall = (headHeight(svg, from) ?? 0) - (headHeight(svg, to) ?? 0)
     const path = tie.querySelector('path')
@@ -161,8 +159,8 @@ export function liftTies(svg: SVGSVGElement) {
 }
 
 export function featherBeams(svg: SVGSVGElement) {
-  for (const beam of svg.querySelectorAll('g.beam[id^="feather-"]')) {
-    const accel = beam.id.startsWith('feather-acc')
+  for (const beam of svg.querySelectorAll('g.beam.feather-acc, g.beam.feather-rit')) {
+    const accel = beam.classList.contains('feather-acc')
     const polygons = [...beam.children].filter(
       (child): child is SVGPolygonElement => child.tagName.toLowerCase() === 'polygon',
     )
