@@ -6,7 +6,7 @@ import { useHeardPlayhead, type HeardPlayhead } from './use-heard-playhead'
 
 const SECONDS_PER_MINUTE = 60
 
-export interface EditorPlayhead extends HeardPlayhead {
+interface EditorPlayhead extends HeardPlayhead {
   readonly recording: boolean
 }
 

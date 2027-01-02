@@ -3,7 +3,7 @@ import { chordToLook } from './form-edits'
 import { isMarkIn, markFlaggable } from './mark-edits'
 import type { EditorState } from './state'
 
-export interface MarkSetState {
+interface MarkSetState {
   readonly can: boolean
   readonly on: boolean
 }

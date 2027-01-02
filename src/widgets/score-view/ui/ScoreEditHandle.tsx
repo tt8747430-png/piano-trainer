@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { cn } from '@piano/ui/lib'
 
-export type HandleKind = 'end' | 'bend' | 'edge' | 'stem' | 'arc' | 'hairpin'
+type HandleKind = 'end' | 'bend' | 'edge' | 'stem' | 'arc' | 'hairpin'
 
 const SOLID = 'stroke-background'
 const OPEN =

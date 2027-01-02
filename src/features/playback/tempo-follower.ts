@@ -10,7 +10,7 @@ interface Moment {
   readonly time: number
 }
 
-export interface Follower {
+interface Follower {
   readonly onsets: readonly Onset[]
   readonly at: number
   readonly heard: ReadonlySet<Midi>

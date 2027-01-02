@@ -1,4 +1,4 @@
-export interface StaleCodePage {
+interface StaleCodePage {
   addEventListener(type: string, listener: (event: Event) => void, capture?: boolean): void
   readonly sessionStorage: Pick<Storage, 'getItem' | 'setItem'>
   readonly location: Pick<Location, 'reload'>

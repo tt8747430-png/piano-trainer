@@ -5,7 +5,7 @@ const isIn =
   (id: string): boolean =>
     set.has(id)
 
-export type Taken = Iterable<string> | ((id: string) => boolean)
+type Taken = Iterable<string> | ((id: string) => boolean)
 
 export function slug(name: string, taken: Taken = [], fallback = 'untitled'): string {
   const base =

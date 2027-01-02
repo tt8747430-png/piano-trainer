@@ -20,7 +20,7 @@ export type HeadPlace = 'page' | 'phone' | 'lines'
 
 export type HeadField = 'title' | 'subtitle' | 'movement' | CreditField
 
-export interface HeadEdit {
+interface HeadEdit {
   readonly onCommit: (field: HeadField, text: string) => void
   readonly onGrab: (ref: string) => (event: PointerEvent<HTMLElement>) => void
   readonly titleLabel: string

@@ -6,7 +6,7 @@ import type { Key, Meter } from '@piano/music'
 import { createNamed } from './create-named'
 import { chartStart, type SongStart } from './make-song'
 
-export interface BuiltInSongDraft extends SongStart {
+interface BuiltInSongDraft extends SongStart {
   readonly title: string
   readonly key: Key
   readonly meter: Meter

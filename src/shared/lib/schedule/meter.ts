@@ -84,7 +84,7 @@ function partsOf(size: number, unit: number, subdivision: Subdivision): readonly
 
 export type DrumVoice = 'kick' | 'snare' | 'hat'
 
-export interface BarClick {
+interface BarClick {
   readonly at: number
   readonly beat: number
   readonly level: SoundedLevel

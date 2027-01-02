@@ -24,9 +24,9 @@ export const isFlowId = (value: unknown): value is FlowId =>
 export const FLOW_TITLE_MAX = 80
 export const MOST_FLOWS = 99
 
-export type SongMusic = Omit<PieceMusic, keyof FlowMusic | 'flow'>
+type SongMusic = Omit<PieceMusic, keyof FlowMusic | 'flow'>
 
-export interface SavedMusic extends SongMusic {
+interface SavedMusic extends SongMusic {
   readonly flows: readonly Flow[]
 }
 

@@ -5,7 +5,7 @@ import { chordSheetsBecomeSongs } from './chord-sheets-step'
 import { chordTrackOf } from './chord-track'
 import { PIECES_STEPS } from './steps'
 
-export interface VersionedSave {
+interface VersionedSave {
   readonly state: unknown
   readonly version: number
 }

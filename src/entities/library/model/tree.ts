@@ -1,4 +1,4 @@
-export interface TreePlaylist<Id extends string = string> {
+interface TreePlaylist<Id extends string = string> {
   readonly id: Id
   readonly parent: Id | null
 }

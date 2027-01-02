@@ -8,7 +8,7 @@ interface Watched {
   removeEventListener(type: 'statechange', listener: () => void): void
 }
 
-export interface Registration {
+interface Registration {
   readonly waiting: Watched | null
   readonly installing: Watched | null
   update(): Promise<unknown>

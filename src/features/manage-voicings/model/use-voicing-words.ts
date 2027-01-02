@@ -13,7 +13,7 @@ import {
   type Shape,
 } from '@piano/music'
 
-export interface VoicingWords {
+interface VoicingWords {
   suggest(shape: Shape): string
   chord(shape: Shape): string
   notes(shape: Shape): string

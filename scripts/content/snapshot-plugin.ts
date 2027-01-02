@@ -9,7 +9,7 @@ import {
 } from '../../src/shared/api/content/snapshot-file.ts'
 import { splitSnapshot } from '../../src/shared/api/content/split-snapshot.ts'
 
-export type SnapshotSource = 'pulled' | 'fixture' | 'none'
+type SnapshotSource = 'pulled' | 'fixture' | 'none'
 
 const fromRoot = (path: string) => fileURLToPath(new URL(`../../${path}`, import.meta.url))
 const FILE = fromRoot(CONTENT_SNAPSHOT_FILE)

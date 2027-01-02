@@ -137,7 +137,7 @@ function setAsideIn(storage: Storage, key: string, version: number) {
   }
 }
 
-export interface SetAsideRecovery<State> {
+interface SetAsideRecovery<State> {
   readonly discardedBelow: number
   readonly merge?: (recovered: State, current: State) => State
 }
@@ -201,7 +201,7 @@ function moveSaves(storage: Storage, from: string, to: string) {
   }
 }
 
-export interface TakenSave {
+interface TakenSave {
   readonly key: string
   readonly version: number
   readonly steps: SaveSteps

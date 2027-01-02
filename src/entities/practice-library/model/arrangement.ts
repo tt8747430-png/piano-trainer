@@ -228,7 +228,7 @@ export const orderItems = (
         },
       }))
 
-export interface CatalogPlace {
+interface CatalogPlace {
   readonly id: string
   readonly name: string
 }
@@ -265,13 +265,13 @@ export function arrangedPlaces(
   return all.toSorted((a, b) => rank(a.id) - rank(b.id))
 }
 
-export interface CatalogItem {
+interface CatalogItem {
   readonly id: string
   readonly group: string
   readonly name: string
 }
 
-export type ArrangedItem<T extends CatalogItem> = T & {
+type ArrangedItem<T extends CatalogItem> = T & {
   readonly home: string
   readonly renamed: boolean
   readonly hidden: boolean

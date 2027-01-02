@@ -12,7 +12,7 @@ interface LongPressOptions {
   moveTolerance?: number
 }
 
-export interface LongPressHandlers {
+interface LongPressHandlers {
   onPointerDown: (event: ReactPointerEvent) => void
   onPointerMove: (event: ReactPointerEvent) => void
   onPointerUp: () => void

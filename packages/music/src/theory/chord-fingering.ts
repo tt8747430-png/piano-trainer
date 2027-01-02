@@ -51,7 +51,7 @@ interface StruckNote {
   readonly marks?: { readonly arpeggio?: unknown }
 }
 
-export interface ChordOutOfReach {
+interface ChordOutOfReach {
   readonly at: Tick
   readonly why: 'wide' | 'many'
 }

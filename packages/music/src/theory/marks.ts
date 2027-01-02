@@ -373,7 +373,7 @@ export const UPRIGHT_LINES = [
   'upright-dashed-arrow',
 ] as const
 export type UprightLine = (typeof UPRIGHT_LINES)[number]
-export interface UprightLook {
+interface UprightLook {
   readonly side: 'left' | 'right'
   readonly stroke: 'solid' | 'dashed' | 'brace'
   readonly ends: 'none' | 'top' | 'both' | 'arrow'

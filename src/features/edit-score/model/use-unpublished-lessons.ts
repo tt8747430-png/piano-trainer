@@ -8,7 +8,7 @@ import { lessonAddress } from './lesson-address'
 
 const VISITS = createVisitMemory<readonly DraftListing[]>()
 
-export interface UnpublishedLessons {
+interface UnpublishedLessons {
   readonly ids: readonly string[]
   nameOf(lessonId: string): string
 }

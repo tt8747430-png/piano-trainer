@@ -9,7 +9,7 @@ export interface ContentRefusal {
   readonly problem: string
 }
 
-export interface KeptContent {
+interface KeptContent {
   readonly revision: number
   ids(kind: ContentKind): readonly string[]
   read<T>(kind: ContentKind, id: string, parse: (body: unknown) => Parsed<T>): T | undefined

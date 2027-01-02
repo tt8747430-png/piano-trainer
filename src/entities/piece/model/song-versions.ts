@@ -14,7 +14,7 @@ export interface SavedVersion {
   readonly changes?: MusicChanges
 }
 
-export type ChangesReader = (saved: unknown) => MusicChanges | null
+type ChangesReader = (saved: unknown) => MusicChanges | null
 
 export interface SongVersions {
   readonly list: readonly SavedVersion[]

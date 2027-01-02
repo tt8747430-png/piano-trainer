@@ -17,7 +17,7 @@ const THEMES = {
     ...tokens.contrast.night,
   },
 } as const satisfies Record<string, Values>
-export type ThemeName = keyof typeof THEMES
+type ThemeName = keyof typeof THEMES
 
 const isTheme = (name: string): name is ThemeName => Object.hasOwn(THEMES, name)
 export const THEME_NAMES = Object.keys(THEMES).filter(isTheme)

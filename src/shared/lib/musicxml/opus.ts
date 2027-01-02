@@ -1,6 +1,6 @@
 import { childrenOf, parseXml, textAt, XmlError, type XmlElement } from './xml'
 
-export interface Opus {
+interface Opus {
   readonly title?: string
   readonly files: readonly string[]
 }

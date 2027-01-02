@@ -13,7 +13,7 @@ interface GlossaryTerm {
   readonly sign: string | undefined
 }
 
-export interface GlossaryLetter {
+interface GlossaryLetter {
   readonly letter: string
   readonly terms: readonly GlossaryTerm[]
 }

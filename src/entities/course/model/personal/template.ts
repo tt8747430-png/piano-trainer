@@ -21,7 +21,7 @@ export const templateSchema = v.strictObject({
   lessons: list(filledText),
 })
 
-export type TemplateRecord = v.InferOutput<typeof templateSchema>
+type TemplateRecord = v.InferOutput<typeof templateSchema>
 
 export interface CourseTemplate extends Omit<TemplateRecord, 'lessons'> {
   readonly lessons: readonly Lesson[]

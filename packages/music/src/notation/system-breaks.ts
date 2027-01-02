@@ -9,7 +9,7 @@ export interface SystemRoom {
   readonly perSystem?: BarsPerSystem | undefined
 }
 
-export interface SystemRun {
+interface SystemRun {
   readonly pickup?: boolean
   readonly last?: boolean
 }

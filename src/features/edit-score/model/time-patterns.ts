@@ -1,7 +1,7 @@
 import { announcedMeters, barTicks, type Meter } from '@piano/music'
 import { barsOf, forcesOf, type Draft } from '@/entities/piece'
 
-export interface TimePattern {
+interface TimePattern {
   readonly from: number
   readonly to: number
   readonly counted: number

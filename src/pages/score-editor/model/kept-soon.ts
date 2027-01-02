@@ -2,7 +2,7 @@ import { pointerDown } from '@piano/ui/lib'
 
 const STILL_MS = 150
 
-export interface KeptSoon<Value> {
+interface KeptSoon<Value> {
   readonly later: (value: Value) => void
   readonly now: () => void
   readonly drop: () => void

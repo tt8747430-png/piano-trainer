@@ -43,7 +43,7 @@ export type SongFileResult =
   | (FailedRead & { readonly problem: SongFileProblem })
   | (FailedRead & { readonly problem: 'broken'; readonly thrown: unknown })
 
-export type RefusedFile = Exclude<SongFileResult, { readonly ok: true }>
+type RefusedFile = Exclude<SongFileResult, { readonly ok: true }>
 
 export function refusalOf(error: unknown): RefusedFile {
   if (error instanceof NotAScoreError) return { ok: false, problem: 'not-a-score' }

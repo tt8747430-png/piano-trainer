@@ -125,7 +125,7 @@ export function onShelves(
   }))
 }
 
-export interface CourseLessonPlace {
+interface CourseLessonPlace {
   readonly course: Course
   readonly lesson: Lesson
   readonly n: number

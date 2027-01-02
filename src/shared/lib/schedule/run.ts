@@ -20,7 +20,7 @@ const PLAYING: Readonly<Record<Hands, readonly Hand[]>> = {
   both: ['lh', 'rh'],
 }
 
-export interface RunWay {
+interface RunWay {
   readonly notes: readonly PlacedTone[]
   readonly fingers?: Readonly<Record<Hand, readonly Finger[]>>
 }

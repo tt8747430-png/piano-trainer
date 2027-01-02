@@ -12,7 +12,7 @@ import { beatsText, readBeats, ticksIn } from './beats'
 import { ContentError, type ContentPosition } from './content-error'
 import { partOffsetsSchema } from './offset-schema'
 
-export interface BarBeat {
+interface BarBeat {
   readonly bar: number
   readonly beat: string
 }

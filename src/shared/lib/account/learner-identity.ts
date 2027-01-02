@@ -4,7 +4,7 @@ import { useAccount } from './hooks'
 import { lastHere } from './last-identity'
 import { useLearnerProfile } from './profile-context'
 
-export interface LearnerIdentity {
+interface LearnerIdentity {
   readonly name: string
   readonly picture: LearnerProfile['avatar']
 }

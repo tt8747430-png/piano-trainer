@@ -1,7 +1,7 @@
 import { parseManifest, type SampleManifest } from './sample-manifest'
 import { SAMPLE_MANIFEST, SAMPLES_BASE } from './sample-files'
 
-export type FetchBytes = (url: string) => Promise<ArrayBuffer | null>
+type FetchBytes = (url: string) => Promise<ArrayBuffer | null>
 export type FetchJson = (url: string) => Promise<unknown>
 
 const fetchArrayBuffer: FetchBytes = async (url) => {

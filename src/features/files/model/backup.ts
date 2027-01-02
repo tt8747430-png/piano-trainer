@@ -96,7 +96,7 @@ const LARGEST_BACKUP = 50 * 1024 * 1024
 
 export type BackupFileProblem = 'tooLarge' | 'notRead' | 'notBackup'
 
-export type OpenedBackup =
+type OpenedBackup =
   | { readonly ok: true; readonly backup: Backup }
   | { readonly ok: false; readonly problem: BackupFileProblem }
 

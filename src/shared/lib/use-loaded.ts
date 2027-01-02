@@ -8,7 +8,7 @@ export type Loaded<T> =
   | { readonly kind: 'ready'; readonly value: T }
   | { readonly kind: 'failed'; readonly reason: NetFailure; readonly code?: string }
 
-export interface KeptVisit<T> {
+interface KeptVisit<T> {
   readonly memory: VisitMemory<T>
   readonly source: object
   readonly name?: string

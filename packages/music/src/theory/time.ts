@@ -26,7 +26,7 @@ export const isMeter = (value: unknown): value is Meter => {
   return match !== null && countOf(match[1] ?? '') <= 16
 }
 
-export interface MeterParts {
+interface MeterParts {
   readonly count: number
   readonly unit: MeterUnit
   readonly parts?: readonly number[]

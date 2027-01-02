@@ -24,7 +24,7 @@ function outline(row: Fields, body: Fields, sections: readonly unknown[], keeps:
   }
 }
 
-export interface SplitSnapshot {
+interface SplitSnapshot {
   readonly first: readonly unknown[]
   readonly lessonTexts: readonly unknown[]
 }

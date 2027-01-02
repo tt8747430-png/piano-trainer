@@ -21,7 +21,7 @@ interface ShownRun {
   readonly attempt: number
 }
 
-export interface PlayedRunRecord {
+interface PlayedRunRecord {
   readonly shown: ShownRun | null
   dismiss(): void
   again(change?: () => void): void

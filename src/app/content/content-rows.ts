@@ -25,7 +25,7 @@ export interface ContentRow {
   readonly body: unknown
 }
 
-export interface DanglingLink {
+interface DanglingLink {
   readonly kind: ContentKind
   readonly id: string
   readonly field: string

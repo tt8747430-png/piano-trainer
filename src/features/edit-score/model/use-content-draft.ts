@@ -7,7 +7,7 @@ import type { Parsed } from '@/shared/lib/schema'
 import { useContentEditing } from '@/shared/lib/content-editing'
 import { draftTurn, keepUnsent, takeUnsent } from './unsent-drafts'
 
-export type DraftLoad<T> =
+type DraftLoad<T> =
   | { readonly state: 'loading' }
   | { readonly state: 'failed'; readonly reason: NetFailed['reason'] }
   | { readonly state: 'ready'; readonly value: T }

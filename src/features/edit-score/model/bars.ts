@@ -486,7 +486,7 @@ function endMarksOf(bar: DraftBar): Partial<DraftBar> {
   return marks
 }
 
-export type JoinObstacle = 'OneBar' | 'Sections' | 'TooLong'
+type JoinObstacle = 'OneBar' | 'Sections' | 'TooLong'
 
 export function joinObstacle(draft: Draft, { from, to }: BarRange): JoinObstacle | null {
   const joined = slotsOf(draft).slice(from, to + 1)

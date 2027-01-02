@@ -3,7 +3,7 @@ import snapshot from 'virtual:content-snapshot'
 import type { Parsed } from '@/shared/lib/schema'
 import { isContentItem, type ContentItem } from './cache'
 
-export interface BundledContent {
+interface BundledContent {
   ids(kind: ContentKind): readonly string[]
   version(kind: ContentKind, id: string): string | undefined
   read<T>(kind: ContentKind, id: string, parse: (body: unknown) => Parsed<T>): T | undefined

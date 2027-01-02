@@ -129,7 +129,7 @@ interface Pitched {
   readonly marks?: NoteMarks
 }
 
-export interface TiedPitch<Note> {
+interface TiedPitch<Note> {
   readonly start: Note
   readonly end: Note
   readonly midi: Midi

@@ -27,7 +27,7 @@ export interface LassoBox {
   readonly bottom: number
 }
 
-export interface LassoHit {
+interface LassoHit {
   readonly tick: Tick
   readonly layer: Layer
 }

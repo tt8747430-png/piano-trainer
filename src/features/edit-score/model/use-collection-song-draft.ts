@@ -4,7 +4,7 @@ import type { NetFailed } from '@/shared/api/network'
 import { useBackOnline } from '@/shared/lib'
 import { useContentEditing } from '@/shared/lib/content-editing'
 
-export type CollectionSongDraftLoad =
+type CollectionSongDraftLoad =
   | { readonly state: 'loading' }
   | { readonly state: 'failed'; readonly reason: NetFailed['reason'] }
   | { readonly state: 'none' }

@@ -17,7 +17,7 @@ export const DROP_ANIMATION: DropAnimation = {
   easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
 }
 
-export interface SortableList<T extends UniqueIdentifier> {
+interface SortableList<T extends UniqueIdentifier> {
   readonly items: readonly T[]
   readonly activeId: T | null
   readonly dnd: Pick<

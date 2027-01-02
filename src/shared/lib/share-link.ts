@@ -1,4 +1,4 @@
-export type LinkShared = 'shared' | 'copied' | 'failed'
+type LinkShared = 'shared' | 'copied' | 'failed'
 
 export async function shareLink({
   title,

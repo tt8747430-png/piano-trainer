@@ -2,7 +2,7 @@ import type { Performance } from '@piano/music/arrangement'
 import { feedbackOf, type Feedback } from './feedback'
 import type { Take } from './types'
 
-export interface PracticeSummary {
+interface PracticeSummary {
   readonly last: number
   readonly best: number
   readonly bars: readonly (number | null)[]

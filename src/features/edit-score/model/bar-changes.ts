@@ -66,7 +66,7 @@ export function toggleMidBarline(
   })
 }
 
-export interface TempoAsked {
+interface TempoAsked {
   readonly tempo: number
   readonly unit?: TempoUnit | undefined
   readonly text?: string | undefined

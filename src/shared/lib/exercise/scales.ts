@@ -47,7 +47,7 @@ export function overTonic(run: ScaleRun, notes: readonly LineNote[]): Performanc
 
 const HAND_OCTAVES = [1, 2, 3, 4, 5, 6, 7] as const
 
-export interface HandOctaves {
+interface HandOctaves {
   readonly rh: number
   readonly lh: number
 }

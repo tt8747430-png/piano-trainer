@@ -257,7 +257,7 @@ export function parseHands(
   return read
 }
 
-export interface OpeningHand {
+interface OpeningHand {
   readonly clef: Clef | null
   readonly bars: readonly { readonly startTick: Tick }[]
   readonly notes: readonly PlacedNote[]

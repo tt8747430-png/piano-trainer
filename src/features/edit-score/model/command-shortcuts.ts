@@ -55,7 +55,7 @@ const joined = (ids: readonly CommandId[], keys: EditorKeys): readonly string[] 
     return i === 0 || each.length === 0 ? each : ['·', ...each]
   })
 
-export interface CommandRuns {
+interface CommandRuns {
   readonly run: (id: CommandId) => void
   readonly ready: (id: CommandId) => boolean
 }

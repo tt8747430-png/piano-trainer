@@ -6,7 +6,7 @@ import { usePublicLibrary } from '@/shared/lib/public-library'
 import { browseForgiving } from './browse-forgiving'
 import { EXPLORE_TAGS, type ExploreCategory } from './explore-view'
 
-export type Browse =
+type Browse =
   | { readonly kind: 'loading' }
   | { readonly kind: 'found'; readonly entries: readonly PublicEntry[] }
   | { readonly kind: 'failed'; readonly reason: NetFailure }

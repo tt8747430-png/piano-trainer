@@ -2,8 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useEditorActions } from './editor-context'
 import { useUndoableEdit } from './use-undoable-edit'
 
-export type StaffRemoval =
-  { readonly place: number; readonly name: string } | { readonly piano: string }
+type StaffRemoval = { readonly place: number; readonly name: string } | { readonly piano: string }
 
 export function useRemoveStaff(): (target: StaffRemoval) => void {
   const { t } = useTranslation('editor')

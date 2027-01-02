@@ -26,7 +26,7 @@ export interface NewVoicing extends Shape {
   readonly name: string
 }
 
-export interface PlacedVoicing {
+interface PlacedVoicing {
   readonly voicing: SavedVoicing
   readonly at: number
   readonly collection: Pick<SavedCollection, 'id' | 'name'> | null

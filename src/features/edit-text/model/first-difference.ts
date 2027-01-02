@@ -1,6 +1,6 @@
 import { isRecord } from '@/shared/lib'
 
-export interface Difference {
+interface Difference {
   readonly at: string
   readonly was: unknown
   readonly now: unknown

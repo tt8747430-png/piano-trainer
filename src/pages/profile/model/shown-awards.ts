@@ -1,6 +1,6 @@
 import type { Badge, MilestoneId } from '@/entities/progress'
 
-export type Award =
+type Award =
   | { readonly kind: 'badge'; readonly badge: Badge }
   | { readonly kind: 'milestone'; readonly id: MilestoneId; readonly day: string | null }
 

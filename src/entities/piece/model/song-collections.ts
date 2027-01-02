@@ -43,7 +43,7 @@ export const songCollectionsSchema = v.strictObject({
   collections,
 })
 
-export type SongCollections = v.InferOutput<typeof songCollectionsSchema>
+type SongCollections = v.InferOutput<typeof songCollectionsSchema>
 export type SongCollectionPlan = SongCollections['collections'][number]
 
 export const parseSongCollections = (id: string, body: unknown): Parsed<SongCollections> =>

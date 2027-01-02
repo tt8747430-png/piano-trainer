@@ -308,12 +308,12 @@ export interface FrameMove {
   readonly edge?: FrameEdge | undefined
 }
 
-export interface DrawnFrame {
+interface DrawnFrame {
   readonly height: number
   readonly align: TextLook['align']
 }
 
-export interface FrameArea {
+interface FrameArea {
   readonly width: number
   readonly height: number
 }

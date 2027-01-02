@@ -25,7 +25,7 @@ export interface HandFigures<F extends Figure> {
   get(id: string): FigureEntry<F>
 }
 
-export interface FigureBook {
+interface FigureBook {
   readonly rh: HandFigures<Figure>
   readonly lh: HandFigures<EventFigure>
   withoutTune(): EventPattern

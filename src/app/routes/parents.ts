@@ -7,7 +7,7 @@ import { keyFromParam, keyScale, noteParam } from '@piano/music'
 import { readProgressionsSearch, readScalesSearch } from './explorer-search'
 import { readJamSearch } from './player-search'
 
-export interface UpFrom {
+interface UpFrom {
   readonly params: Readonly<Record<string, string>>
   readonly search: Readonly<Record<string, unknown>>
   readonly context: RouterContext

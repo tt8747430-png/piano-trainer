@@ -249,7 +249,7 @@ function severalTimes(text: string): TypedTime | null {
   return { ...time, pickup: 0, others, turns: inTurn !== null }
 }
 
-export interface TypedOpenTime {
+interface TypedOpenTime {
   readonly open: OpenTime
 }
 

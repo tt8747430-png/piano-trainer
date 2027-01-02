@@ -60,7 +60,7 @@ interface RefusedSource {
   readonly problem: string
 }
 
-export interface ContentSources {
+interface ContentSources {
   readonly sources: readonly ContentSource[]
   readonly refused: readonly RefusedSource[]
 }

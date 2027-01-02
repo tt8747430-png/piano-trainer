@@ -10,12 +10,12 @@ import type { Tick } from '@piano/music'
 import { isSingleStaff, singleStaff, staffPlace, type StaffId } from '@piano/music/notation'
 import { topStaff } from './rows'
 
-export interface PlaceBeside {
+interface PlaceBeside {
   readonly flow: FlowId
   readonly at: Tick
   readonly staff: StaffId
 }
-export interface PlaceMoved extends PlaceBeside {
+interface PlaceMoved extends PlaceBeside {
   readonly gone: boolean
 }
 

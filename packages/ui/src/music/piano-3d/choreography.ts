@@ -220,7 +220,7 @@ const reaching = (side: Hand, x: number, { key, finger }: FingeredKey) => ({
   black: isBlackKey(key) ? 1 : 0,
 })
 
-export type Stand = readonly FingeredKey[]
+type Stand = readonly FingeredKey[]
 
 export function standsOf(marks: KeyMarks, side: Hand): readonly Stand[] {
   const fingered = [...marks]
@@ -239,7 +239,7 @@ export function standsOf(marks: KeyMarks, side: Hand): readonly Stand[] {
   return stands
 }
 
-export type Stands = Readonly<Partial<Record<Hand, Stand>>>
+type Stands = Readonly<Partial<Record<Hand, Stand>>>
 
 const holds = (stand: Stand, down: ReadonlySet<Midi>) => stand.some(({ key }) => down.has(key))
 

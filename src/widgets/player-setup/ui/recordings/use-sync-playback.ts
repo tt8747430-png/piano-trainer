@@ -4,7 +4,7 @@ import { everyFrame } from '@piano/ui/lib'
 
 type Loaded = RecordingWaveform | 'loading' | 'missing'
 
-export interface SyncPlayback {
+interface SyncPlayback {
   readonly waveform: Loaded
   readonly playing: boolean
   readonly time: number

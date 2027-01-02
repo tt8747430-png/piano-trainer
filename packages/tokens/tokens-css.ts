@@ -2,7 +2,7 @@ import { THEME_ATTRIBUTE } from './theme-attribute.ts'
 
 type Values = Readonly<Record<string, string>>
 
-export type Tokens = Readonly<{
+type Tokens = Readonly<{
   palette: Values
   day: Values
   night: Values

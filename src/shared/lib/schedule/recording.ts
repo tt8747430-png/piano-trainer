@@ -40,7 +40,7 @@ export interface RecordingPlay {
   readonly semitones: number
 }
 
-export interface SyncMark {
+interface SyncMark {
   readonly tick: Tick
   readonly at: number
 }
@@ -60,7 +60,7 @@ export function syncMarks(sync: readonly SyncPoint[], bars: readonly Tick[]): Sy
   }, [])
 }
 
-export interface SyncMap {
+interface SyncMap {
   secondsAt(tick: Tick): number
   readonly ticks: readonly Tick[]
 }

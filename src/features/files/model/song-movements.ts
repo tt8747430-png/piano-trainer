@@ -18,7 +18,7 @@ export const movementMusic = (music: PieceMusic): readonly MovementMusic[] =>
     music: focusFlow(music, id),
   }))
 
-export interface SongMovement {
+interface SongMovement {
   readonly title?: string
   readonly chart: ChartPiece
 }

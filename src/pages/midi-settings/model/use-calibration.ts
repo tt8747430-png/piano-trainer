@@ -29,7 +29,7 @@ const isTap = (event: KeyboardEvent) =>
   event.key.length === 1 &&
   event.key !== ' '
 
-export interface Calibrating {
+interface Calibrating {
   readonly device: string | null
   readonly taps: number
   readonly result: Calibration | null

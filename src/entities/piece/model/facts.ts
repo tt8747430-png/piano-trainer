@@ -23,7 +23,7 @@ interface ChordStretch {
   readonly readings: readonly (readonly Numeral[])[]
 }
 
-export interface PieceFacts {
+interface PieceFacts {
   readonly chords: readonly { readonly root: SpelledNote; readonly quality: ChordKind }[]
   readonly patterns: readonly PatternId[]
   readonly stretches: readonly ChordStretch[]

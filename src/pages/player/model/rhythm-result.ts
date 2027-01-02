@@ -5,7 +5,7 @@ import { unplayedBars } from './run-music'
 
 const HIT: ReadonlySet<TapVerdict> = new Set(['onTime', 'close'])
 
-export interface RhythmResult {
+interface RhythmResult {
   readonly steps: readonly RunStep[]
   readonly unplayed: readonly number[]
   readonly accuracy: number

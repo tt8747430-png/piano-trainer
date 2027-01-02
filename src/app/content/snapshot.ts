@@ -1,12 +1,12 @@
 import { isContentItem, isContentKind, type ContentItem } from '@/shared/api/content'
 import { contentProblems } from './content-rows'
 
-export interface SnapshotEnv {
+interface SnapshotEnv {
   readonly VITE_SUPABASE_URL?: string
   readonly VITE_SUPABASE_PUBLISHABLE_KEY?: string
 }
 
-export interface SnapshotFiles {
+interface SnapshotFiles {
   read(): string | undefined
   write(text: string): void
 }

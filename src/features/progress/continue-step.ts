@@ -12,7 +12,7 @@ type Found = { readonly id: StepId; readonly step: Step } & (
   { readonly journey: Journey } | { readonly course: Course }
 )
 
-export type ContinueStep = Found & { readonly started: boolean }
+type ContinueStep = Found & { readonly started: boolean }
 
 const isBegun = (read: Read, id: StepId): boolean => (read[id] ?? []).length > 0
 

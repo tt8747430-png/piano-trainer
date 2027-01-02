@@ -14,7 +14,7 @@ const isVoiceTrack = (value: string): value is VoiceTrackId => {
   return staff !== undefined && voice !== undefined && isStaffId(staff)
 }
 
-export interface TrackChoice {
+interface TrackChoice {
   readonly play: boolean
   readonly show: boolean
 }

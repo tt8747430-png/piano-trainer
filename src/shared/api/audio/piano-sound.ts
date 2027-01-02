@@ -13,7 +13,7 @@ type PianoSoundState =
       readonly failed: boolean
     }
 
-export interface PianoSound {
+interface PianoSound {
   current(): PianoSoundState
   subscribe(changed: () => void): () => void
   measure(): Promise<void>

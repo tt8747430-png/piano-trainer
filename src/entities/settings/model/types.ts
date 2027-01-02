@@ -146,7 +146,7 @@ export const SOFTEST_STEP = 4
 export const SOFTEST_MAX = 64
 
 export const CHORD_WINDOWS = ['tight', 'normal', 'loose'] as const
-export type ChordWindow = (typeof CHORD_WINDOWS)[number]
+type ChordWindow = (typeof CHORD_WINDOWS)[number]
 
 export const MIDI_COMMANDS = ['play', 'next', 'previous', 'loop', 'hearBar', 'undo'] as const
 export type MidiCommand = (typeof MIDI_COMMANDS)[number]

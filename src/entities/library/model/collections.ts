@@ -9,7 +9,7 @@ import {
   type SavedCollection,
 } from './collection'
 
-export interface CollectionEditing {
+interface CollectionEditing {
   readonly rename: (id: CollectionId, name: string) => boolean
   readonly setLook: (id: CollectionId, look: CoverLook) => boolean
   readonly remove: (id: CollectionId) => boolean
@@ -23,7 +23,7 @@ interface CollectionDraft {
   readonly items?: readonly string[]
 }
 
-export interface CollectionMaking {
+interface CollectionMaking {
   readonly create: (draft: CollectionDraft) => CollectionId | null
 }
 
@@ -32,7 +32,7 @@ export type CollectionSource<K extends CollectionKind> = ItemSource<
   CollectionEditing,
   CollectionMaking
 >
-export type Collections<K extends CollectionKind> = ItemRepository<
+type Collections<K extends CollectionKind> = ItemRepository<
   Collection<K>,
   CollectionEditing,
   CollectionMaking

@@ -5,7 +5,7 @@ import { isRecord } from '@/shared/lib'
 export type CollectionKind = 'songs' | 'exercises' | 'accompaniment' | 'progressions' | 'voicings'
 
 export type CollectionId = string
-export type FolderId = `folder-${number}`
+type FolderId = `folder-${number}`
 
 export interface Collection<K extends CollectionKind = CollectionKind> {
   readonly id: CollectionId

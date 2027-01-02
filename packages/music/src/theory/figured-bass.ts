@@ -11,7 +11,7 @@ export interface PlainFigure {
   readonly bracketed?: true
 }
 
-export interface BassFigure extends PlainFigure {
+interface BassFigure extends PlainFigure {
   readonly resolution?: PlainFigure
 }
 

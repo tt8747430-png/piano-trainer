@@ -47,7 +47,7 @@ export interface PartNames {
   readonly lh: string
 }
 
-export interface PerformanceMidiOptions {
+interface PerformanceMidiOptions {
   readonly tempo: number
   readonly title: string
   readonly names: PartNames

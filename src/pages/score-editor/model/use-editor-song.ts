@@ -23,7 +23,7 @@ import { useFoundActs, type SongAct } from '@/widgets/player'
 import { useSongHistory } from '@/widgets/score-view'
 import type { EditorDraft } from './editor-draft'
 
-export interface EditorSong {
+interface EditorSong {
   readonly piece: Piece | undefined
   readonly acts: readonly SongAct[]
   readonly history: ReturnType<typeof useSongHistory>

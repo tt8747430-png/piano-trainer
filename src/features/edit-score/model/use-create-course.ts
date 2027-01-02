@@ -7,7 +7,7 @@ import { useContentEditing } from '@/shared/lib/content-editing'
 import type { Locale } from '@piano/ui/lib'
 import { createNamed } from '../create-named'
 
-export interface NewCourse {
+interface NewCourse {
   readonly name: string
   readonly shelf: string
   readonly stage: Stage

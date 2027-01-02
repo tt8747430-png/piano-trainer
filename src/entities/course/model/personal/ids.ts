@@ -3,7 +3,7 @@ import { COVER_PAINTS, type CoverLook, isCoverPicture } from '@piano/ui/music'
 import { isRecord, nameWithin } from '@/shared/lib'
 
 export type PersonalLessonId = `lesson-${number}`
-export type PersonalCourseId = `course-${number}`
+type PersonalCourseId = `course-${number}`
 
 export interface PersonalCourse {
   readonly id: PersonalCourseId

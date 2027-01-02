@@ -5,7 +5,7 @@ import { usePlayback } from './use-playback'
 const idOf = (keys: readonly Midi[]): string => keys.join(' ')
 const soundsOf = (keys: readonly Midi[]) => chordSounds(keys, { arpeggio: false })
 
-export interface HeardChord {
+interface HeardChord {
   readonly playing: boolean
   readonly silent: boolean
   toggle(): void

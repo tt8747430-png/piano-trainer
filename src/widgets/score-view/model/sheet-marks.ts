@@ -1,7 +1,7 @@
 import { barsBand, type ScoreLayout, type ScoreMark } from '@piano/ui/score'
 import type { BarRange } from '@/features/playback'
 
-export interface MarkedBars {
+interface MarkedBars {
   readonly loop: BarRange | null
   readonly washed?: readonly number[] | undefined
   readonly weak?: readonly BarRange[] | undefined

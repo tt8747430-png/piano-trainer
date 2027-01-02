@@ -5,7 +5,7 @@ const ASIDE = 'pt-aside.'
 
 export type Entered = 'same' | 'switched' | 'noRoom'
 
-export interface AccountSaves {
+interface AccountSaves {
   owner(): string | null
   enter(account: string): Entered
   forget(): void

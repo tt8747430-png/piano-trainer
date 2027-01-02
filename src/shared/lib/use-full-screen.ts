@@ -5,7 +5,7 @@ function subscribe(listener: () => void): () => void {
   return () => document.removeEventListener('fullscreenchange', listener)
 }
 
-export interface FullScreen {
+interface FullScreen {
   readonly on: boolean
   readonly toggle: () => void
 }

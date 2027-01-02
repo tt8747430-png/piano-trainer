@@ -3,7 +3,7 @@ import type { SongsFilter } from './songs-filter'
 
 type SongsView = 'library' | 'explore'
 
-export type ExploreKind = 'songs' | 'people'
+type ExploreKind = 'songs' | 'people'
 export const EXPLORE_KINDS = ['songs', 'people'] as const satisfies readonly ExploreKind[]
 
 export const EXPLORE_CATEGORIES = [

@@ -146,7 +146,7 @@ export const isSingleStaff = (piece: Piece): boolean =>
   !isDegreePiece(piece) &&
   piece.staves?.filter(({ extra }) => !extra).length === 1
 
-export type WrittenPart = 'all' | 'lead' | 'melody' | 'chords'
+type WrittenPart = 'all' | 'lead' | 'melody' | 'chords'
 
 export function writtenPartOf(piece: Piece): WrittenPart {
   if (isDegreePiece(piece)) return 'chords'

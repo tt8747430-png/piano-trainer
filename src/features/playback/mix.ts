@@ -5,7 +5,7 @@ import type { NoteVoice } from '@piano/music'
 import { noteStaff } from '@/entities/piece'
 import { voiceTrack, type VoiceTrackId } from './staves'
 
-export type MixPart = StaffId | VoiceTrackId | 'recording' | 'click'
+type MixPart = StaffId | VoiceTrackId | 'recording' | 'click'
 
 export interface Mix extends Readonly<Partial<Record<MixPart | 'master', number>>> {
   readonly pans?: Readonly<Partial<Record<StaffId, number>>>

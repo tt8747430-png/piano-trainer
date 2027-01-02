@@ -13,7 +13,7 @@ import { versionChanges } from './version-changes'
 
 type Body = Readonly<Record<string, unknown>>
 
-export interface Sides {
+interface Sides {
   readonly merged: Body
   readonly mine: Body
   readonly theirs: Body

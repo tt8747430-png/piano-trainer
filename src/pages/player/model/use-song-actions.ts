@@ -21,7 +21,7 @@ import { noteFromParam } from '@piano/music'
 import type { PlayerSearch } from './player-search'
 import type { SongActions } from './use-song-menu'
 
-export type MovedTo = Pick<PlayerSearch, 'transpose' | 'tonic'>
+type MovedTo = Pick<PlayerSearch, 'transpose' | 'tonic'>
 
 function usePieceInKey(
   piece: Piece,

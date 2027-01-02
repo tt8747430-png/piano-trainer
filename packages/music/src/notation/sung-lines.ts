@@ -9,7 +9,7 @@ export interface SungLines {
 
 export type StaffSungLines = Readonly<Partial<Record<StaffId, SungLines>>>
 
-export interface SungNote {
+interface SungNote {
   readonly staff: StaffId
   readonly lyrics?: NoteLyrics
   readonly before: boolean

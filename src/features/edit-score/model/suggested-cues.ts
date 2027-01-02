@@ -5,7 +5,7 @@ import { notesOf } from './notes'
 
 const CUE_BARS = 2
 
-export interface CueSearch {
+interface CueSearch {
   readonly staff: SingleStaff
   readonly others: readonly SingleStaff[]
   readonly cues: readonly Cue[]
@@ -13,7 +13,7 @@ export interface CueSearch {
   readonly fromRehearsal: boolean
 }
 
-export interface SuggestedCue extends Pick<Cue, 'first' | 'last'> {
+interface SuggestedCue extends Pick<Cue, 'first' | 'last'> {
   readonly seconds: number
   readonly from: readonly SingleStaff[]
 }

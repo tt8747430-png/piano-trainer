@@ -128,7 +128,7 @@ export interface IndexNames extends PlaceNames, DrillNames {
   readonly songCount: (count: number) => string
 }
 
-export interface IndexSources {
+interface IndexSources {
   readonly locale: Locale
   readonly names: IndexNames
   readonly pieces: readonly Entry[]

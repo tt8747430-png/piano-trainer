@@ -29,7 +29,7 @@ export interface PageFoot {
   readonly used: number
 }
 
-export interface DealtPage<System> extends Omit<PrintedPage, 'blocks'> {
+interface DealtPage<System> extends Omit<PrintedPage, 'blocks'> {
   readonly used: number
   readonly blocks: readonly PageBlock<System>[]
 }

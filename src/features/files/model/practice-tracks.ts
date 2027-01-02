@@ -74,7 +74,7 @@ export function monoAtFullLevel(channels: readonly Float32Array[]): Float32Array
   return peak === 0 ? mixed : mixed.map((sample) => (sample / peak) * PEAK)
 }
 
-export interface PracticeMusic extends HeardMusic {
+interface PracticeMusic extends HeardMusic {
   readonly tracks: readonly { readonly part: PracticePart; readonly name: string }[]
 }
 

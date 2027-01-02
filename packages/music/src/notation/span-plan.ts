@@ -52,7 +52,7 @@ export interface SpanPlan {
   readonly loose: ReadonlyMap<number, readonly PlannedSpan[]>
 }
 
-export type VoicesOf = (measure: Measure, staff: StaffId) => readonly ScoreVoice[] | undefined
+type VoicesOf = (measure: Measure, staff: StaffId) => readonly ScoreVoice[] | undefined
 
 export const eventId = (staff: StaffId, event: ScoreEvent, layer: number): string =>
   event.kind === 'rest'

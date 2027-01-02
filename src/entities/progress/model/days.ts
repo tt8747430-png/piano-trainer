@@ -25,7 +25,7 @@ const dayReached = (days: readonly string[], here: string): string => {
 const REST_EVERY = 7
 export const RESTS_KEPT = 2
 
-export interface Streak {
+interface Streak {
   readonly count: number
   readonly best: number
   readonly rests: number

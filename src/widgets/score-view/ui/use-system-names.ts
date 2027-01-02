@@ -4,7 +4,7 @@ import { systemLabels, type StaffLabels, type StaffNaming } from '@piano/music/n
 
 export const StaffNamesShown = createContext<StaffNaming | undefined>(undefined)
 
-export interface SystemNames {
+interface SystemNames {
   readonly first: StaffLabels
   readonly later: StaffLabels
 }

@@ -7,7 +7,7 @@ import {
   type Tick,
 } from '@piano/music'
 
-export interface PedalSpan {
+interface PedalSpan {
   readonly from: Tick
   readonly to: Tick
   readonly level?: PedalLevel

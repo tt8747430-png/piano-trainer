@@ -7,7 +7,7 @@ export type PatternTexture = (typeof PATTERN_TEXTURES)[number]
 export const PATTERN_FEELS = ['straight', 'swing', 'syncopated'] as const
 export type PatternFeel = (typeof PATTERN_FEELS)[number]
 
-export interface PatternFacts {
+interface PatternFacts {
   readonly texture?: PatternTexture
   readonly feel: PatternFeel
 }

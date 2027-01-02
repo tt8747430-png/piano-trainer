@@ -4,7 +4,7 @@ import { SLOT_HOOK } from '@piano/ui/lib'
 const PAGE = SLOT_HOOK.is('sheet-page')
 const PRINTED = SLOT_HOOK.is('song-print')
 
-export interface CaretPage {
+interface CaretPage {
   readonly page: number
   readonly pages: number
 }

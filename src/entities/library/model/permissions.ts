@@ -29,7 +29,7 @@ export type LibraryTarget =
     }
   | { readonly curriculum: 'level' | 'chapter' | 'shelf' }
 
-export type LibraryActor = { readonly role: LibraryRole } | null
+type LibraryActor = { readonly role: LibraryRole } | null
 
 const ANYONE_ON_FIXED: ReadonlySet<LibraryAct> = new Set([
   'open',

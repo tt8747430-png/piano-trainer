@@ -41,7 +41,7 @@ import { useCopyLink } from '../model/use-share-link'
 import { PublicEntryRow } from './PublicEntryRow'
 import { PublishSaid } from './PublishSaid'
 
-export interface PublishPreview extends Pick<
+interface PublishPreview extends Pick<
   PublicEntry,
   'kind' | 'title' | 'meta' | 'opening' | 'openingHand'
 > {

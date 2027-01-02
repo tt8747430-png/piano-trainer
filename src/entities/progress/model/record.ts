@@ -4,7 +4,7 @@ import { ratingOf } from './mastery'
 import { practiceSeconds } from './time'
 import type { ProgressState } from './types'
 
-export interface PracticeRecord {
+interface PracticeRecord {
   readonly daysPractised: number
   readonly bestStreak: number
   readonly stepsLearned: number

@@ -2111,7 +2111,7 @@ export const commandFor = (action: EditorAction): CommandId | undefined =>
 
 export const isCommandId = (id: string): id is CommandId => BY_ID.has(id)
 
-export type CommandDoes = { readonly edit: EditorAction } | { readonly page: PageAct }
+type CommandDoes = { readonly edit: EditorAction } | { readonly page: PageAct }
 
 export function commandDoes(command: Command, via: CommandVia): CommandDoes {
   if ('page' in command) return { page: command.page }

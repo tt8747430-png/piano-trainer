@@ -137,7 +137,7 @@ const searchedOn = (touch: boolean): readonly SearchedPage[] => [
   },
 ]
 
-export interface SettingsReader {
+interface SettingsReader {
   readonly signedIn: boolean
   readonly touch: boolean
   readonly finePointer: boolean

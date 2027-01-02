@@ -8,7 +8,7 @@ const ONLY_JOINS = /^[-_\s]*$/
 
 export const isNear = (one: Tick, other: Tick): boolean => Math.abs(one - other) <= REACH
 
-export interface SungLine {
+interface SungLine {
   readonly place: LyricsStaff
   readonly tracks: readonly number[]
   readonly notes: readonly PlacedNote[]

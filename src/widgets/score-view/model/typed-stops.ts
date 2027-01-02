@@ -3,7 +3,7 @@ interface Entry {
   readonly stop: string
 }
 
-export interface TypedStops {
+interface TypedStops {
   readonly entries: readonly Entry[]
   readonly rest: string
 }

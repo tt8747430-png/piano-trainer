@@ -165,7 +165,7 @@ interface MusicXmlGroup {
   readonly to: number
 }
 
-export interface MusicXmlOptions extends ScoreCredits {
+interface MusicXmlOptions extends ScoreCredits {
   readonly title?: string
   readonly pianoHidden?: boolean
   readonly headings?: readonly { readonly measure: number; readonly text: string }[]

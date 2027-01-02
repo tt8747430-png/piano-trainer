@@ -565,7 +565,7 @@ export function markPlacement(draft: Draft, ref: MarkRef): CurveSide | null {
 
 const FLAGGABLE = new Set<string>([...MARK_FIELDS, ...ARTICULATIONS, ...SPAN_KINDS, 'lv'])
 
-export type MarkSet = 'hidden' | 'answers'
+type MarkSet = 'hidden' | 'answers'
 
 const SPAN_FLAGS = { hidden: 'hidden', answers: 'answer' } as const
 
@@ -640,7 +640,7 @@ const spanOfRef = (draft: Draft, ref: MarkRef): DraftSpan | undefined => {
 
 export type MoveScope = 'global' | 'local'
 
-export type MoveIn = 'global' | LayoutRef
+type MoveIn = 'global' | LayoutRef
 
 export const moveIn = ({
   moveScope,

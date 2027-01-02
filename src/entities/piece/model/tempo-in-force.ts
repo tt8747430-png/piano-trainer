@@ -9,7 +9,7 @@ import {
 import type { Draft } from './draft'
 import { barMeter, barsOf } from './timeline'
 
-export interface TempoInForce {
+interface TempoInForce {
   readonly tempo: number
   readonly unit?: TempoUnit | undefined
   readonly text?: string | undefined

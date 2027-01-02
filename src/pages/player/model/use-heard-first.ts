@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useState } from 'react'
 import { usePracticePlayer, type PracticePlayer, type PracticeView } from '@/widgets/player'
 import type { Performance } from '@piano/music/arrangement'
 
-export type HeardFirst = 'before' | 'hearing' | 'answering'
+type HeardFirst = 'before' | 'hearing' | 'answering'
 
 export function useHeardFirst(
   performance: Performance,

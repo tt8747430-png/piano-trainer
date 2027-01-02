@@ -37,7 +37,7 @@ export function songPlay(value: unknown): SongPlay | undefined {
   return { played: sorted, at, times, seconds, bars, pickup, last, best: bestOf(best) }
 }
 
-export interface SongStretch {
+interface SongStretch {
   readonly played: readonly number[]
   readonly at: number
   readonly started: boolean

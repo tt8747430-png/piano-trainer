@@ -3,7 +3,7 @@ import type { LiveBeat, Performance } from '@piano/music/arrangement'
 import { barTicks, type Tick } from '@piano/music'
 import { barClicks, barGrid } from '@/shared/lib/schedule'
 
-export interface LiveTap {
+interface LiveTap {
   readonly tick: Tick
   readonly place: number
   readonly at: number

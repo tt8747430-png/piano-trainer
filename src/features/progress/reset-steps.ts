@@ -1,7 +1,7 @@
 import { withoutSteps, type ProgressState, type ProgressStore } from '@/entities/progress'
 import type { StepId } from '@/entities/step'
 
-export interface ForgottenSteps {
+interface ForgottenSteps {
   readonly learned: ProgressState['learned']
   readonly read: ProgressState['read']
 }

@@ -7,7 +7,7 @@ import type { Step, StepKind } from '@/entities/step/@x/course'
 import { localText, useScaleKindName } from '@/shared/i18n'
 import { courseLesson } from '../model/selectors'
 
-export interface StepTitle {
+interface StepTitle {
   readonly primary: string
   readonly secondary?: string
   readonly kind: StepKind

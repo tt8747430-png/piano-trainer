@@ -9,7 +9,7 @@ interface KitOption {
   readonly values?: readonly (string | number)[]
 }
 
-export interface KitPart {
+interface KitPart {
   readonly from: string
   readonly options: readonly KitOption[]
 }

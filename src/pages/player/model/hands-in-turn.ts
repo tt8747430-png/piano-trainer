@@ -5,7 +5,7 @@ import type { PlayerSearch } from './player-search'
 
 const EACH_THEN_BOTH = ['rh', 'lh', 'both'] as const satisfies readonly Hands[]
 
-export type Turns = readonly [Hands, ...Hands[]]
+type Turns = readonly [Hands, ...Hands[]]
 
 export function turnsIn(
   { beatGroups, notes }: Pick<Performance, 'beatGroups' | 'notes'>,
