@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from 'vitest'
-import { page } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
 import { createWebAudioOutput } from '@/shared/api/audio'
@@ -82,4 +82,24 @@ it('writes the chord names in the ink of the block they stand in', async () => {
     return name ? getComputedStyle(name).color : null
   }
   await expect.poll(ink, { timeout: 8000 }).toBe('rgb(250, 250, 250)')
+})
+
+it('keeps the arrow keys to itself on its last note too', async () => {
+  const passed: string[] = []
+  const listen = (event: KeyboardEvent) => {
+    if (!event.defaultPrevented) passed.push(event.key)
+  }
+  window.addEventListener('keydown', listen)
+  await renderMusic('C4/2 D4/2', 600)
+  const first = page.getByRole('button', { name: 'Play C' })
+  const last = page.getByRole('button', { name: 'Play D' })
+  await expect.element(last, { timeout: 10_000 }).toBeVisible()
+  const element = first.element()
+  if (element instanceof HTMLElement) element.focus()
+  await userEvent.keyboard('{ArrowRight}')
+  await expect.element(last).toHaveFocus()
+  await userEvent.keyboard('{ArrowRight}')
+  await expect.element(last).toHaveFocus()
+  window.removeEventListener('keydown', listen)
+  expect(passed).toEqual([])
 })

@@ -239,10 +239,10 @@ export function WrittenMusic({
   const step = (event: KeyboardEvent<HTMLButtonElement>) => {
     const by = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
     if (by === 0) return
+    event.preventDefault()
     const notes = elementsIn(root.current, NOTE_STOP_HOOK.any, HTMLButtonElement)
     const next = notes[notes.indexOf(event.currentTarget) + by]
     if (!next) return
-    event.preventDefault()
     next.focus()
     setStop(Number(NOTE_STOP_HOOK.read(next)))
   }
