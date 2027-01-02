@@ -30,7 +30,6 @@ import { useTapTempo } from './use-tap-tempo'
 
 const AHEAD = 1.5
 const TOP_UP = 250
-const KEPT = 2
 
 const meterOf = (meter: string) => parseMeter(meter) ?? '4/4'
 
@@ -108,7 +107,11 @@ export function useMetronome(): Metronome {
     const { beats, next } = plannedBeats(current.next, now + AHEAD, time)
     for (const beat of beats) sound(beat, time)
     current.next = next
-    current.planned = [...current.planned.filter((beat) => beat.at > now - KEPT), ...beats]
+    const sounding = beatHeard(current.planned, now)
+    current.planned = [
+      ...current.planned.filter((beat) => !sounding || beat.at >= sounding.at),
+      ...beats,
+    ]
   }, [audio, sound])
 
   const stop = useCallback(() => {

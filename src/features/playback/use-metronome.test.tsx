@@ -5,6 +5,7 @@ import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
 import { createWebAudioOutput, type AudioOutput } from '@/shared/api/audio'
 import { createWebArranger } from '@/shared/api/midi'
 import { ServicesProvider } from '@/shared/lib/services'
+import { pretendAudio } from './testing/practising'
 import { useMetronome } from './use-metronome'
 
 const CLIMB = { on: true, from: 80, to: 120, step: 5, every: 1 } as const
@@ -101,6 +102,32 @@ async function stoodAt(seconds: number) {
     play.mock.calls.flatMap(([sounds, from = 0]) => sounds.map(({ at }) => from + at))
   return { metronome: () => result.current, act, stop, clicks }
 }
+
+it('stays on the beat that sounds at the slowest tempo, and goes on from it after a change', async () => {
+  vi.useFakeTimers()
+  vi.stubGlobal('Worker', undefined)
+  try {
+    const { audio, clock } = pretendAudio()
+    const { result, act } = await rendered(audio)
+    const wait = async (seconds: number) => {
+      for (let passed = 0; passed < seconds; passed += 0.1)
+        await act(async () => {
+          clock.now += 0.1
+          await vi.advanceTimersByTimeAsync(100)
+        })
+    }
+    await act(() => result.current.setBpm(20))
+    await act(() => result.current.toggle())
+    await wait(5.8)
+    expect(result.current.beat).toBe(1)
+    await act(() => result.current.setBpm(21))
+    await wait(0.3)
+    expect(result.current).toMatchObject({ beat: 2, bar: 1 })
+  } finally {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  }
+})
 
 it('keeps the clicks it has planned when the flash or the volume changes', async () => {
   const { metronome, act, stop } = await stoodAt(0.3)
