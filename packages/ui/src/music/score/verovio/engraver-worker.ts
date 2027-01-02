@@ -4,7 +4,7 @@ import type { EngraveOptions } from './engrave-options'
 type OpenWorker = () => Pick<Worker, 'postMessage' | 'terminate' | 'onmessage' | 'onerror'>
 
 interface Waiting {
-  readonly request: Extract<EngraverRequest, { readonly id: number }>
+  readonly request: EngraverRequest
   readonly wanted: () => boolean
   readonly resolve: (pages: string[]) => void
   readonly reject: (error: Error) => void
@@ -51,12 +51,14 @@ export function engraverWorker(open: OpenWorker) {
       } else first.reject(new Error('Nobody waits for this drawing'))
     }
   }
+  const ask = (request: EngraverRequest, wanted: () => boolean) =>
+    new Promise<string[]>((resolve, reject) => {
+      queue = [...queue, { request, wanted, resolve, reject }]
+      next()
+    })
   return {
-    warm: () => post({ warm: true }),
+    warm: async () => void (await ask({ id: nextId++, warm: true }, () => true)),
     engrave: (mei: string, options: EngraveOptions, wanted: () => boolean) =>
-      new Promise<string[]>((resolve, reject) => {
-        queue = [...queue, { request: { id: nextId++, mei, options }, wanted, resolve, reject }]
-        next()
-      }),
+      ask({ id: nextId++, mei, options }, wanted),
   }
 }

@@ -4,10 +4,12 @@ import { engraveMei, loadToolkit } from './toolkit'
 const reply = (message: EngraverReply) => self.postMessage(message)
 
 self.onmessage = async (event: MessageEvent<EngraverRequest>) => {
-  if ('warm' in event.data) return void loadToolkit()
-  const { id, mei, options } = event.data
+  const request = event.data
+  const { id } = request
   try {
-    reply({ id, pages: await engraveMei(mei, options) })
+    if ('warm' in request) await loadToolkit()
+    const pages = 'warm' in request ? [] : await engraveMei(request.mei, request.options)
+    reply({ id, pages })
   } catch (error) {
     reply({ id, error: String(error) })
   }

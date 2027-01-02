@@ -25,6 +25,24 @@ it('fails what waits when the worker breaks, and opens a new one for the next sc
   expect(workers).toHaveLength(2)
 })
 
+it('is warm once its worker has answered, and draws after that', async () => {
+  const posted: unknown[] = []
+  const worker: Pick<Worker, 'postMessage' | 'terminate' | 'onmessage' | 'onerror'> = {
+    ...closedWorker(),
+    postMessage: (request: unknown) => void posted.push(request),
+  }
+  const engraver = engraverWorker(() => worker)
+  const warm = engraver.warm()
+  void engraver.engrave('<mei/>', { scale: 1 }, () => true)
+  expect(posted).toEqual([{ id: 0, warm: true }])
+  worker.onmessage?.call(
+    new Worker('data:,'),
+    new MessageEvent('message', { data: { id: 0, pages: [] } }),
+  )
+  await expect(warm).resolves.toBeUndefined()
+  expect(posted).toHaveLength(2)
+})
+
 it('engraves the newest line next, past the ones nobody waits for any more', async () => {
   const posted: string[] = []
   const worker: Pick<Worker, 'postMessage' | 'terminate' | 'onmessage' | 'onerror'> = {

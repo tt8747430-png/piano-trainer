@@ -48,6 +48,7 @@ import {
 } from './choreography'
 import { FINGER_NAMES } from './fingers'
 import { fingerAngles } from './poses'
+import { afterEngraver } from '../score/verovio/engine'
 import { createKeyboard, type Keyboard, type PianoPaint } from './keyboard'
 import { placeHand, poseFinger, setUpHand, type HandRig } from './rig'
 import type { KeyPlace } from './key-tags'
@@ -472,6 +473,8 @@ export function createStage(
 
   let skin: Promise<SkinMaps> | null = null
   const loadHands = async (at: HandsLevel) => {
+    await afterEngraver()
+    if (stopped) return []
     skin ??= loadSkin().catch((error: unknown) => {
       skin = null
       throw error
