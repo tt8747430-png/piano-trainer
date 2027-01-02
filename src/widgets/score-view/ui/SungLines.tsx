@@ -31,7 +31,7 @@ export function SungLines({ place, written }: { place: SungPlace; written: Span 
     >
       {place.kind === 'line' ? (
         <p data-slot="sung-line" className="font-semibold landscape-phone:truncate">
-          {(place.line.words[0] ?? []).map(({ text, at }, i) => {
+          {(place.line.words[place.verse] ?? []).map(({ text, at }, i) => {
             const sung = at < written.to
             return (
               <span
@@ -53,7 +53,7 @@ export function SungLines({ place, written }: { place: SungPlace; written: Span 
       )}
       {place.coming ? (
         <p data-slot="coming-line" className="text-muted-foreground landscape-phone:truncate">
-          {lineWords(place.coming)}
+          {lineWords(place.coming.line, place.coming.verse)}
         </p>
       ) : null}
     </div>
