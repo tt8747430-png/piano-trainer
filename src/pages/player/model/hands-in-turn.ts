@@ -32,6 +32,6 @@ export function withTurn(
   if (turn === undefined) return change
   if ('hands' in change) return { ...change, turns: undefined }
   if (!('loop' in change)) return change
-  const loop = readLoop(change.loop, performance.bars.length)
+  const loop = readLoop(change.loop, performance)
   return { ...change, turns: loop ? turnsIn(performance, loop)[0] : undefined }
 }

@@ -22,15 +22,21 @@ export function isLoopParam(value: unknown): value is LoopParam {
 
 export const loopParam = ({ first, last }: BarRange): LoopParam => `${first + 1}-${last + 1}`
 
-export function readLoop(param: LoopParam | undefined, bars: number): BarRange | null {
+export function readLoop(
+  param: LoopParam | undefined,
+  performance: Pick<Performance, 'bars' | 'beatGroups'>,
+): BarRange | null {
   const match = param === undefined ? null : WRITTEN.exec(param)
   if (!match) return null
-  const first = Number(match[1]) - 1
-  const last = Number(match[2]) - 1
-  return first <= last && last < bars ? { first, last } : null
+  const range = { first: Number(match[1]) - 1, last: Number(match[2]) - 1 }
+  if (range.first > range.last || range.last >= performance.bars.length) return null
+  return loopBeatGroups(performance, range) && range
 }
 
-export function loopBeatGroups(performance: Performance, bars: BarRange): BeatGroupRange | null {
+export function loopBeatGroups(
+  performance: Pick<Performance, 'beatGroups'>,
+  bars: BarRange,
+): BeatGroupRange | null {
   const inside = (bar: number) => bar >= bars.first && bar <= bars.last
   const first = performance.beatGroups.findIndex((group) => inside(group.bar))
   const last = performance.beatGroups.findLastIndex((group) => inside(group.bar))

@@ -149,10 +149,7 @@ export function usePracticePlayer(
     [sound, staves],
   )
   const tempo = view.tempo ?? ownTempo
-  const loop = useMemo(
-    () => readLoop(view.loop, performance.bars.length),
-    [view.loop, performance.bars.length],
-  )
+  const loop = useMemo(() => readLoop(view.loop, performance), [view.loop, performance])
   const practisedHand = view.hands
   const playsOnce = once && view.mode === 'listen' && !loop && !view.speedTraining
   const practice = usePractice(performance, {
