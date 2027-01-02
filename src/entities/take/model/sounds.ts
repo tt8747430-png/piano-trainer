@@ -1,66 +1,84 @@
 import type { Midi } from '@piano/music'
-import { SOFT_GAIN, velocityGain, type NoteSound } from '@/shared/lib/schedule'
+import {
+  damp,
+  QUIET_DAMPER,
+  SOFT_GAIN,
+  velocityGain,
+  type DamperEvent,
+  type NoteSound,
+} from '@/shared/lib/schedule'
 import type { PedalPress, Take, TakeNote } from './types'
 
-function nextStrikes(notes: readonly TakeNote[]): Map<TakeNote, number> {
-  const byKey = new Map<Midi, TakeNote[]>()
-  for (const note of notes) {
-    const struck = byKey.get(note.midi) ?? []
-    struck.push(note)
-    byKey.set(note.midi, struck)
-  }
-  const next = new Map<TakeNote, number>()
-  for (const struck of byKey.values()) {
-    let after: number | undefined
-    let previous: number | undefined
-    for (let i = struck.length - 1; i >= 0; i--) {
-      const note = struck[i]
-      if (!note) continue
-      if (note.at !== previous) after = previous
-      if (after !== undefined) next.set(note, after)
-      previous = note.at
-    }
-  }
-  return next
-}
+const TURN = { pedalUp: 0, pedalDown: 1, release: 2, strike: 3, catch: 4, touch: 5 } as const
 
-function soundsUntil(note: TakeNote, pedals: readonly PedalPress[]): number {
-  const release = note.at + note.held
-  let end = release
-  for (let moved = true; moved;) {
-    moved = false
-    for (const press of pedals) {
-      const holds =
-        press.pedal === 'sustain'
-          ? press.down <= end && end < press.up
-          : press.pedal === 'sostenuto' && note.at <= press.down && press.down < release
-      if (holds && press.up > end) {
-        end = press.up
-        moved = true
-      }
-    }
-  }
-  return end
-}
+type Played = { readonly at: number; readonly turn: number } & (
+  | { readonly does: DamperEvent & { readonly kind: 'pedal' } }
+  | { readonly strikes: TakeNote }
+  | { readonly lets: TakeNote }
+)
 
-const struckSoft = (note: TakeNote, pedals: readonly PedalPress[]): boolean =>
-  pedals.some((press) => press.pedal === 'soft' && press.down <= note.at && note.at < press.up)
+const keysPlayed = (note: TakeNote): Played[] => [
+  { at: note.at, turn: TURN.strike, strikes: note },
+  {
+    at: note.at + note.held,
+    turn: note.held > 0 ? TURN.release : TURN.touch,
+    lets: note,
+  },
+]
 
-function takeSounds(take: Take): NoteSound[] {
-  const notes = take.notes.toSorted((a, b) => a.at - b.at)
-  const next = nextStrikes(notes)
-  return notes.map((note) => {
-    const sounding = soundsUntil(note, take.pedals)
-    const end = Math.min(sounding, next.get(note) ?? sounding)
-    const gain = velocityGain(note.velocity)
-    return {
+const pedalPlayed = ({ pedal, down, up }: PedalPress): Played[] =>
+  up > down
+    ? [
+        {
+          at: down,
+          turn: pedal === 'sostenuto' && down > 0 ? TURN.catch : TURN.pedalDown,
+          does: { kind: 'pedal', pedal, down: true },
+        },
+        { at: up, turn: TURN.pedalUp, does: { kind: 'pedal', pedal, down: false } },
+      ]
+    : []
+
+function takeSounds({ notes, pedals, length }: Take): NoteSound[] {
+  const longestLast = notes.toSorted((a, b) => a.held - b.held)
+  const played = [...longestLast.flatMap(keysPlayed), ...pedals.flatMap(pedalPlayed)].sort(
+    (a, b) => a.at - b.at || a.turn - b.turn,
+  )
+  const sounds: NoteSound[] = []
+  const ringing = new Map<Midi, { readonly note: TakeNote; readonly soft: boolean }>()
+  let damper = QUIET_DAMPER
+
+  const stop = (key: Midi, at: number) => {
+    const struck = ringing.get(key)
+    if (!struck) return
+    ringing.delete(key)
+    const gain = velocityGain(struck.note.velocity)
+    sounds.push({
       kind: 'note',
-      midi: note.midi,
-      at: note.at / 1000,
-      duration: (end - note.at) / 1000,
-      velocity: struckSoft(note, take.pedals) ? gain * SOFT_GAIN : gain,
-    }
-  })
+      midi: key,
+      at: struck.note.at / 1000,
+      duration: (at - struck.note.at) / 1000,
+      velocity: struck.soft ? gain * SOFT_GAIN : gain,
+    })
+  }
+  const apply = (event: DamperEvent, at: number) => {
+    const next = damp(damper, event)
+    damper = next.damper
+    for (const key of next.stopped) stop(key, at)
+  }
+
+  for (const event of played) {
+    if ('does' in event) apply(event.does, event.at)
+    else if ('strikes' in event) {
+      const note = event.strikes
+      if (ringing.get(note.midi)?.note.at === note.at) ringing.delete(note.midi)
+      else stop(note.midi, event.at)
+      apply({ kind: 'press', midi: note.midi }, event.at)
+      ringing.set(note.midi, { note, soft: damper.pedals.soft })
+    } else if (ringing.get(event.lets.midi)?.note === event.lets)
+      apply({ kind: 'release', midi: event.lets.midi }, event.at)
+  }
+  for (const key of [...ringing.keys()]) stop(key, length)
+  return sounds.sort((a, b) => a.at - b.at || a.midi - b.midi)
 }
 
 export function takeSoundsFrom(take: Take, fromMs: number): NoteSound[] {
