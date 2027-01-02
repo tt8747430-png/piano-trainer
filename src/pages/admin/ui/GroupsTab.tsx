@@ -106,18 +106,19 @@ export function GroupsTab() {
                     as="link"
                     title={group.name}
                     detail={t('groups.members', { count: group.members.length })}
-                    mark={
-                      <span aria-hidden className="flex w-21 shrink-0">
-                        {faces.length === 0 ? <Avatar name={null} size="medium" /> : null}
-                        {faces.map((account) => (
-                          <Avatar
-                            key={account.id}
-                            name={nameOf(account)}
-                            size="medium"
-                            className="-me-1.5 ring-2 ring-card"
-                          />
-                        ))}
-                      </span>
+                    trailing={
+                      faces.length > 0 ? (
+                        <span aria-hidden className="flex shrink-0 pe-1.5">
+                          {faces.map((account) => (
+                            <Avatar
+                              key={account.id}
+                              name={nameOf(account)}
+                              size="medium"
+                              className="-me-1.5 ring-2 ring-card"
+                            />
+                          ))}
+                        </span>
+                      ) : undefined
                     }
                     render={<Link to="/admin/groups/$group" params={{ group: group.id }} />}
                   />
