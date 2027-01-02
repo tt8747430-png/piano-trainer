@@ -19,6 +19,7 @@ const TEXTS = [
   'Eb 4/4; interlude: Ebmaj7 Cm7 Fm7 Bb7; solo x2 v2: Abmaj7:8; verse',
   'C 4/4; verse x8: C | F | G | Am | Dm | G7 | C6/9 | E7(#5,b9)',
   'Am 4/4; verse x2: Am7b5:1 D7b9:1 Gm6:1 C7alt:1',
+  'C 4/4; verse x3; chorus: C',
 ]
 
 describe('a chord sheet as a song’s chord track', () => {

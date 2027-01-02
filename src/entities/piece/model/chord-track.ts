@@ -41,17 +41,17 @@ function linesOfSection(section: SheetSection, perBar: number): string[] {
       ? chordSymbol(only.chord)
       : bar.chords.map(({ chord, beats }) => `${chordSymbol(chord)}@${beats}`).join('-')
   })
-  const repeated = section.repeats > 1 && bars.length > 0
-  const written = repeated
-    ? [
-        REPEAT_START,
-        ...bars.slice(0, -1),
-        bars.at(-1) ?? NO_CHORD,
-        section.repeats === 2 ? REPEAT_END : `${REPEAT_END}x${section.repeats}`,
-      ]
-    : bars.length > 0
-      ? bars
-      : [NO_CHORD]
+  const written =
+    section.repeats > 1
+      ? [
+          REPEAT_START,
+          ...bars.slice(0, -1),
+          bars.at(-1) ?? NO_CHORD,
+          section.repeats === 2 ? REPEAT_END : `${REPEAT_END}x${section.repeats}`,
+        ]
+      : bars.length > 0
+        ? bars
+        : [NO_CHORD]
   const lines: string[] = []
   let line: string[] = []
   let counted = 0
@@ -112,13 +112,13 @@ function sectionOf(
   const [head, ...rest] = lines
   if (head === undefined) return null
   const tokens = [...lineTokens(head).slice(1), ...rest.flatMap(lineTokens)]
-  const empty = tokens.length === 1 && tokens[0] === NO_CHORD
   const opens = tokens[0] === REPEAT_START
   const close = opens ? tokens.at(-1) : undefined
   const times = close === REPEAT_END ? 2 : close ? repeatTimes(close)?.times : undefined
   if (opens && times === undefined) return null
-  const written = opens ? tokens.slice(1, -1) : empty ? [] : tokens
-  const bars = written.map((token) => barOf(token, perBar))
+  const written = opens ? tokens.slice(1, -1) : tokens
+  const empty = written.length === 1 && written[0] === NO_CHORD
+  const bars = (empty ? [] : written).map((token) => barOf(token, perBar))
   if (!bars.every((bar) => bar !== null)) return null
   const { n, label, last, detail, pattern } = mark
   if ([n, label, last, detail, pattern].some((field) => field !== undefined)) return null
