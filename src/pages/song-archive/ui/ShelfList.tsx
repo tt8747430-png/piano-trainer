@@ -224,7 +224,7 @@ export function ShelfList({
   when,
   search,
   items,
-  count,
+  countOf,
   acts,
   empty,
   back,
@@ -234,7 +234,7 @@ export function ShelfList({
   when: string
   search: string
   items: readonly ShelfItem[]
-  count: string
+  countOf: (count: number) => string
   acts: ShelfActs
   empty: ReactNode
 }) {
@@ -300,7 +300,7 @@ export function ShelfList({
         <ScreenHeader
           title={heading}
           back={selecting ? undefined : (back ?? true)}
-          count={selecting || kept.length === 0 ? undefined : count}
+          count={selecting || kept.length === 0 ? undefined : countOf(kept.length)}
           tools={selectButton}
           search={field}
         />

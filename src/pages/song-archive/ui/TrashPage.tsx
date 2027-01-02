@@ -42,7 +42,7 @@ export function TrashPage() {
       when={t('table.deleted')}
       search={t('trash.search')}
       items={items}
-      count={t('playlist.songCount', { count: items.length })}
+      countOf={(count) => t('playlist.songCount', { count })}
       empty={<TrashEmpty />}
       acts={{
         restoreIcon: RotateCcw,

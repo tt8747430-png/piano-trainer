@@ -47,7 +47,7 @@ export function PlaylistArchivedPage() {
       when={t('table.archived')}
       search={t('archive.search')}
       items={items}
-      count={t('playlist.songCount', { count: items.length })}
+      countOf={(count) => t('playlist.songCount', { count })}
       empty={<ArchiveEmpty />}
       acts={{
         restoreIcon: RotateCcw,

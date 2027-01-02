@@ -88,7 +88,7 @@ async function opened(address: string, items = ITEMS) {
         when="Archived"
         search="Search the Archive"
         items={held}
-        count="3 items"
+        countOf={(count) => `${count} items`}
         empty={null}
         back
         acts={{
@@ -164,6 +164,17 @@ it('names a song’s composer and key in its column, not its original title', as
   await opened('/', [ARCHIVED_SONG])
   await expect.element(page.getByText('By the Light of the Moon')).toBeVisible()
   await expect.element(page.getByRole('cell', { name: 'A. Composer · C major' })).toBeVisible()
+})
+
+it('counts the rows it shows, not a song this device does not have', async () => {
+  await page.viewport(1440, 900)
+  const unknown: ShelfItem = {
+    ...ARCHIVED_SONG,
+    key: 'song:gone',
+    entry: { kind: 'song', id: 'gone', from: { playlist: null, index: 1 }, at: 0 },
+  }
+  await opened('/', [ARCHIVED_SONG, unknown])
+  await expect.element(page.getByText('1 items')).toBeVisible()
 })
 
 it('leaves Select when its last row goes', async () => {

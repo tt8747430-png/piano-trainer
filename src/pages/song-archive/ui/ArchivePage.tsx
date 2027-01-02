@@ -57,7 +57,7 @@ export function ArchivePage() {
       when={t('table.archived')}
       search={t('archive.search')}
       items={items}
-      count={t('shelf.itemCount', { count: items.length })}
+      countOf={(count) => t('shelf.itemCount', { count })}
       empty={<ArchiveEmpty />}
       acts={{
         restoreIcon: RotateCcw,
