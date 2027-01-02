@@ -90,6 +90,7 @@ export function ChordsPage() {
     const view =
       next?.editing == null ? addedChord(chord, step) : changedChord(chord, next.editing, step)
     onChange(view)
+    if (next?.editing == null && chordSteps(view).length >= MOST_CHORDS) setNext(null)
     if (played) practised(view)
     else sounded(view)
   }
@@ -122,7 +123,7 @@ export function ChordsPage() {
     onChange(view)
     sounded(view)
   }
-  const { playAs, setPlayAs, only, setOnly, several, all, playing, sounding, sound } =
+  const { playAs, setPlayAs, only, setOnly, several, all, playing, sounding, playOrStop } =
     useChordPlayback(chord)
   const handsChoice = chord.voicing === 'close' && !takesTwoHands(built.tones.length)
   const handsShown = handsChoice ? chord.hands : 'both'
@@ -261,7 +262,7 @@ export function ChordsPage() {
           <PlayButton
             label={playLabel}
             playing={playing}
-            onPlay={sound}
+            onPlay={playOrStop}
             menu={{ label: t('practice:chords.playAs.label'), actions: playWays }}
           />
           <Picker

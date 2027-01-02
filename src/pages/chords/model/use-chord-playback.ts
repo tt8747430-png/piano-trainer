@@ -17,16 +17,19 @@ export function useChordPlayback(chord: ChordView) {
   const all = several && !only
   const [turns, setTurns] = useState<readonly number[]>([])
   const sounding = usePlayhead(playback.handle, turns)
-  const sound = (id: 'chord' | 'arpeggio') => {
+  const [playAs, setPlayAs] = useState<'chord' | 'arpeggio'>('chord')
+  const playing = playback.playing !== null
+  const playOrStop = () => {
+    if (playing) return playback.stop()
     const keys = chordViews(chord).map(chordKeys)
-    const arpeggio = id === 'arpeggio'
+    const arpeggio = playAs === 'arpeggio'
     setTurns(all ? turnStarts(keys, { arpeggio }) : [])
-    playback.toggle(id, () =>
+    playback.start(
+      'chords',
       all ? chordsInTurn(keys, { arpeggio }) : chordSounds(chordKeys(chord), { arpeggio }),
     )
   }
-  const [playAs, setPlayAs] = useState<'chord' | 'arpeggio'>('chord')
-  usePlayKey(() => sound(playAs))
+  usePlayKey(playOrStop)
   return {
     playAs,
     setPlayAs,
@@ -34,8 +37,8 @@ export function useChordPlayback(chord: ChordView) {
     setOnly,
     several,
     all,
-    playing: playback.playing === playAs,
+    playing,
     sounding,
-    sound: () => sound(playAs),
+    playOrStop,
   }
 }

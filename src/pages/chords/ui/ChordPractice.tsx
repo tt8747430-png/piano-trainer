@@ -56,9 +56,7 @@ export function ChordPractice({
     next: (line, left) => t('overTheRoot.next', { line, left }),
     spell,
   }
-  const over = several
-    ? overTheRootDrill(chords, staffKey, handWords)
-    : overTheRootDrill([chord], { tonic: root, minor: false }, handWords)
+  const over = overTheRootDrill(several ? chords : [chord], staffKey, handWords)
   const home = several ? null : diatonically(chord)
   const shuffle = several ? shuffled(chords, staffKey) : null
   return (

@@ -19,7 +19,7 @@ import { ServicesProvider } from '@/shared/lib/services'
 import { note, noteParam, type Letter } from '@piano/music'
 import { PageToolbarHost, Toaster } from '@piano/ui'
 import '@/styles/index.css'
-import { addedChord, stepOf, type ChordView } from '../model/chord-view'
+import { addedChord, chordSteps, MOST_CHORDS, stepOf, type ChordView } from '../model/chord-view'
 import { ChordsPage } from './ChordsPage'
 
 await allLocalesReady()
@@ -33,13 +33,13 @@ const major = (letter: Letter): ChordView => ({
 })
 const LINE = addedChord(major('C'), stepOf(major('F')))
 
-async function opened() {
+async function opened(line = LINE) {
   const root = createRootRoute()
   const shell = createRoute({ getParentRoute: () => root, id: 'shell' })
   const chords = createRoute({
     getParentRoute: () => shell,
     path: '/practice/chords',
-    validateSearch: (raw: Partial<ChordView>): ChordView => ({ ...LINE, ...raw }),
+    validateSearch: (raw: Partial<ChordView>): ChordView => ({ ...line, ...raw }),
     component: ChordsPage,
   })
   const songs = createRoute({ getParentRoute: () => shell, path: '/songs' })
@@ -81,4 +81,26 @@ it('brings a removed chord back on Chords after the page was left', async () => 
   await expect.element(page.getByRole('button', { name: 'Change F', exact: true })).toBeVisible()
   router.history.back()
   await expect.poll(() => router.state.location.pathname).toBe('/songs')
+})
+
+it('closes the next chord’s sheet once the line is full', async () => {
+  const almost = Array.from({ length: MOST_CHORDS - 2 }).reduce<ChordView>(
+    (line) => addedChord(line, stepOf(major('F'))),
+    major('C'),
+  )
+  const router = await opened(almost)
+  await page.getByRole('button', { name: 'Add a chord' }).click()
+  await page.getByRole('button', { name: /^Add Dm/ }).click()
+  await expect.element(page.getByRole('dialog')).not.toBeInTheDocument()
+  expect(chordSteps({ ...almost, ...router.state.location.search })).toHaveLength(MOST_CHORDS)
+})
+
+it('stops what sounds after another way to play is chosen', async () => {
+  await opened()
+  await page.getByRole('button', { name: 'Play all' }).click()
+  await page.getByRole('button', { name: 'Play as' }).click()
+  await page.getByRole('menuitemradio', { name: 'Arpeggio' }).click()
+  await expect.element(page.getByRole('menu')).not.toBeInTheDocument()
+  await page.getByRole('button', { name: 'Stop', exact: true }).click({ timeout: 2000 })
+  await expect.element(page.getByRole('button', { name: 'Play all', exact: true })).toBeVisible()
 })

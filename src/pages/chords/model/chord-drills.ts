@@ -1,6 +1,7 @@
 import {
   C_MAJOR,
   isTableQuality,
+  isWrittenKey,
   LETTERS,
   keyParam,
   numeralOf,
@@ -21,6 +22,7 @@ import {
   type SpelledNote,
   upAndBack,
   printedChord,
+  writtenKey,
 } from '@piano/music'
 
 export interface ChordDrill {
@@ -44,7 +46,13 @@ function homeOf(quality: ChordQuality, size: 3 | 4): readonly [ScaleKind, number
 const SHUFFLE = [2, 0, 3, 1, 4, 6, 5, 7]
 const ACCIDENTALS = [0, -1, 1] as const
 
-const inKey = (chords: readonly Chord[], key: Key): ChordDrill | null => {
+const keyOnTonic = (key: Key): Key => {
+  const parallel = { ...key, minor: !key.minor }
+  return !isWrittenKey(key) && isWrittenKey(parallel) ? parallel : key
+}
+
+const inKey = (chords: readonly Chord[], home: Key): ChordDrill | null => {
+  const key = keyOnTonic(home)
   const numerals = chords.map((chord) => numeralOf(chord, key))
   if (numerals.some((numeral) => numeral === null)) return null
   return {
@@ -79,8 +87,8 @@ export function diatonically(chord: Chord): (ChordDrill & { readonly home: Key }
     return sameNote(own.root, chord.root) && own.quality === chord.quality
   })
   if (!tonic) return null
-  const key: Key = { tonic, minor: kind !== 'major' }
-  const chords = UP_AND_BACK.map((step) => scaleChordAt(tonic, kind, (degree + step) % 7, size))
+  const key = writtenKey({ tonic, minor: kind !== 'major' })
+  const chords = UP_AND_BACK.map((step) => scaleChordAt(key.tonic, kind, (degree + step) % 7, size))
   const drill = inKey(chords, key)
   if (!drill) return null
   return { ...drill, home: key, line: `${chords.slice(0, 4).map(printedChord).join(' · ')} …` }
