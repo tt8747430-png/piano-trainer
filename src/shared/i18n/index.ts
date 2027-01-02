@@ -136,8 +136,10 @@ export function allLocalesReady(): Promise<void> {
   return everyLocaleReady(NAMESPACES)
 }
 
+const HERE = Object.assign(Promise.resolve(), { status: 'fulfilled', value: undefined })
+
 function useWords(locales: readonly Locale[], namespaces: readonly FlatNamespace[]) {
-  if (missingWords(locales, namespaces).length > 0) use(wordsReady(locales, namespaces))
+  use(missingWords(locales, namespaces).length > 0 ? wordsReady(locales, namespaces) : HERE)
 }
 
 export function useFixedT<N extends FlatNamespace>(locale: Locale, namespace: N): TFunction<N> {
