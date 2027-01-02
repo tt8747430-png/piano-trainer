@@ -108,7 +108,7 @@ export function QuestionBlock({
             <LessonText text={ask} />
           </span>
         </p>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 print:hidden">
           <p className="flex-1 text-sm text-muted-foreground">
             {microphone.listening.kind === 'refused'
               ? t(`question.microphone.${microphone.listening.problem}`)
@@ -142,7 +142,7 @@ export function QuestionBlock({
         <p
           role="status"
           data-stage={state.stage}
-          className="flex-1 section-label large-text:basis-full data-[stage=right]:text-success data-[stage=wrong]:text-destructive"
+          className="flex-1 section-label large-text:basis-full data-[stage=choosing]:print:hidden data-[stage=right]:text-success data-[stage=wrong]:text-destructive"
         >
           {line}
         </p>
