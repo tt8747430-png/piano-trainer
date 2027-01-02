@@ -103,3 +103,20 @@ it('stays through Back while the action runs', async () => {
   finish()
   expect(await answer).toBe(true)
 })
+
+it('takes Enter for a yes only once the asked word is typed', async () => {
+  await render(<AskHost />)
+  const answer = confirm({
+    title: 'Delete account?',
+    body: 'It is gone for good.',
+    action: 'Delete',
+    typed: 'DELETE',
+  })
+  const field = page.getByRole('textbox')
+  await field.fill('DELE')
+  await userEvent.keyboard('{Enter}')
+  await expect.element(page.getByRole('button', { name: 'Delete' })).toBeDisabled()
+  await field.fill('DELETE')
+  await userEvent.keyboard('{Enter}')
+  expect(await answer).toBe(true)
+})

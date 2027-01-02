@@ -23,3 +23,17 @@ it.each([
   await userEvent.keyboard('{ArrowUp}{ArrowDown} ')
   expect(onChange.mock.calls).toEqual([[found]])
 })
+
+it('goes from its search to the first name found, or takes it with Enter', async () => {
+  const many = Array.from({ length: 30 }, (_, at) => ({ value: `${at}`, label: `Étude ${at}` }))
+  const onChange = vi.fn<(value: string) => void>()
+  await render(<Listbox label="Song" searched value="0" options={many} onChange={onChange} />)
+  const search = page.getByRole('searchbox')
+  await search.fill('étude 2')
+  await userEvent.keyboard('{ArrowDown}')
+  await expect.element(page.getByRole('option', { name: 'Étude 2', exact: true })).toHaveFocus()
+  expect(onChange).not.toHaveBeenCalled()
+  await search.fill('étude 17')
+  await userEvent.keyboard('{Enter}')
+  expect(onChange.mock.calls).toEqual([['17']])
+})

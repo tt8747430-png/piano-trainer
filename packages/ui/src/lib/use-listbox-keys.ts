@@ -73,5 +73,10 @@ export function useListboxKeys(list: RefObject<HTMLElement | null>) {
     found?.focus()
   }
 
-  return { onFocus, onKeyDown }
+  const enter = () => {
+    const all = list.current ? optionsOf(list.current) : []
+    all.find((option) => option.tabIndex === 0)?.focus()
+  }
+
+  return { onFocus, onKeyDown, enter }
 }

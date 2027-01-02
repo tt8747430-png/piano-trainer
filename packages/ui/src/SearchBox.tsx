@@ -64,7 +64,9 @@ export function SearchBox({
           onChange={(event) => type(event.target.value)}
           enterKeyHint={onEnter ? 'go' : 'search'}
           onKeyDown={(event) => {
-            if (event.key === 'Enter' && !event.nativeEvent.isComposing) onEnter?.()
+            if (!onEnter || event.key !== 'Enter' || event.nativeEvent.isComposing) return
+            event.preventDefault()
+            onEnter()
           }}
           className="min-w-0 text-base text-ellipsis [&::-webkit-search-cancel-button]:appearance-none"
         />

@@ -66,6 +66,11 @@ function ConfirmWindow({
   const refusing = useAct(actOnCancel ?? (() => null), closeThis)
   const busy = accepting.busy || refusing.busy
   const held = mustAnswer || busy
+  const ready = !busy && (typed === undefined || written.trim() === typed)
+  const accept = () => {
+    refusing.forget()
+    accepting.run()
+  }
   useClosesOnBack(!held, confirmations.close)
   useClearsToast(open)
   return (
@@ -84,16 +89,23 @@ function ConfirmWindow({
           <AlertDialogDescription render={<div />}>{body}</AlertDialogDescription>
         </AlertDialogHeader>
         {typed === undefined ? null : (
-          <Field
-            className="pt-2"
-            ref={(node) => {
-              field.current = node
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              if (ready) accept()
             }}
-            label={t('confirm.type', { expect: typed })}
-            value={written}
-            autoComplete="off"
-            onChange={setWritten}
-          />
+          >
+            <Field
+              className="pt-2"
+              ref={(node) => {
+                field.current = node
+              }}
+              label={t('confirm.type', { expect: typed })}
+              value={written}
+              autoComplete="off"
+              onChange={setWritten}
+            />
+          </form>
         )}
         <StatusMessage look="line" title={accepting.problem ?? refusing.problem} />
         <AlertDialogFooter>
@@ -112,12 +124,9 @@ function ConfirmWindow({
             tone={destructive ? 'destructive' : 'primary'}
             size="large"
             waiting={accepting.busy}
-            disabled={refusing.busy || (typed !== undefined && written.trim() !== typed)}
+            disabled={!ready && !accepting.busy}
             className="h-auto min-h-12 max-w-full min-w-0 flex-auto py-2 whitespace-normal"
-            onClick={() => {
-              refusing.forget()
-              accepting.run()
-            }}
+            onClick={accept}
           >
             {action}
           </Button>

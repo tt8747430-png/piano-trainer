@@ -182,7 +182,23 @@ export function Listbox<V extends OptionValue>(props: ListboxProps<V>) {
   if (!searches) return rows
   return (
     <div className="flex flex-col gap-3">
-      <SearchBox label={t('nav.search')} value={query} onChange={setQuery} />
+      <div
+        onKeyDown={(event) => {
+          if (event.key !== 'ArrowDown' || event.nativeEvent.isComposing) return
+          event.preventDefault()
+          keys.enter()
+        }}
+      >
+        <SearchBox
+          label={t('nav.search')}
+          value={query}
+          onChange={setQuery}
+          onEnter={() => {
+            const [first] = listed
+            if (query.trim() && first) choose(first)
+          }}
+        />
+      </div>
       {shown.length > 0 ? (
         rows
       ) : (
