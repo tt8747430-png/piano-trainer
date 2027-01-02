@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import type { NoteMarks } from '@piano/music'
+import { midi, type NoteMarks } from '@piano/music'
 import type { TimedMusic } from '@piano/music/notation'
 import { markHidden } from './hidden-marks'
 import {
@@ -131,4 +131,19 @@ it('leaves an answered chord symbol and a hidden tempo change off the page', asy
   expect(counts(await printed(score, { chordSymbols: true }))).toEqual([2, 1])
   const student = await printed({ ...score, answersHidden: true }, { chordSymbols: true })
   expect(counts(student)).toEqual([1, 1])
+})
+
+it('leaves the ledger lines and grace notes of an answer off, and a shown note’s on', async () => {
+  const high = (beat: number, marks?: NoteMarks) =>
+    note(beat, 1, {
+      midi: midi(84),
+      spelled: { letter: 'C', accidental: 0 },
+      ...(marks ? { marks } : {}),
+    })
+  const grace = [{ midi: midi(74), spelled: { letter: 'D', accidental: 0 } }] as const
+  const score = music(1, [high(0, { answers: ['notes'], grace }), high(1), note(2, 2)])
+  expect(inked(await printed(score), 'g.ledgerLines path')).toBe(4)
+  const student = await printed({ ...score, answersHidden: true })
+  expect(inked(student, 'g.ledgerLines path')).toBe(2)
+  expect(inked(student, 'g.notehead')).toBe(2)
 })

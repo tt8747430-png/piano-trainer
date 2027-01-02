@@ -22,6 +22,8 @@ const LINE_STYLES = [
 const WEDGES = ['line-widening', 'line-narrowing'] as const
 const THICK = 5
 
+type Pages = readonly SVGSVGElement[]
+
 const turnsRight = (hook: Element) => {
   const [first, , , , last] = numbers(hook.getAttribute('points'))
   return first !== undefined && last !== undefined && last > first
@@ -34,8 +36,8 @@ function openBrackets(svg: SVGSVGElement) {
     if (turnsRight(hook)) hook.remove()
 }
 
-function wedgeLines(svg: SVGSVGElement) {
-  for (const pieces of linePieces(svg).values()) {
+function wedgeLines(pages: Pages) {
+  for (const pieces of linePieces(pages).values()) {
     const style = WEDGES.find((each) => pieces[0]?.group.classList.contains(each))
     if (!style) continue
     const whole = pieces.reduce((sum, { x1, x2 }) => sum + x2 - x1, 0)
@@ -71,9 +73,12 @@ interface LinePiece {
   readonly y: number
 }
 
-function linePieces(svg: SVGSVGElement): Map<string, LinePiece[]> {
+const drawnIn = (pages: Pages, selector: string): Element[] =>
+  pages.flatMap((svg) => [...svg.querySelectorAll(selector)])
+
+function linePieces(pages: Pages): Map<string, LinePiece[]> {
   const lines = new Map<string, LinePiece[]>()
-  for (const group of svg.querySelectorAll('g.bracketSpan')) {
+  for (const group of drawnIn(pages, 'g.bracketSpan')) {
     const id = lineIdOf(group)
     for (const path of group.querySelectorAll('path')) {
       const ends = endsOf(path.getAttribute('d'))
@@ -126,8 +131,8 @@ function drawWords(
   path.remove()
 }
 
-function wordLines(svg: SVGSVGElement) {
-  for (const pieces of linePieces(svg).values()) {
+function wordLines(pages: Pages) {
+  for (const pieces of linePieces(pages).values()) {
     const label = pieces.map(({ group }) => group.getAttribute('data-label')).find(Boolean)
     const [, at = 'start', words] = /^(start|middle|end):(.+)$/s.exec(label ?? '') ?? []
     const piece = at === 'middle' ? longest(pieces) : at === 'end' ? pieces.at(-1) : pieces[0]
@@ -159,8 +164,8 @@ export function wave({ from: [x1, y1], to: [x2, y2] }: Stroke, size: number): st
   return `M${x1} ${y1} ${turns.join(' ')}`
 }
 
-function arrowHead(svg: SVGSVGElement, points: string): Element {
-  return svgElement(svg.ownerDocument, 'polygon', { points, fill: 'currentColor' })
+function arrowHead(group: Element, points: string): Element {
+  return svgElement(group.ownerDocument, 'polygon', { points, fill: 'currentColor' })
 }
 
 const GLISSANDO_WAVE = 14
@@ -209,8 +214,8 @@ function openNoteLines(svg: SVGSVGElement) {
   }
 }
 
-function noteLines(svg: SVGSVGElement) {
-  const lines = [...svg.querySelectorAll('g.gliss.note-line')]
+function noteLines(pages: Pages) {
+  const lines = drawnIn(pages, 'g.gliss.note-line')
   for (const group of lines) {
     const path = group.querySelector('path')
     const [x1, y1, x2, y2] = numbers(path?.getAttribute('d') ?? null)
@@ -235,7 +240,7 @@ function noteLines(svg: SVGSVGElement) {
     path.setAttribute('d', `M${x1} ${y1} L${x} ${y}`)
     group.append(
       arrowHead(
-        svg,
+        group,
         `${x2},${y2} ${x + up * half},${y - along * half} ${x - up * half},${y + along * half}`,
       ),
     )
@@ -284,15 +289,17 @@ export function shiftLines(svg: SVGSVGElement) {
 
 const GOES_ON = 'goes-on'
 
-export function restyleLines(svg: SVGSVGElement) {
-  openBrackets(svg)
-  wordLines(svg)
-  wedgeLines(svg)
-  openNoteLines(svg)
-  waveGlissandos(svg)
-  noteLines(svg)
-  curveArpeggios(svg)
-  const lines = [...svg.querySelectorAll('g.bracketSpan')]
+export function restyleLines(pages: Pages) {
+  for (const svg of pages) openBrackets(svg)
+  wordLines(pages)
+  wedgeLines(pages)
+  for (const svg of pages) {
+    openNoteLines(svg)
+    waveGlissandos(svg)
+    curveArpeggios(svg)
+  }
+  noteLines(pages)
+  const lines = drawnIn(pages, 'g.bracketSpan')
   for (const group of lines) {
     const style = LINE_STYLES.find((each) => group.classList.contains(each))
     if (!style) continue
@@ -321,7 +328,7 @@ export function restyleLines(svg: SVGSVGElement) {
         const head = size * 6
         path.setAttribute('d', `M${x1} ${y} L${x2 - head} ${y}`)
         group.append(
-          arrowHead(svg, `${x2},${y} ${x2 - head},${y - head / 2} ${x2 - head},${y + head / 2}`),
+          arrowHead(group, `${x2},${y} ${x2 - head},${y - head / 2} ${x2 - head},${y + head / 2}`),
         )
       }
     }

@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useContext, useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import { useLabelPx } from './chord-lift'
 import { useTranslation } from 'react-i18next'
 import type { Midi, Tick, TimeSignature } from '@piano/music'
@@ -121,6 +121,9 @@ export function EngravedScore({
   const text = usePageText()
   const spell = useContext(NoteSpelling)
   const tempoPx = useLabelPx(labelSize)
+  const leaveOut = useEffectEvent((svg: Element) =>
+    markHidden(svg, score, { shown: hiddenShown, answers: answersHidden }),
+  )
 
   useEffect(() => {
     const element = host.current
@@ -153,6 +156,7 @@ export function EngravedScore({
         styles,
         font,
         style: notation,
+        beforeShown: leaveOut,
       },
       stopped.signal,
     )

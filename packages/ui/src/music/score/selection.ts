@@ -56,7 +56,6 @@ export interface Chosen {
   readonly staves?: readonly StaffId[] | undefined
   readonly from: Tick
   readonly to: Tick
-  readonly midi?: Midi | undefined
 }
 
 type Laid = Pick<ScoreLayout, 'measures' | 'onsets' | 'staves' | 'heads' | 'rests' | 'signs'>

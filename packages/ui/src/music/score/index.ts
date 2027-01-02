@@ -26,13 +26,7 @@ export { useChordLift } from './chord-lift'
 export { DrawnHeight } from './drawn-height'
 export { LabelRow, type PrintLabel } from './LabelRow'
 export { PrintedChordList } from './PrintedChordList'
-export {
-  CHORD_LIST_GAP,
-  chordList,
-  chordsUsed,
-  DIAGRAM_ROOM,
-  DIAGRAM_WIDTH,
-} from './chord-diagrams'
+export { chordList, chordsUsed, DIAGRAM_ROOM, DIAGRAM_WIDTH } from './chord-diagrams'
 export { rowChords, type PrintedChord } from './row-chords'
 export type { ScorePlayhead } from './Playhead'
 export { marginOf, playheadX, turnedTo } from './playhead-place'

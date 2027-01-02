@@ -1,11 +1,10 @@
 import { svgElement } from './svg-namespace'
 import { JAZZ_LOOKS, JAZZ_MARKS, offsetOfPart, type JazzLook } from '@piano/music'
 import { layerNumber, markId, noteId, type Score } from '@piano/music/notation'
-import { numbers } from './svg-glyphs'
+import { HEAD_SPACES, numbers } from './svg-glyphs'
 import { spaceOf } from './svg-staves'
 import { wave, type Stroke } from './svg-lines'
 
-const HEAD = 1.18
 const REACH = { short: 0.9, medium: 1.6, long: 3.4 } as const
 const RISE = { short: 0.9, medium: 1.2, long: 1.2 } as const
 const LINE_RISE = 1.6
@@ -25,7 +24,7 @@ function jazzLine(
   const { line, length } = look
   const side = isBefore(look) ? -1 : 1
   const up = isUpward(look) ? -1 : 1
-  const start = (isBefore(look) ? x : x + HEAD * space) + side * NEAR * space
+  const start = (isBefore(look) ? x : x + HEAD_SPACES * space) + side * NEAR * space
   const free = isBefore(look) ? Infinity : next - start - CLEAR * space
   const reach = Math.min(REACH[length] * space, Math.max(REACH.short * space, free))
   const end = start + side * reach
@@ -80,7 +79,10 @@ export function drawJazzMarks(svg: SVGSVGElement, score: Score) {
               class: 'jazz',
               transform: `translate(${(along * space) / 2}, ${(-up * space) / 2})`,
             })
-            const next = headsRightOf(first, Math.max(...heads.map(({ x }) => x + HEAD * space)))
+            const next = headsRightOf(
+              first,
+              Math.max(...heads.map(({ x }) => x + HEAD_SPACES * space)),
+            )
             for (const { x, y } of heads)
               group.append(
                 svgElement(ownerDocument, 'path', {

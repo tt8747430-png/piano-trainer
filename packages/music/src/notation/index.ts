@@ -73,6 +73,7 @@ export {
   MID_BARLINE_PREFIX,
   clefBarOf,
   type BarMarkKind,
+  graceId,
   harmId,
   layerNumber,
   markId,

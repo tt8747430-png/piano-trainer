@@ -28,7 +28,7 @@ it('leaves the hook only at the end a bracket is closed at', () => {
   </svg>`
   const svg = host.querySelector('svg')
   if (!svg) throw new Error('The brackets are drawn')
-  restyleLines(svg)
+  restyleLines([svg])
   expect([...svg.querySelectorAll('polyline')].map((hook) => hook.getAttribute('points'))).toEqual([
     '0,9 0,0 3,0',
     '90,9 90,0 87,0',
@@ -46,7 +46,7 @@ const worded = (at: string, look = 'line', path = LINE) => {
   document.body.append(host)
   const svg = host.querySelector('svg')
   if (!svg) throw new Error('The line is drawn')
-  restyleLines(svg)
+  restyleLines([svg])
   const line = svg.querySelector('g.bracketSpan')
   const ends = [...(line?.querySelectorAll('path') ?? [])].map((each) =>
     (each.getAttribute('d')?.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number),
@@ -88,7 +88,7 @@ it('draws a line from note to note up to the system end, and its arrow only at t
   </svg>`
   const svg = host.querySelector('svg')
   if (!svg) throw new Error('The lines are drawn')
-  restyleLines(svg)
+  restyleLines([svg])
   const [left, reached] = [...svg.querySelectorAll('g.gliss')]
   expect(left?.querySelector('path')?.getAttribute('d')).toMatch(/L9000 /)
   expect(left?.querySelector('polygon')).toBeNull()

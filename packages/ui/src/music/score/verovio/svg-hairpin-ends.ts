@@ -15,7 +15,8 @@ export const firstEvent = (system: Element): number =>
     ),
   )
 
-export function dropHairpinStubs(svg: SVGSVGElement, space = staffSpace(svg)) {
+export function dropHairpinStubs(svg: SVGSVGElement) {
+  const space = staffSpace(svg)
   for (const system of svg.querySelectorAll('g.system')) {
     const from = firstEvent(system)
     for (const hairpin of system.querySelectorAll('g.hairpin')) {

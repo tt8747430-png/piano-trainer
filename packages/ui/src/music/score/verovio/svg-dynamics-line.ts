@@ -4,7 +4,7 @@ import { beamAcross } from './svg-beams'
 import { glyphBox, isSign, numbers, runsOf, signsWidth, sizeOf } from './svg-glyphs'
 import { lettersIn } from './svg-letters'
 import { lineIdOf } from './svg-line-pieces'
-import { lineGap, linesOf, staffOf, staffSpace, stavesIn } from './svg-staves'
+import { isOnOssia, lineGap, linesOf, spaceOf, staffOf, staffSpace, stavesIn } from './svg-staves'
 
 const GROUP_GAP_SPACES = 16
 const HAIRPIN_TO_BASELINE_SPACES = 0.45
@@ -253,6 +253,14 @@ function bandsOf(system: Element, marks: readonly Placed[]): Band[] {
   })
   const bands = new Map<string, Band>()
   for (const mark of marks) {
+    if (isOnOssia(mark.element)) {
+      bands.set(lineIdOf(mark.element), {
+        above: false,
+        space: spaceOf(mark.element),
+        marks: [mark],
+      })
+      continue
+    }
     const own = markOfId(lineIdOf(mark.element))?.staff
     const named = staves.find(({ staff }) => own !== undefined && staff === own)
     const staff = named ?? staves.findLast(({ bottom }) => bottom < mark.baseline)

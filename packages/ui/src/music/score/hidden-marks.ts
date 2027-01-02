@@ -2,6 +2,7 @@ import { voiceOf } from '@piano/music'
 import {
   barMarkId,
   eventId,
+  graceId,
   harmId,
   layerNumber,
   markId,
@@ -12,6 +13,7 @@ import {
   type Score,
   type StaffId,
 } from '@piano/music/notation'
+import { ledgersOf } from './verovio/svg-ledgers'
 import { piecesById } from './verovio/svg-line-pieces'
 
 const NOTES = 'notes'
@@ -44,7 +46,12 @@ function answerIds(staff: StaffId, event: NotesEvent, layer: number): Unprinted 
     : []
   return {
     ids: [...marks, ...held, ...articulated, ...sung],
-    events: notes ? [eventId(staff, event, layer)] : [],
+    events: notes
+      ? [
+          eventId(staff, event, layer),
+          ...(event.marks?.grace ?? []).map((_, i) => graceId(staff, event.tick, layer, i)),
+        ]
+      : [],
   }
 }
 
@@ -125,6 +132,24 @@ function beamParts(svg: Element, blank: ReadonlySet<Element>): Element[] {
   })
 }
 
+const notesIn = (drawn: Element): Element[] =>
+  drawn.classList.contains('note') ? [drawn] : [...drawn.querySelectorAll('g.note')]
+
+function ledgerLines(blank: ReadonlySet<Element>): Element[] {
+  const gone = new Set([...blank].flatMap(notesIn))
+  const measures = new Set([...gone].map((note) => note.closest('g.measure')))
+  const kept = new Set(
+    [...measures].flatMap((measure) =>
+      [...(measure?.querySelectorAll('g.note') ?? [])]
+        .filter((note) => !gone.has(note))
+        .flatMap(ledgersOf),
+    ),
+  )
+  return [...gone].flatMap(ledgersOf).filter((dash) => !kept.has(dash))
+}
+
+const LOOKS = { shown: 'hidden-mark', blank: 'mark-not-printed' } as const
+
 interface Unprinting {
   readonly shown: boolean
   readonly answers: boolean
@@ -138,10 +163,14 @@ export function markHidden(svg: Element, score: Score, { shown, answers }: Unpri
     ...ids.flatMap((id) => pieces.get(id) ?? []),
     ...[...blank].flatMap(drawnParts),
     ...beamParts(svg, blank),
+    ...ledgerLines(blank),
   ]
-  const name = shown ? 'hidden-mark' : 'mark-not-printed'
-  for (const element of marked) element.classList.add(name)
-  return () => {
-    for (const element of marked) element.classList.remove(name)
+  const clear = () => {
+    for (const name of Object.values(LOOKS))
+      for (const element of svg.querySelectorAll(`.${name}`)) element.classList.remove(name)
   }
+  clear()
+  const name = shown ? LOOKS.shown : LOOKS.blank
+  for (const element of marked) element.classList.add(name)
+  return clear
 }

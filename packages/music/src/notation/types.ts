@@ -365,4 +365,5 @@ export interface Score extends MusicOpening {
   readonly answersHidden?: true
   readonly sungLines?: StaffSungLines
   readonly altered?: AlteredStaves
+  readonly instruments?: Readonly<Partial<Record<StaffId, string>>>
 }

@@ -98,7 +98,13 @@ export function headsOf(
     const voice = voiceOfLayer(layer)
     const box = glyphBox(rest.querySelector('use'))
     if (isStaffId(staff) && voice && box)
-      rests.push({ staff, tick: Number(tick), voice, ...at(box) })
+      rests.push({
+        staff,
+        tick: Number(tick),
+        voice,
+        ...(rest.classList.contains('mRest') ? { centred: true } : {}),
+        ...at(box),
+      })
   }
   const hiddenRests: HiddenRest[] = []
   for (const rest of svg.querySelectorAll('g.rest[id^="h-"], g.space[id^="r-"]')) {

@@ -45,3 +45,13 @@ describe('a movement that starts on the page where the last one ends', () => {
     }
   })
 })
+
+it('keeps the fonts of both movements, each once', async () => {
+  const drawn = await page(1, 'c', 'one')
+  const withFaces = (...faces: string[]) =>
+    drawn.replace(/<svg[^>]*>/, (root) => root + faces.map((f) => `<style>${f}</style>`).join(''))
+  const joined = joinPages(withFaces('LATIN'), withFaces('LATIN CYRILLIC'), 5000)
+  const again = joinPages(withFaces('LATIN'), withFaces('LATIN'), 5000)
+  expect(joined).toContain('CYRILLIC')
+  expect(again.match(/LATIN/g)).toHaveLength(1)
+})

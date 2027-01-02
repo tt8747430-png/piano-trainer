@@ -2,6 +2,7 @@ import type { BeamletSide } from '@piano/music'
 import { layerNumber, noteId, type Score } from '@piano/music/notation'
 import { elementsIn } from '../../../lib/elements'
 import { edgesOf } from './svg-beams'
+import { numbers } from './svg-glyphs'
 
 function turned(score: Score): Map<string, BeamletSide> {
   const found = new Map<string, BeamletSide>()
@@ -17,9 +18,8 @@ function turned(score: Score): Map<string, BeamletSide> {
 }
 
 const stemX = (note: Element): number | null => {
-  const d = note.querySelector(':scope > g.stem path')?.getAttribute('d')
-  const x = d?.match(/^M\s*(-?\d+(?:\.\d+)?)/)?.[1]
-  return x === undefined ? null : Number(x)
+  const stem = note.querySelector(':scope > g.stem path')
+  return numbers(stem?.getAttribute('d') ?? null)[0] ?? null
 }
 
 export function turnBeamlets(svg: SVGSVGElement, score: Score) {

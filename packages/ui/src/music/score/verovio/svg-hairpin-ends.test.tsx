@@ -4,12 +4,13 @@ import { dropHairpinStubs } from './svg-hairpin-ends'
 const drawn = (hairpins: string) => {
   const host = document.createElement('div')
   host.innerHTML = `<svg><g class="system"><g class="measure">
+    <g class="staff"><path d="M0 0 L3000 0"/><path d="M0 100 L3000 100"/></g>
     <g class="note"><g class="notehead"><use transform="translate(1000, 200) scale(1, 1)"></use></g></g>
     ${hairpins}
   </g></g></svg>`
   const svg = host.querySelector('svg')
   if (!svg) throw new Error('The score is drawn')
-  dropHairpinStubs(svg, 100)
+  dropHairpinStubs(svg)
   return [...svg.querySelectorAll('g.hairpin')].map(({ id }) => id)
 }
 const hairpin = (id: string, from: number, to: number) =>

@@ -19,7 +19,9 @@ function afterSigns(staff: Element): number {
   const signs = [
     ...staff.querySelectorAll('g.clef:not([id^="clef-"]) use, g.keySig use, g.meterSig use'),
   ]
-  return Math.max(lines.left, union(signs.map((sign) => glyphBox(sign)))?.right ?? 0)
+  const middle = (lines.left + lines.right) / 2
+  const opening = signs.map((sign) => glyphBox(sign)).filter((box) => box && box.left < middle)
+  return Math.max(lines.left, union(opening)?.right ?? 0)
 }
 
 export function placedIn(svg: SVGSVGElement) {

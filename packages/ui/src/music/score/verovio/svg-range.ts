@@ -1,31 +1,15 @@
-import {
-  layerNumber,
-  noteId,
-  reachOf,
-  type NoteRange,
-  type NoteRanges,
-  type Score,
-} from '@piano/music/notation'
-import type { Midi } from '@piano/music'
+import { reachOf, type NoteRanges, type Score } from '@piano/music/notation'
+import { writtenNotes } from './written-notes'
 
 const REACH_CLASS = { professional: 'past-comfortable', beyond: 'past-professional' } as const
 
 export function markRanges(svg: Element, score: Score, ranges: NoteRanges): () => void {
-  const keys = new Map<string, { readonly key: Midi; readonly range: NoteRange }>()
-  for (const measure of score.measures)
-    for (const staff of score.staves) {
+  const keys = new Map(
+    writtenNotes(score).flatMap(({ id, written, staff }) => {
       const range = ranges[staff]
-      if (!range) continue
-      for (const [v, voice] of (measure.staves[staff] ?? []).entries())
-        for (const event of voice.events)
-          if (event.kind === 'notes')
-            event.notes.forEach((written, i) =>
-              keys.set(noteId(staff, event.tick, layerNumber(voice, v), i), {
-                key: written.midi,
-                range,
-              }),
-            )
-    }
+      return range ? [[id, { key: written.midi, range }] as const] : []
+    }),
+  )
   const marked: Element[] = []
   for (const note of svg.querySelectorAll('g.note[id^="n-"]')) {
     const found = keys.get(note.id)

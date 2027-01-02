@@ -52,21 +52,13 @@ function outline(degree: number, x: number, y: number, scale: number): string {
 const doLetter = (key: Key): number =>
   letterIndex(signatureKey(keySignature(key), false).tonic.letter)
 
-function degrees(score: Score): Map<string, number> {
-  let key = score.key
-  const tonics = new Map(
-    score.measures.map((measure) => {
-      key = measure.key ?? key
-      return [measure, doLetter(key)] as const
-    }),
-  )
-  return new Map(
+const degrees = (score: Score): Map<string, number> =>
+  new Map(
     writtenNotes(score).map(({ id, written, measure }) => [
       id,
-      (letterIndex(written.spelled.letter) - (tonics.get(measure) ?? 0) + 7) % 7,
+      (letterIndex(written.spelled.letter) - doLetter(measure.key ?? score.key) + 7) % 7,
     ]),
   )
-}
 
 export function shapeHeads(svg: SVGSVGElement, score: Score) {
   const shapes = degrees(score)
@@ -74,12 +66,14 @@ export function shapeHeads(svg: SVGSVGElement, score: Score) {
     const degree = shapes.get(note.id)
     const found = noteheadOf(note)
     if (degree === undefined || degree === SOL || !found) continue
-    const { head, x: centre, y, open } = found
+    const { head, x: centre, y, open, size } = found
     head.after(
       svgElement(svg.ownerDocument, 'path', {
         class: 'note-shape',
         'fill-rule': 'evenodd',
-        d: outline(degree, centre, y, 1) + (open ? outline(degree, centre, y, HOLLOW) : ''),
+        d:
+          outline(degree, centre, y, size) +
+          (open ? outline(degree, centre, y, size * HOLLOW) : ''),
       }),
     )
     head.parentElement?.classList.add('has-shape')

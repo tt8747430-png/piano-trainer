@@ -3,6 +3,7 @@ import {
   noteId,
   type Measure,
   type Score,
+  type StaffId,
   type WrittenNote,
 } from '@piano/music/notation'
 
@@ -10,6 +11,7 @@ interface PlacedNote {
   readonly id: string
   readonly written: WrittenNote
   readonly measure: Measure
+  readonly staff: StaffId
 }
 
 const placed = new WeakMap<Score, readonly PlacedNote[]>()
@@ -24,6 +26,7 @@ const placedIn = (score: Score): readonly PlacedNote[] =>
                 id: noteId(staff, event.tick, layerNumber(voice, v), i),
                 written,
                 measure,
+                staff,
               }))
             : [],
         ),

@@ -16,12 +16,14 @@ export function shiftsApart(
   const shifts: Record<string, number> = {}
   const stood = [...headings]
   for (const tempo of [...tempos].sort((one, other) => one.left - other.left)) {
-    const from = Math.max(
-      tempo.left,
-      ...stood
-        .filter((before) => before.left <= tempo.left + gap && besides(before, tempo))
-        .map((before) => before.right + gap),
-    )
+    const beside = stood.filter((each) => besides(each, tempo))
+    const width = tempo.right - tempo.left
+    const blocking = (from: number) => {
+      const end = from > tempo.left ? from + width : from
+      return beside.find((each) => each.left <= end + gap && each.right + gap > from)
+    }
+    let from = tempo.left
+    for (let next = blocking(from); next; next = blocking(from)) from = next.right + gap
     const by = from - tempo.left
     if (by > 0) shifts[tempo.id] = Math.round(by)
     stood.push({ ...tempo, right: tempo.right + by })

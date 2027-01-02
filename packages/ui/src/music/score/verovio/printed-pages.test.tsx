@@ -1,6 +1,16 @@
 import { expect, it } from 'vitest'
 import type { TimedMusic } from '@piano/music/notation'
-import { asDocument, BEAT, crotchets, leftHand, music, note, printed } from './testing/sample-score'
+import {
+  asDocument,
+  BEAT,
+  crotchets,
+  leftHand,
+  music,
+  note,
+  PAGE,
+  printed,
+} from './testing/sample-score'
+import { lowestStaffLine } from './balance'
 
 const systemsOf = (pages: readonly string[]) =>
   pages.flatMap((page) => [...asDocument(page).querySelectorAll('g.system')])
@@ -68,4 +78,17 @@ it('draws a slur, a hairpin and an octave line on both sides of a page break', a
           asDocument(page).querySelectorAll(`g.${line} path, g.${line} polyline`).length > 0,
       ),
     ).toEqual([true, true, true])
+})
+
+it('moves the systems that no longer fit under a joined movement to the next page', async () => {
+  const [above = ''] = await printed(music(4, crotchets(4)))
+  const movement = (pushed: number) =>
+    music(40, crotchets(40), {}, (bar) => (bar === pushed ? { systemRoom: 60 } : {}))
+  const [plain = ''] = await printed(movement(-1), {}, above)
+  const second = asDocument(plain).querySelectorAll('g.joined g.system')[1]
+  const pushed = Number(second?.querySelector('g.measure')?.id.slice(2))
+  const [joined = ''] = await printed(movement(pushed), {}, above)
+  const printable = (PAGE.height - PAGE.margins.top - PAGE.margins.bottom) * 100
+  expect(joined).toContain(`id="m-${pushed}"`)
+  expect(lowestStaffLine(joined)).toBeLessThanOrEqual(printable)
 })

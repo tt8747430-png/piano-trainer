@@ -13,12 +13,12 @@ const bars = [
 
 describe('instrumentsInForce', () => {
   it('names no change before the first one', () => {
-    expect(instrumentsInForce(bars, 0).size).toBe(0)
+    expect(instrumentsInForce({ measures: bars }, 0).size).toBe(0)
   })
 
   it('names the instrument a staff changed to at or before the bar starts', () => {
-    expect(instrumentsInForce(bars, 1).get('treble')).toBe('Piccolo')
-    expect(instrumentsInForce(bars, 2).get('treble')).toBe('Piccolo')
-    expect(instrumentsInForce(bars, 3).get('treble')).toBe('Flute')
+    expect(instrumentsInForce({ measures: bars }, 1).get('treble')).toBe('Piccolo')
+    expect(instrumentsInForce({ measures: bars }, 2).get('treble')).toBe('Piccolo')
+    expect(instrumentsInForce({ measures: bars }, 3).get('treble')).toBe('Flute')
   })
 })

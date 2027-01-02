@@ -32,3 +32,30 @@ it('looks the notes of a line through once, however often the playhead moves', (
   expect(later - start).toBe(30)
   expect(looks).toBe(1)
 })
+
+it('starts a bar of rests at its beginning, not at the rest in its middle', () => {
+  const layout = {
+    measures: [
+      { startTick: 0, ticks: 960, x: 0, width: 100, notes: 20 },
+      { startTick: 960, ticks: 960, x: 100, width: 100, notes: 110 },
+    ],
+    onsets: [
+      { tick: 0, x: 20 },
+      { tick: 960, x: 110 },
+    ],
+    staves: {},
+    rests: [
+      {
+        staff: 'treble',
+        tick: 960,
+        voice: 1,
+        centred: true,
+        left: 145,
+        right: 155,
+        top: 0,
+        bottom: 9,
+      },
+    ],
+  } as const
+  expect(playheadX(layout, 960)).toBeLessThanOrEqual(110)
+})

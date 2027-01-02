@@ -9,6 +9,8 @@ const marginOf = (page: Document): Element => {
   return margin
 }
 
+const FACES = ':root > style'
+
 interface PageRoom {
   readonly used: number
   readonly free: number
@@ -26,6 +28,9 @@ export function joinPages(above: string, below: string, offset: number): string 
   const known = new Set([...page.querySelectorAll('[id]')].map((each) => each.id))
   for (const symbol of joined.querySelectorAll('defs > *'))
     if (defs && !known.has(symbol.id)) defs.append(page.importNode(symbol, true))
+  const faces = new Set([...page.querySelectorAll(FACES)].map((style) => style.textContent))
+  for (const style of joined.querySelectorAll(FACES))
+    if (!faces.has(style.textContent)) page.documentElement.prepend(page.importNode(style, true))
   const moved = svgElement(page, 'g', {
     class: 'joined',
     transform: `translate(0, ${offset})`,

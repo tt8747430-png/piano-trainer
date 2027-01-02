@@ -57,6 +57,7 @@ export interface Rest extends Extent {
   readonly staff: StaffId
   readonly tick: Tick
   readonly voice: NoteVoice
+  readonly centred?: true
 }
 
 export type HiddenRest = Pick<Rest, 'staff' | 'tick' | 'voice'>
@@ -137,7 +138,7 @@ export interface StaffLabel extends Extent {
   readonly staves: SingleStaff | 'piano'
 }
 
-export function xAmong(points: readonly { tick: Tick; x: number }[], tick: Tick): number {
+function xAmong(points: readonly { tick: Tick; x: number }[], tick: Tick): number {
   const next = points.findIndex((point) => point.tick >= tick)
   const after = points[next]
   const before = points[next - 1]
@@ -146,21 +147,39 @@ export function xAmong(points: readonly { tick: Tick; x: number }[], tick: Tick)
   return before.x + ((after.x - before.x) * (tick - before.tick)) / (after.tick - before.tick)
 }
 
-export function xAtTick(layout: Pick<ScoreLayout, 'measures' | 'onsets'>, tick: Tick): number {
+export function xAlong(
+  layout: Pick<ScoreLayout, 'measures' | 'onsets'>,
+  tick: Tick,
+  {
+    onsetAt = ({ x }) => x,
+    lead = 0,
+  }: {
+    readonly onsetAt?: (onset: { readonly tick: Tick; readonly x: number }) => number
+    readonly lead?: number
+  } = {},
+): number {
   const measure =
     layout.measures.find((m) => tick < m.startTick + m.ticks) ?? layout.measures.at(-1)
   if (!measure) return 0
   const end = measure.startTick + measure.ticks
-  const onsets = layout.onsets.filter(
-    (onset) => onset.tick >= measure.startTick && onset.tick < end,
-  )
+  const onsets = layout.onsets
+    .filter((onset) => onset.tick >= measure.startTick && onset.tick < end)
+    .map((onset) => ({ tick: onset.tick, x: onsetAt(onset) - lead }))
   const opening = onsets.some((onset) => onset.tick === measure.startTick)
     ? []
-    : [{ tick: measure.startTick, x: measure.notes }]
+    : [{ tick: measure.startTick, x: Math.max(measure.x, measure.notes - lead) }]
   return xAmong([...opening, ...onsets, { tick: end, x: measure.x + measure.width }], tick)
 }
 
+export const xAtTick = (layout: Pick<ScoreLayout, 'measures' | 'onsets'>, tick: Tick): number =>
+  xAlong(layout, tick)
+
 type DrawnNotes = Pick<ScoreLayout, 'heads' | 'rests'>
+
+const standing = ({ heads = [], rests = [] }: DrawnNotes) => [
+  ...heads,
+  ...rests.filter(({ centred }) => !centred),
+]
 
 const leftEdges = new WeakMap<DrawnNotes, ReadonlyMap<Tick, number>>()
 
@@ -168,7 +187,7 @@ function leftEdgesOf(layout: DrawnNotes): ReadonlyMap<Tick, number> {
   const known = leftEdges.get(layout)
   if (known) return known
   const edges = new Map<Tick, number>()
-  for (const { tick, left } of [...(layout.heads ?? []), ...(layout.rests ?? [])])
+  for (const { tick, left } of standing(layout))
     edges.set(tick, Math.min(left, edges.get(tick) ?? Infinity))
   leftEdges.set(layout, edges)
   return edges
@@ -182,7 +201,7 @@ export function leftAt(
   if (!staves) return leftEdgesOf(layout).get(tick) ?? xAtTick(layout, tick)
   const here = (drawn: { readonly staff: StaffId; readonly tick: Tick }) =>
     drawn.tick === tick && staves.includes(drawn.staff)
-  const edges = [...(layout.heads ?? []), ...(layout.rests ?? [])]
+  const edges = standing(layout)
     .filter(here)
     .map((drawn) => drawn.left)
   return edges.length > 0 ? Math.min(...edges) : xAtTick(layout, tick)

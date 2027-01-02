@@ -2,6 +2,7 @@ import {
   instrumentsInForce,
   isSingleStaff,
   type Measure,
+  type Score,
   type StaffId,
 } from '@piano/music/notation'
 import type { Extent, ScoreLayout, StaffLabel } from '../layout'
@@ -47,15 +48,15 @@ export function labelsOf(
 
 export function nameSystemsByInstrument(
   svg: SVGSVGElement,
-  score: { readonly measures: readonly Pick<Measure, 'startTick' | 'labels'>[] },
+  score: Pick<Score, 'instruments'> & {
+    readonly measures: readonly Pick<Measure, 'startTick' | 'labels'>[]
+  },
 ) {
-  if (!score.measures.some((measure) => measure.labels?.some((each) => each.kind === 'instrument')))
-    return
   for (const system of svg.querySelectorAll('g.system')) {
     const measure = system.querySelector('g.measure')
     const at = Number(measure?.id.replace('m-', ''))
     if (!measure || !Number.isInteger(at)) continue
-    const named = instrumentsInForce(score.measures, at)
+    const named = instrumentsInForce(score, at)
     if (named.size === 0) continue
     const staves = stavesIn(measure).flatMap((group) => {
       const lines = linesOf(group)

@@ -8,10 +8,9 @@ import {
   type Score,
   type StaffId,
 } from '@piano/music/notation'
-import { numbers } from './svg-glyphs'
+import { HEAD_SPACES, numbers } from './svg-glyphs'
 import { spaceOf } from './svg-staves'
 
-const HEAD = 1.18
 const CLEAR = 0.45
 const OVER = 0.6
 const HOOK = 0.6
@@ -78,7 +77,7 @@ function uprightsIn(
             id: markId(staff, event.tick, layer, 'upright'),
             offset: offsetOfPart(event.marks?.offset, 'upright'),
             left: Math.min(...xs, ...accidentals, ...(room === null ? [] : [room + CLEAR * space])),
-            right: Math.max(...xs) + HEAD * space,
+            right: Math.max(...xs) + HEAD_SPACES * space,
             top: Math.min(...ys),
             bottom: Math.max(...ys),
           },

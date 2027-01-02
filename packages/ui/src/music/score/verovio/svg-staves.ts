@@ -45,9 +45,11 @@ export const staffSpace = (svg: Element): number =>
 
 const OSSIA = 'o-'
 
+export const isOnOssia = (mark: Element): boolean => lineIdOf(mark).startsWith(OSSIA)
+
 function staffNamedBy(mark: Element): Element | null {
   const id = lineIdOf(mark)
-  const ossia = id.startsWith(OSSIA)
+  const ossia = isOnOssia(mark)
   const staff = markOfId(ossia ? id.slice(OSSIA.length) : id)?.staff
   const system = mark.closest('g.system')
   if (!staff || !system) return null

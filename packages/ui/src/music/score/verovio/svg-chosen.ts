@@ -1,32 +1,9 @@
 import type { Chosen } from '../selection'
-import { glyphBox, numbers } from './svg-glyphs'
-import { linesOf } from './svg-staves'
+import { headY, ledgersOf } from './svg-ledgers'
 
 const placeOf = (element: Element) => {
   const [, staff = '', tick = ''] = element.id.split('-')
   return { staff, tick: Number(tick) }
-}
-
-const headY = (note: Element) =>
-  numbers(note.querySelector(':scope > g.notehead > use')?.getAttribute('transform') ?? null)[1] ??
-  0
-
-function ledgersOf(note: Element): Element[] {
-  const staff = note.closest('g.staff')
-  if (!staff) return []
-  const lines = linesOf(staff)
-  if (!lines) return []
-  const space = (lines.bottom - lines.top) / 4
-  const box = glyphBox(note.querySelector(':scope > g.notehead > use'))
-  if (!box) return []
-  const y = headY(note)
-  const near = space / 4
-  return [...staff.querySelectorAll(':scope > g.ledgerLines > path')].filter((dash) => {
-    const [x1 = 0, at = 0, x2 = 0] = numbers(dash.getAttribute('d'))
-    const under = Math.min(x1, x2) < box.right && Math.max(x1, x2) > box.left
-    const out = at < lines.top ? at >= y - near : at > lines.bottom && at <= y + near
-    return under && out
-  })
 }
 
 function dotsOf(chord: Element, chosen: ReadonlySet<Element>): Element[] {

@@ -2,11 +2,13 @@ import type { Extent } from '../layout'
 
 export const numbers = (text: string | null) => (text?.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number)
 
+export const HEAD_SPACES = 1.18
+
 const GLYPHS: Readonly<Record<string, readonly [number, number, number, number]>> = {
   E0A0: [0, -0.5, 2.5, 0.5],
   E0A2: [0, -0.5, 1.688, 0.5],
-  E0A3: [0, -0.5, 1.18, 0.5],
-  E0A4: [0, -0.5, 1.18, 0.5],
+  E0A3: [0, -0.5, HEAD_SPACES, 0.5],
+  E0A4: [0, -0.5, HEAD_SPACES, 0.5],
   E260: [0, -0.7, 0.904, 1.756],
   E261: [0, -1.34, 0.672, 1.364],
   E262: [0, -1.392, 0.996, 1.4],
@@ -47,8 +49,8 @@ const GLYPHS: Readonly<Record<string, readonly [number, number, number, number]>
   EAAA: [-0.132, 0, 1.168, 0.476],
 }
 const TIME_DIGIT = [0.08, -1, 1.76, 1] as const
-const ANY = GLYPHS.E0A4 ?? [0, -0.5, 1.18, 0.5]
-const FULL = 0.72
+const ANY = GLYPHS.E0A4 ?? [0, -0.5, HEAD_SPACES, 0.5]
+export const FULL = 0.72
 
 export const glyphHref = (use: Element): string => use.getAttribute('href') ?? ''
 

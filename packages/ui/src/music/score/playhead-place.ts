@@ -1,24 +1,15 @@
 import { SLOT_HOOK } from '../../lib/dom-hooks'
 import type { Tick } from '@piano/music'
-import { leftAt, xAmong, type ScoreLayout } from './layout'
+import { leftAt, xAlong, type ScoreLayout } from './layout'
 import { MARK, spaceOf } from './selection'
 
 type Laid = Pick<ScoreLayout, 'measures' | 'onsets' | 'staves' | 'heads' | 'rests'>
 
-export function playheadX(layout: Laid, tick: Tick): number {
-  const measure =
-    layout.measures.find((m) => tick < m.startTick + m.ticks) ?? layout.measures.at(-1)
-  if (!measure) return 0
-  const end = measure.startTick + measure.ticks
-  const lead = MARK.lead * spaceOf(layout)
-  const onsets = layout.onsets
-    .filter((onset) => onset.tick >= measure.startTick && onset.tick < end)
-    .map((onset) => ({ tick: onset.tick, x: leftAt(layout, onset.tick) - lead }))
-  const opening = onsets.some((onset) => onset.tick === measure.startTick)
-    ? []
-    : [{ tick: measure.startTick, x: Math.max(measure.x, measure.notes - lead) }]
-  return xAmong([...opening, ...onsets, { tick: end, x: measure.x + measure.width }], tick)
-}
+export const playheadX = (layout: Laid, tick: Tick): number =>
+  xAlong(layout, tick, {
+    onsetAt: (onset) => leftAt(layout, onset.tick),
+    lead: MARK.lead * spaceOf(layout),
+  })
 
 export function playheadSpan(layout: Pick<ScoreLayout, 'staffTop' | 'staffBottom'>): {
   readonly top: number

@@ -25,16 +25,16 @@ export function nameHeads(svg: SVGSVGElement, score: Score, spell: NoteSpeller) 
     const name = names.get(note.id)
     const found = noteheadOf(note)
     if (!name || !found) continue
-    const { head, x, y, open } = found
+    const { head, x, y, open, size } = found
     head.setAttribute('visibility', 'hidden')
     const text = svgElement(ownerDocument, 'text', {
       x,
-      y: y + SPACE * 0.04,
-      'font-size': sizeOf(name),
+      y: y + SPACE * 0.04 * size,
+      'font-size': sizeOf(name) * size,
     })
     text.textContent = name
     const named = svgElement(ownerDocument, 'g', { class: open ? 'note-name open' : 'note-name' })
-    named.append(svgElement(ownerDocument, 'circle', { cx: x, cy: y, r: RADIUS }), text)
+    named.append(svgElement(ownerDocument, 'circle', { cx: x, cy: y, r: RADIUS * size }), text)
     head.after(named)
     head.parentElement?.classList.add('has-name')
   }

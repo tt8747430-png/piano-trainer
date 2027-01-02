@@ -119,6 +119,7 @@ interface DrawOptions {
   readonly font?: PageSetup['font'] | undefined
   readonly styles?: StyleLayers | undefined
   readonly style?: NotationStyle | undefined
+  readonly beforeShown?: (drawn: SVGSVGElement) => void
 }
 
 const SHRINK = 0.97
@@ -166,6 +167,7 @@ export async function drawScore(
     if (options.styles) sizeMusicText(element, pageTextOf(options.styles))
     if (options.tempo)
       sizeTempos(element, options.tempo.size * textScale(pageTextOf(options.styles ?? []), 'tempo'))
+    finishLines([element])
     finishMusic(element, score, options.style, options.styles)
     if (options.tempo) raiseTemposToLine(element, options.tempo.line)
     const systems = element.querySelectorAll('g.system').length
@@ -207,8 +209,8 @@ export async function drawScore(
   turnBeamlets(element, score)
   drawStresses(element)
   giveMarkLooks(element)
-  strokeSlurs([element])
   if (options.names) nameHeads(element, score, options.spell)
+  options.beforeShown?.(element)
   host.replaceChildren(...sheet.childNodes)
   return withKeys(layout, score)
 }
@@ -299,6 +301,12 @@ function numberPage(element: SVGSVGElement, page: number) {
   }
 }
 
+function finishLines(pages: readonly SVGSVGElement[]) {
+  strokeSlurs(pages)
+  restyleLines(pages)
+  liftTies(pages)
+}
+
 function finishMusic(
   element: SVGSVGElement,
   score: Score,
@@ -314,11 +322,9 @@ function finishMusic(
   drawOpenTimes(element)
   centreFourBarRepeats(element)
   drawMidBarlines(element)
-  restyleLines(element)
   shiftLines(element)
   featherBeams(element)
   liftBeams(element)
-  liftTies(element)
   placePassageNumbers(element)
   placeBarMarks(element, score.measures)
   alignChordSymbols(element, style?.chordAlign)
@@ -532,17 +538,18 @@ async function openingBelow(
   if (room.free < OPENING_LEAST * PER_MM) return undefined
   const short = { ...page, height: room.free / PER_MM + page.margins.top + page.margins.bottom }
   const to = frameBreaksOf(score, options)[0] ?? score.measures.length
-  const [first, second] = await engraveBalanced(
+  const { run, to: reached } = await engraveMoved(
     score,
     { ...options, page: short },
     { bars: { from: 0, to }, heads: pageHeadsOf(options)(1) },
   )
+  const [first, second] = run
   if (first === undefined || (pageFills([first], room.free)[0] ?? 0) > 1) return undefined
   const next = second === undefined ? undefined : firstBar(second)
   return {
     page: list ? withChordList(first, list, short) : first,
     offset: room.used + listed,
-    to: next ?? to,
+    to: next ?? reached,
   }
 }
 
@@ -642,7 +649,7 @@ export async function pageGraphics(
   const elements = [...(opening ? [opening.page] : []), ...pages].map((svg) =>
     pageElement(svg, document),
   )
-  strokeSlurs(elements)
+  finishLines(elements)
   const drawn = elements.map(async (element, at) => {
     const number = (options.firstPage ?? 1) + at - (opening ? 1 : 0)
     finishPage(element, score, options, number)
