@@ -9,16 +9,17 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [reviews-only]
-- Reached: second look at all areas finished, one fix (813eece46); reading the editor reviewer's newest changes; two reviewers running. Next: its report, then report round 47
-- Checklist: Review round 47
-- Steps: Fix what the editor review left open (0%); Try recordings and exercises at random (100%); Click every place on the score (100%); Fix what round 47 finds (80%); Look at the fixes in the browser (90%)
+- Item: [push-main-0102]
+- Reached: the owner asked: push to main; editor review committed (d79c96729, 6a33ee497, caaf74762); checking the committed state apart from the chord reviewer's unfinished files
+- Checklist: Push to main
+- Steps: Set the committed state apart (0%); Check types, lint and cycles (0%); Run all tests (0%); Build the app (0%); Push to main and check the live site (0%)
 
 ## The owner's asks, verbatim (open)
 
 - [x] [speed-10x] (done d7fae87dd: drags and panel edges 702-1706 ms frozen to 0, editor second visit 1800 to 478 ms, first visits 1.0-1.4x; table told in chat) 2027-01-02, while the two review agents were at work: "i need you to imprcod the app performance and the player and editor percormance and speed by 10x". Then, minutes later: "if possible up to 20x faster". Then: "and all the dragging and other interactions should be without lagging and up to 10-20x faster and efficient" (dragging notes, panels, rows, chart chords, scrolling, menus: late frames measured before and after). My reading: performance goes before the reviews; 10x is the goal to measure against for opening scores, editor keys, playback and app start, each reported honestly with its real factor.
 - [x] [speed-again] (done d7fae87dd: libraries looked at, none switched; real factors told in chat) 2027-01-02, after the first real-speed numbers (note drag 738 to 61-74 ms frozen, panel edge 1384 to 0): "try to improve it now for another 10x all these and not only but as fast as possible also check other libraries and other best practices". My reading: go on with [speed-10x] over the whole app, and research libraries and current practice (rendering, React, engraving, lists, loading); a library is changed only where a measurement shows the gain.
 - [x] [grab-true] 2027-01-02, during the React Compiler trial: "and also improve that the dragging elements correctly are dragged and like the more click correctly drags from the these squares from the slows and not from the place beside it and check this also for all dragable components". My reading ("slows" = slurs, "more click" = mouse click): pressing a square handle of a slur picks up that handle, exactly where it was pressed, and it stays under the pointer; the same for every draggable thing in the app. DONE 919428f93: slur squares, hairpin and stem ends, arc, accidental, line end, system and loop handles, chord symbols and notes are caught by a mouse only where drawn (fingers keep 44 px); checked with a real mouse: slurs, a chord, chart chords, toolbar rows stay under the pointer. Not tried: Arrange lists in Songs/Practice, course parts, players list, layout tabs, palette signs, lasso.
+- [ ] [push-main-0102] 2027-01-02, while round 47 was being finished: "push to main"
 - [ ] [speed-up-work] 2027-01-02, during review round 32: "speed up" (my reading: work faster; bigger steps, one look per round)
 - [ ] [reviews-only] 2027-01-01, while "Each hand, then both" was being tried: "finish and from now on run only code reviews and if needed you can do whatever refactor you want ignoring the cost"
       And right after: "no leftovers or legacy code"
