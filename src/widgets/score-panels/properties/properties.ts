@@ -11,6 +11,7 @@ import {
   flagApplies,
   flaggedAs,
   isMarkIn,
+  markAlone,
   markFlaggable,
   markMoved,
   markOffsetOf,
@@ -159,8 +160,13 @@ const inSpaces = (value: number) => String(hundredths(value))
 function markProperties(state: EditorState, t: TFunction<'editor'>): readonly Property[] {
   const { draft, mark, layoutRef } = state
   if (!mark) return []
-  const local = movedLocally(draft, mark, layoutRef)
+  const marks = [mark, ...state.moreMarks]
+  const local = marks.some((each) => movedLocally(draft, each, layoutRef))
   const { x, y } = markOffsetOf(draft, mark, layoutRef)
+  const together = marks.every((each) => {
+    const own = markOffsetOf(draft, each, layoutRef)
+    return own.x === x && own.y === y
+  })
   const common = 'common'
   const line = chosenLine(state)
   return [
@@ -169,10 +175,10 @@ function markProperties(state: EditorState, t: TFunction<'editor'>): readonly Pr
       group: common,
       shown: mark.curve !== undefined || mark.kind === 'slur' || isTie(mark.kind),
       label: t('properties.placement'),
-      active: markPlacement(draft, mark) !== null,
+      active: marks.some((each) => markPlacement(draft, each) !== null),
       clear: { type: 'placement', side: null },
       pick: {
-        value: mark.curve ?? null,
+        value: marks.every(({ curve }) => curve === mark.curve) ? (mark.curve ?? null) : null,
         options: (['above', 'below'] as const).map((side) => ({
           value: side,
           label: t(`properties.${side}`),
@@ -218,13 +224,15 @@ function markProperties(state: EditorState, t: TFunction<'editor'>): readonly Pr
       group: common,
       shown: nudgeable(mark),
       label: t('properties.offset'),
-      active: local || markMoved(draft, mark, layoutRef),
+      active: local || marks.some((each) => markMoved(draft, each, layoutRef)),
       clear: { type: 'resetPosition' },
       offset: {
-        said: t(local ? 'properties.offsetLocal' : 'properties.offsetValue', {
-          x: inSpaces(x),
-          y: inSpaces(y),
-        }),
+        said: together
+          ? t(local ? 'properties.offsetLocal' : 'properties.offsetValue', {
+              x: inSpaces(x),
+              y: inSpaces(y),
+            })
+          : t('properties.offsetsDiffer'),
         acts: [
           ...(local
             ? [
@@ -249,7 +257,10 @@ function noteProperties(
   t: TFunction<'editor'>,
   language: string,
 ): readonly Property[] {
-  const notes = spellNotesAcross(state)
+  const { mark, moreMarks } = state
+  const notes = mark
+    ? [mark, ...moreMarks].flatMap((each) => spellNotesAcross(markAlone(state, each)))
+    : spellNotesAcross(state)
   const tempo = tempoHere(state)
   const percent = (value: number) => t('finalSpeed.percent', { percent: value })
   const valued = <K extends keyof NoteMarks>(

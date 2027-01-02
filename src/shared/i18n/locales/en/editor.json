@@ -90,6 +90,7 @@
     "offset": "Offset",
     "offsetValue": "X {{x}} · Y {{y}}",
     "offsetLocal": "X {{x}} · Y {{y}} in this layout",
+    "offsetsDiffer": "Different places",
     "applyToAllLayouts": "Apply to all layouts",
     "resetInAllLayouts": "Reset in all layouts",
     "scope": "Change in",
@@ -499,6 +500,7 @@
     "earlier": "Move earlier",
     "later": "Move later",
     "delete": "Delete movement",
+    "deleted": "{{name}} deleted",
     "more": "More for {{name}}",
     "players": "Players in this movement",
     "onePlayer": "A movement needs at least one player."
@@ -556,7 +558,8 @@
     "join": "Join with {{next}}",
     "addInstrument": "Add instrument",
     "moveInstrumentUp": "Move instrument earlier",
-    "removeInstrument": "Remove instrument"
+    "removeInstrument": "Remove instrument",
+    "instrumentRemoved": "{{instrument}} removed"
   },
   "layout": {
     "layouts": {

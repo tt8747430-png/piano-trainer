@@ -51,6 +51,7 @@ import {
   chosenNotes,
   beatSpan,
   chosenSpan,
+  markAlone,
   chosenTick,
   fingerPlace,
   entering,
@@ -729,14 +730,6 @@ const ON_EVERY_MARK = new Set<EditorAction['type']>([
   'tempoFlag',
   'trillAccidental',
 ])
-
-const markAlone = (state: EditorState, mark: MarkRef): EditorState => ({
-  ...state,
-  mark,
-  moreMarks: [],
-  layer: mark.layer,
-  caret: markAnchor(state.draft, mark),
-})
 
 function markCarries(state: EditorState, mark: MarkRef, action: Keyed): boolean | null {
   const alone = markAlone(state, mark)

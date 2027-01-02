@@ -70,6 +70,7 @@ export {
   shownValue,
   chosenNotesAcross,
   spellNotes,
+  markAlone,
   spellNotesAcross,
 } from './model/chosen'
 export { canMergePedalLines, canSplitPedalLines, type MarkChoice } from './model/marks'

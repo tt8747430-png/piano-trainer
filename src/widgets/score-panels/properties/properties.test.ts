@@ -162,3 +162,21 @@ it('a tie between voices is dashed from its own properties', () => {
   expect(property('dashed')?.active).toBe(true)
   expect(store.getState().draft.spans[0]).toMatchObject({ dashed: true })
 })
+
+it('several chosen dynamics of different sizes and places say so, and take one size together', () => {
+  const { place, act, choose, property, pick, marks } = editing()
+  const dynamic = (beat: number): MarkRef => ({ kind: 'dynamic', layer: 'rh', tick: beat * BEAT })
+  for (const beat of [0, 2]) {
+    place(beat)
+    act({ type: 'mark', mark: { kind: 'dynamic', dynamic: 'p' } })
+  }
+  choose(dynamic(2))
+  act({ type: 'markSize', size: 150 }, { type: 'nudge', by: 2 })
+  choose(dynamic(0))
+  act({ type: 'chooseMark', mark: dynamic(2), more: true })
+  expect(property('markSize')).toMatchObject({ active: true, pick: { value: null } })
+  expect(property('offset')).toMatchObject({ active: true, offset: { said: 'Different places' } })
+  pick('markSize', '150')
+  expect(property('markSize')?.pick?.value).toBe('150')
+  expect(marks().map((each) => each?.markSize)).toEqual([150, undefined, 150, undefined])
+})

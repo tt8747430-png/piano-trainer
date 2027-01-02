@@ -90,6 +90,7 @@
     "offset": "Смещение",
     "offsetValue": "X {{x}} · Y {{y}}",
     "offsetLocal": "X {{x}} · Y {{y}} только в этом макете",
+    "offsetsDiffer": "Разное положение",
     "applyToAllLayouts": "Применить ко всем макетам",
     "resetInAllLayouts": "Сбросить во всех макетах",
     "scope": "Где менять",
@@ -503,6 +504,7 @@
     "earlier": "Переместить выше",
     "later": "Переместить ниже",
     "delete": "Удалить часть",
+    "deleted": "Удалено: {{name}}",
     "more": "Ещё: {{name}}",
     "players": "Кто играет в этой части",
     "onePlayer": "В части должен играть хотя бы один исполнитель."
@@ -562,7 +564,8 @@
     "join": "Объединить с: {{next}}",
     "addInstrument": "Добавить инструмент",
     "moveInstrumentUp": "Переместить инструмент выше",
-    "removeInstrument": "Убрать инструмент"
+    "removeInstrument": "Убрать инструмент",
+    "instrumentRemoved": "Инструмент «{{instrument}}» убран"
   },
   "layout": {
     "layouts": {

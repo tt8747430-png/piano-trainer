@@ -9,7 +9,12 @@ import {
   usePlayerNames,
   type FlowId,
 } from '@/entities/piece'
-import { type MovementEdit, useEditorState, useEditorActions } from '@/features/edit-score'
+import {
+  type MovementEdit,
+  useEditorState,
+  useEditorActions,
+  useUndoableEdit,
+} from '@/features/edit-score'
 import { Group, Row, type MenuAction, ActionMenu, RenameField, say } from '@piano/ui'
 
 function MovementPlayers() {
@@ -55,6 +60,7 @@ export function MovementsList() {
   const focus = flow ? { flow } : {}
   const casts = flowCasts(focus)
   const shown = flowOf(focus).id
+  const undoable = useUndoableEdit()
   const edit = (change: MovementEdit) => actions.dispatch({ type: 'movement', edit: change })
   return (
     <>
@@ -106,7 +112,11 @@ export function MovementsList() {
               icon: Trash2,
               destructive: true,
               hidden: casts.length < 2,
-              onSelect: () => edit({ kind: 'delete', id: cast.id }),
+              onSelect: () =>
+                undoable(
+                  () => edit({ kind: 'delete', id: cast.id }),
+                  t('movements.deleted', { name }),
+                ),
             },
           ]
           return (

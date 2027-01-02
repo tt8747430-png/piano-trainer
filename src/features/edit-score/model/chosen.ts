@@ -13,6 +13,7 @@ import {
   notesOf,
   type Where,
 } from './notes'
+import { markAnchor, type MarkRef } from './mark-edits'
 import { ratioAt } from './ratios'
 import type { MarkChoice } from './marks'
 import { insertReach, type EditorState, type TickSpan } from './state'
@@ -148,3 +149,11 @@ export function shownValue(state: EditorState): ChosenValue | null {
   const within = ratioAt(state.draft, state.layer, first)
   return valueOf(first.durationTicks, state.draft.meter, within)
 }
+
+export const markAlone = (state: EditorState, mark: MarkRef): EditorState => ({
+  ...state,
+  mark,
+  moreMarks: [],
+  layer: mark.layer,
+  caret: markAnchor(state.draft, mark),
+})

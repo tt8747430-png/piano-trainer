@@ -272,7 +272,11 @@ export function PlayersPanel() {
         items: player.instruments.map((_, at) => ({
           key: `remove-${at}`,
           label: heldName(player, at),
-          onSelect: () => actions.dispatch({ type: 'removeInstrument', player: player.id, at }),
+          onSelect: () =>
+            undoable(
+              () => actions.dispatch({ type: 'removeInstrument', player: player.id, at }),
+              t('instruments.instrumentRemoved', { instrument: heldName(player, at) }),
+            ),
         })),
       },
       {
