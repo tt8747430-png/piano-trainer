@@ -20,14 +20,21 @@ export const searchScreens = () =>
   ])
 export const songsScreens = () => {
   warmCovers()
-  return withWords(import('./songs-screens'), ['songs', 'piece', 'music', 'editor'])
+  return withWords(import('./songs-screens'), [
+    'songs',
+    'piece',
+    'music',
+    'player',
+    'practice',
+    'editor',
+  ])
 }
 export const groupsScreens = () => {
   warmCovers()
   return withWords(import('@/pages/groups'), ['songs', 'piece', 'music', 'editor'])
 }
 export const playerScreens = () =>
-  withWords(import('./player-screens'), ['player', 'music', 'piece', 'songs', 'editor'])
+  withWords(import('./player-screens'), ['player', 'music', 'piece', 'songs', 'practice', 'editor'])
 export const learnScreens = () =>
   withWords(import('./learn-screens'), [
     'learn',
@@ -41,11 +48,25 @@ export const learnScreens = () =>
 export const lessonEditorScreens = () =>
   withWords(import('@/pages/lesson-editor'), ['learn', 'music', 'songs', 'editor'])
 export const explorerScreens = () =>
-  withWords(import('./explorer-screens'), ['practice', 'music', 'player', 'piece', 'songs'])
+  withWords(import('./explorer-screens'), [
+    'practice',
+    'music',
+    'player',
+    'piece',
+    'songs',
+    'learn',
+  ])
 export const toolScreens = () =>
   withWords(import('./tool-screens'), ['practice', 'music', 'player'])
 export const chordPlayerScreens = () =>
-  withWords(import('@/pages/chord-player'), ['practice', 'player', 'piece', 'songs', 'music'])
+  withWords(import('@/pages/chord-player'), [
+    'practice',
+    'player',
+    'piece',
+    'songs',
+    'music',
+    'editor',
+  ])
 export const accompanimentScreens = () =>
   withWords(import('./accompaniment-screens'), [
     'practice',
@@ -56,4 +77,12 @@ export const accompanimentScreens = () =>
     'editor',
   ])
 export const practiceScreens = () =>
-  withWords(import('./practice-screens'), ['practice', 'quiz', 'music', 'player', 'learn'])
+  withWords(import('./practice-screens'), [
+    'practice',
+    'quiz',
+    'music',
+    'player',
+    'learn',
+    'piece',
+    'songs',
+  ])
