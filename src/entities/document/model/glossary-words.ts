@@ -38,7 +38,9 @@ function sameWord(word: string, term: string, locale: Locale): boolean {
   const stem = term.replace(RU_ENDING, '')
   if (stem.length < LEAST_STEM || !word.startsWith(stem)) return false
   const ending = word.slice(stem.length)
-  return ending.length <= LONGEST_RU_ENDING && /^[аеиоуыэюяйьгмхв]*$/u.test(ending)
+  return (
+    ending.length <= LONGEST_RU_ENDING && /^(?:[аеиоуыэюяйь][аеиоуыэюяйьгмхв]*)?$/u.test(ending)
+  )
 }
 
 export function withGlossaryWords(

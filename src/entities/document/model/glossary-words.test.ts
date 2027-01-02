@@ -14,6 +14,7 @@ const GLOSSARY = [
   section('whole-step', 'Whole tone', 'Тон'),
   section('root', 'Root', 'Основной тон'),
   section('chord', 'Chord', 'Аккорд'),
+  section('beat', 'Beat', 'Доля'),
 ]
 const linked = (text: string, locale: Locale, told = new Set<string>()) =>
   withGlossaryWords(text, glossaryEntries(GLOSSARY, locale), locale, told).flatMap((part) =>
@@ -33,6 +34,10 @@ describe('glossary words in a lesson’s text', () => {
       'chord: аккордами',
       'root: основного тона',
     ])
+  })
+
+  it('leaves a word that only begins like a term', () => {
+    expect(linked('Бас звучит долго, до последней доли.', 'ru')).toEqual(['beat: доли'])
   })
 
   it('links a term once, and never a part of a longer one', () => {

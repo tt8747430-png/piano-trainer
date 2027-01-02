@@ -24,6 +24,11 @@ it.each([
     'Two dots beside a double bar line: play the passage between the signs again, or from the start if there is only one.',
     'Two dots beside a double bar line',
   ],
+  [
+    'Знак репризы',
+    'Реприза, или знак повторения, — две точки у двойной тактовой черты: повторите отрывок между знаками.',
+    'Две точки у двойной тактовой черты',
+  ],
 ])('asks for %s without its own name in the question', (name, text, asked) => {
   expect(termMeaning([name], text)).toBe(asked)
 })
