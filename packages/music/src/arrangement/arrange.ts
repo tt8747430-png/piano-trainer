@@ -25,9 +25,6 @@ import {
   tempoOfMark,
   transposeChord,
   TICKS_PER_BEAT,
-  transposeNote,
-  transposition,
-  writtenKey,
   type Hand,
   type Inversion,
   type Key,
@@ -54,6 +51,7 @@ import {
   type ChordContext,
 } from './chord-context'
 import { barPulses, eventsIn, groupAt, type FigurePlace } from './bar-pulses'
+import { keyMoved, notesMoved, type KeyMove } from './key-moves'
 import {
   barAt,
   heldIntoEndings,
@@ -304,42 +302,6 @@ const timesTheMusic = (marks: NoteMarks): boolean =>
   marks.swing !== undefined ||
   (marks.articulations ?? []).some((each) => FERMATA_MARKS.has(each))
 
-export function transposeNotes<N extends { readonly midi: Midi; readonly spelled: SpelledNote }>(
-  notes: readonly N[],
-  from: SpelledNote,
-  to: SpelledNote,
-): N[] {
-  const semitones = transposition(from, to)
-  return notes.map((n) => ({
-    ...n,
-    midi: midi(n.midi + semitones),
-    spelled: transposeNote(n.spelled, from, to, 2),
-  }))
-}
-
-interface KeyMove {
-  readonly from: SpelledNote
-  readonly to: SpelledNote
-}
-
-function movedWithGraces<
-  N extends {
-    readonly midi: Midi
-    readonly spelled: SpelledNote
-    readonly startTick: Tick
-    readonly marks?: NoteMarks
-  },
->(notes: readonly N[], moveAt: (tick: Tick) => KeyMove): N[] {
-  return notes.flatMap((n) => {
-    const { from, to } = moveAt(n.startTick)
-    const moved = transposeNotes([n], from, to)
-    const grace = n.marks?.grace
-    if (!grace) return moved
-    const graces = transposeNotes(grace, from, to).map((g) => ({ ...g, midi: onThePiano(g.midi) }))
-    return moved.map((each) => ({ ...each, marks: { ...n.marks, grace: graces } }))
-  })
-}
-
 const VOICED_TOKENS = new Set(['chord', 'upper-voices', 'voice'])
 
 const playsVoiced = (figure: EventFigure): boolean =>
@@ -585,14 +547,9 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
   const writtenKeys = layout.forced.map(({ key: own }): Key | null =>
     sameKey(own, chart.key) ? null : own,
   )
-  const moved = writtenKeys.map((own): { readonly key: Key | null; readonly move: KeyMove } => {
-    if (!own) return { key: null, move: { from: chart.key.tonic, to: options.tonic } }
-    const tonic = transposeNote(own.tonic, chart.key.tonic, options.tonic)
-    const inBar = writtenKey(keyMovedTo(own, tonic))
-    return { key: inBar, move: { from: own.tonic, to: own.open ? tonic : inBar.tonic } }
-  })
-  const moveIn = (bar: number): KeyMove =>
-    moved[bar]?.move ?? { from: chart.key.tonic, to: options.tonic }
+  const opening: KeyMove = { from: chart.key.tonic, to: options.tonic }
+  const moved = writtenKeys.map((own) => (own ? keyMoved(own, opening) : null))
+  const moveIn = (bar: number): KeyMove => moved[bar]?.move ?? opening
   const moveAt = (tick: Tick): KeyMove => moveIn(barAt(layout.bars, tick))
   const writtenSpans: PlacedSpan[] = [
     ...(chart.spans ?? []),
@@ -607,7 +564,7 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
     held(options.unfold ? unrolled(notes, chart, layout) : notes, { hand: 'staff', staff }),
   )
   const staves = heldStaves.map(({ notes }) =>
-    movedWithGraces(notes, moveAt).sort((a, b) => a.startTick - b.startTick),
+    notesMoved(notes, moveAt).sort((a, b) => a.startTick - b.startTick),
   )
   const tuneStaff = (options.staves ?? []).findIndex(({ extra }) => !extra)
   const melody = staves[tuneStaff]
@@ -729,7 +686,7 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
           .map((n) => ({ ...n, startTick: barStart + n.startTick }))
       })
       const { notes: lasting, ties } = held(placed, { hand })
-      return { notes: playWritten(movedWithGraces(lasting, moveAt), hand, chordOf, heard), ties }
+      return { notes: playWritten(notesMoved(lasting, moveAt), hand, chordOf, heard), ties }
     })
     return {
       notes: hands.flatMap((hand) => hand.notes),

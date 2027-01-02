@@ -1,4 +1,7 @@
 import {
+  barAt,
+  barsOf,
+  forcesOf,
   keyText,
   TEMPO_TEXT_MAX,
   tempoUpTo,
@@ -7,38 +10,31 @@ import {
   type DraftSection,
   keptTempo,
 } from '@/entities/piece'
-import { transposeNotes, type PlacedNote } from '@piano/music/arrangement'
+import { keyMoved, notesMoved, type KeyMove } from '@piano/music/arrangement'
 import {
   transposeChord,
   beatUnit,
-  keyMovedTo,
-  midi,
+  onThePiano,
+  sameKey,
   tempoOfMark,
   TICKS_PER_BEAT,
-  PIANO,
   transposedKey,
-  transposeNote,
-  writtenKey,
   type Key,
   type SpelledNote,
   type TempoUnit,
 } from '@piano/music'
 import { doublesJoined } from './notes'
 
-function moved(notes: readonly PlacedNote[], from: Key, to: Key): PlacedNote[] {
-  const inRange = transposeNotes(notes, from.tonic, to.tonic).map((n) => {
-    const kept = n.midi < PIANO.from ? n.midi + 12 : n.midi > PIANO.to ? n.midi - 12 : n.midi
-    return kept === n.midi ? n : { ...n, midi: midi(kept) }
-  })
-  return doublesJoined(inRange)
-}
-
 function transposedTo(draft: Draft, key: Key): Draft {
   const from = draft.key
   if (keyText(from) === keyText(key)) return draft
   if (key.open || from.open) return { ...draft, key }
-  const barKey = (own: Key): Key =>
-    writtenKey(keyMovedTo(own, transposeNote(own.tonic, from.tonic, key.tonic)))
+  const opening: KeyMove = { from: from.tonic, to: key.tonic }
+  const moves = forcesOf(draft).map((force) =>
+    sameKey(force.key, from) ? opening : keyMoved(force.key, opening).move,
+  )
+  const moveIn = (index: number): KeyMove => moves[index] ?? opening
+  const moveOf = new Map(barsOf(draft).map(({ bar, index }) => [bar, moveIn(index)]))
   return withEveryStaff(
     {
       ...draft,
@@ -46,18 +42,27 @@ function transposedTo(draft: Draft, key: Key): Draft {
       sections: draft.sections.map((section) => ({
         ...section,
         systems: section.systems.map((system) =>
-          system.map((bar) => ({
-            ...bar,
-            ...(bar.keyChange ? { keyChange: barKey(bar.keyChange) } : {}),
-            chords: bar.chords.map((placed) => ({
-              ...placed,
-              chord: transposeChord(placed.chord, from.tonic, key.tonic),
-            })),
-          })),
+          system.map((bar) => {
+            const move = moveOf.get(bar) ?? opening
+            return {
+              ...bar,
+              ...(bar.keyChange ? { keyChange: keyMoved(bar.keyChange, opening).key } : {}),
+              chords: bar.chords.map((placed) => ({
+                ...placed,
+                chord: transposeChord(placed.chord, move.from, move.to),
+              })),
+            }
+          }),
         ),
       })),
     },
-    (notes) => moved(notes, from, key),
+    (notes) =>
+      doublesJoined(
+        notesMoved(notes, (tick) => moveIn(barAt(draft, tick).index)).map((n) => ({
+          ...n,
+          midi: onThePiano(n.midi),
+        })),
+      ),
   )
 }
 

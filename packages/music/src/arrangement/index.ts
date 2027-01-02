@@ -1,4 +1,5 @@
-export { arrange, inForce, transposeNotes, type ArrangeOptions } from './arrange'
+export { arrange, inForce, type ArrangeOptions } from './arrange'
+export { keyMoved, notesMoved, type KeyMove } from './key-moves'
 export { parseFigure, playsKeyTriads, splitsTheBeat } from './figure'
 export { simplifyChart } from './simplify'
 export { easyChart } from './easy-chart'
