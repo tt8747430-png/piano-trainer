@@ -5,6 +5,7 @@ import {
   sameEnding,
   withEndingMarks,
   BAR_NUMBERS,
+  MULTI_REST,
   SYSTEM_ROOMS,
   type NoteSpacing,
   JUMPS,
@@ -17,8 +18,15 @@ import {
   type RehearsalMark,
 } from '@piano/music'
 import { draftPickup, withSystemBreak, type BarRange } from './bars'
-import { barsOf, byTime, withEveryStaff, type Draft, type DraftBar } from '@/entities/piece'
-import { withBar } from './notes'
+import {
+  barsOf,
+  byTime,
+  everyNote,
+  withEveryStaff,
+  type Draft,
+  type DraftBar,
+} from '@/entities/piece'
+import { clearedIn, withBar } from './notes'
 import { editMovements } from './movements'
 
 export const BARLINE_CHOICES = [
@@ -148,13 +156,8 @@ export function markBars(
   choice: BarMarkChoice,
   turnsOn?: boolean,
 ): Draft {
-  if (choice === 'barRepeat1' || choice === 'barRepeat2' || choice === 'barRepeat4')
-    return barRepeat(
-      draft,
-      { from, to },
-      choice === 'barRepeat1' ? 1 : choice === 'barRepeat2' ? 2 : 4,
-      turnsOn,
-    )
+  const length = repeatedBars(choice)
+  if (length !== undefined) return barRepeat(draft, { from, to }, length, turnsOn)
   if (choice === 'multiRest') return multiRest(draft, { from, to })
   if (choice === 'counted') return countedBars(draft, { from, to }, turnsOn)
   const barline = BARLINE_OF[choice]
@@ -269,11 +272,35 @@ function barMarkOn(draft: Draft, index: number, key: keyof BarMarks): boolean {
   return barsOf(draft)[index]?.bar[key] !== undefined
 }
 
-const movedNote = (n: PlacedNote, by: number, end: number): PlacedNote => ({
-  ...n,
-  startTick: n.startTick + by,
-  durationTicks: Math.min(n.durationTicks, end - n.startTick - by),
-})
+function withoutRuns(draft: Draft, { from, to }: BarRange): Draft {
+  const bars = barsOf(draft)
+  return bars.reduce((cleared, { bar, index }) => {
+    const length = bar.multiRest ?? bar.barRepeat ?? 1
+    const end = index + length
+    if (index > to || end <= from) return cleared
+    if (bar.multiRest === undefined)
+      return withBar(cleared, index, (each) => withMark(each, 'barRepeat', undefined))
+    const before = withBar(cleared, index, (each) =>
+      withMark(each, 'multiRest', restCount(from - index)),
+    )
+    return bars[to + 1] && end > to + 1
+      ? withBar(before, to + 1, (each) => withMark(each, 'multiRest', restCount(end - to - 1)))
+      : before
+  }, draft)
+}
+
+function emptied(draft: Draft, { from, to }: BarRange): Draft {
+  const bars = barsOf(draft)
+  const first = bars[from]
+  const last = bars[to]
+  if (!first || !last) return draft
+  const span = { from: first.start, to: last.start + last.bar.ticks }
+  const silent = withEveryStaff(draft, (notes) => clearedIn(notes, span, true))
+  const rests = silent.rests.filter(
+    ({ startTick }) => startTick < span.from || startTick >= span.to,
+  )
+  return inBars({ ...silent, rests }, { from, to }, (bar) => ({ ...bar, chords: [] }))
+}
 
 function copiedBar(draft: Draft, from: number, to: number): Draft {
   const bars = barsOf(draft)
@@ -282,23 +309,49 @@ function copiedBar(draft: Draft, from: number, to: number): Draft {
   if (!source || !target || source.bar.ticks !== target.bar.ticks) return draft
   const by = target.start - source.start
   const end = target.start + target.bar.ticks
-  const inBar = (n: PlacedNote, { start, bar }: typeof source) =>
-    n.startTick >= start && n.startTick < start + bar.ticks
-  const copied = withEveryStaff(draft, (notes) =>
+  const inSource = ({ startTick }: { readonly startTick: number }) =>
+    startTick >= source.start && startTick < source.start + source.bar.ticks
+  const moved = <At extends { readonly startTick: number; readonly durationTicks: number }>(
+    each: At,
+  ): At => ({
+    ...each,
+    startTick: each.startTick + by,
+    durationTicks: Math.min(each.durationTicks, end - each.startTick - by),
+  })
+  const silent = emptied(draft, { from: to, to })
+  const copied = withEveryStaff(silent, (notes) =>
     [
-      ...notes
-        .filter((n) => !inBar(n, target))
-        .map((n) =>
-          n.startTick < target.start && n.startTick + n.durationTicks > target.start
-            ? { ...n, durationTicks: target.start - n.startTick }
-            : n,
-        ),
-      ...notes
-        .filter((n) => inBar(n, source))
-        .map(({ lyrics: _lyrics, ...n }) => movedNote(n, by, end)),
+      ...notes,
+      ...notes.filter(inSource).map(({ lyrics: _lyrics, ...note }) => moved<PlacedNote>(note)),
     ].sort(byTime),
   )
-  return withBar(copied, to, (bar) => ({ ...bar, chords: source.bar.chords }))
+  const rests = [...silent.rests, ...silent.rests.filter(inSource).map(moved)]
+  return withBar({ ...copied, rests }, to, (bar) => ({ ...bar, chords: source.bar.chords }))
+}
+
+const REPEATED = { barRepeat1: 1, barRepeat2: 2, barRepeat4: 4 } as const satisfies Partial<
+  Record<BarMarkChoice, BarRepeat>
+>
+
+const repeatedBars = (choice: BarMarkChoice): BarRepeat | undefined =>
+  isOne(['barRepeat1', 'barRepeat2', 'barRepeat4'], choice) ? REPEATED[choice] : undefined
+
+function repeatsBefore(draft: Draft, at: number, length: BarRepeat): boolean {
+  const bars = barsOf(draft)
+  return Array.from({ length }, (_, part) => at + part).every((index) => {
+    const source = bars[index - length]
+    return source !== undefined && source.bar.ticks === bars[index]?.bar.ticks
+  })
+}
+
+export function canMarkBars(draft: Draft, range: BarRange, choice: BarMarkChoice): boolean {
+  if (choice === 'multiRest') return canRest(draft, range)
+  const length = repeatedBars(choice)
+  return (
+    length === undefined ||
+    barsOf(draft)[range.from]?.bar.barRepeat === length ||
+    repeatsBefore(draft, range.from, length)
+  )
 }
 
 function barRepeat(
@@ -317,7 +370,8 @@ function barRepeat(
   }
   let repeated = draft
   for (let index = from; index <= to; index += length) {
-    if (index - length < 0 || index + length - 1 >= bars.length) continue
+    if (!repeatsBefore(draft, index, length)) continue
+    repeated = withoutRuns(repeated, { from: index, to: index + length - 1 })
     for (let part = 0; part < length; part += 1)
       repeated = copiedBar(repeated, index - length + part, index + part)
     repeated = withBar(repeated, index, (bar) => withMark(bar, 'barRepeat', length))
@@ -349,22 +403,32 @@ function splitRest(draft: Draft, at: number): Draft | null {
   return withBar(before, at, (bar) => withMark(bar, 'multiRest', restCount(start + count - at)))
 }
 
+function restRange(draft: Draft, { from, to }: BarRange): BarRange | null {
+  const most = from + MULTI_REST.to - 1
+  if (to > from) return { from, to: Math.min(to, most) }
+  const bars = barsOf(draft)
+  const notes = everyNote(draft)
+  const sounds = ({ start, bar }: (typeof bars)[number]) =>
+    bar.chords.length > 0 ||
+    notes.some((n) => n.startTick < start + bar.ticks && n.startTick + n.durationTicks > start)
+  const music = bars.findIndex((placed) => placed.index > from && sounds(placed))
+  const last = Math.min(most, (music < 0 ? bars.length : music) - 1)
+  return last > from ? { from, to: last } : null
+}
+
+const canRest = (draft: Draft, range: BarRange): boolean =>
+  barsOf(draft)[range.from]?.bar.multiRest !== undefined ||
+  splitRest(draft, range.from) !== null ||
+  restRange(draft, range) !== null
+
 function multiRest(draft: Draft, { from, to }: BarRange): Draft {
   const split = splitRest(draft, from)
   if (split) return split
-  const bars = barsOf(draft)
-  if (bars[from]?.bar.multiRest !== undefined)
+  if (barsOf(draft)[from]?.bar.multiRest !== undefined)
     return withBar(draft, from, (bar) => withMark(bar, 'multiRest', undefined))
-  const last = Math.max(to, from + 1)
-  const first = bars[from]
-  const after = bars[last]
-  if (!first || !after) return draft
-  const end = after.start + after.bar.ticks
-  const emptied = withEveryStaff(draft, (notes) =>
-    notes.filter((n) => n.startTick < first.start || n.startTick >= end),
+  const range = restRange(draft, { from, to })
+  if (!range) return draft
+  return withBar(emptied(withoutRuns(draft, range), range), from, (bar) =>
+    withMark(bar, 'multiRest', range.to - from + 1),
   )
-  let rested = emptied
-  for (let index = from; index <= last; index += 1)
-    rested = withBar(rested, index, (bar) => ({ ...bar, chords: [] }))
-  return withBar(rested, from, (bar) => withMark(bar, 'multiRest', last - from + 1))
 }

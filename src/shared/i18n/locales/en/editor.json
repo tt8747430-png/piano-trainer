@@ -217,6 +217,7 @@
     }
   },
   "reason": {
+    "nothingToRepeat": "There aren’t enough bars here to repeat.",
     "joinOneBar": "Select two or more bars first.",
     "joinSections": "Select bars of one section.",
     "joinTooLong": "Select fewer bars: one bar holds up to four.",

@@ -5,6 +5,7 @@ import { useShallow } from 'zustand/react/shallow'
 import {
   barLength,
   barNumber,
+  canMarkBars,
   numberChanged,
   chosenBars,
   MOST_BARS,
@@ -114,6 +115,11 @@ export function BarSections() {
 function BarKeys() {
   const { t } = useTranslation('editor')
   const actions = useEditorActions()
+  const fits = useEditorState(
+    useShallow((state) =>
+      REPEAT_BAR_CHOICES.map((choice) => canMarkBars(state.draft, chosenBars(state), choice)),
+    ),
+  )
   return (
     <>
       <CommandKeys
@@ -138,10 +144,15 @@ function BarKeys() {
       />
       <BarNumberKey />
       <CommandKey command="score/new-section" />
-      {REPEAT_BAR_CHOICES.map((choice) => (
+      {REPEAT_BAR_CHOICES.map((choice, index) => (
         <PaletteKey
           key={choice}
           label={t(`barline.${choice}`)}
+          reason={
+            fits[index]
+              ? undefined
+              : t(choice === 'multiRest' ? 'reason.joinOneBar' : 'reason.nothingToRepeat')
+          }
           onClick={() => actions.dispatch({ type: 'barMarks', choice })}
         >
           <RepeatBarSign choice={choice} />

@@ -1,7 +1,13 @@
 import { expect, it } from 'vitest'
-import { endingLabel, passageNumbers, playOrder, rehearsalTexts } from '@piano/music'
+import {
+  endingLabel,
+  passageNumbers,
+  playOrder,
+  rehearsalTexts,
+  TICKS_PER_BEAT,
+} from '@piano/music'
 import { barsOf, readDraft, writeDraft } from '@/entities/piece'
-import { addEndings, markBars, setEnding, setRehearsal } from './bar-marks'
+import { addEndings, canMarkBars, markBars, setEnding, setRehearsal } from './bar-marks'
 import { unrollRepeats } from './bars'
 
 const FIRST = { from: 0, to: 0 }
@@ -109,4 +115,65 @@ it('keeps a rehearsal mark on the first pass alone when the repeats are written 
   })
   const played = barsOf(unrollRepeats(markBars(marked, at(1), 'repeatEnd')))
   expect(played.map(({ bar }) => bar.rehearsalMark?.from)).toEqual([5, ...Array(5).fill(undefined)])
+})
+
+const written = (rh: string, bars: number) =>
+  readDraft({
+    key: 'C',
+    meter: '4/4',
+    tempo: 80,
+    pattern: 'r1',
+    lines: [`{verse} ${Array.from({ length: bars }, () => '_').join(' ')}`],
+    hands: { rh, lh: Array.from({ length: bars }, () => 'r/4').join(' | ') },
+  })
+const runs = (draft: typeof HYMN) =>
+  barsOf(draft).map(({ bar }) => bar.multiRest ?? (bar.barRepeat ? `%${bar.barRepeat}` : 0))
+const sounding = (draft: typeof HYMN) =>
+  draft.hands.rh.map((n) => [n.startTick / TICKS_PER_BEAT, n.durationTicks / TICKS_PER_BEAT])
+
+it('ends a held note where a multi-bar rest begins', () => {
+  const rested = markBars(written('C5/8 | r/4 | r/4', 3), { from: 1, to: 2 }, 'multiRest')
+  expect(sounding(rested)).toEqual([[0, 4]])
+  expect(runs(rested)).toEqual([0, 2, 0])
+})
+
+it('takes in the rests and repeat signs a multi-bar rest covers', () => {
+  const empty = written(Array.from({ length: 7 }, () => 'r/4').join(' | '), 7)
+  const two = markBars(empty, { from: 3, to: 5 }, 'multiRest')
+  expect(runs(markBars(two, { from: 1, to: 3 }, 'multiRest'))).toEqual([0, 3, 0, 0, 2, 0, 0])
+  const sign = markBars(empty, at(2), 'barRepeat1')
+  expect(runs(markBars(sign, { from: 1, to: 3 }, 'multiRest'))).toEqual([0, 3, 0, 0, 0, 0, 0])
+})
+
+it('rests over the empty bars after a single one, and never over music', () => {
+  const song = written('C5/4 | C5/4 | r/4 | r/4 | C5/4', 5)
+  expect(runs(markBars(song, at(1), 'multiRest'))).toEqual([0, 3, 0, 0, 0])
+  expect(markBars(song, at(0), 'multiRest')).toBe(song)
+  expect(canMarkBars(song, at(0), 'multiRest')).toBe(false)
+  expect(canMarkBars(song, at(1), 'multiRest')).toBe(true)
+})
+
+it('replaces the repeat signs and rests a new repeat sign covers', () => {
+  const song = written('C5/4 | D5/4 | C5/4 | D5/4 | r/4 | r/4', 6)
+  const ones = markBars(song, { from: 2, to: 3 }, 'barRepeat1')
+  const two = markBars(ones, at(2), 'barRepeat2')
+  expect(runs(two)).toEqual([0, 0, '%2', 0, 0, 0])
+  expect(runs(markBars(two, at(3), 'barRepeat1'))).toEqual([0, 0, 0, '%1', 0, 0])
+  const rest = markBars(song, { from: 4, to: 5 }, 'multiRest')
+  expect(runs(markBars(rest, at(4), 'barRepeat1'))).toEqual([0, 0, 0, 0, '%1', 0])
+})
+
+it('repeats only where enough bars of the same length stand before', () => {
+  const song = written('C5/4 | D5/4 | C5/4 | D5/4', 4)
+  expect(canMarkBars(song, at(0), 'barRepeat1')).toBe(false)
+  expect(canMarkBars(song, at(1), 'barRepeat1')).toBe(true)
+  expect(canMarkBars(song, at(1), 'barRepeat2')).toBe(false)
+  expect(canMarkBars(song, at(3), 'barRepeat2')).toBe(false)
+  expect(canMarkBars(song, at(2), 'barRepeat2')).toBe(true)
+})
+
+it('repeats the marked rests of a bar too', () => {
+  const song = written('C5/2 r/2[ferm] | r/4', 2)
+  const repeated = markBars(song, at(1), 'barRepeat1')
+  expect(repeated.rests.map((rest) => rest.startTick / TICKS_PER_BEAT)).toEqual([2, 6])
 })

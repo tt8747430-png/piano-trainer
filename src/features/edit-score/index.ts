@@ -16,6 +16,7 @@ export {
   stretchedEnding,
   JUMP_CHOICES,
   JUMP_PLACE_CHOICES,
+  canMarkBars,
   REPEAT_BAR_CHOICES,
   type BarMarkChoice,
 } from './model/bar-marks'
