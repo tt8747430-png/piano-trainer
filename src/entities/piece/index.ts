@@ -355,6 +355,7 @@ export {
 } from './ui/use-staff-names'
 export { unnamedStaff } from './model/unnamed-staff'
 export { useBarRangeText } from './ui/use-bar-range-text'
+export { useLoopName } from './ui/use-loop-name'
 export { useTempoText } from './ui/use-tempo-text'
 export { ANNOTATION_TEXT_MAX, samePlace, type AnnotationKind } from './model/annotations'
 export {

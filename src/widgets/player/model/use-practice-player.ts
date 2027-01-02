@@ -47,7 +47,7 @@ import type { Hands, KeyRange, Midi } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import { audibleHands, type RecordingAlong, type SwingFeel } from '@/shared/lib/schedule'
 import { COMPUTER_KEYBOARD, useWakeLock } from '@/shared/lib'
-import { reachLoop, type LoopReach } from './loop-reach'
+import { loopFrom, reachLoop, type LoopReach } from './loop-reach'
 import type { Between, PracticeView } from './practice-view'
 import { modeFeedback, type ModeFeedback } from './mode-feedback'
 import { SLOWER, speedTempo } from './speeds'
@@ -303,7 +303,7 @@ export function usePracticePlayer(
         restSilent: between === 'rest' ? true : undefined,
       }),
     setTempo: (next) => setView({ tempo: next === ownTempo ? undefined : next }),
-    toggleLoop: () => setLoop(loop ? null : { first: bar, last: bar }),
+    toggleLoop: () => setLoop(loop ? null : loopFrom(bar, performance)),
     setLoop,
     reachLoop: (by, direction) => {
       const reached = reachLoop(loop, anchor.current, bar, by, direction, performance.bars.length)

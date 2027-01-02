@@ -1,6 +1,8 @@
 {
   "barOne": "такт {{n}}",
   "barsFromTo": "такты {{first}}–{{last}}",
+  "pickup": "затакт",
+  "withPickup": "{{bars}} с затактом",
   "learnSong": {
     "sections": "Разделы"
   },

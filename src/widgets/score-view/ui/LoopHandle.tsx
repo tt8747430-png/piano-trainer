@@ -1,7 +1,8 @@
 import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, followDrag, GRIP_HOOK, swallowClick, useLatestCallback } from '@piano/ui/lib'
-import { printedBarNumber, type BarMarks } from '@piano/music'
+import { shownBarNumber, type BarMarks } from '@piano/music'
+import { useBarName } from '@/shared/i18n'
 import { ownSheet } from '../model/own-sheet'
 
 const STEPS: Readonly<Record<string, number>> = {
@@ -35,6 +36,7 @@ export function LoopHandle({
   pointerOnly?: boolean
 }) {
   const { t } = useTranslation('music')
+  const barName = useBarName()
   const moveNow = useLatestCallback(onMove)
   const within = (to: number) => Math.min(max, Math.max(min, to))
   return (
@@ -48,9 +50,7 @@ export function LoopHandle({
       aria-valuemin={pointerOnly ? undefined : min + 1}
       aria-valuemax={pointerOnly ? undefined : max + 1}
       aria-valuenow={pointerOnly ? undefined : bar + 1}
-      aria-valuetext={
-        pointerOnly ? undefined : t('sheet.bar', { n: printedBarNumber(bars, bar, pickup) })
-      }
+      aria-valuetext={pointerOnly ? undefined : barName(shownBarNumber(bars, bar, pickup), '')}
       {...GRIP_HOOK.on(end)}
       onKeyDown={(event) => {
         const step = STEPS[event.key]

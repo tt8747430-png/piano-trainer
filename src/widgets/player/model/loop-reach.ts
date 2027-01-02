@@ -1,6 +1,15 @@
 import type { BarRange } from '@/features/playback'
+import { opensOnPickup, type Meter } from '@piano/music'
 
 export type LoopReach = 'bar' | 'end'
+
+export function loopFrom(
+  bar: number,
+  { bars, meter }: { bars: Parameters<typeof opensOnPickup>[0]; meter: Meter },
+): BarRange {
+  const upbeat = bar === 0 && bars.length > 1 && opensOnPickup(bars, meter)
+  return { first: bar, last: upbeat ? 1 : bar }
+}
 
 export function reachLoop(
   loop: BarRange | null,

@@ -1,6 +1,8 @@
 {
   "barOne": "bar {{n}}",
   "barsFromTo": "bars {{first}}–{{last}}",
+  "pickup": "pickup",
+  "withPickup": "{{bars}} with the pickup",
   "learnSong": {
     "sections": "Sections"
   },
