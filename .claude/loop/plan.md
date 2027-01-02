@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: [reviews-only]
-- Reached: admin pages seen again, one fix (813eece46); two reviewers running: the score editor, and the chord player with Jam. Next: trainers on both sizes, then the editor reviewer's report and report round 47
+- Reached: practice tools and editor comments seen on laptop and phone, nothing to fix; two reviewers running. Next: the New player sheet, then the editor reviewer's report and report round 47
 - Checklist: Review round 47
 - Steps: Fix what the editor review left open (0%); Try recordings and exercises at random (100%); Click every place on the score (100%); Fix what round 47 finds (80%); Look at the fixes in the browser (90%)
 
@@ -615,7 +615,7 @@ Added at about 15:40:
 - [x] [crit-F25] P3: Up to date used for two things
 - [x] [crit-F26] P3: ru Silent bars
 - [ ] [crit-F27] P3: Songs to learn: en and ru differ. Owner's yes: the published playlist `learning-songs` is "Songs to learn" in English and «Песни для начинающих» in Russian. Recommendation: "Songs for beginners" in English, the Russian stays
-- [ ] [second-pass] The areas again, starting with area 1, held to "What good means": trainers, admin, the Library, New player and comments sheets; none or one item; motion (2027-01-02: admin pages seen on laptop and phone, one fix, 813eece46; next the trainers, then the New player and comments sheets)
+- [ ] [second-pass] The areas again, starting with area 1, held to "What good means": trainers, admin, the Library, New player and comments sheets; none or one item; motion (2027-01-02: admin pages seen on laptop and phone, one fix, 813eece46; eight practice tools and the editor comments seen on both sizes, nothing to fix; left: the New player sheet, the Library)
 - [ ] [frame-pictures] OWNER TO DECIDE: pictures on a page (Dorico's graphics frames). They need file storage for learners' pictures, and pictures in public songs would be public. Recommendation: a private Supabase bucket per learner, pictures left out of public songs at first.
 - [ ] [asks-c-ask] (for the owner) Magnetic Layout: Verovio cannot switch placement off. "Dotted notes traces" (28 Dec 19:10): the dotted key, or the dotted staff lines behind the palette's signs? Should two movements share music?
 
