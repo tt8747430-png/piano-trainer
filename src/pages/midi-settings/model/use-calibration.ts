@@ -51,7 +51,14 @@ export function useCalibration(on: boolean): Calibrating {
       at: index * beat,
       accent: index % BAR === 0,
     }))
-    audio.play(clicks, first)
+    let next = first
+    const playOn = () => {
+      audio.play(clicks, next)
+      next += CLICKS * beat
+    }
+    playOn()
+    playOn()
+    const playing = setInterval(playOn, CLICKS * beat * 1000)
     const tap = (at: number, device: string) =>
       setTaps((was) =>
         was.offsets.length >= CALIBRATION_TAPS || (was.device !== null && was.device !== device)
@@ -66,6 +73,7 @@ export function useCalibration(on: boolean): Calibrating {
     }
     window.addEventListener('keydown', onKey)
     return () => {
+      clearInterval(playing)
       stopNotes?.()
       window.removeEventListener('keydown', onKey)
       audio.stop()

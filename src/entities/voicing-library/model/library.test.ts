@@ -16,6 +16,7 @@ import {
   type NewVoicing,
   type VoicingLibrary,
 } from './library'
+import { NAME_MOST } from './types'
 
 const moved = (library: VoicingLibrary, ids: readonly string[], folder: string | null) =>
   folder === null
@@ -93,6 +94,11 @@ describe('the library', () => {
     const copied = duplicated(moved(kept, ['voicing-1'], 'Drop'), 'voicing-1', 'Copy')
     const copy = copied.voicings[1]?.id
     expect(copied.collections.map((each) => each.items)).toEqual([['voicing-1', copy]])
+  })
+
+  it('keeps a copy’s name within the longest a voicing can have', () => {
+    const copied = duplicated(kept, 'voicing-1', 'x'.repeat(NAME_MOST + 5))
+    expect(copied.voicings[1]?.name).toHaveLength(NAME_MOST)
   })
 
   it('places a copy after its voicing and deletes one by its id', () => {

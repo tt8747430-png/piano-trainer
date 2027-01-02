@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { withSyncPoint } from '@/entities/recording'
 
+import { THEME_ATTRIBUTE } from '@piano/tokens'
 import type { RecordingWaveform } from '@/shared/api/audio'
 import { handOnFocus } from '@piano/ui'
 import { cn, elementsIn } from '@piano/ui/lib'
@@ -72,9 +73,12 @@ export function Waveform({
     const draw = () => drawPeaks(drawn, waveform, box.scrollLeft)
     const sized = new ResizeObserver(draw)
     sized.observe(box)
+    const painted = new MutationObserver(draw)
+    painted.observe(document.documentElement, { attributeFilter: [THEME_ATTRIBUTE] })
     box.addEventListener('scroll', draw, { passive: true })
     return () => {
       sized.disconnect()
+      painted.disconnect()
       box.removeEventListener('scroll', draw)
     }
   }, [waveform])

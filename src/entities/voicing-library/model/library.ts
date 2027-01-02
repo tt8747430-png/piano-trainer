@@ -176,7 +176,11 @@ export function tagged(
 export function duplicated(library: VoicingLibrary, id: string, name: string): VoicingLibrary {
   const from = library.voicings.find((each) => each.id === id)
   if (!from) return library
-  const copy: SavedVoicing = { ...from, id: newVoicingId(), name }
+  const copy: SavedVoicing = {
+    ...from,
+    id: newVoicingId(),
+    name: keptName(name, NAME_MOST) ?? from.name,
+  }
   const at = library.voicings.indexOf(from) + 1
   return {
     ...library,
