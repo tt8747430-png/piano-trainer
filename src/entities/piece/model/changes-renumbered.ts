@@ -297,14 +297,46 @@ interface Slot {
   readonly now?: number
 }
 
+function barsAlike(
+  mine: Grid,
+  now: Grid,
+  staves: readonly Slot[],
+): (mine: number, now: number) => boolean {
+  const nowRows = rowsOf(now)
+  const rows = [
+    [mine.chords, now.chords] as const,
+    ...rowsOf(mine).map((row, at) => [row, nowRows[at] ?? []] as const),
+    ...staves.flatMap((slot) => {
+      const [own, source] = [cellAt(mine.staves, slot.mine), cellAt(now.staves, slot.now)]
+      return own && source ? [[own, source] as const] : []
+    }),
+  ]
+  return (a, b) =>
+    rows.every(([own, source]) => (own[a]?.print ?? SILENT) === (source[b]?.print ?? SILENT))
+}
+
 const turned = (pairs: ReadonlyMap<number, number>): ReadonlyMap<number, number> =>
   new Map([...pairs].map(([from, to]) => [to, from]))
+
+function addedAlike(
+  slots: readonly Slot[],
+  from: number,
+  isAlike: (now: number) => boolean,
+): number | undefined {
+  for (let at = from; at < slots.length; at += 1) {
+    const { mine, was, now } = slots[at] ?? {}
+    if (mine !== undefined || was !== undefined || now === undefined) return undefined
+    if (isAlike(now)) return at
+  }
+  return undefined
+}
 
 function slotsOf(
   mine: number,
   now: number,
   toMine: ReadonlyMap<number, number>,
   toNow: ReadonlyMap<number, number>,
+  isAlike: (mine: number, now: number) => boolean,
 ): readonly Slot[] {
   const wasOfNow = turned(toNow)
   const wasOfMine = turned(toMine)
@@ -320,8 +352,10 @@ function slotsOf(
       const held = slots.findIndex((slot) => slot.mine === at)
       if (held >= 0) place = held + 1
     } else {
-      slots.splice(place, 0, { mine: at })
-      place += 1
+      const both = addedAlike(slots, place, (each) => isAlike(at, each))
+      if (both === undefined) slots.splice(place, 0, { mine: at })
+      else slots[both] = { ...slots[both], mine: at }
+      place = (both ?? place) + 1
     }
   }
   return slots
@@ -501,18 +535,25 @@ function flowMerged(changes: FlowChanges, before: FlowPrints, now: Body): Merged
   const was = sideOfPrints(before, lines ?? source.lines)
   const mine = sideWith(was, lines ? changes : { ...changes, lines: undefined }, texts)
   const [toMine, toNow] = [alignment(was.grid, mine.grid), alignment(was.grid, source.grid)]
-  const bars = slotsOf(barCount(mine.grid), barCount(source.grid), toMine.bars, toNow.bars)
-  const merged = linesMerged(was.grid.chords, mine.grid.chords, source.grid.chords, bars, texts)
-  const after = {
-    ticks: ticksOf({ ...fieldsWith(now, WHOLE_FLOW_FIELDS, changes), lines: merged }),
-    sections: sectionsOf(sideOfMusic({ lines: merged }, texts).grid.chords),
-  }
   const staffSlots = slotsOf(
     mine.grid.staves.length,
     source.grid.staves.length,
     toMine.staves,
     toNow.staves,
+    (a, b) => samePrinted(mine.grid.staves[a] ?? [], source.grid.staves[b] ?? []),
   )
+  const bars = slotsOf(
+    barCount(mine.grid),
+    barCount(source.grid),
+    toMine.bars,
+    toNow.bars,
+    barsAlike(mine.grid, source.grid, staffSlots),
+  )
+  const merged = linesMerged(was.grid.chords, mine.grid.chords, source.grid.chords, bars, texts)
+  const after = {
+    ticks: ticksOf({ ...fieldsWith(now, WHOLE_FLOW_FIELDS, changes), lines: merged }),
+    sections: sectionsOf(sideOfMusic({ lines: merged }, texts).grid.chords),
+  }
   const moveOf = (side: 'mine' | 'now', { grid }: Side): FlowMove => {
     const staves = new Map(staffSlots.map((slot, at) => [slot[side], at]))
     return {

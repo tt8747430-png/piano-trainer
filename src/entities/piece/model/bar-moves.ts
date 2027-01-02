@@ -77,5 +77,5 @@ export function pedalMoved(pedal: unknown, { tickTo }: BarMove): unknown {
     const to = tickTo(isLifted ? event.tick - 1 : event.tick)
     return to === undefined ? [] : [{ ...event, tick: isLifted ? to + 1 : to }]
   })
-  return writePedalLine(eachPedal(moved, pressedInTurn))
+  return writePedalLine(eachPedal(moved, pressedInTurn)) || undefined
 }

@@ -175,6 +175,22 @@ describe('a version whose original gained or lost bars', () => {
     expect(followed(ORIGINAL, added, edited).flow?.pedal).toBe('down@8 up@12')
   })
 
+  it('takes a bar or a staff added the same way in both only once', () => {
+    const added = song({
+      chords: '{verse} C F C C C',
+      more: {
+        staves: [
+          { name: 'Flute', notes: bars('E5 F5 E5 E5 E5') },
+          { name: 'Voice', notes: bars('C4 A4 D4 E4 F4') },
+        ],
+      },
+    })
+    expect(followed(ORIGINAL, added, added).flow).toEqual(flowsOf(added)[0]?.music)
+    const further = song({ chords: '{verse} C G F C C C', tune: 'C4 G4 A4 D4 E4 F4' })
+    const mine = song({ chords: '{verse} C F C C C', tune: 'C4 A4 D4 E4 F4' })
+    expect(followed(ORIGINAL, mine, further).flow).toEqual(flowsOf(further)[0]?.music)
+  })
+
   it('keeps its own pedal line when the line cannot be read', () => {
     const own = song({ chords: '{verse} C C C C', tune: 'C4 D4 E4 F4', more: { pedal: 'stamp@4' } })
     const longer = song({ chords: '{verse} C C C C C', tune: 'A3 C4 D4 E4 F4' })
