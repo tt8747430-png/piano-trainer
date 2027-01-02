@@ -35,6 +35,6 @@ it('ends the beam before it', () => {
   expect(beamed(printed(2, 'dashed', 0.5))).toBe(2)
 })
 
-it('is a tick or a short line by its length', () => {
-  expect(printed(2, 'tick', 1)).toMatch(/<barLine[^>]+form="single" len="2" place="7"/)
+it('says that it is a tick, for the drawing to shorten', () => {
+  expect(printed(2, 'tick', 1)).toMatch(/<barLine[^>]+form="single" type="tick"/)
 })

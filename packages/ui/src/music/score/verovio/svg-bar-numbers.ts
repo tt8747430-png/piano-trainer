@@ -1,6 +1,7 @@
 import { svgElement } from './svg-namespace'
 import type { BarNumberLook } from '../bar-labels'
 import { clearAbove } from '../clear-above'
+import type { Extent } from '../layout'
 import { arcOf, boxOf } from './svg-marks'
 import { linesOf } from './svg-staves'
 
@@ -34,8 +35,16 @@ function printedNumber(group: Element): PrintedNumber | null {
   return { group, text, size, left, width, base: Number(text.getAttribute('y') ?? 0) }
 }
 
-const printedNumbers = (element: SVGSVGElement): PrintedNumber[] =>
+const printedNumbers = (element: Element): PrintedNumber[] =>
   [...element.querySelectorAll('g.mNum')].flatMap((group) => printedNumber(group) ?? [])
+
+export const numberBoxes = (element: Element): Extent[] =>
+  printedNumbers(element).map(({ size, left, width, base }) => ({
+    left: left - PAD * size,
+    right: left + width + PAD * size,
+    top: base - (RISE + PAD) * size,
+    bottom: base + PAD * size,
+  }))
 
 const curvesIn = (drawn: Element | null) =>
   [...(drawn?.querySelectorAll('g.slur, g.tie') ?? [])].flatMap((curve) => {

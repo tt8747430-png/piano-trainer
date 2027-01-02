@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { alignChordSymbols } from './svg-chord-align'
+import { boxOf } from './svg-marks'
+import { asDocument, BAR, crotchets, music, printed } from './testing/sample-score'
 import { engraveMei } from './toolkit'
 
 const MEI = `<?xml version="1.0"?><mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.0"><music><body><mdiv><score><scoreDef meter.count="4" meter.unit="4"><staffGrp><staffDef n="1" lines="5" clef.shape="G" clef.line="2"/></staffGrp></scoreDef><section><measure n="1"><staff n="1"><layer n="1"><note pname="c" oct="5" dur="1"/></layer></staff><harm staff="1" tstamp="1">Cmaj7</harm></measure></section></score></mdiv></body></music></mei>`
@@ -36,3 +38,25 @@ describe('chord symbols aligned with their note, as Dorico offers', () => {
     expect(end - x).toBeCloseTo((middle - x) * 2, -1)
   })
 })
+
+it.each(['center', 'right'] as const)(
+  'keeps the bar number under a chord symbol set %s',
+  async (chordAlign) => {
+    const chords = [0, 1, 2].map((bar) => ({ startTick: bar * BAR, symbol: 'F♯m7♭5' }))
+    const [svg = ''] = await printed(music(3, crotchets(3), { chords }), {
+      chordSymbols: true,
+      page: { barNumbers: 'every' },
+      style: { chordAlign },
+    })
+    const page = asDocument(svg)
+    const boxes = (marks: string) =>
+      [...page.querySelectorAll(marks)].flatMap((mark) => boxOf(mark) ?? [])
+    const numbers = boxes('g.mNum')
+    expect(numbers.length).toBeGreaterThan(1)
+    for (const chord of boxes('g.harm'))
+      for (const number of numbers.filter(
+        ({ left, right }) => left < chord.right && right > chord.left,
+      ))
+        expect(chord.bottom).toBeLessThanOrEqual(number.top)
+  },
+)

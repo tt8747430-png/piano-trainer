@@ -24,7 +24,7 @@ export function lettersIn(
   if (!canvas) return null
   const named = namedFamily(svg.ownerDocument, family)
   return (mark) => {
-    const text = mark.querySelector('text')
+    const text = mark.matches('text') ? mark : mark.querySelector('text')
     const [x] = numbers(text?.getAttribute('x') ?? null)
     const [y] = numbers(text?.getAttribute('y') ?? null)
     if (!text || x === undefined || y === undefined) return null

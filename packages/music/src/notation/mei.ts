@@ -1388,9 +1388,9 @@ class Writer {
     const nth = (measure.midBarlines ?? []).findIndex(({ at }) => measure.startTick + at === tick)
     const line = measure.midBarlines?.[nth]
     if (!line || !layer.first) return ''
-    const place = BAR_PLACE[line.barline]?.replaceAll('bar.', '') ?? ''
+    const length = BAR_PLACE[line.barline] ? ` type="${line.barline}"` : ''
     const id = midBarlineId(this.index, nth, this.number(layer.staff))
-    return `<barLine xml:id="${id}" form="${RIGHT[line.barline]}"${place}/>`
+    return `<barLine xml:id="${id}" form="${RIGHT[line.barline]}"${length}/>`
   }
 
   private switchesBetween(

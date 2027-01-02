@@ -2,7 +2,7 @@ import { drawStemlets, featherBeams, liftBeams, liftTies } from './svg-beams'
 import { markPitchClasses, nameHeads } from './svg-note-names'
 import { writtenNotes } from './written-notes'
 import { frameBarNumbers, liftBarNumbers, placePassageNumbers } from './svg-bar-numbers'
-import { drawMidBarlines } from './svg-mid-barlines'
+import { drawMidBarlines, partShortBarlines } from './svg-mid-barlines'
 import { drawPedalMarks } from './svg-pedal-line'
 import { alignChordSymbols } from './svg-chord-align'
 import { alignDynamicsLines } from './svg-dynamics-line'
@@ -322,6 +322,7 @@ function finishMusic(
   drawUnitDots(element)
   drawOpenTimes(element)
   centreFourBarRepeats(element)
+  partShortBarlines(element)
   drawMidBarlines(element)
   shiftLines(element)
   featherBeams(element)
@@ -369,6 +370,8 @@ function sizeMusicText(element: SVGSVGElement, text: PageText) {
 function finishPage(element: SVGSVGElement, score: Score, options: PageDrawing, number: number) {
   const { page } = options
   numberPage(element, number)
+  if (page.barNumbers === 'none')
+    for (const number of element.querySelectorAll('g.mNum')) number.remove()
   const over = overChords(score, options)
   if (over) clearRoomOverChords(element, page)
   sizeMusicText(element, pageTextOf(page.styles))
@@ -380,8 +383,6 @@ function finishPage(element: SVGSVGElement, score: Score, options: PageDrawing, 
   turnBeamlets(element, score)
   drawStresses(element)
   giveMarkLooks(element)
-  if (page.barNumbers === 'none')
-    for (const number of element.querySelectorAll('g.mNum')) number.remove()
   liftBarNumbers(element, page.barNumberFrame)
   frameBarNumbers(element, page.barNumberFrame)
   moveSystems(element, score, page)

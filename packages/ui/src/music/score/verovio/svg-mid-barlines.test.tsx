@@ -1,6 +1,8 @@
 import { expect, it } from 'vitest'
 import { numbers } from './svg-glyphs'
 import { drawMidBarlines } from './svg-mid-barlines'
+import { linesOf, stavesIn } from './svg-staves'
+import { BEAT, crotchets, leftHand, music, onScreen } from './testing/sample-score'
 import { engraveMei } from './toolkit'
 
 const HALF = '<note pname="c" oct="4" dur="2"/>'
@@ -32,3 +34,25 @@ it.each([
     Array.from({ length: count }, () => [top, bottom]),
   )
 })
+
+it.each(['tick', 'short'] as const)(
+  'draws a %s barline inside a bar as long as one at its end, on each staff',
+  async (barline) => {
+    const score = music(2, [...crotchets(2), ...leftHand(2)], {}, (bar) =>
+      bar === 0 ? { midBarlines: [{ at: 2 * BEAT, barline }] } : { barline },
+    )
+    const { host } = await onScreen(score)
+    const reaches = (line: string, measure: string) => {
+      const staves = stavesIn(host.querySelector(measure)).flatMap((staff) => linesOf(staff) ?? [])
+      return pathsOf(host.querySelector(`${measure} > ${line}`)).map(
+        ([, from = 0, , to = 0], at) => [
+          from - (staves[at]?.top ?? 0),
+          to - (staves[at]?.top ?? 0),
+        ],
+      )
+    }
+    const inside = reaches('#bm-0-barline', '#m-0')
+    expect(inside).toHaveLength(2)
+    expect(reaches('g.barLine', '#m-1')).toEqual(inside)
+  },
+)

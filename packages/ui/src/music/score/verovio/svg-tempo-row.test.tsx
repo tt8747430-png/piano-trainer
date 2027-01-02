@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import '@/styles/index.css'
+import { pageTextOf, textFamily } from '@piano/music/notation'
 import { numbers } from './svg-glyphs'
 import { lettersIn } from './svg-letters'
 import { raiseTemposOverChords, raiseTemposToLine } from './svg-tempo-row'
+import { crotchets, music, printed } from './testing/sample-score'
 import { engraveMei } from './toolkit'
 
 const FAMILY = 'Georgia, serif'
@@ -30,6 +33,26 @@ describe('a tempo change over the chord symbols, as Dorico places it', () => {
   it('stands clear above the row of chord symbols', async () => {
     const { tempo, chord } = await drawn(CHORD)
     expect(tempo?.bottom).toBeLessThan(chord?.top ?? 0)
+  })
+
+  it('stands clear above the chords for a capo over the chord symbols', async () => {
+    const capo = { symbol: 'G', place: 'above' as const }
+    const score = music(
+      1,
+      crotchets(1),
+      { chords: [{ startTick: 0, symbol: 'B♭', capo }] },
+      () => ({ tempoChanges: [{ tempo: 50, text: 'Lento' }] }),
+    )
+    const [svg = ''] = await printed(score, { chordSymbols: true })
+    const host = document.createElement('div')
+    host.innerHTML = svg
+    const element = host.querySelector('svg')
+    const lettersOf = element && lettersIn(element, textFamily(pageTextOf([]), 'tempo'))
+    const line = element?.querySelector('[data-slot="chord-line"]')
+    const tempo = element?.querySelector('g.tempo')
+    const [baseline = 0] = numbers(line?.getAttribute('y') ?? null)
+    const [size = 0] = numbers(line?.querySelector('tspan')?.getAttribute('font-size') ?? null)
+    expect(tempo && lettersOf?.(tempo)?.bottom).toBeLessThan(baseline - size / 2)
   })
 
   it('stays where it is in music without chord symbols', async () => {

@@ -2,7 +2,7 @@ import { barMarkId, MID_BARLINE_PREFIX } from '@piano/music/notation'
 import { elementsIn } from '../../../lib/elements'
 import { numbers } from './svg-glyphs'
 import { svgElement } from './svg-namespace'
-import { linesOf, stavesIn } from './svg-staves'
+import { linesOf, spaceOf, stavesIn } from './svg-staves'
 
 interface Stretch {
   readonly top: number
@@ -21,6 +21,18 @@ const stretchesOf = (line: Element | null): readonly Stretch[] => {
 
 const lengthOf = (stretches: readonly Stretch[]) =>
   stretches.reduce((sum, { top, bottom }) => sum + bottom - top, 0)
+
+function partOf(line: Element, staff: Element): Stretch | null {
+  const lines = linesOf(staff)
+  if (!lines) return null
+  const space = spaceOf(staff)
+  const middle = (lines.top + lines.bottom) / 2
+  return line.classList.contains('tick')
+    ? { top: lines.top - space / 2, bottom: lines.top + space / 2 }
+    : line.classList.contains('short')
+      ? { top: middle - space, bottom: middle + space }
+      : null
+}
 
 const nthOf = (line: Element) => Number(line.id.split('-')[2])
 
@@ -56,6 +68,17 @@ function strokesOf(line: Element): readonly SVGPathElement[] {
   ]
 }
 
+export function partShortBarlines(svg: SVGSVGElement) {
+  for (const measure of svg.querySelectorAll('g.measure')) {
+    const staves = stavesIn(measure).flatMap((staff) => linesOf(staff) ?? [])
+    for (const path of measure.querySelectorAll(':scope > g.barLine > path')) {
+      const [, from = 0, , to = 0] = numbers(path.getAttribute('d'))
+      const joins = staves.some(({ top, bottom }) => from > top && from < bottom && to > bottom)
+      if (joins) path.remove()
+    }
+  }
+}
+
 export function drawMidBarlines(svg: SVGSVGElement) {
   for (const measure of svg.querySelectorAll('g.measure')) {
     const lines = elementsIn(measure, `g.barLine[id^="${MID_BARLINE_PREFIX}-"]`, SVGGElement)
@@ -76,7 +99,8 @@ export function drawMidBarlines(svg: SVGSVGElement) {
       const dotted = strokes.some((stroke) => stroke.hasAttribute('stroke-linecap'))
       const full = dotted || (own?.top === top && own.bottom === bottom)
       const inset = dotted && own ? top - own.top : 0
-      const runs = full
+      const parts = stavesIn(measure).flatMap((staff) => partOf(line, staff) ?? [])
+      const through = full
         ? joined([...staves, ...whole]).map((run) => ({
             top: run.top + inset,
             bottom: run.bottom - inset,
@@ -85,6 +109,7 @@ export function drawMidBarlines(svg: SVGSVGElement) {
             top: staff.top + top - (own?.top ?? 0),
             bottom: staff.top + bottom - (own?.top ?? 0),
           }))
+      const runs = parts.length > 0 ? parts : through
       line.id = barMarkId(bar, 'barline', nth)
       line.replaceChildren(
         ...strokes.flatMap((stroke) =>
