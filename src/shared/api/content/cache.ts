@@ -1,5 +1,5 @@
 import { isRecord } from '@/shared/lib'
-import { answered, committed } from '@/shared/lib/indexed-db'
+import { answered, committed, databaseOf } from '@/shared/lib/indexed-db'
 import { contentKey, isContentKind, type ContentKind } from './content-kind'
 
 export interface ContentItem {
@@ -49,20 +49,15 @@ function createMemoryContentCache(): ContentCache {
   }
 }
 
-function open(factory: IDBFactory): Promise<IDBDatabase> {
-  const request = factory.open(DATABASE, 1)
-  request.onupgradeneeded = () => {
-    request.result.createObjectStore(STORE, { keyPath: ['kind', 'id'] })
-  }
-  return answered(request)
-}
-
 export function createBrowserContentCache(
   factory: IDBFactory | undefined = globalThis.indexedDB,
 ): ContentCache {
   if (!factory) return createMemoryContentCache()
-  let opened: Promise<IDBDatabase> | null = null
-  const database = () => (opened ??= open(factory))
+  const database = databaseOf(
+    DATABASE,
+    (made) => void made.createObjectStore(STORE, { keyPath: ['kind', 'id'] }),
+    factory,
+  )
   const settle = async <T>(run: () => Promise<T>, otherwise: T): Promise<T> => {
     try {
       return await run()

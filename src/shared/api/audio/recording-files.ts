@@ -1,4 +1,4 @@
-import { answered, committed } from '@/shared/lib/indexed-db'
+import { answered, committed, databaseOf } from '@/shared/lib/indexed-db'
 
 const DATABASE = 'pt-recordings'
 const STORE = 'files'
@@ -10,22 +10,7 @@ export const deviceRecording = (id: string): string => `${DEVICE}${id}`
 const fileId = (src: string): string | null =>
   src.startsWith(DEVICE) ? src.slice(DEVICE.length) : null
 
-async function open(): Promise<IDBDatabase> {
-  const request = indexedDB.open(DATABASE, 1)
-  request.onupgradeneeded = () => {
-    request.result.createObjectStore(STORE)
-  }
-  return answered(request)
-}
-
-let opened: Promise<IDBDatabase> | null = null
-function database(): Promise<IDBDatabase> {
-  opened ??= open().catch((error: unknown) => {
-    opened = null
-    throw error
-  })
-  return opened
-}
+const database = databaseOf(DATABASE, (made) => void made.createObjectStore(STORE))
 
 interface KeptFile {
   readonly file: Blob
