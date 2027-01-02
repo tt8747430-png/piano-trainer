@@ -170,7 +170,7 @@
     "ScreenHeader": "A page’s title, with the way back, its tools and how much it holds.",
     "CodeBlock": "Code with a button to copy it.",
     "ExampleFrame": "An example above its code.",
-    "ControlRow": "A label with its control at the end of the row.",
+    "ControlRow": "A label with its control: beside it on a laptop, at the end of the row on a phone.",
     "SideNav": "The menu down the side of a site.",
     "ChordFunctionTiles": "Chords coloured by function: tonic, subdominant or dominant. They play when pressed.",
     "ProgressionField": "Type a progression in numerals or chord names.",
@@ -181,7 +181,7 @@
     "CountInBeat": "The beat of the count-in, large.",
     "AppNav": "The way between the parts of the app: a sidebar on a laptop, tabs on a phone.",
     "PlayableScore": "A score that follows the music, with a loop to drag.",
-    "Palette": "The editor’s tools for writing music: in the toolbar, at either side of the score, or below it on a phone.",
+    "Palette": "The editor’s tools for writing music: at either side of the score, or below it on a phone.",
     "PropertiesPanel": "Everything about the notes selected in the score.",
     "PracticeCalendar": "The days practised: one month at a time, or the last seven days.",
     "ModePrompt": "Says what the Player is waiting for: the notes to play, or a first note to follow.",
@@ -249,9 +249,6 @@
   },
   "words": {
     "fifth": "Perfect fifth",
-    "clean": "Clean",
-    "slip": "Slip",
-    "pause": "Pause",
     "practise": "Practise",
     "listen": "Listen",
     "skip": "Skip",
@@ -657,14 +654,14 @@
   "stepUse": {
     "50": "A faint wash over a large area",
     "100": "A soft fill at rest",
-    "200": "A soft fill under the pointer",
-    "300": "A soft lower edge; a key in a scale or a chord",
-    "400": "Lighter fills for hands and chord tones; links at night",
+    "200": "Coloured text on a red tint at night",
+    "300": "A key in a scale; links and coloured text at night",
+    "400": "Hands and chord tones; right, wrong and warning at night",
     "500": "The vivid fill: buttons, marks, progress",
-    "600": "A vivid fill under the pointer; signs on white",
-    "700": "The lower edge of a button; coloured text",
-    "800": "Text on yellow; a soft fill at night",
-    "900": "The strongest text on a tint"
+    "600": "Links, voices and the red button; the lower edge of a yellow one",
+    "700": "The lower edge of a blue button; coloured text",
+    "800": "Text on a yellow tint; the lower edge of a red button",
+    "900": "A soft fill at night"
   },
   "layout": {
     "spacingNote": "Seven distances. The closer two things are, the more they belong together.",
@@ -702,7 +699,7 @@
     },
     "use": {
       "rest": "Clearly something to press.",
-      "hover": "One step of colour, at once. Only with a mouse.",
+      "hover": "A light tint of its own ink, at once. Only with a mouse.",
       "focus": "A ring outside the control, for the keyboard.",
       "pressed": "The button goes down like a key.",
       "chosen": "A solid ink fill, grey at night. In a list or a menu, a grey row.",
@@ -766,7 +763,7 @@
     },
     "fills": {
       "title": "Quiet fills",
-      "use": "A field or a row under the pointer. The strong one is for pressed."
+      "use": "A search box, the track under a choice, and a control that is off."
     },
     "lines": {
       "title": "Lines",
@@ -806,7 +803,7 @@
     },
     "inverse": {
       "title": "Inverse",
-      "use": "A bar or tooltip that stays dark by day and by night."
+      "use": "A bar or a message that stays dark by day and by night."
     },
     "tints": {
       "title": "Tints",
@@ -857,9 +854,9 @@
     "text-5xl": "One big value, such as a tempo.",
     "text-4xl": "The title of a page on a laptop; a chord name on its own.",
     "text-3xl": "The title of a page on a phone.",
-    "text-2xl": "The title of a section.",
-    "text-xl": "The title of a group or a window.",
-    "text-lg": "A lead line, a title in a bar.",
+    "text-2xl": "A result, or a number in a summary.",
+    "text-xl": "The title of a section or a window.",
+    "text-lg": "The title of a part, a lead line, a title in a bar.",
     "text-base": "Body text, fields, rows.",
     "text-sm": "Buttons, menus, the second line of a row.",
     "text-xs": "Badges, tooltips, tab names. Nothing is smaller.",
@@ -868,7 +865,7 @@
     "radius-card": "Cards and menus.",
     "radius-window": "Dialogs and sheets.",
     "radius-full": "Avatars, switches, dots, progress.",
-    "shadow-layer": "Menus, pickers, tooltips, and what is being dragged.",
+    "shadow-layer": "Menus, pickers, and what is being dragged.",
     "shadow-window": "Dialogs and sheets.",
     "z-index-toast": "Messages that come and go.",
     "z-index-layer": "Menus, dialogs, sheets.",

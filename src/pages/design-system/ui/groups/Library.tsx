@@ -20,16 +20,17 @@ import { Live, Show, Specimen } from '../Specimen'
 const nothing = () => undefined
 const ok = () => Promise.resolve({ ok: true, value: undefined } as const)
 type Draft = ComponentProps<typeof DraftHistoryRows>['draft']
-const DRAFT_LINE = declaration(`const done = () => Promise.resolve({ ok: true, value: undefined })
+const DRAFT_LINE =
+  declaration(`const done = () => Promise.resolve({ ok: true, value: undefined } as const)
 const draft = {
   drafted: true,
-  saved: 'saved',
+  saved: 'saved' as const,
   reopen: () => undefined,
   keepMine: async () => undefined,
-  publish: () => Promise.resolve({ ok: true, value: '1' }),
+  publish: () => Promise.resolve({ ok: true, value: '1' } as const),
   discard: done,
   restore: done,
-  versions: () => Promise.resolve({ ok: true, value: [] }),
+  versions: () => Promise.resolve({ ok: true, value: [] } as const),
 }`)
 const DRAFT: Draft = written(
   {
@@ -45,11 +46,10 @@ const DRAFT: Draft = written(
   'draft',
   DRAFT_LINE,
 )
-const PUBLISHED: Draft = written(
-  { ...DRAFT, drafted: false },
-  '{ ...draft, drafted: false }',
-  DRAFT_LINE,
-)
+const draftWith = (changes: Partial<Draft>): Draft =>
+  written({ ...DRAFT, ...changes }, (print) => `{ ...draft, ${print(changes).slice(2)}`, DRAFT_LINE)
+const PUBLISHED = draftWith({ drafted: false })
+const SAVES = ['saving', 'offline', 'failed', 'changed'] as const
 type Sorting = NonNullable<ComponentProps<typeof SongTable>['sorting']>
 const SORTED: Pick<Sorting, 'sort' | 'direction'> = { sort: 'title', direction: 'ascending' }
 const MOVING = { songs: [], playlists: [] }
@@ -137,8 +137,8 @@ export function Library() {
     details: 'read',
     readAgain: nothing,
     saves: 0,
-    publish: () => Promise.resolve(),
-    unpublish: () => Promise.resolve(),
+    publish: written(() => Promise.resolve(), 'async () => {}'),
+    unpublish: written(() => Promise.resolve(), 'async () => {}'),
   }))
   return (
     <>
@@ -253,12 +253,11 @@ export function Library() {
       </Specimen>
       <Specimen name="DraftStatus">
         <Show>
-          <DraftStatus draft={{ ...DRAFT, drafted: false, saved: 'saved' }} />
-          <DraftStatus draft={{ ...DRAFT, drafted: true, saved: 'saved' }} />
-          <DraftStatus draft={{ ...DRAFT, drafted: true, saved: 'saving' }} />
-          <DraftStatus draft={{ ...DRAFT, drafted: true, saved: 'offline' }} />
-          <DraftStatus draft={{ ...DRAFT, drafted: true, saved: 'failed' }} />
-          <DraftStatus draft={{ ...DRAFT, drafted: true, saved: 'changed' }} />
+          <DraftStatus draft={PUBLISHED} />
+          <DraftStatus draft={DRAFT} />
+          {SAVES.map((saved) => (
+            <DraftStatus key={saved} draft={draftWith({ saved })} />
+          ))}
         </Show>
       </Specimen>
       <Specimen name="DraftScreen">

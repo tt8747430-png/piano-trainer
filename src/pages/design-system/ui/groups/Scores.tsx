@@ -1,5 +1,5 @@
 import { pageFormat } from '@/entities/piece'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { midi } from '@piano/music'
 import {
   NoteRoll,
@@ -97,7 +97,9 @@ const markOf = (kind: ScoreMark['kind']) =>
 ]`,
   )
 
-const PAGE = pageFormat(undefined)
+const PAGE = written(pageFormat(undefined), 'pageFormat(undefined)', pageFormat)
+const splitLine = (split: number) =>
+  declaration(`const [split, setSplit] = useState(midi(${split}))`, useState, midi)
 
 export function Scores() {
   const { t } = useTranslation('design')
@@ -208,11 +210,6 @@ export function Scores() {
               { figure: '60%', sub: '10 / 16', label: t('shows.accuracy') },
               { figure: '96', label: t('words.tempo') },
             ]}
-            legend={[
-              { mark: 'right', word: t('words.clean') },
-              { mark: 'wrong', word: t('words.slip') },
-              { mark: 'unsure', word: t('words.pause') },
-            ]}
             record={{ best: 88, attempt: 5 }}
           />
         </Show>
@@ -249,7 +246,11 @@ export function Scores() {
               roll={RECORDED}
               playback={PLAYBACK}
               numbered
-              split={{ key: split, onChange: set }}
+              split={written(
+                { key: split, onChange: set },
+                '{ key: split, onChange: setSplit }',
+                splitLine(split),
+              )}
               className="h-40"
             />
           )}

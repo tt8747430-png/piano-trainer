@@ -8,17 +8,28 @@ import {
   Dialog,
   Button,
   FavouriteButton,
+  KeptField,
   Picker,
   PlayButton,
+  SearchWindow,
   say,
   Stepper,
 } from '@piano/ui'
 import { MoveSheet } from '@/features/manage-items'
+import { PlayerSettingsSheet } from '@/widgets/player-setup'
 import { midi, note } from '@piano/music'
 import { codeOf, written } from './code-of'
 
 const nothing = () => undefined
-const Drawn = (_: { size?: object; children: ReactNode | (() => ReactNode) }) => null
+const Drawn = (_: {
+  size?: object
+  marks?: readonly number[]
+  children: ReactNode | (() => ReactNode)
+}) => null
+const HANDS = [
+  { value: 'both', label: 'Both hands' },
+  { value: 'left', label: 'Left hand' },
+]
 const MOVING = { songs: [], playlists: [] }
 
 describe('the code shown under a component', () => {
@@ -58,6 +69,66 @@ describe('the code shown under a component', () => {
       'an object without the fields that are not set',
       <Drawn size={{ width: 4, height: undefined }}>{null}</Drawn>,
       ['<Component size={{ width: 4 }} />'],
+    ],
+    ['an object with nothing in it', <Drawn size={{}}>{null}</Drawn>, ['<Component size={{}} />']],
+    ['a list with nothing in it', <Drawn marks={[]}>{null}</Drawn>, ['<Component marks={[]} />']],
+    [
+      'notes side by side',
+      <Drawn size={{ notes: [note('C'), note('E')] }}>{null}</Drawn>,
+      ["<Component size={{ notes: [note('C'), note('E')] }} />"],
+    ],
+    [
+      'a part inside an object, in brackets when it takes several lines',
+      <Drawn
+        size={{ content: <Picker label="Hands" options={HANDS} value="" onChange={nothing} /> }}
+      >
+        {null}
+      </Drawn>,
+      [
+        '<Component',
+        '  size={{',
+        '    content: (',
+        '      <Picker',
+        '        label="Hands"',
+        '        options={[',
+        "          { value: 'both', label: 'Both hands' },",
+        "          { value: 'left', label: 'Left hand' },",
+        '        ]}',
+        '        value={value}',
+        '        onChange={setValue}',
+        '      />',
+        '    ),',
+        '  }}',
+        '/>',
+      ],
+    ],
+    [
+      'one part on its own, without a fragment around it',
+      <>
+        <Button>Listen</Button>
+      </>,
+      ['<Button>Listen</Button>'],
+    ],
+    [
+      'what a search with no match shows',
+      <SearchWindow
+        open
+        onOpenChange={nothing}
+        title="Search"
+        placeholder="Songs"
+        groups={[]}
+        empty={() => <p>Nothing</p>}
+      />,
+      [
+        '<SearchWindow',
+        '  open={open}',
+        '  onOpenChange={setOpen}',
+        '  title="Search"',
+        '  placeholder="Songs"',
+        '  groups={[]}',
+        '  empty={() => <p>Nothing</p>}',
+        '/>',
+      ],
     ],
     [
       'an icon beside the text',
@@ -121,6 +192,23 @@ it('keeps a value that changes in state', () => {
       '<Stepper label="Bars" value={value} min={1} max={16} onChange={setValue} />',
     ].join('\n'),
   )
+})
+
+it.each([
+  [<KeptField label="Title" value="Nocturne" maxLength={60} onKeep={nothing} />, 'value', 'onKeep'],
+  [
+    <PlayerSettingsSheet page="main" onPage={nothing}>
+      <p>Count-in</p>
+    </PlayerSettingsSheet>,
+    'page',
+    'onPage',
+  ],
+])('keeps in state what a part hands back (%#)', (element, prop, handler) => {
+  const setter = `set${prop.charAt(0).toUpperCase()}${prop.slice(1)}`
+  const code = codeOf(element)
+  expect(code).toContain(`const [${prop}, ${setter}] = useState(`)
+  expect(code).toContain(`${prop}={${prop}}`)
+  expect(code).toContain(`${handler}={${setter}}`)
 })
 
 it.each([

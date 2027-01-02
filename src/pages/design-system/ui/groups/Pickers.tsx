@@ -2,7 +2,7 @@ import { C_MAJOR, note, type Key, type SpelledNote } from '@piano/music'
 import { Group } from '@piano/ui'
 import { MusicPicker, TempoPicker, type TempoValue, type WrittenTime } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
-import { Live, Show, Specimen } from '../Specimen'
+import { Live, Specimen } from '../Specimen'
 
 const nothing = () => undefined
 const KEYS: readonly Key[] = [C_MAJOR, { tonic: note('G'), minor: false }]
@@ -44,26 +44,30 @@ export function Pickers() {
         <Live start={C_MAJOR} wide title={t('shows.openAtOnce')}>
           {(value, set) => <MusicPicker picks="key" look="open" value={value} onChange={set} />}
         </Live>
-        <Show title={t('shows.usualNames')}>
-          <MusicPicker
-            picks="note"
-            label={t('words.root')}
-            value={ROOT}
-            spellings="usual"
-            look="bare"
-            onChange={nothing}
-          />
-        </Show>
-        <Show title={t('shows.inTitle')}>
-          <MusicPicker
-            picks="note"
-            label={t('words.root')}
-            value={ROOT}
-            naming="chord"
-            look="title"
-            onChange={nothing}
-          />
-        </Show>
+        <Live start={ROOT} title={t('shows.usualNames')}>
+          {(value, set) => (
+            <MusicPicker
+              picks="note"
+              label={t('words.root')}
+              value={value}
+              spellings="usual"
+              look="bare"
+              onChange={set}
+            />
+          )}
+        </Live>
+        <Live start={ROOT} title={t('shows.inTitle')}>
+          {(value, set) => (
+            <MusicPicker
+              picks="note"
+              label={t('words.root')}
+              value={value}
+              naming="chord"
+              look="title"
+              onChange={set}
+            />
+          )}
+        </Live>
       </Specimen>
       <Specimen name="TempoPicker">
         <Live start={TEMPO}>

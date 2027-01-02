@@ -57,8 +57,8 @@ export function PlayerSettings() {
   return (
     <>
       <Specimen name="PlayerSettingsSheet">
-        <Live start="main" wide>
-          {(page: string, set) => (
+        <Live start={{ page: 'main', countIn: true }} wide>
+          {(now, set) => (
             <SettingsPanelContext value={t('words.settings')}>
               <SettingsExtrasContext
                 value={{
@@ -76,9 +76,14 @@ export function PlayerSettings() {
                   ],
                 }}
               >
-                <PlayerSettingsSheet page={page} onPage={set}>
+                <PlayerSettingsSheet page={now.page} onPage={(page) => set({ ...now, page })}>
                   <Group>
-                    <Row as="switch" title={t('words.countIn')} checked onCheckedChange={nothing} />
+                    <Row
+                      as="switch"
+                      title={t('words.countIn')}
+                      checked={now.countIn}
+                      onCheckedChange={(countIn) => set({ ...now, countIn })}
+                    />
                   </Group>
                 </PlayerSettingsSheet>
               </SettingsExtrasContext>

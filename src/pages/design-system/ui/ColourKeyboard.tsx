@@ -6,10 +6,12 @@ import { useTranslation } from 'react-i18next'
 import { useLiveVoice } from '@/shared/lib/services'
 import { FAMILIES, INK_ON, rampOf, type Family } from '../model/colours'
 
-const WHITE_KEYS = [60, 62, 64, 65, 67, 69, 71, 72, 74, 76].map(midi)
-const BLACK_AFTER = [0, 1, 3, 4, 5, 7, 8]
+const WHITE_KEYS = [60, 62, 64, 65, 67, 69, 71, 72, 74].map(midi)
+const BLACK_AFTER = [0, 1, 3, 4, 5, 7]
 
-const KEYS = FAMILIES.map((family, at) => ({ family, note: WHITE_KEYS[at] ?? midi(60) }))
+const KEYS = WHITE_KEYS.flatMap((note, at) =>
+  FAMILIES.slice(at, at + 1).map((family) => ({ family, note })),
+)
 
 function ColourKey({
   family,
@@ -85,7 +87,7 @@ export function ColourKeyboard() {
             key={at}
             aria-hidden
             className="pointer-events-none absolute top-0 z-raised h-32 w-[6%] -translate-x-1/2 overflow-hidden rounded-b-control bg-(--p-ink-950) lg:h-44"
-            style={{ left: `${(at + 1) * 10}%` }}
+            style={{ left: `${((at + 1) * 100) / KEYS.length}%` }}
           >
             <span className="absolute inset-x-0 bottom-0 h-3 bg-(--p-ink-700)" />
           </span>

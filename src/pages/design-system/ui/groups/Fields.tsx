@@ -4,8 +4,6 @@ import { Switch } from '@piano/ui/primitives/switch'
 import { Live, Specimen } from '../Specimen'
 import { exampleFilter } from './example-filter'
 
-const nothing = () => undefined
-
 export function Fields() {
   const { t } = useTranslation('design')
   return (
@@ -125,23 +123,23 @@ export function Fields() {
         <Live start="" wide>
           {(value, set) => <SearchBox label={t('words.search')} value={value} onChange={set} />}
         </Live>
-        <Live start="any" wide title={t('shows.withFilter')}>
-          {(level, set) => (
+        <Live start={{ text: '', level: 'any' }} wide title={t('shows.withFilter')}>
+          {(now, set) => (
             <SearchBox
               label={t('words.search')}
-              value=""
-              onChange={nothing}
+              value={now.text}
+              onChange={(text) => set({ ...now, text })}
               filter={exampleFilter({
                 id: 'level',
                 title: t('words.level'),
-                value: level,
+                value: now.level,
                 any: 'any',
                 options: [
                   { value: 'any', label: t('words.anyLevel') },
                   { value: 'easy', label: t('words.easy') },
                   { value: 'hard', label: t('words.hard') },
                 ],
-                onChange: set,
+                onChange: (level) => set({ ...now, level }),
               })}
             />
           )}

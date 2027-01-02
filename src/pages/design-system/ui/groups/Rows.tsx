@@ -1,6 +1,7 @@
-import { written } from '../../model/code-of'
+import { declaration, stateOf, written } from '../../model/code-of'
 import { Link } from '@tanstack/react-router'
 import { Bell, Check, Music, Pencil, Trash2 } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Ground,
@@ -34,6 +35,10 @@ const LEVELS = [
 ] as const
 const TABLE: { readonly direction: 'ascending' | 'descending' } = { direction: 'ascending' }
 const TICKED: readonly string[] = ['song']
+const TICKS = declaration(
+  (print) => `const [ticked, setTicked] = useState<readonly string[]>(${print(TICKED)})`,
+  useState,
+)
 const nothing = () => undefined
 const songLink = written(() => <a href="#ItemTable" />, '() => <a href="#ItemTable" />')
 const COVERS = [
@@ -64,8 +69,15 @@ export function Rows() {
   const levelOf = written(({ level }: Song) => level, '({ level }) => level')
   const songActions = [
     { key: 'edit', label: t('words.edit'), icon: Pencil, onSelect: nothing },
-    { key: 'delete', label: t('words.delete'), icon: Trash2, onSelect: nothing },
+    {
+      key: 'delete',
+      label: t('words.delete'),
+      icon: Trash2,
+      destructive: true,
+      onSelect: nothing,
+    },
   ]
+  const actionsLine = declaration((print) => `const actions = ${print(songActions)}`)
   return (
     <>
       <Specimen name="Group">
@@ -124,7 +136,11 @@ export function Rows() {
               level="section"
               title={t('words.practice')}
               value={t('words.easy')}
-              fold={{ open, toggle: () => set(!open) }}
+              fold={written(
+                { open, toggle: () => set(!open) },
+                '{ open, toggle: () => setOpen(!open) }',
+                stateOf('open', open).line,
+              )}
             >
               <p>{t('words.countInHelp')}</p>
             </Group>
@@ -287,26 +303,7 @@ export function Rows() {
                   {t('words.learned')}
                 </Badge>
               }
-              controls={
-                <ActionMenu
-                  label={t('words.song')}
-                  actions={[
-                    {
-                      key: 'delete',
-                      label: t('words.delete'),
-                      icon: Trash2,
-                      destructive: true,
-                      onSelect: nothing,
-                    },
-                    {
-                      key: 'edit',
-                      label: t('words.edit'),
-                      icon: Pencil,
-                      onSelect: nothing,
-                    },
-                  ]}
-                />
-              }
+              controls={<ActionMenu label={t('words.song')} actions={songActions} />}
               onClick={nothing}
             />
           </Group>
@@ -370,16 +367,18 @@ export function Rows() {
                 ({ title }: Song) => (
                   <PlayButton label={title} playing={false} onPlay={nothing} />
                 ),
-                '({ title }) => <PlayButton label={title} playing={false} onPlay={play} />',
+                `({ title }) => (
+  <PlayButton label={title} playing={false} onPlay={() => {}} />
+)`,
                 PlayButton,
               )}
               rowActions={written(
                 ({ title }: Song) => (
                   <ActionMenu label={title} actions={songActions} />
                 ),
-                (print) =>
-                  `({ title }) => (\n  <ActionMenu label={title} actions={${print(songActions)}} />\n)`,
+                '({ title }) => <ActionMenu label={title} actions={actions} />',
                 ActionMenu,
+                actionsLine,
               )}
             />
           )}
@@ -396,13 +395,26 @@ export function Rows() {
               nameOf={titleOf}
               rowLink={songLink}
               selection={{
-                has: (id) => ticked.includes(id),
-                choose: (ids, on) =>
-                  set(
-                    songs
-                      .map(({ id }) => id)
-                      .filter((id) => (ids.includes(id) ? on : ticked.includes(id))),
-                  ),
+                has: written(
+                  (id: string) => ticked.includes(id),
+                  '(id) => ticked.includes(id)',
+                  TICKS,
+                ),
+                choose: written(
+                  (ids: readonly string[], on: boolean) =>
+                    set(
+                      on
+                        ? [...new Set([...ticked, ...ids])]
+                        : ticked.filter((id) => !ids.includes(id)),
+                    ),
+                  `(ids, on) =>
+  setTicked(
+    on
+      ? [...new Set([...ticked, ...ids])]
+      : ticked.filter((id) => !ids.includes(id)),
+  )`,
+                  TICKS,
+                ),
               }}
             />
           )}

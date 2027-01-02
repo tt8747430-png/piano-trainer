@@ -1,5 +1,14 @@
 import { useState, type ReactNode } from 'react'
 import {
+  catalogCourseSource,
+  composeCourses,
+  CoursesProvider,
+  createPersonalStore,
+  personalCourseSource,
+  personalLessonSource,
+} from '@/entities/course'
+import { catalogLessonSource, composeLessons, LessonsProvider } from '@/entities/lesson'
+import {
   CollectionsProvider,
   composeCollections,
   createLibraryStore,
@@ -39,6 +48,7 @@ import {
   VoicingsStoreProvider,
 } from '@/entities/voicing-library'
 import { songCollectionSource } from '@/features/manage-items'
+import { filesContent } from '@/shared/api/content'
 import { ContentEditingProvider } from '@/shared/lib/content-editing'
 import { GroupsProvider } from '@/shared/lib/groups'
 import { PublicLibraryProvider } from '@/shared/lib/public-library'
@@ -51,6 +61,11 @@ function createStandIns() {
   const pieces = createPiecesStore(saving)
   const practiceLibrary = createPracticeLibraryStore(saving)
   const voicings = createVoicingsStore(saving)
+  const personal = createPersonalStore(saving)
+  const lessons = composeLessons([
+    catalogLessonSource(filesContent()),
+    personalLessonSource(personal),
+  ])
   const songs = composeSongs([catalogSongSource, personalSongSource(pieces)])
   return {
     library,
@@ -58,6 +73,8 @@ function createStandIns() {
     practiceLibrary,
     voicings,
     songs,
+    lessons,
+    courses: composeCourses([catalogCourseSource, personalCourseSource(personal, lessons)]),
     settings: createSettingsStore(saving),
     progress: createProgressStore(saving),
     recordings: createRecordingsStore(saving),
@@ -101,7 +118,11 @@ export function StandIns({ children }: { children: ReactNode }) {
                         <LibraryStoreProvider store={held.library}>
                           <VoicingsStoreProvider store={held.voicings}>
                             <CollectionsProvider repositories={held.collections}>
-                              {children}
+                              <LessonsProvider repository={held.lessons}>
+                                <CoursesProvider repository={held.courses}>
+                                  {children}
+                                </CoursesProvider>
+                              </LessonsProvider>
                             </CollectionsProvider>
                           </VoicingsStoreProvider>
                         </LibraryStoreProvider>

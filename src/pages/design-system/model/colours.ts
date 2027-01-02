@@ -59,7 +59,7 @@ const NOT_COLOURS = /^(shadow|window|mark-wash)/
 const JOBS = {
   text: /^(muted-)?foreground$/,
   surfaces: /^(background|card|popover)$/,
-  fills: /^muted(-strong)?$/,
+  fills: /^muted$/,
   lines: /^(layer-edge|border|input|ring)$/,
   acts: /^primary/,
   plays: /^play/,

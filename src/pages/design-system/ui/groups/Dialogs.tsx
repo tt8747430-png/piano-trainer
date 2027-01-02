@@ -169,19 +169,25 @@ export function Dialogs() {
             </>
           )}
         </Live>
-        <Live start={false} title={t('shows.sideColumn')}>
-          {(open, set) => (
+        <Live start={{ open: false, text: '' }} title={t('shows.sideColumn')}>
+          {(now, set) => (
             <>
-              {opener(set)}
+              {opener((open) => set({ ...now, open }))}
               <Dialog
                 size="large"
                 dismiss="done"
-                open={open}
-                onOpenChange={set}
+                open={now.open}
+                onOpenChange={(open) => set({ ...now, open })}
                 title={t('words.settings')}
                 nav={{
                   label: t('words.settings'),
-                  content: <SearchBox label={t('words.search')} value="" onChange={nothing} />,
+                  content: (
+                    <SearchBox
+                      label={t('words.search')}
+                      value={now.text}
+                      onChange={(text) => set({ ...now, text })}
+                    />
+                  ),
                 }}
               >
                 <p>{t('words.countInHelp')}</p>

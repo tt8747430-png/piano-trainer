@@ -13,6 +13,7 @@ import {
   Stepper,
 } from '@piano/ui'
 import { Switch } from '@piano/ui/primitives/switch'
+import { declaration, written } from '../../model/code-of'
 import { Live, Specimen } from '../Specimen'
 
 const HANDS = ['both', 'right', 'left'] as const
@@ -22,10 +23,20 @@ const COLOUR: Paint = 'sky'
 const BOTH: Hands[] = [FIRST]
 
 const PHRASES = [2, 4, 8, 16]
+const LOCALE = declaration('const locale = useLocale()', useLocale)
+
 export function Choices() {
   const { t } = useTranslation('design')
   const locale = useLocale()
-  const percent = (value: number) => formatPercent(locale, value)
+  const percent = written(
+    (value: number) => formatPercent(locale, value),
+    '(value) => formatPercent(locale, value)',
+    LOCALE,
+    formatPercent,
+  )
+  const nameActions = [
+    { key: 'edit', label: t('words.edit'), icon: Pencil, onSelect: () => undefined },
+  ]
   const { t: common } = useTranslation('common')
   const hands = HANDS.map((value) => ({ value, label: t(`hands.${value}`) }))
   return (
@@ -57,18 +68,17 @@ export function Choices() {
               options={hands}
               value={value}
               onChange={set}
-              controls={({ label }) => (
-                <ActionMenu
-                  label={label}
-                  actions={[
-                    {
-                      key: 'edit',
-                      label: t('words.edit'),
-                      icon: Pencil,
-                      onSelect: () => undefined,
-                    },
-                  ]}
-                />
+              controls={written(
+                ({ label }: { label: string }) => (
+                  <ActionMenu label={label} actions={nameActions} />
+                ),
+                (print) => `({ label }) => (
+  <ActionMenu
+    label={label}
+    actions={${print(nameActions)}}
+  />
+)`,
+                ActionMenu,
               )}
             />
           )}

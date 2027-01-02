@@ -6,7 +6,7 @@ import * as document from '@/widgets/document'
 import * as playerSetup from '@/widgets/player-setup'
 import * as library from '@/entities/library'
 import { catalogPatterns } from '@/entities/pattern'
-import { arrangePiece, ownChoice, readDraft } from '@/entities/piece'
+import { arrangePiece, ownChoice, pageFormat, readDraft } from '@/entities/piece'
 import * as playback from '@/features/playback'
 import * as itemHead from '@/widgets/item-head'
 import * as editScore from '@/features/edit-score'
@@ -22,6 +22,7 @@ import * as checkbox from '@piano/ui/primitives/checkbox'
 import * as kbd from '@piano/ui/primitives/kbd'
 import * as slider from '@piano/ui/primitives/slider'
 import * as switches from '@piano/ui/primitives/switch'
+import { formatPercent, useLocale } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
 import * as trainer from '@/features/trainer'
 import {
@@ -51,7 +52,7 @@ import { notate } from '@piano/music/notation'
 
 const WIDTH = 80
 const NOTHING = '() => {}'
-const DRAWS = ['foot', 'children']
+const DRAWS = ['foot', 'children', 'empty']
 const PITCH = 'pitch'
 const PITCHED = ['keys', 'range', 'marks', 'letters', 'selected', 'wrong', 'down']
 
@@ -82,10 +83,11 @@ const SOURCES = new Map<unknown, Source>(
     '@piano/ui/primitives/kbd': kbd,
     '@piano/ui/primitives/slider': slider,
     '@piano/ui/primitives/switch': switches,
+    '@piano/ui/lib': { formatPercent, useLocale },
     '@piano/ui': kit,
     '@/entities/library': library,
     '@/entities/pattern': { catalogPatterns },
-    '@/entities/piece': { arrangePiece, ownChoice, readDraft },
+    '@/entities/piece': { arrangePiece, ownChoice, pageFormat, readDraft },
     '@/features/trainer': trainer,
     '@/features/playback': playback,
     '@/features/manage-items': manageItems,
@@ -133,9 +135,12 @@ const SETS: Readonly<Record<string, readonly string[]>> = {
   onChange: ['value', 'on'],
   onCheckedChange: ['checked'],
   onCommit: ['value'],
+  onKeep: ['value'],
   onName: ['name'],
   onOpen: ['open'],
   onOpenChange: ['open'],
+  onPage: ['page'],
+  onShown: ['shown'],
   onValue: ['value'],
   onValueChange: ['value'],
 }
@@ -164,8 +169,6 @@ export const propsOf = (element: ReactElement): Props =>
 const indented = (text: string) => text.replace(/^(?=.)/gm, '  ')
 const quoted = (text: string) =>
   `'${text.replaceAll('\\', '\\\\').replaceAll("'", "\\'").replaceAll('\n', '\\n')}'`
-const isSeveral = (value: unknown) => isRecord(value) && Object.keys(value).length > 1
-
 const isNode = (value: unknown): value is ReactNode =>
   ['string', 'number'].includes(typeof value) || Array.isArray(value) || isValidElement(value)
 
@@ -196,6 +199,9 @@ const wordsFor = (value: unknown) =>
     ? words.get(keyOf(value))
     : undefined
 
+const isSeveral = (value: unknown) =>
+  isRecord(value) && !isSpelled(value) && !wordsFor(value) && Object.keys(value).length > 1
+
 export function written<F extends object>(run: F, text: Text, ...uses: readonly unknown[]): F {
   words.set(keyOf(run), { text, uses })
   return run
@@ -203,6 +209,19 @@ export function written<F extends object>(run: F, text: Text, ...uses: readonly 
 
 export const declaration = (text: Text, ...uses: readonly unknown[]): object =>
   written({}, text, ...uses)
+
+const setterOf = (name: string) => `set${name.charAt(0).toUpperCase()}${name.slice(1)}`
+
+export function stateOf(name: string, start: unknown) {
+  const setter = setterOf(name)
+  return {
+    setter,
+    line: declaration(
+      (print) => `const [${name}, ${setter}] = useState(${print(start)})`,
+      useState,
+    ),
+  }
+}
 
 function printer() {
   const imports = new Map<string, Set<string>>()
@@ -223,7 +242,7 @@ function printer() {
     const count = (taken.get(prop) ?? 0) + 1
     taken.set(prop, count)
     const name = count === 1 ? prop : `${prop}${count}`
-    const set = `set${name.charAt(0).toUpperCase()}${name.slice(1)}`
+    const set = setterOf(name)
     used(useState)
     const type = prop === 'value' ? typeOfValue(component, props) : undefined
     if (type) imports.get(MUSIC_ENTRY)?.add(`type ${type}`)
@@ -309,6 +328,7 @@ function printer() {
       return `new Map([\n${rows.join('\n')}\n])`
     }
     if (Array.isArray(value)) {
+      if (value.length === 0) return '[]'
       if (inner && value.every((each) => typeof each === 'number'))
         return `[${value.join(', ')}].map(${used(midi)})`
       const flat = `[${value.map((each) => valueOf(each, Infinity)).join(', ')}]`
@@ -320,8 +340,13 @@ function printer() {
     if ('$$typeof' in value) return used(value)
     if (isSpelled(value)) return spelledOf(value)
     const entries = Object.entries(value).filter(([, each]) => each !== undefined)
-    const pair = ([key, each]: [string, unknown], width: number) =>
-      `${key}: ${valueOf(each, width, key.length + 3, inner || key)}`
+    if (entries.length === 0) return '{}'
+    const pair = ([key, each]: [string, unknown], width: number) => {
+      const code = valueOf(each, width, key.length + 3, inner || key)
+      return isValidElement(each) && code.includes('\n')
+        ? `${key}: (\n${indented(code)}\n)`
+        : `${key}: ${code}`
+    }
     const flat = `{ ${entries.map((each) => pair(each, Infinity)).join(', ')} }`
     if (before + flat.length <= room && !flat.includes('\n')) return flat
     return `{\n${entries.map((each) => indented(`${pair(each, room - 2)},`)).join('\n')}\n}`
@@ -382,7 +407,8 @@ function printer() {
           insideOf(propsOf(element)).some(
             (child) => isValidElement(child) && 'onOpenChange' in propsOf(child),
           )
-        return elementOf(element, WIDTH)
+        const [only, ...others] = element.type === Fragment ? insideOf(propsOf(element)) : []
+        return elementOf(others.length === 0 && isValidElement(only) ? only : element, WIDTH)
       })
       .join('\n')
     const lines = [...imports]

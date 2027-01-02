@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { FilterRow } from '@piano/ui'
+import { written } from '../../model/code-of'
 import { Live, Specimen } from '../Specimen'
 import { exampleFilter } from './example-filter'
 
@@ -40,7 +41,7 @@ export function Filters() {
         {(now, set) => (
           <FilterRow
             filters={filtersOf(now, set)}
-            onClear={() => set({ ...now, level: ANY })}
+            onClear={written(() => set({ ...now, level: ANY }), `() => setLevel('${ANY}')`)}
             {...(now.level === ANY ? {} : { hidden: { shown: 4, count: 20 } })}
           />
         )}

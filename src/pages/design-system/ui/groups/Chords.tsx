@@ -8,6 +8,7 @@ import {
 } from '@piano/ui/music'
 import { chordList, PrintedChordList } from '@piano/ui/score'
 import { useTranslation } from 'react-i18next'
+import { written } from '../../model/code-of'
 import { Live, Show, Specimen } from '../Specimen'
 
 const LINE = 'I vi IV V'
@@ -53,11 +54,16 @@ const SONG_CHORDS: readonly DrawnChord[] = [
   },
 ]
 
-const ON_PAPER = chordList(['G', 'D/F#', 'Em7', 'C/D', 'Cmaj9', 'Bm7b5'], {
-  width: 480,
-  most: 400,
-  name: 16,
-})
+const PRINTED = ['G', 'D/F#', 'Em7', 'C/D', 'Cmaj9', 'Bm7b5']
+const ROOM = { width: 480, most: 400, name: 16 }
+const ON_PAPER = written(
+  chordList(PRINTED, ROOM),
+  (print) => `chordList(
+  ${print(PRINTED)},
+  ${print(ROOM)},
+)`,
+  chordList,
+)
 
 export function Chords() {
   const { t } = useTranslation('design')

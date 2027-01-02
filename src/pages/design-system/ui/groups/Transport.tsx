@@ -28,23 +28,6 @@ interface Transporting {
   readonly options: boolean
 }
 
-interface ShownTransport {
-  readonly now: Transporting
-  readonly set: (next: Transporting) => void
-}
-
-function OptionsButton({ now, set }: ShownTransport) {
-  const { t } = useTranslation('design')
-  return (
-    <Button
-      icon={Volume2}
-      label={t('words.settings')}
-      pressed={now.options}
-      onClick={() => set({ ...now, options: !now.options })}
-    />
-  )
-}
-
 const songBar = (
   now: typeof BAND,
   set: (next: typeof BAND) => void,
@@ -76,7 +59,7 @@ const songBar = (
 
 export function Transport() {
   const { t } = useTranslation('design')
-  const playback = (now: Transporting, set: ShownTransport['set']) => ({
+  const playback = (now: Transporting, set: (next: Transporting) => void) => ({
     playing: now.playing,
     playLabel: t('words.practise'),
     loop: now.loop,
@@ -85,6 +68,14 @@ export function Transport() {
     onPlay: () => set({ ...now, playing: !now.playing }),
     onLoop: () => set({ ...now, loop: !now.loop }),
   })
+  const options = (now: Transporting, set: (next: Transporting) => void) => (
+    <Button
+      icon={Volume2}
+      label={t('words.settings')}
+      pressed={now.options}
+      onClick={() => set({ ...now, options: !now.options })}
+    />
+  )
   return (
     <>
       <Specimen name="PlayerBar">
@@ -123,7 +114,7 @@ export function Transport() {
                       label: t('words.metronome'),
                       onToggle: () => set({ ...now, metronome: !now.metronome }),
                     },
-                    options: <OptionsButton now={now} set={set} />,
+                    options: options(now, set),
                   }}
                 >
                   <span className="flex-1" />
@@ -142,7 +133,7 @@ export function Transport() {
               form="phone"
               transport={{
                 playback: playback(now, set),
-                options: <OptionsButton now={now} set={set} />,
+                options: options(now, set),
               }}
             >
               <Button label={t('words.actions')} icon={Menu} className="ms-auto" />
