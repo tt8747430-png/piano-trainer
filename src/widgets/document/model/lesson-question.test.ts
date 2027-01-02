@@ -8,6 +8,7 @@ import {
   questionKeys,
   questionReducer,
   questionRoom,
+  answerSounds,
   whyWrong,
   type QuestionState,
   openQuestions,
@@ -19,6 +20,7 @@ const G_SHARP_4 = midi(68)
 const B4 = midi(71)
 const E3 = midi(52)
 const C4 = midi(60)
+const C5 = midi(72)
 
 const tap = (chord: string, keys: readonly Midi[]): QuestionState => {
   const answer = questionAnswer({ chord })
@@ -45,12 +47,50 @@ describe('correcting a wrong answer', () => {
     expect(tap('C/E', [C4, E4, G4]).stage).toBe('wrong')
     expect(tap('C/E', [C4, E4, G4, E3]).stage).toBe('right')
   })
+
+  it('lets a higher key take the place of the wrong bass', () => {
+    expect(tap('C/E', [C4, E4, G4, C5])).toEqual({ stage: 'right', chosen: [E4, G4, C5] })
+  })
+
+  it('takes the wrong bass away when it is pressed again', () => {
+    expect(tap('C/E', [C4, E4, G4, C4])).toEqual({ stage: 'choosing', chosen: [E4, G4] })
+  })
 })
 
 it('keeps a right answer right, whatever key is touched next', () => {
   expect(tap('E', [E4, G_SHARP_4, B4, G4])).toEqual({
     stage: 'right',
     chosen: [E4, G_SHARP_4, B4],
+  })
+})
+
+describe('how an answer sounds', () => {
+  const heard = (...args: Parameters<typeof answerSounds>) =>
+    answerSounds(...args)
+      .toSorted((a, b) => a.at - b.at)
+      .map((sound) => sound.midi)
+
+  it.each<[string, Parameters<typeof answerSounds>[0], readonly Midi[], readonly Midi[]]>([
+    [
+      'notes going down, from the top',
+      { notes: ['G', 'E', 'C'], falling: true },
+      [C4, G4, E4],
+      [G4, E4, C4],
+    ],
+    [
+      'notes going up, from the bottom',
+      { notes: ['C', 'E', 'G'], rising: true },
+      [G4, C4, E4],
+      [C4, E4, G4],
+    ],
+    ['notes of no set order, as they were asked', { notes: ['E', 'C'] }, [C4, E4], [E4, C4]],
+  ])('plays %s', (_, answer, chosen, keys) => {
+    expect(heard(answer, chosen)).toEqual(keys)
+  })
+
+  it('plays a chord at once', () => {
+    const sounds = answerSounds({ chord: 'C' }, [C4, E4, G4])
+    expect(new Set(sounds.map(({ at }) => at)).size).toBe(1)
   })
 })
 

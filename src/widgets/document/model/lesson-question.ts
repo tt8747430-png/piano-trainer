@@ -16,7 +16,7 @@ import {
   type PitchClass,
   type SpelledNote,
 } from '@piano/music'
-import { chordSounds, type NoteSound } from '@/shared/lib/schedule'
+import { chordSounds, notesInTurn, type NoteSound } from '@/shared/lib/schedule'
 import { placeExample } from './chord-example'
 
 export interface QuestionAnswer extends ShownKeys {
@@ -101,8 +101,23 @@ export function questionAnswer(
   return { keys, marks, inOrder: order !== null, opensAt }
 }
 
+function asAsked(
+  answer: Extract<LessonAnswer, { readonly notes: readonly string[] }>,
+  keys: readonly Midi[],
+): readonly Midi[] {
+  const upwards = lowFirst(keys)
+  if (answer.rising) return upwards
+  if (answer.falling) return upwards.toReversed()
+  const asked = answer.notes.map((name) => {
+    const spelled = parseNoteName(name)
+    return spelled && pitchClassOf(spelled)
+  })
+  const turn = (key: Midi) => asked.indexOf(pitchClass(key))
+  return upwards.toSorted((a, b) => turn(a) - turn(b))
+}
+
 export const answerSounds = (answer: LessonAnswer, keys: readonly Midi[]): NoteSound[] =>
-  chordSounds(keys, { arpeggio: 'notes' in answer })
+  'chord' in answer ? chordSounds(keys, { arpeggio: false }) : notesInTurn(asAsked(answer, keys))
 
 export const questionId = (section: number, block: number): string => `${section}.${block}`
 
@@ -179,7 +194,9 @@ type QuestionEvent =
 function corrected(chosen: readonly Midi[], key: Midi, answer: QuestionAnswer): readonly Midi[] {
   const { wrong } = checkedOf(chosen, answer)
   if (wrong.has(key)) return toggled(chosen, key)
-  return [...new Set([...chosen.filter((each) => !wrong.has(each)), key])]
+  const kept = [...new Set([...chosen.filter((each) => !wrong.has(each)), key])]
+  const bass = wrongBass(chosen, answer)
+  return wrongBass(kept, answer) === undefined ? kept : kept.filter((each) => each !== bass)
 }
 
 export function questionReducer(state: QuestionState, event: QuestionEvent): QuestionState {

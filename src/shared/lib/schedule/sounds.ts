@@ -17,20 +17,29 @@ export function barSounds(
 const BLOCK = { duration: 1.6, velocity: 0.18 } as const
 const ARPEGGIO = { gap: 0.22, duration: 1.4, velocity: 0.2 } as const
 
+export const notesInTurn = (keys: readonly Midi[], level = 1): NoteSound[] =>
+  keys.map((key, i) => ({
+    kind: 'note',
+    midi: key,
+    at: i * ARPEGGIO.gap,
+    duration: ARPEGGIO.duration,
+    velocity: ARPEGGIO.velocity * level,
+  }))
+
 export function chordSounds(
   keys: readonly Midi[],
   options: { readonly arpeggio: boolean; readonly level?: number },
 ): NoteSound[] {
   const level = options.level ?? 1
-  return [...keys]
-    .sort((a, b) => a - b)
-    .map((key, i) => ({
-      kind: 'note',
-      midi: key,
-      at: options.arpeggio ? i * ARPEGGIO.gap : 0,
-      duration: options.arpeggio ? ARPEGGIO.duration : BLOCK.duration,
-      velocity: (options.arpeggio ? ARPEGGIO.velocity : BLOCK.velocity) * level,
-    }))
+  const upwards = keys.toSorted((a, b) => a - b)
+  if (options.arpeggio) return notesInTurn(upwards, level)
+  return upwards.map((key) => ({
+    kind: 'note',
+    midi: key,
+    at: 0,
+    duration: BLOCK.duration,
+    velocity: BLOCK.velocity * level,
+  }))
 }
 
 const NEXT_AFTER = { block: 1.1, roll: 0.7 } as const

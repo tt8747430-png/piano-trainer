@@ -61,6 +61,17 @@ it('shows the microphone as on only while the question waits for an answer', asy
   await expect.element(microphone).toHaveAttribute('aria-pressed', 'true')
 })
 
+it('goes on hearing the microphone after a wrong answer', async () => {
+  vi.spyOn(navigator.mediaDevices, 'getUserMedia').mockReturnValue(new Promise(() => {}))
+  await render(block(true))
+  const microphone = page.getByRole('button', { name: /microphone/i })
+  await microphone.click()
+  await page.getByRole('button', { name: /^D ?4/ }).click()
+  await expect.element(page.getByText(/^Not quite/)).toBeVisible()
+  await expect.element(microphone).toBeEnabled()
+  await expect.element(microphone).toHaveAttribute('aria-pressed', 'true')
+})
+
 it('prints no key names until it is answered', async () => {
   const { container } = await render(block(false))
   const printed = () =>

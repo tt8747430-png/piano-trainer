@@ -38,6 +38,7 @@ export {
 export {
   barSounds,
   chordSounds,
+  notesInTurn,
   chordsInTurn,
   turnStarts,
   INTERVAL_WAYS,

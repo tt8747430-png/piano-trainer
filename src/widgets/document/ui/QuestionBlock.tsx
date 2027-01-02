@@ -59,7 +59,7 @@ export function QuestionBlock({
   const keys = questionKeys(state, answer)
   const count = chosenOf(state.chosen, answer)
   const choose = (key: Midi) => {
-    if (!waitsForKeys(state)) return
+    if (!waiting) return
     const event = { type: 'toggle', key, answer } as const
     const next = questionReducer(state, event)
     dispatch(event)
@@ -74,15 +74,16 @@ export function QuestionBlock({
     choose(key)
   }
   const choosing = state.stage === 'choosing'
+  const waiting = waitsForKeys(state)
   useEffect(() => {
     if (!choosing) outcome.current?.scrollIntoView({ block: 'nearest' })
   }, [choosing, state.stage])
   useImperativeHandle(ref, () => {
     if (!figure.current) throw new Error('A question is asked before it is drawn')
-    return { figure: figure.current, waiting: waitsForKeys(state), play }
+    return { figure: figure.current, waiting, play }
   })
-  const microphone = useMicrophoneNotes(listening && choosing, play)
-  const hearing = choosing && microphone.listening.kind === 'on'
+  const microphone = useMicrophoneNotes(listening && waiting, play)
+  const hearing = waiting && microphone.listening.kind === 'on'
   const why = state.stage === 'wrong' ? whyWrong(state, answer) : null
   const wrongLine =
     why === null
@@ -121,7 +122,7 @@ export function QuestionBlock({
             icon={Mic}
             label={t('question.microphone.label')}
             pressed={hearing}
-            disabled={!choosing}
+            disabled={!waiting}
             onClick={() => microphone.turn(!hearing)}
           />
         </div>
