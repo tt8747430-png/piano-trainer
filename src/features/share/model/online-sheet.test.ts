@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { createPiecesStore } from '@/entities/piece'
+import { createPiecesStore, MOST_CHORD_TRACKS, personalSongId } from '@/entities/piece'
 import type { ChordSharePort, OnlineSheet } from '@/shared/api/chord-share'
 import { saveNow } from '@/shared/lib/saved-store'
 import { createMemoryStorage } from '@/shared/lib/safe-storage'
@@ -43,7 +43,7 @@ async function sharedSheet(body: string) {
   const opensApp = () => createPiecesStore({ storage, otherTabs: new EventTarget() })
   const store = opensApp()
   const opened = await openLink(port, store, LINK)
-  const id = opened.ok ? (opened.value ?? '') : ''
+  const id = opened.ok && opened.value.as === 'sheet' ? opened.value.id : ''
   const song = (of = store) => of.getState().songs.find((each) => each.id === id)
   const lines = (of = store) => song(of)?.lines
   return {
@@ -225,4 +225,18 @@ it('sends what was saved while who may edit was being changed', async () => {
   await changing
   await sendUnsent(sheet.port, sheet.store, sheet.id)
   expect(sheet.online().body).toBe('C 4/4; verse: Am | F')
+})
+
+it('says the library is full when a readable sheet has no room', async () => {
+  const { port, song } = await sharedSheet('C 4/4; verse: C | G')
+  const sheet = song()
+  if (!sheet) throw new Error('The sheet did not open')
+  const store = createPiecesStore({ storage: createMemoryStorage(), otherTabs: new EventTarget() })
+  store.setState({
+    songs: Array.from({ length: MOST_CHORD_TRACKS }, (_, at) => ({
+      ...sheet,
+      id: personalSongId(at + 1),
+    })),
+  })
+  expect(await openLink(port, store, LINK)).toEqual({ ok: true, value: { as: 'full' } })
 })

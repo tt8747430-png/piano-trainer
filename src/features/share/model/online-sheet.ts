@@ -208,24 +208,31 @@ async function send(
   return written
 }
 
+type OpenedLink =
+  { readonly as: 'sheet'; readonly id: string } | { readonly as: 'gone' } | { readonly as: 'full' }
+
 export async function openLink(
   port: ChordSharePort,
   store: PiecesStore,
   linkId: string,
-): Promise<NetResult<string | null>> {
+): Promise<NetResult<OpenedLink>> {
   const links = store.getState().chordTracks.links
   const kept = Object.keys(links).find((id) => links[id]?.id === linkId && songOf(store, id))
+  const held =
+    kept === undefined ? undefined : ({ ok: true, value: { as: 'sheet', id: kept } } as const)
+  const gone = { ok: true, value: { as: 'gone' } } as const
   const read = await port.read(linkId)
-  if (!read.ok) return kept ? { ok: true, value: kept } : read
-  if (!read.value) return { ok: true, value: kept ?? null }
-  if (kept) {
+  if (!read.ok) return held ?? read
+  if (!read.value) return held ?? gone
+  if (kept && held) {
     takeOnline(store, kept, read.value)
-    return { ok: true, value: kept }
+    return held
   }
   const state = store.getState()
   const track = trackOfText(read.value.body)
-  if (selectChordTrackSongs(state).length >= MOST_CHORD_TRACKS || !track)
-    return { ok: true, value: null }
+  if (!track) return gone
+  if (selectChordTrackSongs(state).length >= MOST_CHORD_TRACKS)
+    return { ok: true, value: { as: 'full' } }
   const id = personalSongId(freshNumber())
   const song: PersonalSong = {
     id,
@@ -253,5 +260,5 @@ export async function openLink(
       },
     },
   })
-  return { ok: true, value: id }
+  return { ok: true, value: { as: 'sheet', id } }
 }

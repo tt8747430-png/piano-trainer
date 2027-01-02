@@ -144,7 +144,8 @@ const isDaySeconds = (value: unknown): value is number => isCount(value) && valu
 
 const isPagePath = (href: string): boolean => /^\/(?!\/)/.test(href)
 
-const isExerciseKey = (key: string): key is string => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(key)
+const isExerciseKey = (key: string): key is string =>
+  /^[a-z0-9]+(-[a-z0-9]+)*(@\d{1,2}:[a-zA-Z-]+)?$/.test(key)
 const isKeyName = (key: string): key is string => /^[A-G](#|b)?m?$/.test(key)
 
 const isEarnedKey = (key: string): key is string => /^[a-z][a-z-]*(:[1-4])?$/.test(key)

@@ -63,8 +63,12 @@ describe('searching the settings', () => {
     ])
   })
 
-  it('finds the computer keyboard only where its page shows it, beside a mouse', () => {
-    const place = ['/settings/connect-piano', 'settings:pages.computerKeys']
+  it('finds the computer keyboard and its shortcuts only where their page shows them, beside a mouse', () => {
+    const place = [
+      '/settings/connect-piano',
+      'settings:pages.computerKeys',
+      'common:shortcuts.title',
+    ]
     expect(found('computer keyboard')).toEqual([place])
     expect(found('computer keyboard', en, true, true, false)).toEqual([])
   })

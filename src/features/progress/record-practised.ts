@@ -11,9 +11,23 @@ export function recordPractised(store: ProgressStore, pieceId: PieceId, now: Dat
   )
 }
 
-export function recordExercised(store: ProgressStore, exerciseId: string, now: Date): void {
+export function recordExercised(
+  store: ProgressStore,
+  exercise: { readonly id: string; readonly scale?: string | undefined },
+  now: Date,
+): void {
   const day = localDay(now)
   store.setState((state) =>
-    withDay({ ...state, exercised: { ...state.exercised, [exerciseId]: day } }, day),
+    withDay(
+      {
+        ...state,
+        exercised: {
+          ...state.exercised,
+          [exercise.id]: day,
+          ...(exercise.scale === undefined ? {} : { [exercise.scale]: day }),
+        },
+      },
+      day,
+    ),
   )
 }

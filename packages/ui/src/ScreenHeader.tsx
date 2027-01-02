@@ -15,14 +15,29 @@ import { useFocusKept } from './use-focus-kept'
 import { useFoldedTitle } from './use-folded-title'
 import { usePageHeading } from './use-page-heading'
 
-export interface EditAction {
-  readonly editing: boolean
+interface EntersEditing {
+  readonly editing: false
   readonly onEdit: () => void
+  readonly label?: string
+}
+
+interface LeavesEditing {
   readonly onDone: () => void
   readonly disabled?: boolean
-  readonly label?: string
   readonly publish?: ReactNode
 }
+
+export interface EditingAction extends LeavesEditing {
+  readonly editing: true
+}
+
+export interface EditsInPlace extends LeavesEditing {
+  readonly editing: boolean
+  readonly onEdit: () => void
+  readonly label?: string
+}
+
+type EditAction = EntersEditing | EditingAction | EditsInPlace
 
 export interface ScreenHeaderProps {
   title: string

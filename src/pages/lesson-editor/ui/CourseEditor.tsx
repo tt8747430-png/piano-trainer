@@ -19,7 +19,15 @@ import { STAGES } from '@/entities/step'
 import { useAddLesson, useCourseDraft, useUnpublishedLessons } from '@/features/edit-score'
 import { useFixedT, localText } from '@/shared/i18n'
 import { useStillOpen } from '@/shared/lib'
-import { Picker, type EditAction, Group, Field, Row, useUntilLeft, type WayBack } from '@piano/ui'
+import {
+  Picker,
+  type EditingAction,
+  Group,
+  Field,
+  Row,
+  useUntilLeft,
+  type WayBack,
+} from '@piano/ui'
 import { RichTextEditor, DraftScreen } from '@/widgets/document'
 import { CourseParts } from './CourseParts'
 import { PersonalCourseEditor } from './PersonalCourseEditor'
@@ -164,7 +172,7 @@ function CourseDocument({
 
 interface EditorProps {
   back: WayBack
-  edit?: EditAction | undefined
+  edit?: EditingAction | undefined
 }
 
 export function CourseEditor({

@@ -1,5 +1,5 @@
 import { localDay } from '@/shared/lib'
-import { dateOfDay, weakestSkills, type ProgressState } from '@/entities/progress'
+import { dateOfDay, scaleExercised, weakestSkills, type ProgressState } from '@/entities/progress'
 import { CIRCLE_OF_FIFTHS, type Key, type SkillId } from '@piano/music'
 import { PRACTICE_PAGES } from '@/shared/practice-pages'
 
@@ -30,8 +30,12 @@ export function todaysPractice(
   today: string,
 ): TodaysPractice {
   const isToday = ({ at }: { readonly at: string }) => localDay(new Date(at)) === today
+  const scale = scaleOfDay(today)
   return {
-    scale: { key: scaleOfDay(today), done: exercised['scale'] === today },
+    scale: {
+      key: scale,
+      done: exercised[scaleExercised(scale.tonic, scaleKindOf(scale))] === today,
+    },
     weak: weakestSkills(answers)[0]?.skill,
     reading: {
       done: history.some(

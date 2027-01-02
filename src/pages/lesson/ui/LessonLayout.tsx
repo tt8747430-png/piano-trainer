@@ -77,7 +77,7 @@ export function LessonLayout({
             aria-haspopup="dialog"
           />
         }
-        edit={onEdit && { editing: false, onEdit, onDone: () => undefined }}
+        edit={onEdit && { editing: false, onEdit }}
         titleStyle="on-page"
       />
       <LessonView

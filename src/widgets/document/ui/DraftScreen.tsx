@@ -9,7 +9,7 @@ import {
   type ContentDraft,
 } from '@/features/edit-score'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { Button, ScreenHeader, type EditAction, StatusMessage, type WayBack } from '@piano/ui'
+import { Button, ScreenHeader, type EditingAction, StatusMessage, type WayBack } from '@piano/ui'
 import { languageActions } from './language-actions'
 
 export function DraftScreen<T>({
@@ -36,7 +36,7 @@ export function DraftScreen<T>({
   editorsWhy?: string
   unreadable: string
   language?: { value: Locale; onChange: (locale: Locale) => void }
-  edit?: EditAction
+  edit?: EditingAction
   settings?: ReactNode
   toPublish?: ReactElement
   children: (initial: T) => ReactNode

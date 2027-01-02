@@ -4,6 +4,7 @@ import { recordExercised } from '@/features/progress'
 
 interface Exercised {
   readonly exerciseId: string
+  readonly scale?: string | undefined
   readonly playing: boolean
   readonly beatGroup: number
   readonly beatGroups: number
@@ -11,6 +12,7 @@ interface Exercised {
 
 export function useRecordExercised({
   exerciseId,
+  scale,
   playing,
   beatGroup,
   beatGroups,
@@ -18,6 +20,6 @@ export function useRecordExercised({
   const progress = useProgressStoreApi()
   const reachedEnd = playing && beatGroup === beatGroups - 1
   useEffect(() => {
-    if (reachedEnd) recordExercised(progress, exerciseId, new Date())
-  }, [reachedEnd, progress, exerciseId])
+    if (reachedEnd) recordExercised(progress, { id: exerciseId, scale }, new Date())
+  }, [reachedEnd, progress, exerciseId, scale])
 }

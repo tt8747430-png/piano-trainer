@@ -91,7 +91,12 @@ export { AppLogo } from './AppLogo'
 export { useWayBack, type WayBack } from './use-way-back'
 export { RouteShellContext } from './route-shell'
 export { ScreenBarProvider } from './ScreenBarProvider'
-export { ScreenHeader, type EditAction, type ScreenHeaderProps } from './ScreenHeader'
+export {
+  ScreenHeader,
+  type EditingAction,
+  type EditsInPlace,
+  type ScreenHeaderProps,
+} from './ScreenHeader'
 export { useSameWhileEqual } from './use-same-while-equal'
 export { handOnFocus } from './hand-on-focus'
 export { useFocusKept } from './use-focus-kept'

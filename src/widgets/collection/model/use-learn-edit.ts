@@ -1,4 +1,4 @@
-import type { EditAction } from '@piano/ui'
+import type { EditsInPlace } from '@piano/ui'
 import type { ReactNode } from 'react'
 import { useCan, type LibraryTarget } from '@/entities/library'
 import { useSetSearch } from '@/shared/lib'
@@ -6,7 +6,7 @@ import type { LearnEdit } from './learn-view'
 
 interface LearnEditing {
   readonly editing: boolean
-  action(publish: ReactNode): EditAction | undefined
+  action(publish: ReactNode): EditsInPlace | undefined
 }
 
 export function useLearnEdit({ edit }: LearnEdit, target: LibraryTarget): LearnEditing {

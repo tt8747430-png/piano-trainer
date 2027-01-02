@@ -10,6 +10,7 @@ import { printedChord } from '@piano/music'
 import { exercisePatch, type ExerciseChange, type ExerciseSearch } from '../model/exercise-search'
 import { keyPlace, nextKey } from '../model/next-key'
 import { useExercisePlayer } from '../model/use-exercise-player'
+import { scaleExercised } from '@/entities/progress'
 import { useRecordExercised } from '../model/use-record-exercised'
 import { Choice } from '@piano/ui'
 import { PlayerSettingsSheet } from '@/widgets/player-setup'
@@ -70,6 +71,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
   }
   useRecordExercised({
     exerciseId: exercise.id,
+    scale: exercise.id === 'scale' ? scaleExercised(choice.root, choice.kind) : undefined,
     playing,
     beatGroup: player.practice.state.beatGroup,
     beatGroups: performance.beatGroups.length,

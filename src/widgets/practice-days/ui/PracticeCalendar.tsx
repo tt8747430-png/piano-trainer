@@ -99,13 +99,11 @@ function Month({ title }: { title: string }) {
   const played = useMemo(() => new Set(history.map((run) => localDay(new Date(run.at)))), [history])
   const [shift, setShift] = useState(0)
   const weeks = monthOf(days, today, shift)
-  const shown = dateOfDay(today)
-  shown.setDate(1)
-  shown.setMonth(shown.getMonth() + shift)
+  const shown = weeks.flat().find((cell) => cell !== null)?.day ?? today
   const month = new Intl.DateTimeFormat(formatLocale(locale), {
     month: 'long',
     year: 'numeric',
-  }).format(shown)
+  }).format(dateOfDay(shown))
   const weekdays = Array.from({ length: 7 }, (_, i) =>
     weekdayMark(new Date(2026, 0, 5 + i, 12), locale),
   )

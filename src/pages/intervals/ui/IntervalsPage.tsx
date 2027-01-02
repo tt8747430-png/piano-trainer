@@ -116,6 +116,7 @@ export function IntervalsPage() {
         <div className="flex min-w-0 flex-col gap-4 lg:mx-auto lg:w-full lg:max-w-220 lg:gap-6">
           <IntervalHero
             name={shown}
+            way={view.way}
             music={music}
             playing={running || playback.playing === chosen}
             onPlay={playShown}

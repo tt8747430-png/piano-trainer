@@ -55,7 +55,7 @@ export function CircleOfFifthsPage() {
       ),
     )
   const choose = (chosen: Key) => {
-    if (walking) walk()
+    playback.stop()
     change({ key: keyParam(chosen) })
   }
   const connected = isMidiConnected(useMidiConnection().connection)

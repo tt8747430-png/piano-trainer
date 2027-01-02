@@ -5,5 +5,7 @@ import { useOpenShortcuts } from './open-shortcuts'
 export function ShortcutsButton() {
   const { t } = useTranslation('common')
   const open = useOpenShortcuts()
-  return <Row as="select" title={t('shortcuts.title')} onClick={open} />
+  return (
+    <Row as="select" setting="keyboard.shortcuts" title={t('shortcuts.title')} onClick={open} />
+  )
 }

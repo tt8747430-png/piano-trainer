@@ -4,6 +4,7 @@ import { INTERVALS, spanInterval } from '@piano/music'
 import type { TimedMusic } from '@piano/music/notation'
 import { useStruckTick, WrittenMusic } from '@/features/playback'
 import { Group, PlayButton } from '@piano/ui'
+import type { IntervalWay } from '@/shared/lib/schedule'
 import { INVERSIONS, type RowInterval } from '../model/interval-rows'
 import { intervalSongs } from '../model/interval-songs'
 import { useIntervalName } from './use-interval-name'
@@ -12,11 +13,13 @@ const NOTE_TEMPO = 120
 
 export function IntervalHero({
   name,
+  way,
   music,
   playing,
   onPlay,
 }: {
   name: RowInterval
+  way: IntervalWay
   music: TimedMusic
   playing: boolean
   onPlay: () => void
@@ -34,7 +37,7 @@ export function IntervalHero({
   if (inverse) facts.push({ label: t('intervals.inverts'), value: said(inverse).title })
   const { semitones } = INTERVALS[name]
   const heard =
-    songs?.up[locale][0] ??
+    (way === 'down' ? songs?.down : songs?.up)?.[locale][0] ??
     (semitones === 24
       ? t('intervals.twoOctaves')
       : semitones > 12

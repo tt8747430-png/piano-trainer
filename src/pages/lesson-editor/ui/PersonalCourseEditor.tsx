@@ -5,7 +5,7 @@ import {
   Row,
   type AddGroup,
   type ReorderableRow,
-  type EditAction,
+  type EditingAction,
   Sheet,
   Button,
   type WayBack,
@@ -120,7 +120,7 @@ export function PersonalCourseEditor({
   course: Course
   editing: CourseEditing
   back: WayBack
-  edit?: EditAction | undefined
+  edit?: EditingAction | undefined
 }) {
   const { t } = useTranslation('learn')
   const locale = useLocale()

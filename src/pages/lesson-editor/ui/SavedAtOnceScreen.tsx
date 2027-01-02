@@ -1,4 +1,4 @@
-import { ScreenHeader, type EditAction, type WayBack } from '@piano/ui'
+import { ScreenHeader, type EditingAction, type WayBack } from '@piano/ui'
 import type { ReactNode } from 'react'
 
 export function SavedAtOnceScreen({
@@ -10,7 +10,7 @@ export function SavedAtOnceScreen({
 }: {
   title: string
   back: WayBack
-  edit?: EditAction | undefined
+  edit?: EditingAction | undefined
   flush: () => void
   children: ReactNode
 }) {
@@ -22,7 +22,6 @@ export function SavedAtOnceScreen({
         titleStyle="on-page"
         edit={{
           editing: true,
-          onEdit: () => undefined,
           onDone: () => {
             flush()
             edit?.onDone()

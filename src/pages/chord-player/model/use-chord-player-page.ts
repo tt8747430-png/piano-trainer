@@ -1,7 +1,7 @@
 import { useLocale } from '@piano/ui/lib'
 import { localText } from '@/shared/i18n'
 import { useNavigate, useSearch } from '@tanstack/react-router'
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   BAND_TEMPO,
@@ -26,7 +26,7 @@ import {
   type Numeral,
   type ChordSize,
 } from '@piano/music'
-import { useSetSearch } from '@/shared/lib'
+import { useBackOnline, useSetSearch } from '@/shared/lib'
 import { askName, say, sayDone, sayUndo, sayWhile } from '@piano/ui'
 import {
   setHistoryAside,
@@ -40,7 +40,7 @@ import {
 const untransposed = (band: SongBand): SongBand => ({ ...band, transpose: 0 })
 
 export function useChordPlayerPage() {
-  const { t } = useTranslation('practice')
+  const { t } = useTranslation(['practice', 'common'])
   const locale = useLocale()
   const view = useSearch({ from: '/full-screen/practice/chord-player' })
   const navigate = useNavigate()
@@ -131,22 +131,36 @@ export function useChordPlayerPage() {
     }
   }, [view.link])
 
-  const arrived = useRef(false)
+  const [failedLink, setFailedLink] = useState<string>()
+  const [attempt, setAttempt] = useState(0)
+  const openAgain = useCallback(() => setAttempt((times) => times + 1), [])
+  useBackOnline(failedLink !== undefined && failedLink === view.link, openAgain)
+  const arrivedAt = useRef<string | undefined>(undefined)
   const arrive = useEffectEvent(() => {
-    if (arrived.current || (view.p === undefined && view.link === undefined)) return
-    arrived.current = true
+    const asked = view.link ?? view.p
+    const arriving = asked === undefined ? undefined : `${attempt}:${asked}`
+    if (arriving === arrivedAt.current) return
+    arrivedAt.current = arriving
+    if (arriving === undefined) return
     const current = store.getState().chordTracks.inHand
     if (view.link !== undefined) {
       const linkId = view.link
       sayWhile(t('chordPlayer.online.opening'))
       void openLink(chordShare, store, linkId).then((opened) => {
         if (openLinkId.current !== linkId) return sayDone()
-        if (opened.ok && opened.value) {
+        if (!opened.ok) {
+          setFailedLink(linkId)
+          return say(t('chordPlayer.online.openFailed'), {
+            label: t('common:errors.retry'),
+            onClick: openAgain,
+          })
+        }
+        if (opened.value.as === 'sheet') {
           sayDone()
-          return openSheet(opened.value)
+          return openSheet(opened.value.id)
         }
         openSheet(undefined)
-        say(t(opened.ok ? 'chordPlayer.online.notFound' : 'chordPlayer.online.openFailed'))
+        say(t(opened.value.as === 'full' ? 'chordPlayer.save.full' : 'chordPlayer.online.notFound'))
       })
       return
     }
@@ -162,7 +176,7 @@ export function useChordPlayerPage() {
       band: untransposed(current.band),
     })
   })
-  useEffect(() => arrive(), [view.p, view.link])
+  useEffect(() => arrive(), [view.p, view.link, attempt])
 
   const found = hand !== null
   useEffect(() => {

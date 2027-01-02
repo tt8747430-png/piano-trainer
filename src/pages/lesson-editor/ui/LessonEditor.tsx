@@ -1,6 +1,6 @@
 import { say, type WayBack } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
-import type { EditAction } from '@piano/ui'
+import type { EditingAction } from '@piano/ui'
 import { useNavigate } from '@tanstack/react-router'
 import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -18,7 +18,7 @@ type LessonSource =
 interface EditorProps {
   lesson: Lesson
   back: WayBack
-  edit?: EditAction | undefined
+  edit?: EditingAction | undefined
 }
 
 export function LessonEditor({

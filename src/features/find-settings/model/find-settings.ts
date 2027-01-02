@@ -82,6 +82,12 @@ export const SETTINGS_ON: Readonly<
     { label: 'common:midiSettings.chordWindow.label', row: 'midi.chordWindow' },
     { label: 'common:midiSettings.commands.label', row: 'midi.commands' },
     { label: 'settings:pages.computerKeys', row: 'keyboard.computerKeys', finePointer: true },
+    {
+      label: 'common:shortcuts.title',
+      row: 'keyboard.shortcuts',
+      also: ['settings:pages.computerKeys'],
+      finePointer: true,
+    },
     { label: 'common:midiSettings.bluetooth.connect', to: '/settings/connect-piano/bluetooth' },
   ],
   '/settings/select-toolbar': [],

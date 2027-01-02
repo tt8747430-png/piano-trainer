@@ -106,7 +106,6 @@ function CourseScreen({ course }: { course: Course }) {
                     params: { courseId },
                     replace: true,
                   }),
-                onDone: () => undefined,
               }
             : undefined
         }

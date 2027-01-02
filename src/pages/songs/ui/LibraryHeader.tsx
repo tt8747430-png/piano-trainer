@@ -2,7 +2,7 @@ import {
   ScreenHeader,
   useSelectMode,
   type MenuAction,
-  type EditAction,
+  type EditsInPlace,
   ActionMenu,
   Button,
 } from '@piano/ui'
@@ -28,7 +28,7 @@ export function LibraryHeader({
   page: LibraryPage
   playlist: ShelvedPlaylist | null
   all?: 'all' | 'favourites' | false
-  edit?: EditAction
+  edit?: EditsInPlace
   search?: ReactNode
   count?: string | undefined
   create?: ReactNode

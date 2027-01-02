@@ -26,7 +26,6 @@ export function CourseLessonEditorPage() {
       edit={{
         editing: true,
         onDone: () => (place ? void navigate({ ...toLesson, replace: true }) : goUp()),
-        onEdit: () => undefined,
       }}
     />
   )

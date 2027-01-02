@@ -2,7 +2,8 @@ import { localDay } from '@/shared/lib'
 import { expect, it } from 'vitest'
 
 import { keyParam } from '@piano/music'
-import { scaleOfDay, todaysPractice } from './todays-practice'
+import { scaleExercised } from '@/entities/progress'
+import { scaleKindOf, scaleOfDay, todaysPractice } from './todays-practice'
 
 const at = (day: number, hour = 12) => new Date(2027, 0, day, hour).toISOString()
 const answers = (...correct: boolean[]) => correct.map((right) => ({ correct: right, at: at(19) }))
@@ -58,12 +59,15 @@ it('ticks the scale and the sight-reading played today, not yesterday', () => {
     accuracy: 80,
     at: at(day),
   })
+  const scale = scaleOfDay(TODAY)
   const done = (day: number) => {
     const today = todaysPractice(
       {
         answers: {},
         history: [read(day)],
-        exercised: { scale: localDay(new Date(2027, 0, day)) },
+        exercised: {
+          [scaleExercised(scale.tonic, scaleKindOf(scale))]: localDay(new Date(2027, 0, day)),
+        },
       },
       TODAY,
     )
@@ -71,4 +75,10 @@ it('ticks the scale and the sight-reading played today, not yesterday', () => {
   }
   expect(done(20)).toEqual([true, true])
   expect(done(19)).toEqual([false, false])
+})
+
+it('leaves the scale of the day open when another scale was played', () => {
+  const { tonic } = scaleOfDay(TODAY)
+  const exercised = { scale: TODAY, [scaleExercised(tonic, 'harmonic')]: TODAY }
+  expect(todaysPractice({ ...NOTHING, exercised }, TODAY).scale.done).toBe(false)
 })

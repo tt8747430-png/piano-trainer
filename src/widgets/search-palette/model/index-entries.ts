@@ -30,7 +30,6 @@ import {
   note,
   parseNoteName,
   parseNumerals,
-  pitchClassOf,
   printedSymbol,
   qualitySpellings,
   readChordSymbol,
@@ -352,14 +351,15 @@ export function indexEntries({
 }
 
 export function typedEntry(query: string, names: IndexNames): IndexEntry | undefined {
-  const typed = rootsInCapitals(query)
+  const [, before, unnamed = '', after] = WITH_KIND.exec(query.trim()) ?? []
+  const only = ROOTED_KINDS[(before ?? after ?? '').toLocaleLowerCase()]
+  const typed = rootsInCapitals(only === 'chords' ? unnamed : query)
   const chord = readChordSymbol(typed)
   if (chord) {
     const { root, quality } = chord
-    if (pitchClassOf(root) === pitchClassOf(C) && isTableQuality(quality)) return undefined
     const symbol = printedSymbol(chordSymbol({ root, quality }))
     return {
-      id: 'chords:typed',
+      id: isTableQuality(quality) ? `chords:${quality}` : 'chords:typed',
       kind: 'chords',
       ...(isTableQuality(quality)
         ? { title: names.quality(quality), detail: symbol }
