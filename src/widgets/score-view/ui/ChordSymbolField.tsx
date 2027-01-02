@@ -131,6 +131,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
     }
     if (stops.rest !== '') setText(stops.rest, placeNow())
   }
+  const other = builder ? t('chord.suggested') : t('chord.build')
   return (
     <SheetField
       kind="chord"
@@ -214,7 +215,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
         <Button
           tone="ghost"
           icon={builder ? List : WandSparkles}
-          title={inRow ? t('chord.build') : undefined}
+          title={inRow ? other : undefined}
           onPointerDown={keepFocus}
           onClick={() => {
             setActive(null)
@@ -222,9 +223,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
           }}
           className="justify-start"
         >
-          <span className={inRow ? 'sr-only' : undefined}>
-            {builder ? t('chord.suggested') : t('chord.build')}
-          </span>
+          <span className={inRow ? 'sr-only' : undefined}>{other}</span>
         </Button>
       </div>
     </SheetField>
