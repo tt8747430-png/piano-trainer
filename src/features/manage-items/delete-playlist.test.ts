@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createLibraryStore, DEFAULT_PLAYLIST_LOOK, type LibraryCatalog } from '@/entities/library'
 import { createMemoryStorage } from '@/shared/lib'
+import { archivePlaylist } from './archive-playlist'
 import { deletePlaylists } from './delete-playlist'
 import { makePlaylist } from './make-playlist'
 import { moveTo } from './move-to'
@@ -45,6 +46,16 @@ describe('deleting a playlist', () => {
     moveTo(store, catalog, { songs: ['minuet'], playlists: [] }, slow)
     expect(deletePlaylists(store, catalog, [slow], []).songsIn).toBe('both')
     expect(store.getState().archive).toMatchObject([{ kind: 'song', id: 'minuet' }])
+  })
+
+  it('takes one inside an archived playlist out of it, and its songs go to the Trash', () => {
+    const { store, ballads, slow } = libraryOf()
+    archivePlaylist(store, CATALOG, ballads)
+    expect(deletePlaylists(store, CATALOG, [slow], []).songsIn).toBe('trash')
+    expect(store.getState()).toMatchObject({
+      archive: [{ playlist: { id: ballads, items: ['waltz', 'march'] }, subplaylists: [] }],
+      trash: [{ id: 'air' }],
+    })
   })
 
   it('withdraws Undo when the library is arranged anew, not when a song is marked', () => {

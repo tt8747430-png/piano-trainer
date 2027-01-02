@@ -53,8 +53,11 @@ export function songCollectionSource(store: LibraryStore, songs: Songs): Collect
       rename: (id, name) => edit(id, () => editPlaylist(store, catalog(), id, { name })),
       setLook: (id, look) => edit(id, () => editPlaylist(store, catalog(), id, { look })),
       remove: (id) => edit(id, () => deletePlaylist(store, catalog(), id)),
-      hold: (id, items) =>
-        edit(id, () => moveTo(store, catalog(), { songs: items, playlists: [] }, id)),
+      hold: (id, items) => {
+        const live = store.getState().collections.some((each) => each.id === id)
+        if (live) moveTo(store, catalog(), { songs: items, playlists: [] }, id)
+        return live
+      },
     },
     making: {
       create: ({ name, look, parent = null, items = [] }) =>
