@@ -40,7 +40,7 @@ function Kept({
 }) {
   const { t } = useTranslation('common')
   const hides = hidden !== undefined && hidden.count > 0 && hidden.shown > 0
-  if (!hides && !many) return null
+  if (!hides && !(many && onClear)) return null
   return (
     <div className="flex flex-wrap items-center gap-x-3">
       {hides ? (

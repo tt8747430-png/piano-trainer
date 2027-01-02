@@ -67,3 +67,20 @@ it('leaves out a filter that has nothing to choose from', async () => {
   )
   expect(container.textContent).toBe('')
 })
+
+it('draws no empty box when several filters are on and there is no Clear', async () => {
+  const on = (id: string) =>
+    filterOf({
+      id,
+      title: id,
+      value: 'd',
+      any: 'any',
+      options: [
+        { value: 'any', label: 'Any' },
+        { value: 'd', label: 'D major' },
+      ],
+      onChange: () => {},
+    })
+  const { container } = await render(<FilterRow filters={[on('Key'), on('Scale')]} />)
+  expect([...container.querySelectorAll('div')].filter((box) => !box.hasChildNodes())).toEqual([])
+})
