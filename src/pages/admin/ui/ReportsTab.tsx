@@ -61,15 +61,16 @@ export function ReportsTab() {
                     {report.hidden ? <Badge>{t('reports.hidden')}</Badge> : null}
                   </div>
                   <span className="text-sm leading-tight text-muted-foreground">
-                    {t('reports.byNote', {
+                    {t('reports.byReason', {
                       name: report.authorName,
-                      note:
-                        report.note.trim() ||
-                        (isReason(report.reason)
-                          ? t(`songs:public.reasons.${report.reason}`)
-                          : report.reason),
+                      reason: isReason(report.reason)
+                        ? t(`songs:public.reasons.${report.reason}`)
+                        : report.reason,
                     })}
                   </span>
+                  {report.note.trim() ? (
+                    <p className="text-sm">{t('reports.note', { note: report.note.trim() })}</p>
+                  ) : null}
                   <div className="flex flex-wrap items-center gap-2 pt-1">
                     <Button
                       tone="quiet"
