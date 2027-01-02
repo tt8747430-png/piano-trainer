@@ -1,4 +1,6 @@
+import { arcPoint, type Arc } from '../layout'
 import { numbers } from './svg-glyphs'
+import { arcOf } from './svg-marks'
 import { spaceOf } from './svg-staves'
 import { svgElement } from './svg-namespace'
 
@@ -9,6 +11,8 @@ const LINE_GAP_SPACES = 0.35
 const LINE_WIDTH_SPACES = 0.13
 const APART_SPACES = 0.4
 const MOST_ASIDE_SPACES = 1.2
+const OFF_SLUR_SPACES = 0.5
+const SLUR_STEPS = 4
 
 interface FingerNumber {
   readonly element: Element
@@ -114,11 +118,60 @@ function keepApart(system: Element) {
   }
 }
 
+function heightsOver(arc: Arc, left: number, right: number): readonly number[] {
+  const [start, , , end] = arc
+  const [from, to] = [Math.max(left, start.x), Math.min(right, end.x)]
+  if (from > to) return []
+  return Array.from(
+    { length: SLUR_STEPS + 1 },
+    (_, step) =>
+      arcPoint(arc, (from + ((to - from) * step) / SLUR_STEPS - start.x) / (end.x - start.x)).y,
+  )
+}
+
+function shiftPastSlur(chord: readonly FingerNumber[], arc: Arc, gap: number): number {
+  const [start, rise, fall, end] = arc
+  const arched = rise.y + fall.y < start.y + end.y
+  const numbersHere = chord.map(({ x, y, half, middle }) => {
+    const heights = heightsOver(arc, x - half, x + half)
+    return {
+      top: y - 2 * middle,
+      bottom: y,
+      highest: Math.min(...heights),
+      lowest: Math.max(...heights),
+    }
+  })
+  if (!numbersHere.some((each) => each.highest < each.bottom && each.lowest > each.top)) return 0
+  return arched
+    ? Math.min(...numbersHere.map(({ highest, bottom }) => highest - gap - bottom))
+    : Math.max(...numbersHere.map(({ lowest, top }) => lowest + gap - top))
+}
+
+function keepOffSlurs(system: Element) {
+  const arcs = [...system.querySelectorAll('g.slur')].flatMap((slur) => {
+    const arc = arcOf(slur, (box) => box)
+    return arc ? [arc] : []
+  })
+  if (arcs.length === 0) return
+  const fingers = [...system.querySelectorAll('g.fing')]
+  for (const chord of new Set(fingers.map(({ id }) => chordOf(id)))) {
+    const here = fingers.filter((each) => chordOf(each.id) === chord)
+    for (const arc of arcs) {
+      const placed = here.flatMap((each) => numberIn(each) ?? [])
+      const [first] = placed
+      if (!first) break
+      const shift = shiftPastSlur(placed, arc, OFF_SLUR_SPACES * spaceOf(first.element))
+      for (const number of placed) moveDown(number, shift)
+    }
+  }
+}
+
 export function drawFingerings(svg: SVGSVGElement) {
   for (const text of svg.querySelectorAll('g.fing.underlined text'))
     text.setAttribute('text-decoration', 'underline')
   for (const system of svg.querySelectorAll('g.system')) {
     keepApart(system)
+    keepOffSlurs(system)
     levelSubstitutions(system)
   }
 }
