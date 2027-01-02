@@ -1399,6 +1399,7 @@ class PartWriter {
     for (const [i, grace] of (marks?.grace ?? []).entries()) {
       const crossing = tiesAt(spanned, false, grace.midi, i)
       const notated = crossingStarts(crossing) + (graceSlurs[i] ?? '')
+      const sign = event.graceSigns?.[i]
       out.push(
         tag(
           'note',
@@ -1409,7 +1410,9 @@ class PartWriter {
           instrument,
           text('voice', voice),
           text('type', 'eighth'),
-          grace.spelled.accidental === 0 ? '' : accidentalXml(grace.spelled.accidental),
+          !sign || sign.accidental === null
+            ? ''
+            : accidentalXml(sign.accidental, sign.courtesy, sign.reminder),
           number === undefined ? '' : text('staff', number),
           notated ? tag('notations', {}, notated) : '',
         ),
