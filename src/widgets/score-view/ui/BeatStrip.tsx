@@ -1,7 +1,7 @@
 import { LoopHandle } from './LoopHandle'
 import { useEffect, useMemo, useRef } from 'react'
 import type { BarRange, CellBar, PlayedBeat } from '@/features/playback'
-import { cn, elementIn, REDUCED_MOTION, useMediaQuery, useElementSize } from '@piano/ui/lib'
+import { cn, elementIn, REDUCED_MOTION, useMediaQuery, useElementWidth } from '@piano/ui/lib'
 import { barUnder } from '@/shared/lib'
 import type { Performance } from '@piano/music/arrangement'
 import { opensOnPickup, type Tick } from '@piano/music'
@@ -32,7 +32,7 @@ export function BeatStrip({
   const startOf = (played: number) => performance.bars[played]?.startTick ?? 0
   const still = useMediaQuery(REDUCED_MOTION)
   const strip = useRef<HTMLDivElement>(null)
-  const { width } = useElementSize(strip)
+  const width = useElementWidth(strip)
   const placed = useRef(false)
   useEffect(() => {
     const el = strip.current

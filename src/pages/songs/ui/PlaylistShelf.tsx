@@ -12,7 +12,7 @@ import { useLibraryActs } from '@/features/manage-items'
 import { useGroupsData } from '@/features/share'
 import { useSortableList } from '@/shared/lib'
 import { Group, placeIn, useDragWords } from '@piano/ui'
-import { useElementSize } from '@piano/ui/lib'
+import { useElementWidth } from '@piano/ui/lib'
 import { tilesInARow } from '../model/playlist-tiles'
 import { NO_FILTER } from '../model/songs-filter'
 import type { LibraryView } from '../model/library-view'
@@ -66,7 +66,7 @@ export function PlaylistShelf({ look }: { look: PlaylistLook }) {
   const [all, setAll] = useState(false)
   const { data } = useGroupsData()
   const shelf = useRef<HTMLDivElement>(null)
-  const { width } = useElementSize(shelf)
+  const width = useElementWidth(shelf)
   const own = playlists.length
   const others =
     ALWAYS_SHOWN + (data.kind === 'ready' ? data.shared.filter(({ mine }) => !mine).length : 0)

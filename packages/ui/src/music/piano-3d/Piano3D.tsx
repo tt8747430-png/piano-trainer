@@ -19,7 +19,7 @@ import { elementIn } from '../../lib/elements'
 import { PIANO_LAYOUT } from '../keyboard-layout'
 import { useNoteSpelling } from '../../lib/note-spelling'
 import { useReportError } from '../../lib/report-error'
-import { useElementSize } from '../../lib/use-element-size'
+import { useElementWidth } from '../../lib/use-element-size'
 import { useOctaveShift } from '../octave-shift'
 import { keyName, leansFlat } from '../piano-keyboard/key-look'
 import { keyOf } from '../piano-keyboard/key-of'
@@ -55,7 +55,7 @@ export function Piano3D({
   const report = useReportError()
   const describedBy = useId()
   const box = useRef<HTMLDivElement>(null)
-  const { width } = useElementSize(box)
+  const width = useElementWidth(box)
   const canvas = useRef<HTMLCanvasElement>(null)
   const layer = useRef<HTMLDivElement>(null)
   const textRuler = useRef<HTMLSpanElement>(null)

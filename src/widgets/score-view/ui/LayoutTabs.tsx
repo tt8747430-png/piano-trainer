@@ -15,15 +15,7 @@ import {
   type LayoutRef,
   type VoicesShown,
 } from '@/entities/piece'
-import {
-  cn,
-  elementIn,
-  LAPTOP,
-  useDragSensors,
-  useElementSize,
-  useMediaQuery,
-  useShortcuts,
-} from '@piano/ui/lib'
+import { cn, elementIn, LAPTOP, useDragSensors, useMediaQuery, useShortcuts } from '@piano/ui/lib'
 import { ActionMenu, Button, type MenuItem } from '@piano/ui'
 
 export interface KeptTabs {
@@ -136,7 +128,6 @@ export function LayoutTabs({
   const { t } = useTranslation('player')
   const nameOf = useLayoutNames(music)
   const list = useRef<HTMLUListElement>(null)
-  const { width } = useElementSize(list)
   const refs = viewRefs(music, voices)
   const groups = useViewGroups(music, voices)
   const laptop = useMediaQuery(LAPTOP)
@@ -224,9 +215,15 @@ export function LayoutTabs({
     const row = list.current
     const tab = elementIn(row, '[aria-current]', HTMLElement)?.parentElement
     if (!row || !tab) return
-    const centred = tab.offsetLeft + (tab.offsetWidth - row.clientWidth) / 2
-    row.scrollTo({ left: Math.min(centred, tab.offsetLeft), behavior: 'instant' })
-  }, [shown, width])
+    const centre = () => {
+      const centred = tab.offsetLeft + (tab.offsetWidth - row.clientWidth) / 2
+      row.scrollTo({ left: Math.min(centred, tab.offsetLeft), behavior: 'instant' })
+    }
+    centre()
+    const resized = new ResizeObserver(centre)
+    resized.observe(row)
+    return () => resized.disconnect()
+  }, [shown])
   const drop = ({ active, over }: DragEndEvent) => {
     const moved = open.find((ref) => ref === active.id)
     const place = open.findIndex((ref) => ref === over?.id)

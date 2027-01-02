@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
+import { useLatestCallback } from './use-latest-callback'
 
 interface Size {
   readonly width: number
@@ -41,16 +42,37 @@ function sizeWatcher(report: (size: Size) => void) {
   }
 }
 
-export function useElementSize(element: RefObject<HTMLElement | null>): Size {
-  const [size, setSize] = useState(NOTHING)
+function useMeasured<Shown>(
+  element: RefObject<HTMLElement | null>,
+  read: (size: Size, was: Shown | null) => Shown,
+): Shown {
+  const [shown, setShown] = useState(() => read(NOTHING, null))
+  const report = useLatestCallback((size: Size) => setShown((was) => read(size, was)))
   const watcher = useRef<ReturnType<typeof sizeWatcher> | null>(null)
   useLayoutEffect(() => {
-    const made = sizeWatcher(setSize)
+    const made = sizeWatcher(report)
     watcher.current = made
     return () => made.stop()
-  }, [])
+  }, [report])
   useLayoutEffect(() => {
     watcher.current?.watch(element.current)
   })
-  return size
+  return shown
 }
+
+const sameSize = (size: Size, was: Size | null) =>
+  was && was.width === size.width && was.height === size.height ? was : size
+const widthOf = ({ width }: Size) => width
+const heightOf = ({ height }: Size) => height
+
+export const useElementSize = (element: RefObject<HTMLElement | null>): Size =>
+  useMeasured(element, sameSize)
+
+export const useElementWidth = (element: RefObject<HTMLElement | null>): number =>
+  useMeasured(element, widthOf)
+
+export const useElementHeight = (element: RefObject<HTMLElement | null>): number =>
+  useMeasured(element, heightOf)
+
+export const useHasWidth = (element: RefObject<HTMLElement | null>, least: number): boolean =>
+  useMeasured(element, ({ width }) => width >= least)

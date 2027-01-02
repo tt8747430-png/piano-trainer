@@ -1,7 +1,7 @@
 import { RunStaff } from '@piano/ui/music'
 import { useMemo, useRef } from 'react'
 import type { RunChord } from '../model/run-music'
-import { LANDSCAPE_PHONE, PHONE_UPRIGHT, useMediaQuery, useElementSize } from '@piano/ui/lib'
+import { LANDSCAPE_PHONE, PHONE_UPRIGHT, useMediaQuery, useElementWidth } from '@piano/ui/lib'
 
 const CLEF_PX = 40
 const IN_LINE = 4
@@ -16,7 +16,7 @@ export function RunChords({
   current: number
 }) {
   const box = useRef<HTMLDivElement>(null)
-  const { width } = useElementSize(box)
+  const width = useElementWidth(box)
   const onSide = useMediaQuery(LANDSCAPE_PHONE)
   const upright = useMediaQuery(PHONE_UPRIGHT) && !onSide
   const lines = useMemo(

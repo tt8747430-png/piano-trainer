@@ -2,7 +2,7 @@ import { ScoreView, StickyClefMargin, useCanvasReveal } from '@piano/ui/music'
 import { memo, use, useEffect, useRef, type ComponentProps } from 'react'
 import { layerStaff } from '@/entities/piece'
 import { useEditorState } from '@/features/edit-score'
-import { SLOT_HOOK, useElementSize, type PhoneSheetView } from '@piano/ui/lib'
+import { SLOT_HOOK, useElementWidth, type PhoneSheetView } from '@piano/ui/lib'
 import {
   isPedalMark,
   beatGrid,
@@ -105,7 +105,7 @@ export const EditSheetSystem = memo(function EditSheetSystem({
   barsInAll: number
 }) {
   const ref = useRef<HTMLDivElement>(null)
-  const { width } = useElementSize(ref)
+  const width = useElementWidth(ref)
   const { system, music, score } = sheet
   const { start } = system
   const { layer, selection, field } = chosen

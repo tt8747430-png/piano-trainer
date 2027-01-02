@@ -3,7 +3,7 @@ import { FilePen } from 'lucide-react'
 import { use, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Group, Sheet } from '@piano/ui'
-import { LAPTOP, useElementSize, useMediaQuery } from '@piano/ui/lib'
+import { LAPTOP, useElementHeight, useMediaQuery } from '@piano/ui/lib'
 import { imageSource, type LessonBlock } from '@/entities/lesson'
 import type { BlockStyle } from '@/shared/lib/style'
 import { carriedBlockOf, carriedStyleOf, inStyle } from '../model/carried'
@@ -34,7 +34,7 @@ const TALLEST_SAMPLE = 272
 
 function WholeBlock({ block }: { block: LessonBlock }) {
   const drawn = useRef<HTMLDivElement>(null)
-  const { height } = useElementSize(drawn)
+  const height = useElementHeight(drawn)
   const scale = height > TALLEST_SAMPLE ? TALLEST_SAMPLE / height : 1
   return (
     <div inert style={{ height: height * scale }}>

@@ -10,7 +10,7 @@ import {
   REDUCED_MOTION,
   SLOT_HOOK,
   useMediaQuery,
-  useElementSize,
+  useElementWidth,
 } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
 import { type Tick, DIAGRAM_KEYS } from '@piano/music'
@@ -42,7 +42,7 @@ export function ChordDiagramStrip({
   )
   const current = eventAt(events, at)
   const row = useRef<HTMLDivElement>(null)
-  const { width } = useElementSize(row)
+  const width = useElementWidth(row)
   const following = useRef(false)
   const [held, setHeld] = useState(false)
   const placed = useRef(false)

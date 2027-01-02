@@ -11,7 +11,7 @@ import {
   type LayoutRef,
   type VoicesShown,
 } from '@/entities/piece'
-import { LANDSCAPE_PHONE, LAPTOP, useMediaQuery, useElementSize } from '@piano/ui/lib'
+import { LANDSCAPE_PHONE, LAPTOP, useMediaQuery, useHasWidth } from '@piano/ui/lib'
 import type { NotationLayout } from '@piano/music/notation'
 import { Button, ButtonPlaceContext, Picker } from '@piano/ui'
 import { LayoutTabs, type KeptTabs } from './LayoutTabs'
@@ -92,7 +92,7 @@ function Laid({ layouts, sheet }: { layouts: SheetLayouts; sheet: Sheet }) {
   const laptop = useMediaQuery(LAPTOP)
   const onSide = useMediaQuery(LANDSCAPE_PHONE)
   const room = useRef<HTMLDivElement>(null)
-  const { width } = useElementSize(room)
+  const roomBeside = useHasWidth(room, BESIDE_ROOM)
   const main = useLaidOut(layouts.music, layouts.main)
   const { beside, music, voices } = layouts
   const mainSheet = layouts.galley ?? sheet(main.format, main.laidOut, layouts.main)
@@ -110,7 +110,7 @@ function Laid({ layouts, sheet }: { layouts: SheetLayouts; sheet: Sheet }) {
             voices={voices}
             shown={layouts.main}
             tabs={tabs}
-            roomBeside={width >= BESIDE_ROOM}
+            roomBeside={roomBeside}
             beside={beside}
             onBeside={layouts.onBeside}
             onNew={layouts.onNew}
@@ -118,7 +118,7 @@ function Laid({ layouts, sheet }: { layouts: SheetLayouts; sheet: Sheet }) {
         ) : null}
         <div className="relative min-h-0 flex-1">{mainSheet}</div>
       </div>
-      {beside && laptop && width >= BESIDE_ROOM ? (
+      {beside && laptop && roomBeside ? (
         <Beside layouts={layouts} beside={beside} sheet={sheet} />
       ) : null}
     </div>

@@ -21,7 +21,7 @@ import {
   elementsIn,
   LARGE_TEXT,
   SLOT_HOOK,
-  useElementSize,
+  useElementWidth,
   useMediaQuery,
   useNoteSpelling,
 } from '@piano/ui/lib'
@@ -199,7 +199,7 @@ export function WrittenMusic({
   const playback = usePlayback<string>()
   const band = BAR_BAND[useMediaQuery(LARGE_TEXT) ? 'large' : 'normal']
   const root = useRef<HTMLDivElement>(null)
-  const { width } = useElementSize(root)
+  const width = useElementWidth(root)
   const [stop, setStop] = useState<Tick | null>(null)
   const [over, setOver] = useState<Tick | null>(null)
   const [rooms, setRooms] = useState<Readonly<Record<number, number>>>({})

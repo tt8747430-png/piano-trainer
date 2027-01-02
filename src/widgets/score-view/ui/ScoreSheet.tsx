@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { pageRoom, PANORAMA_STAFF_SPACE, useElementSize } from '@piano/ui/lib'
+import { pageRoom, PANORAMA_STAFF_SPACE, useElementWidth } from '@piano/ui/lib'
 import { useSameWhileEqual } from '@piano/ui'
 import { PHONE_PAGE_INSET, PHONE_PAGE_MOST, ScorePaper, ScoreText } from '@piano/ui/music'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -88,7 +88,7 @@ export function ScoreSheet({ covered }: { covered: { readonly bottom: number } |
   const reflowed = view === 'reflow'
   const endText = draft.header?.endText
   const desk = useRef<HTMLElement>(null)
-  const { width: deskWidth } = useElementSize(desk)
+  const deskWidth = useElementWidth(desk)
   const header = useSaidHeader(draft.header)
   const laidOut = useDraftLetGo(draft)
   const whole = useMemo(() => {

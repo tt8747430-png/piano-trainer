@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { pieceKey, type Entry } from '@/entities/piece'
 import { localText, useScaleName } from '@/shared/i18n'
-import { cn, unbroken, useElementSize, useLocale } from '@piano/ui/lib'
+import { cn, unbroken, useElementWidth, useLocale } from '@piano/ui/lib'
 import { createVisitState } from '@/shared/lib'
 import { keyScale, noteParam } from '@piano/music'
 
@@ -19,7 +19,7 @@ function FoldedText({ text }: { text: string }) {
   const { t } = useTranslation('piece')
   const [open, setOpen] = useOpened('about', false)
   const paragraph = useRef<HTMLParagraphElement>(null)
-  const { width } = useElementSize(paragraph)
+  const width = useElementWidth(paragraph)
   const [cut, setCut] = useState(false)
   useLayoutEffect(() => {
     const shown = paragraph.current

@@ -11,7 +11,7 @@ import {
   LANDSCAPE_PHONE,
   LAPTOP,
   modifierCaps,
-  useElementSize,
+  useElementWidth,
   useLocale,
   useMediaQuery,
   useShortcuts,
@@ -117,7 +117,7 @@ export function ChordPlayer({
   const [printing, setPrinting] = useState(false)
   const [phoneArranger, setPhoneArranger] = useState<ArrangerSize>('compact')
   const chartBox = useRef<HTMLDivElement>(null)
-  const { width: chartWidth } = useElementSize(chartBox)
+  const chartWidth = useElementWidth(chartBox)
   const standsOnKeys = keysShown && !laptop && opened !== null
   const shownChord =
     chordAt(shown, lit ?? picked ?? edits.added ?? FIRST_CHORD) ?? chordAt(shown, FIRST_CHORD)

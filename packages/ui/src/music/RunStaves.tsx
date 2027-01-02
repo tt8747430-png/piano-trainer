@@ -2,7 +2,7 @@ import type { StaffStep } from '@piano/music'
 import { useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Group } from '../Group'
-import { LAPTOP, useElementSize, useMediaQuery } from '../lib'
+import { LAPTOP, useElementWidth, useMediaQuery } from '../lib'
 import { STEP_VERDICT, type ShownStep } from './mistake-bars'
 import { RunStaff } from './RunStaff'
 import { SheetStatus } from './score/SheetStatus'
@@ -42,7 +42,7 @@ export function RunStaves({
   const { t } = useTranslation('music')
   const size = useMediaQuery(LAPTOP) ? 'laptop' : 'phone'
   const staves = useRef<HTMLDivElement>(null)
-  const { width } = useElementSize(staves)
+  const width = useElementWidth(staves)
   const perLine =
     width > 0
       ? Math.min(

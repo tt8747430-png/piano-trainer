@@ -3,7 +3,7 @@ import { patternMethods } from '@/entities/pattern'
 import { useBarRangeText } from '@/entities/piece'
 import { beatCells, writtenBarMarks } from '@/features/playback'
 import { localText } from '@/shared/i18n'
-import { cn, useElementSize, useLocale } from '@piano/ui/lib'
+import { cn, useElementWidth, useLocale } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
 import { startsSilent } from '../model/strip-names'
 import { opensOnPickup, shownBarNumber, type Tick } from '@piano/music'
@@ -135,7 +135,7 @@ export function ChordChart({
     }))
   }, [performance, marks, headings, locale])
   const frame = useRef<HTMLDivElement>(null)
-  const { width } = useElementSize(frame)
+  const width = useElementWidth(frame)
   const least = sections.map(({ shown }) =>
     shown.map(({ cells, repeats }) => barLeast(cells, repeats)),
   )

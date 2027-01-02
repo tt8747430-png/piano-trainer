@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next'
 import { ActionMenu, type MenuAction } from './ActionMenu'
 import { Button } from './Button'
 import { cn } from './lib/cn'
-import { useElementSize } from './lib/use-element-size'
+import { useElementWidth } from './lib/use-element-size'
 import { PanelMemoryContext } from './panel-memory'
 import { PLACE } from './place-look'
 import { TabPanel } from './TabPanel'
@@ -107,7 +107,7 @@ function RibbonTools({
     )
     .filter(({ actions }) => actions?.length !== 0)
   const row = useRef<HTMLDivElement>(null)
-  const { width } = useElementSize(row)
+  const width = useElementWidth(row)
   const names = groups.flatMap((group) => [
     group.label,
     ...(group.actions ?? []).map(({ label: name, value = '', chosen }) =>
