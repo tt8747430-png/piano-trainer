@@ -23,7 +23,7 @@ const show = async (symbols: readonly string[]) => {
       <SettingsStoreProvider store={createSettingsStore()}>
         <div style={{ width: ROOM, paddingTop: 100 }}>
           <p>The words above</p>
-          <ChordExamples symbols={symbols} onShow={() => undefined} />
+          <ChordExamples symbols={symbols} />
         </div>
       </SettingsStoreProvider>
     </ServicesProvider>,

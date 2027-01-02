@@ -1,6 +1,7 @@
 import { createVisitState } from '@/shared/lib'
 import { Eye } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { usePlayback } from '@/shared/lib/services'
 import { Button, PlayButton } from '@piano/ui'
@@ -13,7 +14,8 @@ export function ListenFirst({ block, children }: { block: HeardBlock; children: 
   const playback = usePlayback<'heard'>()
   const [heard, setHeard] = useState(false)
   const [shown, setShown] = useRevealed(JSON.stringify(block), false)
-  if (shown) return children
+  const example = useRef<HTMLDivElement>(null)
+  if (shown) return <div ref={example}>{children}</div>
   const playing = playback.playing === 'heard'
   return (
     <section aria-label={t('listen.title')} className="flex flex-col gap-3 card p-4">
@@ -47,7 +49,8 @@ export function ListenFirst({ block, children }: { block: HeardBlock; children: 
           disabled={!heard}
           onClick={() => {
             playback.stop()
-            setShown(true)
+            flushSync(() => setShown(true))
+            example.current?.querySelector('button')?.focus()
           }}
         >
           {t('listen.show')}

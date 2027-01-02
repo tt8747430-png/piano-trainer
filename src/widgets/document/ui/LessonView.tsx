@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useLinkProps } from '@tanstack/react-router'
 import { CornerLeftUp } from 'lucide-react'
 import {
   useEffect,
@@ -36,37 +36,57 @@ export interface UpLink {
   readonly title: string
 }
 
+function SectionLink({
+  lesson,
+  at,
+  reading,
+  onGo,
+}: {
+  lesson: Lesson
+  at: number
+  reading: boolean
+  onGo: () => void
+}) {
+  const locale = useLocale()
+  const link = useLinkProps({
+    to: '.',
+    hash: sectionId(at),
+    replace: true,
+    onClick: onGo,
+    className:
+      'flex min-h-11 items-center gap-3 rounded-inner px-2 text-sm font-medium reacts data-reading:chosen-row',
+  })
+  return (
+    <a
+      {...link}
+      aria-current={reading ? 'location' : undefined}
+      data-reading={reading || undefined}
+    >
+      <span
+        aria-hidden
+        className="flex size-6 shrink-0 items-center justify-center rounded-control bg-muted text-sm font-semibold tabular-nums in-data-reading:bg-card"
+      >
+        {at + 1}
+      </span>
+      {sectionName(lesson, at, locale)}
+    </a>
+  )
+}
+
 function SectionLinks({
   lesson,
   reading,
   onGo,
 }: {
   lesson: Lesson
-  reading: string | null
-  onGo?: () => void
+  reading: number
+  onGo: () => void
 }) {
-  const locale = useLocale()
   return (
     <ol className="flex flex-col">
       {lesson.sections.map((_, s) => (
         <li key={sectionId(s)}>
-          <Link
-            to="."
-            hash={sectionId(s)}
-            replace
-            activeOptions={{ includeHash: true }}
-            data-reading={reading === sectionId(s) || undefined}
-            onClick={onGo}
-            className="flex min-h-11 items-center gap-3 rounded-inner px-2 text-sm font-medium reacts data-reading:chosen-row"
-          >
-            <span
-              aria-hidden
-              className="flex size-6 shrink-0 items-center justify-center rounded-control bg-muted text-sm font-semibold tabular-nums in-data-reading:bg-card"
-            >
-              {s + 1}
-            </span>
-            {sectionName(lesson, s, locale)}
-          </Link>
+          <SectionLink lesson={lesson} at={s} reading={s === reading} onGo={onGo} />
         </li>
       ))}
     </ol>
@@ -132,7 +152,7 @@ function LessonBar({
         }
       >
         <nav aria-label={t('contents')}>
-          <SectionLinks lesson={lesson} reading={sectionId(at)} onGo={() => setOpen(false)} />
+          <SectionLinks lesson={lesson} reading={at} onGo={() => setOpen(false)} />
         </nav>
       </Sheet>
       <Button

@@ -51,3 +51,9 @@ it('keeps music, a line written in one language, and only the written lines of a
     { kind: 'steps', steps: [words('Left hand')] },
   ])
 })
+
+it('leaves out an “In short” nobody has written yet', () => {
+  const text: LessonBlock = { kind: 'text', text: words('Play it slowly') }
+  const lesson = lessonOf({ heading: words('Scales'), blocks: [text], takeaway: BLANK })
+  expect(writtenLesson(lesson).sections).toEqual([{ heading: words('Scales'), blocks: [text] }])
+})

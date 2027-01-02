@@ -1,5 +1,7 @@
+import type { LessonBlock } from '@/entities/lesson'
 import { toneMark, type ShownKeys } from '@piano/ui/music'
-import { chordShown, voicedUnder } from '@/features/playback'
+import { chordShown, ROW_TEMPO, voicedUnder } from '@/features/playback'
+import { walkSounds, type NoteSound } from '@/shared/lib/schedule'
 import {
   midi,
   MIDDLE_C,
@@ -32,13 +34,31 @@ export function placeExample(symbol: string): ShownKeys {
   }
 }
 
-export const isProgressionRow = (symbols: readonly string[], apart = false): boolean =>
-  !apart && new Set(symbols.map((symbol) => pitchClassOf(parseChordSymbol(symbol).root))).size > 1
+export const writtenAsRow = ({
+  symbols,
+  apart,
+  melody,
+}: Extract<LessonBlock, { readonly kind: 'chords' }>): boolean =>
+  !melody &&
+  !apart &&
+  new Set(symbols.map((symbol) => pitchClassOf(parseChordSymbol(symbol).root))).size > 1
 
-export function placeUnder(symbol: string, melody: SpelledNote): ShownKeys {
+function placeUnder(symbol: string, melody: SpelledNote): ShownKeys {
   const chord = parseChordSymbol(symbol)
   const tones = spellChord(chord.root, chord.quality)
   const pc = pitchClassOf(melody)
   const tone = tones.find((each) => each.pitchClass === pc)
   return voicedUnder(tones, pc, tone ? toneMark(tone) : { tone: 'scale', note: melody })
 }
+
+export const placedChords = (
+  symbols: readonly string[],
+  melody?: SpelledNote,
+): readonly ShownKeys[] =>
+  symbols.map((symbol) => (melody ? placeUnder(symbol, melody) : placeExample(symbol)))
+
+export const placedSounds = (chords: readonly ShownKeys[]): NoteSound[] =>
+  walkSounds(
+    chords.map(({ keys }) => keys),
+    { arpeggio: false, tempo: ROW_TEMPO },
+  )

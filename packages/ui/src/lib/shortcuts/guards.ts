@@ -31,6 +31,7 @@ const OWN_ARROWS = [
   'input[type="range"]',
   ...['slider', 'radiogroup', 'combobox', 'listbox'].map((role) => `[role="${role}"]`),
   SLOT_HOOK.is('keys-scroller'),
+  SLOT_HOOK.is('table-scroller'),
 ].join(', ')
 
 const within = (target: EventTarget | null, selector: string) =>

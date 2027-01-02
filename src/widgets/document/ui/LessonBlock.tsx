@@ -7,7 +7,6 @@ import {
   type LessonLink,
   type LessonVariant,
 } from '@/entities/lesson'
-import { pieceById } from '@/entities/piece'
 import {
   Piano,
   intervalExample,
@@ -32,8 +31,9 @@ import {
 } from '@piano/music'
 import { voicingKeys } from '@/shared/lib/schedule'
 import { styleVars, type BlockStyle } from '@/shared/lib/style'
-import { isProgressionRow, placeExample } from '../model/chord-example'
+import { placeExample, writtenAsRow } from '../model/chord-example'
 import { isHeardFirst } from '../model/listen-sounds'
+import { playedPattern } from '../model/pattern-example'
 import { ChordExamples } from './ChordExamples'
 import { LessonLinkRow } from './LessonLinkRow'
 import { LessonTable } from './LessonTable'
@@ -47,8 +47,6 @@ import { BLOCK_STYLE_HOOK } from '../model/dom-hooks'
 
 const gridSymbols = (quality: ChordQuality): string[] =>
   PITCH_CLASSES.map((pc) => chordSymbol({ root: qualityRootSpelling(pc, quality), quality }))
-
-const SOUNDS_ONLY: (shown: ShownKeys) => void = () => {}
 
 function OwnKeys({
   first = NONE_SHOWN,
@@ -206,10 +204,10 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
     case 'variants':
       return <VariantsBlock variants={block.variants} />
     case 'chords':
-      return !block.melody && isProgressionRow(block.symbols, block.apart) ? (
+      return writtenAsRow(block) ? (
         <ChordRowExample symbols={block.symbols} />
       ) : (
-        <ChordExamples symbols={block.symbols} melody={block.melody} onShow={SOUNDS_ONLY} />
+        <ChordExamples symbols={block.symbols} melody={block.melody} />
       )
     case 'grid': {
       const symbols = gridSymbols(block.quality)
@@ -264,9 +262,8 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
       )
     }
     case 'pattern': {
-      const piece = pieceById(block.piece)
-      if (!piece) throw new RangeError(`A lesson plays a pattern over "${block.piece}": no piece`)
-      return <PatternExample pattern={block.pattern} piece={piece} onShow={SOUNDS_ONLY} />
+      const played = playedPattern(block)
+      return played ? <PatternExample {...played} /> : null
     }
     case 'progression':
       return <ProgressionExample block={block} />

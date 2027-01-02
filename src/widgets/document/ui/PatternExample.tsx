@@ -1,30 +1,20 @@
 import { useLocale, unbroken } from '@piano/ui/lib'
-import type { ShownKeys } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import { catalogPatterns, requirePattern, type PatternId } from '@/entities/pattern'
-import { entryTitles, type Piece } from '@/entities/piece'
+import { entryTitles } from '@/entities/piece'
 
 import { localText } from '@/shared/i18n'
 import { usePlayback } from '@/shared/lib/services'
 import { Button, PlayButton } from '@piano/ui'
-import { patternOpening } from '../model/pattern-example'
+import { patternOpening, type PlayedPattern } from '../model/pattern-example'
 
-export function PatternExample({
-  pattern,
-  piece,
-  onShow,
-}: {
-  pattern: PatternId
-  piece: Piece
-  onShow: (shown: ShownKeys) => void
-}) {
+export function PatternExample(played: PlayedPattern) {
   const { t } = useTranslation(['learn', 'music'])
   const locale = useLocale()
   const titleId = useId()
   const playback = usePlayback<'opening'>()
-  const { name, description } = requirePattern(catalogPatterns, pattern)
+  const { name, description } = played.pattern
   return (
     <article aria-labelledby={titleId} className="flex flex-col gap-2 not-first:pt-3">
       <h3 id={titleId} className="part-title">
@@ -32,23 +22,23 @@ export function PatternExample({
       </h3>
       {description ? <p className="text-base">{unbroken(localText(description, locale))}</p> : null}
       <p className="text-sm text-muted-foreground">
-        {t('learn:example.over', { piece: entryTitles(piece, locale).primary })}
+        {t('learn:example.over', { piece: entryTitles(played.piece, locale).primary })}
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <PlayButton
           label={t('music:play')}
           playing={playback.playing === 'opening'}
-          onPlay={() =>
-            playback.toggle('opening', () => {
-              const opening = patternOpening(piece, pattern)
-              onShow(opening.shown)
-              return opening.sounds
-            })
-          }
+          onPlay={() => playback.toggle('opening', () => patternOpening(played))}
         />
         <Button
           tone="outline"
-          render={<Link to="/play/$pieceId" params={{ pieceId: piece.id }} search={{ pattern }} />}
+          render={
+            <Link
+              to="/play/$pieceId"
+              params={{ pieceId: played.piece.id }}
+              search={{ pattern: played.pattern.id }}
+            />
+          }
         >
           {t('learn:example.openInPlayer')}
         </Button>

@@ -1,4 +1,4 @@
-import type { LocalText } from '@piano/ui/lib'
+import { SLOT_HOOK, type LocalText } from '@piano/ui/lib'
 import { useId } from 'react'
 import { LessonText } from './LessonText'
 
@@ -11,6 +11,7 @@ export function LessonTable({ rows }: { rows: readonly (readonly LocalText[])[] 
   return (
     <div className="card max-w-full overflow-clip">
       <div
+        {...SLOT_HOOK.on('table-scroller')}
         data-scroll-restoration-id={place}
         className="scroll-edges-x overflow-x-auto overscroll-x-contain rounded-card focus-visible:-outline-offset-3"
       >

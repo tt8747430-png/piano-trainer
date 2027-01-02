@@ -27,7 +27,10 @@ export const writtenLesson = (lesson: Lesson): Lesson => ({
   ...lesson,
   sections: lesson.sections.flatMap((section) => {
     const blocks = section.blocks.flatMap((block) => writtenBlock(block) ?? [])
-    const said = hasWords(section.heading) || (section.takeaway && hasWords(section.takeaway))
-    return blocks.length > 0 || said ? [{ ...section, blocks }] : []
+    const { takeaway, takeawayStyle: _unsaid, ...rest } = section
+    const said = takeaway !== undefined && hasWords(takeaway)
+    return blocks.length > 0 || said || hasWords(section.heading)
+      ? [{ ...(said ? section : rest), blocks }]
+      : []
   }),
 })

@@ -9,6 +9,7 @@ import {
 } from '@/features/playback'
 import { C_MAJOR, noteParam } from '@piano/music'
 import type { NoteSound } from '@/shared/lib/schedule'
+import { placedChords, placedSounds, writtenAsRow } from './chord-example'
 
 const HEARD_KINDS = ['chords', 'notes', 'interval', 'scale', 'progression'] as const
 export type HeardBlock = Extract<LessonBlock, { readonly kind: (typeof HEARD_KINDS)[number] }>
@@ -19,7 +20,9 @@ export const canBeHeard = (block: LessonBlock): block is HeardBlock =>
 export function heardSounds(block: HeardBlock): NoteSound[] {
   switch (block.kind) {
     case 'chords':
-      return rowSounds(symbolsRow(block.symbols))
+      return writtenAsRow(block)
+        ? rowSounds(symbolsRow(block.symbols))
+        : placedSounds(placedChords(block.symbols, block.melody))
     case 'notes':
       return lineSounds({
         notes: block.notes,

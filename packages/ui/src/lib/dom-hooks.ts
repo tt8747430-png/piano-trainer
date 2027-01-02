@@ -27,6 +27,7 @@ type HookedSlot =
   | 'notes-zone'
   | 'key-grid'
   | 'keys-scroller'
+  | 'table-scroller'
   | 'chord-slot'
 
 export const GRIP_HOOK = dataHook<'start' | 'end'>('grip')
