@@ -59,6 +59,7 @@ const onGrid = (ms: number, tempo: number, step: number): Tick =>
 
 interface Strike {
   readonly startTick: Tick
+  readonly struck: number
   readonly end: Tick
   readonly held: number
   readonly grace: readonly Midi[]
@@ -158,6 +159,12 @@ export function quantise(
   const places = placesOf(played.map(timeOf), step, !everyNote)
   const onsetOf = (note: Played) => places.get(timeOf(note)) ?? 0
   const onsets = [...new Set(played.map(onsetOf))].sort((a, b) => a - b)
+  const struckFirst = new Map<Tick, number>()
+  for (const note of played) {
+    const time = timeOf(note)
+    const onset = onsetOf(note)
+    struckFirst.set(onset, Math.min(struckFirst.get(onset) ?? time, time))
+  }
   const strikes = new Map<Midi, Strike[]>()
   for (const note of played) {
     const startTick = onsetOf(note)
@@ -165,6 +172,7 @@ export function quantise(
     const key = strikes.get(note.midi) ?? []
     key.push({
       startTick,
+      struck: timeOf(note),
       end,
       held: ticksAt(note.held, take.tempo),
       grace: before.get(note) ?? [],
@@ -176,13 +184,14 @@ export function quantise(
     const kept = onKey
       .toSorted((a, b) => a.startTick - b.startTick)
       .filter((strike, i, sorted) => strike.startTick !== sorted[i - 1]?.startTick)
-    kept.forEach(({ startTick, end, held, grace }, i) => {
+    kept.forEach(({ startTick, struck: at, end, held, grace }, i) => {
       const next = kept[i + 1]?.startTick ?? Infinity
       const following = onsets[partitionPoint(onsets, (onset) => onset <= startTick)]
       const gap = following === undefined ? 0 : following - startTick
+      const playedGap = following === undefined ? 0 : (struckFirst.get(following) ?? following) - at
       const closes = startTick + gap - end < TICKS_PER_BEAT
-      const short = staccato && closes && gap > step && held < gap * STACCATO_SHARE
-      const long = tenuto && gap > 0 && held > gap * TENUTO_SHARE
+      const short = staccato && closes && gap > step && held < playedGap * STACCATO_SHARE
+      const long = tenuto && playedGap > 0 && held > playedGap * TENUTO_SHARE
       const until = short
         ? startTick + gap
         : fillGaps && closes && following !== undefined

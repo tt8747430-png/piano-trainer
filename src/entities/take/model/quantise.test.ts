@@ -188,3 +188,37 @@ describe('filling gaps', () => {
     ).toEqual(expected)
   })
 })
+
+describe('how long a note was held for its place', () => {
+  const EIGHTH = { value: 8, dots: 0 } as const
+  it.each<[string, readonly [number, number, number][], readonly (string | undefined)[]]>([
+    [
+      'let go before a next note that the grid brings nearer',
+      [
+        [60, 0.26, 0.6],
+        [62, 1.2, 0.9],
+      ],
+      [undefined, undefined],
+    ],
+    [
+      'held over the next note',
+      [
+        [60, 0, 1.3],
+        [62, 1, 0.9],
+      ],
+      ['tenuto', undefined],
+    ],
+    [
+      'let go early before a next note that the grid moves away',
+      [
+        [60, 0.24, 0.3],
+        [62, 0.76, 0.9],
+      ],
+      [undefined, undefined],
+    ],
+  ])('%s', (_, notes, expected) => {
+    expect(
+      quantise(take(notes), EIGHTH, { graces: false }).map(({ articulation }) => articulation),
+    ).toEqual(expected)
+  })
+})
