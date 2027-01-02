@@ -74,6 +74,11 @@ i18n.services.formatter?.add('decimalComma', (value: string | number) =>
 const loading = new Map<string, Promise<void>>()
 const failed = new Set<string>()
 
+const missingWords = (locales: readonly Locale[], namespaces: readonly FlatNamespace[]) =>
+  namespaces.filter((namespace) =>
+    locales.some((locale) => !i18n.hasResourceBundle(locale, namespace)),
+  )
+
 function wordsReady(
   locales: readonly Locale[],
   namespaces: readonly FlatNamespace[],
@@ -81,9 +86,7 @@ function wordsReady(
   const key = `${locales.join()}|${namespaces.join()}`
   const known = loading.get(key)
   if (known) return known
-  const missing = namespaces.filter((namespace) =>
-    locales.some((locale) => !i18n.hasResourceBundle(locale, namespace)),
-  )
+  const missing = missingWords(locales, namespaces)
   const loaded =
     missing.length === 0
       ? Promise.resolve()
@@ -133,15 +136,19 @@ export function allLocalesReady(): Promise<void> {
   return everyLocaleReady(NAMESPACES)
 }
 
+function useWords(locales: readonly Locale[], namespaces: readonly FlatNamespace[]) {
+  if (missingWords(locales, namespaces).length > 0) use(wordsReady(locales, namespaces))
+}
+
 export function useFixedT<N extends FlatNamespace>(locale: Locale, namespace: N): TFunction<N> {
-  use(wordsReady([locale], [namespace]))
+  useWords([locale], [namespace])
   return i18n.getFixedT(locale, namespace)
 }
 
 export function useEveryLocale<N extends FlatNamespace>(
   namespace: N,
 ): (say: (t: TFunction<N>) => string) => LocalText {
-  use(wordsReady(LOCALES, [namespace]))
+  useWords(LOCALES, [namespace])
   return useCallback(
     (say) => inEveryLocale((locale) => say(i18n.getFixedT(locale, namespace))),
     [namespace],
@@ -149,7 +156,7 @@ export function useEveryLocale<N extends FlatNamespace>(
 }
 
 export function InLocale({ locale, children }: { locale: Locale; children: ReactNode }) {
-  use(wordsReady([locale], SHELL_NAMESPACES))
+  useWords([locale], SHELL_NAMESPACES)
   const scoped = useMemo(() => {
     const clone = i18n.cloneInstance({ lng: locale })
     void clone.changeLanguage(locale)
