@@ -1,7 +1,8 @@
 import { elementIn, type Locale, type LocalText } from '@piano/ui/lib'
 import type { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
-import { NodeSelection, TextSelection } from '@tiptap/pm/state'
+import { Fragment, type Slice } from '@tiptap/pm/model'
+import { NodeSelection, Selection, TextSelection, type EditorState } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
 import { blankBlock, type InsertableBlock, type LessonBlock } from '@/entities/lesson'
 import { catalogPatterns } from '@/entities/pattern'
@@ -16,6 +17,7 @@ import {
   turnBlockInto,
   type TurnInto,
 } from '../model/doc-blocks'
+import { keepingWords } from '../model/carried-words'
 import { blockNode, DOC, type DocNode } from '../model/lesson-doc'
 
 export type Insertable = InsertableBlock | 'pattern'
@@ -94,11 +96,30 @@ export function insertBlock(
     })
 }
 
+const belowChosenBlock = ({ doc, selection }: EditorState): number =>
+  blockStart(doc, Math.max(selection.$from.index(0) + 1, fixedBlocks(doc)))
+
+export function pasteBelowChosenBlock(view: EditorView, { content }: Slice): boolean {
+  const { doc, selection, schema, tr } = view.state
+  const paragraph = schema.nodes[DOC.paragraph]
+  if (!(selection instanceof NodeSelection) || !selection.node.isBlock || !paragraph) return false
+  const at = belowChosenBlock(view.state)
+  const blocks = content.firstChild?.isInline
+    ? Fragment.from(paragraph.create(null, content))
+    : content
+  const index = doc.resolve(at).index(0)
+  if (content.size === 0 || !doc.canReplace(index, index, blocks)) return false
+  tr.insert(at, blocks)
+  tr.setSelection(Selection.near(tr.doc.resolve(at + blocks.size), -1))
+  view.dispatch(keepingWords(tr.scrollIntoView()))
+  return true
+}
+
 export function writeBelowChosenBlock(view: EditorView, text: string): boolean {
   const { selection, schema } = view.state
   const paragraph = schema.nodes[DOC.paragraph]
   if (!(selection instanceof NodeSelection) || !selection.node.isBlock || !paragraph) return false
-  const at = selection.to
+  const at = belowChosenBlock(view.state)
   const tr = view.state.tr.insert(at, paragraph.create(null, schema.text(text)))
   tr.setSelection(TextSelection.create(tr.doc, at + 1 + text.length))
   view.dispatch(tr.scrollIntoView())

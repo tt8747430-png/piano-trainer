@@ -139,6 +139,27 @@ function landedWords(landings: readonly Landing[]): LocalText | null {
   return only && more.length === 0 ? only : texts.length > 0 ? joinedText(texts) : null
 }
 
+const blockAt = (doc: Node, { at }: WordLine): number => doc.resolve(at).index(0)
+
+function keepStyles(
+  before: Node,
+  after: Node,
+  landings: ReadonlyMap<WordLine, readonly Landing[]>,
+  tr: Transaction,
+): void {
+  if (before.childCount !== after.childCount) return
+  for (const [line, [first]] of landings) {
+    const index = blockAt(after, line)
+    if (!first || blockAt(before, first.line) !== index) continue
+    const [was, now] = [before.child(index), after.child(index)]
+    const style: unknown = was.attrs['style']
+    if (!style || was.type === now.type || now.attrs['style']) continue
+    const top = after.resolve(line.at).before(1)
+    tr.setNodeAttribute(top, 'style', style)
+    if (now.firstChild?.type.name === DOC.step) tr.setNodeAttribute(line.at, 'style', null)
+  }
+}
+
 function carryWords(
   trs: readonly Transaction[],
   before: Node,
@@ -167,6 +188,7 @@ function carryWords(
       carrying({ ...line, carrier: current }, words),
     )
   }
+  keepStyles(before, after, landings, tr)
   return tr.docChanged ? tr : null
 }
 

@@ -7,6 +7,7 @@ import { isLocalText } from '@/shared/i18n'
 import { carriedBlockOf, carriedStyleOf } from './carried'
 import { CarriedWords } from './carried-words'
 import { moveBlock } from './doc-blocks'
+import { FixedLines } from './fixed-lines'
 import { DOC } from './lesson-doc'
 import { BLOCK_STYLE_HOOK, CARRIED_HOOK, LESSON_EXAMPLE_HOOK, NOTE_HOOK } from './dom-hooks'
 import { dataHook, type DataHook } from '@piano/ui/lib'
@@ -214,6 +215,7 @@ export function docExtensions({
     LessonExample.configure({ view: exampleView }),
     Carried,
     CarriedWords,
+    FixedLines,
     MoveBlocks,
     ...more,
   ]

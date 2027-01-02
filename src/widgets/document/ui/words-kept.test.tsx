@@ -17,6 +17,7 @@ const TWO = text('Two', 'Два')
 const onChange = vi.fn<(lesson: Lesson) => void>()
 beforeEach(() => onChange.mockClear())
 
+const written = () => onChange.mock.lastCall?.[0]
 const saved = () => onChange.mock.lastCall?.[0].sections[0]?.blocks
 
 async function opened(...blocks: LessonBlock[]) {
@@ -100,4 +101,73 @@ it('keeps the links and bold words of a question in the other language', async (
     .toEqual([
       { kind: 'question', ask: { en: 'Play the C', ru: 'Сыграй **до**' }, answer: { chord: 'C' } },
     ])
+})
+
+const STYLE = { ...DEFAULT_STYLE, radius: 4 } as const
+
+it.each([
+  ['- ', { kind: 'bullets', bullets: [{ en: 'One', ru: 'Раз' }], style: STYLE }],
+  ['### ', { kind: 'subheading', text: { en: 'One', ru: 'Раз' }, style: STYLE }],
+])('keeps the style of a line that typing %s turns into another kind', async (typed, block) => {
+  await opened({ ...ONE, style: STYLE }, TWO)
+  await caret('One', 0)
+  await userEvent.keyboard(typed)
+  await expect.poll(saved).toEqual([block, TWO])
+})
+
+const press = (keys: string) => userEvent.keyboard(keys)
+
+function paste(data: Readonly<Record<string, string>>) {
+  const clipboardData = new DataTransfer()
+  for (const [type, value] of Object.entries(data)) clipboardData.setData(type, value)
+  const at = document.getSelection()?.focusNode
+  const box = at instanceof Element ? at : at?.parentElement
+  box?.dispatchEvent(
+    new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData }),
+  )
+}
+
+it('never joins the first heading to the summary, from either side', async () => {
+  await opened(ONE)
+  await caret('First', 0)
+  await press('{Backspace}Sum')
+  await press('{Delete}')
+  await press('!')
+  await expect.poll(() => written()?.summary.en).toBe('Sum!')
+  expect(written()?.sections[0]?.heading).toEqual({ en: 'First', ru: 'Первый' })
+})
+
+it('writes a new title when everything is selected and typed over', async () => {
+  await opened(ONE)
+  await caret('One', 1)
+  await press('{ControlOrMeta>}a{/ControlOrMeta}New')
+  await expect.poll(() => written()?.title.en).toBe('New')
+  expect(written()?.summary.en).toBe('')
+  expect(written()?.sections).toEqual([])
+})
+
+it('pastes lines into the title as one line', async () => {
+  await opened(ONE)
+  await caret('Chords', 6)
+  paste({ 'text/plain': ' in\n\nfour parts\n' })
+  await expect.poll(() => written()?.title.en).toBe('Chords in four parts')
+  expect(saved()).toEqual([ONE])
+})
+
+it('writes below the whole list when one of its items is chosen', async () => {
+  await opened({ kind: 'bullets', bullets: [{ en: 'One', ru: 'Раз' }] }, TWO)
+  await page.getByText('One', { exact: true }).click({ modifiers: ['ControlOrMeta'] })
+  await press('hey')
+  await expect.poll(() => saved()?.[1]).toEqual(text('hey', ''))
+  expect(saved()).toHaveLength(3)
+})
+
+it('pastes below a chosen block, and keeps the block', async () => {
+  const chords: LessonBlock = { kind: 'chords', symbols: ['C', 'F'] }
+  await opened(chords, TWO)
+  const block = document.querySelector('[data-example]')
+  if (!block) throw new Error('The chords have no block')
+  await userEvent.click(block, { position: { x: 2, y: 2 } })
+  paste({ 'text/plain': 'Words' })
+  await expect.poll(saved).toEqual([chords, text('Words', ''), TWO])
 })

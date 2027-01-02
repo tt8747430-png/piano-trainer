@@ -3,9 +3,9 @@ import { isLocalText } from '@/shared/i18n'
 import type { Node } from '@tiptap/pm/model'
 import { NodeSelection, TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state'
 import { carriedBlockOf } from './carried'
-import { DOC } from './lesson-doc'
+import { DOC, type DocNode } from './lesson-doc'
 import { keepingWords } from './carried-words'
-import { joinedText, markedOf, plainOf, wordsOfText } from './line-words'
+import { isBlank, joinedText, markedOf, plainOf, wordsOfText } from './line-words'
 
 export const fixedBlocks = (doc: Node): number => (doc.firstChild?.type.name === DOC.title ? 2 : 0)
 
@@ -44,7 +44,7 @@ export function moveBlock(
     tr.setSelection(
       TextSelection.create(tr.doc, moved + selection.from - start, moved + selection.to - start),
     )
-  return tr.scrollIntoView()
+  return keepingWords(tr.scrollIntoView())
 }
 
 export function moveBlockTo(state: EditorState, from: number, to: number): Transaction | null {
@@ -59,7 +59,7 @@ export function moveBlockTo(state: EditorState, from: number, to: number): Trans
   const into = blockStart(tr.doc, at)
   tr.insert(into, node)
   tr.setSelection(NodeSelection.create(tr.doc, into))
-  return tr.scrollIntoView()
+  return keepingWords(tr.scrollIntoView())
 }
 
 export function duplicateBlock(state: EditorState, index: number): Transaction | null {
@@ -101,7 +101,7 @@ export const blockTurn = (node: Node): TurnInto | null =>
 
 interface Line {
   readonly text: string
-  readonly runs: readonly unknown[]
+  readonly runs: readonly DocNode[]
   readonly marked: LocalText | null
 }
 
@@ -110,7 +110,7 @@ const wordsIn = (value: unknown): LocalText | null => (isLocalText(value) ? valu
 const plainIn = (value: unknown): LocalText | null => (isLocalText(value) ? markedOf(value) : null)
 
 const lineOf = (node: Node, marked: LocalText | null): Line => {
-  const runs: unknown[] = []
+  const runs: DocNode[] = []
   node.descendants((each) => {
     if (each.isText) runs.push(each.toJSON())
   })
@@ -129,9 +129,10 @@ function linesOf(node: Node): Line[] {
       const note = block?.kind === 'note' ? block : undefined
       node.forEach((part) => {
         const own = part.type.name === DOC.noteRule ? plainIn(note?.rule) : wordsIn(note?.text)
-        if (part.textContent || node.childCount === 1) lines.push(lineOf(part, own))
+        lines.push(lineOf(part, own))
       })
-      return lines
+      const said = lines.filter(({ text, marked }) => text || (marked && !isBlank(marked)))
+      return said.length > 0 ? said : lines.slice(-1)
     }
     case DOC.paragraph:
       return [lineOf(node, block?.kind === 'text' ? wordsOfText(block) : null)]
@@ -165,7 +166,7 @@ const listed = (type: string, lines: readonly Line[]) => ({
   })),
 })
 
-function turned(lines: readonly Line[], into: TurnInto): Record<string, unknown>[] {
+function turned(lines: readonly Line[], into: TurnInto): DocNode[] {
   const one = together(lines)
   switch (into) {
     case 'text':
@@ -216,10 +217,12 @@ export function turnBlockInto(
   const node = state.doc.child(index)
   const was = blockTurn(node)
   if (!was || was === into) return null
-  const nodes = turned(linesOf(node), into).map((each) => state.schema.nodeFromJSON(each))
+  const nodes = turned(linesOf(node), into).map(({ attrs, ...each }) =>
+    state.schema.nodeFromJSON({ ...each, attrs: { ...attrs, style: node.attrs['style'] } }),
+  )
   const start = blockStart(state.doc, index)
   const tr = state.tr.replaceWith(start, start + node.nodeSize, nodes)
   const end = start + nodes.reduce((size, each) => size + each.nodeSize, 0)
   tr.setSelection(TextSelection.near(tr.doc.resolve(end - 1), -1))
-  return tr.scrollIntoView()
+  return keepingWords(tr.scrollIntoView())
 }

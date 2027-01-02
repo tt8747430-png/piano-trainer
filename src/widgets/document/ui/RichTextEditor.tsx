@@ -22,7 +22,7 @@ import { DocRibbon } from './DocRibbon'
 import { DocToolbar } from './DocToolbar'
 import { DocLocale } from './doc-locale'
 import { ExampleView } from './ExampleView'
-import { writeBelowChosenBlock } from './commands'
+import { pasteBelowChosenBlock, writeBelowChosenBlock } from './commands'
 import { SlashMenu, type SlashKeys } from './SlashMenu'
 import { BlockSettings } from './BlockSettings'
 import { OpenSettings } from './open-settings'
@@ -154,6 +154,7 @@ function TextEditorFrame({
         view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, pos)))
         return true
       },
+      handlePaste: (view, _, slice) => pasteBelowChosenBlock(view, slice),
       handleTextInput: (view, _from, _to, text) => writeBelowChosenBlock(view, text),
       handleDOMEvents: {
         beforeinput: (view, event) => {
