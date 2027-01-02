@@ -15,7 +15,7 @@ export interface PersonalCourse {
 }
 
 export const ITEM_NAME_MAX = 80
-const COURSE_SUMMARY_MAX = 200
+export const COURSE_SUMMARY_MAX = 200
 export const MOST_PERSONAL_ITEMS = 200
 
 export const DEFAULT_COURSE_LOOK: CoverLook = { picture: 'book', paint: 'sky' }
@@ -48,6 +48,11 @@ export const keptName = nameWithin(ITEM_NAME_MAX)
 
 export const markedName = (name: string, mark: string): string =>
   `${name.slice(0, ITEM_NAME_MAX - mark.length - 3).trimEnd()} (${mark})`
+
+export function copiedName(name: string, copyOf: (name: string) => string): string {
+  const over = copyOf(name).length - ITEM_NAME_MAX
+  return copyOf(over > 0 ? name.slice(0, -over).trimEnd() : name)
+}
 
 const isPaint = isOneOf(COVER_PAINTS)
 

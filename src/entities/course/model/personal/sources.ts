@@ -1,4 +1,4 @@
-import { bothLanguages, inLocale } from '@/shared/i18n'
+import { bothLanguages, inLocale, localText } from '@/shared/i18n'
 import { freshNumber, keptText } from '@/shared/lib'
 import {
   blankLesson,
@@ -10,6 +10,7 @@ import {
 import type { CourseEditing, CourseMaking, CourseSource } from '../courses'
 import type { Course } from '../types'
 import {
+  copiedName,
   courseLook,
   isPersonalCourseId,
   isPersonalLessonId,
@@ -67,10 +68,10 @@ export function personalLessonSource(store: PersonalStore): LessonSource {
         ? save({ ...lesson, title: inLocale(lesson.title, locale, kept) })
         : false
     },
-    duplicate: (id, name, locale) => {
-      const kept = keptName(name)
+    duplicate: (id, copyOf, locale) => {
       const lesson = lessonAt(id)
-      if (!kept || !lesson) return null
+      const kept = lesson && keptName(copiedName(localText(lesson.title, locale), copyOf))
+      if (!kept) return null
       const copy: Lesson = {
         ...lesson,
         id: personalLessonId(freshNumber()),
@@ -166,9 +167,15 @@ export function personalCourseSource(store: PersonalStore, lessons: Lessons): Co
     save: (id, change) => {
       const record = recordAt(id)
       if (!record) return false
-      const title = keptText(change.title, keptName) ?? record.title
+      const title = keptText(change.title, keptName)
       const summary = keptText(change.summary, keptSummary) ?? record.summary
-      return write({ ...record, title, summary, lessons: change.lessons ?? record.lessons })
+      const written = write({
+        ...record,
+        title: title ?? record.title,
+        summary,
+        lessons: change.lessons ?? record.lessons,
+      })
+      return written && (title !== null || change.title === undefined)
     },
     lessonIds: (id) => recordAt(id)?.lessons ?? [],
     holdLesson: (id, lessonId, held) => {
@@ -192,12 +199,12 @@ export function personalCourseSource(store: PersonalStore, lessons: Lessons): Co
       const record = recordAt(id)
       return record ? write({ ...record, shelf }) : false
     },
-    duplicate: (id, name, locale) => {
-      const kept = keptName(name)
+    duplicate: (id, copyOf, locale) => {
       const { courses } = store.getState()
       const at = courses.findIndex((each) => each.id === id)
       const record = courses[at]
-      if (!kept || !record || courses.length >= MOST_PERSONAL_ITEMS) return null
+      const kept = record && keptName(copiedName(localText(record.title, locale), copyOf))
+      if (!kept || courses.length >= MOST_PERSONAL_ITEMS) return null
       const copy: PersonalCourse = {
         ...record,
         id: personalCourseId(freshNumber()),

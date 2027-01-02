@@ -18,6 +18,7 @@ import { hasAbout } from '@/entities/lesson'
 import { STAGES } from '@/entities/step'
 import { useAddLesson, useCourseDraft, useUnpublishedLessons } from '@/features/edit-score'
 import { useFixedT, localText } from '@/shared/i18n'
+import { useStillOpen } from '@/shared/lib'
 import { Picker, type EditAction, Group, Field, Row, useUntilLeft, type WayBack } from '@piano/ui'
 import { RichTextEditor, DraftScreen } from '@/widgets/document'
 import { CourseParts } from './CourseParts'
@@ -196,6 +197,7 @@ function CatalogCourseEditor({
   const draft = useCourseDraft(course)
   const addLesson = useAddLesson(locale, course.id)
   const navigate = useNavigate()
+  const stillOpen = useStillOpen()
   const title = localText((draft.value ?? course).title, locale)
   const add = async (name: string, ids: readonly string[], now: () => CourseRecord) => {
     const created = await addLesson(name, [...ids, ...course.lessons.map((lesson) => lesson.id)])
@@ -203,10 +205,11 @@ function CatalogCourseEditor({
     const record = now()
     draft.save({ ...record, lessons: [...(record.lessons ?? ids), created.value] })
     await draft.flush()
-    await navigate({
-      to: '/courses/$courseId/$lessonId/edit',
-      params: { courseId: course.id, lessonId: created.value },
-    })
+    if (stillOpen())
+      await navigate({
+        to: '/courses/$courseId/$lessonId/edit',
+        params: { courseId: course.id, lessonId: created.value },
+      })
     return true
   }
   return (

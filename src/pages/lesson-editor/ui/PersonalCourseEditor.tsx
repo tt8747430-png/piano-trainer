@@ -17,7 +17,13 @@ import { ChevronDown, Book } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { allJourneys, lessonById, useEditableLessons, useLessonMaking } from '@/entities/lesson'
-import { useCoursesRepository, type Course, type CourseEditing } from '@/entities/course'
+import {
+  COURSE_SUMMARY_MAX,
+  ITEM_NAME_MAX,
+  useCoursesRepository,
+  type Course,
+  type CourseEditing,
+} from '@/entities/course'
 import { useFixedT, localText } from '@/shared/i18n'
 import { sameValue, useEditedItem, type ChangedElsewhere } from '@/shared/lib'
 import { CourseParts } from './CourseParts'
@@ -220,6 +226,7 @@ export function PersonalCourseEditor({
           onTitle={(title) => change({ ...value, title })}
           onSummary={(summary) => change({ ...value, summary })}
           summaryPlaceholder={words('personal.line')}
+          longest={{ title: ITEM_NAME_MAX, summary: COURSE_SUMMARY_MAX }}
           rows={rows}
           found={{
             groups,

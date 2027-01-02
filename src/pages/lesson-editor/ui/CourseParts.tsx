@@ -21,6 +21,7 @@ export function CourseParts({
   onTitle,
   onSummary,
   summaryPlaceholder,
+  longest,
   rows,
   found,
   onAddLesson,
@@ -34,6 +35,7 @@ export function CourseParts({
   onTitle: (title: LocalText) => void
   onSummary: (summary: LocalText) => void
   summaryPlaceholder: string
+  longest?: { readonly title: number; readonly summary: number }
   rows: readonly ReorderableRow[]
   found: Findable
   onAddLesson: (name: string) => Promise<boolean>
@@ -52,6 +54,7 @@ export function CourseParts({
           placeholder={words('edit.doc.courseTitle')}
           lang={locale}
           value={title[locale]}
+          maxLength={longest?.title}
           onChange={(typed) => onTitle({ ...title, [locale]: typed })}
         />
         <Field
@@ -60,6 +63,7 @@ export function CourseParts({
           placeholder={summaryPlaceholder}
           lang={locale}
           value={summary[locale]}
+          maxLength={longest?.summary}
           onChange={(typed) => onSummary({ ...summary, [locale]: typed })}
         />
       </div>

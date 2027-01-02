@@ -27,6 +27,7 @@ import { InCoursesRow, useDeleteItems } from '@/widgets/collection'
 import { useStanding } from '@/widgets/document'
 
 type Where =
+  | { readonly kind: 'unplaced' }
   | {
       readonly kind: 'level'
       readonly levelId: string
@@ -65,7 +66,7 @@ export function LessonSettingsWindow({
     )
   const lesson = lessonById(lessonId)
   const place = lessonPlace(lessonId)
-  if (!lesson || !place) return null
+  if (!lesson) return null
   return (
     <LessonSettings
       key={lessonId}
@@ -74,15 +75,19 @@ export function LessonSettingsWindow({
       step={lessonStepId(lessonId)}
       path={pathTo('/lessons/$lessonId', { lessonId })}
       {...win}
-      where={{
-        kind: 'level',
-        levelId: place.journey.id,
-        level: localText(place.journey.title, locale),
-        chapter: localText(place.chapter.title, locale),
-        n: place.n,
-        total: place.total,
-        manage: <Link to="/levels/$levelId" params={{ levelId: place.journey.id }} />,
-      }}
+      where={
+        place
+          ? {
+              kind: 'level',
+              levelId: place.journey.id,
+              level: localText(place.journey.title, locale),
+              chapter: localText(place.chapter.title, locale),
+              n: place.n,
+              total: place.total,
+              manage: <Link to="/levels/$levelId" params={{ levelId: place.journey.id }} />,
+            }
+          : { kind: 'unplaced' }
+      }
     />
   )
 }
@@ -106,7 +111,7 @@ export function CourseLessonSettingsWindow({
       where={{
         kind: 'course',
         course: localText(place.course.title, locale),
-        link: <Link to="/courses/$courseId/edit" params={{ courseId }} />,
+        link: <Link to="/courses/$courseId" params={{ courseId }} />,
       }}
     />
   )
@@ -136,16 +141,20 @@ function LessonSettings({
   const renameItem = useRenameItem()
   const shareLink = useShareLink()
   const title = localText(lesson.title, locale)
-  const removable = editsContent(account) && where.kind === 'level' && !isBundledLesson(lesson.id)
+  const edits = editsContent(account) && (where.kind === 'level' || where.kind === 'unplaced')
+  const removable = edits && !isBundledLesson(lesson.id)
   const removal = useContentRemoval({
     kind: 'lesson',
     id,
     title,
     enabled: removable,
     onDeleted: () =>
-      where.kind === 'level'
-        ? void leave([path], up({ to: '/levels/$levelId', params: { levelId: where.levelId } }))
-        : undefined,
+      void leave(
+        [path],
+        where.kind === 'level'
+          ? up({ to: '/levels/$levelId', params: { levelId: where.levelId } })
+          : up({ to: '/' }),
+      ),
   })
   const remove =
     where.kind === 'personal'
@@ -167,7 +176,9 @@ function LessonSettings({
       ? `${t('place', { n: where.n, total: where.total })} · ${where.level}`
       : where.kind === 'course'
         ? where.course
-        : t('personal.lessonLine', { count: writtenLesson(lesson).sections.length })
+        : where.kind === 'personal'
+          ? t('personal.lessonLine', { count: writtenLesson(lesson).sections.length })
+          : undefined
   return (
     <Dialog size="medium" open={open} onOpenChange={onOpenChange} title={t('settings.title')}>
       <div className="flex flex-col gap-6">
@@ -199,7 +210,7 @@ function LessonSettings({
               onClick={() => {
                 const copy = where.editing.duplicate(
                   lesson.id,
-                  t('common:item.copyName', { name: title }),
+                  (name) => t('common:item.copyName', { name }),
                   locale,
                 )
                 if (!copy) return say(t('personal.lessonsFull'))
@@ -208,7 +219,7 @@ function LessonSettings({
               }}
             />
           </Group>
-        ) : (
+        ) : where.kind === 'unplaced' ? null : (
           <Group title={t('settings.lesson')}>
             {where.kind === 'level' ? (
               <Row
@@ -236,9 +247,7 @@ function LessonSettings({
             />
           </Group>
         )}
-        {editsContent(account) && where.kind === 'level' ? (
-          <LessonPublishing lesson={lesson} id={id} title={title} />
-        ) : null}
+        {edits ? <LessonPublishing lesson={lesson} id={id} title={title} /> : null}
         <ResetStepsRow
           steps={[step]}
           words={{

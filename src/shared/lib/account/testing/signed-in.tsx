@@ -5,22 +5,23 @@ import { AccountProvider } from '../account'
 import { ProfileProvider } from '../profile'
 import { clara, signedOut, unsynced } from './ports'
 
-const learner = (name: string): AuthGateway => ({
+const signedIn = (name: string, role: 'learner' | 'editor'): AuthGateway => ({
   ...signedOut,
-  current: () =>
-    Promise.resolve({ id: 'learner', email: 'old@example.com', name, role: 'learner' }),
+  current: () => Promise.resolve({ id: 'learner', email: 'old@example.com', name, role }),
 })
 
 export const SignedIn = ({
   name = 'Clara',
+  role = 'learner',
   profile = clara,
   children,
 }: {
   name?: string
+  role?: 'learner' | 'editor'
   profile?: ProfilePort
   children: ReactNode
 }) => {
-  const [auth] = useState(() => learner(name))
+  const [auth] = useState(() => signedIn(name, role))
   return (
     <AccountProvider auth={auth} sync={unsynced}>
       <ProfileProvider port={profile}>{children}</ProfileProvider>

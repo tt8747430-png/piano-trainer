@@ -20,7 +20,11 @@ interface CourseChange {
 
 export interface CourseEditing {
   readonly rename: (id: string, name: string, locale: Locale) => boolean
-  readonly duplicate: (id: string, name: string, locale: Locale) => string | null
+  readonly duplicate: (
+    id: string,
+    copyOf: (name: string) => string,
+    locale: Locale,
+  ) => string | null
   readonly save: (id: string, change: CourseChange) => boolean
   readonly lessonIds: (id: string) => readonly string[]
   readonly holdLesson: (id: string, lessonId: string, held: boolean) => boolean

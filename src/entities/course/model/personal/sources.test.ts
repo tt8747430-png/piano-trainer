@@ -97,3 +97,27 @@ it('keeps a lesson this version of the app cannot read in its course', () => {
   courses.remove(course)?.()
   expect(courses.lessonIds(course)).toStrictEqual(['scales-in-c', unread.id, lesson])
 })
+
+it('says a title too long was not kept, and saves the rest of the change', () => {
+  const { store, courses, course } = personalCourse()
+  const title = { en: 'x'.repeat(81), ru: 'Вечер' }
+  expect(courses.save(course, { title, lessons: [] })).toBe(false)
+  expect(store.getState().courses[0]).toMatchObject({
+    title: { en: 'Evening practice' },
+    lessons: [],
+  })
+})
+
+it('names the copy of a lesson or course with a long name by as much of it as fits', () => {
+  const { store, courses, course, lesson } = personalCourse()
+  const { editing } = personalLessonSource(store)
+  const long = 'x'.repeat(80)
+  const copyOf = (name: string) => `${name} copy`
+  courses.rename(course, long, 'en')
+  editing?.rename(lesson, long, 'en')
+  expect(courses.duplicate(course, copyOf, 'en')).not.toBeNull()
+  expect(editing?.duplicate(lesson, copyOf, 'en')).not.toBeNull()
+  const named = `${'x'.repeat(75)} copy`
+  expect(store.getState().courses[1]?.title.en).toBe(named)
+  expect(store.getState().lessons[1]?.title.en).toBe(named)
+})

@@ -94,7 +94,7 @@ export function CourseSettingsWindow({
                 onClick={() => {
                   const copy = editing.duplicate(
                     course.id,
-                    t('common:item.copyName', { name: title }),
+                    (name) => t('common:item.copyName', { name }),
                     locale,
                   )
                   if (!copy) return say(t('personal.coursesFull'))

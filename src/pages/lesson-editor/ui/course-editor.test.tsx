@@ -1,0 +1,117 @@
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  Outlet,
+  RouterProvider,
+} from '@tanstack/react-router'
+import { expect, it } from 'vitest'
+import { page } from 'vitest/browser'
+import { render } from 'vitest-browser-react'
+import {
+  catalogCourseSource,
+  composeCourses,
+  CoursesProvider,
+  createPersonalStore,
+  personalCourseSource,
+  personalLessonSource,
+} from '@/entities/course'
+import { catalogLessonSource, composeLessons, LessonsProvider } from '@/entities/lesson'
+import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
+import { filesContent } from '@/shared/api/content'
+import type { ContentEditingPort } from '@/shared/api/content-editing'
+import { EMPTY_CONTENT_EDITING } from '@/shared/api/content-editing/testing/empty'
+import { allLocalesReady } from '@/shared/i18n'
+import { UpProvider } from '@/shared/lib'
+import { SignedIn } from '@/shared/lib/account/testing/signed-in'
+import { ContentEditingProvider } from '@/shared/lib/content-editing'
+import { AskHost, PageToolbarHost } from '@piano/ui'
+import '@/styles/index.css'
+import { CourseEditorPage } from './CourseEditorPage'
+
+await allLocalesReady()
+
+const personal = createPersonalStore()
+const lessons = composeLessons([
+  catalogLessonSource(filesContent()),
+  personalLessonSource(personal),
+])
+const courses = composeCourses([catalogCourseSource, personalCourseSource(personal, lessons)])
+
+async function opened(courseId: string, answers: Partial<ContentEditingPort> = {}) {
+  const root = createRootRoute({
+    component: () => (
+      <UpProvider findUp={() => ({ to: '/courses' })}>
+        <PageToolbarHost>
+          <Outlet />
+          <AskHost />
+        </PageToolbarHost>
+      </UpProvider>
+    ),
+  })
+  const shell = createRoute({ getParentRoute: () => root, id: 'shell' })
+  const router = createRouter({
+    history: createMemoryHistory({ initialEntries: [`/courses/${courseId}/edit`] }),
+    routeTree: root.addChildren([
+      shell.addChildren([
+        createRoute({
+          getParentRoute: () => shell,
+          path: '/courses',
+          component: () => <p>All courses</p>,
+        }),
+        createRoute({
+          getParentRoute: () => shell,
+          path: '/courses/$courseId/edit',
+          component: CourseEditorPage,
+        }),
+      ]),
+    ]),
+  })
+  await render(
+    <SignedIn role="editor">
+      <ContentEditingProvider editing={{ ...EMPTY_CONTENT_EDITING, ...answers }}>
+        <SettingsStoreProvider store={createSettingsStore()}>
+          <LessonsProvider repository={lessons}>
+            <CoursesProvider repository={courses}>
+              <RouterProvider router={router} />
+            </CoursesProvider>
+          </LessonsProvider>
+        </SettingsStoreProvider>
+      </ContentEditingProvider>
+    </SignedIn>,
+  )
+  return router
+}
+
+it('takes no more of an own course’s name and description than it keeps', async () => {
+  const id = courses.making?.create('Evening', { picture: 'book', paint: 'sky' }, 'basics')
+  await opened(id ?? '')
+  await expect
+    .element(page.getByRole('textbox', { name: 'Title' }))
+    .toHaveAttribute('maxlength', '80')
+  await expect
+    .element(page.getByRole('textbox', { name: 'Summary' }))
+    .toHaveAttribute('maxlength', '200')
+})
+
+it('stays where the editor went while a new lesson was being made', async () => {
+  let arrive = () => {}
+  const arrived = new Promise<void>((resolve) => {
+    arrive = resolve
+  })
+  const router = await opened('how-to-practise', {
+    create: async () => {
+      await arrived
+      return { ok: true, value: undefined }
+    },
+  })
+  await page.getByRole('button', { name: 'Add lesson' }).click()
+  await page.getByRole('textbox', { name: 'Name' }).fill('Left hand')
+  await page.getByRole('button', { name: 'Create' }).click()
+  await router.navigate({ to: '/courses' })
+  await expect.element(page.getByText('All courses')).toBeVisible()
+  arrive()
+  await new Promise((resolve) => setTimeout(resolve, 400))
+  expect(router.state.location.pathname).toBe('/courses')
+})

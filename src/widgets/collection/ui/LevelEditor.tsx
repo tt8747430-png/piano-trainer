@@ -19,7 +19,7 @@ import {
 } from '@/features/edit-score'
 import { useFixedT, localText } from '@/shared/i18n'
 import { useLocale, type Locale } from '@piano/ui/lib'
-import { slug } from '@/shared/lib'
+import { slug, useStillOpen } from '@/shared/lib'
 import {
   Button,
   Row,
@@ -255,6 +255,7 @@ export function LevelEditor({
   const draft = useJourneyDraft(journey)
   const addLesson = useAddLesson(locale)
   const navigate = useNavigate()
+  const stillOpen = useStillOpen()
   const { load } = draft
   const add = async (now: () => Journey, chapterId: string, name: string) => {
     const made = await addLesson(name, lessonIds())
@@ -269,7 +270,8 @@ export function LevelEditor({
       ),
     })
     await draft.flush()
-    await navigate({ to: '/lessons/$lessonId/edit', params: { lessonId: made.value } })
+    if (stillOpen())
+      await navigate({ to: '/lessons/$lessonId/edit', params: { lessonId: made.value } })
     return true
   }
   return (

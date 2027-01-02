@@ -55,7 +55,12 @@ export {
   type CourseEditing,
   type Courses,
 } from './model/courses'
-export { DEFAULT_COURSE_LOOK, ITEM_NAME_MAX, MOST_PERSONAL_ITEMS } from './model/personal/ids'
+export {
+  COURSE_SUMMARY_MAX,
+  DEFAULT_COURSE_LOOK,
+  ITEM_NAME_MAX,
+  MOST_PERSONAL_ITEMS,
+} from './model/personal/ids'
 export {
   createPersonalStore,
   PERSONAL_STORAGE_KEY,

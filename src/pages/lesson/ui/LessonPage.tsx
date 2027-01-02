@@ -22,8 +22,11 @@ import { LessonSettingsWindow } from './LessonSettingsWindow'
 
 const ROUTE = '/shell/lessons/$lessonId'
 
-function useEdit(lessonId: string, course?: string): EditAction {
+function useEdit(lessonId: string, course?: string): EditAction | undefined {
   const navigate = useNavigate()
+  const { account } = useAccount()
+  const own = useLessonEditing(lessonId) !== undefined
+  if (!own && !editsContent(account)) return undefined
   return {
     editing: false,
     onDone: () => undefined,
@@ -92,13 +95,12 @@ export function LessonPage() {
   if (course?.lessons.some((each) => each.id === lessonId))
     return <InCourse key={`${course.id}/${lessonId}`} lesson={lesson} course={course} />
   if (lessonPlace(lessonId)) return <LevelLesson key={lessonId} lesson={lesson} />
-  return <PersonalLesson key={lessonId} lesson={lesson} />
+  return <UnplacedLesson key={lessonId} lesson={lesson} />
 }
 
 function LevelLesson({ lesson }: { lesson: Lesson }) {
   const { t } = useTranslation('learn')
   const locale = useLocale()
-  const { account } = useAccount()
   const edit = useEdit(lesson.id)
   const stepTitle = useStepTitle()
   const place = lessonPlace(lesson.id)
@@ -109,7 +111,7 @@ function LevelLesson({ lesson }: { lesson: Lesson }) {
   return (
     <LessonScreen
       lesson={lesson}
-      edit={editsContent(account) ? edit : undefined}
+      edit={edit}
       place={
         <>
           {t('place', { n: place.n, total: place.total })} ·{' '}
@@ -133,7 +135,7 @@ function LevelLesson({ lesson }: { lesson: Lesson }) {
   )
 }
 
-function PersonalLesson({ lesson }: { lesson: Lesson }) {
+function UnplacedLesson({ lesson }: { lesson: Lesson }) {
   const { t } = useTranslation('learn')
   const edit = useEdit(lesson.id)
   const library = { to: '/' } as const
@@ -155,9 +157,7 @@ function PersonalLesson({ lesson }: { lesson: Lesson }) {
 function InCourse({ lesson, course }: { lesson: Lesson; course: Course }) {
   const { t } = useTranslation('learn')
   const locale = useLocale()
-  const { account } = useAccount()
   const edit = useEdit(lesson.id, course.id)
-  const editable = useLessonEditing(lesson.id) !== undefined
   const { lessons } = course
   const at = lessons.findIndex((each) => each.id === lesson.id)
   const next = lessons[at + 1]
@@ -170,7 +170,7 @@ function InCourse({ lesson, course }: { lesson: Lesson; course: Course }) {
     <LessonScreen
       lesson={lesson}
       course={course.id}
-      edit={editable || editsContent(account) ? edit : undefined}
+      edit={edit}
       place={
         <>
           {t('place', { n: at + 1, total: lessons.length })} ·{' '}
