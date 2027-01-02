@@ -3,7 +3,7 @@ import { LAPTOP, useLocale, useMediaQuery } from '@piano/ui/lib'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { courseStepIds, useCourse, useCourseEditing, type Course } from '@/entities/course'
-import { PieceLink, pieceById } from '@/entities/piece'
+import { entryTitles, PieceLink, pieceById } from '@/entities/piece'
 import { selectLearned, selectRead, useProgress } from '@/entities/progress'
 import { stepOf } from '@/entities/step'
 import { useSettingsWindow } from '@/shared/lib'
@@ -35,8 +35,17 @@ function CourseAction({ course, editable }: { course: Course; editable: boolean 
     step?.kind === 'course-lesson' || step?.kind === 'lesson'
       ? course.lessons.find((each) => each.id === step.lessonId)
       : undefined
-  const piece = step?.kind === 'piece' ? step.pieceId : undefined
-  if (!lesson && !piece)
+  const piece = step?.kind === 'piece' ? pieceById(step.pieceId) : undefined
+  const next = lesson
+    ? {
+        title: localText(lesson.title, locale),
+        link: <CourseLessonLink course={course} lessonId={lesson.id} />,
+      }
+    : piece && {
+        title: entryTitles(piece, locale).primary,
+        link: <PieceLink entry={piece} />,
+      }
+  if (!next)
     return editable ? (
       <Button
         render={<Link to="/courses/$courseId/edit" params={{ courseId: course.id }} replace />}
@@ -46,19 +55,9 @@ function CourseAction({ course, editable }: { course: Course; editable: boolean 
       </Button>
     ) : null
   const word = courseWord(course, learned, read)
-  const title = lesson ? localText(lesson.title, locale) : (pieceById(piece ?? '')?.title ?? '')
   return (
-    <PlayButton
-      render={
-        lesson ? (
-          <CourseLessonLink course={course} lessonId={lesson.id} />
-        ) : (
-          <PieceLink entry={pieceById(piece ?? '') ?? { id: piece ?? '', kind: 'song' }} />
-        )
-      }
-      {...(laptop ? { className: 'button-wraps' } : { wide: true })}
-    >
-      {t(`journey.${word}`, { title })}
+    <PlayButton render={next.link} {...(laptop ? { className: 'button-wraps' } : { wide: true })}>
+      {t(`journey.${word}`, { title: next.title })}
     </PlayButton>
   )
 }
