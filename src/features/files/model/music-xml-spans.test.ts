@@ -343,23 +343,33 @@ describe.each(FORMATS)('a tie in a %s file', (_format, through) => {
   })
 })
 
-it('keeps a tie from a grace note in a MusicXML file', () => {
-  const at = { bar: 1, beat: '0' }
-  const music = tied('C5/4[gr:C5]', 'D3/4', { rh: [{ kind: 'tie', from: at, to: at, grace: 0 }] })
-  const read = draftOfScore(readMusicXml(musicXmlOf(music, NAMES))).draft
-  expect(spansOf(writeDraft(read))).toEqual(spansOf(music))
-})
-
-it('keeps a tie to the very next note of another voice or hand in a MusicXML file', () => {
-  const from = { bar: 1, beat: '0' }
-  const to = { bar: 1, beat: '2' }
-  const voices = tied('C5/2 r/2 v2:C5/2@3', 'D3/4', {
-    rh: [{ kind: 'tie', from, to, endVoice: 2 }],
-  })
-  const hands = tied('r/2 C4/2', 'C4/2 r/2', { lh: [{ kind: 'tie', from, to, endsOn: 'above' }] })
-  for (const music of [voices, hands]) {
-    const again = writeDraft(draftOfScore(readMusicXml(musicXmlOf(music, NAMES))).draft)
-    expect(spansOf(again)).toEqual(spansOf(music))
-    expect(again.hands).toEqual(writeDraft(readDraft(music)).hands)
-  }
-})
+describe.each(FORMATS)(
+  'ties between notes struck one after another in a %s file',
+  (_format, through) => {
+    const at = (beat: string, bar = 1) => ({ bar, beat })
+    const tie = (from: string, to: string) => ({ kind: 'tie' as const, from: at(from), to: at(to) })
+    it.each<[string, PieceMusic]>([
+      [
+        'in one voice',
+        tied('C5/1 C5/1 C5/1 C5/1', 'D3/4', { rh: [tie('0', '1'), tie('1', '2'), tie('2', '3')] }),
+      ],
+      [
+        'over the barline',
+        tied('r/3 D5/1', 'D3/4', { rh: [{ kind: 'tie', from: at('3'), to: at('0', 2) }] }),
+      ],
+      ['from a grace note', tied('C5/4[gr:C5]', 'D3/4', { rh: [{ ...tie('0', '0'), grace: 0 }] })],
+      [
+        'to another voice',
+        tied('C5/2 r/2 v2:C5/2@3', 'D3/4', { rh: [{ ...tie('0', '2'), endVoice: 2 }] }),
+      ],
+      [
+        'to the other hand',
+        tied('r/2 C4/2', 'C4/2 r/2', { lh: [{ ...tie('0', '2'), endsOn: 'above' }] }),
+      ],
+    ])('stay ties, and the notes keep their lengths, %s', (_where, music) => {
+      const again = writeDraft(draftOfScore(readMusicXml(through(musicXmlOf(music, NAMES)))).draft)
+      expect(spansOf(again)).toEqual(spansOf(music))
+      expect(again.hands).toEqual(writeDraft(readDraft(music)).hands)
+    })
+  },
+)

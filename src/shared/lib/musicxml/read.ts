@@ -830,6 +830,10 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     if (count > 0) leftOut[kind] = (leftOut[kind] ?? 0) + count
   }
   const ours = textAt(root, 'identification', 'encoding', 'software') === SOFTWARE
+  const appData = childrenOf(
+    childAt(root, 'identification', 'miscellaneous') ?? root,
+    'miscellaneous-field',
+  ).find((field) => field.attrs.name === APP_FIELD)
   const defaults = childOf(root, 'defaults')
   const atConcert = defaults !== undefined && childOf(defaults, 'concert-score') !== undefined
   leave(
@@ -1431,7 +1435,10 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               if (!read.hidden)
                 restsRead.push({
                   ...silence,
-                  marks: read.fermata ? { articulations: [read.fermata] } : {},
+                  marks: {
+                    ...(read.fermata ? { articulations: [read.fermata] } : {}),
+                    ...(read.ratio ? { ratio: read.ratio } : {}),
+                  },
                 })
               at += read.ticks
               break
@@ -1497,7 +1504,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               }),
               tieStart: read.tieStart,
               tieStop: read.tieStop,
-              tieAsLine: ours && read.tieNumbered,
+              tieAsLine: (ours || appData !== undefined) && read.tieNumbered,
               articulated: read.marks.articulations !== undefined,
               slurs: joins ? [] : read.slurs,
             }
@@ -1661,10 +1668,6 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   closeUpVerses(joined)
   withLyrics(joined, read, slurred.ends)
 
-  const appData = childrenOf(
-    childAt(root, 'identification', 'miscellaneous') ?? root,
-    'miscellaneous-field',
-  ).find((field) => field.attrs.name === APP_FIELD)
   const givenTitle = (...path: string[]) => {
     const given = textAt(root, ...path)
     return given && !UNTITLED.has(given.trim().toLowerCase()) ? given : undefined
@@ -2242,6 +2245,7 @@ type NoteRead =
       slurs: SlurFlag[]
       hidden: boolean
       fermata?: Fermata
+      ratio?: TupletRatio
       dynamics: readonly NoteMarks[]
     }
   | {
@@ -2348,6 +2352,10 @@ function readNote(
     const fermata = childrenOf(note, 'notations')
       .flatMap((notations) => childrenOf(notations, 'fermata'))
       .map((each) => FERMATA_OF.get(textOf(each)) ?? 'fermata')[0]
+    const opens = childrenOf(note, 'notations')
+      .flatMap((notations) => childrenOf(notations, 'tuplet'))
+      .some((tuplet) => tuplet.attrs.type === 'start')
+    const ratio = opens ? ratioOf(note, meter) : undefined
     return {
       kind: 'rest',
       ticks,
@@ -2357,6 +2365,7 @@ function readNote(
       hidden: note.attrs['print-object'] === 'no',
       dynamics,
       ...(fermata ? { fermata } : {}),
+      ...(ratio ? { ratio } : {}),
     }
   }
   const pitch = childOf(note, 'pitch')

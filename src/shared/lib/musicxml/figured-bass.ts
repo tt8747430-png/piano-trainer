@@ -90,7 +90,7 @@ export function figuredBassUnder(
   }
   for (const { tick, marks } of [
     { tick: event.tick, marks: event.marks },
-    ...(event.kind === 'notes' ? (event.within ?? []) : []),
+    ...(event.within ?? []),
   ]) {
     if (!marks?.figures) continue
     const held = suspensions.find(({ from }) => from === tick)

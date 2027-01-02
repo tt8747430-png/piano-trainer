@@ -31,6 +31,7 @@ import {
 } from './figured-bass'
 import {
   APP_FIELD,
+  LINE_TIE,
   BAROQUE_OF,
   FRAME_TEXT,
   isDashed,
@@ -796,6 +797,11 @@ const sideIn = (written: string | undefined, above: string, below: string) =>
       ? { side: 'below' as const }
       : {}
 
+const LINE_TIE_LAYER = '5001'
+
+const isLineTie = (spanner: XmlElement): boolean =>
+  spanner.attrs.type === 'Tie' && textAt(spanner, 'Tie', 'z') === LINE_TIE_LAYER
+
 const curveMscx = ({ side, dashed }: CurveLook): string =>
   (side ? text('up', side === 'above' ? 'up' : 'down') : '') +
   (dashed ? text('lineType', DASHED_LINE) : '')
@@ -1209,6 +1215,8 @@ function partXml(
     return number
   }
 
+  const lineTies = lineTieEnds(staves, momentOf)
+
   for (let bar = 0; bar < bars; bar += 1) {
     const attributes: string[] = []
     const music: string[] = []
@@ -1346,6 +1354,7 @@ function partXml(
             lineEnds,
             thickLines,
             slurNumberOf,
+            lineTies,
             shownFifths,
             switchIds,
             mordentsSwapped,
@@ -1831,6 +1840,50 @@ const GRACE = ['acciaccatura', 'appoggiatura', 'grace4', 'grace16', 'grace32', .
 const momentKey = (voice: number, moment: Frac, grace?: number) =>
   `${voice} ${fracText(moment)}${grace === undefined ? '' : ` grace ${grace}`}`
 
+function farEndKey(
+  end: XmlElement,
+  {
+    number,
+    bar,
+    at,
+    momentOf,
+  }: {
+    readonly number: number
+    readonly bar: number
+    readonly at: Frac
+    readonly momentOf: MomentOf
+  },
+): string {
+  const to = childOf(end, 'location') ?? end
+  const moved = readFrac(textAt(to, 'fractions'))
+  return momentKey(
+    number + (numberAt(to, 'voices') ?? 0) + VOICES * (numberAt(to, 'staves') ?? 0),
+    momentOf(bar + (numberAt(to, 'measures') ?? 0), moved ? add(at, moved) : at),
+    numberAt(to, 'grace'),
+  )
+}
+
+const tieEndKey = (end: string, note: XmlElement): string => `${end} ${textAt(note, 'pitch')}`
+
+const lineTieEnds = (staves: readonly XmlElement[], momentOf: MomentOf): ReadonlySet<string> =>
+  new Set(
+    staves.flatMap((staff, staffIndex) =>
+      measuresOf(staff).flatMap((measure, bar) =>
+        childrenOf(measure, 'voice').flatMap((voice, voiceIndex) =>
+          timedIn(voice).flatMap(({ element, at }) =>
+            childrenOf(element, 'Note').flatMap((note) =>
+              childrenOf(note, 'Spanner').flatMap((spanner) => {
+                const next = isLineTie(spanner) ? childOf(spanner, 'next') : undefined
+                const number = voiceNumber(staffIndex + 1, voiceIndex)
+                return next ? [tieEndKey(farEndKey(next, { number, bar, at, momentOf }), note)] : []
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  )
+
 function voiceEvents(
   voice: XmlElement,
   where: {
@@ -1846,6 +1899,7 @@ function voiceEvents(
     readonly lineEnds: Map<number, string>
     readonly thickLines: { count: number }
     readonly slurNumberOf: (from: string, to: string) => number
+    readonly lineTies: ReadonlySet<string>
     readonly shownFifths: number
     readonly switchIds: ReadonlyMap<XmlElement, string>
     readonly mordentsSwapped: boolean
@@ -1865,6 +1919,7 @@ function voiceEvents(
     lineEnds,
     thickLines,
     slurNumberOf,
+    lineTies,
     shownFifths,
     switchIds,
     mordentsSwapped,
@@ -1902,15 +1957,7 @@ function voiceEvents(
   const events: VoiceEvent[] = []
   let at = ZERO
   let gracesBefore = 0
-  const farEnd = (end: XmlElement) => {
-    const to = childOf(end, 'location') ?? end
-    const moved = readFrac(textAt(to, 'fractions'))
-    return momentKey(
-      number + (numberAt(to, 'voices') ?? 0) + VOICES * (numberAt(to, 'staves') ?? 0),
-      momentOf(bar + (numberAt(to, 'measures') ?? 0), moved ? add(at, moved) : at),
-      numberAt(to, 'grace'),
-    )
-  }
+  const farEnd = (end: XmlElement) => farEndKey(end, { number, bar, at, momentOf })
   const slurTags = (chord: XmlElement, type: 'start' | 'stop', grace?: number) =>
     childrenOf(chord, 'Spanner').flatMap((spanner) => {
       const end = childOf(spanner, type === 'start' ? 'next' : 'prev')
@@ -2198,9 +2245,9 @@ function voiceEvents(
               const { letter, alter } = spelledOf(numberAt(note, 'tpc') ?? 14)
               const octave =
                 Math.round((pitch + shiftAt(at) - alter - (STEPS[letter] ?? 0)) / 12) - 1
-              const { start: isTied, look } = tiesOf(note)
+              const ties = tiesOf(note)
               const notations = [
-                isTied ? tiedStartXml(look) : '',
+                ties.start ? tiedStartXml(ties) : '',
                 index === 0 ? slurs + articulationsXml(symbolsOn(element)) : '',
                 fingeringsXml(note),
               ].join('')
@@ -2210,7 +2257,7 @@ function voiceEvents(
                 tag('grace', slash ? { slash: 'yes' } : {}),
                 index > 0 ? '<chord/>' : '',
                 heardXml({ letter, alter, octave }, drums),
-                isTied ? tag('tie', { type: 'start' }) : '',
+                ties.start ? tag('tie', { type: 'start' }) : '',
                 text('voice', number),
                 text('type', 'eighth'),
                 text('staff', shownOn),
@@ -2363,6 +2410,7 @@ function voiceEvents(
               const pitch = numberAt(note, 'pitch') ?? 60
               const { letter, alter } = spelledOf(numberAt(note, 'tpc') ?? 14)
               const ties = tiesOf(note)
+              const endsLine = lineTies.has(tieEndKey(momentKey(number, momentOf(bar, at)), note))
               const bent = nameOf(QUARTER_TONES, textAt(note, 'Accidental', 'subtype') ?? '')
               const sounding = pitch + shiftAt(at)
               const head = nameOf(NOTEHEADS, textAt(note, 'head') ?? '')
@@ -2370,8 +2418,10 @@ function voiceEvents(
                 (spanner) => spanner.attrs.type === 'Glissando' && childOf(spanner, 'next'),
               )
               const notations = [
-                ties.stop ? tag('tied', { type: 'stop' }) : '',
-                ties.start ? tiedStartXml(ties.look) : '',
+                ties.stop
+                  ? tag('tied', { type: 'stop', number: endsLine ? LINE_TIE : undefined })
+                  : '',
+                ties.start ? tiedStartXml(ties) : '',
                 childOf(note, 'LaissezVib') ? tag('tied', { type: 'let-ring' }) : '',
                 glide
                   ? tag('glissando', {
@@ -2453,14 +2503,16 @@ const heardXml = ({ letter, alter, octave }: Heard, drums: boolean): string =>
       )
 
 interface Ties {
+  readonly isLine: boolean
   readonly start: boolean
   readonly stop: boolean
   readonly look: CurveLook
 }
 
-const tiedStartXml = ({ side, dashed }: CurveLook): string =>
+const tiedStartXml = ({ look: { side, dashed }, isLine }: Ties): string =>
   tag('tied', {
     type: 'start',
+    number: isLine ? LINE_TIE : undefined,
     orientation: side && (side === 'above' ? 'over' : 'under'),
     'line-type': dashed ? 'dashed' : undefined,
   })
@@ -2468,6 +2520,7 @@ const tiedStartXml = ({ side, dashed }: CurveLook): string =>
 function tiesOf(note: XmlElement): Ties {
   const spanners = childrenOf(note, 'Spanner').filter((spanner) => spanner.attrs.type === 'Tie')
   return {
+    isLine: spanners.some(isLineTie),
     look: curveLookOf(
       childrenOf(note, 'Tie')[0] ?? spanners.flatMap((spanner) => childrenOf(spanner, 'Tie'))[0],
     ),
@@ -3411,10 +3464,12 @@ function readPart(
                   shownTpc: shownTpc(tpc),
                   tieStart: ties.some((tie) => tie.attrs.type === 'start'),
                   tieStop: ties.some((tie) => tie.attrs.type === 'stop'),
-                  tieLook: curveMscx({
-                    ...sideIn(tie?.orientation, 'over', 'under'),
-                    dashed: isDashed(tie?.['line-type']),
-                  }),
+                  tieLook:
+                    (tie?.number === String(LINE_TIE) ? text('z', LINE_TIE_LAYER) : '') +
+                    curveMscx({
+                      ...sideIn(tie?.orientation, 'over', 'under'),
+                      dashed: isDashed(tie?.['line-type']),
+                    }),
                   ...(inNotations('tied').some((tied) => tied.attrs.type === 'let-ring')
                     ? { letRing: true as const }
                     : {}),

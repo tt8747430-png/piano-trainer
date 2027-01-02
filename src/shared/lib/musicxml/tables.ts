@@ -18,6 +18,8 @@ export const NO_BEAM = 'none'
 
 export const APP_FIELD = 'piano-trainer'
 
+export const LINE_TIE = 1
+
 export const TENTHS_PER_HALF_SPACE = 5
 
 export const DAMPER_PERCENT = 100

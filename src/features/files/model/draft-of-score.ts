@@ -199,10 +199,15 @@ function inVoices(
   })
 }
 
-function staffVoices(notes: readonly PlacedNote[], read: readonly ReadNote[]): PlacedNote[] {
+function staffVoices(
+  notes: readonly PlacedNote[],
+  read: readonly ReadNote[],
+  { appData }: ReadScore,
+): PlacedNote[] {
   const numbers = [...new Set(read.map(voiceNumber))].sort((a, b) => a - b)
   const onStaff = numbers.map((number) => (number - 1) % NOTE_VOICES.length)
-  const numbered = onStaff.includes(0) && new Set(onStaff).size === numbers.length
+  const numbered =
+    (appData !== undefined || onStaff.includes(0)) && new Set(onStaff).size === numbers.length
   return notes.map((n, i) => {
     const at = read[i]
     const order = at ? numbers.indexOf(voiceNumber(at)) : 0
@@ -468,6 +473,7 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
       notes: staffVoices(
         read.map((n) => draftNote(n, end)),
         read,
+        score,
       ),
     }
   })
@@ -569,6 +575,7 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
     const notes = staffVoices(
       read.map((n) => draftNote(n, end)),
       read,
+      score,
     )
     return notes.length > 0 ? [{ staff, layer, read, notes, ossia: true as const }] : []
   })

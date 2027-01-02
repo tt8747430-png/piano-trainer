@@ -9,6 +9,7 @@ import {
   type PieceMusic,
 } from '@/entities/piece'
 import { TICKS_PER_BEAT } from '@piano/music'
+import { mscxToMusicXml, musicXmlToMscx } from '@/shared/lib/musicxml'
 import { performanceMidi } from '@/shared/lib/schedule'
 import { readSong } from '../testing/read-song'
 import { musicXmlOf, type SongFileNames } from './music-xml-of'
@@ -153,4 +154,22 @@ it.each([
   const xml = `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Flute</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>${bar}</measure></part></score-partwise>`
   const { staves } = readDraft(readSong(songOfMusicXml(xml, 'flute.musicxml')).song.music)
   expect(staves[0]?.notes.map((n) => n.voice ?? 1).sort()).toEqual(expected)
+})
+
+it('keeps a second or third voice that is alone on its staff in our own files', () => {
+  const alone: PieceMusic = {
+    key: 'C',
+    meter: '4/4',
+    tempo: 80,
+    pattern: 'r1',
+    lines: ['{verse} C C'],
+    staves: [{ notes: 'r/4 v2:C5/4@1 | r/4' }, { notes: 'r/4 v3:C4/4@1 | r/4' }],
+    leadSheet: true,
+  }
+  const names = { ...NAMES, staffNames: ['Upper', 'Lower'] }
+  const xml = musicXmlOf(alone, names)
+  for (const file of [xml, mscxToMusicXml(musicXmlToMscx(xml))]) {
+    const { staves } = readDraft(readSong(songOfMusicXml(file, 'again.musicxml')).song.music)
+    expect(staves.map(({ notes }) => notes.map((n) => n.voice))).toEqual([[2], [3]])
+  }
 })

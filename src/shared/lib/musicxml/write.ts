@@ -121,6 +121,7 @@ import { jazzOf, jazzXml } from './jazz-lines'
 import {
   SOFTWARE,
   APP_FIELD,
+  LINE_TIE,
   ARTICULATION_XML,
   CURVED_ARPEGGIO,
   SQUARE_BRACKETS,
@@ -641,8 +642,6 @@ const tiesAt = (
       ? [span]
       : [],
   )
-
-const LINE_TIE = 1
 
 const tiedStart = (
   side: 'above' | 'below' | undefined,
@@ -1359,7 +1358,10 @@ class PartWriter {
     if (event.kind === 'rest') {
       tied.clear()
       const measureRest = whole && !event.hidden
-      const restFermata = fermataOf(event.marks?.articulations)
+      const silent = (event.within ?? []).map(({ marks }) => marks)
+      const restFermata = fermataOf(
+        [event.marks, ...silent].flatMap((marks) => marks?.articulations ?? []),
+      )
       const rested = [
         slurs,
         restFermata ? text('fermata', FERMATA_XML[restFermata], { type: 'upright' }) : '',
@@ -1369,6 +1371,7 @@ class PartWriter {
       ].join('')
       return [
         ...this.directions(event.marks, this.openOf(staff, voice)),
+        ...silent.flatMap((marks) => this.beatDirections(marks, this.openOf(staff, voice), 0)),
         figuredBassUnder(event, length, this.suspensionsOn(staff, voice)),
         ...wedges,
         tag(
