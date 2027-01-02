@@ -1,5 +1,11 @@
 import { ItemPicture } from '@piano/ui/music'
-import { loadStatusOf } from '@/features/edit-score'
+import {
+  loadStatusOf,
+  PublishDraftButton,
+  useAddLesson,
+  useUnpublishedLessons,
+  useJourneyDraft,
+} from '@/features/edit-score'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Plus, KeyboardMusic, Trash2 } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
@@ -11,12 +17,6 @@ import {
   type Journey,
   type JourneyStep,
 } from '@/entities/lesson'
-import {
-  PublishDraftButton,
-  useAddLesson,
-  useUnpublishedLessons,
-  useJourneyDraft,
-} from '@/features/edit-score'
 import { localText } from '@/shared/i18n'
 import { useLocale, type Locale } from '@piano/ui/lib'
 import { slug, useStillOpen } from '@/shared/lib'

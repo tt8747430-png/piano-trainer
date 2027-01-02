@@ -15,7 +15,7 @@ import type { BarLabel } from './bar-labels'
 import { useChordLift, useLabelSize } from './chord-lift'
 import { clearAbove } from './clear-above'
 import { useScoreLook } from './score-look'
-import { staffGapMiddle } from './layout'
+import { staffGapMiddle, type ScoreLayout } from './layout'
 import { spaceOf } from './selection'
 import {
   CHORD_ROW_REF,
@@ -28,7 +28,6 @@ import {
   type MoveTarget,
 } from '@piano/music/notation'
 import { capoLine, capoRoom, LABEL_INSET_PX } from './label-row'
-import type { ScoreLayout } from './layout'
 import { rowChords, type RowChord } from './row-chords'
 import { RowSymbol } from './RowSymbol'
 import { KeyDiagram } from '../KeyDiagram'

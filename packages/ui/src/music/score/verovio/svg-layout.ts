@@ -1,5 +1,4 @@
-import { restPlace, type MarkPlaces } from '@piano/music/notation'
-import type { StaffId } from '@piano/music/notation'
+import { restPlace, type MarkPlaces, type StaffId } from '@piano/music/notation'
 import type { Tick } from '@piano/music'
 import type { Extent, ScoreLayout } from '../layout'
 import { headsOf } from './svg-heads'

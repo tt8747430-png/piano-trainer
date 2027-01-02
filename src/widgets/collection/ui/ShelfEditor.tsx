@@ -1,11 +1,15 @@
-import { loadStatusOf } from '@/features/edit-score'
+import {
+  loadStatusOf,
+  PublishDraftButton,
+  useCourseOrderDraft,
+  NewCourseSheet,
+} from '@/features/edit-score'
 import { Link } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
 import { type ComponentType, Fragment, type ReactNode, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CourseOrder } from '@/entities/course'
 import { hasAbout, type About } from '@/entities/lesson'
-import { PublishDraftButton, useCourseOrderDraft, NewCourseSheet } from '@/features/edit-score'
 import { localText } from '@/shared/i18n'
 import { useLocale, type Locale } from '@piano/ui/lib'
 import { ReorderableList, Row, StatusMessage } from '@piano/ui'

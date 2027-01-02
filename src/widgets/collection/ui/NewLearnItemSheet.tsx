@@ -1,6 +1,5 @@
-import { useCoverColours } from '@piano/ui/music'
+import { useCoverColours, type CoverLook } from '@piano/ui/music'
 import { useHeldWhile, useLocale } from '@piano/ui/lib'
-import type { CoverLook } from '@piano/ui/music'
 import { Choice, Dialog, Field, Picker } from '@piano/ui'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'

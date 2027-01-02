@@ -6,13 +6,12 @@ import {
   type Chord,
   type ChordKind,
 } from './chord'
-import { qualityWithIntervals, type ChordQuality } from './chord-quality'
+import { qualityWithIntervals, type ChordQuality, availableTensions } from './chord-quality'
 import { readQualitySuffix } from './chord-symbol'
 import { INTERVALS, spellAbove } from './interval'
-import type { Key } from './key'
+import type { Key, ChurchMode } from './key'
 import { letterIndex, pitchClassOf, plainRoot, type SpelledNote } from './note'
 import { pitchClass } from './pitch'
-import type { ChurchMode } from './key'
 import { keyScale, scaleIntervals, spellScale, type ScaleKind } from './scale'
 import {
   CHORD_SIZES,
@@ -22,7 +21,6 @@ import {
   SIZE_NOTES,
   type ChordSize,
 } from './scale-chord'
-import { availableTensions } from './chord-quality'
 import type { Tone } from './tone'
 
 type NamedNumeral = 'it' | 'fr' | 'ger' | 'subV' | 'cadential'

@@ -1,7 +1,11 @@
-import type { BarClefs, NoteVoice, PartPlace } from '@piano/music'
-import { NOTE_VOICES } from '@piano/music'
-import type { Condensed, SingleStaff, TimedMusic, TimedNote } from './types'
-import { staffPlace } from './types'
+import { type BarClefs, type NoteVoice, type PartPlace, NOTE_VOICES } from '@piano/music'
+import {
+  type Condensed,
+  type SingleStaff,
+  type TimedMusic,
+  type TimedNote,
+  staffPlace,
+} from './types'
 
 interface Into {
   readonly first: number

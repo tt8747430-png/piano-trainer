@@ -203,6 +203,7 @@ export default defineConfig(
       'boundaries/ignore': ['**/*.test.ts', 'packages/**/*.test.tsx'],
     },
     rules: {
+      'no-duplicate-imports': ['error', { allowSeparateTypeImports: true }],
       'no-empty': ['error', { allowEmptyCatch: true }],
       '@typescript-eslint/consistent-type-definitions': ['error', 'interface'],
       '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],

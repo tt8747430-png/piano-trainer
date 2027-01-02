@@ -1,14 +1,14 @@
 import { clefsInForce, partitionPoint, type Clef, type PartPlace, type Tick } from '@piano/music'
-import type {
-  ChangeLabelKind,
-  DividedStaff,
-  DivisiWords,
-  InstrumentSwitch,
-  SingleStaff,
-  SwitchingPlayer,
-  TimedMusic,
+import {
+  type ChangeLabelKind,
+  type DividedStaff,
+  type DivisiWords,
+  type InstrumentSwitch,
+  type SingleStaff,
+  type SwitchingPlayer,
+  type TimedMusic,
+  staffPlace,
 } from './types'
-import { staffPlace } from './types'
 
 export interface ChangeLabel {
   readonly bar: number

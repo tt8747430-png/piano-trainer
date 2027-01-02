@@ -16,19 +16,19 @@ import {
   type SpelledNote,
   type Tick,
 } from '@piano/music'
-import type {
-  AlteredBar,
-  AlteredNote,
-  AlteredStaves,
-  Measure,
-  NotesEvent,
-  PrintedSign,
-  Score,
-  ScoreVoice,
-  StaffId,
-  WrittenNote,
+import {
+  type AlteredBar,
+  type AlteredNote,
+  type AlteredStaves,
+  type Measure,
+  type NotesEvent,
+  type PrintedSign,
+  type Score,
+  type ScoreVoice,
+  type StaffId,
+  type WrittenNote,
+  switchesOn,
 } from './types'
-import { switchesOn } from './types'
 import { writtenTransposition } from './written-pitch'
 
 function keyAccidentals(key: Key): ReadonlyMap<Letter, Accidental> {
