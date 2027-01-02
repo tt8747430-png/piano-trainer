@@ -101,3 +101,11 @@ it('keeps a profile open to typing offline, and says why it cannot be saved yet'
   await expect.element(field('Bio')).toHaveValue('Learning Bach')
   await expect.element(save).toHaveAccessibleDescription('Available when online')
 })
+
+it('keeps every letter of the longest username pasted with its @', async () => {
+  await open(<EditProfilePage />)
+  await field('Username').fill('')
+  await field('Username').click()
+  document.execCommand('insertText', false, '@abcdefghijklmnopqrstuvwx')
+  await expect.element(field('Username')).toHaveValue('abcdefghijklmnopqrstuvwx')
+})

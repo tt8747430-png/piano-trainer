@@ -1,6 +1,7 @@
 import type { NetResult } from '../network'
 
-export const HANDLE = /^[a-z0-9_]{3,24}$/
+export const HANDLE_MAX = 24
+export const HANDLE = new RegExp(`^[a-z0-9_]{3,${HANDLE_MAX}}$`)
 export const NAME_MAX = 60
 export const BIO_MAX = 160
 

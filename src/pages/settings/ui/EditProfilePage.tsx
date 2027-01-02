@@ -1,7 +1,7 @@
 import { Camera, ImageUp, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BIO_MAX, HANDLE, NAME_MAX, type LearnerProfile } from '@/shared/api/profile'
+import { BIO_MAX, HANDLE, HANDLE_MAX, NAME_MAX, type LearnerProfile } from '@/shared/api/profile'
 import { avatarOf, createVisitState, useOnline } from '@/shared/lib'
 import { cn, useFileChooser } from '@piano/ui/lib'
 import { useAccount, useLearnerProfile } from '@/shared/lib/account'
@@ -139,7 +139,7 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
             autoCapitalize="none"
             spellCheck={false}
             value={handle}
-            maxLength={24}
+            maxLength={'@'.length + HANDLE_MAX}
             error={check === 'taken' ? t('editProfile.taken') : undefined}
             problem={check === 'invalid' ? t('editProfile.invalid') : undefined}
             onChange={(value) => setHandle(value.toLowerCase().replace(/^@/, ''))}
