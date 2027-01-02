@@ -1,7 +1,15 @@
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { midi } from '@piano/music'
-import { readDraft } from '@/entities/piece'
-import { chorusAt, chorusToggled, setSyllable, setVerseText, verseText } from './lyrics'
+import { readDraft, type Draft } from '@/entities/piece'
+import {
+  chorusAt,
+  chorusToggled,
+  setSyllable,
+  setVerseText,
+  syllableAt,
+  verseText,
+  withLyrics,
+} from './lyrics'
 import { addToChord, writeNotes } from './notes'
 
 const TUNE = readDraft({
@@ -14,6 +22,7 @@ const TUNE = readDraft({
 })
 const LINE = { layer: 'rh' } as const
 const starts = [...new Set(TUNE.hands.rh.map((n) => n.startTick))]
+const BAR = (starts[1] ?? 0) - (starts[0] ?? 0)
 const sung = (...typed: readonly (readonly [note: number, text: string])[]) =>
   verseText(
     typed.reduce((draft, [note, text]) => setSyllable(draft, starts[note] ?? 0, 0, text), TUNE),
@@ -28,6 +37,37 @@ it('keeps the words when an underscore has no syllable to hold', () => {
   expect(sung([3, 'word'], [1, '_'])).toBe('word')
 })
 
+describe('a word held while another voice moves', () => {
+  const TWO_VOICES = readDraft({
+    key: 'C',
+    meter: '4/4',
+    tempo: 80,
+    pattern: 'r1',
+    lines: ['{verse} C'],
+    hands: { rh: 'C5/1 D5/2 E5/1 v2:G4/1@3', lh: 'C3/4' },
+  })
+  const heldIn = ({ hands }: Draft) => hands.rh.flatMap((n) => n.lyrics?.[0]?.held ?? [])
+
+  it.each([
+    ['the word with its underscores', () => setSyllable(TWO_VOICES, 0, 0, 'men__')],
+    [
+      'an underscore on a later note',
+      () => setSyllable(setSyllable(TWO_VOICES, 0, 0, 'men'), 2 * BAR, 0, '_'),
+    ],
+    ['the whole verse', () => setVerseText(TWO_VOICES, 0, 'men__')],
+  ])('counts the notes of its own voice when typed as %s', (_, type) => {
+    const typed = type()
+    expect(heldIn(typed)).toEqual([1])
+    expect(syllableAt(typed, 0, 0)).toBe('men_')
+  })
+
+  it('shows an underscore under every note it is held over', () => {
+    const word = [{ text: 'men', hyphen: false, held: 2 }]
+    const draft = withLyrics(TWO_VOICES, LINE, new Map([[0, word]]))
+    expect([syllableAt(draft, 0, 0), verseText(draft, 0)]).toEqual(['men___', 'men___'])
+  })
+})
+
 const WORDS = [
   [0, 'A-'],
   [1, 'ma-'],
@@ -38,8 +78,6 @@ const SUNG = WORDS.reduce(
   (draft, [note, text]) => setSyllable(draft, starts[note] ?? 0, 0, text),
   TUNE,
 )
-const BAR = (starts[1] ?? 0) - (starts[0] ?? 0)
-
 it.each([
   ['a note at another pitch', [79], BAR, 'A- ma- zing grace'],
   ['a chord', [67, 72, 76], BAR, 'A- ma- zing grace'],

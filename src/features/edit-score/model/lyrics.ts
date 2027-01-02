@@ -14,6 +14,8 @@ import {
 } from '@/entities/piece'
 import {
   ELISION,
+  NOTE_VOICES,
+  partitionPoint,
   voiceOf,
   type NoteLyrics,
   type NoteVoice,
@@ -42,8 +44,48 @@ export const singsHere = (draft: Draft, layer: Layer): boolean =>
   layer !== 'chords' &&
   (isHandLayer(layer) ? !draft.leadSheet : singleStaffOf(draft, layer) !== undefined)
 
-const sungOf = (draft: Draft, line: WordLine): PlacedNote[] =>
-  sungLine(notesOf(draft, line.layer), line.voice)
+const startsOf = (notes: readonly PlacedNote[]): Tick[] =>
+  [...new Set(notes.map((n) => n.startTick))].toSorted((a, b) => a - b)
+
+const upTo = (starts: readonly Tick[], tick: Tick): number =>
+  partitionPoint(starts, (start) => start <= tick)
+
+function recounted(
+  lyrics: NoteLyrics,
+  from: Tick,
+  counted: readonly Tick[],
+  wanted: readonly Tick[],
+): NoteLyrics {
+  const first = upTo(counted, from)
+  return lyrics.map((syllable) => {
+    if (!syllable || syllable.held === 0) return syllable
+    const within = Math.min(syllable.held, counted.length - first)
+    const last = within > 0 ? (counted[first + within - 1] ?? from) : from
+    const held = upTo(wanted, last) - upTo(wanted, from) + syllable.held - within
+    return { ...syllable, held }
+  })
+}
+
+function heldCounts(notes: readonly PlacedNote[], sung: readonly PlacedNote[]) {
+  const inLine = startsOf(sung)
+  const byVoice = new Map(
+    NOTE_VOICES.map((voice) => [voice, startsOf(notes.filter((n) => voiceOf(n) === voice))]),
+  )
+  const inVoice = (n: PlacedNote) => byVoice.get(voiceOf(n)) ?? []
+  return {
+    overLine: (n: PlacedNote, lyrics: NoteLyrics) =>
+      recounted(lyrics, n.startTick, inVoice(n), inLine),
+    overVoice: (n: PlacedNote, lyrics: NoteLyrics) =>
+      recounted(lyrics, n.startTick, inLine, inVoice(n)),
+  }
+}
+
+function sungOf(draft: Draft, line: WordLine): PlacedNote[] {
+  const notes = notesOf(draft, line.layer)
+  const sung = sungLine(notes, line.voice)
+  const { overLine } = heldCounts(notes, sung)
+  return sung.map((n) => (n.lyrics ? { ...n, lyrics: overLine(n, n.lyrics) } : n))
+}
 
 export function sungFrom(draft: Draft, tick: Tick, line: WordLine = tuneLine(draft)): Tick | null {
   const sung = sungOf(draft, line)
@@ -134,6 +176,26 @@ export function withLyrics(
       )
 }
 
+function withLineLyrics(
+  draft: Draft,
+  line: WordLine,
+  lyricsAt: ReadonlyMap<number, NoteLyrics | undefined>,
+): Draft {
+  const notes = notesOf(draft, line.layer)
+  const leads = lineNotes(notes, line.voice)
+  const { overVoice } = heldCounts(notes, leads)
+  return withLyrics(
+    draft,
+    line,
+    new Map(
+      [...lyricsAt].map(([index, lyrics]) => {
+        const lead = leads[index]
+        return [index, lead && lyrics ? overVoice(lead, lyrics) : lyrics]
+      }),
+    ),
+  )
+}
+
 const elided = (text: string): string =>
   text
     .replace(/(?<=[^\s~*])~(?=[^\s~*])/g, ELISION)
@@ -189,7 +251,7 @@ export function chorusAt(draft: Draft, tick: Tick, verse: number, line: WordLine
   const index = sung.findIndex((n) => n.startTick === tick)
   const lyrics = sung[index]?.lyrics
   if (!lyrics?.[verse]) return draft
-  return withLyrics(
+  return withLineLyrics(
     draft,
     line,
     new Map([[index, chorusSet(lyrics, !isChorus(lyrics, verse), verse)]]),
@@ -227,7 +289,7 @@ export function setSyllable(
   const index = sung.findIndex((n) => n.startTick === tick)
   if (index < 0) return draft
   if (/^_+$/.test(text.trim()))
-    return withLyrics(draft, line, heldTo(sung, verse, index, text.trim().length))
+    return withLineLyrics(draft, line, heldTo(sung, verse, index, text.trim().length))
   const [typed = null, ...held] = readLyrics(elided(text))
   const like =
     sung[index]?.lyrics?.[verse] ??
@@ -236,7 +298,7 @@ export function setSyllable(
       .map((n) => n.lyrics?.[verse])
       .findLast((before) => before != null)
   const syllable = typed && like?.chorus ? inChorus(typed) : typed
-  return withLyrics(
+  return withLineLyrics(
     draft,
     line,
     new Map(
@@ -260,7 +322,7 @@ export function movedSyllable(
   const target = sung.findIndex((n) => n.startTick === to)
   const syllable = sung[source]?.lyrics?.[verse]
   if (target < 0 || !syllable) return null
-  return withLyrics(
+  return withLineLyrics(
     draft,
     line,
     new Map([
@@ -290,7 +352,7 @@ export function setVerseText(
   const sung = sungOf(draft, line)
   const from = verseStart(sung, verse)
   const words = readLyrics(elided(text))
-  return withLyrics(
+  return withLineLyrics(
     draft,
     line,
     new Map(
