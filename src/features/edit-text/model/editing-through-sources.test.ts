@@ -165,6 +165,29 @@ describe('editingThroughSources', () => {
     expect(await server.editing.publish('journey', 'basics', AS_OPENED)).toMatchObject({ ok: true })
   })
 
+  it.each(['published', 'brought back'])(
+    'refuses a level listing a deleted lesson to be %s',
+    async (how) => {
+      const server = fakeServer()
+      const name = { en: 'Basics', ru: 'Основы' }
+      const step = { kind: 'lesson', lessonId: 'deleted' }
+      const body = {
+        id: 'basics',
+        stage: 'beginner',
+        title: name,
+        goal: name,
+        chapters: [{ id: 'keys', title: name, steps: [step] }],
+      }
+      const version = server.publish('journey', 'basics', body)
+      await server.editing.saveDraft('journey', 'basics', { body, meta: {}, updatedAt: '' }, [])
+      expect(
+        how === 'published'
+          ? await server.editing.publish('journey', 'basics', AS_OPENED)
+          : await server.editing.restore('journey', 'basics', version),
+      ).toStrictEqual({ ok: false, reason: 'refused', code: LISTED_UNPUBLISHED })
+    },
+  )
+
   it('publishes other kinds as before, with no source', async () => {
     const server = fakeServer()
     await server.editing.saveDraft(

@@ -40,6 +40,18 @@ export function createSupabaseContentEditing(
         )
         return data.body
       }),
+    publishedAmong: (kind, ids) =>
+      ask(async (client) => {
+        const data = answered(
+          await client
+            .from('content_items')
+            .select('id')
+            .eq('kind', kind)
+            .eq('status', 'published')
+            .in('id', ids),
+        )
+        return data.map((row) => row.id)
+      }),
     create: (kind, id, { body, meta }) =>
       ask(async (client) => {
         accepted(

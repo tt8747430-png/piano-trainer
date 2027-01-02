@@ -85,26 +85,32 @@ export function editingThroughSources(
   const remember = ({ text }: PublishedSource) =>
     text ? sources.remember('ru', rememberedOf(text.catalogs.ru)) : undefined
 
-  async function listsPublished(kind: ContentKind, id: string): Promise<NetResult<void>> {
+  async function listsPublished(
+    kind: ContentKind,
+    id: string,
+    body: () => Promise<NetResult<unknown>>,
+  ): Promise<NetResult<void>> {
     if (!isList(kind)) return OK
+    const list = await body()
+    if (!list.ok) return list
+    const listed = listedItems(kind, id, list.value)
+    if (listed.ids.length === 0) return OK
+    const published = await editing.publishedAmong(listed.kind, listed.ids)
+    if (!published.ok) return published
+    return listed.ids.every((each) => published.value.includes(each))
+      ? OK
+      : refused(LISTED_UNPUBLISHED)
+  }
+
+  async function draftBody(kind: ContentKind, id: string): Promise<NetResult<unknown>> {
     const draft = await editing.draft(kind, id)
-    if (!draft.ok) return draft
-    const listed = draft.value === null ? [] : listedItems(kind, id, draft.value.body)
-    if (listed.length === 0) return OK
-    const drafts = await editing.drafts()
-    if (!drafts.ok) return drafts
-    const waiting = drafts.value.filter((each) => !each.published)
-    return listed.some((item) =>
-      waiting.some((each) => each.kind === item.kind && each.id === item.id),
-    )
-      ? refused(LISTED_UNPUBLISHED)
-      : OK
+    return draft.ok ? { ok: true, value: draft.value?.body } : draft
   }
 
   return {
     ...editing,
     async publish(kind, id, publishing) {
-      const listed = await listsPublished(kind, id)
+      const listed = await listsPublished(kind, id, () => draftBody(kind, id))
       if (!listed.ok) return listed
       if (!isSourced(kind)) return editing.publish(kind, id, publishing)
       const draft = await editing.draft(kind, id)
@@ -121,6 +127,8 @@ export function editingThroughSources(
       return published
     },
     async restore(kind, id, version) {
+      const listed = await listsPublished(kind, id, () => editing.kept(kind, id, version))
+      if (!listed.ok) return listed
       if (!isSourced(kind)) return editing.restore(kind, id, version)
       const rev = await standsFor(kind, id)
       if (!rev.ok) return rev

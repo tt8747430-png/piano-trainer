@@ -30,6 +30,7 @@ export function fakeServer() {
   const editing: ContentEditingPort = {
     published: async (kind, id) =>
       items.has(key(kind, id)) ? ok(items.get(key(kind, id))) : missing,
+    publishedAmong: async (kind, ids) => ok(ids.filter((id) => items.has(key(kind, id)))),
     create: async () => ok(undefined),
     drafts: async () =>
       ok(

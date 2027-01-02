@@ -47,6 +47,7 @@ export const PUBLIC_LIBRARY: PublicLibrary = {
 
 export const CONTENT_EDITING: ContentEditingPort = {
   published: () => answer(null),
+  publishedAmong: (_, ids) => answer(ids),
   create: done,
   drafts: () => answer([]),
   draft: () => answer(null),

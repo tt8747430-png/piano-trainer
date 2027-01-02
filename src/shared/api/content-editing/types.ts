@@ -46,6 +46,7 @@ export const followsDraft = (updatedAt: string, after: readonly string[]): boole
 
 export interface ContentEditingPort {
   published(kind: ContentKind, id: string): Promise<NetResult<unknown>>
+  publishedAmong(kind: ContentKind, ids: readonly string[]): Promise<NetResult<readonly string[]>>
   create(
     kind: ContentKind,
     id: string,

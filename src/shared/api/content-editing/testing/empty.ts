@@ -3,6 +3,7 @@ import type { ContentEditingPort } from '../types'
 const done = () => Promise.resolve({ ok: true, value: undefined } as const)
 export const EMPTY_CONTENT_EDITING: ContentEditingPort = {
   published: () => Promise.resolve({ ok: true, value: null }),
+  publishedAmong: (_, ids) => Promise.resolve({ ok: true, value: ids }),
   create: done,
   drafts: () => Promise.resolve({ ok: true, value: [] }),
   draft: () => Promise.resolve({ ok: true, value: null }),
