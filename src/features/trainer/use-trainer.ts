@@ -51,7 +51,7 @@ interface TrainerRecord {
   ran(key: RunKey, run: FinishedRun, at: Date): void
 }
 
-export interface TrainerOptions {
+interface TrainerOptions {
   readonly record: TrainerRecord
   readonly rounds: number
   readonly questions?: readonly Question[] | undefined

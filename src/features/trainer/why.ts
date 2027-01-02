@@ -23,7 +23,7 @@ import { cadenceNumerals, type Cadence } from './ladders/cadences'
 import { numeralTriad } from './numeral-triad'
 import type { ChordQuestion, IntervalQuestion, Question } from './round-machine'
 
-export type ScaleStep = 1 | 2 | 3 | 4
+type ScaleStep = 1 | 2 | 3 | 4
 
 interface StaffPlace {
   readonly at:
@@ -38,7 +38,7 @@ interface StaffPlace {
   readonly count: number
 }
 
-export type Why =
+type Why =
   | {
       readonly kind: 'chord'
       readonly root: SpelledNote

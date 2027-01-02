@@ -46,7 +46,7 @@ export function useLevelName(): (id: TrainerId, level: string) => string {
   return (id, level) => known(id, level) ?? level
 }
 
-export interface RunName {
+interface RunName {
   readonly trainer: string
   readonly level: string | null
 }

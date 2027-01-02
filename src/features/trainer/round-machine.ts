@@ -188,7 +188,6 @@ export interface RoundState {
 }
 
 export type RoundEvent =
-  | { readonly type: 'ask'; readonly question: Question }
   | { readonly type: 'toggleKey'; readonly midi: Midi }
   | { readonly type: 'pressKey'; readonly midi: Midi }
   | { readonly type: 'playKeys'; readonly keys: readonly Midi[] }
@@ -243,7 +242,6 @@ function pressDegree(state: RoundState, notes: readonly Tone[], key: Midi): Roun
 }
 
 export function roundReducer(state: RoundState, event: RoundEvent): RoundState {
-  if (event.type === 'ask') return startRound(event.question)
   const { question } = state
   if (state.result) return state
   switch (event.type) {

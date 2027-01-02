@@ -6,7 +6,6 @@ import {
   runKeyOf,
   trainerOf,
   type Asks,
-  type Drill,
   type Trainer,
   type TrainerId,
   type TrainerView,
@@ -16,7 +15,6 @@ import { useShallowStable } from '@/shared/lib'
 interface TrainerScreen {
   readonly trainer: Trainer
   readonly level: string
-  readonly drill: Drill | undefined
   readonly asks: Asks
   readonly runKey: ReturnType<typeof runKeyOf>
   readonly runId: string
@@ -48,5 +46,5 @@ export function useTrainerScreen(id: TrainerId, view: TrainerView): TrainerScree
   const runKey = runKeyOf(trainer, level, drill)
   const record = useProgress(selectTrainerRecord(runKey))
   const asks = useMemo(() => trainer.asks(level, params), [trainer, level, params])
-  return { trainer, level, drill, asks, runKey, runId, record }
+  return { trainer, level, asks, runKey, runId, record }
 }
