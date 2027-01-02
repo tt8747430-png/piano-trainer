@@ -13,6 +13,7 @@ import {
   notesAt,
   notesOf,
   nudgeable,
+  sameMark,
   placesIn,
   slurEndKey,
   stemTickAt,
@@ -90,6 +91,7 @@ export interface ChordGestures {
 
 export interface MarkGestures {
   readonly onChoose: (mark: MarkRef, more: boolean) => void
+  readonly onHold: (mark: MarkRef) => boolean
   readonly onOpen: FieldGestures['onOpen']
   readonly onMove: (from: MarkRef, to: Tick, layer: NoteLayer, joins: boolean) => boolean
   readonly onStretch: (from: MarkRef, end: MarkEnd, to: Tick, joins: boolean) => boolean
@@ -353,6 +355,13 @@ function markGestures({
   }): MarkGestures {
   return {
     onChoose: (mark, more) => dispatch({ type: 'chooseMark', mark, more }),
+    onHold: (held) => {
+      const { mark, moreMarks } = store.getState()
+      if (!mark || moreMarks.length === 0) return false
+      if (![mark, ...moreMarks].some((each) => sameMark(each, held))) return false
+      dispatch({ type: 'holdMark', mark: held })
+      return true
+    },
     onOpen,
     onMove: (from, to, layer, joins) => {
       const { draft, mark } = store.getState()

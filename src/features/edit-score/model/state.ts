@@ -373,6 +373,7 @@ export type EditorAction =
   | { readonly type: 'scissors'; readonly every?: true }
   | { readonly type: 'meetNext'; readonly fit: NextNoteFit }
   | { readonly type: 'chooseMark'; readonly mark: MarkRef; readonly more?: boolean }
+  | { readonly type: 'holdMark'; readonly mark: MarkRef }
   | {
       readonly type: 'moveMark'
       readonly from: Tick

@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 import { TICKS_PER_BEAT } from '@piano/music'
 import type { PlacedNote } from '@piano/music/arrangement'
 import { readDraft, type NoteLayer } from '@/entities/piece'
+import { markOffsetOf } from './mark-edits'
 import type { EditorAction } from './state'
 import { createEditorStore } from './store'
 
@@ -97,4 +98,46 @@ it.each<[string, EditorAction, (n: PlacedNote) => unknown, readonly unknown[]]>(
   expect(store.getState().moreMarks).toHaveLength(1)
   store.dispatch({ type: 'undo' })
   expect(store.getState().draft).toEqual(before)
+})
+
+it('dragging one of several chosen marks moves them all by as much, in one step', () => {
+  const store = createEditorStore(
+    readDraft({
+      key: 'C',
+      meter: '4/4',
+      tempo: 80,
+      pattern: 'r1',
+      lines: ['{verse} C'],
+      hands: { rh: 'C5/2 D5/2', lh: '-' },
+    }),
+    () => undefined,
+  )
+  const dynamic = (beat: number) =>
+    ({ layer: 'rh', tick: beat * TICKS_PER_BEAT, kind: 'dynamic' }) as const
+  for (const beat of [0, 2]) {
+    store.dispatch(at(beat, 'rh'))
+    store.dispatch({ type: 'mark', mark: { kind: 'dynamic', dynamic: 'f' } })
+  }
+  const places = () =>
+    [0, 2].map((beat) => {
+      const { draft, layoutRef } = store.getState()
+      const { x, y } = markOffsetOf(draft, dynamic(beat), layoutRef)
+      return [x, y]
+    })
+  store.dispatch({ type: 'chooseMark', mark: dynamic(2) })
+  store.dispatch({ type: 'nudge', by: 3 })
+  store.dispatch({ type: 'chooseMark', mark: dynamic(0), more: true })
+  store.dispatch({ type: 'holdMark', mark: dynamic(0) })
+  store.dispatch({ type: 'placeMark', along: 1, by: 1 })
+  store.dispatch({ type: 'placeMark', along: 4, by: -2, joins: true })
+  expect(places()).toEqual([
+    [4, -2],
+    [4, 1],
+  ])
+  expect(store.getState().moreMarks).toEqual([dynamic(2)])
+  store.dispatch({ type: 'undo' })
+  expect(places()).toEqual([
+    [0, 0],
+    [0, 3],
+  ])
 })

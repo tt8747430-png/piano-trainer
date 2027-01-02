@@ -36,6 +36,7 @@ const SYSTEM: SystemBars = {
 
 const GESTURES: MarkGestures = {
   onChoose: vi.fn(),
+  onHold: () => false,
   onOpen: vi.fn(),
   onMove: () => false,
   onStretch: () => false,
@@ -107,4 +108,52 @@ it('gives a press to the nearer of two signs that stand close together', async (
     top?.dispatchEvent(new PointerEvent('pointerup', press))
     expect(onChoose).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ kind }), false)
   }
+})
+
+it('keeps several chosen signs in hand for a drag, and a tap chooses the one pressed', async () => {
+  const onChoose = vi.fn()
+  const onPlace = vi.fn(() => true)
+  await render(
+    <div style={{ position: 'fixed', inset: 0 }}>
+      <MarkTargets
+        held={[]}
+        layout={LAYOUT}
+        system={SYSTEM}
+        chosen={[
+          { layer: 'rh', tick: 0, to: TO, kind: 'hairpin' },
+          { layer: 'rh', tick: TO, kind: 'dynamic' },
+        ]}
+        gestures={{
+          ...GESTURES,
+          onChoose,
+          onPlace,
+          onHold: () => true,
+          placeOf: () => ({ along: 0, by: 0 }),
+        }}
+      />
+    </div>,
+  )
+  const press = (type: string, x: number) =>
+    document
+      .elementFromPoint(122, 115)
+      ?.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          pointerId: 1,
+          button: 0,
+          clientX: x,
+          clientY: 115,
+        }),
+      )
+  press('pointerdown', 122)
+  press('pointermove', 150)
+  press('pointerup', 150)
+  expect(onPlace).toHaveBeenCalled()
+  expect(onChoose).not.toHaveBeenCalled()
+  press('pointerdown', 122)
+  press('pointerup', 122)
+  expect(onChoose).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ kind: 'hairpin' }),
+    false,
+  )
 })

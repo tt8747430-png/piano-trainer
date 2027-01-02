@@ -11,7 +11,7 @@ import type { SystemBars } from '../model/system-music'
 import { leftToScroll } from '../model/tap-through'
 import { useHeldStaff } from '../model/use-held-staff'
 import { usePlaceName } from '../model/use-place-name'
-import { useScoreDrag } from '../model/use-score-drag'
+import { useScoreDrag, type Dragged } from '../model/use-score-drag'
 
 const SLIP = 8
 const SNAP = 6
@@ -75,6 +75,7 @@ export function useMarkDrag({
   const placeName = usePlaceName(system)
   const [guides, setGuides] = useState<TextGuides | null>(null)
   const moveNow = useLatestCallback(gestures.onMove)
+  const chooseNow = useLatestCallback(gestures.onChoose)
   const placeNow = useLatestCallback(gestures.onPlace)
   const flipNow = useLatestCallback(gestures.onFlip)
   const copyNow = useLatestCallback(gestures.onCopy)
@@ -83,6 +84,7 @@ export function useMarkDrag({
     return { staff, tick: tickNear(layout, staff, centreOf(mark) + dx) }
   })
   type Press = PointerEvent<HTMLButtonElement>
+  type Drop = (by: Dragged) => void
 
   const copy = (press: Press, mark: Marked) =>
     drag(press, {
@@ -95,7 +97,12 @@ export function useMarkDrag({
       },
     })
 
-  const placeText = (press: Press, mark: Marked, start: { along: number; by: number }) => {
+  const placeText = (
+    press: Press,
+    mark: Marked,
+    start: { along: number; by: number },
+    drop: Drop,
+  ) => {
     const half = spaceOf(layout) / 2
     const width = mark.right - mark.left
     const height = mark.bottom - mark.top
@@ -126,10 +133,11 @@ export function useMarkDrag({
         })
       },
       finish: () => setGuides(null),
+      drop,
     })
   }
 
-  const place = (press: Press, mark: Marked, start: { along: number; by: number }) => {
+  const place = (press: Press, mark: Marked, start: { along: number; by: number }, drop: Drop) => {
     const half = spaceOf(layout) / 2
     let joined = false
     hold(press.currentTarget, mark.staff)
@@ -139,6 +147,7 @@ export function useMarkDrag({
         joined = placeNow(start.along + dx / half, start.by - dy / half, joined) || joined
       },
       finish: release,
+      drop,
     })
   }
 
@@ -179,12 +188,20 @@ export function useMarkDrag({
     if (leftToScroll(press, isChosen(mark), tap)) return
     if (fingering) return tap()
     const more = press.metaKey || press.ctrlKey
-    gestures.onChoose(ref, more)
+    const copies = press.altKey && !isPedalMark(mark.kind)
+    const start = more || copies || press.shiftKey ? null : gestures.placeOf(ref)
+    const holdsOthers = start !== null && gestures.onHold(ref)
+    if (!holdsOthers) gestures.onChoose(ref, more)
     if (more) return
-    if (press.altKey && !isPedalMark(mark.kind)) return copy(press, mark)
-    const start = press.shiftKey ? null : gestures.placeOf(ref)
-    if (start)
-      return TEXT_MARKS.has(mark.kind) ? placeText(press, mark, start) : place(press, mark, start)
+    if (copies) return copy(press, mark)
+    if (start) {
+      const drop: Drop = ({ moved }) => {
+        if (holdsOthers && !moved) chooseNow(ref, false)
+      }
+      return TEXT_MARKS.has(mark.kind)
+        ? placeText(press, mark, start, drop)
+        : place(press, mark, start, drop)
+    }
     if (mark.kind.startsWith('tie') && mark.curve) return flip(press, mark.curve)
     if (movesAlong(mark.kind)) moveAlong(press, mark, ref)
   }

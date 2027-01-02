@@ -177,6 +177,7 @@ import {
   movedInAllLayouts,
   movedLocally,
   moveIn,
+  offsetIn,
   placedMark,
   arched,
   slurEndMoved,
@@ -888,6 +889,13 @@ function reduceChosen(state: EditorState, action: Keyed): EditorState {
     )
     return { ...placed, mark: action.mark, moreMarks: [] }
   }
+  if (action.type === 'holdMark') {
+    const chosen = [...(state.mark ? [state.mark] : []), ...state.moreMarks]
+    const others = chosen.filter((each) => !sameMark(each, action.mark))
+    return others.length < chosen.length
+      ? { ...state, mark: action.mark, moreMarks: others }
+      : state
+  }
   const mark = state.mark
   if (mark && state.moreMarks.length > 0 && ON_EVERY_MARK.has(action.type))
     return everyMark(state, mark, action)
@@ -897,7 +905,8 @@ function reduceChosen(state: EditorState, action: Keyed): EditorState {
     action.type !== 'delete' &&
     action.type !== 'selectMore' &&
     action.type !== 'offsets' &&
-    action.type !== 'moveScope'
+    action.type !== 'moveScope' &&
+    action.type !== 'placeMark'
   )
     return reduceChosen({ ...state, moreMarks: [] }, action)
   if (!mark)
@@ -981,7 +990,21 @@ function reduceChosen(state: EditorState, action: Keyed): EditorState {
     case 'placeMark': {
       const joins = action.joins ?? false
       const before = dragBase(state, joins)
-      const moved = placedMark(before, mark, action.along, action.by, moveIn(state))
+      const where = moveIn(state)
+      const was = offsetIn(before, mark, where)
+      const moved = state.moreMarks.reduce(
+        (draft, each) => {
+          const own = offsetIn(before, each, where)
+          return placedMark(
+            draft,
+            each,
+            own.x + action.along - was.x,
+            own.y + action.by - was.y,
+            where,
+          )
+        },
+        placedMark(before, mark, action.along, action.by, where),
+      )
       if (moved === before && !joins) return state
       return commit(state, moved, { mark, struck: null }, joins)
     }
@@ -2273,6 +2296,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'undoTo':
       return undoneTo(state, action.steps)
     case 'chooseMark':
+    case 'holdMark':
     case 'markHere':
     case 'marksOnly':
     case 'moveMark':

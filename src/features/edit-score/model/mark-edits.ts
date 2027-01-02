@@ -726,7 +726,7 @@ const withOffset = (draft: Draft, ref: MarkRef, offset: Offset, where: MoveIn): 
 
 const sameOffset = (a: Offset, b: Offset): boolean => a.x === b.x && a.y === b.y
 
-function offsetIn(draft: Draft, ref: MarkRef, where: MoveIn): Offset {
+export function offsetIn(draft: Draft, ref: MarkRef, where: MoveIn): Offset {
   return where === 'global' ? globalOffsetOf(draft, ref) : markOffsetOf(draft, ref, where)
 }
 
