@@ -141,6 +141,8 @@ export function placeBarMarks(
     const place = measures[Number(measure)]?.places?.[kind]
     if (!place) continue
     group.setAttribute('transform', `translate(${place.x * half} ${-place.y * half})`)
+    if (place.x) group.setAttribute('data-ho', String(place.x))
+    if (place.y) group.setAttribute('data-vo', String(place.y))
   }
   for (const rest of svg.querySelectorAll('g:is(.rest, .mRest)[id^="r-"]')) {
     const measure = rest.closest('g.measure')?.id.replace('m-', '')

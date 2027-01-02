@@ -83,7 +83,11 @@ export function placeWords(svg: SVGSVGElement, family: string) {
     const verses = staff
       .flatMap((part) => [...part.querySelectorAll('g.verse')])
       .filter((verse) => attribute(verse.querySelector('g.syl text'), 'y') > lowest)
-    const tops = verses.flatMap((verse) => lettersOf(verse)?.top ?? [])
+    const tops = verses.flatMap((verse) => {
+      const [, moved = 0] = numbers(verse.getAttribute('transform'))
+      const letters = lettersOf(verse)
+      return letters ? [letters.top - moved] : []
+    })
     const by = UNDER_NOTES * space - (Math.min(...tops) - lowest)
     if (!Number.isFinite(by) || by <= 0) return
     const marks = verses.flatMap((verse) => [

@@ -56,3 +56,12 @@ describe('the words under a staff', () => {
     expect(low).toBeLessThan(1400)
   })
 })
+
+it('stay where they are when the words of one bar are raised', () => {
+  const raised = sung(1000, 900, 910, 'high').replace(
+    '<g class="verse">',
+    '<g class="verse" transform="translate(0 -360)">',
+  )
+  const still = placed(sung(1000, 900, 910, 'high') + sung(4000, 360, 3910, 'at'))
+  expect(placed(raised + sung(4000, 360, 3910, 'at'))).toEqual(still)
+})
