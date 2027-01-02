@@ -127,7 +127,7 @@ const NODE_ATTRIBUTES: Readonly<Record<string, Attributes>> = {
   paragraph: { lead: data('boolean'), ...STYLE },
 }
 
-export interface TagSchema {
+interface TagSchema {
   readonly name: string
   readonly block: readonly string[]
   readonly inline: readonly string[]

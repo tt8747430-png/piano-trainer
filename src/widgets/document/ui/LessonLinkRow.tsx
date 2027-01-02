@@ -2,7 +2,6 @@ import { ItemPicture } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
 import type { ReactElement } from 'react'
 import { readProgression, type LessonLink } from '@/entities/lesson'
-import { pieceById } from '@/entities/piece'
 import { isDrill } from '@/features/trainer'
 import {
   keyParam,
@@ -124,9 +123,7 @@ function linkTo(target: LessonLink): ReactElement {
           search={isDrill(target.drill) ? { drill: target.drill } : {}}
         />
       )
-    case 'piece': {
-      const piece = pieceById(target.piece)
-      if (!piece) throw new RangeError(`A lesson links to "${target.piece}": no piece`)
+    case 'piece':
       return (
         <Link
           to="/play/$pieceId"
@@ -134,7 +131,6 @@ function linkTo(target: LessonLink): ReactElement {
           search={target.pattern ? { pattern: target.pattern } : {}}
         />
       )
-    }
   }
 }
 

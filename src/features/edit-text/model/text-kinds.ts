@@ -16,12 +16,13 @@ import {
   decompileLesson,
   parseJourney,
   parseLesson,
+  unreadExample,
   type Journey,
   type Lesson,
 } from '@/entities/lesson'
 import { isTextKind, type TextKind } from '@/shared/api/content-sources'
 import type { Catalogs, Written } from '@/shared/lib/content-source'
-import type { Parsed } from '@/shared/lib/schema'
+import { refused as refusedAt, type Parsed } from '@/shared/lib/schema'
 import { firstDifference } from './first-difference'
 
 interface TextRow {
@@ -115,10 +116,16 @@ function compiledAs<K extends TextKind, T>(
   return read.ok ? { ok: true, value: { kind, value: read.value } } : read
 }
 
+function readable(read: Parsed<Lesson>): Parsed<Lesson> {
+  const unread = read.ok ? unreadExample(read.value) : null
+  if (unread === null) return read
+  return refusedAt('example', unread === '' ? 'It is empty' : `"${unread}" cannot be read`)
+}
+
 export function compiledText(kind: TextKind, source: string, catalogs: Catalogs): Parsed<Compiled> {
   switch (kind) {
     case 'lesson':
-      return compiledAs(kind, compileLesson(source, catalogs))
+      return compiledAs(kind, readable(compileLesson(source, catalogs)))
     case 'course':
       return compiledAs(kind, compileCourse(source, catalogs))
     case 'journey':

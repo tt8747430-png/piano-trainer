@@ -1,4 +1,4 @@
-import { C_MAJOR, parseChordSymbol, parseNoteName, parseNumerals } from '@piano/music'
+import { C_MAJOR, parseChordSymbol, parseNoteName, parseNumerals, typedSearch } from '@piano/music'
 import { noteLine } from '@/shared/lib/schedule'
 import type { Lesson, LessonBlock, LessonLink } from './types'
 
@@ -174,7 +174,30 @@ const withVersionsApart = (lesson: Lesson): Lesson => ({
   })),
 })
 
-export function examplesRead(lesson: Lesson): boolean {
-  const apart = withVersionsApart(lesson)
-  return lessonExamples(apart).every((example) => exampleProblem(apart, example) === null)
+function unreadLink(target: LessonLink): string | null {
+  switch (target.opens) {
+    case 'player':
+      return parseNumerals(target.numerals) ? null : target.numerals
+    case 'between': {
+      const chords = `${target.from} ${target.to}`
+      return typedSearch(chords, target.key) ? null : chords
+    }
+    case 'song-chords':
+      return typedSearch(target.chords, C_MAJOR) ? null : target.chords
+    default:
+      return null
+  }
 }
+
+export function unreadExample(lesson: Lesson): string | null {
+  const apart = withVersionsApart(lesson)
+  const problems = [
+    ...lessonExamples(apart).map((example) => exampleProblem(apart, example)),
+    ...apart.sections.flatMap(({ blocks }) =>
+      blocks.map((block) => (block.kind === 'link' ? unreadLink(block.target) : null)),
+    ),
+  ]
+  return problems.find((problem) => problem !== null) ?? null
+}
+
+export const examplesRead = (lesson: Lesson): boolean => unreadExample(lesson) === null

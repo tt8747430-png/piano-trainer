@@ -11,7 +11,6 @@ import {
   problemOfRefusal,
   rememberedOf,
   sourceProblems,
-  turnedFuzzy,
   wordDiff,
 } from './editing'
 import { extractSegments } from './read-source'
@@ -61,8 +60,8 @@ describe('the fuzzy count on save', () => {
 
   it('does not count a text that was fuzzy already', () => {
     const entry = { context: 'text', src: ONE, tgt: 'ru', state: 'fuzzy' as const, prev_src: TWO }
-    expect(turnedFuzzy({ a: entry }, { a: entry })).toBe(0)
-    expect(turnedFuzzy({}, { a: entry })).toBe(1)
+    expect(fuzzyCounts({ ru: { a: entry } }, { ru: { a: entry } }).ru).toBe(0)
+    expect(fuzzyCounts({ ru: {} }, { ru: { a: entry } }).ru).toBe(1)
   })
 
   it('refuses a source that does not read, with its line', () => {
@@ -184,6 +183,13 @@ describe('a PO file brought in', () => {
         b: { context: 'text', src: TWO, tgt: 'исправлено', state: 'translated' },
       },
     })
+  })
+
+  it('keeps a translation the file leaves empty', () => {
+    const read = mergedCatalog(own, {
+      b: { context: 'text', src: TWO, tgt: '', state: 'untranslated' },
+    })
+    expect(read).toEqual({ ok: true, value: own })
   })
 
   it('refuses a file with none of this item’s texts', () => {

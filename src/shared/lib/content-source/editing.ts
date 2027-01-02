@@ -14,7 +14,7 @@ import { extractSegments } from './read-source'
 import { marksOf, memoryHash, placeholderProblem } from './segment'
 import { MARKDOC_CONFIG } from './tags'
 
-export const turnedFuzzy = (before: Catalog, after: Catalog): number =>
+const turnedFuzzy = (before: Catalog, after: Catalog): number =>
   Object.entries(after).filter(
     ([hash, { state }]) => state === 'fuzzy' && before[hash]?.state !== 'fuzzy',
   ).length
@@ -64,7 +64,7 @@ export function placeholdersOf(src: string, shown: ReadonlyMap<number, string>):
 export const fitsPlaceholders = (src: string, tgt: string): boolean =>
   tgt.trim() === '' || placeholderProblem(src, tgt) === null
 
-export interface Inserted {
+interface Inserted {
   readonly text: string
   readonly from: number
   readonly to: number
@@ -98,7 +98,7 @@ export interface Remembered {
   readonly tgt: string
 }
 
-export interface Suggestion {
+interface Suggestion {
   readonly src: string
   readonly tgt: string
   readonly score: number
@@ -128,7 +128,7 @@ export function rememberedOf(catalog: Catalog): readonly Remembered[] {
   return [...new Map(translated.map((each) => [each.srcHash, each])).values()]
 }
 
-export interface DiffPart {
+interface DiffPart {
   readonly text: string
   readonly change: 'same' | 'gone' | 'new'
 }
@@ -211,13 +211,14 @@ export function mergedCatalog(current: Catalog, imported: Catalog): Parsed<Catal
     const own = current[hash]
     if (!own || own.state === 'obsolete' || entry.state === 'obsolete' || entry.src !== own.src)
       continue
+    taken += 1
+    if (entry.tgt.trim() === '') continue
     const { prev_src, ...rest } = own
-    const state = entry.tgt.trim() === '' ? 'untranslated' : entry.state
+    const { state } = entry
     merged[hash] =
       state === 'fuzzy' && prev_src !== undefined
         ? { ...rest, tgt: entry.tgt, state, prev_src }
         : { ...rest, tgt: entry.tgt, state }
-    taken += 1
   }
   return taken === 0
     ? refused('po', 'The file holds no text of this item')

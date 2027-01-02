@@ -33,6 +33,18 @@ it.each([
     link({ opens: 'progressions', numerals: 'ii 9 I', key: C_MAJOR }),
     false,
   ],
+  [
+    'a link that plays a mistyped progression',
+    link({ opens: 'player', numerals: 'ii 9 I', key: C_MAJOR }),
+    false,
+  ],
+  ['a link between two chords', link({ opens: 'between', from: 'C', to: 'G', key: C_MAJOR }), true],
+  [
+    'a link between a chord and no chord',
+    link({ opens: 'between', from: 'C', to: 'H#', key: C_MAJOR }),
+    false,
+  ],
+  ['a link to a song’s mistyped chords', link({ opens: 'song-chords', chords: 'C H#' }), false],
   ['versions', versions('C', 'Am'), true],
   ['versions with a mistyped chord in the second', versions('C', 'H#'), false],
 ])('says whether a learner can read %s', (_, block, reads) => {

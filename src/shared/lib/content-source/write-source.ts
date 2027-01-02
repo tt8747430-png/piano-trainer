@@ -46,6 +46,9 @@ const sameWords = (a: readonly RegExpMatchArray[], b: readonly RegExpMatchArray[
       .sort()
       .join(' ')
 
+const isOneChord = (text: string): boolean =>
+  chordWords(text).some(([word]) => word === text.trim())
+
 const MARKDOWN_SIGNS = /[\\`*_[\]<>{}&|~#]/g
 
 const escaped = (text: string): string =>
@@ -119,7 +122,7 @@ class Writer {
     const en = parts(text.en)
     const ru = parts(text.ru)
     const chords = (each: readonly InlinePart[]) => each.flatMap((part) => chordWords(part.text))
-    const wrapped = sameWords(chords(en), chords(ru))
+    const wrapped = !isOneChord(text.en) && sameWords(chords(en), chords(ru))
     const runs = (words: string) => runsOf(words, wrapped ? chordWords(words) : [])
     const numbers = new Map<string, number[]>()
     let n = 0

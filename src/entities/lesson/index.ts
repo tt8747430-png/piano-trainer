@@ -23,6 +23,7 @@ export {
   exampleProblem,
   examplesRead,
   lessonExamples,
+  unreadExample,
   withExample,
   type LessonExample,
 } from './model/examples'

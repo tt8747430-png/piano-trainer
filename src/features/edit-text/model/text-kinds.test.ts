@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { LessonBlock } from '@/entities/lesson'
 import { compileText, contentSources } from './text-kinds'
-import { COURSE_ROW as COURSE, editedLesson, LESSON_ROW as LESSON, ROWS } from '../testing/rows'
+import {
+  COURSE_ROW as COURSE,
+  editedLesson,
+  LESSON as LESSON_READ,
+  LESSON_ROW as LESSON,
+  ROWS,
+} from '../testing/rows'
 
 const BLOCK_KINDS = Object.keys({
   text: true,
@@ -61,6 +67,28 @@ describe('contentSources', () => {
       ok: true,
       value: body,
     })
+  })
+
+  it.each(['Am7', 'C4'])('carries a text that is only %s through the source and back', (word) => {
+    const [section, ...sections] = LESSON_READ.sections
+    const text = { en: word, ru: word }
+    const added: LessonBlock[] = [
+      { kind: 'text', text },
+      { kind: 'bullets', bullets: [text] },
+      { kind: 'table', rows: [[text, text]] },
+    ]
+    const body = {
+      ...LESSON_READ,
+      sections: [{ ...section, blocks: [...(section?.blocks ?? []), ...added] }, ...sections],
+    }
+    const read = contentSources([{ kind: 'lesson', id: 'every-block', body }])
+    expect(read.refused).toStrictEqual([])
+  })
+
+  it('refuses a lesson with an example nobody can read, naming it', () => {
+    const source = `${sources[0]?.source}\n{% progression numerals="I IX V" key="C" /%}\n`
+    const read = compileText('lesson', source, { ru: {} })
+    expect(read.ok ? '' : read.problem).toContain('I IX V')
   })
 
   it('writes Russian into the catalog, not the source', () => {
