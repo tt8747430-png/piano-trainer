@@ -41,6 +41,12 @@ const APART = /[\s(),]/
 
 const NUMBERS_APART = /(?<=\d)\/(?=[\db#+-])/g
 
+const AT_THE_ROOT: readonly (readonly [RegExp, string])[] = [
+  [/^-(?=6|9|11|13)/, 'm'],
+  [/^\+(?=9)/, 'aug'],
+  [/^(-|min|mi|m)\/(?=[Mm]aj?\d|M)/, '$1'],
+]
+
 const ALTERED_DEGREES: ReadonlyMap<string, string> = new Map([
   ['b5', 'b5'],
   ['#5', '#5'],
@@ -167,10 +173,11 @@ const WORDS: readonly Word[] = [
 const balanced = (text: string): boolean => !/[()]/.test(text.replace(/\([^()]*\)/g, ''))
 
 function wordsOf(suffix: string): Said | null {
-  const text = SIGNS.reduce((each, [sign, ascii]) => each.replaceAll(sign, ascii), suffix).replace(
-    NUMBERS_APART,
-    ' ',
-  )
+  const signed = SIGNS.reduce((each, [sign, ascii]) => each.replaceAll(sign, ascii), suffix)
+  const text = AT_THE_ROOT.reduce(
+    (each, [written, word]) => each.replace(written, word),
+    signed,
+  ).replace(NUMBERS_APART, ' ')
   const said: Said = {
     minor: false,
     diminished: false,

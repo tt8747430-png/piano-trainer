@@ -38,3 +38,20 @@ describe('a chord symbol that leaves out the 3rd or the 5th', () => {
     expect(() => read('C7no3no5')).toThrow()
   })
 })
+
+describe('a chord symbol as jazz charts write it', () => {
+  it.each([
+    ['C-6/9', 'Cm6/9: C E♭ G A D'],
+    ['C-69', 'Cm6/9: C E♭ G A D'],
+    ['C-9b5', 'Cm9♭5: C E♭ G♭ B♭ D'],
+    ['C+9', 'C9#5: C E G# B♭ D'],
+    ['Cm/maj7', 'Cm(maj7): C E♭ G B'],
+    ['C-/M7', 'Cm(maj7): C E♭ G B'],
+    ['Cmin/maj9', 'Cm(maj9): C E♭ G B D'],
+    ['C-5', 'C(♭5): C E G♭'],
+    ['C7-9', 'C7♭9: C E G B♭ D♭'],
+    ['C7+9', 'C7#9: C E G B♭ D#'],
+  ])('reads %s', (symbol, written) => {
+    expect(read(symbol)).toBe(written)
+  })
+})
