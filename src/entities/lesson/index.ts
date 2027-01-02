@@ -11,6 +11,7 @@ export {
 export { lessonSchema, parseLesson, parseLessonDraft } from './model/lesson-schema'
 export {
   journeySchema,
+  journeySteps,
   parseJourney,
   parseJourneyDraft,
   type Chapter,

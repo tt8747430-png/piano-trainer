@@ -37,7 +37,10 @@ export function YourLessons() {
             size="place"
             lead={
               isLearned(learned, lessonStepId(lesson.id)) ? (
-                <ItemPicture picture={{ kind: 'icon', icon: Check, paint: 'grass' }} size="row" />
+                <>
+                  <ItemPicture picture={{ kind: 'icon', icon: Check, paint: 'grass' }} size="row" />
+                  <span className="sr-only">{t('done')}</span>
+                </>
               ) : (
                 <ItemPicture picture={{ kind: 'icon', ...PAGE_TILES.lesson }} size="row" />
               )

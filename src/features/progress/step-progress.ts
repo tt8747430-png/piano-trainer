@@ -1,6 +1,6 @@
 import { isLearned } from '@/entities/progress'
 import { courseLessonStep, type Course } from '@/entities/course'
-import type { Journey, JourneyStep } from '@/entities/lesson'
+import { journeySteps, type Journey } from '@/entities/lesson'
 import { stepIdOf, type StepId } from '@/entities/step'
 
 export interface Progress {
@@ -14,9 +14,6 @@ const progressOf = (ids: readonly StepId[], learned: Learned): Progress => ({
   done: ids.filter((id) => isLearned(learned, id)).length,
   total: ids.length,
 })
-
-export const journeySteps = (journey: Journey): readonly JourneyStep[] =>
-  journey.chapters.flatMap((chapter) => chapter.steps)
 
 export const journeyProgress = (journey: Journey, learned: Learned): Progress =>
   progressOf(journeySteps(journey).map(stepIdOf), learned)

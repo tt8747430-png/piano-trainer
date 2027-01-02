@@ -44,3 +44,6 @@ export const parseJourney = (id: string, body: unknown): Parsed<Journey> =>
 
 export const parseJourneyDraft = (id: string, body: unknown): Parsed<Journey> =>
   parseRow(drafted.journey, id, body)
+
+export const journeySteps = (journey: Journey): readonly JourneyStep[] =>
+  journey.chapters.flatMap((chapter) => chapter.steps)

@@ -1,15 +1,9 @@
 import { useMemo } from 'react'
 import { isLearned, selectLearned, selectRead, useProgress } from '@/entities/progress'
 import { courseStepIds, useCourses, type Course } from '@/entities/course'
-import { allJourneys, levelOfStep, type Journey } from '@/entities/lesson'
+import { allJourneys, journeySteps, levelOfStep, type Journey } from '@/entities/lesson'
 import { isStepId, stepIdOf, stepOf, type Step, type StepId } from '@/entities/step'
-import {
-  courseProgress,
-  journeyProgress,
-  journeySteps,
-  songsProgress,
-  type Progress,
-} from './step-progress'
+import { courseProgress, journeyProgress, songsProgress, type Progress } from './step-progress'
 
 type Learned = Readonly<Partial<Record<StepId, string>>>
 type Read = Readonly<Partial<Record<StepId, readonly number[]>>>

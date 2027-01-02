@@ -17,7 +17,7 @@ import {
   useUnpublishedLessons,
   useJourneyDraft,
 } from '@/features/edit-score'
-import { useFixedT, localText } from '@/shared/i18n'
+import { localText } from '@/shared/i18n'
 import { useLocale, type Locale } from '@piano/ui/lib'
 import { slug, useStillOpen } from '@/shared/lib'
 import {
@@ -55,7 +55,6 @@ function ChapterHead({
   onRemove: () => void
 }) {
   const { t } = useTranslation(['learn', 'common'])
-  const words = useFixedT(locale, 'learn')
   return (
     <div className="flex items-center gap-3">
       <div className="flex min-w-0 flex-1 flex-col pt-2">
@@ -65,7 +64,7 @@ function ChapterHead({
         <Field
           bare="heading"
           label={t('edit.journey.chapterName')}
-          placeholder={words('edit.doc.chapterName')}
+          placeholder={t('edit.doc.chapterName')}
           lang={locale}
           value={chapter.title[locale]}
           onChange={(typed) => onRename({ ...chapter.title, [locale]: typed })}
@@ -95,9 +94,7 @@ function LevelDocument({
   onAddLesson: (now: () => Journey, chapterId: string, name: string) => Promise<boolean>
 }) {
   const { t } = useTranslation(['learn', 'common'])
-  const shown = useLocale()
   const stepTitle = useStepTitle()
-  const words = useFixedT(locale, 'learn')
   const unpublished = useUnpublishedLessons(locale)
   const [journey, setJourney] = useState(initial)
   const latest = useRef(initial)
@@ -158,7 +155,7 @@ function LevelDocument({
           <Field
             bare="title"
             label={t('edit.kinds.title')}
-            placeholder={words('edit.doc.journeyTitle')}
+            placeholder={t('edit.doc.journeyTitle')}
             lang={locale}
             value={journey.title[locale]}
             onChange={(typed) =>
@@ -168,7 +165,7 @@ function LevelDocument({
           <Field
             bare="text"
             label={t('edit.journey.goal')}
-            placeholder={words('edit.doc.journeyGoal')}
+            placeholder={t('edit.doc.journeyGoal')}
             lang={locale}
             value={journey.goal[locale]}
             onChange={(typed) => change({ ...journey, goal: { ...journey.goal, [locale]: typed } })}
@@ -178,7 +175,7 @@ function LevelDocument({
     >
       <ReorderableList
         groups={journey.chapters.map((chapter, c) => {
-          const name = localText(chapter.title, shown) || chapter.id
+          const name = localText(chapter.title, locale) || chapter.id
           return {
             key: chapter.id,
             region: name,

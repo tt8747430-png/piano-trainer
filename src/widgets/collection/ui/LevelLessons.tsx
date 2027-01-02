@@ -1,7 +1,13 @@
 import { LAPTOP, useLocale, useMediaQuery, SLOT_HOOK, unbroken } from '@piano/ui/lib'
 import { KeyboardMusic } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { lessonById, type Chapter, type Journey, type JourneyStep } from '@/entities/lesson'
+import {
+  journeySteps,
+  lessonById,
+  type Chapter,
+  type Journey,
+  type JourneyStep,
+} from '@/entities/lesson'
 import {
   knownCount,
   selectAllAnswers,
@@ -31,6 +37,7 @@ import {
 } from '@piano/ui'
 import { journeyProgress, journeyWord, lessonShare, openJourneyStep } from '@/features/progress'
 import { afterWorthSaying } from '../model/after'
+import { levelNumbers } from '../model/level-numbers'
 import { LessonsFrame } from './LessonsFrame'
 import { useStepTitle } from '@/entities/course'
 
@@ -63,7 +70,8 @@ function StepRow({
     const n = numbers.get(lessonStepId(each))
     return n === undefined ? [] : [n]
   })
-  const after = number === undefined ? asked : afterWorthSaying(asked, number)
+  const before = Math.max(0, ...[...numbers.values()].filter((n) => number && n < number))
+  const after = afterWorthSaying(asked, before)
   const skills = skillsOfStep(step)
   const detail =
     step.kind === 'lesson'
@@ -155,12 +163,8 @@ export function LevelLessons({ journey }: { journey: Journey }) {
   const stepTitle = useStepTitle()
   const laptop = useMediaQuery(LAPTOP)
   const progress = journeyProgress(journey, learned)
-  const steps = journey.chapters.flatMap((chapter) => chapter.steps)
-  const numbers = new Map(
-    steps
-      .filter((step) => step.kind === 'lesson')
-      .map((step, i): [StepId, number] => [stepIdOf(step), i + 1]),
-  )
+  const steps = journeySteps(journey)
+  const numbers = levelNumbers(journey)
   const next = openJourneyStep(journey, learned, read)
   const go = steps.find((step) => stepIdOf(step) === next) ?? steps[0]
   const goWord = journeyWord(journey, learned, read)

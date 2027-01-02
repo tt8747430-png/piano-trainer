@@ -1,10 +1,10 @@
 import { STAGES, stepIdOf, type StepId } from '@/entities/step/@x/lesson'
 import { bundledContent, keptContent } from '@/shared/api/content'
-import { parseJourney, type Chapter, type Journey, type JourneyStep } from './journey'
+import { journeySteps, parseJourney, type Chapter, type Journey, type JourneyStep } from './journey'
 import { parseLesson } from './lesson-schema'
 import type { Lesson } from './types'
 
-export interface LessonPlace {
+interface LessonPlace {
   readonly journey: Journey
   readonly chapter: Chapter
   readonly n: number
@@ -14,7 +14,7 @@ export interface LessonPlace {
 const placesOf = (journeys: readonly Journey[]): ReadonlyMap<string, LessonPlace> =>
   new Map(
     journeys.flatMap((journey) => {
-      const steps = journey.chapters.flatMap((chapter) => chapter.steps)
+      const steps = journeySteps(journey)
       return journey.chapters.flatMap((chapter) =>
         chapter.steps.flatMap((step): [string, LessonPlace][] =>
           step.kind === 'lesson'
@@ -121,6 +121,7 @@ export const levelOfStep = (id: StepId): Journey | undefined =>
   )
 
 export function stepAfter(id: StepId): JourneyStep | undefined {
-  const steps = levelOfStep(id)?.chapters.flatMap((chapter) => chapter.steps) ?? []
+  const level = levelOfStep(id)
+  const steps = level ? journeySteps(level) : []
   return steps[steps.findIndex((step) => stepIdOf(step) === id) + 1]
 }

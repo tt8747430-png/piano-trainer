@@ -31,7 +31,7 @@ export function CourseLessons({ course, next }: { course: Course; next: StepId |
           const share = lessonShare(writtenLesson(lesson).sections.length, read[step], done)
           const after = afterWorthSaying(
             (lesson.after ?? []).map(numberOf).filter((n) => n > 0),
-            i + 1,
+            i,
           )
           return (
             <LessonPathStep key={lesson.id} passed={done}>
