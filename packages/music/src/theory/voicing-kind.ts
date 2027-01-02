@@ -65,6 +65,15 @@ function overRoot(
   )
 }
 
+const withoutForeignBass = (sorted: readonly Midi[], found?: FoundChord): readonly Midi[] => {
+  const [low] = sorted
+  const foreign =
+    low !== undefined &&
+    found?.bass !== undefined &&
+    !found.chord.tones.some((tone) => tone.pitchClass === pitchClass(low))
+  return foreign ? sorted.slice(1) : sorted
+}
+
 const RECIPES = VOICINGS.map((voicing) => [voicing, voicingRecipe(voicing)] as const)
 
 export function voicingKind(keys: readonly Midi[], found?: FoundChord): VoicingKind | undefined {
@@ -75,6 +84,7 @@ export function voicingKind(keys: readonly Midi[], found?: FoundChord): VoicingK
     RECIPES.find(([, recipe]) => recipe.build === 'stack' && stackFits(gaps, recipe)) ?? []
   if (stack) return stack
   if (new Set(sorted.map((key) => pitchClass(key))).size !== sorted.length) return undefined
+  const own = withoutForeignBass(sorted, found)
   const [kind] =
     (found
       ? RECIPES.find(([voicing, recipe]) => overRoot(sorted, found, voicing, recipe))
@@ -86,10 +96,10 @@ export function voicingKind(keys: readonly Midi[], found?: FoundChord): VoicingK
       : undefined) ??
     RECIPES.find(
       ([, recipe]) =>
-        recipe.borrow.length === 0 && recipe.build === 'dropped' && undoesDrop(sorted, recipe),
+        recipe.borrow.length === 0 && recipe.build === 'dropped' && undoesDrop(own, recipe),
     ) ??
     []
-  return kind ?? (within(sorted) ? 'close' : 'open')
+  return kind ?? (within(own) ? 'close' : 'open')
 }
 
 export function alteredSymbol(found: FoundChord): string | undefined {

@@ -1,8 +1,10 @@
 import { nameMark, type KeyMark } from '@piano/ui/music'
 import {
   C_MAJOR,
+  midi,
   nameChords,
   readingsFor,
+  roleAbove,
   type NamingLevel,
   noteName,
   pitchClass,
@@ -67,6 +69,9 @@ export const toneOfKey = (found: FoundChord, key: Midi): Tone | undefined =>
 
 export function readingMarks(found: FoundChord, keys: readonly Midi[]): Map<Midi, KeyMark> {
   const marks = new Map<Midi, KeyMark>()
+  const { bass, chord } = found
+  if (bass)
+    marks.set(midi(Math.min(...keys)), nameMark({ role: roleAbove(chord.root, bass), note: bass }))
   for (const key of keys) {
     const tone = toneOfKey(found, key)
     if (tone) marks.set(key, nameMark(tone))

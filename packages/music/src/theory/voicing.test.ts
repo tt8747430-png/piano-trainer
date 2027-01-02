@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { spellChord } from './chord'
 import { nameChords } from './chord-finder'
 import { noteName, writtenName } from './note'
+import { midi } from './pitch'
 import { chordsNamed } from './testing'
 import { voiceChord, voicingBar, voicingTakesInversion, type Voicing } from './voicing'
 import { voicingKind } from './voicing-kind'
@@ -229,6 +230,16 @@ describe('gospel voicings, as Hear and Play teaches them', () => {
     const played = [...lh, ...rh].map((each) => each.midi)
     expect(voicingKind(played, nameChords(played)[0])).toBe(voicing)
   })
+})
+
+it.each([
+  ['C/F', [53, 60, 64, 67], 'close'],
+  ['C/F', [41, 55, 64, 72], 'open'],
+  ['Cmaj7/G', [55, 60, 64, 71], 'drop2'],
+])('judges %s on %j without a bass from outside the chord', (symbol, keys, kind) => {
+  const played = keys.map(midi)
+  const [found] = nameChords(played)
+  expect([found?.symbol, voicingKind(played, found)]).toEqual([symbol, kind])
 })
 
 describe('a sixth chord with a note borrowed from its diminished, as Barry Harris taught', () => {
