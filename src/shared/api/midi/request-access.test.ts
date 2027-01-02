@@ -97,4 +97,22 @@ describe('connecting an arranger', () => {
     vi.stubGlobal('navigator', granting(quiet))
     expect(await createWebArranger().connect()).toEqual({ state: 'no-device' })
   })
+
+  it.each([
+    ['a plain piano', 'Casio', true, { state: 'no-device' }],
+    ['an arranger that cannot be sent to', 'Genos', false, { state: 'no-device' }],
+    ['an arranger', 'Genos', true, { state: 'connected', device: 'Genos' }],
+  ])('tells an arranger from other keyboards: %s', async (_, name, sends, status) => {
+    const port = { id: 'a', name, state: 'connected' }
+    const input = { ...port, addEventListener: vi.fn(), removeEventListener: vi.fn() }
+    vi.stubGlobal('navigator', {
+      requestMIDIAccess: () =>
+        Promise.resolve({
+          inputs: new Map([['in', input]]),
+          outputs: new Map(sends ? [['out', port]] : []),
+          onstatechange: null,
+        }),
+    })
+    expect(await createWebArranger().connect()).toEqual(status)
+  })
 })

@@ -32,17 +32,16 @@ const REALTIME: Readonly<Record<number, 'start' | 'continue' | 'stop' | 'clock'>
 
 const ARRANGER = /genos|tyros|psr|yamaha|digital workstation/i
 
-function arrangerOf(access: MIDIAccess): { input: MIDIInput; output: MIDIOutput | null } | null {
+function arrangerOf(access: MIDIAccess): { input: MIDIInput; output: MIDIOutput } | null {
   const inputs = [...access.inputs.values()].filter((port) => port.state === 'connected')
   const outputs = [...access.outputs.values()].filter((port) => port.state === 'connected')
   const named = (port: MIDIPort) => port.name ?? port.id
-  const input = inputs.find((port) => ARRANGER.test(named(port))) ?? inputs[0]
+  const input = inputs.find((port) => ARRANGER.test(named(port)))
   if (!input) return null
   const output =
     outputs.find((port) => named(port) === named(input)) ??
-    outputs.find((port) => ARRANGER.test(named(port))) ??
-    null
-  return { input, output }
+    outputs.find((port) => ARRANGER.test(named(port)))
+  return output ? { input, output } : null
 }
 
 export function createWebArranger(
@@ -52,7 +51,7 @@ export function createWebArranger(
   const transport = createListeners<ArrangerEvent>()
   let access: MIDIAccess | null = null
   let disconnects = 0
-  let linked: { input: MIDIInput; output: MIDIOutput | null } | null = null
+  let linked: { input: MIDIInput; output: MIDIOutput } | null = null
   const hear = (event: MIDIMessageEvent) => {
     const data = event.data
     if (!data) return
@@ -106,7 +105,7 @@ export function createWebArranger(
     onStatus: statuses.add,
     onTransport: transport.add,
     send(bytes, at) {
-      linked?.output?.send([...bytes], at)
+      linked?.output.send([...bytes], at)
     },
   }
 }

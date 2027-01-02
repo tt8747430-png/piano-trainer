@@ -23,7 +23,7 @@ const midiPermission = async (): Promise<PermissionState> =>
 interface Holding {
   readonly device: string
   readonly keys: Map<Midi, Set<number>>
-  readonly pedals: Set<PedalKind>
+  readonly pedals: Map<PedalKind, number>
   readonly timers: Map<Midi, ReturnType<typeof setTimeout>>
 }
 
@@ -80,14 +80,18 @@ export function createWebMidi(
   const releasePedals = (holding: Holding, time: number) => {
     const released = [...holding.pedals]
     holding.pedals.clear()
-    for (const pedal of released) pedals.emit({ pedal, device: holding.device, down: false, time })
+    for (const [pedal, controller] of released) {
+      if (!choice.filterControllers)
+        pedals.emit({ pedal, device: holding.device, down: false, time })
+      controls.emit({ controller, value: 0, time })
+    }
   }
 
   const listenTo = (input: MIDIInput) => {
     const holding = held.get(input.id) ?? {
       device: nameOf(input),
       keys: new Map<Midi, Set<number>>(),
-      pedals: new Set<PedalKind>(),
+      pedals: new Map<PedalKind, number>(),
       timers: new Map<Midi, ReturnType<typeof setTimeout>>(),
     }
     held.set(input.id, holding)
@@ -98,23 +102,12 @@ export function createWebMidi(
       if (!message) return
       if (message.kind === 'pedal') {
         const { kind: _kind, ...pedal } = message
-        if (choice.filterControllers) {
-          controls.emit({
-            controller: event.data?.[1] ?? 0,
-            value: pedal.down ? 127 : 0,
-            time: pedal.time,
-          })
-          return
-        }
+        const controller = event.data?.[1] ?? 0
         if (pedal.down === holding.pedals.has(pedal.pedal)) return
-        if (pedal.down) holding.pedals.add(pedal.pedal)
+        if (pedal.down) holding.pedals.set(pedal.pedal, controller)
         else holding.pedals.delete(pedal.pedal)
-        pedals.emit({ ...pedal, device: holding.device })
-        controls.emit({
-          controller: event.data?.[1] ?? 0,
-          value: pedal.down ? 127 : 0,
-          time: pedal.time,
-        })
+        if (!choice.filterControllers) pedals.emit({ ...pedal, device: holding.device })
+        controls.emit({ controller, value: pedal.down ? 127 : 0, time: pedal.time })
         return
       }
       if (message.kind === 'control') {
@@ -235,7 +228,7 @@ export function createWebMidi(
     devices: () => devices,
     configure(next) {
       if (next.device === choice.device) {
-        if (next.filterControllers)
+        if (next.filterControllers !== choice.filterControllers)
           for (const holding of held.values()) releasePedals(holding, performance.now())
         choice = next
         return
@@ -248,7 +241,12 @@ export function createWebMidi(
     onNote: notes.add,
     onPedal: pedals.add,
     onControl: controls.add,
-    pedalsDown: () => new Set([...held.values()].flatMap((holding) => [...holding.pedals])),
+    pedalsDown: () =>
+      new Set(
+        choice.filterControllers
+          ? []
+          : [...held.values()].flatMap((holding) => [...holding.pedals.keys()]),
+      ),
     onStatus: statuses.add,
   }
   return input

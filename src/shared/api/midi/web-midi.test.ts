@@ -95,6 +95,31 @@ describe('a keyboard heard over Web MIDI', () => {
     expect(port.pedalsDown().size).toBe(0)
   })
 
+  it.each([false, true])(
+    'lets a pedal held when the keyboard goes act again once it is back (pedals ignored: %s)',
+    async (filterControllers) => {
+      const { port, send } = await piano()
+      port.configure({ device: null, filterControllers })
+      const values: number[] = []
+      port.onControl(({ value }) => values.push(value))
+      send([0xb0, 64, 127])
+      port.disconnect()
+      await port.connect()
+      send([0xb0, 64, 127])
+      expect(values).toEqual([127, 0, 127])
+    },
+  )
+
+  it('hears a pedal resting near its middle as one press when pedals are ignored', async () => {
+    const { port, send } = await piano()
+    port.configure({ device: null, filterControllers: true })
+    const values: number[] = []
+    port.onControl(({ value }) => values.push(value))
+    send([0xb0, 64, 65], [0xb0, 64, 62], [0xb0, 64, 65], [0xb0, 64, 0])
+    expect(values).toEqual([127, 0])
+    expect(port.pedalsDown().size).toBe(0)
+  })
+
   it('stays off when it is turned off before the browser has answered', async () => {
     const { port } = await piano()
     const late = createWebMidi()

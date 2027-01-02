@@ -18,7 +18,7 @@ const ALL_OFF_CONTROLLERS: ReadonlySet<number> = new Set([120, 123])
 export function parseMidiMessage(
   data: ArrayLike<number>,
   time: number,
-  down: ReadonlySet<PedalKind> = new Set(),
+  down: Pick<ReadonlySet<PedalKind>, 'has'> = new Set(),
 ): MidiMessage | null {
   if (data.length < 3) return null
   const command = (data[0] ?? 0) & 0xf0
