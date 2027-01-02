@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it, vi } from 'vitest'
-import { allJourneys } from '@/entities/lesson'
+import { allCourses, type Course } from '@/entities/course'
+import { allJourneys, blankLesson } from '@/entities/lesson'
 import { continueStep, continueVerb, openJourneyStep, trackProgress } from './continue-step'
 
 vi.hoisted(() => {
@@ -38,8 +39,8 @@ vi.mock('virtual:content-snapshot', async () => {
   }
 })
 
-const trackOf = (learned: Parameters<typeof continueStep>[0]) => {
-  const next = continueStep(learned, {})
+const trackOf = (learned: Parameters<typeof continueStep>[1]) => {
+  const next = continueStep(allCourses(), learned, {})
   return next && ('course' in next ? next.course.id : next.journey.id)
 }
 
@@ -64,6 +65,7 @@ describe('the step Learn continues with', () => {
 
   it('is the lesson begun last while nothing is learned', () => {
     const next = continueStep(
+      allCourses(),
       {},
       { 'lesson:first-sounds': [0], 'course:how-to-practise/daily-plan': [0, 1] },
     )
@@ -76,6 +78,7 @@ describe('the step Learn continues with', () => {
 
   it('passes over a begun lesson that is gone', () => {
     const next = continueStep(
+      allCourses(),
       {},
       { 'course:how-to-practise/daily-plan': [0], 'lesson:deleted': [0] },
     )
@@ -83,16 +86,35 @@ describe('the step Learn continues with', () => {
   })
 
   it('says Start for a lesson nobody has begun', () => {
-    const next = continueStep({}, {})
+    const next = continueStep(allCourses(), {}, {})
     expect(next && continueVerb(next)).toBe('startTrack')
   })
 
   it('counts the songs of a course whose lessons are learned', () => {
     const learned = { 'course:how-to-practise/daily-plan': '2026-12-01T10:00:00Z' }
-    const next = continueStep(learned, {})
+    const next = continueStep(allCourses(), learned, {})
     expect(next).toMatchObject({ id: 'piece:house' })
     expect(next && trackProgress(next, learned)).toEqual({ done: 0, total: 1 })
     expect(next && continueVerb(next)).toBe('continue')
+  })
+
+  it('stays in an own course after one of its lessons', () => {
+    const [first] = allCourses()
+    if (!first) throw new Error('no course')
+    const own: Course = {
+      ...first,
+      id: 'course-1',
+      lessonsAre: 'gathered',
+      lessons: [blankLesson('lesson-5'), blankLesson('lesson-6')],
+      songs: [],
+    }
+    const courses = [...allCourses(), own]
+    const next = continueStep(courses, { 'lesson:lesson-5': '2026-12-01T10:00:00Z' }, {})
+    expect(next).toMatchObject({ id: 'lesson:lesson-6', course: { id: 'course-1' }, started: true })
+    expect(continueStep(courses, {}, { 'lesson:lesson-5': [0] })).toMatchObject({
+      id: 'lesson:lesson-5',
+      course: { id: 'course-1' },
+    })
   })
 
   it('opens a level at the lesson begun, until one of its steps is learned', () => {

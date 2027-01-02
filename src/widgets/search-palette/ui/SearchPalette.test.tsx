@@ -46,6 +46,7 @@ import {
   composeProgressions,
   ProgressionsProvider,
 } from '@/entities/progression-library'
+import { markLearned } from '@/features/progress'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
 import { createViewsStore, selectRecentSearches, type ViewsStore } from '@/entities/views'
 import { createWebAudioOutput } from '@/shared/api/audio'
@@ -60,7 +61,7 @@ import { SearchPalette } from './SearchPalette'
 
 await allLocalesReady()
 
-async function shownInItsOwnRouter(onClose = () => {}) {
+async function shownInItsOwnRouter(onClose = () => {}, progress = createProgressStore()) {
   const views = createViewsStore()
   const pieces = createPiecesStore()
   const songs = composeSongs([catalogSongSource, personalSongSource(pieces)])
@@ -83,7 +84,7 @@ async function shownInItsOwnRouter(onClose = () => {}) {
     >
       <SignedOut>
         <SettingsStoreProvider store={createSettingsStore()}>
-          <ProgressStoreProvider store={createProgressStore()}>
+          <ProgressStoreProvider store={progress}>
             <PatternsStateProvider store={personalPatterns}>
               <PatternsProvider repository={patterns}>
                 <PracticeLibraryStoreProvider store={practiceLibrary}>
@@ -128,6 +129,22 @@ const progressions = composeProgressions([
 ])
 
 describe('the search palette', () => {
+  it('goes on in the learner’s own course at its next lesson, inside that course', async () => {
+    const course = courses.making?.create('Evening', { picture: 'book', paint: 'sky' }, 'basics')
+    const made = ['Left hand alone', 'Hands together'].map((name) => lessons.making?.create(name))
+    const ids = made.flatMap((id) => id ?? [])
+    const [first, next] = ids
+    if (!course || !first || !next) throw new Error('nothing was made')
+    courses.editing(course)?.save(course, { lessons: ids })
+    const progress = createProgressStore()
+    markLearned(progress, `lesson:${first}`, new Date())
+    const { router } = await shownInItsOwnRouter(undefined, progress)
+    await page.getByRole('option', { name: /Hands together/ }).click()
+    await expect.poll(() => router.state.location.pathname).toBe(`/lessons/${next}`)
+    expect(router.state.location.search).toEqual({ course })
+    courses.editing(course)?.remove(course)
+  })
+
   it('writes the chords played on the keyboard after one another', async () => {
     const { field, keyboard } = await shownInItsOwnRouter()
     for (const chord of [

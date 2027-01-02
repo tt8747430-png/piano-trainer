@@ -8,7 +8,12 @@ import { Toaster } from '@piano/ui'
 import { expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import type { Journey } from '@/entities/lesson'
+import {
+  catalogLessonSource,
+  composeLessons,
+  LessonsProvider,
+  type Journey,
+} from '@/entities/lesson'
 import {
   catalogSongSource,
   composeSongs,
@@ -16,6 +21,7 @@ import {
   PiecesStoreProvider,
   SongsProvider,
 } from '@/entities/piece'
+import { filesContent } from '@/shared/api/content'
 import { EMPTY_CONTENT_EDITING } from '@/shared/api/content-editing/testing/empty'
 import { allLocalesReady } from '@/shared/i18n'
 import { ContentEditingProvider } from '@/shared/lib/content-editing'
@@ -26,6 +32,7 @@ await allLocalesReady()
 
 const pieces = createPiecesStore()
 const songs = composeSongs([catalogSongSource])
+const lessons = composeLessons([catalogLessonSource(filesContent())])
 const chapter = (id: string, en: string) => ({ id, title: { en, ru: en }, steps: [] })
 const LEVEL: Journey = {
   id: 'foundations',
@@ -42,7 +49,9 @@ it('takes the Undo of a removed chapter away when the level is left', async () =
       component: () => (
         <PiecesStoreProvider store={pieces}>
           <SongsProvider repository={songs}>
-            <LevelEditor journey={LEVEL} bar={(actions) => actions} />
+            <LessonsProvider repository={lessons}>
+              <LevelEditor journey={LEVEL} bar={(actions) => actions} />
+            </LessonsProvider>
           </SongsProvider>
         </PiecesStoreProvider>
       ),

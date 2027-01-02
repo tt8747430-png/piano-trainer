@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import { keepContent } from '@/shared/api/content'
+import { isRecord } from '@/shared/lib'
 import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
 import { allCourses, courseById, coursesAbout, isBundledCourse, pieceStage } from './selectors'
+
+afterEach(() => keepContent([]))
 
 const bodyOf = (kind: string, id: string) =>
   SNAPSHOT_FIXTURE.find((row) => row.kind === kind && row.id === id)?.body
@@ -20,6 +24,16 @@ describe('the courses', () => {
     expect(courseById('how-to-practise')?.songs).toStrictEqual(['house'])
     expect(pieceStage('house')).toBe('beginner')
     expect(pieceStage('psalm')).toBeUndefined()
+  })
+
+  it('leave out a song the app no longer has, so the course can be finished', () => {
+    const row = SNAPSHOT_FIXTURE.find(
+      ({ kind, id }) => kind === 'course' && id === 'how-to-practise',
+    )
+    if (!row || !isRecord(row.body)) throw new Error('no course')
+    const body = { ...row.body, songs: ['house', 'gone'] }
+    keepContent([{ kind: 'course', id: row.id, version: 'later', body }])
+    expect(courseById('how-to-practise')?.songs).toStrictEqual(['house'])
   })
 
   it('read the shelf order from the catalog row, which has no about', () => {

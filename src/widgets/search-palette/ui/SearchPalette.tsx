@@ -95,7 +95,7 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
         ? undefined
         : next.step.kind === 'piece'
           ? piece && targetLink({ opens: 'piece', entry: piece, archived: false }).link
-          : stepLink(next.step)
+          : stepLink(next.step, 'course' in next ? next.course.id : undefined)
       const goOn =
         next && link
           ? [

@@ -10,10 +10,14 @@ function opens(options: ValidateNavigateOptions): Up {
   return options
 }
 
-export function stepLink(step: LinkedStep): Up {
+export function stepLink(step: LinkedStep, course?: string): Up {
   switch (step.kind) {
     case 'lesson':
-      return opens({ to: '/lessons/$lessonId', params: { lessonId: step.lessonId } })
+      return opens({
+        to: '/lessons/$lessonId',
+        params: { lessonId: step.lessonId },
+        search: course === undefined ? {} : { course },
+      })
     case 'course-lesson':
       return opens({
         to: '/courses/$courseId/$lessonId',

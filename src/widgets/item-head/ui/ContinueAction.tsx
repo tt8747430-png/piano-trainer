@@ -80,7 +80,11 @@ export function ContinueAction() {
           {face}
         </PieceLink>
       ) : (
-        <StepLink step={step} className={className}>
+        <StepLink
+          step={step}
+          course={'course' in next ? next.course.id : undefined}
+          className={className}
+        >
           {face}
         </StepLink>
       )}

@@ -15,3 +15,7 @@ it.each([
     expect(selectIsReadThrough(id, 3)(state)).toBe(through)
   },
 )
+
+it('does not count a lesson nothing is written in yet as read through', () => {
+  expect(selectIsReadThrough('lesson:lesson-5', 0)(EMPTY_PROGRESS)).toBe(false)
+})

@@ -1,7 +1,7 @@
 import { useLocale } from '@piano/ui/lib'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { lessonById, lessonPlace } from '@/entities/lesson/@x/course'
+import { lessonPlace, useLessonsRepository } from '@/entities/lesson/@x/course'
 import { entryTitles, useRepertoire } from '@/entities/piece/@x/course'
 import type { Step, StepKind } from '@/entities/step/@x/course'
 import { localText, useScaleKindName } from '@/shared/i18n'
@@ -18,11 +18,12 @@ export function useStepTitle(): (step: Step) => StepTitle {
   const nameScale = useScaleKindName()
   const locale = useLocale()
   const pieces = useRepertoire()
+  const lessons = useLessonsRepository()
   return useCallback(
     (step) => {
       switch (step.kind) {
         case 'lesson': {
-          const lesson = lessonById(step.lessonId)
+          const lesson = lessons.item(step.lessonId)
           const place = lessonPlace(step.lessonId)
           if (!lesson) return { primary: step.lessonId, kind: 'lesson' }
           return {
@@ -61,6 +62,6 @@ export function useStepTitle(): (step: Step) => StepTitle {
         }
       }
     },
-    [t, locale, pieces, nameScale],
+    [t, locale, pieces, lessons, nameScale],
   )
 }

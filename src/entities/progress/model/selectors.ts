@@ -37,7 +37,9 @@ export const selectIsReadThrough =
   (id: StepId, sections: number) =>
   (state: ProgressState): boolean => {
     const read = new Set(state.read[id])
-    return Array.from({ length: sections }, (_, at) => at).every((at) => read.has(at))
+    return (
+      sections > 0 && Array.from({ length: sections }, (_, at) => at).every((at) => read.has(at))
+    )
   }
 
 export const selectAnswers =

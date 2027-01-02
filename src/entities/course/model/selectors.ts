@@ -1,5 +1,5 @@
 import { bundledContent, keptContent, perContentRevision } from '@/shared/api/content'
-import type { PieceId } from '@/entities/piece/@x/course'
+import { pieceById, type PieceId } from '@/entities/piece/@x/course'
 import type { Stage, StepId } from '@/entities/step/@x/course'
 import { parseLesson, type About, type Lesson } from '@/entities/lesson/@x/course'
 import { groupsOf } from '@/entities/group/@x/course'
@@ -74,7 +74,7 @@ function catalog(): Catalog {
         stage,
         weeks,
         lessons,
-        songs,
+        songs: songs.filter((song) => pieceById(song) !== undefined),
         ...(about ? { about } : {}),
       },
     ]

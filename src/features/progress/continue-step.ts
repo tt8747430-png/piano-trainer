@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { isLearned, selectLearned, selectRead, useProgress } from '@/entities/progress'
-import { allCourses, courseStepIds, type Course } from '@/entities/course'
+import { courseStepIds, useCourses, type Course } from '@/entities/course'
 import { allJourneys, levelOfStep, type Journey } from '@/entities/lesson'
 import { isStepId, stepIdOf, stepOf, type Step, type StepId } from '@/entities/step'
 import {
@@ -73,9 +73,8 @@ function openInCourse(course: Course, learned: Learned, read: Read): Found | und
   return id && step ? { id, step, course } : undefined
 }
 
-function courseOf(id: StepId): Course | undefined {
-  return allCourses().find((course) => courseStepIds(course).includes(id))
-}
+const courseOf = (courses: readonly Course[], id: StepId): Course | undefined =>
+  courses.find((course) => courseStepIds(course).includes(id))
 
 function journeysFrom(level: Journey | undefined): readonly Journey[] {
   const journeys = allJourneys()
@@ -83,51 +82,56 @@ function journeysFrom(level: Journey | undefined): readonly Journey[] {
   return [...journeys.slice(at), ...journeys.slice(0, at)]
 }
 
-function placed(id: StepId): Found | undefined {
+function placed(courses: readonly Course[], id: StepId): Found | undefined {
   const step = stepOf(id)
   if (!step) return undefined
-  const course = courseOf(id)
+  const course = courseOf(courses, id)
   if (course) return { id, step, course }
   const journey = levelOfStep(id)
   return journey && { id, step, journey }
 }
 
-const begunLast = (read: Read): Found | undefined =>
+const begunLast = (courses: readonly Course[], read: Read): Found | undefined =>
   begunIds(read)
-    .flatMap((id) => placed(id) ?? [])
+    .flatMap((id) => placed(courses, id) ?? [])
     .at(-1)
 
-function openStep(learned: Learned, read: Read): Found | null {
+function openStep(courses: readonly Course[], learned: Learned, read: Read): Found | null {
   const [latest] = Object.entries(learned)
     .flatMap(([id, at]) => (at === undefined || !isStepId(id) ? [] : [{ id, at: Date.parse(at) }]))
     .sort((a, b) => b.at - a.at)
-  const begun = latest ? undefined : begunLast(read)
+  const begun = latest ? undefined : begunLast(courses, read)
   if (begun) return begun
-  const course = latest && courseOf(latest.id)
+  const course = latest && courseOf(courses, latest.id)
   const inCourse = course && openInCourse(course, learned, read)
   if (inCourse) return inCourse
   for (const journey of journeysFrom(latest && levelOfStep(latest.id))) {
     const open = openInJourney(journey, learned, read)
     if (open) return open
   }
-  for (const course of allCourses()) {
+  for (const course of courses) {
     const open = openInCourse(course, learned, read)
     if (open) return open
   }
   return null
 }
 
-export function continueStep(learned: Learned, read: Read): ContinueStep | null {
-  const open = openStep(learned, read)
+export function continueStep(
+  courses: readonly Course[],
+  learned: Learned,
+  read: Read,
+): ContinueStep | null {
+  const open = openStep(courses, learned, read)
   if (!open) return null
   const ids = 'course' in open ? courseStepIds(open.course) : journeyIds(open.journey)
   return { ...open, started: isStarted(ids, learned, read) }
 }
 
 export function useContinueStep(): ContinueStep | null {
+  const courses = useCourses()
   const learned = useProgress(selectLearned)
   const read = useProgress(selectRead)
-  return useMemo(() => continueStep(learned, read), [learned, read])
+  return useMemo(() => continueStep(courses, learned, read), [courses, learned, read])
 }
 
 export function reviewStep(): ContinueStep | null {
