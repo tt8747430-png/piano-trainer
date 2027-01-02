@@ -194,6 +194,15 @@ it('writes only what was changed in Edit playlist, and keeps what another device
     .toMatchObject({ name: 'Evening', look })
 })
 
+it('keeps the name typed in Edit playlist when Back is pressed in place of Done', async () => {
+  const library = await opened('', { collections: [HELD] }, '/songs/playlists/folder-2?edit=true')
+  await page.getByRole('textbox', { name: 'Name' }).fill('Evening')
+  await page.getByRole('button', { name: /^Back to / }).click()
+  await expect
+    .poll(() => library.getState().collections.find((each) => each.id === HELD.id)?.name)
+    .toBe('Evening')
+})
+
 it('keeps a found song chosen, and the bar in sight, while the next one is searched for', async () => {
   await page.viewport(390, 844)
   await opened('old house', { collections: [HELD] })

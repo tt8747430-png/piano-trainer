@@ -1,22 +1,19 @@
 import { useCoverColours, type CoverLook } from '@piano/ui/music'
-import { Choice, Field } from '@piano/ui'
+import { Choice, KeptField } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import { PLAYLIST_NAME_MAX } from '@/entities/library'
 
-export interface PlaylistEdit {
-  readonly name: string
-  readonly look: CoverLook
-}
-
 export function PlaylistEditPanel({
-  value,
-  placeholder,
-  onChange,
+  name,
+  look,
+  onRename,
+  onLook,
   onDone,
 }: {
-  value: PlaylistEdit
-  placeholder: string
-  onChange: (change: Partial<PlaylistEdit>) => void
+  name: string
+  look: CoverLook
+  onRename: (name: string) => void
+  onLook: (look: CoverLook) => void
   onDone: () => void
 }) {
   const { t } = useTranslation('songs')
@@ -30,19 +27,20 @@ export function PlaylistEditPanel({
       }}
       className="flex flex-col gap-6 card p-4"
     >
-      <Field
+      <KeptField
+        required
         holds="name"
         label={t('playlist.name')}
-        value={value.name}
-        placeholder={placeholder}
+        value={name}
+        placeholder={name}
         maxLength={PLAYLIST_NAME_MAX}
-        onChange={(name) => onChange({ name })}
+        onKeep={onRename}
       />
       <Choice
         field
         {...coverColours}
-        value={value.look.paint}
-        onChange={(paint) => onChange({ look: { ...value.look, paint } })}
+        value={look.paint}
+        onChange={(paint) => onLook({ ...look, paint })}
       />
     </form>
   )

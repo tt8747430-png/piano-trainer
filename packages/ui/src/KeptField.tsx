@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { Field } from './Field'
 
 export function KeptField({
   label,
   value,
+  placeholder,
+  holds,
   rows,
   required = false,
   maxLength,
@@ -12,6 +14,8 @@ export function KeptField({
 }: {
   label: string
   value: string
+  placeholder?: string
+  holds?: 'name'
   rows?: number
   required?: boolean
   maxLength: number
@@ -27,16 +31,20 @@ export function KeptField({
     if (typed !== null && typed !== value && !(required && typed.trim() === '')) onKeep(typed)
     setTyped(null)
   }
+  const keepOnClosing = useEffectEvent(keep)
+  useEffect(() => () => keepOnClosing(), [])
   return (
     <Field
       label={label}
       value={typed ?? value}
+      placeholder={placeholder}
       maxLength={maxLength}
       error={error}
       onChange={setTyped}
       onBlur={keep}
       {...(rows === undefined
         ? {
+            holds,
             enterKeyHint: 'done' as const,
             onKeyDown: (event) => {
               if (event.key === 'Enter') keep()

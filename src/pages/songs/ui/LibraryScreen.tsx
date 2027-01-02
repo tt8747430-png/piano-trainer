@@ -2,7 +2,7 @@ import { useHoldsLine } from '@/widgets/collection'
 import { Group, Row } from '@piano/ui'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Archive } from 'lucide-react'
-import { useDeferredValue, useState } from 'react'
+import { useDeferredValue } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   playlistArchive,
@@ -11,7 +11,7 @@ import {
   usePermissions,
   type ShelvedPlaylist,
 } from '@/entities/library'
-import { PlaylistEditPanel, type PlaylistEdit } from '@/features/manage-items'
+import { PlaylistEditPanel } from '@/features/manage-items'
 import { useGroupsData, useKeepSharesCurrent } from '@/features/share'
 import { useOpenedFiles, useSongDrop } from '@/features/files'
 import { useImportInto } from '../model/use-import-into'
@@ -83,18 +83,8 @@ export function LibraryScreen({
   const playlistEditing = playlist ? collections.editing(playlist.id) : undefined
   const renames =
     playlist !== null && permits('renamePlaylist', { editable: playlistEditing !== undefined })
-  const [draft, setDraft] = useState<Partial<PlaylistEdit>>({})
-  const editing: PlaylistEdit | null =
-    playlist && renames && inEdit ? { name: nameOf(playlist), look: playlist.look, ...draft } : null
-  const done = () => {
-    if (playlist && editing && playlistEditing) {
-      const name = draft.name?.trim()
-      if (name && name !== nameOf(playlist)) playlistEditing.rename(playlist.id, name)
-      if (draft.look) playlistEditing.setLook(playlist.id, draft.look)
-    }
-    setDraft({})
-    setSearch({ edit: false })
-  }
+  const editing = renames && inEdit
+  const done = () => setSearch({ edit: false })
   const empty = view.playlists.length === 0 && view.songs.length === 0
   const holdsLine = useHoldsLine({
     playlists: all === false ? view.playlists.length : 0,
@@ -138,19 +128,20 @@ export function LibraryScreen({
         edit={
           playlist && renames
             ? {
-                editing: editing !== null,
+                editing,
                 onEdit: () => setSearch({ edit: true }),
                 onDone: done,
               }
             : undefined
         }
       />
-      {playlist && editing ? (
+      {playlist && playlistEditing && editing ? (
         <div className="w-full max-w-130">
           <PlaylistEditPanel
-            value={editing}
-            placeholder={nameOf(playlist)}
-            onChange={(change) => setDraft((was) => ({ ...was, ...change }))}
+            name={nameOf(playlist)}
+            look={playlist.look}
+            onRename={(name) => playlistEditing.rename(playlist.id, name.trim())}
+            onLook={(look) => playlistEditing.setLook(playlist.id, look)}
             onDone={done}
           />
         </div>
