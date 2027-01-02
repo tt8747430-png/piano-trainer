@@ -122,28 +122,25 @@ export function PageCanvas({
     return panBy(from, dx, dy, { left: (width - across) / 2, width: across, height }, room)
   })
 
-  const bring = useCallback(
-    (target: Revealed) => {
-      const pages = content.current
-      if (!pages) return
-      const box = target instanceof Element ? target.getBoundingClientRect() : target
-      const origin = pages.getBoundingClientRect()
-      const { zoom: at } = view.current
-      show(
-        reveal(
-          view.current,
-          {
-            top: (box.top - origin.top) / at,
-            bottom: (box.bottom - origin.top) / at,
-            left: (box.left - origin.left) / at,
-            right: (box.right - origin.left) / at,
-          },
-          room,
-        ),
-      )
-    },
-    [show, room],
-  )
+  const bring = useLatestCallback((target: Revealed) => {
+    const pages = content.current
+    if (!pages) return
+    const box = target instanceof Element ? target.getBoundingClientRect() : target
+    const origin = pages.getBoundingClientRect()
+    const { zoom: at } = view.current
+    show(
+      reveal(
+        view.current,
+        {
+          top: (box.top - origin.top) / at,
+          bottom: (box.bottom - origin.top) / at,
+          left: (box.left - origin.left) / at,
+          right: (box.right - origin.left) / at,
+        },
+        room,
+      ),
+    )
+  })
   const shift = useCallback(
     (down: number) => {
       moved.current = true
@@ -185,6 +182,13 @@ export function PageCanvas({
   useLayoutEffect(() => {
     if (!moved.current) fit()
   }, [fit])
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      if (moved.current && revealed.current?.isConnected) bring(revealed.current)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [room, bring])
 
   const zoomBy = (factor: number) => {
     moved.current = true
