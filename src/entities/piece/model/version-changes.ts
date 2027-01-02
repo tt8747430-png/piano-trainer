@@ -4,6 +4,7 @@ import type { PieceMusic } from './music'
 import { musicOfSaved } from './saved-music'
 import { barPrints } from './bar-prints'
 import { changesRenumbered } from './changes-renumbered'
+import { withSpansStanding } from './standing-spans'
 import { checkedChanges, changesApplied, versionBodies, wholeChanges } from './music-changes'
 import type { ChartPiece, MusicChanges, MusicPrints, PublishedVersion } from './types'
 
@@ -63,11 +64,20 @@ export function versionRenumbered(
   after: PieceMusic,
 ): MusicChanges {
   const [was, now] = [musicPrints(before), musicPrints(after)]
-  if (sameValue(was, now)) return changes
-  const moved = changesRenumbered(changes, was, savedMusic(after))
-  if (musicWithChanges(after, moved)) return moved
-  const kept = musicWithChanges(before, changes)
-  return kept ? wholeChanges(savedMusic(kept)) : moved
+  const moved = sameValue(was, now) ? changes : changesRenumbered(changes, was, savedMusic(after))
+  const own = musicWithChanges(before, changes)
+  const music = musicWithChanges(after, moved)
+  if (!music) return own ? wholeChanges(savedMusic(own)) : moved
+  const standing = withSpansStanding(music, own ? [own, after] : [after])
+  return standing === music ? moved : versionChanges(after, standing)
+}
+
+function spansStanding(changes: MusicChanges, own: unknown, now: unknown): MusicChanges {
+  const music = musicOfSaved(changesApplied(now, changes))
+  if (!music) return changes
+  const sources = [musicOfSaved(own), musicOfSaved(now)].filter((each) => each !== null)
+  const standing = withSpansStanding(music, sources)
+  return standing === music ? changes : checkedChanges(now, savedMusic(standing))
 }
 
 interface Renumbered {
@@ -80,7 +90,7 @@ export function publishedRenumbered(
   before: PieceMusic,
   after: PieceMusic,
 ): readonly PublishedVersion[] {
-  if (sameValue(musicPrints(before), musicPrints(after))) return versions
+  const sameBars = sameValue(musicPrints(before), musicPrints(after))
   const was = versionBodies(savedMusic(before), versions)
   const done = new Map<string, Renumbered | null>()
   const renumbered = (version: PublishedVersion): Renumbered | null => {
@@ -93,7 +103,13 @@ export function publishedRenumbered(
     const nowOn =
       from === undefined ? savedMusic(after) : source ? renumbered(source)?.body : undefined
     if (!wasOn || !nowOn) return null
-    const moved = changesRenumbered(changes, barPrints(wasOn), nowOn)
+    const moved = spansStanding(
+      sameBars && from === undefined
+        ? changes
+        : changesRenumbered(changes, barPrints(wasOn), nowOn),
+      was.get(version.id),
+      nowOn,
+    )
     const next = { changes: moved, body: changesApplied(nowOn, moved) }
     done.set(version.id, next)
     return next

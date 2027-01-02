@@ -34,3 +34,24 @@ it('keeps the last note of a song inside its last bar', () => {
 it('holds no note past the end of a song', () => {
   expect(written('C5/3', '3/4', 2 * TICKS_PER_BEAT)).toBe('C5/3')
 })
+
+it.each([
+  ['on other keys', 'C4/.25', 'E4/.25', 'one two three', ['one‿two', 'three']],
+  ['on one key', 'C4/.25', 'C4/.25', 'one two three', ['one‿two', 'three']],
+  ['of one word', 'C4/.25', 'E4/.25', 'hel- lo there', ['hello', 'there']],
+])('keeps both syllables where two notes %s meet', (_name, first, second, lyrics, sung) => {
+  const draft = readDraft({
+    key: 'C',
+    meter: '4/4',
+    tempo: 80,
+    pattern: 'r1',
+    lines: ['{verse} _'],
+    hands: { rh: `r/.25 ${first} ${second} r/.25 G4/3`, lh: 'r/4' },
+    lyrics: [lyrics],
+  })
+  const met = requantized(draft, 'rh', { from: 0, to: 4 * TICKS_PER_BEAT }, TICKS_PER_BEAT / 2)
+  const words = (of: typeof met) =>
+    of.hands.rh.flatMap((n) => n.lyrics?.flatMap((each) => each?.text ?? []) ?? [])
+  expect(words(met)).toEqual(sung)
+  expect(words(readDraft(writeDraft(met)))).toEqual(sung)
+})

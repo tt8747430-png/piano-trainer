@@ -1,6 +1,6 @@
 import type { PlacedNote } from '@piano/music/arrangement'
 import { voiceOf, type Tick } from '@piano/music'
-import type { Draft, DraftSpan, NoteLayer } from '@/entities/piece'
+import { isHandLayer, type Draft, type DraftSpan, type NoteLayer } from '@/entities/piece'
 import { notesOf } from './notes'
 import { endPlaceOf, endsElsewhere } from './moved-spans'
 import { placeOf, spansOn, withSpans, type DraftCurve, type VoicePlace } from './spans'
@@ -116,6 +116,18 @@ function placedOnNotes(
   return between(slur, new Set(own).size > 1 ? own : startsOf(notes))
 }
 
+function onOssiaNotes(
+  after: Draft,
+  span: Exclude<DraftSpan, { readonly kind: 'hairpin' }>,
+): DraftSpan[] {
+  const over = isHandLayer(span.layer) ? (after.ossia?.[span.layer] ?? []) : []
+  const starts = startsOf(
+    over.filter((n) => n.startTick >= span.from && n.startTick <= span.to && inVoiceOf(span)(n)),
+  )
+  if (span.kind === 'slur') return between(span, starts)
+  return starts.includes(span.from) && starts.includes(span.to) ? [span] : []
+}
+
 const slurKey = (slur: DraftCurve): string =>
   [
     slur.layer,
@@ -149,7 +161,8 @@ export function withSlursOnNotes(before: Draft, after: Draft): Draft {
     return known
   }
   const spans = after.spans.flatMap((span): DraftSpan[] => {
-    if (span.kind === 'hairpin' || span.ossia) return [span]
+    if (span.kind === 'hairpin') return [span]
+    if (span.ossia) return after.ossia === before.ossia ? [span] : onOssiaNotes(after, span)
     const stands = stood.has(span)
     const untouched = [span.layer, endPlaceOf(span).layer].every(
       (layer) => notesOf(before, layer) === notesOf(after, layer),

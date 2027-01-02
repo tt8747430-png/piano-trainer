@@ -277,6 +277,7 @@
     "chooseSung": "Select a note with lyrics first.",
     "noTie": "No note of the same pitch follows.",
     "noTuplet": "This value is too short for this tuplet.",
+    "partOfTuplet": "This is only part of a tuplet. Select the whole tuplet.",
     "noLine": "Select the notes to draw it over.",
     "noFlip": "Select a note, slur, tie or articulation.",
     "noHide": "Select a dynamic, text, an articulation, a slur or a rest.",

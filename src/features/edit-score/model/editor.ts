@@ -110,6 +110,8 @@ import { timeRemoved } from './remove-time'
 import { asOneStep, commit, dragBase, undone, undoneTo } from './history'
 import { withLinkedDynamics } from './linked-dynamics'
 import { withSlursOnNotes } from './slurs-on-notes'
+import { withStandingBarSigns } from './standing-bar-signs'
+import { withStandingRatios } from './standing-ratios'
 import { caretReached, caretStaves, makesOwnRoom, sharedOut } from './caret-staves'
 import { keyPlayed, keyWaiting, STRUCK_TOGETHER_MS } from './keys-played'
 import {
@@ -539,7 +541,13 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
     ? reached
     : {
         ...reached,
-        draft: withSlursOnNotes(state.draft, withLinkedDynamics(state.draft, held)),
+        draft: withSlursOnNotes(
+          state.draft,
+          withStandingBarSigns(
+            state.draft,
+            withStandingRatios(state.draft, withLinkedDynamics(state.draft, held)),
+          ),
+        ),
       }
   const carried =
     next.insertStop !== null && next.draft !== state.draft

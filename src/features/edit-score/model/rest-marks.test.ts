@@ -148,3 +148,45 @@ it('hides the chosen rests of every voice printed there', () => {
   ])
   expect(hideRests(hidden, 'staff0', { from: 0, to: TICKS_PER_BEAT * 8 }, 1).rests).toEqual([])
 })
+
+it('loses Hide with the rest when a note is held over it, and keeps its dynamic', () => {
+  const store = createEditorStore(
+    readDraft({ ...MUSIC, staves: [{ notes: 'C5/2 r/2[p] | E5/4' }] }),
+    () => undefined,
+  )
+  store.dispatch({ type: 'place', tick: REST, layer: 'staff0' })
+  store.dispatch({ type: 'hide' })
+  store.dispatch({ type: 'place', tick: 0, layer: 'staff0' })
+  store.dispatch({ type: 'meetNext', fit: 'extend' })
+  const { draft } = store.getState()
+  expect(draft.rests.map(({ marks }) => marks)).toEqual([{ dynamic: 'p' }])
+  expect(readDraft(writeDraft(draft)).rests).toEqual(draft.rests)
+})
+
+it('takes away a hidden rest whose beat a shorter bar no longer has', () => {
+  const store = createEditorStore(
+    readDraft({ ...MUSIC, lines: ['{verse} _'], staves: [{ notes: 'r/4' }] }),
+    () => undefined,
+  )
+  store.dispatch({ type: 'place', tick: 3 * TICKS_PER_BEAT, layer: 'staff0' })
+  store.dispatch({ type: 'hide' })
+  expect(store.getState().draft.rests).toHaveLength(1)
+  store.dispatch({ type: 'time', bar: 0, time: { meter: '6/8' } })
+  expect(store.getState().draft.rests).toEqual([])
+})
+
+it('leaves no step to undo when an edit changes nothing on a rest under a held note', () => {
+  const held = readDraft({ ...MUSIC, staves: [{ notes: 'C5/4 | E5/4' }] })
+  const rest = {
+    layer: 'staff0',
+    startTick: TICKS_PER_BEAT,
+    durationTicks: TICKS_PER_BEAT,
+  } as const
+  const store = createEditorStore(
+    { ...held, rests: [{ ...rest, marks: { dynamic: 'f' } }] },
+    () => undefined,
+  )
+  store.dispatch({ type: 'place', tick: TICKS_PER_BEAT, layer: 'staff0' })
+  store.dispatch({ type: 'stemLength', by: 1 })
+  expect(store.getState().past).toEqual([])
+})

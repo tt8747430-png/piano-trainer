@@ -116,22 +116,22 @@ function singingNotes<N extends Placed>(notes: readonly N[]): N[] {
 export const lineNotes = <N extends Placed>(notes: readonly N[], voice?: OtherVoice): N[] =>
   singingNotes(voice === undefined ? notes : notes.filter((n) => n.voice === voice))
 
-const sings = (n: { readonly lyrics?: NoteLyrics }) => n.lyrics?.some(Boolean) === true
+export const versesTogether = (lyrics: NoteLyrics = [], others: NoteLyrics = []): NoteLyrics =>
+  Array.from(
+    { length: Math.max(lyrics.length, others.length) },
+    (_, verse) => lyrics[verse] ?? others[verse] ?? null,
+  )
 
 export function sungLine<N extends Placed & { readonly lyrics?: NoteLyrics }>(
   notes: readonly N[],
   voice?: OtherVoice,
 ): N[] {
   const place = (n: N) => `${n.startTick} ${voiceOf(n)}`
-  const words = new Map(
-    notes
-      .filter(sings)
-      .toReversed()
-      .map((n) => [place(n), n.lyrics]),
-  )
+  const words = new Map<string, NoteLyrics>()
+  for (const n of notes) words.set(place(n), versesTogether(words.get(place(n)), n.lyrics))
   return lineNotes(notes, voice).map((n) => {
-    const lyrics = sings(n) ? undefined : words.get(place(n))
-    return lyrics ? { ...n, lyrics } : n
+    const lyrics = versesTogether(n.lyrics, words.get(place(n)))
+    return lyrics.some(Boolean) ? { ...n, lyrics } : n
   })
 }
 

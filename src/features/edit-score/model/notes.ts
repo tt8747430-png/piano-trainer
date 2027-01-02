@@ -1,3 +1,4 @@
+import { sameValue } from '@/shared/lib'
 import { cutNote } from './cut-note'
 import type { PlacedNote } from '@piano/music/arrangement'
 import {
@@ -40,6 +41,7 @@ import {
   type WrittenFinger,
   isCurve,
   sameNote,
+  type NoteLyrics,
 } from '@piano/music'
 import {
   HAND_IDS,
@@ -57,6 +59,7 @@ import {
   totalTicks,
   layerStaff,
   playersOf,
+  versesTogether,
 } from '@/entities/piece'
 import { isSingleStaff, staffPlace } from '@piano/music/notation'
 import { canLengthenBar, fitsBarLength, insertBar, lengthenBar, removeTime } from './bars'
@@ -415,14 +418,28 @@ function withBeatMarks(n: PlacedNote, kept: NoteMarks, own: NoteMarks | undefine
 const landsOn = (rest: DraftRest) => (n: PlacedNote) =>
   n.startTick === rest.startTick && voiceOf(n) === voiceOf(rest)
 
-function endedInItsPlace(draft: Draft, rest: DraftRest): DraftRest {
+function endedInItsPlace(draft: Draft, rest: DraftRest): DraftRest[] {
   const { start, bar } = barAt(draft, rest.startTick)
   const next = notesOf(draft, rest.layer).find(
     (n) => n.startTick > rest.startTick && voiceOf(n) === voiceOf(rest),
   )
   const until = Math.min(start + bar.ticks, next?.startTick ?? Infinity)
   const durationTicks = Math.min(rest.durationTicks, until - rest.startTick)
-  return durationTicks < rest.durationTicks ? { ...rest, durationTicks } : rest
+  if (durationTicks <= 0) return []
+  return [durationTicks < rest.durationTicks ? { ...rest, durationTicks } : rest]
+}
+
+function besideNotes(draft: Draft, rest: DraftRest): DraftRest[] {
+  const held = notesOf(draft, rest.layer).some(
+    (n) =>
+      voiceOf(n) === voiceOf(rest) &&
+      n.startTick < rest.startTick &&
+      rest.startTick < n.startTick + n.durationTicks,
+  )
+  if (!held) return endedInItsPlace(draft, rest)
+  const marks = beatMarks([rest.marks])
+  if (!marks) return []
+  return endedInItsPlace(draft, sameValue(marks, rest.marks) ? rest : { ...rest, marks })
 }
 
 function withRestMarks(draft: Draft, rest: DraftRest): Draft {
@@ -443,7 +460,7 @@ export function restsBesideNotes(draft: Draft): Draft {
   const landed = draft.rests.filter((rest) => notesOf(draft, rest.layer).some(landsOn(rest)))
   const rests = draft.rests
     .filter((rest) => !landed.includes(rest))
-    .map((rest) => endedInItsPlace(draft, rest))
+    .flatMap((rest) => besideNotes(draft, rest))
   const same =
     rests.length === draft.rests.length && rests.every((rest, i) => rest === draft.rests[i])
   return same ? draft : landed.reduce(withRestMarks, { ...draft, rests })
@@ -660,9 +677,13 @@ function stillSinging(kept: readonly PlacedNote[], taken: readonly PlacedNote[])
   for (const { startTick, lyrics } of taken) {
     if (!lyrics) continue
     const chord = notes.filter((n) => n.startTick === startTick)
-    if (chord.length === 0 || chord.some((n) => n.lyrics)) continue
-    const top = chord.reduce((high, n) => (n.midi > high.midi ? n : high))
-    notes = notes.map((n) => (n === top ? { ...n, lyrics } : n))
+    if (chord.length === 0) continue
+    const sung = chord.reduce<NoteLyrics>((all, n) => versesTogether(all, n.lyrics), [])
+    const left = lyrics.map((each, verse) => (sung[verse] ? null : each))
+    if (!left.some(Boolean)) continue
+    const top =
+      chord.find((n) => n.lyrics) ?? chord.reduce((high, n) => (n.midi > high.midi ? n : high))
+    notes = notes.map((n) => (n === top ? { ...n, lyrics: versesTogether(n.lyrics, left) } : n))
   }
   return notes
 }

@@ -1,5 +1,5 @@
 import type { PlacedNote } from '@piano/music/arrangement'
-import type { Draft, DraftSpan, NoteLayer } from '@/entities/piece'
+import { versesTogether, type Draft, type DraftSpan, type NoteLayer } from '@/entities/piece'
 import { NOTE_VOICES, voiceOf, type NoteVoice, type Tick } from '@piano/music'
 import { carried, voiceTaken, spanIn, spansFollowing } from './moved-spans'
 import { changedHand, doublesJoined, isAt, notesOf, withNotes, type Where } from './notes'
@@ -104,6 +104,12 @@ export function explodeNotes(draft: Draft, layer: NoteLayer, where: Stretch): Dr
   return withPartSpans(exploded, draft, { from, to, on: over }, parts)
 }
 
+const wordsClash = ({ lyrics = [] }: PlacedNote, { lyrics: others = [] }: PlacedNote): boolean =>
+  lyrics.some((sung, verse) => {
+    const other = others[verse]
+    return sung && other && sung.text !== other.text
+  })
+
 const fitsIn = (notes: readonly PlacedNote[], note: PlacedNote, voice: NoteVoice): boolean =>
   notes.every(
     (n) =>
@@ -112,7 +118,8 @@ const fitsIn = (notes: readonly PlacedNote[], note: PlacedNote, voice: NoteVoice
       n.startTick + n.durationTicks <= note.startTick ||
       (n.startTick === note.startTick &&
         n.durationTicks === note.durationTicks &&
-        n.midi !== note.midi),
+        n.midi !== note.midi &&
+        !wordsClash(n, note)),
   )
 
 export function implodeNotes(draft: Draft, layer: NoteLayer, where: Stretch): Draft {
@@ -167,9 +174,14 @@ export function movedToStaff(draft: Draft, layer: NoteLayer, where: Where, by: 1
   const moving = notes.filter(isAt(where))
   const target = moving[0] && staffBeside(draft, layer, moving[0].startTick, by)
   if (target === undefined) return draft
-  const there = notesOf(draft, target).filter(
-    (n) => !moving.some((m) => m.startTick === n.startTick && m.midi === n.midi),
-  )
+  const doubles = (n: PlacedNote) => (m: PlacedNote) =>
+    m.startTick === n.startTick && m.midi === n.midi && !wordsClash(m, n)
+  const standing = notesOf(draft, target)
+  const there = standing.filter((n) => !moving.some(doubles(n)))
+  const sung = (n: PlacedNote): PlacedNote => {
+    const lyrics = versesTogether(n.lyrics, standing.find(doubles(n))?.lyrics)
+    return lyrics.some(Boolean) ? { ...n, lyrics } : n
+  }
   const landed = [...there]
   const voices = new Map<NoteVoice, NoteVoice>()
   for (const voice of NOTE_VOICES) {
@@ -177,7 +189,7 @@ export function movedToStaff(draft: Draft, layer: NoteLayer, where: Where, by: 1
     if (own.length === 0) continue
     const free = NOTE_VOICES.find((each) => own.every((n) => fitsIn(landed, n, each))) ?? voice
     voices.set(voice, free)
-    landed.push(...own.map(({ cross: _crossed, ...n }) => writtenIn(n, free)))
+    landed.push(...own.map(({ cross: _crossed, ...n }) => writtenIn(sung(n), free)))
   }
   return {
     ...withNotes(

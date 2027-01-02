@@ -11,7 +11,14 @@ import {
   barsOf,
   startsIn,
 } from '@/entities/piece'
-import { NOTE_VOICES, voiceField, voiceOf, type NoteVoice, type Tick } from '@piano/music'
+import {
+  bySpanStart,
+  NOTE_VOICES,
+  voiceField,
+  voiceOf,
+  type NoteVoice,
+  type Tick,
+} from '@piano/music'
 import {
   endPlaceOf,
   restIn,
@@ -258,7 +265,8 @@ function editedInVoice(
   const riding: DraftStaff[] = everywhere
     ? others.map((notes) => ({ clef: 'treble', notes, rides: true }))
     : []
-  const exchanged = signsExchanged(draft, layers, voice)
+  const beside = everywhere ? NO_SIGNS : signsBeside(draft, layers, voice)
+  const exchanged = signsExchanged(signsWithout(draft, beside), layers, voice)
   const alone = layers.reduce<Draft>(
     (next, each) =>
       withNotes(
@@ -282,18 +290,21 @@ function editedInVoice(
   const merged = layers.reduce<Draft>(
     (joined, each, i) => {
       const own = notesOf(next.draft, each)
-      const beside = next.draft.staves[draft.staves.length + i]?.notes ?? others[i] ?? []
-      const untouched = own === notesOf(alone, each) && beside === others[i]
+      const ridden = next.draft.staves[draft.staves.length + i]?.notes ?? others[i] ?? []
+      const untouched = own === notesOf(alone, each) && ridden === others[i]
       return withNotes(
         joined,
         each,
-        untouched ? notesOf(draft, each) : [...own.map((n) => writtenIn(n, voice)), ...beside],
+        untouched ? notesOf(draft, each) : [...own.map((n) => writtenIn(n, voice)), ...ridden],
       )
     },
     {
       ...next.draft,
-      spans: next.draft.spans === alone.spans ? draft.spans : signs.spans,
-      rests: next.draft.rests === alone.rests ? draft.rests : signs.rests,
+      spans:
+        next.draft.spans === alone.spans
+          ? draft.spans
+          : [...signs.spans, ...beside.spans].sort(bySpanStart),
+      rests: next.draft.rests === alone.rests ? draft.rests : [...signs.rests, ...beside.rests],
       staves,
     },
   )
@@ -304,11 +315,36 @@ function editedInVoice(
   return { ...next, draft: merged, selection, past }
 }
 
-function signsExchanged(
+type Signs = Pick<Draft, 'spans' | 'rests'>
+
+const NO_SIGNS: Signs = { spans: [], rests: [] }
+
+function signsBeside(
   { spans, rests }: Draft,
   layers: readonly NoteLayer[],
   voice: NoteVoice,
-): Pick<Draft, 'spans' | 'rests'> {
+): Signs {
+  const beside = (place: VoicePlace) => layers.includes(place.layer) && place.voice !== voice
+  return {
+    spans: spans.filter((span) => !span.ossia && beside(placeOf(span)) && beside(endPlaceOf(span))),
+    rests: rests.filter((rest) => beside(placeOf(rest))),
+  }
+}
+
+function signsWithout({ spans, rests }: Draft, beside: Signs): Signs {
+  const asideSpans = new Set(beside.spans)
+  const asideRests = new Set(beside.rests)
+  return {
+    spans: asideSpans.size === 0 ? spans : spans.filter((span) => !asideSpans.has(span)),
+    rests: asideRests.size === 0 ? rests : rests.filter((rest) => !asideRests.has(rest)),
+  }
+}
+
+function signsExchanged(
+  { spans, rests }: Signs,
+  layers: readonly NoteLayer[],
+  voice: NoteVoice,
+): Signs {
   if (voice === 1) return { spans, rests }
   const exchanged = (place: VoicePlace): VoicePlace =>
     layers.includes(place.layer) && (place.voice === voice || place.voice === 1)

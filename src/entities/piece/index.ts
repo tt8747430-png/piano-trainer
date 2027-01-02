@@ -289,7 +289,14 @@ export { useRepertoire } from './model/use-repertoire'
 export { writeBar } from './model/write-chart'
 export { writeHand } from './model/write-hands'
 export { writeStaff } from './model/write-staff'
-export { gatherLyrics, lineNotes, readLyrics, sungLine, writeLyrics } from './model/lyrics'
+export {
+  gatherLyrics,
+  lineNotes,
+  readLyrics,
+  sungLine,
+  versesTogether,
+  writeLyrics,
+} from './model/lyrics'
 export { fourToASystem as fourToALine, wholeBar } from './model/chart-layout'
 
 export { factsOf } from './model/facts'

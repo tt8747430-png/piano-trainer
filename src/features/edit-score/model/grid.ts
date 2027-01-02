@@ -1,7 +1,14 @@
 import type { PlacedNote } from '@piano/music/arrangement'
-import { TICKS_PER_BEAT, voiceOf, type NoteVoice, type Tick } from '@piano/music'
+import {
+  ELISION,
+  TICKS_PER_BEAT,
+  voiceOf,
+  type NoteLyrics,
+  type NoteVoice,
+  type Tick,
+} from '@piano/music'
 import { copyNotes, pasteNotes, withoutLines } from './clip'
-import { totalTicks, type Draft, type NoteLayer } from '@/entities/piece'
+import { totalTicks, versesTogether, type Draft, type NoteLayer } from '@/entities/piece'
 import { placesShifted } from './layout-places'
 import { doublesJoined, notesOf, withNotes } from './notes'
 import type { TickSpan } from './state'
@@ -46,6 +53,48 @@ export function movedByGrid(
   return placesShifted(pasteNotes(lifted, layer, to, clip, false).draft, layer, span, by)
 }
 
+const sungInTurn = (lyrics: NoteLyrics, later: NoteLyrics): NoteLyrics =>
+  versesTogether(lyrics, later).map((sung, verse) => {
+    const [first, second] = [lyrics[verse], later[verse]]
+    return first && second
+      ? { ...second, text: `${first.text}${first.hyphen ? '' : ELISION}${second.text}` }
+      : sung
+  })
+
+function withSyllablesMet(
+  before: readonly PlacedNote[],
+  after: readonly PlacedNote[],
+  chordOf: (n: PlacedNote) => string,
+): readonly PlacedNote[] {
+  const met = new Map<string, Map<Tick, NoteLyrics>>()
+  before.forEach((was, i) => {
+    const now = after[i]
+    if (!now || !was.lyrics) return
+    const sung = met.get(chordOf(now)) ?? new Map<Tick, NoteLyrics>()
+    sung.set(was.startTick, versesTogether(sung.get(was.startTick), was.lyrics))
+    met.set(chordOf(now), sung)
+  })
+  const joined = new Map(
+    [...met]
+      .filter(([, sung]) => sung.size > 1)
+      .map(([chord, sung]) => [
+        chord,
+        [...sung]
+          .sort(([a], [b]) => a - b)
+          .map(([, lyrics]) => lyrics)
+          .reduce(sungInTurn),
+      ]),
+  )
+  if (joined.size === 0) return after
+  const bearers = new Map(after.filter((n) => n.lyrics).map((n) => [chordOf(n), n]))
+  return after.map((n) => {
+    const lyrics = joined.get(chordOf(n))
+    if (!lyrics || !n.lyrics) return n
+    const { lyrics: _lyrics, ...wordless } = n
+    return bearers.get(chordOf(n)) === n ? { ...n, lyrics } : wordless
+  })
+}
+
 export function requantized(draft: Draft, layer: NoteLayer, span: TickSpan, step: Tick): Draft {
   const songEnd = totalTicks(draft)
   const lastStart = (Math.ceil(songEnd / step) - 1) * step
@@ -77,5 +126,6 @@ export function requantized(draft: Draft, layer: NoteLayer, span: TickSpan, step
       ? n
       : { ...n, startTick, durationTicks: end - startTick }
   })
-  return withNotes(draft, layer, doublesJoined(snapped))
+  const sung = withSyllablesMet(notes, snapped, (n) => chordKey(n, n.startTick))
+  return withNotes(draft, layer, doublesJoined(sung))
 }

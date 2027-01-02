@@ -142,3 +142,51 @@ it('the slurs of an ossia leave with it', () => {
   store.dispatch({ type: 'ossia', edit: 'remove' })
   expect(store.getState().draft.spans).toEqual(draft.spans.slice(1))
 })
+
+describe('a slur of an ossia ends on a note of the ossia', () => {
+  const song = (slurOf: 'hands' | 'ossia') => {
+    const slur = (toBar: number, beat: string) => ({
+      rh: [{ kind: 'slur' as const, from: { bar: 1, beat: '0' }, to: { bar: toBar, beat } }],
+    })
+    return readDraft({
+      key: 'C',
+      meter: '4/4',
+      tempo: 80,
+      pattern: 'r1',
+      lines: ['{verse} C C C'],
+      hands: { rh: 'C5/1 D5/1 E5/2 | C5/4 | r/4', lh: 'C3/4 | C3/4 | C3/4' },
+      ...(slurOf === 'hands'
+        ? { handSpans: slur(2, '0') }
+        : { ossia: { rh: 'E5/2 F5/2 | E5/4 | -' }, ossiaSpans: slur(2, '0') }),
+    })
+  }
+  const ossiaLines = (draft: Draft, ...actions: readonly EditorAction[]) => {
+    const store = createEditorStore(draft, () => undefined)
+    for (const action of actions) store.dispatch(action)
+    return lines({
+      ...store.getState().draft,
+      spans: store.getState().draft.spans.filter((span) => span.ossia),
+    })
+  }
+  const at = (beat: number, extend = false): EditorAction => ({
+    type: 'place',
+    tick: beat * BEAT,
+    layer: 'rh',
+    ...(extend ? { extend } : {}),
+  })
+
+  it('when it is pasted without the note it went to', () => {
+    expect(
+      ossiaLines(song('hands'), at(0), at(2, true), { type: 'clip', edit: 'copy' }, at(8), {
+        type: 'clip',
+        edit: 'pasteOssia',
+      }),
+    ).toEqual(['slur 8-10'])
+  })
+
+  it('when the bar it went to loses its ossia', () => {
+    expect(ossiaLines(song('ossia'), at(4), { type: 'ossia', edit: 'remove' })).toEqual([
+      'slur 0-2',
+    ])
+  })
+})

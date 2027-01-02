@@ -81,7 +81,7 @@ import {
   crossNotes,
   rotatable,
 } from './notes'
-import { canRemoveTime } from './remove-time'
+import { whyKeepsTime } from './remove-time'
 import { canScale } from './scale'
 import { SPAN_FLAGS, type SpanFlag } from './spans'
 import { spanFlagApplies, spanFlaggedAs } from './span-flags'
@@ -1215,7 +1215,10 @@ export const COMMAND_LIST = [
     { type: 'removeTime' },
     {
       keys: key('Delete', 'Delete', { mod: true }),
-      state: (editor) => when(canRemoveTime(editor), 'reason.chooseNote'),
+      state: (editor) => {
+        const why = whyKeepsTime(editor)
+        return why === null ? OPEN : when(false, `reason.${why}`)
+      },
     },
   ),
   edit(

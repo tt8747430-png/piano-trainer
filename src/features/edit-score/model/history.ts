@@ -40,6 +40,7 @@ export function commit(
   const next = { ...state, ...patch }
   if (sameValue(edited, state.draft)) return { ...next, draft: state.draft }
   const draft = placesOfMarksLeft(state.draft, restsBesideNotes(edited))
+  if (sameValue(draft, state.draft)) return { ...next, draft: state.draft }
   const caret = placed(draft, next.layer, next.caret)
   return {
     ...next,
