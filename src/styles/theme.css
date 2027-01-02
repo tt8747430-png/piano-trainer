@@ -244,8 +244,8 @@
   :root {
     --focus-ring: var(--ring);
   }
-  :root[data-pointer] {
-    --focus-ring: transparent;
+  [data-pointer] {
+    --focus-ring: transparent !important;
   }
   :focus-visible {
     outline: 2px solid var(--focus-ring);
@@ -554,10 +554,10 @@
   --ground-ink: var(--block-text);
   padding: var(--block-padding);
 }
-:root:not([data-pointer]) [data-block-style] > * {
+[data-block-style] > * {
   --focus-ring: var(--block-text);
 }
-:root:not([data-pointer]) [data-block-style] :is(.card, .bg-card, .bg-muted) > * {
+[data-block-style] :is(.card, .bg-card, .bg-muted) > * {
   --focus-ring: var(--ring);
 }
 [data-block-style] .text-muted-foreground {
@@ -587,7 +587,7 @@
   & .fill-role-root {
     fill: currentColor;
   }
-  :root:not([data-pointer]) &:focus-visible {
+  &:focus-visible {
     --focus-ring: var(--paper);
     outline-offset: -4px;
   }
@@ -681,10 +681,50 @@
 @utility mr-beside-page-toolbar {
   margin-right: min(0px, var(--page-toolbar-right) - var(--gutter));
 }
+@property --live-rail {
+  syntax: '*';
+  inherits: false;
+}
+@property --live-rail-foot {
+  syntax: '*';
+  inherits: false;
+}
+@property --live-rail-float {
+  syntax: '*';
+  inherits: false;
+}
+@property --live-side {
+  syntax: '*';
+  inherits: false;
+}
+@property --live-sidebar {
+  syntax: '*';
+  inherits: false;
+}
+@property --live-properties {
+  syntax: '*';
+  inherits: false;
+}
+@property --live-properties-foot {
+  syntax: '*';
+  inherits: false;
+}
+@property --live-notes {
+  syntax: '*';
+  inherits: false;
+}
+@property --live-notations {
+  syntax: '*';
+  inherits: false;
+}
+@property --live-editor-keys {
+  syntax: '*';
+  inherits: false;
+}
 @utility pr-page-toolbar {
   padding-right: calc(
     max(var(--gutter), env(safe-area-inset-right)) + var(--page-toolbar-right) +
-      var(--side-panel, 0px)
+      var(--live-side, var(--side-panel, 0px))
   );
 }
 @utility page-column {
@@ -723,7 +763,7 @@
 @utility bg-inverse {
   --ground: var(--inverse);
   --chosen-control: color-mix(in oklab, var(--inverse-foreground) 36%, var(--inverse));
-  :root:not([data-pointer]) & > * {
+  & > * {
     --focus-ring: var(--inverse-foreground);
   }
 }
@@ -897,7 +937,7 @@
   padding-bottom: max(--spacing(2), env(safe-area-inset-bottom));
 }
 @utility pl-sidebar {
-  padding-left: calc(var(--panel-sidebar, 17rem) + var(--gutter));
+  padding-left: calc(var(--live-sidebar, var(--panel-sidebar, 17rem)) + var(--gutter));
 }
 @utility pl-sidebar-collapsed {
   padding-left: calc(--spacing(18) + var(--gutter));
@@ -1122,10 +1162,10 @@
   }
 }
 @utility left-sidebar {
-  left: var(--panel-sidebar, 17rem);
+  left: var(--live-sidebar, var(--panel-sidebar, 17rem));
 }
 @utility right-side-panel {
-  right: var(--side-panel, 0px);
+  right: var(--live-side, var(--side-panel, 0px));
 }
 @utility left-sidebar-collapsed {
   left: --spacing(18);

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import '@/styles/index.css'
+import { DRAWS_RING_HOOK, POINTER_HOOK } from '@piano/ui/lib'
 import { startFocusRing } from './focus-ring'
 
 let stop: () => void
@@ -86,4 +87,35 @@ it('draws the ring in the ink of the ground around a control, and in the page in
     'A tile': 'rgb(3, 3, 3)',
     'In a card': 'rgb(1, 1, 1)',
   })
+})
+
+it('hides the ring on the control alone, so a click leaves the rest of the page as it is', async () => {
+  await render(
+    <>
+      <button type="button">One</button>
+      <button type="button">Two</button>
+    </>,
+  )
+  const one = page.getByRole('button', { name: 'One' })
+  const two = page.getByRole('button', { name: 'Two' })
+  await one.click()
+  await two.click()
+  const marked = [...document.querySelectorAll(POINTER_HOOK.any)]
+  expect(marked).toEqual([two.element()])
+  await userEvent.tab({ shift: true })
+  expect(document.querySelector(POINTER_HOOK.any)).toBeNull()
+  expect(ringOf(one.element())).toBe(true)
+})
+
+it('hides a ring drawn around the control by what holds it', async () => {
+  await render(
+    <div {...DRAWS_RING_HOOK.on()} data-testid="thumb" className="outline-2 outline-(--focus-ring)">
+      <button type="button">Tempo</button>
+    </div>,
+  )
+  const thumb = page.getByTestId('thumb')
+  await userEvent.tab()
+  expect(ringOf(thumb.element())).toBe(true)
+  await page.getByRole('button', { name: 'Tempo' }).click()
+  expect(ringOf(thumb.element())).toBe(false)
 })

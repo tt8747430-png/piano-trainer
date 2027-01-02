@@ -144,7 +144,6 @@ it('keeps a control’s description while it has the focus', async () => {
 
 it('stays away when the focus comes back to a button after a tap', async () => {
   await open()
-  const root = document.documentElement
   const reorder = page.getByRole('button', { name: 'Reorder' })
   const focusComesBack = async () => {
     reorder.element().blur()
@@ -152,9 +151,9 @@ it('stays away when the focus comes back to a button after a tap', async () => {
     await rests(250)
     return page.getByRole('tooltip').query()?.textContent
   }
-  root.toggleAttribute(POINTER_HOOK.attribute, true)
+  reorder.element().toggleAttribute(POINTER_HOOK.attribute, true)
   const afterTap = await focusComesBack()
-  root.toggleAttribute(POINTER_HOOK.attribute, false)
+  reorder.element().toggleAttribute(POINTER_HOOK.attribute, false)
   expect([afterTap, await focusComesBack()]).toEqual([undefined, 'Reorder'])
 })
 

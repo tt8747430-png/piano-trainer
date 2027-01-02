@@ -13,6 +13,7 @@ import { dataHook } from './lib/data-hook'
 import { elementIn } from './lib/elements'
 import { followPointer } from './lib/follow-pointer'
 import { PanelMemoryContext } from './panel-memory'
+import { dragPanelSize, keepPanelSize } from './panel-size'
 
 const EDGE_OF = dataHook('panel-edge')
 const STEP = 16
@@ -84,9 +85,10 @@ export function PanelEdge({
   const dragging = useSyncExternalStore(watch, () => live?.panel === panel)
   const { along, grows, place } = SIDES[side]
   useLayoutEffect(() => {
-    document.documentElement.style.setProperty(`--panel-${panel}`, `${size}px`)
+    if (dragging) dragPanelSize(panel, size)
+    else keepPanelSize(panel, size)
     onSize?.(size)
-  }, [panel, size, onSize])
+  }, [panel, size, dragging, onSize])
 
   const ref = useCallback(
     (edge: HTMLDivElement | null) => {

@@ -1,5 +1,6 @@
 import { Slider as SliderPrimitive } from '@base-ui/react/slider'
 import { cn } from '../lib/cn'
+import { DRAWS_RING_HOOK } from '../lib/dom-hooks'
 
 function Slider<Value extends number | readonly number[]>({
   className,
@@ -42,6 +43,7 @@ function Slider<Value extends number | readonly number[]>({
         {Array.from({ length: values.length }, (_, index) => (
           <SliderPrimitive.Thumb
             data-slot="slider-thumb"
+            {...DRAWS_RING_HOOK.on()}
             key={index}
             getAriaValueText={said && ((_, now) => said(now))}
             className="relative block shrink-0 rounded-inner border-2 border-foreground bg-paper text-foreground reacts outline-offset-2 outline-(--focus-ring) select-none has-focus-visible:outline-2 after:absolute after:-inset-x-3 after:-inset-y-2 data-[orientation=horizontal]:h-7 data-[orientation=horizontal]:w-4 data-[orientation=vertical]:h-4 data-[orientation=vertical]:w-7"

@@ -16,6 +16,7 @@ import { heldAcross } from './held-anchor'
 import { Button } from './Button'
 import { Ground } from './Ground'
 import { PanelEdge } from './PanelEdge'
+import { sizedBy } from './panel-size'
 import { SIDE_PANEL, usePanelRoom, usePanelWindow } from './panel-memory'
 import type { PanelWindow } from './rail-panel'
 import { useFloatingPanel } from './use-floating-panel'
@@ -44,7 +45,7 @@ const POPOVER_EDGE = 24
 const DOCKED = { mode: 'right', at: { right: 32, top: 88 } } as const
 
 const BESIDE =
-  'text-base duration-move *:data-[slot=drawer-content]:min-w-0 *:data-[slot=drawer-content]:overflow-visible data-[swipe-axis=x]:sm:[--drawer-content-width:var(--panel-side,22rem)] data-starting-style:opacity-0 data-ending-style:opacity-0 data-[swipe-direction=right]:[--closed-transform:translate3d(1rem,0,0)]'
+  'text-base duration-move *:data-[slot=drawer-content]:min-w-0 *:data-[slot=drawer-content]:overflow-visible data-[swipe-axis=x]:sm:[--drawer-content-width:var(--live-side,var(--panel-side,22rem))] data-starting-style:opacity-0 data-ending-style:opacity-0 data-[swipe-direction=right]:[--closed-transform:translate3d(1rem,0,0)]'
 const BESIDE_IN = {
   docked: 'data-[swipe-direction=right]:rounded-l-none',
   float:
@@ -424,6 +425,7 @@ function SheetContent({
       style={beside ? floating : foot === undefined ? undefined : { '--sheet-foot': foot }}
       {...(floating ? { 'data-base-ui-swipe-ignore': '' } : {})}
       {...BESIDE_PAGE_HOOK.when(beside)}
+      {...(beside ? sizedBy(SIDE_PANEL.panel) : {})}
       className={cn(
         beside ? [BESIDE, BESIDE_IN[floating ? 'float' : 'docked']] : BOTTOM_SHEET,
         !beside &&

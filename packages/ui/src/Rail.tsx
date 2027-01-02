@@ -12,6 +12,7 @@ import {
 import { Tabs } from '@base-ui/react/tabs'
 import { use, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { PanelEdge } from './PanelEdge'
+import { sizedBy } from './panel-size'
 import { Ground } from './Ground'
 import { HiddenPanel } from './HiddenPanel'
 import { RAIL_PANEL, usePanelHidden } from './panel-memory'
@@ -96,9 +97,12 @@ export function Rail<Value extends string>({
         ref={nav}
         aria-label={label}
         hidden={hidden}
+        {...sizedBy('rail-foot')}
         className={cn(
           'relative flex w-rail shrink-0 flex-col bg-card line-e',
-          value !== null && win?.mode === 'bottom' && '-mb-(--panel-rail-foot)',
+          value !== null &&
+            win?.mode === 'bottom' &&
+            '-mb-[var(--live-rail-foot,var(--panel-rail-foot))]',
         )}
       >
         <Tabs.List
@@ -152,9 +156,10 @@ const MODES = {
 const PANEL_PLACE = {
   left: 'relative line-e',
   right: 'relative order-3 line-s',
-  bottom: 'absolute right-0 bottom-0 z-bar h-(--panel-rail-foot) border-t border-border bg-card',
+  bottom:
+    'absolute right-0 bottom-0 z-bar h-[var(--live-rail-foot,var(--panel-rail-foot))] border-t border-border bg-card',
   max: 'absolute inset-y-0 right-0 z-bar bg-card',
-  float: 'fixed z-bar h-(--panel-rail-float) layer',
+  float: 'fixed z-bar h-[var(--live-rail-float,var(--panel-rail-float))] layer',
 } as const
 
 const BESIDE_RAIL = { bottom: 'left-rail', max: 'left-rail' } as const
@@ -223,9 +228,10 @@ export function RailPanel({
       render={<section />}
       style={style}
       data-mode={mode}
+      {...sizedBy('rail', 'rail-foot', 'rail-float')}
       className={cn(
         'flex min-h-0 shrink-0 flex-col',
-        side || floats ? 'w-(--panel-rail)' : null,
+        side || floats ? 'w-[var(--live-rail,var(--panel-rail))]' : null,
         PANEL_PLACE[mode],
         mode === 'bottom' || mode === 'max'
           ? (rail?.hidden ? RAIL_HIDDEN : BESIDE_RAIL)[mode]

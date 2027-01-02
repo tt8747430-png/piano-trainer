@@ -3,7 +3,15 @@ import { useTranslation } from 'react-i18next'
 import { elementsIn, SLOT_HOOK } from '@piano/ui/lib'
 import { PanelLeftClose } from 'lucide-react'
 import { NOTES_PANEL } from '@/entities/views'
-import { Button, HiddenPanel, PanelEdge, TileGrid, Toolbar, usePanelHidden } from '@piano/ui'
+import {
+  Button,
+  HiddenPanel,
+  PanelEdge,
+  sizedBy,
+  TileGrid,
+  Toolbar,
+  usePanelHidden,
+} from '@piano/ui'
 import { useScoreEditorContext } from '@/features/edit-score'
 import { EntryMode } from './EntryMode'
 import { ACCIDENTALS, ARTICULATIONS } from './key-lists'
@@ -115,10 +123,11 @@ export function NotesPanel({
         <Toolbar
           ref={panel}
           {...SLOT_HOOK.on('notes-zone')}
+          {...sizedBy(NOTES_PANEL.panel)}
           vertical
           label={t('palette.notesPanel')}
           onKeyDown={onPanelKey}
-          className="scroll-fade-end flex w-(--panel-notes) min-h-0 flex-col gap-3 overflow-y-auto bg-card px-2 pt-2 pb-6 line-e scrollbar-none"
+          className="scroll-fade-end flex w-[var(--live-notes,var(--panel-notes))] min-h-0 flex-col gap-3 overflow-y-auto bg-card px-2 pt-2 pb-6 line-e scrollbar-none"
         >
           <EntryMode
             hide={

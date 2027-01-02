@@ -9,7 +9,7 @@ import {
 } from '@piano/ui/music'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, useKeyLabel, useKeyName } from '@piano/ui/lib'
+import { cn, DRAWS_RING_HOOK, useKeyLabel, useKeyName } from '@piano/ui/lib'
 import { keySignature, signatureKey, type CircleRing, type Key } from '@piano/music'
 
 const BAND: Readonly<Record<CircleRing, readonly [number, number]>> = {
@@ -57,6 +57,7 @@ export function KeyWheel({
       <svg
         viewBox={`0 0 ${WHEEL_SIZE} ${WHEEL_SIZE}`}
         role="group"
+        {...DRAWS_RING_HOOK.on()}
         aria-label={t('labelled', { label, value: name(value) })}
         className="absolute inset-0 size-full"
       >

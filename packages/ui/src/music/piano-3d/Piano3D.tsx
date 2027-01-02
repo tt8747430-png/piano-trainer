@@ -14,7 +14,7 @@ import { Button } from '../../Button'
 import { DecorativeText } from '../../DecorativeText'
 import { handOnFocus } from '../../hand-on-focus'
 import { cn } from '../../lib/cn'
-import { MIDI_HOOK, OWN_TIP_HOOK } from '../../lib/dom-hooks'
+import { DRAWS_RING_HOOK, MIDI_HOOK, OWN_TIP_HOOK } from '../../lib/dom-hooks'
 import { elementIn } from '../../lib/elements'
 import { PIANO_LAYOUT } from '../keyboard-layout'
 import { useNoteSpelling } from '../../lib/note-spelling'
@@ -190,6 +190,7 @@ export function Piano3D({
   return (
     <div
       ref={box}
+      {...DRAWS_RING_HOOK.on()}
       className="relative overflow-hidden bg-ink select-none"
       style={{
         height: `calc(min(${wanted}, ${needed}px) + var(--keys-under, 0px))`,

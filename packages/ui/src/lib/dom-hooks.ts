@@ -32,6 +32,7 @@ type HookedSlot =
 export const GRIP_HOOK = dataHook<'start' | 'end'>('grip')
 export const BAR_HOOK = dataHook<number>('bar')
 export const POINTER_HOOK = dataHook<never>('pointer')
+export const DRAWS_RING_HOOK = dataHook<never>('draws-ring')
 export const BESIDE_PAGE_HOOK = dataHook<never>('beside-page')
 export const SLOT_HOOK = dataHook<HookedSlot>('slot')
 

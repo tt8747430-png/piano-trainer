@@ -5,6 +5,7 @@ import { render } from 'vitest-browser-react'
 import '@/styles/index.css'
 import { PanelEdge } from './PanelEdge'
 import { PanelMemoryContext } from './panel-memory'
+import { sizedBy } from './panel-size'
 
 const Shown = ({
   side,
@@ -16,6 +17,11 @@ const Shown = ({
   const [folded, setFolded] = useState(false)
   return (
     <div key={String(folded)} style={{ position: 'fixed', inset: 200 }}>
+      <div
+        {...sizedBy('test')}
+        data-testid="panel"
+        style={{ width: 'var(--live-test, var(--panel-test))' }}
+      />
       <PanelEdge
         panel="test"
         side={side}
@@ -70,7 +76,7 @@ const open = async (side: 'left' | 'right' | 'top', kept?: number) => {
     point('pointermove', x, y)
     point('pointerup', x, y)
   }
-  const shown = () => document.documentElement.style.getPropertyValue('--panel-test')
+  const shown = () => getComputedStyle(page.getByTestId('panel').element()).width
   return { edge, point, drag, size: shown, remember, onFold }
 }
 
@@ -169,4 +175,16 @@ it('follows only the finger that took it', async () => {
   panel.point('pointerup', 60)
   await expect.poll(panel.size).toBe('460px')
   expect(panel.remember.mock.calls).toEqual([['test', 460]])
+})
+
+it('sizes only what it sizes while it is dragged, and keeps the size for the page at the end', async () => {
+  const panel = await open('right', 400)
+  const ofPage = () => document.documentElement.style.getPropertyValue('--panel-test')
+  panel.point('pointerdown', 0)
+  panel.point('pointermove', 80)
+  await expect.poll(panel.size).toBe('480px')
+  expect(ofPage()).toBe('400px')
+  panel.point('pointerup', 80)
+  await expect.poll(ofPage).toBe('480px')
+  expect(panel.size()).toBe('480px')
 })

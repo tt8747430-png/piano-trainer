@@ -42,7 +42,7 @@ import {
   FieldDocked,
   OpenField,
 } from '@/widgets/score-view'
-import { AREA_HOOK, ButtonPlaceContext, Sheet, Toolbar } from '@piano/ui'
+import { AREA_HOOK, ButtonPlaceContext, Sheet, sizedBy, Toolbar } from '@piano/ui'
 import {
   cn,
   LANDSCAPE_PHONE,
@@ -188,9 +188,10 @@ const EditorScreen = memo(function EditorScreen({
           </PlayerArea>
           <div
             {...AREA_HOOK.on('work')}
+            {...sizedBy('rail-foot')}
             className={
               laptop
-                ? 'relative flex min-h-0 -mx-gutter has-data-[mode=bottom]:pb-(--panel-rail-foot)'
+                ? 'relative flex min-h-0 -mx-gutter has-data-[mode=bottom]:pb-[var(--live-rail-foot,var(--panel-rail-foot))]'
                 : panel && !chords
                   ? 'grid min-h-0 grid-cols-[20rem_minmax(0,1fr)] landscape-phone:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[23.75rem_minmax(0,1fr)]'
                   : 'flex min-h-0 flex-col'

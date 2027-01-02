@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { isAt, isAtOrUnder, OPEN_PLAINLY, useSearchPalette } from '@/shared/lib'
 import { useShownLearner } from '@/shared/lib/account'
 import { cn, comboKeys, keyHint, setFocusMode, useShortcutsPlatform } from '@piano/ui/lib'
-import { AppLogo, Button, PanelEdge, PLACE } from '@piano/ui'
+import { AppLogo, Button, PanelEdge, PLACE, sizedBy } from '@piano/ui'
 import {
   EXPLORE,
   PLACES,
@@ -72,9 +72,10 @@ export function Sidebar({
     <nav
       aria-label={t('nav.label')}
       data-slot="app-nav"
+      {...sizedBy('sidebar')}
       className={cn(
         'fixed inset-y-0 left-0 z-bar border-r border-border bg-card print:hidden',
-        folded ? 'w-18' : 'w-(--panel-sidebar)',
+        folded ? 'w-18' : 'w-[var(--live-sidebar,var(--panel-sidebar))]',
       )}
     >
       <div

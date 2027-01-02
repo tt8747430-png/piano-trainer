@@ -25,6 +25,7 @@ import {
   RAIL_PLACE,
   HiddenPanel,
   usePanelHidden,
+  sizedBy,
 } from '@piano/ui'
 import { ToolbarItem } from '@piano/ui/primitives/toolbar'
 import { OCTAVE_LINES } from './key-lists'
@@ -159,7 +160,8 @@ export function NotationsPanel({
       {open ? (
         <TabPanel
           value={category}
-          className="relative flex min-h-0 w-(--panel-notations) shrink-0 flex-col bg-card line-s"
+          {...sizedBy(NOTATIONS_PANEL.panel)}
+          className="relative flex min-h-0 w-[var(--live-notations,var(--panel-notations))] shrink-0 flex-col bg-card line-s"
         >
           <header className="flex h-14 shrink-0 items-center gap-1 ps-4 pe-2 line-b">
             <h2 className="part-title line-clamp-2 min-w-0 flex-1 leading-tight">{title}</h2>

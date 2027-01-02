@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
-import { OWN_TIP_HOOK } from '../../lib/dom-hooks'
+import { DRAWS_RING_HOOK, OWN_TIP_HOOK } from '../../lib/dom-hooks'
 import { elementsIn } from '../../lib/elements'
 import { useWheelSectors } from '../use-wheel-sectors'
 import { WHEEL_SIZE, wheelLabelAt, wheelSector } from '../wheel-sector'
@@ -74,6 +74,7 @@ export function PickerRing<Id extends string | number>({
         viewBox={`0 0 ${WHEEL_SIZE} ${WHEEL_SIZE}`}
         role="group"
         {...OWN_TIP_HOOK.on('')}
+        {...DRAWS_RING_HOOK.on()}
         aria-label={label}
         className="absolute inset-0 size-full overflow-visible"
         onKeyDown={onKeyDown}

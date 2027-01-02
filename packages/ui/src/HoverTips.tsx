@@ -205,8 +205,8 @@ export function HoverTips() {
       if (leaving && leaving !== entering) leave()
     }
     const focus = (event: FocusEvent) => {
-      if (document.documentElement.matches(POINTER_HOOK.any)) return
-      if (!(event.target instanceof Element) || !event.target.matches(':focus-visible')) return
+      if (!(event.target instanceof Element) || event.target.closest(POINTER_HOOK.any)) return
+      if (!event.target.matches(':focus-visible')) return
       pointer.current = null
       consider(event.target.closest(CONTROL))
     }

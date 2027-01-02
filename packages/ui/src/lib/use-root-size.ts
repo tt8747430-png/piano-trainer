@@ -10,15 +10,19 @@ const pixels = (px: number) => `${px}px`
 
 const publishers = new Map<string, HTMLElement>()
 
+function setOnRoot(name: string, value: string) {
+  const root = document.documentElement.style
+  if (root.getPropertyValue(name) !== value) root.setProperty(name, value)
+}
+
 export function useRootSize(
   element: HTMLElement | null,
   { block, inline, write = pixels }: RootSizeNames,
 ): () => void {
   const publish = useCallback(
     (height: number, width: number) => {
-      const root = document.documentElement.style
-      if (block && publishers.get(block) === element) root.setProperty(block, write(height))
-      if (inline && publishers.get(inline) === element) root.setProperty(inline, write(width))
+      if (block && publishers.get(block) === element) setOnRoot(block, write(height))
+      if (inline && publishers.get(inline) === element) setOnRoot(inline, write(width))
     },
     [element, block, inline, write],
   )

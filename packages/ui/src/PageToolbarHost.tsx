@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { PageToolbarContext } from './page-toolbar-context'
 import { useRootSize } from './lib/use-root-size'
+import { sizedBy } from './panel-size'
 
 const ROOM = { block: '--page-toolbar-block', inline: '--page-toolbar-inline' }
 
@@ -22,6 +23,7 @@ export function PageToolbarHost({ children }: { children: ReactNode }) {
       {children}
       <div
         data-slot="page-toolbar-host"
+        {...sizedBy('sidebar', 'side')}
         className="fixed inset-x-0 bottom-0 z-dock bg-card pb-(--nav-bar) has-[>:empty]:hidden has-[>*>[style*='display:_none']:only-child]:hidden landscape-phone:top-screen-bar landscape-phone:bottom-over-screen-footer landscape-phone:left-auto landscape-phone:pb-0 lg:right-side-panel lg:left-sidebar lg:group-data-[sidebar=collapsed]/main:left-sidebar-collapsed lg:group-data-[sidebar=focus]/main:left-0 print:hidden"
       >
         <div

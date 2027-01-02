@@ -1,7 +1,14 @@
 export { cn } from './cn'
 export { MENU_LABEL, MENU_ROW } from './menu-look'
 export { dataHook, type DataHook } from './data-hook'
-export { BAR_HOOK, GRIP_HOOK, HOLDS_HOOK, POINTER_HOOK, SLOT_HOOK } from './dom-hooks'
+export {
+  BAR_HOOK,
+  DRAWS_RING_HOOK,
+  GRIP_HOOK,
+  HOLDS_HOOK,
+  POINTER_HOOK,
+  SLOT_HOOK,
+} from './dom-hooks'
 export { SLIDE_ROW_HOOK } from './dom-hooks'
 export { holdPageStill, keepTouchesCancelable } from './hold-page-still'
 export { swallowLift } from './swallow-lift'
