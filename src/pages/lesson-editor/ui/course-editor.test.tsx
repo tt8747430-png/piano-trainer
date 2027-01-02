@@ -18,9 +18,15 @@ import {
   personalCourseSource,
   personalLessonSource,
 } from '@/entities/course'
-import { catalogLessonSource, composeLessons, LessonsProvider } from '@/entities/lesson'
+import {
+  catalogLessonSource,
+  composeLessons,
+  LessonsProvider,
+  parseLesson,
+} from '@/entities/lesson'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
-import { filesContent } from '@/shared/api/content'
+import { filesContent, keepContent } from '@/shared/api/content'
+import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
 import type { ContentEditingPort } from '@/shared/api/content-editing'
 import { EMPTY_CONTENT_EDITING } from '@/shared/api/content-editing/testing/empty'
 import { allLocalesReady } from '@/shared/i18n'
@@ -143,4 +149,22 @@ it('stays where the editor went while a new lesson was being made', async () => 
   arrive()
   await new Promise((resolve) => setTimeout(resolve, 400))
   expect(router.state.location.pathname).toBe('/courses')
+})
+
+it('names the published lessons of a course not yet published, and offers one left out', async () => {
+  const body = SNAPSHOT_FIXTURE.find(({ id }) => id === 'how-to-practise/daily-plan')?.body
+  const title = parseLesson('daily-plan', body)
+  if (!title.ok) throw new Error('no lesson')
+  keepContent([{ kind: 'lesson', id: 'evening-course/daily-plan', version: 'later', body }])
+  const { en } = title.value.title
+  const words = (text: string) => ({ en: text, ru: text })
+  const draft = { id: 'evening-course', title: words('Evening'), summary: words(''), lessons: [] }
+  await opened('evening-course', {
+    draft: async () => ({ ok: true, value: { body: draft, meta: {}, updatedAt: '' } }),
+  })
+  await page.getByRole('button', { name: 'Add lesson' }).click()
+  await page.getByRole('button', { name: en }).click()
+  await expect.element(page.getByRole('link', { name: en })).toBeVisible()
+  await expect.element(page.getByText('Not published yet')).not.toBeInTheDocument()
+  keepContent([])
 })

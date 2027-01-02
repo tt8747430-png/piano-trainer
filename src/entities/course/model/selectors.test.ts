@@ -2,7 +2,14 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { keepContent } from '@/shared/api/content'
 import { isRecord } from '@/shared/lib'
 import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
-import { allCourses, courseById, coursesAbout, isBundledCourse, pieceStage } from './selectors'
+import {
+  allCourses,
+  courseById,
+  coursesAbout,
+  isBundledCourse,
+  pieceStage,
+  publishedLessonsOf,
+} from './selectors'
 
 afterEach(() => keepContent([]))
 
@@ -34,6 +41,26 @@ describe('the courses', () => {
     const body = { ...row.body, songs: ['house', 'gone'] }
     keepContent([{ kind: 'course', id: row.id, version: 'later', body }])
     expect(courseById('how-to-practise')?.songs).toStrictEqual(['house'])
+  })
+
+  it('keep the published lessons of a course that no longer lists them, or is not published', () => {
+    const [course, lesson] = [
+      bodyOf('course', 'how-to-practise'),
+      bodyOf('lesson', 'how-to-practise/daily-plan'),
+    ]
+    if (!isRecord(course) || !isRecord(lesson)) throw new Error('no course')
+    keepContent([
+      {
+        kind: 'course',
+        id: 'how-to-practise',
+        version: 'later',
+        body: { ...course, lessons: [] },
+      },
+      { kind: 'lesson', id: 'new-course/daily-plan', version: 'later', body: lesson },
+    ])
+    expect(courseById('how-to-practise')?.lessons).toStrictEqual([])
+    expect(publishedLessonsOf('how-to-practise')).toStrictEqual([lesson])
+    expect(publishedLessonsOf('new-course')).toStrictEqual([lesson])
   })
 
   it('drop what an updated course no longer has', () => {

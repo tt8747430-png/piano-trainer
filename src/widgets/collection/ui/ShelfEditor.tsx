@@ -115,7 +115,7 @@ export function ShelfEditor({
           <PublishDraftButton
             compact
             draft={draft}
-            unreadable={t('learn:edit.courses.editorsOnly')}
+            unreadable={t('learn:edit.courses.unreadable')}
             onReset={draft.reopen}
           />
         ) : null,

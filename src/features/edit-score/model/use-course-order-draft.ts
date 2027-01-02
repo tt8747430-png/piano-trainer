@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import {
   allCourses,
   COURSE_ORDER_ID,
+  parseCourseOrder,
   parseCourseOrderDraft,
   type CourseOrder,
 } from '@/entities/course'
@@ -14,7 +15,8 @@ export function useCourseOrderDraft() {
       kind: 'catalog',
       id: COURSE_ORDER_ID,
       read: (body) => readParsed(parseCourseOrderDraft(body)),
-      publishable: ({ about = [] }) => examplesRead({ sections: about }),
+      publishable: (value) =>
+        parseCourseOrder(value).ok && examplesRead({ sections: value.about ?? [] }),
       write: (value) => ({ body: value, meta: {} }),
       fallback: { courses: allCourses().map((course) => course.id) },
     }),

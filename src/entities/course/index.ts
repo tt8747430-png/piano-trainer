@@ -21,6 +21,7 @@ export {
   nextCourseLesson,
   onShelves,
   pieceStage,
+  publishedLessonsOf,
   type ShelvedCourses,
 } from './model/selectors'
 export { COURSE_ORDER_ID, inCourseOrder } from './model/order'

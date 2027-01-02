@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { COURSE_WEEKS, courseIds, courseShelves } from '@/entities/course'
 import { STAGES, type Stage } from '@/entities/step'
 import { Choice, Picker, Stepper, Dialog, Field } from '@piano/ui'
+import type { NetFailure } from '@/shared/api/network'
 import { useCreateCourse } from '../model/use-create-course'
 
 export function NewCourseSheet({
@@ -27,13 +28,13 @@ export function NewCourseSheet({
   const [stage, setStage] = useState<Stage>('beginner')
   const [weeks, setWeeks] = useState(4)
   const [creating, setCreating] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState<NetFailure | null>(null)
   const make = async () => {
     setCreating(true)
-    setFailed(false)
+    setFailed(null)
     const made = await create({ name, shelf, stage, weeks }, [...courseIds(), 'new'])
     setCreating(false)
-    if (!made.ok) return setFailed(true)
+    if (!made.ok) return setFailed(made.reason)
     onOpenChange(false)
     await navigate({ to: '/courses/$courseId/edit', params: { courseId: made.value } })
   }
@@ -47,7 +48,9 @@ export function NewCourseSheet({
         onSubmit: () => void make(),
         reason: name.trim() === '' ? t('common:notYet.name') : undefined,
         busy: creating,
-        error: failed ? t('learn:edit.course.createFailed') : null,
+        error:
+          failed &&
+          t(failed === 'offline' ? 'common:actOffline' : 'learn:edit.course.createFailed'),
       }}
     >
       <Field holds="name" label={t('learn:edit.course.name')} value={name} onChange={setName} />

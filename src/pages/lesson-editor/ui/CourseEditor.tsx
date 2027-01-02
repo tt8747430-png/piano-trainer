@@ -7,6 +7,7 @@ import {
   blankCourse,
   COURSE_WEEKS,
   courseShelves,
+  publishedLessonsOf,
   useCourse,
   useCourseEditing,
   useCoursesRepository,
@@ -63,7 +64,7 @@ function CourseDocument({
   }
   const untilLeft = useUntilLeft()
   const ids = record.lessons ?? course.lessons.map((lesson) => lesson.id)
-  const lessons = new Map(course.lessons.map((lesson) => [lesson.id, lesson]))
+  const lessons = new Map(publishedLessonsOf(course.id).map((lesson) => [lesson.id, lesson]))
   const unpublished = useUnpublishedLessons(locale, course.id)
   const titleOf = (id: string) => {
     const lesson = lessons.get(id)
@@ -200,7 +201,7 @@ function CatalogCourseEditor({
   toCourse,
   edit,
 }: EditorProps & { course: Course; toCourse: ReactElement }) {
-  const { t } = useTranslation('learn')
+  const { t } = useTranslation(['learn', 'common'])
   const locale = useLocale()
   const draft = useCourseDraft(course)
   const addLesson = useAddLesson(locale, course.id)
@@ -209,7 +210,8 @@ function CatalogCourseEditor({
   const title = localText((draft.value ?? course).title, locale)
   const add = async (name: string, ids: readonly string[], now: () => CourseRecord) => {
     const created = await addLesson(name, [...ids, ...course.lessons.map((lesson) => lesson.id)])
-    if (!created.ok) return t('edit.order.addFailed')
+    if (!created.ok)
+      return created.reason === 'offline' ? t('common:actOffline') : t('edit.order.addFailed')
     const record = now()
     draft.save({ ...record, lessons: [...(record.lessons ?? ids), created.value] })
     await draft.flush()

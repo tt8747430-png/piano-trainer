@@ -25,6 +25,16 @@ const BUNDLED_COURSE_IDS: readonly string[] = bundledContent().ids('course')
 
 export const isBundledCourse = (id: string): boolean => BUNDLED_COURSE_IDS.includes(id)
 
+const lessonOf = (courseId: string, id: string): Lesson | undefined =>
+  contentRow('lesson', `${courseId}/${id}`, (body) => parseLesson(id, body))
+
+export function publishedLessonsOf(courseId: string): readonly Lesson[] {
+  const home = `${courseId}/`
+  return contentIds('lesson').flatMap((id) =>
+    id.startsWith(home) ? (lessonOf(courseId, id.slice(home.length)) ?? []) : [],
+  )
+}
+
 interface Catalog {
   readonly revision: number
   readonly bundled: ReturnType<typeof bundledContent>
@@ -42,8 +52,6 @@ function catalog(): Catalog {
   const { revision } = keptContent()
   const bundled = bundledContent()
   if (built?.revision === revision && built.bundled === bundled) return built
-  const lessonOf = (courseId: string, id: string): Lesson | undefined =>
-    contentRow('lesson', `${courseId}/${id}`, (body) => parseLesson(id, body))
   const listed = contentIds('course').flatMap((id): Course[] => {
     const record = contentRow('course', id, (body) => parseCourseRecord(id, body))
     if (!record || !isWholeCourse(record)) return []

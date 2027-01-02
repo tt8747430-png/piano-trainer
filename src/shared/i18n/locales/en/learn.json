@@ -321,7 +321,7 @@
       "addFailed": "Couldn’t create it. One with that name may already exist."
     },
     "courses": {
-      "editorsOnly": "Only editors can manage courses",
+      "unreadable": "In About the courses, every section needs a heading, every text needs both languages, and every example must be readable. Correct them, then publish.",
       "empty": "No courses on this shelf. A course’s Shelf puts it here."
     },
     "journey": {
@@ -350,7 +350,7 @@
       "weeks": "Length",
       "back": "Back to the course",
       "editorsOnly": "Only editors can edit courses",
-      "unreadable": "The title and the summary need both languages. Correct them, then publish."
+      "unreadable": "Every text needs both languages, the short description too. Sections in About need a heading, and every example must be readable. Correct them, then publish."
     },
     "example": {
       "answer": "Answer",

@@ -91,7 +91,7 @@ function LevelDocument({
   initial: Journey
   locale: Locale
   onChange: (journey: Journey) => void
-  onAddLesson: (now: () => Journey, chapterId: string, name: string) => Promise<boolean>
+  onAddLesson: (now: () => Journey, chapterId: string, name: string) => Promise<string | null>
 }) {
   const { t } = useTranslation(['learn', 'common'])
   const stepTitle = useStepTitle()
@@ -202,11 +202,7 @@ function LevelDocument({
                 button={<Row tone="link" icon={Plus} title={t('edit.order.addLesson')} />}
                 title={t('edit.order.newLesson')}
                 createLabel={t('edit.order.create')}
-                save={async (lesson) =>
-                  (await onAddLesson(() => latest.current, chapter.id, lesson))
-                    ? null
-                    : t('edit.order.addFailed')
-                }
+                save={(lesson) => onAddLesson(() => latest.current, chapter.id, lesson)}
               />
             ),
           }
@@ -256,7 +252,8 @@ export function LevelEditor({
   const { load } = draft
   const add = async (now: () => Journey, chapterId: string, name: string) => {
     const made = await addLesson(name, lessonIds())
-    if (!made.ok) return false
+    if (!made.ok)
+      return made.reason === 'offline' ? t('common:actOffline') : t('edit.order.addFailed')
     const current = now()
     draft.save({
       ...current,
@@ -269,7 +266,7 @@ export function LevelEditor({
     await draft.flush()
     if (stillOpen())
       await navigate({ to: '/lessons/$lessonId/edit', params: { lessonId: made.value } })
-    return true
+    return null
   }
   return (
     <>
