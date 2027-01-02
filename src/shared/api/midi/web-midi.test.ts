@@ -86,6 +86,15 @@ describe('a keyboard heard over Web MIDI', () => {
     expect(port.pedalsDown().size).toBe(0)
   })
 
+  it('lets a held pedal go when the keyboard resets its controllers', async () => {
+    const { port, send } = await piano()
+    const heard: string[] = []
+    port.onPedal(({ pedal, down }) => heard.push(`${pedal} ${down ? 'down' : 'up'}`))
+    send([0xb0, 64, 127], [0xb0, 121, 0])
+    expect(heard).toEqual(['sustain down', 'sustain up'])
+    expect(port.pedalsDown().size).toBe(0)
+  })
+
   it('stays off when it is turned off before the browser has answered', async () => {
     const { port } = await piano()
     const late = createWebMidi()

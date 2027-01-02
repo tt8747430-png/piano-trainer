@@ -59,7 +59,7 @@ export type MidiMessage =
   | ({ readonly kind: 'note' } & KeyMessage)
   | ({ readonly kind: 'pedal' } & PedalMessage)
   | ({ readonly kind: 'control' } & ControlEvent)
-  | { readonly kind: 'all-off'; readonly time: number }
+  | { readonly kind: 'all-off' | 'pedals-up'; readonly time: number }
 
 export type NoteHearing = 'in-turn' | 'alone' | 'always'
 

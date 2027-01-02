@@ -39,6 +39,7 @@ export function MidiSettings({
   const [only] = keyboards
   const connected = on && only !== undefined
   const away = on && chosen !== null && !found ? chosen : null
+  const choosing = connected && (keyboards.length > 1 || away !== null)
   const name = t('midi.label')
   return (
     <Group {...(titled ? { title: name } : { label: name })}>
@@ -57,14 +58,14 @@ export function MidiSettings({
           note={t(`midiSettings.problem.${problem}.note`)}
         />
       ) : null}
-      {connected && keyboards.length === 1 ? (
+      {connected && !choosing ? (
         <Row as="static" title={only.name} value={t('midiSettings.devices.connected')} />
       ) : null}
-      {connected && keyboards.length > 1 ? (
+      {choosing ? (
         <Choice<Heard>
           look="rows"
           label={t('keyboard')}
-          value={chosen !== null && found ? deviceOf(chosen) : 'any'}
+          value={chosen === null ? 'any' : deviceOf(chosen)}
           options={[
             { value: 'any', label: t('midiSettings.devices.any') },
             ...keyboards.map((device) => ({ value: deviceOf(device.name), label: device.name })),

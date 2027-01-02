@@ -8,7 +8,7 @@ import { expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { createSettingsStore, selectMidi, SettingsStoreProvider } from '@/entities/settings'
-import { setLatency } from '@/features/playback'
+import { setLatency, setMidi } from '@/features/playback'
 import { createWebAudioOutput } from '@/shared/api/audio'
 import { createWebArranger, createWebMidi, type MidiPort } from '@/shared/api/midi'
 import { allLocalesReady } from '@/shared/i18n'
@@ -130,4 +130,16 @@ it('removes a saved keyboard delay', async () => {
   await page.getByRole('button', { name: 'Remove the −93 ms delay' }).click()
   await expect.element(page.getByRole('button', { name: 'Keyboard delay Not set' })).toBeVisible()
   expect(selectMidi(store.getState()).latency).toEqual({})
+})
+
+it('lets another keyboard be heard when the chosen one is away', async () => {
+  const devices = [{ name: 'Casio', manufacturer: '', input: true, output: false }]
+  const away = { state: 'away', device: 'P-45', devices: ['Casio'] } as const
+  const store = await openPage({ current: () => away, devices: () => devices })
+  setMidi(store, { device: 'P-45' })
+  await expect.element(page.getByRole('radio', { name: 'Any MIDI keyboard' })).not.toBeChecked()
+  await expect.element(page.getByText('P-45')).toBeVisible()
+  await expect.element(page.getByText('Connected', { exact: true })).not.toBeInTheDocument()
+  await page.getByRole('radio', { name: 'Casio' }).click()
+  expect(selectMidi(store.getState()).device).toBe('Casio')
 })

@@ -126,6 +126,10 @@ export function createWebMidi(
         liftAll(holding, message.time)
         return
       }
+      if (message.kind === 'pedals-up') {
+        releasePedals(holding, message.time)
+        return
+      }
       const { kind: _kind, ...note } = message
       if (note.midi < PIANO.from || note.midi > PIANO.to) return
       if (note.on && choice.suspend && document.hidden) return

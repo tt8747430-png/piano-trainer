@@ -12,6 +12,7 @@ const PEDAL_CONTROLLERS: ReadonlyMap<number, PedalKind> = new Map([
 ])
 const PEDAL_DOWN = 64
 const PEDAL_UP = 40
+const RESET_CONTROLLERS = 121
 const ALL_OFF_CONTROLLERS: ReadonlySet<number> = new Set([120, 123])
 
 export function parseMidiMessage(
@@ -25,6 +26,7 @@ export function parseMidiMessage(
   const second = data[2] ?? 0
   if (command === CONTROL_CHANGE) {
     if (ALL_OFF_CONTROLLERS.has(first)) return { kind: 'all-off', time }
+    if (first === RESET_CONTROLLERS) return { kind: 'pedals-up', time }
     const pedal = PEDAL_CONTROLLERS.get(first)
     if (!pedal) return { kind: 'control', controller: first, value: second, time }
     return { kind: 'pedal', pedal, down: second >= (down.has(pedal) ? PEDAL_UP : PEDAL_DOWN), time }
