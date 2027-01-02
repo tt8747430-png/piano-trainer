@@ -260,3 +260,42 @@ it('gives a finger on a rest the rest, and nearer the dot beside it the dot', as
   expect(rest).toHaveBeenCalledOnce()
   expect(dot).toHaveBeenCalledOnce()
 })
+
+it('gives a mouse the handle on its square, and the notehead beside the square', async () => {
+  const bar = vi.fn()
+  const handle = vi.fn()
+  const { container } = await render(
+    <div style={{ position: 'relative', width: 200, height: 100 }} data-testid="sheet">
+      <NotesFirst layout={layout}>
+        <button type="button" {...CHOOSE_AT_HOOK.on(0)} style={WHOLE} onClick={bar} />
+        <span
+          data-slot="mark-end"
+          onPointerDown={handle}
+          style={{ position: 'absolute', left: 47, top: 38, width: 16, height: 16 }}
+        >
+          <i
+            data-slot="drag-handle"
+            style={{ position: 'absolute', left: 4, top: 4, width: 8, height: 8 }}
+          />
+        </span>
+      </NotesFirst>
+    </div>,
+  )
+  const box = container.querySelector('[data-testid=sheet]')?.getBoundingClientRect()
+  const press = (x: number, y: number) => {
+    const at = {
+      clientX: (box?.left ?? 0) + x,
+      clientY: (box?.top ?? 0) + y,
+      pointerType: 'mouse',
+      bubbles: true,
+    }
+    const end = container.querySelector('[data-slot=mark-end]')
+    end?.dispatchEvent(new PointerEvent('pointerdown', at))
+    end?.dispatchEvent(new PointerEvent('pointerup', at))
+  }
+  press(55, 46)
+  expect(handle).toHaveBeenCalledOnce()
+  press(55, 53)
+  expect(handle).toHaveBeenCalledOnce()
+  expect(bar).toHaveBeenCalledOnce()
+})

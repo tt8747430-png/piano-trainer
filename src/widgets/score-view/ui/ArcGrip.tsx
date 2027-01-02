@@ -1,5 +1,6 @@
 import { ScoreEditHandle } from './ScoreEditHandle'
 import { useLatestCallback } from '@piano/ui/lib'
+import { useHandleReach } from './use-handle-reach'
 import { useTouchTarget } from './use-touch-target'
 import { useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -32,7 +33,7 @@ export function ArcGrip({
   onArc: SheetGestures['onArc']
 }) {
   const drag = useScoreDrag()
-  const touch = useTouchTarget()
+  const reach = useHandleReach(useTouchTarget())
   const { t } = useTranslation('editor')
   const arcNow = useLatestCallback(onArc)
   const [pen, setPen] = useState<{ x: number; y: number } | null>(null)
@@ -105,10 +106,10 @@ export function ArcGrip({
         onPointerDown={grab}
         className="absolute z-score-grip cursor-crosshair touch-none rounded-control"
         style={{
-          left: low.right,
-          top: end.y - touch / 2,
-          width: REACH + touch / 2,
-          height: touch,
+          left: Math.max(low.right, end.x - reach / 2),
+          top: end.y - reach / 2,
+          width: Math.min(REACH, reach / 2) + reach / 2,
+          height: reach,
         }}
       />
     </>

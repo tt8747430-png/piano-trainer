@@ -1,7 +1,8 @@
-import type { ComponentProps } from 'react'
+import { useState, type ComponentProps } from 'react'
 import { GRIP_HOOK } from '@piano/ui/lib'
 import type { Tick } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
+import { mainlyTouch } from '@/shared/lib'
 import { spaceOf, xAtTick, type ScoreLayout } from '@piano/ui/score'
 
 const REACH = { before: 14, after: 22, over: 16 } as const
@@ -18,6 +19,7 @@ export function NoteGrip({
   staff: StaffId
   onHeads: boolean
 }) {
+  const [touch] = useState(mainlyTouch)
   const lines = layout.staves[staff]
   if (!lines) return null
   const heads = onHeads
@@ -34,16 +36,18 @@ export function NoteGrip({
   }
   return (
     <>
-      <div
-        {...grip}
-        className="absolute z-score-target cursor-move touch-none active:cursor-grabbing rounded-control"
-        style={{
-          left: xAtTick(layout, caret) - REACH.before,
-          width: REACH.before + REACH.after,
-          top,
-          height: bottom - top,
-        }}
-      />
+      {touch || heads.length === 0 ? (
+        <div
+          {...grip}
+          className="absolute z-score-target cursor-move touch-none active:cursor-grabbing rounded-control"
+          style={{
+            left: xAtTick(layout, caret) - REACH.before,
+            width: REACH.before + REACH.after,
+            top,
+            height: bottom - top,
+          }}
+        />
+      ) : null}
       {heads.map((head) => (
         <div
           key={head.id}

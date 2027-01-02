@@ -4,6 +4,7 @@ import { swallowClick, useLatestCallback } from '@piano/ui/lib'
 import { useState, type PointerEvent } from 'react'
 import { NO_OFFSET, type Offset, type Tick } from '@piano/music'
 import { moveReach } from '@piano/music/notation'
+import { mainlyTouch } from '@/shared/lib'
 import { useTranslation } from 'react-i18next'
 import { nearestPlace } from '../model/nearest'
 import { spaceOf, type Extent, type ScoreLayout } from '@piano/ui/score'
@@ -52,21 +53,23 @@ function frameOf(item: ChordBox, left: number, top: number) {
   }
 }
 
-const REACH = 3.5
+const FINGER_REACH = 3.5
+const AROUND = 5
 
 function useChordItems(layout: ScoreLayout, system: SystemBars, row: ChordRow): ChordBox[] {
   const { t } = useTranslation('editor')
   const least = useTouchTarget()
+  const [touch] = useState(mainlyTouch)
   const { printed, room, topOf, movedBy } = row
   const half = spaceOf(layout) / 2
   return printed.map((chord, at) => {
-    const reach = Math.max(REACH * chord.size, least)
-    const height = Math.max(room, reach)
+    const reach = Math.max(FINGER_REACH * chord.size, least)
+    const height = touch ? Math.max(room, reach) : chord.size + 2 * AROUND
     const before = printed[at - 1]
     const after = printed[at + 1]
     const from = before ? (before.x + before.width + chord.x) / 2 : 0
     const to = after ? (chord.x + chord.width + after.x) / 2 : layout.width
-    const want = Math.max(chord.width, reach)
+    const want = touch ? Math.max(chord.width, reach) : chord.width + 2 * AROUND
     const centre = chord.x + chord.width / 2
     const left = Math.max(from, Math.min(chord.x, centre - want / 2, to - want))
     const right = Math.min(to, Math.max(chord.x + chord.width, left + want))

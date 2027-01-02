@@ -12,8 +12,9 @@ import type { SystemBars } from '../model/system-music'
 import { useHeldStaff } from '../model/use-held-staff'
 import { useScoreDrag } from '../model/use-score-drag'
 import { ScoreEditHandle } from './ScoreEditHandle'
+import { useHandleReach } from './use-handle-reach'
 
-const GRIP = 44
+const FINGER = 44
 const ENDS = ['start', 'end'] as const
 
 function endsOnLine({ kind, tick, to }: Marked, system: SystemBars): readonly MarkEnd[] {
@@ -31,12 +32,12 @@ const edgeOf = (mark: Marked, end: MarkEnd) => (end === 'start' ? mark.left : ma
 const attaches = (mark: Marked, press: Press): boolean =>
   stretches(mark.kind) && (press.shiftKey || press.pointerType === 'touch')
 
-function endBox(mark: Marked, end: MarkEnd) {
-  const inner = isCurve(mark.kind) ? GRIP / 2 : Math.min(GRIP / 2, (mark.right - mark.left) / 4)
-  const spare = GRIP / 2 - inner
-  const width = GRIP / 2 + inner
+function endBox(mark: Marked, end: MarkEnd, reach: number) {
+  const inner = isCurve(mark.kind) ? reach / 2 : Math.min(reach / 2, (mark.right - mark.left) / 4)
+  const spare = reach / 2 - inner
+  const width = reach / 2 + inner
   return end === 'start'
-    ? { left: mark.left - GRIP / 2, width, paddingLeft: spare }
+    ? { left: mark.left - reach / 2, width, paddingLeft: spare }
     : { left: mark.right - inner, width, paddingRight: spare }
 }
 
@@ -68,10 +69,10 @@ function Grip({
       }}
       onClick={(event) => event.stopPropagation()}
       className={cn(
-        'group/handle absolute z-score-handle grid touch-none place-items-center active:cursor-grabbing',
+        'group/handle absolute z-score-handle grid touch-none place-content-center active:cursor-grabbing',
         cursor,
       )}
-      style={{ ...style, height: GRIP }}
+      style={style}
     >
       {children}
     </span>
@@ -98,6 +99,7 @@ export function MarkGrips({
   const archNow = useLatestCallback(gestures.onArch)
   const slurEndNow = useLatestCallback(gestures.onSlurEnd)
   const removeNow = useLatestCallback(gestures.onRemove)
+  const reach = useHandleReach(FINGER)
   const space = spaceOf(layout)
   const half = space / 2
 
@@ -177,7 +179,12 @@ export function MarkGrips({
           name={t('printed.markArch', said)}
           slot="mark-arch"
           cursor="cursor-move"
-          style={{ left: middle.x - GRIP / 2, top: middle.y - GRIP / 2, width: GRIP }}
+          style={{
+            left: middle.x - reach / 2,
+            top: middle.y - reach / 2,
+            width: reach,
+            height: reach,
+          }}
           onPress={(press) => bend(mark, press)}
         >
           <ScoreEditHandle kind="bend" />
@@ -195,8 +202,9 @@ export function MarkGrips({
             mark.kind === 'slur' ? 'cursor-move' : curve ? 'cursor-ns-resize' : 'cursor-ew-resize'
           }
           style={{
-            ...endBox(mark, end),
-            top: (mark.ends?.[end] ?? (mark.top + mark.bottom) / 2) - GRIP / 2,
+            ...endBox(mark, end, reach),
+            height: reach,
+            top: (mark.ends?.[end] ?? (mark.top + mark.bottom) / 2) - reach / 2,
           }}
           onPress={(press) =>
             curve && !attaches(mark, press)

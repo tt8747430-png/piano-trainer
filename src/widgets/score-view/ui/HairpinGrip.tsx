@@ -1,5 +1,6 @@
 import { ScoreEditHandle } from './ScoreEditHandle'
 import { useLatestCallback } from '@piano/ui/lib'
+import { useHandleReach } from './use-handle-reach'
 import { useTouchTarget } from './use-touch-target'
 import { useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -23,7 +24,7 @@ export function HairpinGrip({
   onWedge: MarkGestures['onWedge']
 }) {
   const drag = useScoreDrag()
-  const touch = useTouchTarget()
+  const reach = useHandleReach(useTouchTarget())
   const { t } = useTranslation('editor')
   const wedgeNow = useLatestCallback(onWedge)
   const [pen, setPen] = useState<{ wedge: Wedge; x: number } | null>(null)
@@ -87,7 +88,7 @@ export function HairpinGrip({
         data-slot="hairpin-grip"
         onPointerDown={grab}
         className="absolute z-score-grip cursor-crosshair touch-none rounded-control"
-        style={{ left: start - touch / 2, top: y - touch / 2, width: touch, height: touch }}
+        style={{ left: start - reach / 2, top: y - reach / 2, width: reach, height: reach }}
       />
     </>
   )

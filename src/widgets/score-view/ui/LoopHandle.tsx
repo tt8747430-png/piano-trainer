@@ -84,16 +84,16 @@ export function LoopHandle({
       }}
       onClick={(event) => event.stopPropagation()}
       className={cn(
-        'absolute z-score-target w-11 cursor-ew-resize touch-none rounded-control',
-        end === 'start' ? '-translate-x-2' : '-translate-x-9',
+        'absolute z-score-target w-4 -translate-x-2 cursor-ew-resize touch-none rounded-control pointer-coarse:w-11',
+        end === 'end' && 'pointer-coarse:-translate-x-9',
       )}
       style={style}
     >
       <span
         aria-hidden
         className={cn(
-          'absolute inset-y-0 w-1 rounded-full bg-loop',
-          end === 'start' ? 'left-1.5' : 'left-8.5',
+          'absolute inset-y-0 left-1.5 w-1 rounded-full bg-loop',
+          end === 'end' && 'pointer-coarse:left-8.5',
         )}
       />
     </div>

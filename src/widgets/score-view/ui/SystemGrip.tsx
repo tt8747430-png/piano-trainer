@@ -8,6 +8,7 @@ import { stackedStaves } from '../model/stacked-staves'
 import type { SystemBars } from '../model/system-music'
 import { leftToScroll } from '../model/tap-through'
 import { useScoreDrag } from '../model/use-score-drag'
+import { useHandleReach } from './use-handle-reach'
 import { useTouchTarget } from './use-touch-target'
 
 export function SystemGrip({
@@ -23,6 +24,7 @@ export function SystemGrip({
 }) {
   const { t } = useTranslation('editor')
   const least = useTouchTarget()
+  const reach = useHandleReach(least)
   const drag = useScoreDrag()
   const staves = stackedStaves(layout)
   const first = staves[0]
@@ -57,7 +59,12 @@ export function SystemGrip({
         'group absolute z-score-target grid cursor-ns-resize place-items-center',
         chosen && 'touch-none',
       )}
-      style={{ left: -least, top: first.top, width: least, height: last.bottom - first.top }}
+      style={{
+        left: -(least + reach) / 2,
+        top: first.top,
+        width: reach,
+        height: last.bottom - first.top,
+      }}
       onPointerDown={grab}
     >
       <span

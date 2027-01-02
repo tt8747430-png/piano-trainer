@@ -1,4 +1,5 @@
 import { ScoreEditHandle } from './ScoreEditHandle'
+import { useHandleReach } from './use-handle-reach'
 import { useEffect, useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { staffLayer } from '@/entities/piece'
@@ -39,6 +40,7 @@ function StemTip({
 }) {
   const { t } = useTranslation('editor')
   const [over, setOver] = useState(false)
+  const reach = useHandleReach(TIP)
   return (
     <span
       role="presentation"
@@ -48,10 +50,10 @@ function StemTip({
       onPointerEnter={(event) => setOver(event.pointerType !== 'touch')}
       onPointerLeave={() => setOver(false)}
       className={cn(
-        'group/handle absolute z-score-grip grid cursor-crosshair place-items-center',
+        'group/handle absolute z-score-grip grid cursor-crosshair place-content-center',
         chosen && 'touch-none',
       )}
-      style={{ left: at.x - TIP / 2, top: at.y - TIP / 2, width: TIP, height: TIP }}
+      style={{ left: at.x - reach / 2, top: at.y - reach / 2, width: reach, height: reach }}
     >
       {chosen || over ? <ScoreEditHandle kind="stem" /> : null}
     </span>

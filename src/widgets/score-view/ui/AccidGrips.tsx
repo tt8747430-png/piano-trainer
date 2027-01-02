@@ -1,4 +1,5 @@
 import { SLOT_HOOK, useLatestCallback } from '@piano/ui/lib'
+import { useHandleReach } from './use-handle-reach'
 import { useTouchTarget } from './use-touch-target'
 import { useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -36,7 +37,7 @@ export function AccidGrips({
   onAccidOff: SheetGestures['onAccidOff']
 }) {
   const drag = useScoreDrag()
-  const touch = useTouchTarget()
+  const reach = useHandleReach(useTouchTarget())
   const { t } = useTranslation('editor')
   const offNow = useLatestCallback(onAccidOff)
   const [held, setHeld] = useState<Held | null>(null)
@@ -74,7 +75,7 @@ export function AccidGrips({
         const width = accid.right - accid.left
         const height = accid.bottom - accid.top
         const middle = (accid.left + accid.right) / 2
-        const left = middle - Math.max(width, touch) / 2
+        const left = middle - Math.max(width, reach) / 2
         const moving = held?.id === head.id ? held : null
         return (
           <span key={head.id}>
@@ -98,9 +99,9 @@ export function AccidGrips({
               className="absolute z-score-grip cursor-grab touch-none rounded-control active:cursor-grabbing"
               style={{
                 left,
-                top: (accid.top + accid.bottom) / 2 - Math.max(height, touch) / 2,
-                width: Math.min(Math.max(width, touch), head.left - left),
-                height: Math.max(height, touch),
+                top: (accid.top + accid.bottom) / 2 - Math.max(height, reach) / 2,
+                width: Math.min(Math.max(width, reach), head.left - left),
+                height: Math.max(height, reach),
               }}
             />
           </span>

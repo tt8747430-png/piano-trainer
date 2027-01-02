@@ -7,6 +7,7 @@ import { stackedStaves } from '../model/stacked-staves'
 import { systemEnd, type SystemBars } from '../model/system-music'
 import { leftToScroll } from '../model/tap-through'
 import { useScoreDrag } from '../model/use-score-drag'
+import { useHandleReach } from './use-handle-reach'
 import { useTouchTarget } from './use-touch-target'
 
 export function LineEnd({
@@ -22,6 +23,7 @@ export function LineEnd({
 }) {
   const { t } = useTranslation('editor')
   const least = useTouchTarget()
+  const reach = useHandleReach(least)
   const drag = useScoreDrag()
   const staves = stackedStaves(layout)
   const first = staves[0]
@@ -60,9 +62,9 @@ export function LineEnd({
         chosen && 'touch-none',
       )}
       style={{
-        left: layout.width - least / 2,
+        left: layout.width - reach / 2,
         top: first.top - space,
-        width: least,
+        width: reach,
         height: last.bottom - first.top + 2 * space,
       }}
       onPointerDown={grab}

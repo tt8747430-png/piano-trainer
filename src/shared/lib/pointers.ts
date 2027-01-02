@@ -3,4 +3,6 @@ const matches = (query: string): boolean =>
 
 export const hasFinePointer = (): boolean => matches('(any-hover: hover) and (any-pointer: fine)')
 
+export const mainlyTouch = (): boolean => matches('(pointer: coarse)')
+
 export const hasTouch = (): boolean => matches('(any-pointer: coarse)')

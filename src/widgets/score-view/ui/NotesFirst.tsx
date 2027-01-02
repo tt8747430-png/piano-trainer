@@ -1,6 +1,6 @@
 import { followDrag, zoomOf } from '@piano/ui/lib'
 import { useRef, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
-import { spaceOf, type Extent, type ScoreLayout } from '@piano/ui/score'
+import { spaceOf, type ScoreLayout } from '@piano/ui/score'
 import { distanceTo } from '../model/nearest-mark'
 import { isTap, SIGNS_BESIDE_NOTES, tapThrough } from '../model/tap-through'
 
@@ -18,6 +18,7 @@ const COVERS = [
 const MARK = '[data-slot=mark-target]'
 const FREE_MARK = `${MARK}:not([aria-pressed=true])`
 const NOTE_GRIP = '[data-slot=note-grip]'
+const DRAWN_HANDLE = '[data-slot=drag-handle]'
 const MARK_HANDLES = '[data-slot=mark-end], [data-slot=mark-arch]'
 
 const within = (target: EventTarget, slots: string) =>
@@ -38,9 +39,16 @@ function onHead(
   return !marks.some((mark) => !mark.arc && distanceTo(mark, x, y) < head)
 }
 
-function underMouse({ heads = [], graces = [], marks = [] }: ScoreLayout, x: number, y: number) {
-  const on = (box: Extent) => distanceTo(box, x, y) === 0
-  return [...heads, ...graces].some(on) && !marks.some(on)
+const onAnyHead = ({ heads = [], graces = [] }: ScoreLayout, x: number, y: number) =>
+  [...heads, ...graces].some((box) => distanceTo(box, x, y) === 0)
+
+const underMouse = (layout: ScoreLayout, x: number, y: number) =>
+  onAnyHead(layout, x, y) && !(layout.marks ?? []).some((box) => distanceTo(box, x, y) === 0)
+
+function onDrawnHandle(target: EventTarget, x: number, y: number) {
+  const drawn =
+    target instanceof Element && target.closest(MARK_HANDLES)?.querySelector(DRAWN_HANDLE)
+  return drawn ? distanceTo(drawn.getBoundingClientRect(), x, y) === 0 : false
 }
 
 interface Point {
@@ -92,11 +100,12 @@ export function NotesFirst({ layout, children }: { layout: ScoreLayout; children
     const handle = within(event.target, MARK_HANDLES)
     const mouse = event.pointerType === 'mouse'
     if (!sheet || (mouse && event.button !== 0)) return
-    if (!overlaps(event.target, mouse) && (mouse || !handle)) return
+    if (!overlaps(event.target, mouse) && !handle) return
     const box = sheet.getBoundingClientRect()
     const zoom = zoomOf(sheet, box)
     const { clientX, clientY } = event
-    const aims = mouse ? underMouse : onHead
+    if (mouse && handle && onDrawnHandle(event.target, clientX, clientY)) return
+    const aims = mouse ? (handle ? onAnyHead : underMouse) : onHead
     if (!aims(layout, (clientX - box.left) / zoom, (clientY - box.top) / zoom)) {
       if (!within(event.target, mouse ? MARK : FREE_MARK)) return
       const reach = mouse ? 0 : spaceOf(layout) / 2
@@ -113,7 +122,7 @@ export function NotesFirst({ layout, children }: { layout: ScoreLayout; children
           if (isTap({ clientX, clientY }, ended)) tapThrough(ended)
         },
       )
-    if (handle) return passTap()
+    if (handle && !mouse) return passTap()
     event.stopPropagation()
     passed.current = true
     const grip = document
