@@ -476,6 +476,7 @@
       "rated": "Top rated"
     },
     "sort": "Sort",
+    "onlyFirst": "Showing the first {{most}}. Search to find others.",
     "songCount_one": "{{count}} song",
     "songCount_other": "{{count}} songs",
     "patternCount_one": "{{count}} pattern",

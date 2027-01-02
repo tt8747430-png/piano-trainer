@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { Button, Group, StatusMessage } from '@piano/ui'
+import { BROWSED_MOST } from '@/shared/api/public-library'
 import {
   EXPLORE_COLUMNS,
   EXPLORE_HEADINGS,
@@ -87,6 +88,11 @@ export function ExploreResults({
           ))}
         </Group>
       )}
+      {browse.kind === 'found' && browse.entries.length >= BROWSED_MOST ? (
+        <p className="px-1 text-base text-pretty text-muted-foreground">
+          {t('explore.onlyFirst', { most: BROWSED_MOST })}
+        </p>
+      ) : null}
       <ReportDialog itemId={reported} kind={kind} open={reporting} onOpenChange={setReporting} />
     </section>
   )

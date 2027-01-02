@@ -25,6 +25,7 @@ export const TAGS_MAX = 8
 
 export const RATED_MIN = 3
 
+export const BROWSED_MOST = 100
 export const PUBLISH_LIMIT_CODE = 'P0429'
 
 export interface PublicRating {

@@ -17,6 +17,7 @@ import {
   DESCRIPTION_MAX,
   isPublicLicence,
   isPublicType,
+  BROWSED_MOST,
   TAGS_MAX,
   RATED_MIN,
   type PublicEntry,
@@ -27,7 +28,6 @@ import {
 
 const ENTRY =
   'id, kind, title, author_id, saves, published_at, meta, flowOpening:body->flows->0->music->lines->0, opening:body->lines->0, sectionOpening:body->sections->0->lines->0, opening_hand'
-const LIMIT = 100
 const OPENING_HAND_LENGTH = 600
 
 interface EntryRow {
@@ -158,7 +158,7 @@ export function createSupabasePublicLibrary(backend: Backend, options?: NetOptio
         const data = answered(
           await filtered()
             .order(sort === 'saved' ? 'saves' : 'published_at', { ascending: false })
-            .limit(LIMIT),
+            .limit(BROWSED_MOST),
         )
         if (sort !== 'rated') {
           const known = await around(client, data)
@@ -170,7 +170,7 @@ export function createSupabasePublicLibrary(backend: Backend, options?: NetOptio
             .select('item_id')
             .gte('count', RATED_MIN)
             .order('average', { ascending: false })
-            .limit(LIMIT),
+            .limit(BROWSED_MOST),
         )
         const bestIds = best.flatMap((row) => (row.item_id ? [row.item_id] : []))
         const rated = bestIds.length === 0 ? [] : answered(await filtered().in('id', bestIds))
@@ -182,7 +182,7 @@ export function createSupabasePublicLibrary(backend: Backend, options?: NetOptio
         }
         return rows
           .toSorted((a, b) => score(b) - score(a) || b.published_at.localeCompare(a.published_at))
-          .slice(0, LIMIT)
+          .slice(0, BROWSED_MOST)
           .map((row) => entryOf(row, known))
       }),
     item: (id) =>

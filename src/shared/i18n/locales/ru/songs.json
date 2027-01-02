@@ -498,6 +498,7 @@
       "rated": "Лучшие"
     },
     "sort": "Сортировка",
+    "onlyFirst": "Показаны первые {{most}}. Остальное можно найти поиском.",
     "songCount_one": "{{count}} песня",
     "songCount_few": "{{count}} песни",
     "songCount_many": "{{count}} песен",
