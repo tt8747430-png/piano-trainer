@@ -28,6 +28,7 @@ export interface SheetLine {
 }
 
 interface SheetLineEvents {
+  onJoined(): void
   onChanged(revision: number): void
   onPlaying(place: LivePlace | null): void
 }

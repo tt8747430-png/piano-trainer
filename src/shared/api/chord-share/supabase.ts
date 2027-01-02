@@ -71,7 +71,7 @@ export function createSupabaseChordShare(backend: Backend, options?: NetOptions)
         if (error) throw serverError(error, status === 200 ? 403 : status)
         return data
       }),
-    open(id, { onChanged, onPlaying }): SheetLine {
+    open(id, { onJoined, onChanged, onPlaying }): SheetLine {
       let closed = false
       let send: (place: LivePlace | null) => void = () => undefined
       let leave: () => void = () => undefined
@@ -93,7 +93,9 @@ export function createSupabaseChordShare(backend: Backend, options?: NetOptions)
             const place: unknown = payload?.place
             onPlaying(isPlace(place) ? place : null)
           })
-          .subscribe()
+          .subscribe((status) => {
+            if (status === 'SUBSCRIBED') onJoined()
+          })
         send = (place) =>
           void channel.send({ type: 'broadcast', event: PLAYING, payload: { place } })
         leave = () => void client.removeChannel(channel)

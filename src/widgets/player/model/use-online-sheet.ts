@@ -48,6 +48,7 @@ export function useOnlineSheet(
     }
     let quiet: ReturnType<typeof setTimeout> | undefined
     line.current = port.open(linkId, {
+      onJoined: () => void catchUp(),
       onChanged: (next) => {
         if (next > revision()) void catchUp()
       },
