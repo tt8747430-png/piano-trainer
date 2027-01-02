@@ -3,27 +3,29 @@ import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
 import { createWebAudioOutput } from '@/shared/api/audio'
-import { createWebArranger, type MidiDevice } from '@/shared/api/midi'
+import { createWebArranger, type MidiStatus } from '@/shared/api/midi'
 import { pretendKeyboard } from '@/shared/api/midi/testing/port'
 import { allLocalesReady } from '@/shared/i18n'
 import { ServicesProvider } from '@/shared/lib/services'
 import { RecordingBar } from './RecordingBar'
 import '@/styles/index.css'
 
-const ROLAND: MidiDevice = {
-  name: 'Roland FP-30X',
-  manufacturer: 'Roland',
-  input: true,
-  output: false,
-}
-
-it.each<[string, readonly MidiDevice[], string]>([
-  ['the keyboard it hears', [ROLAND], 'MIDI keyboard: Roland FP-30X'],
-  ['that none is connected', [], 'No keyboard connected'],
-])('names %s', async (_, devices, words) => {
+it.each<[string, MidiStatus, string]>([
+  [
+    'the keyboard it hears',
+    { state: 'connected', devices: ['Roland FP-30X'] },
+    'MIDI keyboard: Roland FP-30X',
+  ],
+  [
+    'how many it hears',
+    { state: 'connected', devices: ['Roland FP-30X', 'P-45'] },
+    'MIDI keyboard: 2 devices',
+  ],
+  ['that none is connected', { state: 'no-device' }, 'MIDI keyboard: No device'],
+])('names %s', async (_, status, words) => {
   await allLocalesReady()
   await page.viewport(1280, 800)
-  const midi = { ...pretendKeyboard().port, devices: () => devices }
+  const midi = { ...pretendKeyboard().port, current: () => status }
   await render(
     <SettingsStoreProvider store={createSettingsStore()}>
       <ServicesProvider

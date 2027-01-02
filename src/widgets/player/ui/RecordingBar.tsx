@@ -3,20 +3,9 @@ import { Button } from '@piano/ui'
 import { Metronome, Square } from 'lucide-react'
 import { useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
-import { selectMidi, selectRecorder, useSettings, useSettingsStoreApi } from '@/entities/settings'
-import { useMidiDevices } from '@/features/playback'
+import { selectRecorder, useSettings, useSettingsStoreApi } from '@/entities/settings'
+import { useMidiSummary } from '@/features/playback'
 import { setRecorderClick, type RecorderProgressSource } from '@/features/edit-score'
-
-function useDeviceName(): string {
-  const { t } = useTranslation(['editor', 'common'])
-  const chosen = useSettings((state) => selectMidi(state).device)
-  const heard = useMidiDevices().find(
-    ({ input, name }) => input && (chosen === null || chosen === name),
-  )
-  return heard
-    ? t('recordingBar.device', { name: heard.name })
-    : t('common:midiSettings.devices.none')
-}
 
 interface Recording {
   readonly progress: RecorderProgressSource
@@ -46,7 +35,7 @@ export function RecordingBar({
   const { t } = useTranslation(['editor', 'common'])
   const settings = useSettingsStoreApi()
   const { click } = useSettings(selectRecorder)
-  const device = useDeviceName()
+  const keyboard = useMidiSummary()
   return (
     <section
       aria-label={t('recordingBar.label')}
@@ -60,7 +49,7 @@ export function RecordingBar({
         <Status {...recording} />
       </p>
       <span className="hidden min-w-0 truncate text-sm text-muted-foreground lg:inline">
-        {device}
+        {t('recordingBar.device', { name: keyboard })}
       </span>
       <Button
         tone="ghost"
