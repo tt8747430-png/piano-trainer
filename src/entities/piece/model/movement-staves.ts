@@ -5,7 +5,7 @@ import { parseStaff } from './parse-staff'
 import { playersOf } from './players'
 import { playersRecast } from './recast-layouts'
 import type { VoicePlaceOf } from './restaff'
-import type { Flow, FlowCast, FlowMusic } from './types'
+import type { Flow, FlowCast, FlowMusic, PlayerId } from './types'
 
 const otherMovements = ({ flow }: Draft): readonly Flow[] => [
   ...(flow?.before ?? []),
@@ -20,6 +20,17 @@ export const notesElsewhere = (draft: Draft, place: number): readonly (readonly 
 export const isUsedElsewhere = (draft: Draft, place: number): boolean =>
   notesElsewhere(draft, place).some((notes) => notes.length > 0) ||
   otherMovements(draft).some(({ music }) => (music.staves?.[place]?.extra?.bars.length ?? 0) > 0)
+
+export function playingThroughout(draft: Draft, id: PlayerId): Draft {
+  const { flow } = draft
+  if (!flow) return draft
+  const joined = <Cast extends FlowCast>(cast: Cast): Cast =>
+    cast.players ? { ...cast, players: [...cast.players, id] } : cast
+  return {
+    ...draft,
+    flow: { ...joined(flow), before: flow.before.map(joined), after: flow.after.map(joined) },
+  }
+}
 
 function musicRestaffed(
   before: Draft,

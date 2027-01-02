@@ -1,7 +1,9 @@
 import { playersOf, ownStavesOf, type Draft, type Player, type StaffName } from '@/entities/piece'
+import { sameValue } from '@/shared/lib'
 import { isSingleStaff, staffPlace } from '@piano/music/notation'
 import { instrumentInfo, type InstrumentId } from '../make-song'
 import { knownInstrument, unnumbered } from './instrument-ranges'
+import { changedThroughout } from './staves'
 
 const numberedName = (name: StaffName, number: number | undefined): StaffName => {
   const said = (text: string) =>
@@ -32,15 +34,17 @@ export function playersNumbered(draft: Draft, instrument: InstrumentId | undefin
       { places, name: numberedName(name, alike.length > 1 ? at + 1 : undefined) },
     ]),
   )
-  const staves = draft.staves.map((staff, place) => {
-    const given = [...names.values()].find(({ places }) => places.includes(place))
-    return given && knownInstrument(staff.name) === instrument
-      ? { ...staff, name: given.name }
-      : staff
+  const numbered = changedThroughout(draft, (movement) => {
+    const staves = movement.staves.map((staff, place) => {
+      const given = [...names.values()].find(({ places }) => places.includes(place))
+      return given && knownInstrument(staff.name) === instrument
+        ? { ...staff, name: given.name }
+        : staff
+    })
+    return sameValue(staves, movement.staves) ? movement : { ...movement, staves }
   })
   return {
-    ...draft,
-    staves,
+    ...numbered,
     players: (draft.players ?? players).map((player) => {
       const given = names.get(player.id)
       if (!given) return player

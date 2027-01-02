@@ -6,6 +6,7 @@ import {
   isUsedElsewhere,
   ownStavesOf,
   playersOf,
+  playingThroughout,
   UNDIVIDED,
   type DivisiChange,
   type Draft,
@@ -72,7 +73,10 @@ export function addPlayer(draft: Draft, at: number, added: NewInstrument): Draft
     kind: choirVoiceOf(added.name) ? 'section' : 'solo',
     instruments: [instrument],
   }
-  return playersNumbered({ ...next, players: [...players, player] }, knownInstrument(added.name))
+  return playersNumbered(
+    playingThroughout({ ...next, players: [...players, player] }, id),
+    knownInstrument(added.name),
+  )
 }
 
 export function removeStaves(draft: Draft, place: number, count: number): Draft {

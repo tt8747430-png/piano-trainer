@@ -156,7 +156,7 @@ export {
 export { runsWith, runsWithin, runsWithout } from './model/extra-staves'
 export { countedRef, movesCarried, rebarred, resectioned, retimed, UNDIVIDED } from './model/rebar'
 export { inItsStaff, restaffed, withPianoAt } from './model/restaff'
-export { isUsedElsewhere, movementsRestaffed } from './model/movement-staves'
+export { isUsedElsewhere, movementsRestaffed, playingThroughout } from './model/movement-staves'
 export { canReduceToPiano, pianoReduction } from './model/piano-reduction'
 export { noteStaff, soundOfInstrument } from './model/staff-sounds'
 export {

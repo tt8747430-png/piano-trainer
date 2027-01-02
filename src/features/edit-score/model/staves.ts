@@ -41,6 +41,10 @@ function restaffedThroughout(
   return movementsRestaffed(draft, restaff(draft), inItsStaff(placeOf), restaff)
 }
 
+export function changedThroughout(draft: Draft, change: (movement: Draft) => Draft): Draft {
+  return change(draft) === draft ? draft : restaffedThroughout(draft, (place) => place, change)
+}
+
 export function addStaff(
   draft: Draft,
   place: number,
@@ -185,12 +189,14 @@ export const setInstrumentOf = (
   place: number,
   instrument: StaffInstrument,
 ): Draft => {
-  const next = setStaffInstrument(draft, place, instrument)
+  const next = changedThroughout(draft, (movement) =>
+    setStaffInstrument(movement, place, instrument),
+  )
   return next === draft ? draft : withOwnerOf(next, place, next.staves[place]?.name, true)
 }
 
 export function renameStaffOf(draft: Draft, place: number, text: string): Draft {
-  const next = renameStaff(draft, place, text)
+  const next = changedThroughout(draft, (movement) => renameStaff(movement, place, text))
   return next === draft ? draft : withOwnerOf(next, place, next.staves[place]?.name, false)
 }
 
@@ -200,9 +206,10 @@ export function renamePlayer(draft: Draft, id: string, text: string): Draft {
   if (!player) return draft
   const name = staffName(text)
   const [only, more] = player.instruments
-  const renamed = (only && more === undefined ? only.staves : [])
-    .filter(isSingleStaff)
-    .reduce((kept, staff) => renameStaff(kept, staffPlace(staff), text), draft)
+  const staves = (only && more === undefined ? only.staves : []).filter(isSingleStaff)
+  const renamed = changedThroughout(draft, (movement) =>
+    staves.reduce((kept, staff) => renameStaff(kept, staffPlace(staff), text), movement),
+  )
   const { name: _was, ...nameless } = player
   const changed = name === undefined ? nameless : { ...nameless, name }
   if (sameValue(changed, player) && renamed === draft) return draft

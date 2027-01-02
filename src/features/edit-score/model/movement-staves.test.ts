@@ -16,7 +16,8 @@ import { singleStaff } from '@piano/music/notation'
 import { addExtraStaff, removeExtraStaves } from './extra-staves'
 import { placesMoved } from './places-beside'
 import { createEditorStore } from './store'
-import { addStaff, orderStaves, removeStaff } from './staves'
+import { addPlayer, changeInstrument } from './instruments'
+import { addStaff, orderStaves, removeStaff, renamePlayer, renameStaffOf } from './staves'
 
 const FIRST: PieceMusic = {
   key: 'C',
@@ -119,4 +120,38 @@ it('an extra piano staff stands empty in the other movements, and stays while on
   const without = removeExtraStaves(createEditorStore(first, () => undefined).getState()).draft
   expect(without.staves[3]?.extra?.bars).toEqual([])
   expect(second(without).staves?.[3]?.extra?.bars).toEqual([{ first: 0, last: 0 }])
+})
+
+const named = (music: PieceMusic) => music.staves?.map(({ name }) => name)
+const CELLIST = playersOf(SUITE).find(({ name }) => name === 'Cello')?.id ?? ''
+
+it.each([
+  ['a staff', renameStaffOf(SUITE, 2, 'Bassoon')],
+  ['a player', renamePlayer(SUITE, CELLIST, 'Bassoon')],
+])('renames %s in every movement', (_, draft) => {
+  expect(named(writeDraft(draft))).toEqual(['Flute', 'Violin', 'Bassoon'])
+  expect(named(second(draft))).toEqual(['Flute', 'Violin', 'Bassoon'])
+  expect(notes(second(draft))?.[2]).toBe(CELLO)
+})
+
+it('changes an instrument, its clef and its transposition in every movement', () => {
+  const draft = changeInstrument(SUITE, 1, { name: 'Viola', clef: 'alto', transposition: -2 })
+  for (const music of [writeDraft(draft), second(draft)])
+    expect(music.staves?.[1]).toMatchObject({ name: 'Viola', clef: 'alto', transposition: -2 })
+})
+
+it('adds a player to a movement that lists its players', () => {
+  const chosen = focusFlow(setFlowPlayers(SECOND, later, [CELLIST]), 'f1')
+  const draft = addPlayer(readDraft(chosen), 3, { name: 'Harp' })
+  const harp = playersOf(draft).find(({ name }) => name === 'Harp')?.id
+  const casts = flowCasts(writeDraft(draft))
+  expect(casts.find(({ id }) => id === later)?.players).toEqual([CELLIST, harp])
+  expect(casts.find(({ id }) => id === 'f1')?.players).toBeUndefined()
+})
+
+it('numbers players of one instrument in every movement', () => {
+  const draft = addPlayer(SUITE, 2, { name: 'Violin' })
+  const numbered = ['Flute', 'Violin 1', 'Violin 2', 'Cello']
+  expect(named(writeDraft(draft))).toEqual(numbered)
+  expect(named(second(draft))).toEqual(numbered)
 })
