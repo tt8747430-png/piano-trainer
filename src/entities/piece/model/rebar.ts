@@ -65,17 +65,32 @@ export function movesCarried(
   return changed ? carried : draft
 }
 
-export const retimed = (draft: Draft, ticks: (at: Tick) => readonly Tick[]): Draft =>
-  withMoves(draft, (moves) =>
-    movesAgain(moves, 'tick', (at, parts) => ticks(at).map((tick) => [tick, parts] as const)),
-  )
+const movesTo =
+  (by: Counted, places: (at: number) => readonly number[]) =>
+  (moves: Moves): Moves =>
+    movesAgain(moves, by, (at, parts) => places(at).map((place) => [place, parts] as const))
 
-export const resectioned = (draft: Draft, held: readonly number[]): Draft =>
-  withMoves(draft, (moves) =>
-    movesAgain(moves, 'section', (at, parts) =>
-      held.flatMap((section, i) => (section === at ? [[i, parts] as const] : [])),
-    ),
-  )
+export const layoutsRetimed = (
+  layouts: SongLayouts,
+  ticks: (at: Tick) => readonly Tick[],
+): SongLayouts => layoutsMoved(layouts, movesTo('tick', ticks))
+
+export const layoutsResectioned = (
+  layouts: SongLayouts,
+  sections: (at: number) => readonly number[],
+): SongLayouts => layoutsMoved(layouts, movesTo('section', sections))
+
+export const retimed = (draft: Draft, ticks: (at: Tick) => readonly Tick[]): Draft => ({
+  ...draft,
+  layouts: layoutsRetimed(draft.layouts, ticks),
+})
+
+export const resectioned = (draft: Draft, held: readonly number[]): Draft => ({
+  ...draft,
+  layouts: layoutsResectioned(draft.layouts, (at) =>
+    held.flatMap((section, i) => (section === at ? [i] : [])),
+  ),
+})
 
 function barMovesAgain(moves: Moves, bars: BarsHeld): Moves {
   return movesAgain(moves, 'bar', (at, parts) =>

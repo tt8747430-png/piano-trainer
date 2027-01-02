@@ -49,6 +49,15 @@ export function readPedalLine(text: string | undefined, pieceId: PieceId): Pedal
   )
 }
 
+export function savedPedalLine(text: string): PedalEvent[] | null {
+  try {
+    return readPedalLine(text, 'saved')
+  } catch (error) {
+    if (error instanceof ContentError) return null
+    throw error
+  }
+}
+
 export const writePedalLine = (events: readonly PedalEvent[]): string =>
   pedalLine(events)
     .map(

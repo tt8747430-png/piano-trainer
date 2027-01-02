@@ -162,6 +162,69 @@ describe('a version whose original gained or lost bars', () => {
     })
   })
 
+  it('moves its own pedal line with the bars, and the original’s with bars of its own', () => {
+    const pedalled = (chords: string, tune: string, pedal?: string) =>
+      song({ chords, tune, more: pedal === undefined ? {} : { pedal } })
+    const own = pedalled('{verse} C C C C', 'C4 D4 E4 F4', 'down@4 up@8 down@12 up@16')
+    const longer = pedalled('{verse} C C C C C C', 'A3 C4 D4 B3 E4 F4')
+    expect(followed(ORIGINAL, own, longer).flow?.pedal).toBe('down@8 up@12 down@20 up@24')
+    const shorter = pedalled('{verse} C C C', 'C4 E4 F4')
+    expect(followed(ORIGINAL, own, shorter).flow?.pedal).toBe('down@8 up@12')
+    const added = pedalled('{verse} C C C C C', 'A3 C4 D4 E4 F4')
+    const edited = pedalled('{verse} C C C C', 'C4 D4 E4 F4', 'down@4 up@8')
+    expect(followed(ORIGINAL, added, edited).flow?.pedal).toBe('down@8 up@12')
+  })
+
+  it('keeps its own pedal line when the line cannot be read', () => {
+    const own = song({ chords: '{verse} C C C C', tune: 'C4 D4 E4 F4', more: { pedal: 'stamp@4' } })
+    const longer = song({ chords: '{verse} C C C C C', tune: 'A3 C4 D4 E4 F4' })
+    expect(followed(ORIGINAL, own, longer).flow?.pedal).toBe('stamp@4')
+  })
+
+  it('keeps its words, its lyrics and its piano at their staff when a staff comes above it', () => {
+    const scored = (...names: string[]) =>
+      song({
+        chords: '{verse} C C C C',
+        more: {
+          staves: names.map((name) => ({
+            name,
+            notes: bars(name === 'Voice' ? 'C4 D4 E4 F4' : 'E5 E5 E5 E5'),
+          })),
+        },
+      })
+    const sung = (written: ReturnType<typeof scored>, on: number) => ({
+      lyricsOn: on,
+      pianoAt: on,
+      flows: written.flows.map(({ id, music }) => ({
+        id,
+        music: { ...music, words: [{ on, verses: ['la la la la'] }] },
+      })),
+    })
+    const edited = scored('Flute', 'Voice')
+    const { changes } = followed(scored('Voice'), sung(scored('Voice'), 0), edited)
+    expect(changesApplied(edited, changes)).toMatchObject(sung(edited, 1))
+  })
+
+  it('moves the signs of its own layout with their beat and their section', () => {
+    const laid = (written: Written, moves: object) => ({
+      ...song(written),
+      layouts: { score: { moves } },
+    })
+    const original = song({ chords: '{verse} C C / {chorus} C C', tune: 'C4 D4 E4 F4' })
+    const mine = laid(
+      { chords: '{verse} C C / {chorus} C C', tune: 'C4 D4 E4 F4' },
+      { 'tempo@60480': LATER, 'section@1': LATER },
+    )
+    const edited = song({
+      chords: '{intro} C / {verse} C C / {chorus} C C',
+      tune: 'A3 C4 D4 E4 F4',
+    })
+    const { changes } = followed(original, mine, edited)
+    expect(changesApplied(edited, changes)).toMatchObject({
+      layouts: { score: { moves: { 'tempo@100800': LATER, 'section@2': LATER } } },
+    })
+  })
+
   it('moves the labels of each movement with the bars of that movement alone', () => {
     const suite = (first: string, second: string, at?: number) => ({
       flows: [

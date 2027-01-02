@@ -21,7 +21,7 @@ import { isKeyText } from './key-text'
 import { sectionToken } from './section-mark'
 import { musicOf, type PieceMusic } from './music'
 import { HAND_IDS, type HandId } from './parse-hands'
-import { readPedalLine, writePedalLine } from './pedal-line'
+import { savedPedalLine, writePedalLine } from './pedal-line'
 import { savedNotation } from './piece-layout'
 import { playersOf, savedPlayerGroups, savedPlayers } from './players'
 import { savedSongLayouts } from './song-layouts'
@@ -274,13 +274,8 @@ function savedWords(saved: unknown): Words[] {
 
 function savedPedal(saved: unknown): string | undefined {
   if (typeof saved !== 'string') return undefined
-  try {
-    const line = writePedalLine(readPedalLine(saved, 'saved'))
-    return line === '' ? undefined : line
-  } catch (error) {
-    if (error instanceof ContentError) return undefined
-    throw error
-  }
+  const line = writePedalLine(savedPedalLine(saved) ?? [])
+  return line === '' ? undefined : line
 }
 
 const MENDED = { key: 'C', meter: '4/4', tempo: 80 } as const

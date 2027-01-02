@@ -1,12 +1,15 @@
-import type { BarRun } from '@piano/music'
+import type { BarRun, Tick } from '@piano/music'
 import { isCount, isRecord, listOf, recordOf } from '@/shared/lib'
 import { barPrint, barsOf, barsOfLine, linesOf, textOfBars } from './bar-prints'
 import { NO_CHORD } from './bar-tokens'
-import { runsHeld, type BarsHeld } from './extra-staves'
+import { barMove, pedalMoved, type BarMove } from './bar-moves'
+import { barTicksOf } from './chart'
+import { runsHeld } from './extra-staves'
 import { FIRST_FLOW } from './flows'
 import { placesShown, type PlacedSong } from './movement-places'
 import { savedPlayers } from './players'
-import { layoutsRebarred, playersRebarred } from './rebar'
+import { layoutsRebarred, layoutsResectioned, layoutsRetimed, playersRebarred } from './rebar'
+import { musicOfSaved } from './saved-music'
 import { savedSongLayouts } from './song-layouts'
 import {
   changesBetween,
@@ -31,6 +34,7 @@ import type {
   MusicChanges,
   MusicPrints,
   Player,
+  SongLayouts,
   TextChanges,
 } from './types'
 
@@ -390,11 +394,6 @@ function linesMerged(
   return lines.map((line) => line.join(' '))
 }
 
-interface BarMove {
-  readonly to: (bar: number) => number | undefined
-  readonly held: BarsHeld
-}
-
 function barBeatMoved(at: unknown, move: BarMove): unknown {
   if (!isRecord(at) || typeof at.bar !== 'number') return undefined
   const to = move.to(at.bar - 1)
@@ -431,12 +430,35 @@ const extraMoved = (extra: unknown, move: BarMove): unknown =>
       }
     : extra
 
-type FieldMoves = Readonly<Record<string, (value: unknown, move: BarMove) => unknown>>
+interface FlowMove extends BarMove {
+  readonly staffTo: (staff: number) => number | undefined
+}
+
+function staffMoved(on: unknown, { staffTo }: FlowMove): unknown {
+  return typeof on === 'number' ? staffTo(on) : on
+}
+
+const wordsMoved = (words: unknown, move: FlowMove): unknown =>
+  Array.isArray(words)
+    ? words.flatMap((line: unknown) => {
+        if (!isRecord(line)) return []
+        const on = staffMoved(line.on, move)
+        return on === undefined ? [] : [{ ...line, on }]
+      })
+    : words
+
+type FieldMoves = Readonly<Record<string, (value: unknown, move: FlowMove) => unknown>>
 
 const STAFF_MOVES: FieldMoves = { spans: spansMoved, extra: extraMoved }
-const FLOW_MOVES: FieldMoves = { handSpans: handSpansMoved, ossiaSpans: handSpansMoved }
+const FLOW_MOVES: FieldMoves = {
+  handSpans: handSpansMoved,
+  ossiaSpans: handSpansMoved,
+  pedal: pedalMoved,
+  words: wordsMoved,
+}
+const SONG_MOVES: FieldMoves = { lyricsOn: staffMoved, pianoAt: staffMoved }
 
-const fieldsMoved = (fields: Body, moves: FieldMoves, move: BarMove): Body =>
+const fieldsMoved = (fields: Body, moves: FieldMoves, move: FlowMove): Body =>
   Object.fromEntries(
     Object.entries(fields).map(([field, value]) => [
       field,
@@ -447,24 +469,28 @@ const fieldsMoved = (fields: Body, moves: FieldMoves, move: BarMove): Body =>
 const changesMoved = <Changes extends FieldChanges>(
   changes: Changes,
   moves: FieldMoves,
-  move: BarMove,
+  move: FlowMove,
 ): Changes => (changes.set ? { ...changes, set: fieldsMoved(changes.set, moves, move) } : changes)
 
-function moveBy(bars: readonly Slot[], side: 'mine' | 'now'): BarMove {
-  const places = new Map(bars.map((slot, at) => [slot[side], at]))
-  return {
-    to: (bar) => places.get(bar),
-    held: bars.map((slot) => {
-      const bar = slot[side]
-      return bar === undefined ? [] : [bar]
-    }),
-  }
+function sectionsOf(chords: readonly ChordCell[]): number[] {
+  let section = 0
+  return chords.map(({ head }, bar) => {
+    if (bar > 0 && head !== NO_HEAD) section += 1
+    return section
+  })
+}
+
+function ticksOf({ key, meter, tempo, pattern, lines }: Body): readonly Tick[] {
+  const read = musicOfSaved({
+    flows: [{ id: FIRST_FLOW, music: { key, meter, tempo, pattern, lines } }],
+  })
+  return read ? barTicksOf({ id: 'version', kind: 'song', title: '', ...read }) : []
 }
 
 interface MergedFlow {
   readonly music: Body
-  readonly mine: BarsHeld
-  readonly now: BarsHeld
+  readonly mine: FlowMove
+  readonly now: FlowMove
 }
 
 function flowMerged(changes: FlowChanges, before: FlowPrints, now: Body): MergedFlow {
@@ -476,8 +502,30 @@ function flowMerged(changes: FlowChanges, before: FlowPrints, now: Body): Merged
   const mine = sideWith(was, lines ? changes : { ...changes, lines: undefined }, texts)
   const [toMine, toNow] = [alignment(was.grid, mine.grid), alignment(was.grid, source.grid)]
   const bars = slotsOf(barCount(mine.grid), barCount(source.grid), toMine.bars, toNow.bars)
-  const fromMine = moveBy(bars, 'mine')
-  const fromNow = moveBy(bars, 'now')
+  const merged = linesMerged(was.grid.chords, mine.grid.chords, source.grid.chords, bars, texts)
+  const after = {
+    ticks: ticksOf({ ...fieldsWith(now, WHOLE_FLOW_FIELDS, changes), lines: merged }),
+    sections: sectionsOf(sideOfMusic({ lines: merged }, texts).grid.chords),
+  }
+  const staffSlots = slotsOf(
+    mine.grid.staves.length,
+    source.grid.staves.length,
+    toMine.staves,
+    toNow.staves,
+  )
+  const moveOf = (side: 'mine' | 'now', { grid }: Side): FlowMove => {
+    const staves = new Map(staffSlots.map((slot, at) => [slot[side], at]))
+    return {
+      ...barMove(
+        bars.map((slot) => slot[side]),
+        sectionsOf(grid.chords),
+        after,
+      ),
+      staffTo: (staff) => staves.get(staff),
+    }
+  }
+  const fromMine = moveOf('mine', mine)
+  const fromNow = moveOf('now', source)
 
   const handsMerged = (field: 'hands' | 'ossia'): Body | undefined => {
     const of = (hand: Hand) =>
@@ -496,12 +544,7 @@ function flowMerged(changes: FlowChanges, before: FlowPrints, now: Body): Merged
       : { ...(rh === undefined ? {} : { rh }), ...(lh === undefined ? {} : { lh }) }
   }
 
-  const staves = slotsOf(
-    mine.grid.staves.length,
-    source.grid.staves.length,
-    toMine.staves,
-    toNow.staves,
-  ).map((slot) => {
+  const staves = staffSlots.map((slot) => {
     const change = slot.mine === undefined ? undefined : changes.staves?.at?.[slot.mine]
     const fields = recordOf(cellAt(listOf(now.staves), slot.now))
     return {
@@ -529,32 +572,45 @@ function flowMerged(changes: FlowChanges, before: FlowPrints, now: Body): Merged
       WHOLE_FLOW_FIELDS,
       changesMoved(changes, FLOW_MOVES, fromMine),
     ),
-    lines: linesMerged(was.grid.chords, mine.grid.chords, source.grid.chords, bars, texts),
+    lines: merged,
     ...(staves.length > 0 ? { staves } : {}),
     ...(hands ? { hands } : {}),
     ...(ossia ? { ossia } : {}),
   }
-  return { music, mine: fromMine.held, now: fromNow.held }
+  return { music, mine: fromMine, now: fromNow }
 }
 
-const isInPlace = (bars: BarsHeld): boolean => bars.every(([bar], at) => bar === at)
+const isInPlace = ({ held }: BarMove): boolean => held.every(([bar], at) => bar === at)
 
 const hasDivisi = (players: readonly Player[]): boolean =>
   players.some(({ instruments }) => instruments.some(({ divisi }) => divisi !== undefined))
 
-type BarsByFlow = readonly (readonly [FlowId, BarsHeld])[]
+type MovesByFlow = readonly (readonly [FlowId, FlowMove])[]
 
-function songRebarred(song: Body, flows: BarsByFlow): Body {
-  const moved = flows.filter(([, bars]) => !isInPlace(bars))
+const placeIn = (to: number | undefined): readonly number[] => (to === undefined ? [] : [to])
+
+const layoutsFollowing = (layouts: SongLayouts, move: BarMove): SongLayouts =>
+  layoutsResectioned(
+    layoutsRetimed(layoutsRebarred(layouts, move.held), (tick) => placeIn(move.tickTo(tick))),
+    (section) => placeIn(move.sectionTo(section)),
+  )
+
+function songRestaffed(song: Body, [first]: MovesByFlow): Body {
+  return first ? fieldsMoved(song, SONG_MOVES, first[1]) : song
+}
+
+function songMoved(whole: Body, flows: MovesByFlow): Body {
+  const song = songRestaffed(whole, flows)
+  const moved = flows.filter(([, move]) => !isInPlace(move))
   if (moved.length === 0) return song
   const layouts = savedSongLayouts(song.layouts)
   const players = savedPlayers(song.players)
   const placed = moved.reduce<PlacedSong>(
-    (was, [id, bars]) => {
+    (was, [id, move]) => {
       const shown = placesShown(was, FIRST_FLOW, id)
       const rebarred = {
-        ...(shown.layouts ? { layouts: layoutsRebarred(shown.layouts, bars) } : {}),
-        ...(shown.players ? { players: playersRebarred(shown.players, bars) } : {}),
+        ...(shown.layouts ? { layouts: layoutsFollowing(shown.layouts, move) } : {}),
+        ...(shown.players ? { players: playersRebarred(shown.players, move.held) } : {}),
       }
       return placesShown(rebarred, id, FIRST_FLOW)
     },
@@ -604,13 +660,13 @@ export function changesRenumbered(
     const merged = flowMerged(change ?? {}, was, music)
     return change ? { cast, ...merged } : { cast, ...merged, music }
   })
-  const barsOfFlows = (side: 'mine' | 'now'): BarsByFlow =>
+  const movesOfFlows = (side: 'mine' | 'now'): MovesByFlow =>
     flows.flatMap((flow) => ('mine' in flow ? [[flow.cast.id, flow[side]] as const] : []))
   return changesBetween(source, {
     ...fieldsWith(
-      songRebarred(source, barsOfFlows('now')),
+      songMoved(source, movesOfFlows('now')),
       SONG_FIELDS,
-      changes.set ? { ...changes, set: songRebarred(changes.set, barsOfFlows('mine')) } : changes,
+      changes.set ? { ...changes, set: songMoved(changes.set, movesOfFlows('mine')) } : changes,
     ),
     flows: flows.map(({ cast, music }) => ({ ...cast, music })),
   })
