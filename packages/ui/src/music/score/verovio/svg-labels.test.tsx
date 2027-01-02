@@ -32,3 +32,22 @@ describe('nameSystemsByInstrument', () => {
     )
   })
 })
+
+it('writes one name in place of a name on two lines, in the middle of its staff', () => {
+  const holder = document.createElement('div')
+  const second = '<tspan class="lb"/><tspan class="text" x="600" y="1160"><tspan>B</tspan></tspan>'
+  holder.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg">${system(0, 500, 'Cl.').replace('</text>', `${second}</text>`)}</svg>`
+  const svg = holder.querySelector('svg')
+  if (!svg) throw new Error('no svg')
+  nameSystemsByInstrument(svg, {
+    measures: [
+      {
+        startTick: 0,
+        labels: [{ staff: 'treble', tick: 0, text: 'Piccolo', kind: 'instrument' }],
+      },
+    ],
+  })
+  const name = svg.querySelector('g.labelAbbr text')
+  expect(name?.textContent).toBe('Piccolo')
+  expect(name?.getAttribute('y')).toBe('1010')
+})

@@ -66,7 +66,12 @@ export function nameSystemsByInstrument(
       const [nearest] = staves.toSorted((a, b) => Math.abs(a.middle - y) - Math.abs(b.middle - y))
       const name = nearest?.staff ? named.get(nearest.staff) : undefined
       const shown = text.querySelector('tspan.text > tspan') ?? text.querySelector('tspan')
-      if (name && shown) shown.textContent = name
+      if (!name || !shown) continue
+      shown.textContent = name
+      const others = [...text.querySelectorAll('tspan.text[y]')]
+      const heights = [y, ...others.map((line) => Number(line.getAttribute('y')))]
+      text.setAttribute('y', String((Math.min(...heights) + Math.max(...heights)) / 2))
+      for (const other of [...others, ...text.querySelectorAll('tspan.lb')]) other.remove()
     }
   }
 }
