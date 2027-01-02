@@ -2,7 +2,6 @@ import { scaleFace, toneMark, type KeyMark, type KeyMarks } from '@piano/ui/musi
 import {
   keyboardRange,
   keyScale,
-  MIDDLE_C,
   midi,
   PIANO,
   pitchClass,
@@ -18,9 +17,7 @@ import { chordSounds, intervalSounds, walkSounds, type NoteSound } from '@/share
 import type { Asks } from './draw'
 import { placedTriad } from './numeral-triad'
 import type { CadenceVoicing } from './ladders/cadences'
-import type { Question } from './round-machine'
-
-const QUIZ_RANGE: KeyRange = { from: MIDDLE_C, to: midi(76) }
+import { dominantSeventh, type Question } from './round-machine'
 
 const LINE_TEMPO = 200
 const ROLE_TEMPO = 76
@@ -127,18 +124,15 @@ const cadenceOf = (question: Question): CadenceVoicing | undefined =>
       ? question.cadence?.voicing
       : undefined
 
-const READING_LEAST: KeyRange = { from: midi(48), to: midi(71) }
-
-export function roundRange(asks: Asks, question: Question, least?: KeyRange): KeyRange {
-  if (asks.kind === 'notes')
-    return keyboardRange(
-      [...asks.notes.map((n) => n.key), ...targetKeys(question)],
-      least ?? READING_LEAST,
-    )
+export function roundRange(asks: Asks, question: Question, least: KeyRange): KeyRange {
   const cadence = cadenceOf(question)
   return keyboardRange(
-    cadence ? [...targetKeys(question), ...cadenceChords(cadence).flat()] : targetKeys(question),
-    least ?? QUIZ_RANGE,
+    [
+      ...targetKeys(question),
+      ...(asks.kind === 'notes' ? asks.notes.map((n) => n.key) : []),
+      ...(cadence ? cadenceChords(cadence).flat() : []),
+    ],
+    least,
   )
 }
 
@@ -255,12 +249,12 @@ function oneKey(
   }
 }
 
-function octaveOfPlaying(keys: readonly Midi[], played: readonly Midi[]): number {
+function octaveOfPlaying(keys: readonly Midi[], played: readonly Midi[], shown: KeyRange): number {
   const lowest = Math.min(...keys)
   const highest = Math.max(...keys)
   const shifts = [0, 1, -1, 2, -2, 3, -3, 4, -4]
     .map((octaves) => octaves * OCTAVE)
-    .filter((shift) => lowest + shift >= PIANO.from && highest + shift <= PIANO.to)
+    .filter((shift) => lowest + shift >= shown.from && highest + shift <= shown.to)
   const shared = (shift: number) =>
     played.filter((key) => keys.some((own) => own + shift === key)).length
   return shifts.reduce((best, shift) => (shared(shift) > shared(best) ? shift : best), 0)
@@ -270,6 +264,7 @@ export function answerKeys(
   question: Question,
   selected: readonly Midi[],
   named: DegreeName,
+  shown: KeyRange = PIANO,
 ): CheckedKeys {
   if (question.mode === 'read-note')
     return oneKey(selected, question.key, question.spelled, new Map())
@@ -283,8 +278,11 @@ export function answerKeys(
   const keys = placed(question)
   if (question.mode === 'key-degrees') return degreeKeys(keys, selected, named)
   const answer = keys.map((key) => key.midi)
-  const shift = octaveOfPlaying(answer, selected)
-  const { marks, wrong, missing } = checkedKeys(selected, {
+  const shift = octaveOfPlaying(answer, selected, shown)
+  const seventh = dominantSeventh(question)
+  const sevenths = selected.filter((key) => pitchClass(key) === seventh?.pitchClass)
+  const asked = selected.filter((key) => !sevenths.includes(key))
+  const { marks, wrong, missing } = checkedKeys(asked, {
     keys: answer.map((key) => midi(key + shift)),
     marks: new Map(
       keys.map((key) => [
@@ -293,5 +291,6 @@ export function answerKeys(
       ]),
     ),
   })
-  return { marks: new Map([...marks, ...missing]), wrong }
+  const added = seventh ? sevenths.map((key) => [key, toneMark(seventh)] as const) : []
+  return { marks: new Map([...marks, ...added, ...missing]), wrong }
 }

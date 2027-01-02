@@ -55,7 +55,7 @@ function Tiles({
   )
 }
 
-export interface OfferedChords {
+interface OfferedChords {
   readonly inKey: readonly Chord[]
   readonly borrowed: readonly Chord[]
   readonly next: readonly Chord[]

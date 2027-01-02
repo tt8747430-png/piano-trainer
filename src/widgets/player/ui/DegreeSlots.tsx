@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { useDegreeName, type Question } from '@/features/trainer'
+import { givenNotes, useDegreeName, type Question } from '@/features/trainer'
 import { pitchClass, type Midi } from '@piano/music'
 import { cn, useNoteSpelling } from '@piano/ui/lib'
 
@@ -25,6 +25,7 @@ export function DegreeSlots({
         const key = played[i]
         const wrong = key !== undefined && pitchClass(key) !== tone.pitchClass
         const shown = key !== undefined || answered
+        const [note = tone.note] = wrong ? givenNotes(question, [key]) : []
         return (
           <li
             key={degree}
@@ -37,7 +38,7 @@ export function DegreeSlots({
               {degreeName(String(degree))}
             </span>
             <span className="text-base font-semibold small-phone:text-sm sm:text-lg">
-              {shown ? spell(tone.note) : ' '}
+              {shown ? spell(note) : ' '}
             </span>
             {wrong ? <span className="sr-only">{t('common:keyState.wrong')}</span> : null}
           </li>

@@ -303,6 +303,7 @@ function cadenceRound(asks: Extract<Asks, { kind: 'cadences' }>, random: () => n
   const key = pick(asks.keys, random)
   const own = asks.cadences.filter((cadence) => cadenceIn(cadence, key))
   const cadence = pick(own, random)
+  const apart = cadence === 'phrygian' ? own.filter((other) => other !== 'half') : own
   const voicing = voiceCadence(cadence, key)
   switch (asks.drill) {
     case 'flashcards':
@@ -329,7 +330,7 @@ function cadenceRound(asks: Extract<Asks, { kind: 'cadences' }>, random: () => n
         cadence,
         voicing,
         heard: asks.drill === 'ear',
-        options: withOthers(cadence, shuffled(own, random), own),
+        options: withOthers(cadence, shuffled(apart, random), apart),
       }
   }
 }

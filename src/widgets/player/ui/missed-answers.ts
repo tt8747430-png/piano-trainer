@@ -1,4 +1,4 @@
-export interface MissedAnswer<Question> {
+interface MissedAnswer<Question> {
   readonly question: Question
   readonly answer: string
   readonly times: number

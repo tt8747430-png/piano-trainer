@@ -12,6 +12,7 @@ import {
 import { glossarySections } from '@/entities/document'
 import { localText, useScaleName, useQualityName, useScaleKindName } from '@/shared/i18n'
 import {
+  keyScale,
   parseKey,
   type Key,
   type Midi,
@@ -71,7 +72,7 @@ export function useRoundWords() {
           const { cadence, key, at } = question.cadence
           const words = {
             cadence: t(`quiz:cadence.${cadence}`),
-            key: onOneLine(keyName(key)),
+            key: keyName(key),
           }
           const chord =
             at === 0
@@ -111,24 +112,26 @@ export function useRoundWords() {
         return t('quiz:prompt.readNote')
       case 'key-signature':
         return question.ask === 'count'
-          ? t('quiz:prompt.signatureCount', { key: onOneLine(keyName(question.key)) })
+          ? t('quiz:prompt.signatureCount', { key: keyName(question.key) })
           : question.key.minor
             ? t('quiz:prompt.signatureMinor')
             : t('quiz:prompt.signatureMajor')
       case 'key-degrees':
-        return t('quiz:prompt.keyDegrees', { key: onOneLine(keyName(question.key)) })
+        return t('quiz:prompt.keyDegrees', {
+          scale: scaleName(question.key.tonic, keyScale(question.key)),
+        })
       case 'chord-role':
-        return t('quiz:prompt.chordRole', { key: onOneLine(keyName(question.key)) })
+        return t('quiz:prompt.chordRole', { key: keyName(question.key) })
       case 'name-progression':
-        return t('quiz:prompt.nameProgression', { key: onOneLine(keyName(question.key)) })
+        return t('quiz:prompt.nameProgression', { key: keyName(question.key) })
       case 'name-cadence':
         return question.heard
-          ? t('quiz:prompt.hearCadence', { key: onOneLine(keyName(question.key)) })
-          : t('quiz:prompt.nameCadence', { key: onOneLine(keyName(question.key)) })
+          ? t('quiz:prompt.hearCadence', { key: keyName(question.key) })
+          : t('quiz:prompt.nameCadence', { key: keyName(question.key) })
       case 'cadence-card':
         return question.show === 'name'
           ? answer(question)
-          : t('quiz:prompt.nameCadence', { key: onOneLine(keyName(question.key)) })
+          : t('quiz:prompt.nameCadence', { key: keyName(question.key) })
       case 'name-term':
         return termIn(question.term).asked
     }
@@ -167,7 +170,7 @@ export function useRoundWords() {
       case 'cadence-card':
         return t('quiz:prompt.cadenceCard', {
           cadence: t(`quiz:cadence.${question.cadence}`),
-          key: onOneLine(keyName(question.key)),
+          key: keyName(question.key),
           numerals: onOneLine(cadenceNumerals(question.voicing)),
         })
       case 'build-chord':
@@ -186,7 +189,7 @@ export function useRoundWords() {
         return keyName(question.key)
       case 'key-signature':
         return t('quiz:prompt.signatureOf', {
-          key: onOneLine(keyName(question.key)),
+          key: keyName(question.key),
           signature: signatureSaid(question.key),
         })
       case 'chord-role':

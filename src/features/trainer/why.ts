@@ -128,7 +128,7 @@ const intervalWhy = ({ interval, low, high, lowNote, highNote }: IntervalQuestio
 const isScaleStep = (semitones: number): semitones is ScaleStep =>
   Number.isInteger(semitones) && semitones >= 1 && semitones <= 4
 
-export function scaleSteps(kind: ScaleKind): readonly ScaleStep[] {
+function scaleSteps(kind: ScaleKind): readonly ScaleStep[] {
   const semitones = scaleIntervals(kind).map((interval) => interval.semitones)
   return semitones.map((at, i) => {
     const step = (semitones[i + 1] ?? 12) - at

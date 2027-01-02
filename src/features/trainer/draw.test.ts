@@ -84,3 +84,19 @@ it('never offers two intervals that sound the same', () => {
   expect(offered).toContain('A11')
   expect(offered).not.toContain('d12')
 })
+
+it('never offers a half cadence beside the Phrygian one, which is a half cadence too', () => {
+  const question = drawRound(
+    {
+      kind: 'cadences',
+      drill: 'quiz',
+      cadences: ['phrygian', 'half', 'plagal', 'deceptive'],
+      keys: [{ tonic: note('A'), minor: true }],
+    },
+    { index: 0, random: () => 0 },
+  )
+  expect(question).toMatchObject({
+    cadence: 'phrygian',
+    options: ['phrygian', 'plagal', 'deceptive'],
+  })
+})

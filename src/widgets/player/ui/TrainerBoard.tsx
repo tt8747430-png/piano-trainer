@@ -161,7 +161,7 @@ export function TrainerBoard({
   const told = revealed || (result !== null && isChoice(question))
   const checked =
     result && !revealed && (choosesKeys(question) || pressesKeys(question))
-      ? answerKeys(question, selected, degreeName)
+      ? answerKeys(question, selected, degreeName, round)
       : null
   const marks: KeyMarks | undefined = told
     ? answerMarks(question)

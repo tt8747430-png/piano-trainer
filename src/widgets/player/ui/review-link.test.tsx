@@ -51,7 +51,20 @@ it('opens the cadence that was missed, after its tonic', async () => {
     key: C_MAJOR,
     voicing: { tonic: I, chords: [IV, I] },
   })
-  expect(link.search).toMatchObject({ p: 'I IV I' })
+  expect(link.search).toMatchObject({ p: 'I IV/5 I' })
+})
+
+it('opens an inverted chord of the cadence over its own bass', async () => {
+  const V = { numeral: 'V', root: note('G'), inversion: 1, keys: [] }
+  const link = await linkOf({
+    mode: 'name-cadence',
+    heard: true,
+    options: ['perfect', 'imperfect'],
+    cadence: 'imperfect',
+    key: C_MAJOR,
+    voicing: { tonic: I, chords: [V, I] },
+  })
+  expect(link.search).toMatchObject({ p: 'I V/3 I' })
 })
 
 it('opens the chord whose place in the key was missed, after its tonic', async () => {

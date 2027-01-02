@@ -9,8 +9,10 @@ const COMPOUND_INTERVALS: readonly ReferenceInterval[] = [
   'm9',
   'M9',
   'm10',
+  'M10',
   'P11',
   'A11',
+  'P12',
   'm13',
   'M13',
 ]

@@ -1,7 +1,7 @@
 import type { KeyMark } from '@piano/ui/music'
 import { expect, it } from 'vitest'
 import { midi, note, pitchClassOf, type Midi } from '@piano/music'
-import { buildScale, chordRole, keyDegrees, nameProgression, nameScale } from './draw'
+import { buildScale, chordRole, drawRound, keyDegrees, nameProgression, nameScale } from './draw'
 import { answerKeys, answerMarks, targetKeys } from './round-keys'
 import type { Question } from './round-machine'
 
@@ -115,4 +115,32 @@ it.each([
   )
   const missing = [...marks].filter(([, mark]) => mark.state === 'missing').map(([key]) => key)
   expect(missing).toEqual([midi(missed)])
+})
+
+it('names a missed note on a key that is shown', () => {
+  const { marks } = answerKeys(
+    buildScale(note('C'), 'major', undefined),
+    [72, 74, 76, 79, 81, 83, 84].map(midi),
+    inEnglish,
+    { from: midi(48), to: midi(76) },
+  )
+  expect(marks.get(midi(65))?.state).toBe('missing')
+  expect(marks.has(midi(77))).toBe(false)
+})
+
+it('marks the seventh of a dominant played before the tonic as right', () => {
+  const question = drawRound(
+    {
+      kind: 'cadences',
+      drill: 'entry',
+      cadences: ['perfect'],
+      keys: [{ tonic: note('C'), minor: false }],
+    },
+    { index: 0, random: () => 0 },
+  )
+  const dominant = [55, 59, 62].map(midi)
+  const seventh = answerKeys(question, [...dominant, midi(65)], inEnglish)
+  expect([...seventh.wrong]).toEqual([])
+  expect(seventh.marks.get(midi(65))?.note).toEqual(note('F'))
+  expect(answerKeys(question, dominant, inEnglish).marks.size).toBe(3)
 })

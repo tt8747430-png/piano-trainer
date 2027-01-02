@@ -1,7 +1,9 @@
 import { expect, it } from 'vitest'
 import { midi, note, spellChord, spellScale } from '@piano/music'
 import { playsAnswer, wholeAnswer } from './answer-played'
-import type { Question } from './round-machine'
+import { drawRound } from './draw'
+import type { Cadence } from './ladders/cadences'
+import { roundReducer, startRound, type Question } from './round-machine'
 
 const keys = (...played: number[]) => played.map(midi)
 const together = (...played: number[]) => ({ together: keys(...played), line: keys(...played) })
@@ -33,6 +35,16 @@ const interval: Question = {
   highNote: note('G'),
   way: 'up',
 }
+const before = (cadence: Cadence): Question =>
+  drawRound(
+    {
+      kind: 'cadences',
+      drill: 'entry',
+      cadences: [cadence],
+      keys: [{ tonic: note('C'), minor: false }],
+    },
+    { index: 0, random: () => 0 },
+  )
 const read: Question = { mode: 'read-note', key: midi(65), spelled: note('F'), clef: 'treble' }
 
 it.each([
@@ -57,8 +69,20 @@ it.each([
   ['the asked note of an interval', interval, together(67), true],
   ['both notes of an interval', interval, together(60, 67), true],
   ['an interval and a stray note', interval, together(60, 62, 67), false],
+  ['the dominant before a tonic', before('authentic'), together(55, 59, 62), true],
+  ['its seventh chord', before('authentic'), together(55, 59, 62, 65), true],
+  ['its seventh chord off the bass asked', before('perfect'), together(59, 62, 65, 67), false],
+  ['a seventh chord before a tonic', before('plagal'), together(53, 57, 60, 63), false],
+  ['a seventh where a chord alone is asked', chord(null), together(60, 64, 67, 70), false],
   ['the note read', read, together(65), true],
   ['the note read an octave off', read, together(77), false],
 ])('%s', (_, question, played, right) => {
   expect(playsAnswer(question, played)).toBe(right)
+})
+
+it('waits for the asked note of an interval when its given note is pressed', () => {
+  const round = startRound(interval)
+  const given = roundReducer(round, { type: 'pressKey', midi: midi(60) })
+  expect(given).toBe(round)
+  expect(roundReducer(given, { type: 'pressKey', midi: midi(67) }).result?.correct).toBe(true)
 })

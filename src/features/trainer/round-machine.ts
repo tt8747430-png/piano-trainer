@@ -1,6 +1,7 @@
 import type { QuizAnswer } from '@/entities/progress'
 import {
   pitchClass,
+  spellChord,
   type ChordQuality,
   type ReferenceInterval,
   type Key,
@@ -208,6 +209,15 @@ export const startRound = (question: Question): RoundState => ({
 const tonesOf = (question: Extract<Question, { mode: 'build-chord' | 'build-scale' }>) =>
   question.mode === 'build-scale' ? question.notes : question.tones
 
+export function dominantSeventh(question: Question): Tone | undefined {
+  const cadence = question.mode === 'build-chord' ? question.cadence : undefined
+  return question.mode === 'build-chord' &&
+    cadence?.at === 0 &&
+    cadence.voicing.chords[0].numeral === 'V'
+    ? spellChord(question.root, 'd7').find(({ role }) => role === '7th')
+    : undefined
+}
+
 export function checkKeys(
   question: Extract<Question, { mode: 'build-chord' | 'build-scale' }>,
   selected: readonly Midi[],
@@ -216,7 +226,8 @@ export function checkKeys(
   const target = tonesOf(question)
   const wanted = new Set(target.map((tone) => tone.pitchClass))
   const missing = target.filter((tone) => !played.has(tone.pitchClass)).map((tone) => tone.note)
-  const extra = [...played].filter((pc) => !wanted.has(pc)).sort((a, b) => a - b)
+  const seventh = dominantSeventh(question)?.pitchClass
+  const extra = [...played].filter((pc) => !wanted.has(pc) && pc !== seventh).sort((a, b) => a - b)
   const bass =
     question.mode === 'build-chord' && question.inversion !== null
       ? question.tones[question.inversion]
@@ -260,6 +271,7 @@ export function roundReducer(state: RoundState, event: RoundEvent): RoundState {
           ? { ...state, selected, result: { kind: 'revealed', correct: true, played: true } }
           : { ...state, selected }
       }
+      if (question.mode === 'build-interval' && event.midi === question.low) return state
       if (question.mode === 'read-note' || question.mode === 'build-interval') {
         const wanted = question.mode === 'read-note' ? question.key : question.high
         const correct = event.midi === wanted

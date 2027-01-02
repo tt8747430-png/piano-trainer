@@ -29,7 +29,7 @@ export type SongPlayerBarForm = 'laptop' | 'tablet' | 'phone'
 
 export type Popped = 'options' | 'transpose' | 'midi' | 'keys' | 'view' | 'audio'
 
-export interface SongPhoneMenu extends SongMenuRows {
+interface SongPhoneMenu extends SongMenuRows {
   readonly view: ReactNode
   readonly audio?: ReactNode
 }

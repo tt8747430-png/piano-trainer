@@ -132,7 +132,7 @@ function DrawnKeys({ answer }: { answer: AnsweredQuestion }) {
   const checked = pressed ? answerKeys(question, pressed, degreeName) : null
   const marks = checked ? checked.marks : answerMarks(question)
   if (!checked && marks.size === 0) return null
-  const shown = [...target, ...(pressed ?? [])]
+  const shown = [...new Set([...target, ...(pressed ?? []), ...marks.keys()])]
   return (
     <div className="-mx-gutter overflow-hidden sm:mx-0 sm:rounded-card">
       <Piano

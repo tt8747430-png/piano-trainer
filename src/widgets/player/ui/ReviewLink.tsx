@@ -70,13 +70,17 @@ const lineLink = (key: Key, numerals: readonly string[], props: LinkProps) => (
   />
 )
 
+const OVER_BASS = ['', '/3', '/5']
+
 const cadenceLink = (
   { key, voicing }: Pick<Extract<Question, { mode: 'name-cadence' }>, 'key' | 'voicing'>,
   props: LinkProps,
 ) =>
   lineLink(
     key,
-    [voicing.tonic, ...voicing.chords].map((chord) => chord.numeral),
+    [voicing.tonic, ...voicing.chords].map(
+      ({ numeral, inversion }) => `${numeral}${OVER_BASS[inversion] ?? ''}`,
+    ),
     props,
   )
 

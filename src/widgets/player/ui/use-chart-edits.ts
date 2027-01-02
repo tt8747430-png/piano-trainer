@@ -27,7 +27,7 @@ import { useHeardChord } from '../model/use-heard-chord'
 import type { TileActs } from './ChordTile'
 import { tileAt } from './dom-hooks'
 
-export interface ChartActs extends TileActs {
+interface ChartActs extends TileActs {
   add(section: number, typed?: string): void
 }
 
