@@ -10,7 +10,13 @@ import {
 import { canKeep, midi, pitchClass, type Midi } from '@piano/music'
 import type { VoicingLibrary } from './library'
 import { VOICINGS_STEPS } from './steps'
-import { keptName, LABEL_MOST, NAME_MOST, type SavedVoicing, type VoicingCollection } from './types'
+import {
+  keptName,
+  VOICING_LABEL_MAX,
+  VOICING_NAME_MAX,
+  type SavedVoicing,
+  type VoicingCollection,
+} from './types'
 
 export const VOICINGS_STORAGE_KEY = 'pt-voicings'
 export const VOICINGS_VERSION = 3
@@ -42,13 +48,13 @@ const keysOf = (value: unknown): Midi[] =>
     : []
 
 const labelOf = (value: unknown): string | null =>
-  typeof value === 'string' ? keptName(value, LABEL_MOST) : null
+  typeof value === 'string' ? keptName(value, VOICING_LABEL_MAX) : null
 
 function voicingOf(saved: unknown): SavedVoicing | null {
   if (!isRecord(saved)) return null
   const { id, name, keys, root, tags } = saved
   const kept = keysOf(keys)
-  const named = typeof name === 'string' ? keptName(name, NAME_MOST) : null
+  const named = typeof name === 'string' ? keptName(name, VOICING_NAME_MAX) : null
   if (typeof id !== 'string' || !/^voicing-\d+$/.test(id) || !named || !canKeep(kept)) return null
   if (typeof root !== 'number' || !Number.isInteger(root)) return null
   return {

@@ -1,4 +1,9 @@
-import { type Draft, type DraftSection, type SectionMark } from '@/entities/piece'
+import {
+  SECTION_WORDS_MAX,
+  type Draft,
+  type DraftSection,
+  type SectionMark,
+} from '@/entities/piece'
 import type { SectionKind } from '@piano/music/arrangement'
 import { slotsOf, withSlots } from './structure'
 
@@ -91,7 +96,7 @@ export function setSectionKind(draft: Draft, index: number, kind: SectionKind | 
 export function setSectionWords(draft: Draft, index: number, words: string): Draft {
   const section = draft.sections[index]
   if (!section) return draft
-  const typed = words.trim().slice(0, 40)
+  const typed = words.trim().slice(0, SECTION_WORDS_MAX)
   const { detail: _was, ...rest } = section.mark
   const mark: SectionMark = typed === '' ? rest : { ...rest, detail: { en: typed, ru: typed } }
   if (sameSectionMark(mark, section.mark)) return draft

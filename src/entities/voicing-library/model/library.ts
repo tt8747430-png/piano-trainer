@@ -10,8 +10,8 @@ import { queryMatcher } from '@piano/ui/lib'
 import { sameShape, type Shape } from '@piano/music'
 import {
   keptName,
-  LABEL_MOST,
-  NAME_MOST,
+  VOICING_LABEL_MAX,
+  VOICING_NAME_MAX,
   type SavedVoicing,
   type VoicingCollection,
   type VoicingSection,
@@ -52,7 +52,7 @@ export function withNew(
 ): VoicingLibrary {
   const voicing: SavedVoicing = {
     id,
-    name: keptName(made.name, NAME_MOST) ?? `${library.voicings.length + 1}`,
+    name: keptName(made.name, VOICING_NAME_MAX) ?? `${library.voicings.length + 1}`,
     keys: [...made.keys].sort((a, b) => a - b),
     root: made.root,
     tags: [],
@@ -72,13 +72,16 @@ const changed = (
 export const withShape = (library: VoicingLibrary, id: string, made: NewVoicing): VoicingLibrary =>
   changed(library, [id], (each) => ({
     ...each,
-    name: keptName(made.name, NAME_MOST) ?? each.name,
+    name: keptName(made.name, VOICING_NAME_MAX) ?? each.name,
     keys: [...made.keys].sort((a, b) => a - b),
     root: made.root,
   }))
 
 export const renamed = (library: VoicingLibrary, id: string, name: string): VoicingLibrary =>
-  changed(library, [id], (each) => ({ ...each, name: keptName(name, NAME_MOST) ?? each.name }))
+  changed(library, [id], (each) => ({
+    ...each,
+    name: keptName(name, VOICING_NAME_MAX) ?? each.name,
+  }))
 
 const filled = (collections: readonly VoicingCollection[]): VoicingCollection[] =>
   collections.filter((each) => each.items.length > 0)
@@ -101,7 +104,7 @@ const collectionNamed = (
   library: Pick<VoicingLibrary, 'collections'>,
   name: string,
 ): VoicingCollection | undefined => {
-  const kept = keptName(name, LABEL_MOST)
+  const kept = keptName(name, VOICING_LABEL_MAX)
   return library.collections.find((each) => each.name === kept)
 }
 
@@ -110,7 +113,7 @@ export function withCollection(
   name: string,
   ids: readonly string[],
 ): { readonly library: VoicingLibrary; readonly id: CollectionId } | null {
-  const kept = keptName(name, LABEL_MOST)
+  const kept = keptName(name, VOICING_LABEL_MAX)
   if (kept === null || ids.length === 0) return null
   const found = collectionNamed(library, kept)
   if (found) return { library: filed(library, ids, found.id), id: found.id }
@@ -132,7 +135,7 @@ export function renamedCollection(
   id: CollectionId,
   name: string,
 ): VoicingLibrary | null {
-  const kept = keptName(name, LABEL_MOST)
+  const kept = keptName(name, VOICING_LABEL_MAX)
   const other = kept === null ? undefined : collectionNamed(library, kept)
   if (kept === null || (other && other.id !== id)) return null
   if (!library.collections.some((each) => each.id === id)) return null
@@ -157,7 +160,7 @@ export function tagged(
   ids: readonly string[],
   tag: string,
 ): VoicingLibrary {
-  const kept = keptName(tag, LABEL_MOST)
+  const kept = keptName(tag, VOICING_LABEL_MAX)
   if (kept === null) return library
   const off = allTagged(
     library.voicings.filter((each) => ids.includes(each.id)),
@@ -179,7 +182,7 @@ export function duplicated(library: VoicingLibrary, id: string, name: string): V
   const copy: SavedVoicing = {
     ...from,
     id: newVoicingId(),
-    name: keptName(name, NAME_MOST) ?? from.name,
+    name: keptName(name, VOICING_NAME_MAX) ?? from.name,
   }
   const at = library.voicings.indexOf(from) + 1
   return {

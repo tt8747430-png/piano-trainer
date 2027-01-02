@@ -5,6 +5,7 @@ import {
   type PieceMusic,
   sectionToken,
   type SongMaking,
+  TEMPO_TEXT_MAX,
   writeBar,
   writeHand,
   writeStaff,
@@ -144,7 +145,7 @@ export function chartStart(
     ...(timeSymbol && (meter === '4/4' || meter === '2/2') ? { timeSymbol: true as const } : {}),
     tempo,
     ...(tempoUnit && tempoUnit !== '4' ? { tempoUnit } : {}),
-    ...(tempoText?.trim() ? { tempoText: tempoText.trim().slice(0, 40) } : {}),
+    ...(tempoText?.trim() ? { tempoText: tempoText.trim().slice(0, TEMPO_TEXT_MAX) } : {}),
     pattern: defaultPattern('song'),
     lines: [[sectionToken({ kind: 'verse' }), ...bars.slice(1).map(() => bar), last].join(' ')],
     ...(staves.instruments.length > 0

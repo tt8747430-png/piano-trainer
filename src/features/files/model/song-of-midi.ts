@@ -3,6 +3,7 @@ import { defaultPattern } from '@/entities/pattern'
 import {
   PIECE_TEMPO,
   readSharedSong,
+  STAFF_NAME_MAX,
   writeDraft,
   type Draft,
   type DraftBar,
@@ -527,7 +528,7 @@ function songOfParts(
       }
     }),
     staves: single.map(({ part, notes }, i) => ({
-      ...(part.name ? { name: part.name.slice(0, 40) } : {}),
+      ...(part.name ? { name: part.name.slice(0, STAFF_NAME_MAX) } : {}),
       clef:
         notes.length > 0 && notes.reduce((s, n) => s + n.midi, 0) / notes.length < BASS_BELOW
           ? 'bass'

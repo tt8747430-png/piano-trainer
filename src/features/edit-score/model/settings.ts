@@ -1,5 +1,6 @@
 import {
   keyText,
+  TEMPO_TEXT_MAX,
   tempoUpTo,
   withEveryStaff,
   type Draft,
@@ -120,7 +121,7 @@ export function setTempoMark(
   const beats = Math.round(tempoOfMark(mark, unit, draft.meter) * TICKS_PER_BEAT) / TICKS_PER_BEAT
   const tempo = keptTempo(beats)
   const { tempoUnit: _was, tempoText: _said, ...rest } = draft
-  const words = text === undefined ? draft.tempoText : (text?.trim().slice(0, 40) ?? '')
+  const words = text === undefined ? draft.tempoText : (text?.trim().slice(0, TEMPO_TEXT_MAX) ?? '')
   const upTo = tempoUpTo(
     tempo,
     to === undefined ? draft.tempoTo : to === null ? null : tempoOfMark(to, unit, draft.meter),

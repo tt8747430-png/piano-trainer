@@ -6,6 +6,7 @@ import {
   selectVoicings,
   useVoicings,
   useVoicingsStoreApi,
+  VOICING_NAME_MAX,
   type SavedVoicing,
 } from '@/entities/voicing-library'
 import {
@@ -164,7 +165,7 @@ export function VoicingSheet({
         holds="name"
         label={t('voicings.capture.name')}
         value={name}
-        maxLength={60}
+        maxLength={VOICING_NAME_MAX}
         onChange={(name) => change({ name })}
       />
       <div className="-mx-4 lg:-mx-6">

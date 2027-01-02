@@ -11,10 +11,12 @@ import {
   type SongDetails as Details,
 } from '@/entities/library'
 import {
+  ABOUT_MAX,
   HEADER_MAX,
   SONG_CREDITS,
   songCredit,
   songFacts,
+  TITLE_MAX,
   isDegreePiece,
   useCreditNames,
   useSongEditing,
@@ -32,9 +34,6 @@ import { setSongDetails } from '@/features/manage-items'
 import { Group, Row, Sheet } from '@piano/ui'
 import { useSongDetails } from '../model/use-song-details'
 import { ChoiceEditor, TagsEditor, TextEditor } from './PropertyEditors'
-
-const TITLE_MAX = 80
-const ABOUT_MAX = 2000
 
 interface SongWrites {
   readonly song: ChartPiece

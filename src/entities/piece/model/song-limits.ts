@@ -2,6 +2,9 @@ import { plainText } from '@/shared/lib'
 import { PIECE_TEMPO, TICKS_PER_BEAT } from '@piano/music'
 
 export const TITLE_MAX = 80
+export const ABOUT_MAX = 2000
+export const TEMPO_TEXT_MAX = 40
+export const SECTION_WORDS_MAX = 40
 
 export const isTempo = (value: unknown): value is number =>
   typeof value === 'number' &&

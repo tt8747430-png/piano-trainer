@@ -1,5 +1,6 @@
 import type { Locale, LocalText } from '@piano/ui/lib'
 import { saidHeader, withHeaderLine, type ScoreHeader } from './score-header'
+import { ABOUT_MAX } from './song-limits'
 import type { Credit } from './types'
 import { isText, isRecord } from '@/shared/lib'
 
@@ -105,7 +106,7 @@ export function withSongCredit<T extends FactsOf>(piece: T, field: SongCredit, t
 
 export function readNote(value: unknown): LocalText | undefined {
   return isRecord(value) && isText(value.en) && isText(value.ru)
-    ? { en: value.en.slice(0, 2000), ru: value.ru.slice(0, 2000) }
+    ? { en: value.en.slice(0, ABOUT_MAX), ru: value.ru.slice(0, ABOUT_MAX) }
     : undefined
 }
 

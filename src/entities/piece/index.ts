@@ -194,6 +194,7 @@ export {
   layoutOf,
   newCustomId,
   newCustomName,
+  CUSTOM_NAME_MAX,
   bracketsOf,
   notationLayoutOf,
   partRef,
@@ -214,7 +215,15 @@ export {
   withTab,
 } from './model/layout-tabs'
 export { PIECE_TEMPO } from '@piano/music'
-export { keptTempo, tempoUpTo, songTitle, TITLE_MAX } from './model/song-limits'
+export {
+  ABOUT_MAX,
+  keptTempo,
+  SECTION_WORDS_MAX,
+  songTitle,
+  TEMPO_TEXT_MAX,
+  tempoUpTo,
+  TITLE_MAX,
+} from './model/song-limits'
 export {
   catalogSongSource,
   composeSongs,

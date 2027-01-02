@@ -81,7 +81,7 @@ export const isCharacterId = (value: unknown): value is string =>
   isStyleId(value) && value.startsWith('character.')
 
 export const STYLE_POINTS = { min: 4, max: 96 } as const
-const STYLE_NAME_MAX = 60
+export const STYLE_NAME_MAX = 60
 
 const points = (value: unknown): number | undefined =>
   typeof value === 'number' &&

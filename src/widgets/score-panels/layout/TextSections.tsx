@@ -11,6 +11,7 @@ import {
   pageTextOf,
   paragraphLook,
   PART_STYLES,
+  STYLE_NAME_MAX,
   STYLE_POINTS,
   TEXT_FONT_NAMES,
   TEXT_FONTS,
@@ -236,7 +237,7 @@ function OwnStyles() {
               required
               label={t('layout.ownStyles.name')}
               value={name}
-              maxLength={60}
+              maxLength={STYLE_NAME_MAX}
               onKeep={(typed) => change({ name: typed })}
             />
             <FontAndSize

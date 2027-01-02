@@ -100,7 +100,7 @@ export interface ResolvedLayout {
 }
 
 const CUSTOM_MAX = 16
-const CUSTOM_NAME_MAX = 60
+export const CUSTOM_NAME_MAX = 60
 
 const customName = (text: string): string | undefined => {
   const name = text.trim().slice(0, CUSTOM_NAME_MAX)

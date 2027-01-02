@@ -16,8 +16,8 @@ export interface VoicingSection {
   readonly voicings: readonly SavedVoicing[]
 }
 
-export const NAME_MOST = 60
-export const LABEL_MOST = 40
+export const VOICING_NAME_MAX = 60
+export const VOICING_LABEL_MAX = 40
 
 export const keptName = (name: string, most: number): string | null => {
   const kept = name.trim().replace(/\s+/g, ' ').slice(0, most)

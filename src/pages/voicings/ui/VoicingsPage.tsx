@@ -12,6 +12,7 @@ import {
   tagsOf,
   useVoicings,
   useVoicingsStoreApi,
+  VOICING_NAME_MAX,
   type SavedVoicing,
 } from '@/entities/voicing-library'
 import {
@@ -123,7 +124,7 @@ export function VoicingsPage() {
       title: t('common:item.rename'),
       label: t('voicings.capture.name'),
       action: t('common:item.rename'),
-      maxLength: 60,
+      maxLength: VOICING_NAME_MAX,
       start: voicing.name,
       save: (name) => {
         renameVoicing(store, voicing.id, name)

@@ -8,6 +8,7 @@ import {
   tagsOf,
   useVoicings,
   useVoicingsStoreApi,
+  VOICING_LABEL_MAX,
   type SavedVoicing,
 } from '@/entities/voicing-library'
 import { useCollections } from '@/entities/library'
@@ -41,7 +42,7 @@ export function SortIntoSheet({
       title: newOne,
       label: t('voicings.capture.name'),
       action: t('voicings.capture.create'),
-      maxLength: 40,
+      maxLength: VOICING_LABEL_MAX,
       save: (name) => {
         onAdd(name)
         return null

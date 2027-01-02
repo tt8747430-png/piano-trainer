@@ -26,7 +26,7 @@ import { savedNotation } from './piece-layout'
 import { savedPlayerGroups, savedPlayers } from './players'
 import { savedSongLayouts } from './song-layouts'
 import { savedHeader } from './score-header'
-import { isTempo, keptTempo, songTitle } from './song-limits'
+import { isTempo, keptTempo, songTitle, TEMPO_TEXT_MAX } from './song-limits'
 import { flowMusicOf, flowTitle, isFlowId, MOST_FLOWS, musicOfFlows } from './flows'
 import {
   staffName,
@@ -163,7 +163,7 @@ export function flowOfSaved(saved: unknown): PieceMusic | null {
       : {}),
     ...(isTempoUnit(saved.tempoUnit) ? { tempoUnit: saved.tempoUnit } : {}),
     ...(typeof saved.tempoText === 'string' && saved.tempoText.trim() !== ''
-      ? { tempoText: saved.tempoText.trim().slice(0, 40) }
+      ? { tempoText: saved.tempoText.trim().slice(0, TEMPO_TEXT_MAX) }
       : {}),
     tempo,
     ...(isTempo(saved.tempoTo) && saved.tempoTo > tempo ? { tempoTo: saved.tempoTo } : {}),

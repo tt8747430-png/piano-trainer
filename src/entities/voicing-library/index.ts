@@ -27,5 +27,5 @@ export {
 export { voicingCollectionSource } from './model/collections'
 export { selectVoicing, selectVoicingCollections, selectVoicings } from './model/selectors'
 export { useVoicings, useVoicingsStoreApi, VoicingsStoreProvider } from './model/context'
-export type { SavedVoicing } from './model/types'
+export { VOICING_LABEL_MAX, VOICING_NAME_MAX, type SavedVoicing } from './model/types'
 export { VOICINGS_STEPS } from './model/steps'

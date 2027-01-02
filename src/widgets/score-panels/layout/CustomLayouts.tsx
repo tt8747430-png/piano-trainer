@@ -1,6 +1,6 @@
 import { GraduationCap, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { newCustomName, staffNamesOf, type CustomLayout } from '@/entities/piece'
+import { CUSTOM_NAME_MAX, newCustomName, staffNamesOf, type CustomLayout } from '@/entities/piece'
 import { useEditorActions, useUndoableEdit } from '@/features/edit-score'
 import { Button, Group, Row, KeptField } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
@@ -72,7 +72,7 @@ export function CustomLayoutFields({ custom }: { custom: CustomLayout }) {
         required
         label={t('layout.custom.name')}
         value={name}
-        maxLength={60}
+        maxLength={CUSTOM_NAME_MAX}
         onKeep={(typed) =>
           actions.dispatch({ type: 'customLayout', edit: { kind: 'rename', id, name: typed } })
         }
