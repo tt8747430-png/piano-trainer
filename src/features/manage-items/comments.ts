@@ -70,5 +70,8 @@ export function restoreComments(
   pieceId: PieceId,
   removed: readonly ScoreComment[],
 ): void {
-  change(store, pieceId, (comments) => [...comments, ...removed])
+  change(store, pieceId, (comments) => [
+    ...comments,
+    ...removed.filter(({ id }) => !comments.some((comment) => comment.id === id)),
+  ])
 }

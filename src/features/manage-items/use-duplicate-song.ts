@@ -15,8 +15,14 @@ export function useDuplicateSong(piece: Piece | undefined, title: string): (() =
   return () => {
     const copy = t('settings.copyTitle', { title })
     const id = making.add({ title: copy, music: musicOf(piece) })
-    sayUndo(t('settings.duplicated', { title: copy }), () =>
-      deleteSong({ songs, takes, recordings }, id),
+    const made = songs.item(id)
+    sayUndo(
+      t('settings.duplicated', { title: copy }),
+      () => deleteSong({ songs, takes, recordings }, id),
+      (changed) =>
+        songs.subscribe(() => {
+          if (songs.item(id) !== made) changed()
+        }),
     )
   }
 }

@@ -5,6 +5,7 @@ import { createMemoryStorage } from '@/shared/lib'
 import { midi } from '@piano/music'
 import type { ScoreAnnotation } from '@piano/music/notation'
 import { clearAnnotations, setAnnotation } from './annotate'
+import { createComment, deleteComments, editComment, restoreComments } from './comments'
 import { keepTakeBars } from './keep-take-bars'
 import { renameTake } from './rename-take'
 import { saveTake } from './save-take'
@@ -43,4 +44,15 @@ it('keeps a name given to a recording after Keep bars when that is undone', () =
   renameTake(store, id, 'Good one')
   undo()
   expect(store.getState().takes[0]).toMatchObject({ name: 'Good one', length: 4000 })
+})
+
+it('brings a deleted comment back once, and as it was last written', () => {
+  const store = createPiecesStore(saving())
+  const id = createComment(store, 'minuet-g', { at: 0, staff: 'treble' }, 'Softer')
+  const removed = store.getState().comments?.['minuet-g'] ?? []
+  deleteComments(store, 'minuet-g', [id])
+  restoreComments(store, 'minuet-g', removed)
+  editComment(store, 'minuet-g', id, 'Much softer')
+  restoreComments(store, 'minuet-g', removed)
+  expect(store.getState().comments?.['minuet-g']).toMatchObject([{ id, text: 'Much softer' }])
 })
