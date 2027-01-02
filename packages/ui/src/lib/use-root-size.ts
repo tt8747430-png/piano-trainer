@@ -1,9 +1,11 @@
 import { useCallback, useLayoutEffect } from 'react'
+import { onPointerLifted, pointerDown } from './pointer-down'
 
 interface RootSizeNames {
   readonly block?: string
   readonly inline?: string
   readonly write?: (px: number) => string
+  readonly onceLetGo?: boolean
 }
 
 const pixels = (px: number) => `${px}px`
@@ -17,7 +19,7 @@ function setOnRoot(name: string, value: string) {
 
 export function useRootSize(
   element: HTMLElement | null,
-  { block, inline, write = pixels }: RootSizeNames,
+  { block, inline, write = pixels, onceLetGo = false }: RootSizeNames,
 ): () => void {
   const publish = useCallback(
     (height: number, width: number) => {
@@ -38,18 +40,21 @@ export function useRootSize(
     for (const name of names) publishers.set(name, element)
     measure()
     const observer = new ResizeObserver(([entry]) => {
+      if (onceLetGo && pointerDown()) return
       const size = entry?.borderBoxSize[0]
       publish(size?.blockSize ?? 0, size?.inlineSize ?? 0)
     })
     observer.observe(element)
+    const stopWaiting = onceLetGo ? onPointerLifted(measure) : undefined
     return () => {
       observer.disconnect()
+      stopWaiting?.()
       for (const name of names) {
         if (publishers.get(name) !== element) continue
         publishers.delete(name)
         root.removeProperty(name)
       }
     }
-  }, [element, block, inline, publish, measure])
+  }, [element, block, inline, publish, measure, onceLetGo])
   return measure
 }

@@ -23,3 +23,23 @@ it('keeps the newer size when the one it replaced leaves later', async () => {
   await screen.rerender([])
   expect(room()).toBe('')
 })
+
+const LATE_ROOM = { inline: '--test-late-room', onceLetGo: true }
+
+function LateBox({ width }: { width: number }) {
+  const [box, setBox] = useState<HTMLElement | null>(null)
+  useRootSize(box, LATE_ROOM)
+  return <div ref={setBox} style={{ width }} />
+}
+
+it('waits for the hand to let go where the page need not follow a drag', async () => {
+  const late = () => document.documentElement.style.getPropertyValue('--test-late-room')
+  const screen = await render(<LateBox width={100} />)
+  expect(late()).toBe('100px')
+  window.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 9 }))
+  await screen.rerender(<LateBox width={140} />)
+  await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)))
+  expect(late()).toBe('100px')
+  window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 9 }))
+  expect(late()).toBe('140px')
+})

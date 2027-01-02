@@ -1,4 +1,4 @@
-import { pointerDown } from '@/shared/lib'
+import { pointerDown } from '@piano/ui/lib'
 
 const STILL_MS = 150
 

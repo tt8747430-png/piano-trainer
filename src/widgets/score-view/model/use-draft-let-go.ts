@@ -1,6 +1,6 @@
 import { useState, useSyncExternalStore } from 'react'
 import type { Draft } from '@/entities/piece'
-import { onPointerLifted, pointerDown } from '@/shared/lib'
+import { onPointerLifted, pointerDown } from '@piano/ui/lib'
 
 const sameBars = (one: Draft, other: Draft) =>
   one.sections === other.sections && one.staves.length === other.staves.length

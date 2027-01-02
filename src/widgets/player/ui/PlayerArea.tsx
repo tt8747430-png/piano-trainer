@@ -8,8 +8,8 @@ type PlayerAreaName = Extract<ScreenArea, 'keys' | 'sheet' | 'status' | 'dock' |
 const ASIDE =
   'transition-[opacity,translate] duration-quick ease-out data-hidden:translate-y-2 data-hidden:opacity-0'
 
-const KEYS_ROOM = { block: '--player-keys' }
-const STATUS_ROOM = { block: '--player-status' }
+const KEYS_ROOM = { block: '--player-keys', onceLetGo: true }
+const STATUS_ROOM = { block: '--player-status', onceLetGo: true }
 
 export function PlayerArea({
   area,
