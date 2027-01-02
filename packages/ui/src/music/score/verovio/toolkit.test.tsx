@@ -54,3 +54,19 @@ it.each([{ tall: true }, { natural: true }])(
     expect(await linesOf()).toEqual(fresh)
   },
 )
+
+const noteheadOf = async (font: 'Bravura' | 'Petaluma' | 'Leland') => {
+  const [svg = ''] = await engraveMei(line, { scale: 1, font })
+  const drawn = asDocument(svg)
+  const used = drawn.querySelector('g.notehead use')?.getAttribute('href') ?? ''
+  return drawn.querySelector(`${used} path`)?.getAttribute('d') ?? ''
+}
+
+it('draws each music font with noteheads of its own, and Bravura the same again after them', async () => {
+  const bravura = await noteheadOf('Bravura')
+  const petaluma = await noteheadOf('Petaluma')
+  const leland = await noteheadOf('Leland')
+  expect([bravura, petaluma, leland]).not.toContain('')
+  expect(new Set([bravura, petaluma, leland]).size).toBe(3)
+  expect(await noteheadOf('Bravura')).toBe(bravura)
+})

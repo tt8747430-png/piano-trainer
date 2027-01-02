@@ -1,5 +1,17 @@
 declare module 'verovio/wasm' {
-  const createVerovioModule: () => Promise<unknown>
+  export interface VerovioModule {
+    FS_unlink(path: string): void
+    FS_createDataFile(
+      path: string,
+      name: null,
+      data: Uint8Array,
+      canRead: boolean,
+      canWrite: boolean,
+      canOwn: boolean,
+    ): void
+  }
+  export const fontPacks: Readonly<Partial<Record<string, string>>>
+  const createVerovioModule: () => Promise<VerovioModule>
   export default createVerovioModule
 }
 
