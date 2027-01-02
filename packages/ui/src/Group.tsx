@@ -141,7 +141,7 @@ export function Group({
   const Heading = tag
   const Body = list ? 'ul' : 'div'
   const body = loading ? (
-    <div className={cn('shown-late', BODY[surface])}>
+    <div data-slot="group-body" className={cn('shown-late', BODY[surface])}>
       <LoadingRows label={loading} rows={loadingRows} />
     </div>
   ) : children === undefined ? null : (

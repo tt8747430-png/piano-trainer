@@ -83,7 +83,7 @@ function Cell({ className, children }: { className?: string; children: ReactNode
   return (
     <div
       className={cn(
-        'flex min-w-0 flex-col max-lg:mt-4 lg:[&>section]:flex-1 lg:[&>section>:last-child]:flex-1 lg:[&>section>:last-child>div>:last-child]:flex-1 lg:[&>section>:last-child>div>:last-child]:justify-center',
+        'flex min-w-0 flex-col max-lg:mt-4 lg:[&>section]:flex-1 lg:[&>section>:not([data-slot=group-head])]:flex-1 lg:[&_[data-slot=group-body]]:flex-1 lg:[&_[data-slot=group-body]>div]:flex-1',
         className,
       )}
     >

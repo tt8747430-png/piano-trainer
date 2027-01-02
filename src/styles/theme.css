@@ -482,16 +482,16 @@
   }
 }
 @utility rows-corners {
-  :where(& > :first-child, & > li:first-child > *) {
+  :where(& > :first-child) {
     border-start-start-radius: var(--radius-card);
     border-start-end-radius: var(--radius-card);
   }
-  :where(
-    & > :not(body > *):nth-last-child(1 of :not([hidden], input)),
-    & > li:nth-last-child(1 of :not([hidden], input)) > *
-  ) {
+  :where(& > :not(body > *):nth-last-child(1 of :not([hidden], input))) {
     border-end-start-radius: var(--radius-card);
     border-end-end-radius: var(--radius-card);
+  }
+  :where(& > li > *) {
+    border-radius: inherit;
   }
 }
 @utility rows-corners-inherit {
