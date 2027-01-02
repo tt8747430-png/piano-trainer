@@ -1,4 +1,5 @@
 import { ownLyricsPlace } from './lyrics-place'
+import { verseLines } from './verse-lines'
 import { sungLinesOf, verseNumber, type StaffSungLines } from './sung-lines'
 import { joinArpeggios } from './arpeggios'
 import { comesAndGoes } from './extra-staves'
@@ -83,8 +84,11 @@ import {
 } from '@piano/music'
 import { writtenChordMark, writtenTransposition } from './written-pitch'
 import {
+  clefAt,
   clefIn,
+  switchesOn,
   type ChangeLabelKind,
+  type InstrumentSwitch,
   type Duration,
   crossedStaff,
   isSingleStaff,
@@ -130,6 +134,7 @@ import {
   barMarkId,
   midBarlineId,
   clefId,
+  switchedClefId,
   changeLabelId,
   chordId,
   graceId,
@@ -160,7 +165,7 @@ import {
   type PlannedSpan,
   type SpanPlan,
 } from './span-plan'
-import { writtenBars, type WrittenBar } from './written-bars'
+import { drawnBars, type DrawnBar } from './written-bars'
 
 const HEAD_ATTRIBUTE: Readonly<Record<Notehead, string>> = {
   cross: 'head.shape="x"',
@@ -255,7 +260,7 @@ const typed = (...kinds: readonly (string | false | undefined)[]): string => {
 
 export type NextSystem = Pick<
   Measure,
-  'key' | 'time' | 'clefs' | 'meterChange' | 'timeAnnounced' | 'transpositions'
+  'key' | 'time' | 'clefs' | 'meterChange' | 'timeAnnounced' | 'transpositions' | 'switches'
 > &
   Partial<Pick<Measure, 'staves'>>
 
@@ -366,7 +371,7 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
     keySignature(first?.key ?? score.key),
   )}">${timeUnprinted ? '' : timeGroup(first)}${runningHeads(options.heads, options.styles ?? [])}<staffGrp>${defs.map(({ xml }) => xml).join('')}</staffGrp></scoreDef>`
 
-  const bars = writtenBars(score.measures, from, to)
+  const bars = drawnBars(score.measures, from, to)
   const writer = new Writer(score, staves, options, bars, optimized && options.hides === 'absent')
   const hiddenAt = timeHiddenFrom(score)
   const body: (string | (() => string))[] = []
@@ -593,6 +598,22 @@ const cancels = (style: NotationStyle | undefined, from: number, to: number): bo
   return from !== 0 && (rule === 'always' || (rule === 'toOpen' && to === 0))
 }
 
+const TREBLE_SHARPS = [8, 5, 9, 6, 3, 7, 4]
+const TREBLE_FLATS = [4, 7, 3, 6, 2, 5, 1]
+const TOP_LINE = 8
+const MIDDLE_LINE = 4
+const CUE_STEM = 6
+const REST_CLEAR = 2
+
+function signaturePlaces(fifths: number, clef: Clef): number[] {
+  const moved = (((topLineStep('treble') - topLineStep(clef)) % 7) + 7) % 7
+  const offset = moved > 3 ? moved - 7 : moved
+  return (fifths > 0 ? TREBLE_SHARPS : TREBLE_FLATS).slice(0, Math.abs(fifths)).map((place) => {
+    const loc = place + offset
+    return offset > 0 && loc > TOP_LINE ? loc - 7 : loc
+  })
+}
+
 const timeGroup = (measure: NextSystem | undefined): string => {
   const { meter, with: others = [] } = measure?.meterChange ?? {}
   if (!meter || others.length === 0) return ''
@@ -633,7 +654,7 @@ function changedAttrs(
   return `${time}${key}`
 }
 
-type KeyPlace = Pick<Measure, 'key' | 'transpositions'>
+type KeyPlace = Pick<Measure, 'key' | 'transpositions' | 'switches'>
 
 const staffKey = (score: Score, measure: KeyPlace, staff: StaffId, always = false): string => {
   const shift = writtenTransposition(score, measure, staff)
@@ -649,7 +670,8 @@ const changedStaffKey = (
   keyed: boolean,
 ): string => {
   const switched =
-    writtenTransposition(score, measure, staff) !== writtenTransposition(score, before, staff)
+    writtenTransposition(score, measure, staff) !==
+    writtenTransposition(score, before, staff, Infinity)
   return keyed || switched ? staffKey(score, measure, staff, switched) : ''
 }
 
@@ -927,12 +949,13 @@ class Writer {
   private index = 0
   private stamp: (tick: number) => number = () => 1
   private ossiaWriter: Writer | null = null
+  private verseLines = verseLines([])
 
   private readonly score: Score
   private readonly staves: readonly StaffId[]
   private readonly keepsResting: boolean
   private readonly options: MeiOptions
-  private readonly bars: readonly WrittenBar[]
+  private readonly bars: readonly DrawnBar[]
 
   private readonly spanned: SpanPlan
   private readonly sung: ReadonlyMap<StaffId, ReadonlySet<number>>
@@ -950,7 +973,7 @@ class Writer {
     score: Score,
     staves: readonly StaffId[],
     options: MeiOptions,
-    bars: readonly WrittenBar[],
+    bars: readonly DrawnBar[],
     keepsResting: boolean,
     ossia = false,
   ) {
@@ -1028,20 +1051,19 @@ class Writer {
   }
 
   private keeper(measure: Measure, staff: StaffId): string {
-    const shown = (measure.staves[staff] ?? []).some(({ events }) =>
-      events.some((event) => event.kind === 'notes' || !event.hidden),
-    )
-    return this.keepsResting && shown
-      ? `<clef visible="false" ${clefAttrs(clefIn(measure, staff), '')}/>`
-      : ''
+    const events = (measure.staves[staff] ?? []).flatMap((voice) => voice.events)
+    const rests = events.every((event) => event.kind === 'rest')
+    const shown = events.some((event) => event.kind === 'rest' && !event.hidden)
+    return this.keepsResting && rests && shown ? '<note visible="false" loc="4"/>' : ''
   }
 
   private number(staff: StaffId) {
     return this.staves.indexOf(staff) + 1
   }
 
-  measure(measure: Measure, { first: index, count, sign }: WrittenBar): () => string {
+  measure(measure: Measure, { first: index, count, sign }: DrawnBar): () => string {
     this.index = index
+    if (this.opensSystem(index)) this.verseLines = this.verseLinesFrom(index)
     if (this.options.style?.verseNumbers === 'system' && this.options.systemStarts?.includes(index))
       this.numbered.clear()
     const next = index + count
@@ -1061,7 +1083,7 @@ class Writer {
     const staves = this.staves.map((staff) => {
       const n = this.number(staff)
       const clef =
-        after && clefIn(last, staff) !== clefIn(after, staff)
+        after && clefAt(last, staff, Infinity) !== clefIn(after, staff)
           ? `<clef xml:id="${clefId(next, n)}" ${clefAttrs(clefIn(after, staff), '')}/>`
           : ''
       if (sign) {
@@ -1093,7 +1115,13 @@ class Writer {
     const over = this.options.roomOverChords
     if (this.options.chordSymbols)
       for (const mark of measure.chords) {
-        const { tick, look, ...chord } = writtenChordMark(this.score, measure, mark, this.staves[0])
+        const { tick, look, ...chord } = writtenChordMark(
+          this.score,
+          measure,
+          mark,
+          this.staves[0],
+          mark.tick,
+        )
         if (look !== 'hidden') {
           const { symbol, capo } = chordLines(chord).lower
           const text = harmText({ symbol, ...(look ? { look } : {}) }, this.options.chordPrint)
@@ -1279,12 +1307,13 @@ class Writer {
     afterFirst = '',
   ): string[] {
     const verses = this.versesOf(voices, staff)
+    const underCue = this.restUnderCues(voices, staff)
     return voices.map((voice, v) => {
       const stem = voice.stem === 'auto' ? '' : ` stem.dir="${voice.stem}"`
       const layer = { ...layerOf(staff, voice, v), verses: verses[v] }
       const barRest = barRestOf(voice.events, measure, this.score.meter)
       const events = barRest
-        ? this.rest(barRest, layer, controls, true)
+        ? this.rest(barRest, layer, controls, { place: voice.cue ? '' : underCue })
         : this.layer(voice.events, measure, layer, stem, controls)
       return `${layerOpen(layer.n, voice.cue)}${events}${v === 0 ? afterFirst : ''}</layer>`
     })
@@ -1303,13 +1332,14 @@ class Writer {
       this.score.meter,
       this.options.style?.beams,
       this.options.style?.beamRests,
+      switchesOn(measure, layer.staff).map(({ tick }) => tick),
     )
     const opens = (groups: readonly (readonly number[])[], index: number) =>
       groups.some((group) => group[0] === index)
     const closes = (groups: readonly (readonly number[])[], index: number) =>
       groups.some((group) => group.at(-1) === index)
     const paired = tremoloPairs(events)
-    return beamedStems(events, beams)
+    const written = beamedStems(events, beams)
       .map((event, index) => {
         const pair = paired.get(index) ?? paired.get(index - 1)
         const as = pair ? { ...event, duration: pair.duration } : event
@@ -1318,25 +1348,27 @@ class Writer {
           next?.kind === 'notes' &&
           next.marks?.beam === 'secondary' &&
           beams.some((beam) => beam.includes(index) && beam.includes(index + 1))
-        const written = this.event(as, layer, stem, controls, splits)
+        const drawn = this.event(as, layer, stem, controls, splits)
         const tuplet = event.duration.tuplet
         const tupletMarks = event.kind === 'notes' ? event.marks : undefined
         const side = tupletMarks?.tupletSide
         const placed = side ? ` bracket.place="${side}" num.place="${side}"` : ''
         return [
           paired.has(index - 1) ? '' : this.barlineBefore(event, measure, layer),
+          this.switchesBetween(events[index - 1]?.tick, event.tick, measure, layer),
           opens(tuplets, index) && tuplet
             ? `<tuplet xml:id="${tupletId(layer.staff, event.tick, layer.n, tuplet.num)}" num="${tuplet.num}" numbase="${tuplet.numbase}"${tupletLook(this.options.style, tupletMarks, isUsualTuplet(tuplet, this.score.meter))}${placed}>`
             : '',
           opens(beams, index) ? beamOpen(events, beams, index) : '',
           paired.has(index) ? `<fTrem unitdur="${paired.get(index)?.unit}">` : '',
-          written,
+          drawn,
           paired.has(index - 1) ? '</fTrem>' : '',
           closes(beams, index) ? '</beam>' : '',
           closes(tuplets, index) ? '</tuplet>' : '',
         ].join('')
       })
       .join('')
+    return `${written}${this.switchesBetween(events.at(-1)?.tick, Infinity, measure, layer)}`
   }
 
   private barlineBefore({ tick }: ScoreEvent, measure: Measure, layer: Layer): string {
@@ -1346,6 +1378,43 @@ class Writer {
     const place = BAR_PLACE[line.barline]?.replaceAll('bar.', '') ?? ''
     const id = midBarlineId(this.index, nth, this.number(layer.staff))
     return `<barLine xml:id="${id}" form="${RIGHT[line.barline]}"${place}/>`
+  }
+
+  private switchesBetween(
+    from = -Infinity,
+    to: Tick,
+    measure: Measure,
+    { first, staff }: Layer,
+  ): string {
+    return switchesOn(measure, staff)
+      .filter(({ tick }) => tick > from && tick <= to)
+      .map((each) => {
+        const was = clefAt(measure, staff, each.tick - 1)
+        const id = switchedClefId(this.index, this.number(staff), each.tick)
+        const clef =
+          was === each.clef
+            ? ''
+            : first
+              ? `<clef xml:id="${id}" ${clefAttrs(each.clef, '')}/>`
+              : `<clef sameas="#${id}"/>`
+        return first ? `${clef}${this.switchedKey(measure, staff, each)}` : clef
+      })
+      .join('')
+  }
+
+  private switchedKey(measure: Measure, staff: StaffId, { tick, clef }: InstrumentSwitch): string {
+    const key = measure.key ?? this.score.key
+    const fifthsAt = (at: Tick) =>
+      keySignature(transposedKey(key, writtenTransposition(this.score, measure, staff, at)))
+    const [from, to] = [fifthsAt(tick - 1), fifthsAt(tick)]
+    if (from === to) return ''
+    const naturals =
+      to === 0 && cancels(this.options.style, from, to)
+        ? `<keySig>${signaturePlaces(from, clef)
+            .map((loc) => `<keyAccid loc="${loc}" accid="n"/>`)
+            .join('')}</keySig>`
+        : ''
+    return `${naturals}<keySig sig="${keySig(to)}"/>`
   }
 
   private controlsOf(at: number | undefined, controls: string[]): string[] {
@@ -1403,7 +1472,12 @@ class Writer {
       }
   }
 
-  private rest(event: RestEvent, layer: Layer, controls: string[], wholeBar = false): string {
+  private rest(
+    event: RestEvent,
+    layer: Layer,
+    controls: string[],
+    bar?: { readonly place: string },
+  ): string {
     const { staff, n } = layer
     this.tied.get(layer.key)?.clear()
     const id = restId(staff, event.tick, n, event.hidden)
@@ -1416,15 +1490,39 @@ class Writer {
         controls,
         this.stamp(event.tick + ticksOf(event.duration, this.score.meter)),
       )
-    if (wholeBar) return `<mRest xml:id="${id}"/>`
+    if (bar) return `<mRest xml:id="${id}"${bar.place}/>`
     if (event.consolidated) return `<space xml:id="${id}" ${durationAttrs(event.duration)}/>`
     return `<rest xml:id="${id}" ${durationAttrs(event.duration)}${event.hidden ? ' type="hidden"' : ''}/>`
   }
 
-  private placed(staff: StaffId, letter: Letter, octave: number): string {
-    const clef = clefIn(this.score.measures[this.index] ?? {}, staff)
+  private restUnderCues(voices: readonly ScoreVoice[], staff: StaffId): string {
+    const cues = voices.filter((voice) => voice.cue)
+    if (cues.length < 2) return ''
+    const stems = cues
+      .filter(({ stem }) => stem === 'down')
+      .flatMap(({ events }) =>
+        events.flatMap((event) =>
+          event.kind === 'notes'
+            ? event.notes.map(
+                ({ spelled, octave }) =>
+                  this.locOf(staff, event.tick, spelled.letter, octave) - CUE_STEM,
+              )
+            : [],
+        ),
+      )
+    const lowest = Math.min(MIDDLE_LINE, ...stems) - REST_CLEAR
+    return ` loc="${2 * Math.floor(lowest / 2)}"`
+  }
+
+  private locOf(staff: StaffId, tick: Tick, letter: Letter, octave: number): number {
+    const clef = clefAt(this.score.measures[this.index] ?? {}, staff, tick)
+    return octave * 7 + letterIndex(letter) - topLineStep(clef) + TOP_LINE
+  }
+
+  private placed(staff: StaffId, tick: Tick, letter: Letter, octave: number): string {
+    const clef = clefAt(this.score.measures[this.index] ?? {}, staff, tick)
     if (CLEF_FORMS[clef].shape !== 'percussion') return ''
-    return `loc="${octave * 7 + letterIndex(letter) - topLineStep(clef) + 8}"`
+    return `loc="${this.locOf(staff, tick, letter, octave)}"`
   }
 
   private laterFingers(event: NotesEvent, layer: Layer, side: string): string[] {
@@ -1534,6 +1632,7 @@ class Writer {
           ? `head.shape="slash" loc="4"${marks.slash === 'beat' ? ' stem.visible="false"' : ''}`
           : this.placed(
               written.cross ? crossedStaff(staff, written.cross) : staff,
+              event.tick,
               written.spelled.letter,
               written.octave,
             ),
@@ -1569,7 +1668,7 @@ class Writer {
           grace.appoggiatura ? '' : 'stem.mod="1slash"',
           `pname="${letter.toLowerCase()}"`,
           `oct="${octave}"`,
-          this.placed(staff, letter, octave),
+          this.placed(staff, event.tick, letter, octave),
           accid.attr,
         ].filter(Boolean)
         return `<note ${attrs.join(' ')}${accid.element ? `>${accid.element}</note>` : '/>'}`
@@ -1597,15 +1696,42 @@ class Writer {
       }
       return written
     })
-    const [upper, lower] = own
-    if (!upper || !lower || upper.size > 0 || voices[1]?.lyrics !== 'below') return own
+    const [upper, ...lower] = own
+    if (!upper || upper.size > 0 || voices[1]?.lyrics !== 'below') return own
     for (const event of voices[0]?.events ?? []) {
-      const shared = event.kind === 'notes' ? lower.get(event.tick) : undefined
-      if (shared === undefined) continue
-      upper.set(event.tick, shared)
-      lower.delete(event.tick)
+      const shared =
+        event.kind === 'notes' ? lower.flatMap((each) => each.get(event.tick) ?? []) : []
+      if (shared.length === 0) continue
+      upper.set(event.tick, shared.join(''))
+      for (const each of lower) each.delete(event.tick)
     }
     return own
+  }
+
+  private verseLinesFrom(first: number) {
+    const next = this.options.systemStarts?.find((start) => start > first) ?? this.barsEnd
+    return verseLines(
+      this.score.measures.slice(first, next).flatMap((measure, bar) =>
+        this.staves.flatMap((staff) =>
+          (measure.staves[staff] ?? []).flatMap((voice, v) => {
+            const verses = voice.events.map((event) =>
+              event.kind === 'notes' ? (event.lyrics?.length ?? 0) : 0,
+            )
+            const most = verses.reduce((lines, each) => Math.max(lines, each), 0)
+            return voice.lyrics && most > 0
+              ? [
+                  {
+                    bar,
+                    row: `${staff} ${this.lyricsPlace(staff, voice, voice.lyrics)}`,
+                    voice: layerOf(staff, voice, v).key,
+                    verses: most,
+                  },
+                ]
+              : []
+          }),
+        ),
+      ),
+    )
   }
 
   private verseNumber(staff: StaffId, sung: string, verse: number): number | null {
@@ -1627,8 +1753,10 @@ class Writer {
     const above = place === 'above'
     const sung = layer.lyrics ? layer.key : `${layer.staff} ${place}`
     const translations = this.options.style?.translations ?? []
-    const freeLine =
-      above || layer.staff === this.staves.at(-1) ? '' : `<verse n="${lyrics.length + 1}"/>`
+    const row = `${layer.staff} ${place}`
+    const line = this.verseLines.above(row, layer.key)
+    const last = Math.max(line + lyrics.length, this.verseLines.in(row))
+    const freeLine = above || layer.staff === this.staves.at(-1) ? '' : `<verse n="${last + 1}"/>`
     const written = lyrics
       .map((syllable, verse) => {
         if (!syllable) return ''
@@ -1643,7 +1771,7 @@ class Writer {
         const label = shown === null ? '' : `<label>${shown}.</label>`
         const look = this.looks.lyrics
         const italic = look.italic || syllable.chorus || translations.includes(verse + 1)
-        return `<verse xml:id="${idOf(verse)}" n="${verse + 1}"${syllable.hyphen ? ' type="joined"' : ''}${above ? ' place="above"' : ''}>${label}<syl${attrs}${faceAttrs({ ...look, italic })}>${escapeXml(said ?? syllable.text)}</syl></verse>`
+        return `<verse xml:id="${idOf(verse)}" n="${line + verse + 1}"${syllable.hyphen ? ' type="joined"' : ''}${above ? ' place="above"' : ''}>${label}<syl${attrs}${faceAttrs({ ...look, italic })}>${escapeXml(said ?? syllable.text)}</syl></verse>`
       })
       .join('')
     return written && written + freeLine

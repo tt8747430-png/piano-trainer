@@ -27,7 +27,7 @@ interface MovedNote extends Pitched {
   readonly marks?: NoteMarks
 }
 
-export interface MovedKey {
+interface MovedKey {
   readonly key: Key
   readonly move: KeyMove
 }

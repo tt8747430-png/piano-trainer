@@ -131,14 +131,14 @@ interface Layout extends PlayedBars {
   readonly forced: readonly BarForce[]
 }
 
-interface WrittenBar {
+interface ChartPlace {
   readonly bar: ChartBar
   readonly section: number
   readonly system: number
   readonly systemEnd: boolean
 }
 
-const writtenBars = (chart: Chart): WrittenBar[] =>
+const chartPlaces = (chart: Chart): ChartPlace[] =>
   chart.sections.flatMap((section, sectionIndex) =>
     section.systems.flatMap((system, systemIndex) =>
       system.map((bar, barInSystem) => ({
@@ -153,15 +153,15 @@ const writtenBars = (chart: Chart): WrittenBar[] =>
 export const inForce = (chart: Chart): BarForce[] =>
   forcesIn(
     chart,
-    writtenBars(chart).map(({ bar }) => bar),
+    chartPlaces(chart).map(({ bar }) => bar),
   )
 
 function chartInOrder(
   chart: Chart,
   unfold: boolean,
   again: boolean,
-): { written: number; pass: number; bar: WrittenBar }[] {
-  const all = writtenBars(chart)
+): { written: number; pass: number; bar: ChartPlace }[] {
+  const all = chartPlaces(chart)
   const marks = all.map(({ bar }) => bar)
   const order = unfold ? playOrder(marks, again) : all.map((_, i) => i)
   const closes = writtenOutCloses(marks, order)

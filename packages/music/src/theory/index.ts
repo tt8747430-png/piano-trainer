@@ -624,7 +624,6 @@ export {
   type BarMarks,
   type BarRepeat,
   type Barline,
-  type Ending,
   type Jump,
   forcesIn,
   tempoChangeTick,

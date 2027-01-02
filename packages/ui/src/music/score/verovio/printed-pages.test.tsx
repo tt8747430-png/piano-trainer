@@ -1,5 +1,5 @@
-import { expect, it } from 'vitest'
-import type { TimedMusic } from '@piano/music/notation'
+import { describe, expect, it } from 'vitest'
+import { withInsertedPage, type TimedMusic } from '@piano/music/notation'
 import {
   asDocument,
   BEAT,
@@ -91,4 +91,36 @@ it('moves the systems that no longer fit under a joined movement to the next pag
   const printable = (PAGE.height - PAGE.margins.top - PAGE.margins.bottom) * 100
   expect(joined).toContain(`id="m-${pushed}"`)
   expect(lowestStaffLine(joined)).toBeLessThanOrEqual(printable)
+})
+
+describe('a later movement', () => {
+  const wordsOf = (page: string) =>
+    [...asDocument(page).querySelectorAll(':is(g.pgHead, g.pgFoot) tspan.text > tspan')].map(
+      (text) => text.textContent,
+    )
+  const movement = music(40, crotchets(40))
+  const opening = { title: '', subtitles: ['II. Andante'], firstPage: 2 }
+
+  it('opens with its own title on a page numbered as the ones before it', async () => {
+    const [first = '', second = ''] = await printed(movement, opening)
+    expect(wordsOf(first)).toEqual(expect.arrayContaining(['II. Andante', '2']))
+    expect(wordsOf(second)).toEqual(['3'])
+  })
+
+  it('takes the templates of its own pages, not those of the first movement', async () => {
+    const pages = withInsertedPage(undefined, 1)
+    const hasMusic = (page: string) => asDocument(page).querySelector('g.measure') !== null
+    expect((await printed(movement, { ...opening, pages })).map(hasMusic)).not.toContain(false)
+    const own = await printed(movement, { ...opening, pages: withInsertedPage(undefined, 2) })
+    expect(own.map(hasMusic).slice(0, 2)).toEqual([false, true])
+  })
+
+  it('has no second page number where it starts under the movement before it', async () => {
+    const [above = ''] = await printed(music(4, crotchets(4)))
+    const [joined = '', next = ''] = await printed(movement, opening, above)
+    const under = asDocument(joined).querySelector('g.joined')
+    expect(under?.textContent).toContain('II. Andante')
+    expect(under?.querySelector('g.pgFoot')).toBeNull()
+    expect(wordsOf(next)).toEqual(['2'])
+  })
 })

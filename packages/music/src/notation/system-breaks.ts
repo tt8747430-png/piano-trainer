@@ -10,6 +10,7 @@ export interface SystemRoom {
 }
 
 interface SystemRun {
+  readonly leads?: readonly number[]
   readonly pickup?: boolean
   readonly last?: boolean
 }
@@ -40,7 +41,7 @@ export function breakSystems(
   for (const width of widths) before.push((before.at(-1) ?? 0) + width)
   const sum = (from: number, to: number) => (before[to] ?? 0) - (before[from] ?? 0)
   const fits = (from: number, to: number) =>
-    to - from === 1 || (to - from <= most && sum(from, to) <= room)
+    to - from === 1 || (to - from <= most && sum(from, to) + (run.leads?.[from] ?? 0) <= room)
   let count = 0
   for (let at = 0; at < n; count++) {
     let to = at + 1

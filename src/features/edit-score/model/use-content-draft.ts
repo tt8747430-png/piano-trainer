@@ -12,7 +12,7 @@ type DraftLoad<T> =
   | { readonly state: 'failed'; readonly reason: NetFailed['reason'] }
   | { readonly state: 'ready'; readonly value: T }
 
-export const openingOf = (
+export const loadStatusOf = (
   load: Exclude<DraftLoad<unknown>, { state: 'ready' }>,
 ): 'loading' | 'offline' | 'failed' =>
   load.state === 'loading' ? 'loading' : load.reason === 'offline' ? 'offline' : 'failed'

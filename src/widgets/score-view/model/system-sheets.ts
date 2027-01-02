@@ -1,4 +1,4 @@
-import { bracketsOf, type Draft, type LayoutFormat } from '@/entities/piece'
+import { barsOf, bracketsOf, type Draft, type LayoutFormat } from '@/entities/piece'
 import type { TimeSignature } from '@piano/music'
 import {
   alteredBefore,
@@ -8,6 +8,7 @@ import {
   notate,
   type NamedCue,
   type NextSystem,
+  restingCues,
   type Score,
   type SystemRoom,
   type TimedMusic,
@@ -19,6 +20,8 @@ import {
   timeBeforeSystem,
   type SystemBars,
 } from './system-music'
+
+import type { MeasuredBars } from './sheet-measures'
 
 export interface SystemSheet {
   readonly system: SystemBars
@@ -33,8 +36,30 @@ export const untimed = (music: TimedMusic): TimedMusic => ({
   bars: music.bars.map(({ tempo: _, ...bar }) => bar),
 })
 
-const cuesFrom = (cues: readonly NamedCue[], opening: number): NamedCue[] =>
-  cues.map((cue) => ({ ...cue, first: cue.first - opening, last: cue.last - opening }))
+const draftCues = (draft: Draft, cues: readonly NamedCue[]): NamedCue[] =>
+  cues.length === 0
+    ? []
+    : restingCues(
+        {
+          bars: barsOf(draft).map(({ start }) => ({ startTick: start })),
+          notes: draft.staves.flatMap(({ notes }, staff) =>
+            notes.map(({ startTick, durationTicks }) => ({
+              hand: 'staff',
+              staff,
+              startTick,
+              durationTicks,
+            })),
+          ),
+        },
+        cues,
+      )
+
+function cuesOn(cues: readonly NamedCue[], { bars }: SystemBars): NamedCue[] {
+  const opening = bars[0]?.index ?? 0
+  return cues
+    .map((cue) => ({ ...cue, first: cue.first - opening, last: cue.last - opening }))
+    .filter(({ first, last }) => first < bars.length && last >= 0)
+}
 
 const opensInLine = ({ staves }: Measure): boolean =>
   Object.values(staves).some((voices) =>
@@ -44,8 +69,7 @@ const opensInLine = ({ staves }: Measure): boolean =>
 const KEPT = 400
 
 type SystemCut =
-  | { readonly across: true }
-  | (SystemRoom & { readonly across?: false; readonly widths: readonly number[] })
+  { readonly across: true } | (SystemRoom & MeasuredBars & { readonly across?: false })
 
 export function createSystemSheets(): (
   draft: Draft,
@@ -59,10 +83,11 @@ export function createSystemSheets(): (
   const sheets = lastUsed<SystemSheet>(KEPT)
   return (draft, layout, cut, lyrics = true, transposing = false, cues = []) => {
     const brackets = bracketsOf(draft)
+    const resting = draftCues(draft, cues)
     const notated = (cut?.across ? oneSystem(draft, layout) : systemsOf(draft, layout, cut)).map(
       (system) => {
         const music = systemMusic(draft, layout, system, lyrics, transposing)
-        const cued = cuesFrom(cues, system.bars[0]?.index ?? 0)
+        const cued = cuesOn(resting, system)
         const text = JSON.stringify([music, cued, brackets])
         const score = scores(text, () => notate(untimed(music), { cues: cued, brackets }))
         return { system, music, text, score }

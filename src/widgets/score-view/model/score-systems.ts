@@ -9,6 +9,8 @@ import {
   type SystemRoom,
 } from '@piano/music/notation'
 
+import type { MeasuredBars } from './sheet-measures'
+
 export interface ScoreSystem {
   readonly first: number
   readonly score: Score
@@ -19,7 +21,7 @@ export interface ScoreSystem {
 export function scoreSystems(
   score: Score,
   performance: Performance,
-  fit?: SystemRoom & { readonly widths: readonly number[] },
+  fit?: SystemRoom & MeasuredBars,
 ): ScoreSystem[] {
   const systems: ScoreSystem[] = []
   const add = (from: number, to: number) =>
@@ -47,6 +49,7 @@ export function scoreSystems(
       ? breakSystems(fit.widths.slice(start, index + 1), fit, {
           pickup: start === 0 && score.pickup === true,
           last: !next,
+          leads: fit.leads.slice(start, index + 1),
         })
       : [index + 1 - start]
     for (const size of sizes) {

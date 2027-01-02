@@ -10,7 +10,7 @@ export function systemScore(score: Score, from: number, to: number): Score {
   const line = { from: startOf(system), to: endOf(system) }
   const { spans, ossiaSpans } = score
   const altered = alteredBefore(score, from)
-  const instruments = Object.fromEntries(from > 0 ? instrumentsInForce(score, from - 1) : [])
+  const instruments = Object.fromEntries(from > 0 ? instrumentsInForce(score, from) : [])
   return {
     ...system,
     ...(altered && { altered }),

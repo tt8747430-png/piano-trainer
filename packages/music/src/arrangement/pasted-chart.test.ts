@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { chordSymbol } from '@piano/music'
-import { readPastedChart, slotsToCheck, withSlotWritten, type PastedChart } from './pasted-chart'
+import { chordSymbol, parseKey } from '@piano/music'
+import {
+  keyOfPastedChart,
+  readPastedChart,
+  slotsToCheck,
+  withSlotWritten,
+  type PastedChart,
+} from './pasted-chart'
 
 const GRACE = `title: Amazing Grace
 artist: John Newton
@@ -327,6 +333,9 @@ describe('bars written as bars', () => {
     ['C  G  2x', ['C', 'G'], 2],
     ['| C | % | G | % |', ['C', 'C', 'G', 'G'], 1],
     ['C  N.C.  %', ['C', 'N.C.', 'N.C.'], 1],
+    ['| C G | % | F |', ['C', 'G', 'C', 'G', 'F'], 1],
+    ['| C G | % | % |', ['C', 'G', 'C', 'G', 'C', 'G'], 1],
+    ['| [C] [G] | [%] | [F] |', ['C', 'G', 'C', 'G', 'F'], 1],
     ['[C]la [%]la', ['C', 'C'], 1],
   ])('%j has the bars %j, %i times', (text, written, times) => {
     const chart = readPastedChart(text)
@@ -341,6 +350,11 @@ describe('bars written as bars', () => {
       ['G', 'lo'],
       ['Am', 'lo'],
     ])
+  })
+
+  it('repeats every chord of the last bar of the line above', () => {
+    const chart = readPastedChart('| C | G Am |\nla la la\n| % | F |\nlo lo')
+    expect(slots(chart, 0, 1)?.map(([each]) => each)).toEqual(['G', 'Am', 'F'])
   })
 
   it('asks once about a chord it cannot read, and not about the bar that repeats it', () => {
@@ -467,4 +481,13 @@ describe('a chart laid out with tabs', () => {
     const slot = line?.slots[2]
     expect(slot && withSlotWritten(text, slot, 'E7')).toBe('C   F   E7  Am  G\nSee the sun and me')
   })
+})
+
+it.each([
+  ['Key: B\n\n[Verse]\nB Es F H', 'Bb'],
+  ['Key: B\n\n[Verse]\nB E F#', 'B'],
+  ['Key: Hm\n\n[Verse]\nHm G A', 'Bm'],
+  ['Key: H\n\n[Verse]\nE F#', 'B'],
+])('reads the key of %j in the naming of its chords', (text, key) => {
+  expect(keyOfPastedChart(readPastedChart(text))).toEqual(parseKey(key))
 })

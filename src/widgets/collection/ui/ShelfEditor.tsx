@@ -1,4 +1,4 @@
-import { openingOf } from '@/features/edit-score'
+import { loadStatusOf } from '@/features/edit-score'
 import { Link } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
 import { type ComponentType, Fragment, type ReactNode, useId, useRef, useState } from 'react'
@@ -118,7 +118,7 @@ export function ShelfEditor({
       )}
       <div className="page-column mt-4 flex min-w-0 flex-col gap-6">
         {load.state !== 'ready' ? (
-          <StatusMessage kind={openingOf(load)} onRetry={draft.reopen} />
+          <StatusMessage kind={loadStatusOf(load)} onRetry={draft.reopen} />
         ) : (
           <Fragment key={`${draft.opened}-${locale}`}>
             <ShelvesDocument

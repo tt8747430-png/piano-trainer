@@ -7,11 +7,9 @@ import {
   type Score,
   type StyleLayers,
 } from '@piano/music/notation'
-import { pageRoom, paginate, PX_PER_MM, type PageFormat } from '@piano/ui/lib'
+import { JUSTIFY_FROM, pageRoom, paginate, PX_PER_MM, type PageFormat } from '@piano/ui/lib'
 import { endTextHeight, pageHeadRoom, type PrintedPage } from '@piano/ui/music'
 import { headerFacts, pageFrames, titledPage } from './page-frames'
-
-const JUSTIFY_FROM = 0.6
 
 type PageItem<System> =
   | { readonly kind: 'title' }

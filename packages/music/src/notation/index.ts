@@ -14,11 +14,12 @@ export { oneOf } from './saved'
 export { drawnAs } from './drawn'
 export { extraShownIn, namedStaves } from './extra-staves'
 export { systemScore } from './system-score'
+export { restingCues } from './cues'
 export { BARS_PER_SYSTEM, breakSystems, type BarsPerSystem, type SystemRoom } from './system-breaks'
 export { notate, staffClefAt, staffOf } from './notate'
 export { instrumentsPlaying } from './instrument-changes'
 export { instrumentsInForce } from './instrument-in-force'
-export { openingOf } from './opening'
+export { firstBarsOf } from './opening'
 export {
   clefIn,
   crossedStaff,
@@ -160,6 +161,7 @@ export { PIANO_RANGE, reachOf, type NoteRange, type NoteRanges } from './note-ra
 export {
   systemLabels,
   pageLabels,
+  isShortStaffName,
   shortStaffName,
   STAFF_NAME_FORMS,
   STAFF_NAMING,
@@ -276,6 +278,8 @@ export {
   holdsMusic,
   holdsTitles,
   laidPages,
+  titlesOverMusic,
+  titledPageTemplate,
   withoutTitles,
   type LaidPage,
   isInsertedPage,

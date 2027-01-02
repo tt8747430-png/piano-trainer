@@ -1,5 +1,5 @@
 import { catalogPatterns } from '@/entities/pattern/@x/piece'
-import { notate, openingOf, type Score } from '@piano/music/notation'
+import { notate, firstBarsOf, type Score } from '@piano/music/notation'
 import type { Piece } from './types'
 import { arrangePiece, ownChoice } from './arrange-piece'
 
@@ -8,7 +8,7 @@ const ENTRY_BARS = 8
 
 function openingScore(piece: Piece, bars: number): Score {
   const score = notate(
-    openingOf(
+    firstBarsOf(
       arrangePiece(piece, { ...ownChoice(piece), tune: true }, catalogPatterns, {
         firstBars: bars + 2,
       }),

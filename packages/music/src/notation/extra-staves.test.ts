@@ -79,10 +79,10 @@ describe('an extra piano staff', () => {
     const kept = (mei: string) =>
       [...mei.matchAll(/<staff n="(\d)"[^>]*>(.*?)<\/staff>/g)]
         .slice(0, 9)
-        .map(([, , inside]) => inside?.includes('<clef visible="false"'))
+        .map(([, , inside]) => inside?.includes('<note visible="false"'))
     const page = scoreToMei(score, { hides: 'absent' })
     expect(page).toContain('<scoreDef optimize="true"')
-    expect(kept(page)).toEqual([true, true, false, true, true, false, true, true, true])
+    expect(kept(page)).toEqual([false, true, false, true, true, false, true, true, true])
     expect(kept(scoreToMei(score, { hides: 'empty' }))).not.toContain(true)
     expect(scoreToMei(systemScore(score, 0, 2), { hides: 'absent' })).not.toContain('optimize')
     expect(scoreToMei(score)).not.toContain('optimize')

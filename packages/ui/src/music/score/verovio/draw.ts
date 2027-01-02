@@ -38,10 +38,13 @@ import {
   OUTSIDE_FRAME,
   PAGES_MOST,
   pageTemplateOf,
+  titlesOverMusic,
   templateById,
+  titledPageTemplate,
   templateIdOf,
   type FrameFacts,
   type LayoutPages,
+  type Measure,
   type FrameText,
   type PageHeads,
   type PageTemplate,
@@ -224,7 +227,6 @@ interface PageDrawing {
   readonly credits?: HeadCredits | undefined
   readonly bareCredits?: HeadCredits | undefined
   readonly copyright?: string | undefined
-  readonly layoutName?: string | undefined
   readonly pages?: LayoutPages | undefined
   readonly frameBreaks: boolean
   readonly systemBreaks: readonly number[]
@@ -287,7 +289,6 @@ const factsOf = (options: PageDrawing, credits: HeadCredits | undefined): FrameF
   lyricist: credits?.words ?? [],
   arranger: credits?.arranger ? [credits.arranger] : [],
   copyright: options.copyright,
-  layoutName: options.layoutName,
 })
 
 function numberPage(element: SVGSVGElement, page: number) {
@@ -402,8 +403,11 @@ function respacedWidths(score: Score, options: PageDrawing, { from, to }: Run['b
   const changes = score.measures.some((measure) => measure.noteSpacing !== undefined)
   if (!changes && noteSpread(spacing) === 1) return undefined
   const scale = ((page.staffMm / 4) * PX_PER_MM) / SPACE_PX
+  const shown = { ...score, staves }
+  const lead = systemLead(shown)
+  const leadOf = (measure: Measure | undefined) => systemLead(shown, measure) - lead
   const widths = measureWidths(
-    { ...score, staves },
+    shown,
     scale,
     chordSymbols,
     labels,
@@ -411,10 +415,12 @@ function respacedWidths(score: Score, options: PageDrawing, { from, to }: Run['b
     diagramsOver(options) ? DIAGRAM_WIDTH : 0,
   )
   return {
-    widths: widths.slice(from, to).map((width, at) => ({ bar: from + at, width })),
-    room:
-      ((page.width - page.margins.left - page.margins.right) * PX_PER_MM) / scale -
-      systemLead(score),
+    widths: widths.slice(from, to).map((width, at) => ({
+      bar: from + at,
+      width,
+      lead: leadOf(score.measures[from + at]),
+    })),
+    room: ((page.width - page.margins.left - page.margins.right) * PX_PER_MM) / scale - lead,
   }
 }
 
@@ -478,16 +484,20 @@ const pageTexts = (options: PageDrawing, template: PageTemplate): FrameText[] =>
     options.page.styles,
   )
 
-const pageHeadsOf =
-  (options: PageDrawing) =>
-  (page: number): PageHeads => {
-    const running = (template: PageTemplate) =>
-      pageTexts(options, template).filter((text) => !text.added)
-    return {
-      first: running(pageTemplateOf(options.pages, page)),
-      later: running(templateById(options.pages, DEFAULT_TEMPLATE)),
-    }
+const firstPageOf = ({ firstPage = 1 }: PageDrawing) => firstPage
+
+const openingTemplate = (options: PageDrawing, page: number): PageTemplate =>
+  firstPageOf(options) > 1
+    ? titledPageTemplate(options.pages, page)
+    : pageTemplateOf(options.pages, page)
+
+const pageHeads = (options: PageDrawing, template: PageTemplate): PageHeads => {
+  const running = (each: PageTemplate) => pageTexts(options, each).filter((text) => !text.added)
+  return {
+    first: running(template),
+    later: running(templateById(options.pages, DEFAULT_TEMPLATE)),
   }
+}
 
 const frameBreaksOf = (score: Score, options: PageDrawing): readonly number[] =>
   options.frameBreaks
@@ -498,7 +508,7 @@ const listUnderTitle = (score: Score, options: PageDrawing, page: number) =>
   options.chordSymbols &&
   options.chordDiagrams?.list &&
   !options.excerpt &&
-  holdsTitles(pageTemplateOf(options.pages, page))
+  holdsTitles(openingTemplate(options, page))
     ? pageChordList(chordsUsed([score], options.staves[0], false), options.page)
     : undefined
 
@@ -531,7 +541,8 @@ async function openingBelow(
 ): Promise<Opening | undefined> {
   const { page } = options
   const height = musicHeight(page)
-  const list = listUnderTitle(score, options, 1)
+  const number = firstPageOf(options) - 1
+  const list = listUnderTitle(score, options, number)
   const listed = (list?.room ?? 0) * PER_MM
   const taken = listRoomOn(above, page) + listed
   const room = roomBelow(above, height - taken, MOVEMENT_GAP * PER_MM)
@@ -541,7 +552,10 @@ async function openingBelow(
   const { run, to: reached } = await engraveMoved(
     score,
     { ...options, page: short },
-    { bars: { from: 0, to }, heads: pageHeadsOf(options)(1) },
+    {
+      bars: { from: 0, to },
+      heads: pageHeads(options, titlesOverMusic(openingTemplate(options, number))),
+    },
   )
   const [first, second] = run
   if (first === undefined || (pageFills([first], room.free)[0] ?? 0) > 1) return undefined
@@ -584,23 +598,21 @@ function moveSystems(element: SVGSVGElement, score: Score, page: PageSetup) {
   }
 }
 
-async function engravedPages(
-  score: Score,
-  options: PageDrawing,
-  start: { readonly from: number; readonly before: number },
-): Promise<string[]> {
+async function engravedPages(score: Score, options: PageDrawing, start: number): Promise<string[]> {
   const total = score.measures.length
-  const heads = pageHeadsOf(options)
   const breaks = frameBreaksOf(score, options)
   const pages: string[] = []
-  let { from } = start
+  let from = start
   while (pages.length < PAGES_MOST) {
-    const number = pages.length + 1 + start.before
+    const number = firstPageOf(options) + pages.length
     if (from >= total && !isInsertedPage(options.pages, number)) break
-    if (!holdsMusic(pageTemplateOf(options.pages, number))) {
+    const template =
+      from === 0 ? openingTemplate(options, number) : pageTemplateOf(options.pages, number)
+    const heads = pageHeads(options, template)
+    if (!holdsMusic(template)) {
       const bar = Math.min(from, total - 1)
       const [drawn = ''] = await engrave(
-        pageMei(score, options, { bars: { from: bar, to: bar + 1 }, heads: heads(number) }),
+        pageMei(score, options, { bars: { from: bar, to: bar + 1 }, heads }),
         { scale: 1, page: options.page },
       )
       pages.push(emptyPage(drawn))
@@ -612,7 +624,7 @@ async function engravedPages(
       const lowered = { ...options, page: lower(options.page, list) }
       const opening = await engraveMoved(score, lowered, {
         bars: { from, to: end },
-        heads: heads(number),
+        heads,
       })
       const [first = '', second = ''] = opening.run
       pages.push(withChordList(first, list, options.page))
@@ -621,7 +633,7 @@ async function engravedPages(
     }
     const { run, to } = await engraveMoved(score, options, {
       bars: { from, to: end },
-      heads: heads(number),
+      heads,
     })
     const own = run.findIndex(
       (_, at) => at > 0 && templateIdOf(options.pages, number + at) !== DEFAULT_TEMPLATE,
@@ -640,20 +652,16 @@ export async function pageGraphics(
   above?: string,
 ): Promise<string[]> {
   const opening = above === undefined ? undefined : await openingBelow(score, options, above)
-  const pages = await engravedPages(
-    score,
-    options,
-    opening ? { from: opening.to, before: 1 } : { from: 0, before: 0 },
-  )
+  const pages = await engravedPages(score, options, opening?.to ?? 0)
   const serializer = new XMLSerializer()
   const elements = [...(opening ? [opening.page] : []), ...pages].map((svg) =>
     pageElement(svg, document),
   )
   finishLines(elements)
   const drawn = elements.map(async (element, at) => {
-    const number = (options.firstPage ?? 1) + at - (opening ? 1 : 0)
+    const number = firstPageOf(options) + at - (opening ? 1 : 0)
     finishPage(element, score, options, number)
-    const template = pageTemplateOf(options.pages, at + 1)
+    const template = pageTemplateOf(options.pages, number)
     if (options.excerpt)
       for (const head of element.querySelectorAll('g.pgHead, g.pgFoot')) head.remove()
     else if (!opening || at > 0)
@@ -663,7 +671,10 @@ export async function pageGraphics(
         number,
         page: options.page,
       })
-    for (const mark of element.querySelectorAll('.mark-not-printed, g.rest.hidden')) mark.remove()
+    for (const mark of element.querySelectorAll(
+      '.mark-not-printed, g.rest.hidden, g.note[visibility="hidden"]',
+    ))
+      mark.remove()
     await setPageText(element, { styles: options.page.styles, width: lineWidth(options.page) })
     const faces = svgElement(document, 'style')
     faces.textContent = await pageFontFaces(element)

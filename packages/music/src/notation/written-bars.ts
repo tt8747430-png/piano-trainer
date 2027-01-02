@@ -5,7 +5,7 @@ interface BarSign {
   readonly element: string | null
 }
 
-export interface WrittenBar {
+export interface DrawnBar {
   readonly first: number
   readonly count: number
   readonly sign: BarSign | null
@@ -36,8 +36,8 @@ function repeatSign(measures: readonly Measure[], index: number): BarSign | null
     : null
 }
 
-export function writtenBars(measures: readonly Measure[], from: number, to: number): WrittenBar[] {
-  const bars: WrittenBar[] = []
+export function drawnBars(measures: readonly Measure[], from: number, to: number): DrawnBar[] {
+  const bars: DrawnBar[] = []
   for (let first = from; first < to;) {
     const count = restRun(measures, first)
     const sign: BarSign | null =

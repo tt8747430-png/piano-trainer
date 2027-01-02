@@ -169,10 +169,30 @@ const BUILT_IN_PARAGRAPHS: readonly ParagraphStyle[] = paragraphRows.flatMap((ro
   return style ? [style] : []
 })
 
-const BUILT_IN_CHARACTERS: readonly CharacterStyle[] = characterRows.flatMap((row) => {
-  const style = savedCharacterStyle(row)
-  return style ? [style] : []
-})
+const flagMixes = (flags: readonly CharacterFlag[]): Omit<CharacterStyle, 'id'>[] => {
+  const [flag, ...others] = flags
+  if (flag === undefined) return [{}]
+  return flagMixes(others).flatMap((mix) => [
+    mix,
+    { [flag]: true, ...mix },
+    { [flag]: false, ...mix },
+  ])
+}
+
+const characterId = (style: Omit<CharacterStyle, 'id'>): string =>
+  `character.${CHARACTER_FLAGS.filter((each) => style[each] !== undefined)
+    .map((each) => (style[each] ? each : `no${each}`))
+    .join('-')}`
+
+const BUILT_IN_CHARACTERS: readonly CharacterStyle[] = [
+  ...characterRows.flatMap((row) => {
+    const style = savedCharacterStyle(row)
+    return style ? [style] : []
+  }),
+  ...flagMixes(CHARACTER_FLAGS)
+    .filter((mix) => CHARACTER_FLAGS.some((each) => mix[each] === false))
+    .map((mix) => ({ id: characterId(mix), ...mix })),
+]
 
 export const PARAGRAPH_STYLE_IDS: readonly string[] = BUILT_IN_PARAGRAPHS.map((style) => style.id)
 
@@ -231,15 +251,24 @@ export const knownParagraphs = (layers: StyleLayers): readonly ParagraphStyle[] 
   ),
 ]
 
-export const characterStyleWith = (flags: ReadonlySet<CharacterFlag>): string | undefined =>
-  flags.size === 0
+export const characterStyleWith = (
+  flags: ReadonlySet<CharacterFlag>,
+  over: Partial<Record<CharacterFlag, boolean>> = {},
+): string | undefined => {
+  const changed = CHARACTER_FLAGS.filter((each) => flags.has(each) !== (over[each] ?? false))
+  return changed.length === 0
     ? undefined
-    : `character.${CHARACTER_FLAGS.filter((each) => flags.has(each)).join('-')}`
-
-export function characterFlags(style: string | undefined, layers: StyleLayers): Set<CharacterFlag> {
-  const own = style === undefined ? undefined : characterOf(style, layers)
-  return new Set(CHARACTER_FLAGS.filter((each) => own?.[each] === true))
+    : characterId(Object.fromEntries(changed.map((each) => [each, flags.has(each)])))
 }
+
+export interface StaffText {
+  readonly text: string
+  readonly textStyle?: string | undefined
+  readonly textRuns?: readonly TextRun[] | undefined
+}
+
+const flagsOf = (look: TextLook): Set<CharacterFlag> =>
+  new Set(CHARACTER_FLAGS.filter((each) => look[each]))
 
 interface TextSegment {
   readonly text: string
@@ -266,51 +295,55 @@ export interface Letters {
   readonly to: number
 }
 
-function lettersIn(text: string, runs: readonly TextRun[] | undefined, letters: Letters) {
+function lettersIn(
+  { text, textRuns, textStyle }: StaffText,
+  letters: Letters,
+  layers: StyleLayers,
+) {
+  const look = paragraphLook(textStyle, layers)
   let at = 0
-  return textSegments(text, [...(runs ?? [])]).flatMap((segment) => {
+  const pieces = textSegments(text, textRuns).flatMap(({ text: piece, style }) => {
     const from = at
-    at += segment.text.length
+    at += piece.length
+    const flags = flagsOf(style === undefined ? look : runLook(look, style, layers))
     const cuts = [from, letters.from, letters.to, at].filter((cut) => cut >= from && cut <= at)
     return cuts
       .toSorted((a, b) => a - b)
       .flatMap((start, k, all) => {
         const end = all[k + 1] ?? start
         const chosen = start >= letters.from && end <= letters.to
-        return end > start ? [{ from: start, to: end, style: segment.style, chosen }] : []
+        return end > start ? [{ from: start, to: end, style, flags, chosen }] : []
       })
   })
+  return { look, pieces }
 }
 
 export function flagsOfLetters(
-  text: string,
-  runs: readonly TextRun[] | undefined,
+  words: StaffText,
   letters: Letters,
   layers: StyleLayers,
 ): ReadonlySet<CharacterFlag> {
-  const chosen = lettersIn(text, runs, letters).filter((piece) => piece.chosen)
+  const chosen = lettersIn(words, letters, layers).pieces.filter((piece) => piece.chosen)
   return new Set(
     CHARACTER_FLAGS.filter(
-      (flag) =>
-        chosen.length > 0 && chosen.every(({ style }) => characterFlags(style, layers).has(flag)),
+      (flag) => chosen.length > 0 && chosen.every(({ flags }) => flags.has(flag)),
     ),
   )
 }
 
 export function withLetterFlag(
-  text: string,
-  runs: readonly TextRun[] | undefined,
+  words: StaffText,
   letters: Letters,
   flag: CharacterFlag,
   layers: StyleLayers,
 ): readonly TextRun[] | undefined {
-  const on = !flagsOfLetters(text, runs, letters, layers).has(flag)
+  const on = !flagsOfLetters(words, letters, layers).has(flag)
+  const { look, pieces } = lettersIn(words, letters, layers)
   const next: { style: string; from: number; to: number }[] = []
-  for (const { from, to, style, chosen } of lettersIn(text, runs, letters)) {
-    const flags = characterFlags(style, layers)
+  for (const { from, to, style, flags, chosen } of pieces) {
     if (on) flags.add(flag)
     else flags.delete(flag)
-    const kept = chosen ? characterStyleWith(flags) : style
+    const kept = chosen ? characterStyleWith(flags, look) : style
     if (kept === undefined) continue
     const before = next.at(-1)
     if (before?.style === kept && before.to === from) before.to = to
@@ -318,7 +351,7 @@ export function withLetterFlag(
   }
   const [only] = next
   if (!only) return undefined
-  return only.from === 0 && only.to === text.length ? [{ style: only.style }] : next
+  return only.from === 0 && only.to === words.text.length ? [{ style: only.style }] : next
 }
 
 export function runsAfterTyping(

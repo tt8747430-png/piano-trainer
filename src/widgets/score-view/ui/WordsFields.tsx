@@ -65,7 +65,8 @@ export function Field({ anchor }: { anchor: HTMLElement | null }) {
     chosen && chosen.to > chosen.from && chosen.to <= text.length
       ? chosen
       : { from: 0, to: text.length }
-  const on = flagsOfLetters(text, runs, letters, [styles])
+  const words = { text, textRuns: runs, textStyle: marks?.textStyle }
+  const on = flagsOfLetters(words, letters, [styles])
   const write = (next: Runs) => {
     const kept = trimmed(text, next)
     setTyped({ at, text: text.trim(), runs: kept })
@@ -75,7 +76,7 @@ export function Field({ anchor }: { anchor: HTMLElement | null }) {
     if (text.trim() !== shown) write(runs)
   })
   const toggle = (flag: CharacterFlag) => {
-    if (text.trim() !== '') write(withLetterFlag(text, runs, letters, flag, [styles]))
+    if (text.trim() !== '') write(withLetterFlag(words, letters, flag, [styles]))
   }
   return (
     <SheetField

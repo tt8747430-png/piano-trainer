@@ -75,7 +75,7 @@ export function chordsUsed(
             look !== 'hidden' &&
             !(look === 'answer' && (answersHidden || score.answersHidden === true)),
         )
-        .map((mark) => writtenChordMark(score, measure, mark, top)),
+        .map((mark) => writtenChordMark(score, measure, mark, top, mark.tick)),
     ),
   )
   return [...new Set(used.map(({ symbol }) => symbol))]

@@ -702,7 +702,7 @@ export const characterFlagsOf = (
   marks: NoteMarks | undefined,
   styles: TextStyles | undefined,
 ): ReadonlySet<CharacterFlag> =>
-  flagsOfLetters(marks?.text ?? '', marks?.textRuns, lettersOf(marks?.text ?? ''), [styles])
+  flagsOfLetters({ ...marks, text: marks?.text ?? '' }, lettersOf(marks?.text ?? ''), [styles])
 
 export const toggleCharacterFlag = (
   draft: Draft,
@@ -714,7 +714,7 @@ export const toggleCharacterFlag = (
   wordsOnFirst(draft, layer, span, voice, (now) =>
     now?.text
       ? {
-          textRuns: withLetterFlag(now.text, now.textRuns, lettersOf(now.text), flag, [
+          textRuns: withLetterFlag({ ...now, text: now.text }, lettersOf(now.text), flag, [
             draft.styles,
           ]),
         }

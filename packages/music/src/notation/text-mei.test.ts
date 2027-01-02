@@ -41,6 +41,17 @@ describe('staff text in its resolved style', () => {
     )
   })
 
+  it('stands letters upright that are taken out of an italic style', () => {
+    const styles = [{ paragraph: [{ id: 'paragraph.mine', italic: true }] }]
+    const textRuns = [{ style: 'character.noitalic', from: 5, to: 6 }]
+    expect(
+      styledStaffText({ text: 'poco a poco', textStyle: 'paragraph.mine', textRuns }, styles, 't1')
+        .xml,
+    ).toBe(
+      '<rend fontstyle="italic">poco </rend><rend fontstyle="normal">a</rend><rend fontstyle="italic"> poco</rend>',
+    )
+  })
+
   it('names each run that carries a decoration, so the drawing can underline it', () => {
     expect(
       styledStaffText(

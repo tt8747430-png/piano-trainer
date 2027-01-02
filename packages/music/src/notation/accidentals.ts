@@ -2,6 +2,7 @@ import {
   MICROTONE_CENTS,
   keyScale,
   keySignature,
+  sameKey,
   spellScale,
   transposedKey,
   writtenOctave,
@@ -13,6 +14,7 @@ import {
   type Letter,
   type NoteMarks,
   type SpelledNote,
+  type Tick,
 } from '@piano/music'
 import type {
   AlteredBar,
@@ -26,6 +28,7 @@ import type {
   StaffId,
   WrittenNote,
 } from './types'
+import { switchesOn } from './types'
 import { writtenTransposition } from './written-pitch'
 
 function keyAccidentals(key: Key): ReadonlyMap<Letter, Accidental> {
@@ -67,10 +70,39 @@ const alterationOf = (accidental: Accidental, marks: NoteMarks | undefined): num
   (marks?.quarter ?? 0) / 2 +
   (marks?.microtone ? MICROTONE_CENTS[marks.microtone] / SEMITONE_CENTS : 0)
 
-export function printedAccidentals(notes: readonly Sounding[], key: Key): (Accidental | null)[] {
-  const signature = keyAccidentals(key)
+export interface KeyFrom {
+  readonly from: Tick
+  readonly key: Key
+}
+
+export const keyChanges = (
+  opening: Key,
+  later: readonly KeyFrom[],
+): readonly [KeyFrom, ...KeyFrom[]] => {
+  let now = opening
+  const changes = later.filter(({ key }) => {
+    const changed = !sameKey(key, now)
+    now = key
+    return changed
+  })
+  return [{ from: -Infinity, key: opening }, ...changes]
+}
+
+export function printedAccidentals(
+  notes: readonly (Sounding & { readonly tick: Tick })[],
+  keys: readonly KeyFrom[],
+): (Accidental | null)[] {
+  let at = -1
+  let signature: ReadonlyMap<Letter, Accidental> = new Map()
   const inBar = new Map<string, number>()
-  return notes.map(({ spelled, octave, continued, courtesy, marks }) => {
+  return notes.map(({ tick, spelled, octave, continued, courtesy, marks }) => {
+    const now = keys.findLastIndex(({ from }) => from <= tick)
+    const { key } = keys[now] ?? {}
+    if (key && now !== at) {
+      at = now
+      signature = keyAccidentals(key)
+      inBar.clear()
+    }
     if (continued) return null
     const place = `${spelled.letter}${octave}`
     const current = inBar.get(place) ?? signature.get(spelled.letter) ?? 0
@@ -158,14 +190,32 @@ function alteredIn(voices: readonly ScoreVoice[], key: Key): AlteredBar {
   }
 }
 
-const writtenKey = (score: Score, measure: Measure, staff: StaffId): Key =>
-  transposedKey(measure.key ?? score.key, writtenTransposition(score, measure, staff))
+const writtenKey = (score: Score, measure: Measure, staff: StaffId, tick?: Tick): Key =>
+  transposedKey(measure.key ?? score.key, writtenTransposition(score, measure, staff, tick))
+
+const writtenKeys = (score: Score, measure: Measure, staff: StaffId) =>
+  keyChanges(
+    writtenKey(score, measure, staff),
+    switchesOn(measure, staff).map(({ tick }) => ({
+      from: tick,
+      key: writtenKey(score, measure, staff, tick),
+    })),
+  )
+
+const voicesFrom = (voices: readonly ScoreVoice[], tick: Tick): readonly ScoreVoice[] =>
+  voices.map((voice) => ({ ...voice, events: voice.events.filter((each) => each.tick >= tick) }))
+
+function alteredAtEnd(score: Score, measure: Measure, staff: StaffId): AlteredBar {
+  const [opening, ...later] = writtenKeys(score, measure, staff)
+  const { from, key } = later.at(-1) ?? opening
+  return alteredIn(voicesFrom(measure.staves[staff] ?? [], from), key)
+}
 
 export function alteredBefore(score: Score, bar: number): AlteredStaves | undefined {
   const before = score.measures[bar - 1]
   if (!before) return score.altered
   const staves = score.staves.flatMap((staff) => {
-    const altered = alteredIn(before.staves[staff] ?? [], writtenKey(score, before, staff))
+    const altered = alteredAtEnd(score, before, staff)
     return altered.notes.length > 0 ? [[staff, altered] as const] : []
   })
   return staves.length > 0 ? Object.fromEntries(staves) : undefined
@@ -181,10 +231,19 @@ function respelledBar(
   voices: readonly ScoreVoice[],
   before: readonly AlteredNote[],
   spelling: Spelling,
+  switched: readonly Tick[],
 ): ScoreVoice[] {
+  let at = -1
+  let reminding = before
   const stated = new Map<Letter, Map<number, number>>()
   const changed = new Map<string, PrintedSign>()
-  for (const { key, note, marks } of placedNotes(voices)) {
+  for (const { key, tick, note, marks } of placedNotes(voices)) {
+    const now = switched.findLastIndex((from) => from <= tick)
+    if (now !== at) {
+      at = now
+      reminding = []
+      stated.clear()
+    }
     const { letter, accidental } = note.spelled
     const octaves = stated.get(letter) ?? new Map<number, number>()
     stated.set(letter, octaves)
@@ -203,7 +262,7 @@ function respelledBar(
     }
     if (octaves.has(note.octave)) continue
     const otherOctave = [...octaves.values()].some((was) => was !== alteration)
-    const lastBar = before.some((was) => was.letter === letter && was.alteration !== alteration)
+    const lastBar = reminding.some((was) => was.letter === letter && was.alteration !== alteration)
     if (spelling.courtesy === 'show' && (otherOctave || lastBar)) {
       if (!note.uncautioned) changed.set(key, { accidental, courtesy: true, reminder: true })
       octaves.set(note.octave, alteration)
@@ -236,10 +295,15 @@ export function respelledAccidentals(score: Score, spelling: Spelling): Score {
       staff,
       score.measures.map((measure) => {
         const voices = measure.staves[staff] ?? []
-        const here = alteredIn(voices, writtenKey(score, measure, staff))
-        const reminding = before?.signature === here.signature ? before.notes : []
-        before = here
-        return respelledBar(voices, reminding, spelling)
+        const [opening, ...later] = writtenKeys(score, measure, staff)
+        const reminding = before?.signature === keySignature(opening.key) ? before.notes : []
+        before = alteredAtEnd(score, measure, staff)
+        return respelledBar(
+          voices,
+          reminding,
+          spelling,
+          later.map(({ from }) => from),
+        )
       }),
     )
   }

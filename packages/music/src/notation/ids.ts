@@ -116,6 +116,8 @@ export const midBarlineId = (measure: number, nth: number, staff: number): strin
 
 const CLEF_PREFIX = 'clef'
 export const clefId = (bar: number, staff: number): string => `${CLEF_PREFIX}-${bar}-${staff}`
+export const switchedClefId = (bar: number, staff: number, tick: number): string =>
+  `${clefId(bar, staff)}-${tick}`
 export const clefBarOf = (id: string): number | null => {
   const [prefix, bar] = id.split('-')
   return prefix === CLEF_PREFIX && bar !== undefined ? Number(bar) : null

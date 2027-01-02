@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import type { Score } from '@piano/music/notation'
 import { systemRoom, type MeasuredBy, type MeasuredBars } from './sheet-measures'
 
-const NO_MUSIC: MeasuredBars = { room: Infinity, widths: [] }
+const NO_MUSIC: MeasuredBars = { room: Infinity, widths: [], leads: [] }
 
 export function useSystemRoom(
   score: Score | undefined,

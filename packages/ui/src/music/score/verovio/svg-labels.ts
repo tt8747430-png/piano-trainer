@@ -1,6 +1,8 @@
 import {
   instrumentsInForce,
+  isShortStaffName,
   isSingleStaff,
+  shortStaffName,
   type Measure,
   type Score,
   type StaffId,
@@ -68,7 +70,8 @@ export function nameSystemsByInstrument(
       const name = nearest?.staff ? named.get(nearest.staff) : undefined
       const shown = text.querySelector('tspan.text > tspan') ?? text.querySelector('tspan')
       if (!name || !shown) continue
-      shown.textContent = name
+      shown.textContent =
+        (isShortStaffName(shown.textContent) ? shortStaffName(name) : undefined) ?? name
       const others = [...text.querySelectorAll('tspan.text[y]')]
       const heights = [y, ...others.map((line) => Number(line.getAttribute('y')))]
       text.setAttribute('y', String((Math.min(...heights) + Math.max(...heights)) / 2))

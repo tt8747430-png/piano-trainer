@@ -62,15 +62,19 @@ export interface MeasuredBy {
 
 export interface MeasuredBars extends Pick<SystemRoom, 'room'> {
   readonly widths: readonly number[]
+  readonly leads: readonly number[]
 }
 
 export function systemRoom(
   score: Score,
   { staves, width, scale, chordSymbols, labels, spreads, leastChord }: MeasuredBy,
 ): MeasuredBars {
+  const shown = { ...score, staves }
+  const lead = systemLead(shown)
   return {
-    room: width / scale - systemLead(score),
-    widths: measureWidths({ ...score, staves }, scale, chordSymbols, labels, spreads, leastChord),
+    room: width / scale - lead,
+    widths: measureWidths(shown, scale, chordSymbols, labels, spreads, leastChord),
+    leads: score.measures.map((measure) => systemLead(shown, measure) - lead),
   }
 }
 

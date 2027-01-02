@@ -32,3 +32,7 @@ it.each([
 ] as const)('%s', (_, widths, perSystem, run, lines) => {
   expect(breakSystems(widths, { room: 20, perSystem }, run)).toEqual(lines)
 })
+
+it('leaves room for the signs that open a line at a bar', () => {
+  expect(breakSystems(bars(8), { room: 4 }, { leads: [0, 0, 0, 0, 1, 1, 1, 1] })).toEqual([3, 3, 2])
+})

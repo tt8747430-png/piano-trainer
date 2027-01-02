@@ -222,6 +222,18 @@ export const clefOf = (staff: StaffId): Clef => (staff === 'bass' ? 'bass' : 'tr
 export const clefIn = (measure: Pick<Measure, 'clefs'>, staff: StaffId): Clef =>
   measure.clefs?.[staff] ?? clefOf(staff)
 
+export const switchesOn = (
+  { switches = [] }: Pick<Measure, 'switches'>,
+  staff: StaffId,
+): readonly InstrumentSwitch[] => switches.filter((each) => each.staff === staff)
+
+export const clefAt = (
+  measure: Pick<Measure, 'clefs' | 'switches'>,
+  staff: StaffId,
+  tick: Tick,
+): Clef =>
+  switchesOn(measure, staff).findLast((each) => each.tick <= tick)?.clef ?? clefIn(measure, staff)
+
 export interface ChordMark {
   readonly tick: Tick
   readonly symbol: string
@@ -230,6 +242,13 @@ export interface ChordMark {
 }
 
 type Transpositions = Readonly<Partial<Record<SingleStaff, number>>>
+
+export interface InstrumentSwitch {
+  readonly staff: SingleStaff
+  readonly tick: Tick
+  readonly clef: Clef
+  readonly transposition: number
+}
 
 export interface Measure extends BarMarks {
   readonly tempo?: number
@@ -242,6 +261,7 @@ export interface Measure extends BarMarks {
   readonly key?: Key
   readonly clefs?: Readonly<Partial<Record<StaffId, Clef>>>
   readonly transpositions?: Transpositions
+  readonly switches?: readonly InstrumentSwitch[]
   readonly staves: StaffVoices
   readonly absent?: readonly StaffId[]
   readonly ossia?: Partial<StaffVoices>

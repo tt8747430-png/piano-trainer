@@ -1,4 +1,5 @@
 import { breakSystems, type Measure, type SystemRoom } from '@piano/music/notation'
+import { JUSTIFY_FROM } from '../../../lib/sheet-views'
 
 const TARGETS = [0.8, 0.7, 0.6] as const
 const FIRST_TARGET = 0.8
@@ -84,6 +85,7 @@ const barWidths = ({ rights }: DrawnSystem) =>
 interface BarWidth {
   readonly bar: number
   readonly width: number
+  readonly lead?: number
 }
 
 export const drawnWidths = (svgs: readonly string[]): BarWidth[] =>
@@ -106,7 +108,11 @@ export function setStarts(
       const sizes = breakSystems(
         run.map(({ width }) => width),
         room,
-        { pickup: pickup && at === 0, last: last && at === breaks.length },
+        {
+          pickup: pickup && at === 0,
+          last: last && at === breaks.length,
+          leads: run.map(({ lead = 0 }) => lead),
+        },
       )
       let first = 0
       return sizes.flatMap((size) => {
@@ -133,7 +139,6 @@ export function balancedStarts(svgs: readonly string[], available: number): read
   return starts
 }
 
-const JUSTIFY_FROM = 0.6
 const FULL = 1
 
 export const justifiable = (fill: number): boolean => fill >= JUSTIFY_FROM && fill < FULL

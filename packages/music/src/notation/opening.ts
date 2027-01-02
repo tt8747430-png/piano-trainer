@@ -1,6 +1,6 @@
 import type { TimedMusic } from './types'
 
-export function openingOf(music: TimedMusic, bars: number): TimedMusic {
+export function firstBarsOf(music: TimedMusic, bars: number): TimedMusic {
   const end = music.bars[bars]?.startTick
   if (end === undefined) return music
   return {

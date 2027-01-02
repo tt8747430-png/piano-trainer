@@ -121,6 +121,8 @@ const SUNG_WORD = /^[A-H][ho]$/
 const ROOT_WITH_FIGURE = /^\(?[A-H].*\d/
 const ROOT_H = /(^\(?|\/)H/g
 const ROOT_B = /(^\(?|\/)B(?![b♭])/g
+const KEY_H = /^\s*H/i
+const KEY_B = /^B(?!\s*(?:b|♭|flat))/
 const BETWEEN_CHORDS = /^[/.–—-]+$/
 
 const TAB_STOP = 4
@@ -153,13 +155,31 @@ const timesIn = (text: string): number | null => {
   return times === undefined ? null : Math.max(1, Number(times))
 }
 
-function withBarsAgain<Each extends Token>(tokens: readonly Each[], before: string): Each[] {
+interface PlayedRow<Each extends Token> {
+  readonly tokens: readonly Each[]
+  readonly last: readonly string[]
+}
+
+function withBarsAgain<Each extends Token>(
+  tokens: readonly Each[],
+  row: string,
+  before: readonly string[],
+): PlayedRow<Each> {
+  const barlines = [...row.matchAll(BARLINE)].map(({ index }) => index)
+  const barOf = ({ column }: Token) =>
+    barlines.length === 0 ? column : barlines.findLastIndex((at) => at < column)
   let last = before
-  return tokens.map((token) => {
-    if (token.text === SAME_BAR && last !== '') return { ...token, text: last, again: true }
-    last = token.text
-    return token
+  let bar: number | undefined
+  const played = tokens.flatMap((token): Each[] => {
+    if (token.text === SAME_BAR && last.length > 0) {
+      bar = undefined
+      return last.map((text) => ({ ...token, text, again: true }))
+    }
+    last = barOf(token) === bar ? [...last, token.text] : [token.text]
+    bar = barOf(token)
+    return [token]
   })
+  return { tokens: played, last }
 }
 
 const readSymbol = (text: string): Chord | null =>
@@ -290,7 +310,11 @@ function namedSection(name: string): string | null {
   return NUMBERED_WORD.test(said) && sectionKindNamed(said) ? said : null
 }
 
-function chordsInWords(written: string, line: number, before = ''): PastedLine | null {
+function chordsInWords(
+  written: string,
+  line: number,
+  before: readonly string[] = [],
+): (PastedLine & Pick<PlayedRow<Token>, 'last'>) | null {
   const brackets = [...written.matchAll(BRACKETED)]
   const isPlayed = (text: string) =>
     standsForBar({ text, column: 0 }) || isMeantAsChord({ text, column: 0 })
@@ -308,7 +332,8 @@ function chordsInWords(written: string, line: number, before = ''): PastedLine |
   words += written.slice(read)
   const times = timesIn(words.replaceAll(/[\s|/]/g, ''))
   const lyric = times || ONLY_BARLINES.test(words) ? '' : words
-  return { slots: laid(withBarsAgain(chords, before), lyric, line), times: times ?? 1 }
+  const { tokens, last } = withBarsAgain(chords, written, before)
+  return { slots: laid(tokens, lyric, line), times: times ?? 1, last }
 }
 
 interface Building {
@@ -404,7 +429,7 @@ export function readPastedChart(text: string): PastedChart {
   let chorus: Building | null = null
   let ended = false
   let skipping = false
-  let lastBar = ''
+  let lastBar: readonly string[] = []
   const open = (name: string | null, times = 1): Building => {
     const opened = { name, times, lines: [] }
     sections.push(opened)
@@ -473,9 +498,10 @@ export function readPastedChart(text: string): PastedChart {
     }
     const inWords = chordsInWords(written, line, lastBar)
     if (inWords) {
-      lastBar = inWords.slots.findLast((slot) => slot.written !== '')?.written ?? lastBar
+      const { last, ...sung } = inWords
+      lastBar = last
       flush()
-      current().lines.push(inWords)
+      current().lines.push(sung)
       return
     }
     const opening = OPENS_LINE.exec(written)
@@ -491,9 +517,9 @@ export function readPastedChart(text: string): PastedChart {
     if (isChordLine(chords)) {
       flush()
       if (opened) open(opened)
-      const bars = withBarsAgain(chords, lastBar)
-      lastBar = bars.at(-1)?.text ?? lastBar
-      pending = { tokens: bars, times: signed ?? (REPEATED_LINE.test(row) ? 2 : 1), line }
+      const played = withBarsAgain(chords, row, lastBar)
+      lastBar = played.last
+      pending = { tokens: played.tokens, times: signed ?? (REPEATED_LINE.test(row) ? 2 : 1), line }
       return
     }
     const over: Pending | null = pending
@@ -511,23 +537,30 @@ export function readPastedChart(text: string): PastedChart {
     )
   })
   flush()
-  return { ...said, sections: withHeldChords(playedAgain(inOneNaming(sections))) }
+  const inH = writesH(said.key, sections)
+  return {
+    ...said,
+    ...(inH && said.key ? { key: said.key.replace(KEY_B, 'Bb').replace(KEY_H, 'B') } : {}),
+    sections: withHeldChords(playedAgain(inH ? sections.map(namedInH) : sections)),
+  }
 }
 
-function inOneNaming(sections: readonly Building[]): Building[] {
-  const writesH = sections.some(({ lines }) =>
+const writesH = (key: string | undefined, sections: readonly Building[]): boolean =>
+  KEY_H.test(key ?? '') ||
+  sections.some(({ lines }) =>
     lines.some(({ slots }) => slots.some((slot) => slot.written.search(ROOT_H) >= 0)),
   )
-  if (!writesH) return [...sections]
-  const renamed = (slot: PastedSlot): PastedSlot => ({
-    ...slot,
-    chord: readSymbol(slot.written.replaceAll(ROOT_B, '$1Bb')),
-  })
-  return sections.map((section) => ({
-    ...section,
-    lines: section.lines.map((line) => ({ ...line, slots: line.slots.map(renamed) })),
-  }))
-}
+
+const namedInH = (section: Building): Building => ({
+  ...section,
+  lines: section.lines.map((line) => ({
+    ...line,
+    slots: line.slots.map((slot) => ({
+      ...slot,
+      chord: readSymbol(slot.written.replaceAll(ROOT_B, '$1Bb')),
+    })),
+  })),
+})
 
 const copied = (line: PastedLine): PastedLine => ({
   ...line,

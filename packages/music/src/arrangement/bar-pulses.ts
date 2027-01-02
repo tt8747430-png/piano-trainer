@@ -17,13 +17,13 @@ interface Pulse {
   readonly dotted: boolean
 }
 
-export interface PulseGroup {
+interface PulseGroup {
   readonly start: Tick
   readonly length: Tick
   readonly pulses: readonly Pulse[]
 }
 
-export interface BarPulses {
+interface BarPulses {
   readonly ticks: Tick
   readonly compound: boolean
   readonly groups: readonly PulseGroup[]

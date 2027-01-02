@@ -13,6 +13,7 @@ import {
 } from '@piano/music'
 import { arrange } from './arrange'
 import type { PlayedBar } from './chord-sheet'
+import { leadInTo } from './chord-context'
 import { chordStack } from './chord-stack'
 import type { Chart, Pattern, Performance, PerformanceNote } from './types'
 
@@ -133,9 +134,8 @@ function degreeMidi(degree: BassDegree, chord: Chord, next: Chord | undefined): 
     case 'third':
       return root + third
     case 'approach': {
-      if (!next || pitchClassOf(next.root) === pitchClassOf(chord.root)) return root + fifth
-      const target = rootMidi(next)
-      return target + (target > root ? -1 : 1)
+      const target = next ? rootMidi(next) : root
+      return target === root ? root + fifth : leadInTo(target, LOWEST_ROOT)
     }
   }
 }

@@ -88,7 +88,7 @@ export interface SheetChord {
   readonly chord: Chord
   readonly beats: number
 }
-interface WrittenBar {
+interface ChordBar {
   readonly chords: readonly SheetChord[]
 }
 export const ARRANGER_NUMBERS = [1, 2, 3] as const
@@ -114,13 +114,13 @@ export interface SheetSection {
   readonly repeats: number
   readonly variation: Variation
   readonly marks: SectionMarks
-  readonly bars: readonly WrittenBar[]
+  readonly bars: readonly ChordBar[]
 }
 
 export const sectionChords = (section: SheetSection): SheetChord[] =>
   section.bars.flatMap((bar) => bar.chords)
 
-const writtenBeats = (bar: WrittenBar): number =>
+const writtenBeats = (bar: ChordBar): number =>
   bar.chords.reduce((sum, { beats }) => sum + beats, 0)
 export interface ChordSheet {
   readonly key: Key
@@ -159,7 +159,7 @@ function placeOf(section: SheetSection, index: number): { bar: number; at: numbe
   }
   return null
 }
-const withBars = (section: SheetSection, bars: readonly WrittenBar[]): SheetSection => ({
+const withBars = (section: SheetSection, bars: readonly ChordBar[]): SheetSection => ({
   ...section,
   bars: bars.filter((bar) => bar.chords.length > 0),
 })
@@ -334,7 +334,7 @@ export const randomSheet = (sheet: ChordSheet, random: () => number): ChordSheet
   })),
 })
 
-const barsOf = (chords: readonly Chord[], meter: SheetMeter): readonly WrittenBar[] =>
+const barsOf = (chords: readonly Chord[], meter: SheetMeter): readonly ChordBar[] =>
   chords.map((chord) => ({ chords: [{ chord, beats: beatsPerBar(meter) }] }))
 
 export function addSection(sheet: ChordSheet, chords: readonly Chord[] = []): ChordSheet {
@@ -414,9 +414,12 @@ function sharedBeats(chords: readonly SheetChord[], total: number): number[] {
 export function relayMeter(sheet: ChordSheet, meter: SheetMeter): ChordSheet {
   const from = beatsPerBar(sheet.meter)
   const to = beatsPerBar(meter)
-  const relaid = (bar: WrittenBar): WrittenBar => {
-    const bars = writtenBeats(bar) / from
-    if (!Number.isInteger(bars)) return bar
+  const relaid = (bar: ChordBar): ChordBar => {
+    const written = writtenBeats(bar)
+    const bars = written / from
+    const filled = written / to
+    const crowded = bar.chords.length > Math.min(bars * to, filled * from)
+    if (!Number.isInteger(bars) || (crowded && Number.isInteger(filled))) return bar
     const beats = sharedBeats(bar.chords, bars * to)
     return {
       chords: bar.chords.map((each, at) => ({
@@ -526,8 +529,8 @@ export function sheetToChart(
   return { key: sheet.key, meter: sheet.meter, sections }
 }
 
-function joinShort(bars: readonly WrittenBar[], perBar: number): WrittenBar[] {
-  const joined: WrittenBar[] = []
+function joinShort(bars: readonly ChordBar[], perBar: number): ChordBar[] {
+  const joined: ChordBar[] = []
   let run: SheetChord[] = []
   const length = (chords: readonly SheetChord[]) =>
     chords.reduce((sum, each) => sum + each.beats, 0)
@@ -557,7 +560,7 @@ export function chartToSheet(chart: Chart, kinds: readonly SectionKind[]): Chord
   let held: Chord | null = null
   const sections = written.map((section, index): SheetSection => {
     const systems = section.systems.flat()
-    const bars = systems.map((bar, place): WrittenBar => {
+    const bars = systems.map((bar, place): ChordBar => {
       const ending = index === written.length - 1 && place === systems.length - 1
       const length = Math.max(
         CHORD_BEATS.min,

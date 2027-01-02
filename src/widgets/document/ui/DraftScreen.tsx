@@ -1,4 +1,4 @@
-import { openingOf } from '@/features/edit-score'
+import { loadStatusOf } from '@/features/edit-score'
 import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, type Locale } from '@piano/ui/lib'
@@ -65,7 +65,7 @@ export function DraftScreen<T>({
     />
   ) : load.state === 'ready' ? null : (
     <StatusMessage
-      kind={openingOf(load)}
+      kind={loadStatusOf(load)}
       onRetry={load.state === 'failed' && load.reason === 'offline' ? undefined : draft.reopen}
       action={load.state === 'failed' && load.reason === 'offline' ? toBack : undefined}
     />

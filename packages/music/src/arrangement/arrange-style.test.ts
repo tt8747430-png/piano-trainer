@@ -96,6 +96,18 @@ describe('the bass plays the notes of the chord over the bass it names', () => {
     expect(walked(`C 4/4; verse: ${chord}`, 'R...3...5...8...')).toEqual(keys)
   })
 
+  it.each([
+    ['C', 'C/E', 39],
+    ['C', 'F', 28],
+    ['F', 'C', 35],
+    ['Am', 'C/A', 40],
+  ])(
+    'leads from %s into %s a semitone under its bass, or holds the same bass',
+    (now, next, key) => {
+      expect(walked(`C 4/4; verse: ${now} | ${next}`, 'R...........A...')[1]).toBe(key)
+    },
+  )
+
   it('holds a chord note where there is no next chord to approach', () => {
     expect(walked('C 4/4; verse: C/E', 'R.......A.......')).toEqual([28, 36])
   })

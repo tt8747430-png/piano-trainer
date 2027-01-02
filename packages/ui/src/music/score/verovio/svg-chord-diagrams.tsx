@@ -124,7 +124,7 @@ export function drawOverChords(
     score.measures.flatMap((measure) =>
       measure.chords.map((mark): [string, ChordMark] => [
         harmId(mark.tick),
-        writtenChordMark(score, measure, mark, top),
+        writtenChordMark(score, measure, mark, top, mark.tick),
       ]),
     ),
   )

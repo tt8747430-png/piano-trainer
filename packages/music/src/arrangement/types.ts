@@ -115,7 +115,7 @@ export interface EventFigure {
   readonly inCompoundOnMajor?: readonly FigureEvent[]
   readonly inSix?: readonly FigureEvent[]
 }
-export type TuneFigure =
+type TuneFigure =
   | {
       readonly kind: 'tune'
       readonly use: 'double' | 'harmony'

@@ -74,6 +74,8 @@ import {
   type PlacedSuspension,
 } from '@piano/music/notation'
 
+import type { MeasuredBars } from './sheet-measures'
+
 export interface SystemBars {
   readonly section: number
   readonly system: number
@@ -130,14 +132,18 @@ function labelled(
 export function systemsOf(
   draft: Draft,
   layout: LayoutFormat | undefined,
-  fit?: SystemRoom & { readonly widths: readonly number[] },
+  fit?: SystemRoom & MeasuredBars,
 ): SystemBars[] {
   const cut = draftSystems(draft, fit?.perSystem).flatMap((system, index, { length }) => {
     if (!fit) return [system]
     const sizes = breakSystems(
       system.bars.map((placed) => fit.widths[placed.index] ?? 0),
       fit,
-      { pickup: index === 0 && draftPickup(draft), last: index === length - 1 },
+      {
+        pickup: index === 0 && draftPickup(draft),
+        last: index === length - 1,
+        leads: system.bars.map((placed) => fit.leads[placed.index] ?? 0),
+      },
     )
     let at = 0
     return sizes.map((size) => {

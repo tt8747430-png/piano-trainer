@@ -71,6 +71,7 @@ export { callOffPress, escapeCallsOff, followDrag, swallowClick, zoomOf } from '
 export { useLatestCallback } from './use-latest-callback'
 export {
   PX_PER_MM,
+  JUSTIFY_FROM,
   pageRoom,
   type PageFormat,
   paginate,

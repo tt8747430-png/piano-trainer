@@ -32,7 +32,7 @@ export interface MidBarline {
 }
 
 const ENDINGS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const
-export type Ending = (typeof ENDINGS)[number]
+type Ending = (typeof ENDINGS)[number]
 
 export const JUMPS = ['dc', 'dc-fine', 'dc-coda', 'ds', 'ds-fine', 'ds-coda'] as const
 export type Jump = (typeof JUMPS)[number]

@@ -229,3 +229,14 @@ describe('a frame moved by hand', () => {
     expect(movedFrame(staves, { across: 0, down, edge }, area, drawn).box).toEqual(box)
   })
 })
+
+it('keeps the empty lines between paragraphs, and drops the lines of facts that are not known', () => {
+  const text = '\nFirst verse\n\nSecond verse\n{@copyright@}\nEnd\n\n'
+  const page: PageTemplate = {
+    id: 'words',
+    kind: 'custom',
+    frames: [{ id: 'added-text-1', kind: 'text', box: { top: 12 }, text }],
+  }
+  const [frame] = frameTexts(page, { ...FACTS, copyright: undefined }, [])
+  expect(frame?.lines).toEqual(['First verse', '', 'Second verse', 'End'])
+})

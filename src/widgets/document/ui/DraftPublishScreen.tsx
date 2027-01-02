@@ -3,7 +3,7 @@ import { Copy, History } from 'lucide-react'
 import { useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  openingOf,
+  loadStatusOf,
   useDraftPublishing,
   useProblemWords,
   type ContentDraft,
@@ -75,7 +75,7 @@ export function DraftPublishScreen<T>({
       ) : !editsContent(account) ? (
         <StatusMessage kind="locked" title={t('original.editorsOnly')} />
       ) : load.state !== 'ready' ? (
-        <StatusMessage kind={openingOf(load)} onRetry={draft.reopen} />
+        <StatusMessage kind={loadStatusOf(load)} onRetry={draft.reopen} />
       ) : unread ? (
         <StatusMessage kind={unread} onRetry={draft.reopen} />
       ) : published === null ? (

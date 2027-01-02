@@ -31,6 +31,8 @@ export const PRINT_SCALE = (PRINT_STAFF_MM * PX_PER_MM) / STAFF_HEIGHT
 
 export const PAGE_STRETCH = 66
 
+export const JUSTIFY_FROM = 0.6
+
 export const PANORAMA_STAFF_SPACE = 1.3
 
 export const PANORAMA_MARGIN = { top: 32, side: 40, bottom: 40 } as const

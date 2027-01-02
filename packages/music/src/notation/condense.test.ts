@@ -189,3 +189,37 @@ it('keeps a line free under the words of a staff that has another below it', () 
   expect(upper).toContain('<verse n="2"/>')
   expect(lower).not.toContain('<verse n="2"/>')
 })
+
+describe('the words of three voices on one staff', () => {
+  const linesOf = (bars: readonly (readonly (string | undefined)[])[]) => {
+    const notes = bars.flatMap((words, bar) =>
+      words.map((text, staff) => note(staff, bar * 40320, text ? sung(text) : undefined)),
+    )
+    const whole: TimedMusic = {
+      ...music(notes),
+      bars: bars.map((_, bar) => ({ startTick: bar * 40320, beats: 4 })),
+      staves: [{ clef: 'treble' }, { clef: 'treble' }, { clef: 'treble' }],
+    }
+    const mei = scoreToMei(notate(whole, { condensed: [['staff0', 'staff1', 'staff2']] }))
+    return [
+      ...mei.matchAll(/<verse xml:id="[^"]*" n="(\d)"([^>]*)>.*?<syl[^>]*>(.*?)<\/syl>/g),
+    ].map(([, n = '', place = '', text = '']) => `${text} ${place.includes('above') ? 'above' : n}`)
+  }
+
+  it('stand on a line for each voice, in the order of the voices', () => {
+    expect(linesOf([['Glo', 'San', 'Ave']])).toEqual(['Glo above', 'San 1', 'Ave 2'])
+  })
+
+  it('keep their lines in the bars where one of them is silent', () => {
+    expect(
+      linesOf([
+        ['Glo', 'San', 'Ave'],
+        ['ri', undefined, 've'],
+      ]),
+    ).toEqual(['Glo above', 'San 1', 'Ave 2', 'ri above', 've 2'])
+  })
+
+  it('stand on the first line where the voices sing them together', () => {
+    expect(linesOf([['Glo', 'Glo', 'Glo']])).toEqual(['Glo 1'])
+  })
+})

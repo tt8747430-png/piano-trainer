@@ -1,5 +1,5 @@
 import { ItemPicture } from '@piano/ui/music'
-import { openingOf } from '@/features/edit-score'
+import { loadStatusOf } from '@/features/edit-score'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Plus, KeyboardMusic, Trash2 } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
@@ -283,7 +283,7 @@ export function LevelEditor({
         ) : null,
       )}
       {load.state !== 'ready' ? (
-        <StatusMessage kind={openingOf(load)} onRetry={draft.reopen} />
+        <StatusMessage kind={loadStatusOf(load)} onRetry={draft.reopen} />
       ) : (
         <LevelDocument
           key={`${draft.opened}-${locale}`}

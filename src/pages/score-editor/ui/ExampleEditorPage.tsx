@@ -1,4 +1,4 @@
-import { openingOf } from '@/features/edit-score'
+import { loadStatusOf } from '@/features/edit-score'
 import { useUp, useLocale } from '@piano/ui/lib'
 import { useParams, useSearch } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -58,7 +58,7 @@ function ExampleOf({ lesson, draftId, at }: { lesson: Lesson; draftId: string; a
   if (load.state !== 'ready')
     return (
       <EditorGate>
-        <StatusMessage kind={openingOf(load)} onRetry={draft.reopen} />
+        <StatusMessage kind={loadStatusOf(load)} onRetry={draft.reopen} />
       </EditorGate>
     )
   const block = notesBlocks(load.value)[at]

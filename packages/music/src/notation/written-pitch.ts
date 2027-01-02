@@ -7,30 +7,44 @@ import {
   type Chord,
   type Tick,
 } from '@piano/music'
-import { isSingleStaff, type ChordMark, type Measure, type Score, type StaffId } from './types'
+import {
+  isSingleStaff,
+  switchesOn,
+  type ChordMark,
+  type Measure,
+  type Score,
+  type StaffId,
+} from './types'
 
 export const instrumentTransposition = (
   score: Score,
-  measure: Pick<Measure, 'transpositions'>,
+  measure: Pick<Measure, 'transpositions' | 'switches'>,
   staff: StaffId,
+  tick = -Infinity,
 ): number =>
   isSingleStaff(staff)
-    ? (measure.transpositions?.[staff] ?? score.transposed?.[staff] ?? score.concert?.[staff] ?? 0)
+    ? (switchesOn(measure, staff).findLast((each) => each.tick <= tick)?.transposition ??
+      measure.transpositions?.[staff] ??
+      score.transposed?.[staff] ??
+      score.concert?.[staff] ??
+      0)
     : 0
 
 export const writtenTransposition = (
   score: Score,
-  measure: Pick<Measure, 'transpositions'>,
+  measure: Pick<Measure, 'transpositions' | 'switches'>,
   staff: StaffId,
-): number => (score.concert ? 0 : instrumentTransposition(score, measure, staff))
+  tick = -Infinity,
+): number => (score.concert ? 0 : instrumentTransposition(score, measure, staff, tick))
 
 export function writtenChord(
   score: Score,
-  measure: Pick<Measure, 'key' | 'transpositions'>,
+  measure: Pick<Measure, 'key' | 'transpositions' | 'switches'>,
   staff: StaffId,
   chord: Chord,
+  tick = -Infinity,
 ): Chord {
-  const shift = writtenTransposition(score, measure, staff)
+  const shift = writtenTransposition(score, measure, staff, tick)
   if (shift === 0) return chord
   const key = measure.key ?? score.key
   const from = key.open ? C_MAJOR : key
@@ -41,14 +55,15 @@ type NamedChord = Pick<ChordMark, 'symbol' | 'capo'>
 
 export function writtenChordMark<Mark extends NamedChord>(
   score: Score,
-  measure: Pick<Measure, 'key' | 'transpositions'>,
+  measure: Pick<Measure, 'key' | 'transpositions' | 'switches'>,
   mark: Mark,
   top: StaffId | undefined,
+  tick: Tick,
 ): Mark {
-  if (top === undefined || writtenTransposition(score, measure, top) === 0) return mark
+  if (top === undefined || writtenTransposition(score, measure, top, tick) === 0) return mark
   const written = (symbol: string) => {
     const chord = readChordSymbol(symbol)
-    return chord ? chordSymbol(writtenChord(score, measure, top, chord)) : symbol
+    return chord ? chordSymbol(writtenChord(score, measure, top, chord, tick)) : symbol
   }
   return {
     ...mark,
@@ -66,5 +81,5 @@ export const writtenChords = <Mark extends NamedChord & { readonly startTick: Ti
     const measure = score.measures.find(
       ({ startTick, ticks }) => startTick <= chord.startTick && chord.startTick < startTick + ticks,
     )
-    return measure ? writtenChordMark(score, measure, chord, top) : chord
+    return measure ? writtenChordMark(score, measure, chord, top, chord.startTick) : chord
   })

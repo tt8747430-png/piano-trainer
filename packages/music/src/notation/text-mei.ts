@@ -1,10 +1,10 @@
-import type { TextRun } from '@piano/music'
 import { escapeXml } from './escape'
 import {
   DEFAULT_TEXT,
   paragraphLook,
   runLook,
   textSegments,
+  type StaffText,
   type StyleLayers,
   type TextAlign,
   type TextLook,
@@ -41,12 +41,6 @@ const decorations = (look: TextLook, base: TextLook): string[] =>
     look.font !== base.font && `font-${look.font}`,
   ].filter((each): each is string => typeof each === 'string')
 
-export interface StaffText {
-  readonly text: string
-  readonly textStyle?: string | undefined
-  readonly textRuns?: readonly TextRun[] | undefined
-}
-
 interface StyledText {
   readonly xml: string
   readonly kinds: readonly string[]
@@ -77,7 +71,11 @@ export function styledStaffText(item: StaffText, layers: StyleLayers, id: string
       const own = looks[at] ?? look
       const marks = decorations(own, base)
       const named = marks.length > 0 ? ` xml:id="${id}-run${at}-${marks.join('-')}"` : ''
-      return rendOf(lines(segment.text), `${named}${faceAttrs(own)}${sizeAttr(own, base)}`)
+      const straight = look.italic ? upright(own) : ''
+      return rendOf(
+        lines(segment.text),
+        `${named}${faceAttrs(own)}${straight}${sizeAttr(own, base)}`,
+      )
     })
     .join('')
   return {

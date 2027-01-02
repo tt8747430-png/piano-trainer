@@ -22,13 +22,13 @@ import { localText } from '@/shared/i18n'
 import { runSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
 import { useToday } from '@/widgets/practice-days'
-import { openingOf } from '@piano/music/notation'
+import { firstBarsOf } from '@piano/music/notation'
 
 const HEARD_BARS = 4
 
 const openingSounds = (exercise: Exercise) =>
   runSounds(
-    openingOf(arrangeExercise(exercise.drill, exerciseChoice(exercise, {})), HEARD_BARS),
+    firstBarsOf(arrangeExercise(exercise.drill, exerciseChoice(exercise, {})), HEARD_BARS),
     exercise.tempo,
   )
 

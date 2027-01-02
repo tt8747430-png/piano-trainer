@@ -19,7 +19,10 @@ function condensable(music: TimedMusic, group: readonly SingleStaff[]): boolean 
   const shifts = new Set(places.map((place) => single[place]?.transposition ?? 0))
   if (shifts.size > 1) return false
   return !music.notes.some(
-    (n) => n.hand === 'staff' && places.includes(n.staff ?? 0) && n.voice !== undefined,
+    (n) =>
+      n.hand === 'staff' &&
+      places.includes(n.staff ?? 0) &&
+      (n.voice !== undefined || n.marks?.cue === true),
   )
 }
 

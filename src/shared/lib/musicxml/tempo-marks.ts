@@ -131,7 +131,7 @@ const inBeats = (mark: number, unit: TempoUnit | undefined, meter: Meter) =>
 
 const withoutApprox = ({ approx: _, ...flags }: TempoFlags): TempoFlags => flags
 
-function openingOf(
+function openingTempoOf(
   { tempo, sounds, to, unit, text, flags }: PlacedTempo,
   meter: Meter,
 ): OpeningTempo {
@@ -187,5 +187,5 @@ export function readTempos(
     if (change.tempo < PIECE_TEMPO.min || change.tempo > PIECE_TEMPO.max) leave()
     else changes.set(read.bar, [...(changes.get(read.bar) ?? []), change])
   }
-  return { opening: openingOf(opening, meterIn(0)), changes }
+  return { opening: openingTempoOf(opening, meterIn(0)), changes }
 }

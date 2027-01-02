@@ -10,13 +10,11 @@ import {
 
 const FRAME_TOKENS = [
   'flowTitle',
-  'projectTitle',
   'flowSubtitle',
   'composer',
   'lyricist',
   'arranger',
   'copyright',
-  'layoutName',
   'page',
 ] as const
 type FrameToken = (typeof FRAME_TOKENS)[number]
@@ -484,7 +482,6 @@ export interface FrameFacts {
   readonly lyricist: readonly string[]
   readonly arranger: readonly string[]
   readonly copyright?: string | undefined
-  readonly layoutName?: string | undefined
 }
 
 export const PAGE_TOKEN = '{@page@}'
@@ -496,7 +493,6 @@ const isFrameToken = (name: string | undefined): name is FrameToken =>
 function tokenText(token: FrameToken, facts: FrameFacts): string {
   switch (token) {
     case 'flowTitle':
-    case 'projectTitle':
       return facts.flowTitle
     case 'flowSubtitle':
     case 'composer':
@@ -505,8 +501,6 @@ function tokenText(token: FrameToken, facts: FrameFacts): string {
       return facts[token].join('\n')
     case 'copyright':
       return facts.copyright ?? ''
-    case 'layoutName':
-      return facts.layoutName ?? ''
     case 'page':
       return PAGE_TOKEN
   }
@@ -540,6 +534,22 @@ export function frameAlign(
   return look.align
 }
 
+function filledLines(text: string, facts: FrameFacts): readonly string[] {
+  const lines = text.split('\n').flatMap((line) => {
+    if (line.trim() === '') return ['']
+    return line
+      .replace(TOKEN, (written, name: string) =>
+        isFrameToken(name) ? tokenText(name, facts) : written,
+      )
+      .split('\n')
+      .map((each) => each.trim())
+      .filter((each) => each !== '')
+  })
+  const isSaid = (line: string) => line !== ''
+  const first = lines.findIndex(isSaid)
+  return first < 0 ? [] : lines.slice(first, lines.findLastIndex(isSaid) + 1)
+}
+
 export function frameTexts(
   template: PageTemplate,
   facts: FrameFacts,
@@ -553,13 +563,7 @@ export function frameTexts(
         rowOf(a.box) - rowOf(b.box),
     )
     .flatMap((frame) => {
-      const filled = (frame.text ?? '').replace(TOKEN, (written, name: string) =>
-        isFrameToken(name) ? tokenText(name, facts) : written,
-      )
-      const lines = filled
-        .split('\n')
-        .map((line) => line.trim())
-        .filter((line) => line !== '')
+      const lines = filledLines(frame.text ?? '', facts)
       if (lines.length === 0) return []
       const look = paragraphLook(frame.style, layers)
       return [
@@ -579,20 +583,25 @@ export function frameTexts(
 export const pageNumbered = (line: string, page: number): string =>
   line.replaceAll(PAGE_TOKEN, String(page))
 
-const TITLE_TOKENS = [
-  'flowTitle',
-  'projectTitle',
-  'flowSubtitle',
-  'composer',
-  'lyricist',
-  'arranger',
-]
+const TITLE_TOKENS = ['flowTitle', 'flowSubtitle', 'composer', 'lyricist', 'arranger']
 
 const isTitleFrame = (frame: PageFrame): boolean =>
   !isAddedFrame(frame) &&
   TITLE_TOKENS.some((token) => frame.text?.includes(`{@${token}@}`) === true)
 
 export const holdsTitles = (template: PageTemplate): boolean => template.frames.some(isTitleFrame)
+
+export const titlesOverMusic = (template: PageTemplate): PageTemplate => ({
+  ...template,
+  frames: template.frames.filter((frame) => frame.kind === 'music' || isTitleFrame(frame)),
+})
+
+export function titledPageTemplate(pages: LayoutPages | undefined, page: number): PageTemplate {
+  const template = pageTemplateOf(pages, page)
+  if (!holdsMusic(template) || holdsTitles(template)) return template
+  const titles = templateById(pages, FIRST_TEMPLATE).frames.filter(isTitleFrame)
+  return { ...template, frames: [...titles, ...template.frames] }
+}
 
 export const withoutTitles = (template: PageTemplate): PageTemplate => ({
   ...template,

@@ -32,6 +32,18 @@ describe('a sheet laid into another time signature', () => {
     const packed = sheetNamed('C 4/4; verse: C:1 F:1 G:1 Am:1')
     expect(barsOf(sheetToText(relayMeter(packed, '3/4')))).toBe('C:1 F:1 G:1 Am:1')
   })
+
+  it.each<[string, SheetMeter]>([
+    ['C 4/4; verse: C:1 F:1 G:1 Am:1 | C', '2/4'],
+    ['C 4/4; verse: C:2 G:1 Am:1 | C', '2/4'],
+    ['C 4/4; verse: C:1 F:1 G:1 Am:1 | C', '6/8'],
+    ['C 4/4; verse: C:1 F:1 G:1 Am:1 | C', '3/4'],
+    ['C 12/8; verse: C:1 F:1 G:1 Am:1 | C', '6/8'],
+    ['C 3/4; verse: C:1 F:1 G:1 | C', '2/4'],
+  ])('%s keeps its crowded bar through %s and back', (text, meter) => {
+    const sheet = sheetNamed(text)
+    expect(sheetToText(relayMeter(relayMeter(sheet, meter), sheet.meter))).toBe(sheetToText(sheet))
+  })
 })
 
 describe('a score taken into the chord player', () => {

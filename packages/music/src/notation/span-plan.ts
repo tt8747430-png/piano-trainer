@@ -26,7 +26,7 @@ import {
   type StaffId,
 } from './types'
 import { ticksOf } from './values'
-import type { WrittenBar } from './written-bars'
+import type { DrawnBar } from './written-bars'
 
 interface SpanStart {
   readonly id: string
@@ -202,7 +202,7 @@ export function planSpans(
   written: readonly ScoreSpan[],
   staves: readonly StaffId[],
   voicesOf: VoicesOf,
-  drawn: readonly WrittenBar[],
+  drawn: readonly DrawnBar[],
   bars?: BarRange,
 ): SpanPlan {
   const firstBar = bars?.from ?? 0
@@ -289,7 +289,7 @@ export function planSpans(
   return { byEnd, byStart, loose }
 }
 
-function stampIn(score: Score, bar: WrittenBar | undefined, tick: Tick): number {
+function stampIn(score: Score, bar: DrawnBar | undefined, tick: Tick): number {
   const measure = bar && score.measures[bar.first]
   const last = bar && score.measures[bar.first + bar.count - 1]
   if (!measure || !last) return 1

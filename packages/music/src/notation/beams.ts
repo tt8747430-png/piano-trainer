@@ -237,6 +237,7 @@ export function beamPlan(
   meter: Meter,
   grouping: BeamGrouping = 'timeSignature',
   rests: BeamRests = 'break',
+  breaksAt: readonly Tick[] = [],
 ): BeamPlan {
   const barStart = barStartOf(bar)
   const { pulses } = beatsOf(bar, meter)
@@ -292,12 +293,15 @@ export function beamPlan(
   const order = (a: readonly number[], b: readonly number[]) => (a[0] ?? 0) - (b[0] ?? 0)
   const afterBarline = (index: number) =>
     bar.midBarlines?.some((line) => bar.startTick + line.at === events[index]?.tick) ?? false
+  const atBreak = (index: number) => breaksAt.some((tick) => tick === events[index]?.tick)
   const started = (run: readonly number[]): number[][] =>
     run.reduce<number[][]>((parts, index, at) => {
       const event = events[index]
       const starts =
         at > 0 &&
-        (afterBarline(index) || (event?.kind === 'notes' && event.marks?.beam === 'start'))
+        (afterBarline(index) ||
+          atBreak(index) ||
+          (event?.kind === 'notes' && event.marks?.beam === 'start'))
       const last = parts.at(-1)
       if (!last || starts) parts.push([index])
       else last.push(index)

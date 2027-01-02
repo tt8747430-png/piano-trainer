@@ -5,11 +5,17 @@ const SHORT_NAMES: ReadonlyMap<string, string> = new Map(
   shortNameRows.flatMap(({ en, ru }) => [en, ru].map(({ name, short }) => [name, short] as const)),
 )
 
+const NUMBER = /\s\d+$/
+
 export function shortStaffName(name: string): string | undefined {
-  const number = /\s\d+$/.exec(name)?.[0] ?? ''
+  const number = NUMBER.exec(name)?.[0] ?? ''
   const short = SHORT_NAMES.get(name.slice(0, name.length - number.length))
   return short === undefined ? undefined : `${short}${number}`
 }
+
+const SHORT_FORMS: ReadonlySet<string> = new Set(SHORT_NAMES.values())
+
+export const isShortStaffName = (name: string): boolean => SHORT_FORMS.has(name.replace(NUMBER, ''))
 
 export const STAFF_NAME_FORMS = ['full', 'short', 'none'] as const
 type StaffNameForm = (typeof STAFF_NAME_FORMS)[number]

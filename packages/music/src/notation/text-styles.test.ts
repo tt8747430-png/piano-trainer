@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import characterRows from './data/character-styles.json'
 import {
-  characterFlags,
   flagsOfLetters,
   runsAfterTyping,
   withLetterFlag,
@@ -37,7 +36,11 @@ describe('the text style library', () => {
     expect(characterRows).toHaveLength(15)
     expect(characterStyleWith(new Set(['italic', 'bold']))).toBe('character.bold-italic')
     expect(characterStyleWith(new Set())).toBeUndefined()
-    expect([...characterFlags('character.bold-underline', [])]).toEqual(['bold', 'underline'])
+    expect(runLook(paragraphLook(undefined, []), 'character.bold-underline', [])).toMatchObject({
+      bold: true,
+      italic: false,
+      underline: true,
+    })
   })
 
   it('resolves a style through its parents, then the song’s changes, then the layout’s', () => {
@@ -121,18 +124,34 @@ describe('the style of chosen letters', () => {
   const JOY = { from: 5, to: 8 }
 
   it('sets and clears a style on the chosen letters, and keeps one style for a whole text', () => {
-    const bold = withLetterFlag(TEXT, undefined, JOY, 'bold', [])
+    const bold = withLetterFlag({ text: TEXT }, JOY, 'bold', [])
     expect(bold).toEqual([{ style: 'character.bold', from: 5, to: 8 }])
-    const both = withLetterFlag(TEXT, bold, { from: 0, to: 8 }, 'italic', [])
+    const both = withLetterFlag({ text: TEXT, textRuns: bold }, { from: 0, to: 8 }, 'italic', [])
     expect(both).toEqual([
       { style: 'character.italic', from: 0, to: 5 },
       { style: 'character.bold-italic', from: 5, to: 8 },
     ])
-    expect([...flagsOfLetters(TEXT, both, { from: 0, to: 8 }, [])]).toEqual(['italic'])
-    expect(withLetterFlag(TEXT, bold, { from: 0, to: 8 }, 'bold', [])).toEqual([
+    expect([...flagsOfLetters({ text: TEXT, textRuns: both }, { from: 0, to: 8 }, [])]).toEqual([
+      'italic',
+    ])
+    expect(withLetterFlag({ text: TEXT, textRuns: bold }, { from: 0, to: 8 }, 'bold', [])).toEqual([
       { style: 'character.bold' },
     ])
-    expect(withLetterFlag(TEXT, bold, JOY, 'bold', [])).toBeUndefined()
+    expect(withLetterFlag({ text: TEXT, textRuns: bold }, JOY, 'bold', [])).toBeUndefined()
+  })
+
+  it('takes a flag off letters that their paragraph style sets, and gives it back', () => {
+    const styles = [{ paragraph: [{ id: 'paragraph.mine', italic: true }] }]
+    const words = { text: TEXT, textStyle: 'paragraph.mine' }
+    expect([...flagsOfLetters(words, JOY, styles)]).toEqual(['italic'])
+    const textRuns = withLetterFlag(words, JOY, 'italic', styles)
+    expect([...flagsOfLetters({ ...words, textRuns }, JOY, styles)]).toEqual([])
+    expect([...flagsOfLetters({ ...words, textRuns }, { from: 0, to: 4 }, styles)]).toEqual([
+      'italic',
+    ])
+    const look = paragraphLook('paragraph.mine', styles)
+    expect(runLook(look, textRuns?.[0]?.style ?? '', styles)).toMatchObject({ italic: false })
+    expect(withLetterFlag({ ...words, textRuns }, JOY, 'italic', styles)).toBeUndefined()
   })
 
   it.each([

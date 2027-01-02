@@ -22,7 +22,7 @@ import { localText } from '@/shared/i18n'
 import { START_PLAYING, useSetSearch } from '@/shared/lib'
 import { HANON_NUMBERS, HANON_RHYTHMS } from '@/shared/lib/exercise'
 import { keysAround, midiOf, noteParam } from '@piano/music'
-import { openingOf } from '@piano/music/notation'
+import { firstBarsOf } from '@piano/music/notation'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import {
   Group,
@@ -80,7 +80,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
   const lowest = Math.min(...shown.keys, 60)
   const opening = useMemo(
     () =>
-      openingOf(
+      firstBarsOf(
         {
           ...performance,
           plain: true,

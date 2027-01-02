@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
-import { midi, TICKS_PER_BEAT, type NoteLyrics } from '@piano/music'
-import { measureWidths } from './measure-widths'
+import { midi, TICKS_PER_BEAT, type Key, type NoteLyrics } from '@piano/music'
+import { measureWidths, systemLead } from './measure-widths'
 import { notate } from './notate'
 import type { TimedMusic } from './types'
 
@@ -43,4 +43,22 @@ it('gives the notes more or less room where the spacing asks for it', () => {
   const [plain = 0] = measureWidths(eighths)
   expect(measureWidths(eighths, 1, true, {}, [1.5])[0]).toBe(plain * 1.5)
   expect(measureWidths(eighths, 1, true, {}, [0.5])[0]).toBeLessThan(plain)
+})
+
+it('gives names printed under each other the room of the longest one', () => {
+  const score = notate(bar(SHORT))
+  const named = (text: string) => measureWidths(score, 1, true, { staff0: { text } })[0]
+  expect(named('Soprano 1, Alto')).toBe(named('Soprano 1'))
+})
+
+it('opens a line with room for the key signature it prints there', () => {
+  const plain = bar(SHORT)
+  const inE: Key = { tonic: { letter: 'E', accidental: 0 }, minor: false }
+  const keyed = { startTick: 4 * TICKS_PER_BEAT, beats: 4, key: inE }
+  const score = notate({ ...plain, bars: [...plain.bars, keyed] })
+  const lead = (fifths: number) => 70 + fifths * 14
+  expect(systemLead(score)).toBe(lead(0))
+  expect(systemLead(score, score.measures[1])).toBe(lead(4))
+  const clarinet = notate({ ...plain, staves: [{ clef: 'treble', transposition: 2 }] })
+  expect(systemLead(clarinet)).toBe(lead(2))
 })

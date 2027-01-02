@@ -18,6 +18,7 @@ import {
   type ScaleKind,
   type SpelledNote,
   type Tone,
+  PIANO,
 } from '@piano/music'
 import { aboveRoot, chordStack, type ChordStack } from './chord-stack'
 import type { FigureToken } from './types'
@@ -118,6 +119,9 @@ export function spellInChord(context: ChordContext, keys: readonly number[]): To
       spellInKey(pitchClass(key), context.key),
   }))
 }
+
+export const leadInTo = (bass: number, lowest: number): number =>
+  bass > lowest ? bass - 1 : bass + 11
 
 const stepsFrom = (from: SpelledNote, steps: number, key: number): TokenNote => ({
   midi: midi(key),
@@ -264,7 +268,7 @@ export function tokenNotes(token: FigureToken, context: ChordContext): TokenNote
       return spellInChord(context, [context.bass + (sevenths ? seventh : fifth)])
     }
     case 'approach':
-      return [stepsFrom(context.nextBass.spelled, -1, context.nextBass.midi - 1)]
+      return [stepsFrom(context.nextBass.spelled, -1, leadInTo(context.nextBass.midi, PIANO.from))]
     case 'chord-degree':
       return degreeNotes(
         token.degree,

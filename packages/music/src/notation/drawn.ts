@@ -17,6 +17,7 @@ function musicOf(measure: Measure): string {
     measure.key,
     measure.clefs,
     measure.transpositions,
+    measure.switches?.map((each) => ({ ...each, tick: each.tick - measure.startTick })),
     staves,
     measure.ossia,
   ])

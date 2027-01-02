@@ -51,3 +51,22 @@ it('writes one name in place of a name on two lines, in the middle of its staff'
   expect(name?.textContent).toBe('Piccolo')
   expect(name?.getAttribute('y')).toBe('1010')
 })
+
+it.each([
+  ['short', 'Fl.', 'Cl.'],
+  ['full', 'Flute', 'Clarinet in B♭'],
+])('writes the %s name of the new instrument where the line shows that form', (_, home, now) => {
+  const holder = document.createElement('div')
+  holder.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg">${system(0, 500, home)}</svg>`
+  const svg = holder.querySelector('svg')
+  if (!svg) throw new Error('no svg')
+  nameSystemsByInstrument(svg, {
+    measures: [
+      {
+        startTick: 0,
+        labels: [{ staff: 'treble', tick: 0, text: 'Clarinet in B♭', kind: 'instrument' }],
+      },
+    ],
+  })
+  expect(svg.querySelector('g.labelAbbr text')?.textContent).toBe(now)
+})

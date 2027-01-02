@@ -1,6 +1,9 @@
-import { keySignature } from '@piano/music'
+import { keySignature, transposedKey } from '@piano/music'
 import type { StaffLabels } from './mei'
-import type { Score, ScoreVoice } from './types'
+import type { Measure, Score, ScoreVoice } from './types'
+import { writtenTransposition } from './written-pitch'
+
+type KeyPlace = Pick<Measure, 'key' | 'transpositions' | 'switches'>
 
 const MEASURE_BASE = 60
 const PER_ONSET = 21
@@ -73,8 +76,16 @@ export function measureWidths(
   })
 }
 
-export const systemLead = (score: Pick<Score, 'key'>): number =>
-  SYSTEM_LEAD + Math.abs(keySignature(score.key)) * PER_KEY_ACCIDENTAL
+const accidentalsAt = (score: Score, { key = score.key, ...opening }: KeyPlace): number =>
+  Math.max(
+    0,
+    ...score.staves.map((staff) =>
+      Math.abs(keySignature(transposedKey(key, writtenTransposition(score, opening, staff)))),
+    ),
+  )
+
+export const systemLead = (score: Score, opening: KeyPlace = score.measures[0] ?? {}): number =>
+  SYSTEM_LEAD + accidentalsAt(score, opening) * PER_KEY_ACCIDENTAL
 
 const LABEL_CHAR = 10.5
 const LABEL_GAP = { single: 10, piano: 22 } as const
@@ -85,6 +96,7 @@ const labelLead = (labels: StaffLabels): number =>
     ...Object.entries(labels).map(([staff, name]) =>
       name === undefined
         ? 0
-        : name.text.length * LABEL_CHAR + LABEL_GAP[staff === 'piano' ? 'piano' : 'single'],
+        : Math.max(...name.text.split(', ').map((line) => line.length)) * LABEL_CHAR +
+          LABEL_GAP[staff === 'piano' ? 'piano' : 'single'],
     ),
   )

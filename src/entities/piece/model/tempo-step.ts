@@ -265,7 +265,7 @@ export function tempoOntoBars(body: Body): Body {
   }
 }
 
-interface WrittenBar {
+interface TimedBar {
   readonly start: Tick
   readonly ticks: Tick
   readonly meter: Meter
@@ -286,8 +286,8 @@ function barBeats(token: string, meterBeats: number): number {
   return sharing ? meterBeats : given
 }
 
-export function writtenBars(lines: readonly string[], meter: Meter): WrittenBar[] {
-  const bars: WrittenBar[] = []
+export function writtenBars(lines: readonly string[], meter: Meter): TimedBar[] {
+  const bars: TimedBar[] = []
   let now = meter
   let start = 0
   for (const token of lines.flatMap(lineTokens)) {
