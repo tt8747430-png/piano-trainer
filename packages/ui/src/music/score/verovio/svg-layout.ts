@@ -3,25 +3,23 @@ import type { StaffId } from '@piano/music/notation'
 import type { Tick } from '@piano/music'
 import type { Extent, ScoreLayout } from '../layout'
 import { headsOf } from './svg-heads'
-import { glyphBox, numbers, staffSpace, union } from './svg-glyphs'
+import { glyphBox, numbers, union } from './svg-glyphs'
 import { labelsOf } from './svg-labels'
 import { barMarksOf, marksOf, tupletsOf } from './svg-marks'
 import { signsOf } from './svg-signs'
-import { linesOf, staffOf, stavesIn } from './svg-staves'
+import { linesOf, staffOf, spaceOf, staffSpace, stavesIn } from './svg-staves'
 import { syllablesOf } from './svg-syllables'
 
 const SIGN_GAP = 200
-const USUAL_SPACE = 180
 const NO_LINES = { left: 0, right: 0, top: 0, bottom: 0 } as const
 
 function afterSigns(staff: Element): number {
   const lines = linesOf(staff)
   if (!lines) return 0
-  const space = (lines.bottom - lines.top) / 4
   const signs = [
     ...staff.querySelectorAll('g.clef:not([id^="clef-"]) use, g.keySig use, g.meterSig use'),
   ]
-  return Math.max(lines.left, union(signs.map((sign) => glyphBox(sign, space)))?.right ?? 0)
+  return Math.max(lines.left, union(signs.map((sign) => glyphBox(sign)))?.right ?? 0)
 }
 
 export function placedIn(svg: SVGSVGElement) {
@@ -104,15 +102,13 @@ export function layoutOf(
     placed[staff] = box
     boxes.push(box)
   }
-  const firstLines = linesOf(...opening.slice(0, 1)) ?? NO_LINES
-  const space = (firstLines.bottom - firstLines.top) / 4 || USUAL_SPACE
-  const { heads, columns, rests, hiddenRests, graces } = headsOf(svg, space, inPx)
-  const signs = signsOf(svg, space, inPx, (index) => laid[index]?.notes ?? Infinity)
+  const { heads, columns, rests, hiddenRests, graces } = headsOf(svg, inPx)
+  const signs = signsOf(svg, inPx, (index) => laid[index]?.notes ?? Infinity)
   const labels = labelsOf(svg, inPx, placed, extras)
   const syllables = syllablesOf(svg, inPx)
-  const marks = marksOf(svg, space, inPx, staves.at(-1))
-  const barMarks = barMarksOf(svg, space, inPx)
-  const tuplets = tupletsOf(svg, space, inPx)
+  const marks = marksOf(svg, inPx, staves.at(-1))
+  const barMarks = barMarksOf(svg, inPx)
+  const tuplets = tupletsOf(svg, inPx)
   return {
     width,
     height,
@@ -143,12 +139,14 @@ export function placeBarMarks(
   for (const group of svg.querySelectorAll('g[id^="bm-"]')) {
     const [, measure, kind = ''] = group.id.split('-')
     const place = measures[Number(measure)]?.places?.[kind]
-    if (place) group.setAttribute('transform', `translate(${place.x * half} ${-place.y * half})`)
+    if (!place) continue
+    group.setAttribute('transform', `translate(${place.x * half} ${-place.y * half})`)
   }
   for (const rest of svg.querySelectorAll('g:is(.rest, .mRest)[id^="r-"]')) {
     const measure = rest.closest('g.measure')?.id.replace('m-', '')
     const [, staff = '', tick] = rest.id.split('-')
     const place = measures[Number(measure)]?.places?.[restPlace(staff, Number(tick))]
+    const half = spaceOf(rest) / 2
     const use = rest.querySelector('use')
     const moved = use?.getAttribute('transform')
     if (place && use && moved)
@@ -163,6 +161,6 @@ export function placeBarMarks(
   for (const verse of svg.querySelectorAll('g.verse[id^="v-"]')) {
     const measure = verse.closest('g.measure')?.id.replace('m-', '')
     const place = measures[Number(measure)]?.places?.[`verse${verse.id.split('-')[4] ?? ''}`]
-    if (place) verse.setAttribute('transform', `translate(0 ${-place.y * half})`)
+    if (place) verse.setAttribute('transform', `translate(0 ${(-place.y * spaceOf(verse)) / 2})`)
   }
 }

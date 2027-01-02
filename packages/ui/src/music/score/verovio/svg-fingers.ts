@@ -1,5 +1,5 @@
-import { movedByHand } from './svg-dynamics-line'
-import { numbers, staffSpace } from './svg-glyphs'
+import { numbers } from './svg-glyphs'
+import { spaceOf } from './svg-staves'
 import { svgElement } from './svg-namespace'
 
 const LATER = '-later'
@@ -46,7 +46,8 @@ function moveDown({ element, text, y }: FingerNumber, by: number) {
 
 const chordOf = (id: string) => id.slice(0, id.lastIndexOf('-finger'))
 
-function joinSubstitution(from: FingerNumber, to: FingerNumber, y: number, space: number) {
+function joinSubstitution(from: FingerNumber, to: FingerNumber, y: number) {
+  const space = spaceOf(to.element)
   const gap = LINE_GAP_SPACES * space
   const left = from.x + from.half + gap
   const right = to.x - to.half - gap
@@ -61,14 +62,12 @@ function joinSubstitution(from: FingerNumber, to: FingerNumber, y: number, space
   )
 }
 
-function levelSubstitutions(system: Element, space: number) {
+function levelSubstitutions(system: Element) {
   const fingers = [...system.querySelectorAll('g.fing')]
   const later = fingers.filter((each) => each.id.endsWith(LATER))
   for (const chord of new Set(later.map(({ id }) => chordOf(id)))) {
     const here = later.filter(({ id }) => chordOf(id) === chord)
-    const first = fingers.filter(
-      (each) => !each.id.endsWith(LATER) && chordOf(each.id) === chord && !movedByHand(each),
-    )
+    const first = fingers.filter((each) => !each.id.endsWith(LATER) && chordOf(each.id) === chord)
     const pairs = here.flatMap((each) => {
       const source = first.find(({ id }) => `${id}${LATER}` === each.id)
       const from = source ? numberIn(source) : null
@@ -84,14 +83,13 @@ function levelSubstitutions(system: Element, space: number) {
     for (const { from, to } of pairs) {
       const y = from.y + shift
       moveDown(to, y - to.y)
-      joinSubstitution(from, to, y, space)
+      joinSubstitution(from, to, y)
     }
   }
 }
 
-function keepApart(system: Element, space: number) {
+function keepApart(system: Element) {
   const numbersHere = [...system.querySelectorAll('g.fing')]
-    .filter((each) => !movedByHand(each))
     .flatMap((each) => numberIn(each) ?? [])
     .toSorted((a, b) => a.x - b.x)
   const placed: FingerNumber[] = []
@@ -99,8 +97,12 @@ function keepApart(system: Element, space: number) {
     const beside = placed.filter(
       ({ x, y, middle }) => x < number.x && Math.abs(y - number.y) < 2 * middle,
     )
-    const from = Math.max(...beside.map(({ x, half }) => x + half)) + APART_SPACES * space
-    const aside = Math.min(from - (number.x - number.half), MOST_ASIDE_SPACES * space)
+    const from =
+      Math.max(...beside.map(({ x, half }) => x + half)) + APART_SPACES * spaceOf(number.element)
+    const aside = Math.min(
+      from - (number.x - number.half),
+      MOST_ASIDE_SPACES * spaceOf(number.element),
+    )
     if (aside <= 0 || !Number.isFinite(aside)) {
       placed.push(number)
       continue
@@ -115,9 +117,8 @@ function keepApart(system: Element, space: number) {
 export function drawFingerings(svg: SVGSVGElement) {
   for (const text of svg.querySelectorAll('g.fing.underlined text'))
     text.setAttribute('text-decoration', 'underline')
-  const space = staffSpace(svg)
   for (const system of svg.querySelectorAll('g.system')) {
-    keepApart(system, space)
-    levelSubstitutions(system, space)
+    keepApart(system)
+    levelSubstitutions(system)
   }
 }

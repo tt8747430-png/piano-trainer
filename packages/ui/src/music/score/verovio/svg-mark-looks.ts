@@ -1,3 +1,6 @@
+import { beatOf } from './svg-dynamics-line'
+import { numbers } from './svg-glyphs'
+
 const LOOKS: readonly (readonly [string, string])[] = [
   ['g.size-75', 'transform-box: fill-box; transform-origin: center; scale: 0.75'],
   ['g.size-125', 'transform-box: fill-box; transform-origin: center; scale: 1.25'],
@@ -42,9 +45,21 @@ function runLookOf(id: string): string {
 const added = (element: Element, look: string) =>
   element.setAttribute('style', [element.getAttribute('style'), look].filter(Boolean).join('; '))
 
+function growFromSign(svg: SVGSVGElement) {
+  for (const text of svg.querySelectorAll('g.dynam[class*="size-"] text')) {
+    const dynamic = text.closest('g.dynam')
+    const beat = beatOf(text)
+    if (!dynamic || beat === null) continue
+    const [right = 0, down = 0] = numbers(dynamic.getAttribute('transform'))
+    const y = Number(text.getAttribute('y')) + down
+    added(dynamic, `transform-box: view-box; transform-origin: ${beat + right}px ${y}px`)
+  }
+}
+
 export function giveMarkLooks(svg: SVGSVGElement) {
   for (const [selector, look] of LOOKS)
     for (const element of svg.querySelectorAll(selector)) added(element, look)
+  growFromSign(svg)
   for (const dir of svg.querySelectorAll('g.dir.underline, g.dir.strike'))
     for (const text of dir.querySelectorAll('text'))
       added(text, `text-decoration: ${decorationOf(dir)}`)

@@ -25,7 +25,6 @@ function stemBox(group: Element | null): Extent | null {
 
 export function headsOf(
   svg: SVGSVGElement,
-  space: number,
   at: (box: Extent) => Extent,
 ): {
   heads: Head[]
@@ -39,10 +38,10 @@ export function headsOf(
   for (const note of svg.querySelectorAll('g.note[id^="n-"]')) {
     const [, staff, tick, layer, index] = note.id.split('-')
     const voice = voiceOfLayer(layer)
-    const head = glyphBox(note.querySelector(':scope > g.notehead > use'), space)
+    const head = glyphBox(note.querySelector(':scope > g.notehead > use'))
     if (!isStaffId(staff) || !voice || !head || note.closest('g.layer.cue')) continue
     const accid = union(
-      [...note.querySelectorAll(':scope > g.accid use')].map((use) => glyphBox(use, space)),
+      [...note.querySelectorAll(':scope > g.accid use')].map((use) => glyphBox(use)),
     )
     const dots = dotsRight(note)
     const box = union([head, accid, dots === null ? null : { ...head, right: dots }])
@@ -97,7 +96,7 @@ export function headsOf(
   for (const rest of svg.querySelectorAll('g:is(.rest, .mRest)[id^="r-"]')) {
     const [, staff, tick, layer] = rest.id.split('-')
     const voice = voiceOfLayer(layer)
-    const box = glyphBox(rest.querySelector('use'), space)
+    const box = glyphBox(rest.querySelector('use'))
     if (isStaffId(staff) && voice && box)
       rests.push({ staff, tick: Number(tick), voice, ...at(box) })
   }
@@ -111,7 +110,7 @@ export function headsOf(
   for (const note of svg.querySelectorAll('g.note[id^="g-"]')) {
     const [, staff, tick, layer, index] = note.id.split('-')
     const voice = voiceOfLayer(layer)
-    const head = glyphBox(note.querySelector(':scope > g.notehead > use'), space)
+    const head = glyphBox(note.querySelector(':scope > g.notehead > use'))
     if (!isStaffId(staff) || !voice || !head) continue
     graces.push({
       id: note.id,

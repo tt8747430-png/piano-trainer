@@ -1,8 +1,8 @@
 import { RESOLUTION, suspendedRow } from '@piano/music/notation'
-import { numbers, staffSpace } from './svg-glyphs'
+import { numbers } from './svg-glyphs'
 import { firstEvent } from './svg-hairpin-ends'
 import { svgElement } from './svg-namespace'
-import { linesOf, stavesIn } from './svg-staves'
+import { linesOf, staffSpace, stavesIn } from './svg-staves'
 
 const TEXT_EMS = 0.5
 const SIGN_EMS = 0.26

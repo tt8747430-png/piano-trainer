@@ -17,7 +17,7 @@ function ledgersOf(note: Element): Element[] {
   const lines = linesOf(staff)
   if (!lines) return []
   const space = (lines.bottom - lines.top) / 4
-  const box = glyphBox(note.querySelector(':scope > g.notehead > use'), space)
+  const box = glyphBox(note.querySelector(':scope > g.notehead > use'))
   if (!box) return []
   const y = headY(note)
   const near = space / 4

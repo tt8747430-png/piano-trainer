@@ -1,4 +1,5 @@
-import { numbers, staffSpace } from './svg-glyphs'
+import { numbers } from './svg-glyphs'
+import { staffSpace } from './svg-staves'
 
 const LEAST_SPACES = 4
 

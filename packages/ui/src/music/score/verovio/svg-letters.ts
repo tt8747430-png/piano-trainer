@@ -1,6 +1,7 @@
-import { numbers } from './svg-glyphs'
+import { isSign, numbers, runsOf, saidIn, signRunWidth, signsHeight, sizeOf } from './svg-glyphs'
 
 const MEASURED_PX = 100
+const SLANTED = '.dir, .dynam'
 export const BEFORE_ANCHOR: Readonly<Record<string, number>> = { start: 0, middle: 0.5, end: 1 }
 
 interface Letters {
@@ -30,15 +31,23 @@ export function lettersIn(
     let width = 0
     let above = 0
     let below = 0
-    for (const run of text.querySelectorAll('tspan[font-size]')) {
-      if (run.querySelector('tspan[font-size]')) continue
-      const [size = 0] = numbers(run.getAttribute('font-size'))
-      const look = (name: string) => run.closest(`[${name}]`)?.getAttribute(name) ?? 'normal'
-      canvas.font = `${look('font-style')} ${look('font-weight')} ${MEASURED_PX}px ${named}`
-      const said = canvas.measureText((run.textContent ?? '').trim())
-      width += (said.width * size) / MEASURED_PX
-      above = Math.max(above, (said.actualBoundingBoxAscent * size) / MEASURED_PX)
-      below = Math.max(below, (said.actualBoundingBoxDescent * size) / MEASURED_PX)
+    for (const { run, said } of saidIn(runsOf(text))) {
+      const size = sizeOf(run)
+      if (isSign(run)) {
+        const height = signsHeight(said.trim(), size)
+        width += signRunWidth(run)
+        above = Math.max(above, height.above)
+        below = Math.max(below, height.below)
+        continue
+      }
+      const look = (name: string, usual: string) =>
+        run.closest(`[${name}]`)?.getAttribute(name) ?? usual
+      const style = look('font-style', mark.matches(SLANTED) ? 'italic' : 'normal')
+      canvas.font = `${style} ${look('font-weight', 'normal')} ${MEASURED_PX}px ${named}`
+      const measured = canvas.measureText(said)
+      width += (measured.width * size) / MEASURED_PX
+      above = Math.max(above, (measured.actualBoundingBoxAscent * size) / MEASURED_PX)
+      below = Math.max(below, (measured.actualBoundingBoxDescent * size) / MEASURED_PX)
     }
     const [right = 0, down = 0] = numbers(mark.getAttribute('transform'))
     const left =

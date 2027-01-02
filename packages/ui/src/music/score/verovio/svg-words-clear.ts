@@ -1,5 +1,6 @@
 import { movedByHand } from './svg-dynamics-line'
-import { numbers, staffSpace } from './svg-glyphs'
+import { numbers } from './svg-glyphs'
+import { staffSpace } from './svg-staves'
 import { lettersIn } from './svg-letters'
 
 const ROOM = 0.5

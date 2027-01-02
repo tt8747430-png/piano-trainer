@@ -1,4 +1,5 @@
-import { numbers, staffSpace } from './svg-glyphs'
+import { numbers } from './svg-glyphs'
+import { staffSpace } from './svg-staves'
 import { DRAWN_DIAGRAM, DRAWN_LINE } from './svg-chord-diagrams'
 import { lettersIn } from './svg-letters'
 import { shiftsApart } from '../tempos-apart'

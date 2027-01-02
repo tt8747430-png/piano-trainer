@@ -2,7 +2,6 @@ import { svgElement } from './svg-namespace'
 import type { BarNumberLook } from '../bar-labels'
 import { clearAbove } from '../clear-above'
 import { arcOf, boxOf } from './svg-marks'
-import { staffSpace } from './svg-glyphs'
 import { linesOf } from './svg-staves'
 
 const DIGIT = 0.52
@@ -55,7 +54,6 @@ const curvesIn = (drawn: Element | null) =>
   })
 
 export function placePassageNumbers(element: SVGSVGElement) {
-  const space = staffSpace(element)
   for (const group of element.querySelectorAll('g[id^="bm-"][id$="-counted"]')) {
     const number = printedNumber(group)
     const measure = group.closest('g.measure')
@@ -64,7 +62,7 @@ export function placePassageNumbers(element: SVGSVGElement) {
     if (!number || !measure || !staff || !lines) continue
     const { left, right } = lines
     const signs = [...staff.querySelectorAll('g.clef, g.keySig, g.meterSig')].flatMap(
-      (sign) => boxOf(sign, space)?.right ?? [],
+      (sign) => boxOf(sign)?.right ?? [],
     )
     const middle = (Math.max(left, ...signs.filter((x) => x < (left + right) / 2)) + right) / 2
     const box = {
@@ -75,7 +73,7 @@ export function placePassageNumbers(element: SVGSVGElement) {
     const columns = [
       ...measure.querySelectorAll('g.staff g.note, g.staff g.beam > polygon, g.staff g.artic'),
       ...measure.querySelectorAll('g.fermata, g.trill, g.mordent, g.turn, g.dynam, g.fing'),
-    ].flatMap((drawn) => boxOf(drawn, space) ?? [])
+    ].flatMap((drawn) => boxOf(drawn) ?? [])
     const base = clearAbove(
       { marks: curvesIn(measure.closest('g.system')), columns },
       box,

@@ -1,8 +1,8 @@
 import { SIDE_PEDALS } from '@piano/music'
 import { pedalDepthId, type PedalLook } from '@piano/music/notation'
-import { glyphCode, numbers, staffSpace } from './svg-glyphs'
+import { glyphCode, numbers } from './svg-glyphs'
 import { svgElement } from './svg-namespace'
-import { linesOf, stavesIn } from './svg-staves'
+import { linesOf, staffSpace, stavesIn } from './svg-staves'
 import { movedByHand } from './svg-dynamics-line'
 
 const PRESSED_WIDTHS: Readonly<Record<string, number>> = { E650: 4.1, E659: 5.4 }

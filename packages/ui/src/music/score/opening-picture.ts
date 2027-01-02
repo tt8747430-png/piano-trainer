@@ -5,7 +5,7 @@ import type { Column, Extent, ScoreLayout } from './layout'
 import { SPACE_PX } from './size'
 import { drawScore } from './verovio/draw'
 import { endBeamAt } from './verovio/svg-beams'
-import { glyphHref, numbers, staffSpace, union } from './verovio/svg-glyphs'
+import { glyphHref, numbers, union } from './verovio/svg-glyphs'
 import { placedIn } from './verovio/svg-layout'
 import { boxOf } from './verovio/svg-marks'
 import { svgElement } from './verovio/svg-namespace'
@@ -121,16 +121,16 @@ function dropPast(svg: Element, cut: Cut, spans: boolean) {
   }
 }
 
-function dropOuterBarlines(svg: Element, space: number) {
-  const music = union([...svg.querySelectorAll('g.layer')].map((layer) => boxOf(layer, space)))
+function dropOuterBarlines(svg: Element) {
+  const music = union([...svg.querySelectorAll('g.layer')].map((layer) => boxOf(layer)))
   for (const line of svg.querySelectorAll('g.barLine')) {
-    const box = boxOf(line, space)
+    const box = boxOf(line)
     if (!music || !box || box.left < music.left || box.right > music.right) line.remove()
   }
 }
 
-function dropLooseLedgers(svg: Element, space: number) {
-  const heads = [...svg.querySelectorAll('g.notehead')].flatMap((head) => boxOf(head, space) ?? [])
+function dropLooseLedgers(svg: Element) {
+  const heads = [...svg.querySelectorAll('g.notehead')].flatMap((head) => boxOf(head) ?? [])
   for (const line of svg.querySelectorAll('g.ledgerLines path')) {
     const [left = 0, , right = 0] = numbers(line.getAttribute('d'))
     if (!heads.some((head) => head.left < right && head.right > left)) line.remove()
@@ -159,10 +159,10 @@ function windowOf(music: Extent, shown: OpeningShown, aspect: number) {
   }
 }
 
-function musicBox(svg: SVGSVGElement, { staffTop, staffBottom }: ScoreLayout, space: number) {
+function musicBox(svg: SVGSVGElement, { staffTop, staffBottom }: ScoreLayout) {
   const drawn = [
     ...svg.querySelectorAll('g.layer, g.measure > g:not(.staff, .ossia, .barLine)'),
-  ].map((group) => boxOf(group, space))
+  ].map((group) => boxOf(group))
   const box = union(drawn)
   const inPx = box
     ? placedIn(svg).inPx(box)
@@ -193,9 +193,8 @@ export async function openingPicture(
   const bars = shown === 'bars'
   for (const left of engraved.querySelectorAll(LEFT_OUT)) left.remove()
   if (!bars) for (const sign of engraved.querySelectorAll(SIGNS)) sign.remove()
-  const space = staffSpace(engraved)
   for (const line of engraved.querySelectorAll('g.staff > path')) line.remove()
-  const room = bars ? windowOf(musicBox(engraved, layout, space), shown, aspect).width : NOTES_WIDE
+  const room = bars ? windowOf(musicBox(engraved, layout), shown, aspect).width : NOTES_WIDE
   const cut = shownCut(
     cutsOf(columns, bars ? 0 : (columns[0]?.left ?? 0)),
     room,
@@ -203,15 +202,15 @@ export async function openingPicture(
   )
   if (cut) dropPast(engraved, cut, bars)
   else for (const rest of engraved.querySelectorAll('g.rest, g.mRest, g.barLine')) rest.remove()
-  if (!bars) dropOuterBarlines(engraved, space)
-  dropLooseLedgers(engraved, space)
+  if (!bars) dropOuterBarlines(engraved)
+  dropLooseLedgers(engraved)
   dropUnusedGlyphs(engraved)
   for (const inner of engraved.querySelectorAll(':scope > svg')) {
     inner.setAttribute('width', String(layout.width))
     inner.setAttribute('height', String(layout.height))
     inner.setAttribute('overflow', 'visible')
   }
-  const box = windowOf(musicBox(engraved, layout, space), shown, aspect)
+  const box = windowOf(musicBox(engraved, layout), shown, aspect)
   const picture = svgElement(document, 'svg', {
     viewBox: `${box.x} ${box.y} ${box.width} ${box.height}`,
     preserveAspectRatio: 'xMidYMid meet',

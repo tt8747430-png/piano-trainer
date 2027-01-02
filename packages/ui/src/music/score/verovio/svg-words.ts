@@ -1,4 +1,5 @@
-import { numbers, staffSpace } from './svg-glyphs'
+import { numbers, sizeOf } from './svg-glyphs'
+import { spaceOf } from './svg-staves'
 import { lettersIn } from './svg-letters'
 
 const BEFORE_NOTE = 0.5
@@ -16,8 +17,8 @@ export const attribute = (element: Element | null | undefined, name: string) =>
 const shift = (element: Element, name: 'x' | 'y', by: number) =>
   element.setAttribute(name, String(Math.round(attribute(element, name) + by)))
 
-export const sizeOf = (syllable: Element) =>
-  attribute([...syllable.querySelectorAll('tspan[font-size]')].at(-1), 'font-size')
+export const sungSize = (syllable: Element) =>
+  sizeOf([...syllable.querySelectorAll('tspan[font-size]')].at(-1))
 
 export function linesOfWords(system: Element): SungWord[][] {
   const lines = new Map<number, SungWord[]>()
@@ -56,16 +57,17 @@ function stavesOf(system: Element): Element[][] {
 
 export function placeWords(svg: SVGSVGElement, family: string) {
   const lettersOf = lettersIn(svg, family)
-  const space = staffSpace(svg)
-  if (!lettersOf || !space) return
+  if (!lettersOf) return
 
   const backToNotes = (line: readonly SungWord[]) => {
     let limit = Infinity
     for (const { syllable, x } of line.toReversed()) {
       const letters = lettersOf(syllable)
       const note = syllable.closest('g.chord') ?? syllable.closest('g.note')
-      const home = note ? Math.min(...headsIn(note).map((head) => head.x)) - BEFORE_NOTE * space : x
-      const room = letters ? limit - BETWEEN_WORDS * sizeOf(syllable) - letters.right : 0
+      const home = note
+        ? Math.min(...headsIn(note).map((head) => head.x)) - BEFORE_NOTE * spaceOf(syllable)
+        : x
+      const room = letters ? limit - BETWEEN_WORDS * sungSize(syllable) - letters.right : 0
       const by = Number.isFinite(home) ? Math.max(0, Math.min(home - x, room)) : 0
       const verse = syllable.closest('g.verse')
       if (by > 0 && verse) for (const text of lettering(verse)) shift(text, 'x', by)
@@ -74,6 +76,9 @@ export function placeWords(svg: SVGSVGElement, family: string) {
   }
 
   const clearOfNotes = (staff: readonly Element[]) => {
+    const [first] = staff
+    if (!first) return
+    const space = spaceOf(first)
     const lowest = Math.max(...staff.flatMap(headsIn).map((head) => head.y)) + space / 2
     const verses = staff
       .flatMap((part) => [...part.querySelectorAll('g.verse')])

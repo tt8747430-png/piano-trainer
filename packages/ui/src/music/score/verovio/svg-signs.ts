@@ -11,7 +11,6 @@ const KINDS: readonly (readonly [SignKind, string])[] = [
 
 export function signsOf(
   svg: SVGSVGElement,
-  space: number,
   at: (box: Extent) => Extent,
   notesAt: (measure: number) => number,
 ): Sign[] {
@@ -24,7 +23,7 @@ export function signsOf(
       if (!staff) continue
       const found = KINDS.flatMap(([kind, name]) =>
         [...group.querySelectorAll(`g.${name}`)].flatMap((sign) => {
-          const box = union([...sign.querySelectorAll('use')].map((use) => glyphBox(use, space)))
+          const box = union([...sign.querySelectorAll('use')].map((use) => glyphBox(use)))
           if (!box) return []
           const changed = clefBarOf(sign.id)
           return [{ kind, staff, measure: changed ?? index, change: changed !== null, ...at(box) }]

@@ -1,6 +1,6 @@
 import { lettersIn } from './svg-letters'
 import { svgElement } from './svg-namespace'
-import { attribute, linesOfWords, sizeOf } from './svg-words'
+import { attribute, linesOfWords, sungSize } from './svg-words'
 
 const ABOVE_BASELINE = 0.1
 const BESIDE = 0.03
@@ -10,7 +10,7 @@ const EXTENDER = { gap: 0.05, shortest: 0.25 }
 
 function marksOf(syllable: Element): { hyphens: Element[]; extenders: Element[] } {
   const baseline = attribute(syllable.querySelector('text'), 'y')
-  const least = sizeOf(syllable) * ABOVE_BASELINE
+  const least = sungSize(syllable) * ABOVE_BASELINE
   const marks = [...syllable.querySelectorAll(':scope > rect')]
   const raised = (mark: Element) => baseline - attribute(mark, 'y') > least
   return { hyphens: marks.filter(raised), extenders: marks.filter((mark) => !raised(mark)) }
@@ -22,7 +22,7 @@ const span = (mark: Element, x: number, width: number) => {
 }
 
 function hyphenAfter(syllable: Element, right: number) {
-  const size = sizeOf(syllable)
+  const size = sungSize(syllable)
   syllable.append(
     svgElement(syllable.ownerDocument, 'rect', {
       x: Math.round(right + 2 * BESIDE * size),
@@ -66,7 +66,7 @@ export function fitHyphens(svg: SVGSVGElement, family: string) {
         if (!goesOn && hyphens.length === 0 && extenders.length === 0) continue
         const letters = lettersOf(syllable)
         if (!letters) continue
-        const size = sizeOf(syllable)
+        const size = sungSize(syllable)
         for (const extender of extenders) startAfter(extender, letters.right, size)
         if (goesOn) hyphenAfter(syllable, letters.right)
         else if (next) spread(hyphens, letters.right, next.x, size)

@@ -106,7 +106,7 @@ it('gives each pedal its own row: sustain, sostenuto, then una corda', async () 
   )
   expect(new Set(rows.map((each) => each[0])).size).toBe(3)
   const words = svg.querySelector('g.pedal.una-corda')
-  expect(words && boxOf(words, 180)).not.toBeNull()
+  expect(words && boxOf(words)).not.toBeNull()
   expect(
     [...svg.querySelectorAll('g.pedal.una-corda text')].map((word) => word.textContent),
   ).toEqual(['una corda', 'tre corde'])

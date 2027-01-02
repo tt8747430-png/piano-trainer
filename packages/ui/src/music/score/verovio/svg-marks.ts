@@ -98,16 +98,16 @@ function sideOf(
   return arc < (ends.start + ends.end) / 2 ? 'above' : 'below'
 }
 
-function sideOfNote(mark: Element, space: number, box: Extent): CurveSide | null {
+function sideOfNote(mark: Element, box: Extent): CurveSide | null {
   const head = mark.closest('g.note, g.chord')?.querySelector('.notehead')
-  const at = head ? boxOf(head, space) : null
+  const at = head ? boxOf(head) : null
   if (!at) return null
   return box.top + box.bottom < at.top + at.bottom ? 'above' : 'below'
 }
 
-export function boxOf(group: Element, space: number): Extent | null {
+export function boxOf(group: Element): Extent | null {
   return union([
-    ...[...group.querySelectorAll('use')].map((use) => glyphBox(use, space)),
+    ...[...group.querySelectorAll('use')].map((use) => glyphBox(use)),
     ...[...group.querySelectorAll('text')].map(wordsOf),
     ...[...group.querySelectorAll('path, polyline, polygon')].map(inkOf),
     ...[...group.querySelectorAll('rect')].map(rectOf),
@@ -129,7 +129,6 @@ function drawnWith(group: Element, at: (box: Extent) => Extent): (box: Extent) =
 
 export function marksOf(
   svg: SVGSVGElement,
-  space: number,
   at: (box: Extent) => Extent,
   lowest: StaffId | undefined,
 ): Marked[] {
@@ -137,7 +136,7 @@ export function marksOf(
     const pedal = pedalOfId(group.id)
     const mark =
       pedal === null ? markOfId(group.id) : lowest && { staff: lowest, voice: undefined, ...pedal }
-    const box = boxOf(group, space)
+    const box = boxOf(group)
     if (!mark || !box) return []
     const { staff, tick, voice } = mark
     const [kind = '', to] = mark.kind.split('_')
@@ -151,7 +150,7 @@ export function marksOf(
       (kind === 'slur' || /^tie\d*$/.test(kind)) && ends
         ? sideOf(group, ends)
         : ON_THE_NOTE.some((each) => each === kind)
-          ? sideOfNote(group, space, box)
+          ? sideOfNote(group, box)
           : null
     return [
       {
@@ -172,15 +171,11 @@ export function marksOf(
 
 const isBarMarkKind = isOneOf<BarMarkKind>(BAR_MARK_KINDS)
 
-export function barMarksOf(
-  svg: SVGSVGElement,
-  space: number,
-  at: (box: Extent) => Extent,
-): BarMarked[] {
+export function barMarksOf(svg: SVGSVGElement, at: (box: Extent) => Extent): BarMarked[] {
   return [...svg.querySelectorAll('g[id^="bm-"]')].flatMap((group): BarMarked[] => {
     const [, measure, kind, written = '0'] = group.id.split('-')
     const nth = Number(written)
-    const box = boxOf(group, space)
+    const box = boxOf(group)
     const index = Number(measure)
     if (!isBarMarkKind(kind) || Number.isNaN(index) || Number.isNaN(nth) || !box) return []
     return [{ measure: index, kind, ...(nth > 0 ? { nth } : {}), ...drawnWith(group, at)(box) }]
@@ -189,16 +184,12 @@ export function barMarksOf(
 
 const EVENT_ID = /^[ncrh]-[a-z0-9]+-(\d+)/
 
-export function tupletsOf(
-  svg: SVGSVGElement,
-  space: number,
-  at: (box: Extent) => Extent,
-): Tupleted[] {
+export function tupletsOf(svg: SVGSVGElement, at: (box: Extent) => Extent): Tupleted[] {
   return [...svg.querySelectorAll(`g[id^="${TUPLET_PREFIX}-"]`)].flatMap((group): Tupleted[] => {
     const tuplet = tupletOfId(group.id)
     const box = union(
       [...group.querySelectorAll(':scope > g.tupletNum, :scope > g.tupletBracket')].map((part) =>
-        boxOf(part, space),
+        boxOf(part),
       ),
     )
     const ticks = [...group.querySelectorAll('[id]')].flatMap((part) => {

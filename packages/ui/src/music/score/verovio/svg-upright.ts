@@ -8,7 +8,8 @@ import {
   type Score,
   type StaffId,
 } from '@piano/music/notation'
-import { numbers, staffSpace } from './svg-glyphs'
+import { numbers } from './svg-glyphs'
+import { spaceOf } from './svg-staves'
 
 const HEAD = 1.18
 const CLEAR = 0.45
@@ -48,7 +49,6 @@ function uprightsIn(
   svg: SVGSVGElement,
   score: Score,
   measure: Score['measures'][number],
-  space: number,
 ): Upright[] {
   return score.staves.flatMap((staff) =>
     (measure.staves[staff] ?? []).flatMap((voice, v) =>
@@ -68,6 +68,7 @@ function uprightsIn(
         )
         const [after] = notes
         if (!after || ys.length === 0) return []
+        const space = spaceOf(after)
         const room = roomLeft(svg, markId(staff, event.tick, layer, 'upright-room'))
         return [
           {
@@ -116,10 +117,10 @@ function joined(uprights: readonly Upright[], staves: readonly StaffId[]): Uprig
 }
 
 export function drawUprightLines(svg: SVGSVGElement, score: Score) {
-  const space = staffSpace(svg)
   for (const measure of score.measures)
-    for (const each of joined(uprightsIn(svg, score, measure, space), score.staves)) {
+    for (const each of joined(uprightsIn(svg, score, measure), score.staves)) {
       const { side, stroke, ends } = UPRIGHT_LOOKS[each.line]
+      const space = spaceOf(each.after)
       const inward = side === 'left' ? 1 : -1
       const near = side === 'left' ? each.left - CLEAR * space : each.right + CLEAR * space
       const [top, bottom] = [each.top - OVER * space, each.bottom + OVER * space]

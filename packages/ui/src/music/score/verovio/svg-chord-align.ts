@@ -1,11 +1,12 @@
 import type { ChordAlign } from '@piano/music/notation'
-import { staffSpace } from './svg-glyphs'
+import { lineGap, stavesIn } from './svg-staves'
 
 const BLACK_HEAD_SPACES = 1.18
 
 export function alignChordSymbols(svg: SVGSVGElement, align: ChordAlign | undefined) {
   if (align === undefined || align === 'left') return
-  const head = staffSpace(svg) * BLACK_HEAD_SPACES
+  const [top] = stavesIn(svg)
+  const head = top ? lineGap(top) * BLACK_HEAD_SPACES : 0
   if (head <= 0) return
   for (const text of svg.querySelectorAll('g.harm > text')) {
     const x = Number(text.getAttribute('x'))

@@ -1,4 +1,5 @@
-import { glyphBox, numbers, staffSpace } from './svg-glyphs'
+import { glyphBox, numbers } from './svg-glyphs'
+import { spaceOf } from './svg-staves'
 import { lineIdOf } from './svg-line-pieces'
 import { svgElement } from './svg-namespace'
 
@@ -88,7 +89,7 @@ export function strokeSlurs(svgs: readonly SVGSVGElement[]) {
     const middle = middleOf(points)
     if (!middle) continue
     const { at, along } = middle
-    const space = staffSpace(svg)
+    const space = spaceOf(slur)
     const half = (STROKE * space) / 2
     const [x, y] = [along.y * half, along.x * half]
     slur.append(
@@ -98,11 +99,11 @@ export function strokeSlurs(svgs: readonly SVGSVGElement[]) {
 }
 
 export function squareHeadBrackets(svg: SVGSVGElement) {
-  const space = staffSpace(svg)
   for (const notehead of svg.querySelectorAll('g.note.square-bracketed > g.notehead')) {
     const [head, ...round] = notehead.querySelectorAll(':scope > use')
-    const box = glyphBox(head, space)
+    const box = glyphBox(head)
     if (!box || round.length === 0) continue
+    const space = spaceOf(notehead)
     const y = (box.top + box.bottom) / 2
     const [top, bottom] = [y - BRACKET.reach * space, y + BRACKET.reach * space]
     const bracket = (edge: number, outward: -1 | 1) => {

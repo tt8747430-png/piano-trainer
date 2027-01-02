@@ -1,8 +1,8 @@
 import { svgElement } from './svg-namespace'
-import { glyphBox, numbers, staffSpace } from './svg-glyphs'
+import { glyphBox, numbers } from './svg-glyphs'
 import { namedFamily } from './svg-letters'
 import { lineIdOf } from './svg-line-pieces'
-import { linesOf, stavesIn } from './svg-staves'
+import { linesOf, spaceOf, stavesIn } from './svg-staves'
 
 const MOVED_ALONG = ['hairpin', 'octave', 'bracketSpan', 'lv', 'gliss']
   .map((line) => `g.${line}[data-ho]`)
@@ -127,13 +127,11 @@ function drawWords(
 }
 
 function wordLines(svg: SVGSVGElement) {
-  const space = staffSpace(svg)
-  if (space <= 0) return
   for (const pieces of linePieces(svg).values()) {
     const label = pieces.map(({ group }) => group.getAttribute('data-label')).find(Boolean)
     const [, at = 'start', words] = /^(start|middle|end):(.+)$/s.exec(label ?? '') ?? []
     const piece = at === 'middle' ? longest(pieces) : at === 'end' ? pieces.at(-1) : pieces[0]
-    if (words && piece) drawWords(piece, words, at, space)
+    if (words && piece) drawWords(piece, words, at, spaceOf(piece.group))
     for (const { group } of pieces) group.querySelector('title.labelAttr')?.remove()
   }
 }
@@ -185,11 +183,11 @@ const NOTE_LINE = { width: 0.17, gap: 0.4, before: 2.5, lean: 3 } as const
 const OPEN_LINE = /\b(from|to)-(\S+)/
 
 function openNoteLines(svg: SVGSVGElement) {
-  const space = staffSpace(svg)
   for (const group of svg.querySelectorAll('g.gliss.note-line')) {
+    const space = spaceOf(group)
     const [, end, id = ''] = OPEN_LINE.exec(group.getAttribute('class') ?? '') ?? []
     const note = svg.querySelector(`[id="${CSS.escape(id)}"]`)
-    const head = glyphBox(note?.querySelector('g.notehead > use'), space)
+    const head = glyphBox(note?.querySelector('g.notehead > use'))
     if (!end || !head || group.querySelector('path')) continue
     const y = (head.top + head.bottom) / 2
     const lean =
@@ -275,9 +273,9 @@ function curveArpeggios(svg: SVGSVGElement) {
   }
 }
 
-export function shiftLines(svg: SVGSVGElement, space = staffSpace(svg)) {
+export function shiftLines(svg: SVGSVGElement) {
   const by = (line: Element, name: string) =>
-    (Number.parseFloat(line.getAttribute(name) ?? '0') * space) / 2
+    (Number.parseFloat(line.getAttribute(name) ?? '0') * spaceOf(line)) / 2
   for (const line of svg.querySelectorAll(`${MOVED_ALONG}, ${MOVED_UP}`)) {
     const up = line.matches(MOVED_UP) ? by(line, 'data-vo') : 0
     line.setAttribute('transform', `translate(${by(line, 'data-ho')}, ${0 - up})`)
