@@ -136,12 +136,13 @@ export const setRehearsal = (draft: Draft, index: number, mark: RehearsalMark): 
     ? withBar(draft, index, (bar) => withMark(bar, 'rehearsalMark', mark))
     : draft
 
+function withBarline(bar: DraftBar, barline: Barline | undefined): DraftBar {
+  const drawn = withMark(bar, 'barline', barline)
+  return barline === 'repeat' ? drawn : withMark(drawn, 'times', undefined)
+}
+
 const withoutBarline = (bar: DraftBar) =>
-  withMark(
-    withMark(withMark(bar, 'barline', undefined), 'times', undefined),
-    'repeatStart',
-    undefined,
-  )
+  withMark(withBarline(bar, undefined), 'repeatStart', undefined)
 
 const switched = <K extends keyof BarMarks>(
   bar: DraftBar,
@@ -174,7 +175,7 @@ export function markBars(
     const on =
       barsOf(draft)[to]?.bar.barline === 'repeat' &&
       (next === undefined || next.bar.repeatStart === true)
-    const ended = withBar(draft, to, (bar) => withMark(bar, 'barline', on ? undefined : 'repeat'))
+    const ended = withBar(draft, to, (bar) => withBarline(bar, on ? undefined : 'repeat'))
     return next
       ? withBar(ended, to + 1, (bar) => withMark(bar, 'repeatStart', on ? undefined : true))
       : ended
@@ -194,7 +195,10 @@ export function markBars(
     return withBar(draft, to, (bar) => switched(bar, choice, true, turnsOn))
   if (isOne<Jump>(JUMPS, choice))
     return withBar(draft, to, (bar) => switched(bar, 'jump', choice, turnsOn))
-  if (barline) return withBar(draft, to, (bar) => switched(bar, 'barline', barline, turnsOn))
+  if (barline)
+    return withBar(draft, to, (bar) =>
+      withBarline(bar, (turnsOn ?? bar.barline !== barline) ? barline : undefined),
+    )
   if (ending) {
     const on = turnsOn ?? !everyBar(draft, { from, to }, (bar) => sameEnding(bar, ending))
     return setEnding(draft, { from, to }, on ? ending : {})
@@ -233,7 +237,7 @@ export function setEnding(draft: Draft, { from, to }: BarRange, ending: EndingMa
   )
   if (ending.ending === undefined || numbered) return marked
   const repeated = (each: Draft, index: number) =>
-    withBar(each, index, (bar) => withMark(bar, 'barline', 'repeat'))
+    withBar(each, index, (bar) => withBarline(bar, 'repeat'))
   const bars = barsOf(marked)
   const goesOn = ending.ending === 1 || bars[to + 1]?.bar.ending !== undefined
   const closed = bars[from - 1]?.bar.ending === undefined ? marked : repeated(marked, from - 1)

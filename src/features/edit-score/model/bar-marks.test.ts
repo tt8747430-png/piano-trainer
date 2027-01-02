@@ -177,3 +177,22 @@ it('repeats the marked rests of a bar too', () => {
   const repeated = markBars(song, at(1), 'barRepeat1')
   expect(repeated.rests.map((rest) => rest.startTick / TICKS_PER_BEAT)).toEqual([2, 6])
 })
+
+it.each(['repeatEnd', 'double', 'repeatBoth'] as const)(
+  'a repeat sign taken off with %s leaves no number of times for the next one',
+  (key) => {
+    const draft = readDraft({
+      key: 'C',
+      meter: '4/4',
+      tempo: 80,
+      pattern: 'r1',
+      lines: ['{verse} C F'],
+    })
+    const last = { from: 1, to: 1 }
+    const thrice = markBars(draft, last, 'repeatTimes')
+    expect(barsOf(thrice)[1]?.bar).toMatchObject({ barline: 'repeat', times: 3 })
+    const again = markBars(markBars(thrice, last, key), last, 'repeatEnd')
+    expect(barsOf(again)[1]?.bar.barline).toBe('repeat')
+    expect(barsOf(again)[1]?.bar.times).toBeUndefined()
+  },
+)
