@@ -11,7 +11,7 @@ function dotsRight(note: Element): number | null {
   return ends.length > 0 ? Math.max(...ends) : null
 }
 
-function stemBox(group: Element | null): Extent | null {
+export function stemBox(group: Element | null): Extent | null {
   const path = group?.querySelector(':scope > g.stem > path')
   const [x1, y1, x2, y2] = numbers(path?.getAttribute('d') ?? null)
   if (x1 === undefined || y1 === undefined || x2 === undefined || y2 === undefined) return null

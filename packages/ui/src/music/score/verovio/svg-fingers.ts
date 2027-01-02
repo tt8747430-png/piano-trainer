@@ -1,7 +1,9 @@
-import { arcPoint, type Arc } from '../layout'
+import { markOfId, type StaffId } from '@piano/music/notation'
+import { arcPoint, type Arc, type Extent } from '../layout'
 import { numbers } from './svg-glyphs'
+import { stemBox } from './svg-heads'
 import { arcOf } from './svg-marks'
-import { spaceOf } from './svg-staves'
+import { spaceOf, staffOf } from './svg-staves'
 import { svgElement } from './svg-namespace'
 
 const LATER = '-later'
@@ -11,7 +13,7 @@ const LINE_GAP_SPACES = 0.35
 const LINE_WIDTH_SPACES = 0.13
 const APART_SPACES = 0.4
 const MOST_ASIDE_SPACES = 1.2
-const OFF_SLUR_SPACES = 0.5
+const CLEAR_SPACES = 0.5
 const SLUR_STEPS = 4
 
 interface FingerNumber {
@@ -118,49 +120,82 @@ function keepApart(system: Element) {
   }
 }
 
-function heightsOver(arc: Arc, left: number, right: number): readonly number[] {
-  const [start, , , end] = arc
-  const [from, to] = [Math.max(left, start.x), Math.min(right, end.x)]
-  if (from > to) return []
-  return Array.from(
-    { length: SLUR_STEPS + 1 },
-    (_, step) =>
-      arcPoint(arc, (from + ((to - from) * step) / SLUR_STEPS - start.x) / (end.x - start.x)).y,
+interface Across {
+  readonly highest: number
+  readonly lowest: number
+  readonly upward: boolean
+  readonly clear: number
+}
+
+type Obstacle = (number: FingerNumber) => Across | null
+
+const overSlur =
+  (arc: Arc, clear: number): Obstacle =>
+  ({ x, half }) => {
+    const [start, rise, fall, end] = arc
+    const [from, to] = [Math.max(x - half, start.x), Math.min(x + half, end.x)]
+    if (from > to) return null
+    const heights = Array.from(
+      { length: SLUR_STEPS + 1 },
+      (_, step) =>
+        arcPoint(arc, (from + ((to - from) * step) / SLUR_STEPS - start.x) / (end.x - start.x)).y,
+    )
+    return {
+      highest: Math.min(...heights),
+      lowest: Math.max(...heights),
+      upward: rise.y + fall.y < start.y + end.y,
+      clear,
+    }
+  }
+
+const pastStem =
+  ({ left, right, top, bottom }: Extent): Obstacle =>
+  ({ x, y, half, middle }) =>
+    left < x + half && right > x - half
+      ? { highest: top, lowest: bottom, upward: y - middle < (top + bottom) / 2, clear: 0 }
+      : null
+
+function shiftPast(column: readonly FingerNumber[], obstacle: Obstacle, gap: number): number {
+  const met = column.flatMap((number) => {
+    const across = obstacle(number)
+    return across ? [{ ...across, top: number.y - 2 * number.middle, bottom: number.y }] : []
+  })
+  const hit = met.find(({ highest, lowest, upward, clear, top, bottom }) =>
+    upward ? highest - clear < bottom && lowest > top : lowest + clear > top && highest < bottom,
+  )
+  if (!hit) return 0
+  return Math.round(
+    hit.upward
+      ? Math.min(...met.map(({ highest, bottom }) => highest - gap - bottom))
+      : Math.max(...met.map(({ lowest, top }) => lowest + gap - top)),
   )
 }
 
-function shiftPastSlur(chord: readonly FingerNumber[], arc: Arc, gap: number): number {
-  const [start, rise, fall, end] = arc
-  const arched = rise.y + fall.y < start.y + end.y
-  const numbersHere = chord.map(({ x, y, half, middle }) => {
-    const heights = heightsOver(arc, x - half, x + half)
-    return {
-      top: y - 2 * middle,
-      bottom: y,
-      highest: Math.min(...heights),
-      lowest: Math.max(...heights),
-    }
-  })
-  if (!numbersHere.some((each) => each.highest < each.bottom && each.lowest > each.top)) return 0
-  return arched
-    ? Math.min(...numbersHere.map(({ highest, bottom }) => highest - gap - bottom))
-    : Math.max(...numbersHere.map(({ lowest, top }) => lowest + gap - top))
-}
+const columnOf = (id: string) => chordOf(id).replace(/-[^-]*$/, '')
 
-function keepOffSlurs(system: Element) {
-  const arcs = [...system.querySelectorAll('g.slur')].flatMap((slur) => {
-    const arc = arcOf(slur, (box) => box)
-    return arc ? [arc] : []
-  })
-  if (arcs.length === 0) return
+function keepClear(system: Element) {
   const fingers = [...system.querySelectorAll('g.fing')]
-  for (const chord of new Set(fingers.map(({ id }) => chordOf(id)))) {
-    const here = fingers.filter((each) => chordOf(each.id) === chord)
-    for (const arc of arcs) {
+  const [any] = fingers
+  if (!any) return
+  const gap = CLEAR_SPACES * spaceOf(any)
+  const stemsOn = new Map<StaffId | null, Obstacle[]>()
+  for (const note of system.querySelectorAll('g.note, g.chord')) {
+    const stem = stemBox(note)
+    const staff = note.closest('g.staff')
+    if (!stem || !staff) continue
+    const on = staffOf(staff)
+    stemsOn.set(on, [...(stemsOn.get(on) ?? []), pastStem(stem)])
+  }
+  const slurs = [...system.querySelectorAll('g.slur')].flatMap((slur) => {
+    const arc = arcOf(slur, (box) => box)
+    return arc ? [overSlur(arc, gap - 1)] : []
+  })
+  for (const column of new Set(fingers.map(({ id }) => columnOf(id)))) {
+    const here = fingers.filter(({ id }) => columnOf(id) === column)
+    const stems = stemsOn.get(markOfId(here[0]?.id ?? '')?.staff ?? null) ?? []
+    for (const obstacle of [...stems, ...slurs]) {
       const placed = here.flatMap((each) => numberIn(each) ?? [])
-      const [first] = placed
-      if (!first) break
-      const shift = shiftPastSlur(placed, arc, OFF_SLUR_SPACES * spaceOf(first.element))
+      const shift = shiftPast(placed, obstacle, gap)
       for (const number of placed) moveDown(number, shift)
     }
   }
@@ -171,7 +206,7 @@ export function drawFingerings(svg: SVGSVGElement) {
     text.setAttribute('text-decoration', 'underline')
   for (const system of svg.querySelectorAll('g.system')) {
     keepApart(system)
-    keepOffSlurs(system)
+    keepClear(system)
     levelSubstitutions(system)
   }
 }
