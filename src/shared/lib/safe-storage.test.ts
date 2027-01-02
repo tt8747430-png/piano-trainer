@@ -43,3 +43,15 @@ it('gives way to what another tab saved in the meantime', () => {
   expect(guard.getItem('library')).toBe('zz')
   expect(storage.getItem('library')).toBe('zz')
 })
+
+it.each([
+  ['is made small enough', (guard: Storage) => guard.setItem('songs', '12')],
+  ['is removed', (guard: Storage) => guard.removeItem('songs')],
+])('no longer says the storage is full once the change that found no room %s', (_, free) => {
+  const guard = guardedStorage(smallStorage(10))
+  guard.setItem('songs', '123456')
+  guard.setItem('songs', '123456789012')
+  expect(savesHeld()).toBe(true)
+  free(guard)
+  expect(savesHeld()).toBe(false)
+})

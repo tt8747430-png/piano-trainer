@@ -86,7 +86,6 @@ export function guardedStorage(storage: Storage): Storage {
     return held.get(key)
   }
   const writeHeld = () => {
-    if (held.size === 0) return
     for (const key of [...held.keys()]) {
       const save = heldFor(key)
       if (!save) continue
@@ -95,7 +94,7 @@ export function guardedStorage(storage: Storage): Storage {
         held.delete(key)
       } catch {}
     }
-    if (held.size === 0) tell()
+    if (holding && held.size === 0) tell()
   }
   const guard: Storage = {
     get length() {
