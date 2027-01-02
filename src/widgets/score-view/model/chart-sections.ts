@@ -82,11 +82,16 @@ export function gridColumns(
 
 export function gridRows(bars: readonly GridBar[], columns: number): PlacedBar[][] {
   const rows: PlacedBar[][] = []
-  let used = columns
+  const [first] = bars
+  const aloneOnTop =
+    first !== undefined &&
+    first.cells < first.slot &&
+    bars.reduce((sum, { slot }) => sum + slot, 0) > columns
+  let used = 0
   bars.forEach(({ cells, slot }, index) => {
     if (used + slot > columns || rows.length === 0) {
       rows.push([])
-      used = 0
+      used = index === 0 && aloneOnTop ? columns - slot : 0
     }
     rows.at(-1)?.push({ index, column: used, lead: slot - cells })
     used += slot
