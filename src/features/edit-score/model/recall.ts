@@ -1,7 +1,7 @@
 import { LONGEST_TAKE_MS, type Played } from '@/entities/take'
 import type { AudioOutput } from '@/shared/api/audio'
 import type { MidiPort } from '@/shared/api/midi'
-import { recorderClicks } from '@/shared/lib/schedule'
+import { recorderClicks, type PedalKind } from '@/shared/lib/schedule'
 import type { RecorderPlan } from './recorder'
 import { takeOf, type Heard } from './take-of'
 
@@ -27,10 +27,19 @@ function lastPhrase(heard: readonly Heard[]): Heard[] {
       if (down.size === 0) lastUp = event.at
     }
   })
-  return heard.slice(from)
+  const pedals = new Map<PedalKind, Heard>()
+  for (const event of heard.slice(0, from)) {
+    if (event.kind !== 'pedal') continue
+    if (!event.down) pedals.delete(event.pedal)
+    else if (!pedals.has(event.pedal)) pedals.set(event.pedal, event)
+  }
+  return [...pedals.values(), ...heard.slice(from)]
 }
 
-export function startRecall(audio: AudioOutput, midi: MidiPort): Recall {
+export function startRecall(
+  audio: Pick<AudioOutput, 'audioTimeAt'>,
+  midi: Pick<MidiPort, 'onNote' | 'onPedal' | 'pedalsDown'>,
+): Recall {
   let heard: Heard[] = []
   const longest = LONGEST_TAKE_MS / 1000
   const kept = (event: Heard) => {
