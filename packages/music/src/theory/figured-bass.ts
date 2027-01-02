@@ -1,5 +1,5 @@
 import { commonDivisor } from './common-divisor'
-import { TICKS_PER_BEAT, type Tick } from './time'
+import { beatIsDotted, TICKS_PER_BEAT, type Meter, type Tick } from './time'
 
 const SIGNS = ['##', 'bb', '#', 'b', 'n', '+'] as const
 export type FigureSign = (typeof SIGNS)[number]
@@ -114,18 +114,19 @@ export function printedFigures(text: string): readonly PrintedFigure[] {
   })
 }
 
-const inThrees = (lasts: Tick): boolean => Number.isInteger(Math.log2(lasts / (3 * TICKS_PER_BEAT)))
+const isDotted = (lasts: Tick, meter: Meter): boolean =>
+  Number.isInteger(Math.log2(lasts / (beatIsDotted(meter) ? TICKS_PER_BEAT : 3 * TICKS_PER_BEAT)))
 
-const usualResolution = (lasts: Tick): Tick =>
-  Math.round(inThrees(lasts) ? (lasts * 2) / 3 : lasts / 2)
+const usualResolution = (lasts: Tick, meter: Meter): Tick =>
+  Math.round(isDotted(lasts, meter) ? (lasts * 2) / 3 : lasts / 2)
 
-export function resolutionAfter(text: string, lasts: Tick): Tick | null {
+export function resolutionAfter(text: string, lasts: Tick, meter: Meter): Tick | null {
   const typed = typedFigures(text)
   if (!typed?.figures.some(({ resolution }) => resolution)) return null
   const { resolves } = typed
   return resolves
     ? Math.round(resolves.amount * (resolves.ofNote ? lasts : TICKS_PER_BEAT))
-    : usualResolution(lasts)
+    : usualResolution(lasts, meter)
 }
 
 function beatsText(ticks: Tick): string {
@@ -135,10 +136,10 @@ function beatsText(ticks: Tick): string {
   return `${ticks / shared}/${TICKS_PER_BEAT / shared}`
 }
 
-export function figuresResolving(text: string, after: Tick, lasts: Tick): string {
+export function figuresResolving(text: string, after: Tick, lasts: Tick, meter: Meter): string {
   const typed = typedFigures(text)
   const suspended = typed?.figures.some(({ resolution }) => resolution)
-  return !suspended || typed?.resolves || after === usualResolution(lasts)
+  return !suspended || typed?.resolves || after === usualResolution(lasts, meter)
     ? text
     : `${text} r=${beatsText(after)}`
 }

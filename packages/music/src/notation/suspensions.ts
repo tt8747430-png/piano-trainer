@@ -7,14 +7,15 @@ const placeOf = ({ hand, staff = 0, voice, from }: PlacedSuspension): string =>
 export function suspensionsOf({
   notes,
   rests = [],
-}: Pick<TimedMusic, 'notes' | 'rests'>): PlacedSuspension[] {
+  meter,
+}: Pick<TimedMusic, 'notes' | 'rests' | 'meter'>): PlacedSuspension[] {
   const found = new Map<string, PlacedSuspension>()
   for (const { hand, staff, voice, startTick: from, durationTicks, marks } of [
     ...notes,
     ...rests,
   ]) {
     const figures = marks?.figures
-    const after = figures === undefined ? null : resolutionAfter(figures, durationTicks)
+    const after = figures === undefined ? null : resolutionAfter(figures, durationTicks, meter)
     if (figures === undefined || after === null) continue
     const offset = offsetOfPart(marks?.offset, 'figures')
     const suspension: PlacedSuspension = {

@@ -8,7 +8,7 @@ import {
   type TextLook,
 } from './text-styles'
 
-const FRAME_TOKENS = [
+export const FRAME_TOKENS = [
   'flowTitle',
   'flowSubtitle',
   'composer',

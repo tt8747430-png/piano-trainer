@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import type { Draft } from '@/entities/piece'
 import { barTicks, C_MAJOR, midi } from '@piano/music'
+import { scoreToMei } from '@piano/music/notation'
 import { createSystemSheets } from './system-sheets'
 
 const BAR = barTicks('4/4')
@@ -57,4 +58,25 @@ it('carries a cue over the start of a line, its held note tied and its name not 
     ['notes'],
     ['notes'],
   ])
+})
+
+it('goes on with the line of a word held into the next line of music, until its last note', () => {
+  const notes = [sung(0, 1), sung(1, 1), sung(2, 1), sung(3, 1)]
+  const [first, ...others] = notes
+  if (!first) throw new Error('no note')
+  const held: Draft = {
+    ...draft,
+    staves: [
+      {
+        clef: 'treble',
+        notes: [{ ...first, lyrics: [{ text: 'men', hyphen: false, held: 2 }] }, ...others],
+      },
+    ],
+  }
+  const lines = createSystemSheets()(held, undefined).map(({ score }) =>
+    [...scoreToMei(score).matchAll(/<syl[^>]*con="u"[^>]*>|<syl\/>/g)].map(
+      ([syllable]) => syllable,
+    ),
+  )
+  expect(lines).toEqual([['<syl con="u">'], ['<syl con="u">', '<syl/>']])
 })

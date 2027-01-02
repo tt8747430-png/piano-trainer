@@ -43,7 +43,10 @@ import {
   sameKey,
   beatsPerBar,
   chordSymbol,
+  NOTE_VOICES,
   TICKS_PER_BEAT,
+  voiceOf,
+  type NoteLyrics,
   timeSignature,
   type PedalEvent,
   type Tick,
@@ -63,6 +66,7 @@ import {
   singleStaff,
   staffOf,
   staffPlace,
+  heldWords,
   sungLines,
   suspensionsOf,
   breakSystems,
@@ -228,19 +232,36 @@ function heldSuspensions(
   const rests = draft.rests
     .filter((rest) => layers.includes(rest.layer) && rest.marks.figures && rest.startTick < from)
     .map((rest) => placedRest(rest))
-  return suspensionsOf({ notes: ended, rests })
+  return suspensionsOf({ notes: ended, rests, meter: draft.meter })
     .filter((each) => each.to >= from && each.to < to)
     .map((each) => ({ ...each, from: each.from - from, to: each.to - from }))
 }
 
+const sungStaves = (draft: Draft) => [
+  ...draft.staves.map(({ notes }, place) => ({ staff: singleStaff(place), notes })),
+  ...(draft.leadSheet
+    ? []
+    : HAND_IDS.map((hand) => ({ staff: staffOf(playedBy(hand)), notes: draft.hands[hand] }))),
+]
+
 const sungNotesOf = oncePer((draft: Draft) =>
-  [
-    ...draft.staves.map(({ notes }, place) => ({ staff: singleStaff(place), notes })),
-    ...(draft.leadSheet
-      ? []
-      : HAND_IDS.map((hand) => ({ staff: staffOf(playedBy(hand)), notes: draft.hands[hand] }))),
-  ].flatMap(({ staff, notes }) =>
+  sungStaves(draft).flatMap(({ staff, notes }) =>
     notes.flatMap(({ lyrics, startTick }) => (lyrics ? [{ staff, lyrics, startTick }] : [])),
+  ),
+)
+
+const voicesHoldingWords = oncePer((draft: Draft) =>
+  sungStaves(draft).flatMap(({ staff, notes }) =>
+    NOTE_VOICES.flatMap((layer) => {
+      const own = notes.filter((n) => voiceOf(n) === layer)
+      if (!own.some(({ lyrics }) => lyrics?.some((syllable) => syllable && syllable.held > 0)))
+        return []
+      const words = new Map<Tick, NoteLyrics | undefined>()
+      for (const { startTick, lyrics } of own) words.set(startTick, lyrics ?? words.get(startTick))
+      return [...words]
+        .toSorted(([a], [b]) => a - b)
+        .map(([startTick, lyrics]) => ({ staff, layer, lyrics, startTick }))
+    }),
   ),
 )
 
@@ -346,6 +367,9 @@ export function systemMusic(
         sungNotesOf(draft).map(({ startTick, ...note }) => ({ ...note, before: startTick < from })),
       )
     : {}
+  const held = lyrics
+    ? heldWords(voicesHoldingWords(draft).filter(({ startTick }) => startTick < from))
+    : []
   const ossiaSpans = systemSpans(true)
   const rests = draft.rests
     .filter((rest) => shown(rest.layer) && rest.startTick >= from && rest.startTick < to)
@@ -447,6 +471,7 @@ export function systemMusic(
           }
         : {}),
       ...(Object.keys(sung).length > 0 ? { sungLines: sung } : {}),
+      ...(held.length > 0 ? { heldWords: held } : {}),
       ...(piano ? {} : { piano: false }),
       ...(draft.pianoAt === undefined ? {} : { pianoAt: draft.pianoAt }),
       ...systemPedal(draft, from, to),

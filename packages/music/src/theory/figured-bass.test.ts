@@ -61,8 +61,22 @@ it.each([
   ['6 4', 4, null],
   ['aside', 4, null],
 ])('resolves %s over %d beats after %s', (text, beats, after) => {
-  expect(resolutionAfter(text, beats * TICKS_PER_BEAT)).toBe(after && after * TICKS_PER_BEAT)
+  expect(resolutionAfter(text, beats * TICKS_PER_BEAT, '4/4')).toBe(after && after * TICKS_PER_BEAT)
 })
+
+it.each([
+  ['a dotted quarter', 3, 2],
+  ['a dotted half', 6, 4],
+  ['a dotted eighth', 1.5, 1],
+  ['a quarter', 2, 1],
+  ['a half', 4, 2],
+])(
+  'resolves over %s in 6/8 after two thirds of a dotted note, half of another',
+  (_, eighths, after) => {
+    const eighth = TICKS_PER_BEAT / 3
+    expect(resolutionAfter('4-3', eighths * eighth, '6/8')).toBe(after * eighth)
+  },
+)
 
 it.each([
   ['4-3', 2, 4, '4-3'],
@@ -72,5 +86,5 @@ it.each([
   ['4-3 r=1', 4, 4, '4-3 r=1'],
   ['6 4', 4, 4, '6 4'],
 ])('says when %s resolves after %d beats of %d', (text, after, beats, said) => {
-  expect(figuresResolving(text, after * TICKS_PER_BEAT, beats * TICKS_PER_BEAT)).toBe(said)
+  expect(figuresResolving(text, after * TICKS_PER_BEAT, beats * TICKS_PER_BEAT, '4/4')).toBe(said)
 })

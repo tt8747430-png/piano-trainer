@@ -90,7 +90,7 @@ it('goes on to the end of the line of music, and from the start of the next', as
   const suspended = bassNote(0, 8, '4-3 r=10')
   const first = await drawn([suspended])
   expect(first.lines.map(({ to }) => to)).toEqual([first.staff])
-  const later = suspensionsOf({ notes: [{ ...suspended, startTick: -2 * BAR }] })
+  const later = suspensionsOf({ notes: [{ ...suspended, startTick: -2 * BAR }], meter: '4/4' })
   const second = await drawn([bassNote(0, 8)], later)
   const [three] = second.texts
   expect(three?.said).toBe('3')
@@ -102,6 +102,7 @@ it('goes on to the end of the line of music, and from the start of the next', as
 it('runs the whole length of a line of music between the figure and its resolution', async () => {
   const held = suspensionsOf({
     notes: [{ ...bassNote(0, 24, '4-3 r=20'), startTick: -2 * BAR }],
+    meter: '4/4',
   })
   const between = await drawn([bassNote(0, 8)], held)
   expect(between.texts).toEqual([])

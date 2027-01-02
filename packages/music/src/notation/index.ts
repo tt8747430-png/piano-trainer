@@ -273,6 +273,7 @@ export {
   type BlankStaves,
   DEFAULT_TEMPLATE,
   FRAME_KINDS,
+  FRAME_TOKENS,
   frameAlign,
   frameTexts,
   holdsMusic,
@@ -306,6 +307,7 @@ export {
 export { OUTSIDE_FRAME, type PageHeads } from './running-heads'
 export { ownLyricsPlace } from './lyrics-place'
 export { spanOpens } from './span-plan'
+export { heldWords, heldWordsAt } from './held-words'
 export { sungLines, sungLinesOf } from './sung-lines'
 export {
   instrumentTransposition,

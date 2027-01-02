@@ -2,6 +2,7 @@ import type { Performance } from '@piano/music/arrangement'
 import type { TimeSignature } from '@piano/music'
 import {
   breakSystems,
+  heldWordsAt,
   sungLinesOf,
   systemScore,
   type NextSystem,
@@ -30,6 +31,7 @@ export function scoreSystems(
       score: {
         ...systemScore(score, from, to),
         sungLines: sungLinesOf(score.measures, from, score.staves),
+        heldWords: heldWordsAt(score.measures, from, score.staves),
       },
       timeBefore: score.measures[from - 1]?.time,
       next: score.measures[to],

@@ -8,6 +8,7 @@ import {
   FRAME_ALIGNS,
   frameAlign,
   FRAME_TEXT_MOST,
+  FRAME_TOKENS,
   FRAMES_MOST,
   knownParagraphs,
   paragraphLook,
@@ -31,21 +32,11 @@ import {
 } from '@piano/ui'
 import { useLayoutEdit } from './layout-edit'
 
-const FACTS = [
-  'flowTitle',
-  'flowSubtitle',
-  'composer',
-  'lyricist',
-  'arranger',
-  'copyright',
-  'page',
-] as const
-
 const ADDED_KINDS = ['text', 'staves'] as const satisfies readonly AddedFrameKind[]
 
 function useFactWords() {
   const { t } = useTranslation('editor')
-  const words = FACTS.map((fact) => ({
+  const words = FRAME_TOKENS.map((fact) => ({
     fact,
     label: t(`layout.frames.facts.${fact}`),
     saved: `{@${fact}@}`,

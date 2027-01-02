@@ -32,6 +32,7 @@ import {
   type ExtraSide,
   type ExtraStaff,
 } from '@piano/music'
+import type { HeldWord } from './held-words'
 import type { StaffSungLines } from './sung-lines'
 import type { MarkPlaces, Moves } from './moves'
 
@@ -113,6 +114,7 @@ export interface TimedMusic extends MusicOpening {
   readonly piano?: boolean
   readonly pianoAt?: number
   readonly sungLines?: StaffSungLines
+  readonly heldWords?: readonly HeldWord[]
   readonly continued?: boolean
 }
 
@@ -387,6 +389,7 @@ export interface Score extends MusicOpening {
   readonly suspensions?: readonly ScoreSuspension[]
   readonly answersHidden?: true
   readonly sungLines?: StaffSungLines
+  readonly heldWords?: readonly HeldWord[]
   readonly altered?: AlteredStaves
   readonly instruments?: Readonly<Partial<Record<StaffId, string>>>
 }

@@ -1634,7 +1634,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
       })
     })
   }
-  const unplaced = applyDirections(joined, pending, resting, (tick) => {
+  const unplaced = applyDirections(joined, pending, resting, meter, (tick) => {
     const bar = starts.findLastIndex((start) => start <= tick)
     return (starts[bar] ?? 0) + (lengths[bar] ?? 0)
   })
@@ -2900,6 +2900,7 @@ function applyDirections(
   notes: readonly Building[],
   pending: readonly Pending[],
   rests: ReadRest[],
+  meter: Meter,
   barEnd: (tick: Tick) => Tick,
 ): number {
   let unplaced = 0
@@ -2910,7 +2911,7 @@ function applyDirections(
     const marksOver = (lasts: Tick): NoteMarks =>
       figures === undefined || resolvesAfter === undefined
         ? marks
-        : { ...marks, figures: figuresResolving(figures, resolvesAfter, lasts) }
+        : { ...marks, figures: figuresResolving(figures, resolvesAfter, lasts, meter) }
     const onStaff = byStaff.get(staff) ?? []
     const struck = onStaff.some(
       (n) => n.startTick === tick && (voice === undefined || n.voice === voice),

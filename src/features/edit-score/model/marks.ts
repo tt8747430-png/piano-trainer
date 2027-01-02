@@ -753,7 +753,9 @@ export const setFigures = (
         ?.durationTicks ?? 0
     return {
       figures:
-        until !== undefined && until > tick ? figuresResolving(typed, until - tick, lasts) : typed,
+        until !== undefined && until > tick
+          ? figuresResolving(typed, until - tick, lasts, draft.meter)
+          : typed,
     }
   })
 

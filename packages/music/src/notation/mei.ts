@@ -1,5 +1,6 @@
 import { ownLyricsPlace } from './lyrics-place'
 import { verseLines } from './verse-lines'
+import { heldWordsAt, isStruck } from './held-words'
 import { sungLinesOf, verseNumber, type StaffSungLines } from './sung-lines'
 import { joinArpeggios } from './arpeggios'
 import { comesAndGoes } from './extra-staves'
@@ -936,12 +937,20 @@ interface CarriedTie {
   readonly id: string
 }
 
+interface HeldLine {
+  readonly notes: number
+  readonly drawn: boolean
+}
+
+const HELD_ON = '\u200b'
+
 class Writer {
   private readonly tied = new Map<string, Map<number, string>>()
   private readonly carried = new Map<StaffId, CarriedTie[]>()
   private readonly open = new Map<string, Open>()
   private readonly words = new Map<string, boolean>()
   private readonly numbered = new Set<string>()
+  private readonly held = new Map<string, HeldLine>()
   private readonly lines: StaffSungLines
   private readonly spans = new Map<number, string[]>()
   private readonly tieStarts = new Map<string, TieStart>()
@@ -1002,7 +1011,11 @@ class Writer {
       options.bars,
     )
     this.sung = this.sungBars()
-    this.lines = score.sungLines ?? sungLinesOf(score.measures, options.bars?.from ?? 0, staves)
+    const from = options.bars?.from ?? 0
+    this.lines = score.sungLines ?? sungLinesOf(score.measures, from, staves)
+    for (const { staff, layer, verse, notes } of score.heldWords ??
+      heldWordsAt(score.measures, from, staves))
+      this.held.set(`${staff} ${layer} ${verse}`, { notes, drawn: false })
   }
 
   private pedalRowsOver(
@@ -1688,10 +1701,13 @@ class Writer {
       const place = this.lyricsPlace(staff, voice, voice.lyrics)
       const written = new Map<Tick, string>()
       for (const event of voice.events) {
-        if (event.kind !== 'notes' || !event.lyrics) continue
-        const verses = this.verses(event.lyrics, layer, place, (verse) =>
-          verseId(staff, event.tick, layer.n, verse),
-        )
+        if (event.kind !== 'notes') continue
+        const words = event.lyrics
+          ? this.verses(event.lyrics, layer, place, (verse) =>
+              verseId(staff, event.tick, layer.n, verse),
+            )
+          : ''
+        const verses = words + this.heldLines(event, layer, place)
         if (verses) written.set(event.tick, verses)
       }
       return written
@@ -1706,6 +1722,29 @@ class Writer {
       for (const each of lower) each.delete(event.tick)
     }
     return own
+  }
+
+  private heldLines(event: NotesEvent, layer: Layer, place: LyricsPlace): string {
+    const first = this.verseLines.above(`${layer.staff} ${place}`, layer.key) + 1
+    const own = [...this.held].flatMap(([key, line]) => {
+      const verse = Number(key.slice(layer.key.length + 1))
+      return key.startsWith(`${layer.key} `) ? [{ key, verse, line }] : []
+    })
+    const lines = own.flatMap(({ key, verse, line: { notes, drawn } }) => {
+      const sings = (event.lyrics?.[verse] ?? null) !== null
+      const ends = sings || (notes === 0 && isStruck(event))
+      if (ends) this.held.delete(key)
+      else this.held.set(key, { notes: isStruck(event) ? notes - 1 : notes, drawn: true })
+      if (sings || (drawn && !ends)) return []
+      const syllable = ends ? '<syl/>' : `<syl con="u">${HELD_ON}</syl>`
+      return [
+        `<verse n="${first + verse}"${place === 'above' ? ' place="above"' : ''}>${syllable}</verse>`,
+      ]
+    })
+    for (const [verse, syllable] of (event.lyrics ?? []).entries())
+      if (syllable && syllable.held > 0 && !syllable.hyphen)
+        this.held.set(`${layer.key} ${verse}`, { notes: syllable.held, drawn: true })
+    return lines.join('')
   }
 
   private verseLinesFrom(first: number) {
