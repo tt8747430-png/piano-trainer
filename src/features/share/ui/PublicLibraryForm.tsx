@@ -2,6 +2,8 @@ import { Link } from '@tanstack/react-router'
 import { AudioWaveform, Music, Plus, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { PATTERN_NAME_MAX } from '@/entities/pattern'
+import { TITLE_MAX } from '@/entities/piece'
 import {
   DESCRIPTION_MAX,
   PUBLIC_LICENCES,
@@ -229,7 +231,7 @@ function PublishForm({
       <Field
         label={t('public.titleField')}
         value={face.title}
-        maxLength={120}
+        maxLength={song ? TITLE_MAX : PATTERN_NAME_MAX}
         onChange={(title) => set({ title })}
       />
       {song ? (

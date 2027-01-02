@@ -38,7 +38,7 @@ export function useMyRating(
       if (!current) return
       if (!result.ok) return setMissed(true)
       kept.current ??= result.value
-      if (asked.current === 0) setMine(result.value)
+      if (asked.current === 0) setMine(kept.current)
     })
     return () => {
       current = false
@@ -55,6 +55,7 @@ export function useMyRating(
           return onRated(result.value)
         }
         if (asked.current !== ask) return
+        asked.current = 0
         setMine(kept.current)
         onFailed()
       })

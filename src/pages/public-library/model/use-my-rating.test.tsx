@@ -57,3 +57,23 @@ it('tells the page of a saved rating though a later one fails', async () => {
   expect(onRated).toHaveBeenCalledExactlyOnceWith(RATED.value)
   expect(result.current.mine).toBe(4)
 })
+
+it('shows the saved rating once it can be read, though a new one could not be sent', async () => {
+  const answers = [OFFLINE, { ok: true, value: 5 } as const]
+  const library: Pick<PublicLibrary, 'myRating' | 'rate'> = {
+    myRating: () => Promise.resolve(answers.shift() ?? OFFLINE),
+    rate: () => Promise.resolve(OFFLINE),
+  }
+  const { result, act } = await renderHook(() =>
+    useMyRating(library, {
+      itemId: 'a',
+      signedIn: true,
+      onRated: () => undefined,
+      onFailed: () => undefined,
+    }),
+  )
+  await act(() => result.current.rate(3))
+  await expect.poll(() => result.current.mine).toBeNull()
+  await act(() => void window.dispatchEvent(new Event('online')))
+  await expect.poll(() => result.current.mine).toBe(5)
+})

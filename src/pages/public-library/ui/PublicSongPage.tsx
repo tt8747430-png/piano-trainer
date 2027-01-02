@@ -15,7 +15,7 @@ import { useLibraryActs } from '@/features/manage-items'
 import { readPublicSong } from '@/features/share'
 import type { NetFailure } from '@/shared/api/network'
 import type { PublicEntry } from '@/shared/api/public-library'
-import { dateSaid, useBackOnline } from '@/shared/lib'
+import { dateSaid, isRecord, useBackOnline } from '@/shared/lib'
 import { useKeyName } from '@piano/ui/lib'
 import { useAccount } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
@@ -38,6 +38,9 @@ type Reading =
     }
   | { readonly kind: 'pattern'; readonly entry: PublicEntry; readonly pattern: SharedPattern }
 
+const named = (body: unknown, name: object): unknown =>
+  isRecord(body) ? { ...body, ...name } : body
+
 function useItem(itemId: string) {
   const library = usePublicLibrary()
   const [reading, setReading] = useState<Reading>({ kind: 'reading' })
@@ -55,14 +58,16 @@ function useItem(itemId: string) {
       const found = result.value
       if (!found) return setReading({ kind: 'gone' })
       if (found.entry.kind === 'pattern') {
-        const pattern = readSharedPattern(found.body)
+        const pattern =
+          readSharedPattern(named(found.body, { name: found.entry.title })) ??
+          readSharedPattern(found.body)
         return setReading(
           pattern
             ? { kind: 'pattern', entry: found.entry, pattern }
             : { kind: 'unreadable', entry: found.entry },
         )
       }
-      const song = readPublicSong(found.body)
+      const song = readPublicSong(named(found.body, { title: found.entry.title }))
       setReading(
         song
           ? { kind: 'song', entry: found.entry, song, ownSource: found.ownSource }

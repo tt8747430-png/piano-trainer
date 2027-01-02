@@ -44,7 +44,11 @@ export function ReportDialog({
     setState(result.ok ? result.value : 'failed')
   }
   const answered = state === 'sent' || state === 'already'
-  const problem = !online ? t('public.offline') : state === 'failed' ? t('public.failed') : null
+  const problem = !online
+    ? t('public.offline')
+    : state === 'failed'
+      ? t('public.reportFailed')
+      : null
   return (
     <Dialog
       open={open}

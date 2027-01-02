@@ -3,6 +3,8 @@ import type { Json } from '../supabase'
 
 export const GROUP_NAME_MAX = 60
 
+export const INVITE_CLOSED_CODE = 'P0002'
+
 export interface LearnerGroup {
   readonly id: string
   readonly name: string

@@ -1,5 +1,5 @@
 export { createSupabaseGroups } from './supabase'
-export { GROUP_NAME_MAX } from './types'
+export { GROUP_NAME_MAX, INVITE_CLOSED_CODE } from './types'
 export type {
   PlaylistShare,
   GroupInvite,

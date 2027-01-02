@@ -15,6 +15,7 @@ import { Plus, Users } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AdminAccount, FeatureSwitch, Group as AdminGroup } from '@/shared/api/admin'
+import { KEY_TAKEN } from '@/shared/api/network'
 import { createVisitMemory, pathTo, up, useLeaveDeleted, useLoaded } from '@/shared/lib'
 import { useAdmin } from '@/shared/lib/admin'
 import { SettingsScreen } from '@/widgets/settings-screen'
@@ -63,7 +64,8 @@ export function GroupsTab() {
       save: async (name) => {
         const made = await admin.createGroup(name)
         if (made.ok) after(made)
-        return made.ok ? null : t(made.reason)
+        if (made.ok) return null
+        return t(made.code === KEY_TAKEN ? 'groups.takenName' : made.reason)
       },
     })
   return (

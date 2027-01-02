@@ -42,11 +42,23 @@ describe('detailsRead', () => {
       read: false,
     })
     expect(detailsRead('waltz', { ok: true, value: null })).toEqual({ id: 'waltz', read: false })
-    expect(detailsRead('waltz', { ok: true, value: { entry } })).toEqual({
+    expect(detailsRead('waltz', { ok: true, value: { entry, body: { title: 'Valse' } } })).toEqual({
       id: 'waltz',
       read: true,
       face: { title: 'Waltz', description: 'A slow waltz', licence: 'cc-by' },
       saves: 3,
     })
+  })
+
+  it.each([
+    ['song', { title: 'Waltz' }],
+    ['pattern', { name: 'Waltz' }],
+  ])('leaves a %s its own name when it was published under it', (_, body) => {
+    expect(detailsRead('waltz', { ok: true, value: { entry, body } })).toMatchObject({
+      face: { description: 'A slow waltz', licence: 'cc-by' },
+    })
+    expect(detailsRead('waltz', { ok: true, value: { entry, body } })).not.toHaveProperty(
+      'face.title',
+    )
   })
 })

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { NetFailed, NetResult } from '@/shared/api/network'
 import type { LearnerProfile } from '@/shared/api/profile'
@@ -12,7 +12,7 @@ import {
   type PublicType,
   type Published,
 } from '@/shared/api/public-library'
-import { contentHash, tagsOf, useOnline } from '@/shared/lib'
+import { contentHash, isRecord, tagsOf, useOnline } from '@/shared/lib'
 import { useAccount, useLearnerProfile } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
 
@@ -75,8 +75,16 @@ export interface PublishItem extends Pick<PublicEntry, 'opening' | 'openingHand'
   readonly body: unknown
 }
 
-const faceOf = ({ title, meta }: PublicFace): Partial<PublishFace> => ({
-  title,
+interface PublicAnswer {
+  readonly entry: PublicFace
+  readonly body: unknown
+}
+
+const ownTitle = (body: unknown): unknown =>
+  isRecord(body) ? (body.title ?? body.name) : undefined
+
+const faceOf = ({ entry: { title, meta }, body }: PublicAnswer): Partial<PublishFace> => ({
+  ...(title === ownTitle(body) ? {} : { title }),
   description: meta.description ?? '',
   ...(meta.composer ? { composer: meta.composer } : {}),
   ...(meta.type ? { type: meta.type } : {}),
@@ -84,12 +92,9 @@ const faceOf = ({ title, meta }: PublicFace): Partial<PublishFace> => ({
   ...(meta.licence ? { licence: meta.licence } : {}),
 })
 
-export const detailsRead = (
-  id: string,
-  answer: NetResult<{ readonly entry: PublicFace } | null>,
-): Details =>
+export const detailsRead = (id: string, answer: NetResult<PublicAnswer | null>): Details =>
   answer.ok && answer.value
-    ? { id, read: true, face: faceOf(answer.value.entry), saves: answer.value.entry.saves }
+    ? { id, read: true, face: faceOf(answer.value), saves: answer.value.entry.saves }
     : { id, read: false }
 
 export function usePublish(item: PublishItem | null, onPublished: () => void) {
@@ -108,12 +113,14 @@ export function usePublish(item: PublishItem | null, onPublished: () => void) {
   const body = item?.body ?? null
   const version = useMemo(() => (body ? contentHash(JSON.stringify(body)) : ''), [body])
   const accountId = account?.id
+  const changes = useRef(0)
 
   useEffect(() => {
     if (!accountId || !online || !id) return
     let current = true
+    const asked = changes.current
     void library.mine().then((result) => {
-      if (!current) return
+      if (!current || changes.current !== asked) return
       setUnread(!result.ok)
       if (result.ok) setPublished(result.value.find((each) => each.sourceId === id) ?? null)
     })
@@ -126,8 +133,9 @@ export function usePublish(item: PublishItem | null, onPublished: () => void) {
   useEffect(() => {
     if (!publicId || !online) return
     let current = true
+    const asked = changes.current
     void library.item(publicId).then((result) => {
-      if (current) setDetails(detailsRead(publicId, result))
+      if (current && changes.current === asked) setDetails(detailsRead(publicId, result))
     })
     return () => {
       current = false
@@ -171,11 +179,13 @@ export function usePublish(item: PublishItem | null, onPublished: () => void) {
       const said = descriptionOf(next.description)
       const composer = next.composer.trim()
       const tags = tagsOf(next.tags, TAGS_MAX)
+      const title = next.title.trim() || item.title
       setBusy(true)
+      setSaid(null)
       const result = await library.publish({
         kind: item.kind,
         sourceId: id,
-        title: next.title.trim() || item.title,
+        title,
         authorName,
         meta: {
           ...item.meta,
@@ -190,13 +200,21 @@ export function usePublish(item: PublishItem | null, onPublished: () => void) {
       })
       setBusy(false)
       if (!result.ok) return setSaid(publishSaidOf(result))
+      changes.current += 1
       onPublished()
       setSaid(published ? 'updated' : 'published')
       setPublished(result.value)
+      const { title: _title, ...rest } = next
       setDetails({
         id: result.value.id,
         read: true,
-        face: { ...next, description: said, composer, tags },
+        face: {
+          ...rest,
+          ...(title === item.title ? {} : { title }),
+          description: said,
+          composer,
+          tags,
+        },
         saves: shown?.saves ?? 0,
       })
     },
@@ -206,9 +224,11 @@ export function usePublish(item: PublishItem | null, onPublished: () => void) {
   const unpublish = useCallback(async () => {
     if (!id) return
     setBusy(true)
+    setSaid(null)
     const result = await library.unpublish(id)
     setBusy(false)
     if (!result.ok) return setSaid(publishSaidOf(result))
+    changes.current += 1
     setSaid('unpublished')
     setPublished(null)
   }, [library, id])

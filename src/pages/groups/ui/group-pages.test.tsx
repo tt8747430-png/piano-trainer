@@ -205,3 +205,12 @@ it('stays where the learner went while joining a group was on its way', async ()
   await new Promise((resolve) => setTimeout(resolve, 200))
   expect(router.state.location.pathname).toBe('/songs/groups')
 })
+
+it('says an invite link was turned off when that happened before Join was pressed', async () => {
+  await opened('/songs/groups/join', {
+    invite: () => ok({ id: 'choir', name: 'Choir', members: 1 }),
+    join: () => Promise.resolve({ ok: false, reason: 'failed', code: 'P0002' }),
+  })
+  await page.getByRole('button', { name: 'Join group' }).click()
+  await expect.element(page.getByText('This invite link doesn’t work')).toBeVisible()
+})

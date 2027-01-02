@@ -2,7 +2,7 @@ import { UserRound, Users } from 'lucide-react'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { GroupInvite } from '@/shared/api/groups'
+import { INVITE_CLOSED_CODE, type GroupInvite } from '@/shared/api/groups'
 import type { NetFailure } from '@/shared/api/network'
 import { useBackOnline, useStillOpen } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
@@ -54,7 +54,12 @@ export function JoinGroupPage() {
         params: { groupId: joined.value },
         replace: true,
       })
-    else setRead({ kind: 'failed', reason: joined.reason })
+    else
+      setRead(
+        joined.code === INVITE_CLOSED_CODE
+          ? { kind: 'gone' }
+          : { kind: 'failed', reason: joined.reason },
+      )
   }
   const shown: Read | { readonly kind: 'guest' } =
     code === ''

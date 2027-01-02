@@ -15,12 +15,15 @@ import {
   createPiecesStore,
   personalSongSource,
   PiecesStoreProvider,
-  readSharedSong,
   SongsProvider,
 } from '@/entities/piece'
 import { createProgressStore, ProgressStoreProvider } from '@/entities/progress'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
-import { createSupabasePublicLibrary, type PublicLibrary } from '@/shared/api/public-library'
+import {
+  createSupabasePublicLibrary,
+  type PublicEntry,
+  type PublicLibrary,
+} from '@/shared/api/public-library'
 import { allLocalesReady } from '@/shared/i18n'
 import { UpProvider } from '@/shared/lib'
 import { SignedIn } from '@/shared/lib/account/testing/signed-in'
@@ -41,34 +44,25 @@ const MOON = {
   lines: ['{verse} C G F C'],
 }
 
-it('takes a copy back out of Trash instead of making a second one', async () => {
+const PUBLIC_MOON: PublicEntry = {
+  id: 'moon',
+  kind: 'song',
+  title: 'Moon',
+  authorName: 'Ana',
+  authorAvatar: null,
+  saves: 0,
+  publishedAt: '2026-12-01',
+  rating: null,
+  meta: {},
+}
+
+async function opened(entry: PublicEntry) {
   const pieces = createPiecesStore()
   const library = createLibraryStore()
   const songs = composeSongs([personalSongSource(pieces)])
-  const shared = readSharedSong(MOON)
-  if (!shared) throw new Error('The song cannot be read')
-  const copy = songs.making?.add(shared, { publicId: 'moon' }) ?? ''
-  library.setState({ trash: [{ id: copy, at: 1, from: { playlist: null, index: 0 } }] })
   const answers: PublicLibrary = {
     ...createSupabasePublicLibrary(() => Promise.reject(new Error('No server in a test'))),
-    item: () =>
-      Promise.resolve({
-        ok: true,
-        value: {
-          entry: {
-            id: 'moon',
-            kind: 'song',
-            title: 'Moon',
-            authorName: 'Ana',
-            authorAvatar: null,
-            saves: 0,
-            publishedAt: '2026-12-01',
-            rating: null,
-            meta: {},
-          },
-          body: MOON,
-        },
-      }),
+    item: () => Promise.resolve({ ok: true, value: { entry, body: MOON } }),
   }
   const root = createRootRoute()
   const shell = createRoute({ getParentRoute: () => root, id: 'shell' })
@@ -107,8 +101,24 @@ it('takes a copy back out of Trash instead of making a second one', async () => 
       </ProgressStoreProvider>
     </SettingsStoreProvider>,
   )
+  return { pieces, library, songs }
+}
+
+it('takes a copy back out of Trash instead of making a second one', async () => {
+  const { pieces, library, songs } = await opened(PUBLIC_MOON)
+  await page.getByRole('button', { name: 'Add to my library' }).click()
+  const [copy] = songs.items()
+  if (!copy) throw new Error('The song was not added')
+  library.setState({ trash: [{ id: copy.id, at: 1, from: { playlist: null, index: 0 } }] })
   await page.getByRole('button', { name: 'Add to my library' }).click()
   await expect.element(page.getByRole('button', { name: 'Open in my library' })).toBeVisible()
   expect(library.getState().trash).toEqual([])
   expect(pieces.getState().songs).toHaveLength(1)
+})
+
+it('names the song as it was published, on its page and in the copy', async () => {
+  const { pieces } = await opened({ ...PUBLIC_MOON, title: 'Moon over the sea' })
+  await expect.element(page.getByText('Moon over the sea').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Add to my library' }).click()
+  await expect.poll(() => pieces.getState().songs[0]?.title).toBe('Moon over the sea')
 })
