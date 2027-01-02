@@ -26,7 +26,7 @@ import { barAt, checkedTempo, gridAt, countInBeats, secondsFor, type BarsInMeter
 import { countClick, songClicks, type ClickVoicing } from './click-voice'
 import { joinedNotes } from './legato'
 import { glissandoTargets, loudness, markedSounds, rollOffsets, tremoloPartners } from './marks'
-import { pedalHeld, pedalSpans, softPedal } from './pedal-marks'
+import { pedalHeld, pedalledIn, pedalSpans, softPedal } from './pedal-marks'
 import {
   emphasised,
   espressivoLevels,
@@ -257,6 +257,7 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
   const place = placer(performance, options)
   const pedal = pedalHeld(performance.pedal, performance.totalTicks)
   const soft = softPedal(performance.pedal)
+  const pedalled = pedalledIn(performance.notes)
   const counted = options.countIn ? countInBeats(performance, fromTick) : []
   const musicStart = secondsFor(place(fromTick) - place(counted[0]?.tick ?? fromTick), tempo)
   const finalGap = options.finalGap ?? 0
@@ -299,7 +300,7 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
     const partner = partners[i] === undefined ? undefined : performance.notes[partners[i]]
     if (inTremolo.has(i) && n.startTick >= fromTick) return []
     const start = Math.max(fromTick, n.startTick)
-    const released = pedal(n.startTick, endOf(n)) ?? 0
+    const released = pedalled(n) ? (pedal(n.startTick, endOf(n)) ?? 0) : 0
     const written = Math.min(endOf(n), lastTick)
     const end = Math.min(Math.max(written, released), lastTick)
     const full = till(end) - at(start)
@@ -314,7 +315,7 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
       velocity:
         n.velocity *
         (levels[i] ?? 1) *
-        soft(n.startTick) *
+        (pedalled(n) ? soft(n.startTick) : 1) *
         emphasis(n.startTick) *
         (shaped[i] ?? 1) *
         (balanced[i] ?? 1),

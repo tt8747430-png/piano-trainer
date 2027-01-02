@@ -1,3 +1,4 @@
+import type { NoteHand } from '@piano/music/arrangement'
 import {
   ofPedal,
   partitionPoint,
@@ -47,6 +48,13 @@ export function pedalHeld(
     const until = [rings, held && Math.min(held.to, last)].filter((each) => each !== undefined)
     return until.length > 0 ? Math.max(...until) : null
   }
+}
+
+export function pedalledIn(
+  notes: readonly { readonly hand: NoteHand }[],
+): (note: { readonly hand: NoteHand }) => boolean {
+  const hasPiano = notes.some(({ hand }) => hand !== 'staff')
+  return ({ hand }) => !hasPiano || hand !== 'staff'
 }
 
 export const UNA_CORDA = 0.8

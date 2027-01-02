@@ -1,4 +1,4 @@
-import { UNA_CORDA } from './pedal-marks'
+import { pedalledIn, UNA_CORDA } from './pedal-marks'
 import playback from './data/playback.json'
 import { fullPlayback, type FullPlayback, type PerformanceNote } from '@piano/music/arrangement'
 import {
@@ -29,6 +29,7 @@ import {
   type Tick,
   isBaroque,
   baroqueOrnament,
+  voiceOf,
 } from '@piano/music'
 import { partOf } from './legato'
 import type { NoteSound } from './schedule'
@@ -325,7 +326,6 @@ export function loudness(
   const levels = notes.map(() => 1)
   const parts = new Set(notes.map(partOf))
   const hairpins = spans.filter((span): span is HairpinSpan & PlacedSpan => span.kind === 'hairpin')
-  const voiceOf = (each: { readonly voice?: number | undefined }) => each.voice ?? 1
   const lines = [...parts].flatMap((part) =>
     [...new Set(notes.filter((n) => partOf(n) === part).map(voiceOf))].map((voice) => ({
       part,
@@ -409,8 +409,11 @@ function softened(notes: readonly PerformanceNote[], levels: number[]): number[]
     )
     .sort((a, b) => a.tick - b.tick)
   if (switches.length === 0) return levels
+  const pedalled = pedalledIn(notes)
   return levels.map((level, i) => {
-    const tick = notes[i]?.startTick ?? 0
+    const n = notes[i]
+    if (!n || !pedalled(n)) return level
+    const tick = n.startTick
     return switches.findLast((each) => each.tick <= tick)?.soft ? level * UNA_CORDA : level
   })
 }
@@ -423,7 +426,7 @@ export function rollOffsets(notes: readonly PerformanceNote[]): number[] {
       (other) =>
         other.marks?.arpeggio &&
         other.marks.arpeggio !== 'nonarp' &&
-        other.hand === n.hand &&
+        partOf(other) === partOf(n) &&
         other.startTick === n.startTick &&
         (down ? other.midi > n.midi : other.midi < n.midi),
     )
@@ -431,30 +434,23 @@ export function rollOffsets(notes: readonly PerformanceNote[]): number[] {
   })
 }
 
-export function tremoloPartners(notes: readonly PerformanceNote[]): (number | undefined)[] {
-  return notes.map((n) => {
-    if (!n.marks?.twoNoteTremolo) return undefined
-    const later = notes.flatMap((other, index) =>
-      other.hand === n.hand && other.staff === n.staff && other.startTick > n.startTick
-        ? [{ other, index }]
-        : [],
-    )
-    const next = Math.min(...later.map(({ other }) => other.startTick))
-    return later
-      .filter(({ other }) => other.startTick === next)
-      .sort((a, b) => Math.abs(a.other.midi - n.midi) - Math.abs(b.other.midi - n.midi))[0]?.index
-  })
+function nextOfItsVoice(notes: readonly PerformanceNote[], n: PerformanceNote): number | undefined {
+  const later = notes.flatMap((other, index) =>
+    partOf(other) === partOf(n) && voiceOf(other) === voiceOf(n) && other.startTick > n.startTick
+      ? [{ other, index }]
+      : [],
+  )
+  const next = Math.min(...later.map(({ other }) => other.startTick))
+  return later
+    .filter(({ other }) => other.startTick === next)
+    .sort((a, b) => Math.abs(a.other.midi - n.midi) - Math.abs(b.other.midi - n.midi))[0]?.index
 }
 
-export function glissandoTargets(notes: readonly PerformanceNote[]): (Midi | undefined)[] {
-  return notes.map((n) => {
-    if (!n.marks?.glissando) return undefined
-    const later = notes.filter(
-      (other) => other.hand === n.hand && other.staff === n.staff && other.startTick > n.startTick,
-    )
-    const next = Math.min(...later.map((other) => other.startTick))
-    return later
-      .filter((other) => other.startTick === next)
-      .sort((a, b) => Math.abs(a.midi - n.midi) - Math.abs(b.midi - n.midi))[0]?.midi
+export const tremoloPartners = (notes: readonly PerformanceNote[]): (number | undefined)[] =>
+  notes.map((n) => (n.marks?.twoNoteTremolo ? nextOfItsVoice(notes, n) : undefined))
+
+export const glissandoTargets = (notes: readonly PerformanceNote[]): (Midi | undefined)[] =>
+  notes.map((n) => {
+    const next = n.marks?.glissando ? nextOfItsVoice(notes, n) : undefined
+    return next === undefined ? undefined : notes[next]?.midi
   })
-}

@@ -17,7 +17,7 @@ import {
 } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import { noteStaff } from '@/entities/piece'
-import { isAudible, pedalSpanAt, type Audible } from '@/shared/lib/schedule'
+import { isAudible, pedalledIn, pedalSpanAt, type Audible } from '@/shared/lib/schedule'
 import type { DiagramChord } from './chord-diagram'
 import { withFingers } from './model/marks'
 
@@ -113,10 +113,12 @@ export function pedalKeys(
   const span = tick === undefined ? null : pedalSpanAt(performance.pedal, tick)
   if (tick === undefined || span === null) return new Set()
   const held = heldAt(performance.notes, tick)
+  const pedalled = pedalledIn(performance.notes)
   const keys = performance.notes
     .filter(
       (n) =>
         n.silent !== true &&
+        pedalled(n) &&
         n.startTick >= span.from &&
         n.startTick < tick &&
         n.startTick + n.durationTicks <= tick,

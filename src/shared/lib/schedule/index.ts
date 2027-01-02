@@ -48,7 +48,7 @@ export {
   type PracticeRhythm,
 } from './sounds'
 export { chordBars } from './chord-bar'
-export { pedalSpanAt } from './pedal-marks'
+export { pedalledIn, pedalSpanAt } from './pedal-marks'
 export { dynamicLevel } from './marks'
 export { songClicks, type ClickVoicing } from './click-voice'
 export { RUN_DIRECTIONS, runSounds, scaleRun, type RunDirection } from './run'

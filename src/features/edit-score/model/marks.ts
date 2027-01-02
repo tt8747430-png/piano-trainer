@@ -217,27 +217,18 @@ const marked = (n: PlacedNote, mark: MarkChoice, on: boolean): PlacedNote => {
   return marks ? { ...note, marks } : note
 }
 
-function endOf(mark: MarkChoice): MarkChoice | null {
-  if (mark.kind === 'pedal' && mark.pedal === 'down') return { ...mark, pedal: 'up' }
-  return null
-}
-
 function markTargets(notes: readonly PlacedNote[], span: Where, mark: MarkChoice) {
   const inSpan = notes.filter(isAt(span))
   const first = Math.min(...inSpan.map((n) => n.startTick))
-  const last = Math.max(...inSpan.map((n) => n.startTick))
-  const spans = typeof span !== 'number' && 'from' in span
-  const end = spans ? endOf(mark) : null
-  const start: MarkChoice = mark
   const startsOnFirst =
-    end !== null ||
-    (spans &&
-      (mark.kind === 'dynamic' ||
-        mark.kind === 'expression' ||
-        mark.kind === 'swing' ||
-        mark.kind === 'tempoEquation'))
+    typeof span !== 'number' &&
+    'from' in span &&
+    (mark.kind === 'dynamic' ||
+      mark.kind === 'expression' ||
+      mark.kind === 'swing' ||
+      mark.kind === 'tempoEquation')
   const targets = startsOnFirst ? inSpan.filter((n) => n.startTick === first) : inSpan
-  return { inSpan, first, last, end, start, targets }
+  return { inSpan, targets }
 }
 
 export function markTurnsOn(
@@ -247,8 +238,8 @@ export function markTurnsOn(
   mark: MarkChoice,
 ): boolean | null {
   if (mark.kind === 'pedal') return null
-  const { inSpan, targets, start } = markTargets(notesOf(draft, layer), span, mark)
-  return inSpan.length === 0 ? null : !chordsHave(targets, start)
+  const { inSpan, targets } = markTargets(notesOf(draft, layer), span, mark)
+  return inSpan.length === 0 ? null : !chordsHave(targets, mark)
 }
 
 export function markNotes(
@@ -260,7 +251,7 @@ export function markNotes(
   voice: NoteVoice = 1,
 ): Draft {
   const notes = notesOf(draft, layer)
-  const { inSpan, first, last, end, start, targets } = markTargets(
+  const { inSpan, targets } = markTargets(
     voice === 1 ? notes : notes.filter((n) => (n.voice ?? 1) === voice),
     span,
     mark,
@@ -270,16 +261,11 @@ export function markNotes(
     return mark.level === undefined
       ? pedalOn(draft, inSpan, span, mark.pedal, turnsOn, mark.side)
       : pedalLevelOn(draft, inSpan, span, mark.level, turnsOn)
-  const on = turnsOn ?? !chordsHave(targets, start)
+  const on = turnsOn ?? !chordsHave(targets, mark)
   return withNotes(
     draft,
     layer,
-    notes.map((n) => {
-      if (!inSpan.includes(n)) return n
-      let changed = targets.includes(n) ? marked(n, start, on) : n
-      if (end && n.startTick === last && last !== first) changed = marked(changed, end, on)
-      return changed
-    }),
+    notes.map((n) => (targets.includes(n) ? marked(n, mark, on) : n)),
   )
 }
 
