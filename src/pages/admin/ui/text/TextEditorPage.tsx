@@ -1,6 +1,6 @@
 import { useBlocker, useParams } from '@tanstack/react-router'
 import { FileUp, Save, Upload } from 'lucide-react'
-import { lazy, Suspense, useCallback, useDeferredValue, useMemo, useState } from 'react'
+import { useCallback, useDeferredValue, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   compiledText,
@@ -18,7 +18,7 @@ import {
 import { DRAFT_CHANGED, LISTED_UNPUBLISHED } from '@/shared/api/content-editing'
 import { localText } from '@/shared/i18n'
 import { downloadFile, FILE_FORMATS, fileTitle } from '@/shared/lib'
-import { LAPTOP, useFileChooser, useMediaQuery, useLocale } from '@piano/ui/lib'
+import { LAPTOP, loadedPart, useFileChooser, useMediaQuery, useLocale } from '@piano/ui/lib'
 import {
   catalogCounts,
   problemOfRefusal,
@@ -44,8 +44,8 @@ import type { LineGoal } from './SourceEditor'
 import { TextPreview } from './TextPreview'
 import { TranslationPane } from './TranslationPane'
 
-const SourceEditor = lazy(() =>
-  import('./SourceEditor').then((module) => ({ default: module.SourceEditor })),
+const LoadedEditor = loadedPart(() =>
+  import('./SourceEditor').then((module) => module.SourceEditor),
 )
 
 type Language = 'en' | 'ru'
@@ -149,22 +149,21 @@ function SourcePane({
       className="flex h-[70dvh] min-h-80 flex-col overflow-hidden card lg:h-full"
     >
       <div className="min-h-0 flex-1">
-        <Suspense
-          fallback={
+        <LoadedEditor
+          waiting={
             <div className="flex h-full items-center justify-center text-muted-foreground">
               <Spinner className="size-6" />
             </div>
           }
-        >
-          <SourceEditor
-            value={editor.source}
-            label={t('texts.markdown')}
-            words={{ block: t('texts.tagBlock'), inline: t('texts.tagInline') }}
-            problems={marked}
-            goal={goal}
-            onChange={editor.write}
-          />
-        </Suspense>
+          props={{
+            value: editor.source,
+            label: t('texts.markdown'),
+            words: { block: t('texts.tagBlock'), inline: t('texts.tagInline') },
+            problems: marked,
+            goal,
+            onChange: editor.write,
+          }}
+        />
       </div>
       <ProblemStrip problems={problems} onGo={(line) => setGoal({ line, at: Date.now() })} />
     </section>

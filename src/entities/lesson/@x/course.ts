@@ -1,7 +1,7 @@
 export type { About } from '../model/about'
 export { aboutSchema, parseLesson, parseLessonDraft } from '../model/lesson-schema'
 export type { Lesson } from '../model/types'
-export { lessonById, lessonPlace } from '../model/selectors'
+export { lessonPlace } from '../model/selectors'
 export { sectionsOf, sectionsSource } from '../model/lesson-source'
 export { blankLesson } from '../model/types'
 export { useLessonsRepository } from '../model/lessons'
