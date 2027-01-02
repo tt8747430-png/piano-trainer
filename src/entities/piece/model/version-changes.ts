@@ -5,7 +5,7 @@ import { musicOfSaved } from './saved-music'
 import { barPrints } from './bar-prints'
 import { changesRenumbered } from './changes-renumbered'
 import { checkedChanges, changesApplied, versionBodies, wholeChanges } from './music-changes'
-import type { ChartPiece, FlowPrints, MusicChanges, MusicPrints, PublishedVersion } from './types'
+import type { ChartPiece, MusicChanges, MusicPrints, PublishedVersion } from './types'
 
 export const versionChanges = (source: PieceMusic | undefined, music: PieceMusic): MusicChanges =>
   checkedChanges(source ? savedMusic(source) : {}, savedMusic(music))
@@ -65,16 +65,10 @@ export function versionRenumbered(
   const [was, now] = [musicPrints(before), musicPrints(after)]
   if (sameValue(was, now)) return changes
   const moved = changesRenumbered(changes, was, savedMusic(after))
-  if (sameBarCounts(was, now) || musicWithChanges(after, moved)) return moved
+  if (musicWithChanges(after, moved)) return moved
   const kept = musicWithChanges(before, changes)
   return kept ? wholeChanges(savedMusic(kept)) : moved
 }
-
-const barCounts = ({ lines, staves, hands, ossia }: FlowPrints): readonly number[] =>
-  [...lines, [], ...staves, [], hands.rh, hands.lh, ossia.rh, ossia.lh].map((bars) => bars.length)
-
-const sameBarCounts = (was: MusicPrints, now: MusicPrints): boolean =>
-  sameValue(Object.values(was).map(barCounts), Object.values(now).map(barCounts))
 
 interface Renumbered {
   readonly changes: MusicChanges

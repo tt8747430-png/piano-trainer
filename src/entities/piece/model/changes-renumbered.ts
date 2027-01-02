@@ -2,6 +2,7 @@ import type { BarRun, Tick } from '@piano/music'
 import { isCount, isRecord, listOf, recordOf } from '@/shared/lib'
 import { barPrint, barsOf, barsOfLine, linesOf, textOfBars } from './bar-prints'
 import { NO_CHORD } from './bar-tokens'
+import { beatsText } from './beats'
 import { barMove, pedalMoved, type BarMove } from './bar-moves'
 import { barTicksOf } from './chart'
 import { runsHeld } from './extra-staves'
@@ -41,6 +42,7 @@ import type {
 const SILENT_BAR = '-'
 const SILENT = barPrint(SILENT_BAR)
 const NO_HEAD = barPrint('')
+const HELD_TO_THE_END = /[\s|]+$/
 
 interface Cell {
   readonly print: string
@@ -383,18 +385,19 @@ function notesMerged(
   { was, mine, now }: Rows,
   bars: readonly Slot[],
   texts: Texts,
+  silentAt: (bar: number, slot: Slot) => string = () => SILENT_BAR,
 ): string | undefined {
   if (mine.length === 0 && (was.length > 0 || now.length === 0)) return undefined
   if (now.length === 0 && samePrinted(was, mine)) return undefined
   return textOfBars(
-    bars.map((slot) => {
+    bars.map((slot, bar) => {
       const [before, own, source] = [
         cellAt(was, slot.was),
         cellAt(mine, slot.mine),
         cellAt(now, slot.now),
       ]
       const chosen = own && own.print !== before?.print ? own : (source ?? own)
-      return texts.of(chosen) ?? texts.of(source) ?? SILENT_BAR
+      return texts.of(chosen) ?? texts.of(source) ?? silentAt(bar, slot)
     }),
   )
 }
@@ -586,6 +589,13 @@ function flowMerged(changes: FlowChanges, before: FlowPrints, now: Body): Merged
   }
 
   const staves = staffSlots.map((slot) => {
+    const silentAt = (bar: number, { mine: own, now: source }: Slot): string => {
+      const known =
+        (slot.mine !== undefined && own !== undefined) ||
+        (slot.now !== undefined && source !== undefined)
+      const ticks = after.ticks[bar]
+      return known || ticks === undefined ? '' : `r/${beatsText(ticks)}`
+    }
     const change = slot.mine === undefined ? undefined : changes.staves?.at?.[slot.mine]
     const fields = recordOf(cellAt(listOf(now.staves), slot.now))
     return {
@@ -603,7 +613,8 @@ function flowMerged(changes: FlowChanges, before: FlowPrints, now: Body): Merged
           },
           bars,
           texts,
-        ) ?? '',
+          silentAt,
+        )?.replace(HELD_TO_THE_END, '') ?? '',
     }
   })
   const [hands, ossia] = [handsMerged('hands'), handsMerged('ossia')]

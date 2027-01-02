@@ -99,6 +99,44 @@ describe('a version whose original gained or lost bars', () => {
     ])
   })
 
+  it('reads a staff whose last note is held over the last barline', () => {
+    const held = (first: string) => ({
+      key: 'C',
+      meter: '4/4',
+      tempo: 80,
+      pattern: 'r1',
+      lines: ['{verse} C C C'],
+      staves: [{ name: 'Voice', notes: `${first} | D4/8` }],
+    })
+    const whole = (music: object) => ({ flows: [{ id: 'f1', music }] })
+    const { flow } = followed(
+      whole(held('C4/4')),
+      whole(held('C4/4(stacc)')),
+      whole(held('C4/2 E4/2')),
+    )
+    expect(flow?.staves).toEqual([{ name: 'Voice', notes: 'C4/4(stacc) | D4/8' }])
+  })
+
+  it('rests a staff the original gained in the bars only the version has', () => {
+    const { flow } = followed(
+      ORIGINAL,
+      song({ chords: '{verse} C C C C G', tune: 'C4 D4 E4 F4 G4' }),
+      song({
+        chords: '{verse} C C C C',
+        more: {
+          staves: [
+            { name: 'Flute', notes: bars('C5 D5 E5 F5') },
+            { name: 'Voice', notes: bars('C4 D4 E4 F4') },
+          ],
+        },
+      }),
+    )
+    expect(flow?.staves).toEqual([
+      { name: 'Flute', notes: 'C5/4 | D5/4 | E5/4 | F5/4 | r/4' },
+      { name: 'Voice', notes: bars('C4 D4 E4 F4 G4') },
+    ])
+  })
+
   it('moves slurs and hairpins with their bars, and drops one on a bar now gone', () => {
     const span = (kind: string, from: number, to: number) => ({
       kind,
@@ -143,9 +181,10 @@ describe('a version whose original gained or lost bars', () => {
         },
       })
     const edited = song({ chords: '{verse} C C C C C', tune: 'A3 C4 D4 E4 F4' })
-    const mine = version('{verse} C C C C', 'C4 D4 E4 F4', '- | - | G5/4 | -', 2)
+    const mine = version('{verse} C C C C', 'C4 D4 E4 F4', 'r/4 | r/4 | G5/4 | r/4', 2)
     expect(followed(ORIGINAL, mine, edited).flow).toEqual(
-      flowsOf(version('{verse} C C C C C', 'A3 C4 D4 E4 F4', '- | - | - | G5/4 | -', 3))[0]?.music,
+      flowsOf(version('{verse} C C C C C', 'A3 C4 D4 E4 F4', 'r/4 | r/4 | r/4 | G5/4 | r/4', 3))[0]
+        ?.music,
     )
   })
 
