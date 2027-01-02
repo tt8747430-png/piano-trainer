@@ -1151,6 +1151,12 @@ export function graceNotes(
 ): { readonly draft: Draft; readonly on: boolean } {
   const taken = notesOf(draft, layer).filter(isAt(where))
   const off = taken.length > 0 && taken.every((n) => isKind(n.marks?.grace, kind))
+  const chordOf = (n: PlacedNote) => `${voiceOf(n)} ${n.startTick}`
+  const tops = new Map<string, PlacedNote>()
+  for (const n of taken) {
+    const top = tops.get(chordOf(n))
+    if (!top || n.midi > top.midi) tops.set(chordOf(n), n)
+  }
   const next = changeAt(draft, layer, where, (n) => {
     if (off) return withGrace(n, [])
     const grace = n.marks?.grace
@@ -1159,7 +1165,8 @@ export function graceNotes(
         n,
         grace.map((g) => ofKind(g, kind)),
       )
-    const above = steppedKey(keyAt(draft, n.startTick), n.midi, 1)
+    const top = tops.get(chordOf(n)) ?? n
+    const above = steppedKey(keyAt(draft, n.startTick), top.midi, 1)
     return withGrace(n, [ofKind(spelledIn(draft, above, n.startTick), kind)])
   })
   return { draft: slursOnGraces(next, layer), on: !off && taken.length > 0 }
