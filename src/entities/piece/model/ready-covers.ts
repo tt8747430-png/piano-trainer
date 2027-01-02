@@ -4,9 +4,18 @@ import { catalogEntries } from './selectors'
 import { isPiece } from './types'
 import { whenQuiet } from '@/shared/lib'
 
-export async function readyCovers(): Promise<void> {
-  for (const piece of catalogEntries().filter(isPiece)) {
-    await whenQuiet()
-    await prepareOpening(incipitOf(piece))
+let readying = false
+
+export async function readyCovers(wanted: () => boolean): Promise<void> {
+  if (readying) return
+  readying = true
+  try {
+    for (const piece of catalogEntries().filter(isPiece)) {
+      await whenQuiet()
+      if (!wanted()) return
+      await prepareOpening(incipitOf(piece))
+    }
+  } finally {
+    readying = false
   }
 }

@@ -68,6 +68,13 @@ export function createAppRouter({
     )
     rememberView(context.views, toLocation.pathname, Object.fromEntries(own))
   })
+  const isScoreInFront = () => router.state.matches.at(-1)?.staticData.engraves === true
+  const readyLibrary = () => {
+    if (isScoreInFront()) return
+    void songsScreens()
+      .then(({ readyCovers }) => readyCovers(() => !isScoreInFront()))
+      .catch(() => undefined)
+  }
   const warm = router.subscribe('onResolved', () => {
     warm()
     setTimeout(() => {
@@ -75,9 +82,8 @@ export function createAppRouter({
         const route = router.routesByPath[path]
         router.loadRouteChunk(route)?.catch(() => undefined)
       }
-      void songsScreens()
-        .then(({ readyCovers }) => readyCovers())
-        .catch(() => undefined)
+      readyLibrary()
+      router.subscribe('onResolved', readyLibrary)
       void preloadWords(READER_WORDS).catch(() => undefined)
     }, WARM_AFTER_MS)
   })
