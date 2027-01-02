@@ -2,12 +2,12 @@ import { usePatternsRepository } from '@/entities/pattern'
 import { useEffect, useMemo } from 'react'
 import { useProgressStoreApi } from '@/entities/progress'
 import { arrangeWalk, WALK, type WalkChoice } from '@/features/playback'
-import { recordKeyPractised, usePracticeClock } from '@/features/progress'
+import { recordKeyPractised } from '@/features/progress'
 import { keyParam, noteFromParam, scaleKey } from '@piano/music'
-import { usePracticePlayer } from '@/widgets/player'
 import { walkChoice, walkPatch, type WalkChange, type WalkSearch } from './walk-search'
 import type { PlayerOf } from './player-of'
 import { shownHand } from './run-music'
+import { useTimedPlayer } from './use-timed-player'
 
 export function useWalkPlayer(
   search: WalkSearch,
@@ -20,7 +20,7 @@ export function useWalkPlayer(
     [root, kind, pattern, rh, lh, inversion, nearest, chordSize, patterns],
   )
   const performance = useMemo(() => arrangeWalk(choice, patterns), [choice, patterns])
-  const player = usePracticePlayer(
+  const { player } = useTimedPlayer(
     performance,
     shownHand(performance, search),
     setSearch,
@@ -28,7 +28,6 @@ export function useWalkPlayer(
   )
   const progress = useProgressStoreApi()
   const { playing } = player.practice.state
-  usePracticeClock(playing)
   useEffect(() => {
     if (playing)
       recordKeyPractised(progress, keyParam(scaleKey(noteFromParam(root), kind)), new Date())

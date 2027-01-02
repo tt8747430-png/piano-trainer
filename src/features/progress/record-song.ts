@@ -1,12 +1,22 @@
 import { useCallback, useEffect, useRef } from 'react'
 import type { PieceId } from '@/entities/piece'
 import { useProgressStoreApi, withSongStretch } from '@/entities/progress'
+import { usePageLeaving } from '@/shared/lib'
+import { usePassingTime } from './record-time'
 
 interface Stretch {
-  readonly since: number
+  readonly started: boolean
   readonly played: Set<number>
+  ms: number
   bar: number
 }
+
+const stretchFrom = (bar: number, started: boolean): Stretch => ({
+  started,
+  played: new Set(),
+  ms: 0,
+  bar,
+})
 
 export function useSongPlayRecord(
   pieceId: PieceId,
@@ -17,6 +27,10 @@ export function useSongPlayRecord(
 ): void {
   const store = useProgressStoreApi()
   const stretch = useRef<Stretch | null>(null)
+  const count = useCallback((passedMs: number) => {
+    if (stretch.current) stretch.current.ms += passedMs
+  }, [])
+  usePassingTime(playing, count)
   const write = useCallback(
     (at: number) => {
       const now = stretch.current
@@ -28,8 +42,8 @@ export function useSongPlayRecord(
       const songs = withSongStretch(state.songs, pieceId, {
         played: [...now.played],
         at: end ? 0 : at,
-        started: true,
-        seconds: (Date.now() - now.since) / 1000,
+        started: now.started,
+        seconds: now.ms / 1000,
         bars: lastBar + 1,
         pickup,
         ended: new Date().toISOString(),
@@ -44,7 +58,7 @@ export function useSongPlayRecord(
       if (now) write(bar)
       return
     }
-    if (!now) stretch.current = { since: Date.now(), played: new Set(), bar }
+    if (!now) stretch.current = stretchFrom(bar, true)
     else if (bar !== now.bar) {
       now.played.add(now.bar)
       now.bar = bar
@@ -57,4 +71,10 @@ export function useSongPlayRecord(
     },
     [write],
   )
+  usePageLeaving(() => {
+    const now = stretch.current
+    if (!now) return
+    write(now.bar)
+    stretch.current = stretchFrom(now.bar, false)
+  })
 }

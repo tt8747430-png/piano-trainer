@@ -1,7 +1,6 @@
 import { usePatternsRepository, type PatternFit } from '@/entities/pattern'
 import { useMemo } from 'react'
 import { arrangeProgression, PROGRESSION, type ProgressionChoice } from '@/features/playback'
-import { usePracticePlayer } from '@/widgets/player'
 import {
   progressionChoice,
   progressionFit,
@@ -11,6 +10,7 @@ import {
 } from './progression-search'
 import type { PlayerOf } from './player-of'
 import { shownHand } from './run-music'
+import { useTimedPlayer } from './use-timed-player'
 
 export function useProgressionPlayer(
   search: ProgressionSearch,
@@ -24,7 +24,7 @@ export function useProgressionPlayer(
     [p, key, pattern, rh, lh, inversion, nearest, chordSize, walk, patterns],
   )
   const performance = useMemo(() => arrangeProgression(choice, patterns), [choice, patterns])
-  const player = usePracticePlayer(
+  const { player } = useTimedPlayer(
     performance,
     shownHand(performance, search),
     setSearch,

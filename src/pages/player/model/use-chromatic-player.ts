@@ -1,7 +1,6 @@
 import { usePatternsRepository } from '@/entities/pattern'
 import { useMemo } from 'react'
 import { arrangeChromatic, CHROMATIC, type ChromaticChoice } from '@/features/playback'
-import { usePracticePlayer } from '@/widgets/player'
 import {
   chromaticChoice,
   chromaticPatch,
@@ -10,6 +9,7 @@ import {
 } from './chromatic-search'
 import type { PlayerOf } from './player-of'
 import { shownHand } from './run-music'
+import { useTimedPlayer } from './use-timed-player'
 
 export function useChromaticPlayer(
   search: ChromaticSearch,
@@ -23,7 +23,7 @@ export function useChromaticPlayer(
     [chords, root, direction, pattern, rh, lh, inversion, nearest, patterns],
   )
   const performance = useMemo(() => arrangeChromatic(choice, patterns), [choice, patterns])
-  const player = usePracticePlayer(
+  const { player } = useTimedPlayer(
     performance,
     shownHand(performance, search),
     setSearch,

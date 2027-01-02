@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react'
-import { usePracticePlayer, type PracticePlayer, type PracticeView } from '@/widgets/player'
+import type { PracticePlayer, PracticeView } from '@/widgets/player'
 import type { Performance } from '@piano/music/arrangement'
+import { useTimedPlayer } from './use-timed-player'
 
 type HeardFirst = 'before' | 'hearing' | 'answering'
 
@@ -27,7 +28,7 @@ export function useHeardFirst(
     speedTraining: false,
   }
   const answer = () => setStage('answering')
-  const player = usePracticePlayer(performance, view, setView, ownTempo, {
+  const { player } = useTimedPlayer(performance, view, setView, ownTempo, {
     onPlayedThrough: answer,
   })
   const { practice } = player

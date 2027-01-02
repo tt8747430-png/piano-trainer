@@ -13,7 +13,7 @@ import {
 import { selectTempo, useProgress, useProgressStoreApi } from '@/entities/progress'
 import { keepTempo, arrangeExercise, isCleanPass } from '@/features/playback'
 import { useShallowStable } from '@/shared/lib'
-import { usePracticePlayer, type PracticeView } from '@/widgets/player'
+import type { PracticeView } from '@/widgets/player'
 import {
   exerciseParams,
   exercisePatch,
@@ -24,6 +24,7 @@ import {
   type ExerciseSearch,
 } from './exercise-search'
 import type { PlayerOf } from './player-of'
+import { useTimedPlayer } from './use-timed-player'
 
 export function useExercisePlayer(
   exercise: Exercise,
@@ -40,7 +41,7 @@ export function useExercisePlayer(
   const progress = useProgressStoreApi()
   const kept = tempoKey(exercise, choice)
   const ownTempo = useProgress(selectTempo(kept)) ?? exercise.tempo
-  const player = usePracticePlayer(
+  const { player } = useTimedPlayer(
     performance,
     view,
     (patch) => {

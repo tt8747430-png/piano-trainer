@@ -38,23 +38,18 @@ import {
 } from '@/features/playback'
 import { playedOf, recordedMovement, recordingsOfSong, useRecordings } from '@/entities/recording'
 import { recordingShifted, type Recording } from '@/shared/lib/schedule'
-import {
-  recordPass,
-  recordPractised,
-  useAtTheKeys,
-  usePracticeClock,
-  useSongPlayRecord,
-} from '@/features/progress'
+import { recordPass, recordPractised, useSongPlayRecord } from '@/features/progress'
 import { useShallowStable } from '@/shared/lib'
 import { opensOnPickup } from '@piano/music'
 import type { Performance } from '@piano/music/arrangement'
 import type { SetupChange } from '@/widgets/player-setup'
-import { passReport, usePracticePlayer } from '@/widgets/player'
+import { passReport } from '@/widgets/player'
 import { grownLoop } from './growing-loop'
 import { nextTurn, turnsIn, withTurn } from './hands-in-turn'
 import { resolveChoice, searchPatch, type PlayerSearch } from './player-search'
 import type { WalkingPlayerOf } from './player-of'
 import { usePlayedLoops, type NamedLoop } from './use-played-loops'
+import { useTimedPlayer } from './use-timed-player'
 
 const NO_ZONES: readonly BarRange[] = []
 
@@ -142,7 +137,7 @@ export function usePlayer(
   }, [piece, choice.version, search.part])
   const changeView = (change: Partial<PlayerSearch>) =>
     setSearch(withTurn(change, search.turns, performance))
-  const player = usePracticePlayer(performance, search, changeView, piece.tempo, {
+  const { player, atTheKeys } = useTimedPlayer(performance, search, changeView, piece.tempo, {
     recording,
     staves,
     mine,
@@ -151,13 +146,6 @@ export function usePlayer(
   })
   const { passes } = player.practice.state
   const { state } = player.practice
-  const waiting = state.playing && waitsForNotes(state.mode)
-  const atTheKeys = useAtTheKeys(
-    state.playing && !waiting,
-    waiting,
-    `${state.beatGroup}:${state.received.length}:${state.ahead.length}:${state.wrongHere.length}`,
-  )
-  usePracticeClock(atTheKeys)
   useEffect(() => {
     if (atTheKeys) recordPractised(progress, piece.id, new Date())
   }, [atTheKeys, progress, piece.id])

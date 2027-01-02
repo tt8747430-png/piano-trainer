@@ -67,3 +67,21 @@ it('counts a passage tried again and again for all the time it was played', asyn
   }
   expect(Object.values(store.getState().seconds)).toEqual([15])
 })
+
+it('counts all the time played when one piece follows another', async () => {
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(1_000_000)
+  const store = createProgressStore({
+    storage: createMemoryStorage(),
+    otherTabs: new EventTarget(),
+  })
+  for (let piece = 1; piece <= 10; piece++) {
+    const { unmount } = await renderHook(() => usePracticeClock(true), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <ProgressStoreProvider store={store}>{children}</ProgressStoreProvider>
+      ),
+    })
+    clock.mockReturnValue(1_000_000 + piece * 1500)
+    await unmount()
+  }
+  expect(Object.values(store.getState().seconds)).toEqual([15])
+})

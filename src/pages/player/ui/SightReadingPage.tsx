@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
 import { SIGHT_READING_LEVELS } from '@/shared/lib/exercise'
-import { PlayingSection, usePracticePlayer } from '@/widgets/player'
+import { PlayingSection } from '@/widgets/player'
 import { PlayerSettingsSheet } from '@/widgets/player-setup'
 import { PlayableScore } from '@/widgets/score-view'
 import {
@@ -14,6 +14,7 @@ import {
   type SightReadingSearch,
 } from '../model/sight-reading-search'
 import { useNextLevel } from '../model/use-next-level'
+import { useTimedPlayer } from '../model/use-timed-player'
 import { RUN_SHEET } from '../model/run-sheet'
 import { RunLayout } from './RunLayout'
 import { SightReadingSetup } from './SightReadingSetup'
@@ -31,7 +32,7 @@ export function SightReadingPage() {
     () => sightReadingMusic({ level, key, beats, bars, hands, piece }),
     [level, key, beats, bars, hands, piece],
   )
-  const player = usePracticePlayer(performance, search, setSearch, OWN_TEMPO, { once: true })
+  const { player } = useTimedPlayer(performance, search, setSearch, OWN_TEMPO, { once: true })
   const { playing, beatGroup } = player.practice.state
   const title = t('practice:pages.sightReading')
   const change = (next: Partial<SightReadingSearch>) => {
