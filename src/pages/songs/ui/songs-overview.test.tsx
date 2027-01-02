@@ -83,7 +83,7 @@ const opened = async (q = '', kept: Partial<LibraryState> = {}, at = '/songs') =
   const overview = createRoute({
     getParentRoute: () => shell,
     path: '/songs',
-    validateSearch: () => ({ q, key: 'any' }),
+    validateSearch: ({ q: typed }) => ({ q: typeof typed === 'string' ? typed : q, key: 'any' }),
     component: SongsOverview,
   })
   const playlist = createRoute({
@@ -153,16 +153,20 @@ for (const [width, height] of [
     await expect.element(triplets).toHaveAttribute('aria-checked', 'true')
   })
 
-it('acts on a song found on a phone though a playlist holds it, and Cancel ends the choosing', async () => {
-  await page.viewport(390, 844)
-  await opened('old house', { collections: [HELD] })
-  const song = page.getByRole('link', { name: /Old House/ }).first()
-  await expect.element(song).toBeVisible()
-  song
+const heldDown = async (name: RegExp) => {
+  const row = page.getByRole('link', { name }).first()
+  await expect.element(row).toBeVisible()
+  row
     .element()
     .dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, button: 0 }))
   await expect.element(page.getByRole('heading', { name: '1 selected' })).toBeVisible()
   window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 }))
+}
+
+it('acts on a song found on a phone though a playlist holds it, and Cancel ends the choosing', async () => {
+  await page.viewport(390, 844)
+  await opened('old house', { collections: [HELD] })
+  await heldDown(/Old House/)
   await expect
     .element(page.getByRole('button', { name: 'Archive' }))
     .not.toHaveAttribute('aria-disabled', 'true')
@@ -188,4 +192,26 @@ it('writes only what was changed in Edit playlist, and keeps what another device
   await expect
     .poll(() => library.getState().collections.find((each) => each.id === HELD.id))
     .toMatchObject({ name: 'Evening', look })
+})
+
+it('keeps a found song chosen, and the bar in sight, while the next one is searched for', async () => {
+  await page.viewport(390, 844)
+  await opened('old house', { collections: [HELD] })
+  await heldDown(/Old House/)
+  const archive = page.getByRole('button', { name: 'Archive' })
+  for (const query of ['amazing', 'zzzz']) {
+    await page.getByRole('searchbox').fill(query)
+    await expect.element(page.getByRole('checkbox', { name: /Old House/ })).not.toBeInTheDocument()
+    await expect.element(page.getByRole('heading', { name: '1 selected' })).toBeVisible()
+    await expect.element(archive).toBeVisible()
+    await expect.element(archive).not.toHaveAttribute('aria-disabled', 'true')
+  }
+})
+
+it('lists a found playlist once while found songs are chosen', async () => {
+  await page.viewport(390, 844)
+  await opened('house', { collections: [{ ...HELD, name: 'House music' }] })
+  await heldDown(/Old House/)
+  await expect.element(page.getByRole('checkbox', { name: /House music/ })).toBeVisible()
+  await expect.element(page.getByRole('link', { name: /House music/ })).not.toBeInTheDocument()
 })

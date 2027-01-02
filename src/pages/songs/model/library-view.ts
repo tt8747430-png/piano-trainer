@@ -116,8 +116,7 @@ export function libraryView(
   } = {},
 ): LibraryView {
   const inPlace = (entry: Entry) => !favouritesOnly || lookups.favourites.has(entry.id)
-  const keeps = (entry: Entry) =>
-    inPlace(entry) && (filter.key === 'any' || songKey(entry) === filter.key)
+  const keeps = (entry: Entry) => filter.key === 'any' || songKey(entry) === filter.key
   const entries = (ids: readonly PieceId[]) =>
     ids.flatMap((id) => {
       const entry = lookups.entryOf(id)
@@ -142,7 +141,10 @@ export function libraryView(
   const byId = new Map(layout.playlists.map((playlist) => [playlist.id, playlist]))
   const nested = under.flatMap((id) => byId.get(id) ?? [])
   const filtering = isFiltering(filter)
-  const scope = [...nested.flatMap((playlist) => entries(playlist.items)), ...entries(heldHere)]
+  const scope = [
+    ...nested.flatMap((playlist) => entries(playlist.items)),
+    ...entries(heldHere),
+  ].filter(inPlace)
   const wordsOf = (entry: Entry) => [...entryWords(entry), ...lookups.detailWords(entry.id)]
   const said = queryMatcher(
     [
@@ -154,7 +156,7 @@ export function libraryView(
   )
   const whole = lists === 'everything' && place === null && !filtering
   const everywhere = filtering || (place === null && lists !== 'level')
-  const listed = everywhere ? scope : entries(heldHere)
+  const listed = everywhere ? scope : entries(heldHere).filter(inPlace)
   const songs = sortSongs(
     listed.filter((entry) => keeps(entry) && said(wordsOf(entry))),
     sort,
@@ -182,6 +184,6 @@ export function libraryView(
     whole,
     scope,
     filtering,
-    keys: keyCounts(scope.filter(inPlace), lookups),
+    keys: keyCounts(scope, lookups),
   }
 }

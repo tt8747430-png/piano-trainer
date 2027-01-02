@@ -48,28 +48,30 @@ export function SongsFound({
           onClear={onClear}
         />
       ) : null}
-      {songs.length > 0 ? (
-        <Group level="section" surface="bare" title={t('found.songs')}>
-          {page.select.on ? (
-            <LibrarySelect page={page} playlist={null}>
-              <SelectionBar page={page} playlist={null} />
-            </LibrarySelect>
-          ) : (
-            <LibraryBrowse page={page} noPlaylists />
-          )}
-        </Group>
-      ) : null}
-      {playlists.length > 0 ? (
-        <Group level="section" surface="bare" title={t('playlist.list')}>
-          <ul className="grid gap-3 lg:grid-cols-3">
-            {playlists.map(({ playlist, ...holds }) => (
-              <li key={playlist.id} className="card min-w-0">
-                <FoundPlaylist playlist={playlist} holds={holds} />
-              </li>
-            ))}
-          </ul>
-        </Group>
-      ) : null}
+      {page.select.on ? (
+        <LibrarySelect page={page} playlist={null}>
+          <SelectionBar page={page} playlist={null} />
+        </LibrarySelect>
+      ) : (
+        <>
+          {songs.length > 0 ? (
+            <Group level="section" surface="bare" title={t('found.songs')}>
+              <LibraryBrowse page={page} noPlaylists />
+            </Group>
+          ) : null}
+          {playlists.length > 0 ? (
+            <Group level="section" surface="bare" title={t('playlist.list')}>
+              <ul className="grid gap-3 lg:grid-cols-3">
+                {playlists.map(({ playlist, ...holds }) => (
+                  <li key={playlist.id} className="card min-w-0">
+                    <FoundPlaylist playlist={playlist} holds={holds} />
+                  </li>
+                ))}
+              </ul>
+            </Group>
+          ) : null}
+        </>
+      )}
       <Group level="section" surface="bare" title={t('found.inExplore')}>
         <Group className="lg:w-[calc((100%-1.5rem)/3)]">
           <Row

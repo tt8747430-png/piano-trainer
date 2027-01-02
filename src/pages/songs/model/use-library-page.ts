@@ -91,7 +91,12 @@ export function useLibraryPage(
     return { songs, playlists: layout.playlists.filter((each) => playlistIds.has(each.id)) }
   }
   const rows = rowsIn(view)
-  const inHand = chosenAmong([...new Set([...rowsIn(unfiltered), ...rows])], chosen)
+  const choosable = new Set([
+    ...rowsIn(unfiltered),
+    ...view.scope.map((entry) => songKey(entry.id)),
+    ...layout.playlists.map((each) => playlistKey(each.id)),
+  ])
+  const inHand = chosenAmong([...choosable], chosen)
   const { songs: chosenSongs, playlists: chosenPlaylists } = rowsOf(inHand)
   const editable = (id: CollectionId) => collections.editing(id) !== undefined
   const may = (act: LibraryAct) =>
