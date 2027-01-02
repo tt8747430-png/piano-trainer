@@ -80,11 +80,8 @@ export function ChordBuilder({
   const nameQuality = useQualityName()
   const roots = useChordRoots()
   const [family, setFamily] = useState<ChordFamily>(() => chordFamily(from.quality))
-  const choose = (next: Partial<BuilderChoice>) => {
-    const choice = { ...from, ...next }
-    const inversion = Math.min(choice.inversion, bassesOf(choice).length)
-    onChord(builderChord({ ...choice, inversion }))
-  }
+  const choose = (next: Partial<BuilderChoice>) => onChord(builderChord({ ...from, ...next }))
+  const chooseBass = (inversion: number) => choose({ inversion, otherBass: undefined })
   const root = note(from.letter, from.accidental)
   const [tab, setTab] = useState<Tab>('root')
   const tabLabel = { root: t('chord.root'), quality: t('chord.quality'), bass: t('chord.bass') }
@@ -181,18 +178,23 @@ export function ChordBuilder({
           </>
         ) : (
           <div role="group" aria-label={t('chord.bass')} className="grid grid-cols-4 gap-1 px-1">
-            <Cell pressed={from.inversion === 0} onChoose={() => choose({ inversion: 0 })}>
+            <Cell pressed={from.inversion === 0 && !from.otherBass} onChoose={() => chooseBass(0)}>
               <span className="section-label">{t('chord.rootBass')}</span>
             </Cell>
             {bassesOf(from).map((bass, at) => (
               <Cell
                 key={noteName(bass)}
                 pressed={from.inversion === at + 1}
-                onChoose={() => choose({ inversion: at + 1 })}
+                onChoose={() => chooseBass(at + 1)}
               >
                 /{namedRoots(printedNote(bass), roots)}
               </Cell>
             ))}
+            {from.otherBass ? (
+              <Cell pressed onChoose={() => choose({})}>
+                /{namedRoots(printedNote(from.otherBass), roots)}
+              </Cell>
+            ) : null}
           </div>
         )}
       </TabPanel>

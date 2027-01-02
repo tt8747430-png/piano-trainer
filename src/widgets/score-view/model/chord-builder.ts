@@ -18,19 +18,25 @@ export interface BuilderChoice {
   readonly accidental: BuilderAccidental
   readonly quality: ChordQuality
   readonly inversion: number
+  readonly otherBass?: SpelledNote | undefined
 }
 
 const MOST_BASSES = 4
 
-export const bassesOf = (choice: Omit<BuilderChoice, 'inversion'>): readonly SpelledNote[] =>
+export const bassesOf = (
+  choice: Omit<BuilderChoice, 'inversion' | 'otherBass'>,
+): readonly SpelledNote[] =>
   spellChord(note(choice.letter, choice.accidental), choice.quality)
     .slice(1, MOST_BASSES + 1)
     .map((tone) => tone.note)
 
 export function builderChord(choice: BuilderChoice): Chord {
   const root = note(choice.letter, choice.accidental)
-  const bass = choice.inversion > 0 ? bassesOf(choice)[choice.inversion - 1] : undefined
-  return bass ? { root, quality: choice.quality, bass } : { root, quality: choice.quality }
+  const basses = bassesOf(choice)
+  const bass = choice.otherBass ?? basses[Math.min(choice.inversion, basses.length) - 1]
+  return bass && !sameNote(root, bass)
+    ? { root, quality: choice.quality, bass }
+    : { root, quality: choice.quality }
 }
 
 const isBuilderAccidental = (value: number): value is BuilderAccidental =>
@@ -46,5 +52,5 @@ export function builderOf(chord: Chord | null): BuilderChoice {
   }
   const bass = chord.bass
   const at = bass ? bassesOf(choice).findIndex((each) => sameNote(each, bass)) : -1
-  return { ...choice, inversion: at + 1 }
+  return { ...choice, inversion: at + 1, ...(bass && at < 0 ? { otherBass: bass } : {}) }
 }
