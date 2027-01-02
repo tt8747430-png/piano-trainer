@@ -21,7 +21,7 @@ function Player({ onLeave }: { onLeave: () => void }) {
       staff="treble"
       onStaff={nothing}
       onMark={nothing}
-      marked={false}
+      marks={[]}
       onClear={nothing}
       onDone={() => setAnnotating(false)}
     />

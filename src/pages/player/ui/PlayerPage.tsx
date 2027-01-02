@@ -33,7 +33,7 @@ import {
   noteStaff,
 } from '@/entities/piece'
 import { usePatternsRepository } from '@/entities/pattern'
-import { clearAnnotations, setAnnotation } from '@/features/manage-items'
+import { clearAnnotations, pressAnnotation } from '@/features/manage-items'
 import {
   firstPlayedBar,
   stavesParam,
@@ -361,8 +361,8 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
               staves={markedStaves}
               staff={markedStaff}
               onStaff={setChosenStaff}
-              onMark={(mark) => setAnnotation(pieces, movementKey, mark)}
-              marked={annotations.some(
+              onMark={(mark) => pressAnnotation(pieces, movementKey, mark)}
+              marks={annotations.filter(
                 (each) => each.at === markedAt && each.staff === markedStaff,
               )}
               onClear={() =>

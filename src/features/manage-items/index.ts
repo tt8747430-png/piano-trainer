@@ -41,7 +41,7 @@ export { setIssueIgnored } from './ignored-issues'
 export { keepTakeBars } from './keep-take-bars'
 export { renameTake } from './rename-take'
 export { saveTake } from './save-take'
-export { clearAnnotations, setAnnotation } from './annotate'
+export { clearAnnotations, pressAnnotation, sameAnnotation, setAnnotation } from './annotate'
 export {
   createComment,
   deleteComments,

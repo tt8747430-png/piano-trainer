@@ -2,6 +2,7 @@ import { MusicSign } from '@piano/ui/music'
 import { Check, Circle, Eraser } from 'lucide-react'
 import { useRef, useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
+import { sameAnnotation } from '@/features/manage-items'
 import { ANNOTATION_TEXT_MAX, type AnnotationKind } from '@/entities/piece'
 import { FINGERS } from '@piano/music'
 import type { StaffId, ScoreAnnotation } from '@piano/music/notation'
@@ -28,7 +29,7 @@ export function AnnotateBar({
   staff,
   onStaff,
   onMark,
-  marked,
+  marks,
   onClear,
   onDone,
 }: {
@@ -38,7 +39,7 @@ export function AnnotateBar({
   staff: StaffId
   onStaff: (staff: StaffId) => void
   onMark: (mark: ScoreAnnotation) => void
-  marked: boolean
+  marks: readonly ScoreAnnotation[]
   onClear: () => void
   onDone: () => void
 }) {
@@ -50,6 +51,7 @@ export function AnnotateBar({
     { label: t('annotate.done'), combo: { key: 'Escape' }, run: onDone },
   ])
   const reason = onNote ? undefined : t('annotate.noNote')
+  const isOn = (made: ScoreAnnotation) => marks.some((each) => sameAnnotation(each, made))
   const mark = (made: ScoreAnnotation) => {
     onMark(made)
     setOpen(null)
@@ -98,7 +100,13 @@ export function AnnotateBar({
                 ? FINGERS.map((value): Choice => [value, { at, staff, kind, value }])
                 : DYNAMICS.map((value): Choice => [value, { at, staff, kind: 'dynamic', value }])
               ).map(([value, made]) => (
-                <Button tone="outline" key={value} className="min-w-11" onClick={() => mark(made)}>
+                <Button
+                  tone="outline"
+                  key={value}
+                  className="min-w-11"
+                  pressed={isOn(made)}
+                  onClick={() => mark(made)}
+                >
                   {kind === 'dynamic' ? <i className="font-score text-lg">{value}</i> : value}
                 </Button>
               ))}
@@ -120,6 +128,7 @@ export function AnnotateBar({
           <Button
             tone="ghost"
             key={kind}
+            pressed={isOn({ at, staff, kind })}
             onClick={() => mark({ at, staff, kind })}
             label={t(`annotate.kind.${kind}`)}
             icon={FACE[kind]}
@@ -130,7 +139,7 @@ export function AnnotateBar({
         <Button
           tone="ghost"
           onClick={onClear}
-          reason={marked ? undefined : t('annotate.noMarks')}
+          reason={marks.length > 0 ? undefined : t('annotate.noMarks')}
           label={t('annotate.clear')}
           icon={Eraser}
         />
