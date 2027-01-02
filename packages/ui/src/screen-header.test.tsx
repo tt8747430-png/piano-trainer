@@ -1,3 +1,4 @@
+import { Plus, Search } from 'lucide-react'
 import { useEffect } from 'react'
 import { afterEach, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
@@ -5,6 +6,7 @@ import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
 import { ScreenHeader } from './ScreenHeader'
+import { Button } from './Button'
 import { SLOT_HOOK } from './lib/dom-hooks'
 import { PageToolbarContext } from './page-toolbar-context'
 import { ScreenBarContext } from './screen-bar'
@@ -176,4 +178,25 @@ it.each([
   const { heading } = await besideButtons(title, header, room)
   expect(getComputedStyle(heading).fontSize).toBe('30px')
   expect(heading.scrollWidth).toBeLessThanOrEqual(heading.clientWidth)
+})
+
+it.each([
+  ['a filled button on the edge of the page', 'primary', 0],
+  ['a bare one a little past it, so its sign looks level', 'ghost', 4],
+] as const)('sets %s', async (_name, tone, past) => {
+  await page.viewport(402, 700)
+  await render(
+    <ScreenHeader
+      title="Songs"
+      tools={
+        <>
+          <Button label="Search" icon={Search} tone="ghost" onClick={() => {}} />
+          <Button label="New" icon={Plus} tone={tone} onClick={() => {}} />
+        </>
+      }
+    />,
+  )
+  const right = (element: Element | null | undefined) => element?.getBoundingClientRect().right ?? 0
+  const last = page.getByRole('button', { name: 'New' }).element()
+  expect(right(last) - right(bar().firstElementChild)).toBe(past)
 })
