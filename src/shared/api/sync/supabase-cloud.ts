@@ -23,9 +23,6 @@ function documentOf({ id, data, deleted }: Row): SyncDocument {
   return { id, data: rest, updatedAt: typeof updatedAt === 'string' ? updatedAt : '', deleted }
 }
 
-const storable = (data: unknown): Json =>
-  toJson(data, (_, value) => (typeof value === 'string' ? value.replaceAll('\u0000', '') : value))
-
 const isRow = (value: unknown): value is Row =>
   isRecord(value) &&
   typeof value.id === 'string' &&
@@ -34,7 +31,7 @@ const isRow = (value: unknown): value is Row =>
 
 const rowOf = (document: SyncDocument) => ({
   id: document.id,
-  data: storable({ ...document.data, updatedAt: document.updatedAt }),
+  data: toJson({ ...document.data, updatedAt: document.updatedAt }),
   deleted: document.deleted,
 })
 

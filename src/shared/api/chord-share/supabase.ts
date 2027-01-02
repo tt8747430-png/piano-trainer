@@ -1,5 +1,5 @@
 import { type NetOptions, serverError } from '../network'
-import { requestsTo, answered, accepted, type Backend } from '../supabase'
+import { requestsTo, answered, accepted, storableText, type Backend } from '../supabase'
 import type { ChordSharePort, LivePlace, OnlineSheet, SheetLine } from './types'
 
 const sheetTopic = (id: string) => `chord-sheet:${id}`
@@ -23,7 +23,14 @@ export function createSupabaseChordShare(backend: Backend, options?: NetOptions)
           await client
             .from('shared_chord_sheets')
             .upsert(
-              { sheet_key: sheetKey, name, body, style, tempo, can_edit: canEdit },
+              {
+                sheet_key: sheetKey,
+                name: storableText(name),
+                body,
+                style,
+                tempo,
+                can_edit: canEdit,
+              },
               { onConflict: 'owner,sheet_key' },
             )
             .select('id')

@@ -7,6 +7,7 @@ import {
   isUploadedAvatar,
   type Backend,
   type PianoClient,
+  storableText,
 } from '../supabase'
 import type { LearnerProfile, ProfilePort } from './types'
 import { FILE_FORMATS, fileNamed } from '@/shared/lib'
@@ -50,15 +51,15 @@ export function createSupabaseProfile(backend: Backend, options?: NetOptions): P
         return profileOf(client, data)
       }),
     save: (patch) =>
-      askSignedIn((client, me) =>
-        write(
-          client,
-          me,
-          patch.avatar !== undefined && patch.avatar !== null && isUploadedAvatar(patch.avatar)
-            ? { ...patch, avatar: undefined }
-            : patch,
-        ),
-      ),
+      askSignedIn((client, me) => {
+        const { name, bio, avatar } = patch
+        return write(client, me, {
+          ...patch,
+          ...(name === undefined ? {} : { name: storableText(name) }),
+          ...(bio === undefined ? {} : { bio: storableText(bio) }),
+          ...(avatar && isUploadedAvatar(avatar) ? { avatar: undefined } : {}),
+        })
+      }),
     handleAvailable: (handle) =>
       askSignedIn(async (client) => {
         const data = answered(await client.rpc('handle_available', { wanted: handle }))

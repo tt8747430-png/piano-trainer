@@ -1,5 +1,5 @@
 import { type NetOptions } from '../network'
-import { requestsTo, answered, accepted, type Backend } from '../supabase'
+import { requestsTo, answered, accepted, storableText, type Backend } from '../supabase'
 import type { GroupMember, GroupsPort, LearnerGroup, SharedPlaylist } from './types'
 
 const GROUP =
@@ -57,7 +57,7 @@ export function createSupabaseGroups(backend: Backend, options?: NetOptions): Gr
           answered(
             await client
               .from('learner_groups')
-              .insert({ name: name.trim() })
+              .insert({ name: storableText(name.trim()) })
               .select(GROUP)
               .single(),
           ),
@@ -67,7 +67,10 @@ export function createSupabaseGroups(backend: Backend, options?: NetOptions): Gr
     rename: (groupId, name) =>
       askSignedIn(async (client) =>
         accepted(
-          await client.from('learner_groups').update({ name: name.trim() }).eq('id', groupId),
+          await client
+            .from('learner_groups')
+            .update({ name: storableText(name.trim()) })
+            .eq('id', groupId),
         ),
       ),
     setInviteOpen: (groupId, open) =>
@@ -151,7 +154,7 @@ export function createSupabaseGroups(backend: Backend, options?: NetOptions): Gr
             {
               group_id: groupId,
               playlist_key: playlist.playlistKey,
-              name: playlist.name,
+              name: storableText(playlist.name),
               picture: playlist.picture,
               paint: playlist.paint,
               songs: [...playlist.songs],

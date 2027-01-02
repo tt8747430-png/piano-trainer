@@ -1,8 +1,8 @@
 import { APP_BUILD } from '@/shared/config'
-import { accepted, requestsTo, type Backend } from '../supabase'
+import { accepted, requestsTo, storableText, type Backend } from '../supabase'
 import { REPORT_MESSAGE_MAX, type ErrorReporter } from './types'
 
-const cut = (text: string, most: number) => text.slice(0, most)
+const cut = (text: string, most: number) => storableText(text.slice(0, most))
 
 export function createSupabaseErrorReporter(backend: Backend): ErrorReporter {
   const { ask } = requestsTo(backend)

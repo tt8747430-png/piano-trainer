@@ -11,6 +11,7 @@ import {
   type Json,
   type Backend,
   type PianoClient,
+  storableText,
 } from '../supabase'
 import {
   DESCRIPTION_MAX,
@@ -204,8 +205,8 @@ export function createSupabasePublicLibrary(backend: Backend, options?: NetOptio
     publish: ({ kind, sourceId, title, authorName, meta, body, version }) =>
       askSignedIn(async (client, me) => {
         const fields = {
-          title,
-          author_name: authorName,
+          title: storableText(title),
+          author_name: storableText(authorName),
           meta: toJson(meta),
           body: toJson(body),
           version,
@@ -258,7 +259,11 @@ export function createSupabasePublicLibrary(backend: Backend, options?: NetOptio
       }),
     report: (id, reason, note) =>
       ask(async (client) => {
-        const response = await client.from('public_reports').insert({ item_id: id, reason, note })
+        const response = await client.from('public_reports').insert({
+          item_id: id,
+          reason,
+          note: storableText(note),
+        })
         if (response.error?.code === KEY_TAKEN) return 'already'
         accepted(response)
         return 'sent'

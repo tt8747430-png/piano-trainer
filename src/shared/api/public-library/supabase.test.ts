@@ -31,7 +31,10 @@ const signedIn = (id: string) =>
     user: { id, app_metadata: {}, user_metadata: {}, aud: '', created_at: '' },
   })
 
-function libraryOf(reader: string | null, asked: (address: URL) => void = () => undefined) {
+function libraryOf(
+  reader: string | null,
+  asked: (address: URL, body: unknown) => void = () => undefined,
+) {
   const client = createClient<Database>('http://library.test', 'key', {
     auth: {
       autoRefreshToken: false,
@@ -42,9 +45,9 @@ function libraryOf(reader: string | null, asked: (address: URL) => void = () => 
       },
     },
     global: {
-      fetch: (input) => {
+      fetch: (input, init) => {
         const address = new URL(input instanceof Request ? input.url : input)
-        asked(address)
+        asked(address, init?.body)
         return Promise.resolve(
           Response.json(address.pathname.endsWith('/public_items') ? [ITEM] : []),
         )
@@ -81,4 +84,21 @@ test.each([
   const library = libraryOf(null, (address) => filters.push(address.searchParams.get('or') ?? ''))
   await library.browse({ kind: 'song', sort: 'new', query })
   expect(unquoted(filters[0] ?? '')).toEqual([pattern, pattern])
+})
+
+test('publishes a title cut in the middle of an emoji without its half', async () => {
+  const sent: unknown[] = []
+  const library = libraryOf(AUTHOR, (_, body) => {
+    if (typeof body === 'string') sent.push(JSON.parse(body))
+  })
+  await library.publish({
+    kind: 'song',
+    sourceId: 'song-7',
+    title: `River ${'🌊'.slice(0, 1)}`,
+    authorName: 'Clara',
+    meta: {},
+    body: {},
+    version: '1',
+  })
+  expect(sent).toContainEqual(expect.objectContaining({ title: 'River ' }))
 })
