@@ -62,6 +62,29 @@ describe('practice done on two devices between two syncs', () => {
     expect(together.songs['minuet-g']?.times).toBe(6)
   })
 
+  it('keeps a reset figure reset, unless the other device has since done better', () => {
+    const before = { ...base, bestTake: 88 }
+    const reset = { ...song(1, 60, [1], 40, '11:00'), ...trainer(1, 30), bestTake: 0 }
+    const best = (there: number) => {
+      const other = {
+        ...song(5, 720, [1, 3], there, '09:00'),
+        ...trainer(6, there),
+        bestTake: there,
+      }
+      const start = { ...before, ...song(4, 600, [1], 88, '08:00'), ...trainer(5, 88) }
+      const together = readProgress(
+        progressTogether({ merged: reset, mine: reset, theirs: other, base: start }),
+      )
+      return [
+        together.bestTake,
+        together.songs['minuet-g']?.best.both,
+        together.trainers['intervals:all']?.best,
+      ]
+    }
+    expect(best(88)).toEqual([0, 40, 30])
+    expect(best(95)).toEqual([95, 95, 95])
+  })
+
   it('leaves out what was taken out on one of them', () => {
     const merged = { ...mine, trainers: {} }
     expect(progressTogether({ merged, mine: merged, theirs, base }).trainers).toEqual({})

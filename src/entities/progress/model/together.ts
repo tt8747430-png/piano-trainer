@@ -13,12 +13,20 @@ type Kept<V> = Readonly<Partial<Record<string, V>>>
 const union = (one: readonly number[], other: readonly number[]): number[] =>
   [...new Set([...one, ...other])].sort((a, b) => a - b)
 
-const bestOfBoth = (one: SongPlay['best'], other: SongPlay['best']): SongPlay['best'] =>
+type Peak = (one: number, other: number, before?: number) => number
+
+const bestOfBoth = (
+  peak: Peak,
+  one: SongPlay['best'],
+  other: SongPlay['best'],
+  before: SongPlay['best'] = {},
+): SongPlay['best'] =>
   Object.fromEntries(
-    HANDS.flatMap((hands) => {
-      const scores = [one[hands], other[hands]].filter((score) => score !== undefined)
-      return scores.length > 0 ? [[hands, Math.max(...scores)]] : []
-    }),
+    HANDS.flatMap((hands) =>
+      one[hands] === undefined && other[hands] === undefined
+        ? []
+        : [[hands, peak(one[hands] ?? 0, other[hands] ?? 0, before[hands])]],
+    ),
   )
 
 function answersOfBoth(one: readonly Answer[], other: readonly Answer[]): readonly Answer[] {
@@ -40,6 +48,10 @@ export function progressTogether(sides: MergedSides): MergedSides['merged'] {
   const met = Object.keys(sides.base).length > 0
   const total = (one: number, other: number, before = 0): number =>
     met ? before + Math.max(0, one - before) + Math.max(0, other - before) : Math.max(one, other)
+  const peak: Peak = (one, other, before = 0) => {
+    const [low, high] = one < other ? [one, other] : [other, one]
+    return met && low < before && high <= before ? low : high
+  }
   const both = <V>(
     field: (state: ProgressState) => Kept<V>,
     join: (one: V, other: V, before: V | undefined, kept: V) => V,
@@ -59,7 +71,7 @@ export function progressTogether(sides: MergedSides): MergedSides['merged'] {
     ),
     holds: both(
       (state) => state.holds,
-      (one, other) => Math.max(one, other),
+      (one, other, before) => peak(one, other, before),
     ),
     read: both((state) => state.read, union),
     answers: both((state) => state.answers, answersOfBoth),
@@ -68,9 +80,9 @@ export function progressTogether(sides: MergedSides): MergedSides['merged'] {
       (one, other, before, kept) => ({
         runs: total(one.runs, other.runs, before?.runs),
         last: kept.last,
-        best: Math.max(one.best, other.best),
-        bestStreak: Math.max(one.bestStreak, other.bestStreak),
-        fastestClean: Math.max(one.fastestClean, other.fastestClean),
+        best: peak(one.best, other.best, before?.best),
+        bestStreak: peak(one.bestStreak, other.bestStreak, before?.bestStreak),
+        fastestClean: peak(one.fastestClean, other.fastestClean, before?.fastestClean),
       }),
     ),
     songs: both(
@@ -80,10 +92,10 @@ export function progressTogether(sides: MergedSides): MergedSides['merged'] {
         played: union(one.played, other.played),
         times: total(one.times, other.times, before?.times),
         seconds: total(one.seconds, other.seconds, before?.seconds),
-        best: bestOfBoth(one.best, other.best),
+        best: bestOfBoth(peak, one.best, other.best, before?.best),
       }),
     ),
-    bestTake: Math.max(mine.bestTake, theirs.bestTake),
+    bestTake: peak(mine.bestTake, theirs.bestTake, base.bestTake),
   }
   return { ...sides.merged, ...joined }
 }
