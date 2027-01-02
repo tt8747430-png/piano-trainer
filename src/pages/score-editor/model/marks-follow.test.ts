@@ -50,6 +50,15 @@ it('takes comments back and forth with Undo and Redo', () => {
   expect(does({ type: 'redo' })).toEqual([2, 2])
 })
 
+it('leaves a comment where it is when renaming a movement is undone', () => {
+  const { does, pieces, shown } = commented([])
+  does(at(1), bars('insertBefore'))
+  does({ type: 'movement', edit: { kind: 'rename', id: shown(), title: 'Adagio' } })
+  createComment(pieces, 'song', { at: BAR, staff: layerStaff('rh') }, 'softer')
+  expect(does({ type: 'undo' })).toEqual([2])
+  expect(does({ type: 'redo' })).toEqual([2])
+})
+
 it('keeps a comment in the song when its last bar is deleted', () => {
   const { does } = commented([4])
   expect(does(at(4), bars('delete'))).toEqual([3])

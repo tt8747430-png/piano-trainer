@@ -94,6 +94,7 @@ import {
   barsInserted,
   barsBy,
   barsEdited,
+  barsResized,
   barsRested,
   chordLooked,
   chordRenamed,
@@ -101,7 +102,7 @@ import {
   chordSet,
   chosenBars,
 } from './form-edits'
-import { lockedSystems, systemEndMoved, setBarLengths } from './bars'
+import { lockedSystems, systemEndMoved } from './bars'
 import { hasFixedBars, openFormat, openLook } from './open-layout'
 import { fillSlashes } from './slashes'
 import { realizeChords } from './realize'
@@ -1875,9 +1876,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'scale':
       return noteEdit(state, (d, l, w) => scaleNotes(d, l, w, action.by, action.about))
     case 'barLength':
-      return commit(state, setBarLengths(draft, chosenBars(state), action.units), {
-        selection: state.selection,
-      })
+      return barsResized(state, action.units)
     case 'barNumber':
       return commit(state, numberBar(draft, chosenBars(state).from, action.number), {
         selection: state.selection,
@@ -2157,7 +2156,12 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       const by = (action.ticks ?? state.grid) * action.direction
       const moved = movedByGrid(draft, layer, { from, to }, by, (n) => chosen.includes(n))
       if (!moved) return state
-      const shift = (span: TickSpan): TickSpan => ({ from: span.from + by, to: span.to + by })
+      const end = totalTicks(moved)
+      const shift = ({ from: start, to: until }: TickSpan): TickSpan => {
+        const length = until - start
+        const at = Math.max(0, Math.min(start + by, end - length))
+        return { from: at, to: at + length }
+      }
       return commit(state, moved, {
         caret: caret + by,
         selection: state.selection

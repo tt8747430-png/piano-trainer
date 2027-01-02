@@ -563,6 +563,9 @@ export function withEveryStaff(draft: Draft, change: StaffChange): Draft {
   }
 }
 
+export const hasStaff = (draft: Pick<Draft, 'staves'>, layer: NoteLayer): boolean =>
+  isHandLayer(layer) || draft.staves[staffPlace(layer)] !== undefined
+
 export const singleStaffOf = (
   draft: Pick<Draft, 'staves'>,
   layer: Layer,

@@ -1,6 +1,7 @@
+import { sameValue } from '@/shared/lib'
 import { placed } from './caret-moves'
 import type { Midi, Tick } from '@piano/music'
-import { type Draft, type Layer } from '@/entities/piece'
+import { hasStaff, type Draft, type Layer } from '@/entities/piece'
 import { draftChanges, type DraftChanges } from './moments'
 import { notesAt, restsBesideNotes } from './notes'
 import type { CommandId } from './commands'
@@ -37,7 +38,7 @@ export function commit(
   joins = false,
 ): EditorState {
   const next = { ...state, ...patch }
-  if (edited === state.draft) return next
+  if (sameValue(edited, state.draft)) return { ...next, draft: state.draft }
   const draft = placesOfMarksLeft(state.draft, restsBesideNotes(edited))
   const caret = placed(draft, next.layer, next.caret)
   return {
@@ -53,7 +54,8 @@ export function commit(
 }
 
 export function asOneStep(before: EditorState, after: EditorState, joins = false): EditorState {
-  if (after.draft === before.draft) return after
+  if (sameValue(after.draft, before.draft))
+    return { ...after, draft: before.draft, past: before.past, future: before.future }
   return {
     ...after,
     past: joins ? before.past : [...before.past, snapshotOf(before)].slice(-HISTORY),
@@ -62,7 +64,7 @@ export function asOneStep(before: EditorState, after: EditorState, joins = false
 }
 
 const fromTheNotes = (state: EditorState, back: Snapshot): Partial<Snapshot> =>
-  back.layer === 'chords' && state.layer !== 'chords'
+  back.layer === 'chords' && state.layer !== 'chords' && hasStaff(back.draft, state.layer)
     ? {
         layer: state.layer,
         caret: placed(back.draft, state.layer, state.caret),

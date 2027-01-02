@@ -404,6 +404,7 @@ export {
   playedNote,
   readDraft,
   singingVoices,
+  hasStaff,
   singleStaffOf,
   withEveryStaff,
   writeDraft,

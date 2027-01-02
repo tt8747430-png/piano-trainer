@@ -8,6 +8,7 @@ import {
   unrollRepeats,
   emptyTrailingBars,
   splitBar,
+  setBarLengths,
   toggleSystemBreak,
   removeSystemBreaks,
   resetSystems,
@@ -48,6 +49,14 @@ export function chosenBars(state: EditorState): BarRange {
   if (state.selection) return selectedBars(state.draft, state.selection)
   const { index } = barAt(state.draft, state.caret)
   return { from: index, to: index }
+}
+
+export function barsResized(state: EditorState, units: number): EditorState {
+  const range = chosenBars(state)
+  const next = setBarLengths(state.draft, range, units)
+  return commit(state, next, {
+    selection: state.selection && barsChosen(next, range.from, range.to),
+  })
 }
 
 export function barsRested(state: EditorState, layer: NoteLayer): EditorState {

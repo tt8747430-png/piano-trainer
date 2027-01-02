@@ -20,6 +20,7 @@ import { pedalIn } from './pedal-in'
 import {
   byTime,
   everyNote,
+  hasStaff,
   HAND_IDS,
   isHandLayer,
   withEveryStaff,
@@ -276,21 +277,19 @@ export function pasteBars(draft: Draft, after: number, clip: BarsClip): Draft {
     const notes = clip.ossia[hand]
     if (notes) ossia[hand] = [...(ossia[hand] ?? []), ...placed(notes)].sort(byTime)
   }
-  const drawn = (layer: NoteLayer) =>
-    isHandLayer(layer) || draft.staves[staffPlace(layer)] !== undefined
   return {
     ...written,
     ...(Object.keys(ossia).length > 0 ? { ossia } : {}),
     spans: [
       ...written.spans,
       ...clip.spans
-        .filter((span) => drawn(span.layer))
+        .filter((span) => hasStaff(draft, span.layer))
         .map((span) => ({ ...span, from: span.from + at, to: span.to + at })),
     ],
     rests: [
       ...written.rests,
       ...clip.rests
-        .filter((rest) => drawn(rest.layer))
+        .filter((rest) => hasStaff(draft, rest.layer))
         .map((rest) => ({ ...rest, startTick: rest.startTick + at })),
     ],
     pedal: pedalLine([

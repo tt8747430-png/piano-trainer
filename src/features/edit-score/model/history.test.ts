@@ -35,3 +35,26 @@ it('leaves the caret among the notes when a chord is undone or redone from there
   store.dispatch({ type: 'redo' })
   expect(store.getState()).toMatchObject({ layer: 'rh', caret: 2 * TICKS_PER_BEAT })
 })
+
+it('adds no step to Undo, and keeps Redo, when an edit changes nothing', () => {
+  const store = written()
+  store.dispatch({ type: 'undo' })
+  const before = store.getState()
+  store.dispatch({ type: 'figures', text: '' })
+  store.dispatch({ type: 'time', bar: 0, time: { meter: '4/4' } })
+  store.dispatch({ type: 'tempoChange', tempo: null })
+  const { draft, past, future } = store.getState()
+  expect({ draft, past, future }).toEqual({
+    draft: before.draft,
+    past: before.past,
+    future: before.future,
+  })
+})
+
+it('goes back to the chord row when the staff the caret moved to is undone', () => {
+  const store = written()
+  store.dispatch({ type: 'layer', layer: 'chords' })
+  store.dispatch({ type: 'addStaff', place: 0, clef: 'treble' })
+  store.dispatch({ type: 'undo' })
+  expect(store.getState().layer).toBe('chords')
+})

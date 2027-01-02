@@ -58,7 +58,7 @@ export function editMovements(draft: Draft, edit: MovementEdit): Draft {
   const next = edited(music, edit)
   if (next === music) return draft
   const read = readDraft(next)
-  if (edit.kind !== 'split') return read
+  if (edit.kind !== 'split') return draft.moved ? { ...read, moved: draft.moved } : read
   const start = barsOf(draft)[edit.bar]?.start ?? 0
   const split = { from: flowOf(draft).id, to: flowOf(read).id, start }
   return { ...read, moved: [...(draft.moved ?? []), split] }
