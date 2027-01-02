@@ -36,7 +36,7 @@ export const GROUPS: GroupsPort = {
 export const PUBLIC_LIBRARY: PublicLibrary = {
   browse: () => answer([]),
   item: () => answer(null),
-  publish: ({ sourceId, version }) => answer({ sourceId, version, id: 'example' }),
+  publish: ({ sourceId, version }) => answer({ sourceId, version, id: 'example', hidden: false }),
   unpublish: done,
   mine: () => answer([]),
   save: () => answer(1),

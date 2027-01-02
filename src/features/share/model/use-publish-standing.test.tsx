@@ -43,7 +43,7 @@ it('stays published when an older list of what is published arrives after it', a
         lists.push(() => done({ ok: true, value: [] }))
       }),
     publish: ({ sourceId, version }) =>
-      Promise.resolve({ ok: true, value: { sourceId, id: 'public-1', version } }),
+      Promise.resolve({ ok: true, value: { sourceId, id: 'public-1', version, hidden: false } }),
   })
   await expect.poll(() => lists.length).toBe(1)
   await act(() => lists[0]?.())

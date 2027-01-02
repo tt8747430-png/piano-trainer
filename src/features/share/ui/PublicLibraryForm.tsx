@@ -122,8 +122,10 @@ function Published({
   return (
     <div className="flex w-full flex-col gap-4">
       <div className="flex items-center gap-3 card p-4">
-        <StatusDot state="good" />
-        <span className="flex-1 font-semibold">{t('public.inLibrary')}</span>
+        <StatusDot state={publishing.hidden ? 'attention' : 'good'} />
+        <span className="flex-1 font-semibold">
+          {t(publishing.hidden ? 'public.hiddenByEditor' : 'public.inLibrary')}
+        </span>
         <span className="text-sm text-muted-foreground">
           {publishing.saves > 0
             ? t('public.saves', { count: publishing.saves })
@@ -131,7 +133,9 @@ function Published({
         </span>
       </div>
       <Group>
-        <Row tone="link" title={t('public.copyLink')} onClick={() => void copyLink(url)} />
+        {publishing.hidden ? null : (
+          <Row tone="link" title={t('public.copyLink')} onClick={() => void copyLink(url)} />
+        )}
         <Row
           as="link"
           title={t('public.viewInLibrary')}

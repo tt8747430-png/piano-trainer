@@ -72,6 +72,7 @@ export interface Published {
   readonly sourceId: string
   readonly id: string
   readonly version: string
+  readonly hidden: boolean
 }
 
 interface PublicItem {

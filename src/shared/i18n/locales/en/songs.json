@@ -419,6 +419,7 @@
       "public-domain": "Public domain"
     },
     "inLibrary": "In the Public library",
+    "hiddenByEditor": "Hidden by an editor",
     "publishConfirm": "Publish",
     "description": "Description",
     "aboutSong": "What the song is, its style, and who it suits",

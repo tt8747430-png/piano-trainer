@@ -225,15 +225,15 @@ export function createSupabasePublicLibrary(backend: Backend, options?: NetOptio
                 .from('public_items')
                 .update(fields)
                 .eq('id', held.id)
-                .select('id')
+                .select('id, hidden')
                 .single()
             : await client
                 .from('public_items')
                 .insert({ ...fields, kind, source_id: sourceId })
-                .select('id')
+                .select('id, hidden')
                 .single(),
         )
-        return { sourceId, id: data.id, version }
+        return { sourceId, id: data.id, version, hidden: data.hidden }
       }),
     unpublish: (sourceId) =>
       askSignedIn(async (client, me) => {
@@ -244,12 +244,16 @@ export function createSupabasePublicLibrary(backend: Backend, options?: NetOptio
     mine: () =>
       askSignedIn(async (client, me) => {
         const data = answered(
-          await client.from('public_items').select('id, source_id, version').eq('author_id', me),
+          await client
+            .from('public_items')
+            .select('id, source_id, version, hidden')
+            .eq('author_id', me),
         )
         return data.map((row): Published => ({
           sourceId: row.source_id,
           id: row.id,
           version: row.version,
+          hidden: row.hidden,
         }))
       }),
     save: (id) =>

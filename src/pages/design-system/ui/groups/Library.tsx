@@ -125,6 +125,7 @@ export function Library() {
     authorName: t('words.sharer'),
     authorPicture: null,
     publicId: null,
+    hidden: false,
     face: {
       title: t('words.song'),
       composer: t('words.composer'),

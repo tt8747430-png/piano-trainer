@@ -244,6 +244,7 @@ export function usePublish(item: PublishItem | null, onPublished: () => void) {
     authorName,
     authorPicture,
     publicId,
+    hidden: published?.hidden ?? false,
     face,
     details: shown ? 'read' : !online ? 'offline' : known ? 'failed' : 'reading',
     readAgain,

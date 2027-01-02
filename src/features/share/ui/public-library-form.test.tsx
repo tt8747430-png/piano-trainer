@@ -23,6 +23,7 @@ const PUBLISHED: ComponentProps<typeof PublicLibraryForm>['publishing'] = {
   authorName: 'Ann',
   authorPicture: null,
   publicId: 'public-1',
+  hidden: false,
   face: {
     title: 'Waltz',
     composer: '',
@@ -38,22 +39,33 @@ const PUBLISHED: ComponentProps<typeof PublicLibraryForm>['publishing'] = {
   unpublish: done,
 }
 
-it.each([
-  [false, 'can be pressed'],
-  [true, 'can’t be pressed again'],
-])('Unpublish while working is %s: it %s', async (busy) => {
+function shown(publishing: typeof PUBLISHED) {
   const router = createRouter({
     routeTree: createRootRoute({
       component: () => (
         <PublicLibraryForm
           item={{ id: 'waltz', kind: 'song', title: 'Waltz', meta: {} }}
-          publishing={{ ...PUBLISHED, busy }}
+          publishing={publishing}
         />
       ),
     }),
     history: createMemoryHistory(),
   })
-  await render(<RouterProvider router={router} />)
+  return render(<RouterProvider router={router} />)
+}
+
+it.each([
+  [false, 'can be pressed'],
+  [true, 'can’t be pressed again'],
+])('Unpublish while working is %s: it %s', async (busy) => {
+  await shown({ ...PUBLISHED, busy })
   const unpublish = page.getByRole('button', { name: 'Unpublish' })
   await (busy ? expect.element(unpublish).toBeDisabled() : expect.element(unpublish).toBeEnabled())
+})
+
+it('tells an author whose song an editor hid, and offers no link others cannot open', async () => {
+  await shown({ ...PUBLISHED, hidden: true })
+  await expect.element(page.getByText('Hidden by an editor')).toBeVisible()
+  await expect.element(page.getByText('In the Public library')).not.toBeInTheDocument()
+  await expect.element(page.getByRole('button', { name: 'Copy link' })).not.toBeInTheDocument()
 })
