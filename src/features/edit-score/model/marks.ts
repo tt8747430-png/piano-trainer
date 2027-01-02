@@ -32,6 +32,7 @@ import {
   voiceField,
   figuresResolving,
   type TextRun,
+  NOTE_VOICES,
   voiceOf,
 } from '@piano/music'
 import {
@@ -333,19 +334,80 @@ export function restTaking(
     : null
 }
 
-export function hideRest(draft: Draft, layer: NoteLayer, tick: Tick, voice: NoteVoice): Draft {
-  if (restAt(draft, layer, tick, voice)?.held) return draft
-  return (
-    restMarked(draft, layer, tick, voice, (was) => {
-      const hidden = was?.hidden ?? []
-      const { hidden: _hidden, ...rest } = was ?? {}
-      const next = hidden.includes('rest')
-        ? hidden.filter((kind) => kind !== 'rest')
-        : [...hidden, 'rest']
-      const marks = next.length > 0 ? { ...rest, hidden: next } : rest
-      return Object.keys(marks).length > 0 ? marks : undefined
-    }) ?? draft
-  )
+const isHidden = (marks: NoteMarks | undefined): boolean => marks?.hidden?.includes('rest') ?? false
+
+interface VoiceRest {
+  readonly at: Tick
+  readonly voice: NoteVoice
+  readonly hidden: boolean
+}
+
+function restsIn(draft: Draft, layer: NoteLayer, span: Where, inHand: NoteVoice): VoiceRest[] {
+  const from = tickOf(span)
+  if (from === null) return []
+  const notes = notesOf(draft, layer)
+  const restOf = (voice: NoteVoice) => (at: Tick) => {
+    const rest = restAt(draft, layer, at, voice)
+    return rest && !rest.held ? [{ at, voice, hidden: isHidden(rest.marks) }] : []
+  }
+  if (typeof span === 'number' || !('to' in span)) return restOf(inHand)(from)
+  const bars = barsOf(draft)
+  return NOTE_VOICES.flatMap((voice) => {
+    const own = notes.filter((n) => voiceOf(n) === voice)
+    const printed = bars.filter(
+      ({ start, bar }) =>
+        voice === 1 || own.some((n) => n.startTick >= start && n.startTick < start + bar.ticks),
+    )
+    const begun = new Set([
+      from,
+      ...bars.map(({ start }) => start),
+      ...own.map((n) => n.startTick + n.durationTicks),
+      ...draft.rests
+        .filter((rest) => rest.layer === layer && voiceOf(rest) === voice)
+        .map((rest) => rest.startTick),
+    ])
+    return [...begun]
+      .filter(
+        (at) =>
+          at >= from &&
+          at < span.to &&
+          printed.some(({ start, bar }) => at >= start && at < start + bar.ticks),
+      )
+      .flatMap(restOf(voice))
+  })
+}
+
+export function restsTurnHidden(
+  draft: Draft,
+  layer: NoteLayer,
+  span: Where,
+  inHand: NoteVoice,
+): boolean | null {
+  const rests = restsIn(draft, layer, span, inHand)
+  return rests.length === 0 ? null : !rests.every(({ hidden }) => hidden)
+}
+
+export function hideRests(
+  draft: Draft,
+  layer: NoteLayer,
+  span: Where,
+  inHand: NoteVoice,
+  turnsOn = restsTurnHidden(draft, layer, span, inHand) ?? true,
+): Draft {
+  return restsIn(draft, layer, span, inHand)
+    .filter(({ hidden }) => hidden !== turnsOn)
+    .reduce(
+      (now, { at, voice }) =>
+        restMarked(now, layer, at, voice, (was) => {
+          const { hidden = [], ...others } = was ?? {}
+          const next = turnsOn
+            ? [...hidden, 'rest' as const]
+            : hidden.filter((kind) => kind !== 'rest')
+          const marks = next.length > 0 ? { ...others, hidden: next } : others
+          return Object.keys(marks).length > 0 ? marks : undefined
+        }) ?? now,
+      draft,
+    )
 }
 
 interface RestPlace {

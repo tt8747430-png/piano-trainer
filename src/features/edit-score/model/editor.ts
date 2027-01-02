@@ -152,7 +152,8 @@ import {
   setParagraphStyle,
   toggleNumeral,
   toggleNashville,
-  hideRest,
+  hideRests,
+  restsTurnHidden,
 } from './marks'
 import {
   copyMark,
@@ -703,6 +704,7 @@ const TOGGLES = [
   'courtesy',
   'answer',
   'beam',
+  'hide',
 ] as const satisfies readonly Keyed['type'][]
 
 type Toggle = Extract<Keyed, { readonly type: (typeof TOGGLES)[number] }>
@@ -809,6 +811,8 @@ function turnsOnAt(state: EditorState, layer: NoteLayer, action: Toggle): boolea
       return unlessAll((notes) => carriesAccidental(notes, action.accidental))
     case 'courtesy':
       return unlessAll((notes) => carriesCourtesy(notes, action.look))
+    case 'hide':
+      return restsTurnHidden(state.draft, layer, chosenSpan(here), state.voice)
     case 'answer':
       return answerTurnsOn(spellNotes(here), action.of ?? 'notes')
     case 'beam': {
@@ -1724,14 +1728,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'hide':
       return layer === 'chords'
         ? chordLooked(state, 'hidden')
-        : noteEdit(
-            state,
-            (d, l, w) => {
-              const tick = typeof w === 'number' ? w : 'from' in w ? w.from : null
-              return tick === null ? d : hideRest(d, l, tick, state.voice)
-            },
-            chosenSpan,
-          )
+        : noteEdit(state, (d, l, w) => hideRests(d, l, w, state.voice, action.turnsOn), chosenSpan)
     case 'answer':
       return layer === 'chords'
         ? chordLooked(state, 'answer')

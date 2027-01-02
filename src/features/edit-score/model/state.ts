@@ -393,7 +393,7 @@ export type EditorAction =
   | { readonly type: 'stem'; readonly side: StemSide | null }
   | { readonly type: 'stemLength'; readonly by: number; readonly joins?: boolean }
   | { readonly type: 'tupletSide'; readonly side: CurveSide }
-  | { readonly type: 'hide' }
+  | { readonly type: 'hide'; readonly turnsOn?: boolean }
   | { readonly type: 'answer'; readonly of?: AnswerPart; readonly turnsOn?: boolean }
   | { readonly type: 'nudge'; readonly by: number }
   | {

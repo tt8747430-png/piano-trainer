@@ -70,7 +70,7 @@ import { isMarkIn, markFlaggable, markMoved, nudgeable } from './mark-edits'
 import { isChorus } from './lyrics'
 import { answerState } from './answers'
 import { markOn, notesMarked, takesMark } from './mark-on'
-import { characterFlagsOf, type MarkChoice, type TextFlag } from './marks'
+import { characterFlagsOf, restsTurnHidden, type MarkChoice, type TextFlag } from './marks'
 import {
   canMeetNext,
   canSplit,
@@ -760,10 +760,21 @@ const meets = (fit: 'extend' | 'shorten') => (editor: EditorState) =>
     'reason.nothingToMeet',
   )
 
+function restsTurn(editor: EditorState): readonly boolean[] {
+  const { draft, layer, mark, selection } = editor
+  if (mark || layer === 'chords') return []
+  return selectedStaves(draft, layer, selection).flatMap(
+    (staff) =>
+      restsTurnHidden(draft, staff, chosenSpan({ ...editor, layer: staff }), editor.voice) ?? [],
+  )
+}
+
 const hiding = (editor: EditorState): CommandState => {
+  const rests = restsTurn(editor)
   const chord = editor.layer === 'chords' && editor.mark === null ? chordToLook(editor) : undefined
-  const can = markFlaggable(editor.mark) || chord !== undefined
+  const can = markFlaggable(editor.mark) || chord !== undefined || rests.length > 0
   const hidden =
+    (rests.length > 0 && !rests.includes(true)) ||
     (editor.mark !== null && isMarkIn(editor.draft, editor.mark, 'hidden')) ||
     chord?.look === 'hidden'
   return when(can, 'reason.noHide', hidden)
