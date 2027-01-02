@@ -1,7 +1,7 @@
 import { isOneOf } from '@piano/ui/lib'
 import { contentHash, isRecord } from '@/shared/lib'
 import { KEY_TAKEN, type NetOptions, statusError } from '../network'
-import { requestsTo, answered, accepted, toJson, type Backend } from '../supabase'
+import { requestsTo, answered, accepted, everyRow, toJson, type Backend } from '../supabase'
 import {
   DRAFT_CHANGED,
   DRAFTED_KINDS,
@@ -64,22 +64,25 @@ export function createSupabaseContentEditing(
             meta: toJson(meta),
           }),
         )
-        accepted(
-          await client.from('content_drafts').insert({
-            kind,
-            id,
-            body: toJson(body),
-            meta: toJson(meta),
-          }),
-        )
+        const drafted = await client.from('content_drafts').insert({
+          kind,
+          id,
+          body: toJson(body),
+          meta: toJson(meta),
+        })
+        if (drafted.error) await client.from('content_items').delete().eq('kind', kind).eq('id', id)
+        accepted(drafted)
       }),
     drafts: () =>
       ask(async (client) => {
-        const data = answered(
-          await client
+        const data = await everyRow((from, to) =>
+          client
             .from('content_drafts')
             .select('kind, id, meta, updated_at, content_items(status)')
-            .order('updated_at', { ascending: false }),
+            .order('updated_at', { ascending: false })
+            .order('kind')
+            .order('id')
+            .range(from, to),
         )
         return data.flatMap((row) =>
           isDraftedKind(row.kind)

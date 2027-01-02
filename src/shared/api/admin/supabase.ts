@@ -52,13 +52,19 @@ export function createSupabaseAdmin(backend: Backend, options?: NetOptions): Adm
       }),
     groups: () =>
       ask(async (client) => {
-        const data = answered(
-          await client.from('groups').select('id, name, group_members(user_id)').order('name'),
+        const groups = answered(await client.from('groups').select('id, name').order('name'))
+        const members = await everyRow((from, to) =>
+          client
+            .from('group_members')
+            .select('group_id, user_id')
+            .order('group_id')
+            .order('user_id')
+            .range(from, to),
         )
-        return data.map((group) => ({
-          id: group.id,
-          name: group.name,
-          members: group.group_members.map((member) => member.user_id),
+        return groups.map(({ id, name }) => ({
+          id,
+          name,
+          members: members.flatMap(({ group_id, user_id }) => (group_id === id ? [user_id] : [])),
         }))
       }),
     createGroup: (name) =>
@@ -118,13 +124,16 @@ export function createSupabaseAdmin(backend: Backend, options?: NetOptions): Adm
       }),
     reports: () =>
       ask(async (client) => {
-        const data = answered(
-          await client
+        const data = await everyRow((from, to) =>
+          client
             .from('public_reports')
             .select(
               'item_id, reporter_id, reason, note, reported_at, public_items(title, author_id, author_name, hidden)',
             )
-            .order('reported_at', { ascending: false }),
+            .order('reported_at', { ascending: false })
+            .order('item_id')
+            .order('reporter_id')
+            .range(from, to),
         )
         return data.flatMap((row): Report[] =>
           row.public_items
@@ -179,14 +188,16 @@ export function createSupabaseAdmin(backend: Backend, options?: NetOptions): Adm
             .limit(NEWEST_KEPT),
         )
         const songs = data.flatMap(({ action, target }) => (SONG_ACTS.has(action) ? [target] : []))
-        const { data: found } =
+        const found =
           songs.length > 0
-            ? await client
-                .from('public_items')
-                .select('id, title')
-                .in('id', [...new Set(songs)])
-            : { data: [] }
-        const titles = new Map(found?.map(({ id, title }) => [id, title]))
+            ? answered(
+                await client
+                  .from('public_items')
+                  .select('id, title')
+                  .in('id', [...new Set(songs)]),
+              )
+            : []
+        const titles = new Map(found.map(({ id, title }) => [id, title]))
         return data.map(({ at, admin_id, action, target, detail }) => ({
           at,
           adminId: admin_id,
