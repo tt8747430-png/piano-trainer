@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from 'vitest'
-import { pageFontFaces } from './page-fonts'
+import { pageFontFaces, setPageText } from './page-fonts'
 import { svgElement } from './svg-namespace'
 
 const added: Element[] = []
@@ -25,4 +25,22 @@ it('reads the page’s fonts beside a style sheet of another site', async () => 
   text.style.fontFamily = 'Kept'
   svg.append(text)
   expect(await pageFontFaces(svg)).toContain('Kept')
+})
+
+it('makes a chord symbol smaller for the next one in its row, not for the numeral under it', async () => {
+  const holder = document.createElement('div')
+  const harm = (x: number, y: number, said: string) =>
+    `<g class="harm"><text x="${x}" y="${y}" font-size="0px"><tspan font-size="400px">${said}</tspan></text></g>`
+  holder.innerHTML = `<svg width="600" height="200" viewBox="0 0 6000 2000"><g class="system">${[
+    harm(100, 500, 'Cmaj7'),
+    harm(100, 1800, 'Imaj7'),
+    harm(3000, 500, 'B♭m7♭5'),
+    harm(3000, 1800, 'vii'),
+    harm(3600, 500, 'E♭7'),
+  ].join('')}</g></svg>`
+  const svg = holder.querySelector('svg')
+  if (!svg) throw new Error('no svg')
+  await setPageText(svg, { width: 6000 })
+  const sizes = [...svg.querySelectorAll('tspan')].map((run) => run.getAttribute('font-size'))
+  expect(sizes.map((size) => size === '400px')).toEqual([true, true, false, true, true])
 })

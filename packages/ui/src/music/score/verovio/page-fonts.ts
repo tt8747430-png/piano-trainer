@@ -32,9 +32,11 @@ function keepChordsApart(svg: SVGSVGElement): void {
       .map((text) => ({ text, box: text.getBoundingClientRect() }))
       .toSorted((a, b) => a.box.left - b.box.left)
     chords.forEach(({ text, box }, at) => {
-      const next = chords[at + 1]?.box.left
-      if (next === undefined) return
-      const room = next - box.left - gap
+      const next = chords
+        .slice(at + 1)
+        .find((each) => each.box.top < box.bottom && each.box.bottom > box.top)
+      if (!next) return
+      const room = next.box.left - box.left - gap
       if (room < box.width) scaleText(text, Math.max(LEAST_CHORD, room / box.width))
     })
   }
