@@ -141,3 +141,27 @@ it('gives a learner no Edit on a lesson of the app that stands in no level, and 
   await expect.element(page.getByRole('dialog').getByText('Share link')).toBeVisible()
   expect(page.getByRole('button', { name: 'Edit' }).elements()).toHaveLength(0)
 })
+
+it('asks a lesson’s questions afresh once its progress is reset', async () => {
+  const question = {
+    kind: 'question',
+    ask: { en: 'Play C.', ru: 'Сыграйте до.' },
+    answer: { notes: ['C'] },
+  } as const
+  const body = {
+    id: 'first-sounds',
+    title: { en: 'First sounds', ru: 'Первые звуки' },
+    summary: { en: 'One note.', ru: 'Одна нота.' },
+    sections: [{ heading: { en: 'Try it', ru: 'Попробуйте' }, blocks: [question] }],
+  }
+  keepContent([{ kind: 'lesson', id: 'first-sounds', version: 'later', body }])
+  await opened('/lessons/first-sounds')
+  await page.getByRole('button', { name: 'Show answer' }).click()
+  await expect.element(page.getByText('The answer is on the keys')).toBeVisible()
+  await openSettings()
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /Reset progress/ })
+    .click()
+  await expect.element(page.getByText('Show answer')).toBeInTheDocument()
+})

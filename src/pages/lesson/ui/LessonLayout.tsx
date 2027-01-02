@@ -1,7 +1,7 @@
 import { Settings } from 'lucide-react'
 import { useLocale, unbroken, SLOT_HOOK } from '@piano/ui/lib'
 import { Link, type LinkProps } from '@tanstack/react-router'
-import { type ReactElement, type ReactNode } from 'react'
+import { useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Lesson } from '@/entities/lesson'
 import type { StepId } from '@/entities/step'
@@ -27,6 +27,16 @@ interface WayLink {
 export interface LessonTrack {
   readonly up: UpLink
   readonly next: WayLink
+}
+
+function useFreshStarts(sectionsRead: number): number {
+  const [before, setBefore] = useState(sectionsRead)
+  const [starts, setStarts] = useState(0)
+  if (before !== sectionsRead) {
+    setBefore(sectionsRead)
+    if (sectionsRead === 0) setStarts(starts + 1)
+  }
+  return starts
 }
 
 export function LessonLayout({
@@ -57,6 +67,7 @@ export function LessonLayout({
   const learned = useProgress(selectIsLearned(step))
   const readThrough = useProgress(selectIsReadThrough(step, lesson.sections.length))
   const sectionsRead = useProgress(selectSectionsRead(step))
+  const freshStarts = useFreshStarts(sectionsRead.length)
   const summary = unbroken(localText(lesson.summary, locale))
   const title = localText(lesson.title, locale)
   const goOn = () => {
@@ -81,7 +92,7 @@ export function LessonLayout({
         titleStyle="on-page"
       />
       <LessonView
-        key={step}
+        key={`${step} ${freshStarts}`}
         lesson={lesson}
         up={track.up}
         onward={{

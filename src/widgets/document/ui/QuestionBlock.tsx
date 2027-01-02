@@ -1,4 +1,4 @@
-import { useListFormat, useNoteName, type LocalText } from '@piano/ui/lib'
+import { useInSight, useListFormat, useNoteName, type LocalText } from '@piano/ui/lib'
 import { Mic } from 'lucide-react'
 import {
   useEffect,
@@ -34,14 +34,12 @@ export function QuestionBlock({
   ask,
   said,
   answer,
-  listening,
   onDone,
   ref,
 }: {
   ask: LocalText
   said: LessonAnswer
   answer: QuestionAnswer
-  listening: boolean
   onDone?: () => void
   ref?: Ref<AskedQuestion>
 }) {
@@ -82,8 +80,9 @@ export function QuestionBlock({
     if (!figure.current) throw new Error('A question is asked before it is drawn')
     return { figure: figure.current, waiting, play }
   })
-  const microphone = useMicrophoneNotes(listening && waiting, play)
-  const hearing = waiting && microphone.listening.kind === 'on'
+  const heard = useInSight(figure) && waiting
+  const microphone = useMicrophoneNotes(heard, play)
+  const hearing = heard && microphone.listening.kind === 'on'
   const why = state.stage === 'wrong' ? whyWrong(state, answer) : null
   const wrongLine =
     why === null

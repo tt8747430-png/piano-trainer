@@ -16,7 +16,7 @@ function Body({ compiled }: { compiled: Compiled }) {
   const locale = useLocale()
   switch (compiled.kind) {
     case 'lesson':
-      return <LessonSections lesson={compiled.value} listening={-1} />
+      return <LessonSections lesson={compiled.value} />
     case 'course':
       return (
         <>

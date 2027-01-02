@@ -16,7 +16,7 @@ export function RichText({
   question,
 }: {
   sections: readonly Section[]
-  question?: (block: Question, id: string, section: number) => ReactNode
+  question?: (block: Question, id: string) => ReactNode
 }) {
   const locale = useLocale()
   return sections.map((section, s) => (
@@ -31,7 +31,7 @@ export function RichText({
       {section.blocks.map((block, b) => {
         const id = questionId(s, b)
         return block.kind === 'question' ? (
-          question?.(block, id, s)
+          question?.(block, id)
         ) : (
           <LessonBlock key={id} block={block} />
         )

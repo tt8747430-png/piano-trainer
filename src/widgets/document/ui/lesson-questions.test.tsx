@@ -1,4 +1,5 @@
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
+import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { blankLesson, type Lesson } from '@/entities/lesson'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
@@ -27,7 +28,7 @@ const LESSON: Lesson = {
   ],
 }
 
-async function asked(listening = 0) {
+async function asked() {
   const keyboard = pretendKeyboard()
   const { container } = await render(
     <ServicesProvider
@@ -38,7 +39,7 @@ async function asked(listening = 0) {
       }}
     >
       <SettingsStoreProvider store={createSettingsStore()}>
-        <LessonSections lesson={LESSON} listening={listening} />
+        <LessonSections lesson={LESSON} />
       </SettingsStoreProvider>
     </ServicesProvider>,
   )
@@ -69,12 +70,6 @@ it('sends the played keys to one question at a time, in order', async () => {
   await expect.poll(stages).toEqual(['right', 'right'])
 })
 
-it('hears the played keys for a question in sight while another section is being read', async () => {
-  const { strike, stages } = await asked(1)
-  strike(60, 64, 67)
-  await expect.poll(stages).toEqual(['right', 'choosing'])
-})
-
 it('keeps a key chosen when it is played again', async () => {
   const { strike, stages, lines } = await asked()
   strike(60, 64)
@@ -88,4 +83,21 @@ it('shows an answer played in another octave', async () => {
   strike(36, 52, 55)
   await expect.poll(stages).toEqual(['right', 'choosing'])
   await expect.poll(() => inSight(0, 36, 52, 55)).toBe(true)
+})
+
+it('listens to the microphone for a question in sight, and lets it go once it is scrolled away', async () => {
+  const open = vi
+    .spyOn(navigator.mediaDevices, 'getUserMedia')
+    .mockReturnValue(new Promise(() => {}))
+  await asked()
+  const microphone = page.getByRole('button', { name: /microphone/i }).first()
+  await microphone.click()
+  await expect.poll(() => open.mock.calls.length).toBe(1)
+  const figure = microphone.element().closest('figure')
+  if (!figure) throw new Error('no question')
+  figure.style.translate = '0 -3000px'
+  await expect.element(microphone).toHaveAttribute('aria-pressed', 'false')
+  figure.style.translate = 'none'
+  await expect.element(microphone).toHaveAttribute('aria-pressed', 'true')
+  await expect.poll(() => open.mock.calls.length).toBe(2)
 })

@@ -192,11 +192,9 @@ function OpenQuestions({
 
 export function LessonSections({
   lesson,
-  listening,
   onDone,
 }: {
   lesson: Lesson
-  listening: number
   onDone?: (question: string) => void
 }) {
   const answers = useMemo(() => questionAnswers(lesson), [lesson])
@@ -204,7 +202,7 @@ export function LessonSections({
   return (
     <RichText
       sections={lesson.sections}
-      question={(block, id, section) => {
+      question={(block, id) => {
         const answer = answers.get(id)
         if (!answer) throw new RangeError(`A lesson's question at ${id} has no answer`)
         const asked = (
@@ -214,7 +212,6 @@ export function LessonSections({
             ask={block.ask}
             said={block.answer}
             answer={answer}
-            listening={section === listening}
             onDone={() => onDone?.(id)}
           />
         )
@@ -272,7 +269,7 @@ export function LessonView({
     <Glossed value={glossed}>
       <div className="mx-auto flex w-full min-w-0 flex-col gap-8 lg:max-w-190">
         {head}
-        <LessonSections lesson={lesson} listening={at} onDone={answered} />
+        <LessonSections lesson={lesson} onDone={answered} />
         {open ? <OpenQuestions lesson={lesson} open={open} /> : null}
         {lesson.sections.length > 0 ? (
           <LessonBar lesson={lesson} at={at} up={up} onward={onward} />

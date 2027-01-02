@@ -15,7 +15,7 @@ await allLocalesReady()
 
 const C4 = midi(60)
 
-const block = (listening: boolean) => (
+const block = (
   <ServicesProvider
     services={{ audio: createWebAudioOutput(), midi: null, arranger: createWebArranger() }}
   >
@@ -29,14 +29,13 @@ const block = (listening: boolean) => (
           inOrder: false,
           opensAt: C4,
         }}
-        listening={listening}
       />
     </SettingsStoreProvider>
   </ServicesProvider>
 )
 
 it('offers another try only once there is something to try again, and keeps the focus', async () => {
-  await render(block(false))
+  await render(block)
   const again = page.getByRole('button', { name: 'Retry' })
   const show = page.getByRole('button', { name: 'Show answer' })
   await expect.element(show).toBeVisible()
@@ -50,7 +49,7 @@ it('offers another try only once there is something to try again, and keeps the 
 
 it('shows the microphone as on only while the question waits for an answer', async () => {
   vi.spyOn(navigator.mediaDevices, 'getUserMedia').mockReturnValue(new Promise(() => {}))
-  await render(block(true))
+  await render(block)
   const microphone = page.getByRole('button', { name: /microphone/i })
   await microphone.click()
   await expect.element(microphone).toHaveAttribute('aria-pressed', 'true')
@@ -63,7 +62,7 @@ it('shows the microphone as on only while the question waits for an answer', asy
 
 it('goes on hearing the microphone after a wrong answer', async () => {
   vi.spyOn(navigator.mediaDevices, 'getUserMedia').mockReturnValue(new Promise(() => {}))
-  await render(block(true))
+  await render(block)
   const microphone = page.getByRole('button', { name: /microphone/i })
   await microphone.click()
   await page.getByRole('button', { name: /^D ?4/ }).click()
@@ -73,7 +72,7 @@ it('goes on hearing the microphone after a wrong answer', async () => {
 })
 
 it('prints no key names until it is answered', async () => {
-  const { container } = await render(block(false))
+  const { container } = await render(block)
   const printed = () =>
     elementsIn(container, '[data-glyph]', HTMLElement).map((name) =>
       name.getAttribute('data-glyph'),
@@ -87,7 +86,7 @@ it('prints no key names until it is answered', async () => {
 it('brings what it says about an answer into sight', async () => {
   await render(
     <div data-testid="lesson" style={{ height: 240, overflow: 'auto' }}>
-      {block(false)}
+      {block}
       <div style={{ height: 600 }} />
     </div>,
   )
