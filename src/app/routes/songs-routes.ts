@@ -21,7 +21,7 @@ const songsRoute = createRoute({
 const publicSongRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/songs/public/$itemId',
-  staticData: { pending: 'score' },
+  staticData: { engraves: true, pending: 'score' },
   component: lazyRouteComponent(songsScreens, 'PublicSongPage'),
 })
 const groupsRoute = createRoute({
@@ -51,14 +51,14 @@ const sharedPlaylistRoute = createRoute({
 const sharedSongRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/songs/shared',
-  staticData: { pending: 'score' },
+  staticData: { engraves: true, pending: 'score' },
   validateSearch: validateSharedSongSearch,
   component: lazyRouteComponent(songsScreens, 'SharedSongPage'),
 })
 const pieceRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/songs/$pieceId',
-  staticData: { pending: 'song' },
+  staticData: { engraves: true, pending: 'song' },
   notFoundComponent: notFoundIn('songs'),
   beforeLoad: async ({ params, context }) => {
     const { entryIn, shelfOf } = await songsScreens()

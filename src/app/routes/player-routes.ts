@@ -69,7 +69,7 @@ const playerRoute = createRoute({
   path: '/play/$pieceId',
   notFoundComponent: notFoundIn('songs'),
   ...playerSearch,
-  staticData: { pending: 'player', remembered: true },
+  staticData: { engraves: true, pending: 'player', remembered: true },
   beforeLoad: async (context) => {
     const { pieceIn } = await playerScreens()
     if (!pieceIn(context.context.songs, context.context.pieces.getState(), context.params.pieceId))
@@ -84,7 +84,7 @@ const walkRoute = createRoute({
   path: '/play/walk',
   notFoundComponent: notFoundIn('scales'),
   ...walkSearch,
-  staticData: { pending: 'run', remembered: true },
+  staticData: { engraves: true, pending: 'run', remembered: true },
   beforeLoad: (context) => {
     if (!scaleHasChords(context.search.kind)) throw notFound()
     restoreWalk(context)
@@ -96,14 +96,14 @@ const chromaticRoute = createRoute({
   path: '/play/chromatic',
   ...chromaticSearch,
   beforeLoad: restoreView(readChromaticSearch, CHROMATIC_KEPT),
-  staticData: { pending: 'run', remembered: true },
+  staticData: { engraves: true, pending: 'run', remembered: true },
   component: lazyRouteComponent(playerScreens, 'ChromaticPlayerPage'),
 })
 const sightReadingRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/practice/sight-reading',
   ...sightReadingSearch,
-  staticData: { pending: 'run', remembered: SIGHT_READING_KEPT },
+  staticData: { engraves: true, pending: 'run', remembered: SIGHT_READING_KEPT },
   beforeLoad: (context) => {
     restoreSightReading(context)
     dealPiece(context)
@@ -114,7 +114,7 @@ const melodiesByEarRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/practice/melodies-by-ear',
   ...melodySearch,
-  staticData: { pending: 'run', remembered: MELODY_KEPT },
+  staticData: { engraves: true, pending: 'run', remembered: MELODY_KEPT },
   beforeLoad: (context) => {
     restoreMelody(context)
     dealPiece(context)
@@ -126,7 +126,7 @@ const jamRoute = createRoute({
   path: '/play/jam',
   ...jamSearch,
   beforeLoad: restoreView(readJamSearch, JAM_KEPT),
-  staticData: { pending: 'run', remembered: true },
+  staticData: { engraves: true, pending: 'run', remembered: true },
   component: lazyRouteComponent(playerScreens, 'JamPlayerPage'),
 })
 const progressionPlayerRoute = createRoute({
@@ -134,7 +134,7 @@ const progressionPlayerRoute = createRoute({
   path: '/play/progression',
   ...progressionPlayerSearch,
   beforeLoad: restoreView(readProgressionPlayerSearch, PROGRESSION_KEPT),
-  staticData: { pending: 'run', remembered: true },
+  staticData: { engraves: true, pending: 'run', remembered: true },
   component: lazyRouteComponent(playerScreens, 'ProgressionPlayerPage'),
 })
 const exerciseRoute = createRoute({
@@ -142,7 +142,7 @@ const exerciseRoute = createRoute({
   path: '/play/exercise/$exerciseId',
   notFoundComponent: notFoundIn('exercises'),
   ...exerciseSearch,
-  staticData: { pending: 'run', remembered: true },
+  staticData: { engraves: true, pending: 'run', remembered: true },
   beforeLoad: async (context) => {
     const { isExerciseId } = await playerScreens()
     if (!isExerciseId(context.params.exerciseId)) throw notFound()
@@ -153,7 +153,7 @@ const exerciseRoute = createRoute({
 const exampleEditRoute = createRoute({
   getParentRoute: () => fullScreenRoute,
   path: '/lessons/$lessonId/example',
-  staticData: { pending: 'player' },
+  staticData: { engraves: true, pending: 'player' },
   notFoundComponent: notFoundIn('learn'),
   ...exampleSearch,
   beforeLoad: async ({ params, context }) => {
@@ -164,7 +164,7 @@ const exampleEditRoute = createRoute({
 const editRoute = createRoute({
   getParentRoute: () => fullScreenRoute,
   path: '/edit/$pieceId',
-  staticData: { pending: 'player' },
+  staticData: { engraves: true, pending: 'player' },
   notFoundComponent: notFoundIn('songs'),
   ...editSearch,
   beforeLoad: async ({ params, context }) => {
@@ -177,7 +177,7 @@ const editRoute = createRoute({
 const takeRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/edit/$pieceId/takes/$takeId',
-  staticData: { pending: 'column' },
+  staticData: { engraves: true, pending: 'column' },
   notFoundComponent: TakeNotFound,
   beforeLoad: async ({ params, context }) => {
     const { editableIn, takeIn } = await playerScreens()

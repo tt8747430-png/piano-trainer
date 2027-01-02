@@ -16,7 +16,7 @@ import {
   type TimedNote,
 } from '@piano/music/notation'
 import { drawScore, pageGraphics } from '../draw'
-import type { PageSetup } from '../toolkit'
+import type { PageSetup } from '../engrave-options'
 
 export const BEAT = TICKS_PER_BEAT
 export const BAR = 4 * BEAT

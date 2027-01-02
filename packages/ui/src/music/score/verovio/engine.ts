@@ -1,6 +1,6 @@
 import { engravedCache } from './engraved-cache'
 import { engraverWorker } from './engraver-worker'
-import type { EngraveOptions } from './toolkit'
+import type { EngraveOptions } from './engrave-options'
 
 const inWorker = engraverWorker(
   () => new Worker(new URL('./verovio.worker.ts', import.meta.url), { type: 'module' }),

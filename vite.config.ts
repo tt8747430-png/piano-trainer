@@ -20,6 +20,7 @@ import { reloadOnStaleCode } from './src/app/stale-code.ts'
 import { reloadNewest } from './src/app/update-prompt/reload-newest.ts'
 import { contentSnapshot } from './scripts/content/snapshot-plugin.ts'
 import { KIT_OPTIONS_MODULE, kitOptions } from './scripts/kit-options.ts'
+import { verovioBinary } from './scripts/verovio-binary.ts'
 import { ownFrame } from './src/shared/lib/testing/own-frame.ts'
 import { THEME_ATTRIBUTE } from './packages/tokens/theme-attribute.ts'
 import { THEME_COLORS } from './src/shared/config/theme-colors.ts'
@@ -248,6 +249,7 @@ export default defineConfig({
     staleCodeReload(),
     preloadFonts(),
     launchMarkFirst(),
+    verovioBinary(),
     VitePWA({
       includeManifestIcons: false,
       manifest: {
@@ -297,6 +299,7 @@ export default defineConfig({
       workbox,
     }),
   ],
+  worker: { format: 'es', plugins: () => [verovioBinary()] },
   resolve: {
     alias: { '@': fromRoot('./src') },
   },

@@ -11,7 +11,7 @@ const SAMPLES = SAMPLES_BASE.slice(1)
 
 export const PRECACHED_FILES = {
   globPatterns: [
-    '**/*.{js,css,html,svg,png,webp,ico,woff2,m4a,wav,glb}',
+    '**/*.{js,css,html,svg,png,webp,ico,woff2,m4a,wav,glb,wasm}',
     `${SAMPLES}*/${SAMPLE_MANIFEST}`,
   ],
   globIgnores: [

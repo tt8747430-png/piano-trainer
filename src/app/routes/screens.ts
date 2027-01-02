@@ -1,7 +1,9 @@
 import { withWords } from './with-words'
 
 const warmCovers = () =>
-  void import('./warm-openings').then(({ warmOpenings }) => warmOpenings()).catch(() => undefined)
+  void import('./warm-scores').then(({ warmOpenings }) => warmOpenings()).catch(() => undefined)
+export const startEngraver = () =>
+  void import('./warm-scores').then(({ warmEngraver }) => warmEngraver()).catch(() => undefined)
 export const homeScreens = () => {
   warmCovers()
   return withWords(import('@/pages/learn'), ['learn', 'music'])

@@ -1,4 +1,4 @@
-import type { EngraveOptions } from './toolkit'
+import type { EngraveOptions } from './engrave-options'
 
 export type EngraverRequest =
   | { readonly id: number; readonly mei: string; readonly options: EngraveOptions }

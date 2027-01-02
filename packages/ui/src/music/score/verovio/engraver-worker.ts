@@ -1,5 +1,5 @@
 import type { EngraverReply, EngraverRequest } from './engraver-messages'
-import type { EngraveOptions } from './toolkit'
+import type { EngraveOptions } from './engrave-options'
 
 type OpenWorker = () => Pick<Worker, 'postMessage' | 'terminate' | 'onmessage' | 'onerror'>
 

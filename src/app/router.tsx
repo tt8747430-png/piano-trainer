@@ -10,7 +10,7 @@ import { type RouterContext, rootRoute, shellRoute, fullScreenRoute } from './ro
 import { learnRoutes } from './routes/learn-routes'
 import { playerRoutes } from './routes/player-routes'
 import { practiceRoutes } from './routes/practice-routes'
-import { songsScreens } from './routes/screens'
+import { songsScreens, startEngraver } from './routes/screens'
 import { settingsRoutes } from './routes/settings-routes'
 import { songsRoutes } from './routes/songs-routes'
 
@@ -47,6 +47,9 @@ export function createAppRouter({
     defaultPendingMs: 300,
     scrollRestoration: true,
     scrollToTopSelectors: [FULL_SCREEN_SCROLLER],
+  })
+  router.subscribe('onBeforeLoad', ({ toLocation }) => {
+    if (router.matchRoutes(toLocation).at(-1)?.staticData.engraves) startEngraver()
   })
   router.subscribe('onResolved', ({ toLocation }) => {
     opened = toLocation.pathname
@@ -100,6 +103,7 @@ declare module '@tanstack/react-router' {
   }
   interface StaticDataRouteOption {
     pending?: PendingShape
+    engraves?: true
     fullScreen?: true
     edgeToEdge?: true
     remembered?: true | readonly string[]

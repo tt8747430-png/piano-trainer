@@ -1,7 +1,11 @@
-const startEngraver = () => import('./verovio/engine').then((engine) => engine.warmEngraver())
+import { warmEngraver } from './verovio/engine'
 
-export const loadEngravedScore = () =>
-  Promise.all([import('./EngravedScore'), startEngraver()]).then(([module]) => module)
+export const loadEngravedScore = () => {
+  warmEngraver()
+  return import('./EngravedScore')
+}
 
-export const loadOpenings = () =>
-  Promise.all([import('./opening-picture'), startEngraver()]).then(([module]) => module)
+export const loadOpenings = () => {
+  warmEngraver()
+  return import('./opening-picture')
+}

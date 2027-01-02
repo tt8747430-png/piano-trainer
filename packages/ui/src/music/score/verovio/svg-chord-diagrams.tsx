@@ -29,7 +29,7 @@ import { capoLine, chordNamePx } from '../label-row'
 import { numbers } from './svg-glyphs'
 import { BEFORE_ANCHOR } from './svg-letters'
 import { svgElement } from './svg-namespace'
-import { LYRIC_SIZE, PER_MM, type PageSetup } from './toolkit'
+import { LYRIC_SIZE, PER_MM, type PageSetup } from './engrave-options'
 
 const PER_PX = PER_MM / PX_PER_MM
 const UNITS_PER_STAFF = 8

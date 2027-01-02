@@ -77,6 +77,7 @@ export {
 export { KEY_PLACES, KEY_SECTORS, placesApart } from './key-sectors'
 export { useWheelSectors } from './use-wheel-sectors'
 export { WHEEL_SIZE, wheelLabelAt, wheelSector } from './wheel-sector'
+export { warmEngraver } from './score/verovio/engine'
 export { ScoreSkeleton } from './score/ScoreSkeleton'
 export { SheetStatus } from './score/SheetStatus'
 export { TempoPicker, type TempoValue } from './pickers/TempoPicker'

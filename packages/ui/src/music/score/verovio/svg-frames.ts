@@ -7,7 +7,7 @@ import {
 } from '@piano/music/notation'
 import { namedFamily } from './svg-letters'
 import { svgElement } from './svg-namespace'
-import { PER_MM, type PageSetup } from './toolkit'
+import { PER_MM, type PageSetup } from './engrave-options'
 
 const PER_POINT = (25.4 / 72) * PER_MM
 const LINE = 1.25

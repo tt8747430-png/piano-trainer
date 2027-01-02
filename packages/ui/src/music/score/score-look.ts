@@ -9,7 +9,7 @@ import {
 import type { CapoLook } from '@piano/music/arrangement'
 import { createContext, use } from 'react'
 import type { BarNumberLook } from './bar-labels'
-import type { PageSetup } from './verovio/toolkit'
+import type { PageSetup } from './verovio/engrave-options'
 
 export interface ScoreLook {
   readonly font: PageSetup['font']
