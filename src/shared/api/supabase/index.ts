@@ -1,6 +1,7 @@
 export type { PianoClient } from './client'
 export { lazyBackend, type Backend } from './backend'
 export type { DocumentTableName, Json } from './database.types'
+export { sessionKey } from './session-key'
 export { isJson, toJson } from './json'
 export { avatarAddress, avatarsBucket, isUploadedAvatar } from './avatars'
 export { accepted, answered, everyRow, requestsTo, signedInId } from './requests'

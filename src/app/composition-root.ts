@@ -139,7 +139,7 @@ import { netResult } from '@/shared/api/network'
 import { createWebAudioOutput } from '@/shared/api/audio'
 import { i18n } from '@/shared/i18n'
 import { say } from '@piano/ui'
-import { createSupabaseAuth, type AuthGateway } from '@/shared/api/auth'
+import { createSupabaseAuth, savedAccount, type AuthGateway } from '@/shared/api/auth'
 import {
   createBrowserContentCache,
   createSupabaseContentRemote,
@@ -151,7 +151,7 @@ import {
 } from '@/shared/api/content'
 import { patternItemId, songCollectionSource } from '@/features/manage-items'
 import { createWebArranger, createWebMidi, hasWebMidi } from '@/shared/api/midi'
-import { lazyBackend, type Backend } from '@/shared/api/supabase'
+import { lazyBackend, sessionKey, type Backend } from '@/shared/api/supabase'
 import { createSupabaseGroups, type GroupsPort } from '@/shared/api/groups'
 import { createSupabaseChordShare, type ChordSharePort } from '@/shared/api/chord-share'
 import { createSupabaseProfile, type ProfilePort } from '@/shared/api/profile'
@@ -464,8 +464,11 @@ export interface Ports {
   readonly contentSources: ContentSourcesPort
 }
 
+export const accountSavedHere = () =>
+  savedAccount(() => window.localStorage.getItem(sessionKey(import.meta.env.VITE_SUPABASE_URL)))
+
 export const createPorts = (backend: Backend): Ports => ({
-  auth: createSupabaseAuth(backend),
+  auth: createSupabaseAuth(backend, { saved: accountSavedHere }),
   publicLibrary: createSupabasePublicLibrary(backend),
   profile: createSupabaseProfile(backend),
   groups: createSupabaseGroups(backend),

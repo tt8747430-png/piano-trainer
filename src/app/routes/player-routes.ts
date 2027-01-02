@@ -168,6 +168,7 @@ const editRoute = createRoute({
   notFoundComponent: notFoundIn('songs'),
   ...editSearch,
   beforeLoad: async ({ params, context }) => {
+    void context.signedIn().catch(() => undefined)
     const { editableIn } = await playerScreens()
     if (!editableIn(context.songs, context.pieces.getState(), params.pieceId)) return
     await ensureContent(context.content, 'piece', params.pieceId)

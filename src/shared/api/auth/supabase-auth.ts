@@ -1,22 +1,10 @@
-import type { User } from '@supabase/supabase-js'
 import { statusError, type NetOptions } from '../network'
 import { requestsTo, answered, accepted, type Backend } from '../supabase'
-import type { Account, AccountRole, AuthGateway } from './types'
+import { accountOf } from './account-of'
+import type { Account, AuthGateway } from './types'
 import type { AppPath } from '@/shared/lib'
 
 const AUTH_CALLBACK: AppPath = '/auth/callback'
-
-const roleOf = (user: User): AccountRole => {
-  const role: unknown = user.app_metadata.role
-  return role === 'admin' || role === 'editor' ? role : 'learner'
-}
-
-const accountOf = (user: User): Account => ({
-  id: user.id,
-  email: user.email ?? '',
-  name: typeof user.user_metadata.name === 'string' ? user.user_metadata.name : '',
-  role: roleOf(user),
-})
 
 function answer<R extends { data: unknown; error: Error | null }>(
   response: R,
@@ -36,12 +24,15 @@ export function createSupabaseAuth(
   backend: Backend,
   {
     callback = `${window.location.origin}${AUTH_CALLBACK}`,
+    saved = () => 'ask',
     ...options
-  }: NetOptions & { callback?: string } = {},
+  }: NetOptions & { callback?: string; saved?: () => Account | null | 'ask' } = {},
 ): AuthGateway {
   const { ask, askSignedIn } = requestsTo(backend, options)
   return {
     current: async () => {
+      const known = saved()
+      if (known !== 'ask') return known
       const client = await backend()
       const { data, error } = await client.auth.getSession()
       if (error?.name === 'AuthRetryableFetchError') throw error

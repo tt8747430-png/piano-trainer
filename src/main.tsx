@@ -12,6 +12,7 @@ import { createErrorReports } from '@/shared/lib/error-reports'
 import { takeReadyPicturesFrom } from '@piano/ui/lib'
 import { App } from './app/App'
 import {
+  accountSavedHere,
   createBackend,
   createContent,
   createContentUpdates,
@@ -59,7 +60,7 @@ const content = createContent()
 const repositories = createRepositories(stores, content)
 const ports = createPorts(backend)
 const signedIn = () => {
-  firstScreenShown()
+  if (accountSavedHere() === 'ask') firstScreenShown()
   return ports.auth.current()
 }
 const router = createAppRouter({ ...stores, ...repositories, content, signedIn })
