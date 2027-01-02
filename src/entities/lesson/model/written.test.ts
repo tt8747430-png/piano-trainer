@@ -1,7 +1,6 @@
 import { expect, it } from 'vitest'
-import type { Lesson, LessonBlock } from './types'
+import { type Lesson, type LessonBlock, blankLesson } from './types'
 import { blankBlock } from './structure'
-import { blankLesson } from './types'
 import { writtenLesson } from './written'
 
 const BLANK = { en: '', ru: '' }

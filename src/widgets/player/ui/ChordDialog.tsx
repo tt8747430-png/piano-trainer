@@ -13,9 +13,8 @@ import { ChordSymbol, MusicPicker } from '@piano/ui/music'
 import { Copy, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNoteSpelling } from '@piano/ui/lib'
+import { useNoteSpelling, LayerFloor } from '@piano/ui/lib'
 import { CHORD_BEATS } from '@piano/music/arrangement'
-import { LayerFloor } from '@piano/ui/lib'
 import {
   bassRole,
   chordBass,

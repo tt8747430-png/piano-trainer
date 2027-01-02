@@ -14,11 +14,10 @@ import {
 } from './flows'
 import { joinMovements } from './join-movements'
 import type { PieceMusic } from './music'
-import { layoutFormatSchema } from './piece-layout'
+import { layoutFormatSchema, type LayoutFormat } from './piece-layout'
 import { restaffed } from './restaff'
 import { musicOfSaved } from './saved-music'
 import { houseStyleOf } from './song-layouts'
-import type { LayoutFormat } from './piece-layout'
 import type { DivisiChange } from './types'
 
 const NUDGED = { label: { x: 1, y: 1 } }

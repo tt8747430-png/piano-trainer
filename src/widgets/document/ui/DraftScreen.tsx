@@ -1,13 +1,13 @@
-import { loadStatusOf } from '@/features/edit-score'
-import type { ReactElement, ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
-import { cn, type Locale } from '@piano/ui/lib'
 import {
+  loadStatusOf,
   DraftActions,
   DraftStatus,
   PublishDraftButton,
   type ContentDraft,
 } from '@/features/edit-score'
+import type { ReactElement, ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { cn, type Locale } from '@piano/ui/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { Button, ScreenHeader, type EditingAction, StatusMessage, type WayBack } from '@piano/ui'
 import { languageActions } from './language-actions'

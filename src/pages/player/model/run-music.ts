@@ -1,7 +1,5 @@
-import type { StaffStep } from '@piano/music'
-import type { RunStep } from '@/entities/progress'
-import { isAsked, type Performance } from '@piano/music/arrangement'
 import {
+  type StaffStep,
   letterIndex,
   pitchClass,
   writtenOctave,
@@ -9,6 +7,8 @@ import {
   type Midi,
   type SpelledNote,
 } from '@piano/music'
+import type { RunStep } from '@/entities/progress'
+import { isAsked, type Performance } from '@piano/music/arrangement'
 import { practisedBy, type Practised } from '@/features/playback'
 import type { PracticeView } from '@/widgets/player'
 

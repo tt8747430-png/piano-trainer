@@ -1,26 +1,5 @@
-import { typedSearch } from '@piano/music'
-import { PRACTICE_PAGE_IDS, type PracticePageId } from '@/shared/practice-pages'
-import { allExercises, type ExerciseId } from '@/entities/exercise'
-import type { SearchedPage, SettingEntry } from '@/features/find-settings'
-import type { TrainerId } from '@/features/trainer'
-import type { Course } from '@/entities/course'
-import type { DocumentSection } from '@/entities/document'
-import { lessonPlace } from '@/entities/lesson'
-import type { ShelvedPlaylist } from '@/entities/library'
-import type { Lesson } from '@/entities/lesson'
-import type { BookPattern } from '@/entities/pattern'
-import { entryAuthor, entryTitles, type Entry, type PieceId } from '@/entities/piece'
-import { progressionLine, progressionMode, type Progression } from '@/entities/progression-library'
-import { localText } from '@/shared/i18n'
 import {
-  almostMatchesQuery,
-  foldText,
-  matchesQuery,
-  WORD_BREAK,
-  type Locale,
-  type LocalText,
-} from '@piano/ui/lib'
-import {
+  typedSearch,
   CHORD_QUALITIES,
   chordsOfLine,
   chordSymbol,
@@ -47,6 +26,26 @@ import {
   type ScaleKind,
   type SpelledNote,
 } from '@piano/music'
+import { PRACTICE_PAGE_IDS, type PracticePageId } from '@/shared/practice-pages'
+import { allExercises, type ExerciseId } from '@/entities/exercise'
+import type { SearchedPage, SettingEntry } from '@/features/find-settings'
+import type { TrainerId } from '@/features/trainer'
+import type { Course } from '@/entities/course'
+import type { DocumentSection } from '@/entities/document'
+import { lessonPlace, type Lesson } from '@/entities/lesson'
+import type { ShelvedPlaylist } from '@/entities/library'
+import type { BookPattern } from '@/entities/pattern'
+import { entryAuthor, entryTitles, type Entry, type PieceId } from '@/entities/piece'
+import { progressionLine, progressionMode, type Progression } from '@/entities/progression-library'
+import { localText } from '@/shared/i18n'
+import {
+  almostMatchesQuery,
+  foldText,
+  matchesQuery,
+  WORD_BREAK,
+  type Locale,
+  type LocalText,
+} from '@piano/ui/lib'
 import { otherOrdinals } from './ordinals'
 import {
   drillEntries,

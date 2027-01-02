@@ -1,9 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { useSettingsStoreApi } from '@/entities/settings'
 import { setPaletteCategory, setSectionFolded } from '@/features/preferences'
-import { useShortcuts } from '@piano/ui/lib'
+import { useShortcuts, elementIn, elementsIn, SLOT_HOOK } from '@piano/ui/lib'
 import { type PaletteCategory, CATEGORY_HOOK } from '@/features/edit-score'
-import { elementIn, elementsIn, SLOT_HOOK } from '@piano/ui/lib'
 
 const SECTION_KEYS: readonly PaletteCategory[] = [
   'notes',

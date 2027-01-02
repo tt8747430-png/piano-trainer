@@ -1,6 +1,5 @@
 import { expect, it } from 'vitest'
-import { formatShown, layoutOf } from './song-layouts'
-import type { LayoutRef } from './song-layouts'
+import { formatShown, layoutOf, type LayoutRef } from './song-layouts'
 
 const LAYOUTS = { score: { noteSpacing: 1.2 } }
 

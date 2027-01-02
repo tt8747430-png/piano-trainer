@@ -1,6 +1,5 @@
-import type { Lesson } from '@/entities/lesson/@x/course'
+import { type Lesson, parseLessonDraft } from '@/entities/lesson/@x/course'
 import type { StoreApi } from 'zustand/vanilla'
-import { parseLessonDraft } from '@/entities/lesson/@x/course'
 import { createSavedStore, isRecord, savedObject, type SavingOptions, keptText } from '@/shared/lib'
 import {
   courseLook,

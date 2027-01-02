@@ -1,4 +1,4 @@
-import { SelectionBarIcon } from '@piano/ui'
+import { SelectionBarIcon, type Paint } from '@piano/ui'
 import {
   Cable,
   Lock,
@@ -12,7 +12,6 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import type { AppPlace } from '@/shared/lib'
-import type { Paint } from '@piano/ui'
 
 export interface SettingsPageEntry {
   readonly to:

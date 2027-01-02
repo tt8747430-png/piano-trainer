@@ -16,13 +16,19 @@ import {
   type NamedKeys,
   type PianoView,
   type SongRange,
+  isLocale,
+  type Locale,
 } from '@piano/ui/lib'
-import type { KeyboardSound, NamingLevel } from '@piano/music'
+import type {
+  KeyboardSound,
+  NamingLevel,
+  Inversion,
+  MiddleCName,
+  NoteNaming,
+  Midi,
+} from '@piano/music'
 import type { Bars } from './bars'
-import { isLocale, type Locale } from '@piano/ui/lib'
-import type { Inversion, MiddleCName, NoteNaming } from '@piano/music'
 import { type Latencies } from '@/shared/lib'
-import type { Midi } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import type { Room } from '@/shared/api/audio'
 import {

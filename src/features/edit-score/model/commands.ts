@@ -18,8 +18,11 @@ import {
   type ChordLook,
   type Courtesy,
   type ExtraSide,
+  NOTE_VOICES,
+  voiceOf,
+  type Crossing,
+  type NoteVoice,
 } from '@piano/music'
-import { NOTE_VOICES, voiceOf, type Crossing, type NoteVoice } from '@piano/music'
 import { isSingleStaff, ticksOf, type CharacterFlag, type TupletCount } from '@piano/music/notation'
 import type { ShortcutScope } from '@piano/ui/lib'
 import { selectionSpan, insertPlace } from './caret-moves'

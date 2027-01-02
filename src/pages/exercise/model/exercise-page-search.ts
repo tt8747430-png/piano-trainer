@@ -1,7 +1,6 @@
-import type { Hands } from '@piano/music'
+import type { Hands, NoteParam } from '@piano/music'
 import type { Octaves, Tonality } from '@/entities/exercise'
 import type { HanonNumber, HanonRhythm } from '@/shared/lib/exercise'
-import type { NoteParam } from '@piano/music'
 
 export interface ExercisePageSearch {
   readonly root?: NoteParam | undefined

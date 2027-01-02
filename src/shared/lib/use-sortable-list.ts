@@ -9,8 +9,7 @@ import {
 import { useState } from 'react'
 import { moveBlock } from './move-block'
 import { useHeldOrder } from './use-held-order'
-import { REDUCED_MOTION, useMediaQuery } from '@piano/ui/lib'
-import { useDragSensors } from '@piano/ui/lib'
+import { REDUCED_MOTION, useMediaQuery, useDragSensors } from '@piano/ui/lib'
 
 export const DROP_ANIMATION: DropAnimation = {
   duration: 200,

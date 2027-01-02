@@ -1,7 +1,5 @@
-import type { StaffStep } from '@piano/music'
-import type { PlayedResult, QuizAnswer, RunStep } from '@/entities/progress'
-import { isRight, jamTally, type JamBar, type JamChord, type JamSetup } from '@/features/jam'
 import {
+  type StaffStep,
   chordSkill,
   letterIndex,
   midi,
@@ -9,6 +7,8 @@ import {
   spellChord,
   writtenOctave,
 } from '@piano/music'
+import type { PlayedResult, QuizAnswer, RunStep } from '@/entities/progress'
+import { isRight, jamTally, type JamBar, type JamChord, type JamSetup } from '@/features/jam'
 
 const MIDDLE_C = 60
 const HIGHEST_ROOT = 67

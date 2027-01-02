@@ -1,11 +1,10 @@
-import { KeyLetters, NoteSpelling } from '@piano/ui/lib'
+import { KeyLetters, NoteSpelling, elementsIn } from '@piano/ui/lib'
 import { afterEach, expect, it } from 'vitest'
 import { cdp } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import { circleKey, note, noteSpeller, pitchClass } from '@piano/music'
 import '@/styles/index.css'
-import { elementsIn } from '@piano/ui/lib'
 import { KeyWheel } from './KeyWheel'
 
 await allLocalesReady()

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Midi } from '@piano/music'
-import { midi, note } from '@piano/music'
+import { type Midi, midi, note } from '@piano/music'
 import { blankLesson, type LessonBlock } from '@/entities/lesson'
 import {
   FRESH_QUESTION,

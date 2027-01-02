@@ -21,10 +21,9 @@ import {
   PLACE_MENU,
   type MenuEntry,
 } from '@/features/edit-score'
-import { SLOT_HOOK, useListFormat } from '@piano/ui/lib'
+import { SLOT_HOOK, useListFormat, keysSaid, useShortcuts } from '@piano/ui/lib'
 import { useLongPress } from '@/shared/lib'
 import { knownParagraphs } from '@piano/music/notation'
-import { keysSaid, useShortcuts } from '@piano/ui/lib'
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,

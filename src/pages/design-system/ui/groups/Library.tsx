@@ -1,9 +1,8 @@
-import { ROW_ACTS, Button } from '@piano/ui'
+import { ROW_ACTS, Button, type RowAction } from '@piano/ui'
 import { Link } from '@tanstack/react-router'
 import { useState, type ComponentProps, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Hand } from 'lucide-react'
-import type { RowAction } from '@piano/ui'
 import {
   DraftHistoryRows,
   DraftStatus,

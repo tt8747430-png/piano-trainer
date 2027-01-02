@@ -1,8 +1,7 @@
 import { Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Player } from '@/entities/piece'
-import { soleStaff } from '@/entities/piece'
+import { type Player, soleStaff } from '@/entities/piece'
 import {
   barNumber,
   chosenBars,

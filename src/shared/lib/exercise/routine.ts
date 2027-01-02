@@ -1,7 +1,6 @@
 import type { Performance } from '@piano/music/arrangement'
 import type { Hand, NoteMarks, PlacedSpan, ScaleKind, SpelledNote } from '@piano/music'
-import type { Played } from './line'
-import { inEighths } from './line'
+import { type Played, inEighths } from './line'
 import type { LineNote } from './performance'
 import { overTonic, scaleRunHands } from './scales'
 import { BAR } from './time'

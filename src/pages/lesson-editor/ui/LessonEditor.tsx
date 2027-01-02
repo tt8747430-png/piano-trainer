@@ -1,6 +1,5 @@
-import { say, type WayBack } from '@piano/ui'
+import { say, type WayBack, type EditingAction } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
-import type { EditingAction } from '@piano/ui'
 import { useNavigate } from '@tanstack/react-router'
 import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'

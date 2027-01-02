@@ -1,4 +1,4 @@
-import type { PlaybackOptions } from '@piano/music/arrangement'
+import type { PlaybackOptions, SectionKind } from '@piano/music/arrangement'
 import type { MovementEdit } from './movements'
 import type { CommandId } from './commands'
 import type {
@@ -32,6 +32,18 @@ import type {
   MidBarline,
   Courtesy,
   ExtraSide,
+  Accidental,
+  BeamMark,
+  Chord,
+  Clef,
+  Key,
+  Letter,
+  Midi,
+  NoteSpacing,
+  SpelledNote,
+  TempoUnit,
+  Tick,
+  Offset,
 } from '@piano/music'
 import type { BarMarkChoice } from './bar-marks'
 import type {
@@ -64,21 +76,6 @@ import {
   type NoteLayer,
   type PlayerId,
 } from '@/entities/piece'
-import type { SectionKind } from '@piano/music/arrangement'
-import type {
-  Accidental,
-  BeamMark,
-  Chord,
-  Clef,
-  Key,
-  Letter,
-  Midi,
-  NoteSpacing,
-  SpelledNote,
-  TempoUnit,
-  Tick,
-  Offset,
-} from '@piano/music'
 import type { AccompanimentChoice, Patterns } from '@/entities/pattern'
 import type { Clip } from './clip'
 import { topStaff } from './rows'

@@ -1,4 +1,4 @@
-import { ItemPicture, useCoverColours } from '@piano/ui/music'
+import { ItemPicture, useCoverColours, type CoverLook } from '@piano/ui/music'
 import {
   Choice,
   Group,
@@ -11,7 +11,6 @@ import {
   type WayBack,
 } from '@piano/ui'
 import { type LocalText, useLocale, type Locale } from '@piano/ui/lib'
-import type { CoverLook } from '@piano/ui/music'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { ChevronDown, Book } from 'lucide-react'
 import { useState } from 'react'

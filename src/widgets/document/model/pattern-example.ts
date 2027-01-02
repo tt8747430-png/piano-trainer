@@ -1,6 +1,5 @@
 import { type ShownKeys, unmarked } from '@piano/ui/music'
-import { catalogPatterns } from '@/entities/pattern'
-import type { PatternId } from '@/entities/pattern'
+import { catalogPatterns, type PatternId } from '@/entities/pattern'
 import { type Piece, arrangePiece, ownChoice } from '@/entities/piece'
 
 import { audibleHands, isAudible, schedule, type Sound } from '@/shared/lib/schedule'

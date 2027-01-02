@@ -1,8 +1,9 @@
 import { isLocalText } from '@/shared/i18n'
 import { isRecord } from '@/shared/lib'
 import { NOTE_VOICES, type NoteVoice } from '@piano/music'
-import type { StaffBracket, Syncopations } from '@piano/music/notation'
 import {
+  type StaffBracket,
+  type Syncopations,
   isSingleStaff,
   isStaffId,
   staffPlace,

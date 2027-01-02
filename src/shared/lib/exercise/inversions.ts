@@ -9,8 +9,7 @@ import {
   type ChordQuality,
   type SpelledNote,
 } from '@piano/music'
-import type { LineNote } from './performance'
-import { exercisePerformance } from './performance'
+import { type LineNote, exercisePerformance } from './performance'
 import { HALF } from './time'
 
 const HIGHEST = 84

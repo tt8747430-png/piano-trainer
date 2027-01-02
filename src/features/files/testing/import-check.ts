@@ -1,5 +1,4 @@
-import type { LayoutWords } from '@/entities/piece'
-import { readDraft, type Draft } from '@/entities/piece'
+import { type LayoutWords, readDraft, type Draft } from '@/entities/piece'
 import {
   isMscx,
   isZip,
