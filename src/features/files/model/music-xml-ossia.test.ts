@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import { readDraft, type PieceMusic } from '@/entities/piece'
+import { mscxToMusicXml, musicXmlToMscx } from '@/shared/lib/musicxml'
 import { readSong } from '../testing/read-song'
 import { musicXmlOf, type SongFileNames } from './music-xml-of'
 import { songOfMusicXml } from './song-of-music-xml'
@@ -39,4 +40,10 @@ it.each([
   expect(xml).toContain('<staff-type>ossia</staff-type>')
   const again = readSong(songOfMusicXml(xml, 'again.musicxml')).song.music
   expect(heard(again)).toEqual(heard(music))
+})
+
+it('keeps an ossia through a MuseScore file', () => {
+  const xml = mscxToMusicXml(musicXmlToMscx(musicXmlOf(BOTH, NAMES)))
+  const again = readSong(songOfMusicXml(xml, 'again.mscz')).song.music
+  expect(heard(again)).toEqual(heard(BOTH))
 })

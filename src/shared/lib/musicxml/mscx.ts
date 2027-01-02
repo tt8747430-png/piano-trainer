@@ -1051,6 +1051,9 @@ function multiRestsOf(staff: XmlElement): ReadonlyMap<number, number> {
 const staffGroup = (definition: XmlElement | undefined): string | undefined =>
   definition && childOf(definition, 'StaffType')?.attrs.group
 
+const isOssiaStaff = (definition: XmlElement): boolean =>
+  textAt(definition, 'cutaway') === '1' && textAt(definition, 'StaffType', 'small') === '1'
+
 const isDrumStaff = (part: XmlElement, index: number): boolean =>
   textAt(part, 'Instrument', 'useDrumset') === '1' ||
   staffGroup(childrenOf(part, 'Staff')[index]) === 'percussion'
@@ -1167,6 +1170,7 @@ function partXml(
   const bars = Math.max(0, ...staves.map((staff) => measuresOf(staff).length))
   const momentOf = momentsOf(staves, bars)
   const multiRests = multiRestsOf(staves[0] ?? EMPTY)
+  const ossia = count === 1 && childrenOf(part, 'Staff').some(isOssiaStaff)
   const hiding = childrenOf(part, 'Staff').map((staff) => count > 2 && hidesWhenEmpty(staff))
   let time: Frac = frac(4, 4)
   let timeXml = plainTimeXml(4, 4)
@@ -1379,6 +1383,7 @@ function partXml(
             tag('time', { symbol }, timeXml),
             count > 1 ? text('staves', count) : '',
             ...staves.map((_, index) => openingClefXml(index)),
+            ossia ? tag('staff-details', {}, text('staff-type', 'ossia')) : '',
             turned,
             playing.semitones === 0 ? '' : concertTransposition(playing),
             barStyle,
@@ -2843,6 +2848,7 @@ export function musicXmlToMscx(musicXml: string): string {
   const parts = childrenOf(root, 'part').map((part) => ({
     ...readPart(part, instruments, beamed, concert),
     hiding: hidingStaves(part),
+    ossia: isOssiaPart(part),
   }))
 
   let staffId = 0
@@ -2853,7 +2859,13 @@ export function musicXmlToMscx(musicXml: string): string {
         tag(
           'Staff',
           { id: (staffId += 1) },
-          tag('StaffType', { group: 'pitched' }, text('name', 'stdNormal')),
+          tag(
+            'StaffType',
+            { group: 'pitched' },
+            text('name', 'stdNormal'),
+            part.ossia ? text('small', 1) : '',
+          ),
+          part.ossia ? text('cutaway', 1) : '',
           (part.openingClefs[staff] ?? 'G') === 'G'
             ? ''
             : text('defaultClef', part.openingClefs[staff] ?? 'G'),
@@ -2945,6 +2957,15 @@ export function musicXmlToMscx(musicXml: string): string {
     '',
   ].join('\n')
 }
+
+const isOssiaPart = (part: XmlElement): boolean =>
+  childrenOf(part, 'measure').some((measure) =>
+    childrenOf(measure, 'attributes').some((attributes) =>
+      childrenOf(attributes, 'staff-details').some(
+        (details) => textAt(details, 'staff-type') === 'ossia',
+      ),
+    ),
+  )
 
 const hidingStaves = (part: XmlElement): ReadonlySet<number> =>
   new Set(
