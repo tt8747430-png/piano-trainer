@@ -22,20 +22,17 @@ function playing() {
   const pedals: Parameters<MidiPort['onPedal']>[0][] = []
   const held = new Set<PedalKind>()
   const quiet = () => undefined
-  const recall = startRecall(
-    { audioTimeAt: (time) => time / 1000 },
-    {
-      onNote: (listener) => {
-        notes.push(listener)
-        return quiet
-      },
-      onPedal: (listener) => {
-        pedals.push(listener)
-        return quiet
-      },
-      pedalsDown: () => held,
+  const recall = startRecall({
+    onNote: (listener) => {
+      notes.push(listener)
+      return quiet
     },
-  )
+    onPedal: (listener) => {
+      pedals.push(listener)
+      return quiet
+    },
+    pedalsDown: () => held,
+  })
   const key = (note: Midi, on: boolean, seconds: number) =>
     notes.forEach((hear) =>
       hear({ midi: note, on, velocity: 80, time: seconds * 1000, device: DEVICE }),

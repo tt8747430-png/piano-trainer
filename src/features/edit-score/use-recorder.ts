@@ -64,13 +64,13 @@ export function useRecorder(
   })
   useEffect(() => {
     if (!midi) return
-    const recall = startRecall(audio, midi)
+    const recall = startRecall(midi)
     recalled.current = recall
     return () => {
       recall.stop()
       recalled.current = null
     }
-  }, [audio, midi])
+  }, [midi])
   useEffect(() => {
     left.current = false
     const onHidden = () => {
