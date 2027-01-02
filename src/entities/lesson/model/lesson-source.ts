@@ -122,9 +122,41 @@ function withFields(
   return fields.ok ? { ok: true, value: { kind, ...fields.value, ...more } } : fields
 }
 
+interface Body {
+  readonly one?: readonly string[]
+  readonly many?: string
+}
+
+const BODIES: Readonly<Record<string, Body>> = {
+  callout: { one: ['paragraph'] },
+  takeaway: { one: ['paragraph'] },
+  steps: { one: ['list'] },
+  bullets: { one: ['list'] },
+  row: { one: ['list'] },
+  'grid-table': { many: 'row' },
+  voicings: { many: 'voicing' },
+  variants: { many: 'variant' },
+  question: { one: ['paragraph', 'answer'] },
+}
+
+function unplaced({ name, body }: SourceTag): Parsed<unknown> | null {
+  const { one = [], many } = BODIES[name] ?? {}
+  const held = body.map((block) => (block.kind === 'tag' ? block.name : block.kind))
+  const spare = held.find(
+    (each, at) => each !== many && (!one.includes(each) || held.indexOf(each) !== at),
+  )
+  if (spare === undefined) return null
+  return refused(
+    name,
+    one.includes(spare) ? `'${name}' holds one ${spare}` : `'${name}' holds no ${spare}`,
+  )
+}
+
 function tagBlock(tag: SourceTag): Parsed<unknown> {
   const kind = KIND_OF_TAG[tag.name]
   if (!kind) return refused(tag.name, `'${tag.name}' is not a block of a lesson`)
+  const spare = unplaced(tag)
+  if (spare) return spare
   const text = paragraphIn(tag.body)?.text
   switch (kind) {
     case 'steps': {
@@ -136,10 +168,16 @@ function tagBlock(tag: SourceTag): Parsed<unknown> {
       return withFields(tag, kind, { bullets: list?.items })
     }
     case 'table': {
-      const rows = tagsIn(tag.body, 'row').map(
-        (row) => row.body.find((block) => block.kind === 'list')?.items ?? [],
+      const rows = everyRead(
+        tagsIn(tag.body, 'row').map(
+          (row): Parsed<unknown> =>
+            unplaced(row) ?? {
+              ok: true,
+              value: row.body.find((block) => block.kind === 'list')?.items ?? [],
+            },
+        ),
       )
-      return withFields(tag, kind, { rows })
+      return rows.ok ? withFields(tag, kind, { rows: rows.value }) : rows
     }
     case 'note':
       return withFields(tag, kind, { text })
@@ -150,8 +188,9 @@ function tagBlock(tag: SourceTag): Parsed<unknown> {
     case 'variants': {
       const variants = everyRead(
         tagsIn(tag.body, 'variant').map((variant): Parsed<unknown> => {
-          const [example] = variant.body
-          if (example?.kind !== 'tag') return refused('variant', 'A variant holds one example')
+          const [example, ...more] = variant.body
+          if (example?.kind !== 'tag' || more.length > 0)
+            return refused('variant', 'A variant holds one example')
           const read = tagBlock(example)
           if (!read.ok) return read
           const fields = fieldsFrom(variant)
@@ -210,6 +249,8 @@ interface Gathered {
 
 function sectionOf({ heading, rest }: Gathered): Parsed<unknown> {
   const takeaway = tagsIn(rest, 'takeaway')[0]
+  const spare = takeaway && unplaced(takeaway)
+  if (spare) return spare
   const blocks = everyRead(
     rest.filter((block) => block !== takeaway).map((block) => blockOf(block)),
   )
