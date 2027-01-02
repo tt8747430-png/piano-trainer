@@ -5,12 +5,13 @@ import { Suspense, use } from 'react'
 import { useTranslation } from 'react-i18next'
 import { imageSource, type LessonBlock } from '@/entities/lesson'
 import { inLocale, useFixedT } from '@/shared/i18n'
+import { literalInline } from '@/shared/lib/inline-markup'
 import { cn } from '@piano/ui/lib'
 import { Button, KeysIcon, Chevron } from '@piano/ui'
 import { answerText } from '../model/answer-kind'
 import { blockReads } from '../model/block-examples'
 import { carriedBlockOf, carriedStyleOf, inStyle } from '../model/carried'
-import { markedOf, plainOf } from '../model/line-words'
+import { plainOf } from '../model/line-words'
 import { linkTile } from '../model/link-tile'
 import { DocLocale } from './doc-locale'
 import { DrawnBlock } from './DrawnBlock'
@@ -61,7 +62,7 @@ function ExampleBlock({ node, updateAttributes, selected, editor, getPos }: Reac
                 placeholder={words('edit.doc.ask')}
                 className="h-auto min-h-11 resize-none rounded-none border-transparent bg-transparent focus:border-transparent focus:inset-ring-0 hover:border-transparent px-0 text-lg font-semibold shadow-none md:text-lg dark:bg-transparent"
                 onChange={(ask) =>
-                  change({ ...block, ask: markedOf(inLocale(plainOf(block.ask), locale, ask)) })
+                  change({ ...block, ask: inLocale(block.ask, locale, literalInline(ask)) })
                 }
               />
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">

@@ -8,6 +8,7 @@ import { imageSource, type LessonBlock } from '@/entities/lesson'
 import type { BlockStyle } from '@/shared/lib/style'
 import { carriedBlockOf, carriedStyleOf, inStyle } from '../model/carried'
 import { blockStart } from '../model/doc-blocks'
+import { plainOf } from '../model/line-words'
 import { useChosenBlock } from '../model/use-chosen-block'
 import { BlockFields } from './BlockFields'
 import { nodeName } from './block-names'
@@ -61,7 +62,7 @@ function StyleSample({
     )
   return (
     <StyledBlock style={style}>
-      <p className="line-clamp-2 text-lg">{block?.ask[locale] || text}</p>
+      <p className="line-clamp-2 text-lg">{(block && plainOf(block.ask)[locale]) || text}</p>
     </StyledBlock>
   )
 }

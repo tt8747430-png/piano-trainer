@@ -87,3 +87,17 @@ it('types in the middle of a question, and takes it back', async () => {
   await userEvent.keyboard('{ControlOrMeta>}z{/ControlOrMeta}')
   await expect.element(field).not.toHaveValue('Plxyzay C')
 })
+
+it('keeps the links and bold words of a question in the other language', async () => {
+  await opened({
+    kind: 'question',
+    ask: { en: 'Play C', ru: 'Сыграй **до**' },
+    answer: { chord: 'C' },
+  })
+  await page.getByRole('textbox', { name: 'Question' }).fill('Play the C')
+  await expect
+    .poll(saved)
+    .toEqual([
+      { kind: 'question', ask: { en: 'Play the C', ru: 'Сыграй **до**' }, answer: { chord: 'C' } },
+    ])
+})

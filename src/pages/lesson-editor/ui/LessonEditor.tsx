@@ -41,17 +41,22 @@ function PersonalLessonEditor({
   const { t } = useTranslation('common')
   const locale = useLocale()
   const lessons = useLessonsRepository()
-  const [opened, setOpened] = useState(0)
+  const [open, setOpen] = useState({ times: 0, lesson })
   const saving = useEditedItem<Lesson>({
     stored: () => lessons.item(lesson.id),
     subscribe: lessons.subscribe,
     write: (next, elsewhere) => {
       if (elsewhere && editing.keepBeside(elsewhere.theirs, t('otherDevice.version')))
         say(t('otherDevice.lesson', { count: 1 }))
-      editing.save({ ...inBothLanguages(next, locale), id: lesson.id })
+      editing.save({ ...next, id: lesson.id })
     },
-    reopen: () => setOpened((times) => times + 1),
+    reopen: (now) => setOpen(({ times }) => ({ times: times + 1, lesson: now })),
   })
+  const change = (typed: Lesson) => {
+    const next = inBothLanguages(typed, locale)
+    setOpen(({ times }) => ({ times, lesson: next }))
+    saving.save(next)
+  }
   return (
     <SavedAtOnceScreen
       title={localText(lesson.title, locale)}
@@ -60,10 +65,10 @@ function PersonalLessonEditor({
       flush={saving.flush}
     >
       <LessonTextEditor
-        key={`${opened}-${locale}`}
+        key={`${open.times}-${locale}`}
         locale={locale}
-        initial={lesson}
-        onChange={saving.save}
+        initial={open.lesson}
+        onChange={change}
       />
     </SavedAtOnceScreen>
   )
