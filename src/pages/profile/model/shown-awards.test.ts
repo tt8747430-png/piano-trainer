@@ -13,7 +13,7 @@ const NONE = {
 
 const named = (figures: typeof NONE, earned: Readonly<Record<string, string>>) =>
   shownAwards(
-    badgesOf(figures),
+    badgesOf(figures, earned),
     MILESTONES.map(({ id }) => ({ id, day: earned[id] ?? null })),
     earned,
   ).map((award) => (award.kind === 'badge' ? award.badge.id : award.id))

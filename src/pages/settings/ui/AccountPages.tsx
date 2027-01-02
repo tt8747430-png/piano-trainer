@@ -18,8 +18,38 @@ export function ChangePasswordPage() {
   const { t } = useTranslation('account')
   return (
     <ForAccount title={t('changePassword.title')} form={{ fields: 3 }}>
-      <PasswordForm />
+      <Password />
     </ForAccount>
+  )
+}
+
+function Password() {
+  const { account } = useAccount()
+  return account?.byProvider ? <FirstPassword email={account.email} /> : <PasswordForm />
+}
+
+function FirstPassword({ email }: { email: string }) {
+  const { t } = useTranslation('account')
+  const { auth } = useAccount()
+  const online = useOnline()
+  const [sent, setSent] = useState(false)
+  const { busy, problem, submit } = useAuthSubmit({
+    send: () => auth.requestPasswordReset(email),
+    done: () => setSent(true),
+  })
+  return (
+    <SettingsScreen title={t('changePassword.title')}>
+      <div className="flex flex-col gap-4">
+        <p>{t('changePassword.byProvider', { email })}</p>
+        <StatusMessage look="line" title={problem === null ? null : t(`problem.${problem}`)} />
+        <Button disabled={!online} waiting={busy} size="large" onClick={() => void submit()}>
+          {t('forgot.submit')}
+        </Button>
+        <p role="status" className="text-sm text-muted-foreground">
+          {online ? (sent ? t('changePassword.linkSent') : null) : t('editProfile.offline')}
+        </p>
+      </div>
+    </SettingsScreen>
   )
 }
 
@@ -83,14 +113,10 @@ function PasswordForm() {
           autoComplete="new-password"
           value={again}
           error={checked && again !== next ? t('changePassword.mismatch') : undefined}
+          note={online ? undefined : t('editProfile.offline')}
           onChange={setAgain}
         />
         {problem && !wrong ? <StatusMessage look="line" title={t(`problem.${problem}`)} /> : null}
-        {online ? null : (
-          <p role="status" className="text-sm text-muted-foreground">
-            {t('editProfile.offline')}
-          </p>
-        )}
         <Button type="submit" disabled={!online} waiting={busy} size="large">
           {t('changePassword.submit')}
         </Button>

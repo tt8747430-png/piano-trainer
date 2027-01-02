@@ -101,6 +101,7 @@ export interface IndexEntry {
   readonly id: string
   readonly kind: IndexKind
   readonly title: string
+  readonly otherTitles?: readonly string[]
   readonly detail?: string
   readonly detailShownOnly?: true
   readonly words: readonly string[]
@@ -208,8 +209,9 @@ export function indexEntries({
         id: `songs:${entry.id}`,
         kind: 'songs',
         title: primary,
+        otherTitles: [entry.title, entry.titleEn ?? '', entry.titleRu ?? ''],
         ...(detail ? { detail } : {}),
-        words: [entry.title, entry.titleEn ?? '', entry.titleRu ?? '', author ?? '', said ?? ''],
+        words: [author ?? '', said ?? ''],
         within: playlistsOf(entry.id),
         target: { opens: 'piece', entry, archived: archived.has(entry.id) },
       }
@@ -475,7 +477,9 @@ export interface IndexGroup {
 }
 
 function searchedNames(entry: IndexEntry): readonly string[] {
-  const names = entry.detailShownOnly ? entry.words : [entry.detail ?? '', ...entry.words]
+  const names = entry.detailShownOnly
+    ? entry.words
+    : [entry.detail ?? '', ...(entry.otherTitles ?? []), ...entry.words]
   return [...names, ...[entry.title, ...names].map(otherOrdinals)]
 }
 

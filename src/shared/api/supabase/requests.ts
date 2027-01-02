@@ -1,3 +1,4 @@
+import { isRecord } from '@/shared/lib'
 import {
   netResult,
   serverError,
@@ -23,6 +24,25 @@ interface Requests {
 export function answered<R extends Response>(response: R): Extract<R, { error: null }>['data'] {
   if (response.error) throw serverError(response.error, response.status)
   return response.data
+}
+
+async function functionError(name: string, error: unknown): Promise<Error> {
+  const context = error instanceof Object && 'context' in error ? error.context : undefined
+  if (!(context instanceof globalThis.Response))
+    return new Error(`The ${name} function answered with no data`, { cause: error })
+  const answer: unknown = await context.json().catch(() => null)
+  const said = isRecord(answer) && typeof answer.error === 'string' ? answer.error : 'no reason'
+  return serverError({ message: said }, context.status)
+}
+
+export async function invoked<T>(
+  client: PianoClient,
+  name: string,
+  body: Record<string, unknown> = {},
+): Promise<T> {
+  const { data, error } = await client.functions.invoke<T>(name, { body })
+  if (error || data === null) throw await functionError(name, error)
+  return data
 }
 
 const PAGE = 1000

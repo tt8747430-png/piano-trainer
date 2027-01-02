@@ -64,7 +64,10 @@ const signedIn = () => {
 }
 const router = createAppRouter({ ...stores, ...repositories, content, signedIn })
 fetchPageAt(router)
-await words
+await words.catch((thrown: unknown) => {
+  document.getElementById('launch-failed')?.removeAttribute('hidden')
+  throw thrown
+})
 await i18n.changeLanguage(locale)
 const shown = router.subscribe('onResolved', () => {
   shown()

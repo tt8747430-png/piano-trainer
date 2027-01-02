@@ -1,5 +1,5 @@
-import { statusError, type NetOptions } from '../network'
-import { requestsTo, answered, accepted, type Backend } from '../supabase'
+import type { NetOptions } from '../network'
+import { requestsTo, answered, accepted, invoked, type Backend } from '../supabase'
 import { accountOf } from './account-of'
 import type { Account, AuthGateway } from './types'
 import type { AppPath } from '@/shared/lib'
@@ -11,13 +11,6 @@ function answer<R extends { data: unknown; error: Error | null }>(
 ): Extract<R, { error: null }>['data'] {
   if (response.error) throw response.error
   return response.data
-}
-
-function functionError(error: unknown): Error {
-  const context = error instanceof Object && 'context' in error ? error.context : undefined
-  return context instanceof Response
-    ? statusError(`The account deletion function answered ${context.status}`, context.status)
-    : new Error('The account deletion function answered with no data', { cause: error })
 }
 
 export function createSupabaseAuth(
@@ -82,7 +75,9 @@ export function createSupabaseAuth(
       }),
     updateEmail: (email) =>
       ask(async (client) => {
-        answer(await client.auth.updateUser({ email }))
+        answer(
+          await client.auth.updateUser({ email }, { emailRedirectTo: `${callback}?next=email` }),
+        )
       }),
     updateName: (name) =>
       ask(async (client) =>
@@ -90,13 +85,12 @@ export function createSupabaseAuth(
       ),
     requestDeletion: () =>
       ask(async (client) => {
-        const { data, error } = await client.functions.invoke<{ purgeAfter: string }>(
+        const { purgeAfter } = await invoked<{ purgeAfter: string }>(
+          client,
           'request-account-deletion',
-          { method: 'POST' },
         )
-        if (error || !data) throw functionError(error)
         await client.auth.signOut({ scope: 'local' })
-        return { purgeAfter: data.purgeAfter }
+        return { purgeAfter }
       }),
     pendingDeletion: () =>
       ask(async (client) => {

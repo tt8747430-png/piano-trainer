@@ -310,6 +310,17 @@
         margin: auto;
         animation: launch-mark 200ms 300ms backwards;
       }
+      #launch-failed {
+        position: fixed;
+        inset: calc(50% + 72px) 24px auto;
+        text-align: center;
+        font:
+          500 16px/1.5 system-ui,
+          sans-serif;
+      }
+      #launch-failed a {
+        color: inherit;
+      }
       body:has([data-slot='route-pending']) #launch-mark {
         display: none;
       }
@@ -327,6 +338,10 @@
   </head>
   <body>
     <img id="launch-mark" src="/favicon.svg" alt="Piano Trainer" width="96" height="96" />
+    <p id="launch-failed" role="alert" hidden>
+      Piano Trainer couldn’t load. <a href="">Try again</a><br />
+      <span lang="ru">Piano Trainer не загрузился. <a href="">Повторить</a></span>
+    </p>
     <div id="piano-trainer"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

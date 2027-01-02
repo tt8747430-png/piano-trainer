@@ -255,7 +255,9 @@
     "noCurrent": "Enter your current password.",
     "mismatch": "The new passwords don’t match.",
     "wrong": "The current password is incorrect.",
-    "done": "Password changed"
+    "done": "Password changed",
+    "byProvider": "You sign in with Google. To sign in with a password too, open the link we send to {{email}}.",
+    "linkSent": "Link sent. Check your inbox."
   },
   "privacy": {
     "title": "Privacy",
@@ -302,6 +304,10 @@
   },
   "callback": {
     "working": "Signing you in…",
+    "confirming": "Confirming your new email…",
+    "emailChanged": "Email changed",
+    "emailFirstOfTwo": "This address is confirmed. Now open the link we sent to your other address.",
+    "emailElsewhere": "Your new email is confirmed. Use it the next time you sign in.",
     "failed": "This link didn’t work. It may have expired or been used already.",
     "again": "Sign in again"
   },

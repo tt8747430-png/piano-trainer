@@ -1,12 +1,13 @@
 import { isRecord } from '@/shared/lib'
 import { FEEDBACK_PREFIX } from '@/shared/lib/error-reports/feedback'
 import type { AccountRole } from '../auth'
-import { type NetOptions, serverError } from '../network'
+import type { NetOptions } from '../network'
 import {
   requestsTo,
   answered,
   accepted,
   everyRow,
+  invoked,
   signedInId,
   type Json,
   type Backend,
@@ -19,18 +20,6 @@ import {
   type Report,
 } from './types'
 
-async function functionError(error: unknown): Promise<Error> {
-  const context = error instanceof Object && 'context' in error ? error.context : undefined
-  if (!(context instanceof Response))
-    return new Error('The admin function answered with no data', { cause: error })
-  const answer: unknown = await context.json().catch(() => ({}))
-  const said =
-    answer instanceof Object && 'error' in answer && typeof answer.error === 'string'
-      ? answer.error
-      : 'no reason'
-  return serverError({ message: said }, context.status)
-}
-
 const SONG_ACTS: ReadonlySet<string> = new Set(['hide', 'show', 'dismiss'])
 
 const noted = (detail: Json, key: string): string | null => {
@@ -40,12 +29,8 @@ const noted = (detail: Json, key: string): string | null => {
 
 export function createSupabaseAdmin(backend: Backend, options?: NetOptions): AdminPort {
   const { ask } = requestsTo(backend, options)
-  const invoke = async <T>(body: Record<string, unknown>): Promise<T> => {
-    const client = await backend()
-    const { data, error } = await client.functions.invoke<T>('admin', { body })
-    if (error || data === null) throw await functionError(error)
-    return data
-  }
+  const invoke = async <T>(body: Record<string, unknown>): Promise<T> =>
+    invoked<T>(await backend(), 'admin', body)
   const note = async (action: string, target: string, detail: Json = {}) => {
     const client = await backend()
     const admin = await signedInId(client)

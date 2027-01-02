@@ -51,6 +51,8 @@ export function paletteGroups(found: readonly IndexGroup[], query: string): Pale
     entries: bestOfEachKind(found.filter((group) => GROUP_OF[group.kind] === id)),
   })).filter((group) => group.entries.length > 0)
   const named = (group: PaletteGroup) =>
-    group.entries.some((entry) => foldText(entry.title) === typed)
+    group.entries.some(({ title, otherTitles = [] }) =>
+      [title, ...otherTitles].some((each) => foldText(each) === typed),
+    )
   return [...groups.filter(named), ...groups.filter((group) => !named(group))]
 }

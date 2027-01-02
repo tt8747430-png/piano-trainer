@@ -21,6 +21,7 @@ interface PersonalRecord {
 export function AchievementsPage() {
   const { t } = useTranslation('account')
   const figures = useProfileFigures()
+  const earned = useProgress((state) => state.earned)
   const milestones = useMilestones()
   const records: readonly PersonalRecord[] = [
     {
@@ -76,7 +77,7 @@ export function AchievementsPage() {
           </dl>
         </Group>
         <Group level="section" title={t('profile.badges.title')}>
-          {badgesOf(figures).map((badge) => (
+          {badgesOf(figures, earned).map((badge) => (
             <BadgeRow key={badge.id} badge={badge} />
           ))}
         </Group>

@@ -9,6 +9,7 @@ export interface Account {
   readonly email: string
   readonly name: string
   readonly role: AccountRole
+  readonly byProvider?: true
 }
 
 interface SignUp {

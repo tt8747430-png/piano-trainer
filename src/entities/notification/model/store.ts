@@ -25,7 +25,7 @@ export const createNotificationsStore = (saving: SavingOptions = {}): Notificati
 
 const isKind = isOneOf<NoticeKind>(NOTICE_KINDS)
 
-function noticeOf(value: unknown): Notice | null {
+function readNotice(value: unknown): Notice | null {
   if (!isRecord(value)) return null
   const { kind, ref, at, read } = value
   if (!isKind(kind) || typeof ref !== 'string' || !/^[a-z0-9:-]{1,40}$/.test(ref)) return null
@@ -36,7 +36,7 @@ function noticeOf(value: unknown): Notice | null {
 function sanitize(persisted: unknown): NotificationsState {
   const { notices } = savedObject<NotificationsState>(persisted)
   const read = (Array.isArray(notices) ? notices : []).flatMap((each) => {
-    const notice = noticeOf(each)
+    const notice = readNotice(each)
     return notice ? [notice] : []
   })
   const seen = new Set<string>()

@@ -18,8 +18,8 @@ export function BadgePage() {
   const dayName = useDayName()
   const standing = useBadgeStanding()
   const badge = useMemo(
-    () => badgesOf(figures).find((each) => each.id === badgeId),
-    [figures, badgeId],
+    () => badgesOf(figures, earned).find((each) => each.id === badgeId),
+    [figures, earned, badgeId],
   )
   if (!badge) return null
   const id: BadgeId = badge.id

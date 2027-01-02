@@ -23,7 +23,7 @@ export function useTrackAchievements(): void {
     const earned = withEarned(state, figures, localDay(at))
     if (earned !== state) progress.setState({ earned: earned.earned })
     if (!before || before.arrived !== arrived) return
-    const added = noticesOf(before.figures, figures, at.toISOString())
+    const added = noticesOf(before.figures, figures, state.earned, at.toISOString())
     if (added.length > 0)
       notifications.setState((held) => ({ notices: withNotices(held.notices, added) }))
   }, [figures, arrived, progress, notifications])

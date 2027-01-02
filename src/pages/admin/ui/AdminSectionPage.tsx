@@ -1,4 +1,4 @@
-import { useMemo, type JSX } from 'react'
+import { useEffect, useMemo, useReducer, type JSX } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   isAdminSection,
@@ -8,6 +8,7 @@ import {
   useSettingsPath,
   type AdminSection,
 } from '@/widgets/settings-screen'
+import { CountAgainContext } from '../model/count-again'
 import { useOverview } from '../model/use-overview'
 import { waitingIn } from '../model/waiting'
 import { AccountsTab } from './AccountsTab'
@@ -34,8 +35,11 @@ const SECTIONS: Readonly<Record<AdminSection, () => JSX.Element>> = {
   texts: TextsTab,
 }
 
-function NavCounts() {
-  const { loaded } = useOverview()
+function NavCounts({ changes }: { changes: number }) {
+  const { loaded, reload } = useOverview()
+  useEffect(() => {
+    if (changes > 0) reload()
+  }, [changes, reload])
   const counts = useMemo(() => (loaded.kind === 'ready' ? waitingIn(loaded.value) : null), [loaded])
   useAdminNavCounts(counts)
   return null
@@ -44,31 +48,27 @@ function NavCounts() {
 const OWN_SCREEN: ReadonlySet<AdminSection> = new Set(['groups', 'flags'])
 
 export function AdminSectionPage() {
+  const dialog = useSettingsDialog()
+  const [changes, countAgain] = useReducer((n: number) => n + 1, 0)
+  return (
+    <CountAgainContext value={countAgain}>
+      {dialog ? <NavCounts changes={changes} /> : null}
+      <SectionScreen />
+    </CountAgainContext>
+  )
+}
+
+function SectionScreen() {
   const { t } = useTranslation('admin')
   const [name = '', item] = useSettingsPath()
     .replace(/^\/admin\//, '')
     .split('/')
   const section: AdminSection = isAdminSection(name) ? name : 'overview'
-  const dialog = useSettingsDialog()
-  const counts = dialog ? <NavCounts /> : null
-  if (section === 'groups' && item)
-    return (
-      <>
-        {counts}
-        <AdminGroupPage id={item} />
-      </>
-    )
+  if (section === 'groups' && item) return <AdminGroupPage id={item} />
   const Section = SECTIONS[section]
-  if (OWN_SCREEN.has(section))
-    return (
-      <>
-        {counts}
-        <Section />
-      </>
-    )
+  if (OWN_SCREEN.has(section)) return <Section />
   return (
     <SettingsScreen title={t(`sections.${section}`)}>
-      {counts}
       <Section />
     </SettingsScreen>
   )

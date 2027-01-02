@@ -67,10 +67,15 @@ export interface Badge {
   readonly tiers: Tiers
 }
 
-export function badgesOf(figures: BadgeFigures): Badge[] {
+export function badgesOf(
+  figures: BadgeFigures,
+  reached: Readonly<Partial<Record<string, string>>>,
+): Badge[] {
   return BADGES.map(({ id, figure, tiers }) => {
     const have = figures[figure]
-    const earned = tiers.filter((goal) => have >= goal).length
+    const earned =
+      tiers.findLastIndex((goal, at) => have >= goal || reached[`${id}:${at + 1}`] !== undefined) +
+      1
     return {
       id,
       figure,

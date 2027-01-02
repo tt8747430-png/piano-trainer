@@ -18,6 +18,12 @@ it('puts the group that holds the very name typed first', () => {
   expect(paletteGroups(found, 'sign in').map(({ id }) => id)).toEqual(['glossary', 'practice'])
 })
 
+it('counts a song’s original name as its name', () => {
+  const song = { ...term('Progress'), kind: 'songs', otherTitles: ['Progrès'] } as const
+  const groups = paletteGroups([...found, { kind: 'songs', entries: [song] }], 'progrès')
+  expect(groups[0]?.id).toBe('songs')
+})
+
 it('keeps the usual order when no name is typed in full', () => {
   expect(paletteGroups(found, 'sign').map(({ id }) => id)).toEqual(['practice', 'glossary'])
 })

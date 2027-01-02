@@ -1,11 +1,12 @@
 import { Check } from 'lucide-react'
-import { useCallback } from 'react'
+import { use, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Report } from '@/shared/api/admin'
 import { REPORT_REASONS, type ReportReason } from '@/shared/api/public-library'
 import { useAdmin } from '@/shared/lib/admin'
 import { Badge, Button, confirm, Group, say, StatusMessage } from '@piano/ui'
 import { createVisitMemory, useLoaded } from '@/shared/lib'
+import { CountAgainContext } from '../model/count-again'
 import { useChangeProblem } from '../model/use-change-problem'
 import { FailureLine, LoadedState } from './LoadedState'
 import { isOneOf } from '@piano/ui/lib'
@@ -19,7 +20,12 @@ export function ReportsTab() {
   const admin = useAdmin()
   const load = useCallback(() => admin.reports(), [admin])
   const { loaded, reload } = useLoaded(load, { memory: VISITS, source: admin })
-  const { problem, after } = useChangeProblem(reload)
+  const countAgain = use(CountAgainContext)
+  const changed = useCallback(() => {
+    reload()
+    countAgain()
+  }, [reload, countAgain])
+  const { problem, after } = useChangeProblem(changed)
   const block = async (report: Report) => {
     const yes = await confirm({
       title: t('reports.blockTitle', { name: report.authorName }),

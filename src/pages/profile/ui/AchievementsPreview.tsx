@@ -46,7 +46,7 @@ export function AchievementsPreview() {
       to="/profile/achievements"
     >
       <Group>
-        {shownAwards(badgesOf(figures), milestones, earned).map((award) =>
+        {shownAwards(badgesOf(figures, earned), milestones, earned).map((award) =>
           award.kind === 'badge' ? (
             <BadgeRow key={award.badge.id} badge={award.badge} />
           ) : (

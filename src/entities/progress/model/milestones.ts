@@ -75,8 +75,8 @@ export function profileFigures(
   }
 }
 
-function earnedKeys(figures: ProfileFigures): string[] {
-  const tiers = badgesOf(figures).flatMap((badge) =>
+function earnedKeys(figures: ProfileFigures, earned: ProgressState['earned']): string[] {
+  const tiers = badgesOf(figures, earned).flatMap((badge) =>
     Array.from({ length: badge.earned }, (_, i) => `${badge.id}:${i + 1}`),
   )
   const milestones = MILESTONES.filter(({ figure, goal }) => figures[figure] >= goal).map(
@@ -90,7 +90,7 @@ export function withEarned(
   figures: ProfileFigures,
   today: string,
 ): ProgressState {
-  const fresh = earnedKeys(figures).filter((key) => state.earned[key] === undefined)
+  const fresh = earnedKeys(figures, state.earned).filter((key) => state.earned[key] === undefined)
   if (fresh.length === 0) return state
   return {
     ...state,

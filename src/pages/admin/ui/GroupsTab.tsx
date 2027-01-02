@@ -28,7 +28,7 @@ const VISITS = createVisitMemory<{
   switches: readonly FeatureSwitch[]
 }>()
 
-function useGroupsData() {
+function useGroupAdminData() {
   const admin = useAdmin()
   const load = useCallback(async () => {
     const [groups, accounts, switches] = await Promise.all([
@@ -52,7 +52,7 @@ const FOLDED = 5
 export function GroupsTab() {
   const { t } = useTranslation('admin')
   const admin = useAdmin()
-  const { loaded, reload } = useGroupsData()
+  const { loaded, reload } = useGroupAdminData()
   const { problem, after } = useChangeProblem(reload)
   const create = () =>
     askName({
@@ -136,7 +136,7 @@ export function AdminGroupPage({ id }: { id: string }) {
   const { t } = useTranslation('admin')
   const list = useListFormat()
   const admin = useAdmin()
-  const { loaded, reload } = useGroupsData()
+  const { loaded, reload } = useGroupAdminData()
   const { problem, after } = useChangeProblem(reload)
   const leave = useLeaveDeleted()
   const askToDelete = async () => {

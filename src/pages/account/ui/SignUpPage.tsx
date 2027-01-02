@@ -49,6 +49,12 @@ export function SignUpPage() {
             setConfirming(null)
           }}
         />
+        <div className="flex flex-col items-center">
+          <HaveAccount />
+          <Button tone="link" render={<Link to="/account/forgot" replace />}>
+            {t('signIn.forgot')}
+          </Button>
+        </div>
       </AccountScreen>
     )
   return (
@@ -87,12 +93,19 @@ export function SignUpPage() {
           />
         </p>
       </form>
-      <p className="flex flex-wrap items-center justify-center gap-1 text-sm text-muted-foreground">
-        {t('signUp.haveAccount')}
-        <Button tone="link" render={<Link to="/account/sign-in" replace />}>
-          {t('signUp.signIn')}
-        </Button>
-      </p>
+      <HaveAccount />
     </AccountScreen>
+  )
+}
+
+function HaveAccount() {
+  const { t } = useTranslation('account')
+  return (
+    <p className="flex flex-wrap items-center justify-center gap-1 text-sm text-muted-foreground">
+      {t('signUp.haveAccount')}
+      <Button tone="link" render={<Link to="/account/sign-in" replace />}>
+        {t('signUp.signIn')}
+      </Button>
+    </p>
   )
 }

@@ -24,7 +24,8 @@ export function StreakPage() {
   const record = useMemo(() => practiceRecord(progress), [progress])
   const thisMonth = days.filter((day) => day.slice(0, 7) === today.slice(0, 7)).length
   const figures = useProfileFigures()
-  const badge = badgesOf(figures).find((each) => each.id === 'streak')
+  const earned = useProgress((state) => state.earned)
+  const badge = badgesOf(figures, earned).find((each) => each.id === 'streak')
   const toward = badge?.next ? Math.max(1, badge.next - run) : null
   const line =
     run === 0
