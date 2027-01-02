@@ -98,6 +98,22 @@ function pastedInLine(state: EditorState, { content }: Slice): Transaction | nul
   return words ? state.tr.insertText(words).scrollIntoView() : null
 }
 
+function rowsAsLines(html: string): string {
+  if (!/<table/iu.test(html)) return html
+  const { body } = new DOMParser().parseFromString(html, 'text/html')
+  for (const table of body.querySelectorAll('table')) {
+    if (table.querySelector('p, li, div, h1, h2, h3, table')) continue
+    const lines = [...table.rows].map((row) => {
+      const line = document.createElement('p')
+      for (const [at, cell] of [...row.cells].entries())
+        line.append(...(at > 0 ? [' · '] : []), ...cell.childNodes)
+      return line
+    })
+    table.replaceWith(...lines)
+  }
+  return body.innerHTML
+}
+
 export const FixedLines = Extension.create({
   name: 'fixedLines',
   priority: 200,
@@ -120,6 +136,7 @@ export const FixedLines = Extension.create({
   addProseMirrorPlugins: () => [
     new Plugin({
       props: {
+        transformPastedHTML: rowsAsLines,
         handleTextInput: (view, _from, _to, text) => {
           const tr = typedOverAll(view.state, text)
           if (tr) view.dispatch(tr)

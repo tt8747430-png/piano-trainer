@@ -197,6 +197,17 @@ it('pastes a whole copied lesson into the title: its title there, its text below
   expect(written()?.sections[1]).toEqual(written()?.sections[0])
 })
 
+it('pastes a table of a web page as a line for each row, its cells apart', async () => {
+  await opened(ONE)
+  await caret('One', 3)
+  await press('{Enter}')
+  paste({
+    'text/html':
+      '<table><tr><th>Note</th><th>Key</th></tr><tr><td>C</td><td><b>white</b></td></tr></table>',
+  })
+  await expect.poll(saved).toEqual([ONE, text('Note · Key', ''), text('C · **white**', '')])
+})
+
 it('writes below the whole list when one of its items is chosen', async () => {
   await opened({ kind: 'bullets', bullets: [{ en: 'One', ru: 'Раз' }] }, TWO)
   await page.getByText('One', { exact: true }).click({ modifiers: ['ControlOrMeta'] })
