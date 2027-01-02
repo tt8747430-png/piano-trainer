@@ -1,4 +1,4 @@
-import type { NetOptions } from '../network'
+import { netResult, type NetOptions } from '../network'
 import { requestsTo, answered, accepted, invoked, type Backend } from '../supabase'
 import { accountOf } from './account-of'
 import type { Account, AuthGateway } from './types'
@@ -104,9 +104,13 @@ export function createSupabaseAuth(
         accepted(await client.from('account_deletions').delete().eq('user_id', me))
       }),
     signOut: () =>
-      ask(async (client) => {
-        await client.auth.signOut({ scope: 'local' })
-      }),
+      netResult(
+        async () => {
+          const client = await backend()
+          await client.auth.signOut({ scope: 'local' })
+        },
+        { online: () => true },
+      ),
     onChange: (listener) => {
       let stop: (() => void) | null = null
       let stopped = false
