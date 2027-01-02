@@ -102,16 +102,19 @@ const LABEL = /^label\s*=\s*(["'])(.*?)\1/i
 const REMARK = /^#/
 const BRACKETED = /\[([^\]]*)\]/g
 const ONLY_BARLINES = /^[\s|/]*$/
-export const HEADER = /^\s*\[([^\]]+)\]\s*(?:[xX×]\s*(\d+))?\s*$/
-const BARE_HEADER =
-  /^\s*([\p{L}\d][\p{L}\d -]*?)\s*:?\s*(?:\(?(?:[xX×]\s*(\d+)|(\d+)\s*[xX×])\)?)?\s*$/u
+const BRACKETED_HEAD = /^\s*\[([^\]]+)\]\s*(\S.*?)?\s*$/
+const WRAPPED = /^(?:\*\*(.+)\*\*|<(.+)>|\((.+)\))/
+const NAME_AND_TIMES = /^(.*?)(?:\s+|(?=\())(\(?(?:[xX×]\s*\d+|\d+\s*[xX×])\)?)$/
+const NAME = /^[\p{L}\d][\p{L}\d -]*$/u
+const AFTER_NAME = /[\s:–—-]+$/
+const LETTER_OF_FORM = /^[A-H]\d?$/
 const OPENS_LINE = /^(\s*([\p{L}\d][\p{L}\d -]*?)\s*:)\s+\S/u
 const NUMBERED_WORD = /^([\p{L}-]+)(?:\s*(\d+))?$/u
 const NUMBER_FIRST = /^(\d+)(?:-?\p{L}{1,2})?\s+([\p{L}-]+)$/u
 const TABLATURE = /^\s*[A-Ga-g]?[#b]?\s*\|(?=.*--)[-\d\s|hpbrsxX/\\~()<>.:=*^v]*$/
 export const NO_CHORD = /^\(?N\.?C\.?\)?$/
 const SAME_BAR = '%'
-const TIMES = /^\(?(?:[xX×](\d+)|(\d+)[xX×])\)?$/
+const TIMES = /^\(?(?:[xX×]\s*(\d+)|(\d+)\s*[xX×])\)?$/
 const BARLINE = /:?[|‖]+:?/g
 const REPEATED_LINE = /^\s*[|‖]+:.*:[|‖]+\s*$/
 const SUNG_WORD = /^[A-H][ho]$/
@@ -147,7 +150,7 @@ const withoutBarlines = (row: string): string =>
 const timesIn = (text: string): number | null => {
   const [, after, before] = TIMES.exec(text) ?? []
   const times = after ?? before
-  return times === undefined ? null : Number(times)
+  return times === undefined ? null : Math.max(1, Number(times))
 }
 
 function withBarsAgain<Each extends Token>(tokens: readonly Each[], before: string): Each[] {
@@ -322,16 +325,42 @@ interface Pending {
 
 const isBlank = (row: string): boolean => row.trim() === ''
 
-function headerIn(row: string): RegExpExecArray | null {
-  const header = HEADER.exec(row)
-  return header && !NO_CHORD.test(header[1] ?? '') ? header : null
+interface SectionHead {
+  readonly name: string
+  readonly times: number
+}
+
+function nameAndTimes(text: string): SectionHead {
+  const [, name = text, signed = ''] = NAME_AND_TIMES.exec(text) ?? []
+  return { name, times: timesIn(signed) ?? 1 }
+}
+
+export function bracketedHead(row: string): SectionHead | null {
+  const [, inside, after] = BRACKETED_HEAD.exec(row) ?? []
+  if (inside === undefined || NO_CHORD.test(inside)) return null
+  const head = nameAndTimes(inside.trim())
+  if (!LETTER_OF_FORM.test(head.name) && readSymbol(head.name)) return null
+  if (after === undefined) return head
+  const times = timesIn(after)
+  return times === null ? null : { ...head, times }
+}
+
+function bareHead(row: string): SectionHead | null {
+  const text = row
+    .trim()
+    .replace(WRAPPED, (_, ...wrapped: (string | undefined)[]) => wrapped.slice(0, 3).join(''))
+    .replace(AFTER_NAME, '')
+  const { name, times } = nameAndTimes(text)
+  const written = name.replace(AFTER_NAME, '')
+  const named = NAME.test(written) ? namedSection(written) : null
+  return named === null ? null : { name: named, times }
 }
 
 const opensPart = (row: string): boolean =>
   BRACED.test(row) ||
   directiveIn(row) !== null ||
-  headerIn(row) !== null ||
-  namedSection(BARE_HEADER.exec(row)?.[1] ?? '') !== null
+  bracketedHead(row) !== null ||
+  bareHead(row) !== null
 
 const isPlainWords = (row: string): boolean =>
   !isBlank(row) &&
@@ -363,6 +392,9 @@ function headingOf(rows: readonly string[]): Heading | null {
 export function readPastedChart(text: string): PastedChart {
   const rows = rowsOf(text)
   const heading = headingOf(rows)
+  const chordsInBrackets = rows.some(
+    (row) => bracketedHead(row) === null && chordsInWords(row, 0) !== null,
+  )
   const said: Partial<Record<Directive, string>> = {
     ...(heading ? { title: heading.title } : {}),
     ...(heading?.artist ? { artist: heading.artist } : {}),
@@ -426,18 +458,17 @@ export function readPastedChart(text: string): PastedChart {
       obey(directive.name, directive.value)
       return
     }
-    const header = headerIn(written)
-    if (header) {
+    const head = bracketedHead(written)
+    if (head && !(chordsInBrackets && readSymbol(head.name))) {
       flush()
-      open(numberLast(header[1] ?? ''), Number(header[2] ?? 1))
+      open(numberLast(head.name), head.times)
       return
     }
     if (TABLATURE.test(written)) return flush()
-    const bare = BARE_HEADER.exec(written)
-    const named = bare && (!pending || written.includes(':')) ? namedSection(bare[1] ?? '') : null
-    if (named !== null) {
+    const bare = !pending || written.includes(':') ? bareHead(written) : null
+    if (bare) {
       flush()
-      open(named, Number(bare?.[2] ?? bare?.[3] ?? 1))
+      open(bare.name, bare.times)
       return
     }
     const inWords = chordsInWords(written, line, lastBar)

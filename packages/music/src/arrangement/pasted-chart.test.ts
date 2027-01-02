@@ -57,6 +57,36 @@ describe('readPastedChart', () => {
     expect(slots(bare, 0, 0)).toEqual([['C', 'la']])
   })
 
+  it.each([
+    ['[Chorus] (x2)', 2],
+    ['[Chorus] 2x', 2],
+    ['[Chorus x2]', 2],
+    ['[Chorus (2x)]', 2],
+    ['[Chorus] x0', 1],
+    ['Chorus (2x):', 2],
+    ['(Chorus)', 1],
+    ['**Chorus**', 1],
+    ['<Chorus> x3', 3],
+  ])('reads %j as the head of a chorus', (head, times) => {
+    const { sections } = readPastedChart(`${head}\nC  G\nla la`)
+    expect(sections.map((section) => [section.name, section.times])).toEqual([['Chorus', times]])
+  })
+
+  it.each(['[Am]\n[G]Hello', '[A]\n[G]Hello', '[D/F#]\nC  G\nla la'])(
+    'plays the chord that stands alone in brackets in %j',
+    (text) => {
+      const [section] = readPastedChart(text).sections
+      expect(section?.name).toBeNull()
+      expect(section?.lines).toHaveLength(2)
+    },
+  )
+
+  it.each(['A', 'A2', 'B'])('keeps [%s] over chord lines as the name of a section', (name) => {
+    expect(readPastedChart(`[${name}]\nC  G\nla la`).sections.map((each) => each.name)).toEqual([
+      name,
+    ])
+  })
+
   it('reads each [section] with its repeats', () => {
     expect(chart.sections.map((section) => [section.name, section.times])).toEqual([
       ['Intro', 1],

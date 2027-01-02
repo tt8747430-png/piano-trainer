@@ -21,7 +21,7 @@ import {
   type SheetChord,
   type SheetSection,
 } from './chord-sheet'
-import { DIRECTIVE, HEADER, keyOfChart, NO_CHORD, readPastedChart } from './pasted-chart'
+import { bracketedHead, DIRECTIVE, keyOfChart, NO_CHORD, readPastedChart } from './pasted-chart'
 
 function barsText({ bars }: SheetSection, meter: Meter): string[] {
   const whole = beatsPerBar(meter)
@@ -130,7 +130,7 @@ function readBarred(plain: string): WrittenChart {
     if (each === '') continue
     const said = CHART_HEAD.exec(each)
     const [, directive, value] = DIRECTIVE.exec(each) ?? []
-    const [, bracketed, bracketedTimes] = HEADER.exec(each) ?? []
+    const bracketed = bracketedHead(each)
     if (said && !headed) {
       headed = true
       Object.assign(chart, { key: said[1], meter: said[2], tempo: said[3] })
@@ -145,8 +145,8 @@ function readBarred(plain: string): WrittenChart {
       if (name === 'key') chart.key = value
       if (name === 'time') chart.meter = value
       if (name === 'tempo') chart.tempo = value
-    } else if (bracketed !== undefined) {
-      open(bracketed, Number(bracketedTimes ?? 1))
+    } else if (bracketed) {
+      open(bracketed.name, bracketed.times)
     } else if (!headed && chart.title === null && chart.sections.length === 0) {
       chart.title = each
     } else {
