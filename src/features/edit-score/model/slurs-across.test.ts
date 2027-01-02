@@ -143,3 +143,25 @@ it('keeps a slur between two voices when another note of one of them goes', () =
   store.dispatch({ type: 'delete' })
   expect(slurs(store)).toEqual(drawn)
 })
+
+it('a slur to the next note of its voice is drawn beside one that ends in another voice', () => {
+  const draft = readDraft({
+    ...PIANO,
+    hands: { rh: 'C5/1 D5/1 E5/1 F5/1 | C5/4', lh: 'C3/4 | C3/4' },
+  })
+  const rh = draft.hands.rh.map((n) => (n.startTick === BEAT ? { ...n, voice: 2 as const } : n))
+  const store = createEditorStore(
+    {
+      ...draft,
+      hands: { ...draft.hands, rh },
+      spans: [{ kind: 'slur', layer: 'rh', from: 0, to: BEAT, endVoice: 2 }],
+    },
+    () => undefined,
+  )
+  store.dispatch({ type: 'place', tick: 0, layer: 'rh' })
+  store.dispatch(slur)
+  expect(slurs(store)).toEqual([
+    { layer: 'rh', from: 0, to: 3 },
+    { layer: 'rh', from: 0, to: 1, endVoice: 2 },
+  ])
+})

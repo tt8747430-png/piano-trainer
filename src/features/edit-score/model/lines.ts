@@ -13,7 +13,7 @@ import {
   OCTAVE_LINES,
 } from '@piano/music'
 import { type Draft, type DraftSpan, type NoteLayer, barAt } from '@/entities/piece'
-import { hairpinOver, slurOver, spansOn, withSpans } from './spans'
+import { hairpinOver, isPlainSlur, slurOver, spansOn, withSpans } from './spans'
 import { selectionSpan } from './caret-moves'
 import { backFrom, notesOf, withNotes } from './notes'
 import type { WritableMarks } from './note-marks'
@@ -97,7 +97,7 @@ function drawn(
     )
   switch (line) {
     case 'slur':
-      return spans.some((span) => span.kind === 'slur' && span.from === first && span.to === last)
+      return spans.some((span) => isPlainSlur(span) && span.from === first && span.to === last)
     case 'cresc':
     case 'dim':
       return hairpin(
@@ -241,11 +241,10 @@ function spanOver(
   on: boolean,
 ): Draft {
   const voice = notesOf(draft, layer).find((n) => n.startTick === first)?.voice
-  const kind = line === 'slur' ? 'slur' : 'hairpin'
   const same = (span: DraftSpan) =>
     span.layer === layer &&
     !span.ossia &&
-    span.kind === kind &&
+    (line === 'slur' ? isPlainSlur(span) : span.kind === 'hairpin') &&
     span.from === first &&
     voiceOf(span) === (voice ?? 1)
   if (!on)

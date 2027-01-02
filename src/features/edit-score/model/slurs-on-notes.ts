@@ -1,12 +1,31 @@
+import type { PlacedNote } from '@piano/music/arrangement'
 import { voiceOf, type Tick } from '@piano/music'
-import type { Draft, DraftSpan } from '@/entities/piece'
+import type { Draft, DraftSpan, NoteLayer } from '@/entities/piece'
 import { notesOf } from './notes'
 import { endPlaceOf, endsElsewhere } from './moved-spans'
-import { placeOf, withSpans, type VoicePlace } from './spans'
+import { placeOf, spansOn, withSpans, type DraftCurve, type VoicePlace } from './spans'
 import { tiesIn } from './ties-across'
 
-const under = (draft: Draft, slur: DraftSpan) =>
-  notesOf(draft, slur.layer).filter((n) => n.startTick >= slur.from && n.startTick <= slur.to)
+function firstFrom(notes: readonly PlacedNote[], tick: Tick): number {
+  let low = 0
+  let high = notes.length
+  while (low < high) {
+    const middle = (low + high) >> 1
+    if ((notes[middle]?.startTick ?? tick) < tick) low = middle + 1
+    else high = middle
+  }
+  return low
+}
+
+function under(draft: Draft, slur: DraftSpan, layer = slur.layer): PlacedNote[] {
+  const notes = notesOf(draft, layer)
+  return notes.slice(firstFrom(notes, slur.from), firstFrom(notes, slur.to + 1))
+}
+
+const inVoiceOf = (slur: DraftSpan) => (n: PlacedNote) => voiceOf(n) === voiceOf(slur)
+
+const onNotes = (notes: readonly PlacedNote[], slur: DraftSpan): boolean =>
+  [slur.from, slur.to].every((tick) => notes.some((n) => n.startTick === tick))
 
 function followed(
   before: Draft,
@@ -33,48 +52,114 @@ function onItsNotes(before: Draft, after: Draft, line: DraftSpan): DraftSpan[] {
   return from !== null && to !== null && from < to ? [{ ...line, from, to }] : []
 }
 
-function betweenPlaces(after: Draft, slur: DraftSpan): DraftSpan[] {
-  const at = ({ layer, voice }: VoicePlace) =>
-    notesOf(after, layer)
-      .filter((n) => voiceOf(n) === voice && n.startTick >= slur.from && n.startTick <= slur.to)
-      .map((n) => n.startTick)
-  const from = Math.min(...at(placeOf(slur)))
-  const to = Math.max(...at(endPlaceOf(slur)))
+function between(
+  slur: DraftCurve,
+  starts: readonly Tick[],
+  ends: readonly Tick[] = starts,
+): DraftCurve[] {
+  const from = Math.min(...starts)
+  const to = Math.max(...ends)
   if (from === slur.from && to === slur.to) return [slur]
   return from < to ? [{ ...slur, from, to }] : []
+}
+
+const startsOf = (notes: readonly PlacedNote[]): Tick[] => notes.map((n) => n.startTick)
+
+function betweenPlaces(after: Draft, slur: DraftCurve): DraftCurve[] {
+  const at = ({ layer, voice }: VoicePlace) =>
+    startsOf(under(after, slur, layer).filter((n) => voiceOf(n) === voice))
+  return between(slur, at(placeOf(slur)), at(endPlaceOf(slur)))
+}
+
+function fromItsGrace(before: Draft, after: Draft, slur: DraftCurve, grace: number): DraftCurve[] {
+  const bears = (tick: Tick) =>
+    notesOf(after, slur.layer).some(
+      (n) => n.startTick === tick && n.marks?.grace?.[grace] !== undefined,
+    )
+  const from = bears(slur.from) ? slur.from : followed(before, after, placeOf(slur), slur.from)
+  if (from === null || !bears(from)) return []
+  const notes = under(after, { ...slur, from })
+  const own = notes.filter(inVoiceOf(slur))
+  const to = Math.max(...startsOf(notes.some((n) => n.startTick === slur.to) ? notes : own), from)
+  return from === slur.from && to === slur.to ? [slur] : [{ ...slur, from, to }]
+}
+
+function withItsNotes(before: Draft, after: Draft, slur: DraftCurve): DraftCurve[] {
+  const stood = under(before, slur)
+  const own = stood.filter(inVoiceOf(slur))
+  const now = under(after, slur)
+  if (onNotes(own, slur))
+    return between(
+      slur,
+      startsOf(
+        now.filter(
+          (n) =>
+            inVoiceOf(slur)(n) ||
+            own.some((each) => each.startTick === n.startTick && each.midi === n.midi),
+        ),
+      ),
+    )
+  return onNotes(stood, slur) ? between(slur, startsOf(now)) : [slur]
+}
+
+const endsOnRest = (draft: Draft, layer: NoteLayer): boolean =>
+  spansOn(draft, layer).some((span) => span.kind === 'slur' && !onNotes(under(draft, span), span))
+
+function placedOnNotes(
+  after: Draft,
+  slur: DraftCurve,
+  endedOnRest: (layer: NoteLayer) => boolean,
+): DraftCurve[] {
+  const notes = under(after, slur)
+  if (onNotes(notes, slur) || endedOnRest(slur.layer)) return [slur]
+  const own = startsOf(notes.filter(inVoiceOf(slur)))
+  return between(slur, new Set(own).size > 1 ? own : startsOf(notes))
+}
+
+const slurKey = (slur: DraftCurve): string =>
+  [
+    slur.layer,
+    voiceOf(slur),
+    slur.from,
+    slur.to,
+    slur.ossia,
+    slur.grace,
+    slur.endsOn,
+    slur.endVoice,
+  ].join()
+
+function eachOnce(spans: readonly DraftSpan[]): readonly DraftSpan[] {
+  const seen = new Set<string>()
+  return spans.filter((span) => {
+    if (span.kind !== 'slur') return true
+    const key = slurKey(span)
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
 }
 
 export function withSlursOnNotes(before: Draft, after: Draft): Draft {
   if (after === before) return after
   const stood = new Set(before.spans)
-  const spans = after.spans.flatMap((span) => {
-    if (
-      span.kind === 'hairpin' ||
-      span.ossia ||
-      (span.kind === 'slur' && (span.grace !== undefined || !stood.has(span)))
-    )
-      return [span]
+  const onRest = new Map<NoteLayer, boolean>()
+  const endedOnRest = (layer: NoteLayer): boolean => {
+    const known = onRest.get(layer) ?? endsOnRest(before, layer)
+    onRest.set(layer, known)
+    return known
+  }
+  const spans = after.spans.flatMap((span): DraftSpan[] => {
+    if (span.kind === 'hairpin' || span.ossia) return [span]
+    const stands = stood.has(span)
     const untouched = [span.layer, endPlaceOf(span).layer].every(
       (layer) => notesOf(before, layer) === notesOf(after, layer),
     )
     if (untouched) return [span]
-    if (span.kind === 'noteLine') return stood.has(span) ? onItsNotes(before, after, span) : [span]
+    if (span.kind === 'noteLine') return stands ? onItsNotes(before, after, span) : [span]
     if (span.kind === 'tie') return tiesIn(after, span).length > 0 ? [span] : []
+    if (span.grace !== undefined) return fromItsGrace(before, after, span, span.grace)
     if (endsElsewhere(span)) return betweenPlaces(after, span)
-    const own = under(before, span).filter((n) => voiceOf(n) === voiceOf(span))
-    const stoodAt = (tick: Tick) => own.some((n) => n.startTick === tick)
-    if (!stoodAt(span.from) || !stoodAt(span.to)) return [span]
-    const now = under(after, span)
-      .filter(
-        (n) =>
-          voiceOf(n) === voiceOf(span) ||
-          own.some((each) => each.startTick === n.startTick && each.midi === n.midi),
-      )
-      .map((n) => n.startTick)
-    const from = Math.min(...now)
-    const to = Math.max(...now)
-    if (from === span.from && to === span.to) return [span]
-    return from < to ? [{ ...span, from, to }] : []
+    return stands ? withItsNotes(before, after, span) : placedOnNotes(after, span, endedOnRest)
   })
-  return withSpans(after, spans)
+  return withSpans(after, eachOnce(spans))
 }

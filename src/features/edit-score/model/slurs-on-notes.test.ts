@@ -73,3 +73,72 @@ describe('a cut takes what it copies', () => {
     expect(after('lh', 0, 1, cut).pedal).toEqual(DRAFT.pedal)
   })
 })
+
+describe('a slur never ends where no note stands', () => {
+  const slurred = (
+    slur: Draft['spans'][number],
+    actions: readonly EditorAction[],
+    from = DRAFT,
+  ) => {
+    const store = createEditorStore({ ...from, spans: [slur] }, () => undefined)
+    for (const action of actions) store.dispatch(action)
+    return lines(store.getState().draft)
+  }
+  const at = (beat: number): EditorAction => ({ type: 'place', tick: beat * BEAT, layer: 'rh' })
+  const graced = { kind: 'slur', layer: 'rh', from: 0, to: 2 * BEAT, grace: 0 } as const
+  const withGrace = createEditorStore(DRAFT, () => undefined)
+  withGrace.dispatch(at(0))
+  withGrace.dispatch({ type: 'grace' })
+  const grace = withGrace.getState().draft
+
+  it('moves the end of a slur from a grace note to the note before', () => {
+    expect(slurred(graced, [at(2), remove], grace)).toEqual(['slur 0-1'])
+  })
+
+  it('goes with its grace note when the note is deleted', () => {
+    expect(slurred(graced, [at(0), remove], grace)).toEqual([])
+  })
+
+  it('stays on its grace note when the note under it takes a slur of its own', () => {
+    expect(slurred(graced, [at(0), { type: 'line', line: 'slur' }], grace)).toEqual([
+      'slur 0-3',
+      'slur 0-2',
+    ])
+  })
+
+  it('moves to a neighbour when it ended on a note of another voice', () => {
+    const voiced = DRAFT.hands.rh.map((n) =>
+      n.startTick < 2 * BEAT ? { ...n, voice: 2 as const } : n,
+    )
+    const two = { ...DRAFT, hands: { ...DRAFT.hands, rh: voiced } }
+    const slur = { kind: 'slur', layer: 'rh', from: 0, to: 2 * BEAT, voice: 2 } as const
+    expect(slurred(slur, [at(2), remove], two)).toEqual(['slur 0-1'])
+  })
+
+  it('starts on the next note when its time is taken out and a rest follows', () => {
+    const slur = { kind: 'slur', layer: 'rh', from: 0, to: 3 * BEAT } as const
+    expect(slurred(slur, [at(1), remove, at(0), { type: 'removeTime' }])).toEqual(['slur 1-2'])
+  })
+})
+
+it('the slurs of an ossia leave with it', () => {
+  const draft = readDraft({
+    key: 'C',
+    meter: '4/4',
+    tempo: 80,
+    pattern: 'r1',
+    lines: ['{verse} C C'],
+    hands: { rh: 'C5/4 | C5/4', lh: 'C3/4 | C3/4' },
+    ossia: { rh: 'E5/2 F5/2 | E5/2 F5/2' },
+    ossiaSpans: {
+      rh: [
+        { kind: 'slur', from: { bar: 1, beat: '0' }, to: { bar: 1, beat: '2' } },
+        { kind: 'slur', from: { bar: 2, beat: '0' }, to: { bar: 2, beat: '2' } },
+      ],
+    },
+  })
+  const store = createEditorStore(draft, () => undefined)
+  store.dispatch({ type: 'place', tick: 0, layer: 'rh' })
+  store.dispatch({ type: 'ossia', edit: 'remove' })
+  expect(store.getState().draft.spans).toEqual(draft.spans.slice(1))
+})

@@ -35,7 +35,14 @@ export function editOssia(draft: Draft, hand: HandId, range: BarRange, edit: Oss
       ? draft
       : withOssia(draft, hand, [...keptOver, ...playedIn.map(copy)])
   if (overIn.length === 0) return draft
-  if (edit === 'remove') return withOssia(draft, hand, keptOver)
+  if (edit === 'remove')
+    return {
+      ...withOssia(draft, hand, keptOver),
+      spans: draft.spans.filter(
+        (span) =>
+          !span.ossia || span.layer !== hand || span.from < bounds.from || span.from >= bounds.to,
+      ),
+    }
   const swapped = withOssia(draft, hand, [
     ...keptOver,
     ...playedIn.map(({ lyrics: _lyrics, ...n }) => n),

@@ -83,6 +83,14 @@ export function changedSpan(
 
 const voiced = (voice: OtherVoice | undefined) => (voice ? { voice } : {})
 
+export type DraftCurve = Extract<DraftSpan, { readonly kind: 'slur' | 'tie' }>
+
+export const isPlainSlur = (span: DraftSpan): span is DraftCurve =>
+  span.kind === 'slur' &&
+  span.grace === undefined &&
+  span.endsOn === undefined &&
+  span.endVoice === undefined
+
 export function slurOver(
   draft: Draft,
   layer: NoteLayer,
@@ -90,16 +98,10 @@ export function slurOver(
   to: Tick,
   voice: OtherVoice | undefined,
 ): DraftSpan {
-  const kept = spansOn(draft, layer).find(
-    (span) =>
-      span.kind === 'slur' &&
-      span.grace === undefined &&
-      span.from === from &&
-      voiceOf(span) === (voice ?? 1),
-  )
-  return kept?.kind === 'slur'
-    ? { ...kept, to }
-    : { kind: 'slur', layer, from, to, ...voiced(voice) }
+  const kept = spansOn(draft, layer)
+    .filter(isPlainSlur)
+    .find((span) => span.from === from && voiceOf(span) === (voice ?? 1))
+  return kept ? { ...kept, to } : { kind: 'slur', layer, from, to, ...voiced(voice) }
 }
 
 export const hairpinOver = (
@@ -116,7 +118,6 @@ export function spanFlagged(span: DraftSpan, flag: SpanFlag): boolean {
 }
 
 type DraftHairpin = Extract<DraftSpan, { readonly kind: 'hairpin' }>
-type DraftCurve = Extract<DraftSpan, { readonly kind: 'slur' | 'tie' }>
 
 export function withSpanFlag(span: DraftSpan, flag: SpanFlag, on: boolean): DraftSpan {
   if (!takesFlag(span, flag)) return span
