@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { defaultBand } from '@/entities/piece'
-import { heardIn } from './band-parts'
+import { bandOfChoice, choiceOfStyle } from './band-parts'
 
 it('turns the piano on for a style whose every part is off', () => {
   const band = defaultBand()
@@ -9,8 +9,11 @@ it('turns the piano on for a style whose every part is off', () => {
     piano: { on: false, level: 70 },
     bass: { ...band.bass, on: true },
   }
-  expect(heardIn({ hasBass: false, hasDrums: false }, noPiano)).toEqual({
+  const pianoOnly = choiceOfStyle({ id: 'ballad', hasBass: false, hasDrums: false }, noPiano)
+  expect(bandOfChoice(pianoOnly, noPiano)).toEqual({
+    style: 'ballad',
     piano: { on: true, level: 70 },
   })
-  expect(heardIn({ hasBass: true, hasDrums: true }, noPiano)).toEqual({})
+  const withBand = choiceOfStyle({ id: 'bossa', hasBass: true, hasDrums: true }, noPiano)
+  expect(bandOfChoice(withBand, noPiano)).toEqual({ style: 'bossa' })
 })

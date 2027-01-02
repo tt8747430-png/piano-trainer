@@ -8,5 +8,25 @@ export const partsOfStyle = (style: Band) =>
     (part) => part === 'piano' || (part === 'bass' ? style.hasBass : style.hasDrums),
   )
 
-export const heardIn = (style: Band, band: SongBand): Partial<SongBand> =>
-  partsOfStyle(style).some((part) => band[part].on) ? {} : { piano: { ...band.piano, on: true } }
+export interface StyleChoice {
+  readonly style: string
+  readonly pianoOn?: boolean
+}
+
+export const choiceOfStyle = (style: Band & Pick<Style, 'id'>, band: SongBand): StyleChoice => ({
+  style: style.id,
+  ...(partsOfStyle(style).some((part) => band[part].on) ? {} : { pianoOn: true }),
+})
+
+export const choiceBefore = ({ pianoOn }: StyleChoice, band: SongBand): StyleChoice => ({
+  style: band.style,
+  ...(pianoOn === undefined ? {} : { pianoOn: band.piano.on }),
+})
+
+export const bandOfChoice = (
+  { style, pianoOn }: StyleChoice,
+  { piano }: SongBand,
+): Partial<SongBand> => ({
+  style,
+  ...(pianoOn === undefined ? {} : { piano: { ...piano, on: pianoOn } }),
+})

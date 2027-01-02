@@ -21,12 +21,13 @@ import {
   type ChordSheet,
 } from '@piano/music/arrangement'
 import type { Chord } from '@piano/music'
+import { bandOfChoice, choiceBefore, type StyleChoice } from './band-parts'
 import { asWritten, editTransposed } from './edit-transposed'
 import { shareSections } from './shared-sheet'
 
 interface Step {
   readonly text: string
-  readonly style?: string
+  readonly style?: StyleChoice
 }
 interface History {
   undo: Step[]
@@ -66,7 +67,7 @@ export interface ChordTrackInHand {
   readonly band: SongBand
   readonly tempo: number
   readonly draft: boolean
-  edit(change: (sheet: ChordSheet) => ChordSheet, style?: string): void
+  edit(change: (sheet: ChordSheet) => ChordSheet, style?: StyleChoice): void
   editShown(change: (sheet: ChordSheet) => ChordSheet): void
   written(chord: Chord): Chord
   setBand(change: Partial<SongBand>): void
@@ -128,24 +129,24 @@ function trackActs(store: PiecesStore, id: string | undefined) {
     )
     return held && { sheet: sheetOf(held.track), band: held.band }
   }
-  const keep = (next: ChordSheet, style: string | undefined): boolean => {
+  const keep = (next: ChordSheet, band: SongBand, style: StyleChoice | undefined): boolean => {
     const written = chordTrackOf(next)
     if (!written) return false
     editTrack(store, id, written)
-    if (style !== undefined) setTrackBand(store, id, { style })
+    if (style !== undefined) setTrackBand(store, id, bandOfChoice(style, band))
     return true
   }
-  const stepOf = (sheet: ChordSheet, band: SongBand, style: string | undefined): Step => ({
+  const stepOf = (sheet: ChordSheet, band: SongBand, style: StyleChoice | undefined): Step => ({
     text: sheetToText(sheet),
-    ...(style === undefined ? {} : { style: band.style }),
+    ...(style === undefined ? {} : { style: choiceBefore(style, band) }),
   })
   return {
-    write(change: (sheet: ChordSheet) => ChordSheet, style?: string) {
+    write(change: (sheet: ChordSheet) => ChordSheet, style?: StyleChoice) {
       const was = now()
       if (!was) return
       const before = stepOf(was.sheet, was.band, style)
       const next = change(was.sheet)
-      if (before.text === sheetToText(next) || !keep(next, style)) return
+      if (before.text === sheetToText(next) || !keep(next, was.band, style)) return
       const history = historyOf(key)
       history.undo = [...history.undo, before].slice(-DEPTH)
       history.redo = []
@@ -160,7 +161,7 @@ function trackActs(store: PiecesStore, id: string | undefined) {
       if (!restored || !was) return
       history[from] = history[from].slice(0, -1)
       history[to] = [...history[to], stepOf(was.sheet, was.band, taken.style)]
-      keep(restored, taken.style)
+      keep(restored, was.band, taken.style)
       changed()
     },
   }

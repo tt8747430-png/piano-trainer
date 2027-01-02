@@ -66,16 +66,20 @@ it('takes back a change of the sheet it was made in, and leaves the one now open
 
 it('takes back a style together with the metre it brought', async () => {
   const { first, hand, text, open } = await twoSheets()
+  hand().setBand({ piano: { on: false, level: 70 } })
+  await open(first)
   const [before, style] = [text(), hand().band.style]
-  hand().edit((sheet) => relayMeter(sheet, '3/4'), 'waltz')
+  hand().edit((sheet) => relayMeter(sheet, '3/4'), { style: 'waltz', pianoOn: true })
   await open(first)
   expect([hand().sheet.meter, hand().band.style]).toEqual(['3/4', 'waltz'])
   hand().undo()
   await open(first)
   expect([text(), hand().band.style]).toEqual([before, style])
+  expect(hand().band.piano).toEqual({ on: false, level: 70 })
   hand().redo()
   await open(first)
   expect([hand().sheet.meter, hand().band.style]).toEqual(['3/4', 'waltz'])
+  expect(hand().band.piano).toEqual({ on: true, level: 70 })
 })
 
 it('keeps each of two changes to a saved sheet’s band made in one go', async () => {

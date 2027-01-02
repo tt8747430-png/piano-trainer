@@ -29,7 +29,7 @@ import { beatsPerBar, parseNumerals } from '@piano/music'
 import { PLAYER_KEYS } from '../model/player-keys'
 import { useRelayMeter } from '../model/use-relay-meter'
 import { arrangerAt } from '../model/arranger-at'
-import { heardIn } from '../model/band-parts'
+import { bandOfChoice, choiceOfStyle } from '../model/band-parts'
 import { chordAt, chordBefore } from '../model/chart-places'
 import type { ChordPlayerRoutes } from '../model/chord-player-routes'
 import { borrowedTriads, chordsAfter, keyChords } from '../model/key-chords'
@@ -171,12 +171,9 @@ export function ChordPlayer({
   }
   const relay = useRelayMeter(hand)
   const chooseStyle = (chosen: Style) => {
-    const heard = heardIn(chosen, setup)
-    if (chosen.meter === hand.sheet.meter) hand.setBand({ style: chosen.id, ...heard })
-    else {
-      relay(chosen.meter, chosen.id)
-      hand.setBand(heard)
-    }
+    const choice = choiceOfStyle(chosen, hand.band)
+    if (chosen.meter === hand.sheet.meter) hand.setBand(bandOfChoice(choice, hand.band))
+    else relay(chosen.meter, choice)
   }
   const openedChord = opened ? chordAt(shown, opened.place) : undefined
   const wrongBar = useMemo(() => {
