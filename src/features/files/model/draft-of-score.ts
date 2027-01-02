@@ -201,9 +201,12 @@ function inVoices(
 
 function staffVoices(notes: readonly PlacedNote[], read: readonly ReadNote[]): PlacedNote[] {
   const numbers = [...new Set(read.map(voiceNumber))].sort((a, b) => a - b)
+  const onStaff = numbers.map((number) => (number - 1) % NOTE_VOICES.length)
+  const numbered = onStaff.includes(0) && new Set(onStaff).size === numbers.length
   return notes.map((n, i) => {
     const at = read[i]
-    const place = at ? numbers.indexOf(voiceNumber(at)) : 0
+    const order = at ? numbers.indexOf(voiceNumber(at)) : 0
+    const place = numbered ? (onStaff[order] ?? 0) : order
     const voice = NOTE_VOICES[Math.max(0, place) % NOTE_VOICES.length] ?? 1
     return { ...n, ...voiceField(voice) }
   })

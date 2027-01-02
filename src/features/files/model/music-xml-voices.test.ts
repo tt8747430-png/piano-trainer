@@ -135,3 +135,22 @@ describe('a second voice and our own saved data', () => {
     expect(voicesOf(readAgain(musicXmlOf(ringing, NAMES)))).toEqual(voicesOf(ringing))
   })
 })
+
+it.each([
+  ['the third beside the first', [1, 3], [1, 3]],
+  ['the fourth beside the first', [1, 4], [1, 4]],
+  ['voices numbered on from another staff', [5, 7], [1, 3]],
+  ['numbers that run past four', [3, 5], [1, 3]],
+  ['a lower staff’s only voice', [2], [1]],
+  ['numbers that fall together', [1, 5], [1, 2]],
+])('keeps a voice’s number on a staff of its own: %s', (_, numbers, expected) => {
+  const bar = numbers
+    .map(
+      (voice, at) =>
+        `<note><pitch><step>${'CEG'[at]}</step><octave>5</octave></pitch><duration>4</duration><voice>${voice}</voice><type>whole</type></note>`,
+    )
+    .join('<backup><duration>4</duration></backup>')
+  const xml = `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Flute</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>${bar}</measure></part></score-partwise>`
+  const { staves } = readDraft(readSong(songOfMusicXml(xml, 'flute.musicxml')).song.music)
+  expect(staves[0]?.notes.map((n) => n.voice ?? 1).sort()).toEqual(expected)
+})
