@@ -112,3 +112,15 @@ it('takes the Undo of clearing away with the page', async () => {
   await expect.element(page.getByRole('heading', { name: 'Elsewhere' })).toBeVisible()
   await expect.element(page.getByRole('button', { name: 'Undo' })).not.toBeInTheDocument()
 })
+
+it('shows a bass that is not one of the chord’s own notes among the notes', async () => {
+  await opened('53-60-64-67')
+  const notes = page.getByRole('list', { name: 'The chord’s notes' }).getByRole('listitem')
+  await expect.element(notes.first()).toBeVisible()
+  expect(notes.elements().map((note) => note.textContent)).toEqual([
+    'Fbass',
+    'Croot',
+    'E3rd',
+    'G5th',
+  ])
+})

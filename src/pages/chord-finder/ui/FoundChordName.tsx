@@ -83,6 +83,8 @@ export function ChordNotes({ found, keys }: { found: FoundChord; keys: readonly 
     .sort((a, b) => a - b)
     .flatMap((key, place) => {
       const tone = toneOfKey(found, key)
+      if (!tone && place === 0 && found.bass)
+        return [{ note: spell(found.bass), key: 'bass', part: t('chordFinder.bassOnly') }]
       if (!tone || seen.has(tone.degree)) return []
       seen.add(tone.degree)
       const number = tone.degree.replace(/^[^0-9]+/, '')
@@ -94,7 +96,13 @@ export function ChordNotes({ found, keys }: { found: FoundChord; keys: readonly 
           : word
             ? t(`chordFinder.tone.${word}`)
             : tone.degree
-      return [{ note: spell(tone.note), degree: tone.degree, part, bass: place === 0 }]
+      return [
+        {
+          note: spell(tone.note),
+          key: tone.degree,
+          part: place === 0 ? t('chordFinder.bassDegree', { degree: part }) : part,
+        },
+      ]
     })
   return (
     <ul
@@ -104,14 +112,14 @@ export function ChordNotes({ found, keys }: { found: FoundChord; keys: readonly 
     >
       {tiles.map((tile) => (
         <li
-          key={tile.degree}
+          key={tile.key}
           className="flex h-18 flex-col items-center justify-center rounded-control bg-card text-center ring-1 large-text:h-auto large-text:min-h-18 large-text:py-1 ring-border"
         >
           <span className="text-2xl/tight font-semibold large-text:text-[7vw]/tight">
             {tile.note}
           </span>
           <span className="text-xs text-muted-foreground large-text:text-[3.8vw]/tight">
-            {tile.bass ? t('chordFinder.bassDegree', { degree: tile.part }) : tile.part}
+            {tile.part}
           </span>
         </li>
       ))}

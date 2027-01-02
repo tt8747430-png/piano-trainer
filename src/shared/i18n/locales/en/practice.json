@@ -498,6 +498,7 @@
       "root": "root"
     },
     "bassDegree": "{{degree}} · bass",
+    "bassOnly": "bass",
     "forget": "Clear the chords played",
     "forgotten": "Chords played cleared",
     "played": "Played",
