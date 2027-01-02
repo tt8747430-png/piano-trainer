@@ -27,9 +27,10 @@ const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms))
 export function createAppUpdate({
   online = () => navigator.onLine,
   least = CHECK_SHOWN,
-}: { online?: () => boolean; least?: number } = {}): AppUpdate {
+  reload = () => window.location.reload(),
+}: { online?: () => boolean; least?: number; reload?: () => void } = {}): AppUpdate {
   let status: UpdateStatus = 'current'
-  let worker: UpdateWorker | null = null
+  let worker: UpdateWorker = { look: () => Promise.resolve('none'), install: reload }
   const listeners = new Set<() => void>()
   const set = (next: UpdateStatus) => {
     if (next === status) return
@@ -56,15 +57,14 @@ export function createAppUpdate({
       if (!online()) return set('offline')
       set('checking')
       const shown = pause(least)
-      const looking = worker?.look() ?? Promise.resolve<UpdateFound>('none')
-      const found = await looking.catch(() => null)
+      const found = await worker.look().catch(() => null)
       await shown
       if (status !== 'checking') return
       if (found === null || found === 'timedOut') set(online() ? 'failed' : 'offline')
       else set(found === 'none' ? 'current' : found)
     },
     install() {
-      if (status !== 'ready' || !worker) return
+      if (status !== 'ready') return
       set('installing')
       worker.install()
     },

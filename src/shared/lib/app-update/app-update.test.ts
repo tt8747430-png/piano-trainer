@@ -35,4 +35,12 @@ describe('createAppUpdate', () => {
     await update.check()
     expect(update.status()).toBe('failed')
   })
+
+  it('reloads for a version found in another tab when the browser keeps no worker', () => {
+    let reloads = 0
+    const update = createAppUpdate({ reload: () => (reloads += 1) })
+    update.found()
+    update.install()
+    expect(reloads).toBe(1)
+  })
 })
