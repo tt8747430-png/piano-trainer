@@ -48,15 +48,19 @@ export function PartsFold({
       }
       fold={fold}
     >
-      <Group>
-        {head}
-        <Row
-          as="switch"
-          title={t('parts.all')}
-          checked={inSight === parts.length}
-          onCheckedChange={(on) => showOnly((id) => on || id === first)}
-        />
-      </Group>
+      {head || parts.length > 1 ? (
+        <Group>
+          {head}
+          {parts.length > 1 ? (
+            <Row
+              as="switch"
+              title={t('parts.all')}
+              checked={inSight === parts.length}
+              onCheckedChange={(on) => showOnly((id) => on || id === first)}
+            />
+          ) : null}
+        </Group>
+      ) : null}
       <Group label={t('parts.title')}>
         {parts.map((part) => {
           const on = shown(part.id)

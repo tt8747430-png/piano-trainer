@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { selectSound, useSettings } from '@/entities/settings'
+import { mixGain, mixPan, soundMix } from '@/features/playback'
 import type { NoteHand } from '@piano/music/arrangement'
 import { midi } from '@piano/music'
 import { isSingleStaff, staffPlace, type StaffId } from '@piano/music/notation'
@@ -13,7 +14,6 @@ const TEST_LENGTH = 0.6
 const TEST_VELOCITY = 0.7
 const TREBLE_C = 60
 const BASS_C = 48
-const PERCENT = 100
 
 function testSounds(id: StaffId): NoteSound[] {
   const hand: NoteHand = id === 'treble' ? 'rh' : id === 'bass' ? 'lh' : 'staff'
@@ -34,17 +34,13 @@ export function PartTest({ id, part }: { id: StaffId; part: string }) {
   const { t } = useTranslation('player')
   const { audio } = useServices()
   const sound = useSettings(selectSound)
-  const test = () => {
-    void audio.unlock()
-    const gain = (sound.master / PERCENT) * ((sound.staves[id] ?? PERCENT) / PERCENT)
-    const pan = (sound.pans[id] ?? 0) / PERCENT
-    audio.play(
-      testSounds(id),
-      undefined,
-      () => gain,
-      () => pan,
-    )
+  const test = async () => {
+    const sounds = testSounds(id)
+    await audio.unlock()
+    await audio.need(sounds)
+    const mix = () => soundMix(sound)
+    audio.play(sounds, undefined, mixGain(mix), mixPan(mix))
   }
   const label = t('audio.test', { part })
-  return <PlayButton label={label} playing={false} onPlay={test} />
+  return <PlayButton label={label} playing={false} onPlay={() => void test()} />
 }

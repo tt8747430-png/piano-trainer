@@ -2,7 +2,6 @@ import type { KeyMark, VerdictMark } from '@piano/ui/music'
 import { useCallback, useMemo, useRef, useEffect, useEffectEvent } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import {
-  PAN,
   selectMidi,
   selectOtherHand,
   selectPlayback,
@@ -29,6 +28,7 @@ import {
   waitsForNotes,
   usePractice,
   type BarRange,
+  soundMix,
   type Mix,
   type PlayerStaves,
   type Practice,
@@ -45,12 +45,7 @@ import { setPracticeToggle, setScoreView } from '@/features/preferences'
 import type { Performance } from '@piano/music/arrangement'
 import type { Hands, KeyRange, Midi } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
-import {
-  audibleHands,
-  volumeGain,
-  type RecordingAlong,
-  type SwingFeel,
-} from '@/shared/lib/schedule'
+import { audibleHands, type RecordingAlong, type SwingFeel } from '@/shared/lib/schedule'
 import { COMPUTER_KEYBOARD, useWakeLock } from '@/shared/lib'
 import { reachLoop, type LoopReach } from './loop-reach'
 import type { Between, PracticeView } from './practice-view'
@@ -144,19 +139,11 @@ export function usePracticePlayer(
   const voicing = useSettings(useShallow(({ metronome }) => clickVoice(metronome, metronome.meter)))
   const mix = useMemo<Mix>(
     () => ({
-      master: volumeGain(sound.master),
-      ...Object.fromEntries(
-        Object.entries(sound.staves).map(([staff, percent]) => [staff, volumeGain(percent ?? 100)]),
-      ),
+      ...soundMix(sound),
       ...Object.fromEntries(
         Object.entries(staves).flatMap(([track, choice]) =>
           choice?.play === false ? [[track, 0]] : [],
         ),
-      ),
-      recording: volumeGain(sound.recording),
-      click: volumeGain(sound.click),
-      pans: Object.fromEntries(
-        Object.entries(sound.pans).map(([staff, pan]) => [staff, (pan ?? 0) / PAN.max]),
       ),
     }),
     [sound, staves],
