@@ -56,3 +56,19 @@ describe('a modal chart', () => {
     expect(keysOf('Am Dm E7 Am')[0]).toBe('Am')
   })
 })
+
+describe('a blues', () => {
+  it.each([
+    ['C7 F7 C7 G7 F7 C7', 'C'],
+    ['G7 C7 G7 D7 C7 G7 D7', 'G'],
+    ['F7 Bb7 B°7 F7 D7 Gm7 C7 F7', 'F'],
+    ['E A7 E E7 A7 E B7 A7 E', 'E'],
+  ])('%s is in the key of its I7, %s, from end to end', (chords, key) => {
+    expect(keysOf(chords)[0]).toBe(key)
+    expect(keyRegions(chordsNamed(chords)).map((region) => keySymbol(region.key))).toEqual([key])
+  })
+
+  it('is not heard in a chain of dominants that ends elsewhere: D7 G7 C A7 D7 G7 C is in C', () => {
+    expect(keysOf('D7 G7 C A7 D7 G7 C')[0]).toBe('C')
+  })
+})

@@ -152,12 +152,40 @@ function modalKey(chords: readonly Chord[]): Key | null {
   return mode ? modeKey(first.root, mode) : null
 }
 
+function bluesKey(chords: readonly Chord[]): Key | null {
+  const [first] = chords
+  const last = chords.at(-1)
+  if (!first || !last || !hasInterval(first.quality, 2, 4)) return null
+  const above = (chord: Chord) => pitchClass(pitchClassOf(chord.root) - pitchClassOf(first.root))
+  const hasDominant = (degree: number, seventh: boolean) =>
+    chords.some(
+      (chord) =>
+        above(chord) === degree &&
+        isDominant(chord.quality) &&
+        (!seventh || hasInterval(chord.quality, 6, 10)),
+    )
+  const blues =
+    hasDominant(0, true) &&
+    hasDominant(5, true) &&
+    hasDominant(7, false) &&
+    (above(last) === 0 || above(last) === 7)
+  const circled = CIRCLE_KEYS.find(
+    (key) => !key.minor && pitchClassOf(key.tonic) === pitchClassOf(first.root),
+  )
+  return blues && circled ? spelledAsTyped(circled, chords) : null
+}
+
+const keyThroughout = (chords: readonly Chord[]): Key | null => modalKey(chords) ?? bluesKey(chords)
+
 export function keysOfChords(chords: readonly Chord[], whole = true): KeyReading[] {
   const readings = majorMinorReadings(chords, whole)
-  const modal = modalKey(chords)
+  const key = keyThroughout(chords)
   const [best] = readings
-  return modal && best
-    ? [{ key: modal, held: chords.length, score: best.score + 1 }, ...readings]
+  return key && best
+    ? [
+        { key, held: chords.length, score: best.score + 1 },
+        ...readings.filter((reading) => !sameKey(reading.key, key)),
+      ]
     : readings
 }
 
@@ -216,8 +244,9 @@ function chordFits(chords: readonly Chord[], key: Key): number[] {
 
 export function keyRegions(chords: readonly Chord[]): KeyRegion[] {
   if (chords.length === 0) return []
+  const throughout = keyThroughout(chords)
+  if (throughout) return [{ key: throughout, from: 0, to: chords.length }]
   const [whole] = keysOfChords(chords)
-  if (whole?.key.mode) return [{ key: whole.key, from: 0, to: chords.length }]
   const keys = CIRCLE_KEYS.map((circleKey) => spelledAsTyped(circleKey, chords))
   const fits = keys.map((key) => chordFits(chords, key))
   let scores = keys.map(
