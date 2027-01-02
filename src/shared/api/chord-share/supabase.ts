@@ -75,8 +75,14 @@ export function createSupabaseChordShare(backend: Backend, options?: NetOptions)
       let closed = false
       let send: (place: LivePlace | null) => void = () => undefined
       let leave: () => void = () => undefined
-      void backend().then((client) => {
+      const connect = async () => {
+        const client = await backend().catch(() => null)
         if (closed) return
+        if (!client) {
+          window.addEventListener('online', connect, { once: true })
+          leave = () => window.removeEventListener('online', connect)
+          return
+        }
         const channel = client
           .channel(sheetTopic(id), { config: { broadcast: { self: false } } })
           .on('broadcast', { event: CHANGED }, ({ payload }) => {
@@ -91,7 +97,8 @@ export function createSupabaseChordShare(backend: Backend, options?: NetOptions)
         send = (place) =>
           void channel.send({ type: 'broadcast', event: PLAYING, payload: { place } })
         leave = () => void client.removeChannel(channel)
-      })
+      }
+      void connect()
       return {
         sendPlaying: (place) => send(place),
         close() {
