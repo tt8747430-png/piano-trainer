@@ -15,7 +15,7 @@ import {
 import { markLearned, unmarkLearned, recordSectionRead } from '@/features/progress'
 import { localText } from '@/shared/i18n'
 import { useSettingsWindow, type SettingsWindowState } from '@/shared/lib'
-import { sayUndo, ScreenHeader, type EditAction, Button, type WayBack } from '@piano/ui'
+import { sayUndo, ScreenHeader, Button } from '@piano/ui'
 import { LessonView, type UpLink } from '@/widgets/document'
 
 interface WayLink {
@@ -33,9 +33,8 @@ export function LessonLayout({
   lesson,
   step,
   place,
-  back,
   track,
-  edit,
+  onEdit,
   settings,
   after = [],
 }: {
@@ -47,9 +46,8 @@ export function LessonLayout({
     readonly n?: number | undefined
     readonly link: LinkProps
   }[]
-  back: WayBack
   track: LessonTrack
-  edit?: EditAction | undefined
+  onEdit: (() => void) | undefined
   settings: (shown: SettingsWindowState) => ReactNode
 }) {
   const { t } = useTranslation('learn')
@@ -70,7 +68,7 @@ export function LessonLayout({
     <div className="flex w-full flex-col gap-2 pb-36 print:pb-0 lg:gap-6">
       <ScreenHeader
         title={title}
-        back={back}
+        back
         settings={
           <Button
             icon={Settings}
@@ -79,7 +77,7 @@ export function LessonLayout({
             aria-haspopup="dialog"
           />
         }
-        edit={edit}
+        edit={onEdit && { editing: false, onEdit, onDone: () => undefined }}
         titleStyle="on-page"
       />
       <LessonView

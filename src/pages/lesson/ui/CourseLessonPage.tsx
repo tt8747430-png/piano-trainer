@@ -28,24 +28,19 @@ export function CourseLessonPage() {
       key={`${courseId}/${lessonId}`}
       lesson={place.lesson}
       step={courseLessonStepId(courseId, lessonId)}
-      edit={
+      onEdit={
         editsContent(account)
-          ? {
-              editing: false,
-              onDone: () => undefined,
-              onEdit: () =>
-                void navigate({
-                  to: '/courses/$courseId/$lessonId/edit',
-                  params: { courseId, lessonId },
-                  replace: true,
-                }),
-            }
+          ? () =>
+              void navigate({
+                to: '/courses/$courseId/$lessonId/edit',
+                params: { courseId, lessonId },
+                replace: true,
+              })
           : undefined
       }
       settings={(win) => (
         <CourseLessonSettingsWindow courseId={courseId} lessonId={lessonId} {...win} />
       )}
-      back
       after={(place.lesson.after ?? []).flatMap((id) => {
         const at = place.course.lessons.findIndex((each) => each.id === id)
         const before = place.course.lessons[at]

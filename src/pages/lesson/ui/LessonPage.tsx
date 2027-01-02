@@ -1,5 +1,4 @@
 import { useLocale } from '@piano/ui/lib'
-import { type EditAction } from '@piano/ui'
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -22,35 +21,31 @@ import { LessonSettingsWindow } from './LessonSettingsWindow'
 
 const ROUTE = '/shell/lessons/$lessonId'
 
-function useEdit(lessonId: string, course?: string): EditAction | undefined {
+function useEdit(lessonId: string, course?: string): (() => void) | undefined {
   const navigate = useNavigate()
   const { account } = useAccount()
   const own = useLessonEditing(lessonId) !== undefined
   if (!own && !editsContent(account)) return undefined
-  return {
-    editing: false,
-    onDone: () => undefined,
-    onEdit: () =>
-      void navigate({
-        to: '/lessons/$lessonId/edit',
-        params: { lessonId },
-        search: course ? { course } : {},
-        replace: true,
-      }),
-  }
+  return () =>
+    void navigate({
+      to: '/lessons/$lessonId/edit',
+      params: { lessonId },
+      search: course ? { course } : {},
+      replace: true,
+    })
 }
 
 function LessonScreen({
   lesson,
   place,
   track,
-  edit,
+  onEdit,
   course,
 }: {
   lesson: Lesson
   place: ReactNode
   track: LessonTrack
-  edit: EditAction | undefined
+  onEdit: (() => void) | undefined
   course?: string
 }) {
   const locale = useLocale()
@@ -60,9 +55,8 @@ function LessonScreen({
       key={lesson.id}
       lesson={written}
       step={lessonStepId(lesson.id)}
-      edit={edit}
+      onEdit={onEdit}
       settings={(win) => <LessonSettingsWindow lessonId={lesson.id} courseId={course} {...win} />}
-      back
       after={(lesson.after ?? []).flatMap((id) => {
         const before = lessonById(id)
         const at = lessonPlace(id)
@@ -101,7 +95,7 @@ export function LessonPage() {
 function LevelLesson({ lesson }: { lesson: Lesson }) {
   const { t } = useTranslation('learn')
   const locale = useLocale()
-  const edit = useEdit(lesson.id)
+  const onEdit = useEdit(lesson.id)
   const stepTitle = useStepTitle()
   const place = lessonPlace(lesson.id)
   if (!place) return null
@@ -111,7 +105,7 @@ function LevelLesson({ lesson }: { lesson: Lesson }) {
   return (
     <LessonScreen
       lesson={lesson}
-      edit={edit}
+      onEdit={onEdit}
       place={
         <>
           {t('place', { n: place.n, total: place.total })} ·{' '}
@@ -137,14 +131,14 @@ function LevelLesson({ lesson }: { lesson: Lesson }) {
 
 function UnplacedLesson({ lesson }: { lesson: Lesson }) {
   const { t } = useTranslation('learn')
-  const edit = useEdit(lesson.id)
+  const onEdit = useEdit(lesson.id)
   const library = { to: '/' } as const
   const title = t('title')
   const link = <Link {...library} />
   return (
     <LessonScreen
       lesson={lesson}
-      edit={edit}
+      onEdit={onEdit}
       place={<PlaceLink {...library}>{title}</PlaceLink>}
       track={{
         up: { link, label: t('personal.back'), title },
@@ -157,7 +151,7 @@ function UnplacedLesson({ lesson }: { lesson: Lesson }) {
 function InCourse({ lesson, course }: { lesson: Lesson; course: Course }) {
   const { t } = useTranslation('learn')
   const locale = useLocale()
-  const edit = useEdit(lesson.id, course.id)
+  const onEdit = useEdit(lesson.id, course.id)
   const { lessons } = course
   const at = lessons.findIndex((each) => each.id === lesson.id)
   const next = lessons[at + 1]
@@ -170,7 +164,7 @@ function InCourse({ lesson, course }: { lesson: Lesson; course: Course }) {
     <LessonScreen
       lesson={lesson}
       course={course.id}
-      edit={edit}
+      onEdit={onEdit}
       place={
         <>
           {t('place', { n: at + 1, total: lessons.length })} ·{' '}
