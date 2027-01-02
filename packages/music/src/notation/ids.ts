@@ -44,6 +44,7 @@ export const spanKindId = (kind: string, to: number): string => `${kind}_${to}`
 
 export const suspendedRow = (row: number): string => `suspended-${row}`
 export const RESOLUTION = 'resolution'
+export const SUSPENSION_HELD = 'held'
 export const resolutionId = (
   {
     staff,

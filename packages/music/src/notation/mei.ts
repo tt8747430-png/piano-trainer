@@ -98,6 +98,7 @@ import {
   type StaffId,
   type NotesEvent,
   type WrittenNote,
+  type ScoreSuspension,
 } from './types'
 import { isMicrotonal, respelledAccidentals, type QuarterToneSigns } from './accidentals'
 import { meterOfTime } from './beats'
@@ -130,6 +131,7 @@ import {
   layerNumber,
   markId,
   RESOLUTION,
+  SUSPENSION_HELD,
   resolutionId,
   staffClass,
   suspendedRow,
@@ -1075,6 +1077,7 @@ class Writer {
       return over ? `<ossia>${over}${written}</ossia>` : written
     })
     if (!sign) controls.push(...this.resolutions(measure))
+    if (this.opensSystem(index)) controls.push(...this.suspensionsHeld(measure, index))
     this.carryTies()
     const ends = next >= this.barsEnd
     if (ends) this.tiesToNextLine(measure, controls)
@@ -1099,8 +1102,7 @@ class Writer {
       }
     const lowest = this.number(this.staves.at(-1) ?? 'bass')
     const look = this.options.style?.pedalLook ?? 'signs'
-    const opens = index === this.firstBar || this.options.systemStarts?.includes(index) === true
-    if (look !== 'signs' && opens)
+    if (look !== 'signs' && this.opensSystem(index))
       for (const { pedal, level = 1 } of measure.pedalsHeld ?? [])
         if (!measure.pedal?.some((each) => each.pedal === pedal && each.tick === measure.startTick))
           controls.push(
@@ -1871,17 +1873,47 @@ class Writer {
     )
   }
 
+  private opensSystem(index: number): boolean {
+    return index === this.firstBar || this.options.systemStarts?.includes(index) === true
+  }
+
+  private resolutionIdOf({ staff, voice, from, to }: ScoreSuspension): string {
+    const opens = this.score.measures[0]?.startTick ?? 0
+    return resolutionId({ staff, from, to, voice: voiceOf({ voice }) }, from < opens)
+  }
+
+  private suspensionsHeld({ startTick }: Measure, index: number): string[] {
+    const next = this.options.systemStarts?.find((start) => start > index) ?? this.barsEnd
+    const before = this.score.measures[Math.min(next, this.barsEnd) - 1]
+    const end = before ? before.startTick + before.ticks : startTick
+    return (this.score.suspensions ?? [])
+      .filter(({ staff, from, to }) => this.staves.includes(staff) && from < startTick && to >= end)
+      .map((suspension) => {
+        const printed = printedFigures(suspension.figures)
+        const resolved = printed.map(({ resolution = '' }) => resolution)
+        const rows = this.rowsAt(suspension.from, printed)
+        const held = printed.flatMap(({ resolution }, at) =>
+          resolution === undefined ? [] : [suspendedRow(rows[at] ?? at)],
+        )
+        return this.figures(
+          typed(SUSPENSION_HELD, `id-${this.resolutionIdOf(suspension)}`, ...held).trimStart(),
+          'tstamp="1"',
+          inRows(resolved, rows, ''),
+        )
+      })
+  }
+
   private resolutions(measure: Measure): string[] {
     const { startTick, ticks } = measure
-    const opens = this.score.measures[0]?.startTick ?? 0
     return (this.score.suspensions ?? [])
       .filter(
         ({ staff, to }) => this.staves.includes(staff) && to >= startTick && to < startTick + ticks,
       )
-      .map(({ staff, voice, from, to, figures, offset }) => {
+      .map((suspension) => {
+        const { from, to, figures, offset } = suspension
         const { x, y } = offsetOfPart(offset, 'figures')
         const printed = printedFigures(figures)
-        const id = resolutionId({ staff, from, to, voice: voiceOf({ voice }) }, from < opens)
+        const id = this.resolutionIdOf(suspension)
         return this.figures(
           `xml:id="${id}" type="${RESOLUTION}"${y ? ` vo="${y}"` : ''}${x ? ` ho="${x}"` : ''}`,
           `tstamp="${this.stamp(to)}"`,

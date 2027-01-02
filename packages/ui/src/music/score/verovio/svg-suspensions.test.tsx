@@ -98,3 +98,16 @@ it('goes on to the end of the line of music, and from the start of the next', as
   expect(second.lines[0]?.to).toBeLessThan(three?.x ?? 0)
   expect(second.marks.map(({ tick }) => tick)).toEqual([-2 * BAR])
 })
+
+it('runs the whole length of a line of music between the figure and its resolution', async () => {
+  const held = suspensionsOf({
+    notes: [{ ...bassNote(0, 24, '4-3 r=20'), startTick: -2 * BAR }],
+  })
+  const between = await drawn([bassNote(0, 8)], held)
+  expect(between.texts).toEqual([])
+  expect(between.lines).toHaveLength(1)
+  const [line] = between.lines
+  expect(line?.to).toBe(between.staff)
+  expect(line?.from).toBeGreaterThan(0)
+  expect(line?.from).toBeLessThan(between.staff / 3)
+})

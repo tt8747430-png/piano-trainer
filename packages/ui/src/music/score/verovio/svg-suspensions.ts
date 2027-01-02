@@ -1,8 +1,8 @@
-import { RESOLUTION, suspendedRow } from '@piano/music/notation'
-import { numbers } from './svg-glyphs'
+import { RESOLUTION, SUSPENSION_HELD, suspendedRow } from '@piano/music/notation'
+import { sizeOf } from './svg-glyphs'
 import { firstEvent } from './svg-hairpin-ends'
 import { svgElement } from './svg-namespace'
-import { linesOf, staffSpace, stavesIn } from './svg-staves'
+import { linesOf, spaceOf, stavesIn } from './svg-staves'
 
 const TEXT_EMS = 0.5
 const SIGN_EMS = 0.26
@@ -17,8 +17,6 @@ interface Row {
   readonly right: number
   readonly middle: number
 }
-
-const sizeOf = (run: Element): number => numbers(run.getAttribute('font-size'))[0] ?? 0
 
 function rowOf(text: Element): Row {
   const left = Number(text.getAttribute('x'))
@@ -55,13 +53,14 @@ function joined(harm: Element, space: number, middle: number, from: number, to: 
   )
 }
 
-export function drawSuspensions(svg: SVGSVGElement, space = staffSpace(svg)): void {
-  const gap = GAP_SPACES * space
+export function drawSuspensions(svg: SVGSVGElement): void {
   for (const system of svg.querySelectorAll('g.system')) {
     const figures = [...system.querySelectorAll('g.harm')]
     const resolutions = figures.filter((harm) => harm.classList.contains(RESOLUTION))
     const met = new Set<Element>()
     for (const harm of figures) {
+      const space = spaceOf(harm)
+      const gap = GAP_SPACES * space
       const rows = rowsOf(harm)
       const suspended = rows.flatMap((row, at) =>
         harm.classList.contains(suspendedRow(at)) ? [{ row, at }] : [],
@@ -70,8 +69,16 @@ export function drawSuspensions(svg: SVGSVGElement, space = staffSpace(svg)): vo
       const end = resolutions.find((each) => each.id.startsWith(`${harm.id}_`))
       const ends = end ? rowsOf(end) : []
       const edge = linesOf(...stavesIn(system))?.right ?? 0
+      const held = harm.classList.contains(SUSPENSION_HELD)
       for (const { row, at } of suspended)
-        joined(harm, space, row.middle, row.right + gap, end ? (ends[at]?.left ?? 0) - gap : edge)
+        joined(
+          harm,
+          space,
+          row.middle,
+          held ? firstEvent(system) : row.right + gap,
+          end ? (ends[at]?.left ?? 0) - gap : edge,
+        )
+      if (held) harm.querySelector('g.fb')?.remove()
       if (!end) continue
       met.add(end)
       harm.append(...end.children)
@@ -79,7 +86,9 @@ export function drawSuspensions(svg: SVGSVGElement, space = staffSpace(svg)): vo
     }
     for (const harm of resolutions)
       if (!met.has(harm))
-        for (const row of rowsOf(harm).filter(({ printed }) => printed))
-          joined(harm, space, row.middle, firstEvent(system), row.left - gap)
+        for (const row of rowsOf(harm).filter(({ printed }) => printed)) {
+          const space = spaceOf(harm)
+          joined(harm, space, row.middle, firstEvent(system), row.left - GAP_SPACES * space)
+        }
   }
 }

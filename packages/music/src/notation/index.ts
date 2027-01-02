@@ -77,6 +77,7 @@ export {
   markId,
   markIdsAt,
   RESOLUTION,
+  SUSPENSION_HELD,
   resolutionId,
   suspendedRow,
   markOfId,
