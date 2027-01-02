@@ -4,7 +4,6 @@ export {
   createBrowserContentCache,
   isContentItem,
   type ContentCache,
-  type CachedContent,
   type ContentItem,
 } from './cache'
 export { filesContent, type ContentPort } from './port'

@@ -73,7 +73,10 @@ export function NewSongSheet({
   return (
     <Dialog
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={(next) => {
+        setFailed(false)
+        onOpenChange(next)
+      }}
       title={t('making.title')}
       size="large"
       submit={{
