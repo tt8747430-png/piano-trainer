@@ -1,5 +1,5 @@
 import { isSingleStaff, staffPlace, type StaffId } from '@piano/music/notation'
-import { castStaves, groupsOf, playersOf, type Cast } from './players'
+import { castStaves, freshPlayerIds, groupsOf, playersOf, type Cast } from './players'
 import {
   playerStaves,
   type Instrument,
@@ -131,16 +131,13 @@ export function splitPlayer(music: Cast, id: PlayerId): CastEdit {
   const player = players.find((each) => each.id === id)
   const [held] = player?.instruments ?? []
   if (!player || !held || !isSplittable(player)) return { players, groups }
-  const taken = new Set(players.map((each) => each.id))
+  const freshId = freshPlayerIds(players)
   const parts = held.staves.map((staff, at): Player => {
     const { instruments: _instruments, chords: _chords, name: _name, ...rest } = player
     const instruments = [{ ...held, staves: [staff] }]
     if (at === 0) return { ...player, instruments }
     const name = isSingleStaff(staff) ? music.staves?.[staffPlace(staff)]?.name : undefined
-    let partId = `${id}-${staff}`
-    while (taken.has(partId)) partId = `${partId}x`
-    taken.add(partId)
-    return { ...rest, id: partId, ...(name === undefined ? {} : { name }), instruments }
+    return { ...rest, id: freshId(), ...(name === undefined ? {} : { name }), instruments }
   })
   return {
     players: players.flatMap((each) => (each.id === id ? parts : [each])),

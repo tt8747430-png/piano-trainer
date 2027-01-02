@@ -36,12 +36,12 @@ function forth({ shown, place }: Step, move: MusicMoved): Step {
       place: later ? { ...place, flow: move.to, at: place.at - move.start } : place,
     }
   }
-  if (place.flow !== shown) return { shown, place }
   if ('staves' in move) {
     if (place.staff === null || !isSingleStaff(place.staff)) return { shown, place }
     const to = move.staves[staffPlace(place.staff)] ?? null
     return { shown, place: { ...place, staff: to === null ? null : singleStaff(to) } }
   }
+  if (place.flow !== shown) return { shown, place }
   const { at, removed, inserted } = move
   if (place.at < at) return { shown, place }
   return place.at >= at + removed

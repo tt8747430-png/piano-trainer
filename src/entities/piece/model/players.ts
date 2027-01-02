@@ -233,6 +233,17 @@ export function playersOf(cast: Cast): readonly Player[] {
     .map((player) => withExtraStaves(player, cast, seated))
 }
 
+export function freshPlayerIds(players: readonly Player[]): () => PlayerId {
+  const taken = new Set(players.map((player) => player.id))
+  return () => {
+    let at = 0
+    while (taken.has(`voice${at}`)) at += 1
+    const id = `voice${at}`
+    taken.add(id)
+    return id
+  }
+}
+
 export const pianoNameOf = (cast: Cast): StaffName | undefined =>
   playersOf(cast).find((player) => playerStaves(player).includes('treble'))?.name
 

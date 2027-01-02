@@ -2,6 +2,8 @@ import { sameValue } from '@/shared/lib'
 import type { ExtraSide, ExtraStaff } from '@piano/music'
 import {
   isHandLayer,
+  isUsedElsewhere,
+  movementsRestaffed,
   runsWith,
   runsWithout,
   type Draft,
@@ -44,7 +46,16 @@ export function addExtraStaff(draft: Draft, range: BarRange, hand: HandId, side:
     extra: { hand, side, bars: [runOf(range)] },
     notes: [],
   }
-  return { ...draft, staves: [...draft.staves, added] }
+  const withAdded = (movement: Draft, staff: DraftStaff): Draft => ({
+    ...movement,
+    staves: [...movement.staves, staff],
+  })
+  return movementsRestaffed(
+    draft,
+    withAdded(draft, added),
+    (from) => from,
+    (movement) => withAdded(movement, { ...added, extra: { hand, side, bars: [] } }),
+  )
 }
 
 export const extraLayer = (
@@ -80,7 +91,8 @@ function removedFrom(draft: Draft, staff: SingleStaff, range: BarRange): Draft {
   if (!held?.extra || !span) return draft
   const bars = runsWithout(held.extra.bars, runOf(range))
   const notes = held.notes.filter((note) => !startsWithin(draft, range)(note))
-  if (bars.length === 0 && notes.length === 0) return removeStaff(draft, place)
+  if (bars.length === 0 && notes.length === 0 && !isUsedElsewhere(draft, place))
+    return removeStaff(draft, place)
   const inside = (tick: number) => tick >= span.from && tick < span.to
   return {
     ...withNotes(withExtra(draft, place, bars), staff, notes),

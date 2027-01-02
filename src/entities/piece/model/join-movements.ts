@@ -1,4 +1,4 @@
-import { isSingleStaff, staffPlace } from '@piano/music/notation'
+import { isSingleStaff, singleStaff, staffPlace } from '@piano/music/notation'
 import {
   flowMusicOf,
   flowOf,
@@ -11,12 +11,14 @@ import {
 import type { PieceMusic } from './music'
 import { playersOf } from './players'
 import {
+  lyricsStaff,
   ownStaves,
   ownStavesOf,
   type Flow,
   type FlowMusic,
   type PieceStaff,
   type Player,
+  type Words,
 } from './types'
 
 const shapeOf = (player: Player): string =>
@@ -49,15 +51,17 @@ const silent = ({ notes: _notes, spans: _spans, extra, ...staff }: PieceStaff): 
   notes: '',
 })
 
-const extraLike = (staves: PieceMusic['staves'], { extra }: PieceStaff) =>
-  staves?.find((each) => each.extra?.hand === extra?.hand && each.extra?.side === extra?.side)
+const extraPlaceLike = (staves: PieceMusic['staves'], { extra }: PieceStaff): number =>
+  staves?.findIndex(
+    (each) => each.extra?.hand === extra?.hand && each.extra?.side === extra?.side,
+  ) ?? -1
 
 function withEveryExtra(whole: PieceMusic, movements: readonly PieceMusic[]): PieceMusic {
   const staves = movements
     .flatMap((music) => music.staves ?? [])
     .filter((staff) => staff.extra)
     .reduce(
-      (all, staff) => (extraLike(all, staff) ? all : [...all, silent(staff)]),
+      (all, staff) => (extraPlaceLike(all, staff) < 0 ? [...all, silent(staff)] : all),
       whole.staves ?? [],
     )
   return staves.length > 0 ? { ...whole, staves } : whole
@@ -72,13 +76,28 @@ function seatedMusic(music: PieceMusic, whole: PieceMusic, matches: Matches): Fl
       return ownStavesOf(seat).map((staff, at) => [staff, own[at]] as const)
     }),
   )
-  const staves = whole.staves.map((staff, place) => {
-    if (staff.extra) return extraLike(music.staves, staff) ?? silent(staff)
-    const own = [...from].find(([to]) => isSingleStaff(to) && staffPlace(to) === place)?.[1]
-    const played = own && isSingleStaff(own) ? music.staves?.[staffPlace(own)] : undefined
-    return played ?? silent(staff)
+  const seated = whole.staves.map((staff, place) => {
+    if (staff.extra) return extraPlaceLike(music.staves, staff)
+    const own = from.get(singleStaff(place))
+    return own && isSingleStaff(own) ? staffPlace(own) : -1
   })
-  return { ...flow, staves }
+  const staves = whole.staves.map(
+    (staff, place) => music.staves?.[seated[place] ?? -1] ?? silent(staff),
+  )
+  const { lyrics, words: lines = [], ...silentFlow } = flow
+  const placed = [...(lyrics ? [{ on: lyricsStaff(music), verses: lyrics }] : []), ...lines].map(
+    (line): Words =>
+      typeof line.on === 'number' ? { ...line, on: seated.indexOf(line.on) } : line,
+  )
+  const sungOn = lyricsStaff(whole)
+  const tune = placed.find((line) => line.on === sungOn && line.voice === undefined)
+  const words = placed.filter((line) => line !== tune)
+  return {
+    ...silentFlow,
+    staves,
+    ...(tune ? { lyrics: tune.verses } : {}),
+    ...(words.length > 0 ? { words } : {}),
+  }
 }
 
 export function joinMovements(

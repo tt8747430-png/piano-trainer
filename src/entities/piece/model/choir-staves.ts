@@ -11,9 +11,17 @@ import {
 } from '@piano/music'
 import { isSingleStaff, singleStaff, staffPlace, type StaffId } from '@piano/music/notation'
 import { byTime, type Draft, type DraftStaff } from './draft'
-import { choirPairOf, choirVoiceOf, groupsOf, playersOf, type ChoirVoice } from './players'
+import { movementsRestaffed, notesElsewhere } from './movement-staves'
+import {
+  choirPairOf,
+  choirVoiceOf,
+  freshPlayerIds,
+  groupsOf,
+  playersOf,
+  type ChoirVoice,
+} from './players'
 import { recastLayouts } from './recast-layouts'
-import { restaffed, sectionsRestaffed, voicesIn, type VoicePlaceOf } from './restaff'
+import { restaffed, sectionsRestaffed, voicesIn, withPianoAt, type VoicePlaceOf } from './restaff'
 import { layoutOf, withLayoutFormat } from './song-layouts'
 import {
   playerStaves,
@@ -133,8 +141,8 @@ function stavesByName(
   if (used.some((voice) => voice > names.length)) return undefined
   return names.flatMap((name, at) => {
     const sung = choirVoiceOf(name)
-    const voice = NOTE_VOICES[at]
-    return sung && voice ? [{ name, clef: CHOIR_STAFF[sung].clef, voices: [voice] }] : []
+    const voices = NOTE_VOICES.filter((voice) => (voice - 1) % names.length === at)
+    return sung ? [{ name, clef: CHOIR_STAFF[sung].clef, voices }] : []
   })
 }
 
@@ -189,9 +197,7 @@ interface Opened {
   readonly voicePlaceOf: VoicePlaceOf
 }
 
-function opened(draft: Draft): Opened | undefined {
-  const splits = splitsOf(draft)
-  if (splits.size === 0) return undefined
+function opened(draft: Draft, splits: Splits): Opened {
   let added = 0
   const places = draft.staves.map((_staff, place) => {
     const at = place + added
@@ -230,7 +236,8 @@ function opened(draft: Draft): Opened | undefined {
     lyricsOn: typeof draft.lyricsOn === 'number' ? placeOf(draft.lyricsOn) : draft.lyricsOn,
   }
   const groups = [...splits].map(([place, into]) => into.map((_, at) => placeOf(place) + at))
-  return { draft: next, groups, voicePlaceOf }
+  const pianoAt = draft.pianoAt === undefined ? undefined : placeOf(draft.pianoAt)
+  return { draft: withPianoAt(next, pianoAt), groups, voicePlaceOf }
 }
 
 const inBothLanguages = (staff: DraftStaff): DraftStaff => {
@@ -239,8 +246,9 @@ const inBothLanguages = (staff: DraftStaff): DraftStaff => {
 }
 
 export function choirSplit(draft: Draft): Draft {
-  const split = opened(draft)?.draft
-  if (!split) return draft
+  const splits = splitsOf(draft)
+  if (splits.size === 0) return draft
+  const { draft: split } = opened(draft, splits)
   const { layouts } = split
   return {
     ...split,
@@ -317,15 +325,7 @@ const singer = (id: PlayerId, name: StaffName | undefined, place: number): Playe
 function withSingers({ draft, groups }: Pick<Opened, 'draft' | 'groups'>): Draft {
   const before = playersOf(draft)
   const joined = groupsOf(draft)
-  const ids = new Set(before.map((player) => player.id))
-  const freshId = (): PlayerId => {
-    for (let at = 0; ; at += 1) {
-      const id: PlayerId = `voice${at}`
-      if (ids.has(id)) continue
-      ids.add(id)
-      return id
-    }
-  }
+  const freshId = freshPlayerIds(before)
   const singers = groups.map((group) => {
     const staves = new Set<StaffId>(group.map((place) => singleStaff(place)))
     const was = before.find((player) => playerStaves(player).some((staff) => staves.has(staff)))
@@ -363,11 +363,19 @@ function withSingers({ draft, groups }: Pick<Opened, 'draft' | 'groups'>): Draft
 }
 
 export function openedScore(draft: Draft): Draft {
-  const split = opened(draft)
-  if (!split) return draft
+  const splits = splitsOf(draft)
+  if (splits.size === 0) return draft
+  const split = opened(draft, splits)
+  const { voicePlaceOf } = split
   const sung = withSingers({ ...split, draft: withSharedWords(split) })
-  return withoutCondensing(recastLayouts(draft, sung, split.voicePlaceOf))
+  const open = withoutCondensing(recastLayouts(draft, sung, voicePlaceOf))
+  return movementsRestaffed(draft, open, voicePlaceOf, (movement) =>
+    withSharedWords(opened(movement, splits)),
+  )
 }
+
+const hasOneVoice = (notes: readonly { readonly voice?: NoteVoice }[]): boolean =>
+  notes.every((n) => n.voice === undefined)
 
 function mergeable(draft: Draft, group: readonly number[]): boolean {
   const staves = group.flatMap((place) => draft.staves[place] ?? [])
@@ -375,7 +383,8 @@ function mergeable(draft: Draft, group: readonly number[]): boolean {
     staves.length >= 2 &&
     staves.length <= NOTE_VOICES.length &&
     new Set(staves.map((staff) => staff.transposition ?? 0)).size === 1 &&
-    staves.every((staff) => staff.notes.every((n) => n.voice === undefined))
+    staves.every((staff) => hasOneVoice(staff.notes)) &&
+    group.every((place) => notesElsewhere(draft, place).every(hasOneVoice))
   )
 }
 
@@ -386,9 +395,10 @@ const mergeableGroups = (draft: Draft): readonly (readonly number[])[] =>
 
 export const canCloseScore = (draft: Draft): boolean => mergeableGroups(draft).length > 0
 
-export function closedScore(draft: Draft): Draft {
-  const groups = mergeableGroups(draft)
-  if (groups.length === 0) return draft
+function closed(
+  draft: Draft,
+  groups: readonly (readonly number[])[],
+): Pick<Opened, 'draft' | 'voicePlaceOf'> {
   const into = new Map(
     groups.flatMap(([first = 0, ...others]) =>
       others.map((place, at) => [place, { first, voice: NOTE_VOICES[at + 1] ?? 1 }] as const),
@@ -435,7 +445,7 @@ export function closedScore(draft: Draft): Draft {
       const { short: _short, ...rest } = player
       return { ...rest, name }
     })
-  const closed: Draft = {
+  const next: Draft = {
     ...kept,
     ...(kept.players ? { players: named(kept.players) } : {}),
     sections,
@@ -457,5 +467,14 @@ export function closedScore(draft: Draft): Draft {
         ? placeOf(into.get(draft.lyricsOn)?.first ?? draft.lyricsOn)
         : draft.lyricsOn,
   }
-  return withoutCondensing(recastLayouts(draft, closed, voicePlaceOf))
+  const pianoAt = draft.pianoAt === undefined ? undefined : placeOf(draft.pianoAt)
+  return { draft: withPianoAt(next, pianoAt), voicePlaceOf }
+}
+
+export function closedScore(draft: Draft): Draft {
+  const groups = mergeableGroups(draft)
+  if (groups.length === 0) return draft
+  const { draft: merged, voicePlaceOf } = closed(draft, groups)
+  const next = withoutCondensing(recastLayouts(draft, merged, voicePlaceOf))
+  return movementsRestaffed(draft, next, voicePlaceOf, (movement) => closed(movement, groups).draft)
 }

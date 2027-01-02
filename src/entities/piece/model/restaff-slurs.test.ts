@@ -1,6 +1,8 @@
 import { expect, it } from 'vitest'
 import { readDraft, type Draft } from './draft'
-import { restaffed, type PlaceOf } from './restaff'
+import { restaffed } from './restaff'
+
+type PlaceOf = Parameters<typeof restaffed>[1]
 
 const draft: Draft = {
   ...readDraft({

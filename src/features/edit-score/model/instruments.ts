@@ -3,6 +3,7 @@ import {
   choirVoiceOf,
   instrumentNamed,
   INSTRUMENTS_MAX,
+  isUsedElsewhere,
   ownStavesOf,
   playersOf,
   type DivisiChange,
@@ -247,7 +248,7 @@ export function unison(draft: Draft, staff: SingleStaff, from: number): Draft {
   if (changes.length > 0) return next
   return divisi.staves
     .map(staffPlace)
-    .filter((place) => draft.staves[place]?.notes.length === 0)
+    .filter((place) => draft.staves[place]?.notes.length === 0 && !isUsedElsewhere(draft, place))
     .sort((a, b) => b - a)
     .reduce(removeStaff, next)
 }

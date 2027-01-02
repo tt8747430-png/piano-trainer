@@ -24,7 +24,7 @@ import { crossingTo, layerAcross, type NoteLayer } from './layers'
 import type { LayoutFormat, VoicesShown } from './piece-layout'
 import { restaffedPlayers } from './players'
 
-export type PlaceOf = (place: number) => number | null
+type PlaceOf = (place: number) => number | null
 
 interface VoicePlace {
   readonly place: number
@@ -33,7 +33,7 @@ interface VoicePlace {
 
 export type VoicePlaceOf = (from: VoicePlace) => VoicePlace | null
 
-const inItsStaff =
+export const inItsStaff =
   (placeOf: PlaceOf): VoicePlaceOf =>
   ({ place, voice }) => {
     const to = placeOf(place)
@@ -216,6 +216,13 @@ export const sectionsRestaffed = (
       }),
     ),
   }))
+
+export function withPianoAt(
+  { pianoAt: _was, ...draft }: Draft,
+  pianoAt: number | undefined,
+): Draft {
+  return pianoAt === undefined || pianoAt >= draft.staves.length ? draft : { ...draft, pianoAt }
+}
 
 export function restaffed(
   draft: Draft,

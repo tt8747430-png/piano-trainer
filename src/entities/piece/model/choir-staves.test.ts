@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { canCloseScore, canOpenScore, choirSplit, closedScore, openedScore } from './choir-staves'
 import { readDraft, writeDraft, type Draft } from './draft'
-import { groupsOf, playersOf } from './players'
+import { addFlow, flowCasts, flowOf, focusFlow, setFlowPlayers } from './flows'
+import type { PieceMusic } from './music'
+import { castStaves, groupsOf, playersOf } from './players'
 import type { PieceStaff } from './types'
 
 const men: Draft = {
@@ -202,5 +204,72 @@ describe('shared words under a slur', () => {
   ])('%s', (_what, words) => {
     const open = sungTo(words, [{ kind: 'slur', layer: 'staff0', from: 0, to: 3 * 10080 }])
     expect(texts(openedScore(closedScore(open)))).toEqual(texts(open))
+  })
+})
+
+const opensAndCloses: PieceMusic = {
+  key: 'C',
+  meter: '4/4',
+  tempo: 80,
+  pattern: 'r1',
+  lines: ['{verse} C'],
+  staves: [
+    { name: 'Soprano, Alto', notes: 'C5/4 v2:E4/4@1' },
+    { name: 'Tenor, Bass', clef: 'bass', notes: 'G3/4 v2:C3/4@1' },
+    { name: 'Violin', notes: 'C5/4' },
+  ],
+}
+
+it('the piano keeps its place among the staves when the score is opened and closed', () => {
+  const open = openedScore(readDraft({ ...opensAndCloses, pianoAt: 2 }))
+  expect(castStaves(open)).toEqual([
+    'staff0',
+    'staff1',
+    'staff2',
+    'staff3',
+    'treble',
+    'bass',
+    'staff4',
+  ])
+  expect(castStaves(closedScore(open))).toEqual(['staff0', 'staff1', 'treble', 'bass', 'staff2'])
+})
+
+describe('a choir score of two movements, opened and closed', () => {
+  const second: PieceMusic = {
+    ...addFlow(opensAndCloses),
+    staves: [
+      { name: 'Soprano, Alto', notes: 'D5/4 v2:F4/4@1 v3:B4/4@1' },
+      { name: 'Tenor, Bass', clef: 'bass', notes: 'A3/4 v2:D3/4@1' },
+      { name: 'Violin', notes: 'D5/4' },
+    ],
+    lyrics: ['one'],
+    words: [{ on: 1, voice: 2, verses: ['low'] }],
+  }
+  const later = flowOf(second).id
+  const open = openedScore(readDraft(focusFlow(second, 'f1')))
+  const shown = (draft: Draft) => readDraft(focusFlow(writeDraft(draft), later))
+
+  it('has the same staves in both, with every voice and its words', () => {
+    const music = shown(open)
+    expect(written(music)).toEqual(['D5/4 v2:B4/4@1', 'F4/4', 'A3/4', 'D3/4', 'D5/4'])
+    expect(music.staves.map(({ name, clef }) => ({ name, clef }))).toEqual(
+      open.staves.map(({ name, clef }) => ({ name, clef })),
+    )
+    expect(texts(music)[3]).toEqual(['low'])
+  })
+
+  it('closes again in both, but never a staff that has two voices in one of them', () => {
+    const closed = closedScore(open)
+    expect(closed.staves).toHaveLength(4)
+    expect(written(shown(closed))).toEqual(['D5/4 v2:B4/4@1', 'F4/4', 'A3/4 v2:D3/4@1', 'D5/4'])
+  })
+
+  it('lets every singer of a divided staff sing where the staff did', () => {
+    const chosen = setFlowPlayers(focusFlow(second, 'f1'), later, ['staff0'])
+    const next = writeDraft(openedScore(readDraft(chosen)))
+    const names = playersOf(next)
+      .filter((player) => flowCasts(next)[1]?.players?.includes(player.id))
+      .map((player) => player.name)
+    expect(names).toEqual(open.staves.slice(0, 2).map((staff) => staff.name))
   })
 })

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { playerStaves, playersOf, readDraft, type PieceMusic } from '@/entities/piece'
+import {
+  addFlow,
+  focusFlow,
+  playerStaves,
+  playersOf,
+  readDraft,
+  writeDraft,
+  type PieceMusic,
+} from '@/entities/piece'
 import {
   addInstrument,
   changeInstrument,
@@ -100,6 +108,12 @@ describe('divisi in the editor, as Dorico’s divisi change', () => {
       '2.',
       'Cello',
     ])
+    const second = readDraft(addFlow(writeDraft(divided)))
+    const playedThere = writeDraft(
+      withNotes(second, 'staff1', notesOf(divided, 'staff2').slice(0, 1)),
+    )
+    const first = readDraft(focusFlow(playedThere, 'f1'))
+    expect(unison(first, 'staff0', 1).staves).toHaveLength(3)
   })
 
   it('divides only a section player’s one-staff instrument', () => {

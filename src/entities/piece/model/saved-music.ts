@@ -13,17 +13,17 @@ import {
   type BarRun,
   type ExtraStaff,
 } from '@piano/music'
-import { barTicksIn, chartOf, stavesOf } from './chart'
+import { barTicksIn, barTicksOf, chartOf, stavesOf } from './chart'
 import { ContentError } from './content-error'
 import { NO_CHORD } from './bar-tokens'
 import { isGrouping } from './change-marks'
 import { isKeyText } from './key-text'
 import { sectionToken } from './section-mark'
 import { musicOf, type PieceMusic } from './music'
-import { HAND_IDS } from './parse-hands'
+import { HAND_IDS, type HandId } from './parse-hands'
 import { readPedalLine, writePedalLine } from './pedal-line'
 import { savedNotation } from './piece-layout'
-import { savedPlayerGroups, savedPlayers } from './players'
+import { playersOf, savedPlayerGroups, savedPlayers } from './players'
 import { savedSongLayouts } from './song-layouts'
 import { savedHeader } from './score-header'
 import { isTempo, keptTempo, songTitle, TEMPO_TEXT_MAX } from './song-limits'
@@ -40,7 +40,14 @@ import {
   type Player,
   type Words,
 } from './types'
-import { savedSpans, type HandSpans } from './spans'
+import {
+  barsFrom,
+  placeableSpans,
+  savedSpans,
+  type HandSpans,
+  type OnDropped,
+  type SavedSpan,
+} from './spans'
 
 const isClef = isOneOf(CLEFS)
 const isLyricsStaff = (value: unknown, staves: number): value is LyricsStaff =>
@@ -65,7 +72,7 @@ function savedExtra(saved: unknown): ExtraStaff | undefined {
   return { hand: saved.hand, side: saved.side, bars }
 }
 
-function staffOf(saved: unknown): PieceStaff | null {
+function staffOf(saved: unknown, onDropped: OnDropped): PieceStaff | null {
   if (!isRecord(saved) || !isText(saved.notes)) return null
   const { name, clef, transposition } = saved
   const typed = isText(name) ? staffName(name) : undefined
@@ -86,13 +93,19 @@ function staffOf(saved: unknown): PieceStaff | null {
       : {}),
     ...optional('extra', savedExtra(saved.extra)),
     notes: saved.notes,
-    ...optional('spans', savedSpans(saved.spans)),
+    ...optional('spans', savedSpans(saved.spans, onDropped)),
   }
 }
 
-function savedHandSpans(saved: unknown): HandSpans | undefined {
+function savedHandSpans(saved: unknown, onDropped: OnDropped): HandSpans | undefined {
   if (!isRecord(saved)) return undefined
-  const spans = { ...optional('rh', savedSpans(saved.rh)), ...optional('lh', savedSpans(saved.lh)) }
+  return handsSpanned((hand) => savedSpans(saved[hand], onDropped))
+}
+
+function handsSpanned(
+  spansOf: (hand: HandId) => readonly SavedSpan[] | undefined,
+): HandSpans | undefined {
+  const spans = { ...optional('rh', spansOf('rh')), ...optional('lh', spansOf('lh')) }
   return Object.keys(spans).length > 0 ? spans : undefined
 }
 
@@ -136,16 +149,50 @@ export const optional = <K extends string, V>(
   return field
 }
 
+function withPlaceableSpans(
+  piece: ChartPiece,
+  { handSpans, ossiaSpans }: Pick<ChartPiece, 'handSpans' | 'ossiaSpans'>,
+  onDropped: OnDropped,
+): ChartPiece | null {
+  if (!handSpans && !ossiaSpans && !piece.staves?.some((staff) => staff.spans)) return piece
+  const bars = readOrNull(() => barsFrom(barTicksOf(piece)))
+  if (!bars) return null
+  const placeable = (spans: readonly SavedSpan[] | undefined) =>
+    placeableSpans(spans, bars, onDropped)
+  if (ossiaSpans && !piece.ossia) onDropped()
+  return {
+    ...piece,
+    ...optional(
+      'staves',
+      piece.staves?.map(({ spans, ...staff }) => ({
+        ...staff,
+        ...optional('spans', placeable(spans)),
+      })),
+    ),
+    ...optional('handSpans', handSpans && handsSpanned((hand) => placeable(handSpans[hand]))),
+    ...(piece.ossia
+      ? optional('ossiaSpans', ossiaSpans && handsSpanned((hand) => placeable(ossiaSpans[hand])))
+      : {}),
+  }
+}
+
 const isPianoAt = (saved: unknown, staves: number): saved is number =>
   typeof saved === 'number' && Number.isInteger(saved) && saved >= 0 && saved < staves
 
-export function flowOfSaved(saved: unknown): PieceMusic | null {
+const unheard: OnDropped = () => undefined
+
+export function flowOfSaved(saved: unknown, onDropped: OnDropped = unheard): PieceMusic | null {
   if (!isRecord(saved)) return null
   const { key, meter, tempo, pattern, lines, staves, leadSheet, pianoAt, hands, lyrics, lyricsOn } =
     saved
   if (!isKeyText(key) || !isMeter(meter) || !isTempo(tempo) || !isPatternId(pattern)) return null
   if (!isLines(lines)) return null
-  const single = staves === undefined ? [] : Array.isArray(staves) ? staves.map(staffOf) : [null]
+  const single =
+    staves === undefined
+      ? []
+      : Array.isArray(staves)
+        ? staves.map((staff) => staffOf(staff, onDropped))
+        : [null]
   if (!single.every((staff) => staff !== null)) return null
   const written = savedHands(hands)
   let piece: ChartPiece = {
@@ -185,17 +232,16 @@ export function flowOfSaved(saved: unknown): PieceMusic | null {
   }
   const over = savedHands(saved.ossia)
   if (over && singsOssia({ ...piece, ossia: over })) piece = { ...piece, ossia: over }
-  const handSpans = savedHandSpans(saved.handSpans)
-  if (handSpans && singsOssia({ ...piece, handSpans })) piece = { ...piece, handSpans }
-  const ossiaSpans = savedHandSpans(saved.ossiaSpans)
-  if (ossiaSpans && piece.ossia && singsOssia({ ...piece, ossiaSpans }))
-    piece = { ...piece, ossiaSpans }
-  let inside = staysInside(piece)
-  if (inside === null && piece.staves) {
-    piece = { ...piece, staves: piece.staves.map(({ spans: _dropped, ...staff }) => staff) }
-    inside = staysInside(piece)
-  }
-  if (!inside) return null
+  const spanned = withPlaceableSpans(
+    piece,
+    {
+      ...optional('handSpans', savedHandSpans(saved.handSpans, onDropped)),
+      ...optional('ossiaSpans', savedHandSpans(saved.ossiaSpans, onDropped)),
+    },
+    onDropped,
+  )
+  if (!spanned || !staysInside(spanned)) return null
+  piece = spanned
   const verses = Array.isArray(lyrics) && lyrics.every(isText) ? lyrics : undefined
   const sung = verses && singsLyrics({ ...piece, lyrics: verses }) ? { lyrics: verses } : {}
   const wordLines = savedWords(saved.words).filter((line) =>
@@ -262,7 +308,9 @@ function mended(saved: Record<string, unknown>): Record<string, unknown> {
     tempo: typeof tempo === 'number' && Number.isFinite(tempo) ? tempoWithin(tempo) : MENDED.tempo,
     pattern: isPatternId(pattern) ? pattern : defaultPattern('song'),
     lines: isLines(lines) ? lines : BLANK_LINES,
-    staves: Array.isArray(staves) ? staves.filter((staff) => staffOf(staff) !== null) : undefined,
+    staves: Array.isArray(staves)
+      ? staves.filter((staff) => staffOf(staff, unheard) !== null)
+      : undefined,
   }
 }
 
@@ -296,9 +344,9 @@ function songOfSaved(saved: Record<string, unknown>): Record<string, unknown> {
   return song
 }
 
-function castsOf(flows: readonly SavedFlow[], players: readonly Player[] | undefined): FlowCast[] {
+function castsOf(flows: readonly SavedFlow[], players: readonly Player[]): FlowCast[] {
   const taken = new Set<FlowId>()
-  const known = new Set((players ?? []).map((player) => player.id))
+  const known = new Set(players.map((player) => player.id))
   return flows.map(({ cast }, at) => {
     const wanted = isFlowId(cast.id) ? cast.id : `f${at + 1}`
     let id = wanted
@@ -319,7 +367,7 @@ function castsOf(flows: readonly SavedFlow[], players: readonly Player[] | undef
 function joined(flows: readonly SavedFlow[], read: readonly PieceMusic[]): PieceMusic | null {
   const [first] = read
   if (!first) return null
-  const casts = castsOf(flows, first.players)
+  const casts = castsOf(flows, playersOf(first))
   const lyricsOn = read.find((music) => music.lyricsOn !== undefined)?.lyricsOn
   return musicOfFlows(
     { ...first, ...optional('lyricsOn', lyricsOn) },
@@ -330,12 +378,12 @@ function joined(flows: readonly SavedFlow[], read: readonly PieceMusic[]): Piece
   )
 }
 
-export function musicOfSaved(saved: unknown): PieceMusic | null {
+export function musicOfSaved(saved: unknown, onDropped: OnDropped = unheard): PieceMusic | null {
   if (!isRecord(saved)) return null
   const flows = savedFlowsOf(saved)
   if (!flows) return null
   const song = songOfSaved(saved)
-  const read = flows.map(({ music }) => flowOfSaved({ ...song, ...music }))
+  const read = flows.map(({ music }) => flowOfSaved({ ...song, ...music }, onDropped))
   if (!read.every((music) => music !== null)) return null
   return joined(flows, read)
 }

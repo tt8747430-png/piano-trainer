@@ -12,7 +12,7 @@ import {
   staffOrderFor,
   withoutGroup,
 } from './cast'
-import { groupsOf, playersOf } from './players'
+import { groupsOf, playersOf, savedPlayers, type Cast } from './players'
 
 const choir = {
   staves: [{ name: 'Soprano' }, { name: 'Alto' }, { name: 'Tenor' }, { name: 'Bass' }],
@@ -69,8 +69,20 @@ describe('the cast as Dorico Setup edits it', () => {
       ['staff3'],
       ['treble', 'bass'],
     ])
-    expect(split.groups[0]?.players).toEqual(['staff0', 'staff0-staff1', 'staff2', 'staff3'])
+    expect(split.groups[0]?.players).toEqual(['staff0', 'voice0', 'staff2', 'staff3'])
     expect(split.players[1]?.name).toBe('Alto')
+  })
+
+  it('keeps a split player’s id short however often it is joined and split', () => {
+    let cast: Cast = choir
+    let last = 'staff0'
+    for (const at of [1, 2, 3]) {
+      cast = { ...cast, ...joinedPlayer(cast, last) }
+      cast = { ...cast, ...splitPlayer(cast, last) }
+      last = playersOf(cast)[at]?.id ?? ''
+    }
+    expect(savedPlayers(cast.players)).toEqual(cast.players)
+    expect(new Set(playersOf(cast).map((player) => player.id)).size).toBe(5)
   })
 
   it('never splits or joins the piano', () => {

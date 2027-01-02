@@ -1,12 +1,15 @@
 import { sameValue } from '@/shared/lib'
 import {
   defaultLyricsStaff,
+  inItsStaff,
   instrumentNamed,
+  movementsRestaffed,
   playersOf,
   restaffed,
   type CastEdit,
   staffName,
   unnamedStaff,
+  withPianoAt,
   type StaffName,
   type Draft,
   type DraftStaff,
@@ -30,8 +33,12 @@ function namedAsShown(draft: Draft, place: number): DraftStaff[] {
   return staff ? [{ ...staff, name: staff.name ?? unnamedStaff(place) }] : []
 }
 
-function withPianoAt({ pianoAt: _was, ...draft }: Draft, pianoAt: number | undefined): Draft {
-  return pianoAt === undefined || pianoAt >= draft.staves.length ? draft : { ...draft, pianoAt }
+function restaffedThroughout(
+  draft: Draft,
+  placeOf: (place: number) => number | null,
+  restaff: (movement: Draft) => Draft,
+): Draft {
+  return movementsRestaffed(draft, restaff(draft), inItsStaff(placeOf), restaff)
 }
 
 export function addStaff(
@@ -55,21 +62,22 @@ export function addStaff(
   }
   const { lyricsOn, pianoAt = draft.staves.length } = draft
   const above = at < pianoAt || (at === pianoAt && !instrument.belowPiano)
-  const next: Draft = {
-    ...restaffed(draft, (each) => (each >= at ? each + 1 : each)),
-    staves: [
-      ...draft.staves.slice(0, at),
-      added,
-      ...draft.staves.flatMap((_, each) => (each < at ? [] : namedAsShown(draft, each))),
-    ],
-    lyricsOn:
-      verseCount(draft) === 0
-        ? 0
-        : typeof lyricsOn === 'number' && lyricsOn >= at
-          ? lyricsOn + 1
-          : lyricsOn,
-  }
-  return withPianoAt(next, above ? pianoAt + 1 : pianoAt)
+  const placeOf = (each: number) => (each >= at ? each + 1 : each)
+  return restaffedThroughout(draft, placeOf, (movement) =>
+    withPianoAt(
+      {
+        ...restaffed(movement, placeOf),
+        staves: [
+          ...movement.staves.slice(0, at),
+          added,
+          ...movement.staves.flatMap((_, each) => (each < at ? [] : namedAsShown(movement, each))),
+        ],
+        lyricsOn:
+          verseCount(draft) === 0 ? 0 : typeof lyricsOn === 'number' ? placeOf(lyricsOn) : lyricsOn,
+      },
+      above ? pianoAt + 1 : pianoAt,
+    ),
+  )
 }
 
 export function removeStaff(draft: Draft, place: number): Draft {
@@ -80,19 +88,20 @@ export function removeStaff(draft: Draft, place: number): Draft {
       !draft.staves[place].extra)
   )
     return draft
-  const staves = draft.staves.filter((_, i) => i !== place)
   const { lyricsOn, pianoAt } = draft
-  const next: Draft = {
-    ...restaffed(draft, (each) => (each === place ? null : each > place ? each - 1 : each)),
-    staves,
-    lyricsOn:
-      lyricsOn === place
-        ? defaultLyricsStaff({ staves })
-        : typeof lyricsOn === 'number' && lyricsOn > place
-          ? lyricsOn - 1
-          : lyricsOn,
-  }
-  return withPianoAt(next, pianoAt !== undefined && place < pianoAt ? pianoAt - 1 : pianoAt)
+  const placeOf = (each: number) => (each === place ? null : each > place ? each - 1 : each)
+  return restaffedThroughout(draft, placeOf, (movement) => {
+    const staves = movement.staves.filter((_, i) => i !== place)
+    const sungOn = typeof lyricsOn === 'number' ? placeOf(lyricsOn) : lyricsOn
+    return withPianoAt(
+      {
+        ...restaffed(movement, placeOf),
+        staves,
+        lyricsOn: sungOn ?? defaultLyricsStaff({ staves }),
+      },
+      pianoAt !== undefined && place < pianoAt ? pianoAt - 1 : pianoAt,
+    )
+  })
 }
 
 function renameStaff(draft: Draft, place: number, text: string): Draft {
@@ -117,11 +126,12 @@ export function orderStaves(draft: Draft, staves: readonly StaffId[]): Draft {
     return draft
   if (order.every((at, i) => at === i)) return moved.pianoAt === draft.pianoAt ? draft : moved
   const { lyricsOn } = draft
-  return {
-    ...restaffed(moved, (each) => order.indexOf(each)),
-    staves: order.flatMap((at) => namedAsShown(draft, at)),
-    lyricsOn: typeof lyricsOn === 'number' ? order.indexOf(lyricsOn) : lyricsOn,
-  }
+  const placeOf = (each: number) => order.indexOf(each)
+  return restaffedThroughout(moved, placeOf, (movement) => ({
+    ...restaffed(movement, placeOf),
+    staves: order.flatMap((at) => namedAsShown(movement, at)),
+    lyricsOn: typeof lyricsOn === 'number' ? placeOf(lyricsOn) : lyricsOn,
+  }))
 }
 
 export interface StaffInstrument {

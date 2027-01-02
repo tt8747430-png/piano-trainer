@@ -97,39 +97,65 @@ const spanCommon = {
   answer: v.optional(v.literal(true)),
   offset: v.optional(partOffsetsSchema),
 }
-export const spansSchema = list(
-  v.variant('kind', [
-    v.strictObject({
-      kind: v.picklist(['slur', 'tie']),
-      ...spanCommon,
-      side: v.optional(v.picklist(['above', 'below'])),
-      dashed: v.optional(v.literal(true)),
-      editorial: v.optional(v.literal(true)),
-      grace: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0))),
-      endsOn: v.optional(v.picklist(['above', 'below'])),
-      endVoice: v.optional(noteVoice),
-    }),
-    v.strictObject({
-      kind: v.literal('noteLine'),
-      ...spanCommon,
-      look: v.picklist(NOTE_LINE_LOOKS),
-      endsOn: v.optional(v.picklist(['above', 'below'])),
-      endVoice: v.optional(noteVoice),
-    }),
-    v.strictObject({
-      kind: v.literal('hairpin'),
-      ...spanCommon,
-      form: v.picklist(HAIRPIN_FORMS),
-      niente: v.optional(v.literal(true)),
-      words: v.optional(v.literal(true)),
-      pocoAPoco: v.optional(v.literal(true)),
-      poco: v.optional(v.literal(true)),
-      molto: v.optional(v.literal(true)),
-    }),
-  ]),
-)
+const spanSchema = v.variant('kind', [
+  v.strictObject({
+    kind: v.picklist(['slur', 'tie']),
+    ...spanCommon,
+    side: v.optional(v.picklist(['above', 'below'])),
+    dashed: v.optional(v.literal(true)),
+    editorial: v.optional(v.literal(true)),
+    grace: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0))),
+    endsOn: v.optional(v.picklist(['above', 'below'])),
+    endVoice: v.optional(noteVoice),
+  }),
+  v.strictObject({
+    kind: v.literal('noteLine'),
+    ...spanCommon,
+    look: v.picklist(NOTE_LINE_LOOKS),
+    endsOn: v.optional(v.picklist(['above', 'below'])),
+    endVoice: v.optional(noteVoice),
+  }),
+  v.strictObject({
+    kind: v.literal('hairpin'),
+    ...spanCommon,
+    form: v.picklist(HAIRPIN_FORMS),
+    niente: v.optional(v.literal(true)),
+    words: v.optional(v.literal(true)),
+    pocoAPoco: v.optional(v.literal(true)),
+    poco: v.optional(v.literal(true)),
+    molto: v.optional(v.literal(true)),
+  }),
+])
+export const spansSchema = list(spanSchema)
 
-export const savedSpans = (value: unknown): readonly SavedSpan[] | undefined => {
-  const parsed = v.safeParse(spansSchema, value)
-  return parsed.success && parsed.output.length > 0 ? parsed.output : undefined
+export type OnDropped = () => void
+
+function keptSpans(kept: readonly SavedSpan[], from: number, onDropped: OnDropped) {
+  if (kept.length < from) onDropped()
+  return kept.length > 0 ? kept : undefined
 }
+
+export function savedSpans(value: unknown, onDropped: OnDropped): readonly SavedSpan[] | undefined {
+  if (value === undefined) return undefined
+  if (!Array.isArray(value)) {
+    onDropped()
+    return undefined
+  }
+  const kept = value.flatMap((each): SavedSpan[] => {
+    const parsed = v.safeParse(spanSchema, each)
+    return parsed.success ? [parsed.output] : []
+  })
+  return keptSpans(kept, value.length, onDropped)
+}
+
+export const placeableSpans = (
+  spans: readonly SavedSpan[] | undefined,
+  bars: readonly SpanBar[],
+  onDropped: OnDropped,
+): readonly SavedSpan[] | undefined =>
+  spans &&
+  keptSpans(
+    spans.filter((span) => readSpan(span, bars) !== null),
+    spans.length,
+    onDropped,
+  )
