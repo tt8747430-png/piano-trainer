@@ -50,9 +50,11 @@ export function ActivityTab() {
       admin.groups(),
     ])
     if (!entries.ok) return entries
+    if (!accounts.ok) return accounts
+    if (!groups.ok) return groups
     const names = new Map([
-      ...(accounts.ok ? accounts.value.map((each) => [each.id, nameOf(each)] as const) : []),
-      ...(groups.ok ? groups.value.map((each) => [each.id, each.name] as const) : []),
+      ...accounts.value.map((each) => [each.id, nameOf(each)] as const),
+      ...groups.value.map((each) => [each.id, each.name] as const),
     ])
     return { ok: true as const, value: { entries: entries.value, names } }
   }, [admin])

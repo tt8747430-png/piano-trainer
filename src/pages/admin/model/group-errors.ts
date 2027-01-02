@@ -1,7 +1,7 @@
 import type { ErrorEntry } from '@/shared/api/admin'
 import { feedbackText } from '@/shared/lib/error-reports'
 
-interface ErrorGroup {
+export interface ErrorGroup {
   readonly message: string
   readonly count: number
   readonly places: number
@@ -23,12 +23,10 @@ export function groupErrors(entries: readonly ErrorEntry[]): readonly ErrorGroup
 interface Feedback {
   readonly text: string
   readonly at: string
-  readonly path: string
-  readonly build: string
 }
 
 export const feedbackOf = (entries: readonly ErrorEntry[]): readonly Feedback[] =>
-  entries.flatMap(({ message, at, path, build }) => {
+  entries.flatMap(({ message, at }) => {
     const text = feedbackText(message)
-    return text === null ? [] : [{ text, at, path, build }]
+    return text === null ? [] : [{ text, at }]
   })

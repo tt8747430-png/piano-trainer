@@ -20,7 +20,7 @@ import { createVisitMemory, pathTo, up, useLeaveDeleted, useLoaded } from '@/sha
 import { useAdmin } from '@/shared/lib/admin'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { useChangeProblem } from '../model/use-change-problem'
-import { emailUnder, nameOf } from '../model/name-of'
+import { accountsNamed, emailUnder, nameOf } from '../model/name-of'
 import { FailureLine, LoadedState } from './LoadedState'
 
 const VISITS = createVisitMemory<{
@@ -225,14 +225,11 @@ export function AdminGroupPage({ id }: { id: string }) {
                     onPick: (userId) => void admin.setMember(group.id, userId, true).then(after),
                   }}
                   save={async (typed) => {
-                    const wanted = typed.toLowerCase()
-                    const found = others.find(
-                      (account) =>
-                        account.email.toLowerCase() === wanted ||
-                        nameOf(account).toLowerCase() === wanted,
-                    )
-                    if (!found) return t('groups.noAccount')
-                    const result = await admin.setMember(group.id, found.id, true)
+                    const found = accountsNamed(others, typed)
+                    const [only] = found
+                    if (!only) return t('groups.noAccount')
+                    if (found.length > 1) return t('groups.sameName')
+                    const result = await admin.setMember(group.id, only.id, true)
                     if (result.ok) after(result)
                     return result.ok ? null : t(result.reason)
                   }}
