@@ -154,6 +154,49 @@ it('pastes lines into the title as one line', async () => {
   expect(saved()).toEqual([ONE])
 })
 
+it('goes from the title to the summary with Enter, and on to a new line of text', async () => {
+  await opened(ONE)
+  await caret('Chords', 6)
+  await press('{Enter}In short{Enter}Hello')
+  await expect.poll(() => written()?.summary.en).toBe('In short')
+  expect(written()?.title.en).toBe('Chords')
+  expect(written()?.sections.flatMap((section) => section.blocks)).toEqual([text('Hello', ''), ONE])
+})
+
+const NOTE: LessonBlock = {
+  kind: 'note',
+  rule: { en: 'Rule', ru: '' },
+  text: { en: 'Words', ru: '' },
+}
+
+it('goes from the name of a rule to its words with Enter, and takes what follows to a new line', async () => {
+  await opened(NOTE, TWO)
+  await caret('Rule', 4)
+  await press('{Enter}My {Enter}Hello ')
+  await expect
+    .poll(saved)
+    .toEqual([
+      { kind: 'note', rule: { en: 'Rule', ru: '' }, text: { en: 'My', ru: '' } },
+      text('Hello Words', ''),
+      TWO,
+    ])
+})
+
+it('pastes a whole copied lesson into the title: its title there, its text below', async () => {
+  await opened(ONE, NOTE, { kind: 'chords', symbols: ['C', 'F'] })
+  await caret('One', 1)
+  await press('{ControlOrMeta>}a{/ControlOrMeta}')
+  const clipboardData = new DataTransfer()
+  elementIn(document, '.ProseMirror', HTMLElement)?.dispatchEvent(
+    new ClipboardEvent('copy', { bubbles: true, cancelable: true, clipboardData }),
+  )
+  await caret('Chords', 6)
+  paste({ 'text/html': clipboardData.getData('text/html') })
+  await expect.poll(() => written()?.title.en).toBe('ChordsChords')
+  expect(written()?.sections).toHaveLength(2)
+  expect(written()?.sections[1]).toEqual(written()?.sections[0])
+})
+
 it('writes below the whole list when one of its items is chosen', async () => {
   await opened({ kind: 'bullets', bullets: [{ en: 'One', ru: 'Раз' }] }, TWO)
   await page.getByText('One', { exact: true }).click({ modifiers: ['ControlOrMeta'] })

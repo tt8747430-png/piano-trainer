@@ -1,5 +1,5 @@
 import { Extension } from '@tiptap/core'
-import type { Node, Slice } from '@tiptap/pm/model'
+import { Fragment, type Node, type Slice } from '@tiptap/pm/model'
 import {
   AllSelection,
   Plugin,
@@ -8,7 +8,8 @@ import {
   type EditorState,
   type Transaction,
 } from '@tiptap/pm/state'
-import { fixedBlocks } from './doc-blocks'
+import { keepingWords } from './carried-words'
+import { blockStart, fixedBlocks } from './doc-blocks'
 import { DOC } from './lesson-doc'
 
 const isBlankLine = (node: Node): boolean =>
@@ -46,15 +47,55 @@ function typedOverAll({ doc, selection, tr }: EditorState, text: string): Transa
   return tr.setSelection(TextSelection.create(tr.doc, 1 + text.length)).scrollIntoView()
 }
 
-function pastedInLine({ selection, tr }: EditorState, { content }: Slice): Transaction | null {
+function toNextLine({ doc, schema, selection, tr }: EditorState): Transaction | null {
   const { $from, $to } = selection
+  const paragraph = schema.nodes[DOC.paragraph]
+  if (!$from.sameParent($to) || !paragraph) return null
+  switch ($from.parent.type.name) {
+    case DOC.title:
+    case DOC.noteRule:
+      return tr.setSelection(Selection.near(doc.resolve($to.after()))).scrollIntoView()
+    case DOC.summary:
+    case DOC.noteText: {
+      const below = $from.after(1)
+      const rest = $to.parent.content.cut($to.parentOffset)
+      const next = doc.nodeAt(below)
+      if (rest.size === 0 && $from.depth === 1 && next && isBlankLine(next))
+        return tr.setSelection(Selection.near(doc.resolve(below))).scrollIntoView()
+      tr.delete($from.pos, $from.end())
+      const at = tr.mapping.map(below)
+      tr.insert(at, paragraph.create(null, rest))
+      return tr.setSelection(TextSelection.create(tr.doc, at + 1)).scrollIntoView()
+    }
+    default:
+      return null
+  }
+}
+
+function pastedBelowLine({ doc, selection, tr }: EditorState, lines: Fragment): Transaction | null {
+  const named = (name: string) =>
+    lines.content.find((node) => node.type.name === name)?.textContent ?? ''
+  const blocks = Fragment.from(lines.content.filter(({ type }) => type.isInGroup('block')))
+  const fixed = fixedBlocks(doc)
+  const [title, summary] = [named(DOC.title), named(DOC.summary)]
+  if (!doc.canReplace(fixed, fixed, blocks)) return null
+  const at = blockStart(doc, fixed)
+  tr.insert(at, blocks)
+  if (summary && doc.child(1).content.size === 0) tr.insertText(summary, at - 1)
+  if (title) tr.insertText(title, selection.from, selection.to)
+  return tr.docChanged ? keepingWords(tr.scrollIntoView()) : null
+}
+
+function pastedInLine(state: EditorState, { content }: Slice): Transaction | null {
+  const { $from, $to } = state.selection
   const name = $from.parent.type.name
   if (name !== DOC.title && name !== DOC.summary) return null
   const lines = content.content
-  if (!$from.sameParent($to) || lines.length < 2) return null
-  if (lines.some((node) => node.type.name !== DOC.paragraph)) return null
+  const isText = lines.every((node) => node.isInline || node.isTextblock)
+  if (!$from.sameParent($to) || (isText && lines.length < 2)) return null
+  if (lines.some((node) => node.type.name !== DOC.paragraph)) return pastedBelowLine(state, content)
   const words = content.textBetween(0, content.size, ' ').replace(/\s+/gu, ' ').trimEnd()
-  return words ? tr.insertText(words).scrollIntoView() : null
+  return words ? state.tr.insertText(words).scrollIntoView() : null
 }
 
 export const FixedLines = Extension.create({
@@ -69,6 +110,11 @@ export const FixedLines = Extension.create({
         return tr !== null
       },
       Delete: () => staysInLine(editor.state),
+      Enter: () => {
+        const tr = toNextLine(editor.state)
+        if (tr) editor.view.dispatch(tr)
+        return tr !== null
+      },
     }
   },
   addProseMirrorPlugins: () => [

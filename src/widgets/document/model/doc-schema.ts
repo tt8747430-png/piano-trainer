@@ -59,7 +59,7 @@ const line = (name: string, tag: string, data: DataHook<string>, group?: string,
     content: 'text*',
     marks,
     defining: true,
-    parseHTML: () => [{ tag: `${tag}${data.any}` }],
+    parseHTML: () => [{ tag: `${tag}${data.any}`, priority: 60 }],
     renderHTML: ({ HTMLAttributes }) => [tag, { ...data.on(), ...HTMLAttributes }, 0],
   })
 
