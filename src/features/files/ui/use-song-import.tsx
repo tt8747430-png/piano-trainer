@@ -9,13 +9,9 @@ import {
 } from '@/entities/piece'
 import { createVisitState } from '@/shared/lib'
 import { LAPTOP, useFileChooser, useHeldWhile, useMediaQuery, useReportError } from '@piano/ui/lib'
-import {
-  readSongFiles,
-  songOfSources,
-  SONG_FILE_TYPES,
-  type SongFile,
-} from '../model/read-song-files'
-import { MIDI_IMPORT, songOfMidi, type MidiImportChoice } from '../model/song-of-midi'
+import { MIDI_IMPORT, type MidiImportChoice } from '../model/midi-import'
+import type { ReadFilesResult, SongFile } from '../model/read-song-files'
+import { SONG_FILE_TYPES } from '../model/song-file-types'
 import type { SongFileResult } from '../model/song-of-music-xml'
 import { ImportSheet, type ImportState } from './ImportSheet'
 import { PasteSheet } from './PasteSheet'
@@ -65,29 +61,36 @@ export function useFileImport(
   const [pasting, setPasting] = usePasting(into, NOT_PASTING)
   const laptop = useHeldWhile(pasting.open, useMediaQuery(LAPTOP))
   const reading = useRef(0)
-  const importFiles = (files: readonly SongFile[]) => {
-    if (files.length === 0) return
-    const name = files.map((file) => file.name).join(', ')
+  const take = async (name: string, read: () => Promise<ReadFilesResult>) => {
     const ticket = (reading.current += 1)
     setState({ kind: 'reading', name })
-    void readSongFiles(files).then((read) => {
-      if (ticket !== reading.current) return
-      if (read.ok === 'midi') {
-        setState({ kind: 'midi', name, source: read.name, file: read.file, choice: MIDI_IMPORT })
-        return
-      }
-      if (read.ok === 'printed') {
-        setState({
-          kind: 'printed',
-          name,
-          ...(read.title ? { title: read.title } : {}),
-          sources: read.sources,
-          named: read.named,
-          concert: new Set(),
-        })
-        return
-      }
-      finish(name, read)
+    const found = await read().catch((thrown: unknown): ReadFilesResult => {
+      report(thrown, window.location.pathname)
+      return { ok: false, problem: 'not-read' }
+    })
+    if (ticket !== reading.current) return
+    if (found.ok === 'midi') {
+      setState({ kind: 'midi', name, source: found.name, file: found.file, choice: MIDI_IMPORT })
+      return
+    }
+    if (found.ok === 'printed') {
+      setState({
+        kind: 'printed',
+        name,
+        ...(found.title ? { title: found.title } : {}),
+        sources: found.sources,
+        named: found.named,
+        concert: new Set(),
+      })
+      return
+    }
+    finish(name, found)
+  }
+  const importFiles = (files: readonly SongFile[]) => {
+    if (files.length === 0) return
+    void take(files.map((file) => file.name).join(', '), async () => {
+      const { readSongFiles } = await import('../model/read-song-files')
+      return readSongFiles(files)
     })
   }
   const finish = (name: string, read: SongFileResult) => {
@@ -110,7 +113,11 @@ export function useFileImport(
     setState((now) => (now.kind === 'midi' ? { ...now, choice } : now))
   const importMidi = () => {
     if (state.kind !== 'midi') return
-    finish(state.name, songOfMidi(state.file, state.source, state.choice))
+    const { name, file, source, choice } = state
+    void take(name, async () => {
+      const { songOfMidi } = await import('../model/song-of-midi')
+      return songOfMidi(file, source, choice)
+    })
   }
   const choosePrinted = (part: number, concert: boolean) =>
     setState((now) => {
@@ -122,7 +129,11 @@ export function useFileImport(
     })
   const importPrinted = () => {
     if (state.kind !== 'printed') return
-    finish(state.name, songOfSources(state, state.concert))
+    const { name, concert, ...sources } = state
+    void take(name, async () => {
+      const { songOfSources } = await import('../model/read-song-files')
+      return songOfSources(sources, concert)
+    })
   }
   const picker = useFileChooser({ accept: SONG_FILE_TYPES, several: true, onChoose: importFiles })
   const choose = () => setState({ kind: 'choosing' })

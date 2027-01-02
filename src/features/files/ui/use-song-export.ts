@@ -28,7 +28,7 @@ import { hasPracticeTracks } from '../model/practice-tracks'
 import { useAudioExport, usePracticeTracksExport } from './use-audio-export'
 import { useGraphicsExport } from './use-graphics-export'
 import type { GraphicsFormat } from '../model/export-graphics'
-import { exportMusicXml, type MusicXmlFormat } from '../model/export-music-xml'
+import type { MusicXmlFormat } from '../model/export-music-xml'
 
 type Credit = NonNullable<Piece['credits']>[number]
 
@@ -86,8 +86,9 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
     const credits = { ...(composer ? { composer } : {}), ...(lyricist ? { lyricist } : {}) }
     const header = printedHeader(chart, said)
     return {
-      musicXml: (format) =>
-        exportMusicXml(
+      musicXml: async (format) => {
+        const { exportMusicXml } = await import('../model/export-music-xml')
+        return exportMusicXml(
           musicOf(chart),
           {
             title,
@@ -98,7 +99,8 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
             words,
           },
           format,
-        ),
+        )
+      },
       parts: playersOf(chart).length > 1,
       layouts: [
         ...viewRefs(chart).flatMap((ref) =>

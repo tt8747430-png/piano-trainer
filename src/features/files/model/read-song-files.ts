@@ -1,5 +1,5 @@
 import { joinMovements } from '@/entities/piece'
-import { dotExtension, FILE_FORMATS, nameOrder, lastPart } from '@/shared/lib'
+import { nameOrder, lastPart } from '@/shared/lib'
 import {
   decodeXml,
   isMscx,
@@ -18,7 +18,7 @@ import {
   type UnpackingRoom,
 } from '@/shared/lib/musicxml'
 import { isMidiFile, readMidiFile, type MidiFile } from '@/shared/lib/read-midi-file'
-import { LEFT_KINDS, type LeftKind } from './draft-of-score'
+import { LEFT_KINDS, type LeftKind } from './left-kinds'
 import { movementTitles } from './movement-titles'
 import { songOfMidi } from './song-of-midi'
 import {
@@ -34,24 +34,6 @@ import {
 
 const MOST_BYTES = 20 * 1024 * 1024
 
-export const SONG_FILE_TYPES = [
-  dotExtension(FILE_FORMATS.musicXml),
-  dotExtension(FILE_FORMATS.mxl),
-  '.xml',
-  dotExtension(FILE_FORMATS.mscz),
-  dotExtension(FILE_FORMATS.mscx),
-  dotExtension(FILE_FORMATS.midi),
-  '.midi',
-  FILE_FORMATS.musicXml.type,
-  FILE_FORMATS.mxl.type,
-  FILE_FORMATS.mscz.type,
-  'application/octet-stream',
-  FILE_FORMATS.midi.type,
-  'audio/x-midi',
-  dotExtension(FILE_FORMATS.zip),
-  FILE_FORMATS.zip.type,
-].join(',')
-
 type ScoreSource =
   | { readonly kind: 'score'; readonly name: string; readonly text: string }
   | { readonly kind: 'midi'; readonly name: string; readonly file: MidiFile }
@@ -61,7 +43,7 @@ export interface ScoreSources {
   readonly sources: readonly ScoreSource[]
 }
 
-type ReadFilesResult =
+export type ReadFilesResult =
   | SongFileResult
   | { readonly ok: 'midi'; readonly name: string; readonly file: MidiFile }
   | ({ readonly ok: 'printed'; readonly named: readonly NamedPart[] } & ScoreSources)

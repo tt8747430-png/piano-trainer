@@ -203,21 +203,7 @@ import { withNumberedVoices } from './named-voices'
 import { withoutTablature } from './tablature'
 import { readTempos, unitQuarters, type PlacedTempo, type WrittenTempo } from './tempo-marks'
 import { marksTogether } from './marks-together'
-
-export const LEFT_OUT = [
-  'rhythms',
-  'notes',
-  'tablature',
-  'timeSignatures',
-  'keys',
-  'tempos',
-  'chords',
-  'endings',
-  'marks',
-  'clefs',
-  'words',
-] as const
-type LeftOut = (typeof LEFT_OUT)[number]
+import type { LeftOut } from './left-out'
 
 export interface ReadRest {
   readonly staff: number

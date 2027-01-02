@@ -20,7 +20,6 @@ import {
 } from '@/entities/piece'
 import { SONG_SECTION_KINDS, sectionKindNamed, type PlacedNote } from '@piano/music/arrangement'
 import {
-  LEFT_OUT,
   type ReadBar,
   type ReadNote,
   type ReadPart,
@@ -53,11 +52,8 @@ import {
 } from '@piano/music/notation'
 import { readSongFileData } from './app-data'
 import { keepNeededBeams } from './imported-beams'
+import type { LeftCounts, LeftKind } from './left-kinds'
 import { printedName } from './part-names'
-
-export const LEFT_KINDS = [...LEFT_OUT, 'tempo'] as const
-export type LeftKind = (typeof LEFT_KINDS)[number]
-export type LeftCounts = Readonly<Partial<Record<LeftKind, number>>>
 
 const NEW_SONG_TEMPO = 90
 

@@ -38,7 +38,9 @@ import {
   type Tick,
 } from '@piano/music'
 import { BARS_PER_SYSTEM, shortStaffName, ticksOf, type Duration } from '@piano/music/notation'
-import { sectionMarkOf, type LeftKind } from './draft-of-score'
+import { sectionMarkOf } from './draft-of-score'
+import type { LeftKind } from './left-kinds'
+import { MIDI_IMPORT, type MidiImportChoice, type MidiQuantize } from './midi-import'
 import { isNear, wordsOnNotes } from './midi-words'
 import { readSafely, titleOf, type SongFileResult } from './song-of-music-xml'
 
@@ -65,16 +67,6 @@ const OTHER_INSTRUMENT = new RegExp(
 const namesInstrument = (name: string): boolean =>
   INSTRUMENT_TITLE.test(name) || OTHER_INSTRUMENT.test(name) || shortStaffName(name) !== undefined
 
-export const MIDI_QUANTIZE = ['auto', '8', '16', '8t'] as const
-type MidiQuantize = (typeof MIDI_QUANTIZE)[number]
-
-export interface MidiImportChoice {
-  readonly split: Midi
-  readonly quantize: MidiQuantize
-  readonly chords: boolean
-}
-
-export const MIDI_IMPORT: MidiImportChoice = { split: midi(60), quantize: 'auto', chords: false }
 const BASS_BELOW: Midi = midi(60)
 const MIDI_TEMPO = 120
 

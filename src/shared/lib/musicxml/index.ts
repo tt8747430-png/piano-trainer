@@ -14,9 +14,9 @@ export {
   type UnpackingRoom,
 } from './mxl'
 export type { ScoreCredits } from './credits'
+export { LEFT_OUT } from './left-out'
 export { readOpus } from './opus'
 export {
-  LEFT_OUT,
   NotAScoreError,
   readMusicXml,
   type NamedPart,

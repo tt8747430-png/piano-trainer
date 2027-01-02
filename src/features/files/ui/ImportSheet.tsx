@@ -7,11 +7,11 @@ import type { Entry } from '@/entities/piece'
 import type { NamedPart } from '@/shared/lib/musicxml'
 import { Group, Choice, Row, Stepper, Dialog, StatusMessage } from '@piano/ui'
 import { Spinner } from '@piano/ui/primitives/spinner'
-import { LEFT_KINDS, type LeftCounts } from '../model/draft-of-score'
+import { LEFT_KINDS, type LeftCounts } from '../model/left-kinds'
 import type { ScoreSources } from '../model/read-song-files'
 import type { SongFileProblem } from '../model/song-of-music-xml'
 import type { MidiFile } from '@/shared/lib/read-midi-file'
-import { MIDI_QUANTIZE, type MidiImportChoice } from '../model/song-of-midi'
+import { MIDI_QUANTIZE, type MidiImportChoice } from '../model/midi-import'
 
 export type ImportState =
   | { readonly kind: 'idle' }

@@ -19,7 +19,8 @@ import {
   type ReadScore,
 } from '@/shared/lib/musicxml'
 import { MidiFileError, MidiFileTooLongError } from '@/shared/lib/read-midi-file'
-import { draftOfScore, type LeftCounts } from './draft-of-score'
+import { draftOfScore } from './draft-of-score'
+import type { LeftCounts } from './left-kinds'
 
 export interface ReadSong {
   readonly song: SharedSong

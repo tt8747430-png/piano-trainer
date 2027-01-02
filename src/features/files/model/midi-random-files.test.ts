@@ -5,7 +5,8 @@ import { midi } from '@piano/music'
 import { MIDI_DIVISION, noteEvents, standardMidiFile } from '@/shared/lib/standard-midi-file'
 import { readSong } from '../testing/read-song'
 import { readMidiFile } from '@/shared/lib/read-midi-file'
-import { MIDI_QUANTIZE, songOfMidi } from './song-of-midi'
+import { MIDI_QUANTIZE } from './midi-import'
+import { songOfMidi } from './song-of-midi'
 
 const RUNS = Number(import.meta.env.RUNS ?? 150)
 const SIXTEENTH = MIDI_DIVISION / 4
