@@ -5,6 +5,7 @@ import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
 import { PanelMemoryContext } from './panel-memory'
+import { sizedBy } from './panel-size'
 import type { PanelPlace } from './rail-panel'
 import { Sheet } from './Sheet'
 
@@ -51,7 +52,7 @@ function PageWithPanels() {
     </Sheet>
   )
   return (
-    <main className="pr-page-toolbar" style={{ height: 400 }}>
+    <main {...sizedBy('side')} className="pr-page-toolbar" style={{ height: 400 }}>
       <button onClick={() => setShown('setup')}>Open setup</button>
       <button>Tap</button>
       <p data-testid="page">The page</p>
@@ -242,9 +243,18 @@ it.each(['side', 'popover', 'bottom'] as const)(
     }),
 )
 
+function roomBeside() {
+  const page = document.createElement('div')
+  Object.entries(sizedBy('side')).forEach(([name, value]) => page.setAttribute(name, value))
+  document.body.append(page)
+  const room = getComputedStyle(page).getPropertyValue('--side-panel')
+  page.remove()
+  return room
+}
+
 function PageBesidePanel({ open, onRoom }: { open: boolean; onRoom: (room: string) => void }) {
   useLayoutEffect(() => {
-    onRoom(document.documentElement.style.getPropertyValue('--side-panel'))
+    onRoom(roomBeside())
   })
   return (
     <Sheet laptop="side" open={open} onOpenChange={() => {}} title="Setup">
@@ -261,13 +271,11 @@ it('gives a side panel its room before the page first measures itself', async ()
   try {
     const screen = await render(<PageBesidePanel open onRoom={onRoom} />)
     await expect.element(page.getByText('Tempo')).toBeVisible()
-    expect(rooms[0]).toBe('var(--panel-side, 352px)')
+    expect(rooms[0]).toBe('352px')
     const panel = page.getByRole('dialog', { name: 'Setup' }).element()
     expect(panel.getBoundingClientRect().width).toBe(352)
     await screen.rerender(<PageBesidePanel open={false} onRoom={onRoom} />)
-    await expect
-      .poll(() => document.documentElement.style.getPropertyValue('--side-panel'))
-      .toBe('')
+    await expect.poll(roomBeside).toBe('')
   } finally {
     await page.viewport(size.width, size.height)
   }
@@ -302,7 +310,7 @@ it('lets a side panel be widened, floated, moved and docked again', async () => 
     const panel = page.getByRole('dialog', { name: 'Setup' })
     await expect.element(panel).toBeVisible()
     const box = () => panel.element().getBoundingClientRect()
-    const room = () => document.documentElement.style.getPropertyValue('--side-panel')
+    const room = roomBeside
     const edge = page.getByRole('separator', { name: 'Panel width' })
     edge.element().focus()
     await userEvent.keyboard('{ArrowLeft}{ArrowLeft}')

@@ -101,7 +101,7 @@ export function Playing() {
           />
         </Show>
         <Show title={t('shows.pianoDock')} wide>
-          <div className="relative h-60 overflow-clip contain-layout [--panel-sidebar:0px]">
+          <div className="relative h-60 overflow-clip contain-layout **:data-[slot=screen-footer]:[--live-sidebar:0px]">
             <Piano place="dock" range={RANGE} marks={TWO_HANDS} />
           </div>
         </Show>

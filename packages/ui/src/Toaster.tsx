@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isTyping, keyHint, matches, useShortcutsPlatform, type Combo } from './lib/shortcuts'
 import { handOnFocus, screenTitle } from './hand-on-focus'
+import { sizedBy } from './panel-size'
 import { Button } from './primitives/button'
 import { Spinner } from './primitives/spinner'
 import {
@@ -75,6 +76,7 @@ export function Toaster() {
       <ToastPortal>
         <BaseToast.Viewport
           data-slot="toast-viewport"
+          {...sizedBy('sidebar', 'side', 'rail')}
           aria-label={t('notifications')}
           className="pointer-events-none toast-column toast-foot z-toast print:hidden"
         >

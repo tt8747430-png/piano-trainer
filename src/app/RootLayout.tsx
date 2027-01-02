@@ -12,7 +12,7 @@ import {
   startWrongFieldFocus,
 } from '@/shared/lib'
 import { useRootSize } from '@piano/ui/lib'
-import { HoverTips } from '@piano/ui'
+import { HoverTips, sizedBy } from '@piano/ui'
 import { AppUpdateProvider, createAppUpdate } from '@/shared/lib/app-update'
 import { DeletionGate } from './deletion-gate/DeletionGate'
 import { LearnerViewNotice } from './learner-view/LearnerViewNotice'
@@ -31,6 +31,7 @@ function Notices({ children }: { children: ReactNode }) {
     <div
       ref={setNotices}
       data-slot="notices"
+      {...sizedBy('sidebar', 'side', 'rail')}
       className="pointer-events-none toast-column toast-foot z-cover flex flex-col gap-2 print:hidden *:transition-[translate,opacity] *:duration-move *:ease-out *:starting:translate-y-4 *:starting:opacity-0"
     >
       {children}

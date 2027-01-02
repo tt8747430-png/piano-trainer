@@ -179,7 +179,8 @@ it('follows only the finger that took it', async () => {
 
 it('sizes only what it sizes while it is dragged, and keeps the size for the page at the end', async () => {
   const panel = await open('right', 400)
-  const ofPage = () => document.documentElement.style.getPropertyValue('--panel-test')
+  const ofPage = () =>
+    getComputedStyle(page.getByTestId('panel').element()).getPropertyValue('--panel-test')
   panel.point('pointerdown', 0)
   panel.point('pointermove', 80)
   await expect.poll(panel.size).toBe('480px')

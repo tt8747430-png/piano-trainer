@@ -1,4 +1,5 @@
 import { useInsertionEffect, useLayoutEffect, useSyncExternalStore } from 'react'
+import { clearOnSized, setOnSized } from './panel-size'
 
 const ROOM = '--side-panel'
 
@@ -19,12 +20,11 @@ export function useSidePanelRoom(stands: boolean, width: number): void {
   useInsertionEffect(() => {
     if (!stands) return
     const panel = Symbol(ROOM)
-    const root = document.documentElement.style
     standing.add(panel)
-    root.setProperty(ROOM, `var(--panel-side, ${width}px)`)
+    setOnSized('side', ROOM, `var(--panel-side, ${width}px)`)
     return () => {
       standing.delete(panel)
-      if (standing.size === 0) root.removeProperty(ROOM)
+      if (standing.size === 0) clearOnSized('side', ROOM)
     }
   }, [stands, width])
   useLayoutEffect(() => {
