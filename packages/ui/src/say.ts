@@ -23,6 +23,7 @@ export function say(
     stopWatching?.()
     stopWatching = undefined
   }
+  let acted = false
   const id = toast.add({
     ...(after ? { id: after } : {}),
     title: line,
@@ -33,6 +34,8 @@ export function say(
       ? {
           children: action.label,
           onClick: () => {
+            if (acted) return
+            acted = true
             settle()
             const before = said
             acting = id

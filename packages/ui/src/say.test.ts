@@ -19,6 +19,15 @@ describe('sayUndo', () => {
     expect(undo).toHaveBeenCalledOnce()
   })
 
+  it('undoes once, however often it is pressed while it leaves', () => {
+    const add = vi.spyOn(toast, 'add')
+    const undo = vi.fn()
+    sayUndo('Deleted', undo)
+    const onClick = add.mock.calls.at(-1)?.[0].actionProps?.onClick
+    if (onClick) for (let press = 0; press < 2; press++) Reflect.apply(onClick, undefined, [])
+    expect(undo).toHaveBeenCalledOnce()
+  })
+
   it('leaves once what it would undo has changed again', () => {
     const add = vi.spyOn(toast, 'add')
     const close = vi.spyOn(toast, 'close')

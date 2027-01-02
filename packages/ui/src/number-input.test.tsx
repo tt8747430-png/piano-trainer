@@ -22,6 +22,8 @@ it.each([
   { typed: '73', lang: 'en', step: 5, start: 75, kept: undefined, shown: '75' },
   { typed: '900', lang: 'en', step: 5, start: 50, kept: 100, shown: '100' },
   { typed: '', lang: 'en', step: 5, start: 50, kept: undefined, shown: '50' },
+  { typed: ',', lang: 'en', step: 5, start: 50, kept: undefined, shown: '50' },
+  { typed: ',', lang: 'ru', step: 5, start: 50, kept: undefined, shown: '50' },
 ])('$typed in $lang by $step from $start keeps $kept', async (sample) => {
   await i18n.changeLanguage(sample.lang)
   const onChange = vi.fn<(value: number) => void>()
@@ -47,6 +49,37 @@ it.each([
   await userEvent.keyboard('{Enter}')
   await expect.element(box()).toHaveValue(sample.shown)
   expect(onChange.mock.calls).toEqual(sample.kept === undefined ? [] : [[sample.kept]])
+})
+
+it('puts the number back when only a minus was typed', async () => {
+  const onChange = vi.fn<(value: number) => void>()
+  await render(<NumberInput label="Shift" value={4} min={-10} max={10} onChange={onChange} />)
+  await box().fill('-')
+  await userEvent.keyboard('{Enter}')
+  await expect.element(box()).toHaveValue('4')
+  expect(onChange).not.toHaveBeenCalled()
+})
+
+it.each([
+  ['1,5', 'en', '1.5'],
+  ['1.5', 'en', '1.5'],
+  ['1.5', 'ru', '1,5'],
+])('reads %s pasted in %s as one and a half', async (pasted, lang, shown) => {
+  await i18n.changeLanguage(lang)
+  const onChange = vi.fn<(value: number) => void>()
+  await render(
+    <NumberInput label="Gap" value={4} min={0} max={50} step={0.5} onChange={onChange} />,
+  )
+  await box().click()
+  await userEvent.keyboard('{ControlOrMeta>}a{/ControlOrMeta}')
+  const clipboardData = new DataTransfer()
+  clipboardData.setData('text/plain', pasted)
+  box()
+    .element()
+    .dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }))
+  await expect.element(box()).toHaveValue(shown)
+  await userEvent.keyboard('{Enter}')
+  expect(onChange.mock.calls).toEqual([[1.5]])
 })
 
 it('a slider with a unit is typed or dragged, and each is one change', async () => {

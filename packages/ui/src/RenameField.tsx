@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Field } from './Field'
+import { handOnFocus } from './hand-on-focus'
+import { rowActAfter } from './use-row-focus'
 
 export function RenameField({
   label,
@@ -25,8 +27,11 @@ export function RenameField({
       onChange={setTyped}
       onBlur={keep}
       onKeyDown={(event) => {
-        if (event.key === 'Enter') keep()
-        if (event.key === 'Escape') onDone(null)
+        if (event.key !== 'Enter' && event.key !== 'Escape') return
+        handOnFocus(rowActAfter(event.currentTarget))
+        if (event.key === 'Enter') return keep()
+        event.stopPropagation()
+        onDone(null)
       }}
       className="flex-1"
     />

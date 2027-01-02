@@ -5,6 +5,15 @@ import { handOnFocus, OPENED, screenTitle } from './hand-on-focus'
 
 const ROW_ACT = dataHook('row-act')
 
+export function rowActAfter(place: Element): () => HTMLElement | undefined {
+  const within = place.closest(OPENED) ?? document
+  const acts = () => elementsIn(within, ROW_ACT.any, HTMLElement)
+  const before = acts().filter(
+    (act) => (act.compareDocumentPosition(place) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+  ).length
+  return () => acts()[before]
+}
+
 export function useRowFocus() {
   const ref = useCallback((button: HTMLButtonElement | null) => {
     if (!button) return
