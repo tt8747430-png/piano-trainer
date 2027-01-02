@@ -28,7 +28,7 @@ const layout: ScoreLayout = {
 }
 const WHOLE = { position: 'absolute', left: 0, top: 0, width: 200, height: 100 } as const
 
-async function sheet(pressed = false, marks: ScoreLayout['marks'] = []) {
+async function sheet(pressed = false, marks: ScoreLayout['marks'] = [], slot = 'mark-target') {
   const bar = vi.fn()
   const mark = vi.fn()
   const { container } = await render(
@@ -44,7 +44,7 @@ async function sheet(pressed = false, marks: ScoreLayout['marks'] = []) {
         <button
           type="button"
           aria-label="Tie"
-          data-slot="mark-target"
+          data-slot={slot}
           aria-pressed={pressed}
           style={WHOLE}
           onPointerDown={mark}
@@ -53,7 +53,7 @@ async function sheet(pressed = false, marks: ScoreLayout['marks'] = []) {
     </div>,
   )
   const box = container.querySelector('[data-testid=sheet]')?.getBoundingClientRect()
-  const tie = container.querySelector('[data-slot=mark-target]')
+  const tie = container.querySelector(`[data-slot=${slot}]`)
   const tap = (x: number, y: number, pointerType = 'touch', shiftKey = false) => {
     const at = {
       clientX: (box?.left ?? 0) + x,
@@ -131,6 +131,16 @@ it('gives a mouse on the notehead the note, also under a chosen dot, and keeps S
   tap(55, 54, 'mouse', true)
   expect(mark).toHaveBeenCalledTimes(2)
   expect(bar).toHaveBeenCalledExactlyOnceWith(true)
+})
+
+it('gives a mouse a low notehead, not the handle between the staves over it', async () => {
+  const { bar, mark, tap } = await sheet(false, [], 'staff-gap')
+  tap(55, 54, 'mouse')
+  expect(bar).toHaveBeenCalledOnce()
+  expect(mark).not.toHaveBeenCalled()
+  tap(120, 54, 'mouse')
+  expect(mark).toHaveBeenCalledOnce()
+  expect(bar).toHaveBeenCalledOnce()
 })
 
 it('gives a press on a chosen notehead to its grip, so the note can be dragged', async () => {

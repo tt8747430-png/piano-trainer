@@ -16,6 +16,7 @@ const COVERS = [
   .join(',')
 
 const MARK = '[data-slot=mark-target]'
+const MOUSE_COVERS = `${MARK}, [data-slot=staff-gap]`
 const FREE_MARK = `${MARK}:not([aria-pressed=true])`
 const NOTE_GRIP = '[data-slot=note-grip]'
 const DRAWN_HANDLE = '[data-slot=drag-handle]'
@@ -27,7 +28,7 @@ const within = (target: EventTarget, slots: string) =>
 const covers = (target: EventTarget) => within(target, COVERS)
 
 const overlaps = (target: EventTarget, mouse: boolean) =>
-  mouse ? within(target, MARK) : covers(target)
+  mouse ? within(target, MOUSE_COVERS) : covers(target)
 
 function onHead(
   { heads = [], graces = [], marks = [], ...layout }: ScoreLayout,
