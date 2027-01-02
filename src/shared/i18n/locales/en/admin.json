@@ -261,8 +261,8 @@
       "remove-member": "Member removed",
       "save-switch": "Feature flag saved",
       "delete-switch": "Feature flag deleted",
-      "hide": "Song hidden",
-      "show": "Song restored",
+      "hide": "Publication hidden",
+      "show": "Publication restored",
       "block": "Publishing suspended",
       "dismiss": "Report dismissed"
     }
