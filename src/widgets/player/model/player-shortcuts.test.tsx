@@ -8,12 +8,21 @@ import { usePlayerShortcuts } from './use-player-shortcuts'
 await allLocalesReady()
 
 const play = vi.fn()
+const setTempo = vi.fn()
 const loop = vi.fn()
 const close = vi.fn()
 const leaveResult = vi.fn()
 const nothing = () => undefined
 
-function Player({ result, playsOnly }: { result: (() => void) | null; playsOnly?: boolean }) {
+function Player({
+  result,
+  playsOnly,
+  mode = 'wait',
+}: {
+  result: (() => void) | null
+  playsOnly?: boolean
+  mode?: 'wait' | 'listen'
+}) {
   usePlayerShortcuts(
     {
       ownTempo: 90,
@@ -21,7 +30,7 @@ function Player({ result, playsOnly }: { result: (() => void) | null; playsOnly?
       loop: null,
       click: false,
       setClick: nothing,
-      listenAt: nothing,
+      setTempo,
       playListening: nothing,
       setLoop: nothing,
       toggleLoop: loop,
@@ -36,7 +45,7 @@ function Player({ result, playsOnly }: { result: (() => void) | null; playsOnly?
         state: { playing: false, beatGroup: 0 },
       },
     },
-    { mode: 'wait' },
+    { mode },
     close,
     result,
     playsOnly,
@@ -75,4 +84,14 @@ it('plays and leaves, and sets no loop, where the music is only heard', async ()
   await userEvent.keyboard(' ')
   expect(loop).not.toHaveBeenCalled()
   expect(play).toHaveBeenCalledTimes(1)
+})
+
+it('changes the speed with the arrows, and leaves the practice mode as it was', async () => {
+  await render(
+    <ShortcutsProvider>
+      <Player result={null} mode="listen" />
+    </ShortcutsProvider>,
+  )
+  await userEvent.keyboard('{ArrowDown}')
+  expect(setTempo).toHaveBeenCalledExactlyOnceWith(86)
 })

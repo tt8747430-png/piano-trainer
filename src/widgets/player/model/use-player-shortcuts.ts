@@ -23,7 +23,7 @@ type ShortcutPlayer = Pick<
   | 'loop'
   | 'click'
   | 'setClick'
-  | 'listenAt'
+  | 'setTempo'
   | 'playListening'
   | 'setLoop'
   | 'toggleLoop'
@@ -62,7 +62,7 @@ export function usePlayerShortcuts(
     label: t(by > 0 ? 'shortcuts.faster' : 'shortcuts.slower'),
     combo: by > 0 ? PLAYER_KEYS.faster : PLAYER_KEYS.slower,
     repeat: true,
-    run: () => player.listenAt(stepTempo(player.shownTempo, player.ownTempo, by)),
+    run: () => player.setTempo(stepTempo(player.shownTempo, player.ownTempo, by)),
   })
   const whilePlaying: readonly Shortcut[] = [
     {
