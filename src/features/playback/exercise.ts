@@ -9,6 +9,7 @@ import {
   fiveFinger,
   hanon,
   innerVoice,
+  intervalFigure,
   inversionsExercise,
   modes,
   rapidSwitch,
@@ -20,9 +21,6 @@ import {
   twoFiveOneScale,
 } from '@/shared/lib/exercise'
 
-const THIRDS = [0, 2] as const
-const SIXTHS = [0, 5] as const
-
 export function arrangeExercise(drill: ExerciseDrill, choice: ExerciseChoice): Performance {
   const { root } = choice
   const minor = choice.tonality === 'minor'
@@ -33,9 +31,9 @@ export function arrangeExercise(drill: ExerciseDrill, choice: ExerciseChoice): P
         startOctaves: { rh: choice.rhOctave, lh: choice.lhOctave },
       })
     case 'thirds':
-      return sequenceExercise({ ...choice, figure: THIRDS })
+      return sequenceExercise({ ...choice, figure: intervalFigure(choice.kind, 3) })
     case 'sixths':
-      return sequenceExercise({ ...choice, figure: SIXTHS })
+      return sequenceExercise({ ...choice, figure: intervalFigure(choice.kind, 6) })
     case 'groups':
       return sequenceExercise({ ...choice, figure: FIGURES[choice.figure] })
     case 'contrary':

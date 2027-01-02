@@ -7,13 +7,15 @@ import {
   type Midi,
   ownFingering,
   runFingering,
+  scaleIntervals,
   scaleKey,
   spellScale,
+  type Finger,
   type Fingering,
   type Hand,
   type ScaleKind,
   type SpelledNote,
-  upAndBack,
+  turnFinger,
   writtenOctave,
 } from '@piano/music'
 import type { Performance } from '@piano/music/arrangement'
@@ -104,6 +106,27 @@ export function handOctaves(run: StartedRun): readonly HandOctave[] {
   })
 }
 
+interface FingeredKeys {
+  readonly keys: readonly Played[]
+  readonly fingers: readonly Finger[]
+}
+
+function outAndHome(
+  out: FingeredKeys,
+  home: FingeredKeys,
+  hand: Hand,
+  at: 'top' | 'bottom',
+): Played[] {
+  const turn = turnFinger([out.fingers, home.fingers], hand, at)
+  const turned =
+    at === 'top' ? [...out.fingers.slice(0, -1), turn] : [turn, ...out.fingers.slice(1)]
+  const there = fingered(out.keys, turned)
+  const back = fingered(home.keys, home.fingers)
+  return at === 'top'
+    ? [...there, ...back.slice(0, -1).reverse()]
+    : [...there.reverse(), ...back.slice(1)]
+}
+
 export function scaleExercise(run: FingeredRun): Performance {
   return overTonic(run, inEighths(scaleRunHands(run)))
 }
@@ -127,9 +150,8 @@ export function scaleRunHands(run: FingeredRun): Readonly<Record<Hand, readonly 
       ? tonicIn(root, asked)
       : midi(own[hand])
   }
-  const handRun = (scale: ScaleKind, hand: Hand): Played[] => {
-    const place = scaleDegrees(root, scale, tonicOf(hand))
-    const keys = degrees.map(place)
+  const handRun = (scale: ScaleKind, hand: Hand): FingeredKeys => {
+    const keys = degrees.map(scaleDegrees(root, scale, tonicOf(hand)))
     const fingers = runFingering(
       root,
       scale,
@@ -138,11 +160,18 @@ export function scaleRunHands(run: FingeredRun): Readonly<Record<Hand, readonly 
       hand,
       way,
     )
-    return fingered(keys, fingers)
+    return { keys, fingers }
   }
-  const down = kindComingDown(kind)
-  const both = (hand: Hand) => [...handRun(kind, hand), ...handRun(down, hand).reverse().slice(1)]
+  const both = (hand: Hand) =>
+    outAndHome(handRun(kind, hand), handRun(kindComingDown(kind), hand), hand, 'top')
   return { rh: both('rh'), lh: both('lh') }
+}
+
+const HEPTATONIC = 7
+
+export function intervalFigure(kind: ScaleKind, interval: 3 | 6): readonly number[] {
+  const steps = Math.round(((interval - 1) * scaleIntervals(kind).length) / HEPTATONIC)
+  return [0, Math.max(2, steps)]
 }
 
 export function sequenceExercise(
@@ -153,9 +182,12 @@ export function sequenceExercise(
   const span = Math.max(...figure)
   const up = range(0, top - span).flatMap((from) => figure.map((step) => from + step))
   const down = range(top, span).flatMap((from) => figure.map((step) => from - step))
-  const degrees = [...up, ...down]
-  if (degrees.at(-1) !== 0) degrees.push(0)
-  const keys = degrees.map(scaleDegrees(root, kind, tonicKey(root, octaves)))
+  if (down.at(-1) !== 0) down.push(0)
+  const tonic = tonicKey(root, octaves)
+  const keys = [
+    ...up.map(scaleDegrees(root, kind, tonic)),
+    ...down.map(scaleDegrees(root, kindComingDown(kind), tonic)),
+  ]
   return overTonic(run, inEighths({ rh: keys, lh: handBelow(keys, LEFT_HAND_BELOW) }))
 }
 
@@ -165,20 +197,25 @@ export function contraryExercise(run: ScaleRun): Performance {
   const top = count * octaves
   const tonic = tonicKey(root)
   const way = ownFingering(kind, 0)
-  const hand = (side: Hand): Played[] => {
+  const falling = kindComingDown(kind)
+  const handRun = (scale: ScaleKind, side: Hand): FingeredKeys => {
     const degrees = side === 'rh' ? range(0, top) : range(-top, 0)
-    const keys = degrees.map(scaleDegrees(root, kind, tonic))
+    const keys = degrees.map(scaleDegrees(root, scale, tonic))
     const fingers = runFingering(
       root,
-      kind,
+      scale,
       0,
       keys.map((key) => key.midi),
       side,
       way,
     )
-    const bottomUp = fingered(keys, fingers)
-    const out = side === 'rh' ? bottomUp : [...bottomUp].reverse()
-    return upAndBack(out)
+    return { keys, fingers }
   }
-  return overTonic(run, inEighths({ rh: hand('rh'), lh: hand('lh') }))
+  return overTonic(
+    run,
+    inEighths({
+      rh: outAndHome(handRun(kind, 'rh'), handRun(falling, 'rh'), 'rh', 'top'),
+      lh: outAndHome(handRun(falling, 'lh'), handRun(kind, 'lh'), 'lh', 'bottom'),
+    }),
+  )
 }

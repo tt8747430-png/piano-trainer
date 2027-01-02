@@ -1,7 +1,7 @@
 import { useLocale, useNoteSpelling } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { exercisesIn, type Exercise } from '@/entities/exercise'
+import { exercisesIn } from '@/entities/exercise'
 import { jamPool } from '@/features/jam'
 import { localText } from '@/shared/i18n'
 import {
@@ -10,12 +10,12 @@ import {
   printedNote,
   printedSymbol,
   qualitySuffix,
-  spellScale,
   type Key,
   type ScaleKind,
   type SpelledNote,
 } from '@piano/music'
 import { Group, Row } from '@piano/ui'
+import { exerciseOpening } from '../model/exercise-opening'
 
 const jamKey = (root: SpelledNote, kind: ScaleKind): Key | null =>
   kind === 'major' || kind === 'natural' ? { tonic: root, minor: kind === 'natural' } : null
@@ -25,29 +25,10 @@ const jamLine = (key: Key): string =>
     .map((chord) => printedNote(chord.root) + printedSymbol(qualitySuffix(chord.quality)))
     .join(' · ')
 
-function opening(drill: Exercise['drill'], names: readonly string[]): string {
-  const at = (step: number) => names[((step % names.length) + names.length) % names.length] ?? ''
-  const steps = (count: number, each: (step: number) => string) =>
-    `${Array.from({ length: count }, (_, step) => each(step)).join(' · ')} …`
-  switch (drill) {
-    case 'thirds':
-      return steps(3, (step) => `${at(step)} ${at(step + 2)}`)
-    case 'sixths':
-      return steps(3, (step) => `${at(step)} ${at(step + 5)}`)
-    case 'groups':
-      return steps(2, (step) => [0, 1, 2, 3].map((more) => at(step + more)).join(' '))
-    case 'contrary':
-      return steps(3, (step) => `${at(step)} ${at(-step)}`)
-    default:
-      return `${[...names, at(0)].join(' ')} …`
-  }
-}
-
 export function ScaleExercises({ root, kind }: { root: SpelledNote; kind: ScaleKind }) {
   const { t } = useTranslation('practice')
   const locale = useLocale()
   const spell = useNoteSpelling()
-  const names = spellScale(root, kind).map((tone) => spell(tone.note))
   const jam = jamKey(root, kind)
   return (
     <Group tag="h3" list title={t('practiseInPlayer')}>
@@ -60,7 +41,7 @@ export function ScaleExercises({ root, kind }: { root: SpelledNote; kind: ScaleK
               size="place"
               plays
               title={localText(exercise.name, locale)}
-              detail={opening(exercise.drill, names)}
+              detail={exerciseOpening(exercise, root, kind, spell)}
               render={
                 <Link
                   to="/play/exercise/$exerciseId"

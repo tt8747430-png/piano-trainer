@@ -12,6 +12,7 @@ export { innerVoice, modes, rapidSwitch, twoFiveOneScale } from './jonny'
 export {
   contraryExercise,
   handOctaves,
+  intervalFigure,
   ownHandOctaves,
   scaleExercise,
   sequenceExercise,

@@ -348,6 +348,7 @@ export {
   hasStandardFingering,
   ownFingering,
   runFingering,
+  turnFinger,
   type Finger,
   type Fingering,
   type Hand,

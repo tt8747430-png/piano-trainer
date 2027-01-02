@@ -7,9 +7,11 @@ import {
   spellChord,
   writtenKey,
   type ChordQuality,
+  type Hand,
   type SpelledNote,
 } from '@piano/music'
-import { type LineNote, exercisePerformance } from './performance'
+import { fingered, inBeats, LEFT_HAND_BELOW, type Played } from './line'
+import { exercisePerformance } from './performance'
 import { HALF } from './time'
 
 const HIGHEST = 84
@@ -30,37 +32,27 @@ export function inversionsExercise(choice: {
     ...Array.from({ length: count + 1 }, (_, i) => i),
     ...Array.from({ length: count }, (_, i) => count - 1 - i),
   ]
-  const notes: LineNote[] = steps.flatMap((inversion, i) => {
-    const startTick = i * HALF
+  const chords = steps.map((inversion) => {
     const keys = Array.from({ length: count }, (_, k) => {
       const at = inversion + k
       const tone = tones[at % count] ?? tones[0]
       if (!tone) throw new RangeError('A chord has at least its root')
       return { tone, midi: midi(rootKey + tone.semitones + 12 * Math.floor(at / count)) }
     }).sort((a, b) => a.midi - b.midi)
-    const hand = (side: 'rh' | 'lh', below: number): LineNote[] => {
-      const fingers = handFingers(
-        keys.map((key) => key.midi),
-        side,
+    const hand = (side: Hand, below: number): Played[] =>
+      fingered(
+        keys.map((key) => ({ midi: midi(key.midi - below), spelled: key.tone.note })),
+        handFingers(
+          keys.map((key) => key.midi),
+          side,
+        ),
       )
-      return keys.map(({ tone, midi: key }, k) => {
-        const finger = fingers[k]
-        return {
-          midi: midi(key - below),
-          spelled: tone.note,
-          hand: side,
-          startTick,
-          durationTicks: HALF,
-          ...(finger === undefined ? {} : { finger }),
-        }
-      })
-    }
-    return [...hand('lh', 12), ...hand('rh', 0)]
+    return { lh: hand('lh', LEFT_HAND_BELOW), rh: hand('rh', 0) }
   })
   const minor = tones[1]?.degree === '♭3'
   return exercisePerformance({
     key: writtenKey({ tonic: root, minor }),
-    notes,
+    notes: inBeats({ rh: chords.map(({ rh }) => rh), lh: chords.map(({ lh }) => lh) }, HALF),
     harmony: [{ chord: { root, quality }, startTick: 0 }],
   })
 }

@@ -37,3 +37,13 @@ it.each([
 ])('fingers the left hand’s inversion from %s', (_, keys, fingers) => {
   expect(arpeggioFingering(keys.map(midi), 'lh').join('')).toBe(fingers)
 })
+
+it.each([
+  ['Eb Gb A B', [63, 66, 69, 71, 75], '34123'],
+  ['Eb Gb A B over two octaves', [63, 66, 69, 71, 75, 78, 81, 83, 87], '341234123'],
+  ['Eb Gb Bb B', [63, 66, 70, 71, 75], '23412'],
+  ['Ab Db F', [68, 73, 77, 80], '2412'],
+  ['Ab Db F over two octaves', [68, 73, 77, 80, 85, 89, 92], '2412412'],
+])('gives each key before the thumb its own finger from %s', (_, keys, fingers) => {
+  expect(arpeggioFingering(keys.map(midi), 'rh').join('')).toBe(fingers)
+})

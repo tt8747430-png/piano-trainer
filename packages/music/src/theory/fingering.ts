@@ -1,6 +1,7 @@
 import fingeringRows from './data/fingerings.json'
 import { isBlackKey } from './keyboard'
 import { pitchClassOf, type SpelledNote } from './note'
+import { OCTAVE } from './octave'
 import { midi, type Midi } from './pitch'
 import {
   isHeptatonic,
@@ -199,23 +200,13 @@ export function arpeggioFingering(keys: readonly Midi[], hand: Hand): Finger[] {
   const thumbs = keys.flatMap((key, i) => (key % 12 === thumbTone ? [i] : []))
   const first = thumbs[0] ?? 0
   const last = thumbs.at(-1) ?? 0
-  const gapBelow = (i: number) => {
-    const before = keys[i - 1]
-    if (before !== undefined) return (keys[i] ?? 0) - before
-    const above = keys[i + tones]
-    const under = keys[i + tones - 1]
-    return above !== undefined && under !== undefined ? above - under : 0
-  }
-  const gapAbove = (i: number) => {
-    const at = i + 1 < keys.length ? i : i - tones
-    return (keys[at + 1] ?? 0) - (keys[at] ?? 0)
-  }
+  const keyAt = (i: number): number =>
+    keys[i] ?? (i < 0 ? (keys[i + tones] ?? bottom) - OCTAVE : (keys[i - tones] ?? bottom) + OCTAVE)
+  const gap = (from: number, to: number) => keyAt(to) - keyAt(from)
   const fingerAt = (i: number): Finger => {
-    if (hand === 'rh' && i < first)
-      return keys[i + tones] !== undefined ? fingerAt(i + tones) : toFinger(i + 2)
     const place =
       hand === 'rh'
-        ? (i - first) % tones
+        ? (i - first + tones) % tones
         : i > last
           ? (tones - ((i - last) % tones)) % tones
           : ((thumbs.find((thumb) => thumb >= i) ?? i) - i) % tones
@@ -227,8 +218,8 @@ export function arpeggioFingering(keys: readonly Midi[], hand: Hand): Finger[] {
     if (place === 3) return 4
     if (tones > 3) return 3
     return hand === 'rh'
-      ? rightReach(gapBelow(i), (keys[i] ?? 0) - (keys[i - 2] ?? keys[i] ?? 0))
-      : leftReach(keys[i] ?? bottom, gapBelow(i), gapAbove(i))
+      ? rightReach(gap(i - 1, i), gap(i - 2, i))
+      : leftReach(keys[i] ?? bottom, gap(i - 1, i), gap(i, i + 1))
   }
   return keys.map((_, i) => fingerAt(i))
 }
@@ -263,11 +254,31 @@ export function runFingering(
   return turnsAtThumb(fingers, hand) ? fingers : thumbFingering(keys, hand)
 }
 
+function follows(after: Finger, before: Finger, hand: Hand): boolean {
+  if (hand === 'rh') return after > before || (after === 1 && before > 1 && before < 5)
+  return after < before || (before === 1 && after > 1 && after < 5)
+}
+
 function turnsAtThumb(fingers: readonly Finger[], hand: Hand): boolean {
   return fingers.every((after, i) => {
     const before = fingers[i - 1]
-    if (before === undefined) return true
-    if (hand === 'rh') return after > before || (after === 1 && before > 1 && before < 5)
-    return after < before || (before === 1 && after > 1 && after < 5)
+    return before === undefined || follows(after, before, hand)
   })
+}
+
+export function turnFinger(
+  runs: readonly (readonly Finger[])[],
+  hand: Hand,
+  at: 'top' | 'bottom',
+): Finger {
+  const top = at === 'top'
+  const own = runs.flatMap((run) => run.at(top ? -1 : 0) ?? [])
+  const outer: Finger = (hand === 'rh') === top ? 5 : 1
+  const fits = (finger: Finger) =>
+    runs.every((run) => {
+      const beside = run.at(top ? -2 : 1)
+      if (beside === undefined) return true
+      return top ? follows(finger, beside, hand) : follows(beside, finger, hand)
+    })
+  return own.find(fits) ?? outer
 }

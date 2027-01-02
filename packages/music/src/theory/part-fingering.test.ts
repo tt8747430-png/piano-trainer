@@ -94,6 +94,19 @@ describe('fingerPart', () => {
     },
   )
 
+  it.each([
+    ['lh', 5, [54, 54, 59, 54, 58], '55253'],
+    ['rh', 3, [66, 62, 64, 62, 67], '31214'],
+    ['rh', 1, [61, 65, 68, 66, 61, 63], '135412'],
+  ] as const)(
+    'keeps the %s over the five keys its written finger %i puts it on',
+    (hand, finger, keys, fingers) => {
+      const notes = keys.flatMap((key, i) => together([key], i * EIGHTH))
+      const written = notes.map((note, i) => (i === 0 ? { ...note, finger } : note))
+      expect(fingerPart(written, hand).join('')).toBe(fingers)
+    },
+  )
+
   it('keeps the fingers of a chord struck again', () => {
     for (const keys of [
       [61, 65, 68],

@@ -1,6 +1,7 @@
 import {
   midi,
   TICKS_PER_BEAT,
+  turnFinger,
   type Finger,
   type Hand,
   type Key,
@@ -45,6 +46,11 @@ export function scaleRun(up: RunWay, options: RunOptions): TimedMusic {
   const coming = [...indices].reverse().map((index) => ({ way: down, index }))
   const upAndDown =
     direction === 'up' ? going : direction === 'down' ? coming : [...going, ...coming.slice(1)]
+  const top = up.notes.length - 1
+  const fingerOf = (way: RunWay, index: number, hand: Hand) =>
+    index === top && direction === 'both' && up.fingers && down.fingers
+      ? turnFinger([up.fingers[hand], down.fingers[hand]], hand, 'top')
+      : way.fingers?.[hand][index]
   const played: TimedNote[] = []
   let tick = 0
   upAndDown.forEach(({ way, index }, i) => {
@@ -52,7 +58,7 @@ export function scaleRun(up: RunWay, options: RunOptions): TimedMusic {
     const placed = way.notes[index]
     if (placed) {
       for (const hand of PLAYING[options.hands]) {
-        const finger = way.fingers?.[hand][index]
+        const finger = fingerOf(way, index, hand)
         played.push({
           midi: midi(placed.midi + OCTAVE[hand]),
           spelled: placed.tone.note,

@@ -69,7 +69,7 @@ export function modes(choice: { readonly root: SpelledNote }): Performance {
   const { root } = choice
   const runs = [0, 1, 2, 3, 4, 5, 6].map((start) => {
     const hand = (side: Hand): Played[] => {
-      const place = scaleDegrees(root, MAJOR, tonicAt(root, side === 'rh' ? 4 : 2))
+      const place = scaleDegrees(root, MAJOR, tonicAt(root, side === 'rh' ? 4 : 3))
       const keys = Array.from({ length: 8 }, (_, i) => place(start + i))
       const fingers = runFingering(
         root,

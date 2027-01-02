@@ -236,6 +236,35 @@ const heldAfter = (held: readonly HeldKey[], onset: Onset, shape: Shape): HeldKe
 const WHITE_STEPS = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6] as const
 const whiteStep = (key: Midi) => 7 * Math.floor(key / OCTAVE) + (WHITE_STEPS[key % OCTAVE] ?? 0)
 
+const agrees = (notes: readonly PartNote[], fingers: readonly Finger[]) =>
+  notes.every(({ finger }, i) => finger === undefined || finger === fingers[i])
+
+const DEGREE_ABOVE: ReadonlyMap<number, number> = new Map([
+  [0, 0],
+  [1, 1],
+  [2, 1],
+  [3, 2],
+  [4, 2],
+  [5, 3],
+  [7, 4],
+])
+
+function overWrittenFinger(notes: readonly PartNote[], hand: Hand): Finger[] | null {
+  const anchor = notes.find(({ finger }) => finger !== undefined)
+  if (!anchor) return null
+  const fromBottom = hand === 'rh' ? FINGERS : FINGERS.toReversed()
+  const keys = new Set(notes.map(({ key }) => key)).size
+  for (const up of DEGREE_ABOVE.keys()) {
+    const bottom = anchor.key - up
+    const fingers = notes.flatMap(
+      ({ key }) => fromBottom[DEGREE_ABOVE.get(key - bottom) ?? FINGERS.length] ?? [],
+    )
+    const still = fingers.length === notes.length && new Set(fingers).size === keys
+    if (still && agrees(notes, fingers)) return fingers
+  }
+  return null
+}
+
 function inOnePosition(notes: readonly PartNote[], hand: Hand): Finger[] | null {
   const keys = [...new Set(notes.map(({ key }) => key))].sort((a, b) => a - b)
   const [lowest] = keys
@@ -249,13 +278,11 @@ function inOnePosition(notes: readonly PartNote[], hand: Hand): Finger[] | null 
       hand === 'rh' ? whiteStep(key) - whiteStep(lowest) : whiteStep(highest) - whiteStep(key)
     return FINGERS[fromThumb] ?? 1
   })
-  return notes.every(({ finger }, i) => finger === undefined || finger === fingers[i])
-    ? fingers
-    : null
+  return agrees(notes, fingers) ? fingers : null
 }
 
 export function fingerPart(notes: readonly PartNote[], hand: Hand): Finger[] {
-  const still = inOnePosition(notes, hand)
+  const still = inOnePosition(notes, hand) ?? overWrittenFinger(notes, hand)
   if (still) return still
   const onsets = onsetsOf(notes, hand)
   const [first] = onsets

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { parseKey, pitchClassOf, TICKS_PER_BEAT, type Key } from '@piano/music'
+import { noteFingers } from '@piano/music/arrangement'
+import {
+  intervalBetween,
+  noteName,
+  parseKey,
+  pitchClassOf,
+  TICKS_PER_BEAT,
+  type Key,
+} from '@piano/music'
 import { SIGHT_READING_LEVELS, sightReading, type SightReadingChoice } from './sight-reading'
 
 function keyOf(name: string): Key {
@@ -77,5 +85,41 @@ describe('music to read at sight', () => {
       for (const [i, midi] of line.entries())
         expect(Math.abs(midi - (line[i + 1] ?? midi))).toBeLessThanOrEqual(7)
     }
+  })
+
+  it.each([1, 2] as const)('keeps one finger on each key at level %i', (level) => {
+    for (const key of KEYS)
+      for (const { notes } of every({ level, key })) {
+        const fingers = noteFingers(notes)
+        for (const hand of ['rh', 'lh']) {
+          const own = notes.filter((each) => each.hand === hand)
+          const pairs = new Set(own.map((each) => `${each.midi}:${fingers.get(each)}`))
+          expect(pairs.size).toBe(new Set(own.map((each) => each.midi)).size)
+        }
+      }
+  })
+
+  it.each([3, 4, 5] as const)('sings in a minor key without awkward steps at level %i', (level) => {
+    const awkward = ['Am', 'C#m', 'Ebm'].map(keyOf).flatMap((key) =>
+      every({ level, key, hands: 'lh' }).flatMap(({ notes }) =>
+        notes.slice(1).flatMap((note, i) => {
+          const before = notes[i]
+          if (!before) return []
+          const [low, high] = before.midi < note.midi ? [before, note] : [note, before]
+          const { steps, semitones } = intervalBetween(low.spelled, high.spelled)
+          const augmentedOrDiminished = [
+            [1, 3],
+            [3, 4],
+            [4, 8],
+            [6, 9],
+          ].some(([s, t]) => s === steps && t === semitones)
+          const wide = high.midi - low.midi > 12
+          return augmentedOrDiminished || wide
+            ? [`${noteName(before.spelled)}${before.midi} ${noteName(note.spelled)}${note.midi}`]
+            : []
+        }),
+      ),
+    )
+    expect(awkward).toEqual([])
   })
 })

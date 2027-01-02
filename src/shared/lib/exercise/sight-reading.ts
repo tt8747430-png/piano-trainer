@@ -194,10 +194,30 @@ interface Melody {
   readonly harmony: readonly DiatonicChord[]
   readonly degrees: readonly number[]
   readonly leap: number
+  readonly singable: (line: readonly number[]) => boolean
 }
 
-function melodyOf({ onsets, harmony, degrees, leap }: Melody, random: Random): readonly number[] {
+const SUNG_SEMITONES: readonly (readonly number[])[] = [
+  [0, 1],
+  [1, 2],
+  [3, 4],
+  [5, 6],
+  [6, 7],
+  [8, 9],
+  [10, 11],
+  [12],
+]
+
+function melodyOf(
+  { onsets, harmony, degrees, leap, singable }: Melody,
+  random: Random,
+): readonly number[] {
   const line: number[] = []
+  const follows = (degree: number) => singable([...line, degree])
+  const following = (options: readonly number[]) => {
+    const sung = options.filter(follows)
+    return sung.length > 0 ? sung : options
+  }
   const nearest = (options: readonly number[], to: number) =>
     options.reduce((best, each) => (Math.abs(each - to) < Math.abs(best - to) ? each : best))
   onsets.forEach(({ bar, beat }, i) => {
@@ -220,8 +240,10 @@ function melodyOf({ onsets, harmony, degrees, leap }: Melody, random: Random): r
       return
     }
     if (i === onsets.length - 2) {
-      const leading = chordTones.filter((degree) => [1, 6].includes(onDegree(degree)))
-      line.push(nearest(leading.length > 0 ? leading : chordTones, last))
+      const leading = chordTones.filter(
+        (degree) => [1, 6].includes(onDegree(degree)) && follows(degree),
+      )
+      line.push(nearest(leading.length > 0 ? leading : following(chordTones), last))
       return
     }
     const before = line[i - 2]
@@ -232,12 +254,12 @@ function melodyOf({ onsets, harmony, degrees, leap }: Melody, random: Random): r
     const options = degrees.filter((degree) => {
       const step = Math.abs(degree - last)
       if (step > reach || (passing && step === 0)) return false
-      return inChord(chord, degree) || (!strong && step === 1)
+      return (inChord(chord, degree) || (!strong && step === 1)) && follows(degree)
     })
     const goesOn = before === undefined ? 0 : Math.sign(last - before)
     line.push(
       options.length === 0
-        ? nearest(chordTones, last)
+        ? nearest(following(chordTones), last)
         : weighted(
             options,
             (degree) => {
@@ -315,12 +337,23 @@ export function sightReading(choice: SightReadingChoice): Performance {
     return level === 1 && Math.floor(bar / 2) % 2 === 1 ? 'lh' : 'rh'
   }
   const onsets = onsetsOf(rhythmOf(rules, choice, random))
+  const sungAt = (line: readonly number[], i: number, shift = 0): Played => {
+    const beside = [line[i - 1], line[i + 1]].flatMap((each) => each ?? [])
+    return pitch((line[i] ?? 0) - shift, onsets[i]?.bar ?? 0, beside)
+  }
+  const singable = (line: readonly number[]) => {
+    const i = line.length - 1
+    const steps = Math.abs((line[i] ?? 0) - (line[i - 1] ?? 0))
+    const semitones = Math.abs(sungAt(line, i).midi - sungAt(line, i - 1).midi)
+    return SUNG_SEMITONES[steps]?.includes(semitones) ?? false
+  }
   const line = melodyOf(
     {
       onsets,
       harmony,
       degrees: compass === 'five-finger' ? position : within(compass),
       leap: rules.leap,
+      singable,
     },
     random,
   )
@@ -336,7 +369,6 @@ export function sightReading(choice: SightReadingChoice): Performance {
     const opens = compass === 'five-finger' && !opened.has(hand)
     opened.add(hand)
     const finger = opens ? (hand === 'rh' ? RH_FINGERS : LH_FINGERS)[degree] : undefined
-    const beside = [line[i - 1], line[i + 1]].flatMap((each) => each ?? [])
     const chord = harmony[bar]
     const third = degree - 2
     const doubles =
@@ -350,7 +382,7 @@ export function sightReading(choice: SightReadingChoice): Performance {
     const at = { hand, ...placed(bar, beat, length) }
     return [
       ...(doubles ? [{ ...pitch(third, bar), ...at }] : []),
-      { ...pitch(degree - shift, bar, beside), ...at, ...(finger ? { finger } : {}) },
+      { ...sungAt(line, i, shift), ...at, ...(finger ? { finger } : {}) },
     ]
   })
   const style = weighted(rules.left, () => 1, random)
