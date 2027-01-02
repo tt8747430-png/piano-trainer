@@ -1,15 +1,28 @@
 import { ELISION, type Syllable } from '@piano/music'
 import type { Performance, PerformanceBar } from './types'
 
-const firstPasses = (bars: readonly PerformanceBar[]): { bar: PerformanceBar; end: number }[] => {
-  const seen = new Set<number>()
+interface Pass {
+  readonly start: number
+  readonly end: number
+}
+
+interface SungBar {
+  readonly bar: PerformanceBar
+  readonly passes: Pass[]
+}
+
+function sungBars(bars: readonly PerformanceBar[]): readonly SungBar[] {
+  const written = new Map<number, SungBar>()
   return bars.flatMap((bar, i) => {
-    const end = bars[i + 1]?.startTick ?? Infinity
-    if (bar.written !== undefined) {
-      if (seen.has(bar.written)) return []
-      seen.add(bar.written)
+    const pass = { start: bar.startTick, end: bars[i + 1]?.startTick ?? Infinity }
+    const before = bar.written === undefined ? undefined : written.get(bar.written)
+    if (before) {
+      before.passes.push(pass)
+      return []
     }
-    return [{ bar, end }]
+    const sung = { bar, passes: [pass] }
+    if (bar.written !== undefined) written.set(bar.written, sung)
+    return [sung]
   })
 }
 
@@ -19,17 +32,13 @@ const pauses = (text: string): boolean => /[,;:.!?…][”»"’']?\s*$/u.test(t
 
 const endsPhrase = (text: string): boolean => /[.!?…”»"]\s*$/u.test(text)
 
-function verseText(
-  bars: readonly { bar: PerformanceBar; end: number }[],
-  notes: Performance['notes'],
-  verse: number,
-): string {
+function verseText(bars: readonly SungBar[], notes: Performance['notes'], verse: number): string {
   const paragraphs: string[] = ['']
   let section: number | undefined
   let pending = false
   let edge = 0
   let broken = 0
-  bars.forEach(({ bar, end }, at) => {
+  bars.forEach(({ bar, passes }, at) => {
     const opens = at > 0 && bars[at - 1]?.bar.system !== bar.system
     if (opens) edge += 1
     const next = bars[at + 1]?.bar
@@ -37,11 +46,13 @@ function verseText(
     if (section !== undefined && bar.section !== section) pending = true
     section = bar.section
     const sung = new Map<number, Syllable>()
-    for (const n of notes) {
-      const syllable = n.lyrics?.[verse]
-      if (syllable && n.startTick >= bar.startTick && n.startTick < end && !sung.has(n.startTick))
-        sung.set(n.startTick, syllable)
-    }
+    for (const { start, end } of passes)
+      for (const n of notes) {
+        const syllable = n.lyrics?.[verse]
+        const offset = n.startTick - start
+        if (syllable && offset >= 0 && n.startTick < end && !sung.has(offset))
+          sung.set(offset, syllable)
+      }
     const words = [...sung.entries()].sort(([a], [b]) => a - b).map(([, syllable]) => syllable)
     for (const [index, syllable] of words.entries()) {
       const last = paragraphs.at(-1) ?? ''
@@ -78,8 +89,8 @@ export function lyricsText({ bars, notes: every }: Pick<Performance, 'bars' | 'n
   const tune = Math.min(...sung.map(singer))
   const notes = sung.filter((n) => singer(n) === tune)
   const verses = Math.max(0, ...notes.map((n) => n.lyrics?.length ?? 0))
-  const passes = firstPasses(bars)
-  return Array.from({ length: verses }, (_, verse) => verseText(passes, notes, verse))
+  const written = sungBars(bars)
+  return Array.from({ length: verses }, (_, verse) => verseText(written, notes, verse))
     .filter((text) => text !== '')
     .join('\n\n')
 }

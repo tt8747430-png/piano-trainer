@@ -61,4 +61,17 @@ describe('the words of a song as text', () => {
     )
     expect(lyricsText(sung([['Do not'], ['cry Susanna']]))).toBe('Do not cry Susanna')
   })
+
+  it('has the words of a note that is played only the second time', () => {
+    const { bars, notes } = sung([['Hail him'], ['Crown him']])
+    expect(
+      lyricsText({
+        bars: bars.map((bar) => ({ ...bar, system: 0, written: 0 })),
+        notes: notes.map((n) => {
+          const [word = null] = n.lyrics ?? []
+          return { ...n, lyrics: n.startTick < BAR ? [word] : [null, word] }
+        }),
+      }),
+    ).toBe('Hail him\n\nCrown him')
+  })
 })
