@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: [reviews-only]
-- Reached: annotations (a9808cf51) and pasted username fixed; both reviewers' changes so far read, nothing wrong found in them. Next: their reports, one typecheck, one look, report round 47
+- Reached: seen in the browser: practice time counts for an exercise, a progression and a song; the shared chord sheet shows a change in 0.1 s and catches up after a dropped line. Next: the editor reviewer's report, then report round 47
 - Checklist: Review round 47
-- Steps: Fix what the editor review left open (0%); Try recordings and exercises at random (0%); Click every place on the score (100%); Fix what round 47 finds (70%); Look at the fixes in the browser (80%)
+- Steps: Fix what the editor review left open (0%); Try recordings and exercises at random (100%); Click every place on the score (100%); Fix what round 47 finds (70%); Look at the fixes in the browser (90%)
 
 ## The owner's asks, verbatim (open)
 
