@@ -70,7 +70,7 @@ import { tiesAcross } from './ties-across'
 import { isMarkIn, markFlaggable, markMoved, nudgeable } from './mark-edits'
 import { isChorus } from './lyrics'
 import { answerState } from './answers'
-import { markOn, notesMarked, takesMark } from './mark-on'
+import { markOn, notesMarked, takesMark, wordsHere } from './mark-on'
 import { characterFlagsOf, restsTurnHidden, type MarkChoice, type TextFlag } from './marks'
 import {
   canMeetNext,
@@ -1544,9 +1544,15 @@ export const COMMAND_LIST = [
     {
       description: 'shortcuts.numeral',
       keys: key('KeyK', 'K', { shift: true, mod: true }),
+      state: (editor) => toggled(wordsHere(editor)?.numeral !== undefined),
     },
   ),
-  edit('score/nashville', 'words.nashville', { type: 'nashville' }),
+  edit(
+    'score/nashville',
+    'words.nashville',
+    { type: 'nashville' },
+    { state: (editor) => toggled(wordsHere(editor)?.nashville !== undefined) },
+  ),
   edit(
     'score/undo',
     'undo',

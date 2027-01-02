@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next'
 import {
   canMergePedalLines,
   canSplitPedalLines,
+  chosenBars,
+  hasBarMark,
   markOn,
   takesMark,
   selectionSpan,
@@ -422,9 +424,11 @@ export function DynamicKeys() {
 function BarFermataKey() {
   const { t } = useTranslation('editor')
   const actions = useEditorActions()
+  const on = useEditorState((state) => hasBarMark(state.draft, chosenBars(state), 'barFermata'))
   return (
     <PaletteKey
       label={t('barline.barFermata')}
+      pressed={on}
       onClick={() => actions.dispatch({ type: 'barMarks', choice: 'barFermata' })}
     >
       <span aria-hidden className="relative flex h-7 w-6 items-end justify-center">

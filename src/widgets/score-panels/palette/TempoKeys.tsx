@@ -200,8 +200,9 @@ function TempoEquationKeys() {
   const actions = useEditorActions()
   const [from, setFrom] = useState<TempoUnit>('4')
   const [to, setTo] = useState<TempoUnit>('4.')
-  const equation = { from, to }
-  const said = tempoEquationSaid(equation)
+  const mark = { kind: 'tempoEquation', equation: { from, to } } as const
+  const on = useEditorState((state) => markOn(state, mark))
+  const said = tempoEquationSaid(mark.equation)
   return (
     <div className="flex flex-col gap-2">
       <TempoUnitKeys value={from} onChange={setFrom} said="equationFrom" />
@@ -213,10 +214,9 @@ function TempoEquationKeys() {
         <PaletteKey
           label={t('tempo.addEquation', { equation: said })}
           span="wide"
+          pressed={on}
           reason={from === to ? t('reason.twoValues') : undefined}
-          onClick={() =>
-            actions.dispatch({ type: 'mark', mark: { kind: 'tempoEquation', equation } })
-          }
+          onClick={() => actions.dispatch({ type: 'mark', mark })}
         >
           <span aria-hidden className="text-xl leading-none">
             <MusicSign sign={{ note: from }} /> = <MusicSign sign={{ note: to }} />

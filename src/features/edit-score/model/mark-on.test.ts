@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { TICKS_PER_BEAT } from '@piano/music'
 import { readDraft, type NoteLayer } from '@/entities/piece'
-import { markOn, takesMark } from './mark-on'
+import { commandState } from './commands'
+import { expressionOn, markOn, takesMark } from './mark-on'
 import type { MarkChoice } from './marks'
 import { createEditorStore } from './store'
 
@@ -113,4 +114,53 @@ describe('a word before a dynamic or a tempo change', () => {
     press(word)
     expect(on(word)).toBe(true)
   })
+})
+
+it.each([
+  ['notes', 'C5/1 D5/1 E5/2'],
+  ['a rest', 'r/1 D5/1 E5/2'],
+])('the direction written on %s is the one shown, until it is pressed again', (_where, rh) => {
+  const store = createEditorStore(
+    readDraft({
+      key: 'C',
+      meter: '4/4',
+      tempo: 80,
+      pattern: 'r1',
+      lines: ['{verse} C'],
+      hands: { rh, lh: 'C3/4' },
+    }),
+    () => undefined,
+  )
+  store.dispatch({ type: 'place', tick: 0, layer: 'rh' })
+  expect(expressionOn(store.getState())).toBeNull()
+  store.dispatch({ type: 'mark', mark: { kind: 'expression', expression: 'dolce' } })
+  expect(expressionOn(store.getState())).toBe('dolce')
+  store.dispatch({ type: 'mark', mark: { kind: 'expression', expression: 'dolce' } })
+  expect(expressionOn(store.getState())).toBeNull()
+})
+
+it.each([
+  ['numeral', 'C5/1 D5/1 E5/2'],
+  ['numeral', 'r/1 D5/1 E5/2'],
+  ['nashville', 'C5/1 D5/1 E5/2'],
+] as const)('the %s under the chosen beat of %s shows in its command', (type, rh) => {
+  const store = createEditorStore(
+    readDraft({
+      key: 'C',
+      meter: '4/4',
+      tempo: 80,
+      pattern: 'r1',
+      lines: ['{verse} C'],
+      hands: { rh, lh: 'C3/4' },
+    }),
+    () => undefined,
+  )
+  const shown = () =>
+    commandState(`score/${type}`, store.getState(), { recording: false, lasso: false }).checked
+  store.dispatch({ type: 'place', tick: 0, layer: 'rh' })
+  expect(shown()).toBe(false)
+  store.dispatch({ type })
+  expect(shown()).toBe(true)
+  store.dispatch({ type })
+  expect(shown()).toBe(false)
 })

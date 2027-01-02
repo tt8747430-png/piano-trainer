@@ -1,5 +1,6 @@
-import { NOTE_VOICES } from '@piano/music'
+import { NOTE_VOICES, type Expression, type NoteMarks } from '@piano/music'
 import { beatSpan, chosenSpan, markSpan } from './chosen'
+import { chosenMarks } from './chosen-marks'
 import { selectedStaves } from './chord-note'
 import { isAt, notesOf } from './notes'
 import {
@@ -60,6 +61,15 @@ export function chosenRest(state: EditorState, mark: RestSign) {
     mark !== 'words' && mark.kind === 'articulation' ? chosenSpan(state) : beatSpan(state)
   return notesOf(draft, layer).some(isAt(span)) ? null : restTaking(draft, layer, span, mark, voice)
 }
+
+export function expressionOn(state: EditorState): Expression | null {
+  const written = notesMarked(state, { kind: 'expression' }).find((n) => n.marks?.expression)
+  const expression = (written ?? chosenRest(state, 'words'))?.marks?.expression
+  return expression && markOn(state, { kind: 'expression', expression }) ? expression : null
+}
+
+export const wordsHere = (state: EditorState): NoteMarks | undefined =>
+  chosenMarks(state) ?? chosenRest(state, 'words')?.marks
 
 export const takesMark = (state: EditorState, mark: MarkChoice): boolean =>
   onEachStaff(state).some((each) => takenHere(each, mark))
