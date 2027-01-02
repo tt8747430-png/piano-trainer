@@ -30,12 +30,12 @@ const SIGNS: readonly (readonly [string, string])[] = [
   ['♭', 'b'],
   ['♯', '#'],
   ['−', '-'],
-  ['Δ', 'maj'],
-  ['^', 'maj'],
-  ['△', 'maj'],
   ['ø', 'h'],
   ['º', '°'],
 ]
+
+const TRIANGLE = /[Δ△^](?=[\s(]*\d)/g
+const TRIANGLE_ALONE = /[Δ△^]/g
 
 const APART = /[\s(),]/
 
@@ -173,7 +173,10 @@ const WORDS: readonly Word[] = [
 const balanced = (text: string): boolean => !/[()]/.test(text.replace(/\([^()]*\)/g, ''))
 
 function wordsOf(suffix: string): Said | null {
-  const signed = SIGNS.reduce((each, [sign, ascii]) => each.replaceAll(sign, ascii), suffix)
+  const signed = SIGNS.reduce(
+    (each, [sign, ascii]) => each.replaceAll(sign, ascii),
+    suffix.replace(TRIANGLE, 'maj').replace(TRIANGLE_ALONE, 'maj7'),
+  )
   const text = AT_THE_ROOT.reduce(
     (each, [written, word]) => each.replace(written, word),
     signed,

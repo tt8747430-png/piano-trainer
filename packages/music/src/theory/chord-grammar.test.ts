@@ -55,3 +55,17 @@ describe('a chord symbol as jazz charts write it', () => {
     expect(read(symbol)).toBe(written)
   })
 })
+
+it.each([
+  ['C△', 'Cmaj7: C E G B'],
+  ['C^', 'Cmaj7: C E G B'],
+  ['C△7', 'Cmaj7: C E G B'],
+  ['C^7', 'Cmaj7: C E G B'],
+  ['C^9', 'Cmaj9: C E G B D'],
+  ['C△#11', 'Cmaj7#11: C E G B F#'],
+  ['C^(#11)', 'Cmaj7#11: C E G B F#'],
+  ['C-△', 'Cm(maj7): C E♭ G B'],
+  ['C-^7', 'Cm(maj7): C E♭ G B'],
+])('reads the triangle in %s as the major 7th', (symbol, written) => {
+  expect(read(symbol)).toBe(written)
+})
