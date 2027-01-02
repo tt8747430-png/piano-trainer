@@ -5,8 +5,6 @@ import { useSetSearch } from '@/shared/lib'
 import { Button, StatusMessage } from '@piano/ui'
 import {
   ALL,
-  isLibraryFiltered,
-  LIBRARY_FILTERS_OFF,
   FAVOURITES,
   PERSONAL,
   RECENT,
@@ -20,12 +18,16 @@ export function PracticeLibraryEmpty({
   view,
   place,
   filtering,
+  filtered,
+  onClear,
   personal,
 }: {
   kind: LibraryKind
   view: PracticeLibraryView
   place: string
   filtering: boolean
+  filtered: boolean
+  onClear: () => void
   personal?: ReactNode
 }) {
   const { t } = useTranslation(['practice', 'common'])
@@ -40,8 +42,8 @@ export function PracticeLibraryEmpty({
             : t('library.noneFiltered')
         }
         query={searched}
-        filtered={isLibraryFiltered(view)}
-        onClear={() => set({ q: '', ...LIBRARY_FILTERS_OFF })}
+        filtered={filtered}
+        onClear={onClear}
       />
     )
   }

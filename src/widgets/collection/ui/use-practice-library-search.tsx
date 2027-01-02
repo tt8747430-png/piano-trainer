@@ -10,6 +10,7 @@ import {
   HIDDEN,
   placeChoices,
   KEY_MODES,
+  isLibraryFiltered,
   LIBRARY_FILTERS_OFF,
   PERSONAL,
   PRACTICE_SORTS,
@@ -187,10 +188,11 @@ export function usePracticeLibrarySearch({
       filter={beside}
     />
   )
+  const clear = () => set({ q: '', ...LIBRARY_FILTERS_OFF, ...(styled ? { place: ALL } : {}) })
   const row = (
     <FilterRow
       filters={beside ? [] : filters}
-      onClear={() => set({ q: '', ...LIBRARY_FILTERS_OFF, ...(styled ? { place: ALL } : {}) })}
+      onClear={clear}
       hidden={{
         shown: shown.items.length,
         count: shown.filtering ? shown.scope - shown.items.length : 0,
@@ -208,5 +210,5 @@ export function usePracticeLibrarySearch({
       />
     </FilterRow>
   )
-  return { box, row }
+  return { box, row, clear, filtered: styled || isLibraryFiltered(view) }
 }

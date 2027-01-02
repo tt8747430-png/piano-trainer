@@ -174,6 +174,8 @@ export function PracticeLibrary({
           view={view}
           place={shown.place}
           filtering={shown.filtering}
+          filtered={search.filtered}
+          onClear={search.clear}
           personal={personal?.empty}
         />
       ) : laptop ? (

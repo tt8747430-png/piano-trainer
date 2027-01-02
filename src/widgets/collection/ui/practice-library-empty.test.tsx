@@ -4,7 +4,7 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { ALL, LIBRARY_FILTERS_OFF, type PracticeLibraryView } from '@/features/manage-items'
@@ -22,17 +22,26 @@ const SEARCHED: PracticeLibraryView = {
 }
 
 it.each([
-  ['Clear search', SEARCHED],
-  ['Clear filters', { ...SEARCHED, feel: 'swing' as const }],
-])('offers “%s” for what it clears', async (name, view) => {
+  ['Clear search', false],
+  ['Clear filters', true],
+])('offers “%s” for what it clears', async (name, filtered) => {
+  const onClear = vi.fn()
   const router = createRouter({
     routeTree: createRootRoute({
       component: () => (
-        <PracticeLibraryEmpty kind="accompaniment" view={view} place={ALL} filtering />
+        <PracticeLibraryEmpty
+          kind="accompaniment"
+          view={SEARCHED}
+          place={ALL}
+          filtering
+          filtered={filtered}
+          onClear={onClear}
+        />
       ),
     }),
     history: createMemoryHistory({ initialEntries: ['/'] }),
   })
   await render(<RouterProvider router={router} />)
-  await expect.element(page.getByRole('button', { name, exact: true })).toBeVisible()
+  await page.getByRole('button', { name, exact: true }).click()
+  expect(onClear).toHaveBeenCalledOnce()
 })
