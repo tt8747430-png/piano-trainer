@@ -117,3 +117,74 @@ describe('the pedal', () => {
     ])
   })
 })
+
+describe('filling gaps', () => {
+  const EIGHTH = { value: 8, dots: 0 } as const
+  it.each<[string, readonly [number, number, number][], readonly (readonly unknown[])[]]>([
+    [
+      'a small gap closes',
+      [
+        [60, 0, 0.6],
+        [62, 1, 1],
+      ],
+      [
+        [0, 1, undefined],
+        [1, 1, undefined],
+      ],
+    ],
+    [
+      'a rest of a beat stays',
+      [
+        [60, 0, 1],
+        [62, 2, 1],
+      ],
+      [
+        [0, 1, undefined],
+        [2, 1, undefined],
+      ],
+    ],
+    [
+      'bars of silence stay',
+      [
+        [60, 0, 1],
+        [62, 12, 1],
+      ],
+      [
+        [0, 1, undefined],
+        [12, 1, undefined],
+      ],
+    ],
+    [
+      'a short note in its beat is staccato',
+      [
+        [60, 0, 0.2],
+        [62, 1, 1],
+      ],
+      [
+        [0, 1, 'staccato'],
+        [1, 1, undefined],
+      ],
+    ],
+    [
+      'a short note before silence is only short',
+      [
+        [60, 0, 0.3],
+        [62, 8, 1],
+      ],
+      [
+        [0, 0.5, undefined],
+        [8, 1, undefined],
+      ],
+    ],
+  ])('%s', (_, notes, expected) => {
+    expect(
+      quantise(take(notes), EIGHTH, { graces: false }).map(
+        ({ startTick, durationTicks, articulation }) => [
+          startTick / TICKS_PER_BEAT,
+          durationTicks / TICKS_PER_BEAT,
+          articulation,
+        ],
+      ),
+    ).toEqual(expected)
+  })
+})

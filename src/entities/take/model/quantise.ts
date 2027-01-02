@@ -180,11 +180,12 @@ export function quantise(
       const next = kept[i + 1]?.startTick ?? Infinity
       const following = onsets[partitionPoint(onsets, (onset) => onset <= startTick)]
       const gap = following === undefined ? 0 : following - startTick
-      const short = staccato && gap > step && held < gap * STACCATO_SHARE
+      const closes = startTick + gap - end < TICKS_PER_BEAT
+      const short = staccato && closes && gap > step && held < gap * STACCATO_SHARE
       const long = tenuto && gap > 0 && held > gap * TENUTO_SHARE
       const until = short
         ? startTick + gap
-        : fillGaps && following !== undefined
+        : fillGaps && closes && following !== undefined
           ? Math.max(end, following)
           : end
       notes.push({

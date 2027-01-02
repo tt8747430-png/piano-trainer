@@ -13,7 +13,7 @@ import {
   isMidiConnected,
   MidiSettings,
   useMidiConnection,
-  useMidiDevices,
+  useMidiSummary,
 } from '@/features/playback'
 import {
   PIANO_ONLY,
@@ -43,11 +43,10 @@ export function RecordSheet({
   const openNewSong = useOpenNewSong(playlist)
   const settings = useSettingsStoreApi()
   const navigate = useNavigate()
-  const devices = useMidiDevices()
+  const keyboard = useMidiSummary()
   const connected = isMidiConnected(useMidiConnection().connection)
   const { click, countIn } = useSettings(selectRecorder)
   const [tempo, setTempo] = useState(START_TEMPO)
-  const input = devices.find((device) => device.input)?.name ?? common('midiSettings.devices.away')
   const start = () => {
     const title = nextName(
       t('recording.name'),
@@ -86,7 +85,7 @@ export function RecordSheet({
             <Row
               as="select"
               title={common('midi.label')}
-              value={input}
+              value={keyboard}
               onClick={() => void navigate({ to: '/settings/connect-piano' })}
             />
           </Group>

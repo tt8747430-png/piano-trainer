@@ -76,4 +76,10 @@ describe('a new recording', () => {
     await expect.element(start).toBeEnabled()
     await expect.element(page.getByText('P-45')).toBeVisible()
   })
+
+  it('names every keyboard it listens to, not the first one found', async () => {
+    const both = { state: 'connected', devices: ['P-45', 'Casio'] } as const
+    await opened({ ...plugged, current: () => both })
+    await expect.element(page.getByText('2 devices')).toBeVisible()
+  })
 })
