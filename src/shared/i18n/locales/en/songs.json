@@ -279,7 +279,7 @@
     "selectTitle": "Select songs",
     "itemCount_one": "{{count}} item",
     "itemCount_other": "{{count}} items",
-    "playlistLine": "Playlist · {{songs}}",
+    "playlistLine": "Playlist · {{holds}}",
     "restore": "Restore",
     "restoreAll": "Restore all",
     "toTrash": "Move to Trash",

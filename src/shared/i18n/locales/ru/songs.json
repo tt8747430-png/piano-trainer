@@ -293,7 +293,7 @@
     "itemCount_few": "{{count}} элемента",
     "itemCount_many": "{{count}} элементов",
     "itemCount_other": "{{count}} элемента",
-    "playlistLine": "Плейлист · {{songs}}",
+    "playlistLine": "Плейлист · {{holds}}",
     "restore": "Восстановить",
     "restoreAll": "Восстановить всё",
     "toTrash": "В корзину",

@@ -184,3 +184,17 @@ it('leaves Select when its last row goes', async () => {
   shelf.empty()
   await expect.element(page.getByRole('heading', { name: 'Archive' })).toBeVisible()
 })
+
+it('counts the playlists inside an archived one, as the Playlists list does', async () => {
+  await page.viewport(1440, 900)
+  const hymns = playlist('hymns', 'Hymns')
+  const entry = {
+    kind: 'playlist',
+    playlist: hymns,
+    subplaylists: [{ ...playlist('advent', 'Advent'), parent: hymns.id, items: [SONG.id] }],
+    index: 0,
+    at: 0,
+  } as const
+  await opened('/', [{ key: 'playlist:hymns', entry, at: 0, actions: [] }])
+  await expect.element(page.getByRole('cell', { name: 'Playlist · 1 playlist' })).toBeVisible()
+})

@@ -16,13 +16,7 @@ import { useSearch } from '@tanstack/react-router'
 import { type LucideIcon } from 'lucide-react'
 import { useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  usePlaylistName,
-  type ShelvedEntry,
-  type ShelvedPlaylist,
-  PieceCover,
-  PlaylistCover,
-} from '@/entities/library'
+import { usePlaylistName, type ShelvedEntry, PieceCover, PlaylistCover } from '@/entities/library'
 import { entryTitles, PieceLink, useRepertoire, type Entry } from '@/entities/piece'
 import {
   cn,
@@ -35,7 +29,9 @@ import {
   withChosen,
 } from '@piano/ui/lib'
 import { daySaid, useLongPress, useNow, useSetSearch, type QueryView } from '@/shared/lib'
-import { SongCredit, useEntryFace } from '@/widgets/collection'
+import { SongCredit, useEntryFace, useHoldsLine } from '@/widgets/collection'
+
+type ArchivedPlaylist = Extract<ShelvedEntry, { kind: 'playlist' }>
 
 export interface ShelfItem {
   readonly key: string
@@ -75,12 +71,13 @@ function useShelfLink() {
   }
 }
 
-function usePlaylistLine() {
+function PlaylistLine({ playlist, subplaylists }: ArchivedPlaylist) {
   const { t } = useTranslation('songs')
-  return (playlist: ShelvedPlaylist) =>
-    t('shelf.playlistLine', {
-      songs: t('playlist.songCount', { count: playlist.items.length }),
-    })
+  const holds = useHoldsLine({
+    playlists: subplaylists.filter(({ parent }) => parent === playlist.id).length,
+    songs: playlist.items.length,
+  })
+  return <span className="block truncate">{t('shelf.playlistLine', { holds })}</span>
 }
 
 function ShelfCredit({ entry }: { entry: ShelvedEntry }) {
@@ -92,9 +89,7 @@ function ShelfCredit({ entry }: { entry: ShelvedEntry }) {
 
 function ShelfLine({ entry }: { entry: ShelvedEntry }) {
   const repertoire = useRepertoire()
-  const lineOf = usePlaylistLine()
-  if (entry.kind === 'playlist')
-    return <span className="block truncate">{lineOf(entry.playlist)}</span>
+  if (entry.kind === 'playlist') return <PlaylistLine {...entry} />
   const song = repertoire.entry(entry.id)
   return song ? <SongLine song={song} /> : null
 }
