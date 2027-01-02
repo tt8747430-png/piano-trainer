@@ -32,6 +32,11 @@ interface FullStack extends ChordStack {
   readonly seventh: number
 }
 
+interface TokenNote {
+  readonly midi: Midi
+  readonly spelled: SpelledNote
+}
+
 export interface ChordContext {
   readonly stack: FullStack
   readonly bassStack: FullStack
@@ -45,7 +50,7 @@ export interface ChordContext {
   readonly tones: readonly Tone[]
   readonly rootNote: SpelledNote
   readonly bassNote: SpelledNote
-  readonly nextBass: PitchClass
+  readonly nextBass: TokenNote
 }
 
 interface ContextChord {
@@ -64,6 +69,11 @@ const keySeventh = (bass: PitchClass, key: Key): number =>
     ? 11
     : 10
 
+export function bassOf(spelled: SpelledNote): TokenNote {
+  const pc = pitchClassOf(spelled)
+  return { midi: midi(pc + (pc >= 7 ? 24 : 36)), spelled }
+}
+
 export type RightHandPosition = Inversion | 'nearest' | null
 
 export function chordContext(
@@ -74,6 +84,7 @@ export function chordContext(
 ): ChordContext {
   const rootPc = pitchClassOf(chord.root)
   const bassPc = pitchClassOf(chord.bass)
+  const bass = bassOf(chord.bass)
   const stack = fullStack(chord.tones, rootPc, key)
   const root = midi(55 + pitchClass(rootPc - 7))
   const voiced =
@@ -88,20 +99,15 @@ export function chordContext(
     major: stack.third === MAJOR_THIRD,
     pitchClasses: chord.tones.map((tone) => tone.pitchClass),
     root,
-    bass: midi(bassPc + (bassPc >= 7 ? 24 : 36)),
+    bass: bass.midi,
     triad: [...new Set([root, root + stack.third, root + stack.fifth])].map(midi),
     voiced,
     key,
     tones: chord.tones,
     rootNote: chord.root,
     bassNote: chord.bass,
-    nextBass: bassPc,
+    nextBass: bass,
   }
-}
-
-interface TokenNote {
-  readonly midi: Midi
-  readonly spelled: SpelledNote
 }
 
 export function spellInChord(context: ChordContext, keys: readonly number[]): TokenNote[] {
@@ -257,11 +263,8 @@ export function tokenNotes(token: FigureToken, context: ChordContext): TokenNote
       const { fifth, seventh } = context.bassStack
       return spellInChord(context, [context.bass + (sevenths ? seventh : fifth)])
     }
-    case 'approach': {
-      const under = pitchClass(context.nextBass - 1)
-      const key = context.bass + ((((under - context.bass) % 12) + 18) % 12) - 6
-      return [{ midi: midi(key), spelled: spellInKey(pitchClass(key), context.key) }]
-    }
+    case 'approach':
+      return [stepsFrom(context.nextBass.spelled, -1, context.nextBass.midi - 1)]
     case 'chord-degree':
       return degreeNotes(
         token.degree,

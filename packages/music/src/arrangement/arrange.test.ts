@@ -4,28 +4,21 @@ import {
   midi,
   note,
   parseChordSymbol,
-  parseKey,
   PIANO,
   TICKS_PER_BEAT,
-  type Key,
   type Meter,
   type PlacedSpan,
   type SpelledNote,
 } from '@piano/music'
 import { arrange } from './arrange'
 import { parseFigure } from './figure'
+import { chordNamed, keyNamed, patternOf, pitchName } from './testing'
 import type { Chart, EventPattern, TunePattern } from './types'
 
 const PLAIN: EventPattern = {
   id: 'plain',
   rh: { kind: 'events', events: parseFigure('0/16 C') },
   lh: { kind: 'events', events: parseFigure('0/16 1') },
-}
-
-const keyNamed = (text: string): Key => {
-  const key = parseKey(text)
-  if (!key) throw new Error(`not a key: ${text}`)
-  return key
 }
 
 const chartIn = (opening: string, change?: string): Chart => ({
@@ -316,4 +309,26 @@ describe('what a repeat plays', () => {
     expect(left.length).toBeGreaterThan(0)
     expect(Math.min(...left)).toBeGreaterThanOrEqual(PIANO.from)
   })
+})
+
+it.each([
+  ['C', 'Dm7 G7', 'D2 F2 A2 F#1 G1'],
+  ['C', 'Em7 A7', 'E2 G2 B2 G#1 A1'],
+  ['C', 'C F', 'C2 E2 G2 E2 F2'],
+  ['F', 'C7 F', 'C2 E2 G2 E2 F2'],
+  ['E♭', 'Fm7 B♭7', 'F2 A♭2 C3 A1 B♭1'],
+  ['D♭', 'A♭7 D♭', 'A♭1 C2 E♭2 C2 D♭2'],
+  ['C', 'C G/B', 'C2 E2 G2 A#1 B1'],
+])('a walking bass in %s over %s steps up into the next chord: %s', (key, symbols, walked) => {
+  const chords = symbols.split(' ').map((symbol) => chordNamed(symbol, 4))
+  const chart: Chart = {
+    key: keyNamed(key),
+    meter: '4/4',
+    sections: [{ systems: [chords.map((chord) => ({ beats: 4, chords: [chord] }))] }],
+  }
+  const { notes } = arrange(chart, {
+    tonic: keyNamed(key).tonic,
+    pattern: patternOf({ lh: '0/4 L1, 4/4 L3, 8/4 L5, 12/4 A' }),
+  })
+  expect(notes.slice(0, 5).map(pitchName).join(' ')).toBe(walked)
 })

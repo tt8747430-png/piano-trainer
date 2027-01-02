@@ -181,10 +181,10 @@ export function meterGroups(meter: Meter, grouping?: readonly number[]): number[
   return [...(beats > 4 ? (GROUPS[beats] ?? [beats]) : [beats])]
 }
 
-export function groupTicks(meter: Meter): Tick[] {
-  const beats = meterBeats(meter)
+export function groupTicks(meter: Meter, grouping?: readonly number[]): Tick[] {
+  const beats = meterBeats(meter, grouping)
   let at = 0
-  return meterGroups(meter).map((size) => {
+  return meterGroups(meter, grouping).map((size) => {
     const ticks = beats.slice(at, at + size).reduce((sum, each) => sum + each, 0)
     at += size
     return ticks
