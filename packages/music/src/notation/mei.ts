@@ -48,6 +48,7 @@ import {
   letterIndex,
   topLineStep,
   type Letter,
+  type SpelledNote,
   tempoMark,
   aroundTempo,
   marksRange,
@@ -72,8 +73,6 @@ import {
   type SidePedal,
   type PedalEvent,
   SIDE_PEDALS,
-  writtenOctave,
-  writtenShift,
   tempoTermOf,
   type Tick,
   offsetOfPart,
@@ -97,10 +96,16 @@ import {
   type SingleStaff,
   type StaffId,
   type NotesEvent,
+  type PrintedSign,
   type WrittenNote,
   type ScoreSuspension,
 } from './types'
-import { isMicrotonal, respelledAccidentals, type QuarterToneSigns } from './accidentals'
+import {
+  graceOctave,
+  isMicrotonal,
+  respelledAccidentals,
+  type QuarterToneSigns,
+} from './accidentals'
 import { meterOfTime } from './beats'
 import {
   beamedStems,
@@ -357,7 +362,7 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
     (continues && first?.meterChange === undefined) ||
     first?.timeAnnounced === true ||
     (timeHiddenFrom(score)[from] === true && !printsX(first))
-  const scoreDef = `<scoreDef${optimized ? ' optimize="true"' : ''} ${printsX(first) ? OPEN_TIME : meterAttrs(time, score)}${timeUnprinted ? ' meter.visible="false"' : ''} key.sig="${keySig(
+  const scoreDef = `<scoreDef${optimized ? ' optimize="true"' : ''} ${first && printsX(first) ? openTime(first.time) : meterAttrs(time, score)}${timeUnprinted ? ' meter.visible="false"' : ''} key.sig="${keySig(
     keySignature(first?.key ?? score.key),
   )}">${timeUnprinted ? '' : timeGroup(first)}${runningHeads(options.heads, options.styles ?? [])}<staffGrp>${defs.map(({ xml }) => xml).join('')}</staffGrp></scoreDef>`
 
@@ -567,7 +572,8 @@ function clefAttrs(clef: Clef, prefix = 'clef.'): string {
   return `${prefix}shape="${shape === 'percussion' ? 'perc' : shape}" ${prefix}line="${line}"${dis}${hidden ? ` ${prefix}visible="false"` : ''}`
 }
 
-const OPEN_TIME = 'meter.count="0" meter.unit="4" meter.form="num"'
+const openTime = ({ unit }: TimeSignature): string =>
+  `meter.count="0" meter.unit="${unit}" meter.form="num"`
 
 const printsX = (measure: NextSystem | undefined): boolean => measure?.meterChange?.hidden === 'x'
 
@@ -616,7 +622,7 @@ function changedAttrs(
   hidden: boolean,
 ): string {
   const time = printsX(measure)
-    ? ` ${OPEN_TIME}`
+    ? ` ${openTime(measure.time)}`
     : !sameTime(before.time, measure.time) || measure.meterChange !== undefined
       ? ` ${meterAttrs(measure.time, score, measure.meterChange)}${hidden || measure.timeAnnounced ? ' meter.visible="false"' : ''}`
       : ''
@@ -669,17 +675,11 @@ function courtesy(
   style: NotationStyle | undefined,
   hidden: boolean,
 ): string {
-  const attrs = changedAttrs(
-    score,
-    next,
-    last,
-    style,
-    next.meterChange ? next.meterChange.hidden !== undefined : hidden,
-  )
+  const unprinted = next.meterChange ? next.meterChange.hidden !== undefined : hidden
+  const attrs = changedAttrs(score, next, last, style, unprinted)
   const keyed = attrs.includes('key.sig')
   const keys = staffKeys(score, next, last, staves, keyed)
   if (!attrs && !keys) return ''
-  const unprinted = next.meterChange ? next.meterChange.hidden !== undefined : hidden
   const def = changedDef(attrs, unprinted ? '' : timeGroup(next), keys)
   const empty = staves
     .map((staff, index) => `${staffOpen(index + 1, staff)}<layer n="1"><mSpace/></layer></staff>`)
@@ -688,6 +688,15 @@ function courtesy(
 }
 
 const boxed = (text: string, box?: true): string => (box ? `<rend rend="box">${text}</rend>` : text)
+
+function accidOf(spelled: SpelledNote, { accidental, courtesy }: PrintedSign) {
+  const altered = spelled.accidental !== 0 ? `accid.ges="${ACCID[spelled.accidental]}"` : ''
+  if (accidental === null) return { attr: altered, element: '' }
+  const printed = `accid="${ACCID[accidental]}"`
+  if (!courtesy) return { attr: printed, element: '' }
+  const enclosed = `enclose="${courtesy === 'square' ? 'brack' : 'paren'}"`
+  return { attr: '', element: `<accid ${[printed, altered, enclosed].filter(Boolean).join(' ')}/>` }
+}
 
 const TRILL_ACCID = { sharp: 's', flat: 'f', natural: 'n' } as const
 
@@ -805,9 +814,10 @@ function tremoloPairs(
     const strokes = event.kind === 'notes' ? event.marks?.twoNoteTremolo : undefined
     if (!strokes || next?.kind !== 'notes' || pairs.has(index - 1)) return
     const { value, dots, tuplet } = event.duration
-    const same = next.duration.value === value && next.duration.dots === 0 && !next.duration.tuplet
-    if (!same || dots !== 0 || tuplet || (value !== 4 && value !== 2)) return
-    pairs.set(index, { duration: { value: value === 4 ? 2 : 1, dots: 0 }, unit: 4 * 2 ** strokes })
+    const same =
+      next.duration.value === value && next.duration.dots === dots && !next.duration.tuplet
+    if (!same || tuplet || (value !== 4 && value !== 2)) return
+    pairs.set(index, { duration: { value: value === 4 ? 2 : 1, dots }, unit: 4 * 2 ** strokes })
   })
   return pairs
 }
@@ -1062,16 +1072,13 @@ class Writer {
         return `${staffOpen(n, staff)}<layer n="1">${drawn}${this.keeper(measure, staff)}${clef}</layer></staff>`
       }
       const voices = measure.staves[staff] ?? []
-      const verses = this.versesOf(voices, staff)
-      const layers = voices.map((voice, v) => {
-        const stem = voice.stem === 'auto' ? '' : ` stem.dir="${voice.stem}"`
-        const layer = { ...layerOf(staff, voice, v), verses: verses[v] }
-        const barRest = barRestOf(voice.events, measure, this.score.meter)
-        const events = barRest
-          ? this.rest(barRest, layer, controls, true)
-          : this.layer(voice.events, measure, layer, stem, controls)
-        return `${layerOpen(layer.n, voice.cue)}${events}${v === 0 ? `${this.keeper(measure, staff)}${clef}` : ''}</layer>`
-      })
+      const layers = this.layers(
+        voices,
+        staff,
+        measure,
+        controls,
+        `${this.keeper(measure, staff)}${clef}`,
+      )
       const written = `${staffOpen(n, staff)}${layers.join('') || `<layer n="1">${clef}</layer>`}</staff>`
       const over = ossia.get(staff)
       return over ? `<ossia>${over}${written}</ossia>` : written
@@ -1225,12 +1232,7 @@ class Writer {
     for (const staff of this.staves) {
       const voices = measure.ossia?.[staff]
       if (!voices || voices.length === 0) continue
-      const verses = this.versesOf(voices, staff)
-      const layers = voices.map((voice, v) => {
-        const stem = voice.stem === 'auto' ? '' : ` stem.dir="${voice.stem}"`
-        const layer = { ...layerOf(staff, voice, v), verses: verses[v] }
-        return `${layerOpen(layer.n, voice.cue)}${this.layer(voice.events, measure, layer, stem, own)}</layer>`
-      })
+      const layers = this.layers(voices, staff, measure, own)
       written.set(staff, `<oStaff n="${this.number(staff)}">${onOssia(layers.join(''))}</oStaff>`)
     }
     this.carryTies()
@@ -1267,6 +1269,25 @@ class Writer {
     this.spansFrom(line.measure).push(
       written(this.number(staff), markId(staff, line.tick, n, kind), line),
     )
+  }
+
+  private layers(
+    voices: readonly ScoreVoice[],
+    staff: StaffId,
+    measure: Measure,
+    controls: string[],
+    afterFirst = '',
+  ): string[] {
+    const verses = this.versesOf(voices, staff)
+    return voices.map((voice, v) => {
+      const stem = voice.stem === 'auto' ? '' : ` stem.dir="${voice.stem}"`
+      const layer = { ...layerOf(staff, voice, v), verses: verses[v] }
+      const barRest = barRestOf(voice.events, measure, this.score.meter)
+      const events = barRest
+        ? this.rest(barRest, layer, controls, true)
+        : this.layer(voice.events, measure, layer, stem, controls)
+      return `${layerOpen(layer.n, voice.cue)}${events}${v === 0 ? afterFirst : ''}</layer>`
+    })
   }
 
   private layer(
@@ -1486,8 +1507,7 @@ class Writer {
           dashed,
         })
       }
-      const bracketedAccid =
-        written.courtesy && written.accidental !== null && !marks?.noAccid && !isMicrotonal(marks)
+      const accid = accidOf(written.spelled, marks?.noAccid ? { accidental: null } : written)
       const types = [
         written.role && `role-${written.role}`,
         marks?.ink && `ink-${marks.ink}`,
@@ -1505,11 +1525,7 @@ class Writer {
             ? `accid="${MICROTONE_ACCID[marks.microtone]}"`
             : marks?.quarter
               ? `accid="${QUARTER_ACCID[this.options.style?.quarterTones ?? 'stein'][written.spelled.accidental][marks.quarter]}"`
-              : written.accidental !== null && !written.courtesy && !marks?.noAccid
-                ? `accid="${ACCID[written.accidental]}"`
-                : written.spelled.accidental !== 0 && !bracketedAccid
-                  ? `accid.ges="${ACCID[written.spelled.accidental]}"`
-                  : '',
+              : accid.attr,
         single ? sounded : '',
         marks?.head ? ` ${HEAD_ATTRIBUTE[marks.head]}` : '',
         marks?.cue ? 'cue="true"' : '',
@@ -1525,11 +1541,7 @@ class Writer {
         types ? `type="${types}"` : '',
         written.role ? 'head.fill="solid"' : '',
       ].filter(Boolean)
-      const bracketed =
-        bracketedAccid && written.accidental !== null
-          ? `<accid accid="${ACCID[written.accidental]}"${written.spelled.accidental !== 0 ? ` accid.ges="${ACCID[written.spelled.accidental]}"` : ''} enclose="${written.courtesy === 'square' ? 'brack' : 'paren'}"/>`
-          : ''
-      const within = bracketed + (single ? inside : '')
+      const within = (isMicrotonal(marks) ? '' : accid.element) + (single ? inside : '')
       return `<note ${attrs.join(' ')}${within ? `>${within}</note>` : '/>'}`
     })
     const length = ticksOf(event.duration, this.score.meter)
@@ -1546,10 +1558,22 @@ class Writer {
       this.beatWords(held, tick, ref, layer, controls)
     }
     const graces = (marks?.grace ?? [])
-      .map(
-        (grace, i) =>
-          `<note xml:id="${graceId(staff, event.tick, inLayer, i)}" grace="${grace.appoggiatura ? 'acc' : 'unacc'}" dur="8"${grace.appoggiatura ? '' : ' stem.mod="1slash"'} pname="${grace.spelled.letter.toLowerCase()}" oct="${writtenOctave(grace.midi, grace.spelled) + writtenShift(marks) / 12}" ${this.placed(staff, grace.spelled.letter, writtenOctave(grace.midi, grace.spelled) + writtenShift(marks) / 12)}${grace.spelled.accidental !== 0 ? ` accid="${ACCID[grace.spelled.accidental]}"` : ''}/>`,
-      )
+      .map((grace, i) => {
+        const { letter } = grace.spelled
+        const octave = graceOctave(grace, marks)
+        const accid = accidOf(grace.spelled, event.graceSigns?.[i] ?? { accidental: null })
+        const attrs = [
+          `xml:id="${graceId(staff, event.tick, inLayer, i)}"`,
+          `grace="${grace.appoggiatura ? 'acc' : 'unacc'}"`,
+          'dur="8"',
+          grace.appoggiatura ? '' : 'stem.mod="1slash"',
+          `pname="${letter.toLowerCase()}"`,
+          `oct="${octave}"`,
+          this.placed(staff, letter, octave),
+          accid.attr,
+        ].filter(Boolean)
+        return `<note ${attrs.join(' ')}${accid.element ? `>${accid.element}</note>` : '/>'}`
+      })
       .join('')
     return (
       graces +

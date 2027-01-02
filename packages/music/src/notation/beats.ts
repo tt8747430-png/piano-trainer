@@ -8,6 +8,7 @@ import {
   feltBeats,
   isSplitBar,
   meterBeats,
+  meterGroups,
   meterOf,
   TICKS_PER_BEAT,
   timeSignature,
@@ -27,6 +28,7 @@ export interface BarBeats {
   readonly ticks: Tick
   readonly beats: readonly Beat[]
   readonly pulses: readonly Beat[]
+  readonly groups: readonly Beat[]
 }
 
 interface BarInTime {
@@ -65,16 +67,32 @@ const pulsesIn = (beat: Tick): Tick[] =>
     ? Array.from({ length: beat / TICKS_PER_BEAT }, () => TICKS_PER_BEAT)
     : [beat]
 
+function groupLengths(meter: Meter, time: TimeSignature): Tick[] {
+  const beats = meterBeats(meter, time.grouping)
+  const sizes = time.unit <= 4 ? meterGroups(meter, time.grouping) : [beats.length]
+  let at = 0
+  return sizes.map((size) => {
+    const group = beats.slice(at, at + size)
+    at += size
+    return group.reduce((sum, each) => sum + each, 0)
+  })
+}
+
 export function beatsOf({ time, ticks: held, from = 0 }: BarInTime, meter: Meter): BarBeats {
   const ticks = from + held
   const own = meterOfTime(time)
-  const lengths =
-    !own || beatIsDotted(own) !== beatIsDotted(meter)
-      ? [TICKS_PER_BEAT]
-      : own === meter
-        ? feltBeats(own, time.grouping)
-        : meterBeats(own, time.grouping)
-  return { ticks, beats: laid(lengths, ticks), pulses: laid(lengths.flatMap(pulsesIn), ticks) }
+  const counted = own && beatIsDotted(own) === beatIsDotted(meter) ? own : undefined
+  const lengths = !counted
+    ? [TICKS_PER_BEAT]
+    : counted === meter && !(time.grouping && time.unit <= 4)
+      ? feltBeats(counted, time.grouping)
+      : meterBeats(counted, time.grouping)
+  return {
+    ticks,
+    beats: laid(lengths, ticks),
+    pulses: laid(lengths.flatMap(pulsesIn), ticks),
+    groups: laid(counted ? groupLengths(counted, time) : [ticks], ticks),
+  }
 }
 
 interface GroupedBar extends CountedBar {

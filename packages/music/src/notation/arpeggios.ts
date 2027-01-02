@@ -40,7 +40,7 @@ export function joinArpeggios(controls: readonly string[]): string[] {
     }
     sorted.slice(1).forEach((each, place) => {
       const before = sorted[place]
-      if (first && before && each.staff === before.staff + 1) {
+      if (first && before && each.staff - before.staff <= 1) {
         plists = [...plists, each.plist]
         dropped.add(each.at)
         return

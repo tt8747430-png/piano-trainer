@@ -4,8 +4,11 @@ import {
   keySignature,
   spellScale,
   transposedKey,
+  writtenOctave,
+  writtenShift,
   type Accidental,
   type Courtesy,
+  type GraceNote,
   type Key,
   type Letter,
   type NoteMarks,
@@ -16,6 +19,8 @@ import type {
   AlteredNote,
   AlteredStaves,
   Measure,
+  NotesEvent,
+  PrintedSign,
   Score,
   ScoreVoice,
   StaffId,
@@ -29,6 +34,29 @@ function keyAccidentals(key: Key): ReadonlyMap<Letter, Accidental> {
   )
 }
 
+export const graceOctave = (grace: GraceNote, marks: NoteMarks | undefined): number =>
+  writtenOctave(grace.midi, grace.spelled) + writtenShift(marks) / 12
+
+interface Sounding {
+  readonly spelled: SpelledNote
+  readonly octave: number
+  readonly continued: boolean
+  readonly courtesy?: Courtesy
+  readonly marks?: NoteMarks | undefined
+}
+
+export const soundingGraces = (marks: NoteMarks | undefined): Sounding[] =>
+  (marks?.grace ?? []).map((grace) => ({
+    spelled: grace.spelled,
+    octave: graceOctave(grace, marks),
+    continued: false,
+  }))
+
+export const gracesFirst = (
+  a: { readonly tick: number; readonly grace: boolean },
+  b: { readonly tick: number; readonly grace: boolean },
+): number => a.tick - b.tick || Number(b.grace) - Number(a.grace)
+
 export const isMicrotonal = (marks: NoteMarks | undefined): boolean =>
   marks?.quarter !== undefined || marks?.microtone !== undefined
 
@@ -39,16 +67,7 @@ const alterationOf = (accidental: Accidental, marks: NoteMarks | undefined): num
   (marks?.quarter ?? 0) / 2 +
   (marks?.microtone ? MICROTONE_CENTS[marks.microtone] / SEMITONE_CENTS : 0)
 
-export function printedAccidentals(
-  notes: readonly {
-    spelled: SpelledNote
-    octave: number
-    continued: boolean
-    courtesy?: Courtesy
-    marks?: NoteMarks | undefined
-  }[],
-  key: Key,
-): (Accidental | null)[] {
+export function printedAccidentals(notes: readonly Sounding[], key: Key): (Accidental | null)[] {
   const signature = keyAccidentals(key)
   const inBar = new Map<string, number>()
   return notes.map(({ spelled, octave, continued, courtesy, marks }) => {
@@ -74,37 +93,62 @@ interface Spelling {
   readonly courtesy: CourtesyRule
 }
 
+type Signed = PrintedSign & Pick<WrittenNote, 'spelled' | 'octave' | 'continues' | 'uncautioned'>
+
 interface Placed {
-  v: number
-  e: number
-  i: number
-  tick: number
-  note: WrittenNote
-  marks: NoteMarks | undefined
+  readonly key: string
+  readonly tick: number
+  readonly grace: boolean
+  readonly note: Signed
+  readonly marks: NoteMarks | undefined
 }
+
+const noteKey = (v: number, e: number, i: number) => `${v} ${e} ${i}`
+const graceKey = (v: number, e: number, i: number) => `${v} ${e} grace${i}`
+
+const signedGraces = ({ marks, graceSigns }: NotesEvent): Signed[] =>
+  soundingGraces(marks).map(({ spelled, octave }, i) => ({
+    spelled,
+    octave,
+    ...(graceSigns?.[i] ?? { accidental: null }),
+  }))
 
 const placedNotes = (voices: readonly ScoreVoice[]): Placed[] =>
   voices
     .flatMap((voice, v) =>
       voice.events.flatMap((event, e) =>
         event.kind === 'notes'
-          ? event.notes.map((note, i) => ({ v, e, i, tick: event.tick, note, marks: event.marks }))
+          ? [
+              ...signedGraces(event).map((note, i) => ({
+                key: graceKey(v, e, i),
+                tick: event.tick,
+                grace: true,
+                note,
+                marks: undefined,
+              })),
+              ...event.notes.map((note, i) => ({
+                key: noteKey(v, e, i),
+                tick: event.tick,
+                grace: false,
+                note,
+                marks: event.marks,
+              })),
+            ]
           : [],
       ),
     )
-    .sort((a, b) => a.tick - b.tick)
+    .sort(gracesFirst)
 
 function alteredIn(voices: readonly ScoreVoice[], key: Key): AlteredBar {
   const signature = keyAccidentals(key)
   const last = new Map<string, AlteredNote>()
   for (const { note, marks } of placedNotes(voices)) {
     const { letter, accidental } = note.spelled
-    if (!note.continues)
-      last.set(`${letter}${note.octave}`, {
-        letter,
-        octave: note.octave,
-        alteration: alterationOf(accidental, marks),
-      })
+    last.set(`${letter}${note.octave}`, {
+      letter,
+      octave: note.octave,
+      alteration: alterationOf(accidental, marks),
+    })
   }
   return {
     signature: keySignature(key),
@@ -127,27 +171,30 @@ export function alteredBefore(score: Score, bar: number): AlteredStaves | undefi
   return staves.length > 0 ? Object.fromEntries(staves) : undefined
 }
 
+function withSign<Note extends PrintedSign>(note: Note, sign: PrintedSign | undefined) {
+  if (!sign) return note
+  const { accidental: _was, courtesy: _bracketed, reminder: _reminded, ...own } = note
+  return { ...own, ...sign }
+}
+
 function respelledBar(
   voices: readonly ScoreVoice[],
   before: readonly AlteredNote[],
   spelling: Spelling,
 ): ScoreVoice[] {
   const stated = new Map<Letter, Map<number, number>>()
-  const changed = new Map<string, WrittenNote>()
-  for (const { v, e, i, note, marks } of placedNotes(voices)) {
+  const changed = new Map<string, PrintedSign>()
+  for (const { key, note, marks } of placedNotes(voices)) {
     const { letter, accidental } = note.spelled
     const octaves = stated.get(letter) ?? new Map<number, number>()
     stated.set(letter, octaves)
     if (note.continues) {
-      if (note.accidental !== null) changed.set(`${v} ${e} ${i}`, { ...note, accidental: null })
+      if (note.accidental !== null) changed.set(key, { accidental: null })
       continue
     }
     const alteration = alterationOf(accidental, marks)
     if (spelling.accidentals === 'every') {
-      if (note.accidental !== accidental || note.courtesy) {
-        const { courtesy: _was, reminder: _reminded, ...plain } = note
-        changed.set(`${v} ${e} ${i}`, { ...plain, accidental })
-      }
+      if (note.accidental !== accidental || note.courtesy) changed.set(key, { accidental })
       continue
     }
     if (note.accidental !== null) {
@@ -158,8 +205,7 @@ function respelledBar(
     const otherOctave = [...octaves.values()].some((was) => was !== alteration)
     const lastBar = before.some((was) => was.letter === letter && was.alteration !== alteration)
     if (spelling.courtesy === 'show' && (otherOctave || lastBar)) {
-      if (!note.uncautioned)
-        changed.set(`${v} ${e} ${i}`, { ...note, accidental, courtesy: true, reminder: true })
+      if (!note.uncautioned) changed.set(key, { accidental, courtesy: true, reminder: true })
       octaves.set(note.octave, alteration)
     }
   }
@@ -169,7 +215,12 @@ function respelledBar(
       event.kind === 'notes'
         ? {
             ...event,
-            notes: event.notes.map((note, i) => changed.get(`${v} ${e} ${i}`) ?? note),
+            ...(event.graceSigns && {
+              graceSigns: event.graceSigns.map((sign, i) =>
+                withSign(sign, changed.get(graceKey(v, e, i))),
+              ),
+            }),
+            notes: event.notes.map((note, i) => withSign(note, changed.get(noteKey(v, e, i)))),
           }
         : event,
     ),

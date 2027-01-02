@@ -31,6 +31,7 @@ import {
   endStaffOf,
   samePart,
   tiedPitches,
+  type PartPlace,
   type PlacedSpan,
   type RestMarks,
   type Tick,
@@ -40,7 +41,7 @@ import {
   pedalsHeldAt,
   fingerMarksOf,
 } from '@piano/music'
-import { printedAccidentals } from './accidentals'
+import { gracesFirst, printedAccidentals, soundingGraces } from './accidentals'
 import {
   spellRests,
   spellSpan,
@@ -372,28 +373,37 @@ function crossedAccidentals(staves: StaffVoices, keyOf: (staff: StaffId) => Key)
     (staves[id] ?? []).flatMap((voice, v) =>
       voice.events.flatMap((event, e) =>
         event.kind === 'notes'
-          ? event.notes.map((note, i) => ({
-              key: `${id} ${v} ${e} ${i}`,
-              drawnOn: note.cross ? crossedStaff(id, note.cross) : id,
-              tick: event.tick,
-              note,
-              marks: event.marks,
-            }))
+          ? [
+              ...soundingGraces(event.marks).map((sounding, i) => ({
+                key: `${id} ${v} ${e} grace${i}`,
+                drawnOn: id,
+                tick: event.tick,
+                grace: true,
+                sounding,
+              })),
+              ...event.notes.map((note, i) => ({
+                key: `${id} ${v} ${e} ${i}`,
+                drawnOn: note.cross ? crossedStaff(id, note.cross) : id,
+                tick: event.tick,
+                grace: false,
+                sounding: {
+                  marks: event.marks,
+                  spelled: note.spelled,
+                  octave: note.octave,
+                  continued: note.continues === true,
+                  ...(note.courtesy ? { courtesy: note.courtesy } : {}),
+                },
+              })),
+            ]
           : [],
       ),
     ),
   )
   const accidentalOf = new Map<string, Accidental | null>()
   for (const target of ids) {
-    const drawn = placed.filter((each) => each.drawnOn === target).sort((a, b) => a.tick - b.tick)
+    const drawn = placed.filter((each) => each.drawnOn === target).sort(gracesFirst)
     const printed = printedAccidentals(
-      drawn.map(({ note, marks }) => ({
-        marks,
-        spelled: note.spelled,
-        octave: note.octave,
-        continued: note.continues === true,
-        ...(note.courtesy ? { courtesy: note.courtesy } : {}),
-      })),
+      drawn.map(({ sounding }) => sounding),
       keyOf(target),
     )
     drawn.forEach((each, at) => accidentalOf.set(each.key, printed[at] ?? null))
@@ -405,6 +415,11 @@ function crossedAccidentals(staves: StaffVoices, keyOf: (staff: StaffId) => Key)
         event.kind === 'notes'
           ? {
               ...event,
+              ...(event.graceSigns && {
+                graceSigns: event.graceSigns.map((_, i) => ({
+                  accidental: accidentalOf.get(`${id} ${v} ${e} grace${i}`) ?? null,
+                })),
+              }),
               notes: event.notes.map((note, i) => {
                 const accidental = accidentalOf.get(`${id} ${v} ${e} ${i}`)
                 return accidental === undefined ? note : { ...note, accidental }
@@ -425,24 +440,29 @@ function withAccidentals(voices: readonly DraftVoice[], key: Key): ScoreVoice[] 
     .flatMap((voice, v) =>
       voice.events.flatMap((event, e) =>
         event.kind === 'notes'
-          ? event.notes.map((draft, i) => ({
-              v,
-              e,
-              i,
-              tick: event.tick,
-              draft: { ...draft, marks: event.marks },
-            }))
+          ? [
+              ...soundingGraces(event.marks).map((sounding, i) => ({
+                at: `${v} ${e} grace${i}`,
+                tick: event.tick,
+                grace: true,
+                sounding,
+              })),
+              ...event.notes.map((draft, i) => ({
+                at: `${v} ${e} ${i}`,
+                tick: event.tick,
+                grace: false,
+                sounding: { ...draft, marks: event.marks },
+              })),
+            ]
           : [],
       ),
     )
-    .sort((a, b) => a.tick - b.tick)
+    .sort(gracesFirst)
   const printed = printedAccidentals(
-    drafts.map(({ draft }) => draft),
+    drafts.map(({ sounding }) => sounding),
     key,
   )
-  const accidentalOf = new Map(
-    drafts.map(({ v, e, i }, index) => [`${v} ${e} ${i}`, printed[index] ?? null]),
-  )
+  const accidentalOf = new Map(drafts.map(({ at }, index) => [at, printed[index] ?? null]))
   return voices.map((voice, v) => ({
     stem: voice.stem,
     ...(voice.voice ? { voice: voice.voice } : {}),
@@ -451,6 +471,11 @@ function withAccidentals(voices: readonly DraftVoice[], key: Key): ScoreVoice[] 
         ? event
         : {
             ...event,
+            ...(event.marks?.grace && {
+              graceSigns: event.marks.grace.map((_, i) => ({
+                accidental: accidentalOf.get(`${v} ${e} grace${i}`) ?? null,
+              })),
+            }),
             notes: event.notes.map((draft, i): WrittenNote => {
               const accidental = accidentalOf.get(`${v} ${e} ${i}`) ?? null
               return {
@@ -675,11 +700,13 @@ function writtenNotes(
     const shift = n.hand === 'staff' ? shiftAt(n.staff ?? 0, n.startTick) : 0
     if (shift === 0) return n
     const key = keyInForce(music, n.startTick)
-    return {
-      ...n,
-      midi: midi(n.midi + shift),
-      spelled: transposeNote(n.spelled, key.tonic, transposedKey(key, shift).tonic, 2),
-    }
+    const moved = <Note extends Pick<TimedNote, 'midi' | 'spelled'>>(note: Note): Note => ({
+      ...note,
+      midi: midi(note.midi + shift),
+      spelled: transposeNote(note.spelled, key.tonic, transposedKey(key, shift).tonic, 2),
+    })
+    const grace = n.marks?.grace?.map(moved)
+    return { ...moved(n), ...(grace ? { marks: { ...n.marks, grace } } : {}) }
   })
 }
 
@@ -702,16 +729,22 @@ function scoreSpans(
   const placed = (
     spans: readonly PlacedSpan[] | undefined,
     notes: readonly TimedNote[] = [],
-  ): ScoreSpan[] =>
-    (spans ?? []).flatMap((span) => {
+  ): ScoreSpan[] => {
+    const startingAt = new Map<Tick, TimedNote[]>()
+    for (const n of spans?.some((span) => span.kind === 'tie') ? notes : []) {
+      const beside = startingAt.get(n.startTick)
+      if (beside) beside.push(n)
+      else startingAt.set(n.startTick, [n])
+    }
+    const placedAt = (tick: Tick, part: PartPlace) =>
+      (startingAt.get(tick) ?? []).filter((n) => samePart(n, part))
+    return (spans ?? []).flatMap((span) => {
       const pitchesOf = (tie: PlacedSpan) =>
         !isCurve(tie)
           ? []
-          : tiedPitches(
-              tie,
-              notes.filter((n) => samePart(n, tie)),
-              notes.filter((n) => samePart(n, endPartOf(tie))),
-            ).map(({ midi }) => midi)
+          : tiedPitches(tie, placedAt(tie.from, tie), placedAt(tie.to, endPartOf(tie))).map(
+              ({ midi }) => midi,
+            )
       const staff = staffOf(span)
       const { hand: _hand, staff: _place, ...own } = span
       return written.includes(staff) &&
@@ -723,6 +756,7 @@ function scoreSpans(
           : [{ ...own, staff }]
         : []
     })
+  }
   const spans = placed(music.spans, music.notes)
   const ossiaSpans = placed(music.ossiaSpans, music.ossia)
   return {

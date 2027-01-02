@@ -204,6 +204,33 @@ describe('slurs and hairpins at their positions', () => {
     expect(new Set(long.map((tie) => /xml:id="([^"]*)"/.exec(tie)?.[1])).size).toBe(2)
   })
 
+  it('finds the notes of a tie without reading the whole song for each', () => {
+    const BARS = 40
+    const readsPerNote = (tied: boolean) => {
+      let reads = 0
+      const notes = Array.from({ length: 4 * BARS }, (_, beat): TimedNote => {
+        const { startTick, ...own } = note(beat)
+        return {
+          ...own,
+          get startTick() {
+            reads += 1
+            return startTick
+          },
+        }
+      })
+      const ties = notes.slice(1).map((_, beat): PlacedSpan => {
+        return { kind: 'tie', hand: 'rh', from: beat * BEAT, to: (beat + 1) * BEAT }
+      })
+      const score = notate({
+        ...music(notes, tied ? ties : []),
+        bars: Array.from({ length: BARS }, (_, bar) => ({ startTick: 4 * bar * BEAT, beats: 4 })),
+      })
+      expect(score.spans?.length ?? 0).toBe(tied ? ties.length : 0)
+      return reads / notes.length
+    }
+    expect(readsPerNote(true) - readsPerNote(false)).toBeLessThan(10)
+  })
+
   it('ties a grace note to its note, and a note to the other hand', () => {
     const graced = { ...note(0), marks: { grace: [{ midi: midi(72), spelled: C }] } }
     const own = meiOf([graced], [{ kind: 'tie', hand: 'rh', from: 0, to: 0, grace: 0 }])

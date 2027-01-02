@@ -140,6 +140,8 @@ export interface WrittenNote {
   readonly into?: Tick
 }
 
+export type PrintedSign = Pick<WrittenNote, 'accidental' | 'courtesy' | 'reminder'>
+
 interface InTuplet {
   readonly tupletAt?: Tick
 }
@@ -155,6 +157,7 @@ export interface NotesEvent extends InTuplet {
   readonly duration: Duration
   readonly notes: readonly WrittenNote[]
   readonly marks?: NoteMarks
+  readonly graceSigns?: readonly PrintedSign[]
   readonly lyrics?: NoteLyrics
   readonly ends?: BeatMarks
   readonly within?: readonly BeatMarks[]

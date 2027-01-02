@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { beatsPerBar, C_MAJOR, midi, note, TICKS_PER_BEAT, type Meter } from '@piano/music'
+import {
+  beatsPerBar,
+  C_MAJOR,
+  eighthTicks,
+  midi,
+  note,
+  TICKS_PER_BEAT,
+  type Meter,
+} from '@piano/music'
 import { beatGrid } from './beats'
 import { notate } from './notate'
 import type { Score, TimedMusic } from './types'
@@ -37,11 +45,10 @@ const scored = (
 }
 
 const quavers = (meter: Meter, lengths: readonly number[], grouping: Grouping) => {
-  const beats = beatsPerBar(meter)
-  const quaver = beats / ((8 * Number(meter.split('/')[0])) / Number(meter.split('/')[1]))
+  const quaver = eighthTicks(meter) / TICKS_PER_BEAT
   const score = scored(
     meter,
-    [{ beats, grouping }],
+    [{ beats: beatsPerBar(meter), grouping }],
     lengths.map((each) => each * quaver),
   )
   return (score.measures[0]?.staves.treble[0]?.events ?? [])
@@ -74,6 +81,30 @@ describe('notes and rests show the beats of the bar', () => {
     ['6/4', undefined, [8, 4], '2.~ 4 2'],
     ['6/4', undefined, [3, 1, 2, 6], '4. 8 4 2.'],
     ['6/4', undefined, [12], '1.'],
+    ['4/4', undefined, [1, 2, 5], '8 4 8~ 2'],
+    ['4/4', undefined, [1, 3, 4], '8 8~ 4 2'],
+    ['4/4', undefined, [1, 4, 3], '8 8~ 4~ 8 8~ 4'],
+    ['3/4', undefined, [1, 5], '8 8~ 2'],
+    ['2/4', undefined, [1, 3], '8 8~ 4'],
+    ['5/4', undefined, [10], '2.~ 2'],
+    ['5/4', [3, 2], [10], '2.~ 2'],
+    ['5/4', [2, 3], [10], '2~ 2.'],
+    ['2+3/4', undefined, [10], '2~ 2.'],
+    ['5/4', undefined, [6, 4], '2. 2'],
+    ['5/4', undefined, [4, 6], '2 4~ 2'],
+    ['5/4', [2, 3], [4, 6], '2 2.'],
+    ['5/4', [2, 3], [6, 4], '2~ 4 2'],
+    ['5/4', undefined, [8, 2], '2.~ 4 4'],
+    ['5/4', undefined, [5, 2, 3], '2~ 8 8~ 8 8~ 4'],
+    ['5/4', undefined, [7, 2, 1], '2.~ 8 4 8'],
+    ['5/4', [2, 3], [5, 2, 3], '2~ 8 4 8~ 4'],
+    ['6/4', undefined, [5, 2, 5], '2~ 8 8~ 8 8~ 2'],
+    ['6/4', [2, 2, 2], [4, 4, 4], '2 2 2'],
+    ['7/4', undefined, [14], '1~ 2.'],
+    ['7/4', [3, 4], [14], '2.~ 1'],
+    ['7/4', [2, 2, 3], [14], '1~ 2.'],
+    ['3+2+2/4', undefined, [6, 8], '2. 1'],
+    ['4/4', [3, 1], [8], '1'],
   ])('%s grouped %o, quavers %o, is %s', (meter, grouping, lengths, written) => {
     expect(quavers(meter, lengths, grouping)).toBe(written)
   })

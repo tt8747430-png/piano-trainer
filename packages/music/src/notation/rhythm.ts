@@ -227,26 +227,28 @@ export function voiceGrid(spans: readonly MarkedSpan[], meter: Meter, barTicks: 
 
 const isSimple = (beat: Beat, meter: Meter) => isPlainValue(lengthOf(beat), meter)
 
-function inPulseRun(pulse: Beat, { beats, pulses }: BarBeats): number {
-  const beat = beatAt(beats, pulse.start)
-  const from = beat && lengthOf(beat) > lengthOf(pulse) ? beat.start : 0
+function inPulseRun(pulse: Beat, { groups, pulses }: BarBeats): number {
+  const from = beatAt(groups, pulse.start)?.start ?? 0
   const others = pulses.slice(0, pulse.index).toReversed()
   const broken = others.findIndex((each) => each.start < from || lengthOf(each) !== lengthOf(pulse))
   return broken < 0 ? others.length : broken
 }
 
 function simpleSyncopation(
-  { start, end }: Span,
-  duration: Duration,
+  piece: Span,
+  span: Span,
   pulse: Beat,
   bar: BarBeats,
   meter: Meter,
 ): boolean {
+  const { start, end } = piece
   const next = bar.pulses[pulse.index + 1]
   return (
-    duration.dots === 0 &&
+    start === span.start &&
+    end === span.end &&
     isSimple(pulse, meter) &&
     next !== undefined &&
+    beatAt(bar.groups, next.start) === beatAt(bar.groups, pulse.start) &&
     lengthOf(next) === lengthOf(pulse) &&
     end - start === lengthOf(pulse) &&
     start - pulse.start === lengthOf(pulse) / 2 &&
@@ -261,10 +263,11 @@ const crossesMiddle = ({ start, end }: Span, beats: readonly Beat[]): boolean =>
   return isQuadruple(beats) && start !== 0 && start < middle && end > middle
 }
 
-function crossesThrees({ start, end }: Span, { beats }: BarBeats, pulse: Beat): boolean {
-  const beat = beatAt(beats, start)
-  if (!beat || lengthOf(beat) !== 3 * lengthOf(pulse) || end <= beat.end) return false
-  return start !== beat.start || beats.every((each) => each.end !== end)
+function crossesGroups({ start, end }: Span, dots: number, { groups, ticks }: BarBeats): boolean {
+  const crossed = groups.filter((each) => each.start < end && start < each.end)
+  if (crossed.length <= 1) return false
+  if (start === 0 && end === ticks) return dots > 1
+  return !evenBeats(crossed) || start !== crossed[0]?.start || end !== crossed.at(-1)?.end
 }
 
 function crossesPulses(span: Span, dots: number, bar: BarBeats, pulse: Beat, meter: Meter) {
@@ -282,24 +285,25 @@ function allowed(
     meter,
     bar,
     end,
+    span,
     syncopations,
-  }: { meter: Meter; bar: BarBeats; end: Tick; syncopations: Syncopations },
+  }: { meter: Meter; bar: BarBeats; end: Tick; span: Span; syncopations: Syncopations },
 ): boolean {
-  const span = { start: at, end: at + ticksOf(duration, meter) }
+  const piece = { start: at, end: at + ticksOf(duration, meter) }
   const pulse = beatAt(bar.pulses, at)
-  if (span.end > end || !pulse) return false
-  if (syncopations === 'simple' && simpleSyncopation(span, duration, pulse, bar, meter)) return true
-  if (span.end <= pulse.end) {
+  if (piece.end > end || !pulse) return false
+  if (syncopations === 'simple' && simpleSyncopation(piece, span, pulse, bar, meter)) return true
+  if (piece.end <= pulse.end) {
     const undotted = ticksOf({ ...duration, dots: 0 }, meter)
-    const mayBeDottedTwice = at === pulse.start || span.end === end
+    const mayBeDottedTwice = at === pulse.start || piece.end === end
     return (duration.dots <= 1 || mayBeDottedTwice) && (at - pulse.start) % (undotted / 2) === 0
   }
   return (
     at === pulse.start &&
-    crossesPulses(span, duration.dots, bar, pulse, meter) &&
-    !crossesThrees(span, bar, pulse) &&
-    !crossesMiddle(span, bar.beats) &&
-    !crossesMiddle(span, bar.pulses)
+    crossesPulses(piece, duration.dots, bar, pulse, meter) &&
+    !crossesGroups(piece, duration.dots, bar) &&
+    !crossesMiddle(piece, bar.beats) &&
+    !crossesMiddle(piece, bar.pulses)
   )
 }
 
@@ -341,7 +345,7 @@ export function spellSpan(
       : valuesOf(meter).find((value) =>
           forced
             ? at + ticksOf(value, meter) <= end
-            : allowed(at, value, { meter, bar, end, syncopations }),
+            : allowed(at, value, { meter, bar, end, span, syncopations }),
         )
     if (!duration && end - at < finestValue(meter)) {
       at = end
