@@ -3,11 +3,12 @@ import { selectScoreView, useSettings } from '@/entities/settings'
 import { musicToSave } from '@/entities/piece'
 import { arrangeDraft, useEditorState } from '@/features/edit-score'
 import { shownView, viewNeeds } from '@/widgets/score-view'
+import { useStill } from '../model/use-still'
 import { EditorMusicViewContext, ShownMusicContext } from '../model/use-editor-music-view'
 
 export function EditorMusicViewProvider({ children }: { children: ReactNode }) {
   const saved = useSettings((state) => selectScoreView(state).music)
-  const draft = useEditorState((state) => state.draft)
+  const draft = useStill(useEditorState((state) => state.draft))
   const savable = useMemo(() => musicToSave(draft) !== null, [draft])
   const [arranged, setArranged] = useState(draft)
   if (savable && arranged !== draft) setArranged(draft)

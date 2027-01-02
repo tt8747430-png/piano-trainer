@@ -33,6 +33,7 @@ import { useSystemRoom } from '../model/use-system-room'
 import { NOT_AT_CARET } from '../model/chosen'
 import { systemEnd, systemMusic, systemsOf, oneSystem } from '../model/system-music'
 import { useChosen } from '../model/use-chosen'
+import { useDraftLetGo } from '../model/use-draft-let-go'
 import { useEditorPlayhead } from '../model/use-editor-playhead'
 import { EditorHead } from './EditorHead'
 import { EditSheetSystem, type EditedPlayhead } from './EditSheetSystem'
@@ -89,12 +90,15 @@ export function ScoreSheet({ covered }: { covered: { readonly bottom: number } |
   const desk = useRef<HTMLElement>(null)
   const { width: deskWidth } = useElementSize(desk)
   const header = useSaidHeader(draft.header)
+  const laidOut = useDraftLetGo(draft)
   const whole = useMemo(() => {
-    const [all] = oneSystem(draft, format)
+    const [all] = oneSystem(laidOut, format)
     return all
-      ? notate(untimed(systemMusic(draft, format, all, lyrics, transposing)), { cues: cues ?? [] })
+      ? notate(untimed(systemMusic(laidOut, format, all, lyrics, transposing)), {
+          cues: cues ?? [],
+        })
       : undefined
-  }, [draft, format, lyrics, transposing, cues])
+  }, [laidOut, format, lyrics, transposing, cues])
   const written = useSameWhileEqual(whole?.staves ?? NO_STAVES)
   const hiding = useSameWhileEqual(hidden)
   const drawn = useMemo(() => {
