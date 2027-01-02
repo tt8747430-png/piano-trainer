@@ -17,7 +17,7 @@ import {
 } from '@/shared/lib/schema'
 import type { Recording } from '@/shared/lib/schedule'
 import { isSingleStaff, isStaffId } from '@piano/music/notation'
-import { layoutFormatSchema, notationRulesSchema } from './piece-layout'
+import { FLOW_ID, layoutFormatSchema, notationRulesSchema } from './piece-layout'
 import { scoreHeaderSchema } from './score-header'
 import type { PieceMusic } from './music'
 import { musicSplit } from './layout-split'
@@ -84,7 +84,7 @@ const musicChangesSchema = v.strictObject({
   movements: v.optional(
     list(
       v.strictObject({
-        id: v.pipe(v.string(), v.regex(/^[a-z0-9-]{1,40}$/)),
+        id: v.pipe(v.string(), v.regex(FLOW_ID)),
         title: v.optional(v.pipe(v.string(), v.regex(/\S/), v.maxLength(FLOW_TITLE_MAX))),
         players: v.optional(list(v.string())),
       }),
@@ -328,7 +328,7 @@ function pieceSchemas(published: boolean) {
   const flows = v.pipe(
     list(
       v.strictObject({
-        id: v.pipe(v.string(), v.regex(/^[a-z0-9-]{1,40}$/)),
+        id: v.pipe(v.string(), v.regex(FLOW_ID)),
         title: v.optional(v.pipe(v.string(), v.regex(/\S/), v.maxLength(FLOW_TITLE_MAX))),
         players: v.optional(list(v.string())),
         music: flowMusic,

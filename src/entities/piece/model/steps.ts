@@ -17,7 +17,7 @@ import { offsetsPerRecording } from './recordings-step'
 import { chordSheetsBecomeSongs } from './chord-sheets-step'
 import { movesUnified } from './moves-step'
 import { bandsPlayThePiano } from './band-sound-step'
-import { basePrintsNamed } from './base-prints-step'
+import { basePrintsNamed, linePrintsListBars } from './base-prints-step'
 import { liveBeatsNameTheirTime } from './live-time-step'
 import { lyricStarsKept } from './chorus-step'
 import { layoutsDoubled, ticksDoubled } from './ticks-doubled'
@@ -166,8 +166,12 @@ const savedVersionsBy = (versions: unknown, step: Step): unknown =>
     ? {
         ...versions,
         list: versions.list.map((version: unknown) =>
-          isRecord(version) && isRecord(version.music)
-            ? { ...version, music: step(version.music) }
+          isRecord(version)
+            ? {
+                ...version,
+                ...(isRecord(version.music) ? { music: step(version.music) } : {}),
+                ...(isRecord(version.changes) ? { changes: step(version.changes) } : {}),
+              }
             : version,
         ),
       }
@@ -350,6 +354,7 @@ export const PIECES_STEPS = {
   51: chorusStarsRead,
   52: liveBeatsNameTheirTime,
   53: agreedSheetsNameTheirTempo,
+  54: linePrintsListBars,
 } as const
 
 export const HISTORY_STEPS = {

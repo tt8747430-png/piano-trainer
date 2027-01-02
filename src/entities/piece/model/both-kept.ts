@@ -1,15 +1,13 @@
 import { sameValue, recordOf, recordsOf } from '@/shared/lib'
 import { editsOnMusic, type PieceEdit } from './catalog-versions'
-import {
-  changesBetween,
-  changesOf,
-  changesRenumbered,
-  checkedChanges,
-  musicPrintsOf,
-} from './music-changes'
+import { barPrints, musicPrintsOf } from './bar-prints'
+import { changesRenumbered } from './changes-renumbered'
+import { savedMusic } from './flows'
+import { changesBetween, changesOf, checkedChanges } from './music-changes'
+import { baseOfVersion } from './song-versions'
 import { selectVersion, selectVersionSource } from './selectors'
 import type { MusicChanges, MusicPrints } from './types'
-import { versionChanges } from './version-changes'
+import { musicPrints, versionChanges } from './version-changes'
 
 type Body = Readonly<Record<string, unknown>>
 
@@ -57,9 +55,6 @@ function lostEdit(id: string, sides: Sides): PieceEdit | null {
   return music ? { ...edit, changes: versionChanges(source, music) } : edit
 }
 
-const onPrints = ({ changes, basePrints }: PieceEdit, prints: MusicPrints | null): MusicChanges =>
-  basePrints && prints ? changesRenumbered(changes, basePrints, prints) : changes
-
 interface Versions {
   readonly list: readonly Body[]
   readonly next: number
@@ -75,13 +70,52 @@ const added = ({ list, next }: Versions, version: Body): Versions => ({
   next: next + 1,
 })
 
+interface Move {
+  readonly was: MusicPrints
+  readonly music: unknown
+}
+
+const songIn = (side: Body, id: string): Body | undefined => byId(side.songs)[id]
+
+function moveOnto(id: string, base: string, side: Body, merged: Body): Move | null {
+  const song = songIn(merged, id)
+  if (song) {
+    const was = songIn(side, id)
+    return was && !sameValue(was, song) ? { was: barPrints(was), music: song } : null
+  }
+  const saved = recordOf(recordOf(side.songVersions)[id])
+  const was = musicPrintsOf(recordOf(saved.basePrints)[base])
+  const source = selectVersionSource({ songs: [] }, id, base)
+  return was && source && !sameValue(was, musicPrints(source))
+    ? { was, music: savedMusic(source) }
+    : null
+}
+
+function versionsOnto(id: string, side: Body, merged: Body): Versions {
+  const versions = versionsOf(recordOf(side.songVersions)[id])
+  const list = versions.list.map((version) => {
+    const changes = changesOf(version.changes)
+    const move = changes && moveOnto(id, baseOfVersion(String(version.id)), side, merged)
+    return move
+      ? { ...version, changes: changesRenumbered(changes, move.was, move.music) }
+      : version
+  })
+  return { ...versions, list }
+}
+
+function sideOfMerged(id: string, { merged, mine, theirs }: Sides): Body {
+  const versions = recordOf(merged.songVersions)[id]
+  const from = [mine, theirs].filter((side) => sameValue(recordOf(side.songVersions)[id], versions))
+  const song = songIn(merged, id)
+  return from.find((side) => sameValue(songIn(side, id), song)) ?? from[0] ?? merged
+}
+
 function versionsTogether(id: string, sides: Sides): Versions {
-  const savedOf = (side: Body) => recordOf(side.songVersions)[id]
-  const merged = versionsOf(savedOf(sides.merged))
-  const lost = lostSide(savedOf, sides)
+  const merged = versionsOnto(id, sideOfMerged(id, sides), sides.merged)
+  const lost = lostSide((side) => recordOf(side.songVersions)[id], sides)
   if (!lost) return merged
-  const theirs = versionsOf(savedOf(lost))
-  const base = byId(versionsOf(savedOf(sides.base)).list)
+  const theirs = versionsOnto(id, lost, sides.merged)
+  const base = byId(versionsOnto(id, sides.base, sides.merged).list)
   const start = { ...merged, next: Math.max(merged.next, theirs.next) }
   return theirs.list.reduce<Versions>((versions, version) => {
     const key = String(version.id)
@@ -94,6 +128,21 @@ function versionsTogether(id: string, sides: Sides): Versions {
       ? { ...versions, list: versions.list.map((each) => (each === held ? version : each)) }
       : added(versions, version)
   }, start)
+}
+
+function basePrintsOf(id: string, { list }: Versions, kept: Body): Body {
+  const bases = new Set(
+    list.flatMap((version) =>
+      version.changes === undefined ? [] : [baseOfVersion(String(version.id))],
+    ),
+  )
+  const prints = Object.fromEntries(
+    [...bases].flatMap((base) => {
+      const source = selectVersionSource({ songs: [] }, id, base)
+      return source ? [[base, musicPrints(source)]] : []
+    }),
+  )
+  return { ...kept, ...prints }
 }
 
 function oneMarkInAPlace(annotations: unknown): Body {
@@ -130,24 +179,25 @@ export function bothKept(sides: Sides, name: string): { data: Body; kept: number
     const music = lostMusic(id, sides)
     const edit: PieceEdit | null = music ? { changes: music } : lostEdit(id, sides)
     const was = recordOf(songVersions[id])
-    const basePrints = recordOf(was.basePrints)
     if (edit) kept += 1
     const versions = edit
       ? added(together, {
           name,
           params: {},
-          changes: onPrints(edit, musicPrintsOf(basePrints.original)),
+          changes: edit.changes,
         })
       : together
     if (sameValue(versions, versionsOf(songVersions[id]))) continue
+    const basePrints = basePrintsOf(id, versions, {
+      ...(edit?.basePrints ? { original: edit.basePrints } : {}),
+      ...recordOf(was.basePrints),
+    })
     songVersions[id] = {
       opens: 'original',
       names: {},
       ...was,
       ...versions,
-      ...(edit?.basePrints && !basePrints.original
-        ? { basePrints: { ...basePrints, original: edit.basePrints } }
-        : {}),
+      ...(isEmpty(basePrints) ? {} : { basePrints }),
     }
   }
   return kept === 0 && sameValue(songVersions, recordOf(merged.songVersions))

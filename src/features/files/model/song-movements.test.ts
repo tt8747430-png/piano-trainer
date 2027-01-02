@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { renameFlow, splitFlow, type PieceMusic } from '@/entities/piece'
+import { flowOf, renameFlow, splitFlow, type PieceMusic } from '@/entities/piece'
 import { movementMusic } from './song-movements'
 
 const SUITE: PieceMusic = {
@@ -18,5 +18,6 @@ it('gives a song’s only movement its title', () => {
 })
 
 it('gives every movement in order', () => {
-  expect(titles(renameFlow(splitFlow(SUITE, 2), 'f2', 'Finale'))).toEqual([undefined, 'Finale'])
+  const split = splitFlow(SUITE, 2)
+  expect(titles(renameFlow(split, flowOf(split).id, 'Finale'))).toEqual([undefined, 'Finale'])
 })

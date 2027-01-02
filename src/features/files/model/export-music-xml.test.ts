@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { focusFlow, renameFlow, splitFlow, type PieceMusic } from '@/entities/piece'
+import {
+  FIRST_FLOW,
+  flowCasts,
+  focusFlow,
+  renameFlow,
+  splitFlow,
+  type PieceMusic,
+} from '@/entities/piece'
 import { readMusicXml } from '@/shared/lib/musicxml'
 import { scoreFiles, type ScoreFileNames } from './export-music-xml'
 
@@ -23,29 +30,29 @@ const SUITE: PieceMusic = {
 const written = async (music: PieceMusic) =>
   (await scoreFiles(music, names)).map(({ data }) => new TextDecoder().decode(data))
 
+const opened = (music: PieceMusic, at: number) =>
+  focusFlow(music, flowCasts(music)[at]?.id ?? FIRST_FLOW)
+
 describe('the score files of a song', () => {
   it('keeps the title of a song’s only movement', async () => {
     const [xml = ''] = await written(renameFlow(SUITE, 'f1', 'Allegro'))
     expect(readMusicXml(xml)).toMatchObject({ title: 'Suite', movement: 'Allegro' })
   })
 
-  it.each(['f1', 'f2'])(
-    'heads each movement with its own sections, %s being open',
-    async (open) => {
-      const [first = '', second = ''] = await written(focusFlow(splitFlow(SUITE, 2), open))
-      const marks = (xml: string) => [...xml.matchAll(/<rehearsal[^>]*>([^<]+)/g)].map(([, m]) => m)
-      expect([marks(first), marks(second)]).toEqual([
-        ['verse', 'chorus'],
-        ['bridge', 'verse'],
-      ])
-    },
-  )
+  it.each([0, 1])('heads each movement with its own sections, number %i being open', async (at) => {
+    const [first = '', second = ''] = await written(opened(splitFlow(SUITE, 2), at))
+    const marks = (xml: string) => [...xml.matchAll(/<rehearsal[^>]*>([^<]+)/g)].map(([, m]) => m)
+    expect([marks(first), marks(second)]).toEqual([
+      ['verse', 'chorus'],
+      ['bridge', 'verse'],
+    ])
+  })
 
-  it.each(['f1', 'f2'])('credits each movement with its own names, %s being open', async (open) => {
-    const split = focusFlow(splitFlow(SUITE, 2), 'f2')
-    const both = focusFlow(
+  it.each([0, 1])('credits each movement with its own names, number %i being open', async (at) => {
+    const split = splitFlow(SUITE, 2)
+    const both = opened(
       { ...split, header: { composer: 'Vivaldi', opus: 'RV 2', copyright: 'Public domain' } },
-      open,
+      at,
     )
     const [first = '', second = ''] = await written(both)
     expect(first).toContain('Traditional')

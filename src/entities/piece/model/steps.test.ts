@@ -25,6 +25,7 @@ import {
   personalSongsAddedLongAgo,
   sectionsBecomeMarks,
   staffSizeInMillimetres,
+  PIECES_STEPS,
 } from './steps'
 import { versionsShareMusic } from './versions-step'
 
@@ -189,7 +190,7 @@ describe('the pieces store’s steps', () => {
     const state = opened(
       savedAt(29, { songs: [{ id: 'my-1', title: 'Grace', added: ADDED, ...sung }], nextSong: 2 }),
     ).getState()
-    expect(PIECES_VERSION).toBe(54)
+    expect(PIECES_VERSION).toBe(55)
     expect(state.songs[0]?.lines).toEqual(['{verse} G "Amazing" C "grace"'])
   })
 
@@ -554,4 +555,18 @@ describe('the pieces store’s steps', () => {
     expect(state.versions).toEqual(versions)
     expect(state.versionBasePrints).toBeUndefined()
   })
+})
+
+it('keeps the stars typed in the lyrics of a named version', () => {
+  const sung = (verse: string) => ({
+    versions: {},
+    songs: [],
+    songVersions: {
+      house: {
+        list: [{ id: 'v1', changes: { flows: { f1: { set: { lyrics: [verse] } } } } }],
+        next: 2,
+      },
+    },
+  })
+  expect(PIECES_STEPS[51](sung('*Glo- ria'))).toEqual(sung('\u2060*Glo- ria'))
 })

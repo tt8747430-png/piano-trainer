@@ -1,6 +1,9 @@
 import type { PieceMusic } from './music'
 import { playersOf } from './players'
 
+import { freshNumber } from '@/shared/lib'
+import { everyFormat } from './every-format'
+import { FLOW_ID } from './piece-layout'
 import { NO_CHORD } from './bar-tokens'
 import { sectionToken } from './section-mark'
 import {
@@ -16,8 +19,6 @@ import {
 } from './types'
 
 export const FIRST_FLOW: FlowId = 'f1'
-
-const FLOW_ID = /^[a-z0-9-]{1,40}$/
 
 export const isFlowId = (value: unknown): value is FlowId =>
   typeof value === 'string' && FLOW_ID.test(value)
@@ -172,11 +173,18 @@ export const savedMusic = (music: PieceMusic): SavedMusic => ({
   })),
 })
 
-export function nextFlowId(flows: readonly Flow[]): FlowId {
-  const taken = new Set(flows.map((flow) => flow.id))
-  let n = flows.length + 1
-  while (taken.has(`f${n}`)) n += 1
-  return `f${n}`
+export const newFlowId = (): FlowId => `f${freshNumber()}`
+
+export function withFlowsListed(
+  song: SongMusic,
+  change: (listed: readonly FlowId[]) => readonly FlowId[],
+): SongMusic {
+  if (!song.layouts) return song
+  const layouts = everyFormat(song.layouts, ({ flows, ...format }) => {
+    const listed = flows ? change(flows) : []
+    return listed.length > 0 ? { ...format, flows: listed } : format
+  })
+  return { ...song, layouts }
 }
 
 export function flowTitle(text: string): string | undefined {
@@ -226,7 +234,7 @@ export function addFlow(music: PieceMusic): PieceMusic {
   const flows = songFlows(music)
   if (flows.length >= MOST_FLOWS) return music
   const at = flows.findIndex((flow) => flow.id === flowOf(music).id)
-  const added: Flow = { id: nextFlowId(flows), music: blankFlow(flowMusicOf(music)) }
+  const added: Flow = { id: newFlowId(), music: blankFlow(flowMusicOf(music)) }
   const next = [...flows.slice(0, at + 1), added, ...flows.slice(at + 1)]
   return musicOfFlows(songMusicOf(music), next, added.id)
 }
@@ -263,7 +271,8 @@ export function deleteFlow(music: PieceMusic, id: FlowId): PieceMusic {
   if (at < 0 || flows.length < 2) return music
   const kept = flows.filter((flow) => flow.id !== id)
   const shown = flowOf(music).id === id ? kept[Math.max(0, at - 1)]?.id : flowOf(music).id
-  return musicOfFlows(songMusicOf(music), kept, shown)
+  const song = withFlowsListed(songMusicOf(music), (listed) => listed.filter((each) => each !== id))
+  return musicOfFlows(song, kept, shown)
 }
 
 export function moveFlow(music: PieceMusic, id: FlowId, by: -1 | 1): PieceMusic {

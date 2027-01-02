@@ -1,8 +1,11 @@
+import { sameValue } from '@/shared/lib'
 import { savedMusic } from './flows'
 import type { PieceMusic } from './music'
 import { musicOfSaved } from './saved-music'
-import { barPrints, checkedChanges, changesApplied, changesRenumbered } from './music-changes'
-import type { ChartPiece, MusicChanges, MusicPrints, PublishedVersion } from './types'
+import { barPrints } from './bar-prints'
+import { changesRenumbered } from './changes-renumbered'
+import { checkedChanges, changesApplied, versionBodies, wholeChanges } from './music-changes'
+import type { ChartPiece, FlowPrints, MusicChanges, MusicPrints, PublishedVersion } from './types'
 
 export const versionChanges = (source: PieceMusic | undefined, music: PieceMusic): MusicChanges =>
   checkedChanges(source ? savedMusic(source) : {}, savedMusic(music))
@@ -54,8 +57,55 @@ export function musicPrints(music: PieceMusic): MusicPrints {
   return prints
 }
 
-export const versionRenumbered = (
+export function versionRenumbered(
   changes: MusicChanges,
   before: PieceMusic,
   after: PieceMusic,
-): MusicChanges => changesRenumbered(changes, musicPrints(before), musicPrints(after))
+): MusicChanges {
+  const [was, now] = [musicPrints(before), musicPrints(after)]
+  if (sameValue(was, now)) return changes
+  const moved = changesRenumbered(changes, was, savedMusic(after))
+  if (sameBarCounts(was, now) || musicWithChanges(after, moved)) return moved
+  const kept = musicWithChanges(before, changes)
+  return kept ? wholeChanges(savedMusic(kept)) : moved
+}
+
+const barCounts = ({ lines, staves, hands, ossia }: FlowPrints): readonly number[] =>
+  [...lines, [], ...staves, [], hands.rh, hands.lh, ossia.rh, ossia.lh].map((bars) => bars.length)
+
+const sameBarCounts = (was: MusicPrints, now: MusicPrints): boolean =>
+  sameValue(Object.values(was).map(barCounts), Object.values(now).map(barCounts))
+
+interface Renumbered {
+  readonly changes: MusicChanges
+  readonly body: Readonly<Record<string, unknown>>
+}
+
+export function publishedRenumbered(
+  versions: readonly PublishedVersion[],
+  before: PieceMusic,
+  after: PieceMusic,
+): readonly PublishedVersion[] {
+  if (sameValue(musicPrints(before), musicPrints(after))) return versions
+  const was = versionBodies(savedMusic(before), versions)
+  const done = new Map<string, Renumbered | null>()
+  const renumbered = (version: PublishedVersion): Renumbered | null => {
+    const known = done.get(version.id)
+    if (known !== undefined) return known
+    done.set(version.id, null)
+    const { from, changes } = version
+    const source = versions.find(({ id }) => id === from)
+    const wasOn = from === undefined ? savedMusic(before) : was.get(from)
+    const nowOn =
+      from === undefined ? savedMusic(after) : source ? renumbered(source)?.body : undefined
+    if (!wasOn || !nowOn) return null
+    const moved = changesRenumbered(changes, barPrints(wasOn), nowOn)
+    const next = { changes: moved, body: changesApplied(nowOn, moved) }
+    done.set(version.id, next)
+    return next
+  }
+  return versions.map((version) => ({
+    ...version,
+    changes: renumbered(version)?.changes ?? version.changes,
+  }))
+}

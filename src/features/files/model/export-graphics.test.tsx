@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { focusFlow, renameFlow, splitFlow, type PieceMusic } from '@/entities/piece'
+import { flowOf, focusFlow, renameFlow, splitFlow, type PieceMusic } from '@/entities/piece'
 import '@/styles/index.css'
 import {
   bareCredits,
@@ -101,7 +101,8 @@ describe('movements on the printed pages', () => {
   })
 
   it('prints every movement’s title in one size', async () => {
-    const named = renameFlow(renameFlow(withBreak('page'), 'f1', 'Allegro'), 'f2', 'Adagio')
+    const split = withBreak('page')
+    const named = renameFlow(renameFlow(split, 'f1', 'Allegro'), flowOf(split).id, 'Adagio')
     const pages = await laidOutPages(focusFlow(named, 'f1'), NAMES, 'score')
     const sizeOf = (title: string) =>
       pages.flatMap((page) =>

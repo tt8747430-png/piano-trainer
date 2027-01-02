@@ -6,9 +6,10 @@ import {
   focusFlow,
   MOST_FLOWS,
   musicOfFlows,
-  nextFlowId,
+  newFlowId,
   songFlows,
   songMusicOf,
+  withFlowsListed,
 } from './flows'
 import type { ChartPiece, Flow, FlowId } from './types'
 
@@ -25,12 +26,15 @@ export function splitFlow(music: PieceMusic, bar: number): PieceMusic {
   const at = flows.findIndex((flow) => flow.id === flowOf(music).id)
   const current = flows[at]
   if (!current) return music
-  const added: Flow = { id: nextFlowId(flows), music: flowMusicOf(tail) }
+  const added: Flow = { id: newFlowId(), music: flowMusicOf(tail) }
   const next = [
     ...flows.slice(0, at),
     { ...current, music: flowMusicOf(head) },
     added,
     ...flows.slice(at + 1),
   ]
-  return musicOfFlows(songMusicOf(music), next, added.id)
+  const song = withFlowsListed(songMusicOf(music), (listed) =>
+    listed.flatMap((id) => (id === current.id ? [id, added.id] : [id])),
+  )
+  return musicOfFlows(song, next, added.id)
 }

@@ -2,6 +2,7 @@ import { expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import {
   addFlow,
+  flowOf,
   arrangePiece,
   FIRST_FLOW,
   focusPiece,
@@ -143,10 +144,12 @@ it('prints every page within its paper when the drawn lines are taller than plan
   print.mockRestore()
 })
 
-const SONATA: ChartPiece = { ...SONG, ...renameFlow(addFlow(SONG), 'f2', 'Adagio') }
+const TWO_MOVEMENTS = addFlow(SONG)
+const ADAGIO = flowOf(TWO_MOVEMENTS).id
+const SONATA: ChartPiece = { ...SONG, ...renameFlow(TWO_MOVEMENTS, ADAGIO, 'Adagio') }
 
 function PrintedSonata({ from, layout }: { from: string; layout?: LayoutFormat }) {
-  const piece = focusPiece(SONATA, from === 'f2' ? 'f2' : FIRST_FLOW)
+  const piece = focusPiece(SONATA, from)
   const list = usePlayedMovements(piece, performance, 'score', ownChoice)
   return (
     <SongPrint
@@ -168,24 +171,27 @@ function PrintedSonata({ from, layout }: { from: string; layout?: LayoutFormat }
   )
 }
 
-it.each(['f1', 'f2'])('prints every movement in order, whichever is open: %s', async (from) => {
-  const print = vi.spyOn(window, 'print').mockImplementation(() => {})
-  await render(
-    <SettingsStoreProvider store={createSettingsStore()}>
-      <PatternsProvider repository={catalogPatterns}>
-        <PrintedSonata from={from} />
-      </PatternsProvider>
-    </SettingsStoreProvider>,
-  )
-  await expect.poll(() => print.mock.calls.length, { timeout: 10_000 }).toBe(1)
-  const pages = elementsIn(document, '[data-slot=song-print] [data-slot=sheet-page]', HTMLElement)
-  expect(pages.map((page) => /Sonata|Adagio/.exec(page.textContent)?.[0])).toEqual([
-    'Sonata',
-    'Adagio',
-  ])
-  expect(pages.map((page) => page.querySelectorAll('g.system').length > 0)).toEqual([true, true])
-  print.mockRestore()
-})
+it.each([FIRST_FLOW, ADAGIO])(
+  'prints every movement in order, whichever is open: %s',
+  async (from) => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {})
+    await render(
+      <SettingsStoreProvider store={createSettingsStore()}>
+        <PatternsProvider repository={catalogPatterns}>
+          <PrintedSonata from={from} />
+        </PatternsProvider>
+      </SettingsStoreProvider>,
+    )
+    await expect.poll(() => print.mock.calls.length, { timeout: 10_000 }).toBe(1)
+    const pages = elementsIn(document, '[data-slot=song-print] [data-slot=sheet-page]', HTMLElement)
+    expect(pages.map((page) => /Sonata|Adagio/.exec(page.textContent)?.[0])).toEqual([
+      'Sonata',
+      'Adagio',
+    ])
+    expect(pages.map((page) => page.querySelectorAll('g.system').length > 0)).toEqual([true, true])
+    print.mockRestore()
+  },
+)
 
 it('starts a movement under the last one when the layout gives it no page of its own', async () => {
   const print = vi.spyOn(window, 'print').mockImplementation(() => {})

@@ -1,10 +1,14 @@
 import type { PlacedNote } from '@piano/music/arrangement'
 import { runsWithin } from './extra-staves'
+import { rebarred, resectioned, retimed } from './rebar'
 import {
+  eachPedal,
   numberFromPickup,
+  pedalsHeldAt,
   rehearsalPlaces,
   spanAt,
   voiceOf,
+  type PedalEvent,
   type RehearsalMark,
   type Tick,
   onOneStaff,
@@ -28,6 +32,11 @@ import type { HandId } from './parse-hands'
 interface Window {
   readonly start: Tick
   readonly end: Tick
+}
+
+export interface BarSpan {
+  readonly from: number
+  readonly to: number
 }
 
 const within = (tick: Tick, { start, end }: Window): boolean => tick >= start && tick < end
@@ -76,6 +85,29 @@ function spanIn(draft: Draft, span: DraftSpan, window: Window): DraftSpan[] {
   ]
 }
 
+function pedalIn(pedal: readonly PedalEvent[], { start, end }: Window): PedalEvent[] {
+  const held = pedalsHeldAt(pedal, start)
+  const pressed = pedal.flatMap((event): PedalEvent[] => {
+    if (!within(event.tick, { start, end })) return []
+    const at = { ...event, tick: event.tick - start }
+    if (at.tick > 0 || !held.some((each) => each.pedal === event.pedal)) return [at]
+    return event.kind === 'up' ? [] : [{ ...at, kind: 'down' }]
+  })
+  const again = held
+    .filter((each) => !pedal.some(({ tick, pedal: own }) => tick === start && own === each.pedal))
+    .map(({ offset: _offset, ...event }): PedalEvent => ({ ...event, tick: 0, kind: 'down' }))
+  return eachPedal([...again, ...pressed], (own) => [
+    ...own,
+    ...pedalsHeldAt(own, end - start).map(
+      ({ offset: _offset, level: _level, ...event }): PedalEvent => ({
+        ...event,
+        tick: end - start,
+        kind: 'up',
+      }),
+    ),
+  ])
+}
+
 function sectionsIn(draft: Draft, from: number, to: number): DraftSection[] {
   let index = 0
   return draft.sections.flatMap((section) => {
@@ -121,16 +153,38 @@ const extrasWithin = (draft: Draft, first: number, last: number): Draft => ({
   ),
 })
 
+function placesWithin(draft: Draft, { from, to }: BarSpan): Draft {
+  const placed = barsOf(draft).slice(from, to + 1)
+  const [first] = placed
+  const last = placed.at(-1)
+  if (!first || !last) return draft
+  const window = { start: first.start, end: last.start + last.bar.ticks }
+  const sections = draft.sections.flatMap((section, at) => section.systems.flat().map(() => at))
+  const timed = retimed(draft, (tick) => (within(tick, window) ? [tick - window.start] : []))
+  return rebarred(
+    resectioned(timed, [...new Set(sections.slice(from, to + 1))]),
+    placed.map(({ index }) => [index]),
+  )
+}
+
+function openingSign(draft: Draft, bar: number): Pick<Draft, 'timeSymbol' | 'timeHidden'> {
+  const change = barsOf(draft)
+    .slice(0, bar + 1)
+    .findLast((each) => each.bar.meterChange)?.bar.meterChange
+  const symbol = change ? change.symbol : draft.timeSymbol
+  const hidden = change ? change.hidden : draft.timeHidden
+  return { ...(symbol ? { timeSymbol: true } : {}), ...(hidden ? { timeHidden: true } : {}) }
+}
+
 function barsBetween(draft: Draft, from: number, to: number): Draft {
   const placed = barsOf(draft)
   const first = placed[from]
   const last = placed[to]
   if (from === 0 || !first || !last) {
     const window = { start: 0, end: last ? last.start + last.bar.ticks : 0 }
-    return cut(extrasWithin(draft, 0, to), window, sectionsIn(draft, 0, to))
+    return cut(draft, window, sectionsIn(draft, 0, to))
   }
   const force = forcesOf(draft)[from]
-  const symbol = first.bar.meterChange?.symbol
   const {
     timeSymbol: _symbol,
     timeHidden: _hidden,
@@ -143,11 +197,10 @@ function barsBetween(draft: Draft, from: number, to: number): Draft {
   return cut(
     {
       ...rest,
-      staves: extrasWithin(draft, from, to).staves,
       key: force?.key ?? draft.key,
       meter: force?.meter ?? draft.meter,
       ...(force?.grouping ? { grouping: force.grouping } : {}),
-      ...(symbol ? { timeSymbol: true } : {}),
+      ...openingSign(draft, from),
       ...openingTempo(draft, first.start),
     },
     { start: first.start, end: last.start + last.bar.ticks },
@@ -171,9 +224,7 @@ function cut(draft: Draft, window: Window, sections: DraftSection[]): Draft {
     rests: draft.rests
       .filter((rest) => within(rest.startTick, window))
       .map((rest) => ({ ...rest, startTick: rest.startTick - window.start })),
-    pedal: draft.pedal
-      .filter((event) => within(event.tick, window))
-      .map((event) => ({ ...event, tick: event.tick - window.start })),
+    pedal: pedalIn(draft.pedal, window),
   }
 }
 
@@ -183,13 +234,8 @@ export function musicSplitAt(music: PieceMusic, starts: readonly number[]): Piec
   const firsts = [0, ...starts.filter((bar) => bar > 0 && bar < count)]
   return firsts.map((from, i) => {
     const to = (firsts[i + 1] ?? count) - 1
-    return writeDraft(barsBetween(draft, from, to))
+    return writeDraft(barsBetween(extrasWithin(draft, from, to), from, to))
   })
-}
-
-export interface BarSpan {
-  readonly from: number
-  readonly to: number
 }
 
 const rehearsalsKept = (draft: Draft, places: ReadonlyMap<number, RehearsalMark>): Draft => {
@@ -213,7 +259,7 @@ const rehearsalsKept = (draft: Draft, places: ReadonlyMap<number, RehearsalMark>
 
 export function musicOfBars(music: PieceMusic, { from, to }: BarSpan): PieceMusic {
   const draft = readDraft(music)
-  const cutOut = barsBetween(draft, from, to)
+  const cutOut = barsBetween(placesWithin(draft, { from, to }), from, to)
   if (from === 0) return writeDraft(cutOut)
   const whole = barsOf(draft).map(({ bar }) => bar)
   const pickup = startsOnPickup(draft)

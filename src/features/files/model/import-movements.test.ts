@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   flowCasts,
+  flowOf,
   focusFlow,
   playersOf,
   readDraft,
@@ -51,18 +52,15 @@ const heard = (music: PieceMusic, id: string) => {
 
 describe('several files as the movements of one song', () => {
   it('brings back every movement of a song exported as a .zip', async () => {
-    const song = renameFlow(
-      splitFlow(
-        {
-          ...piano('C5/1 | G5/1'),
-          lines: ['{verse} C G'],
-          hands: { rh: 'C5/1 | G5/1', lh: 'C3/1 | G3/1' },
-        },
-        1,
-      ),
-      'f2',
-      'Finale',
+    const split = splitFlow(
+      {
+        ...piano('C5/1 | G5/1'),
+        lines: ['{verse} C G'],
+        hands: { rh: 'C5/1 | G5/1', lh: 'C3/1 | G3/1' },
+      },
+      1,
     )
+    const song = renameFlow(split, flowOf(split).id, 'Finale')
     const zip = await writeZip(
       await Promise.all(
         flowCasts(song).map(async (cast, at) => ({

@@ -1,5 +1,7 @@
 import type { PieceMusic } from './music'
-import { changesRenumbered, samePrints } from './music-changes'
+import { sameValue } from '@/shared/lib'
+import { changesRenumbered } from './changes-renumbered'
+import { savedMusic } from './flows'
 import { isPersonalSongId } from './personal/song'
 import { selectVersionSource, versionableEntry } from './selectors'
 import { baseOfVersion, type SongVersions } from './song-versions'
@@ -9,17 +11,8 @@ import { musicPrints } from './version-changes'
 
 interface Move {
   readonly before: MusicPrints
-  readonly after: MusicPrints
+  readonly after: PieceMusic
 }
-
-const sameBasePrints = (
-  was: Readonly<Record<string, MusicPrints>>,
-  now: Readonly<Record<string, MusicPrints>>,
-): boolean =>
-  Object.keys(was).length === Object.keys(now).length &&
-  Object.entries(now).every(
-    ([base, prints]) => Object.hasOwn(was, base) && samePrints(was[base] ?? {}, prints),
-  )
 
 export function versionsOnMusic(
   versions: SongVersions,
@@ -37,16 +30,19 @@ export function versionsOnMusic(
     const after = music && musicPrints(music)
     if (after) basePrints[base] = after
     else if (before) basePrints[base] = before
-    if (before && after && !samePrints(before, after)) moves.set(base, { before, after })
+    if (before && after && !sameValue(before, after)) moves.set(base, { before, after: music })
   }
-  if (moves.size === 0 && sameBasePrints(was, basePrints)) return versions
+  if (moves.size === 0 && sameValue(was, basePrints)) return versions
   const list =
     moves.size === 0
       ? versions.list
       : versions.list.map((version) => {
           const move = moves.get(baseOfVersion(version.id))
           return move && version.changes
-            ? { ...version, changes: changesRenumbered(version.changes, move.before, move.after) }
+            ? {
+                ...version,
+                changes: changesRenumbered(version.changes, move.before, savedMusic(move.after)),
+              }
             : version
         })
   const { basePrints: _basePrints, ...rest } = versions
@@ -62,8 +58,11 @@ export function editsOnMusic(edit: PieceEdit, music: PieceMusic | undefined): Pi
   if (!music) return edit
   const now = musicPrints(music)
   if (!edit.basePrints) return { changes: edit.changes, basePrints: now }
-  if (samePrints(edit.basePrints, now)) return edit
-  return { changes: changesRenumbered(edit.changes, edit.basePrints, now), basePrints: now }
+  if (sameValue(edit.basePrints, now)) return edit
+  return {
+    changes: changesRenumbered(edit.changes, edit.basePrints, savedMusic(music)),
+    basePrints: now,
+  }
 }
 
 type CatalogEdits = Pick<PiecesState, 'versions' | 'versionBasePrints'>

@@ -9,7 +9,7 @@ export const HISTORY_STORAGE_KEY = 'pt-history'
 export const HISTORY_VERSION = 16
 
 const MOMENTS_KEPT = 40
-export const MOMENT_SPAN_MS = 10 * 60 * 1000
+const MOMENT_SPAN_MS = 10 * 60 * 1000
 
 export interface Moment {
   readonly at: number
@@ -81,15 +81,17 @@ export const savedHistory = (state: HistoryState): unknown => ({
   ),
 })
 
+export function momentGoingOn(moments: readonly Moment[], at: number): Moment | undefined {
+  const [newest] = moments
+  const ended =
+    !newest || newest.created || newest.restored !== undefined || at - newest.at >= MOMENT_SPAN_MS
+  return ended ? undefined : newest
+}
+
 export function withMoment(moments: readonly Moment[], moment: Moment): readonly Moment[] {
-  const [newest, ...older] = moments
-  const joins =
-    newest !== undefined &&
-    !newest.created &&
-    newest.restored === undefined &&
-    moment.restored === undefined &&
-    moment.at - newest.at < MOMENT_SPAN_MS
-  return (joins ? [moment, ...older] : [moment, ...moments]).slice(0, MOMENTS_KEPT)
+  const joined = moment.restored === undefined ? momentGoingOn(moments, moment.at) : undefined
+  const next = joined ? [{ ...moment, at: joined.at }, ...moments.slice(1)] : [moment, ...moments]
+  return next.slice(0, MOMENTS_KEPT)
 }
 
 const NO_MOMENTS: readonly Moment[] = []

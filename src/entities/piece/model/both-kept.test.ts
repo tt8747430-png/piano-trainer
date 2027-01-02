@@ -25,7 +25,7 @@ const versionsIn = (data: Readonly<Record<string, unknown>>, id: string) =>
   JSON.parse(JSON.stringify(Object(data.songVersions)[id] ?? { list: [] })).list
 
 it('keeps the music that lost as a version of the song', () => {
-  const [base, mine, theirs] = ['C4/4|D4/4', 'C4/4|E4/4', 'G4/4|D4/4'].map((notes) => ({
+  const [base, mine, theirs] = ['C4/4 | D4/4', 'C4/4 | E4/4', 'G4/4 | D4/4'].map((notes) => ({
     songs: [song(notes)],
   }))
   if (!base || !mine || !theirs) throw new Error('no songs')
@@ -37,6 +37,27 @@ it('keeps the music that lost as a version of the song', () => {
   const changes = changesOf(version.changes)
   if (!changes) throw new Error('unreadable changes')
   expect(changesApplied(mine.songs[0], changes)).toMatchObject({ flows: theirs.songs[0]?.flows })
+})
+
+it('moves a version made on one device with the bars another device put in front', () => {
+  const written = (notes: string) => ({
+    ...song(notes),
+    flows: [{ id: 'f1', music: { lines: [], staves: [{ notes }] } }],
+  })
+  const before = written('C4/4 | D4/4 | E4/4')
+  const after = written('A3/4 | B3/4 | C4/4 | D4/4 | E4/4')
+  const changes = { flows: { f1: { staves: { at: { 0: { notes: { at: { 2: 'G5/4' } } } } } } } }
+  const versions = { list: [{ id: 'v1', name: 'High', params: {}, changes }], next: 2 }
+  const mine = { songs: [after] }
+  const theirs = { songs: [before], songVersions: { 'song-1': versions } }
+  const merged = { ...mine, songVersions: theirs.songVersions }
+  const { data, kept } = bothKept({ merged, mine, theirs, base: { songs: [before] } }, NAME)
+  const moved = changesOf(versionsIn(data, 'song-1')[0]?.changes)
+  if (!moved) throw new Error('unreadable changes')
+  expect(kept).toBe(0)
+  expect(changesApplied(after, moved)).toMatchObject({
+    flows: [{ music: { staves: [{ notes: 'A3/4 | B3/4 | C4/4 | D4/4 | G5/4' }] } }],
+  })
 })
 
 it('adds nothing when only one side changed the music, or only a title differs', () => {

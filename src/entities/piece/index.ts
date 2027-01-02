@@ -155,7 +155,8 @@ export {
 } from './model/choir-staves'
 export { runsWith, runsWithin, runsWithout } from './model/extra-staves'
 export { countedRef, movesCarried, rebarred, resectioned, retimed } from './model/rebar'
-export { restaffed } from './model/restaff'
+export { inItsStaff, restaffed, withPianoAt } from './model/restaff'
+export { isUsedElsewhere, movementsRestaffed } from './model/movement-staves'
 export { canReduceToPiano, pianoReduction } from './model/piano-reduction'
 export { noteStaff, soundOfInstrument } from './model/staff-sounds'
 export {
@@ -277,7 +278,7 @@ export {
   HISTORY_STORAGE_KEY,
   HISTORY_VERSION,
   createHistoryStore,
-  MOMENT_SPAN_MS,
+  momentGoingOn,
   selectMoments,
   withMoment,
   type HistoryStore,

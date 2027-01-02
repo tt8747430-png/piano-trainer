@@ -78,8 +78,10 @@ export function editorTarget(
 ): EditorTarget | undefined {
   const main = mainTarget(songs, state, id)
   if (!main || !ver) return main
-  const kept = selectSongVersions(state, id).list.some((each) => each.id === ver)
-  const music = selectVersionMusic(state, id, ver) ?? (kept ? main.music : undefined)
+  const kept = selectSongVersions(state, id).list.find((each) => each.id === ver)
+  const written = selectVersionMusic(state, id, ver)
+  if (!written && kept?.changes) return undefined
+  const music = written ?? (kept ? main.music : undefined)
   if (!music) return main
   if (main.kind === 'song') return { ...main, music: { ...music, title: main.music.title }, ver }
   if (main.kind === 'version') return { ...main, music, ver }

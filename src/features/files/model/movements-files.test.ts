@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { flowCasts, focusFlow, splitFlow, type PieceMusic } from '@/entities/piece'
+import { flowCasts, splitFlow, type PieceMusic } from '@/entities/piece'
 import { musicXmlToMscx, mscxToMusicXml, readMusicXml } from '@/shared/lib/musicxml'
 import { musicXmlOf, type SongFileNames } from './music-xml-of'
 import { readSong } from '../testing/read-song'
@@ -18,7 +18,7 @@ const names: SongFileNames = { title: 'Suite', headings: [], staffNames: [], pia
 
 describe('movements in MusicXML', () => {
   it('writes a movement as its own file, its title the movement title, bars numbered afresh', () => {
-    const second = focusFlow(splitFlow(SUITE, 2), 'f2')
+    const second = splitFlow(SUITE, 2)
     const xml = musicXmlOf(second, { ...names, movement: 'Finale' })
     expect(xml).toContain('<work-title>Suite</work-title>')
     expect(xml).toContain('<movement-title>Finale</movement-title>')

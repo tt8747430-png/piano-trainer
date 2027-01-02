@@ -1,7 +1,7 @@
 import type { PlacedNote } from '@piano/music/arrangement'
 import {
   HAND_IDS,
-  MOMENT_SPAN_MS,
+  momentGoingOn,
   withMoment,
   type HistoryStore,
   type PieceMusic,
@@ -112,11 +112,7 @@ export function recordMoment(
       { at, music: opened, added: 0, removed: 0, bars: [], created: true as const },
     ]
     const [newest, older] = made
-    const joins =
-      newest !== undefined &&
-      !newest.created &&
-      newest.restored === undefined &&
-      at - newest.at < MOMENT_SPAN_MS
+    const joins = momentGoingOn(made, at) !== undefined
     const base = (joins ? older : newest)?.music ?? opened
     const [before, after] = [readDraft(base), readDraft(music)]
     if (!joins && sameValue(before, after)) return { moments: { ...state.moments, [key]: made } }

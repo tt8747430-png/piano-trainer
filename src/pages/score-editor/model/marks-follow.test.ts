@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { createPiecesStore, layerStaff, readDraft } from '@/entities/piece'
+import { createPiecesStore, flowKey, flowOf, layerStaff, readDraft } from '@/entities/piece'
 import { createEditorStore, type EditorAction } from '@/features/edit-score'
 import { createComment, setAnnotation } from '@/features/manage-items'
 import { createMemoryStorage } from '@/shared/lib'
@@ -24,6 +24,7 @@ function commented(bars: readonly number[], shownInPlayer = true) {
     createComment(pieces, 'song', { at: (bar - 1) * BAR, staff: layerStaff('rh') }, `bar ${bar}`)
   return {
     pieces,
+    shown: () => flowOf(store.getState().draft).id,
     does: (...actions: readonly EditorAction[]) => {
       for (const action of actions) store.dispatch(action)
       return (pieces.getState().comments?.song ?? []).map(({ at }) => at / BAR + 1)
@@ -55,7 +56,7 @@ it('keeps a comment in the song when its last bar is deleted', () => {
 })
 
 it('takes the comments after a split into the new movement, and back with Undo', () => {
-  const { does, pieces } = commented([1, 4])
+  const { does, pieces, shown } = commented([1, 4])
   const split: EditorAction = { type: 'movement', edit: { kind: 'split', bar: 2 } }
   const places = () =>
     Object.entries(pieces.getState().comments ?? {}).map(([song, own]) => [
@@ -63,17 +64,35 @@ it('takes the comments after a split into the new movement, and back with Undo',
       own.map((comment) => comment.at / BAR + 1),
     ])
   does(split)
+  const second = `song/${shown()}`
   expect(places()).toEqual([
     ['song', [1]],
-    ['song/f2', [2]],
+    [second, [2]],
   ])
   does(at(1), bars('insertBefore'))
   expect(places()).toEqual([
     ['song', [1]],
-    ['song/f2', [3]],
+    [second, [3]],
   ])
   does({ type: 'undo' }, { type: 'undo' })
   expect(places()).toEqual([['song', [1, 4]]])
+})
+
+it('shows no comment of a deleted movement on a new one, and Undo brings it back', () => {
+  const { does, pieces, shown } = commented([])
+  const texts = () =>
+    (pieces.getState().comments?.[flowKey('song', shown())] ?? []).map(({ text }) => text)
+  does({ type: 'movement', edit: { kind: 'add' } })
+  const deleted = shown()
+  createComment(pieces, flowKey('song', deleted), { at: 0, staff: 'treble' }, 'softer')
+  does(
+    { type: 'movement', edit: { kind: 'delete', id: deleted } },
+    { type: 'movement', edit: { kind: 'add' } },
+  )
+  expect(texts()).toEqual([])
+  does({ type: 'undo' }, { type: 'undo' })
+  expect(shown()).toBe(deleted)
+  expect(texts()).toEqual(['softer'])
 })
 
 it('keeps a comment on its staff when a staff is added above it or taken away', () => {

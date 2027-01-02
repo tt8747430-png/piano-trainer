@@ -179,7 +179,7 @@ export interface HandPrints {
 }
 
 export interface FlowPrints {
-  readonly lines: BarPrints
+  readonly lines: readonly BarPrints[]
   readonly staves: readonly BarPrints[]
   readonly hands: HandPrints
   readonly ossia: HandPrints

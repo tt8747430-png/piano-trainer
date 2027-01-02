@@ -1,5 +1,5 @@
 import { isRecord } from '@/shared/lib'
-import { musicPrintsOf } from './music-changes'
+import { musicPrintsOf } from './bar-prints'
 import type { MusicChanges, MusicPrints } from './types'
 
 const BUILT_IN_VERSIONS = ['original', 'simple', 'easy'] as const

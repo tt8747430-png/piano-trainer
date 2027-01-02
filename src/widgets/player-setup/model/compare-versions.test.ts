@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addFlow, FIRST_FLOW, focusFlow, type PieceMusic } from '@/entities/piece'
+import { addFlow, FIRST_FLOW, flowOf, focusFlow, type PieceMusic } from '@/entities/piece'
 import { barsDiffering } from './compare-versions'
 
 const ORIGINAL: PieceMusic = {
@@ -22,15 +22,16 @@ describe('Compare, as Sibelius’s', () => {
   })
 
   it('compares the movement in view, whichever was saved in front', () => {
-    const two = focusFlow(addFlow(ORIGINAL), FIRST_FLOW)
-    const second = focusFlow(two, 'f2')
+    const second = addFlow(ORIGINAL)
+    const two = focusFlow(second, FIRST_FLOW)
     const changed = focusFlow({ ...second, staves: [{ notes: 'C5/4' }] }, FIRST_FLOW)
     expect(barsDiffering(two, changed, FIRST_FLOW)).toEqual([])
-    expect(barsDiffering(two, changed, 'f2')).toEqual([0])
+    expect(barsDiffering(two, changed, flowOf(second).id)).toEqual([0])
     expect(barsDiffering(two, changed, FIRST_FLOW)).toEqual([])
   })
 
   it('says nothing of a movement the source does not have', () => {
-    expect(barsDiffering(ORIGINAL, addFlow(ORIGINAL), 'f2')).toBeUndefined()
+    const two = addFlow(ORIGINAL)
+    expect(barsDiffering(ORIGINAL, two, flowOf(two).id)).toBeUndefined()
   })
 })

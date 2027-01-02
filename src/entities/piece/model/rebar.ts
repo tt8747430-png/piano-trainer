@@ -4,7 +4,7 @@ import type { Draft } from './draft'
 import { everyFormat } from './every-format'
 import { runsHeld, type BarsHeld } from './extra-staves'
 import type { LayoutFormat } from './piece-layout'
-import type { Divisi, DivisiChange, Player } from './types'
+import type { Divisi, DivisiChange, Player, SongLayouts } from './types'
 
 type Counted = 'bar' | 'section' | 'tick'
 
@@ -34,13 +34,16 @@ function movesAgain(
   return again
 }
 
-function withMoves(draft: Draft, change: (moves: Moves) => Moves): Draft {
-  const layouts = everyFormat(draft.layouts, ({ moves, ...format }) => {
+const layoutsMoved = (layouts: SongLayouts, change: (moves: Moves) => Moves): SongLayouts =>
+  everyFormat(layouts, ({ moves, ...format }) => {
     const again = moves ? change(moves) : {}
     return Object.keys(again).length > 0 ? { ...format, moves: again } : format
   })
-  return { ...draft, layouts }
-}
+
+const withMoves = (draft: Draft, change: (moves: Moves) => Moves): Draft => ({
+  ...draft,
+  layouts: layoutsMoved(draft.layouts, change),
+})
 
 export function movesCarried(
   draft: Draft,
@@ -101,6 +104,12 @@ function divisiAgain(divisi: Divisi, bars: BarsHeld): Divisi {
   return { ...divisi, changes: changes.length > 0 ? changes : [{ bar: 1, parts: 1 }] }
 }
 
+export const layoutsRebarred = (layouts: SongLayouts, bars: BarsHeld): SongLayouts =>
+  everyFormat(
+    layoutsMoved(layouts, (moves) => barMovesAgain(moves, bars)),
+    (format) => formatAgain(format, bars),
+  )
+
 const playerAgain = (player: Player, bars: BarsHeld): Player => ({
   ...player,
   instruments: player.instruments.map((instrument) =>
@@ -110,16 +119,18 @@ const playerAgain = (player: Player, bars: BarsHeld): Player => ({
   ),
 })
 
+export const playersRebarred = (players: readonly Player[], bars: BarsHeld): readonly Player[] =>
+  players.map((player) => playerAgain(player, bars))
+
 export function rebarred(draft: Draft, bars: BarsHeld): Draft {
-  const moved = withMoves(draft, (moves) => barMovesAgain(moves, bars))
   return {
-    ...moved,
+    ...draft,
     staves: draft.staves.map((staff) => {
       if (!staff.extra) return staff
       const runs = staff.extra.bars.flatMap((run) => runsHeld(run, bars))
       return { ...staff, extra: { ...staff.extra, bars: runs } }
     }),
-    ...(draft.players ? { players: draft.players.map((player) => playerAgain(player, bars)) } : {}),
-    layouts: everyFormat(moved.layouts, (format) => formatAgain(format, bars)),
+    ...(draft.players ? { players: playersRebarred(draft.players, bars) } : {}),
+    layouts: layoutsRebarred(draft.layouts, bars),
   }
 }

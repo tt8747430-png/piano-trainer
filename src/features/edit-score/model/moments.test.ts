@@ -73,3 +73,26 @@ describe('a saved version', () => {
     expect(momentsAfter((draft) => draft)).toMatchObject([{ created: true }])
   })
 })
+
+it('spans ten minutes from its first edit, however steady the editing', () => {
+  const history = createHistoryStore({
+    storage: createMemoryStorage(),
+    otherTabs: new EventTarget(),
+  })
+  const MINUTE = 60_000
+  for (const [minute, tempo] of [
+    [0, 81],
+    [6, 82],
+    [12, 83],
+    [18, 84],
+    [24, 85],
+  ] as const)
+    recordMoment(history, 'waltz', OPENED, { ...OPENED, tempo }, minute * MINUTE)
+  const moments = selectMoments('waltz')(history.getState())
+  expect(moments.map(({ at, music }) => [at / MINUTE, music.tempo])).toEqual([
+    [24, 85],
+    [12, 84],
+    [0, 82],
+    [0, 80],
+  ])
+})

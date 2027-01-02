@@ -41,7 +41,7 @@ describe('the step that keeps versions as their changes', () => {
               id: 'v1',
               changes: {
                 cleared: ['title'],
-                flows: { f1: { staves: { at: { 0: { notes: { at: { 2: ' G4/2 G4/2 ' } } } } } } },
+                flows: { f1: { staves: { at: { 0: { notes: { at: { 2: 'G4/2 G4/2' } } } } } } },
               },
             },
           ],
@@ -107,7 +107,7 @@ describe('a catalog song’s versions', () => {
         {
           id: 'easy',
           changes: {
-            flows: { f1: { staves: { at: { 0: { notes: { at: { 2: ' G4/2 G4/2 ' } } } } } } },
+            flows: { f1: { staves: { at: { 0: { notes: { at: { 2: 'G4/2 G4/2' } } } } } } },
           },
         },
       ],

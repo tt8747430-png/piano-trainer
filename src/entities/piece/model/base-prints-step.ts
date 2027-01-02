@@ -23,3 +23,43 @@ export function basePrintsNamed(saved: unknown): unknown {
     ...(versionsMadeOn === undefined ? {} : { versionBasePrints: versionsMadeOn }),
   }
 }
+
+const byLine = (prints: unknown): unknown =>
+  isRecord(prints)
+    ? Object.fromEntries(
+        Object.entries(prints).map(([id, flow]) => [
+          id,
+          isRecord(flow) && Array.isArray(flow.lines)
+            ? { ...flow, lines: flow.lines.map((line: unknown) => [line]) }
+            : flow,
+        ]),
+      )
+    : prints
+
+const eachByLine = (all: unknown): unknown =>
+  isRecord(all)
+    ? Object.fromEntries(Object.entries(all).map(([key, prints]) => [key, byLine(prints)]))
+    : all
+
+export function linePrintsListBars(saved: unknown): unknown {
+  if (!isRecord(saved)) return saved
+  const { songVersions, versionBasePrints } = saved
+  return {
+    ...saved,
+    ...(isRecord(songVersions)
+      ? {
+          songVersions: Object.fromEntries(
+            Object.entries(songVersions).map(([id, versions]) => [
+              id,
+              isRecord(versions) && versions.basePrints !== undefined
+                ? { ...versions, basePrints: eachByLine(versions.basePrints) }
+                : versions,
+            ]),
+          ),
+        }
+      : {}),
+    ...(versionBasePrints === undefined
+      ? {}
+      : { versionBasePrints: eachByLine(versionBasePrints) }),
+  }
+}

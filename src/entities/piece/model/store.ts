@@ -39,10 +39,11 @@ import {
   type PersonalSongId,
 } from './personal/song'
 import type { MusicChanges, MusicPrints, PieceId } from './types'
-import { changesOf, musicPrintsOf } from './music-changes'
+import { musicPrintsOf } from './bar-prints'
+import { changesOf } from './music-changes'
 
 export const PIECES_STORAGE_KEY = 'pt-pieces'
-export const PIECES_VERSION = 54
+export const PIECES_VERSION = 55
 const CHORD_SHEETS_TAKEN_AT = 45
 
 export interface PiecesState {
@@ -226,7 +227,7 @@ function songOf(saved: unknown, setAside: SetAside): PersonalSong | null {
   const named = isText(saved.title) ? songTitle(saved.title) : null
   const title =
     named ?? (isText(saved.title) ? songTitle(plainText(saved.title).slice(0, TITLE_MAX)) : null)
-  const whole = musicOfSaved(saved)
+  const whole = musicOfSaved(saved, () => setAside({ songs: [saved] }))
   const added =
     isText(saved.added) && !Number.isNaN(Date.parse(saved.added)) ? saved.added : undefined
   if (!whole || named === null || added === undefined || !isPersonalSongId(saved.id))
