@@ -69,3 +69,31 @@ it.each([
 ])('reads the triangle in %s as the major 7th', (symbol, written) => {
   expect(read(symbol)).toBe(written)
 })
+
+it.each([
+  ['Cmajor', 'C: C E G'],
+  ['C minor', 'Cm: C E♭ G'],
+  ['Cmajor7', 'Cmaj7: C E G B'],
+  ['Cminor7', 'Cm7: C E♭ G B♭'],
+  ['Cdiminished7', 'C°7: C E♭ G♭ B𝄫'],
+  ['Chalf-diminished', 'Cm7♭5: C E♭ G♭ B♭'],
+  ['Caugmented', 'C+: C E G#'],
+  ['Cdom7', 'C7: C E G B♭'],
+  ['Cdominant9', 'C9: C E G B♭ D'],
+  ['CMA7', 'Cmaj7: C E G B'],
+  ['CMI7', 'Cm7: C E♭ G B♭'],
+  ['CMIN7', 'Cm7: C E♭ G B♭'],
+  ['C∆7', 'Cmaj7: C E G B'],
+  ['C7/6', 'C7(add13): C E G B♭ A'],
+  ['C6/7', 'C7(add13): C E G B♭ A'],
+  ['C7add6', 'C7(add13): C E G B♭ A'],
+  ['C9/6', 'C13: C E G B♭ D A'],
+  ['C7add11', 'C7(add11): C E G B♭ F'],
+  ['Cm7add4', 'Cm7(add11): C E♭ G B♭ F'],
+])('reads the spelling %s as the chord it means', (symbol, chord) => {
+  expect(read(symbol)).toBe(chord)
+})
+
+it.each(['Cdom', 'Cdominant', 'C7add2', 'CMI/'])('refuses %s', (symbol) => {
+  expect(() => read(symbol)).toThrow()
+})

@@ -34,8 +34,8 @@ const SIGNS: readonly (readonly [string, string])[] = [
   ['º', '°'],
 ]
 
-const TRIANGLE = /[Δ△^](?=[\s(]*\d)/g
-const TRIANGLE_ALONE = /[Δ△^]/g
+const TRIANGLE = /[Δ∆△^](?=[\s(]*\d)/g
+const TRIANGLE_ALONE = /[Δ∆△^]/g
 
 const APART = /[\s(),]/
 
@@ -61,6 +61,12 @@ const ALTERED_DEGREES: ReadonlyMap<string, string> = new Map([
 const ADDED_BY_NUMBER: ReadonlyMap<string, AddedTone> = new Map(
   ADDED_TONES.map((tone) => [addedNumber(tone), tone]),
 )
+
+const OVER_A_SEVENTH: Partial<Record<AddedTone, AddedTone>> = {
+  add2: 'add9',
+  add4: 'add11',
+  add6: 'add13',
+}
 
 const ALTERATION_OF: ReadonlyMap<string, Alteration> = new Map(
   ALTERATIONS.map((alteration) => [alterationSign(alteration).replace('♭', 'b'), alteration]),
@@ -122,24 +128,28 @@ const WORDS: readonly Word[] = [
     say: (said) => marked(said, 'noFifth'),
   },
   {
-    pattern: /maj|Maj|MAJ|ma(?=\d)|M|j(?=\d)/y,
+    pattern: /major|maj|Major|Maj|MAJOR|MAJ|ma(?=\d)|MA(?=\d)|M(?!I)|j(?=\d)/y,
     say: (said) => marked(said, 'majorSeventh'),
   },
   {
-    pattern: /min|mi|m/y,
+    pattern: /minor|min|mi|m|MINOR|MIN|MI(?=\d)/y,
     say: (said) => marked(said, 'minor'),
   },
   {
-    pattern: /halfdim|hdim|h/y,
+    pattern: /half-?dim(?:inished)?|hdim|h/y,
     say: (said) => marked(said, 'half'),
   },
   {
-    pattern: /dim|°|o/y,
+    pattern: /dim(?:inished)?|°|o/y,
     say: (said) => marked(said, 'diminished'),
   },
   {
-    pattern: /aug/y,
+    pattern: /aug(?:mented)?/y,
     say: (said) => marked(said, 'augmented'),
+  },
+  {
+    pattern: /dom(?:inant)?(?=[\s(]*\d)/y,
+    say: () => true,
   },
   {
     pattern: /([b#+-])(\d+)/y,
@@ -261,11 +271,16 @@ const sameParts = (a: ChordParts, b: ChordParts): boolean =>
   a.noFifth === b.noFifth &&
   a.noThird === b.noThird
 
+const sixthAsThirteenth = (numbers: readonly number[]): readonly number[] =>
+  numbers.includes(6) && (numbers.includes(7) || (numbers[0] ?? 0) > 7)
+    ? numbers.map((each) => (each === 6 ? 13 : each)).toSorted((a, b) => a - b)
+    : numbers
+
 export function readSuffixParts(suffix: string): ChordParts | null {
   const said = wordsOf(suffix)
   if (!said) return null
   const alterations = new Set(said.alterations)
-  const [first, ...more] = said.numbers
+  const [first, ...more] = sixthAsThirteenth(said.numbers)
   const fifthAlone = first === 5 && more.length === 0
   const noThird = said.power && !fifthAlone && first !== undefined
   const marked = triadOf(noThird ? { ...said, power: false } : said, alterations)
@@ -293,7 +308,9 @@ export function readSuffixParts(suffix: string): ChordParts | null {
     triad,
     size,
     seventh,
-    added: ADDED_TONES.filter((tone) => added.includes(tone)),
+    added: ADDED_TONES.filter((tone) =>
+      added.some((each) => (size > 5 ? (OVER_A_SEVENTH[each] ?? each) : each) === tone),
+    ),
     alterations: ALTERATIONS.filter((each) =>
       [...alterations].some((written) => ALTERATION_OF.get(written) === each),
     ),

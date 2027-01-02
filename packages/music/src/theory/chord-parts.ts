@@ -118,7 +118,7 @@ const TRIAD_ADDS: Readonly<Record<Triad, readonly AddedTone[]>> = {
 
 function addedOf({ triad, size }: Pick<ChordParts, 'triad' | 'size'>): readonly AddedTone[] {
   if (size === 5) return TRIAD_ADDS[triad]
-  const eleventh = size === 7 && (triad === 'min' || triad === 'dim')
+  const eleventh = size === 7 && (triad === 'maj' || triad === 'min' || triad === 'dim')
   const thirteenth = (triad === 'maj' && size === 7) || (triad === 'min' && size <= 9)
   return ADDED_TONES.filter(
     (tone) => (tone === 'add11' && eleventh) || (tone === 'add13' && thirteenth),
