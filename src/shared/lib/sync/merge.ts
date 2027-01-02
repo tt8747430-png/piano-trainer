@@ -66,17 +66,52 @@ function byKey(
   return merged
 }
 
-function byId(newer: unknown, older: unknown, base: unknown, both = takesNewer): unknown[] {
-  const keyed = (list: unknown) =>
-    Object.fromEntries(
-      (Array.isArray(list) ? list : []).map((item: unknown) => {
-        const { id } = recordOf(item)
-        return [typeof id === 'string' ? id : JSON.stringify(item), item]
-      }),
+const fieldsInOrder = (_key: string, value: unknown): unknown =>
+  isRecord(value)
+    ? Object.fromEntries(Object.entries(value).toSorted(([a], [b]) => (a < b ? -1 : 1)))
+    : value
+
+function keyOf(item: unknown): string {
+  const { id } = recordOf(item)
+  return typeof id === 'string' ? id : JSON.stringify(item, fieldsInOrder)
+}
+
+function joinedOrder(
+  newer: readonly string[],
+  older: readonly string[],
+  base: readonly string[],
+): string[] {
+  const before = new Set(base)
+  const moved = (side: readonly string[]) => {
+    const here = new Set(side)
+    return !sameValue(
+      side.filter((id) => before.has(id)),
+      base.filter((id) => here.has(id)),
     )
-  const merged = byKey(keyed(newer), keyed(older), keyed(base), both)
-  const order = [...Object.keys(keyed(newer)), ...Object.keys(keyed(older))]
-  return [...new Set(order)].flatMap((id) => (Object.hasOwn(merged, id) ? [merged[id]] : []))
+  }
+  const inOrder = moved(older) && !moved(newer) ? [...older, ...newer] : [...newer, ...older]
+  return [...new Set(inOrder)]
+}
+
+export function joinedIds(
+  newer: readonly string[],
+  older: readonly string[],
+  base: readonly string[],
+): string[] {
+  if (sameValue(newer, base)) return [...older]
+  const [here, there, before] = [new Set(newer), new Set(older), new Set(base)]
+  return joinedOrder(newer, older, base).filter(
+    (id) => (here.has(id) && there.has(id)) || !before.has(id),
+  )
+}
+
+function byId(newer: unknown, older: unknown, base: unknown, both = takesNewer): unknown[] {
+  const keyed = (list: unknown) => new Map(listOf(list).map((item) => [keyOf(item), item]))
+  const [n, o, b] = [keyed(newer), keyed(older), keyed(base)]
+  const merged = byKey(Object.fromEntries(n), Object.fromEntries(o), Object.fromEntries(b), both)
+  return joinedOrder([...n.keys()], [...o.keys()], [...b.keys()]).flatMap((id) =>
+    Object.hasOwn(merged, id) ? [merged[id]] : [],
+  )
 }
 
 const hasIds = (value: unknown): boolean =>
@@ -86,17 +121,7 @@ const hasIds = (value: unknown): boolean =>
 
 function joined(newer: unknown, older: unknown, base: unknown): unknown {
   if (isRecord(newer) && isRecord(older)) return byKey(newer, older, base, joined)
-  if (!Array.isArray(newer) || !Array.isArray(older)) return newer
-  if (hasIds(newer) || hasIds(older)) return byId(newer, older, base, joined)
-  const holds = (list: readonly unknown[], item: unknown) =>
-    list.some((each) => sameValue(each, item))
-  const before = listOf(base)
-  const all: readonly unknown[] = [...newer, ...older]
-  return all.filter(
-    (item, at) =>
-      !holds(all.slice(0, at), item) &&
-      ((holds(newer, item) && holds(older, item)) || !holds(before, item)),
-  )
+  return Array.isArray(newer) && Array.isArray(older) ? byId(newer, older, base, joined) : newer
 }
 
 function itemRule(mine: unknown, theirs: unknown): MergeRule | undefined {

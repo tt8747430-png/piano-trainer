@@ -54,7 +54,6 @@ export const sortStarts = (sort: LibrarySort): SortDirection =>
 
 export const PLAYLIST_NAME_MAX = 40
 export const MOST_PLAYLISTS = 100
-export const MOST_PIECES = 500
 
 const PIECE_ID_MAX = 100
 

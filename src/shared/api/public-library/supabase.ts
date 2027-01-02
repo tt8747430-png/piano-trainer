@@ -1,4 +1,5 @@
 import { WORD_BREAK } from '@piano/ui/lib'
+import { TAG_MAX, tagsOf } from '@/shared/lib'
 import { KEY_TAKEN, type NetOptions, statusError } from '../network'
 import {
   requestsTo,
@@ -15,7 +16,6 @@ import {
   DESCRIPTION_MAX,
   isPublicLicence,
   isPublicType,
-  TAG_MAX,
   TAGS_MAX,
   RATED_MIN,
   type PublicEntry,
@@ -68,13 +68,7 @@ function entryOf(row: EntryRow, { authors, ratings }: Around): PublicEntry {
     .slice(0, TAG_MAX * 4)
   const type = isPublicType(meta.type) ? meta.type : undefined
   const licence = isPublicLicence(meta.licence) ? meta.licence : undefined
-  const tags = Array.isArray(meta.tags)
-    ? meta.tags
-        .flatMap((tag) =>
-          typeof tag === 'string' && tag.trim() ? [tag.trim().slice(0, TAG_MAX)] : [],
-        )
-        .slice(0, TAGS_MAX)
-    : []
+  const tags = Array.isArray(meta.tags) ? tagsOf(meta.tags, TAGS_MAX) : []
   const author = authors.get(row.author_id)
   const opening = text(row.flowOpening) ?? text(row.opening) ?? text(row.sectionOpening)
   const openingHand = wholeBars(row.opening_hand ?? '')

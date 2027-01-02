@@ -5,6 +5,9 @@ import type { PieceId } from '@/entities/piece/@x/library'
 import {
   createSavedStore,
   isRecord,
+  listOf,
+  recordOf,
+  recordsOf,
   savedObject,
   unionById,
   type SavingOptions,
@@ -17,8 +20,6 @@ import {
   isPieceIdText,
   LIBRARY_SORTS,
   SORT_DIRECTIONS,
-  MOST_PLAYLISTS,
-  MOST_PIECES,
   DEFAULT_PLAYLIST_LOOK,
   type ArchiveEntry,
   type TrashedSong,
@@ -70,14 +71,14 @@ export const createLibraryStore = (saving: SavingOptions = {}): LibraryStore =>
       key: LIBRARY_STORAGE_KEY,
       version: LIBRARY_VERSION,
       initial: INITIAL_LIBRARY,
-      read: sanitize,
+      read: readLibrary,
       steps: LIBRARY_STEPS,
       recover: { discardedBelow: 9, merge: mergeLibrary },
     },
     saving,
   )
 
-function songsIn(library: LibraryState): Set<PieceId> {
+export function songsIn(library: LibraryState): Set<PieceId> {
   const playlistSongs = (records: readonly ShelfRecord[]) =>
     records.flatMap((record) => record.items)
   return new Set([
@@ -98,7 +99,7 @@ function mergeLibrary(recovered: LibraryState, current: LibraryState): LibrarySt
     ...record,
     items: unplaced(record.items),
   })
-  return sanitize({
+  return readLibrary({
     ...current,
     collections: unionById(
       current.collections,
@@ -130,16 +131,15 @@ const isPaint = isOneOf(COVER_PAINTS)
 const isSort = isOneOf(LIBRARY_SORTS)
 const isDirection = isOneOf(SORT_DIRECTIONS)
 
-const songsOf = (saved: unknown, taken: Set<PieceId>, most = MOST_PIECES): PieceId[] =>
-  (Array.isArray(saved) ? saved : [])
-    .filter((id): id is PieceId => isPieceIdText(id) && !taken.has(id) && Boolean(taken.add(id)))
-    .slice(0, most)
+const songsOf = (saved: unknown, taken: Set<PieceId>): PieceId[] =>
+  listOf(saved).filter(
+    (id): id is PieceId => isPieceIdText(id) && !taken.has(id) && Boolean(taken.add(id)),
+  )
 
 const SONG_COLLECTION_RULES = {
   name: (value: unknown) => (typeof value === 'string' ? playlistName(value) : null),
   isItem: isPieceIdText,
   isParent: isShelfId,
-  most: MOST_PIECES,
 }
 
 function collectionOf(saved: unknown, taken: Set<PieceId>): SongCollection | null {
@@ -161,7 +161,7 @@ function placementOf(saved: unknown, taken: Set<PieceId>): Placement | null {
   return { id: saved.id, parent, items: songsOf(saved.items, taken) }
 }
 
-const recordOf = (saved: unknown, taken: Set<PieceId>): ShelfRecord | null =>
+const shelfRecordOf = (saved: unknown, taken: Set<PieceId>): ShelfRecord | null =>
   isRecord(saved) && isBuiltInPlaylistId(saved.id)
     ? placementOf(saved, taken)
     : collectionOf(saved, taken)
@@ -199,62 +199,84 @@ function songLooksOf(saved: unknown): Partial<Record<PieceId, CoverLook>> {
 const timeOf = (value: unknown): number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : 0
 
-function sanitize(persisted: unknown): LibraryState {
-  const saved = savedObject<LibraryState>(persisted)
+function shelvesOf(saved: Partial<Record<keyof LibraryState, unknown>>) {
   const songs = new Set<PieceId>()
-  const kept: ShelfRecord[] = []
-  const once = <R extends ShelfRecord>(record: R | null): record is R =>
-    record !== null &&
-    !kept.some((each) => each.id === record.id) &&
-    (!isOwnPlaylist(record) || kept.filter(isOwnPlaylist).length < MOST_PLAYLISTS) &&
-    kept.push(record) > 0
-  const collections = (Array.isArray(saved.collections) ? saved.collections : [])
-    .map((value) => collectionOf(value, songs))
-    .filter(once)
-  const placements = (Array.isArray(saved.placements) ? saved.placements : [])
-    .map((value) => placementOf(value, songs))
-    .filter(once)
-  const home = songsOf(saved.home, songs)
-  const archive = (Array.isArray(saved.archive) ? saved.archive : []).flatMap(
-    (value): ArchiveEntry[] => {
-      if (!isRecord(value)) return []
-      if (value.kind === 'song') {
-        const [id] = songsOf([value.id], songs)
-        return id ? [{ kind: 'song', id, from: placeOf(value.from), at: timeOf(value.at) }] : []
-      }
-      const playlist = value.kind === 'playlist' ? recordOf(value.playlist, songs) : null
-      if (!once(playlist)) return []
-      const subplaylists = (Array.isArray(value.subplaylists) ? value.subplaylists : [])
-        .map((each) => recordOf(each, songs))
-        .filter(once)
-      return [
-        {
-          kind: 'playlist',
-          playlist,
-          subplaylists,
-          index: indexOf(value.index),
-          at: timeOf(value.at),
-        },
-      ]
-    },
+  const archived = recordsOf(saved.archive)
+  const trashed = recordsOf(saved.trash)
+  const putAwayAlone = new Set<unknown>(
+    [...archived.filter((entry) => entry.kind === 'song'), ...trashed].map(({ id }) => id),
   )
-  const trash = (Array.isArray(saved.trash) ? saved.trash : []).flatMap((value): TrashedSong[] => {
-    if (!isRecord(value)) return []
-    const [id] = songsOf([value.id], songs)
-    return id ? [{ id, from: placeOf(value.from), at: timeOf(value.at) }] : []
-  })
-  const shelved = new Set(kept.map((record) => record.id))
-  const playlistOrder = (Array.isArray(saved.playlistOrder) ? saved.playlistOrder : []).filter(
-    (id, at, all): id is CollectionId => isShelfId(id) && shelved.has(id) && all.indexOf(id) === at,
+  const records = new Map<CollectionId, ShelfRecord>()
+  const read = (value: unknown, into: CollectionId[]) => {
+    const { id, items } = recordOf(value)
+    const kept = isShelfId(id) ? records.get(id) : undefined
+    if (kept) {
+      const more = songsOf(
+        listOf(items).filter((song) => !putAwayAlone.has(song)),
+        songs,
+      )
+      records.set(kept.id, { ...kept, items: [...kept.items, ...more] })
+      return
+    }
+    const record = shelfRecordOf(value, songs)
+    if (!record) return
+    records.set(record.id, record)
+    into.push(record.id)
+  }
+  const live: CollectionId[] = []
+  for (const value of [...listOf(saved.collections), ...listOf(saved.placements)]) read(value, live)
+  const home = songsOf(saved.home, songs)
+  const entries: (
+    | Extract<ArchiveEntry, { kind: 'song' }>
+    | { kind: 'playlist'; ids: CollectionId[]; index: number; at: number }
+  )[] = []
+  for (const entry of archived) {
+    const at = timeOf(entry.at)
+    if (entry.kind === 'song')
+      for (const id of songsOf([entry.id], songs))
+        entries.push({ kind: 'song', id, from: placeOf(entry.from), at })
+    if (entry.kind !== 'playlist') continue
+    const { id: head } = recordOf(entry.playlist)
+    const holder = [
+      live,
+      ...entries.flatMap((each) => (each.kind === 'playlist' ? [each.ids] : [])),
+    ].find((ids) => ids.some((id) => id === head))
+    const ids = holder ?? []
+    for (const value of [entry.playlist, ...listOf(entry.subplaylists)]) read(value, ids)
+    if (!holder && ids.length > 0)
+      entries.push({ kind: 'playlist', ids, index: indexOf(entry.index), at })
+  }
+  const recordsIn = (ids: readonly CollectionId[]) => ids.flatMap((id) => records.get(id) ?? [])
+  return {
+    records,
+    live: recordsIn(live),
+    home,
+    archive: entries.flatMap((entry): ArchiveEntry[] => {
+      if (entry.kind === 'song') return [entry]
+      const { ids, ...rest } = entry
+      const [playlist, ...subplaylists] = recordsIn(ids)
+      return playlist ? [{ ...rest, playlist, subplaylists }] : []
+    }),
+    trash: trashed.flatMap(({ id, from, at }): TrashedSong[] =>
+      songsOf([id], songs).map((song) => ({ id: song, from: placeOf(from), at: timeOf(at) })),
+    ),
+  }
+}
+
+export function readLibrary(persisted: unknown): LibraryState {
+  const saved = savedObject<LibraryState>(persisted)
+  const { records, live, home, archive, trash } = shelvesOf(saved)
+  const playlistOrder = listOf(saved.playlistOrder).filter(
+    (id, at, all): id is CollectionId => isShelfId(id) && records.has(id) && all.indexOf(id) === at,
   )
   return {
-    collections,
-    placements,
+    collections: live.filter(isOwnPlaylist),
+    placements: live.filter((record) => !isOwnPlaylist(record)),
     playlistOrder,
     home,
-    favourites: songsOf(saved.favourites, new Set(), Infinity),
-    archive: archive.slice(0, MOST_PIECES),
-    trash: trash.slice(0, MOST_PIECES),
+    favourites: songsOf(saved.favourites, new Set()),
+    archive,
+    trash,
     sort: isSort(saved.sort) ? saved.sort : INITIAL_LIBRARY.sort,
     direction: isDirection(saved.direction) ? saved.direction : INITIAL_LIBRARY.direction,
     songLooks: songLooksOf(saved.songLooks),

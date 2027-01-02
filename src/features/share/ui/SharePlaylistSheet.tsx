@@ -77,6 +77,7 @@ export function SharePlaylistSheet({
         laptop="popover"
         open={open}
         onOpenChange={change}
+        held={busy}
         title={t('groups.new')}
         back={{ label: t('groups.share'), onClick: () => naming(null) }}
         dismiss="cancel"
@@ -136,6 +137,7 @@ export function SharePlaylistSheet({
       laptop="popover"
       open={open}
       onOpenChange={change}
+      held={busy}
       title={t('groups.share')}
       dismiss={offered ? 'cancel' : 'done'}
       footer={

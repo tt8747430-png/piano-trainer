@@ -4,7 +4,6 @@ import type { NetFailed, NetResult } from '@/shared/api/network'
 import type { LearnerProfile } from '@/shared/api/profile'
 import {
   DESCRIPTION_MAX,
-  TAG_MAX,
   TAGS_MAX,
   type PublicEntry,
   type PublicKind,
@@ -13,7 +12,7 @@ import {
   type PublicType,
   type Published,
 } from '@/shared/api/public-library'
-import { contentHash, useOnline } from '@/shared/lib'
+import { contentHash, tagsOf, useOnline } from '@/shared/lib'
 import { useAccount, useLearnerProfile } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
 
@@ -44,8 +43,6 @@ export interface PublishFace {
   readonly description: string
   readonly licence: PublicLicence
 }
-
-export const tagOf = (text: string) => text.trim().slice(0, TAG_MAX)
 
 export function findability(face: PublishFace, kind: PublicKind) {
   const parts = [
@@ -173,7 +170,7 @@ export function usePublish(item: PublishItem | null, onPublished: () => void) {
       if (!account || !id || !item || !body) return
       const said = descriptionOf(next.description)
       const composer = next.composer.trim()
-      const tags = [...new Set(next.tags.map(tagOf).filter(Boolean))].slice(0, TAGS_MAX)
+      const tags = tagsOf(next.tags, TAGS_MAX)
       setBusy(true)
       const result = await library.publish({
         kind: item.kind,

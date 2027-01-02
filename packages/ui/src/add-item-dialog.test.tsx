@@ -15,6 +15,7 @@ const shown = (save: (name: string) => Promise<string | null>, onPick = () => un
       button={<Button>Add</Button>}
       title="New lesson"
       createLabel="Create"
+      maxLength={12}
       found={{
         groups: [{ title: 'Lessons', icon: Music, items: [{ key: 'a', title: 'Triads' }] }],
         onPick,
@@ -62,4 +63,10 @@ it('picks one that is there already', async () => {
   await page.getByRole('button', { name: 'Triads' }).click()
   expect(onPick).toHaveBeenCalledExactlyOnceWith('a')
   await expect.element(dialog).not.toBeInTheDocument()
+})
+
+it('takes no more of a name than is kept', async () => {
+  await shown(() => Promise.resolve(null))
+  await page.getByRole('button', { name: 'Add' }).click()
+  await expect.element(name).toHaveAttribute('maxlength', '12')
 })

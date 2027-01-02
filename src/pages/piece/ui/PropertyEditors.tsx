@@ -1,9 +1,9 @@
 import { Plus, Tag, X } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TAG_MAX, tagOf } from '@/entities/library'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { Button, Listbox, Row, Field, useSheetDraft } from '@piano/ui'
+import { hasTag, TAG_MAX, tagOf } from '@/shared/lib'
 
 export function TextEditor({
   label,
@@ -109,7 +109,7 @@ export function TagsEditor({
   const input = useRef<HTMLElement | null>(null)
   const created = tagOf(typed)
   const keep = () => {
-    if (created && !tags.includes(created)) onChange([...tags, created])
+    if (created && !hasTag(tags, created)) onChange([...tags, created])
   }
   const { close, field } = useSheetDraft(keep)
   const save = () => {
@@ -162,14 +162,14 @@ export function TagsEditor({
           onChange={setTyped}
         />
       </form>
-      {offered.length > 0 || (created && !tags.includes(created)) ? (
+      {offered.length > 0 || (created && !hasTag(tags, created)) ? (
         <ul aria-label={t('piece:details.tagChoices')} className="flex flex-col gap-1">
           {offered.map((tag) => (
             <li key={tag}>
               <Row icon={Tag} title={tag} onClick={() => add(tag)} />
             </li>
           ))}
-          {created && !tags.includes(created) && !offered.includes(created) ? (
+          {created && !hasTag(tags, created) && !hasTag(offered, created) ? (
             <li>
               <Row
                 tone="link"

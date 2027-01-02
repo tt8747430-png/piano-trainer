@@ -77,14 +77,11 @@ export function SongSettingsWindow({
   }
   const inLibrary = piece.kind !== 'study'
   const place = placeIn(layout, piece.id)
+  const held = typeof place === 'object' ? (place?.playlist ?? null) : null
   const playlist =
-    place === 'archived'
-      ? t('settings.archived')
-      : place?.playlist
-        ? playlistName(
-            layout.playlists.find((each) => each.id === place.playlist) ?? { id: place.playlist },
-          )
-        : t('songs:library.noPlaylist')
+    held === null
+      ? t('songs:library.noPlaylist')
+      : playlistName(layout.playlists.find((each) => each.id === held) ?? { id: held })
   const shareable = !(editing && isDegreePiece(piece))
   const share = () => {
     const what = songToShare(
@@ -99,12 +96,15 @@ export function SongSettingsWindow({
     if (what) shareSong(what)
   }
   const byline = useSongByline(piece)
-  const removable = editing
-    ? ({ kind: 'song', id: piece.id, title } as const)
-    : hasVersion
-      ? ({ kind: 'version', id: piece.id, title } as const)
-      : null
-  const archived = place === 'archived'
+  const trashed = place === 'trashed'
+  const removable = trashed
+    ? null
+    : editing
+      ? ({ kind: 'song', id: piece.id, title } as const)
+      : hasVersion
+        ? ({ kind: 'version', id: piece.id, title } as const)
+        : null
+  const { move, archive, restore } = library.acts
   const shown = page === 'publish' && !item && !draft ? 'settings' : page
   return (
     <Dialog
@@ -148,26 +148,23 @@ export function SongSettingsWindow({
           />
           {inLibrary ? (
             <Group title={t('settings.library')}>
-              {archived || !library.actions.some((each) => each.key === 'move') ? null : (
+              {move ? (
                 <Row
                   title={t('settings.playlist')}
                   value={playlist}
                   opens
                   onClick={() => onPage('playlist')}
                 />
-              )}
-              {duplicate ? (
+              ) : null}
+              {duplicate && !trashed ? (
                 <Row tone="link" title={t('settings.duplicate')} onClick={duplicate} />
               ) : null}
-              <Row
-                tone="link"
-                title={t(archived ? 'songs:library.restore' : 'songs:library.archive')}
-                onClick={() =>
-                  library.actions
-                    .find((each) => each.key === (archived ? 'restore' : 'archive'))
-                    ?.onSelect()
-                }
-              />
+              {archive ? (
+                <Row tone="link" title={t('songs:library.archive')} onClick={archive} />
+              ) : null}
+              {restore ? (
+                <Row tone="link" title={t('songs:library.restore')} onClick={restore} />
+              ) : null}
             </Group>
           ) : null}
           <Group title={t('settings.share')}>

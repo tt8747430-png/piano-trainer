@@ -35,10 +35,10 @@ export function CourseParts({
   onTitle: (title: LocalText) => void
   onSummary: (summary: LocalText) => void
   summaryPlaceholder: string
-  longest?: { readonly title: number; readonly summary: number }
+  longest?: { readonly title: number; readonly summary: number; readonly lesson: number }
   rows: readonly ReorderableRow[]
   found: Findable
-  onAddLesson: (name: string) => Promise<boolean>
+  onAddLesson: (name: string) => Promise<string | null>
   onOrder: (ids: readonly string[]) => void
   undoUntil?: WatchChanges
   children: ReactNode
@@ -81,10 +81,9 @@ export function CourseParts({
                   button={<Row tone="link" icon={Plus} title={t('edit.order.addLesson')} />}
                   title={t('edit.order.newLesson')}
                   createLabel={t('edit.order.create')}
+                  maxLength={longest?.lesson}
                   found={found}
-                  save={async (name) =>
-                    (await onAddLesson(name)) ? null : t('edit.order.addFailed')
-                  }
+                  save={onAddLesson}
                 />
               ),
             },

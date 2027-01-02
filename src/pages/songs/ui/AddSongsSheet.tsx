@@ -3,7 +3,7 @@ import { useDeferredValue, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   PieceCover,
-  placeIn,
+  livePlaceIn,
   useLibraryLayout,
   usePlaylistName,
   type LibraryLayout,
@@ -11,7 +11,7 @@ import {
 import type { Entry, PieceId } from '@/entities/piece'
 import { useLibraryActs } from '@/features/manage-items'
 import { Group, Row, ReservedHeight, SearchBox, StatusMessage, Dialog, Button } from '@piano/ui'
-import { SLIDE_ROW_HOOK, useListChoice } from '@piano/ui/lib'
+import { SLIDE_ROW_HOOK, useHeldWhile, useListChoice } from '@piano/ui/lib'
 import { useEntryFace } from '@/widgets/collection'
 import { NO_FILTER } from '../model/songs-filter'
 import type { AddTo } from '../model/use-library-page'
@@ -20,10 +20,7 @@ import { useLibraryView } from '../model/use-library-view'
 const BY_TITLE = { sort: 'title', direction: 'ascending' } as const
 const SONG_SHOWS = { key: false, progress: false } as const
 
-const heldBy = (layout: LibraryLayout, id: PieceId) => {
-  const place = placeIn(layout, id)
-  return place === null || place === 'archived' ? null : place.playlist
-}
+const heldBy = (layout: LibraryLayout, id: PieceId) => livePlaceIn(layout, id)?.playlist ?? null
 
 export function AddSongsSheet({ to, onClose }: { to: AddTo | null; onClose: () => void }) {
   const { t } = useTranslation(['songs', 'common'])
@@ -31,7 +28,8 @@ export function AddSongsSheet({ to, onClose }: { to: AddTo | null; onClose: () =
   const layout = useLibraryLayout()
   const nameOf = usePlaylistName()
   const [chosen, setChosen] = useState<ReadonlySet<PieceId>>(new Set())
-  const playlist = layout.playlists.find((each) => each.id === to)
+  const shown = useHeldWhile(to === null, to)
+  const playlist = layout.playlists.find((each) => each.id === shown)
   const place = playlist ? nameOf(playlist) : t('places.favourites')
   const moves = playlist !== undefined && [...chosen].some((id) => heldBy(layout, id) !== null)
   const close = () => {
@@ -60,7 +58,7 @@ export function AddSongsSheet({ to, onClose }: { to: AddTo | null; onClose: () =
         onSubmit: add,
       }}
     >
-      {to ? <SongsToAdd to={to} chosen={chosen} onChoose={setChosen} /> : null}
+      {shown ? <SongsToAdd to={shown} chosen={chosen} onChoose={setChosen} /> : null}
     </Dialog>
   )
 }

@@ -197,17 +197,25 @@ export function savedLayout(layout: LibraryLayout): ShelfState {
   }
 }
 
-export function placeIn(layout: LibraryLayout, id: PieceId): SongPlace | 'archived' | null {
+export function livePlaceIn(layout: LibraryLayout, id: PieceId): SongPlace | null {
   const atHome = layout.home.indexOf(id)
   if (atHome >= 0) return { playlist: null, index: atHome }
   for (const playlist of layout.playlists) {
     const index = playlist.items.indexOf(id)
     if (index >= 0) return { playlist: playlist.id, index }
   }
+  return null
+}
+
+export function placeIn(
+  layout: LibraryLayout,
+  id: PieceId,
+): SongPlace | 'archived' | 'trashed' | null {
   const archived = layout.archive.some((entry) =>
     entry.kind === 'song' ? entry.id === id : archivedSongs(entry).includes(id),
   )
-  return archived ? 'archived' : null
+  if (archived) return 'archived'
+  return layout.trash.some((song) => song.id === id) ? 'trashed' : livePlaceIn(layout, id)
 }
 
 export const archivedSongs = (

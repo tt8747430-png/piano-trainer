@@ -5,7 +5,7 @@ import { useLeavePlaylist } from './use-leave-playlist'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  placeIn,
+  livePlaceIn,
   useLibraryStoreApi,
   useCollections,
   usePermissions,
@@ -122,9 +122,9 @@ export function useLibraryPage(
     setChosen(new Set())
   }
   const placeOf = (id: PieceId) => {
-    const at = view.filtering ? placeIn(layout, id) : null
+    const at = view.filtering ? livePlaceIn(layout, id) : null
     const held =
-      at === null || at === 'archived' || at.playlist === (playlist?.id ?? null)
+      at === null || at.playlist === (playlist?.id ?? null)
         ? undefined
         : layout.playlists.find((each) => each.id === at.playlist)
     return held ? playlistName(held) : undefined

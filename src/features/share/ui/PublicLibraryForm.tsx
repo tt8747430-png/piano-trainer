@@ -6,13 +6,12 @@ import {
   DESCRIPTION_MAX,
   PUBLIC_LICENCES,
   PUBLIC_TYPES,
-  TAG_MAX,
   TAGS_MAX,
   type PublicEntry,
 } from '@/shared/api/public-library'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { coverPaint, ItemPicture, type ItemPictureOf } from '@piano/ui/music'
-import { pathTo } from '@/shared/lib'
+import { hasTag, pathTo, TAG_MAX, tagOf } from '@/shared/lib'
 import {
   Choice,
   Listbox,
@@ -33,7 +32,6 @@ import {
   descriptionOf,
   describes,
   findability,
-  tagOf,
   type PublishFace,
   type usePublish,
 } from '../model/use-publish'
@@ -154,6 +152,7 @@ function Published({
         <Row
           tone="destructive"
           title={t('public.unpublishShort')}
+          disabled={publishing.busy}
           onClick={() => void askToUnpublish()}
         />
       </Group>
@@ -194,14 +193,13 @@ function PublishForm({
   const addTag = (text: string) => {
     const each = tagOf(text)
     if (!each) return
-    if (!face.tags.some((had) => had.toLocaleLowerCase() === each.toLocaleLowerCase()))
-      set({ tags: [...face.tags, each] })
+    if (!hasTag(face.tags, each)) set({ tags: [...face.tags, each] })
     setTag('')
   }
   const suggested = [
     t('public.tagEasy'),
     ...SUGGESTED_GENRES.map((genre) => tPiece(`details.genres.${genre}`)),
-  ].filter((each) => !face.tags.some((had) => had.toLocaleLowerCase() === each.toLocaleLowerCase()))
+  ].filter((each) => !hasTag(face.tags, each))
   const publish = async () => {
     await publishing.publish(face)
     setRights(false)

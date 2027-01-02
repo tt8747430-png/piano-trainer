@@ -40,6 +40,7 @@ export {
   arrangeLibrary,
   archivedSongs,
   playlistArchive,
+  livePlaceIn,
   placeIn,
   savedLayout,
   wholeLibrary,
@@ -62,13 +63,12 @@ export {
   NO_DETAILS,
   SONG_GENRES,
   SONG_LANGUAGES,
-  TAG_MAX,
-  tagOf,
-  tagsOf,
+  MOST_TAGS,
   tagSuggestions,
   type SongDetails,
   type SongGenre,
 } from './model/song-details'
 export { PieceCover } from './ui/PieceCover'
 export { PlaylistCover } from './ui/PlaylistCover'
+export { putAwayKept } from './model/put-away'
 export { LIBRARY_STEPS } from './model/steps'

@@ -5,8 +5,11 @@ import { Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   PlaylistCover,
+  livePlaceIn,
+  selectFavourites,
   usePlaylistName,
   useLibrary,
+  useLibraryLayout,
   type ShelvedPlaylist,
 } from '@/entities/library'
 import { SharedPlaylistCover, useGroupsData, useSharer, useShownEntries } from '@/features/share'
@@ -99,7 +102,8 @@ export function Playlists({
   shown?: number | undefined
 }) {
   const { t } = useTranslation('songs')
-  const favourites = useLibrary((state) => state.favourites)
+  const layout = useLibraryLayout()
+  const favourites = useLibrary(selectFavourites).filter((id) => livePlaceIn(layout, id))
   const favouritesLine = useHoldsLine({ playlists: 0, songs: favourites.length })
   const { data } = useGroupsData()
   const groups = data.kind === 'ready' ? data.groups.map((group) => group.name).join(', ') : ''

@@ -26,6 +26,7 @@ import {
 } from '@/entities/course'
 import { useFixedT, localText } from '@/shared/i18n'
 import { sameValue, useEditedItem, type ChangedElsewhere } from '@/shared/lib'
+import { joinedIds } from '@/shared/lib/sync'
 import { CourseParts } from './CourseParts'
 import { SavedAtOnceScreen } from './SavedAtOnceScreen'
 import { ShelfRow } from './ShelfRow'
@@ -67,16 +68,12 @@ const writtenOf = (course: Course, editing: CourseEditing): Written => ({
 function withTheirs(mine: Written, { theirs, before }: ChangedElsewhere<Written>): Written {
   const of = <K extends keyof Written>(field: K): Written[K] =>
     sameValue(mine[field], before[field]) ? theirs[field] : mine[field]
-  const removed = before.lessons.filter((id) => !theirs.lessons.includes(id))
-  const added = theirs.lessons.filter((id) => !before.lessons.includes(id))
   return {
     title: of('title'),
     summary: of('summary'),
     look: of('look'),
     shelf: of('shelf'),
-    lessons: sameValue(mine.lessons, before.lessons)
-      ? theirs.lessons
-      : [...new Set([...mine.lessons.filter((id) => !removed.includes(id)), ...added])],
+    lessons: joinedIds(mine.lessons, theirs.lessons, before.lessons),
   }
 }
 
@@ -201,7 +198,7 @@ export function PersonalCourseEditor({
   ]
   const create = async (name: string) => {
     const id = making?.create(name)
-    if (!id) return false
+    if (!id) return t('personal.lessonsFull')
     change({ ...value, lessons: [...value.lessons, id] })
     saving.flush()
     await navigate({
@@ -209,7 +206,7 @@ export function PersonalCourseEditor({
       params: { lessonId: id },
       search: { course: course.id },
     })
-    return true
+    return null
   }
   return (
     <SavedAtOnceScreen
@@ -226,7 +223,7 @@ export function PersonalCourseEditor({
           onTitle={(title) => change({ ...value, title })}
           onSummary={(summary) => change({ ...value, summary })}
           summaryPlaceholder={words('personal.line')}
-          longest={{ title: ITEM_NAME_MAX, summary: COURSE_SUMMARY_MAX }}
+          longest={{ title: ITEM_NAME_MAX, summary: COURSE_SUMMARY_MAX, lesson: ITEM_NAME_MAX }}
           rows={rows}
           found={{
             groups,

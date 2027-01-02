@@ -1,7 +1,7 @@
 import {
   arrangeLibrary,
   libraryCatalog,
-  placeIn,
+  livePlaceIn,
   type CollectionId,
   type LibraryState,
 } from '@/entities/library'
@@ -39,8 +39,7 @@ export function playlistAbove(
 }
 export function playlistOf(songs: Songs, library: LibraryState, id: string): CollectionId | null {
   const layout = arrangeLibrary(library, libraryCatalog(editableSongs(songs)))
-  const place = placeIn(layout, id)
-  return place && place !== 'archived' ? place.playlist : null
+  return livePlaceIn(layout, id)?.playlist ?? null
 }
 export { PiecePage, SectionPage } from '@/pages/piece'
 export { ArchivePage, PlaylistArchivedPage, TrashPage } from '@/pages/song-archive'

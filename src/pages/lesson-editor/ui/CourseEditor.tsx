@@ -50,7 +50,7 @@ function CourseDocument({
   initial: CourseRecord
   locale: Locale
   onChange: (record: CourseRecord) => void
-  onAdd: (name: string, ids: readonly string[], now: () => CourseRecord) => Promise<boolean>
+  onAdd: (name: string, ids: readonly string[], now: () => CourseRecord) => Promise<string | null>
 }) {
   const { t } = useTranslation(['learn', 'common'])
   const words = useFixedT(locale, 'learn')
@@ -209,7 +209,7 @@ function CatalogCourseEditor({
   const title = localText((draft.value ?? course).title, locale)
   const add = async (name: string, ids: readonly string[], now: () => CourseRecord) => {
     const created = await addLesson(name, [...ids, ...course.lessons.map((lesson) => lesson.id)])
-    if (!created.ok) return false
+    if (!created.ok) return t('edit.order.addFailed')
     const record = now()
     draft.save({ ...record, lessons: [...(record.lessons ?? ids), created.value] })
     await draft.flush()
@@ -218,7 +218,7 @@ function CatalogCourseEditor({
         to: '/courses/$courseId/$lessonId/edit',
         params: { courseId: course.id, lessonId: created.value },
       })
-    return true
+    return null
   }
   return (
     <DraftScreen

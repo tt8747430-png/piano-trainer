@@ -32,6 +32,7 @@ export function AddItemDialog({
   title,
   nameLabel,
   createLabel,
+  maxLength,
   found,
   save,
 }: {
@@ -39,6 +40,7 @@ export function AddItemDialog({
   title: string
   nameLabel?: string
   createLabel: string
+  maxLength?: number | undefined
   found?: Findable
   save: (name: string) => Problem | Promise<Problem>
 }) {
@@ -80,6 +82,7 @@ export function AddItemDialog({
           holds="name"
           label={nameLabel ?? t('item.name')}
           value={name}
+          maxLength={maxLength}
           onChange={(next) => {
             setName(next)
             forget()

@@ -17,7 +17,7 @@ export function PlaylistEditPanel({
 }: {
   value: PlaylistEdit
   placeholder: string
-  onChange: (value: PlaylistEdit) => void
+  onChange: (change: Partial<PlaylistEdit>) => void
   onDone: () => void
 }) {
   const { t } = useTranslation('songs')
@@ -37,13 +37,13 @@ export function PlaylistEditPanel({
         value={value.name}
         placeholder={placeholder}
         maxLength={PLAYLIST_NAME_MAX}
-        onChange={(name) => onChange({ ...value, name })}
+        onChange={(name) => onChange({ name })}
       />
       <Choice
         field
         {...coverColours}
         value={value.look.paint}
-        onChange={(paint) => onChange({ ...value, look: { ...value.look, paint } })}
+        onChange={(paint) => onChange({ look: { ...value.look, paint } })}
       />
     </form>
   )

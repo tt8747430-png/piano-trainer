@@ -41,7 +41,6 @@ export interface CollectionRules {
   readonly name: (value: unknown) => string | null
   readonly isItem: (value: unknown) => value is string
   readonly isParent?: (value: unknown) => value is CollectionId
-  readonly most?: number
 }
 
 export function readCollection<K extends CollectionKind>(
@@ -54,11 +53,9 @@ export function readCollection<K extends CollectionKind>(
   const name = rules.name(saved.name)
   if (name === null) return null
   const parent = rules.isParent?.(saved.parent) && saved.parent !== saved.id ? saved.parent : null
-  const items = (Array.isArray(saved.items) ? saved.items : [])
-    .filter(
-      (item): item is string => rules.isItem(item) && !taken.has(item) && Boolean(taken.add(item)),
-    )
-    .slice(0, rules.most)
+  const items = (Array.isArray(saved.items) ? saved.items : []).filter(
+    (item): item is string => rules.isItem(item) && !taken.has(item) && Boolean(taken.add(item)),
+  )
   return { id: saved.id, kind, name, parent, items }
 }
 

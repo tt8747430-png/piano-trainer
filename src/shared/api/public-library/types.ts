@@ -22,7 +22,6 @@ export const isPublicLicence = (value: unknown): value is PublicLicence =>
   PUBLIC_LICENCES.some((each) => each === value)
 
 export const TAGS_MAX = 8
-export const TAG_MAX = 24
 
 export const RATED_MIN = 3
 

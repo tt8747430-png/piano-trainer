@@ -1,4 +1,4 @@
-export { type SyncDocument } from './merge'
+export { joinedIds, type SyncDocument } from './merge'
 export {
   createSyncRunner,
   type MergedSides,

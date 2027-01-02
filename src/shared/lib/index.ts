@@ -48,6 +48,7 @@ export { lastPart } from './last-part'
 export { createInTurn, type InTurn } from './in-turn'
 export { sameValue } from './same-value'
 export { hundredths } from './hundredths'
+export { hasTag, TAG_MAX, tagOf, tagsOf } from './tag'
 export { clockTime, localDay, twoDigits } from './clock-time'
 export {
   isCount,

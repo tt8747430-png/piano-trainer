@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { page } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { NoGroups } from '@/shared/lib/groups/testing/no-groups'
 import { SignedIn } from '@/shared/lib/account/testing/signed-in'
 import { allLocalesReady } from '@/shared/i18n'
@@ -79,4 +79,43 @@ it('makes a group in the window itself and shares the playlist with it', async (
   await expect.element(page.getByRole('checkbox', { name: 'Sunday choir' })).toBeChecked()
   await page.getByRole('button', { name: 'Save' }).click()
   await expect.poll(() => share.mock.calls).toEqual([['class', PLAYLIST, false]])
+})
+
+it.each([
+  ['the share is sent', { create: undefined }],
+  ['the group is made', { create: 'Sunday choir' }],
+])('stays open while %s', async (_what, { create }) => {
+  await allLocalesReady()
+  const never = () => new Promise<never>(() => undefined)
+  const onOpenChange = vi.fn<(open: boolean) => void>()
+  await render(
+    <SignedIn>
+      <NoGroups
+        answers={{
+          groups: () => Promise.resolve({ ok: true, value: [CLASS] }),
+          shared: () => Promise.resolve({ ok: true, value: [] }),
+          create: never,
+          share: never,
+        }}
+      >
+        <SharePlaylistSheet
+          open
+          onOpenChange={onOpenChange}
+          playlist={{ ...PLAYLIST, complete: true }}
+        />
+      </NoGroups>
+    </SignedIn>,
+  )
+  if (create === undefined) {
+    await page.getByRole('checkbox', { name: 'Piano class' }).click()
+    await page.getByRole('button', { name: 'Save' }).click()
+  } else {
+    await page.getByRole('button', { name: 'New group' }).click()
+    await page.getByRole('textbox', { name: 'Name' }).fill(create)
+    await page.getByRole('button', { name: 'Create' }).click()
+  }
+  await userEvent.keyboard('{Escape}')
+  await new Promise((resolve) => setTimeout(resolve, 300))
+  expect(onOpenChange).not.toHaveBeenCalled()
+  await expect.element(page.getByRole('dialog')).toBeVisible()
 })

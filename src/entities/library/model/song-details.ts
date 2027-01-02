@@ -1,6 +1,6 @@
-import { isOneOf } from '@piano/ui/lib'
+import { foldText, isOneOf } from '@piano/ui/lib'
 import { isStage, type Stage } from '@/entities/step/@x/library'
-import { isRecord } from '@/shared/lib'
+import { hasTag, isRecord, tagsOf } from '@/shared/lib'
 
 export const SONG_GENRES = [
   'hymn',
@@ -18,8 +18,7 @@ export type SongGenre = (typeof SONG_GENRES)[number]
 export const SONG_LANGUAGES = ['en', 'ru', 'uk', 'de', 'la', 'other', 'instrumental'] as const
 type SongLanguage = (typeof SONG_LANGUAGES)[number]
 
-const MOST_TAGS = 12
-export const TAG_MAX = 24
+export const MOST_TAGS = 12
 
 export interface SongDetails {
   readonly level: Stage | null
@@ -33,31 +32,15 @@ export const NO_DETAILS: SongDetails = { level: null, genre: null, language: nul
 const isGenre = isOneOf(SONG_GENRES)
 const isLanguage = isOneOf(SONG_LANGUAGES)
 
-export function tagOf(text: string): string | null {
-  const tag = text.trim().replace(/\s+/g, ' ').toLocaleLowerCase().slice(0, TAG_MAX).trim()
-  return tag === '' ? null : tag
-}
-
-export function tagsOf(values: readonly unknown[]): string[] {
-  const kept: string[] = []
-  for (const value of values) {
-    const tag = typeof value === 'string' ? tagOf(value) : null
-    if (tag !== null && !kept.includes(tag)) kept.push(tag)
-  }
-  return kept.slice(0, MOST_TAGS)
-}
-
 export function tagSuggestions<K extends string>(
   details: Readonly<Partial<Record<K, SongDetails>>>,
   chosen: readonly string[],
   typed: string,
 ): string[] {
-  const part = tagOf(typed) ?? ''
-  const all = new Set(
-    Object.values<SongDetails | undefined>(details).flatMap((each) => each?.tags ?? []),
-  )
-  return [...all]
-    .filter((tag) => !chosen.includes(tag) && tag.includes(part))
+  const part = foldText(typed.trim())
+  const all = Object.values<SongDetails | undefined>(details).flatMap((each) => each?.tags ?? [])
+  return tagsOf(all, all.length)
+    .filter((tag) => !hasTag(chosen, tag) && foldText(tag).includes(part))
     .sort((a, b) => a.localeCompare(b))
 }
 
@@ -67,7 +50,7 @@ export function sanitiseSongDetails(value: unknown): SongDetails {
     level: isStage(saved.level) ? saved.level : null,
     genre: isGenre(saved.genre) ? saved.genre : null,
     language: isLanguage(saved.language) ? saved.language : null,
-    tags: Array.isArray(saved.tags) ? tagsOf(saved.tags) : [],
+    tags: Array.isArray(saved.tags) ? tagsOf(saved.tags, MOST_TAGS) : [],
   }
 }
 

@@ -18,6 +18,7 @@ import {
   type CollectionRepositories,
   type LibraryStore,
   LIBRARY_STEPS,
+  putAwayKept,
 } from '@/entities/library'
 import { exerciseShelves, exercisesIn, groupsOnShelf } from '@/entities/exercise'
 import {
@@ -381,6 +382,7 @@ const SYNCED_SAVES: readonly SyncedSave[] = [
     version: LIBRARY_VERSION,
     steps: LIBRARY_STEPS,
     joinedFields: ['collections', 'placements', 'playlistOrder', 'home', 'archive', 'favourites'],
+    keepBoth: putAwayKept,
   },
   {
     table: 'progress',

@@ -14,6 +14,7 @@ import {
   composeCourses,
   CoursesProvider,
   createPersonalStore,
+  MOST_PERSONAL_ITEMS,
   personalCourseSource,
   personalLessonSource,
 } from '@/entities/course'
@@ -93,6 +94,34 @@ it('takes no more of an own course’s name and description than it keeps', asyn
   await expect
     .element(page.getByRole('textbox', { name: 'Summary' }))
     .toHaveAttribute('maxlength', '200')
+})
+
+it('says the lessons are full when one more is added to an own course, and limits its name', async () => {
+  const id = courses.making?.create('Morning', { picture: 'book', paint: 'sky' }, 'basics')
+  for (let made = 0; made < MOST_PERSONAL_ITEMS; made++) lessons.making?.create(`Lesson ${made}`)
+  await opened(id ?? '')
+  await page.getByRole('button', { name: 'Add lesson' }).click()
+  const name = page.getByRole('textbox', { name: 'Name' })
+  await expect.element(name).toHaveAttribute('maxlength', '80')
+  await name.fill('One more')
+  await page.getByRole('button', { name: 'Create' }).click()
+  await expect.element(page.getByText('Your lessons are full: delete one first.')).toBeVisible()
+  personal.setState({ lessons: [] })
+})
+
+it('keeps the order another device gave the lessons when one is added here', async () => {
+  const [a = '', b = '', c = '', added = ''] = ['First', 'Second', 'Third', 'Fourth'].map(
+    (name) => lessons.making?.create(name) ?? '',
+  )
+  const id = courses.making?.create('Evening', { picture: 'book', paint: 'sky' }, 'basics') ?? ''
+  const editing = courses.editing(id)
+  editing?.save(id, { lessons: [a, b, c] })
+  await opened(id)
+  await page.getByRole('button', { name: 'Add lesson' }).click()
+  await page.getByRole('button', { name: 'Fourth' }).click()
+  editing?.save(id, { lessons: [c, a, b] })
+  await expect.poll(() => editing?.lessonIds(id)).toEqual([c, a, b, added])
+  personal.setState({ lessons: [] })
 })
 
 it('stays where the editor went while a new lesson was being made', async () => {

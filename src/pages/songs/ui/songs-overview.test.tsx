@@ -36,6 +36,7 @@ import { PageToolbarHost } from '@piano/ui'
 import { NoGroups } from '@/shared/lib/groups/testing/no-groups'
 import { SignedOut } from '@/shared/lib/account/testing/signed-out'
 import '@/styles/index.css'
+import { PlaylistPage } from './PlaylistPage'
 import { SongsOverview } from './SongsOverview'
 
 vi.mock('./LibraryDialogs', () => ({ LibraryDialogs: () => null }))
@@ -63,7 +64,7 @@ const was = { width: window.innerWidth, height: window.innerHeight }
 afterEach(() => page.viewport(was.width, was.height))
 
 const HELD = {
-  id: 'mine-1',
+  id: 'folder-2',
   kind: 'songs',
   name: 'Held',
   parent: null,
@@ -71,7 +72,7 @@ const HELD = {
   items: ['house'],
 } as const
 
-const opened = async (q = '', kept: Partial<LibraryState> = {}) => {
+const opened = async (q = '', kept: Partial<LibraryState> = {}, at = '/songs') => {
   const library = createLibraryStore()
   library.setState(kept)
   const pieces = createPiecesStore()
@@ -85,9 +86,15 @@ const opened = async (q = '', kept: Partial<LibraryState> = {}) => {
     validateSearch: () => ({ q, key: 'any' }),
     component: SongsOverview,
   })
+  const playlist = createRoute({
+    getParentRoute: () => shell,
+    path: '/songs/playlists/$playlistId',
+    validateSearch: ({ edit }) => ({ q, key: 'any', edit: edit === true }),
+    component: PlaylistPage,
+  })
   const router = createRouter({
-    routeTree: root.addChildren([shell.addChildren([overview])]),
-    history: createMemoryHistory({ initialEntries: ['/songs'] }),
+    routeTree: root.addChildren([shell.addChildren([overview, playlist])]),
+    history: createMemoryHistory({ initialEntries: [at] }),
   })
   await render(
     <SignedOut>
@@ -122,6 +129,7 @@ const opened = async (q = '', kept: Partial<LibraryState> = {}) => {
       </NoGroups>
     </SignedOut>,
   )
+  return library
 }
 
 for (const [width, height] of [
@@ -160,4 +168,24 @@ it('acts on a song found on a phone though a playlist holds it, and Cancel ends 
     .not.toHaveAttribute('aria-disabled', 'true')
   await page.getByRole('button', { name: 'Cancel' }).click()
   await expect.element(page.getByRole('heading', { name: 'Songs', level: 1 })).toBeVisible()
+})
+
+it('counts only the favourites that are in the library', async () => {
+  await opened('', {
+    favourites: ['house', 'amazing', 'song-404'],
+    archive: [{ kind: 'song', id: 'amazing', from: { playlist: null, index: 0 }, at: 1 }],
+  })
+  const favourites = page.getByRole('link', { name: /^Favourites/ })
+  await expect.element(favourites.getByText('1 song', { exact: true })).toBeVisible()
+})
+
+it('writes only what was changed in Edit playlist, and keeps what another device changed', async () => {
+  const library = await opened('', { collections: [HELD] }, '/songs/playlists/folder-2?edit=true')
+  await page.getByRole('textbox', { name: 'Name' }).fill('Evening')
+  const look = { ...DEFAULT_PLAYLIST_LOOK, paint: 'lilac' } as const
+  library.setState({ collections: [{ ...HELD, look }] })
+  await page.getByRole('button', { name: 'Done' }).click()
+  await expect
+    .poll(() => library.getState().collections.find((each) => each.id === HELD.id))
+    .toMatchObject({ name: 'Evening', look })
 })

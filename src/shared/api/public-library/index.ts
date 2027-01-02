@@ -6,7 +6,6 @@ export {
   PUBLISH_LIMIT_CODE,
   RATED_MIN,
   REPORT_REASONS,
-  TAG_MAX,
   TAGS_MAX,
 } from './types'
 export type {

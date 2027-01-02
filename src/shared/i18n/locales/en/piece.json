@@ -33,7 +33,6 @@
   "progressions": "Progressions",
   "more": "More",
   "practise": "Practise",
-  "editScore": "Edit score",
   "editCredits": "Edit title and credits",
   "writeChart": "Write the chart",
   "noChart": {
@@ -205,10 +204,8 @@
     "duplicated": "“{{title}}” added to your songs",
     "copyTitle": "{{title}} (copy)",
     "title": "Settings",
-    "open": "Settings",
     "library": "Library",
     "playlist": "Playlist",
-    "archived": "Archived",
     "share": "Share",
     "shareLink": "Share link"
   }

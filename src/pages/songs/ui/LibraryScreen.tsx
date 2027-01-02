@@ -83,18 +83,16 @@ export function LibraryScreen({
   const playlistEditing = playlist ? collections.editing(playlist.id) : undefined
   const renames =
     playlist !== null && permits('renamePlaylist', { editable: playlistEditing !== undefined })
-  const [draft, setDraft] = useState<PlaylistEdit | null>(null)
+  const [draft, setDraft] = useState<Partial<PlaylistEdit>>({})
   const editing: PlaylistEdit | null =
-    playlist && renames && inEdit
-      ? (draft ?? { name: nameOf(playlist), look: playlist.look })
-      : null
+    playlist && renames && inEdit ? { name: nameOf(playlist), look: playlist.look, ...draft } : null
   const done = () => {
     if (playlist && editing && playlistEditing) {
-      const name = editing.name.trim()
+      const name = draft.name?.trim()
       if (name && name !== nameOf(playlist)) playlistEditing.rename(playlist.id, name)
-      playlistEditing.setLook(playlist.id, editing.look)
+      if (draft.look) playlistEditing.setLook(playlist.id, draft.look)
     }
-    setDraft(null)
+    setDraft({})
     setSearch({ edit: false })
   }
   const empty = view.playlists.length === 0 && view.songs.length === 0
@@ -152,7 +150,7 @@ export function LibraryScreen({
           <PlaylistEditPanel
             value={editing}
             placeholder={nameOf(playlist)}
-            onChange={setDraft}
+            onChange={(change) => setDraft((was) => ({ ...was, ...change }))}
             onDone={done}
           />
         </div>

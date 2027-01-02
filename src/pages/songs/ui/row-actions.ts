@@ -1,49 +1,33 @@
 import type { TFunction } from 'i18next'
 import type { ShelvedPlaylist } from '@/entities/library'
 import { isPiece, type Entry } from '@/entities/piece'
-import { favouriteAction } from '@/features/manage-items'
+import { songActions } from '@/features/manage-items'
 import { ROW_ACTS, type RowAction } from '@piano/ui'
 import type { LibraryPage } from '../model/use-library-page'
 
-export function songActions(
+export function songRowActions(
   entry: Entry,
   page: LibraryPage,
   t: TFunction<['songs', 'common']>,
 ): RowAction[] {
+  const { id } = entry
   const music = isPiece(entry)
-  const actions: (RowAction | false)[] = [
+  return songActions(
     {
-      ...ROW_ACTS.play,
-      label: t('library.practise'),
-      onSelect: () => page.openSong(entry.id, 'play'),
+      play: () => page.openSong(id, 'play'),
+      edit: music && (() => page.openSong(id, 'edit')),
+      move:
+        page.may('moveOut') &&
+        (() => page.moveOne({ songs: [id], playlists: [] }, page.titleOf(id))),
+      favourite: {
+        on: page.favourites.includes(id),
+        onToggle: () => page.acts.toggleFavourite(id),
+      },
+      settings: music && (() => page.openSong(id, 'settings')),
+      archive: page.may('archiveSong') && (() => page.acts.archive([id])),
     },
-    music && {
-      ...ROW_ACTS.edit,
-      label: t('library.editScore'),
-      onSelect: () => page.openSong(entry.id, 'edit'),
-    },
-    page.may('moveOut') && {
-      ...ROW_ACTS.move,
-      label: t('library.addToPlaylist'),
-      onSelect: () => page.moveOne({ songs: [entry.id], playlists: [] }, page.titleOf(entry.id)),
-    },
-    favouriteAction({
-      on: page.favourites.includes(entry.id),
-      onToggle: () => page.acts.toggleFavourite(entry.id),
-    }),
-    music && {
-      ...ROW_ACTS.settings,
-      label: t('library.settings'),
-      onSelect: () => page.openSong(entry.id, 'settings'),
-    },
-    page.may('archiveSong') && {
-      ...ROW_ACTS.archive,
-      label: t('library.archive'),
-      group: 'away',
-      onSelect: () => page.acts.archive([entry.id]),
-    },
-  ]
-  return actions.filter((action): action is RowAction => action !== false)
+    t,
+  )
 }
 
 export function playlistActions(

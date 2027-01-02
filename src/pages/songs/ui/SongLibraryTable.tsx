@@ -6,7 +6,7 @@ import { songKey, type LibraryPage } from '../model/use-library-page'
 import { LibraryBrowse } from './LibraryBrowse'
 import { LibrarySelect } from './LibrarySelect'
 import { SelectionBar } from './SelectionBar'
-import { songActions } from './row-actions'
+import { songRowActions } from './row-actions'
 import { SongSort } from './SongSort'
 
 export function SongLibraryTable({
@@ -28,7 +28,7 @@ export function SongLibraryTable({
         <SongTable
           label={t('table.songs')}
           entries={firstRows(view.songs)}
-          actionsOf={(entry) => songActions(entry, page, t)}
+          actionsOf={(entry) => songRowActions(entry, page, t)}
           select={
             select.on
               ? {

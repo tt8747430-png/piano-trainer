@@ -4,7 +4,7 @@ import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   childPlaylists,
-  placeIn,
+  livePlaceIn,
   subtreeIds,
   PlaylistCover,
   usePlaylistName,
@@ -104,10 +104,7 @@ export function MovePlaces({
 
 function hereOf(layout: LibraryLayout, { songs, playlists }: Moving): Place | undefined {
   const places = new Set<Place | undefined>([
-    ...songs.map((id) => {
-      const place = placeIn(layout, id)
-      return place && place !== 'archived' ? place.playlist : undefined
-    }),
+    ...songs.map((id) => livePlaceIn(layout, id)?.playlist),
     ...playlists.map((id) => layout.playlists.find((playlist) => playlist.id === id)?.parent),
   ])
   const [here] = places

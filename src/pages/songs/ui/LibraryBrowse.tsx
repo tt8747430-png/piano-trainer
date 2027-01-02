@@ -4,7 +4,7 @@ import { createVisitState, flipped } from '@/shared/lib'
 import { PlaylistRow, SongRow } from '@/widgets/collection'
 import { useFirstRows } from '../model/use-first-rows'
 import { playlistKey, songKey, type LibraryPage } from '../model/use-library-page'
-import { playlistActions, songActions } from './row-actions'
+import { playlistActions, songRowActions } from './row-actions'
 import { type Fold, Group } from '@piano/ui'
 
 const FOLDED = 10
@@ -85,7 +85,7 @@ export function LibraryBrowse({
                 key={entry.id}
                 entry={entry}
                 place={page.placeOf(entry.id)}
-                actions={songActions(entry, page, t)}
+                actions={songRowActions(entry, page, t)}
                 onSelect={() => page.select.start(songKey(entry.id))}
               />
             ))}
