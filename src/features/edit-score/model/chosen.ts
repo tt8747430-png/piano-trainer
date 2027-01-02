@@ -20,6 +20,9 @@ import { insertReach, type EditorState, type TickSpan } from './state'
 import { selectedStaves } from './chord-note'
 import { valueOf, type ChosenValue } from './values'
 
+export const somethingChosen = ({ mark, selection, chordNote, grace }: EditorState): boolean =>
+  mark !== null || selection !== null || chordNote !== null || grace
+
 export const chosenSpan = oncePer((state: EditorState): Where => {
   if (state.selection?.keep && state.layer !== 'chords')
     return filteredNotes(

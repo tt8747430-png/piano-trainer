@@ -71,6 +71,7 @@ export {
   chosenNotesAcross,
   spellNotes,
   markAlone,
+  somethingChosen,
   spellNotesAcross,
 } from './model/chosen'
 export { canMergePedalLines, canSplitPedalLines, type MarkChoice } from './model/marks'

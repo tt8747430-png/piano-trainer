@@ -4,6 +4,7 @@ import {
   commandOf,
   commandState,
   extraNotesIn,
+  somethingChosen,
   undoableEditOf,
   useEditorKeys,
   type CommandId,
@@ -166,10 +167,7 @@ export function useEditorCommands(
     }
   }
   const edit = (action: EditorAction, command?: CommandId): boolean => {
-    if (action.type === 'deselect') {
-      const { selection, chordNote, grace } = store.getState()
-      if (selection === null && chordNote === null && !grace) return false
-    }
+    if (action.type === 'deselect' && !somethingChosen(store.getState())) return false
     const { draft, layer } = store.getState()
     dispatch(
       action.type === 'pitch' ? { ...action, shift: writtenShift(draft, layer, page) } : action,
