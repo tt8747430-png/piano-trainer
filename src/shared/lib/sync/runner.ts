@@ -4,7 +4,7 @@ import { STATE_ID, type CloudSync } from '@/shared/api/sync'
 import { freshNumber } from '../fresh-number'
 import { sameValue } from '../same-value'
 import { isRecord, readSave, recordOf, type StoredSave } from '../saved'
-import { unguarded } from '../safe-storage'
+import { overSameDisk, unguarded } from '../safe-storage'
 import { carriedForward, saveNow, type JoinTabs, type SaveSteps } from '../saved-store'
 import { accountSaves, type Entered } from './account-saves'
 import { mergeDocuments, type MergeRules, type SyncDocument } from './merge'
@@ -67,6 +67,7 @@ const JOURNAL_KEY = 'pt-sync'
 const DEVICE_KEY = 'pt-sync-device'
 const VERSION_FIELD = '_version'
 const PUSHES = 3
+const MARKS_KEPT = 32
 const NEVER_SYNCED: Entry = { base: null, changedAt: null }
 const EMPTY: SyncDocument = { id: STATE_ID, data: {}, updatedAt: '', deleted: false }
 
@@ -191,10 +192,15 @@ export function createSyncRunner({
     storage.setItem(DEVICE_KEY, drawn)
     return drawn
   }
-  const signed = (document: SyncDocument, base: SyncDocument | null): SyncDocument => ({
-    ...document,
-    trail: { ...base?.trail, [deviceId()]: freshNumber() },
-  })
+  const signed = (document: SyncDocument, base: SyncDocument | null): SyncDocument => {
+    const own = deviceId()
+    const others = Object.entries(base?.trail ?? {}).filter(([device]) => device !== own)
+    const dropped = others.length < MARKS_KEPT ? others.length : freshNumber() % others.length
+    return {
+      ...document,
+      trail: { ...Object.fromEntries(others.toSpliced(dropped, 1)), [own]: freshNumber() },
+    }
+  }
   const holds = (held: SyncDocument, sent: SyncDocument): boolean => {
     const mark = sent.trail?.[deviceId()]
     return mark !== undefined && held.trail?.[deviceId()] === mark
@@ -216,26 +222,29 @@ export function createSyncRunner({
     for (const listener of changeListeners) listener()
   }
 
-  const watched: Storage = {
-    get length() {
-      return storage.length
+  const watched = overSameDisk(
+    {
+      get length() {
+        return storage.length
+      },
+      key: (index) => storage.key(index),
+      getItem: (key) => storage.getItem(key),
+      setItem: (key, value) => {
+        if (access === 'left' || !isOwn()) return
+        const was = storage.getItem(key)
+        storage.setItem(key, value)
+        if (value !== was) noteChange(key)
+      },
+      removeItem: (key) => {
+        if (access === 'left' || !isOwn()) return
+        const was = storage.getItem(key)
+        storage.removeItem(key)
+        if (was !== null) noteChange(key)
+      },
+      clear: () => storage.clear(),
     },
-    key: (index) => storage.key(index),
-    getItem: (key) => storage.getItem(key),
-    setItem: (key, value) => {
-      if (access === 'left' || !isOwn()) return
-      const was = storage.getItem(key)
-      storage.setItem(key, value)
-      if (value !== was) noteChange(key)
-    },
-    removeItem: (key) => {
-      if (access === 'left' || !isOwn()) return
-      const was = storage.getItem(key)
-      storage.removeItem(key)
-      if (was !== null) noteChange(key)
-    },
-    clear: () => storage.clear(),
-  }
+    storage,
+  )
 
   const apply = (key: string, document: SyncDocument) => {
     const { [VERSION_FIELD]: version, ...state } = document.data
@@ -291,13 +300,22 @@ export function createSyncRunner({
     return { state, version: mine.version }
   }
 
+  const documentHere = (
+    { key, version }: SyncedSave,
+    changedAt: string | null,
+    known: SyncDocument | null,
+    unchangedAt = now(),
+  ): SyncDocument | null => {
+    const here = saveOf(storage.getItem(key))
+    if (here) return documentOf(here, changedAt ?? unchangedAt)
+    return known && changedAt !== null ? { ...nothingAt(version), updatedAt: changedAt } : null
+  }
+
   const settle = (save: SyncedSave, { document, from }: Sent) => {
     saveNow()
     const { table, key } = save
     const { changedAt } = entryOf(table)
-    const json = storage.getItem(key)
-    const here = saveOf(json)
-    const held = here && documentOf(here, changedAt ?? now())
+    const held = documentHere(save, changedAt, from)
     const unchanged = held !== null && sameValue(held.data, from.data)
     if (held && !sameValue(document, from))
       apply(key, unchanged ? document : mergedFor(save)(held, document, from))
@@ -321,13 +339,12 @@ export function createSyncRunner({
         from: carriedTo(here, before.from, steps),
       })
     const entry = entryOf(table)
-    const settled = saveOf(storage.getItem(key))
     if (sent && versionOf(sent) > here) return 'synced'
     if (sent && versionOf(sent) < here) keepAside(key, sent)
     const carried = (document: SyncDocument | null) => document && carriedTo(here, document, steps)
     const theirs = carried(sent)
     const known = carried(entry.base)
-    const mine = settled && documentOf(settled, entry.changedAt ?? entry.base?.updatedAt ?? now())
+    const mine = documentHere(save, entry.changedAt, known, entry.base?.updatedAt)
     const changedThere = theirs !== null && (known === null || !sameValue(theirs, known))
     const changedHere =
       mine !== null && (entry.changedAt !== null || entry.base === null || theirs === null)
@@ -364,7 +381,7 @@ export function createSyncRunner({
       }
       if (versionOf(pushed.value) > versionOf(target)) return 'synced'
       const newer = carriedTo(here, pushed.value, steps)
-      target = merged(target, newer, base)
+      target = merged(target, newer, base ?? known)
       base = newer
     }
     return 'failed'

@@ -67,6 +67,11 @@ const underGuard = new WeakMap<Storage, Storage>()
 
 export const unguarded = (storage: Storage): Storage => underGuard.get(storage) ?? storage
 
+export function overSameDisk(storage: Storage, under: Storage): Storage {
+  underGuard.set(storage, unguarded(under))
+  return storage
+}
+
 export function guardedStorage(storage: Storage): Storage {
   const held = new Map<string, HeldSave>()
   const tell = () => {

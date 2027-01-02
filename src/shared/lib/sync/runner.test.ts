@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { CloudSync } from '@/shared/api/sync'
 import { createMemoryStorage, guardedStorage } from '../safe-storage'
+import { recordOf } from '../saved'
+import { createSavedStore, saveNow } from '../saved-store'
 import type { SyncDocument } from './merge'
 import { createSyncRunner, type TakenSyncSave } from './runner'
 
@@ -544,4 +546,123 @@ it('never notes as joined a save the full device could not keep', async () => {
   await reopened.syncNow()
   const songs = JSON.parse(disk.getItem('pt-pieces') ?? 'null').state.songs
   expect(Object.keys(songs).sort()).toEqual(['mine', 'there', 'waltz'])
+})
+
+it('keeps a change the full device could not save when another tab saves the same', async () => {
+  const disk = createMemoryStorage()
+  const full = { now: false }
+  const sync = createSyncRunner({
+    cloud: cloudWith(null).cloud,
+    saves: [{ table: 'pieces', key: 'pt-pieces', version: 1 }],
+    storage: guardedStorage({
+      ...disk,
+      length: 1,
+      setItem: (key, value) => {
+        if (full.now) throw new DOMException('full', 'QuotaExceededError')
+        disk.setItem(key, value)
+      },
+    }),
+    announce: () => undefined,
+  })
+  const songsIn = (saved: unknown) => ({ songs: recordOf(recordOf(saved).songs) })
+  const store = createSavedStore(
+    { key: 'pt-pieces', version: 1, initial: songsIn(null), read: songsIn },
+    { storage: sync.storage, join: sync.join, otherTabs: new EventTarget() },
+  )
+  full.now = true
+  store.setState({ songs: { mine: 'mine' } })
+  saveNow()
+  disk.setItem('pt-pieces', JSON.stringify({ state: { songs: { theirs: 'theirs' } }, version: 1 }))
+  full.now = false
+  store.setState(({ songs }) => ({ songs: { ...songs, later: 'later' } }))
+  saveNow()
+  expect(Object.keys(store.getState().songs).sort()).toEqual(['later', 'mine', 'theirs'])
+})
+
+it('joins two first changes sent in the same moment from the empty account both started from', async () => {
+  const { cloud } = cloudWith(null)
+  const storage = createMemoryStorage()
+  const joinedFrom: unknown[] = []
+  const others: SyncDocument = {
+    ...ROW,
+    data: { seconds: 60, _version: 1 },
+    updatedAt: '2026-12-02T10:00:00.000Z',
+  }
+  let first = true
+  const sync = createSyncRunner({
+    cloud: {
+      fetch: cloud.fetch,
+      push: async (table, document, base) => {
+        if (!first) return cloud.push(table, document, base)
+        first = false
+        await cloud.push(table, others, null)
+        return { ok: true, value: others }
+      },
+    },
+    saves: [
+      {
+        table: 'progress',
+        key: 'pt-progress',
+        version: 1,
+        keepBoth: ({ merged, base }) => {
+          joinedFrom.push(base)
+          return merged
+        },
+      },
+    ],
+    storage,
+    announce: () => undefined,
+  })
+  await sync.syncNow()
+  sync.storage.setItem('pt-progress', JSON.stringify({ state: { seconds: 30 }, version: 1 }))
+  await sync.syncNow()
+  expect(joinedFrom[0]).toEqual({ _version: 1 })
+})
+
+it('leaves the marks of a few devices in the account, however many have synced', async () => {
+  const { cloud, pushed } = cloudWith(null)
+  for (let at = 0; at < 60; at += 1) {
+    const sync = createSyncRunner({
+      cloud,
+      saves: [{ table: 'views', key: 'pt-views', version: 1 }],
+      storage: createMemoryStorage(),
+      announce: () => undefined,
+    })
+    sync.storage.setItem('pt-views', JSON.stringify({ state: { at }, version: 1 }))
+    await sync.syncNow()
+  }
+  const marks = pushed.map(({ trail = {} }) => Object.keys(trail))
+  expect(Math.max(...marks.map(({ length }) => length))).toBe(32)
+})
+
+it('empties on the account what a restored backup did not have, and keeps what another device just made', async () => {
+  const { cloud, pushed } = cloudWith({
+    ...ROW,
+    data: { songs: { waltz: 'waltz' }, _version: 1 },
+  })
+  const storage = createMemoryStorage()
+  const sync = createSyncRunner({
+    cloud,
+    saves: [{ table: 'pieces', key: 'pt-pieces', version: 1 }],
+    storage,
+    announce: () => undefined,
+  })
+  await sync.syncNow()
+  expect(storage.getItem('pt-pieces')).toContain('waltz')
+  await cloud.push(
+    'pieces',
+    {
+      ...ROW,
+      data: { songs: { waltz: 'waltz', carol: 'carol' }, _version: 1 },
+      updatedAt: '2026-12-02T10:00:00.000Z',
+    },
+    null,
+  )
+  storage.removeItem('pt-pieces')
+  sync.noteRestored()
+  await sync.syncNow()
+  const songs = { carol: 'carol' }
+  expect(pushed.at(-1)?.data).toEqual({ songs, _version: 1 })
+  expect(storage.getItem('pt-pieces')).toBe(JSON.stringify({ state: { songs }, version: 1 }))
+  expect(sync.status().waiting).toBe(0)
 })

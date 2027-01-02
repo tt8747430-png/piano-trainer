@@ -1,7 +1,7 @@
 import { persist, type PersistStorage } from 'zustand/middleware'
 import { createStore, type StoreApi } from 'zustand/vanilla'
 import { followOtherTabs } from './other-tabs'
-import { safeLocalStorage } from './safe-storage'
+import { safeLocalStorage, unguarded } from './safe-storage'
 import { isRecord, readSave, type StoredSave } from './saved'
 
 export type JoinTabs = (
@@ -68,9 +68,10 @@ export function onNewerSave(listener: () => void): () => void {
   return () => newerSaveSeen.delete(listener)
 }
 
+const NEWEST = '.newest'
+
 function keepBesideNewer(storage: Storage, key: string, save: StoredSave) {
-  const aside = `${key}.v${save.version}`
-  storage.setItem(storage.getItem(aside) === null ? aside : `${aside}.newest`, JSON.stringify(save))
+  storage.setItem(`${key}.v${save.version}${NEWEST}`, JSON.stringify(save))
   for (const listener of newerSaveSeen) listener()
 }
 
@@ -95,10 +96,24 @@ function savesIn(
   storage: Storage,
   { key, version, steps, join, readAgain }: TabCopy,
 ): PersistStorage<unknown> {
+  const disk = unguarded(storage)
   let seen: string | null = null
-  const put = (save: StoredSave) => {
-    seen = JSON.stringify(save)
-    storage.setItem(key, seen)
+  let unsaved: string | null = null
+  const noteDisk = () => {
+    const [kept, json] = [disk.getItem(key), storage.getItem(key)]
+    seen = kept
+    unsaved = json === kept ? null : json
+  }
+  const diskNow = () => {
+    const json = disk.getItem(key)
+    if (json !== null && json === unsaved) noteDisk()
+    return json
+  }
+  const put = (save: StoredSave): boolean => {
+    const json = JSON.stringify(save)
+    storage.setItem(key, json)
+    noteDisk()
+    return storage.getItem(key) === json
   }
   const stateIn = (json: string | null) => {
     const save = readSave(json)
@@ -106,7 +121,7 @@ function savesIn(
   }
   const write = (state: unknown) => {
     const mine = { state, version }
-    const json = storage.getItem(key)
+    const json = diskNow()
     const stored = readSave(json)
     if (stored && stored.version > version) {
       keepBesideNewer(storage, key, mine)
@@ -119,8 +134,7 @@ function savesIn(
     }
     const before = stateIn(seen)
     const base = { state: before === DISCARDED ? {} : before, version }
-    put(join(key, mine, { state: theirs, version }, base))
-    if (storage.getItem(key) === seen) readAgain()
+    if (put(join(key, mine, { state: theirs, version }, base))) readAgain()
   }
   return {
     getItem: () => {
@@ -128,8 +142,12 @@ function savesIn(
       const save = queued?.get(key)
       queued?.delete(key)
       save?.()
-      seen = storage.getItem(key)
-      return readSave(seen)
+      if (join && diskNow() !== seen && unsaved !== null) {
+        const mine = stateIn(unsaved)
+        if (mine !== DISCARDED) write(mine)
+      }
+      noteDisk()
+      return readSave(storage.getItem(key))
     },
     setItem: (_key, { state }) => {
       const save = () => write(state)
@@ -148,6 +166,7 @@ function savesIn(
     removeItem: () => {
       waiting.get(storage)?.delete(key)
       storage.removeItem(key)
+      noteDisk()
     },
   }
 }
@@ -228,6 +247,46 @@ function recoverSetAside<State>(
       storage.setItem(`${aside}${RECOVERED}`, json)
     storage.removeItem(aside)
     store.setState(merged, true)
+  }
+}
+
+function joinKeptBeside<State>(
+  storage: Storage,
+  store: StoreApi<State>,
+  {
+    key,
+    version,
+    steps,
+    join,
+    read,
+    write,
+  }: {
+    key: string
+    version: number
+    steps: SaveSteps
+    join: JoinTabs
+    read: (saved: unknown, current: State) => State
+    write: (state: State) => unknown
+  },
+) {
+  for (let from = version - 1; from >= 1; from -= 1) {
+    const aside = `${key}.v${from}`
+    const json = storage.getItem(`${aside}${NEWEST}`)
+    const save = readSave(json)
+    if (json === null || save === null) continue
+    const older = forwardTo(save, version, steps)
+    if (older === DISCARDED) continue
+    const current = { state: write(store.getState()), version }
+    const kept = { state: older, version }
+    const before = readSave(storage.getItem(aside))
+    const base = before ? forwardTo(before, version, steps) : DISCARDED
+    const joined =
+      base === DISCARDED
+        ? join(key, current, kept, { state: {}, version })
+        : join(key, kept, current, { state: base, version })
+    store.setState(read(joined.state, store.getState()), true)
+    storage.setItem(aside, json)
+    storage.removeItem(`${aside}${NEWEST}`)
   }
 }
 
@@ -332,6 +391,15 @@ export function createSavedStore<State>(
     setAside,
     recover,
   })
+  if (join)
+    joinKeptBeside(storage, store, {
+      key,
+      version,
+      steps,
+      join,
+      read: (saved, current) => read(saved, current, setAside),
+      write,
+    })
   const reads = (from: number) => from === version || stepsBetween(from, version, steps) !== null
   followOtherTabs(store.persist, { key, reads }, otherTabs, signal)
   return store

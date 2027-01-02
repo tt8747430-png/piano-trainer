@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { isRecord, listOf, readSave, recordOf, type StoredSave } from './saved'
-import { createMemoryStorage } from './safe-storage'
+import { createMemoryStorage, guardedStorage } from './safe-storage'
 import { createSavedStore, saveNow } from './saved-store'
 
 interface Shelf {
@@ -43,6 +43,16 @@ const opened = (storage: Storage, merging = true) =>
   )
 
 const save = (state: unknown, version: number) => JSON.stringify({ state, version })
+
+class NamedSave extends Event {
+  readonly key: string | null
+  readonly newValue: string | null
+  constructor(type: string, { key = null, newValue = null }: StorageEventInit = {}) {
+    super(type)
+    this.key = key
+    this.newValue = newValue
+  }
+}
 
 describe('a saved store’s set-aside saves', () => {
   it('carries a discarded save forward, merges it into the state kept since, and renames it', () => {
@@ -215,6 +225,8 @@ it('writes at once when the page is already hidden, since it may be closing', ()
 })
 
 describe('two tabs open on one save', () => {
+  afterEach(() => void vi.unstubAllGlobals())
+
   const both = (_key: string, mine: StoredSave, theirs: StoredSave, base: StoredSave) => {
     const [here, there, before] = [mine, theirs, base].map(
       (side) => new Set(listOf(recordOf(side.state).items)),
@@ -253,5 +265,110 @@ describe('two tabs open on one save', () => {
     disk.setItem(KEY, save({ things: ['restored'] }, 1))
     saveNow()
     expect(itemsSaved()).toEqual(['restored', 'just now'])
+  })
+
+  describe('on two versions of the app', () => {
+    const openedAt = (version: number, disk: Storage) =>
+      createSavedStore(
+        { key: KEY, version, initial: EMPTY, read, steps: { ...STEPS, 3: (saved) => saved } },
+        { storage: { ...disk, length: 0 }, otherTabs: new EventTarget(), join: both },
+      )
+    const keep = (store: ReturnType<typeof openedAt>, ...items: string[]) => {
+      store.setState({ items })
+      saveNow()
+    }
+
+    it('keep what the older one went on changing once it is updated', () => {
+      const disk = createMemoryStorage()
+      disk.setItem(KEY, save({ items: ['waltz', 'hymn'] }, 3))
+      const older = openedAt(3, disk)
+      const newer = openedAt(4, disk)
+      saveNow()
+      keep(newer, 'waltz', 'study')
+      keep(older, 'waltz', 'hymn', 'carol')
+      const updated = openedAt(4, disk)
+      expect(updated.getState().items).toEqual(['waltz', 'study', 'carol'])
+      saveNow()
+      keep(updated, 'waltz', 'study')
+      expect(openedAt(4, disk).getState().items).toEqual(['waltz', 'study'])
+      keep(older, 'waltz', 'hymn', 'carol', 'gigue')
+      expect(openedAt(4, disk).getState().items).toEqual(['waltz', 'study', 'gigue'])
+    })
+
+    it('keep both when the older one had nothing saved before the newer save came', () => {
+      const disk = createMemoryStorage()
+      const older = openedAt(3, disk)
+      disk.setItem(KEY, save({ items: ['account'] }, 4))
+      keep(older, 'mine')
+      keep(older, 'mine', 'later')
+      expect(openedAt(4, disk).getState().items).toEqual(['mine', 'later', 'account'])
+    })
+  })
+
+  describe('while the device is full for one of them', () => {
+    function fullTab() {
+      vi.stubGlobal('StorageEvent', NamedSave)
+      const disk = createMemoryStorage()
+      disk.setItem(KEY, save({ items: ['waltz'] }, 3))
+      const room = { left: true }
+      const events = new EventTarget()
+      const storage = guardedStorage({
+        ...disk,
+        length: 1,
+        setItem: (key, value) => {
+          if (!room.left) throw new DOMException('full', 'QuotaExceededError')
+          disk.setItem(key, value)
+        },
+      })
+      const store = createSavedStore(
+        { key: KEY, version: 3, initial: EMPTY, read, steps: STEPS },
+        { storage, otherTabs: events, join: both },
+      )
+      const keep = (...items: string[]) => {
+        store.setState({ items })
+        saveNow()
+      }
+      const otherSaves = (...items: string[]) => disk.setItem(KEY, save({ items, merges: 0 }, 3))
+      const hear = () =>
+        events.dispatchEvent(new StorageEvent('storage', { key: KEY, newValue: disk.getItem(KEY) }))
+      const onDisk = (): unknown => recordOf(readSave(disk.getItem(KEY))?.state).items
+      const shown = () => store.getState().items
+      return { room, storage, keep, otherSaves, hear, onDisk, shown }
+    }
+
+    it('keeps the change that found no room when it hears of the other’s save', () => {
+      const { room, storage, keep, otherSaves, hear, onDisk, shown } = fullTab()
+      room.left = false
+      keep('waltz', 'mine')
+      otherSaves('waltz', 'theirs')
+      hear()
+      expect(shown()).toEqual(['waltz', 'theirs', 'mine'])
+      room.left = true
+      storage.removeItem('something else')
+      expect(onDisk()).toEqual(['waltz', 'theirs', 'mine'])
+    })
+
+    it('keeps it when it saves again before it has heard', () => {
+      const { room, keep, otherSaves, onDisk, shown } = fullTab()
+      room.left = false
+      keep('waltz', 'mine')
+      otherSaves('waltz', 'theirs')
+      room.left = true
+      keep('waltz', 'mine', 'later')
+      expect(onDisk()).toEqual(['waltz', 'theirs', 'mine', 'later'])
+      expect(shown()).toEqual(['waltz', 'theirs', 'mine', 'later'])
+    })
+
+    it('does not bring back what it removed once its own save found room', () => {
+      const { room, storage, keep, onDisk } = fullTab()
+      room.left = false
+      keep('waltz', 'mine')
+      keep('waltz')
+      keep('waltz', 'again')
+      room.left = true
+      storage.removeItem('something else')
+      keep('waltz')
+      expect(onDisk()).toEqual(['waltz'])
+    })
   })
 })
