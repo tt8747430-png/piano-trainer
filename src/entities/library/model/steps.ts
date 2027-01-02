@@ -176,4 +176,5 @@ export const LIBRARY_STEPS = {
   10: foldersBecomeCollections,
   11: playlistsRenamed,
   12: withoutFields('nextPlaylist'),
+  13: unchangedSave,
 } as const

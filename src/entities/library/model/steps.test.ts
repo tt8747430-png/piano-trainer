@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createMemoryStorage } from '@/shared/lib'
+import { createMemoryStorage, saveNow } from '@/shared/lib'
 import { createLibraryStore, LIBRARY_STORAGE_KEY, LIBRARY_VERSION } from './store'
 import {
   cardLooksGone,
@@ -343,4 +343,24 @@ describe('the library store’s steps', () => {
     store.setState({ favourites: [] })
     expect(opened(storage).getState().favourites).toEqual([])
   })
+})
+
+it('reads a version 13 save unchanged, and writes it as one an older app leaves alone', () => {
+  const state = {
+    collections: [
+      {
+        id: 'folder-1',
+        kind: 'songs',
+        name: 'Church',
+        look: { picture: 'church', paint: 'grass' },
+        parent: null,
+        items: ['bz1'],
+      },
+    ],
+    favourites: ['bz2'],
+  }
+  const storage = savedAt(13, state)
+  expect(opened(storage).getState()).toMatchObject(state)
+  saveNow()
+  expect(JSON.parse(storage.getItem(LIBRARY_STORAGE_KEY) ?? '{}').version).toBeGreaterThan(13)
 })
