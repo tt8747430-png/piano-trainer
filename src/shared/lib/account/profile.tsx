@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import type { LearnerProfile, ProfilePort } from '@/shared/api/profile'
 import type { NetResult } from '@/shared/api/network'
 import { ProfileContextOf, type ProfileContext, type ProfileState } from './profile-context'
+import { createInTurn } from '../in-turn'
 import { useOnline } from '../use-online'
 import { useAccountContext } from './context'
 import { keepGuest, keepIdentity, lastIdentity } from './last-identity'
@@ -49,10 +50,10 @@ export function ProfileProvider({ port, children }: { port: ProfilePort; childre
   useEffect(() => {
     signedInAs.current = id
   }, [id])
-  const lastSave = useRef<Promise<unknown>>(Promise.resolve())
-  const inTurn = useCallback(
-    (ask: () => Promise<NetResult<LearnerProfile>>) => {
-      const turn = async (): Promise<NetResult<LearnerProfile>> => {
+  const [inTurn] = useState(createInTurn)
+  const saving = useCallback(
+    (ask: () => Promise<NetResult<LearnerProfile>>) =>
+      inTurn(async (): Promise<NetResult<LearnerProfile>> => {
         if (!id || signedInAs.current !== id) return { ok: false, reason: 'refused' }
         const result = await ask()
         if (result.ok) {
@@ -60,12 +61,8 @@ export function ProfileProvider({ port, children }: { port: ProfilePort; childre
           setHeld({ id, state: { kind: 'ready', profile: result.value } })
         }
         return result
-      }
-      const asked = lastSave.current.then(turn, turn)
-      lastSave.current = asked
-      return asked
-    },
-    [id],
+      }),
+    [id, inTurn],
   )
   const value = useMemo<ProfileContext>(
     () => ({
@@ -76,11 +73,11 @@ export function ProfileProvider({ port, children }: { port: ProfilePort; childre
         setHeld(null)
         setAttempt((count) => count + 1)
       },
-      save: (patch) => inTurn(() => port.save(patch)),
-      uploadAvatar: (picture) => inTurn(() => port.uploadAvatar(picture)),
-      removeAvatar: () => inTurn(() => port.removeAvatar()),
+      save: (patch) => saving(() => port.save(patch)),
+      uploadAvatar: (picture) => saving(() => port.uploadAvatar(picture)),
+      removeAvatar: () => saving(() => port.removeAvatar()),
     }),
-    [state, last, port, inTurn],
+    [state, last, port, saving],
   )
   return <ProfileContextOf value={value}>{children}</ProfileContextOf>
 }
