@@ -14,12 +14,16 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { favouriteAction, MoveSheet, useSongFavourites } from '@/features/manage-items'
 import { entryTitles, type Entry, type PieceId } from '@/entities/piece'
-import { SharedPlaylistCover, SharedPlaylistShape, useGroupsData } from '@/features/share'
+import {
+  SharedPlaylistCover,
+  SharedPlaylistShape,
+  useGroupsData,
+  useSharer,
+  useShownEntries,
+} from '@/features/share'
 import { LAPTOP, unbroken, useMediaQuery, useLocale } from '@piano/ui/lib'
 import { pathTo, up, useLeaveDeleted, useSetSearch } from '@/shared/lib'
 import { useGroups } from '@/shared/lib/groups'
-import { useShownEntries } from '../model/use-shown-entries'
-import { useSharer } from '../model/use-sharer'
 import { GroupsState, ToYourGroups } from './GroupsState'
 import { SharedSongs } from './SharedSongs'
 

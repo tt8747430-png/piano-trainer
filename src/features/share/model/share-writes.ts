@@ -1,5 +1,6 @@
 import type { GroupsPort, PlaylistShare, SharedPlaylist } from '@/shared/api/groups'
 import { sameValue } from '@/shared/lib'
+import { songsKeptFor, type PlaylistNow } from './playlist-share'
 
 interface ShareWrite {
   readonly groupId: string
@@ -15,11 +16,12 @@ interface ShareOutcome {
 
 export function sharesBehind(
   shared: readonly SharedPlaylist[],
-  playlistNow: (key: string) => PlaylistShare | undefined,
+  playlistNow: (key: string) => PlaylistNow | undefined,
 ): ShareWrite[] {
   return shared.flatMap((share) => {
-    const playlist = share.mine ? playlistNow(share.playlistKey) : undefined
-    if (!playlist) return []
+    const now = share.mine ? playlistNow(share.playlistKey) : undefined
+    if (!now) return []
+    const playlist = songsKeptFor(now, share)
     const same =
       playlist.name === share.name &&
       playlist.picture === share.picture &&

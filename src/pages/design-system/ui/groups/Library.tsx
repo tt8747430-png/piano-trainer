@@ -195,7 +195,7 @@ export function Library() {
               </Button>
               <SharePlaylistSheet
                 open={open}
-                playlist={{ ...SHARED, name: t('words.songs') }}
+                playlist={{ ...SHARED, name: t('words.songs'), complete: true }}
                 onOpenChange={set}
               />
             </>

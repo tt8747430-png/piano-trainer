@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { GroupInvite } from '@/shared/api/groups'
 import type { NetFailure } from '@/shared/api/network'
-import { useBackOnline } from '@/shared/lib'
+import { useBackOnline, useStillOpen } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { useGroups } from '@/shared/lib/groups'
 import { ScreenHeader, StatusMessage, Button } from '@piano/ui'
@@ -22,6 +22,7 @@ export function JoinGroupPage() {
   const { account, ready } = useAccount()
   const port = useGroups()
   const navigate = useNavigate()
+  const stillOpen = useStillOpen()
   const [read, setRead] = useState<Read>({ kind: 'loading' })
   const [joining, setJoining] = useState(false)
   const [round, setRound] = useState(0)
@@ -45,6 +46,7 @@ export function JoinGroupPage() {
   const join = async () => {
     setJoining(true)
     const joined = await port.join(code)
+    if (!stillOpen()) return
     setJoining(false)
     if (joined.ok)
       void navigate({

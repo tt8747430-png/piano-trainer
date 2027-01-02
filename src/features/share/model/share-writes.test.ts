@@ -24,7 +24,7 @@ it('finds the shares of mine whose playlist has changed since', () => {
   const current = { ...shared, name: now.name, groupId: 'choir' }
   const theirs = { ...shared, mine: false }
   const gone = { ...shared, playlistKey: 'gone' }
-  const lists = (key: string) => (key === now.playlistKey ? now : undefined)
+  const lists = (key: string) => (key === now.playlistKey ? { ...now, complete: true } : undefined)
   expect(sharesBehind([shared, current, theirs, gone], lists)).toEqual([
     { groupId: 'class', playlist: now, canEdit: false },
   ])

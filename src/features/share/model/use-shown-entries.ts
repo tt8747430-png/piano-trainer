@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useRepertoire } from '@/entities/piece'
-import { readSharedEntries, type SharedEntry } from '@/features/share'
 import type { SharedPlaylist } from '@/shared/api/groups'
+import { readSharedEntries, type SharedEntry } from './playlist-share'
 
 export function useShownEntries(
   songs: SharedPlaylist['songs'] | undefined,

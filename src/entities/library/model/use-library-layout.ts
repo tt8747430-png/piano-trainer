@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useEditableSongs } from '@/entities/piece/@x/library'
-import { arrangeLibrary, type LibraryLayout } from './arrangement'
+import { arrangeLibrary, wholeLibrary, type LibraryLayout } from './arrangement'
 import { libraryCatalog } from './catalog'
 import { useLibrary } from './context'
 import type { LibraryState } from './store'
@@ -12,7 +12,7 @@ const selectHome = (state: LibraryState) => state.home
 const selectArchive = (state: LibraryState) => state.archive
 const selectTrash = (state: LibraryState) => state.trash
 
-export function useLibraryLayout(): LibraryLayout {
+function useArranged(arrange: typeof arrangeLibrary): LibraryLayout {
   const collections = useLibrary(selectCollections)
   const placements = useLibrary(selectPlacements)
   const playlistOrder = useLibrary(selectPlaylistOrder)
@@ -22,10 +22,14 @@ export function useLibraryLayout(): LibraryLayout {
   const kept = useEditableSongs()
   return useMemo(
     () =>
-      arrangeLibrary(
+      arrange(
         { collections, placements, playlistOrder, home, archive, trash },
         libraryCatalog(kept),
       ),
-    [collections, placements, playlistOrder, home, archive, trash, kept],
+    [arrange, collections, placements, playlistOrder, home, archive, trash, kept],
   )
 }
+
+export const useLibraryLayout = (): LibraryLayout => useArranged(arrangeLibrary)
+
+export const useWholeLibrary = (): LibraryLayout => useArranged(wholeLibrary)

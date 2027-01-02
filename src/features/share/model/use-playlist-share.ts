@@ -1,17 +1,17 @@
 import { useLocale } from '@piano/ui/lib'
-import { usePlaylistName, type ShelvedPlaylist } from '@/entities/library'
+import { usePlaylistName, useWholeLibrary, type ShelvedPlaylist } from '@/entities/library'
 import { entryTitles, useRepertoire, useSongsRepository } from '@/entities/piece'
-import type { PlaylistShare } from '@/shared/api/groups'
-import { playlistShareOf } from './playlist-share'
+import { playlistShareOf, type PlaylistNow } from './playlist-share'
 
-export function usePlaylistShare(): (playlist: ShelvedPlaylist) => PlaylistShare {
+export function usePlaylistShare(): (playlist: ShelvedPlaylist) => PlaylistNow {
   const nameOf = usePlaylistName()
   const repertoire = useRepertoire()
   const songs = useSongsRepository()
   const locale = useLocale()
+  const { playlists } = useWholeLibrary()
   return (playlist) =>
     playlistShareOf(
-      playlist,
+      playlists.find((each) => each.id === playlist.id) ?? playlist,
       nameOf(playlist),
       songs,
       (id) => {

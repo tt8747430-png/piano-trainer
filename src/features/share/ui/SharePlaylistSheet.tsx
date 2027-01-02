@@ -2,10 +2,11 @@ import { UserRound, Users } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { GROUP_NAME_MAX, type LearnerGroup, type PlaylistShare } from '@/shared/api/groups'
+import { GROUP_NAME_MAX, type LearnerGroup } from '@/shared/api/groups'
 import type { NetFailure } from '@/shared/api/network'
 import { useGroups } from '@/shared/lib/groups'
 import { Field, Picker, Group, Row, Sheet, StatusMessage, Button } from '@piano/ui'
+import { songsKeptFor, type PlaylistNow } from '../model/playlist-share'
 import { useGroupsData } from '../model/use-groups-data'
 
 type Choice = Readonly<Record<string, 'view' | 'edit' | null>>
@@ -17,7 +18,7 @@ export function SharePlaylistSheet({
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  playlist: PlaylistShare
+  playlist: PlaylistNow
 }) {
   const { t } = useTranslation(['songs', 'common'])
   const port = useGroups()
@@ -33,14 +34,13 @@ export function SharePlaylistSheet({
     setName(null)
     onOpenChange(next)
   }
-  const shared: Choice =
+  const online =
     data.kind === 'ready'
-      ? Object.fromEntries(
-          data.shared
-            .filter((each) => each.mine && each.playlistKey === playlist.playlistKey)
-            .map((each) => [each.groupId, each.canEdit ? 'edit' : 'view'] as const),
-        )
-      : {}
+      ? data.shared.filter((each) => each.mine && each.playlistKey === playlist.playlistKey)
+      : []
+  const shared: Choice = Object.fromEntries(
+    online.map((each) => [each.groupId, each.canEdit ? 'edit' : 'view'] as const),
+  )
   const chosen = (id: string) => (id in changed ? changed[id] : (shared[id] ?? null))
   const groups =
     data.kind === 'ready'
@@ -114,7 +114,14 @@ export function SharePlaylistSheet({
     const results = await Promise.all(
       changes.map(([groupId, choice]) =>
         choice
-          ? port.share(groupId, playlist, choice === 'edit')
+          ? port.share(
+              groupId,
+              songsKeptFor(
+                playlist,
+                online.find((each) => each.groupId === groupId),
+              ),
+              choice === 'edit',
+            )
           : port.unshare(groupId, playlist.playlistKey),
       ),
     )

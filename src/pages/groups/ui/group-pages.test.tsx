@@ -33,6 +33,7 @@ import { forgetVisits } from '@/shared/lib/visit-memory'
 import { AskHost, PageToolbarHost } from '@piano/ui'
 import '@/styles/index.css'
 import { GroupPage } from './GroupPage'
+import { JoinGroupPage } from './JoinGroupPage'
 import { SharedPlaylistPage } from './SharedPlaylistPage'
 
 await allLocalesReady()
@@ -89,6 +90,12 @@ async function opened(at: string, answers: Partial<GroupsPort>) {
           getParentRoute: () => shell,
           path: '/songs/groups/$groupId',
           component: GroupPage,
+        }),
+        createRoute({
+          getParentRoute: () => shell,
+          path: '/songs/groups/join',
+          validateSearch: () => ({ code: 'abcd' }),
+          component: JoinGroupPage,
         }),
         createRoute({
           getParentRoute: () => shell,
@@ -161,4 +168,40 @@ it('goes back to all groups after sharing was stopped from a group', async () =>
   await expect.poll(() => router.state.location.pathname).toBe('/songs/groups/choir')
   router.history.back()
   await expect.poll(() => router.state.location.pathname).toBe('/songs/groups')
+})
+
+it('counts only the songs this app has in a shared playlist', async () => {
+  const songs = [
+    { kind: 'built-in', id: 'house' },
+    { kind: 'built-in', id: 'gone' },
+  ]
+  await opened('/songs/groups/choir', {
+    groups: () => ok([CHOIR]),
+    shared: () => ok([{ ...EVENING, songs }]),
+    members: () => ok([]),
+  })
+  await expect.element(page.getByRole('link', { name: /Evening\s*1\D/ })).toBeVisible()
+})
+
+it('stays where the learner went while joining a group was on its way', async () => {
+  let arrive = () => {}
+  const arrived = new Promise<void>((resolve) => {
+    arrive = resolve
+  })
+  const router = await opened('/songs/groups/join', {
+    invite: () => ok({ id: 'choir', name: 'Choir', members: 1 }),
+    join: async () => {
+      await arrived
+      return ok('choir')
+    },
+    groups: () => ok([CHOIR]),
+    shared: () => ok([]),
+    members: () => ok([]),
+  })
+  await page.getByRole('button', { name: 'Join group' }).click()
+  await router.navigate({ to: '/songs/groups' })
+  await expect.element(page.getByText('Your groups')).toBeVisible()
+  arrive()
+  await new Promise((resolve) => setTimeout(resolve, 200))
+  expect(router.state.location.pathname).toBe('/songs/groups')
 })

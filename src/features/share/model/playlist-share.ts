@@ -1,5 +1,6 @@
 import type { ShelvedPlaylist } from '@/entities/library'
 import {
+  isPersonalSongId,
   readSharedSong,
   savedMusic,
   SHARED_GRID,
@@ -9,7 +10,7 @@ import {
   type SharedSong,
   type Songs,
 } from '@/entities/piece'
-import type { PlaylistShare } from '@/shared/api/groups'
+import type { PlaylistShare, SharedPlaylist } from '@/shared/api/groups'
 import type { Json } from '@/shared/api/supabase'
 import { isRecord } from '@/shared/lib'
 import { songToShare } from './played-as'
@@ -18,16 +19,25 @@ export type SharedEntry =
   | { readonly kind: 'built-in'; readonly id: PieceId }
   | { readonly kind: 'own'; readonly song: SharedSong }
 
+export interface PlaylistNow extends PlaylistShare {
+  readonly complete: boolean
+}
+
+export const songsKeptFor = (
+  { complete, ...playlist }: PlaylistNow,
+  online: SharedPlaylist | undefined,
+): PlaylistShare => (complete || !online ? playlist : { ...playlist, songs: online.songs })
+
 export function playlistShareOf(
   playlist: ShelvedPlaylist,
   name: string,
   repository: Songs,
   pieceOf: (id: PieceId) => Piece | undefined,
   titleOf: (piece: Piece) => string,
-): PlaylistShare {
+): PlaylistNow {
   const songs = playlist.items.flatMap((id): Json[] => {
     const piece = pieceOf(id)
-    if (!piece) return []
+    if (!piece) return isPersonalSongId(id) ? [] : [{ kind: 'built-in', id }]
     const shared = songToShare(repository, piece, titleOf(piece), undefined)
     if (!shared) return []
     if (shared.kind === 'piece') return [{ kind: 'built-in', id }]
@@ -49,6 +59,7 @@ export function playlistShareOf(
     picture: playlist.look.picture,
     paint: playlist.look.paint,
     songs,
+    complete: playlist.items.every((id) => pieceOf(id) || !isPersonalSongId(id)),
   }
 }
 

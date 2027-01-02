@@ -9,7 +9,8 @@ import {
   useLibrary,
   type ShelvedPlaylist,
 } from '@/entities/library'
-import { SharedPlaylistCover, useGroupsData } from '@/features/share'
+import { SharedPlaylistCover, useGroupsData, useSharer, useShownEntries } from '@/features/share'
+import type { SharedPlaylist } from '@/shared/api/groups'
 import { useSortableItem } from '@piano/ui/lib'
 import { useHoldsLine, type PlaylistHolds } from '@/widgets/collection'
 import { TILE_COLUMNS } from '../model/playlist-tiles'
@@ -67,6 +68,25 @@ function PlaylistLink({ look, ...own }: OwnPlaylist & { look: PlaylistLook }) {
   )
 }
 
+function SharedPlaylistLink({ playlist, look }: { playlist: SharedPlaylist; look: PlaylistLook }) {
+  const { t } = useTranslation('songs')
+  const sharer = useSharer()
+  const { length: count } = useShownEntries(playlist.songs)
+  return (
+    <li className="min-w-0">
+      <Row
+        as="link"
+        size="place"
+        opens={look === 'rows'}
+        title={playlist.name}
+        detail={`${t('playlist.songCount', { count })} · ${sharer(playlist)}`}
+        lead={<SharedPlaylistCover playlist={playlist} size="card" />}
+        render={<Link to="/songs/shared-playlists/$sharedId" params={{ sharedId: playlist.id }} />}
+      />
+    </li>
+  )
+}
+
 export function Playlists({
   playlists,
   look,
@@ -109,22 +129,7 @@ export function Playlists({
         )
       })}
       {shared.map((playlist) => (
-        <li key={playlist.id} className="min-w-0">
-          <Row
-            as="link"
-            size="place"
-            opens={opens}
-            title={playlist.name}
-            detail={t('shared.byLine', {
-              name: playlist.ownerName,
-              songs: t('playlist.songCount', { count: playlist.songs.length }),
-            })}
-            lead={<SharedPlaylistCover playlist={playlist} size="card" />}
-            render={
-              <Link to="/songs/shared-playlists/$sharedId" params={{ sharedId: playlist.id }} />
-            }
-          />
-        </li>
+        <SharedPlaylistLink key={playlist.id} look={look} playlist={playlist} />
       ))}
       {data.kind === 'loading' ? (
         <li key="loading" className="min-w-0 items-center">

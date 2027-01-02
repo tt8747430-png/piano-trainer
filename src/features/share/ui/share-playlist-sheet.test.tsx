@@ -32,7 +32,11 @@ it('leaves on a phone by Cancel, which keeps nothing, or by Save, which waits fo
           share,
         }}
       >
-        <SharePlaylistSheet open onOpenChange={() => undefined} playlist={PLAYLIST} />
+        <SharePlaylistSheet
+          open
+          onOpenChange={() => undefined}
+          playlist={{ ...PLAYLIST, complete: true }}
+        />
       </NoGroups>
     </SignedIn>,
   )
@@ -61,7 +65,11 @@ it('makes a group in the window itself and shares the playlist with it', async (
           share,
         }}
       >
-        <SharePlaylistSheet open onOpenChange={() => undefined} playlist={PLAYLIST} />
+        <SharePlaylistSheet
+          open
+          onOpenChange={() => undefined}
+          playlist={{ ...PLAYLIST, complete: true }}
+        />
       </NoGroups>
     </SignedIn>,
   )
