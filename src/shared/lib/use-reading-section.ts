@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
+import { scrollerOf } from '@piano/ui/lib'
 
-function lineNearTheEnd(line: number): number | null {
-  const page = document.documentElement
-  const scrollable = page.scrollHeight - page.clientHeight
-  const below = page.clientHeight - line
+function lineNearTheEnd(line: number, scroller: Element): number | null {
+  const scrollable = scroller.scrollHeight - scroller.clientHeight
+  const top = scroller === document.documentElement ? 0 : scroller.getBoundingClientRect().top
+  const below = top + scroller.clientHeight - line
   const slide = Math.min(below, scrollable)
-  const left = scrollable - window.scrollY
+  const left = scrollable - scroller.scrollTop
   return slide > 0 && left < slide ? line + below * (1 - Math.max(left, 0) / slide) : null
 }
 
@@ -17,11 +18,13 @@ export function useReadingSection(
   const key = ids.join(' ')
   useEffect(() => {
     const sections = key.split(' ').flatMap((id) => document.getElementById(id) ?? [])
+    const [first] = sections
+    const scroller = (first && scrollerOf(first)) ?? document.documentElement
     const across = new Set<Element>()
     let line: number | null = null
     const settle = () => {
       if (line === null) return
-      const sliding = lineNearTheEnd(line)
+      const sliding = lineNearTheEnd(line, scroller)
       const section =
         sliding === null
           ? sections.find((each) => across.has(each))
@@ -40,10 +43,10 @@ export function useReadingSection(
       { rootMargin: readingLine },
     )
     for (const section of sections) observer.observe(section)
-    window.addEventListener('scroll', settle, { passive: true })
+    document.addEventListener('scroll', settle, { passive: true, capture: true })
     return () => {
       observer.disconnect()
-      window.removeEventListener('scroll', settle)
+      document.removeEventListener('scroll', settle, { capture: true })
     }
   }, [key, readingLine])
   return reading
