@@ -73,6 +73,36 @@ describe('waiting for the learner', () => {
   })
 })
 
+it('silences the other hand’s long note when another mode is chosen', async () => {
+  const { audio, wait } = timed()
+  const stop = vi.spyOn(audio, 'stop')
+  const { practice, change } = await practising(audio, tappedLine('C3@0/lh C5@1 D5@4'))
+  await act(async () => practice.current.play())
+  await wait(1)
+  await act(async () => practice.current.press(midi(72), null))
+  stop.mockClear()
+  await act(async () => change({ mode: 'listen' }))
+  expect(practice.current.state.playing).toBe(false)
+  expect(stop).toHaveBeenCalled()
+})
+
+it.each(['listen', 'follow'] as const)(
+  'stops %s at once, so what sounds next is not cut off',
+  async (mode) => {
+    const { audio, wait } = timed()
+    const song = tappedLine('C5@0 C3@0/lh D5@4')
+    const { practice } = await practising(audio, song, { mode })
+    await act(async () => practice.current.play())
+    await wait(1)
+    const countIn = await act(async () => {
+      practice.current.stop()
+      return audio.play([{ kind: 'click', at: 0, accent: true }], audio.now())
+    })
+    expect(practice.current.state.playing).toBe(false)
+    expect(audio.isPlaying(countIn)).toBe(true)
+  },
+)
+
 describe('a setting changed while the music plays', () => {
   it('goes on from the beat that sounds, with no second count-in', async () => {
     const { audio, wait } = timed()

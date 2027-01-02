@@ -490,14 +490,16 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
   const rest = state.outcome === 'waiting' && state.expected.length === 0
   const due = useRef<number | null>(null)
   const expectedBy = useRef(-Infinity)
+  const accompaniment = useRef<readonly PlayHandle[]>([])
   const accompany = useEffectEvent((): number => {
     const at = due.current ?? audio.now() + PLAY_DELAY
-    audio.play(
+    const played = audio.play(
       beatGroupSounds(state.performance, state.beatGroup, { tempo, hands: alongside() }),
       at,
       gain,
       pan,
     )
+    accompaniment.current = [...accompaniment.current.filter(audio.isPlaying), played]
     if (answered && !asksNothingNext(state)) {
       due.current = null
       return CORRECT_PAUSE_MS
@@ -580,6 +582,15 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
     [audio, endSample],
   )
 
+  const asked = useRef(0)
+  useEffect(
+    () => () => {
+      asked.current++
+      if (accompaniment.current.some(audio.isPlaying)) audio.stop()
+    },
+    [audio, state.mode],
+  )
+
   const move = (event: PracticeEvent) => {
     endSample()
     due.current = null
@@ -597,10 +608,6 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
       )
     } else if (followsClock(state.mode)) setPassRequest((request) => request + 1)
   }
-  const asked = useRef(0)
-  useEffect(() => {
-    asked.current++
-  }, [state.mode])
   const begin = () => {
     endSample()
     void audio.unlock()
@@ -621,6 +628,7 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
     stop() {
       asked.current++
       endSample()
+      transport.current?.stop()
       if (waitsForNotes(state.mode)) audio.stop()
       dispatch({ type: 'stop' })
     },

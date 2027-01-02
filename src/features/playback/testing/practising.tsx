@@ -19,9 +19,8 @@ export function pretendAudio() {
   const notes: { readonly key: number; readonly at: number }[] = []
   const clicks: number[] = []
   const clock = { now: 0 }
-  let playing: PlayHandle | null = null
-  const sound = (next: PlayHandle | null) => {
-    playing = next
+  const playing = new Set<PlayHandle>()
+  const changed = () => {
     for (const listener of listeners) listener()
   }
   const audio: AudioOutput = {
@@ -41,11 +40,15 @@ export function pretendAudio() {
       clicks.push(...sounds.flatMap((each) => (each.kind === 'click' ? [at + each.at] : [])))
       heard.push(sounds.flatMap((each) => (each.kind === 'note' ? [each.midi] : [])))
       const handle = { from: at, until: at + 4 }
-      sound(handle)
+      if (sounds.length > 0) playing.add(handle)
+      changed()
       return handle
     },
-    stop: () => sound(null),
-    isPlaying: (play) => play === playing,
+    stop: () => {
+      playing.clear()
+      changed()
+    },
+    isPlaying: (play) => playing.has(play),
     onSounding: (listener) => {
       listeners.add(listener)
       return () => listeners.delete(listener)

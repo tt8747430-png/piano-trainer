@@ -157,9 +157,12 @@ export function startFollowing(
     playDue()
   }
   const stopTicking = steadyTicker(FOLLOW_INTERVAL_MS)(follow)
+  let stopped = false
 
   return {
     stop() {
+      if (stopped) return
+      stopped = true
       stopTicking()
       audio.stop()
     },

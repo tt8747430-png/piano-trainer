@@ -92,9 +92,12 @@ export function startTransport(
     stopTicking()
     stopListening()
   }
+  let stopped = false
 
   return {
     stop() {
+      if (stopped) return
+      stopped = true
       stopFollowing()
       audio.stop()
     },
