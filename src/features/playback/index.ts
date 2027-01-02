@@ -18,7 +18,7 @@ export {
 export { TAP_CLOSE, TAP_ON_TIME, type TapVerdict } from './rhythm-judge'
 export { useRhythmKeys } from './use-rhythm-keys'
 export { rhythmMarks, TAP_MARK, type RhythmRun } from './rhythm-taps'
-export { usePractice, type Practice } from './use-practice'
+export { usePractice, type PlayedPlace, type Practice } from './use-practice'
 export { mixGain, mixPan, soundMix, type Mix } from './mix'
 export {
   allPlay,

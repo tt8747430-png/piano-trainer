@@ -1,4 +1,10 @@
-import { firstPlayedBar, loopTicks, writtenBarOf, type BarRange } from '@/features/playback'
+import {
+  firstPlayedBar,
+  loopTicks,
+  writtenBarOf,
+  type BarRange,
+  type PlayedPlace,
+} from '@/features/playback'
 import type { Performance } from '@piano/music/arrangement'
 import { soundingLine, type LyricLine, type Span } from './lyric-lines'
 
@@ -57,18 +63,23 @@ function comingAfter(
 }
 
 export function sungPlace(
-  performance: Performance,
+  written: Performance,
   lines: readonly LyricLine[],
-  at: { readonly bar: number; readonly played: Span; readonly written: Span },
+  { performance, bar: now }: PlayedPlace,
+  at: Span,
   loop: BarRange | null,
 ): SungPlace | null {
   const lineOf = new Map<number, LyricLine>()
   for (const line of lines) for (const bar of line.bars) lineOf.set(bar, line)
   const lineAt = (played: number) => lineOf.get(writtenBarOf(performance, played))
+  const writtenStart = (played: number) => {
+    const bar = writtenBarOf(performance, played)
+    return written.bars[firstPlayedBar(written, bar) ?? bar]?.startTick ?? 0
+  }
   const verseAt = (line: LyricLine, played: number) => verseSung(performance, lineOf, line, played)
-  const next = comingAfter(performance, lineOf, at.bar, loop)
-  const here = lineAt(at.bar)
-  if (next && next.line !== here && soundingLine([next.line], at.written) === 0) {
+  const next = comingAfter(performance, lineOf, now, loop)
+  const here = lineAt(now)
+  if (next && next.line !== here && soundingLine([next.line], at) === 0) {
     const coming = comingAfter(performance, lineOf, next.bar, loop)
     return {
       kind: 'line',
@@ -79,20 +90,20 @@ export function sungPlace(
   if (here?.sung)
     return {
       kind: 'line',
-      ...verseAt(here, at.bar),
+      ...verseAt(here, now),
       coming: next && verseAt(next.line, next.bar),
     }
   if (!next) return null
   const coming = verseAt(next.line, next.bar)
-  let start = at.bar
+  let start = now
   while (start > (loop?.first ?? 0) && !lineAt(start - 1)?.sung) start--
   const from = performance.bars[start]?.startTick ?? 0
   const reached = performance.bars[next.bar]?.startTick ?? 0
-  const written = firstPlayedBar(performance, writtenBarOf(performance, next.bar)) ?? next.bar
   const word = next.line.words[coming.verse]?.[0]?.at ?? next.line.from
   const passage = loop ? loopTicks(performance, loop) : null
-  const round = passage && next.bar <= at.bar ? passage.to - passage.from : 0
-  const to = reached + word - (performance.bars[written]?.startTick ?? 0) + round
-  const progress = to > from ? (at.played.to - from) / (to - from) : 1
+  const round = passage && next.bar <= now ? passage.to - passage.from : 0
+  const to = reached + word - writtenStart(next.bar) + round
+  const heard = (performance.bars[now]?.startTick ?? 0) + at.to - writtenStart(now)
+  const progress = to > from ? (heard - from) / (to - from) : 1
   return { kind: 'wait', coming, progress: Math.min(1, Math.max(0, progress)) }
 }

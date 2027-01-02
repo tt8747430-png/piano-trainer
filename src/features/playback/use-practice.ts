@@ -95,11 +95,17 @@ export interface PracticeSetup {
   readonly onEnd?: () => void
 }
 
+export interface PlayedPlace {
+  readonly performance: Performance
+  readonly bar: number
+}
+
 export interface Practice {
   readonly state: PracticeState
   readonly passTempo: number | null
   readonly clock: (() => Tick | null) | null
   readonly ahead?: () => readonly number[]
+  readonly played: PlayedPlace
   readonly counting: number | null
   readonly rhythm: RhythmRun | null
   play(): void
@@ -671,6 +677,10 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
   const began = backTarget(state)
   return {
     state,
+    played: {
+      performance: state.performance,
+      bar: state.performance.beatGroups[state.beatGroup]?.bar ?? 0,
+    },
     backBar: began > 0 ? (state.performance.beatGroups[began]?.bar ?? null) : null,
     passTempo: clocked || following ? passTempo : null,
     clock: clocked || following ? clock : null,

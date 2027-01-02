@@ -1,7 +1,13 @@
 import type { SheetHeader } from '@/entities/piece'
 import { useMemo } from 'react'
 import type { MusicView, ScoreViewSettings } from '@/entities/settings'
-import { beatGroupFrom, playedBeatCells, useBeat, type BarRange } from '@/features/playback'
+import {
+  beatGroupFrom,
+  playedBeatCells,
+  useBeat,
+  type BarRange,
+  type PlayedPlace,
+} from '@/features/playback'
 import type { Performance } from '@piano/music/arrangement'
 import type { Tick } from '@piano/music'
 import { beatSpan } from '../model/beat-span'
@@ -20,6 +26,7 @@ export function SongChartView({
   headings,
   beatGroup,
   clock,
+  played,
   playing,
   onJump,
   loop,
@@ -34,6 +41,7 @@ export function SongChartView({
   headings: readonly string[]
   beatGroup: number
   clock: (() => Tick | null) | null
+  played?: PlayedPlace
   playing: boolean
   onJump: (beatGroup: number) => void
   loop: BarRange | null
@@ -108,6 +116,7 @@ export function SongChartView({
           performance={performance}
           bars={bars}
           beat={beat}
+          played={played ?? { performance, bar: beat.bar }}
           span={span}
           loop={loop}
           words={look.lyrics}

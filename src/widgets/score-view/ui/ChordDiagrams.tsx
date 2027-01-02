@@ -1,7 +1,7 @@
 import type { SheetHeader } from '@/entities/piece'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { BarRange, CellBar, PlayedBeat } from '@/features/playback'
+import type { BarRange, CellBar, PlayedBeat, PlayedPlace } from '@/features/playback'
 import { LANDSCAPE_PHONE, useMediaQuery } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
 import type { Tick } from '@piano/music'
@@ -19,6 +19,7 @@ export function ChordDiagrams({
   performance,
   bars,
   beat,
+  played,
   span,
   loop,
   words,
@@ -31,6 +32,7 @@ export function ChordDiagrams({
   performance: Performance
   bars: readonly CellBar[]
   beat: PlayedBeat
+  played: PlayedPlace
   span: { readonly played: Span; readonly written: Span }
   loop: BarRange | null
   words: boolean
@@ -41,7 +43,7 @@ export function ChordDiagrams({
   const { t } = useTranslation('player')
   const onSide = useMediaQuery(LANDSCAPE_PHONE)
   const lines = useMemo(() => lyricLines(performance), [performance])
-  const place = words ? sungPlace(performance, lines, { bar: beat.bar, ...span }, loop) : null
+  const place = words ? sungPlace(performance, lines, played, span.written, loop) : null
   const sung = place ? <SungLines place={place} written={span.written} /> : null
   return (
     <section

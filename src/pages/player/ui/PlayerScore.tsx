@@ -74,6 +74,7 @@ export function PlayerScore({
         headings={headings}
         beatGroup={beatGroup}
         clock={practice.clock}
+        played={practice.played}
         playing={playing}
         onJump={practice.jumpToBeatGroup}
         loop={player.loop}
