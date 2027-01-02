@@ -1,12 +1,12 @@
-import { useState } from 'react'
+import { create } from 'zustand'
+import { useAccount } from '@/shared/lib/account'
 
-let draft = ''
+const useDrafts = create<Readonly<Record<string, string>>>()(() => ({}))
 
 export function useFeedbackDraft() {
-  const [text, setText] = useState(draft)
-  const write = (next: string) => {
-    draft = next
-    setText(next)
-  }
+  const { account } = useAccount()
+  const learner = account?.id ?? ''
+  const text = useDrafts((drafts) => drafts[learner] ?? '')
+  const write = (next: string) => useDrafts.setState({ [learner]: next })
   return [text, write] as const
 }

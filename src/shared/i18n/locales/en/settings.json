@@ -126,7 +126,6 @@
     "confirm": "Restore"
   },
   "bars": {
-    "selectToolbar": "Selection toolbar",
     "swipeActions": "Swipe actions",
     "songs": "Songs and playlists",
     "swipeInfo": "Archive and Delete happen at once. For a few seconds you can take them back with Undo.",

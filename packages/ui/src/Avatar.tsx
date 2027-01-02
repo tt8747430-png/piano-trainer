@@ -1,4 +1,5 @@
 import { UserRound } from 'lucide-react'
+import { useState } from 'react'
 import { cn } from './lib/cn'
 import { BUILT_IN_AVATARS, isBuiltInAvatar } from './avatars'
 import { PAINT } from './paint'
@@ -23,6 +24,7 @@ export function Avatar({
   picture?: string | null
   className?: string
 }) {
+  const [unloaded, setUnloaded] = useState<string | null>(null)
   const initial = name ? (Array.from(name.trim())[0] ?? '').toLocaleUpperCase() : ''
   const builtIn = isBuiltInAvatar(picture) ? BUILT_IN_AVATARS[picture] : null
   const Icon = builtIn?.icon
@@ -41,8 +43,13 @@ export function Avatar({
         className,
       )}
     >
-      {picture && isAddress(picture) ? (
-        <img src={picture} alt="" className="size-full object-cover" />
+      {picture && isAddress(picture) && picture !== unloaded ? (
+        <img
+          src={picture}
+          alt=""
+          className="size-full object-cover"
+          onError={() => setUnloaded(picture)}
+        />
       ) : Icon ? (
         <Icon className="size-[55%]" />
       ) : (

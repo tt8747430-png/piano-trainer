@@ -45,14 +45,25 @@ export function ProfileProvider({ port, children }: { port: ProfilePort; childre
       })
     else if (ready && !unreadable && !account) keepGuest()
   }, [account, ready, unreadable, state])
-  const kept = useCallback(
-    async (asked: Promise<NetResult<LearnerProfile>>) => {
-      const result = await asked
-      if (result.ok && id) {
-        saves.current += 1
-        setHeld({ id, state: { kind: 'ready', profile: result.value } })
+  const signedInAs = useRef(id)
+  useEffect(() => {
+    signedInAs.current = id
+  }, [id])
+  const lastSave = useRef<Promise<unknown>>(Promise.resolve())
+  const inTurn = useCallback(
+    (ask: () => Promise<NetResult<LearnerProfile>>) => {
+      const turn = async (): Promise<NetResult<LearnerProfile>> => {
+        if (!id || signedInAs.current !== id) return { ok: false, reason: 'refused' }
+        const result = await ask()
+        if (result.ok) {
+          saves.current += 1
+          setHeld({ id, state: { kind: 'ready', profile: result.value } })
+        }
+        return result
       }
-      return result
+      const asked = lastSave.current.then(turn, turn)
+      lastSave.current = asked
+      return asked
     },
     [id],
   )
@@ -65,11 +76,11 @@ export function ProfileProvider({ port, children }: { port: ProfilePort; childre
         setHeld(null)
         setAttempt((count) => count + 1)
       },
-      save: (patch) => kept(port.save(patch)),
-      uploadAvatar: (picture) => kept(port.uploadAvatar(picture)),
-      removeAvatar: () => kept(port.removeAvatar()),
+      save: (patch) => inTurn(() => port.save(patch)),
+      uploadAvatar: (picture) => inTurn(() => port.uploadAvatar(picture)),
+      removeAvatar: () => inTurn(() => port.removeAvatar()),
     }),
-    [state, last, port, kept],
+    [state, last, port, inTurn],
   )
   return <ProfileContextOf value={value}>{children}</ProfileContextOf>
 }

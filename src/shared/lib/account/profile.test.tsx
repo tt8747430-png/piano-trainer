@@ -125,3 +125,41 @@ it('keeps the name just saved when an older read answers after it', async () => 
   await new Promise((resolve) => setTimeout(resolve, 50))
   await expect.element(getByText('Clara Schumann')).toBeVisible()
 })
+
+it('saves one change after another, so the last one pressed is the one kept', async () => {
+  const read = await clara.read()
+  if (!read.ok) throw new Error('Clara is read')
+  const asked: string[] = []
+  const answers: (() => void)[] = []
+  const port: ProfilePort = {
+    ...clara,
+    save: ({ name = '' }) => {
+      asked.push(name)
+      return new Promise((resolve) =>
+        answers.push(() => resolve({ ok: true, value: { ...read.value, name } })),
+      )
+    },
+  }
+  function Names() {
+    const { save } = useLearnerProfile()
+    return ['First', 'Second'].map((name) => (
+      <button key={name} type="button" onClick={() => void save({ name })}>
+        {name}
+      </button>
+    ))
+  }
+  const { getByRole, getByText } = await render(
+    <SignedIn profile={port}>
+      <Name />
+      <Names />
+    </SignedIn>,
+  )
+  await expect.element(getByText('Clara')).toBeVisible()
+  await getByRole('button', { name: 'First' }).click()
+  await getByRole('button', { name: 'Second' }).click()
+  expect(asked).toEqual(['First'])
+  answers[0]?.()
+  await expect.poll(() => asked).toEqual(['First', 'Second'])
+  answers[1]?.()
+  await expect.element(getByRole('paragraph')).toHaveTextContent('Second')
+})
