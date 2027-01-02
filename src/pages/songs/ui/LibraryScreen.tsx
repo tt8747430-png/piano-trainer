@@ -213,9 +213,7 @@ export function LibraryScreen({
           />
         </div>
       ) : null}
-      {page.select.on && (empty || laptop) ? (
-        <SelectionBar page={page} playlist={playlist} />
-      ) : null}
+      {page.select.on && empty ? <SelectionBar page={page} playlist={playlist} /> : null}
       <LibraryDialogs page={page} playlist={playlist} />
       {shared ? null : ownImport.view}
       {drop.panel}

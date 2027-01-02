@@ -54,7 +54,6 @@ export interface LibraryItem {
   readonly name: string
   readonly detail: string
   readonly group: string
-  readonly section?: LibrarySection
   readonly stage?: Stage
   readonly modes?: readonly KeyMode[]
   readonly texture?: PatternTexture
@@ -188,14 +187,13 @@ export function libraryShown(
     [RECENT]: items.filter(used).length,
   }
   for (const item of items) counts[item.group] = (counts[item.group] ?? 0) + 1
-  const sectionOf = (item: LibraryItem): LibrarySection =>
-    item.section ?? {
-      id: item.group,
-      name:
-        item.group === PERSONAL || item.group === HIDDEN
-          ? names[item.group]
-          : (groups.find((group) => group.id === item.group)?.name ?? item.group),
-    }
+  const sectionOf = (item: LibraryItem): LibrarySection => ({
+    id: item.group,
+    name:
+      item.group === PERSONAL || item.group === HIDDEN
+        ? names[item.group]
+        : (groups.find((group) => group.id === item.group)?.name ?? item.group),
+  })
   const runs = new Map<string, { section: LibrarySection; at: number; items: LibraryItem[] }>()
   items.forEach((item, at) => {
     const section = sectionOf(item)

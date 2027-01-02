@@ -18,5 +18,6 @@ export type {
   PublicRating,
   Published,
   PublicSort,
+  ReportOutcome,
   ReportReason,
 } from './types'

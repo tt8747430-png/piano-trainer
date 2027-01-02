@@ -1,7 +1,12 @@
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { REPORT_REASONS, type PublicKind, type ReportReason } from '@/shared/api/public-library'
+import {
+  REPORT_REASONS,
+  type PublicKind,
+  type ReportOutcome,
+  type ReportReason,
+} from '@/shared/api/public-library'
 import { useOnline } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
@@ -26,7 +31,7 @@ export function ReportDialog({
   const online = useOnline()
   const [reason, setReason] = useState<ReportReason>('not-theirs')
   const [note, setNote] = useState('')
-  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle')
+  const [state, setState] = useState<'idle' | 'sending' | ReportOutcome | 'failed'>('idle')
   const [item, setItem] = useState(itemId)
   if (item !== itemId) {
     setItem(itemId)
@@ -36,8 +41,9 @@ export function ReportDialog({
   const send = async () => {
     setState('sending')
     const result = await library.report(itemId, reason, note.trim())
-    setState(result.ok ? 'sent' : 'failed')
+    setState(result.ok ? result.value : 'failed')
   }
+  const answered = state === 'sent' || state === 'already'
   const problem = !online ? t('public.offline') : state === 'failed' ? t('public.failed') : null
   return (
     <Dialog
@@ -45,16 +51,16 @@ export function ReportDialog({
       onOpenChange={(next) => {
         onOpenChange(next)
         if (next) return
-        if (state === 'sent') {
+        if (answered) {
           setReason('not-theirs')
           setNote('')
         }
         setState('idle')
       }}
       title={t(kind === 'song' ? 'public.reportTitle' : 'public.reportPatternTitle')}
-      dismiss={state === 'sent' ? 'done' : 'cancel'}
+      dismiss={answered ? 'done' : 'cancel'}
       submit={
-        account && state !== 'sent'
+        account && !answered
           ? {
               label: t('public.send'),
               onSubmit: () => void send(),
@@ -68,15 +74,15 @@ export function ReportDialog({
       <p role="status" className="text-sm text-pretty text-muted-foreground">
         {!account
           ? t('public.signInToReport')
-          : state === 'sent'
-            ? t('public.reported')
+          : answered
+            ? t(state === 'sent' ? 'public.reported' : 'public.alreadyReported')
             : t('public.reportBody')}
       </p>
       {!account ? (
         <Button size="large" render={<Link to="/account/sign-in" />}>
           {t('public.signIn')}
         </Button>
-      ) : state === 'sent' ? null : (
+      ) : answered ? null : (
         <>
           <Choice
             look="chips"

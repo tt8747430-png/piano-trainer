@@ -7,6 +7,7 @@ export { PlaylistRow } from './ui/PlaylistRow'
 export { LibraryDnd } from './ui/LibraryDnd'
 export { RowInHand, SelectRow } from './ui/SelectRow'
 export { SongCardFace, SongRow } from './ui/SongRow'
+export { useSongStanding } from './ui/use-song-status'
 export { SongCredit, SongTable } from './ui/SongTable'
 
 export { SortableRows } from './ui/SortableRows'

@@ -1,5 +1,5 @@
 import { WORD_BREAK } from '@piano/ui/lib'
-import { type NetOptions, statusError } from '../network'
+import { KEY_TAKEN, type NetOptions, statusError } from '../network'
 import {
   requestsTo,
   answered,
@@ -264,14 +264,10 @@ export function createSupabasePublicLibrary(backend: Backend, options?: NetOptio
       }),
     report: (id, reason, note) =>
       ask(async (client) => {
-        accepted(
-          await client
-            .from('public_reports')
-            .upsert(
-              { item_id: id, reason, note },
-              { onConflict: 'item_id,reporter_id', ignoreDuplicates: true },
-            ),
-        )
+        const response = await client.from('public_reports').insert({ item_id: id, reason, note })
+        if (response.error?.code === KEY_TAKEN) return 'already'
+        accepted(response)
+        return 'sent'
       }),
     rate: (id, stars) =>
       ask(async (client) => {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { NetFailure } from '@/shared/api/network'
 import type { PublicEntry, PublicKind, PublicSort } from '@/shared/api/public-library'
-import { useOnline } from '@/shared/lib'
+import { useBackOnline } from '@/shared/lib'
 import { usePublicLibrary } from '@/shared/lib/public-library'
 import { browseForgiving } from './browse-forgiving'
 import { EXPLORE_TAGS, type ExploreCategory } from './explore-view'
@@ -31,7 +31,6 @@ export function useExploreBrowse({ cat, sort, q }: BrowseAsk): {
   retry: () => void
 } {
   const library = usePublicLibrary()
-  const online = useOnline()
   const [attempt, setAttempt] = useState(0)
   const [answer, setAnswer] = useState<{ readonly list: string; readonly browse: Browse } | null>(
     null,
@@ -57,9 +56,9 @@ export function useExploreBrowse({ cat, sort, q }: BrowseAsk): {
       current = false
       clearTimeout(timer)
     }
-  }, [library, cat, sort, q, online, list])
-  return {
-    browse: answer?.list === list ? answer.browse : LOADING,
-    retry: () => setAttempt((n) => n + 1),
-  }
+  }, [library, cat, sort, q, list])
+  const browse = answer?.list === list ? answer.browse : LOADING
+  const retry = () => setAttempt((n) => n + 1)
+  useBackOnline(browse.kind === 'failed' && browse.reason === 'offline', retry)
+  return { browse, retry }
 }

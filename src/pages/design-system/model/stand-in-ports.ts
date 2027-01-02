@@ -40,7 +40,7 @@ export const PUBLIC_LIBRARY: PublicLibrary = {
   unpublish: done,
   mine: () => answer([]),
   save: () => answer(1),
-  report: done,
+  report: () => answer('sent'),
   rate: (_id, stars) => answer({ average: stars, count: 1 }),
   myRating: () => answer(null),
 }

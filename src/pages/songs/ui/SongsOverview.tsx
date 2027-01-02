@@ -12,6 +12,7 @@ import { useLibraryPage, usePending } from '../model/use-library-page'
 import { useLibraryView } from '../model/use-library-view'
 import { AllSongsShelf } from './AllSongsShelf'
 import { ExploreShelf } from './ExploreShelf'
+import { LibraryHeader } from './LibraryHeader'
 import { LibraryDialogs } from './LibraryDialogs'
 import { SongLibraryEmpty } from './SongLibraryEmpty'
 import { LibraryScreen } from './LibraryScreen'
@@ -56,6 +57,10 @@ function SongsPhone({
   const { t } = useTranslation(['songs', 'common'])
   const tablet = useMediaQuery(TABLET)
   const show = useSetSearch<SongsHome>()
+  const find = (next: string) => {
+    if (!next.trim()) page.select.exit()
+    show({ q: next })
+  }
   const query = q.trim()
   const page = useLibraryPage(null, { ...NO_FILTER, q }, { window })
   const recent = useLibraryView(null, NO_FILTER, { lists: 'songs', order: LATEST })
@@ -64,23 +69,22 @@ function SongsPhone({
   useKeepSharesCurrent(groups.data, groups.reload)
   const empty = !query && page.view.playlists.length === 0 && page.view.scope.length === 0
   const search = empty ? null : (
-    <SearchBox
-      value={q}
-      onChange={(next) => show({ q: next })}
-      label={t('all.search')}
-      screen={t('title')}
-    />
+    <SearchBox value={q} onChange={find} label={t('all.search')} screen={t('title')} />
   )
   return (
     <div className="flex flex-col gap-4 pb-24 print:pb-0">
-      <ScreenHeader
-        title={t('title')}
-        titleStyle="large"
-        tools={<NewActions page={page} playlist={null} onImport={onImport} />}
-      />
+      {page.select.on ? (
+        <LibraryHeader page={page} playlist={null} />
+      ) : (
+        <ScreenHeader
+          title={t('title')}
+          titleStyle="large"
+          tools={<NewActions page={page} playlist={null} onImport={onImport} />}
+        />
+      )}
       {search ? <div className="-mt-2">{search}</div> : null}
       {query ? (
-        <SongsFound page={page} query={query} onClear={() => show({ q: '' })} />
+        <SongsFound page={page} query={query} onClear={() => find('')} />
       ) : empty ? (
         <div className="flex flex-col gap-8">
           <SongLibraryEmpty page={page} place="home" filter={NO_FILTER} onClear={() => undefined} />

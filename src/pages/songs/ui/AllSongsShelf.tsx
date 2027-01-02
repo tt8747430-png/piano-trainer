@@ -1,26 +1,36 @@
 import { useLocale, unbroken } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { entryTitles, factsOf, PieceLink, useRepertoire, type Entry } from '@/entities/piece'
-import { useProgress, isLearned } from '@/entities/progress'
-import { pieceStepId } from '@/entities/step'
-import { printedBarNumber, barsCounted } from '@piano/music'
+import { entryTitles, PieceLink, type Entry } from '@/entities/piece'
 import { Group, ProgressBar, Shelf, ShelfItem } from '@piano/ui'
 import { PieceCover } from '@/entities/library'
+import { useSongStanding } from '@/widgets/collection'
 
 const SHOWN = 8
 
+function ShelvedSong({ entry }: { entry: Entry }) {
+  const locale = useLocale()
+  const { status, stopped } = useSongStanding(entry)
+  return (
+    <PieceLink
+      entry={entry}
+      className="flex flex-col gap-2 rounded-inner text-foreground focus-visible:outline-offset-2"
+    >
+      <PieceCover entry={entry} size="wide" />
+      <span className="line-clamp-3 text-sm leading-tight font-semibold wrap-break-word">
+        {unbroken(entryTitles(entry, locale).primary)}
+      </span>
+      {stopped ? (
+        <ProgressBar tone="blue" done={stopped.at} total={stopped.bars} className="flex-none" />
+      ) : null}
+      <span className="-mt-0.5 text-sm text-muted-foreground">{status}</span>
+    </PieceLink>
+  )
+}
+
 export function AllSongsShelf({ songs }: { songs: readonly Entry[] }) {
   const { t } = useTranslation('songs')
-  const locale = useLocale()
-  const plays = useProgress((state) => state.songs)
-  const learned = useProgress((state) => state.learned)
-  const repertoire = useRepertoire()
   if (songs.length === 0) return null
-  const barsOf = (id: string) => {
-    const piece = repertoire.piece(id)
-    return piece ? factsOf(piece).bars : []
-  }
   return (
     <Group
       level="section"
@@ -29,37 +39,11 @@ export function AllSongsShelf({ songs }: { songs: readonly Entry[] }) {
       action={{ label: t('all.seeAll'), render: <Link to="/songs/all" /> }}
     >
       <Shelf>
-        {songs.slice(0, SHOWN).map((entry) => {
-          const play = plays[entry.id]
-          const done = isLearned(learned, pieceStepId(entry.id))
-          const partway = !done && play !== undefined && play.at > 0
-          return (
-            <ShelfItem key={entry.id} className="w-33">
-              <PieceLink
-                entry={entry}
-                className="flex flex-col gap-2 rounded-inner text-foreground focus-visible:outline-offset-2"
-              >
-                <PieceCover entry={entry} size="wide" />
-                <span className="line-clamp-3 text-sm leading-tight font-semibold wrap-break-word">
-                  {unbroken(entryTitles(entry, locale).primary)}
-                </span>
-                {partway ? (
-                  <ProgressBar tone="blue" done={play.at} total={play.bars} className="flex-none" />
-                ) : null}
-                <span className="-mt-0.5 text-sm text-muted-foreground">
-                  {done
-                    ? t('all.learned')
-                    : partway
-                      ? t('continue.bar', {
-                          bar: printedBarNumber(barsOf(entry.id), play.at, play.pickup),
-                          total: barsCounted(play.bars, play.pickup),
-                        })
-                      : t('row.notStarted')}
-                </span>
-              </PieceLink>
-            </ShelfItem>
-          )
-        })}
+        {songs.slice(0, SHOWN).map((entry) => (
+          <ShelfItem key={entry.id} className="w-33">
+            <ShelvedSong entry={entry} />
+          </ShelfItem>
+        ))}
       </Shelf>
     </Group>
   )

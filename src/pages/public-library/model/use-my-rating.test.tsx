@@ -20,11 +20,10 @@ function answersLater() {
       }),
   }
   const onFailed = vi.fn()
+  const onRated = vi.fn()
   const shown = () =>
-    renderHook(() =>
-      useMyRating(library, { itemId: 'a', signedIn: true, onRated: () => undefined, onFailed }),
-    )
-  return { reads, rates, shown, onFailed }
+    renderHook(() => useMyRating(library, { itemId: 'a', signedIn: true, onRated, onFailed }))
+  return { reads, rates, shown, onFailed, onRated }
 }
 
 it('keeps the stars just given when the older rating arrives after them', async () => {
@@ -46,4 +45,15 @@ it('ignores the failure of a rating that was changed since', async () => {
   await act(() => rates[0]?.(OFFLINE))
   expect(result.current.mine).toBe(4)
   expect(onFailed).not.toHaveBeenCalled()
+})
+
+it('tells the page of a saved rating though a later one fails', async () => {
+  const { rates, shown, onRated } = answersLater()
+  const { result, act } = await shown()
+  await act(() => result.current.rate(4))
+  await act(() => result.current.rate(5))
+  await act(() => rates[0]?.(RATED))
+  await act(() => rates[1]?.(OFFLINE))
+  expect(onRated).toHaveBeenCalledExactlyOnceWith(RATED.value)
+  expect(result.current.mine).toBe(4)
 })

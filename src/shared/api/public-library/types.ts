@@ -2,6 +2,8 @@ import type { NetResult } from '../network'
 
 export const DESCRIPTION_MAX = 500
 
+export type ReportOutcome = 'sent' | 'already'
+
 export type PublicSort = 'new' | 'saved' | 'rated'
 
 export const PUBLIC_TYPES = ['original', 'arrangement', 'other'] as const
@@ -94,7 +96,7 @@ export interface PublicLibrary {
   unpublish(sourceId: string): Promise<NetResult<void>>
   mine(): Promise<NetResult<readonly Published[]>>
   save(id: string): Promise<NetResult<number>>
-  report(id: string, reason: ReportReason, note: string): Promise<NetResult<void>>
+  report(id: string, reason: ReportReason, note: string): Promise<NetResult<ReportOutcome>>
   rate(id: string, stars: number): Promise<NetResult<PublicRating>>
   myRating(id: string): Promise<NetResult<number | null>>
 }

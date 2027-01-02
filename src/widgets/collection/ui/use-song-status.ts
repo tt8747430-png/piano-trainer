@@ -1,12 +1,24 @@
 import { useLocale } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import { factsOf, isPiece, type Entry } from '@/entities/piece'
-import { selectIsLearned, selectPractised, selectSongPlay, useProgress } from '@/entities/progress'
+import {
+  selectIsLearned,
+  selectPractised,
+  selectSongPlay,
+  useProgress,
+  type SongPlay,
+} from '@/entities/progress'
 import { pieceStepId } from '@/entities/step'
 import { daySaid, useNow } from '@/shared/lib'
 import { printedBarNumber, barsCounted } from '@piano/music'
 
-export function useSongStanding(entry: Entry): { status: string; when: string | null } {
+interface SongStanding {
+  readonly status: string
+  readonly when: string | null
+  readonly stopped: SongPlay | undefined
+}
+
+export function useSongStanding(entry: Entry): SongStanding {
   const { t } = useTranslation(['songs', 'common'])
   const locale = useLocale()
   const now = useNow()
@@ -14,7 +26,7 @@ export function useSongStanding(entry: Entry): { status: string; when: string | 
   const at = useProgress((state) => selectPractised(state)[entry.id])
   const play = useProgress(selectSongPlay(entry.id))
   const { added } = entry
-  const stopped = play && play.at > 0 && play.at < play.bars ? play : undefined
+  const stopped = !learned && play && play.at > 0 && play.at < play.bars ? play : undefined
   const status = learned
     ? t('common:learned.done')
     : stopped
@@ -34,7 +46,7 @@ export function useSongStanding(entry: Entry): { status: string; when: string | 
     : added
       ? t('row.added', { when: daySaid(added, locale, now, false) })
       : null
-  return { status, when }
+  return { status, when, stopped }
 }
 
 export function useSongStatus(entry: Entry): string {

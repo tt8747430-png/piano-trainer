@@ -17,7 +17,14 @@ import { ReportDialog } from './ReportDialog'
 
 await allLocalesReady()
 
-const library = createSupabasePublicLibrary(() => Promise.reject(new Error('no server')))
+const waiting: ((outcome: 'sent' | 'already') => void)[] = []
+const library = {
+  ...createSupabasePublicLibrary(() => Promise.reject(new Error('no server'))),
+  report: () =>
+    new Promise<{ ok: true; value: 'sent' | 'already' }>((done) => {
+      waiting.push((value) => done({ ok: true, value }))
+    }),
+}
 
 function Songs() {
   const [itemId, setItemId] = useState('')
@@ -43,12 +50,16 @@ function Songs() {
   )
 }
 
-it('keeps what is written about one song out of the report on the next', async () => {
+const opened = async () => {
   const router = createRouter({
     routeTree: createRootRoute({ component: Songs }),
     history: createMemoryHistory({ initialEntries: ['/'] }),
   })
   await render(<RouterProvider router={router} />)
+}
+
+it('keeps what is written about one song out of the report on the next', async () => {
+  await opened()
   const note = page.getByRole('textbox')
   const report = async (song: string) => {
     await page.getByRole('button', { name: song }).click()
@@ -66,4 +77,12 @@ it('keeps what is written about one song out of the report on the next', async (
   await cancel()
   await report('Second')
   await expect.element(note).toHaveValue('')
+})
+
+it('says when a report was sent before', async () => {
+  await opened()
+  await page.getByRole('button', { name: 'First' }).click()
+  await page.getByRole('button', { name: 'Send report' }).click()
+  waiting.pop()?.('already')
+  await expect.element(page.getByText(/already reported this/)).toBeVisible()
 })

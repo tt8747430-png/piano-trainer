@@ -5,6 +5,7 @@ import { useFirstRows } from '../model/use-first-rows'
 import { songKey, type LibraryPage } from '../model/use-library-page'
 import { LibraryBrowse } from './LibraryBrowse'
 import { LibrarySelect } from './LibrarySelect'
+import { SelectionBar } from './SelectionBar'
 import { songActions } from './row-actions'
 import { SongSort } from './SongSort'
 
@@ -20,13 +21,9 @@ export function SongLibraryTable({
   const { t } = useTranslation(['songs', 'common'])
   const { view, select } = page
   const firstRows = useFirstRows()
-  return (
-    <div className="flex flex-col gap-6">
-      {noPlaylists || view.playlists.length === 0 ? null : select.on ? (
-        <LibrarySelect page={page} playlist={playlist} playlistsOnly />
-      ) : (
-        <LibraryBrowse page={page} playlistsOnly />
-      )}
+  const withPlaylists = !noPlaylists && view.playlists.length > 0
+  const songs = (
+    <>
       {view.songs.length > 0 ? (
         <SongTable
           label={t('table.songs')}
@@ -49,6 +46,21 @@ export function SongLibraryTable({
           }}
         />
       ) : null}
+      {select.on ? <SelectionBar page={page} playlist={playlist} /> : null}
+    </>
+  )
+  return (
+    <div className="flex flex-col gap-6">
+      {withPlaylists && select.on ? (
+        <LibrarySelect page={page} playlist={playlist} playlistsOnly>
+          {songs}
+        </LibrarySelect>
+      ) : (
+        <>
+          {withPlaylists ? <LibraryBrowse page={page} playlistsOnly /> : null}
+          {songs}
+        </>
+      )}
     </div>
   )
 }

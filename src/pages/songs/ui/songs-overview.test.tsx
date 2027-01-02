@@ -12,7 +12,9 @@ import {
   CollectionsProvider,
   composeCollections,
   createLibraryStore,
+  DEFAULT_PLAYLIST_LOOK,
   LibraryStoreProvider,
+  type LibraryState,
 } from '@/entities/library'
 import {
   catalogSongSource,
@@ -60,8 +62,18 @@ const MIDI_FILE = new File(
 const was = { width: window.innerWidth, height: window.innerHeight }
 afterEach(() => page.viewport(was.width, was.height))
 
-const opened = async () => {
+const HELD = {
+  id: 'mine-1',
+  kind: 'songs',
+  name: 'Held',
+  parent: null,
+  look: DEFAULT_PLAYLIST_LOOK,
+  items: ['house'],
+} as const
+
+const opened = async (q = '', kept: Partial<LibraryState> = {}) => {
   const library = createLibraryStore()
+  library.setState(kept)
   const pieces = createPiecesStore()
   const songs = composeSongs([catalogSongSource, personalSongSource(pieces)])
   const playlists = composeCollections([songCollectionSource(library, songs)])
@@ -70,7 +82,7 @@ const opened = async () => {
   const overview = createRoute({
     getParentRoute: () => shell,
     path: '/songs',
-    validateSearch: () => ({ q: '', key: 'any' }),
+    validateSearch: () => ({ q, key: 'any' }),
     component: SongsOverview,
   })
   const router = createRouter({
@@ -132,3 +144,20 @@ for (const [width, height] of [
     await expect.element(page.getByText('Turned.mid')).toBeVisible()
     await expect.element(triplets).toHaveAttribute('aria-checked', 'true')
   })
+
+it('acts on a song found on a phone though a playlist holds it, and Cancel ends the choosing', async () => {
+  await page.viewport(390, 844)
+  await opened('old house', { collections: [HELD] })
+  const song = page.getByRole('link', { name: /Old House/ }).first()
+  await expect.element(song).toBeVisible()
+  song
+    .element()
+    .dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, button: 0 }))
+  await expect.element(page.getByRole('heading', { name: '1 selected' })).toBeVisible()
+  window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 }))
+  await expect
+    .element(page.getByRole('button', { name: 'Archive' }))
+    .not.toHaveAttribute('aria-disabled', 'true')
+  await page.getByRole('button', { name: 'Cancel' }).click()
+  await expect.element(page.getByRole('heading', { name: 'Songs', level: 1 })).toBeVisible()
+})

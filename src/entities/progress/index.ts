@@ -74,7 +74,7 @@ export {
 } from './model/selectors'
 export { ProgressStoreProvider, useProgress, useProgressStoreApi } from './model/context'
 export { practiceRecord } from './model/record'
-export { withSongStretch, withWaitScore } from './model/songs'
+export { withSongStretch, withWaitScore, type SongPlay } from './model/songs'
 export { withLoop } from './model/loops'
 export { badgesOf, isBadgeId, TIERS, type Badge, type BadgeId, type Tier } from './model/badges'
 export {
