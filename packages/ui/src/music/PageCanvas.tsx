@@ -405,7 +405,7 @@ export function PageCanvas({
       {...SLOT_HOOK.on('page-canvas')}
       className={cn(
         'relative h-full min-h-0 cursor-grab touch-none overflow-clip bg-muted/50 select-none active:cursor-grabbing',
-        hand && '[&_*]:cursor-grab active:[&_*]:cursor-grabbing',
+        hand && '[&_*]:cursor-grab',
       )}
       onPointerDownCapture={onHandDown}
       onPointerDown={onPointerDown}
@@ -415,7 +415,7 @@ export function PageCanvas({
       onFocus={onFocus}
     >
       <PageTurn view={viewport} move={turnTo}>
-        <div ref={content} className="absolute top-0 left-0 w-max origin-top-left">
+        <div ref={content} className="absolute top-0 left-0 w-max origin-top-left cursor-grab">
           <RevealContext value={revealElement}>
             <ShiftContext value={shift}>
               <PinContext value={pin}>
