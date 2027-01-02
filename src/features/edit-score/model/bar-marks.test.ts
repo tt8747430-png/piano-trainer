@@ -7,7 +7,21 @@ import {
   TICKS_PER_BEAT,
 } from '@piano/music'
 import { barsOf, readDraft, writeDraft } from '@/entities/piece'
-import { addEndings, canMarkBars, markBars, setEnding, setRehearsal } from './bar-marks'
+import {
+  addEndings,
+  BARLINE_CHOICES,
+  canMarkBars,
+  ENDING_CHOICES,
+  hasBarMark,
+  JUMP_CHOICES,
+  JUMP_PLACE_CHOICES,
+  markBars,
+  REPEAT_BAR_CHOICES,
+  setEnding,
+  setRehearsal,
+} from './bar-marks'
+import { commandState } from './commands'
+import { createEditorStore } from './store'
 import { unrollRepeats } from './bars'
 
 const FIRST = { from: 0, to: 0 }
@@ -196,3 +210,54 @@ it.each(['repeatEnd', 'double', 'repeatBoth'] as const)(
     expect(barsOf(again)[1]?.bar.times).toBeUndefined()
   },
 )
+
+const TOGGLED = [
+  ...BARLINE_CHOICES,
+  ...ENDING_CHOICES,
+  ...JUMP_CHOICES,
+  ...JUMP_PLACE_CHOICES,
+  ...REPEAT_BAR_CHOICES,
+  'frameBreak',
+  'uncounted',
+  'rehearsalMark',
+  'barFermata',
+] as const
+
+it.each(TOGGLED.filter((choice) => choice !== 'plain' && choice !== 'repeatTimes'))(
+  'says that %s is there once it is set, and a second press takes it away',
+  (choice) => {
+    const bars = { from: 4, to: 4 }
+    const plain = readDraft({
+      key: 'C',
+      meter: '4/4',
+      tempo: 80,
+      pattern: 'r1',
+      lines: ['{verse} C C C C _ _ C C'],
+      hands: {
+        rh: 'C5/4 | C5/4 | C5/4 | C5/4 | r/4 | r/4 | C5/4 | C5/4',
+        lh: 'C3/4 | C3/4 | C3/4 | C3/4 | r/4 | r/4 | C3/4 | C3/4',
+      },
+    })
+    expect(hasBarMark(plain, bars, choice)).toBe(false)
+    const marked = markBars(plain, bars, choice)
+    expect(hasBarMark(marked, bars, choice)).toBe(true)
+    expect(hasBarMark(markBars(marked, bars, choice), bars, choice)).toBe(false)
+  },
+)
+
+it('shows a repeat barline as on in its command', () => {
+  const draft = readDraft({
+    key: 'C',
+    meter: '4/4',
+    tempo: 80,
+    pattern: 'r1',
+    lines: ['{verse} C'],
+    hands: { rh: 'C5/4', lh: 'C3/4' },
+  })
+  const store = createEditorStore(draft, () => undefined)
+  const checked = () =>
+    commandState('score/repeat-end', store.getState(), { recording: false, lasso: false }).checked
+  expect(checked()).toBe(false)
+  store.dispatch({ type: 'barMarks', choice: 'repeatEnd' })
+  expect(checked()).toBe(true)
+})

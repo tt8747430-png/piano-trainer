@@ -6,6 +6,7 @@ import {
   barLength,
   barNumber,
   canMarkBars,
+  hasBarMark,
   numberChanged,
   chosenBars,
   MOST_BARS,
@@ -120,6 +121,11 @@ function BarKeys() {
       REPEAT_BAR_CHOICES.map((choice) => canMarkBars(state.draft, chosenBars(state), choice)),
     ),
   )
+  const placed = useEditorState(
+    useShallow((state) =>
+      REPEAT_BAR_CHOICES.map((choice) => hasBarMark(state.draft, chosenBars(state), choice)),
+    ),
+  )
   return (
     <>
       <CommandKeys
@@ -148,6 +154,7 @@ function BarKeys() {
         <PaletteKey
           key={choice}
           label={t(`barline.${choice}`)}
+          pressed={placed[index] ?? false}
           reason={
             fits[index]
               ? undefined

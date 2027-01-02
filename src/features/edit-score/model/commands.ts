@@ -47,6 +47,7 @@ import {
   joinObstacle,
 } from './bars'
 import { hasFixedBars } from './open-layout'
+import { hasBarMark, type BarMarkChoice } from './bar-marks'
 import { chosenMarks } from './chosen-marks'
 import { canExplode, canImplode, movedToStaff } from './explode'
 import { canNameChords } from './named-chords'
@@ -204,6 +205,9 @@ const when = (enabled: boolean, reason: EditorText, checked?: boolean): CommandS
 })
 
 const toggled = (checked: boolean): CommandState => ({ shown: true, enabled: true, checked })
+
+const barMarked = (choice: BarMarkChoice) => (editor: EditorState) =>
+  toggled(hasBarMark(editor.draft, chosenBars(editor), choice))
 
 const shownIf = (shown: boolean): CommandState => ({ shown, enabled: true })
 
@@ -1158,7 +1162,12 @@ export const COMMAND_LIST = [
     },
   ),
   edit('score/movement', 'barline.movement', { type: 'barMarks', choice: 'movement' }),
-  edit('score/uncounted', 'barline.uncounted', { type: 'barMarks', choice: 'uncounted' }),
+  edit(
+    'score/uncounted',
+    'barline.uncounted',
+    { type: 'barMarks', choice: 'uncounted' },
+    { state: barMarked('uncounted') },
+  ),
   ...OSSIAS.map(({ edit: ossia, label, reason }) =>
     edit(
       `score/ossia-${ossia}`,
@@ -1225,7 +1234,12 @@ export const COMMAND_LIST = [
     },
   ),
   edit('score/one-system', 'bars.oneSystem', { type: 'bars', edit: 'oneSystem' }),
-  edit('score/frame-break', 'barline.frameBreak', { type: 'barMarks', choice: 'frameBreak' }),
+  edit(
+    'score/frame-break',
+    'barline.frameBreak',
+    { type: 'barMarks', choice: 'frameBreak' },
+    { state: barMarked('frameBreak') },
+  ),
   page('score/lock-systems', 'bars.lockSystems', { type: 'lockSystems' }),
   page('score/system-up', 'bars.systemUp', { type: 'stepSystem', by: -1 }),
   page('score/system-down', 'bars.systemDown', { type: 'stepSystem', by: 1 }),
@@ -1253,6 +1267,7 @@ export const COMMAND_LIST = [
     'barline.repeatStart',
     { type: 'barMarks', choice: 'repeatStart' },
     {
+      state: barMarked('repeatStart'),
       keys: key('BracketLeft', '[', { shift: true, alt: true }),
     },
   ),
@@ -1261,6 +1276,7 @@ export const COMMAND_LIST = [
     'barline.repeatEnd',
     { type: 'barMarks', choice: 'repeatEnd' },
     {
+      state: barMarked('repeatEnd'),
       keys: key('BracketRight', ']', { shift: true, alt: true }),
     },
   ),
@@ -1269,6 +1285,7 @@ export const COMMAND_LIST = [
     'barline.rehearsalMark',
     { type: 'barMarks', choice: 'rehearsalMark' },
     {
+      state: barMarked('rehearsalMark'),
       keys: key('KeyA', 'A', { shift: true }),
     },
   ),

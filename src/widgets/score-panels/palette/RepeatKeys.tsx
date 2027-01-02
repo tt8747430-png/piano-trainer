@@ -1,13 +1,15 @@
 import { MusicSign } from '@piano/ui/music'
 import { MID_BARLINES } from '@piano/music'
 import { useTranslation } from 'react-i18next'
+import { useShallow } from 'zustand/react/shallow'
 import {
   BARLINE_CHOICES,
   commandFor,
   ENDING_CHOICES,
   JUMP_CHOICES,
   JUMP_PLACE_CHOICES,
-  type BarMarkChoice,
+  chosenBars,
+  hasBarMark,
   useEditorActions,
   isJumpWords,
   JUMP_WORDS,
@@ -22,17 +24,27 @@ import { CommandKey, KeyGroup, PaletteKey, TermKey } from './palette-keys'
 import { ClefPicker } from './ClefPicker'
 import { BarlinePicture } from './sign-pictures'
 
+const CHOICES = [...BARLINE_CHOICES, ...ENDING_CHOICES, ...JUMP_CHOICES, ...JUMP_PLACE_CHOICES]
+
 export function RepeatKeys() {
   const { t } = useTranslation('editor')
   const actions = useEditorActions()
-  const mark = (choice: BarMarkChoice) => () => actions.dispatch({ type: 'barMarks', choice })
+  const placed = useEditorState(
+    useShallow((state) =>
+      CHOICES.filter((choice) => hasBarMark(state.draft, chosenBars(state), choice)),
+    ),
+  )
+  const toggle = (choice: (typeof CHOICES)[number]) => ({
+    label: t(`barline.${choice}`),
+    pressed: placed.includes(choice),
+    onClick: () => actions.dispatch({ type: 'barMarks', choice }),
+  })
   const lineKey = (choice: (typeof BARLINE_CHOICES | typeof ENDING_CHOICES)[number]) => (
     <PaletteKey
       key={choice}
       span="wide"
-      label={t(`barline.${choice}`)}
       command={commandFor({ type: 'barMarks', choice })}
-      onClick={mark(choice)}
+      {...toggle(choice)}
     >
       <span aria-hidden className="flex h-9 shrink-0 justify-center">
         <BarlinePicture choice={choice} />
@@ -43,13 +55,12 @@ export function RepeatKeys() {
     isJumpWords(choice) ? (
       <TermKey
         key={choice}
-        label={t(`barline.${choice}`)}
         term={JUMP_WORDS[choice]}
         meaning={t(`jumpMeaning.${choice}`)}
-        onClick={mark(choice)}
+        {...toggle(choice)}
       />
     ) : (
-      <PaletteKey key={choice} label={t(`barline.${choice}`)} onClick={mark(choice)}>
+      <PaletteKey key={choice} {...toggle(choice)}>
         <span aria-hidden className="size-7">
           <MusicSign sign={choice} em={28} />
         </span>

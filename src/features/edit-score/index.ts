@@ -17,6 +17,7 @@ export {
   JUMP_CHOICES,
   JUMP_PLACE_CHOICES,
   canMarkBars,
+  hasBarMark,
   REPEAT_BAR_CHOICES,
   type BarMarkChoice,
 } from './model/bar-marks'

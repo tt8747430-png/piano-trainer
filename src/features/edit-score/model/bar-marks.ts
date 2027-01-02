@@ -144,18 +144,43 @@ function withBarline(bar: DraftBar, barline: Barline | undefined): DraftBar {
 const withoutBarline = (bar: DraftBar) =>
   withMark(withBarline(bar, undefined), 'repeatStart', undefined)
 
-const switched = <K extends keyof BarMarks>(
-  bar: DraftBar,
-  key: K,
-  value: BarMarks[K],
-  turnsOn = bar[key] !== value,
-) => withMark(bar, key, turnsOn ? value : undefined)
+const endsRepeat = (bar: DraftBar | undefined) => bar?.barline === 'repeat'
+
+export function hasBarMark(draft: Draft, { from, to }: BarRange, choice: BarMarkChoice): boolean {
+  const bars = barsOf(draft)
+  const first = bars[from]?.bar
+  const last = bars[to]?.bar
+  const next = bars[to + 1]
+  const length = repeatedBars(choice)
+  if (length !== undefined) return first?.barRepeat === length
+  const barline = BARLINE_OF[choice]
+  if (barline) return last?.barline === barline
+  const ending = ENDING_OF[choice]
+  if (ending) return everyBar(draft, { from, to }, (bar) => sameEnding(bar, ending))
+  if (isOne(AT_START, choice)) return first?.[choice] === true
+  if (isOne(AT_END, choice)) return last?.[choice] === true
+  if (isOne<Jump>(JUMPS, choice)) return last?.jump === choice
+  switch (choice) {
+    case 'repeatBoth':
+      return endsRepeat(last) && (!next || next.bar.repeatStart === true)
+    case 'repeatTimes':
+      return endsRepeat(last) && last?.times !== undefined
+    case 'plain':
+      return everyBar(draft, { from, to }, (bar) => !bar.barline && !bar.repeatStart)
+    case 'multiRest':
+      return first?.multiRest !== undefined || restOver(draft, from) >= 0
+    case 'counted':
+    case 'rehearsalMark':
+      return first?.[choice] !== undefined
+  }
+  return false
+}
 
 export function markBars(
   draft: Draft,
   { from, to }: BarRange,
   choice: BarMarkChoice,
-  turnsOn?: boolean,
+  turnsOn = !hasBarMark(draft, { from, to }, choice),
 ): Draft {
   const length = repeatedBars(choice)
   if (length !== undefined) return barRepeat(draft, { from, to }, length, turnsOn)
@@ -165,19 +190,14 @@ export function markBars(
   const ending = ENDING_OF[choice]
   if (choice === 'movement') return editMovements(draft, { kind: 'split', bar: from })
   if (choice === 'frameBreak') {
-    const marked = withBar(draft, from, (bar) => switched(bar, choice, true, turnsOn))
-    return marked.sections === draft.sections || !barMarkOn(marked, from, 'frameBreak')
-      ? marked
-      : withSystemBreak(marked, from)
+    const marked = withBar(draft, from, (bar) => withMark(bar, choice, turnsOn || undefined))
+    return marked.sections === draft.sections || !turnsOn ? marked : withSystemBreak(marked, from)
   }
   if (choice === 'repeatBoth') {
     const next = barsOf(draft)[to + 1]
-    const on =
-      barsOf(draft)[to]?.bar.barline === 'repeat' &&
-      (next === undefined || next.bar.repeatStart === true)
-    const ended = withBar(draft, to, (bar) => withBarline(bar, on ? undefined : 'repeat'))
+    const ended = withBar(draft, to, (bar) => withBarline(bar, turnsOn ? 'repeat' : undefined))
     return next
-      ? withBar(ended, to + 1, (bar) => withMark(bar, 'repeatStart', on ? undefined : true))
+      ? withBar(ended, to + 1, (bar) => withMark(bar, 'repeatStart', turnsOn || undefined))
       : ended
   }
   if (choice === 'repeatTimes')
@@ -187,22 +207,16 @@ export function markBars(
     })
   if (choice === 'rehearsalMark')
     return withBar(draft, from, (bar) =>
-      switched(bar, choice, { count: 'letters' }, turnsOn ?? bar.rehearsalMark === undefined),
+      withMark(bar, choice, turnsOn ? { count: 'letters' } : undefined),
     )
   if (isOne(AT_START, choice))
-    return withBar(draft, from, (bar) => switched(bar, choice, true, turnsOn))
+    return withBar(draft, from, (bar) => withMark(bar, choice, turnsOn || undefined))
   if (isOne(AT_END, choice))
-    return withBar(draft, to, (bar) => switched(bar, choice, true, turnsOn))
+    return withBar(draft, to, (bar) => withMark(bar, choice, turnsOn || undefined))
   if (isOne<Jump>(JUMPS, choice))
-    return withBar(draft, to, (bar) => switched(bar, 'jump', choice, turnsOn))
-  if (barline)
-    return withBar(draft, to, (bar) =>
-      withBarline(bar, (turnsOn ?? bar.barline !== barline) ? barline : undefined),
-    )
-  if (ending) {
-    const on = turnsOn ?? !everyBar(draft, { from, to }, (bar) => sameEnding(bar, ending))
-    return setEnding(draft, { from, to }, on ? ending : {})
-  }
+    return withBar(draft, to, (bar) => withMark(bar, 'jump', turnsOn ? choice : undefined))
+  if (barline) return withBar(draft, to, (bar) => withBarline(bar, turnsOn ? barline : undefined))
+  if (ending) return setEnding(draft, { from, to }, turnsOn ? ending : {})
   return inBars(draft, { from, to }, withoutBarline)
 }
 
@@ -272,11 +286,7 @@ export function stretchedEnding(draft: Draft, bar: number, to: number): Draft | 
   return marked
 }
 
-function barMarkOn(draft: Draft, index: number, key: keyof BarMarks): boolean {
-  return barsOf(draft)[index]?.bar[key] !== undefined
-}
-
-function withoutRuns(draft: Draft, { from, to }: BarRange): Draft {
+export function withoutRuns(draft: Draft, { from, to }: BarRange): Draft {
   const bars = barsOf(draft)
   return bars.reduce((cleared, { bar, index }) => {
     const length = bar.multiRest ?? bar.barRepeat ?? 1
@@ -293,7 +303,7 @@ function withoutRuns(draft: Draft, { from, to }: BarRange): Draft {
   }, draft)
 }
 
-function emptied(draft: Draft, { from, to }: BarRange): Draft {
+function silenced(draft: Draft, { from, to }: BarRange): Draft {
   const bars = barsOf(draft)
   const first = bars[from]
   const last = bars[to]
@@ -303,10 +313,13 @@ function emptied(draft: Draft, { from, to }: BarRange): Draft {
   const rests = silent.rests.filter(
     ({ startTick }) => startTick < span.from || startTick >= span.to,
   )
-  return inBars({ ...silent, rests }, { from, to }, (bar) => ({ ...bar, chords: [] }))
+  return { ...silent, rests }
 }
 
-function copiedBar(draft: Draft, from: number, to: number): Draft {
+const emptied = (draft: Draft, range: BarRange): Draft =>
+  inBars(silenced(draft, range), range, (bar) => ({ ...bar, chords: [] }))
+
+export function withNotesOfBar(draft: Draft, from: number, to: number): Draft {
   const bars = barsOf(draft)
   const source = bars[from]
   const target = bars[to]
@@ -322,7 +335,7 @@ function copiedBar(draft: Draft, from: number, to: number): Draft {
     startTick: each.startTick + by,
     durationTicks: Math.min(each.durationTicks, end - each.startTick - by),
   })
-  const silent = emptied(draft, { from: to, to })
+  const silent = silenced(draft, { from: to, to })
   const copied = withEveryStaff(silent, (notes) =>
     [
       ...notes,
@@ -330,8 +343,14 @@ function copiedBar(draft: Draft, from: number, to: number): Draft {
     ].sort(byTime),
   )
   const rests = [...silent.rests, ...silent.rests.filter(inSource).map(moved)]
-  return withBar({ ...copied, rests }, to, (bar) => ({ ...bar, chords: source.bar.chords }))
+  return { ...copied, rests }
 }
+
+const copiedBar = (draft: Draft, from: number, to: number): Draft =>
+  withBar(withNotesOfBar(draft, from, to), to, (bar) => ({
+    ...bar,
+    chords: barsOf(draft)[from]?.bar.chords ?? bar.chords,
+  }))
 
 const REPEATED = { barRepeat1: 1, barRepeat2: 2, barRepeat4: 4 } as const satisfies Partial<
   Record<BarMarkChoice, BarRepeat>
@@ -362,11 +381,10 @@ function barRepeat(
   draft: Draft,
   { from, to }: BarRange,
   length: BarRepeat,
-  turnsOn?: boolean,
+  turnsOn: boolean,
 ): Draft {
-  const bars = barsOf(draft)
-  if (bars[from]?.bar.barRepeat === length) {
-    if (turnsOn) return draft
+  if (turnsOn && barsOf(draft)[from]?.bar.barRepeat === length) return draft
+  if (!turnsOn) {
     let plain = draft
     for (let index = from; index <= to; index += 1)
       plain = withBar(plain, index, (bar) => withMark(bar, 'barRepeat', undefined))
@@ -383,25 +401,26 @@ function barRepeat(
   return repeated
 }
 
-function countedBars(draft: Draft, { from, to }: BarRange, turnsOn?: boolean): Draft {
-  const on = turnsOn ?? !barMarkOn(draft, from, 'counted')
+function countedBars(draft: Draft, { from, to }: BarRange, turnsOn: boolean): Draft {
   let counted = draft
   for (let index = from; index <= to; index += 1)
     counted = withBar(counted, index, (bar) =>
-      withMark(bar, 'counted', on ? (index === from ? 'first' : 'next') : undefined),
+      withMark(bar, 'counted', turnsOn ? (index === from ? 'first' : 'next') : undefined),
     )
   return counted
 }
 
 const restCount = (count: number) => (count > 1 ? count : undefined)
 
-function splitRest(draft: Draft, at: number): Draft | null {
-  const bars = barsOf(draft)
-  const start = bars.findLastIndex(
+const restOver = (draft: Draft, at: number): number =>
+  barsOf(draft).findLastIndex(
     (placed, index) =>
       index < at && placed.bar.multiRest !== undefined && index + placed.bar.multiRest > at,
   )
-  const count = bars[start]?.bar.multiRest
+
+function splitRest(draft: Draft, at: number): Draft | null {
+  const start = restOver(draft, at)
+  const count = barsOf(draft)[start]?.bar.multiRest
   if (start < 0 || count === undefined) return null
   const before = withBar(draft, start, (bar) => withMark(bar, 'multiRest', restCount(at - start)))
   return withBar(before, at, (bar) => withMark(bar, 'multiRest', restCount(start + count - at)))
