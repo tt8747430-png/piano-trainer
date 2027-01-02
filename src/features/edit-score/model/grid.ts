@@ -1,7 +1,7 @@
 import type { PlacedNote } from '@piano/music/arrangement'
 import { TICKS_PER_BEAT, voiceOf, type NoteVoice, type Tick } from '@piano/music'
 import { copyNotes, pasteNotes, withoutLines } from './clip'
-import { type Draft, type NoteLayer } from '@/entities/piece'
+import { totalTicks, type Draft, type NoteLayer } from '@/entities/piece'
 import { placesShifted } from './layout-places'
 import { doublesJoined, notesOf, withNotes } from './notes'
 import type { TickSpan } from './state'
@@ -47,15 +47,18 @@ export function movedByGrid(
 }
 
 export function requantized(draft: Draft, layer: NoteLayer, span: TickSpan, step: Tick): Draft {
+  const songEnd = totalTicks(draft)
+  const lastStart = (Math.ceil(songEnd / step) - 1) * step
   const snap = (tick: Tick) => Math.round(tick / step) * step
+  const startOf = (n: PlacedNote) => Math.min(snap(n.startTick), lastStart)
   const notes = notesOf(draft, layer)
   const chosen = (n: PlacedNote) => n.startTick >= span.from && n.startTick < span.to
   const chords = new Map<string, { voice: NoteVoice; at: Tick; end: Tick; fixed: boolean }>()
   const chordKey = (n: PlacedNote, at: Tick) => `${voiceOf(n)} ${at}`
   for (const n of notes) {
     const own = n.startTick + n.durationTicks
-    const at = chosen(n) ? snap(n.startTick) : n.startTick
-    const end = chosen(n) ? Math.max(snap(own), at + step) : own
+    const at = chosen(n) ? startOf(n) : n.startTick
+    const end = chosen(n) ? Math.min(Math.max(snap(own), at + step), songEnd) : own
     const chord = chords.get(chordKey(n, at))
     if (!chord) chords.set(chordKey(n, at), { voice: voiceOf(n), at, end, fixed: !chosen(n) })
     else if (!chosen(n)) Object.assign(chord, { end, fixed: true })
@@ -68,7 +71,7 @@ export function requantized(draft: Draft, layer: NoteLayer, span: TickSpan, step
   })
   const snapped = notes.map((n) => {
     if (!chosen(n)) return n
-    const startTick = snap(n.startTick)
+    const startTick = startOf(n)
     const end = chords.get(chordKey(n, startTick))?.end ?? startTick + step
     return startTick === n.startTick && end - startTick === n.durationTicks
       ? n
