@@ -68,7 +68,7 @@ export {
 export { arrangeProgression } from './progression'
 export { PROGRESSION, type ProgressionChoice } from './progression-choice'
 export { walkingFit } from './walking'
-export { clickVoice } from './metronome-engine'
+export { clickVoice } from './click-voice'
 export { useMetronome, type Metronome } from './use-metronome'
 export { BeatSquares } from './ui/BeatSquares'
 
