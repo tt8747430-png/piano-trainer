@@ -240,3 +240,60 @@ it('says the library is full when a readable sheet has no room', async () => {
   })
   expect(await openLink(port, store, LINK)).toEqual({ ok: true, value: { as: 'full' } })
 })
+
+it('still has a tempo and a style to send when only they were saved while the first save was on its way', async () => {
+  const sheet = await sharedSheet('C 4/4; verse: C | G')
+  let arrive = () => {}
+  const arrived = new Promise<void>((resolve) => {
+    arrive = resolve
+  })
+  const slow: ChordSharePort = {
+    ...sheet.port,
+    write: async (id, content) => {
+      await arrived
+      return sheet.port.write(id, content)
+    },
+  }
+  sheet.edit('{verse} Em G')
+  const first = saveOnline(slow, sheet.store, sheet.id)
+  sheet.store.setState(({ songs }) => ({
+    songs: songs.map((song) =>
+      song.id === sheet.id && song.band
+        ? { ...song, tempo: 70, band: { ...song.band, style: 'swing' } }
+        : song,
+    ),
+  }))
+  const second = saveOnline(
+    { ...sheet.port, read: () => Promise.resolve(OFFLINE) },
+    sheet.store,
+    sheet.id,
+  )
+  arrive()
+  await Promise.all([first, second])
+  await sendUnsent(sheet.port, sheet.store, sheet.id)
+  expect(sheet.online()).toMatchObject({ tempo: 70, style: 'swing' })
+})
+
+it('follows a sheet that became view only, and keeps what was not sent as a draft', async () => {
+  const sheet = await sharedSheet('C 4/4; verse: C | G')
+  sheet.connect(false)
+  sheet.edit('{verse} Em G')
+  await saveOnline(sheet.port, sheet.store, sheet.id)
+  sheet.elsewhere('C 4/4; verse: C | D')
+  takeOnline(sheet.store, sheet.id, { ...sheet.online(), canEdit: false })
+  const { drafts, links } = sheet.store.getState().chordTracks
+  expect(sheet.lines()).toEqual(['{verse} C D'])
+  expect(drafts[sheet.id]?.lines).toEqual(['{verse} Em D'])
+  expect(links[sheet.id]).toMatchObject({ canEdit: false, unsent: false })
+})
+
+it('opens a link once when it is asked for twice before the answer', async () => {
+  const sheet = await sharedSheet('C 4/4; verse: C | G')
+  const store = createPiecesStore({ storage: createMemoryStorage(), otherTabs: new EventTarget() })
+  const [first, second] = await Promise.all([
+    openLink(sheet.port, store, LINK),
+    openLink(sheet.port, store, LINK),
+  ])
+  expect(store.getState().songs).toHaveLength(1)
+  expect(second).toEqual(first)
+})

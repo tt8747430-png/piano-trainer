@@ -1,4 +1,4 @@
-import { freshNumber } from '@/shared/lib'
+import { freshNumber, sameValue } from '@/shared/lib'
 import { defaultPattern } from '@/entities/pattern'
 import {
   bandTempo,
@@ -7,6 +7,7 @@ import {
   defaultBand,
   MOST_CHORD_TRACKS,
   personalSongId,
+  sameTrack,
   selectChordTrackSongs,
   sheetOfTrack,
   TRACK_NAME_MAX,
@@ -102,7 +103,7 @@ export async function shareSheet(
   const read = await port.read(shared.value)
   const revision = read.ok && read.value ? read.value.revision : 0
   const now = songOf(store, id)
-  const unsent = now !== undefined && textOf(now.track) !== agreed.body
+  const unsent = now !== undefined && !sameValue(contentOf(now, textOf(now.track)), agreed)
   withLink(store, id, { id: shared.value, canEdit, mine: true, revision, unsent, agreed })
   return shared
 }
@@ -126,15 +127,16 @@ export function takeOnline(store: PiecesStore, id: string, online: OnlineSheet):
   if (!song) return
   const was = linkOf(store, id)
   const { canEdit, mine, revision } = online
-  if (was?.unsent) return withLink(store, id, { ...was, canEdit, mine })
+  const held = was?.unsent === true
+  if (held && (mine || canEdit)) return withLink(store, id, { ...was, canEdit, mine })
   const agreed = sheetOf(online)
   const before = was?.agreed ?? contentOf(song, textOf(song.track))
   withLink(store, id, { id: was?.id ?? '', canEdit, mine, revision, unsent: false, agreed })
   const track = trackOfText(online.body)
   if (!track) return
-  const merged = song.draft
-    ? trackOfText(mergeSheetTexts(textOf(song.track), textOf(song.draft), textOf(track)))
-    : null
+  const own = song.draft ?? (held ? song.track : null)
+  const base = held ? before.body : textOf(song.track)
+  const merged = own && trackOfText(mergeSheetTexts(base, textOf(own), textOf(track)))
   withSongTrack(
     store,
     id,
@@ -144,7 +146,7 @@ export function takeOnline(store: PiecesStore, id: string, online: OnlineSheet):
       tempo: pick(before.tempo, now.tempo, online.tempo),
       band: { ...song.band, style: pick(before.style, song.band.style, online.style) },
     }),
-    merged,
+    merged && sameTrack(merged, track) ? null : merged,
   )
 }
 
@@ -203,7 +205,7 @@ async function send(
       () => ({ ...track, tempo: kept.tempo, band: { ...latest.band, style: kept.style } }),
       latest.draft,
     )
-  const unsent = kept.body !== merged.body
+  const unsent = !sameValue(kept, merged)
   withLink(store, id, { ...now, revision: written.value, agreed: merged, unsent })
   return written
 }
@@ -216,12 +218,12 @@ export async function openLink(
   store: PiecesStore,
   linkId: string,
 ): Promise<NetResult<OpenedLink>> {
-  const links = store.getState().chordTracks.links
+  const gone = { ok: true, value: { as: 'gone' } } as const
+  const read = await port.read(linkId)
+  const { links } = store.getState().chordTracks
   const kept = Object.keys(links).find((id) => links[id]?.id === linkId && songOf(store, id))
   const held =
     kept === undefined ? undefined : ({ ok: true, value: { as: 'sheet', id: kept } } as const)
-  const gone = { ok: true, value: { as: 'gone' } } as const
-  const read = await port.read(linkId)
   if (!read.ok) return held ?? read
   if (!read.value) return held ?? gone
   if (kept && held) {
