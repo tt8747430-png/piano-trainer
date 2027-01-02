@@ -19,7 +19,7 @@ interface Place {
   readonly voice: NoteVoice
 }
 
-function placesAt(draft: Draft, layer: NoteLayer, tick: Tick): Place[] {
+function placesAt(draft: Draft, layer: NoteLayer, { layer: own, tick }: Place): Place[] {
   const sounding = notesOf(draft, layer).filter(
     (n) => n.startTick <= tick && tick < n.startTick + n.durationTicks,
   )
@@ -27,7 +27,7 @@ function placesAt(draft: Draft, layer: NoteLayer, tick: Tick): Place[] {
     const starting = sounding.filter((n) => (n.voice ?? 1) === voice).map((n) => n.startTick)
     return starting.length > 0 ? [{ layer, tick: Math.max(...starting), voice }] : []
   })
-  if (starts.length > 0) return starts
+  if (starts.length > 0 || layer === own) return starts
   const { start } = barAt(draft, tick)
   return [{ layer, tick: Math.max(start, printedRestAt(draft, layer, tick)), voice: 1 }]
 }
@@ -89,7 +89,7 @@ export function withFermatasEverywhere(before: Draft, after: Draft): Draft {
     .filter((event) => !were.some((each) => sameBeat(each, event)))
     .flatMap((event) =>
       scoreLayers(after)
-        .flatMap((layer) => placesAt(after, layer, event.tick))
+        .flatMap((layer) => placesAt(after, layer, event))
         .map((place) => ({ place, held: event })),
     )
   return [...changed, ...added].reduce(

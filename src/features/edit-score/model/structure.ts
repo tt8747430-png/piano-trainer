@@ -4,6 +4,7 @@ import { pedalTakenOut } from './pedal-in'
 import { timeMoved } from './spans'
 import type { Tick } from '@piano/music'
 import {
+  byTime,
   resectioned,
   retimed,
   withEveryStaff,
@@ -61,7 +62,7 @@ function spliceNotes(
   inserted: Tick,
   held: HeldAcross,
 ): PlacedNote[] {
-  return notes.flatMap((n) => {
+  const spliced = notes.flatMap((n) => {
     if (n.startTick >= at + removed) return [{ ...n, startTick: n.startTick + inserted - removed }]
     const end = n.startTick + n.durationTicks
     const left = end - (at + removed)
@@ -80,6 +81,7 @@ function spliceNotes(
       ? [{ ...n, durationTicks: n.durationTicks + inserted - removed }]
       : [{ ...n, durationTicks: at - n.startTick }]
   })
+  return spliced.sort(byTime)
 }
 
 export function spliceAll(

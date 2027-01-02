@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { clefsInForce, TICKS_PER_BEAT } from '@piano/music'
 import type { PlacedNote } from '@piano/music/arrangement'
 import { barsOf, forcesOf, readDraft, type Draft, type PieceMusic } from '@/entities/piece'
-import { copyBars, deleteBars, insertBarBefore, joinBars, pasteBars } from './bars'
+import { copyBars, deleteBars, insertBar, insertBarBefore, joinBars, pasteBars } from './bars'
 import { setClefIn } from './clefs'
 
 const BAR = 4 * TICKS_PER_BEAT
@@ -138,4 +138,40 @@ it.each([
   })
   const rests = bars.from === 3 ? { ...draft, rests: draft.rests.slice(2) } : draft
   expect(deleteBars(rests, bars).rests.map((rest) => rest.startTick / TICKS_PER_BEAT)).toEqual(left)
+})
+
+it('keeps notes in the order they sound when a bar is put inside a held one', () => {
+  const draft = readDraft({
+    ...TUNE,
+    staves: [{ notes: 'C4/1 D5/1 E5/1 F5/1 | G5/4 | A5/4 | B5/4' }],
+  })
+  const held = {
+    ...draft,
+    staves: draft.staves.map((staff) => ({
+      ...staff,
+      notes: staff.notes.map((n) => (n.startTick === 0 ? { ...n, durationTicks: 2 * BAR } : n)),
+    })),
+  }
+  const starts = insertBarBefore(held, 1).staves[0]?.notes.map((n) => n.startTick) ?? []
+  expect(starts).toEqual(starts.toSorted((a, b) => a - b))
+  expect(starts).toHaveLength(8)
+})
+
+it('a pedal let go at the last barline stays there when a bar is added after it', () => {
+  const draft = readDraft({
+    key: 'C',
+    meter: '4/4',
+    tempo: 80,
+    pattern: 'r1',
+    lines: ['{verse} C'],
+    hands: { rh: 'C5/4', lh: 'C3/4' },
+  })
+  const held: Draft = {
+    ...draft,
+    pedal: [
+      { tick: 0, kind: 'down' },
+      { tick: BAR, kind: 'up' },
+    ],
+  }
+  expect(insertBar(held, 0).pedal).toEqual(held.pedal)
 })

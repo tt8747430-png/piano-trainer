@@ -80,6 +80,15 @@ describe('changing the key, meter and tempo at a bar', () => {
     expect(lines(store)).toEqual(MUSIC.lines)
   })
 
+  it('writes no tempo change after the last beat of the song', () => {
+    const store = opened()
+    const last = barsOf(store.getState().draft).at(-1)
+    const at = (last?.start ?? 0) + (last?.bar.ticks ?? 0)
+    store.dispatch({ type: 'tempoChange', tempo: 120, at })
+    expect(lines(store)).toEqual(MUSIC.lines)
+    expect(store.getState().past).toEqual([])
+  })
+
   it('sets the song’s own tempo when a tempo is asked for on its first note', () => {
     const store = opened()
     store.dispatch({ type: 'tempoChange', tempo: 120, word: 'allegro' })

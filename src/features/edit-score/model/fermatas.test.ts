@@ -78,3 +78,16 @@ it('takes away the fermata on beat four with the one on the bar’s rest below i
   store.dispatch({ type: 'mark', mark: { kind: 'articulation', articulation: 'fermata-long' } })
   expect(notes()).not.toContain('ferm')
 })
+
+it('puts one fermata on a staff that rests, where the caret stands', () => {
+  const store = createEditorStore(
+    readDraft({ ...CHOIR, staves: [{ notes: 'r/4 | r/4' }, { notes: 'E4/4 | E4/4' }] }),
+    () => undefined,
+  )
+  store.dispatch({ type: 'layer', layer: 'staff0', tick: beat(2) })
+  store.dispatch({ type: 'mark', mark: FERMATA })
+  const { rests } = store.getState().draft
+  expect(rests.map(({ startTick, durationTicks }) => [startTick, durationTicks])).toEqual([
+    [beat(2), beat(2)],
+  ])
+})

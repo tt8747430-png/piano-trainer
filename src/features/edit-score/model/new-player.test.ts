@@ -63,6 +63,22 @@ describe('New player', () => {
     expect(cast(editor.getState().draft)).toEqual([[undefined, ['treble', 'bass']]])
   })
 
+  it('is not in a layout made for a player who has left', () => {
+    const editor = pianoSong()
+    add(editor, 'flute')
+    editor.dispatch({
+      type: 'customLayout',
+      edit: { kind: 'add', name: 'Rehearsal', players: ['staff0', 'piano'] },
+    })
+    editor.dispatch({ type: 'removeStaff', place: 0 })
+    add(editor, 'violin')
+    const { draft } = editor.getState()
+    const listed = draft.layouts.custom?.[0]?.players ?? []
+    expect(playersOf(draft).flatMap(({ id }) => (listed.includes(id) ? [id] : []))).toEqual([
+      'piano',
+    ])
+  })
+
   it('leaves a name the learner wrote', () => {
     const editor = pianoSong()
     editor.dispatch({ type: 'renamePlayer', id: 'piano', name: 'Secondo' })

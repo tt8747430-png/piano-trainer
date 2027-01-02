@@ -114,3 +114,16 @@ it('cuts what is pasted on every staff at the stop', () => {
   expect(notes(pasted, 'rh').slice(4)).toEqual(['72@4/1', '81@5/1', '83@6/1', '84@7/1'])
   expect(notes(pasted, 'lh').slice(3)).toEqual(['48@4/1', '57@5/1', '59@6/2'])
 })
+
+it.each<InsertScope>(['voice', 'player', 'global'])(
+  'adds a bar for a sign on a rest that is pushed past the end: %s',
+  (scope) => {
+    const draft = readDraft(song('C5/1 D5/1 E5/1 F5/1 | r/2 r/2[p]', 'C3/4 | r/4'))
+    const before = { ...inserting(scope, 4), draft, value: { value: 2, dots: 0 } } as const
+    const after = reduce(before, KEY)
+    expect(after.draft.rests.map((rest) => [rest.startTick, rest.durationTicks])).toEqual([
+      [beat(8), beat(2)],
+    ])
+    expect(lengths(after)).toEqual([4, 4, 4])
+  },
+)

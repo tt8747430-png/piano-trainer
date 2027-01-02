@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { midi, PIANO, TICKS_PER_BEAT, note, type PedalEvent } from '@piano/music'
-import { readDraft, writeDraft, type Draft, type DraftSpan } from '@/entities/piece'
+import { readDraft, totalTicks, writeDraft, type Draft, type DraftSpan } from '@/entities/piece'
 import { commandOf, type CommandId } from './commands'
 import { mapScaleNotes } from './notes'
 import { editOssia } from './ossia'
@@ -359,4 +359,20 @@ describe('what an edit leaves', () => {
     const swapped = editOssia(sung, 'rh', { from: 0, to: 0 }, 'swap')
     expect(swapped.hands.rh).toMatchObject([{ midi: 76, lyrics: [{ text: 'Ave' }] }])
   })
+})
+
+it('leaves one sign on the rest under a longer note when every note of the chord had it', () => {
+  const { state } = after({ rh: 'C5/1 D5+F5/1[p] r/2 | r/4' }, at(0), { type: 'scale', by: 2 })
+  expect(state.draft.rests.map((rest) => [rest.startTick / BEAT, rest.marks])).toEqual([
+    [1, { dynamic: 'p' }],
+  ])
+})
+
+it('keeps the chosen place inside the song when its notes move along the grid', () => {
+  const { state } = after({ rh: 'C5/4 | D5/1 r/3' }, at(4), to(7), {
+    type: 'markStep',
+    direction: 1,
+    ticks: BEAT,
+  })
+  expect(state.selection?.head).toEqual({ from: 7 * BEAT, to: totalTicks(state.draft) })
 })

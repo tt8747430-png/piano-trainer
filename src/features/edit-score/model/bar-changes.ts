@@ -9,7 +9,15 @@ import {
   type TempoWord,
   type Tick,
 } from '@piano/music'
-import { barAt, barKey, barsOf, keyText, type Draft, type DraftBar } from '@/entities/piece'
+import {
+  barAt,
+  barKey,
+  barsOf,
+  keyText,
+  totalTicks,
+  type Draft,
+  type DraftBar,
+} from '@/entities/piece'
 import { withEveryBar } from './bar-times'
 import { noteRows } from './chord-note'
 import { notesOf, withBar } from './notes'
@@ -87,7 +95,7 @@ function withTempoAt(
 ): Draft {
   const { index, start } = barAt(draft, tick)
   const at = tick - start
-  if (tick <= 0) return draft
+  if (tick <= 0 || tick >= totalTicks(draft)) return draft
   return withBar(draft, index, (bar) => {
     const was = bar.tempoChanges?.find((each) => tempoChangeTick(each) === at)
     const next = change(was, at)

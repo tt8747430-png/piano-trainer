@@ -65,8 +65,14 @@ export function addPlayer(draft: Draft, at: number, added: NewInstrument): Draft
   const place = Math.max(0, Math.min(at, draft.staves.length))
   const { next, instrument } = stavesAdded(draft, place, added)
   const players = next.players ?? []
+  const { parts = {}, custom = [] } = draft.layouts
+  const taken = new Set([
+    ...players.map((each) => each.id),
+    ...Object.keys(parts),
+    ...custom.flatMap((layout) => layout.players),
+  ])
   let id = `staff${place}`
-  while (players.some((each) => each.id === id)) id = `${id}x`
+  while (taken.has(id)) id = `${id}x`
   const player: Player = {
     id,
     ...(added.name === undefined ? {} : { name: added.name }),

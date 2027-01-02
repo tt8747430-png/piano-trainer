@@ -16,7 +16,7 @@ import type { BarRange } from './bars'
 import { clefAt } from './clefs'
 import { type Draft, type NoteLayer, barsOf, chordsAt } from '@/entities/piece'
 import { chosenBars } from './form-edits'
-import { notesOf, withNotes } from './notes'
+import { doublesJoined, notesOf, withNotes } from './notes'
 import type { EditorState } from './state'
 
 const BELOW_STAFF = 4
@@ -59,7 +59,11 @@ export function realizeChords(draft: Draft, layer: NoteLayer, range: BarRange): 
       })),
     )
   })
-  return withNotes(draft, layer, [...notesOf(draft, layer).filter((n) => !inside(n)), ...written])
+  return withNotes(
+    draft,
+    layer,
+    doublesJoined([...notesOf(draft, layer).filter((n) => !inside(n)), ...written]),
+  )
 }
 
 export const canRealizeChords = (state: EditorState): boolean =>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { TICKS_PER_BEAT, type NoteVoice } from '@piano/music'
+import { midi, TICKS_PER_BEAT, type NoteVoice } from '@piano/music'
 import { readDraft, type Draft } from '@/entities/piece'
 import type { EditorAction } from './state'
 import { createEditorStore } from './store'
@@ -72,4 +72,28 @@ it('keeps the notes moved to another staff chosen, so they can be moved on', () 
   expect(store.getState()).toMatchObject({ layer: 'lh', selection })
   store.dispatch({ type: 'moveToStaff', by: -1 })
   expect(store.getState()).toMatchObject({ layer: 'rh', selection })
+})
+
+it('a note held over the barline ends where the hands are swapped and its key is struck again', () => {
+  const held = DRAFT.hands.lh.map((n) =>
+    n.startTick === 3 * BEAT ? { ...n, durationTicks: 3 * BEAT } : n,
+  )
+  const struck = DRAFT.hands.rh
+    .slice(0, 1)
+    .map((n) => ({ ...n, midi: midi(53), startTick: 4 * BEAT }))
+  const store = createEditorStore(
+    { ...DRAFT, spans: [], hands: { rh: struck, lh: held } },
+    () => undefined,
+  )
+  store.dispatch({ type: 'place', tick: 4 * BEAT, layer: 'rh' })
+  store.dispatch({ type: 'swapHands' })
+  expect(
+    store
+      .getState()
+      .draft.hands.lh.slice(-2)
+      .map((n) => [n.startTick / BEAT, n.durationTicks / BEAT]),
+  ).toEqual([
+    [3, 1],
+    [4, 1],
+  ])
 })

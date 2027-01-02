@@ -48,6 +48,11 @@ export function timedIn(bars: readonly BarAt[], move: TimeMove = STAYS): Timed {
   }
 }
 
+function playedAlike(chords: DraftBar['chords']): DraftBar['chords'] {
+  const method = chords.find((chord) => chord.method)?.method
+  return method === undefined ? chords : chords.map((chord) => ({ method, ...chord }))
+}
+
 export function withTimed(
   { tempoChanges: _tempos, midBarlines: _barlines, ...bar }: DraftBar,
   start: Tick,
@@ -65,7 +70,10 @@ export function withTimed(
     .map((line) => ({ ...line, at: line.at - start }))
   return {
     ...bar,
-    chords: inBar(chords, ({ at }) => at).map((chord) => ({ ...chord, at: chord.at - start })),
+    chords: playedAlike(inBar(chords, ({ at }) => at)).map((chord) => ({
+      ...chord,
+      at: chord.at - start,
+    })),
     ...(tempoChanges.length > 0 ? { tempoChanges } : {}),
     ...(midBarlines.length > 0 ? { midBarlines } : {}),
   }

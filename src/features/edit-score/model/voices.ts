@@ -405,13 +405,17 @@ export function swapHands(draft: Draft, range: BarRange): Draft {
     draft.hands[hand].filter(inside).map((n) => changedHand(n, hand, to))
   const kept = (hand: HandId) => draft.hands[hand].filter((n) => !inside(n))
   if (HAND_IDS.every((hand) => !draft.hands[hand].some(inside))) return draft
-  const upper = withHand(draft, 'rh', [...kept('rh'), ...moved('lh', 'rh')].sort(byTime))
+  const upper = withHand(
+    draft,
+    'rh',
+    doublesJoined([...kept('rh'), ...moved('lh', 'rh')].sort(byTime)),
+  )
   const to: Move['to'] = ({ layer, voice }) => ({
     layer: layer === 'rh' ? 'lh' : layer === 'lh' ? 'rh' : layer,
     voice,
   })
   return {
-    ...withHand(upper, 'lh', [...kept('lh'), ...moved('rh', 'lh')].sort(byTime)),
+    ...withHand(upper, 'lh', doublesJoined([...kept('lh'), ...moved('rh', 'lh')].sort(byTime))),
     spans: spansFollowing(draft, { takes: inside, to }),
     rests: restsFollowing(draft, inBar, to),
   }

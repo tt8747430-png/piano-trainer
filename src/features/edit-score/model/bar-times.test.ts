@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { TICKS_PER_BEAT } from '@piano/music'
-import { readDraft, writeDraft, type Draft } from '@/entities/piece'
+import { barsOf, readDraft, writeDraft, type Draft } from '@/entities/piece'
 import {
   deleteBars,
   insertBar,
@@ -130,4 +130,10 @@ it.each<[string, Draft, string]>([
   ],
 ])('a held note keeps sounding: %s', (_what, next, expected) => {
   expect(rh(next)).toBe(expected)
+})
+
+it('chords that come together in one bar are played the same way, as the saved bar says', () => {
+  const draft = setTime(song('C:1 F', 'C5/4 | D5/4'), 0, { meter: '5/4' })
+  expect(barsOf(draft)[0]?.bar.chords.map((chord) => chord.method)).toEqual(['1', '1'])
+  expect(readDraft(writeDraft(draft)).sections).toEqual(draft.sections)
 })

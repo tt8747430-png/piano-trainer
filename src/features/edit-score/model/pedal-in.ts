@@ -50,10 +50,12 @@ function onePedalTakenOut(
   to: Tick,
   shift: Tick,
 ): PedalEvent[] {
-  const before = pedal.filter(({ tick }) => tick < from)
+  const stays = ({ tick, kind }: PedalEvent) =>
+    tick < from || (from === to && tick === from && kind === 'up')
+  const before = pedal.filter(stays)
   const taken = pedal.filter(({ tick }) => tick >= from && tick < to)
   const after = pedal
-    .filter(({ tick }) => tick >= to)
+    .filter((event) => event.tick >= to && !stays(event))
     .map((event) => ({ ...event, tick: event.tick + shift }))
   if (taken.length === 0) return [...before, ...after]
   const meeting = [...taken, ...after.filter(({ tick }) => tick === from)]

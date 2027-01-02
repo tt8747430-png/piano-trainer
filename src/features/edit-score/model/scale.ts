@@ -5,7 +5,7 @@ import { type Draft, type NoteLayer, totalTicks } from '@/entities/piece'
 import { voiceOf, type Tick } from '@piano/music'
 import { carried } from './moved-spans'
 import { ratiosCarried } from './note-marks'
-import { isAt, notesOf, reaching, withBeatsOf, withNotes, type Where } from './notes'
+import { doublesJoined, isAt, notesOf, reaching, withBeatsOf, withNotes, type Where } from './notes'
 import type { EditorState } from './state'
 
 export type DurationScale = 0.5 | 2
@@ -68,11 +68,13 @@ export function scaleNotes(
     ...withNotes(
       grown,
       layer,
-      ratiosCarried(
-        grown.meter,
-        notes.filter((n) => !covered(n)),
-        moved,
-        by,
+      doublesJoined(
+        ratiosCarried(
+          grown.meter,
+          notes.filter((n) => !covered(n)),
+          moved,
+          by,
+        ),
       ),
     ),
     spans: draft.spans.map((span) =>
