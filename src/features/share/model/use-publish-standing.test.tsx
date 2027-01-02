@@ -67,3 +67,14 @@ it('takes the last message away while it tries again', async () => {
   await act(() => void result.current.unpublish())
   expect(result.current.said).toBeNull()
 })
+
+it('says a new version stays hidden when an editor has hidden the song', async () => {
+  const hidden = { sourceId: WALTZ.sourceId, id: 'public-1', version: 'older', hidden: true }
+  const { result, act } = await publishingWith({
+    mine: () => Promise.resolve({ ok: true, value: [hidden] }),
+    publish: ({ version }) => Promise.resolve({ ok: true, value: { ...hidden, version } }),
+  })
+  await expect.poll(() => result.current.state).toBe('changed')
+  await act(() => result.current.publish(result.current.face))
+  expect(result.current.said).toBe('hidden')
+})

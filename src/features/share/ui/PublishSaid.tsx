@@ -4,6 +4,7 @@ import type { PublishSaid as Said } from '../model/use-publish'
 const WORDS = {
   published: 'public.published',
   updated: 'public.updated',
+  hidden: 'public.updatedHidden',
   unpublished: 'public.unpublished',
   offline: 'public.publishOffline',
   limit: 'public.publishLimit',

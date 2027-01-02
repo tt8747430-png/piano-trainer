@@ -17,7 +17,7 @@ import { useAccount, useLearnerProfile } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
 
 export type PublishSaid =
-  'published' | 'updated' | 'unpublished' | 'offline' | 'limit' | 'failed' | null
+  'published' | 'updated' | 'hidden' | 'unpublished' | 'offline' | 'limit' | 'failed' | null
 
 type PublishState = 'loading' | 'offline' | 'failed' | 'unpublished' | 'published' | 'changed'
 
@@ -205,7 +205,7 @@ export function usePublish(item: PublishItem | null, onPublished: () => void) {
       if (!result.ok) return setSaid(publishSaidOf(result))
       changes.current += 1
       onPublished()
-      setSaid(published ? 'updated' : 'published')
+      setSaid(result.value.hidden ? 'hidden' : published ? 'updated' : 'published')
       setPublished(result.value)
       const { title: _title, composer: _composer, ...rest } = next
       setDetails({

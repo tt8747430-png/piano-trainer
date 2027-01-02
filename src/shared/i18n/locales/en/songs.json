@@ -438,6 +438,7 @@
     "unpublishShort": "Unpublish",
     "published": "Published to the Public library.",
     "updated": "Updated in the Public library.",
+    "updatedHidden": "Updated, but still hidden by an editor.",
     "unpublished": "Removed from the Public library.",
     "publishSignIn": "Sign in to publish to the Public library.",
     "publishOffline": "You’re offline. Publishing needs a connection.",
