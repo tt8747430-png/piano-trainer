@@ -149,6 +149,7 @@ export {
   transposition,
   TRANSPOSITION_RANGE,
   writtenKey,
+  keyOn,
   isWrittenKey,
   type Key,
   type KeyParam,

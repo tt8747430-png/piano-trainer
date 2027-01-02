@@ -16,22 +16,22 @@ import {
 } from './time-value'
 
 export function TimeTiles({
-  label: given,
   value,
   onChange,
   barred = NONE_BARRED,
 }: {
-  label?: string
   value: WrittenTime
   onChange: (value: WrittenTime) => void
   barred?: (meter: Meter) => boolean
 }) {
   const { t } = useTranslation('music')
   const name = useTimeName()
-  const label = given ?? t('timeField.label')
   return (
     <div className="flex flex-col gap-2">
-      <TileGrid label={label} className="grid-cols-[repeat(auto-fit,minmax(3.25rem,1fr))]">
+      <TileGrid
+        label={t('timeField.label')}
+        className="grid-cols-[repeat(auto-fit,minmax(3.25rem,1fr))]"
+      >
         <NamedPickers value={false}>
           {USUAL_TIMES.filter(({ meter }) => !barred(meter)).map((time) => (
             <PickerCell

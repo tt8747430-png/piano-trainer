@@ -260,6 +260,7 @@ export function useChordSheetMenu({
         sayUndo(
           t('chordPlayer.draft.discarded'),
           () => kept !== null && restoreDraft(sheets, sheetId, kept),
+          watchChordTracks,
         )
       },
     },

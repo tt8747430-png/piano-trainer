@@ -28,7 +28,7 @@ function TypedInPlace({
   const commit = () => {
     const typed = onOneLine(field.current?.textContent ?? '')
     const text = max === undefined ? typed : typed.slice(0, max)
-    if (typed === onOneLine(value) || (required && text === '')) restore()
+    if (text === onOneLine(value) || (required && text === '')) restore()
     else onCommit(text)
   }
   const onKeyDown = (event: KeyboardEvent<HTMLSpanElement>) => {

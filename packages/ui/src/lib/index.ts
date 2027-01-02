@@ -8,21 +8,13 @@ export {
   GRIP_HOOK,
   HOLDS_HOOK,
   POINTER_HOOK,
+  SLIDE_ROW_HOOK,
   SLOT_HOOK,
 } from './dom-hooks'
-export { SLIDE_ROW_HOOK } from './dom-hooks'
 export { holdPageStill, keepTouchesCancelable } from './hold-page-still'
 export { swallowLift } from './swallow-lift'
-export { COARSE_REACH } from './coarse-reach'
 export { closestOf, elementIn, elementsIn } from './elements'
-export {
-  almostMatchesQuery,
-  foldText,
-  matchesQuery,
-  queryMatcher,
-  startsWords,
-  WORD_BREAK,
-} from './fold-text'
+export { almostMatchesQuery, foldText, matchesQuery, queryMatcher, WORD_BREAK } from './fold-text'
 export { followPointer } from './follow-pointer'
 export { doneTick, stepTick } from './haptics'
 export { LayerFloor } from './safe-area'
@@ -31,7 +23,6 @@ export { useDragSensors } from './use-drag-sensors'
 export { useHeldWhile } from './use-held-while'
 export { useListChoice } from './use-list-choice'
 export { withChosen } from './with-chosen'
-export { useHoldToRepeat } from './use-hold-to-repeat'
 export {
   DARK_SCHEME,
   LANDSCAPE_PHONE,
@@ -70,7 +61,7 @@ export {
 } from './keyboard-choices'
 export { setFocusMode, useFocusMode } from './use-focus-mode'
 export { keepFocus } from './keep-focus'
-export { readyPicture, takeReadyPicturesFrom } from './ready-pictures'
+export { takeReadyPicturesFrom } from './ready-pictures'
 export { keepInSight, overflows, scrollerOf } from './keep-in-sight'
 export { everyFrame } from './every-frame'
 export { useElementHeight, useElementSize, useElementWidth, useHasWidth } from './use-element-size'

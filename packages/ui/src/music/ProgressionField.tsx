@@ -1,4 +1,3 @@
-import { readProgression, tonicMinor, unreadInProgression } from '@piano/music'
 import { useKeyName } from '../lib/use-key-name'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -7,6 +6,9 @@ import {
   numeralsParam,
   numeralText,
   parseNumerals,
+  readProgression,
+  tonicMinor,
+  unreadInProgression,
   writtenKey,
   type Key,
   type Numeral,

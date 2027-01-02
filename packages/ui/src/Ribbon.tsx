@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next'
 import { ActionMenu, type MenuAction } from './ActionMenu'
 import { Button } from './Button'
 import { cn } from './lib/cn'
+import { elementIn } from './lib/elements'
 import { useElementWidth } from './lib/use-element-size'
 import { PanelMemoryContext } from './panel-memory'
 import { PLACE } from './place-look'
@@ -166,6 +167,7 @@ const RIBBON = 'ribbon'
 function useRibbonPin() {
   const { hidden, hide } = use(PanelMemoryContext)
   const pinned = !hidden.includes(RIBBON)
+  const root = useRef<HTMLDivElement>(null)
   const inside = useRef<Event | null>(null)
   const [dropped, setDropped] = useState(false)
   const over = !pinned && dropped
@@ -183,13 +185,17 @@ function useRibbonPin() {
       'keydown',
       (event) => {
         const menu = event.target instanceof Element && event.target.closest('[role=menu]')
-        if (event.key === 'Escape' && !event.defaultPrevented && !menu) setDropped(false)
+        if (event.key !== 'Escape' || event.defaultPrevented || menu) return
+        if (root.current?.contains(document.activeElement))
+          elementIn(root.current, '[role=tab][aria-selected=true]', HTMLElement)?.focus()
+        setDropped(false)
       },
       { signal: gesture.signal },
     )
     return () => gesture.abort()
   }, [over])
   return {
+    root,
     pinned,
     over,
     drop: setDropped,
@@ -219,11 +225,12 @@ export function Ribbon<Key extends string>({
   attached?: boolean
 }) {
   const { t } = useTranslation('common')
-  const { pinned, over, drop, pin, notePress } = useRibbonPin()
+  const { root, pinned, over, drop, pin, notePress } = useRibbonPin()
   const chosen = tabs.find((tab) => tab.key === value) ?? tabs[0]
   const open = pinned || over ? chosen : undefined
   return (
     <Tabs.Root
+      ref={root}
       value={open?.key ?? null}
       onValueChange={(next) => {
         const tab = tabs.find((each) => each.key === next)

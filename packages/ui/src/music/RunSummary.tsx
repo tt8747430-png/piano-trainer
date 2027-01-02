@@ -116,17 +116,14 @@ function useBestSaid(
   { best, attempt, part = false }: RunBest,
 ): string | null {
   const { t } = useTranslation('music')
-  const r = 'run'
   const before = best ?? 0
   if (accuracy === undefined) return null
   if (attempt === undefined) {
     if (before === 0) return null
-    return accuracy === before ? t(`${r}.newBest`) : t(`${r}.best`, { percent: before })
+    return accuracy === before ? t('run.newBest') : t('run.best', { percent: before })
   }
-  if (before > 0 && accuracy > before && !part) return t(`${r}.newBestAt`, { attempt })
-  return before > 0
-    ? t(`${r}.bestAt`, { percent: before, attempt })
-    : t(`${r}.attempt`, { attempt })
+  if (before > 0 && accuracy > before && !part) return t('run.newBestAt', { attempt })
+  return before > 0 ? t('run.bestAt', { percent: before, attempt }) : t('run.attempt', { attempt })
 }
 
 const NO_RECORD: RunBest = { best: null }

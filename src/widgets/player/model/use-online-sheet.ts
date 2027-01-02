@@ -1,9 +1,9 @@
+import type { ChordPlace } from '@piano/music/arrangement'
 import { useEffect, useRef, useState } from 'react'
 import { usePieces, usePiecesStoreApi } from '@/entities/piece'
 import { sendUnsent, takeOnline } from '@/features/share'
 import type { LivePlace, SheetLine } from '@/shared/api/chord-share'
 import { useChordShare } from '@/shared/lib/chord-share'
-import type { BoxPlace } from './engine'
 
 const SILENT_MS = 4000
 
@@ -14,7 +14,7 @@ interface OnlineSheetState {
 
 export function useOnlineSheet(
   sheetId: string | undefined,
-  lit: BoxPlace | null,
+  lit: ChordPlace | null,
   beat: number | null,
 ): OnlineSheetState {
   const port = useChordShare()

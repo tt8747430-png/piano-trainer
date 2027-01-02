@@ -40,16 +40,21 @@ export const exerciseParams = (search: ExerciseSearch): EveryParam => ({
   lhOctave: search.lhOctave,
 })
 
+const unlessOwn = <T>(value: T | undefined, own: T): T | undefined =>
+  value === own ? undefined : value
+
+export const practisedTempo = (patch: Partial<PracticeView>): number | undefined =>
+  'mode' in patch ? undefined : patch.tempo
+
 export const viewPatch = (
   exercise: Exercise,
   patch: Partial<PracticeView>,
-): Partial<ExerciseSearch> =>
-  'swing' in patch
-    ? { ...patch, swing: patch.swing === exercise.swing ? undefined : patch.swing }
-    : patch
-
-const unlessOwn = <T>(value: T | undefined, own: T): T | undefined =>
-  value === own ? undefined : value
+  listening: boolean,
+): Partial<ExerciseSearch> => ({
+  ...(listening && patch.mode !== undefined && { tempo: undefined }),
+  ...patch,
+  ...('swing' in patch && { swing: unlessOwn(patch.swing, exercise.swing) }),
+})
 
 export function exercisePatch(exercise: Exercise, change: ExerciseChange): Partial<ExerciseSearch> {
   const own = exerciseChoice(exercise, {})

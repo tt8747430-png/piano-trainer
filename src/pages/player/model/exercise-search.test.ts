@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { exerciseChoice, type Exercise, type ExerciseChoice } from '@/entities/exercise'
-import { exerciseParams, exercisePatch, type ExerciseSearch } from './exercise-search'
+import {
+  exerciseParams,
+  exercisePatch,
+  practisedTempo,
+  viewPatch,
+  type ExerciseSearch,
+} from './exercise-search'
 
 const SEARCH: ExerciseSearch = { mode: 'listen', speedTraining: false, hands: 'both' }
 
@@ -35,5 +41,18 @@ describe('an exercise’s setup in the address', () => {
 
   it('leaves out what is the exercise’s own', () => {
     expect(exercisePatch(exercise, { rhythm: 'even' })).toEqual({ rhythm: undefined })
+  })
+})
+
+describe('a tempo only listened to', () => {
+  it('is not the tempo practised', () => {
+    expect(practisedTempo({ tempo: 90 })).toBe(90)
+    expect(practisedTempo({ mode: 'listen', tempo: 45 })).toBeUndefined()
+  })
+
+  it('is left behind when listening ends', () => {
+    expect(viewPatch(exercise, { mode: 'rhythm' }, true)).toMatchObject({ tempo: undefined })
+    expect(viewPatch(exercise, { mode: 'rhythm' }, false)).not.toHaveProperty('tempo')
+    expect(viewPatch(exercise, { mode: 'listen', tempo: 45 }, true).tempo).toBe(45)
   })
 })

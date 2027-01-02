@@ -13,7 +13,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { cn } from '../lib/cn'
 import { elementsIn } from '../lib/elements'
-import { GRIP_HOOK, SLOT_HOOK } from '../lib/dom-hooks'
+import { CHOOSE_AT_HOOK, GRIP_HOOK, SLOT_HOOK } from '../lib/dom-hooks'
 import { createGlide, type PathPoint } from './glide'
 import {
   type CanvasView,
@@ -32,7 +32,6 @@ import { useShortcuts } from '../lib/shortcuts/use-shortcuts'
 import { PinContext, RevealContext, type Revealed, ShiftContext } from './canvas-reveal'
 import { PageTurn } from './PageTurn'
 import { CanvasHand, CanvasScale, CanvasZoomHost } from './canvas-zoom'
-import { CHOOSE_AT_HOOK } from '../lib/dom-hooks'
 
 const RING_REACH = 5
 const DRAG_START = 6

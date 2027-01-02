@@ -25,8 +25,7 @@ it('takes the chord played on a MIDI keyboard once every key is up', async () =>
       }}
     >
       <ChordDialog
-        open
-        onOpenChange={nothing}
+        onClose={nothing}
         chord={{ root: { letter: 'C', accidental: 0 }, quality: 'maj' }}
         beats={4}
         wrong={null}

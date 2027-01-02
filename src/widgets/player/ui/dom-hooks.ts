@@ -1,13 +1,9 @@
+import type { ChordPlace } from '@piano/music/arrangement'
 import { dataHook } from '@piano/ui/lib'
 
-interface TilePlace {
-  readonly section: number
-  readonly index: number
-}
-
 const PLACE_HOOK = dataHook('place')
-const placeKey = ({ section, index }: TilePlace) => `${section}-${index}`
+const placeKey = ({ section, index }: ChordPlace) => `${section}-${index}`
 
 export const CHART_HOOK = dataHook('chart')
-export const tilePlace = (place: TilePlace) => PLACE_HOOK.on(placeKey(place))
-export const tileAt = (place: TilePlace) => PLACE_HOOK.is(placeKey(place))
+export const tilePlace = (place: ChordPlace) => PLACE_HOOK.on(placeKey(place))
+export const tileAt = (place: ChordPlace) => PLACE_HOOK.is(placeKey(place))

@@ -129,6 +129,8 @@ describe('the band before its first beat', () => {
       },
       ticker: () => () => undefined,
       plan: () => ({ sheet, style, tempo: 100, settings: defaultBand() }),
+      onChange: () => undefined,
+      onWindow: () => undefined,
     })
     await engine.ready()
     expect(needed.some((sound) => sound.kind === 'drum')).toBe(true)
@@ -166,6 +168,7 @@ describe('the band playing in time', () => {
         return () => undefined
       },
       plan: () => plan,
+      onChange: () => undefined,
       onWindow: ({ bar, opensBar }) => {
         if (opensBar) bars.push(bar)
       },

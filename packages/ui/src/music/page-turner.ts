@@ -167,7 +167,7 @@ export function createPageTurner(
       ahead = next
       if (follow === 'still') {
         if (!next) hide()
-        return true
+        return
       }
       const box = seen()
       const at = drawnSpan(line)
@@ -175,11 +175,10 @@ export function createPageTurner(
       const down = at.top - box.top
       const stays =
         down >= 0 && at.bottom <= box.bottom && (follow === 'turn' || down <= height * KEPT_UNTIL)
-      if (stays && next) return true
+      if (stays && next) return
       hide()
       if (!stays) glide(line, down - Math.min(TURN_ROOM, height - (at.bottom - at.top)))
       if (next) prepare(line, next)
-      return true
     },
     prepare,
   }

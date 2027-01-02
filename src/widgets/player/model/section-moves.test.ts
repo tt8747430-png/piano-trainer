@@ -19,6 +19,24 @@ it.each<[string, string, string, readonly (number | null)[]]>([
   ['the first is moved last', `${A}; ${B}; ${C}`, `${B}; ${C}; ${A}`, [2, 0, 1]],
   ['one of two alike is deleted', `${A}; ${A}; ${B}`, `${A}; ${B}`, [0, 0, 1]],
   ['a chord is changed', `${A}; ${B}; ${C}`, `${A}; chorus: Dm; ${C}`, [0, 1, 2]],
+  [
+    'the first of two alike is changed',
+    'verse: C; verse: C; chorus: F',
+    'verse: C | G; verse: C; chorus: F',
+    [0, 1, 2],
+  ],
+  [
+    'the second of two alike is changed',
+    'verse: C; verse: C; chorus: F',
+    'verse: C; verse: C | G; chorus: F',
+    [0, 1, 2],
+  ],
+  [
+    'the first is changed to be like the last',
+    'verse: C; chorus: F; verse: G',
+    'verse: G; chorus: F; verse: G',
+    [0, 1, 2],
+  ],
   ['a chord moves between two', `${A}; ${B}`, `verse: C; chorus: F | G`, [0, 1]],
   ['a deletion is undone', `${B}; ${C}`, `${A}; ${B}; ${C}`, [1, 2]],
 ])('follows every section when %s', (_, before, after, places) => {

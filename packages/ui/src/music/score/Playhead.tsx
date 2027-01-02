@@ -98,7 +98,10 @@ export function Playhead({
     if (!follow) return
     const shown = line.current?.closest(SLOT_HOOK.is('sheet-system'))
     if (!shown) return
-    if (playing && shown instanceof HTMLElement && turner?.open(shown)) return
+    if (playing && turner && shown instanceof HTMLElement) {
+      turner.open(shown)
+      return
+    }
     const box = scrollerOf(shown)
     if (reveal) reveal(shown)
     else if (box && firstSystem(shown) && fitsUnderTitle(shown, box))

@@ -56,11 +56,10 @@ const QUALITIES: readonly ChordQuality[] = [
 const SUGGESTED = 8
 
 const writtenAlike = (a: Chord, b: Chord) =>
-  sameNote(a.root, b.root) && a.quality === b.quality && a.bass === undefined
+  sameNote(a.root, b.root) && a.quality === b.quality && b.bass === undefined
 
 export function ChordDialog({
-  open,
-  onOpenChange,
+  onClose,
   chord,
   beats,
   wrong,
@@ -75,8 +74,7 @@ export function ChordDialog({
   floor,
   aside,
 }: {
-  open: boolean
-  onOpenChange(open: boolean): void
+  onClose(): void
   chord: Chord
   beats: number
   wrong: string | null
@@ -117,7 +115,7 @@ export function ChordDialog({
   const connected = isMidiConnected(useMidiConnection().connection)
   useMidiChord((keys) => {
     const struck = chordPlayed(keys, musicKey)
-    if (!open || !struck) return
+    if (!struck) return
     setTyped(null)
     onChord(struck, 'played')
   })
@@ -127,8 +125,8 @@ export function ChordDialog({
         laptop="popover"
         width="w-115"
         height={420}
-        open={open}
-        onOpenChange={onOpenChange}
+        open
+        onOpenChange={(open) => (open ? undefined : onClose())}
         title={printedChord(chord)}
         heading={<ChordSymbol symbol={printedChord(chord)} />}
         {...(aside === undefined ? {} : { aside })}
@@ -154,7 +152,7 @@ export function ChordDialog({
               onKeyDown={(event) => {
                 if (event.key !== 'Enter' || !read) return
                 event.preventDefault()
-                onOpenChange(false)
+                onClose()
               }}
             />
           ) : null}

@@ -1,12 +1,11 @@
-import { sectionChords, type ChordSheet } from '@piano/music/arrangement'
-import type { BoxPlace } from './engine'
+import { sectionChords, type ChordSheet, type ChordPlace } from '@piano/music/arrangement'
 
-export function chordAt(sheet: ChordSheet, place: BoxPlace) {
+export function chordAt(sheet: ChordSheet, place: ChordPlace) {
   const section = sheet.sections[place.section]
   return section ? sectionChords(section)[place.index] : undefined
 }
 
-export function chordBefore(sheet: ChordSheet, place: BoxPlace | null) {
+export function chordBefore(sheet: ChordSheet, place: ChordPlace | null) {
   const until = place && chordAt(sheet, place) ? place : null
   return sheet.sections
     .flatMap((section, at) =>
@@ -17,7 +16,7 @@ export function chordBefore(sheet: ChordSheet, place: BoxPlace | null) {
     .at(-1)?.chord
 }
 
-export function nextPlace(sheet: ChordSheet, place: BoxPlace, step: -1 | 1): BoxPlace | null {
+export function nextPlace(sheet: ChordSheet, place: ChordPlace, step: -1 | 1): ChordPlace | null {
   const count = (at: number) => {
     const section = sheet.sections[at]
     return section ? sectionChords(section).length : 0

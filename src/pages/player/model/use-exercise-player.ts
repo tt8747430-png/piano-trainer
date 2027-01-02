@@ -18,6 +18,7 @@ import {
   exerciseParams,
   exercisePatch,
   exerciseView,
+  practisedTempo,
   viewPatch,
   type ExerciseChange,
   type ExerciseSearch,
@@ -43,8 +44,9 @@ export function useExercisePlayer(
     performance,
     view,
     (patch) => {
-      if (patch.tempo !== undefined) keepTempo(progress, kept, patch.tempo)
-      setSearch(viewPatch(exercise, patch))
+      const practised = practisedTempo(patch)
+      if (practised !== undefined) keepTempo(progress, kept, practised)
+      setSearch(viewPatch(exercise, patch, view.mode === 'listen'))
     },
     ownTempo,
   )

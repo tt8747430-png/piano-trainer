@@ -47,6 +47,7 @@ interface Clock {
   readonly paces: Pace[]
   timer: ReturnType<typeof setInterval> | null
   until: number | null
+  started: number | null
 }
 
 const clockGap = (tempo: number, meter: Meter): number => 60_000 / (tempo * clocksPerBeat(meter))
@@ -72,7 +73,14 @@ export function useArrangerFollow(
   const [status, setStatus] = useState<ArrangerStatus | null>(null)
   const [section, setSection] = useState<number | null>(null)
   const [waiting, setWaiting] = useState(false)
-  const clock = useRef<Clock>({ next: 0, gap: 0, paces: [], timer: null, until: null })
+  const clock = useRef<Clock>({
+    next: 0,
+    gap: 0,
+    paces: [],
+    timer: null,
+    until: null,
+    started: null,
+  })
   const onMain = useRef<((at: number) => void) | null>(null)
   const plan = useRef({ cues, tempo, meter })
   useLayoutEffect(() => {
@@ -117,10 +125,7 @@ export function useArrangerFollow(
         }
       } else if (event.kind === 'stop' && clock.current.until !== null) halt()
     })
-    connect.current = () =>
-      void arranger.connect().then((linked) => {
-        if (linked.state === 'connected') send(plan.current.cues.start)
-      })
+    connect.current = () => void arranger.connect()
     connect.current()
     return () => {
       if (clock.current.timer) arranger.send(MIDI_STOP)
@@ -136,11 +141,8 @@ export function useArrangerFollow(
   const opening = cues.start.join(',')
   useEffect(() => {
     if (on && status?.state === 'connected' && !clock.current.timer)
-      opening
-        .split(',')
-        .filter(Boolean)
-        .forEach((ss) => arranger.send(sectionControl(Number(ss))))
-  }, [on, status, opening, arranger])
+      send(opening.split(',').filter(Boolean).map(Number))
+  }, [on, status, opening, send])
 
   const acts = useMemo(() => {
     const toPage = (at: number) => {
@@ -150,7 +152,6 @@ export function useArrangerFollow(
     const run = (at: number, opening: readonly number[]) => {
       halt()
       send(opening)
-      arranger.send(MIDI_START, at)
       const { tempo, meter } = plan.current
       const each: Clock = {
         next: at,
@@ -158,6 +159,7 @@ export function useArrangerFollow(
         paces: [],
         timer: null,
         until: null,
+        started: null,
       }
       const pump = () => {
         const horizon = performance.now() + CLOCK_AHEAD_MS
@@ -167,6 +169,10 @@ export function useArrangerFollow(
             halt()
             arranger.send(MIDI_STOP)
             return
+          }
+          if (each.started === null) {
+            each.started = each.next
+            arranger.send(MIDI_START, each.next)
           }
           arranger.send(MIDI_CLOCK, each.next)
           each.next += each.gap
@@ -206,8 +212,9 @@ export function useArrangerFollow(
             performance.now() + (60_000 / tempo) * beatsPerBar(meter) * ENDING_BARS
           return
         }
+        const { started } = clock.current
         halt()
-        arranger.send(MIDI_STOP)
+        arranger.send(MIDI_STOP, Math.max(started ?? 0, performance.now()))
         send(plan.current.cues.start)
       },
       press(ss: number) {

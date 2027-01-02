@@ -55,3 +55,13 @@ it('leaves a title of two lines as it is when nothing was typed', async () => {
   await userEvent.keyboard('{Enter}')
   expect(onCommit).not.toHaveBeenCalled()
 })
+
+it('takes away what was typed past the longest title', async () => {
+  const onCommit = vi.fn()
+  await render(<ScoreText look="title" text="Arabesque" max={9} onCommit={onCommit} />)
+  const field = page.getByRole('textbox')
+  await userEvent.fill(field, 'Arabesques')
+  await userEvent.keyboard('{Enter}')
+  await expect.poll(() => field.element().textContent).toBe('Arabesque')
+  expect(onCommit).not.toHaveBeenCalled()
+})

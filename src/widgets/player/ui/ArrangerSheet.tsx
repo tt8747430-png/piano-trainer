@@ -16,8 +16,7 @@ const fromNone = <V extends string>(value: Pick<V>): V | null => (value === 'non
 const numbered = (value: ArrangerNumber | null) => (value === null ? 'none' : String(value))
 
 export function ArrangerSheet({
-  open,
-  onOpenChange,
+  onClose,
   name,
   marks,
   repeats,
@@ -25,8 +24,7 @@ export function ArrangerSheet({
   last,
   onChange,
 }: {
-  open: boolean
-  onOpenChange(open: boolean): void
+  onClose(): void
   name: string
   marks: SectionMarks
   repeats: number
@@ -52,8 +50,8 @@ export function ArrangerSheet({
       laptop="popover"
       width="w-115"
       height={460}
-      open={open}
-      onOpenChange={onOpenChange}
+      open
+      onOpenChange={(open) => (open ? undefined : onClose())}
       aside="end"
       title={t('chordPlayer.arranger.title', { name })}
     >

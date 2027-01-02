@@ -16,7 +16,6 @@ export function SmuflPath({
   return (
     <path
       data-smufl={name}
-      data-scale={scale}
       d={SMUFL[name].d}
       transform={`translate(${x} ${y}) scale(${scale} ${-scale})`}
       fill="currentColor"

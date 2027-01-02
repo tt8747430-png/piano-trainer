@@ -1,9 +1,9 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import type { SongBand } from '@/entities/piece'
 import type { Style } from '@/entities/pattern'
-import { imitatedPlay, isIntro, SECTION } from '@piano/music/arrangement'
+import { imitatedPlay, isIntro, SECTION, type ChordPlace } from '@piano/music/arrangement'
 import type { ArrangerStatus } from '@/shared/api/midi'
-import type { ArrangerTake, BoxPlace } from './engine'
+import type { ArrangerTake } from './engine'
 import { useArrangerFollow } from './use-arranger-follow'
 import { isAnotherSheet, useSectionMoves, type HeldSheet } from './section-moves'
 import type { ChordTrackInHand } from './use-chord-track'
@@ -23,11 +23,11 @@ const NO_TAKE: ArrangerTake = { start: [], presses: [] }
 
 export interface ArrangerPlay {
   readonly playing: boolean
-  readonly lit: BoxPlace | null
+  readonly lit: ChordPlace | null
   readonly beat: number | null
   readonly counting: number | null
-  toggle(from?: BoxPlace): void
-  playFrom(place: BoxPlace): void
+  toggle(from?: ChordPlace): void
+  playFrom(place: ChordPlace): void
   readonly looped: number | null
   setLoop(section: number | null): void
   readonly panel: ArrangerPanel
@@ -100,7 +100,7 @@ export function useArrangerPlay({
     },
     [],
   )
-  const start = (from?: BoxPlace) => {
+  const start = (from?: ChordPlace) => {
     if (!playable) return
     if (!connected) {
       const ask = ++asked.current

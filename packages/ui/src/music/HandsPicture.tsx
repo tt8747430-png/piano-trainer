@@ -1,7 +1,6 @@
-import type { Hands } from '@piano/music'
+import type { Hand, Hands } from '@piano/music'
 import { Hand as HandIcon } from 'lucide-react'
 import { cn } from '../lib/cn'
-import type { Hand } from '@piano/music'
 
 export function HandSwatch({ hand }: { hand: Hand }) {
   return (

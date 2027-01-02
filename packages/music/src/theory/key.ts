@@ -134,6 +134,14 @@ export function tonicSpelling(pc: PitchClass, minor: boolean, mode?: ChurchMode)
   return difference < 0 ? sharp : flat
 }
 
+const signsIn = (key: Key): number => Math.abs(keySignature(key))
+
+export function keyOn(tonic: SpelledNote, minor: boolean): Key {
+  const asSpelled = { tonic, minor }
+  const easiest = { tonic: tonicSpelling(pitchClassOf(tonic), minor), minor }
+  return isWrittenKey(asSpelled) && signsIn(asSpelled) <= signsIn(easiest) ? asSpelled : easiest
+}
+
 export function transposedKey(key: Key, semitones: number, chosen?: SpelledNote): Key {
   if (key.open) return key
   const landing = pitchClass(pitchClassOf(key.tonic) + semitones)

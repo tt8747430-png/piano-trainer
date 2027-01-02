@@ -69,7 +69,6 @@ export function useWheelSectors() {
     <path
       d={reached}
       strokeWidth={RING}
-      data-slot="wheel-focus"
       className="pointer-events-none fill-none stroke-(--focus-ring)"
     />
   ) : null

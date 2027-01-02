@@ -277,33 +277,40 @@ function takeChord(
   return { chord, alone: bar.chords.length === 1, rest: removeChord(section, index) }
 }
 
+interface Landed {
+  readonly section: SheetSection
+  readonly index: number
+}
+
+const chordsBefore = (section: SheetSection, bar: number): number =>
+  section.bars.slice(0, bar).reduce((count, { chords }) => count + chords.length, 0)
+
 function putChord(
   section: SheetSection,
   to: number,
   { chord, alone }: { chord: SheetChord; alone: boolean },
-): SheetSection {
-  const place = placeOf(section, to)
-  if (!place) {
-    const last = section.bars.length - 1
-    return alone || last < 0
-      ? withBars(section, [...section.bars, { chords: [chord] }])
-      : changedBar(section, last, (chords) => [...chords, chord])
+  onward: boolean,
+): Landed {
+  const past = onward ? 1 : 0
+  const place = placeOf(section, to - past)
+  const last = section.bars.length - 1
+  if (!place && !alone && last >= 0)
+    return {
+      section: changedBar(section, last, (chords) => [...chords, chord]),
+      index: chordsBefore(section, last + 1),
+    }
+  if (place && !alone)
+    return {
+      section: changedBar(section, place.bar, (chords) =>
+        chords.toSpliced(place.at + past, 0, chord),
+      ),
+      index: to,
+    }
+  const bar = place ? place.bar + past : last + 1
+  return {
+    section: withBars(section, section.bars.toSpliced(bar, 0, { chords: [chord] })),
+    index: chordsBefore(section, bar),
   }
-  if (alone) {
-    const bars = [...section.bars]
-    bars.splice(place.bar, 0, { chords: [chord] })
-    return withBars(section, bars)
-  }
-  return changedBar(section, place.bar, (chords) => {
-    chords.splice(place.at, 0, chord)
-    return chords
-  })
-}
-
-function moveChord(section: SheetSection, from: number, to: number): SheetSection {
-  const taken = takeChord(section, from)
-  if (!taken || from === to) return section
-  return putChord(taken.rest, to, taken)
 }
 
 export const withSection = (
@@ -366,14 +373,23 @@ export interface ChordPlace {
   readonly index: number
 }
 
-export function moveChordAcross(sheet: ChordSheet, from: ChordPlace, to: ChordPlace): ChordSheet {
-  if (from.section === to.section)
-    return withSection(sheet, from.section, (s) => moveChord(s, from.index, to.index))
+export function moveChordAcross(
+  sheet: ChordSheet,
+  from: ChordPlace,
+  to: ChordPlace,
+): { readonly sheet: ChordSheet; readonly place: ChordPlace } {
   const source = sheet.sections[from.section]
   const taken = source ? takeChord(source, from.index) : null
-  if (!taken) return sheet
+  const within = from.section === to.section
+  if (!taken || (within && from.index === to.index)) return { sheet, place: from }
   const out = withSection(sheet, from.section, () => taken.rest)
-  return withSection(out, to.section, (s) => putChord(s, to.index, taken))
+  const target = out.sections[to.section]
+  if (!target) return { sheet, place: from }
+  const { section, index } = putChord(target, to.index, taken, within && to.index > from.index)
+  return {
+    sheet: withSection(out, to.section, () => section),
+    place: { section: to.section, index },
+  }
 }
 
 export const eachChord = (

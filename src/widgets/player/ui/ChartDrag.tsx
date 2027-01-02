@@ -11,14 +11,7 @@ import {
   useMediaQuery,
 } from '@piano/ui/lib'
 import { printedChord, type Chord } from '@piano/music'
-import {
-  insertChord,
-  moveChordAcross,
-  moveSection,
-  sectionBars,
-  sectionChords,
-  sectionKindName,
-} from '@piano/music/arrangement'
+import { moveSection, sectionBars, sectionChords, sectionKindName } from '@piano/music/arrangement'
 import { selectChordPlayer, useSettings } from '@/entities/settings'
 import { DROP_ANIMATION } from '@/shared/lib'
 import { chordAt } from '../model/chart-places'
@@ -37,12 +30,14 @@ const landing = landingWhere(lands)
 
 export function ChartDrag({
   hand,
-  inSection,
+  moveTo,
+  dropChord,
   tiles,
   children,
 }: {
   hand: ChordTrackInHand
-  inSection: ChartEdits['inSection']
+  moveTo: ChartEdits['moveTo']
+  dropChord: ChartEdits['dropChord']
   tiles: readonly Chord[]
   children: ReactNode
 }) {
@@ -89,14 +84,8 @@ export function ChartDrag({
     setInHand(null)
     const move = dropMove(active.id, over?.id)
     if (move?.kind === 'section') hand.edit((sheet) => moveSection(sheet, move.from, move.to))
-    else if (move?.kind === 'chord')
-      hand.editShown((sheet) => moveChordAcross(sheet, move.from, move.to))
-    else if (move?.kind === 'key') {
-      if (keyChord)
-        inSection(move.to.section, (each) =>
-          insertChord(each, Math.min(move.to.index, sectionChords(each).length), keyChord, meter),
-        )
-    }
+    else if (move?.kind === 'chord') moveTo(move.from, move.to)
+    else if (move?.kind === 'key' && keyChord) dropChord(move.to, keyChord)
   }
   const held = readDragId(inHand)
   const heldChord =

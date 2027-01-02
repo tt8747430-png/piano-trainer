@@ -54,7 +54,7 @@ export function aheadOf({
 }
 
 export interface PageTurner {
-  readonly open: (line: HTMLElement) => boolean
+  readonly open: (line: HTMLElement) => void
   readonly prepare: (line: HTMLElement, next: HTMLElement) => void
   readonly clear: () => void
 }

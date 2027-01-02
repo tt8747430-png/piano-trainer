@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { keySignature, signatureKey, writtenKey, type Key } from '@piano/music'
+import { keyOn, keySignature, signatureKey, type Key } from '@piano/music'
 import { Choice } from '../../Choice'
 import { useKeyLabel } from '../../lib/note-spelling'
 import { useKeyName } from '../../lib/use-key-name'
@@ -62,9 +62,7 @@ export function KeyRing({
                   value: mode,
                   label: t(`key.${mode}Mode`),
                 }))}
-                onChange={(mode) =>
-                  onChange(writtenKey({ tonic: value.tonic, minor: mode === 'minor' }))
-                }
+                onChange={(mode) => onChange(keyOn(value.tonic, mode === 'minor'))}
                 className="w-full"
               />
             </RingTools>

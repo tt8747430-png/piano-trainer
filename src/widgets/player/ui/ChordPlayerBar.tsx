@@ -97,6 +97,14 @@ export function ChordPlayerBar({
     onOpenChange: (open: boolean) => setPopped(open ? which : null),
   })
 
+  const undo = (
+    <Button
+      icon={Undo2}
+      label={t('chordPlayer.undo')}
+      disabled={!hand.canUndo}
+      onClick={hand.undo}
+    />
+  )
   if (laptop)
     return (
       <PlayerBar
@@ -137,7 +145,6 @@ export function ChordPlayerBar({
           },
           more: (
             <>
-              {' '}
               <BarSheet
                 {...pop('key')}
                 label={t('chordPlayer.playback.key')}
@@ -179,12 +186,7 @@ export function ChordPlayerBar({
         }}
       >
         <span className="flex-1" />
-        <Button
-          icon={Undo2}
-          label={t('chordPlayer.undo')}
-          disabled={!hand.canUndo}
-          onClick={hand.undo}
-        />
+        {undo}
         <PianoBarButton shown={keys.shown} onShown={keys.onShown} />
       </PlayerBar>
     )
@@ -207,6 +209,7 @@ export function ChordPlayerBar({
       }}
     >
       {children ? <div className="mx-2 min-w-0 flex-1">{children}</div> : null}
+      {undo}
       <PhoneMenu
         page={page}
         onPage={setPage}

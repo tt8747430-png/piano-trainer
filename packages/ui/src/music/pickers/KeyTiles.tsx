@@ -8,19 +8,16 @@ const SHARPS = [1, 2, 3, 4, 5, 6, 7] as const
 const FLATS = [-1, -2, -3, -4, -5, -6, -7] as const
 
 export function KeyTiles({
-  label: given,
   value,
   onChange,
   atonal = false,
 }: {
-  label?: string
   value: Key
   onChange: (key: Key) => void
   atonal?: boolean
 }) {
   const { t } = useTranslation(['music', 'common'])
   const name = useKeyName()
-  const label = given ?? t('music:key.label')
   const count = value.open ? null : keySignature(value)
   const pairOf = (each: number) => {
     const major = signatureKey(each, false)
@@ -51,7 +48,7 @@ export function KeyTiles({
   ]
   return (
     <PickerGrid
-      label={label}
+      label={t('music:key.label')}
       rows={[
         { id: 'key/sharps', label: t('music:key.sharps'), cells: SHARPS.map(cell) },
         { id: 'key/flats', label: t('music:key.flats'), cells: FLATS.map(cell) },

@@ -18,7 +18,13 @@ import {
   useShortcutsPlatform,
 } from '@piano/ui/lib'
 import { CountInBeat, HiddenTitle, type TransportPlayback } from '@piano/ui/music'
-import { duplicateChord, sectionBars, sectionKindName, setChord } from '@piano/music/arrangement'
+import {
+  duplicateChord,
+  sectionBars,
+  sectionKindName,
+  setChord,
+  type ChordPlace,
+} from '@piano/music/arrangement'
 import { beatsPerBar, parseNumerals } from '@piano/music'
 import { PLAYER_KEYS } from '../model/player-keys'
 import { useRelayMeter } from '../model/use-relay-meter'
@@ -26,7 +32,6 @@ import { arrangerAt } from '../model/arranger-at'
 import { heardIn } from '../model/band-parts'
 import { chordAt, chordBefore } from '../model/chart-places'
 import type { ChordPlayerRoutes } from '../model/chord-player-routes'
-import type { BoxPlace } from '../model/engine'
 import { borrowedTriads, chordsAfter, keyChords } from '../model/key-chords'
 import { KEYS_PX } from '../model/keys-px'
 import { useArrangerPlay } from '../model/use-arranger-play'
@@ -51,7 +56,7 @@ import { NextPlayedChord } from './WritePlayed'
 import { useChartEdits } from './use-chart-edits'
 import { useChordSheetMenu } from './use-chord-sheet-menu'
 
-const FIRST_CHORD: BoxPlace = { section: 0, index: 0 }
+const FIRST_CHORD: ChordPlace = { section: 0, index: 0 }
 
 export function ChordPlayer({
   hand,
@@ -280,7 +285,8 @@ export function ChordPlayer({
       </ChordPlayerBar>
       <ChartDrag
         hand={hand}
-        inSection={edits.inSection}
+        moveTo={edits.moveTo}
+        dropChord={edits.dropChord}
         tiles={[...offered.inKey, ...offered.borrowed, ...offered.next]}
       >
         <div
@@ -386,9 +392,8 @@ export function ChordPlayer({
       ) : null}
       {opened && openedChord ? (
         <ChordDialog
-          open
           {...(standsOnKeys ? { floor: KEYS_PX[sideways ? 'side' : 'phone'] } : {})}
-          onOpenChange={(open) => (open ? null : edits.close())}
+          onClose={edits.close}
           aside={opened.aside}
           chord={openedChord.chord}
           beats={openedChord.beats}
@@ -418,8 +423,7 @@ export function ChordPlayer({
       ) : null}
       {tagged !== null && shown.sections[tagged] ? (
         <ArrangerSheet
-          open
-          onOpenChange={(open) => (open ? null : setTagged(null))}
+          onClose={() => setTagged(null)}
           name={sectionKindName(shown.sections[tagged].kind, locale)}
           marks={shown.sections[tagged].marks}
           repeats={shown.sections[tagged].repeats}

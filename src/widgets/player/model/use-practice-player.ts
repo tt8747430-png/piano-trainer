@@ -47,7 +47,6 @@ import type { Hands, KeyRange, Midi } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import {
   audibleHands,
-  pedalSpanAt,
   volumeGain,
   type RecordingAlong,
   type SwingFeel,
@@ -85,7 +84,6 @@ export interface PracticePlayer {
   readonly click: boolean
   readonly performance: Performance
   readonly learners: Performance
-  readonly pedalDown: boolean
   readonly pedalKeys: ReadonlySet<Midi>
   readonly keys: boolean
   readonly practised: Hands
@@ -96,7 +94,6 @@ export interface PracticePlayer {
   setMode(mode: PracticeMode): void
   listenAt(tempo: number): void
   playListening(tempo: number): void
-  readonly speedTraining: boolean
   setSpeedTraining(on: boolean): void
   setHands(hands: Hands): void
   setSwing(feel: SwingFeel): void
@@ -255,6 +252,10 @@ export function usePracticePlayer(
   const anchor = useRef<number | null>(null)
   const listenAt = (next: number) =>
     setView({ mode: 'listen', tempo: next === ownTempo ? undefined : next })
+  const setLoop = (next: BarRange | null) => {
+    anchor.current = null
+    setView({ loop: next ? loopParam(next) : undefined })
+  }
   const playsNext = useRef(false)
   const playNext = useEffectEvent(() => {
     if (!playsNext.current) return
@@ -281,8 +282,6 @@ export function usePracticePlayer(
     click,
     performance,
     learners,
-    pedalDown:
-      pedalSpanAt(performance.pedal, performance.beatGroups[state.beatGroup]?.tick ?? 0) !== null,
     pedalKeys: heldByPedal,
     keys: view.keys ?? savedKeys,
     practised: practisedHand,
@@ -301,7 +300,6 @@ export function usePracticePlayer(
       if (state.mode === 'listen') practice.play()
       else playsNext.current = true
     },
-    speedTraining: view.speedTraining,
     setSpeedTraining: (on) =>
       setView({
         speedTraining: on,
@@ -318,8 +316,8 @@ export function usePracticePlayer(
         restSilent: between === 'rest' ? true : undefined,
       }),
     setTempo: (next) => setView({ tempo: next === ownTempo ? undefined : next }),
-    toggleLoop: () => setView({ loop: loop ? undefined : loopParam({ first: bar, last: bar }) }),
-    setLoop: (next) => setView({ loop: next ? loopParam(next) : undefined }),
+    toggleLoop: () => setLoop(loop ? null : { first: bar, last: bar }),
+    setLoop,
     reachLoop: (by, direction) => {
       const reached = reachLoop(loop, anchor.current, bar, by, direction, performance.bars.length)
       anchor.current = reached.anchor

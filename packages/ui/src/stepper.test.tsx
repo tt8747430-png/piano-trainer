@@ -111,3 +111,11 @@ it('keeps the unit beside the number a button changed, and takes it away while a
   await page.getByRole('textbox', { name: 'Tempo' }).click({ force: true })
   await expect.element(page.getByText('64 BPM')).not.toBeVisible()
 })
+
+it('reads a decimal comma typed in English', async () => {
+  const onChange = vi.fn<(value: number) => void>()
+  await render(<Stepper label="Gap" value={3} min={0} max={10} step={0.5} onChange={onChange} />)
+  await page.getByRole('textbox', { name: 'Gap' }).click()
+  await userEvent.keyboard('{ControlOrMeta>}a{/ControlOrMeta}{Backspace}1,5{Enter}')
+  expect(onChange.mock.calls).toEqual([[1.5]])
+})

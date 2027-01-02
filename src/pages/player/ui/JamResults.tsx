@@ -68,14 +68,13 @@ export function JamResults({
   const nameQuality = useQualityName()
   const laptop = useMediaQuery(LAPTOP)
   const tally = jamTally(bars)
-  const r = 'music:run'
   const acts = (
     <>
       <PlayButton playing={false} onPlay={onRetry} size="large">
-        {t(`${r}.retry`)}
+        {t('music:run.retry')}
       </PlayButton>
       <Button tone="outline" onClick={done} size="large">
-        {t(`${r}.done`)}
+        {t('music:run.done')}
       </Button>
     </>
   )
@@ -87,7 +86,7 @@ export function JamResults({
         {
           figure: t('music:run.percent', { percent: tally.accuracy }),
           sub: t('jam.result.ofAll', { right: tally.right, count: tally.count }),
-          label: t(`${r}.accuracy`),
+          label: t('music:run.accuracy'),
         },
         {
           figure: String(tally.onTime),
@@ -98,7 +97,7 @@ export function JamResults({
           figure: String(setup.tempo),
           unit: t('music:tempoPicker.unit'),
           sub: t('jam.chordCount', { count: setup.length }),
-          label: t(`${r}.tempo`),
+          label: t('music:run.tempo'),
         },
       ]}
       record={{ best, attempt }}

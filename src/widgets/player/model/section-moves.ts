@@ -15,9 +15,13 @@ export function sectionNow(was: ChordSheet, now: ChordSheet, index: number): num
   while (last < most - first && before.at(-1 - last) === after.at(-1 - last)) last += 1
   if (index < first) return index
   if (index >= before.length - last) return index + after.length - before.length
-  const alike = after.indexOf(before[index] ?? '')
-  if (alike >= 0) return alike
-  return before.length === after.length ? index : null
+  const text = before[index] ?? ''
+  if (before.length === after.length) {
+    const moved = after.slice(first, after.length - last).indexOf(text)
+    return moved < 0 ? index : first + moved
+  }
+  const alike = after.indexOf(text)
+  return alike < 0 ? null : alike
 }
 
 export type HeldSheet = Pick<ChordTrackInHand, 'sheet' | 'history'>

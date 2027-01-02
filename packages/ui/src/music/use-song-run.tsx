@@ -66,23 +66,22 @@ interface SongRun {
 
 export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSummary> {
   const { t } = useTranslation('music')
-  const r = 'run'
   const rhythmFigures = (rhythm: RunRhythm, accuracy: number): readonly RunFigure[] => [
     {
       figure: t('run.percent', { percent: accuracy }),
-      sub: t(`${r}.ofAll`, { right: rhythm.hit, count: rhythm.notes + rhythm.extra }),
-      label: t(`${r}.accuracy`),
+      sub: t('run.ofAll', { right: rhythm.hit, count: rhythm.notes + rhythm.extra }),
+      label: t('run.accuracy'),
     },
     {
       figure: String(rhythm.missed),
-      sub: t(`${r}.extra`, { count: rhythm.extra }),
-      label: t(`${r}.missed`),
+      sub: t('run.extra', { count: rhythm.extra }),
+      label: t('run.missed'),
     },
     {
       figure: rhythm.offsetMs === null ? '—' : signedMs(rhythm.offsetMs),
       ...(rhythm.offsetMs === null ? {} : { unit: t('rhythm.ms') }),
-      sub: t(`${r}.outOfTime`, { count: rhythm.notes - rhythm.hit - rhythm.missed }),
-      label: t(`${r}.onAverage`),
+      sub: t('run.outOfTime', { count: rhythm.notes - rhythm.hit - rhythm.missed }),
+      label: t('run.onAverage'),
     },
   ]
   return ({
@@ -125,7 +124,7 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
     const retryTempo =
       tempoNow === run.tempo && !mistakes && perfect ? fasterThan(run.tempo, ownTempo) : tempoNow
     const retry =
-      retryTempo === run.tempo ? t(`${r}.retry`) : t(`${r}.retryAt`, { tempo: retryTempo })
+      retryTempo === run.tempo ? t('run.retry') : t('run.retryAt', { tempo: retryTempo })
     const nextFirst = onNext !== undefined && perfect
     const next = onNext ? (
       <Button tone={nextFirst ? 'primary' : 'outline'} size="large" onClick={onNext.go}>
@@ -137,7 +136,7 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
         {nextFirst ? next : null}
         {mistakes && onMistakes ? (
           <PlayButton size="large" playing={false} onPlay={() => onMistakes(mistakes)}>
-            {t(`${r}.mistakes`)}
+            {t('run.mistakes')}
           </PlayButton>
         ) : null}
         {mistakes || nextFirst ? (
@@ -152,12 +151,12 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
         {nextFirst ? null : next}
         {onListen ? (
           <Button tone="outline" size="large" onClick={onListen}>
-            {t(`${r}.listen`)}
+            {t('run.listen')}
           </Button>
         ) : null}
         {done ? (
           <Button tone="outline" size="large" onClick={done}>
-            {t(`${r}.done`)}
+            {t('run.done')}
           </Button>
         ) : null}
       </>
@@ -171,19 +170,19 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
             figure: t('run.percent', { percent: run.accuracy }),
             sub:
               chords.length > 0 || jam
-                ? t(`${r}.ofAll`, { right, count: bars })
+                ? t('run.ofAll', { right, count: bars })
                 : right === bars
-                  ? t(`${r}.noMistakes`)
-                  : t(`${r}.mistakesIn`, { count: bars - right }),
-            label: t(`${r}.accuracy`),
+                  ? t('run.noMistakes')
+                  : t('run.mistakesIn', { count: bars - right }),
+            label: t('run.accuracy'),
           },
           ...(jam
             ? []
             : [
                 {
                   figure: String(pauses),
-                  sub: t(chords.length > 0 ? `${r}.ofChords` : `${r}.ofBars`, { count: bars }),
-                  label: t(`${r}.pauses`),
+                  sub: t(chords.length > 0 ? 'run.ofChords' : 'run.ofBars', { count: bars }),
+                  label: t('run.pauses'),
                 },
               ]),
           {
@@ -194,12 +193,12 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
               : {
                   sub:
                     ownTempo === undefined
-                      ? t(`${r}.inWait`)
+                      ? t('run.inWait')
                       : ownTempo === run.tempo
-                        ? t(`${r}.scoreTempo`)
-                        : t(`${r}.scoreTempoIs`, { tempo: ownTempo }),
+                        ? t('run.scoreTempo')
+                        : t('run.scoreTempoIs', { tempo: ownTempo }),
                 }),
-            label: t(`${r}.tempo`),
+            label: t('run.tempo'),
           },
         ]
     return {
@@ -215,8 +214,8 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
             ? undefined
             : t(
                 fastestClean > 0 && fastest > fastestClean
-                  ? `${r}.newFastestClean`
-                  : `${r}.fastestClean`,
+                  ? 'run.newFastestClean'
+                  : 'run.fastestClean',
                 { tempo: fastest },
               ),
       },
@@ -227,7 +226,7 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
           ? undefined
           : signs
               .filter(([step]) => drawn.includes(step))
-              .map(([step, word]) => ({ mark: STEP_VERDICT[step], word: t(`${r}.${word}`) })),
+              .map(([step, word]) => ({ mark: STEP_VERDICT[step], word: t(`run.${word}`) })),
       children: (
         <>
           {offsetMs === null || lean === null || lean === 'steady' ? null : (

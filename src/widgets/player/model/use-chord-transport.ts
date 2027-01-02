@@ -1,24 +1,19 @@
+import type { ChordPlace } from '@piano/music/arrangement'
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react'
 import { useServices } from '@/shared/lib/services'
 import { steadyTicker } from '@/shared/lib/ticker'
-import {
-  createChordEngine,
-  type BoxPlace,
-  type PlacedWindow,
-  type PlayPlan,
-  type TransportState,
-} from './engine'
+import { createChordEngine, type PlacedWindow, type PlayPlan, type TransportState } from './engine'
 
 interface ChordTransport extends TransportState {
   ready(): Promise<void>
-  play(from?: BoxPlace, at?: number): void
+  play(from?: ChordPlace, at?: number): void
   stop(): void
   nextBar(): number
 }
 
 export function useChordTransport(
   plan: PlayPlan,
-  onWindow: (window: PlacedWindow) => void = () => {},
+  onWindow: (window: PlacedWindow) => void,
 ): ChordTransport {
   const { audio } = useServices()
   const [{ engine, listeners, setPlan }] = useState(() => {

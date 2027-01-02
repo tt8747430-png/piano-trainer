@@ -5,11 +5,10 @@ import { useTranslation } from 'react-i18next'
 import { Group, Row, Sheet } from '@piano/ui'
 import { useListFormat, useMediaQuery } from '@piano/ui/lib'
 import { beatsPerBar, numeralChord, parseNumerals } from '@piano/music'
-import { addSection, MOST_SECTIONS, sectionChords } from '@piano/music/arrangement'
+import { addSection, MOST_SECTIONS, sectionChords, type ChordPlace } from '@piano/music/arrangement'
 import { progressionParam, type Progression } from '@/entities/progression-library'
 import { selectChordPlayer, useSettings } from '@/entities/settings'
 import { boxName } from '../model/box-name'
-import type { BoxPlace } from '../model/engine'
 import { WIDER_THAN_PHONE } from '../model/lit-keys'
 import { sheetLayout } from '../model/sheet-columns'
 import { sectionDragId } from '../model/sheet-dnd'
@@ -30,7 +29,7 @@ export function ChordSheetEditor({
 }: {
   hand: ChordTrackInHand
   edits: ChartEdits
-  lit: BoxPlace | null
+  lit: ChordPlace | null
   beat: number | null
   variations: number
   width: number

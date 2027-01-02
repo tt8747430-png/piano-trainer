@@ -77,3 +77,20 @@ it('takes a new tempo where the chords take it, and stays with them', async () =
   expect((services.clocks[24] ?? 0) - from).toBeCloseTo(1000)
   expect((services.clocks[48] ?? 0) - from).toBeCloseTo(1500)
 })
+
+it('never starts the arranger when Stop comes in the count-in', async () => {
+  const sheet = textToSheet('C 4/4; verse: C | G')
+  if (!sheet) throw new Error('not a chord sheet')
+  vi.useFakeTimers()
+  const { result } = await renderHook(() => useArrangerFollow(sheet, true, 120, null))
+  services.sent.length = 0
+  const starts = () => services.sent.filter(([byte]) => byte === 0xfa).length
+  result.current.start(performance.now() / 1000 + 2, 0, [])
+  vi.advanceTimersByTime(1000)
+  result.current.stop()
+  vi.advanceTimersByTime(3000)
+  expect(starts()).toBe(0)
+  result.current.start(performance.now() / 1000 + 2, 0, [])
+  vi.advanceTimersByTime(3000)
+  expect(starts()).toBe(1)
+})

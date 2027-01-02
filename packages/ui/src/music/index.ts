@@ -30,7 +30,6 @@ export { ChordSymbol } from './ChordSymbol'
 export { PlayedChords } from './PlayedChords'
 export { symbolLetters } from './symbol-letters'
 export { CanvasHand, CanvasScale, CanvasZoomHost, type CanvasZoom } from './canvas-zoom'
-export type { Dividers } from './SystemDividers'
 export {
   PHONE_PAGE_INSET,
   PHONE_PAGE_MOST,
@@ -65,7 +64,6 @@ export { PageFollowContext } from './page-turn'
 export { FollowPlayheadContext, useCanvasReveal, useCanvasShift } from './canvas-reveal'
 export { PlayerBar } from './PlayerBar'
 export type { TransportKeys, TransportPlayback } from './PlayerTransport'
-export type { PlayerBarForm } from './player-bar-form'
 export {
   COVER_PAINTS,
   COVER_PICTURES,

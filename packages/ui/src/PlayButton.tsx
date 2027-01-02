@@ -122,6 +122,7 @@ export function PlayButton({
       <Button
         {...look}
         {...off}
+        data-playing={playing || undefined}
         onClick={onPlay}
         className={cn(
           'rounded-r-none',

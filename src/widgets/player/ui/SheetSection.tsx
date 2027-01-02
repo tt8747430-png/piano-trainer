@@ -20,7 +20,8 @@ import { beatsPerBar, type Key } from '@piano/music'
 import { WIDER_THAN_PHONE } from '../model/lit-keys'
 import type { SheetLayout } from '../model/sheet-columns'
 import { chordDragId, endDragId, sectionDragId } from '../model/sheet-dnd'
-import { ChordTile, LandingLine, type TileActs } from './ChordTile'
+import { ChordTile, LandingLine } from './ChordTile'
+import type { ChartActs } from './use-chart-edits'
 import { ARROWS, revealChord, tileToward } from './tile-focus'
 
 const STILL = () => null
@@ -69,7 +70,7 @@ export const SheetSection = memo(function SheetSection({
   selected: number | null
   variations: number
   layout: SheetLayout
-  acts: TileActs & { add(section: number, typed?: string): void }
+  acts: ChartActs
   onDuplicate: ((index: number) => void) | null
   onTranspose(index: number, semitones: number): void
   onChange(index: number, change: Partial<Pick<Section, 'kind' | 'repeats' | 'variation'>>): void

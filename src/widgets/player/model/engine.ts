@@ -27,6 +27,7 @@ import {
   type PlayedBar,
   VARIATIONS,
   writtenOrder,
+  type ChordPlace,
 } from '@piano/music/arrangement'
 import {
   barTicks,
@@ -46,7 +47,6 @@ import {
   SWING_SHARE,
   swungBy,
   type DrumKit,
-  type KitPiece,
   type Sound,
 } from '@/shared/lib/schedule'
 import type { Ticker } from '@/shared/lib/ticker'
@@ -68,11 +68,6 @@ export interface ArrangerTake {
   readonly presses: readonly ArrangerPress[]
 }
 
-export interface BoxPlace {
-  readonly section: number
-  readonly index: number
-}
-
 export interface PlacedWindow {
   readonly bar: number
   readonly opensBar: boolean
@@ -82,7 +77,7 @@ export interface PlacedWindow {
 
 export interface TransportState {
   readonly playing: boolean
-  readonly lit: BoxPlace | null
+  readonly lit: ChordPlace | null
   readonly beat: number | null
   readonly lamp: number | null
   readonly counting: number | null
@@ -93,8 +88,6 @@ const FADE_BEATS = 2
 const TAIL = 3
 const LEGATO = 0.95
 
-const kitPiece = (voice: DrumVoice): KitPiece => voice
-
 type VoicedBand = Band & { readonly bassSound: BassSound; readonly kit: DrumKit }
 
 const straight = (tick: Tick): number => tick
@@ -104,7 +97,7 @@ interface Window {
   readonly bar: number
   readonly from: Tick
   readonly to: Tick
-  readonly box: BoxPlace
+  readonly box: ChordPlace
 }
 
 function windowsOf(bars: readonly PlayedBar[]): Window[] {
@@ -191,7 +184,7 @@ function windowSounds(
               {
                 kind: 'drum' as const,
                 at: seconds(hit.tick - window.from),
-                piece: kitPiece(hit.voice),
+                piece: hit.voice,
                 velocity: hit.velocity,
                 kit: band.kit,
               },
@@ -436,8 +429,8 @@ export function createChordEngine({
   audio,
   ticker,
   plan,
-  onChange = () => {},
-  onWindow = () => {},
+  onChange,
+  onWindow,
 }: {
   audio: Pick<
     AudioOutput,
@@ -445,8 +438,8 @@ export function createChordEngine({
   >
   ticker: Ticker
   plan: () => PlayPlan
-  onChange?: () => void
-  onWindow?: (window: PlacedWindow) => void
+  onChange: () => void
+  onWindow: (window: PlacedWindow) => void
 }) {
   let state: TransportState = { playing: false, lit: null, beat: null, lamp: null, counting: null }
   let cache: Arranged | null = null
@@ -457,7 +450,7 @@ export function createChordEngine({
     null
   let queued: {
     at: number
-    box: BoxPlace
+    box: ChordPlace
     beat: number
     perBeat: number
     lamp: number | null
@@ -622,7 +615,7 @@ export function createChordEngine({
       const { sounds } = bandSounds(plan())
       await Promise.all([audio.soundsReady(), audio.need(recordedSounds(sounds))])
     },
-    play({ from, at: given }: { from?: BoxPlace; at?: number } = {}): void {
+    play({ from, at: given }: { from?: ChordPlace; at?: number } = {}): void {
       if (stopTicker) finish()
       void audio.unlock()
       audio.stop()
@@ -689,5 +682,5 @@ export function createChordEngine({
   }
 }
 
-const sameBox = (a: BoxPlace | null, b: BoxPlace | null) =>
+const sameBox = (a: ChordPlace | null, b: ChordPlace | null) =>
   a === b || (a !== null && b !== null && a.section === b.section && a.index === b.index)

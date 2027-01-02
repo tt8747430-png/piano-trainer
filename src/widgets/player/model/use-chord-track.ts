@@ -14,14 +14,14 @@ import {
 } from '@/entities/piece'
 import { editTrack, setTrackBand, setTrackTempo } from '@/features/manage-items'
 import {
-  eachChord,
   emptySheet,
   sheetToText,
   textToSheet,
   transposeSheet,
   type ChordSheet,
 } from '@piano/music/arrangement'
-import { transposeChord, type Chord } from '@piano/music'
+import type { Chord } from '@piano/music'
+import { asWritten, editTransposed } from './edit-transposed'
 import { shareSections } from './shared-sheet'
 
 interface Step {
@@ -74,7 +74,6 @@ export interface ChordTrackInHand {
   undo(): void
   redo(): void
   readonly canUndo: boolean
-  readonly canRedo: boolean
 }
 
 interface Held {
@@ -172,10 +171,7 @@ export function useChordTrack(id: string | undefined): ChordTrackInHand | null {
   const held = useHeld(id)
   const key = id ?? UNSAVED
   const history = useSyncExternalStore(watchChordTracks, () => historyOf(key))
-  const version = useSyncExternalStore(
-    watchChordTracks,
-    () => `${historyOf(key).undo.length}/${historyOf(key).redo.length}`,
-  )
+  const undos = useSyncExternalStore(watchChordTracks, () => historyOf(key).undo.length)
   const track = held?.track
   const sheet = useMemo(() => sheetOf(track), [track])
   const transpose = held?.band.transpose ?? 0
@@ -187,13 +183,8 @@ export function useChordTrack(id: string | undefined): ChordTrackInHand | null {
     open.current = key
     changed()
   }, [key])
-  const written = useCallback(
-    (chord: Chord) =>
-      transpose === 0 ? chord : transposeChord(chord, shown.key.tonic, sheet.key.tonic),
-    [transpose, shown.key.tonic, sheet.key.tonic],
-  )
+  const written = useCallback((chord: Chord) => asWritten(chord, shown, sheet), [shown, sheet])
   if (!held) return null
-  const [undos = 0, redos = 0] = version.split('/').map(Number)
   return {
     history,
     sheet,
@@ -202,23 +193,12 @@ export function useChordTrack(id: string | undefined): ChordTrackInHand | null {
     tempo: held.tempo,
     draft: held.draft,
     edit: acts.write,
-    editShown: (change) =>
-      acts.write((own) => {
-        const moved = change(transposeSheet(own, transpose))
-        return {
-          ...moved,
-          key: own.key,
-          sections: moved.sections.map((section) =>
-            eachChord(section, (each) => ({ ...each, chord: written(each.chord) })),
-          ),
-        }
-      }),
+    editShown: (change) => acts.write((own) => editTransposed(own, transpose, change)),
     written,
     setBand: (change) => setTrackBand(store, id, change),
     setTempo: (tempo) => setTrackTempo(store, id, tempo),
     undo: () => acts.step('undo'),
     redo: () => acts.step('redo'),
     canUndo: undos > 0,
-    canRedo: redos > 0,
   }
 }

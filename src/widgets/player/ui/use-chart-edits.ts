@@ -16,9 +16,9 @@ import {
   transposeSection,
   withSection,
   type SheetSection,
+  type ChordPlace,
 } from '@piano/music/arrangement'
 import { chordAt, nextPlace } from '../model/chart-places'
-import type { BoxPlace } from '../model/engine'
 import { useSectionMoves } from '../model/section-moves'
 import { litKeys } from '../model/lit-keys'
 import type { ArrangerPlay } from '../model/use-arranger-play'
@@ -27,12 +27,12 @@ import { useHeardChord } from '../model/use-heard-chord'
 import type { TileActs } from './ChordTile'
 import { tileAt } from './dom-hooks'
 
-interface ChartActs extends TileActs {
+export interface ChartActs extends TileActs {
   add(section: number, typed?: string): void
 }
 
 interface OpenChord {
-  readonly place: BoxPlace
+  readonly place: ChordPlace
   readonly aside: 'start' | 'end'
   readonly typed?: string
 }
@@ -51,10 +51,10 @@ export function useChartEdits(hand: ChordTrackInHand, band: ArrangerPlay) {
   const { playing, lit } = band
   const meter = shown.meter
   const [opened, setOpened] = useState<OpenChord | null>(null)
-  const [picked, setPicked] = useState<BoxPlace | null>(null)
-  const [added, setAdded] = useState<BoxPlace | null>(null)
+  const [picked, setPicked] = useState<ChordPlace | null>(null)
+  const [added, setAdded] = useState<ChordPlace | null>(null)
   useSectionMoves(hand, (place) => {
-    const followed = <Place extends BoxPlace>(each: Place | null): Place | null => {
+    const followed = <Place extends ChordPlace>(each: Place | null): Place | null => {
       const section = each && place(each.section)
       return each && section !== null ? { ...each, section } : null
     }
@@ -75,7 +75,7 @@ export function useChartEdits(hand: ChordTrackInHand, band: ArrangerPlay) {
     if (!playing) sound(litKeys(chord).keys)
   }
   const undoable = (message: string) => sayUndo(message, hand.undo, watchChordTracks)
-  const openAt = useLatestCallback((place: BoxPlace, typed?: string) => {
+  const openAt = useLatestCallback((place: ChordPlace, typed?: string) => {
     setPicked(place)
     const tile = document.querySelector(tileAt(place))
     if (tile) standAt(tile)
@@ -91,7 +91,7 @@ export function useChartEdits(hand: ChordTrackInHand, band: ArrangerPlay) {
       hear(read)
     }
   })
-  const removeAt = useLatestCallback((place: BoxPlace) => {
+  const removeAt = useLatestCallback((place: ChordPlace) => {
     const gone = chordAt(shown, place)
     if (!gone) return
     inSection(place.section, (section) => removeChord(section, place.index))
@@ -99,7 +99,7 @@ export function useChartEdits(hand: ChordTrackInHand, band: ArrangerPlay) {
     setPicked(null)
     undoable(t('chordPlayer.deleted', { chord: printedChord(gone.chord) }))
   })
-  const resizeAt = useLatestCallback((place: BoxPlace, beats: number) =>
+  const resizeAt = useLatestCallback((place: ChordPlace, beats: number) =>
     inSection(place.section, (section) => resizeChord(section, place.index, beats)),
   )
   const addTo = useLatestCallback((section: number, typed?: string) => {
@@ -114,17 +114,30 @@ export function useChartEdits(hand: ChordTrackInHand, band: ArrangerPlay) {
     inSection(section, (each) => insertChord(each, sectionChords(each).length, last, meter))
     setPicked({ section, index: chords.length })
   })
-  const playAt = useLatestCallback((place: BoxPlace) => {
+  const playAt = useLatestCallback((place: ChordPlace) => {
     if (playing) return band.toggle()
     setPicked(place)
     band.toggle(place)
   })
-  const moveBy = useLatestCallback((place: BoxPlace, step: -1 | 1) => {
+  const moveTo = (from: ChordPlace, to: ChordPlace): ChordPlace => {
+    const { place } = moveChordAcross(shown, from, to)
+    hand.editShown((sheet) => moveChordAcross(sheet, from, to).sheet)
+    setPicked(place)
+    return place
+  }
+  const dropChord = ({ section, index }: ChordPlace, chord: Chord) => {
+    const held = shown.sections[section]
+    if (!held) return
+    const at = Math.min(index, sectionChords(held).length)
+    const landed = sectionChords(insertChord(held, at, chord, meter))
+    inSection(section, (each) => insertChord(each, at, chord, meter))
+    setPicked({ section, index: landed.findIndex((each) => each.chord === chord) })
+  }
+  const moveBy = useLatestCallback((place: ChordPlace, step: -1 | 1) => {
     const to = nextPlace(shown, place, step)
     if (!to) return
-    hand.editShown((sheet) => moveChordAcross(sheet, place, to))
-    setPicked(to)
-    requestAnimationFrame(() => elementIn(document, tileAt(to), HTMLElement)?.focus())
+    const landed = moveTo(place, to)
+    requestAnimationFrame(() => elementIn(document, tileAt(landed), HTMLElement)?.focus())
   })
   const acts = useMemo<ChartActs>(
     () => ({
@@ -179,6 +192,8 @@ export function useChartEdits(hand: ChordTrackInHand, band: ArrangerPlay) {
     close: () => setOpened(null),
     acts,
     inSection,
+    moveTo,
+    dropChord,
     changeSection,
     duplicateSection: duplicateAt,
     transposeSection: transposeAt,

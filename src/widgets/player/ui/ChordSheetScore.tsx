@@ -2,9 +2,14 @@ import { Button } from '@piano/ui'
 import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Style } from '@/entities/pattern'
-import { writtenOrder, type ChordSheet, type Performance } from '@piano/music/arrangement'
+import {
+  writtenOrder,
+  type ChordSheet,
+  type Performance,
+  type ChordPlace,
+} from '@piano/music/arrangement'
 import { beatsToTicks, TICKS_PER_BEAT, type Tick } from '@piano/music'
-import { writtenPiano, type BoxPlace } from '../model/engine'
+import { writtenPiano } from '../model/engine'
 
 type WrittenBars = ReturnType<typeof writtenOrder>
 
@@ -17,7 +22,7 @@ export interface ChordSheetMusic {
   readonly onJump: (beatGroup: number) => void
 }
 
-function writtenTick(bars: WrittenBars, lit: BoxPlace, beat: number): Tick | null {
+function writtenTick(bars: WrittenBars, lit: ChordPlace, beat: number): Tick | null {
   for (const bar of bars) {
     if (bar.section !== lit.section) continue
     const chord = bar.chords.find((each) => each.index === lit.index)
@@ -26,7 +31,7 @@ function writtenTick(bars: WrittenBars, lit: BoxPlace, beat: number): Tick | nul
   return null
 }
 
-function boxAt(bars: WrittenBars, tick: Tick): BoxPlace | null {
+function boxAt(bars: WrittenBars, tick: Tick): ChordPlace | null {
   const bar = bars.findLast((each) => each.startTick <= tick)
   if (!bar) return null
   const into = (tick - bar.startTick) / TICKS_PER_BEAT
@@ -53,9 +58,9 @@ export function ChordSheetScore({
   block: boolean
   headings: readonly string[]
   playing: boolean
-  lit: BoxPlace | null
+  lit: ChordPlace | null
   beat: number | null
-  onPlayFrom(place: BoxPlace): void
+  onPlayFrom(place: ChordPlace): void
   onChords(): void
   sheetMusic: (shown: ChordSheetMusic) => ReactNode
 }) {

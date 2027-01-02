@@ -1,9 +1,11 @@
-import { useRef, useState, type KeyboardEvent } from 'react'
+import { useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react'
 import type { NumberField } from '@base-ui/react/number-field'
 import { useLocale } from './lib/use-locale'
 
 const LARGE_STEP = 10
 const WAITS_FOR_ENTER_OR_BLUR = new Set(['input-change', 'input-clear', 'input-paste'])
+
+const EITHER_DECIMAL_SIGN = /[.,]/g
 
 const KEPT_BY_ENTER = {
   enterKeyHint: 'done',
@@ -64,5 +66,13 @@ export function useTypedNumber({
       if (typed.current) keep(next)
     },
   }
-  return { field, input: KEPT_BY_ENTER, keep }
+  const decimalSign = (1.5).toLocaleString(locale).charAt(1)
+  const readEitherSign = ({ currentTarget: box }: ChangeEvent<HTMLInputElement>) => {
+    const { value: written, selectionEnd: caret } = box
+    const read = written.replace(EITHER_DECIMAL_SIGN, decimalSign)
+    if (read === written) return
+    box.value = read
+    box.setSelectionRange(caret, caret)
+  }
+  return { field, input: { ...KEPT_BY_ENTER, onChange: readEitherSign }, keep }
 }

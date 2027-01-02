@@ -11,20 +11,19 @@ import {
   useSortableItem,
   keepInSight,
 } from '@piano/ui/lib'
-import { CHORD_BEATS } from '@piano/music/arrangement'
+import { CHORD_BEATS, type ChordPlace } from '@piano/music/arrangement'
 import { chordSymbol, printedSymbol, type Chord, type Key } from '@piano/music'
 import { boxName } from '../model/box-name'
 import { gridCells, revealChord, ARROWS, tileToward } from './tile-focus'
-import type { BoxPlace } from '../model/engine'
 import { CHART_HOOK, tilePlace } from './dom-hooks'
 
 export interface TileActs {
-  open(place: BoxPlace, typed?: string): void
-  select(place: BoxPlace): void
-  remove(place: BoxPlace): void
-  resize(place: BoxPlace, beats: number): void
-  play(place: BoxPlace): void
-  move(place: BoxPlace, step: -1 | 1): void
+  open(place: ChordPlace, typed?: string): void
+  select(place: ChordPlace): void
+  remove(place: ChordPlace): void
+  resize(place: ChordPlace, beats: number): void
+  play(place: ChordPlace): void
+  move(place: ChordPlace, step: -1 | 1): void
 }
 
 export function LandingLine({ side, joined }: { side: 'start' | 'end'; joined?: boolean }) {
@@ -92,7 +91,7 @@ export const ChordTile = memo(function ChordTile({
   index: number
   acts: TileActs
 }) {
-  const place: BoxPlace = { section, index }
+  const place: ChordPlace = { section, index }
   const { t } = useTranslation('practice')
   const { attributes, listeners, setNodeRef, style, isDragging, isOver, active, activeIndex } =
     useSortableItem({ id })

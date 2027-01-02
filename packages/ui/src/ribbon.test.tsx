@@ -239,3 +239,16 @@ it('says why a tool is off where it stands, as the folded menu does', async () =
     .element(page.getByRole('button', { name: 'Steps' }))
     .toHaveAccessibleDescription('Select a block first')
 })
+
+it('hands the focus back to its tab when Escape closes the dropped tools', async () => {
+  await render(<Pinnable />)
+  const tool = page.getByRole('button', { name: 'Bold' })
+  const tab = page.getByRole('tab', { name: 'Home' })
+  await page.getByRole('button', { name: 'Show only the tabs' }).click()
+  await tab.click()
+  await expect.element(tool).toBeVisible()
+  tool.element().focus()
+  await userEvent.keyboard('{Escape}')
+  await expect.element(tool).not.toBeInTheDocument()
+  await expect.element(tab).toHaveFocus()
+})

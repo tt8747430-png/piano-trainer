@@ -166,25 +166,21 @@ export function LibrarySheet({
       </Group>
     </div>
   )
-  return (
-    <>
-      {laptop ? (
-        <Sheet
-          laptop="popover"
-          width="w-80"
-          height={156}
-          open={open}
-          onOpenChange={onOpenChange}
-          title={t('chordPlayer.library')}
-          size="tall"
-        >
-          {body}
-        </Sheet>
-      ) : (
-        <Dialog open={open} onOpenChange={onOpenChange} title={t('chordPlayer.library')}>
-          {body}
-        </Dialog>
-      )}
-    </>
+  return laptop ? (
+    <Sheet
+      laptop="popover"
+      width="w-80"
+      height={156}
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t('chordPlayer.library')}
+      size="tall"
+    >
+      {body}
+    </Sheet>
+  ) : (
+    <Dialog open={open} onOpenChange={onOpenChange} title={t('chordPlayer.library')}>
+      {body}
+    </Dialog>
   )
 }
