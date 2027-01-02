@@ -83,12 +83,15 @@ interface PublicAnswer {
 const ownTitle = (body: unknown): unknown =>
   isRecord(body) ? (body.title ?? body.name) : undefined
 
+const ownComposer = (body: unknown): unknown =>
+  isRecord(body) && isRecord(body.header) ? body.header.composer : undefined
+
 const faceOf = ({ entry: { title, meta }, body }: PublicAnswer): Partial<PublishFace> => ({
   ...(title === ownTitle(body) ? {} : { title }),
   description: meta.description ?? '',
-  ...(meta.composer ? { composer: meta.composer } : {}),
+  ...(meta.composer === ownComposer(body) ? {} : { composer: meta.composer ?? '' }),
   ...(meta.type ? { type: meta.type } : {}),
-  ...(meta.tags ? { tags: meta.tags } : {}),
+  tags: meta.tags ?? [],
   ...(meta.licence ? { licence: meta.licence } : {}),
 })
 
@@ -204,7 +207,7 @@ export function usePublish(item: PublishItem | null, onPublished: () => void) {
       onPublished()
       setSaid(published ? 'updated' : 'published')
       setPublished(result.value)
-      const { title: _title, ...rest } = next
+      const { title: _title, composer: _composer, ...rest } = next
       setDetails({
         id: result.value.id,
         read: true,
@@ -212,7 +215,7 @@ export function usePublish(item: PublishItem | null, onPublished: () => void) {
           ...rest,
           ...(title === item.title ? {} : { title }),
           description: said,
-          composer,
+          ...(composer === (item.composer ?? '') ? {} : { composer }),
           tags,
         },
         saves: shown?.saves ?? 0,

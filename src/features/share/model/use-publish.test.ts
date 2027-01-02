@@ -45,7 +45,7 @@ describe('detailsRead', () => {
     expect(detailsRead('waltz', { ok: true, value: { entry, body: { title: 'Valse' } } })).toEqual({
       id: 'waltz',
       read: true,
-      face: { title: 'Waltz', description: 'A slow waltz', licence: 'cc-by' },
+      face: { title: 'Waltz', description: 'A slow waltz', tags: [], licence: 'cc-by' },
       saves: 3,
     })
   })
@@ -60,5 +60,29 @@ describe('detailsRead', () => {
     expect(detailsRead('waltz', { ok: true, value: { entry, body } })).not.toHaveProperty(
       'face.title',
     )
+  })
+
+  const composerShown = (published: string | undefined, own: string | undefined) => {
+    const read = detailsRead('waltz', {
+      ok: true,
+      value: {
+        entry: { ...entry, meta: { ...entry.meta, ...(published ? { composer: published } : {}) } },
+        body: { title: 'Waltz', ...(own ? { header: { composer: own } } : {}) },
+      },
+    })
+    return read.read ? read.face.composer : null
+  }
+
+  it('follows the song for its composer unless another was published', () => {
+    expect(composerShown('Chopin', 'Chopin')).toBeUndefined()
+    expect(composerShown(undefined, undefined)).toBeUndefined()
+    expect(composerShown('F. Chopin', 'Chopin')).toBe('F. Chopin')
+    expect(composerShown(undefined, 'Chopin')).toBe('')
+  })
+
+  it('keeps the tags published, none included', () => {
+    expect(detailsRead('waltz', { ok: true, value: { entry, body: {} } })).toMatchObject({
+      face: { tags: [] },
+    })
   })
 })
