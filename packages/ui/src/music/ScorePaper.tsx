@@ -386,7 +386,7 @@ function Pages({
       <article
         key={number}
         ref={at === pages.length - 1 ? lastPage : undefined}
-        aria-label={t('sheet.page', { n: number, of: pages.length })}
+        aria-label={t('sheet.page', { n: number, of: pages.at(-1)?.number ?? pages.length })}
         {...SLOT_HOOK.on('sheet-page')}
         className={PAPER}
         style={{
