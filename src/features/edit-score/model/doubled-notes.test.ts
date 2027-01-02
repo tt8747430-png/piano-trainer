@@ -50,6 +50,45 @@ it('ends a held note where its own voice strikes the same key again', () => {
   ])
 })
 
+it.each([
+  [
+    'a passage repeated under a note it holds on',
+    'v2:E3/.5@1 v2:E3/2@1.5',
+    [0, 1],
+    { type: 'repeat' },
+    [
+      [0, 0.5],
+      [0.5, 1.5],
+      [2, 0.5],
+      [2.5, 2],
+    ],
+  ],
+  [
+    'a passage turned round',
+    'v2:E3/2@1 v2:E3/1@4',
+    [1, 3],
+    { type: 'retrograde' },
+    [
+      [0, 1],
+      [1, 1],
+    ],
+  ],
+] as const)(
+  'ends a held note where it is struck again: %s',
+  (_what, second, [from, to], action, held) => {
+    const store = opened('r/4', `C3/1 D3/1 F3/1 G3/1 ${second}`)
+    store.dispatch({ type: 'place', tick: from * 10080, layer: 'lh' })
+    store.dispatch({ type: 'place', tick: to * 10080, layer: 'lh', extend: true })
+    store.dispatch(action)
+    expect(
+      store
+        .getState()
+        .draft.hands.lh.filter((n) => n.midi === 52)
+        .map((n) => [n.startTick / 10080, n.durationTicks / 10080]),
+    ).toEqual(held)
+  },
+)
+
 it('keeps the words, the finger and the articulations of both notes it joins', () => {
   const [long] = opened('C5/4', 'r/4').getState().draft.hands.rh
   if (!long) throw new Error('a note was written')

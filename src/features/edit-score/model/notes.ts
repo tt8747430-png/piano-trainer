@@ -508,11 +508,15 @@ export function writtenOver(
     },
     { written, rests: draft.rests },
   )
-  const next = withNotes(draft, layer, [
-    ...notes.filter((n) => !taken(n)),
-    ...clearedIn(notes.filter(taken), span, !isHandLayer(layer)),
-    ...kept.written,
-  ])
+  const next = withNotes(
+    draft,
+    layer,
+    doublesJoined([
+      ...notes.filter((n) => !taken(n)),
+      ...clearedIn(notes.filter(taken), span, !isHandLayer(layer)),
+      ...kept.written,
+    ]),
+  )
   const same = kept.rests.every((rest, i) => rest === draft.rests[i])
   return same && kept.rests.length === draft.rests.length ? next : { ...next, rests: kept.rests }
 }
@@ -1083,7 +1087,10 @@ export function retrogradeNotes(draft: Draft, layer: NoteLayer, where: Where): D
     const to = mirrored(span.from)
     return from === null || to === null || from >= to ? span : { ...span, from, to }
   })
-  return withSpans(withNotes(draft, layer, ratiosCarried(draft.meter, notes, moved)), spans)
+  return withSpans(
+    withNotes(draft, layer, doublesJoined(ratiosCarried(draft.meter, notes, moved))),
+    spans,
+  )
 }
 
 export const rotatable = (notes: readonly PlacedNote[]): boolean =>
