@@ -39,6 +39,7 @@ function answersOfBoth(one: readonly Answer[], other: readonly Answer[]): readon
 }
 
 export function progressTogether(sides: MergedSides): MergedSides['merged'] {
+  if (sameValue(sides.mine, sides.theirs)) return sides.merged
   const [merged, mine, theirs, base] = [
     readProgress(sides.merged),
     readProgress(sides.mine),
@@ -60,8 +61,8 @@ export function progressTogether(sides: MergedSides): MergedSides['merged'] {
       Object.entries(field(merged)).flatMap(([key, kept]) => {
         if (kept === undefined) return []
         const [one, other] = [field(mine)[key], field(theirs)[key]]
-        const differ = one !== undefined && other !== undefined && !sameValue(one, other)
-        return [[key, differ ? join(one, other, field(base)[key], kept) : kept] as const]
+        const onBoth = one !== undefined && other !== undefined
+        return [[key, onBoth ? join(one, other, field(base)[key], kept) : kept] as const]
       }),
     )
   const joined: Partial<ProgressState> = {

@@ -4,8 +4,16 @@ import { followOtherTabs } from './other-tabs'
 import { safeLocalStorage } from './safe-storage'
 import { isRecord, readSave, type StoredSave } from './saved'
 
+export type JoinTabs = (
+  key: string,
+  mine: StoredSave,
+  theirs: StoredSave,
+  base: StoredSave,
+) => StoredSave
+
 export interface SavingOptions {
   readonly storage?: Storage
+  readonly join?: JoinTabs
   readonly otherTabs?: EventTarget
   readonly signal?: AbortSignal
 }
@@ -40,13 +48,13 @@ export function carriedForward(
   return isRecord(carried) ? carried : null
 }
 
-const waiting = new Map<Storage, Map<string, unknown>>()
+const waiting = new Map<Storage, Map<string, () => void>>()
 const SAVE_AFTER_MS = 150
 
 function saveStorage(storage: Storage) {
-  const names = waiting.get(storage)
+  const saves = waiting.get(storage)
   waiting.delete(storage)
-  for (const [name, value] of names ?? []) saveUnlessNewer(storage, name, value)
+  for (const save of saves?.values() ?? []) save()
 }
 
 export function saveNow() {
@@ -60,20 +68,10 @@ export function onNewerSave(listener: () => void): () => void {
   return () => newerSaveSeen.delete(listener)
 }
 
-function saveUnlessNewer(storage: Storage, name: string, value: unknown) {
-  const json = storage.getItem(name)
-  const stored = readSave(json)?.version
-  const own = isRecord(value) && typeof value.version === 'number' ? value.version : undefined
-  if (json !== null && stored !== undefined && own !== undefined && stored > own) {
-    const aside = `${name}.v${own}`
-    storage.setItem(
-      storage.getItem(aside) === null ? aside : `${aside}.newest`,
-      JSON.stringify(value),
-    )
-    for (const listener of newerSaveSeen) listener()
-    return
-  }
-  storage.setItem(name, JSON.stringify(value))
+function keepBesideNewer(storage: Storage, key: string, save: StoredSave) {
+  const aside = `${key}.v${save.version}`
+  storage.setItem(storage.getItem(aside) === null ? aside : `${aside}.newest`, JSON.stringify(save))
+  for (const listener of newerSaveSeen) listener()
 }
 
 const pageHidden = () => typeof document !== 'undefined' && document.visibilityState === 'hidden'
@@ -85,28 +83,71 @@ if (typeof window !== 'undefined') {
   })
 }
 
-function savesIn(storage: Storage): PersistStorage<unknown> {
+interface TabCopy {
+  readonly key: string
+  readonly version: number
+  readonly steps: SaveSteps
+  readonly join: JoinTabs | undefined
+  readonly readAgain: () => void
+}
+
+function savesIn(
+  storage: Storage,
+  { key, version, steps, join, readAgain }: TabCopy,
+): PersistStorage<unknown> {
+  let seen: string | null = null
+  const put = (save: StoredSave) => {
+    seen = JSON.stringify(save)
+    storage.setItem(key, seen)
+  }
+  const stateIn = (json: string | null) => {
+    const save = readSave(json)
+    return save ? forwardTo(save, version, steps) : {}
+  }
+  const write = (state: unknown) => {
+    const mine = { state, version }
+    const json = storage.getItem(key)
+    const stored = readSave(json)
+    if (stored && stored.version > version) {
+      keepBesideNewer(storage, key, mine)
+      return
+    }
+    const theirs = stateIn(json)
+    if (!join || json === seen || theirs === DISCARDED) {
+      put(mine)
+      return
+    }
+    const before = stateIn(seen)
+    const base = { state: before === DISCARDED ? {} : before, version }
+    put(join(key, mine, { state: theirs, version }, base))
+    if (storage.getItem(key) === seen) readAgain()
+  }
   return {
-    getItem: (name) => {
+    getItem: () => {
       const queued = waiting.get(storage)
-      return readSave(queued?.has(name) ? JSON.stringify(queued.get(name)) : storage.getItem(name))
+      const save = queued?.get(key)
+      queued?.delete(key)
+      save?.()
+      seen = storage.getItem(key)
+      return readSave(seen)
     },
-    setItem: (name, value) => {
-      const names = waiting.get(storage)
-      if (names) {
-        names.set(name, value)
+    setItem: (_key, { state }) => {
+      const save = () => write(state)
+      const saves = waiting.get(storage)
+      if (saves) {
+        saves.set(key, save)
         return
       }
-      waiting.set(storage, new Map([[name, value]]))
+      waiting.set(storage, new Map([[key, save]]))
       if (pageHidden()) {
         saveStorage(storage)
         return
       }
       setTimeout(() => saveStorage(storage), SAVE_AFTER_MS)
     },
-    removeItem: (name) => {
-      waiting.get(storage)?.delete(name)
-      storage.removeItem(name)
+    removeItem: () => {
+      waiting.get(storage)?.delete(key)
+      storage.removeItem(key)
     },
   }
 }
@@ -264,17 +305,18 @@ export function createSavedStore<State>(
     steps?: SaveSteps
     recover?: SetAsideRecovery<State>
   },
-  { storage = safeLocalStorage(), otherTabs = window, signal }: SavingOptions = {},
+  { storage = safeLocalStorage(), join, otherTabs = window, signal }: SavingOptions = {},
 ): StoreApi<State> {
   if (movedFrom !== undefined) moveSaves(storage, movedFrom, key)
   if (takes !== undefined) takeIn(storage, key, version, steps, takes)
   keepOtherVersion(storage, key, version)
   const setAside = setAsideIn(storage, key, version)
+  const readAgain = () => void store.persist.rehydrate()
   const store = createStore<State>()(
     persist<State, [], [], unknown>(() => initial, {
       name: key,
       version,
-      storage: savesIn(storage),
+      storage: savesIn(storage, { key, version, steps, join, readAgain }),
       partialize: write,
       migrate: (saved, from) => carryForward(saved, from, version, steps),
       merge: (saved, current) => (saved === DISCARDED ? current : read(saved, current, setAside)),

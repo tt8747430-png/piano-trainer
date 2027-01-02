@@ -8,4 +8,5 @@ export {
   type SyncRunner,
   type SyncStatus,
 } from './runner'
+export { inOneTab } from './one-tab'
 export { syncLine, type Ago } from './sync-line'

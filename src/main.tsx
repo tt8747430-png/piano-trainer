@@ -46,7 +46,7 @@ const report = (thrown: unknown, path: string) => reportNow(thrown, path)
 const contentUpdates = createContentUpdates(backend)
 await applyKeptContent(contentUpdates.cache, report)
 const sync = createSync(createSupabaseCloud(backend))
-const stores = createStores({ storage: sync.storage }, {}, report)
+const stores = createStores({ storage: sync.storage, join: sync.join }, {}, report)
 const errors = createErrorReports(
   createSupabaseErrorReporter(backend),
   () => !LOCAL_BUILD && selectErrorReports(stores.settings.getState()),

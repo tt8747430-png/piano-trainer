@@ -331,6 +331,83 @@ describe('a sync whose answer is lost', () => {
   })
 })
 
+describe('two devices on one account', () => {
+  const minutes = (side: Readonly<Record<string, unknown>>) => Number(side.minutes ?? 0)
+  const practised = (state: Record<string, unknown>) => JSON.stringify({ state, version: 1 })
+
+  function account() {
+    const row: { held: SyncDocument | null } = { held: null }
+    const device = () => {
+      const line = { answers: true }
+      const storage = createMemoryStorage()
+      const runner = createSyncRunner({
+        cloud: {
+          fetch: () => Promise.resolve({ ok: true, value: row.held }),
+          push: (_table, document, base) => {
+            const refused = row.held && row.held.updatedAt !== base?.updatedAt ? row.held : null
+            if (!refused) row.held = document
+            return Promise.resolve(
+              line.answers ? { ok: true, value: refused } : { ok: false, reason: 'offline' },
+            )
+          },
+        },
+        saves: [
+          {
+            table: 'progress',
+            key: 'pt-progress',
+            version: 1,
+            keepBoth: ({ merged, mine, theirs, base }) => ({
+              ...merged,
+              minutes:
+                Object.keys(base).length > 0
+                  ? minutes(mine) + minutes(theirs) - minutes(base)
+                  : Math.max(minutes(mine), minutes(theirs)),
+            }),
+          },
+        ],
+        storage,
+        announce: () => undefined,
+      })
+      const practise = (more: number) => {
+        const { state } = JSON.parse(storage.getItem('pt-progress') ?? practised({}))
+        runner.storage.setItem('pt-progress', practised({ minutes: minutes(state) + more }))
+      }
+      return { runner, practise, line }
+    }
+    return { device, held: () => row.held?.data.minutes }
+  }
+
+  it('counts once what one sent with its answer lost, also when the other went on from it', async () => {
+    const { device, held } = account()
+    const [phone, laptop] = [device(), device()]
+    phone.practise(5)
+    await phone.runner.syncNow()
+    await laptop.runner.syncNow()
+    phone.practise(10)
+    phone.line.answers = false
+    await phone.runner.syncNow()
+    phone.line.answers = true
+    await laptop.runner.syncNow()
+    laptop.practise(3)
+    await laptop.runner.syncNow()
+    phone.practise(1)
+    await phone.runner.syncNow()
+    expect(held()).toBe(19)
+  })
+
+  it('adds up practice done on both after each joined an empty account', async () => {
+    const { device, held } = account()
+    const [phone, laptop] = [device(), device()]
+    await phone.runner.syncNow()
+    await laptop.runner.syncNow()
+    phone.practise(5)
+    laptop.practise(7)
+    await phone.runner.syncNow()
+    await laptop.runner.syncNow()
+    expect(held()).toBe(12)
+  })
+})
+
 it('sends a change made while a sync is past it, before that sync ends', async () => {
   const storage = createMemoryStorage()
   const pushed: string[] = []

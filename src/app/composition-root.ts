@@ -93,6 +93,7 @@ import {
   type PiecesStore,
   type Songs,
   PIECES_STEPS,
+  SONG_FACTS,
 } from '@/entities/piece'
 import {
   createProgressStore,
@@ -161,6 +162,7 @@ import type { CloudSync } from '@/shared/api/sync'
 import { safeLocalStorage, type SavingOptions } from '@/shared/lib'
 import {
   createSyncRunner,
+  inOneTab,
   type MergedSides,
   type SyncedSave,
   type SyncRunner,
@@ -344,6 +346,7 @@ const SYNCED_SAVES: readonly SyncedSave[] = [
     version: PIECES_VERSION,
     steps: PIECES_STEPS,
     joinedFields: ['annotations', 'comments', 'recordingOffsets'],
+    apart: { songs: SONG_FACTS },
     keepBoth: keepBothEdits,
   },
   {
@@ -352,14 +355,22 @@ const SYNCED_SAVES: readonly SyncedSave[] = [
     version: PATTERNS_VERSION,
     steps: PERSONAL_PATTERNS_STEPS,
     joinedFields: ['favourites', 'hidden'],
+    apart: { patterns: ['name'] },
   },
-  { table: 'takes', key: TAKES_STORAGE_KEY, version: TAKES_VERSION, steps: TAKES_STEPS },
+  {
+    table: 'takes',
+    key: TAKES_STORAGE_KEY,
+    version: TAKES_VERSION,
+    steps: TAKES_STEPS,
+    apart: { takes: ['name'] },
+  },
   {
     table: 'practice_library',
     key: PRACTICE_LIBRARY_STORAGE_KEY,
     version: PRACTICE_LIBRARY_VERSION,
     steps: PRACTICE_LIBRARY_STEPS,
     joinedFields: ['favourites', 'recent', 'arrangements', 'collections'],
+    apart: { progressions: ['name'] },
   },
   {
     table: 'personal_library',
@@ -367,6 +378,7 @@ const SYNCED_SAVES: readonly SyncedSave[] = [
     version: PERSONAL_VERSION,
     steps: PERSONAL_STEPS,
     joinedFields: ['courses'],
+    apart: { lessons: ['title'] },
     keepBoth: keepBothLessons,
   },
   {
@@ -375,13 +387,22 @@ const SYNCED_SAVES: readonly SyncedSave[] = [
     version: VOICINGS_VERSION,
     steps: VOICINGS_STEPS,
     joinedFields: ['collections'],
+    apart: { voicings: ['name', 'tags'] },
   },
   {
     table: 'library',
     key: LIBRARY_STORAGE_KEY,
     version: LIBRARY_VERSION,
     steps: LIBRARY_STEPS,
-    joinedFields: ['collections', 'placements', 'playlistOrder', 'home', 'archive', 'favourites'],
+    joinedFields: [
+      'collections',
+      'placements',
+      'playlistOrder',
+      'home',
+      'archive',
+      'favourites',
+      'songDetails',
+    ],
     keepBoth: putAwayKept,
   },
   {
@@ -429,6 +450,7 @@ export function createSync(
     taken: TAKEN_SAVES,
     deviceSaves: DEVICE_SAVES,
     storage,
+    alone: inOneTab,
     announce: (key) =>
       tabs.dispatchEvent(new StorageEvent('storage', { key, newValue: storage.getItem(key) })),
   })

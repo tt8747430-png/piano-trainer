@@ -14,7 +14,7 @@ describe('a list of ids changed on two devices', () => {
       save({ list: mine }, '2026-12-02'),
       save({ list: theirs }, '2026-12-01'),
       save({ list: base }, ''),
-      joinedFields,
+      { joinedFields },
     ).data.list
 
   it.each([
@@ -99,6 +99,53 @@ describe('a list of ids changed on two devices', () => {
       x: ['a', 'b'],
       y: ['n'],
     })
+  })
+})
+
+describe('lists kept by song, where a song with none left is left out', () => {
+  const [first, second, third] = ['c1', 'c2', 'c3'].map((id) => ({ id }))
+  const merged = (mine: unknown, theirs: unknown, joinedFields = ['comments']) =>
+    mergeDocuments(
+      save(mine === undefined ? {} : { comments: mine }, '2026-12-02'),
+      save({ comments: theirs }, '2026-12-01'),
+      save({ comments: { waltz: [first] } }, ''),
+      { joinedFields },
+    ).data.comments
+
+  it.each([
+    ['of one song', {}, { waltz: [first, second] }, { waltz: [second] }],
+    [
+      'of all songs',
+      undefined,
+      { waltz: [first], song: [second, third] },
+      { song: [second, third] },
+    ],
+  ])('takes the last one %s out and keeps what the other device added', (_what, ...sides) => {
+    const [mine, theirs, expected] = sides
+    expect(merged(mine, theirs)).toEqual(expected)
+  })
+
+  it('keeps what the other device added where the save does not join the field', () => {
+    expect(merged(undefined, { waltz: [first], song: [third] }, [])).toEqual({ song: [third] })
+  })
+})
+
+describe('an item changed on two devices', () => {
+  const song = (title: string, notes: string) => [{ id: 'song-1', title, notes }]
+  const merged = (mine: unknown, theirs: unknown, base: unknown) =>
+    mergeDocuments(
+      save({ songs: mine }, '2026-12-02'),
+      save({ songs: theirs }, '2026-12-01'),
+      save({ songs: base }, ''),
+      { apart: { songs: ['title'] } },
+    ).data.songs
+
+  it.each([
+    ['renamed on the newer, edited on the older', song('New', 'a'), song('Old', 'b'), 'New', 'b'],
+    ['edited on the newer, renamed on the older', song('Old', 'b'), song('New', 'a'), 'New', 'b'],
+    ['both on both', song('New', 'b'), song('Other', 'c'), 'New', 'b'],
+  ])('keeps the name and the rest apart: %s', (_what, mine, theirs, title, notes) => {
+    expect(merged(mine, theirs, song('Old', 'a'))).toEqual(song(title, notes))
   })
 })
 

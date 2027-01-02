@@ -1,20 +1,20 @@
 import type { NetFailure } from '@/shared/api/network'
 import type { DocumentTableName } from '@/shared/api/supabase'
 import { STATE_ID, type CloudSync } from '@/shared/api/sync'
+import { freshNumber } from '../fresh-number'
 import { sameValue } from '../same-value'
-import { isRecord, readSave, type StoredSave } from '../saved'
+import { isRecord, readSave, recordOf, type StoredSave } from '../saved'
 import { unguarded } from '../safe-storage'
-import { carriedForward, saveNow, type SaveSteps } from '../saved-store'
+import { carriedForward, saveNow, type JoinTabs, type SaveSteps } from '../saved-store'
 import { accountSaves, type Entered } from './account-saves'
-import { mergeDocuments, type SyncDocument } from './merge'
+import { mergeDocuments, type MergeRules, type SyncDocument } from './merge'
 import { numbersApart, renumbered } from './numbers-apart'
 
-export interface SyncedSave {
+export interface SyncedSave extends MergeRules {
   readonly table: DocumentTableName
   readonly key: string
   readonly version: number
   readonly steps?: SaveSteps
-  readonly joinedFields?: readonly string[]
   keepBoth?(sides: MergedSides): Readonly<Record<string, unknown>>
 }
 
@@ -41,6 +41,7 @@ export interface SyncStatus {
 
 export interface SyncRunner {
   readonly storage: Storage
+  readonly join: JoinTabs
   enter(account: string): Entered
   forgetAccount(): void
   noteRestored(): void
@@ -63,6 +64,7 @@ interface Entry {
 }
 
 const JOURNAL_KEY = 'pt-sync'
+const DEVICE_KEY = 'pt-sync-device'
 const VERSION_FIELD = '_version'
 const PUSHES = 3
 const NEVER_SYNCED: Entry = { base: null, changedAt: null }
@@ -82,6 +84,11 @@ const versionOf = (document: SyncDocument): number => {
   const version = document.data[VERSION_FIELD]
   return typeof version === 'number' ? version : 0
 }
+
+const nothingAt = (version: number): SyncDocument => ({
+  ...EMPTY,
+  data: { [VERSION_FIELD]: version },
+})
 
 const documentOf = ({ state, version }: Save, updatedAt: string): SyncDocument => ({
   id: STATE_ID,
@@ -114,6 +121,7 @@ export function createSyncRunner({
   deviceSaves = [],
   storage,
   announce,
+  alone = (work) => work(),
   now = () => new Date().toISOString(),
 }: {
   cloud: CloudSync
@@ -122,6 +130,7 @@ export function createSyncRunner({
   deviceSaves?: readonly string[]
   storage: Storage
   announce: (key: string) => void
+  alone?: (work: () => Promise<SyncOutcome>) => Promise<SyncOutcome>
   now?: () => string
 }): SyncRunner {
   const tableOf = new Map(saves.map((save) => [save.key, save.table]))
@@ -174,6 +183,22 @@ export function createSyncRunner({
   }
   const entryOf = (table: DocumentTableName): Entry =>
     aheadOfDisk.get(table) ?? journal()[table] ?? NEVER_SYNCED
+
+  const deviceId = (): string => {
+    const known = storage.getItem(DEVICE_KEY)
+    if (known !== null) return known
+    const drawn = String(freshNumber())
+    storage.setItem(DEVICE_KEY, drawn)
+    return drawn
+  }
+  const signed = (document: SyncDocument, base: SyncDocument | null): SyncDocument => ({
+    ...document,
+    trail: { ...base?.trail, [deviceId()]: freshNumber() },
+  })
+  const holds = (held: SyncDocument, sent: SyncDocument): boolean => {
+    const mark = sent.trail?.[deviceId()]
+    return mark !== undefined && held.trail?.[deviceId()] === mark
+  }
 
   const isOwn = () => {
     const owner = accounts.owner()
@@ -248,14 +273,23 @@ export function createSyncRunner({
   }
 
   const mergedFor =
-    ({ joinedFields, keepBoth }: SyncedSave) =>
+    (save: Pick<SyncedSave, 'joinedFields' | 'apart' | 'keepBoth'>) =>
     (target: SyncDocument, other: SyncDocument, base: SyncDocument | null): SyncDocument => {
       if (versionOf(other) !== versionOf(target)) return target
-      const together = mergeDocuments(target, other, base ?? EMPTY, joinedFields)
-      if (!keepBoth || together.deleted) return together
+      const together = mergeDocuments(target, other, base ?? EMPTY, save)
+      if (!save.keepBoth || together.deleted) return together
       const sides = { mine: target.data, theirs: other.data, base: (base ?? EMPTY).data }
-      return { ...together, data: keepBoth({ merged: together.data, ...sides }) }
+      return { ...together, data: save.keepBoth({ merged: together.data, ...sides }) }
     }
+
+  const join: JoinTabs = (key, mine, theirs, base) => {
+    const sideOf = ({ state, version }: StoredSave, updatedAt: string) =>
+      documentOf({ state: recordOf(state), version }, updatedAt)
+    const rules = saves.find((save) => save.key === key) ?? {}
+    const { data } = mergedFor(rules)(sideOf(mine, '1'), sideOf(theirs, '0'), sideOf(base, ''))
+    const { [VERSION_FIELD]: _version, ...state } = data
+    return { state, version: mine.version }
+  }
 
   const settle = (save: SyncedSave, { document, from }: Sent) => {
     saveNow()
@@ -281,7 +315,7 @@ export function createSyncRunner({
     const here = local?.version ?? version
     const sent = fetched.value
     const before = entryOf(table).sent
-    if (before && sent && sameValue(sent.data, before.document.data))
+    if (before && sent && holds(sent, before.document))
       settle(save, {
         document: carriedTo(here, before.document, steps),
         from: carriedTo(here, before.from, steps),
@@ -302,6 +336,7 @@ export function createSyncRunner({
         if (versionOf(theirs) === here) apply(key, theirs)
         record(table, { base: theirs, changedAt: null })
       }
+      if (!theirs && !known) record(table, { base: nothingAt(here), changedAt: null })
       return 'synced'
     }
     if (theirs && changedThere && versionOf(theirs) === versionOf(mine)) {
@@ -318,7 +353,7 @@ export function createSyncRunner({
         : mine
     let base = theirs
     for (let push = 0; push < PUSHES; push++) {
-      target = stampedAfter(base, target)
+      target = signed(stampedAfter(base, target), base)
       noteSent(table, { document: target, from: mine })
       const pushed = await cloud.push(table, target, base)
       if (!pushed.ok) return pushed.reason
@@ -359,7 +394,7 @@ export function createSyncRunner({
     let outcome: SyncOutcome
     do {
       askedAgain = false
-      outcome = await run()
+      outcome = await alone(run)
     } while (askedAgain && outcome === 'synced' && status.waiting > 0)
     return outcome
   }
@@ -390,6 +425,7 @@ export function createSyncRunner({
 
   return {
     storage: watched,
+    join,
     enter: (account) => {
       saveNow()
       const entered = accounts.enter(account)

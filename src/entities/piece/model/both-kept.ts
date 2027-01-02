@@ -1,4 +1,4 @@
-import { sameValue, recordOf, recordsOf } from '@/shared/lib'
+import { omit, sameValue, recordOf, recordsOf } from '@/shared/lib'
 import { editsOnMusic, type PieceEdit } from './catalog-versions'
 import { barPrints, musicPrintsOf } from './bar-prints'
 import { changesRenumbered } from './changes-renumbered'
@@ -18,8 +18,15 @@ interface Sides {
   readonly base: Body
 }
 
+export const SONG_FACTS = ['title', 'author', 'publicId', 'note', 'band', 'added']
+
 const isEmpty = (value: object) => Object.keys(value).length === 0
 const byId = (list: unknown) => Object.fromEntries(recordsOf(list).map((each) => [each.id, each]))
+
+function musicIn(side: Body, id: string): Body | undefined {
+  const song = byId(side.songs)[id]
+  return song && omit(song, SONG_FACTS)
+}
 
 function lostSide(of: (side: Body) => unknown, sides: Sides): Body | null {
   const [merged, mine, theirs, base] = [sides.merged, sides.mine, sides.theirs, sides.base].map(of)
@@ -29,15 +36,9 @@ function lostSide(of: (side: Body) => unknown, sides: Sides): Body | null {
 }
 
 function lostMusic(id: string, sides: Sides): MusicChanges | null {
-  const songOf = (side: Body) => {
-    const song = byId(side.songs)[id]
-    if (!song) return undefined
-    const { title: _title, ...music } = song
-    return music
-  }
-  const lost = lostSide(songOf, sides)
+  const lost = lostSide((side) => musicIn(side, id), sides)
   if (!lost) return null
-  const [won, music] = [songOf(sides.merged), songOf(lost)]
+  const [won, music] = [musicIn(sides.merged, id), musicIn(lost, id)]
   return isEmpty(changesBetween(won, music))
     ? null
     : checkedChanges(byId(sides.merged.songs)[id], music)
@@ -75,12 +76,10 @@ interface Move {
   readonly music: unknown
 }
 
-const songIn = (side: Body, id: string): Body | undefined => byId(side.songs)[id]
-
 function moveOnto(id: string, base: string, side: Body, merged: Body): Move | null {
-  const song = songIn(merged, id)
+  const song = musicIn(merged, id)
   if (song) {
-    const was = songIn(side, id)
+    const was = musicIn(side, id)
     return was && !sameValue(was, song) ? { was: barPrints(was), music: song } : null
   }
   const saved = recordOf(recordOf(side.songVersions)[id])
@@ -106,8 +105,8 @@ function versionsOnto(id: string, side: Body, merged: Body): Versions {
 function sideOfMerged(id: string, { merged, mine, theirs }: Sides): Body {
   const versions = recordOf(merged.songVersions)[id]
   const from = [mine, theirs].filter((side) => sameValue(recordOf(side.songVersions)[id], versions))
-  const song = songIn(merged, id)
-  return from.find((side) => sameValue(songIn(side, id), song)) ?? from[0] ?? merged
+  const music = musicIn(merged, id)
+  return from.find((side) => sameValue(musicIn(side, id), music)) ?? from[0] ?? merged
 }
 
 function versionsTogether(id: string, sides: Sides): Versions {

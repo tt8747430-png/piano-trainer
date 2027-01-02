@@ -56,6 +56,18 @@ describe('practice done on two devices between two syncs', () => {
     expect(together.bestTake).toBe(88)
   })
 
+  it('adds up equal figures too, but not the same backup restored on both', () => {
+    const equal = { ...base, seconds: { [DAY]: 660 }, ...trainer(6, 60) }
+    const other = { ...equal, bestTake: 88 }
+    const added = readProgress(
+      progressTogether({ merged: equal, mine: equal, theirs: other, base }),
+    )
+    expect(added.seconds[DAY]).toBe(720)
+    expect(added.trainers['intervals:all']?.runs).toBe(7)
+    const same = readProgress(progressTogether({ merged: equal, mine: equal, theirs: equal, base }))
+    expect(same.seconds[DAY]).toBe(660)
+  })
+
   it('takes the larger figure when a device joins, for both may share a past', () => {
     const together = readProgress(progressTogether({ merged: mine, mine, theirs, base: {} }))
     expect(together.seconds[DAY]).toBe(900)

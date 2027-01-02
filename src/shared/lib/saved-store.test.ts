@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
-import { isRecord } from './saved'
+import { isRecord, listOf, readSave, recordOf, type StoredSave } from './saved'
 import { createMemoryStorage } from './safe-storage'
-import { createSavedStore } from './saved-store'
+import { createSavedStore, saveNow } from './saved-store'
 
 interface Shelf {
   readonly items: readonly string[]
@@ -212,4 +212,46 @@ it('writes at once when the page is already hidden, since it may be closing', ()
   store.setState({ items: ['last take'] })
   vi.unstubAllGlobals()
   expect(storage.getItem(KEY)).toContain('last take')
+})
+
+describe('two tabs open on one save', () => {
+  const both = (_key: string, mine: StoredSave, theirs: StoredSave, base: StoredSave) => {
+    const [here, there, before] = [mine, theirs, base].map(
+      (side) => new Set(listOf(recordOf(side.state).items)),
+    )
+    const items = [...new Set([...(there ?? []), ...(here ?? [])])].filter(
+      (item) => (here?.has(item) && there?.has(item)) || !before?.has(item),
+    )
+    return { ...mine, state: { ...recordOf(mine.state), items } }
+  }
+
+  function tabs(saved: string | null) {
+    const disk = createMemoryStorage()
+    if (saved !== null) disk.setItem(KEY, saved)
+    const tab = () =>
+      createSavedStore(
+        { key: KEY, version: 3, initial: EMPTY, read, steps: STEPS },
+        { storage: { ...disk, length: 0 }, otherTabs: new EventTarget(), join: both },
+      )
+    const itemsSaved = (): unknown => recordOf(readSave(disk.getItem(KEY))?.state).items
+    return { disk, one: tab(), other: tab(), itemsSaved }
+  }
+
+  it('keep both changes when the second has not heard of the first yet', () => {
+    const { one, other, itemsSaved } = tabs(save({ items: ['waltz', 'hymn'] }, 3))
+    one.setState({ items: ['waltz', 'hymn', 'study'] })
+    saveNow()
+    other.setState({ items: ['hymn', 'carol'] })
+    saveNow()
+    expect(itemsSaved()).toEqual(['hymn', 'study', 'carol'])
+    expect(other.getState().items).toEqual(['hymn', 'study', 'carol'])
+  })
+
+  it('put a change still waiting on top of a backup restored meanwhile, whatever its version', () => {
+    const { disk, one, itemsSaved } = tabs(save({ items: ['waltz'] }, 3))
+    one.setState({ items: ['waltz', 'just now'] })
+    disk.setItem(KEY, save({ things: ['restored'] }, 1))
+    saveNow()
+    expect(itemsSaved()).toEqual(['restored', 'just now'])
+  })
 })

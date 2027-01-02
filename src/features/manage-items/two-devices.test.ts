@@ -70,7 +70,7 @@ function afterSync(
     mine,
     theirs,
     { id: 'state', data: base, updatedAt: '', deleted: false },
-    JOINED,
+    { joinedFields: JOINED },
   ).data
   return arrangeLibrary(
     opened(putAwayKept({ merged, mine: mine.data, theirs: theirs.data, base })).getState(),

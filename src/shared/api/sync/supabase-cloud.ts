@@ -18,9 +18,22 @@ interface Row {
   readonly deleted: boolean
 }
 
+const trailOf = (value: unknown): Record<string, number> =>
+  Object.fromEntries(
+    Object.entries(recordOf(value)).filter(
+      (mark): mark is [string, number] => typeof mark[1] === 'number',
+    ),
+  )
+
 function documentOf({ id, data, deleted }: Row): SyncDocument {
-  const { updatedAt, ...rest } = recordOf(data)
-  return { id, data: rest, updatedAt: typeof updatedAt === 'string' ? updatedAt : '', deleted }
+  const { updatedAt, _trail, ...rest } = recordOf(data)
+  return {
+    id,
+    data: rest,
+    updatedAt: typeof updatedAt === 'string' ? updatedAt : '',
+    deleted,
+    trail: trailOf(_trail),
+  }
 }
 
 const isRow = (value: unknown): value is Row =>
@@ -31,7 +44,11 @@ const isRow = (value: unknown): value is Row =>
 
 const rowOf = (document: SyncDocument) => ({
   id: document.id,
-  data: toJson({ ...document.data, updatedAt: document.updatedAt }),
+  data: toJson({
+    ...document.data,
+    updatedAt: document.updatedAt,
+    _trail: document.trail ?? {},
+  }),
   deleted: document.deleted,
 })
 
