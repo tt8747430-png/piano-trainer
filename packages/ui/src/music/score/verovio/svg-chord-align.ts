@@ -5,6 +5,7 @@ import { boxOf } from './svg-marks'
 import { lineGap, stavesIn } from './svg-staves'
 
 const OVER_STAFF = 'g.harm[id^="harm-"]'
+const OVER_STAFF_TEXT = `${OVER_STAFF} > text`
 
 function raiseOverNumbers(system: Element) {
   const numbers = numberBoxes(system)
@@ -24,7 +25,7 @@ function raiseOverNumbers(system: Element) {
     ),
   )
   if (rise === 0) return
-  for (const text of system.querySelectorAll(`${OVER_STAFF} > text`))
+  for (const text of system.querySelectorAll(OVER_STAFF_TEXT))
     text.setAttribute('y', String(Math.round(Number(text.getAttribute('y')) - rise)))
 }
 
@@ -33,7 +34,7 @@ export function alignChordSymbols(svg: SVGSVGElement, align: ChordAlign | undefi
   const [top] = stavesIn(svg)
   const head = top ? lineGap(top) * HEAD_SPACES : 0
   if (head <= 0) return
-  for (const text of svg.querySelectorAll('g.harm > text')) {
+  for (const text of svg.querySelectorAll(OVER_STAFF_TEXT)) {
     const x = Number(text.getAttribute('x'))
     if (!Number.isFinite(x)) continue
     text.setAttribute('text-anchor', align === 'center' ? 'middle' : 'end')

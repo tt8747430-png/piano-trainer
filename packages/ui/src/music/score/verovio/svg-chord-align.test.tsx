@@ -4,7 +4,7 @@ import { boxOf } from './svg-marks'
 import { asDocument, BAR, crotchets, music, printed } from './testing/sample-score'
 import { engraveMei } from './toolkit'
 
-const MEI = `<?xml version="1.0"?><mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.0"><music><body><mdiv><score><scoreDef meter.count="4" meter.unit="4"><staffGrp><staffDef n="1" lines="5" clef.shape="G" clef.line="2"/></staffGrp></scoreDef><section><measure n="1"><staff n="1"><layer n="1"><note pname="c" oct="5" dur="1"/></layer></staff><harm staff="1" tstamp="1">Cmaj7</harm></measure></section></score></mdiv></body></music></mei>`
+const MEI = `<?xml version="1.0"?><mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.0"><music><body><mdiv><score><scoreDef meter.count="4" meter.unit="4"><staffGrp><staffDef n="1" lines="5" clef.shape="G" clef.line="2"/></staffGrp></scoreDef><section><measure n="1"><staff n="1"><layer n="1"><note pname="c" oct="5" dur="1"/></layer></staff><harm xml:id="harm-0" staff="1" tstamp="1">Cmaj7</harm><harm xml:id="numeral-0" staff="1" tstamp="1" place="below">I</harm></measure></section></score></mdiv></body></music></mei>`
 
 const drawn = async () => {
   const [svg = ''] = await engraveMei(MEI, { scale: 40 })
@@ -13,7 +13,7 @@ const drawn = async () => {
   return element
 }
 
-const chordText = (svg: SVGSVGElement) => svg.querySelector('g.harm > text')
+const chordText = (svg: SVGSVGElement) => svg.querySelector('#harm-0 > text')
 
 describe('chord symbols aligned with their note, as Dorico offers', () => {
   it('leaves a left-aligned chord where it starts, at the notehead', async () => {
@@ -60,3 +60,12 @@ it.each(['center', 'right'] as const)(
         expect(chord.bottom).toBeLessThanOrEqual(number.top)
   },
 )
+
+it('leaves the numeral under the staff where it is', async () => {
+  const svg = await drawn()
+  const numeral = () => svg.querySelector('#numeral-0 > text')?.getAttribute('x')
+  const before = numeral()
+  alignChordSymbols(svg, 'right')
+  expect(before).toBeTruthy()
+  expect(numeral()).toBe(before)
+})
