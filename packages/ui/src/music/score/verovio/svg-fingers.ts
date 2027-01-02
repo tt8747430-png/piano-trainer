@@ -14,6 +14,7 @@ const LINE_WIDTH_SPACES = 0.13
 const APART_SPACES = 0.4
 const MOST_ASIDE_SPACES = 1.2
 const CLEAR_SPACES = 0.5
+const ASIDE_SPACES = 1 / 8
 const SLUR_STEPS = 4
 
 interface FingerNumber {
@@ -149,9 +150,9 @@ const overSlur =
   }
 
 const pastStem =
-  ({ left, right, top, bottom }: Extent): Obstacle =>
+  ({ left, right, top, bottom }: Extent, aside: number): Obstacle =>
   ({ x, y, half, middle }) =>
-    left < x + half && right > x - half
+    left < x + half + aside && right > x - half - aside
       ? { highest: top, lowest: bottom, upward: y - middle < (top + bottom) / 2, clear: 0 }
       : null
 
@@ -184,7 +185,7 @@ function keepClear(system: Element) {
     const staff = note.closest('g.staff')
     if (!stem || !staff) continue
     const on = staffOf(staff)
-    stemsOn.set(on, [...(stemsOn.get(on) ?? []), pastStem(stem)])
+    stemsOn.set(on, [...(stemsOn.get(on) ?? []), pastStem(stem, ASIDE_SPACES * spaceOf(any))])
   }
   const slurs = [...system.querySelectorAll('g.slur')].flatMap((slur) => {
     const arc = arcOf(slur, (box) => box)

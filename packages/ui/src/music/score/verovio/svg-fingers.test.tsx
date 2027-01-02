@@ -47,8 +47,8 @@ it('writes a late substitution where it happens, level with the first finger and
 const STAFF = [300, 320, 340, 360, 380].map((y) => `<path d="M0 ${y} L900 ${y}"/>`).join('')
 
 const slur = (curve: string) => `<g class="slur"><path d="${curve}"/></g>`
-const stem = (staff: StaffId, from: number, to: number) =>
-  `<g class="staff of-${staff}"><g class="note"><g class="stem"><path d="M405 ${from} L405 ${to}"/></g></g></g>`
+const stem = (staff: StaffId, from: number, to: number, x = 405) =>
+  `<g class="staff of-${staff}"><g class="note"><g class="stem"><path d="M${x} ${from} L${x} ${to}"/></g></g></g>`
 
 function heights(drawing: string, numbers: readonly number[]) {
   const host = document.createElement('div')
@@ -85,6 +85,12 @@ it.each([
   {
     name: 'takes them past the stem of the other voice',
     drawing: stem('treble', 340, 250),
+    numbers: [290, 240],
+    moved: -1,
+  },
+  {
+    name: 'takes them past a stem that all but touches their side',
+    drawing: stem('treble', 340, 250, 414),
     numbers: [290, 240],
     moved: -1,
   },
