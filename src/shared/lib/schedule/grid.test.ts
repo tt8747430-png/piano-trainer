@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { TICKS_PER_BEAT } from '@piano/music'
-import { barClicks } from './grid'
+import { barClicks, countInBeats } from './grid'
 
 const EIGHTH = TICKS_PER_BEAT / 2
 
@@ -32,5 +32,29 @@ describe('the metronome in a bar', () => {
       true,
       false,
     ])
+  })
+})
+
+describe('the count-in', () => {
+  const music = {
+    meter: '4/4' as const,
+    bars: [
+      { startTick: 0, beats: 1 },
+      { startTick: TICKS_PER_BEAT, beats: 4 },
+      { startTick: 5 * TICKS_PER_BEAT, beats: 3 },
+      { startTick: 8 * TICKS_PER_BEAT, beats: 6 },
+    ],
+  }
+
+  it.each([
+    { name: 'before a pickup', from: 0, beats: [-4, -3, -2, -1] },
+    { name: 'before a full bar', from: 1, beats: [-3, -2, -1, 0] },
+    { name: 'before a bar cut short', from: 5, beats: [1, 2, 3, 4] },
+    { name: 'inside a bar cut short', from: 7, beats: [3, 4, 5, 6] },
+    { name: 'inside a bar made longer', from: 10, beats: [6, 7, 8, 9] },
+  ])('is a whole bar $name', ({ from, beats }) => {
+    expect(
+      countInBeats(music, from * TICKS_PER_BEAT).map(({ tick }) => tick / TICKS_PER_BEAT),
+    ).toEqual(beats)
   })
 })

@@ -78,12 +78,14 @@ export function countInBeats(music: BarsInMeter, fromTick: Tick): GridBeat[] {
   const index = barAt(music.bars, fromTick)
   if (index < 0) return []
   const { start, beats } = barGrid(music, index)
-  const length = music.bars[index]?.meter ?? music.meter
-  const full = barTicks(length)
-  const earliest = fromTick - full
-  return [-full, 0]
-    .flatMap((shift) => beats.map((beat) => ({ ...beat, tick: start + shift + beat.tick })))
-    .filter(({ tick }) => tick >= earliest && tick < fromTick)
+  const bar = music.bars[index]
+  const meter = bar?.meter ?? music.meter
+  const full = barTicks(meter)
+  const before = beatsIn(meter, full, bar?.grouping)
+  return [
+    ...before.map((beat) => ({ ...beat, tick: start - full + beat.tick })),
+    ...beats.map((beat) => ({ ...beat, tick: start + beat.tick })),
+  ].filter(({ tick }) => tick >= fromTick - full && tick < fromTick)
 }
 
 export function barClicks(music: BarsInMeter, index: number): GridBeat[] {
