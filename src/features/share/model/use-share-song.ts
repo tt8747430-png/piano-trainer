@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { say } from '@piano/ui'
 import type { SharedSong } from '@/entities/piece'
 import { pieceLink, type PlayedAs } from './piece-link'
-import { SHARED_SONG_PATH, songLinkData } from './song-link'
+import { songLinkData, songLinkPath } from './song-link'
 import { useShareLink } from './use-share-link'
 
 export type SongToShare =
@@ -17,7 +17,7 @@ export type SongToShare =
 async function linkOf(what: SongToShare): Promise<string | null> {
   if (what.kind === 'piece') return pieceLink(what.id, what.played)
   const data = await songLinkData(what.song)
-  return data === null ? null : `${SHARED_SONG_PATH}?${new URLSearchParams({ song: data })}`
+  return data === null ? null : songLinkPath(data)
 }
 
 export function useShareSong(): (what: SongToShare) => void {

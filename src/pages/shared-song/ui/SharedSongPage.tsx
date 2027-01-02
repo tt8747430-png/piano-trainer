@@ -1,4 +1,4 @@
-import { Link, useNavigate, useSearch } from '@tanstack/react-router'
+import { Link, useLocation, useNavigate, useSearch } from '@tanstack/react-router'
 import { Music, Plus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -14,7 +14,8 @@ type Reading =
 
 export function SharedSongPage() {
   const { t } = useTranslation(['songs', 'common'])
-  const { song: data } = useSearch({ from: '/shell/songs/shared' })
+  const { song: inSearch = '' } = useSearch({ from: '/shell/songs/shared' })
+  const data = useLocation({ select: ({ hash }) => hash }) || inSearch
   const making = useSongMaking()
   const navigate = useNavigate()
   const [reading, setReading] = useState<Reading>({ kind: 'reading' })

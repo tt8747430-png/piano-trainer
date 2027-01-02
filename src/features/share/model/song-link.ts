@@ -6,7 +6,9 @@ const PLACES_SHARED_FORMAT = 3
 const ONE_LAYOUT_FORMAT = 2
 const HALF_GRID_FORMAT = 1
 
-export const SHARED_SONG_PATH: AppPath = '/songs/shared'
+const SHARED_SONG_PATH: AppPath = '/songs/shared'
+
+export const songLinkPath = (data: string): string => `${SHARED_SONG_PATH}#${data}`
 
 const streamOf = (bytes: Uint8Array<ArrayBuffer>) =>
   new ReadableStream<BufferSource>({
@@ -33,9 +35,9 @@ const fromBase64Url = (text: string) =>
 
 export async function songLinkData(song: SharedSong): Promise<string | null> {
   const json = JSON.stringify({ v: FORMAT, t: song.title, m: savedMusic(song.music) })
-  const deflated = streamOf(new TextEncoder().encode(json)).pipeThrough(
-    new CompressionStream('deflate-raw'),
-  )
+  const bytes = new TextEncoder().encode(json)
+  if (bytes.length > SONG_LIMIT) return null
+  const deflated = streamOf(bytes).pipeThrough(new CompressionStream('deflate-raw'))
   const data = toBase64Url(new Uint8Array(await new Response(deflated).arrayBuffer()))
   return data.length > LINK_LIMIT ? null : data
 }

@@ -69,9 +69,10 @@ function readSongsHomeSearch(raw: Raw): SongsHome {
 }
 export const songsHomeSearch = routeSearch(readSongsHomeSearch, SONGS_HOME_DEFAULTS)
 
-export const validateSharedSongSearch = (raw: Raw): { song: string } => ({
-  song: readText(raw.song, ''),
-})
+export const validateSharedSongSearch = (raw: Raw): { song?: string } => {
+  const song = readText(raw.song, '')
+  return song ? { song } : {}
+}
 
 export const validateJoinGroupSearch = (raw: Raw): { code: string } => ({
   code: readText(raw.code, ''),

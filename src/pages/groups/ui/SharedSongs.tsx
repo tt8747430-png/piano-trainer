@@ -96,7 +96,7 @@ function SharedSongRow({ song }: { song: SharedSong }) {
         lead={<PieceCover entry={piece} size="card" />}
         onClick={() =>
           void songLinkData(song).then((data) => {
-            if (data) void navigate({ to: '/songs/shared', search: { song: data } })
+            if (data) void navigate({ to: '/songs/shared', hash: data })
             else say(t('shareTooLong'))
           })
         }
