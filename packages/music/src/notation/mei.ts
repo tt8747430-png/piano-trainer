@@ -134,6 +134,7 @@ import {
   staffClass,
   suspendedRow,
   noteId,
+  pedalDepthId,
   pedalId,
   pedalMarkOf,
   harmId,
@@ -1117,7 +1118,7 @@ class Writer {
       )
       if (level !== undefined && (look !== 'line' || kind === 'down'))
         controls.push(
-          `<dir staff="${lowest}" tstamp="${at(tick)}" place="below" ho="${(offset?.x ?? 0) - (kind === 'change' ? DEPTH_BEFORE_CHANGE : DEPTH_BEFORE_PED)}" vo="${(offset?.y ?? 0) - 4}"><rend fontsize="small">${PEDAL_LEVEL_SIGNS[level]}</rend></dir>`,
+          `<dir xml:id="${pedalDepthId(pedalId(tick, pedalMarkOf(pedal)))}" staff="${lowest}" tstamp="${at(tick)}" place="below" ho="${(offset?.x ?? 0) - (kind === 'change' ? DEPTH_BEFORE_CHANGE : DEPTH_BEFORE_PED)}" vo="${(offset?.y ?? 0) - 4}"><rend fontsize="small">${PEDAL_LEVEL_SIGNS[level]}</rend></dir>`,
         )
     }
     const aboveChords = this.options.chordSymbols === true

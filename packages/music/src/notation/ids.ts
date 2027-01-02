@@ -80,6 +80,7 @@ export const isPedalMark = (kind: string): kind is PedalMark =>
   kind === 'pedal' || SIDE_PEDALS.some((each) => each === kind)
 
 export const pedalId = (tick: number, kind: PedalMark = 'pedal'): string => `ped-${kind}-${tick}`
+export const pedalDepthId = (pedal: string): string => `depth-${pedal}`
 
 export function pedalOfId(id: string): { readonly tick: number; readonly kind: PedalMark } | null {
   const [, kind = '', tick] = /^ped-([a-z-]+?)-(-?\d+)$/.exec(id) ?? []

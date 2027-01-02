@@ -82,6 +82,7 @@ export {
   markOfId,
   voiceOfLayer,
   noteId,
+  pedalDepthId,
   pedalId,
   pedalOfId,
   pedalMarkOf,

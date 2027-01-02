@@ -4,6 +4,7 @@ import { notate, scoreToMei } from '@piano/music/notation'
 import { drawPedalMarks } from './svg-pedal-line'
 import { engrave } from './engine'
 import { boxOf } from './svg-marks'
+import { crotchets, music, note, onScreen } from './testing/sample-score'
 
 const scoreWithPedal = (pedal: readonly PedalEvent[]) =>
   notate({
@@ -110,3 +111,29 @@ it('gives each pedal its own row: sustain, sostenuto, then una corda', async () 
     [...svg.querySelectorAll('g.pedal.una-corda text')].map((word) => word.textContent),
   ).toEqual(['una corda', 'tre corde'])
 })
+
+it.each([0, 6])(
+  'keeps the depth of a pedal beside its sign, moved %i down by hand',
+  async (down) => {
+    const sung = (beat: number, beats: number, key: number) =>
+      note(beat, beats, { midi: midi(key), hand: 'lh', spelled: { letter: 'C', accidental: 0 } })
+    const { host } = await onScreen(
+      music(2, [...crotchets(2), sung(0, 4, 48), sung(4, 4, 24)], {
+        pedal: [
+          {
+            tick: 0,
+            kind: 'down',
+            level: 0.5,
+            ...(down ? { offset: { x: 0, y: -down } } : {}),
+          },
+          { tick: 3 * TICKS_PER_BEAT, kind: 'up' },
+          { tick: 4 * TICKS_PER_BEAT, kind: 'down' },
+        ],
+      }),
+    )
+    const signAt = host.querySelector('#ped-pedal-0 use')?.getAttribute('transform') ?? ''
+    const depth = host.querySelector('#depth-ped-pedal-0 text')
+    expect(depth?.textContent.trim()).toBe('½')
+    expect(depth?.getAttribute('y')).toBe(/, ?(\d+)\)/.exec(signAt)?.[1])
+  },
+)

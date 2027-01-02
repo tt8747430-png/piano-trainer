@@ -1,5 +1,5 @@
 import { SIDE_PEDALS } from '@piano/music'
-import type { PedalLook } from '@piano/music/notation'
+import { pedalDepthId, type PedalLook } from '@piano/music/notation'
 import { glyphCode, numbers, staffSpace } from './svg-glyphs'
 import { svgElement } from './svg-namespace'
 import { linesOf, stavesIn } from './svg-staves'
@@ -24,6 +24,7 @@ interface PedalSign {
 }
 
 interface PedalMark {
+  readonly depth: Element | null
   readonly signs: readonly PedalSign[]
   readonly left: number
   readonly right: number
@@ -45,6 +46,8 @@ function pedalMark(element: Element, space: number): PedalMark | null {
   const [first] = signs
   if (!first) return null
   return {
+    depth:
+      element.closest('g.system')?.querySelector(`[id="${pedalDepthId(element.id)}"] text`) ?? null,
     signs,
     left: Math.min(...signs.map((sign) => sign.x)),
     right: Math.max(...signs.map((sign) => sign.right)),
@@ -52,7 +55,9 @@ function pedalMark(element: Element, space: number): PedalMark | null {
   }
 }
 
-function place({ signs }: PedalMark, right: number, y: number) {
+function place({ signs, depth }: PedalMark, right: number, y: number) {
+  depth?.setAttribute('x', String(Math.round(Number(depth.getAttribute('x')) + right)))
+  depth?.setAttribute('y', String(y))
   for (const { use, x } of signs) {
     if (use.tagName === 'text') {
       use.setAttribute('x', String(Math.round(x + right)))
@@ -79,10 +84,13 @@ function alignPedalMarks(svg: SVGSVGElement) {
 }
 
 function alignRow(system: Element, pedal: (typeof PEDALS)[number], least: number, space: number) {
-  const marks = [...system.querySelectorAll(`g.pedal.${pedal}`)]
-    .filter((element) => !movedByHand(element))
-    .flatMap((element) => pedalMark(element, space) ?? [])
-    .toSorted((a, b) => a.left - b.left)
+  const pedals = [...system.querySelectorAll(`g.pedal.${pedal}`)]
+  const marksOf = (elements: readonly Element[]) =>
+    elements.flatMap((element) => pedalMark(element, space) ?? [])
+  for (const moved of marksOf(pedals.filter(movedByHand))) place(moved, 0, moved.y)
+  const marks = marksOf(pedals.filter((element) => !movedByHand(element))).toSorted(
+    (a, b) => a.left - b.left,
+  )
   if (marks.length === 0) return least - ROW_SPACES * space
   const line = Math.max(least, ...marks.map((mark) => mark.y))
   let reach = -Infinity
