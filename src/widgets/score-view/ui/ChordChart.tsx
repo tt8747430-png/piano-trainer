@@ -17,7 +17,6 @@ import {
   type PlacedBar,
 } from '../model/chart-sections'
 import { barRepeats, barRoad } from '../model/bar-road'
-import { useRowRoom } from '../model/use-row-room'
 import { barLeast } from './beat-columns'
 import { BarButton } from './BarButton'
 import { PrintedBar } from './PrintedBar'
@@ -65,7 +64,6 @@ export function ChordChart({
   looped = NO_BARS,
   onBar,
   sectionName,
-  rowBeats,
   rowBars,
   rowChoices,
   onRowsFit,
@@ -75,8 +73,7 @@ export function ChordChart({
   playing?: number | null
   beat?: number | null
   looped?: ReadonlySet<number>
-  rowBeats?: number
-  rowBars?: number
+  rowBars: number
   rowChoices?: readonly number[]
   onRowsFit?: (fits: readonly number[]) => void
   onBar?: (bar: number, at: Tick) => void
@@ -87,8 +84,6 @@ export function ChordChart({
   const grid = onBar !== undefined
   const pickup = opensOnPickup(performance.bars, performance.meter)
   const marks = useMemo(() => writtenBarMarks(performance), [performance])
-  const screenRoom = useRowRoom()
-  const room = rowBeats ?? screenRoom
   const sections = useMemo(() => {
     const counted = beatCells(performance)
     const cells = new Map(counted.map((bar) => [bar.written, bar]))
@@ -144,9 +139,8 @@ export function ChordChart({
   )
   const rowsIn = (columns: number) => slots.map((bars) => gridRows(bars, columns))
   const wide = width === 0 ? Infinity : width / remPx() - (grid ? NUMBERS : 0)
-  const layout = (perRow: number | undefined) =>
+  const layout = (perRow: number) =>
     gridColumns(slots.flat(), {
-      room,
       perRow,
       fits: (tried) =>
         rowsIn(tried).every((rows, section) =>

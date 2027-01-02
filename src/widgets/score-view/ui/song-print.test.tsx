@@ -66,6 +66,26 @@ it.each(['sheet', 'grid', 'lyrics'] as const)(
   },
 )
 
+it('prints the chord grid of a song in 3/4 four bars to a line', async () => {
+  const print = vi.spyOn(window, 'print').mockImplementation(() => {})
+  const waltz: ChartPiece = { ...SONG, meter: '3/4', lines: ['{verse} C G F C G'] }
+  await render(
+    <SettingsStoreProvider store={createSettingsStore()}>
+      <SongPrint
+        view="grid"
+        title="Waltz"
+        performance={arrangePiece(waltz, ownChoice(waltz), catalogPatterns)}
+        headings={[]}
+        tempo={80}
+        onDone={() => {}}
+      />
+    </SettingsStoreProvider>,
+  )
+  await expect.poll(() => print.mock.calls.length).toBe(1)
+  expect(document.querySelectorAll('[data-row-end]')).toHaveLength(2)
+  print.mockRestore()
+})
+
 it.each([
   ['none', 0, 0, 3],
   ['above', 4, 0, 0],

@@ -16,7 +16,7 @@ import { ScoreHead } from './ScoreHead'
 import { PrintedScore, type PrintedMovements } from './PrintedScore'
 import type { SheetViewChoice } from './PlayableScore'
 
-const PRINTED_ROW = 16
+const PRINTED_BARS = 4
 
 export interface PrintedSheet {
   readonly view: Omit<SheetViewChoice, 'layout'>
@@ -113,7 +113,7 @@ export function SongPrint({
           {view === 'lyrics' ? (
             <PrintedLyrics performance={performance} headings={headings} />
           ) : (
-            <ChordChart rowBeats={PRINTED_ROW} performance={charted} headings={headings} />
+            <ChordChart rowBars={PRINTED_BARS} performance={charted} headings={headings} />
           )}
         </section>
       )}
