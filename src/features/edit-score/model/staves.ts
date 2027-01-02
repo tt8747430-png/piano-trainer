@@ -67,21 +67,22 @@ export function addStaff(
   const { lyricsOn, pianoAt = draft.staves.length } = draft
   const above = at < pianoAt || (at === pianoAt && !instrument.belowPiano)
   const placeOf = (each: number) => (each >= at ? each + 1 : each)
-  return restaffedThroughout(draft, placeOf, (movement) =>
-    withPianoAt(
+  const sungOn = typeof lyricsOn === 'number' ? placeOf(lyricsOn) : lyricsOn
+  return restaffedThroughout(draft, placeOf, (movement) => {
+    const staves = [
+      ...movement.staves.slice(0, at),
+      added,
+      ...movement.staves.flatMap((_, each) => (each < at ? [] : namedAsShown(movement, each))),
+    ]
+    return withPianoAt(
       {
         ...restaffed(movement, placeOf),
-        staves: [
-          ...movement.staves.slice(0, at),
-          added,
-          ...movement.staves.flatMap((_, each) => (each < at ? [] : namedAsShown(movement, each))),
-        ],
-        lyricsOn:
-          verseCount(draft) === 0 ? 0 : typeof lyricsOn === 'number' ? placeOf(lyricsOn) : lyricsOn,
+        staves,
+        lyricsOn: verseCount(draft) === 0 ? defaultLyricsStaff({ staves }) : sungOn,
       },
       above ? pianoAt + 1 : pianoAt,
-    ),
-  )
+    )
+  })
 }
 
 export function removeStaff(draft: Draft, place: number): Draft {

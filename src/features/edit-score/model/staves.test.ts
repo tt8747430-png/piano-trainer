@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { playersOf, playerStaves, readDraft, writeDraft, type Draft } from '@/entities/piece'
+import { addExtraStaff } from './extra-staves'
 import { addStaff, orderStaves, removeStaff } from './staves'
 
 const draft: Draft = {
@@ -95,4 +96,17 @@ describe('the piano among the staves', () => {
   ])('%s', (_what, next, staves) => {
     expect(order(next)).toEqual(staves)
   })
+})
+
+it('a voice added beside an extra piano staff is the one that sings', () => {
+  const piano = readDraft({
+    key: 'C',
+    meter: '4/4',
+    tempo: 80,
+    pattern: 'r1',
+    lines: ['{verse} C'],
+    hands: { rh: 'C5/4', lh: 'C3/4' },
+  })
+  const widened = addExtraStaff(piano, { from: 0, to: 0 }, 'rh', 'above')
+  expect(addStaff(widened, 1).lyricsOn).toBe(1)
 })
