@@ -16,7 +16,7 @@ export function filesContent(): ContentPort {
         await lessonTextsReady()
         return ON_DEVICE
       } catch {
-        return { ok: false, reason: 'offline' }
+        return { ok: false, reason: navigator.onLine ? 'failed' : 'offline' }
       }
     },
   }
