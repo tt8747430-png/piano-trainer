@@ -49,6 +49,15 @@ export function glyphBox(use: Element | null | undefined, space: number): Extent
   return { left: x + left * k, right: x + right * k, top: y - top * k, bottom: y - foot * k }
 }
 
+const SPACES_IN_EM = 4
+
+export const signsWidth = (signs: string, size: number): number =>
+  [...signs].reduce((width, sign) => {
+    const code = sign.codePointAt(0)?.toString(16).toUpperCase() ?? ''
+    const [, , right] = GLYPHS[code] ?? ANY
+    return width + (right * size) / SPACES_IN_EM
+  }, 0)
+
 export const union = (boxes: readonly (Extent | null)[]): Extent | null =>
   boxes.reduce<Extent | null>(
     (all, box) =>

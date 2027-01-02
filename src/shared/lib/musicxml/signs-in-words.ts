@@ -1,4 +1,5 @@
 import { DYNAMICS, ELISION } from '@piano/music'
+import { omit } from '../omit'
 import { childOf, childrenOf, elementsOf, rawText, type XmlElement } from './xml'
 
 const DYNAMIC_SIGNS: ReadonlyMap<string, string> = new Map([
@@ -88,7 +89,11 @@ function signsNamed(words: XmlElement, withRepeats: boolean): readonly XmlElemen
       const dynamic = dynamicNamed(run)
       if (dynamic)
         return [
-          { ...words, name: 'dynamics', children: [{ name: dynamic, attrs: {}, children: [] }] },
+          {
+            name: 'dynamics',
+            attrs: omit(words.attrs, ['relative-x', 'relative-y']),
+            children: [{ name: dynamic, attrs: {}, children: [] }],
+          },
         ]
       const repeat = REPEAT_SIGNS.get(run)
       if (repeat) return withRepeats ? [{ ...words, name: repeat, children: [] }] : []

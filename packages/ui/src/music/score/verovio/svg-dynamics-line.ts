@@ -1,5 +1,5 @@
 import { beamAcross } from './svg-beams'
-import { glyphBox, numbers, staffSpace, textBox } from './svg-glyphs'
+import { glyphBox, numbers, signsWidth, staffSpace, textBox } from './svg-glyphs'
 import { linesOf, stavesIn } from './svg-staves'
 
 const GROUP_GAP_SPACES = 16
@@ -116,8 +116,9 @@ function letterBox({ element }: Placed, space: number) {
   if (!element.matches('.dynam')) return null
   const text = element.querySelector('text')
   if (!text) return glyphBox(element.querySelector('use'), space)
-  const box = textBox(text, 'start')
-  if (!box || text.getAttribute('text-anchor') !== 'middle') return box
+  const anchor = text.getAttribute('text-anchor')
+  const box = textBox(text, anchor === 'end' ? 'end' : 'start')
+  if (!box || anchor !== 'middle') return box
   const half = (box.right - box.left) / 2
   return { ...box, left: box.left - half, right: box.right - half }
 }
@@ -139,6 +140,24 @@ function closeBrackets(svg: SVGSVGElement) {
   for (const letter of svg.querySelectorAll('g.dynam tspan[letter-spacing]')) {
     const text = letter.closest('text')?.textContent.replace(/\s+/g, '') ?? ''
     if (text.includes(`${letter.textContent.trim()})`)) letter.removeAttribute('letter-spacing')
+  }
+}
+
+function centreDynamicsOnBeats(svg: SVGSVGElement) {
+  for (const text of svg.querySelectorAll('g.dynam text[text-anchor="middle"]')) {
+    const runs = [...text.querySelectorAll('tspan[font-size]')]
+    const at = runs.findIndex((run) => run.hasAttribute('font-family'))
+    const sign = runs[at]
+    if (!sign) continue
+    const saysWords = (run: Element) => /\p{L}/u.test(run.textContent)
+    const before = runs.slice(0, at).some(saysWords)
+    const after = runs.slice(at + 1).some(saysWords)
+    if (before === after) continue
+    const [size = 0] = numbers(sign.getAttribute('font-size'))
+    const half = signsWidth(sign.textContent.trim(), size) / 2
+    const beat = Number(text.getAttribute('x'))
+    text.setAttribute('text-anchor', after ? 'start' : 'end')
+    text.setAttribute('x', String(Math.round(after ? beat - half : beat + half)))
   }
 }
 
@@ -187,6 +206,7 @@ function sinkUnderBeams(mark: Placed, beams: readonly Element[], space: number):
 
 export function alignDynamicsLines(svg: SVGSVGElement) {
   closeBrackets(svg)
+  centreDynamicsOnBeats(svg)
   const space = staffSpace(svg)
   if (space <= 0) return
   for (const system of svg.querySelectorAll('g.system')) {

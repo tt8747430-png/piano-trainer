@@ -27,6 +27,23 @@ describe('alignDynamicsLines', () => {
     expect(svg.querySelector('#f')?.getAttribute('transform')).toBe('translate(0, 131)')
   })
 
+  it.each([
+    ['after', '<sign/><tspan font-size="405px"> con sordina</tspan>', 'start', 738],
+    ['before', '<tspan font-size="405px">sempre </tspan><sign/>', 'end', 1262],
+    ['in brackets', '<tspan font-size="405px">(</tspan><sign/>', 'middle', 1000],
+    ['on its own', '<sign/>', 'middle', 1000],
+  ])('centres a dynamic on its beat with its words %s', (_, runs, anchor, x) => {
+    const sign = '<tspan font-family="Bravura" font-size="720px">\uE52B</tspan>'
+    const svg = page(
+      `<g class="dynam"><text x="1000" y="2100" text-anchor="middle" font-size="0px"><tspan class="text">${runs.replace('<sign/>', sign)}</tspan></text></g>`,
+    )
+    alignDynamicsLines(svg)
+    const text = svg.querySelector('.dynam text')
+
+    expect(text?.getAttribute('text-anchor')).toBe(anchor)
+    expect(Number(text?.getAttribute('x'))).toBe(x)
+  })
+
   it('moves the words under a hairpin down with it, and leaves words clear of it alone', () => {
     const words = (id: string, x: number) =>
       `<g class="dir" id="${id}"><text x="${x}" y="2600" font-size="0px"><tspan font-size="405px">dim.</tspan></text></g>`

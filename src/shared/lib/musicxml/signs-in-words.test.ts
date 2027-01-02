@@ -26,6 +26,12 @@ it.each([
   if (!('text' in marks)) expect(read?.text).toBeUndefined()
 })
 
+it('places a dynamic typed as text where a dynamic goes, not by the nudge of the text', () => {
+  const nudged = words('\uE520').replace('<words>', '<words relative-x="5" relative-y="-29.71">')
+
+  expect(scoreWith(nudged).notes[0]?.marks).toEqual({ dynamic: 'p' })
+})
+
 it.each([
   [['\uE048'], { coda: true }, undefined],
   [['\uE048', ' Coda'], { coda: true }, 'Coda'],
