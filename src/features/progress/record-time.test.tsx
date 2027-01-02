@@ -48,3 +48,22 @@ it('marks the day whose time it counts', async () => {
   closeAfter(9)
   expect(marked()).toEqual([localDay(new Date(1_009_000))])
 })
+
+it('counts a passage tried again and again for all the time it was played', async () => {
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(1_000_000)
+  const store = createProgressStore({
+    storage: createMemoryStorage(),
+    otherTabs: new EventTarget(),
+  })
+  const { rerender } = await renderHook((playing?: boolean) => usePracticeClock(playing === true), {
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <ProgressStoreProvider store={store}>{children}</ProgressStoreProvider>
+    ),
+  })
+  for (let tries = 1; tries <= 10; tries++) {
+    await rerender(true)
+    clock.mockReturnValue(1_000_000 + tries * 1500)
+    await rerender(false)
+  }
+  expect(Object.values(store.getState().seconds)).toEqual([15])
+})

@@ -43,6 +43,7 @@ export function usePracticeClock(playing: boolean): { touch: () => void } {
   const store = useProgressStoreApi()
   const since = useRef<number | null>(null)
   const until = useRef(0)
+  const uncounted = useRef(0)
   const playingNow = useRef(playing)
   const flush = useCallback(() => {
     const now = Date.now()
@@ -50,7 +51,10 @@ export function usePracticeClock(playing: boolean): { touch: () => void } {
     if (start === null) return
     const end = playingNow.current ? now : Math.min(now, until.current)
     const passed = end - start > SLEPT_AFTER_MS ? WRITE_EVERY_MS : end - start
-    if (passed > 0) recordPracticeTime(store, passed / 1000, new Date(now))
+    uncounted.current += Math.max(0, passed)
+    const seconds = Math.floor(uncounted.current / 1000)
+    uncounted.current -= seconds * 1000
+    recordPracticeTime(store, seconds, new Date(now))
     since.current = playingNow.current || now < until.current ? now : null
   }, [store])
   useEffect(() => {
