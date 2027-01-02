@@ -45,6 +45,7 @@ export function createAppRouter({
     defaultErrorComponent: RouteError,
     defaultPendingComponent: RoutePending,
     defaultPendingMs: 300,
+    defaultPendingMinMs: 0,
     scrollRestoration: true,
     scrollToTopSelectors: [FULL_SCREEN_SCROLLER],
   })
@@ -88,6 +89,15 @@ export function createAppRouter({
     }, WARM_AFTER_MS)
   })
   return router
+}
+
+export function fetchPageAt(router: AppRouter) {
+  const matches: typeof router.state.matches = router.matchRoutes(router.latestLocation)
+  if (matches.at(-1)?.staticData.engraves) startEngraver()
+  for (const { routeId } of matches) {
+    const route: AnyRoute = router.routesById[routeId]
+    router.loadRouteChunk(route)?.catch(() => undefined)
+  }
 }
 
 const WARM_AFTER_MS = 1500

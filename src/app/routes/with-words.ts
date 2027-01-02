@@ -8,6 +8,6 @@ export function withWords<M>(code: Promise<M>, namespaces: readonly FlatNamespac
 }
 
 export const settingsScreens = () =>
-  withWords(import('./settings-screens'), ['account', 'quiz', 'music', 'player'])
+  withWords(import('./settings-screens'), ['account', 'quiz', 'music', 'player', 'learn'])
 export const designScreens = () => withWords(import('@/pages/design-system'), ['design'])
 export const adminScreens = () => withWords(import('@/pages/admin'), ['admin', 'songs'])

@@ -107,12 +107,21 @@ function askForWords(
   return wordsReady(locales, namespaces)
 }
 
+let coming: Locale | undefined
+i18n.on('languageChanged', () => {
+  coming = undefined
+})
+
 export function localeReady(locale: Locale): Promise<void> {
-  return askForWords([locale], SHELL_NAMESPACES)
+  coming = locale
+  return askForWords([locale], SHELL_NAMESPACES).catch((thrown: unknown) => {
+    coming = undefined
+    throw thrown
+  })
 }
 
 export function preloadWords(namespaces: readonly FlatNamespace[]): Promise<void> {
-  const locale = i18n.language
+  const locale = coming ?? i18n.language
   return isLocale(locale) ? askForWords([locale], namespaces) : Promise.resolve()
 }
 

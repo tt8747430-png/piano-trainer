@@ -24,7 +24,7 @@ import {
 } from './app/composition-root'
 import { applyKeptContent, startContentUpdates } from './app/content/content-updates'
 import { readyCover } from './app/content/ready-covers'
-import { createAppRouter } from './app/router'
+import { createAppRouter, fetchPageAt } from './app/router'
 import './styles/index.css'
 
 const rootElement = document.getElementById('piano-trainer')
@@ -54,8 +54,7 @@ const errors = createErrorReports(
 reportNow = errors.report
 for (const [thrown, path] of early.splice(0)) errors.report(thrown, path)
 const { locale } = stores.settings.getState()
-await localeReady(locale)
-await i18n.changeLanguage(locale)
+const words = localeReady(locale)
 const content = createContent()
 const repositories = createRepositories(stores, content)
 const ports = createPorts(backend)
@@ -64,6 +63,9 @@ const signedIn = () => {
   return ports.auth.current()
 }
 const router = createAppRouter({ ...stores, ...repositories, content, signedIn })
+fetchPageAt(router)
+await words
+await i18n.changeLanguage(locale)
 const shown = router.subscribe('onResolved', () => {
   shown()
   document.getElementById('launch-mark')?.remove()
