@@ -36,6 +36,7 @@ export function SongPrint({
   tempo,
   sheet,
   chartName,
+  diagrams = true,
   onDone,
 }: {
   view: MusicView
@@ -46,6 +47,7 @@ export function SongPrint({
   tempo: number
   sheet?: PrintedSheet
   chartName?: (chord: PerformedChord) => string
+  diagrams?: boolean
   onDone: () => void
 }) {
   const { t } = useTranslation('music')
@@ -56,6 +58,7 @@ export function SongPrint({
   const laidOut = sheet?.laidOut
   const hidden = sheet?.view.hidden
   const chords = useMemo(() => {
+    if (!diagrams) return []
     const played = movements?.map((each) => each.performance) ?? [performance]
     const used = played.flatMap((each) =>
       engraved ? printedDiagrams(each, chosen, laidOut, hidden) : chordSummary(each, chosen),
@@ -63,7 +66,7 @@ export function SongPrint({
     return [
       ...new Map(used.toReversed().map((chord) => [chord.symbol, chord])).values(),
     ].toReversed()
-  }, [engraved, movements, performance, laidOut, hidden, chosen])
+  }, [diagrams, engraved, movements, performance, laidOut, hidden, chosen])
   const charted = useMemo(
     () =>
       chartName

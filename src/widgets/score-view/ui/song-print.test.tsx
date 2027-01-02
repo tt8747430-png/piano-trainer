@@ -66,6 +66,33 @@ it.each(['sheet', 'grid', 'lyrics'] as const)(
   },
 )
 
+it('prints no chord diagrams where none are asked for', async () => {
+  const print = vi.spyOn(window, 'print').mockImplementation(() => {})
+  await render(
+    <SettingsStoreProvider store={createSettingsStore()}>
+      <SongPrint
+        view="sheet"
+        title="Song"
+        performance={performance}
+        headings={[]}
+        tempo={80}
+        sheet={{
+          view: { chordSymbols: false, lyrics: true, hidden: [] },
+          piano: true,
+          staffNames: [],
+          layout: undefined,
+          laidOut: undefined,
+        }}
+        diagrams={false}
+        onDone={() => {}}
+      />
+    </SettingsStoreProvider>,
+  )
+  await expect.poll(() => print.mock.calls.length, { timeout: 10_000 }).toBe(1)
+  expect(document.querySelector('[data-slot=printed-diagrams]')).toBeNull()
+  print.mockRestore()
+})
+
 it('prints the chord grid of a song in 3/4 four bars to a line', async () => {
   const print = vi.spyOn(window, 'print').mockImplementation(() => {})
   const waltz: ChartPiece = { ...SONG, meter: '3/4', lines: ['{verse} C G F C G'] }

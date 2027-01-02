@@ -47,6 +47,7 @@ import { useRunKeys } from '../model/use-run-keys'
 import { RunStatus } from './RunStatus'
 import { RunControls } from './RunControls'
 import { RunTempo } from './RunTempo'
+import { RunPrint } from './RunPrint'
 
 const SHOWN = 8
 const NO_KEYS: ReadonlySet<Midi> = new Set()
@@ -178,6 +179,13 @@ export function RunLayout({
   useShortcuts(
     t('player:shortcuts.group'),
     goOn ? [{ label: goOn.label, combo: PLAYER_KEYS.nextPiece, run: goOn.go }] : [],
+  )
+  const [printing, setPrinting] = useState(false)
+  useShortcuts(
+    t('player:shortcuts.group'),
+    result || byEar
+      ? []
+      : [{ label: t('player:print'), combo: PLAYER_KEYS.print, run: () => setPrinting(true) }],
   )
   const songRun = useSongRun()
   const waits = view.mode === 'wait'
@@ -363,6 +371,15 @@ export function RunLayout({
         <RunTempo tempo={player.tempo} info={tempoInfo} onChange={player.setTempo} />
         <MidiSettings withoutKeyboard={<MicrophoneRow microphone={player.microphone} />} />
       </RunControls>
+      {printing ? (
+        <RunPrint
+          title={title}
+          performance={performance}
+          player={player}
+          chordSymbols={music === undefined}
+          onDone={() => setPrinting(false)}
+        />
+      ) : null}
     </div>
   )
 }
